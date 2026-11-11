@@ -8,7 +8,7 @@ export function EventsPage() {
   const { data, isLoading } = useQuery({ queryKey: ['events'], queryFn: getEvents });
   return (
     <div>
-      <PageHeader eyebrow="Gather" title="Events and workshops" actions={<MockBadge>RSVP arrives in Phase 2</MockBadge>}>
+      <PageHeader eyebrow="Gather" title="Events & Workshops" actions={<MockBadge>RSVP arrives in Phase 2</MockBadge>}>
         Workshops, screenings, mixers and Rough Cuts nights, online and across NY, NJ and Philadelphia.
       </PageHeader>
       <ul className="flex flex-col gap-4">
