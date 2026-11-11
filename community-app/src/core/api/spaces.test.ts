@@ -6,12 +6,12 @@ const space = (slug: string) => spaces.find((s) => s.slug === slug)!;
 
 describe('joining Spaces', () => {
   it('a member joins and leaves a public Space', async () => {
-    const before = spaceMemberCount(space('collective'));
+    const before = spaceMemberCount(space('lounge'));
     const viewer = buildViewer('m-amara');
-    expect(joinState(viewer, space('collective'))).toBe('can-join');
+    expect(joinState(viewer, space('lounge'))).toBe('can-join');
     expect((await joinSpace(viewer, 'space-collective')).ok).toBe(true);
     expect(buildViewer('m-amara').spaceIds).toContain('space-collective');
-    expect(spaceMemberCount(space('collective'))).toBe(before + 1);
+    expect(spaceMemberCount(space('lounge'))).toBe(before + 1);
     expect((await leaveSpace(buildViewer('m-amara'), 'space-collective')).ok).toBe(true);
     expect(buildViewer('m-amara').spaceIds).not.toContain('space-collective');
   });
@@ -24,7 +24,7 @@ describe('joining Spaces', () => {
   });
 
   it('visitors cannot join anything', async () => {
-    expect(joinState(buildViewer(null), space('collective'))).toBe('sign-in');
+    expect(joinState(buildViewer(null), space('lounge'))).toBe('sign-in');
     expect((await joinSpace(buildViewer(null), 'space-collective')).ok).toBe(false);
   });
 

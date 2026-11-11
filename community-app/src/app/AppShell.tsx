@@ -2,9 +2,9 @@ import * as Dialog from '@radix-ui/react-dialog';
 import clsx from 'clsx';
 import { m } from 'motion/react';
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import { Link, Outlet, useLocation } from 'react-router';
 import { useViewer } from '@/core/auth/useViewer';
-import { visibleModules, type FeatureModule } from '@/core/modules/registry';
+import { activeModuleId, visibleModules, type FeatureModule } from '@/core/modules/registry';
 import { ButtonLink, Icon, IfcLogo, Skeleton } from '@/design-system';
 import { AccountSwitcher } from './AccountSwitcher';
 
@@ -59,33 +59,27 @@ function Wordmark({ size = 'sidebar' }: { size?: 'sidebar' | 'header' }) {
   );
 }
 
-function NavItem({ module, compact = false, onNavigate }: { module: FeatureModule; compact?: boolean; onNavigate?: () => void }) {
+function NavItem({ module, active, compact = false, onNavigate }: { module: FeatureModule; active: boolean; compact?: boolean; onNavigate?: () => void }) {
   return (
-    <NavLink
+    <Link
       to={module.path}
-      end={module.path === '/'}
       onClick={onNavigate}
-      className={({ isActive }) =>
-        clsx(
-          'group relative flex items-center gap-3 px-3 py-3 text-[12px] font-medium uppercase tracking-[0.14em] transition duration-200',
-          isActive ? 'bg-surface text-text' : 'text-muted hover:text-tungsten',
-          compact && 'flex-col gap-1 px-1 py-2 text-[9px] tracking-[0.1em]',
-        )
-      }
-    >
-      {({ isActive }) => (
-        <>
-          {isActive && !compact && (
-            <m.span layoutId="nav-active" className="absolute inset-y-2 left-0 w-0.5 bg-tungsten" />
-          )}
-          <Icon name={module.icon} className={clsx('size-5', isActive && 'text-tungsten')} />
-          <span>{module.label}</span>
-          {module.status === 'coming-soon' && !compact && (
-            <span className="ml-auto border border-line px-1.5 py-px text-[9px] tracking-[0.14em] text-muted">Soon</span>
-          )}
-        </>
+      aria-current={active ? 'page' : undefined}
+      className={clsx(
+        'group relative flex items-center gap-3 px-3 py-3 text-[12px] font-medium uppercase tracking-[0.14em] transition duration-200',
+        active ? 'bg-surface text-text' : 'text-muted hover:text-tungsten',
+        compact && 'flex-col gap-1 px-1 py-2 text-[9px] tracking-[0.1em]',
       )}
-    </NavLink>
+    >
+      {active && !compact && (
+        <m.span layoutId="nav-active" className="absolute inset-y-2 left-0 w-0.5 bg-tungsten" />
+      )}
+      <Icon name={module.icon} className={clsx('size-5', active && 'text-tungsten')} />
+      <span>{module.label}</span>
+      {module.status === 'coming-soon' && !compact && (
+        <span className="ml-auto border border-line px-1.5 py-px text-[9px] tracking-[0.14em] text-muted">Soon</span>
+      )}
+    </Link>
   );
 }
 
@@ -106,6 +100,7 @@ export function AppShell() {
   const tabs = ordered.slice(0, 4);
   const overflow = ordered.slice(4);
   const location = useLocation();
+  const activeId = activeModuleId(location.pathname, modules);
   const [moreOpen, setMoreOpen] = useState(false);
 
   const firstPage = useRef(true);
@@ -127,7 +122,7 @@ export function AppShell() {
         <aside aria-label="Site navigation" className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 border-r border-line bg-ink px-4 py-6 lg:flex">
           <Wordmark />
           <nav aria-label="Main" className="flex flex-col gap-1">
-            {modules.map((m) => <NavItem key={m.id} module={m} />)}
+            {modules.map((m) => <NavItem key={m.id} module={m} active={m.id === activeId} />)}
           </nav>
           <p className="mt-auto px-3 text-xs leading-relaxed text-muted">
             Phase 1 prototype. A place where independent storytellers belong, collaborate, learn and share.
@@ -165,7 +160,7 @@ export function AppShell() {
       {/* Mobile tab bar */}
       <nav aria-label="Main tabs" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
         <div className="grid grid-cols-5">
-          {tabs.map((m) => <NavItem key={m.id} module={m} compact />)}
+          {tabs.map((m) => <NavItem key={m.id} module={m} active={m.id === activeId} compact />)}
           <Dialog.Root open={moreOpen} onOpenChange={setMoreOpen}>
             <Dialog.Trigger className="flex flex-col items-center gap-1 px-1 py-2 text-[9px] font-medium uppercase tracking-[0.1em] text-muted">
               <Icon name="spaces" className="size-5" />
@@ -178,7 +173,7 @@ export function AppShell() {
                 <Dialog.Title className="mb-3 px-3 font-display text-2xl">More</Dialog.Title>
                 <Dialog.Description className="sr-only">Other sections of the community</Dialog.Description>
                 <nav aria-label="More sections" className="flex flex-col gap-1">
-                  {overflow.map((m) => <NavItem key={m.id} module={m} onNavigate={() => setMoreOpen(false)} />)}
+                  {overflow.map((m) => <NavItem key={m.id} module={m} active={m.id === activeId} onNavigate={() => setMoreOpen(false)} />)}
                 </nav>
               </Dialog.Content>
             </Dialog.Portal>

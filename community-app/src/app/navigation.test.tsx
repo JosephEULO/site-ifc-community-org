@@ -32,3 +32,18 @@ describe('page changes', () => {
     expect(await screen.findByRole('heading', { level: 1, name: /Events/ })).toBeInTheDocument();
   });
 });
+
+describe('The Lounge', () => {
+  it('sits in the menu right above The Lab and opens the Lounge Space, marked as the current page', async () => {
+    const user = userEvent.setup();
+    renderAt('/');
+    await screen.findAllByRole('heading', { level: 1 });
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    const labels = within(nav).getAllByRole('link').map((l) => l.textContent);
+    expect(labels.indexOf('The Lounge')).toBe(labels.indexOf('The Lab') - 1);
+    await user.click(within(nav).getByRole('link', { name: 'The Lounge' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'The Lounge' })).toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: 'The Lounge' })).toHaveAttribute('aria-current', 'page');
+    expect(within(nav).getByRole('link', { name: 'Spaces' })).not.toHaveAttribute('aria-current');
+  });
+});

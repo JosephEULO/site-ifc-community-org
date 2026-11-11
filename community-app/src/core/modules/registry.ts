@@ -7,7 +7,7 @@ import type { Viewer } from '../types';
 import { canAccessAdmin } from '../permissions';
 import { adminStore, type CommunityModuleId } from '../api/adminStore';
 
-export type IconName = 'home' | 'spaces' | 'lab' | 'members' | 'projects' | 'events' | 'talent' | 'messages' | 'admin';
+export type IconName = 'home' | 'spaces' | 'lounge' | 'lab' | 'members' | 'projects' | 'events' | 'talent' | 'messages' | 'admin';
 
 export interface FeatureModule {
   id: string;
@@ -26,6 +26,8 @@ export interface FeatureModule {
 export const featureModules: FeatureModule[] = [
   { id: 'feed', label: 'Home', path: '/', icon: 'home', enabled: true, mobileTab: true, status: 'live-demo' },
   { id: 'spaces', label: 'Spaces', path: '/spaces', icon: 'spaces', enabled: true, mobileTab: true, status: 'live-demo' },
+  // The community's open Space, pinned to the menu above The Lab (Joey, 2026-11-11).
+  { id: 'lounge', label: 'The Lounge', path: '/spaces/lounge', icon: 'lounge', enabled: true, status: 'live-demo' },
   { id: 'lab', label: 'The Lab', path: '/lab', icon: 'lab', enabled: true, mobileTab: true, status: 'live-demo' },
   { id: 'members', switchId: 'members', label: 'Members', path: '/members', icon: 'members', enabled: true, mobileTab: true, status: 'live-demo' },
   { id: 'projects', switchId: 'projects', label: 'Projects', path: '/projects', icon: 'projects', enabled: true, status: 'live-demo' },
@@ -34,6 +36,12 @@ export const featureModules: FeatureModule[] = [
   { id: 'messages', switchId: 'messages', label: 'Messages', path: '/messages', icon: 'messages', enabled: true, status: 'coming-soon' },
   { id: 'admin', label: 'Admin', path: '/admin', icon: 'admin', enabled: true, status: 'live-demo', visibleTo: canAccessAdmin },
 ];
+
+/** The menu item for a page: the one whose address matches it most closely, so The Lounge isn't also marked as Spaces. */
+export function activeModuleId(pathname: string, modules: FeatureModule[]): string | undefined {
+  const matches = modules.filter((m) => (m.path === '/' ? pathname === '/' : pathname === m.path || pathname.startsWith(`${m.path}/`)));
+  return matches.sort((a, b) => b.path.length - a.path.length)[0]?.id;
+}
 
 export function visibleModules(viewer: Viewer): FeatureModule[] {
   return featureModules.filter((m) => m.enabled && (!m.switchId || adminStore.isModuleOn(m.switchId)) && (m.visibleTo ? m.visibleTo(viewer) : true));
