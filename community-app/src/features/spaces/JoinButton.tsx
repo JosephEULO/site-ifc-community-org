@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { joinSpace, joinState, leaveSpace } from '@/core/api/mockApi';
+import { isDefaultSpace, joinSpace, joinState, leaveSpace } from '@/core/api/mockApi';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import type { Space } from '@/core/types';
@@ -30,6 +30,8 @@ export function JoinButton({ space, compact = false }: { space: Space; compact?:
     case 'joined':
       control = space.visibility === 'application'
         ? <span className="label-caps inline-flex items-center gap-2 text-tungsten"><Icon name="admin" className="size-4" />Lab member</span>
+        : isDefaultSpace(space)
+        ? <span className="label-caps inline-flex items-center gap-2 text-tungsten" title="Everyone in the Collective is part of The Lounge."><Icon name="users" className="size-4" />Member</span>
         : <Button type="button" variant="secondary" className={pad} disabled={mutation.isPending} onClick={() => mutation.mutate()} aria-label={`Leave ${space.name}`}>Joined · Leave</Button>;
       break;
     case 'can-join':

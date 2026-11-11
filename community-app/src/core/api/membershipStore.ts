@@ -3,14 +3,17 @@
  * Application-only Spaces (Indie Film Lab) can't be added through add(); the only way in is
  * grantFromApproval(), which the mock API calls from the super-admin approval action alone.
  */
-import { LAB_SPACE_ID, labMemberIds, spaceMemberships, spaces } from './seed';
+import { LAB_SPACE_ID, LOUNGE_SPACE_ID, labMemberIds, members, spaceMemberships, spaces } from './seed';
 
 const isApplicationSpace = (spaceId: string) => spaces.some((s) => s.id === spaceId && s.visibility === 'application');
 
-const KEY = 'ifc-demo-memberships-v1';
+// v2: every member is in The Lounge.
+const KEY = 'ifc-demo-memberships-v2';
 
 function seedMap(): Record<string, string[]> {
   const map: Record<string, string[]> = structuredClone(spaceMemberships);
+  // Everyone in the Collective is in The Lounge.
+  for (const m of members) if (!(map[m.id] ?? []).includes(LOUNGE_SPACE_ID)) map[m.id] = [LOUNGE_SPACE_ID, ...(map[m.id] ?? [])];
   for (const id of labMemberIds) map[id] = [...(map[id] ?? []), LAB_SPACE_ID];
   return map;
 }
@@ -51,11 +54,16 @@ export const membershipStore = {
     if (isApplicationSpace(spaceId)) throw new Error('Application-only Spaces are granted by an approved application, never added directly.');
     put(memberId, spaceId);
   },
+  /** Every new member joins The Lounge (and, in Phase 2, the Space of the invite link they used). */
+  joinDefaultSpaces(memberId: string) {
+    put(memberId, LOUNGE_SPACE_ID);
+  },
   /** Called only by the mock API's super-admin approval. Keep it that way. */
   grantFromApproval(memberId: string, spaceId: string) {
     put(memberId, spaceId);
   },
   remove(memberId: string, spaceId: string) {
+    if (spaceId === LOUNGE_SPACE_ID) return; // Everyone stays in The Lounge.
     map = { ...map, [memberId]: this.spacesOf(memberId).filter((id) => id !== spaceId) };
     save();
   },

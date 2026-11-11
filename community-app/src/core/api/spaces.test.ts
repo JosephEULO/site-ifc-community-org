@@ -1,19 +1,33 @@
 import { describe, expect, it } from 'vitest';
-import { buildViewer, createPost, getFeed, getSpace, getSpaceMembers, joinSpace, joinState, leaveSpace, postableSpaces, spaceMemberCount } from './mockApi';
-import { LAB_SPACE_ID, spaces } from './seed';
+import { buildViewer, createMember, createPost, getFeed, getSpace, getSpaceMembers, joinSpace, joinState, leaveSpace, postableSpaces, spaceMemberCount } from './mockApi';
+import { LAB_SPACE_ID, LOUNGE_SPACE_ID, members, spaces } from './seed';
 
 const space = (slug: string) => spaces.find((s) => s.slug === slug)!;
 
 describe('joining Spaces', () => {
   it('a member joins and leaves a public Space', async () => {
-    const before = spaceMemberCount(space('lounge'));
+    const before = spaceMemberCount(space('crew-call'));
     const viewer = buildViewer('m-amara');
-    expect(joinState(viewer, space('lounge'))).toBe('can-join');
-    expect((await joinSpace(viewer, 'space-collective')).ok).toBe(true);
-    expect(buildViewer('m-amara').spaceIds).toContain('space-collective');
-    expect(spaceMemberCount(space('lounge'))).toBe(before + 1);
-    expect((await leaveSpace(buildViewer('m-amara'), 'space-collective')).ok).toBe(true);
-    expect(buildViewer('m-amara').spaceIds).not.toContain('space-collective');
+    expect(joinState(viewer, space('crew-call'))).toBe('can-join');
+    expect((await joinSpace(viewer, 'space-crew')).ok).toBe(true);
+    expect(buildViewer('m-amara').spaceIds).toContain('space-crew');
+    expect(spaceMemberCount(space('crew-call'))).toBe(before + 1);
+    expect((await leaveSpace(buildViewer('m-amara'), 'space-crew')).ok).toBe(true);
+    expect(buildViewer('m-amara').spaceIds).not.toContain('space-crew');
+  });
+
+  it('every member is in The Lounge, new members join it automatically, and nobody can leave it', async () => {
+    for (const m of members) expect(buildViewer(m.id).spaceIds, m.handle).toContain(LOUNGE_SPACE_ID);
+    expect(joinState(buildViewer('m-amara'), space('lounge'))).toBe('joined');
+    const created = await createMember({
+      displayName: 'Ana Ruiz', handle: 'ana-ruiz-lounge', location: 'Newark, NJ', bio: '', openToCollaborate: true,
+      roles: [{ roleId: 'actor', rank: 1 }], portfolio: {},
+    });
+    expect(created.ok).toBe(true);
+    if (created.ok) expect(buildViewer(created.value.id).spaceIds).toContain(LOUNGE_SPACE_ID);
+    const left = await leaveSpace(buildViewer('m-amara'), LOUNGE_SPACE_ID);
+    expect(left.ok).toBe(false);
+    expect(buildViewer('m-amara').spaceIds).toContain(LOUNGE_SPACE_ID);
   });
 
   it('a member joins a members-only Space and can then post there', async () => {

@@ -189,6 +189,7 @@ export function createMember(input: ProfileWrite): Promise<WriteResult<Member>> 
     fictional: true,
   };
   store.upsert(member);
+  membershipStore.joinDefaultSpaces(member.id);
   return delay({ ok: true, value: member });
 }
 
@@ -320,6 +321,11 @@ export function spaceMemberCount(space: Space): number {
   return Math.max(0, space.memberCount + membershipStore.demoDelta(space.id));
 }
 
+/** True for The Lounge, which every member belongs to and can't leave. */
+export function isDefaultSpace(space: Space): boolean {
+  return space.id === seed.LOUNGE_SPACE_ID;
+}
+
 export type JoinState = 'joined' | 'can-join' | 'sign-in' | 'apply' | 'invite-only';
 
 /** What the viewer can do about membership in a Space. */
@@ -349,6 +355,7 @@ export function leaveSpace(claimed: Viewer, spaceId: string): Promise<WriteResul
   const space = spaceStore.byId(spaceId);
   if (!viewer.member || !space) return delay({ ok: false, errors: ['Space not found.'] });
   if (space.visibility === 'application') return delay({ ok: false, errors: ['To leave Indie Film Lab, contact the Lab administrator.'] });
+  if (space.id === seed.LOUNGE_SPACE_ID) return delay({ ok: false, errors: ['Everyone in the Collective is part of The Lounge.'] });
   membershipStore.remove(viewer.member.id, space.id);
   return delay({ ok: true, value: space });
 }

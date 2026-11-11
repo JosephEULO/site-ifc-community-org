@@ -7,6 +7,8 @@ import type { CommunityEvent, LabApplication, Member, MockStill, PortfolioEntry,
 const still = (from: string, to: string, alt: string, angle = 135): MockStill => ({ from, to, alt, angle });
 
 export const LAB_SPACE_ID = 'space-lab';
+/** The Lounge: everyone who joins the Collective is a member, and can't leave it (Joey, 2026-11-11). */
+export const LOUNGE_SPACE_ID = 'space-collective';
 
 const baseMembers: Omit<Member, 'portfolio'>[] = [
   {
