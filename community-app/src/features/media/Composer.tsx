@@ -4,11 +4,12 @@ import clsx from 'clsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPost, postableSpaces } from '@/core/api/mockApi';
 import { useViewer } from '@/core/auth/useViewer';
+import { isSuperAdmin } from '@/core/permissions';
 import { MAX_POST_CHARS, validatePostContent } from '@/core/profile/postSchema';
 import type { MockStill, PostMedia } from '@/core/types';
 import { Avatar, Button, Icon, MockBadge } from '@/design-system';
 import { keepEscapeInEditor, RichTextField } from '@/features/richtext';
-import { formatBytes, mockUploadSettings } from './uploadAdapter';
+import { formatBytes } from './uploadAdapter';
 import { useUploads, type Attachment } from './useUploads';
 import { inspectVideo } from './videoFrame';
 
@@ -36,7 +37,8 @@ export function ComposerDialog({ open, onOpenChange, defaultAudience }: { open: 
 function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDone: () => void }) {
   const { viewer } = useViewer();
   const queryClient = useQueryClient();
-  const uploads = useUploads();
+  const canUploadVideo = isSuperAdmin(viewer);
+  const uploads = useUploads({ allowVideo: canUploadVideo });
   const [body, setBody] = useState('');
   const [audience, setAudience] = useState(defaultAudience ?? 'members');
   const [isProject, setIsProject] = useState(false);
@@ -54,7 +56,6 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
   const audienceId = useId();
   const spaces = postableSpaces(viewer);
 
-  useEffect(() => { mockUploadSettings.failNext = simulateFailure; }, [simulateFailure]);
 
   const video = uploads.video;
   useEffect(() => {
@@ -65,7 +66,7 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
 
   function addFiles(list: FileList | null) {
     if (!list) return;
-    uploads.add(Array.from(list));
+    uploads.add(Array.from(list), { simulateFailure });
     setSimulateFailure(false);
   }
 
@@ -150,13 +151,16 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
             ref={fileInput}
             type="file"
             multiple
-            accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm,.vtt"
+            accept={canUploadVideo ? 'image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm,.vtt' : 'image/jpeg,image/png,image/webp,image/gif'}
             className="sr-only"
             tabIndex={-1}
             aria-label="Choose files to share"
             onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }}
           />
-          <p className="text-xs text-muted">Up to 4 images (20 MB each) or one video (500 MB). Add a .vtt file for captions.</p>
+          <p className="text-xs text-muted">
+            {canUploadVideo ? 'Up to 4 images (20 MB each) or one video (500 MB). Add a .vtt file for captions.' : 'Up to 4 images, 20 MB each. Images are optimised for the web as they upload, and location data is removed.'}
+          </p>
+          {!canUploadVideo && <p className="max-w-md text-xs text-muted">Video or audio? Paste a YouTube, Vimeo, SoundCloud, Spotify or Bandcamp link on its own line in your post and it becomes a player.</p>}
           <MockBadge>Mock upload: files stay in your browser</MockBadge>
         </div>
 
@@ -273,6 +277,11 @@ function AttachmentRow({ att, onAlt, onRetry, onRemove }: { att: Attachment; onA
           </button>
         </div>
         <p className="text-xs text-muted">{formatBytes(att.file.size)} · {att.kind === 'captions' ? 'Captions' : att.kind === 'video' ? 'Video' : 'Image'}</p>
+        {att.optimized && (
+          <p className="text-[11px] text-muted">
+            Optimised for the web: {formatBytes(att.optimized.before)} → {formatBytes(att.optimized.after)}{att.optimized.width ? `, ${att.optimized.width} × ${att.optimized.height}` : ''}. Location data removed.
+          </p>
+        )}
 
         {att.status === 'uploading' && (
           <div className="mt-2">

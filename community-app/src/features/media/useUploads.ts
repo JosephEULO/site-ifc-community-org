@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { createMockUploadAdapter, kindOf, LIMITS, UploadError, validateFile, type UploadAdapter } from './uploadAdapter';
+import { IMAGE_LIMITS, optimizeImage } from './imageOptimizer';
+import { createMockUploadAdapter, kindOf, LIMITS, mockUploadSettings, UploadError, validateFile, type UploadAdapter } from './uploadAdapter';
 
 export type AttachmentStatus = 'uploading' | 'done' | 'error';
 
@@ -15,12 +16,19 @@ export interface Attachment {
   /** Where the adapter says the file now lives (mock: a local object URL). */
   url?: string;
   alt: string;
+  /** Set once an image has been optimised for the web before upload. */
+  optimized?: { before: number; after: number; width?: number; height?: number };
+  /** Demo only: make this upload fail once, to show the retry path. */
+  simulateFailure?: boolean;
 }
 
 let seq = 0;
 
-/** Manages files attached in the composer: validation, progress, cancel and retry. */
-export function useUploads(adapter: UploadAdapter = defaultAdapter) {
+/**
+ * Manages files attached in the composer: validation, web optimisation of images, progress,
+ * cancel and retry. Video files are accepted only when allowVideo (the super-admin).
+ */
+export function useUploads({ adapter = defaultAdapter, allowVideo = false }: { adapter?: UploadAdapter; allowVideo?: boolean } = {}) {
   const [items, setItems] = useState<Attachment[]>([]);
   const [rejections, setRejections] = useState<string[]>([]);
   const controllers = useRef(new Map<string, AbortController>());
@@ -29,11 +37,21 @@ export function useUploads(adapter: UploadAdapter = defaultAdapter) {
 
   const patch = (id: string, changes: Partial<Attachment>) => setItems((list) => list.map((a) => (a.id === id ? { ...a, ...changes } : a)));
 
-  const start = useCallback((att: Attachment) => {
+  const start = useCallback(async (att: Attachment) => {
     const controller = new AbortController();
     controllers.current.set(att.id, controller);
+    let file = att.file;
+    if (att.kind === 'image' && !att.optimized) {
+      const result = await optimizeImage(att.file, IMAGE_LIMITS.post);
+      if (controller.signal.aborted) return;
+      if (result.optimized) {
+        file = result.file;
+        patch(att.id, { file, optimized: { before: result.before, after: result.after, width: result.width, height: result.height } });
+      }
+    }
+    if (att.simulateFailure) { mockUploadSettings.failNext = true; patch(att.id, { simulateFailure: false }); }
     adapter
-      .upload(att.file, {
+      .upload(file, {
         signal: controller.signal,
         onProgress: ({ loaded, total }) => patch(att.id, { progress: total ? loaded / total : 1 }),
       })
@@ -45,12 +63,12 @@ export function useUploads(adapter: UploadAdapter = defaultAdapter) {
       .finally(() => controllers.current.delete(att.id));
   }, [adapter]);
 
-  const add = useCallback((files: File[]) => {
+  const add = useCallback((files: File[], { simulateFailure = false }: { simulateFailure?: boolean } = {}) => {
     const errors: string[] = [];
     const accepted: Attachment[] = [];
     const current = [...itemsRef.current];
     for (const file of files) {
-      const problem = validateFile(file);
+      const problem = validateFile(file, { allowVideo });
       if (problem) { errors.push(problem); continue; }
       const kind = kindOf(file)!;
       const all = [...current, ...accepted];
@@ -60,14 +78,14 @@ export function useUploads(adapter: UploadAdapter = defaultAdapter) {
       if (kind === 'video' && (images > 0 || videos >= LIMITS.maxVideosPerPost)) { errors.push('A post can have one video, or up to 4 images.'); continue; }
       if (kind === 'image' && images >= LIMITS.maxImagesPerPost) { errors.push('You can attach up to 4 images per post.'); continue; }
       if (kind === 'captions' && (videos === 0 || all.some((a) => a.kind === 'captions'))) { errors.push('Add a video first, then one .vtt captions file.'); continue; }
-      accepted.push({ id: `att-${++seq}`, file, kind, status: 'uploading', progress: 0, previewUrl: URL.createObjectURL(file), alt: '' });
+      accepted.push({ id: `att-${++seq}`, file, kind, status: 'uploading', progress: 0, previewUrl: URL.createObjectURL(file), alt: '', simulateFailure: simulateFailure && accepted.length === 0 });
     }
     if (accepted.length) {
       setItems((list) => [...list, ...accepted]);
       accepted.forEach(start);
     }
     setRejections(errors);
-  }, [start]);
+  }, [start, allowVideo]);
 
   const retry = useCallback((id: string) => {
     const target = itemsRef.current.find((a) => a.id === id);

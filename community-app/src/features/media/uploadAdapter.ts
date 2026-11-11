@@ -36,6 +36,20 @@ export const LIMITS = {
   maxVideosPerPost: 1,
 } as const;
 
+const AUDIO_EXT = /\.(mp3|wav|m4a|aac|ogg|oga|opus|flac|aif|aiff)$/i;
+const VIDEO_EXT = /\.(mp4|mov|m4v|webm|avi|mkv)$/i;
+
+export function isAudioFile(file: File): boolean {
+  return file.type.startsWith('audio/') || AUDIO_EXT.test(file.name);
+}
+
+export function isVideoFile(file: File): boolean {
+  return file.type.startsWith('video/') || VIDEO_EXT.test(file.name);
+}
+
+export const AUDIO_REFUSED = 'can’t be uploaded: audio is shared as a link. Paste a SoundCloud, Spotify or Bandcamp link, or a link to the audio file, on its own line in your post.';
+export const VIDEO_REFUSED = 'can’t be uploaded: video is shared as a link. Paste a YouTube or Vimeo link, or a link to the video file, on its own line in your post.';
+
 export function kindOf(file: File): 'image' | 'video' | 'captions' | null {
   if ((LIMITS.imageTypes as readonly string[]).includes(file.type)) return 'image';
   if ((LIMITS.videoTypes as readonly string[]).includes(file.type)) return 'video';
@@ -43,10 +57,19 @@ export function kindOf(file: File): 'image' | 'video' | 'captions' | null {
   return null;
 }
 
-/** Friendly validation before any upload starts. Returns an error message or null. */
-export function validateFile(file: File): string | null {
+/**
+ * Friendly validation before any upload starts. Returns an error message or null.
+ * Members never upload audio, and only the super-admin uploads video files (allowVideo);
+ * everyone else shares video and audio as links, which become players in the post.
+ */
+export function validateFile(file: File, { allowVideo = false }: { allowVideo?: boolean } = {}): string | null {
+  if (isAudioFile(file)) return `${file.name} ${AUDIO_REFUSED}`;
+  if (isVideoFile(file) && !allowVideo) return `${file.name} ${VIDEO_REFUSED}`;
   const kind = kindOf(file);
-  if (!kind) return `${file.name}: use a JPG, PNG, WebP or GIF image, an MP4, MOV or WebM video, or a .vtt captions file.`;
+  if (!kind) return allowVideo
+    ? `${file.name}: use a JPG, PNG, WebP or GIF image, an MP4, MOV or WebM video, or a .vtt captions file.`
+    : `${file.name}: use a JPG, PNG, WebP or GIF image.`;
+  if (kind === 'captions' && !allowVideo) return `${file.name}: captions files go with uploaded videos, which only the community super-admin can add.`;
   if (kind === 'image' && file.size > LIMITS.maxImageBytes) return `${file.name} is larger than 20 MB. Try exporting a smaller image.`;
   if (kind === 'video' && file.size > LIMITS.maxVideoBytes) return `${file.name} is larger than the 500 MB demo limit. Try a shorter clip or a lighter export.`;
   return null;
