@@ -71,23 +71,68 @@ export const roles: ProfessionalRole[] = [
 
 export const MAX_ROLES = 3;
 
-/** Portfolio section definitions. Field lists are filled in during milestone 2. */
+/**
+ * Portfolio section definitions. Each section lists its fields and a layout; a generic renderer
+ * draws any section from this data, so new sections and fields need no new screens.
+ */
+export type FieldType = 'text' | 'longText' | 'url' | 'year' | 'select' | 'media';
+
+export interface FieldDef {
+  key: string;
+  label: string;
+  type: FieldType;
+  required?: boolean;
+  options?: string[];
+  placeholder?: string;
+}
+
+/** How a section is drawn. Add a layout here and a renderer in features/profiles/portfolio. */
+export type SectionLayout = 'media-grid' | 'reel' | 'credits' | 'samples' | 'chips';
+
 export interface PortfolioSectionDef {
   id: string;
   label: string;
   description: string;
+  layout: SectionLayout;
+  fields: FieldDef[];
+  maxItems: number;
 }
 
+const credit = (roleLabel: string): FieldDef[] => [
+  { key: 'title', label: 'Title', type: 'text', required: true, placeholder: 'Project title' },
+  { key: 'role', label: roleLabel, type: 'text', required: true },
+  { key: 'year', label: 'Year', type: 'year' },
+  { key: 'note', label: 'Director, festival or link', type: 'text' },
+];
+
 export const portfolioSections: PortfolioSectionDef[] = [
-  { id: 'headshots', label: 'Headshots', description: 'Current headshots with photographer credit.' },
-  { id: 'acting-reel', label: 'Acting reel', description: 'A reel with captions and a still.' },
-  { id: 'acting-credits', label: 'Acting credits', description: 'Production, role, director and year.' },
-  { id: 'special-skills', label: 'Special skills', description: 'Accents, languages, combat, instruments.' },
-  { id: 'filmography', label: 'Filmography', description: 'Titles, years, roles and festivals.' },
-  { id: 'production-credits', label: 'Production credits', description: 'Title, department, position and year.' },
-  { id: 'demo-reel', label: 'Demo reel', description: 'A craft reel for crew and post roles.' },
-  { id: 'writing-samples', label: 'Writing samples', description: 'Title, logline, format and page count.' },
-  { id: 'audio-samples', label: 'Audio samples', description: 'Tracks, voice samples or mixes.' },
-  { id: 'gallery', label: 'Gallery', description: 'Images with captions.' },
-  { id: 'equipment', label: 'Equipment', description: 'Gear you own or bring to set.' },
+  { id: 'headshots', label: 'Headshots', description: 'Current headshots with photographer credit.', layout: 'media-grid', maxItems: 6,
+    fields: [{ key: 'media', label: 'Image', type: 'media', required: true }, { key: 'caption', label: 'Photographer or caption', type: 'text' }] },
+  { id: 'acting-reel', label: 'Acting reel', description: 'A reel with captions and a still.', layout: 'reel', maxItems: 2,
+    fields: [{ key: 'media', label: 'Video', type: 'media', required: true }, { key: 'title', label: 'Title', type: 'text', required: true }, { key: 'length', label: 'Length', type: 'text', placeholder: '1:30' }] },
+  { id: 'acting-credits', label: 'Acting credits', description: 'Production, role, director and year.', layout: 'credits', maxItems: 20, fields: credit('Character or role') },
+  { id: 'special-skills', label: 'Special skills', description: 'Accents, languages, combat, instruments.', layout: 'chips', maxItems: 20,
+    fields: [{ key: 'item', label: 'Skill', type: 'text', required: true }] },
+  { id: 'filmography', label: 'Filmography', description: 'Titles, years, roles and festivals.', layout: 'credits', maxItems: 30, fields: credit('Role on the film') },
+  { id: 'production-credits', label: 'Production credits', description: 'Title, department, position and year.', layout: 'credits', maxItems: 30, fields: credit('Position') },
+  { id: 'demo-reel', label: 'Demo reel', description: 'A craft reel for crew and post roles.', layout: 'reel', maxItems: 2,
+    fields: [{ key: 'media', label: 'Video', type: 'media', required: true }, { key: 'title', label: 'Title', type: 'text', required: true }, { key: 'length', label: 'Length', type: 'text', placeholder: '2:00' }] },
+  { id: 'writing-samples', label: 'Writing samples', description: 'Title, logline, format and page count.', layout: 'samples', maxItems: 10,
+    fields: [
+      { key: 'title', label: 'Title', type: 'text', required: true },
+      { key: 'format', label: 'Format', type: 'select', options: ['Feature', 'Short', 'Pilot', 'Play', 'Other'] },
+      { key: 'detail', label: 'Logline', type: 'longText' },
+      { key: 'meta', label: 'Pages', type: 'text', placeholder: '12 pages' },
+    ] },
+  { id: 'audio-samples', label: 'Audio samples', description: 'Tracks, voice samples or mixes.', layout: 'samples', maxItems: 10,
+    fields: [
+      { key: 'title', label: 'Title', type: 'text', required: true },
+      { key: 'format', label: 'Type', type: 'select', options: ['Score', 'Song', 'Voice sample', 'Mix', 'Sound design'] },
+      { key: 'detail', label: 'Notes', type: 'longText' },
+      { key: 'meta', label: 'Length', type: 'text', placeholder: '0:45' },
+    ] },
+  { id: 'gallery', label: 'Gallery', description: 'Images with captions.', layout: 'media-grid', maxItems: 12,
+    fields: [{ key: 'media', label: 'Image', type: 'media', required: true }, { key: 'caption', label: 'Caption', type: 'text' }] },
+  { id: 'equipment', label: 'Equipment', description: 'Gear you own or bring to set.', layout: 'chips', maxItems: 30,
+    fields: [{ key: 'item', label: 'Item', type: 'text', required: true }] },
 ];

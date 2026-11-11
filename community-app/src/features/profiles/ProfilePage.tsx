@@ -2,8 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router';
 import { getFeed, getMember } from '@/core/api/mockApi';
 import { useViewer } from '@/core/auth/useViewer';
-import { getCategory, portfolioSectionsFor, profileCategory, rankedRoles } from '@/core/taxonomy';
-import { Avatar, ButtonLink, Card, EmptyState, MockBadge, Pill, Reveal, Skeleton, Still } from '@/design-system';
+import { getCategory, profileCategory, rankedRoles } from '@/core/taxonomy';
+import { Avatar, ButtonLink, Card, EmptyState, Pill, Reveal, Skeleton, Still } from '@/design-system';
+import { PortfolioView } from './portfolio/PortfolioView';
 import { PostCard } from '../feed/PostCard';
 
 export function ProfilePage() {
@@ -17,7 +18,7 @@ export function ProfilePage() {
 
   const ranked = rankedRoles(member.roles);
   const category = profileCategory(member.roles);
-  const sections = portfolioSectionsFor(member.roles);
+  const isOwner = viewer.member?.id === member.id;
   const posts = (feed ?? []).filter((item) => item.author.id === member.id);
   const slotNames = ['Primary', 'Secondary', 'Third'];
 
@@ -36,7 +37,10 @@ export function ProfilePage() {
               {[member.pronouns, member.location, `Member since ${member.joinedYear}`].filter(Boolean).join(' · ')}
             </p>
           </div>
-          {member.openToCollaborate && <Pill tone="tungsten" className="self-start sm:self-end">Open to collaborate</Pill>}
+          <div className="flex flex-wrap items-center gap-3 self-start sm:self-end">
+            {member.openToCollaborate && <Pill tone="tungsten">Open to collaborate</Pill>}
+            {isOwner && <ButtonLink to="/me/edit" variant="secondary">Edit profile</ButtonLink>}
+          </div>
         </div>
       </Card>
 
@@ -68,21 +72,8 @@ export function ProfilePage() {
 
         <div className="flex min-w-0 flex-col gap-8">
           <section aria-labelledby="portfolio">
-            <div className="mb-4 flex flex-wrap items-center gap-3">
-              <h2 id="portfolio" className="font-display text-3xl">Portfolio</h2>
-              <MockBadge>Filled in during milestone 2</MockBadge>
-            </div>
-            <p className="mb-4 text-sm text-muted">These sections come from this member's roles, primary role first.</p>
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {sections.map((s) => (
-                <li key={s.id}>
-                  <Card className="h-full border-dashed p-4">
-                    <p className="font-medium">{s.label}</p>
-                    <p className="mt-1 text-xs text-muted">{s.description}</p>
-                  </Card>
-                </li>
-              ))}
-            </ul>
+            <h2 id="portfolio" className="mb-4 font-display text-3xl">Portfolio</h2>
+            <PortfolioView member={member} isOwner={isOwner} />
           </section>
 
           <section aria-labelledby="posts" className="flex flex-col gap-5">

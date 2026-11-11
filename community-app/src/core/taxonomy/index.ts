@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { categories, roles, portfolioSections, MAX_ROLES, type PortfolioSectionDef, type ProfessionalRole, type ProfileCategory } from './config';
+import { categories, roles, portfolioSections, MAX_ROLES, type FieldDef, type FieldType, type PortfolioSectionDef, type ProfessionalRole, type ProfileCategory, type SectionLayout } from './config';
 import type { RoleSelection } from '../types';
 
 export { categories, roles, portfolioSections, MAX_ROLES };
-export type { PortfolioSectionDef, ProfessionalRole, ProfileCategory };
+export type { FieldDef, FieldType, PortfolioSectionDef, ProfessionalRole, ProfileCategory, SectionLayout };
 
 const roleById = new Map(roles.map((role) => [role.id, role]));
 const categoryById = new Map(categories.map((c) => [c.id, c]));

@@ -1,0 +1,107 @@
+/**
+ * Renderer registry: one component per section layout. A new layout means one new entry here;
+ * sections themselves are pure data in core/taxonomy/config.ts.
+ */
+import type { PortfolioSectionDef, SectionLayout } from '@/core/taxonomy';
+import type { PortfolioEntry } from '@/core/types';
+import { Icon, Still } from '@/design-system';
+
+type RendererProps = { section: PortfolioSectionDef; entries: PortfolioEntry[] };
+
+const fallbackStill = (alt: string) => ({ from: '#3a3226', to: '#0b0b0d', alt });
+
+function MediaGrid({ section, entries }: RendererProps) {
+  return (
+    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      {entries.map((e) => (
+        <li key={e.id}>
+          <figure>
+            <Still still={e.still ?? fallbackStill(e.values.caption || section.label)} className="aspect-[4/5] w-full" />
+            {e.values.caption && <figcaption className="mt-2 text-xs text-muted">{e.values.caption}</figcaption>}
+          </figure>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Reel({ entries }: RendererProps) {
+  return (
+    <ul className="grid gap-3 sm:grid-cols-2">
+      {entries.map((e) => (
+        <li key={e.id}>
+          <div className="relative">
+            <Still still={e.still ?? fallbackStill(e.values.title ?? 'Reel')} className="aspect-video w-full" />
+            <span className="absolute inset-0 grid place-items-center">
+              <span className="grid size-14 place-items-center rounded-full bg-black/50 text-white ring-1 ring-white/30"><Icon name="play" className="ml-1 size-5" /></span>
+            </span>
+            {e.values.length && <span className="absolute bottom-2 left-2 bg-black/60 px-1.5 py-0.5 text-xs tabular-nums text-white">{e.values.length}</span>}
+          </div>
+          <p className="mt-2 text-sm">{e.values.title}</p>
+          <p className="text-[11px] text-muted">Mock reel. Playback arrives with real uploads.</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Credits({ section, entries }: RendererProps) {
+  const roleField = section.fields.find((f) => f.key === 'role');
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[420px] text-left text-sm">
+        <thead>
+          <tr className="border-b border-line text-[10px] uppercase tracking-[0.14em] text-muted">
+            <th scope="col" className="py-2 pr-4 font-semibold">Title</th>
+            <th scope="col" className="py-2 pr-4 font-semibold">{roleField?.label ?? 'Role'}</th>
+            <th scope="col" className="py-2 pr-4 font-semibold">Year</th>
+            <th scope="col" className="py-2 font-semibold">Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {entries.map((e) => (
+            <tr key={e.id} className="border-b border-line/60 align-top">
+              <td className="py-3 pr-4 font-display text-lg leading-tight">{e.values.title}</td>
+              <td className="py-3 pr-4">{e.values.role}</td>
+              <td className="py-3 pr-4 tabular-nums text-muted">{e.values.year}</td>
+              <td className="py-3 text-muted">{e.values.note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Samples({ entries }: RendererProps) {
+  return (
+    <ul className="flex flex-col divide-y divide-line">
+      {entries.map((e) => (
+        <li key={e.id} className="py-3 first:pt-0">
+          <div className="flex flex-wrap items-baseline gap-x-3">
+            <p className="font-display text-xl">{e.values.title}</p>
+            {e.values.format && <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-tungsten">{e.values.format}</span>}
+            {e.values.meta && <span className="text-xs text-muted">{e.values.meta}</span>}
+          </div>
+          {e.values.detail && <p className="mt-1 text-sm text-text/85">{e.values.detail}</p>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Chips({ entries }: RendererProps) {
+  return (
+    <ul className="flex flex-wrap gap-2">
+      {entries.map((e) => <li key={e.id} className="border border-line px-3 py-1.5 text-sm">{e.values.item}</li>)}
+    </ul>
+  );
+}
+
+export const sectionRenderers: Record<SectionLayout, (props: RendererProps) => React.ReactNode> = {
+  'media-grid': MediaGrid,
+  reel: Reel,
+  credits: Credits,
+  samples: Samples,
+  chips: Chips,
+};

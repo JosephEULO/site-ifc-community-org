@@ -47,8 +47,8 @@ operating system's reduced-motion setting.
 
 ## Milestones
 
-1. Shell and feed (this build)
-2. Profiles, onboarding and directory
+1. Shell and feed (done)
+2. Profiles, onboarding and directory (done: join flow, role picker, portfolio editor, directory filters)
 3. Sharing (composer, mock uploads, comments, reactions)
 4. Spaces
 5. The Lab application flow

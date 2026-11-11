@@ -1,7 +1,7 @@
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import { useQueryClient } from '@tanstack/react-query';
 import { demoAccounts } from '@/core/auth/demoAccounts';
-import { useSession } from '@/core/auth/session';
+import { joinedAccount, useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { Avatar, Icon } from '@/design-system';
 
@@ -9,6 +9,8 @@ import { Avatar, Icon } from '@/design-system';
 export function AccountSwitcher() {
   const { viewer, account } = useViewer();
   const setAccount = useSession((s) => s.setAccount);
+  const joinedMemberId = useSession((s) => s.joinedMemberId);
+  const accounts = joinedMemberId ? [...demoAccounts, joinedAccount(joinedMemberId)] : demoAccounts;
   const queryClient = useQueryClient();
 
   return (
@@ -36,7 +38,7 @@ export function AccountSwitcher() {
               queryClient.invalidateQueries();
             }}
           >
-            {demoAccounts.map((a) => (
+            {accounts.map((a) => (
               <Dropdown.RadioItem
                 key={a.id}
                 value={a.id}

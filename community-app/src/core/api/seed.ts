@@ -2,13 +2,13 @@
  * DEMO SEED DATA. Every person below except the founder is fictional.
  * Media are generated gradient "stills", not real photos or clips.
  */
-import type { CommunityEvent, LabApplication, Member, MockStill, Post, ProjectPreview, Space } from '../types';
+import type { CommunityEvent, LabApplication, Member, MockStill, PortfolioEntry, Post, ProjectPreview, Space } from '../types';
 
 const still = (from: string, to: string, alt: string, angle = 135): MockStill => ({ from, to, alt, angle });
 
 export const LAB_SPACE_ID = 'space-lab';
 
-export const members: Member[] = [
+const baseMembers: Omit<Member, 'portfolio'>[] = [
   {
     id: 'm-joseph', handle: 'joseph', displayName: 'Joseph A. Eulo', location: 'Brooklyn, NY',
     bio: 'Founder of the Indie Film Collective and Indie Film Lab. Shoot with what you got.',
@@ -80,6 +80,82 @@ export const members: Member[] = [
     platformRole: 'member', openToCollaborate: true, joinedYear: 2021, fictional: true,
   },
 ];
+
+let entrySeq = 0;
+const e = (values: Record<string, string>, frame?: MockStill): PortfolioEntry => ({ id: `pe-${++entrySeq}`, values, still: frame });
+
+/** DEMO portfolio content. Titles and credits are fictional, except Joseph's own projects. */
+const portfolios: Record<string, Member['portfolio']> = {
+  'm-joseph': {
+    filmography: [
+      e({ title: 'Interdimensional', role: 'Co-director', year: '2026', note: 'Feature documentary' }),
+      e({ title: 'Eternal', role: 'Creator and writer', year: '2026', note: 'Series in development' }),
+      e({ title: 'Tráfico', role: 'Writer and director', year: '2026', note: 'In development' }),
+    ],
+    'demo-reel': [e({ title: 'First Frame Media reel', length: '2:10' }, still('#6b5526', '#0b0b0d', 'Director reel still: a camera operator at night'))],
+    'production-credits': [e({ title: '250+ productions', role: 'Producer, First Frame Media', year: '2011 to now', note: 'Narrative, documentary, education' })],
+    'writing-samples': [e({ title: 'The Mind of an Indie Filmmaker', format: 'Other', detail: 'A hybrid memoir and field guide for independent filmmakers.', meta: 'Book in progress' })],
+  },
+  'm-maya': {
+    'demo-reel': [e({ title: 'Cinematography reel 2026', length: '1:48' }, still('#1b3b4a', '#05080a', 'Night exterior under sodium-vapor light', 200))],
+    'production-credits': [
+      e({ title: 'Graveyard Shift', role: 'Director of photography', year: '2026', note: 'Short, in production' }),
+      e({ title: 'Paper Lanterns', role: 'Director of photography', year: '2025', note: 'Garden State Film Festival' }),
+      e({ title: 'Hold Music', role: 'Camera operator', year: '2024' }),
+    ],
+    equipment: [e({ item: 'Sony FX6' }), e({ item: 'Vintage Super Takumar primes' }), e({ item: 'Aputure 600d' }), e({ item: '4x4 bounce kit' })],
+    gallery: [
+      e({ caption: 'Set still, "Paper Lanterns"' }, still('#a0703a', '#1a0f06', 'Lantern-lit alley set still')),
+      e({ caption: 'Portrait study' }, still('#5a6f80', '#0b0b0d', 'Window-lit portrait')),
+      e({ caption: 'Boardwalk, February' }, still('#7d8a90', '#151a1d', 'Winter boardwalk')),
+    ],
+  },
+  'm-theo': {
+    headshots: [
+      e({ caption: 'Theatrical, 2026' }, still('#6d5a8a', '#140f1f', 'Headshot placeholder, dramatic')),
+      e({ caption: 'Commercial, 2026' }, still('#9b8a6a', '#1f1a12', 'Headshot placeholder, warm smile')),
+    ],
+    'acting-reel': [e({ title: 'Drama reel', length: '1:30' }, still('#3d2f52', '#0b0b0d', 'Acting reel still: close-up in low light'))],
+    'acting-credits': [
+      e({ title: 'Hold Music', role: 'Danny (lead)', year: '2024', note: 'Dir. R. Delgado' }),
+      e({ title: 'Our Town', role: 'George Gibbs', year: '2023', note: 'Walnut Street Theatre' }),
+    ],
+    'special-skills': [e({ item: 'Stage combat' }), e({ item: 'Philly and Boston accents' }), e({ item: 'Guitar' }), e({ item: 'Spanish (conversational)' })],
+    filmography: [e({ title: 'Second Shift', role: 'Writer and director', year: '2026', note: 'Short in development' })],
+  },
+  'm-rosa': {
+    'demo-reel': [e({ title: 'Edit and color reel', length: '2:05' }, still('#2c5566', '#08141a', 'Edit timeline frame'))],
+    'production-credits': [
+      e({ title: 'The Last Ferry', role: 'Editor and colorist', year: '2026', note: 'Lab challenge short' }),
+      e({ title: 'Hold Music', role: 'Director and editor', year: '2024' }),
+    ],
+    filmography: [e({ title: 'Hold Music', role: 'Director', year: '2024', note: 'Short' })],
+  },
+  'm-amara': {
+    'writing-samples': [
+      e({ title: 'The Answering Machine', format: 'Feature', detail: "A grieving son inherits his mother's answering machine, and the messages keep coming.", meta: '104 pages' }),
+      e({ title: 'Low Tide', format: 'Short', detail: 'Two sisters scatter their father\'s ashes in the wrong ocean.', meta: '14 pages' }),
+    ],
+    filmography: [e({ title: 'Low Tide', role: 'Writer', year: '2025', note: 'Short' })],
+  },
+  'm-dev': {
+    'audio-samples': [
+      e({ title: 'Kitchen Symphony teaser', format: 'Score', detail: 'Found sounds only.', meta: '0:30' }),
+      e({ title: 'Paper Lanterns main theme', format: 'Score', meta: '2:14' }),
+    ],
+    'production-credits': [e({ title: 'Paper Lanterns', role: 'Composer', year: '2025' })],
+  },
+  'm-june': {
+    'audio-samples': [e({ title: 'Commercial read', format: 'Voice sample', meta: '0:45' }), e({ title: 'Horror narration', format: 'Voice sample', meta: '1:10' })],
+    'acting-credits': [e({ title: 'The Hollow Hour', role: 'Narrator', year: '2025', note: 'Audio drama podcast' })],
+  },
+  'm-nia': {
+    gallery: [e({ caption: '1940s wool coat, built from a blanket' }, still('#6b4a8a', '#140c1f', 'Wool coat on a dress form'))],
+    'production-credits': [e({ title: 'Shore Shorts', role: 'Costume designer', year: '2026' })],
+  },
+};
+
+export const members: Member[] = baseMembers.map((m) => ({ ...m, portfolio: portfolios[m.id] ?? {} }));
 
 export const spaces: Space[] = [
   {

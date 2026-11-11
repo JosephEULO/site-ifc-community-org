@@ -7,6 +7,8 @@ import { LabPage } from '@/features/lab/LabPage';
 import { ApplyPage } from '@/features/lab/ApplyPage';
 import { MembersPage } from '@/features/profiles/MembersPage';
 import { ProfilePage } from '@/features/profiles/ProfilePage';
+import { ProfileEditorPage } from '@/features/profiles/editor/ProfileEditorPage';
+import { JoinPage } from '@/features/profiles/onboarding/JoinPage';
 import { EventsPage } from '@/features/events/EventsPage';
 import { ProjectsPage } from '@/features/projects/ProjectsPage';
 import { AdminPage } from '@/features/admin/AdminPage';
@@ -25,6 +27,8 @@ export const routes: RouteObject[] = [
       { path: 'lab/apply', element: <ApplyPage /> },
       { path: 'members', element: <MembersPage /> },
       { path: 'members/:handle', element: <ProfilePage /> },
+      { path: 'me/edit', element: <ProfileEditorPage /> },
+      { path: 'join', element: <JoinPage /> },
       { path: 'events', element: <EventsPage /> },
       { path: 'projects', element: <ProjectsPage /> },
       { path: 'talent', element: <ComingSoon title="Talent Pool" body="Opt-in actor and crew profiles with availability and skill filters." /> },

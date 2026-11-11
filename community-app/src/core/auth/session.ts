@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage, type StateStorage } from 'zustand/middleware';
-import { demoAccounts } from './demoAccounts';
+import { demoAccounts, type DemoAccount } from './demoAccounts';
 
 /** localStorage can be missing or blocked (private windows, previews); never let that break the app. */
 const safeStorage: StateStorage = {
@@ -15,23 +15,46 @@ const safeStorage: StateStorage = {
   },
 };
 
+export const JOINED_ACCOUNT_ID = 'joined';
+
 interface SessionState {
   accountId: string;
+  /** Member created through the demo join flow in this browser, if any. */
+  joinedMemberId: string | null;
+  /** Increments whenever the demo store changes, so screens re-read profiles. Not persisted. */
+  storeVersion: number;
+  bumpStore: () => void;
   setAccount: (id: string) => void;
+  signInAsJoined: (memberId: string) => void;
+  clearJoined: () => void;
 }
 
 export const useSession = create<SessionState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       accountId: 'member',
+      joinedMemberId: null,
+      storeVersion: 0,
+      bumpStore: () => set((st) => ({ storeVersion: st.storeVersion + 1 })),
       setAccount: (id) => {
-        if (demoAccounts.some((a) => a.id === id)) set({ accountId: id });
+        if (demoAccounts.some((a) => a.id === id) || (id === JOINED_ACCOUNT_ID && get().joinedMemberId)) set({ accountId: id });
       },
+      signInAsJoined: (memberId) => set({ joinedMemberId: memberId, accountId: JOINED_ACCOUNT_ID }),
+      clearJoined: () => set({ joinedMemberId: null, accountId: 'member' }),
     }),
-    { name: 'ifc-demo-session', storage: createJSONStorage(() => safeStorage) },
+    {
+      name: 'ifc-demo-session',
+      storage: createJSONStorage(() => safeStorage),
+      partialize: (st) => ({ accountId: st.accountId, joinedMemberId: st.joinedMemberId }),
+    },
   ),
 );
 
-export function currentAccount(accountId: string) {
+export function joinedAccount(memberId: string): DemoAccount {
+  return { id: JOINED_ACCOUNT_ID, label: 'You (new member)', description: 'The profile you created in the join flow.', memberId };
+}
+
+export function currentAccount(accountId: string, joinedMemberId: string | null = null): DemoAccount {
+  if (accountId === JOINED_ACCOUNT_ID && joinedMemberId) return joinedAccount(joinedMemberId);
   return demoAccounts.find((a) => a.id === accountId) ?? demoAccounts[0]!;
 }

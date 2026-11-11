@@ -31,8 +31,8 @@ function Welcome() {
         </p>
         {!first && (
           <div className="mt-5 flex flex-wrap gap-2">
-            <ButtonLink to="/members">Meet the community</ButtonLink>
-            <ButtonLink to="/lab" variant="secondary">Preview Indie Film Lab</ButtonLink>
+            <ButtonLink to="/join">Join the Collective, free</ButtonLink>
+            <ButtonLink to="/members" variant="secondary">Meet the community</ButtonLink>
           </div>
         )}
       </div>

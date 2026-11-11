@@ -18,6 +18,14 @@ export interface MockStill {
   alt: string;
 }
 
+/** One item in a portfolio section. Field values are keyed by the section's FieldDef keys. */
+export interface PortfolioEntry {
+  id: string;
+  values: Record<string, string>;
+  /** Placeholder frame for media fields in the prototype (no real uploads yet). */
+  still?: MockStill;
+}
+
 export interface Member {
   id: string;
   handle: string;
@@ -31,6 +39,11 @@ export interface Member {
   platformRole: PlatformRole;
   openToCollaborate: boolean;
   joinedYear: number;
+  /**
+   * Portfolio entries keyed by section id. Sections whose roles were dropped keep their entries
+   * but are hidden (approved decision 7), so nothing is lost if the role is added back.
+   */
+  portfolio: Record<string, PortfolioEntry[]>;
   /** Fictional demo person (everyone except the founder). */
   fictional: boolean;
 }

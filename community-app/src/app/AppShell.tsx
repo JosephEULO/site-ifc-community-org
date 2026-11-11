@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { useViewer } from '@/core/auth/useViewer';
 import { visibleModules, type FeatureModule } from '@/core/modules/registry';
-import { Icon } from '@/design-system';
+import { ButtonLink, Icon } from '@/design-system';
 import { AccountSwitcher } from './AccountSwitcher';
 
 /** Wordmark in the indiefilmlab.org style: a film-perforation strip, then "IF" with a gold "C". */
@@ -101,7 +101,13 @@ export function AppShell() {
           <header className="sticky top-0 z-40 flex items-center justify-between gap-4 border-b border-line bg-ink/85 px-4 py-3 backdrop-blur-md sm:px-6">
             <div className="lg:hidden"><Wordmark /></div>
             <div className="hidden lg:block" />
-            <AccountSwitcher />
+            <div className="flex items-center gap-3">
+              {!viewer.member && <ButtonLink to="/join" className="hidden px-4 py-2.5 sm:inline-flex">Join free</ButtonLink>}
+              {viewer.member && (
+                <Link to={`/members/${viewer.member.handle}`} className="label-caps hidden text-muted hover:text-tungsten md:inline">My profile</Link>
+              )}
+              <AccountSwitcher />
+            </div>
           </header>
 
           <main id="main" tabIndex={-1} className="px-4 pb-28 pt-8 outline-none sm:px-6 lg:px-10 lg:pb-16">

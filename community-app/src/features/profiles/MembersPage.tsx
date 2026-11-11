@@ -1,27 +1,32 @@
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { useDeferredValue, useState } from 'react';
+import { useDeferredValue, useId, useState } from 'react';
 import { getMembers } from '@/core/api/mockApi';
-import { categories, getRole } from '@/core/taxonomy';
+import { useSession } from '@/core/auth/session';
+import { categories, roles } from '@/core/taxonomy';
 import { EmptyState, Icon, PageHeader, Reveal, Skeleton } from '@/design-system';
 import { ProfileCard } from './ProfileCard';
 
 export function MembersPage() {
   const [query, setQuery] = useState('');
-  const [category, setCategory] = useState<string | null>(null);
+  const [categoryId, setCategoryId] = useState<string | null>(null);
+  const [roleId, setRoleId] = useState<string | null>(null);
+  const [primaryOnly, setPrimaryOnly] = useState(false);
   const deferred = useDeferredValue(query);
-  const { data, isLoading } = useQuery({ queryKey: ['members', deferred], queryFn: () => getMembers(deferred) });
-
-  // Category filter matches any of a member's roles, not just the primary one.
-  const results = (data ?? []).filter((m) => !category || m.roles.some((r) => getRole(r.roleId)?.categoryId === category));
+  const version = useSession((s) => s.storeVersion);
+  const roleSelectId = useId();
+  const filters = { query: deferred, categoryId, roleId, primaryOnly };
+  const { data, isLoading } = useQuery({ queryKey: ['members', filters, version], queryFn: () => getMembers(filters) });
+  const roleOptions = roles.filter((r) => r.active && (!categoryId || r.categoryId === categoryId));
+  const results = data ?? [];
 
   return (
     <div>
       <PageHeader eyebrow="Community" title="Members">
-        Actors, artists and filmmakers of the Collective. Search by name, place or any role someone has chosen.
+        Actors, artists and filmmakers of the Collective. Search by name, place or any of the roles someone has chosen.
       </PageHeader>
 
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center">
         <label className="relative flex-1">
           <span className="sr-only">Search members</span>
           <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" />
@@ -38,12 +43,9 @@ export function MembersPage() {
             <button
               key={c.label}
               type="button"
-              aria-pressed={category === c.id}
-              onClick={() => setCategory(c.id)}
-              className={clsx(
-                'label-caps border px-4 py-3 transition',
-                category === c.id ? 'border-tungsten bg-tungsten-soft text-tungsten' : 'border-line text-muted hover:text-text',
-              )}
+              aria-pressed={categoryId === c.id}
+              onClick={() => { setCategoryId(c.id); setRoleId(null); }}
+              className={clsx('label-caps border px-4 py-3 transition', categoryId === c.id ? 'border-tungsten bg-tungsten-soft text-tungsten' : 'border-line text-muted hover:text-text')}
             >
               {c.label}
             </button>
@@ -51,7 +53,27 @@ export function MembersPage() {
         </div>
       </div>
 
-      <p className="mb-4 text-xs text-muted" aria-live="polite">{isLoading ? 'Searching...' : `${results.length} ${results.length === 1 ? 'member' : 'members'}`}</p>
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <label htmlFor={roleSelectId} className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Role</label>
+        <select
+          id={roleSelectId}
+          value={roleId ?? ''}
+          onChange={(e) => setRoleId(e.target.value || null)}
+          className="border border-line bg-surface px-3 py-2.5 text-sm focus:border-tungsten focus:outline-none sm:w-64"
+        >
+          <option value="">Any role</option>
+          {roleOptions.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
+        </select>
+        <label className="flex items-center gap-2 text-sm text-muted sm:ml-4">
+          <input type="checkbox" checked={primaryOnly} onChange={(e) => setPrimaryOnly(e.target.checked)} className="size-4 accent-[var(--color-tungsten)]" />
+          Primary role only
+        </label>
+      </div>
+
+      <p className="mb-4 text-xs text-muted" aria-live="polite">
+        {isLoading ? 'Searching…' : `${results.length} ${results.length === 1 ? 'member' : 'members'}`}
+        {!primaryOnly && (categoryId || roleId || query) ? ' · matching any of their roles, primary matches first' : ''}
+      </p>
 
       <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
         {isLoading && [0, 1, 2].map((i) => <li key={i}><Skeleton className="h-60" /></li>)}
@@ -60,7 +82,7 @@ export function MembersPage() {
         ))}
       </ul>
       {!isLoading && results.length === 0 && <EmptyState title="No members match yet">Try a different role, name or city.</EmptyState>}
-      <p className="mt-8 text-xs text-muted">All members except Joseph are fictional demo profiles. Role filters and full search arrive in milestone 2.</p>
+      <p className="mt-8 text-xs text-muted">All members except Joseph are fictional demo profiles.</p>
     </div>
   );
 }

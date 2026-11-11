@@ -6,7 +6,7 @@ import { routes } from './router';
 import { useSession } from '@/core/auth/session';
 import { demoAccounts } from '@/core/auth/demoAccounts';
 
-const paths = ['/', '/spaces', '/spaces/collective', '/spaces/shore-shorts', '/lab', '/lab/apply', '/members', '/members/maya-okafor', '/events', '/projects', '/talent', '/messages', '/admin', '/nope'];
+const paths = ['/', '/join', '/me/edit', '/spaces', '/spaces/collective', '/spaces/shore-shorts', '/lab', '/lab/apply', '/members', '/members/maya-okafor', '/events', '/projects', '/talent', '/messages', '/admin', '/nope'];
 
 describe('every screen renders for every demo account', () => {
   for (const account of demoAccounts) {
