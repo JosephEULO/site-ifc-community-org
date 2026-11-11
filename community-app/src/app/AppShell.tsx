@@ -5,24 +5,19 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { useViewer } from '@/core/auth/useViewer';
 import { visibleModules, type FeatureModule } from '@/core/modules/registry';
-import { ButtonLink, Icon } from '@/design-system';
-import logoWhite from '@/assets/brand/ifc-logo-white.png';
+import { ButtonLink, Icon, IfcLogo } from '@/design-system';
 import { AccountSwitcher } from './AccountSwitcher';
 
 /**
- * The Indie Film Collective logo (Joey's own artwork). The white version is
- * rendered from the black master file so the edges stay clean on dark grounds.
+ * The Indie Film Collective logo (Joey's own artwork), drawn inline as a vector
+ * so it never depends on an image file loading.
  */
 function Wordmark({ size = 'sidebar' }: { size?: 'sidebar' | 'header' }) {
   return (
     <Link to="/" aria-label="Indie Film Collective home" className="group flex flex-col items-start gap-2">
-      <img
-        src={logoWhite}
-        alt="Indie Film Collective"
-        width={900}
-        height={264}
+      <IfcLogo
         className={clsx(
-          'block h-auto transition-opacity duration-200 group-hover:opacity-85',
+          'block h-auto text-text transition-opacity duration-200 group-hover:opacity-85',
           size === 'sidebar' ? 'w-[188px]' : 'w-[118px] sm:w-[136px]',
         )}
       />
