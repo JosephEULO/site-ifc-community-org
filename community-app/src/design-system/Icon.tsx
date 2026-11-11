@@ -1,6 +1,6 @@
 import type { IconName } from '@/core/modules/registry';
 
-type Name = IconName | 'play' | 'chevron' | 'search' | 'plus' | 'lock' | 'globe' | 'users' | 'spark' | 'comment' | 'applause' | 'heart' | 'insight' | 'cc' | 'arrow' | 'gear' | 'sun' | 'moon' | 'monitor';
+type Name = IconName | 'play' | 'chevron' | 'search' | 'plus' | 'lock' | 'globe' | 'users' | 'spark' | 'comment' | 'applause' | 'heart' | 'insight' | 'cc' | 'arrow' | 'gear' | 'sun' | 'moon' | 'monitor' | 'film' | 'mic' | 'link' | 'list' | 'listOrdered' | 'quote' | 'image';
 
 const paths: Record<Name, string> = {
   home: 'M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5',
@@ -31,6 +31,13 @@ const paths: Record<Name, string> = {
   sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
   moon: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z',
   monitor: 'M3 4h18v12H3zM8 20h8M12 16v4',
+  film: 'M3 5h18v14H3zM7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4',
+  mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6',
+  link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
+  listOrdered: 'M10 6h10M10 12h10M10 18h10M4 4.5h1.5V9M4 9h3M4 14.5c.4-.6 2.6-.9 2.6.6 0 1-2.6 2-2.6 3.4h3',
+  quote: 'M5 17c2.5-1 3.5-3 3.5-6H5V6h5v5c0 4-2 6.8-5 8M14 17c2.5-1 3.5-3 3.5-6H14V6h5v5c0 4-2 6.8-5 8',
+  image: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9.5h.01',
 };
 
 export function Icon({ name, className = 'size-5', label }: { name: Name; className?: string; label?: string }) {

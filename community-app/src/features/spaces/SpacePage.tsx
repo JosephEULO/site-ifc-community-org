@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { RichText } from '@/features/richtext';
 import clsx from 'clsx';
 import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
@@ -106,7 +107,7 @@ export function SpacePage() {
           <Card className="grid gap-6 p-6 md:grid-cols-2">
             <div>
               <h2 className="font-display text-3xl">About this Space</h2>
-              <p className="mt-3 leading-relaxed text-text/90">{space.description}</p>
+              <RichText text={space.description} className="mt-3 text-text/90" />
             </div>
             <div className="flex flex-col gap-4 text-sm">
               <div>

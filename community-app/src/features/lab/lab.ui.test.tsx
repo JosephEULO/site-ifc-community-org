@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
+import { fillRich } from '@/test/richText';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -31,9 +32,9 @@ describe('Lab application UI', () => {
     await user.click(screen.getByRole('button', { name: 'Send application' }));
     expect(await screen.findByText(/need another look/i)).toBeInTheDocument();
 
-    await user.type(screen.getByLabelText('Tell us about your filmmaking so far.'), 'I have shot four music videos on a phone and cut them myself in DaVinci Resolve.');
-    await user.type(screen.getByLabelText(/What do you want to make or learn/), 'Make my first narrative short and learn how to direct actors with confidence.');
-    await user.type(screen.getByLabelText(/give and receive feedback/), 'Specific notes help me most, and I try to start with what is working.');
+    await fillRich('Tell us about your filmmaking so far.', 'I have shot four music videos on a phone and cut them myself in DaVinci Resolve.');
+    await fillRich(/What do you want to make or learn/, 'Make my first narrative short and learn how to direct actors with confidence.');
+    await fillRich(/give and receive feedback/, 'Specific notes help me most, and I try to start with what is working.');
     await user.click(screen.getByRole('checkbox', { name: 'Monthly challenges' }));
     await user.click(screen.getByRole('checkbox', { name: /treat fellow Lab members with respect/ }));
     await user.click(screen.getByRole('button', { name: 'Send application' }));
@@ -76,7 +77,7 @@ describe('Lab application UI', () => {
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getByRole('button', { name: 'Send request' }));
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(/message/);
-    await user.type(within(dialog).getByRole('textbox'), 'Could you share a cut you edited?');
+    await fillRich(/what do you need to know/i, 'Could you share a cut you edited?', dialog);
     await user.click(within(dialog).getByRole('button', { name: 'Send request' }));
     expect(await screen.findByRole('button', { name: /^Info requested \(2\)/ })).toBeInTheDocument();
     admin.dispose();

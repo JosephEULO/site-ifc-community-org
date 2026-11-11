@@ -16,6 +16,16 @@ let blobSeq = 0;
 URL.createObjectURL = () => `blob:test/${++blobSeq}`;
 URL.revokeObjectURL = () => {};
 
+// jsdom has no layout; the rich text editor (ProseMirror) asks for rectangles and hit tests.
+const emptyRect = () => ({ x: 0, y: 0, top: 0, left: 0, bottom: 0, right: 0, width: 0, height: 0, toJSON: () => ({}) }) as DOMRect;
+const emptyList = () => Object.assign([], { item: () => null }) as unknown as DOMRectList;
+if (!Range.prototype.getClientRects) Range.prototype.getClientRects = emptyList;
+if (!Range.prototype.getBoundingClientRect) Range.prototype.getBoundingClientRect = emptyRect;
+if (!(Element.prototype as Partial<Element>).getClientRects) Element.prototype.getClientRects = emptyList;
+const nodeProto = Node.prototype as unknown as { getClientRects?: () => DOMRectList; getBoundingClientRect?: () => DOMRect };
+if (!nodeProto.getClientRects) nodeProto.getClientRects = emptyList;
+if (!nodeProto.getBoundingClientRect) nodeProto.getBoundingClientRect = emptyRect;
+
 // Every test starts from the seed data and the default demo account.
 beforeEach(() => {
   try { window.localStorage.clear(); } catch { /* ignore */ }

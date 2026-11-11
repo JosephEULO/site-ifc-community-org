@@ -1,0 +1,56 @@
+import clsx from 'clsx';
+import { embedFromUrl, type EmbedInfo } from '@/core/richtext';
+import { Icon } from '@/design-system';
+
+/**
+ * A player for a linked video or audio file. Players come only from embedFromUrl, which
+ * rebuilds the address from a recognised id on a fixed host; nothing autoplays, and every
+ * player has a plain link underneath in case the site can't load inside this page.
+ */
+export function MediaEmbed({ url, className }: { url: string; className?: string }) {
+  const info = embedFromUrl(url);
+  if (!info) return null;
+  return (
+    <figure className={clsx('my-4 overflow-hidden border border-line bg-surface-2', className)}>
+      <Player info={info} />
+      <figcaption className="flex items-center justify-between gap-3 px-3 py-2 text-xs text-muted">
+        <span className="inline-flex items-center gap-1.5"><Icon name={info.media === 'video' ? 'film' : 'mic'} className="size-3.5" />{label(info)}</span>
+        <a href={info.href} target="_blank" rel="noopener noreferrer nofollow ugc" className="truncate text-tungsten hover:underline">
+          Open on {info.provider === 'file' ? 'its site' : info.site}<span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      </figcaption>
+    </figure>
+  );
+}
+
+function label(info: EmbedInfo): string {
+  if (info.provider === 'file') return info.media === 'video' ? 'Video file' : 'Audio file';
+  return `${info.site} ${info.media}`;
+}
+
+function Player({ info }: { info: EmbedInfo }) {
+  if (info.player === 'video') return <video src={info.src} controls preload="metadata" className="block aspect-video w-full bg-black"><a href={info.href}>Download the video</a></video>;
+  if (info.player === 'audio') return <audio src={info.src} controls preload="metadata" className="block w-full p-3" aria-label="Audio file" />;
+  if (info.player === 'link') {
+    return (
+      <a href={info.href} target="_blank" rel="noopener noreferrer nofollow ugc" className="flex items-center gap-3 px-4 py-5 hover:bg-surface">
+        <span className="grid size-10 place-items-center bg-tungsten-soft text-tungsten"><Icon name="mic" className="size-5" /></span>
+        <span className="min-w-0"><span className="block font-medium text-text">Listen on {info.site}</span><span className="block truncate text-xs text-muted">{info.href}</span></span>
+      </a>
+    );
+  }
+  const isVideo = info.media === 'video';
+  return (
+    <iframe
+      src={info.src}
+      title={`${info.site} ${info.media} player`}
+      loading="lazy"
+      referrerPolicy="strict-origin-when-cross-origin"
+      sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox"
+      allow="encrypted-media; picture-in-picture; fullscreen; clipboard-write"
+      allowFullScreen
+      className={clsx('block w-full border-0', isVideo && 'aspect-video')}
+      style={isVideo ? undefined : { height: info.height ?? 166 }}
+    />
+  );
+}

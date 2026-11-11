@@ -3,6 +3,7 @@
  * Role rules come from the taxonomy's roleSelectionSchema, so they are enforced below the UI.
  */
 import { z } from 'zod';
+import { normalizeRichText, richTextLength } from '../richtext';
 import { portfolioSections, roleSelectionSchemaFor } from '../taxonomy';
 import type { PortfolioEntry } from '../types';
 
@@ -14,7 +15,7 @@ export const basicsSchema = z.object({
     .regex(HANDLE_PATTERN, 'Use lowercase letters, numbers and single hyphens.'),
   pronouns: z.string().trim().max(30).optional(),
   location: z.string().trim().min(2, 'Add a city or region.').max(60),
-  bio: z.string().trim().max(400, 'Keep your bio under 400 characters.'),
+  bio: z.string().transform(normalizeRichText).refine((v) => richTextLength(v) <= 400 && v.length <= 1200, 'Keep your bio under 400 characters.'),
   openToCollaborate: z.boolean(),
 });
 

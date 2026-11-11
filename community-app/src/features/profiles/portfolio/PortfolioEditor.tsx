@@ -3,6 +3,7 @@ import { useId } from 'react';
 import type { FieldDef, PortfolioSectionDef } from '@/core/taxonomy';
 import type { PortfolioEntry } from '@/core/types';
 import { Button, MockBadge, Still } from '@/design-system';
+import { RichTextField } from '@/features/richtext';
 
 let tempSeq = 0;
 const newEntry = (): PortfolioEntry => ({ id: `pe-draft-${Date.now().toString(36)}-${++tempSeq}`, values: {} });
@@ -29,7 +30,12 @@ function FieldInput({ field, value, onChange, entryLabel }: { field: FieldDef; v
     );
   }
   if (field.type === 'longText') {
-    return <div>{label}<textarea id={id} rows={3} value={value} placeholder={field.placeholder} onChange={(e) => onChange(e.target.value)} className={inputClass} /></div>;
+    return (
+      <div>
+        <span id={`${id}-label`} className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">{field.label}<span className="sr-only"> for {entryLabel}</span></span>
+        <RichTextField id={id} labelId={`${id}-label`} value={value} placeholder={field.placeholder} onChange={onChange} variant="compact" size="sm" maxLength={600} />
+      </div>
+    );
   }
   if (field.type === 'select') {
     return (

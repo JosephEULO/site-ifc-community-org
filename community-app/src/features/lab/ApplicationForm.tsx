@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { RichTextField } from '@/features/richtext';
 import clsx from 'clsx';
 import {
   LAB_INTERESTS, LAB_QUESTIONS_ARE_DRAFT, LONG_MAX, emptyLabAnswers, labQuestions, validateLabAnswers,
@@ -33,12 +34,9 @@ function Question({ q, answers, set, error, showErrors }: {
       const value = answers[q.id] as string;
       return (
         <div>
-          <label htmlFor={id} className="mb-2 block text-sm font-medium text-text">{label}</label>
-          <textarea id={id} rows={5} aria-describedby={describedBy} aria-invalid={Boolean(err)} value={value} maxLength={LONG_MAX} onChange={(e) => set(q.id, e.target.value as never)} className={inputClass} />
-          <div className="flex items-start justify-between gap-4">
-            {help ?? <span />}
-            <span className="mt-1.5 shrink-0 text-xs tabular-nums text-muted" aria-hidden>{value.trim().length}/{LONG_MAX}</span>
-          </div>
+          <label id={`${id}-label`} className="mb-2 block text-sm font-medium text-text">{label}</label>
+          <RichTextField id={id} labelId={`${id}-label`} describedBy={describedBy} invalid={Boolean(err)} value={value} maxLength={LONG_MAX} onChange={(v) => set(q.id, v as never)} variant="compact" size="sm" minHeight="6rem" />
+          {help}
         </div>
       );
     }

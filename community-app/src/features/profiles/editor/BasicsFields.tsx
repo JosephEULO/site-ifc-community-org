@@ -1,15 +1,17 @@
 import { useId } from 'react';
 import type { ProfileBasics } from '@/core/profile/schema';
+import { RichTextField } from '@/features/richtext';
 
 const inputClass = 'w-full border border-line bg-surface-2 px-3 py-3 text-sm placeholder:text-muted focus:border-tungsten focus:outline-none aria-[invalid=true]:border-danger';
 
-function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string; children: (props: { id: string; describedBy?: string }) => React.ReactNode }) {
+function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string; children: (props: { id: string; labelId: string; describedBy?: string }) => React.ReactNode }) {
   const id = useId();
   const hintId = `${id}-hint`;
+  const labelId = `${id}-label`;
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{label}</label>
-      {children({ id, describedBy: hint || error ? hintId : undefined })}
+      <label id={labelId} htmlFor={id} className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{label}</label>
+      {children({ id, labelId, describedBy: hint || error ? hintId : undefined })}
       {(error || hint) && <p id={hintId} className={error ? 'mt-1 text-xs text-danger' : 'mt-1 text-xs text-muted'}>{error ?? hint}</p>}
     </div>
   );
@@ -32,8 +34,8 @@ export function BasicsFields({ value, onChange, errors = {} }: { value: ProfileB
         {({ id, describedBy }) => <input id={id} aria-describedby={describedBy} aria-invalid={Boolean(errors.location)} value={value.location} onChange={(e) => set('location', e.target.value)} placeholder="Brooklyn, NY" className={inputClass} />}
       </Field>
       <div className="sm:col-span-2">
-        <Field label="Bio" hint={`${value.bio.length} of 400 characters`} error={errors.bio}>
-          {({ id, describedBy }) => <textarea id={id} aria-describedby={describedBy} aria-invalid={Boolean(errors.bio)} rows={4} value={value.bio} onChange={(e) => set('bio', e.target.value)} placeholder="What do you make, and what do you want to make next?" className={inputClass} />}
+        <Field label="Bio" error={errors.bio}>
+          {({ id, labelId, describedBy }) => <RichTextField id={id} labelId={labelId} describedBy={describedBy} invalid={Boolean(errors.bio)} value={value.bio} onChange={(v) => set('bio', v)} maxLength={400} variant="compact" size="sm" placeholder="What do you make, and what do you want to make next?" />}
         </Field>
       </div>
       <label className="flex items-center gap-3 text-sm sm:col-span-2">

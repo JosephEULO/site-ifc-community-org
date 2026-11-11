@@ -137,3 +137,50 @@ body {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* Rich text: how formatted posts, comments, bios and descriptions look, both on the page
+   (.rich-text) and while writing (.rich-editor). */
+@layer components {
+  .rich-text, .rich-editor .ProseMirror {
+    overflow-wrap: anywhere;
+    line-height: 1.65;
+  }
+  .rich-text-md, .rich-editor-md .ProseMirror { font-size: 1rem; }
+  .rich-text-sm, .rich-editor-sm .ProseMirror { font-size: 0.875rem; }
+  :is(.rich-text, .rich-editor .ProseMirror) > * + * { margin-top: 0.75em; }
+  :is(.rich-text, .rich-editor .ProseMirror) :is(h2, h3) {
+    font-family: var(--font-display);
+    font-size: 1.5em;
+    line-height: 1.15;
+  }
+  :is(.rich-text, .rich-editor .ProseMirror) :is(h3 + *, h4 + *) { margin-top: 0.4em; }
+  .rich-text h3 { font-family: var(--font-display); font-size: 1.5em; line-height: 1.15; }
+  .rich-text h4, .rich-editor .ProseMirror h3 { font-family: var(--font-display); font-size: 1.2em; line-height: 1.2; }
+  :is(.rich-text, .rich-editor .ProseMirror) :is(ul, ol) { padding-left: 1.4em; }
+  :is(.rich-text, .rich-editor .ProseMirror) ul { list-style: disc; }
+  :is(.rich-text, .rich-editor .ProseMirror) ol { list-style: decimal; }
+  :is(.rich-text, .rich-editor .ProseMirror) li + li { margin-top: 0.25em; }
+  :is(.rich-text, .rich-editor .ProseMirror) li > :is(ul, ol) { margin-top: 0.25em; }
+  :is(.rich-text, .rich-editor .ProseMirror) blockquote {
+    border-left: 3px solid var(--color-tungsten);
+    padding-left: 0.9em;
+    color: var(--color-muted);
+    font-style: italic;
+  }
+  :is(.rich-text, .rich-editor .ProseMirror) a { color: var(--color-tungsten); text-decoration: underline; text-underline-offset: 2px; }
+  :is(.rich-text, .rich-editor .ProseMirror) strong { font-weight: 650; color: var(--color-text); }
+  :is(.rich-text .mention, .rich-editor .mention) {
+    color: var(--color-tungsten);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .rich-text .mention:hover { text-decoration: underline; }
+  .rich-editor .ProseMirror { outline: none; min-height: var(--rich-min-height, 4.5rem); }
+  .rich-editor .ProseMirror p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    color: var(--color-muted);
+    float: left;
+    height: 0;
+    pointer-events: none;
+  }
+}

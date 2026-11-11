@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { RichText } from '@/features/richtext';
 import { useParams } from 'react-router';
 import { getFeed, getMember } from '@/core/api/mockApi';
 import { useViewer } from '@/core/auth/useViewer';
@@ -65,7 +66,7 @@ export function ProfilePage() {
           </Card>
           <Card as="section" className="p-5">
             <h2 className="font-display text-3xl">About</h2>
-            <p className="mt-2 text-sm leading-relaxed text-text/90">{member.bio}</p>
+            <RichText text={member.bio} size="sm" className="mt-2 text-text/90" />
             {member.fictional && <p className="mt-3 text-xs text-muted">Fictional demo profile.</p>}
           </Card>
         </aside>

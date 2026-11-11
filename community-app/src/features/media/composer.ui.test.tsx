@@ -1,4 +1,5 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
+import { fillRich } from '@/test/richText';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -20,7 +21,7 @@ describe('composer', () => {
     renderHome();
     await user.click(await screen.findByRole('button', { name: /share a clip/i }));
     const dialog = await screen.findByRole('dialog');
-    await user.type(within(dialog).getByLabelText('What are you working on?'), 'Lighting test from tonight');
+    await fillRich('What are you working on?', 'Lighting test from tonight', dialog);
     await user.upload(within(dialog).getByLabelText('Choose files to share'), png());
     expect(within(dialog).getByRole('progressbar', { name: /uploading set-still.png/i })).toBeInTheDocument();
     await within(dialog).findByText('Ready', {}, { timeout: 5000 });
@@ -70,7 +71,7 @@ describe('comments in the feed', () => {
     renderHome();
     const firstPost = (await screen.findAllByRole('article'))[0]!;
     await user.click(within(firstPost).getByRole('button', { name: /comment/ }));
-    await user.type(within(firstPost).getByLabelText('Write a comment'), 'Great use of practicals.');
+    await fillRich('Write a comment', 'Great use of practicals.', firstPost);
     await user.click(within(firstPost).getByRole('button', { name: 'Post' }));
     expect(await within(firstPost).findByText('Great use of practicals.')).toBeInTheDocument();
   });

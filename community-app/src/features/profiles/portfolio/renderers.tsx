@@ -3,6 +3,7 @@
  * sections themselves are pure data in core/taxonomy/config.ts.
  */
 import type { PortfolioSectionDef, SectionLayout } from '@/core/taxonomy';
+import { RichText } from '@/features/richtext';
 import type { PortfolioEntry } from '@/core/types';
 import { Icon, Still } from '@/design-system';
 
@@ -83,7 +84,7 @@ function Samples({ entries }: RendererProps) {
             {e.values.format && <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-tungsten">{e.values.format}</span>}
             {e.values.meta && <span className="text-xs text-muted">{e.values.meta}</span>}
           </div>
-          {e.values.detail && <p className="mt-1 text-sm text-text/85">{e.values.detail}</p>}
+          {e.values.detail && <RichText text={e.values.detail} size="sm" className="mt-1 text-text/85" />}
         </li>
       ))}
     </ul>

@@ -9,6 +9,7 @@ import type { Member, SpaceVisibility } from '@/core/types';
 import { Button, Card, Pill, Skeleton } from '@/design-system';
 import { visibilityLabel, visibilityExplainer } from '../spaces/SpacesPage';
 import { useAdminMutation } from './useAdminMutation';
+import { keepEscapeInEditor, RichTextField } from '@/features/richtext';
 
 const inputClass = 'w-full border border-line bg-surface-2 px-3 py-2.5 text-sm text-text focus:border-tungsten focus:outline-none';
 const labelClass = 'flex flex-col gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted';
@@ -33,7 +34,7 @@ function SpaceEditor({ row, allMembers, onClose }: { row: Row; allMembers: Membe
     <Dialog.Root open onOpenChange={(open) => { if (!open) onClose(); }}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/70" />
-        <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto border-t border-line bg-surface p-6 text-text sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-[min(92vw,620px)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:border">
+        <Dialog.Content onEscapeKeyDown={keepEscapeInEditor} className="fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto border-t border-line bg-surface p-6 text-text sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-[min(92vw,620px)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:border">
           <Dialog.Title className="font-display text-3xl">Edit {space.name}</Dialog.Title>
           <Dialog.Description className="mt-1 text-sm text-muted">Every change is saved to the audit log.</Dialog.Description>
           <form
@@ -46,7 +47,7 @@ function SpaceEditor({ row, allMembers, onClose }: { row: Row; allMembers: Membe
           >
             <label className={labelClass}>Name<input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} /></label>
             <label className={labelClass}>Tagline<input value={tagline} onChange={(e) => setTagline(e.target.value)} className={inputClass} /></label>
-            <label className={labelClass}>Description<textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className={inputClass} /></label>
+            <div className={labelClass}><span id={`desc-${space.id}`}>Description</span><RichTextField labelId={`desc-${space.id}`} value={description} onChange={setDescription} maxLength={600} variant="full" size="sm" /></div>
             <label className={labelClass}>
               Who can join
               {isLab ? (

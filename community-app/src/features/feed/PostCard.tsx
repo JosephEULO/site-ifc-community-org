@@ -10,6 +10,8 @@ import { MAX_COMMENT_CHARS } from '@/core/profile/postSchema';
 import type { Post, ReactionKey } from '@/core/types';
 import { Avatar, Button, Card, Icon, MockBadge, RoleLine } from '@/design-system';
 import { PostMediaView } from './PostMedia';
+import { RichText, RichTextField } from '@/features/richtext';
+import { richTextLength } from '@/core/richtext';
 
 const reactionMeta: Record<ReactionKey, { label: string; icon: 'applause' | 'insight' | 'heart' }> = {
   applause: { label: 'Applause', icon: 'applause' },
@@ -70,7 +72,7 @@ export function PostCard({ item }: { item: FeedItem }) {
         </div>
       </header>
 
-      {post.body && <p className="mt-4 whitespace-pre-line leading-relaxed text-text/95">{post.body}</p>}
+      {post.body && <RichText text={post.body} className="mt-4 text-text/95" />}
       {post.media && <PostMediaView media={post.media} />}
 
       <footer className="mt-4 flex flex-wrap items-center gap-1 border-t border-line pt-3">
@@ -119,7 +121,7 @@ export function PostCard({ item }: { item: FeedItem }) {
                     {who && <Avatar member={who} size="sm" />}
                     <div className="min-w-0 bg-surface-2 px-4 py-2.5 text-sm">
                       <p className="font-medium">{who?.displayName ?? 'Member'} <span className="ml-1 text-xs font-normal text-muted">{timeAgo(c.createdAt)}</span></p>
-                      <p className="mt-0.5 whitespace-pre-line text-text/90">{c.body}</p>
+                      <RichText text={c.body} size="sm" className="mt-0.5 text-text/90" />
                     </div>
                   </li>
                 );
@@ -132,19 +134,20 @@ export function PostCard({ item }: { item: FeedItem }) {
               >
                 <Avatar member={viewer.member} size="sm" />
                 <div className="flex-1">
-                  <label htmlFor={commentId} className="sr-only">Write a comment</label>
-                  <textarea
-                    id={commentId}
-                    rows={2}
+                  <label id={commentId} className="sr-only">Write a comment</label>
+                  <RichTextField
+                    labelId={commentId}
                     value={draft}
+                    onChange={setDraft}
                     maxLength={MAX_COMMENT_CHARS}
-                    onChange={(e) => setDraft(e.target.value)}
                     placeholder="Add respectful, useful feedback…"
-                    className="w-full border border-line bg-surface-2 px-3 py-2 text-sm placeholder:text-muted focus:border-tungsten focus:outline-none"
+                    variant="compact"
+                    size="sm"
+                    minHeight="2.75rem"
                   />
                   {commentError && <p role="alert" className="mt-1 text-xs text-danger">{commentError}</p>}
                 </div>
-                <Button type="submit" disabled={!draft.trim() || comment.isPending} className="px-4 py-2.5">Post</Button>
+                <Button type="submit" disabled={!richTextLength(draft) || comment.isPending} className="px-4 py-2.5">Post</Button>
               </form>
             ) : (
               <p className="mt-3 text-sm text-muted"><Link to="/join" className="text-tungsten hover:underline">Join the Collective</Link> to comment and react.</p>

@@ -7,6 +7,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { MAX_POST_CHARS, validatePostContent } from '@/core/profile/postSchema';
 import type { MockStill, PostMedia } from '@/core/types';
 import { Avatar, Button, Icon, MockBadge } from '@/design-system';
+import { keepEscapeInEditor, RichTextField } from '@/features/richtext';
 import { formatBytes, mockUploadSettings } from './uploadAdapter';
 import { useUploads, type Attachment } from './useUploads';
 import { inspectVideo } from './videoFrame';
@@ -22,6 +23,7 @@ export function ComposerDialog({ open, onOpenChange, defaultAudience }: { open: 
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm data-[state=open]:animate-[fade-in_200ms_ease-out]" />
         <Dialog.Content
           aria-describedby={undefined}
+          onEscapeKeyDown={keepEscapeInEditor}
           className="fixed inset-0 z-50 flex flex-col overflow-y-auto border-line bg-surface data-[state=open]:animate-[sheet-in_280ms_cubic-bezier(0.22,1,0.36,1)] sm:inset-auto sm:left-1/2 sm:top-[6vh] sm:max-h-[88vh] sm:w-[min(720px,94vw)] sm:-translate-x-1/2 sm:border"
         >
           {open && <Composer defaultAudience={defaultAudience} onDone={() => onOpenChange(false)} />}
@@ -120,17 +122,17 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
         <div className="flex items-start gap-3">
           <Avatar member={viewer.member} />
           <div className="flex-1">
-            <label htmlFor={bodyId} className="sr-only">What are you working on?</label>
-            <textarea
-              id={bodyId}
-              rows={4}
+            <label id={bodyId} className="sr-only">What are you working on?</label>
+            <RichTextField
+              labelId={bodyId}
               value={body}
+              onChange={setBody}
               maxLength={MAX_POST_CHARS}
-              onChange={(e) => setBody(e.target.value)}
               placeholder="What are you working on? Share a clip, a still or an update…"
-              className="w-full resize-y border-0 bg-transparent text-lg leading-relaxed placeholder:text-muted focus:outline-none"
+              variant="full"
+              bare
+              minHeight="7rem"
             />
-            <p className="text-right text-[11px] text-muted">{body.length} / {MAX_POST_CHARS}</p>
           </div>
         </div>
 

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { RichText } from '@/features/richtext';
 import { useState } from 'react';
 import clsx from 'clsx';
 import { applyState, getMyApplication, submitApplication } from '@/core/api/mockApi';
@@ -71,7 +72,7 @@ export function ApplicationStatus({ app }: { app: LabApplication }) {
         <p className="mt-2 text-sm text-text/85">{c.body}</p>
         {app.reviewerMessage && (
           <figure className="mt-4 border-l-2 border-tungsten pl-4">
-            <blockquote className="text-sm italic text-text">"{app.reviewerMessage}"</blockquote>
+            <blockquote className="text-sm text-text"><RichText text={app.reviewerMessage} size="sm" embeds={false} /></blockquote>
             <figcaption className="mt-1 text-xs text-muted">Joseph, {timeAgo(app.updatedAt)}</figcaption>
           </figure>
         )}
@@ -94,19 +95,19 @@ function Answers({ app }: { app: LabApplication }) {
 }
 
 export function AnswerList({ answers }: { answers: LabAnswers }) {
-  const rows: [string, string][] = [
-    ['Filmmaking so far', answers.background],
-    ['Six-month goals', answers.goals],
-    ['Work link', answers.workLink || 'None given'],
-    ['Feedback', answers.feedback],
-    ['Interested in', answers.interests.join(', ')],
+  const rows: [string, string, boolean][] = [
+    ['Filmmaking so far', answers.background, true],
+    ['Six-month goals', answers.goals, true],
+    ['Work link', answers.workLink || 'None given', false],
+    ['Feedback', answers.feedback, true],
+    ['Interested in', answers.interests.join(', '), false],
   ];
   return (
     <dl className="mt-4 flex flex-col gap-4 text-sm">
-      {rows.map(([k, v]) => (
+      {rows.map(([k, v, rich]) => (
         <div key={k}>
           <dt className="text-[11px] uppercase tracking-[0.14em] text-muted">{k}</dt>
-          <dd className="mt-1 whitespace-pre-line break-words text-text/90">{v}</dd>
+          <dd className="mt-1 break-words text-text/90">{rich ? <RichText text={v} size="sm" /> : v}</dd>
         </div>
       ))}
     </dl>

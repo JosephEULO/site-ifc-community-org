@@ -15,6 +15,9 @@ import { canDiscoverSpace, canParticipateInSpace, canReadPost, isSuperAdmin } fr
 import { categories, departments, getRole, isConfiguredRole, portfolioSections, rankedRoles, roleSearchTerms, roles as liveRoles, type ProfessionalRole } from '../taxonomy';
 import { validateProfileWrite, type ProfileWrite, type WriteResult } from '../profile/schema';
 import { handleFormatError, nextHandleChange } from '../profile/handles';
+import { settingsFor, useSettingsStore } from '../settings/settingsStore';
+import { normalizeRichText, richTextLength } from '../richtext';
+import { LOUNGE_SPACE_ID } from './seed';
 import type { ApplicationAction, ApplicationStatus, Comment, LabAnswers, LabApplication, SpaceVisibility, CommunityEvent, Member, Post, PostMedia, PostVisibility, ProjectPreview, ReactionKey, Space, Viewer } from '../types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 180;
@@ -132,6 +135,56 @@ export function getMember(handle: string): Promise<Member | null> {
 
 export function getMemberById(id: string): Member | undefined {
   return store.byId(id);
+}
+
+/** A member by handle, for turning "@handle" in text into a profile link. */
+export function getMemberByHandle(handle: string): Member | undefined {
+  return store.byHandle(handle.toLowerCase());
+}
+
+/**
+ * Whether the viewer may tag this member, following the member's "Who can tag me" setting.
+ * "Members we share a Space with" ignores The Lounge, since every member is in it.
+ */
+export function canTagMember(claimed: Viewer, target: Member): boolean {
+  const viewer = trusted(claimed);
+  const me = viewer.member;
+  if (!me || me.id === target.id) return false;
+  const who = settingsFor(useSettingsStore.getState().byMember, target.id).privacy.whoCanTag;
+  if (who === 'everyone') return true;
+  if (who === 'nobody') return false;
+  const mine = new Set(membershipStore.spacesOf(me.id).filter((id) => id !== LOUNGE_SPACE_ID));
+  return membershipStore.spacesOf(target.id).some((id) => mine.has(id));
+}
+
+/** How many suggestions the @ list shows at once. */
+export const MENTION_SUGGESTIONS = 6;
+
+/**
+ * Members to suggest after "@": handle or any word of the name starting with what was typed,
+ * best matches first. Only signed-in members get suggestions, and only for people they may tag.
+ * Synchronous so the list keeps up with typing; Phase 2 swaps this for a debounced search.
+ */
+export function suggestMentions(claimed: Viewer, query: string, limit = MENTION_SUGGESTIONS): Member[] {
+  if (!adminStore.isModuleOn('members')) return [];
+  const viewer = trusted(claimed);
+  if (!viewer.member) return [];
+  const q = query.trim().toLowerCase();
+  const scored = store.all()
+    .filter((m) => canTagMember(viewer, m))
+    .map((m) => {
+      const name = m.displayName.toLowerCase();
+      const words = name.split(/[\s-]+/);
+      let score = -1;
+      if (!q) score = 0;
+      else if (m.handle.startsWith(q) || name.startsWith(q)) score = 3;
+      else if (words.some((w) => w.startsWith(q))) score = 2;
+      else if (m.handle.includes(q) || name.includes(q)) score = 1;
+      return { m, score };
+    })
+    .filter((x) => x.score >= 0)
+    .sort((a, b) => b.score - a.score || a.m.displayName.localeCompare(b.m.displayName));
+  return scored.slice(0, limit).map((x) => x.m);
 }
 
 /**
@@ -277,7 +330,10 @@ export interface NewPost {
 export function createPost(claimed: Viewer, input: NewPost): Promise<WriteResult<Post>> {
   const viewer = trusted(claimed);
   if (!viewer.member) return delay({ ok: false, errors: ['Join the Collective to share.'] });
-  const errors = validatePostContent(input.body, input.media);
+  const body = normalizeRichText(input.body);
+  const errors = validatePostContent(body, input.media);
+  // Members share video and audio as links; only the super-admin hosts video files.
+  if (input.media?.kind === 'video' && !isSuperAdmin(viewer)) errors.push('Share videos as a YouTube or Vimeo link. Only the community super-admin can upload video files.');
   let visibility: PostVisibility;
   let spaceId: string | undefined;
   if (input.audience === 'public') visibility = { kind: 'public' };
@@ -298,7 +354,7 @@ export function createPost(claimed: Viewer, input: NewPost): Promise<WriteResult
     id: `p-new-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
     authorId: viewer.member.id,
     spaceId,
-    body: input.body.trim(),
+    body,
     media: input.media,
     visibility,
     createdAt: new Date().toISOString(),
@@ -316,9 +372,9 @@ export function addComment(claimed: Viewer, postId: string, body: string): Promi
   const post = postStore.byId(postId);
   if (!viewer.member) return delay({ ok: false, errors: ['Join the Collective to comment.'] });
   if (!post || !canReadPost(viewer, post)) return delay({ ok: false, errors: ['Post not found.'] });
-  const text = body.trim();
-  if (!text) return delay({ ok: false, errors: ['Write a comment first.'] });
-  if (text.length > MAX_COMMENT_CHARS) return delay({ ok: false, errors: [`Comments can be up to ${MAX_COMMENT_CHARS} characters.`] });
+  const text = normalizeRichText(body);
+  if (!richTextLength(text)) return delay({ ok: false, errors: ['Write a comment first.'] });
+  if (richTextLength(text) > MAX_COMMENT_CHARS || text.length > MAX_COMMENT_CHARS * 3) return delay({ ok: false, errors: [`Comments can be up to ${MAX_COMMENT_CHARS} characters.`] });
   const comment: Comment = { id: `c-new-${Date.now().toString(36)}`, authorId: viewer.member.id, body: text, createdAt: new Date().toISOString() };
   postStore.replace({ ...post, comments: [...post.comments, comment] });
   return delay({ ok: true, value: comment });
@@ -504,8 +560,8 @@ export function reviewApplication(claimed: Viewer, applicationId: string, decisi
   const app = applicationStore.byId(applicationId);
   if (!app) return delay({ ok: false, errors: ['Application not found.'] });
   if (app.status === 'approved' || app.status === 'declined') return delay({ ok: false, errors: ['This application already has a decision.'] });
-  const text = note.trim();
-  if (text.length > MAX_REVIEW_NOTE) return delay({ ok: false, errors: [`Keep the note under ${MAX_REVIEW_NOTE} characters.`] });
+  const text = normalizeRichText(note);
+  if (richTextLength(text) > MAX_REVIEW_NOTE || text.length > MAX_REVIEW_NOTE * 3) return delay({ ok: false, errors: [`Keep the note under ${MAX_REVIEW_NOTE} characters.`] });
   if (decision === 'request_info' && !text) return delay({ ok: false, errors: ['Say what information you need, so the applicant knows what to add.'] });
   if (decision === 'request_info' && app.status !== 'pending') return delay({ ok: false, errors: ['More information has already been requested.'] });
 
@@ -640,8 +696,9 @@ export function updateSpaceSettings(claimed: Viewer, spaceId: string, patch: Spa
     if (t.length < 3 || t.length > 90) errors.push('Taglines need 3 to 90 characters.'); else next.tagline = t;
   }
   if (patch.description !== undefined) {
-    const d = patch.description.trim();
-    if (d.length < 10 || d.length > 600) errors.push('Descriptions need 10 to 600 characters.'); else next.description = d;
+    const d = normalizeRichText(patch.description);
+    const len = richTextLength(d);
+    if (len < 10 || len > 600 || d.length > 1800) errors.push('Descriptions need 10 to 600 characters.'); else next.description = d;
   }
   if (patch.visibility !== undefined && patch.visibility !== space.visibility) {
     // Indie Film Lab stays application only: changing it would open Lab content without approvals.

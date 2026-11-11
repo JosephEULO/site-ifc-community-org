@@ -1,4 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog';
+import { keepEscapeInEditor, RichTextField } from '@/features/richtext';
+import { richTextLength, richTextPlain } from '@/core/richtext';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import clsx from 'clsx';
@@ -75,21 +77,21 @@ function DecisionDialog({ row, decision, onClose }: { row: ApplicationWithMember
     <Dialog.Root open onOpenChange={(open) => { if (!open) onClose(); }}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/70" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(92vw,520px)] -translate-x-1/2 -translate-y-1/2 border border-line bg-surface p-6 text-text">
+        <Dialog.Content onEscapeKeyDown={keepEscapeInEditor} className="fixed left-1/2 top-1/2 z-50 w-[min(92vw,520px)] -translate-x-1/2 -translate-y-1/2 border border-line bg-surface p-6 text-text">
           <Dialog.Title className="font-display text-3xl">{copy.title}</Dialog.Title>
           <Dialog.Description className="mt-2 text-sm text-muted">{copy.body(row.member.displayName)}</Dialog.Description>
           <form
             className="mt-5 flex flex-col gap-4"
             onSubmit={(e) => {
               e.preventDefault();
-              if (copy.noteRequired && !note.trim()) return setError('Add a short message first.');
+              if (copy.noteRequired && !richTextLength(note)) return setError('Add a short message first.');
               mutation.mutate();
             }}
           >
-            <label className="flex flex-col gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
-              {copy.noteLabel}
-              <textarea rows={3} value={note} maxLength={MAX_REVIEW_NOTE} onChange={(e) => setNote(e.target.value)} className="w-full border border-line bg-surface-2 px-3 py-2.5 text-sm normal-case tracking-normal text-text focus:border-tungsten focus:outline-none" />
-            </label>
+            <div className="flex flex-col gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+              <span id="review-note-label">{copy.noteLabel}</span>
+              <div className="normal-case tracking-normal"><RichTextField labelId="review-note-label" value={note} maxLength={MAX_REVIEW_NOTE} onChange={setNote} variant="compact" size="sm" embeds={false} /></div>
+            </div>
             {error && <p role="alert" className="text-sm text-danger">{error}</p>}
             <div className="flex flex-wrap justify-end gap-3">
               <Dialog.Close asChild><Button type="button" variant="ghost">Cancel</Button></Dialog.Close>
@@ -129,7 +131,7 @@ function ApplicationCard({ row }: { row: ApplicationWithMember }) {
               <span>
                 {actionLabel[ev.action]}
                 <span className="text-muted"> by {getMemberById(ev.actorId)?.displayName ?? 'unknown'}</span>
-                {ev.note && <span className="mt-0.5 block text-xs italic text-text/75">"{ev.note}"</span>}
+                {ev.note && <span className="mt-0.5 block text-xs italic text-text/75">"{richTextPlain(ev.note)}"</span>}
               </span>
             </li>
           ))}

@@ -5,6 +5,7 @@
  * for the prototype. They need Joseph's sign-off before launch (spec 02, "Open decisions").
  */
 import { z } from 'zod';
+import { normalizeRichText, richTextLength } from '../richtext';
 import type { LabAnswers } from '../types';
 
 export const LAB_QUESTIONS_ARE_DRAFT = true;
@@ -45,9 +46,9 @@ export const labQuestions: LabQuestion[] = [
 ];
 
 const longText = (what: string) =>
-  z.string().trim()
-    .min(LONG_MIN, `Write at least ${LONG_MIN} characters about ${what}.`)
-    .max(LONG_MAX, `Keep this under ${LONG_MAX} characters.`);
+  z.string()
+    .refine((v) => richTextLength(v) >= LONG_MIN, `Write at least ${LONG_MIN} characters about ${what}.`)
+    .refine((v) => richTextLength(v) <= LONG_MAX && v.length <= LONG_MAX * 3, `Keep this under ${LONG_MAX} characters.`);
 
 export const labAnswersSchema = z.object({
   background: longText('your filmmaking'),
@@ -74,7 +75,7 @@ export function validateLabAnswers(answers: LabAnswers): Partial<Record<keyof La
 
 /** Trimmed copy of the answers, as stored. */
 export function normalizeLabAnswers(a: LabAnswers): LabAnswers {
-  return { ...a, background: a.background.trim(), goals: a.goals.trim(), workLink: a.workLink.trim(), feedback: a.feedback.trim(), interests: [...new Set(a.interests)] };
+  return { ...a, background: normalizeRichText(a.background), goals: normalizeRichText(a.goals), workLink: a.workLink.trim(), feedback: normalizeRichText(a.feedback), interests: [...new Set(a.interests)] };
 }
 
 export const MAX_REVIEW_NOTE = 1000;
