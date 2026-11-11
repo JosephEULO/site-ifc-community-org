@@ -46,3 +46,15 @@ Roles and Space memberships must be enforced on the server, not only hidden in t
 
 ## Open decisions
 Application questions, membership tiers/pricing, applicant communications, precise moderator powers, and eligibility criteria require Joseph's sign-off.
+
+## Professional profile categories and role selection (confirmed)
+Every member has **one account and one shared community identity**, with one of three broad professional profile categories: **Actor, Artist, or Filmmaker**. Categories organize profile presentation; they are **not membership tiers** and do not determine Lab access.
+
+During onboarding and later profile editing, a member chooses:
+1. **Primary professional role — required** (exactly one).
+2. **Secondary professional role — optional** (zero or one).
+3. **Third professional role — optional** (zero or one).
+
+**Maximum: three distinct professional roles total.** No fourth role, no duplicate role, and no requirement to fill optional slots. Roles may span the Actor, Artist, and Filmmaker categories. Examples: Director (primary), Producer (secondary), Writer (third); or Actor (primary), Director (secondary).
+
+The primary role receives the most prominent placement on profile cards and search results. All selected roles are indexed and filterable in the member/talent directory, and members can reorder or replace them without creating duplicate profiles. Each selected role can expose relevant optional portfolio fields (e.g., headshots and reels for actors, filmography for directors, writing samples for writers). Keep category and role taxonomies administrator-configurable, with role selection validation enforced by the backend as well as the interface.
