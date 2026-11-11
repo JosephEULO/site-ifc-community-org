@@ -3,7 +3,8 @@ import { Link } from 'react-router';
 import { getEvents, getFeed } from '@/core/api/mockApi';
 import { useViewer } from '@/core/auth/useViewer';
 import { eventDate } from '@/core/format';
-import { Avatar, ButtonLink, Card, Icon, MockBadge, Reveal, Skeleton, Still } from '@/design-system';
+import { ButtonLink, Card, Icon, Reveal, Skeleton, Still } from '@/design-system';
+import { SharePrompt } from '../media/SharePrompt';
 import { PostCard } from './PostCard';
 
 function Welcome() {
@@ -37,20 +38,6 @@ function Welcome() {
         )}
       </div>
     </Still>
-  );
-}
-
-function SharePrompt() {
-  const { viewer } = useViewer();
-  if (!viewer.member) return null;
-  return (
-    <Card className="flex items-center gap-3 p-4">
-      <Avatar member={viewer.member} />
-      <div className="flex-1 border border-line bg-surface-2 px-4 py-3 text-sm text-muted">
-        Share a clip, a still or a project update...
-      </div>
-      <span className="hidden sm:inline"><MockBadge>Composer: milestone 3</MockBadge></span>
-    </Card>
   );
 }
 

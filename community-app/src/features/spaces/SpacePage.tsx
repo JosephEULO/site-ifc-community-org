@@ -5,6 +5,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { formatCount } from '@/core/format';
 import { ButtonLink, EmptyState, Icon, MockBadge, Pill, Reveal, Skeleton, Still } from '@/design-system';
 import { PostCard } from '../feed/PostCard';
+import { SharePrompt } from '../media/SharePrompt';
 import { visibilityLabel } from './SpacesPage';
 
 export function SpacePage() {
@@ -46,6 +47,7 @@ export function SpacePage() {
 
       <section className="flex flex-col gap-5">
         <h2 className="font-display text-3xl">Recent activity</h2>
+        {canParticipate && <SharePrompt defaultAudience={space.id} label={`Share in ${space.name}…`} />}
         {posts.length === 0 && (
           <EmptyState title={canParticipate ? 'Quiet in here for now' : 'Members only'}>
             {canParticipate ? 'Be the first to share something once posting arrives.' : 'Posts in this Space are visible to its members.'}

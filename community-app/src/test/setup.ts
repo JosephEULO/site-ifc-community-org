@@ -1,14 +1,22 @@
 import '@testing-library/jest-dom/vitest';
 import { beforeEach } from 'vitest';
 import { store } from '@/core/api/store';
+import { postStore } from '@/core/api/postStore';
+import { mockUploadSettings } from '@/features/media/uploadAdapter';
 import { useSession } from '@/core/auth/session';
 
 // jsdom does not implement scrolling.
 window.scrollTo = () => {};
+// jsdom has no object URLs; the mock upload adapter only needs a string.
+let blobSeq = 0;
+URL.createObjectURL = () => `blob:test/${++blobSeq}`;
+URL.revokeObjectURL = () => {};
 
 // Every test starts from the seed data and the default demo account.
 beforeEach(() => {
   try { window.localStorage.clear(); } catch { /* ignore */ }
   store.reset();
+  postStore.reset();
+  mockUploadSettings.failNext = false;
   useSession.setState({ accountId: 'member', joinedMemberId: null, storeVersion: 0 });
 });

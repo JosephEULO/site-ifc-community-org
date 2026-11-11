@@ -67,10 +67,23 @@ export type PostVisibility =
   | { kind: 'members' }
   | { kind: 'space'; spaceId: string };
 
+/**
+ * Media on a post. `src` is a browser-local object URL for a file the viewer attached in this
+ * session (mock upload: nothing leaves the browser). Seed media and reloaded posts use `still`.
+ */
+export interface PostImage {
+  still: MockStill;
+  src?: string;
+  alt: string;
+}
+
 export type PostMedia =
   | { kind: 'image'; still: MockStill }
-  | { kind: 'video'; still: MockStill; durationSec: number; captions: boolean }
-  | { kind: 'project'; still: MockStill; projectTitle: string; stage: string };
+  | { kind: 'images'; items: PostImage[] }
+  | { kind: 'video'; still: MockStill; durationSec: number; captions: boolean; src?: string; posterSrc?: string; captionsSrc?: string; alt?: string }
+  | { kind: 'project'; still: MockStill; projectTitle: string; stage: string; src?: string };
+
+export type ReactionKey = 'applause' | 'insight' | 'heart';
 
 export interface Comment {
   id: string;
@@ -87,8 +100,13 @@ export interface Post {
   media?: PostMedia;
   visibility: PostVisibility;
   createdAt: string;
-  reactions: { applause: number; insight: number; heart: number };
+  /** Base counts from the seed. */
+  reactions: Record<ReactionKey, number>;
+  /** Member ids who reacted in the demo; the shown count is base + these. */
+  reactedBy?: Partial<Record<ReactionKey, string[]>>;
   comments: Comment[];
+  /** Created through the composer in this browser (demo). */
+  demoCreated?: boolean;
 }
 
 export interface CommunityEvent {

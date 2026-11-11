@@ -1,0 +1,86 @@
+import clsx from 'clsx';
+import { AnimatePresence, motion } from 'motion/react';
+import { useState } from 'react';
+import type { PostMedia as Media } from '@/core/types';
+import { Icon, Pill, Still } from '@/design-system';
+
+function MockVideoNotice({ onClose }: { onClose: () => void }) {
+  return (
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 grid place-items-center bg-black/80 p-6 text-center" role="status">
+      <div>
+        <p className="font-display text-2xl text-white">Sample video</p>
+        <p className="mt-1 text-sm text-white/75">This demo post has a placeholder still, not a real clip. Videos you share in the composer play here.</p>
+        <button type="button" onClick={onClose} className="label-caps mt-4 text-tungsten hover:underline">Close</button>
+      </div>
+    </motion.div>
+  );
+}
+
+export function PostMediaView({ media }: { media: Media }) {
+  const [notice, setNotice] = useState(false);
+
+  if (media.kind === 'video') {
+    if (media.src) {
+      // A clip shared in this session (mock upload): real playback, no autoplay, nothing preloaded.
+      return (
+        <video
+          className="mt-4 aspect-video w-full bg-black"
+          controls
+          preload="none"
+          poster={media.posterSrc}
+          aria-label={media.alt || media.still.alt}
+        >
+          <source src={media.src} />
+          {media.captionsSrc && <track kind="captions" src={media.captionsSrc} srcLang="en" label="English" default />}
+        </video>
+      );
+    }
+    return (
+      <div className="relative mt-4 overflow-hidden">
+        <Still still={media.still} className="aspect-video w-full" />
+        <button type="button" onClick={() => setNotice(true)} className="group absolute inset-0 grid place-items-center" aria-label={`Play video: ${media.alt || media.still.alt}`}>
+          <span className="grid size-16 place-items-center rounded-full bg-black/45 text-white ring-1 ring-white/30 backdrop-blur transition duration-300 group-hover:scale-105 group-hover:bg-black/60">
+            <Icon name="play" className="ml-1 size-6" />
+          </span>
+        </button>
+        <div className="pointer-events-none absolute bottom-3 left-3 flex gap-2 text-xs">
+          {media.durationSec > 0 && <span className="bg-black/60 px-1.5 py-0.5 tabular-nums text-white">{Math.floor(media.durationSec / 60)}:{String(media.durationSec % 60).padStart(2, '0')}</span>}
+          {media.captions && <span className="inline-flex items-center gap-1 bg-black/60 px-1.5 py-0.5 text-white"><Icon name="cc" className="size-3.5" />Captions</span>}
+        </div>
+        <AnimatePresence>{notice && <MockVideoNotice onClose={() => setNotice(false)} />}</AnimatePresence>
+      </div>
+    );
+  }
+
+  if (media.kind === 'image') {
+    return <Still still={media.still} className="mt-4 aspect-[4/3] w-full sm:aspect-[16/10]" />;
+  }
+
+  if (media.kind === 'images') {
+    const count = media.items.length;
+    return (
+      <ul className={clsx('mt-4 grid gap-1', count === 1 ? 'grid-cols-1' : 'grid-cols-2')}>
+        {media.items.map((img, i) => (
+          <li key={i} className={clsx(count === 3 && i === 0 && 'row-span-2')}>
+            {img.src ? (
+              <img src={img.src} alt={img.alt} loading="lazy" className={clsx('h-full w-full object-cover', count === 1 ? 'max-h-[560px]' : 'aspect-square')} />
+            ) : (
+              <Still still={{ ...img.still, alt: img.alt }} className={clsx('w-full', count === 1 ? 'aspect-[16/10]' : 'aspect-square')} />
+            )}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  return (
+    <div className="mt-4 flex overflow-hidden border border-line bg-surface-2">
+      {media.src ? <img src={media.src} alt="" className="w-32 shrink-0 object-cover sm:w-44" /> : <Still still={media.still} className="w-32 shrink-0 sm:w-44" />}
+      <div className="p-4">
+        <p className="label-caps text-tungsten">Project update</p>
+        <p className="mt-1 font-display text-2xl">{media.projectTitle}</p>
+        <Pill tone="tungsten" className="mt-2">{media.stage}</Pill>
+      </div>
+    </div>
+  );
+}

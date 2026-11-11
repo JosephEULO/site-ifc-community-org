@@ -5,6 +5,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import type { ApplicationStatus } from '@/core/types';
 import { ButtonLink, Card, Icon, MockBadge, Pill, Reveal, Still } from '@/design-system';
 import { PostCard } from '../feed/PostCard';
+import { SharePrompt } from '../media/SharePrompt';
 
 const inside = [
   { title: 'Workshops', body: 'Small-group sessions on directing, lighting, sound and the business of indie film.', icon: 'events' as const },
@@ -141,7 +142,10 @@ export function LabPage() {
       <section aria-labelledby="lab-feed" className="flex flex-col gap-5">
         <h2 id="lab-feed" className="font-display text-3xl">Lab discussions</h2>
         {isLabMember ? (
-          labPosts?.map((item, i) => <Reveal key={item.post.id} index={i}><PostCard item={item} /></Reveal>)
+          <>
+            <SharePrompt defaultAudience={LAB_SPACE_ID} label="Share with Lab members…" />
+            {labPosts?.map((item, i) => <Reveal key={item.post.id} index={i}><PostCard item={item} /></Reveal>)}
+          </>
         ) : (
           <div className="flex items-center gap-4 rounded-[var(--radius-card)] border border-dashed border-projector/30 p-6">
             <span className="grid size-12 shrink-0 place-items-center rounded-full bg-projector-soft text-projector"><Icon name="lock" /></span>

@@ -5,10 +5,12 @@
  */
 import * as seed from './seed';
 import { store } from './store';
+import { postStore } from './postStore';
+import { MAX_COMMENT_CHARS, validatePostContent } from '../profile/postSchema';
 import { canDiscoverSpace, canParticipateInSpace, canReadPost, isSuperAdmin } from '../permissions';
 import { getRole, rankedRoles, roleSearchTerms } from '../taxonomy';
 import { validateProfileWrite, type ProfileWrite, type WriteResult } from '../profile/schema';
-import type { ApplicationStatus, CommunityEvent, Member, Post, ProjectPreview, Space, Viewer } from '../types';
+import type { ApplicationStatus, Comment, CommunityEvent, Member, Post, PostMedia, PostVisibility, ProjectPreview, ReactionKey, Space, Viewer } from '../types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 180;
 const delay = <T,>(value: T): Promise<T> => new Promise((resolve) => setTimeout(() => resolve(value), LATENCY_MS));
@@ -39,7 +41,7 @@ function toFeedItem(post: Post): FeedItem | null {
 }
 
 export function getFeed(viewer: Viewer, spaceId?: string): Promise<FeedItem[]> {
-  const items = seed.posts
+  const items = postStore.all()
     .filter((p) => (spaceId ? p.spaceId === spaceId : true))
     .filter((p) => canReadPost(viewer, p))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
@@ -192,4 +194,88 @@ export function getAdminSummary() {
     pendingApplications: seed.labApplications.filter((a) => a.status === 'pending').length,
     labMembers: seed.labMemberIds.length,
   });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Sharing (milestone 3). Every write re-checks who is asking and what they may reach.
+// ---------------------------------------------------------------------------------------------
+
+/** Spaces the viewer may post into. Indie Film Lab appears only for approved Lab members. */
+export function postableSpaces(viewer: Viewer): Space[] {
+  return seed.spaces.filter((s) => canParticipateInSpace(viewer, s) && (s.visibility === 'public' || s.visibility === 'members' || viewer.spaceIds.includes(s.id)));
+}
+
+export interface NewPost {
+  body: string;
+  media?: PostMedia;
+  /** 'public' | 'members' | a Space id. */
+  audience: string;
+}
+
+export function createPost(viewer: Viewer, input: NewPost): Promise<WriteResult<Post>> {
+  if (!viewer.member) return delay({ ok: false, errors: ['Join the Collective to share.'] });
+  const errors = validatePostContent(input.body, input.media);
+  let visibility: PostVisibility;
+  let spaceId: string | undefined;
+  if (input.audience === 'public') visibility = { kind: 'public' };
+  else if (input.audience === 'members') visibility = { kind: 'members' };
+  else {
+    const space = seed.spaces.find((s) => s.id === input.audience);
+    if (!space || !postableSpaces(viewer).some((s) => s.id === space.id)) {
+      errors.push("You can't post in that Space.");
+      visibility = { kind: 'members' };
+    } else {
+      spaceId = space.id;
+      // Public Spaces stay readable by everyone; other Spaces keep posts to their members.
+      visibility = space.visibility === 'public' ? { kind: 'public' } : space.visibility === 'members' ? { kind: 'members' } : { kind: 'space', spaceId: space.id };
+    }
+  }
+  if (errors.length) return delay({ ok: false, errors });
+  const post: Post = {
+    id: `p-new-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+    authorId: viewer.member.id,
+    spaceId,
+    body: input.body.trim(),
+    media: input.media,
+    visibility,
+    createdAt: new Date().toISOString(),
+    reactions: { applause: 0, insight: 0, heart: 0 },
+    reactedBy: {},
+    comments: [],
+    demoCreated: true,
+  };
+  postStore.add(post);
+  return delay({ ok: true, value: post });
+}
+
+export function addComment(viewer: Viewer, postId: string, body: string): Promise<WriteResult<Comment>> {
+  const post = postStore.byId(postId);
+  if (!viewer.member) return delay({ ok: false, errors: ['Join the Collective to comment.'] });
+  if (!post || !canReadPost(viewer, post)) return delay({ ok: false, errors: ['Post not found.'] });
+  const text = body.trim();
+  if (!text) return delay({ ok: false, errors: ['Write a comment first.'] });
+  if (text.length > MAX_COMMENT_CHARS) return delay({ ok: false, errors: [`Comments can be up to ${MAX_COMMENT_CHARS} characters.`] });
+  const comment: Comment = { id: `c-new-${Date.now().toString(36)}`, authorId: viewer.member.id, body: text, createdAt: new Date().toISOString() };
+  postStore.replace({ ...post, comments: [...post.comments, comment] });
+  return delay({ ok: true, value: comment });
+}
+
+export function toggleReaction(viewer: Viewer, postId: string, key: ReactionKey): Promise<WriteResult<Post>> {
+  const post = postStore.byId(postId);
+  if (!viewer.member) return delay({ ok: false, errors: ['Join the Collective to react.'] });
+  if (!post || !canReadPost(viewer, post)) return delay({ ok: false, errors: ['Post not found.'] });
+  const who = post.reactedBy?.[key] ?? [];
+  const id = viewer.member.id;
+  const nextWho = who.includes(id) ? who.filter((x) => x !== id) : [...who, id];
+  const updated: Post = { ...post, reactedBy: { ...post.reactedBy, [key]: nextWho } };
+  postStore.replace(updated);
+  return delay({ ok: true, value: updated });
+}
+
+export function reactionCount(post: Post, key: ReactionKey): number {
+  return post.reactions[key] + (post.reactedBy?.[key]?.length ?? 0);
+}
+
+export function hasReacted(post: Post, key: ReactionKey, memberId: string | undefined): boolean {
+  return Boolean(memberId && post.reactedBy?.[key]?.includes(memberId));
 }
