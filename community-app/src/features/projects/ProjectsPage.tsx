@@ -7,7 +7,7 @@ export function ProjectsPage() {
   const { data, isLoading } = useQuery({ queryKey: ['projects'], queryFn: getProjects });
   return (
     <div>
-      <PageHeader eyebrow="Make" title="Projects and challenges">
+      <PageHeader eyebrow="Make" title="Projects & Challenges">
         Films in motion across the community, and the challenges that get new ones started.
       </PageHeader>
       <ul className="grid gap-5 md:grid-cols-2">

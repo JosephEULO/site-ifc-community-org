@@ -12,7 +12,7 @@ export const COMMUNITY_MODULES = [
   { id: 'lab_applications', label: 'Lab applications', description: 'New applications to Indie Film Lab. Turning this off pauses new applications; pending ones stay in your queue.' },
   { id: 'members', label: 'Member directory', description: 'The searchable Members page. Profiles stay reachable from posts and links.' },
   { id: 'events', label: 'Events', description: 'Workshops, screenings and meetups across the community.' },
-  { id: 'projects', label: 'Projects and challenges', description: 'Project and challenge previews.' },
+  { id: 'projects', label: 'Projects & Challenges', description: 'Project and challenge previews.' },
   { id: 'talent', label: 'Talent Pool', description: 'Phase 2. Shows as "coming soon" while on.' },
   { id: 'messages', label: 'Messages', description: 'Phase 2. Shows as "coming soon" while on.' },
 ] as const;

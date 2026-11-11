@@ -34,7 +34,7 @@ export const routes: RouteObject[] = [
       { path: 'me/edit', element: <ProfileEditorPage /> },
       { path: 'join', element: <JoinPage /> },
       { path: 'events', element: <ModuleGate id="events" label="Events"><EventsPage /></ModuleGate> },
-      { path: 'projects', element: <ModuleGate id="projects" label="Projects and challenges"><ProjectsPage /></ModuleGate> },
+      { path: 'projects', element: <ModuleGate id="projects" label="Projects & Challenges"><ProjectsPage /></ModuleGate> },
       { path: 'talent', element: <ModuleGate id="talent" label="Talent Pool"><ComingSoon title="Talent Pool" body="Opt-in actor and crew profiles with availability and skill filters." /></ModuleGate> },
       { path: 'messages', element: <ModuleGate id="messages" label="Messages"><ComingSoon title="Messages" body="Direct messages with privacy controls and notifications." /></ModuleGate> },
       { path: 'admin', element: <AdminPage /> },

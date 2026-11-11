@@ -61,7 +61,7 @@ export function AdminPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader eyebrow="Super-admin" title="Community dashboard">
+      <PageHeader eyebrow="Super-admin" title="Community Dashboard">
         Lab approvals, module switches, Space settings and the role list. Every change is logged, and switching something off never deletes it.
       </PageHeader>
       <nav aria-label="Admin sections" className="-mt-2 flex gap-1 overflow-x-auto border-b border-line">
