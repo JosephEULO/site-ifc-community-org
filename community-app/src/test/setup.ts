@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { beforeEach } from 'vitest';
 import { store } from '@/core/api/store';
 import { postStore } from '@/core/api/postStore';
+import { membershipStore } from '@/core/api/membershipStore';
 import { mockUploadSettings } from '@/features/media/uploadAdapter';
 import { useSession } from '@/core/auth/session';
 
@@ -17,6 +18,7 @@ beforeEach(() => {
   try { window.localStorage.clear(); } catch { /* ignore */ }
   store.reset();
   postStore.reset();
+  membershipStore.reset();
   mockUploadSettings.failNext = false;
   useSession.setState({ accountId: 'member', joinedMemberId: null, storeVersion: 0 });
 });

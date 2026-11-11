@@ -246,9 +246,11 @@ export const posts: Post[] = [
 ];
 
 export const events: CommunityEvent[] = [
-  { id: 'e1', title: 'Shoot With What You Got: Phone Cinematography', kind: 'Workshop', startsAt: '2026-11-19T23:00:00Z', location: 'Brooklyn, NY and online', summary: 'Hands-on session on lenses, exposure and stabilization using only a phone.' },
+  { id: 'e1', title: 'Shoot With What You Got: Phone Cinematography', kind: 'Workshop', startsAt: '2026-11-19T23:00:00Z', location: 'Brooklyn, NY and online', spaceId: 'space-collective', summary: 'Hands-on session on lenses, exposure and stabilization using only a phone.' },
   { id: 'e2', title: 'Rough Cuts: Works-in-Progress Night', kind: 'Rough Cuts', startsAt: '2026-11-21T00:00:00Z', location: 'Online', spaceId: LAB_SPACE_ID, summary: 'Lab members screen cuts and receive structured, respectful feedback.' },
-  { id: 'e3', title: 'Collective Mixer: Jersey City', kind: 'Meetup', startsAt: '2026-12-03T23:30:00Z', location: 'Jersey City, NJ', summary: 'Meet collaborators in person. Bring your reel on your phone.' },
+  { id: 'e3', title: 'Collective Mixer: Jersey City', kind: 'Meetup', startsAt: '2026-12-03T23:30:00Z', location: 'Jersey City, NJ', spaceId: 'space-crew', summary: 'Meet collaborators in person. Bring your reel on your phone.' },
+  { id: 'e5', title: 'Self-Tape Clinic', kind: 'Workshop', startsAt: '2026-11-25T23:00:00Z', location: 'Online', spaceId: 'space-actors', summary: 'Bring a self-tape and get notes on framing, sound and performance.' },
+  { id: 'e6', title: 'Table Read: Member Shorts', kind: 'Meetup', startsAt: '2026-12-08T00:00:00Z', location: 'Brooklyn, NY', spaceId: 'space-writers', summary: 'Hear your pages read aloud by Collective actors.' },
   { id: 'e4', title: 'Community Shorts Screening', kind: 'Screening', startsAt: '2026-12-12T00:00:00Z', location: 'Philadelphia, PA', summary: 'An evening of member shorts, followed by a filmmaker Q and A.' },
 ];
 

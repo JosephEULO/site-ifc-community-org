@@ -50,7 +50,7 @@ operating system's reduced-motion setting.
 1. Shell and feed (done)
 2. Profiles, onboarding and directory (done: join flow, role picker, portfolio editor, directory filters)
 3. Sharing (done: composer, mock uploads with progress and retry, captions, thumbnails, comments, reactions)
-4. Spaces
+4. Spaces (done: join and leave, four visibility types, Space tabs for activity, about, members and events)
 5. The Lab application flow
 6. Super-admin tools
 7. Polish, accessibility and performance pass

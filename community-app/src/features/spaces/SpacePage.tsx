@@ -1,18 +1,31 @@
 import { useQuery } from '@tanstack/react-query';
-import { useParams } from 'react-router';
-import { getSpace } from '@/core/api/mockApi';
+import clsx from 'clsx';
+import { useState } from 'react';
+import { Link, Navigate, useParams } from 'react-router';
+import { getSpace, getSpaceEvents, getSpaceMembers, spaceMemberCount } from '@/core/api/mockApi';
+import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
-import { formatCount } from '@/core/format';
-import { ButtonLink, EmptyState, Icon, MockBadge, Pill, Reveal, Skeleton, Still } from '@/design-system';
+import { eventDate, formatCount } from '@/core/format';
+import { Avatar, ButtonLink, Card, EmptyState, Icon, Pill, Reveal, RoleLine, Skeleton, Still } from '@/design-system';
 import { PostCard } from '../feed/PostCard';
 import { SharePrompt } from '../media/SharePrompt';
-import { visibilityLabel } from './SpacesPage';
+import { JoinButton } from './JoinButton';
+import { visibilityLabel, visibilityExplainer } from './SpacesPage';
+
+const tabs = ['Activity', 'About', 'Members', 'Events'] as const;
+type Tab = (typeof tabs)[number];
 
 export function SpacePage() {
   const { slug = '' } = useParams();
   const { viewer, account } = useViewer();
-  const { data, isLoading } = useQuery({ queryKey: ['space', slug, account.id], queryFn: () => getSpace(viewer, slug) });
+  const version = useSession((s) => s.storeVersion);
+  const [tab, setTab] = useState<Tab>('Activity');
+  const { data, isLoading } = useQuery({ queryKey: ['space', slug, account.id, version], queryFn: () => getSpace(viewer, slug) });
+  const spaceId = data?.space.id;
+  const { data: members } = useQuery({ queryKey: ['space-members', spaceId, account.id, version], queryFn: () => getSpaceMembers(viewer, spaceId!), enabled: Boolean(spaceId) });
+  const { data: events } = useQuery({ queryKey: ['space-events', spaceId], queryFn: () => getSpaceEvents(spaceId!), enabled: Boolean(spaceId) });
 
+  if (slug === 'lab') return <Navigate to="/lab" replace />;
   if (isLoading) return <Skeleton className="h-80" />;
   if (!data) {
     return (
@@ -24,36 +37,129 @@ export function SpacePage() {
 
   const { space, canParticipate, posts } = data;
   const vis = visibilityLabel[space.visibility];
+  const canSeePosts = canParticipate || space.visibility === 'public';
 
   return (
     <div className="flex flex-col gap-8">
-      <Still still={space.cover} className="letterbox min-h-[200px] w-full rounded-[var(--radius-card)] border border-line sm:min-h-0">
-        <div className="absolute inset-0 flex flex-col justify-end p-6 sm:p-10">
+      <Still still={space.cover} className="min-h-[260px] w-full border border-line sm:letterbox sm:min-h-0">
+        <div className="absolute inset-0 flex flex-col justify-end gap-3 p-6 sm:p-10">
           <Pill className="self-start"><Icon name={vis.icon} className="size-3.5" />{vis.text}</Pill>
-          <h1 className="mt-3 font-display text-3xl sm:text-5xl">{space.name}</h1>
-          <p className="mt-2 max-w-xl text-text/80">{space.description}</p>
-          <p className="mt-3 text-xs text-text/60">{formatCount(space.memberCount)} members</p>
+          <h1 className="font-display text-4xl leading-[1.02] sm:text-6xl">{space.name}</h1>
+          <p className="max-w-xl text-text/85">{space.tagline}</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <JoinButton space={space} />
+            <span className="text-xs text-text/70">{formatCount(spaceMemberCount(space))} members</span>
+          </div>
         </div>
       </Still>
 
-      {!canParticipate && (
-        <div className="flex flex-col items-start gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-muted">
-            {viewer.member ? 'Join this Space to post and take part.' : 'Join the Collective for free to take part in this Space.'}
-          </p>
-          <span className="flex items-center gap-2"><MockBadge>Joining: milestone 4</MockBadge></span>
-        </div>
-      )}
+      <div role="tablist" aria-label={`${space.name} sections`} className="flex gap-1 overflow-x-auto border-b border-line">
+        {tabs.map((t) => (
+          <button
+            key={t}
+            role="tab"
+            id={`tab-${t}`}
+            aria-selected={tab === t}
+            aria-controls={`panel-${t}`}
+            onClick={() => setTab(t)}
+            onKeyDown={(e) => {
+              const i = tabs.indexOf(t);
+              const next = e.key === 'ArrowRight' ? tabs[(i + 1) % tabs.length] : e.key === 'ArrowLeft' ? tabs[(i + tabs.length - 1) % tabs.length] : undefined;
+              if (!next) return;
+              e.preventDefault();
+              setTab(next);
+              document.getElementById(`tab-${next}`)?.focus();
+            }}
+            tabIndex={tab === t ? 0 : -1}
+            className={clsx('label-caps -mb-px border-b-2 px-4 py-3 transition', tab === t ? 'border-tungsten text-tungsten' : 'border-transparent text-muted hover:text-text')}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
 
-      <section className="flex flex-col gap-5">
-        <h2 className="font-display text-3xl">Recent activity</h2>
-        {canParticipate && <SharePrompt defaultAudience={space.id} label={`Share in ${space.name}…`} />}
-        {posts.length === 0 && (
-          <EmptyState title={canParticipate ? 'Quiet in here for now' : 'Members only'}>
-            {canParticipate ? 'Be the first to share something once posting arrives.' : 'Posts in this Space are visible to its members.'}
-          </EmptyState>
+      <section role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="flex flex-col gap-5">
+        {tab === 'Activity' && (
+          <>
+            {canParticipate && <SharePrompt defaultAudience={space.id} label={`Share in ${space.name}…`} />}
+            {!canSeePosts && (
+              <EmptyState title="Members only">
+                {viewer.member ? 'Join this Space to read and share posts.' : 'Join the Collective for free to see what members are sharing here.'}
+              </EmptyState>
+            )}
+            {canSeePosts && posts.length === 0 && <EmptyState title="Quiet in here for now">Be the first to share something.</EmptyState>}
+            {canSeePosts && posts.map((item, i) => <Reveal key={item.post.id} index={i}><PostCard item={item} /></Reveal>)}
+          </>
         )}
-        {posts.map((item, i) => <Reveal key={item.post.id} index={i}><PostCard item={item} /></Reveal>)}
+
+        {tab === 'About' && (
+          <Card className="grid gap-6 p-6 md:grid-cols-2">
+            <div>
+              <h2 className="font-display text-3xl">About this Space</h2>
+              <p className="mt-3 leading-relaxed text-text/90">{space.description}</p>
+            </div>
+            <div className="flex flex-col gap-4 text-sm">
+              <div>
+                <p className="label-caps text-tungsten">Who can join</p>
+                <p className="mt-1 text-text/85">{visibilityExplainer[space.visibility]}</p>
+              </div>
+              <div>
+                <p className="label-caps text-tungsten">House rules</p>
+                <ul className="mt-1 list-disc pl-5 text-text/85">
+                  <li>Give feedback that is honest, specific and kind.</li>
+                  <li>Only share footage, likeness and contact details you have permission to share.</li>
+                  <li>Credit your collaborators.</li>
+                </ul>
+              </div>
+            </div>
+          </Card>
+        )}
+
+        {tab === 'Members' && (
+          members ? (
+            <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {members.map((m) => (
+                <li key={m.id}>
+                  <Link to={`/members/${m.handle}`} className="flex items-center gap-3 border border-line bg-surface p-3 transition hover:border-tungsten/60">
+                    <Avatar member={m} />
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium">{m.displayName}</span>
+                      <RoleLine roles={m.roles} size="sm" showAll={false} />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+              {members.length === 0 && <li className="text-sm text-muted">No demo members yet.</li>}
+            </ul>
+          ) : (
+            <EmptyState title="Member list is private">Only members of this Space can see who else is here.</EmptyState>
+          )
+        )}
+
+        {tab === 'Events' && (
+          events && events.length > 0 ? (
+            <ul className="flex flex-col gap-3">
+              {events.map((e) => {
+                const d = eventDate(e.startsAt);
+                return (
+                  <li key={e.id} className="flex gap-4 border border-line bg-surface p-4">
+                    <span className="grid w-14 shrink-0 place-items-center border border-line py-1 text-center leading-tight">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-tungsten">{d.month}</span>
+                      <span className="font-display text-2xl">{d.day}</span>
+                    </span>
+                    <span>
+                      <span className="block font-display text-xl">{e.title}</span>
+                      <span className="block text-xs text-muted">{e.kind} · {d.full} · {e.location}</span>
+                      <span className="mt-1 block text-sm text-text/85">{e.summary}</span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <EmptyState title="No events scheduled">Events for this Space will show up here.</EmptyState>
+          )
+        )}
       </section>
     </div>
   );

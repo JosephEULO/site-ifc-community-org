@@ -6,6 +6,7 @@
 import * as seed from './seed';
 import { store } from './store';
 import { postStore } from './postStore';
+import { membershipStore } from './membershipStore';
 import { MAX_COMMENT_CHARS, validatePostContent } from '../profile/postSchema';
 import { canDiscoverSpace, canParticipateInSpace, canReadPost, isSuperAdmin } from '../permissions';
 import { getRole, rankedRoles, roleSearchTerms } from '../taxonomy';
@@ -18,10 +19,9 @@ const delay = <T,>(value: T): Promise<T> => new Promise((resolve) => setTimeout(
 export function buildViewer(memberId: string | null): Viewer {
   const member = memberId ? store.byId(memberId) ?? null : null;
   if (!member) return { member: null, spaceIds: [], labApplication: 'not_applied' };
-  const spaceIds = [...(seed.spaceMemberships[member.id] ?? [])];
-  if (seed.labMemberIds.includes(member.id)) spaceIds.push(seed.LAB_SPACE_ID);
+  const spaceIds = [...membershipStore.spacesOf(member.id)];
   const app = seed.labApplications.find((a) => a.memberId === member.id);
-  const labApplication: ApplicationStatus = seed.labMemberIds.includes(member.id)
+  const labApplication: ApplicationStatus = spaceIds.includes(seed.LAB_SPACE_ID)
     ? 'approved'
     : app?.status ?? 'not_applied';
   return { member, spaceIds, labApplication };
@@ -192,7 +192,7 @@ export function getAdminSummary() {
     members: store.all().length,
     spaces: seed.spaces.length,
     pendingApplications: seed.labApplications.filter((a) => a.status === 'pending').length,
-    labMembers: seed.labMemberIds.length,
+    labMembers: membershipStore.membersOf(seed.LAB_SPACE_ID).length,
   });
 }
 
@@ -278,4 +278,57 @@ export function reactionCount(post: Post, key: ReactionKey): number {
 
 export function hasReacted(post: Post, key: ReactionKey, memberId: string | undefined): boolean {
   return Boolean(memberId && post.reactedBy?.[key]?.includes(memberId));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Spaces (milestone 4): joining, leaving, members and counts.
+// ---------------------------------------------------------------------------------------------
+
+export function spaceMemberCount(space: Space): number {
+  return Math.max(0, space.memberCount + membershipStore.demoDelta(space.id));
+}
+
+export type JoinState = 'joined' | 'can-join' | 'sign-in' | 'apply' | 'invite-only';
+
+/** What the viewer can do about membership in a Space. */
+export function joinState(viewer: Viewer, space: Space): JoinState {
+  if (viewer.spaceIds.includes(space.id)) return 'joined';
+  if (!viewer.member) return space.visibility === 'application' ? 'apply' : 'sign-in';
+  if (space.visibility === 'application') return 'apply';
+  if (space.visibility === 'private') return 'invite-only';
+  return 'can-join';
+}
+
+export function joinSpace(viewer: Viewer, spaceId: string): Promise<WriteResult<Space>> {
+  const space = seed.spaces.find((s) => s.id === spaceId);
+  if (!viewer.member) return delay({ ok: false, errors: ['Join the Collective first. It is free.'] });
+  if (!space) return delay({ ok: false, errors: ['Space not found.'] });
+  // Application-only and private Spaces can never be joined by the member themselves.
+  if (space.visibility === 'application') return delay({ ok: false, errors: ['This Space is application only. Every application is reviewed by hand.'] });
+  if (space.visibility === 'private') return delay({ ok: false, errors: ['This Space is invite only.'] });
+  membershipStore.add(viewer.member.id, space.id);
+  return delay({ ok: true, value: space });
+}
+
+export function leaveSpace(viewer: Viewer, spaceId: string): Promise<WriteResult<Space>> {
+  const space = seed.spaces.find((s) => s.id === spaceId);
+  if (!viewer.member || !space) return delay({ ok: false, errors: ['Space not found.'] });
+  if (space.visibility === 'application') return delay({ ok: false, errors: ['To leave Indie Film Lab, contact the Lab administrator.'] });
+  membershipStore.remove(viewer.member.id, space.id);
+  return delay({ ok: true, value: space });
+}
+
+/** Members of a Space, visible only to people who can see inside it. */
+export function getSpaceMembers(viewer: Viewer, spaceId: string): Promise<Member[] | null> {
+  const space = seed.spaces.find((s) => s.id === spaceId);
+  if (!space || !canDiscoverSpace(viewer, space)) return delay(null);
+  const insider = viewer.spaceIds.includes(space.id) || isSuperAdmin(viewer);
+  if ((space.visibility === 'private' || space.visibility === 'application') && !insider) return delay(null);
+  if (space.visibility === 'members' && !viewer.member) return delay(null);
+  const members = membershipStore.membersOf(space.id).map((id) => store.byId(id)).filter((m): m is Member => Boolean(m));
+  return delay(members.sort((a, b) => a.displayName.localeCompare(b.displayName)));
+}
+
+export function getSpaceEvents(spaceId: string): Promise<CommunityEvent[]> {
+  return delay(seed.events.filter((e) => e.spaceId === spaceId));
 }

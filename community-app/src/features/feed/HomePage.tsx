@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { getEvents, getFeed } from '@/core/api/mockApi';
+import { getEvents, getFeed, getSpaces } from '@/core/api/mockApi';
+import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { eventDate } from '@/core/format';
 import { ButtonLink, Card, Icon, Reveal, Skeleton, Still } from '@/design-system';
@@ -70,6 +71,36 @@ function UpcomingEvents() {
   );
 }
 
+function YourSpaces() {
+  const { viewer, account } = useViewer();
+  const version = useSession((s) => s.storeVersion);
+  const { data } = useQuery({ queryKey: ['spaces', account.id, version], queryFn: () => getSpaces(viewer), enabled: Boolean(viewer.member) });
+  if (!viewer.member) return null;
+  const mine = (data ?? []).filter((s) => viewer.spaceIds.includes(s.id));
+  return (
+    <Card as="section" className="p-5">
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="font-display text-2xl">Your Spaces</h2>
+        <Link to="/spaces" className="label-caps text-[10px] text-tungsten hover:underline">Browse →</Link>
+      </div>
+      {mine.length === 0 ? (
+        <p className="text-sm text-muted">You haven't joined a Space yet.</p>
+      ) : (
+        <ul className="flex flex-col gap-1">
+          {mine.map((s) => (
+            <li key={s.id}>
+              <Link to={s.slug === 'lab' ? '/lab' : `/spaces/${s.slug}`} className="flex items-center gap-3 px-1 py-2 text-sm hover:text-tungsten">
+                <Still still={s.cover} decorative className="size-8 shrink-0" />
+                {s.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+}
+
 function LabTeaser() {
   return (
     <Card as="section" className="overflow-hidden">
@@ -105,6 +136,7 @@ export function HomePage() {
           ))}
         </section>
         <aside className="flex flex-col gap-5" aria-label="Highlights">
+          <YourSpaces />
           <LabTeaser />
           <UpcomingEvents />
         </aside>
