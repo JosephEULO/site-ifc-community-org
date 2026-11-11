@@ -26,7 +26,7 @@ function VisibilityTag({ item }: { item: FeedItem }) {
   return <span className="inline-flex items-center gap-1"><Icon name="lock" className="size-3.5" />{item.space?.name ?? 'Space'} only</span>;
 }
 
-export function PostCard({ item }: { item: FeedItem }) {
+export function PostCard({ item, spaceSlug }: { item: FeedItem; spaceSlug?: string }) {
   const { author, space } = item;
   const { viewer } = useViewer();
   const queryClient = useQueryClient();
@@ -59,10 +59,8 @@ export function PostCard({ item }: { item: FeedItem }) {
       <header className="flex items-start gap-3">
         <Link to={`/members/${author.handle}`} aria-hidden="true" tabIndex={-1} className="shrink-0 rounded-full"><Avatar member={author} /></Link>
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-baseline gap-x-2">
-            <Link to={`/members/${author.handle}`} className="font-medium hover:underline">{author.displayName}</Link>
-            <RoleLine roles={author.roles} size="sm" showAll={false} />
-          </div>
+          <Link to={`/members/${author.handle}`} className="font-medium hover:underline">{author.displayName}</Link>
+          <RoleLine roles={author.roles} size="sm" spaceSlug={spaceSlug} />
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
             <time dateTime={post.createdAt}>{timeAgo(post.createdAt)}</time>
             {space && <>·<Link to={space.slug === 'lab' ? '/lab' : `/spaces/${space.slug}`} className="hover:text-text">{space.name}</Link></>}
@@ -120,7 +118,8 @@ export function PostCard({ item }: { item: FeedItem }) {
                   <li key={c.id} className="flex gap-3">
                     {who && <Avatar member={who} size="sm" />}
                     <div className="min-w-0 bg-surface-2 px-4 py-2.5 text-sm">
-                      <p className="font-medium">{who?.displayName ?? 'Member'} <span className="ml-1 text-xs font-normal text-muted">{timeAgo(c.createdAt)}</span></p>
+                      <p className="font-medium">{who ? <Link to={`/members/${who.handle}`} className="hover:underline">{who.displayName}</Link> : 'Member'} <span className="ml-1 text-xs font-normal text-muted">{timeAgo(c.createdAt)}</span></p>
+                      {who && <RoleLine roles={who.roles} size="sm" spaceSlug={spaceSlug} />}
                       <RichText text={c.body} size="sm" className="mt-0.5 text-text/90" />
                     </div>
                   </li>

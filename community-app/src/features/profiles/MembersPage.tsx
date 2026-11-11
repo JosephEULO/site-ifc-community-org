@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { useDeferredValue, useId, useState } from 'react';
+import { useDeferredValue, useEffect, useId, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { getMembers } from '@/core/api/mockApi';
 import { useSession } from '@/core/auth/session';
 import { categories, departments, roles } from '@/core/taxonomy';
@@ -13,6 +14,18 @@ export function MembersPage() {
   const [roleId, setRoleId] = useState<string | null>(null);
   const [departmentId, setDepartmentId] = useState<string | null>(null);
   const [primaryOnly, setPrimaryOnly] = useState(false);
+  // A role link ("Director" under someone's name) opens the directory filtered to that role.
+  const [params] = useSearchParams();
+  const roleParam = params.get('role');
+  useEffect(() => {
+    const role = roles.find((r) => r.id === roleParam);
+    if (!role) return;
+    setQuery('');
+    setCategoryId(role.categoryId);
+    setDepartmentId(null);
+    setRoleId(role.id);
+    setPrimaryOnly(false);
+  }, [roleParam]);
   const deferred = useDeferredValue(query);
   const version = useSession((s) => s.storeVersion);
   const roleSelectId = useId();

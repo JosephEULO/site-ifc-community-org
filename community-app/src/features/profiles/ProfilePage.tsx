@@ -4,7 +4,7 @@ import { useParams } from 'react-router';
 import { getFeed, getMember } from '@/core/api/mockApi';
 import { useViewer } from '@/core/auth/useViewer';
 import { getCategory, profileCategory, rankedRoleLabels } from '@/core/taxonomy';
-import { Avatar, ButtonLink, Card, EmptyState, Pill, Reveal, Skeleton, Still } from '@/design-system';
+import { Avatar, ButtonLink, Card, EmptyState, Pill, Reveal, Skeleton, RoleLine, Still } from '@/design-system';
 import { PortfolioView } from './portfolio/PortfolioView';
 import { PostCard } from '../feed/PostCard';
 
@@ -34,6 +34,7 @@ export function ProfilePage() {
               <p className="text-xs font-medium uppercase tracking-[0.2em]" style={{ color: `var(${category.accentVar})` }}>{category.label}</p>
             )}
             <h1 className="font-display text-3xl sm:text-4xl">{member.displayName}</h1>
+            <RoleLine roles={member.roles} size="md" className="mt-1" />
             <p className="mt-1 text-sm text-muted">
               {[member.pronouns, member.location, `Member since ${member.joinedYear}`].filter(Boolean).join(' · ')}
             </p>

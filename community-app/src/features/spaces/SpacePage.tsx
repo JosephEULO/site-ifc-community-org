@@ -2,7 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { RichText } from '@/features/richtext';
 import clsx from 'clsx';
 import { useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router';
+import { getRole } from '@/core/taxonomy';
 import { getMemberById, getSpace, getSpaceEvents, getSpaceMembers, isModuleOn, isSpaceModuleOn, spaceMemberCount } from '@/core/api/mockApi';
 import { isSuperAdmin } from '@/core/permissions';
 import { useSession } from '@/core/auth/session';
@@ -21,7 +22,13 @@ export function SpacePage() {
   const { slug = '' } = useParams();
   const { viewer, account } = useViewer();
   const version = useSession((s) => s.storeVersion);
-  const [tab, setTab] = useState<Tab>('Activity');
+  const [params, setParams] = useSearchParams();
+  const tabParam = allTabs.find((t) => t.toLowerCase() === params.get('tab'));
+  const [tabState, setTabState] = useState<Tab>(tabParam ?? 'Activity');
+  const tab = tabParam ?? tabState;
+  const setTab = (t: Tab) => { setTabState(t); if (params.get('tab')) setParams((p) => { p.delete('tab'); p.delete('role'); return p; }, { replace: true }); };
+  const roleParam = params.get('role');
+  const roleFilter = roleParam ? (() => { const r = getRole(roleParam); return r ? { id: r.id, label: r.label } : null; })() : null;
   const { data, isLoading } = useQuery({ queryKey: ['space', slug, account.id, version], queryFn: () => getSpace(viewer, slug) });
   const spaceId = data?.space.id;
   const { data: members } = useQuery({ queryKey: ['space-members', spaceId, account.id, version], queryFn: () => getSpaceMembers(viewer, spaceId!), enabled: Boolean(spaceId) });
@@ -47,6 +54,7 @@ export function SpacePage() {
     : t === 'Events' ? isModuleOn('events') && isSpaceModuleOn(space.id, 'events')
     : true);
   const current: Tab = tabs.includes(tab) ? tab : 'Activity';
+  const shownMembers = (members ?? []).filter((m) => !roleFilter || m.roles.some((r) => r.roleId === roleFilter.id));
   const moderators = (space.moderatorIds ?? []).map((id) => getMemberById(id)).filter((m) => m !== undefined);
 
   return (
@@ -99,7 +107,7 @@ export function SpacePage() {
               </EmptyState>
             )}
             {canSeePosts && posts.length === 0 && <EmptyState title="Quiet in here for now">Be the first to share something.</EmptyState>}
-            {canSeePosts && posts.map((item, i) => <Reveal key={item.post.id} index={i}><PostCard item={item} /></Reveal>)}
+            {canSeePosts && posts.map((item, i) => <Reveal key={item.post.id} index={i}><PostCard spaceSlug={space.slug} item={item} /></Reveal>)}
           </>
         )}
 
@@ -137,18 +145,22 @@ export function SpacePage() {
         {current === 'Members' && (
           members ? (
             <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {members.map((m) => (
-                <li key={m.id}>
-                  <Link to={`/members/${m.handle}`} className="flex items-center gap-3 border border-line bg-surface p-3 transition hover:border-tungsten/60">
-                    <Avatar member={m} />
-                    <span className="min-w-0">
-                      <span className="block truncate font-medium">{m.displayName}</span>
-                      <RoleLine roles={m.roles} size="sm" showAll={false} />
-                    </span>
-                  </Link>
+              {roleFilter && (
+                <li className="flex flex-wrap items-center gap-3 text-sm sm:col-span-2 xl:col-span-3">
+                  <span>Showing everyone here who is a <strong className="text-text">{roleFilter.label}</strong> ({shownMembers.length})</span>
+                  <button type="button" onClick={() => setParams((p) => { p.delete('role'); return p; }, { replace: true })} className="label-caps text-tungsten hover:underline">Show everyone</button>
+                </li>
+              )}
+              {shownMembers.map((m) => (
+                <li key={m.id} className="relative flex items-center gap-3 border border-line bg-surface p-3 transition focus-within:border-tungsten/60 hover:border-tungsten/60">
+                  <Avatar member={m} />
+                  <span className="min-w-0">
+                    <Link to={`/members/${m.handle}`} className="block truncate font-medium after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{m.displayName}</Link>
+                    <RoleLine roles={m.roles} size="sm" spaceSlug={space.slug} className="relative z-10 w-fit max-w-full" />
+                  </span>
                 </li>
               ))}
-              {members.length === 0 && <li className="text-sm text-muted">No demo members yet.</li>}
+              {shownMembers.length === 0 && <li className="text-sm text-muted">No demo members yet.</li>}
             </ul>
           ) : (
             <EmptyState title="Member list is private">Only members of this Space can see who else is here.</EmptyState>
