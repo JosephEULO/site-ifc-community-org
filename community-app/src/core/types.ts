@@ -139,10 +139,36 @@ export type ApplicationStatus =
   | 'approved'
   | 'declined';
 
+/** Answers to the Lab application. The questions are a DRAFT awaiting Joseph's sign-off. */
+export interface LabAnswers {
+  background: string;
+  goals: string;
+  workLink: string;
+  feedback: string;
+  interests: string[];
+  agreement: boolean;
+}
+
+export type ApplicationAction = 'submitted' | 'resubmitted' | 'approved' | 'declined' | 'info_requested';
+
+/** One line of the audit trail. Who did what, when, and any note they left. */
+export interface ApplicationEvent {
+  at: string;
+  actorId: string;
+  action: ApplicationAction;
+  note?: string;
+}
+
 export interface LabApplication {
+  id: string;
   memberId: string;
   status: Exclude<ApplicationStatus, 'not_applied'>;
+  answers: LabAnswers;
   submittedAt: string;
+  updatedAt: string;
+  /** What the reviewer told the applicant (a request for more information, or a decline note). */
+  reviewerMessage?: string;
+  history: ApplicationEvent[];
 }
 
 export interface Viewer {

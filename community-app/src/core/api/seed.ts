@@ -262,8 +262,51 @@ export const projects: ProjectPreview[] = [
 ];
 
 /** Demo application records. Seeded statuses only; nothing here grants access by itself. */
+/**
+ * Seed Lab applications (fictional). None of these grant access: only a super-admin's
+ * approval adds Lab membership. Answers follow the DRAFT questions in core/lab.
+ */
 export const labApplications: LabApplication[] = [
-  { memberId: 'm-theo', status: 'pending', submittedAt: ago(30) },
+  {
+    id: 'app-theo', memberId: 'm-theo', status: 'pending', submittedAt: ago(30), updatedAt: ago(30),
+    answers: {
+      background: 'Stage actor for eight years, moving into screen work. I have acted in four student shorts and co-wrote one of them, a two-hander shot in a laundromat.',
+      goals: 'Get comfortable directing actors from behind the camera, and act in at least two Lab challenge shorts so I have current footage for my reel.',
+      workLink: 'https://example.com/theo-marsh-reel',
+      feedback: 'Direct and specific works best for me. I write my notes down after a screening and try to lead with what is working before what is not.',
+      interests: ['Monthly challenges', 'Rough Cuts screenings', 'Collaborating on projects'],
+      agreement: true,
+    },
+    history: [{ at: ago(30), actorId: 'm-theo', action: 'submitted' }],
+  },
+  {
+    id: 'app-nia', memberId: 'm-nia', status: 'pending', submittedAt: ago(9), updatedAt: ago(9),
+    answers: {
+      background: 'Documentary editor. I cut two community features for a Philadelphia nonprofit and assist on local commercials when I can.',
+      goals: 'Finish my first short as a director, a portrait of my grandmother\'s corner store, and learn to light interviews properly.',
+      workLink: '',
+      feedback: 'I am used to giving notes in the edit bay. I want to get better at receiving them on my own work without getting defensive.',
+      interests: ['Workshops', 'Rough Cuts screenings'],
+      agreement: true,
+    },
+    history: [{ at: ago(9), actorId: 'm-nia', action: 'submitted' }],
+  },
+  {
+    id: 'app-june', memberId: 'm-june', status: 'more_information_requested', submittedAt: ago(70), updatedAt: ago(40),
+    reviewerMessage: 'Thanks, June. Could you share a link to something you have shot, even a phone clip? It helps me pair you with the right challenge crew.',
+    answers: {
+      background: 'Photographer, mostly portraits and events. I have started shooting video on my mirrorless camera this year.',
+      goals: 'Learn cinematography basics and shoot a short for one of the monthly challenges.',
+      workLink: '',
+      feedback: 'Honest notes, please. I would rather hear it early.',
+      interests: ['Workshops', 'Monthly challenges'],
+      agreement: true,
+    },
+    history: [
+      { at: ago(70), actorId: 'm-june', action: 'submitted' },
+      { at: ago(40), actorId: 'm-joseph', action: 'info_requested', note: 'Thanks, June. Could you share a link to something you have shot, even a phone clip? It helps me pair you with the right challenge crew.' },
+    ],
+  },
 ];
 
 /** Approved Lab memberships (granted only by a super-admin approval). */

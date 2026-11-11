@@ -3,6 +3,7 @@ import { beforeEach } from 'vitest';
 import { store } from '@/core/api/store';
 import { postStore } from '@/core/api/postStore';
 import { membershipStore } from '@/core/api/membershipStore';
+import { applicationStore } from '@/core/api/applicationStore';
 import { mockUploadSettings } from '@/features/media/uploadAdapter';
 import { useSession } from '@/core/auth/session';
 
@@ -19,6 +20,7 @@ beforeEach(() => {
   store.reset();
   postStore.reset();
   membershipStore.reset();
+  applicationStore.reset();
   mockUploadSettings.failNext = false;
   useSession.setState({ accountId: 'member', joinedMemberId: null, storeVersion: 0 });
 });

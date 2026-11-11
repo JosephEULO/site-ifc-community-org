@@ -7,11 +7,13 @@ import * as seed from './seed';
 import { store } from './store';
 import { postStore } from './postStore';
 import { membershipStore } from './membershipStore';
+import { applicationStore } from './applicationStore';
+import { ALLOW_REAPPLY_AFTER_DECLINE, MAX_REVIEW_NOTE, normalizeLabAnswers, validateLabAnswers } from '../lab/applicationSchema';
 import { MAX_COMMENT_CHARS, validatePostContent } from '../profile/postSchema';
 import { canDiscoverSpace, canParticipateInSpace, canReadPost, isSuperAdmin } from '../permissions';
 import { getRole, rankedRoles, roleSearchTerms } from '../taxonomy';
 import { validateProfileWrite, type ProfileWrite, type WriteResult } from '../profile/schema';
-import type { ApplicationStatus, Comment, CommunityEvent, Member, Post, PostMedia, PostVisibility, ProjectPreview, ReactionKey, Space, Viewer } from '../types';
+import type { ApplicationAction, ApplicationStatus, Comment, LabAnswers, LabApplication, CommunityEvent, Member, Post, PostMedia, PostVisibility, ProjectPreview, ReactionKey, Space, Viewer } from '../types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 180;
 const delay = <T,>(value: T): Promise<T> => new Promise((resolve) => setTimeout(() => resolve(value), LATENCY_MS));
@@ -20,11 +22,19 @@ export function buildViewer(memberId: string | null): Viewer {
   const member = memberId ? store.byId(memberId) ?? null : null;
   if (!member) return { member: null, spaceIds: [], labApplication: 'not_applied' };
   const spaceIds = [...membershipStore.spacesOf(member.id)];
-  const app = seed.labApplications.find((a) => a.memberId === member.id);
+  const app = applicationStore.byMember(member.id);
   const labApplication: ApplicationStatus = spaceIds.includes(seed.LAB_SPACE_ID)
     ? 'approved'
     : app?.status ?? 'not_applied';
   return { member, spaceIds, labApplication };
+}
+
+/**
+ * Never trust a viewer object handed in by a screen: rebuild it from the stores, the way the
+ * Phase 2 server will read the signed-in session. A forged Space list or role is ignored.
+ */
+function trusted(claimed: Viewer): Viewer {
+  return buildViewer(claimed.member?.id ?? null);
 }
 
 export interface FeedItem {
@@ -40,7 +50,8 @@ function toFeedItem(post: Post): FeedItem | null {
   return { post, author, space };
 }
 
-export function getFeed(viewer: Viewer, spaceId?: string): Promise<FeedItem[]> {
+export function getFeed(claimed: Viewer, spaceId?: string): Promise<FeedItem[]> {
+  const viewer = trusted(claimed);
   const items = postStore.all()
     .filter((p) => (spaceId ? p.spaceId === spaceId : true))
     .filter((p) => canReadPost(viewer, p))
@@ -50,7 +61,8 @@ export function getFeed(viewer: Viewer, spaceId?: string): Promise<FeedItem[]> {
   return delay(items);
 }
 
-export function getSpaces(viewer: Viewer): Promise<Space[]> {
+export function getSpaces(claimed: Viewer): Promise<Space[]> {
+  const viewer = trusted(claimed);
   return delay(seed.spaces.filter((s) => canDiscoverSpace(viewer, s)));
 }
 
@@ -60,7 +72,8 @@ export interface SpaceDetail {
   posts: FeedItem[];
 }
 
-export async function getSpace(viewer: Viewer, slug: string): Promise<SpaceDetail | null> {
+export async function getSpace(claimed: Viewer, slug: string): Promise<SpaceDetail | null> {
+  const viewer = trusted(claimed);
   const space = seed.spaces.find((s) => s.slug === slug);
   if (!space || !canDiscoverSpace(viewer, space)) return delay(null);
   const canParticipate = canParticipateInSpace(viewer, space);
@@ -117,7 +130,8 @@ export function getMemberById(id: string): Member | undefined {
  * Save a profile. Like the real server will, this checks who is asking and re-validates
  * every rule (roles, basics, portfolio) instead of trusting the form.
  */
-export function updateProfile(viewer: Viewer, memberId: string, input: ProfileWrite): Promise<WriteResult<Member>> {
+export function updateProfile(claimed: Viewer, memberId: string, input: ProfileWrite): Promise<WriteResult<Member>> {
+  const viewer = trusted(claimed);
   const existing = store.byId(memberId);
   if (!existing) return delay({ ok: false, errors: ['Profile not found.'] });
   if (!viewer.member || (viewer.member.id !== memberId && !isSuperAdmin(viewer))) {
@@ -187,11 +201,13 @@ export function getProjects(): Promise<ProjectPreview[]> {
   return delay(seed.projects);
 }
 
-export function getAdminSummary() {
+export function getAdminSummary(claimed: Viewer) {
+  const viewer = trusted(claimed);
+  if (!isSuperAdmin(viewer)) return delay(null);
   return delay({
     members: store.all().length,
     spaces: seed.spaces.length,
-    pendingApplications: seed.labApplications.filter((a) => a.status === 'pending').length,
+    pendingApplications: applicationStore.all().filter((a) => a.status === 'pending').length,
     labMembers: membershipStore.membersOf(seed.LAB_SPACE_ID).length,
   });
 }
@@ -201,7 +217,8 @@ export function getAdminSummary() {
 // ---------------------------------------------------------------------------------------------
 
 /** Spaces the viewer may post into. Indie Film Lab appears only for approved Lab members. */
-export function postableSpaces(viewer: Viewer): Space[] {
+export function postableSpaces(claimed: Viewer): Space[] {
+  const viewer = trusted(claimed);
   return seed.spaces.filter((s) => canParticipateInSpace(viewer, s) && (s.visibility === 'public' || s.visibility === 'members' || viewer.spaceIds.includes(s.id)));
 }
 
@@ -212,7 +229,8 @@ export interface NewPost {
   audience: string;
 }
 
-export function createPost(viewer: Viewer, input: NewPost): Promise<WriteResult<Post>> {
+export function createPost(claimed: Viewer, input: NewPost): Promise<WriteResult<Post>> {
+  const viewer = trusted(claimed);
   if (!viewer.member) return delay({ ok: false, errors: ['Join the Collective to share.'] });
   const errors = validatePostContent(input.body, input.media);
   let visibility: PostVisibility;
@@ -248,7 +266,8 @@ export function createPost(viewer: Viewer, input: NewPost): Promise<WriteResult<
   return delay({ ok: true, value: post });
 }
 
-export function addComment(viewer: Viewer, postId: string, body: string): Promise<WriteResult<Comment>> {
+export function addComment(claimed: Viewer, postId: string, body: string): Promise<WriteResult<Comment>> {
+  const viewer = trusted(claimed);
   const post = postStore.byId(postId);
   if (!viewer.member) return delay({ ok: false, errors: ['Join the Collective to comment.'] });
   if (!post || !canReadPost(viewer, post)) return delay({ ok: false, errors: ['Post not found.'] });
@@ -260,7 +279,8 @@ export function addComment(viewer: Viewer, postId: string, body: string): Promis
   return delay({ ok: true, value: comment });
 }
 
-export function toggleReaction(viewer: Viewer, postId: string, key: ReactionKey): Promise<WriteResult<Post>> {
+export function toggleReaction(claimed: Viewer, postId: string, key: ReactionKey): Promise<WriteResult<Post>> {
+  const viewer = trusted(claimed);
   const post = postStore.byId(postId);
   if (!viewer.member) return delay({ ok: false, errors: ['Join the Collective to react.'] });
   if (!post || !canReadPost(viewer, post)) return delay({ ok: false, errors: ['Post not found.'] });
@@ -291,7 +311,8 @@ export function spaceMemberCount(space: Space): number {
 export type JoinState = 'joined' | 'can-join' | 'sign-in' | 'apply' | 'invite-only';
 
 /** What the viewer can do about membership in a Space. */
-export function joinState(viewer: Viewer, space: Space): JoinState {
+export function joinState(claimed: Viewer, space: Space): JoinState {
+  const viewer = trusted(claimed);
   if (viewer.spaceIds.includes(space.id)) return 'joined';
   if (!viewer.member) return space.visibility === 'application' ? 'apply' : 'sign-in';
   if (space.visibility === 'application') return 'apply';
@@ -299,7 +320,8 @@ export function joinState(viewer: Viewer, space: Space): JoinState {
   return 'can-join';
 }
 
-export function joinSpace(viewer: Viewer, spaceId: string): Promise<WriteResult<Space>> {
+export function joinSpace(claimed: Viewer, spaceId: string): Promise<WriteResult<Space>> {
+  const viewer = trusted(claimed);
   const space = seed.spaces.find((s) => s.id === spaceId);
   if (!viewer.member) return delay({ ok: false, errors: ['Join the Collective first. It is free.'] });
   if (!space) return delay({ ok: false, errors: ['Space not found.'] });
@@ -310,7 +332,8 @@ export function joinSpace(viewer: Viewer, spaceId: string): Promise<WriteResult<
   return delay({ ok: true, value: space });
 }
 
-export function leaveSpace(viewer: Viewer, spaceId: string): Promise<WriteResult<Space>> {
+export function leaveSpace(claimed: Viewer, spaceId: string): Promise<WriteResult<Space>> {
+  const viewer = trusted(claimed);
   const space = seed.spaces.find((s) => s.id === spaceId);
   if (!viewer.member || !space) return delay({ ok: false, errors: ['Space not found.'] });
   if (space.visibility === 'application') return delay({ ok: false, errors: ['To leave Indie Film Lab, contact the Lab administrator.'] });
@@ -319,7 +342,8 @@ export function leaveSpace(viewer: Viewer, spaceId: string): Promise<WriteResult
 }
 
 /** Members of a Space, visible only to people who can see inside it. */
-export function getSpaceMembers(viewer: Viewer, spaceId: string): Promise<Member[] | null> {
+export function getSpaceMembers(claimed: Viewer, spaceId: string): Promise<Member[] | null> {
+  const viewer = trusted(claimed);
   const space = seed.spaces.find((s) => s.id === spaceId);
   if (!space || !canDiscoverSpace(viewer, space)) return delay(null);
   const insider = viewer.spaceIds.includes(space.id) || isSuperAdmin(viewer);
@@ -331,4 +355,137 @@ export function getSpaceMembers(viewer: Viewer, spaceId: string): Promise<Member
 
 export function getSpaceEvents(spaceId: string): Promise<CommunityEvent[]> {
   return delay(seed.events.filter((e) => e.spaceId === spaceId));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Indie Film Lab applications (milestone 5). Submitting never grants access. Lab membership is
+// added in exactly one place, reviewApplication() with decision 'approve', by a super-admin.
+// ---------------------------------------------------------------------------------------------
+
+/** The viewer's own application, or null. Nobody else's application is reachable here. */
+export function getMyApplication(claimed: Viewer): Promise<LabApplication | null> {
+  const viewer = trusted(claimed);
+  if (!viewer.member) return delay(null);
+  return delay(applicationStore.byMember(viewer.member.id) ?? null);
+}
+
+export type ApplyState = 'sign-in' | 'member-already' | 'can-apply' | 'can-resubmit' | 'waiting' | 'declined-final';
+
+/** What the viewer may do on the application screen. */
+export function applyState(claimed: Viewer): ApplyState {
+  const viewer = trusted(claimed);
+  if (!viewer.member) return 'sign-in';
+  if (viewer.spaceIds.includes(seed.LAB_SPACE_ID)) return 'member-already';
+  const app = applicationStore.byMember(viewer.member.id);
+  if (!app) return 'can-apply';
+  switch (app.status) {
+    case 'more_information_requested': return 'can-resubmit';
+    case 'declined': return ALLOW_REAPPLY_AFTER_DECLINE ? 'can-apply' : 'declined-final';
+    case 'approved': return 'member-already';
+    case 'pending': return 'waiting';
+  }
+}
+
+let appSeq = 0;
+
+/**
+ * Submit or resubmit the viewer's Lab application. The result is always 'pending':
+ * this function cannot add Space membership, whatever it is sent.
+ */
+export function submitApplication(claimed: Viewer, answers: LabAnswers): Promise<WriteResult<LabApplication>> {
+  const viewer = trusted(claimed);
+  if (!viewer.member) return delay({ ok: false, errors: ['Join the Collective first. It is free.'] });
+  const state = applyState(viewer);
+  if (state === 'member-already') return delay({ ok: false, errors: ["You're already a Lab member."] });
+  if (state === 'waiting') return delay({ ok: false, errors: ['Your application is already with the reviewer.'] });
+  if (state === 'declined-final') return delay({ ok: false, errors: ["This application was closed. Re-applying isn't open yet."] });
+  const fieldErrors = validateLabAnswers(answers);
+  if (Object.keys(fieldErrors).length) return delay({ ok: false, errors: Object.values(fieldErrors) as string[] });
+
+  const now = new Date().toISOString();
+  const existing = applicationStore.byMember(viewer.member.id);
+  const action: ApplicationAction = existing ? 'resubmitted' : 'submitted';
+  const app: LabApplication = {
+    id: existing?.id ?? `app-${viewer.member.id}-${Date.now().toString(36)}${++appSeq}`,
+    memberId: viewer.member.id,
+    status: 'pending',
+    answers: normalizeLabAnswers(answers),
+    submittedAt: existing?.submittedAt ?? now,
+    updatedAt: now,
+    reviewerMessage: undefined,
+    history: [...(existing?.history ?? []), { at: now, actorId: viewer.member.id, action }],
+  };
+  applicationStore.upsert(app);
+  return delay({ ok: true, value: app });
+}
+
+export interface ApplicationWithMember {
+  application: LabApplication;
+  member: Member;
+}
+
+/** The review queue. Applicants' answers are private: super-admin only. */
+export function listApplications(claimed: Viewer, status?: LabApplication['status']): Promise<ApplicationWithMember[] | null> {
+  const viewer = trusted(claimed);
+  if (!isSuperAdmin(viewer)) return delay(null);
+  const rows = applicationStore.all()
+    .filter((a) => (status ? a.status === status : true))
+    .map((application) => ({ application, member: store.byId(application.memberId) }))
+    .filter((r): r is ApplicationWithMember => Boolean(r.member))
+    .sort((a, b) => b.application.updatedAt.localeCompare(a.application.updatedAt));
+  return delay(rows);
+}
+
+export type ReviewDecision = 'approve' | 'decline' | 'request_info';
+
+/**
+ * A super-admin's decision on one application. This is the only code path that grants
+ * Indie Film Lab membership, and it runs only for an explicit 'approve' by a super-admin.
+ */
+export function reviewApplication(claimed: Viewer, applicationId: string, decision: ReviewDecision, note = ''): Promise<WriteResult<LabApplication>> {
+  const viewer = trusted(claimed);
+  if (!viewer.member || !isSuperAdmin(viewer)) return delay({ ok: false, errors: ['Only the community super-admin can review Lab applications.'] });
+  const app = applicationStore.byId(applicationId);
+  if (!app) return delay({ ok: false, errors: ['Application not found.'] });
+  if (app.status === 'approved' || app.status === 'declined') return delay({ ok: false, errors: ['This application already has a decision.'] });
+  const text = note.trim();
+  if (text.length > MAX_REVIEW_NOTE) return delay({ ok: false, errors: [`Keep the note under ${MAX_REVIEW_NOTE} characters.`] });
+  if (decision === 'request_info' && !text) return delay({ ok: false, errors: ['Say what information you need, so the applicant knows what to add.'] });
+  if (decision === 'request_info' && app.status !== 'pending') return delay({ ok: false, errors: ['More information has already been requested.'] });
+
+  const now = new Date().toISOString();
+  const status: LabApplication['status'] = decision === 'approve' ? 'approved' : decision === 'decline' ? 'declined' : 'more_information_requested';
+  const action: ApplicationAction = decision === 'approve' ? 'approved' : decision === 'decline' ? 'declined' : 'info_requested';
+  const updated: LabApplication = {
+    ...app,
+    status,
+    updatedAt: now,
+    reviewerMessage: decision === 'approve' ? undefined : text || undefined,
+    history: [...app.history, { at: now, actorId: viewer.member.id, action, note: text || undefined }],
+  };
+  applicationStore.upsert(updated);
+  if (decision === 'approve') membershipStore.grantFromApproval(app.memberId, seed.LAB_SPACE_ID);
+  return delay({ ok: true, value: updated });
+}
+
+export interface DecisionLogEntry {
+  applicationId: string;
+  applicant: Member;
+  actor: Member | undefined;
+  action: ApplicationAction;
+  at: string;
+  note?: string;
+}
+
+/** Audit trail across all applications, newest first. Super-admin only. */
+export function getDecisionLog(claimed: Viewer): Promise<DecisionLogEntry[] | null> {
+  const viewer = trusted(claimed);
+  if (!isSuperAdmin(viewer)) return delay(null);
+  const entries: DecisionLogEntry[] = [];
+  for (const app of applicationStore.all()) {
+    const applicant = store.byId(app.memberId);
+    if (!applicant) continue;
+    for (const ev of app.history) entries.push({ applicationId: app.id, applicant, actor: store.byId(ev.actorId), action: ev.action, at: ev.at, note: ev.note });
+  }
+  return delay(entries.sort((a, b) => b.at.localeCompare(a.at)));
 }

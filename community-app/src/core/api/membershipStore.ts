@@ -1,9 +1,11 @@
 /**
  * DEMO MEMBERSHIP STORE: which Spaces each member belongs to, saved to localStorage only.
- * Indie Film Lab membership lives here too, but only an administrator's approval may add it
- * (milestones 5 and 6); the self-service join path refuses application-only Spaces.
+ * Application-only Spaces (Indie Film Lab) can't be added through add(); the only way in is
+ * grantFromApproval(), which the mock API calls from the super-admin approval action alone.
  */
-import { LAB_SPACE_ID, labMemberIds, spaceMemberships } from './seed';
+import { LAB_SPACE_ID, labMemberIds, spaceMemberships, spaces } from './seed';
+
+const isApplicationSpace = (spaceId: string) => spaces.some((s) => s.id === spaceId && s.visibility === 'application');
 
 const KEY = 'ifc-demo-memberships-v1';
 
@@ -28,6 +30,13 @@ function save() {
   try { window.localStorage.setItem(KEY, JSON.stringify(map)); } catch { /* ignore */ }
 }
 
+function put(memberId: string, spaceId: string) {
+  const current = map[memberId] ?? [];
+  if (current.includes(spaceId)) return;
+  map = { ...map, [memberId]: [...current, spaceId] };
+  save();
+}
+
 export const membershipStore = {
   spacesOf(memberId: string): string[] {
     return map[memberId] ?? [];
@@ -39,9 +48,12 @@ export const membershipStore = {
     return this.spacesOf(memberId).includes(spaceId);
   },
   add(memberId: string, spaceId: string) {
-    if (this.has(memberId, spaceId)) return;
-    map = { ...map, [memberId]: [...this.spacesOf(memberId), spaceId] };
-    save();
+    if (isApplicationSpace(spaceId)) throw new Error('Application-only Spaces are granted by an approved application, never added directly.');
+    put(memberId, spaceId);
+  },
+  /** Called only by the mock API's super-admin approval. Keep it that way. */
+  grantFromApproval(memberId: string, spaceId: string) {
+    put(memberId, spaceId);
   },
   remove(memberId: string, spaceId: string) {
     map = { ...map, [memberId]: this.spacesOf(memberId).filter((id) => id !== spaceId) };

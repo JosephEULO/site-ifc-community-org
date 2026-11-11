@@ -42,12 +42,24 @@ function StatusPanel({ status, signedIn }: { status: ApplicationStatus; signedIn
         <div className="max-w-xl rounded-[var(--radius-card)] border border-projector/30 bg-projector-soft/70 p-4">
           <p className="font-medium text-projector">Application pending review</p>
           <p className="mt-1 text-sm text-text/80">Joseph reviews every application personally. While it's pending you can explore the public preview, but Lab discussions stay closed until you're approved.</p>
+          <ButtonLink to="/lab/apply" variant="secondary" className="mt-3 px-4 py-2.5">View your application</ButtonLink>
         </div>
       );
     case 'more_information_requested':
-      return <p className="text-sm text-projector">More information was requested on your application.</p>;
+      return (
+        <div className="max-w-xl rounded-[var(--radius-card)] border border-tungsten/40 bg-ink/70 p-4">
+          <p className="font-medium text-tungsten">Joseph asked for more information</p>
+          <p className="mt-1 text-sm text-text/80">Add what was asked and send your application again.</p>
+          <ButtonLink to="/lab/apply" variant="lab" className="mt-3 px-4 py-2.5">Update your application</ButtonLink>
+        </div>
+      );
     case 'declined':
-      return <p className="text-sm text-muted">Your application wasn't accepted this time.</p>;
+      return (
+        <div className="max-w-xl rounded-[var(--radius-card)] border border-line bg-ink/70 p-4">
+          <p className="font-medium">Your application wasn't accepted this time</p>
+          <ButtonLink to="/lab/apply" variant="secondary" className="mt-3 px-4 py-2.5">See the details</ButtonLink>
+        </div>
+      );
     case 'not_applied':
       return <ButtonLink to="/lab/apply" variant="lab" className="self-start">Apply to Join The Lab</ButtonLink>;
   }
