@@ -3,7 +3,7 @@
  * never reaches the screen for the wrong account (not just hidden by the UI).
  * In Phase 2 the same rules move to the server; this module is the reference.
  */
-import type { Post, Space, Viewer } from '../types';
+import type { CommunityEvent, Member, Post, Space, Viewer } from '../types';
 
 export function isSignedIn(viewer: Viewer): boolean {
   return viewer.member !== null;
@@ -51,4 +51,25 @@ export function canParticipateInSpace(viewer: Viewer, space: Space): boolean {
 
 export function canAccessAdmin(viewer: Viewer): boolean {
   return isSuperAdmin(viewer);
+}
+
+/** Space moderators (listed on the Space) and the super-admin look after a Space. */
+export function canManageSpace(viewer: Viewer, space: Space): boolean {
+  if (isSuperAdmin(viewer)) return true;
+  const me = viewer.member?.id;
+  return Boolean(me && space.moderatorIds?.includes(me));
+}
+
+/** A member changes their own profile pictures; the super-admin can change anyone's. */
+export function canEditMemberImages(viewer: Viewer, member: Member): boolean {
+  return isSuperAdmin(viewer) || viewer.member?.id === member.id;
+}
+
+/** Events: whoever created it, the moderators of its Space, and the super-admin. */
+export function canManageEvent(viewer: Viewer, event: CommunityEvent, space?: Space): boolean {
+  if (isSuperAdmin(viewer)) return true;
+  const me = viewer.member?.id;
+  if (!me) return false;
+  if (event.createdBy === me) return true;
+  return Boolean(space && space.moderatorIds?.includes(me));
 }

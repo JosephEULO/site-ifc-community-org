@@ -5,7 +5,7 @@
  */
 import { applyRoleOverrides, type ProfessionalRole, type RoleOverrides } from '../taxonomy';
 import { spaces as seedSpaces } from './seed';
-import type { Space, SpaceVisibility } from '../types';
+import type { MockStill, Space, SpaceVisibility } from '../types';
 
 /** Community-wide switches. Home, Spaces, the Lab preview and Admin itself are always on. */
 export const COMMUNITY_MODULES = [
@@ -32,9 +32,11 @@ export interface SpaceSettings {
   description?: string;
   visibility?: SpaceVisibility;
   moderatorIds?: string[];
+  cover?: MockStill;
+  icon?: MockStill;
 }
 
-export type AuditArea = 'module' | 'space' | 'role';
+export type AuditArea = 'module' | 'space' | 'role' | 'event' | 'member';
 
 export interface AuditEntry {
   id: string;

@@ -1,11 +1,18 @@
 import { useQuery } from '@tanstack/react-query';
-import { getEvents } from '@/core/api/mockApi';
+import { eventFallback, getEvents, getSpaceById, setEventPicture } from '@/core/api/mockApi';
+import { useViewer } from '@/core/auth/useViewer';
+import { canManageEvent } from '@/core/permissions';
+import { RichText } from '@/features/richtext';
+import { PictureEditButton } from '../media/PictureEditor';
+import { useRefreshAfterPicture } from '../media/usePictureSaver';
 import { LAB_SPACE_ID } from '@/core/api/seed';
 import { eventDate } from '@/core/format';
-import { Card, MockBadge, PageHeader, Pill, Reveal, Skeleton } from '@/design-system';
+import { Avatar, Card, MockBadge, PageHeader, Pill, Reveal, Skeleton, Still } from '@/design-system';
 
 export function EventsPage() {
   const { data, isLoading } = useQuery({ queryKey: ['events'], queryFn: getEvents });
+  const { viewer } = useViewer();
+  const refresh = useRefreshAfterPicture();
   return (
     <div>
       <PageHeader eyebrow="Gather" title="Events & Workshops" actions={<MockBadge>RSVP arrives in Phase 2</MockBadge>}>
@@ -15,22 +22,41 @@ export function EventsPage() {
         {isLoading && [0, 1].map((i) => <li key={i}><Skeleton className="h-28" /></li>)}
         {data?.map((e, i) => {
           const d = eventDate(e.startsAt);
+          const space = e.spaceId ? getSpaceById(e.spaceId) : undefined;
+          const canManage = canManageEvent(viewer, e, space);
+          const fallback = eventFallback(e);
+          const banner = e.banner ?? fallback;
+          const image = e.image ?? fallback;
           return (
             <li key={e.id}>
               <Reveal index={i}>
-                <Card className="flex gap-5 p-5">
-                  <span className="grid w-16 shrink-0 place-items-center rounded-[var(--radius-card)] border border-line py-2 text-center leading-tight">
-                    <span className="text-xs uppercase text-tungsten">{d.month}</span>
-                    <span className="font-display text-2xl">{d.day}</span>
-                  </span>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Pill tone={e.spaceId === LAB_SPACE_ID ? 'lab' : 'neutral'}>{e.kind}</Pill>
-                      {e.spaceId === LAB_SPACE_ID && <span className="text-xs text-projector">Lab members</span>}
+                <Card className="overflow-hidden">
+                  <Still still={banner} decorative className="h-24 sm:h-28">
+                    {canManage && (
+                      <div className="absolute right-3 top-3 flex flex-wrap justify-end gap-2">
+                        <PictureEditButton slot="banner" trigger="overlay" ownerLabel={`${e.title}’s`} current={banner} onSave={async (p) => refresh(await setEventPicture(viewer, e.id, 'banner', p))} />
+                        <PictureEditButton slot="avatar" trigger="overlay" ownerLabel={`${e.title}’s`} initials={e.title.slice(0, 2)} current={image} onSave={async (p) => refresh(await setEventPicture(viewer, e.id, 'avatar', p))} />
+                      </div>
+                    )}
+                  </Still>
+                  <div className="flex gap-5 p-5">
+                    <div className="flex shrink-0 flex-col items-center gap-3">
+                      <Avatar member={{ displayName: e.title, avatar: image }} size="lg" className="-mt-14 ring-4 ring-surface" />
+                      <span className="grid w-16 place-items-center rounded-[var(--radius-card)] border border-line py-2 text-center leading-tight">
+                        <span className="text-xs uppercase text-tungsten">{d.month}</span>
+                        <span className="font-display text-2xl">{d.day}</span>
+                      </span>
                     </div>
-                    <h2 className="mt-2 font-display text-2xl">{e.title}</h2>
-                    <p className="mt-1 text-sm text-muted">{d.full} · {e.location}</p>
-                    <p className="mt-2 text-sm text-text/85">{e.summary}</p>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Pill tone={e.spaceId === LAB_SPACE_ID ? 'lab' : 'neutral'}>{e.kind}</Pill>
+                        {e.spaceId === LAB_SPACE_ID && <span className="text-xs text-projector">Lab members</span>}
+                      </div>
+                      <h2 className="mt-2 font-display text-2xl">{e.title}</h2>
+                      <p className="mt-1 text-sm text-muted">{d.full} · {e.location}</p>
+                      <p className="mt-2 text-sm text-text/85">{e.summary}</p>
+                      {e.description && <RichText text={e.description} size="sm" className="mt-3 text-text/85" />}
+                    </div>
                   </div>
                 </Card>
               </Reveal>

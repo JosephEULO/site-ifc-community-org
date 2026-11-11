@@ -13,6 +13,8 @@ const areas: { id: AuditRow['area'] | 'all'; label: string }[] = [
   { id: 'module', label: 'Modules' },
   { id: 'space', label: 'Spaces' },
   { id: 'role', label: 'Roles' },
+  { id: 'event', label: 'Events' },
+  { id: 'member', label: 'Members' },
 ];
 
 /** One log for approvals and every settings change, newest first. */

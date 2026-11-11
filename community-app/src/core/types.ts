@@ -22,6 +22,16 @@ export interface MockStill {
   angle?: number;
   /** Short caption describing what the frame would show (also used as alt text). */
   alt: string;
+  /**
+   * An uploaded picture, shown over the gradient (which stays as the fallback). Mock uploads are
+   * browser-local object URLs, so after a reload the gradient shows again.
+   */
+  src?: string;
+  /** Where the picture is anchored inside its frame, 0 to 100 (the crop position). */
+  focusX?: number;
+  focusY?: number;
+  /** 1 to 3: how far the picture is zoomed in inside its frame. */
+  zoom?: number;
 }
 
 /** One item in a portfolio section. Field values are keyed by the section's FieldDef keys. */
@@ -70,6 +80,8 @@ export interface Space {
   accent: 'tungsten' | 'projector';
   /** Members who moderate this Space (shown on its About tab; their powers are an open decision). */
   moderatorIds?: string[];
+  /** The Space's own picture (like a profile photo), shown in lists and on its page. */
+  icon?: MockStill;
 }
 
 export type PostVisibility =
@@ -127,6 +139,13 @@ export interface CommunityEvent {
   location: string;
   spaceId?: string;
   summary: string;
+  /** Longer rich text description (see core/richtext). */
+  description?: string;
+  banner?: MockStill;
+  /** The event's own picture (poster or logo). */
+  image?: MockStill;
+  /** Who created it (can change its pictures and details). */
+  createdBy?: string;
 }
 
 export interface ProjectPreview {

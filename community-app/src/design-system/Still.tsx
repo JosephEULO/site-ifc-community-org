@@ -1,4 +1,5 @@
 import clsx from 'clsx';
+import { useState } from 'react';
 import type { MockStill } from '@/core/types';
 
 /**
@@ -24,9 +25,25 @@ export function Still({ still, className, children, decorative = false }: {
           backgroundImage: `radial-gradient(120% 90% at 30% 20%, ${still.from}cc 0%, transparent 60%), linear-gradient(${still.angle ?? 135}deg, ${still.from} 0%, ${still.to} 100%)`,
         }}
       >
+        {still.src && <UploadedPicture still={still} />}
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(0,0,0,0.55)_100%)]" />
       </div>
       {children}
     </div>
   );
+}
+
+/** CSS for showing an uploaded picture inside its frame at the chosen position and zoom. */
+export function pictureStyle(still: Pick<MockStill, 'focusX' | 'focusY' | 'zoom'>): React.CSSProperties {
+  const x = still.focusX ?? 50;
+  const y = still.focusY ?? 50;
+  const zoom = Math.min(3, Math.max(1, still.zoom ?? 1));
+  return { objectPosition: `${x}% ${y}%`, transform: zoom > 1 ? `scale(${zoom})` : undefined, transformOrigin: `${x}% ${y}%` };
+}
+
+/** The uploaded picture over the gradient; if it can't load (a mock upload after a reload), the gradient shows. */
+export function UploadedPicture({ still, className }: { still: MockStill; className?: string }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  if (!still.src || failed === still.src) return null;
+  return <img src={still.src} alt="" decoding="async" onError={() => setFailed(still.src!)} className={clsx('absolute inset-0 h-full w-full object-cover', className)} style={pictureStyle(still)} />;
 }

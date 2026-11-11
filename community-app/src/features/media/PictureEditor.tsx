@@ -1,0 +1,158 @@
+/**
+ * Change a banner or a profile picture (members, Spaces, events). Pick an image; it is optimised
+ * for the web, uploaded (mock), then positioned in a preview of its real frame with sliders for
+ * horizontal and vertical position and zoom (keyboard friendly, unlike drag-only croppers).
+ * Removing the picture brings back the generated frame.
+ */
+import * as Dialog from '@radix-ui/react-dialog';
+import clsx from 'clsx';
+import { useEffect, useId, useRef, useState } from 'react';
+import type { PictureChoice, ImageSlot } from '@/core/api/mockApi';
+import type { MockStill } from '@/core/types';
+import { Button, Icon, MockBadge, pictureStyle } from '@/design-system';
+import { IMAGE_LIMITS, optimizeImage } from './imageOptimizer';
+import { createMockUploadAdapter, formatBytes, isAudioFile, isVideoFile, kindOf } from './uploadAdapter';
+
+const adapter = createMockUploadAdapter({ tickMs: 40, steps: 8 });
+
+export interface PictureEditorProps {
+  slot: ImageSlot;
+  /** Whose picture, for labels: "your", "Crew Call's"… */
+  ownerLabel: string;
+  current: MockStill;
+  /** For the round preview when there's no picture yet. */
+  initials?: string;
+  onSave: (picture: PictureChoice | null) => Promise<{ ok: boolean; errors?: string[] }>;
+  /** Visual style of the trigger. */
+  trigger?: 'overlay' | 'button';
+  className?: string;
+}
+
+export function PictureEditButton(props: PictureEditorProps) {
+  const [open, setOpen] = useState(false);
+  const label = props.slot === 'banner' ? 'Change banner' : 'Change picture';
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={clsx(
+          'label-caps inline-flex items-center gap-1.5 px-3 py-2 transition',
+          props.trigger === 'overlay' ? 'bg-black/60 text-white backdrop-blur-sm hover:bg-black/75' : 'border border-line bg-surface text-text hover:border-tungsten',
+          props.className,
+        )}
+      >
+        <Icon name="image" className="size-4" />{label}<span className="sr-only"> for {props.ownerLabel}</span>
+      </button>
+      {open && <PictureEditorDialog {...props} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function PictureEditorDialog({ slot, ownerLabel, current, initials, onSave, onClose }: PictureEditorProps & { onClose: () => void }) {
+  const [src, setSrc] = useState<string | null>(current.src ?? null);
+  const [focusX, setFocusX] = useState(current.focusX ?? 50);
+  const [focusY, setFocusY] = useState(current.focusY ?? 50);
+  const [zoom, setZoom] = useState(current.zoom ?? 1);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const abort = useRef<AbortController | null>(null);
+  const ids = { x: useId(), y: useId(), zoom: useId() };
+  const isBanner = slot === 'banner';
+  const word = isBanner ? 'banner' : 'picture';
+
+  useEffect(() => () => abort.current?.abort(), []);
+
+  async function choose(file: File | undefined) {
+    if (!file) return;
+    setError(null);
+    if (isAudioFile(file) || isVideoFile(file) || kindOf(file) !== 'image') return setError('Choose a JPG, PNG, WebP or GIF image.');
+    if (file.size > 20 * 1024 * 1024) return setError('That image is larger than 20 MB. Try exporting a smaller one.');
+    const optimized = await optimizeImage(file, isBanner ? IMAGE_LIMITS.banner : IMAGE_LIMITS.avatar);
+    abort.current?.abort();
+    const controller = new AbortController();
+    abort.current = controller;
+    setProgress(0);
+    try {
+      const uploaded = await adapter.upload(optimized.file, { signal: controller.signal, onProgress: (p) => setProgress(p.total ? p.loaded / p.total : 1) });
+      setSrc(uploaded.url);
+      setFocusX(50); setFocusY(50); setZoom(1);
+      setNote(optimized.optimized
+        ? `Optimised for the web: ${formatBytes(optimized.before)} → ${formatBytes(optimized.after)}${optimized.width ? `, ${optimized.width} × ${optimized.height}` : ''}. Location data removed.`
+        : null);
+    } catch (e) {
+      if (!controller.signal.aborted) setError(e instanceof Error ? e.message : 'The upload failed. Try again.');
+    } finally {
+      setProgress(null);
+    }
+  }
+
+  async function save(picture: PictureChoice | null) {
+    setSaving(true);
+    const result = await onSave(picture);
+    setSaving(false);
+    if (!result.ok) return setError(result.errors?.[0] ?? 'That didn’t save. Try again.');
+    onClose();
+  }
+
+  const preview: MockStill = { ...current, src: src ?? undefined, focusX, focusY, zoom };
+  const slider = (id: string, label: string, value: number, set: (v: number) => void, min: number, max: number, step: number, text: string) => (
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className="flex justify-between text-[11px] font-semibold uppercase tracking-[0.14em] text-muted"><span>{label}</span><span className="normal-case tracking-normal" aria-hidden>{text}</span></label>
+      <input id={id} type="range" min={min} max={max} step={step} value={value} aria-valuetext={text} disabled={!src} onChange={(e) => set(Number(e.target.value))} className="accent-[var(--color-tungsten)]" />
+    </div>
+  );
+
+  return (
+    <Dialog.Root open onOpenChange={(o) => { if (!o) onClose(); }}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/70" />
+        <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto border-t border-line bg-surface p-6 text-text sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-[min(92vw,620px)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:border">
+          <Dialog.Title className="font-display text-3xl">Change {word}</Dialog.Title>
+          <Dialog.Description className="mt-1 text-sm text-muted">
+            {isBanner ? `The wide image across the top of ${ownerLabel} page.` : `The round picture shown with ${ownerLabel} name.`} Images are optimised for the web as they upload.
+          </Dialog.Description>
+
+          <div className="mt-5 flex justify-center">
+            <div aria-hidden data-theme="dark" className={clsx('relative overflow-hidden border border-line', isBanner ? 'aspect-[4/1] w-full' : 'size-40 rounded-full')}
+              style={{ background: `linear-gradient(${current.angle ?? 135}deg, ${current.from}, ${current.to})` }}>
+              {!src && !isBanner && initials && <span className="absolute inset-0 grid place-items-center font-display text-4xl text-white/90">{initials}</span>}
+              {src && <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" style={pictureStyle(preview)} />}
+            </div>
+          </div>
+          <p className="mt-2 text-center text-xs text-muted">{src ? 'Preview of how it will be cropped.' : `No ${word} yet: a generated frame shows instead.`}</p>
+
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Button type="button" variant="secondary" onClick={() => fileInput.current?.click()} disabled={progress !== null}>{src ? 'Choose another image' : 'Choose an image'}</Button>
+            <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" tabIndex={-1} aria-label={`Choose a ${word} image`} onChange={(e) => { void choose(e.target.files?.[0]); e.target.value = ''; }} />
+            <MockBadge>Mock upload: this browser session only</MockBadge>
+          </div>
+          {progress !== null && (
+            <div role="progressbar" aria-label={`Uploading ${word}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} className="mt-3 h-1 w-full bg-line">
+              <div className="h-full bg-tungsten" style={{ width: `${Math.round(progress * 100)}%` }} />
+            </div>
+          )}
+          {note && <p className="mt-2 text-xs text-muted">{note}</p>}
+
+          <fieldset className="mt-5 grid gap-4 sm:grid-cols-3" disabled={!src}>
+            <legend className="sr-only">Position</legend>
+            {slider(ids.x, 'Left to right', focusX, setFocusX, 0, 100, 1, `${focusX}%`)}
+            {slider(ids.y, 'Top to bottom', focusY, setFocusY, 0, 100, 1, `${focusY}%`)}
+            {slider(ids.zoom, 'Zoom', zoom, setZoom, 1, 3, 0.05, `${Math.round(zoom * 100)}%`)}
+          </fieldset>
+
+          {error && <p role="alert" className="mt-4 text-sm text-danger">{error}</p>}
+
+          <div className="mt-6 flex flex-wrap justify-end gap-3">
+            {current.src && <Button type="button" variant="ghost" onClick={() => void save(null)} disabled={saving}>Remove {word}</Button>}
+            <Dialog.Close asChild><Button type="button" variant="ghost">Cancel</Button></Dialog.Close>
+            <Button type="button" disabled={!src || saving || progress !== null} onClick={() => src && void save({ src, focusX, focusY, zoom })}>{saving ? 'Saving…' : `Save ${word}`}</Button>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}

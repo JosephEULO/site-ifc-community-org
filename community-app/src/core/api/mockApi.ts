@@ -11,14 +11,15 @@ import { applicationStore } from './applicationStore';
 import { adminStore, spaceStore, COMMUNITY_MODULES, SPACE_MODULES, type AuditEntry, type CommunityModuleId, type SpaceModuleId, type SpaceSettings } from './adminStore';
 import { ALLOW_REAPPLY_AFTER_DECLINE, MAX_REVIEW_NOTE, normalizeLabAnswers, validateLabAnswers } from '../lab/applicationSchema';
 import { MAX_COMMENT_CHARS, validatePostContent } from '../profile/postSchema';
-import { canDiscoverSpace, canParticipateInSpace, canReadPost, isSuperAdmin } from '../permissions';
+import { canDiscoverSpace, canEditMemberImages, canManageEvent, canManageSpace, canParticipateInSpace, canReadPost, isSuperAdmin } from '../permissions';
+import { eventStore } from './eventStore';
 import { categories, departments, getRole, isConfiguredRole, portfolioSections, rankedRoles, roleSearchTerms, roles as liveRoles, type ProfessionalRole } from '../taxonomy';
 import { validateProfileWrite, type ProfileWrite, type WriteResult } from '../profile/schema';
 import { handleFormatError, nextHandleChange } from '../profile/handles';
 import { settingsFor, useSettingsStore } from '../settings/settingsStore';
 import { normalizeRichText, richTextLength } from '../richtext';
 import { LOUNGE_SPACE_ID } from './seed';
-import type { ApplicationAction, ApplicationStatus, Comment, LabAnswers, LabApplication, SpaceVisibility, CommunityEvent, Member, Post, PostMedia, PostVisibility, ProjectPreview, ReactionKey, Space, Viewer } from '../types';
+import type { ApplicationAction, ApplicationStatus, Comment, LabAnswers, LabApplication, SpaceVisibility, CommunityEvent, Member, MockStill, Post, PostMedia, PostVisibility, ProjectPreview, ReactionKey, Space, Viewer } from '../types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 180;
 const delay = <T,>(value: T): Promise<T> => new Promise((resolve) => setTimeout(() => resolve(value), LATENCY_MS));
@@ -289,7 +290,7 @@ export function roleLabel(roleId: string): string {
 /** Events, minus anything a super-admin switched off (the data itself is kept). */
 export function getEvents(): Promise<CommunityEvent[]> {
   if (!adminStore.isModuleOn('events')) return delay([]);
-  return delay([...seed.events]
+  return delay([...eventStore.all()]
     .filter((e) => !e.spaceId || adminStore.isSpaceModuleOn(e.spaceId, 'events'))
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt)));
 }
@@ -463,7 +464,7 @@ export function getSpaceMembers(claimed: Viewer, spaceId: string): Promise<Membe
 
 export function getSpaceEvents(spaceId: string): Promise<CommunityEvent[]> {
   if (!adminStore.isModuleOn('events') || !adminStore.isSpaceModuleOn(spaceId, 'events')) return delay([]);
-  return delay(seed.events.filter((e) => e.spaceId === spaceId));
+  return delay(eventStore.all().filter((e) => e.spaceId === spaceId));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -822,4 +823,90 @@ export function getAuditLog(claimed: Viewer): Promise<AuditRow[] | null> {
 export function listAllMembers(claimed: Viewer): Promise<Member[] | null> {
   if (!requireAdmin(claimed)) return delay(null);
   return delay([...store.all()].sort((a, b) => a.displayName.localeCompare(b.displayName)));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Pictures: banners and profile pictures for members, Spaces and events.
+
+export type ImageSlot = 'avatar' | 'banner';
+
+/** An uploaded picture and how it sits in its frame. Mock uploads are browser-local object URLs. */
+export interface PictureChoice {
+  src: string;
+  focusX: number;
+  focusY: number;
+  zoom: number;
+}
+
+function checkPicture(p: PictureChoice | null): string | null {
+  if (p === null) return null;
+  if (!/^(blob:|data:image\/(webp|png|jpeg|gif);base64,|https:\/\/)/.test(p.src)) return 'That picture can’t be used.';
+  const inRange = (n: number, lo: number, hi: number) => Number.isFinite(n) && n >= lo && n <= hi;
+  if (!inRange(p.focusX, 0, 100) || !inRange(p.focusY, 0, 100) || !inRange(p.zoom, 1, 3)) return 'That position can’t be used.';
+  return null;
+}
+
+function applyPicture(base: MockStill, p: PictureChoice | null): MockStill {
+  const { src: _src, focusX: _x, focusY: _y, zoom: _z, ...gradient } = base;
+  return p ? { ...gradient, src: p.src, focusX: Math.round(p.focusX), focusY: Math.round(p.focusY), zoom: Math.round(p.zoom * 100) / 100 } : gradient;
+}
+
+const SLOT_WORD: Record<ImageSlot, string> = { avatar: 'picture', banner: 'banner' };
+
+export function setMemberPicture(claimed: Viewer, memberId: string, slot: ImageSlot, picture: PictureChoice | null): Promise<WriteResult<Member>> {
+  const viewer = trusted(claimed);
+  const member = store.byId(memberId);
+  if (!member) return delay({ ok: false, errors: ['Member not found.'] });
+  if (!canEditMemberImages(viewer, member)) return delay({ ok: false, errors: ['You can only change your own pictures.'] });
+  const problem = checkPicture(picture);
+  if (problem) return delay({ ok: false, errors: [problem] });
+  const next: Member = { ...member, [slot]: applyPicture(member[slot], picture) };
+  store.upsert(next);
+  if (viewer.member!.id !== member.id) {
+    adminStore.log({ actorId: viewer.member!.id, area: 'member', summary: `${picture ? 'Changed' : 'Removed'} ${member.displayName}’s ${SLOT_WORD[slot]}` });
+  }
+  return delay({ ok: true, value: next });
+}
+
+export function setSpacePicture(claimed: Viewer, spaceId: string, slot: ImageSlot, picture: PictureChoice | null): Promise<WriteResult<Space>> {
+  const viewer = trusted(claimed);
+  const space = spaceStore.byId(spaceId);
+  if (!space) return delay({ ok: false, errors: ['Space not found.'] });
+  if (!canManageSpace(viewer, space)) return delay({ ok: false, errors: ['Only this Space’s moderators and the super-admin can change its pictures.'] });
+  const problem = checkPicture(picture);
+  if (problem) return delay({ ok: false, errors: [problem] });
+  const field = slot === 'banner' ? 'cover' : 'icon';
+  const base = slot === 'banner' ? space.cover : space.icon ?? { from: space.cover.from, to: space.cover.to, alt: space.name };
+  adminStore.setSpaceSettings(space.id, { ...adminStore.spaceSettings(space.id), [field]: applyPicture(base, picture) });
+  adminStore.log({ actorId: viewer.member!.id, area: 'space', summary: `${picture ? 'Changed' : 'Removed'} the ${SLOT_WORD[slot]} of ${space.name}` });
+  return delay({ ok: true, value: spaceStore.byId(space.id)! });
+}
+
+export function setEventPicture(claimed: Viewer, eventId: string, slot: ImageSlot, picture: PictureChoice | null): Promise<WriteResult<CommunityEvent>> {
+  const viewer = trusted(claimed);
+  const event = eventStore.byId(eventId);
+  if (!event) return delay({ ok: false, errors: ['Event not found.'] });
+  const space = event.spaceId ? spaceStore.byId(event.spaceId) : undefined;
+  if (!canManageEvent(viewer, event, space)) return delay({ ok: false, errors: ['Only the event’s creator, its Space’s moderators and the super-admin can change its pictures.'] });
+  const problem = checkPicture(picture);
+  if (problem) return delay({ ok: false, errors: [problem] });
+  const field = slot === 'banner' ? 'banner' : 'image';
+  const next: CommunityEvent = { ...event, [field]: applyPicture(event[field] ?? eventFallback(event), picture) };
+  eventStore.upsert(next);
+  adminStore.log({ actorId: viewer.member!.id, area: 'event', summary: `${picture ? 'Changed' : 'Removed'} the ${SLOT_WORD[slot]} of ${event.title}` });
+  return delay({ ok: true, value: next });
+}
+
+/** The generated frame an event shows until it has a picture. */
+export function eventFallback(event: Pick<CommunityEvent, 'kind' | 'title'>): MockStill {
+  const tones: Record<CommunityEvent['kind'], [string, string]> = {
+    Workshop: ['#6b4f1d', '#0b0b0d'], Screening: ['#3b2a4f', '#0b0b0d'], Meetup: ['#1f4a44', '#0b0b0d'], 'Rough Cuts': ['#5a2a1e', '#0b0b0d'],
+  };
+  const [from, to] = tones[event.kind];
+  return { from, to, alt: event.title };
+}
+
+/** A Space's settings by id (no access check: used for permission decisions, not for showing content). */
+export function getSpaceById(id: string): Space | undefined {
+  return spaceStore.byId(id);
 }

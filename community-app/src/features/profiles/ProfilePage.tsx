@@ -1,7 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { RichText } from '@/features/richtext';
 import { useParams } from 'react-router';
-import { getFeed, getMember } from '@/core/api/mockApi';
+import { getFeed, getMember, setMemberPicture } from '@/core/api/mockApi';
+import { canEditMemberImages } from '@/core/permissions';
+import { PictureEditButton } from '../media/PictureEditor';
+import { useRefreshAfterPicture } from '../media/usePictureSaver';
 import { useViewer } from '@/core/auth/useViewer';
 import { getCategory, profileCategory, rankedRoleLabels } from '@/core/taxonomy';
 import { Avatar, ButtonLink, Card, EmptyState, Pill, Reveal, Skeleton, RoleLine, Still } from '@/design-system';
@@ -11,6 +14,7 @@ import { PostCard } from '../feed/PostCard';
 export function ProfilePage() {
   const { handle = '' } = useParams();
   const { viewer, account } = useViewer();
+  const refresh = useRefreshAfterPicture();
   const { data: member, isLoading } = useQuery({ queryKey: ['member', handle], queryFn: () => getMember(handle) });
   const { data: feed } = useQuery({ queryKey: ['feed', account.id], queryFn: () => getFeed(viewer), enabled: Boolean(member) });
 
@@ -20,15 +24,27 @@ export function ProfilePage() {
   const ranked = rankedRoleLabels(member.roles);
   const category = profileCategory(member.roles);
   const isOwner = viewer.member?.id === member.id;
+  const canEditPictures = canEditMemberImages(viewer, member);
+  const owner = isOwner ? 'your' : `${member.displayName}’s`;
+  const initials = member.displayName.split(' ').map((p) => p[0]).slice(0, 2).join('');
   const posts = (feed ?? []).filter((item) => item.author.id === member.id);
   const slotNames = ['Primary', 'Secondary', 'Third'];
 
   return (
     <div className="flex flex-col gap-8">
       <Card className="overflow-hidden">
-        <Still still={member.banner} decorative className="h-36 sm:h-52" />
+        <Still still={member.banner} decorative className="h-36 sm:h-52">
+          {canEditPictures && (
+            <div className="absolute right-3 top-3">
+              <PictureEditButton slot="banner" trigger="overlay" ownerLabel={owner} current={member.banner} onSave={async (p) => refresh(await setMemberPicture(viewer, member.id, 'banner', p))} />
+            </div>
+          )}
+        </Still>
         <div className="-mt-14 flex flex-col gap-5 px-6 pb-6 sm:flex-row sm:items-end sm:px-8">
-          <Avatar member={member} size="xl" className="ring-4 ring-surface" />
+          <div className="flex flex-col items-start gap-2">
+            <Avatar member={member} size="xl" className="ring-4 ring-surface" />
+            {canEditPictures && <PictureEditButton slot="avatar" ownerLabel={owner} initials={initials} current={member.avatar} onSave={async (p) => refresh(await setMemberPicture(viewer, member.id, 'avatar', p))} />}
+          </div>
           <div className="flex-1">
             {category && (
               <p className="text-xs font-medium uppercase tracking-[0.2em]" style={{ color: `var(${category.accentVar})` }}>{category.label}</p>

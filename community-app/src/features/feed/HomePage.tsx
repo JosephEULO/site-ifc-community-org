@@ -4,7 +4,7 @@ import { getEvents, getFeed, getSpaces } from '@/core/api/mockApi';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { eventDate } from '@/core/format';
-import { ButtonLink, Card, Icon, Reveal, Skeleton, Still } from '@/design-system';
+import { Avatar, ButtonLink, Card, Icon, Reveal, Skeleton, Still } from '@/design-system';
 import { SharePrompt } from '../media/SharePrompt';
 import { PostCard } from './PostCard';
 
@@ -90,7 +90,7 @@ function YourSpaces() {
           {mine.map((s) => (
             <li key={s.id}>
               <Link to={s.slug === 'lab' ? '/lab' : `/spaces/${s.slug}`} className="flex items-center gap-3 px-1 py-2 text-sm hover:text-tungsten">
-                <Still still={s.cover} decorative className="size-8 shrink-0" />
+                <Avatar member={{ displayName: s.name, avatar: s.icon ?? s.cover }} size="sm" className="size-8" />
                 {s.name}
               </Link>
             </li>

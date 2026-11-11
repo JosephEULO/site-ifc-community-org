@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { beforeEach } from 'vitest';
 import { store } from '@/core/api/store';
 import { postStore } from '@/core/api/postStore';
+import { eventStore } from '@/core/api/eventStore';
 import { membershipStore } from '@/core/api/membershipStore';
 import { applicationStore } from '@/core/api/applicationStore';
 import { adminStore } from '@/core/api/adminStore';
@@ -33,6 +34,7 @@ beforeEach(() => {
   useSettingsStore.getState().reset();
   delete document.documentElement.dataset.theme;
   postStore.reset();
+  eventStore.reset();
   membershipStore.reset();
   applicationStore.reset();
   adminStore.reset();
