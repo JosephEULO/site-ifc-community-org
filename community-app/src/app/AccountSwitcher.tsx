@@ -1,0 +1,54 @@
+import * as Dropdown from '@radix-ui/react-dropdown-menu';
+import { useQueryClient } from '@tanstack/react-query';
+import { demoAccounts } from '@/core/auth/demoAccounts';
+import { useSession } from '@/core/auth/session';
+import { useViewer } from '@/core/auth/useViewer';
+import { Avatar, Icon } from '@/design-system';
+
+/** DEMO ONLY: switch between test accounts to see what each role can access. */
+export function AccountSwitcher() {
+  const { viewer, account } = useViewer();
+  const setAccount = useSession((s) => s.setAccount);
+  const queryClient = useQueryClient();
+
+  return (
+    <Dropdown.Root>
+      <Dropdown.Trigger className="flex items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-3 text-sm transition hover:border-muted/50">
+        {viewer.member ? (
+          <Avatar member={viewer.member} size="sm" />
+        ) : (
+          <span className="grid size-9 place-items-center rounded-full bg-surface-2 text-muted"><Icon name="users" className="size-4" /></span>
+        )}
+        <span className="hidden text-left sm:block">
+          <span className="block text-[11px] uppercase tracking-wider text-muted">Viewing as</span>
+          <span className="block font-medium leading-tight">{account.label}</span>
+        </span>
+        <Icon name="chevron" className="size-4 text-muted" />
+        <span className="sr-only">Switch demo account</span>
+      </Dropdown.Trigger>
+      <Dropdown.Portal>
+        <Dropdown.Content align="end" sideOffset={8} className="z-50 w-72 rounded-2xl border border-line bg-surface-2 p-2 shadow-2xl shadow-black/60">
+          <Dropdown.Label className="px-3 pb-2 pt-1 text-xs text-muted">Demo accounts (not real sign-in)</Dropdown.Label>
+          <Dropdown.RadioGroup
+            value={account.id}
+            onValueChange={(id) => {
+              setAccount(id);
+              queryClient.invalidateQueries();
+            }}
+          >
+            {demoAccounts.map((a) => (
+              <Dropdown.RadioItem
+                key={a.id}
+                value={a.id}
+                className="flex cursor-pointer flex-col rounded-xl px-3 py-2 outline-none data-[highlighted]:bg-surface data-[state=checked]:bg-tungsten-soft"
+              >
+                <span className="text-sm font-medium">{a.label}</span>
+                <span className="text-xs text-muted">{a.description}</span>
+              </Dropdown.RadioItem>
+            ))}
+          </Dropdown.RadioGroup>
+        </Dropdown.Content>
+      </Dropdown.Portal>
+    </Dropdown.Root>
+  );
+}

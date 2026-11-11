@@ -1,0 +1,123 @@
+/** Domain types shared by the mock API today and a real API in Phase 2. */
+
+export type PlatformRole = 'visitor' | 'member' | 'moderator' | 'super_admin';
+
+export interface RoleSelection {
+  roleId: string;
+  /** 1 = primary (required), 2 = secondary, 3 = third. */
+  rank: 1 | 2 | 3;
+}
+
+/** Visual stand-in for media in the prototype: a generated still, not a real file. */
+export interface MockStill {
+  /** Two gradient stops and an angle produce a rights-safe placeholder frame. */
+  from: string;
+  to: string;
+  angle?: number;
+  /** Short caption describing what the frame would show (also used as alt text). */
+  alt: string;
+}
+
+export interface Member {
+  id: string;
+  handle: string;
+  displayName: string;
+  pronouns?: string;
+  location: string;
+  bio: string;
+  avatar: MockStill;
+  banner: MockStill;
+  roles: RoleSelection[];
+  platformRole: PlatformRole;
+  openToCollaborate: boolean;
+  joinedYear: number;
+  /** Fictional demo person (everyone except the founder). */
+  fictional: boolean;
+}
+
+export type SpaceVisibility = 'public' | 'members' | 'private' | 'application';
+
+export interface Space {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string;
+  description: string;
+  visibility: SpaceVisibility;
+  cover: MockStill;
+  memberCount: number;
+  accent: 'tungsten' | 'projector';
+}
+
+export type PostVisibility =
+  | { kind: 'public' }
+  | { kind: 'members' }
+  | { kind: 'space'; spaceId: string };
+
+export type PostMedia =
+  | { kind: 'image'; still: MockStill }
+  | { kind: 'video'; still: MockStill; durationSec: number; captions: boolean }
+  | { kind: 'project'; still: MockStill; projectTitle: string; stage: string };
+
+export interface Comment {
+  id: string;
+  authorId: string;
+  body: string;
+  createdAt: string;
+}
+
+export interface Post {
+  id: string;
+  authorId: string;
+  spaceId?: string;
+  body: string;
+  media?: PostMedia;
+  visibility: PostVisibility;
+  createdAt: string;
+  reactions: { applause: number; insight: number; heart: number };
+  comments: Comment[];
+}
+
+export interface CommunityEvent {
+  id: string;
+  title: string;
+  kind: 'Workshop' | 'Screening' | 'Meetup' | 'Rough Cuts';
+  startsAt: string;
+  location: string;
+  spaceId?: string;
+  summary: string;
+}
+
+export interface ProjectPreview {
+  id: string;
+  title: string;
+  kind: 'Project' | 'Challenge';
+  stage: string;
+  summary: string;
+  lookingFor: string[];
+  still: MockStill;
+  ownerId: string;
+  deadline?: string;
+  spaceId?: string;
+}
+
+export type ApplicationStatus =
+  | 'not_applied'
+  | 'pending'
+  | 'more_information_requested'
+  | 'approved'
+  | 'declined';
+
+export interface LabApplication {
+  memberId: string;
+  status: Exclude<ApplicationStatus, 'not_applied'>;
+  submittedAt: string;
+}
+
+export interface Viewer {
+  /** null for a signed-out visitor. */
+  member: Member | null;
+  /** Space ids this viewer belongs to (Lab membership included only after approval). */
+  spaceIds: string[];
+  labApplication: ApplicationStatus;
+}

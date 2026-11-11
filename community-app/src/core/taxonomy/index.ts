@@ -1,0 +1,81 @@
+import { z } from 'zod';
+import { categories, roles, portfolioSections, MAX_ROLES, type PortfolioSectionDef, type ProfessionalRole, type ProfileCategory } from './config';
+import type { RoleSelection } from '../types';
+
+export { categories, roles, portfolioSections, MAX_ROLES };
+export type { PortfolioSectionDef, ProfessionalRole, ProfileCategory };
+
+const roleById = new Map(roles.map((role) => [role.id, role]));
+const categoryById = new Map(categories.map((c) => [c.id, c]));
+
+export function getRole(id: string): ProfessionalRole | undefined {
+  return roleById.get(id);
+}
+
+export function getCategory(id: string): ProfileCategory | undefined {
+  return categoryById.get(id);
+}
+
+/** Roles ordered by rank: primary first. */
+export function rankedRoles(selection: RoleSelection[]): ProfessionalRole[] {
+  return [...selection]
+    .sort((a, b) => a.rank - b.rank)
+    .map((s) => roleById.get(s.roleId))
+    .filter((role): role is ProfessionalRole => Boolean(role));
+}
+
+/** A profile's category follows its primary role (approved decision 5). */
+export function profileCategory(selection: RoleSelection[]): ProfileCategory | undefined {
+  const primary = rankedRoles(selection)[0];
+  return primary ? categoryById.get(primary.categoryId) : undefined;
+}
+
+/**
+ * The single source of truth for role rules. The same schema runs in forms and in the
+ * mock API's write path (and later the server), so the rules are not UI-only.
+ * - 1 to 3 roles; exactly one primary
+ * - ranks 1, 2, 3 each used at most once and filled in order
+ * - no duplicate roles; every role must exist and be active
+ */
+export const roleSelectionSchema = z
+  .array(z.object({ roleId: z.string().min(1), rank: z.union([z.literal(1), z.literal(2), z.literal(3)]) }))
+  .min(1, 'Choose a primary role.')
+  .max(MAX_ROLES, `Choose at most ${MAX_ROLES} roles.`)
+  .superRefine((selection, ctx) => {
+    const ranks = selection.map((s) => s.rank).sort();
+    ranks.forEach((rank, i) => {
+      if (rank !== i + 1) {
+        ctx.addIssue({ code: 'custom', message: 'Roles must be filled in order: primary, then secondary, then third.' });
+      }
+    });
+    const ids = selection.map((s) => s.roleId);
+    if (new Set(ids).size !== ids.length) {
+      ctx.addIssue({ code: 'custom', message: 'Each role can only be chosen once.' });
+    }
+    for (const id of ids) {
+      const role = roleById.get(id);
+      if (!role || !role.active) {
+        ctx.addIssue({ code: 'custom', message: `Unknown role: ${id}` });
+      }
+    }
+  });
+
+/** Text a member can be found by: every selected role plus its aliases and category. */
+export function roleSearchTerms(selection: RoleSelection[]): string[] {
+  return rankedRoles(selection).flatMap((role) => [
+    role.label,
+    ...role.aliases,
+    categoryById.get(role.categoryId)?.label ?? '',
+  ]);
+}
+
+/**
+ * Portfolio sections a profile shows: the union of its roles' sections, primary role's first,
+ * duplicates merged. Adding a role or section in config needs no screen changes.
+ */
+export function portfolioSectionsFor(selection: RoleSelection[]): PortfolioSectionDef[] {
+  const ids = [...new Set(rankedRoles(selection).flatMap((role) => role.portfolioSections))];
+  return ids
+    .map((id) => portfolioSections.find((s) => s.id === id))
+    .filter((s): s is PortfolioSectionDef => Boolean(s));
+}

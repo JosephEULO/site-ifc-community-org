@@ -1,0 +1,77 @@
+@import 'tailwindcss';
+
+/*
+  Design tokens. Change the visual identity here; components only use these names.
+  Original identity for the Indie Film Collective (placeholder until brand assets exist).
+*/
+@theme {
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-ink: #0d0c0b;          /* page background: a darkened theatre */
+  --color-surface: #161412;      /* cards */
+  --color-surface-2: #1f1c19;    /* raised elements, inputs */
+  --color-line: #2e2a25;         /* hairlines */
+  --color-text: #f3ede4;         /* primary text, warm white */
+  --color-muted: #a99f92;        /* secondary text (AA on ink and surface) */
+  --color-tungsten: #e8a24a;     /* brand accent: tungsten light */
+  --color-tungsten-soft: #3a2a17;
+  --color-projector: #8cc0d6;    /* Indie Film Lab accent: projector beam */
+  --color-projector-soft: #182a32;
+  --color-danger: #f08a7e;
+  --color-success: #8fd19e;
+
+  /* Profile category accents (also defined in the taxonomy config) */
+  --color-cat-actor: #ef8f74;
+  --color-cat-artist: #bba6e6;
+  --color-cat-filmmaker: #e8a24a;
+
+  --radius-card: 1rem;
+  --ease-cine: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    min-height: 100dvh;
+  }
+  ::selection {
+    background: var(--color-tungsten);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-tungsten);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Subtle film grain over the page; static, no animation. */
+  .grain::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+}
+
+@utility letterbox {
+  aspect-ratio: 2.39 / 1;
+}
