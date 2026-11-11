@@ -38,7 +38,7 @@ function StatusPanel({ status, signedIn }: { status: ApplicationStatus; signedIn
       return <Pill tone="lab" className="self-start text-sm"><Icon name="admin" className="size-4" />You're a Lab member</Pill>;
     case 'pending':
       return (
-        <div className="max-w-xl rounded-2xl border border-projector/30 bg-projector-soft/70 p-4">
+        <div className="max-w-xl rounded-[var(--radius-card)] border border-projector/30 bg-projector-soft/70 p-4">
           <p className="font-medium text-projector">Application pending review</p>
           <p className="mt-1 text-sm text-text/80">Joseph reviews every application personally. While it's pending you can explore the public preview, but Lab discussions stay closed until you're approved.</p>
         </div>
@@ -61,25 +61,25 @@ export function LabPage() {
   return (
     <div className="flex flex-col gap-12">
       <Still
-        still={{ from: '#8cc0d6', to: '#08161c', angle: 200, alt: 'A projector beam cutting through haze in a dark room' }}
-        className="min-h-[340px] w-full rounded-[var(--radius-card)] border border-projector/20 sm:letterbox sm:min-h-0"
+        still={{ from: '#7a6230', to: '#0b0b0d', angle: 200, alt: 'A projector beam cutting through haze in a dark room' }}
+        className="min-h-[380px] w-full border border-line sm:letterbox sm:min-h-0"
       >
         <div className="absolute inset-0 flex flex-col justify-end gap-4 p-6 sm:p-10">
-          <p className="text-xs font-medium uppercase tracking-[0.25em] text-projector">A Space inside the Indie Film Collective</p>
-          <h1 className="font-display text-4xl leading-tight sm:text-6xl">Indie Film Lab</h1>
-          <p className="max-w-xl text-text/85">Workshops, challenges and screenings for filmmakers ready to make the next thing. Shoot with what you got, alongside people who will help you make it better.</p>
+          <p className="label-caps text-tungsten">A Space inside the Indie Film Collective</p>
+          <h1 className="font-display text-5xl leading-[1.02] sm:text-7xl">Indie Film <em className="text-tungsten">Lab</em></h1>
+          <p className="max-w-xl text-text/85">An open workshop for independent filmmakers: craft, psychology, and the business of making things without waiting for permission. Shoot with what you got, alongside people who will help you make it better.</p>
           <StatusPanel status={viewer.labApplication} signedIn={Boolean(viewer.member)} />
         </div>
       </Still>
 
       <section aria-labelledby="inside">
-        <h2 id="inside" className="mb-5 font-display text-2xl">What's inside</h2>
+        <h2 id="inside" className="mb-5 font-display text-3xl">What's inside</h2>
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {inside.map((x, i) => (
             <li key={x.title}>
               <Reveal index={i} className="h-full">
                 <Card className="h-full p-5">
-                  <span className="grid size-10 place-items-center rounded-xl bg-projector-soft text-projector"><Icon name={x.icon} /></span>
+                  <span className="grid size-10 place-items-center rounded-[var(--radius-card)] bg-projector-soft text-projector"><Icon name={x.icon} /></span>
                   <h3 className="mt-4 font-medium">{x.title}</h3>
                   <p className="mt-1 text-sm text-muted">{x.body}</p>
                 </Card>
@@ -91,7 +91,7 @@ export function LabPage() {
 
       <section aria-labelledby="previews">
         <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="previews" className="font-display text-2xl">Public previews</h2>
+          <h2 id="previews" className="font-display text-3xl">Public previews</h2>
           <p className="text-xs text-muted">Selected Lab activity, shared openly for everyone.</p>
         </div>
         <ul className="grid gap-4 md:grid-cols-3">
@@ -99,7 +99,7 @@ export function LabPage() {
             <li key={p.title}>
               <Card className="h-full border-projector/20 p-5">
                 <p className="text-xs uppercase tracking-wider text-projector">{p.kind}</p>
-                <h3 className="mt-2 font-display text-lg">{p.title}</h3>
+                <h3 className="mt-2 font-display text-2xl">{p.title}</h3>
                 <p className="mt-1 text-sm text-muted">{p.body}</p>
               </Card>
             </li>
@@ -109,7 +109,7 @@ export function LabPage() {
 
       <section aria-labelledby="how" className="grid gap-8 lg:grid-cols-2">
         <div>
-          <h2 id="how" className="font-display text-2xl">How joining works</h2>
+          <h2 id="how" className="font-display text-3xl">How joining works</h2>
           <ol className="mt-5 flex flex-col gap-4">
             {[
               ['Apply', 'Tell us about your work and what you want from The Lab.'],
@@ -124,12 +124,12 @@ export function LabPage() {
           </ol>
         </div>
         <div>
-          <div className="flex items-center gap-2"><h2 className="font-display text-2xl">From members</h2><MockBadge>Sample quotes</MockBadge></div>
+          <div className="flex items-center gap-2"><h2 className="font-display text-3xl">From members</h2><MockBadge>Sample quotes</MockBadge></div>
           <ul className="mt-5 flex flex-col gap-4">
             {testimonials.map((t) => (
               <li key={t.quote}>
                 <Card className="p-5">
-                  <blockquote className="font-display text-lg leading-snug">"{t.quote}"</blockquote>
+                  <blockquote className="font-display text-2xl leading-snug">"{t.quote}"</blockquote>
                   <p className="mt-2 text-xs text-muted">{t.who}</p>
                 </Card>
               </li>
@@ -139,7 +139,7 @@ export function LabPage() {
       </section>
 
       <section aria-labelledby="lab-feed" className="flex flex-col gap-5">
-        <h2 id="lab-feed" className="font-display text-2xl">Lab discussions</h2>
+        <h2 id="lab-feed" className="font-display text-3xl">Lab discussions</h2>
         {isLabMember ? (
           labPosts?.map((item, i) => <Reveal key={item.post.id} index={i}><PostCard item={item} /></Reveal>)
         ) : (

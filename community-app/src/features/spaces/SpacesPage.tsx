@@ -43,7 +43,7 @@ export function SpacesPage() {
                         <Pill tone={isLab ? 'lab' : 'neutral'}><Icon name={vis.icon} className="size-3.5" />{vis.text}</Pill>
                         {joined && <Pill tone="tungsten">Joined</Pill>}
                       </div>
-                      <h2 className="mt-3 font-display text-xl">{space.name}</h2>
+                      <h2 className="mt-3 font-display text-2xl">{space.name}</h2>
                       <p className="mt-1 text-sm text-muted">{space.tagline}</p>
                       <p className="mt-4 text-xs text-muted">{formatCount(space.memberCount)} members</p>
                     </div>

@@ -4,11 +4,11 @@ import { Link, type LinkProps } from 'react-router';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'lab';
 
-const base = 'inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition duration-200 ease-[var(--ease-cine)] disabled:cursor-not-allowed disabled:opacity-50';
+const base = 'label-caps inline-flex items-center justify-center gap-2 px-6 py-3.5 transition duration-200 ease-[var(--ease-cine)] disabled:cursor-not-allowed disabled:opacity-50';
 const variants: Record<Variant, string> = {
   primary: 'bg-tungsten text-ink hover:brightness-110 active:brightness-95',
-  secondary: 'border border-line bg-surface-2 text-text hover:border-muted/60',
-  ghost: 'text-muted hover:bg-surface-2 hover:text-text',
+  secondary: 'border border-text/40 text-text hover:border-tungsten hover:text-tungsten',
+  ghost: 'text-muted hover:text-tungsten',
   lab: 'bg-projector text-ink hover:brightness-110',
 };
 

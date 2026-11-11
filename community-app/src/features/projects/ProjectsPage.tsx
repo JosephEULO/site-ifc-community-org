@@ -25,7 +25,7 @@ export function ProjectsPage() {
                       <Pill tone={isChallenge ? 'lab' : 'tungsten'}>{p.kind}</Pill>
                       <Pill>{p.stage}</Pill>
                     </div>
-                    <h2 className="mt-3 font-display text-xl">{p.title}</h2>
+                    <h2 className="mt-3 font-display text-2xl">{p.title}</h2>
                     <p className="mt-1 text-sm text-muted">{p.summary}</p>
                     <p className="mt-4 text-xs uppercase tracking-wider text-muted">Looking for</p>
                     <p className="mt-1 text-sm">{p.lookingFor.join(' · ')}</p>

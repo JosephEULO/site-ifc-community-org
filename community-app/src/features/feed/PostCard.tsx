@@ -27,7 +27,7 @@ function Media({ item }: { item: FeedItem }) {
 
   if (media.kind === 'video') {
     return (
-      <div className="relative mt-4 overflow-hidden rounded-xl">
+      <div className="relative mt-4 overflow-hidden rounded-[var(--radius-card)]">
         <Still still={media.still} className="aspect-video w-full" />
         <button
           type="button"
@@ -51,7 +51,7 @@ function Media({ item }: { item: FeedItem }) {
               role="status"
             >
               <div>
-                <p className="font-display text-lg text-white">Mock video</p>
+                <p className="font-display text-2xl text-white">Mock video</p>
                 <p className="mt-1 text-sm text-white/70">Real playback arrives once uploads are connected. This frame is a placeholder still.</p>
                 <button type="button" onClick={() => setNotice(false)} className="mt-4 text-sm text-tungsten underline underline-offset-4">Close</button>
               </div>
@@ -63,15 +63,15 @@ function Media({ item }: { item: FeedItem }) {
   }
 
   if (media.kind === 'image') {
-    return <Still still={media.still} className="mt-4 aspect-[4/3] w-full rounded-xl sm:aspect-[16/10]" />;
+    return <Still still={media.still} className="mt-4 aspect-[4/3] w-full rounded-[var(--radius-card)] sm:aspect-[16/10]" />;
   }
 
   return (
-    <div className="mt-4 flex overflow-hidden rounded-xl border border-line bg-surface-2">
+    <div className="mt-4 flex overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface-2">
       <Still still={media.still} className="w-32 shrink-0 sm:w-44" />
       <div className="p-4">
-        <p className="text-xs uppercase tracking-wider text-muted">Project update</p>
-        <p className="mt-1 font-display text-lg">{media.projectTitle}</p>
+        <p className="label-caps text-tungsten">Project update</p>
+        <p className="mt-1 font-display text-2xl">{media.projectTitle}</p>
         <Pill tone="tungsten" className="mt-2">{media.stage}</Pill>
       </div>
     </div>
@@ -112,7 +112,7 @@ export function PostCard({ item }: { item: FeedItem }) {
               type="button"
               aria-pressed={active}
               onClick={() => setMine((m) => ({ ...m, [key]: !m[key] }))}
-              className={clsx('inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition', active ? 'bg-tungsten-soft text-tungsten' : 'text-muted hover:bg-surface-2 hover:text-text')}
+              className={clsx('inline-flex items-center gap-1.5 px-3 py-1.5 text-sm transition', active ? 'bg-tungsten-soft text-tungsten' : 'text-muted hover:bg-surface-2 hover:text-text')}
             >
               <Icon name={reactionMeta[key].icon} className="size-4" />
               <span className="tabular-nums">{post.reactions[key] + (active ? 1 : 0)}</span>
@@ -124,7 +124,7 @@ export function PostCard({ item }: { item: FeedItem }) {
           type="button"
           aria-expanded={showComments}
           onClick={() => setShowComments((s) => !s)}
-          className="ml-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-muted transition hover:bg-surface-2 hover:text-text"
+          className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 text-sm text-muted transition hover:bg-surface-2 hover:text-text"
         >
           <Icon name="comment" className="size-4" />
           {post.comments.length} {post.comments.length === 1 ? 'comment' : 'comments'}
@@ -144,7 +144,7 @@ export function PostCard({ item }: { item: FeedItem }) {
               return (
                 <li key={c.id} className="flex gap-3 pt-3">
                   {who && <Avatar member={who} size="sm" />}
-                  <div className="rounded-2xl bg-surface-2 px-4 py-2.5 text-sm">
+                  <div className="rounded-[var(--radius-card)] bg-surface-2 px-4 py-2.5 text-sm">
                     <p className="font-medium">{who?.displayName}</p>
                     <p className="mt-0.5 text-text/90">{c.body}</p>
                   </div>

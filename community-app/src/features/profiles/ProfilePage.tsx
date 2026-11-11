@@ -43,7 +43,7 @@ export function ProfilePage() {
       <div className="grid gap-8 lg:grid-cols-[320px_minmax(0,1fr)]">
         <aside className="flex flex-col gap-5">
           <Card as="section" className="p-5">
-            <h2 className="font-display text-lg">Roles</h2>
+            <h2 className="font-display text-3xl">Roles</h2>
             <ol className="mt-3 flex flex-col gap-3">
               {ranked.map((role, i) => {
                 const cat = getCategory(role.categoryId);
@@ -60,7 +60,7 @@ export function ProfilePage() {
             </ol>
           </Card>
           <Card as="section" className="p-5">
-            <h2 className="font-display text-lg">About</h2>
+            <h2 className="font-display text-3xl">About</h2>
             <p className="mt-2 text-sm leading-relaxed text-text/90">{member.bio}</p>
             {member.fictional && <p className="mt-3 text-xs text-muted">Fictional demo profile.</p>}
           </Card>
@@ -69,7 +69,7 @@ export function ProfilePage() {
         <div className="flex min-w-0 flex-col gap-8">
           <section aria-labelledby="portfolio">
             <div className="mb-4 flex flex-wrap items-center gap-3">
-              <h2 id="portfolio" className="font-display text-2xl">Portfolio</h2>
+              <h2 id="portfolio" className="font-display text-3xl">Portfolio</h2>
               <MockBadge>Filled in during milestone 2</MockBadge>
             </div>
             <p className="mb-4 text-sm text-muted">These sections come from this member's roles, primary role first.</p>
@@ -86,7 +86,7 @@ export function ProfilePage() {
           </section>
 
           <section aria-labelledby="posts" className="flex flex-col gap-5">
-            <h2 id="posts" className="font-display text-2xl">Recent posts</h2>
+            <h2 id="posts" className="font-display text-3xl">Recent posts</h2>
             {posts.length === 0 && <EmptyState title="Nothing shared here yet" />}
             {posts.map((item, i) => <Reveal key={item.post.id} index={i}><PostCard item={item} /></Reveal>)}
           </section>

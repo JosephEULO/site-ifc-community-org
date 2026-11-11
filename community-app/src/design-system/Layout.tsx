@@ -5,8 +5,8 @@ export function PageHeader({ eyebrow, title, children, actions }: { eyebrow?: st
   return (
     <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="max-w-2xl">
-        {eyebrow && <p className="mb-2 text-xs font-medium uppercase tracking-[0.2em] text-tungsten">{eyebrow}</p>}
-        <h1 className="font-display text-3xl leading-tight sm:text-4xl">{title}</h1>
+        {eyebrow && <p className="label-caps mb-3 text-tungsten">{eyebrow}</p>}
+        <h1 className="font-display text-4xl leading-[1.05] sm:text-6xl">{title}</h1>
         {children && <div className="mt-3 text-muted">{children}</div>}
       </div>
       {actions && <div className="flex shrink-0 gap-2">{actions}</div>}
@@ -33,14 +33,14 @@ export function Reveal({ children, index = 0, className }: { children: React.Rea
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden className={clsx('animate-pulse rounded-xl bg-surface-2', className)} />;
+  return <div aria-hidden className={clsx('animate-pulse bg-surface-2', className)} />;
 }
 
 export function EmptyState({ title, children, action, page = false }: { title: string; children?: React.ReactNode; action?: React.ReactNode; page?: boolean }) {
   const Heading = page ? 'h1' : 'h3';
   return (
     <div className="rounded-[var(--radius-card)] border border-dashed border-line px-6 py-12 text-center">
-      <Heading className="font-display text-xl">{title}</Heading>
+      <Heading className="font-display text-2xl">{title}</Heading>
       {children && <div className="mx-auto mt-2 max-w-md text-sm text-muted">{children}</div>}
       {action && <div className="mt-5">{action}</div>}
     </div>

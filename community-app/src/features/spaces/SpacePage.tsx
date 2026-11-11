@@ -45,7 +45,7 @@ export function SpacePage() {
       )}
 
       <section className="flex flex-col gap-5">
-        <h2 className="font-display text-2xl">Recent activity</h2>
+        <h2 className="font-display text-3xl">Recent activity</h2>
         {posts.length === 0 && (
           <EmptyState title={canParticipate ? 'Quiet in here for now' : 'Members only'}>
             {canParticipate ? 'Be the first to share something once posting arrives.' : 'Posts in this Space are visible to its members.'}

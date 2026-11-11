@@ -30,7 +30,7 @@ export function MembersPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Try “cinematographer”, “voice” or “Philadelphia”"
-            className="w-full rounded-full border border-line bg-surface py-3 pl-11 pr-4 text-sm placeholder:text-muted/70 focus:border-tungsten/60 focus:outline-none"
+            className="w-full border border-line bg-surface py-3.5 pl-11 pr-4 text-sm placeholder:text-muted/70 focus:border-tungsten focus:outline-none"
           />
         </label>
         <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-2">
@@ -41,7 +41,7 @@ export function MembersPage() {
               aria-pressed={category === c.id}
               onClick={() => setCategory(c.id)}
               className={clsx(
-                'rounded-full border px-4 py-2 text-sm transition',
+                'label-caps border px-4 py-3 transition',
                 category === c.id ? 'border-tungsten bg-tungsten-soft text-tungsten' : 'border-line text-muted hover:text-text',
               )}
             >

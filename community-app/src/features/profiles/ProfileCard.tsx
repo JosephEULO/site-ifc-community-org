@@ -9,7 +9,7 @@ export function ProfileCard({ member }: { member: Member }) {
         <Still still={member.banner} decorative className="h-16" />
         <div className="-mt-8 px-5 pb-5">
           <Avatar member={member} size="lg" className="ring-4 ring-surface" />
-          <h2 className="mt-3 font-display text-lg leading-tight">{member.displayName}</h2>
+          <h2 className="mt-3 font-display text-2xl leading-tight">{member.displayName}</h2>
           <div className="mt-1"><RoleLine roles={member.roles} size="lg" /></div>
           <p className="mt-2 text-xs text-muted">{member.location}</p>
           {member.openToCollaborate && (

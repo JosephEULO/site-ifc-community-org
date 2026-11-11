@@ -36,7 +36,7 @@ export function AdminPage() {
         ))}
       </ul>
       <Card as="section" className="p-6">
-        <h2 className="font-display text-xl">Modules</h2>
+        <h2 className="font-display text-3xl">Modules</h2>
         <p className="mt-1 text-sm text-muted">Turning a module off will hide it without deleting its data. Switches become active in milestone 6.</p>
         <ul className="mt-4 divide-y divide-line">
           {featureModules.map((m) => (

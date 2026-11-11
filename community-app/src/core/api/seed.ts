@@ -92,7 +92,7 @@ export const spaces: Space[] = [
     id: LAB_SPACE_ID, slug: 'lab', name: 'Indie Film Lab', visibility: 'application', accent: 'projector',
     tagline: 'Workshops, challenges and screenings for working filmmakers.',
     description: 'A curated, application-only Space. Every application is reviewed personally by Joseph.',
-    cover: still('#8cc0d6', '#0f2530', 'A projector beam cutting through haze'), memberCount: 312,
+    cover: still('#7a6230', '#0b0b0d', 'A projector beam cutting through haze'), memberCount: 312,
   },
   {
     id: 'space-actors', slug: 'actors-studio', name: "Actors' Studio", visibility: 'members', accent: 'tungsten',
@@ -177,7 +177,7 @@ export const events: CommunityEvent[] = [
 ];
 
 export const projects: ProjectPreview[] = [
-  { id: 'pr1', title: 'One Location, One Light', kind: 'Challenge', stage: 'Opens Friday', summary: 'December Lab challenge: a complete short with a single location and a single light source.', lookingFor: ['Directors', 'Actors', 'Gaffers'], still: still('#8cc0d6', '#0f2530', 'A single bulb in a dark room'), ownerId: 'm-joseph', deadline: '2026-12-31', spaceId: LAB_SPACE_ID },
+  { id: 'pr1', title: 'One Location, One Light', kind: 'Challenge', stage: 'Opens Friday', summary: 'December Lab challenge: a complete short with a single location and a single light source.', lookingFor: ['Directors', 'Actors', 'Gaffers'], still: still('#8a6a2c', '#0b0b0d', 'A single bulb in a dark room'), ownerId: 'm-joseph', deadline: '2026-12-31', spaceId: LAB_SPACE_ID },
   { id: 'pr2', title: 'Graveyard Shift', kind: 'Project', stage: 'Production', summary: 'A short about night-shift nurses and the hours nobody sees.', lookingFor: ['Sound', 'Colorist'], still: still('#1b3b4a', '#05080a', 'Hospital corridor at night'), ownerId: 'm-maya' },
   { id: 'pr3', title: 'Shore Shorts', kind: 'Project', stage: 'Pre-production', summary: 'An anthology of three five-minute stories set on the Jersey Shore in winter.', lookingFor: ['Boom operator', 'Script supervisor'], still: still('#4a7a8c', '#0b1a20', 'Empty boardwalk in winter'), ownerId: 'm-sam' },
   { id: 'pr4', title: 'The Answering Machine', kind: 'Project', stage: 'Development', summary: 'A grief drama told through a mother\'s saved voicemails.', lookingFor: ['Producer', 'Actors'], still: still('#b07a9e', '#2e1426', 'An old answering machine with a blinking light'), ownerId: 'm-amara' },
