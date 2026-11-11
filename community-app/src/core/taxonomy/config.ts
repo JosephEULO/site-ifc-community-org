@@ -25,6 +25,8 @@ export interface ProfessionalRole {
   /** Portfolio section ids this role exposes (milestone 2). */
   portfolioSections: string[];
   active: boolean;
+  /** Titles a member may choose to show for this role. It stays one role for search and filters. */
+  displayLabels?: string[];
 }
 
 export const categories: ProfileCategory[] = [
@@ -39,7 +41,8 @@ const r = (id: string, label: string, categoryId: string, portfolioSections: str
 
 export const roles: ProfessionalRole[] = [
   // Actor
-  r('actor', 'Actor', 'actor', ['headshots', 'acting-reel', 'acting-credits', 'special-skills'], ['performer', 'actress']),
+  // One Actor role; each member chooses whether it shows as Actor or Actress (Joey, 2026-11-11).
+  { ...r('actor', 'Actor', 'actor', ['headshots', 'acting-reel', 'acting-credits', 'special-skills'], ['performer', 'actress']), displayLabels: ['Actor', 'Actress'] },
   r('voice-actor', 'Voice Actor', 'actor', ['audio-samples', 'acting-credits', 'special-skills'], ['voiceover', 'vo']),
   r('stunt-performer', 'Stunt Performer', 'actor', ['headshots', 'acting-reel', 'special-skills'], ['stunts']),
   r('dancer', 'Dancer or Movement Artist', 'actor', ['headshots', 'acting-reel', 'special-skills'], ['choreography', 'movement']),

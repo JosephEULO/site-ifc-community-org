@@ -1,9 +1,9 @@
 import clsx from 'clsx';
 import { useId, useMemo, useState } from 'react';
-import { categories, getCategory, getRole, MAX_ROLES, roles } from '@/core/taxonomy';
+import { categories, getCategory, getRole, MAX_ROLES, roleLabelFor, roles } from '@/core/taxonomy';
 import type { RoleSelection } from '@/core/types';
 import { Icon } from '@/design-system';
-import { moveSlot, orderedIds, placeRole, removeAt } from './selection';
+import { moveSlot, orderedIds, placeRole, removeAt, setDisplayLabel } from './selection';
 
 const slotLabels = [
   { name: 'Primary role', hint: 'Required. Shown most prominently on your profile.' },
@@ -59,6 +59,8 @@ export function RoleSlotPicker({ value, onChange, error }: { value: RoleSelectio
         <ol className="grid gap-3 md:grid-cols-3">
           {slotLabels.map((slot, i) => {
             const role = ids[i] ? getRole(ids[i]!) : undefined;
+            const held = role ? value.find((s) => s.roleId === role.id) : undefined;
+            const shown = held ? roleLabelFor(held) : role?.label;
             const category = role ? getCategory(role.categoryId) : undefined;
             const isReplacing = replacing === i;
             return (
@@ -75,9 +77,21 @@ export function RoleSlotPicker({ value, onChange, error }: { value: RoleSelectio
                 {role ? (
                   <>
                     <p className={clsx('mt-2 font-display leading-tight', i === 0 ? 'text-3xl' : 'text-2xl')} style={{ color: category ? `var(${category.accentVar})` : undefined }}>
-                      {role.label}
+                      {shown}
                     </p>
                     <p className="text-xs text-muted">{category?.label}</p>
+                    {role.displayLabels && role.displayLabels.length > 1 && (
+                      <label className="mt-2 flex items-center gap-2 text-xs text-muted">
+                        Show as
+                        <select
+                          value={shown}
+                          onChange={(e) => commit(setDisplayLabel(value, role.id, e.target.value === role.label ? undefined : e.target.value), `Your profile will show ${e.target.value}.`)}
+                          className="border border-line bg-surface-2 px-2 py-1 text-xs text-text focus:border-tungsten focus:outline-none"
+                        >
+                          {role.displayLabels.map((l) => <option key={l} value={l}>{l}</option>)}
+                        </select>
+                      </label>
+                    )}
                     <div className="mt-auto flex flex-wrap gap-1 pt-3">
                       <SlotButton label={`Move ${role.label} up`} disabled={i === 0} onClick={() => commit(moveSlot(value, i, -1), `${role.label} moved up.`)}>↑</SlotButton>
                       <SlotButton label={`Move ${role.label} down`} disabled={i === ids.length - 1} onClick={() => commit(moveSlot(value, i, 1), `${role.label} moved down.`)}>↓</SlotButton>

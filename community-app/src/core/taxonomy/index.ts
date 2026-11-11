@@ -41,6 +41,22 @@ export function getCategory(id: string): ProfileCategory | undefined {
   return categoryById.get(id);
 }
 
+/** The title a profile shows for one of its roles: the member's chosen display title, if the role offers it. */
+export function roleLabelFor(selection: RoleSelection): string {
+  const role = roleById.get(selection.roleId);
+  if (!role) return selection.roleId;
+  return selection.displayLabel && role.displayLabels?.includes(selection.displayLabel) ? selection.displayLabel : role.label;
+}
+
+/** Roles ordered by rank with the title each shows on this profile. */
+export function rankedRoleLabels(selection: RoleSelection[]): { role: ProfessionalRole; label: string; rank: RoleSelection['rank'] }[] {
+  return [...selection]
+    .sort((a, b) => a.rank - b.rank)
+    .map((s) => ({ s, role: roleById.get(s.roleId) }))
+    .filter((x): x is { s: RoleSelection; role: ProfessionalRole } => Boolean(x.role))
+    .map(({ s, role }) => ({ role, label: roleLabelFor(s), rank: s.rank }));
+}
+
 /** Roles ordered by rank: primary first. */
 export function rankedRoles(selection: RoleSelection[]): ProfessionalRole[] {
   return [...selection]
@@ -64,7 +80,7 @@ export function profileCategory(selection: RoleSelection[]): ProfileCategory | u
  */
 export function roleSelectionSchemaFor(keepRoleIds: readonly string[] = []) {
   return z
-    .array(z.object({ roleId: z.string().min(1), rank: z.union([z.literal(1), z.literal(2), z.literal(3)]) }))
+    .array(z.object({ roleId: z.string().min(1), rank: z.union([z.literal(1), z.literal(2), z.literal(3)]), displayLabel: z.string().optional() }))
     .min(1, 'Choose a primary role.')
     .max(MAX_ROLES, `Choose at most ${MAX_ROLES} roles.`)
     .superRefine((selection, ctx) => {
@@ -77,6 +93,12 @@ export function roleSelectionSchemaFor(keepRoleIds: readonly string[] = []) {
       const ids = selection.map((s) => s.roleId);
       if (new Set(ids).size !== ids.length) {
         ctx.addIssue({ code: 'custom', message: 'Each role can only be chosen once.' });
+      }
+      for (const { roleId, displayLabel } of selection) {
+        const role = roleById.get(roleId);
+        if (role && displayLabel !== undefined && !(role.displayLabels ?? [role.label]).includes(displayLabel)) {
+          ctx.addIssue({ code: 'custom', message: `${role.label} can't be shown as "${displayLabel}".` });
+        }
       }
       for (const id of ids) {
         const role = roleById.get(id);

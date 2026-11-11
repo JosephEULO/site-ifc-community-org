@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router';
 import { getFeed, getMember } from '@/core/api/mockApi';
 import { useViewer } from '@/core/auth/useViewer';
-import { getCategory, profileCategory, rankedRoles } from '@/core/taxonomy';
+import { getCategory, profileCategory, rankedRoleLabels } from '@/core/taxonomy';
 import { Avatar, ButtonLink, Card, EmptyState, Pill, Reveal, Skeleton, Still } from '@/design-system';
 import { PortfolioView } from './portfolio/PortfolioView';
 import { PostCard } from '../feed/PostCard';
@@ -16,7 +16,7 @@ export function ProfilePage() {
   if (isLoading) return <Skeleton className="h-96" />;
   if (!member) return <EmptyState page title="Member not found" action={<ButtonLink to="/members" variant="secondary">Browse members</ButtonLink>} />;
 
-  const ranked = rankedRoles(member.roles);
+  const ranked = rankedRoleLabels(member.roles);
   const category = profileCategory(member.roles);
   const isOwner = viewer.member?.id === member.id;
   const posts = (feed ?? []).filter((item) => item.author.id === member.id);
@@ -49,12 +49,12 @@ export function ProfilePage() {
           <Card as="section" className="p-5">
             <h2 className="font-display text-3xl">Roles</h2>
             <ol className="mt-3 flex flex-col gap-3">
-              {ranked.map((role, i) => {
+              {ranked.map(({ role, label }, i) => {
                 const cat = getCategory(role.categoryId);
                 return (
                   <li key={role.id} className="flex items-center justify-between gap-3">
                     <span>
-                      <span className={i === 0 ? 'text-lg font-semibold' : 'text-sm'} style={{ color: i === 0 && cat ? `var(${cat.accentVar})` : undefined }}>{role.label}</span>
+                      <span className={i === 0 ? 'text-lg font-semibold' : 'text-sm'} style={{ color: i === 0 && cat ? `var(${cat.accentVar})` : undefined }}>{label}</span>
                       <span className="block text-xs text-muted">{cat?.label}</span>
                     </span>
                     <span className="text-[11px] uppercase tracking-wider text-muted">{slotNames[i]}</span>

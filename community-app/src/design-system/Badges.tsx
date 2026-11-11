@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { getCategory, rankedRoles } from '@/core/taxonomy';
+import { getCategory, rankedRoleLabels } from '@/core/taxonomy';
 import type { RoleSelection } from '@/core/types';
 
 /** Marks anything simulated in the prototype so it is never mistaken for a working backend. */
@@ -22,9 +22,9 @@ export function Pill({ children, tone = 'neutral', className }: { children: Reac
 
 /** Primary role shown prominently, in its category accent; other roles as quiet chips. */
 export function RoleLine({ roles, size = 'md', showAll = true }: { roles: RoleSelection[]; size?: 'sm' | 'md' | 'lg'; showAll?: boolean }) {
-  const [primary, ...rest] = rankedRoles(roles);
+  const [primary, ...rest] = rankedRoleLabels(roles);
   if (!primary) return null;
-  const category = getCategory(primary.categoryId);
+  const category = getCategory(primary.role.categoryId);
   const primarySize = { sm: 'text-xs', md: 'text-sm', lg: 'text-base' }[size];
   return (
     <div className="flex flex-wrap items-center gap-1.5">
@@ -34,8 +34,8 @@ export function RoleLine({ roles, size = 'md', showAll = true }: { roles: RoleSe
       </span>
       {showAll && rest.length > 0 && (
         <span className="flex flex-wrap gap-1" aria-label="Other roles">
-          {rest.map((role) => (
-            <span key={role.id} className="border border-line px-2 py-px text-[11px] text-muted">{role.label}</span>
+          {rest.map(({ role, label }) => (
+            <span key={role.id} className="border border-line px-2 py-px text-[11px] text-muted">{label}</span>
           ))}
         </span>
       )}

@@ -6,6 +6,12 @@ export interface RoleSelection {
   roleId: string;
   /** 1 = primary (required), 2 = secondary, 3 = third. */
   rank: 1 | 2 | 3;
+  /**
+   * How the role title shows on this profile, chosen from the role's displayLabels
+   * (e.g. "Actress" for the Actor role). It is still the same role underneath, so search,
+   * filters and the Talent Pool always match it as that role.
+   */
+  displayLabel?: string;
 }
 
 /** Visual stand-in for media in the prototype: a generated still, not a real file. */

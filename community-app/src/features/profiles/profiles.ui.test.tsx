@@ -90,3 +90,17 @@ describe('profile page', () => {
     expect(screen.queryByRole('link', { name: 'Edit profile' })).not.toBeInTheDocument();
   });
 });
+
+describe('Actor or Actress title', () => {
+  it('lets an actor choose to show Actress, and the profile shows it', async () => {
+    const { useSession } = await import('@/core/auth/session');
+    useSession.setState({ accountId: 'applicant' }); // Theo, primary role Actor
+    const user = userEvent.setup();
+    const router = renderAt('/me/edit');
+    await user.selectOptions(await screen.findByLabelText('Show as'), 'Actress');
+    await user.click(screen.getByRole('button', { name: 'Save profile' }));
+    await screen.findByRole('heading', { name: 'Theo Marsh', level: 1 });
+    expect(router.state.location.pathname).toBe('/members/theo-marsh');
+    expect(screen.getAllByText('Actress').length).toBeGreaterThan(0);
+  });
+});
