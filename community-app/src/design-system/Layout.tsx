@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 
 export function PageHeader({ eyebrow, title, children, actions }: { eyebrow?: string; title: string; children?: React.ReactNode; actions?: React.ReactNode }) {
   return (
@@ -21,14 +21,14 @@ export function Card({ className, children, as: As = 'div' }: { className?: stri
 /** Gentle entrance used for lists; becomes an instant appearance under reduced motion. */
 export function Reveal({ children, index = 0, className }: { children: React.ReactNode; index?: number; className?: string }) {
   return (
-    <motion.div
+    <m.div
       className={className}
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay: Math.min(index, 8) * 0.05, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 

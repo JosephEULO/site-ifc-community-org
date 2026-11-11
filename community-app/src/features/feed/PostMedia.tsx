@@ -1,18 +1,18 @@
 import clsx from 'clsx';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m } from 'motion/react';
 import { useState } from 'react';
 import type { PostMedia as Media } from '@/core/types';
 import { Icon, Pill, Still } from '@/design-system';
 
 function MockVideoNotice({ onClose }: { onClose: () => void }) {
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 grid place-items-center bg-black/80 p-6 text-center" role="status">
+    <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 grid place-items-center bg-black/80 p-6 text-center" role="status">
       <div>
         <p className="font-display text-2xl text-white">Sample video</p>
         <p className="mt-1 text-sm text-white/75">This demo post has a placeholder still, not a real clip. Videos you share in the composer play here.</p>
         <button type="button" onClick={onClose} className="label-caps mt-4 text-tungsten hover:underline">Close</button>
       </div>
-    </motion.div>
+    </m.div>
   );
 }
 

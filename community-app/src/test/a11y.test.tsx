@@ -1,0 +1,74 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import axe from 'axe-core';
+import { describe, expect, it } from 'vitest';
+import { routes } from '@/app/router';
+import { useSession } from '@/core/auth/session';
+
+/**
+ * Automated accessibility check (axe-core, WCAG 2.2 A/AA rules) on every screen, as each kind of account.
+ * Colour contrast can't be measured in jsdom; contrast is checked against the design tokens in contrast.test.ts.
+ */
+const SCREENS: [string, string][] = [
+  ['/', 'visitor'], ['/', 'member'], ['/spaces', 'member'], ['/spaces/crew-call', 'member'], ['/spaces/lab', 'lab'],
+  ['/lab', 'visitor'], ['/lab', 'applicant'], ['/lab/apply', 'member'], ['/lab/apply', 'applicant'],
+  ['/members', 'member'], ['/members/maya-okafor', 'member'], ['/me/edit', 'member'], ['/join', 'visitor'],
+  ['/events', 'member'], ['/projects', 'member'], ['/talent', 'member'], ['/messages', 'member'],
+  ['/admin', 'admin'], ['/admin?tab=modules', 'admin'], ['/admin?tab=spaces', 'admin'], ['/admin?tab=roles', 'admin'],
+  ['/admin?tab=audit', 'admin'], ['/admin', 'member'], ['/nowhere', 'member'],
+];
+
+async function violations(path: string, accountId: string, act?: (user: ReturnType<typeof userEvent.setup>) => Promise<void>) {
+  useSession.setState({ accountId });
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  const { unmount } = render(<QueryClientProvider client={new QueryClient()}><RouterProvider router={router} /></QueryClientProvider>);
+  await screen.findAllByRole('heading', { level: 1 });
+  // Let queries settle so lists and panels are on screen.
+  await new Promise((r) => setTimeout(r, 400));
+  if (act) { await act(userEvent.setup()); await new Promise((r) => setTimeout(r, 300)); }
+  // The whole page, so dialogs rendered in a portal are checked too.
+  const result = await axe.run(document.body, {
+    runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] },
+    rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
+  });
+  unmount();
+  return result.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.length}) ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
+}
+
+describe('accessibility (axe-core)', () => {
+  for (const [path, account] of SCREENS) {
+    it(`${path} as ${account} has no violations`, async () => {
+      expect(await violations(path, account)).toEqual([]);
+    }, 15000);
+  }
+
+  it('the post composer dialog has no violations', async () => {
+    expect(await violations('/lab', 'lab', async (user) => {
+      await user.click(await screen.findByRole('button', { name: /Share with Lab members/ }));
+      await screen.findByRole('dialog');
+    })).toEqual([]);
+  }, 15000);
+
+  it('the Lab application form with errors has no violations', async () => {
+    expect(await violations('/lab/apply', 'member', async (user) => {
+      await user.click(await screen.findByRole('button', { name: 'Send application' }));
+      await screen.findAllByRole('alert');
+    })).toEqual([]);
+  }, 15000);
+
+  it('the approval dialog has no violations', async () => {
+    expect(await violations('/admin', 'admin', async (user) => {
+      await user.click((await screen.findAllByRole('button', { name: /^Approve / }))[0]!);
+      await screen.findByRole('alertdialog').catch(() => screen.findByRole('dialog'));
+    })).toEqual([]);
+  }, 15000);
+
+  it('the Space editor dialog has no violations', async () => {
+    expect(await violations('/admin?tab=spaces', 'admin', async (user) => {
+      await user.click(await screen.findByRole('button', { name: 'Edit Crew Call' }));
+      await screen.findByRole('dialog');
+    })).toEqual([]);
+  }, 15000);
+});

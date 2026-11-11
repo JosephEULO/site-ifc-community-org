@@ -7,7 +7,7 @@ import {
 import type { LabAnswers } from '@/core/types';
 import { Button, MockBadge } from '@/design-system';
 
-const inputClass = 'w-full border border-line bg-surface-2 px-3 py-3 text-sm leading-relaxed placeholder:text-muted/60 focus:border-tungsten focus:outline-none aria-[invalid=true]:border-danger';
+const inputClass = 'w-full border border-line bg-surface-2 px-3 py-3 text-sm leading-relaxed placeholder:text-muted/70 focus:border-tungsten focus:outline-none aria-[invalid=true]:border-danger';
 
 function Question({ q, answers, set, error, showErrors }: {
   q: LabQuestion;

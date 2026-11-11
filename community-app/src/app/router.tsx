@@ -1,20 +1,23 @@
+import { lazy } from 'react';
 import { createBrowserRouter, createMemoryRouter, type RouteObject } from 'react-router';
 import { AppShell } from './AppShell';
 import { HomePage } from '@/features/feed/HomePage';
 import { SpacesPage } from '@/features/spaces/SpacesPage';
 import { SpacePage } from '@/features/spaces/SpacePage';
 import { LabPage } from '@/features/lab/LabPage';
-import { ApplyPage } from '@/features/lab/ApplyPage';
 import { MembersPage } from '@/features/profiles/MembersPage';
 import { ProfilePage } from '@/features/profiles/ProfilePage';
-import { ProfileEditorPage } from '@/features/profiles/editor/ProfileEditorPage';
-import { JoinPage } from '@/features/profiles/onboarding/JoinPage';
-import { EventsPage } from '@/features/events/EventsPage';
-import { ProjectsPage } from '@/features/projects/ProjectsPage';
-import { AdminPage } from '@/features/admin/AdminPage';
 import { ComingSoon } from '@/features/misc/ComingSoon';
 import { NotFound } from '@/features/misc/NotFound';
 import { ModuleGate } from '@/features/misc/ModuleGate';
+
+// Screens most visitors don't open on arrival load on demand, so the first page arrives faster.
+const ApplyPage = lazy(() => import('@/features/lab/ApplyPage').then((m) => ({ default: m.ApplyPage })));
+const ProfileEditorPage = lazy(() => import('@/features/profiles/editor/ProfileEditorPage').then((m) => ({ default: m.ProfileEditorPage })));
+const JoinPage = lazy(() => import('@/features/profiles/onboarding/JoinPage').then((m) => ({ default: m.JoinPage })));
+const EventsPage = lazy(() => import('@/features/events/EventsPage').then((m) => ({ default: m.EventsPage })));
+const ProjectsPage = lazy(() => import('@/features/projects/ProjectsPage').then((m) => ({ default: m.ProjectsPage })));
+const AdminPage = lazy(() => import('@/features/admin/AdminPage').then((m) => ({ default: m.AdminPage })));
 
 export const routes: RouteObject[] = [
   {

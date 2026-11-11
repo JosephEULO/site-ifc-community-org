@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m } from 'motion/react';
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
 import { addComment, getMemberById, hasReacted, reactionCount, toggleReaction, type FeedItem } from '@/core/api/mockApi';
@@ -55,7 +55,7 @@ export function PostCard({ item }: { item: FeedItem }) {
   return (
     <Card as="article" className="p-5 sm:p-6">
       <header className="flex items-start gap-3">
-        <Link to={`/members/${author.handle}`} className="shrink-0 rounded-full"><Avatar member={author} /></Link>
+        <Link to={`/members/${author.handle}`} aria-hidden="true" tabIndex={-1} className="shrink-0 rounded-full"><Avatar member={author} /></Link>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-2">
             <Link to={`/members/${author.handle}`} className="font-medium hover:underline">{author.displayName}</Link>
@@ -105,7 +105,7 @@ export function PostCard({ item }: { item: FeedItem }) {
 
       <AnimatePresence initial={false}>
         {showComments && (
-          <motion.div
+          <m.div
             initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden"
@@ -140,7 +140,7 @@ export function PostCard({ item }: { item: FeedItem }) {
                     maxLength={MAX_COMMENT_CHARS}
                     onChange={(e) => setDraft(e.target.value)}
                     placeholder="Add respectful, useful feedback…"
-                    className="w-full border border-line bg-surface-2 px-3 py-2 text-sm placeholder:text-muted/60 focus:border-tungsten focus:outline-none"
+                    className="w-full border border-line bg-surface-2 px-3 py-2 text-sm placeholder:text-muted/70 focus:border-tungsten focus:outline-none"
                   />
                   {commentError && <p role="alert" className="mt-1 text-xs text-danger">{commentError}</p>}
                 </div>
@@ -149,7 +149,7 @@ export function PostCard({ item }: { item: FeedItem }) {
             ) : (
               <p className="mt-3 text-sm text-muted"><Link to="/join" className="text-tungsten hover:underline">Join the Collective</Link> to comment and react.</p>
             )}
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </Card>

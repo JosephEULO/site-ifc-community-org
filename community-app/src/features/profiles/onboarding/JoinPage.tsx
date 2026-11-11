@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m } from 'motion/react';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { createMember, isHandleAvailable } from '@/core/api/mockApi';
@@ -84,7 +84,7 @@ function JoinFlow({ created, onCreated }: { created: Member | null; onCreated: (
       </nav>
 
       <AnimatePresence mode="wait">
-        <motion.div key={step} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
+        <m.div key={step} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
           {step === 0 && (
             <section className="flex flex-col gap-5">
               <p className="label-caps text-tungsten">Lights. Camera. Community.</p>
@@ -154,7 +154,7 @@ function JoinFlow({ created, onCreated }: { created: Member | null; onCreated: (
               </div>
             </section>
           )}
-        </motion.div>
+        </m.div>
       </AnimatePresence>
 
       {step < 4 && (

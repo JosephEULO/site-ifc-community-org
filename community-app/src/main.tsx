@@ -1,20 +1,27 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { MotionConfig } from 'motion/react';
+import { LazyMotion, MotionConfig } from 'motion/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from 'react-router';
 import { router } from './app/router';
 import './styles.css';
 
+// The preview frame can drop the page's <html lang>; screen readers need it to pick a voice.
+if (!document.documentElement.lang) document.documentElement.lang = 'en';
+
+const loadMotionFeatures = () => import('./app/motionFeatures').then((mod) => mod.default);
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false } } });
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {/* reducedMotion="user" turns movement off for people who ask their OS for less motion. */}
-    <MotionConfig reducedMotion="user">
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>
-    </MotionConfig>
+    {/* The animation engine loads after the first paint, so pages show sooner. */}
+    <LazyMotion features={loadMotionFeatures} strict>
+      <MotionConfig reducedMotion="user">
+        <QueryClientProvider client={queryClient}>
+          <RouterProvider router={router} />
+        </QueryClientProvider>
+      </MotionConfig>
+    </LazyMotion>
   </StrictMode>,
 );

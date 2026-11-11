@@ -45,7 +45,7 @@ export function ProfilePage() {
       </Card>
 
       <div className="grid gap-8 lg:grid-cols-[320px_minmax(0,1fr)]">
-        <aside className="flex flex-col gap-5">
+        <aside className="flex flex-col gap-5" aria-label="About this member">
           <Card as="section" className="p-5">
             <h2 className="font-display text-3xl">Roles</h2>
             <ol className="mt-3 flex flex-col gap-3">

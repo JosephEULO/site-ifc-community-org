@@ -1,12 +1,49 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import clsx from 'clsx';
-import { motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { m } from 'motion/react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { useViewer } from '@/core/auth/useViewer';
 import { visibleModules, type FeatureModule } from '@/core/modules/registry';
-import { ButtonLink, Icon, IfcLogo } from '@/design-system';
+import { ButtonLink, Icon, IfcLogo, Skeleton } from '@/design-system';
 import { AccountSwitcher } from './AccountSwitcher';
+
+const SITE_NAME = 'Indie Film Collective';
+
+/**
+ * After each page change: name the browser tab after the page's heading, and move keyboard and
+ * screen-reader focus to that heading so the new page is announced (not on the first load).
+ * Pages can load their data a moment later, so this waits briefly for the heading.
+ */
+function announcePage(moveFocus: boolean) {
+  let tries = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const look = () => {
+    const heading = document.querySelector<HTMLElement>('#main h1');
+    if (heading?.textContent?.trim()) {
+      document.title = `${heading.textContent.trim()} · ${SITE_NAME}`;
+      if (moveFocus) {
+        if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
+        heading.focus({ preventScroll: true });
+      }
+      return;
+    }
+    if (++tries < 30) timer = setTimeout(look, 50);
+    else document.title = SITE_NAME;
+  };
+  timer = setTimeout(look, 0);
+  return () => clearTimeout(timer);
+}
+
+function PageLoading() {
+  return (
+    <div role="status" aria-label="Loading page" className="flex flex-col gap-4">
+      <Skeleton className="h-10 w-2/3 max-w-md" />
+      <Skeleton className="h-40" />
+      <Skeleton className="h-40" />
+    </div>
+  );
+}
 
 /** The Indie Film Collective logo (Joey's own artwork), linking home. Its tagline is part of the artwork. */
 function Wordmark({ size = 'sidebar' }: { size?: 'sidebar' | 'header' }) {
@@ -39,7 +76,7 @@ function NavItem({ module, compact = false, onNavigate }: { module: FeatureModul
       {({ isActive }) => (
         <>
           {isActive && !compact && (
-            <motion.span layoutId="nav-active" className="absolute inset-y-2 left-0 w-0.5 bg-tungsten" />
+            <m.span layoutId="nav-active" className="absolute inset-y-2 left-0 w-0.5 bg-tungsten" />
           )}
           <Icon name={module.icon} className={clsx('size-5', isActive && 'text-tungsten')} />
           <span>{module.label}</span>
@@ -71,8 +108,12 @@ export function AppShell() {
   const location = useLocation();
   const [moreOpen, setMoreOpen] = useState(false);
 
+  const firstPage = useRef(true);
   useEffect(() => {
     window.scrollTo({ top: 0 });
+    const moveFocus = !firstPage.current;
+    firstPage.current = false;
+    return announcePage(moveFocus);
   }, [location.pathname]);
 
   return (
@@ -83,7 +124,7 @@ export function AppShell() {
       <DemoBanner />
       <div className="mx-auto flex max-w-[1400px]">
         {/* Desktop sidebar */}
-        <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 border-r border-line bg-ink px-4 py-6 lg:flex">
+        <aside aria-label="Site navigation" className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 border-r border-line bg-ink px-4 py-6 lg:flex">
           <Wordmark />
           <nav aria-label="Main" className="flex flex-col gap-1">
             {modules.map((m) => <NavItem key={m.id} module={m} />)}
@@ -107,20 +148,22 @@ export function AppShell() {
           </header>
 
           <main id="main" tabIndex={-1} className="px-4 pb-28 pt-8 outline-none sm:px-6 lg:px-10 lg:pb-16">
-            <motion.div
+            <m.div
               key={location.pathname}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             >
-              <Outlet />
-            </motion.div>
+              <Suspense fallback={<PageLoading />}>
+                <Outlet />
+              </Suspense>
+            </m.div>
           </main>
         </div>
       </div>
 
       {/* Mobile tab bar */}
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
+      <nav aria-label="Main tabs" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
         <div className="grid grid-cols-5">
           {tabs.map((m) => <NavItem key={m.id} module={m} compact />)}
           <Dialog.Root open={moreOpen} onOpenChange={setMoreOpen}>

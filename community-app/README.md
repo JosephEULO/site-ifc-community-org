@@ -64,4 +64,13 @@ operating system's reduced-motion setting.
 4. Spaces (done: join and leave, four visibility types, Space tabs for activity, about, members and events)
 5. The Lab application flow (done: draft-question form, status screen, resubmission, admin review queue with approve, decline and ask for info, decision log)
 6. Super-admin tools (done: module switches community-wide and per Space, Space settings with moderators, role list editor, one audit log)
-7. Polish, accessibility and performance pass
+7. Polish, accessibility and performance pass (done: automated axe-core check on every screen and dialog, colour-contrast tests on the design tokens, page titles and focus on page change, reduced-motion fixes, on-demand loading for less-visited screens, deferred animation engine, smaller logo)
+
+Roles are also grouped by crew department (Directing, Producing, Writing, Camera, Lighting and grip, Sound, Post, and Art, costume and makeup) for the role picker and directory filters.
+
+## Accessibility and speed checks
+
+- `src/test/a11y.test.tsx` runs axe-core (WCAG 2.2 A/AA and best-practice rules) on every screen, as each kind of account, and on the open dialogs and error states.
+- `src/test/contrast.test.ts` checks every text colour against every background in the design tokens (jsdom can't measure contrast), and blocks faded text below the checked level.
+- Under the OS "reduce motion" setting, movement is off and looping animations stop.
+- First load: about 226 kB of compressed script (down from about 268 kB). The admin, Lab application, profile editor, join flow, events and projects screens load when opened.
