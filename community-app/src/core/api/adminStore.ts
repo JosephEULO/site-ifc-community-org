@@ -6,6 +6,7 @@
 import { applyRoleOverrides, type ProfessionalRole, type RoleOverrides } from '../taxonomy';
 import { spaces as seedSpaces } from './seed';
 import type { MockStill, Space, SpaceVisibility } from '../types';
+import { DEFAULT_ACCESS, type AccessRule, type TieredModuleId } from '../membership/moduleAccess';
 
 /** Community-wide switches. Home, Spaces, the Lab preview and Admin itself are always on. */
 export const COMMUNITY_MODULES = [
@@ -59,10 +60,12 @@ interface AdminState {
   createdSpaces: Space[];
   /** Members added by the super-admin who haven't set up sign-in yet (Phase 2 emails them an invite). */
   invites: { memberId: string; email: string; invitedAt: string }[];
+  /** Which tiers can use each module (defaults: DEFAULT_ACCESS). */
+  moduleAccess: Partial<Record<TieredModuleId, AccessRule>>;
 }
 
 const KEY = 'ifc-demo-admin-v1';
-const empty = (): AdminState => ({ modules: {}, spaceModules: {}, spaceSettings: {}, roles: { custom: [], retired: [] }, audit: [], createdSpaces: [], invites: [] });
+const empty = (): AdminState => ({ modules: {}, spaceModules: {}, spaceSettings: {}, roles: { custom: [], retired: [] }, audit: [], createdSpaces: [], invites: [], moduleAccess: {} });
 
 function load(): AdminState {
   try {
@@ -122,6 +125,13 @@ export const adminStore = {
   },
   addSpace(space: Space) {
     state = { ...state, createdSpaces: [...state.createdSpaces, space] };
+    save();
+  },
+  moduleAccess(id: TieredModuleId): AccessRule {
+    return state.moduleAccess[id] ?? DEFAULT_ACCESS[id];
+  },
+  setModuleAccess(id: TieredModuleId, rule: AccessRule) {
+    state = { ...state, moduleAccess: { ...state.moduleAccess, [id]: rule } };
     save();
   },
   invites() {

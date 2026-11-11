@@ -17,6 +17,7 @@ import { categories, departments, getRole, isConfiguredRole, portfolioSections, 
 import { validateProfileWrite, type ProfileWrite, type WriteResult } from '../profile/schema';
 import { handleFormatError, handleFromName, nextFreeHandle, nextHandleChange } from '../profile/handles';
 import { assignTier, isTierId, tierFor, type Tier } from '../membership/tiers';
+import { accessFor, describeRule, isTieredModule, validRule, type AccessRule, type ModuleAccess, type TieredModuleId } from '../membership/moduleAccess';
 import { settingsFor, useSettingsStore } from '../settings/settingsStore';
 import { normalizeRichText, richTextLength } from '../richtext';
 import { LOUNGE_SPACE_ID } from './seed';
@@ -1078,4 +1079,30 @@ export function addMember(claimed: Viewer, input: NewMemberInput): Promise<Write
 /** Whether a member was added by the super-admin and hasn't set up sign-in yet. */
 export function hasPendingInvite(claimed: Viewer, memberId: string): boolean {
   return isSuperAdmin(trusted(claimed)) && adminStore.invites().some((i) => i.memberId === memberId);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Module access by tier.
+
+export function getModuleAccessRule(id: TieredModuleId): AccessRule {
+  return adminStore.moduleAccess(id);
+}
+
+/** What the viewer can do with a module: full use, look only, or locked. */
+export function moduleAccess(claimed: Viewer, id: CommunityModuleId): ModuleAccess {
+  if (!isTieredModule(id)) return 'full';
+  const viewer = trusted(claimed);
+  return accessFor(adminStore.moduleAccess(id), viewer.member?.id ?? null, isSuperAdmin(viewer));
+}
+
+export function setModuleAccess(claimed: Viewer, id: TieredModuleId, rule: AccessRule): Promise<WriteResult<AccessRule>> {
+  const admin = requireAdmin(claimed);
+  if (!admin) return delay({ ok: false, errors: [DENIED] });
+  if (!isTieredModule(id)) return delay({ ok: false, errors: ['Indie Film Lab is approval-only, so it has no tier setting.'] });
+  if (!validRule(rule)) return delay({ ok: false, errors: ['Choose which tiers can use it.'] });
+  const before = adminStore.moduleAccess(id);
+  adminStore.setModuleAccess(id, rule);
+  const label = COMMUNITY_MODULES.find((m) => m.id === id)?.label ?? id;
+  adminStore.log({ actorId: admin.actorId, area: 'module', summary: `Changed who can use ${label}`, detail: `${describeRule(before)} → ${describeRule(rule)}${rule.below === 'view' ? ' (others can look)' : ''}` });
+  return delay({ ok: true, value: rule });
 }

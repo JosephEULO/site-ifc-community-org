@@ -14,8 +14,8 @@ export function PageHeader({ eyebrow, title, children, actions }: { eyebrow?: st
   );
 }
 
-export function Card({ className, children, as: As = 'div' }: { className?: string; children: React.ReactNode; as?: 'div' | 'article' | 'section' | 'li' }) {
-  return <As className={clsx('rounded-[var(--radius-card)] border border-line bg-surface', className)}>{children}</As>;
+export function Card({ className, children, as: As = 'div', id }: { className?: string; children: React.ReactNode; as?: 'div' | 'article' | 'section' | 'li'; id?: string }) {
+  return <As id={id} className={clsx('rounded-[var(--radius-card)] border border-line bg-surface', className)}>{children}</As>;
 }
 
 /** Gentle entrance used for lists; becomes an instant appearance under reduced motion. */

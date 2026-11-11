@@ -11,10 +11,10 @@ import { Button, ButtonLink, Card, EmptyState, Icon, MockBadge, PageHeader, Swit
 const selectClass = 'border border-line bg-surface-2 px-3 py-2.5 text-sm text-text focus:border-tungsten focus:outline-none';
 const inputClass = 'w-full border border-line bg-surface-2 px-3 py-2.5 text-sm text-text placeholder:text-muted focus:border-tungsten focus:outline-none aria-[invalid=true]:border-danger';
 
-function Section({ title, description, children, badge }: { title: string; description?: string; children: React.ReactNode; badge?: React.ReactNode }) {
+function Section({ title, description, children, badge, anchor }: { title: string; description?: string; children: React.ReactNode; badge?: React.ReactNode; anchor?: string }) {
   const id = useId();
   return (
-    <Card as="section" className="p-5 sm:p-6">
+    <Card as="section" id={anchor} className="scroll-mt-24 p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id={id} className="font-display text-2xl">{title}</h2>
         {badge}
@@ -72,7 +72,7 @@ function MembershipSection({ memberId }: { memberId: string }) {
   const index = TIERS.findIndex((t) => t.id === tier.id);
   const included = TIERS.slice(0, index + 1).flatMap((t) => t.unlocks);
   return (
-    <Section title="Membership" description="Your tier and what it includes. Each tier includes everything below it." badge={<MockBadge>Billing arrives in Phase 2</MockBadge>}>
+    <Section anchor="membership" title="Membership" description="Your tier and what it includes. Each tier includes everything below it." badge={<MockBadge>Billing arrives in Phase 2</MockBadge>}>
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <p className="font-display text-3xl text-tungsten">{tier.name}</p>
         <p className="text-sm text-muted">{tier.price}</p>
