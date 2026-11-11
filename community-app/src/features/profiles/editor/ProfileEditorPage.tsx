@@ -54,7 +54,7 @@ function Editor({ member }: { member: Member }) {
 
   return (
     <form onSubmit={save} noValidate className="flex flex-col gap-10">
-      <PageHeader eyebrow="Your profile" title="Edit profile" actions={<MockBadge>Saved in this browser only</MockBadge>}>
+      <PageHeader eyebrow="Your profile" title="Edit Profile" actions={<MockBadge>Saved in this browser only</MockBadge>}>
         One profile follows you across the whole Collective, including Indie Film Lab if you join it.
       </PageHeader>
 

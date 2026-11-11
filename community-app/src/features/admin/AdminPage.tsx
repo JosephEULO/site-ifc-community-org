@@ -17,7 +17,7 @@ const sections = [
   { id: 'modules', label: 'Modules' },
   { id: 'spaces', label: 'Spaces' },
   { id: 'roles', label: 'Roles' },
-  { id: 'audit', label: 'Audit log' },
+  { id: 'audit', label: 'Audit Log' },
 ] as const;
 type SectionId = (typeof sections)[number]['id'];
 

@@ -133,7 +133,7 @@ export function ApplyPage() {
   });
 
   const header = (
-    <PageHeader eyebrow="Indie Film Lab" title={state === 'can-apply' ? 'Apply to Join The Lab' : 'Your Lab application'}>
+    <PageHeader eyebrow="Indie Film Lab" title={state === 'can-apply' ? 'Apply to Join The Lab' : 'Your Lab Application'}>
       Every application is read and decided by Joseph personally. Sending one never opens the Lab by itself.
     </PageHeader>
   );

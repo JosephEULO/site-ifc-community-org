@@ -70,7 +70,7 @@ describe('Super-admin tools UI', () => {
     await user.click(screen.getByRole('button', { name: 'Add role' }));
     expect(await screen.findByRole('status')).toHaveTextContent('Added Armorer');
     expect(screen.getByText('Armorer', { selector: 'li span' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Audit log' }));
+    await user.click(screen.getByRole('button', { name: 'Audit Log' }));
     expect(await screen.findByText('Added the role Armorer')).toBeInTheDocument();
   });
 });
