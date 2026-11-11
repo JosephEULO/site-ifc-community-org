@@ -3,7 +3,7 @@
  * Role rules come from the taxonomy's roleSelectionSchema, so they are enforced below the UI.
  */
 import { z } from 'zod';
-import { portfolioSections, roleSelectionSchema } from '../taxonomy';
+import { portfolioSections, roleSelectionSchemaFor } from '../taxonomy';
 import type { PortfolioEntry } from '../types';
 
 export const HANDLE_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -41,7 +41,6 @@ export function validatePortfolio(portfolio: Record<string, PortfolioEntry[]>): 
   return errors;
 }
 
-export const profileWriteSchema = basicsSchema.extend({ roles: roleSelectionSchema });
 
 export interface ProfileWrite extends ProfileBasics {
   roles: { roleId: string; rank: 1 | 2 | 3 }[];
@@ -50,8 +49,9 @@ export interface ProfileWrite extends ProfileBasics {
 
 export type WriteResult<T> = { ok: true; value: T } | { ok: false; errors: string[] };
 
-export function validateProfileWrite(input: ProfileWrite): string[] {
-  const parsed = profileWriteSchema.safeParse(input);
+/** keepRoleIds: roles the member already holds, which stay valid even if since retired. */
+export function validateProfileWrite(input: ProfileWrite, keepRoleIds: readonly string[] = []): string[] {
+  const parsed = basicsSchema.extend({ roles: roleSelectionSchemaFor(keepRoleIds) }).safeParse(input);
   const errors = parsed.success ? [] : parsed.error.issues.map((i) => i.message);
   return [...new Set([...errors, ...validatePortfolio(input.portfolio)])];
 }

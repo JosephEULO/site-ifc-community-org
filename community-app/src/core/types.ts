@@ -60,6 +60,8 @@ export interface Space {
   cover: MockStill;
   memberCount: number;
   accent: 'tungsten' | 'projector';
+  /** Members who moderate this Space (shown on its About tab; their powers are an open decision). */
+  moderatorIds?: string[];
 }
 
 export type PostVisibility =

@@ -1,12 +1,37 @@
 import { z } from 'zod';
-import { categories, roles, portfolioSections, MAX_ROLES, type FieldDef, type FieldType, type PortfolioSectionDef, type ProfessionalRole, type ProfileCategory, type SectionLayout } from './config';
+import { categories, roles as configRoles, portfolioSections, MAX_ROLES, type FieldDef, type FieldType, type PortfolioSectionDef, type ProfessionalRole, type ProfileCategory, type SectionLayout } from './config';
 import type { RoleSelection } from '../types';
 
-export { categories, roles, portfolioSections, MAX_ROLES };
+export { categories, portfolioSections, MAX_ROLES };
 export type { FieldDef, FieldType, PortfolioSectionDef, ProfessionalRole, ProfileCategory, SectionLayout };
 
-const roleById = new Map(roles.map((role) => [role.id, role]));
+/**
+ * The live role list: the configured roles plus any the super-admin added, with retired roles
+ * marked inactive. It is updated in place by applyRoleOverrides(), so screens that read
+ * `roles` always see the current list. Retired roles stay here so existing profiles still show them.
+ */
+export const roles: ProfessionalRole[] = configRoles.map((r) => ({ ...r }));
+
+let roleById = new Map(roles.map((role) => [role.id, role]));
 const categoryById = new Map(categories.map((c) => [c.id, c]));
+
+export interface RoleOverrides {
+  /** Roles added by the super-admin. */
+  custom: ProfessionalRole[];
+  /** Ids of roles retired by the super-admin (configured or custom). */
+  retired: string[];
+}
+
+export function applyRoleOverrides(overrides: RoleOverrides) {
+  const next = [...configRoles.map((r) => ({ ...r })), ...overrides.custom.map((r) => ({ ...r }))]
+    .map((r) => ({ ...r, active: !overrides.retired.includes(r.id) }));
+  roles.splice(0, roles.length, ...next);
+  roleById = new Map(roles.map((role) => [role.id, role]));
+}
+
+export function isConfiguredRole(id: string): boolean {
+  return configRoles.some((r) => r.id === id);
+}
 
 export function getRole(id: string): ProfessionalRole | undefined {
   return roleById.get(id);
@@ -37,28 +62,36 @@ export function profileCategory(selection: RoleSelection[]): ProfileCategory | u
  * - ranks 1, 2, 3 each used at most once and filled in order
  * - no duplicate roles; every role must exist and be active
  */
-export const roleSelectionSchema = z
-  .array(z.object({ roleId: z.string().min(1), rank: z.union([z.literal(1), z.literal(2), z.literal(3)]) }))
-  .min(1, 'Choose a primary role.')
-  .max(MAX_ROLES, `Choose at most ${MAX_ROLES} roles.`)
-  .superRefine((selection, ctx) => {
-    const ranks = selection.map((s) => s.rank).sort();
-    ranks.forEach((rank, i) => {
-      if (rank !== i + 1) {
-        ctx.addIssue({ code: 'custom', message: 'Roles must be filled in order: primary, then secondary, then third.' });
+export function roleSelectionSchemaFor(keepRoleIds: readonly string[] = []) {
+  return z
+    .array(z.object({ roleId: z.string().min(1), rank: z.union([z.literal(1), z.literal(2), z.literal(3)]) }))
+    .min(1, 'Choose a primary role.')
+    .max(MAX_ROLES, `Choose at most ${MAX_ROLES} roles.`)
+    .superRefine((selection, ctx) => {
+      const ranks = selection.map((s) => s.rank).sort();
+      ranks.forEach((rank, i) => {
+        if (rank !== i + 1) {
+          ctx.addIssue({ code: 'custom', message: 'Roles must be filled in order: primary, then secondary, then third.' });
+        }
+      });
+      const ids = selection.map((s) => s.roleId);
+      if (new Set(ids).size !== ids.length) {
+        ctx.addIssue({ code: 'custom', message: 'Each role can only be chosen once.' });
+      }
+      for (const id of ids) {
+        const role = roleById.get(id);
+        if (!role) {
+          ctx.addIssue({ code: 'custom', message: `Unknown role: ${id}` });
+        } else if (!role.active && !keepRoleIds.includes(id)) {
+          // A retired role can't be newly chosen, but members who already hold it keep it.
+          ctx.addIssue({ code: 'custom', message: `${role.label} is no longer offered as a new choice.` });
+        }
       }
     });
-    const ids = selection.map((s) => s.roleId);
-    if (new Set(ids).size !== ids.length) {
-      ctx.addIssue({ code: 'custom', message: 'Each role can only be chosen once.' });
-    }
-    for (const id of ids) {
-      const role = roleById.get(id);
-      if (!role || !role.active) {
-        ctx.addIssue({ code: 'custom', message: `Unknown role: ${id}` });
-      }
-    }
-  });
+}
+
+/** Rules for choosing roles from scratch (a new profile). */
+export const roleSelectionSchema = roleSelectionSchemaFor();
 
 /** Text a member can be found by: every selected role plus its aliases and category. */
 export function roleSearchTerms(selection: RoleSelection[]): string[] {

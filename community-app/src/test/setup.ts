@@ -4,6 +4,7 @@ import { store } from '@/core/api/store';
 import { postStore } from '@/core/api/postStore';
 import { membershipStore } from '@/core/api/membershipStore';
 import { applicationStore } from '@/core/api/applicationStore';
+import { adminStore } from '@/core/api/adminStore';
 import { mockUploadSettings } from '@/features/media/uploadAdapter';
 import { useSession } from '@/core/auth/session';
 
@@ -21,6 +22,7 @@ beforeEach(() => {
   postStore.reset();
   membershipStore.reset();
   applicationStore.reset();
+  adminStore.reset();
   mockUploadSettings.failNext = false;
   useSession.setState({ accountId: 'member', joinedMemberId: null, storeVersion: 0 });
 });

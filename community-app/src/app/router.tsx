@@ -14,6 +14,7 @@ import { ProjectsPage } from '@/features/projects/ProjectsPage';
 import { AdminPage } from '@/features/admin/AdminPage';
 import { ComingSoon } from '@/features/misc/ComingSoon';
 import { NotFound } from '@/features/misc/NotFound';
+import { ModuleGate } from '@/features/misc/ModuleGate';
 
 export const routes: RouteObject[] = [
   {
@@ -25,14 +26,14 @@ export const routes: RouteObject[] = [
       { path: 'spaces/:slug', element: <SpacePage /> },
       { path: 'lab', element: <LabPage /> },
       { path: 'lab/apply', element: <ApplyPage /> },
-      { path: 'members', element: <MembersPage /> },
+      { path: 'members', element: <ModuleGate id="members" label="The member directory"><MembersPage /></ModuleGate> },
       { path: 'members/:handle', element: <ProfilePage /> },
       { path: 'me/edit', element: <ProfileEditorPage /> },
       { path: 'join', element: <JoinPage /> },
-      { path: 'events', element: <EventsPage /> },
-      { path: 'projects', element: <ProjectsPage /> },
-      { path: 'talent', element: <ComingSoon title="Talent Pool" body="Opt-in actor and crew profiles with availability and skill filters." /> },
-      { path: 'messages', element: <ComingSoon title="Messages" body="Direct messages with privacy controls and notifications." /> },
+      { path: 'events', element: <ModuleGate id="events" label="Events"><EventsPage /></ModuleGate> },
+      { path: 'projects', element: <ModuleGate id="projects" label="Projects and challenges"><ProjectsPage /></ModuleGate> },
+      { path: 'talent', element: <ModuleGate id="talent" label="Talent Pool"><ComingSoon title="Talent Pool" body="Opt-in actor and crew profiles with availability and skill filters." /></ModuleGate> },
+      { path: 'messages', element: <ModuleGate id="messages" label="Messages"><ComingSoon title="Messages" body="Direct messages with privacy controls and notifications." /></ModuleGate> },
       { path: 'admin', element: <AdminPage /> },
       { path: '*', element: <NotFound /> },
     ],

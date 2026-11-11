@@ -46,6 +46,11 @@ operating system's reduced-motion setting.
   refuses application-only Spaces.
 - The mock API never trusts the viewer object a screen passes in. It rebuilds the viewer from the
   stores on every call, so a forged Space list or role reaches nothing (the Phase 2 server reads the session the same way).
+- Switching a module off (Admin, Modules) hides it in the data layer and the navigation; nothing is
+  deleted, and switching it back on restores everything. Indie Film Lab's visibility is locked to
+  application only, and no other Space can be made application only.
+- Retiring a role stops new members choosing it; members who already hold it keep it and can still save.
+- Every super-admin change and every Lab application event lands in one audit log (`getAuditLog`).
 - The Lab application questions and the re-apply policy in `core/lab/applicationSchema.ts` are DRAFTS
   awaiting Joseph's sign-off.
 - Members have one profile with a required primary role and up to two more, distinct, from any category.
@@ -58,5 +63,5 @@ operating system's reduced-motion setting.
 3. Sharing (done: composer, mock uploads with progress and retry, captions, thumbnails, comments, reactions)
 4. Spaces (done: join and leave, four visibility types, Space tabs for activity, about, members and events)
 5. The Lab application flow (done: draft-question form, status screen, resubmission, admin review queue with approve, decline and ask for info, decision log)
-6. Super-admin tools
+6. Super-admin tools (done: module switches community-wide and per Space, Space settings with moderators, role list editor, one audit log)
 7. Polish, accessibility and performance pass

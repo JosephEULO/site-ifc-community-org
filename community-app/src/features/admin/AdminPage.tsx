@@ -1,59 +1,38 @@
 import { useQuery } from '@tanstack/react-query';
-import { getAdminSummary, getDecisionLog } from '@/core/api/mockApi';
+import clsx from 'clsx';
+import { useSearchParams } from 'react-router';
+import { getAdminSummary } from '@/core/api/mockApi';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
-import { timeAgo } from '@/core/format';
 import { canAccessAdmin } from '@/core/permissions';
-import { featureModules } from '@/core/modules/registry';
-import { Card, EmptyState, MockBadge, PageHeader, Pill } from '@/design-system';
-import { ReviewQueue, actionLabel } from './ReviewQueue';
+import { Card, EmptyState, PageHeader } from '@/design-system';
+import { AuditPanel } from './AuditPanel';
+import { ModulesPanel } from './ModulesPanel';
+import { ReviewQueue } from './ReviewQueue';
+import { RolesPanel } from './RolesPanel';
+import { SpacesPanel } from './SpacesPanel';
 
-function DecisionLog() {
+const sections = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'modules', label: 'Modules' },
+  { id: 'spaces', label: 'Spaces' },
+  { id: 'roles', label: 'Roles' },
+  { id: 'audit', label: 'Audit log' },
+] as const;
+type SectionId = (typeof sections)[number]['id'];
+
+function Overview() {
   const { viewer, account } = useViewer();
   const version = useSession((s) => s.storeVersion);
-  const { data } = useQuery({ queryKey: ['decision-log', account.id, version], queryFn: () => getDecisionLog(viewer) });
-  const entries = (data ?? []).slice(0, 8);
-  return (
-    <Card as="section" className="p-6">
-      <h2 className="font-display text-3xl">Decision log</h2>
-      <p className="mt-1 text-sm text-muted">Every application event, newest first. Kept for the audit trail.</p>
-      {entries.length === 0 ? <p className="mt-4 text-sm text-muted">No activity yet.</p> : (
-        <ol className="mt-4 divide-y divide-line text-sm">
-          {entries.map((e, i) => (
-            <li key={`${e.applicationId}-${i}`} className="flex flex-col gap-0.5 py-3 sm:flex-row sm:items-baseline sm:gap-4">
-              <time dateTime={e.at} className="w-28 shrink-0 text-xs text-muted">{timeAgo(e.at)}</time>
-              <span><span className="font-medium">{e.applicant.displayName}</span>: {actionLabel[e.action].toLowerCase()}
-                {e.actor && e.actor.id !== e.applicant.id && <span className="text-muted"> by {e.actor.displayName}</span>}</span>
-            </li>
-          ))}
-        </ol>
-      )}
-    </Card>
-  );
-}
-
-export function AdminPage() {
-  const { viewer, account } = useViewer();
-  const version = useSession((s) => s.storeVersion);
-  const allowed = canAccessAdmin(viewer);
-  const { data } = useQuery({ queryKey: ['admin-summary', account.id, version], queryFn: () => getAdminSummary(viewer), enabled: allowed });
-
-  if (!allowed) {
-    return <EmptyState page title="Admins only">This area is for the community super-admin.</EmptyState>;
-  }
-
+  const { data } = useQuery({ queryKey: ['admin-summary', account.id, version], queryFn: () => getAdminSummary(viewer) });
   const stats = [
     ['Pending Lab applications', data?.pendingApplications],
     ['Lab members', data?.labMembers],
     ['Members', data?.members],
     ['Spaces', data?.spaces],
   ] as const;
-
   return (
     <div className="flex flex-col gap-10">
-      <PageHeader eyebrow="Super-admin" title="Community dashboard" actions={<MockBadge>More tools: milestone 6</MockBadge>}>
-        Lab applications are only ever approved by hand, here. Space settings and module switches come in milestone 6.
-      </PageHeader>
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map(([label, value]) => (
           <li key={label}>
@@ -65,19 +44,40 @@ export function AdminPage() {
         ))}
       </ul>
       <ReviewQueue />
-      <DecisionLog />
-      <Card as="section" className="p-6">
-        <h2 className="font-display text-3xl">Modules</h2>
-        <p className="mt-1 text-sm text-muted">Turning a module off will hide it without deleting its data. Switches become active in milestone 6.</p>
-        <ul className="mt-4 divide-y divide-line">
-          {featureModules.map((m) => (
-            <li key={m.id} className="flex items-center justify-between py-3 text-sm">
-              <span>{m.label}</span>
-              <Pill tone={m.status === 'coming-soon' ? 'neutral' : 'tungsten'}>{m.status === 'coming-soon' ? 'Phase 2' : 'On'}</Pill>
-            </li>
-          ))}
-        </ul>
-      </Card>
+      <AuditPanel limit={6} compact />
+    </div>
+  );
+}
+
+export function AdminPage() {
+  const { viewer } = useViewer();
+  const [params, setParams] = useSearchParams();
+  const requested = params.get('tab');
+  const current: SectionId = sections.some((s) => s.id === requested) ? (requested as SectionId) : 'overview';
+
+  if (!canAccessAdmin(viewer)) {
+    return <EmptyState page title="Admins only">This area is for the community super-admin.</EmptyState>;
+  }
+
+  return (
+    <div className="flex flex-col gap-8">
+      <PageHeader eyebrow="Super-admin" title="Community dashboard">
+        Lab approvals, module switches, Space settings and the role list. Every change is logged, and switching something off never deletes it.
+      </PageHeader>
+      <nav aria-label="Admin sections" className="-mt-2 flex gap-1 overflow-x-auto border-b border-line">
+        {sections.map((s) => (
+          <button key={s.id} type="button" aria-current={current === s.id ? 'page' : undefined}
+            onClick={() => setParams(s.id === 'overview' ? {} : { tab: s.id })}
+            className={clsx('label-caps -mb-px shrink-0 border-b-2 px-4 py-3 transition', current === s.id ? 'border-tungsten text-tungsten' : 'border-transparent text-muted hover:text-text')}>
+            {s.label}
+          </button>
+        ))}
+      </nav>
+      {current === 'overview' && <Overview />}
+      {current === 'modules' && <ModulesPanel />}
+      {current === 'spaces' && <SpacesPanel />}
+      {current === 'roles' && <RolesPanel />}
+      {current === 'audit' && <AuditPanel />}
     </div>
   );
 }

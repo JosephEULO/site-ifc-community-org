@@ -5,3 +5,4 @@ export * from './Button';
 export * from './Badges';
 export * from './Layout';
 export * from './IfcLogo';
+export * from './Switch';

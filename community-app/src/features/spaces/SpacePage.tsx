@@ -2,7 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
-import { getSpace, getSpaceEvents, getSpaceMembers, spaceMemberCount } from '@/core/api/mockApi';
+import { getMemberById, getSpace, getSpaceEvents, getSpaceMembers, isModuleOn, isSpaceModuleOn, spaceMemberCount } from '@/core/api/mockApi';
+import { isSuperAdmin } from '@/core/permissions';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { eventDate, formatCount } from '@/core/format';
@@ -12,8 +13,8 @@ import { SharePrompt } from '../media/SharePrompt';
 import { JoinButton } from './JoinButton';
 import { visibilityLabel, visibilityExplainer } from './SpacesPage';
 
-const tabs = ['Activity', 'About', 'Members', 'Events'] as const;
-type Tab = (typeof tabs)[number];
+const allTabs = ['Activity', 'About', 'Members', 'Events'] as const;
+type Tab = (typeof allTabs)[number];
 
 export function SpacePage() {
   const { slug = '' } = useParams();
@@ -23,7 +24,7 @@ export function SpacePage() {
   const { data, isLoading } = useQuery({ queryKey: ['space', slug, account.id, version], queryFn: () => getSpace(viewer, slug) });
   const spaceId = data?.space.id;
   const { data: members } = useQuery({ queryKey: ['space-members', spaceId, account.id, version], queryFn: () => getSpaceMembers(viewer, spaceId!), enabled: Boolean(spaceId) });
-  const { data: events } = useQuery({ queryKey: ['space-events', spaceId], queryFn: () => getSpaceEvents(spaceId!), enabled: Boolean(spaceId) });
+  const { data: events } = useQuery({ queryKey: ['space-events', spaceId, version], queryFn: () => getSpaceEvents(spaceId!), enabled: Boolean(spaceId) });
 
   if (slug === 'lab') return <Navigate to="/lab" replace />;
   if (isLoading) return <Skeleton className="h-80" />;
@@ -37,7 +38,15 @@ export function SpacePage() {
 
   const { space, canParticipate, posts } = data;
   const vis = visibilityLabel[space.visibility];
-  const canSeePosts = canParticipate || space.visibility === 'public';
+  const activityOn = isSpaceModuleOn(space.id, 'activity');
+  const canSeePosts = activityOn && (canParticipate || space.visibility === 'public' || viewer.spaceIds.includes(space.id));
+  // Tabs the super-admin switched off disappear (their data is kept).
+  const tabs = allTabs.filter((t) =>
+    t === 'Members' ? isSpaceModuleOn(space.id, 'members_list') || isSuperAdmin(viewer)
+    : t === 'Events' ? isModuleOn('events') && isSpaceModuleOn(space.id, 'events')
+    : true);
+  const current: Tab = tabs.includes(tab) ? tab : 'Activity';
+  const moderators = (space.moderatorIds ?? []).map((id) => getMemberById(id)).filter((m) => m !== undefined);
 
   return (
     <div className="flex flex-col gap-8">
@@ -59,7 +68,7 @@ export function SpacePage() {
             key={t}
             role="tab"
             id={`tab-${t}`}
-            aria-selected={tab === t}
+            aria-selected={current === t}
             aria-controls={`panel-${t}`}
             onClick={() => setTab(t)}
             onKeyDown={(e) => {
@@ -70,19 +79,20 @@ export function SpacePage() {
               setTab(next);
               document.getElementById(`tab-${next}`)?.focus();
             }}
-            tabIndex={tab === t ? 0 : -1}
-            className={clsx('label-caps -mb-px border-b-2 px-4 py-3 transition', tab === t ? 'border-tungsten text-tungsten' : 'border-transparent text-muted hover:text-text')}
+            tabIndex={current === t ? 0 : -1}
+            className={clsx('label-caps -mb-px border-b-2 px-4 py-3 transition', current === t ? 'border-tungsten text-tungsten' : 'border-transparent text-muted hover:text-text')}
           >
             {t}
           </button>
         ))}
       </div>
 
-      <section role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="flex flex-col gap-5">
-        {tab === 'Activity' && (
+      <section role="tabpanel" id={`panel-${current}`} aria-labelledby={`tab-${current}`} className="flex flex-col gap-5">
+        {current === 'Activity' && (
           <>
             {canParticipate && <SharePrompt defaultAudience={space.id} label={`Share in ${space.name}…`} />}
-            {!canSeePosts && (
+            {!activityOn && <EmptyState title="Activity is paused">Posting in this Space is switched off for now. Nothing has been deleted.</EmptyState>}
+            {activityOn && !canSeePosts && (
               <EmptyState title="Members only">
                 {viewer.member ? 'Join this Space to read and share posts.' : 'Join the Collective for free to see what members are sharing here.'}
               </EmptyState>
@@ -92,7 +102,7 @@ export function SpacePage() {
           </>
         )}
 
-        {tab === 'About' && (
+        {current === 'About' && (
           <Card className="grid gap-6 p-6 md:grid-cols-2">
             <div>
               <h2 className="font-display text-3xl">About this Space</h2>
@@ -103,6 +113,14 @@ export function SpacePage() {
                 <p className="label-caps text-tungsten">Who can join</p>
                 <p className="mt-1 text-text/85">{visibilityExplainer[space.visibility]}</p>
               </div>
+              {moderators.length > 0 && (
+                <div>
+                  <p className="label-caps text-tungsten">Moderators</p>
+                  <p className="mt-1 text-text/85">
+                    {moderators.map((m, i) => <span key={m.id}>{i > 0 && ', '}<Link to={`/members/${m.handle}`} className="underline-offset-4 hover:text-tungsten hover:underline">{m.displayName}</Link></span>)}
+                  </p>
+                </div>
+              )}
               <div>
                 <p className="label-caps text-tungsten">House rules</p>
                 <ul className="mt-1 list-disc pl-5 text-text/85">
@@ -115,7 +133,7 @@ export function SpacePage() {
           </Card>
         )}
 
-        {tab === 'Members' && (
+        {current === 'Members' && (
           members ? (
             <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {members.map((m) => (
@@ -136,7 +154,7 @@ export function SpacePage() {
           )
         )}
 
-        {tab === 'Events' && (
+        {current === 'Events' && (
           events && events.length > 0 ? (
             <ul className="flex flex-col gap-3">
               {events.map((e) => {

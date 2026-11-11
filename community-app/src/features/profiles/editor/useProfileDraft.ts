@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { basicsSchema, type ProfileBasics, type ProfileWrite } from '@/core/profile/schema';
-import { roleSelectionSchema } from '@/core/taxonomy';
+import { roleSelectionSchemaFor } from '@/core/taxonomy';
 import type { Member, PortfolioEntry, RoleSelection } from '@/core/types';
 
 export const emptyBasics: ProfileBasics = { displayName: '', handle: '', pronouns: '', location: '', bio: '', openToCollaborate: true };
@@ -30,7 +30,9 @@ export function useProfileDraft(initial: { basics: ProfileBasics; roles: RoleSel
       basicsErrors[key] ??= issue.message;
     }
   }
-  const rolesResult = roleSelectionSchema.safeParse(roles);
+  // Roles the member already held stay valid even if the super-admin has since retired them.
+  const [keep] = useState(() => initial.roles.map((r) => r.roleId));
+  const rolesResult = roleSelectionSchemaFor(keep).safeParse(roles);
   const rolesError = rolesResult.success ? undefined : rolesResult.error.issues[0]?.message;
 
   const write: ProfileWrite = { ...basics, roles, portfolio };

@@ -8,12 +8,13 @@ import { store } from './store';
 import { postStore } from './postStore';
 import { membershipStore } from './membershipStore';
 import { applicationStore } from './applicationStore';
+import { adminStore, spaceStore, COMMUNITY_MODULES, SPACE_MODULES, type AuditEntry, type CommunityModuleId, type SpaceModuleId, type SpaceSettings } from './adminStore';
 import { ALLOW_REAPPLY_AFTER_DECLINE, MAX_REVIEW_NOTE, normalizeLabAnswers, validateLabAnswers } from '../lab/applicationSchema';
 import { MAX_COMMENT_CHARS, validatePostContent } from '../profile/postSchema';
 import { canDiscoverSpace, canParticipateInSpace, canReadPost, isSuperAdmin } from '../permissions';
-import { getRole, rankedRoles, roleSearchTerms } from '../taxonomy';
+import { categories, getRole, isConfiguredRole, portfolioSections, rankedRoles, roleSearchTerms, roles as liveRoles, type ProfessionalRole } from '../taxonomy';
 import { validateProfileWrite, type ProfileWrite, type WriteResult } from '../profile/schema';
-import type { ApplicationAction, ApplicationStatus, Comment, LabAnswers, LabApplication, CommunityEvent, Member, Post, PostMedia, PostVisibility, ProjectPreview, ReactionKey, Space, Viewer } from '../types';
+import type { ApplicationAction, ApplicationStatus, Comment, LabAnswers, LabApplication, SpaceVisibility, CommunityEvent, Member, Post, PostMedia, PostVisibility, ProjectPreview, ReactionKey, Space, Viewer } from '../types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 180;
 const delay = <T,>(value: T): Promise<T> => new Promise((resolve) => setTimeout(() => resolve(value), LATENCY_MS));
@@ -46,7 +47,7 @@ export interface FeedItem {
 function toFeedItem(post: Post): FeedItem | null {
   const author = store.byId(post.authorId);
   if (!author) return null;
-  const space = post.spaceId ? seed.spaces.find((s) => s.id === post.spaceId) : undefined;
+  const space = post.spaceId ? spaceStore.byId(post.spaceId) : undefined;
   return { post, author, space };
 }
 
@@ -54,6 +55,7 @@ export function getFeed(claimed: Viewer, spaceId?: string): Promise<FeedItem[]> 
   const viewer = trusted(claimed);
   const items = postStore.all()
     .filter((p) => (spaceId ? p.spaceId === spaceId : true))
+    .filter((p) => !p.spaceId || adminStore.isSpaceModuleOn(p.spaceId, 'activity'))
     .filter((p) => canReadPost(viewer, p))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .map(toFeedItem)
@@ -63,7 +65,7 @@ export function getFeed(claimed: Viewer, spaceId?: string): Promise<FeedItem[]> 
 
 export function getSpaces(claimed: Viewer): Promise<Space[]> {
   const viewer = trusted(claimed);
-  return delay(seed.spaces.filter((s) => canDiscoverSpace(viewer, s)));
+  return delay(spaceStore.all().filter((s) => canDiscoverSpace(viewer, s)));
 }
 
 export interface SpaceDetail {
@@ -74,10 +76,10 @@ export interface SpaceDetail {
 
 export async function getSpace(claimed: Viewer, slug: string): Promise<SpaceDetail | null> {
   const viewer = trusted(claimed);
-  const space = seed.spaces.find((s) => s.slug === slug);
+  const space = spaceStore.bySlug(slug);
   if (!space || !canDiscoverSpace(viewer, space)) return delay(null);
-  const canParticipate = canParticipateInSpace(viewer, space);
-  const posts = canParticipate || space.visibility === 'public' ? await getFeed(viewer, space.id) : [];
+  const canParticipate = canParticipateInSpace(viewer, space) && adminStore.isSpaceModuleOn(space.id, 'activity');
+  const posts = canParticipateInSpace(viewer, space) || space.visibility === 'public' ? await getFeed(viewer, space.id) : [];
   return { space, canParticipate, posts };
 }
 
@@ -94,6 +96,7 @@ export interface MemberFilters {
  * Members whose primary role matches the filter or query sort first.
  */
 export function getMembers(filters: MemberFilters = {}): Promise<Member[]> {
+  if (!adminStore.isModuleOn('members')) return delay([]);
   const q = filters.query?.trim().toLowerCase() ?? '';
   const scored = store.all()
     .map((m) => {
@@ -137,7 +140,7 @@ export function updateProfile(claimed: Viewer, memberId: string, input: ProfileW
   if (!viewer.member || (viewer.member.id !== memberId && !isSuperAdmin(viewer))) {
     return delay({ ok: false, errors: ['You can only edit your own profile.'] });
   }
-  const errors = validateProfileWrite(input);
+  const errors = validateProfileWrite(input, existing.roles.map((r) => r.roleId));
   const handleTaken = store.all().some((m) => m.handle === input.handle && m.id !== memberId);
   if (handleTaken) errors.push('That handle is taken.');
   if (errors.length) return delay({ ok: false, errors });
@@ -193,11 +196,16 @@ export function roleLabel(roleId: string): string {
   return getRole(roleId)?.label ?? roleId;
 }
 
+/** Events, minus anything a super-admin switched off (the data itself is kept). */
 export function getEvents(): Promise<CommunityEvent[]> {
-  return delay([...seed.events].sort((a, b) => a.startsAt.localeCompare(b.startsAt)));
+  if (!adminStore.isModuleOn('events')) return delay([]);
+  return delay([...seed.events]
+    .filter((e) => !e.spaceId || adminStore.isSpaceModuleOn(e.spaceId, 'events'))
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt)));
 }
 
 export function getProjects(): Promise<ProjectPreview[]> {
+  if (!adminStore.isModuleOn('projects')) return delay([]);
   return delay(seed.projects);
 }
 
@@ -206,7 +214,7 @@ export function getAdminSummary(claimed: Viewer) {
   if (!isSuperAdmin(viewer)) return delay(null);
   return delay({
     members: store.all().length,
-    spaces: seed.spaces.length,
+    spaces: spaceStore.all().length,
     pendingApplications: applicationStore.all().filter((a) => a.status === 'pending').length,
     labMembers: membershipStore.membersOf(seed.LAB_SPACE_ID).length,
   });
@@ -219,7 +227,7 @@ export function getAdminSummary(claimed: Viewer) {
 /** Spaces the viewer may post into. Indie Film Lab appears only for approved Lab members. */
 export function postableSpaces(claimed: Viewer): Space[] {
   const viewer = trusted(claimed);
-  return seed.spaces.filter((s) => canParticipateInSpace(viewer, s) && (s.visibility === 'public' || s.visibility === 'members' || viewer.spaceIds.includes(s.id)));
+  return spaceStore.all().filter((s) => adminStore.isSpaceModuleOn(s.id, 'activity') && canParticipateInSpace(viewer, s) && (s.visibility === 'public' || s.visibility === 'members' || viewer.spaceIds.includes(s.id)));
 }
 
 export interface NewPost {
@@ -238,7 +246,7 @@ export function createPost(claimed: Viewer, input: NewPost): Promise<WriteResult
   if (input.audience === 'public') visibility = { kind: 'public' };
   else if (input.audience === 'members') visibility = { kind: 'members' };
   else {
-    const space = seed.spaces.find((s) => s.id === input.audience);
+    const space = spaceStore.byId(input.audience);
     if (!space || !postableSpaces(viewer).some((s) => s.id === space.id)) {
       errors.push("You can't post in that Space.");
       visibility = { kind: 'members' };
@@ -322,7 +330,7 @@ export function joinState(claimed: Viewer, space: Space): JoinState {
 
 export function joinSpace(claimed: Viewer, spaceId: string): Promise<WriteResult<Space>> {
   const viewer = trusted(claimed);
-  const space = seed.spaces.find((s) => s.id === spaceId);
+  const space = spaceStore.byId(spaceId);
   if (!viewer.member) return delay({ ok: false, errors: ['Join the Collective first. It is free.'] });
   if (!space) return delay({ ok: false, errors: ['Space not found.'] });
   // Application-only and private Spaces can never be joined by the member themselves.
@@ -334,7 +342,7 @@ export function joinSpace(claimed: Viewer, spaceId: string): Promise<WriteResult
 
 export function leaveSpace(claimed: Viewer, spaceId: string): Promise<WriteResult<Space>> {
   const viewer = trusted(claimed);
-  const space = seed.spaces.find((s) => s.id === spaceId);
+  const space = spaceStore.byId(spaceId);
   if (!viewer.member || !space) return delay({ ok: false, errors: ['Space not found.'] });
   if (space.visibility === 'application') return delay({ ok: false, errors: ['To leave Indie Film Lab, contact the Lab administrator.'] });
   membershipStore.remove(viewer.member.id, space.id);
@@ -344,16 +352,18 @@ export function leaveSpace(claimed: Viewer, spaceId: string): Promise<WriteResul
 /** Members of a Space, visible only to people who can see inside it. */
 export function getSpaceMembers(claimed: Viewer, spaceId: string): Promise<Member[] | null> {
   const viewer = trusted(claimed);
-  const space = seed.spaces.find((s) => s.id === spaceId);
+  const space = spaceStore.byId(spaceId);
   if (!space || !canDiscoverSpace(viewer, space)) return delay(null);
   const insider = viewer.spaceIds.includes(space.id) || isSuperAdmin(viewer);
   if ((space.visibility === 'private' || space.visibility === 'application') && !insider) return delay(null);
   if (space.visibility === 'members' && !viewer.member) return delay(null);
+  if (!adminStore.isSpaceModuleOn(space.id, 'members_list') && !isSuperAdmin(viewer)) return delay(null);
   const members = membershipStore.membersOf(space.id).map((id) => store.byId(id)).filter((m): m is Member => Boolean(m));
   return delay(members.sort((a, b) => a.displayName.localeCompare(b.displayName)));
 }
 
 export function getSpaceEvents(spaceId: string): Promise<CommunityEvent[]> {
+  if (!adminStore.isModuleOn('events') || !adminStore.isSpaceModuleOn(spaceId, 'events')) return delay([]);
   return delay(seed.events.filter((e) => e.spaceId === spaceId));
 }
 
@@ -369,7 +379,7 @@ export function getMyApplication(claimed: Viewer): Promise<LabApplication | null
   return delay(applicationStore.byMember(viewer.member.id) ?? null);
 }
 
-export type ApplyState = 'sign-in' | 'member-already' | 'can-apply' | 'can-resubmit' | 'waiting' | 'declined-final';
+export type ApplyState = 'sign-in' | 'member-already' | 'can-apply' | 'can-resubmit' | 'waiting' | 'declined-final' | 'closed';
 
 /** What the viewer may do on the application screen. */
 export function applyState(claimed: Viewer): ApplyState {
@@ -377,10 +387,12 @@ export function applyState(claimed: Viewer): ApplyState {
   if (!viewer.member) return 'sign-in';
   if (viewer.spaceIds.includes(seed.LAB_SPACE_ID)) return 'member-already';
   const app = applicationStore.byMember(viewer.member.id);
-  if (!app) return 'can-apply';
+  const open = adminStore.isModuleOn('lab_applications');
+  if (!app) return open ? 'can-apply' : 'closed';
   switch (app.status) {
+    // An application already in progress can always answer a request for more information.
     case 'more_information_requested': return 'can-resubmit';
-    case 'declined': return ALLOW_REAPPLY_AFTER_DECLINE ? 'can-apply' : 'declined-final';
+    case 'declined': return ALLOW_REAPPLY_AFTER_DECLINE && open ? 'can-apply' : 'declined-final';
     case 'approved': return 'member-already';
     case 'pending': return 'waiting';
   }
@@ -399,6 +411,7 @@ export function submitApplication(claimed: Viewer, answers: LabAnswers): Promise
   if (state === 'member-already') return delay({ ok: false, errors: ["You're already a Lab member."] });
   if (state === 'waiting') return delay({ ok: false, errors: ['Your application is already with the reviewer.'] });
   if (state === 'declined-final') return delay({ ok: false, errors: ["This application was closed. Re-applying isn't open yet."] });
+  if (state === 'closed') return delay({ ok: false, errors: ['Lab applications are paused right now. Please check back soon.'] });
   const fieldErrors = validateLabAnswers(answers);
   if (Object.keys(fieldErrors).length) return delay({ ok: false, errors: Object.values(fieldErrors) as string[] });
 
@@ -488,4 +501,221 @@ export function getDecisionLog(claimed: Viewer): Promise<DecisionLogEntry[] | nu
     for (const ev of app.history) entries.push({ applicationId: app.id, applicant, actor: store.byId(ev.actorId), action: ev.action, at: ev.at, note: ev.note });
   }
   return delay(entries.sort((a, b) => b.at.localeCompare(a.at)));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Super-admin tools (milestone 6). Every call re-checks the super-admin, validates the change,
+// and writes one line to the audit log. Switching something off hides it; data is kept.
+// ---------------------------------------------------------------------------------------------
+
+const DENIED = 'Only the community super-admin can change community settings.';
+
+function requireAdmin(claimed: Viewer): { viewer: Viewer; actorId: string } | null {
+  const viewer = trusted(claimed);
+  return viewer.member && isSuperAdmin(viewer) ? { viewer, actorId: viewer.member.id } : null;
+}
+
+export function isModuleOn(id: CommunityModuleId): boolean {
+  return adminStore.isModuleOn(id);
+}
+
+export function isSpaceModuleOn(spaceId: string, id: SpaceModuleId): boolean {
+  return adminStore.isSpaceModuleOn(spaceId, id);
+}
+
+export interface RoleAdminRow {
+  role: ProfessionalRole;
+  custom: boolean;
+  holders: number;
+}
+
+export interface AdminSettings {
+  modules: { id: CommunityModuleId; label: string; description: string; on: boolean }[];
+  spaces: { space: Space; modules: { id: SpaceModuleId; label: string; description: string; on: boolean }[]; moderators: Member[]; memberCount: number }[];
+  roles: RoleAdminRow[];
+}
+
+export function getAdminSettings(claimed: Viewer): Promise<AdminSettings | null> {
+  if (!requireAdmin(claimed)) return delay(null);
+  const allMembers = store.all();
+  return delay({
+    modules: COMMUNITY_MODULES.map((m) => ({ ...m, on: adminStore.isModuleOn(m.id) })),
+    spaces: spaceStore.all().map((space) => ({
+      space,
+      modules: SPACE_MODULES.map((m) => ({ ...m, on: adminStore.isSpaceModuleOn(space.id, m.id) })),
+      moderators: (space.moderatorIds ?? []).map((id) => store.byId(id)).filter((m): m is Member => Boolean(m)),
+      memberCount: spaceMemberCount(space),
+    })),
+    roles: liveRoles.map((role) => ({
+      role,
+      custom: !isConfiguredRole(role.id),
+      holders: allMembers.filter((m) => m.roles.some((r) => r.roleId === role.id)).length,
+    })),
+  });
+}
+
+export function setCommunityModule(claimed: Viewer, id: CommunityModuleId, on: boolean): Promise<WriteResult<true>> {
+  const admin = requireAdmin(claimed);
+  if (!admin) return delay({ ok: false, errors: [DENIED] });
+  const def = COMMUNITY_MODULES.find((m) => m.id === id);
+  if (!def) return delay({ ok: false, errors: ['Unknown module.'] });
+  if (adminStore.isModuleOn(id) === on) return delay({ ok: true, value: true });
+  adminStore.setModule(id, on);
+  adminStore.log({ actorId: admin.actorId, area: 'module', summary: `Turned ${on ? 'on' : 'off'} ${def.label}`, detail: 'Community-wide' });
+  return delay({ ok: true, value: true });
+}
+
+export function setSpaceModule(claimed: Viewer, spaceId: string, id: SpaceModuleId, on: boolean): Promise<WriteResult<true>> {
+  const admin = requireAdmin(claimed);
+  if (!admin) return delay({ ok: false, errors: [DENIED] });
+  const space = spaceStore.byId(spaceId);
+  const def = SPACE_MODULES.find((m) => m.id === id);
+  if (!space || !def) return delay({ ok: false, errors: ['Unknown Space or module.'] });
+  if (adminStore.isSpaceModuleOn(spaceId, id) === on) return delay({ ok: true, value: true });
+  adminStore.setSpaceModule(spaceId, id, on);
+  adminStore.log({ actorId: admin.actorId, area: 'module', summary: `Turned ${on ? 'on' : 'off'} ${def.label}`, detail: space.name });
+  return delay({ ok: true, value: true });
+}
+
+const visibilityNames: Record<SpaceVisibility, string> = { public: 'Public', members: 'Members only', private: 'Private (invite only)', application: 'Application only' };
+
+export function updateSpaceSettings(claimed: Viewer, spaceId: string, patch: SpaceSettings): Promise<WriteResult<Space>> {
+  const admin = requireAdmin(claimed);
+  if (!admin) return delay({ ok: false, errors: [DENIED] });
+  const space = spaceStore.byId(spaceId);
+  if (!space) return delay({ ok: false, errors: ['Space not found.'] });
+  const errors: string[] = [];
+  const next: SpaceSettings = {};
+  if (patch.name !== undefined) {
+    const name = patch.name.trim();
+    if (name.length < 3 || name.length > 50) errors.push('Space names need 3 to 50 characters.');
+    else if (spaceStore.all().some((s) => s.id !== spaceId && s.name.toLowerCase() === name.toLowerCase())) errors.push('Another Space already has that name.');
+    else next.name = name;
+  }
+  if (patch.tagline !== undefined) {
+    const t = patch.tagline.trim();
+    if (t.length < 3 || t.length > 90) errors.push('Taglines need 3 to 90 characters.'); else next.tagline = t;
+  }
+  if (patch.description !== undefined) {
+    const d = patch.description.trim();
+    if (d.length < 10 || d.length > 600) errors.push('Descriptions need 10 to 600 characters.'); else next.description = d;
+  }
+  if (patch.visibility !== undefined && patch.visibility !== space.visibility) {
+    // Indie Film Lab stays application only: changing it would open Lab content without approvals.
+    if (space.id === seed.LAB_SPACE_ID) errors.push('Indie Film Lab always stays application only.');
+    // Only the Lab has an application and approval flow, so no other Space can become application only.
+    else if (patch.visibility === 'application') errors.push('Only Indie Film Lab uses applications.');
+    else next.visibility = patch.visibility;
+  }
+  if (patch.moderatorIds !== undefined) {
+    const ids = [...new Set(patch.moderatorIds)];
+    if (ids.some((id) => !store.byId(id))) errors.push('Moderators must be Collective members.');
+    else if (ids.length > 10) errors.push('A Space can have up to 10 moderators.');
+    else next.moderatorIds = ids;
+  }
+  if (errors.length) return delay({ ok: false, errors });
+
+  const changes: string[] = [];
+  if (next.name && next.name !== space.name) changes.push(`name "${space.name}" to "${next.name}"`);
+  if (next.tagline && next.tagline !== space.tagline) changes.push('tagline');
+  if (next.description && next.description !== space.description) changes.push('description');
+  if (next.visibility) changes.push(`visibility ${visibilityNames[space.visibility]} to ${visibilityNames[next.visibility]}`);
+  if (next.moderatorIds && next.moderatorIds.join() !== (space.moderatorIds ?? []).join()) {
+    const names = next.moderatorIds.map((id) => store.byId(id)?.displayName).filter(Boolean).join(', ') || 'none';
+    changes.push(`moderators to ${names}`);
+  }
+  if (!changes.length) return delay({ ok: true, value: space });
+  adminStore.setSpaceSettings(spaceId, next);
+  adminStore.log({ actorId: admin.actorId, area: 'space', summary: `Updated ${space.name}`, detail: `Changed ${changes.join('; ')}` });
+  return delay({ ok: true, value: spaceStore.byId(spaceId)! });
+}
+
+export interface NewRole {
+  label: string;
+  categoryId: string;
+  aliases: string;
+  portfolioSections: string[];
+}
+
+const toRoleId = (label: string) => label.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+export function addRole(claimed: Viewer, input: NewRole): Promise<WriteResult<ProfessionalRole>> {
+  const admin = requireAdmin(claimed);
+  if (!admin) return delay({ ok: false, errors: [DENIED] });
+  const label = input.label.trim();
+  const errors: string[] = [];
+  if (label.length < 2 || label.length > 40) errors.push('Role names need 2 to 40 characters.');
+  if (!categories.some((c) => c.id === input.categoryId)) errors.push('Choose Actor, Artist or Filmmaker.');
+  if (liveRoles.some((r) => r.label.toLowerCase() === label.toLowerCase())) errors.push('That role already exists.');
+  const id = toRoleId(label);
+  if (!id) errors.push('Use letters or numbers in the role name.');
+  else if (liveRoles.some((r) => r.id === id)) errors.push('That role already exists.');
+  const sections = [...new Set(input.portfolioSections)];
+  if (!sections.length) errors.push('Pick at least one portfolio section for this role.');
+  if (sections.some((sid) => !portfolioSections.some((p) => p.id === sid))) errors.push('Unknown portfolio section.');
+  if (errors.length) return delay({ ok: false, errors: [...new Set(errors)] });
+  const aliases = input.aliases.split(',').map((a) => a.trim().toLowerCase()).filter(Boolean).slice(0, 8);
+  const role: ProfessionalRole = { id, label, categoryId: input.categoryId, aliases, portfolioSections: sections, active: true };
+  adminStore.addCustomRole(role);
+  const category = categories.find((c) => c.id === input.categoryId)!.label;
+  adminStore.log({ actorId: admin.actorId, area: 'role', summary: `Added the role ${label}`, detail: `${category} category` });
+  return delay({ ok: true, value: role });
+}
+
+/**
+ * Retire or restore a role. A retired role can't be newly chosen and drops out of filters,
+ * but members who already hold it keep it on their profile.
+ */
+export function setRoleRetired(claimed: Viewer, roleId: string, retired: boolean): Promise<WriteResult<true>> {
+  const admin = requireAdmin(claimed);
+  if (!admin) return delay({ ok: false, errors: [DENIED] });
+  const role = getRole(roleId);
+  if (!role) return delay({ ok: false, errors: ['Role not found.'] });
+  const overrides = adminStore.roleOverrides();
+  const isRetired = overrides.retired.includes(roleId);
+  if (isRetired === retired) return delay({ ok: true, value: true });
+  if (retired) {
+    const othersActive = liveRoles.filter((r) => r.categoryId === role.categoryId && r.active && r.id !== roleId).length;
+    if (othersActive === 0) return delay({ ok: false, errors: ['Each category needs at least one role on offer.'] });
+  }
+  adminStore.setRoleOverrides({ ...overrides, retired: retired ? [...overrides.retired, roleId] : overrides.retired.filter((id) => id !== roleId) });
+  adminStore.log({ actorId: admin.actorId, area: 'role', summary: `${retired ? 'Retired' : 'Restored'} the role ${role.label}`, detail: retired ? 'Members who hold it keep it' : undefined });
+  return delay({ ok: true, value: true });
+}
+
+export interface AuditRow {
+  id: string;
+  at: string;
+  actor: Member | undefined;
+  area: AuditEntry['area'] | 'lab';
+  summary: string;
+  detail?: string;
+}
+
+const applicationVerb: Record<ApplicationAction, string> = {
+  submitted: 'Lab application sent',
+  resubmitted: 'Lab application sent again',
+  info_requested: 'Asked for more information on a Lab application',
+  approved: 'Approved a Lab application',
+  declined: 'Declined a Lab application',
+};
+
+/** One audit log: settings changes plus every Lab application event, newest first. */
+export function getAuditLog(claimed: Viewer): Promise<AuditRow[] | null> {
+  if (!requireAdmin(claimed)) return delay(null);
+  const rows: AuditRow[] = adminStore.audit().map((e) => ({ id: e.id, at: e.at, actor: store.byId(e.actorId), area: e.area, summary: e.summary, detail: e.detail }));
+  for (const app of applicationStore.all()) {
+    const applicant = store.byId(app.memberId);
+    app.history.forEach((ev, i) => rows.push({
+      id: `${app.id}-${i}`, at: ev.at, actor: store.byId(ev.actorId), area: 'lab',
+      summary: applicationVerb[ev.action], detail: applicant ? `Applicant: ${applicant.displayName}${ev.note ? `. Note: "${ev.note}"` : ''}` : undefined,
+    }));
+  }
+  return delay(rows.sort((a, b) => b.at.localeCompare(a.at)));
+}
+
+/** Every member, for admin pickers. Unlike the directory, this ignores the directory switch. */
+export function listAllMembers(claimed: Viewer): Promise<Member[] | null> {
+  if (!requireAdmin(claimed)) return delay(null);
+  return delay([...store.all()].sort((a, b) => a.displayName.localeCompare(b.displayName)));
 }

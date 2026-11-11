@@ -64,8 +64,10 @@ function DemoBanner() {
 export function AppShell() {
   const { viewer } = useViewer();
   const modules = visibleModules(viewer);
-  const tabs = modules.filter((m) => m.mobileTab);
-  const overflow = modules.filter((m) => !m.mobileTab);
+  // Four tabs plus More; if a tab module is switched off, the next module moves up.
+  const ordered = [...modules.filter((m) => m.mobileTab), ...modules.filter((m) => !m.mobileTab)];
+  const tabs = ordered.slice(0, 4);
+  const overflow = ordered.slice(4);
   const location = useLocation();
   const [moreOpen, setMoreOpen] = useState(false);
 

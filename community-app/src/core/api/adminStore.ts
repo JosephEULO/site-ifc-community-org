@@ -1,0 +1,142 @@
+/**
+ * DEMO ADMIN STORE: the super-admin's settings and the audit log of every change, saved to
+ * localStorage only. Switching a module off hides it; it never deletes the module's data.
+ * In Phase 2 these become the feature_flags, space settings and audit_logs tables.
+ */
+import { applyRoleOverrides, type ProfessionalRole, type RoleOverrides } from '../taxonomy';
+import { spaces as seedSpaces } from './seed';
+import type { Space, SpaceVisibility } from '../types';
+
+/** Community-wide switches. Home, Spaces, the Lab preview and Admin itself are always on. */
+export const COMMUNITY_MODULES = [
+  { id: 'lab_applications', label: 'Lab applications', description: 'New applications to Indie Film Lab. Turning this off pauses new applications; pending ones stay in your queue.' },
+  { id: 'members', label: 'Member directory', description: 'The searchable Members page. Profiles stay reachable from posts and links.' },
+  { id: 'events', label: 'Events', description: 'Workshops, screenings and meetups across the community.' },
+  { id: 'projects', label: 'Projects and challenges', description: 'Project and challenge previews.' },
+  { id: 'talent', label: 'Talent Pool', description: 'Phase 2. Shows as "coming soon" while on.' },
+  { id: 'messages', label: 'Messages', description: 'Phase 2. Shows as "coming soon" while on.' },
+] as const;
+export type CommunityModuleId = (typeof COMMUNITY_MODULES)[number]['id'];
+
+/** Switches each Space has. */
+export const SPACE_MODULES = [
+  { id: 'activity', label: 'Activity', description: 'Posts and sharing in this Space.' },
+  { id: 'events', label: 'Events', description: "This Space's events." },
+  { id: 'members_list', label: 'Member list', description: 'Who belongs to this Space, for people allowed to see it.' },
+] as const;
+export type SpaceModuleId = (typeof SPACE_MODULES)[number]['id'];
+
+export interface SpaceSettings {
+  name?: string;
+  tagline?: string;
+  description?: string;
+  visibility?: SpaceVisibility;
+  moderatorIds?: string[];
+}
+
+export type AuditArea = 'module' | 'space' | 'role';
+
+export interface AuditEntry {
+  id: string;
+  at: string;
+  actorId: string;
+  area: AuditArea;
+  /** Plain-language summary, e.g. 'Turned off Events'. */
+  summary: string;
+  /** What it was changed from and to, when that helps. */
+  detail?: string;
+}
+
+interface AdminState {
+  modules: Partial<Record<CommunityModuleId, boolean>>;
+  spaceModules: Record<string, Partial<Record<SpaceModuleId, boolean>>>;
+  spaceSettings: Record<string, SpaceSettings>;
+  roles: RoleOverrides;
+  audit: AuditEntry[];
+}
+
+const KEY = 'ifc-demo-admin-v1';
+const empty = (): AdminState => ({ modules: {}, spaceModules: {}, spaceSettings: {}, roles: { custom: [], retired: [] }, audit: [] });
+
+function load(): AdminState {
+  try {
+    const raw = window.localStorage.getItem(KEY);
+    if (raw) return { ...empty(), ...(JSON.parse(raw) as AdminState) };
+  } catch { /* fall back to defaults */ }
+  return empty();
+}
+
+let state = load();
+applyRoleOverrides(state.roles);
+
+function save() {
+  try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignore */ }
+}
+
+let seq = 0;
+
+export const adminStore = {
+  isModuleOn(id: CommunityModuleId): boolean {
+    return state.modules[id] ?? true;
+  },
+  setModule(id: CommunityModuleId, on: boolean) {
+    state = { ...state, modules: { ...state.modules, [id]: on } };
+    save();
+  },
+  isSpaceModuleOn(spaceId: string, id: SpaceModuleId): boolean {
+    return state.spaceModules[spaceId]?.[id] ?? true;
+  },
+  setSpaceModule(spaceId: string, id: SpaceModuleId, on: boolean) {
+    state = { ...state, spaceModules: { ...state.spaceModules, [spaceId]: { ...state.spaceModules[spaceId], [id]: on } } };
+    save();
+  },
+  spaceSettings(spaceId: string): SpaceSettings {
+    return state.spaceSettings[spaceId] ?? {};
+  },
+  setSpaceSettings(spaceId: string, settings: SpaceSettings) {
+    state = { ...state, spaceSettings: { ...state.spaceSettings, [spaceId]: { ...state.spaceSettings[spaceId], ...settings } } };
+    save();
+  },
+  roleOverrides(): RoleOverrides {
+    return state.roles;
+  },
+  setRoleOverrides(roles: RoleOverrides) {
+    state = { ...state, roles };
+    applyRoleOverrides(roles);
+    save();
+  },
+  addCustomRole(role: ProfessionalRole) {
+    this.setRoleOverrides({ ...state.roles, custom: [...state.roles.custom, role] });
+  },
+  audit(): AuditEntry[] {
+    return state.audit;
+  },
+  log(entry: Omit<AuditEntry, 'id' | 'at'>) {
+    const full: AuditEntry = { ...entry, id: `audit-${Date.now().toString(36)}-${++seq}`, at: new Date().toISOString() };
+    state = { ...state, audit: [...state.audit, full] };
+    save();
+    return full;
+  },
+  reset() {
+    state = empty();
+    applyRoleOverrides(state.roles);
+    try { window.localStorage.removeItem(KEY); } catch { /* ignore */ }
+  },
+};
+
+/** Spaces as the community sees them: seed data with the super-admin's settings applied. */
+export const spaceStore = {
+  all(): Space[] {
+    return seedSpaces.map((s) => ({ ...s, ...stripUndefined(adminStore.spaceSettings(s.id)) }));
+  },
+  byId(id: string): Space | undefined {
+    return this.all().find((s) => s.id === id);
+  },
+  bySlug(slug: string): Space | undefined {
+    return this.all().find((s) => s.slug === slug);
+  },
+};
+
+function stripUndefined<T extends object>(o: T): Partial<T> {
+  return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>;
+}

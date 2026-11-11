@@ -159,13 +159,13 @@ export const members: Member[] = baseMembers.map((m) => ({ ...m, portfolio: port
 
 export const spaces: Space[] = [
   {
-    id: 'space-collective', slug: 'collective', name: 'The Collective Commons', visibility: 'public', accent: 'tungsten',
+    id: 'space-collective', slug: 'collective', moderatorIds: ['m-sam'], name: 'The Collective Commons', visibility: 'public', accent: 'tungsten',
     tagline: 'Introductions, wins and open conversation.',
     description: 'The front porch of the community. Say hello, share what you are working on and celebrate each other.',
     cover: still('#e8a24a', '#3a1e08', 'Warm practical lights over a crowd'), memberCount: 16204,
   },
   {
-    id: LAB_SPACE_ID, slug: 'lab', name: 'Indie Film Lab', visibility: 'application', accent: 'projector',
+    id: LAB_SPACE_ID, slug: 'lab', moderatorIds: ['m-joseph'], name: 'Indie Film Lab', visibility: 'application', accent: 'projector',
     tagline: 'Workshops, challenges and screenings for working filmmakers.',
     description: 'A curated, application-only Space. Every application is reviewed personally by Joseph.',
     cover: still('#7a6230', '#0b0b0d', 'A projector beam cutting through haze'), memberCount: 312,
@@ -183,7 +183,7 @@ export const spaces: Space[] = [
     cover: still('#bba6e6', '#1f1733', 'Pages spread across a desk'), memberCount: 1844,
   },
   {
-    id: 'space-crew', slug: 'crew-call', name: 'Crew Call', visibility: 'public', accent: 'tungsten',
+    id: 'space-crew', slug: 'crew-call', moderatorIds: ['m-sam'], name: 'Crew Call', visibility: 'public', accent: 'tungsten',
     tagline: 'Gear talk, crew calls and set life.',
     description: 'Find crew, compare gear and share behind-the-scenes lessons from set.',
     cover: still('#c9a24a', '#2a1f0a', 'Light stands at dusk'), memberCount: 3920,

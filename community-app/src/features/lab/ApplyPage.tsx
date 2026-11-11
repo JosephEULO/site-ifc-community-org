@@ -154,6 +154,19 @@ export function ApplyPage() {
     );
   }
 
+  if (state === 'closed') {
+    return (
+      <div className="max-w-2xl">
+        {header}
+        <Card className="flex flex-col gap-4 p-6">
+          <h2 className="font-display text-3xl">Applications are paused right now</h2>
+          <p className="text-sm text-muted">New Lab applications are closed for the moment. Explore the public preview, and check back soon.</p>
+          <ButtonLink to="/lab" variant="secondary" className="self-start">Back to the Lab preview</ButtonLink>
+        </Card>
+      </div>
+    );
+  }
+
   if (isLoading) {
     return <div className="max-w-2xl">{header}<Skeleton className="h-64" /></div>;
   }
