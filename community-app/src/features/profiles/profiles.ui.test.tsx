@@ -24,7 +24,7 @@ describe('role picker', () => {
   it('fills three slots, blocks a fourth and blocks duplicates', async () => {
     const user = userEvent.setup();
     render(<Harness />);
-    const list = screen.getByRole('list', { name: 'Roles' });
+    const list = screen.getByRole('group', { name: 'Roles' });
     await user.click(within(list).getByRole('button', { name: /^Actor/ }));
     await user.click(screen.getByRole('button', { name: 'Filmmaker' }));
     await user.click(within(list).getByRole('button', { name: /^Director/ }));
@@ -40,7 +40,7 @@ describe('role picker', () => {
   it('reorders with buttons and replaces in place', async () => {
     const user = userEvent.setup();
     render(<Harness />);
-    const list = screen.getByRole('list', { name: 'Roles' });
+    const list = screen.getByRole('group', { name: 'Roles' });
     await user.click(within(list).getByRole('button', { name: /^Actor/ }));
     await user.click(screen.getByRole('button', { name: 'Filmmaker' }));
     await user.click(within(list).getByRole('button', { name: /^Director/ }));
@@ -66,7 +66,7 @@ describe('join flow', () => {
     await screen.findByRole('heading', { name: 'What do you do?' });
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     expect(await screen.findByText('Choose a primary role.')).toBeInTheDocument();
-    await user.click(within(screen.getByRole('list', { name: 'Roles' })).getByRole('button', { name: /^Actor/ }));
+    await user.click(within(screen.getByRole('group', { name: 'Roles' })).getByRole('button', { name: /^Actor/ }));
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     await user.click(await screen.findByRole('button', { name: 'Create my profile' }));
     expect(await screen.findByText(/You're part of the/)).toBeInTheDocument();
@@ -102,5 +102,31 @@ describe('Actor or Actress title', () => {
     await screen.findByRole('heading', { name: 'Theo Marsh', level: 1 });
     expect(router.state.location.pathname).toBe('/members/theo-marsh');
     expect(screen.getAllByText('Actress').length).toBeGreaterThan(0);
+  });
+});
+
+describe('roles by department', () => {
+  it('groups filmmaker roles under department headings in the picker', async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    await user.click(screen.getByRole('button', { name: 'Filmmaker' }));
+    const camera = screen.getByRole('list', { name: 'Camera roles' });
+    expect(within(camera).getByRole('button', { name: /^1st AC/ })).toBeInTheDocument();
+    expect(within(camera).getByRole('button', { name: /^Cinematographer \/ DP/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Artist' }));
+    expect(within(screen.getByRole('list', { name: 'Art, costume and makeup roles' })).getByRole('button', { name: /^Hair and Makeup/ })).toBeInTheDocument();
+  });
+
+  it('filters the member directory by department', async () => {
+    useSession.setState({ accountId: 'member' });
+    const user = userEvent.setup();
+    renderAt('/members');
+    await user.selectOptions(await screen.findByLabelText('Department'), 'Camera');
+    const roleSelect = screen.getByLabelText('Role');
+    expect(within(roleSelect).getByRole('option', { name: 'Steadicam Operator' })).toBeInTheDocument();
+    expect(within(roleSelect).queryByRole('option', { name: 'Editor' })).not.toBeInTheDocument();
+    expect(await screen.findByText('Maya Okafor')).toBeInTheDocument();
+    expect(screen.getByText('Luis Ferreira')).toBeInTheDocument(); // Cinematographer is his second role
+    expect(screen.queryByText('Nia Brooks')).not.toBeInTheDocument();
   });
 });

@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import { useDeferredValue, useId, useState } from 'react';
 import { getMembers } from '@/core/api/mockApi';
 import { useSession } from '@/core/auth/session';
-import { categories, roles } from '@/core/taxonomy';
+import { categories, departments, roles } from '@/core/taxonomy';
 import { EmptyState, Icon, PageHeader, Reveal, Skeleton } from '@/design-system';
 import { ProfileCard } from './ProfileCard';
 
@@ -11,13 +11,17 @@ export function MembersPage() {
   const [query, setQuery] = useState('');
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [roleId, setRoleId] = useState<string | null>(null);
+  const [departmentId, setDepartmentId] = useState<string | null>(null);
   const [primaryOnly, setPrimaryOnly] = useState(false);
   const deferred = useDeferredValue(query);
   const version = useSession((s) => s.storeVersion);
   const roleSelectId = useId();
-  const filters = { query: deferred, categoryId, roleId, primaryOnly };
+  const departmentSelectId = useId();
+  const filters = { query: deferred, categoryId, departmentId, roleId, primaryOnly };
   const { data, isLoading } = useQuery({ queryKey: ['members', filters, version], queryFn: () => getMembers(filters) });
-  const roleOptions = roles.filter((r) => r.active && (!categoryId || r.categoryId === categoryId));
+  const inCategory = roles.filter((r) => r.active && (!categoryId || r.categoryId === categoryId));
+  const departmentOptions = departments.filter((d) => inCategory.some((r) => r.department === d.id));
+  const roleOptions = inCategory.filter((r) => !departmentId || r.department === departmentId);
   const results = data ?? [];
 
   return (
@@ -44,7 +48,7 @@ export function MembersPage() {
               key={c.label}
               type="button"
               aria-pressed={categoryId === c.id}
-              onClick={() => { setCategoryId(c.id); setRoleId(null); }}
+              onClick={() => { setCategoryId(c.id); setRoleId(null); setDepartmentId(null); }}
               className={clsx('label-caps border px-4 py-3 transition', categoryId === c.id ? 'border-tungsten bg-tungsten-soft text-tungsten' : 'border-line text-muted hover:text-text')}
             >
               {c.label}
@@ -53,7 +57,21 @@ export function MembersPage() {
         </div>
       </div>
 
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        {departmentOptions.length > 0 && (
+          <>
+            <label htmlFor={departmentSelectId} className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Department</label>
+            <select
+              id={departmentSelectId}
+              value={departmentId ?? ''}
+              onChange={(e) => { setDepartmentId(e.target.value || null); setRoleId(null); }}
+              className="border border-line bg-surface px-3 py-2.5 text-sm focus:border-tungsten focus:outline-none sm:w-56"
+            >
+              <option value="">Any department</option>
+              {departmentOptions.map((d) => <option key={d.id} value={d.id}>{d.label}</option>)}
+            </select>
+          </>
+        )}
         <label htmlFor={roleSelectId} className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Role</label>
         <select
           id={roleSelectId}
@@ -72,7 +90,7 @@ export function MembersPage() {
 
       <p className="mb-4 text-xs text-muted" aria-live="polite">
         {isLoading ? 'Searching…' : `${results.length} ${results.length === 1 ? 'member' : 'members'}`}
-        {!primaryOnly && (categoryId || roleId || query) ? ' · matching any of their roles, primary matches first' : ''}
+        {!primaryOnly && (categoryId || departmentId || roleId || query) ? ' · matching any of their roles, primary matches first' : ''}
       </p>
 
       <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">

@@ -12,7 +12,7 @@ import { adminStore, spaceStore, COMMUNITY_MODULES, SPACE_MODULES, type AuditEnt
 import { ALLOW_REAPPLY_AFTER_DECLINE, MAX_REVIEW_NOTE, normalizeLabAnswers, validateLabAnswers } from '../lab/applicationSchema';
 import { MAX_COMMENT_CHARS, validatePostContent } from '../profile/postSchema';
 import { canDiscoverSpace, canParticipateInSpace, canReadPost, isSuperAdmin } from '../permissions';
-import { categories, getRole, isConfiguredRole, portfolioSections, rankedRoles, roleSearchTerms, roles as liveRoles, type ProfessionalRole } from '../taxonomy';
+import { categories, departments, getRole, isConfiguredRole, portfolioSections, rankedRoles, roleSearchTerms, roles as liveRoles, type ProfessionalRole } from '../taxonomy';
 import { validateProfileWrite, type ProfileWrite, type WriteResult } from '../profile/schema';
 import type { ApplicationAction, ApplicationStatus, Comment, LabAnswers, LabApplication, SpaceVisibility, CommunityEvent, Member, Post, PostMedia, PostVisibility, ProjectPreview, ReactionKey, Space, Viewer } from '../types';
 
@@ -87,6 +87,8 @@ export interface MemberFilters {
   query?: string;
   categoryId?: string | null;
   roleId?: string | null;
+  /** Crew department (Directing, Camera, ...). Matches any of the member's roles in it. */
+  departmentId?: string | null;
   /** Match the category or role against the primary role only (default: any of the three). */
   primaryOnly?: boolean;
 }
@@ -104,6 +106,7 @@ export function getMembers(filters: MemberFilters = {}): Promise<Member[]> {
       const considered = filters.primaryOnly ? ranked.slice(0, 1) : ranked;
       if (filters.roleId && !considered.some((r) => r.id === filters.roleId)) return null;
       if (filters.categoryId && !considered.some((r) => r.categoryId === filters.categoryId)) return null;
+      if (filters.departmentId && !considered.some((r) => r.department === filters.departmentId)) return null;
       if (q) {
         const textHit = [m.displayName, m.handle, m.location].some((t) => t.toLowerCase().includes(q));
         const roleHit = roleSearchTerms(filters.primaryOnly ? m.roles.filter((r) => r.rank === 1) : m.roles).some((t) => t.toLowerCase().includes(q));
@@ -113,6 +116,7 @@ export function getMembers(filters: MemberFilters = {}): Promise<Member[]> {
       const primaryHit =
         (filters.roleId ? primary?.id === filters.roleId : false) ||
         (filters.categoryId ? primary?.categoryId === filters.categoryId : false) ||
+        (filters.departmentId ? primary?.department === filters.departmentId : false) ||
         (q ? roleSearchTerms(m.roles.filter((r) => r.rank === 1)).some((t) => t.toLowerCase().includes(q)) : false);
       return { m, score: primaryHit ? 1 : 0 };
     })
@@ -633,6 +637,8 @@ export function updateSpaceSettings(claimed: Viewer, spaceId: string, patch: Spa
 export interface NewRole {
   label: string;
   categoryId: string;
+  /** Optional crew department id; empty for none. */
+  department?: string;
   aliases: string;
   portfolioSections: string[];
 }
@@ -653,12 +659,14 @@ export function addRole(claimed: Viewer, input: NewRole): Promise<WriteResult<Pr
   const sections = [...new Set(input.portfolioSections)];
   if (!sections.length) errors.push('Pick at least one portfolio section for this role.');
   if (sections.some((sid) => !portfolioSections.some((p) => p.id === sid))) errors.push('Unknown portfolio section.');
+  const department = input.department?.trim() || undefined;
+  if (department && !departments.some((d) => d.id === department)) errors.push('Choose a department from the list, or none.');
   if (errors.length) return delay({ ok: false, errors: [...new Set(errors)] });
   const aliases = input.aliases.split(',').map((a) => a.trim().toLowerCase()).filter(Boolean).slice(0, 8);
-  const role: ProfessionalRole = { id, label, categoryId: input.categoryId, aliases, portfolioSections: sections, active: true };
+  const role: ProfessionalRole = { id, label, categoryId: input.categoryId, aliases, portfolioSections: sections, active: true, ...(department ? { department } : {}) };
   adminStore.addCustomRole(role);
   const category = categories.find((c) => c.id === input.categoryId)!.label;
-  adminStore.log({ actorId: admin.actorId, area: 'role', summary: `Added the role ${label}`, detail: `${category} category` });
+  adminStore.log({ actorId: admin.actorId, area: 'role', summary: `Added the role ${label}`, detail: department ? `${category} category, ${departments.find((d) => d.id === department)!.label}` : `${category} category` });
   return delay({ ok: true, value: role });
 }
 

@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { categories, roles as configRoles, portfolioSections, MAX_ROLES, type FieldDef, type FieldType, type PortfolioSectionDef, type ProfessionalRole, type ProfileCategory, type SectionLayout } from './config';
+import { categories, departments, roles as configRoles, portfolioSections, MAX_ROLES, type Department, type FieldDef, type FieldType, type PortfolioSectionDef, type ProfessionalRole, type ProfileCategory, type SectionLayout } from './config';
 import type { RoleSelection } from '../types';
 
-export { categories, portfolioSections, MAX_ROLES };
-export type { FieldDef, FieldType, PortfolioSectionDef, ProfessionalRole, ProfileCategory, SectionLayout };
+export { categories, departments, portfolioSections, MAX_ROLES };
+export type { Department, FieldDef, FieldType, PortfolioSectionDef, ProfessionalRole, ProfileCategory, SectionLayout };
 
 /**
  * The live role list: the configured roles plus any the super-admin added, with retired roles

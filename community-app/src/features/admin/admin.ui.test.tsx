@@ -65,12 +65,12 @@ describe('Super-admin tools UI', () => {
     useSession.setState({ accountId: 'admin' });
     const user = userEvent.setup();
     renderAt('/admin?tab=roles');
-    await user.type(await screen.findByLabelText('Role name'), 'Drone Operator');
+    await user.type(await screen.findByLabelText('Role name'), 'Armorer');
     await user.click(screen.getByRole('checkbox', { name: 'Demo reel' }));
     await user.click(screen.getByRole('button', { name: 'Add role' }));
-    expect(await screen.findByRole('status')).toHaveTextContent('Added Drone Operator');
-    expect(screen.getByText('Drone Operator', { selector: 'li span' })).toBeInTheDocument();
+    expect(await screen.findByRole('status')).toHaveTextContent('Added Armorer');
+    expect(screen.getByText('Armorer', { selector: 'li span' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Audit log' }));
-    expect(await screen.findByText('Added the role Drone Operator')).toBeInTheDocument();
+    expect(await screen.findByText('Added the role Armorer')).toBeInTheDocument();
   });
 });

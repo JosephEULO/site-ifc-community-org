@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { useId, useMemo, useState } from 'react';
-import { categories, getCategory, getRole, MAX_ROLES, roleLabelFor, roles } from '@/core/taxonomy';
+import { categories, departments, getCategory, getRole, MAX_ROLES, roleLabelFor, roles, type ProfessionalRole } from '@/core/taxonomy';
 import type { RoleSelection } from '@/core/types';
 import { Icon } from '@/design-system';
 import { moveSlot, orderedIds, placeRole, removeAt, setDisplayLabel } from './selection';
@@ -30,6 +30,17 @@ export function RoleSlotPicker({ value, onChange, error }: { value: RoleSelectio
     if (q) return active.filter((r) => [r.label, ...r.aliases].some((t) => t.toLowerCase().includes(q)));
     return active.filter((r) => r.categoryId === categoryId);
   }, [query, categoryId]);
+
+  // Browsing a category groups its roles by crew department; search results stay one flat list.
+  const groups = useMemo(() => {
+    if (query.trim()) return [{ id: 'results', label: null as string | null, roles: options }];
+    const grouped = departments
+      .map((d) => ({ id: d.id, label: d.label as string | null, roles: options.filter((r) => r.department === d.id) }))
+      .filter((g) => g.roles.length);
+    const rest = options.filter((r) => !r.department || !departments.some((d) => d.id === r.department));
+    if (!grouped.length) return [{ id: 'all', label: null, roles: rest }];
+    return rest.length ? [...grouped, { id: 'other', label: 'Other roles', roles: rest }] : grouped;
+  }, [options, query]);
 
   function commit(next: RoleSelection[], message: string) {
     onChange(next);
@@ -148,36 +159,46 @@ export function RoleSlotPicker({ value, onChange, error }: { value: RoleSelectio
               : `Choosing your ${slotLabels[ids.length]!.name.toLowerCase()}. Roles can come from any category.`}
         </p>
 
-        <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3" aria-label="Roles">
-          {options.map((role) => {
-            const chosen = ids.includes(role.id);
-            const disabled = chosen || (full && replacing === null);
-            const cat = getCategory(role.categoryId);
-            return (
-              <li key={role.id}>
-                <button
-                  type="button"
-                  disabled={disabled}
-                  onClick={() => pick(role.id)}
-                  className={clsx(
-                    'flex w-full items-center justify-between gap-3 border px-3 py-2.5 text-left text-sm transition',
-                    chosen ? 'border-tungsten/40 bg-tungsten-soft text-tungsten' : 'border-line hover:border-tungsten hover:text-tungsten',
-                    disabled && !chosen && 'cursor-not-allowed opacity-40 hover:border-line hover:text-inherit',
-                  )}
-                >
-                  <span>
-                    {role.label}
-                    {query && <span className="block text-[11px] text-muted">{cat?.label}</span>}
-                  </span>
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.14em]">{chosen ? 'Chosen' : 'Add'}</span>
-                </button>
-              </li>
-            );
-          })}
-          {options.length === 0 && <li className="text-sm text-muted">No roles match "{query}".</li>}
-        </ul>
+        <div role="group" aria-label="Roles" className="mt-3 flex flex-col gap-5">
+          {groups.map((group) => (
+            <div key={group.id}>
+              {group.label && <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">{group.label}</h3>}
+              <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3" aria-label={group.label ? `${group.label} roles` : undefined}>
+                {group.roles.map((role) => (
+                  <RoleOption key={role.id} role={role} chosen={ids.includes(role.id)} disabled={ids.includes(role.id) || (full && replacing === null)} showMeta={Boolean(query)} onPick={pick} />
+                ))}
+              </ul>
+            </div>
+          ))}
+          {options.length === 0 && <p className="text-sm text-muted">No roles match "{query}".</p>}
+        </div>
       </div>
     </div>
+  );
+}
+
+function RoleOption({ role, chosen, disabled, showMeta, onPick }: { role: ProfessionalRole; chosen: boolean; disabled: boolean; showMeta: boolean; onPick: (id: string) => void }) {
+  const cat = getCategory(role.categoryId);
+  const dept = departments.find((d) => d.id === role.department);
+  return (
+    <li>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => onPick(role.id)}
+        className={clsx(
+          'flex w-full items-center justify-between gap-3 border px-3 py-2.5 text-left text-sm transition',
+          chosen ? 'border-tungsten/40 bg-tungsten-soft text-tungsten' : 'border-line hover:border-tungsten hover:text-tungsten',
+          disabled && !chosen && 'cursor-not-allowed opacity-40 hover:border-line hover:text-inherit',
+        )}
+      >
+        <span>
+          {role.label}
+          {showMeta && <span className="block text-[11px] text-muted">{[cat?.label, dept?.label].filter(Boolean).join(' · ')}</span>}
+        </span>
+        <span className="text-[10px] font-semibold uppercase tracking-[0.14em]">{chosen ? 'Chosen' : 'Add'}</span>
+      </button>
+    </li>
   );
 }
 

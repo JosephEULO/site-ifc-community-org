@@ -27,7 +27,7 @@ describe('super-admin tools (data layer)', () => {
       expect((await setCommunityModule(v, 'events', false)).ok).toBe(false);
       expect((await setSpaceModule(v, 'space-crew', 'activity', false)).ok).toBe(false);
       expect((await updateSpaceSettings(v, 'space-crew', { name: 'Hacked' })).ok).toBe(false);
-      expect((await addRole(v, { label: 'Drone Operator', categoryId: 'filmmaker', aliases: '', portfolioSections: ['demo-reel'] })).ok).toBe(false);
+      expect((await addRole(v, { label: 'Armorer', categoryId: 'filmmaker', aliases: '', portfolioSections: ['demo-reel'] })).ok).toBe(false);
       expect((await setRoleRetired(v, 'gaffer', true)).ok).toBe(false);
     }
     // A forged admin role in the viewer object is ignored too.
@@ -98,11 +98,11 @@ describe('super-admin tools (data layer)', () => {
   });
 
   it('adds a role members can choose, and retires roles without taking them from holders', async () => {
-    const added = await addRole(admin(), { label: 'Drone Operator', categoryId: 'filmmaker', aliases: 'UAV pilot, aerial', portfolioSections: ['demo-reel', 'equipment'] });
+    const added = await addRole(admin(), { label: 'Armorer', categoryId: 'filmmaker', aliases: 'weapons master, prop weapons', portfolioSections: ['demo-reel', 'equipment'] });
     expect(added.ok).toBe(true);
-    expect(getRole('drone-operator')).toMatchObject({ label: 'Drone Operator', active: true, aliases: ['uav pilot', 'aerial'] });
-    expect(roleSelectionSchema.safeParse([{ roleId: 'drone-operator', rank: 1 }]).success).toBe(true);
-    expect((await addRole(admin(), { label: 'drone operator', categoryId: 'filmmaker', aliases: '', portfolioSections: ['demo-reel'] })).ok).toBe(false);
+    expect(getRole('armorer')).toMatchObject({ label: 'Armorer', active: true, aliases: ['weapons master', 'prop weapons'] });
+    expect(roleSelectionSchema.safeParse([{ roleId: 'armorer', rank: 1 }]).success).toBe(true);
+    expect((await addRole(admin(), { label: 'armorer', categoryId: 'filmmaker', aliases: '', portfolioSections: ['demo-reel'] })).ok).toBe(false);
     expect((await addRole(admin(), { label: 'Grip', categoryId: 'filmmaker', aliases: '', portfolioSections: [] })).ok).toBe(false);
 
     // Maya's primary role is retired: nobody new can choose it, but she keeps it and can still save.
