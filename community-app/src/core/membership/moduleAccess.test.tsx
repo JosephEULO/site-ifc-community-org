@@ -6,7 +6,7 @@ import { routes } from '@/app/router';
 import { buildViewer, moduleAccess, setModuleAccess } from '@/core/api/mockApi';
 import { adminStore } from '@/core/api/adminStore';
 import { useSession } from '@/core/auth/session';
-import { accessFor, describeRule } from './moduleAccess';
+import { accessFor, describeRule, type AccessRule } from './moduleAccess';
 
 const admin = buildViewer('m-joseph');
 
@@ -18,11 +18,11 @@ function renderAt(path: string) {
 describe('module access by tier', () => {
   it('follows the minimum tier or a pick of tiers, and the super-admin always has full use', () => {
     // m-maya is Talent, m-sam is Aspiring Storyteller, m-rosa is Filmmaker.
-    const min = { kind: 'min', tier: 'filmmaker', below: 'locked' } as const;
+    const min: AccessRule = { kind: 'min', tier: 'filmmaker', below: 'locked' };
     expect(accessFor(min, 'm-rosa', false)).toBe('full');
     expect(accessFor(min, 'm-maya', false)).toBe('locked');
     expect(accessFor(min, 'm-maya', true)).toBe('full');
-    const pick = { kind: 'pick', tiers: ['talent', 'studio'], below: 'view' } as const;
+    const pick: AccessRule = { kind: 'pick', tiers: ['talent', 'studio'], below: 'view' };
     expect(accessFor(pick, 'm-maya', false)).toBe('full');
     expect(accessFor(pick, 'm-rosa', false)).toBe('view');
     expect(accessFor(pick, null, false)).toBe('view');
