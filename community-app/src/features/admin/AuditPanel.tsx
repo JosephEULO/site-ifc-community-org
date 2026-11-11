@@ -26,7 +26,7 @@ export function AuditPanel({ limit, compact = false }: { limit?: number; compact
 
   return (
     <Card as="section" className="p-6">
-      <h2 className="font-display text-3xl">{compact ? 'Recent activity' : 'Audit log'}</h2>
+      <h2 className="font-display text-3xl">{compact ? 'Recent activity' : 'Audit Log'}</h2>
       <p className="mt-1 text-sm text-muted">Every Lab decision and every settings change, with who made it and when. Entries can't be edited or deleted.</p>
       {!compact && (
         <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter the log">
