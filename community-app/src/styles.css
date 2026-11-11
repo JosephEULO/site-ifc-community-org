@@ -32,6 +32,17 @@
   --ease-cine: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/*
+ * Unlayered on purpose: a host page (such as the preview frame) may set its own
+ * plain body background and colour, which would beat anything inside @layer.
+ */
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--color-ink);
+  color: var(--color-text);
+}
+
 @layer base {
   html {
     color-scheme: dark;
@@ -40,10 +51,6 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-  }
-  body {
-    min-height: 100dvh;
-    background: var(--color-ink);
   }
   h1, h2, h3 {
     text-wrap: balance;

@@ -80,14 +80,14 @@ export function AppShell() {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-dvh">
+    <div className="min-h-dvh bg-ink text-text">
       <a href="#main" className="sr-only z-[70] rounded-[var(--radius-card)] bg-tungsten px-4 py-2 text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content
       </a>
       <DemoBanner />
       <div className="mx-auto flex max-w-[1400px]">
         {/* Desktop sidebar */}
-        <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 border-r border-line px-4 py-6 lg:flex">
+        <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 border-r border-line bg-ink px-4 py-6 lg:flex">
           <Wordmark />
           <nav aria-label="Main" className="flex flex-col gap-1">
             {modules.map((m) => <NavItem key={m.id} module={m} />)}
