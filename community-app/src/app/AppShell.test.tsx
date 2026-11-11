@@ -22,6 +22,13 @@ describe('app shell', () => {
     expect(await screen.findByText(/prototype with mock data/i)).toBeInTheDocument();
   });
 
+  it('shows the Indie Film Collective logo as a home link', async () => {
+    renderAt('/');
+    const logos = await screen.findAllByRole('img', { name: 'Indie Film Collective' });
+    expect(logos.length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('link', { name: /indie film collective home/i }).length).toBeGreaterThan(0);
+  });
+
   it('hides Admin from non-admins and shows it to the super-admin', async () => {
     renderAt('/');
     await screen.findAllByRole('navigation', { name: 'Main' });

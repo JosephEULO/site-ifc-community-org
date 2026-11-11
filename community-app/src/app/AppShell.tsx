@@ -6,24 +6,29 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { useViewer } from '@/core/auth/useViewer';
 import { visibleModules, type FeatureModule } from '@/core/modules/registry';
 import { ButtonLink, Icon } from '@/design-system';
+import logoWhite from '@/assets/brand/ifc-logo-white.png';
 import { AccountSwitcher } from './AccountSwitcher';
 
-/** Wordmark in the indiefilmlab.org style: a film-perforation strip, then "IF" with a gold "C". */
-function Wordmark() {
+/**
+ * The Indie Film Collective logo (Joey's own artwork). The white version is
+ * rendered from the black master file so the edges stay clean on dark grounds.
+ */
+function Wordmark({ size = 'sidebar' }: { size?: 'sidebar' | 'header' }) {
   return (
-    <Link to="/" className="group flex items-center gap-3" aria-label="Indie Film Collective home">
-      <span aria-hidden className="flex items-center gap-1.5">
-        <span className="flex h-7 flex-col justify-between py-0.5">
-          {[0, 1, 2, 3].map((i) => <span key={i} className="block h-[3px] w-[3px] bg-text" />)}
-        </span>
-        <span className="font-display text-[30px] leading-none tracking-tight text-text">
-          IF<span className="text-tungsten">C</span>
-        </span>
-      </span>
-      <span className="leading-tight">
-        <span className="block text-[12px] font-semibold uppercase tracking-[0.18em] text-text">Indie Film Collective</span>
-        <span className="block text-[10px] uppercase tracking-[0.2em] text-muted">Lights. Camera. Community.</span>
-      </span>
+    <Link to="/" aria-label="Indie Film Collective home" className="group flex flex-col items-start gap-2">
+      <img
+        src={logoWhite}
+        alt="Indie Film Collective"
+        width={900}
+        height={264}
+        className={clsx(
+          'block h-auto transition-opacity duration-200 group-hover:opacity-85',
+          size === 'sidebar' ? 'w-[188px]' : 'w-[118px] sm:w-[136px]',
+        )}
+      />
+      {size === 'sidebar' && (
+        <span aria-hidden className="block text-[10px] uppercase tracking-[0.2em] text-muted">Lights. Camera. Community.</span>
+      )}
     </Link>
   );
 }
@@ -99,7 +104,7 @@ export function AppShell() {
 
         <div className="min-w-0 flex-1">
           <header className="sticky top-0 z-40 flex items-center justify-between gap-4 border-b border-line bg-ink/85 px-4 py-3 backdrop-blur-md sm:px-6">
-            <div className="lg:hidden"><Wordmark /></div>
+            <div className="lg:hidden"><Wordmark size="header" /></div>
             <div className="hidden lg:block" />
             <div className="flex items-center gap-3">
               {!viewer.member && <ButtonLink to="/join" className="hidden px-4 py-2.5 sm:inline-flex">Join free</ButtonLink>}
