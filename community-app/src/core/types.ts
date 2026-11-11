@@ -52,6 +52,8 @@ export interface Member {
   portfolio: Record<string, PortfolioEntry[]>;
   /** Fictional demo person (everyone except the founder). */
   fictional: boolean;
+  /** When the member last changed their handle (once every 30 days). */
+  handleChangedAt?: string;
 }
 
 export type SpaceVisibility = 'public' | 'members' | 'private' | 'application';

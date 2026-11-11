@@ -146,7 +146,7 @@ export function RoleSlotPicker({ value, onChange, error }: { value: RoleSelectio
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search all roles"
-              className="w-full border border-line bg-surface-2 py-2.5 pl-9 pr-3 text-sm placeholder:text-muted/70 focus:border-tungsten focus:outline-none"
+              className="w-full border border-line bg-surface-2 py-2.5 pl-9 pr-3 text-sm placeholder:text-muted focus:border-tungsten focus:outline-none"
             />
           </label>
         </div>

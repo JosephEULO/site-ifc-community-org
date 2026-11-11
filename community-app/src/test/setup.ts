@@ -7,6 +7,7 @@ import { applicationStore } from '@/core/api/applicationStore';
 import { adminStore } from '@/core/api/adminStore';
 import { mockUploadSettings } from '@/features/media/uploadAdapter';
 import { useSession } from '@/core/auth/session';
+import { useSettingsStore } from '@/core/settings/settingsStore';
 
 // jsdom does not implement scrolling.
 window.scrollTo = () => {};
@@ -19,6 +20,8 @@ URL.revokeObjectURL = () => {};
 beforeEach(() => {
   try { window.localStorage.clear(); } catch { /* ignore */ }
   store.reset();
+  useSettingsStore.getState().reset();
+  delete document.documentElement.dataset.theme;
   postStore.reset();
   membershipStore.reset();
   applicationStore.reset();

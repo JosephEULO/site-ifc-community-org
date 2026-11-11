@@ -1,0 +1,78 @@
+/**
+ * DEMO SETTINGS STORE: each member's personal settings, saved in this browser only.
+ * Phase 2 moves these to the member's account in the database (one row per member).
+ */
+import { create } from 'zustand';
+import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
+
+export type ThemeChoice = 'dark' | 'light' | 'system';
+export type Audience = 'everyone' | 'shared' | 'nobody';
+
+export interface MemberSettings {
+  theme: ThemeChoice;
+  notifications: {
+    mentions: boolean;
+    comments: boolean;
+    events: boolean;
+    spaceActivity: boolean;
+    /** Email summary of what you missed. */
+    digest: 'daily' | 'weekly' | 'off';
+  };
+  privacy: {
+    profileVisibleTo: 'everyone' | 'members';
+    whoCanTag: Audience;
+    whoCanMessage: Audience;
+    showLocation: boolean;
+  };
+}
+
+export const DEFAULT_SETTINGS: MemberSettings = {
+  theme: 'dark',
+  notifications: { mentions: true, comments: true, events: true, spaceActivity: false, digest: 'weekly' },
+  privacy: { profileVisibleTo: 'members', whoCanTag: 'everyone', whoCanMessage: 'shared', showLocation: true },
+};
+
+/** Settings for people who aren't signed in (theme only). */
+export const VISITOR_KEY = 'visitor';
+
+const safeStorage: StateStorage = {
+  getItem: (name) => { try { return window.localStorage.getItem(name); } catch { return null; } },
+  setItem: (name, value) => { try { window.localStorage.setItem(name, value); } catch { /* ignore */ } },
+  removeItem: (name) => { try { window.localStorage.removeItem(name); } catch { /* ignore */ } },
+};
+
+interface SettingsState {
+  byMember: Record<string, MemberSettings>;
+  update: (memberKey: string, patch: (current: MemberSettings) => MemberSettings) => void;
+  reset: () => void;
+}
+
+export const useSettingsStore = create<SettingsState>()(
+  persist(
+    (set) => ({
+      byMember: {},
+      update: (memberKey, patch) => set((st) => ({ byMember: { ...st.byMember, [memberKey]: patch(settingsFor(st.byMember, memberKey)) } })),
+      reset: () => set({ byMember: {} }),
+    }),
+    { name: 'ifc-demo-settings-v1', storage: createJSONStorage(() => safeStorage) },
+  ),
+);
+
+export function settingsFor(byMember: Record<string, MemberSettings>, memberKey: string): MemberSettings {
+  const saved = byMember[memberKey];
+  if (!saved) return DEFAULT_SETTINGS;
+  return {
+    theme: saved.theme ?? DEFAULT_SETTINGS.theme,
+    notifications: { ...DEFAULT_SETTINGS.notifications, ...saved.notifications },
+    privacy: { ...DEFAULT_SETTINGS.privacy, ...saved.privacy },
+  };
+}
+
+/** The key settings are saved under: the member's id, or "visitor". */
+export const settingsKey = (memberId: string | null | undefined) => memberId ?? VISITOR_KEY;
+
+/** Turns a theme choice into the theme to show, following the device for "system". */
+export function resolveTheme(choice: ThemeChoice, deviceDark: boolean): 'dark' | 'light' {
+  if (choice === 'system') return deviceDark ? 'dark' : 'light';
+  return choice;
+}

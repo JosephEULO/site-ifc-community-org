@@ -7,6 +7,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { activeModuleId, visibleModules, type FeatureModule } from '@/core/modules/registry';
 import { ButtonLink, Icon, IfcLogo, Skeleton } from '@/design-system';
 import { AccountSwitcher } from './AccountSwitcher';
+import { ThemeController, useTheme } from '@/core/settings/useTheme';
 
 const SITE_NAME = 'Indie Film Collective';
 
@@ -47,9 +48,11 @@ function PageLoading() {
 
 /** The Indie Film Collective logo (Joey's own artwork), linking home. Its tagline is part of the artwork. */
 function Wordmark({ size = 'sidebar' }: { size?: 'sidebar' | 'header' }) {
+  const { theme } = useTheme();
   return (
     <Link to="/" aria-label="Indie Film Collective home" className="group block">
       <IfcLogo
+        onLight={theme === 'light'}
         className={clsx(
           'block h-auto transition-opacity duration-200 group-hover:opacity-90',
           size === 'sidebar' ? 'w-full max-w-[224px]' : 'w-[160px] sm:w-[176px]',
@@ -113,6 +116,7 @@ export function AppShell() {
 
   return (
     <div className="min-h-dvh bg-ink text-text">
+      <ThemeController />
       <a href="#main" className="sr-only z-[70] rounded-[var(--radius-card)] bg-tungsten px-4 py-2 text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content
       </a>

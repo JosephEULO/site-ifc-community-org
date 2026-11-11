@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import type { ProfileBasics } from '@/core/profile/schema';
 
-const inputClass = 'w-full border border-line bg-surface-2 px-3 py-3 text-sm placeholder:text-muted/70 focus:border-tungsten focus:outline-none aria-[invalid=true]:border-danger';
+const inputClass = 'w-full border border-line bg-surface-2 px-3 py-3 text-sm placeholder:text-muted focus:border-tungsten focus:outline-none aria-[invalid=true]:border-danger';
 
 function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string; children: (props: { id: string; describedBy?: string }) => React.ReactNode }) {
   const id = useId();

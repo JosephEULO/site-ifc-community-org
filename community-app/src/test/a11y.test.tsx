@@ -6,6 +6,8 @@ import axe from 'axe-core';
 import { describe, expect, it } from 'vitest';
 import { routes } from '@/app/router';
 import { useSession } from '@/core/auth/session';
+import { useSettingsStore } from '@/core/settings/settingsStore';
+import { currentAccount } from '@/core/auth/session';
 
 /**
  * Automated accessibility check (axe-core, WCAG 2.2 A/AA rules) on every screen, as each kind of account.
@@ -18,10 +20,16 @@ const SCREENS: [string, string][] = [
   ['/events', 'member'], ['/projects', 'member'], ['/talent', 'member'], ['/messages', 'member'],
   ['/admin', 'admin'], ['/admin?tab=modules', 'admin'], ['/admin?tab=spaces', 'admin'], ['/admin?tab=roles', 'admin'],
   ['/admin?tab=audit', 'admin'], ['/admin', 'member'], ['/nowhere', 'member'],
+  ['/settings', 'member'], ['/settings', 'visitor'],
 ];
 
-async function violations(path: string, accountId: string, act?: (user: ReturnType<typeof userEvent.setup>) => Promise<void>) {
+/** Screens checked again in the light theme. */
+const LIGHT_SCREENS: [string, string][] = [['/', 'member'], ['/lab', 'applicant'], ['/members', 'member'], ['/settings', 'member'], ['/admin', 'admin'], ['/spaces/lounge', 'member']];
+
+async function violations(path: string, accountId: string, act?: (user: ReturnType<typeof userEvent.setup>) => Promise<void>, theme: 'dark' | 'light' = 'dark') {
   useSession.setState({ accountId });
+  const memberKey = currentAccount(accountId).memberId ?? 'visitor';
+  useSettingsStore.getState().update(memberKey, (st) => ({ ...st, theme }));
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   const { unmount } = render(<QueryClientProvider client={new QueryClient()}><RouterProvider router={router} /></QueryClientProvider>);
   await screen.findAllByRole('heading', { level: 1 });
@@ -41,6 +49,14 @@ describe('accessibility (axe-core)', () => {
   for (const [path, account] of SCREENS) {
     it(`${path} as ${account} has no violations`, async () => {
       expect(await violations(path, account)).toEqual([]);
+    }, 15000);
+  }
+
+  for (const [path, account] of LIGHT_SCREENS) {
+    it(`${path} as ${account} in the light theme has no violations`, async () => {
+      expect(await violations(path, account, async () => {
+        expect(document.documentElement.dataset.theme).toBe('light');
+      }, 'light')).toEqual([]);
     }, 15000);
   }
 

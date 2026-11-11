@@ -33,6 +33,49 @@
 }
 
 /*
+ * Light theme (Joey, 2026-11-11). The same token names with light values, so components need
+ * no changes. Every text colour passes WCAG AA on every light background (see contrast.test.ts).
+ * [data-theme="dark"] restores the dark values inside a light page, used for media frames.
+ */
+[data-theme='light'] {
+  color-scheme: light;
+  --color-ink: #f7f5f0;          /* warm off-white page */
+  --color-surface: #ffffff;      /* cards */
+  --color-surface-2: #efebe3;    /* inputs, raised elements */
+  --color-line: #d9d3c8;
+  --color-text: #17161b;
+  --color-muted: #57555c;
+  --color-tungsten: #7f5d12;     /* darker gold, readable on white */
+  --color-tungsten-soft: #f3e9d0;
+  --color-projector: #755510;
+  --color-projector-soft: #f1ead8;
+  --color-danger: #b3261e;
+  --color-success: #2e6b30;
+  --color-cat-actor: #9c3f22;
+  --color-cat-artist: #5a4ba3;
+  --color-cat-filmmaker: #7f5d12;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-ink: #0b0b0d;
+  --color-surface: #121215;
+  --color-surface-2: #1d1d21;
+  --color-line: #2a2a30;
+  --color-text: #f2f1ee;
+  --color-muted: #b0b0b4;
+  --color-tungsten: #c8a14a;
+  --color-tungsten-soft: #2a2416;
+  --color-projector: #e0c47e;
+  --color-projector-soft: #262014;
+  --color-danger: #f08a7e;
+  --color-success: #9fcf9a;
+  --color-cat-actor: #df9a7f;
+  --color-cat-artist: #b7aee3;
+  --color-cat-filmmaker: #c8a14a;
+}
+
+/*
  * Unlayered on purpose: a host page (such as the preview frame) may set its own
  * plain body background and colour, which would beat anything inside @layer.
  */

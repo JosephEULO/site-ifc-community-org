@@ -13,7 +13,8 @@ export function Still({ still, className, children, decorative = false }: {
   decorative?: boolean;
 }) {
   return (
-    <div className={clsx('relative overflow-hidden', className)}>
+    // Media frames stay dark in the light theme, so text laid over a still keeps its contrast.
+    <div data-theme="dark" className={clsx('relative overflow-hidden text-text', className)}>
       <div
         role={decorative ? undefined : 'img'}
         aria-label={decorative ? undefined : still.alt}

@@ -17,6 +17,7 @@ const ProfileEditorPage = lazy(() => import('@/features/profiles/editor/ProfileE
 const JoinPage = lazy(() => import('@/features/profiles/onboarding/JoinPage').then((m) => ({ default: m.JoinPage })));
 const EventsPage = lazy(() => import('@/features/events/EventsPage').then((m) => ({ default: m.EventsPage })));
 const ProjectsPage = lazy(() => import('@/features/projects/ProjectsPage').then((m) => ({ default: m.ProjectsPage })));
+const SettingsPage = lazy(() => import('@/features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 const AdminPage = lazy(() => import('@/features/admin/AdminPage').then((m) => ({ default: m.AdminPage })));
 
 export const routes: RouteObject[] = [
@@ -37,6 +38,7 @@ export const routes: RouteObject[] = [
       { path: 'projects', element: <ModuleGate id="projects" label="Projects & Challenges"><ProjectsPage /></ModuleGate> },
       { path: 'talent', element: <ModuleGate id="talent" label="Talent Pool"><ComingSoon title="Talent Pool" body="Opt-in actor and crew profiles with availability and skill filters." /></ModuleGate> },
       { path: 'messages', element: <ModuleGate id="messages" label="Messages"><ComingSoon title="Messages" body="Direct messages with privacy controls and notifications." /></ModuleGate> },
+      { path: 'settings', element: <SettingsPage /> },
       { path: 'admin', element: <AdminPage /> },
       { path: '*', element: <NotFound /> },
     ],

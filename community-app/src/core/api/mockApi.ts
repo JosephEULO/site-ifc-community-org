@@ -14,6 +14,7 @@ import { MAX_COMMENT_CHARS, validatePostContent } from '../profile/postSchema';
 import { canDiscoverSpace, canParticipateInSpace, canReadPost, isSuperAdmin } from '../permissions';
 import { categories, departments, getRole, isConfiguredRole, portfolioSections, rankedRoles, roleSearchTerms, roles as liveRoles, type ProfessionalRole } from '../taxonomy';
 import { validateProfileWrite, type ProfileWrite, type WriteResult } from '../profile/schema';
+import { handleFormatError, nextHandleChange } from '../profile/handles';
 import type { ApplicationAction, ApplicationStatus, Comment, LabAnswers, LabApplication, SpaceVisibility, CommunityEvent, Member, Post, PostMedia, PostVisibility, ProjectPreview, ReactionKey, Space, Viewer } from '../types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 180;
@@ -147,7 +148,9 @@ export function updateProfile(claimed: Viewer, memberId: string, input: ProfileW
   const errors = validateProfileWrite(input, existing.roles.map((r) => r.roleId));
   const handleTaken = store.all().some((m) => m.handle === input.handle && m.id !== memberId);
   if (handleTaken) errors.push('That handle is taken.');
-  if (errors.length) return delay({ ok: false, errors });
+  const handleChanged = input.handle.trim() !== existing.handle;
+  if (handleChanged) errors.push(...handleChangeErrors(viewer, existing, input.handle.trim()));
+  if (errors.length) return delay({ ok: false, errors: [...new Set(errors)] });
   // Portfolio entries for dropped roles are kept (hidden), so merge rather than replace.
   const updated: Member = {
     ...existing,
@@ -159,7 +162,36 @@ export function updateProfile(claimed: Viewer, memberId: string, input: ProfileW
     openToCollaborate: input.openToCollaborate,
     roles: [...input.roles].sort((a, b) => a.rank - b.rank),
     portfolio: { ...existing.portfolio, ...input.portfolio },
+    handleChangedAt: handleChanged ? new Date().toISOString() : existing.handleChangedAt,
   };
+  store.upsert(updated);
+  return delay({ ok: true, value: updated });
+}
+
+/** Reserved words and the 30-day limit. The Super-admin can change any handle at any time. */
+function handleChangeErrors(viewer: Viewer, member: Member, handle: string): string[] {
+  const errors: string[] = [];
+  const format = handleFormatError(handle);
+  if (format) errors.push(format);
+  if (!isSuperAdmin(viewer)) {
+    const next = nextHandleChange(member.handleChangedAt);
+    if (next) errors.push(`You can change your handle again on ${next.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}.`);
+  }
+  return errors;
+}
+
+/** Change only the handle (Settings page). Same rules as a full profile save. */
+export function changeHandle(claimed: Viewer, memberId: string, handle: string): Promise<WriteResult<Member>> {
+  const viewer = trusted(claimed);
+  const existing = store.byId(memberId);
+  if (!existing) return delay({ ok: false, errors: ['Profile not found.'] });
+  if (!viewer.member || (viewer.member.id !== memberId && !isSuperAdmin(viewer))) return delay({ ok: false, errors: ['You can only change your own handle.'] });
+  const next = handle.trim().replace(/^@/, '');
+  if (next === existing.handle) return delay({ ok: false, errors: ['That is already your handle.'] });
+  const errors = handleChangeErrors(viewer, existing, next);
+  if (store.all().some((m) => m.handle === next && m.id !== memberId)) errors.push('That handle is taken.');
+  if (errors.length) return delay({ ok: false, errors });
+  const updated: Member = { ...existing, handle: next, handleChangedAt: new Date().toISOString() };
   store.upsert(updated);
   return delay({ ok: true, value: updated });
 }

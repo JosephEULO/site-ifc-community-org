@@ -39,7 +39,7 @@ export function MembersPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Try “cinematographer”, “voice” or “Philadelphia”"
-            className="w-full border border-line bg-surface py-3.5 pl-11 pr-4 text-sm placeholder:text-muted/70 focus:border-tungsten focus:outline-none"
+            className="w-full border border-line bg-surface py-3.5 pl-11 pr-4 text-sm placeholder:text-muted focus:border-tungsten focus:outline-none"
           />
         </label>
         <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-2">

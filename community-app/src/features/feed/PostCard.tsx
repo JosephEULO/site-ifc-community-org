@@ -140,7 +140,7 @@ export function PostCard({ item }: { item: FeedItem }) {
                     maxLength={MAX_COMMENT_CHARS}
                     onChange={(e) => setDraft(e.target.value)}
                     placeholder="Add respectful, useful feedback…"
-                    className="w-full border border-line bg-surface-2 px-3 py-2 text-sm placeholder:text-muted/70 focus:border-tungsten focus:outline-none"
+                    className="w-full border border-line bg-surface-2 px-3 py-2 text-sm placeholder:text-muted focus:border-tungsten focus:outline-none"
                   />
                   {commentError && <p role="alert" className="mt-1 text-xs text-danger">{commentError}</p>}
                 </div>

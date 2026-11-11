@@ -13,7 +13,7 @@ import { inspectVideo } from './videoFrame';
 
 const STAGES = ['Development', 'Pre-production', 'Production', 'Post-production', 'Picture lock', 'Festival run', 'Released'];
 const placeholder = (alt: string): MockStill => ({ from: '#4a3a1c', to: '#0b0b0d', alt });
-const fieldClass = 'w-full border border-line bg-surface-2 px-3 py-2.5 text-sm placeholder:text-muted/70 focus:border-tungsten focus:outline-none';
+const fieldClass = 'w-full border border-line bg-surface-2 px-3 py-2.5 text-sm placeholder:text-muted focus:border-tungsten focus:outline-none';
 
 export function ComposerDialog({ open, onOpenChange, defaultAudience }: { open: boolean; onOpenChange: (open: boolean) => void; defaultAudience?: string }) {
   return (
@@ -128,7 +128,7 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
               maxLength={MAX_POST_CHARS}
               onChange={(e) => setBody(e.target.value)}
               placeholder="What are you working on? Share a clip, a still or an update…"
-              className="w-full resize-y border-0 bg-transparent text-lg leading-relaxed placeholder:text-muted/70 focus:outline-none"
+              className="w-full resize-y border-0 bg-transparent text-lg leading-relaxed placeholder:text-muted focus:outline-none"
             />
             <p className="text-right text-[11px] text-muted">{body.length} / {MAX_POST_CHARS}</p>
           </div>

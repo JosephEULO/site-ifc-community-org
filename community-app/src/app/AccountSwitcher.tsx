@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { demoAccounts } from '@/core/auth/demoAccounts';
 import { joinedAccount, useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
+import { Link } from 'react-router';
 import { Avatar, Icon } from '@/design-system';
 
 /** DEMO ONLY: switch between test accounts to see what each role can access. */
@@ -49,6 +50,12 @@ export function AccountSwitcher() {
               </Dropdown.RadioItem>
             ))}
           </Dropdown.RadioGroup>
+          <Dropdown.Separator className="my-2 h-px bg-line" />
+          <Dropdown.Item asChild>
+            <Link to="/settings" className="flex items-center gap-2 rounded-[var(--radius-card)] px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface">
+              <Icon name="gear" className="size-4 text-tungsten" />Settings
+            </Link>
+          </Dropdown.Item>
         </Dropdown.Content>
       </Dropdown.Portal>
     </Dropdown.Root>

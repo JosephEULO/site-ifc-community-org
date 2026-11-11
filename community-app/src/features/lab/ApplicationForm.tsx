@@ -7,7 +7,7 @@ import {
 import type { LabAnswers } from '@/core/types';
 import { Button, MockBadge } from '@/design-system';
 
-const inputClass = 'w-full border border-line bg-surface-2 px-3 py-3 text-sm leading-relaxed placeholder:text-muted/70 focus:border-tungsten focus:outline-none aria-[invalid=true]:border-danger';
+const inputClass = 'w-full border border-line bg-surface-2 px-3 py-3 text-sm leading-relaxed placeholder:text-muted focus:border-tungsten focus:outline-none aria-[invalid=true]:border-danger';
 
 function Question({ q, answers, set, error, showErrors }: {
   q: LabQuestion;
@@ -23,7 +23,7 @@ function Question({ q, answers, set, error, showErrors }: {
   const label = (
     <>
       {q.label}
-      {!q.required && <span className="ml-2 normal-case tracking-normal text-muted/70">optional</span>}
+      {!q.required && <span className="ml-2 normal-case tracking-normal text-muted">optional</span>}
     </>
   );
   const help = (q.hint || err) && <p id={hintId} className={err ? 'mt-1.5 text-xs text-danger' : 'mt-1.5 text-xs text-muted'}>{err ?? q.hint}</p>;
@@ -37,7 +37,7 @@ function Question({ q, answers, set, error, showErrors }: {
           <textarea id={id} rows={5} aria-describedby={describedBy} aria-invalid={Boolean(err)} value={value} maxLength={LONG_MAX} onChange={(e) => set(q.id, e.target.value as never)} className={inputClass} />
           <div className="flex items-start justify-between gap-4">
             {help ?? <span />}
-            <span className="mt-1.5 shrink-0 text-xs tabular-nums text-muted/70" aria-hidden>{value.trim().length}/{LONG_MAX}</span>
+            <span className="mt-1.5 shrink-0 text-xs tabular-nums text-muted" aria-hidden>{value.trim().length}/{LONG_MAX}</span>
           </div>
         </div>
       );
