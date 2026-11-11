@@ -80,7 +80,7 @@ export function LabPage() {
         <div className="absolute inset-0 flex flex-col justify-end gap-4 p-6 sm:p-10">
           <p className="label-caps text-tungsten">A Space inside the Indie Film Collective</p>
           <h1 className="font-display text-5xl leading-[1.02] sm:text-7xl">Indie Film <em className="text-tungsten">Lab</em></h1>
-          <p className="max-w-xl text-text/85">An open workshop for independent filmmakers: craft, psychology, and the business of making things without waiting for permission. Shoot with what you got, alongside people who will help you make it better.</p>
+          <p className="max-w-xl text-text/85">An open workshop for independent storytellers: craft, psychology, and the business of making things without waiting for permission. Shoot with what you got, alongside people who will help you make it better.</p>
           <StatusPanel status={viewer.labApplication} signedIn={Boolean(viewer.member)} />
         </div>
       </Still>

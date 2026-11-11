@@ -130,7 +130,7 @@ export function AppShell() {
             {modules.map((m) => <NavItem key={m.id} module={m} />)}
           </nav>
           <p className="mt-auto px-3 text-xs leading-relaxed text-muted">
-            Phase 1 prototype. A place where independent filmmakers belong, collaborate, learn and share.
+            Phase 1 prototype. A place where independent storytellers belong, collaborate, learn and share.
           </p>
         </aside>
 
