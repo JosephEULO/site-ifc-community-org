@@ -13,9 +13,10 @@ import { ALLOW_REAPPLY_AFTER_DECLINE, MAX_REVIEW_NOTE, normalizeLabAnswers, vali
 import { MAX_COMMENT_CHARS, validatePostContent } from '../profile/postSchema';
 import { canDiscoverSpace, canEditMemberImages, canManageEvent, canManageSpace, canParticipateInSpace, canReadPost, isSuperAdmin } from '../permissions';
 import { eventStore } from './eventStore';
-import { categories, departments, getRole, isConfiguredRole, portfolioSections, rankedRoles, roleSearchTerms, roles as liveRoles, type ProfessionalRole } from '../taxonomy';
+import { categories, departments, getRole, isConfiguredRole, portfolioSections, rankedRoles, roleSearchTerms, roleSelectionSchema, roles as liveRoles, type ProfessionalRole } from '../taxonomy';
 import { validateProfileWrite, type ProfileWrite, type WriteResult } from '../profile/schema';
-import { handleFormatError, nextHandleChange } from '../profile/handles';
+import { handleFormatError, handleFromName, nextFreeHandle, nextHandleChange } from '../profile/handles';
+import { assignTier, isTierId, tierFor, type Tier } from '../membership/tiers';
 import { settingsFor, useSettingsStore } from '../settings/settingsStore';
 import { normalizeRichText, richTextLength } from '../richtext';
 import { LOUNGE_SPACE_ID } from './seed';
@@ -909,4 +910,172 @@ export function eventFallback(event: Pick<CommunityEvent, 'kind' | 'title'>): Mo
 /** A Space's settings by id (no access check: used for permission decisions, not for showing content). */
 export function getSpaceById(id: string): Space | undefined {
   return spaceStore.byId(id);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Super-admin: create Spaces and events, add members. Every one is checked here (not just in
+// the form) and written to the audit log.
+
+const SUPER_ADMIN_ONLY = 'Only the community super-admin can do that.';
+
+function slugify(text: string): string {
+  return text.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'space';
+}
+
+export interface NewSpaceInput {
+  name: string;
+  tagline: string;
+  description: string;
+  visibility: Exclude<SpaceVisibility, 'application'>;
+  moderatorIds: string[];
+  modules: Partial<Record<SpaceModuleId, boolean>>;
+}
+
+export function createSpace(claimed: Viewer, input: NewSpaceInput): Promise<WriteResult<Space>> {
+  const viewer = trusted(claimed);
+  if (!isSuperAdmin(viewer)) return delay({ ok: false, errors: [SUPER_ADMIN_ONLY] });
+  const errors: string[] = [];
+  const name = input.name.trim();
+  const tagline = input.tagline.trim();
+  const description = normalizeRichText(input.description);
+  if (name.length < 3 || name.length > 60) errors.push('Space names need 3 to 60 characters.');
+  if (spaceStore.all().some((s) => s.name.toLowerCase() === name.toLowerCase())) errors.push('A Space with that name already exists.');
+  if (tagline.length < 5 || tagline.length > 120) errors.push('Taglines need 5 to 120 characters.');
+  const descLength = richTextLength(description);
+  if (descLength < 10 || descLength > 600 || description.length > 1800) errors.push('Descriptions need 10 to 600 characters.');
+  if (!(['public', 'members', 'private'] as const).includes(input.visibility)) errors.push('Choose who can join.');
+  const moderatorIds = [...new Set(input.moderatorIds)];
+  if (moderatorIds.some((id) => !store.byId(id))) errors.push('Choose moderators from the member list.');
+  if (errors.length) return delay({ ok: false, errors });
+  let slug = slugify(name);
+  for (let n = 2; spaceStore.bySlug(slug) || slug === 'lab'; n++) slug = `${slugify(name).slice(0, 36)}-${n}`;
+  const [from, to] = palette[spaceStore.all().length % palette.length]!;
+  const space: Space = {
+    id: `space-new-${Date.now().toString(36)}`,
+    slug, name, tagline, description,
+    visibility: input.visibility,
+    cover: { from, to, alt: name, angle: 150 },
+    memberCount: 0,
+    accent: 'tungsten',
+    moderatorIds,
+  };
+  adminStore.addSpace(space);
+  for (const m of SPACE_MODULES) if (input.modules[m.id] === false) adminStore.setSpaceModule(space.id, m.id, false);
+  for (const id of moderatorIds) membershipStore.add(id, space.id);
+  adminStore.log({ actorId: viewer.member!.id, area: 'space', summary: `Created the Space ${name}`, detail: visibilityWord(input.visibility) });
+  return delay({ ok: true, value: spaceStore.byId(space.id)! });
+}
+
+function visibilityWord(v: SpaceVisibility): string {
+  return v === 'public' ? 'Open to everyone' : v === 'members' ? 'Members only' : v === 'private' ? 'Private' : 'Application only';
+}
+
+export const EVENT_KINDS: CommunityEvent['kind'][] = ['Workshop', 'Screening', 'Meetup', 'Rough Cuts'];
+
+export interface NewEventInput {
+  title: string;
+  kind: CommunityEvent['kind'];
+  /** ISO date-time. */
+  startsAt: string;
+  location: string;
+  spaceId?: string;
+  summary: string;
+  description?: string;
+}
+
+export function createEvent(claimed: Viewer, input: NewEventInput): Promise<WriteResult<CommunityEvent>> {
+  const viewer = trusted(claimed);
+  if (!isSuperAdmin(viewer)) return delay({ ok: false, errors: [SUPER_ADMIN_ONLY] });
+  const errors: string[] = [];
+  const title = input.title.trim();
+  const location = input.location.trim();
+  const summary = input.summary.trim();
+  const description = input.description ? normalizeRichText(input.description) : '';
+  if (title.length < 3 || title.length > 100) errors.push('Event titles need 3 to 100 characters.');
+  if (!EVENT_KINDS.includes(input.kind)) errors.push('Choose what kind of event it is.');
+  const when = new Date(input.startsAt);
+  if (!input.startsAt || Number.isNaN(when.getTime())) errors.push('Choose a date and start time.');
+  if (location.length < 2 || location.length > 100) errors.push('Add where it happens (or “Online”).');
+  if (summary.length < 10 || summary.length > 200) errors.push('Summaries need 10 to 200 characters.');
+  if (richTextLength(description) > 2000 || description.length > 6000) errors.push('Keep the description under 2,000 characters.');
+  if (input.spaceId && !spaceStore.byId(input.spaceId)) errors.push('Choose a Space from the list.');
+  if (errors.length) return delay({ ok: false, errors });
+  const event: CommunityEvent = {
+    id: `e-new-${Date.now().toString(36)}`,
+    title, kind: input.kind, startsAt: when.toISOString(), location, summary,
+    ...(input.spaceId ? { spaceId: input.spaceId } : {}),
+    ...(description ? { description } : {}),
+    createdBy: viewer.member!.id,
+  };
+  eventStore.upsert(event);
+  adminStore.log({ actorId: viewer.member!.id, area: 'event', summary: `Created the event ${title}`, detail: event.spaceId ? `In ${spaceStore.byId(event.spaceId)?.name}` : 'Collective-wide' });
+  return delay({ ok: true, value: event });
+}
+
+export interface NewMemberInput {
+  displayName: string;
+  email: string;
+  /** Leave empty to make one from the name, like @josepheulo. */
+  handle?: string;
+  location?: string;
+  primaryRoleId: string;
+  otherRoleIds: string[];
+  tierId: string;
+  /** Spaces to add them to. The Lounge is automatic; Indie Film Lab is never allowed here. */
+  spaceIds: string[];
+}
+
+export function addMember(claimed: Viewer, input: NewMemberInput): Promise<WriteResult<Member>> {
+  const viewer = trusted(claimed);
+  if (!isSuperAdmin(viewer)) return delay({ ok: false, errors: [SUPER_ADMIN_ONLY] });
+  const errors: string[] = [];
+  const displayName = input.displayName.trim().replace(/\s+/g, ' ');
+  const email = input.email.trim().toLowerCase();
+  if (displayName.length < 2 || displayName.length > 60) errors.push('Add their name (2 to 60 characters).');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) errors.push('Add a valid email address for their invite.');
+  if (adminStore.invites().some((i) => i.email === email)) errors.push('Someone has already been invited with that email.');
+  const parts = displayName.split(' ');
+  const handle = input.handle?.trim()
+    ? input.handle.trim().toLowerCase()
+    : nextFreeHandle(handleFromName(parts[0] ?? '', parts.slice(1).join('')), (h) => store.all().some((m) => m.handle === h));
+  const handleProblem = handleFormatError(handle);
+  if (handleProblem) errors.push(handleProblem);
+  if (store.all().some((m) => m.handle === handle)) errors.push('That handle is taken.');
+  const roleIds = [input.primaryRoleId, ...input.otherRoleIds.filter((id) => id && id !== input.primaryRoleId)].slice(0, 3);
+  const roles = roleIds.map((roleId, i) => ({ roleId, rank: (i + 1) as 1 | 2 | 3 }));
+  const roleCheck = roleSelectionSchema.safeParse(roles);
+  if (!input.primaryRoleId) errors.push('Choose their primary role.');
+  else if (!roleCheck.success) errors.push(roleCheck.error.issues[0]?.message ?? 'Check their roles.');
+  if (!isTierId(input.tierId)) errors.push('Choose a tier.');
+  const spaceIds = [...new Set(input.spaceIds)].filter((id) => id !== LOUNGE_SPACE_ID);
+  if (spaceIds.includes(seed.LAB_SPACE_ID)) errors.push('Indie Film Lab access only comes from an approved application.');
+  if (spaceIds.some((id) => !spaceStore.byId(id))) errors.push('Choose Spaces from the list.');
+  if (errors.length) return delay({ ok: false, errors });
+  const [from, to] = palette[store.all().length % palette.length]!;
+  const member: Member = {
+    id: `m-added-${Date.now().toString(36)}`,
+    handle, displayName,
+    location: input.location?.trim() ?? '',
+    bio: '',
+    avatar: { from, to, alt: 'Portrait placeholder' },
+    banner: { from: to, to: '#0b0b0d', alt: 'Banner placeholder', angle: 160 },
+    roles,
+    platformRole: 'member',
+    openToCollaborate: false,
+    joinedYear: new Date().getFullYear(),
+    portfolio: {},
+    fictional: true,
+  };
+  store.upsert(member);
+  membershipStore.joinDefaultSpaces(member.id);
+  for (const id of spaceIds) membershipStore.add(member.id, id);
+  assignTier(member.id, input.tierId as Tier['id']);
+  adminStore.addInvite(member.id, email);
+  adminStore.log({ actorId: viewer.member!.id, area: 'member', summary: `Added ${displayName} (@${handle})`, detail: `${tierFor(member.id).name}. Invite to set up sign-in pending.` });
+  return delay({ ok: true, value: member });
+}
+
+/** Whether a member was added by the super-admin and hasn't set up sign-in yet. */
+export function hasPendingInvite(claimed: Viewer, memberId: string): boolean {
+  return isSuperAdmin(trusted(claimed)) && adminStore.invites().some((i) => i.memberId === memberId);
 }

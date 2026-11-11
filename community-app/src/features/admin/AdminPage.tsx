@@ -11,11 +11,15 @@ import { ModulesPanel } from './ModulesPanel';
 import { ReviewQueue } from './ReviewQueue';
 import { RolesPanel } from './RolesPanel';
 import { SpacesPanel } from './SpacesPanel';
+import { EventsPanel } from './EventsPanel';
+import { MembersPanel } from './MembersPanel';
 
 const sections = [
   { id: 'overview', label: 'Overview' },
   { id: 'modules', label: 'Modules' },
+  { id: 'members', label: 'Members' },
   { id: 'spaces', label: 'Spaces' },
+  { id: 'events', label: 'Events' },
   { id: 'roles', label: 'Roles' },
   { id: 'audit', label: 'Audit Log' },
 ] as const;
@@ -62,7 +66,7 @@ export function AdminPage() {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader eyebrow="Super-admin" title="Community Dashboard">
-        Lab approvals, module switches, Space settings and the role list. Every change is logged, and switching something off never deletes it.
+        Lab approvals, members, Spaces, events, module switches and the role list. Every change is logged, and switching something off never deletes it.
       </PageHeader>
       <nav aria-label="Admin sections" className="-mt-2 flex gap-1 overflow-x-auto border-b border-line">
         {sections.map((s) => (
@@ -75,7 +79,9 @@ export function AdminPage() {
       </nav>
       {current === 'overview' && <Overview />}
       {current === 'modules' && <ModulesPanel />}
+      {current === 'members' && <MembersPanel />}
       {current === 'spaces' && <SpacesPanel />}
+      {current === 'events' && <EventsPanel />}
       {current === 'roles' && <RolesPanel />}
       {current === 'audit' && <AuditPanel />}
     </div>

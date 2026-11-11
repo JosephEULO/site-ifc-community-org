@@ -26,7 +26,40 @@ const DEMO_TIERS: Record<string, Tier['id']> = {
   'm-sam': 'storyteller',
 };
 
+const OVERRIDES_KEY = 'ifc-demo-tiers-v1';
+
+function loadOverrides(): Record<string, Tier['id']> {
+  try {
+    const raw = window.localStorage.getItem(OVERRIDES_KEY);
+    if (raw) return JSON.parse(raw) as Record<string, Tier['id']>;
+  } catch { /* ignore */ }
+  return {};
+}
+
+/** Tiers the super-admin assigned by hand in this demo (Phase 2: stored with the member, alongside Stripe). */
+let overrides = loadOverrides();
+
+export function isTierId(id: string): id is Tier['id'] {
+  return TIERS.some((t) => t.id === id);
+}
+
+/** Only the mock API's super-admin actions call this. */
+export function assignTier(memberId: string, id: Tier['id']) {
+  overrides = { ...overrides, [memberId]: id };
+  try { window.localStorage.setItem(OVERRIDES_KEY, JSON.stringify(overrides)); } catch { /* ignore */ }
+}
+
+export function resetTierOverrides() {
+  overrides = {};
+  try { window.localStorage.removeItem(OVERRIDES_KEY); } catch { /* ignore */ }
+}
+
 export function tierFor(memberId: string): Tier {
-  const id = DEMO_TIERS[memberId] ?? 'community';
+  const id = overrides[memberId] ?? DEMO_TIERS[memberId] ?? 'community';
   return TIERS.find((t) => t.id === id)!;
+}
+
+/** Where a tier sits in the ladder (0 = free). Each tier includes everything below it. */
+export function tierRank(id: Tier['id']): number {
+  return TIERS.findIndex((t) => t.id === id);
 }

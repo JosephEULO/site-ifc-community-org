@@ -55,10 +55,14 @@ interface AdminState {
   spaceSettings: Record<string, SpaceSettings>;
   roles: RoleOverrides;
   audit: AuditEntry[];
+  /** Spaces the super-admin created in this demo. */
+  createdSpaces: Space[];
+  /** Members added by the super-admin who haven't set up sign-in yet (Phase 2 emails them an invite). */
+  invites: { memberId: string; email: string; invitedAt: string }[];
 }
 
 const KEY = 'ifc-demo-admin-v1';
-const empty = (): AdminState => ({ modules: {}, spaceModules: {}, spaceSettings: {}, roles: { custom: [], retired: [] }, audit: [] });
+const empty = (): AdminState => ({ modules: {}, spaceModules: {}, spaceSettings: {}, roles: { custom: [], retired: [] }, audit: [], createdSpaces: [], invites: [] });
 
 function load(): AdminState {
   try {
@@ -113,6 +117,20 @@ export const adminStore = {
   audit(): AuditEntry[] {
     return state.audit;
   },
+  createdSpaces(): Space[] {
+    return state.createdSpaces;
+  },
+  addSpace(space: Space) {
+    state = { ...state, createdSpaces: [...state.createdSpaces, space] };
+    save();
+  },
+  invites() {
+    return state.invites;
+  },
+  addInvite(memberId: string, email: string) {
+    state = { ...state, invites: [...state.invites, { memberId, email, invitedAt: new Date().toISOString() }] };
+    save();
+  },
   log(entry: Omit<AuditEntry, 'id' | 'at'>) {
     const full: AuditEntry = { ...entry, id: `audit-${Date.now().toString(36)}-${++seq}`, at: new Date().toISOString() };
     state = { ...state, audit: [...state.audit, full] };
@@ -126,10 +144,10 @@ export const adminStore = {
   },
 };
 
-/** Spaces as the community sees them: seed data with the super-admin's settings applied. */
+/** Spaces as the community sees them: seed data plus created Spaces, with the super-admin's settings applied. */
 export const spaceStore = {
   all(): Space[] {
-    return seedSpaces.map((s) => ({ ...s, ...stripUndefined(adminStore.spaceSettings(s.id)) }));
+    return [...seedSpaces, ...adminStore.createdSpaces()].map((s) => ({ ...s, ...stripUndefined(adminStore.spaceSettings(s.id)) }));
   },
   byId(id: string): Space | undefined {
     return this.all().find((s) => s.id === id);

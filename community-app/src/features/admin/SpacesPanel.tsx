@@ -9,6 +9,7 @@ import type { Member, SpaceVisibility } from '@/core/types';
 import { Button, Card, Pill, Skeleton } from '@/design-system';
 import { visibilityLabel, visibilityExplainer } from '../spaces/SpacesPage';
 import { useAdminMutation } from './useAdminMutation';
+import { CreateSpaceDialog } from './CreateSpaceDialog';
 import { keepEscapeInEditor, RichTextField } from '@/features/richtext';
 
 const inputClass = 'w-full border border-line bg-surface-2 px-3 py-2.5 text-sm text-text focus:border-tungsten focus:outline-none';
@@ -95,14 +96,18 @@ export function SpacesPanel() {
   const { data } = useQuery({ queryKey: ['admin-settings', account.id, version], queryFn: () => getAdminSettings(viewer), placeholderData: keepPreviousData });
   const { data: members } = useQuery({ queryKey: ['members-all', account.id, version], queryFn: () => listAllMembers(viewer), placeholderData: keepPreviousData });
   const [editing, setEditing] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
   if (!data) return <Skeleton className="h-64" />;
   const row = data.spaces.find((r) => r.space.id === editing);
 
   return (
     <section aria-labelledby="spaces-h" className="flex flex-col gap-4">
-      <div>
-        <h2 id="spaces-h" className="font-display text-3xl">Spaces</h2>
-        <p className="mt-1 text-sm text-muted">Edit each Space's details, who can join, and its moderators. Moderator powers are still an open decision, so for now they're listed on the Space's About tab.</p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 id="spaces-h" className="font-display text-3xl">Spaces</h2>
+          <p className="mt-1 max-w-2xl text-sm text-muted">Create Spaces, and edit each one's details, who can join, and its moderators. Moderator powers are still an open decision, so for now they're listed on the Space's About tab.</p>
+        </div>
+        <Button type="button" onClick={() => setCreating(true)} disabled={!members}>Create a Space</Button>
       </div>
       <ul className="grid gap-4 lg:grid-cols-2">
         {data.spaces.map((r) => {
@@ -125,6 +130,7 @@ export function SpacesPanel() {
         })}
       </ul>
       {row && members && <SpaceEditor row={row} allMembers={members} onClose={() => setEditing(null)} />}
+      {creating && members && <CreateSpaceDialog allMembers={members} onClose={() => setCreating(false)} />}
     </section>
   );
 }

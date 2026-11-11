@@ -3,6 +3,7 @@ import { beforeEach } from 'vitest';
 import { store } from '@/core/api/store';
 import { postStore } from '@/core/api/postStore';
 import { eventStore } from '@/core/api/eventStore';
+import { resetTierOverrides } from '@/core/membership/tiers';
 import { membershipStore } from '@/core/api/membershipStore';
 import { applicationStore } from '@/core/api/applicationStore';
 import { adminStore } from '@/core/api/adminStore';
@@ -35,6 +36,7 @@ beforeEach(() => {
   delete document.documentElement.dataset.theme;
   postStore.reset();
   eventStore.reset();
+  resetTierOverrides();
   membershipStore.reset();
   applicationStore.reset();
   adminStore.reset();

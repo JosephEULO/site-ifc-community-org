@@ -19,7 +19,7 @@ const SCREENS: [string, string][] = [
   ['/members', 'member'], ['/members/maya-okafor', 'member'], ['/me/edit', 'member'], ['/join', 'visitor'],
   ['/events', 'member'], ['/projects', 'member'], ['/talent', 'member'], ['/messages', 'member'],
   ['/admin', 'admin'], ['/admin?tab=modules', 'admin'], ['/admin?tab=spaces', 'admin'], ['/admin?tab=roles', 'admin'],
-  ['/admin?tab=audit', 'admin'], ['/admin', 'member'], ['/nowhere', 'member'],
+  ['/admin?tab=audit', 'admin'], ['/admin?tab=members', 'admin'], ['/admin?tab=events', 'admin'], ['/events', 'admin'], ['/members/joseph', 'member'], ['/admin', 'member'], ['/nowhere', 'member'],
   ['/settings', 'member'], ['/settings', 'visitor'],
 ];
 

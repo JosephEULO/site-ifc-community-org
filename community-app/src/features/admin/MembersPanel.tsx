@@ -1,0 +1,138 @@
+import * as Dialog from '@radix-ui/react-dialog';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { addMember, getSpaces, hasPendingInvite, listAllMembers, type NewMemberInput } from '@/core/api/mockApi';
+import { LAB_SPACE_ID, LOUNGE_SPACE_ID } from '@/core/api/seed';
+import { useSession } from '@/core/auth/session';
+import { useViewer } from '@/core/auth/useViewer';
+import { TIERS, tierFor } from '@/core/membership/tiers';
+import { handleFromName } from '@/core/profile/handles';
+import { categories, departments, roles } from '@/core/taxonomy';
+import { Avatar, Button, Card, MockBadge, Pill, RoleLine, Skeleton } from '@/design-system';
+import { AdminDialog, Errors, inputClass, labelClass } from './AdminDialog';
+import { useAdminMutation } from './useAdminMutation';
+
+function RoleSelect({ label, value, onChange, optional }: { label: string; value: string; onChange: (v: string) => void; optional?: boolean }) {
+  const active = roles.filter((r) => r.active);
+  return (
+    <label className={labelClass}>{label}
+      <select value={value} onChange={(e) => onChange(e.target.value)} className={inputClass} required={!optional}>
+        <option value="">{optional ? 'None' : 'Choose a role…'}</option>
+        {categories.map((c) => (
+          <optgroup key={c.id} label={c.label}>
+            {active.filter((r) => r.categoryId === c.id).map((r) => (
+              <option key={r.id} value={r.id}>{r.label}{r.department ? ` (${departments.find((d) => d.id === r.department)?.label})` : ''}</option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function AddMemberDialog({ onClose }: { onClose: () => void }) {
+  const { viewer, account } = useViewer();
+  const { data: spaces } = useQuery({ queryKey: ['spaces', account.id], queryFn: () => getSpaces(viewer) });
+  const [input, setInput] = useState<NewMemberInput>({ displayName: '', email: '', handle: '', location: '', primaryRoleId: '', otherRoleIds: ['', ''], tierId: 'community', spaceIds: [] });
+  const set = <K extends keyof NewMemberInput>(k: K, v: NewMemberInput[K]) => setInput((i) => ({ ...i, [k]: v }));
+  const parts = input.displayName.trim().split(/\s+/);
+  const suggested = handleFromName(parts[0] ?? '', parts.slice(1).join(''));
+  const [added, setAdded] = useState<{ name: string; handle: string } | null>(null);
+  const save = useAdminMutation(() => addMember(viewer, { ...input, otherRoleIds: input.otherRoleIds.filter(Boolean) }), (m) => setAdded({ name: m.displayName, handle: m.handle }));
+  const joinable = (spaces ?? []).filter((s) => s.id !== LOUNGE_SPACE_ID && s.id !== LAB_SPACE_ID);
+
+  if (added) {
+    return (
+      <AdminDialog title={`${added.name} is in`} description="They're a member now, in The Lounge and any Spaces you chose." onClose={onClose}>
+        <p className="mt-4 text-sm">In Phase 2 they'll get an email invite to set up their own sign-in. Nobody chooses a password for them. <MockBadge>No email is sent in the prototype</MockBadge></p>
+        <div className="mt-6 flex flex-wrap justify-end gap-3">
+          <Link to={`/members/${added.handle}`} className="label-caps px-4 py-3 text-tungsten hover:underline">See their profile</Link>
+          <Button type="button" onClick={onClose}>Done</Button>
+        </div>
+      </AdminDialog>
+    );
+  }
+
+  return (
+    <AdminDialog title="Add a member" description="For people you're bringing in yourself. They join The Lounge automatically." onClose={onClose}>
+      <form className="mt-5 flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); save.run(undefined); }}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className={labelClass}>Name<input value={input.displayName} onChange={(e) => set('displayName', e.target.value)} autoComplete="off" className={inputClass} required /></label>
+          <label className={labelClass}>Email for their invite<input type="email" value={input.email} onChange={(e) => set('email', e.target.value)} autoComplete="off" className={inputClass} required /></label>
+          <label className={labelClass}>Handle
+            <input value={input.handle} onChange={(e) => set('handle', e.target.value.toLowerCase())} placeholder={suggested ? `@${suggested}` : 'Made from their name'} className={inputClass} aria-describedby="handle-hint" />
+            <span id="handle-hint" className="normal-case tracking-normal text-muted">Leave empty to use @{suggested || 'firstnamelastname'} (a number is added if it's taken).</span>
+          </label>
+          <label className={labelClass}>Location (optional)<input value={input.location} onChange={(e) => set('location', e.target.value)} className={inputClass} /></label>
+        </div>
+        <RoleSelect label="Primary role" value={input.primaryRoleId} onChange={(v) => set('primaryRoleId', v)} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <RoleSelect optional label="Second role" value={input.otherRoleIds[0] ?? ''} onChange={(v) => set('otherRoleIds', [v, input.otherRoleIds[1] ?? ''])} />
+          <RoleSelect optional label="Third role" value={input.otherRoleIds[1] ?? ''} onChange={(v) => set('otherRoleIds', [input.otherRoleIds[0] ?? '', v])} />
+        </div>
+        <label className={labelClass}>Tier
+          <select value={input.tierId} onChange={(e) => set('tierId', e.target.value)} className={inputClass}>
+            {TIERS.map((t) => <option key={t.id} value={t.id}>{t.name} ({t.price})</option>)}
+          </select>
+        </label>
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Spaces</legend>
+          <label className="flex items-center gap-2 text-sm text-muted"><input type="checkbox" checked disabled className="size-4" />The Lounge (everyone)</label>
+          {joinable.map((s) => (
+            <label key={s.id} className="flex items-center gap-2 text-sm">
+              <input type="checkbox" className="size-4 accent-[var(--color-tungsten)]" checked={input.spaceIds.includes(s.id)}
+                onChange={(e) => set('spaceIds', e.target.checked ? [...input.spaceIds, s.id] : input.spaceIds.filter((x) => x !== s.id))} />
+              {s.name}
+            </label>
+          ))}
+          <p className="text-xs text-muted">Indie Film Lab isn't listed: Lab access only comes from an approved application.</p>
+        </fieldset>
+        <Errors errors={save.errors} />
+        <div className="flex flex-wrap justify-end gap-3">
+          <Dialog.Close asChild><Button type="button" variant="ghost">Cancel</Button></Dialog.Close>
+          <Button type="submit" disabled={save.pending}>{save.pending ? 'Adding…' : 'Add member'}</Button>
+        </div>
+      </form>
+    </AdminDialog>
+  );
+}
+
+/** Members: everyone in the Collective, with their tier, and a way to add people. */
+export function MembersPanel() {
+  const { viewer, account } = useViewer();
+  const version = useSession((s) => s.storeVersion);
+  const { data } = useQuery({ queryKey: ['members-all', account.id, version], queryFn: () => listAllMembers(viewer), placeholderData: keepPreviousData });
+  const [adding, setAdding] = useState(false);
+  return (
+    <section aria-labelledby="members-h" className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 id="members-h" className="font-display text-3xl">Members</h2>
+          <p className="mt-1 max-w-2xl text-sm text-muted">Add people yourself. As super-admin you can also change anyone's pictures from their profile.</p>
+        </div>
+        <Button type="button" onClick={() => setAdding(true)}>Add a member</Button>
+      </div>
+      {!data ? <Skeleton className="h-40" /> : (
+        <ul className="grid gap-3 lg:grid-cols-2">
+          {data.map((m) => (
+            <li key={m.id}>
+              <Card className="relative flex items-center gap-3 p-4">
+                <Avatar member={m} />
+                <div className="min-w-0 flex-1">
+                  <Link to={`/members/${m.handle}`} className="font-medium hover:underline">{m.displayName}</Link>
+                  <RoleLine roles={m.roles} size="sm" />
+                </div>
+                <div className="flex shrink-0 flex-col items-end gap-1">
+                  <Pill>{tierFor(m.id).name}</Pill>
+                  {hasPendingInvite(viewer, m.id) && <span className="text-[11px] text-muted">Invite pending</span>}
+                </div>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      )}
+      {adding && <AddMemberDialog onClose={() => setAdding(false)} />}
+    </section>
+  );
+}
