@@ -23,7 +23,7 @@ function Welcome() {
           {first ? (
             <>Welcome back, <em className="text-tungsten">{first}.</em></>
           ) : (
-            <>A home for <em className="text-tungsten">independent filmmakers.</em></>
+            <>A home for <em className="text-tungsten">independent storytellers.</em></>
           )}
         </h1>
         <p className="mt-3 max-w-lg text-sm text-text/80 sm:text-base">
