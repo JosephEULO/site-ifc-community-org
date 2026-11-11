@@ -1,4 +1,4 @@
-import { createBrowserRouter, createHashRouter, type RouteObject } from 'react-router';
+import { createBrowserRouter, createMemoryRouter, type RouteObject } from 'react-router';
 import { AppShell } from './AppShell';
 import { HomePage } from '@/features/feed/HomePage';
 import { SpacesPage } from '@/features/spaces/SpacesPage';
@@ -35,5 +35,5 @@ export const routes: RouteObject[] = [
   },
 ];
 
-// The single-file preview build uses hash URLs so it works from one HTML page.
-export const router = __PREVIEW_BUILD__ ? createHashRouter(routes) : createBrowserRouter(routes);
+// The single-file preview build keeps navigation in memory so it works inside one embedded HTML page.
+export const router = __PREVIEW_BUILD__ ? createMemoryRouter(routes) : createBrowserRouter(routes);

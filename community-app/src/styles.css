@@ -32,6 +32,7 @@
 
 @layer base {
   html {
+    color-scheme: dark;
     background: var(--color-ink);
     color: var(--color-text);
     font-family: var(--font-sans);
@@ -40,6 +41,7 @@
   }
   body {
     min-height: 100dvh;
+    background: var(--color-ink);
   }
   ::selection {
     background: var(--color-tungsten);

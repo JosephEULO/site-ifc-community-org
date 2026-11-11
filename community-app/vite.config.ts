@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { fileURLToPath, URL } from 'node:url';
 
-// `--mode preview` produces one self-contained HTML file (hash routing) for a
+// `--mode preview` produces one self-contained HTML file (in-memory routing) for a
 // private review page. It is not a production deployment.
 export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss(), ...(mode === 'preview' ? [viteSingleFile()] : [])],
