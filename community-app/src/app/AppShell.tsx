@@ -8,22 +8,16 @@ import { visibleModules, type FeatureModule } from '@/core/modules/registry';
 import { ButtonLink, Icon, IfcLogo } from '@/design-system';
 import { AccountSwitcher } from './AccountSwitcher';
 
-/**
- * The Indie Film Collective logo (Joey's own artwork), drawn inline as a vector
- * so it never depends on an image file loading.
- */
+/** The Indie Film Collective logo (Joey's own artwork), linking home. Its tagline is part of the artwork. */
 function Wordmark({ size = 'sidebar' }: { size?: 'sidebar' | 'header' }) {
   return (
-    <Link to="/" aria-label="Indie Film Collective home" className="group flex flex-col items-start gap-2">
+    <Link to="/" aria-label="Indie Film Collective home" className="group block">
       <IfcLogo
         className={clsx(
-          'block h-auto text-text transition-opacity duration-200 group-hover:opacity-85',
-          size === 'sidebar' ? 'w-[188px]' : 'w-[118px] sm:w-[136px]',
+          'block h-auto transition-opacity duration-200 group-hover:opacity-90',
+          size === 'sidebar' ? 'w-full max-w-[224px]' : 'w-[160px] sm:w-[176px]',
         )}
       />
-      {size === 'sidebar' && (
-        <span aria-hidden className="block text-[10px] uppercase tracking-[0.2em] text-muted">Lights. Camera. Community.</span>
-      )}
     </Link>
   );
 }
