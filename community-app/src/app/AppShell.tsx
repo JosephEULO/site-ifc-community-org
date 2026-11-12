@@ -65,6 +65,9 @@ function Wordmark({ size = 'sidebar' }: { size?: 'sidebar' | 'header' }) {
   );
 }
 
+/** One mobile tab: icon over a one-line label. Shared by the module tabs and More so they line up. */
+const TAB_CLASS = 'flex h-full flex-col items-center justify-start gap-1 px-1 py-2 text-[10px] font-medium uppercase tracking-[0.08em] whitespace-nowrap transition duration-200';
+
 function NavItem({ module, active, compact = false, onNavigate }: { module: FeatureModule; active: boolean; compact?: boolean; onNavigate?: () => void }) {
   return (
     <Link
@@ -72,16 +75,15 @@ function NavItem({ module, active, compact = false, onNavigate }: { module: Feat
       onClick={onNavigate}
       aria-current={active ? 'page' : undefined}
       className={clsx(
-        'group relative flex items-center gap-3 px-3 py-3 text-[12px] font-medium uppercase tracking-[0.14em] transition duration-200',
+        compact ? clsx('group relative', TAB_CLASS) : 'group relative flex items-center gap-3 px-3 py-3 text-[12px] font-medium uppercase tracking-[0.14em] transition duration-200',
         active ? 'bg-surface text-text' : 'text-muted hover:text-tungsten',
-        compact && 'flex-col gap-1 px-1 py-2 text-[9px] tracking-[0.1em]',
       )}
     >
       {active && !compact && (
         <m.span layoutId="nav-active" className="absolute inset-y-2 left-0 w-0.5 bg-tungsten" />
       )}
       <Icon name={module.icon} className={clsx('size-5', active && 'text-tungsten')} />
-      <span>{module.label}</span>
+      <span>{compact ? module.shortLabel ?? module.label : module.label}</span>
       {module.status === 'coming-soon' && !compact && (
         <span className="ml-auto border border-line px-1.5 py-px text-[9px] tracking-[0.14em] text-muted">Soon</span>
       )}
@@ -172,9 +174,9 @@ export function AppShell() {
         <div className="grid grid-cols-5">
           {tabs.map((m) => <NavItem key={m.id} module={m} active={m.id === activeId} compact />)}
           <Dialog.Root open={moreOpen} onOpenChange={setMoreOpen}>
-            <Dialog.Trigger className="flex flex-col items-center gap-1 px-1 py-2 text-[9px] font-medium uppercase tracking-[0.1em] text-muted">
-              <Icon name="spaces" className="size-5" />
-              More
+            <Dialog.Trigger className={clsx(TAB_CLASS, 'text-muted hover:text-tungsten')}>
+              <Icon name="more" className="size-5" />
+              <span>More</span>
             </Dialog.Trigger>
             <Dialog.Portal>
               <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />

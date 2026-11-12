@@ -1,6 +1,6 @@
 import type { IconName } from '@/core/modules/registry';
 
-type Name = IconName | 'play' | 'chevron' | 'search' | 'plus' | 'lock' | 'globe' | 'users' | 'spark' | 'comment' | 'applause' | 'heart' | 'insight' | 'cc' | 'arrow' | 'gear' | 'sun' | 'moon' | 'monitor' | 'film' | 'mic' | 'link' | 'list' | 'listOrdered' | 'quote' | 'image' | 'bell';
+type Name = IconName | 'play' | 'chevron' | 'search' | 'plus' | 'lock' | 'globe' | 'users' | 'spark' | 'comment' | 'applause' | 'heart' | 'insight' | 'cc' | 'arrow' | 'gear' | 'sun' | 'moon' | 'monitor' | 'film' | 'mic' | 'link' | 'list' | 'listOrdered' | 'quote' | 'image' | 'bell' | 'more';
 
 const paths: Record<Name, string> = {
   home: 'M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5',
@@ -15,6 +15,7 @@ const paths: Record<Name, string> = {
   admin: 'M12 3l8 3v6c0 4.5-3.3 7.8-8 9-4.7-1.2-8-4.5-8-9V6zM9 12l2 2 4-4',
   moderation: 'M5 21V4M5 4h11l-2 4 2 4H5',
   bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0',
+  more: 'M4.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0M10.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0M16.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0',
   play: 'M8 5v14l11-7z',
   chevron: 'M6 9l6 6 6-6',
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-3.5-3.5',

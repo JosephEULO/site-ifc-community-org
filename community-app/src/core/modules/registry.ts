@@ -18,6 +18,8 @@ export interface FeatureModule {
   enabled: boolean;
   /** Shown in the mobile tab bar (max five). */
   mobileTab?: boolean;
+  /** A shorter name for the mobile tab bar, so every tab fits on one line (Joey, 2026-11-12). */
+  shortLabel?: string;
   status: 'live-demo' | 'coming-soon';
   visibleTo?: (viewer: Viewer) => boolean;
   /** The super-admin switch that controls this module, if any. */
@@ -29,7 +31,7 @@ export const featureModules: FeatureModule[] = [
   { id: 'spaces', label: 'Spaces', path: '/spaces', icon: 'spaces', enabled: true, mobileTab: true, status: 'live-demo' },
   // The community's open Space, pinned to the menu above Indie Film Lab (Joey, 2026-11-11).
   { id: 'lounge', label: 'Lounge', path: '/spaces/lounge', icon: 'lounge', enabled: true, status: 'live-demo' },
-  { id: 'lab', label: 'Indie Film Lab', path: '/lab', icon: 'lab', enabled: true, mobileTab: true, status: 'live-demo' },
+  { id: 'lab', label: 'Indie Film Lab', shortLabel: 'Lab', path: '/lab', icon: 'lab', enabled: true, mobileTab: true, status: 'live-demo' },
   { id: 'members', switchId: 'members', label: 'Members', path: '/members', icon: 'members', enabled: true, mobileTab: true, status: 'live-demo' },
   { id: 'projects', switchId: 'projects', label: 'Projects', path: '/projects', icon: 'projects', enabled: true, status: 'live-demo' },
   { id: 'events', switchId: 'events', label: 'Events', path: '/events', icon: 'events', enabled: true, status: 'live-demo' },
