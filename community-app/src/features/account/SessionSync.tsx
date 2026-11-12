@@ -2,9 +2,10 @@ import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { BACKEND, getSessionViewer, onAccountSessionChange, signOut } from '@/core/api';
+import { BACKEND, getMySettings, getSessionViewer, onAccountSessionChange, signOut } from '@/core/api';
 import { useLiveSession } from '@/core/auth/liveSession';
 import { useSession } from '@/core/auth/session';
+import { useSettingsStore } from '@/core/settings/settingsStore';
 import { useViewer } from '@/core/auth/useViewer';
 import { Avatar, Icon } from '@/design-system';
 
@@ -22,6 +23,11 @@ export function SessionSync() {
       const viewer = await getSessionViewer();
       if (cancelled) return;
       setViewer(viewer);
+      // Your theme follows you from device to device: copy the account's choice into this browser.
+      if (viewer.member) {
+        const { theme } = await getMySettings(viewer);
+        useSettingsStore.getState().update(viewer.member.id, (s) => ({ ...s, theme }));
+      }
       await queryClient.invalidateQueries();
     };
     void refresh();

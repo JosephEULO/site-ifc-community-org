@@ -58,3 +58,48 @@ describe('Supabase adapter mapping', () => {
     expect(await editComment(mock.buildViewer('m-maya'), 'p1', 'c1', 'New words')).toEqual({ ok: false, errors: ['You can only edit your own comments.'] });
   });
 });
+
+describe('profile pages and the signed-in viewer on Supabase', () => {
+  it('maps a visitor’s card from profile_page() without inventing the rest', async () => {
+    const { getProfilePage } = await import('./supabaseApi');
+    const card = { id: 'u1', handle: 'mayaokafor', display_name: 'Maya Okafor', avatar: null, platform_role: 'member', profile_roles: [{ role_id: 'cinematographer', rank: 1, display_label: null }] };
+    const calls: unknown[] = [];
+    setSupabaseClient({ rpc: async (name: string, args: unknown) => { calls.push([name, args]); return { data: { full: false, membersOnly: true, profile: card }, error: null }; } } as unknown as SupabaseClient);
+    const page = (await getProfilePage(mock.buildViewer(null), '@mayaokafor'))!;
+    expect(calls).toEqual([['profile_page', { h: 'mayaokafor' }]]);
+    expect(page).toMatchObject({ full: false, membersOnly: true });
+    expect(page.member).toMatchObject({ displayName: 'Maya Okafor', cardOnly: true, bio: '', location: '', openToCollaborate: false, joinedYear: 0 });
+    expect(page.member.roles).toEqual([{ roleId: 'cinematographer', rank: 1 }]);
+  });
+
+  it('asks for author cards only in the feed', async () => {
+    let select = '';
+    const chain = { select: (s: string) => { select = s; return chain; }, order: () => chain, limit: () => chain, eq: () => chain, returns: async () => ({ data: [], error: null }) };
+    setSupabaseClient({ from: () => chain } as unknown as SupabaseClient);
+    await (await import('./supabaseApi')).getFeed(mock.buildViewer(null));
+    expect(select).toContain('author:profiles!posts_author_id_fkey(id, handle, display_name, avatar, platform_role, profile_roles(*))');
+  });
+
+  it('is a visitor when signed out or deleted, and reads Lab membership from the Spaces', async () => {
+    const { getSessionViewer } = await import('./supabaseApi');
+    setSupabaseClient({ auth: { getUser: async () => ({ data: { user: null } }) } } as unknown as SupabaseClient);
+    expect(await getSessionViewer()).toEqual({ member: null, spaceIds: [], labApplication: 'not_applied' });
+
+    const rows: Record<string, unknown> = {
+      profiles: { ...profile, deleted_at: null },
+      space_members: [{ space_id: 's-lounge', space: { kind: 'lounge' } }, { space_id: 's-lab', space: { kind: 'lab' } }],
+      lab_applications: { status: 'pending' },
+    };
+    const table = (name: string) => {
+      const chain = { select: () => chain, eq: () => chain, maybeSingle: async () => ({ data: rows[name], error: null }), returns: async () => ({ data: rows[name], error: null }) };
+      return chain;
+    };
+    setSupabaseClient({ auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) }, from: table } as unknown as SupabaseClient);
+    const v = await getSessionViewer();
+    expect(v.member?.handle).toBe('mayaokafor');
+    expect(v.spaceIds).toEqual(['s-lounge', 's-lab']);
+    expect(v.labApplication).toBe('approved');
+    rows.profiles = { ...profile, deleted_at: '2026-11-12T00:00:00Z' };
+    expect((await getSessionViewer()).member).toBeNull();
+  });
+});

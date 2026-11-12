@@ -6,6 +6,7 @@ import { signUpSchema, type SignUpInput } from '@/core/auth/account';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { Button, ButtonLink, ErrorList, MockBadge, TextField } from '@/design-system';
+import { useRefreshSession } from './SessionSync';
 import { AuthLayout, OAuthButtons, OrDivider, PasswordField, isDemoAnswer } from './AuthParts';
 
 type FieldKey = keyof SignUpInput;
@@ -31,6 +32,7 @@ export function JoinPage() {
   const queryClient = useQueryClient();
   const signInAsJoined = useSession((s) => s.signInAsJoined);
   const bumpStore = useSession((s) => s.bumpStore);
+  const refreshSession = useRefreshSession();
   const [input, setInput] = useState<SignUpInput>({ firstName: '', lastName: '', email: '', password: '' });
   const [showErrors, setShowErrors] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
@@ -78,7 +80,7 @@ export function JoinPage() {
     if (result.ok) {
       setPending(false);
       if (result.value.needsEmailConfirmation) return setSentTo(input.email.trim());
-      await queryClient.invalidateQueries();
+      await refreshSession();
       return navigate('/welcome');
     }
     if (!isDemoAnswer(result.errors)) {

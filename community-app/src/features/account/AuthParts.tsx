@@ -59,10 +59,10 @@ export function PasswordField({ label, name, value, onChange, error, autoComplet
             <button
               type="button"
               onClick={() => setVisible((v) => !v)}
-              aria-pressed={visible}
+              aria-label={visible ? 'Hide password' : 'Show password'}
               className="label-caps absolute inset-y-0 right-0 px-3 text-[10px] text-muted hover:text-tungsten"
             >
-              {visible ? 'Hide' : 'Show'}<span className="sr-only"> password</span>
+              {visible ? 'Hide' : 'Show'}
             </button>
           </div>
           {showRules && (

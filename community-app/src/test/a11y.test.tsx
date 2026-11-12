@@ -8,6 +8,7 @@ import { routes } from '@/app/router';
 import { useSession } from '@/core/auth/session';
 import { useSettingsStore } from '@/core/settings/settingsStore';
 import { currentAccount } from '@/core/auth/session';
+import { createDemoAccount } from '@/core/api/mockApi';
 
 /**
  * Automated accessibility check (axe-core, WCAG 2.2 A/AA rules) on every screen, as each kind of account.
@@ -20,11 +21,13 @@ const SCREENS: [string, string][] = [
   ['/events', 'member'], ['/projects', 'member'], ['/talent', 'member'], ['/messages', 'member'],
   ['/admin', 'admin'], ['/admin?tab=modules', 'admin'], ['/admin?tab=spaces', 'admin'], ['/admin?tab=roles', 'admin'],
   ['/admin?tab=audit', 'admin'], ['/admin?tab=members', 'admin'], ['/admin?tab=events', 'admin'], ['/events', 'admin'], ['/members/joseph', 'member'], ['/admin', 'member'], ['/nowhere', 'member'],
-  ['/settings', 'member'], ['/settings', 'visitor'],
+  ['/settings', 'member'], ['/settings', 'visitor'], ['/settings', 'admin'],
+  ['/sign-in', 'visitor'], ['/sign-in', 'member'], ['/forgot-password', 'visitor'], ['/reset-password', 'visitor'], ['/auth/callback', 'visitor'],
+  ['/welcome', 'member'], ['/welcome', 'visitor'], ['/members/maya-okafor', 'visitor'], ['/members', 'visitor'],
 ];
 
 /** Screens checked again in the light theme. */
-const LIGHT_SCREENS: [string, string][] = [['/', 'member'], ['/lab', 'applicant'], ['/members', 'member'], ['/settings', 'member'], ['/admin', 'admin'], ['/spaces/lounge', 'member']];
+const LIGHT_SCREENS: [string, string][] = [['/', 'member'], ['/lab', 'applicant'], ['/members', 'member'], ['/settings', 'member'], ['/admin', 'admin'], ['/spaces/lounge', 'member'], ['/join', 'visitor']];
 
 async function violations(path: string, accountId: string, act?: (user: ReturnType<typeof userEvent.setup>) => Promise<void>, theme: 'dark' | 'light' = 'dark') {
   useSession.setState({ accountId });
@@ -85,6 +88,38 @@ describe('accessibility (axe-core)', () => {
     expect(await violations('/admin?tab=spaces', 'admin', async (user) => {
       await user.click(await screen.findByRole('button', { name: 'Edit Crew Call' }));
       await screen.findByRole('dialog');
+    })).toEqual([]);
+  }, 15000);
+
+  it('the join form with errors has no violations', async () => {
+    expect(await violations('/join', 'visitor', async (user) => {
+      await user.click(await screen.findByRole('button', { name: 'Create my account' }));
+      await screen.findByText('Add your first name.');
+    })).toEqual([]);
+  }, 15000);
+
+  it('the sign-in form with the preview note has no violations', async () => {
+    expect(await violations('/sign-in', 'visitor', async (user) => {
+      await user.type(await screen.findByLabelText('Email'), 'maya@example.com');
+      await user.type(screen.getByLabelText('Password'), 'whatever123');
+      await user.click(screen.getByRole('button', { name: 'Sign in' }));
+      await screen.findByText(/This preview uses demo accounts/);
+    })).toEqual([]);
+  }, 15000);
+
+  it('a guided setup step has no violations', async () => {
+    const r = await createDemoAccount({ firstName: 'Ana', lastName: 'Ruiz', email: 'ana@example.com', password: 'lights-camera-2026' });
+    if (!r.ok) throw new Error('no account');
+    useSession.setState({ joinedMemberId: r.value.id });
+    expect(await violations('/welcome?step=roles', 'joined')).toEqual([]);
+    expect(await violations('/welcome?step=photo', 'joined')).toEqual([]);
+    expect(await violations('/', 'joined')).toEqual([]);
+  }, 20000);
+
+  it('the delete-account dialog has no violations', async () => {
+    expect(await violations('/settings', 'member', async (user) => {
+      await user.click(await screen.findByRole('button', { name: 'Delete my account' }));
+      await screen.findByRole('alertdialog');
     })).toEqual([]);
   }, 15000);
 });
