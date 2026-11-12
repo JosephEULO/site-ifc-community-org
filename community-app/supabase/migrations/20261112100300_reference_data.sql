@@ -12,7 +12,7 @@ insert into public.departments (id, label, sort_order) values
   ('producing', 'Producing', 2),
   ('writing', 'Writing', 3),
   ('camera', 'Camera', 4),
-  ('lighting-grip', 'Lighting and grip', 5),
+  ('lighting-grip', 'Lighting & Grip', 5),
   ('sound', 'Sound', 6),
   ('post', 'Post', 7),
   ('art', 'Art, costume and makeup', 8);
