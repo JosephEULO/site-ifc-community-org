@@ -47,9 +47,9 @@ export function HeroSlidesButton(props: HeroSlidesButtonProps) {
   if (!canEditHero(viewer, props.owner)) return null;
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)}
+      <button type="button" onClick={() => setOpen(true)} aria-label={`Edit slides for ${props.ownerLabel} banner`}
         className={clsx('label-caps inline-flex items-center gap-1.5 bg-black/60 px-3 py-2 text-white backdrop-blur-sm transition hover:bg-black/75', props.className)}>
-        <Icon name="film" className="size-4" />Edit slides<span className="sr-only"> for {props.ownerLabel} banner</span>
+        <Icon name="film" className="size-4" />Edit slides
       </button>
       {open && <HeroSlidesDialog {...props} onClose={() => setOpen(false)} />}
     </>
@@ -127,12 +127,12 @@ export function HeroSlidesDialog({ owner, ownerLabel, banner, bannerShade, pageH
                         onClick={() => void run(() => moveHeroSlide(viewer, owner, slide.id, 'down'), `Moved slide ${i + 1} down. It is now slide ${i + 2}.`)}>
                         <Icon name="chevron" className="size-4" />
                       </Button>
-                      <Button type="button" variant="ghost" className="px-2 py-1.5" disabled={busy} onClick={() => { setErrors([]); setView({ kind: 'edit', slide, position: i + 1 }); }}>
-                        Edit<span className="sr-only"> slide {i + 1}</span>
+                      <Button type="button" variant="ghost" className="px-2 py-1.5" disabled={busy} aria-label={`Edit slide ${i + 1}`} onClick={() => { setErrors([]); setView({ kind: 'edit', slide, position: i + 1 }); }}>
+                        Edit
                       </Button>
-                      <Button type="button" variant="ghost" className="px-2 py-1.5 text-danger" disabled={busy}
+                      <Button type="button" variant="ghost" className="px-2 py-1.5 text-danger" disabled={busy} aria-label={`Remove slide ${i + 1}`}
                         onClick={() => void run(() => removeHeroSlide(viewer, owner, slide.id), `Removed slide ${i + 1}.`)}>
-                        Remove<span className="sr-only"> slide {i + 1}</span>
+                        Remove
                       </Button>
                     </span>
                   </li>

@@ -4,24 +4,28 @@
  * - builds the script tag itself from the fixed host and the stored key (never pasted HTML);
  * - loads it only while this hero is on screen, and only one at a time on the page;
  * - removes the script and whatever it added when the hero goes away (unmount or route change);
- * - falls back to our own slides (or the banner picture) if it errors, is blocked, or hasn't
- *   loaded within a few seconds. In the claude.ai preview it never loads, by design.
+ * - reports a failure if it errors, is blocked, or hasn't loaded within a few seconds, so the hero
+ *   falls back to our own slides (or the banner picture). In the claude.ai preview it never loads.
  */
 import { useEffect, useRef, useState } from 'react';
-import clsx from 'clsx';
 import { SR_HOST, sliderRevolutionScriptSrc } from '@/core/hero';
 
 export const SR_LOAD_TIMEOUT_MS = 6000;
 const PREVIEW = typeof __PREVIEW_BUILD__ !== 'undefined' && __PREVIEW_BUILD__;
 
-type Failure = 'preview' | 'error' | 'timeout' | 'blocked' | 'busy';
-const FAILURE_WORDS: Record<Failure, string> = {
+export type SliderRevolutionFailure = 'preview' | 'error' | 'timeout' | 'blocked' | 'busy';
+export const SR_FAILURE_WORDS: Record<SliderRevolutionFailure, string> = {
   preview: 'it can’t load in this preview',
   error: 'it didn’t load',
   timeout: 'it took too long to load',
   blocked: 'the browser blocked it',
   busy: 'another Slider Revolution module is already on this page',
 };
+
+export type SliderRevolutionState =
+  | { status: 'off' }
+  | { status: 'loading' | 'ready' }
+  | { status: 'failed'; why: SliderRevolutionFailure };
 
 /** The one hero on the page that currently holds the Slider Revolution script. */
 let holder: symbol | null = null;
@@ -41,28 +45,25 @@ function looksLikeSliderRevolution(node: Node): node is Element {
   return /\b(sr7|revslider|rs-module|sliderrevolution)/i.test(marks);
 }
 
-export function SliderRevolutionHero({ sliderKey, className, label, showAdminNotes, fallback, children, timeoutMs = SR_LOAD_TIMEOUT_MS }: {
-  sliderKey: string;
-  className?: string;
-  label: string;
-  showAdminNotes?: boolean;
-  /** Our own hero, given the note to show Super Admins. */
-  fallback: (note: React.ReactNode) => React.ReactNode;
-  children?: React.ReactNode;
-  timeoutMs?: number;
-}) {
-  const [state, setState] = useState<{ key: string; status: 'loading' | 'ready' } | { key: string; status: 'failed'; why: Failure }>(
-    () => (blockedHere() ? { key: sliderKey, status: 'failed', why: 'preview' } : { key: sliderKey, status: 'loading' }),
-  );
+const initial = (key: string | null): SliderRevolutionState =>
+  key === null ? { status: 'off' } : blockedHere() ? { status: 'failed', why: 'preview' } : { status: 'loading' };
+
+/**
+ * Loads the module for `key` into the element `box` points at, while the caller is mounted.
+ * With no key it does nothing ('off').
+ */
+export function useSliderRevolution(key: string | null, timeoutMs = SR_LOAD_TIMEOUT_MS) {
   const box = useRef<HTMLDivElement>(null);
+  const [state, setState] = useState<{ key: string | null; value: SliderRevolutionState }>(() => ({ key, value: initial(key) }));
 
   useEffect(() => {
-    const fail = (why: Failure) => setState({ key: sliderKey, status: 'failed', why });
+    if (key === null) { setState({ key, value: { status: 'off' } }); return; }
+    const fail = (why: SliderRevolutionFailure) => setState({ key, value: { status: 'failed', why } });
     if (blockedHere()) { fail('preview'); return; }
     if (holder) { fail('busy'); return; }
     const me = Symbol('slider-revolution');
     holder = me;
-    setState({ key: sliderKey, status: 'loading' });
+    setState({ key, value: { status: 'loading' } });
 
     const added = new Set<Element>();
     const observer = typeof MutationObserver !== 'undefined'
@@ -74,11 +75,12 @@ export function SliderRevolutionHero({ sliderKey, className, label, showAdminNot
     observer?.observe(document.body, { childList: true });
 
     const host = new URL(SR_HOST).host;
+    const container = box.current;
     let done = false;
     const script = document.createElement('script');
-    script.src = sliderRevolutionScriptSrc(sliderKey);
+    script.src = sliderRevolutionScriptSrc(key);
     script.async = true;
-    script.dataset.ifcSliderRevolution = sliderKey;
+    script.dataset.ifcSliderRevolution = key;
 
     const teardown = () => {
       if (done) return;
@@ -89,38 +91,26 @@ export function SliderRevolutionHero({ sliderKey, className, label, showAdminNot
       script.onload = null;
       script.onerror = null;
       script.remove();
-      box.current?.replaceChildren();
+      container?.replaceChildren();
       added.forEach((el) => el.remove());
       added.clear();
       // Any stray copy (a hot reload, an earlier failed mount) goes too.
       document.querySelectorAll('script[data-ifc-slider-revolution]').forEach((s) => s.remove());
       if (holder === me) holder = null;
     };
-    const giveUp = (why: Failure) => { if (done) return; teardown(); fail(why); };
+    const giveUp = (why: SliderRevolutionFailure) => { if (done) return; teardown(); fail(why); };
     const onViolation = (e: SecurityPolicyViolationEvent) => { if (e.blockedURI?.includes(host)) giveUp('blocked'); };
 
-    script.onload = () => { if (!done) { window.clearTimeout(timer); setState({ key: sliderKey, status: 'ready' }); } };
+    script.onload = () => { if (!done) { window.clearTimeout(timer); setState({ key, value: { status: 'ready' } }); } };
     script.onerror = () => giveUp('error');
     const timer = window.setTimeout(() => giveUp('timeout'), timeoutMs);
     document.addEventListener('securitypolicyviolation', onViolation);
     // Their module draws itself where its script tag is, so the tag goes inside the hero's box.
-    box.current?.appendChild(script);
+    if (container) container.appendChild(script);
+    else giveUp('error');
     return teardown;
-  }, [sliderKey, timeoutMs]);
+  }, [key, timeoutMs]);
 
-  if (state.status === 'failed' && state.key === sliderKey) {
-    const note = showAdminNotes ? (
-      <p role="status" className="absolute bottom-3 right-3 z-20 max-w-[16rem] bg-black/70 px-2 py-1 text-[11px] leading-snug text-white">
-        The Slider Revolution module couldn’t load here ({FAILURE_WORDS[state.why]}). Showing the built-in banner instead.
-      </p>
-    ) : null;
-    return <>{fallback(note)}</>;
-  }
-  return (
-    <div data-theme="dark" role="region" aria-label={`${label} banner`} aria-busy={state.status === 'loading' || undefined}
-      className={clsx('relative overflow-hidden bg-ink text-text', className)}>
-      <div ref={box} data-slider-revolution-box className="absolute inset-0" />
-      {children}
-    </div>
-  );
+  // Until the effect catches up with a new key, go by the key alone.
+  return { box, state: state.key === key ? state.value : initial(key) };
 }

@@ -35,7 +35,8 @@ export function SpacePage() {
   const setTab = (t: Tab) => { setTabState(t); if (params.get('tab')) setParams((p) => { p.delete('tab'); p.delete('role'); return p; }, { replace: true }); };
   const roleParam = params.get('role');
   const roleFilter = roleParam ? (() => { const r = getRole(roleParam); return r ? { id: r.id, label: r.label } : null; })() : null;
-  const { data, isLoading } = useQuery({ queryKey: ['space', slug, account.id, version], queryFn: () => getSpace(viewer, slug) });
+  // Keep showing this Space while it refreshes after an edit (an open dialog on the page stays open).
+  const { data, isLoading } = useQuery({ queryKey: ['space', slug, account.id, version], queryFn: () => getSpace(viewer, slug), placeholderData: (prev, prevQuery) => (prevQuery?.queryKey[1] === slug && prevQuery?.queryKey[2] === account.id ? prev : undefined) });
   const spaceId = data?.space.id;
   const { data: members } = useQuery({ queryKey: ['space-members', spaceId, account.id, version], queryFn: () => getSpaceMembers(viewer, spaceId!), enabled: Boolean(spaceId) });
   const { data: events } = useQuery({ queryKey: ['space-events', spaceId, version], queryFn: () => getSpaceEvents(spaceId!), enabled: Boolean(spaceId) });

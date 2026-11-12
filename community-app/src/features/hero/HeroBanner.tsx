@@ -1,21 +1,24 @@
 /**
  * The hero at the top of a page (Joey, 2026-11-12). With no slides it is exactly the banner
- * picture it always was (the same <Still>). With slides it becomes a slider: fade or slide,
- * optional slow zoom, plays on its own with pause on hover and focus, and has visible previous,
- * next, dot and pause controls. Under reduced motion it never plays on its own, never zooms and
- * changes slides instantly.
+ * picture it always was (the same markup as <Still>). With slides it becomes a slider: fade or
+ * slide, optional slow zoom, plays on its own with pause on hover and focus, and has visible
+ * previous, next, dot and pause controls. Under reduced motion it never plays on its own, never
+ * zooms and changes slides instantly. A Super Admin can put a Slider Revolution module here
+ * instead; if it can't load, the slides (or the banner picture) show.
  *
- * The page's own title and buttons (children) stay on top. Slide words are off by default and,
- * when shown, sit in the top-left corner under the controls, away from the page's title.
+ * One root element and fixed child slots in every mode, so the page's own title and buttons
+ * (children) are never remounted when slides are added or the mode changes: an open dialog stays
+ * open. Slide words are off by default and, when shown, sit in the top-left corner under the
+ * controls, away from the page's title.
  */
 import clsx from 'clsx';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { backgroundVideoSrc, DEFAULT_SLIDE_SHADE, heroVideoLink, isSafeHeroLink, normalizeHero } from '@/core/hero';
 import type { HeroSettings, HeroSlide, HeroSlider, MockStill } from '@/core/types';
-import { Icon, ShadeOverlay, Still, UploadedPicture } from '@/design-system';
+import { Icon, ShadeOverlay, StillLayer, UploadedPicture } from '@/design-system';
 import { usePrefersReducedMotion } from './useReducedMotion';
-import { SliderRevolutionHero } from './SliderRevolutionHero';
+import { SR_FAILURE_WORDS, useSliderRevolution } from './sliderRevolution';
 
 const PREVIEW = typeof __PREVIEW_BUILD__ !== 'undefined' && __PREVIEW_BUILD__;
 const TRANSITION_MS = 700;
@@ -37,72 +40,59 @@ export interface HeroBannerProps {
   children?: React.ReactNode;
 }
 
-export function HeroBanner(props: HeroBannerProps) {
-  const hero = normalizeHero(props.hero);
-  if (hero.settings.mode === 'slider_revolution' && hero.settings.sliderRevolutionKey) {
-    return (
-      <SliderRevolutionHero
-        sliderKey={hero.settings.sliderRevolutionKey}
-        className={props.className}
-        label={props.label}
-        showAdminNotes={props.showAdminNotes}
-        fallback={(note) => <NativeHero {...props} hero={hero} note={note} />}
-      >
-        {props.children}
-      </SliderRevolutionHero>
-    );
-  }
-  return <NativeHero {...props} hero={hero} />;
-}
-
-function NativeHero({ banner, shade, hero, className, decorative, label, compact, children, note }: HeroBannerProps & { hero: HeroSlider; note?: React.ReactNode }) {
-  if (hero.slides.length === 0) {
-    // Exactly the banner as it was before slides existed.
-    return <Still still={banner} shade={shade} decorative={decorative} className={className}>{note}{children}</Still>;
-  }
-  return <Slides slides={hero.slides} settings={hero.settings} banner={banner} className={className} label={label} compact={compact} note={note}>{children}</Slides>;
-}
-
-function Slides({ slides, settings, banner, className, label, compact, note, children }: {
-  slides: HeroSlide[]; settings: HeroSettings; banner: MockStill; className?: string; label: string; compact?: boolean; note?: React.ReactNode; children?: React.ReactNode;
-}) {
-  const reduced = usePrefersReducedMotion();
-  const count = slides.length;
-  const [index, setIndexState] = useState(0);
-  const [dir, setDir] = useState<1 | -1>(1);
-  const [userPaused, setUserPaused] = useState(false);
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
+export function HeroBanner({ banner, shade, hero: stored, className, decorative = false, label, compact, showAdminNotes, children }: HeroBannerProps) {
+  const hero = normalizeHero(stored);
+  const { slides, settings } = hero;
+  const srKey = settings.mode === 'slider_revolution' && settings.sliderRevolutionKey ? settings.sliderRevolutionKey : null;
+  const sr = useSliderRevolution(srKey);
+  const srShowing = sr.state.status === 'loading' || sr.state.status === 'ready';
+  const slider = useSlider(srShowing ? 0 : slides.length, settings);
   const root = useRef<HTMLDivElement>(null);
   const slidesId = useId();
-  const current = Math.min(index, count - 1);
-  const canPlay = settings.autoplay && !reduced && count > 1;
-  const playing = canPlay && !userPaused && !hovered && !focused;
 
-  const go = useCallback((to: number, direction: 1 | -1) => {
-    setDir(direction);
-    setIndexState(((to % count) + count) % count);
-  }, [count]);
-  const next = useCallback(() => go(current + 1, 1), [go, current]);
-  const prev = useCallback(() => go(current - 1, -1), [go, current]);
+  const note = sr.state.status === 'failed' && showAdminNotes ? (
+    <p role="status" className="absolute bottom-3 right-3 z-20 max-w-[16rem] bg-black/70 px-2 py-1 text-[11px] leading-snug text-white">
+      The Slider Revolution module couldn’t load here ({SR_FAILURE_WORDS[sr.state.why]}). Showing the built-in banner instead.
+    </p>
+  ) : null;
 
-  useEffect(() => {
-    if (!playing) return;
-    const t = window.setTimeout(next, settings.intervalSeconds * 1000);
-    return () => window.clearTimeout(t);
-  }, [playing, next, settings.intervalSeconds, current]);
+  // Slider Revolution module, while it loads or once it has.
+  if (srShowing) {
+    return (
+      <div ref={root} data-theme="dark" role="region" aria-label={`${label} banner`} aria-busy={sr.state.status === 'loading' || undefined}
+        className={clsx('relative overflow-hidden bg-ink text-text', className)}>
+        <div key="sr" ref={sr.box} data-slider-revolution-box className="absolute inset-0" />
+        {null}
+        {null}
+        {null}
+        {children}
+      </div>
+    );
+  }
 
-  const duration = reduced ? 0 : TRANSITION_MS;
-  const offsetOf = (i: number) => {
-    let off = i - current;
-    if (off > count / 2 || (off === count / 2 && dir === -1)) off -= count;
-    if (off < -count / 2 || (off === -count / 2 && dir === 1)) off += count;
-    return off;
-  };
+  // No slides: exactly the banner picture as before.
+  if (slides.length === 0) {
+    return (
+      <div ref={root} data-theme="dark" className={clsx('relative overflow-hidden text-text', className)}>
+        <StillLayer key="still" still={banner} decorative={decorative} shade={shade} />
+        {null}
+        {null}
+        {note}
+        {children}
+      </div>
+    );
+  }
+
+  const { current, count, playing, canPlay, userPaused, reduced } = slider;
   const active = slides[current]!;
   const activeVideo = active.kind === 'video' && active.videoUrl ? heroVideoLink(active.videoUrl) : null;
   // A video plays only while the slider is "running": paused means nothing moves on screen.
   const videosMayPlay = !reduced && !userPaused && !PREVIEW;
+  const watchLink = activeVideo && !videosMayPlay ? (
+    <a href={activeVideo.href} target="_blank" rel="noopener noreferrer nofollow" className={clsx('label-caps px-2 py-1 text-[10px] hover:text-tungsten', count === 1 && 'absolute left-3 top-3 z-20 bg-black/55 text-white')}>
+      Watch on {activeVideo.site}<span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  ) : null;
 
   return (
     <div
@@ -112,21 +102,21 @@ function Slides({ slides, settings, banner, className, label, compact, note, chi
       aria-roledescription="carousel"
       aria-label={`${label} banner`}
       className={clsx('relative overflow-hidden text-text', className)}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
-      onBlur={(e) => { if (!root.current?.contains(e.relatedTarget as Node | null)) setFocused(false); }}
+      onMouseEnter={() => slider.setHovered(true)}
+      onMouseLeave={() => slider.setHovered(false)}
+      onFocus={() => slider.setFocused(true)}
+      onBlur={(e) => { if (!root.current?.contains(e.relatedTarget as Node | null)) slider.setFocused(false); }}
       onKeyDown={(e) => {
         if ((e.target as HTMLElement).closest('[data-hero-controls]') === null) return;
-        if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
-        if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); slider.next(); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); slider.prev(); }
       }}
     >
       {/* z-0 keeps the slides under the page's own title and buttons. */}
-      <div id={slidesId} aria-live={playing ? 'off' : 'polite'} className="absolute inset-0 z-0">
+      <div key="slides" id={slidesId} aria-live={playing ? 'off' : 'polite'} className="absolute inset-0 z-0">
         {slides.map((slide, i) => {
           const isActive = i === current;
-          const off = offsetOf(i);
+          const off = slider.offsetOf(i);
           return (
             <div
               key={slide.id}
@@ -140,7 +130,7 @@ function Slides({ slides, settings, banner, className, label, compact, note, chi
               style={{
                 opacity: settings.transition === 'fade' ? (isActive ? 1 : 0) : Math.abs(off) <= 1 ? 1 : 0,
                 transform: settings.transition === 'slide' ? `translateX(${off * 100}%)` : undefined,
-                transition: `opacity ${duration}ms ease, transform ${duration}ms cubic-bezier(0.22, 1, 0.36, 1)`,
+                transition: `opacity ${slider.duration}ms ease, transform ${slider.duration}ms cubic-bezier(0.22, 1, 0.36, 1)`,
                 zIndex: isActive ? 1 : 0,
               }}
             >
@@ -152,15 +142,15 @@ function Slides({ slides, settings, banner, className, label, compact, note, chi
       </div>
 
       {/* The showing slide's words sit above the page's layer so their button can be pressed. */}
-      {settings.showText && (
+      {settings.showText ? (
         <div aria-live={playing ? 'off' : 'polite'} className="contents">
           <SlideWords key={active.id} slide={active} compact={compact} />
         </div>
-      )}
+      ) : null}
 
-      {count > 1 && (
+      {count > 1 ? (
         <div data-hero-controls className="absolute left-3 top-3 z-20 flex items-center gap-1 bg-black/55 p-1 text-white backdrop-blur-sm">
-          <ControlButton label="Previous slide" onClick={prev} controls={slidesId}><Icon name="chevron" className="size-4 rotate-90" /></ControlButton>
+          <ControlButton label="Previous slide" onClick={slider.prev} controls={slidesId}><Icon name="chevron" className="size-4 rotate-90" /></ControlButton>
           <div className="flex items-center gap-0.5 px-1">
             {slides.map((s, i) => (
               <button
@@ -169,35 +159,61 @@ function Slides({ slides, settings, banner, className, label, compact, note, chi
                 aria-label={`Show slide ${i + 1} of ${count}`}
                 aria-current={i === current ? 'true' : undefined}
                 aria-controls={slidesId}
-                onClick={() => go(i, i >= current ? 1 : -1)}
+                onClick={() => slider.go(i, i >= current ? 1 : -1)}
                 className="grid size-6 place-items-center"
               >
                 <span aria-hidden className={clsx('block rounded-full transition-all', i === current ? 'h-2 w-4 bg-tungsten' : 'size-2 bg-white/60 hover:bg-white')} />
               </button>
             ))}
           </div>
-          <ControlButton label="Next slide" onClick={next} controls={slidesId}><Icon name="chevron" className="size-4 -rotate-90" /></ControlButton>
+          <ControlButton label="Next slide" onClick={slider.next} controls={slidesId}><Icon name="chevron" className="size-4 -rotate-90" /></ControlButton>
           {canPlay && (
-            <ControlButton label={userPaused ? 'Play slides' : 'Pause slides'} onClick={() => setUserPaused((p) => !p)} pressed={userPaused}>
+            <ControlButton label={userPaused ? 'Play slides' : 'Pause slides'} onClick={() => slider.setUserPaused((p) => !p)} pressed={userPaused}>
               {userPaused ? <Icon name="play" className="size-3.5" /> : <PauseGlyph />}
             </ControlButton>
           )}
-          {activeVideo && !videosMayPlay && (
-            <a href={activeVideo.href} target="_blank" rel="noopener noreferrer nofollow" className="label-caps px-2 py-1 text-[10px] hover:text-tungsten">
-              Watch on {activeVideo.site}<span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          )}
+          {watchLink}
         </div>
-      )}
-      {count === 1 && activeVideo && !videosMayPlay && (
-        <a href={activeVideo.href} target="_blank" rel="noopener noreferrer nofollow" className="label-caps absolute left-3 top-3 z-20 bg-black/55 px-2 py-1 text-[10px] text-white hover:text-tungsten">
-          Watch on {activeVideo.site}<span className="sr-only"> (opens in a new tab)</span>
-        </a>
-      )}
+      ) : watchLink}
       {note}
       {children}
     </div>
   );
+}
+
+/** Which slide shows, and whether the slider is playing on its own. */
+function useSlider(count: number, settings: HeroSettings) {
+  const reduced = usePrefersReducedMotion();
+  const [index, setIndex] = useState(0);
+  const [dir, setDir] = useState<1 | -1>(1);
+  const [userPaused, setUserPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const current = count > 0 ? Math.min(index, count - 1) : 0;
+  const canPlay = settings.autoplay && !reduced && count > 1;
+  const playing = canPlay && !userPaused && !hovered && !focused;
+
+  const go = useCallback((to: number, direction: 1 | -1) => {
+    if (count === 0) return;
+    setDir(direction);
+    setIndex(((to % count) + count) % count);
+  }, [count]);
+  const next = useCallback(() => go(current + 1, 1), [go, current]);
+  const prev = useCallback(() => go(current - 1, -1), [go, current]);
+
+  useEffect(() => {
+    if (!playing) return;
+    const t = window.setTimeout(next, settings.intervalSeconds * 1000);
+    return () => window.clearTimeout(t);
+  }, [playing, next, settings.intervalSeconds, current]);
+
+  const offsetOf = (i: number) => {
+    let off = i - current;
+    if (off > count / 2 || (off === count / 2 && dir === -1)) off -= count;
+    if (off < -count / 2 || (off === -count / 2 && dir === 1)) off += count;
+    return off;
+  };
+  return { current, count, playing, canPlay, userPaused, reduced, duration: reduced ? 0 : TRANSITION_MS, go, next, prev, offsetOf, setUserPaused, setHovered, setFocused };
 }
 
 function ControlButton({ label, onClick, children, controls, pressed }: { label: string; onClick: () => void; children: React.ReactNode; controls?: string; pressed?: boolean }) {
