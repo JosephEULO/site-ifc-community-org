@@ -9,6 +9,8 @@ import { useSession } from '@/core/auth/session';
 import { useSettingsStore } from '@/core/settings/settingsStore';
 import { currentAccount } from '@/core/auth/session';
 import { createDemoAccount } from '@/core/api/mockApi';
+import { addHeroSlide, buildViewer, setHeroSettings } from '@/core/api/mockApi';
+import { DEFAULT_HERO_SETTINGS } from '@/core/hero';
 
 /**
  * Automated accessibility check (axe-core, WCAG 2.2 A/AA rules) on every screen, as each kind of account.
@@ -83,6 +85,19 @@ describe('accessibility (axe-core)', () => {
       await screen.findByRole('alertdialog').catch(() => screen.findByRole('dialog'));
     })).toEqual([]);
   }, 15000);
+
+  it('a Space banner with slides, and its Edit slides dialog, have no violations', async () => {
+    const sam = buildViewer('m-sam');
+    const owner = { kind: 'space' as const, id: 'space-crew' };
+    await addHeroSlide(sam, owner, { kind: 'picture', picture: { from: '#c9a24a', to: '#2a1f0a', alt: 'Light stands', src: 'blob:test/1' }, headline: 'Crew call Friday', buttonLabel: 'See events', buttonHref: '/events' });
+    await addHeroSlide(sam, owner, { kind: 'video', videoUrl: 'https://vimeo.com/123456789', headline: 'Behind the scenes' });
+    await setHeroSettings(sam, owner, { ...DEFAULT_HERO_SETTINGS, showText: true });
+    expect(await violations('/spaces/crew-call', 'member')).toEqual([]);
+    expect(await violations('/spaces/crew-call', 'moderator', async (user) => {
+      await user.click(await screen.findByRole('button', { name: /^Edit slides/ }));
+      await screen.findByRole('dialog', { name: 'Banner slides' });
+    })).toEqual([]);
+  }, 20000);
 
   it('the Space editor dialog has no violations', async () => {
     expect(await violations('/admin?tab=spaces', 'admin', async (user) => {

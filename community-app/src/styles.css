@@ -137,6 +137,14 @@ body {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
+/* Hero slider: the slow zoom ("Ken Burns") on the slide that's showing. Never under reduced motion. */
+@keyframes hero-kenburns {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-kenburns { animation: hero-kenburns var(--hero-kenburns-duration, 7s) ease-out both; }
+}
 
 /* Rich text: how formatted posts, comments, bios and descriptions look, both on the page
    (.rich-text) and while writing (.rich-editor). */

@@ -14,6 +14,50 @@ export interface RoleSelection {
   displayLabel?: string;
 }
 
+/**
+ * Hero slider (Joey, 2026-11-12): our own replacement for the "Slider Revolution" WordPress plugin.
+ * Each slide is a picture or a video, with optional words and a button. A hero with no slides
+ * shows its single banner picture exactly as before.
+ */
+export interface HeroSlide {
+  id: string;
+  kind: 'picture' | 'video';
+  /** The picture (picture slides), or the still shown while a video can't play (video slides). */
+  picture?: MockStill;
+  /** A YouTube or Vimeo link, stored in its normal form (www.youtube.com/watch?v=… or vimeo.com/…). */
+  videoUrl?: string;
+  /** An uploaded video file. Only Super Admins add these; everyone else links to YouTube or Vimeo. */
+  videoFile?: string;
+  headline?: string;
+  text?: string;
+  button?: { label: string; href: string };
+  /** 0 to 80: the banner gradient, per slide. Unset uses the default (35). */
+  shade?: number;
+}
+
+export type HeroTransition = 'fade' | 'slide';
+/** 'native' is our own slider (the default everywhere); 'slider_revolution' embeds a Slider Revolution Anywhere module (Super Admins only). */
+export type HeroMode = 'native' | 'slider_revolution';
+
+export interface HeroSettings {
+  transition: HeroTransition;
+  /** Slow zoom on pictures (off under reduced motion). */
+  kenBurns: boolean;
+  autoplay: boolean;
+  /** Seconds each slide shows when playing on its own, 3 to 20. */
+  intervalSeconds: number;
+  /** Show the slides' headlines, text and buttons. Off by default: most banners already carry the page's own title. */
+  showText: boolean;
+  mode: HeroMode;
+  /** Only the key from a Slider Revolution Anywhere embed line; the script tag is rebuilt from a fixed host. */
+  sliderRevolutionKey?: string;
+}
+
+export interface HeroSlider {
+  slides: HeroSlide[];
+  settings: HeroSettings;
+}
+
 /** Visual stand-in for media in the prototype: a generated still, not a real file. */
 export interface MockStill {
   /** Two gradient stops and an angle produce a rights-safe placeholder frame. */
@@ -74,6 +118,8 @@ export interface Member {
   cardOnly?: boolean;
   /** Set when the member deleted their account: the profile stays as "Deleted member" for Lab history and the Audit log. */
   deletedAt?: string;
+  /** Banner slides (Joey, 2026-11-12). Unset or empty: the banner shows on its own. */
+  hero?: HeroSlider;
 }
 
 export type SpaceVisibility = 'public' | 'members' | 'private' | 'application';
@@ -92,6 +138,8 @@ export interface Space {
   moderatorIds?: string[];
   /** The Space's own picture (like a profile photo), shown in lists and on its page. */
   icon?: MockStill;
+  /** Banner slides (Joey, 2026-11-12). Unset or empty: the cover shows on its own, as before. */
+  hero?: HeroSlider;
 }
 
 export type PostVisibility =
@@ -172,6 +220,8 @@ export interface CommunityEvent {
   createdBy?: string;
   /** Unset means it's going ahead as planned. */
   status?: EventStatus;
+  /** Banner slides (Joey, 2026-11-12). Unset or empty: the banner shows on its own. */
+  hero?: HeroSlider;
 }
 
 export type EventStatus = 'scheduled' | 'postponed' | 'cancelled';

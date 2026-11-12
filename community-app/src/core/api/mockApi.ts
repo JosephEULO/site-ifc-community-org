@@ -8,7 +8,7 @@ import { store } from './store';
 import { postStore } from './postStore';
 import { membershipStore } from './membershipStore';
 import { applicationStore } from './applicationStore';
-import { adminStore, spaceStore, COMMUNITY_MODULES, SPACE_MODULES, type AuditEntry, type CommunityModuleId, type SpaceModuleId, type SpaceSettings } from './adminStore';
+import { adminStore, spaceStore, COMMUNITY_MODULES, SPACE_MODULES, type AuditArea, type AuditEntry, type CommunityModuleId, type SpaceModuleId, type SpaceSettings } from './adminStore';
 import { ALLOW_REAPPLY_AFTER_DECLINE, MAX_REVIEW_NOTE, normalizeLabAnswers, validateLabAnswers } from '../lab/applicationSchema';
 import { MAX_COMMENT_CHARS, validatePostContent } from '../profile/postSchema';
 import { canDiscoverSpace, canEditEventPictures, canEditMemberImages, canEditSpacePictures, canManageCommunityContent, canManageEvent, canModerate, canParticipateInSpace, canReadPost, isSuperAdmin } from '../permissions';
@@ -24,6 +24,8 @@ import { emailSchema, issues, onboardingProgress, passwordProblems, signUpSchema
 import { useSession, currentAccount } from '../auth/session';
 import { normalizeRichText, richTextLength, richTextPlain } from '../richtext';
 import { LOUNGE_SPACE_ID } from './seed';
+import { MAX_HERO_SLIDES, normalizeHero, slideWord, validateHeroSettings, validateSlideInput, type HeroSlideInput } from '../hero';
+import type { HeroSettings, HeroSlider, HeroSlide } from '../types';
 import type { ApplicationAction, ApplicationStatus, Comment, LabAnswers, LabApplication, SpaceVisibility, CommunityEvent, EventStatus, ProjectStatus, Member, MockStill, Post, PostMedia, PostVisibility, ProjectPreview, ReactionKey, Space, Viewer } from '../types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 180;
@@ -1588,6 +1590,188 @@ export function setProjectPicture(claimed: Viewer, projectId: string, picture: P
   return delay({ ok: true, value: next });
 }
 
+
+// ---------------------------------------------------------------------------------------------
+// Hero slider (Joey, 2026-11-12): slides on the banners of Spaces, events, profiles and the site.
+// The same people who can change a banner can change its slides; the site's banners (Home, Indie
+// Film Lab page) are Super Admin only. Slider Revolution Anywhere is Super Admin only everywhere.
+
+export type SiteBannerSlot = 'hero' | 'labPage';
+export const SITE_BANNER_SLOTS: readonly SiteBannerSlot[] = ['hero', 'labPage'];
+export type HeroOwner =
+  | { kind: 'space'; id: string }
+  | { kind: 'event'; id: string }
+  | { kind: 'member'; id: string }
+  | { kind: 'site'; slot: SiteBannerSlot };
+
+interface ResolvedHero {
+  /** For the log: "the banner of Crew Call", "the Home page banner". */
+  name: string;
+  area: AuditArea;
+  current: HeroSlider;
+  canEdit: (viewer: Viewer) => boolean;
+  denied: string;
+  write: (hero: HeroSlider) => void;
+}
+
+const SITE_BANNER_WORDS: Record<SiteBannerSlot, string> = { hero: 'the Home page banner', labPage: 'the Indie Film Lab page banner' };
+
+function resolveHero(owner: HeroOwner): ResolvedHero | null {
+  switch (owner.kind) {
+    case 'space': {
+      const space = spaceStore.byId(owner.id);
+      if (!space) return null;
+      return {
+        name: `the banner of ${space.name}`, area: 'space', current: normalizeHero(space.hero),
+        canEdit: (v) => canEditSpacePictures(v, space), denied: 'Only this Space’s moderators, community moderators and the super-admin can change its banner.',
+        write: (hero) => adminStore.setSpaceSettings(space.id, { ...adminStore.spaceSettings(space.id), hero }),
+      };
+    }
+    case 'event': {
+      const event = eventStore.byId(owner.id);
+      if (!event) return null;
+      const space = event.spaceId ? spaceStore.byId(event.spaceId) : undefined;
+      return {
+        name: `the banner of ${event.title}`, area: 'event', current: normalizeHero(event.hero),
+        canEdit: (v) => canEditEventPictures(v, event, space), denied: 'Only the event’s creator, moderators and the super-admin can change its banner.',
+        write: (hero) => eventStore.upsert({ ...eventStore.byId(event.id)!, hero }),
+      };
+    }
+    case 'member': {
+      const member = store.byId(owner.id);
+      if (!member) return null;
+      return {
+        name: `the banner of ${member.displayName}`, area: 'member', current: normalizeHero(member.hero),
+        canEdit: (v) => canEditMemberImages(v, member), denied: 'You can only change your own banner.',
+        write: (hero) => store.upsert({ ...store.byId(member.id)!, hero }),
+      };
+    }
+    case 'site': {
+      if (!SITE_BANNER_SLOTS.includes(owner.slot)) return null;
+      return {
+        name: SITE_BANNER_WORDS[owner.slot], area: 'site', current: normalizeHero(adminStore.siteHero(owner.slot)),
+        canEdit: isSuperAdmin, denied: 'Only the community super-admin can change these banners.',
+        write: (hero) => adminStore.setSiteHero(owner.slot, hero),
+      };
+    }
+  }
+}
+
+/** A hero's slides and settings, with defaults (anyone may read them: banners are public). */
+export function getHero(owner: HeroOwner): HeroSlider {
+  return resolveHero(owner)?.current ?? normalizeHero(undefined);
+}
+
+export function getSiteHeroes(): Record<SiteBannerSlot, HeroSlider> {
+  return { hero: getHero({ kind: 'site', slot: 'hero' }), labPage: getHero({ kind: 'site', slot: 'labPage' }) };
+}
+
+/** Can this viewer change the slides on this banner? */
+export function canEditHero(claimed: Viewer, owner: HeroOwner): boolean {
+  const viewer = trusted(claimed);
+  const r = resolveHero(owner);
+  return Boolean(viewer.member && r && r.canEdit(viewer));
+}
+
+type HeroWrite = { viewer: Viewer; actorId: string; r: ResolvedHero } | string;
+
+function heroWrite(claimed: Viewer, owner: HeroOwner): HeroWrite {
+  const viewer = trusted(claimed);
+  const r = resolveHero(owner);
+  if (!r) return 'That banner wasn’t found.';
+  if (!viewer.member || !r.canEdit(viewer)) return r.denied;
+  return { viewer, actorId: viewer.member.id, r };
+}
+
+let slideSeq = 0;
+const newSlideId = () => `slide-${Date.now().toString(36)}-${++slideSeq}`;
+
+export function addHeroSlide(claimed: Viewer, owner: HeroOwner, input: HeroSlideInput): Promise<WriteResult<HeroSlider>> {
+  const w = heroWrite(claimed, owner);
+  if (typeof w === 'string') return delay({ ok: false, errors: [w] });
+  if (w.r.current.slides.length >= MAX_HERO_SLIDES) return delay({ ok: false, errors: [`A banner can have up to ${MAX_HERO_SLIDES} slides.`] });
+  const checked = validateSlideInput(input, { canUploadVideo: isSuperAdmin(w.viewer) });
+  if (!checked.ok) return delay(checked);
+  const slide: HeroSlide = { id: newSlideId(), ...checked.value };
+  const next: HeroSlider = { ...w.r.current, slides: [...w.r.current.slides, slide] };
+  w.r.write(next);
+  adminStore.log({ actorId: w.actorId, area: w.r.area, summary: `Added a slide to ${w.r.name}`, detail: `${slideWord(slide).replace(/^a/, 'A')}, slide ${next.slides.length} of ${next.slides.length}` });
+  return delay({ ok: true, value: next });
+}
+
+export function updateHeroSlide(claimed: Viewer, owner: HeroOwner, slideId: string, input: HeroSlideInput): Promise<WriteResult<HeroSlider>> {
+  const w = heroWrite(claimed, owner);
+  if (typeof w === 'string') return delay({ ok: false, errors: [w] });
+  const index = w.r.current.slides.findIndex((sl) => sl.id === slideId);
+  if (index < 0) return delay({ ok: false, errors: ['That slide wasn’t found.'] });
+  const before = w.r.current.slides[index]!;
+  // Keeping a file a Super Admin uploaded isn't uploading one.
+  const keepsFile = Boolean(input.videoFile) && input.videoFile === before.videoFile;
+  const checked = validateSlideInput(input, { canUploadVideo: isSuperAdmin(w.viewer) || keepsFile });
+  if (!checked.ok) return delay(checked);
+  const slide: HeroSlide = { id: before.id, ...checked.value };
+  if (JSON.stringify(slide) === JSON.stringify(before)) return delay({ ok: true, value: w.r.current });
+  const next: HeroSlider = { ...w.r.current, slides: w.r.current.slides.map((sl) => (sl.id === slideId ? slide : sl)) };
+  w.r.write(next);
+  adminStore.log({ actorId: w.actorId, area: w.r.area, summary: `Changed a slide on ${w.r.name}`, detail: `Slide ${index + 1}` });
+  return delay({ ok: true, value: next });
+}
+
+export function removeHeroSlide(claimed: Viewer, owner: HeroOwner, slideId: string): Promise<WriteResult<HeroSlider>> {
+  const w = heroWrite(claimed, owner);
+  if (typeof w === 'string') return delay({ ok: false, errors: [w] });
+  const index = w.r.current.slides.findIndex((sl) => sl.id === slideId);
+  if (index < 0) return delay({ ok: false, errors: ['That slide wasn’t found.'] });
+  const next: HeroSlider = { ...w.r.current, slides: w.r.current.slides.filter((sl) => sl.id !== slideId) };
+  w.r.write(next);
+  adminStore.log({ actorId: w.actorId, area: w.r.area, summary: `Removed a slide from ${w.r.name}`, detail: next.slides.length === 0 ? 'No slides left: the banner picture shows on its own' : `Slide ${index + 1}` });
+  return delay({ ok: true, value: next });
+}
+
+export function moveHeroSlide(claimed: Viewer, owner: HeroOwner, slideId: string, direction: 'up' | 'down'): Promise<WriteResult<HeroSlider>> {
+  const w = heroWrite(claimed, owner);
+  if (typeof w === 'string') return delay({ ok: false, errors: [w] });
+  const slides = [...w.r.current.slides];
+  const from = slides.findIndex((sl) => sl.id === slideId);
+  if (from < 0) return delay({ ok: false, errors: ['That slide wasn’t found.'] });
+  const to = direction === 'up' ? from - 1 : from + 1;
+  if (to < 0 || to >= slides.length) return delay({ ok: true, value: w.r.current });
+  [slides[from], slides[to]] = [slides[to]!, slides[from]!];
+  const next: HeroSlider = { ...w.r.current, slides };
+  w.r.write(next);
+  adminStore.log({ actorId: w.actorId, area: w.r.area, summary: `Moved a slide ${direction} on ${w.r.name}`, detail: `Slide ${from + 1} → ${to + 1}` });
+  return delay({ ok: true, value: next });
+}
+
+export function setHeroSettings(claimed: Viewer, owner: HeroOwner, settings: HeroSettings): Promise<WriteResult<HeroSlider>> {
+  const w = heroWrite(claimed, owner);
+  if (typeof w === 'string') return delay({ ok: false, errors: [w] });
+  const before = w.r.current.settings;
+  const next: HeroSettings = { ...settings, intervalSeconds: Math.round(settings.intervalSeconds) };
+  if (next.sliderRevolutionKey === undefined) delete next.sliderRevolutionKey;
+  const problems = validateHeroSettings(next);
+  if (problems.length) return delay({ ok: false, errors: problems });
+  const srChanged = next.mode !== before.mode || next.sliderRevolutionKey !== before.sliderRevolutionKey;
+  // It loads someone else's script on our page, so only Super Admins switch it on or change it.
+  if (srChanged && !isSuperAdmin(w.viewer)) return delay({ ok: false, errors: ['Only Super Admins can set up Slider Revolution.'] });
+  const changes: string[] = [];
+  if (next.transition !== before.transition) changes.push(`Transition: ${before.transition} → ${next.transition}`);
+  if (next.kenBurns !== before.kenBurns) changes.push(`Slow zoom ${next.kenBurns ? 'on' : 'off'}`);
+  if (next.autoplay !== before.autoplay) changes.push(`Plays on its own: ${next.autoplay ? 'on' : 'off'}`);
+  if (next.intervalSeconds !== before.intervalSeconds) changes.push(`Each slide: ${before.intervalSeconds}s → ${next.intervalSeconds}s`);
+  if (next.showText !== before.showText) changes.push(`Slide words ${next.showText ? 'shown' : 'hidden'}`);
+  if (changes.length === 0 && !srChanged) return delay({ ok: true, value: w.r.current });
+  const hero: HeroSlider = { ...w.r.current, settings: next };
+  w.r.write(hero);
+  if (changes.length) adminStore.log({ actorId: w.actorId, area: w.r.area, summary: `Changed the slide settings of ${w.r.name}`, detail: changes.join('. ') });
+  if (srChanged) {
+    const summary = next.mode !== before.mode
+      ? (next.mode === 'slider_revolution' ? `Switched ${w.r.name} to Slider Revolution` : `Switched ${w.r.name} back to the built-in slider`)
+      : `Changed the Slider Revolution module on ${w.r.name}`;
+    adminStore.log({ actorId: w.actorId, area: w.r.area, summary, detail: next.sliderRevolutionKey !== before.sliderRevolutionKey ? (next.sliderRevolutionKey ? 'New embed key' : 'Embed key removed') : undefined });
+  }
+  return delay({ ok: true, value: hero });
+}
 
 export interface NewMemberInput {
   displayName: string;

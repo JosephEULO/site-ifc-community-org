@@ -18,20 +18,27 @@ export function Still({ still, className, children, decorative = false, shade }:
   return (
     // Media frames stay dark in the light theme, so text laid over a still keeps its contrast.
     <div data-theme="dark" className={clsx('relative overflow-hidden text-text', className)}>
-      <div
-        role={decorative ? undefined : 'img'}
-        aria-label={decorative ? undefined : still.alt}
-        aria-hidden={decorative || undefined}
-        className="absolute inset-0"
-        style={{
-          backgroundImage: `radial-gradient(120% 90% at 30% 20%, ${still.from}cc 0%, transparent 60%), linear-gradient(${still.angle ?? 135}deg, ${still.from} 0%, ${still.to} 100%)`,
-        }}
-      >
-        {still.src && <UploadedPicture still={still} />}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(0,0,0,0.55)_100%)]" />
-        {shade ? <ShadeOverlay shade={shade} /> : null}
-      </div>
+      <StillLayer still={still} decorative={decorative} shade={shade} />
       {children}
+    </div>
+  );
+}
+
+/** The picture layer of a Still on its own (the hero slider reuses it so a one-picture hero is unchanged). */
+export function StillLayer({ still, decorative = false, shade }: { still: MockStill; decorative?: boolean; shade?: number }) {
+  return (
+    <div
+      role={decorative ? undefined : 'img'}
+      aria-label={decorative ? undefined : still.alt}
+      aria-hidden={decorative || undefined}
+      className="absolute inset-0"
+      style={{
+        backgroundImage: `radial-gradient(120% 90% at 30% 20%, ${still.from}cc 0%, transparent 60%), linear-gradient(${still.angle ?? 135}deg, ${still.from} 0%, ${still.to} 100%)`,
+      }}
+    >
+      {still.src && <UploadedPicture still={still} />}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(0,0,0,0.55)_100%)]" />
+      {shade ? <ShadeOverlay shade={shade} /> : null}
     </div>
   );
 }

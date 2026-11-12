@@ -7,10 +7,13 @@ import type { CommunityEvent } from '@/core/types';
 import { EventFormDialog } from './EventFormDialog';
 import { RichText } from '@/features/richtext';
 import { PictureEditButton } from '../media/PictureEditor';
+import { HeroBanner } from '../hero/HeroBanner';
+import { HeroSlidesButton } from '../hero/HeroSlidesEditor';
+import { isSuperAdmin } from '@/core/permissions';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
 import { LAB_SPACE_ID } from '@/core/api/seed';
 import { eventDate } from '@/core/format';
-import { Avatar, Button, Card, MockBadge, PageHeader, Pill, Reveal, Skeleton, Still } from '@/design-system';
+import { Avatar, Button, Card, MockBadge, PageHeader, Pill, Reveal, Skeleton } from '@/design-system';
 
 export function EventsPage() {
   const { data, isLoading } = useQuery({ queryKey: ['events'], queryFn: getEvents });
@@ -36,14 +39,15 @@ export function EventsPage() {
             <li key={e.id}>
               <Reveal index={i}>
                 <Card className="overflow-hidden">
-                  <Still still={banner} decorative className="h-24 sm:h-28">
+                  <HeroBanner banner={banner} hero={e.hero} label={e.title} compact showAdminNotes={isSuperAdmin(viewer)} decorative className="h-24 sm:h-28">
                     {canManage && (
-                      <div className="absolute right-3 top-3 flex flex-wrap justify-end gap-2">
+                      <div className="absolute right-3 top-3 z-30 flex flex-wrap justify-end gap-2">
                         <PictureEditButton slot="banner" trigger="overlay" ownerLabel={`${e.title}’s`} current={banner} onSave={async (p) => refresh(await setEventPicture(viewer, e.id, 'banner', p))} />
+                        <HeroSlidesButton owner={{ kind: 'event', id: e.id }} ownerLabel={`${e.title}’s`} banner={banner} onChanged={refresh} />
                         <PictureEditButton slot="avatar" trigger="overlay" ownerLabel={`${e.title}’s`} initials={e.title.slice(0, 2)} current={image} shape="square" onSave={async (p) => refresh(await setEventPicture(viewer, e.id, 'avatar', p))} />
                       </div>
                     )}
-                  </Still>
+                  </HeroBanner>
                   <div className="flex gap-5 p-5">
                     <div className="flex shrink-0 flex-col items-center gap-3">
                       <Avatar member={{ displayName: e.title, avatar: image }} size="lg" shape="square" className="-mt-14 ring-4 ring-surface" />

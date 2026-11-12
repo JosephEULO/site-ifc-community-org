@@ -7,12 +7,14 @@ import { getRole } from '@/core/taxonomy';
 import { getMemberById, getSpace, getSpaceEvents, getSpaceMembers, isModuleOn, isSpaceModuleOn, setSpaceBannerShade, setSpacePicture, DEFAULT_BANNER_SHADE, spaceMemberCount, spaceIcon } from '@/core/api';
 import { canEditSpacePictures } from '@/core/permissions';
 import { PictureEditButton } from '../media/PictureEditor';
+import { HeroBanner } from '../hero/HeroBanner';
+import { HeroSlidesButton } from '../hero/HeroSlidesEditor';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
 import { isSuperAdmin } from '@/core/permissions';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { eventDate, formatCount } from '@/core/format';
-import { Avatar, ButtonLink, Card, EmptyState, Icon, Pill, Reveal, RoleLine, Skeleton, Still } from '@/design-system';
+import { Avatar, ButtonLink, Card, EmptyState, Icon, Pill, Reveal, RoleLine, Skeleton } from '@/design-system';
 import { PostCard } from '../feed/PostCard';
 import { SharePrompt } from '../media/SharePrompt';
 import { JoinButton } from './JoinButton';
@@ -33,7 +35,8 @@ export function SpacePage() {
   const setTab = (t: Tab) => { setTabState(t); if (params.get('tab')) setParams((p) => { p.delete('tab'); p.delete('role'); return p; }, { replace: true }); };
   const roleParam = params.get('role');
   const roleFilter = roleParam ? (() => { const r = getRole(roleParam); return r ? { id: r.id, label: r.label } : null; })() : null;
-  const { data, isLoading } = useQuery({ queryKey: ['space', slug, account.id, version], queryFn: () => getSpace(viewer, slug) });
+  // Keep showing this Space while it refreshes after an edit (an open dialog on the page stays open).
+  const { data, isLoading } = useQuery({ queryKey: ['space', slug, account.id, version], queryFn: () => getSpace(viewer, slug), placeholderData: (prev, prevQuery) => (prevQuery?.queryKey[1] === slug && prevQuery?.queryKey[2] === account.id ? prev : undefined) });
   const spaceId = data?.space.id;
   const { data: members } = useQuery({ queryKey: ['space-members', spaceId, account.id, version], queryFn: () => getSpaceMembers(viewer, spaceId!), enabled: Boolean(spaceId) });
   const { data: events } = useQuery({ queryKey: ['space-events', spaceId, version], queryFn: () => getSpaceEvents(spaceId!), enabled: Boolean(spaceId) });
@@ -65,10 +68,11 @@ export function SpacePage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <Still still={space.cover} shade={space.cover.shade ?? DEFAULT_BANNER_SHADE} className="min-h-[260px] w-full border border-line sm:letterbox sm:min-h-0">
+      <HeroBanner banner={space.cover} shade={space.cover.shade ?? DEFAULT_BANNER_SHADE} hero={space.hero} label={space.name} showAdminNotes={isSuperAdmin(viewer)} className="min-h-[260px] w-full border border-line sm:letterbox sm:min-h-0">
         {canEditPictures && (
-          <div className="absolute right-3 top-3 z-10">
+          <div className="absolute right-3 top-3 z-30 flex flex-col items-end gap-2 sm:flex-row">
             <PictureEditButton slot="banner" trigger="overlay" ownerLabel={`${space.name}’s`} current={space.cover} shadeValue={space.cover.shade ?? DEFAULT_BANNER_SHADE} onSave={async (p) => refresh(await setSpacePicture(viewer, space.id, 'banner', p))} onSaveShade={async (s) => refresh(await setSpaceBannerShade(viewer, space.id, s))} />
+            <HeroSlidesButton owner={{ kind: 'space', id: space.id }} ownerLabel={`${space.name}’s`} banner={space.cover} bannerShade={space.cover.shade ?? DEFAULT_BANNER_SHADE} pageHasTitle onChanged={refresh} />
           </div>
         )}
         <div className="absolute inset-0 flex flex-col justify-end gap-3 p-6 sm:p-10">
@@ -84,7 +88,7 @@ export function SpacePage() {
             <span className="text-xs text-text/70">{formatCount(spaceMemberCount(space))} members</span>
           </div>
         </div>
-      </Still>
+      </HeroBanner>
 
       <div role="tablist" aria-label={`${space.name} sections`} className="flex gap-1 overflow-x-auto border-b border-line">
         {tabs.map((t) => (
