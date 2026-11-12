@@ -39,7 +39,7 @@ export interface SpaceSettings {
   hero?: HeroSlider;
 }
 
-export type AuditArea = 'module' | 'space' | 'role' | 'event' | 'project' | 'member' | 'content' | 'site';
+export type AuditArea = 'module' | 'space' | 'role' | 'event' | 'project' | 'member' | 'content' | 'site' | 'invite';
 
 export interface AuditEntry {
   id: string;

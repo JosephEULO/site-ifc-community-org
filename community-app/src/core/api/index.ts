@@ -48,3 +48,25 @@ export const exportMyData = pick('exportMyData');
 export const deleteMyAccount = pick('deleteMyAccount');
 export const getProfilePage = pick('getProfilePage');
 export const getSessionViewer = pick('getSessionViewer');
+
+// Milestone 3: Spaces, members, tags, notifications, reports and invite links.
+export const getPost = pick('getPost');
+export const getSpaces = pick('getSpaces');
+export const getSpace = pick('getSpace');
+export const joinSpace = pick('joinSpace');
+export const leaveSpace = pick('leaveSpace');
+export const getMembers = pick('getMembers');
+export const getSpaceMembers = pick('getSpaceMembers');
+export const findMentionCandidates = pick('findMentionCandidates');
+export const removeMyTag = pick('removeMyTag');
+export const getNotifications = pick('getNotifications');
+export const getUnreadNotificationCount = pick('getUnreadNotificationCount');
+export const markNotificationsRead = pick('markNotificationsRead');
+export const reportContent = pick('reportContent');
+export const getModerationQueue = pick('getModerationQueue');
+export const resolveReport = pick('resolveReport');
+export const getSpaceInvites = pick('getSpaceInvites');
+export const createSpaceInvite = pick('createSpaceInvite');
+export const revokeSpaceInvite = pick('revokeSpaceInvite');
+export const previewSpaceInvite = pick('previewSpaceInvite');
+export const acceptSpaceInvite = pick('acceptSpaceInvite');

@@ -140,6 +140,8 @@ export interface Space {
   icon?: MockStill;
   /** Banner slides (Joey, 2026-11-12). Unset or empty: the cover shows on its own, as before. */
   hero?: HeroSlider;
+  /** The Space's switches as the server sent them (live backend). Unset: read the demo settings. */
+  modules?: Partial<Record<'activity' | 'events' | 'members_list', boolean>>;
 }
 
 export type PostVisibility =
@@ -201,6 +203,77 @@ export interface Post {
   mediaDeletedAt?: string;
   /** Created through the composer in this browser (demo). */
   demoCreated?: boolean;
+  /**
+   * Who is tagged in the post and its comments (milestone 3). Only these @handles link to a profile;
+   * someone who couldn't be tagged, or removed their tag, shows as plain text. Unset on old demo posts.
+   */
+  tags?: PostTag[];
+}
+
+/** A member tagged with @handle in a post (commentId unset) or one of its comments. */
+export interface PostTag {
+  memberId: string;
+  handle: string;
+  commentId?: string;
+  /** The tagged member took their tag off; an edit doesn't put it back. */
+  removed?: boolean;
+}
+
+/** Everything a notification can be about (milestone 3). Email notices come later. */
+export type NotificationKind = 'mention' | 'reply' | 'reaction' | 'report_outcome' | 'invite_accepted';
+
+export interface AppNotification {
+  id: string;
+  kind: NotificationKind;
+  createdAt: string;
+  read: boolean;
+  /** Who did it (not shown for report outcomes: moderators aren't named). */
+  actor?: Member;
+  /** The post it's about, when the reader can still see it. */
+  post?: { id: string; excerpt: string; spaceName?: string };
+  commentId?: string;
+  reaction?: ReactionKey;
+  /** For a report outcome: what the moderators did. */
+  outcome?: 'hidden' | 'dismissed';
+  space?: { id: string; name: string; slug: string };
+}
+
+/** An invite link to a Space (plan, section 2b). The full code is only shown when it's made. */
+export interface SpaceInvite {
+  id: string;
+  spaceId: string;
+  /** The code's last four characters, to tell links apart. */
+  tokenHint: string;
+  createdBy?: Member;
+  createdAt: string;
+  expiresAt: string;
+  maxUses: number;
+  useCount: number;
+  revokedAt?: string;
+  status: InviteStatus;
+}
+
+export type InviteStatus = 'active' | 'expired' | 'used_up' | 'revoked';
+
+/** What an invite link leads to, before accepting it. The Space is named only while the link works. */
+export type InvitePreview =
+  | { status: 'active'; space: Pick<Space, 'id' | 'slug' | 'name' | 'tagline' | 'visibility'>; alreadyMember: boolean }
+  | { status: InviteStatus | 'invalid' };
+
+/** One reported post or comment in the moderation queue, with every open report on it. */
+export interface ModerationItem {
+  /** Any one of its reports, to resolve them all. */
+  reportId: string;
+  postId: string;
+  commentId?: string;
+  space?: { id: string; name: string; slug: string };
+  author: Member;
+  body: string;
+  hasMedia: boolean;
+  hidden: boolean;
+  createdAt: string;
+  firstReportedAt: string;
+  reports: { id: string; reason: string; note: string; createdAt: string }[];
 }
 
 export interface CommunityEvent {
@@ -287,4 +360,6 @@ export interface Viewer {
   /** Space ids this viewer belongs to (Lab membership included only after approval). */
   spaceIds: string[];
   labApplication: ApplicationStatus;
+  /** Spaces this viewer moderates, as the live backend reports them (screens only; the server decides). */
+  moderatedSpaceIds?: string[];
 }

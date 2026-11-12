@@ -8,6 +8,7 @@ import { resetTierOverrides } from '@/core/membership/tiers';
 import { membershipStore } from '@/core/api/membershipStore';
 import { applicationStore } from '@/core/api/applicationStore';
 import { adminStore } from '@/core/api/adminStore';
+import { communityStore } from '@/core/api/communityStore';
 import { mockUploadSettings } from '@/features/media/uploadAdapter';
 import { useSession } from '@/core/auth/session';
 import { useSettingsStore } from '@/core/settings/settingsStore';
@@ -44,6 +45,7 @@ beforeEach(() => {
   membershipStore.reset();
   applicationStore.reset();
   adminStore.reset();
+  communityStore.reset();
   mockUploadSettings.failNext = false;
   useSession.setState({ accountId: 'member', joinedMemberId: null, storeVersion: 0 });
 });

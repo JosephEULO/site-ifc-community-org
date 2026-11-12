@@ -16,7 +16,9 @@ import { DEFAULT_SETTINGS, settingsProblems, type MemberSettings } from '../sett
 import { normalizeRichText, richTextLength } from '../richtext';
 import { validatePostContent, MAX_COMMENT_CHARS } from '../profile/postSchema';
 import type { WriteResult } from '../profile/schema';
-import type { ApplicationAction, Comment, LabAnswers, LabApplication, Member, MockStill, PlatformRole, Post, PostVisibility, ReactionKey, RoleSelection, Space, Viewer } from '../types';
+import type { AppNotification, ApplicationAction, Comment, InvitePreview, LabAnswers, LabApplication, Member, MockStill, ModerationItem, NotificationKind, PlatformRole, Post, PostTag, PostVisibility, ReactionKey, RoleSelection, Space, SpaceInvite, Viewer } from '../types';
+import { canParticipateInSpace } from '../permissions';
+import { inviteProblems, reportProblems } from '../moderation/reports';
 import type * as Mock from './mockApi';
 import { supabase } from './supabaseClient';
 
@@ -34,12 +36,18 @@ export type ProfileCardRow = Pick<ProfileRow, 'id' | 'handle' | 'display_name' |
 export interface SpaceRow {
   id: string; slug: string; name: string; tagline: string; description: string;
   visibility: Space['visibility']; accent: Space['accent']; cover: PictureJson | null; icon: PictureJson | null;
+  kind?: 'group' | 'lounge' | 'lab'; banner_shade?: number;
+  space_moderators?: { profile_id: string }[];
+  space_modules?: { module_id: 'activity' | 'events' | 'members_list'; enabled: boolean }[];
+  space_members?: { count: number }[];
 }
+export interface MentionRow { profile_id: string; comment_id: string | null; removed_at: string | null; profile?: { handle: string } | null }
 export interface CommentRow { id: string; author_id: string; body: string; created_at: string; edited_at: string | null; hidden_at: string | null }
 export interface PostRow {
   id: string; author_id: string; space_id: string | null; visibility: 'public' | 'members' | 'space'; body: string;
   media: Post['media'] | null; pinned: boolean; hidden_at: string | null; edited_at: string | null; created_at: string;
   author?: ProfileCardRow; space?: SpaceRow | null; comments?: CommentRow[]; reactions?: { profile_id: string; kind: ReactionKey }[];
+  mentions?: MentionRow[];
 }
 interface ApplicationRow {
   id: string; profile_id: string; status: LabApplication['status']; answers: LabAnswers; reviewer_message: string | null;
@@ -67,10 +75,21 @@ export function toMember(r: ProfileRow | ProfileCardRow): Member {
 }
 
 export function toSpace(r: SpaceRow): Space {
+  const modules: Space['modules'] = {};
+  for (const m of r.space_modules ?? []) modules[m.module_id] = m.enabled;
   return {
     id: r.id, slug: r.slug, name: r.name, tagline: r.tagline, description: r.description, visibility: r.visibility,
-    cover: still(r.cover, r.name), icon: r.icon ? still(r.icon, r.name) : undefined, memberCount: 0, accent: r.accent,
+    cover: { ...still(r.cover, r.name), ...(r.banner_shade === undefined ? {} : { shade: r.banner_shade }) },
+    icon: r.icon ? still(r.icon, r.name) : undefined, memberCount: r.space_members?.[0]?.count ?? 0, accent: r.accent,
+    moderatorIds: (r.space_moderators ?? []).map((m) => m.profile_id), modules,
   };
+}
+
+/** Tags as the database keeps them: only these @handles link to a profile. */
+export function toTags(rows: MentionRow[] | undefined): PostTag[] {
+  return (rows ?? []).filter((m) => m.profile?.handle).map((m) => ({
+    memberId: m.profile_id, handle: m.profile!.handle, ...(m.comment_id ? { commentId: m.comment_id } : {}), ...(m.removed_at ? { removed: true } : {}),
+  }));
 }
 
 export function toComment(r: CommentRow): Comment {
@@ -85,7 +104,7 @@ export function toPost(r: PostRow): Post {
     id: r.id, authorId: r.author_id, spaceId: r.space_id ?? undefined, body: r.body, media: r.media ?? undefined, visibility,
     createdAt: r.created_at, reactions: { applause: 0, insight: 0, heart: 0 }, reactedBy,
     comments: (r.comments ?? []).map(toComment).sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
-    editedAt: r.edited_at ?? undefined, hiddenAt: r.hidden_at ?? undefined, pinned: r.pinned || undefined,
+    editedAt: r.edited_at ?? undefined, hiddenAt: r.hidden_at ?? undefined, pinned: r.pinned || undefined, tags: toTags(r.mentions),
   };
 }
 
@@ -115,7 +134,8 @@ const fail = <T>(error: PostgrestError | null | string): WriteResult<T> =>
 // Authors come as cards (name, handle, picture, roles): all a post shows, and all a signed-out
 // visitor may read of a members-only profile (20261112100800_profile_visibility.sql).
 const AUTHOR_CARD = 'id, handle, display_name, avatar, platform_role, profile_roles(*)';
-const POST_SELECT = `*, author:profiles!posts_author_id_fkey(${AUTHOR_CARD}), space:spaces(*), comments(*), reactions(profile_id, kind)`;
+const SPACE_SELECT = '*, space_moderators(profile_id), space_modules(module_id, enabled)';
+const POST_SELECT = `*, author:profiles!posts_author_id_fkey(${AUTHOR_CARD}), space:spaces(${SPACE_SELECT}), comments(*), reactions(profile_id, kind), mentions(profile_id, comment_id, removed_at, profile:profiles!mentions_profile_id_fkey(handle))`;
 
 async function loadPost(id: string): Promise<WriteResult<Post>> {
   const { data, error } = await supabase().from('posts').select(POST_SELECT).eq('id', id).single<PostRow>();
@@ -454,13 +474,226 @@ export const getSessionViewer: typeof Mock.getSessionViewer = async () => {
   const { data: auth } = await supabase().auth.getUser();
   const uid = auth.user?.id;
   if (!uid) return visitor;
-  const [profile, spaces, application] = await Promise.all([
+  const [profile, spaces, application, moderated] = await Promise.all([
     supabase().from('profiles').select(PROFILE_SELECT).eq('id', uid).maybeSingle<ProfileRow & { deleted_at: string | null }>(),
     supabase().from('space_members').select('space_id, space:spaces(kind)').eq('profile_id', uid).returns<{ space_id: string; space: { kind: string } | null }[]>(),
     supabase().from('lab_applications').select('status').eq('profile_id', uid).maybeSingle<{ status: LabApplication['status'] }>(),
+    supabase().from('space_moderators').select('space_id').eq('profile_id', uid).returns<{ space_id: string }[]>(),
   ]);
   if (!profile.data || profile.data.deleted_at) return visitor;
   const rows = spaces.data ?? [];
   const inLab = rows.some((r) => r.space?.kind === 'lab');
-  return { member: toMember(profile.data), spaceIds: rows.map((r) => r.space_id), labApplication: inLab ? 'approved' : application.data?.status ?? 'not_applied' };
+  return {
+    member: toMember(profile.data), spaceIds: rows.map((r) => r.space_id), labApplication: inLab ? 'approved' : application.data?.status ?? 'not_applied',
+    moderatedSpaceIds: (moderated.data ?? []).map((r) => r.space_id),
+  };
+};
+
+// Milestone 3: Spaces, members, tags, notifications, reports and invite links --------------------
+
+const toFeedItem = (r: PostRow): Mock.FeedItem => ({ post: toPost(r), author: toMember(r.author!), space: r.space ? toSpace(r.space) : undefined });
+
+export const getPost: typeof Mock.getPost = async (_claimed, postId) => {
+  const { data, error } = await supabase().from('posts').select(POST_SELECT).eq('id', postId).maybeSingle<PostRow>();
+  if (error) throw new Error(friendly(error));
+  return data?.author ? toFeedItem(data) : null;
+};
+
+export const getSpaces: typeof Mock.getSpaces = async () => {
+  const { data, error } = await supabase().from('spaces').select(`${SPACE_SELECT}, space_members(count)`).order('created_at').returns<SpaceRow[]>();
+  if (error) throw new Error(friendly(error));
+  return (data ?? []).map(toSpace);
+};
+
+/** A Space by its address. Who may take part is worked out for the screen; the database decides again on every write. */
+export const getSpace: typeof Mock.getSpace = async (claimed, slug) => {
+  const { data, error } = await supabase().from('spaces').select(`${SPACE_SELECT}, space_members(count)`).eq('slug', slug).maybeSingle<SpaceRow>();
+  if (error) throw new Error(friendly(error));
+  if (!data) return null;
+  const space = toSpace(data);
+  const activityOn = space.modules?.activity ?? true;
+  const posts = await getFeed(claimed, space.id);
+  return { space, canParticipate: canParticipateInSpace(claimed, space) && activityOn, posts };
+};
+
+export const joinSpace: typeof Mock.joinSpace = async (_claimed, spaceId) => {
+  const { data: auth } = await supabase().auth.getUser();
+  if (!auth.user) return fail('Join the Collective first. It is free.');
+  const { error } = await supabase().from('space_members').insert({ space_id: spaceId, profile_id: auth.user.id });
+  if (error) return fail(/row-level security/i.test(error.message) ? 'This Space is invite only.' : friendly(error));
+  const { data } = await supabase().from('spaces').select(SPACE_SELECT).eq('id', spaceId).single<SpaceRow>();
+  return data ? { ok: true, value: toSpace(data) } : fail('Space not found.');
+};
+
+export const leaveSpace: typeof Mock.leaveSpace = async (_claimed, spaceId) => {
+  const { data: auth } = await supabase().auth.getUser();
+  if (!auth.user) return fail('Space not found.');
+  const { data, error } = await supabase().from('space_members').delete().match({ space_id: spaceId, profile_id: auth.user.id }).select('space_id');
+  if (error) return fail(error);
+  if (!data?.length) return fail('Everyone in the Collective is part of the Lounge.');
+  const { data: space } = await supabase().from('spaces').select(SPACE_SELECT).eq('id', spaceId).single<SpaceRow>();
+  return space ? { ok: true, value: toSpace(space) } : fail('Space not found.');
+};
+
+/** Cards from find_members(): a visitor's card carries only what visitors may read. */
+type CardJson = ProfileCardRow & { profile_roles: NonNullable<ProfileRow['profile_roles']> };
+
+export const getMembers: typeof Mock.getMembers = async (filters = {}) => {
+  const { data, error } = await supabase().rpc('find_members', {
+    role: filters.roleId ?? null, category: filters.categoryId ?? null, department: filters.departmentId ?? null,
+    query: filters.query?.trim() || null, primary_only: Boolean(filters.primaryOnly),
+  });
+  if (error) throw new Error(friendly(error));
+  return ((data ?? []) as CardJson[]).map(toMember);
+};
+
+/** A Space's members, or null when its list is private to the viewer (or switched off). */
+export const getSpaceMembers: typeof Mock.getSpaceMembers = async (_claimed, spaceId) => {
+  const { data, error } = await supabase().rpc('find_members', { space: spaceId });
+  if (error) throw new Error(friendly(error));
+  return data === null ? null : (data as CardJson[]).map(toMember);
+};
+
+export const findMentionCandidates: typeof Mock.findMentionCandidates = async (_claimed, query) => {
+  const { data, error } = await supabase().rpc('mention_suggestions', { q: query });
+  return error ? [] : ((data ?? []) as CardJson[]).map(toMember);
+};
+
+export const removeMyTag: typeof Mock.removeMyTag = async (_claimed, postId, commentId) => {
+  const { error } = await supabase().rpc('remove_my_tag', { post: postId, comment: commentId ?? null });
+  return error ? fail(error) : loadPost(postId);
+};
+
+// Notifications ---------------------------------------------------------------------------------
+
+interface NotificationRow {
+  id: number; kind: NotificationKind; created_at: string; read_at: string | null; reaction: ReactionKey | null; detail: string | null; comment_id: string | null;
+  actor: ProfileCardRow | null; post: { id: string; body: string; space: { name: string } | null } | null;
+  comment: { body: string } | null; space: { id: string; name: string; slug: string } | null;
+}
+
+const clipText = (text: string, max = 120) => {
+  const plain = text.replace(/[*_#>`[\]]|\(https?:\/\/[^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+  return plain.length > max ? `${plain.slice(0, max - 1)}…` : plain;
+};
+
+export function toNotification(r: NotificationRow): AppNotification {
+  return {
+    id: String(r.id), kind: r.kind, createdAt: r.created_at, read: Boolean(r.read_at),
+    ...(r.actor && r.kind !== 'report_outcome' ? { actor: toMember(r.actor) } : {}),
+    ...(r.post ? { post: { id: r.post.id, excerpt: clipText(r.comment?.body ?? r.post.body), ...(r.post.space ? { spaceName: r.post.space.name } : {}) } } : {}),
+    ...(r.comment_id ? { commentId: r.comment_id } : {}),
+    ...(r.reaction ? { reaction: r.reaction } : {}),
+    ...(r.detail === 'hidden' || r.detail === 'dismissed' ? { outcome: r.detail } : {}),
+    ...(r.space ? { space: r.space } : {}),
+  };
+}
+
+export const getNotifications: typeof Mock.getNotifications = async () => {
+  const { data, error } = await supabase().from('notifications')
+    .select(`id, kind, created_at, read_at, reaction, detail, comment_id, actor:profiles!notifications_actor_id_fkey(${AUTHOR_CARD}), post:posts(id, body, space:spaces(name)), comment:comments(body), space:spaces(id, name, slug)`)
+    .order('created_at', { ascending: false }).limit(100).returns<NotificationRow[]>();
+  if (error) throw new Error(friendly(error));
+  return (data ?? []).map(toNotification);
+};
+
+export const getUnreadNotificationCount: typeof Mock.getUnreadNotificationCount = async () => {
+  const { count, error } = await supabase().from('notifications').select('id', { count: 'exact', head: true }).is('read_at', null);
+  return error ? 0 : count ?? 0;
+};
+
+export const markNotificationsRead: typeof Mock.markNotificationsRead = async (_claimed, ids) => {
+  const { data, error } = await supabase().rpc('mark_notifications_read', { ids: ids ? ids.map(Number) : null });
+  return error ? fail(error) : { ok: true, value: (data as number) ?? 0 };
+};
+
+// Reports and the moderation queue ---------------------------------------------------------------
+
+export const reportContent: typeof Mock.reportContent = async (_claimed, input) => {
+  const problems = reportProblems(input.reason, input.note ?? '');
+  if (problems.length) return { ok: false, errors: problems };
+  const { error } = await supabase().rpc('report_content', { post: input.postId, reason: input.reason, note: (input.note ?? '').trim(), comment: input.commentId ?? null });
+  return error ? fail(error) : { ok: true, value: true };
+};
+
+interface QueueJson {
+  reportId: string; postId: string; commentId: string | null; spaceId: string | null; spaceName: string | null; spaceSlug: string | null;
+  author: CardJson; body: string; hasMedia: boolean; hidden: boolean; createdAt: string; firstReportedAt: string;
+  reports: { id: string; reason: string; note: string; createdAt: string }[];
+}
+
+export function toModerationItem(r: QueueJson): ModerationItem {
+  return {
+    reportId: r.reportId, postId: r.postId, ...(r.commentId ? { commentId: r.commentId } : {}),
+    ...(r.spaceId && r.spaceName && r.spaceSlug ? { space: { id: r.spaceId, name: r.spaceName, slug: r.spaceSlug } } : {}),
+    author: toMember(r.author), body: r.body, hasMedia: r.hasMedia, hidden: r.hidden, createdAt: r.createdAt, firstReportedAt: r.firstReportedAt, reports: r.reports,
+  };
+}
+
+export const getModerationQueue: typeof Mock.getModerationQueue = async () => {
+  const { data, error } = await supabase().rpc('moderation_queue');
+  if (error) throw new Error(friendly(error));
+  return data === null ? null : (data as QueueJson[]).map(toModerationItem);
+};
+
+export const resolveReport: typeof Mock.resolveReport = async (_claimed, reportId, action, note = '') => {
+  const { data, error } = await supabase().rpc('resolve_report', { report: reportId, action, note });
+  return error ? fail(error) : { ok: true, value: (data as number) ?? 0 };
+};
+
+// Space invite links ------------------------------------------------------------------------------
+
+interface InviteRow {
+  id: string; space_id: string; token_hint: string; created_at: string; expires_at: string; max_uses: number; use_count: number;
+  revoked_at: string | null; creator: ProfileCardRow | null;
+}
+const INVITE_SELECT = `id, space_id, token_hint, created_at, expires_at, max_uses, use_count, revoked_at, creator:profiles!space_invites_created_by_fkey(${AUTHOR_CARD})`;
+
+export function toInvite(r: InviteRow): SpaceInvite {
+  const status: SpaceInvite['status'] = r.revoked_at ? 'revoked' : new Date(r.expires_at).getTime() <= Date.now() ? 'expired' : r.use_count >= r.max_uses ? 'used_up' : 'active';
+  return {
+    id: r.id, spaceId: r.space_id, tokenHint: r.token_hint, createdAt: r.created_at, expiresAt: r.expires_at, maxUses: r.max_uses, useCount: r.use_count,
+    status, ...(r.creator ? { createdBy: toMember(r.creator) } : {}), ...(r.revoked_at ? { revokedAt: r.revoked_at } : {}),
+  };
+}
+
+/** A Space's links, or null when the viewer may not manage them (the database shows them none). */
+export const getSpaceInvites: typeof Mock.getSpaceInvites = async (claimed, spaceId) => {
+  const { data: space } = await supabase().from('spaces').select(SPACE_SELECT).eq('id', spaceId).maybeSingle<SpaceRow>();
+  if (!space) return null;
+  const me = claimed.member;
+  if (!me || space.kind !== 'group' || !(me.platformRole === 'super_admin' || (space.space_moderators ?? []).some((m) => m.profile_id === me.id))) return null;
+  const { data, error } = await supabase().from('space_invites').select(INVITE_SELECT).eq('space_id', spaceId).order('created_at', { ascending: false }).returns<InviteRow[]>();
+  if (error) throw new Error(friendly(error));
+  return (data ?? []).map(toInvite);
+};
+
+export const createSpaceInvite: typeof Mock.createSpaceInvite = async (_claimed, spaceId, limits) => {
+  const problems = inviteProblems(limits.days, limits.maxUses);
+  if (problems.length) return { ok: false, errors: problems };
+  const { data, error } = await supabase().rpc('create_space_invite', { space: spaceId, days: limits.days, max_uses: limits.maxUses });
+  if (error || !data) return fail(error);
+  const made = data as { id: string; token: string };
+  const { data: row } = await supabase().from('space_invites').select(INVITE_SELECT).eq('id', made.id).single<InviteRow>();
+  return row ? { ok: true, value: { invite: toInvite(row), token: made.token } } : fail('The link was made, but it could not be shown. Refresh the page.');
+};
+
+export const revokeSpaceInvite: typeof Mock.revokeSpaceInvite = async (_claimed, inviteId) => {
+  const { error } = await supabase().rpc('revoke_space_invite', { invite: inviteId });
+  if (error) return fail(error);
+  const { data } = await supabase().from('space_invites').select(INVITE_SELECT).eq('id', inviteId).single<InviteRow>();
+  return data ? { ok: true, value: toInvite(data) } : fail('Invite link not found.');
+};
+
+export const previewSpaceInvite: typeof Mock.previewSpaceInvite = async (_claimed, token) => {
+  const { data, error } = await supabase().rpc('space_invite_preview', { token });
+  if (error || !data) return { status: 'invalid' };
+  const p = data as { status: InvitePreview['status']; spaceId?: string; slug?: string; name?: string; tagline?: string; visibility?: Space['visibility']; alreadyMember?: boolean };
+  if (p.status !== 'active') return { status: p.status } as InvitePreview;
+  return { status: 'active', space: { id: p.spaceId!, slug: p.slug!, name: p.name!, tagline: p.tagline ?? '', visibility: p.visibility! }, alreadyMember: Boolean(p.alreadyMember) };
+};
+
+export const acceptSpaceInvite: typeof Mock.acceptSpaceInvite = async (_claimed, token) => {
+  const { data, error } = await supabase().rpc('accept_space_invite', { token });
+  return error || !data ? fail(error) : { ok: true, value: data as { spaceId: string; slug: string; name: string; alreadyMember: boolean } };
 };

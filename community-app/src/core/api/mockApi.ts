@@ -11,7 +11,9 @@ import { applicationStore } from './applicationStore';
 import { adminStore, spaceStore, COMMUNITY_MODULES, SPACE_MODULES, type AuditArea, type AuditEntry, type CommunityModuleId, type SpaceModuleId, type SpaceSettings } from './adminStore';
 import { ALLOW_REAPPLY_AFTER_DECLINE, MAX_REVIEW_NOTE, normalizeLabAnswers, validateLabAnswers } from '../lab/applicationSchema';
 import { MAX_COMMENT_CHARS, validatePostContent } from '../profile/postSchema';
-import { canDiscoverSpace, canEditEventPictures, canEditMemberImages, canEditSpacePictures, canManageCommunityContent, canManageEvent, canModerate, canParticipateInSpace, canReadPost, isSuperAdmin } from '../permissions';
+import { canDiscoverSpace, canEditEventPictures, canEditMemberImages, canEditSpacePictures, canManageCommunityContent, canManageEvent, canModerate, canModerateInSpace, canParticipateInSpace, canReadPost, isSuperAdmin } from '../permissions';
+import { communityStore, newId, type StoredInvite, type StoredNotification } from './communityStore';
+import { INVITE_STATUS_MESSAGE, inviteProblems, reportProblems, reportReasonLabel } from '../moderation/reports';
 import { eventStore } from './eventStore';
 import { projectStore } from './projectStore';
 import { categories, departments, getRole, isConfiguredRole, portfolioSections, rankedRoles, roleSearchTerms, roleSelectionSchema, roleSelectionSchemaFor, roles as liveRoles, type ProfessionalRole } from '../taxonomy';
@@ -22,10 +24,11 @@ import { accessFor, describeRule, isTieredModule, validRule, type AccessRule, ty
 import { settingsFor, settingsProblems, useSettingsStore, type MemberSettings } from '../settings/settingsStore';
 import { emailSchema, issues, onboardingProgress, passwordProblems, signUpSchema, type AccountSession, type OAuthProvider, type OnboardingData, type OnboardingProgress, type OnboardingStep, type SignUpInput } from '../auth/account';
 import { useSession, currentAccount } from '../auth/session';
-import { normalizeRichText, richTextLength, richTextPlain } from '../richtext';
+import { mentionedHandlesIn, normalizeRichText, richTextLength, richTextPlain } from '../richtext';
 import { LOUNGE_SPACE_ID } from './seed';
 import { MAX_HERO_SLIDES, normalizeHero, slideWord, validateHeroSettings, validateSlideInput, type HeroSlideInput } from '../hero';
 import type { HeroSettings, HeroSlider, HeroSlide } from '../types';
+import type { AppNotification, InvitePreview, ModerationItem, PostTag, SpaceInvite } from '../types';
 import type { ApplicationAction, ApplicationStatus, Comment, LabAnswers, LabApplication, SpaceVisibility, CommunityEvent, EventStatus, ProjectStatus, Member, MockStill, Post, PostMedia, PostVisibility, ProjectPreview, ReactionKey, Space, Viewer } from '../types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 180;
@@ -69,7 +72,7 @@ export function getFeed(claimed: Viewer, spaceId?: string): Promise<FeedItem[]> 
   const items = postStore.all()
     .filter((p) => (spaceId ? p.spaceId === spaceId : true))
     .filter((p) => !p.spaceId || adminStore.isSpaceModuleOn(p.spaceId, 'activity'))
-    .filter((p) => canReadPost(viewer, p) && (!p.hiddenAt || canModerate(viewer)))
+    .filter((p) => canReadPost(viewer, p) && (!p.hiddenAt || canModerateInSpace(viewer, p.spaceId ? spaceStore.byId(p.spaceId) : undefined)))
     // Pinned posts lead; then newest first.
     .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) || b.createdAt.localeCompare(a.createdAt))
     // A removed video reaches moderators only.
@@ -429,6 +432,7 @@ export function createPost(claimed: Viewer, input: NewPost): Promise<WriteResult
     comments: [],
     demoCreated: true,
   };
+  post.tags = syncTags(post, undefined, viewer.member.id, body);
   postStore.add(post);
   return delay({ ok: true, value: post });
 }
@@ -441,8 +445,11 @@ export function addComment(claimed: Viewer, postId: string, body: string): Promi
   const text = normalizeRichText(body);
   if (!richTextLength(text)) return delay({ ok: false, errors: ['Write a comment first.'] });
   if (richTextLength(text) > MAX_COMMENT_CHARS || text.length > MAX_COMMENT_CHARS * 3) return delay({ ok: false, errors: [`Comments can be up to ${MAX_COMMENT_CHARS} characters.`] });
-  const comment: Comment = { id: `c-new-${Date.now().toString(36)}`, authorId: viewer.member.id, body: text, createdAt: new Date().toISOString() };
-  postStore.replace({ ...post, comments: [...post.comments, comment] });
+  const comment: Comment = { id: `c-new-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, authorId: viewer.member.id, body: text, createdAt: new Date().toISOString() };
+  const withComment: Post = { ...post, comments: [...post.comments, comment] };
+  withComment.tags = syncTags(withComment, comment.id, viewer.member.id, text);
+  postStore.replace(withComment);
+  notifyReply(withComment, comment);
   return delay({ ok: true, value: comment });
 }
 
@@ -478,6 +485,7 @@ export function editPost(claimed: Viewer, postId: string, body: string): Promise
   if (text === post.body) return delay({ ok: true, value: post });
   const byAdmin = viewer.member.id !== post.authorId;
   const updated: Post = { ...post, body: text, editedAt: new Date().toISOString() };
+  updated.tags = syncTags(updated, undefined, post.authorId, text);
   postStore.replace(updated);
   if (byAdmin) logAdminEdit(viewer.member.id, post.authorId, 'post', post.body, text);
   return delay({ ok: true, value: updated });
@@ -495,7 +503,9 @@ export function editComment(claimed: Viewer, postId: string, commentId: string, 
   if (text === comment.body) return delay({ ok: true, value: comment });
   const byAdmin = viewer.member.id !== comment.authorId;
   const updated: Comment = { ...comment, body: text, editedAt: new Date().toISOString() };
-  postStore.replace({ ...post, comments: post.comments.map((c) => (c.id === commentId ? updated : c)) });
+  const nextPost: Post = { ...post, comments: post.comments.map((c) => (c.id === commentId ? updated : c)) };
+  nextPost.tags = syncTags(nextPost, commentId, comment.authorId, text);
+  postStore.replace(nextPost);
   if (byAdmin) logAdminEdit(viewer.member.id, comment.authorId, 'comment', comment.body, text);
   return delay({ ok: true, value: updated });
 }
@@ -512,11 +522,18 @@ function requireModerator(claimed: Viewer): { viewer: Viewer; actorId: string } 
 
 const MOD_DENIED = 'Only moderators and the super-admin can do that.';
 
+/** Community moderators and the super-admin anywhere; a Space's moderators in their Space (option B). */
+function requireHideRights(claimed: Viewer, post: Post | undefined): { viewer: Viewer; actorId: string } | null {
+  const viewer = trusted(claimed);
+  if (!viewer.member || !post) return null;
+  return canModerateInSpace(viewer, post.spaceId ? spaceStore.byId(post.spaceId) : undefined) ? { viewer, actorId: viewer.member.id } : null;
+}
+
 export function setPostHidden(claimed: Viewer, postId: string, hidden: boolean): Promise<WriteResult<Post>> {
-  const mod = requireModerator(claimed);
-  if (!mod) return delay({ ok: false, errors: [MOD_DENIED] });
   const post = postStore.byId(postId);
-  if (!post || !canReadPost(mod.viewer, post)) return delay({ ok: false, errors: ['Post not found.'] });
+  const mod = requireHideRights(claimed, post);
+  if (!mod || !post) return delay({ ok: false, errors: [post && trusted(claimed).member ? MOD_DENIED : 'Post not found.'] });
+  if (!canReadPost(mod.viewer, post)) return delay({ ok: false, errors: ['Post not found.'] });
   const updated: Post = { ...post, hiddenAt: hidden ? new Date().toISOString() : undefined, pinned: hidden ? false : post.pinned };
   postStore.replace(updated);
   const author = store.byId(post.authorId);
@@ -525,9 +542,9 @@ export function setPostHidden(claimed: Viewer, postId: string, hidden: boolean):
 }
 
 export function setCommentHidden(claimed: Viewer, postId: string, commentId: string, hidden: boolean): Promise<WriteResult<Comment>> {
-  const mod = requireModerator(claimed);
-  if (!mod) return delay({ ok: false, errors: [MOD_DENIED] });
   const post = postStore.byId(postId);
+  const mod = requireHideRights(claimed, post);
+  if (!mod) return delay({ ok: false, errors: [MOD_DENIED] });
   const comment = post?.comments.find((c) => c.id === commentId);
   if (!post || !comment || !canReadPost(mod.viewer, post)) return delay({ ok: false, errors: ['Comment not found.'] });
   const updated: Comment = { ...comment, hiddenAt: hidden ? new Date().toISOString() : undefined };
@@ -622,7 +639,7 @@ export function deletePostVideo(claimed: Viewer, postId: string): Promise<WriteR
 /** Comments as this viewer may see them: hidden ones only reach moderators and the super-admin. */
 export function visibleComments(claimed: Viewer, post: Post): Comment[] {
   const viewer = trusted(claimed);
-  return canModerate(viewer) ? post.comments : post.comments.filter((c) => !c.hiddenAt);
+  return canModerateInSpace(viewer, post.spaceId ? spaceStore.byId(post.spaceId) : undefined) ? post.comments : post.comments.filter((c) => !c.hiddenAt);
 }
 
 export function toggleReaction(claimed: Viewer, postId: string, key: ReactionKey): Promise<WriteResult<Post>> {
@@ -632,9 +649,12 @@ export function toggleReaction(claimed: Viewer, postId: string, key: ReactionKey
   if (!post || !canReadPost(viewer, post)) return delay({ ok: false, errors: ['Post not found.'] });
   const who = post.reactedBy?.[key] ?? [];
   const id = viewer.member.id;
-  const nextWho = who.includes(id) ? who.filter((x) => x !== id) : [...who, id];
+  const adding = !who.includes(id);
+  const nextWho = adding ? [...who, id] : who.filter((x) => x !== id);
   const updated: Post = { ...post, reactedBy: { ...post.reactedBy, [key]: nextWho } };
   postStore.replace(updated);
+  if (adding) notify(post.authorId, { kind: 'reaction', actorId: id, postId: post.id, reaction: key });
+  else communityStore.removeNotifications((n) => n.kind === 'reaction' && n.postId === post.id && n.actorId === id && n.reaction === key && !n.readAt);
   return delay({ ok: true, value: updated });
 }
 
@@ -2123,4 +2143,357 @@ function removeAccountData(memberId: string) {
     avatar: { from: '#3a3a3a', to: '#1a1a1a', alt: 'Deleted member' }, banner: CARD_BANNER, roles: [], platformRole: 'member', openToCollaborate: false,
     portfolio: {}, deletedAt: new Date().toISOString(),
   });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Milestone 3: tags, notifications, reports and Space invite links. The same rules as
+// supabase/migrations/20261112101100 to 20261112101400.
+// ---------------------------------------------------------------------------------------------
+
+/** canTagMember, with the writer named: a moderator editing someone's post doesn't tag as themselves. */
+function canTagAs(authorId: string, target: Member): boolean {
+  return canTagMember(buildViewer(authorId), target);
+}
+
+/** Whether a member (not necessarily the one asking) can read a post. */
+function memberReadsPost(memberId: string, post: Post): boolean {
+  return canReadPost(buildViewer(memberId), post);
+}
+
+function notify(memberId: string | undefined, n: Omit<StoredNotification, 'id' | 'createdAt' | 'memberId'>) {
+  if (!memberId || memberId === n.actorId) return;
+  const member = store.byId(memberId);
+  if (!member || member.deletedAt) return;
+  communityStore.addNotification({ ...n, memberId });
+}
+
+const wants = (memberId: string, setting: 'mentions' | 'comments') =>
+  settingsFor(useSettingsStore.getState().byMember, memberId).notifications[setting];
+
+/**
+ * The tags for one piece of writing (the post itself, or one comment), kept in step with its words: an
+ * @handle becomes a tag only when the writer may tag that member and the member can read the post. A
+ * removed tag stays removed. Newly tagged members get a notification. Returns the post's full tag list.
+ */
+function syncTags(post: Post, commentId: string | undefined, authorId: string, body: string): PostTag[] {
+  const others = (post.tags ?? []).filter((t) => t.commentId !== commentId);
+  const mine = (post.tags ?? []).filter((t) => t.commentId === commentId);
+  const wanted = new Map<string, Member>();
+  for (const handle of mentionedHandlesIn(body)) {
+    const target = store.byHandle(handle);
+    if (target && !target.deletedAt && canTagAs(authorId, target) && memberReadsPost(target.id, post)) wanted.set(target.id, target);
+  }
+  const kept = mine.filter((t) => t.removed || wanted.has(t.memberId));
+  for (const target of wanted.values()) {
+    if (kept.some((t) => t.memberId === target.id)) continue;
+    kept.push({ memberId: target.id, handle: target.handle, ...(commentId ? { commentId } : {}) });
+    if (wants(target.id, 'mentions')) notify(target.id, { kind: 'mention', actorId: authorId, postId: post.id, commentId });
+  }
+  return [...others, ...kept];
+}
+
+/** A comment tells the post's author, once (not again when the comment already tagged them). */
+function notifyReply(post: Post, comment: Comment) {
+  const taggedThem = (post.tags ?? []).some((t) => t.commentId === comment.id && t.memberId === post.authorId);
+  if (!taggedThem && wants(post.authorId, 'comments')) notify(post.authorId, { kind: 'reply', actorId: comment.authorId, postId: post.id, commentId: comment.id });
+}
+
+/** The @handles that link to a profile in one piece of writing: tagged and not removed. */
+export function taggedHandles(post: Post, commentId?: string): string[] | undefined {
+  if (!post.tags) return undefined;
+  return post.tags.filter((t) => t.commentId === commentId && !t.removed).map((t) => t.handle);
+}
+
+/** Whether the viewer is tagged (and hasn't removed it) in the post itself or one of its comments. */
+export function isTaggedIn(claimed: Viewer, post: Post, commentId?: string): boolean {
+  const me = trusted(claimed).member?.id;
+  return Boolean(me && post.tags?.some((t) => t.memberId === me && t.commentId === commentId && !t.removed));
+}
+
+/** Take your own tag off a post or one of its comments. */
+export function removeMyTag(claimed: Viewer, postId: string, commentId?: string): Promise<WriteResult<Post>> {
+  const viewer = trusted(claimed);
+  const post = postStore.byId(postId);
+  if (!viewer.member) return delay({ ok: false, errors: ['Sign in to change your tags.'] });
+  if (!post || !isTaggedIn(viewer, post, commentId)) return delay({ ok: false, errors: ['You aren’t tagged there.'] });
+  const me = viewer.member.id;
+  const updated: Post = { ...post, tags: post.tags!.map((t) => (t.memberId === me && t.commentId === commentId ? { ...t, removed: true } : t)) };
+  postStore.replace(updated);
+  communityStore.updateNotifications((n) => n.memberId === me && n.kind === 'mention' && n.postId === postId && n.commentId === commentId, (n) => ({ ...n, readAt: n.readAt ?? new Date().toISOString() }));
+  return delay({ ok: true, value: updated });
+}
+
+/** One post by id, as this viewer may see it, for links from notifications and the moderation queue. */
+export function getPost(claimed: Viewer, postId: string): Promise<FeedItem | null> {
+  const viewer = trusted(claimed);
+  const post = postStore.byId(postId);
+  if (!post || !canReadPost(viewer, post)) return delay(null);
+  const space = post.spaceId ? spaceStore.byId(post.spaceId) : undefined;
+  if (post.hiddenAt && !canModerateInSpace(viewer, space)) return delay(null);
+  if (post.spaceId && !adminStore.isSpaceModuleOn(post.spaceId, 'activity') && !canModerateInSpace(viewer, space)) return delay(null);
+  const shown = post.removedMedia && !canModerate(viewer) ? { ...post, removedMedia: undefined } : post;
+  return delay(toFeedItem(shown, viewer));
+}
+
+/** Members to suggest after "@", for the editor (the live backend asks the server). */
+export function findMentionCandidates(claimed: Viewer, query: string): Promise<Member[]> {
+  return Promise.resolve(suggestMentions(claimed, query));
+}
+
+// Notifications ---------------------------------------------------------------------------------
+
+function toNotification(viewer: Viewer, n: StoredNotification): AppNotification {
+  const post = n.postId ? postStore.byId(n.postId) : undefined;
+  const space = post?.spaceId ? spaceStore.byId(post.spaceId) : n.spaceId ? spaceStore.byId(n.spaceId) : undefined;
+  const readable = post && canReadPost(viewer, post) && (!post.hiddenAt || canModerateInSpace(viewer, space));
+  const comment = n.commentId ? post?.comments.find((c) => c.id === n.commentId) : undefined;
+  const actor = n.actorId ? store.byId(n.actorId) : undefined;
+  return {
+    id: n.id, kind: n.kind, createdAt: n.createdAt, read: Boolean(n.readAt),
+    ...(actor && n.kind !== 'report_outcome' ? { actor: asSeenBy(viewer, actor) } : {}),
+    ...(post && readable ? { post: { id: post.id, excerpt: clip(comment?.body ?? post.body, 120), ...(space ? { spaceName: space.name } : {}) } } : {}),
+    ...(n.commentId ? { commentId: n.commentId } : {}),
+    ...(n.reaction ? { reaction: n.reaction } : {}),
+    ...(n.outcome ? { outcome: n.outcome } : {}),
+    ...(space && (n.kind === 'invite_accepted' || readable) ? { space: { id: space.id, name: space.name, slug: space.slug } } : {}),
+  };
+}
+
+/** Your notifications, newest first. Only you can read them. */
+export function getNotifications(claimed: Viewer): Promise<AppNotification[]> {
+  const viewer = trusted(claimed);
+  if (!viewer.member) return delay([]);
+  return delay(communityStore.notifications(viewer.member.id).slice(0, 100).map((n) => toNotification(viewer, n)));
+}
+
+export function getUnreadNotificationCount(claimed: Viewer): Promise<number> {
+  const viewer = trusted(claimed);
+  if (!viewer.member) return delay(0);
+  return delay(communityStore.notifications(viewer.member.id).filter((n) => !n.readAt).length);
+}
+
+/** Mark some of your notifications (or all of them) as read. */
+export function markNotificationsRead(claimed: Viewer, ids?: string[]): Promise<WriteResult<number>> {
+  const viewer = trusted(claimed);
+  if (!viewer.member) return delay({ ok: false, errors: ['Sign in to see your notifications.'] });
+  const me = viewer.member.id;
+  const now = new Date().toISOString();
+  const count = communityStore.updateNotifications((n) => n.memberId === me && !n.readAt && (!ids || ids.includes(n.id)), (n) => ({ ...n, readAt: now }));
+  return delay({ ok: true, value: count });
+}
+
+// Reports and the moderation queue ---------------------------------------------------------------
+
+export interface ReportInput {
+  postId: string;
+  commentId?: string;
+  reason: string;
+  note?: string;
+}
+
+/** Report a post or comment you can see (not your own). One open report per member per item. */
+export function reportContent(claimed: Viewer, input: ReportInput): Promise<WriteResult<true>> {
+  const viewer = trusted(claimed);
+  if (!viewer.member) return delay({ ok: false, errors: ['Join the Collective to report something.'] });
+  const post = postStore.byId(input.postId);
+  const space = post?.spaceId ? spaceStore.byId(post.spaceId) : undefined;
+  if (!post || !canReadPost(viewer, post) || (post.hiddenAt && !canModerateInSpace(viewer, space))) return delay({ ok: false, errors: ['Post not found.'] });
+  const comment = input.commentId ? post.comments.find((c) => c.id === input.commentId) : undefined;
+  if (input.commentId && (!comment || (comment.hiddenAt && !canModerateInSpace(viewer, space)))) return delay({ ok: false, errors: ['Comment not found.'] });
+  const me = viewer.member.id;
+  if ((comment ?? post).authorId === me) return delay({ ok: false, errors: [`You can’t report your own ${comment ? 'comment' : 'post'}.`] });
+  const note = (input.note ?? '').trim();
+  const problems = reportProblems(input.reason, note);
+  if (problems.length) return delay({ ok: false, errors: problems });
+  if (communityStore.reports().some((r) => r.reporterId === me && r.postId === post.id && r.commentId === input.commentId && r.status === 'open')) {
+    return delay({ ok: false, errors: ['You’ve already reported this. A moderator will look at it.'] });
+  }
+  communityStore.addReport({ id: newId('r'), postId: post.id, commentId: input.commentId, spaceId: post.spaceId, reporterId: me, reason: input.reason, note, status: 'open', createdAt: new Date().toISOString() });
+  const author = store.byId((comment ?? post).authorId);
+  adminStore.log({ actorId: me, area: 'content', summary: `Reported ${author?.displayName ?? 'a member'}'s ${comment ? 'comment' : 'post'}`, detail: `${reportReasonLabel(input.reason)}. "${clip((comment ?? post).body)}"` });
+  return delay({ ok: true, value: true });
+}
+
+/** Whether the viewer handles any reports: community moderators, the super-admin, or a Space's moderators. */
+export function canReviewReports(claimed: Viewer): boolean {
+  // The live backend sends which Spaces the viewer moderates (screens only: the server decides).
+  if (claimed.moderatedSpaceIds) return Boolean(claimed.member && (canModerate(claimed) || claimed.moderatedSpaceIds.length));
+  const viewer = trusted(claimed);
+  const me = viewer.member?.id;
+  return Boolean(me && (canModerate(viewer) || spaceStore.all().some((s) => s.moderatorIds?.includes(me))));
+}
+
+/** Open reports this viewer may handle, one entry per reported item, oldest first. Null when they moderate nothing. */
+export function getModerationQueue(claimed: Viewer): Promise<ModerationItem[] | null> {
+  const viewer = trusted(claimed);
+  if (!canReviewReports(viewer)) return delay(null);
+  const groups = new Map<string, ModerationItem>();
+  for (const r of [...communityStore.reports()].filter((x) => x.status === 'open').sort((a, b) => a.createdAt.localeCompare(b.createdAt))) {
+    const space = r.spaceId ? spaceStore.byId(r.spaceId) : undefined;
+    if (!canModerateInSpace(viewer, space)) continue;
+    const post = postStore.byId(r.postId);
+    const comment = r.commentId ? post?.comments.find((c) => c.id === r.commentId) : undefined;
+    const author = store.byId((comment ?? post)?.authorId ?? '');
+    if (!post || !author || (r.commentId && !comment)) continue;
+    const key = `${r.postId}/${r.commentId ?? ''}`;
+    const existing = groups.get(key);
+    const entry = { id: r.id, reason: r.reason, note: r.note, createdAt: r.createdAt };
+    if (existing) { existing.reports.push(entry); continue; }
+    groups.set(key, {
+      reportId: r.id, postId: post.id, ...(comment ? { commentId: comment.id } : {}),
+      ...(space ? { space: { id: space.id, name: space.name, slug: space.slug } } : {}),
+      author, body: (comment ?? post).body, hasMedia: !comment && Boolean(post.media), hidden: Boolean((comment ?? post).hiddenAt),
+      createdAt: (comment ?? post).createdAt, firstReportedAt: r.createdAt, reports: [entry],
+    });
+  }
+  return delay([...groups.values()]);
+}
+
+/** Close every open report on one item: dismiss, or hide the post or comment (the same soft hide). */
+export function resolveReport(claimed: Viewer, reportId: string, action: 'dismiss' | 'hide', note = ''): Promise<WriteResult<number>> {
+  const viewer = trusted(claimed);
+  const report = communityStore.reports().find((r) => r.id === reportId);
+  const space = report?.spaceId ? spaceStore.byId(report.spaceId) : undefined;
+  if (!viewer.member || !report || !canModerateInSpace(viewer, space)) return delay({ ok: false, errors: ['Report not found.'] });
+  if (report.status !== 'open') return delay({ ok: false, errors: ['This report was already handled.'] });
+  const clean = note.trim();
+  if (clean.length > 500) return delay({ ok: false, errors: ['Keep the note under 500 characters.'] });
+  const post = postStore.byId(report.postId);
+  if (!post) return delay({ ok: false, errors: ['Report not found.'] });
+  const comment = report.commentId ? post.comments.find((c) => c.id === report.commentId) : undefined;
+  const now = new Date().toISOString();
+  if (action === 'hide') {
+    if (comment) postStore.replace({ ...post, comments: post.comments.map((c) => (c.id === comment.id ? { ...c, hiddenAt: c.hiddenAt ?? now } : c)) });
+    else postStore.replace({ ...post, hiddenAt: post.hiddenAt ?? now, pinned: false });
+  }
+  const same = (r: (typeof report)) => r.postId === report.postId && r.commentId === report.commentId && r.status === 'open';
+  const closing = communityStore.reports().filter(same);
+  communityStore.replaceReports(communityStore.reports().map((r) => (same(r)
+    ? { ...r, status: action === 'hide' ? 'actioned' : 'dismissed', resolvedAt: now, resolvedBy: viewer.member!.id, ...(clean ? { resolutionNote: clean } : {}) }
+    : r)));
+  for (const r of closing) notify(r.reporterId, { kind: 'report_outcome', postId: post.id, commentId: report.commentId, spaceId: report.spaceId, outcome: action === 'hide' ? 'hidden' : 'dismissed' });
+  const who = store.byId((comment ?? post).authorId)?.displayName ?? 'a member';
+  const what = comment ? 'comment' : 'post';
+  adminStore.log({
+    actorId: viewer.member.id, area: 'content',
+    summary: action === 'hide' ? `Hid ${who}'s ${what} after a report` : `Dismissed a report on ${who}'s ${what}`,
+    detail: `"${clip((comment ?? post).body)}"${clean ? `. Note: "${clean}"` : ''}`,
+  });
+  return delay({ ok: true, value: closing.length });
+}
+
+// Space invite links ------------------------------------------------------------------------------
+
+/** A Space's moderators and the super-admin make invite links, never for the Lab or the Lounge. */
+export function canManageInvites(claimed: Viewer, space: Space): boolean {
+  const viewer = claimed.moderatedSpaceIds ? claimed : trusted(claimed);
+  const me = viewer.member?.id;
+  if (!me || space.visibility === 'application' || space.id === seed.LOUNGE_SPACE_ID) return false;
+  return isSuperAdmin(viewer) || Boolean(space.moderatorIds?.includes(me));
+}
+
+/** A demo stand-in for SHA-256 (the real backend keeps only the SHA-256 of the code). */
+function demoHash(token: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < token.length; i++) h = Math.imul(h ^ token.charCodeAt(i), 0x01000193);
+  return `${(h >>> 0).toString(16)}-${token.length}`;
+}
+
+function newToken(): string {
+  const bytes = new Uint8Array(32);
+  globalThis.crypto.getRandomValues(bytes);
+  return btoa(String.fromCharCode(...bytes)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+}
+
+function inviteStatus(i: StoredInvite): SpaceInvite['status'] {
+  if (i.revokedAt) return 'revoked';
+  if (i.expiresAt <= new Date().toISOString()) return 'expired';
+  if (i.useCount >= i.maxUses) return 'used_up';
+  return 'active';
+}
+
+function toInvite(i: StoredInvite): SpaceInvite {
+  const creator = store.byId(i.createdBy);
+  return {
+    id: i.id, spaceId: i.spaceId, tokenHint: i.tokenHint, createdAt: i.createdAt, expiresAt: i.expiresAt, maxUses: i.maxUses, useCount: i.useCount,
+    status: inviteStatus(i), ...(creator ? { createdBy: creator } : {}), ...(i.revokedAt ? { revokedAt: i.revokedAt } : {}),
+  };
+}
+
+const findInvite = (token: string) => communityStore.invites().find((i) => i.tokenHash === demoHash(token) && i.tokenHint === token.slice(-4));
+
+/** A Space's invite links, newest first, for its moderators and the super-admin. */
+export function getSpaceInvites(claimed: Viewer, spaceId: string): Promise<SpaceInvite[] | null> {
+  const space = spaceStore.byId(spaceId);
+  if (!space || !canManageInvites(claimed, space)) return delay(null);
+  return delay(communityStore.invites().filter((i) => i.spaceId === spaceId).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(toInvite));
+}
+
+/** Make an invite link. The full code comes back only here. */
+export function createSpaceInvite(claimed: Viewer, spaceId: string, limits: { days: number; maxUses: number }): Promise<WriteResult<{ invite: SpaceInvite; token: string }>> {
+  const viewer = trusted(claimed);
+  const space = spaceStore.byId(spaceId);
+  if (!viewer.member || !space || !canDiscoverSpace(viewer, space) && !space.moderatorIds?.includes(viewer.member.id)) return delay({ ok: false, errors: ['Space not found.'] });
+  if (space.visibility === 'application') return delay({ ok: false, errors: ['Indie Film Lab has no invite links: people apply, and every application is reviewed by hand.'] });
+  if (space.id === seed.LOUNGE_SPACE_ID) return delay({ ok: false, errors: ['Everyone joins the Lounge automatically, so it needs no invite link.'] });
+  if (!canManageInvites(viewer, space)) return delay({ ok: false, errors: ['Only this Space’s moderators and Super Admins can make invite links.'] });
+  const problems = inviteProblems(limits.days, limits.maxUses);
+  if (problems.length) return delay({ ok: false, errors: problems });
+  const token = newToken();
+  const now = new Date();
+  const stored: StoredInvite = {
+    id: newId('inv'), spaceId, createdBy: viewer.member.id, tokenHash: demoHash(token), tokenHint: token.slice(-4), createdAt: now.toISOString(),
+    expiresAt: new Date(now.getTime() + limits.days * 86_400_000).toISOString(), maxUses: limits.maxUses, useCount: 0, usedBy: [],
+  };
+  communityStore.addInvite(stored);
+  adminStore.log({ actorId: viewer.member.id, area: 'invite', summary: `Made an invite link for ${space.name}`, detail: `Ends in …${stored.tokenHint}. Lasts ${limits.days} day${limits.days === 1 ? '' : 's'}, up to ${limits.maxUses} use${limits.maxUses === 1 ? '' : 's'}.` });
+  return delay({ ok: true, value: { invite: toInvite(stored), token } });
+}
+
+/** Turn a link off at once. */
+export function revokeSpaceInvite(claimed: Viewer, inviteId: string): Promise<WriteResult<SpaceInvite>> {
+  const viewer = trusted(claimed);
+  const invite = communityStore.invites().find((i) => i.id === inviteId);
+  const space = invite ? spaceStore.byId(invite.spaceId) : undefined;
+  if (!viewer.member || !invite || !space || !canManageInvites(viewer, space)) return delay({ ok: false, errors: ['Invite link not found.'] });
+  if (invite.revokedAt) return delay({ ok: false, errors: ['This link is already turned off.'] });
+  const updated = { ...invite, revokedAt: new Date().toISOString() };
+  communityStore.replaceInvite(updated);
+  adminStore.log({ actorId: viewer.member.id, area: 'invite', summary: `Turned off an invite link for ${space.name}`, detail: `Ends in …${invite.tokenHint}. ${invite.useCount} joined through it.` });
+  return delay({ ok: true, value: toInvite(updated) });
+}
+
+/** What an invite link leads to, before signing in. */
+export function previewSpaceInvite(claimed: Viewer, token: string): Promise<InvitePreview> {
+  const viewer = trusted(claimed);
+  const invite = findInvite(token);
+  const space = invite ? spaceStore.byId(invite.spaceId) : undefined;
+  if (!invite || !space) return delay({ status: 'invalid' });
+  const status = inviteStatus(invite);
+  if (status !== 'active') return delay({ status });
+  return delay({ status, space: { id: space.id, slug: space.slug, name: space.name, tagline: space.tagline, visibility: space.visibility }, alreadyMember: viewer.spaceIds.includes(space.id) });
+}
+
+/** Join a Space through its invite link: that one Space, and nothing else (never the Lab, no tier, no role). */
+export function acceptSpaceInvite(claimed: Viewer, token: string): Promise<WriteResult<{ spaceId: string; slug: string; name: string; alreadyMember: boolean }>> {
+  const viewer = trusted(claimed);
+  if (!viewer.member) return delay({ ok: false, errors: ['Join the Collective or sign in first, then open the link again.'] });
+  const invite = findInvite(token);
+  const space = invite ? spaceStore.byId(invite.spaceId) : undefined;
+  if (!invite || !space) return delay({ ok: false, errors: [INVITE_STATUS_MESSAGE.invalid] });
+  const status = inviteStatus(invite);
+  if (status !== 'active') return delay({ ok: false, errors: [INVITE_STATUS_MESSAGE[status]] });
+  if (space.visibility === 'application' || space.id === seed.LOUNGE_SPACE_ID) return delay({ ok: false, errors: ['This invite link can’t be used.'] });
+  const value = { spaceId: space.id, slug: space.slug, name: space.name };
+  if (viewer.spaceIds.includes(space.id)) return delay({ ok: true, value: { ...value, alreadyMember: true } });
+  membershipStore.add(viewer.member.id, space.id);
+  communityStore.replaceInvite({ ...invite, useCount: invite.useCount + 1, usedBy: [...invite.usedBy, viewer.member.id] });
+  adminStore.log({ actorId: viewer.member.id, area: 'invite', summary: `${viewer.member.displayName} joined ${space.name} through an invite link`, detail: `Link ending in …${invite.tokenHint}, made by ${store.byId(invite.createdBy)?.displayName ?? 'a member'}.` });
+  notify(invite.createdBy, { kind: 'invite_accepted', actorId: viewer.member.id, spaceId: space.id });
+  return delay({ ok: true, value: { ...value, alreadyMember: false } });
+}
+
+/** A Space's switch: as the server sent it (live), or the demo setting. */
+export function spaceModuleOn(space: Pick<Space, 'id' | 'modules'>, id: SpaceModuleId): boolean {
+  return space.modules?.[id] ?? adminStore.isSpaceModuleOn(space.id, id);
 }

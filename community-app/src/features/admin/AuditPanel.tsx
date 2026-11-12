@@ -16,7 +16,8 @@ const areas: { id: AuditRow['area'] | 'all'; label: string }[] = [
   { id: 'event', label: 'Events' },
   { id: 'project', label: 'Projects & Challenges' },
   { id: 'member', label: 'Members' },
-  { id: 'content', label: 'Post edits' },
+  { id: 'content', label: 'Posts and reports' },
+  { id: 'invite', label: 'Invite links' },
   { id: 'site', label: 'Site banners' },
 ];
 

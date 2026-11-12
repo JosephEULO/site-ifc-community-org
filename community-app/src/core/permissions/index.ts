@@ -19,6 +19,17 @@ export function canModerate(viewer: Viewer): boolean {
   return role === 'moderator' || role === 'super_admin';
 }
 
+/**
+ * Hide and restore posts and comments: community moderators and the super-admin anywhere, and a Space's
+ * own moderators inside that Space (Joey, option B). Editing other people's words and pinning stay with
+ * community moderators and the super-admin.
+ */
+export function canModerateInSpace(viewer: Viewer, space: Pick<Space, 'moderatorIds'> | undefined): boolean {
+  if (canModerate(viewer)) return true;
+  const me = viewer.member?.id;
+  return Boolean(me && space?.moderatorIds?.includes(me));
+}
+
 export function isSpaceMember(viewer: Viewer, spaceId: string): boolean {
   return viewer.spaceIds.includes(spaceId);
 }
