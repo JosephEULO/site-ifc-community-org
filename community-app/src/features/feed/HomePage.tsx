@@ -1,22 +1,18 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { getEvents, getFeed, getHomeImages, getSpaces, setHomeImage, spaceIcon } from '@/core/api';
+import { bannerShade, getEvents, getFeed, getSpaces, setHomeImage, setHomeImageShade, spaceIcon } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { isSuperAdmin } from '@/core/permissions';
 import { PictureEditButton } from '../media/PictureEditor';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
+import { useSiteImages } from '../media/useSiteImages';
 import { eventDate } from '@/core/format';
 import { Avatar, ButtonLink, Card, Icon, Reveal, Skeleton, Still } from '@/design-system';
 import { SharePrompt } from '../media/SharePrompt';
 import { PostCard } from './PostCard';
 
-/** The Home page's pictures, which only the super-admin can change (Joey, 2026-11-12). */
-function useHomeImages() {
-  const version = useSession((s) => s.storeVersion);
-  const { data } = useQuery({ queryKey: ['home-images', version], queryFn: async () => getHomeImages() });
-  return data ?? getHomeImages();
-}
+const useHomeImages = useSiteImages;
 
 function Welcome() {
   const { viewer } = useViewer();
@@ -26,12 +22,13 @@ function Welcome() {
   return (
     <Still
       still={images.hero}
+      shade={bannerShade(images.hero)}
       decorative
       className="letterbox min-h-[220px] w-full rounded-[var(--radius-card)] border border-line sm:min-h-0"
     >
       {isSuperAdmin(viewer) && (
         <div className="absolute right-3 top-3 z-10">
-          <PictureEditButton slot="banner" trigger="overlay" ownerLabel="the Home" current={images.hero} onSave={async (p) => refresh(await setHomeImage(viewer, 'hero', p))} />
+          <PictureEditButton slot="banner" trigger="overlay" ownerLabel="the Home" current={images.hero} shadeValue={bannerShade(images.hero)} onSave={async (p) => refresh(await setHomeImage(viewer, 'hero', p))} onSaveShade={async (s) => refresh(await setHomeImageShade(viewer, 'hero', s))} />
         </div>
       )}
       <div className="absolute inset-0 flex flex-col justify-end p-6 sm:p-10">

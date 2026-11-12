@@ -1,5 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
-import { getFeed } from '@/core/api';
+import { bannerShade, getFeed, setHomeImage, setHomeImageShade } from '@/core/api';
+import { isSuperAdmin } from '@/core/permissions';
+import { PictureEditButton } from '../media/PictureEditor';
+import { useRefreshAfterPicture } from '../media/usePictureSaver';
+import { useSiteImages } from '../media/useSiteImages';
 import { LAB_SPACE_ID } from '@/core/api/seed';
 import { useViewer } from '@/core/auth/useViewer';
 import type { ApplicationStatus } from '@/core/types';
@@ -70,13 +74,18 @@ export function LabPage() {
   const isLabMember = viewer.spaceIds.includes(LAB_SPACE_ID);
   // The mock API only returns Lab posts to approved members; non-members get an empty list.
   const { data: labPosts } = useQuery({ queryKey: ['feed', LAB_SPACE_ID, account.id], queryFn: () => getFeed(viewer, LAB_SPACE_ID) });
+  const banner = useSiteImages().labPage;
+  const refresh = useRefreshAfterPicture();
 
   return (
     <div className="flex flex-col gap-12">
-      <Still
-        still={{ from: '#7a6230', to: '#0b0b0d', angle: 200, alt: 'A projector beam cutting through haze in a dark room' }}
-        className="min-h-[380px] w-full border border-line sm:letterbox sm:min-h-0"
-      >
+      <Still still={banner} shade={bannerShade(banner)} className="min-h-[380px] w-full border border-line sm:letterbox sm:min-h-0">
+        {isSuperAdmin(viewer) && (
+          <div className="absolute right-3 top-3 z-10">
+            <PictureEditButton slot="banner" trigger="overlay" ownerLabel="the Indie Film Lab" current={banner} shadeValue={bannerShade(banner)}
+              onSave={async (p) => refresh(await setHomeImage(viewer, 'labPage', p))} onSaveShade={async (s) => refresh(await setHomeImageShade(viewer, 'labPage', s))} />
+          </div>
+        )}
         <div className="absolute inset-0 flex flex-col justify-end gap-4 p-6 sm:p-10">
           <p className="label-caps text-tungsten">A Space inside the Indie Film Collective</p>
           <h1 className="font-display text-5xl leading-[1.02] sm:text-7xl">Indie Film <em className="text-tungsten">Lab</em></h1>

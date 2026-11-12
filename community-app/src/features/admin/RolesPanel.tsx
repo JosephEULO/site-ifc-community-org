@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import type { ProfessionalRole } from '@/core/taxonomy';
-import { addRole, getAdminSettings, setRoleRetired } from '@/core/api';
+import { addRole, editRole, getAdminSettings, renameRoleGroup, setRoleRetired } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { categories, departments, portfolioSections } from '@/core/taxonomy';
@@ -67,6 +67,78 @@ function AddRoleForm({ onAdded }: { onAdded: (role: ProfessionalRole) => void })
   );
 }
 
+/** Rename a role or move it to another category or department (Joey, 2026-11-12). */
+function EditRoleForm({ role, onDone }: { role: ProfessionalRole; onDone: (role: ProfessionalRole | null) => void }) {
+  const { viewer } = useViewer();
+  const [label, setLabel] = useState(role.label);
+  const [categoryId, setCategoryId] = useState(role.categoryId);
+  const [department, setDepartment] = useState(role.department ?? '');
+  const save = useAdminMutation(() => editRole(viewer, role.id, { label, categoryId, department }), (saved) => onDone(saved));
+  return (
+    <form aria-label={`Change ${role.label}`} className="grid gap-3 py-3" onSubmit={(e) => { e.preventDefault(); save.run(undefined); }}>
+      <label className={labelClass}>Role name<input value={label} onChange={(e) => setLabel(e.target.value)} className={inputClass} autoFocus /></label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className={labelClass}>
+          Category
+          <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className={inputClass}>
+            {categories.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+          </select>
+        </label>
+        <label className={labelClass}>
+          Department
+          <select value={department} onChange={(e) => setDepartment(e.target.value)} className={inputClass}>
+            <option value="">None</option>
+            {departments.map((d) => <option key={d.id} value={d.id}>{d.label}</option>)}
+          </select>
+        </label>
+      </div>
+      <p className="text-xs text-muted">Members who hold this role keep it. Its old name still finds it in search.</p>
+      {save.errors.length > 0 && <ul role="alert" className="list-disc pl-5 text-sm text-danger">{save.errors.map((m) => <li key={m}>{m}</li>)}</ul>}
+      <div className="flex gap-2">
+        <Button type="submit" disabled={save.pending}>{save.pending ? 'Saving…' : 'Save'}</Button>
+        <Button type="button" variant="ghost" onClick={() => onDone(null)}>Cancel</Button>
+      </div>
+    </form>
+  );
+}
+
+/** Rename one department or category. */
+function NameRow({ kind, id, label }: { kind: 'department' | 'category'; id: string; label: string }) {
+  const { viewer } = useViewer();
+  const [value, setValue] = useState(label);
+  const [saved, setSaved] = useState(false);
+  const save = useAdminMutation(() => renameRoleGroup(viewer, kind, id, value), () => setSaved(true));
+  return (
+    <form className="flex flex-col gap-1 py-2" onSubmit={(e) => { e.preventDefault(); setSaved(false); save.run(undefined); }}>
+      <div className="flex items-center gap-2">
+        <input value={value} onChange={(e) => { setValue(e.target.value); setSaved(false); }} aria-label={`Name of the ${kind} ${label}`} className={inputClass} />
+        <Button type="submit" variant="ghost" className="px-3 py-2" disabled={save.pending || value.trim() === label}>Rename<span className="sr-only"> {label}</span></Button>
+      </div>
+      {save.errors.length > 0 && <p role="alert" className="text-xs text-danger">{save.errors[0]}</p>}
+      {saved && <p role="status" className="text-xs text-tungsten">Renamed.</p>}
+    </form>
+  );
+}
+
+function GroupNames() {
+  return (
+    <Card as="section" className="p-6">
+      <h3 className="font-display text-2xl">Department and category names</h3>
+      <p className="mt-1 text-sm text-muted">Renaming keeps every role where it is.</p>
+      <div className="mt-4 grid gap-6 sm:grid-cols-2">
+        <div>
+          <h4 className="label-caps text-muted">Departments</h4>
+          {departments.map((d) => <NameRow key={d.id} kind="department" id={d.id} label={d.label} />)}
+        </div>
+        <div>
+          <h4 className="label-caps text-muted">Categories</h4>
+          {categories.map((c) => <NameRow key={c.id} kind="category" id={c.id} label={c.label} />)}
+        </div>
+      </div>
+    </Card>
+  );
+}
+
 type RoleRow = { role: ProfessionalRole; custom: boolean; holders: number };
 
 /** A category's roles in department order; roles with no department go last under "Other". */
@@ -89,6 +161,7 @@ export function RolesPanel() {
   const toggle = useAdminMutation(({ roleId, retired }: { roleId: string; retired: boolean }) => setRoleRetired(viewer, roleId, retired));
   // Department lists start collapsed; a list opens when its header is pressed or a role is added to it.
   const [open, setOpen] = useState<Set<string>>(new Set());
+  const [editing, setEditing] = useState<string | null>(null);
   const flip = (key: string) => setOpen((s) => { const next = new Set(s); if (next.has(key)) next.delete(key); else next.add(key); return next; });
   const reveal = (role: ProfessionalRole) => {
     const dept = role.department && departments.some((d) => d.id === role.department) ? role.department : 'other';
@@ -96,7 +169,9 @@ export function RolesPanel() {
   };
   if (!data) return <Skeleton className="h-64" />;
 
-  const roleItem = ({ role, custom, holders }: RoleRow) => (
+  const roleItem = ({ role, custom, holders }: RoleRow) => editing === role.id ? (
+    <li key={role.id}><EditRoleForm role={role} onDone={(saved) => { setEditing(null); if (saved) reveal(saved); }} /></li>
+  ) : (
     <li key={role.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
       <span className={role.active ? '' : 'text-muted line-through decoration-muted/60'}>
         {role.label}
@@ -104,11 +179,14 @@ export function RolesPanel() {
         {!role.active && <span className="ml-2 text-xs no-underline">retired</span>}
         <span className="block text-xs text-muted">{holders} {holders === 1 ? 'member' : 'members'}</span>
       </span>
-      <Button type="button" variant="ghost" className="px-3 py-2" disabled={toggle.pending}
-        onClick={() => toggle.run({ roleId: role.id, retired: role.active })}
-        aria-label={`${role.active ? 'Retire' : 'Restore'} ${role.label}`}>
-        {role.active ? 'Retire' : 'Restore'}
-      </Button>
+      <span className="flex shrink-0 gap-1">
+        <Button type="button" variant="ghost" className="px-3 py-2" onClick={() => setEditing(role.id)} aria-label={`Change ${role.label}`}>Edit</Button>
+        <Button type="button" variant="ghost" className="px-3 py-2" disabled={toggle.pending}
+          onClick={() => toggle.run({ roleId: role.id, retired: role.active })}
+          aria-label={`${role.active ? 'Retire' : 'Restore'} ${role.label}`}>
+          {role.active ? 'Retire' : 'Restore'}
+        </Button>
+      </span>
     </li>
   );
 
@@ -116,7 +194,7 @@ export function RolesPanel() {
     <div className="flex flex-col gap-6">
       <div>
         <h2 className="font-display text-3xl">Roles</h2>
-        <p className="mt-1 text-sm text-muted">The roles members pick for their profile, in the three categories, grouped by department. Open a department to see its roles. Retiring a role stops new members choosing it; anyone who already has it keeps it.</p>
+        <p className="mt-1 text-sm text-muted">The roles members pick for their profile, in the three categories, grouped by department. Open a department to see its roles. Edit renames a role or moves it to another category or department; members who hold it keep it. Retiring a role stops new members choosing it; anyone who already has it keeps it.</p>
       </div>
       {toggle.errors.length > 0 && <p role="alert" className="text-sm text-danger">{toggle.errors[0]}</p>}
       <div className="grid items-start gap-4 xl:grid-cols-3">
@@ -158,6 +236,7 @@ export function RolesPanel() {
         })}
       </div>
       <AddRoleForm onAdded={reveal} />
+      <GroupNames />
     </div>
   );
 }

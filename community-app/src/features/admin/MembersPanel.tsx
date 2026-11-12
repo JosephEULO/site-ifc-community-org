@@ -120,7 +120,7 @@ export function MembersPanel() {
           {data.map((m) => (
             <li key={m.id}>
               <Card className="relative flex items-center gap-3 p-4">
-                <Avatar member={m} />
+                <Avatar member={m} size="row" />
                 <div className="min-w-0 flex-1">
                   <Link to={`/members/${m.handle}`} className="font-medium hover:underline">{m.displayName}</Link>
                   <RoleLine roles={m.roles} size="sm" />

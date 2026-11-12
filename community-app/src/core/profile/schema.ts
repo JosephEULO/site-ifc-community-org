@@ -5,6 +5,7 @@
 import { z } from 'zod';
 import { normalizeRichText, richTextLength } from '../richtext';
 import { portfolioSections, roleSelectionSchemaFor } from '../taxonomy';
+import { embedFromUrl } from '../richtext';
 import type { PortfolioEntry } from '../types';
 
 export const HANDLE_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -21,8 +22,33 @@ export const basicsSchema = z.object({
 
 export type ProfileBasics = z.infer<typeof basicsSchema>;
 
-/** Checks portfolio entries against their section definitions: known section, item limit, required fields. */
-export function validatePortfolio(portfolio: Record<string, PortfolioEntry[]>): string[] {
+export interface VideoRules {
+  /** Super Admins may upload a reel file instead of linking one (Joey, 2026-11-12). */
+  allowUpload?: boolean;
+  /** Video values already on the profile, which stay valid (a reel a Super Admin uploaded for them). */
+  keep?: readonly string[];
+}
+
+/** A reel's video: a YouTube or Vimeo link for everyone; Super Admins may also use an uploaded file. */
+export function videoValueError(value: string, rules: VideoRules = {}): string | null {
+  const v = value.trim();
+  if (!v || rules.keep?.includes(v)) return null;
+  const embed = embedFromUrl(v);
+  if (embed && (embed.provider === 'youtube' || embed.provider === 'vimeo')) return null;
+  if (rules.allowUpload && (v.startsWith('blob:') || (embed?.provider === 'file' && embed.media === 'video'))) return null;
+  return 'Use a YouTube or Vimeo link.';
+}
+
+/** Every reel video value on a profile, for VideoRules.keep. */
+export function videoValues(portfolio: Record<string, PortfolioEntry[]>): string[] {
+  return Object.entries(portfolio).flatMap(([sectionId, entries]) => {
+    const keys = portfolioSections.find((s) => s.id === sectionId)?.fields.filter((f) => f.type === 'video').map((f) => f.key) ?? [];
+    return entries.flatMap((e) => keys.map((k) => e.values[k] ?? '').filter(Boolean));
+  });
+}
+
+/** Checks portfolio entries against their section definitions: known section, item limit, required fields, video links. */
+export function validatePortfolio(portfolio: Record<string, PortfolioEntry[]>, video: VideoRules = {}): string[] {
   const errors: string[] = [];
   for (const [sectionId, entries] of Object.entries(portfolio)) {
     const def = portfolioSections.find((s) => s.id === sectionId);
@@ -35,6 +61,10 @@ export function validatePortfolio(portfolio: Record<string, PortfolioEntry[]>): 
       for (const field of def.fields) {
         if (field.required && field.type !== 'media' && !entry.values[field.key]?.trim()) {
           errors.push(`${def.label}, item ${i + 1}: ${field.label} is required.`);
+        }
+        if (field.type === 'video' && entry.values[field.key]) {
+          const problem = videoValueError(entry.values[field.key]!, video);
+          if (problem) errors.push(`${def.label}, item ${i + 1}: ${problem}`);
         }
       }
     });
@@ -51,8 +81,8 @@ export interface ProfileWrite extends ProfileBasics {
 export type WriteResult<T> = { ok: true; value: T } | { ok: false; errors: string[] };
 
 /** keepRoleIds: roles the member already holds, which stay valid even if since retired. */
-export function validateProfileWrite(input: ProfileWrite, keepRoleIds: readonly string[] = []): string[] {
+export function validateProfileWrite(input: ProfileWrite, keepRoleIds: readonly string[] = [], video: VideoRules = {}): string[] {
   const parsed = basicsSchema.extend({ roles: roleSelectionSchemaFor(keepRoleIds) }).safeParse(input);
   const errors = parsed.success ? [] : parsed.error.issues.map((i) => i.message);
-  return [...new Set([...errors, ...validatePortfolio(input.portfolio)])];
+  return [...new Set([...errors, ...validatePortfolio(input.portfolio, video)])];
 }

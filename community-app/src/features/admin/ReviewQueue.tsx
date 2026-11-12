@@ -127,7 +127,7 @@ function ApplicationCard({ row }: { row: ApplicationWithMember }) {
   return (
     <Card as="article" className="flex flex-col gap-5 p-5 sm:p-6">
       <header className="flex flex-wrap items-start gap-4">
-        <Avatar member={member} />
+        <Avatar member={member} size="feature" />
         <div className="min-w-0 flex-1">
           <h3 className="font-display text-2xl leading-tight"><Link to={`/members/${member.handle}`} className="hover:text-tungsten">{member.displayName}</Link></h3>
           <RoleLine roles={member.roles} size="sm" />

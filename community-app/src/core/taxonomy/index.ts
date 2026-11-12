@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { categories, departments, roles as configRoles, portfolioSections, MAX_ROLES, type Department, type FieldDef, type FieldType, type PortfolioSectionDef, type ProfessionalRole, type ProfileCategory, type SectionLayout } from './config';
+import { categories as configCategories, departments as configDepartments, roles as configRoles, portfolioSections, MAX_ROLES, type Department, type FieldDef, type FieldType, type PortfolioSectionDef, type ProfessionalRole, type ProfileCategory, type SectionLayout } from './config';
 import type { RoleSelection } from '../types';
 
-export { categories, departments, portfolioSections, MAX_ROLES };
+export { portfolioSections, MAX_ROLES };
 export type { Department, FieldDef, FieldType, PortfolioSectionDef, ProfessionalRole, ProfileCategory, SectionLayout };
 
 /**
@@ -11,22 +11,57 @@ export type { Department, FieldDef, FieldType, PortfolioSectionDef, Professional
  * `roles` always see the current list. Retired roles stay here so existing profiles still show them.
  */
 export const roles: ProfessionalRole[] = configRoles.map((r) => ({ ...r }));
+/** Live departments and categories: the configured ones with any names the super-admin changed. */
+export const departments: Department[] = configDepartments.map((d) => ({ ...d }));
+export const categories: ProfileCategory[] = configCategories.map((c) => ({ ...c }));
 
 let roleById = new Map(roles.map((role) => [role.id, role]));
 const categoryById = new Map(categories.map((c) => [c.id, c]));
+
+/** A super-admin's change to a role (Joey, 2026-11-12). The role keeps its id, so members who hold it keep it. */
+export interface RoleEdit {
+  label?: string;
+  categoryId?: string;
+  /** A department id, or null to take the role out of every department. */
+  department?: string | null;
+}
 
 export interface RoleOverrides {
   /** Roles added by the super-admin. */
   custom: ProfessionalRole[];
   /** Ids of roles retired by the super-admin (configured or custom). */
   retired: string[];
+  /** Renamed or moved roles, by role id. */
+  edits?: Record<string, RoleEdit>;
+  /** Renamed departments and categories, by id. */
+  departmentLabels?: Record<string, string>;
+  categoryLabels?: Record<string, string>;
+}
+
+function applyEdit(role: ProfessionalRole, edit: RoleEdit | undefined): ProfessionalRole {
+  if (!edit) return role;
+  const next = { ...role };
+  if (edit.label && edit.label !== role.label) {
+    next.label = edit.label;
+    // The old name stays searchable, and a "Show as" title that was the old name follows the rename.
+    const old = role.label.toLowerCase();
+    if (!next.aliases.includes(old)) next.aliases = [...next.aliases, old];
+    if (next.displayLabels) next.displayLabels = next.displayLabels.map((l) => (l === role.label ? edit.label! : l));
+  }
+  if (edit.categoryId) next.categoryId = edit.categoryId;
+  if (edit.department === null) delete next.department;
+  else if (edit.department) next.department = edit.department;
+  return next;
 }
 
 export function applyRoleOverrides(overrides: RoleOverrides) {
   const next = [...configRoles.map((r) => ({ ...r })), ...overrides.custom.map((r) => ({ ...r }))]
-    .map((r) => ({ ...r, active: !overrides.retired.includes(r.id) }));
+    .map((r) => ({ ...applyEdit(r, overrides.edits?.[r.id]), active: !overrides.retired.includes(r.id) }));
   roles.splice(0, roles.length, ...next);
   roleById = new Map(roles.map((role) => [role.id, role]));
+  // Names change in place so every screen holding these objects sees them.
+  for (const d of departments) d.label = overrides.departmentLabels?.[d.id] ?? configDepartments.find((c) => c.id === d.id)!.label;
+  for (const c of categories) c.label = overrides.categoryLabels?.[c.id] ?? configCategories.find((x) => x.id === c.id)!.label;
 }
 
 export function isConfiguredRole(id: string): boolean {

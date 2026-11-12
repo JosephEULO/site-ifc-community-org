@@ -9,7 +9,7 @@ import clsx from 'clsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { PictureChoice, ImageSlot } from '@/core/api';
 import type { MockStill } from '@/core/types';
-import { Button, Icon, MockBadge, pictureStyle } from '@/design-system';
+import { Button, Icon, MockBadge, pictureStyle, ShadeOverlay } from '@/design-system';
 import { IMAGE_LIMITS, optimizeImage } from './imageOptimizer';
 import { createMockUploadAdapter, formatBytes, isAudioFile, isVideoFile, kindOf } from './uploadAdapter';
 
@@ -25,6 +25,12 @@ export interface PictureEditorProps {
   /** Members' pictures are round; Spaces' and events' are square (Joey, 2026-11-12). */
   shape?: 'round' | 'square';
   onSave: (picture: PictureChoice | null) => Promise<{ ok: boolean; errors?: string[] }>;
+  /**
+   * Space banners (Joey, 2026-11-12): show a gradient slider with a live preview. The current
+   * strength comes from `shadeValue`; `onSaveShade` saves it when no new picture is chosen.
+   */
+  shadeValue?: number;
+  onSaveShade?: (shade: number) => Promise<{ ok: boolean; errors?: string[] }>;
   /** Visual style of the trigger. */
   trigger?: 'overlay' | 'button';
   className?: string;
@@ -51,7 +57,9 @@ export function PictureEditButton(props: PictureEditorProps) {
   );
 }
 
-function PictureEditorDialog({ slot, ownerLabel, current, initials, shape = 'round', onSave, onClose }: PictureEditorProps & { onClose: () => void }) {
+function PictureEditorDialog({ slot, ownerLabel, current, initials, shape = 'round', onSave, onClose, shadeValue, onSaveShade }: PictureEditorProps & { onClose: () => void }) {
+  const withShade = shadeValue !== undefined;
+  const [shade, setShade] = useState(shadeValue ?? 0);
   const [src, setSrc] = useState<string | null>(current.src ?? null);
   const [focusX, setFocusX] = useState(current.focusX ?? 50);
   const [focusY, setFocusY] = useState(current.focusY ?? 50);
@@ -62,7 +70,7 @@ function PictureEditorDialog({ slot, ownerLabel, current, initials, shape = 'rou
   const [saving, setSaving] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const abort = useRef<AbortController | null>(null);
-  const ids = { x: useId(), y: useId(), zoom: useId() };
+  const ids = { x: useId(), y: useId(), zoom: useId(), shade: useId() };
   const isBanner = slot === 'banner';
   const word = isBanner ? 'banner' : 'picture';
 
@@ -101,12 +109,22 @@ function PictureEditorDialog({ slot, ownerLabel, current, initials, shape = 'rou
   }
 
   const preview: MockStill = { ...current, src: src ?? undefined, focusX, focusY, zoom };
-  const slider = (id: string, label: string, value: number, set: (v: number) => void, min: number, max: number, step: number, text: string) => (
+  const slider = (id: string, label: string, value: number, set: (v: number) => void, min: number, max: number, step: number, text: string, enabled = Boolean(src)) => (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="flex justify-between text-[11px] font-semibold uppercase tracking-[0.14em] text-muted"><span>{label}</span><span className="normal-case tracking-normal" aria-hidden>{text}</span></label>
-      <input id={id} type="range" min={min} max={max} step={step} value={value} aria-valuetext={text} disabled={!src} onChange={(e) => set(Number(e.target.value))} className="accent-[var(--color-tungsten)]" />
+      <input id={id} type="range" min={min} max={max} step={step} value={value} aria-valuetext={text} disabled={!enabled} onChange={(e) => set(Number(e.target.value))} className="accent-[var(--color-tungsten)]" />
     </div>
   );
+  const shadeChanged = withShade && shade !== shadeValue;
+  const canSave = Boolean(src) || shadeChanged;
+  async function saveShadeOnly() {
+    if (!onSaveShade) return;
+    setSaving(true);
+    const result = await onSaveShade(shade);
+    setSaving(false);
+    if (!result.ok) return setError(result.errors?.[0] ?? 'That didn’t save. Try again.');
+    onClose();
+  }
 
   return (
     <Dialog.Root open onOpenChange={(o) => { if (!o) onClose(); }}>
@@ -123,6 +141,7 @@ function PictureEditorDialog({ slot, ownerLabel, current, initials, shape = 'rou
               style={{ background: `linear-gradient(${current.angle ?? 135}deg, ${current.from}, ${current.to})` }}>
               {!src && !isBanner && initials && <span className="absolute inset-0 grid place-items-center font-display text-4xl text-white/90">{initials}</span>}
               {src && <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" style={pictureStyle(preview)} />}
+              {withShade && shade > 0 && <ShadeOverlay shade={shade} />}
             </div>
           </div>
           <p className="mt-2 text-center text-xs text-muted">{src ? 'Preview of how it will be cropped.' : `No ${word} yet: a generated frame shows instead.`}</p>
@@ -145,13 +164,19 @@ function PictureEditorDialog({ slot, ownerLabel, current, initials, shape = 'rou
             {slider(ids.y, 'Top to bottom', focusY, setFocusY, 0, 100, 1, `${focusY}%`)}
             {slider(ids.zoom, 'Zoom', zoom, setZoom, 1, 3, 0.05, `${Math.round(zoom * 100)}%`)}
           </fieldset>
+          {withShade && (
+            <div className="mt-4">
+              {slider(ids.shade, 'Gradient', shade, setShade, 0, 80, 5, shade === 0 ? 'Off' : `${shade}%`, true)}
+              <p className="mt-1 text-xs text-muted">Darkens the bottom of the banner so the Space name stays easy to read.</p>
+            </div>
+          )}
 
           {error && <p role="alert" className="mt-4 text-sm text-danger">{error}</p>}
 
           <div className="mt-6 flex flex-wrap justify-end gap-3">
             {current.src && <Button type="button" variant="ghost" onClick={() => void save(null)} disabled={saving}>Remove {word}</Button>}
             <Dialog.Close asChild><Button type="button" variant="ghost">Cancel</Button></Dialog.Close>
-            <Button type="button" disabled={!src || saving || progress !== null} onClick={() => src && void save({ src, focusX, focusY, zoom })}>{saving ? 'Saving…' : `Save ${word}`}</Button>
+            <Button type="button" disabled={!canSave || saving || progress !== null} onClick={() => (src ? void save({ src, focusX, focusY, zoom, ...(withShade ? { shade } : {}) }) : void saveShadeOnly())}>{saving ? 'Saving…' : src ? `Save ${word}` : 'Save gradient'}</Button>
           </div>
         </Dialog.Content>
       </Dialog.Portal>

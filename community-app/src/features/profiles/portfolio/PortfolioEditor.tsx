@@ -1,5 +1,8 @@
 import clsx from 'clsx';
-import { useId } from 'react';
+import { useId, useRef, useState } from 'react';
+import { useViewer } from '@/core/auth/useViewer';
+import { isSuperAdmin } from '@/core/permissions';
+import { videoValueError } from '@/core/profile/schema';
 import type { FieldDef, PortfolioSectionDef } from '@/core/taxonomy';
 import type { PortfolioEntry } from '@/core/types';
 import { Button, MockBadge, Still } from '@/design-system';
@@ -29,6 +32,7 @@ function FieldInput({ field, value, onChange, entryLabel }: { field: FieldDef; v
       </div>
     );
   }
+  if (field.type === 'video') return <VideoField id={id} label={label} field={field} value={value} onChange={onChange} />;
   if (field.type === 'longText') {
     return (
       <div>
@@ -58,6 +62,43 @@ function FieldInput({ field, value, onChange, entryLabel }: { field: FieldDef; v
         onChange={(e) => onChange(e.target.value)}
         className={inputClass}
       />
+    </div>
+  );
+}
+
+/**
+ * A reel's video (Joey, 2026-11-12): members paste a YouTube or Vimeo link; nobody uploads video,
+ * except Super Admins, who can also add a file (mock: this browser session only).
+ */
+function VideoField({ id, label, field, value, onChange }: { id: string; label: React.ReactNode; field: FieldDef; value: string; onChange: (v: string) => void }) {
+  const { viewer } = useViewer();
+  const canUpload = isSuperAdmin(viewer);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [error, setError] = useState<string | null>(null);
+  const uploaded = value.startsWith('blob:');
+  const problem = value && !uploaded ? videoValueError(value, { allowUpload: canUpload }) : null;
+  return (
+    <div className="sm:col-span-2">{label}
+      <input id={id} type="url" inputMode="url" value={uploaded ? '' : value} placeholder={uploaded ? 'Uploaded file' : field.placeholder} onChange={(e) => onChange(e.target.value.trim())} aria-invalid={Boolean(problem) || undefined} aria-describedby={`${id}-help`} className={inputClass} />
+      <p id={`${id}-help`} className={clsx('mt-1 text-xs', problem ? 'text-danger' : 'text-muted')}>
+        {problem ?? (uploaded ? 'Using an uploaded video file.' : 'Paste a YouTube or Vimeo link. It plays right on your profile.')}
+      </p>
+      {canUpload && (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <Button type="button" variant="ghost" className="px-3 py-1.5" onClick={() => fileInput.current?.click()}>{uploaded ? 'Replace the file' : 'Upload a video file'}</Button>
+          <input ref={fileInput} type="file" accept="video/mp4,video/webm,video/quicktime" className="sr-only" tabIndex={-1} aria-label="Choose a reel video file"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (!file) return;
+              if (!/^video\/(mp4|webm|quicktime)$/.test(file.type)) return setError('Choose an MP4, WebM or MOV file.');
+              setError(null);
+              onChange(URL.createObjectURL(file));
+            }} />
+          <MockBadge>Super Admin only · mock upload</MockBadge>
+          {error && <p role="alert" className="w-full text-xs text-danger">{error}</p>}
+        </div>
+      )}
     </div>
   );
 }

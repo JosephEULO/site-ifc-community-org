@@ -72,9 +72,17 @@ export function canEditMemberImages(viewer: Viewer, member: Member): boolean {
   return canModerate(viewer) || viewer.member?.id === member.id;
 }
 
-/** Events: whoever created it, the moderators of its Space, and the super-admin. */
+/**
+ * Creating and editing Events, Projects and Challenges: community moderators and the super-admin
+ * (Joey, 2026-11-12). Deleting isn't part of this.
+ */
+export function canManageCommunityContent(viewer: Viewer): boolean {
+  return canModerate(viewer);
+}
+
+/** Events: whoever created it, the moderators of its Space, community moderators and the super-admin. */
 export function canManageEvent(viewer: Viewer, event: CommunityEvent, space?: Space): boolean {
-  if (isSuperAdmin(viewer)) return true;
+  if (canManageCommunityContent(viewer)) return true;
   const me = viewer.member?.id;
   if (!me) return false;
   if (event.createdBy === me) return true;

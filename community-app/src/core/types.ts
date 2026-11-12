@@ -32,6 +32,8 @@ export interface MockStill {
   focusY?: number;
   /** 1 to 3: how far the picture is zoomed in inside its frame. */
   zoom?: number;
+  /** 0 to 80: strength of the dark gradient over a Space banner (Joey, 2026-11-12). Unset uses the default. */
+  shade?: number;
 }
 
 /** One item in a portfolio section. Field values are keyed by the section's FieldDef keys. */
@@ -160,7 +162,12 @@ export interface CommunityEvent {
   image?: MockStill;
   /** Who created it (can change its pictures and details). */
   createdBy?: string;
+  /** Unset means it's going ahead as planned. */
+  status?: EventStatus;
 }
+
+export type EventStatus = 'scheduled' | 'postponed' | 'cancelled';
+export type ProjectStatus = 'open' | 'closed';
 
 export interface ProjectPreview {
   id: string;
@@ -173,6 +180,8 @@ export interface ProjectPreview {
   ownerId: string;
   deadline?: string;
   spaceId?: string;
+  /** Closed projects and challenges no longer take people. Unset means open. */
+  status?: ProjectStatus;
 }
 
 export type ApplicationStatus =

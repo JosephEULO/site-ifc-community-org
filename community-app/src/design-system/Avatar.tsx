@@ -2,7 +2,8 @@ import clsx from 'clsx';
 import type { Member } from '@/core/types';
 import { UploadedPicture } from './Still';
 
-const sizes = { sm: 'size-9 text-xs', md: 'size-11 text-sm', lg: 'size-20 text-xl', xl: 'size-28 text-3xl' } as const;
+// 'row' and 'feature' size member rows so the picture balances the name next to it (Joey, 2026-11-12).
+const sizes = { sm: 'size-9 text-xs', md: 'size-11 text-sm', row: 'size-14 text-base', feature: 'size-16 text-lg', lg: 'size-20 text-xl', xl: 'size-28 text-3xl' } as const;
 
 /**
  * A picture with initials underneath. Members are round; Spaces, events and everything else that
