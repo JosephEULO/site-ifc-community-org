@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { routes } from '@/app/router';
 import { adminStore } from '@/core/api/adminStore';
 import { eventStore } from '@/core/api/eventStore';
+import { addHeroSlide, buildViewer } from '@/core/api/mockApi';
 import { useSession } from '@/core/auth/session';
 import { richEditor } from '@/test/richText';
 
@@ -204,5 +205,34 @@ describe('a profile’s Admin tab', () => {
     expect(adminStore.audit().at(-1)).toMatchObject({ actorId: 'm-sam', area: 'member', summary: 'Turned off the profile picture on the banner of Maya Okafor' });
     await user.click(screen.getByRole('tab', { name: 'Profile' }));
     expect(await screen.findByRole('heading', { name: 'Portfolio' })).toBeInTheDocument();
+  });
+});
+
+describe('project and challenge banner slides (Joey, 2026-11-12)', () => {
+  it('moderators get Edit slides in a project’s Admin section; members see none', async () => {
+    const user = userEvent.setup();
+    open('/projects', 'member');
+    await screen.findByRole('heading', { name: 'Graveyard Shift' });
+    expect(screen.queryByRole('button', { name: /Edit slides/ })).toBeNull();
+    cleanup();
+    open('/projects', 'moderator');
+    expect(screen.queryByRole('button', { name: /Edit slides/ })).toBeNull();
+    await user.click(await screen.findByRole('button', { name: 'Admin: One Location, One Light' }));
+    await user.click(screen.getByRole('button', { name: /^Edit slides/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Banner slides' });
+    expect(within(dialog).queryByText(/Slider Revolution Anywhere/)).toBeNull();
+    await user.click(within(dialog).getByRole('button', { name: 'Use the banner picture as the first slide' }));
+    await within(dialog).findByText('Slide 1: Picture');
+    expect(adminStore.audit().at(-1)).toMatchObject({ area: 'project', summary: 'Added a slide to the banner of One Location, One Light' });
+  });
+
+  it('the project banner shows its slides, and stays the plain picture without them', async () => {
+    const sam = buildViewer('m-sam');
+    await addHeroSlide(sam, { kind: 'project', id: 'pr2' }, { kind: 'picture', picture: { from: '#1b3b4a', to: '#05080a', alt: 'Night corridor', src: 'blob:test/9' } });
+    await addHeroSlide(sam, { kind: 'project', id: 'pr2' }, { kind: 'video', videoUrl: 'https://vimeo.com/123456789' });
+    open('/projects', 'member');
+    expect(await screen.findByRole('region', { name: 'Graveyard Shift banner' })).toHaveAttribute('aria-roledescription', 'carousel');
+    expect(screen.queryByRole('region', { name: 'Shore Shorts banner' })).toBeNull();
+    expect(screen.getByRole('img', { name: 'Empty boardwalk in winter' })).toBeInTheDocument();
   });
 });

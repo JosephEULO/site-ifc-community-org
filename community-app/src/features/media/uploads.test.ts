@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createMockUploadAdapter, mockUploadSettings, validateFile } from './uploadAdapter';
-import { fitWithin, optimizeImage } from './imageOptimizer';
+import { fitWithin, IMAGE_LIMITS, optimizedPosterUrl, optimizeImage } from './imageOptimizer';
 
 const file = (name: string, type: string, size = 1000) => new File([new Uint8Array(size)], name, { type });
 
@@ -65,5 +65,29 @@ describe('image optimisation', () => {
     expect(await optimizeImage(gif)).toMatchObject({ optimized: false, file: gif });
     const jpg = file('still.jpg', 'image/jpeg');
     expect(await optimizeImage(jpg)).toMatchObject({ optimized: false, file: jpg });
+  });
+});
+
+describe('custom video thumbnails', () => {
+  it('are optimised like other images: capped at the poster size and saved as WebP before the preview', async () => {
+    const drawn: { width: number; height: number }[] = [];
+    const made: Blob[] = [];
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 4000, height: 2250, close: () => {} }));
+    const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+      drawn.push({ width: this.width, height: this.height });
+      return { drawImage: () => {}, imageSmoothingEnabled: true, imageSmoothingQuality: 'high' } as unknown as CanvasRenderingContext2D;
+    } as never);
+    const toBlob = vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((cb) => cb(new Blob([new Uint8Array(100)], { type: 'image/webp' })));
+    const createUrl = vi.spyOn(URL, 'createObjectURL').mockImplementation((b) => { made.push(b as Blob); return 'blob:test/poster'; });
+    try {
+      const url = await optimizedPosterUrl(new File([new Uint8Array(5_000_000)], 'still.jpg', { type: 'image/jpeg' }));
+      expect(url).toBe('blob:test/poster');
+      expect(drawn[0]).toEqual({ width: IMAGE_LIMITS.poster, height: 1080 });
+      expect(made[0]).toBeInstanceOf(File);
+      expect((made[0] as File).type).toBe('image/webp');
+      expect((made[0] as File).name).toBe('still.webp');
+    } finally {
+      getContext.mockRestore(); toBlob.mockRestore(); createUrl.mockRestore(); vi.unstubAllGlobals();
+    }
   });
 });

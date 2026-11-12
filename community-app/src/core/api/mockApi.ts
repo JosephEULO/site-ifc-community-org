@@ -1722,6 +1722,7 @@ export const SITE_BANNER_SLOTS: readonly SiteBannerSlot[] = ['hero', 'labPage'];
 export type HeroOwner =
   | { kind: 'space'; id: string }
   | { kind: 'event'; id: string }
+  | { kind: 'project'; id: string }
   | { kind: 'member'; id: string }
   | { kind: 'site'; slot: SiteBannerSlot };
 
@@ -1756,6 +1757,16 @@ function resolveHero(owner: HeroOwner): ResolvedHero | null {
         name: `the banner of ${event.title}`, area: 'event', current: normalizeHero(event.hero),
         canEdit: (v) => canEditEventPictures(v, event, space), denied: 'Only the event’s creator, moderators and the super-admin can change its banner.',
         write: (hero) => eventStore.upsert({ ...eventStore.byId(event.id)!, hero }),
+      };
+    }
+    case 'project': {
+      // Projects and Challenges (Joey, 2026-11-12): whoever may edit them, community moderators and the super-admin.
+      const project = projectStore.byId(owner.id);
+      if (!project) return null;
+      return {
+        name: `the banner of ${project.title}`, area: 'project', current: normalizeHero(project.hero),
+        canEdit: canManageCommunityContent, denied: CONTENT_ONLY,
+        write: (hero) => projectStore.upsert({ ...projectStore.byId(project.id)!, hero }),
       };
     }
     case 'member': {

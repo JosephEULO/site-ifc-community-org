@@ -16,6 +16,8 @@ export const IMAGE_LIMITS = {
   banner: 2400,
   /** Profile, event and Space pictures. */
   avatar: 800,
+  /** A video's custom thumbnail (shown at most full-HD width). */
+  poster: 1920,
 } as const;
 
 export const WEBP_QUALITY = 0.9;
@@ -63,4 +65,14 @@ export async function optimizeImage(file: File, max: number = IMAGE_LIMITS.post)
   } catch {
     return keep;
   }
+}
+
+/**
+ * A video's custom thumbnail (the composer's "Upload a still"): optimised like every other image,
+ * then given a local address for the preview and the post. Falls back to the file as chosen when
+ * the browser can't re-draw it.
+ */
+export async function optimizedPosterUrl(file: File): Promise<string> {
+  const { file: out } = await optimizeImage(file, IMAGE_LIMITS.poster);
+  return URL.createObjectURL(out);
 }

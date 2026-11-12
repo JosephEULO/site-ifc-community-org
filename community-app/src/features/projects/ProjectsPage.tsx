@@ -1,12 +1,13 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { getMemberById, getProjects, setPageAbout, setProjectPicture } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
-import { canManageCommunityContent } from '@/core/permissions';
+import { canManageCommunityContent, isSuperAdmin } from '@/core/permissions';
+import { HeroBanner } from '../hero/HeroBanner';
 import type { ProjectPreview } from '@/core/types';
-import { Button, Card, PageHeader, Pill, Reveal, Skeleton, Still } from '@/design-system';
+import { Button, Card, PageHeader, Pill, Reveal, Skeleton } from '@/design-system';
 import { AdminSection, PageAdminPanel } from '../admin/PageAdminPanel';
 import { EditableAbout } from '../admin/EditableAbout';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
@@ -22,7 +23,7 @@ function ProjectCard({ project: p, onEdit }: { project: ProjectPreview; onEdit: 
   const isChallenge = p.kind === 'Challenge';
   return (
     <Card className="h-full overflow-hidden">
-      <Still still={p.still} className="h-44" />
+      <HeroBanner banner={p.still} hero={p.hero} label={p.title} compact showAdminNotes={isSuperAdmin(viewer)} className="h-44" />
       <div className="p-5">
         <div className="flex flex-wrap gap-2">
           <Pill tone={isChallenge ? 'lab' : 'tungsten'}>{p.kind}</Pill>
@@ -52,11 +53,12 @@ function ProjectCard({ project: p, onEdit }: { project: ProjectPreview; onEdit: 
         {canManage && <Button type="button" variant="ghost" className="mt-3 px-3 py-1.5" onClick={onEdit}>Edit<span className="sr-only"> {p.title}</span></Button>}
         {canManage && (
           <AdminSection context={p.title} className="mt-3">
-            {/* Projects have no slides and no picture over their banner, so the panel has the banner and About only. */}
+            {/* Projects draw no picture over their banner, so there is no picture switch. */}
             <PageAdminPanel
               level={3}
               ownerLabel={`${p.title}’s`}
               banner={{ current: p.still, onSave: async (pic) => refresh(await setProjectPicture(viewer, p.id, pic)) }}
+              slides={{ owner: { kind: 'project', id: p.id }, banner: p.still, onChanged: refresh }}
               about={{ onEdit: () => setEditingAbout(true) }}
             />
           </AdminSection>
@@ -68,7 +70,8 @@ function ProjectCard({ project: p, onEdit }: { project: ProjectPreview; onEdit: 
 
 export function ProjectsPage() {
   const version = useSession((s) => s.storeVersion);
-  const { data, isLoading } = useQuery({ queryKey: ['projects', version], queryFn: getProjects });
+  // Keep the cards on screen while they refresh, so an open Admin section or slides dialog stays open.
+  const { data, isLoading } = useQuery({ queryKey: ['projects', version], queryFn: getProjects, placeholderData: keepPreviousData });
   const { viewer } = useViewer();
   const canManage = canManageCommunityContent(viewer);
   const [creating, setCreating] = useState(false);

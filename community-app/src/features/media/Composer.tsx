@@ -12,6 +12,7 @@ import { keepEscapeInEditor, RichTextField } from '@/features/richtext';
 import { formatBytes } from './uploadAdapter';
 import { useUploads, type Attachment } from './useUploads';
 import { inspectVideo } from './videoFrame';
+import { optimizedPosterUrl } from './imageOptimizer';
 
 const STAGES = ['Development', 'Pre-production', 'Production', 'Post-production', 'Picture lock', 'Festival run', 'Released'];
 const placeholder = (alt: string): MockStill => ({ from: '#4a3a1c', to: '#0b0b0d', alt });
@@ -198,7 +199,7 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
                   className="sr-only"
                   tabIndex={-1}
                   aria-label="Choose a thumbnail image"
-                  onChange={(e) => { const f = e.target.files?.[0]; if (f) setCustomPoster(URL.createObjectURL(f)); e.target.value = ''; }}
+                  onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void optimizedPosterUrl(f).then(setCustomPoster); }}
                 />
               </div>
             </div>

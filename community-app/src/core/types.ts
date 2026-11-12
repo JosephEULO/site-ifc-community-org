@@ -323,6 +323,8 @@ export interface ProjectPreview {
   status?: ProjectStatus;
   /** The About text (rich text, see core/richtext), edited from the card (Joey, 2026-11-12). */
   description?: string;
+  /** Banner slides (Joey, 2026-11-12). Unset or empty: the picture shows on its own, as before. */
+  hero?: HeroSlider;
 }
 
 export type ApplicationStatus =
