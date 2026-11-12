@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -29,15 +29,24 @@ describe('app shell', () => {
     expect(screen.getAllByRole('link', { name: /indie film collective home/i }).length).toBeGreaterThan(0);
   });
 
-  it('shows Change banner on the Home page to the super-admin only, not moderators', async () => {
+  it('shows the Home page’s Admin section (Change banner, the Lab card picture) to the super-admin only, not moderators', async () => {
     useSession.setState({ accountId: 'moderator' });
     renderAt('/');
     expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Admin/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Change banner/ })).not.toBeInTheDocument();
     cleanup();
     useSession.setState({ accountId: 'admin' });
     renderAt('/');
-    expect(await screen.findAllByRole('button', { name: /Change banner/ })).toHaveLength(2);
+    const admin = await screen.findByRole('button', { name: /^Admin: the Home page/ });
+    // Nothing sits on the banner any more; the controls wait in the closed Admin section.
+    expect(screen.queryByRole('button', { name: /Change banner/ })).not.toBeInTheDocument();
+    expect(admin).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(admin);
+    expect(admin).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getAllByRole('button', { name: /Change banner/ })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: /Change card picture/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Edit slides/ })).toBeInTheDocument();
   });
 
   it('hides Admin from non-admins and shows it to the super-admin', async () => {

@@ -19,6 +19,7 @@ import type { WriteResult } from '../profile/schema';
 import type { AppNotification, ApplicationAction, Comment, InvitePreview, LabAnswers, LabApplication, Member, MockStill, ModerationItem, NotificationKind, PlatformRole, Post, PostTag, PostVisibility, ReactionKey, RoleSelection, Space, SpaceInvite, Viewer } from '../types';
 import { canParticipateInSpace } from '../permissions';
 import { inviteProblems, reportProblems } from '../moderation/reports';
+import { checkAbout, HAS_PICTURE_OVER_BANNER, type PageOwner } from '../about';
 import type * as Mock from './mockApi';
 import { supabase } from './supabaseClient';
 
@@ -36,7 +37,7 @@ export type ProfileCardRow = Pick<ProfileRow, 'id' | 'handle' | 'display_name' |
 export interface SpaceRow {
   id: string; slug: string; name: string; tagline: string; description: string;
   visibility: Space['visibility']; accent: Space['accent']; cover: PictureJson | null; icon: PictureJson | null;
-  kind?: 'group' | 'lounge' | 'lab'; banner_shade?: number;
+  kind?: 'group' | 'lounge' | 'lab'; banner_shade?: number; show_avatar?: boolean;
   space_moderators?: { profile_id: string }[];
   space_modules?: { module_id: 'activity' | 'events' | 'members_list'; enabled: boolean }[];
   space_members?: { count: number }[];
@@ -82,6 +83,7 @@ export function toSpace(r: SpaceRow): Space {
     cover: { ...still(r.cover, r.name), ...(r.banner_shade === undefined ? {} : { shade: r.banner_shade }) },
     icon: r.icon ? still(r.icon, r.name) : undefined, memberCount: r.space_members?.[0]?.count ?? 0, accent: r.accent,
     moderatorIds: (r.space_moderators ?? []).map((m) => m.profile_id), modules,
+    ...(r.show_avatar === false ? { showAvatar: false } : {}),
   };
 }
 
@@ -696,4 +698,26 @@ export const previewSpaceInvite: typeof Mock.previewSpaceInvite = async (_claime
 export const acceptSpaceInvite: typeof Mock.acceptSpaceInvite = async (_claimed, token) => {
   const { data, error } = await supabase().rpc('accept_space_invite', { token });
   return error || !data ? fail(error) : { ok: true, value: data as { spaceId: string; slug: string; name: string; alreadyMember: boolean } };
+};
+
+// The Admin tab (Joey, 2026-11-12) ------------------------------------------------------------------
+// The database decides who may change a page (20261112101500_page_admin.sql): a refused update
+// changes no row, so nothing comes back.
+
+const PAGE_TABLE: Record<PageOwner['kind'], 'spaces' | 'events' | 'projects'> = { space: 'spaces', event: 'events', project: 'projects' };
+const NOT_ALLOWED = "You can't change this page.";
+
+export const setPageAbout: typeof Mock.setPageAbout = async (_claimed, owner, text) => {
+  const checked = checkAbout(owner.kind, text);
+  if (!checked.ok) return checked;
+  const { data, error } = await supabase().from(PAGE_TABLE[owner.kind]).update({ description: checked.value }).eq('id', owner.id).select('description').maybeSingle<{ description: string }>();
+  if (error) return fail(error);
+  return data ? { ok: true, value: data.description } : fail(NOT_ALLOWED);
+};
+
+export const setPageShowAvatar: typeof Mock.setPageShowAvatar = async (_claimed, owner, on) => {
+  if (!HAS_PICTURE_OVER_BANNER[owner.kind]) return fail('This page has no picture over its banner.');
+  const { data, error } = await supabase().from(PAGE_TABLE[owner.kind]).update({ show_avatar: on }).eq('id', owner.id).select('show_avatar').maybeSingle<{ show_avatar: boolean }>();
+  if (error) return fail(error);
+  return data ? { ok: true, value: data.show_avatar } : fail(NOT_ALLOWED);
 };

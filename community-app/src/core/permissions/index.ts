@@ -105,6 +105,15 @@ export function canEditSpacePictures(viewer: Viewer, space: Space): boolean {
   return canManageSpace(viewer, space) || canModerate(viewer);
 }
 
+/**
+ * A Space's About text and its Admin tab (banner, picture, slides, the picture-over-banner switch):
+ * the same people who change its pictures (Joey, 2026-11-12). Its name, visibility, moderators and
+ * modules stay Super Admin only (Admin, Spaces).
+ */
+export function canEditSpaceAbout(viewer: Viewer, space: Space): boolean {
+  return canEditSpacePictures(viewer, space);
+}
+
 /** Event banners and pictures: whoever can manage the event, plus community moderators (Joey, 2026-11-12). */
 export function canEditEventPictures(viewer: Viewer, event: CommunityEvent, space?: Space): boolean {
   return canManageEvent(viewer, event, space) || canModerate(viewer);

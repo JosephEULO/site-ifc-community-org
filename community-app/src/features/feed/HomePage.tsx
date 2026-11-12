@@ -8,7 +8,7 @@ import { PictureEditButton } from '../media/PictureEditor';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
 import { useSiteHeroes, useSiteImages } from '../media/useSiteImages';
 import { HeroBanner } from '../hero/HeroBanner';
-import { HeroSlidesButton } from '../hero/HeroSlidesEditor';
+import { AdminSection, PageAdminPanel } from '../admin/PageAdminPanel';
 import { eventDate } from '@/core/format';
 import { Avatar, ButtonLink, Card, Icon, Reveal, Skeleton, Still } from '@/design-system';
 import { SharePrompt } from '../media/SharePrompt';
@@ -19,7 +19,6 @@ const useHomeImages = useSiteImages;
 
 function Welcome() {
   const { viewer } = useViewer();
-  const refresh = useRefreshAfterPicture();
   const images = useHomeImages();
   const heroes = useSiteHeroes();
   const first = viewer.member?.displayName.split(' ')[0];
@@ -33,12 +32,6 @@ function Welcome() {
       decorative
       className="letterbox min-h-[220px] w-full rounded-[var(--radius-card)] border border-line sm:min-h-0"
     >
-      {isSuperAdmin(viewer) && (
-        <div className="absolute right-3 top-3 z-30 flex flex-col items-end gap-2 sm:flex-row">
-          <PictureEditButton slot="banner" trigger="overlay" ownerLabel="the Home" current={images.hero} shadeValue={bannerShade(images.hero)} onSave={async (p) => refresh(await setHomeImage(viewer, 'hero', p))} onSaveShade={async (s) => refresh(await setHomeImageShade(viewer, 'hero', s))} />
-          <HeroSlidesButton owner={{ kind: 'site', slot: 'hero' }} ownerLabel="the Home page’s" banner={images.hero} bannerShade={bannerShade(images.hero)} pageHasTitle onChanged={refresh} />
-        </div>
-      )}
       <div className="absolute inset-0 flex flex-col justify-end p-6 sm:p-10">
         <p className="label-caps text-tungsten">Lights. Camera. Community.</p>
         <h1 className="mt-3 max-w-2xl font-display text-4xl leading-[1.02] sm:text-7xl">
@@ -61,6 +54,31 @@ function Welcome() {
         )}
       </div>
     </HeroBanner>
+  );
+}
+
+/**
+ * The Home page's Admin section (Joey, 2026-11-12): Super Admins only, as before. The banner, its
+ * slides and gradient, and the Indie Film Lab card's picture.
+ */
+function HomeAdmin() {
+  const { viewer } = useViewer();
+  const refresh = useRefreshAfterPicture();
+  const images = useHomeImages();
+  if (!isSuperAdmin(viewer)) return null;
+  return (
+    <AdminSection context="the Home page">
+      <PageAdminPanel
+        ownerLabel="the Home page’s"
+        banner={{ current: images.hero, shade: bannerShade(images.hero), onSave: async (p) => refresh(await setHomeImage(viewer, 'hero', p)), onSaveShade: async (s) => refresh(await setHomeImageShade(viewer, 'hero', s)) }}
+        slides={{ owner: { kind: 'site', slot: 'hero' }, banner: images.hero, bannerShade: bannerShade(images.hero), pageHasTitle: true, onChanged: refresh }}
+      >
+        <section aria-labelledby="home-lab-card" className="flex flex-col gap-3 border-t border-line pt-4">
+          <h3 id="home-lab-card" className="label-caps text-tungsten">Indie Film Lab card</h3>
+          <div><PictureEditButton slot="banner" trigger="button" label="Change card picture" ownerLabel="the Indie Film Lab card on the Home page" current={images.lab} onSave={async (p) => refresh(await setHomeImage(viewer, 'lab', p))} /></div>
+        </section>
+      </PageAdminPanel>
+    </AdminSection>
   );
 }
 
@@ -124,17 +142,10 @@ function YourSpaces() {
 }
 
 function LabTeaser() {
-  const { viewer } = useViewer();
-  const refresh = useRefreshAfterPicture();
   const images = useHomeImages();
   return (
     <Card as="section" className="overflow-hidden">
       <Still still={images.lab} decorative className="h-24">
-        {isSuperAdmin(viewer) && (
-          <div className="absolute right-2 top-2 z-10">
-            <PictureEditButton slot="banner" trigger="overlay" ownerLabel="the Indie Film Lab card on the Home" current={images.lab} onSave={async (p) => refresh(await setHomeImage(viewer, 'lab', p))} />
-          </div>
-        )}
       </Still>
       <div className="p-5">
         <p className="label-caps text-tungsten">Indie Film Lab</p>
@@ -154,6 +165,7 @@ export function HomePage() {
   return (
     <div className="flex flex-col gap-8">
       <Welcome />
+      <HomeAdmin />
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_320px]">
         <section aria-labelledby="feed-heading" className="flex min-w-0 flex-col gap-5">
           <div className="flex items-baseline justify-between">

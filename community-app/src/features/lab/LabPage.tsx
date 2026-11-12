@@ -1,9 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { bannerShade, getFeed, setHomeImage, setHomeImageShade } from '@/core/api';
 import { isSuperAdmin } from '@/core/permissions';
-import { PictureEditButton } from '../media/PictureEditor';
 import { HeroBanner } from '../hero/HeroBanner';
-import { HeroSlidesButton } from '../hero/HeroSlidesEditor';
+import { AdminSection, PageAdminPanel } from '../admin/PageAdminPanel';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
 import { useSiteHeroes, useSiteImages } from '../media/useSiteImages';
 import { LAB_SPACE_ID } from '@/core/api/seed';
@@ -83,13 +82,6 @@ export function LabPage() {
   return (
     <div className="flex flex-col gap-12">
       <HeroBanner banner={banner} shade={bannerShade(banner)} hero={hero} label="Indie Film Lab" showAdminNotes={isSuperAdmin(viewer)} className="min-h-[380px] w-full border border-line sm:letterbox sm:min-h-0">
-        {isSuperAdmin(viewer) && (
-          <div className="absolute right-3 top-3 z-30 flex flex-col items-end gap-2 sm:flex-row">
-            <PictureEditButton slot="banner" trigger="overlay" ownerLabel="the Indie Film Lab" current={banner} shadeValue={bannerShade(banner)}
-              onSave={async (p) => refresh(await setHomeImage(viewer, 'labPage', p))} onSaveShade={async (s) => refresh(await setHomeImageShade(viewer, 'labPage', s))} />
-            <HeroSlidesButton owner={{ kind: 'site', slot: 'labPage' }} ownerLabel="the Indie Film Lab page’s" banner={banner} bannerShade={bannerShade(banner)} pageHasTitle onChanged={refresh} />
-          </div>
-        )}
         <div className="absolute inset-0 flex flex-col justify-end gap-4 p-6 sm:p-10">
           <p className="label-caps text-tungsten">A Space inside the Indie Film Collective</p>
           <h1 className="font-display text-5xl leading-[1.02] sm:text-7xl">Indie Film <em className="text-tungsten">Lab</em></h1>
@@ -97,6 +89,18 @@ export function LabPage() {
           <StatusPanel status={viewer.labApplication} signedIn={Boolean(viewer.member)} />
         </div>
       </HeroBanner>
+
+      {/* The Lab page's Admin section (Joey, 2026-11-12): Super Admins only. The page has no picture over
+          its banner, so there is no picture switch. */}
+      {isSuperAdmin(viewer) && (
+        <AdminSection context="the Indie Film Lab page" className="-mt-8">
+          <PageAdminPanel
+            ownerLabel="the Indie Film Lab page’s"
+            banner={{ current: banner, shade: bannerShade(banner), onSave: async (p) => refresh(await setHomeImage(viewer, 'labPage', p)), onSaveShade: async (s) => refresh(await setHomeImageShade(viewer, 'labPage', s)) }}
+            slides={{ owner: { kind: 'site', slot: 'labPage' }, banner, bannerShade: bannerShade(banner), pageHasTitle: true, onChanged: refresh }}
+          />
+        </AdminSection>
+      )}
 
       <section aria-labelledby="inside">
         <h2 id="inside" className="mb-5 font-display text-3xl">What's inside</h2>

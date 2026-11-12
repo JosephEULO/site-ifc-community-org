@@ -1,15 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
-import { RichText } from '@/features/richtext';
 import clsx from 'clsx';
 import { useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import { getRole } from '@/core/taxonomy';
-import { canManageInvites, getMemberById, getSpace, getSpaceEvents, getSpaceMembers, isModuleOn, setSpaceBannerShade, setSpacePicture, DEFAULT_BANNER_SHADE, spaceMemberCount, spaceIcon, spaceModuleOn } from '@/core/api';
+import { canManageInvites, getMemberById, getSpace, getSpaceEvents, getSpaceMembers, isModuleOn, setPageAbout, setPageShowAvatar, setSpaceBannerShade, setSpacePicture, DEFAULT_BANNER_SHADE, spaceMemberCount, spaceIcon, spaceModuleOn } from '@/core/api';
 import { SpaceInvitesPanel } from './SpaceInvites';
-import { canEditSpacePictures } from '@/core/permissions';
-import { PictureEditButton } from '../media/PictureEditor';
+import { canEditSpaceAbout } from '@/core/permissions';
 import { HeroBanner } from '../hero/HeroBanner';
-import { HeroSlidesButton } from '../hero/HeroSlidesEditor';
+import { EditableAbout } from '../admin/EditableAbout';
+import { PageAdminPanel } from '../admin/PageAdminPanel';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
 import { isSuperAdmin } from '@/core/permissions';
 import { useSession } from '@/core/auth/session';
@@ -21,7 +20,7 @@ import { SharePrompt } from '../media/SharePrompt';
 import { JoinButton } from './JoinButton';
 import { visibilityLabel, visibilityExplainer } from './SpacesPage';
 
-const allTabs = ['Activity', 'About', 'Members', 'Events', 'Invites'] as const;
+const allTabs = ['Activity', 'About', 'Members', 'Events', 'Invites', 'Admin'] as const;
 type Tab = (typeof allTabs)[number];
 
 export function SpacePage() {
@@ -33,6 +32,7 @@ export function SpacePage() {
   const tabParam = allTabs.find((t) => t.toLowerCase() === params.get('tab'));
   const [tabState, setTabState] = useState<Tab>(tabParam ?? 'Activity');
   const tab = tabParam ?? tabState;
+  const [editingAbout, setEditingAbout] = useState(false);
   const setTab = (t: Tab) => { setTabState(t); if (params.get('tab')) setParams((p) => { p.delete('tab'); p.delete('role'); return p; }, { replace: true }); };
   const roleParam = params.get('role');
   const roleFilter = roleParam ? (() => { const r = getRole(roleParam); return r ? { id: r.id, label: r.label } : null; })() : null;
@@ -62,9 +62,14 @@ export function SpacePage() {
     : t === 'Events' ? isModuleOn('events') && spaceModuleOn(space, 'events')
     // Invite links: the Space's moderators and Super Admins (plan, section 2b).
     : t === 'Invites' ? canManageInvites(viewer, space)
+    // The Admin tab (Joey, 2026-11-12): the Space's moderators, community moderators and Super Admins.
+    : t === 'Admin' ? canEditSpaceAbout(viewer, space)
     : true);
   const current: Tab = tabs.includes(tab) ? tab : 'Activity';
-  const canEditPictures = canEditSpacePictures(viewer, space);
+  const canAdmin = canEditSpaceAbout(viewer, space);
+  const showAvatar = space.showAvatar !== false;
+  const ownerLabel = `${space.name}’s`;
+  const bannerShade = space.cover.shade ?? DEFAULT_BANNER_SHADE;
   const icon = spaceIcon(space);
   const shownMembers = (members ?? []).filter((m) => !roleFilter || m.roles.some((r) => r.roleId === roleFilter.id));
   const moderators = (space.moderatorIds ?? []).map((id) => getMemberById(id)).filter((m) => m !== undefined);
@@ -72,17 +77,10 @@ export function SpacePage() {
   return (
     <div className="flex flex-col gap-8">
       <HeroBanner banner={space.cover} shade={space.cover.shade ?? DEFAULT_BANNER_SHADE} hero={space.hero} label={space.name} showAdminNotes={isSuperAdmin(viewer)} className="min-h-[260px] w-full border border-line sm:letterbox sm:min-h-0">
-        {canEditPictures && (
-          <div className="absolute right-3 top-3 z-30 flex flex-col items-end gap-2 sm:flex-row">
-            <PictureEditButton slot="banner" trigger="overlay" ownerLabel={`${space.name}’s`} current={space.cover} shadeValue={space.cover.shade ?? DEFAULT_BANNER_SHADE} onSave={async (p) => refresh(await setSpacePicture(viewer, space.id, 'banner', p))} onSaveShade={async (s) => refresh(await setSpaceBannerShade(viewer, space.id, s))} />
-            <HeroSlidesButton owner={{ kind: 'space', id: space.id }} ownerLabel={`${space.name}’s`} banner={space.cover} bannerShade={space.cover.shade ?? DEFAULT_BANNER_SHADE} pageHasTitle onChanged={refresh} />
-          </div>
-        )}
         <div className="absolute inset-0 flex flex-col justify-end gap-3 p-6 sm:p-10">
           <div className="flex flex-wrap items-center gap-3">
-            <Avatar member={{ displayName: space.name, avatar: icon }} size="lg" shape="square" className="shadow-xl shadow-black/40 ring-2 ring-white/70" />
+            {showAvatar && <Avatar member={{ displayName: space.name, avatar: icon }} size="lg" shape="square" className="shadow-xl shadow-black/40 ring-2 ring-white/70" />}
             <Pill><Icon name={vis.icon} className="size-3.5" />{vis.text}</Pill>
-            {canEditPictures && <PictureEditButton slot="avatar" trigger="overlay" ownerLabel={`${space.name}’s`} initials={space.name.slice(0, 2)} current={icon} shape="square" onSave={async (p) => refresh(await setSpacePicture(viewer, space.id, 'avatar', p))} />}
           </div>
           <h1 className="font-display text-4xl leading-[1.02] sm:text-6xl">{space.name}</h1>
           <p className="max-w-xl text-text/85">{space.tagline}</p>
@@ -135,10 +133,12 @@ export function SpacePage() {
 
         {current === 'About' && (
           <Card className="grid gap-6 p-6 md:grid-cols-2">
-            <div>
-              <h2 className="font-display text-3xl">About this Space</h2>
-              <RichText text={space.description} className="mt-3 text-text/90" />
-            </div>
+            <EditableAbout
+              kind="space" name={space.name} text={space.description} canEdit={canAdmin}
+              editing={editingAbout} onEditingChange={setEditingAbout}
+              onSave={async (text) => refresh(await setPageAbout(viewer, { kind: 'space', id: space.id }, text))}
+              heading={<h2 className="font-display text-3xl">About this Space</h2>}
+            />
             <div className="flex flex-col gap-4 text-sm">
               <div>
                 <p className="label-caps text-tungsten">Who can join</p>
@@ -190,6 +190,21 @@ export function SpacePage() {
         )}
 
         {current === 'Invites' && <SpaceInvitesPanel space={space} />}
+
+        {current === 'Admin' && (
+          <PageAdminPanel
+            ownerLabel={ownerLabel}
+            banner={{ current: space.cover, shade: bannerShade, onSave: async (p) => refresh(await setSpacePicture(viewer, space.id, 'banner', p)), onSaveShade: async (v) => refresh(await setSpaceBannerShade(viewer, space.id, v)) }}
+            slides={{ owner: { kind: 'space', id: space.id }, banner: space.cover, bannerShade, pageHasTitle: true, onChanged: refresh }}
+            picture={{ current: icon, initials: space.name.slice(0, 2), onSave: async (p) => refresh(await setSpacePicture(viewer, space.id, 'avatar', p)) }}
+            pictureToggle={{
+              checked: showAvatar, label: 'Show the Space picture over the banner',
+              hint: 'On by default. Off: the banner shows without the square Space picture.',
+              onChange: async (on) => refresh(await setPageShowAvatar(viewer, { kind: 'space', id: space.id }, on)),
+            }}
+            about={{ onEdit: () => { setEditingAbout(true); setTab('About'); } }}
+          />
+        )}
 
         {current === 'Events' && (
           events && events.length > 0 ? (

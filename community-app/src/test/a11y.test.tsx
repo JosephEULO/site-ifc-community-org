@@ -113,7 +113,7 @@ describe('accessibility (axe-core)', () => {
     await addHeroSlide(sam, owner, { kind: 'video', videoUrl: 'https://vimeo.com/123456789', headline: 'Behind the scenes' });
     await setHeroSettings(sam, owner, { ...DEFAULT_HERO_SETTINGS, showText: true });
     expect(await violations('/spaces/crew-call', 'member')).toEqual([]);
-    expect(await violations('/spaces/crew-call', 'moderator', async (user) => {
+    expect(await violations('/spaces/crew-call?tab=admin', 'moderator', async (user) => {
       await user.click(await screen.findByRole('button', { name: /^Edit slides/ }));
       await screen.findByRole('dialog', { name: 'Banner slides' });
     })).toEqual([]);

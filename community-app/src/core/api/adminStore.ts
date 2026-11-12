@@ -37,6 +37,8 @@ export interface SpaceSettings {
   icon?: MockStill;
   /** Banner slides (Joey, 2026-11-12). */
   hero?: HeroSlider;
+  /** Draw the Space picture over the banner (Joey, 2026-11-12). */
+  showAvatar?: boolean;
 }
 
 export type AuditArea = 'module' | 'space' | 'role' | 'event' | 'project' | 'member' | 'content' | 'site' | 'invite';

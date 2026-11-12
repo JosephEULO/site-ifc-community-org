@@ -142,6 +142,8 @@ export interface Space {
   hero?: HeroSlider;
   /** The Space's switches as the server sent them (live backend). Unset: read the demo settings. */
   modules?: Partial<Record<'activity' | 'events' | 'members_list', boolean>>;
+  /** Draw the Space picture over the banner (Admin tab, Joey 2026-11-12). Unset means on. */
+  showAvatar?: boolean;
 }
 
 export type PostVisibility =
@@ -297,6 +299,8 @@ export interface CommunityEvent {
   status?: EventStatus;
   /** Banner slides (Joey, 2026-11-12). Unset or empty: the banner shows on its own. */
   hero?: HeroSlider;
+  /** Draw the event picture over the banner (Admin section, Joey 2026-11-12). Unset means on. */
+  showAvatar?: boolean;
 }
 
 export type EventStatus = 'scheduled' | 'postponed' | 'cancelled';
@@ -315,6 +319,8 @@ export interface ProjectPreview {
   spaceId?: string;
   /** Closed projects and challenges no longer take people. Unset means open. */
   status?: ProjectStatus;
+  /** The About text (rich text, see core/richtext), edited from the card (Joey, 2026-11-12). */
+  description?: string;
 }
 
 export type ApplicationStatus =

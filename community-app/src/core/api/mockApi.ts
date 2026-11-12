@@ -11,7 +11,7 @@ import { applicationStore } from './applicationStore';
 import { adminStore, spaceStore, COMMUNITY_MODULES, SPACE_MODULES, type AuditArea, type AuditEntry, type CommunityModuleId, type SpaceModuleId, type SpaceSettings } from './adminStore';
 import { ALLOW_REAPPLY_AFTER_DECLINE, MAX_REVIEW_NOTE, normalizeLabAnswers, validateLabAnswers } from '../lab/applicationSchema';
 import { MAX_COMMENT_CHARS, validatePostContent } from '../profile/postSchema';
-import { canDiscoverSpace, canEditEventPictures, canEditMemberImages, canEditSpacePictures, canManageCommunityContent, canManageEvent, canModerate, canModerateInSpace, canParticipateInSpace, canReadPost, isSuperAdmin } from '../permissions';
+import { canDiscoverSpace, canEditEventPictures, canEditSpaceAbout, canEditMemberImages, canEditSpacePictures, canManageCommunityContent, canManageEvent, canModerate, canModerateInSpace, canParticipateInSpace, canReadPost, isSuperAdmin } from '../permissions';
 import { BACKEND } from './backend';
 import { communityStore, newId, type StoredInvite, type StoredNotification } from './communityStore';
 import { INVITE_STATUS_MESSAGE, inviteProblems, reportProblems, reportReasonLabel } from '../moderation/reports';
@@ -28,6 +28,8 @@ import { useSession, currentAccount } from '../auth/session';
 import { mentionedHandlesIn, normalizeRichText, richTextLength, richTextPlain } from '../richtext';
 import { LOUNGE_SPACE_ID } from './seed';
 import { MAX_HERO_SLIDES, normalizeHero, slideWord, validateHeroSettings, validateSlideInput, type HeroSlideInput } from '../hero';
+import { checkAbout, HAS_PICTURE_OVER_BANNER, type PageOwner } from '../about';
+export type { PageOwner } from '../about';
 import type { HeroSettings, HeroSlider, HeroSlide } from '../types';
 import type { AppNotification, InvitePreview, ModerationItem, PostTag, SpaceInvite } from '../types';
 import type { ApplicationAction, ApplicationStatus, Comment, LabAnswers, LabApplication, SpaceVisibility, CommunityEvent, EventStatus, ProjectStatus, Member, MockStill, Post, PostMedia, PostVisibility, ProjectPreview, ReactionKey, Space, Viewer } from '../types';
@@ -976,9 +978,8 @@ export function updateSpaceSettings(claimed: Viewer, spaceId: string, patch: Spa
     if (t.length < 3 || t.length > 90) errors.push('Taglines need 3 to 90 characters.'); else next.tagline = t;
   }
   if (patch.description !== undefined) {
-    const d = normalizeRichText(patch.description);
-    const len = richTextLength(d);
-    if (len < 10 || len > 600 || d.length > 1800) errors.push('Descriptions need 10 to 600 characters.'); else next.description = d;
+    const d = checkAbout('space', patch.description);
+    if (!d.ok) errors.push(...d.errors); else next.description = d.value;
   }
   if (patch.visibility !== undefined && patch.visibility !== space.visibility) {
     // Indie Film Lab stays application only: changing it would open Lab content without approvals.
@@ -1327,6 +1328,90 @@ export function setSpaceBannerShade(claimed: Viewer, spaceId: string, shade: num
   adminStore.setSpaceSettings(space.id, { ...adminStore.spaceSettings(space.id), cover: { ...space.cover, shade: after } });
   adminStore.log({ actorId: viewer.member!.id, area: 'space', summary: `Changed the banner gradient of ${space.name}`, detail: `${before}% → ${after}%` });
   return delay({ ok: true, value: spaceStore.byId(space.id)! });
+}
+
+// ---------------------------------------------------------------------------------------------
+// The Admin tab (Joey, 2026-11-12): About text and the picture-over-banner switch on Spaces, Events
+// and Projects, for whoever may already change that page. Every change is in the audit log.
+
+interface ResolvedPage {
+  name: string;
+  area: AuditArea;
+  description: string;
+  showAvatar: boolean;
+  canEdit: (viewer: Viewer) => boolean;
+  denied: string;
+  write: (patch: { description?: string; showAvatar?: boolean }) => void;
+}
+
+function resolvePage(owner: PageOwner): ResolvedPage | null {
+  switch (owner.kind) {
+    case 'space': {
+      const space = spaceStore.byId(owner.id);
+      if (!space) return null;
+      return {
+        name: space.name, area: 'space', description: space.description, showAvatar: space.showAvatar !== false,
+        canEdit: (v) => canEditSpaceAbout(v, space), denied: 'Only this Space’s moderators, community moderators and the super-admin can change this.',
+        write: (patch) => adminStore.setSpaceSettings(space.id, { ...adminStore.spaceSettings(space.id), ...patch }),
+      };
+    }
+    case 'event': {
+      const event = eventStore.byId(owner.id);
+      if (!event) return null;
+      const space = event.spaceId ? spaceStore.byId(event.spaceId) : undefined;
+      return {
+        name: event.title, area: 'event', description: event.description ?? '', showAvatar: event.showAvatar !== false,
+        canEdit: (v) => canManageEvent(v, event, space), denied: 'Only the event’s creator, moderators and the super-admin can change this.',
+        write: (patch) => eventStore.upsert({ ...eventStore.byId(event.id)!, ...patch }),
+      };
+    }
+    case 'project': {
+      const project = projectStore.byId(owner.id);
+      if (!project) return null;
+      return {
+        name: project.title, area: 'project', description: project.description ?? '', showAvatar: false,
+        canEdit: canManageCommunityContent, denied: CONTENT_ONLY,
+        write: (patch) => projectStore.upsert({ ...projectStore.byId(project.id)!, ...(patch.description !== undefined ? { description: patch.description } : {}) }),
+      };
+    }
+  }
+}
+
+const PAGE_NOT_FOUND: Record<PageOwner['kind'], string> = { space: 'Space not found.', event: 'Event not found.', project: 'Project not found.' };
+
+/** Can this viewer use the page's Admin tab and edit its About text? */
+export function canEditPage(claimed: Viewer, owner: PageOwner): boolean {
+  const viewer = trusted(claimed);
+  const r = resolvePage(owner);
+  return Boolean(viewer.member && r && r.canEdit(viewer));
+}
+
+/** Change a page's About text. Returns the text as saved (cleaned). */
+export function setPageAbout(claimed: Viewer, owner: PageOwner, text: string): Promise<WriteResult<string>> {
+  const viewer = trusted(claimed);
+  const r = resolvePage(owner);
+  if (!r) return delay({ ok: false, errors: [PAGE_NOT_FOUND[owner.kind]] });
+  if (!viewer.member || !r.canEdit(viewer)) return delay({ ok: false, errors: [r.denied] });
+  const checked = checkAbout(owner.kind, text);
+  if (!checked.ok) return delay(checked);
+  if (checked.value === r.description) return delay(checked);
+  r.write({ description: checked.value });
+  adminStore.log({ actorId: viewer.member.id, area: r.area, summary: `Edited About for ${r.name}` });
+  return delay(checked);
+}
+
+/** Show or hide the page's own picture over its banner (Spaces and Events). */
+export function setPageShowAvatar(claimed: Viewer, owner: PageOwner, on: boolean): Promise<WriteResult<boolean>> {
+  const viewer = trusted(claimed);
+  if (!HAS_PICTURE_OVER_BANNER[owner.kind]) return delay({ ok: false, errors: ['This page has no picture over its banner.'] });
+  const r = resolvePage(owner);
+  if (!r) return delay({ ok: false, errors: [PAGE_NOT_FOUND[owner.kind]] });
+  if (!viewer.member || !r.canEdit(viewer)) return delay({ ok: false, errors: [r.denied] });
+  if (r.showAvatar === on) return delay({ ok: true, value: on });
+  r.write({ showAvatar: on });
+  const what = owner.kind === 'space' ? 'the Space picture' : 'the picture';
+  adminStore.log({ actorId: viewer.member.id, area: r.area, summary: `Turned ${on ? 'on' : 'off'} ${what} on the banner of ${r.name}` });
+  return delay({ ok: true, value: on });
 }
 
 export function setEventPicture(claimed: Viewer, eventId: string, slot: ImageSlot, picture: PictureChoice | null): Promise<WriteResult<CommunityEvent>> {

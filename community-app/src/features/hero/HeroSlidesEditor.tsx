@@ -37,6 +37,8 @@ export interface HeroSlidesButtonProps {
   pageHasTitle?: boolean;
   /** Called with every saved change, to refresh the page. */
   onChanged: (result: WriteResult<HeroSlider>) => Promise<unknown>;
+  /** "overlay" sits on a banner; "button" sits in an Admin panel. */
+  trigger?: 'overlay' | 'button';
   className?: string;
 }
 
@@ -48,7 +50,8 @@ export function HeroSlidesButton(props: HeroSlidesButtonProps) {
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-label={`Edit slides for ${props.ownerLabel} banner`}
-        className={clsx('label-caps inline-flex items-center gap-1.5 bg-black/60 px-3 py-2 text-white backdrop-blur-sm transition hover:bg-black/75', props.className)}>
+        className={clsx('label-caps inline-flex items-center gap-1.5 px-3 py-2 transition',
+          props.trigger === 'button' ? 'border border-line bg-surface text-text hover:border-tungsten' : 'bg-black/60 text-white backdrop-blur-sm hover:bg-black/75', props.className)}>
         <Icon name="film" className="size-4" />Edit slides
       </button>
       {open && <HeroSlidesDialog {...props} onClose={() => setOpen(false)} />}

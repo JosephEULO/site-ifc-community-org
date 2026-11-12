@@ -22,10 +22,19 @@ describe('who sees Edit slides', () => {
     expect(screen.queryByRole('button', { name: /Edit slides/ })).toBeNull();
   });
 
-  it('a moderator does on a Space, but not on the Home or Indie Film Lab page banners', async () => {
+  it('a moderator does in a Space’s Admin tab, not on its banner, and not on the Home or Indie Film Lab page', async () => {
     open('/spaces/crew-call', 'moderator');
     await screen.findByRole('heading', { level: 1, name: 'Crew Call' });
-    expect(screen.getByRole('button', { name: /Edit slides/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Edit slides/ })).toBeNull();
+    await userEvent.setup().click(screen.getByRole('tab', { name: 'Admin' }));
+    expect(await screen.findByRole('button', { name: /Edit slides/ })).toBeInTheDocument();
+  });
+
+  it('not on the Indie Film Lab page for a moderator (no Admin section there)', async () => {
+    open('/lab', 'moderator');
+    await screen.findByRole('heading', { level: 1, name: /Indie Film Lab/ });
+    expect(screen.queryByRole('button', { name: /^Admin/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Edit slides/ })).toBeNull();
   });
 
   it('not on Home for a moderator', async () => {
@@ -44,9 +53,9 @@ describe('who sees Edit slides', () => {
 describe('editing slides', () => {
   it('a moderator adds, reorders and removes slides on a Space, all logged, with no Slider Revolution option', async () => {
     const user = userEvent.setup();
-    open('/spaces/crew-call', 'moderator');
+    open('/spaces/crew-call?tab=admin', 'moderator');
     await screen.findByRole('heading', { level: 1, name: 'Crew Call' });
-    await user.click(screen.getByRole('button', { name: /Edit slides/ }));
+    await user.click(await screen.findByRole('button', { name: /Edit slides/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Banner slides' });
     expect(within(dialog).queryByText(/Slider Revolution Anywhere/)).toBeNull();
 
@@ -85,6 +94,8 @@ describe('editing slides', () => {
     const user = userEvent.setup();
     open('/lab', 'admin');
     await screen.findByRole('heading', { level: 1, name: /Indie Film Lab/ });
+    expect(screen.queryByRole('button', { name: /Edit slides/ })).toBeNull();
+    await user.click(screen.getByRole('button', { name: /^Admin: the Indie Film Lab page/ }));
     await user.click(screen.getByRole('button', { name: /Edit slides/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Banner slides' });
     const paste = within(dialog).getByLabelText('Embed line');
