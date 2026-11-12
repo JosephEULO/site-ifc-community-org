@@ -112,6 +112,8 @@ export interface Comment {
   authorId: string;
   body: string;
   createdAt: string;
+  /** When the text was last changed. */
+  editedAt?: string;
 }
 
 export interface Post {
@@ -127,6 +129,8 @@ export interface Post {
   /** Member ids who reacted in the demo; the shown count is base + these. */
   reactedBy?: Partial<Record<ReactionKey, string[]>>;
   comments: Comment[];
+  /** When the text was last changed. */
+  editedAt?: string;
   /** Created through the composer in this browser (demo). */
   demoCreated?: boolean;
 }

@@ -19,7 +19,7 @@ import { handleFormatError, handleFromName, nextFreeHandle, nextHandleChange } f
 import { assignTier, isTierId, tierFor, type Tier } from '../membership/tiers';
 import { accessFor, describeRule, isTieredModule, validRule, type AccessRule, type ModuleAccess, type TieredModuleId } from '../membership/moduleAccess';
 import { settingsFor, useSettingsStore } from '../settings/settingsStore';
-import { normalizeRichText, richTextLength } from '../richtext';
+import { normalizeRichText, richTextLength, richTextPlain } from '../richtext';
 import { LOUNGE_SPACE_ID } from './seed';
 import type { ApplicationAction, ApplicationStatus, Comment, LabAnswers, LabApplication, SpaceVisibility, CommunityEvent, Member, MockStill, Post, PostMedia, PostVisibility, ProjectPreview, ReactionKey, Space, Viewer } from '../types';
 
@@ -381,6 +381,60 @@ export function addComment(claimed: Viewer, postId: string, body: string): Promi
   const comment: Comment = { id: `c-new-${Date.now().toString(36)}`, authorId: viewer.member.id, body: text, createdAt: new Date().toISOString() };
   postStore.replace({ ...post, comments: [...post.comments, comment] });
   return delay({ ok: true, value: comment });
+}
+
+// Editing (Joey, 2026-11-12): members edit only their own posts and comments; the super-admin can
+// edit anyone's, anywhere. Nothing on the post shows an admin edit (Joey: "leave the marker off");
+// the audit log records who, when, and the text before and after.
+
+/** Whether this viewer may change the words of something written by authorId. */
+export function canEditWriting(claimed: Viewer, authorId: string): boolean {
+  const viewer = trusted(claimed);
+  return Boolean(viewer.member && (viewer.member.id === authorId || isSuperAdmin(viewer)));
+}
+
+const clip = (text: string, max = 140) => {
+  const plain = richTextPlain(text).replace(/\s+/g, ' ').trim();
+  return plain.length > max ? `${plain.slice(0, max - 1)}…` : plain || '(no text)';
+};
+
+function logAdminEdit(actorId: string, authorId: string, what: 'post' | 'comment', before: string, after: string) {
+  const author = store.byId(authorId);
+  adminStore.log({ actorId, area: 'content', summary: `Edited ${author?.displayName ?? 'a member'}'s ${what}`, detail: `Before: "${clip(before)}" After: "${clip(after)}"` });
+}
+
+export function editPost(claimed: Viewer, postId: string, body: string): Promise<WriteResult<Post>> {
+  const viewer = trusted(claimed);
+  const post = postStore.byId(postId);
+  if (!post || !canReadPost(viewer, post)) return delay({ ok: false, errors: ['Post not found.'] });
+  if (!viewer.member || !canEditWriting(viewer, post.authorId)) return delay({ ok: false, errors: ['You can only edit your own posts.'] });
+  const text = normalizeRichText(body);
+  // An edit changes only the words; the attached media stays as it was, so only the text is checked.
+  const errors = richTextLength(text) || post.media ? validatePostContent(text, undefined).filter((e) => !e.startsWith('Write something')) : validatePostContent(text, undefined);
+  if (errors.length) return delay({ ok: false, errors });
+  if (text === post.body) return delay({ ok: true, value: post });
+  const byAdmin = viewer.member.id !== post.authorId;
+  const updated: Post = { ...post, body: text, editedAt: new Date().toISOString() };
+  postStore.replace(updated);
+  if (byAdmin) logAdminEdit(viewer.member.id, post.authorId, 'post', post.body, text);
+  return delay({ ok: true, value: updated });
+}
+
+export function editComment(claimed: Viewer, postId: string, commentId: string, body: string): Promise<WriteResult<Comment>> {
+  const viewer = trusted(claimed);
+  const post = postStore.byId(postId);
+  const comment = post?.comments.find((c) => c.id === commentId);
+  if (!post || !comment || !canReadPost(viewer, post)) return delay({ ok: false, errors: ['Comment not found.'] });
+  if (!viewer.member || !canEditWriting(viewer, comment.authorId)) return delay({ ok: false, errors: ['You can only edit your own comments.'] });
+  const text = normalizeRichText(body);
+  if (!richTextLength(text)) return delay({ ok: false, errors: ['A comment needs some text.'] });
+  if (richTextLength(text) > MAX_COMMENT_CHARS || text.length > MAX_COMMENT_CHARS * 3) return delay({ ok: false, errors: [`Comments can be up to ${MAX_COMMENT_CHARS} characters.`] });
+  if (text === comment.body) return delay({ ok: true, value: comment });
+  const byAdmin = viewer.member.id !== comment.authorId;
+  const updated: Comment = { ...comment, body: text, editedAt: new Date().toISOString() };
+  postStore.replace({ ...post, comments: post.comments.map((c) => (c.id === commentId ? updated : c)) });
+  if (byAdmin) logAdminEdit(viewer.member.id, comment.authorId, 'comment', comment.body, text);
+  return delay({ ok: true, value: updated });
 }
 
 export function toggleReaction(claimed: Viewer, postId: string, key: ReactionKey): Promise<WriteResult<Post>> {

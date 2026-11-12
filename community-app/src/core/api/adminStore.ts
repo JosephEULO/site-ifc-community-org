@@ -37,7 +37,7 @@ export interface SpaceSettings {
   icon?: MockStill;
 }
 
-export type AuditArea = 'module' | 'space' | 'role' | 'event' | 'member';
+export type AuditArea = 'module' | 'space' | 'role' | 'event' | 'member' | 'content';
 
 export interface AuditEntry {
   id: string;

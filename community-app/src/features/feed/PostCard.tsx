@@ -3,11 +3,11 @@ import clsx from 'clsx';
 import { AnimatePresence, m } from 'motion/react';
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
-import { addComment, getMemberById, hasReacted, reactionCount, toggleReaction, type FeedItem } from '@/core/api/mockApi';
+import { addComment, canEditWriting, editComment, editPost, getMemberById, hasReacted, reactionCount, toggleReaction, type FeedItem } from '@/core/api/mockApi';
 import { useViewer } from '@/core/auth/useViewer';
 import { timeAgo } from '@/core/format';
-import { MAX_COMMENT_CHARS } from '@/core/profile/postSchema';
-import type { Post, ReactionKey } from '@/core/types';
+import { MAX_COMMENT_CHARS, MAX_POST_CHARS } from '@/core/profile/postSchema';
+import type { Comment, Post, ReactionKey } from '@/core/types';
 import { Avatar, Button, Card, Icon, MockBadge, RoleLine } from '@/design-system';
 import { PostMediaView } from './PostMedia';
 import { RichText, RichTextField } from '@/features/richtext';
@@ -26,6 +26,35 @@ function VisibilityTag({ item }: { item: FeedItem }) {
   return <span className="inline-flex items-center gap-1"><Icon name="lock" className="size-3.5" />{item.space?.name ?? 'Space'} only</span>;
 }
 
+/**
+ * Inline editing for a post or a comment, with the same rich text editor used to write it.
+ * Members see Edit only on their own words; the super-admin sees it on everyone's (Joey, 2026-11-12).
+ */
+function EditWriting({ label, initial, maxLength, variant, size, allowEmpty = false, onSave, onCancel }: {
+  label: string; initial: string; maxLength: number; variant: 'full' | 'compact'; size: 'sm' | 'md'; allowEmpty?: boolean;
+  onSave: (body: string) => Promise<string | null>; onCancel: () => void;
+}) {
+  const [body, setBody] = useState(initial);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  return (
+    <form className="mt-3 flex flex-col gap-2" onSubmit={async (e) => {
+      e.preventDefault();
+      setSaving(true);
+      const problem = await onSave(body);
+      setSaving(false);
+      setError(problem);
+    }}>
+      <RichTextField ariaLabel={label} value={body} onChange={setBody} maxLength={maxLength} variant={variant} size={size} embeds={variant === 'full'} minHeight={size === 'sm' ? '2.75rem' : '5rem'} />
+      {error && <p role="alert" className="text-xs text-danger">{error}</p>}
+      <div className="flex gap-2">
+        <Button type="submit" disabled={saving || (!allowEmpty && !richTextLength(body))} className="px-4 py-2">{saving ? 'Saving…' : 'Save'}</Button>
+        <Button type="button" variant="ghost" onClick={onCancel} className="px-4 py-2">Cancel</Button>
+      </div>
+    </form>
+  );
+}
+
 export function PostCard({ item, spaceSlug }: { item: FeedItem; spaceSlug?: string }) {
   const { author, space } = item;
   const { viewer } = useViewer();
@@ -37,6 +66,22 @@ export function PostCard({ item, spaceSlug }: { item: FeedItem; spaceSlug?: stri
   const [commentError, setCommentError] = useState<string | null>(null);
   const commentId = useId();
   const me = viewer.member?.id;
+  const [editing, setEditing] = useState<null | 'post' | string>(null);
+  const savePost = async (body: string) => {
+    const result = await editPost(viewer, post.id, body);
+    if (!result.ok) return result.errors[0] ?? 'Something went wrong.';
+    setPost(result.value);
+    setEditing(null);
+    queryClient.invalidateQueries({ queryKey: ['feed'] });
+    return null;
+  };
+  const saveComment = (c: Comment) => async (body: string) => {
+    const result = await editComment(viewer, post.id, c.id, body);
+    if (!result.ok) return result.errors[0] ?? 'Something went wrong.';
+    setPost((p) => ({ ...p, comments: p.comments.map((x) => (x.id === c.id ? result.value : x)) }));
+    setEditing(null);
+    return null;
+  };
 
   const react = useMutation({
     mutationFn: (key: ReactionKey) => toggleReaction(viewer, post.id, key),
@@ -68,9 +113,15 @@ export function PostCard({ item, spaceSlug }: { item: FeedItem; spaceSlug?: stri
             {post.demoCreated && <MockBadge className="ml-1">Demo post</MockBadge>}
           </p>
         </div>
+        {canEditWriting(viewer, post.authorId) && editing !== 'post' && (
+          <button type="button" onClick={() => setEditing('post')} aria-label={me === post.authorId ? 'Edit your post' : `Edit ${author.displayName}'s post`}
+            className="shrink-0 px-2 py-1 text-xs font-medium text-muted transition hover:bg-surface-2 hover:text-text">Edit</button>
+        )}
       </header>
 
-      {post.body && <RichText text={post.body} className="mt-4 text-text/95" />}
+      {editing === 'post'
+        ? <EditWriting label="Edit post" initial={post.body} allowEmpty={Boolean(post.media)} maxLength={MAX_POST_CHARS} variant="full" size="md" onSave={savePost} onCancel={() => setEditing(null)} />
+        : post.body && <RichText text={post.body} className="mt-4 text-text/95" />}
       {post.media && <PostMediaView media={post.media} />}
 
       <footer className="mt-4 flex flex-wrap items-center gap-1 border-t border-line pt-3">
@@ -117,10 +168,18 @@ export function PostCard({ item, spaceSlug }: { item: FeedItem; spaceSlug?: stri
                 return (
                   <li key={c.id} className="flex gap-3">
                     {who && <Avatar member={who} size="sm" />}
-                    <div className="min-w-0 bg-surface-2 px-4 py-2.5 text-sm">
-                      <p className="font-medium">{who ? <Link to={`/members/${who.handle}`} className="hover:underline">{who.displayName}</Link> : 'Member'} <span className="ml-1 text-xs font-normal text-muted">{timeAgo(c.createdAt)}</span></p>
+                    <div className={clsx('min-w-0 bg-surface-2 px-4 py-2.5 text-sm', editing === c.id && 'flex-1')}>
+                      <p className="flex items-baseline gap-1 font-medium">
+                        <span>{who ? <Link to={`/members/${who.handle}`} className="hover:underline">{who.displayName}</Link> : 'Member'} <span className="ml-1 text-xs font-normal text-muted">{timeAgo(c.createdAt)}</span></span>
+                        {canEditWriting(viewer, c.authorId) && editing !== c.id && (
+                          <button type="button" onClick={() => setEditing(c.id)} aria-label={me === c.authorId ? 'Edit your comment' : `Edit ${who?.displayName ?? 'this member'}'s comment`}
+                            className="ml-auto pl-3 text-xs font-normal text-muted hover:text-text hover:underline">Edit</button>
+                        )}
+                      </p>
                       {who && <RoleLine roles={who.roles} size="sm" spaceSlug={spaceSlug} />}
-                      <RichText text={c.body} size="sm" className="mt-0.5 text-text/90" />
+                      {editing === c.id
+                        ? <EditWriting label="Edit comment" initial={c.body} maxLength={MAX_COMMENT_CHARS} variant="compact" size="sm" onSave={saveComment(c)} onCancel={() => setEditing(null)} />
+                        : <RichText text={c.body} size="sm" className="mt-0.5 text-text/90" />}
                     </div>
                   </li>
                 );
