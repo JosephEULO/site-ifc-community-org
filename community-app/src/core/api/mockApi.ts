@@ -2426,7 +2426,7 @@ const findInvite = (token: string) => communityStore.invites().find((i) => i.tok
 export function getSpaceInvites(claimed: Viewer, spaceId: string): Promise<SpaceInvite[] | null> {
   const space = spaceStore.byId(spaceId);
   if (!space || !canManageInvites(claimed, space)) return delay(null);
-  return delay(communityStore.invites().filter((i) => i.spaceId === spaceId).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(toInvite));
+  return delay(communityStore.invites().filter((i) => i.spaceId === spaceId).reverse().sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(toInvite));
 }
 
 /** Make an invite link. The full code comes back only here. */

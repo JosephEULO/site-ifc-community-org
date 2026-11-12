@@ -103,3 +103,54 @@ describe('profile pages and the signed-in viewer on Supabase', () => {
     expect((await getSessionViewer()).member).toBeNull();
   });
 });
+
+describe('milestone 3 on Supabase', () => {
+  it('maps tags so only tagged, unremoved handles link', async () => {
+    const { toTags } = await import('./supabaseApi');
+    const { taggedHandles } = await import('./mockApi');
+    const tags = toTags([
+      { profile_id: 'u2', comment_id: null, removed_at: null, profile: { handle: 'rosadelgado' } },
+      { profile_id: 'u3', comment_id: null, removed_at: '2026-11-12T00:00:00Z', profile: { handle: 'theomarsh' } },
+      { profile_id: 'u4', comment_id: 'c1', removed_at: null, profile: { handle: 'junepark' } },
+    ]);
+    const post = { tags } as Parameters<typeof taggedHandles>[0];
+    expect(taggedHandles(post)).toEqual(['rosadelgado']);
+    expect(taggedHandles(post, 'c1')).toEqual(['junepark']);
+  });
+
+  it('maps notifications without naming moderators, and the moderation queue and invite links', async () => {
+    const { toNotification, toModerationItem, toInvite } = await import('./supabaseApi');
+    const card = { id: 'u2', handle: 'rosadelgado', display_name: 'Rosa Delgado', avatar: null, platform_role: 'member' as const, profile_roles: [] };
+    expect(toNotification({ id: 7, kind: 'report_outcome', created_at: 'x', read_at: null, reaction: null, detail: 'hidden', comment_id: null, actor: card, post: { id: 'p1', body: '**Bold** words', space: null }, comment: null, space: null }))
+      .toEqual({ id: '7', kind: 'report_outcome', createdAt: 'x', read: false, post: { id: 'p1', excerpt: 'Bold words' }, outcome: 'hidden' });
+    expect(toNotification({ id: 8, kind: 'reaction', created_at: 'x', read_at: 'y', reaction: 'heart', detail: null, comment_id: null, actor: card, post: null, comment: null, space: null }))
+      .toMatchObject({ read: true, reaction: 'heart', actor: { displayName: 'Rosa Delgado' } });
+    expect(toModerationItem({ reportId: 'r1', postId: 'p1', commentId: null, spaceId: 's1', spaceName: 'Crew Call', spaceSlug: 'crew-call', author: card, body: 'Hi', hasMedia: false, hidden: false, createdAt: 'a', firstReportedAt: 'b', reports: [] }))
+      .toMatchObject({ reportId: 'r1', space: { name: 'Crew Call' }, author: { handle: 'rosadelgado' } });
+    const future = new Date(Date.now() + 86_400_000).toISOString();
+    const row = { id: 'i1', space_id: 's1', token_hint: 'ab12', created_at: 'a', expires_at: future, max_uses: 2, use_count: 0, revoked_at: null, creator: null };
+    expect(toInvite(row).status).toBe('active');
+    expect(toInvite({ ...row, use_count: 2 }).status).toBe('used_up');
+    expect(toInvite({ ...row, expires_at: '2020-01-01T00:00:00Z' }).status).toBe('expired');
+    expect(toInvite({ ...row, revoked_at: 'z' }).status).toBe('revoked');
+  });
+
+  it('calls the database functions for invites, reports and the member directory', async () => {
+    const { acceptSpaceInvite, previewSpaceInvite, reportContent, getSpaceMembers } = await import('./supabaseApi');
+    const calls: [string, unknown][] = [];
+    const answers: Record<string, unknown> = {
+      accept_space_invite: { spaceId: 's1', slug: 'crew-call', name: 'Crew Call', alreadyMember: false },
+      space_invite_preview: { status: 'expired' }, report_content: 'r1', find_members: null,
+    };
+    setSupabaseClient({ rpc: async (name: string, args: unknown) => { calls.push([name, args]); return { data: answers[name], error: null }; } } as unknown as SupabaseClient);
+    expect(await acceptSpaceInvite(mock.buildViewer('m-maya'), 'tok')).toEqual({ ok: true, value: answers.accept_space_invite });
+    expect(await previewSpaceInvite(mock.buildViewer(null), 'tok')).toEqual({ status: 'expired' });
+    expect(await reportContent(mock.buildViewer('m-maya'), { postId: 'p1', reason: 'spam' })).toEqual({ ok: true, value: true });
+    expect(await reportContent(mock.buildViewer('m-maya'), { postId: 'p1', reason: 'other' })).toMatchObject({ ok: false });
+    expect(await getSpaceMembers(mock.buildViewer('m-maya'), 's9')).toBeNull();
+    expect(calls).toEqual([
+      ['accept_space_invite', { token: 'tok' }], ['space_invite_preview', { token: 'tok' }],
+      ['report_content', { post: 'p1', reason: 'spam', note: '', comment: null }], ['find_members', { space: 's9' }],
+    ]);
+  });
+});

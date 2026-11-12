@@ -16,6 +16,9 @@ import { DEFAULT_HERO_SETTINGS } from '@/core/hero';
  * Automated accessibility check (axe-core, WCAG 2.2 A/AA rules) on every screen, as each kind of account.
  * Colour contrast can't be measured in jsdom; contrast is checked against the design tokens in contrast.test.ts.
  */
+// Radix menus measure themselves; jsdom has no ResizeObserver.
+globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
+
 const SCREENS: [string, string][] = [
   ['/', 'visitor'], ['/', 'member'], ['/spaces', 'member'], ['/spaces/crew-call', 'member'], ['/spaces/lab', 'lab'],
   ['/lab', 'visitor'], ['/lab', 'applicant'], ['/lab/apply', 'member'], ['/lab/apply', 'applicant'],
@@ -26,6 +29,9 @@ const SCREENS: [string, string][] = [
   ['/settings', 'member'], ['/settings', 'visitor'], ['/settings', 'admin'],
   ['/sign-in', 'visitor'], ['/sign-in', 'member'], ['/forgot-password', 'visitor'], ['/reset-password', 'visitor'], ['/auth/callback', 'visitor'],
   ['/welcome', 'member'], ['/welcome', 'visitor'], ['/members/maya-okafor', 'visitor'], ['/members', 'visitor'],
+  // Milestone 3: notifications, the moderation queue, a post's own page, invite links.
+  ['/notifications', 'member'], ['/notifications', 'visitor'], ['/moderation', 'moderator'], ['/moderation', 'member'], ['/posts/p1', 'member'],
+  ['/spaces/crew-call?tab=invites', 'moderator'], ['/invite/not-a-code', 'member'],
 ];
 
 /** Screens checked again in the light theme. */
@@ -64,6 +70,20 @@ describe('accessibility (axe-core)', () => {
       }, 'light')).toEqual([]);
     }, 15000);
   }
+
+  it('the report dialog and a made invite link have no violations', async () => {
+    expect(await violations('/posts/p5', 'member', async (user) => {
+      const trigger = await screen.findByRole('button', { name: "Options for Nia Brooks's post" });
+      trigger.focus();
+      await user.keyboard('{Enter}');
+      await user.click(await screen.findByRole('menuitem', { name: 'Report post' }));
+      await screen.findByRole('dialog', { name: 'Report this post' });
+    })).toEqual([]);
+    expect(await violations('/spaces/crew-call?tab=invites', 'moderator', async (user) => {
+      await user.click(await screen.findByRole('button', { name: 'Make a link' }));
+      await screen.findByRole('textbox', { name: /Your new link/ });
+    })).toEqual([]);
+  }, 20000);
 
   it('the post composer dialog has no violations', async () => {
     expect(await violations('/lab', 'lab', async (user) => {

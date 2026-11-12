@@ -77,7 +77,8 @@ export const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}-$
 
 export const communityStore = {
   notifications(memberId: string): StoredNotification[] {
-    return state.notifications.filter((n) => n.memberId === memberId).sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id));
+    // Newest first; notices from the same moment keep the order they came in (newest first).
+    return state.notifications.filter((n) => n.memberId === memberId).reverse().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   },
   addNotification(n: Omit<StoredNotification, 'id' | 'createdAt'>) {
     state = { ...state, notifications: [...state.notifications, { ...n, id: newId('n'), createdAt: new Date().toISOString() }] };

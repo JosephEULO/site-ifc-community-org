@@ -35,6 +35,7 @@ export function ModerationPage() {
       <PageHeader eyebrow="Community care" title="Moderation queue">
         Reported posts and comments{viewer.member?.platformRole === 'member' ? ' in the Spaces you moderate' : ''}, oldest first. Reporters aren’t named. Every decision goes in the audit log.
       </PageHeader>
+      <h2 className="sr-only">Open reports</h2>
       {data.length === 0
         ? <EmptyState title="Nothing to review">No open reports right now.</EmptyState>
         : <ul className="flex flex-col gap-4">{data.map((item) => <QueueItem key={`${item.postId}/${item.commentId ?? ''}`} item={item} />)}</ul>}
@@ -84,7 +85,7 @@ function QueueItem({ item }: { item: ModerationItem }) {
         </div>
       </div>
       <div>
-        <h2 className="label-caps text-tungsten">Reasons</h2>
+        <h3 className="label-caps text-tungsten">Reasons</h3>
         <ul className="mt-1 flex flex-wrap gap-2 text-sm">
           {reasons.map(([reason, count]) => <li key={reason} className="border border-line px-2 py-1">{reportReasonLabel(reason)}{count > 1 ? ` ×${count}` : ''}</li>)}
         </ul>

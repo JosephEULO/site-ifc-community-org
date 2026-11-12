@@ -56,6 +56,7 @@ export function NotificationsPage() {
       <PageHeader eyebrow="For you" title="Notifications" actions={unread > 0 ? <Button type="button" variant="secondary" onClick={() => markRead()}>Mark all as read</Button> : undefined}>
         {unread ? `${unread} unread.` : 'You’re all caught up.'} Choose what you hear about in <Link to="/settings" className="text-tungsten hover:underline">Settings</Link>.
       </PageHeader>
+      <h2 className="sr-only">All notifications</h2>
       {data.length === 0 ? (
         <EmptyState title="Nothing yet">When someone tags you, comments on your post or reacts to it, you’ll see it here.</EmptyState>
       ) : (
