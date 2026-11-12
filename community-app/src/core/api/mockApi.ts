@@ -1065,6 +1065,36 @@ function applyPicture(base: MockStill, p: PictureChoice | null): MockStill {
 
 const SLOT_WORD: Record<ImageSlot, string> = { avatar: 'picture', banner: 'banner' };
 
+// Home page pictures (Joey, 2026-11-12): the super-admin changes them; moderators can't.
+
+export type HomeImageSlot = 'hero' | 'lab';
+
+export const HOME_IMAGE_DEFAULTS: Record<HomeImageSlot, MockStill> = {
+  hero: { from: '#4a3a1c', to: '#0b0b0d', angle: 160, alt: 'Warm practical light spilling across a dark street set' },
+  lab: { from: '#6b5526', to: '#0b0b0d', alt: 'Projector beam' },
+};
+
+const HOME_IMAGE_WORDS: Record<HomeImageSlot, string> = { hero: 'the Home page banner', lab: 'the Indie Film Lab picture on the Home page' };
+
+export function getHomeImages(): Record<HomeImageSlot, MockStill> {
+  return {
+    hero: adminStore.homeImage('hero') ?? HOME_IMAGE_DEFAULTS.hero,
+    lab: adminStore.homeImage('lab') ?? HOME_IMAGE_DEFAULTS.lab,
+  };
+}
+
+export function setHomeImage(claimed: Viewer, slot: HomeImageSlot, picture: PictureChoice | null): Promise<WriteResult<MockStill>> {
+  const admin = requireAdmin(claimed);
+  if (!admin) return delay({ ok: false, errors: ['Only the community super-admin can change the Home page pictures.'] });
+  if (!(slot in HOME_IMAGE_DEFAULTS)) return delay({ ok: false, errors: ['That picture can’t be changed.'] });
+  const problem = checkPicture(picture);
+  if (problem) return delay({ ok: false, errors: [problem] });
+  const next = applyPicture(getHomeImages()[slot], picture);
+  adminStore.setHomeImage(slot, next);
+  adminStore.log({ actorId: admin.actorId, area: 'site', summary: `${picture ? 'Changed' : 'Removed'} ${HOME_IMAGE_WORDS[slot]}` });
+  return delay({ ok: true, value: next });
+}
+
 export function setMemberPicture(claimed: Viewer, memberId: string, slot: ImageSlot, picture: PictureChoice | null): Promise<WriteResult<Member>> {
   const viewer = trusted(claimed);
   const member = store.byId(memberId);

@@ -37,7 +37,7 @@ export interface SpaceSettings {
   icon?: MockStill;
 }
 
-export type AuditArea = 'module' | 'space' | 'role' | 'event' | 'member' | 'content';
+export type AuditArea = 'module' | 'space' | 'role' | 'event' | 'member' | 'content' | 'site';
 
 export interface AuditEntry {
   id: string;
@@ -62,10 +62,12 @@ interface AdminState {
   invites: { memberId: string; email: string; invitedAt: string }[];
   /** Which tiers can use each module (defaults: DEFAULT_ACCESS). */
   moduleAccess: Partial<Record<TieredModuleId, AccessRule>>;
+  /** Pictures on the Home page that the super-admin changed (Joey, 2026-11-12). */
+  homeImages: Partial<Record<string, MockStill>>;
 }
 
 const KEY = 'ifc-demo-admin-v1';
-const empty = (): AdminState => ({ modules: {}, spaceModules: {}, spaceSettings: {}, roles: { custom: [], retired: [] }, audit: [], createdSpaces: [], invites: [], moduleAccess: {} });
+const empty = (): AdminState => ({ modules: {}, spaceModules: {}, spaceSettings: {}, roles: { custom: [], retired: [] }, audit: [], createdSpaces: [], invites: [], moduleAccess: {}, homeImages: {} });
 
 function load(): AdminState {
   try {
@@ -136,6 +138,13 @@ export const adminStore = {
   },
   invites() {
     return state.invites;
+  },
+  homeImage(slot: string): MockStill | undefined {
+    return state.homeImages[slot];
+  },
+  setHomeImage(slot: string, image: MockStill) {
+    state = { ...state, homeImages: { ...state.homeImages, [slot]: image } };
+    save();
   },
   addInvite(memberId: string, email: string) {
     state = { ...state, invites: [...state.invites, { memberId, email, invitedAt: new Date().toISOString() }] };

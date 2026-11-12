@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -27,6 +27,17 @@ describe('app shell', () => {
     const logos = await screen.findAllByRole('img', { name: 'Indie Film Collective' });
     expect(logos.length).toBeGreaterThan(0);
     expect(screen.getAllByRole('link', { name: /indie film collective home/i }).length).toBeGreaterThan(0);
+  });
+
+  it('shows Change banner on the Home page to the super-admin only, not moderators', async () => {
+    useSession.setState({ accountId: 'moderator' });
+    renderAt('/');
+    expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Change banner/ })).not.toBeInTheDocument();
+    cleanup();
+    useSession.setState({ accountId: 'admin' });
+    renderAt('/');
+    expect(await screen.findAllByRole('button', { name: /Change banner/ })).toHaveLength(2);
   });
 
   it('hides Admin from non-admins and shows it to the super-admin', async () => {

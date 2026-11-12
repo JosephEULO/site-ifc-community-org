@@ -129,3 +129,17 @@ describe('videos on posts (Joey, 2026-11-12)', () => {
     expect((await deletePostVideo(sam(), 'p3')).ok).toBe(false);
   });
 });
+
+describe('Home page pictures (Joey, 2026-11-12)', () => {
+  it('only the super-admin changes them, and each change is logged', async () => {
+    const { setHomeImage, getHomeImages, HOME_IMAGE_DEFAULTS } = await import('@/core/api/mockApi');
+    const pic = { src: 'data:image/webp;base64,AAAA', focusX: 40, focusY: 60, zoom: 1.5 };
+    expect((await setHomeImage(buildViewer('m-sam'), 'hero', pic)).ok).toBe(false); // not moderators
+    expect((await setHomeImage(buildViewer('m-maya'), 'hero', pic)).ok).toBe(false);
+    expect((await setHomeImage(admin(), 'hero', pic)).ok).toBe(true);
+    expect(getHomeImages().hero).toMatchObject({ src: pic.src, focusX: 40, zoom: 1.5, from: HOME_IMAGE_DEFAULTS.hero.from });
+    expect((await setHomeImage(admin(), 'lab', null)).ok).toBe(true);
+    const log = (await getAuditLog(admin()))!.filter((r) => r.area === 'site').map((r) => r.summary);
+    expect(log).toEqual(expect.arrayContaining(['Changed the Home page banner', 'Removed the Indie Film Lab picture on the Home page']));
+  });
+});
