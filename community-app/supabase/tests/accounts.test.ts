@@ -380,6 +380,8 @@ describe('deleting your account', () => {
     expect(await db.fails("select public.request_account_deletion('x')")).toBe('This account is already deleted.');
     expect(await db.fails('select public.save_profile($1)', [profileWrite()])).toBe('Profile not found.');
     expect(await db.fails('select 1 from public.account_deletions')).toMatch(/permission denied/);
+    await db.as(joey.id);
+    expect(await db.fails('insert into public.space_members (space_id, profile_id) values ((select id from public.spaces where kind = $2), $1)', [maya.id, 'lounge'])).toMatch(/deleted/);
   }));
 });
 

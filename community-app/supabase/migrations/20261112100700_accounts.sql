@@ -596,11 +596,13 @@ create table public.account_deletions (
 );
 alter table public.account_deletions enable row level security;
 
--- A deleted account can't add anything, even with a sign-in that hasn't expired yet.
+-- A deleted account can't add anything, even with a sign-in that hasn't expired yet, and nobody can
+-- add a deleted account to a Space or give it roles.
 create function private.refuse_deleted_account() returns trigger
 language plpgsql set search_path = '' as $$
 begin
-  if private.from_app_user() and exists (select 1 from public.profiles p where p.id = auth.uid() and p.deleted_at is not null) then
+  if private.from_app_user() and exists (select 1 from public.profiles p where p.deleted_at is not null
+      and p.id in (auth.uid(), (to_jsonb(new)->>'profile_id')::uuid)) then
     raise exception 'This account was deleted.';
   end if;
   return new;
