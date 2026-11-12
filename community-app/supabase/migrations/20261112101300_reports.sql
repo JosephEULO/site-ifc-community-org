@@ -19,7 +19,8 @@ create table public.reports (
   reason text not null check (reason in ('spam', 'harassment', 'hate', 'sexual', 'violence', 'privacy', 'copyright', 'other')),
   note text not null default '' check (char_length(note) <= 500),
   status text not null default 'open' check (status in ('open', 'dismissed', 'actioned')),
-  created_at timestamptz not null default now(),
+  -- The moment of the report itself (not of its transaction), so the queue keeps the order they came in.
+  created_at timestamptz not null default clock_timestamp(),
   resolved_at timestamptz,
   resolved_by uuid references public.profiles (id) on delete set null,
   resolution_note text check (char_length(resolution_note) <= 500),

@@ -70,7 +70,7 @@ declare
 begin
   if auth.uid() is null then raise exception 'Sign in to make an invite link.'; end if;
   select * into s from public.spaces x where x.id = create_space_invite.space;
-  if s.id is null or not private.can_see_space(s.id) then raise exception 'Space not found.'; end if;
+  if s.id is null or not (private.can_see_space(s.id) or private.is_space_moderator(s.id)) then raise exception 'Space not found.'; end if;
   if s.kind = 'lab' then raise exception 'Indie Film Lab has no invite links: people apply, and every application is reviewed by hand.'; end if;
   if s.kind = 'lounge' then raise exception 'Everyone joins the Lounge automatically, so it needs no invite link.'; end if;
   if not private.can_manage_invites(s.id) then raise exception 'Only this Space''s moderators and Super Admins can make invite links.'; end if;
