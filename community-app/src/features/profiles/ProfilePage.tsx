@@ -40,12 +40,13 @@ export function ProfilePage() {
             </div>
           )}
         </Still>
-        <div className="-mt-14 flex flex-col gap-5 px-6 pb-6 sm:flex-row sm:items-end sm:px-8">
+        <div className="-mt-14 flex flex-col gap-5 px-6 pb-6 sm:flex-row sm:items-start sm:px-8">
           <div className="flex flex-col items-start gap-2">
             <Avatar member={member} size="xl" className="ring-4 ring-surface" />
             {canEditPictures && <PictureEditButton slot="avatar" ownerLabel={owner} initials={initials} current={member.avatar} onSave={async (p) => refresh(await setMemberPicture(viewer, member.id, 'avatar', p))} />}
           </div>
-          <div className="flex-1">
+          {/* The avatar overlaps the banner by 3.5rem; the text starts clear below it. */}
+          <div className="flex-1 sm:pt-[4.5rem]">
             {category && (
               <p className="text-xs font-medium uppercase tracking-[0.2em]" style={{ color: `var(${category.accentVar})` }}>{category.label}</p>
             )}
@@ -55,7 +56,7 @@ export function ProfilePage() {
               {[member.pronouns, member.location, `Member since ${member.joinedYear}`].filter(Boolean).join(' · ')}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3 self-start sm:self-end">
+          <div className="flex flex-wrap items-center gap-3 self-start sm:pt-[4.5rem]">
             {member.openToCollaborate && <Pill tone="tungsten">Open to collaborate</Pill>}
             {isOwner && <ButtonLink to="/me/edit" variant="secondary">Edit profile</ButtonLink>}
           </div>
