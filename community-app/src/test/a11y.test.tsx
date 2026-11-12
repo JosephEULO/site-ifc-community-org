@@ -119,6 +119,18 @@ describe('accessibility (axe-core)', () => {
     })).toEqual([]);
   }, 20000);
 
+  it('an event card’s Admin section and About editor, and the Home Admin section, have no violations', async () => {
+    expect(await violations('/events', 'moderator', async (user) => {
+      await user.click(await screen.findByRole('button', { name: 'Admin: Self-Tape Clinic' }));
+      await user.click(await screen.findByRole('button', { name: 'Edit About for Self-Tape Clinic' }));
+      await screen.findByRole('textbox', { name: 'About Self-Tape Clinic' });
+    })).toEqual([]);
+    expect(await violations('/', 'admin', async (user) => {
+      await user.click(await screen.findByRole('button', { name: /^Admin: the Home page/ }));
+      await screen.findByRole('button', { name: /^Edit slides/ });
+    })).toEqual([]);
+  }, 20000);
+
   it('the Space editor dialog has no violations', async () => {
     expect(await violations('/admin?tab=spaces', 'admin', async (user) => {
       await user.click(await screen.findByRole('button', { name: 'Edit Crew Call' }));

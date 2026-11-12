@@ -79,7 +79,7 @@ export function SpacePage() {
       <HeroBanner banner={space.cover} shade={space.cover.shade ?? DEFAULT_BANNER_SHADE} hero={space.hero} label={space.name} showAdminNotes={isSuperAdmin(viewer)} className="min-h-[260px] w-full border border-line sm:letterbox sm:min-h-0">
         <div className="absolute inset-0 flex flex-col justify-end gap-3 p-6 sm:p-10">
           <div className="flex flex-wrap items-center gap-3">
-            {showAvatar && <Avatar member={{ displayName: space.name, avatar: icon }} size="lg" shape="square" className="shadow-xl shadow-black/40 ring-2 ring-white/70" />}
+            {showAvatar && <span data-page-picture className="contents"><Avatar member={{ displayName: space.name, avatar: icon }} size="lg" shape="square" className="shadow-xl shadow-black/40 ring-2 ring-white/70" /></span>}
             <Pill><Icon name={vis.icon} className="size-3.5" />{vis.text}</Pill>
           </div>
           <h1 className="font-display text-4xl leading-[1.02] sm:text-6xl">{space.name}</h1>

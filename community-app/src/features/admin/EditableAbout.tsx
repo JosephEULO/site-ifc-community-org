@@ -70,8 +70,8 @@ export function EditableAbout({ kind, name, text, canEdit, editing, onEditingCha
         <>
           {text ? <RichText text={text} size={size} className="mt-3 text-text/90" /> : <p className="mt-3 text-sm text-muted">No About text yet.</p>}
           {canEdit && (
-            <Button ref={editButton} type="button" variant="ghost" className="mt-2 px-0 py-1.5" onClick={() => onEditingChange(true)}>
-              Edit About<span className="sr-only"> for {name}</span>
+            <Button ref={editButton} type="button" variant="ghost" className="mt-2 px-0 py-1.5" aria-label={`Edit About for ${name}`} onClick={() => onEditingChange(true)}>
+              Edit About
             </Button>
           )}
         </>

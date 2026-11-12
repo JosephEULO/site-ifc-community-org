@@ -34,7 +34,7 @@ function EventCard({ event: e, onEdit }: { event: CommunityEvent; onEdit: () => 
       <HeroBanner banner={banner} hero={e.hero} label={e.title} compact showAdminNotes={isSuperAdmin(viewer)} decorative className="h-24 sm:h-28" />
       <div className="flex gap-5 p-5">
         <div className="flex shrink-0 flex-col items-center gap-3">
-          {showAvatar && <Avatar member={{ displayName: e.title, avatar: image }} size="lg" shape="square" className="-mt-14 ring-4 ring-surface" />}
+          {showAvatar && <span data-page-picture className="contents"><Avatar member={{ displayName: e.title, avatar: image }} size="lg" shape="square" className="-mt-14 ring-4 ring-surface" /></span>}
           <span className="grid w-16 place-items-center rounded-[var(--radius-card)] border border-line py-2 text-center leading-tight">
             <span className="text-xs uppercase text-tungsten">{d.month}</span>
             <span className="font-display text-2xl">{d.day}</span>
