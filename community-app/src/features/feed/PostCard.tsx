@@ -4,7 +4,7 @@ import clsx from 'clsx';
 import { AnimatePresence, m } from 'motion/react';
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
-import { addComment, canEditWriting, editComment, editPost, getMemberById, setCommentHidden, setPostHidden, setPostPinned, visibleComments, hasReacted, reactionCount, toggleReaction, type FeedItem } from '@/core/api/mockApi';
+import { addComment, canEditWriting, removePostVideo, restorePostVideo, editComment, editPost, getMemberById, setCommentHidden, setPostHidden, setPostPinned, visibleComments, hasReacted, reactionCount, toggleReaction, type FeedItem } from '@/core/api/mockApi';
 import { useViewer } from '@/core/auth/useViewer';
 import { canModerate } from '@/core/permissions';
 import { timeAgo } from '@/core/format';
@@ -12,6 +12,7 @@ import { MAX_COMMENT_CHARS, MAX_POST_CHARS } from '@/core/profile/postSchema';
 import type { Comment, Post, ReactionKey } from '@/core/types';
 import { Avatar, Button, Card, Icon, MockBadge, RoleLine } from '@/design-system';
 import { PostMediaView } from './PostMedia';
+import { DeleteVideoDialog, ReplaceVideoDialog } from './VideoDialogs';
 import { RichText, RichTextField } from '@/features/richtext';
 import { richTextLength } from '@/core/richtext';
 
@@ -113,10 +114,19 @@ export function PostCard({ item, spaceSlug }: { item: FeedItem; spaceSlug?: stri
     setModError(null);
     setPost((p) => ({ ...p, comments: p.comments.map((x) => (x.id === c.id ? result.value : x)) }));
   };
+  const [videoDialog, setVideoDialog] = useState<null | 'replace' | 'delete'>(null);
+  const hasVideo = post.media?.kind === 'video';
+  const hasRemovedVideo = post.removedMedia?.kind === 'video';
+  const videoDone = (p: Post) => { setPost(p); setVideoDialog(null); setModError(null); queryClient.invalidateQueries({ queryKey: ['feed'] }); };
   const postMenu = [
     ...(canEditWriting(viewer, post.authorId) ? [{ key: 'edit', label: 'Edit post', run: () => setEditing('post') }] : []),
     ...(moderator && !post.hiddenAt ? [{ key: 'pin', label: post.pinned ? 'Unpin' : 'Pin to top', run: () => moderate(() => setPostPinned(viewer, post.id, !post.pinned)) }] : []),
     ...(moderator ? [{ key: 'hide', label: post.hiddenAt ? 'Restore post' : 'Hide post', danger: !post.hiddenAt, run: () => moderate(() => setPostHidden(viewer, post.id, !post.hiddenAt)) }] : []),
+    // Videos (Joey, 2026-11-12): replace, take down for now, or delete for good.
+    ...(moderator && (hasVideo || hasRemovedVideo) ? [{ key: 'video-replace', label: 'Replace video', run: () => setVideoDialog('replace') }] : []),
+    ...(moderator && hasVideo ? [{ key: 'video-remove', label: 'Remove video', run: () => moderate(() => removePostVideo(viewer, post.id)) }] : []),
+    ...(moderator && hasRemovedVideo ? [{ key: 'video-restore', label: 'Put video back', run: () => moderate(() => restorePostVideo(viewer, post.id)) }] : []),
+    ...(moderator && (hasVideo || hasRemovedVideo) ? [{ key: 'video-delete', label: 'Delete video', danger: true, run: () => setVideoDialog('delete') }] : []),
   ];
   const comments = visibleComments(viewer, post);
   const saveComment = (c: Comment) => async (body: string) => {
@@ -167,6 +177,11 @@ export function PostCard({ item, spaceSlug }: { item: FeedItem; spaceSlug?: stri
         ? <EditWriting label="Edit post" initial={post.body} allowEmpty={Boolean(post.media)} maxLength={MAX_POST_CHARS} variant="full" size="md" onSave={savePost} onCancel={() => setEditing(null)} />
         : post.body && <RichText text={post.body} className="mt-4 text-text/95" />}
       {post.media && <PostMediaView media={post.media} />}
+      {moderator && hasRemovedVideo && <p className="mt-4 border border-dashed border-line px-3 py-2 text-xs text-muted">Video removed from members' view. Use the post's menu to put it back or delete it.</p>}
+      {!post.body && !post.media && !hasRemovedVideo && post.mediaDeletedAt && <p className="mt-4 text-sm text-muted">This video was removed.</p>}
+      {!moderator && !post.body && !post.media && !post.mediaDeletedAt && <p className="mt-4 text-sm text-muted">This video was removed.</p>}
+      {videoDialog === 'replace' && <ReplaceVideoDialog post={post} authorName={author.displayName} onDone={videoDone} onClose={() => setVideoDialog(null)} />}
+      {videoDialog === 'delete' && <DeleteVideoDialog post={post} authorName={author.displayName} onDone={videoDone} onClose={() => setVideoDialog(null)} />}
 
       <footer className="mt-4 flex flex-wrap items-center gap-1 border-t border-line pt-3">
         {(Object.keys(reactionMeta) as ReactionKey[]).map((key) => {
