@@ -140,6 +140,14 @@ describe('reels', () => {
     await db.as(maya.id);
     await db.query("update public.profile_reels set title = 'Festival cut' where position = 4");
     expect(await db.fails("update public.profile_reels set upload_path = 'reels/other.mp4' where position = 4")).toMatch(/Only Super Admins/);
+    // Members see the reels. Visitors see them only once Maya makes her profile public (Joey, 2026-11-12).
+    const luis = await person(db, 'Luis Ferreira');
+    await db.as(luis.id);
+    expect(await db.rows('select 1 from public.profile_reels where profile_id = $1', [maya.id])).toHaveLength(4);
+    await db.as(null);
+    expect(await db.rows('select 1 from public.profile_reels where profile_id = $1', [maya.id])).toHaveLength(0);
+    await db.as(maya.id);
+    await db.query("update public.account_settings set profile_visible_to = 'everyone' where profile_id = $1", [maya.id]);
     await db.as(null);
     expect(await db.rows('select 1 from public.profile_reels where profile_id = $1', [maya.id])).toHaveLength(4);
     expect(await db.fails(add, ['demo-reel', 5, YT, null, 'Visitor'])).toMatch(/row-level security|permission/);
