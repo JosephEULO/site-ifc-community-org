@@ -98,7 +98,7 @@ describe('Indie Film Lab', () => {
     expect(await db.fails("select public.review_lab_application($1, 'approve')", [appId])).toMatch(/Only the community super-admin/);
     await db.as(sam.id);
     expect(await db.fails("select public.review_lab_application($1, 'approve')", [appId])).toMatch(/Only the community super-admin/);
-    expect((await db.query("update public.lab_applications set status = 'approved' where id = $1", [appId])).rowCount).toBe(0);
+    expect(await db.fails("update public.lab_applications set status = 'approved' where id = $1", [appId])).toMatch(/permission denied/);
     expect(await inLab()).toBe(false);
 
     await db.as(joseph.id);
@@ -217,15 +217,30 @@ describe('editing and moderation', () => {
   }));
 });
 
+describe('what the API can reach at all', () => {
+  it('visitors can only read, and Lab tables and the log are never writable from the API', () => withDb(async (db) => {
+    const maya = await person(db, 'Maya Okafor');
+    await db.as(null);
+    expect(await db.fails("insert into public.posts (author_id, visibility, body) values ($1, 'public', 'x')", [maya.id])).toMatch(/permission denied/);
+    expect(await db.fails('select 1 from public.lab_applications')).toMatch(/permission denied/);
+    await db.as(maya.id);
+    expect(await db.fails('delete from public.posts')).toMatch(/permission denied/);
+    expect(await db.fails('insert into public.lab_applications (profile_id, answers) values ($1, $2)', [maya.id, {}])).toMatch(/permission denied/);
+    expect(await db.fails("insert into public.lab_application_events (application_id, action) values (gen_random_uuid(), 'approved')")).toMatch(/permission denied/);
+  }));
+});
+
 describe('the audit log and settings', () => {
   it('only the super-admin reads the log, and nobody writes it directly', () => withDb(async (db) => {
     const maya = await person(db, 'Maya Okafor');
     const sam = await person(db, 'Sam Whitlock', { role: 'moderator' });
     await db.asOwner();
     await db.query("insert into public.audit_log (area, summary) values ('module', 'Seeded entry')");
+    await db.as(null);
+    expect(await db.fails('select 1 from public.audit_log')).toMatch(/permission denied/); // not even exposed to visitors
     for (const who of [null, maya.id, sam.id]) {
       await db.as(who);
-      expect(await db.rows('select 1 from public.audit_log')).toHaveLength(0);
+      if (who) expect(await db.rows('select 1 from public.audit_log')).toHaveLength(0);
       expect(await db.fails("insert into public.audit_log (area, summary) values ('module', 'Forged')")).toMatch(/row-level security|permission denied/);
     }
   }));
