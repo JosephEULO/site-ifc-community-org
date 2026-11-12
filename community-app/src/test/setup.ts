@@ -11,6 +11,7 @@ import { adminStore } from '@/core/api/adminStore';
 import { mockUploadSettings } from '@/features/media/uploadAdapter';
 import { useSession } from '@/core/auth/session';
 import { useSettingsStore } from '@/core/settings/settingsStore';
+import { resetDemoOnboarding } from '@/core/api/mockApi';
 
 // jsdom does not implement scrolling.
 window.scrollTo = () => {};
@@ -34,6 +35,7 @@ beforeEach(() => {
   try { window.localStorage.clear(); } catch { /* ignore */ }
   store.reset();
   useSettingsStore.getState().reset();
+  resetDemoOnboarding();
   delete document.documentElement.dataset.theme;
   postStore.reset();
   eventStore.reset();

@@ -29,6 +29,8 @@ export interface ProfileRow {
   handle_changed_at: string | null; created_at: string;
   profile_roles?: { role_id: string; rank: 1 | 2 | 3; display_label: string | null }[];
 }
+/** What signed-out visitors may read of any profile (20261112100800_profile_visibility.sql). */
+export type ProfileCardRow = Pick<ProfileRow, 'id' | 'handle' | 'display_name' | 'avatar' | 'platform_role' | 'profile_roles'> & Partial<ProfileRow>;
 export interface SpaceRow {
   id: string; slug: string; name: string; tagline: string; description: string;
   visibility: Space['visibility']; accent: Space['accent']; cover: PictureJson | null; icon: PictureJson | null;
@@ -37,7 +39,7 @@ export interface CommentRow { id: string; author_id: string; body: string; creat
 export interface PostRow {
   id: string; author_id: string; space_id: string | null; visibility: 'public' | 'members' | 'space'; body: string;
   media: Post['media'] | null; pinned: boolean; hidden_at: string | null; edited_at: string | null; created_at: string;
-  author?: ProfileRow; space?: SpaceRow | null; comments?: CommentRow[]; reactions?: { profile_id: string; kind: ReactionKey }[];
+  author?: ProfileCardRow; space?: SpaceRow | null; comments?: CommentRow[]; reactions?: { profile_id: string; kind: ReactionKey }[];
 }
 interface ApplicationRow {
   id: string; profile_id: string; status: LabApplication['status']; answers: LabAnswers; reviewer_message: string | null;
@@ -51,14 +53,15 @@ function still(pic: PictureJson | null, alt: string, from = '#2a2118', to = '#0b
   return { from, to, alt, src: pic?.url, focusX: pic?.focusX, focusY: pic?.focusY, zoom: pic?.zoom };
 }
 
-export function toMember(r: ProfileRow): Member {
+/** A profile row, or just its card (visitors, the feed): fields the row doesn't carry come out empty. */
+export function toMember(r: ProfileRow | ProfileCardRow): Member {
   const roles: RoleSelection[] = (r.profile_roles ?? [])
     .map((pr) => ({ roleId: pr.role_id, rank: pr.rank, ...(pr.display_label ? { displayLabel: pr.display_label } : {}) }))
     .sort((a, b) => a.rank - b.rank);
   return {
-    id: r.id, handle: r.handle, displayName: r.display_name, pronouns: r.pronouns ?? undefined, location: r.location, bio: r.bio,
-    avatar: still(r.avatar, r.display_name), banner: still(r.banner, `${r.display_name}'s banner`), roles,
-    platformRole: r.platform_role, openToCollaborate: r.open_to_collaborate, joinedYear: new Date(r.created_at).getFullYear(),
+    id: r.id, handle: r.handle, displayName: r.display_name, pronouns: r.pronouns ?? undefined, location: r.location ?? '', bio: r.bio ?? '',
+    avatar: still(r.avatar, r.display_name), banner: still(r.banner ?? null, `${r.display_name}'s banner`), roles,
+    platformRole: r.platform_role, openToCollaborate: r.open_to_collaborate ?? false, joinedYear: r.created_at ? new Date(r.created_at).getFullYear() : 0,
     portfolio: {}, fictional: false, handleChangedAt: r.handle_changed_at ?? undefined,
   };
 }
@@ -109,7 +112,10 @@ export function friendly(error: PostgrestError | null): string {
 const fail = <T>(error: PostgrestError | null | string): WriteResult<T> =>
   ({ ok: false, errors: (typeof error === 'string' ? error : friendly(error)).split('\n').filter(Boolean) });
 
-const POST_SELECT = '*, author:profiles!posts_author_id_fkey(*, profile_roles(*)), space:spaces(*), comments(*), reactions(profile_id, kind)';
+// Authors come as cards (name, handle, picture, roles): all a post shows, and all a signed-out
+// visitor may read of a members-only profile (20261112100800_profile_visibility.sql).
+const AUTHOR_CARD = 'id, handle, display_name, avatar, platform_role, profile_roles(*)';
+const POST_SELECT = `*, author:profiles!posts_author_id_fkey(${AUTHOR_CARD}), space:spaces(*), comments(*), reactions(profile_id, kind)`;
 
 async function loadPost(id: string): Promise<WriteResult<Post>> {
   const { data, error } = await supabase().from('posts').select(POST_SELECT).eq('id', id).single<PostRow>();
@@ -428,4 +434,33 @@ export const deleteMyAccount: typeof Mock.deleteMyAccount = async (_claimed, con
   if (error) return fail(error);
   await supabase().auth.signOut();
   return { ok: true, value: true };
+};
+
+// Profile pages and the signed-in viewer ----------------------------------------------------------
+
+/** A profile page, shaped by the database for whoever is asking (profile_page()). */
+export const getProfilePage: typeof Mock.getProfilePage = async (_claimed, handle) => {
+  const { data, error } = await supabase().rpc('profile_page', { h: handle.replace(/^@/, '') });
+  if (error) throw new Error(friendly(error));
+  if (!data) return null;
+  const page = data as { full: boolean; membersOnly: boolean; profile: ProfileCardRow };
+  const member = toMember(page.profile);
+  return { member: page.full ? member : { ...member, cardOnly: true }, full: page.full, membersOnly: page.membersOnly };
+};
+
+/** The signed-in member, their Spaces and where their Lab application stands; a visitor when signed out. */
+export const getSessionViewer: typeof Mock.getSessionViewer = async () => {
+  const visitor: Viewer = { member: null, spaceIds: [], labApplication: 'not_applied' };
+  const { data: auth } = await supabase().auth.getUser();
+  const uid = auth.user?.id;
+  if (!uid) return visitor;
+  const [profile, spaces, application] = await Promise.all([
+    supabase().from('profiles').select(PROFILE_SELECT).eq('id', uid).maybeSingle<ProfileRow & { deleted_at: string | null }>(),
+    supabase().from('space_members').select('space_id, space:spaces(kind)').eq('profile_id', uid).returns<{ space_id: string; space: { kind: string } | null }[]>(),
+    supabase().from('lab_applications').select('status').eq('profile_id', uid).maybeSingle<{ status: LabApplication['status'] }>(),
+  ]);
+  if (!profile.data || profile.data.deleted_at) return visitor;
+  const rows = spaces.data ?? [];
+  const inLab = rows.some((r) => r.space?.kind === 'lab');
+  return { member: toMember(profile.data), spaceIds: rows.map((r) => r.space_id), labApplication: inLab ? 'approved' : application.data?.status ?? 'not_applied' };
 };

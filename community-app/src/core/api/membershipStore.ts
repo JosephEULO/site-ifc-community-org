@@ -67,6 +67,12 @@ export const membershipStore = {
     map = { ...map, [memberId]: this.spacesOf(memberId).filter((id) => id !== spaceId) };
     save();
   },
+  /** Account deletion: every membership goes, the Lounge included. */
+  removeMember(memberId: string) {
+    const { [memberId]: _gone, ...rest } = map;
+    map = rest;
+    save();
+  },
   /** Joins and leaves made in this demo, used to adjust the seed's member counts. */
   demoDelta(spaceId: string): number {
     const now = this.membersOf(spaceId).length;

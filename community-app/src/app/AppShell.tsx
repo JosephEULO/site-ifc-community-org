@@ -6,6 +6,8 @@ import { Link, Outlet, useLocation } from 'react-router';
 import { useViewer } from '@/core/auth/useViewer';
 import { activeModuleId, visibleModules, type FeatureModule } from '@/core/modules/registry';
 import { ButtonLink, Icon, IfcLogo, Skeleton } from '@/design-system';
+import { BACKEND } from '@/core/api/backend';
+import { AccountMenu, SessionSync } from '@/features/account/SessionSync';
 import { AccountSwitcher } from './AccountSwitcher';
 import { ThemeController, useTheme } from '@/core/settings/useTheme';
 
@@ -117,10 +119,11 @@ export function AppShell() {
   return (
     <div className="min-h-dvh bg-ink text-text">
       <ThemeController />
+      <SessionSync />
       <a href="#main" className="sr-only z-[70] rounded-[var(--radius-card)] bg-tungsten px-4 py-2 text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content
       </a>
-      <DemoBanner />
+      {BACKEND === 'mock' && <DemoBanner />}
       <div className="mx-auto flex max-w-[1400px]">
         {/* Desktop sidebar */}
         <aside aria-label="Site navigation" className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 border-r border-line bg-ink px-4 py-6 lg:flex">
@@ -138,11 +141,12 @@ export function AppShell() {
             <div className="lg:hidden"><Wordmark size="header" /></div>
             <div className="hidden lg:block" />
             <div className="flex items-center gap-3">
+              {!viewer.member && <Link to="/sign-in" className="label-caps hidden text-muted hover:text-tungsten md:inline">Sign in</Link>}
               {!viewer.member && <ButtonLink to="/join" className="hidden px-4 py-2.5 sm:inline-flex">Join free</ButtonLink>}
               {viewer.member && (
                 <Link to={`/members/${viewer.member.handle}`} className="label-caps hidden text-muted hover:text-tungsten md:inline">My profile</Link>
               )}
-              <AccountSwitcher />
+              {BACKEND === 'mock' ? <AccountSwitcher /> : <AccountMenu />}
             </div>
           </header>
 

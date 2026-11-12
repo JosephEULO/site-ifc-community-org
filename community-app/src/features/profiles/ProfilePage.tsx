@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { RichText } from '@/features/richtext';
 import { useParams } from 'react-router';
-import { getFeed, getMember, setMemberPicture } from '@/core/api';
+import { getFeed, getProfilePage, setMemberPicture } from '@/core/api';
 import { canEditMemberImages } from '@/core/permissions';
 import { PictureEditButton } from '../media/PictureEditor';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
@@ -10,16 +10,20 @@ import { getCategory, profileCategory, rankedRoleLabels } from '@/core/taxonomy'
 import { Avatar, ButtonLink, Card, EmptyState, Pill, Reveal, Skeleton, RoleLine, Still } from '@/design-system';
 import { PortfolioView } from './portfolio/PortfolioView';
 import { PostCard } from '../feed/PostCard';
+import type { Member } from '@/core/types';
 
 export function ProfilePage() {
   const { handle = '' } = useParams();
   const { viewer, account } = useViewer();
   const refresh = useRefreshAfterPicture();
-  const { data: member, isLoading } = useQuery({ queryKey: ['member', handle], queryFn: () => getMember(handle) });
-  const { data: feed } = useQuery({ queryKey: ['feed', account.id], queryFn: () => getFeed(viewer), enabled: Boolean(member) });
+  // Shaped for whoever is asking: a signed-out visitor gets only the card of a members-only profile.
+  const { data: page, isLoading } = useQuery({ queryKey: ['member', handle, account.id], queryFn: () => getProfilePage(viewer, handle) });
+  const member = page?.member;
+  const { data: feed } = useQuery({ queryKey: ['feed', account.id], queryFn: () => getFeed(viewer), enabled: Boolean(page?.full) });
 
   if (isLoading) return <Skeleton className="h-96" />;
   if (!member) return <EmptyState page title="Member not found" action={<ButtonLink to="/members" variant="secondary">Browse members</ButtonLink>} />;
+  if (!page.full) return <ProfileCardView member={member} />;
 
   const ranked = rankedRoleLabels(member.roles);
   const category = profileCategory(member.roles);
@@ -103,6 +107,39 @@ export function ProfilePage() {
           </section>
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * What a signed-out visitor sees of a members-only profile (Joey, 2026-11-12): name, picture and
+ * roles, and a way in. Nothing else of the profile ever reached this page.
+ */
+function ProfileCardView({ member }: { member: Member }) {
+  const category = profileCategory(member.roles);
+  return (
+    <div className="flex flex-col gap-8">
+      <Card className="overflow-hidden">
+        <Still still={member.banner} decorative className="h-36 sm:h-52" />
+        <div className="-mt-14 flex flex-col gap-5 px-6 pb-6 sm:flex-row sm:items-start sm:px-8">
+          <Avatar member={member} size="xl" className="ring-4 ring-surface" />
+          <div className="flex-1 sm:pt-[4.5rem]">
+            {category && <p className="text-xs font-medium uppercase tracking-[0.2em]" style={{ color: `var(${category.accentVar})` }}>{category.label}</p>}
+            <h1 className="font-display text-3xl sm:text-4xl">{member.displayName}</h1>
+            <RoleLine roles={member.roles} size="md" className="mt-1" />
+            <p className="mt-1 text-sm text-muted">@{member.handle}</p>
+          </div>
+          {member.platformRole === 'moderator' && <div className="self-start sm:pt-[4.5rem]"><Pill tone="tungsten">Moderator</Pill></div>}
+        </div>
+      </Card>
+      <Card as="section" className="flex flex-col items-start gap-4 p-6 sm:p-8">
+        <h2 className="font-display text-3xl">Sign in to see the full profile</h2>
+        <p className="max-w-xl text-muted">{member.displayName.split(' ')[0]} shares their profile with Collective members: their bio, portfolio and posts. Membership is free.</p>
+        <div className="flex flex-wrap gap-3">
+          <ButtonLink to="/sign-in">Sign in</ButtonLink>
+          <ButtonLink to="/join" variant="secondary">Join the Collective, free</ButtonLink>
+        </div>
+      </Card>
     </div>
   );
 }

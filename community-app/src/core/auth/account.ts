@@ -87,3 +87,25 @@ export function onboardingProgress(done: readonly OnboardingStep[], skipped: rea
 }
 
 export const isOnboardingStep = (s: string): s is OnboardingStep => (ONBOARDING_STEPS as readonly string[]).includes(s);
+
+// Google and Facebook ----------------------------------------------------------------------------------
+
+export const OAUTH_PROVIDERS: { id: OAuthProvider; label: string }[] = [
+  { id: 'google', label: 'Google' },
+  { id: 'facebook', label: 'Facebook' },
+];
+
+/**
+ * Which of Google and Facebook are switched on, from VITE_OAUTH_PROVIDERS (for example
+ * "google,facebook"). Both stay off until Joey's sign-in apps exist (supabase/config.toml), so the
+ * buttons say they're coming soon instead of sending people to a provider that would refuse them.
+ */
+export function enabledOAuthProviders(raw: string | undefined = import.meta.env.VITE_OAUTH_PROVIDERS): OAuthProvider[] {
+  const wanted = (raw ?? '').split(',').map((s) => s.trim().toLowerCase());
+  return OAUTH_PROVIDERS.map((p) => p.id).filter((id) => wanted.includes(id));
+}
+
+export const oauthComingSoon = (label: string) => `Signing in with ${label} is coming soon. Use your email for now.`;
+
+/** Where Supabase sends people back to after a reset email: the "Set a new password" page. */
+export const RESET_PASSWORD_PATH = '/reset-password';

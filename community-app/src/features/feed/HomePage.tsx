@@ -11,6 +11,7 @@ import { eventDate } from '@/core/format';
 import { Avatar, ButtonLink, Card, Icon, Reveal, Skeleton, Still } from '@/design-system';
 import { SharePrompt } from '../media/SharePrompt';
 import { PostCard } from './PostCard';
+import { OnboardingPrompt } from '../onboarding/OnboardingPrompt';
 
 const useHomeImages = useSiteImages;
 
@@ -152,6 +153,7 @@ export function HomePage() {
             <h2 id="feed-heading" className="font-display text-3xl">Community feed</h2>
             {!viewer.member && <span className="text-xs text-muted">Showing public posts</span>}
           </div>
+          <OnboardingPrompt />
           <SharePrompt />
           {isLoading && [0, 1].map((i) => <Skeleton key={i} className="h-72" />)}
           {data?.map((item, i) => (

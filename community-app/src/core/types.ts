@@ -66,6 +66,14 @@ export interface Member {
   fictional: boolean;
   /** When the member last changed their handle (once every 30 days). */
   handleChangedAt?: string;
+  /**
+   * Only the profile card reached this viewer: name, handle, picture and roles. Set for signed-out
+   * visitors when the member keeps their profile for members (Joey, 2026-11-12); the other fields
+   * are then empty, as the server never sent them.
+   */
+  cardOnly?: boolean;
+  /** Set when the member deleted their account: the profile stays as "Deleted member" for Lab history and the Audit log. */
+  deletedAt?: string;
 }
 
 export type SpaceVisibility = 'public' | 'members' | 'private' | 'application';

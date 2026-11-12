@@ -33,12 +33,14 @@ export interface PictureEditorProps {
   onSaveShade?: (shade: number) => Promise<{ ok: boolean; errors?: string[] }>;
   /** Visual style of the trigger. */
   trigger?: 'overlay' | 'button';
+  /** The trigger's words, when "Change picture" or "Change banner" doesn't fit (guided setup). */
+  label?: string;
   className?: string;
 }
 
 export function PictureEditButton(props: PictureEditorProps) {
   const [open, setOpen] = useState(false);
-  const label = props.slot === 'banner' ? 'Change banner' : 'Change picture';
+  const label = props.label ?? (props.slot === 'banner' ? 'Change banner' : 'Change picture');
   return (
     <>
       <button

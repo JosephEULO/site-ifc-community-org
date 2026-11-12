@@ -28,7 +28,7 @@ describe('theme', () => {
     renderAt('/settings');
     await screen.findByRole('heading', { level: 1, name: 'Settings' });
     expect(document.documentElement.dataset.theme).toBe('dark');
-    await user.click(screen.getByRole('radio', { name: /Light/ }));
+    await user.click(await screen.findByRole('radio', { name: /Light/ }));
     await waitFor(() => expect(document.documentElement.dataset.theme).toBe('light'));
     expect(settingsFor(useSettingsStore.getState().byMember, 'm-maya').theme).toBe('light');
     expect(settingsFor(useSettingsStore.getState().byMember, 'm-theo').theme).toBe('dark');
@@ -75,7 +75,7 @@ describe('handles', () => {
     await user.clear(input);
     await user.type(input, 'mayaokafor');
     await user.click(screen.getByRole('button', { name: 'Change handle' }));
-    expect(await screen.findByRole('status')).toHaveTextContent('Your handle is now @mayaokafor.');
+    expect(await screen.findByText('Your handle is now @mayaokafor.')).toHaveAttribute('role', 'status');
     expect(await screen.findByText(/You can change it again on/)).toBeInTheDocument();
   });
 });
@@ -91,9 +91,13 @@ describe('settings page', () => {
     expect(screen.getByText(/Indie Film Lab is separate from every tier/)).toBeInTheDocument();
     await user.click(screen.getByRole('switch', { name: 'New posts in my Spaces' }));
     await user.selectOptions(screen.getByLabelText('Who can tag me'), 'nobody');
-    const saved = settingsFor(useSettingsStore.getState().byMember, 'm-maya');
-    expect(saved.notifications.spaceActivity).toBe(true);
-    expect(saved.privacy.whoCanTag).toBe('nobody');
+    // Saved through saveMySettings() (the mock keeps the account's settings in this browser).
+    await waitFor(() => {
+      const saved = settingsFor(useSettingsStore.getState().byMember, 'm-maya');
+      expect(saved.notifications.spaceActivity).toBe(true);
+      expect(saved.privacy.whoCanTag).toBe('nobody');
+    });
+    expect(await screen.findByText('Saved to your account.')).toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'Lab application updates' })).toBeDisabled();
   });
 

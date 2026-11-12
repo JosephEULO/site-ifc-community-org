@@ -4,11 +4,13 @@ import { useDeferredValue, useEffect, useId, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { getMembers } from '@/core/api';
 import { useSession } from '@/core/auth/session';
+import { useViewer } from '@/core/auth/useViewer';
 import { categories, departments, roles } from '@/core/taxonomy';
 import { EmptyState, Icon, PageHeader, Reveal, Skeleton } from '@/design-system';
 import { ProfileCard } from './ProfileCard';
 
 export function MembersPage() {
+  const { viewer, account } = useViewer();
   const [query, setQuery] = useState('');
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [roleId, setRoleId] = useState<string | null>(null);
@@ -31,7 +33,7 @@ export function MembersPage() {
   const roleSelectId = useId();
   const departmentSelectId = useId();
   const filters = { query: deferred, categoryId, departmentId, roleId, primaryOnly };
-  const { data, isLoading } = useQuery({ queryKey: ['members', filters, version], queryFn: () => getMembers(filters) });
+  const { data, isLoading } = useQuery({ queryKey: ['members', filters, version, account.id], queryFn: () => getMembers(filters, viewer) });
   const inCategory = roles.filter((r) => r.active && (!categoryId || r.categoryId === categoryId));
   const departmentOptions = departments.filter((d) => inCategory.some((r) => r.department === d.id));
   const roleOptions = inCategory.filter((r) => !departmentId || r.department === departmentId);

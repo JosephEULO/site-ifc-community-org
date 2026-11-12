@@ -60,6 +60,11 @@ export const postStore = {
     posts = posts.map((p) => (p.id === post.id ? post : p));
     save();
   },
+  /** Replace every post at once (account deletion removes posts, comments and reactions together). */
+  setAll(next: Post[]) {
+    posts = next;
+    save();
+  },
   reset() {
     posts = structuredClone(seedPosts);
     try { window.localStorage.removeItem(KEY); } catch { /* ignore */ }

@@ -56,6 +56,17 @@ export function AccountSwitcher() {
               <Icon name="gear" className="size-4 text-tungsten" />Settings
             </Link>
           </Dropdown.Item>
+          {viewer.member && (
+            <Dropdown.Item asChild>
+              <Link to="/welcome" className="flex items-center gap-2 rounded-[var(--radius-card)] px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface">Profile setup</Link>
+            </Dropdown.Item>
+          )}
+          <Dropdown.Item asChild>
+            <Link to="/sign-in" className="flex flex-col rounded-[var(--radius-card)] px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface">
+              Sign-in screens
+              <span className="text-xs text-muted">How the live site's sign-in looks</span>
+            </Link>
+          </Dropdown.Item>
         </Dropdown.Content>
       </Dropdown.Portal>
     </Dropdown.Root>

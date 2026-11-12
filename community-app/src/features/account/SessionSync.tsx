@@ -1,0 +1,76 @@
+import * as Dropdown from '@radix-ui/react-dropdown-menu';
+import { useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { BACKEND, getSessionViewer, onAccountSessionChange, signOut } from '@/core/api';
+import { useLiveSession } from '@/core/auth/liveSession';
+import { useSession } from '@/core/auth/session';
+import { useViewer } from '@/core/auth/useViewer';
+import { Avatar, Icon } from '@/design-system';
+
+/**
+ * On the live backend: loads who is signed in, and again whenever someone signs in or out (in this
+ * tab or another), then refreshes every screen's data. The preview's demo switcher needs none of this.
+ */
+export function SessionSync() {
+  const setViewer = useLiveSession((s) => s.setViewer);
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    if (BACKEND !== 'supabase') return;
+    let cancelled = false;
+    const refresh = async () => {
+      const viewer = await getSessionViewer();
+      if (cancelled) return;
+      setViewer(viewer);
+      await queryClient.invalidateQueries();
+    };
+    void refresh();
+    const stop = onAccountSessionChange(() => void refresh());
+    return () => { cancelled = true; stop(); };
+  }, [setViewer, queryClient]);
+  return null;
+}
+
+/**
+ * After a change to your own profile (handle, setup steps): reload who you are and refresh the
+ * screens. The preview re-reads its demo store; the live site asks Supabase again.
+ */
+export function useRefreshSession() {
+  const bumpStore = useSession((s) => s.bumpStore);
+  const setViewer = useLiveSession((s) => s.setViewer);
+  const queryClient = useQueryClient();
+  return async (keep?: (queryKey: readonly unknown[]) => boolean) => {
+    bumpStore();
+    if (BACKEND === 'supabase') setViewer(await getSessionViewer());
+    await queryClient.invalidateQueries(keep ? { predicate: (q) => !keep(q.queryKey) } : undefined);
+  };
+}
+
+/** The live site's account menu: Sign in when signed out; your profile, Settings and Sign out when in. */
+export function AccountMenu() {
+  const { viewer } = useViewer();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const me = viewer.member;
+  if (!me) return <Link to="/sign-in" className="label-caps border border-line px-4 py-2.5 text-sm hover:border-tungsten hover:text-tungsten">Sign in</Link>;
+  const item = 'flex items-center gap-2 rounded-[var(--radius-card)] px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface';
+  return (
+    <Dropdown.Root>
+      <Dropdown.Trigger className="flex items-center gap-2 border border-line bg-surface py-1 pl-1 pr-3 text-sm transition hover:border-tungsten/60">
+        <Avatar member={me} size="sm" />
+        <span className="hidden font-medium sm:block">{me.displayName}</span>
+        <Icon name="chevron" className="size-4 text-muted" />
+        <span className="sr-only">Account menu</span>
+      </Dropdown.Trigger>
+      <Dropdown.Portal>
+        <Dropdown.Content align="end" sideOffset={8} className="z-50 w-60 rounded-[var(--radius-card)] border border-line bg-surface-2 p-2 shadow-2xl shadow-black/60">
+          <Dropdown.Label className="px-3 pb-2 pt-1 text-xs text-muted">@{me.handle}</Dropdown.Label>
+          <Dropdown.Item asChild><Link to={`/members/${me.handle}`} className={item}>Your profile</Link></Dropdown.Item>
+          <Dropdown.Item asChild><Link to="/settings" className={item}><Icon name="gear" className="size-4 text-tungsten" />Settings</Link></Dropdown.Item>
+          <Dropdown.Separator className="my-2 h-px bg-line" />
+          <Dropdown.Item className={item} onSelect={async () => { await signOut(); await queryClient.invalidateQueries(); navigate('/'); }}>Sign out</Dropdown.Item>
+        </Dropdown.Content>
+      </Dropdown.Portal>
+    </Dropdown.Root>
+  );
+}

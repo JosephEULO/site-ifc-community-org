@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import { routes } from '@/app/router';
 import { useSession } from '@/core/auth/session';
+import { buildViewer } from '@/core/api/mockApi';
 import type { RoleSelection } from '@/core/types';
 import { RoleSlotPicker } from './roles/RoleSlotPicker';
 
@@ -52,25 +53,29 @@ describe('role picker', () => {
 });
 
 describe('join flow', () => {
-  it('a visitor creates a profile and is signed in as it', async () => {
+  it('a visitor joins with name, email and password, is signed in as the new profile and starts the setup', async () => {
     useSession.setState({ accountId: 'visitor' });
     const user = userEvent.setup();
-    renderAt('/join');
-    await user.click(await screen.findByRole('button', { name: 'Get started' }));
-    await user.click(screen.getByRole('button', { name: 'Continue' }));
-    expect(await screen.findByText(/add your name/i)).toBeInTheDocument();
-    await user.type(screen.getByLabelText('Name'), 'Ana Ruiz');
-    await user.type(screen.getByLabelText('Handle'), 'ana-ruiz');
-    await user.type(screen.getByLabelText('Location'), 'Newark, NJ');
-    await user.click(screen.getByRole('button', { name: 'Continue' }));
-    await screen.findByRole('heading', { name: 'What do you do?' });
-    await user.click(screen.getByRole('button', { name: 'Continue' }));
-    expect(await screen.findByText('Choose a primary role.')).toBeInTheDocument();
-    await user.click(within(screen.getByRole('group', { name: 'Roles' })).getByRole('button', { name: /^Actor/ }));
-    await user.click(screen.getByRole('button', { name: 'Continue' }));
-    await user.click(await screen.findByRole('button', { name: 'Create my profile' }));
-    expect(await screen.findByText(/You're part of the/)).toBeInTheDocument();
+    const router = renderAt('/join');
+    await user.click(await screen.findByRole('button', { name: 'Create my account' }));
+    expect(await screen.findByText('Add your first name.')).toBeInTheDocument();
+    expect(screen.getByText('Enter a valid email address.')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByLabelText('First name')).toHaveFocus());
+    await user.type(screen.getByLabelText('First name'), 'Ana');
+    await user.type(screen.getByLabelText('Last name'), 'Ruiz');
+    await user.type(screen.getByLabelText('Email'), 'ana@example.com');
+    await user.type(screen.getByLabelText('Password'), 'short1');
+    await user.click(screen.getByRole('button', { name: 'Create my account' }));
+    expect(await screen.findByText('Use at least 10 characters.')).toBeInTheDocument();
+    await user.clear(screen.getByLabelText('Password'));
+    await user.type(screen.getByLabelText('Password'), 'lights-camera-2026');
+    await user.click(screen.getByRole('button', { name: 'Create my account' }));
+    expect(await screen.findByRole('heading', { name: 'Add a profile photo' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/welcome');
     expect(useSession.getState().accountId).toBe('joined');
+    const joined = buildViewer(useSession.getState().joinedMemberId).member!;
+    expect(joined).toMatchObject({ displayName: 'Ana Ruiz', handle: 'anaruiz', platformRole: 'member' });
+    expect(buildViewer(joined.id).labApplication).toBe('not_applied');
   });
 });
 

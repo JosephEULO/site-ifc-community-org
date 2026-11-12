@@ -31,7 +31,7 @@ const delay = <T,>(value: T): Promise<T> => new Promise((resolve) => setTimeout(
 
 export function buildViewer(memberId: string | null): Viewer {
   const member = memberId ? store.byId(memberId) ?? null : null;
-  if (!member) return { member: null, spaceIds: [], labApplication: 'not_applied' };
+  if (!member || member.deletedAt) return { member: null, spaceIds: [], labApplication: 'not_applied' };
   const spaceIds = [...membershipStore.spacesOf(member.id)];
   const app = applicationStore.byMember(member.id);
   const labApplication: ApplicationStatus = spaceIds.includes(seed.LAB_SPACE_ID)
@@ -54,11 +54,12 @@ export interface FeedItem {
   space?: Space;
 }
 
-function toFeedItem(post: Post): FeedItem | null {
+function toFeedItem(post: Post, viewer: Viewer): FeedItem | null {
   const author = store.byId(post.authorId);
   if (!author) return null;
   const space = post.spaceId ? spaceStore.byId(post.spaceId) : undefined;
-  return { post, author, space };
+  // Visitors get the author's card (name, picture, roles), as the database sends them.
+  return { post, author: asSeenBy(viewer, author), space };
 }
 
 export function getFeed(claimed: Viewer, spaceId?: string): Promise<FeedItem[]> {
@@ -71,7 +72,7 @@ export function getFeed(claimed: Viewer, spaceId?: string): Promise<FeedItem[]> 
     .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) || b.createdAt.localeCompare(a.createdAt))
     // A removed video reaches moderators only.
     .map((p) => (p.removedMedia && !canModerate(viewer) ? { ...p, removedMedia: undefined } : p))
-    .map(toFeedItem)
+    .map((p) => toFeedItem(p, viewer))
     .filter((x): x is FeedItem => x !== null);
   return delay(items);
 }
@@ -110,10 +111,15 @@ export interface MemberFilters {
  * Directory search. Every selected role (and its aliases and category) is searchable.
  * Members whose primary role matches the filter or query sort first.
  */
-export function getMembers(filters: MemberFilters = {}): Promise<Member[]> {
+export function getMembers(filters: MemberFilters = {}, claimed?: Viewer): Promise<Member[]> {
   if (!adminStore.isModuleOn('members')) return delay([]);
   const q = filters.query?.trim().toLowerCase() ?? '';
+  // Screens pass the viewer, so visitors get cards for members-only profiles (and can't search
+  // by what the card leaves out, such as a location).
+  const viewer = claimed ? trusted(claimed) : null;
   const scored = store.all()
+    .filter((m) => !m.deletedAt)
+    .map((m) => (viewer ? asSeenBy(viewer, m) : m))
     .map((m) => {
       const ranked = rankedRoles(m.roles);
       const considered = filters.primaryOnly ? ranked.slice(0, 1) : ranked;
@@ -152,6 +158,54 @@ export function getMemberByHandle(handle: string): Member | undefined {
   return store.byHandle(handle.toLowerCase());
 }
 
+// Profile visibility (Joey, 2026-11-12, decision 1) ------------------------------------------------
+// Profile pages are for members unless the member chooses "Everyone, including visitors" in
+// Settings. Visitors always get the profile card (name, handle, picture, roles), so public posts
+// still show who wrote them. Same rule as supabase/migrations/20261112100800_profile_visibility.sql.
+
+const CARD_BANNER: MockStill = { from: '#1c1813', to: '#0b0b0d', angle: 160, alt: '' };
+
+/** Whether the member lets signed-out visitors see their whole profile. */
+export function profileIsPublic(memberId: string): boolean {
+  return settingsFor(useSettingsStore.getState().byMember, memberId).privacy.profileVisibleTo === 'everyone';
+}
+
+/** Whether this viewer sees the member's whole profile: any signed-in member, or anyone when it's public. */
+export function seesFullProfile(claimed: Viewer, member: Pick<Member, 'id'>): boolean {
+  return Boolean(trusted(claimed).member) || profileIsPublic(member.id);
+}
+
+/** The card a visitor sees: the same fields the database lets visitors read, and nothing else. */
+export function profileCard(member: Member): Member {
+  return {
+    id: member.id, handle: member.handle, displayName: member.displayName, avatar: member.avatar, roles: member.roles,
+    platformRole: member.platformRole, banner: CARD_BANNER, location: '', bio: '', openToCollaborate: false, joinedYear: 0,
+    portfolio: {}, fictional: member.fictional, cardOnly: true,
+  };
+}
+
+/** The member as this viewer may see them. */
+function asSeenBy(viewer: Viewer, member: Member): Member {
+  return viewer.member || profileIsPublic(member.id) ? member : profileCard(member);
+}
+
+export interface ProfileView {
+  member: Member;
+  /** False when only the card reached the viewer. */
+  full: boolean;
+  /** The member keeps their profile for members (the default). */
+  membersOnly: boolean;
+}
+
+/** A profile page by handle, shaped for whoever is asking. Null when there's no such member. */
+export function getProfilePage(claimed: Viewer, handle: string): Promise<ProfileView | null> {
+  const viewer = trusted(claimed);
+  const member = store.byHandle(handle.toLowerCase().replace(/^@/, ''));
+  if (!member || member.deletedAt) return delay(null);
+  const full = Boolean(viewer.member) || profileIsPublic(member.id);
+  return delay({ member: full ? member : profileCard(member), full, membersOnly: !profileIsPublic(member.id) });
+}
+
 /**
  * Whether the viewer may tag this member, following the member's "Who can tag me" setting.
  * "Members we share a Space with" ignores the Lounge, since every member is in it.
@@ -159,7 +213,7 @@ export function getMemberByHandle(handle: string): Member | undefined {
 export function canTagMember(claimed: Viewer, target: Member): boolean {
   const viewer = trusted(claimed);
   const me = viewer.member;
-  if (!me || me.id === target.id) return false;
+  if (!me || me.id === target.id || target.deletedAt) return false;
   const who = settingsFor(useSettingsStore.getState().byMember, target.id).privacy.whoCanTag;
   if (who === 'everyone') return true;
   if (who === 'nobody') return false;
@@ -646,7 +700,7 @@ export function getSpaceMembers(claimed: Viewer, spaceId: string): Promise<Membe
   if ((space.visibility === 'private' || space.visibility === 'application') && !insider) return delay(null);
   if (space.visibility === 'members' && !viewer.member) return delay(null);
   if (!adminStore.isSpaceModuleOn(space.id, 'members_list') && !isSuperAdmin(viewer)) return delay(null);
-  const members = membershipStore.membersOf(space.id).map((id) => store.byId(id)).filter((m): m is Member => Boolean(m));
+  const members = membershipStore.membersOf(space.id).map((id) => store.byId(id)).filter((m): m is Member => Boolean(m)).map((m) => asSeenBy(viewer, m));
   return delay(members.sort((a, b) => a.displayName.localeCompare(b.displayName)));
 }
 
@@ -1101,7 +1155,7 @@ export function setModerator(claimed: Viewer, memberId: string, on: boolean): Pr
 
 export function listAllMembers(claimed: Viewer): Promise<Member[] | null> {
   if (!requireAdmin(claimed)) return delay(null);
-  return delay([...store.all()].sort((a, b) => a.displayName.localeCompare(b.displayName)));
+  return delay(store.all().filter((m) => !m.deletedAt).sort((a, b) => a.displayName.localeCompare(b.displayName)));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1694,15 +1748,61 @@ export function onAccountSessionChange(listener: (session: AccountSession | null
   });
 }
 
+// Setup progress per member, saved in this browser so a half-finished setup resumes after a reload.
 // Members who were already here when onboarding arrived have nothing left to do.
-const onboardingByMember = new Map<string, { done: OnboardingStep[]; skipped: OnboardingStep[]; finishedAt?: string }>();
-function onboardingOf(memberId: string) {
-  return onboardingByMember.get(memberId) ?? { done: ['photo', 'cover', 'basics', 'roles', 'bio'] as OnboardingStep[], skipped: [], finishedAt: `${store.byId(memberId)?.joinedYear ?? 2026}-01-01T00:00:00.000Z` };
+type OnboardingState = { done: OnboardingStep[]; skipped: OnboardingStep[]; finishedAt?: string };
+const ONBOARDING_KEY = 'ifc-demo-onboarding-v1';
+const onboardingByMember = new Map<string, OnboardingState>((() => {
+  try { return Object.entries(JSON.parse(window.localStorage.getItem(ONBOARDING_KEY) ?? '{}') as Record<string, OnboardingState>); } catch { return []; }
+})());
+function saveOnboarding() {
+  try { window.localStorage.setItem(ONBOARDING_KEY, JSON.stringify(Object.fromEntries(onboardingByMember))); } catch { /* ignore */ }
+}
+function onboardingOf(memberId: string): OnboardingState {
+  return onboardingByMember.get(memberId) ?? { done: ['photo', 'cover', 'basics', 'roles', 'bio'], skipped: [], finishedAt: `${store.byId(memberId)?.joinedYear ?? 2026}-01-01T00:00:00.000Z` };
+}
+
+/** Forget every setup in progress (between tests). */
+export function resetDemoOnboarding() {
+  onboardingByMember.clear();
+  saveOnboarding();
 }
 
 /** Start the guided setup for a new member (the join flow calls this once the profile exists). */
 export function beginOnboarding(memberId: string) {
   onboardingByMember.set(memberId, { done: [], skipped: [] });
+  saveOnboarding();
+}
+
+/**
+ * DEMO join: the preview has no real sign-up (signUp() answers with DEMO_AUTH_MESSAGE), so once the
+ * form's details pass the same checks, this makes a free Collective member in this browser, the way
+ * the database does at sign-up: a handle from the first and last name, the Lounge, and a fresh setup.
+ * Never grants Lab access, a tier or a role.
+ */
+export function createDemoAccount(input: SignUpInput): Promise<WriteResult<Member>> {
+  const parsed = signUpSchema.safeParse(input);
+  if (!parsed.success) return delay({ ok: false, errors: issues(parsed) });
+  const { firstName, lastName } = parsed.data;
+  const handle = nextFreeHandle(handleFromName(firstName, lastName), (h) => !isHandleAvailable(h));
+  const [from, to] = palette[store.all().length % palette.length]!;
+  const displayName = `${firstName} ${lastName}`.trim();
+  const member: Member = {
+    id: `m-new-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, handle, displayName, location: '', bio: '',
+    avatar: { from, to, alt: `${displayName}, portrait placeholder` },
+    banner: { from: to, to: '#0b0b0d', alt: 'Banner placeholder', angle: 160 },
+    roles: [], platformRole: 'member', openToCollaborate: false, joinedYear: new Date().getFullYear(), portfolio: {}, fictional: true,
+  };
+  store.upsert(member);
+  membershipStore.joinDefaultSpaces(member.id);
+  beginOnboarding(member.id);
+  return delay({ ok: true, value: member });
+}
+
+/** Who is signed in, as a viewer: here, whichever demo account the switcher has picked. */
+export function getSessionViewer(): Promise<Viewer> {
+  const { accountId, joinedMemberId } = useSession.getState();
+  return delay(buildViewer(currentAccount(accountId, joinedMemberId).memberId));
 }
 
 export function getOnboarding(claimed: Viewer): Promise<OnboardingProgress | null> {
@@ -1752,6 +1852,7 @@ export function saveOnboardingStep<S extends OnboardingStep>(claimed: Viewer, st
   const progress = onboardingProgress(o.done, o.skipped, o.finishedAt);
   if (!o.finishedAt && progress.next === null) o.finishedAt = new Date().toISOString();
   onboardingByMember.set(member.id, o);
+  saveOnboarding();
   return delay({ ok: true, value: onboardingProgress(o.done, o.skipped, o.finishedAt) });
 }
 
@@ -1799,5 +1900,43 @@ export function deleteMyAccount(claimed: Viewer, confirmHandle: string): Promise
   if (!me) return delay({ ok: false, errors: ['Sign in to delete your account.'] });
   if (isSuperAdmin(viewer)) return delay({ ok: false, errors: ['The super-admin account can’t be deleted here.'] });
   if (confirmHandle.trim().replace(/^@/, '').toLowerCase() !== me.handle.toLowerCase()) return delay({ ok: false, errors: ['Type your handle to confirm.'] });
-  return delay({ ok: false, errors: ['Demo accounts can’t be deleted in this preview.'] });
+  // The preview's built-in demo people stay. A profile made with Join in this browser can be deleted,
+  // with the same result as request_account_deletion() (Joey, 2026-11-12, decisions 2 and 3).
+  const { joinedMemberId } = useSession.getState();
+  if (me.id !== joinedMemberId) return delay({ ok: false, errors: ['Demo accounts can’t be deleted in this preview. Join as a new member to try it.'] });
+  removeAccountData(me.id);
+  useSession.getState().clearJoined();
+  useSession.getState().setAccount('visitor');
+  return delay({ ok: true, value: true });
+}
+
+/**
+ * What deleting an account removes: the member's posts with every comment and reply under them,
+ * their comments and reactions elsewhere, Space memberships, settings and setup progress, and the
+ * profile itself. Events and projects they created stay as community listings; in Lab history and
+ * the Audit log they show as "Deleted member".
+ */
+function removeAccountData(memberId: string) {
+  postStore.setAll(postStore.all()
+    .filter((p) => p.authorId !== memberId)
+    .map((p) => {
+      const comments = p.comments.filter((c) => c.authorId !== memberId);
+      const reactedBy = p.reactedBy && Object.fromEntries(Object.entries(p.reactedBy).map(([k, ids]) => [k, (ids ?? []).filter((id) => id !== memberId)]));
+      return comments.length === p.comments.length && !p.reactedBy ? p : { ...p, comments, ...(reactedBy ? { reactedBy } : {}) };
+    }));
+  membershipStore.removeMember(memberId);
+  useSettingsStore.setState((st) => {
+    const { [memberId]: _gone, ...rest } = st.byMember;
+    return { byMember: rest };
+  });
+  onboardingByMember.delete(memberId);
+  saveOnboarding();
+  const app = applicationStore.byMember(memberId);
+  if (app) applicationStore.upsert({ ...app, answers: { background: '', goals: '', workLink: '', feedback: '', interests: [], agreement: false }, reviewerMessage: undefined, history: app.history.map(({ note: _n, ...ev }) => ev) });
+  const member = store.byId(memberId)!;
+  store.upsert({
+    ...member, handle: `deleted-${memberId.replace(/[^a-z0-9]/g, '').slice(-12)}`, displayName: 'Deleted member', pronouns: undefined, location: '', bio: '',
+    avatar: { from: '#3a3a3a', to: '#1a1a1a', alt: 'Deleted member' }, banner: CARD_BANNER, roles: [], platformRole: 'member', openToCollaborate: false,
+    portfolio: {}, deletedAt: new Date().toISOString(),
+  });
 }

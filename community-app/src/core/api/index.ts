@@ -46,3 +46,5 @@ export const getMySettings = pick('getMySettings');
 export const saveMySettings = pick('saveMySettings');
 export const exportMyData = pick('exportMyData');
 export const deleteMyAccount = pick('deleteMyAccount');
+export const getProfilePage = pick('getProfilePage');
+export const getSessionViewer = pick('getSessionViewer');

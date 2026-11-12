@@ -13,7 +13,7 @@ export function ProfileCard({ member, spaceSlug }: { member: Member; spaceSlug?:
           <Link to={`/members/${member.handle}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{member.displayName}</Link>
         </h2>
         <RoleLine roles={member.roles} size="md" spaceSlug={spaceSlug} className="relative z-10 mt-1 w-fit max-w-full" />
-        <p className="mt-2 text-xs text-muted">{member.location}</p>
+        {member.location && <p className="mt-2 text-xs text-muted">{member.location}</p>}
         {member.openToCollaborate && (
           <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-success">
             <span aria-hidden className="size-1.5 rounded-full bg-success" />Open to collaborate

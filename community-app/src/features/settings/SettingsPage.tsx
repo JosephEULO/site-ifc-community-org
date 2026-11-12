@@ -1,41 +1,16 @@
-import { useId, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useId, useRef, useState } from 'react';
 import clsx from 'clsx';
-import { changeHandle } from '@/core/api';
-import { useSession } from '@/core/auth/session';
+import { BACKEND, changeHandle, getMySettings, saveMySettings } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { TIERS, tierFor } from '@/core/membership/tiers';
 import { HANDLE_CHANGE_DAYS, nextHandleChange } from '@/core/profile/handles';
 import { settingsFor, settingsKey, useSettingsStore, type Audience, type MemberSettings, type ThemeChoice } from '@/core/settings/settingsStore';
-import { Button, ButtonLink, Card, EmptyState, Icon, MockBadge, PageHeader, Switch } from '@/design-system';
-
-const selectClass = 'border border-line bg-surface-2 px-3 py-2.5 text-sm text-text focus:border-tungsten focus:outline-none';
-const inputClass = 'w-full border border-line bg-surface-2 px-3 py-2.5 text-sm text-text placeholder:text-muted focus:border-tungsten focus:outline-none aria-[invalid=true]:border-danger';
-
-function Section({ title, description, children, badge, anchor }: { title: string; description?: string; children: React.ReactNode; badge?: React.ReactNode; anchor?: string }) {
-  const id = useId();
-  return (
-    <Card as="section" id={anchor} className="scroll-mt-24 p-5 sm:p-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id={id} className="font-display text-2xl">{title}</h2>
-        {badge}
-      </div>
-      {description && <p className="mt-1 text-sm text-muted">{description}</p>}
-      <div className="mt-5 flex flex-col gap-4">{children}</div>
-    </Card>
-  );
-}
-
-function Row({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-2 border-t border-line pt-4 first:border-t-0 first:pt-0 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <p className="text-sm font-medium">{label}</p>
-        {hint && <p className="text-xs text-muted">{hint}</p>}
-      </div>
-      <div className="shrink-0">{children}</div>
-    </div>
-  );
-}
+import type { Member } from '@/core/types';
+import { Button, ButtonLink, EmptyState, ErrorList, Icon, MockBadge, PageHeader, Skeleton, Switch, inputClass } from '@/design-system';
+import { useRefreshSession } from '../account/SessionSync';
+import { DataSection, SignInSection } from './AccountSections';
+import { Row, Section, selectClass } from './SettingsParts';
 
 const THEMES: { id: ThemeChoice; label: string; hint: string; icon: 'moon' | 'sun' | 'monitor' }[] = [
   { id: 'dark', label: 'Dark', hint: 'The Collective look', icon: 'moon' },
@@ -87,7 +62,7 @@ function MembershipSection({ memberId }: { memberId: string }) {
 
 function HandleSection({ memberId, handle, changedAt }: { memberId: string; handle: string; changedAt?: string }) {
   const { viewer } = useViewer();
-  const bumpStore = useSession((s) => s.bumpStore);
+  const refreshSession = useRefreshSession();
   const [value, setValue] = useState(handle);
   const [errors, setErrors] = useState<string[]>([]);
   const [saved, setSaved] = useState<string | null>(null);
@@ -106,7 +81,7 @@ function HandleSection({ memberId, handle, changedAt }: { memberId: string; hand
     if (!result.ok) return setErrors(result.errors);
     setErrors([]);
     setSaved(result.value.handle);
-    bumpStore();
+    await refreshSession((key) => key[0] === 'my-settings');
   }
 
   return (
@@ -173,7 +148,7 @@ function PrivacySection({ settings, save }: { settings: MemberSettings; save: (p
   const setP = <K extends keyof MemberSettings['privacy']>(key: K, v: MemberSettings['privacy'][K]) => save((s) => ({ ...s, privacy: { ...s.privacy, [key]: v } }));
   return (
     <Section title="Privacy" description="Who can see you and reach you. Your email and phone are never shown to members.">
-      <Row label="Who can see my profile">
+      <Row label="Who can see my profile" hint={p.profileVisibleTo === 'members' ? 'Visitors who aren’t signed in see only your name, picture and roles, with a prompt to sign in.' : 'Anyone can see your whole profile, even without signing in.'}>
         <label htmlFor={ids.profile} className="sr-only">Who can see my profile</label>
         <select id={ids.profile} value={p.profileVisibleTo} onChange={(e) => setP('profileVisibleTo', e.target.value as MemberSettings['privacy']['profileVisibleTo'])} className={selectClass}>
           <option value="members">Members only</option>
@@ -197,47 +172,102 @@ function PrivacySection({ settings, save }: { settings: MemberSettings; save: (p
   );
 }
 
-function AccountSection() {
+/**
+ * Saves settings to the member's account through '@/core/api' (the database row on the live site,
+ * the demo store in the preview). The theme is also kept in the browser, so the right theme shows
+ * before sign-in finishes. Saves run one after another, and a refused save puts the last saved
+ * settings back.
+ */
+function useAccountSettings(member: Member, loaded: MemberSettings) {
+  const { viewer, account } = useViewer();
+  const queryClient = useQueryClient();
+  const keepInBrowser = useSettingsStore((s) => s.update);
+  const [settings, setSettings] = useState(loaded);
+  const [status, setStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [errors, setErrors] = useState<string[]>([]);
+  const lastSaved = useRef(loaded);
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+
+  const save = (patch: (s: MemberSettings) => MemberSettings) => {
+    const next = patch(settings);
+    setSettings(next);
+    setErrors([]);
+    setStatus('saving');
+    keepInBrowser(member.id, (s) => ({ ...s, theme: next.theme }));
+    queue.current = queue.current.then(async () => {
+      const result = await saveMySettings(viewer, next);
+      if (result.ok) {
+        lastSaved.current = result.value;
+        queryClient.setQueryData(['my-settings', account.id], result.value);
+        setStatus('saved');
+      } else {
+        setErrors(result.errors);
+        setSettings(lastSaved.current);
+        keepInBrowser(member.id, (s) => ({ ...s, theme: lastSaved.current.theme }));
+        setStatus('idle');
+      }
+    });
+  };
+  return { settings, save, status, errors };
+}
+
+function MemberSettingsView({ member, loaded, onDeleted }: { member: Member; loaded: MemberSettings; onDeleted: () => void }) {
+  const { settings, save, status, errors } = useAccountSettings(member, loaded);
   return (
-    <Section title="Email, password and sign-in" description="How you sign in to the Collective." badge={<MockBadge>Real sign-in arrives in Phase 2</MockBadge>}>
-      <Row label="Email address" hint="Changing it sends a confirmation to the new address."><Button type="button" variant="secondary" disabled>Change email</Button></Row>
-      <Row label="Password"><Button type="button" variant="secondary" disabled>Change password</Button></Row>
-      <Row label="Sign in with Google"><Button type="button" variant="secondary" disabled>Connect</Button></Row>
-      <Row label="Sign in with Facebook"><Button type="button" variant="secondary" disabled>Connect</Button></Row>
-      <p className="text-xs text-muted">This prototype uses demo accounts, so these buttons are placeholders.</p>
-    </Section>
+    <>
+      <p role="status" className="-mt-2 min-h-5 text-sm text-muted">{status === 'saving' ? 'Saving…' : status === 'saved' ? 'Saved to your account.' : ''}</p>
+      <ErrorList errors={errors} title="That change didn't save:" />
+      <AppearanceSection settings={settings} save={save} />
+      <MembershipSection memberId={member.id} />
+      <HandleSection key={member.id} memberId={member.id} handle={member.handle} changedAt={member.handleChangedAt} />
+      <NotificationsSection settings={settings} save={save} />
+      <PrivacySection settings={settings} save={save} />
+      <SignInSection />
+      <DataSection member={member} onDeleted={onDeleted} />
+    </>
   );
 }
 
-/** Personal settings: appearance, membership, handle, notifications, privacy and sign-in. */
+/** Personal settings: appearance, membership, handle, notifications, privacy, sign-in and your data. */
 export function SettingsPage() {
-  const { viewer } = useViewer();
+  const { viewer, account } = useViewer();
   const member = viewer.member;
-  const key = settingsKey(member?.id);
+  const queryClient = useQueryClient();
   const byMember = useSettingsStore((s) => s.byMember);
   const update = useSettingsStore((s) => s.update);
-  const settings = settingsFor(byMember, key);
-  const save = (patch: (s: MemberSettings) => MemberSettings) => update(key, patch);
+  const [deleted, setDeleted] = useState(false);
+  const { data: loaded } = useQuery({ queryKey: ['my-settings', account.id], queryFn: () => getMySettings(viewer), enabled: Boolean(member) });
+
+  if (deleted) {
+    return (
+      <EmptyState page title="Your account is deleted" action={<ButtonLink to="/">Go to the home page</ButtonLink>}>
+        Your profile, posts and comments are gone. Thanks for being part of the Collective.
+      </EmptyState>
+    );
+  }
+
+  // Visitors: only the theme, kept in this browser.
+  const key = settingsKey(member?.id);
 
   return (
     <div>
-      <PageHeader eyebrow="Your account" title="Settings" actions={<MockBadge>Saved in this browser only</MockBadge>}>
-        Changes save as you make them.
+      <PageHeader eyebrow="Your account" title="Settings" actions={BACKEND === 'mock' ? <MockBadge>Preview: saved in this browser</MockBadge> : undefined}>
+        Changes save to your account as you make them.
       </PageHeader>
       <div className="flex max-w-3xl flex-col gap-6">
-        <AppearanceSection settings={settings} save={save} />
         {member ? (
-          <>
-            <MembershipSection memberId={member.id} />
-            <HandleSection key={member.id} memberId={member.id} handle={member.handle} changedAt={member.handleChangedAt} />
-            <NotificationsSection settings={settings} save={save} />
-            <PrivacySection settings={settings} save={save} />
-            <AccountSection />
-          </>
+          loaded ? (
+            <MemberSettingsView key={member.id} member={member} loaded={loaded} onDeleted={() => { setDeleted(true); void queryClient.invalidateQueries(); }} />
+          ) : (
+            <div role="status" aria-label="Loading your settings"><Skeleton className="h-64" /></div>
+          )
         ) : (
-          <EmptyState title="Join to manage your account" action={<ButtonLink to="/join">Join the Collective</ButtonLink>}>
-            Notifications, privacy, your handle and your membership live here once you have a profile.
-          </EmptyState>
+          <>
+            <AppearanceSection settings={settingsFor(byMember, key)} save={(patch) => update(key, patch)} />
+            <EmptyState title="Join to manage your account" action={<div className="flex flex-wrap justify-center gap-3"><ButtonLink to="/join">Join the Collective</ButtonLink><ButtonLink to="/sign-in" variant="secondary">Sign in</ButtonLink></div>}>
+              Notifications, privacy, your handle and your membership live here once you have a profile.
+            </EmptyState>
+          </>
         )}
       </div>
     </div>

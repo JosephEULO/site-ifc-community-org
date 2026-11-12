@@ -1,21 +1,6 @@
-import { useId } from 'react';
 import type { ProfileBasics } from '@/core/profile/schema';
 import { RichTextField } from '@/features/richtext';
-
-const inputClass = 'w-full border border-line bg-surface-2 px-3 py-3 text-sm placeholder:text-muted focus:border-tungsten focus:outline-none aria-[invalid=true]:border-danger';
-
-function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string; children: (props: { id: string; labelId: string; describedBy?: string }) => React.ReactNode }) {
-  const id = useId();
-  const hintId = `${id}-hint`;
-  const labelId = `${id}-label`;
-  return (
-    <div>
-      <label id={labelId} htmlFor={id} className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{label}</label>
-      {children({ id, labelId, describedBy: hint || error ? hintId : undefined })}
-      {(error || hint) && <p id={hintId} className={error ? 'mt-1 text-xs text-danger' : 'mt-1 text-xs text-muted'}>{error ?? hint}</p>}
-    </div>
-  );
-}
+import { Field, inputClass } from '@/design-system';
 
 export function BasicsFields({ value, onChange, errors = {} }: { value: ProfileBasics; onChange: (next: ProfileBasics) => void; errors?: Partial<Record<keyof ProfileBasics, string>> }) {
   const set = <K extends keyof ProfileBasics>(key: K, v: ProfileBasics[K]) => onChange({ ...value, [key]: v });

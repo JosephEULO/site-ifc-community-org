@@ -1,0 +1,222 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { AnimatePresence, m } from 'motion/react';
+import { useState } from 'react';
+import { useSearchParams } from 'react-router';
+import { getOnboarding, saveOnboardingStep } from '@/core/api';
+import { ONBOARDING_STEPS, isOnboardingStep, type OnboardingData, type OnboardingProgress, type OnboardingStep } from '@/core/auth/account';
+import { useViewer } from '@/core/auth/useViewer';
+import { basicsSchema } from '@/core/profile/schema';
+import { roleSelectionSchemaFor } from '@/core/taxonomy';
+import type { Member, RoleSelection } from '@/core/types';
+import { Avatar, Button, ButtonLink, Card, EmptyState, ErrorList, Field, RoleLine, Skeleton, Still, TextField } from '@/design-system';
+import { useRefreshSession } from '../account/SessionSync';
+import { PictureEditButton } from '../media/PictureEditor';
+import { RoleSlotPicker } from '../profiles/roles/RoleSlotPicker';
+import { RichTextField } from '../richtext';
+import { SetupBar, SetupSteps } from './SetupProgress';
+import { STEP_TEXT, previousStep } from './steps';
+
+type SaveStep = <S extends OnboardingStep>(step: S, data: OnboardingData[S] | null) => Promise<{ ok: boolean; errors?: string[] }>;
+
+/**
+ * Guided setup after joining (plan, section 2c): photo, cover, name and place, roles, bio. Every
+ * step can be skipped and finished later; progress is saved after each one, so it resumes where
+ * you stopped (the home page card links back here). It ends in The Lounge.
+ */
+export function OnboardingPage() {
+  const { viewer, account } = useViewer();
+  const [params, setParams] = useSearchParams();
+  const queryClient = useQueryClient();
+  const refreshSession = useRefreshSession();
+  const { data: progress, isLoading } = useQuery({ queryKey: ['onboarding', account.id], queryFn: () => getOnboarding(viewer), enabled: Boolean(viewer.member) });
+
+  if (!viewer.member) {
+    return (
+      <EmptyState page title="Join to set up your profile" action={<div className="flex flex-wrap justify-center gap-3"><ButtonLink to="/join">Join the Collective</ButtonLink><ButtonLink to="/sign-in" variant="secondary">Sign in</ButtonLink></div>}>
+        The guided setup starts once you have an account.
+      </EmptyState>
+    );
+  }
+  if (isLoading || !progress) return <div role="status" aria-label="Loading your setup"><Skeleton className="h-96" /></div>;
+
+  const requested = params.get('step');
+  const step: OnboardingStep | null = requested && isOnboardingStep(requested) ? requested : progress.next;
+  const go = (next: OnboardingStep | null) => setParams(next ? { step: next } : {});
+
+  const save: SaveStep = async (s, data) => {
+    const result = await saveOnboardingStep(viewer, s, data);
+    if (!result.ok) return result;
+    queryClient.setQueryData(['onboarding', account.id], result.value);
+    await refreshSession((key) => key[0] === 'onboarding');
+    // On to the next step not yet done or skipped; the finish screen when there's none.
+    go(result.value.next);
+    return result;
+  };
+
+  return (
+    <div className="mx-auto flex max-w-3xl flex-col gap-8">
+      <div className="flex flex-col gap-4">
+        <SetupSteps progress={progress} current={step} onPick={go} />
+        <SetupBar progress={progress} />
+      </div>
+      <AnimatePresence mode="wait">
+        <m.div key={step ?? 'finished'} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}>
+          {step ? (
+            <StepView key={step} step={step} member={viewer.member} save={save} onBack={() => go(previousStep(step))} />
+          ) : (
+            <Finished member={viewer.member} progress={progress} onResume={go} />
+          )}
+        </m.div>
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function StepView({ step, member, save, onBack }: { step: OnboardingStep; member: Member; save: SaveStep; onBack: () => void }) {
+  const [errors, setErrors] = useState<string[]>([]);
+  const [pending, setPending] = useState(false);
+  const text = STEP_TEXT[step];
+  const index = ONBOARDING_STEPS.indexOf(step);
+
+  async function run<S extends OnboardingStep>(data: OnboardingData[S] | null) {
+    setErrors([]);
+    setPending(true);
+    const result = await save(step as S, data);
+    setPending(false);
+    if (!result.ok) setErrors(result.errors ?? ['That didn’t save. Try again.']);
+    return result;
+  }
+
+  const skip = <Button type="button" variant="ghost" disabled={pending} onClick={() => void run(null)}>Skip for now</Button>;
+  const back = index > 0 ? <Button type="button" variant="ghost" onClick={onBack}>Back</Button> : <span />;
+
+  return (
+    <section aria-labelledby="setup-step" className="flex flex-col gap-6">
+      <div>
+        <p className="label-caps text-tungsten">Step {index + 1} of 5</p>
+        <h1 id="setup-step" className="mt-2 font-display text-4xl outline-none sm:text-5xl">{text.title}</h1>
+        <p className="mt-2 max-w-2xl text-muted">{text.intro}</p>
+      </div>
+      {step === 'photo' && <PictureStep slot="avatar" member={member} run={(pic) => run<'photo'>(pic ? { avatar: pic } : null)} pending={pending} />}
+      {step === 'cover' && <PictureStep slot="banner" member={member} run={(pic) => run<'cover'>(pic ? { banner: pic } : null)} pending={pending} />}
+      {step === 'basics' && <BasicsStep member={member} run={(d) => run<'basics'>(d)} pending={pending} />}
+      {step === 'roles' && <RolesStep member={member} run={(d) => run<'roles'>(d)} pending={pending} />}
+      {step === 'bio' && <BioStep member={member} run={(d) => run<'bio'>(d)} pending={pending} />}
+      <ErrorList errors={errors} title="That step didn't save:" />
+      <div className="flex items-center justify-between gap-3 border-t border-line pt-5">
+        {back}
+        {skip}
+      </div>
+    </section>
+  );
+}
+
+type Run<T> = (data: T) => Promise<{ ok: boolean }>;
+
+/** Photo and cover: the same picture editor as the profile page, then saved as this step. */
+function PictureStep({ slot, member, run, pending }: { slot: 'avatar' | 'banner'; member: Member; run: (pic: { src: string; focusX: number; focusY: number; zoom: number } | null) => Promise<{ ok: boolean; errors?: string[] }>; pending: boolean }) {
+  const current = slot === 'avatar' ? member.avatar : member.banner;
+  const initials = member.displayName.split(' ').map((p) => p[0]).slice(0, 2).join('');
+  const word = slot === 'avatar' ? 'photo' : 'cover image';
+  return (
+    <Card className="flex flex-col items-start gap-5 p-6">
+      {slot === 'avatar' ? <Avatar member={member} size="xl" /> : <Still still={current} decorative className="h-32 w-full sm:h-40" />}
+      <div className="flex flex-wrap items-center gap-3">
+        <PictureEditButton
+          slot={slot}
+          label={current.src ? `Change ${word}` : `Choose a ${word}`}
+          ownerLabel="your"
+          initials={initials}
+          current={current}
+          onSave={async (pic) => (pic ? run(pic) : { ok: true })}
+        />
+        {current.src && (
+          <Button type="button" disabled={pending} onClick={() => void run({ src: current.src!, focusX: current.focusX ?? 50, focusY: current.focusY ?? 50, zoom: current.zoom ?? 1 })}>
+            Keep this {word}
+          </Button>
+        )}
+      </div>
+      <p className="text-xs text-muted">JPG, PNG, WebP or GIF. Pictures are resized for the web and their location data is removed before upload.</p>
+    </Card>
+  );
+}
+
+function BasicsStep({ member, run, pending }: { member: Member; run: Run<OnboardingData['basics']>; pending: boolean }) {
+  const [value, setValue] = useState({ displayName: member.displayName, location: member.location, pronouns: member.pronouns ?? '' });
+  const [shown, setShown] = useState(false);
+  const parsed = basicsSchema.pick({ displayName: true, location: true, pronouns: true }).safeParse(value);
+  const errors: Partial<Record<keyof typeof value, string>> = {};
+  if (!parsed.success) for (const i of parsed.error.issues) errors[i.path[0] as keyof typeof value] ??= i.message;
+  const show = shown ? errors : {};
+  return (
+    <form
+      noValidate
+      className="grid gap-5 sm:grid-cols-2"
+      onSubmit={(e) => { e.preventDefault(); if (!parsed.success) return setShown(true); void run(value); }}
+    >
+      <TextField label="Name" autoComplete="name" value={value.displayName} onChange={(e) => setValue({ ...value, displayName: e.target.value })} error={show.displayName} />
+      <TextField label="Location" placeholder="Brooklyn, NY" value={value.location} onChange={(e) => setValue({ ...value, location: e.target.value })} error={show.location} hint="A city or region. You can hide it in Settings." />
+      <TextField label="Pronouns (optional)" placeholder="she/her, he/him, they/them…" value={value.pronouns} onChange={(e) => setValue({ ...value, pronouns: e.target.value })} error={show.pronouns} />
+      <div className="flex items-end justify-end sm:col-span-2"><Button type="submit" disabled={pending}>{pending ? 'Saving…' : 'Save and continue'}</Button></div>
+    </form>
+  );
+}
+
+function RolesStep({ member, run, pending }: { member: Member; run: Run<OnboardingData['roles']>; pending: boolean }) {
+  const [roles, setRoles] = useState<RoleSelection[]>(member.roles);
+  const [shown, setShown] = useState(false);
+  const result = roleSelectionSchemaFor(member.roles.map((r) => r.roleId)).safeParse(roles);
+  const error = result.success ? undefined : result.error.issues[0]?.message;
+  return (
+    <form noValidate className="flex flex-col gap-5" onSubmit={(e) => { e.preventDefault(); if (error) return setShown(true); void run({ roles }); }}>
+      <RoleSlotPicker value={roles} onChange={setRoles} error={shown ? error : undefined} />
+      {roles.length > 0 && <p className="text-sm text-muted">On your profile: <RoleLine roles={roles} linked={false} size="sm" className="inline-flex" /></p>}
+      <div className="flex justify-end"><Button type="submit" disabled={pending}>{pending ? 'Saving…' : 'Save and continue'}</Button></div>
+    </form>
+  );
+}
+
+function BioStep({ member, run, pending }: { member: Member; run: Run<OnboardingData['bio']>; pending: boolean }) {
+  const [bio, setBio] = useState(member.bio);
+  const [open, setOpen] = useState(member.openToCollaborate);
+  return (
+    <form noValidate className="flex flex-col gap-5" onSubmit={(e) => { e.preventDefault(); void run({ bio, openToCollaborate: open }); }}>
+      <Field label="Bio" hint="Up to 400 characters.">
+        {({ id, labelId, describedBy }) => <RichTextField id={id} labelId={labelId} describedBy={describedBy} value={bio} onChange={setBio} maxLength={400} variant="compact" size="sm" placeholder="What do you make, and what do you want to make next?" />}
+      </Field>
+      <label className="flex items-center gap-3 text-sm">
+        <input type="checkbox" checked={open} onChange={(e) => setOpen(e.target.checked)} className="size-4 accent-[var(--color-tungsten)]" />
+        Show “Open to collaborate” on my profile
+      </label>
+      <div className="flex justify-end"><Button type="submit" disabled={pending}>{pending ? 'Saving…' : 'Save and finish'}</Button></div>
+    </form>
+  );
+}
+
+function Finished({ member, progress, onResume }: { member: Member; progress: OnboardingProgress; onResume: (step: OnboardingStep) => void }) {
+  const first = member.displayName.split(' ')[0];
+  const left = progress.left;
+  return (
+    <section className="flex flex-col items-start gap-5">
+      <p className="label-caps text-tungsten">Welcome in</p>
+      <h1 className="font-display text-5xl leading-[1.02] outline-none sm:text-6xl">
+        {left.length ? <>That's the setup, <em className="text-tungsten">{first}.</em></> : <>You're all set, <em className="text-tungsten">{first}.</em></>}
+      </h1>
+      <RoleLine roles={member.roles} size="lg" />
+      {left.length > 0 ? (
+        <div className="flex flex-col gap-2">
+          <p className="text-muted">You skipped {left.length === 1 ? 'one step' : `${left.length} steps`}. Finish {left.length === 1 ? 'it' : 'them'} any time from the card on the home page, or now:</p>
+          <ul className="flex flex-wrap gap-2">
+            {left.map((s) => <li key={s}><Button type="button" variant="secondary" onClick={() => onResume(s)}>{STEP_TEXT[s].label}</Button></li>)}
+          </ul>
+        </div>
+      ) : (
+        <p className="max-w-xl text-muted">Your profile is ready. Say hello in The Lounge: every member is there.</p>
+      )}
+      <div className="flex flex-wrap gap-3">
+        <ButtonLink to="/spaces/lounge">Go to The Lounge</ButtonLink>
+        <ButtonLink to={`/members/${member.handle}`} variant="secondary">See your profile</ButtonLink>
+      </div>
+    </section>
+  );
+}
