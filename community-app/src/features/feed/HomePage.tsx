@@ -1,22 +1,39 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { getEvents, getFeed, getSpaces, spaceIcon } from '@/core/api/mockApi';
+import { getEvents, getFeed, getHomeImages, getSpaces, setHomeImage, spaceIcon } from '@/core/api/mockApi';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
+import { isSuperAdmin } from '@/core/permissions';
+import { PictureEditButton } from '../media/PictureEditor';
+import { useRefreshAfterPicture } from '../media/usePictureSaver';
 import { eventDate } from '@/core/format';
 import { Avatar, ButtonLink, Card, Icon, Reveal, Skeleton, Still } from '@/design-system';
 import { SharePrompt } from '../media/SharePrompt';
 import { PostCard } from './PostCard';
 
+/** The Home page's pictures, which only the super-admin can change (Joey, 2026-11-12). */
+function useHomeImages() {
+  const version = useSession((s) => s.storeVersion);
+  const { data } = useQuery({ queryKey: ['home-images', version], queryFn: async () => getHomeImages() });
+  return data ?? getHomeImages();
+}
+
 function Welcome() {
   const { viewer } = useViewer();
+  const refresh = useRefreshAfterPicture();
+  const images = useHomeImages();
   const first = viewer.member?.displayName.split(' ')[0];
   return (
     <Still
-      still={{ from: '#4a3a1c', to: '#0b0b0d', angle: 160, alt: 'Warm practical light spilling across a dark street set' }}
+      still={images.hero}
       decorative
       className="letterbox min-h-[220px] w-full rounded-[var(--radius-card)] border border-line sm:min-h-0"
     >
+      {isSuperAdmin(viewer) && (
+        <div className="absolute right-3 top-3 z-10">
+          <PictureEditButton slot="banner" trigger="overlay" ownerLabel="the Home" current={images.hero} onSave={async (p) => refresh(await setHomeImage(viewer, 'hero', p))} />
+        </div>
+      )}
       <div className="absolute inset-0 flex flex-col justify-end p-6 sm:p-10">
         <p className="label-caps text-tungsten">Lights. Camera. Community.</p>
         <h1 className="mt-3 max-w-2xl font-display text-4xl leading-[1.02] sm:text-7xl">
@@ -102,9 +119,18 @@ function YourSpaces() {
 }
 
 function LabTeaser() {
+  const { viewer } = useViewer();
+  const refresh = useRefreshAfterPicture();
+  const images = useHomeImages();
   return (
     <Card as="section" className="overflow-hidden">
-      <Still still={{ from: '#6b5526', to: '#0b0b0d', alt: 'Projector beam' }} decorative className="h-24" />
+      <Still still={images.lab} decorative className="h-24">
+        {isSuperAdmin(viewer) && (
+          <div className="absolute right-2 top-2 z-10">
+            <PictureEditButton slot="banner" trigger="overlay" ownerLabel="the Indie Film Lab card on the Home" current={images.lab} onSave={async (p) => refresh(await setHomeImage(viewer, 'lab', p))} />
+          </div>
+        )}
+      </Still>
       <div className="p-5">
         <p className="label-caps text-tungsten">Indie Film Lab</p>
         <p className="mt-2 font-display text-2xl leading-tight">Workshops, challenges and <em className="text-tungsten">Rough Cuts</em> screenings.</p>
