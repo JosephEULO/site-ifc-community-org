@@ -188,7 +188,7 @@ export interface LabAnswers {
   agreement: boolean;
 }
 
-export type ApplicationAction = 'submitted' | 'resubmitted' | 'approved' | 'declined' | 'info_requested';
+export type ApplicationAction = 'submitted' | 'resubmitted' | 'approved' | 'declined' | 'info_requested' | 'reopened';
 
 /** One line of the audit trail. Who did what, when, and any note they left. */
 export interface ApplicationEvent {

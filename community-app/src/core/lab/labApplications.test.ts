@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
+import { getAuditLog,
   addComment, applyState, buildViewer, createPost, getDecisionLog, getFeed, getMyApplication, getSpace,
   getSpaceMembers, joinSpace, listApplications, reviewApplication, submitApplication, toggleReaction,
 } from '@/core/api/mockApi';
@@ -83,7 +83,7 @@ describe('Lab application gate (data layer)', () => {
     expect(await labPostIds(theo)).toEqual(expect.arrayContaining(['p4', 'p8']));
     const app = await getMyApplication(theo);
     expect(app?.history.at(-1)).toMatchObject({ action: 'approved', actorId: 'm-joseph', note: 'Great fit for the challenges.' });
-    expect((await reviewApplication(admin, 'app-theo', 'decline')).ok).toBe(false);
+    expect((await reviewApplication(admin, 'app-theo', 'approve')).ok).toBe(false); // already approved
     const log = await getDecisionLog(admin);
     expect(log?.[0]).toMatchObject({ applicationId: 'app-theo', action: 'approved' });
   });
@@ -114,6 +114,25 @@ describe('Lab application gate (data layer)', () => {
     expect(june.spaceIds).not.toContain(LAB_SPACE_ID);
     expect(applyState(june)).toBe('declined-final');
     expect((await submitApplication(june, goodAnswers())).ok).toBe(false);
+  });
+
+  it('lets the super-admin change a decision later, granting or removing access only by that action (Joey, 2026-11-12)', async () => {
+    const admin = buildViewer('m-joseph');
+    await reviewApplication(admin, 'app-june', 'decline', 'Not this round.');
+    expect((await reviewApplication(admin, 'app-june', 'request_info', 'More?')).ok).toBe(false);
+    expect((await reviewApplication(buildViewer('m-sam'), 'app-june', 'approve')).ok).toBe(false); // moderators can't
+    const reopened = await reviewApplication(admin, 'app-june', 'reopen');
+    expect(reopened.ok && reopened.value.status).toBe('pending');
+    expect(buildViewer('m-june').spaceIds).not.toContain(LAB_SPACE_ID); // pending is not access
+    await reviewApplication(admin, 'app-june', 'decline');
+    expect((await reviewApplication(admin, 'app-june', 'approve')).ok).toBe(true);
+    expect(buildViewer('m-june').spaceIds).toContain(LAB_SPACE_ID);
+    const declined = await reviewApplication(admin, 'app-june', 'decline');
+    expect(declined.ok).toBe(true);
+    expect(buildViewer('m-june').spaceIds).not.toContain(LAB_SPACE_ID);
+    if (declined.ok) expect(declined.value.history.map((h) => h.action).slice(-5)).toEqual(['declined', 'reopened', 'declined', 'approved', 'declined']);
+    const log = (await getAuditLog(admin))!.filter((r: { area: string }) => r.area === 'lab').map((r: { summary: string }) => r.summary);
+    expect(log).toContain('Moved a Lab application back to pending');
   });
 
   it('cannot apply twice while pending, or at all when signed out or already a member', async () => {

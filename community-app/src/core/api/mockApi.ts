@@ -663,7 +663,7 @@ export function listApplications(claimed: Viewer, status?: LabApplication['statu
   return delay(rows);
 }
 
-export type ReviewDecision = 'approve' | 'decline' | 'request_info';
+export type ReviewDecision = 'approve' | 'decline' | 'request_info' | 'reopen';
 
 /**
  * A super-admin's decision on one application. This is the only code path that grants
@@ -674,24 +674,35 @@ export function reviewApplication(claimed: Viewer, applicationId: string, decisi
   if (!viewer.member || !isSuperAdmin(viewer)) return delay({ ok: false, errors: ['Only the community super-admin can review Lab applications.'] });
   const app = applicationStore.byId(applicationId);
   if (!app) return delay({ ok: false, errors: ['Application not found.'] });
-  if (app.status === 'approved' || app.status === 'declined') return delay({ ok: false, errors: ['This application already has a decision.'] });
+  // A decision can change later (Joey, 2026-11-12): a declined application can be approved or moved
+  // back to pending; an approved one can be declined or moved back, which removes Lab access.
+  // Only this explicit super-admin action ever grants access.
+  const allowed: Record<LabApplication['status'], ReviewDecision[]> = {
+    pending: ['approve', 'decline', 'request_info'],
+    more_information_requested: ['approve', 'decline'],
+    declined: ['approve', 'reopen'],
+    approved: ['decline', 'reopen'],
+  };
+  if (!allowed[app.status].includes(decision)) {
+    return delay({ ok: false, errors: [decision === 'request_info' && app.status === 'more_information_requested' ? 'More information has already been requested.' : `This application is already ${app.status === 'more_information_requested' ? 'waiting for more information' : app.status}.`] });
+  }
   const text = normalizeRichText(note);
   if (richTextLength(text) > MAX_REVIEW_NOTE || text.length > MAX_REVIEW_NOTE * 3) return delay({ ok: false, errors: [`Keep the note under ${MAX_REVIEW_NOTE} characters.`] });
   if (decision === 'request_info' && !text) return delay({ ok: false, errors: ['Say what information you need, so the applicant knows what to add.'] });
-  if (decision === 'request_info' && app.status !== 'pending') return delay({ ok: false, errors: ['More information has already been requested.'] });
 
   const now = new Date().toISOString();
-  const status: LabApplication['status'] = decision === 'approve' ? 'approved' : decision === 'decline' ? 'declined' : 'more_information_requested';
-  const action: ApplicationAction = decision === 'approve' ? 'approved' : decision === 'decline' ? 'declined' : 'info_requested';
+  const status: LabApplication['status'] = decision === 'approve' ? 'approved' : decision === 'decline' ? 'declined' : decision === 'reopen' ? 'pending' : 'more_information_requested';
+  const action: ApplicationAction = decision === 'approve' ? 'approved' : decision === 'decline' ? 'declined' : decision === 'reopen' ? 'reopened' : 'info_requested';
   const updated: LabApplication = {
     ...app,
     status,
     updatedAt: now,
-    reviewerMessage: decision === 'approve' ? undefined : text || undefined,
+    reviewerMessage: decision === 'approve' || decision === 'reopen' ? undefined : text || undefined,
     history: [...app.history, { at: now, actorId: viewer.member.id, action, note: text || undefined }],
   };
   applicationStore.upsert(updated);
   if (decision === 'approve') membershipStore.grantFromApproval(app.memberId, seed.LAB_SPACE_ID);
+  else if (app.status === 'approved') membershipStore.remove(app.memberId, seed.LAB_SPACE_ID);
   return delay({ ok: true, value: updated });
 }
 
@@ -917,6 +928,7 @@ const applicationVerb: Record<ApplicationAction, string> = {
   info_requested: 'Asked for more information on a Lab application',
   approved: 'Approved a Lab application',
   declined: 'Declined a Lab application',
+  reopened: 'Moved a Lab application back to pending',
 };
 
 /** One audit log: settings changes plus every Lab application event, newest first. */

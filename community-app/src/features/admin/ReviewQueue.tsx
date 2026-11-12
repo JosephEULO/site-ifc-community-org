@@ -27,6 +27,7 @@ export const actionLabel: Record<ApplicationAction, string> = {
   info_requested: 'Asked for more information',
   approved: 'Approved, Lab access granted',
   declined: 'Declined',
+  reopened: 'Moved back to pending',
 };
 
 const decisionCopy: Record<ReviewDecision, { title: string; body: (name: string) => string; confirm: string; noteLabel: string; noteRequired: boolean; variant: 'lab' | 'secondary' | 'primary' }> = {
@@ -54,7 +55,22 @@ const decisionCopy: Record<ReviewDecision, { title: string; body: (name: string)
     noteRequired: false,
     variant: 'secondary',
   },
+  reopen: {
+    title: 'Move back to pending?',
+    body: (name) => `${name}'s application goes back into the pending list, where you can approve or decline it again.`,
+    confirm: 'Move back to pending',
+    noteLabel: 'Private note for the log (optional)',
+    noteRequired: false,
+    variant: 'secondary',
+  },
 };
+
+/** Changing a decision on someone who already has Lab access says so plainly. */
+function bodyFor(decision: ReviewDecision, status: LabApplication['status'], name: string): string {
+  if (status === 'approved' && decision === 'decline') return `${name} loses Lab access straight away and stays a full Collective member.`;
+  if (status === 'approved' && decision === 'reopen') return `${name} loses Lab access until you approve the application again.`;
+  return decisionCopy[decision].body(name);
+}
 
 function DecisionDialog({ row, decision, onClose }: { row: ApplicationWithMember; decision: ReviewDecision; onClose: () => void }) {
   const { viewer } = useViewer();
@@ -79,7 +95,7 @@ function DecisionDialog({ row, decision, onClose }: { row: ApplicationWithMember
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/70" />
         <Dialog.Content onEscapeKeyDown={keepEscapeInEditor} className="fixed left-1/2 top-1/2 z-50 w-[min(92vw,520px)] -translate-x-1/2 -translate-y-1/2 border border-line bg-surface p-6 text-text">
           <Dialog.Title className="font-display text-3xl">{copy.title}</Dialog.Title>
-          <Dialog.Description className="mt-2 text-sm text-muted">{copy.body(row.member.displayName)}</Dialog.Description>
+          <Dialog.Description className="mt-2 text-sm text-muted">{bodyFor(decision, row.application.status, row.member.displayName)}</Dialog.Description>
           <form
             className="mt-5 flex flex-col gap-4"
             onSubmit={(e) => {
@@ -144,6 +160,14 @@ function ApplicationCard({ row }: { row: ApplicationWithMember }) {
           {app.status === 'pending' && <Button type="button" variant="secondary" onClick={() => setDecision('request_info')} aria-label={`Ask ${member.displayName} for more information`}>Ask for more info</Button>}
           <Button type="button" variant="ghost" onClick={() => setDecision('decline')} aria-label={`Decline ${member.displayName}`}>Decline</Button>
           {app.status === 'more_information_requested' && <p className="w-full text-xs text-muted">Waiting for {member.displayName} to send more information. You can still decide now.</p>}
+        </div>
+      )}
+      {!open && (
+        <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
+          <span className="w-full text-xs text-muted">Change this decision:</span>
+          {app.status === 'declined' && <Button type="button" variant="lab" onClick={() => setDecision('approve')} aria-label={`Approve ${member.displayName}`}>Approve</Button>}
+          <Button type="button" variant="secondary" onClick={() => setDecision('reopen')} aria-label={`Move ${member.displayName} back to pending`}>Move back to pending</Button>
+          {app.status === 'approved' && <Button type="button" variant="ghost" onClick={() => setDecision('decline')} aria-label={`Decline ${member.displayName}`}>Decline</Button>}
         </div>
       )}
       {decision && <DecisionDialog row={row} decision={decision} onClose={() => setDecision(null)} />}
