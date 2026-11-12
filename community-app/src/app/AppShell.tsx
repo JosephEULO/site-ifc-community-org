@@ -10,6 +10,7 @@ import { BACKEND } from '@/core/api/backend';
 import { AccountMenu, SessionSync } from '@/features/account/SessionSync';
 import { AccountSwitcher } from './AccountSwitcher';
 import { ThemeController, useTheme } from '@/core/settings/useTheme';
+import { NotificationBell } from '@/features/notifications/NotificationBell';
 
 const SITE_NAME = 'Indie Film Collective';
 
@@ -146,6 +147,7 @@ export function AppShell() {
               {viewer.member && (
                 <Link to={`/members/${viewer.member.handle}`} className="label-caps hidden text-muted hover:text-tungsten md:inline">My profile</Link>
               )}
+              <NotificationBell />
               {BACKEND === 'mock' ? <AccountSwitcher /> : <AccountMenu />}
             </div>
           </header>

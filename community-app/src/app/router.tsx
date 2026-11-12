@@ -23,6 +23,10 @@ const OnboardingPage = lazy(() => import('@/features/onboarding/OnboardingPage')
 const EventsPage = lazy(() => import('@/features/events/EventsPage').then((m) => ({ default: m.EventsPage })));
 const ProjectsPage = lazy(() => import('@/features/projects/ProjectsPage').then((m) => ({ default: m.ProjectsPage })));
 const SettingsPage = lazy(() => import('@/features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const NotificationsPage = lazy(() => import('@/features/notifications/NotificationsPage').then((m) => ({ default: m.NotificationsPage })));
+const ModerationPage = lazy(() => import('@/features/moderation/ModerationPage').then((m) => ({ default: m.ModerationPage })));
+const InvitePage = lazy(() => import('@/features/spaces/InvitePage').then((m) => ({ default: m.InvitePage })));
+const PostPage = lazy(() => import('@/features/feed/PostPage').then((m) => ({ default: m.PostPage })));
 const AdminPage = lazy(() => import('@/features/admin/AdminPage').then((m) => ({ default: m.AdminPage })));
 
 export const routes: RouteObject[] = [
@@ -49,6 +53,10 @@ export const routes: RouteObject[] = [
       { path: 'talent', element: <ModuleGate id="talent" label="Talent Pool"><ComingSoon title="Talent Pool" body="Opt-in actor and crew profiles with availability and skill filters." /></ModuleGate> },
       { path: 'messages', element: <ModuleGate id="messages" label="Messages"><ComingSoon title="Messages" body="Direct messages with privacy controls and notifications." /></ModuleGate> },
       { path: 'settings', element: <SettingsPage /> },
+      { path: 'notifications', element: <NotificationsPage /> },
+      { path: 'moderation', element: <ModerationPage /> },
+      { path: 'invite/:token', element: <InvitePage /> },
+      { path: 'posts/:id', element: <PostPage /> },
       { path: 'admin', element: <AdminPage /> },
       { path: '*', element: <NotFound /> },
     ],

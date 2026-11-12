@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { Fragment, useMemo, type ReactNode } from 'react';
+import { createContext, Fragment, useContext, useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { getMemberByHandle } from '@/core/api';
 import { parseRichText, type BlockNode, type InlineNode, type Mark } from '@/core/richtext';
@@ -9,12 +9,22 @@ import { MediaEmbed } from './MediaEmbed';
  * Shows a rich text value. It builds React elements from the parsed tree (never HTML strings),
  * so nothing a member writes can run as code. Headings start one level below the page's own
  * so they never outrank it. "@handle" becomes a profile link when the member exists.
+ *
+ * `tagged`: on posts and comments, the handles actually tagged (milestone 3). Only those link; anyone
+ * who couldn't be tagged, or removed their tag, shows as plain text.
  */
-export function RichText({ text, className, size = 'md', embeds = true }: { text: string; className?: string; size?: 'sm' | 'md'; embeds?: boolean }) {
+export function RichText({ text, className, size = 'md', embeds = true, tagged }: { text: string; className?: string; size?: 'sm' | 'md'; embeds?: boolean; tagged?: string[] }) {
   const doc = useMemo(() => parseRichText(text), [text]);
+  const tags = useMemo(() => (tagged ? new Set(tagged.map((h) => h.toLowerCase())) : undefined), [tagged]);
   if (!doc.content.length) return null;
-  return <div className={clsx('rich-text', size === 'sm' ? 'rich-text-sm' : 'rich-text-md', className)}>{doc.content.map((b, i) => <Block key={i} block={b} embeds={embeds} />)}</div>;
+  return (
+    <TagContext.Provider value={tags}>
+      <div className={clsx('rich-text', size === 'sm' ? 'rich-text-sm' : 'rich-text-md', className)}>{doc.content.map((b, i) => <Block key={i} block={b} embeds={embeds} />)}</div>
+    </TagContext.Provider>
+  );
 }
+
+const TagContext = createContext<Set<string> | undefined>(undefined);
 
 function Block({ block, embeds }: { block: BlockNode; embeds: boolean }): ReactNode {
   switch (block.type) {
@@ -55,6 +65,8 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
 }
 
 function Mention({ handle }: { handle: string }) {
+  const tags = useContext(TagContext);
+  if (tags) return tags.has(handle) ? <Link to={`/members/${handle}`} className="mention">@{handle}</Link> : <>@{handle}</>;
   const member = getMemberByHandle(handle);
   if (!member) return <>@{handle}</>;
   return <Link to={`/members/${member.handle}`} className="mention" title={member.displayName}>@{member.handle}</Link>;

@@ -6,8 +6,9 @@
 import type { Viewer } from '../types';
 import { canAccessAdmin } from '../permissions';
 import { adminStore, type CommunityModuleId } from '../api/adminStore';
+import { canReviewReports } from '../api/mockApi';
 
-export type IconName = 'home' | 'spaces' | 'lounge' | 'lab' | 'members' | 'projects' | 'events' | 'talent' | 'messages' | 'admin';
+export type IconName = 'home' | 'spaces' | 'lounge' | 'lab' | 'members' | 'projects' | 'events' | 'talent' | 'messages' | 'moderation' | 'admin';
 
 export interface FeatureModule {
   id: string;
@@ -34,6 +35,8 @@ export const featureModules: FeatureModule[] = [
   { id: 'events', switchId: 'events', label: 'Events', path: '/events', icon: 'events', enabled: true, status: 'live-demo' },
   { id: 'talent', switchId: 'talent', label: 'Talent Pool', path: '/talent', icon: 'talent', enabled: true, status: 'coming-soon' },
   { id: 'messages', switchId: 'messages', label: 'Messages', path: '/messages', icon: 'messages', enabled: true, status: 'coming-soon' },
+  // Community moderators, Space moderators and Super Admins (milestone 3).
+  { id: 'moderation', label: 'Moderation', path: '/moderation', icon: 'moderation', enabled: true, status: 'live-demo', visibleTo: canReviewReports },
   { id: 'admin', label: 'Admin', path: '/admin', icon: 'admin', enabled: true, status: 'live-demo', visibleTo: canAccessAdmin },
 ];
 

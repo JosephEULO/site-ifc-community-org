@@ -20,7 +20,7 @@ import StarterKit from '@tiptap/starter-kit';
 import clsx from 'clsx';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { suggestMentions } from '@/core/api';
+import { findMentionCandidates } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { embedFromUrl, safeHref, SUPPORTED_EMBED_SITES } from '@/core/richtext';
 import type { Member } from '@/core/types';
@@ -130,7 +130,7 @@ export default function RichTextEditor(props: RichTextFieldProps) {
         suggestion: {
           char: '@',
           allowSpaces: false,
-          items: ({ query }) => suggestMentions(viewerRef.current, query),
+          items: ({ query }) => findMentionCandidates(viewerRef.current, query),
           render: () => ({
             onStart: (p) => {
               dismissed.current = false;

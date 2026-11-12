@@ -42,7 +42,7 @@ export interface SpaceRow {
   space_members?: { count: number }[];
 }
 export interface MentionRow { profile_id: string; comment_id: string | null; removed_at: string | null; profile?: { handle: string } | null }
-export interface CommentRow { id: string; author_id: string; body: string; created_at: string; edited_at: string | null; hidden_at: string | null }
+export interface CommentRow { id: string; author_id: string; body: string; created_at: string; edited_at: string | null; hidden_at: string | null; author?: ProfileCardRow | null }
 export interface PostRow {
   id: string; author_id: string; space_id: string | null; visibility: 'public' | 'members' | 'space'; body: string;
   media: Post['media'] | null; pinned: boolean; hidden_at: string | null; edited_at: string | null; created_at: string;
@@ -93,7 +93,7 @@ export function toTags(rows: MentionRow[] | undefined): PostTag[] {
 }
 
 export function toComment(r: CommentRow): Comment {
-  return { id: r.id, authorId: r.author_id, body: r.body, createdAt: r.created_at, editedAt: r.edited_at ?? undefined, hiddenAt: r.hidden_at ?? undefined };
+  return { id: r.id, authorId: r.author_id, body: r.body, createdAt: r.created_at, editedAt: r.edited_at ?? undefined, hiddenAt: r.hidden_at ?? undefined, ...(r.author ? { author: toMember(r.author) } : {}) };
 }
 
 export function toPost(r: PostRow): Post {
@@ -135,7 +135,7 @@ const fail = <T>(error: PostgrestError | null | string): WriteResult<T> =>
 // visitor may read of a members-only profile (20261112100800_profile_visibility.sql).
 const AUTHOR_CARD = 'id, handle, display_name, avatar, platform_role, profile_roles(*)';
 const SPACE_SELECT = '*, space_moderators(profile_id), space_modules(module_id, enabled)';
-const POST_SELECT = `*, author:profiles!posts_author_id_fkey(${AUTHOR_CARD}), space:spaces(${SPACE_SELECT}), comments(*), reactions(profile_id, kind), mentions(profile_id, comment_id, removed_at, profile:profiles!mentions_profile_id_fkey(handle))`;
+const POST_SELECT = `*, author:profiles!posts_author_id_fkey(${AUTHOR_CARD}), space:spaces(${SPACE_SELECT}), comments(*, author:profiles!comments_author_id_fkey(${AUTHOR_CARD})), reactions(profile_id, kind), mentions(profile_id, comment_id, removed_at, profile:profiles!mentions_profile_id_fkey(handle))`;
 
 async function loadPost(id: string): Promise<WriteResult<Post>> {
   const { data, error } = await supabase().from('posts').select(POST_SELECT).eq('id', id).single<PostRow>();
@@ -178,7 +178,7 @@ export const addComment: typeof Mock.addComment = async (_claimed, postId, body)
   if (richTextLength(text) > MAX_COMMENT_CHARS) return fail(`Comments can be up to ${MAX_COMMENT_CHARS} characters.`);
   const { data: auth } = await supabase().auth.getUser();
   if (!auth.user) return fail('Join the Collective to comment.');
-  const { data, error } = await supabase().from('comments').insert({ post_id: postId, author_id: auth.user.id, body: text }).select('*').single<CommentRow>();
+  const { data, error } = await supabase().from('comments').insert({ post_id: postId, author_id: auth.user.id, body: text }).select(`*, author:profiles!comments_author_id_fkey(${AUTHOR_CARD})`).single<CommentRow>();
   return error || !data ? fail(error) : { ok: true, value: toComment(data) };
 };
 

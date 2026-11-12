@@ -170,6 +170,8 @@ export type ReactionKey = 'applause' | 'insight' | 'heart';
 export interface Comment {
   id: string;
   authorId: string;
+  /** The author's card, when the backend sends it with the comment (live backend). */
+  author?: Member;
   body: string;
   createdAt: string;
   /** When the text was last changed. */
@@ -258,7 +260,7 @@ export type InviteStatus = 'active' | 'expired' | 'used_up' | 'revoked';
 /** What an invite link leads to, before accepting it. The Space is named only while the link works. */
 export type InvitePreview =
   | { status: 'active'; space: Pick<Space, 'id' | 'slug' | 'name' | 'tagline' | 'visibility'>; alreadyMember: boolean }
-  | { status: InviteStatus | 'invalid' };
+  | { status: Exclude<InviteStatus, 'active'> | 'invalid' };
 
 /** One reported post or comment in the moderation queue, with every open report on it. */
 export interface ModerationItem {

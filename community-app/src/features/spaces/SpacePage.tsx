@@ -4,7 +4,8 @@ import clsx from 'clsx';
 import { useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import { getRole } from '@/core/taxonomy';
-import { getMemberById, getSpace, getSpaceEvents, getSpaceMembers, isModuleOn, isSpaceModuleOn, setSpaceBannerShade, setSpacePicture, DEFAULT_BANNER_SHADE, spaceMemberCount, spaceIcon } from '@/core/api';
+import { canManageInvites, getMemberById, getSpace, getSpaceEvents, getSpaceMembers, isModuleOn, setSpaceBannerShade, setSpacePicture, DEFAULT_BANNER_SHADE, spaceMemberCount, spaceIcon, spaceModuleOn } from '@/core/api';
+import { SpaceInvitesPanel } from './SpaceInvites';
 import { canEditSpacePictures } from '@/core/permissions';
 import { PictureEditButton } from '../media/PictureEditor';
 import { HeroBanner } from '../hero/HeroBanner';
@@ -20,7 +21,7 @@ import { SharePrompt } from '../media/SharePrompt';
 import { JoinButton } from './JoinButton';
 import { visibilityLabel, visibilityExplainer } from './SpacesPage';
 
-const allTabs = ['Activity', 'About', 'Members', 'Events'] as const;
+const allTabs = ['Activity', 'About', 'Members', 'Events', 'Invites'] as const;
 type Tab = (typeof allTabs)[number];
 
 export function SpacePage() {
@@ -53,12 +54,14 @@ export function SpacePage() {
 
   const { space, canParticipate, posts } = data;
   const vis = visibilityLabel[space.visibility];
-  const activityOn = isSpaceModuleOn(space.id, 'activity');
+  const activityOn = spaceModuleOn(space, 'activity');
   const canSeePosts = activityOn && (canParticipate || space.visibility === 'public' || viewer.spaceIds.includes(space.id));
   // Tabs the super-admin switched off disappear (their data is kept).
   const tabs = allTabs.filter((t) =>
-    t === 'Members' ? isSpaceModuleOn(space.id, 'members_list') || isSuperAdmin(viewer)
-    : t === 'Events' ? isModuleOn('events') && isSpaceModuleOn(space.id, 'events')
+    t === 'Members' ? spaceModuleOn(space, 'members_list') || isSuperAdmin(viewer)
+    : t === 'Events' ? isModuleOn('events') && spaceModuleOn(space, 'events')
+    // Invite links: the Space's moderators and Super Admins (plan, section 2b).
+    : t === 'Invites' ? canManageInvites(viewer, space)
     : true);
   const current: Tab = tabs.includes(tab) ? tab : 'Activity';
   const canEditPictures = canEditSpacePictures(viewer, space);
@@ -185,6 +188,8 @@ export function SpacePage() {
             <EmptyState title="Member list is private">Only members of this Space can see who else is here.</EmptyState>
           )
         )}
+
+        {current === 'Invites' && <SpaceInvitesPanel space={space} />}
 
         {current === 'Events' && (
           events && events.length > 0 ? (

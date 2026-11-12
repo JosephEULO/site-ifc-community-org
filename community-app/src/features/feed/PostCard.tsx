@@ -4,9 +4,9 @@ import clsx from 'clsx';
 import { AnimatePresence, m } from 'motion/react';
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
-import { addComment, canEditWriting, removePostVideo, restorePostVideo, editComment, editPost, getMemberById, setCommentHidden, setPostHidden, setPostPinned, visibleComments, hasReacted, reactionCount, toggleReaction, type FeedItem } from '@/core/api';
+import { addComment, canEditWriting, removePostVideo, restorePostVideo, editComment, editPost, getMemberById, isTaggedIn, removeMyTag, setCommentHidden, setPostHidden, setPostPinned, taggedHandles, visibleComments, hasReacted, reactionCount, toggleReaction, type FeedItem } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
-import { canModerate } from '@/core/permissions';
+import { canModerate, canModerateInSpace } from '@/core/permissions';
 import { timeAgo } from '@/core/format';
 import { MAX_COMMENT_CHARS, MAX_POST_CHARS } from '@/core/profile/postSchema';
 import type { Comment, Post, ReactionKey } from '@/core/types';
@@ -15,6 +15,7 @@ import { PostMediaView } from './PostMedia';
 import { DeleteVideoDialog, ReplaceVideoDialog } from './VideoDialogs';
 import { RichText, RichTextField } from '@/features/richtext';
 import { richTextLength } from '@/core/richtext';
+import { ReportDialog } from '@/features/moderation/ReportDialog';
 
 const reactionMeta: Record<ReactionKey, { label: string; icon: 'applause' | 'insight' | 'heart' }> = {
   applause: { label: 'Applause', icon: 'applause' },
@@ -79,13 +80,13 @@ function WritingMenu({ label, items }: { label: string; items: { key: string; la
   );
 }
 
-export function PostCard({ item, spaceSlug }: { item: FeedItem; spaceSlug?: string }) {
+export function PostCard({ item, spaceSlug, openComments = false }: { item: FeedItem; spaceSlug?: string; openComments?: boolean }) {
   const { author, space } = item;
   const { viewer } = useViewer();
   const queryClient = useQueryClient();
   // Local copy so reactions and comments update instantly; the mock API is the source of truth.
   const [post, setPost] = useState<Post>(item.post);
-  const [showComments, setShowComments] = useState(false);
+  const [showComments, setShowComments] = useState(openComments);
   const [draft, setDraft] = useState('');
   const [commentError, setCommentError] = useState<string | null>(null);
   const commentId = useId();
@@ -100,7 +101,16 @@ export function PostCard({ item, spaceSlug }: { item: FeedItem; spaceSlug?: stri
     return null;
   };
   const moderator = canModerate(viewer);
+  // A Space's own moderators hide and restore posts and comments there (Joey, option B).
+  const canHide = canModerateInSpace(viewer, space);
   const [modError, setModError] = useState<string | null>(null);
+  const [reporting, setReporting] = useState<null | { commentId?: string; authorName: string }>(null);
+  const untag = async (commentId?: string) => {
+    const result = await removeMyTag(viewer, post.id, commentId);
+    if (!result.ok) return setModError(result.errors[0] ?? 'Something went wrong.');
+    setModError(null);
+    setPost(result.value);
+  };
   const moderate = async (run: () => Promise<{ ok: true; value: Post } | { ok: false; errors: string[] }>) => {
     const result = await run();
     if (!result.ok) return setModError(result.errors[0] ?? 'Something went wrong.');
@@ -121,12 +131,14 @@ export function PostCard({ item, spaceSlug }: { item: FeedItem; spaceSlug?: stri
   const postMenu = [
     ...(canEditWriting(viewer, post.authorId) ? [{ key: 'edit', label: 'Edit post', run: () => setEditing('post') }] : []),
     ...(moderator && !post.hiddenAt ? [{ key: 'pin', label: post.pinned ? 'Unpin' : 'Pin to top', run: () => moderate(() => setPostPinned(viewer, post.id, !post.pinned)) }] : []),
-    ...(moderator ? [{ key: 'hide', label: post.hiddenAt ? 'Restore post' : 'Hide post', danger: !post.hiddenAt, run: () => moderate(() => setPostHidden(viewer, post.id, !post.hiddenAt)) }] : []),
+    ...(canHide ? [{ key: 'hide', label: post.hiddenAt ? 'Restore post' : 'Hide post', danger: !post.hiddenAt, run: () => moderate(() => setPostHidden(viewer, post.id, !post.hiddenAt)) }] : []),
     // Videos (Joey, 2026-11-12): replace, take down for now, or delete for good.
     ...(moderator && (hasVideo || hasRemovedVideo) ? [{ key: 'video-replace', label: 'Replace video', run: () => setVideoDialog('replace') }] : []),
     ...(moderator && hasVideo ? [{ key: 'video-remove', label: 'Remove video', run: () => moderate(() => removePostVideo(viewer, post.id)) }] : []),
     ...(moderator && hasRemovedVideo ? [{ key: 'video-restore', label: 'Put video back', run: () => moderate(() => restorePostVideo(viewer, post.id)) }] : []),
     ...(moderator && (hasVideo || hasRemovedVideo) ? [{ key: 'video-delete', label: 'Delete video', danger: true, run: () => setVideoDialog('delete') }] : []),
+    ...(isTaggedIn(viewer, post) ? [{ key: 'untag', label: 'Remove my tag', run: () => void untag() }] : []),
+    ...(me && me !== post.authorId ? [{ key: 'report', label: 'Report post', run: () => setReporting({ authorName: author.displayName }) }] : []),
   ];
   const comments = visibleComments(viewer, post);
   const saveComment = (c: Comment) => async (body: string) => {
@@ -175,13 +187,14 @@ export function PostCard({ item, spaceSlug }: { item: FeedItem; spaceSlug?: stri
 
       {editing === 'post'
         ? <EditWriting label="Edit post" initial={post.body} allowEmpty={Boolean(post.media)} maxLength={MAX_POST_CHARS} variant="full" size="md" onSave={savePost} onCancel={() => setEditing(null)} />
-        : post.body && <RichText text={post.body} className="mt-4 text-text/95" />}
+        : post.body && <RichText text={post.body} tagged={taggedHandles(post)} className="mt-4 text-text/95" />}
       {post.media && <PostMediaView media={post.media} />}
       {moderator && hasRemovedVideo && <p className="mt-4 border border-dashed border-line px-3 py-2 text-xs text-muted">Video removed from members' view. Use the post's menu to put it back or delete it.</p>}
       {!post.body && !post.media && !hasRemovedVideo && post.mediaDeletedAt && <p className="mt-4 text-sm text-muted">This video was removed.</p>}
       {!moderator && !post.body && !post.media && !post.mediaDeletedAt && <p className="mt-4 text-sm text-muted">This video was removed.</p>}
       {videoDialog === 'replace' && <ReplaceVideoDialog post={post} authorName={author.displayName} onDone={videoDone} onClose={() => setVideoDialog(null)} />}
       {videoDialog === 'delete' && <DeleteVideoDialog post={post} authorName={author.displayName} onDone={videoDone} onClose={() => setVideoDialog(null)} />}
+      {reporting && <ReportDialog postId={post.id} commentId={reporting.commentId} authorName={reporting.authorName} onClose={() => setReporting(null)} />}
 
       <footer className="mt-4 flex flex-wrap items-center gap-1 border-t border-line pt-3">
         {(Object.keys(reactionMeta) as ReactionKey[]).map((key) => {
@@ -223,7 +236,7 @@ export function PostCard({ item, spaceSlug }: { item: FeedItem; spaceSlug?: stri
             <ul className="flex flex-col gap-3 pt-3">
               {comments.length === 0 && <li className="text-sm text-muted">No comments yet. Start the conversation.</li>}
               {comments.map((c) => {
-                const who = getMemberById(c.authorId);
+                const who = c.author ?? getMemberById(c.authorId);
                 return (
                   <li key={c.id} className="flex gap-3">
                     {who && <Avatar member={who} size="sm" />}
@@ -234,7 +247,9 @@ export function PostCard({ item, spaceSlug }: { item: FeedItem; spaceSlug?: stri
                           <span className="ml-auto pl-2 font-normal">
                             <WritingMenu label={`Options for ${who?.displayName ?? 'this member'}'s comment`} items={[
                               ...(canEditWriting(viewer, c.authorId) ? [{ key: 'edit', label: 'Edit comment', run: () => setEditing(c.id) }] : []),
-                              ...(moderator ? [{ key: 'hide', label: c.hiddenAt ? 'Restore comment' : 'Hide comment', danger: !c.hiddenAt, run: () => void hideComment(c, !c.hiddenAt) }] : []),
+                              ...(canHide ? [{ key: 'hide', label: c.hiddenAt ? 'Restore comment' : 'Hide comment', danger: !c.hiddenAt, run: () => void hideComment(c, !c.hiddenAt) }] : []),
+                              ...(isTaggedIn(viewer, post, c.id) ? [{ key: 'untag', label: 'Remove my tag', run: () => void untag(c.id) }] : []),
+                              ...(me && me !== c.authorId ? [{ key: 'report', label: 'Report comment', run: () => setReporting({ commentId: c.id, authorName: who?.displayName ?? 'this member' }) }] : []),
                             ]} />
                           </span>
                         )}
@@ -243,7 +258,7 @@ export function PostCard({ item, spaceSlug }: { item: FeedItem; spaceSlug?: stri
                       {c.hiddenAt && <p className="mt-1 text-[11px] text-muted">Hidden from members.</p>}
                       {editing === c.id
                         ? <EditWriting label="Edit comment" initial={c.body} maxLength={MAX_COMMENT_CHARS} variant="compact" size="sm" onSave={saveComment(c)} onCancel={() => setEditing(null)} />
-                        : <RichText text={c.body} size="sm" className="mt-0.5 text-text/90" />}
+                        : <RichText text={c.body} size="sm" tagged={taggedHandles(post, c.id)} className="mt-0.5 text-text/90" />}
                     </div>
                   </li>
                 );
