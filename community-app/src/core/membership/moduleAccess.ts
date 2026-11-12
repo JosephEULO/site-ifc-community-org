@@ -1,7 +1,7 @@
 /**
  * Which membership tiers can use each community module (Joey, 2026-11-11: "assign the community
- * modules to tiers"). The super-admin sets it in Admin, Modules; these defaults follow the tier
- * table in the Phase 2 plan. Members below a module's tier see a locked page with an upgrade
+ * modules to tiers"). The super-admin sets it in Admin, Modules. The defaults below are the
+ * starting settings Joey approved on 2026-11-12 (Phase 2 plan, section 2i). Members below a module's tier see a locked page with an upgrade
  * prompt, or, if the super-admin allows it, can look around without taking part.
  * Indie Film Lab is never tier-controlled: Lab access always needs an approved application.
  */
@@ -25,6 +25,15 @@ export const DEFAULT_ACCESS: Record<TieredModuleId, AccessRule> = {
   projects: { kind: 'min', tier: 'storyteller', below: 'view' },
   talent: { kind: 'min', tier: 'talent', below: 'view' },
   messages: { kind: 'min', tier: 'community', below: 'locked' },
+};
+
+/**
+ * Second-level actions inside a module that need a higher tier than using it (approved 2026-11-12).
+ * The module's own server rules check these; the prototype shows them in Admin, Modules.
+ */
+export const ACTION_TIERS: Partial<Record<TieredModuleId, { action: string; tier: TierId }[]>> = {
+  projects: [{ action: 'Posting projects and casting calls', tier: 'filmmaker' }],
+  talent: [{ action: 'A Talent Pool listing', tier: 'talent' }, { action: 'Searching the Talent Pool', tier: 'filmmaker' }],
 };
 
 export function isTieredModule(id: string): id is TieredModuleId {

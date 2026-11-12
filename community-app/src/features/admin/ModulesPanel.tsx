@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { getAdminSettings, getModuleAccessRule, setCommunityModule, setModuleAccess, setSpaceModule } from '@/core/api/mockApi';
-import { describeRule, isTieredModule, type AccessRule, type TieredModuleId } from '@/core/membership/moduleAccess';
+import { ACTION_TIERS, describeRule, isTieredModule, type AccessRule, type TieredModuleId } from '@/core/membership/moduleAccess';
 import { TIERS } from '@/core/membership/tiers';
 import type { CommunityModuleId, SpaceModuleId } from '@/core/api/adminStore';
 import { useSession } from '@/core/auth/session';
@@ -116,6 +116,9 @@ function AccessControl({ id, label }: { id: TieredModuleId; label: string }) {
         </div>
       )}
       <p className="mt-2 text-xs text-muted">Now: {describeRule(saved)}{saved.below === 'view' ? '; others can look' : '; others see it locked'}.</p>
+      {ACTION_TIERS[id]?.map((a) => (
+        <p key={a.action} className="text-xs text-muted">{a.action}: {TIERS.find((t) => t.id === a.tier)?.name} and up.</p>
+      ))}
       {save.errors.length > 0 && <p role="alert" className="mt-1 text-xs text-danger">{save.errors[0]}</p>}
     </fieldset>
   );
