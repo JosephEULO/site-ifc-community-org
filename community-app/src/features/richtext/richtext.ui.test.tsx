@@ -41,6 +41,9 @@ describe('rich text editor', () => {
     const options = within(list).getAllByRole('option');
     expect(options[0]).toHaveTextContent('Rosa Delgado');
     expect(options[0]).toHaveTextContent('@rosa-delgado');
+    // It floats outside the editor box, so no container can clip it, and shows the person's roles.
+    expect(el.closest('.rich-editor')!.contains(list)).toBe(false);
+    expect(within(options[0]!).getByText('Editor')).toBeInTheDocument();
     expect(el).toHaveAttribute('aria-activedescendant', options[0]!.id);
     expect(await within(dialog).findByText(/1 person found/)).toBeInTheDocument();
     fireEvent.keyDown(el, { key: 'Enter' });

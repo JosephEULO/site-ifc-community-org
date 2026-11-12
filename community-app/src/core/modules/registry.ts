@@ -26,9 +26,9 @@ export interface FeatureModule {
 export const featureModules: FeatureModule[] = [
   { id: 'feed', label: 'Home', path: '/', icon: 'home', enabled: true, mobileTab: true, status: 'live-demo' },
   { id: 'spaces', label: 'Spaces', path: '/spaces', icon: 'spaces', enabled: true, mobileTab: true, status: 'live-demo' },
-  // The community's open Space, pinned to the menu above The Lab (Joey, 2026-11-11).
-  { id: 'lounge', label: 'The Lounge', path: '/spaces/lounge', icon: 'lounge', enabled: true, status: 'live-demo' },
-  { id: 'lab', label: 'The Lab', path: '/lab', icon: 'lab', enabled: true, mobileTab: true, status: 'live-demo' },
+  // The community's open Space, pinned to the menu above Indie Film Lab (Joey, 2026-11-11).
+  { id: 'lounge', label: 'Lounge', path: '/spaces/lounge', icon: 'lounge', enabled: true, status: 'live-demo' },
+  { id: 'lab', label: 'Indie Film Lab', path: '/lab', icon: 'lab', enabled: true, mobileTab: true, status: 'live-demo' },
   { id: 'members', switchId: 'members', label: 'Members', path: '/members', icon: 'members', enabled: true, mobileTab: true, status: 'live-demo' },
   { id: 'projects', switchId: 'projects', label: 'Projects', path: '/projects', icon: 'projects', enabled: true, status: 'live-demo' },
   { id: 'events', switchId: 'events', label: 'Events', path: '/events', icon: 'events', enabled: true, status: 'live-demo' },
@@ -37,7 +37,7 @@ export const featureModules: FeatureModule[] = [
   { id: 'admin', label: 'Admin', path: '/admin', icon: 'admin', enabled: true, status: 'live-demo', visibleTo: canAccessAdmin },
 ];
 
-/** The menu item for a page: the one whose address matches it most closely, so The Lounge isn't also marked as Spaces. */
+/** The menu item for a page: the one whose address matches it most closely, so the Lounge isn't also marked as Spaces. */
 export function activeModuleId(pathname: string, modules: FeatureModule[]): string | undefined {
   const matches = modules.filter((m) => (m.path === '/' ? pathname === '/' : pathname === m.path || pathname.startsWith(`${m.path}/`)));
   return matches.sort((a, b) => b.path.length - a.path.length)[0]?.id;

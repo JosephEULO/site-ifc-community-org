@@ -31,7 +31,7 @@ export function JoinButton({ space, compact = false }: { space: Space; compact?:
       control = space.visibility === 'application'
         ? <span className="label-caps inline-flex items-center gap-2 text-tungsten"><Icon name="admin" className="size-4" />Lab member</span>
         : isDefaultSpace(space)
-        ? <span className="label-caps inline-flex items-center gap-2 text-tungsten" title="Everyone in the Collective is part of The Lounge."><Icon name="users" className="size-4" />Member</span>
+        ? <span className="label-caps inline-flex items-center gap-2 text-tungsten" title="Everyone in the Collective is part of the Lounge."><Icon name="users" className="size-4" />Member</span>
         : <Button type="button" variant="secondary" className={pad} disabled={mutation.isPending} onClick={() => mutation.mutate()} aria-label={`Leave ${space.name}`}>Joined · Leave</Button>;
       break;
     case 'can-join':

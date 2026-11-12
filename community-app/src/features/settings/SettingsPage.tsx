@@ -80,7 +80,7 @@ function MembershipSection({ memberId }: { memberId: string }) {
       <ul className="grid gap-1.5 text-sm sm:grid-cols-2" aria-label="Included in your tier">
         {included.map((item) => <li key={item} className="flex items-center gap-2"><span aria-hidden className="size-1.5 rounded-full bg-tungsten" />{item}</li>)}
       </ul>
-      <p className="text-xs text-muted">The Lab is separate from every tier: Lab access always needs Joseph's approval. Tier changes are handled by billing or by an admin.</p>
+      <p className="text-xs text-muted">Indie Film Lab is separate from every tier: Lab access always needs Joseph's approval. Tier changes are handled by billing or by an admin.</p>
     </Section>
   );
 }

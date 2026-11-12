@@ -162,7 +162,7 @@ export const members: Member[] = baseMembers.map((m) => ({ ...m, portfolio: port
 export const spaces: Space[] = [
   {
     // Was "The Collective Commons" (renamed by Joey, 2026-11-11). Same id, so its members, posts and settings carry over.
-    id: 'space-collective', slug: 'lounge', moderatorIds: ['m-sam'], name: 'The Lounge', visibility: 'public', accent: 'tungsten',
+    id: 'space-collective', slug: 'lounge', moderatorIds: ['m-sam'], name: 'Lounge', visibility: 'public', accent: 'tungsten',
     tagline: 'Introductions, wins and open conversation.',
     description: 'The front porch of the community. Say hello, share what you are working on and celebrate each other.',
     cover: still('#e8a24a', '#3a1e08', 'Warm practical lights over a crowd'), memberCount: 16204,

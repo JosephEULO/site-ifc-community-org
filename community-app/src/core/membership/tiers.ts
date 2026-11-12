@@ -1,6 +1,6 @@
 /**
  * Membership tiers (Joey, 2026-11-11). Each tier includes everything in the tiers below it.
- * The Lab is separate from every tier: Lab access always needs Joseph's approval.
+ * Indie Film Lab is separate from every tier: Lab access always needs Joseph's approval.
  * Prototype only: tiers are shown, not charged. Stripe and hand-assigned tiers arrive in Phase 2.
  */
 export interface Tier {
@@ -11,7 +11,7 @@ export interface Tier {
 }
 
 export const TIERS: Tier[] = [
-  { id: 'community', name: 'Community Member', price: 'Free forever', unlocks: ['Profile', 'The Lounge', 'Open groups', 'Events', 'Member directory'] },
+  { id: 'community', name: 'Community Member', price: 'Free forever', unlocks: ['Profile', 'Lounge', 'Open groups', 'Events', 'Member directory'] },
   { id: 'storyteller', name: 'Aspiring Storyteller', price: '$9.99/mo', unlocks: ['Member resources', 'Workshop discounts', 'Monthly challenges'] },
   { id: 'talent', name: 'Talent', price: '$19.99/mo', unlocks: ['A Talent Pool listing', 'Applying to casting calls'] },
   { id: 'filmmaker', name: 'Filmmaker', price: '$29.99/mo', unlocks: ['Posting casting calls and projects', 'Searching the Talent Pool', 'Rough Cuts submissions'] },

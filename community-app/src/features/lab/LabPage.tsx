@@ -29,7 +29,7 @@ function StatusPanel({ status, signedIn }: { status: ApplicationStatus; signedIn
   if (!signedIn) {
     return (
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <ButtonLink to="/lab/apply" variant="lab">Apply to Join The Lab</ButtonLink>
+        <ButtonLink to="/lab/apply" variant="lab">Apply to Join Indie Film Lab</ButtonLink>
         <p className="text-sm text-text/70">Free Collective membership comes first, then your Lab application.</p>
       </div>
     );
@@ -61,7 +61,7 @@ function StatusPanel({ status, signedIn }: { status: ApplicationStatus; signedIn
         </div>
       );
     case 'not_applied':
-      return <ButtonLink to="/lab/apply" variant="lab" className="self-start">Apply to Join The Lab</ButtonLink>;
+      return <ButtonLink to="/lab/apply" variant="lab" className="self-start">Apply to Join Indie Film Lab</ButtonLink>;
   }
 }
 
@@ -125,7 +125,7 @@ export function LabPage() {
           <h2 id="how" className="font-display text-3xl">How joining works</h2>
           <ol className="mt-5 flex flex-col gap-4">
             {[
-              ['Apply', 'Tell us about your work and what you want from The Lab.'],
+              ['Apply', 'Tell us about your work and what you want from Indie Film Lab.'],
               ['Personal review', 'Joseph reads every application himself. Applying never grants access on its own.'],
               ['Decision', 'You will be approved, asked for more information, or declined, and told either way.'],
             ].map(([title, body], i) => (

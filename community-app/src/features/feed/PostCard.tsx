@@ -84,7 +84,7 @@ export function PostCard({ item, spaceSlug }: { item: FeedItem; spaceSlug?: stri
               disabled={!me || react.isPending}
               title={me ? reactionMeta[key].label : 'Join to react'}
               onClick={() => react.mutate(key)}
-              className={clsx('inline-flex items-center gap-1.5 px-3 py-1.5 text-sm transition disabled:cursor-default', active ? 'bg-tungsten-soft text-tungsten' : 'text-muted enabled:hover:bg-surface-2 enabled:hover:text-text')}
+              className={clsx('inline-flex items-center gap-1.5 px-3 py-1.5 text-sm transition disabled:cursor-default', active ? 'font-semibold text-tungsten enabled:hover:bg-surface-2' : 'text-muted enabled:hover:bg-surface-2 enabled:hover:text-text')}
             >
               <Icon name={reactionMeta[key].icon} className="size-4" />
               <span className="tabular-nums">{reactionCount(post, key)}</span>

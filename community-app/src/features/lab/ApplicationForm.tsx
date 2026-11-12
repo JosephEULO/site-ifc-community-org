@@ -79,7 +79,7 @@ function Question({ q, answers, set, error, showErrors }: {
   }
 }
 
-/** The Lab application form. Validation matches the mock API, which checks everything again. */
+/** The Indie Film Lab application form. Validation matches the mock API, which checks everything again. */
 export function ApplicationForm({ initial, submitLabel, pending, serverErrors, onSubmit }: {
   initial?: LabAnswers;
   submitLabel: string;

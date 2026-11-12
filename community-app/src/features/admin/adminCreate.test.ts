@@ -22,7 +22,7 @@ describe('super-admin creates Spaces', () => {
 
   it('is super-admin only and validated', async () => {
     expect((await createSpace(maya, { name: 'Mine', tagline: 'Just mine here', description: 'Long enough text.', visibility: 'public', moderatorIds: [], modules: {} })).ok).toBe(false);
-    const bad = await createSpace(admin, { name: 'The Lounge', tagline: 'x', description: 'short', visibility: 'application' as never, moderatorIds: ['nobody'], modules: {} });
+    const bad = await createSpace(admin, { name: 'Lounge', tagline: 'x', description: 'short', visibility: 'application' as never, moderatorIds: ['nobody'], modules: {} });
     expect(bad.ok).toBe(false);
     if (!bad.ok) expect(bad.errors.length).toBeGreaterThanOrEqual(4);
   });
@@ -38,7 +38,7 @@ describe('super-admin creates events', () => {
 });
 
 describe('super-admin adds members', () => {
-  it('makes the handle from the name, sets the tier, joins The Lounge and chosen Spaces, and keeps the invite pending', async () => {
+  it('makes the handle from the name, sets the tier, joins the Lounge and chosen Spaces, and keeps the invite pending', async () => {
     const result = await addMember(admin, { displayName: 'Ana Ruiz', email: 'ana@example.com', primaryRoleId: 'editor', otherRoleIds: ['director'], tierId: 'filmmaker', spaceIds: ['space-crew'] });
     expect(result.ok).toBe(true);
     if (!result.ok) return;

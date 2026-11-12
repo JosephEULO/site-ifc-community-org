@@ -1,16 +1,17 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import type { ProfessionalRole } from '@/core/taxonomy';
 import { addRole, getAdminSettings, setRoleRetired } from '@/core/api/mockApi';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { categories, departments, portfolioSections } from '@/core/taxonomy';
-import { Button, Card, Pill, Skeleton } from '@/design-system';
+import { Button, Card, Icon, Pill, Skeleton } from '@/design-system';
 import { useAdminMutation } from './useAdminMutation';
 
 const inputClass = 'w-full border border-line bg-surface-2 px-3 py-2.5 text-sm text-text focus:border-tungsten focus:outline-none';
 const labelClass = 'flex flex-col gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted';
 
-function AddRoleForm() {
+function AddRoleForm({ onAdded }: { onAdded: (role: ProfessionalRole) => void }) {
   const { viewer } = useViewer();
   const [label, setLabel] = useState('');
   const [categoryId, setCategoryId] = useState(categories[2]!.id);
@@ -20,6 +21,7 @@ function AddRoleForm() {
   const [added, setAdded] = useState<string | null>(null);
   const add = useAdminMutation(() => addRole(viewer, { label, categoryId, department, aliases, portfolioSections: sections }), (role) => {
     setAdded(role.label);
+    onAdded(role);
     setLabel(''); setAliases(''); setSections([]);
   });
 
@@ -65,46 +67,97 @@ function AddRoleForm() {
   );
 }
 
+type RoleRow = { role: ProfessionalRole; custom: boolean; holders: number };
+
+/** A category's roles in department order; roles with no department go last under "Other". */
+function groupByDepartment(rows: RoleRow[]) {
+  const grouped = departments
+    .map((d) => ({ id: d.id, label: d.label, rows: rows.filter((r) => r.role.department === d.id) }))
+    .filter((g) => g.rows.length > 0);
+  const rest = rows.filter((r) => !r.role.department || !departments.some((d) => d.id === r.role.department));
+  if (!grouped.length) return [{ id: 'other', label: null as string | null, rows: rest }];
+  return rest.length ? [...grouped, { id: 'other', label: 'Other' as string | null, rows: rest }] : grouped;
+}
+
+const groupKey = (categoryId: string, groupId: string) => `${categoryId}:${groupId}`;
+
 /** The role list: what members can choose for their profile. */
 export function RolesPanel() {
   const { viewer, account } = useViewer();
   const version = useSession((s) => s.storeVersion);
   const { data } = useQuery({ queryKey: ['admin-settings', account.id, version], queryFn: () => getAdminSettings(viewer), placeholderData: keepPreviousData });
   const toggle = useAdminMutation(({ roleId, retired }: { roleId: string; retired: boolean }) => setRoleRetired(viewer, roleId, retired));
+  // Department lists start collapsed; a list opens when its header is pressed or a role is added to it.
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  const flip = (key: string) => setOpen((s) => { const next = new Set(s); if (next.has(key)) next.delete(key); else next.add(key); return next; });
+  const reveal = (role: ProfessionalRole) => {
+    const dept = role.department && departments.some((d) => d.id === role.department) ? role.department : 'other';
+    setOpen((s) => new Set(s).add(groupKey(role.categoryId, dept)));
+  };
   if (!data) return <Skeleton className="h-64" />;
+
+  const roleItem = ({ role, custom, holders }: RoleRow) => (
+    <li key={role.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+      <span className={role.active ? '' : 'text-muted line-through decoration-muted/60'}>
+        {role.label}
+        {custom && <Pill tone="tungsten" className="ml-2">New</Pill>}
+        {!role.active && <span className="ml-2 text-xs no-underline">retired</span>}
+        <span className="block text-xs text-muted">{holders} {holders === 1 ? 'member' : 'members'}</span>
+      </span>
+      <Button type="button" variant="ghost" className="px-3 py-2" disabled={toggle.pending}
+        onClick={() => toggle.run({ roleId: role.id, retired: role.active })}
+        aria-label={`${role.active ? 'Retire' : 'Restore'} ${role.label}`}>
+        {role.active ? 'Retire' : 'Restore'}
+      </Button>
+    </li>
+  );
 
   return (
     <div className="flex flex-col gap-6">
       <div>
         <h2 className="font-display text-3xl">Roles</h2>
-        <p className="mt-1 text-sm text-muted">The roles members pick for their profile, in the three categories, with crew roles grouped by department. Retiring a role stops new members choosing it; anyone who already has it keeps it.</p>
+        <p className="mt-1 text-sm text-muted">The roles members pick for their profile, in the three categories, grouped by department. Open a department to see its roles. Retiring a role stops new members choosing it; anyone who already has it keeps it.</p>
       </div>
       {toggle.errors.length > 0 && <p role="alert" className="text-sm text-danger">{toggle.errors[0]}</p>}
-      <div className="grid gap-4 xl:grid-cols-3">
-        {categories.map((c) => (
-          <Card as="section" key={c.id} className="p-5">
-            <h3 className="font-display text-2xl">{c.label}</h3>
-            <ul className="mt-3 divide-y divide-line">
-              {data.roles.filter((r) => r.role.categoryId === c.id).map(({ role, custom, holders }) => (
-                <li key={role.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                  <span className={role.active ? '' : 'text-muted line-through decoration-muted/60'}>
-                    {role.label}
-                    {custom && <Pill tone="tungsten" className="ml-2">New</Pill>}
-                    {!role.active && <span className="ml-2 text-xs no-underline">retired</span>}
-                    <span className="block text-xs text-muted">{[departments.find((d) => d.id === role.department)?.label, `${holders} ${holders === 1 ? 'member' : 'members'}`].filter(Boolean).join(' · ')}</span>
-                  </span>
-                  <Button type="button" variant="ghost" className="px-3 py-2" disabled={toggle.pending}
-                    onClick={() => toggle.run({ roleId: role.id, retired: role.active })}
-                    aria-label={`${role.active ? 'Retire' : 'Restore'} ${role.label}`}>
-                    {role.active ? 'Retire' : 'Restore'}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        ))}
+      <div className="grid items-start gap-4 xl:grid-cols-3">
+        {categories.map((c) => {
+          const groups = groupByDepartment(data.roles.filter((r) => r.role.categoryId === c.id));
+          return (
+            <Card as="section" key={c.id} className="p-5">
+              <h3 id={`roles-${c.id}`} className="font-display text-2xl">{c.label}</h3>
+              {groups.length === 1 && groups[0]!.label === null ? (
+                <ul className="mt-3 divide-y divide-line">{groups[0]!.rows.map(roleItem)}</ul>
+              ) : (
+                <div className="mt-3 divide-y divide-line border-y border-line">
+                  {groups.map((g) => {
+                    const key = groupKey(c.id, g.id);
+                    const expanded = open.has(key);
+                    const listId = `roles-${c.id}-${g.id}`;
+                    return (
+                      <div key={g.id}>
+                        <h4>
+                          <button type="button" aria-expanded={expanded} aria-controls={listId} onClick={() => flip(key)}
+                            className="flex w-full items-center justify-between gap-3 py-3 text-left text-sm font-semibold text-text hover:text-tungsten focus-visible:outline-2 focus-visible:outline-tungsten">
+                            <span>{g.label}</span>
+                            <span className="flex items-center gap-2 text-xs font-normal text-muted">
+                              {g.rows.length} {g.rows.length === 1 ? 'role' : 'roles'}
+                              <Icon name="chevron" className={`size-4 transition-transform motion-reduce:transition-none ${expanded ? 'rotate-180' : ''}`} />
+                            </span>
+                          </button>
+                        </h4>
+                        <ul id={listId} hidden={!expanded} aria-label={`${g.label} roles`} className="divide-y divide-line border-t border-line pl-3">
+                          {g.rows.map(roleItem)}
+                        </ul>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </Card>
+          );
+        })}
       </div>
-      <AddRoleForm />
+      <AddRoleForm onAdded={reveal} />
     </div>
   );
 }

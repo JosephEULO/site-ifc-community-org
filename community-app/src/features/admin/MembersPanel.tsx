@@ -44,7 +44,7 @@ function AddMemberDialog({ onClose }: { onClose: () => void }) {
 
   if (added) {
     return (
-      <AdminDialog title={`${added.name} is in`} description="They're a member now, in The Lounge and any Spaces you chose." onClose={onClose}>
+      <AdminDialog title={`${added.name} is in`} description="They're a member now, in the Lounge and any Spaces you chose." onClose={onClose}>
         <p className="mt-4 text-sm">In Phase 2 they'll get an email invite to set up their own sign-in. Nobody chooses a password for them. <MockBadge>No email is sent in the prototype</MockBadge></p>
         <div className="mt-6 flex flex-wrap justify-end gap-3">
           <Link to={`/members/${added.handle}`} className="label-caps px-4 py-3 text-tungsten hover:underline">See their profile</Link>
@@ -55,7 +55,7 @@ function AddMemberDialog({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <AdminDialog title="Add a member" description="For people you're bringing in yourself. They join The Lounge automatically." onClose={onClose}>
+    <AdminDialog title="Add a member" description="For people you're bringing in yourself. They join the Lounge automatically." onClose={onClose}>
       <form className="mt-5 flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); save.run(undefined); }}>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className={labelClass}>Name<input value={input.displayName} onChange={(e) => set('displayName', e.target.value)} autoComplete="off" className={inputClass} required /></label>
@@ -78,7 +78,7 @@ function AddMemberDialog({ onClose }: { onClose: () => void }) {
         </label>
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Spaces</legend>
-          <label className="flex items-center gap-2 text-sm text-muted"><input type="checkbox" checked disabled className="size-4" />The Lounge (everyone)</label>
+          <label className="flex items-center gap-2 text-sm text-muted"><input type="checkbox" checked disabled className="size-4" />Lounge (everyone)</label>
           {joinable.map((s) => (
             <label key={s.id} className="flex items-center gap-2 text-sm">
               <input type="checkbox" className="size-4 accent-[var(--color-tungsten)]" checked={input.spaceIds.includes(s.id)}

@@ -61,6 +61,23 @@ describe('Super-admin tools UI', () => {
     expect(within(card).getByText('Private, invite only')).toBeInTheDocument();
   });
 
+  it('groups each category\'s roles under collapsed department headers', async () => {
+    useSession.setState({ accountId: 'admin' });
+    const user = userEvent.setup();
+    renderAt('/admin?tab=roles');
+    const filmmaker = (await screen.findByRole('heading', { name: 'Filmmaker', level: 3 })).closest('section')!;
+    const directing = within(filmmaker).getByRole('button', { name: /Directing/ });
+    expect(directing).toHaveAttribute('aria-expanded', 'false');
+    expect(directing).toHaveTextContent(/\d+ roles/);
+    expect(within(filmmaker).queryByRole('button', { name: 'Retire Director' })).not.toBeInTheDocument();
+    await user.click(directing);
+    expect(directing).toHaveAttribute('aria-expanded', 'true');
+    expect(within(filmmaker).getByRole('button', { name: 'Retire Director' })).toBeInTheDocument();
+    const artist = screen.getByRole('heading', { name: 'Artist', level: 3 }).closest('section')!;
+    const headers = within(artist).getAllByRole('button', { expanded: false }).map((b) => b.textContent);
+    expect(headers.at(-1)).toMatch(/^Other/);
+  });
+
   it('adds a role and logs it', async () => {
     useSession.setState({ accountId: 'admin' });
     const user = userEvent.setup();

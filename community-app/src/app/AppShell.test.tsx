@@ -45,7 +45,7 @@ describe('app shell', () => {
     useSession.setState({ accountId: 'visitor' });
     renderAt('/lab');
     expect(await screen.findByRole('heading', { name: 'Indie Film Lab', level: 1 })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /apply to join the lab/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /apply to join indie film lab/i })).toBeInTheDocument();
     expect(screen.getByText(/for approved members only/i)).toBeInTheDocument();
   });
 });

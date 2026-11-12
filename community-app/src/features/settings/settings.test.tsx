@@ -88,7 +88,7 @@ describe('settings page', () => {
     expect(await screen.findByText('Talent')).toBeInTheDocument();
     expect(screen.getByText('A Talent Pool listing')).toBeInTheDocument();
     expect(screen.getByText('Monthly challenges')).toBeInTheDocument(); // included from the tier below
-    expect(screen.getByText(/The Lab is separate from every tier/)).toBeInTheDocument();
+    expect(screen.getByText(/Indie Film Lab is separate from every tier/)).toBeInTheDocument();
     await user.click(screen.getByRole('switch', { name: 'New posts in my Spaces' }));
     await user.selectOptions(screen.getByLabelText('Who can tag me'), 'nobody');
     const saved = settingsFor(useSettingsStore.getState().byMember, 'm-maya');

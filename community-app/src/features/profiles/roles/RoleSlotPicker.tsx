@@ -39,7 +39,7 @@ export function RoleSlotPicker({ value, onChange, error }: { value: RoleSelectio
       .filter((g) => g.roles.length);
     const rest = options.filter((r) => !r.department || !departments.some((d) => d.id === r.department));
     if (!grouped.length) return [{ id: 'all', label: null, roles: rest }];
-    return rest.length ? [...grouped, { id: 'other', label: 'Other roles', roles: rest }] : grouped;
+    return rest.length ? [...grouped, { id: 'other', label: 'Other', roles: rest }] : grouped;
   }, [options, query]);
 
   function commit(next: RoleSelection[], message: string) {
@@ -87,7 +87,7 @@ export function RoleSlotPicker({ value, onChange, error }: { value: RoleSelectio
                 <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">{slot.name}</p>
                 {role ? (
                   <>
-                    <p className={clsx('mt-2 font-display leading-tight', i === 0 ? 'text-3xl' : 'text-2xl')} style={{ color: category ? `var(${category.accentVar})` : undefined }}>
+                    <p className={clsx('mt-2 font-display leading-tight', i === 0 ? 'text-3xl text-tungsten' : 'text-2xl text-text')}>
                       {shown}
                     </p>
                     <p className="text-xs text-muted">{category?.label}</p>

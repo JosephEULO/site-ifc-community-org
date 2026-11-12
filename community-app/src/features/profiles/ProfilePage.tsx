@@ -73,7 +73,7 @@ export function ProfilePage() {
                 return (
                   <li key={role.id} className="flex items-center justify-between gap-3">
                     <span>
-                      <span className={i === 0 ? 'text-lg font-semibold' : 'text-sm'} style={{ color: i === 0 && cat ? `var(${cat.accentVar})` : undefined }}>{label}</span>
+                      <span className={i === 0 ? 'text-lg font-semibold text-tungsten' : 'text-sm'}>{label}</span>
                       <span className="block text-xs text-muted">{cat?.label}</span>
                     </span>
                     <span className="text-[11px] uppercase tracking-wider text-muted">{slotNames[i]}</span>

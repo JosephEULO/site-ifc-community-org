@@ -134,7 +134,7 @@ export function ApplyPage() {
   });
 
   const header = (
-    <PageHeader eyebrow="Indie Film Lab" title={state === 'can-apply' ? 'Apply to Join The Lab' : 'Your Lab Application'}>
+    <PageHeader eyebrow="Indie Film Lab" title={state === 'can-apply' ? 'Apply to Join Indie Film Lab' : 'Your Lab Application'}>
       Every application is read and decided by Joseph personally. Sending one never opens the Lab by itself.
     </PageHeader>
   );
@@ -145,7 +145,7 @@ export function ApplyPage() {
         {header}
         <Card className="flex flex-col gap-4 p-6">
           <h2 className="font-display text-3xl">Start with a free Collective profile</h2>
-          <p className="text-sm text-muted">The Lab is a Space inside the Indie Film Collective, so you apply with your Collective profile. It takes a couple of minutes and costs nothing.</p>
+          <p className="text-sm text-muted">Indie Film Lab is a Space inside the Indie Film Collective, so you apply with your Collective profile. It takes a couple of minutes and costs nothing.</p>
           <div className="flex flex-wrap gap-3">
             <ButtonLink to="/join" variant="lab">Join the Collective</ButtonLink>
             <ButtonLink to="/lab" variant="secondary">Back to the Lab preview</ButtonLink>

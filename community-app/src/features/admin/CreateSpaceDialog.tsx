@@ -22,7 +22,7 @@ export function CreateSpaceDialog({ allMembers, onClose }: { allMembers: Member[
   const save = useAdminMutation(() => createSpace(viewer, input), (space) => { onClose(); navigate(`/spaces/${space.slug}`); });
 
   return (
-    <AdminDialog title="Create a Space" description="It appears in Spaces straight away. Every member is still in The Lounge; this adds a new place to gather." onClose={onClose}>
+    <AdminDialog title="Create a Space" description="It appears in Spaces straight away. Every member is still in the Lounge; this adds a new place to gather." onClose={onClose}>
       <form className="mt-5 flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); save.run(undefined); }}>
         <label className={labelClass}>Name<input value={input.name} onChange={(e) => set('name', e.target.value)} className={inputClass} required /></label>
         <label className={labelClass}>Tagline<input value={input.tagline} onChange={(e) => set('tagline', e.target.value)} className={inputClass} placeholder="One line on what it's for" required /></label>

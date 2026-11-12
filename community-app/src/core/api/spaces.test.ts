@@ -16,7 +16,7 @@ describe('joining Spaces', () => {
     expect(buildViewer('m-amara').spaceIds).not.toContain('space-crew');
   });
 
-  it('every member is in The Lounge, new members join it automatically, and nobody can leave it', async () => {
+  it('every member is in the Lounge, new members join it automatically, and nobody can leave it', async () => {
     for (const m of members) expect(buildViewer(m.id).spaceIds, m.handle).toContain(LOUNGE_SPACE_ID);
     expect(joinState(buildViewer('m-amara'), space('lounge'))).toBe('joined');
     const created = await createMember({

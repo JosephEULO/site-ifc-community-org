@@ -18,12 +18,13 @@ import { CharacterCount, Placeholder } from '@tiptap/extensions';
 import { EditorContent, NodeViewWrapper, ReactNodeViewRenderer, useEditor, type Editor, type NodeViewProps } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import clsx from 'clsx';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { suggestMentions } from '@/core/api/mockApi';
 import { useViewer } from '@/core/auth/useViewer';
 import { embedFromUrl, safeHref, SUPPORTED_EMBED_SITES } from '@/core/richtext';
 import type { Member } from '@/core/types';
-import { Avatar, Icon } from '@/design-system';
+import { Avatar, Icon, RoleLine } from '@/design-system';
 import { fromEditorDoc, toEditorDoc } from './editorDoc';
 import type { RichTextFieldProps } from './RichTextField';
 
@@ -70,7 +71,8 @@ function EmbedNodeView({ node, deleteNode, selected }: NodeViewProps) {
 interface SuggestState {
   items: Member[];
   index: number;
-  rect: DOMRect | null;
+  /** Where the caret is right now, read again whenever the page scrolls or resizes. */
+  clientRect: (() => DOMRect | null) | null;
   query: string;
   command: (attrs: { id: string; label: string }) => void;
 }
@@ -132,13 +134,13 @@ export default function RichTextEditor(props: RichTextFieldProps) {
           render: () => ({
             onStart: (p) => {
               dismissed.current = false;
-              setSuggest({ items: p.items as Member[], index: 0, rect: p.clientRect?.() ?? null, query: p.query, command: p.command });
+              setSuggest({ items: p.items as Member[], index: 0, clientRect: p.clientRect ?? null, query: p.query, command: p.command });
             },
             onUpdate: (p) => {
               if (dismissed.current) return;
               const prev = suggestRef.current;
               const items = p.items as Member[];
-              setSuggest({ items, index: Math.min(prev?.index ?? 0, Math.max(0, items.length - 1)), rect: p.clientRect?.() ?? null, query: p.query, command: p.command });
+              setSuggest({ items, index: Math.min(prev?.index ?? 0, Math.max(0, items.length - 1)), clientRect: p.clientRect ?? null, query: p.query, command: p.command });
             },
             onExit: () => { dismissed.current = false; setSuggest(null); },
             onKeyDown: ({ event }) => {
@@ -269,7 +271,7 @@ export default function RichTextEditor(props: RichTextFieldProps) {
       <Toolbar editor={editor} variant={variant} embeds={embeds} editorId={editorId} bare={bare} panel={panel} setPanel={setPanel} />
       {panel && <UrlPanel key={panel} kind={panel} editor={editor} onClose={() => { setPanel(null); editor.commands.focus(); }} onEmbed={insertEmbed} />}
       <EditorContent editor={editor} />
-      {suggest && suggest.items.length > 0 && <MentionList id={listboxId} state={suggest} wrapper={wrapper.current} onPick={(m) => suggest.command({ id: m.handle, label: m.displayName })} onHover={(index) => setSuggest({ ...suggest, index })} />}
+      {suggest && suggest.items.length > 0 && <MentionList id={listboxId} state={suggest} anchor={wrapper.current} onPick={(m) => suggest.command({ id: m.handle, label: m.displayName })} onHover={(index) => setSuggest({ ...suggest, index })} />}
       <div className={clsx('flex items-start justify-between gap-3 text-[11px] text-muted', bare ? 'pt-1' : 'border-t border-line px-3 py-1.5')}>
         <p id={hintId}>{notice ?? (embeds ? 'Type @ to tag someone. Paste a video or audio link on its own line to add a player.' : 'Type @ to tag someone.')}</p>
         {maxLength ? <span className="shrink-0 tabular-nums" aria-hidden>{count} / {maxLength}</span> : null}
@@ -397,14 +399,63 @@ function UrlPanel({ kind, editor, onClose, onEmbed }: { kind: 'link' | 'embed'; 
   );
 }
 
-function MentionList({ id, state, wrapper, onPick, onHover }: { id: string; state: SuggestState; wrapper: HTMLDivElement | null; onPick: (m: Member) => void; onHover: (index: number) => void }) {
-  const box = wrapper?.getBoundingClientRect();
-  const r = state.rect;
-  const style = box && r && r.height > 0
-    ? { top: r.bottom - box.top + 6, left: Math.max(0, Math.min(r.left - box.left, box.width - 288)) }
-    : { top: '100%', left: 0 };
-  return (
-    <ul id={id} role="listbox" aria-label="People to tag" style={style} className="absolute z-30 mt-1 w-72 max-w-[calc(100vw-2rem)] border border-line bg-surface py-1 shadow-2xl">
+const MENTION_LIST_MAX = 320;
+
+/**
+ * The people to tag, floating over the page at the caret. It is portalled out of the editor so no
+ * box with overflow can clip it: into the open dialog when there is one (a modal dialog blocks
+ * clicks outside itself), otherwise into the page body. It opens upward when there isn't room
+ * below, never runs off screen, and scrolls when the list is longer than the space it has.
+ */
+function MentionList({ id, state, anchor, onPick, onHover }: { id: string; state: SuggestState; anchor: HTMLDivElement | null; onPick: (m: Member) => void; onHover: (index: number) => void }) {
+  const listRef = useRef<HTMLUListElement>(null);
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  const [pos, setPos] = useState<CSSProperties>({ position: 'fixed', top: 0, left: 0, visibility: 'hidden' });
+  useLayoutEffect(() => { setHost(anchor?.closest<HTMLElement>('[role="dialog"]') ?? document.body); }, [anchor]);
+
+  const place = useCallback(() => {
+    const list = listRef.current;
+    if (!list || !host) return;
+    const caret = state.clientRect?.() ?? null;
+    const box = anchor?.getBoundingClientRect();
+    const r = caret && caret.height > 0 ? caret : box ? { top: box.top, bottom: box.bottom, left: box.left } : null;
+    if (!r) return;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const gap = 6;
+    const margin = 8;
+    const below = vh - r.bottom - gap - margin;
+    const above = r.top - gap - margin;
+    const natural = Math.min(list.scrollHeight, MENTION_LIST_MAX);
+    const up = natural > below && above > below;
+    const maxHeight = Math.max(96, Math.min(MENTION_LIST_MAX, up ? above : below));
+    const height = Math.min(natural, maxHeight);
+    let top = up ? r.top - gap - height : r.bottom + gap;
+    let left = Math.min(Math.max(margin, r.left), vw - list.offsetWidth - margin);
+    const inBody = host === document.body;
+    if (!inBody) {
+      // Inside a dialog the list is positioned against the dialog box, which may be scrolled.
+      const hb = host.getBoundingClientRect();
+      top = top - hb.top + host.scrollTop;
+      left = left - hb.left + host.scrollLeft;
+    }
+    setPos({ position: inBody ? 'fixed' : 'absolute', top, left, maxHeight });
+  }, [anchor, host, state.clientRect]);
+
+  useLayoutEffect(place, [place, state.items.length]);
+  useEffect(() => {
+    window.addEventListener('scroll', place, true);
+    window.addEventListener('resize', place);
+    return () => { window.removeEventListener('scroll', place, true); window.removeEventListener('resize', place); };
+  }, [place]);
+  useEffect(() => {
+    document.getElementById(`${id}-${state.index}`)?.scrollIntoView?.({ block: 'nearest' });
+  }, [id, state.index]);
+
+  if (!host) return null;
+  return createPortal(
+    <ul ref={listRef} id={id} role="listbox" aria-label="People to tag" style={pos}
+      className="z-[70] w-80 max-w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain border border-line bg-surface py-1 text-text shadow-2xl">
       {state.items.map((m, i) => (
         <li
           key={m.id}
@@ -413,15 +464,19 @@ function MentionList({ id, state, wrapper, onPick, onHover }: { id: string; stat
           aria-selected={i === state.index}
           onMouseDown={(e) => { e.preventDefault(); onPick(m); }}
           onMouseEnter={() => onHover(i)}
-          className={clsx('flex cursor-pointer items-center gap-2.5 px-3 py-2', i === state.index ? 'bg-tungsten-soft' : 'hover:bg-surface-2')}
+          className={clsx('flex cursor-pointer items-center gap-3 px-3 py-2', i === state.index ? 'bg-tungsten-soft' : 'hover:bg-surface-2')}
         >
           <Avatar member={m} size="sm" />
-          <span className="min-w-0">
-            <span className="block truncate text-sm font-medium text-text">{m.displayName}</span>
-            <span className="block truncate text-xs text-muted">@{m.handle}</span>
-          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex min-w-0 items-baseline gap-1.5">
+              <span className="truncate text-sm font-medium text-text">{m.displayName}</span>
+              <span className="shrink-0 truncate text-xs text-muted">@{m.handle}</span>
+            </div>
+            <RoleLine roles={m.roles} size="sm" linked={false} />
+          </div>
         </li>
       ))}
-    </ul>
+    </ul>,
+    host,
   );
 }

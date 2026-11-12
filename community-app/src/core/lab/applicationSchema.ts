@@ -40,7 +40,7 @@ export const labQuestions: LabQuestion[] = [
   { id: 'background', type: 'longText', required: true, max: LONG_MAX, label: 'Tell us about your filmmaking so far.', hint: 'Projects, roles, training, or simply what got you started. Every level is welcome.' },
   { id: 'goals', type: 'longText', required: true, max: LONG_MAX, label: 'What do you want to make or learn in the Lab over the next six months?' },
   { id: 'workLink', type: 'url', required: false, label: 'A link to your work (optional)', hint: 'A reel, short, portfolio or social page. Starts with https://' },
-  { id: 'feedback', type: 'longText', required: true, max: LONG_MAX, label: 'How do you like to give and receive feedback on creative work?', hint: 'The Lab runs on honest, kind notes, especially at Rough Cuts screenings.' },
+  { id: 'feedback', type: 'longText', required: true, max: LONG_MAX, label: 'How do you like to give and receive feedback on creative work?', hint: 'Indie Film Lab runs on honest, kind notes, especially at Rough Cuts screenings.' },
   { id: 'interests', type: 'choices', required: true, label: 'Which parts of the Lab interest you most?', hint: 'Pick at least one.' },
   { id: 'agreement', type: 'agreement', required: true, label: 'I will treat fellow Lab members with respect and keep shared work and feedback inside the Lab.' },
 ];

@@ -147,7 +147,7 @@ export function getMemberByHandle(handle: string): Member | undefined {
 
 /**
  * Whether the viewer may tag this member, following the member's "Who can tag me" setting.
- * "Members we share a Space with" ignores The Lounge, since every member is in it.
+ * "Members we share a Space with" ignores the Lounge, since every member is in it.
  */
 export function canTagMember(claimed: Viewer, target: Member): boolean {
   const viewer = trusted(claimed);
@@ -412,7 +412,7 @@ export function spaceMemberCount(space: Space): number {
   return Math.max(0, space.memberCount + membershipStore.demoDelta(space.id));
 }
 
-/** True for The Lounge, which every member belongs to and can't leave. */
+/** True for the Lounge, which every member belongs to and can't leave. */
 export function isDefaultSpace(space: Space): boolean {
   return space.id === seed.LOUNGE_SPACE_ID;
 }
@@ -446,7 +446,7 @@ export function leaveSpace(claimed: Viewer, spaceId: string): Promise<WriteResul
   const space = spaceStore.byId(spaceId);
   if (!viewer.member || !space) return delay({ ok: false, errors: ['Space not found.'] });
   if (space.visibility === 'application') return delay({ ok: false, errors: ['To leave Indie Film Lab, contact the Lab administrator.'] });
-  if (space.id === seed.LOUNGE_SPACE_ID) return delay({ ok: false, errors: ['Everyone in the Collective is part of The Lounge.'] });
+  if (space.id === seed.LOUNGE_SPACE_ID) return delay({ ok: false, errors: ['Everyone in the Collective is part of the Lounge.'] });
   membershipStore.remove(viewer.member.id, space.id);
   return delay({ ok: true, value: space });
 }
