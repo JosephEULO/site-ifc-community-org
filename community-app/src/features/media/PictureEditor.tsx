@@ -31,6 +31,8 @@ export interface PictureEditorProps {
    */
   shadeValue?: number;
   onSaveShade?: (shade: number) => Promise<{ ok: boolean; errors?: string[] }>;
+  /** A different dialog title, e.g. "Slide picture". */
+  heading?: string;
   /** Visual style of the trigger. */
   trigger?: 'overlay' | 'button';
   className?: string;
@@ -57,7 +59,7 @@ export function PictureEditButton(props: PictureEditorProps) {
   );
 }
 
-function PictureEditorDialog({ slot, ownerLabel, current, initials, shape = 'round', onSave, onClose, shadeValue, onSaveShade }: PictureEditorProps & { onClose: () => void }) {
+export function PictureEditorDialog({ slot, ownerLabel, current, initials, shape = 'round', onSave, onClose, shadeValue, onSaveShade, heading }: PictureEditorProps & { onClose: () => void }) {
   const withShade = shadeValue !== undefined;
   const [shade, setShade] = useState(shadeValue ?? 0);
   const [src, setSrc] = useState<string | null>(current.src ?? null);
@@ -131,7 +133,7 @@ function PictureEditorDialog({ slot, ownerLabel, current, initials, shape = 'rou
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/70" />
         <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto border-t border-line bg-surface p-6 text-text sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-[min(92vw,620px)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:border">
-          <Dialog.Title className="font-display text-3xl">Change {word}</Dialog.Title>
+          <Dialog.Title className="font-display text-3xl">{heading ?? `Change ${word}`}</Dialog.Title>
           <Dialog.Description className="mt-1 text-sm text-muted">
             {isBanner ? `The wide image across the top of ${ownerLabel} page.` : `The ${shape} picture shown with ${ownerLabel} name.`} Images are optimised for the web as they upload.
           </Dialog.Description>

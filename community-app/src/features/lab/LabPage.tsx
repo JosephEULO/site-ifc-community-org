@@ -2,12 +2,14 @@ import { useQuery } from '@tanstack/react-query';
 import { bannerShade, getFeed, setHomeImage, setHomeImageShade } from '@/core/api';
 import { isSuperAdmin } from '@/core/permissions';
 import { PictureEditButton } from '../media/PictureEditor';
+import { HeroBanner } from '../hero/HeroBanner';
+import { HeroSlidesButton } from '../hero/HeroSlidesEditor';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
-import { useSiteImages } from '../media/useSiteImages';
+import { useSiteHeroes, useSiteImages } from '../media/useSiteImages';
 import { LAB_SPACE_ID } from '@/core/api/seed';
 import { useViewer } from '@/core/auth/useViewer';
 import type { ApplicationStatus } from '@/core/types';
-import { ButtonLink, Card, Icon, MockBadge, Pill, Reveal, Still } from '@/design-system';
+import { ButtonLink, Card, Icon, MockBadge, Pill, Reveal } from '@/design-system';
 import { PostCard } from '../feed/PostCard';
 import { SharePrompt } from '../media/SharePrompt';
 
@@ -75,15 +77,17 @@ export function LabPage() {
   // The mock API only returns Lab posts to approved members; non-members get an empty list.
   const { data: labPosts } = useQuery({ queryKey: ['feed', LAB_SPACE_ID, account.id], queryFn: () => getFeed(viewer, LAB_SPACE_ID) });
   const banner = useSiteImages().labPage;
+  const hero = useSiteHeroes().labPage;
   const refresh = useRefreshAfterPicture();
 
   return (
     <div className="flex flex-col gap-12">
-      <Still still={banner} shade={bannerShade(banner)} className="min-h-[380px] w-full border border-line sm:letterbox sm:min-h-0">
+      <HeroBanner banner={banner} shade={bannerShade(banner)} hero={hero} label="Indie Film Lab" showAdminNotes={isSuperAdmin(viewer)} className="min-h-[380px] w-full border border-line sm:letterbox sm:min-h-0">
         {isSuperAdmin(viewer) && (
-          <div className="absolute right-3 top-3 z-10">
+          <div className="absolute right-3 top-3 z-30 flex flex-col items-end gap-2 sm:flex-row">
             <PictureEditButton slot="banner" trigger="overlay" ownerLabel="the Indie Film Lab" current={banner} shadeValue={bannerShade(banner)}
               onSave={async (p) => refresh(await setHomeImage(viewer, 'labPage', p))} onSaveShade={async (s) => refresh(await setHomeImageShade(viewer, 'labPage', s))} />
+            <HeroSlidesButton owner={{ kind: 'site', slot: 'labPage' }} ownerLabel="the Indie Film Lab page’s" banner={banner} bannerShade={bannerShade(banner)} pageHasTitle onChanged={refresh} />
           </div>
         )}
         <div className="absolute inset-0 flex flex-col justify-end gap-4 p-6 sm:p-10">
@@ -92,7 +96,7 @@ export function LabPage() {
           <p className="max-w-xl text-text/85">An open workshop for independent storytellers: craft, psychology, and the business of making things without waiting for permission. Shoot with what you got, alongside people who will help you make it better.</p>
           <StatusPanel status={viewer.labApplication} signedIn={Boolean(viewer.member)} />
         </div>
-      </Still>
+      </HeroBanner>
 
       <section aria-labelledby="inside">
         <h2 id="inside" className="mb-5 font-display text-3xl">What's inside</h2>

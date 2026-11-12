@@ -4,10 +4,13 @@ import { useParams } from 'react-router';
 import { getFeed, getMember, setMemberPicture } from '@/core/api';
 import { canEditMemberImages } from '@/core/permissions';
 import { PictureEditButton } from '../media/PictureEditor';
+import { HeroBanner } from '../hero/HeroBanner';
+import { HeroSlidesButton } from '../hero/HeroSlidesEditor';
+import { isSuperAdmin } from '@/core/permissions';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
 import { useViewer } from '@/core/auth/useViewer';
 import { getCategory, profileCategory, rankedRoleLabels } from '@/core/taxonomy';
-import { Avatar, ButtonLink, Card, EmptyState, Pill, Reveal, Skeleton, RoleLine, Still } from '@/design-system';
+import { Avatar, ButtonLink, Card, EmptyState, Pill, Reveal, Skeleton, RoleLine } from '@/design-system';
 import { PortfolioView } from './portfolio/PortfolioView';
 import { PostCard } from '../feed/PostCard';
 
@@ -33,13 +36,14 @@ export function ProfilePage() {
   return (
     <div className="flex flex-col gap-8">
       <Card className="overflow-hidden">
-        <Still still={member.banner} decorative className="h-36 sm:h-52">
+        <HeroBanner banner={member.banner} hero={member.hero} label={member.displayName} showAdminNotes={isSuperAdmin(viewer)} decorative className="h-36 sm:h-52">
           {canEditPictures && (
-            <div className="absolute right-3 top-3">
+            <div className="absolute right-3 top-3 z-30 flex flex-col items-end gap-2 sm:flex-row">
               <PictureEditButton slot="banner" trigger="overlay" ownerLabel={owner} current={member.banner} onSave={async (p) => refresh(await setMemberPicture(viewer, member.id, 'banner', p))} />
+              <HeroSlidesButton owner={{ kind: 'member', id: member.id }} ownerLabel={owner} banner={member.banner} onChanged={refresh} />
             </div>
           )}
-        </Still>
+        </HeroBanner>
         <div className="-mt-14 flex flex-col gap-5 px-6 pb-6 sm:flex-row sm:items-start sm:px-8">
           <div className="flex flex-col items-start gap-2">
             <Avatar member={member} size="xl" className="ring-4 ring-surface" />

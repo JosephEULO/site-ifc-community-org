@@ -5,7 +5,7 @@
  */
 import { applyRoleOverrides, type ProfessionalRole, type RoleOverrides } from '../taxonomy';
 import { spaces as seedSpaces } from './seed';
-import type { MockStill, Space, SpaceVisibility } from '../types';
+import type { HeroSlider, MockStill, Space, SpaceVisibility } from '../types';
 import { DEFAULT_ACCESS, type AccessRule, type TieredModuleId } from '../membership/moduleAccess';
 
 /** Community-wide switches. Home, Spaces, the Lab preview and Admin itself are always on. */
@@ -35,6 +35,8 @@ export interface SpaceSettings {
   moderatorIds?: string[];
   cover?: MockStill;
   icon?: MockStill;
+  /** Banner slides (Joey, 2026-11-12). */
+  hero?: HeroSlider;
 }
 
 export type AuditArea = 'module' | 'space' | 'role' | 'event' | 'project' | 'member' | 'content' | 'site';
@@ -64,10 +66,12 @@ interface AdminState {
   moduleAccess: Partial<Record<TieredModuleId, AccessRule>>;
   /** Pictures on the Home page that the super-admin changed (Joey, 2026-11-12). */
   homeImages: Partial<Record<string, MockStill>>;
+  /** Slides on the site's banners (Home, Indie Film Lab page). Super Admins only. */
+  siteHeroes: Partial<Record<string, HeroSlider>>;
 }
 
 const KEY = 'ifc-demo-admin-v1';
-const empty = (): AdminState => ({ modules: {}, spaceModules: {}, spaceSettings: {}, roles: { custom: [], retired: [] }, audit: [], createdSpaces: [], invites: [], moduleAccess: {}, homeImages: {} });
+const empty = (): AdminState => ({ modules: {}, spaceModules: {}, spaceSettings: {}, roles: { custom: [], retired: [] }, audit: [], createdSpaces: [], invites: [], moduleAccess: {}, homeImages: {}, siteHeroes: {} });
 
 function load(): AdminState {
   try {
@@ -144,6 +148,13 @@ export const adminStore = {
   },
   setHomeImage(slot: string, image: MockStill) {
     state = { ...state, homeImages: { ...state.homeImages, [slot]: image } };
+    save();
+  },
+  siteHero(slot: string): HeroSlider | undefined {
+    return state.siteHeroes[slot];
+  },
+  setSiteHero(slot: string, hero: HeroSlider) {
+    state = { ...state, siteHeroes: { ...state.siteHeroes, [slot]: hero } };
     save();
   },
   addInvite(memberId: string, email: string) {
