@@ -43,7 +43,7 @@ export const departments: Department[] = [
   { id: 'producing', label: 'Producing', order: 2 },
   { id: 'writing', label: 'Writing', order: 3 },
   { id: 'camera', label: 'Camera', order: 4 },
-  { id: 'lighting-grip', label: 'Lighting and grip', order: 5 },
+  { id: 'lighting-grip', label: 'Lighting & Grip', order: 5 },
   { id: 'sound', label: 'Sound', order: 6 },
   { id: 'post', label: 'Post', order: 7 },
   // Joey: art, costume and makeup roles "go under artists" (2026-11-11). They stay in the Artist category.
@@ -120,7 +120,7 @@ export const roles: ProfessionalRole[] = [
   crew('camera', 'drone-operator', 'Drone Operator', ['demo-reel', 'equipment'], ['drone', 'aerial', 'uav']),
   crew('camera', 'steadicam-operator', 'Steadicam Operator', ['demo-reel', 'production-credits', 'equipment'], ['steadicam', 'gimbal']),
   crew('camera', 'bts-photographer', 'BTS Photographer', ['gallery', 'production-credits'], ['bts', 'set photographer', 'unit stills']),
-  // Lighting and grip
+  // Lighting & Grip
   crew('lighting-grip', 'gaffer', 'Gaffer', ['production-credits', 'equipment'], ['lighting', 'chief lighting technician']),
   crew('lighting-grip', 'best-boy', 'Best Boy', ['production-credits', 'equipment'], ['best boy electric', 'best boy grip']),
   crew('lighting-grip', 'key-grip', 'Key Grip', ['production-credits', 'equipment']),
