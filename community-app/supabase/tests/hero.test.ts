@@ -245,3 +245,68 @@ describe('Slider Revolution Anywhere', () => {
     expect(log.every((l) => !l.detail?.includes('efgh5678'))).toBe(true);
   }));
 });
+
+describe('Projects and Challenges (Joey, 2026-11-12, "Add slides to both")', () => {
+  async function projectBy(db: Db, owner: string, kind: 'project' | 'challenge', spaceId: string | null = null): Promise<string> {
+    await db.asOwner();
+    return (await db.one<{ id: string }>(
+      "insert into public.projects (title, kind, stage, summary, owner_id, space_id) values ('Night Bus', $1, 'Development', 'A short set on the last bus out of Newark.', $2, $3) returning id",
+      [kind, owner, spaceId],
+    )).id;
+  }
+
+  it('moderators and Super Admins add, edit and remove slides; a member and the project’s own lead can’t; all logged', () => withDb(async (db) => {
+    const lead = await person(db, 'Maya Okafor');
+    const nia = await person(db, 'Nia Brooks');
+    const sam = await person(db, 'Sam Mod', { role: 'moderator' });
+    const joey = await person(db, 'Joey Admin', { role: 'super_admin' });
+    for (const kind of ['project', 'challenge'] as const) {
+      const project = await projectBy(db, lead.id, kind);
+      for (const who of [lead, nia]) {
+        await db.as(who.id);
+        expect(await db.fails('insert into public.hero_sliders (project_id) values ($1) returning id', [project])).toMatch(/row-level security/);
+      }
+      await db.as(sam.id);
+      const { id: slider } = await db.one<{ id: string }>('insert into public.hero_sliders (project_id) values ($1) returning id', [project]);
+      const { id: first } = await db.one<{ id: string }>(addPicture, [slider, 1, PIC]);
+      await db.query("update public.hero_slides set headline = 'Casting now' where id = $1", [first]);
+      for (const who of [lead, nia]) {
+        await db.as(who.id);
+        expect(await db.fails(addPicture, [slider, 2, PIC])).toMatch(/row-level security/);
+        expect((await db.query("update public.hero_slides set headline = 'Hijacked' where id = $1", [first])).rowCount).toBe(0);
+        expect((await db.query('delete from public.hero_slides where id = $1', [first])).rowCount).toBe(0);
+        expect((await db.query("update public.hero_sliders set transition = 'slide' where id = $1", [slider])).rowCount).toBe(0);
+      }
+      await db.as(joey.id);
+      await db.query(addPicture, [slider, 2, PIC]);
+      await db.query('delete from public.hero_slides where id = $1', [first]);
+      await db.as(null);
+      expect(await db.rows('select id from public.hero_slides where slider_id = $1', [slider])).toHaveLength(1);
+    }
+    expect((await logs(db, 'project')).map((l) => l.summary).filter((s) => /slide/.test(s))).toEqual([
+      'Added a slide to the banner of Night Bus', 'Changed a slide on the banner of Night Bus', 'Added a slide to the banner of Night Bus', 'Removed a slide from the banner of Night Bus',
+      'Added a slide to the banner of Night Bus', 'Changed a slide on the banner of Night Bus', 'Added a slide to the banner of Night Bus', 'Removed a slide from the banner of Night Bus',
+    ]);
+  }));
+
+  it('Slider Revolution and video uploads stay Super Admin only; slides of a private Space’s project stay private', () => withDb(async (db) => {
+    const sam = await person(db, 'Sam Mod', { role: 'moderator' });
+    const joey = await person(db, 'Joey Admin', { role: 'super_admin' });
+    const nia = await person(db, 'Nia Brooks');
+    const hidden = await makeSpace(db, 'shore-shorts', 'private');
+    const project = await projectBy(db, sam.id, 'project', hidden);
+    await db.query('insert into public.space_members (space_id, profile_id) values ($1, $2)', [hidden, sam.id]);
+    await db.as(sam.id);
+    expect(await db.fails("insert into public.hero_sliders (project_id, mode, slider_revolution_key) values ($1, 'slider_revolution', 'abcd1234')", [project])).toMatch(/Only Super Admins/);
+    const { id: slider } = await db.one<{ id: string }>('insert into public.hero_sliders (project_id) values ($1) returning id', [project]);
+    expect(await db.fails("update public.hero_sliders set mode = 'slider_revolution', slider_revolution_key = 'abcd1234' where id = $1", [slider])).toMatch(/Only Super Admins/);
+    expect(await db.fails("insert into public.hero_slides (slider_id, position, kind, upload_path) values ($1, 1, 'video', 'heroes/a.mp4')", [slider])).toMatch(/Only Super Admins can upload/);
+    await db.query(addPicture, [slider, 1, PIC]);
+    await db.as(joey.id);
+    await db.query("update public.hero_sliders set mode = 'slider_revolution', slider_revolution_key = 'abcd1234' where id = $1", [slider]);
+    await db.as(nia.id);
+    expect(await db.rows('select id from public.hero_sliders where id = $1', [slider])).toHaveLength(0);
+    expect(await db.rows('select id from public.hero_slides where slider_id = $1', [slider])).toHaveLength(0);
+    expect((await logs(db, 'project')).map((l) => l.summary)).toContain('Switched the banner of Night Bus to Slider Revolution');
+  }));
+});
