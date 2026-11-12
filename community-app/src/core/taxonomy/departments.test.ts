@@ -7,12 +7,12 @@ import { members } from '../api/seed';
 const JOEY: Record<string, string[]> = {
   directing: ['Director', 'Assistant Director', 'Casting Director', 'Script Supervisor'],
   producing: ['Producer', 'Executive Producer', 'Line Producer', 'Location Manager', 'Production Manager', 'Production Coordinator', 'Production Assistant'],
-  writing: ['Screenwriter', 'Story Editor'],
+  writing: ['Screenwriter', 'Writer', 'Story Editor'], // Writer moved in, 2026-11-12
   camera: ['Cinematographer / DP', 'Camera Operator', '1st AC', '2nd AC', 'DIT', 'Drone Operator', 'Steadicam Operator', 'BTS Photographer'],
   'lighting-grip': ['Gaffer', 'Best Boy', 'Key Grip', 'Grip'],
   sound: ['Production Sound Mixer', 'Boom Operator', 'Sound Designer', 'Re-recording Mixer', 'Composer'],
   post: ['Editor', 'Assistant Editor', 'Colorist', 'VFX Artist', 'Motion Graphics'],
-  art: ['Production Designer', 'Art Director', 'Set Decorator', 'Props', 'Costume Designer', 'Wardrobe', 'Hair and Makeup', 'SFX Makeup'],
+  art: ['Production Designer', 'Art Director', 'Set Decorator', 'Props', 'Costume Designer', 'Wardrobe', 'Hair & Makeup', 'SFX Makeup'],
 };
 
 describe('roles by department', () => {
@@ -38,7 +38,7 @@ describe('roles by department', () => {
   it('keeps old role ids so existing profiles still match', () => {
     expect(getRole('sound')?.label).toBe('Sound Designer');
     expect(getRole('cinematographer')?.label).toBe('Cinematographer / DP');
-    expect(getRole('makeup-artist')?.label).toBe('Hair and Makeup');
+    expect(getRole('makeup-artist')?.label).toBe('Hair & Makeup');
     for (const m of members) expect(roleSelectionSchema.safeParse(m.roles).success, m.handle).toBe(true);
   });
 
@@ -57,5 +57,15 @@ describe('roles by department', () => {
     expect(primaryOnly.length).toBeLessThanOrEqual(camera.length);
     const sound = await getMembers({ departmentId: 'sound', roleId: 'composer' });
     expect(sound.every((m) => m.roles.some((s) => s.roleId === 'composer'))).toBe(true);
+  });
+});
+
+describe('role names changed on 2026-11-12 (Joey)', () => {
+  it('splits Dancer and Movement Artist, and spells Hair & Makeup with an ampersand', async () => {
+    const { getRole, roles: all } = await import('./index');
+    expect(getRole('dancer')?.label).toBe('Dancer');
+    expect(getRole('movement-artist')).toMatchObject({ label: 'Movement Artist', categoryId: 'actor' });
+    expect(all.some((r) => r.label === 'Dancer or Movement Artist')).toBe(false);
+    expect(getRole('makeup-artist')?.aliases).toContain('hair and makeup');
   });
 });

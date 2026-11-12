@@ -71,13 +71,15 @@ export const roles: ProfessionalRole[] = [
   { ...r('actor', 'Actor', 'actor', ['headshots', 'acting-reel', 'acting-credits', 'special-skills'], ['performer', 'actress']), displayLabels: ['Actor', 'Actress'] },
   r('voice-actor', 'Voice Actor', 'actor', ['audio-samples', 'acting-credits', 'special-skills'], ['voiceover', 'vo']),
   r('stunt-performer', 'Stunt Performer', 'actor', ['headshots', 'acting-reel', 'special-skills'], ['stunts']),
-  r('dancer', 'Dancer or Movement Artist', 'actor', ['headshots', 'acting-reel', 'special-skills'], ['choreography', 'movement']),
+  // Two roles since 2026-11-12 (Joey); they used to be one, "Dancer or Movement Artist".
+  r('dancer', 'Dancer', 'actor', ['headshots', 'acting-reel', 'special-skills'], ['dance', 'choreography', 'dancer or movement artist']),
+  r('movement-artist', 'Movement Artist', 'actor', ['headshots', 'acting-reel', 'special-skills'], ['movement', 'physical theatre', 'creature performer', 'dancer or movement artist']),
   r('host', 'Host or Presenter', 'actor', ['headshots', 'acting-reel'], ['presenter', 'mc']),
   r('background', 'Background Performer', 'actor', ['headshots'], ['extra']),
   // Artist
   // Screenwriter and Composer stay Artists but also sit in the Writing and Sound departments.
   { ...r('screenwriter', 'Screenwriter', 'artist', ['writing-samples', 'filmography'], ['writer', 'scriptwriter']), department: 'writing' },
-  r('writer', 'Writer', 'artist', ['writing-samples'], ['author', 'playwright']),
+  { ...r('writer', 'Writer', 'artist', ['writing-samples'], ['author', 'playwright']), department: 'writing' }, // Writing department, Joey 2026-11-12
   { ...r('composer', 'Composer', 'artist', ['audio-samples', 'production-credits'], ['score', 'music']), department: 'sound' },
   r('musician', 'Musician', 'artist', ['audio-samples'], ['music']),
   r('photographer', 'Photographer', 'artist', ['gallery', 'equipment'], ['stills', 'photography']),
@@ -91,7 +93,7 @@ export const roles: ProfessionalRole[] = [
   { ...r('costume-designer', 'Costume Designer', 'artist', ['gallery', 'production-credits']), department: 'art' },
   { ...r('wardrobe', 'Wardrobe', 'artist', ['gallery', 'production-credits'], ['wardrobe supervisor', 'costumer', 'dresser']), department: 'art' },
   // Keeps the old "Makeup Artist" id so current profiles still match.
-  { ...r('makeup-artist', 'Hair and Makeup', 'artist', ['gallery', 'production-credits'], ['makeup artist', 'mua', 'hair stylist', 'hmu']), department: 'art' },
+  { ...r('makeup-artist', 'Hair & Makeup', 'artist', ['gallery', 'production-credits'], ['hair and makeup', 'makeup artist', 'mua', 'hair stylist', 'hmu']), department: 'art' },
   { ...r('sfx-makeup', 'SFX Makeup', 'artist', ['gallery', 'production-credits'], ['special effects makeup', 'prosthetics']), department: 'art' },
   // Filmmaker, by department (Joey, 2026-11-11). Existing ids are kept so current profiles still match.
   // Directing
