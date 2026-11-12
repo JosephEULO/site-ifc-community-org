@@ -310,6 +310,9 @@ create policy "own reels, or anyone's for the super-admin" on public.profile_ree
 
 -- API access (row-level security above decides row by row) -----------------------------------------
 
+-- Supabase gives new tables to the API roles by default (its "auto-expose"), so start these from
+-- nothing too, as 20261112100400_api_grants.sql does for the rest.
+revoke all on public.site_images, public.events, public.projects, public.profile_reels from anon, authenticated;
 grant select on public.site_images, public.events, public.projects, public.profile_reels to anon, authenticated;
 grant update on public.site_images to authenticated;
 grant insert, update on public.events, public.projects to authenticated;
