@@ -33,5 +33,44 @@ do $do$ begin
 end $do$;
 grant execute on all functions in schema auth to anon, authenticated, service_role;
 
+-- Storage: the two tables and columns of Supabase Storage that our storage rules use (bucket settings,
+-- and each file's bucket, name and reported metadata). On Supabase the storage server checks a bucket's
+-- size limit and file types itself and then writes the row as the signed-in user, so the rules on
+-- storage.objects decide; the tests do the same by writing rows directly as that user.
+create schema if not exists storage;
+grant usage on schema storage to anon, authenticated, service_role;
+create table if not exists storage.buckets (
+  id text primary key,
+  name text not null unique,
+  owner uuid,
+  owner_id text,
+  public boolean default false,
+  avif_autodetection boolean default false,
+  file_size_limit bigint,
+  allowed_mime_types text[],
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+create table if not exists storage.objects (
+  id uuid primary key default gen_random_uuid(),
+  bucket_id text references storage.buckets (id),
+  name text,
+  owner uuid,
+  owner_id text,
+  metadata jsonb,
+  user_metadata jsonb,
+  version text,
+  path_tokens text[] generated always as (string_to_array(name, '/')) stored,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now(),
+  last_accessed_at timestamptz default now(),
+  unique (bucket_id, name)
+);
+alter table storage.buckets enable row level security;
+alter table storage.objects enable row level security;
+grant select, insert, update, delete on storage.objects to anon, authenticated, service_role;
+grant select on storage.buckets to anon, authenticated;
+grant all on storage.buckets to service_role;
+
 -- No default table grants here, on purpose: the hosted project has "auto-expose new tables" off,
 -- so our migrations grant access explicitly (20261112100400_api_grants.sql) and the tests check that.

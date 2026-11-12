@@ -80,8 +80,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: supabase db start
       # The access-rule tests only: the backup test needs a second database and pg_dump matching
-      # the stack's Postgres version, which the plain PostgreSQL job covers.
-      - run: pnpm test:db supabase/tests/access.test.ts supabase/tests/content.test.ts
+      # the stack's Postgres version, which the plain PostgreSQL job covers. media.test.ts runs the
+      # storage rules against Supabase's real storage schema (the plain job uses a stand-in).
+      - run: pnpm test:db supabase/tests/access.test.ts supabase/tests/content.test.ts supabase/tests/media.test.ts
         env:
           DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322
           TEST_DB: postgres
