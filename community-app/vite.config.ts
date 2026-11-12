@@ -13,11 +13,17 @@ export default defineConfig(({ mode }) => ({
   define: { __PREVIEW_BUILD__: JSON.stringify(mode === 'preview') },
   build: { outDir: mode === 'preview' ? 'dist-preview' : 'dist' },
   test: {
-    // App tests only; the database tests have their own config (vitest.db.config.ts).
-    include: ['src/**/*.test.{ts,tsx}'],
-    environment: 'jsdom',
-    globals: true,
-    setupFiles: ['./src/test/setup.ts'],
-    css: false,
+    // The database tests have their own config (vitest.db.config.ts).
+    projects: [
+      {
+        extends: true,
+        test: { name: 'app', include: ['src/**/*.test.{ts,tsx}'], environment: 'jsdom', globals: true, setupFiles: ['./src/test/setup.ts'], css: false },
+      },
+      {
+        // The Edge Functions' plain TypeScript parts (supabase/functions/_shared), in Node like Deno's Web APIs.
+        extends: true,
+        test: { name: 'edge-functions', include: ['supabase/functions/**/*.test.ts'], environment: 'node' },
+      },
+    ],
   },
 }));

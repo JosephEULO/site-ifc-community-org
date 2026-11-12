@@ -8,6 +8,7 @@
   },
   "include": [
     "supabase/tests",
+    "supabase/functions/_shared",
     "scripts",
     "vitest.db.config.ts"
   ]

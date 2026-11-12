@@ -86,3 +86,16 @@ enabled = false
 client_id = "env(SUPABASE_AUTH_EXTERNAL_FACEBOOK_CLIENT_ID)"
 secret = "env(SUPABASE_AUTH_EXTERNAL_FACEBOOK_SECRET)"
 redirect_uri = ""
+
+# Edge Functions (milestone 4). Both need the caller's sign-in. Neither is deployed anywhere yet.
+# optimise-image: server-side image optimisation for every upload (plan, section 2f).
+[functions.optimise-image]
+enabled = true
+verify_jwt = true
+
+# stream-video: the Super Admin's videos on Cloudflare Stream. Not connected yet: it answers
+# "Not connected yet: Cloudflare Stream" until Joey's Cloudflare settings are in its environment
+# (supabase/README.md, "Cloudflare Stream").
+[functions.stream-video]
+enabled = true
+verify_jwt = true

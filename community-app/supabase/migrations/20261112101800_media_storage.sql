@@ -80,6 +80,7 @@ end $$;
 -- An upload into the incoming bucket, by its name:
 --   {me}/post/{file}                                  a picture for a post of mine
 --   {me}/portfolio/{file}                             a portfolio still or headshot of mine
+--   {me}/poster/{file}                                a still for a video (Super Admin only, as only they post video)
 --   {me}/picture/{kind}/{owner}/{banner|avatar}/{file} a banner or picture I may change
 create function private.can_upload_media(name text) returns boolean
 language plpgsql stable security definer set search_path = '' as $$
@@ -92,6 +93,7 @@ begin
   return case parts[2]
     when 'post' then n = 3
     when 'portfolio' then n = 3
+    when 'poster' then n = 3 and private.is_super_admin()
     when 'picture' then n = 6 and private.can_write_picture(parts[3], parts[4], parts[5])
     else false end;
 end $$;

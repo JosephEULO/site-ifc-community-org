@@ -71,6 +71,8 @@ describe('uploading (plan 2f)', () => {
     expect(await db.fails('insert into storage.objects (bucket_id, name) values ($1, $2)', ['incoming', `${luis.id}/post/${fileId()}.jpg`])).toMatch(/row-level security/);
     expect(await db.fails('insert into storage.objects (bucket_id, name) values ($1, $2)', ['incoming', `${maya.id}/picture/profile/${luis.id}/avatar/${fileId()}.jpg`])).toMatch(/row-level security/);
     expect(await db.fails('insert into storage.objects (bucket_id, name) values ($1, $2)', ['incoming', `${maya.id}/reel/${fileId()}.jpg`])).toMatch(/row-level security/);
+    // Video stills are for the Super Admin, who alone posts video.
+    expect(await db.fails('insert into storage.objects (bucket_id, name) values ($1, $2)', ['incoming', `${maya.id}/poster/${fileId()}.jpg`])).toMatch(/row-level security/);
     expect(await db.fails('insert into storage.objects (bucket_id, name) values ($1, $2)', ['incoming', `${maya.id}/post/../${fileId()}.jpg`])).toMatch(/row-level security/);
     expect(await db.fails('insert into storage.objects (bucket_id, name) values ($1, $2)', ['incoming', `${maya.id}/picture/profile/${maya.id}/cover/${fileId()}.jpg`])).toMatch(/row-level security/);
 
@@ -131,6 +133,7 @@ describe('uploading (plan 2f)', () => {
 
     // Video files never go into storage, not even the Super Admin's: they go to Cloudflare Stream.
     await db.as(joseph.id);
+    await upload(db, 'incoming', `${joseph.id}/poster/${fileId()}.jpg`); // a still for a video is fine
     expect(await db.fails('insert into storage.objects (bucket_id, name, metadata) values ($1, $2, $3)',
       ['incoming', `${joseph.id}/post/${fileId()}.mp4`, { size: 5_000_000, mimetype: 'video/mp4' }])).toMatch(/row-level security/);
     expect(await db.fails('insert into storage.objects (bucket_id, name, metadata) values ($1, $2, $3)',
