@@ -26,3 +26,23 @@ export const setCommentHidden = pick('setCommentHidden');
 export const submitApplication = pick('submitApplication');
 export const reviewApplication = pick('reviewApplication');
 export const setModerator = pick('setModerator');
+
+// Milestone 2: accounts and onboarding.
+export const updateProfile = pick('updateProfile');
+export const changeHandle = pick('changeHandle');
+export const signUp = pick('signUp');
+export const signIn = pick('signIn');
+export const signOut = pick('signOut');
+export const startOAuth = pick('startOAuth');
+export const connectSignInMethod = pick('connectSignInMethod');
+export const requestPasswordReset = pick('requestPasswordReset');
+export const setNewPassword = pick('setNewPassword');
+export const changeEmail = pick('changeEmail');
+export const getAccountSession = pick('getAccountSession');
+export const onAccountSessionChange = pick('onAccountSessionChange');
+export const getOnboarding = pick('getOnboarding');
+export const saveOnboardingStep = pick('saveOnboardingStep');
+export const getMySettings = pick('getMySettings');
+export const saveMySettings = pick('saveMySettings');
+export const exportMyData = pick('exportMyData');
+export const deleteMyAccount = pick('deleteMyAccount');

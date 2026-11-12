@@ -29,6 +29,10 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322 TEST_DB=postgres SKI
 
 The app reads from the mock backend unless `.env.local` sets `VITE_BACKEND=supabase` with the
 project URL and anon key (see `.env.example`). Only the functions listed in
-`src/core/api/index.ts` have moved so far; sign-in arrives in milestone 2.
+`src/core/api/index.ts` have moved so far. Milestone 2 adds sign-up, sign-in, password reset,
+Google and Facebook (switched off in `config.toml` until the apps exist), profile saves, handle
+changes, onboarding steps, settings, data export and account deletion. Deleting an account
+anonymises it in the database and queues it in `account_deletions`; a server job (still to build,
+with the service role) then removes the sign-in from Supabase Auth.
 
 Backups and restore: see `scripts/backup/README.md`.

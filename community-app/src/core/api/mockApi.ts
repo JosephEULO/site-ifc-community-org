@@ -14,12 +14,14 @@ import { MAX_COMMENT_CHARS, validatePostContent } from '../profile/postSchema';
 import { canDiscoverSpace, canEditEventPictures, canEditMemberImages, canEditSpacePictures, canManageCommunityContent, canManageEvent, canModerate, canParticipateInSpace, canReadPost, isSuperAdmin } from '../permissions';
 import { eventStore } from './eventStore';
 import { projectStore } from './projectStore';
-import { categories, departments, getRole, isConfiguredRole, portfolioSections, rankedRoles, roleSearchTerms, roleSelectionSchema, roles as liveRoles, type ProfessionalRole } from '../taxonomy';
-import { validateProfileWrite, videoValues, type ProfileWrite, type WriteResult } from '../profile/schema';
+import { categories, departments, getRole, isConfiguredRole, portfolioSections, rankedRoles, roleSearchTerms, roleSelectionSchema, roleSelectionSchemaFor, roles as liveRoles, type ProfessionalRole } from '../taxonomy';
+import { basicsSchema, validateProfileWrite, videoValues, type ProfileWrite, type WriteResult } from '../profile/schema';
 import { handleFormatError, handleFromName, nextFreeHandle, nextHandleChange } from '../profile/handles';
 import { assignTier, isTierId, tierFor, type Tier } from '../membership/tiers';
 import { accessFor, describeRule, isTieredModule, validRule, type AccessRule, type ModuleAccess, type TieredModuleId } from '../membership/moduleAccess';
-import { settingsFor, useSettingsStore } from '../settings/settingsStore';
+import { settingsFor, settingsProblems, useSettingsStore, type MemberSettings } from '../settings/settingsStore';
+import { emailSchema, issues, onboardingProgress, passwordProblems, signUpSchema, type AccountSession, type OAuthProvider, type OnboardingData, type OnboardingProgress, type OnboardingStep, type SignUpInput } from '../auth/account';
+import { useSession, currentAccount } from '../auth/session';
 import { normalizeRichText, richTextLength, richTextPlain } from '../richtext';
 import { LOUNGE_SPACE_ID } from './seed';
 import type { ApplicationAction, ApplicationStatus, Comment, LabAnswers, LabApplication, SpaceVisibility, CommunityEvent, EventStatus, ProjectStatus, Member, MockStill, Post, PostMedia, PostVisibility, ProjectPreview, ReactionKey, Space, Viewer } from '../types';
@@ -1625,4 +1627,177 @@ export function setModuleAccess(claimed: Viewer, id: TieredModuleId, rule: Acces
   const label = COMMUNITY_MODULES.find((m) => m.id === id)?.label ?? id;
   adminStore.log({ actorId: admin.actorId, area: 'module', summary: `Changed who can use ${label}`, detail: `${describeRule(before)} → ${describeRule(rule)}${rule.below === 'view' ? ' (others can look)' : ''}` });
   return delay({ ok: true, value: rule });
+}
+
+// Accounts and onboarding (Phase 2, milestone 2) ----------------------------------------------------
+// The preview signs in with the demo account switcher, so real sign-in, sign-up and account deletion
+// only check their input here and then say so. Onboarding steps, settings and data export work on the
+// demo store with the same rules the database applies (supabase/migrations/20261112100700_accounts.sql).
+
+export const DEMO_AUTH_MESSAGE = 'This preview uses demo accounts: switch accounts from the top right. Real sign-in comes with the live site.';
+
+function demoSession(): AccountSession | null {
+  const { accountId, joinedMemberId } = useSession.getState();
+  const memberId = currentAccount(accountId, joinedMemberId).memberId;
+  return memberId ? { userId: memberId, email: null, emailConfirmed: true, methods: ['email'] } : null;
+}
+
+/** Create an account with email and password. The live site then sends a confirmation email. */
+export function signUp(input: SignUpInput): Promise<WriteResult<{ needsEmailConfirmation: boolean }>> {
+  const problems = issues(signUpSchema.safeParse(input));
+  return delay(problems.length ? { ok: false, errors: problems } : { ok: false, errors: [DEMO_AUTH_MESSAGE] });
+}
+
+export function signIn(email: string, password: string): Promise<WriteResult<AccountSession>> {
+  const problems = [...issues(emailSchema.safeParse(email)), ...(password ? [] : ['Enter your password.'])];
+  return delay(problems.length ? { ok: false, errors: problems } : { ok: false, errors: [DEMO_AUTH_MESSAGE] });
+}
+
+export async function signOut(): Promise<void> {
+  useSession.getState().setAccount('visitor');
+}
+
+export function startOAuth(_provider: OAuthProvider, _redirectTo?: string): Promise<WriteResult<{ url: string }>> {
+  return delay({ ok: false, errors: [DEMO_AUTH_MESSAGE] });
+}
+
+/** Connect Google or Facebook to the signed-in account (Settings). */
+export function connectSignInMethod(_provider: OAuthProvider, _redirectTo?: string): Promise<WriteResult<{ url: string }>> {
+  return delay({ ok: false, errors: [DEMO_AUTH_MESSAGE] });
+}
+
+/** Always answers the same way, so nobody can find out whether an address has an account. */
+export function requestPasswordReset(email: string, _redirectTo?: string): Promise<WriteResult<true>> {
+  const problems = issues(emailSchema.safeParse(email));
+  return delay(problems.length ? { ok: false, errors: problems } : { ok: true, value: true });
+}
+
+/** The last step of a password reset, or a change of password in Settings. */
+export function setNewPassword(password: string): Promise<WriteResult<true>> {
+  const problems = passwordProblems(password);
+  return delay(problems.length ? { ok: false, errors: problems } : { ok: false, errors: [DEMO_AUTH_MESSAGE] });
+}
+
+export function changeEmail(email: string): Promise<WriteResult<true>> {
+  const problems = issues(emailSchema.safeParse(email));
+  return delay(problems.length ? { ok: false, errors: problems } : { ok: false, errors: [DEMO_AUTH_MESSAGE] });
+}
+
+export function getAccountSession(): Promise<AccountSession | null> {
+  return delay(demoSession());
+}
+
+/** Calls back whenever someone signs in or out. Returns the function that stops listening. */
+export function onAccountSessionChange(listener: (session: AccountSession | null) => void): () => void {
+  return useSession.subscribe((st, prev) => {
+    if (st.accountId !== prev.accountId || st.joinedMemberId !== prev.joinedMemberId) listener(demoSession());
+  });
+}
+
+// Members who were already here when onboarding arrived have nothing left to do.
+const onboardingByMember = new Map<string, { done: OnboardingStep[]; skipped: OnboardingStep[]; finishedAt?: string }>();
+function onboardingOf(memberId: string) {
+  return onboardingByMember.get(memberId) ?? { done: ['photo', 'cover', 'basics', 'roles', 'bio'] as OnboardingStep[], skipped: [], finishedAt: `${store.byId(memberId)?.joinedYear ?? 2026}-01-01T00:00:00.000Z` };
+}
+
+/** Start the guided setup for a new member (the join flow calls this once the profile exists). */
+export function beginOnboarding(memberId: string) {
+  onboardingByMember.set(memberId, { done: [], skipped: [] });
+}
+
+export function getOnboarding(claimed: Viewer): Promise<OnboardingProgress | null> {
+  const viewer = trusted(claimed);
+  if (!viewer.member) return delay(null);
+  const o = onboardingOf(viewer.member.id);
+  return delay(onboardingProgress(o.done, o.skipped, o.finishedAt));
+}
+
+/** Save one setup step, or skip it with null. Same checks as the profile editor. */
+export function saveOnboardingStep<S extends OnboardingStep>(claimed: Viewer, step: S, data: OnboardingData[S] | null): Promise<WriteResult<OnboardingProgress>> {
+  const viewer = trusted(claimed);
+  const member = viewer.member;
+  if (!member) return delay({ ok: false, errors: ['Sign in to set up your profile.'] });
+  const o = { ...onboardingOf(member.id) };
+  if (data === null) {
+    if (!o.done.includes(step)) o.skipped = [...o.skipped.filter((s) => s !== step), step];
+  } else {
+    let next: Member = member;
+    let errors: string[] = [];
+    if (step === 'photo' || step === 'cover') {
+      const pic = step === 'photo' ? (data as OnboardingData['photo']).avatar : (data as OnboardingData['cover']).banner;
+      const problem = pic ? checkPicture(pic) : `Choose ${step === 'photo' ? 'a photo' : 'a cover image'}, or skip this step.`;
+      if (problem) errors = [problem];
+      else next = { ...member, [step === 'photo' ? 'avatar' : 'banner']: applyPicture(member[step === 'photo' ? 'avatar' : 'banner'], pic) };
+    } else if (step === 'basics') {
+      const d = data as OnboardingData['basics'];
+      const parsed = basicsSchema.pick({ displayName: true, location: true, pronouns: true }).safeParse(d);
+      errors = issues(parsed);
+      if (parsed.success) next = { ...member, displayName: parsed.data.displayName, location: parsed.data.location, pronouns: parsed.data.pronouns || undefined };
+    } else if (step === 'roles') {
+      const roles = (data as OnboardingData['roles']).roles;
+      errors = issues(roleSelectionSchemaFor(member.roles.map((r) => r.roleId)).safeParse(roles));
+      if (!errors.length) next = { ...member, roles: [...roles].sort((a, b) => a.rank - b.rank) };
+    } else {
+      const d = data as OnboardingData['bio'];
+      const bio = normalizeRichText(d.bio ?? '');
+      if (!richTextLength(bio)) errors = ['Write a line or two, or skip this step.'];
+      else errors = issues(basicsSchema.shape.bio.safeParse(bio));
+      if (!errors.length) next = { ...member, bio: bio.trim(), openToCollaborate: d.openToCollaborate ?? member.openToCollaborate };
+    }
+    if (errors.length) return delay({ ok: false, errors });
+    store.upsert(next);
+    o.done = [...o.done.filter((s) => s !== step), step];
+    o.skipped = o.skipped.filter((s) => s !== step);
+  }
+  const progress = onboardingProgress(o.done, o.skipped, o.finishedAt);
+  if (!o.finishedAt && progress.next === null) o.finishedAt = new Date().toISOString();
+  onboardingByMember.set(member.id, o);
+  return delay({ ok: true, value: onboardingProgress(o.done, o.skipped, o.finishedAt) });
+}
+
+export function getMySettings(claimed: Viewer): Promise<MemberSettings> {
+  const viewer = trusted(claimed);
+  return delay(settingsFor(useSettingsStore.getState().byMember, viewer.member?.id ?? 'visitor'));
+}
+
+export function saveMySettings(claimed: Viewer, settings: MemberSettings): Promise<WriteResult<MemberSettings>> {
+  const viewer = trusted(claimed);
+  if (!viewer.member) return delay({ ok: false, errors: ['Join the Collective to save settings to an account.'] });
+  const problems = settingsProblems(settings);
+  if (problems.length) return delay({ ok: false, errors: problems });
+  useSettingsStore.getState().update(viewer.member.id, () => settings);
+  return delay({ ok: true, value: settings });
+}
+
+/** Everything held about the signed-in member, as one document (Settings, "Download my data"). */
+export function exportMyData(claimed: Viewer): Promise<WriteResult<Record<string, unknown>>> {
+  const viewer = trusted(claimed);
+  const me = viewer.member;
+  if (!me) return delay({ ok: false, errors: ['Sign in to download your data.'] });
+  const posts = postStore.all().filter((p) => p.authorId === me.id);
+  const comments = postStore.all().flatMap((p) => p.comments.filter((c) => c.authorId === me.id).map((c) => ({ ...c, postId: p.id })));
+  const o = onboardingOf(me.id);
+  return delay({
+    ok: true,
+    value: {
+      format: 'Indie Film Collective data export, version 1',
+      exportedAt: new Date().toISOString(),
+      profile: me,
+      settings: settingsFor(useSettingsStore.getState().byMember, me.id),
+      onboarding: onboardingProgress(o.done, o.skipped, o.finishedAt),
+      spaces: viewer.spaceIds.map((id) => ({ space: spaceStore.byId(id)?.name ?? id, slug: spaceStore.byId(id)?.slug ?? id })),
+      posts, comments,
+      labApplication: applicationStore.byMember(me.id) ?? null,
+    },
+  });
+}
+
+/** Delete your own account: type your handle to confirm. The Super Admin can't be deleted this way. */
+export function deleteMyAccount(claimed: Viewer, confirmHandle: string): Promise<WriteResult<true>> {
+  const viewer = trusted(claimed);
+  const me = viewer.member;
+  if (!me) return delay({ ok: false, errors: ['Sign in to delete your account.'] });
+  if (isSuperAdmin(viewer)) return delay({ ok: false, errors: ['The super-admin account can’t be deleted here.'] });
+  if (confirmHandle.trim().replace(/^@/, '').toLowerCase() !== me.handle.toLowerCase()) return delay({ ok: false, errors: ['Type your handle to confirm.'] });
+  return delay({ ok: false, errors: ['Demo accounts can’t be deleted in this preview.'] });
 }

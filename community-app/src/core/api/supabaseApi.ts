@@ -6,9 +6,13 @@
  * friendlier messages; the database checks again.
  *
  * Milestone 1 moves the feed, posting, comments, reactions, editing, moderation, Lab applications
- * and moderator changes. The rest moves in milestones 2 and 3 (see the Phase 2 plan).
+ * and moderator changes. Milestone 2 adds sign-up, sign-in, password reset, Google and Facebook,
+ * sessions, profile saves, handle changes, onboarding steps, settings, data export and account
+ * deletion. The rest moves in milestone 3 onwards (see the Phase 2 plan).
  */
-import type { PostgrestError } from '@supabase/supabase-js';
+import type { AuthError, PostgrestError, User } from '@supabase/supabase-js';
+import { emailSchema, issues, onboardingProgress, passwordProblems, signUpSchema, type AccountSession, type OnboardingData, type OnboardingProgress, type OnboardingStep, type PictureInput, type SignInMethod } from '../auth/account';
+import { DEFAULT_SETTINGS, settingsProblems, type MemberSettings } from '../settings/settingsStore';
 import { normalizeRichText, richTextLength } from '../richtext';
 import { validatePostContent, MAX_COMMENT_CHARS } from '../profile/postSchema';
 import type { WriteResult } from '../profile/schema';
@@ -97,10 +101,13 @@ function toApplication(r: ApplicationRow): LabApplication {
 export function friendly(error: PostgrestError | null): string {
   if (!error) return 'Something went wrong.';
   if (/row-level security/i.test(error.message)) return "You can't do that here.";
+  if (error.code === '23505' && /handle/.test(error.message)) return 'That handle is taken.';
   return error.message;
 }
 
-const fail = <T>(error: PostgrestError | null | string): WriteResult<T> => ({ ok: false, errors: [typeof error === 'string' ? error : friendly(error)] });
+/** Our database functions list several problems one per line; the screens show them as a list. */
+const fail = <T>(error: PostgrestError | null | string): WriteResult<T> =>
+  ({ ok: false, errors: (typeof error === 'string' ? error : friendly(error)).split('\n').filter(Boolean) });
 
 const POST_SELECT = '*, author:profiles!posts_author_id_fkey(*, profile_roles(*)), space:spaces(*), comments(*), reactions(profile_id, kind)';
 
@@ -212,4 +219,213 @@ export const reviewApplication: typeof Mock.reviewApplication = async (_claimed,
 export const setModerator: typeof Mock.setModerator = async (_claimed, memberId, on) => {
   const { data, error } = await supabase().rpc('set_moderator', { profile: memberId, make: on }).single<ProfileRow>();
   return error || !data ? fail(error) : { ok: true, value: toMember({ ...data, profile_roles: [] }) };
+};
+
+// Milestone 2: accounts and onboarding ------------------------------------------------------------
+
+const PROFILE_SELECT = '*, profile_roles(*)';
+
+async function loadMember(id: string): Promise<WriteResult<Member>> {
+  const { data, error } = await supabase().from('profiles').select(PROFILE_SELECT).eq('id', id).single<ProfileRow>();
+  return error || !data ? fail(error) : { ok: true, value: toMember(data) };
+}
+
+/**
+ * Save a profile's basics and roles. The database's save_profile() checks every rule again (and
+ * lets the Super Admin edit anyone's). Portfolio entries aren't stored on the server until uploads
+ * arrive in milestone 4, so they aren't sent.
+ */
+export const updateProfile: typeof Mock.updateProfile = async (_claimed, memberId, input) => {
+  const profile = {
+    displayName: input.displayName, handle: input.handle, pronouns: input.pronouns ?? '', location: input.location,
+    bio: normalizeRichText(input.bio), openToCollaborate: input.openToCollaborate,
+    roles: input.roles.map((r) => ('displayLabel' in r && r.displayLabel ? { roleId: r.roleId, rank: r.rank, displayLabel: r.displayLabel } : { roleId: r.roleId, rank: r.rank })),
+  };
+  const { error } = await supabase().rpc('save_profile', { profile, member: memberId });
+  return error ? fail(error) : loadMember(memberId);
+};
+
+export const changeHandle: typeof Mock.changeHandle = async (_claimed, memberId, handle) => {
+  const { error } = await supabase().rpc('change_handle', { new_handle: handle, member: memberId });
+  return error ? fail(error) : loadMember(memberId);
+};
+
+// Sign-in, through Supabase Auth. Email confirmation, password length and rate limits are set in
+// supabase/config.toml; the checks here only give quicker, friendlier answers.
+
+const callbackUrl = (redirectTo?: string) => redirectTo ?? (typeof window === 'undefined' ? undefined : `${window.location.origin}/auth/callback`);
+
+export function toAccountSession(user: User | null | undefined): AccountSession | null {
+  if (!user) return null;
+  const known: SignInMethod[] = ['email', 'google', 'facebook'];
+  const methods = [...new Set((user.identities ?? []).map((i) => i.provider))].filter((p): p is SignInMethod => known.includes(p as SignInMethod));
+  return { userId: user.id, email: user.email ?? null, emailConfirmed: Boolean(user.email_confirmed_at), methods: methods.length ? methods : ['email'] };
+}
+
+/** Supabase Auth's refusals, worded for people. */
+export function friendlyAuth(error: AuthError): string {
+  if (error.status === 429 || /rate limit|too many/i.test(error.message)) return 'Too many tries. Wait a few minutes and try again.';
+  if (/invalid login credentials/i.test(error.message)) return "That email and password don't match.";
+  if (/email not confirmed/i.test(error.message)) return 'Confirm your email first: the link is in your inbox.';
+  if (/already registered|already been registered/i.test(error.message)) return 'There is already an account with that email. Sign in, or reset your password.';
+  if (/identity.*already exists|already linked/i.test(error.message)) return 'That account is already connected to another member.';
+  return error.message;
+}
+const authFail = <T>(error: AuthError): WriteResult<T> => ({ ok: false, errors: [friendlyAuth(error)] });
+
+export const signUp: typeof Mock.signUp = async (input) => {
+  const parsed = signUpSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, errors: issues(parsed) };
+  const { email, password, firstName, lastName } = parsed.data;
+  const { data, error } = await supabase().auth.signUp({
+    email, password,
+    // The database makes the handle from these (@josepheulo) when the account is created.
+    options: { data: { first_name: firstName, last_name: lastName, display_name: `${firstName} ${lastName}`.trim() }, emailRedirectTo: callbackUrl() },
+  });
+  return error ? authFail(error) : { ok: true, value: { needsEmailConfirmation: !data.session } };
+};
+
+export const signIn: typeof Mock.signIn = async (email, password) => {
+  const parsed = emailSchema.safeParse(email);
+  if (!parsed.success || !password) return { ok: false, errors: [...issues(parsed), ...(password ? [] : ['Enter your password.'])] };
+  const { data, error } = await supabase().auth.signInWithPassword({ email: parsed.data, password });
+  return error ? authFail(error) : { ok: true, value: toAccountSession(data.user)! };
+};
+
+export const signOut: typeof Mock.signOut = async () => {
+  await supabase().auth.signOut();
+};
+
+export const startOAuth: typeof Mock.startOAuth = async (provider, redirectTo) => {
+  const { data, error } = await supabase().auth.signInWithOAuth({ provider, options: { redirectTo: callbackUrl(redirectTo), skipBrowserRedirect: true } });
+  return error ? authFail(error) : { ok: true, value: { url: data.url ?? '' } };
+};
+
+export const connectSignInMethod: typeof Mock.connectSignInMethod = async (provider, redirectTo) => {
+  const { data, error } = await supabase().auth.linkIdentity({ provider, options: { redirectTo: callbackUrl(redirectTo), skipBrowserRedirect: true } });
+  return error ? authFail(error) : { ok: true, value: { url: data.url ?? '' } };
+};
+
+/** Answers the same whether or not the address has an account; only a rate limit is reported. */
+export const requestPasswordReset: typeof Mock.requestPasswordReset = async (email, redirectTo) => {
+  const parsed = emailSchema.safeParse(email);
+  if (!parsed.success) return { ok: false, errors: issues(parsed) };
+  const { error } = await supabase().auth.resetPasswordForEmail(parsed.data, { redirectTo: callbackUrl(redirectTo) });
+  if (error && (error.status === 429 || /rate limit/i.test(error.message))) return authFail(error);
+  return { ok: true, value: true };
+};
+
+export const setNewPassword: typeof Mock.setNewPassword = async (password) => {
+  const problems = passwordProblems(password);
+  if (problems.length) return { ok: false, errors: problems };
+  const { error } = await supabase().auth.updateUser({ password });
+  return error ? authFail(error) : { ok: true, value: true };
+};
+
+/** Supabase sends a confirmation to the new address (and the old one) before the change takes effect. */
+export const changeEmail: typeof Mock.changeEmail = async (email) => {
+  const parsed = emailSchema.safeParse(email);
+  if (!parsed.success) return { ok: false, errors: issues(parsed) };
+  const { error } = await supabase().auth.updateUser({ email: parsed.data }, { emailRedirectTo: callbackUrl() });
+  return error ? authFail(error) : { ok: true, value: true };
+};
+
+/** Checks the session with Supabase Auth, rather than trusting what the browser has stored. */
+export const getAccountSession: typeof Mock.getAccountSession = async () => {
+  const { data } = await supabase().auth.getUser();
+  return toAccountSession(data.user);
+};
+
+export const onAccountSessionChange: typeof Mock.onAccountSessionChange = (listener) => {
+  const { data } = supabase().auth.onAuthStateChange((_event, session) => listener(toAccountSession(session?.user)));
+  return () => data.subscription.unsubscribe();
+};
+
+// Onboarding ---------------------------------------------------------------------------------------
+
+interface OnboardingRow { done: OnboardingStep[]; skipped: OnboardingStep[]; finishedAt: string | null }
+const toProgress = (r: OnboardingRow): OnboardingProgress => onboardingProgress(r.done ?? [], r.skipped ?? [], r.finishedAt ?? undefined);
+
+/** A picture as the database stores it: a storage path, or an https address, with its framing. */
+export function toPictureJson(p: PictureInput) {
+  const frame = { focusX: Math.round(p.focusX), focusY: Math.round(p.focusY), zoom: Math.round(p.zoom * 100) / 100 };
+  return p.src.startsWith('https://') ? { url: p.src, ...frame } : { path: p.src, ...frame };
+}
+
+export function toStepData(step: OnboardingStep, data: OnboardingData[OnboardingStep]): Record<string, unknown> {
+  switch (step) {
+    case 'photo': return { avatar: toPictureJson((data as OnboardingData['photo']).avatar) };
+    case 'cover': return { banner: toPictureJson((data as OnboardingData['cover']).banner) };
+    case 'bio': {
+      const d = data as OnboardingData['bio'];
+      return { bio: normalizeRichText(d.bio), ...(d.openToCollaborate === undefined ? {} : { openToCollaborate: d.openToCollaborate }) };
+    }
+    default: return { ...data };
+  }
+}
+
+export const getOnboarding: typeof Mock.getOnboarding = async () => {
+  const { data, error } = await supabase().rpc('get_onboarding');
+  return error || !data ? null : toProgress(data as OnboardingRow);
+};
+
+export const saveOnboardingStep: typeof Mock.saveOnboardingStep = async (_claimed, step, data) => {
+  const { data: row, error } = await supabase().rpc('save_onboarding_step', { step, data: data === null ? {} : toStepData(step, data), skip: data === null });
+  return error || !row ? fail(error) : { ok: true, value: toProgress(row as OnboardingRow) };
+};
+
+// Settings -----------------------------------------------------------------------------------------
+
+export interface SettingsRow {
+  theme: MemberSettings['theme']; notify_mentions: boolean; notify_comments: boolean; notify_events: boolean; notify_space_activity: boolean;
+  email_digest: MemberSettings['notifications']['digest']; profile_visible_to: MemberSettings['privacy']['profileVisibleTo'];
+  who_can_tag: MemberSettings['privacy']['whoCanTag']; who_can_message: MemberSettings['privacy']['whoCanMessage']; show_location: boolean;
+}
+
+export function toSettings(r: SettingsRow): MemberSettings {
+  return {
+    theme: r.theme,
+    notifications: { mentions: r.notify_mentions, comments: r.notify_comments, events: r.notify_events, spaceActivity: r.notify_space_activity, digest: r.email_digest },
+    privacy: { profileVisibleTo: r.profile_visible_to, whoCanTag: r.who_can_tag, whoCanMessage: r.who_can_message, showLocation: r.show_location },
+  };
+}
+
+export function toSettingsRow(s: MemberSettings): SettingsRow {
+  return {
+    theme: s.theme, notify_mentions: s.notifications.mentions, notify_comments: s.notifications.comments, notify_events: s.notifications.events,
+    notify_space_activity: s.notifications.spaceActivity, email_digest: s.notifications.digest, profile_visible_to: s.privacy.profileVisibleTo,
+    who_can_tag: s.privacy.whoCanTag, who_can_message: s.privacy.whoCanMessage, show_location: s.privacy.showLocation,
+  };
+}
+
+/** Your own settings row (nobody else can read it), or the defaults when signed out. */
+export const getMySettings: typeof Mock.getMySettings = async () => {
+  const { data } = await supabase().from('account_settings').select('*').maybeSingle<SettingsRow>();
+  return data ? toSettings(data) : DEFAULT_SETTINGS;
+};
+
+export const saveMySettings: typeof Mock.saveMySettings = async (_claimed, settings) => {
+  const problems = settingsProblems(settings);
+  if (problems.length) return { ok: false, errors: problems };
+  const { data: auth } = await supabase().auth.getUser();
+  if (!auth.user) return fail('Join the Collective to save settings to an account.');
+  const { data, error } = await supabase().from('account_settings').update(toSettingsRow(settings)).eq('profile_id', auth.user.id).select('*');
+  if (error) return fail(error);
+  if (!data?.length) return fail('Your settings could not be saved.');
+  return { ok: true, value: toSettings(data[0] as SettingsRow) };
+};
+
+// Your data ----------------------------------------------------------------------------------------
+
+export const exportMyData: typeof Mock.exportMyData = async () => {
+  const { data, error } = await supabase().rpc('export_my_data');
+  return error || !data ? fail(error) : { ok: true, value: data as Record<string, unknown> };
+};
+
+/** Deletes the signed-in account (see request_account_deletion() for what goes and what stays), then signs out. */
+export const deleteMyAccount: typeof Mock.deleteMyAccount = async (_claimed, confirmHandle) => {
+  const { error } = await supabase().rpc('request_account_deletion', { confirm_handle: confirmHandle });
+  if (error) return fail(error);
+  await supabase().auth.signOut();
+  return { ok: true, value: true };
 };

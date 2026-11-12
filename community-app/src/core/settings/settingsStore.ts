@@ -71,6 +71,21 @@ export function settingsFor(byMember: Record<string, MemberSettings>, memberKey:
 /** The key settings are saved under: the member's id, or "visitor". */
 export const settingsKey = (memberId: string | null | undefined) => memberId ?? VISITOR_KEY;
 
+const SETTING_CHOICES = {
+  theme: ['dark', 'light', 'system'], digest: ['daily', 'weekly', 'off'], profileVisibleTo: ['everyone', 'members'], audience: ['everyone', 'shared', 'nobody'],
+} as const;
+
+/** Problems with a settings value, matching the database's checks on account_settings (supabase/migrations/20261112100700_accounts.sql). */
+export function settingsProblems(s: MemberSettings): string[] {
+  const ok = (list: readonly string[], v: unknown) => typeof v === 'string' && list.includes(v);
+  const n = s.notifications;
+  const p = s.privacy;
+  const bools = [n.mentions, n.comments, n.events, n.spaceActivity, p.showLocation].every((b) => typeof b === 'boolean');
+  return ok(SETTING_CHOICES.theme, s.theme) && ok(SETTING_CHOICES.digest, n.digest) && ok(SETTING_CHOICES.profileVisibleTo, p.profileVisibleTo)
+    && ok(SETTING_CHOICES.audience, p.whoCanTag) && ok(SETTING_CHOICES.audience, p.whoCanMessage) && bools
+    ? [] : ['Those settings can’t be saved.'];
+}
+
 /** Turns a theme choice into the theme to show, following the device for "system". */
 export function resolveTheme(choice: ThemeChoice, deviceDark: boolean): 'dark' | 'light' {
   if (choice === 'system') return deviceDark ? 'dark' : 'light';
