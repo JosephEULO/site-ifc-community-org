@@ -1298,6 +1298,18 @@ export function setMemberPicture(claimed: Viewer, memberId: string, slot: ImageS
   return delay({ ok: true, value: next });
 }
 
+/** Show or hide a member's picture over their profile banner: the owner, moderators and the super-admin (Joey, 2026-11-12). */
+export function setMemberShowAvatar(claimed: Viewer, memberId: string, on: boolean): Promise<WriteResult<boolean>> {
+  const viewer = trusted(claimed);
+  const member = store.byId(memberId);
+  if (!member) return delay({ ok: false, errors: ['Member not found.'] });
+  if (!viewer.member || !canEditMemberImages(viewer, member)) return delay({ ok: false, errors: ['You can only change your own profile.'] });
+  if ((member.showAvatar !== false) === on) return delay({ ok: true, value: on });
+  store.upsert({ ...member, showAvatar: on });
+  adminStore.log({ actorId: viewer.member.id, area: 'member', summary: `Turned ${on ? 'on' : 'off'} the profile picture on the banner of ${member.displayName}` });
+  return delay({ ok: true, value: on });
+}
+
 export function setSpacePicture(claimed: Viewer, spaceId: string, slot: ImageSlot, picture: PictureChoice | null): Promise<WriteResult<Space>> {
   const viewer = trusted(claimed);
   const space = spaceStore.byId(spaceId);

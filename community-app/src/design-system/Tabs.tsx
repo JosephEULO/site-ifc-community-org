@@ -1,0 +1,45 @@
+import clsx from 'clsx';
+
+/** The id of a tab and of the panel it controls, so pages can label their panels. */
+export const tabId = (tab: string) => `tab-${tab}`;
+export const panelId = (tab: string) => `panel-${tab}`;
+
+/**
+ * A row of page tabs (Spaces, profiles). Arrow keys move between tabs; only the current tab is in
+ * the Tab order. Pages render the matching role="tabpanel" with panelId() and tabId().
+ */
+export function TabList<T extends string>({ tabs, current, onChange, label, className }: {
+  tabs: readonly T[];
+  current: T;
+  onChange: (tab: T) => void;
+  label: string;
+  className?: string;
+}) {
+  return (
+    <div role="tablist" aria-label={label} className={clsx('flex gap-1 overflow-x-auto border-b border-line', className)}>
+      {tabs.map((t) => (
+        <button
+          key={t}
+          type="button"
+          role="tab"
+          id={tabId(t)}
+          aria-selected={current === t}
+          aria-controls={panelId(t)}
+          onClick={() => onChange(t)}
+          onKeyDown={(e) => {
+            const i = tabs.indexOf(t);
+            const next = e.key === 'ArrowRight' ? tabs[(i + 1) % tabs.length] : e.key === 'ArrowLeft' ? tabs[(i + tabs.length - 1) % tabs.length] : undefined;
+            if (!next) return;
+            e.preventDefault();
+            onChange(next);
+            document.getElementById(tabId(next))?.focus();
+          }}
+          tabIndex={current === t ? 0 : -1}
+          className={clsx('label-caps -mb-px border-b-2 px-4 py-3 transition motion-reduce:transition-none', current === t ? 'border-tungsten text-tungsten' : 'border-transparent text-muted hover:text-text')}
+        >
+          {t}
+        </button>
+      ))}
+    </div>
+  );
+}

@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import clsx from 'clsx';
 import { useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import { getRole } from '@/core/taxonomy';
@@ -14,7 +13,7 @@ import { isSuperAdmin } from '@/core/permissions';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { eventDate, formatCount } from '@/core/format';
-import { Avatar, ButtonLink, Card, EmptyState, Icon, Pill, Reveal, RoleLine, Skeleton } from '@/design-system';
+import { Avatar, ButtonLink, Card, EmptyState, Icon, panelId, Pill, Reveal, RoleLine, Skeleton, tabId, TabList } from '@/design-system';
 import { PostCard } from '../feed/PostCard';
 import { SharePrompt } from '../media/SharePrompt';
 import { JoinButton } from './JoinButton';
@@ -91,32 +90,9 @@ export function SpacePage() {
         </div>
       </HeroBanner>
 
-      <div role="tablist" aria-label={`${space.name} sections`} className="flex gap-1 overflow-x-auto border-b border-line">
-        {tabs.map((t) => (
-          <button
-            key={t}
-            role="tab"
-            id={`tab-${t}`}
-            aria-selected={current === t}
-            aria-controls={`panel-${t}`}
-            onClick={() => setTab(t)}
-            onKeyDown={(e) => {
-              const i = tabs.indexOf(t);
-              const next = e.key === 'ArrowRight' ? tabs[(i + 1) % tabs.length] : e.key === 'ArrowLeft' ? tabs[(i + tabs.length - 1) % tabs.length] : undefined;
-              if (!next) return;
-              e.preventDefault();
-              setTab(next);
-              document.getElementById(`tab-${next}`)?.focus();
-            }}
-            tabIndex={current === t ? 0 : -1}
-            className={clsx('label-caps -mb-px border-b-2 px-4 py-3 transition', current === t ? 'border-tungsten text-tungsten' : 'border-transparent text-muted hover:text-text')}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
+      <TabList tabs={tabs} current={current} onChange={setTab} label={`${space.name} sections`} />
 
-      <section role="tabpanel" id={`panel-${current}`} aria-labelledby={`tab-${current}`} className="flex flex-col gap-5">
+      <section role="tabpanel" id={panelId(current)} aria-labelledby={tabId(current)} className="flex flex-col gap-5">
         {current === 'Activity' && (
           <>
             {canParticipate && <SharePrompt defaultAudience={space.id} label={`Share in ${space.name}…`} />}

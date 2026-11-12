@@ -36,12 +36,14 @@ describe('picture permissions', () => {
 });
 
 describe('changing a profile picture', () => {
-  it('uploads, positions and saves the banner from the profile page', async () => {
+  it('uploads, positions and saves the banner from the profile’s Admin tab', async () => {
     useSession.setState({ accountId: 'member' });
     const user = userEvent.setup();
     const router = createMemoryRouter(routes, { initialEntries: ['/members/maya-okafor'] });
     render(<QueryClientProvider client={new QueryClient()}><RouterProvider router={router} /></QueryClientProvider>);
     await screen.findByRole('heading', { level: 1, name: 'Maya Okafor' });
+    expect(screen.queryByRole('button', { name: /^Change banner/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Admin' }));
     await user.click(screen.getByRole('button', { name: /^Change banner/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Change banner' });
     expect(within(dialog).getByLabelText(/^Zoom/)).toBeDisabled();
@@ -60,6 +62,7 @@ describe('changing a profile picture', () => {
     const router = createMemoryRouter(routes, { initialEntries: ['/members/rosa-delgado'] });
     render(<QueryClientProvider client={new QueryClient()}><RouterProvider router={router} /></QueryClientProvider>);
     await screen.findByRole('heading', { level: 1, name: 'Rosa Delgado' });
+    expect(screen.queryByRole('tab', { name: 'Admin' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Change banner/ })).not.toBeInTheDocument();
   });
 });

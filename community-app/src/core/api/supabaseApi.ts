@@ -29,7 +29,7 @@ interface PictureJson { path?: string; url?: string; focusX?: number; focusY?: n
 export interface ProfileRow {
   id: string; handle: string; display_name: string; pronouns: string | null; location: string; bio: string;
   avatar: PictureJson | null; banner: PictureJson | null; platform_role: PlatformRole; open_to_collaborate: boolean;
-  handle_changed_at: string | null; created_at: string;
+  handle_changed_at: string | null; created_at: string; show_avatar?: boolean;
   profile_roles?: { role_id: string; rank: 1 | 2 | 3; display_label: string | null }[];
 }
 /** What signed-out visitors may read of any profile (20261112100800_profile_visibility.sql). */
@@ -72,6 +72,7 @@ export function toMember(r: ProfileRow | ProfileCardRow): Member {
     avatar: still(r.avatar, r.display_name), banner: still(r.banner ?? null, `${r.display_name}'s banner`), roles,
     platformRole: r.platform_role, openToCollaborate: r.open_to_collaborate ?? false, joinedYear: r.created_at ? new Date(r.created_at).getFullYear() : 0,
     portfolio: {}, fictional: false, handleChangedAt: r.handle_changed_at ?? undefined,
+    ...(r.show_avatar === false ? { showAvatar: false } : {}),
   };
 }
 
@@ -718,6 +719,12 @@ export const setPageAbout: typeof Mock.setPageAbout = async (_claimed, owner, te
 export const setPageShowAvatar: typeof Mock.setPageShowAvatar = async (_claimed, owner, on) => {
   if (!HAS_PICTURE_OVER_BANNER[owner.kind]) return fail('This page has no picture over its banner.');
   const { data, error } = await supabase().from(PAGE_TABLE[owner.kind]).update({ show_avatar: on }).eq('id', owner.id).select('show_avatar').maybeSingle<{ show_avatar: boolean }>();
+  if (error) return fail(error);
+  return data ? { ok: true, value: data.show_avatar } : fail(NOT_ALLOWED);
+};
+
+export const setMemberShowAvatar: typeof Mock.setMemberShowAvatar = async (_claimed, memberId, on) => {
+  const { data, error } = await supabase().from('profiles').update({ show_avatar: on }).eq('id', memberId).select('show_avatar').maybeSingle<{ show_avatar: boolean }>();
   if (error) return fail(error);
   return data ? { ok: true, value: data.show_avatar } : fail(NOT_ALLOWED);
 };

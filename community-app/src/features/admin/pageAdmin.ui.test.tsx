@@ -170,3 +170,39 @@ describe('event and project Admin sections', () => {
     expect(adminStore.audit().at(-1)).toMatchObject({ area: 'project', summary: 'Edited About for Graveyard Shift' });
   });
 });
+
+describe('a profile’s Admin tab', () => {
+  it('the owner, moderators and Super Admins see it; other members and visitors see no tabs and no controls', async () => {
+    for (const account of ['member', 'moderator', 'admin']) {
+      open('/members/maya-okafor', account);
+      await screen.findByRole('heading', { level: 1, name: 'Maya Okafor' });
+      expect(screen.getByRole('tab', { name: 'Admin' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Change banner|Change picture|Edit slides/ })).toBeNull();
+      cleanup();
+    }
+    for (const account of ['member', 'visitor']) {
+      open('/members/rosa-delgado', account);
+      await screen.findByRole('heading', { level: 1, name: 'Rosa Delgado' });
+      expect(screen.queryByRole('tablist')).toBeNull();
+      expect(screen.queryByRole('button', { name: /Change banner|Change picture|Edit slides/ })).toBeNull();
+      cleanup();
+    }
+  });
+
+  it('holds Change banner, Change picture, Edit slides and the switch, which hides the profile picture (logged)', async () => {
+    const user = userEvent.setup();
+    open('/members/maya-okafor', 'moderator');
+    await screen.findByRole('heading', { level: 1, name: 'Maya Okafor' });
+    expect(pagePicture()).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Admin' }));
+    const panel = screen.getByRole('tabpanel');
+    expect(within(panel).getByRole('button', { name: /^Change banner/ })).toBeInTheDocument();
+    expect(within(panel).getByRole('button', { name: /^Change picture/ })).toBeInTheDocument();
+    expect(within(panel).getByRole('button', { name: /^Edit slides/ })).toBeInTheDocument();
+    await user.click(within(panel).getByRole('switch', { name: 'Show the profile picture over the banner' }));
+    await waitFor(() => expect(pagePicture()).toBeNull());
+    expect(adminStore.audit().at(-1)).toMatchObject({ actorId: 'm-sam', area: 'member', summary: 'Turned off the profile picture on the banner of Maya Okafor' });
+    await user.click(screen.getByRole('tab', { name: 'Profile' }));
+    expect(await screen.findByRole('heading', { name: 'Portfolio' })).toBeInTheDocument();
+  });
+});

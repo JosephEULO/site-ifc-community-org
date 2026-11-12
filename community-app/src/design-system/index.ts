@@ -7,3 +7,4 @@ export * from './Layout';
 export * from './IfcLogo';
 export * from './Switch';
 export * from './Form';
+export * from './Tabs';

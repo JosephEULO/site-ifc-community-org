@@ -1,22 +1,28 @@
 import { useQuery } from '@tanstack/react-query';
 import { RichText } from '@/features/richtext';
-import { useParams } from 'react-router';
-import { getFeed, getProfilePage, setMemberPicture } from '@/core/api';
+import clsx from 'clsx';
+import { useState } from 'react';
+import { useParams, useSearchParams } from 'react-router';
+import { getFeed, getProfilePage, setMemberPicture, setMemberShowAvatar } from '@/core/api';
 import { canEditMemberImages } from '@/core/permissions';
-import { PictureEditButton } from '../media/PictureEditor';
 import { HeroBanner } from '../hero/HeroBanner';
-import { HeroSlidesButton } from '../hero/HeroSlidesEditor';
+import { PageAdminPanel } from '../admin/PageAdminPanel';
 import { isSuperAdmin } from '@/core/permissions';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
 import { useViewer } from '@/core/auth/useViewer';
 import { getCategory, profileCategory, rankedRoleLabels } from '@/core/taxonomy';
-import { Avatar, ButtonLink, Card, EmptyState, Pill, Reveal, Skeleton, RoleLine, Still } from '@/design-system';
+import { Avatar, ButtonLink, Card, EmptyState, panelId, Pill, Reveal, Skeleton, RoleLine, Still, tabId, TabList } from '@/design-system';
 import { PortfolioView } from './portfolio/PortfolioView';
 import { PostCard } from '../feed/PostCard';
 import type { Member } from '@/core/types';
 
+const profileTabs = ['Profile', 'Admin'] as const;
+type ProfileTab = (typeof profileTabs)[number];
+
 export function ProfilePage() {
   const { handle = '' } = useParams();
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState<ProfileTab>(params.get('tab') === 'admin' ? 'Admin' : 'Profile');
   const { viewer, account } = useViewer();
   const refresh = useRefreshAfterPicture();
   // Shaped for whoever is asking: a signed-out visitor gets only the card of a members-only profile.
@@ -36,25 +42,22 @@ export function ProfilePage() {
   const initials = member.displayName.split(' ').map((p) => p[0]).slice(0, 2).join('');
   const posts = (feed ?? []).filter((item) => item.author.id === member.id);
   const slotNames = ['Primary', 'Secondary', 'Third'];
+  const showAvatar = member.showAvatar !== false;
+  // The Admin tab (Joey, 2026-11-12): the owner, moderators and Super Admins. Everyone else sees no tabs.
+  const current: ProfileTab = canEditPictures ? tab : 'Profile';
 
   return (
     <div className="flex flex-col gap-8">
       <Card className="overflow-hidden">
-        <HeroBanner banner={member.banner} hero={member.hero} label={member.displayName} showAdminNotes={isSuperAdmin(viewer)} decorative className="h-36 sm:h-52">
-          {canEditPictures && (
-            <div className="absolute right-3 top-3 z-30 flex flex-col items-end gap-2 sm:flex-row">
-              <PictureEditButton slot="banner" trigger="overlay" ownerLabel={owner} current={member.banner} onSave={async (p) => refresh(await setMemberPicture(viewer, member.id, 'banner', p))} />
-              <HeroSlidesButton owner={{ kind: 'member', id: member.id }} ownerLabel={owner} banner={member.banner} onChanged={refresh} />
+        <HeroBanner banner={member.banner} hero={member.hero} label={member.displayName} showAdminNotes={isSuperAdmin(viewer)} decorative className="h-36 sm:h-52" />
+        <div className={clsx('flex flex-col gap-5 px-6 pb-6 sm:flex-row sm:items-start sm:px-8', showAvatar ? '-mt-14' : 'pt-6')}>
+          {showAvatar && (
+            <div data-page-picture className="flex flex-col items-start gap-2">
+              <Avatar member={member} size="xl" className="ring-4 ring-surface" />
             </div>
           )}
-        </HeroBanner>
-        <div className="-mt-14 flex flex-col gap-5 px-6 pb-6 sm:flex-row sm:items-start sm:px-8">
-          <div className="flex flex-col items-start gap-2">
-            <Avatar member={member} size="xl" className="ring-4 ring-surface" />
-            {canEditPictures && <PictureEditButton slot="avatar" ownerLabel={owner} initials={initials} current={member.avatar} onSave={async (p) => refresh(await setMemberPicture(viewer, member.id, 'avatar', p))} />}
-          </div>
           {/* The avatar overlaps the banner by 3.5rem; the text starts clear below it. */}
-          <div className="flex-1 sm:pt-[4.5rem]">
+          <div className={clsx('flex-1', showAvatar && 'sm:pt-[4.5rem]')}>
             {category && (
               <p className="text-xs font-medium uppercase tracking-[0.2em]" style={{ color: `var(${category.accentVar})` }}>{category.label}</p>
             )}
@@ -64,7 +67,7 @@ export function ProfilePage() {
               {[member.pronouns, member.location, `Member since ${member.joinedYear}`].filter(Boolean).join(' · ')}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3 self-start sm:pt-[4.5rem]">
+          <div className={clsx('flex flex-wrap items-center gap-3 self-start', showAvatar && 'sm:pt-[4.5rem]')}>
             {member.platformRole === 'moderator' && <Pill tone="tungsten">Moderator</Pill>}
             {member.openToCollaborate && <Pill tone="tungsten">Open to collaborate</Pill>}
             {isOwner && <ButtonLink to="/me/edit" variant="secondary">Edit profile</ButtonLink>}
@@ -72,7 +75,26 @@ export function ProfilePage() {
         </div>
       </Card>
 
-      <div className="grid gap-8 lg:grid-cols-[320px_minmax(0,1fr)]">
+      {canEditPictures && <TabList tabs={profileTabs} current={current} onChange={setTab} label={`${member.displayName}’s profile sections`} />}
+
+      {current === 'Admin' && (
+        <section role="tabpanel" id={panelId('Admin')} aria-labelledby={tabId('Admin')}>
+          <PageAdminPanel
+            ownerLabel={owner}
+            banner={{ current: member.banner, onSave: async (p) => refresh(await setMemberPicture(viewer, member.id, 'banner', p)) }}
+            slides={{ owner: { kind: 'member', id: member.id }, banner: member.banner, onChanged: refresh }}
+            picture={{ current: member.avatar, initials, shape: 'round', onSave: async (p) => refresh(await setMemberPicture(viewer, member.id, 'avatar', p)) }}
+            pictureToggle={{
+              checked: showAvatar, label: 'Show the profile picture over the banner',
+              hint: 'On by default. Off: the banner shows without the round profile picture.',
+              onChange: async (on) => refresh(await setMemberShowAvatar(viewer, member.id, on)),
+            }}
+          />
+        </section>
+      )}
+
+      {current === 'Profile' && (
+      <div {...(canEditPictures ? { role: 'tabpanel', id: panelId('Profile'), 'aria-labelledby': tabId('Profile') } : {})} className="grid gap-8 lg:grid-cols-[320px_minmax(0,1fr)]">
         <aside className="flex flex-col gap-5" aria-label="About this member">
           <Card as="section" className="p-5">
             <h2 className="font-display text-3xl">Roles</h2>
@@ -111,6 +133,7 @@ export function ProfilePage() {
           </section>
         </div>
       </div>
+      )}
     </div>
   );
 }

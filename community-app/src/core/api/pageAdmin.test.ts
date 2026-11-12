@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { adminStore } from './adminStore';
 import { eventStore } from './eventStore';
 import { projectStore } from './projectStore';
-import { buildViewer, canEditPage, getSpace, setPageAbout, setPageShowAvatar, updateSpaceSettings } from './mockApi';
+import { buildViewer, canEditPage, getMemberById, getSpace, setMemberShowAvatar, setPageAbout, setPageShowAvatar, updateSpaceSettings } from './mockApi';
 import { LOUNGE_SPACE_ID } from './seed';
 
 const crew = { kind: 'space', id: 'space-crew' } as const;
@@ -93,5 +93,17 @@ describe('projects and challenges', () => {
     expect(lastLog()).toMatchObject({ area: 'project', summary: 'Edited About for Graveyard Shift' });
     expect((await setPageAbout(buildViewer('m-joseph'), project, 'x'.repeat(2001))).ok).toBe(false);
     expect((await setPageShowAvatar(buildViewer('m-joseph'), project, false)).ok).toBe(false);
+  });
+});
+
+describe('profiles', () => {
+  it('the owner, moderators and Super Admins switch the profile picture over the banner; other members can’t', async () => {
+    for (const [id, on] of [['m-maya', false], ['m-sam', true], ['m-joseph', false]] as const) {
+      expect(await setMemberShowAvatar(buildViewer(id), 'm-maya', on)).toEqual({ ok: true, value: on });
+      expect(lastLog()).toMatchObject({ actorId: id, area: 'member', summary: `Turned ${on ? 'on' : 'off'} the profile picture on the banner of Maya Okafor` });
+    }
+    expect(getMemberById('m-maya')!.showAvatar).toBe(false);
+    expect((await setMemberShowAvatar(buildViewer('m-rosa'), 'm-maya', true)).ok).toBe(false);
+    expect(getMemberById('m-maya')!.showAvatar).toBe(false);
   });
 });

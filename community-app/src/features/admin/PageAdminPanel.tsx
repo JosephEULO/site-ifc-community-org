@@ -20,7 +20,7 @@ export interface PageAdminPanelProps {
   banner?: { current: MockStill; shade?: number; onSave: PictureEditorProps['onSave']; onSaveShade?: PictureEditorProps['onSaveShade'] };
   /** Edit slides. The Slider Revolution field inside stays Super Admin only. */
   slides?: Omit<HeroSlidesButtonProps, 'trigger' | 'ownerLabel' | 'className'>;
-  picture?: { current: MockStill; initials: string; onSave: PictureEditorProps['onSave'] };
+  picture?: { current: MockStill; initials: string; onSave: PictureEditorProps['onSave']; /** Members' pictures are round; everything else is square. */ shape?: 'round' | 'square' };
   /** Only for pages that draw their own picture over the banner. */
   pictureToggle?: { checked: boolean; label: string; hint?: string; onChange: (on: boolean) => Promise<WriteResult<boolean>> };
   /** Opens the About editor where the About text lives. */
@@ -100,7 +100,7 @@ export function PageAdminPanel({ ownerLabel, level = 2, banner, slides, picture,
           <Section title="Picture" level={inner}>
             {picture && (
               <div className="flex flex-wrap gap-2">
-                <PictureEditButton slot="avatar" trigger="button" ownerLabel={ownerLabel} initials={picture.initials} current={picture.current} shape="square" onSave={picture.onSave} />
+                <PictureEditButton slot="avatar" trigger="button" ownerLabel={ownerLabel} initials={picture.initials} current={picture.current} shape={picture.shape ?? 'square'} onSave={picture.onSave} />
               </div>
             )}
             {pictureToggle && <PictureToggle toggle={pictureToggle} />}

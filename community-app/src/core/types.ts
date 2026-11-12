@@ -120,6 +120,8 @@ export interface Member {
   deletedAt?: string;
   /** Banner slides (Joey, 2026-11-12). Unset or empty: the banner shows on its own. */
   hero?: HeroSlider;
+  /** Draw the profile picture over the banner (Admin tab, Joey 2026-11-12). Unset means on. */
+  showAvatar?: boolean;
 }
 
 export type SpaceVisibility = 'public' | 'members' | 'private' | 'application';

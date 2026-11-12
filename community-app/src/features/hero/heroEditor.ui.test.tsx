@@ -43,9 +43,11 @@ describe('who sees Edit slides', () => {
     expect(screen.queryByRole('button', { name: /Edit slides/ })).toBeNull();
   });
 
-  it('a member does on their own profile', async () => {
+  it('a member does in their own profile’s Admin tab, not on the banner', async () => {
     open('/members/maya-okafor', 'member');
     await screen.findByRole('heading', { level: 1, name: 'Maya Okafor' });
+    expect(screen.queryByRole('button', { name: /Edit slides/ })).toBeNull();
+    await userEvent.setup().click(screen.getByRole('tab', { name: 'Admin' }));
     expect(screen.getByRole('button', { name: /Edit slides/ })).toBeInTheDocument();
   });
 });

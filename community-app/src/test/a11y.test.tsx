@@ -131,6 +131,12 @@ describe('accessibility (axe-core)', () => {
     })).toEqual([]);
   }, 20000);
 
+  it('a profile’s Admin tab has no violations', async () => {
+    expect(await violations('/members/maya-okafor?tab=admin', 'member', async () => {
+      await screen.findByRole('switch', { name: 'Show the profile picture over the banner' });
+    })).toEqual([]);
+  }, 20000);
+
   it('the Space editor dialog has no violations', async () => {
     expect(await violations('/admin?tab=spaces', 'admin', async (user) => {
       await user.click(await screen.findByRole('button', { name: 'Edit Crew Call' }));

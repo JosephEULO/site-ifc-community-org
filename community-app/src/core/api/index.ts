@@ -74,3 +74,4 @@ export const acceptSpaceInvite = pick('acceptSpaceInvite');
 // The Admin tab on Spaces, Events and Projects (Joey, 2026-11-12).
 export const setPageAbout = pick('setPageAbout');
 export const setPageShowAvatar = pick('setPageShowAvatar');
+export const setMemberShowAvatar = pick('setMemberShowAvatar');
