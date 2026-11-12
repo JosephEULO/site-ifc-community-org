@@ -170,6 +170,7 @@ export function SpacePage() {
         {current === 'Admin' && (
           <PageAdminPanel
             ownerLabel={ownerLabel}
+            pictureOwner={{ kind: 'space', id: space.id }}
             banner={{ current: space.cover, shade: bannerShade, onSave: async (p) => refresh(await setSpacePicture(viewer, space.id, 'banner', p)), onSaveShade: async (v) => refresh(await setSpaceBannerShade(viewer, space.id, v)) }}
             slides={{ owner: { kind: 'space', id: space.id }, banner: space.cover, bannerShade, pageHasTitle: true, onChanged: refresh }}
             picture={{ current: icon, initials: space.name.slice(0, 2), onSave: async (p) => refresh(await setSpacePicture(viewer, space.id, 'avatar', p)) }}

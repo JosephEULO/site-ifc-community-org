@@ -20,6 +20,12 @@ import type { AppNotification, ApplicationAction, Comment, InvitePreview, LabAns
 import { canParticipateInSpace } from '../permissions';
 import { inviteProblems, reportProblems } from '../moderation/reports';
 import { checkAbout, HAS_PICTURE_OVER_BANNER, type PageOwner } from '../about';
+import { embedFromUrl, SUPPORTED_EMBED_SITES } from '../richtext';
+import { createMockUploadAdapter, kindOf, picturePathFromUrl, publicPictureUrl, type UploadAdapter, type UploadTarget } from '../media/upload';
+import { SignedUrlCache } from '../media/signedUrls';
+import { createCloudflareStreamAdapter, streamUploadAdapter, type FunctionsClient, type StreamAdapter } from '../media/stream';
+import { createSupabaseUploadAdapter, type StorageClient } from '../media/supabaseUpload';
+import * as mockApi from './mockApi';
 import type * as Mock from './mockApi';
 import { supabase } from './supabaseClient';
 
@@ -58,8 +64,17 @@ interface ApplicationRow {
 
 // Mapping rows to the app's types ------------------------------------------------------------------
 
+/** The project's public address (only the URL and anon key ever reach the browser). */
+const supabaseUrl = () => (import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? '';
+
+/** A stored picture: an outside https address, or a path in the public pictures bucket (milestone 4). */
+export function pictureSrc(pic: PictureJson | null | undefined): string | undefined {
+  if (pic?.url) return pic.url;
+  return pic?.path && supabaseUrl() ? publicPictureUrl(supabaseUrl(), pic.path) : undefined;
+}
+
 function still(pic: PictureJson | null, alt: string, from = '#2a2118', to = '#0b0b0d'): MockStill {
-  return { from, to, alt, src: pic?.url, focusX: pic?.focusX, focusY: pic?.focusY, zoom: pic?.zoom };
+  return { from, to, alt, src: pictureSrc(pic), focusX: pic?.focusX, focusY: pic?.focusY, zoom: pic?.zoom };
 }
 
 /** A profile row, or just its card (visitors, the feed): fields the row doesn't carry come out empty. */
@@ -378,6 +393,9 @@ const toProgress = (r: OnboardingRow): OnboardingProgress => onboardingProgress(
 /** A picture as the database stores it: a storage path, or an https address, with its framing. */
 export function toPictureJson(p: PictureInput) {
   const frame = { focusX: Math.round(p.focusX), focusY: Math.round(p.focusY), zoom: Math.round(p.zoom * 100) / 100 };
+  // Our own public pictures are kept by path, so they follow the project if its address ever changes.
+  const own = supabaseUrl() ? picturePathFromUrl(supabaseUrl(), p.src) : null;
+  if (own) return { path: own, ...frame };
   return p.src.startsWith('https://') ? { url: p.src, ...frame } : { path: p.src, ...frame };
 }
 
@@ -727,4 +745,69 @@ export const setMemberShowAvatar: typeof Mock.setMemberShowAvatar = async (_clai
   const { data, error } = await supabase().from('profiles').update({ show_avatar: on }).eq('id', memberId).select('show_avatar').maybeSingle<{ show_avatar: boolean }>();
   if (error) return fail(error);
   return data ? { ok: true, value: data.show_avatar } : fail(NOT_ALLOWED);
+};
+
+// Media (milestone 4) ------------------------------------------------------------------------------
+// Images go to Supabase Storage: the private incoming bucket, then the optimise-image Edge Function
+// (supabase/functions). Private images are read through signed links that are renewed before they run
+// out. The Super Admin's videos stay on the Cloudflare Stream mock until Stream is connected
+// (VITE_STREAM=cloudflare switches to the stream-video Edge Function).
+
+let signedUrls: SignedUrlCache | null = null;
+export const getSignedUrlCache: typeof Mock.getSignedUrlCache = () => {
+  signedUrls ??= new SignedUrlCache(async (bucket, path, ttl) => {
+    const { data, error } = await supabase().storage.from(bucket).createSignedUrl(path, ttl);
+    if (error || !data?.signedUrl) throw new Error('That picture can’t be shown.');
+    return { url: data.signedUrl, expiresAt: Date.now() + ttl * 1000 };
+  });
+  return signedUrls;
+};
+
+let stream: StreamAdapter | null = null;
+export const getStreamAdapter: typeof Mock.getStreamAdapter = () => {
+  stream ??= import.meta.env.VITE_STREAM === 'cloudflare' ? createCloudflareStreamAdapter(supabase() as unknown as FunctionsClient) : mockApi.getStreamAdapter();
+  return stream;
+};
+
+// Caption files for the Super Admin's videos stay in this browser until Stream is connected.
+const localCaptions = createMockUploadAdapter({ tickMs: 20, steps: 4 });
+
+export const uploadAdapterFor: typeof Mock.uploadAdapterFor = (target: UploadTarget): UploadAdapter => {
+  const images = createSupabaseUploadAdapter({ client: supabase() as unknown as StorageClient, target, supabaseUrl: supabaseUrl(), signed: getSignedUrlCache() });
+  if (target.purpose === 'picture') return images;
+  const videos = streamUploadAdapter(getStreamAdapter());
+  return {
+    upload: (file, opts) => {
+      const kind = kindOf(file);
+      return (kind === 'video' ? videos : kind === 'captions' ? localCaptions : images).upload(file, opts);
+    },
+  };
+};
+
+/** The app's own check, then the database's (public.video_link_site): both must name the same site. */
+export const checkVideoLink: typeof Mock.checkVideoLink = async (url) => {
+  const info = embedFromUrl(url);
+  const refused = { ok: false as const, error: `That isn’t a link we can play. Use ${SUPPORTED_EMBED_SITES}.` };
+  if (!info) return refused;
+  const { data, error } = await supabase().rpc('video_link_site', { url: url.trim() });
+  if (error) return { ok: false, error: 'That link couldn’t be checked just now. Try again.' };
+  return data === info.site ? { ok: true, site: info.site } : refused;
+};
+
+/** Profile pictures and banners: kept by path in the public pictures bucket, with their framing. */
+export const setMemberPicture: typeof Mock.setMemberPicture = async (_claimed, memberId, slot, picture) => {
+  const { data, error } = await supabase().from('profiles').update({ [slot]: picture ? toPictureJson(picture) : null }).eq('id', memberId).select('id');
+  if (error) return fail(error);
+  if (!data?.length) return fail('You can only change your own pictures.');
+  return loadMember(memberId);
+};
+
+/** A Space's banner (with its gradient) or picture, for its moderators and the Super Admin. */
+export const setSpacePicture: typeof Mock.setSpacePicture = async (_claimed, spaceId, slot, picture) => {
+  const changes: Record<string, unknown> = { [slot === 'banner' ? 'cover' : 'icon']: picture ? toPictureJson(picture) : null };
+  if (slot === 'banner' && picture?.shade !== undefined) changes.banner_shade = Math.round(picture.shade);
+  const { data, error } = await supabase().from('spaces').update(changes).eq('id', spaceId).select(SPACE_SELECT).returns<SpaceRow[]>();
+  if (error) return fail(error);
+  if (!data?.length) return fail('Only moderators and the super-admin can change this Space’s pictures.');
+  return { ok: true, value: toSpace(data[0]!) };
 };

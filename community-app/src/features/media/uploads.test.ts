@@ -48,8 +48,10 @@ describe('file validation', () => {
 
   it('rejects other types and oversized files with a helpful message', () => {
     expect(validateFile(file('notes.pdf', 'application/pdf'))).toMatch(/use a JPG/);
-    const big = { name: 'huge.jpg', type: 'image/jpeg', size: 25 * 1024 * 1024 } as File;
-    expect(validateFile(big)).toMatch(/larger than 20 MB/);
+    const big = { name: 'huge.jpg', type: 'image/jpeg', size: 10 * 1024 * 1024 + 1 } as File;
+    expect(validateFile(big)).toMatch(/larger than 10 MB/);
+    expect(validateFile({ name: 'ok.jpg', type: 'image/jpeg', size: 10 * 1024 * 1024 } as File)).toBeNull();
+    expect(validateFile({ name: 'still.avif', type: 'image/avif', size: 1000 } as File)).toBeNull();
   });
 });
 

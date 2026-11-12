@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { IMAGE_LIMITS, optimizeImage } from './imageOptimizer';
-import { createMockUploadAdapter, kindOf, LIMITS, mockUploadSettings, UploadError, validateFile, type UploadAdapter } from './uploadAdapter';
+import { uploadAdapterFor } from '@/core/api';
+import { kindOf, LIMITS, mockUploadSettings, UploadError, validateFile, type MediaBucket, type UploadAdapter } from './uploadAdapter';
 
 export type AttachmentStatus = 'uploading' | 'done' | 'error';
 
@@ -13,8 +14,13 @@ export interface Attachment {
   error?: string;
   /** Local preview shown immediately; never leaves the browser. */
   previewUrl: string;
-  /** Where the adapter says the file now lives (mock: a local object URL). */
+  /** Where the adapter says the file can be shown from (mock: a local object URL; live: a public or signed address). */
   url?: string;
+  /** Live backend: where the optimised image is stored. A post keeps this, never the address. */
+  path?: string;
+  bucket?: MediaBucket;
+  /** The Super Admin's video on Cloudflare Stream (mock until Stream is connected). */
+  streamUid?: string;
   alt: string;
   /** Set once an image has been optimised for the web before upload. */
   optimized?: { before: number; after: number; width?: number; height?: number };
@@ -28,7 +34,9 @@ let seq = 0;
  * Manages files attached in the composer: validation, web optimisation of images, progress,
  * cancel and retry. Video files are accepted only when allowVideo (the super-admin).
  */
-export function useUploads({ adapter = defaultAdapter, allowVideo = false }: { adapter?: UploadAdapter; allowVideo?: boolean } = {}) {
+export function useUploads({ adapter: given, allowVideo = false }: { adapter?: UploadAdapter; allowVideo?: boolean } = {}) {
+  // Posts' uploads: images to storage (mock or Supabase), the Super Admin's videos to Cloudflare Stream (mock).
+  const adapter = useMemo(() => given ?? uploadAdapterFor({ purpose: 'post' }), [given]);
   const [items, setItems] = useState<Attachment[]>([]);
   const [rejections, setRejections] = useState<string[]>([]);
   const controllers = useRef(new Map<string, AbortController>());
@@ -55,7 +63,7 @@ export function useUploads({ adapter = defaultAdapter, allowVideo = false }: { a
         signal: controller.signal,
         onProgress: ({ loaded, total }) => patch(att.id, { progress: total ? loaded / total : 1 }),
       })
-      .then((uploaded) => patch(att.id, { status: 'done', progress: 1, url: uploaded.url }))
+      .then((uploaded) => patch(att.id, { status: 'done', progress: 1, url: uploaded.url, path: uploaded.path, bucket: uploaded.bucket, streamUid: uploaded.streamUid }))
       .catch((err: unknown) => {
         if (controller.signal.aborted) return;
         patch(att.id, { status: 'error', error: err instanceof UploadError ? err.message : 'The upload failed.' });
@@ -123,5 +131,3 @@ export function useUploads({ adapter = defaultAdapter, allowVideo = false }: { a
 
   return { items, rejections, add, retry, remove, setAlt, reset, ...summary };
 }
-
-const defaultAdapter = createMockUploadAdapter();

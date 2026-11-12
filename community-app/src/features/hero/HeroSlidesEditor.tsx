@@ -346,7 +346,7 @@ function SlideForm({ initial, banner, showText, canUploadVideo, busy, errors, on
                 <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
                   <span>Video file: {fileName ?? 'uploaded'}</span>
                   <Button type="button" variant="ghost" className="px-2 py-1" onClick={() => { setVideoFile(''); setFileName(null); }}>Remove file</Button>
-                  <MockBadge>Mock upload: this browser session only</MockBadge>
+                  <MockBadge>Not connected yet: Cloudflare Stream</MockBadge>
                 </p>
               )}
             </div>

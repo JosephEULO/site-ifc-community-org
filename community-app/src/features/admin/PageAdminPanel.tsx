@@ -9,7 +9,7 @@ import { useEffect, useId, useState, type ReactNode } from 'react';
 import type { WriteResult } from '@/core/profile/schema';
 import type { MockStill } from '@/core/types';
 import { Button, Card, ErrorList, Icon, Switch } from '@/design-system';
-import { PictureEditButton, type PictureEditorProps } from '@/features/media/PictureEditor';
+import { PictureEditButton, type PictureEditorProps, type PictureOwner } from '@/features/media/PictureEditor';
 import { HeroSlidesButton, type HeroSlidesButtonProps } from '@/features/hero/HeroSlidesEditor';
 
 export interface PageAdminPanelProps {
@@ -21,6 +21,8 @@ export interface PageAdminPanelProps {
   /** Edit slides. The Slider Revolution field inside stays Super Admin only. */
   slides?: Omit<HeroSlidesButtonProps, 'trigger' | 'ownerLabel' | 'className'>;
   picture?: { current: MockStill; initials: string; onSave: PictureEditorProps['onSave']; /** Members' pictures are round; everything else is square. */ shape?: 'round' | 'square' };
+  /** Whose banner and picture these are, so uploads go where the database lets this person change them. */
+  pictureOwner?: PictureOwner;
   /** Only for pages that draw their own picture over the banner. */
   pictureToggle?: { checked: boolean; label: string; hint?: string; onChange: (on: boolean) => Promise<WriteResult<boolean>> };
   /** Opens the About editor where the About text lives. */
@@ -76,7 +78,7 @@ function PictureToggle({ toggle }: { toggle: NonNullable<PageAdminPanelProps['pi
   );
 }
 
-export function PageAdminPanel({ ownerLabel, level = 2, banner, slides, picture, pictureToggle, about, children }: PageAdminPanelProps) {
+export function PageAdminPanel({ ownerLabel, level = 2, banner, slides, picture, pictureOwner, pictureToggle, about, children }: PageAdminPanelProps) {
   const titleId = useId();
   const H = level === 2 ? 'h2' : 'h3';
   const inner = (level + 1) as 3 | 4;
@@ -90,7 +92,7 @@ export function PageAdminPanel({ ownerLabel, level = 2, banner, slides, picture,
         {(banner || slides) && (
           <Section title="Banner" level={inner}>
             <div className="flex flex-wrap gap-2">
-              {banner && <PictureEditButton slot="banner" trigger="button" ownerLabel={ownerLabel} current={banner.current} shadeValue={banner.shade} onSave={banner.onSave} onSaveShade={banner.onSaveShade} />}
+              {banner && <PictureEditButton slot="banner" trigger="button" ownerLabel={ownerLabel} owner={pictureOwner} current={banner.current} shadeValue={banner.shade} onSave={banner.onSave} onSaveShade={banner.onSaveShade} />}
               {slides && <HeroSlidesButton {...slides} trigger="button" ownerLabel={ownerLabel} />}
             </div>
             {banner?.onSaveShade && <p className="text-xs text-muted">The banner gradient is in Change banner and Edit slides.</p>}
@@ -100,7 +102,7 @@ export function PageAdminPanel({ ownerLabel, level = 2, banner, slides, picture,
           <Section title="Picture" level={inner}>
             {picture && (
               <div className="flex flex-wrap gap-2">
-                <PictureEditButton slot="avatar" trigger="button" ownerLabel={ownerLabel} initials={picture.initials} current={picture.current} shape={picture.shape ?? 'square'} onSave={picture.onSave} />
+                <PictureEditButton slot="avatar" trigger="button" ownerLabel={ownerLabel} owner={pictureOwner} initials={picture.initials} current={picture.current} shape={picture.shape ?? 'square'} onSave={picture.onSave} />
               </div>
             )}
             {pictureToggle && <PictureToggle toggle={pictureToggle} />}

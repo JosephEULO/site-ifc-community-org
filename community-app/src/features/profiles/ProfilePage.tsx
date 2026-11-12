@@ -81,6 +81,7 @@ export function ProfilePage() {
         <section role="tabpanel" id={panelId('Admin')} aria-labelledby={tabId('Admin')}>
           <PageAdminPanel
             ownerLabel={owner}
+            pictureOwner={{ kind: 'profile', id: member.id }}
             banner={{ current: member.banner, onSave: async (p) => refresh(await setMemberPicture(viewer, member.id, 'banner', p)) }}
             slides={{ owner: { kind: 'member', id: member.id }, banner: member.banner, onChanged: refresh }}
             picture={{ current: member.avatar, initials, shape: 'round', onSave: async (p) => refresh(await setMemberPicture(viewer, member.id, 'avatar', p)) }}

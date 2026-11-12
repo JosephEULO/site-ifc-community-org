@@ -96,6 +96,7 @@ export function LabPage() {
         <AdminSection context="the Indie Film Lab page" className="-mt-8">
           <PageAdminPanel
             ownerLabel="the Indie Film Lab page’s"
+            pictureOwner={{ kind: 'site', id: 'lab_banner' }}
             banner={{ current: banner, shade: bannerShade(banner), onSave: async (p) => refresh(await setHomeImage(viewer, 'labPage', p)), onSaveShade: async (s) => refresh(await setHomeImageShade(viewer, 'labPage', s)) }}
             slides={{ owner: { kind: 'site', slot: 'labPage' }, banner, bannerShade: bannerShade(banner), pageHasTitle: true, onChanged: refresh }}
           />

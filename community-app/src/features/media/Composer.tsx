@@ -2,7 +2,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useEffect, useId, useRef, useState } from 'react';
-import { createPost, postableSpaces } from '@/core/api';
+import { BACKEND, createPost, getStreamAdapter, postableSpaces, uploadAdapterFor } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { isSuperAdmin } from '@/core/permissions';
 import { MAX_POST_CHARS, validatePostContent } from '@/core/profile/postSchema';
@@ -12,7 +12,7 @@ import { keepEscapeInEditor, RichTextField } from '@/features/richtext';
 import { formatBytes } from './uploadAdapter';
 import { useUploads, type Attachment } from './useUploads';
 import { inspectVideo } from './videoFrame';
-import { optimizedPosterUrl } from './imageOptimizer';
+import { IMAGE_LIMITS, optimizedPosterUrl, optimizeImage } from './imageOptimizer';
 
 const STAGES = ['Development', 'Pre-production', 'Production', 'Post-production', 'Picture lock', 'Festival run', 'Released'];
 const placeholder = (alt: string): MockStill => ({ from: '#4a3a1c', to: '#0b0b0d', alt });
@@ -46,7 +46,8 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
   const [projectTitle, setProjectTitle] = useState('');
   const [stage, setStage] = useState(STAGES[2]!);
   const [videoInfo, setVideoInfo] = useState<{ durationSec: number; poster: string | null } | null>(null);
-  const [customPoster, setCustomPoster] = useState<string | null>(null);
+  const [customPoster, setCustomPoster] = useState<{ url: string; path?: string } | null>(null);
+  const [posterError, setPosterError] = useState<string | null>(null);
   const [simulateFailure, setSimulateFailure] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
@@ -71,10 +72,15 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
     setSimulateFailure(false);
   }
 
+  // On the live backend a post keeps only where its pictures are stored (readers get their own signed
+  // links); local addresses (blob:) mean nothing outside this browser, so only the mock keeps them.
+  const localOnly = BACKEND === 'mock';
+  const picture = (a: Attachment) => (a.path ? { path: a.path } : { src: a.url });
+
   function buildMedia(): PostMedia | undefined {
     if (isProject) {
       const cover = uploads.images[0];
-      return { kind: 'project', still: placeholder(projectTitle || 'Project update'), projectTitle: projectTitle.trim(), stage, src: cover?.url };
+      return { kind: 'project', still: placeholder(projectTitle || 'Project update'), projectTitle: projectTitle.trim(), stage, ...(cover ? picture(cover) : {}) };
     }
     if (video) {
       return {
@@ -82,16 +88,28 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
         still: placeholder(video.alt || 'Shared video'),
         durationSec: videoInfo?.durationSec ?? 0,
         captions: Boolean(uploads.captions),
-        src: video.url,
-        posterSrc: customPoster ?? videoInfo?.poster ?? undefined,
-        captionsSrc: uploads.captions?.url,
         alt: video.alt,
+        ...(video.streamUid ? { streamUid: video.streamUid } : {}),
+        ...(customPoster?.path ? { posterPath: customPoster.path } : {}),
+        ...(localOnly ? { src: video.url, posterSrc: customPoster?.url ?? videoInfo?.poster ?? undefined, captionsSrc: uploads.captions?.url } : {}),
       };
     }
     if (uploads.images.length) {
-      return { kind: 'images', items: uploads.images.map((a) => ({ still: placeholder(a.alt), src: a.url, alt: a.alt })) };
+      return { kind: 'images', items: uploads.images.map((a) => ({ still: placeholder(a.alt), ...picture(a), alt: a.alt })) };
     }
     return undefined;
+  }
+
+  async function choosePoster(file: File) {
+    setPosterError(null);
+    if (localOnly) return setCustomPoster({ url: await optimizedPosterUrl(file) });
+    try {
+      const { file: optimized } = await optimizeImage(file, IMAGE_LIMITS.poster);
+      const uploaded = await uploadAdapterFor({ purpose: 'poster' }).upload(optimized, {});
+      setCustomPoster({ url: uploaded.url, path: uploaded.path });
+    } catch (e) {
+      setPosterError(e instanceof Error ? e.message : 'That still didn’t upload. Try again.');
+    }
   }
 
   async function submit(e: React.FormEvent) {
@@ -152,17 +170,23 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
             ref={fileInput}
             type="file"
             multiple
-            accept={canUploadVideo ? 'image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm,.vtt' : 'image/jpeg,image/png,image/webp,image/gif'}
+            accept={canUploadVideo ? 'image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/quicktime,video/webm,.vtt' : 'image/jpeg,image/png,image/webp,image/gif,image/avif'}
             className="sr-only"
             tabIndex={-1}
             aria-label="Choose files to share"
             onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }}
           />
           <p className="text-xs text-muted">
-            {canUploadVideo ? 'Up to 4 images (20 MB each) or one video (500 MB). Add a .vtt file for captions.' : 'Up to 4 images, 20 MB each. Images are optimised for the web as they upload, and location data is removed.'}
+            {canUploadVideo ? 'Up to 4 images (10 MB each) or one video (500 MB). Add a .vtt file for captions.' : 'Up to 4 images, 10 MB each. Images are optimised for the web as they upload, and location data is removed.'}
           </p>
           {!canUploadVideo && <p className="max-w-md text-xs text-muted">Video or audio? Paste a YouTube, Vimeo, SoundCloud, Spotify or Bandcamp link on its own line in your post and it becomes a player.</p>}
-          <MockBadge>Mock upload: files stay in your browser</MockBadge>
+          {localOnly && <MockBadge>Mock upload: files stay in your browser</MockBadge>}
+          {canUploadVideo && !getStreamAdapter().connected && (
+            <div className="flex max-w-md flex-col items-center gap-1">
+              <MockBadge>{getStreamAdapter().label}</MockBadge>
+              <p className="text-xs text-muted">Your videos go to Cloudflare Stream once it’s switched on. Until then a video you add stays in this browser.</p>
+            </div>
+          )}
         </div>
 
         {uploads.rejections.length > 0 && (
@@ -181,8 +205,8 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
           <fieldset className="border border-line p-4">
             <legend className="px-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Thumbnail</legend>
             <div className="flex flex-wrap items-center gap-4">
-              {customPoster ?? videoInfo?.poster ? (
-                <img src={customPoster ?? videoInfo?.poster ?? ''} alt="Chosen thumbnail" className="h-20 w-36 object-cover" />
+              {customPoster?.url ?? videoInfo?.poster ? (
+                <img src={customPoster?.url ?? videoInfo?.poster ?? ''} alt="Chosen thumbnail" className="h-20 w-36 object-cover" />
               ) : (
                 <div className="grid h-20 w-36 place-items-center bg-surface-2 text-[11px] text-muted">{videoInfo ? 'No frame available' : 'Reading frame…'}</div>
               )}
@@ -195,12 +219,13 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
                 <input
                   ref={posterInput}
                   type="file"
-                  accept="image/jpeg,image/png,image/webp"
+                  accept="image/jpeg,image/png,image/webp,image/avif"
                   className="sr-only"
                   tabIndex={-1}
                   aria-label="Choose a thumbnail image"
-                  onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void optimizedPosterUrl(f).then(setCustomPoster); }}
+                  onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void choosePoster(f); }}
                 />
+                {posterError && <p role="alert" className="text-xs text-danger">{posterError}</p>}
               </div>
             </div>
             <p className="mt-3 text-xs text-muted">{uploads.captions ? 'Captions attached.' : 'No captions yet. Add a .vtt file above so everyone can follow along.'}</p>

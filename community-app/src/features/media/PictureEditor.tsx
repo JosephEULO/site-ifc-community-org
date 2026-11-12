@@ -7,13 +7,18 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import clsx from 'clsx';
 import { useEffect, useId, useRef, useState } from 'react';
-import type { PictureChoice, ImageSlot } from '@/core/api';
+import { BACKEND, uploadAdapterFor, type PictureChoice, type ImageSlot } from '@/core/api';
+import type { PictureKind } from '@/core/media';
 import type { MockStill } from '@/core/types';
 import { Button, Icon, MockBadge, pictureStyle, ShadeOverlay } from '@/design-system';
 import { IMAGE_LIMITS, optimizeImage } from './imageOptimizer';
-import { createMockUploadAdapter, formatBytes, isAudioFile, isVideoFile, kindOf } from './uploadAdapter';
+import { createMockUploadAdapter, formatBytes, isAudioFile, isVideoFile, kindOf, MAX_IMAGE_BYTES } from './uploadAdapter';
 
-const adapter = createMockUploadAdapter({ tickMs: 40, steps: 8 });
+/** Used only when a screen doesn't say whose picture it is: it stays in this browser. */
+const localOnly = createMockUploadAdapter({ tickMs: 40, steps: 8 });
+
+/** Whose banner or picture this is, so the upload goes where the database lets this person change it. */
+export interface PictureOwner { kind: PictureKind; id: string }
 
 export interface PictureEditorProps {
   slot: ImageSlot;
@@ -33,6 +38,8 @@ export interface PictureEditorProps {
   onSaveShade?: (shade: number) => Promise<{ ok: boolean; errors?: string[] }>;
   /** A different dialog title, e.g. "Slide picture". */
   heading?: string;
+  /** Whose picture it is. Without it the upload stays in this browser (mock). */
+  owner?: PictureOwner;
   /** Visual style of the trigger. */
   trigger?: 'overlay' | 'button';
   /** The trigger's words, when "Change picture" or "Change banner" doesn't fit (guided setup). */
@@ -61,7 +68,7 @@ export function PictureEditButton(props: PictureEditorProps) {
   );
 }
 
-export function PictureEditorDialog({ slot, ownerLabel, current, initials, shape = 'round', onSave, onClose, shadeValue, onSaveShade, heading }: PictureEditorProps & { onClose: () => void }) {
+export function PictureEditorDialog({ slot, ownerLabel, current, initials, shape = 'round', onSave, onClose, shadeValue, onSaveShade, heading, owner }: PictureEditorProps & { onClose: () => void }) {
   const withShade = shadeValue !== undefined;
   const [shade, setShade] = useState(shadeValue ?? 0);
   const [src, setSrc] = useState<string | null>(current.src ?? null);
@@ -83,14 +90,15 @@ export function PictureEditorDialog({ slot, ownerLabel, current, initials, shape
   async function choose(file: File | undefined) {
     if (!file) return;
     setError(null);
-    if (isAudioFile(file) || isVideoFile(file) || kindOf(file) !== 'image') return setError('Choose a JPG, PNG, WebP or GIF image.');
-    if (file.size > 20 * 1024 * 1024) return setError('That image is larger than 20 MB. Try exporting a smaller one.');
+    if (isAudioFile(file) || isVideoFile(file) || kindOf(file) !== 'image') return setError('Choose a JPG, PNG, WebP, GIF or AVIF image.');
+    if (file.size > MAX_IMAGE_BYTES) return setError('That image is larger than 10 MB. Try exporting a smaller one.');
     const optimized = await optimizeImage(file, isBanner ? IMAGE_LIMITS.banner : IMAGE_LIMITS.avatar);
     abort.current?.abort();
     const controller = new AbortController();
     abort.current = controller;
     setProgress(0);
     try {
+      const adapter = owner ? uploadAdapterFor({ purpose: 'picture', kind: owner.kind, ownerId: owner.id, slot }) : localOnly;
       const uploaded = await adapter.upload(optimized.file, { signal: controller.signal, onProgress: (p) => setProgress(p.total ? p.loaded / p.total : 1) });
       setSrc(uploaded.url);
       setFocusX(50); setFocusY(50); setZoom(1);
@@ -152,8 +160,8 @@ export function PictureEditorDialog({ slot, ownerLabel, current, initials, shape
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Button type="button" variant="secondary" onClick={() => fileInput.current?.click()} disabled={progress !== null}>{src ? 'Choose another image' : 'Choose an image'}</Button>
-            <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" tabIndex={-1} aria-label={`Choose a ${word} image`} onChange={(e) => { void choose(e.target.files?.[0]); e.target.value = ''; }} />
-            <MockBadge>Mock upload: this browser session only</MockBadge>
+            <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" className="sr-only" tabIndex={-1} aria-label={`Choose a ${word} image`} onChange={(e) => { void choose(e.target.files?.[0]); e.target.value = ''; }} />
+            {(BACKEND === 'mock' || !owner) && <MockBadge>Mock upload: this browser session only</MockBadge>}
           </div>
           {progress !== null && (
             <div role="progressbar" aria-label={`Uploading ${word}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} className="mt-3 h-1 w-full bg-line">

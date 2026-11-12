@@ -126,6 +126,7 @@ function PictureStep({ slot, member, run, pending }: { slot: 'avatar' | 'banner'
           slot={slot}
           label={current.src ? `Change ${word}` : `Choose a ${word}`}
           ownerLabel="your"
+          owner={{ kind: 'profile', id: member.id }}
           initials={initials}
           current={current}
           onSave={async (pic) => (pic ? run(pic) : { ok: true })}
@@ -136,7 +137,7 @@ function PictureStep({ slot, member, run, pending }: { slot: 'avatar' | 'banner'
           </Button>
         )}
       </div>
-      <p className="text-xs text-muted">JPG, PNG, WebP or GIF. Pictures are resized for the web and their location data is removed before upload.</p>
+      <p className="text-xs text-muted">JPG, PNG, WebP, GIF or AVIF, up to 10 MB. Pictures are resized for the web and their location data is removed before upload.</p>
     </Card>
   );
 }

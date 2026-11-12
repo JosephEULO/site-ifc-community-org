@@ -75,3 +75,13 @@ export const acceptSpaceInvite = pick('acceptSpaceInvite');
 export const setPageAbout = pick('setPageAbout');
 export const setPageShowAvatar = pick('setPageShowAvatar');
 export const setMemberShowAvatar = pick('setMemberShowAvatar');
+
+// Milestone 4: media. Images to Supabase Storage through the optimise-image Edge Function, signed links
+// for private images, video links checked by the database too, and the Super Admin's videos on the
+// Cloudflare Stream mock (not connected yet).
+export const uploadAdapterFor = pick('uploadAdapterFor');
+export const getSignedUrlCache = pick('getSignedUrlCache');
+export const getStreamAdapter = pick('getStreamAdapter');
+export const checkVideoLink = pick('checkVideoLink');
+export const setMemberPicture = pick('setMemberPicture');
+export const setSpacePicture = pick('setSpacePicture');

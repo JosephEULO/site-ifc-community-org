@@ -159,15 +159,24 @@ export type PostVisibility =
  */
 export interface PostImage {
   still: MockStill;
+  /** A picture already in this browser (mock uploads). */
   src?: string;
+  /** Live backend: the optimised WebP in the private post-images bucket, read through a signed link. */
+  path?: string;
   alt: string;
 }
 
 export type PostMedia =
   | { kind: 'image'; still: MockStill }
   | { kind: 'images'; items: PostImage[] }
-  | { kind: 'video'; still: MockStill; durationSec: number; captions: boolean; src?: string; posterSrc?: string; captionsSrc?: string; alt?: string }
-  | { kind: 'project'; still: MockStill; projectTitle: string; stage: string; src?: string };
+  | {
+    kind: 'video'; still: MockStill; durationSec: number; captions: boolean; src?: string; posterSrc?: string; captionsSrc?: string; alt?: string;
+    /** The Super Admin's video on Cloudflare Stream (mock until Stream is connected). */
+    streamUid?: string;
+    /** Live backend: a custom still in the private post-images bucket. */
+    posterPath?: string;
+  }
+  | { kind: 'project'; still: MockStill; projectTitle: string; stage: string; src?: string; path?: string };
 
 export type ReactionKey = 'applause' | 'insight' | 'heart';
 

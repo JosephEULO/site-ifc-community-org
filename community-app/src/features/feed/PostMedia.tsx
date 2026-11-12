@@ -3,6 +3,8 @@ import { AnimatePresence, m } from 'motion/react';
 import { useState } from 'react';
 import type { PostMedia as Media } from '@/core/types';
 import { Icon, Pill, Still } from '@/design-system';
+import { PrivateImage } from '@/features/media/PrivateImage';
+import { StreamVideo } from '@/features/media/StreamVideo';
 
 function MockVideoNotice({ onClose }: { onClose: () => void }) {
   return (
@@ -35,6 +37,10 @@ export function PostMediaView({ media }: { media: Media }) {
         </video>
       );
     }
+    if (media.streamUid) {
+      // The Super Admin's video on Cloudflare Stream (the mock until Stream is connected).
+      return <StreamVideo uid={media.streamUid} still={media.still} label={media.alt || media.still.alt} posterSrc={media.posterSrc} />;
+    }
     return (
       <div className="relative mt-4 overflow-hidden">
         <Still still={media.still} className="aspect-video w-full" />
@@ -64,6 +70,8 @@ export function PostMediaView({ media }: { media: Media }) {
           <li key={i} className={clsx(count === 3 && i === 0 && 'row-span-2')}>
             {img.src ? (
               <img src={img.src} alt={img.alt} loading="lazy" className={clsx('h-full w-full object-cover', count === 1 ? 'max-h-[560px]' : 'aspect-square')} />
+            ) : img.path ? (
+              <PrivateImage bucket="post-images" path={img.path} alt={img.alt} still={img.still} className={clsx('h-full w-full object-cover', count === 1 ? 'max-h-[560px] aspect-[16/10]' : 'aspect-square')} />
             ) : (
               <Still still={{ ...img.still, alt: img.alt }} className={clsx('w-full', count === 1 ? 'aspect-[16/10]' : 'aspect-square')} />
             )}
@@ -75,7 +83,9 @@ export function PostMediaView({ media }: { media: Media }) {
 
   return (
     <div className="mt-4 flex overflow-hidden border border-line bg-surface-2">
-      {media.src ? <img src={media.src} alt="" className="w-32 shrink-0 object-cover sm:w-44" /> : <Still still={media.still} className="w-32 shrink-0 sm:w-44" />}
+      {media.src ? <img src={media.src} alt="" className="w-32 shrink-0 object-cover sm:w-44" />
+        : media.path ? <div className="w-32 shrink-0 sm:w-44"><PrivateImage bucket="post-images" path={media.path} alt="" still={media.still} className="h-full w-full object-cover" /></div>
+        : <Still still={media.still} className="w-32 shrink-0 sm:w-44" />}
       <div className="p-4">
         <p className="label-caps text-tungsten">Project update</p>
         <p className="mt-1 font-display text-2xl">{media.projectTitle}</p>

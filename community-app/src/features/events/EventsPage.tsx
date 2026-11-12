@@ -61,6 +61,7 @@ function EventCard({ event: e, onEdit }: { event: CommunityEvent; onEdit: () => 
               <PageAdminPanel
                 level={3}
                 ownerLabel={ownerLabel}
+                pictureOwner={{ kind: 'event', id: e.id }}
                 banner={canEditPictures ? { current: banner, onSave: async (p) => refresh(await setEventPicture(viewer, e.id, 'banner', p)) } : undefined}
                 slides={{ owner, banner, onChanged: refresh }}
                 picture={canEditPictures ? { current: image, initials: e.title.slice(0, 2), onSave: async (p) => refresh(await setEventPicture(viewer, e.id, 'avatar', p)) } : undefined}

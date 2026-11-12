@@ -57,6 +57,7 @@ function ProjectCard({ project: p, onEdit }: { project: ProjectPreview; onEdit: 
             <PageAdminPanel
               level={3}
               ownerLabel={`${p.title}’s`}
+              pictureOwner={{ kind: 'project', id: p.id }}
               banner={{ current: p.still, onSave: async (pic) => refresh(await setProjectPicture(viewer, p.id, pic)) }}
               slides={{ owner: { kind: 'project', id: p.id }, banner: p.still, onChanged: refresh }}
               about={{ onEdit: () => setEditingAbout(true) }}

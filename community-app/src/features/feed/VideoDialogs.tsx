@@ -2,14 +2,14 @@ import { useEffect, useId, useState } from 'react';
 import { deletePostVideo, replacePostVideo } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import type { Post } from '@/core/types';
-import { Button } from '@/design-system';
+import { Button, MockBadge } from '@/design-system';
 import { AdminDialog, inputClass, labelClass } from '@/features/admin/AdminDialog';
 import { validateFile, isVideoFile } from '@/features/media/uploadAdapter';
 import { inspectVideo } from '@/features/media/videoFrame';
 
 /**
  * Replace a post's video with another file (moderators and the super-admin, Joey 2026-11-12).
- * Mock upload: the file stays in this browser, as with every Phase 1 upload.
+ * Not connected yet: Cloudflare Stream. The file stays in this browser until Stream is switched on.
  */
 export function ReplaceVideoDialog({ post, authorName, onDone, onClose }: { post: Post; authorName: string; onDone: (p: Post) => void; onClose: () => void }) {
   const { viewer } = useViewer();
@@ -55,6 +55,7 @@ export function ReplaceVideoDialog({ post, authorName, onDone, onClose }: { post
           New video
           <input id={fileId} type="file" accept="video/mp4,video/quicktime,video/webm" onChange={(e) => pick(e.target.files?.[0])} className={inputClass} />
         </label>
+        <MockBadge className="self-start">Not connected yet: Cloudflare Stream</MockBadge>
         {url && <video src={url} muted preload="metadata" className="aspect-video w-full bg-black" aria-label="Preview of the new video" />}
         <label className={labelClass}>
           Describe the video (alt text)

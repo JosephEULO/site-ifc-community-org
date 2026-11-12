@@ -20,12 +20,13 @@ import StarterKit from '@tiptap/starter-kit';
 import clsx from 'clsx';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { findMentionCandidates } from '@/core/api';
+import { checkVideoLink, findMentionCandidates } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { embedFromUrl, safeHref, SUPPORTED_EMBED_SITES } from '@/core/richtext';
 import type { Member } from '@/core/types';
 import { Avatar, Icon, RoleLine } from '@/design-system';
 import { fromEditorDoc, toEditorDoc } from './editorDoc';
+import { MediaEmbed } from './MediaEmbed';
 import type { RichTextFieldProps } from './RichTextField';
 
 const MediaEmbedNode = Node.create({
@@ -55,15 +56,29 @@ const MediaEmbedNode = Node.create({
 });
 
 function EmbedNodeView({ node, deleteNode, selected }: NodeViewProps) {
-  const info = embedFromUrl(String(node.attrs.url ?? ''));
+  const url = String(node.attrs.url ?? '');
+  const info = embedFromUrl(url);
+  // A look at the real player before posting (milestone 4). Nothing loads until asked, and nothing autoplays.
+  const [preview, setPreview] = useState(false);
+  const previewId = useId();
   return (
-    <NodeViewWrapper contentEditable={false} data-drag-handle="" className={clsx('my-3 flex items-center gap-3 border bg-surface px-3 py-2.5', selected ? 'border-tungsten' : 'border-line')}>
-      <span className="grid size-9 shrink-0 place-items-center bg-tungsten-soft text-tungsten"><Icon name={info?.media === 'audio' ? 'mic' : 'film'} className="size-4" /></span>
-      <span className="min-w-0 flex-1 text-sm">
-        <span className="block font-medium text-text">{info ? `${info.provider === 'file' ? (info.media === 'video' ? 'Video file' : 'Audio file') : `${info.site} ${info.media}`}` : 'Unsupported link'}</span>
-        <span className="block truncate text-xs text-muted">{String(node.attrs.url)}</span>
-      </span>
-      <button type="button" onClick={deleteNode} className="label-caps shrink-0 text-muted hover:text-danger">Remove<span className="sr-only"> player</span></button>
+    <NodeViewWrapper contentEditable={false} data-drag-handle="" className={clsx('my-3 border bg-surface', selected ? 'border-tungsten' : 'border-line')}>
+      <div className="flex items-center gap-3 px-3 py-2.5">
+        <span className="grid size-9 shrink-0 place-items-center bg-tungsten-soft text-tungsten"><Icon name={info?.media === 'audio' ? 'mic' : 'film'} className="size-4" /></span>
+        <span className="min-w-0 flex-1 text-sm">
+          <span className="block font-medium text-text">{info ? `${info.provider === 'file' ? (info.media === 'video' ? 'Video file' : 'Audio file') : `${info.site} ${info.media}`}` : 'Unsupported link'}</span>
+          <span className="block truncate text-xs text-muted">{url}</span>
+        </span>
+        {info && (
+          <button type="button" aria-expanded={preview} aria-controls={previewId} onClick={() => setPreview((p) => !p)} className="label-caps shrink-0 text-tungsten hover:underline">
+            {preview ? 'Hide preview' : 'Preview'}<span className="sr-only"> player</span>
+          </button>
+        )}
+        <button type="button" onClick={deleteNode} className="label-caps shrink-0 text-muted hover:text-danger">Remove<span className="sr-only"> player</span></button>
+      </div>
+      <div id={previewId} hidden={!preview} className="px-3 pb-3">
+        {preview && <MediaEmbed url={url} className="my-0" />}
+      </div>
     </NodeViewWrapper>
   );
 }
@@ -362,8 +377,12 @@ function UrlPanel({ kind, editor, onClose, onEmbed }: { kind: 'link' | 'embed'; 
     const raw = url.trim();
     if (kind === 'embed') {
       if (!embedFromUrl(raw)) return setError(`That isn’t a link we can play. Use ${SUPPORTED_EMBED_SITES}.`);
-      onEmbed(raw);
-      onClose();
+      // The live backend asks the database too (the same allowed sites), so both agree before posting.
+      void checkVideoLink(raw).then((verdict) => {
+        if (!verdict.ok) return setError(verdict.error);
+        onEmbed(raw);
+        onClose();
+      });
       return;
     }
     if (!raw) { editor.chain().focus().extendMarkRange('link').unsetLink().run(); return onClose(); }

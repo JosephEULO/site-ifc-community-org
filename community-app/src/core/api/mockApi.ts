@@ -25,7 +25,10 @@ import { accessFor, describeRule, isTieredModule, validRule, type AccessRule, ty
 import { settingsFor, settingsProblems, useSettingsStore, type MemberSettings } from '../settings/settingsStore';
 import { emailSchema, issues, onboardingProgress, passwordProblems, signUpSchema, type AccountSession, type OAuthProvider, type OnboardingData, type OnboardingProgress, type OnboardingStep, type SignUpInput } from '../auth/account';
 import { useSession, currentAccount } from '../auth/session';
-import { mentionedHandlesIn, normalizeRichText, richTextLength, richTextPlain } from '../richtext';
+import { embedFromUrl, mentionedHandlesIn, normalizeRichText, richTextLength, richTextPlain, SUPPORTED_EMBED_SITES } from '../richtext';
+import { createMockUploadAdapter, kindOf, type UploadAdapter, type UploadTarget } from '../media/upload';
+import { SignedUrlCache } from '../media/signedUrls';
+import { createMockStreamAdapter, streamUploadAdapter, type StreamAdapter } from '../media/stream';
 import { LOUNGE_SPACE_ID } from './seed';
 import { MAX_HERO_SLIDES, normalizeHero, slideWord, validateHeroSettings, validateSlideInput, type HeroSlideInput } from '../hero';
 import { checkAbout, HAS_PICTURE_OVER_BANNER, type PageOwner } from '../about';
@@ -2611,4 +2614,37 @@ export function acceptSpaceInvite(claimed: Viewer, token: string): Promise<Write
 /** A Space's switch: as the server sent it (live), or the demo setting. */
 export function spaceModuleOn(space: Pick<Space, 'id' | 'modules'>, id: SpaceModuleId): boolean {
   return space.modules?.[id] ?? adminStore.isSpaceModuleOn(space.id, id);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Media (milestone 4). The mock keeps every upload in this browser; the Supabase backend
+// (supabaseApi.ts) puts images in Supabase Storage through the optimise-image Edge Function.
+// The Super Admin's videos use the Cloudflare Stream mock on both backends until Stream is connected.
+
+const mockPostUploads = createMockUploadAdapter();
+const mockPictureUploads = createMockUploadAdapter({ tickMs: 40, steps: 8 });
+const mockStream = createMockStreamAdapter();
+
+/** Where the Super Admin's videos go. Not connected yet: Cloudflare Stream (a local mock). */
+export function getStreamAdapter(): StreamAdapter {
+  return mockStream;
+}
+
+/** The uploader for one purpose. Images go to the mock; the Super Admin's video files go to the Stream mock. */
+export function uploadAdapterFor(target: UploadTarget): UploadAdapter {
+  if (target.purpose === 'picture') return mockPictureUploads;
+  const videos = streamUploadAdapter(getStreamAdapter());
+  return { upload: (file, opts) => (kindOf(file) === 'video' ? videos : mockPostUploads).upload(file, opts) };
+}
+
+/** Time-limited links for private images. The mock has no private files: its pictures are local already. */
+const mockSignedUrls = new SignedUrlCache(async (_bucket, path, ttl) => ({ url: path, expiresAt: Date.now() + ttl * 1000 }));
+export function getSignedUrlCache(): SignedUrlCache {
+  return mockSignedUrls;
+}
+
+/** Whether a video or audio link is on the allowed list, and which site plays it. */
+export async function checkVideoLink(url: string): Promise<{ ok: true; site: string } | { ok: false; error: string }> {
+  const info = embedFromUrl(url);
+  return info ? { ok: true, site: info.site } : { ok: false, error: `That isn’t a link we can play. Use ${SUPPORTED_EMBED_SITES}.` };
 }
