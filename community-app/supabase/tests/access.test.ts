@@ -217,6 +217,68 @@ describe('editing and moderation', () => {
   }));
 });
 
+describe('videos on posts (Joey, 2026-11-12)', () => {
+  const video = (alt: string) => ({ kind: 'video', still: { from: '#111', to: '#000', alt }, durationSec: 42, captions: false, alt, path: `videos/${alt}.mp4` });
+
+  it('members can\'t upload video; moderators replace, remove, put back and delete it, all logged', () => withDb(async (db) => {
+    const maya = await person(db, 'Maya Okafor');
+    const luis = await person(db, 'Luis Ferreira');
+    const sam = await person(db, 'Sam Whitlock', { role: 'moderator' });
+    const joseph = await person(db, 'Joseph Eulo', { role: 'super_admin' });
+
+    await db.as(maya.id);
+    expect(await db.fails("insert into public.posts (author_id, visibility, body, media) values ($1, 'public', 'My clip', $2)", [maya.id, video('mine')])).toMatch(/row-level security/);
+    await db.as(joseph.id);
+    const p = (await db.one<{ id: string }>("insert into public.posts (author_id, visibility, media) values ($1, 'public', $2) returning id", [joseph.id, video('night')])).id;
+
+    await db.as(maya.id);
+    expect(await db.fails('select public.remove_post_video($1)', [p])).toMatch(/Only moderators/);
+    expect((await db.query('update public.posts set media = null where id = $1', [p])).rowCount).toBe(0); // not her post
+    await db.as(joseph.id);
+    expect(await db.fails('update public.posts set media = null where id = $1', [p])).toMatch(/words only/); // even the author goes through the functions
+
+    await db.as(sam.id);
+    expect(await db.fails('select public.replace_post_video($1, $2)', [p, { kind: 'video', alt: '' }])).toMatch(/alt text/);
+    await db.query('select public.replace_post_video($1, $2)', [p, video('second-take')]);
+    await db.query('select public.remove_post_video($1)', [p]);
+
+    await db.as(luis.id);
+    const seen = await db.one<{ media: unknown }>('select media from public.posts where id = $1', [p]);
+    expect(seen.media).toBeNull(); // the post stays, without its video
+    expect(await db.rows('select 1 from public.removed_post_media')).toHaveLength(0); // the kept copy is moderators-only
+
+    await db.as(sam.id);
+    expect(await db.rows('select 1 from public.removed_post_media where post_id = $1', [p])).toHaveLength(1);
+    await db.query('select public.restore_post_video($1)', [p]);
+    expect((await db.one<{ alt: string }>("select media->>'alt' as alt from public.posts where id = $1", [p])).alt).toBe('second-take');
+
+    await db.as(joseph.id);
+    await db.query('select public.delete_post_video($1)', [p]);
+    const gone = await db.one<{ media: unknown; media_deleted_at: string | null }>('select media, media_deleted_at from public.posts where id = $1', [p]);
+    expect(gone.media).toBeNull();
+    expect(gone.media_deleted_at).not.toBeNull();
+    expect(await db.fails('select public.restore_post_video($1)', [p])).toMatch(/no removed video/);
+
+    const log = await db.rows<{ summary: string; actor_id: string }>("select summary, actor_id from public.audit_log where area = 'content' order by id");
+    expect(log).toEqual([
+      { summary: "Replaced the video on Joseph Eulo's post", actor_id: sam.id },
+      { summary: "Removed the video from Joseph Eulo's post", actor_id: sam.id },
+      { summary: "Put back the video on Joseph Eulo's post", actor_id: sam.id },
+      { summary: "Deleted the video on Joseph Eulo's post", actor_id: joseph.id },
+    ]);
+  }));
+
+  it('only works on posts that have a video', () => withDb(async (db) => {
+    const maya = await person(db, 'Maya Okafor');
+    const sam = await person(db, 'Sam Whitlock', { role: 'moderator' });
+    const p = await post(db, maya, 'Words only');
+    await db.as(sam.id);
+    expect(await db.fails('select public.remove_post_video($1)', [p])).toMatch(/no video to remove/);
+    expect(await db.fails('select public.delete_post_video($1)', [p])).toMatch(/no video to delete/);
+    expect(await db.fails('select public.replace_post_video($1, $2)', [p, video('x')])).toMatch(/no video to replace/);
+  }));
+});
+
 describe('what the API can reach at all', () => {
   it('visitors can only read, and Lab tables and the log are never writable from the API', () => withDb(async (db) => {
     const maya = await person(db, 'Maya Okafor');
