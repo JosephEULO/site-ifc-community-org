@@ -139,3 +139,32 @@ describe('Projects and Challenges: About', () => {
     expect(await log(db, 'project')).toEqual(['Created the project Night Bus', 'Edited About for Night Bus', 'Edited About for Night Bus']);
   }));
 });
+
+describe('Profiles: the profile picture over the banner', () => {
+  it('the owner, a community moderator and a Super Admin turn it off and on; another member can’t; each change logged', () => withDb(async (db) => {
+    const maya = await person(db, 'Maya Okafor');
+    const theo = await person(db, 'Theo Marsh');
+    const sam = await person(db, 'Sam Mod', { role: 'moderator' });
+    const joey = await person(db, 'Joey Admin', { role: 'super_admin' });
+    expect(await db.one('select show_avatar from public.profiles where id = $1', [maya.id])).toEqual({ show_avatar: true });
+
+    for (const [i, who] of [maya, sam, joey].entries()) {
+      await db.as(who.id);
+      expect((await db.query('update public.profiles set show_avatar = $2 where id = $1', [maya.id, i % 2 === 1])).rowCount).toBe(1);
+    }
+    await db.as(theo.id);
+    expect((await db.query('update public.profiles set show_avatar = true where id = $1', [maya.id])).rowCount).toBe(0);
+    await db.as(sam.id);
+    expect(await db.fails("update public.profiles set bio = 'Moderators can’t write bios.' where id = $1", [maya.id])).toMatch(/pictures only/);
+
+    await db.as(theo.id);
+    const page = await db.one<{ page: { profile: { show_avatar: boolean } } }>('select public.profile_page($1) as page', [maya.handle]);
+    expect(page.page.profile.show_avatar).toBe(false);
+
+    expect(await log(db, 'member')).toEqual([
+      'Turned off the profile picture on the banner of Maya Okafor',
+      'Turned on the profile picture on the banner of Maya Okafor',
+      'Turned off the profile picture on the banner of Maya Okafor',
+    ]);
+  }));
+});
