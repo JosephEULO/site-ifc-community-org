@@ -31,7 +31,12 @@ The app reads from the mock backend unless `.env.local` sets `VITE_BACKEND=supab
 project URL and anon key (see `.env.example`). Only the functions listed in
 `src/core/api/index.ts` have moved so far. Milestone 2 adds sign-up, sign-in, password reset,
 Google and Facebook (switched off in `config.toml` until the apps exist), profile saves, handle
-changes, onboarding steps, settings, data export and account deletion. Deleting an account
+changes, onboarding steps, settings, data export and account deletion; the sign-in, join, password,
+guided setup and Settings screens use them, and the app then reads the signed-in member from
+Supabase Auth instead of the demo switcher. Profile pages are for members unless the member chooses
+"Everyone" (`20261112100800_profile_visibility.sql`): signed-out visitors can read only the card
+columns of `profiles` (name, handle, picture, moderator badge) plus roles, and get full profiles
+through `profile_page()`. Deleting an account
 anonymises it in the database and queues it in `account_deletions`; a server job (still to build,
 with the service role) then removes the sign-in from Supabase Auth.
 
