@@ -82,3 +82,50 @@ describe('moderators (Joey, 2026-11-12)', () => {
     expect(summaries).toEqual(expect.arrayContaining(['Made Luis Ferreira a moderator', 'Removed Luis Ferreira as a moderator']));
   });
 });
+
+describe('videos on posts (Joey, 2026-11-12)', () => {
+  const sam = () => buildViewer('m-sam');
+  const clip = { src: 'blob:http://localhost/new-clip', alt: 'Night exterior, second take', durationSec: 51 };
+
+  it('moderators and the super-admin replace, remove, put back and delete videos; members can\'t', async () => {
+    const { replacePostVideo, removePostVideo, restorePostVideo, deletePostVideo, getFeed } = await import('@/core/api/mockApi');
+    const maya = buildViewer('m-maya');
+    expect((await replacePostVideo(maya, 'p1', clip)).ok).toBe(false); // not even the author
+    expect((await removePostVideo(maya, 'p1')).ok).toBe(false);
+    expect((await replacePostVideo(sam(), 'p1', { ...clip, alt: ' ' })).ok).toBe(false);
+
+    const replaced = await replacePostVideo(sam(), 'p1', clip);
+    expect(replaced.ok && replaced.value.media).toMatchObject({ kind: 'video', src: clip.src, alt: clip.alt, durationSec: 51 });
+
+    expect((await removePostVideo(sam(), 'p1')).ok).toBe(true);
+    const asMember = (await getFeed(buildViewer('m-luis'))).find((i) => i.post.id === 'p1')!.post;
+    expect(asMember.media).toBeUndefined();
+    expect(asMember.removedMedia).toBeUndefined(); // the removed copy reaches moderators only
+    const asMod = (await getFeed(sam())).find((i) => i.post.id === 'p1')!.post;
+    expect(asMod.removedMedia).toMatchObject({ kind: 'video' });
+
+    expect((await restorePostVideo(admin(), 'p1')).ok).toBe(true);
+    expect(postStore.byId('p1')!.media).toMatchObject({ kind: 'video', src: clip.src });
+
+    const deleted = await deletePostVideo(admin(), 'p1');
+    expect(deleted.ok && deleted.value.media).toBeUndefined();
+    expect(postStore.byId('p1')!.removedMedia).toBeUndefined();
+    expect(postStore.byId('p1')!.mediaDeletedAt).toBeTruthy();
+    expect((await restorePostVideo(admin(), 'p1')).ok).toBe(false); // gone for good
+
+    const log = (await getAuditLog(admin()))!.filter((r) => r.area === 'content');
+    expect(log.map((r) => [r.summary, r.actor?.id])).toEqual(expect.arrayContaining([
+      ["Replaced the video on Maya Okafor's post", 'm-sam'],
+      ["Removed the video from Maya Okafor's post", 'm-sam'],
+      ["Put back the video on Maya Okafor's post", 'm-joseph'],
+      ["Deleted the video on Maya Okafor's post", 'm-joseph'],
+    ]));
+  });
+
+  it('only works on posts that have a video', async () => {
+    const { replacePostVideo, removePostVideo, deletePostVideo } = await import('@/core/api/mockApi');
+    expect((await replacePostVideo(sam(), 'p3', clip)).ok).toBe(false);
+    expect((await removePostVideo(sam(), 'p3')).ok).toBe(false);
+    expect((await deletePostVideo(sam(), 'p3')).ok).toBe(false);
+  });
+});

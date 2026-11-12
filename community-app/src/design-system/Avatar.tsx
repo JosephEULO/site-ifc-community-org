@@ -4,12 +4,16 @@ import { UploadedPicture } from './Still';
 
 const sizes = { sm: 'size-9 text-xs', md: 'size-11 text-sm', lg: 'size-20 text-xl', xl: 'size-28 text-3xl' } as const;
 
-export function Avatar({ member, size = 'md', className }: { member: Pick<Member, 'displayName' | 'avatar'>; size?: keyof typeof sizes; className?: string }) {
+/**
+ * A picture with initials underneath. Members are round; Spaces, events and everything else that
+ * isn't a person are square, with the site's card corners (Joey, 2026-11-12).
+ */
+export function Avatar({ member, size = 'md', shape = 'round', className }: { member: Pick<Member, 'displayName' | 'avatar'>; size?: keyof typeof sizes; shape?: 'round' | 'square'; className?: string }) {
   const initials = member.displayName.split(' ').map((p) => p[0]).slice(0, 2).join('');
   return (
     <span
       aria-hidden
-      className={clsx('relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full font-display font-semibold text-ink ring-1 ring-white/10', sizes[size], className)}
+      className={clsx('relative inline-grid shrink-0 place-items-center overflow-hidden font-display font-semibold text-ink ring-1 ring-white/10', shape === 'round' ? 'rounded-full' : 'rounded-[var(--radius-card)]', sizes[size], className)}
       style={{ background: `linear-gradient(140deg, ${member.avatar.from}, ${member.avatar.to})` }}
     >
       <span className="text-white/90 drop-shadow">{initials}</span>

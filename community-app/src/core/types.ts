@@ -137,6 +137,10 @@ export interface Post {
   hiddenAt?: string;
   /** Pinned to the top of its feed by a moderator or the super-admin. */
   pinned?: boolean;
+  /** A video a moderator took off the post, kept so it can be put back. Only moderators see it. */
+  removedMedia?: PostMedia;
+  /** When a moderator deleted the post's video for good. */
+  mediaDeletedAt?: string;
   /** Created through the composer in this browser (demo). */
   demoCreated?: boolean;
 }

@@ -66,6 +66,8 @@ export function getFeed(claimed: Viewer, spaceId?: string): Promise<FeedItem[]> 
     .filter((p) => canReadPost(viewer, p) && (!p.hiddenAt || canModerate(viewer)))
     // Pinned posts lead; then newest first.
     .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) || b.createdAt.localeCompare(a.createdAt))
+    // A removed video reaches moderators only.
+    .map((p) => (p.removedMedia && !canModerate(viewer) ? { ...p, removedMedia: undefined } : p))
     .map(toFeedItem)
     .filter((x): x is FeedItem => x !== null);
   return delay(items);
@@ -486,6 +488,75 @@ export function setPostPinned(claimed: Viewer, postId: string, pinned: boolean):
   postStore.replace(updated);
   const author = store.byId(post.authorId);
   adminStore.log({ actorId: mod.actorId, area: 'content', summary: `${pinned ? 'Pinned' : 'Unpinned'} ${author?.displayName ?? 'a member'}'s post`, detail: `"${clip(post.body)}"` });
+  return delay({ ok: true, value: updated });
+}
+
+// Videos on posts (Joey, 2026-11-12): moderators and the super-admin can replace a post's video,
+// remove it (kept, and can be put back) or delete it for good. Members still can't upload video.
+// Each change is logged with who did it and when.
+
+export interface VideoReplacement {
+  src: string;
+  alt: string;
+  durationSec: number;
+  posterSrc?: string;
+  captionsSrc?: string;
+}
+
+function videoChange(claimed: Viewer, postId: string): { mod: { viewer: Viewer; actorId: string }; post: Post; who: string } | string {
+  const mod = requireModerator(claimed);
+  if (!mod) return MOD_DENIED;
+  const post = postStore.byId(postId);
+  if (!post || !canReadPost(mod.viewer, post)) return 'Post not found.';
+  return { mod, post, who: store.byId(post.authorId)?.displayName ?? 'a member' };
+}
+
+export function replacePostVideo(claimed: Viewer, postId: string, video: VideoReplacement): Promise<WriteResult<Post>> {
+  const found = videoChange(claimed, postId);
+  if (typeof found === 'string') return delay({ ok: false, errors: [found] });
+  const { mod, post, who } = found;
+  const current = post.media?.kind === 'video' ? post.media : post.removedMedia?.kind === 'video' ? post.removedMedia : undefined;
+  if (!current) return delay({ ok: false, errors: ['This post has no video to replace.'] });
+  if (!video.alt.trim()) return delay({ ok: false, errors: ['Add a short description of the video (alt text).'] });
+  if (!/^(blob:|https:\/\/)/.test(video.src)) return delay({ ok: false, errors: ['That video can’t be used.'] });
+  const media: PostMedia = { kind: 'video', still: { ...current.still, alt: video.alt.trim() }, durationSec: Math.max(0, Math.round(video.durationSec)), captions: Boolean(video.captionsSrc), src: video.src, posterSrc: video.posterSrc, captionsSrc: video.captionsSrc, alt: video.alt.trim() };
+  const updated: Post = { ...post, media, removedMedia: undefined };
+  postStore.replace(updated);
+  adminStore.log({ actorId: mod.actorId, area: 'content', summary: `Replaced the video on ${who}'s post`, detail: `"${clip(post.body)}"` });
+  return delay({ ok: true, value: updated });
+}
+
+export function removePostVideo(claimed: Viewer, postId: string): Promise<WriteResult<Post>> {
+  const found = videoChange(claimed, postId);
+  if (typeof found === 'string') return delay({ ok: false, errors: [found] });
+  const { mod, post, who } = found;
+  if (post.media?.kind !== 'video') return delay({ ok: false, errors: ['This post has no video to remove.'] });
+  const updated: Post = { ...post, media: undefined, removedMedia: post.media };
+  postStore.replace(updated);
+  adminStore.log({ actorId: mod.actorId, area: 'content', summary: `Removed the video from ${who}'s post`, detail: `"${clip(post.body)}"` });
+  return delay({ ok: true, value: updated });
+}
+
+export function restorePostVideo(claimed: Viewer, postId: string): Promise<WriteResult<Post>> {
+  const found = videoChange(claimed, postId);
+  if (typeof found === 'string') return delay({ ok: false, errors: [found] });
+  const { mod, post, who } = found;
+  if (post.removedMedia?.kind !== 'video') return delay({ ok: false, errors: ['There is no removed video to put back.'] });
+  const updated: Post = { ...post, media: post.removedMedia, removedMedia: undefined };
+  postStore.replace(updated);
+  adminStore.log({ actorId: mod.actorId, area: 'content', summary: `Put back the video on ${who}'s post`, detail: `"${clip(post.body)}"` });
+  return delay({ ok: true, value: updated });
+}
+
+/** For good: the video is gone from the post and from the removed copy. */
+export function deletePostVideo(claimed: Viewer, postId: string): Promise<WriteResult<Post>> {
+  const found = videoChange(claimed, postId);
+  if (typeof found === 'string') return delay({ ok: false, errors: [found] });
+  const { mod, post, who } = found;
+  if (post.media?.kind !== 'video' && post.removedMedia?.kind !== 'video') return delay({ ok: false, errors: ['This post has no video to delete.'] });
+  const updated: Post = { ...post, media: post.media?.kind === 'video' ? undefined : post.media, removedMedia: undefined, mediaDeletedAt: new Date().toISOString() };
+  postStore.replace(updated);
+  adminStore.log({ actorId: mod.actorId, area: 'content', summary: `Deleted the video on ${who}'s post`, detail: `"${clip(post.body)}"` });
   return delay({ ok: true, value: updated });
 }
 
@@ -1045,6 +1116,17 @@ export function eventFallback(event: Pick<CommunityEvent, 'kind' | 'title'>): Mo
   };
   const [from, to] = tones[event.kind];
   return { from, to, alt: event.title };
+}
+
+/**
+ * A Space's picture. Without one, a frame in the Space's own accent colour, so it stands out on
+ * the Space's banner instead of blending into it.
+ */
+export function spaceIcon(space: Pick<Space, 'icon' | 'accent' | 'name'>): MockStill {
+  if (space.icon) return space.icon;
+  return space.accent === 'projector'
+    ? { from: '#7a9ad0', to: '#24365a', alt: space.name }
+    : { from: '#d9ae52', to: '#6e4f18', alt: space.name };
 }
 
 /** A Space's settings by id (no access check: used for permission decisions, not for showing content). */
