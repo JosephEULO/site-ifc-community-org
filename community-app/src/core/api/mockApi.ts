@@ -1118,6 +1118,17 @@ export function eventFallback(event: Pick<CommunityEvent, 'kind' | 'title'>): Mo
   return { from, to, alt: event.title };
 }
 
+/**
+ * A Space's picture. Without one, a frame in the Space's own accent colour, so it stands out on
+ * the Space's banner instead of blending into it.
+ */
+export function spaceIcon(space: Pick<Space, 'icon' | 'accent' | 'name'>): MockStill {
+  if (space.icon) return space.icon;
+  return space.accent === 'projector'
+    ? { from: '#7a9ad0', to: '#24365a', alt: space.name }
+    : { from: '#d9ae52', to: '#6e4f18', alt: space.name };
+}
+
 /** A Space's settings by id (no access check: used for permission decisions, not for showing content). */
 export function getSpaceById(id: string): Space | undefined {
   return spaceStore.byId(id);

@@ -35,13 +35,13 @@ export function EventsPage() {
                     {canManage && (
                       <div className="absolute right-3 top-3 flex flex-wrap justify-end gap-2">
                         <PictureEditButton slot="banner" trigger="overlay" ownerLabel={`${e.title}’s`} current={banner} onSave={async (p) => refresh(await setEventPicture(viewer, e.id, 'banner', p))} />
-                        <PictureEditButton slot="avatar" trigger="overlay" ownerLabel={`${e.title}’s`} initials={e.title.slice(0, 2)} current={image} onSave={async (p) => refresh(await setEventPicture(viewer, e.id, 'avatar', p))} />
+                        <PictureEditButton slot="avatar" trigger="overlay" ownerLabel={`${e.title}’s`} initials={e.title.slice(0, 2)} current={image} shape="square" onSave={async (p) => refresh(await setEventPicture(viewer, e.id, 'avatar', p))} />
                       </div>
                     )}
                   </Still>
                   <div className="flex gap-5 p-5">
                     <div className="flex shrink-0 flex-col items-center gap-3">
-                      <Avatar member={{ displayName: e.title, avatar: image }} size="lg" className="-mt-14 ring-4 ring-surface" />
+                      <Avatar member={{ displayName: e.title, avatar: image }} size="lg" shape="square" className="-mt-14 ring-4 ring-surface" />
                       <span className="grid w-16 place-items-center rounded-[var(--radius-card)] border border-line py-2 text-center leading-tight">
                         <span className="text-xs uppercase text-tungsten">{d.month}</span>
                         <span className="font-display text-2xl">{d.day}</span>

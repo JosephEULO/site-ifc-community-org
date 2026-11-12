@@ -20,8 +20,10 @@ export interface PictureEditorProps {
   /** Whose picture, for labels: "your", "Crew Call's"… */
   ownerLabel: string;
   current: MockStill;
-  /** For the round preview when there's no picture yet. */
+  /** For the preview when there's no picture yet. */
   initials?: string;
+  /** Members' pictures are round; Spaces' and events' are square (Joey, 2026-11-12). */
+  shape?: 'round' | 'square';
   onSave: (picture: PictureChoice | null) => Promise<{ ok: boolean; errors?: string[] }>;
   /** Visual style of the trigger. */
   trigger?: 'overlay' | 'button';
@@ -49,7 +51,7 @@ export function PictureEditButton(props: PictureEditorProps) {
   );
 }
 
-function PictureEditorDialog({ slot, ownerLabel, current, initials, onSave, onClose }: PictureEditorProps & { onClose: () => void }) {
+function PictureEditorDialog({ slot, ownerLabel, current, initials, shape = 'round', onSave, onClose }: PictureEditorProps & { onClose: () => void }) {
   const [src, setSrc] = useState<string | null>(current.src ?? null);
   const [focusX, setFocusX] = useState(current.focusX ?? 50);
   const [focusY, setFocusY] = useState(current.focusY ?? 50);
@@ -113,11 +115,11 @@ function PictureEditorDialog({ slot, ownerLabel, current, initials, onSave, onCl
         <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto border-t border-line bg-surface p-6 text-text sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-[min(92vw,620px)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:border">
           <Dialog.Title className="font-display text-3xl">Change {word}</Dialog.Title>
           <Dialog.Description className="mt-1 text-sm text-muted">
-            {isBanner ? `The wide image across the top of ${ownerLabel} page.` : `The round picture shown with ${ownerLabel} name.`} Images are optimised for the web as they upload.
+            {isBanner ? `The wide image across the top of ${ownerLabel} page.` : `The ${shape} picture shown with ${ownerLabel} name.`} Images are optimised for the web as they upload.
           </Dialog.Description>
 
           <div className="mt-5 flex justify-center">
-            <div aria-hidden data-theme="dark" className={clsx('relative overflow-hidden border border-line', isBanner ? 'aspect-[4/1] w-full' : 'size-40 rounded-full')}
+            <div aria-hidden data-theme="dark" className={clsx('relative overflow-hidden border border-line', isBanner ? 'aspect-[4/1] w-full' : clsx('size-40', shape === 'round' ? 'rounded-full' : 'rounded-[var(--radius-card)]'))}
               style={{ background: `linear-gradient(${current.angle ?? 135}deg, ${current.from}, ${current.to})` }}>
               {!src && !isBanner && initials && <span className="absolute inset-0 grid place-items-center font-display text-4xl text-white/90">{initials}</span>}
               {src && <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" style={pictureStyle(preview)} />}

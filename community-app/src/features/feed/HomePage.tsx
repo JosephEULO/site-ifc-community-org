@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { getEvents, getFeed, getSpaces } from '@/core/api/mockApi';
+import { getEvents, getFeed, getSpaces, spaceIcon } from '@/core/api/mockApi';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { eventDate } from '@/core/format';
@@ -90,7 +90,7 @@ function YourSpaces() {
           {mine.map((s) => (
             <li key={s.id}>
               <Link to={s.slug === 'lab' ? '/lab' : `/spaces/${s.slug}`} className="flex items-center gap-3 px-1 py-2 text-sm hover:text-tungsten">
-                <Avatar member={{ displayName: s.name, avatar: s.icon ?? s.cover }} size="sm" className="size-8" />
+                <Avatar member={{ displayName: s.name, avatar: spaceIcon(s) }} size="sm" shape="square" className="size-8" />
                 {s.name}
               </Link>
             </li>
