@@ -1,7 +1,15 @@
--- Phase 2, milestone 1: which tables the app's API roles can reach at all. The project has
--- "auto-expose new tables" off, so nothing is reachable until it is granted here. Row-level
+-- Phase 2, milestone 1: which tables the app's API roles can reach at all. Nothing is reachable
+-- until it is granted here. Row-level
 -- security (20261112100100_access_rules.sql) then decides row by row; a grant alone opens nothing.
 -- Undo: supabase/rollbacks/20261112100400_api_grants.down.sql
+
+-- Start from nothing, so every project ends up the same whatever its "auto-expose" setting
+-- (ifc-dev has it off; ifc-staging was made through the API and may differ).
+revoke all on all tables in schema public from anon, authenticated;
+revoke all on all sequences in schema public from anon, authenticated;
+revoke execute on all functions in schema public from anon;
+grant execute on function public.submit_lab_application(jsonb), public.review_lab_application(uuid, text, text),
+  public.set_moderator(uuid, boolean) to authenticated;
 
 -- Signed-out visitors can only read, and only what the read rules allow.
 grant select on public.profiles, public.role_categories, public.departments, public.roles, public.profile_roles,
