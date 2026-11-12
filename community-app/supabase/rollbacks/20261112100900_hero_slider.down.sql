@@ -1,4 +1,4 @@
--- Undo 20261112100700_hero_slider.sql. Audit rows written about slides are kept.
+-- Undo 20261112100900_hero_slider.sql. Audit rows written about slides are kept.
 drop function if exists public.move_hero_slide(uuid, text);
 drop table if exists public.hero_slides;
 drop table if exists public.hero_sliders;

@@ -1,6 +1,6 @@
 /**
  * Hero slider rules (Joey, 2026-11-12). Pure functions shared by the mock API, the screens and
- * the tests; the database (supabase/migrations/20261112100700_hero_slider.sql) checks the same.
+ * the tests; the database (supabase/migrations/20261112100900_hero_slider.sql) checks the same.
  *
  * - At most 8 slides. Each is a picture or a video, with an optional headline, text and button.
  * - Video: a YouTube or Vimeo link for everyone; an uploaded file for Super Admins only.

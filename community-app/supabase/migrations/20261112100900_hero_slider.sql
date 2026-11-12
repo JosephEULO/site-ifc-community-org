@@ -9,7 +9,7 @@
 --   - Slider Revolution Anywhere: a hero can show a module instead of its slides. Only Super Admins
 --     switch it on or change it (it loads someone else's script). Only the key is stored.
 --   - Every change goes in the audit log.
--- Undo: supabase/rollbacks/20261112100700_hero_slider.down.sql
+-- Undo: supabase/rollbacks/20261112100900_hero_slider.down.sql
 
 -- One row per hero: how its slides move, and the Slider Revolution option. --------------------------
 
