@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import { getRole } from '@/core/taxonomy';
 import { getMemberById, getSpace, getSpaceEvents, getSpaceMembers, isModuleOn, isSpaceModuleOn, setSpacePicture, spaceMemberCount } from '@/core/api/mockApi';
-import { canManageSpace } from '@/core/permissions';
+import { canEditSpacePictures } from '@/core/permissions';
 import { PictureEditButton } from '../media/PictureEditor';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
 import { isSuperAdmin } from '@/core/permissions';
@@ -58,7 +58,7 @@ export function SpacePage() {
     : t === 'Events' ? isModuleOn('events') && isSpaceModuleOn(space.id, 'events')
     : true);
   const current: Tab = tabs.includes(tab) ? tab : 'Activity';
-  const canManage = canManageSpace(viewer, space);
+  const canEditPictures = canEditSpacePictures(viewer, space);
   const spaceIcon = space.icon ?? { from: space.cover.from, to: space.cover.to, alt: space.name };
   const shownMembers = (members ?? []).filter((m) => !roleFilter || m.roles.some((r) => r.roleId === roleFilter.id));
   const moderators = (space.moderatorIds ?? []).map((id) => getMemberById(id)).filter((m) => m !== undefined);
@@ -66,7 +66,7 @@ export function SpacePage() {
   return (
     <div className="flex flex-col gap-8">
       <Still still={space.cover} className="min-h-[260px] w-full border border-line sm:letterbox sm:min-h-0">
-        {canManage && (
+        {canEditPictures && (
           <div className="absolute right-3 top-3 z-10">
             <PictureEditButton slot="banner" trigger="overlay" ownerLabel={`${space.name}’s`} current={space.cover} onSave={async (p) => refresh(await setSpacePicture(viewer, space.id, 'banner', p))} />
           </div>
@@ -75,7 +75,7 @@ export function SpacePage() {
           <div className="flex flex-wrap items-center gap-3">
             <Avatar member={{ displayName: space.name, avatar: spaceIcon }} size="lg" className="ring-2 ring-white/20" />
             <Pill><Icon name={vis.icon} className="size-3.5" />{vis.text}</Pill>
-            {canManage && <PictureEditButton slot="avatar" trigger="overlay" ownerLabel={`${space.name}’s`} initials={space.name.slice(0, 2)} current={spaceIcon} onSave={async (p) => refresh(await setSpacePicture(viewer, space.id, 'avatar', p))} />}
+            {canEditPictures && <PictureEditButton slot="avatar" trigger="overlay" ownerLabel={`${space.name}’s`} initials={space.name.slice(0, 2)} current={spaceIcon} onSave={async (p) => refresh(await setSpacePicture(viewer, space.id, 'avatar', p))} />}
           </div>
           <h1 className="font-display text-4xl leading-[1.02] sm:text-6xl">{space.name}</h1>
           <p className="max-w-xl text-text/85">{space.tagline}</p>

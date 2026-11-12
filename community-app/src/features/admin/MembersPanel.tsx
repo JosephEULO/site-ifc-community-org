@@ -2,7 +2,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { addMember, getSpaces, hasPendingInvite, listAllMembers, type NewMemberInput } from '@/core/api/mockApi';
+import { addMember, getSpaces, hasPendingInvite, listAllMembers, setModerator, type NewMemberInput } from '@/core/api/mockApi';
 import { LAB_SPACE_ID, LOUNGE_SPACE_ID } from '@/core/api/seed';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
@@ -104,15 +104,17 @@ export function MembersPanel() {
   const version = useSession((s) => s.storeVersion);
   const { data } = useQuery({ queryKey: ['members-all', account.id, version], queryFn: () => listAllMembers(viewer), placeholderData: keepPreviousData });
   const [adding, setAdding] = useState(false);
+  const moderate = useAdminMutation(({ id, on }: { id: string; on: boolean }) => setModerator(viewer, id, on));
   return (
     <section aria-labelledby="members-h" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 id="members-h" className="font-display text-3xl">Members</h2>
-          <p className="mt-1 max-w-2xl text-sm text-muted">Add people yourself. As super-admin you can also change anyone's pictures from their profile.</p>
+          <p className="mt-1 max-w-2xl text-sm text-muted">Everyone, A to Z by first name. Add people yourself, or make someone a moderator: moderators can hide, pin and edit posts and comments, and change profile, event and Space pictures. They can't change members, modules or tiers.</p>
         </div>
         <Button type="button" onClick={() => setAdding(true)}>Add a member</Button>
       </div>
+      {moderate.errors.length > 0 && <p role="alert" className="text-sm text-danger">{moderate.errors[0]}</p>}
       {!data ? <Skeleton className="h-40" /> : (
         <ul className="grid gap-3 lg:grid-cols-2">
           {data.map((m) => (
@@ -123,9 +125,20 @@ export function MembersPanel() {
                   <Link to={`/members/${m.handle}`} className="font-medium hover:underline">{m.displayName}</Link>
                   <RoleLine roles={m.roles} size="sm" />
                 </div>
-                <div className="flex shrink-0 flex-col items-end gap-1">
-                  <Pill>{tierFor(m.id).name}</Pill>
+                <div className="flex shrink-0 flex-col items-end gap-1.5">
+                  <div className="flex flex-wrap justify-end gap-1.5">
+                    {m.platformRole === 'super_admin' && <Pill tone="tungsten">Super Admin</Pill>}
+                    {m.platformRole === 'moderator' && <Pill tone="tungsten">Moderator</Pill>}
+                    <Pill>{tierFor(m.id).name}</Pill>
+                  </div>
                   {hasPendingInvite(viewer, m.id) && <span className="text-[11px] text-muted">Invite pending</span>}
+                  {m.platformRole !== 'super_admin' && (
+                    <button type="button" disabled={moderate.pending} onClick={() => moderate.run({ id: m.id, on: m.platformRole !== 'moderator' })}
+                      aria-label={m.platformRole === 'moderator' ? `Remove ${m.displayName} as a moderator` : `Make ${m.displayName} a moderator`}
+                      className="text-xs font-medium text-tungsten underline-offset-2 hover:underline disabled:opacity-50">
+                      {m.platformRole === 'moderator' ? 'Remove moderator' : 'Make moderator'}
+                    </button>
+                  )}
                 </div>
               </Card>
             </li>

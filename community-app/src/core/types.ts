@@ -114,6 +114,8 @@ export interface Comment {
   createdAt: string;
   /** When the text was last changed. */
   editedAt?: string;
+  /** Hidden by a moderator or the super-admin: gone for members, kept so it can be restored. */
+  hiddenAt?: string;
 }
 
 export interface Post {
@@ -131,6 +133,10 @@ export interface Post {
   comments: Comment[];
   /** When the text was last changed. */
   editedAt?: string;
+  /** Hidden by a moderator or the super-admin: gone for members, kept so it can be restored. */
+  hiddenAt?: string;
+  /** Pinned to the top of its feed by a moderator or the super-admin. */
+  pinned?: boolean;
   /** Created through the composer in this browser (demo). */
   demoCreated?: boolean;
 }

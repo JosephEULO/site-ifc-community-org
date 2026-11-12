@@ -83,9 +83,11 @@ describe('directory search', () => {
     expect(primary.map((m) => m.handle)).toEqual(['joseph']);
   });
 
-  it('sorts primary-role matches first', async () => {
-    const results = await getMembers({ roleId: 'cinematographer' });
-    expect(results[0]!.handle).toBe('maya-okafor');
+  it('lists members A to Z by first name (Joey, 2026-11-12)', async () => {
+    const names = (await getMembers()).map((m) => m.displayName);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+    const filtered = (await getMembers({ roleId: 'cinematographer' })).map((m) => m.displayName);
+    expect(filtered).toEqual([...filtered].sort((a, b) => a.localeCompare(b)));
   });
 
   it('category filter matches any role in that category', async () => {

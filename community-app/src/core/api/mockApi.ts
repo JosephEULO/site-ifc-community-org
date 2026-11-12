@@ -11,7 +11,7 @@ import { applicationStore } from './applicationStore';
 import { adminStore, spaceStore, COMMUNITY_MODULES, SPACE_MODULES, type AuditEntry, type CommunityModuleId, type SpaceModuleId, type SpaceSettings } from './adminStore';
 import { ALLOW_REAPPLY_AFTER_DECLINE, MAX_REVIEW_NOTE, normalizeLabAnswers, validateLabAnswers } from '../lab/applicationSchema';
 import { MAX_COMMENT_CHARS, validatePostContent } from '../profile/postSchema';
-import { canDiscoverSpace, canEditMemberImages, canManageEvent, canManageSpace, canParticipateInSpace, canReadPost, isSuperAdmin } from '../permissions';
+import { canDiscoverSpace, canEditEventPictures, canEditMemberImages, canEditSpacePictures, canModerate, canParticipateInSpace, canReadPost, isSuperAdmin } from '../permissions';
 import { eventStore } from './eventStore';
 import { categories, departments, getRole, isConfiguredRole, portfolioSections, rankedRoles, roleSearchTerms, roleSelectionSchema, roles as liveRoles, type ProfessionalRole } from '../taxonomy';
 import { validateProfileWrite, type ProfileWrite, type WriteResult } from '../profile/schema';
@@ -63,8 +63,9 @@ export function getFeed(claimed: Viewer, spaceId?: string): Promise<FeedItem[]> 
   const items = postStore.all()
     .filter((p) => (spaceId ? p.spaceId === spaceId : true))
     .filter((p) => !p.spaceId || adminStore.isSpaceModuleOn(p.spaceId, 'activity'))
-    .filter((p) => canReadPost(viewer, p))
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .filter((p) => canReadPost(viewer, p) && (!p.hiddenAt || canModerate(viewer)))
+    // Pinned posts lead; then newest first.
+    .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) || b.createdAt.localeCompare(a.createdAt))
     .map(toFeedItem)
     .filter((x): x is FeedItem => x !== null);
   return delay(items);
@@ -128,7 +129,8 @@ export function getMembers(filters: MemberFilters = {}): Promise<Member[]> {
       return { m, score: primaryHit ? 1 : 0 };
     })
     .filter((x): x is { m: Member; score: number } => x !== null)
-    .sort((a, b) => b.score - a.score || a.m.displayName.localeCompare(b.m.displayName));
+    // A to Z by first name (Joey, 2026-11-12).
+    .sort((a, b) => a.m.displayName.localeCompare(b.m.displayName));
   return delay(scored.map((x) => x.m));
 }
 
@@ -383,14 +385,14 @@ export function addComment(claimed: Viewer, postId: string, body: string): Promi
   return delay({ ok: true, value: comment });
 }
 
-// Editing (Joey, 2026-11-12): members edit only their own posts and comments; the super-admin can
-// edit anyone's, anywhere. Nothing on the post shows an admin edit (Joey: "leave the marker off");
+// Editing (Joey, 2026-11-12): members edit only their own posts and comments; moderators and the
+// super-admin can edit anyone's, anywhere. Nothing on the post shows an admin edit (Joey: "leave the marker off");
 // the audit log records who, when, and the text before and after.
 
 /** Whether this viewer may change the words of something written by authorId. */
 export function canEditWriting(claimed: Viewer, authorId: string): boolean {
   const viewer = trusted(claimed);
-  return Boolean(viewer.member && (viewer.member.id === authorId || isSuperAdmin(viewer)));
+  return Boolean(viewer.member && (viewer.member.id === authorId || canModerate(viewer)));
 }
 
 const clip = (text: string, max = 140) => {
@@ -435,6 +437,62 @@ export function editComment(claimed: Viewer, postId: string, commentId: string, 
   postStore.replace({ ...post, comments: post.comments.map((c) => (c.id === commentId ? updated : c)) });
   if (byAdmin) logAdminEdit(viewer.member.id, comment.authorId, 'comment', comment.body, text);
   return delay({ ok: true, value: updated });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Moderation (Joey, 2026-11-12): moderators hide or restore posts and comments, pin posts, edit
+// anyone's posts and comments, and change members' profile photos and banners. They can't change
+// members, modules or tiers. Every action is logged. Reports arrive in Phase 2.
+
+function requireModerator(claimed: Viewer): { viewer: Viewer; actorId: string } | null {
+  const viewer = trusted(claimed);
+  return viewer.member && canModerate(viewer) ? { viewer, actorId: viewer.member.id } : null;
+}
+
+const MOD_DENIED = 'Only moderators and the super-admin can do that.';
+
+export function setPostHidden(claimed: Viewer, postId: string, hidden: boolean): Promise<WriteResult<Post>> {
+  const mod = requireModerator(claimed);
+  if (!mod) return delay({ ok: false, errors: [MOD_DENIED] });
+  const post = postStore.byId(postId);
+  if (!post || !canReadPost(mod.viewer, post)) return delay({ ok: false, errors: ['Post not found.'] });
+  const updated: Post = { ...post, hiddenAt: hidden ? new Date().toISOString() : undefined, pinned: hidden ? false : post.pinned };
+  postStore.replace(updated);
+  const author = store.byId(post.authorId);
+  adminStore.log({ actorId: mod.actorId, area: 'content', summary: `${hidden ? 'Hid' : 'Restored'} ${author?.displayName ?? 'a member'}'s post`, detail: `"${clip(post.body)}"` });
+  return delay({ ok: true, value: updated });
+}
+
+export function setCommentHidden(claimed: Viewer, postId: string, commentId: string, hidden: boolean): Promise<WriteResult<Comment>> {
+  const mod = requireModerator(claimed);
+  if (!mod) return delay({ ok: false, errors: [MOD_DENIED] });
+  const post = postStore.byId(postId);
+  const comment = post?.comments.find((c) => c.id === commentId);
+  if (!post || !comment || !canReadPost(mod.viewer, post)) return delay({ ok: false, errors: ['Comment not found.'] });
+  const updated: Comment = { ...comment, hiddenAt: hidden ? new Date().toISOString() : undefined };
+  postStore.replace({ ...post, comments: post.comments.map((c) => (c.id === commentId ? updated : c)) });
+  const author = store.byId(comment.authorId);
+  adminStore.log({ actorId: mod.actorId, area: 'content', summary: `${hidden ? 'Hid' : 'Restored'} ${author?.displayName ?? 'a member'}'s comment`, detail: `"${clip(comment.body)}"` });
+  return delay({ ok: true, value: updated });
+}
+
+export function setPostPinned(claimed: Viewer, postId: string, pinned: boolean): Promise<WriteResult<Post>> {
+  const mod = requireModerator(claimed);
+  if (!mod) return delay({ ok: false, errors: [MOD_DENIED] });
+  const post = postStore.byId(postId);
+  if (!post || !canReadPost(mod.viewer, post)) return delay({ ok: false, errors: ['Post not found.'] });
+  if (post.hiddenAt && pinned) return delay({ ok: false, errors: ['Restore the post before pinning it.'] });
+  const updated: Post = { ...post, pinned };
+  postStore.replace(updated);
+  const author = store.byId(post.authorId);
+  adminStore.log({ actorId: mod.actorId, area: 'content', summary: `${pinned ? 'Pinned' : 'Unpinned'} ${author?.displayName ?? 'a member'}'s post`, detail: `"${clip(post.body)}"` });
+  return delay({ ok: true, value: updated });
+}
+
+/** Comments as this viewer may see them: hidden ones only reach moderators and the super-admin. */
+export function visibleComments(claimed: Viewer, post: Post): Comment[] {
+  const viewer = trusted(claimed);
+  return canModerate(viewer) ? post.comments : post.comments.filter((c) => !c.hiddenAt);
 }
 
 export function toggleReaction(claimed: Viewer, postId: string, key: ReactionKey): Promise<WriteResult<Post>> {
@@ -876,6 +934,21 @@ export function getAuditLog(claimed: Viewer): Promise<AuditRow[] | null> {
 }
 
 /** Every member, for admin pickers. Unlike the directory, this ignores the directory switch. */
+/** Make or stop someone being a community moderator. The super-admin's own role can't change here. */
+export function setModerator(claimed: Viewer, memberId: string, on: boolean): Promise<WriteResult<Member>> {
+  const admin = requireAdmin(claimed);
+  if (!admin) return delay({ ok: false, errors: [DENIED] });
+  const member = store.byId(memberId);
+  if (!member) return delay({ ok: false, errors: ['Member not found.'] });
+  if (member.platformRole === 'super_admin') return delay({ ok: false, errors: ['The super-admin already has every moderator power.'] });
+  const next = on ? 'moderator' : 'member';
+  if (member.platformRole === next) return delay({ ok: true, value: member });
+  const updated: Member = { ...member, platformRole: next };
+  store.upsert(updated);
+  adminStore.log({ actorId: admin.actorId, area: 'member', summary: `${on ? 'Made' : 'Removed'} ${member.displayName} ${on ? 'a moderator' : 'as a moderator'}` });
+  return delay({ ok: true, value: updated });
+}
+
 export function listAllMembers(claimed: Viewer): Promise<Member[] | null> {
   if (!requireAdmin(claimed)) return delay(null);
   return delay([...store.all()].sort((a, b) => a.displayName.localeCompare(b.displayName)));
@@ -928,7 +1001,7 @@ export function setSpacePicture(claimed: Viewer, spaceId: string, slot: ImageSlo
   const viewer = trusted(claimed);
   const space = spaceStore.byId(spaceId);
   if (!space) return delay({ ok: false, errors: ['Space not found.'] });
-  if (!canManageSpace(viewer, space)) return delay({ ok: false, errors: ['Only this Space’s moderators and the super-admin can change its pictures.'] });
+  if (!canEditSpacePictures(viewer, space)) return delay({ ok: false, errors: ['Only moderators and the super-admin can change this Space’s pictures.'] });
   const problem = checkPicture(picture);
   if (problem) return delay({ ok: false, errors: [problem] });
   const field = slot === 'banner' ? 'cover' : 'icon';
@@ -943,7 +1016,7 @@ export function setEventPicture(claimed: Viewer, eventId: string, slot: ImageSlo
   const event = eventStore.byId(eventId);
   if (!event) return delay({ ok: false, errors: ['Event not found.'] });
   const space = event.spaceId ? spaceStore.byId(event.spaceId) : undefined;
-  if (!canManageEvent(viewer, event, space)) return delay({ ok: false, errors: ['Only the event’s creator, its Space’s moderators and the super-admin can change its pictures.'] });
+  if (!canEditEventPictures(viewer, event, space)) return delay({ ok: false, errors: ['Only the event’s creator, moderators and the super-admin can change its pictures.'] });
   const problem = checkPicture(picture);
   if (problem) return delay({ ok: false, errors: [problem] });
   const field = slot === 'banner' ? 'banner' : 'image';

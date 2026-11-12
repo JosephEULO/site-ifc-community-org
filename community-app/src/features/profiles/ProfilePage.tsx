@@ -57,6 +57,7 @@ export function ProfilePage() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 self-start sm:pt-[4.5rem]">
+            {member.platformRole === 'moderator' && <Pill tone="tungsten">Moderator</Pill>}
             {member.openToCollaborate && <Pill tone="tungsten">Open to collaborate</Pill>}
             {isOwner && <ButtonLink to="/me/edit" variant="secondary">Edit profile</ButtonLink>}
           </div>

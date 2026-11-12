@@ -1,10 +1,12 @@
+import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { AnimatePresence, m } from 'motion/react';
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
-import { addComment, canEditWriting, editComment, editPost, getMemberById, hasReacted, reactionCount, toggleReaction, type FeedItem } from '@/core/api/mockApi';
+import { addComment, canEditWriting, editComment, editPost, getMemberById, setCommentHidden, setPostHidden, setPostPinned, visibleComments, hasReacted, reactionCount, toggleReaction, type FeedItem } from '@/core/api/mockApi';
 import { useViewer } from '@/core/auth/useViewer';
+import { canModerate } from '@/core/permissions';
 import { timeAgo } from '@/core/format';
 import { MAX_COMMENT_CHARS, MAX_POST_CHARS } from '@/core/profile/postSchema';
 import type { Comment, Post, ReactionKey } from '@/core/types';
@@ -55,6 +57,27 @@ function EditWriting({ label, initial, maxLength, variant, size, allowEmpty = fa
   );
 }
 
+const menuItem = 'flex w-full cursor-pointer items-center px-3 py-2 text-sm text-text outline-none data-[highlighted]:bg-surface';
+
+/** The "…" menu on a post or comment: Edit for its author, plus moderation for moderators and the super-admin. */
+function WritingMenu({ label, items }: { label: string; items: { key: string; label: string; run: () => void; danger?: boolean }[] }) {
+  if (!items.length) return null;
+  return (
+    <Dropdown.Root>
+      <Dropdown.Trigger aria-label={label} className="shrink-0 px-2 py-1 text-muted transition hover:bg-surface-2 hover:text-text data-[state=open]:bg-surface-2">
+        <span aria-hidden className="text-base leading-none tracking-widest">···</span>
+      </Dropdown.Trigger>
+      <Dropdown.Portal>
+        <Dropdown.Content align="end" sideOffset={4} className="z-50 min-w-40 border border-line bg-surface-2 py-1 shadow-2xl">
+          {items.map((it) => (
+            <Dropdown.Item key={it.key} onSelect={it.run} className={clsx(menuItem, it.danger && 'text-danger')}>{it.label}</Dropdown.Item>
+          ))}
+        </Dropdown.Content>
+      </Dropdown.Portal>
+    </Dropdown.Root>
+  );
+}
+
 export function PostCard({ item, spaceSlug }: { item: FeedItem; spaceSlug?: string }) {
   const { author, space } = item;
   const { viewer } = useViewer();
@@ -75,6 +98,27 @@ export function PostCard({ item, spaceSlug }: { item: FeedItem; spaceSlug?: stri
     queryClient.invalidateQueries({ queryKey: ['feed'] });
     return null;
   };
+  const moderator = canModerate(viewer);
+  const [modError, setModError] = useState<string | null>(null);
+  const moderate = async (run: () => Promise<{ ok: true; value: Post } | { ok: false; errors: string[] }>) => {
+    const result = await run();
+    if (!result.ok) return setModError(result.errors[0] ?? 'Something went wrong.');
+    setModError(null);
+    setPost(result.value);
+    queryClient.invalidateQueries({ queryKey: ['feed'] });
+  };
+  const hideComment = async (c: Comment, hidden: boolean) => {
+    const result = await setCommentHidden(viewer, post.id, c.id, hidden);
+    if (!result.ok) return setModError(result.errors[0] ?? 'Something went wrong.');
+    setModError(null);
+    setPost((p) => ({ ...p, comments: p.comments.map((x) => (x.id === c.id ? result.value : x)) }));
+  };
+  const postMenu = [
+    ...(canEditWriting(viewer, post.authorId) ? [{ key: 'edit', label: 'Edit post', run: () => setEditing('post') }] : []),
+    ...(moderator && !post.hiddenAt ? [{ key: 'pin', label: post.pinned ? 'Unpin' : 'Pin to top', run: () => moderate(() => setPostPinned(viewer, post.id, !post.pinned)) }] : []),
+    ...(moderator ? [{ key: 'hide', label: post.hiddenAt ? 'Restore post' : 'Hide post', danger: !post.hiddenAt, run: () => moderate(() => setPostHidden(viewer, post.id, !post.hiddenAt)) }] : []),
+  ];
+  const comments = visibleComments(viewer, post);
   const saveComment = (c: Comment) => async (body: string) => {
     const result = await editComment(viewer, post.id, c.id, body);
     if (!result.ok) return result.errors[0] ?? 'Something went wrong.';
@@ -100,7 +144,7 @@ export function PostCard({ item, spaceSlug }: { item: FeedItem; spaceSlug?: stri
   });
 
   return (
-    <Card as="article" className="p-5 sm:p-6">
+    <Card as="article" className={clsx('p-5 sm:p-6', post.hiddenAt && 'opacity-70')}>
       <header className="flex items-start gap-3">
         <Link to={`/members/${author.handle}`} aria-hidden="true" tabIndex={-1} className="shrink-0 rounded-full"><Avatar member={author} /></Link>
         <div className="min-w-0 flex-1">
@@ -113,11 +157,11 @@ export function PostCard({ item, spaceSlug }: { item: FeedItem; spaceSlug?: stri
             {post.demoCreated && <MockBadge className="ml-1">Demo post</MockBadge>}
           </p>
         </div>
-        {canEditWriting(viewer, post.authorId) && editing !== 'post' && (
-          <button type="button" onClick={() => setEditing('post')} aria-label={me === post.authorId ? 'Edit your post' : `Edit ${author.displayName}'s post`}
-            className="shrink-0 px-2 py-1 text-xs font-medium text-muted transition hover:bg-surface-2 hover:text-text">Edit</button>
-        )}
+        {editing !== 'post' && <WritingMenu label={`Options for ${author.displayName}'s post`} items={postMenu} />}
       </header>
+      {post.pinned && <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-tungsten">Pinned</p>}
+      {post.hiddenAt && <p className="mt-3 border border-dashed border-line px-3 py-2 text-xs text-muted">Hidden from members. Only moderators and the super-admin can see it.</p>}
+      {modError && <p role="alert" className="mt-2 text-xs text-danger">{modError}</p>}
 
       {editing === 'post'
         ? <EditWriting label="Edit post" initial={post.body} allowEmpty={Boolean(post.media)} maxLength={MAX_POST_CHARS} variant="full" size="md" onSave={savePost} onCancel={() => setEditing(null)} />
@@ -150,7 +194,7 @@ export function PostCard({ item, spaceSlug }: { item: FeedItem; spaceSlug?: stri
           className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 text-sm text-muted transition hover:bg-surface-2 hover:text-text"
         >
           <Icon name="comment" className="size-4" />
-          {post.comments.length} {post.comments.length === 1 ? 'comment' : 'comments'}
+          {comments.length} {comments.length === 1 ? 'comment' : 'comments'}
         </button>
       </footer>
 
@@ -162,21 +206,26 @@ export function PostCard({ item, spaceSlug }: { item: FeedItem; spaceSlug?: stri
             className="overflow-hidden"
           >
             <ul className="flex flex-col gap-3 pt-3">
-              {post.comments.length === 0 && <li className="text-sm text-muted">No comments yet. Start the conversation.</li>}
-              {post.comments.map((c) => {
+              {comments.length === 0 && <li className="text-sm text-muted">No comments yet. Start the conversation.</li>}
+              {comments.map((c) => {
                 const who = getMemberById(c.authorId);
                 return (
                   <li key={c.id} className="flex gap-3">
                     {who && <Avatar member={who} size="sm" />}
-                    <div className={clsx('min-w-0 bg-surface-2 px-4 py-2.5 text-sm', editing === c.id && 'flex-1')}>
+                    <div className={clsx('min-w-0 bg-surface-2 px-4 py-2.5 text-sm', editing === c.id && 'flex-1', c.hiddenAt && 'opacity-70')}>
                       <p className="flex items-baseline gap-1 font-medium">
                         <span>{who ? <Link to={`/members/${who.handle}`} className="hover:underline">{who.displayName}</Link> : 'Member'} <span className="ml-1 text-xs font-normal text-muted">{timeAgo(c.createdAt)}</span></span>
-                        {canEditWriting(viewer, c.authorId) && editing !== c.id && (
-                          <button type="button" onClick={() => setEditing(c.id)} aria-label={me === c.authorId ? 'Edit your comment' : `Edit ${who?.displayName ?? 'this member'}'s comment`}
-                            className="ml-auto pl-3 text-xs font-normal text-muted hover:text-text hover:underline">Edit</button>
+                        {editing !== c.id && (
+                          <span className="ml-auto pl-2 font-normal">
+                            <WritingMenu label={`Options for ${who?.displayName ?? 'this member'}'s comment`} items={[
+                              ...(canEditWriting(viewer, c.authorId) ? [{ key: 'edit', label: 'Edit comment', run: () => setEditing(c.id) }] : []),
+                              ...(moderator ? [{ key: 'hide', label: c.hiddenAt ? 'Restore comment' : 'Hide comment', danger: !c.hiddenAt, run: () => void hideComment(c, !c.hiddenAt) }] : []),
+                            ]} />
+                          </span>
                         )}
                       </p>
                       {who && <RoleLine roles={who.roles} size="sm" spaceSlug={spaceSlug} />}
+                      {c.hiddenAt && <p className="mt-1 text-[11px] text-muted">Hidden from members.</p>}
                       {editing === c.id
                         ? <EditWriting label="Edit comment" initial={c.body} maxLength={MAX_COMMENT_CHARS} variant="compact" size="sm" onSave={saveComment(c)} onCancel={() => setEditing(null)} />
                         : <RichText text={c.body} size="sm" className="mt-0.5 text-text/90" />}

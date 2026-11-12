@@ -40,3 +40,45 @@ describe('editing posts and comments (Joey, 2026-11-12)', () => {
     expect((await editPost(admin(), 'p1', 'x'.repeat(2001))).ok).toBe(false);
   });
 });
+
+describe('moderators (Joey, 2026-11-12)', () => {
+  const sam = () => buildViewer('m-sam'); // seeded moderator
+
+  it('can hide, restore and pin posts, hide comments, and edit anyone\'s words, all logged', async () => {
+    const { setPostHidden, setPostPinned, setCommentHidden, getFeed, visibleComments } = await import('@/core/api/mockApi');
+    expect((await setPostHidden(buildViewer('m-maya'), 'p1', true)).ok).toBe(false);
+    expect((await setPostHidden(sam(), 'p1', true)).ok).toBe(true);
+    expect((await getFeed(buildViewer('m-luis'))).some((i) => i.post.id === 'p1')).toBe(false);
+    expect((await getFeed(sam())).some((i) => i.post.id === 'p1')).toBe(true);
+    expect((await setPostPinned(sam(), 'p1', true)).ok).toBe(false); // restore first
+    await setPostHidden(sam(), 'p1', false);
+    expect((await setPostPinned(sam(), 'p1', true)).ok).toBe(true);
+    expect((await getFeed(buildViewer('m-luis')))[0]!.post.id).toBe('p1');
+    await setCommentHidden(sam(), 'p1', 'c1', true);
+    const post = postStore.byId('p1')!;
+    expect(visibleComments(buildViewer('m-luis'), post).map((c) => c.id)).not.toContain('c1');
+    expect(visibleComments(sam(), post).map((c) => c.id)).toContain('c1');
+    expect((await editPost(sam(), 'p1', 'Fixed a typo.')).ok).toBe(true);
+    const summaries = (await getAuditLog(admin()))!.filter((r) => r.area === 'content').map((r) => r.summary);
+    expect(summaries).toEqual(expect.arrayContaining(["Hid Maya Okafor's post", "Restored Maya Okafor's post", "Pinned Maya Okafor's post", "Hid Luis Ferreira's comment", "Edited Maya Okafor's post"]));
+  });
+
+  it('can change members\' pictures but not member, module or tier settings', async () => {
+    const { setMemberPicture, setCommunityModule, setModerator } = await import('@/core/api/mockApi');
+    const pic = { src: 'data:image/webp;base64,AAAA', focusX: 50, focusY: 50, zoom: 1 };
+    expect((await setMemberPicture(sam(), 'm-maya', 'banner', pic)).ok).toBe(true);
+    expect((await setMemberPicture(buildViewer('m-luis'), 'm-maya', 'banner', pic)).ok).toBe(false);
+    expect((await setCommunityModule(sam(), 'events', false)).ok).toBe(false);
+    expect((await setModerator(sam(), 'm-luis', true)).ok).toBe(false);
+  });
+
+  it('only the super-admin makes or removes moderators, and it is logged', async () => {
+    const { setModerator, getMember } = await import('@/core/api/mockApi');
+    expect((await setModerator(admin(), 'm-luis', true)).ok).toBe(true);
+    expect((await getMember('luis-ferreira'))!.platformRole).toBe('moderator');
+    expect((await setModerator(admin(), 'm-joseph', false)).ok).toBe(false);
+    expect((await setModerator(admin(), 'm-luis', false)).ok).toBe(true);
+    const summaries = (await getAuditLog(admin()))!.map((r) => r.summary);
+    expect(summaries).toEqual(expect.arrayContaining(['Made Luis Ferreira a moderator', 'Removed Luis Ferreira as a moderator']));
+  });
+});

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { eventFallback, getEvents, getSpaceById, setEventPicture } from '@/core/api/mockApi';
 import { useViewer } from '@/core/auth/useViewer';
-import { canManageEvent } from '@/core/permissions';
+import { canEditEventPictures } from '@/core/permissions';
 import { RichText } from '@/features/richtext';
 import { PictureEditButton } from '../media/PictureEditor';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
@@ -23,7 +23,7 @@ export function EventsPage() {
         {data?.map((e, i) => {
           const d = eventDate(e.startsAt);
           const space = e.spaceId ? getSpaceById(e.spaceId) : undefined;
-          const canManage = canManageEvent(viewer, e, space);
+          const canManage = canEditEventPictures(viewer, e, space);
           const fallback = eventFallback(e);
           const banner = e.banner ?? fallback;
           const image = e.image ?? fallback;

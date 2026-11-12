@@ -13,6 +13,12 @@ export function isSuperAdmin(viewer: Viewer): boolean {
   return viewer.member?.platformRole === 'super_admin';
 }
 
+/** Community moderators (made by the super-admin) and the super-admin: hide, pin and edit posts, change pictures. */
+export function canModerate(viewer: Viewer): boolean {
+  const role = viewer.member?.platformRole;
+  return role === 'moderator' || role === 'super_admin';
+}
+
 export function isSpaceMember(viewer: Viewer, spaceId: string): boolean {
   return viewer.spaceIds.includes(spaceId);
 }
@@ -61,8 +67,9 @@ export function canManageSpace(viewer: Viewer, space: Space): boolean {
 }
 
 /** A member changes their own profile pictures; the super-admin can change anyone's. */
+/** Members change their own pictures; moderators and the super-admin can change anyone's (Joey, 2026-11-12). */
 export function canEditMemberImages(viewer: Viewer, member: Member): boolean {
-  return isSuperAdmin(viewer) || viewer.member?.id === member.id;
+  return canModerate(viewer) || viewer.member?.id === member.id;
 }
 
 /** Events: whoever created it, the moderators of its Space, and the super-admin. */
@@ -72,4 +79,14 @@ export function canManageEvent(viewer: Viewer, event: CommunityEvent, space?: Sp
   if (!me) return false;
   if (event.createdBy === me) return true;
   return Boolean(space && space.moderatorIds?.includes(me));
+}
+
+/** Space banners and pictures: the Space's own moderators, community moderators and the super-admin (Joey, 2026-11-12). */
+export function canEditSpacePictures(viewer: Viewer, space: Space): boolean {
+  return canManageSpace(viewer, space) || canModerate(viewer);
+}
+
+/** Event banners and pictures: whoever can manage the event, plus community moderators (Joey, 2026-11-12). */
+export function canEditEventPictures(viewer: Viewer, event: CommunityEvent, space?: Space): boolean {
+  return canManageEvent(viewer, event, space) || canModerate(viewer);
 }
