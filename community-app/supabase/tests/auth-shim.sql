@@ -1,5 +1,5 @@
--- TEST ONLY. Stands in for the pieces of a Supabase project that our migrations rely on, so the
--- migrations and access-rule tests can run on plain PostgreSQL (locally and in CI). On a real
+-- TEST ONLY. Stands in for the pieces of a Supabase project that our migrations rely on (sign-in and
+-- storage), so the migrations and access-rule tests can run on plain PostgreSQL (locally and in CI). On a real
 -- Supabase project (or `supabase start`) all of this already exists, and every statement here
 -- is skipped. Never apply this to a hosted project.
 

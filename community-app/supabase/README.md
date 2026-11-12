@@ -49,4 +49,55 @@ links (`create_space_invite()`, `accept_space_invite()`, `revoke_space_invite()`
 only a SHA-256 of each code is stored, and no link ever opens the Lab). The app's Spaces, members, tags,
 notifications, reports and invite links use them behind the same switch.
 
+Milestone 4 (`20261112101800_media_storage.sql`) adds media:
+
+- **Storage buckets**, images only (JPEG, PNG, WebP, GIF, AVIF), 10 MB each: `incoming` (private: a member's
+  upload waits here; members upload only into their own folder and only where the plan's section 2f lets them
+  change that picture), `post-images` and `portfolio` (private: read through time-limited signed links by the
+  author and whoever can see the post, or the member's full profile), `pictures` (public: banners and pictures
+  by size, `{kind}/{owner}/{slot}/{width}/{file}`; deleted by whoever may change that picture) and `originals`
+  (private: the untouched original of every upload, Super Admin only). Nobody uploads audio; video files go
+  only to Cloudflare Stream, only from the Super Admin. Only the `optimise-image` Edge Function (service role)
+  writes the buckets people read from, so a modified app can't skip the server-side optimisation.
+- **Posts** may show only the author's own uploads (no outside addresses); `post_files` lists the files each
+  post shows, which the signed-link rule uses. `stream_videos` lists the Super Admin's Stream videos.
+  `video_link_site()` answers from the same allowed sites as the app (shared test list in
+  `tests/fixtures/video-links.json`).
+- **Tests:** `tests/media.test.ts`. The plain PostgreSQL run uses a small stand-in for Supabase's
+  `storage.buckets` and `storage.objects` (in `tests/auth-shim.sql`), with the same columns the rules use; the
+  CI job "Same tests on a local Supabase stack" runs the same file against Supabase's real storage schema.
+  Rows are written as the signed-in user, which is how Supabase Storage applies these rules.
+- **Undo** removes the rules and the media tables, and removes a bucket only when it's empty (files are never
+  deleted by SQL). Restoring a backup clears the new buckets first (`scripts/backup/restore.sh`). Backing up
+  the files themselves (not just their rows) is still to do.
+
+## Edge Functions (`functions/`, not deployed anywhere)
+
+- `optimise-image`: takes an upload from `incoming`, checks the caller may upload there
+  (`can_upload_media()`, with the caller's own sign-in), checks the bytes (images only, 10 MB, 50 megapixels),
+  keeps the original in `originals`, and writes an upright WebP (quality 90) and AVIF copy within the size cap
+  (post 2,560, banner 2,400, picture 800, video still 1,920 px, plus smaller widths for banners and pictures),
+  with camera data removed; animated GIFs are kept as they are. Needs only the variables Supabase sets for every
+  function (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) and `APP_ORIGIN`.
+- `stream-video`: the Super Admin's videos on Cloudflare Stream (one-time direct upload addresses, signed
+  playback tokens, thumbnails, WebVTT captions).
+- `_shared/`: the plain TypeScript both use, tested by `pnpm test` (`media.test.ts`, `stream.test.ts`).
+  **Untested:** the image codecs (`optimise-image/codecs.ts`, WebAssembly builds of MozJPEG, libpng, libwebp
+  and libavif) and both functions end to end, because neither Deno nor the packages are available offline.
+  Run them with `supabase functions serve` on a local stack before deploying.
+
+### Cloudflare Stream: needs Joey's Cloudflare account and Stream switched on
+
+Not connected yet. Until it is, the app uses a local mock everywhere and says "Not connected yet: Cloudflare
+Stream", and `stream-video` answers 503 with the same words. To connect it, with Joey's yes:
+
+1. In Joey's Cloudflare account, turn on Stream, make an API token with only "Stream: Edit", and create a
+   Stream signing key (`POST /accounts/{account_id}/stream/keys`).
+2. Set the function's secrets (never in the repository): `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_STREAM_API_TOKEN`,
+   `CLOUDFLARE_STREAM_KEY_ID`, `CLOUDFLARE_STREAM_KEY_JWK` (the key's `jwk` value) and
+   `CLOUDFLARE_STREAM_CUSTOMER_CODE` (from the account's `customer-….cloudflarestream.com` address), for example
+   `supabase secrets set --env-file ./stream.env` from a file kept outside the repository.
+3. Set `VITE_STREAM=cloudflare` in the app's environment, next to `VITE_BACKEND=supabase`.
+4. Allow `customer-….cloudflarestream.com` in the site's frame and media security policy.
+
 Backups and restore: see `scripts/backup/README.md`.
