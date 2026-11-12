@@ -7,11 +7,13 @@ import type { MockStill } from '@/core/types';
  * real still would show. Rights-safe and swappable for real media later.
  * The picture sits on its own layer so overlaid text stays readable by screen readers.
  */
-export function Still({ still, className, children, decorative = false }: {
+export function Still({ still, className, children, decorative = false, shade }: {
   still: MockStill;
   className?: string;
   children?: React.ReactNode;
   decorative?: boolean;
+  /** 0 to 80: a dark gradient rising from the bottom so text over the picture stays readable. */
+  shade?: number;
 }) {
   return (
     // Media frames stay dark in the light theme, so text laid over a still keeps its contrast.
@@ -27,10 +29,17 @@ export function Still({ still, className, children, decorative = false }: {
       >
         {still.src && <UploadedPicture still={still} />}
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(0,0,0,0.55)_100%)]" />
+        {shade ? <ShadeOverlay shade={shade} /> : null}
       </div>
       {children}
     </div>
   );
+}
+
+/** The banner gradient: darkest at the bottom where the title sits, clear at the top. */
+export function ShadeOverlay({ shade }: { shade: number }) {
+  const a = Math.min(80, Math.max(0, shade)) / 100;
+  return <div data-testid="banner-shade" className="pointer-events-none absolute inset-0" style={{ backgroundImage: `linear-gradient(to top, rgba(0,0,0,${a}) 0%, rgba(0,0,0,${(a * 0.55).toFixed(3)}) 45%, rgba(0,0,0,0) 100%)` }} />;
 }
 
 /** CSS for showing an uploaded picture inside its frame at the chosen position and zoom. */

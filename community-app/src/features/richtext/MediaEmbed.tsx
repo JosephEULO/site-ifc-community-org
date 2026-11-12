@@ -1,4 +1,5 @@
 import clsx from 'clsx';
+import { useEffect, useState } from 'react';
 import { embedFromUrl, type EmbedInfo } from '@/core/richtext';
 import { Icon } from '@/design-system';
 
@@ -39,7 +40,48 @@ function Player({ info }: { info: EmbedInfo }) {
       </a>
     );
   }
+  return <IframePlayer info={info} />;
+}
+
+/**
+ * True when this page can't show a player from that site. Two cases: the page itself runs with no
+ * origin (a sandboxed preview, like the claude.ai preview), where YouTube refuses to play and shows
+ * "Error 153"; or the page's security policy blocks the player's address. The real site has neither.
+ */
+const PREVIEW = typeof __PREVIEW_BUILD__ !== 'undefined' && __PREVIEW_BUILD__;
+
+function usePlayerBlocked(src: string): boolean {
+  // The claude.ai preview runs in a locked-down frame where YouTube and Vimeo won't play, so the
+  // preview build always shows the card. The real site uses the player.
+  const [blocked, setBlocked] = useState(() => PREVIEW || (typeof window !== 'undefined' && window.origin === 'null'));
+  useEffect(() => {
+    const host = new URL(src).host;
+    const onViolation = (e: SecurityPolicyViolationEvent) => {
+      if (e.blockedURI && e.blockedURI.includes(host)) setBlocked(true);
+    };
+    document.addEventListener('securitypolicyviolation', onViolation);
+    return () => document.removeEventListener('securitypolicyviolation', onViolation);
+  }, [src]);
+  return blocked;
+}
+
+function IframePlayer({ info }: { info: EmbedInfo }) {
+  const blocked = usePlayerBlocked(info.src!);
+  const [thumbFailed, setThumbFailed] = useState(false);
   const isVideo = info.media === 'video';
+  if (blocked) {
+    // A card that opens the video on its own site, in a new tab.
+    return (
+      <a href={info.href} target="_blank" rel="noopener noreferrer nofollow ugc"
+        className={clsx('group relative grid w-full place-items-center overflow-hidden bg-[linear-gradient(135deg,#3a3226,#0b0b0d)] text-white', isVideo ? 'aspect-video' : 'py-8')}>
+        {info.thumbnail && !thumbFailed && <img src={info.thumbnail} alt="" loading="lazy" onError={() => setThumbFailed(true)} className="absolute inset-0 h-full w-full object-cover opacity-80 transition group-hover:opacity-100 motion-reduce:transition-none" />}
+        <span className="relative flex flex-col items-center gap-2">
+          <span className="grid size-14 place-items-center rounded-full bg-black/60 ring-1 ring-white/40"><Icon name="play" className="ml-1 size-5" /></span>
+          <span className="bg-black/60 px-2 py-1 text-xs">Play on {info.site}<span className="sr-only"> (opens in a new tab)</span></span>
+        </span>
+      </a>
+    );
+  }
   return (
     <iframe
       src={info.src}

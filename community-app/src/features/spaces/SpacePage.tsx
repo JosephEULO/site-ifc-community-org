@@ -4,7 +4,7 @@ import clsx from 'clsx';
 import { useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import { getRole } from '@/core/taxonomy';
-import { getMemberById, getSpace, getSpaceEvents, getSpaceMembers, isModuleOn, isSpaceModuleOn, setSpacePicture, spaceMemberCount, spaceIcon } from '@/core/api/mockApi';
+import { getMemberById, getSpace, getSpaceEvents, getSpaceMembers, isModuleOn, isSpaceModuleOn, setSpaceBannerShade, setSpacePicture, DEFAULT_BANNER_SHADE, spaceMemberCount, spaceIcon } from '@/core/api/mockApi';
 import { canEditSpacePictures } from '@/core/permissions';
 import { PictureEditButton } from '../media/PictureEditor';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
@@ -65,10 +65,10 @@ export function SpacePage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <Still still={space.cover} className="min-h-[260px] w-full border border-line sm:letterbox sm:min-h-0">
+      <Still still={space.cover} shade={space.cover.shade ?? DEFAULT_BANNER_SHADE} className="min-h-[260px] w-full border border-line sm:letterbox sm:min-h-0">
         {canEditPictures && (
           <div className="absolute right-3 top-3 z-10">
-            <PictureEditButton slot="banner" trigger="overlay" ownerLabel={`${space.name}’s`} current={space.cover} onSave={async (p) => refresh(await setSpacePicture(viewer, space.id, 'banner', p))} />
+            <PictureEditButton slot="banner" trigger="overlay" ownerLabel={`${space.name}’s`} current={space.cover} shadeValue={space.cover.shade ?? DEFAULT_BANNER_SHADE} onSave={async (p) => refresh(await setSpacePicture(viewer, space.id, 'banner', p))} onSaveShade={async (s) => refresh(await setSpaceBannerShade(viewer, space.id, s))} />
           </div>
         )}
         <div className="absolute inset-0 flex flex-col justify-end gap-3 p-6 sm:p-10">
@@ -168,7 +168,7 @@ export function SpacePage() {
               )}
               {shownMembers.map((m) => (
                 <li key={m.id} className="relative flex items-center gap-3 border border-line bg-surface p-3 transition focus-within:border-tungsten/60 hover:border-tungsten/60">
-                  <Avatar member={m} />
+                  <Avatar member={m} size="row" />
                   <span className="min-w-0">
                     <Link to={`/members/${m.handle}`} className="block truncate font-medium after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{m.displayName}</Link>
                     <RoleLine roles={m.roles} size="sm" spaceSlug={space.slug} className="relative z-10 w-fit max-w-full" />

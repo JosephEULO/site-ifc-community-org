@@ -23,6 +23,8 @@ export interface EmbedInfo {
   href: string;
   /** Site name for labels, e.g. "YouTube". */
   site: string;
+  /** A still for the fallback card when the player can't load here (YouTube only). */
+  thumbnail?: string;
 }
 
 const SITE: Record<EmbedProvider, string> = {
@@ -67,7 +69,7 @@ function youtube(url: URL): EmbedInfo | null {
   if (!id || !/^[A-Za-z0-9_-]{11}$/.test(id)) return null;
   const start = seconds(url.searchParams.get('t') ?? url.searchParams.get('start'));
   const src = `https://www.youtube-nocookie.com/embed/${id}${start ? `?start=${start}` : ''}`;
-  return { provider: 'youtube', media: 'video', player: 'iframe', src, href: `https://www.youtube.com/watch?v=${id}${start ? `&t=${start}` : ''}`, site: SITE.youtube };
+  return { provider: 'youtube', media: 'video', player: 'iframe', src, href: `https://www.youtube.com/watch?v=${id}${start ? `&t=${start}` : ''}`, site: SITE.youtube, thumbnail: `https://i.ytimg.com/vi/${id}/hqdefault.jpg` };
 }
 
 function vimeo(url: URL): EmbedInfo | null {

@@ -3,7 +3,8 @@
  * sections themselves are pure data in core/taxonomy/config.ts.
  */
 import type { PortfolioSectionDef, SectionLayout } from '@/core/taxonomy';
-import { RichText } from '@/features/richtext';
+import { embedFromUrl } from '@/core/richtext';
+import { MediaEmbed, RichText } from '@/features/richtext';
 import type { PortfolioEntry } from '@/core/types';
 import { Icon, Still } from '@/design-system';
 
@@ -26,10 +27,29 @@ function MediaGrid({ section, entries }: RendererProps) {
   );
 }
 
+/** Reels side by side (Joey, 2026-11-12): a player for each YouTube or Vimeo link, or an uploaded file. */
 function Reel({ entries }: RendererProps) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
-      {entries.map((e) => (
+    <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {entries.map((e) => {
+        const video = e.values.video?.trim();
+        if (video && embedFromUrl(video)?.player === 'iframe') {
+          return (
+            <li key={e.id} className="min-w-0">
+              <MediaEmbed url={video} className="my-0" />
+              <p className="mt-2 text-sm">{e.values.title}{e.values.length && <span className="ml-2 text-xs tabular-nums text-muted">{e.values.length}</span>}</p>
+            </li>
+          );
+        }
+        if (video && (video.startsWith('blob:') || embedFromUrl(video)?.player === 'video')) {
+          return (
+            <li key={e.id} className="min-w-0">
+              <video src={video} controls preload="metadata" className="block aspect-video w-full border border-line bg-black" aria-label={e.values.title || 'Reel'} />
+              <p className="mt-2 text-sm">{e.values.title}{e.values.length && <span className="ml-2 text-xs tabular-nums text-muted">{e.values.length}</span>}</p>
+            </li>
+          );
+        }
+        return (
         <li key={e.id}>
           <div className="relative">
             <Still still={e.still ?? fallbackStill(e.values.title ?? 'Reel')} className="aspect-video w-full" />
@@ -39,9 +59,10 @@ function Reel({ entries }: RendererProps) {
             {e.values.length && <span className="absolute bottom-2 left-2 bg-black/60 px-1.5 py-0.5 text-xs tabular-nums text-white">{e.values.length}</span>}
           </div>
           <p className="mt-2 text-sm">{e.values.title}</p>
-          <p className="text-[11px] text-muted">Mock reel. Playback arrives with real uploads.</p>
+          <p className="text-[11px] text-muted">Sample reel. Add a YouTube or Vimeo link to play it here.</p>
         </li>
-      ))}
+        );
+      })}
     </ul>
   );
 }

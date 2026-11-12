@@ -143,3 +143,38 @@ describe('Home page pictures (Joey, 2026-11-12)', () => {
     expect(log).toEqual(expect.arrayContaining(['Changed the Home page banner', 'Removed the Indie Film Lab picture on the Home page']));
   });
 });
+
+describe('banner gradients (Joey, 2026-11-12)', () => {
+  const sam = () => buildViewer('m-sam');
+  const pic = { src: 'data:image/webp;base64,AAAA', focusX: 50, focusY: 50, zoom: 1 };
+
+  it('Space banners start with a slight gradient that moderators and the super-admin can change', async () => {
+    const { DEFAULT_BANNER_SHADE, getSpace, setSpaceBannerShade, setSpacePicture } = await import('@/core/api/mockApi');
+    expect((await getSpace(admin(), 'crew-call'))!.space.cover.shade ?? DEFAULT_BANNER_SHADE).toBe(35);
+    expect((await setSpaceBannerShade(buildViewer('m-maya'), 'space-crew', 60)).ok).toBe(false);
+    expect((await setSpaceBannerShade(sam(), 'space-crew', 60)).ok).toBe(true);
+    expect((await getSpace(admin(), 'crew-call'))!.space.cover.shade).toBe(60);
+    expect((await setSpaceBannerShade(admin(), 'space-crew', 95)).ok).toBe(false);
+    expect((await setSpacePicture(admin(), 'space-crew', 'banner', { ...pic, shade: 20 })).ok).toBe(true);
+    expect((await getSpace(admin(), 'crew-call'))!.space.cover).toMatchObject({ src: pic.src, shade: 20 });
+    // Removing the picture keeps the gradient setting.
+    expect((await setSpacePicture(admin(), 'space-crew', 'banner', null)).ok).toBe(true);
+    expect((await getSpace(admin(), 'crew-call'))!.space.cover.shade).toBe(20);
+    const log = (await getAuditLog(admin()))!.filter((r) => r.area === 'space');
+    expect(log.map((r) => r.summary)).toContain('Changed the banner gradient of Crew Call');
+    expect(log.map((r) => r.detail)).toEqual(expect.arrayContaining(['35% → 60%', 'Gradient: 60% → 20%']));
+  });
+
+  it('only the super-admin changes the Lab page and Home banners and their gradients', async () => {
+    const { getHomeImages, setHomeImage, setHomeImageShade } = await import('@/core/api/mockApi');
+    expect((await setHomeImage(sam(), 'labPage', pic)).ok).toBe(false);
+    expect((await setHomeImageShade(sam(), 'labPage', 50)).ok).toBe(false);
+    expect((await setHomeImage(admin(), 'labPage', { ...pic, shade: 45 })).ok).toBe(true);
+    expect(getHomeImages().labPage).toMatchObject({ src: pic.src, shade: 45 });
+    expect((await setHomeImageShade(admin(), 'hero', 10)).ok).toBe(true);
+    expect(getHomeImages().hero.shade).toBe(10);
+    expect((await setHomeImageShade(admin(), 'lab', 10)).ok).toBe(false); // the Lab card isn't a banner
+    const log = (await getAuditLog(admin()))!.filter((r) => r.area === 'site').map((r) => r.summary);
+    expect(log).toEqual(expect.arrayContaining(['Changed the Indie Film Lab page banner', 'Changed the gradient on the Home page banner']));
+  });
+});

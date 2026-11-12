@@ -1,21 +1,26 @@
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { eventFallback, getEvents, getSpaceById, setEventPicture } from '@/core/api/mockApi';
 import { useViewer } from '@/core/auth/useViewer';
-import { canEditEventPictures } from '@/core/permissions';
+import { canEditEventPictures, canManageCommunityContent, canManageEvent } from '@/core/permissions';
+import type { CommunityEvent } from '@/core/types';
+import { EventFormDialog } from './EventFormDialog';
 import { RichText } from '@/features/richtext';
 import { PictureEditButton } from '../media/PictureEditor';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
 import { LAB_SPACE_ID } from '@/core/api/seed';
 import { eventDate } from '@/core/format';
-import { Avatar, Card, MockBadge, PageHeader, Pill, Reveal, Skeleton, Still } from '@/design-system';
+import { Avatar, Button, Card, MockBadge, PageHeader, Pill, Reveal, Skeleton, Still } from '@/design-system';
 
 export function EventsPage() {
   const { data, isLoading } = useQuery({ queryKey: ['events'], queryFn: getEvents });
   const { viewer } = useViewer();
   const refresh = useRefreshAfterPicture();
+  const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<CommunityEvent | null>(null);
   return (
     <div>
-      <PageHeader eyebrow="Gather" title="Events & Workshops" actions={<MockBadge>RSVP arrives in Phase 2</MockBadge>}>
+      <PageHeader eyebrow="Gather" title="Events & Workshops" actions={<div className="flex flex-wrap items-center gap-3"><MockBadge>RSVP arrives in Phase 2</MockBadge>{canManageCommunityContent(viewer) && <Button type="button" onClick={() => setCreating(true)}>Create an event</Button>}</div>}>
         Workshops, screenings, mixers and Rough Cuts nights, online and across NY, NJ and Philadelphia.
       </PageHeader>
       <ul className="flex flex-col gap-4">
@@ -50,12 +55,15 @@ export function EventsPage() {
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <Pill tone={e.spaceId === LAB_SPACE_ID ? 'lab' : 'neutral'}>{e.kind}</Pill>
+                        {e.status === 'cancelled' && <Pill className="border-danger/60 text-danger">Cancelled</Pill>}
+                        {e.status === 'postponed' && <Pill tone="tungsten">Postponed</Pill>}
                         {e.spaceId === LAB_SPACE_ID && <span className="text-xs text-projector">Lab members</span>}
                       </div>
                       <h2 className="mt-2 font-display text-2xl">{e.title}</h2>
                       <p className="mt-1 text-sm text-muted">{d.full} · {e.location}</p>
                       <p className="mt-2 text-sm text-text/85">{e.summary}</p>
                       {e.description && <RichText text={e.description} size="sm" className="mt-3 text-text/85" />}
+                      {canManageEvent(viewer, e, space) && <Button type="button" variant="ghost" className="mt-3 px-3 py-1.5" onClick={() => setEditing(e)}>Edit event<span className="sr-only">: {e.title}</span></Button>}
                     </div>
                   </div>
                 </Card>
@@ -64,6 +72,8 @@ export function EventsPage() {
           );
         })}
       </ul>
+      {creating && <EventFormDialog onClose={() => setCreating(false)} />}
+      {editing && <EventFormDialog event={editing} onClose={() => setEditing(null)} />}
     </div>
   );
 }

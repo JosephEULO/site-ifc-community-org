@@ -144,7 +144,8 @@ export const MAX_ROLES = 3;
  * Portfolio section definitions. Each section lists its fields and a layout; a generic renderer
  * draws any section from this data, so new sections and fields need no new screens.
  */
-export type FieldType = 'text' | 'longText' | 'url' | 'year' | 'select' | 'media';
+/** 'video' is a YouTube or Vimeo link shown as a player (Joey, 2026-11-12); only Super Admins may upload a file. */
+export type FieldType = 'text' | 'longText' | 'url' | 'year' | 'select' | 'media' | 'video';
 
 export interface FieldDef {
   key: string;
@@ -174,18 +175,21 @@ const credit = (roleLabel: string): FieldDef[] => [
   { key: 'note', label: 'Director, festival or link', type: 'text' },
 ];
 
+/** Several reels per section, side by side (Joey, 2026-11-12). */
+export const REEL_MAX = 6;
+
 export const portfolioSections: PortfolioSectionDef[] = [
   { id: 'headshots', label: 'Headshots', description: 'Current headshots with photographer credit.', layout: 'media-grid', maxItems: 6,
     fields: [{ key: 'media', label: 'Image', type: 'media', required: true }, { key: 'caption', label: 'Photographer or caption', type: 'text' }] },
-  { id: 'acting-reel', label: 'Acting reel', description: 'A reel with captions and a still.', layout: 'reel', maxItems: 2,
-    fields: [{ key: 'media', label: 'Video', type: 'media', required: true }, { key: 'title', label: 'Title', type: 'text', required: true }, { key: 'length', label: 'Length', type: 'text', placeholder: '1:30' }] },
+  { id: 'acting-reel', label: 'Acting reel', description: 'Reels from YouTube or Vimeo, shown side by side.', layout: 'reel', maxItems: REEL_MAX,
+    fields: [{ key: 'video', label: 'Video link', type: 'video', placeholder: 'https://youtube.com/watch?v=…' }, { key: 'title', label: 'Title', type: 'text', required: true }, { key: 'length', label: 'Length', type: 'text', placeholder: '1:30' }] },
   { id: 'acting-credits', label: 'Acting credits', description: 'Production, role, director and year.', layout: 'credits', maxItems: 20, fields: credit('Character or role') },
   { id: 'special-skills', label: 'Special skills', description: 'Accents, languages, combat, instruments.', layout: 'chips', maxItems: 20,
     fields: [{ key: 'item', label: 'Skill', type: 'text', required: true }] },
   { id: 'filmography', label: 'Filmography', description: 'Titles, years, roles and festivals.', layout: 'credits', maxItems: 30, fields: credit('Role on the film') },
   { id: 'production-credits', label: 'Production credits', description: 'Title, department, position and year.', layout: 'credits', maxItems: 30, fields: credit('Position') },
-  { id: 'demo-reel', label: 'Demo reel', description: 'A craft reel for crew and post roles.', layout: 'reel', maxItems: 2,
-    fields: [{ key: 'media', label: 'Video', type: 'media', required: true }, { key: 'title', label: 'Title', type: 'text', required: true }, { key: 'length', label: 'Length', type: 'text', placeholder: '2:00' }] },
+  { id: 'demo-reel', label: 'Demo reel', description: 'Craft reels from YouTube or Vimeo, shown side by side.', layout: 'reel', maxItems: REEL_MAX,
+    fields: [{ key: 'video', label: 'Video link', type: 'video', placeholder: 'https://youtube.com/watch?v=…' }, { key: 'title', label: 'Title', type: 'text', required: true }, { key: 'length', label: 'Length', type: 'text', placeholder: '2:00' }] },
   { id: 'writing-samples', label: 'Writing samples', description: 'Title, logline, format and page count.', layout: 'samples', maxItems: 10,
     fields: [
       { key: 'title', label: 'Title', type: 'text', required: true },

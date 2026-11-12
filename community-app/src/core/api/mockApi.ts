@@ -11,17 +11,18 @@ import { applicationStore } from './applicationStore';
 import { adminStore, spaceStore, COMMUNITY_MODULES, SPACE_MODULES, type AuditEntry, type CommunityModuleId, type SpaceModuleId, type SpaceSettings } from './adminStore';
 import { ALLOW_REAPPLY_AFTER_DECLINE, MAX_REVIEW_NOTE, normalizeLabAnswers, validateLabAnswers } from '../lab/applicationSchema';
 import { MAX_COMMENT_CHARS, validatePostContent } from '../profile/postSchema';
-import { canDiscoverSpace, canEditEventPictures, canEditMemberImages, canEditSpacePictures, canModerate, canParticipateInSpace, canReadPost, isSuperAdmin } from '../permissions';
+import { canDiscoverSpace, canEditEventPictures, canEditMemberImages, canEditSpacePictures, canManageCommunityContent, canManageEvent, canModerate, canParticipateInSpace, canReadPost, isSuperAdmin } from '../permissions';
 import { eventStore } from './eventStore';
+import { projectStore } from './projectStore';
 import { categories, departments, getRole, isConfiguredRole, portfolioSections, rankedRoles, roleSearchTerms, roleSelectionSchema, roles as liveRoles, type ProfessionalRole } from '../taxonomy';
-import { validateProfileWrite, type ProfileWrite, type WriteResult } from '../profile/schema';
+import { validateProfileWrite, videoValues, type ProfileWrite, type WriteResult } from '../profile/schema';
 import { handleFormatError, handleFromName, nextFreeHandle, nextHandleChange } from '../profile/handles';
 import { assignTier, isTierId, tierFor, type Tier } from '../membership/tiers';
 import { accessFor, describeRule, isTieredModule, validRule, type AccessRule, type ModuleAccess, type TieredModuleId } from '../membership/moduleAccess';
 import { settingsFor, useSettingsStore } from '../settings/settingsStore';
 import { normalizeRichText, richTextLength, richTextPlain } from '../richtext';
 import { LOUNGE_SPACE_ID } from './seed';
-import type { ApplicationAction, ApplicationStatus, Comment, LabAnswers, LabApplication, SpaceVisibility, CommunityEvent, Member, MockStill, Post, PostMedia, PostVisibility, ProjectPreview, ReactionKey, Space, Viewer } from '../types';
+import type { ApplicationAction, ApplicationStatus, Comment, LabAnswers, LabApplication, SpaceVisibility, CommunityEvent, EventStatus, ProjectStatus, Member, MockStill, Post, PostMedia, PostVisibility, ProjectPreview, ReactionKey, Space, Viewer } from '../types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 180;
 const delay = <T,>(value: T): Promise<T> => new Promise((resolve) => setTimeout(() => resolve(value), LATENCY_MS));
@@ -205,7 +206,7 @@ export function updateProfile(claimed: Viewer, memberId: string, input: ProfileW
   if (!viewer.member || (viewer.member.id !== memberId && !isSuperAdmin(viewer))) {
     return delay({ ok: false, errors: ['You can only edit your own profile.'] });
   }
-  const errors = validateProfileWrite(input, existing.roles.map((r) => r.roleId));
+  const errors = validateProfileWrite(input, existing.roles.map((r) => r.roleId), { allowUpload: isSuperAdmin(viewer), keep: videoValues(existing.portfolio) });
   const handleTaken = store.all().some((m) => m.handle === input.handle && m.id !== memberId);
   if (handleTaken) errors.push('That handle is taken.');
   const handleChanged = input.handle.trim() !== existing.handle;
@@ -303,7 +304,7 @@ export function getEvents(): Promise<CommunityEvent[]> {
 
 export function getProjects(): Promise<ProjectPreview[]> {
   if (!adminStore.isModuleOn('projects')) return delay([]);
-  return delay(seed.projects);
+  return delay([...projectStore.all()]);
 }
 
 export function getAdminSummary(claimed: Viewer) {
@@ -984,6 +985,70 @@ export function setRoleRetired(claimed: Viewer, roleId: string, retired: boolean
   return delay({ ok: true, value: true });
 }
 
+/** Changes a super-admin can make to a role: its name, category and department (Joey, 2026-11-12). */
+export interface RoleChange {
+  label: string;
+  categoryId: string;
+  /** A department id, or empty for none. */
+  department: string;
+}
+
+const deptLabel = (id: string | undefined) => (id ? departments.find((d) => d.id === id)?.label ?? 'no department' : 'no department');
+const catLabel = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
+
+/**
+ * Rename a role or move it to another category or department. The role keeps its id, so every
+ * member who holds it keeps it, and its old name stays searchable.
+ */
+export function editRole(claimed: Viewer, roleId: string, change: RoleChange): Promise<WriteResult<ProfessionalRole>> {
+  const admin = requireAdmin(claimed);
+  if (!admin) return delay({ ok: false, errors: ['Only the community super-admin can change roles.'] });
+  const role = getRole(roleId);
+  if (!role) return delay({ ok: false, errors: ['Role not found.'] });
+  const label = change.label.trim().replace(/\s+/g, ' ');
+  const department = change.department.trim();
+  const errors: string[] = [];
+  if (label.length < 2 || label.length > 40) errors.push('Role names need 2 to 40 characters.');
+  if (liveRoles.some((r) => r.id !== roleId && r.label.toLowerCase() === label.toLowerCase())) errors.push('Another role already has that name.');
+  if (!categories.some((c) => c.id === change.categoryId)) errors.push('Choose a category from the list.');
+  if (department && !departments.some((d) => d.id === department)) errors.push('Choose a department from the list, or none.');
+  if (change.categoryId !== role.categoryId && role.active) {
+    const othersActive = liveRoles.filter((r) => r.categoryId === role.categoryId && r.active && r.id !== roleId).length;
+    if (othersActive === 0) errors.push(`${catLabel(role.categoryId)} needs at least one role on offer, so this one can't move out.`);
+  }
+  if (errors.length) return delay({ ok: false, errors });
+  const changes: string[] = [];
+  if (label !== role.label) changes.push(`Name: ${role.label} → ${label}`);
+  if (change.categoryId !== role.categoryId) changes.push(`Category: ${catLabel(role.categoryId)} → ${catLabel(change.categoryId)}`);
+  if ((department || undefined) !== role.department) changes.push(`Department: ${deptLabel(role.department)} → ${deptLabel(department || undefined)}`);
+  if (!changes.length) return delay({ ok: true, value: role });
+  const overrides = adminStore.roleOverrides();
+  const previous = overrides.edits?.[roleId] ?? {};
+  const edit = { ...previous, label, categoryId: change.categoryId, department: department || null };
+  adminStore.setRoleOverrides({ ...overrides, edits: { ...overrides.edits, [roleId]: edit } });
+  adminStore.log({ actorId: admin.actorId, area: 'role', summary: `Changed the role ${role.label}`, detail: `${changes.join('. ')}. Members who hold it keep it.` });
+  return delay({ ok: true, value: getRole(roleId)! });
+}
+
+/** Rename a department or a category. Roles stay where they are. */
+export function renameRoleGroup(claimed: Viewer, kind: 'department' | 'category', id: string, name: string): Promise<WriteResult<true>> {
+  const admin = requireAdmin(claimed);
+  if (!admin) return delay({ ok: false, errors: ['Only the community super-admin can rename these.'] });
+  const list: { id: string; label: string }[] = kind === 'department' ? departments : categories;
+  const item = list.find((x) => x.id === id);
+  if (!item) return delay({ ok: false, errors: [`That ${kind} wasn't found.`] });
+  const label = name.trim().replace(/\s+/g, ' ');
+  if (label.length < 2 || label.length > 40) return delay({ ok: false, errors: ['Names need 2 to 40 characters.'] });
+  if (list.some((x) => x.id !== id && x.label.toLowerCase() === label.toLowerCase())) return delay({ ok: false, errors: [`Another ${kind} already has that name.`] });
+  if (label === item.label) return delay({ ok: true, value: true });
+  const overrides = adminStore.roleOverrides();
+  const key = kind === 'department' ? 'departmentLabels' : 'categoryLabels';
+  const before = item.label;
+  adminStore.setRoleOverrides({ ...overrides, [key]: { ...overrides[key], [id]: label } });
+  adminStore.log({ actorId: admin.actorId, area: 'role', summary: `Renamed the ${kind} ${before}`, detail: `${before} → ${label}` });
+  return delay({ ok: true, value: true });
+}
+
 export interface AuditRow {
   id: string;
   at: string;
@@ -1048,50 +1113,90 @@ export interface PictureChoice {
   focusX: number;
   focusY: number;
   zoom: number;
+  /** Space banners only: gradient strength, 0 to 80. */
+  shade?: number;
 }
+
+/** A slight dark gradient on Space banners unless someone changes it (Joey, 2026-11-12). */
+export const DEFAULT_BANNER_SHADE = 35;
+export const MAX_BANNER_SHADE = 80;
+const shadeOk = (n: number) => Number.isFinite(n) && n >= 0 && n <= MAX_BANNER_SHADE;
 
 function checkPicture(p: PictureChoice | null): string | null {
   if (p === null) return null;
   if (!/^(blob:|data:image\/(webp|png|jpeg|gif);base64,|https:\/\/)/.test(p.src)) return 'That picture can’t be used.';
   const inRange = (n: number, lo: number, hi: number) => Number.isFinite(n) && n >= lo && n <= hi;
   if (!inRange(p.focusX, 0, 100) || !inRange(p.focusY, 0, 100) || !inRange(p.zoom, 1, 3)) return 'That position can’t be used.';
+  if (p.shade !== undefined && !shadeOk(p.shade)) return `The gradient goes from 0 to ${MAX_BANNER_SHADE}%.`;
   return null;
 }
 
 function applyPicture(base: MockStill, p: PictureChoice | null): MockStill {
   const { src: _src, focusX: _x, focusY: _y, zoom: _z, ...gradient } = base;
+  if (p?.shade !== undefined) gradient.shade = Math.round(p.shade);
   return p ? { ...gradient, src: p.src, focusX: Math.round(p.focusX), focusY: Math.round(p.focusY), zoom: Math.round(p.zoom * 100) / 100 } : gradient;
 }
 
 const SLOT_WORD: Record<ImageSlot, string> = { avatar: 'picture', banner: 'banner' };
 
-// Home page pictures (Joey, 2026-11-12): the super-admin changes them; moderators can't.
+// Site pictures (Joey, 2026-11-12): the Home page banner, the Lab card on Home and the Indie Film
+// Lab page banner. Only the super-admin changes them; moderators can't.
 
-export type HomeImageSlot = 'hero' | 'lab';
+export type HomeImageSlot = 'hero' | 'lab' | 'labPage';
 
 export const HOME_IMAGE_DEFAULTS: Record<HomeImageSlot, MockStill> = {
   hero: { from: '#4a3a1c', to: '#0b0b0d', angle: 160, alt: 'Warm practical light spilling across a dark street set' },
   lab: { from: '#6b5526', to: '#0b0b0d', alt: 'Projector beam' },
+  labPage: { from: '#7a6230', to: '#0b0b0d', angle: 200, alt: 'A projector beam cutting through haze in a dark room' },
 };
 
-const HOME_IMAGE_WORDS: Record<HomeImageSlot, string> = { hero: 'the Home page banner', lab: 'the Indie Film Lab picture on the Home page' };
+/** The wide banners, which get the gradient and its slider like Space banners. The Lab card doesn't. */
+export const BANNER_SLOTS: readonly HomeImageSlot[] = ['hero', 'labPage'];
+
+const HOME_IMAGE_WORDS: Record<HomeImageSlot, string> = { hero: 'the Home page banner', lab: 'the Indie Film Lab picture on the Home page', labPage: 'the Indie Film Lab page banner' };
 
 export function getHomeImages(): Record<HomeImageSlot, MockStill> {
   return {
     hero: adminStore.homeImage('hero') ?? HOME_IMAGE_DEFAULTS.hero,
     lab: adminStore.homeImage('lab') ?? HOME_IMAGE_DEFAULTS.lab,
+    labPage: adminStore.homeImage('labPage') ?? HOME_IMAGE_DEFAULTS.labPage,
   };
+}
+
+/** A site banner's gradient strength, with the default when nobody changed it. */
+export function bannerShade(still: MockStill): number {
+  return still.shade ?? DEFAULT_BANNER_SHADE;
 }
 
 export function setHomeImage(claimed: Viewer, slot: HomeImageSlot, picture: PictureChoice | null): Promise<WriteResult<MockStill>> {
   const admin = requireAdmin(claimed);
-  if (!admin) return delay({ ok: false, errors: ['Only the community super-admin can change the Home page pictures.'] });
+  if (!admin) return delay({ ok: false, errors: ['Only the community super-admin can change these pictures.'] });
   if (!(slot in HOME_IMAGE_DEFAULTS)) return delay({ ok: false, errors: ['That picture can’t be changed.'] });
   const problem = checkPicture(picture);
   if (problem) return delay({ ok: false, errors: [problem] });
-  const next = applyPicture(getHomeImages()[slot], picture);
+  const banner = BANNER_SLOTS.includes(slot);
+  const current = getHomeImages()[slot];
+  const before = bannerShade(current);
+  const next = applyPicture(current, picture && !banner ? { ...picture, shade: undefined } : picture);
   adminStore.setHomeImage(slot, next);
-  adminStore.log({ actorId: admin.actorId, area: 'site', summary: `${picture ? 'Changed' : 'Removed'} ${HOME_IMAGE_WORDS[slot]}` });
+  const shadeDetail = banner && picture?.shade !== undefined && Math.round(picture.shade) !== before ? `Gradient: ${before}% → ${Math.round(picture.shade)}%` : undefined;
+  adminStore.log({ actorId: admin.actorId, area: 'site', summary: `${picture ? 'Changed' : 'Removed'} ${HOME_IMAGE_WORDS[slot]}`, detail: shadeDetail });
+  return delay({ ok: true, value: next });
+}
+
+/** Change only how strong the gradient over a site banner is. */
+export function setHomeImageShade(claimed: Viewer, slot: HomeImageSlot, shade: number): Promise<WriteResult<MockStill>> {
+  const admin = requireAdmin(claimed);
+  if (!admin) return delay({ ok: false, errors: ['Only the community super-admin can change these pictures.'] });
+  if (!BANNER_SLOTS.includes(slot)) return delay({ ok: false, errors: ['Only banners have a gradient.'] });
+  if (!shadeOk(shade)) return delay({ ok: false, errors: [`The gradient goes from 0 to ${MAX_BANNER_SHADE}%.`] });
+  const current = getHomeImages()[slot];
+  const before = bannerShade(current);
+  const after = Math.round(shade);
+  if (before === after) return delay({ ok: true, value: current });
+  const next = { ...current, shade: after };
+  adminStore.setHomeImage(slot, next);
+  adminStore.log({ actorId: admin.actorId, area: 'site', summary: `Changed the gradient on ${HOME_IMAGE_WORDS[slot]}`, detail: `${before}% → ${after}%` });
   return delay({ ok: true, value: next });
 }
 
@@ -1119,8 +1224,26 @@ export function setSpacePicture(claimed: Viewer, spaceId: string, slot: ImageSlo
   if (problem) return delay({ ok: false, errors: [problem] });
   const field = slot === 'banner' ? 'cover' : 'icon';
   const base = slot === 'banner' ? space.cover : space.icon ?? { from: space.cover.from, to: space.cover.to, alt: space.name };
-  adminStore.setSpaceSettings(space.id, { ...adminStore.spaceSettings(space.id), [field]: applyPicture(base, picture) });
-  adminStore.log({ actorId: viewer.member!.id, area: 'space', summary: `${picture ? 'Changed' : 'Removed'} the ${SLOT_WORD[slot]} of ${space.name}` });
+  const shade = slot === 'banner' ? picture?.shade : undefined;
+  const choice = picture && slot !== 'banner' ? { ...picture, shade: undefined } : picture;
+  const before = space.cover.shade ?? DEFAULT_BANNER_SHADE;
+  adminStore.setSpaceSettings(space.id, { ...adminStore.spaceSettings(space.id), [field]: applyPicture(base, choice) });
+  adminStore.log({ actorId: viewer.member!.id, area: 'space', summary: `${picture ? 'Changed' : 'Removed'} the ${SLOT_WORD[slot]} of ${space.name}`, detail: shade !== undefined && Math.round(shade) !== before ? `Gradient: ${before}% → ${Math.round(shade)}%` : undefined });
+  return delay({ ok: true, value: spaceStore.byId(space.id)! });
+}
+
+/** Change only how strong the gradient over a Space banner is, for whoever can change its pictures. */
+export function setSpaceBannerShade(claimed: Viewer, spaceId: string, shade: number): Promise<WriteResult<Space>> {
+  const viewer = trusted(claimed);
+  const space = spaceStore.byId(spaceId);
+  if (!space) return delay({ ok: false, errors: ['Space not found.'] });
+  if (!canEditSpacePictures(viewer, space)) return delay({ ok: false, errors: ['Only moderators and the super-admin can change this Space’s pictures.'] });
+  if (!shadeOk(shade)) return delay({ ok: false, errors: [`The gradient goes from 0 to ${MAX_BANNER_SHADE}%.`] });
+  const before = space.cover.shade ?? DEFAULT_BANNER_SHADE;
+  const after = Math.round(shade);
+  if (before === after) return delay({ ok: true, value: space });
+  adminStore.setSpaceSettings(space.id, { ...adminStore.spaceSettings(space.id), cover: { ...space.cover, shade: after } });
+  adminStore.log({ actorId: viewer.member!.id, area: 'space', summary: `Changed the banner gradient of ${space.name}`, detail: `${before}% → ${after}%` });
   return delay({ ok: true, value: spaceStore.byId(space.id)! });
 }
 
@@ -1233,11 +1356,18 @@ export interface NewEventInput {
   spaceId?: string;
   summary: string;
   description?: string;
+  status?: EventStatus;
 }
 
-export function createEvent(claimed: Viewer, input: NewEventInput): Promise<WriteResult<CommunityEvent>> {
-  const viewer = trusted(claimed);
-  if (!isSuperAdmin(viewer)) return delay({ ok: false, errors: [SUPER_ADMIN_ONLY] });
+export const EVENT_STATUSES: { id: EventStatus; label: string }[] = [
+  { id: 'scheduled', label: 'Going ahead' },
+  { id: 'postponed', label: 'Postponed' },
+  { id: 'cancelled', label: 'Cancelled' },
+];
+
+const CONTENT_ONLY = 'Only moderators and the super-admin can do that.';
+
+function checkEvent(input: NewEventInput) {
   const errors: string[] = [];
   const title = input.title.trim();
   const location = input.location.trim();
@@ -1251,6 +1381,15 @@ export function createEvent(claimed: Viewer, input: NewEventInput): Promise<Writ
   if (summary.length < 10 || summary.length > 200) errors.push('Summaries need 10 to 200 characters.');
   if (richTextLength(description) > 2000 || description.length > 6000) errors.push('Keep the description under 2,000 characters.');
   if (input.spaceId && !spaceStore.byId(input.spaceId)) errors.push('Choose a Space from the list.');
+  if (input.status && !EVENT_STATUSES.some((s) => s.id === input.status)) errors.push('Choose a status from the list.');
+  return { errors, title, location, summary, description, when };
+}
+
+/** Moderators and the super-admin create events (Joey, 2026-11-12). */
+export function createEvent(claimed: Viewer, input: NewEventInput): Promise<WriteResult<CommunityEvent>> {
+  const viewer = trusted(claimed);
+  if (!canManageCommunityContent(viewer)) return delay({ ok: false, errors: [CONTENT_ONLY] });
+  const { errors, title, location, summary, description, when } = checkEvent(input);
   if (errors.length) return delay({ ok: false, errors });
   const event: CommunityEvent = {
     id: `e-new-${Date.now().toString(36)}`,
@@ -1258,11 +1397,141 @@ export function createEvent(claimed: Viewer, input: NewEventInput): Promise<Writ
     ...(input.spaceId ? { spaceId: input.spaceId } : {}),
     ...(description ? { description } : {}),
     createdBy: viewer.member!.id,
+    ...(input.status && input.status !== 'scheduled' ? { status: input.status } : {}),
   };
   eventStore.upsert(event);
   adminStore.log({ actorId: viewer.member!.id, area: 'event', summary: `Created the event ${title}`, detail: event.spaceId ? `In ${spaceStore.byId(event.spaceId)?.name}` : 'Collective-wide' });
   return delay({ ok: true, value: event });
 }
+
+/** What changed between two versions of something, in plain words for the Audit log. */
+function changeList(fields: [string, unknown, unknown][]): string {
+  return fields.filter(([, a, b]) => JSON.stringify(a ?? '') !== JSON.stringify(b ?? '')).map(([name]) => name).join(', ');
+}
+
+/** Change an event's details, date or status: whoever can manage it, including moderators (Joey, 2026-11-12). */
+export function updateEvent(claimed: Viewer, eventId: string, input: NewEventInput): Promise<WriteResult<CommunityEvent>> {
+  const viewer = trusted(claimed);
+  const event = eventStore.byId(eventId);
+  if (!event) return delay({ ok: false, errors: ['Event not found.'] });
+  const space = event.spaceId ? spaceStore.byId(event.spaceId) : undefined;
+  if (!viewer.member || !canManageEvent(viewer, event, space)) return delay({ ok: false, errors: [CONTENT_ONLY] });
+  const { errors, title, location, summary, description, when } = checkEvent(input);
+  if (errors.length) return delay({ ok: false, errors });
+  const { spaceId: _s, description: _d, status: _st, ...rest } = event;
+  const next: CommunityEvent = {
+    ...rest, title, kind: input.kind, startsAt: when.toISOString(), location, summary,
+    ...(input.spaceId ? { spaceId: input.spaceId } : {}),
+    ...(description ? { description } : {}),
+    ...(input.status && input.status !== 'scheduled' ? { status: input.status } : {}),
+  };
+  const changed = changeList([
+    ['title', event.title, next.title], ['kind', event.kind, next.kind], ['date and time', event.startsAt, next.startsAt],
+    ['place', event.location, next.location], ['Space', event.spaceId, next.spaceId], ['summary', event.summary, next.summary],
+    ['details', event.description, next.description], ['status', event.status ?? 'scheduled', next.status ?? 'scheduled'],
+  ]);
+  if (!changed) return delay({ ok: true, value: event });
+  eventStore.upsert(next);
+  const statusWord = EVENT_STATUSES.find((s) => s.id === (next.status ?? 'scheduled'))!.label;
+  adminStore.log({ actorId: viewer.member.id, area: 'event', summary: `Edited the event ${event.title}`, detail: `Changed the ${changed}${changed.includes('status') ? `. Now: ${statusWord}` : ''}` });
+  return delay({ ok: true, value: next });
+}
+
+export interface ProjectInput {
+  title: string;
+  kind: ProjectPreview['kind'];
+  /** Where it's at, like "Pre-production" or "Opens Friday". */
+  stage: string;
+  summary: string;
+  /** Comma separated. */
+  lookingFor: string;
+  /** YYYY-MM-DD, or empty. */
+  deadline: string;
+  spaceId?: string;
+  status: ProjectStatus;
+}
+
+const PROJECT_TONES: [string, string][] = [['#8a6a2c', '#0b0b0d'], ['#1b3b4a', '#05080a'], ['#4a7a8c', '#0b1a20'], ['#5a2a1e', '#0b0b0d'], ['#3b2a4f', '#0b0b0d']];
+
+function checkProject(input: ProjectInput) {
+  const errors: string[] = [];
+  const title = input.title.trim().replace(/\s+/g, ' ');
+  const stage = input.stage.trim();
+  const summary = input.summary.trim();
+  const lookingFor = [...new Set(input.lookingFor.split(',').map((x) => x.trim()).filter(Boolean))].slice(0, 8);
+  const deadline = input.deadline.trim();
+  if (title.length < 3 || title.length > 100) errors.push('Titles need 3 to 100 characters.');
+  if (input.kind !== 'Project' && input.kind !== 'Challenge') errors.push('Choose Project or Challenge.');
+  if (stage.length < 2 || stage.length > 40) errors.push('Say where it’s at in 2 to 40 characters, like “Pre-production”.');
+  if (summary.length < 10 || summary.length > 300) errors.push('Summaries need 10 to 300 characters.');
+  if (lookingFor.some((x) => x.length > 40)) errors.push('Keep each “looking for” entry under 40 characters.');
+  if (deadline && (!/^\d{4}-\d{2}-\d{2}$/.test(deadline) || Number.isNaN(new Date(deadline).getTime()))) errors.push('Choose a real date for the deadline, or leave it empty.');
+  if (input.spaceId && !spaceStore.byId(input.spaceId)) errors.push('Choose a Space from the list.');
+  if (input.status !== 'open' && input.status !== 'closed') errors.push('Choose open or closed.');
+  return { errors, title, stage, summary, lookingFor, deadline };
+}
+
+/** Moderators and the super-admin create projects and challenges (Joey, 2026-11-12). */
+export function createProject(claimed: Viewer, input: ProjectInput): Promise<WriteResult<ProjectPreview>> {
+  const viewer = trusted(claimed);
+  if (!viewer.member || !canManageCommunityContent(viewer)) return delay({ ok: false, errors: [CONTENT_ONLY] });
+  const { errors, title, stage, summary, lookingFor, deadline } = checkProject(input);
+  if (errors.length) return delay({ ok: false, errors });
+  const [from, to] = PROJECT_TONES[projectStore.all().length % PROJECT_TONES.length]!;
+  const project: ProjectPreview = {
+    id: `pr-new-${Date.now().toString(36)}`,
+    title, kind: input.kind, stage, summary, lookingFor,
+    still: { from, to, alt: title },
+    ownerId: viewer.member.id,
+    ...(deadline ? { deadline } : {}),
+    ...(input.spaceId ? { spaceId: input.spaceId } : {}),
+    ...(input.status === 'closed' ? { status: 'closed' as const } : {}),
+  };
+  projectStore.upsert(project);
+  adminStore.log({ actorId: viewer.member.id, area: 'project', summary: `Created the ${input.kind.toLowerCase()} ${title}` });
+  return delay({ ok: true, value: project });
+}
+
+/** Moderators and the super-admin change any project or challenge: details, dates and status. */
+export function updateProject(claimed: Viewer, projectId: string, input: ProjectInput): Promise<WriteResult<ProjectPreview>> {
+  const viewer = trusted(claimed);
+  if (!viewer.member || !canManageCommunityContent(viewer)) return delay({ ok: false, errors: [CONTENT_ONLY] });
+  const project = projectStore.byId(projectId);
+  if (!project) return delay({ ok: false, errors: ['Project not found.'] });
+  const { errors, title, stage, summary, lookingFor, deadline } = checkProject(input);
+  if (errors.length) return delay({ ok: false, errors });
+  const { deadline: _d, spaceId: _s, status: _st, ...rest } = project;
+  const next: ProjectPreview = {
+    ...rest, title, kind: input.kind, stage, summary, lookingFor,
+    ...(deadline ? { deadline } : {}),
+    ...(input.spaceId ? { spaceId: input.spaceId } : {}),
+    ...(input.status === 'closed' ? { status: 'closed' as const } : {}),
+  };
+  const changed = changeList([
+    ['title', project.title, next.title], ['kind', project.kind, next.kind], ['stage', project.stage, next.stage],
+    ['summary', project.summary, next.summary], ['looking for', project.lookingFor, next.lookingFor],
+    ['deadline', project.deadline, next.deadline], ['Space', project.spaceId, next.spaceId], ['status', project.status ?? 'open', next.status ?? 'open'],
+  ]);
+  if (!changed) return delay({ ok: true, value: project });
+  projectStore.upsert(next);
+  adminStore.log({ actorId: viewer.member.id, area: 'project', summary: `Edited the ${project.kind.toLowerCase()} ${project.title}`, detail: `Changed the ${changed}${changed.includes('status') ? `. Now: ${next.status === 'closed' ? 'Closed' : 'Open'}` : ''}` });
+  return delay({ ok: true, value: next });
+}
+
+/** A project's or challenge's picture: moderators and the super-admin. */
+export function setProjectPicture(claimed: Viewer, projectId: string, picture: PictureChoice | null): Promise<WriteResult<ProjectPreview>> {
+  const viewer = trusted(claimed);
+  if (!viewer.member || !canManageCommunityContent(viewer)) return delay({ ok: false, errors: [CONTENT_ONLY] });
+  const project = projectStore.byId(projectId);
+  if (!project) return delay({ ok: false, errors: ['Project not found.'] });
+  const problem = checkPicture(picture);
+  if (problem) return delay({ ok: false, errors: [problem] });
+  const next: ProjectPreview = { ...project, still: applyPicture(project.still, picture && { ...picture, shade: undefined }) };
+  projectStore.upsert(next);
+  adminStore.log({ actorId: viewer.member.id, area: 'project', summary: `${picture ? 'Changed' : 'Removed'} the picture of ${project.title}` });
+  return delay({ ok: true, value: next });
+}
+
 
 export interface NewMemberInput {
   displayName: string;
