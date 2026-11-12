@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import clsx from 'clsx';
 import { Link } from 'react-router';
-import { getMemberById, listApplications, reviewApplication, type ApplicationWithMember, type ReviewDecision } from '@/core/api/mockApi';
+import { getMemberById, listApplications, reviewApplication, type ApplicationWithMember, type ReviewDecision } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { timeAgo } from '@/core/format';

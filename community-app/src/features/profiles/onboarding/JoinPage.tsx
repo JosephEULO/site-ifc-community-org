@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import { AnimatePresence, m } from 'motion/react';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { createMember, isHandleAvailable } from '@/core/api/mockApi';
+import { createMember, isHandleAvailable } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { portfolioSectionsFor } from '@/core/taxonomy';

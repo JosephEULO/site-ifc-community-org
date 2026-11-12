@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useDeferredValue, useEffect, useId, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { getMembers } from '@/core/api/mockApi';
+import { getMembers } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { categories, departments, roles } from '@/core/taxonomy';
 import { EmptyState, Icon, PageHeader, Reveal, Skeleton } from '@/design-system';

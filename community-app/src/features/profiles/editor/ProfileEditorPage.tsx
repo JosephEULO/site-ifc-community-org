@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { updateProfile } from '@/core/api/mockApi';
+import { updateProfile } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { portfolioSections, portfolioSectionsFor } from '@/core/taxonomy';

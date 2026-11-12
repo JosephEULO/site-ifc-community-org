@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { getEvents, getFeed, getSpaces } from '@/core/api/mockApi';
+import { getEvents, getFeed, getSpaces } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { eventDate } from '@/core/format';

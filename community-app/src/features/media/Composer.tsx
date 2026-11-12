@@ -2,7 +2,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useEffect, useId, useRef, useState } from 'react';
-import { createPost, postableSpaces } from '@/core/api/mockApi';
+import { createPost, postableSpaces } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { isSuperAdmin } from '@/core/permissions';
 import { MAX_POST_CHARS, validatePostContent } from '@/core/profile/postSchema';

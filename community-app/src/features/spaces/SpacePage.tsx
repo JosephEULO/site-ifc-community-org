@@ -4,7 +4,7 @@ import clsx from 'clsx';
 import { useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import { getRole } from '@/core/taxonomy';
-import { getMemberById, getSpace, getSpaceEvents, getSpaceMembers, isModuleOn, isSpaceModuleOn, setSpacePicture, spaceMemberCount } from '@/core/api/mockApi';
+import { getMemberById, getSpace, getSpaceEvents, getSpaceMembers, isModuleOn, isSpaceModuleOn, setSpacePicture, spaceMemberCount } from '@/core/api';
 import { canEditSpacePictures } from '@/core/permissions';
 import { PictureEditButton } from '../media/PictureEditor';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';

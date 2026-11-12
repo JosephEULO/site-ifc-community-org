@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { RichText } from '@/features/richtext';
 import { useParams } from 'react-router';
-import { getFeed, getMember, setMemberPicture } from '@/core/api/mockApi';
+import { getFeed, getMember, setMemberPicture } from '@/core/api';
 import { canEditMemberImages } from '@/core/permissions';
 import { PictureEditButton } from '../media/PictureEditor';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';

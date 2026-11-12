@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Restores a backup made by backup.sh into an EMPTY Supabase project (or any PostgreSQL that has
+# Supabase's auth schema). Steps, each one stops on the first error:
+#   1. check the backup's checksums
+#   2. create our tables, rules and functions from supabase/migrations (the versioned source)
+#   3. clear the starting rows those migrations add, then load every row from the backup,
+#      sign-in accounts included, with triggers paused so nothing runs twice
+#   4. compare row counts with the ones recorded at backup time
+#
+# Usage: TARGET_DB_URL=postgresql://... scripts/backup/restore.sh backups/ifc-2026-11-12T0300Z
+# Never point TARGET_DB_URL at the live database: step 3 deletes its starting rows.
+set -euo pipefail
+
+backup="${1:?Give the backup folder, e.g. backups/ifc-2026-11-12T0300Z}"
+: "${TARGET_DB_URL:?Set TARGET_DB_URL to the connection string of the new, empty project}"
+here="$(cd "$(dirname "$0")/../.." && pwd)"
+psql_t=(psql "$TARGET_DB_URL" -v ON_ERROR_STOP=1 -q)
+
+echo "1. Checking the backup"
+(cd "$backup" && sha256sum -c SHA256SUMS --quiet)
+
+if [ "$("${psql_t[@]}" -tAc "select count(*) from pg_tables where schemaname = 'public' and tablename = 'profiles'")" != "0" ]; then
+  echo "The target already has our tables. Restore only into a new, empty project." >&2
+  exit 1
+fi
+
+echo "2. Creating tables, access rules and functions from the migrations"
+for f in "$here"/supabase/migrations/*.sql; do "${psql_t[@]}" -f "$f"; done
+
+echo "3. Loading the data"
+{
+  echo "begin;"
+  echo "set session_replication_role = replica;"
+  # The reference-data migration adds the same starting rows the backup holds.
+  echo "truncate public.space_modules, public.spaces, public.module_access, public.community_modules, public.roles, public.departments, public.role_categories cascade;"
+  gunzip -c "$backup/data.sql.gz"
+  echo "set session_replication_role = origin;"
+  echo "commit;"
+} | "${psql_t[@]}" > /dev/null
+
+echo "4. Comparing row counts"
+now="$("${psql_t[@]}" -tAc "select 'profiles=' || (select count(*) from public.profiles) || ' posts=' || (select count(*) from public.posts) || ' lab_applications=' || (select count(*) from public.lab_applications)")"
+before="$(cat "$backup/COUNTS")"
+if [ "$now" != "$before" ]; then
+  echo "Counts differ. Backup: $before. Restored: $now" >&2
+  exit 1
+fi
+echo "Restored: $now"

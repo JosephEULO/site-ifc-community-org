@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import type { ProfessionalRole } from '@/core/taxonomy';
-import { addRole, getAdminSettings, setRoleRetired } from '@/core/api/mockApi';
+import { addRole, getAdminSettings, setRoleRetired } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { categories, departments, portfolioSections } from '@/core/taxonomy';

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { getMemberById, getProjects } from '@/core/api/mockApi';
+import { getMemberById, getProjects } from '@/core/api';
 import { Card, PageHeader, Pill, Reveal, Skeleton, Still } from '@/design-system';
 
 export function ProjectsPage() {

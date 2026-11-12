@@ -1,7 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { getAdminSettings, listAllMembers, updateSpaceSettings, type AdminSettings } from '@/core/api/mockApi';
+import { getAdminSettings, listAllMembers, updateSpaceSettings, type AdminSettings } from '@/core/api';
 import { LAB_SPACE_ID } from '@/core/api/seed';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';

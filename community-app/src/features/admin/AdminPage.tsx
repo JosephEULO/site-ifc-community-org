@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useSearchParams } from 'react-router';
-import { getAdminSummary } from '@/core/api/mockApi';
+import { getAdminSummary } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { canAccessAdmin } from '@/core/permissions';

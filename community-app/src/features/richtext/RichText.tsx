@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import { Fragment, useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { getMemberByHandle } from '@/core/api/mockApi';
+import { getMemberByHandle } from '@/core/api';
 import { parseRichText, type BlockNode, type InlineNode, type Mark } from '@/core/richtext';
 import { MediaEmbed } from './MediaEmbed';
 

@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import clsx from 'clsx';
-import { getAuditLog, type AuditRow } from '@/core/api/mockApi';
+import { getAuditLog, type AuditRow } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { timeAgo } from '@/core/format';

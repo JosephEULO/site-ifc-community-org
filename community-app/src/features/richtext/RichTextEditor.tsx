@@ -20,7 +20,7 @@ import StarterKit from '@tiptap/starter-kit';
 import clsx from 'clsx';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { suggestMentions } from '@/core/api/mockApi';
+import { suggestMentions } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { embedFromUrl, safeHref, SUPPORTED_EMBED_SITES } from '@/core/richtext';
 import type { Member } from '@/core/types';

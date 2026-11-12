@@ -13,6 +13,8 @@ export default defineConfig(({ mode }) => ({
   define: { __PREVIEW_BUILD__: JSON.stringify(mode === 'preview') },
   build: { outDir: mode === 'preview' ? 'dist-preview' : 'dist' },
   test: {
+    // App tests only; the database tests have their own config (vitest.db.config.ts).
+    include: ['src/**/*.test.{ts,tsx}'],
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],

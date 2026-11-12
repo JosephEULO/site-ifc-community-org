@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { eventFallback, getEvents, getSpaceById, setEventPicture } from '@/core/api/mockApi';
+import { eventFallback, getEvents, getSpaceById, setEventPicture } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { canEditEventPictures } from '@/core/permissions';
 import { RichText } from '@/features/richtext';

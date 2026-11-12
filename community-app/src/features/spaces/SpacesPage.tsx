@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { getSpaces, spaceMemberCount } from '@/core/api/mockApi';
+import { getSpaces, spaceMemberCount } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { formatCount } from '@/core/format';

@@ -1,7 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { useId, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { createSpace, type NewSpaceInput } from '@/core/api/mockApi';
+import { createSpace, type NewSpaceInput } from '@/core/api';
 import { SPACE_MODULES } from '@/core/api/adminStore';
 import { useViewer } from '@/core/auth/useViewer';
 import type { Member } from '@/core/types';

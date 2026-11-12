@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { isDefaultSpace, joinSpace, joinState, leaveSpace } from '@/core/api/mockApi';
+import { isDefaultSpace, joinSpace, joinState, leaveSpace } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import type { Space } from '@/core/types';

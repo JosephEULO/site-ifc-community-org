@@ -27,7 +27,7 @@ src/
   app/            shell, router, account switcher
   design-system/  tokens-driven components (Button, Card, Still, Avatar, badges)
   core/
-    api/          mock API + seed data (swap for a real API in Phase 2)
+    api/          index.ts (the one door screens use), mock API + seed data, and the Supabase adapter
     auth/         demo accounts and session
     permissions/  access rules every read goes through
     modules/      feature registry (navigation, future per-Space toggles)
@@ -55,6 +55,17 @@ operating system's reduced-motion setting.
   awaiting Joseph's sign-off.
 - Members have one profile with a required primary role and up to two more, distinct, from any category.
   Rules live in one shared schema (`core/taxonomy`) used by forms and the data layer.
+
+## Phase 2: the real backend (in progress)
+
+The database lives in `supabase/` (migrations with undo files, access rules, and their tests) and
+the backups in `scripts/backup/`. The app still runs on mock data unless `.env.local` switches it
+to Supabase (see `.env.example` and `supabase/README.md`). Checks:
+
+```
+pnpm typecheck && pnpm test                                    # the app
+DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432 pnpm test:db   # the database
+```
 
 ## Milestones
 

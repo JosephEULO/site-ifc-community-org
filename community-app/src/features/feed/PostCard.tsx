@@ -4,7 +4,7 @@ import clsx from 'clsx';
 import { AnimatePresence, m } from 'motion/react';
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
-import { addComment, canEditWriting, editComment, editPost, getMemberById, setCommentHidden, setPostHidden, setPostPinned, visibleComments, hasReacted, reactionCount, toggleReaction, type FeedItem } from '@/core/api/mockApi';
+import { addComment, canEditWriting, editComment, editPost, getMemberById, setCommentHidden, setPostHidden, setPostPinned, visibleComments, hasReacted, reactionCount, toggleReaction, type FeedItem } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { canModerate } from '@/core/permissions';
 import { timeAgo } from '@/core/format';

@@ -1,4 +1,4 @@
-import { getModuleAccessRule, isModuleOn, moduleAccess } from '@/core/api/mockApi';
+import { getModuleAccessRule, isModuleOn, moduleAccess } from '@/core/api';
 import type { CommunityModuleId } from '@/core/api/adminStore';
 import { useViewer } from '@/core/auth/useViewer';
 import { isTieredModule, unlockingTier } from '@/core/membership/moduleAccess';

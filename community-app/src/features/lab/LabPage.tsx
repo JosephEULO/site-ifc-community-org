@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { getFeed } from '@/core/api/mockApi';
+import { getFeed } from '@/core/api';
 import { LAB_SPACE_ID } from '@/core/api/seed';
 import { useViewer } from '@/core/auth/useViewer';
 import type { ApplicationStatus } from '@/core/types';

@@ -1,7 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
-import { createEvent, EVENT_KINDS, getEvents, getSpaces, type NewEventInput } from '@/core/api/mockApi';
+import { createEvent, EVENT_KINDS, getEvents, getSpaces, type NewEventInput } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { eventDate } from '@/core/format';

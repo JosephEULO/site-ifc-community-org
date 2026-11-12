@@ -1,0 +1,34 @@
+# Database (Phase 2)
+
+Everything the real backend needs, kept in the repository so it can be reviewed and rebuilt.
+
+- `migrations/`: numbered changes, applied in order. Each one has an undo file in `rollbacks/`
+  with the same name. `20261112100300_reference_data.sql` is generated from the app's own
+  configuration by `pnpm db:gen-reference`; edit the configuration, not the SQL.
+- `tests/`: the access-rule tests. They sign in as visitors, members, applicants, moderators and
+  the super-admin and check what the database itself allows. `auth-shim.sql` stands in for
+  Supabase's sign-in schema so the tests also run on plain PostgreSQL; it is skipped on Supabase.
+- `config.toml`: settings for a local Supabase (`supabase start`). No hosted project is linked.
+
+## Running the tests
+
+With any PostgreSQL 16 or newer server you can create databases on:
+
+```
+DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432 pnpm test:db
+```
+
+Against a local Supabase stack instead (needs Docker and the Supabase CLI):
+
+```
+supabase db start
+DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322 TEST_DB=postgres SKIP_APPLY=1 pnpm test:db -- supabase/tests/access.test.ts
+```
+
+## Using it from the app
+
+The app reads from the mock backend unless `.env.local` sets `VITE_BACKEND=supabase` with the
+project URL and anon key (see `.env.example`). Only the functions listed in
+`src/core/api/index.ts` have moved so far; sign-in arrives in milestone 2.
+
+Backups and restore: see `scripts/backup/README.md`.

@@ -1,0 +1,73 @@
+# Nightly backup of the Indie Film Collective database to Joey's Hostinger storage, keeping 30
+# days (Joey, 2026-11-12). See community-app/scripts/backup/README.md.
+#
+# It does nothing until the secrets below exist in this repository's settings, and GitHub runs
+# scheduled jobs only from the main branch, so it starts once this file is on main.
+#   SUPABASE_DB_URL        session-pooler connection string, with the database password
+#   HOSTINGER_HOST, HOSTINGER_PORT, HOSTINGER_USER, HOSTINGER_PATH
+#   HOSTINGER_SSH_KEY      private key whose public half is added in Hostinger's SSH access page
+#   HOSTINGER_KNOWN_HOSTS  the server's host key line (ssh-keyscan -p PORT HOST), so the copy
+#                          only ever goes to that server
+name: nightly-backup
+
+on:
+  schedule:
+    - cron: '0 7 * * *' # 3 AM in New York (2 AM in winter)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: community-app
+    env:
+      SOURCE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      HOSTINGER_HOST: ${{ secrets.HOSTINGER_HOST }}
+      HOSTINGER_PORT: ${{ secrets.HOSTINGER_PORT }}
+      HOSTINGER_USER: ${{ secrets.HOSTINGER_USER }}
+      HOSTINGER_PATH: ${{ secrets.HOSTINGER_PATH }}
+      RETENTION_DAYS: '30'
+    steps:
+      - name: Check it is set up
+        id: ready
+        run: |
+          if [ -z "$SOURCE_DB_URL" ] || [ -z "$HOSTINGER_HOST" ]; then
+            echo "::notice::Backup secrets aren't set yet, so there is nothing to back up."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.ready.outputs.ready == 'true'
+      - name: Install PostgreSQL 17 client tools
+        if: steps.ready.outputs.ready == 'true'
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -q && sudo apt-get install -yq postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+      - name: SSH key and host
+        if: steps.ready.outputs.ready == 'true'
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.HOSTINGER_SSH_KEY }}" > ~/.ssh/hostinger && chmod 600 ~/.ssh/hostinger
+          printf '%s\n' "${{ secrets.HOSTINGER_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Back up and copy to Hostinger
+        if: steps.ready.outputs.ready == 'true'
+        env:
+          HOSTINGER_SSH_KEY: /home/runner/.ssh/hostinger
+          BACKUP_DIR: /tmp/backups
+        run: scripts/backup/backup.sh
+      - name: Remove the key
+        if: always()
+        run: rm -f ~/.ssh/hostinger

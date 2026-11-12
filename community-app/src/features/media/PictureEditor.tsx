@@ -7,7 +7,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import clsx from 'clsx';
 import { useEffect, useId, useRef, useState } from 'react';
-import type { PictureChoice, ImageSlot } from '@/core/api/mockApi';
+import type { PictureChoice, ImageSlot } from '@/core/api';
 import type { MockStill } from '@/core/types';
 import { Button, Icon, MockBadge, pictureStyle } from '@/design-system';
 import { IMAGE_LIMITS, optimizeImage } from './imageOptimizer';

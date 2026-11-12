@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RichText } from '@/features/richtext';
 import { useState } from 'react';
 import clsx from 'clsx';
-import { applyState, getMyApplication, submitApplication } from '@/core/api/mockApi';
+import { applyState, getMyApplication, submitApplication } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { timeAgo } from '@/core/format';

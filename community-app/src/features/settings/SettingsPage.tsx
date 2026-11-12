@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import clsx from 'clsx';
-import { changeHandle } from '@/core/api/mockApi';
+import { changeHandle } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { TIERS, tierFor } from '@/core/membership/tiers';
