@@ -79,7 +79,9 @@ jobs:
           cache-dependency-path: community-app/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: supabase db start
-      - run: pnpm test:db -- supabase/tests/access.test.ts
+      # The access-rule tests only: the backup test needs a second database and pg_dump matching
+      # the stack's Postgres version, which the plain PostgreSQL job covers.
+      - run: pnpm test:db supabase/tests/access.test.ts supabase/tests/content.test.ts
         env:
           DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322
           TEST_DB: postgres

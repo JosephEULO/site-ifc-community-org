@@ -32,7 +32,7 @@ echo "3. Loading the data"
   echo "begin;"
   echo "set session_replication_role = replica;"
   # The reference-data migration adds the same starting rows the backup holds.
-  echo "truncate public.space_modules, public.spaces, public.module_access, public.community_modules, public.roles, public.departments, public.role_categories cascade;"
+  echo "truncate public.space_modules, public.spaces, public.module_access, public.community_modules, public.roles, public.departments, public.role_categories, public.site_images cascade;"
   gunzip -c "$backup/data.sql.gz"
   echo "set session_replication_role = origin;"
   echo "commit;"
