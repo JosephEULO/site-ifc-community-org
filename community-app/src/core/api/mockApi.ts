@@ -12,6 +12,7 @@ import { adminStore, spaceStore, COMMUNITY_MODULES, SPACE_MODULES, type AuditAre
 import { ALLOW_REAPPLY_AFTER_DECLINE, MAX_REVIEW_NOTE, normalizeLabAnswers, validateLabAnswers } from '../lab/applicationSchema';
 import { MAX_COMMENT_CHARS, validatePostContent } from '../profile/postSchema';
 import { canDiscoverSpace, canEditEventPictures, canEditMemberImages, canEditSpacePictures, canManageCommunityContent, canManageEvent, canModerate, canModerateInSpace, canParticipateInSpace, canReadPost, isSuperAdmin } from '../permissions';
+import { BACKEND } from './backend';
 import { communityStore, newId, type StoredInvite, type StoredNotification } from './communityStore';
 import { INVITE_STATUS_MESSAGE, inviteProblems, reportProblems, reportReasonLabel } from '../moderation/reports';
 import { eventStore } from './eventStore';
@@ -50,6 +51,9 @@ export function buildViewer(memberId: string | null): Viewer {
  * Phase 2 server will read the signed-in session. A forged Space list or role is ignored.
  */
 function trusted(claimed: Viewer): Viewer {
+  // On the live backend the viewer comes from the Supabase session (useViewer) and the database
+  // decides every write; the demo stores don't know live members, so the screens' helpers take it as is.
+  if (BACKEND === 'supabase') return claimed;
   return buildViewer(claimed.member?.id ?? null);
 }
 
@@ -2129,6 +2133,9 @@ function removeAccountData(memberId: string) {
       return comments.length === p.comments.length && !p.reactedBy ? p : { ...p, comments, ...(reactedBy ? { reactedBy } : {}) };
     }));
   membershipStore.removeMember(memberId);
+  // Their tags and notifications go too (20261112101200_mentions_notifications.sql).
+  postStore.setAll(postStore.all().map((p) => (p.tags?.some((t) => t.memberId === memberId) ? { ...p, tags: p.tags.filter((t) => t.memberId !== memberId) } : p)));
+  communityStore.removeNotifications((n) => n.memberId === memberId);
   useSettingsStore.setState((st) => {
     const { [memberId]: _gone, ...rest } = st.byMember;
     return { byMember: rest };

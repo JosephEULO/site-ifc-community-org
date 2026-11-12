@@ -40,4 +40,13 @@ through `profile_page()`. Deleting an account
 anonymises it in the database and queues it in `account_deletions`; a server job (still to build,
 with the service role) then removes the sign-in from Supabase Auth.
 
+Milestone 3 (`20261112101000` to `20261112101400`) adds the Spaces, feed and moderation rules: rich
+text cleaned and checked on save (safe links only, length counted on the visible words), per-Space
+switches held by the access rules, Space moderators hiding posts and comments in their Spaces,
+`find_members()` for role filters, tags from @handles (`mentions`) with `remove_my_tag()`, an in-app
+`notifications` inbox, `report_content()` / `moderation_queue()` / `resolve_report()`, and Space invite
+links (`create_space_invite()`, `accept_space_invite()`, `revoke_space_invite()`, `space_invite_preview()`;
+only a SHA-256 of each code is stored, and no link ever opens the Lab). The app's Spaces, members, tags,
+notifications, reports and invite links use them behind the same switch.
+
 Backups and restore: see `scripts/backup/README.md`.
