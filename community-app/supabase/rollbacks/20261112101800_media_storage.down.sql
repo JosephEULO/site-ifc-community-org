@@ -15,9 +15,15 @@ drop policy if exists "media: delete a banner or picture you may change" on stor
 drop policy if exists "media: originals for the Super Admin only" on storage.objects;
 drop policy if exists "media: the Super Admin deletes originals" on storage.objects;
 
-delete from storage.buckets b
-where b.id in ('incoming', 'post-images', 'portfolio', 'pictures', 'originals')
-  and not exists (select 1 from storage.objects o where o.bucket_id = b.id);
+-- Supabase blocks direct deletes from storage tables unless storage.allow_delete_query is on; it is
+-- switched on for this one statement only (plain PostgreSQL ignores the setting).
+do $$
+begin
+  perform set_config('storage.allow_delete_query', 'true', true);
+  delete from storage.buckets b
+  where b.id in ('incoming', 'post-images', 'portfolio', 'pictures', 'originals')
+    and not exists (select 1 from storage.objects o where o.bucket_id = b.id);
+end $$;
 
 drop function if exists public.video_link_site(text);
 drop function if exists public.can_upload_video();
