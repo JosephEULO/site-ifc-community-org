@@ -8,6 +8,14 @@ drop function if exists private.forget_ai_live();
 drop function if exists public.save_live_settings(jsonb);
 drop function if exists public.live_usage();
 drop function if exists public.live_pass_role(uuid);
+drop function if exists public.live_replay(uuid);
+-- Milestone 3's rule for who may play a Stream video, without Live replays.
+create or replace function private.can_play_video(video text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select private.is_super_admin()
+    or exists (select 1 from public.posts p where p.media->>'streamUid' = video and private.can_see_post(p.id))
+    or exists (select 1 from public.hero_slides s where s.upload_path = 'stream:' || video and private.can_see_hero(s.slider_id))
+$$;
 drop function if exists public.live_access(uuid);
 drop function if exists public.moderate_live_message(uuid, text);
 drop function if exists public.post_live_message(uuid, text, text);
@@ -16,7 +24,7 @@ drop function if exists public.end_live_session(uuid, text);
 drop function if exists public.start_live_session(uuid, text, text, text, text, uuid);
 drop function if exists private.camera_minutes_this_month();
 drop function if exists private.live_link(text);
-drop table if exists public.live_messages, public.live_session_links;
+drop table if exists public.live_messages, public.live_session_links, public.live_camera;
 drop table if exists public.live_sessions;
 drop function if exists private.can_watch_live(uuid);
 drop function if exists private.can_go_live(uuid, text);
@@ -114,6 +122,7 @@ begin
           and (role is null or r.id = role) and (category is null or r.category_id = category)
           and (department is null or r.department_id = department)))
       and (q = '' or lower(p.display_name) like '%' || q || '%' or lower(p.handle::text) like '%' || q || '%'
+        -- Visitors can't search by what their card leaves out, such as a location.
         or (signed_in or private.profile_is_public(p.id)) and lower(p.location) like '%' || q || '%'
         or exists (
           select 1 from public.profile_roles pr join public.roles r on r.id = pr.role_id join public.role_categories c on c.id = r.category_id

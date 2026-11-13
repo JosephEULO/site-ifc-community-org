@@ -22,9 +22,11 @@
 --      signed in and have the Live module's tier read it. Space members get a "Live now" notification under their
 --      settings. The watch page has a chat and a questions box. On end, the replay link goes into that Space's
 --      Resource library.
---   7. Live from the camera, provider-neutral: kind 'camera' with a provider that isn't chosen yet, who may host it
---      (a setting), a minutes counter, a monthly ceiling that refuses new sessions, and a replay retention setting
---      (default: keep everything).
+--   7. Live from the camera: kind 'camera' on Cloudflare Stream Live (the default) or Agora (the Super Admin can
+--      switch), off until the Super Admin switches it on. Who may host it (a setting), a minutes counter, a monthly
+--      ceiling that refuses new sessions, and a replay retention setting (default: keep everything). The pass and the
+--      provider's stream details stay server-side (live-pass function); a replay is a Cloudflare Stream video that only
+--      people who can watch the session can play.
 --
 -- Hard rules kept: the AI never approves Lab applications, changes tiers, roles, settings or modules, hides or deletes
 -- anything; it never reads or posts in the Lab, private Spaces it isn't in, or anyone's direct messages; Lab decisions
@@ -998,8 +1000,10 @@ create table public.live_settings (
   -- Who may host Live from the camera: the same people as embedded Live, community moderators and the Super Admin, or the
   -- Super Admin only.
   camera_hosts text not null default 'same_as_embedded' check (camera_hosts in ('same_as_embedded', 'moderators', 'super_admin')),
-  -- Not chosen yet (Cloudflare Stream or Agora). Until it is, camera sessions can't start.
-  camera_provider text check (camera_provider is null or camera_provider ~ '^[a-z][a-z0-9_-]{1,30}$'),
+  -- Cloudflare Stream Live by default; Agora is the alternative (Joey, 2026-11-13). Camera sessions start only once the
+  -- Super Admin switches camera Live on, after the chosen provider's server secrets are set.
+  camera_provider text not null default 'cloudflare_stream' check (camera_provider in ('cloudflare_stream', 'agora')),
+  camera_on boolean not null default false,
   monthly_minute_ceiling int not null default 10000 check (monthly_minute_ceiling between 0 and 10000000),
   warn_at_percent int not null default 80 check (warn_at_percent between 1 and 100),
   -- Null: keep every replay; nothing is deleted on its own.
@@ -1032,7 +1036,7 @@ create table public.live_sessions (
   constraint provider_by_kind check (
     (kind = 'embed' and provider in ('youtube', 'vimeo', 'facebook', 'twitch', 'streamyard'))
     or (kind = 'join' and provider in ('zoom', 'riverside', 'meet'))
-    or kind = 'camera')
+    or (kind = 'camera' and provider in ('cloudflare_stream', 'agora')))
 );
 create index live_sessions_now on public.live_sessions (space_id) where status = 'live';
 create index live_sessions_by_host on public.live_sessions (host_id, started_at desc);
@@ -1042,6 +1046,17 @@ create table public.live_session_links (
   session_id uuid primary key references public.live_sessions (id) on delete cascade,
   url text check (url is null or (char_length(url) <= 500 and url ~ '^https://')),
   replay_url text check (replay_url is null or (char_length(replay_url) <= 500 and replay_url ~ '^https://'))
+);
+
+-- A camera session's stream at its provider, and its replay. Server-side only (the live-pass function, service role):
+-- the broadcast address is a credential, and playback is always through a short-lived signed pass.
+create table public.live_camera (
+  session_id uuid primary key references public.live_sessions (id) on delete cascade,
+  -- The Cloudflare Stream live input (Agora sessions use a channel named after the session and need none).
+  input_uid text check (input_uid is null or input_uid ~ '^[a-f0-9]{32}$'),
+  -- The replay: a Cloudflare Stream video the host's browser uploaded, playable with signed URLs only.
+  replay_uid text unique check (replay_uid is null or replay_uid ~ '^[a-f0-9]{32}$'),
+  created_at timestamptz not null default now()
 );
 
 -- Chat and questions on the watch page.
@@ -1083,10 +1098,10 @@ language sql stable security definer set search_path = '' as $$
     else private.can_moderate_space(space) end
 $$;
 
--- Who may watch (and read the link): signed in, Live's tier, and able to see the Space.
+-- Who may watch (and read the link): signed in, Live's tier, and able to see the Space. Never an AI account.
 create function private.can_watch_live(session uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
-  select auth.uid() is not null and private.live_on()
+  select auth.uid() is not null and private.live_on() and not private.is_ai_account(auth.uid())
     and private.module_access_for(auth.uid(), 'live') = 'full'
     and exists (select 1 from public.live_sessions s where s.id = session and private.can_see_space(s.space_id))
 $$;
@@ -1096,6 +1111,7 @@ alter table public.camera_minutes enable row level security;
 alter table public.live_sessions enable row level security;
 alter table public.live_session_links enable row level security;
 alter table public.live_messages enable row level security;
+alter table public.live_camera enable row level security;
 create policy "the Super Admin reads Live settings" on public.live_settings for select using (private.is_super_admin());
 create policy "the Super Admin reads camera minutes" on public.camera_minutes for select using (private.is_super_admin());
 -- Members (never visitors) see that a session is on in Spaces they can see, even below Live's tier (they get an
@@ -1170,7 +1186,7 @@ begin
   end if;
   if kind = 'camera' then
     select * into l from public.live_settings;
-    if l.camera_provider is null then raise exception 'Live from the camera isn''t connected yet.'; end if;
+    if not l.camera_on then raise exception 'Live from the camera isn''t connected yet.'; end if;
     if private.camera_minutes_this_month() >= l.monthly_minute_ceiling then
       raise exception 'This month''s camera Live minutes are used up. Embedded Live still works.';
     end if;
@@ -1220,6 +1236,9 @@ begin
   elsif s.kind = 'embed' and s.provider in ('youtube', 'vimeo', 'facebook', 'twitch') then
     -- These platforms keep the recording at the same address (a Twitch channel keeps it under its videos).
     replay := (select l.url from public.live_session_links l where l.session_id = s.id);
+  elsif s.kind = 'camera' and exists (select 1 from public.live_camera c where c.session_id = s.id and c.replay_uid is not null) then
+    -- The host's recording went to Cloudflare Stream; it plays on the session's own page, for people who can watch it.
+    replay := (select g.site_url from public.guide_settings g) || '/live/' || s.id::text;
   end if;
   mins := greatest(1, ceil(extract(epoch from now() - s.started_at) / 60.0)::int);
   update public.live_sessions set status = 'ended', ended_at = now(), minutes = mins where id = s.id;
@@ -1287,7 +1306,8 @@ language sql stable security definer set search_path = '' as $$
     'watch', auth.uid() is not null and private.live_on() and private.module_access_for(auth.uid(), 'live') = 'full',
     'goLive', space is not null and private.can_go_live(space, 'embed'),
     'goLiveCamera', space is not null and private.can_go_live(space, 'camera'),
-    'cameraConnected', (select l.camera_provider is not null from public.live_settings l),
+    'cameraConnected', (select l.camera_on from public.live_settings l),
+    'cameraProvider', (select l.camera_provider from public.live_settings l),
     'cameraMinutesLeft', greatest((select l.monthly_minute_ceiling from public.live_settings l) - private.camera_minutes_this_month(), 0))
 $$;
 
@@ -1299,6 +1319,22 @@ language sql stable security definer set search_path = '' as $$
     when exists (select 1 from public.live_sessions s where s.id = session and s.host_id = auth.uid()) then 'host'
     when private.can_watch_live(session) then 'viewer'
     else null end
+$$;
+
+-- A camera session's replay: the Stream video id, for people who can watch the session.
+create function public.live_replay(session uuid) returns text
+language sql stable security definer set search_path = '' as $$
+  select c.replay_uid from public.live_camera c where c.session_id = session and private.can_watch_live(session)
+$$;
+
+-- Live replays play (through the stream-video function's signed pass) for people who can watch the session, on top of
+-- the videos already allowed. Same as milestone 3's rule otherwise.
+create or replace function private.can_play_video(video text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select private.is_super_admin()
+    or exists (select 1 from public.posts p where p.media->>'streamUid' = video and private.can_see_post(p.id))
+    or exists (select 1 from public.hero_slides s where s.upload_path = 'stream:' || video and private.can_see_hero(s.slider_id))
+    or exists (select 1 from public.live_camera c where c.replay_uid = video and private.can_watch_live(c.session_id))
 $$;
 
 create function public.live_usage() returns jsonb
@@ -1319,6 +1355,8 @@ begin
   select to_jsonb(l) - 'updated_at' - 'updated_by' - 'id' into before_row from public.live_settings l;
   update public.live_settings set
     camera_hosts = coalesce(settings->>'cameraHosts', camera_hosts),
+    camera_provider = coalesce(settings->>'cameraProvider', camera_provider),
+    camera_on = coalesce((settings->>'cameraOn')::boolean, camera_on),
     monthly_minute_ceiling = coalesce((settings->>'monthlyMinuteCeiling')::int, monthly_minute_ceiling),
     warn_at_percent = coalesce((settings->>'warnAtPercent')::int, warn_at_percent),
     replay_retention_days = case when settings ? 'replayRetentionDays' then (settings->>'replayRetentionDays')::int else replay_retention_days end,
@@ -1346,13 +1384,13 @@ create trigger forget_ai_live after update of deleted_at on public.profiles for 
 -- 11. Grants: read through the rules above; every write goes through the functions ------------------------------------
 
 revoke all on public.guide_settings, public.guide_spaces, public.guide_log, public.guide_jobs, public.guide_unsubscribes,
-  public.live_settings, public.camera_minutes, public.live_sessions, public.live_session_links, public.live_messages
+  public.live_settings, public.camera_minutes, public.live_sessions, public.live_session_links, public.live_messages, public.live_camera
   from anon, authenticated, service_role;
 grant select on public.guide_settings, public.guide_spaces, public.guide_log, public.guide_jobs,
   public.live_settings, public.camera_minutes, public.live_sessions, public.live_session_links, public.live_messages
   to authenticated;
 grant all on public.guide_settings, public.guide_spaces, public.guide_log, public.guide_jobs, public.guide_unsubscribes,
-  public.live_settings, public.camera_minutes, public.live_sessions, public.live_session_links, public.live_messages
+  public.live_settings, public.camera_minutes, public.live_sessions, public.live_session_links, public.live_messages, public.live_camera
   to service_role;
 
 -- Used inside reading rules, so every role may call them.
@@ -1369,7 +1407,7 @@ revoke execute on function public.guide_plan_jobs(), public.guide_claim_jobs(int
   public.save_guide_settings(jsonb), public.guide_request_note(uuid, text), public.my_guide_log(),
   public.start_live_session(uuid, text, text, text, text, uuid), public.end_live_session(uuid, text), public.add_camera_minutes(int),
   public.post_live_message(uuid, text, text), public.moderate_live_message(uuid, text), public.live_access(uuid), public.live_pass_role(uuid),
-  public.live_usage(), public.save_live_settings(jsonb)
+  public.live_replay(uuid), public.live_usage(), public.save_live_settings(jsonb)
   from public, anon, authenticated;
 grant execute on function public.guide_plan_jobs(), public.guide_claim_jobs(int), public.guide_store_output(bigint, text, int, int),
   public.guide_release_job(bigint, text), public.issue_guide_unsubscribe(uuid), public.add_camera_minutes(int) to service_role;
@@ -1377,5 +1415,6 @@ grant execute on function public.guide_plan_jobs(), public.guide_claim_jobs(int)
 grant execute on function public.unsubscribe_guide_emails(text) to anon, authenticated;
 grant execute on function public.guide_overview(), public.save_guide_settings(jsonb), public.guide_request_note(uuid, text), public.my_guide_log(),
   public.start_live_session(uuid, text, text, text, text, uuid), public.end_live_session(uuid, text), public.post_live_message(uuid, text, text),
-  public.moderate_live_message(uuid, text), public.live_access(uuid), public.live_pass_role(uuid), public.live_usage(), public.save_live_settings(jsonb)
+  public.moderate_live_message(uuid, text), public.live_access(uuid), public.live_pass_role(uuid), public.live_replay(uuid), public.live_usage(),
+  public.save_live_settings(jsonb)
   to authenticated;

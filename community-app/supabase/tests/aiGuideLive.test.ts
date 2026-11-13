@@ -6,7 +6,9 @@
  * member's switches, and checks its words (site links only, only the @handles the rules picked) before anything is
  * posted, sent or queued. Live: only the Super Admin, community moderators and a Space's own moderators go live; the
  * link is checked against a fixed list and read only by members with Live's tier who can see the Space; the replay
- * goes into that Space's library; camera Live waits for a provider and stops at the monthly ceiling.
+ * goes into that Space's library; camera Live (Cloudflare Stream Live by default, or Agora) waits until the Super Admin
+ * switches it on, stops at the monthly ceiling, keeps its stream details server-side, and plays its replay only to people
+ * who can watch the session.
  */
 import { afterAll, describe, expect, it } from 'vitest';
 import { closePool, type Db, goodAnswers, makeSpace, type Person, person, post, spaceId, withDb } from './db';
@@ -393,12 +395,14 @@ describe('Live', () => {
     expect(await db.fails("select public.post_live_message($1, 'chat', 'late')", [s])).toMatch(/has ended/);
   }));
 
-  it('camera Live waits for a provider, follows its host setting and stops at the monthly ceiling', () => withDb(async (db) => {
+  it('camera Live waits until it is switched on, follows its host setting and stops at the monthly ceiling', () => withDb(async (db) => {
     const { space, host } = await spaceWithMods(db);
+    await db.asOwner();
+    expect(await db.one('select camera_provider, camera_on from public.live_settings')).toEqual({ camera_provider: 'cloudflare_stream', camera_on: false });
     await db.as(host.id);
     expect(await db.fails("select public.start_live_session($1, 'camera', null, 'From my camera')", [space])).toMatch(/isn't connected yet/);
     await db.asOwner();
-    await db.query("update public.live_settings set camera_provider = 'mock', camera_hosts = 'super_admin'");
+    await db.query("update public.live_settings set camera_on = true, camera_hosts = 'super_admin'");
     await db.as(host.id);
     expect(await db.fails("select public.start_live_session($1, 'camera', null, 'From my camera')", [space])).toMatch(/Only the Super Admin/);
     await db.asOwner();
@@ -412,10 +416,70 @@ describe('Live', () => {
     await db.as(host.id);
     const s = (await db.one<{ s: string }>("select public.start_live_session($1, 'camera', null, 'From my camera') s", [space])).s;
     expect((await db.one<{ r: string }>('select public.live_pass_role($1) r', [s])).r).toBe('host');
+    await db.asOwner();
+    expect(await db.one('select provider from public.live_sessions where id = $1', [s])).toEqual({ provider: 'cloudflare_stream' });
+    await db.as(host.id);
     await db.query('select public.end_live_session($1)', [s]);
     await db.asOwner();
     expect((await db.one<{ m: number }>('select minutes m from public.camera_minutes')).m).toBe(101);
     // Replays are kept: nothing deletes them on its own.
     expect((await db.one<{ d: number | null }>('select replay_retention_days d from public.live_settings')).d).toBeNull();
+  }));
+
+  it('the Super Admin picks Cloudflare Stream Live or Agora; nobody else can, and nothing else is accepted', () => withDb(async (db) => {
+    const admin = await person(db, 'Ada Admin', { role: 'super_admin' });
+    const mod = await person(db, 'Mo Dee', { role: 'moderator' });
+    await db.as(mod.id);
+    expect(await db.fails('select public.save_live_settings($1)', [{ cameraProvider: 'agora', cameraOn: true }])).toMatch(/Only the Super Admin/);
+    await db.as(admin.id);
+    expect(await db.fails('select public.save_live_settings($1)', [{ cameraProvider: 'zoom' }])).toMatch(/camera_provider/);
+    await db.query('select public.save_live_settings($1)', [{ cameraProvider: 'agora', cameraOn: true }]);
+    const access = await db.one<{ a: { cameraConnected: boolean; cameraProvider: string } }>('select public.live_access() a');
+    expect(access.a).toMatchObject({ cameraConnected: true, cameraProvider: 'agora' });
+    const { space, host } = await spaceWithMods(db);
+    await db.as(host.id);
+    const s = (await db.one<{ s: string }>("select public.start_live_session($1, 'camera', null, 'On Agora') s", [space])).s;
+    await db.asOwner();
+    expect(await db.one('select provider from public.live_sessions where id = $1', [s])).toEqual({ provider: 'agora' });
+  }));
+
+  it('keeps the stream details server-side; the replay plays only for people who can watch the session', () => withDb(async (db) => {
+    const { space, host, member } = await spaceWithMods(db);
+    const free = await person(db, 'Fay Free');
+    await db.asOwner();
+    await db.query('insert into public.space_members (space_id, profile_id) values ($1, $2)', [space, free.id]);
+    await db.query('update public.live_settings set camera_on = true');
+    await db.as(host.id);
+    const s = (await db.one<{ s: string }>("select public.start_live_session($1, 'camera', null, 'Camera night') s", [space])).s;
+    const input = 'a'.repeat(32);
+    const replay = 'b'.repeat(32);
+    // Only the server (the live-pass function) writes and reads the provider's details.
+    expect(await db.fails('insert into public.live_camera (session_id, input_uid) values ($1, $2)', [s, input])).toMatch(/permission denied/);
+    await db.asService();
+    await db.query('insert into public.live_camera (session_id, input_uid, replay_uid) values ($1, $2, $3)', [s, input, replay]);
+    for (const who of [host.id, member.id, GUIDE]) {
+      await db.as(who);
+      expect(await db.fails('select input_uid from public.live_camera')).toMatch(/permission denied/);
+    }
+    // The pass role: the host broadcasts, a member with Live's tier who can see the Space watches, nobody else.
+    await db.as(member.id);
+    expect((await db.one<{ r: string }>('select public.live_pass_role($1) r', [s])).r).toBe('viewer');
+    for (const who of [free.id, GUIDE]) {
+      await db.as(who);
+      expect((await db.one<{ r: string | null }>('select public.live_pass_role($1) r', [s])).r).toBeNull();
+    }
+    await db.as(host.id);
+    const res = (await db.one<{ r: string }>('select public.end_live_session($1) r', [s])).r;
+    await db.asOwner();
+    expect(await db.one('select link_url from public.resource_versions where resource_id = $1', [res])).toEqual({ link_url: `${SITE}/live/${s}` });
+    expect((await db.one<{ r: string | null }>('select public.live_pass_role($1) r', [s])).r).toBeNull(); // ended
+    await db.as(member.id);
+    expect((await db.one<{ r: string }>('select public.live_replay($1) r', [s])).r).toBe(replay);
+    expect((await db.one<{ p: boolean }>('select public.can_play_video($1) p', [replay])).p).toBe(true);
+    for (const who of [free.id, GUIDE]) {
+      await db.as(who);
+      expect((await db.one<{ r: string | null }>('select public.live_replay($1) r', [s])).r).toBeNull();
+      expect((await db.one<{ p: boolean }>('select public.can_play_video($1) p', [replay])).p).toBe(false);
+    }
   }));
 });

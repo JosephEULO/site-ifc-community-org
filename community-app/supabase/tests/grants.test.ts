@@ -37,14 +37,19 @@ describe('table grants', () => {
     });
   });
 
-  it('give visitors nothing on the AI guide and Live tables', async () => {
+  it('give visitors nothing on the AI guide and Live tables, and members nothing on camera stream details', async () => {
     await withDb(async (db) => {
       const anon = await db.rows<{ g: string }>(`
         select table_name || ' ' || privilege_type as g from information_schema.role_table_grants
          where table_schema = 'public' and grantee = 'anon'
            and table_name in ('guide_settings', 'guide_spaces', 'guide_log', 'guide_jobs', 'guide_unsubscribes',
-             'live_settings', 'camera_minutes', 'live_sessions', 'live_session_links', 'live_messages')`);
+             'live_settings', 'camera_minutes', 'live_sessions', 'live_session_links', 'live_messages', 'live_camera')`);
       expect(anon).toEqual([]);
+      // The camera stream's details are for the server alone.
+      const signedIn = await db.rows<{ g: string }>(`
+        select privilege_type as g from information_schema.role_table_grants
+         where table_schema = 'public' and grantee = 'authenticated' and table_name = 'live_camera'`);
+      expect(signedIn).toEqual([]);
     });
   });
 });
