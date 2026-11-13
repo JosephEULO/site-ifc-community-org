@@ -324,7 +324,15 @@ export const saveDiscoverySettings: typeof Mock.saveDiscoverySettings = async (_
 
 export const membersNear: typeof Mock.membersNear = async (_claimed, roleId) => {
   const { data } = await db().rpc('members_near', { role: roleId ?? null });
-  return ((data ?? []) as (CardRow & { location: string })[]).map((m): NearbyMember => ({ ...toCard(m), location: m.location }));
+  const rows = (data ?? []) as (CardRow & { location: string })[];
+  // Roles are public; one more read fetches them for the cards (milestone 9: Discover shows each member's roles).
+  const { data: roleRows } = rows.length
+    ? await db().from('profile_roles').select('profile_id, role_id, rank, display_label').in('profile_id', rows.map((m) => m.id))
+    : { data: [] };
+  const rolesFor = (id: string) => ((roleRows ?? []) as { profile_id: string; role_id: string; rank: 1 | 2 | 3; display_label: string | null }[])
+    .filter((r) => r.profile_id === id).sort((a, b) => a.rank - b.rank)
+    .map((r) => ({ roleId: r.role_id, rank: r.rank, ...(r.display_label ? { displayLabel: r.display_label } : {}) }));
+  return rows.map((m): NearbyMember => ({ ...toCard(m), location: m.location, roles: rolesFor(m.id) }));
 };
 
 // Who's online: Supabase Realtime presence. Only people with "Show when I'm online" on announce themselves.

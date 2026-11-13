@@ -9,12 +9,12 @@ import { AdminDialog, Errors, inputClass, labelClass } from '@/features/admin/Ad
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
 
 /** Create a project or challenge, or change one. Moderators and the super-admin (Joey, 2026-11-12). */
-export function ProjectFormDialog({ project, onClose }: { project?: ProjectPreview; onClose: () => void }) {
+export function ProjectFormDialog({ project, kind = 'Project', onClose }: { project?: ProjectPreview; kind?: ProjectPreview['kind']; onClose: () => void }) {
   const { viewer, account } = useViewer();
   const { data: spaces } = useQuery({ queryKey: ['spaces', account.id], queryFn: () => getSpaces(viewer) });
   const [input, setInput] = useState<ProjectInput>(() => project
     ? { title: project.title, kind: project.kind, stage: project.stage, summary: project.summary, lookingFor: project.lookingFor.join(', '), deadline: project.deadline ?? '', spaceId: project.spaceId ?? '', status: project.status ?? 'open' }
-    : { title: '', kind: 'Project', stage: '', summary: '', lookingFor: '', deadline: '', spaceId: '', status: 'open' });
+    : { title: '', kind, stage: '', summary: '', lookingFor: '', deadline: '', spaceId: '', status: 'open' });
   const set = <K extends keyof ProjectInput>(k: K, v: ProjectInput[K]) => setInput((i) => ({ ...i, [k]: v }));
   const save = useAdminMutation(() => {
     const payload = { ...input, spaceId: input.spaceId || undefined };

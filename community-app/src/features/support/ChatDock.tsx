@@ -3,38 +3,53 @@ import clsx from 'clsx';
 import { AnimatePresence, m } from 'motion/react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { create } from 'zustand';
+import { messageAccess, unreadMessageCount } from '@/core/collab';
 import { getHelpPage, listMySupportChats, startSupportChat } from '@/core/operations';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { Button, Icon } from '@/design-system';
 import { Errors, inputClass } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
+import { LoungeChat } from '../collab/LoungeChat';
+import { ConversationList, ConversationView } from '../collab/MessagesPage';
 import { SupportChatView } from './SupportChatView';
 
-/** Whether the messenger window is open, and which chat it shows (null: the list and a new chat). */
+export type DockTab = 'lounge' | 'messages' | 'support';
+const TABS: { id: DockTab; label: string }[] = [{ id: 'lounge', label: 'Lounge' }, { id: 'messages', label: 'Messages' }, { id: 'support', label: 'Support' }];
+
+/** Whether the chat window is open, which tab it shows, and which support chat or conversation is open in it. */
 interface DockState {
   open: boolean;
+  tab: DockTab;
   chatId: string | null;
+  conversationId: string | null;
   openDock: (chatId?: string | null) => void;
+  openTab: (tab: DockTab) => void;
+  openConversation: (id: string | null) => void;
   showList: () => void;
   close: () => void;
 }
 export const useChatDock = create<DockState>((set) => ({
   open: false,
+  tab: 'lounge',
   chatId: null,
-  openDock: (chatId) => set((s) => ({ open: true, chatId: chatId === undefined ? s.chatId : chatId })),
-  showList: () => set({ chatId: null }),
+  conversationId: null,
+  openDock: (chatId) => set(chatId === undefined ? { open: true } : { open: true, tab: 'support', chatId }),
+  openTab: (tab) => set({ open: true, tab }),
+  openConversation: (id) => set({ open: true, tab: 'messages', conversationId: id }),
+  showList: () => set((s) => (s.tab === 'messages' ? { conversationId: null } : { chatId: null })),
   close: () => set({ open: false }),
 }));
 
 /**
- * The Support messenger: a round button in the corner of every page that opens a small chat window,
- * like Facebook's. Members chat with the AI helper (labelled AI) or a person from the team; it stays
- * open as they move between pages. Visitors who aren't signed in don't get it.
+ * The chat dock: a round button in the corner of every page that opens a small chat window, like
+ * Facebook's, with three tabs. The Lounge is one room for the whole community; Messages holds direct
+ * messages; Support is the AI helper (labelled AI) or a person from the team. It stays open as members
+ * move between pages. Visitors who aren't signed in don't get it.
  */
 export function ChatDock() {
   const { viewer } = useViewer();
-  const { open, chatId, openDock, showList, close } = useChatDock();
+  const { open, tab, chatId, conversationId, openDock, openTab, openConversation, showList, close } = useChatDock();
   const version = useSession((s) => s.storeVersion);
   const titleId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -43,7 +58,12 @@ export function ChatDock() {
 
   // A different account (or signing out) starts with the window closed and no chat chosen.
   const memberId = viewer.member?.id ?? null;
-  useEffect(() => { useChatDock.setState({ open: false, chatId: null }); }, [memberId]);
+  useEffect(() => { useChatDock.setState({ open: false, tab: 'lounge', chatId: null, conversationId: null }); }, [memberId]);
+  const dms = messageAccess(viewer).canUse;
+  const { data: unread = 0 } = useQuery({ queryKey: ['unread-messages', memberId, version], queryFn: () => unreadMessageCount(viewer), enabled: dms, refetchInterval: 30_000 });
+  const tabs = TABS.filter((t) => t.id !== 'messages' || dms);
+  const current = tabs.some((t) => t.id === tab) ? tab : 'lounge';
+  const inside = current === 'support' ? chatId : current === 'messages' ? conversationId : null;
 
   // Opening moves focus into the window; closing gives it back to the button.
   const wasOpen = useRef(open);
@@ -72,24 +92,38 @@ export function ChatDock() {
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             className="flex h-[min(34rem,calc(100dvh-9rem))] w-[min(23rem,calc(100vw-1.5rem))] origin-bottom-right flex-col overflow-hidden border border-line bg-surface shadow-2xl shadow-black/50"
           >
-            <header className="flex items-center gap-2 border-b border-line bg-ink px-3 py-2.5">
-              {chatId && (
-                <button type="button" onClick={showList} aria-label="All your chats" className="p-1 text-muted hover:text-tungsten">
+            <div className="flex items-center gap-2 border-b border-line bg-ink px-3 py-2.5">
+              {inside && (
+                <button type="button" onClick={showList} aria-label={current === 'messages' ? 'All your conversations' : 'All your chats'} className="p-1 text-muted hover:text-tungsten">
                   <Icon name="chevron" className="size-4 rotate-90" />
                 </button>
               )}
               <div className="min-w-0 flex-1">
-                <p id={titleId} className="font-display text-lg leading-tight">Support</p>
-                <p className="truncate text-[11px] text-muted">{help?.helperOn ? `${helperName} (AI) answers first. A person can step in any time.` : 'A person from the team replies here.'}</p>
+                <p id={titleId} className="font-display text-lg leading-tight">{TABS.find((t) => t.id === current)!.label}</p>
+                <p className="truncate text-[11px] text-muted">
+                  {current === 'lounge' ? 'One room for the whole community. Be kind.' : current === 'messages' ? 'Private messages between members.' : help?.helperOn ? `${helperName} (AI) answers first. A person can step in any time.` : 'A person from the team replies here.'}
+                </p>
               </div>
               <button type="button" onClick={close} aria-label="Minimise the chat" className="p-1.5 text-muted hover:text-tungsten">
                 <span aria-hidden className="block h-0.5 w-3.5 bg-current" />
               </button>
-            </header>
-            <div className="min-h-0 flex-1">
-              {chatId
+            </div>
+            <div role="tablist" aria-label="Chats" className="flex border-b border-line">
+              {tabs.map((t) => (
+                <button key={t.id} type="button" role="tab" id={`dock-tab-${t.id}`} aria-selected={current === t.id} aria-controls="dock-panel" onClick={() => openTab(t.id)}
+                  className={clsx('flex-1 px-2 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition', current === t.id ? 'border-b-2 border-tungsten text-text' : 'text-muted hover:text-text')}>
+                  {t.label}{t.id === 'messages' && unread > 0 && <span className="ml-1 rounded-full bg-tungsten px-1.5 text-[10px] text-ink">{unread}{' '}<span className="sr-only">unread</span></span>}
+                </button>
+              ))}
+            </div>
+            <div id="dock-panel" role="tabpanel" aria-labelledby={`dock-tab-${current}`} className="min-h-0 flex-1">
+              {current === 'lounge' && <LoungeChat />}
+              {current === 'messages' && (conversationId
+                ? <ConversationView key={conversationId} id={conversationId} compact onBack={() => openConversation(null)} />
+                : <div className="h-full overflow-y-auto"><ConversationList compact onOpen={(id) => openConversation(id)} /></div>)}
+              {current === 'support' && (chatId
                 ? <SupportChatView key={chatId} chatId={chatId} helperName={helperName} compact />
-                : <ChatList onOpen={(id) => openDock(id)} />}
+                : <ChatList onOpen={(id) => openDock(id)} />)}
             </div>
           </m.div>
         )}
@@ -99,10 +133,11 @@ export function ChatDock() {
         type="button"
         onClick={() => (open ? close() : openDock())}
         aria-expanded={open}
-        aria-label={open ? 'Minimise the Support chat' : 'Open the Support chat'}
-        className="flex size-14 items-center justify-center rounded-full bg-tungsten text-ink shadow-lg shadow-black/40 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tungsten"
+        aria-label={open ? 'Minimise chats' : unread > 0 ? `Open chats (${unread} unread ${unread === 1 ? 'message' : 'messages'})` : 'Open chats'}
+        className="relative flex size-14 items-center justify-center rounded-full bg-tungsten text-ink shadow-lg shadow-black/40 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tungsten"
       >
         <Icon name={open ? 'chevron' : 'messages'} className="size-6" />
+        {!open && unread > 0 && <span aria-hidden className="absolute -right-0.5 -top-0.5 flex size-5 items-center justify-center rounded-full border-2 border-ink bg-text text-[10px] font-bold text-ink">{unread > 9 ? '9+' : unread}</span>}
       </button>
     </div>
   );

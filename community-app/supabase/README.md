@@ -187,6 +187,31 @@ grant membership automatically; only the Super Admin's approval does.
   Nothing is sent until Resend is connected.
 - **Tests:** `tests/community.test.ts` (17).
 
+### Milestone 9: community features II (`20261113130000_community_features_two.sql`)
+
+- **Notifications:** new kinds (message, application, application_update, join_request, join_answer, film_feedback,
+  film_review, film_award), `notifications.link` (a site path only), `account_settings.notify_messages`.
+- **Direct messages:** `member_blocks`, `conversations` (one per pair), `conversation_members` (read point, archive),
+  `direct_messages`. `private.can_message()` follows "Who can message me" (everyone, a shared Space other than the
+  Lounge, nobody); a reply to someone who wrote first is always allowed; blocks work both ways; AI accounts can't be
+  messaged. `send_direct_message()` (30 per 10 minutes, 20 new conversations a day, one notification per unread
+  stretch), `mark_conversation_read()`, `archive_conversation()`, `my_conversations()`, `block_member()`.
+- **Lounge chat:** `lounge_messages`, `post_lounge_message()` (10 a minute), `hide_lounge_message()` (moderators).
+- **Chat reports:** `message_reports` keeps a copy of the reported message only; `chat_report_queue()` and
+  `resolve_chat_report()` for community moderators.
+- **Projects:** `project_members`, `project_requests`; `request_to_join()` (Aspiring Storyteller and up),
+  `answer_join_request()`, `withdraw_join_request()`, `leave_project()`.
+- **Casting calls and jobs:** `casting_calls` (a paid role must say what it pays), `jobs` (rate required, unpaid
+  wording refused), `save_casting_call()` and `save_job()` (Filmmaker and up), `applications`, `apply()` (casting:
+  Talent and up with a YouTube or Vimeo reel; jobs: any member), `set_application_status()` (notifies the applicant).
+- **Films:** `films` (Rough Cuts listed at once, Filmmaker and up; Screening room waits for a moderator; both consents
+  required; embeds only), `film_feedback` (optional time code), `film_votes` (not your own), `film_awards` (Super Admin).
+- **Deleted accounts:** `private.forget_community_two()` removes the person's messages, Lounge messages, notes, films,
+  applications, requests, team places and blocks, and closes their calls and jobs.
+- **Grants:** every new table: no rights for visitors, read for signed-in members (row-level security decides what),
+  all for the server role; every write goes through a function.
+- **Tests:** `tests/communityTwo.test.ts` (14).
+
 ### The AI support helper: needs Joey's Claude API key
 
 The `support-helper` function answers from the help text with Claude (official `@anthropic-ai/sdk`), labelled AI

@@ -215,7 +215,7 @@ describe('project and challenge banner slides (Joey, 2026-11-12)', () => {
     await screen.findByRole('heading', { name: 'Graveyard Shift' });
     expect(screen.queryByRole('button', { name: /Edit slides/ })).toBeNull();
     cleanup();
-    open('/projects', 'moderator');
+    open('/challenges', 'moderator');
     expect(screen.queryByRole('button', { name: /Edit slides/ })).toBeNull();
     await user.click(await screen.findByRole('button', { name: 'Admin: One Location, One Light' }));
     await user.click(screen.getByRole('button', { name: /^Edit slides/ }));

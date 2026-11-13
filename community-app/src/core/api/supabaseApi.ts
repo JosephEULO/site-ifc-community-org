@@ -509,13 +509,13 @@ export const saveOnboardingStep: typeof Mock.saveOnboardingStep = async (_claime
 export interface SettingsRow {
   theme: MemberSettings['theme']; notify_mentions: boolean; notify_comments: boolean; notify_events: boolean; notify_space_activity: boolean;
   email_digest: MemberSettings['notifications']['digest']; profile_visible_to: MemberSettings['privacy']['profileVisibleTo'];
-  who_can_tag: MemberSettings['privacy']['whoCanTag']; who_can_message: MemberSettings['privacy']['whoCanMessage']; show_location: boolean; show_online?: boolean;
+  who_can_tag: MemberSettings['privacy']['whoCanTag']; who_can_message: MemberSettings['privacy']['whoCanMessage']; show_location: boolean; show_online?: boolean; notify_messages?: boolean;
 }
 
 export function toSettings(r: SettingsRow): MemberSettings {
   return {
     theme: r.theme,
-    notifications: { mentions: r.notify_mentions, comments: r.notify_comments, events: r.notify_events, spaceActivity: r.notify_space_activity, digest: r.email_digest },
+    notifications: { mentions: r.notify_mentions, comments: r.notify_comments, events: r.notify_events, spaceActivity: r.notify_space_activity, messages: r.notify_messages ?? true, digest: r.email_digest },
     privacy: { profileVisibleTo: r.profile_visible_to, whoCanTag: r.who_can_tag, whoCanMessage: r.who_can_message, showLocation: r.show_location, showOnline: r.show_online ?? true },
   };
 }
@@ -524,7 +524,7 @@ export function toSettingsRow(s: MemberSettings): SettingsRow {
   return {
     theme: s.theme, notify_mentions: s.notifications.mentions, notify_comments: s.notifications.comments, notify_events: s.notifications.events,
     notify_space_activity: s.notifications.spaceActivity, email_digest: s.notifications.digest, profile_visible_to: s.privacy.profileVisibleTo,
-    who_can_tag: s.privacy.whoCanTag, who_can_message: s.privacy.whoCanMessage, show_location: s.privacy.showLocation, show_online: s.privacy.showOnline,
+    who_can_tag: s.privacy.whoCanTag, who_can_message: s.privacy.whoCanMessage, show_location: s.privacy.showLocation, show_online: s.privacy.showOnline, notify_messages: s.notifications.messages,
   };
 }
 
@@ -672,6 +672,7 @@ export const removeMyTag: typeof Mock.removeMyTag = async (_claimed, postId, com
 
 interface NotificationRow {
   id: number; kind: NotificationKind; created_at: string; read_at: string | null; reaction: ReactionKey | null; detail: string | null; comment_id: string | null;
+  link?: string | null;
   actor: ProfileCardRow | null; post: { id: string; body: string; space: { name: string } | null } | null;
   comment: { body: string } | null; space: { id: string; name: string; slug: string } | null;
 }
@@ -690,12 +691,14 @@ export function toNotification(r: NotificationRow): AppNotification {
     ...(r.reaction ? { reaction: r.reaction } : {}),
     ...(r.detail === 'hidden' || r.detail === 'dismissed' ? { outcome: r.detail } : {}),
     ...(r.space ? { space: r.space } : {}),
+    ...(r.link ? { link: r.link } : {}),
+    ...(r.detail && r.detail !== 'hidden' && r.detail !== 'dismissed' ? { detail: r.detail } : {}),
   };
 }
 
 export const getNotifications: typeof Mock.getNotifications = async () => {
   const { data, error } = await supabase().from('notifications')
-    .select(`id, kind, created_at, read_at, reaction, detail, comment_id, actor:profiles!notifications_actor_id_fkey(${AUTHOR_CARD}), post:posts(id, body, space:spaces(name)), comment:comments(body), space:spaces(id, name, slug)`)
+    .select(`id, kind, created_at, read_at, reaction, detail, comment_id, link, actor:profiles!notifications_actor_id_fkey(${AUTHOR_CARD}), post:posts(id, body, space:spaces(name)), comment:comments(body), space:spaces(id, name, slug)`)
     .order('created_at', { ascending: false }).limit(100).returns<NotificationRow[]>();
   if (error) throw new Error(friendly(error));
   return (data ?? []).map(toNotification);

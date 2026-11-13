@@ -37,6 +37,10 @@ const SCREENS: [string, string][] = [
   // Milestone 8: search, saved posts, Actors & Crew (searching as a Filmmaker), the library, Discover and discussions.
   ['/talent', 'lab'], ['/search?q=lens', 'member'], ['/search', 'visitor'], ['/saved', 'member'], ['/resources', 'member'], ['/resources', 'admin'],
   ['/discover', 'member'], ['/discover', 'admin'], ['/spaces/crew-call?tab=discussions', 'member'],
+  ['/messages/conv-theo-maya', 'member'], ['/challenges', 'member'], ['/challenges/pr1', 'member'], ['/projects/pr2', 'member'], ['/projects/pr2', 'lab'],
+  ['/casting', 'member'], ['/casting/cc-marisol', 'member'], ['/casting/cc-marisol', 'lab'], ['/jobs', 'lab'], ['/jobs/job-gaffer', 'member'],
+  ['/screening', 'member'], ['/screening', 'moderator'], ['/screening/film-late-shift', 'member'], ['/screening/film-pending', 'moderator'], ['/screening/film-late-shift', 'admin'],
+  ['/rough-cuts', 'lab'], ['/rough-cuts/film-rough', 'lab'], ['/rough-cuts/film-rough', 'member'], ['/members/theo-marsh', 'member'],
 ];
 
 /** Screens checked again in the light theme. */
@@ -54,6 +58,8 @@ async function violations(path: string, accountId: string, act?: (user: ReturnTy
   if (act) { await act(userEvent.setup()); await new Promise((r) => setTimeout(r, 300)); }
   // The whole page, so dialogs rendered in a portal are checked too.
   const result = await axe.run(document.body, {
+    // Video players are cross-site frames axe can't look inside (and jsdom can't run).
+    iframes: false,
     runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] },
     rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
   });
@@ -75,6 +81,26 @@ describe('accessibility (axe-core)', () => {
       }, 'light')).toEqual([]);
     }, 15000);
   }
+
+  it('the chat dock tabs, an application and a film submission have no violations', async () => {
+    expect(await violations('/', 'member', async (user) => {
+      await user.click(await screen.findByRole('button', { name: /^Open chats/ }));
+      await screen.findByText(/Anyone shooting this weekend/);
+    })).toEqual([]);
+    expect(await violations('/', 'member', async (user) => {
+      await user.click(await screen.findByRole('button', { name: /^Open chats/ }));
+      await user.click(await screen.findByRole('tab', { name: /Messages/ }));
+      await screen.findByRole('list', { name: 'Your conversations' });
+    })).toEqual([]);
+    expect(await violations('/casting/cc-marisol', 'lab', async (user) => {
+      await user.click(await screen.findByRole('button', { name: 'Apply' }));
+      await screen.findByRole('dialog');
+    })).toEqual([]);
+    expect(await violations('/rough-cuts', 'lab', async (user) => {
+      await user.click(await screen.findByRole('button', { name: 'Share a rough cut' }));
+      await screen.findByRole('dialog');
+    })).toEqual([]);
+  }, 30000);
 
   it('the report dialog and a made invite link have no violations', async () => {
     expect(await violations('/posts/p5', 'member', async (user) => {

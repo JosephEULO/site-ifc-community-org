@@ -15,6 +15,7 @@ import { AmbassadorBadge } from '@/features/billing/AmbassadorBadge';
 import { Avatar, ButtonLink, Card, EmptyState, panelId, Pill, Reveal, Skeleton, RoleLine, Still, tabId, TabList } from '@/design-system';
 import { PortfolioView } from './portfolio/PortfolioView';
 import { PostCard } from '../feed/PostCard';
+import { MessageButton } from '../collab/MessageButton';
 import type { Member } from '@/core/types';
 
 const profileTabs = ['Profile', 'Admin'] as const;
@@ -73,6 +74,7 @@ export function ProfilePage() {
             <AmbassadorBadge memberId={member.id} />
             {member.openToCollaborate && <Pill tone="tungsten">Open to collaborate</Pill>}
             {isOwner && <ButtonLink to="/me/edit" variant="secondary">Edit profile</ButtonLink>}
+            {!isOwner && <MessageButton member={member} />}
           </div>
         </div>
       </Card>

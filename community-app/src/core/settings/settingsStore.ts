@@ -15,6 +15,8 @@ export interface MemberSettings {
     comments: boolean;
     events: boolean;
     spaceActivity: boolean;
+    /** A new direct message (milestone 9). */
+    messages: boolean;
     /** Email summary of what you missed. */
     digest: 'daily' | 'weekly' | 'off';
   };
@@ -30,7 +32,7 @@ export interface MemberSettings {
 
 export const DEFAULT_SETTINGS: MemberSettings = {
   theme: 'dark',
-  notifications: { mentions: true, comments: true, events: true, spaceActivity: false, digest: 'weekly' },
+  notifications: { mentions: true, comments: true, events: true, spaceActivity: false, messages: true, digest: 'weekly' },
   privacy: { profileVisibleTo: 'members', whoCanTag: 'everyone', whoCanMessage: 'shared', showLocation: true, showOnline: true },
 };
 
@@ -82,7 +84,7 @@ export function settingsProblems(s: MemberSettings): string[] {
   const ok = (list: readonly string[], v: unknown) => typeof v === 'string' && list.includes(v);
   const n = s.notifications;
   const p = s.privacy;
-  const bools = [n.mentions, n.comments, n.events, n.spaceActivity, p.showLocation, p.showOnline].every((b) => typeof b === 'boolean');
+  const bools = [n.mentions, n.comments, n.events, n.spaceActivity, n.messages, p.showLocation, p.showOnline].every((b) => typeof b === 'boolean');
   return ok(SETTING_CHOICES.theme, s.theme) && ok(SETTING_CHOICES.digest, n.digest) && ok(SETTING_CHOICES.profileVisibleTo, p.profileVisibleTo)
     && ok(SETTING_CHOICES.audience, p.whoCanTag) && ok(SETTING_CHOICES.audience, p.whoCanMessage) && bools
     ? [] : ['Those settings can’t be saved.'];

@@ -31,7 +31,7 @@ function ProjectCard({ project: p, onEdit }: { project: ProjectPreview; onEdit: 
           <Pill>{p.stage}</Pill>
           {p.status === 'closed' && <Pill>Closed</Pill>}
         </div>
-        <h2 className="mt-3 font-display text-2xl">{p.title}</h2>
+        <h2 className="mt-3 font-display text-2xl"><Link to={`/${isChallenge ? 'challenges' : 'projects'}/${p.id}`} className="hover:text-tungsten">{p.title}</Link></h2>
         <p className="mt-1 text-sm text-muted">{p.summary}</p>
         <EditableAbout
           kind="project" name={p.title} text={p.description ?? ''} canEdit={canManage} size="sm"
@@ -75,7 +75,11 @@ function ProjectCard({ project: p, onEdit }: { project: ProjectPreview; onEdit: 
   );
 }
 
-export function ProjectsPage() {
+/**
+ * Projects, or Challenges on their own page (Joey, 2026-11-13: "Challenges should have its own space separated
+ * from Projects"). Each card opens its page with the team, casting calls and, for a challenge, its entries.
+ */
+export function ProjectsPage({ kind = 'Project' }: { kind?: ProjectPreview['kind'] }) {
   const version = useSession((s) => s.storeVersion);
   // Keep the cards on screen while they refresh, so an open Admin section or slides dialog stays open.
   const { data, isLoading } = useQuery({ queryKey: ['projects', version], queryFn: getProjects, placeholderData: keepPreviousData });
@@ -85,14 +89,15 @@ export function ProjectsPage() {
   const [editing, setEditing] = useState<ProjectPreview | null>(null);
   return (
     <div>
-      <PageHeader eyebrow="Make" title="Projects & Challenges" actions={canManage ? <Button type="button" onClick={() => setCreating(true)}>Create a project or challenge</Button> : undefined}>
-        Films in motion across the community, and the challenges that get new ones started.
+      <PageHeader eyebrow="Make" title={kind === 'Challenge' ? 'Challenges' : 'Projects'} actions={canManage ? <Button type="button" onClick={() => setCreating(true)}>{kind === 'Challenge' ? 'Create a challenge' : 'Create a project'}</Button> : undefined}>
+        {kind === 'Challenge' ? 'Prompts and deadlines that get new films started. Enter with a film from the Screening room.' : 'Films in motion across the community. Ask to join a team, or answer a casting call.'}
       </PageHeader>
       <ul className="grid gap-5 md:grid-cols-2">
         {isLoading && [0, 1].map((i) => <li key={i}><Skeleton className="h-64" /></li>)}
-        {data?.map((p, i) => <li key={p.id}><Reveal index={i} className="h-full"><ProjectCard project={p} onEdit={() => setEditing(p)} /></Reveal></li>)}
+        {data && !data.some((p) => p.kind === kind) && <li className="md:col-span-2"><Card className="p-6 text-sm text-muted">{kind === 'Challenge' ? 'No challenges yet.' : 'No projects yet.'}</Card></li>}
+        {data?.filter((p) => p.kind === kind).map((p, i) => <li key={p.id}><Reveal index={i} className="h-full"><ProjectCard project={p} onEdit={() => setEditing(p)} /></Reveal></li>)}
       </ul>
-      {creating && <ProjectFormDialog onClose={() => setCreating(false)} />}
+      {creating && <ProjectFormDialog kind={kind} onClose={() => setCreating(false)} />}
       {editing && <ProjectFormDialog project={editing} onClose={() => setEditing(null)} />}
     </div>
   );

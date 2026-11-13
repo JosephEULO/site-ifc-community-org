@@ -46,6 +46,11 @@ const paths: Record<Name, string> = {
   listOrdered: 'M10 6h10M10 12h10M10 18h10M4 4.5h1.5V9M4 9h3M4 14.5c.4-.6 2.6-.9 2.6.6 0 1-2.6 2-2.6 3.4h3',
   quote: 'M5 17c2.5-1 3.5-3 3.5-6H5V6h5v5c0 4-2 6.8-5 8M14 17c2.5-1 3.5-3 3.5-6H14V6h5v5c0 4-2 6.8-5 8',
   image: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9.5h.01',
+  casting: 'M3 10v4h3l7 5V5L6 10zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',
+  jobs: 'M3 8h18v12H3zM8 8V5h8v3M3 13h18',
+  screening: 'M3 5h18v14H3zM7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4',
+  challenges: 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H4a3 3 0 0 0 4 4M16 6h4a3 3 0 0 1-4 4M12 13v4M8 21h8M9 17h6',
+  roughcuts: 'M6 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM6 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM8 8.5 20 18M8 15.5 20 6',
 };
 
 export function Icon({ name, className = 'size-5', label }: { name: Name; className?: string; label?: string }) {

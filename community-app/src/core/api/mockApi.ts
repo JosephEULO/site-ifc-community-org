@@ -2488,6 +2488,8 @@ function toNotification(viewer: Viewer, n: StoredNotification): AppNotification 
     ...(n.reaction ? { reaction: n.reaction } : {}),
     ...(n.outcome ? { outcome: n.outcome } : {}),
     ...(space && (n.kind === 'invite_accepted' || readable) ? { space: { id: space.id, name: space.name, slug: space.slug } } : {}),
+    ...(n.link ? { link: n.link } : {}),
+    ...(n.detail ? { detail: n.detail } : {}),
   };
 }
 

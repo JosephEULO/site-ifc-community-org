@@ -19,7 +19,8 @@ describe('the Support messenger window', () => {
     useSession.setState({ accountId: 'member' });
     const user = userEvent.setup();
     renderAt('/');
-    await user.click(await screen.findByRole('button', { name: 'Open the Support chat' }));
+    await user.click(await screen.findByRole('button', { name: /^Open chats/ }));
+    await user.click(await screen.findByRole('tab', { name: 'Support' }));
     const dock = await screen.findByRole('dialog', { name: 'Support' });
     await user.type(within(dock).getByLabelText('Start a new chat'), 'How do I apply to the Lab?');
     await user.click(within(dock).getByRole('button', { name: 'Send' }));
@@ -35,7 +36,8 @@ describe('the Support messenger window', () => {
     useSession.setState({ accountId: 'member' });
     const user = userEvent.setup();
     renderAt('/');
-    await user.click(await screen.findByRole('button', { name: 'Open the Support chat' }));
+    await user.click(await screen.findByRole('button', { name: /^Open chats/ }));
+    await user.click(await screen.findByRole('tab', { name: 'Support' }));
     const dock = await screen.findByRole('dialog', { name: 'Support' });
     await user.type(within(dock).getByLabelText('Start a new chat'), 'My membership looks wrong{Enter}');
     await user.click(await within(dock).findByRole('button', { name: 'Ask for a person' }));
@@ -43,14 +45,14 @@ describe('the Support messenger window', () => {
     await user.click(within(dock).getByLabelText('Your message'));
     await user.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Support' })).not.toBeInTheDocument());
-    expect(screen.getByRole('button', { name: 'Open the Support chat' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: /^Open chats/ })).toHaveFocus();
   });
 
   it('visitors who are not signed in get no chat button', async () => {
     useSession.setState({ accountId: 'visitor' });
     renderAt('/');
     await screen.findByRole('navigation', { name: 'Main' });
-    expect(screen.queryByRole('button', { name: 'Open the Support chat' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Open chats/ })).not.toBeInTheDocument();
   });
 
   it('the Help page opens the same window, and a bug report reaches the team', async () => {
@@ -72,7 +74,8 @@ describe('the support team', () => {
     useSession.setState({ accountId: 'member' });
     const user = userEvent.setup();
     renderAt('/');
-    await user.click(await screen.findByRole('button', { name: 'Open the Support chat' }));
+    await user.click(await screen.findByRole('button', { name: /^Open chats/ }));
+    await user.click(await screen.findByRole('tab', { name: 'Support' }));
     const dock = await screen.findByRole('dialog', { name: 'Support' });
     await user.type(within(dock).getByLabelText('Start a new chat'), 'Can someone check my tier?{Enter}');
     await within(dock).findByRole('list', { name: 'Messages' });

@@ -19,7 +19,12 @@ export const COMMUNITY_MODULES = [
   { id: 'discovery', label: 'Discover', description: 'The Discover page: upcoming events, members near you, open calls and top posts.' },
   { id: 'polls', label: 'Polls and questions', description: 'Members can add a poll to a post, or ask a question and pick the best answer.' },
   { id: 'resources', label: 'Resource library', description: 'Shared agreements, releases, call sheets and templates.' },
-  { id: 'messages', label: 'Messages', description: 'Phase 2. Shows as "coming soon" while on.' },
+  { id: 'messages', label: 'Messages', description: 'Direct messages between members, kept by each member’s “Who can message me” setting.' },
+  { id: 'lounge_chat', label: 'Lounge chat', description: 'The live Lounge room in the chat dock. Moderators hide messages there like posts.' },
+  { id: 'casting', label: 'Casting calls', description: 'Casting calls on their own page and on projects. Filmmaker tier and up post them; Talent tier and up apply.' },
+  { id: 'jobs', label: 'Job board', description: 'Paid gigs and crew calls. Every job states its rate; Filmmaker tier and up post them.' },
+  { id: 'rough_cuts', label: 'Rough Cuts', description: 'Works in progress shared for feedback by embedded link. Filmmaker tier and up share them.' },
+  { id: 'screening', label: 'Screening room', description: 'Finished films by embedded link, listed by a moderator, with feedback, votes and awards.' },
 ] as const;
 export type CommunityModuleId = (typeof COMMUNITY_MODULES)[number]['id'];
 

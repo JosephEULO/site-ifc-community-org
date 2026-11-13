@@ -15,6 +15,8 @@ export interface StoredNotification {
   spaceId?: string;
   reaction?: ReactionKey;
   outcome?: 'hidden' | 'dismissed';
+  link?: string;
+  detail?: string;
   createdAt: string;
   readAt?: string;
 }

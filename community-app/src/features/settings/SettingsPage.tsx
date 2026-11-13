@@ -11,6 +11,7 @@ import { Button, ButtonLink, EmptyState, ErrorList, Icon, MockBadge, PageHeader,
 import { useRefreshSession } from '../account/SessionSync';
 import { DataSection, SignInSection } from './AccountSections';
 import { Row, Section, selectClass } from './SettingsParts';
+import { BlockedMembers } from '@/features/collab/MessagesPage';
 
 const THEMES: { id: ThemeChoice; label: string; hint: string; icon: 'moon' | 'sun' | 'monitor' }[] = [
   { id: 'dark', label: 'Dark', hint: 'The Collective look', icon: 'moon' },
@@ -111,6 +112,7 @@ function NotificationsSection({ settings, save }: { settings: MemberSettings; sa
       <Row label="Comments and replies" hint="On your posts and threads you joined."><Switch label="Comments and replies" checked={n.comments} onChange={set('comments')} /></Row>
       <Row label="Events and workshops" hint="Reminders for events you RSVP to."><Switch label="Events and workshops" checked={n.events} onChange={set('events')} /></Row>
       <Row label="New posts in my Spaces"><Switch label="New posts in my Spaces" checked={n.spaceActivity} onChange={set('spaceActivity')} /></Row>
+      <Row label="New messages"><Switch label="New messages" checked={n.messages} onChange={set('messages')} /></Row>
       <Row label="Lab application updates" hint="Always on, so you never miss a decision."><Switch label="Lab application updates" checked disabled onChange={() => {}} /></Row>
       <Row label="Email summary">
         <label htmlFor={digestId} className="sr-only">Email summary</label>
@@ -149,6 +151,7 @@ function PrivacySection({ settings, save }: { settings: MemberSettings; save: (p
           {AUDIENCES.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
         </select>
       </Row>
+      <Row label="Blocked members" hint="Blocked members can’t message you, and you can’t message them."><BlockedMembers /></Row>
       <Row label="Show my location on my profile"><Switch label="Show my location on my profile" checked={p.showLocation} onChange={(v) => setP('showLocation', v)} /></Row>
       <Row label="Show when I'm online"><Switch label="Show when I'm online" checked={p.showOnline} onChange={(v) => setP('showOnline', v)} /></Row>
     </Section>

@@ -141,5 +141,5 @@ export const DEFAULT_DISCOVERY: DiscoverySection[] = [
 ];
 export const DISCOVERY_MAX_SHOWN = 8;
 
-export type NearbyMember = Pick<Member, 'id' | 'handle' | 'displayName' | 'avatar' | 'location'>;
+export type NearbyMember = Pick<Member, 'id' | 'handle' | 'displayName' | 'avatar' | 'location' | 'roles'>;
 export type { MockStill };

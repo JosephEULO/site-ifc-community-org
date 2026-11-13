@@ -1,0 +1,239 @@
+/**
+ * Community features II (milestone 9) on the real backend. Row-level security and the database functions in
+ * supabase/migrations/20261113130000_community_features_two.sql do every check; these functions only shape rows
+ * for the screens, the same as their demo twins in ./mockCollab.ts.
+ */
+import type { PostgrestError } from '@supabase/supabase-js';
+import type { WriteResult } from '../profile/schema';
+import type { Viewer } from '../types';
+import { supabase } from '../api/supabaseClient';
+import { pictureSrc } from '../api/supabaseApi';
+import type * as Mock from './mockCollab';
+import { applicationProblems, castingProblems, filmProblems, jobProblems } from './mockCollab';
+import type { Application, CastingCall, ChatReportItem, Conversation, Film, FilmFeedback, Job, JoinRequest, LoungeMessage, MemberCard, TeamMember } from './types';
+
+export { applicationProblems, castingProblems, filmProblems, jobProblems };
+
+const fail = <T,>(e: PostgrestError | string | null | undefined): WriteResult<T> =>
+  ({ ok: false, errors: [typeof e === 'string' ? e : e?.message ?? 'That didn’t work. Try again.'] });
+const db = () => supabase();
+const uid = (v: Viewer) => v.member?.id ?? null;
+async function rpc<T>(name: string, args?: Record<string, unknown>): Promise<WriteResult<T>> {
+  const { data, error } = await db().rpc(name, args);
+  return error ? fail<T>(error) : { ok: true, value: data as T };
+}
+const done = (r: WriteResult<unknown>): WriteResult<true> => (r.ok ? { ok: true, value: true } : r);
+
+interface CardRow { id: string; handle: string; display_name?: string; displayName?: string; avatar: { url?: string; path?: string } | null }
+const CARD = 'id, handle, display_name, avatar';
+const toCard = (r: CardRow | null | undefined): MemberCard | null => {
+  if (!r) return null;
+  const name = r.display_name ?? r.displayName ?? '';
+  return { id: r.id, handle: r.handle, displayName: name, avatar: { from: '#2a2118', to: '#0b0b0d', alt: name, src: pictureSrc(r.avatar) } };
+};
+const DELETED: MemberCard = { id: '', handle: '', displayName: 'Deleted member', avatar: { from: '#2a2118', to: '#0b0b0d', alt: '' } };
+
+// Direct messages ---------------------------------------------------------------------------------------------
+
+export const messageAccess: typeof Mock.messageAccess = (claimed) => ({ canUse: Boolean(uid(claimed)) });
+
+export const canMessage: typeof Mock.canMessage = async (_claimed, memberId) => {
+  const { data } = await db().rpc('can_message_member', { member: memberId });
+  return Boolean(data);
+};
+
+interface ConversationRow { conversation_id: string; member: CardRow; last_body: string | null; last_sender: string | null; last_message_at: string; unread: number; archived: boolean; can_reply: boolean }
+const toConversation = (r: ConversationRow, me: string | null): Conversation => ({
+  id: r.conversation_id, member: toCard(r.member)!, lastBody: r.last_body, lastFromMe: r.last_sender === me, lastMessageAt: r.last_message_at,
+  unread: Number(r.unread), archived: r.archived, canReply: r.can_reply,
+});
+
+export const listConversations: typeof Mock.listConversations = async (claimed, includeArchived = false) => {
+  if (!uid(claimed)) return [];
+  const { data } = await db().rpc('my_conversations', { include_archived: includeArchived });
+  return ((data ?? []) as ConversationRow[]).map((r) => toConversation(r, uid(claimed)));
+};
+
+export const unreadMessageCount: typeof Mock.unreadMessageCount = async (claimed) => (await listConversations(claimed)).reduce((n, c) => n + c.unread, 0);
+
+export const getConversation: typeof Mock.getConversation = async (claimed, id) => {
+  const all = await listConversations(claimed, true);
+  const conversation = all.find((c) => c.id === id);
+  if (!conversation) return null;
+  const { data } = await db().from('direct_messages').select('id, sender_id, body, created_at').eq('conversation_id', id).order('created_at').limit(500);
+  return { conversation, messages: ((data ?? []) as { id: string; sender_id: string | null; body: string; created_at: string }[]).map((m) => ({ id: m.id, senderId: m.sender_id, body: m.body, createdAt: m.created_at })) };
+};
+
+export const conversationWith: typeof Mock.conversationWith = async (claimed, memberId) =>
+  (await listConversations(claimed, true)).find((c) => c.member.id === memberId)?.id ?? null;
+
+export const sendMessage: typeof Mock.sendMessage = (_claimed, memberId, body) => rpc<string>('send_direct_message', { member: memberId, body });
+export const markConversationRead: typeof Mock.markConversationRead = async (_claimed, id) => { await db().rpc('mark_conversation_read', { conversation: id }); };
+export const archiveConversation: typeof Mock.archiveConversation = async (_claimed, id, archived) => done(await rpc('archive_conversation', { conversation: id, archived }));
+
+export const blockedMembers: typeof Mock.blockedMembers = async (claimed) => {
+  if (!uid(claimed)) return [];
+  const { data } = await db().from('member_blocks').select(`blocked:profiles!member_blocks_blocked_id_fkey(${CARD})`);
+  return ((data ?? []) as unknown as { blocked: CardRow }[]).map((r) => toCard(r.blocked)).filter((c): c is MemberCard => Boolean(c));
+};
+export const setBlocked: typeof Mock.setBlocked = async (_claimed, memberId, blocked) => done(await rpc('block_member', { member: memberId, blocked }));
+
+// The Lounge chat -------------------------------------------------------------------------------------------------
+
+export const listLounge: typeof Mock.listLounge = async (claimed) => {
+  if (!uid(claimed)) return [];
+  const { data } = await db().from('lounge_messages').select(`id, body, created_at, hidden_at, author:profiles!lounge_messages_author_id_fkey(${CARD})`).order('created_at', { ascending: false }).limit(100);
+  return ((data ?? []) as unknown as { id: string; body: string; created_at: string; hidden_at: string | null; author: CardRow | null }[]).reverse()
+    .map((m): LoungeMessage => ({ id: m.id, author: toCard(m.author) ?? DELETED, body: m.body, createdAt: m.created_at, hidden: Boolean(m.hidden_at) }));
+};
+export const postLounge: typeof Mock.postLounge = (_claimed, body) => rpc<string>('post_lounge_message', { body });
+export const hideLounge: typeof Mock.hideLounge = async (_claimed, id, hidden) => done(await rpc('hide_lounge_message', { message: id, hidden }));
+
+export const reportMessage: typeof Mock.reportMessage = async (_claimed, input) =>
+  done(await rpc('report_message', { lounge_message: input.loungeMessageId ?? null, direct_message: input.directMessageId ?? null, reason: input.reason, note: input.note ?? '' }));
+
+export const chatReportQueue: typeof Mock.chatReportQueue = async () => {
+  const { data, error } = await db().rpc('chat_report_queue');
+  if (error) return [];
+  return ((data ?? []) as (Omit<ChatReportItem, 'author'> & { author: CardRow | null })[]).map((i) => ({ ...i, author: toCard(i.author) }));
+};
+export const resolveChatReport: typeof Mock.resolveChatReport = (_claimed, item, action) =>
+  rpc<number>('resolve_chat_report', { lounge_message: item.loungeMessageId, direct_message: item.directMessageId, action });
+
+// Projects & Challenges ----------------------------------------------------------------------------------------
+
+export const getProjectDetail: typeof Mock.getProjectDetail = async (claimed, projectId) => {
+  const me = uid(claimed);
+  const [{ data: project }, { data: team }, { data: requests }] = await Promise.all([
+    db().from('projects').select('owner_id, status').eq('id', projectId).maybeSingle(),
+    db().from('project_members').select(`role, joined_at, member:profiles!project_members_profile_id_fkey(${CARD})`).eq('project_id', projectId),
+    db().from('project_requests').select(`id, role, message, status, created_at, requester:profiles!project_requests_requester_id_fkey(${CARD})`).eq('project_id', projectId).order('created_at', { ascending: false }),
+  ]);
+  const members: TeamMember[] = ((team ?? []) as unknown as { role: string; joined_at: string; member: CardRow }[]).map((t) => ({ member: toCard(t.member)!, role: t.role, joinedAt: t.joined_at }));
+  const reqs: JoinRequest[] = ((requests ?? []) as unknown as { id: string; role: string; message: string; status: JoinRequest['status']; created_at: string; requester: CardRow }[])
+    .map((r) => ({ id: r.id, projectId, requester: toCard(r.requester)!, role: r.role, message: r.message, status: r.status, createdAt: r.created_at }));
+  const isOwner = Boolean(me) && (project?.owner_id === me || claimed.member?.platformRole === 'super_admin');
+  const isOnTeam = Boolean(me) && (project?.owner_id === me || members.some((t) => t.member.id === me));
+  const pending = reqs.some((r) => r.requester.id === me && r.status === 'pending');
+  const reason = !me ? 'Sign in to ask to join.' : !project || project.status === 'closed' ? 'This project isn’t taking people right now.' : pending ? 'You asked to join. The owner will answer.' : null;
+  return { team: members, requests: reqs, isOwner, isOnTeam, canAskToJoin: !isOnTeam && !reason, joinBlockedReason: isOnTeam ? null : reason };
+};
+export const requestToJoin: typeof Mock.requestToJoin = (_claimed, projectId, role, message) => rpc<string>('request_to_join', { project: projectId, role, message });
+export const answerJoinRequest: typeof Mock.answerJoinRequest = async (_claimed, requestId, accept) => done(await rpc('answer_join_request', { request: requestId, accept }));
+export const withdrawJoinRequest: typeof Mock.withdrawJoinRequest = async (_claimed, requestId) => done(await rpc('withdraw_join_request', { request: requestId }));
+export const leaveProject: typeof Mock.leaveProject = async (_claimed, projectId, memberId) => done(await rpc('leave_project', { project: projectId, member: memberId }));
+
+// Casting calls, the Job board and applications -------------------------------------------------------------------
+
+/** The tier checks run in the database, which answers with the tier needed; the screens offer each action to members. */
+export const postingAccess: typeof Mock.postingAccess = (claimed) => {
+  const m = Boolean(claimed.member);
+  return { canPostCasting: m, canApplyCasting: m, canPostJob: m, canApplyJob: m, canShareRoughCut: m, canSubmitScreening: m };
+};
+
+interface CallRow { id: string; project_id: string | null; title: string; role_name: string; description: string; paid: boolean; pay: string; shoot_dates: string; location: string; remote: boolean; apply_by: string | null; status: CastingCall['status']; created_at: string; poster: CardRow | null }
+const CALL = `id, project_id, title, role_name, description, paid, pay, shoot_dates, location, remote, apply_by, status, created_at, poster:profiles!casting_calls_created_by_fkey(${CARD})`;
+const toCall = (r: CallRow): CastingCall => ({ id: r.id, projectId: r.project_id, title: r.title, roleName: r.role_name, description: r.description, paid: r.paid, pay: r.pay, shootDates: r.shoot_dates, location: r.location, remote: r.remote, applyBy: r.apply_by, status: r.status, postedBy: toCard(r.poster), createdAt: r.created_at });
+
+export const listCastingCalls: typeof Mock.listCastingCalls = async (_claimed, opts = {}) => {
+  let q = db().from('casting_calls').select(CALL).order('created_at', { ascending: false }).limit(100);
+  if (!opts.includeClosed) q = q.eq('status', 'open');
+  if (opts.projectId) q = q.eq('project_id', opts.projectId);
+  const { data } = await q;
+  return ((data ?? []) as unknown as CallRow[]).map(toCall);
+};
+export const getCastingCall: typeof Mock.getCastingCall = async (_claimed, id) => {
+  const { data } = await db().from('casting_calls').select(CALL).eq('id', id).maybeSingle();
+  return data ? toCall(data as unknown as CallRow) : null;
+};
+export const saveCastingCall: typeof Mock.saveCastingCall = async (_claimed, id, input) => {
+  const errors = castingProblems(input);
+  if (errors.length) return { ok: false, errors };
+  return rpc<string>('save_casting_call', { call: id, d: input });
+};
+
+interface JobRow { id: string; title: string; kind: Job['kind']; department: string; rate: string; dates: string; location: string; remote: boolean; description: string; apply_by: string | null; status: Job['status']; created_at: string; poster: CardRow | null }
+const JOB = `id, title, kind, department, rate, dates, location, remote, description, apply_by, status, created_at, poster:profiles!jobs_created_by_fkey(${CARD})`;
+const toJob = (r: JobRow): Job => ({ id: r.id, title: r.title, kind: r.kind, department: r.department, rate: r.rate, dates: r.dates, location: r.location, remote: r.remote, description: r.description, applyBy: r.apply_by, status: r.status, postedBy: toCard(r.poster), createdAt: r.created_at });
+
+export const listJobs: typeof Mock.listJobs = async (_claimed, opts = {}) => {
+  let q = db().from('jobs').select(JOB).order('created_at', { ascending: false }).limit(100);
+  if (!opts.includeClosed) q = q.eq('status', 'open');
+  const { data } = await q;
+  return ((data ?? []) as unknown as JobRow[]).map(toJob);
+};
+export const getJob: typeof Mock.getJob = async (_claimed, id) => {
+  const { data } = await db().from('jobs').select(JOB).eq('id', id).maybeSingle();
+  return data ? toJob(data as unknown as JobRow) : null;
+};
+export const saveJob: typeof Mock.saveJob = async (_claimed, id, input) => {
+  const errors = jobProblems(input);
+  if (errors.length) return { ok: false, errors };
+  return rpc<string>('save_job', { job: id, d: input });
+};
+
+export const apply: typeof Mock.apply = async (_claimed, input) => {
+  const errors = applicationProblems(input.castingCallId ? 'casting' : 'job', input.message, input.link);
+  if (errors.length) return { ok: false, errors };
+  return rpc<string>('apply', { call: input.castingCallId ?? null, job: input.jobId ?? null, message: input.message, link: input.link || null });
+};
+export const listApplications: typeof Mock.listApplications = async (_claimed, target) => {
+  let q = db().from('applications').select(`id, casting_call_id, job_id, message, link, status, created_at, applicant:profiles!applications_applicant_id_fkey(${CARD})`).order('created_at');
+  q = target.castingCallId ? q.eq('casting_call_id', target.castingCallId) : q.eq('job_id', target.jobId!);
+  const { data } = await q;
+  return ((data ?? []) as unknown as { id: string; casting_call_id: string | null; job_id: string | null; message: string; link: string | null; status: Application['status']; created_at: string; applicant: CardRow }[])
+    .map((a) => ({ id: a.id, castingCallId: a.casting_call_id, jobId: a.job_id, applicant: toCard(a.applicant)!, message: a.message, link: a.link, status: a.status, createdAt: a.created_at }));
+};
+export const setApplicationStatus: typeof Mock.setApplicationStatus = async (_claimed, applicationId, status) => done(await rpc('set_application_status', { application: applicationId, status }));
+
+// Rough Cuts and the Screening room ---------------------------------------------------------------------------
+
+interface FilmRow {
+  id: string; kind: Film['kind']; title: string; logline: string; video_url: string; runtime_minutes: number | null; credits: string; feedback_wanted: string;
+  audience: Film['audience']; challenge_id: string | null; status: Film['status']; review_note: string | null; created_at: string; listed_at: string | null;
+  owner: CardRow | null; awards: { id: string; title: string }[];
+}
+const FILM = `id, kind, title, logline, video_url, runtime_minutes, credits, feedback_wanted, audience, challenge_id, status, review_note, created_at, listed_at, owner:profiles!films_owner_id_fkey(${CARD}), awards:film_awards(id, title)`;
+async function withVotes(rows: FilmRow[]): Promise<Film[]> {
+  if (!rows.length) return [];
+  const { data } = await db().rpc('film_vote_counts', { films: rows.map((r) => r.id) });
+  const votes = new Map(((data ?? []) as { film_id: string; votes: number; mine: boolean }[]).map((v) => [v.film_id, v]));
+  return rows.map((r) => ({
+    id: r.id, kind: r.kind, owner: toCard(r.owner) ?? DELETED, title: r.title, logline: r.logline, videoUrl: r.video_url, runtimeMinutes: r.runtime_minutes, credits: r.credits,
+    feedbackWanted: r.feedback_wanted, audience: r.audience, challengeId: r.challenge_id, status: r.status, reviewNote: r.review_note, createdAt: r.created_at, listedAt: r.listed_at,
+    votes: Number(votes.get(r.id)?.votes ?? 0), votedByMe: Boolean(votes.get(r.id)?.mine), awards: r.awards ?? [],
+  }));
+}
+
+export const listFilms: typeof Mock.listFilms = async (_claimed, kind) => {
+  const { data } = await db().from('films').select(FILM).eq('kind', kind).neq('status', 'withdrawn').order('created_at', { ascending: false }).limit(100);
+  return withVotes((data ?? []) as unknown as FilmRow[]);
+};
+export const getFilm: typeof Mock.getFilm = async (_claimed, id) => {
+  const { data } = await db().from('films').select(FILM).eq('id', id).neq('status', 'withdrawn').maybeSingle();
+  return data ? (await withVotes([data as unknown as FilmRow]))[0]! : null;
+};
+export const challengeEntries: typeof Mock.challengeEntries = async (_claimed, challengeId) => {
+  const { data } = await db().from('films').select(FILM).eq('challenge_id', challengeId).eq('status', 'listed').order('listed_at', { ascending: false });
+  return withVotes((data ?? []) as unknown as FilmRow[]);
+};
+export const submitFilm: typeof Mock.submitFilm = async (_claimed, input) => {
+  const errors = filmProblems(input);
+  if (errors.length) return { ok: false, errors };
+  return rpc<string>('submit_film', { d: input });
+};
+export const reviewFilm: typeof Mock.reviewFilm = async (_claimed, id, decision, note) => done(await rpc('review_film', { film: id, decision, note }));
+export const withdrawFilm: typeof Mock.withdrawFilm = async (_claimed, id) => done(await rpc('withdraw_film', { film: id }));
+
+export const listFeedback: typeof Mock.listFeedback = async (_claimed, filmId) => {
+  const { data } = await db().from('film_feedback').select(`id, body, at_seconds, created_at, hidden_at, author:profiles!film_feedback_author_id_fkey(${CARD})`).eq('film_id', filmId).order('created_at');
+  return ((data ?? []) as unknown as { id: string; body: string; at_seconds: number | null; created_at: string; hidden_at: string | null; author: CardRow | null }[])
+    .map((f): FilmFeedback => ({ id: f.id, author: toCard(f.author) ?? DELETED, body: f.body, atSeconds: f.at_seconds, createdAt: f.created_at, hidden: Boolean(f.hidden_at) }));
+};
+export const addFeedback: typeof Mock.addFeedback = (_claimed, filmId, body, atSeconds) => rpc<string>('add_film_feedback', { film: filmId, body, at_seconds: atSeconds });
+export const hideFeedback: typeof Mock.hideFeedback = async (_claimed, id, hidden) => done(await rpc('hide_film_feedback', { feedback: id, hidden }));
+export const voteForFilm: typeof Mock.voteForFilm = (_claimed, filmId, voted) => rpc<number>('vote_for_film', { film: filmId, voted });
+export const giveAward: typeof Mock.giveAward = (_claimed, filmId, title) => rpc<string>('give_film_award', { film: filmId, title });
+export const removeAward: typeof Mock.removeAward = async (_claimed, awardId) => done(await rpc('remove_film_award', { award: awardId }));
+
+export const resetDemoCollab: typeof Mock.resetDemoCollab = () => {};

@@ -7,7 +7,6 @@ import { SpacePage } from '@/features/spaces/SpacePage';
 import { LabPage } from '@/features/lab/LabPage';
 import { MembersPage } from '@/features/profiles/MembersPage';
 import { ProfilePage } from '@/features/profiles/ProfilePage';
-import { ComingSoon } from '@/features/misc/ComingSoon';
 import { NotFound } from '@/features/misc/NotFound';
 import { ModuleGate } from '@/features/misc/ModuleGate';
 
@@ -36,6 +35,14 @@ const ReferralLanding = lazy(() => import('@/features/billing/ReferralLanding').
 const AmbassadorPage = lazy(() => import('@/features/billing/AmbassadorPage').then((m) => ({ default: m.AmbassadorPage })));
 const HelpPage = lazy(() => import('@/features/support/HelpPage').then((m) => ({ default: m.HelpPage })));
 const SupportTeamPage = lazy(() => import('@/features/support/SupportInbox').then((m) => ({ default: m.SupportTeamPage })));
+const MessagesPage = lazy(() => import('@/features/collab/MessagesPage').then((m) => ({ default: m.MessagesPage })));
+const ProjectPage = lazy(() => import('@/features/collab/ProjectPage').then((m) => ({ default: m.ProjectPage })));
+const CastingPage = lazy(() => import('@/features/collab/CastingPage').then((m) => ({ default: m.CastingPage })));
+const CastingCallPage = lazy(() => import('@/features/collab/CastingPage').then((m) => ({ default: m.CastingCallPage })));
+const JobsPage = lazy(() => import('@/features/collab/JobsPage').then((m) => ({ default: m.JobsPage })));
+const JobPage = lazy(() => import('@/features/collab/JobsPage').then((m) => ({ default: m.JobPage })));
+const FilmsPage = lazy(() => import('@/features/collab/FilmsPage').then((m) => ({ default: m.FilmsPage })));
+const FilmPage = lazy(() => import('@/features/collab/FilmsPage').then((m) => ({ default: m.FilmPage })));
 const AcceptInvitePage = lazy(() => import('@/features/account/AcceptInvitePage').then((m) => ({ default: m.AcceptInvitePage })));
 const AdminPage = lazy(() => import('@/features/admin/AdminPage').then((m) => ({ default: m.AdminPage })));
 
@@ -59,13 +66,25 @@ export const routes: RouteObject[] = [
       { path: 'auth/callback', element: <AuthCallbackPage /> },
       { path: 'welcome', element: <OnboardingPage /> },
       { path: 'events', element: <ModuleGate id="events" label="Events"><EventsPage /></ModuleGate> },
-      { path: 'projects', element: <ModuleGate id="projects" label="Projects & Challenges"><ProjectsPage /></ModuleGate> },
+      { path: 'projects', element: <ModuleGate id="projects" label="Projects"><ProjectsPage kind="Project" /></ModuleGate> },
+      { path: 'projects/:id', element: <ModuleGate id="projects" label="Projects"><ProjectPage kind="Project" /></ModuleGate> },
+      { path: 'challenges', element: <ModuleGate id="projects" label="Challenges"><ProjectsPage kind="Challenge" /></ModuleGate> },
+      { path: 'challenges/:id', element: <ModuleGate id="projects" label="Challenges"><ProjectPage kind="Challenge" /></ModuleGate> },
+      { path: 'casting', element: <ModuleGate id="casting" label="Casting calls"><CastingPage /></ModuleGate> },
+      { path: 'casting/:id', element: <ModuleGate id="casting" label="Casting calls"><CastingCallPage /></ModuleGate> },
+      { path: 'jobs', element: <ModuleGate id="jobs" label="The Job board"><JobsPage /></ModuleGate> },
+      { path: 'jobs/:id', element: <ModuleGate id="jobs" label="The Job board"><JobPage /></ModuleGate> },
+      { path: 'screening', element: <ModuleGate id="screening" label="The Screening room"><FilmsPage kind="screening" /></ModuleGate> },
+      { path: 'screening/:id', element: <ModuleGate id="screening" label="The Screening room"><FilmPage kind="screening" /></ModuleGate> },
+      { path: 'rough-cuts', element: <ModuleGate id="rough_cuts" label="Rough Cuts"><FilmsPage kind="rough_cut" /></ModuleGate> },
+      { path: 'rough-cuts/:id', element: <ModuleGate id="rough_cuts" label="Rough Cuts"><FilmPage kind="rough_cut" /></ModuleGate> },
       { path: 'talent', element: <ModuleGate id="talent" label="Actors & Crew"><ActorsCrewPage /></ModuleGate> },
       { path: 'resources', element: <ModuleGate id="resources" label="the resource library"><ResourcesPage /></ModuleGate> },
       { path: 'discover', element: <ModuleGate id="discovery" label="Discover"><DiscoverPage /></ModuleGate> },
       { path: 'search', element: <SearchPage /> },
       { path: 'saved', element: <SavedPage /> },
-      { path: 'messages', element: <ModuleGate id="messages" label="Messages"><ComingSoon title="Messages" body="Direct messages with privacy controls and notifications." /></ModuleGate> },
+      { path: 'messages', element: <ModuleGate id="messages" label="Messages"><MessagesPage /></ModuleGate> },
+      { path: 'messages/:id', element: <ModuleGate id="messages" label="Messages"><MessagesPage /></ModuleGate> },
       { path: 'settings', element: <SettingsPage /> },
       { path: 'notifications', element: <NotificationsPage /> },
       { path: 'moderation', element: <ModerationPage /> },

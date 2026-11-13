@@ -22,10 +22,20 @@ export function notificationText(n: AppNotification): string {
       ? `Moderators hid the ${n.commentId ? 'comment' : 'post'} you reported. Thank you.`
       : `Moderators looked at the ${n.commentId ? 'comment' : 'post'} you reported and left it up.`;
     case 'invite_accepted': return `${who} joined ${n.space?.name ?? 'your Space'} through your invite link`;
+    case 'message': return `${who} sent you a message`;
+    case 'application': return `${who} applied to your ${n.link?.startsWith('/jobs/') ? 'job' : 'casting call'}`;
+    case 'application_update': return `Your application was ${n.detail === 'shortlisted' ? 'shortlisted' : n.detail === 'hired' ? 'chosen: you’re hired' : 'not taken this time'}`;
+    case 'join_request': return `${who} asked to join your project`;
+    case 'join_answer': return n.detail === 'accepted' ? `${who} added you to their project team` : `${who} didn’t add you to their project this time`;
+    case 'film_feedback': return `${who} left feedback on your film`;
+    case 'film_review': return n.detail === 'listed' ? 'Your film is now showing in the Screening room' : 'Moderators didn’t list your film in the Screening room this time';
+    case 'film_award': return 'Your film won an award';
+    default: return 'Something new for you';
   }
 }
 
 function target(n: AppNotification): string | null {
+  if (n.link) return n.link;
   if (n.kind === 'invite_accepted' && n.space) return `/spaces/${n.space.slug}`;
   return n.post ? `/posts/${n.post.id}` : null;
 }

@@ -590,7 +590,7 @@ export function membersNear(claimed: Viewer, roleId?: string): Promise<NearbyMem
   return delay(store.all().filter((m) => m.id !== me.id && !m.deletedAt && settingsFor(byMember, m.id).privacy.showLocation
     && m.location.split(',')[0]?.trim().toLowerCase() === city && (!roleId || m.roles.some((r) => r.roleId === roleId)))
     .sort((a, b) => a.displayName.localeCompare(b.displayName)).slice(0, 12)
-    .map((m) => ({ id: m.id, handle: m.handle, displayName: m.displayName, avatar: m.avatar, location: m.location })));
+    .map((m) => ({ id: m.id, handle: m.handle, displayName: m.displayName, avatar: m.avatar, location: m.location, roles: m.roles })));
 }
 
 // Who's online (preview: a fixed sample) ----------------------------------------------------------------------

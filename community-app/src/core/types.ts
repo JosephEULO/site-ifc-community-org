@@ -241,7 +241,9 @@ export interface PostTag {
 }
 
 /** Everything a notification can be about (milestone 3). Email notices come later. */
-export type NotificationKind = 'mention' | 'reply' | 'reaction' | 'report_outcome' | 'invite_accepted';
+export type NotificationKind = 'mention' | 'reply' | 'reaction' | 'report_outcome' | 'invite_accepted'
+  // Milestone 9: these lead to a page inside the site (link) and may carry a short fixed word (detail).
+  | 'message' | 'application' | 'application_update' | 'join_request' | 'join_answer' | 'film_feedback' | 'film_review' | 'film_award';
 
 export interface AppNotification {
   id: string;
@@ -257,6 +259,9 @@ export interface AppNotification {
   /** For a report outcome: what the moderators did. */
   outcome?: 'hidden' | 'dismissed';
   space?: { id: string; name: string; slug: string };
+  /** Milestone 9: where it leads inside the site, and a short fixed word such as 'shortlisted'. */
+  link?: string;
+  detail?: string;
 }
 
 /** An invite link to a Space (plan, section 2b). The full code is only shown when it's made. */

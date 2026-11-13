@@ -17,6 +17,7 @@ import { resetDemoOnboarding } from '@/core/api/mockApi';
 import { resetDemoBilling } from '@/core/billing/mockBilling';
 import { resetDemoOperations } from '@/core/operations/mockOperations';
 import { resetDemoCommunity } from '@/core/community/mockCommunity';
+import { resetDemoCollab } from '@/core/collab/mockCollab';
 import { trashedStore } from '@/core/api/trashedStore';
 import { useChatDock } from '@/features/support/ChatDock';
 
@@ -51,12 +52,13 @@ beforeEach(() => {
   resetDemoBilling();
   resetDemoOperations();
   trashedStore.reset();
-  useChatDock.setState({ open: false, chatId: null });
+  useChatDock.setState({ open: false, tab: 'lounge', chatId: null, conversationId: null });
   membershipStore.reset();
   applicationStore.reset();
   adminStore.reset();
   communityStore.reset();
   resetDemoCommunity();
+  resetDemoCollab();
   emailOutbox.reset();
   mockUploadSettings.failNext = false;
   useSession.setState({ accountId: 'member', joinedMemberId: null, storeVersion: 0 });

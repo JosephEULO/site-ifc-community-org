@@ -16,7 +16,7 @@ export type AccessRule =
 export type ModuleAccess = 'full' | 'view' | 'locked';
 
 /** Modules the tier setting applies to. (Lab applications are approval-only, so not listed.) */
-export const TIERED_MODULES = ['members', 'events', 'projects', 'talent', 'messages'] as const;
+export const TIERED_MODULES = ['members', 'events', 'projects', 'talent', 'messages', 'jobs', 'rough_cuts', 'screening'] as const;
 export type TieredModuleId = (typeof TIERED_MODULES)[number];
 
 export const DEFAULT_ACCESS: Record<TieredModuleId, AccessRule> = {
@@ -25,6 +25,9 @@ export const DEFAULT_ACCESS: Record<TieredModuleId, AccessRule> = {
   projects: { kind: 'min', tier: 'storyteller', below: 'view' },
   talent: { kind: 'min', tier: 'talent', below: 'view' },
   messages: { kind: 'min', tier: 'community', below: 'locked' },
+  jobs: { kind: 'min', tier: 'community', below: 'locked' },
+  rough_cuts: { kind: 'min', tier: 'community', below: 'locked' },
+  screening: { kind: 'min', tier: 'community', below: 'locked' },
 };
 
 /**
@@ -32,7 +35,9 @@ export const DEFAULT_ACCESS: Record<TieredModuleId, AccessRule> = {
  * The module's own server rules check these; the prototype shows them in Admin, Modules.
  */
 export const ACTION_TIERS: Partial<Record<TieredModuleId, { action: string; tier: TierId }[]>> = {
-  projects: [{ action: 'Posting projects and casting calls', tier: 'filmmaker' }],
+  projects: [{ action: 'Joining projects', tier: 'storyteller' }, { action: 'Applying to casting calls', tier: 'talent' }, { action: 'Posting projects and casting calls', tier: 'filmmaker' }],
+  jobs: [{ action: 'Posting on the Job board', tier: 'filmmaker' }],
+  rough_cuts: [{ action: 'Sharing a rough cut', tier: 'filmmaker' }],
   talent: [{ action: 'An Actors & Crew listing', tier: 'talent' }, { action: 'Searching Actors & Crew', tier: 'filmmaker' }],
 };
 

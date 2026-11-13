@@ -2,16 +2,22 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { getEvents, getFeed, getProjects, getSpaces, reactionCount } from '@/core/api';
+import { listCastingCalls } from '@/core/collab';
 import { DISCOVERY_MAX_SHOWN, getDiscoverySettings, membersNear, saveDiscoverySettings, type DiscoverySection } from '@/core/community';
 import { useViewer } from '@/core/auth/useViewer';
 import { isSuperAdmin } from '@/core/permissions';
 import { eventDate } from '@/core/format';
-import type { ReactionKey } from '@/core/types';
-import { Avatar, Button, ButtonLink, Card, ErrorList, inputClass, PageHeader, Skeleton, Switch } from '@/design-system';
+import type { MockStill, ReactionKey } from '@/core/types';
+import { Avatar, Button, ButtonLink, Card, ErrorList, inputClass, PageHeader, RoleLine, Skeleton, Still, Switch } from '@/design-system';
+import { listingStill } from '../collab/shared';
 import { AdminDialog } from '../admin/AdminDialog';
 import { OnlineDot } from './OnlinePresence';
 
+type FeedItem = Awaited<ReturnType<typeof getFeed>>[number];
+
 const tile = 'block h-full border border-line bg-surface p-4 transition hover:border-tungsten/60';
+/** A tile with a picture on top (Joey, 2026-11-13: calls, top posts and new Spaces all show an image). */
+const pictureTile = 'flex h-full flex-col overflow-hidden border border-line bg-surface transition hover:border-tungsten/60';
 
 function Welcome() {
   const { viewer } = useViewer();
@@ -37,23 +43,60 @@ function Near() {
   if (!data) return <Skeleton className="h-20" />;
   if (!data.length) return <p className="text-sm text-muted">No one else in {viewer.member.location.split(',')[0]} has joined yet.</p>;
   return (
-    <ul className="flex flex-wrap gap-3">
-      {data.map((m) => <li key={m.id}><Link to={`/members/${m.handle}`} className="flex items-center gap-2 border border-line px-3 py-2 text-sm hover:border-tungsten/60"><span className="relative"><Avatar member={m} size="sm" /><OnlineDot memberId={m.id} /></span>{m.displayName}</Link></li>)}
+    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {data.map((m) => (
+        <li key={m.id}>
+          <Link to={`/members/${m.handle}`} className="flex h-full items-center gap-3 border border-line p-3 transition hover:border-tungsten/60">
+            <span className="relative shrink-0"><Avatar member={m} size="lg" /><OnlineDot memberId={m.id} /></span>
+            <span className="min-w-0">
+              <span className="block truncate font-medium">{m.displayName}</span>
+              <RoleLine roles={m.roles} size="sm" linked={false} />
+              {m.location && <span className="block truncate text-xs text-muted">{m.location}</span>}
+            </span>
+          </Link>
+        </li>
+      ))}
     </ul>
   );
 }
 
 function Calls() {
+  const { viewer, account } = useViewer();
   const { data } = useQuery({ queryKey: ['projects'], queryFn: getProjects });
-  const open = (data ?? []).filter((p) => p.status !== 'closed' && p.lookingFor.length).slice(0, 3);
-  if (!data) return <Skeleton className="h-24" />;
-  if (!open.length) return <p className="text-sm text-muted">No open calls right now.</p>;
+  const { data: casting } = useQuery({ queryKey: ['casting', account.id, 'discover'], queryFn: () => listCastingCalls(viewer) });
+  if (!data || !casting) return <Skeleton className="h-24" />;
+  const projects = (data ?? []).filter((p) => p.status !== 'closed' && p.lookingFor.length);
+  const items: { key: string; to: string; still: MockStill; eyebrow: string; title: string; body: string }[] = [
+    ...casting.map((c) => {
+      const project = data.find((p) => p.id === c.projectId);
+      return { key: `c-${c.id}`, to: `/casting/${c.id}`, still: listingStill(c.id, `Casting call: ${c.roleName}`, project?.still), eyebrow: 'Casting call', title: c.roleName, body: [c.title, c.paid ? c.pay : 'Unpaid'].join(' · ') };
+    }),
+    ...projects.map((p) => ({ key: `p-${p.id}`, to: `/${p.kind === 'Challenge' ? 'challenges' : 'projects'}/${p.id}`, still: p.still, eyebrow: p.kind === 'Challenge' ? 'Challenge' : 'Project', title: p.title, body: `Looking for ${p.lookingFor.join(', ')}` })),
+  ].slice(0, 3);
+  if (!items.length) return <p className="text-sm text-muted">No open calls right now.</p>;
   return (
     <div>
-      <ul className="grid gap-3 sm:grid-cols-3">{open.map((p) => <li key={p.id}><Link to="/projects" className={tile}><span className="font-medium">{p.title}</span><span className="mt-1 block text-sm text-muted">Looking for {p.lookingFor.join(', ')}</span></Link></li>)}</ul>
-      <Link to="/talent" className="mt-3 inline-block text-sm text-tungsten hover:underline">Browse Actors & Crew</Link>
+      <ul className="grid gap-3 sm:grid-cols-3">
+        {items.map((i) => (
+          <li key={i.key}>
+            <Link to={i.to} className={pictureTile}>
+              <Still still={i.still} className="h-28" />
+              <span className="flex-1 p-4"><span className="label-caps text-tungsten">{i.eyebrow}</span><span className="mt-1 block font-medium">{i.title}</span><span className="mt-1 block text-sm text-muted">{i.body}</span></span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-3 flex flex-wrap gap-4 text-sm"><Link to="/casting" className="text-tungsten hover:underline">All casting calls</Link><Link to="/talent" className="text-tungsten hover:underline">Browse Actors & Crew</Link></div>
     </div>
   );
+}
+
+/** The picture a post shows on Discover: its own image or video still, or the author's picture. */
+function postStill(i: FeedItem): MockStill {
+  const m = i.post.media;
+  if (m && (m.kind === 'image' || m.kind === 'video' || m.kind === 'project')) return m.still;
+  if (m?.kind === 'images' && m.items[0]) return m.items[0].still;
+  return { ...i.author.avatar, alt: `${i.author.displayName}’s picture` };
 }
 
 function Posts() {
@@ -65,7 +108,18 @@ function Posts() {
   const week = Date.now() - 7 * 86_400_000;
   const recent = data.filter((i) => Date.parse(i.post.createdAt) > week);
   const top = (recent.length >= 3 ? recent : data).slice().sort((a, b) => score(b) - score(a)).slice(0, 3);
-  return <ul className="grid gap-3 sm:grid-cols-3">{top.map((i) => <li key={i.post.id}><Link to={`/posts/${i.post.id}`} className={tile}><span className="text-sm font-medium">{i.author.displayName}</span><span className="mt-1 line-clamp-3 block text-sm text-text/85">{i.post.title ?? i.post.body.replace(/[*_#>`[\]()]/g, '')}</span></Link></li>)}</ul>;
+  return (
+    <ul className="grid gap-3 sm:grid-cols-3">
+      {top.map((i) => (
+        <li key={i.post.id}>
+          <Link to={`/posts/${i.post.id}`} className={pictureTile}>
+            <Still still={postStill(i)} className="h-32" />
+            <span className="flex-1 p-4"><span className="text-sm font-medium">{i.author.displayName}</span><span className="mt-1 line-clamp-3 block text-sm text-text/85">{i.post.title ?? i.post.body.replace(/[*_#>`[\]()]/g, '')}</span></span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 function Spaces() {
@@ -73,7 +127,18 @@ function Spaces() {
   const { data } = useQuery({ queryKey: ['spaces', account.id], queryFn: () => getSpaces(viewer) });
   if (!data) return <Skeleton className="h-20" />;
   const shown = data.filter((s) => s.slug !== 'lab' && s.slug !== 'lounge').slice(-3).reverse();
-  return <ul className="grid gap-3 sm:grid-cols-3">{shown.map((s) => <li key={s.id}><Link to={`/spaces/${s.slug}`} className={tile}><span className="font-medium">{s.name}</span><span className="mt-1 block text-sm text-muted">{s.tagline}</span></Link></li>)}</ul>;
+  return (
+    <ul className="grid gap-3 sm:grid-cols-3">
+      {shown.map((s) => (
+        <li key={s.id}>
+          <Link to={`/spaces/${s.slug}`} className={pictureTile}>
+            <Still still={s.cover} className="h-28" />
+            <span className="flex-1 p-4"><span className="font-medium">{s.name}</span><span className="mt-1 block text-sm text-muted">{s.tagline}</span></span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 const BODIES: Record<DiscoverySection['id'], () => React.ReactElement> = { welcome: Welcome, events: Events, near: Near, calls: Calls, posts: Posts, spaces: Spaces };

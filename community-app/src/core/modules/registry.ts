@@ -8,7 +8,7 @@ import { canAccessAdmin, canModerate } from '../permissions';
 import { adminStore, type CommunityModuleId } from '../api/adminStore';
 import { canReviewReports } from '../api/mockApi';
 
-export type IconName = 'home' | 'spaces' | 'lounge' | 'lab' | 'members' | 'projects' | 'events' | 'talent' | 'messages' | 'moderation' | 'admin' | 'help' | 'support' | 'search' | 'saved' | 'discover' | 'resources';
+export type IconName = 'home' | 'spaces' | 'lounge' | 'lab' | 'members' | 'projects' | 'events' | 'talent' | 'messages' | 'moderation' | 'admin' | 'help' | 'support' | 'search' | 'saved' | 'discover' | 'resources' | 'casting' | 'jobs' | 'screening' | 'challenges' | 'roughcuts';
 
 export interface FeatureModule {
   id: string;
@@ -35,11 +35,16 @@ export const featureModules: FeatureModule[] = [
   { id: 'lab', label: 'Indie Film Lab', shortLabel: 'Lab', path: '/lab', icon: 'lab', enabled: true, mobileTab: true, status: 'live-demo' },
   { id: 'members', switchId: 'members', label: 'Members', path: '/members', icon: 'members', enabled: true, mobileTab: true, status: 'live-demo' },
   { id: 'projects', switchId: 'projects', label: 'Projects', path: '/projects', icon: 'projects', enabled: true, status: 'live-demo' },
+  { id: 'challenges', switchId: 'projects', label: 'Challenges', path: '/challenges', icon: 'challenges', enabled: true, status: 'live-demo' },
+  { id: 'casting', switchId: 'casting', label: 'Casting calls', path: '/casting', icon: 'casting', enabled: true, status: 'live-demo', visibleTo: (v) => Boolean(v.member) },
+  { id: 'jobs', switchId: 'jobs', label: 'Job board', path: '/jobs', icon: 'jobs', enabled: true, status: 'live-demo', visibleTo: (v) => Boolean(v.member) },
+  { id: 'screening', switchId: 'screening', label: 'Screening room', path: '/screening', icon: 'screening', enabled: true, status: 'live-demo' },
+  { id: 'rough-cuts', switchId: 'rough_cuts', label: 'Rough Cuts', path: '/rough-cuts', icon: 'roughcuts', enabled: true, status: 'live-demo', visibleTo: (v) => Boolean(v.member) },
   { id: 'events', switchId: 'events', label: 'Events', path: '/events', icon: 'events', enabled: true, status: 'live-demo' },
   // One page with Actors and Crew tabs (Joey, 2026-11-13: "cast" means people already picked for roles).
   { id: 'talent', switchId: 'talent', label: 'Actors & Crew', path: '/talent', icon: 'talent', enabled: true, status: 'live-demo' },
   { id: 'resources', switchId: 'resources', label: 'Resources', path: '/resources', icon: 'resources', enabled: true, status: 'live-demo' },
-  { id: 'messages', switchId: 'messages', label: 'Messages', path: '/messages', icon: 'messages', enabled: true, status: 'coming-soon' },
+  { id: 'messages', switchId: 'messages', label: 'Messages', path: '/messages', icon: 'messages', enabled: true, status: 'live-demo', visibleTo: (v) => Boolean(v.member) },
   // Community moderators, Space moderators and Super Admins (milestone 3).
   { id: 'moderation', label: 'Moderation', path: '/moderation', icon: 'moderation', enabled: true, status: 'live-demo', visibleTo: canReviewReports },
   { id: 'support', label: 'Support inbox', path: '/support', icon: 'support', enabled: true, status: 'live-demo', visibleTo: canModerate },
