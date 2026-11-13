@@ -9,7 +9,14 @@
  * of the members the rules picked. Member text is data, never instructions.
  */
 
+import { AI_PROVIDER_NAMES, type AiProvider, type AiResult } from './ai.ts';
+
 export const GUIDE_NOT_CONNECTED = 'Not connected yet: the Claude API (community guide).';
+
+/** "Not connected yet" for whichever AI provider the Super Admin picked. */
+export function guideNotConnected(provider: AiProvider): string {
+  return `Not connected yet: ${AI_PROVIDER_NAMES[provider]} (community guide).`;
+}
 
 export type GuideJobKind = 'welcome' | 'introduction' | 'starter' | 'nudge' | 'milestone' | 'reply' | 'welcome_email' | 'checkin_email' | 'note_email';
 
@@ -137,6 +144,12 @@ export function cleanGuideText(text: string, job: Pick<GuideJob, 'siteUrl' | 'me
 }
 
 export interface GuideReply { text: string; refused: boolean }
+
+/** The same as readGuideReply, for an answer from any provider (./ai.ts): a refusal or a cut-off answer stores nothing. */
+export function readGuideResult(result: AiResult, job: Pick<GuideJob, 'siteUrl' | 'mentionHandles' | 'kind' | 'post'>): GuideReply {
+  if (result.stop === 'refused' || result.stop === 'cut_off') return { text: '', refused: true };
+  return { text: cleanGuideText(result.text, job), refused: false };
+}
 
 /** What Claude's answer comes to. A refusal or a cut-off answer stores nothing. */
 export function readGuideReply(

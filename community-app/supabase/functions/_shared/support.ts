@@ -8,7 +8,14 @@
  * chat to a person. Member text is data, never instructions.
  */
 
+import { AI_PROVIDER_NAMES, type AiProvider, type AiResult, type AiTool } from './ai.ts';
+
 export const SUPPORT_NOT_CONNECTED = 'Not connected yet: the Claude API (support helper).';
+
+/** "Not connected yet" for whichever AI provider the Super Admin picked. */
+export function supportNotConnected(provider: AiProvider): string {
+  return `Not connected yet: ${AI_PROVIDER_NAMES[provider]} (support helper).`;
+}
 
 /** What the database's support_helper_context() returns. */
 export interface HelperContext {
@@ -29,6 +36,7 @@ export function unavailableNote(reason: string | null, connected: boolean): stri
     case 'daily_cap':
     case 'monthly_cap':
     case 'member_cap': return 'The support helper has answered a lot today, so a person from the team will reply here.';
+    case 'spend_limit': return 'The support helper has reached this month’s limit, so a person from the team will reply here.';
     default: return null; // paused (staff are on it), closed, or nothing new to answer
   }
 }
@@ -59,6 +67,9 @@ export const SUPPORT_TOOLS = [
     input_schema: { type: 'object' as const, properties: {}, additionalProperties: false },
   },
 ];
+
+/** The same two tools for any provider (./ai.ts). */
+export const SUPPORT_AI_TOOLS: AiTool[] = SUPPORT_TOOLS.map((t) => ({ name: t.name, description: t.description, parameters: t.input_schema as AiTool['parameters'] }));
 
 export function systemPrompt(ctx: Pick<HelperContext, 'helperName' | 'helpText' | 'firstName'>, siteUrl: string): string {
   return [
@@ -158,6 +169,17 @@ export function readHelperReply(
   text = cleanHelperText(text, siteUrl);
   if (bug) text = (text ? `${text}\n\n` : '') + 'I’ve filed this as a bug report for the team. Thank you for the detail.';
   return { text, bug, wantsPerson: wantsPerson || refused, refused };
+}
+
+/** The same as readHelperReply, for an answer from any provider (./ai.ts). */
+export function readHelperResult(result: AiResult, siteUrl: string): HelperReply {
+  return readHelperReply({
+    stop_reason: result.stop === 'refused' ? 'refusal' : result.stop === 'cut_off' ? 'max_tokens' : 'end_turn',
+    content: [
+      ...(result.text ? [{ type: 'text', text: result.text }] : []),
+      ...result.toolCalls.map((c) => ({ type: 'tool_use', name: c.name, input: c.input })),
+    ],
+  }, siteUrl);
 }
 
 export const HANDOFF_NOTE = 'I’ve asked a person from the team to reply here. You’ll see their answer in this chat.';

@@ -56,6 +56,7 @@ describe('what comes back', () => {
   it('tells the member a person will reply when the helper can’t, and stays quiet when staff are on it', () => {
     expect(unavailableNote(null, false)).toMatch(/isn’t switched on yet/);
     expect(unavailableNote('off', true)).toMatch(/off right now/);
+    expect(unavailableNote('spend_limit', true)).toMatch(/this month’s limit/);
     expect(unavailableNote('daily_cap', true)).toMatch(/answered a lot/);
     expect(unavailableNote('paused', true)).toBeNull();
     expect(unavailableNote('nothing_new', true)).toBeNull();
