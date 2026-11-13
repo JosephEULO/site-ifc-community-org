@@ -7,8 +7,8 @@
 --     writes an audit line naming the key and its last 4 characters, never the value;
 --   * only the server role (Edge Functions) reads values, through api_key_values(); the functions fall back to their
 --     Supabase secrets when a key isn't saved here.
--- Built-in keys: the Claude API, Cloudflare Stream (also camera Live), Agora and Resend; OpenAI and Google Gemini are kept
--- for future use (nothing uses them yet). Stripe stays in Admin, Billing.
+-- Built-in keys: the Claude API, Cloudflare Stream (also camera Live), Agora and Resend; OpenAI and Google Gemini, used
+-- when picked as the AI provider (section 6). Stripe stays in Admin, Billing.
 -- Custom keys (UPPER_SNAKE_CASE names) are for future tools. Visitors, members, moderators and AI accounts get nothing.
 
 -- 1. Which keys are built in, and what each looks like -------------------------------------------------------------------

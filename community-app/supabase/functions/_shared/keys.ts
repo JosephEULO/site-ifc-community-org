@@ -15,7 +15,7 @@ export interface KeyStoreClient {
 /** The names each service reads. Stripe isn't here: its keys stay in Admin, Billing (stripe_server_config). */
 export const KEY_NAMES = {
   anthropic: ['ANTHROPIC_API_KEY'],
-  // Kept for future use: nothing reads these yet except the connection check.
+  // Used when picked as the AI provider (Admin, AI guide).
   openai: ['OPENAI_API_KEY'],
   gemini: ['GEMINI_API_KEY'],
   cloudflare_stream: ['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_STREAM_API_TOKEN', 'CLOUDFLARE_STREAM_KEY_ID', 'CLOUDFLARE_STREAM_KEY_JWK', 'CLOUDFLARE_STREAM_CUSTOMER_CODE'],

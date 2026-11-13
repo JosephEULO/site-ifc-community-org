@@ -2,8 +2,8 @@
  * "Check connection" in Admin, API keys (the check-integration Edge Function): one harmless read per service, and what
  * its answer means in plain words. No keys are written, nothing is sent to members, and a value is never echoed.
  *   anthropic          the Claude API's model list (the function uses the official SDK: models.list)
- *   openai             OpenAI's model list (kept for future use; nothing else uses the key yet)
- *   gemini             Google Gemini's model list (kept for future use; nothing else uses the key yet)
+ *   openai             OpenAI's model list (used when picked as the AI provider)
+ *   gemini             Google Gemini's model list (used when picked as the AI provider)
  *   cloudflare_stream  the account's Stream signing keys (metadata only), which also confirms the signing key ID
  *   resend             the account's sending domains, which also confirms the sender's domain is verified
  *   agora              no simple read exists, so only the saved values' shape is checked
@@ -83,7 +83,7 @@ export function describeResendCheck(status: number, body: unknown, from: string 
   return { ok: true, message: `Resend accepted the key and ${domain} is verified.` };
 }
 
-// OpenAI and Google Gemini (kept for future use) -----------------------------------------------------------------------
+// OpenAI and Google Gemini (used when picked as the AI provider) ---------------------------------------------------------
 
 export function openaiCheckRequest(keys: EnvReader): { url: string; init: RequestInit } | null {
   const key = keys('OPENAI_API_KEY');
@@ -103,7 +103,7 @@ export function describeModelListCheck(service: 'openai' | 'gemini', status: num
   if (status === 401 || status === 403 || (service === 'gemini' && status === 400)) return { ok: false, message: `${name} turned the key down.` };
   if (status === 429) return { ok: false, message: `${name} accepted the key but says it’s over its limit or has no credit.` };
   if (status !== 200 || !Array.isArray(service === 'openai' ? b?.data : b?.models)) return { ok: false, message: `${name} didn’t answer as expected (${status}). Try again.` };
-  return { ok: true, message: `${name} accepted the key. It’s kept for future use: nothing in the site uses it yet.` };
+  return { ok: true, message: `${name} accepted the key. It’s used when ${name} is picked as the AI provider.` };
 }
 
 // Claude API -------------------------------------------------------------------------------------------------------------

@@ -241,7 +241,7 @@ grant membership automatically; only the Super Admin's approval does.
 ### API keys (`20261113150000_api_keys.sql`)
 
 - **Admin, API keys** (Super Admin only): the Claude API, Cloudflare Stream (five values), Agora, Resend (key, sender,
-  reply-to), OpenAI and Google Gemini (kept for future use; nothing uses them yet), and custom keys (UPPER_SNAKE_CASE, not a built-in, Supabase or Stripe name). Stripe stays in Admin, Billing.
+  reply-to), OpenAI and Google Gemini (used when picked as the AI provider), and custom keys (UPPER_SNAKE_CASE, not a built-in, Supabase or Stripe name). Stripe stays in Admin, Billing.
 - `api_keys` (name, service, Vault id, last 4 characters) and `integration_checks`; no reading rules, nothing granted to
   visitors or members. `save_api_key()`, `remove_api_key()` and `api_keys_status()` check the role inside; each change
   writes an audit line with the key's name and last 4 characters only. `api_key_values()` (service role only) reads

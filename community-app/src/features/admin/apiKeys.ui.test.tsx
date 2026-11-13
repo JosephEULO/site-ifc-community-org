@@ -65,12 +65,12 @@ describe('Admin, API keys', () => {
     expect(within(stripe).getByRole('link', { name: 'Manage Stripe keys in Billing' })).toHaveAttribute('href', '/admin?tab=billing');
   });
 
-  it('has OpenAI and Google Gemini rows, kept for future use, with their own format checks', { timeout: 20000 }, async () => {
+  it('has OpenAI and Google Gemini rows, used when picked as the AI provider, with their own format checks', { timeout: 20000 }, async () => {
     const user = userEvent.setup();
     renderAt('/admin?tab=keys');
     for (const [service, name, good, hint] of [['OpenAI', 'OPENAI_API_KEY', 'sk-proj-' + 'a'.repeat(30) + 'Zz99', 'Zz99'], ['Google Gemini', 'GEMINI_API_KEY', 'AIza' + 'b'.repeat(31) + 'Qq77', 'Qq77']] as const) {
       const card = await screen.findByRole('region', { name: service }, W);
-      expect(within(card).getByText('Stored for future use: nothing in the site uses it yet.')).toBeInTheDocument();
+      expect(within(card).getByText('Used only if you pick it as the AI provider in Admin, AI guide.')).toBeInTheDocument();
       const form = within(card).getByRole('form', { name: `API key (${name})` });
       const field = within(form).getByLabelText(/API key/);
       await user.type(field, 'wrong-key');

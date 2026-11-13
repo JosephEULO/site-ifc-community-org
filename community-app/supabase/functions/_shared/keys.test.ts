@@ -94,7 +94,7 @@ describe('Check connection', () => {
     expect(g).toEqual({ url: 'https://generativelanguage.googleapis.com/v1beta/models', init: { method: 'GET', headers: { 'x-goog-api-key': 'AIzaSecret' } } });
     expect(g.url).not.toContain('AIza');
     expect(openaiCheckRequest(env({}))).toBeNull();
-    expect(describeModelListCheck('openai', 200, { data: [] })).toEqual({ ok: true, message: 'OpenAI accepted the key. It’s kept for future use: nothing in the site uses it yet.' });
+    expect(describeModelListCheck('openai', 200, { data: [] })).toEqual({ ok: true, message: 'OpenAI accepted the key. It’s used when OpenAI is picked as the AI provider.' });
     expect(describeModelListCheck('gemini', 200, { models: [] }).ok).toBe(true);
     expect(describeModelListCheck('openai', 401, {}).message).toBe('OpenAI turned the key down.');
     expect(describeModelListCheck('gemini', 400, {}).message).toBe('Google Gemini turned the key down.');
