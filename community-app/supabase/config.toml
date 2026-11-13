@@ -99,3 +99,10 @@ verify_jwt = true
 [functions.stream-video]
 enabled = true
 verify_jwt = true
+
+# send-emails (milestone 5): sends the queued Indie Film Lab emails in public.email_outbox, run on a schedule
+# with the service role. Not connected yet: Resend. It answers "Not connected yet: Resend" and sends nothing
+# (supabase/README.md, "Lab emails").
+[functions.send-emails]
+enabled = true
+verify_jwt = true
