@@ -1,0 +1,133 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { routes } from '@/app/router';
+import { useSession } from '@/core/auth/session';
+import { resetDemoLive } from '@/core/live';
+import { resetDemoGuide } from '@/core/guide';
+
+globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
+
+function renderAt(path: string, accountId = 'member') {
+  useSession.setState({ accountId });
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><RouterProvider router={router} /></QueryClientProvider>);
+  return router;
+}
+
+beforeEach(() => { resetDemoLive(); resetDemoGuide(); });
+// Generous waits: these screens load several queries, and the full suite runs files side by side.
+const W = { timeout: 5000 };
+
+describe('Live', () => {
+  it('shows a “Live now” bar; a member with Live’s tier watches, chats and asks a question', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    renderAt('/', 'lab'); // Rosa, Filmmaker tier
+    const bar = await screen.findByRole('region', { name: 'Live now' }, W);
+    expect(within(bar).getByText('Friday Q&A: budgets and permits')).toBeInTheDocument();
+    expect(within(bar).getByText(/\(live now\)/)).toBeInTheDocument();
+    await user.click(within(bar).getByRole('link', { name: /Watch/ }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Friday Q&A: budgets and permits' }, W)).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Live now' })).not.toBeInTheDocument();
+    expect(await screen.findByTitle('YouTube video player', undefined, W)).toBeInTheDocument();
+    await user.type(await screen.findByLabelText('Message the chat', undefined, W), 'Hello from Newark!');
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    expect(await screen.findByText('Hello from Newark!', undefined, W)).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Questions' }));
+    expect(await screen.findByText(/Do I need a permit/, undefined, W)).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Ask a question'), 'What insurance do you use?');
+    await user.click(screen.getByRole('button', { name: 'Ask' }));
+    expect(await screen.findByText('What insurance do you use?', undefined, W)).toBeInTheDocument();
+  });
+
+  it('is locked below Aspiring Storyteller', async () => {
+    renderAt('/live/live-lounge', 'applicant'); // Theo, free tier
+    expect(await screen.findByRole('heading', { level: 1, name: /Live is part of Aspiring Storyteller/ }, W)).toBeInTheDocument();
+  });
+
+  it('the Super Admin goes live with a pasted link, then ends it and the replay goes into the library', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    const router = renderAt('/spaces/crew-call', 'admin');
+    await user.click(await screen.findByRole('button', { name: 'Go live' }, W));
+    const dialog = await screen.findByRole('dialog', { name: /Go live in Crew Call/ }, W);
+    await user.type(within(dialog).getByLabelText(/^Link/), 'https://evil.example/stream');
+    await user.type(within(dialog).getByLabelText('Title'), 'Grip truck walkthrough');
+    await user.click(within(dialog).getByRole('button', { name: 'Go live' }));
+    expect(await within(dialog).findByText(/Paste a YouTube, Facebook, Twitch/, undefined, W)).toBeInTheDocument();
+    await user.clear(within(dialog).getByLabelText(/^Link/));
+    await user.type(within(dialog).getByLabelText(/^Link/), 'https://www.twitch.tv/IndieFilmCo');
+    expect(within(dialog).getByText(/Twitch: plays here/)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Go live' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Grip truck walkthrough' }, W)).toBeInTheDocument();
+    expect(router.state.location.pathname).toMatch(/^\/live\//);
+    expect(await screen.findByTitle('Twitch video player', undefined, W)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'End session' }));
+    const end = await screen.findByRole('dialog', { name: 'End this session?' }, W);
+    await user.click(within(end).getByRole('button', { name: 'End session' }));
+    expect(await within(end).findByText(/The replay is in the Space’s library/, undefined, W)).toBeInTheDocument();
+  });
+
+  it('a meeting link gets a “Join live” button, and members who can’t host don’t see “Go live”', async () => {
+    const user = userEvent.setup();
+    renderAt('/spaces/crew-call', 'admin');
+    await user.click(await screen.findByRole('button', { name: 'Go live' }, W));
+    const dialog = await screen.findByRole('dialog', undefined, W);
+    await user.type(within(dialog).getByLabelText(/^Link/), 'https://meet.google.com/abc-defg-hij');
+    await user.type(within(dialog).getByLabelText('Title'), 'Crew sync');
+    await user.click(within(dialog).getByRole('button', { name: 'Go live' }));
+    const join = await screen.findByRole('link', { name: /Join live/ }, W);
+    expect(join).toHaveAttribute('href', 'https://meet.google.com/abc-defg-hij');
+  });
+
+  it('a member who isn’t a moderator sees Live in the Lounge but no “Go live”', async () => {
+    renderAt('/spaces/lounge', 'lab');
+    expect(await screen.findByRole('link', { name: 'Friday Q&A: budgets and permits' }, W)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Go live' })).not.toBeInTheDocument();
+  });
+});
+
+describe('the AI guide in Admin', () => {
+  it('the Super Admin switches it on, renames it, asks for a note, and reads the log', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    renderAt('/admin?tab=guide', 'admin');
+    expect(await screen.findByText(/Not connected yet: the Claude API/, undefined, W)).toBeInTheDocument();
+    await user.click(screen.getByRole('switch', { name: 'Guide on' }));
+    const name = screen.getByLabelText(/^Name/);
+    await user.clear(name);
+    await user.type(name, 'Reel Guide');
+    await user.click(screen.getByRole('button', { name: 'Save guide settings' }));
+    expect(await screen.findByText('The guide is on', undefined, W)).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('Member'), screen.getByRole('option', { name: /Theo Marsh/ }));
+    await user.type(screen.getByLabelText('What it’s about'), 'Thank him for the sound notes');
+    await user.click(screen.getByRole('button', { name: 'Ask the guide' }));
+    expect(await screen.findByText(/It’s in the guide’s queue/, undefined, W)).toBeInTheDocument();
+    const log = screen.getByRole('region', { name: 'Guide log' });
+    expect(await within(log).findByText('Note requested', undefined, W)).toBeInTheDocument();
+  });
+
+  it('the Live tab shows camera Live isn’t connected and keeps every replay by default', async () => {
+    renderAt('/admin?tab=live', 'admin');
+    expect(await screen.findByText(/Not connected yet: Live from the camera/, undefined, W)).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /Keep every replay/ })).toBeChecked();
+  });
+});
+
+describe('members’ side of the guide', () => {
+  it('Settings has a Community guide group with four switches, on by default', async () => {
+    const user = userEvent.setup();
+    renderAt('/settings', 'member');
+    const sw = await screen.findByRole('switch', { name: 'Let the guide email me' }, W);
+    expect(sw).toHaveAttribute('aria-checked', 'true');
+    for (const n of ['Let the guide mention me', 'Let the guide introduce me', 'Let the guide message me']) expect(screen.getByRole('switch', { name: n })).toBeInTheDocument();
+    await user.click(sw);
+    expect(await screen.findByText('Saved to your account.', undefined, W)).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'Let the guide email me' })).toHaveAttribute('aria-checked', 'false');
+  });
+
+  it('the unsubscribe link from a guide email confirms it', async () => {
+    renderAt('/unsubscribe?token=0123456789abcdef', 'visitor');
+    expect(await screen.findByRole('heading', { level: 1, name: 'You’re unsubscribed' }, W)).toBeInTheDocument();
+  });
+});

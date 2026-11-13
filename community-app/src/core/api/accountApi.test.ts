@@ -162,7 +162,7 @@ describe('Supabase: onboarding, settings and your data', () => {
 
   it('exports your data, and signs you out only after the database deleted the account', async () => {
     const { calls } = fakeClient({ rpc: { export_my_data: { data: { format: 'x', posts: [] } } } });
-    expect(await live.exportMyData(maya())).toEqual({ ok: true, value: { format: 'x', posts: [] } });
+    expect(await live.exportMyData(maya())).toEqual({ ok: true, value: { format: 'x', posts: [], guideLog: [] } });
     const refused = fakeClient({ rpc: { request_account_deletion: { error: dbError('Type your handle to confirm.') } } });
     expect(await live.deleteMyAccount(maya(), 'wrong')).toEqual({ ok: false, errors: ['Type your handle to confirm.'] });
     expect(refused.client.auth.signOut).not.toHaveBeenCalled();

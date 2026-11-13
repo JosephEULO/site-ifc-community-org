@@ -18,6 +18,7 @@ import { PostCard } from '../feed/PostCard';
 import { SharePrompt } from '../media/SharePrompt';
 import { JoinButton } from './JoinButton';
 import { DiscussionsPanel } from '../community/Discussions';
+import { SpaceLive } from '../live/SpaceLive';
 import { visibilityLabel, visibilityExplainer } from './SpacesPage';
 
 const allTabs = ['Activity', 'Discussions', 'About', 'Members', 'Events', 'Invites', 'Admin'] as const;
@@ -98,6 +99,7 @@ export function SpacePage() {
       <section role="tabpanel" id={panelId(current)} aria-labelledby={tabId(current)} className="flex flex-col gap-5">
         {current === 'Activity' && (
           <>
+            <SpaceLive spaceId={space.id} spaceName={space.name} />
             {canParticipate && <SharePrompt defaultAudience={space.id} label={`Share in ${space.name}…`} />}
             {!activityOn && <EmptyState title="Activity is paused">Posting in this Space is switched off for now. Nothing has been deleted.</EmptyState>}
             {activityOn && !canSeePosts && (

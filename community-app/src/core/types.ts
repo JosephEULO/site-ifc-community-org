@@ -243,7 +243,9 @@ export interface PostTag {
 /** Everything a notification can be about (milestone 3). Email notices come later. */
 export type NotificationKind = 'mention' | 'reply' | 'reaction' | 'report_outcome' | 'invite_accepted'
   // Milestone 9: these lead to a page inside the site (link) and may carry a short fixed word (detail).
-  | 'message' | 'application' | 'application_update' | 'join_request' | 'join_answer' | 'film_feedback' | 'film_review' | 'film_award';
+  | 'message' | 'application' | 'application_update' | 'join_request' | 'join_answer' | 'film_feedback' | 'film_review' | 'film_award'
+  // Milestone 9b: someone went live in one of your Spaces.
+  | 'live_now';
 
 export interface AppNotification {
   id: string;

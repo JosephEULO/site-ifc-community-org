@@ -17,6 +17,8 @@ export interface MemberSettings {
     spaceActivity: boolean;
     /** A new direct message (milestone 9). */
     messages: boolean;
+    /** Someone goes live in one of my Spaces (milestone 9b). */
+    live: boolean;
     /** Email summary of what you missed. */
     digest: 'daily' | 'weekly' | 'off';
   };
@@ -28,12 +30,20 @@ export interface MemberSettings {
     /** The green dot on your picture while you're here (milestone 8). */
     showOnline: boolean;
   };
+  /** What the AI Community Guide may do with me (milestone 9b). Each is on unless I switch it off. */
+  guide: {
+    mention: boolean;
+    introduce: boolean;
+    message: boolean;
+    email: boolean;
+  };
 }
 
 export const DEFAULT_SETTINGS: MemberSettings = {
   theme: 'dark',
-  notifications: { mentions: true, comments: true, events: true, spaceActivity: false, messages: true, digest: 'weekly' },
+  notifications: { mentions: true, comments: true, events: true, spaceActivity: false, messages: true, live: true, digest: 'weekly' },
   privacy: { profileVisibleTo: 'members', whoCanTag: 'everyone', whoCanMessage: 'shared', showLocation: true, showOnline: true },
+  guide: { mention: true, introduce: true, message: true, email: true },
 };
 
 /** Settings for people who aren't signed in (theme only). */
@@ -69,6 +79,7 @@ export function settingsFor(byMember: Record<string, MemberSettings>, memberKey:
     theme: saved.theme ?? DEFAULT_SETTINGS.theme,
     notifications: { ...DEFAULT_SETTINGS.notifications, ...saved.notifications },
     privacy: { ...DEFAULT_SETTINGS.privacy, ...saved.privacy },
+    guide: { ...DEFAULT_SETTINGS.guide, ...saved.guide },
   };
 }
 
@@ -84,7 +95,9 @@ export function settingsProblems(s: MemberSettings): string[] {
   const ok = (list: readonly string[], v: unknown) => typeof v === 'string' && list.includes(v);
   const n = s.notifications;
   const p = s.privacy;
-  const bools = [n.mentions, n.comments, n.events, n.spaceActivity, n.messages, p.showLocation, p.showOnline].every((b) => typeof b === 'boolean');
+  const g = s.guide ?? DEFAULT_SETTINGS.guide;
+  const bools = [n.mentions, n.comments, n.events, n.spaceActivity, n.messages, n.live ?? true, p.showLocation, p.showOnline, g.mention, g.introduce, g.message, g.email]
+    .every((b) => typeof b === 'boolean');
   return ok(SETTING_CHOICES.theme, s.theme) && ok(SETTING_CHOICES.digest, n.digest) && ok(SETTING_CHOICES.profileVisibleTo, p.profileVisibleTo)
     && ok(SETTING_CHOICES.audience, p.whoCanTag) && ok(SETTING_CHOICES.audience, p.whoCanMessage) && bools
     ? [] : ['Those settings can’t be saved.'];

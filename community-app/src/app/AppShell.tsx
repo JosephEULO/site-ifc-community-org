@@ -13,6 +13,7 @@ import { ThemeController, useTheme } from '@/core/settings/useTheme';
 import { ChatDock } from '@/features/support/ChatDock';
 import { OnlinePresence } from '@/features/community/OnlinePresence';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
+import { LiveNowBar } from '@/features/live/LiveParts';
 
 const SITE_NAME = 'Indie Film Collective';
 
@@ -164,6 +165,7 @@ export function AppShell() {
               animate={{ opacity: 1 }}
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             >
+              <LiveNowBar />
               <Suspense fallback={<PageLoading />}>
                 <Outlet />
               </Suspense>

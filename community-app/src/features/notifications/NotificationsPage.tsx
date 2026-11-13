@@ -12,7 +12,8 @@ const reactionWord = { applause: 'Applause', insight: 'Insightful', heart: 'Love
 
 /** One line saying what happened, in plain words. */
 export function notificationText(n: AppNotification): string {
-  const who = n.actor?.displayName ?? 'Someone';
+  // The AI guide's name always carries its tag (plan 2l).
+  const who = n.actor ? `${n.actor.displayName}${n.actor.isAi ? ' (AI)' : ''}` : 'Someone';
   const onWhat = n.commentId ? 'a comment' : 'a post';
   switch (n.kind) {
     case 'mention': return `${who} tagged you in ${onWhat}`;
@@ -30,6 +31,7 @@ export function notificationText(n: AppNotification): string {
     case 'film_feedback': return `${who} left feedback on your film`;
     case 'film_review': return n.detail === 'listed' ? 'Your film is now showing in the Screening room' : 'Moderators didn’t list your film in the Screening room this time';
     case 'film_award': return 'Your film won an award';
+    case 'live_now': return `${who} is live${n.space ? ` in ${n.space.name}` : ''}`;
     default: return 'Something new for you';
   }
 }

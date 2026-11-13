@@ -41,6 +41,10 @@ const SCREENS: [string, string][] = [
   ['/casting', 'member'], ['/casting/cc-marisol', 'member'], ['/casting/cc-marisol', 'lab'], ['/jobs', 'lab'], ['/jobs/job-gaffer', 'member'],
   ['/screening', 'member'], ['/screening', 'moderator'], ['/screening/film-late-shift', 'member'], ['/screening/film-pending', 'moderator'], ['/screening/film-late-shift', 'admin'],
   ['/rough-cuts', 'lab'], ['/rough-cuts/film-rough', 'lab'], ['/rough-cuts/film-rough', 'member'], ['/members/theo-marsh', 'member'],
+  // Milestone 9b: the AI guide and Live settings, a Live watch page (with and without Live's tier), the Lounge with Live,
+  // and the unsubscribe page from a guide email.
+  ['/admin?tab=guide', 'admin'], ['/admin?tab=live', 'admin'], ['/live/live-lounge', 'lab'], ['/live/live-lounge', 'applicant'],
+  ['/live/live-lounge', 'moderator'], ['/spaces/lounge', 'lab'], ['/unsubscribe?token=0123456789abcdef', 'visitor'],
 ];
 
 /** Screens checked again in the light theme. */
@@ -98,6 +102,17 @@ describe('accessibility (axe-core)', () => {
     })).toEqual([]);
     expect(await violations('/rough-cuts', 'lab', async (user) => {
       await user.click(await screen.findByRole('button', { name: 'Share a rough cut' }));
+      await screen.findByRole('dialog');
+    })).toEqual([]);
+  }, 30000);
+
+  it('the Go live and End session dialogs have no violations', async () => {
+    expect(await violations('/spaces/crew-call', 'admin', async (user) => {
+      await user.click(await screen.findByRole('button', { name: 'Go live' }));
+      await screen.findByRole('dialog');
+    })).toEqual([]);
+    expect(await violations('/live/live-lounge', 'moderator', async (user) => {
+      await user.click(await screen.findByRole('button', { name: 'End session' }));
       await screen.findByRole('dialog');
     })).toEqual([]);
   }, 30000);

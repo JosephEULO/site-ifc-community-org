@@ -7,14 +7,16 @@
  * iframe address. Direct files must be https and end in a known audio or video extension.
  */
 
-export type EmbedProvider = 'youtube' | 'vimeo' | 'soundcloud' | 'spotify' | 'bandcamp' | 'file';
+export type EmbedProvider = 'youtube' | 'vimeo' | 'soundcloud' | 'spotify' | 'bandcamp' | 'file'
+  // Live sessions only (milestone 9b): players from Facebook, Twitch and StreamYard, and join links for meetings.
+  | 'facebook' | 'twitch' | 'streamyard' | 'zoom' | 'riverside' | 'meet';
 
 export interface EmbedInfo {
   provider: EmbedProvider;
   /** What it plays, for labels: "video" or "audio". */
   media: 'video' | 'audio';
   /** How it is shown: an iframe player, a native player, or a link card (no embeddable id). */
-  player: 'iframe' | 'video' | 'audio' | 'link';
+  player: 'iframe' | 'video' | 'audio' | 'link' | 'join';
   /** Player address (iframe src or media file src). Absent for link cards. */
   src?: string;
   /** Fixed player height in px for audio iframes; video iframes keep 16:9. */
@@ -29,6 +31,7 @@ export interface EmbedInfo {
 
 const SITE: Record<EmbedProvider, string> = {
   youtube: 'YouTube', vimeo: 'Vimeo', soundcloud: 'SoundCloud', spotify: 'Spotify', bandcamp: 'Bandcamp', file: 'Media file',
+  facebook: 'Facebook', twitch: 'Twitch', streamyard: 'StreamYard', zoom: 'Zoom', riverside: 'Riverside', meet: 'Google Meet',
 };
 
 const VIDEO_EXT = /\.(mp4|webm|mov|m4v)$/i;
@@ -128,3 +131,79 @@ export function embedFromUrl(raw: string): EmbedInfo | null {
 }
 
 export const SUPPORTED_EMBED_SITES = 'YouTube, Vimeo, SoundCloud, Spotify, Bandcamp, or a direct link to an MP4, WebM, MP3, WAV, M4A or OGG file';
+
+// Live sessions (milestone 9b) ----------------------------------------------------------------------------------------
+// The same rule as posts: the player address is rebuilt from the stream's id on a fixed list of hosts, never taken from
+// the pasted link. Facebook, Twitch and StreamYard are on the list for Live only; Zoom, Riverside and Google Meet become
+// a "Join live" button. The database checks links the same way (private.live_link in 20261113140000_ai_guide_live.sql).
+
+function facebookLive(url: URL): EmbedInfo | null {
+  const host = url.hostname.replace(/^(www\.|m\.|web\.)/, '');
+  if (host !== 'facebook.com') return null;
+  let href: string | null = null;
+  const videos = /^\/([A-Za-z0-9.]{1,80})\/videos\/(?:[^/]+\/)?(\d{5,25})\/?$/.exec(url.pathname);
+  if (videos) href = `https://www.facebook.com/${videos[1]}/videos/${videos[2]}/`;
+  else if (/^\/watch\/(?:live\/)?$/.test(url.pathname) && /^\d{5,25}$/.test(url.searchParams.get('v') ?? '')) href = `https://www.facebook.com/watch/?v=${url.searchParams.get('v')}`;
+  if (!href) return null;
+  return { provider: 'facebook', media: 'video', player: 'iframe', src: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(href)}&show_text=false`, href, site: SITE.facebook };
+}
+
+function twitchLive(url: URL, parent: string): EmbedInfo | null {
+  const host = url.hostname.replace(/^(www\.|m\.)/, '');
+  if (host !== 'twitch.tv') return null;
+  const p = encodeURIComponent(parent || 'localhost');
+  const video = /^\/videos\/(\d{5,15})\/?$/.exec(url.pathname);
+  if (video) return { provider: 'twitch', media: 'video', player: 'iframe', src: `https://player.twitch.tv/?video=v${video[1]}&parent=${p}&autoplay=false`, href: `https://www.twitch.tv/videos/${video[1]}`, site: SITE.twitch };
+  const channel = /^\/([A-Za-z0-9_]{4,25})\/?$/.exec(url.pathname)?.[1]?.toLowerCase();
+  if (!channel || ['videos', 'directory', 'settings', 'search', 'login', 'signup'].includes(channel)) return null;
+  return { provider: 'twitch', media: 'video', player: 'iframe', src: `https://player.twitch.tv/?channel=${channel}&parent=${p}&autoplay=false`, href: `https://www.twitch.tv/${channel}`, site: SITE.twitch };
+}
+
+function streamyardLive(url: URL): EmbedInfo | null {
+  if (url.hostname.replace(/^www\./, '') !== 'streamyard.com') return null;
+  const id = /^\/(?:watch\/)?([A-Za-z0-9]{8,20})\/?$/.exec(url.pathname)?.[1];
+  if (!id) return null;
+  return { provider: 'streamyard', media: 'video', player: 'iframe', src: `https://streamyard.com/watch/${id}?embed=true`, href: `https://streamyard.com/watch/${id}`, site: SITE.streamyard };
+}
+
+function vimeoEvent(url: URL): EmbedInfo | null {
+  if (url.hostname.replace(/^www\./, '') !== 'vimeo.com') return null;
+  const id = /^\/event\/(\d{4,12})\/?$/.exec(url.pathname)?.[1];
+  if (!id) return null;
+  return { provider: 'vimeo', media: 'video', player: 'iframe', src: `https://vimeo.com/event/${id}/embed`, href: `https://vimeo.com/event/${id}`, site: SITE.vimeo };
+}
+
+function joinLink(url: URL): EmbedInfo | null {
+  if (url.protocol !== 'https:') return null;
+  const zoom = /^([a-z0-9-]{1,40}\.)?zoom\.us$/i.exec(url.hostname);
+  if (zoom) {
+    const id = /^\/(?:j|w|my)\/(\d{9,11})\/?$/.exec(url.pathname)?.[1];
+    if (!id) return null;
+    const pwd = url.searchParams.get('pwd');
+    const href = `https://${(zoom[1] ?? '').toLowerCase()}zoom.us/j/${id}${pwd && /^[A-Za-z0-9._-]{1,80}$/.test(pwd) ? `?pwd=${pwd}` : ''}`;
+    return { provider: 'zoom', media: 'video', player: 'join', href, site: SITE.zoom };
+  }
+  if (url.hostname === 'meet.google.com') {
+    const code = /^\/([a-z]{3}-[a-z]{4}-[a-z]{3})\/?$/i.exec(url.pathname)?.[1];
+    return code ? { provider: 'meet', media: 'video', player: 'join', href: `https://meet.google.com/${code.toLowerCase()}`, site: SITE.meet } : null;
+  }
+  const river = /^(?:www\.)?riverside\.(fm|com)$/.exec(url.hostname);
+  if (river) {
+    const slug = /^\/studio\/([A-Za-z0-9-]{3,80})\/?$/.exec(url.pathname)?.[1];
+    if (!slug) return null;
+    const t = url.searchParams.get('t');
+    return { provider: 'riverside', media: 'video', player: 'join', href: `https://riverside.${river[1]}/studio/${slug}${t && /^[A-Za-z0-9]{6,60}$/.test(t) ? `?t=${t}` : ''}`, site: SITE.riverside };
+  }
+  return null;
+}
+
+/** A Live session's player or "Join live" link, or null when the link isn't on the list. parent: this site's host (Twitch needs it). */
+export function liveEmbedFromUrl(raw: string, parent = typeof window !== 'undefined' ? window.location.hostname : ''): EmbedInfo | null {
+  const url = parseUrl(raw);
+  if (!url) return null;
+  const yt = youtube(url);
+  if (yt) return yt;
+  return vimeoEvent(url) ?? vimeo(url) ?? facebookLive(url) ?? twitchLive(url, parent) ?? streamyardLive(url) ?? joinLink(url);
+}
+
+export const SUPPORTED_LIVE_SITES = 'YouTube, Facebook, Twitch, Vimeo or StreamYard (a player), or Zoom, Riverside or Google Meet (a “Join live” button)';

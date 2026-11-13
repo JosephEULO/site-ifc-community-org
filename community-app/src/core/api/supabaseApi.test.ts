@@ -77,7 +77,7 @@ describe('profile pages and the signed-in viewer on Supabase', () => {
     const chain = { select: (s: string) => { select = s; return chain; }, order: () => chain, limit: () => chain, eq: () => chain, returns: async () => ({ data: [], error: null }) };
     setSupabaseClient({ from: () => chain } as unknown as SupabaseClient);
     await (await import('./supabaseApi')).getFeed(mock.buildViewer(null));
-    expect(select).toContain('author:profiles!posts_author_id_fkey(id, handle, display_name, avatar, platform_role, profile_roles(*))');
+    expect(select).toContain('author:profiles!posts_author_id_fkey(id, handle, display_name, avatar, platform_role, is_ai, profile_roles(*))');
   });
 
   it('is a visitor when signed out or deleted, and reads Lab membership from the Spaces', async () => {

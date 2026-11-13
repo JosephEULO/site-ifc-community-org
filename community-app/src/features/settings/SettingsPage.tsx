@@ -113,6 +113,7 @@ function NotificationsSection({ settings, save }: { settings: MemberSettings; sa
       <Row label="Events and workshops" hint="Reminders for events you RSVP to."><Switch label="Events and workshops" checked={n.events} onChange={set('events')} /></Row>
       <Row label="New posts in my Spaces"><Switch label="New posts in my Spaces" checked={n.spaceActivity} onChange={set('spaceActivity')} /></Row>
       <Row label="New messages"><Switch label="New messages" checked={n.messages} onChange={set('messages')} /></Row>
+      <Row label="Live sessions in my Spaces" hint="When someone goes live in a Space you belong to."><Switch label="Live sessions in my Spaces" checked={n.live} onChange={set('live')} /></Row>
       <Row label="Lab application updates" hint="Always on, so you never miss a decision."><Switch label="Lab application updates" checked disabled onChange={() => {}} /></Row>
       <Row label="Email summary">
         <label htmlFor={digestId} className="sr-only">Email summary</label>
@@ -154,6 +155,20 @@ function PrivacySection({ settings, save }: { settings: MemberSettings; save: (p
       <Row label="Blocked members" hint="Blocked members can’t message you, and you can’t message them."><BlockedMembers /></Row>
       <Row label="Show my location on my profile"><Switch label="Show my location on my profile" checked={p.showLocation} onChange={(v) => setP('showLocation', v)} /></Row>
       <Row label="Show when I'm online"><Switch label="Show when I'm online" checked={p.showOnline} onChange={(v) => setP('showOnline', v)} /></Row>
+    </Section>
+  );
+}
+
+/** What the AI Community Guide may do with you (milestone 9b). "Who can tag me" and "Who can message me" apply too. */
+function CommunityGuideSection({ settings, save }: { settings: MemberSettings; save: (patch: (s: MemberSettings) => MemberSettings) => void }) {
+  const g = settings.guide;
+  const set = (key: keyof MemberSettings['guide']) => (v: boolean) => save((s) => ({ ...s, guide: { ...s.guide, [key]: v } }));
+  return (
+    <Section anchor="community-guide" title="Community guide" description="The Collective’s guide is an AI, always marked “AI”. It never sees your email address, payments or private messages, and it can’t change anything on your account.">
+      <Row label="Let the guide mention me" hint="In welcome posts, nudges on questions and celebrations. “Who can tag me” still applies."><Switch label="Let the guide mention me" checked={g.mention} onChange={set('mention')} /></Row>
+      <Row label="Let the guide introduce me" hint="To members who share a role or the city you show."><Switch label="Let the guide introduce me" checked={g.introduce} onChange={set('introduce')} /></Row>
+      <Row label="Let the guide message me" hint="At most one message a week. “Who can message me” still applies."><Switch label="Let the guide message me" checked={g.message} onChange={set('message')} /></Row>
+      <Row label="Let the guide email me" hint="A welcome, and a check-in if you’ve been away. At most one a week."><Switch label="Let the guide email me" checked={g.email} onChange={set('email')} /></Row>
     </Section>
   );
 }
@@ -208,6 +223,7 @@ function MemberSettingsView({ member, loaded, onDeleted }: { member: Member; loa
       <HandleSection key={member.id} memberId={member.id} handle={member.handle} changedAt={member.handleChangedAt} />
       <NotificationsSection settings={settings} save={save} />
       <PrivacySection settings={settings} save={save} />
+      <CommunityGuideSection settings={settings} save={save} />
       <SignInSection />
       <DataSection member={member} onDeleted={onDeleted} />
     </>

@@ -44,6 +44,8 @@ const JobPage = lazy(() => import('@/features/collab/JobsPage').then((m) => ({ d
 const FilmsPage = lazy(() => import('@/features/collab/FilmsPage').then((m) => ({ default: m.FilmsPage })));
 const FilmPage = lazy(() => import('@/features/collab/FilmsPage').then((m) => ({ default: m.FilmPage })));
 const AcceptInvitePage = lazy(() => import('@/features/account/AcceptInvitePage').then((m) => ({ default: m.AcceptInvitePage })));
+const LivePage = lazy(() => import('@/features/live/LivePage').then((m) => ({ default: m.LivePage })));
+const UnsubscribePage = lazy(() => import('@/features/live/UnsubscribePage').then((m) => ({ default: m.UnsubscribePage })));
 const AdminPage = lazy(() => import('@/features/admin/AdminPage').then((m) => ({ default: m.AdminPage })));
 
 export const routes: RouteObject[] = [
@@ -96,6 +98,8 @@ export const routes: RouteObject[] = [
       { path: 'help', element: <HelpPage /> },
       { path: 'support', element: <SupportTeamPage /> },
       { path: 'accept-invite', element: <AcceptInvitePage /> },
+      { path: 'live/:id', element: <ModuleGate id="live" label="Live"><LivePage /></ModuleGate> },
+      { path: 'unsubscribe', element: <UnsubscribePage /> },
       { path: '*', element: <NotFound /> },
     ],
   },

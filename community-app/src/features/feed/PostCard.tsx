@@ -11,7 +11,7 @@ import { TrashConfirm } from '@/features/admin/MoveToTrash';
 import { timeAgo } from '@/core/format';
 import { MAX_COMMENT_CHARS, MAX_POST_CHARS } from '@/core/profile/postSchema';
 import type { Comment, Post, ReactionKey } from '@/core/types';
-import { Avatar, Button, Card, Icon, MockBadge, RoleLine } from '@/design-system';
+import { AiBadge, Avatar, Button, Card, Icon, MockBadge, RoleLine } from '@/design-system';
 import { PostMediaView } from './PostMedia';
 import { DeleteVideoDialog, ReplaceVideoDialog } from './VideoDialogs';
 import { RichText, RichTextField } from '@/features/richtext';
@@ -176,7 +176,7 @@ export function PostCard({ item, spaceSlug, openComments = false }: { item: Feed
       <header className="flex items-start gap-3">
         <Link to={`/members/${author.handle}`} aria-hidden="true" tabIndex={-1} className="shrink-0 rounded-full"><Avatar member={author} /></Link>
         <div className="min-w-0 flex-1">
-          <Link to={`/members/${author.handle}`} className="font-medium hover:underline">{author.displayName}</Link>
+          <Link to={`/members/${author.handle}`} className="font-medium hover:underline">{author.displayName}</Link>{author.isAi && <AiBadge />}
           <RoleLine roles={author.roles} size="sm" spaceSlug={spaceSlug} />
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
             <time dateTime={post.createdAt}>{timeAgo(post.createdAt)}</time>
@@ -253,7 +253,7 @@ export function PostCard({ item, spaceSlug, openComments = false }: { item: Feed
                     {who && <Avatar member={who} size="sm" />}
                     <div className={clsx('min-w-0 bg-surface-2 px-4 py-2.5 text-sm', editing === c.id && 'flex-1', c.hiddenAt && 'opacity-70')}>
                       <p className="flex items-baseline gap-1 font-medium">
-                        <span>{who ? <Link to={`/members/${who.handle}`} className="hover:underline">{who.displayName}</Link> : 'Member'} <span className="ml-1 text-xs font-normal text-muted">{timeAgo(c.createdAt)}</span></span>
+                        <span>{who ? <><Link to={`/members/${who.handle}`} className="hover:underline">{who.displayName}</Link>{who.isAi && <AiBadge />}</> : 'Member'} <span className="ml-1 text-xs font-normal text-muted">{timeAgo(c.createdAt)}</span></span>
                         {editing !== c.id && (
                           <span className="ml-auto pl-2 font-normal">
                             <WritingMenu label={`Options for ${who?.displayName ?? 'this member'}'s comment`} items={[

@@ -9,7 +9,7 @@ import {
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { timeAgo } from '@/core/format';
-import { Avatar, Button, ButtonLink, Card, EmptyState, MockBadge, PageHeader, Skeleton } from '@/design-system';
+import { AiBadge, Avatar, Button, ButtonLink, Card, EmptyState, MockBadge, PageHeader, Skeleton } from '@/design-system';
 import { Errors, inputClass } from '../admin/AdminDialog';
 import { useAdminMutation } from '../admin/useAdminMutation';
 import { RichText } from '../richtext/RichText';
@@ -34,7 +34,7 @@ export function ConversationList({ current, onOpen, archived = false, compact = 
             <Avatar member={c.member} size="sm" />
             <span className="min-w-0 flex-1">
               <span className="flex items-baseline justify-between gap-2">
-                <span className={clsx('truncate', c.unread ? 'font-semibold' : 'font-medium')}>{c.member.displayName}</span>
+                <span className={clsx('truncate', c.unread ? 'font-semibold' : 'font-medium')}>{c.member.displayName}{c.member.isAi && <AiBadge />}</span>
                 <span className="shrink-0 text-[11px] text-muted">{timeAgo(c.lastMessageAt)}</span>
               </span>
               <span className={clsx('block truncate text-xs', c.unread ? 'text-text' : 'text-muted')}>{c.lastFromMe ? 'You: ' : ''}{c.lastBody ?? ''}</span>
@@ -74,7 +74,7 @@ export function ConversationView({ id, compact = false, onBack }: { id: string; 
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center gap-3 border-b border-line px-4 py-3">
         {onBack && <button type="button" onClick={onBack} className="text-sm text-muted hover:text-tungsten" aria-label="Back to your conversations">←</button>}
-        <Link to={`/members/${c.member.handle}`} className="flex min-w-0 flex-1 items-center gap-2 hover:text-tungsten"><Avatar member={c.member} size="sm" /><span className="truncate font-medium">{c.member.displayName}</span></Link>
+        <Link to={`/members/${c.member.handle}`} className="flex min-w-0 flex-1 items-center gap-2 hover:text-tungsten"><Avatar member={c.member} size="sm" /><span className="truncate font-medium">{c.member.displayName}</span>{c.member.isAi && <AiBadge />}</Link>
         {!compact && (
           <div className="flex shrink-0 gap-1">
             <Button type="button" variant="ghost" className="px-2 py-1 text-xs" onClick={() => archive.run(!c.archived)}>{c.archived ? 'Unarchive' : 'Archive'}</Button>

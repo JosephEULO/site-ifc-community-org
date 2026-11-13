@@ -25,6 +25,7 @@ export const COMMUNITY_MODULES = [
   { id: 'jobs', label: 'Job board', description: 'Paid gigs and crew calls. Every job states its rate; Filmmaker tier and up post them.' },
   { id: 'rough_cuts', label: 'Rough Cuts', description: 'Works in progress shared for feedback by embedded link. Filmmaker tier and up share them.' },
   { id: 'screening', label: 'Screening room', description: 'Finished films by embedded link, listed by a moderator, with feedback, votes and awards.' },
+  { id: 'live', label: 'Live', description: 'Live sessions in Spaces: a pasted stream link or a join link, with a chat and questions. The Super Admin, community moderators and a Space’s moderators go live.' },
 ] as const;
 export type CommunityModuleId = (typeof COMMUNITY_MODULES)[number]['id'];
 

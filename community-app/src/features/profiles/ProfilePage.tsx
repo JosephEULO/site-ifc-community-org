@@ -12,7 +12,7 @@ import { useRefreshAfterPicture } from '../media/usePictureSaver';
 import { useViewer } from '@/core/auth/useViewer';
 import { getCategory, profileCategory, rankedRoleLabels } from '@/core/taxonomy';
 import { AmbassadorBadge } from '@/features/billing/AmbassadorBadge';
-import { Avatar, ButtonLink, Card, EmptyState, panelId, Pill, Reveal, Skeleton, RoleLine, Still, tabId, TabList } from '@/design-system';
+import { AiBadge, Avatar, ButtonLink, Card, EmptyState, panelId, Pill, Reveal, Skeleton, RoleLine, Still, tabId, TabList } from '@/design-system';
 import { PortfolioView } from './portfolio/PortfolioView';
 import { PostCard } from '../feed/PostCard';
 import { MessageButton } from '../collab/MessageButton';
@@ -63,7 +63,7 @@ export function ProfilePage() {
             {category && (
               <p className="text-xs font-medium uppercase tracking-[0.2em]" style={{ color: `var(${category.accentVar})` }}>{category.label}</p>
             )}
-            <h1 className="font-display text-3xl sm:text-4xl">{member.displayName}</h1>
+            <h1 className="font-display text-3xl sm:text-4xl">{member.displayName}{member.isAi && <AiBadge className="text-xs" />}</h1>
             <RoleLine roles={member.roles} size="md" className="mt-1" />
             <p className="mt-1 text-sm text-muted">
               {[member.pronouns, member.location, `Member since ${member.joinedYear}`].filter(Boolean).join(' · ')}

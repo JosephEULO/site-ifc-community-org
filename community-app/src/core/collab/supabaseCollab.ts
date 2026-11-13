@@ -8,6 +8,7 @@ import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
 import { supabase } from '../api/supabaseClient';
 import { pictureSrc } from '../api/supabaseApi';
+import { GUIDE_PROFILE_ID } from '../guide/types';
 import type * as Mock from './mockCollab';
 import { applicationProblems, castingProblems, filmProblems, jobProblems } from './mockCollab';
 import type { Application, CastingCall, ChatReportItem, Conversation, Film, FilmFeedback, Job, JoinRequest, LoungeMessage, MemberCard, TeamMember } from './types';
@@ -24,12 +25,14 @@ async function rpc<T>(name: string, args?: Record<string, unknown>): Promise<Wri
 }
 const done = (r: WriteResult<unknown>): WriteResult<true> => (r.ok ? { ok: true, value: true } : r);
 
-interface CardRow { id: string; handle: string; display_name?: string; displayName?: string; avatar: { url?: string; path?: string } | null }
+interface CardRow { id: string; handle: string; display_name?: string; displayName?: string; avatar: { url?: string; path?: string } | null; is_ai?: boolean }
 const CARD = 'id, handle, display_name, avatar';
 const toCard = (r: CardRow | null | undefined): MemberCard | null => {
   if (!r) return null;
   const name = r.display_name ?? r.displayName ?? '';
-  return { id: r.id, handle: r.handle, displayName: name, avatar: { from: '#2a2118', to: '#0b0b0d', alt: name, src: pictureSrc(r.avatar) } };
+  // The community guide's conversations come from my_conversations(), which doesn't carry is_ai: its id is fixed.
+  const isAi = r.is_ai ?? r.id === GUIDE_PROFILE_ID;
+  return { id: r.id, handle: r.handle, displayName: name, avatar: { from: '#2a2118', to: '#0b0b0d', alt: name, src: pictureSrc(r.avatar) }, ...(isAi ? { isAi: true } : {}) };
 };
 const DELETED: MemberCard = { id: '', handle: '', displayName: 'Deleted member', avatar: { from: '#2a2118', to: '#0b0b0d', alt: '' } };
 

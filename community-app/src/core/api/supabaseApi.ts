@@ -174,7 +174,7 @@ const fail = <T>(error: PostgrestError | null | string): WriteResult<T> =>
 
 // Authors come as cards (name, handle, picture, roles): all a post shows, and all a signed-out
 // visitor may read of a members-only profile (20261112100800_profile_visibility.sql).
-const AUTHOR_CARD = 'id, handle, display_name, avatar, platform_role, profile_roles(*)';
+const AUTHOR_CARD = 'id, handle, display_name, avatar, platform_role, is_ai, profile_roles(*)';
 const SPACE_SELECT = '*, space_moderators(profile_id), space_modules(module_id, enabled)';
 const POST_SELECT = `*, author:profiles!posts_author_id_fkey(${AUTHOR_CARD}), space:spaces(${SPACE_SELECT}), comments(*, author:profiles!comments_author_id_fkey(${AUTHOR_CARD})), reactions(profile_id, kind), mentions(profile_id, comment_id, removed_at, profile:profiles!mentions_profile_id_fkey(handle))`;
 
@@ -510,13 +510,15 @@ export interface SettingsRow {
   theme: MemberSettings['theme']; notify_mentions: boolean; notify_comments: boolean; notify_events: boolean; notify_space_activity: boolean;
   email_digest: MemberSettings['notifications']['digest']; profile_visible_to: MemberSettings['privacy']['profileVisibleTo'];
   who_can_tag: MemberSettings['privacy']['whoCanTag']; who_can_message: MemberSettings['privacy']['whoCanMessage']; show_location: boolean; show_online?: boolean; notify_messages?: boolean;
+  notify_live?: boolean; guide_mention?: boolean; guide_introduce?: boolean; guide_message?: boolean; guide_email?: boolean;
 }
 
 export function toSettings(r: SettingsRow): MemberSettings {
   return {
     theme: r.theme,
-    notifications: { mentions: r.notify_mentions, comments: r.notify_comments, events: r.notify_events, spaceActivity: r.notify_space_activity, messages: r.notify_messages ?? true, digest: r.email_digest },
+    notifications: { mentions: r.notify_mentions, comments: r.notify_comments, events: r.notify_events, spaceActivity: r.notify_space_activity, messages: r.notify_messages ?? true, live: r.notify_live ?? true, digest: r.email_digest },
     privacy: { profileVisibleTo: r.profile_visible_to, whoCanTag: r.who_can_tag, whoCanMessage: r.who_can_message, showLocation: r.show_location, showOnline: r.show_online ?? true },
+    guide: { mention: r.guide_mention ?? true, introduce: r.guide_introduce ?? true, message: r.guide_message ?? true, email: r.guide_email ?? true },
   };
 }
 
@@ -525,6 +527,7 @@ export function toSettingsRow(s: MemberSettings): SettingsRow {
     theme: s.theme, notify_mentions: s.notifications.mentions, notify_comments: s.notifications.comments, notify_events: s.notifications.events,
     notify_space_activity: s.notifications.spaceActivity, email_digest: s.notifications.digest, profile_visible_to: s.privacy.profileVisibleTo,
     who_can_tag: s.privacy.whoCanTag, who_can_message: s.privacy.whoCanMessage, show_location: s.privacy.showLocation, show_online: s.privacy.showOnline, notify_messages: s.notifications.messages,
+    notify_live: s.notifications.live, guide_mention: s.guide.mention, guide_introduce: s.guide.introduce, guide_message: s.guide.message, guide_email: s.guide.email,
   };
 }
 
@@ -549,7 +552,10 @@ export const saveMySettings: typeof Mock.saveMySettings = async (_claimed, setti
 
 export const exportMyData: typeof Mock.exportMyData = async () => {
   const { data, error } = await supabase().rpc('export_my_data');
-  return error || !data ? fail(error) : { ok: true, value: data as Record<string, unknown> };
+  if (error || !data) return fail(error);
+  // The guide log lines about you (milestone 9b): what the AI guide or support helper wrote to or about you.
+  const { data: guideLog } = await supabase().rpc('my_guide_log');
+  return { ok: true, value: { ...(data as Record<string, unknown>), guideLog: Array.isArray(guideLog) ? guideLog : [] } };
 };
 
 /** Deletes the signed-in account (see request_account_deletion() for what goes and what stays), then signs out. */

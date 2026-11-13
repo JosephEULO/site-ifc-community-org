@@ -8,9 +8,9 @@ import { Icon } from '@/design-system';
  * rebuilds the address from a recognised id on a fixed host; nothing autoplays, and every
  * player has a plain link underneath in case the site can't load inside this page.
  */
-export function MediaEmbed({ url, className }: { url: string; className?: string }) {
-  const info = embedFromUrl(url);
-  if (!info) return null;
+export function MediaEmbed({ url, info: given, className }: { url?: string; info?: EmbedInfo | null; className?: string }) {
+  const info = given ?? (url ? embedFromUrl(url) : null);
+  if (!info || info.player === 'join') return null;
   return (
     <figure className={clsx('my-4 overflow-hidden border border-line bg-surface-2', className)}>
       <Player info={info} />

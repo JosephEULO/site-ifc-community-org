@@ -16,7 +16,7 @@ export type AccessRule =
 export type ModuleAccess = 'full' | 'view' | 'locked';
 
 /** Modules the tier setting applies to. (Lab applications are approval-only, so not listed.) */
-export const TIERED_MODULES = ['members', 'events', 'projects', 'talent', 'messages', 'jobs', 'rough_cuts', 'screening'] as const;
+export const TIERED_MODULES = ['members', 'events', 'projects', 'talent', 'messages', 'jobs', 'rough_cuts', 'screening', 'live'] as const;
 export type TieredModuleId = (typeof TIERED_MODULES)[number];
 
 export const DEFAULT_ACCESS: Record<TieredModuleId, AccessRule> = {
@@ -28,6 +28,8 @@ export const DEFAULT_ACCESS: Record<TieredModuleId, AccessRule> = {
   jobs: { kind: 'min', tier: 'community', below: 'locked' },
   rough_cuts: { kind: 'min', tier: 'community', below: 'locked' },
   screening: { kind: 'min', tier: 'community', below: 'locked' },
+  // Plan section 2i: Aspiring Storyteller and up watch Live (milestone 9b).
+  live: { kind: 'min', tier: 'storyteller', below: 'locked' },
 };
 
 /**
