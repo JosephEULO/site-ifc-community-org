@@ -9,7 +9,7 @@ import * as live from './supabaseLive';
 import { type CameraAdapter, demoCameraAdapter, passCameraAdapter } from './camera';
 
 export * from './types';
-export { CAMERA_NOT_CONNECTED, type CameraAdapter } from './camera';
+export { AGORA_PLAYER_MISSING, CAMERA_NOT_CONNECTED, recordCamera, uploadReplay, whepPlay, whipPublish, type CameraAdapter, type CameraCredentials } from './camera';
 
 const api = (BACKEND === 'supabase' ? live : mock) as unknown as typeof mock;
 
@@ -20,6 +20,7 @@ export const liveAccess = api.liveAccess;
 export const liveNow = api.liveNow;
 export const spaceSessions = api.spaceSessions;
 export const getSession = api.getSession;
+export const liveReplay = api.liveReplay;
 export const startSession = api.startSession;
 export const endSession = api.endSession;
 export const listLiveMessages = api.listLiveMessages;
@@ -32,8 +33,8 @@ export const resetDemoLive = api.resetDemoLive;
 /** The camera side: the demo adapter in the preview, the live-pass function on the real site. */
 export function cameraAdapter(): CameraAdapter {
   if (BACKEND !== 'supabase') return demoCameraAdapter;
-  return passCameraAdapter(async (sessionId) => {
-    const { data, error } = await supabase().functions.invoke('live-pass', { body: { sessionId } });
+  return passCameraAdapter(async (body) => {
+    const { data, error } = await supabase().functions.invoke('live-pass', { body });
     if (error) {
       const ctx = (error as { context?: Response }).context;
       const body = ctx ? await ctx.json().catch(() => ({})) : {};

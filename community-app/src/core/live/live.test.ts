@@ -41,14 +41,26 @@ describe('Live rules (demo, as the database)', () => {
     expect((await postLiveMessage(buildViewer('m-theo'), 'live-lounge', 'chat', 'hi')).ok).toBe(false);
   });
 
-  it('camera Live waits for a provider; replays default to kept; the ceiling refuses settings out of range', async () => {
+  it('camera Live waits until it is switched on; replays default to kept; the ceiling refuses settings out of range', async () => {
     const admin = buildViewer('m-joseph');
     const cam = await startSession(admin, { spaceId: 'space-crew', kind: 'camera', link: '', title: 'From my camera', description: '' });
     expect(cam).toEqual({ ok: false, errors: ['Live from the camera isn’t connected yet.'] });
+    expect(await liveAccess(admin, 'space-crew')).toMatchObject({ cameraConnected: false, cameraProvider: 'cloudflare_stream' });
     expect((await saveLiveSettings(admin, { warnAtPercent: 0 })).ok).toBe(false);
     expect((await saveLiveSettings(buildViewer('m-sam'), { monthlyMinuteCeiling: 5 })).ok).toBe(false);
     const ended = await endSession(buildViewer('m-sam'), 'live-lounge');
     expect(ended.ok && ended.value).toBeTruthy();
+  });
+
+  it('the Super Admin can switch camera Live to Agora and on; nothing but the two providers is accepted', async () => {
+    const admin = buildViewer('m-joseph');
+    expect((await saveLiveSettings(admin, { cameraProvider: 'zoom' as never })).ok).toBe(false);
+    expect((await saveLiveSettings(buildViewer('m-sam'), { cameraOn: true })).ok).toBe(false);
+    const saved = await saveLiveSettings(admin, { cameraProvider: 'agora', cameraOn: true });
+    expect(saved.ok && saved.value.settings).toMatchObject({ cameraProvider: 'agora', cameraOn: true });
+    const cam = await startSession(admin, { spaceId: 'space-crew', kind: 'camera', link: '', title: 'From my camera', description: '' });
+    expect(cam.ok).toBe(true);
+    if (cam.ok) expect(await getSession(admin, cam.value)).toMatchObject({ kind: 'camera', provider: 'agora' });
   });
 });
 

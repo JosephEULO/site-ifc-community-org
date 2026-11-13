@@ -8,7 +8,7 @@ export interface LiveSession {
   space: { id: string; name: string; slug: string };
   host: MemberCard | null;
   kind: LiveKind;
-  /** youtube, vimeo, facebook, twitch, streamyard; zoom, riverside, meet; a camera provider once one is chosen. */
+  /** youtube, vimeo, facebook, twitch, streamyard; zoom, riverside, meet; cloudflare_stream or agora for the camera. */
   provider: string | null;
   title: string;
   description: string;
@@ -28,17 +28,26 @@ export interface LiveAccess {
   watch: boolean;
   goLive: boolean;
   goLiveCamera: boolean;
+  /** Camera Live is switched on (the Super Admin does that once the provider's server secrets are set). */
   cameraConnected: boolean;
+  cameraProvider: CameraProvider;
   cameraMinutesLeft: number;
 }
 
 export interface NewLiveSession { spaceId: string; kind: 'link' | 'camera'; link: string; title: string; description: string }
 
 export type CameraHosts = 'same_as_embedded' | 'moderators' | 'super_admin';
+/** Cloudflare Stream Live is the default; Agora is the alternative the Super Admin can switch to (Joey, 2026-11-13). */
+export type CameraProvider = 'cloudflare_stream' | 'agora';
+export const CAMERA_PROVIDER_LABELS: Record<CameraProvider, string> = {
+  cloudflare_stream: 'Cloudflare Stream Live (default)',
+  agora: 'Agora',
+};
 export interface LiveSettings {
   cameraHosts: CameraHosts;
-  /** Not chosen yet (Cloudflare Stream or Agora). */
-  cameraProvider: string | null;
+  cameraProvider: CameraProvider;
+  /** Off until the Super Admin switches it on, after the provider's server secrets are set. */
+  cameraOn: boolean;
   monthlyMinuteCeiling: number;
   warnAtPercent: number;
   /** Null: keep every replay; nothing is deleted on its own. */
@@ -46,7 +55,7 @@ export interface LiveSettings {
 }
 export interface LiveUsage { settings: LiveSettings; minutesThisMonth: number; nearLimit: boolean; atLimit: boolean }
 
-export const DEFAULT_LIVE_SETTINGS: LiveSettings = { cameraHosts: 'same_as_embedded', cameraProvider: null, monthlyMinuteCeiling: 10000, warnAtPercent: 80, replayRetentionDays: null };
+export const DEFAULT_LIVE_SETTINGS: LiveSettings = { cameraHosts: 'same_as_embedded', cameraProvider: 'cloudflare_stream', cameraOn: false, monthlyMinuteCeiling: 10000, warnAtPercent: 80, replayRetentionDays: null };
 
 export const CAMERA_HOST_LABELS: Record<CameraHosts, string> = {
   same_as_embedded: 'Same as embedded Live (the Super Admin, community moderators and a Space’s moderators)',

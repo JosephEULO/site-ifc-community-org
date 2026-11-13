@@ -212,6 +212,41 @@ grant membership automatically; only the Super Admin's approval does.
   all for the server role; every write goes through a function.
 - **Tests:** `tests/communityTwo.test.ts` (14).
 
+### Milestone 9b: the AI Community Guide, guide emails and Live (`20261113140000_ai_guide_live.sql`)
+
+- **The guide account:** one AI profile (handle `guide`, `profiles.is_ai`), in Supabase Auth with no email or password,
+  so nobody signs in as it. It holds no role or Space memberships, can't be messaged, and is out of the directory.
+  `guide_settings` (off by default; its own model setting, default `claude-haiku-5-5`, Joey's pick 2026-11-13; caps),
+  `guide_spaces` (the Lounge to start), `guide_jobs` (one queue, deduplicated), `guide_log`, `guide_unsubscribes`.
+- **Rules, not the AI, pick the work:** `guide_plan_jobs()` (welcomes, introductions, starters, nudges, milestones,
+  welcome and check-in emails), triggers for @guide mentions, `guide_claim_jobs()` checks the switch, each
+  behaviour, the daily and per-member caps, the shared monthly spend limit (`ai_usage.cost_usd`) and every member's
+  switches. `guide_store_output()` checks the words again (site links only, only the @handles the rules picked) before
+  anything is posted, sent or queued. The guide can't decide Lab applications, change tiers, roles, settings or
+  modules, hide or trash anything, or read the Lab, private Spaces or anyone's messages.
+- **Emails:** guide_welcome, guide_checkin and guide_note templates; every one has a one-click unsubscribe
+  (`issue_guide_unsubscribe()`, `unsubscribe_guide_emails()`).
+- **Live:** `live_sessions`, `live_session_links` (read only by members with Live's tier who can see the Space),
+  `live_messages` (10 a minute), `start_live_session()` (a fixed list of sites; "Live now" notices),
+  `end_live_session()` (the replay goes into the Space's Resource library; `resources.space_id`).
+- **Camera Live:** `live_settings.camera_provider` is `cloudflare_stream` (default) or `agora` (Joey, 2026-11-13), and
+  `camera_on` stays false until the Super Admin switches it on. `live_camera` (server only) keeps the Stream live
+  input and the replay video. `live_pass_role()` decides host or viewer for the `live-pass` function; `live_replay()`
+  and `private.can_play_video()` let only people who can watch the session play its replay. `camera_minutes` and the
+  monthly ceiling refuse new camera sessions once used up.
+- **Grants:** every new table: nothing for visitors, read for signed-in members where the rules allow (nothing on
+  `live_camera`), all for the server role; every write goes through a function. AI accounts never watch or go live.
+- **Tests:** `tests/aiGuideLive.test.ts` (20), `tests/grants.test.ts` (3).
+
+### Camera Live: Cloudflare Stream Live (default) or Agora
+
+`live-pass` answers 503 "Not connected yet" while the session's provider lacks its secrets. Cloudflare Stream Live
+uses the Stream secrets listed above for `stream-video` (hosts broadcast from the browser over WHIP, viewers play a
+signed WHEP address; the host's own recording uploads to Stream as the replay). Agora needs `AGORA_APP_ID` and
+`AGORA_APP_CERTIFICATE` (short-lived RTC tokens: host publishes, viewers only subscribe; ask Agora to turn on co-host
+authentication so that's enforced), and Agora's browser SDK still has to be added to the app. Replays go to Cloudflare
+Stream for both. With Joey's yes: set the secrets, deploy `live-pass`, then switch camera Live on in Admin, Live.
+
 ### The AI support helper: needs Joey's Claude API key
 
 The `support-helper` function answers from the help text with Claude (official `@anthropic-ai/sdk`), labelled AI

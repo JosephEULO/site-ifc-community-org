@@ -1,13 +1,16 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
-import { CAMERA_HOST_LABELS, CAMERA_NOT_CONNECTED, LIVE_IS_DEMO, liveUsage, saveLiveSettings, type CameraHosts, type LiveUsage } from '@/core/live';
+import { CAMERA_HOST_LABELS, CAMERA_PROVIDER_LABELS, LIVE_IS_DEMO, liveUsage, saveLiveSettings, type CameraHosts, type CameraProvider, type LiveUsage } from '@/core/live';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { Button, Card, MockBadge, Notice, Skeleton } from '@/design-system';
 import { Errors, inputClass, labelClass } from './AdminDialog';
 import { useAdminMutation } from './useAdminMutation';
 
-/** Admin, Live (Super Admin): camera Live's hosts, minutes, monthly ceiling and replay retention. Embedded Live needs no settings. */
+/**
+ * Admin, Live (Super Admin): camera Live's provider (Cloudflare Stream Live by default, or Agora), its on switch, hosts,
+ * minutes, monthly ceiling and replay retention. Embedded Live needs no settings.
+ */
 export function LivePanel() {
   const { viewer } = useViewer();
   const version = useSession((s) => s.storeVersion);
@@ -20,10 +23,10 @@ export function LivePanel() {
 function LiveSettingsForm({ usage }: { usage: LiveUsage }) {
   const { viewer } = useViewer();
   const headingId = useId();
-  const ids = { hosts: useId(), ceiling: useId(), warn: useId(), keep: useId(), days: useId() };
+  const ids = { provider: useId(), on: useId(), hosts: useId(), ceiling: useId(), warn: useId(), keep: useId(), days: useId() };
   const [s, setS] = useState(usage.settings);
   const [saved, setSaved] = useState(false);
-  const save = useAdminMutation(() => saveLiveSettings(viewer, { cameraHosts: s.cameraHosts, monthlyMinuteCeiling: s.monthlyMinuteCeiling, warnAtPercent: s.warnAtPercent, replayRetentionDays: s.replayRetentionDays }), () => setSaved(true));
+  const save = useAdminMutation(() => saveLiveSettings(viewer, { cameraProvider: s.cameraProvider, cameraOn: s.cameraOn, cameraHosts: s.cameraHosts, monthlyMinuteCeiling: s.monthlyMinuteCeiling, warnAtPercent: s.warnAtPercent, replayRetentionDays: s.replayRetentionDays }), () => setSaved(true));
   const put = <K extends keyof typeof s>(k: K, v: (typeof s)[K]) => { setSaved(false); setS((x) => ({ ...x, [k]: v })); };
   const pct = usage.settings.monthlyMinuteCeiling ? Math.min(100, Math.round((usage.minutesThisMonth / usage.settings.monthlyMinuteCeiling) * 100)) : 100;
   return (
@@ -35,7 +38,9 @@ function LiveSettingsForm({ usage }: { usage: LiveUsage }) {
         </div>
         {LIVE_IS_DEMO && <MockBadge>Preview: saved in this browser</MockBadge>}
       </div>
-      <Notice>{usage.settings.cameraProvider ? `Camera provider: ${usage.settings.cameraProvider}.` : CAMERA_NOT_CONNECTED}</Notice>
+      <Notice>{usage.settings.cameraOn
+        ? `Camera Live is on, using ${CAMERA_PROVIDER_LABELS[usage.settings.cameraProvider].replace(' (default)', '')}.`
+        : `Camera Live is off. Switch it on once the ${usage.settings.cameraProvider === 'agora' ? 'Agora' : 'Cloudflare Stream'} secrets are set on the server; until then it says “Not connected yet”.`}</Notice>
       <Card className="flex flex-col gap-2 p-5">
         <p className="text-xs uppercase tracking-wider text-muted">Camera minutes this month</p>
         <p className="font-display text-3xl tabular-nums">{usage.minutesThisMonth.toLocaleString()} <span className="text-base text-muted">of {usage.settings.monthlyMinuteCeiling.toLocaleString()}</span></p>
@@ -44,6 +49,17 @@ function LiveSettingsForm({ usage }: { usage: LiveUsage }) {
           : usage.nearLimit ? <p className="text-sm text-tungsten">Nearly at the monthly ceiling.</p> : null}
       </Card>
       <form className="flex max-w-2xl flex-col gap-4" onSubmit={(e) => { e.preventDefault(); save.run(undefined); }}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label htmlFor={ids.provider} className={labelClass}>Camera provider
+            <select id={ids.provider} className={inputClass} value={s.cameraProvider} onChange={(e) => put('cameraProvider', e.target.value as CameraProvider)}>
+              {(Object.keys(CAMERA_PROVIDER_LABELS) as CameraProvider[]).map((k) => <option key={k} value={k}>{CAMERA_PROVIDER_LABELS[k]}</option>)}
+            </select>
+            <span className="font-normal normal-case tracking-normal">Sessions already live keep the provider they started on. Replays go to Cloudflare Stream either way.</span>
+          </label>
+          <label htmlFor={ids.on} className="flex items-center gap-2 self-center text-sm">
+            <input id={ids.on} type="checkbox" checked={s.cameraOn} onChange={(e) => put('cameraOn', e.target.checked)} /> Camera Live is on
+          </label>
+        </div>
         <label htmlFor={ids.hosts} className={labelClass}>Who may go live from the camera
           <select id={ids.hosts} className={inputClass} value={s.cameraHosts} onChange={(e) => put('cameraHosts', e.target.value as CameraHosts)}>
             {(Object.keys(CAMERA_HOST_LABELS) as CameraHosts[]).map((k) => <option key={k} value={k}>{CAMERA_HOST_LABELS[k]}</option>)}

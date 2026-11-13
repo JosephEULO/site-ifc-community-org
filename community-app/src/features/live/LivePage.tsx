@@ -1,9 +1,9 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import {
-  cameraAdapter, endSession, getSession, LIVE_IS_DEMO, LIVE_LIMITS, liveAccess, listLiveMessages, moderateLiveMessage, postLiveMessage,
+  endSession, getSession, LIVE_IS_DEMO, LIVE_LIMITS, liveAccess, listLiveMessages, moderateLiveMessage, postLiveMessage,
   type LiveMessage, type LiveSession,
 } from '@/core/live';
 import { liveEmbedFromUrl } from '@/core/richtext';
@@ -11,10 +11,11 @@ import { timeAgo } from '@/core/format';
 import { canModerate } from '@/core/permissions';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
-import { AiBadge, Button, ButtonLink, Card, EmptyState, Icon, MockBadge, Notice, Skeleton, TabList, panelId, tabId } from '@/design-system';
+import { AiBadge, Button, ButtonLink, Card, EmptyState, MockBadge, Notice, Skeleton, TabList, panelId, tabId } from '@/design-system';
 import { AdminDialog, Errors, inputClass, labelClass } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { MediaEmbed } from '@/features/richtext/MediaEmbed';
+import { CameraStage } from './CameraStage';
 import { LiveAvatar, LiveDot, sessionWhen } from './LiveParts';
 
 /** A Live session's watch page: the player (or "Join live"), a chat and a questions box (plan 2l, item 11). */
@@ -85,25 +86,6 @@ function Stage({ session, isHost }: { session: LiveSession; isHost: boolean }) {
     );
   }
   return <MediaEmbed info={info} className="my-0" />;
-}
-
-function CameraStage({ session, isHost }: { session: LiveSession; isHost: boolean }) {
-  const adapter = cameraAdapter();
-  const [note, setNote] = useState<string | null>(null);
-  useEffect(() => {
-    let alive = true;
-    void adapter.join(session.id).then((r) => { if (alive) setNote(r.ok ? adapter.label : r.error); });
-    return () => { alive = false; };
-  }, [adapter, session.id]);
-  return (
-    <Card className="grid aspect-video place-items-center bg-[linear-gradient(135deg,#2a2118,#0b0b0d)] p-6 text-center">
-      <span className="flex flex-col items-center gap-3">
-        <Icon name="film" className="size-8 text-muted" />
-        <span className="font-display text-xl">{isHost ? 'Your camera' : 'Camera stream'}</span>
-        <span className="max-w-sm text-sm text-muted">{note ?? 'Connecting…'}</span>
-      </span>
-    </Card>
-  );
 }
 
 function Conversation({ session, canModerateHere }: { session: LiveSession; canModerateHere: boolean }) {
@@ -182,11 +164,11 @@ function EndDialog({ session, onClose }: { session: LiveSession; onClose: () => 
         </div>
       ) : (
         <form className="mt-5 flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); end.run(undefined); }}>
-          <label htmlFor={id} className={labelClass}>
+          {session.kind === 'camera' ? <p className="text-sm text-muted">Stop your camera first, so its recording uploads. The replay then goes into this Space’s library.</p> : <label htmlFor={id} className={labelClass}>
             Replay link (optional)
             <input id={id} className={inputClass} value={replay} onChange={(e) => setReplay(e.target.value)} placeholder="https://www.youtube.com/watch?v=…" inputMode="url" />
             <span className="font-normal normal-case tracking-normal">{keepsRecording ? 'Leave empty to save the same link: the platform keeps the recording there.' : 'Paste where the recording is kept, if there is one.'}</span>
-          </label>
+          </label>}
           <Errors errors={end.errors} />
           <div className="flex justify-end gap-3">
             <Button type="button" variant="ghost" onClick={onClose}>Keep going</Button>

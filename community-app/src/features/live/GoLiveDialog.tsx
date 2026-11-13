@@ -8,7 +8,7 @@ import { Button } from '@/design-system';
 import { AdminDialog, Errors, inputClass, labelClass } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
 
-/** Go live in a Space: paste a stream or meeting link, or (once a provider is chosen) use the camera. */
+/** Go live in a Space: paste a stream or meeting link, or (once camera Live is switched on) use the camera. */
 export function GoLiveDialog({ spaceId, spaceName, onClose }: { spaceId: string; spaceName: string; onClose: () => void }) {
   const { viewer } = useViewer();
   const navigate = useNavigate();
@@ -21,7 +21,7 @@ export function GoLiveDialog({ spaceId, spaceName, onClose }: { spaceId: string;
   const go = useAdminMutation(() => startSession(viewer, { spaceId, kind, link, title, description }), (id) => navigate(`/live/${id}`));
   const info = link.trim() ? liveEmbedFromUrl(link) : null;
   const cameraOk = Boolean(access?.goLiveCamera && access.cameraConnected && access.cameraMinutesLeft > 0);
-  const cameraNote = !access?.goLiveCamera ? 'You can’t host Live from the camera here.' : !access.cameraConnected ? 'Not connected yet: no camera provider is chosen.' : access.cameraMinutesLeft <= 0 ? 'This month’s camera minutes are used up.' : `${access.cameraMinutesLeft.toLocaleString()} camera minutes left this month.`;
+  const cameraNote = !access?.goLiveCamera ? 'You can’t host Live from the camera here.' : !access.cameraConnected ? 'Not connected yet: camera Live is switched off.' : access.cameraMinutesLeft <= 0 ? 'This month’s camera minutes are used up.' : `${access.cameraMinutesLeft.toLocaleString()} camera minutes left this month.`;
   return (
     <AdminDialog title={`Go live in ${spaceName}`} description="Members of this Space are told you’re live, under their notification settings. Only people who can see this Space can watch or join." onClose={onClose}>
       <form className="mt-5 flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); go.run(undefined); }}>

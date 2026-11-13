@@ -5,7 +5,8 @@
  *   - links come only from the fixed list (src/core/richtext/embeds.ts), rebuilt from the stream's id;
  *   - members see a session in Spaces they can see; only those with Live's tier get the link, the chat and questions;
  *   - Space members are told under "Live sessions in my Spaces"; on end the replay goes into that Space's library;
- *   - camera Live waits for a provider (none chosen) and stops at the monthly minute ceiling.
+ *   - camera Live (Cloudflare Stream Live by default, or Agora) waits until it is switched on and stops at the monthly
+ *     minute ceiling.
  * One sample session is live in the Lounge. Saved to this browser only; nothing is streamed.
  */
 import { store } from '../api/store';
@@ -85,7 +86,7 @@ export function liveAccess(claimed: Viewer, spaceId?: string): Promise<LiveAcces
   const space = spaceId ? spaceStore.byId(spaceId) : undefined;
   return delay({
     watch: canWatch(v), goLive: canGoLive(v, space), goLiveCamera: canGoLive(v, space, true),
-    cameraConnected: Boolean(state.settings.cameraProvider), cameraMinutesLeft: Math.max(state.settings.monthlyMinuteCeiling - state.cameraMinutes, 0),
+    cameraConnected: state.settings.cameraOn, cameraProvider: state.settings.cameraProvider, cameraMinutesLeft: Math.max(state.settings.monthlyMinuteCeiling - state.cameraMinutes, 0),
   });
 }
 
@@ -99,6 +100,11 @@ export function spaceSessions(claimed: Viewer, spaceId: string): Promise<LiveSes
   const v = trusted(claimed);
   return delay(state.sessions.filter((s) => s.spaceId === spaceId).sort((a, b) => b.startedAt.localeCompare(a.startedAt)).slice(0, 10)
     .map((s) => shape(v, s)).filter((s): s is LiveSession => Boolean(s)));
+}
+
+/** A camera session's replay (a Stream video id). The preview records nothing, so there is none. */
+export function liveReplay(_claimed: Viewer, _sessionId: string): Promise<string | null> {
+  return delay(null);
 }
 
 export function getSession(claimed: Viewer, id: string): Promise<LiveSession | null> {
@@ -119,7 +125,7 @@ export function startSession(claimed: Viewer, input: NewLiveSession): Promise<Wr
   let provider: string | null = state.settings.cameraProvider;
   let link: string | null = null;
   if (camera) {
-    if (!provider) return fail('Live from the camera isn’t connected yet.');
+    if (!state.settings.cameraOn) return fail('Live from the camera isn’t connected yet.');
     if (state.cameraMinutes >= state.settings.monthlyMinuteCeiling) return fail('This month’s camera Live minutes are used up. Embedded Live still works.');
   } else {
     const info = liveEmbedFromUrl(input.link);
@@ -208,10 +214,11 @@ export function liveUsage(claimed: Viewer): Promise<LiveUsage | null> {
   return delay({ settings: state.settings, minutesThisMonth: state.cameraMinutes, nearLimit: state.cameraMinutes >= (c * state.settings.warnAtPercent) / 100, atLimit: state.cameraMinutes >= c });
 }
 
-export function saveLiveSettings(claimed: Viewer, patch: Partial<Omit<LiveSettings, 'cameraProvider'>>): Promise<WriteResult<LiveUsage>> {
+export function saveLiveSettings(claimed: Viewer, patch: Partial<LiveSettings>): Promise<WriteResult<LiveUsage>> {
   const v = trusted(claimed);
   if (!isSuperAdmin(v)) return fail('Only the Super Admin changes Live settings.');
   const next = { ...state.settings, ...patch };
+  if (next.cameraProvider !== 'cloudflare_stream' && next.cameraProvider !== 'agora') return fail('Choose Cloudflare Stream Live or Agora.');
   if (!Number.isInteger(next.monthlyMinuteCeiling) || next.monthlyMinuteCeiling < 0 || next.monthlyMinuteCeiling > 10_000_000) return fail('The monthly ceiling must be a whole number of minutes.');
   if (!Number.isInteger(next.warnAtPercent) || next.warnAtPercent < 1 || next.warnAtPercent > 100) return fail('Warn at a percentage from 1 to 100.');
   if (next.replayRetentionDays !== null && (!Number.isInteger(next.replayRetentionDays) || next.replayRetentionDays < 7 || next.replayRetentionDays > 3650)) return fail('Keep replays for 7 to 3,650 days, or keep them all.');

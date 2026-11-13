@@ -37,7 +37,7 @@ const toSession = (r: SessionRow): LiveSession => {
 export const liveAccess: typeof Mock.liveAccess = async (_claimed, spaceId) => {
   const { data } = await db().rpc('live_access', { space: spaceId ?? null });
   const d = (data ?? {}) as Partial<Awaited<ReturnType<typeof Mock.liveAccess>>>;
-  return { watch: Boolean(d.watch), goLive: Boolean(d.goLive), goLiveCamera: Boolean(d.goLiveCamera), cameraConnected: Boolean(d.cameraConnected), cameraMinutesLeft: Number(d.cameraMinutesLeft ?? 0) };
+  return { watch: Boolean(d.watch), goLive: Boolean(d.goLive), goLiveCamera: Boolean(d.goLiveCamera), cameraConnected: Boolean(d.cameraConnected), cameraProvider: d.cameraProvider === 'agora' ? 'agora' : 'cloudflare_stream', cameraMinutesLeft: Number(d.cameraMinutesLeft ?? 0) };
 };
 
 export const liveNow: typeof Mock.liveNow = async (claimed) => {
@@ -89,7 +89,7 @@ export const moderateLiveMessage: typeof Mock.moderateLiveMessage = async (_clai
 
 interface UsageRow { settings: Record<string, unknown>; minutesThisMonth: number; nearLimit: boolean; atLimit: boolean }
 const toLiveSettings = (s: Record<string, unknown>): LiveSettings => ({
-  cameraHosts: s.camera_hosts as LiveSettings['cameraHosts'], cameraProvider: (s.camera_provider as string | null) ?? null,
+  cameraHosts: s.camera_hosts as LiveSettings['cameraHosts'], cameraProvider: s.camera_provider === 'agora' ? 'agora' : 'cloudflare_stream', cameraOn: Boolean(s.camera_on),
   monthlyMinuteCeiling: Number(s.monthly_minute_ceiling), warnAtPercent: Number(s.warn_at_percent),
   replayRetentionDays: s.replay_retention_days == null ? null : Number(s.replay_retention_days),
 });
@@ -105,6 +105,11 @@ export const saveLiveSettings: typeof Mock.saveLiveSettings = async (claimed, pa
   if (error) return fail(error);
   const u = await liveUsage(claimed);
   return u ? { ok: true, value: u } : fail(null);
+};
+
+export const liveReplay: typeof Mock.liveReplay = async (_claimed, sessionId) => {
+  const { data } = await db().rpc('live_replay', { session: sessionId });
+  return typeof data === 'string' && /^[a-f0-9]{32}$/.test(data) ? data : null;
 };
 
 export const resetDemoLive: typeof Mock.resetDemoLive = () => {};

@@ -107,10 +107,18 @@ describe('the AI guide in Admin', () => {
     expect(await within(log).findByText('Note requested', undefined, W)).toBeInTheDocument();
   });
 
-  it('the Live tab shows camera Live isn’t connected and keeps every replay by default', async () => {
+  it('the Live tab: camera Live is off on Cloudflare Stream Live by default, Agora can be picked, every replay is kept', async () => {
+    const user = userEvent.setup();
     renderAt('/admin?tab=live', 'admin');
-    expect(await screen.findByText(/Not connected yet: Live from the camera/, undefined, W)).toBeInTheDocument();
+    expect(await screen.findByText(/Camera Live is off/, undefined, W)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Camera provider/)).toHaveValue('cloudflare_stream');
+    expect(screen.getByRole('option', { name: 'Cloudflare Stream Live (default)' })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Camera Live is on' })).not.toBeChecked();
     expect(screen.getByRole('radio', { name: /Keep every replay/ })).toBeChecked();
+    await user.selectOptions(screen.getByLabelText(/Camera provider/), 'agora');
+    await user.click(screen.getByRole('checkbox', { name: 'Camera Live is on' }));
+    await user.click(screen.getByRole('button', { name: 'Save Live settings' }));
+    expect(await screen.findByText('Camera Live is on, using Agora.', undefined, W)).toBeInTheDocument();
   });
 });
 
