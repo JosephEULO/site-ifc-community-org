@@ -11,6 +11,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { AiBadge, Button, Card, MockBadge, Notice, Skeleton, Switch } from '@/design-system';
 import { Errors, inputClass, labelClass } from './AdminDialog';
 import { useAdminMutation } from './useAdminMutation';
+import { AiProviderCard } from './AiProviderCard';
 
 const BEHAVIOURS: { key: keyof GuideSettings; label: string; hint: string }[] = [
   { key: 'welcomeOn', label: 'Welcome newcomers', hint: 'A short post that mentions them and suggests two or three people and Spaces.' },
@@ -32,11 +33,6 @@ const NUMBERS: { key: keyof GuideSettings; label: string; min: number; max: numb
   { key: 'nudgeAfterHours', label: 'Hours before a nudge', min: 1, max: 168 },
   { key: 'checkinAfterDays', label: 'Days away before a check-in email', min: 7, max: 365 },
 ];
-const MODELS = [
-  { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5 (lower cost, the default)' },
-  { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5 (stronger writing, about 20 times the cost)' },
-];
-
 /** Admin, AI guide (Super Admin): the guide's name, tone, Spaces, behaviours, caps and spend limit, a note to a member, and the log. */
 export function GuidePanel() {
   const { viewer } = useViewer();
@@ -56,7 +52,7 @@ export function GuidePanel() {
 function GuideSettingsForm({ overview }: { overview: GuideOverview }) {
   const { viewer, account } = useViewer();
   const headingId = useId();
-  const ids = { name: useId(), tone: useId(), model: useId(), spend: useId() };
+  const ids = { name: useId(), tone: useId(), spend: useId() };
   const [s, setS] = useState<GuideSettings>(overview.settings);
   const [name, setName] = useState(overview.name);
   const [spaceIds, setSpaceIds] = useState<string[]>(overview.spaceIds);
@@ -75,6 +71,7 @@ function GuideSettingsForm({ overview }: { overview: GuideOverview }) {
         {GUIDE_IS_DEMO && <MockBadge>Preview: nothing is written</MockBadge>}
       </div>
       <Notice>{GUIDE_NOT_CONNECTED}</Notice>
+      <AiProviderCard />
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {([['Posts today', overview.today.posts], ['Messages today', overview.today.messages], ['Emails today', overview.today.emails], ['Spend this month', `$${overview.spendThisMonth.toFixed(2)} of $${overview.settings.monthlySpendLimitUsd.toFixed(2)}`]] as const).map(([label, value]) => (
           <li key={label}><Card className="p-4"><p className="text-xs uppercase tracking-wider text-muted">{label}</p><p className="mt-1 font-display text-2xl tabular-nums">{value}</p></Card></li>
@@ -89,12 +86,6 @@ function GuideSettingsForm({ overview }: { overview: GuideOverview }) {
           <div className="grid gap-4 sm:grid-cols-2">
             <label htmlFor={ids.name} className={labelClass}>Name <span className="font-normal normal-case tracking-normal">Shown with the “AI” tag: {name || 'Community guide'}<AiBadge /></span>
               <input id={ids.name} className={inputClass} value={name} maxLength={40} onChange={(e) => { setSaved(false); setName(e.target.value); }} />
-            </label>
-            <label htmlFor={ids.model} className={labelClass}>Claude model
-              <select id={ids.model} className={inputClass} value={s.model} onChange={(e) => put('model', e.target.value)}>
-                {MODELS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
-                {!MODELS.some((m) => m.id === s.model) && <option value={s.model}>{s.model}</option>}
-              </select>
             </label>
           </div>
           <label htmlFor={ids.tone} className={labelClass}>Tone<textarea id={ids.tone} className={inputClass} rows={2} maxLength={300} value={s.tone} onChange={(e) => put('tone', e.target.value)} /></label>

@@ -7,7 +7,10 @@ import { buildViewer } from '../api/mockApi';
 import { isSuperAdmin } from '../permissions';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
-import { type ApiKeysStatus, BUILT_IN_KEYS, customNameProblem, hintOf, type IntegrationCheck, type KeyService, keyValueProblem, type SavedKey } from './types';
+import {
+  type AiSettings, aiSettingsProblems, type AiSettingsStatus, type ApiKeysStatus, BUILT_IN_KEYS, customNameProblem, DEFAULT_AI_SETTINGS, hintOf, type IntegrationCheck,
+  type KeyService, keyValueProblem, type SavedKey,
+} from './types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 120;
 const delay = <T,>(value: T): Promise<T> => new Promise((resolve) => setTimeout(() => resolve(value), LATENCY_MS));
@@ -18,8 +21,8 @@ export const API_KEYS_ADMIN_ONLY = 'Only the Super Admin can see API keys.';
 const KEY = 'ifc-demo-api-keys-v1';
 
 /** Hints and which service, never values: the preview keeps no key. */
-interface State { keys: SavedKey[]; checks: ApiKeysStatus['checks']; shapeOk: Record<string, boolean> }
-const empty = (): State => ({ keys: [], checks: {}, shapeOk: {} });
+interface State { keys: SavedKey[]; checks: ApiKeysStatus['checks']; shapeOk: Record<string, boolean>; ai: AiSettings }
+const empty = (): State => ({ keys: [], checks: {}, shapeOk: {}, ai: DEFAULT_AI_SETTINGS });
 function load(): State {
   try { const raw = window.localStorage.getItem(KEY); if (raw) return { ...empty(), ...(JSON.parse(raw) as Partial<State>) }; } catch { /* fall through */ }
   return empty();
@@ -47,6 +50,7 @@ export function saveApiKey(claimed: Viewer, name: string, value: string, custom 
   const checks = { ...state.checks };
   if (service !== 'custom') delete checks[service];
   set({
+    ...state,
     keys: [...state.keys.filter((k) => k.name !== n), { name: n, service, hint: hintOf(value), updatedAt: new Date().toISOString() }],
     checks,
     shapeOk: { ...state.shapeOk, [n]: true },
@@ -61,7 +65,7 @@ export function removeApiKey(claimed: Viewer, name: string): Promise<WriteResult
   const checks = { ...state.checks };
   if (k.service !== 'custom') delete checks[k.service];
   const { [name]: _gone, ...shapeOk } = state.shapeOk;
-  set({ keys: state.keys.filter((x) => x.name !== name), checks, shapeOk });
+  set({ ...state, keys: state.keys.filter((x) => x.name !== name), checks, shapeOk });
   return delay({ ok: true, value: view() });
 }
 
@@ -77,6 +81,26 @@ export function checkIntegration(claimed: Viewer, service: KeyService): Promise<
   };
   set({ ...state, checks: { ...state.checks, [service]: result } });
   return delay({ ok: true, value: { result, status: view() } });
+}
+
+const aiView = (): AiSettingsStatus => ({
+  settings: state.ai, spendThisMonth: 0, monthlySpendLimitUsd: 20,
+  keysSaved: state.keys.filter((k) => ['ANTHROPIC_API_KEY', 'GEMINI_API_KEY', 'OPENAI_API_KEY'].includes(k.name)).map((k) => k.name),
+});
+
+/** Which AI writes for the guide and the support helper. The preview's AI writes nothing, so spend stays at $0. */
+export function aiSettingsStatus(claimed: Viewer): Promise<AiSettingsStatus | null> {
+  return delay(isSuperAdmin(trusted(claimed)) ? aiView() : null);
+}
+
+export function saveAiSettings(claimed: Viewer, patch: Partial<AiSettings>): Promise<WriteResult<AiSettingsStatus>> {
+  if (!isSuperAdmin(trusted(claimed))) return fail('Only the Super Admin changes the AI provider.');
+  const next = { ...state.ai, ...patch };
+  if (!['anthropic', 'gemini', 'openai'].includes(next.provider)) return fail('Choose Claude, Google Gemini or OpenAI.');
+  const problems = aiSettingsProblems(next);
+  if (problems.length) return delay({ ok: false, errors: problems });
+  set({ ...state, ai: next });
+  return delay({ ok: true, value: aiView() });
 }
 
 export function resetDemoApiKeys(): void {

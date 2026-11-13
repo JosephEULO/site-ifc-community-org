@@ -5,7 +5,7 @@
 import { supabase } from '../api/supabaseClient';
 import type { WriteResult } from '../profile/schema';
 import type * as Mock from './mockApiKeys';
-import type { ApiKeysStatus, IntegrationCheck } from './types';
+import type { AiSettings, AiSettingsStatus, ApiKeysStatus, IntegrationCheck } from './types';
 
 export { API_KEYS_ADMIN_ONLY } from './mockApiKeys';
 
@@ -37,6 +37,29 @@ export const checkIntegration: typeof Mock.checkIntegration = async (_claimed, s
     return fail(message);
   }
   return { ok: true, value: data as { result: IntegrationCheck; status: ApiKeysStatus } };
+};
+
+interface AiRow { settings: Record<string, unknown>; spendThisMonth: number; monthlySpendLimitUsd: number; keysSaved: string[] }
+const toAi = (r: AiRow): AiSettingsStatus => {
+  const s = r.settings;
+  const settings: AiSettings = {
+    provider: s.provider === 'gemini' || s.provider === 'openai' ? s.provider : 'anthropic',
+    anthropicModel: String(s.anthropic_model), geminiModel: String(s.gemini_model), openaiModel: String(s.openai_model),
+    anthropicInputPrice: Number(s.anthropic_input_price), anthropicOutputPrice: Number(s.anthropic_output_price),
+    geminiInputPrice: Number(s.gemini_input_price), geminiOutputPrice: Number(s.gemini_output_price),
+    openaiInputPrice: Number(s.openai_input_price), openaiOutputPrice: Number(s.openai_output_price),
+  };
+  return { settings, spendThisMonth: Number(r.spendThisMonth), monthlySpendLimitUsd: Number(r.monthlySpendLimitUsd), keysSaved: r.keysSaved ?? [] };
+};
+
+export const aiSettingsStatus: typeof Mock.aiSettingsStatus = async () => {
+  const { data, error } = await supabase().rpc('ai_settings_status');
+  return error || !data ? null : toAi(data as AiRow);
+};
+
+export const saveAiSettings: typeof Mock.saveAiSettings = async (_claimed, patch) => {
+  const { data, error } = await supabase().rpc('save_ai_settings', { settings: patch });
+  return error ? fail(error.message) : { ok: true, value: toAi(data as AiRow) };
 };
 
 export const resetDemoApiKeys: typeof Mock.resetDemoApiKeys = () => {};

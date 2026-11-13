@@ -18,4 +18,6 @@ export const apiKeysStatus = api.apiKeysStatus;
 export const saveApiKey = api.saveApiKey;
 export const removeApiKey = api.removeApiKey;
 export const checkIntegration = api.checkIntegration;
+export const aiSettingsStatus = api.aiSettingsStatus;
+export const saveAiSettings = api.saveAiSettings;
 export const resetDemoApiKeys = api.resetDemoApiKeys;

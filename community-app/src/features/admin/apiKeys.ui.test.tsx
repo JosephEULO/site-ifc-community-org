@@ -5,7 +5,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { routes } from '@/app/router';
 import { useSession } from '@/core/auth/session';
-import { apiKeysStatus, resetDemoApiKeys, saveApiKey } from '@/core/apiKeys';
+import { aiSettingsStatus, apiKeysStatus, resetDemoApiKeys, saveApiKey } from '@/core/apiKeys';
 import { buildViewer } from '@/core/api/mockApi';
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
@@ -90,5 +90,31 @@ describe('Admin, API keys', () => {
     expect(await apiKeysStatus(buildViewer('m-sam'))).toBeNull();
     expect((await saveApiKey(buildViewer('m-sam'), 'ANTHROPIC_API_KEY', CLAUDE)).ok).toBe(false);
     expect(screen.queryByRole('region', { name: 'Claude API (Anthropic)' })).toBeNull();
+  });
+});
+
+describe('Admin, AI guide: the AI provider', () => {
+  it('is Claude Haiku by default; switching to Gemini shows its model and prices, checks the model name, and saves', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    renderAt('/admin?tab=guide');
+    const card = await screen.findByRole('region', { name: 'AI provider' }, W);
+    expect(within(card).getByRole('radio', { name: 'Claude (Anthropic, default)' })).toBeChecked();
+    expect(within(card).getByLabelText(/^Model/)).toHaveValue('claude-haiku-5-5');
+    expect(within(card).getByText(/ANTHROPIC_API_KEY isn’t saved in API keys/)).toBeInTheDocument();
+    await user.click(within(card).getByRole('radio', { name: 'Google Gemini' }));
+    const model = within(card).getByLabelText(/^Model/);
+    expect(model).toHaveValue('gemini-3.1-flash-lite');
+    expect(within(card).getByLabelText(/^Input price/)).toHaveValue(0.25);
+    expect(within(card).getByLabelText(/^Output price/)).toHaveValue(1.5);
+    await user.clear(model);
+    await user.type(model, 'gpt-5');
+    await user.click(within(card).getByRole('button', { name: 'Save AI provider' }));
+    expect(await within(card).findByText('A Gemini model name starts with gemini-, like gemini-3.1-flash-lite.', undefined, W)).toBeInTheDocument();
+    await user.clear(model);
+    await user.type(model, 'gemini-2.5-flash-lite');
+    await waitFor(() => expect(model).toHaveValue('gemini-2.5-flash-lite'), W);
+    await user.click(within(card).getByRole('button', { name: 'Save AI provider' }));
+    expect(await within(card).findByText('Saved.', undefined, W)).toBeInTheDocument();
+    expect((await aiSettingsStatus(buildViewer('m-joseph')))?.settings).toMatchObject({ provider: 'gemini', geminiModel: 'gemini-2.5-flash-lite' });
   });
 });

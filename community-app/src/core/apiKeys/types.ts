@@ -64,3 +64,45 @@ export function keyValueProblem(name: string, value: string): string | null {
 
 /** The last 4 characters, or nothing for a value too short to show any of it (as the database does). */
 export const hintOf = (value: string): string | null => (value.trim().length >= 12 ? value.trim().slice(-4) : null);
+
+// The AI provider (Joey, 2026-11-13: "Make them selectable") ------------------------------------------------------------
+
+/** Which AI writes for the guide and the support helper: one setting for both. */
+export type AiProviderId = 'anthropic' | 'gemini' | 'openai';
+
+export const AI_PROVIDERS: { id: AiProviderId; label: string; keyName: string; modelPattern: RegExp; modelProblem: string; modelHint: string }[] = [
+  { id: 'anthropic', label: 'Claude (Anthropic, default)', keyName: 'ANTHROPIC_API_KEY', modelPattern: /^claude-[a-z0-9.-]{3,60}$/, modelProblem: 'A Claude model name starts with claude-, like claude-haiku-5-5.', modelHint: 'Default claude-haiku-5-5.' },
+  { id: 'gemini', label: 'Google Gemini', keyName: 'GEMINI_API_KEY', modelPattern: /^gemini-[a-z0-9.-]{3,60}$/, modelProblem: 'A Gemini model name starts with gemini-, like gemini-3.1-flash-lite.', modelHint: 'Default gemini-3.1-flash-lite (a small, low-cost model).' },
+  { id: 'openai', label: 'OpenAI', keyName: 'OPENAI_API_KEY', modelPattern: /^(gpt-|o[0-9])[a-z0-9.-]{1,60}$/, modelProblem: 'An OpenAI model name starts with gpt- (or o and a digit), like gpt-5.4-mini.', modelHint: 'Default gpt-5.4-mini (a small, low-cost model).' },
+];
+
+export interface AiSettings {
+  provider: AiProviderId;
+  anthropicModel: string; geminiModel: string; openaiModel: string;
+  /** US dollars per million tokens, input and output, for the model picked: estimates from each price list on 2026-11-13. */
+  anthropicInputPrice: number; anthropicOutputPrice: number;
+  geminiInputPrice: number; geminiOutputPrice: number;
+  openaiInputPrice: number; openaiOutputPrice: number;
+}
+
+export interface AiSettingsStatus { settings: AiSettings; spendThisMonth: number; monthlySpendLimitUsd: number; keysSaved: string[] }
+
+export const DEFAULT_AI_SETTINGS: AiSettings = {
+  provider: 'anthropic',
+  anthropicModel: 'claude-haiku-5-5', geminiModel: 'gemini-3.1-flash-lite', openaiModel: 'gpt-5.4-mini',
+  anthropicInputPrice: 0.1, anthropicOutputPrice: 0.5,
+  geminiInputPrice: 0.25, geminiOutputPrice: 1.5,
+  openaiInputPrice: 0.75, openaiOutputPrice: 4.5,
+};
+
+export function aiSettingsProblems(s: AiSettings): string[] {
+  const out: string[] = [];
+  for (const p of AI_PROVIDERS) {
+    const model = s[`${p.id}Model` as const];
+    if (!p.modelPattern.test(model)) out.push(p.modelProblem);
+    for (const k of [`${p.id}InputPrice`, `${p.id}OutputPrice`] as const) {
+      if (!Number.isFinite(s[k]) || s[k] < 0 || s[k] > 1000) { out.push('Prices are US dollars per million tokens, from 0 to 1,000.'); break; }
+    }
+  }
+  return [...new Set(out)];
+}

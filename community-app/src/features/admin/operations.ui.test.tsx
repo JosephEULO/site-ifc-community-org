@@ -71,11 +71,11 @@ describe('Admin, Health and Support', () => {
     expect(screen.getByRole('form', { name: 'How long data is kept' })).toBeInTheDocument();
   });
 
-  it('Support has the helper settings, with the model choice and the draft help text', async () => {
+  it('Support has the helper settings, points to the shared AI provider, and has the draft help text', async () => {
     useSession.setState({ accountId: 'admin' });
     renderAt('/admin?tab=support');
     const form = await screen.findByRole('form', { name: 'Support helper settings' });
-    expect(within(form).getByLabelText('Claude model')).toBeInTheDocument();
+    expect(within(form).getByRole('link', { name: 'set them in Admin, AI guide' })).toHaveAttribute('href', '/admin?tab=guide');
     expect(within(form).getByLabelText('Help text')).not.toHaveValue('');
   });
 });

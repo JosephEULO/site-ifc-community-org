@@ -249,7 +249,15 @@ grant membership automatically; only the Super Admin's approval does.
   (`functions/_shared/keys.ts`). `record_integration_check()` stores the result of `check-integration` (one harmless read
   per service; Agora: the values' shape only).
 - A restore leaves the keys out (Vault isn't in backups): enter them again after a restore.
-- **Tests:** `tests/apiKeys.test.ts` (4).
+- **AI provider** (Joey, 2026-11-13): `ai_settings` (one row, server only) picks Claude (default, `claude-haiku-5-5`),
+  Google Gemini (`gemini-3.1-flash-lite`) or OpenAI (`gpt-5.4-mini`) for the guide and the support helper, each with its
+  model (checked by pattern) and its price per million tokens (estimates from the price lists on 2026-11-13, editable).
+  `private.price_ai_usage()` now prices every call at the picked provider's prices; `support_helper_context()` stops at
+  the monthly spend limit too (`spend_limit`). `ai_settings_status()` and `save_ai_settings()` for the Super Admin,
+  `ai_provider_config()` and `record_ai_usage()` for the server. The calls go through `functions/_shared/ai.ts` (Claude
+  through the official SDK, OpenAI's Chat Completions, Gemini's generateContent); all three do tool calling for the
+  support helper, and every reply goes through the same checks.
+- **Tests:** `tests/apiKeys.test.ts` (7).
 
 ### Camera Live: Cloudflare Stream Live (default) or Agora
 

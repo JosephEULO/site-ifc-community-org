@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
+import { Link } from 'react-router';
 import {
-  DRAFT_HELP_TEXT, getSupportSettings, HELPER_MODELS, listBugReports, OPERATIONS_ARE_DEMO, saveSupportSettings, setBugReportStatus, supportInbox,
+  DRAFT_HELP_TEXT, getSupportSettings, listBugReports, OPERATIONS_ARE_DEMO, saveSupportSettings, setBugReportStatus, supportInbox,
   type BugReport, type BugStatus, type SupportSettings,
 } from '@/core/operations';
 import { useSession } from '@/core/auth/session';
@@ -133,7 +134,7 @@ function HelperSettingsForm({ value }: { value: SupportSettings }) {
           <h2 id={headingId} className="font-display text-3xl">Support helper and help text</h2>
           <p className="mt-1 max-w-2xl text-sm text-muted">
             The helper is an AI (labelled as AI everywhere) that answers only from this help text. It can’t see or change accounts, payments or Lab applications,
-            steps back as soon as staff reply, and files bug reports. On the live site it needs the Claude API key, which you add in Admin, API keys (a server secret works too); the caps keep the cost in check.
+            steps back as soon as staff reply, and files bug reports. On the live site it uses the AI provider picked in Admin, AI guide, with its key in Admin, API keys (a server secret works too); the caps and the monthly spend limit keep the cost in check.
           </p>
         </div>
         {OPERATIONS_ARE_DEMO && <MockBadge>Preview: scripted demo helper</MockBadge>}
@@ -143,11 +144,7 @@ function HelperSettingsForm({ value }: { value: SupportSettings }) {
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.helperOn} onChange={(e) => set('helperOn', e.target.checked)} /> Turn the AI helper on</label>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className={labelClass}>Helper’s name<input className={inputClass} maxLength={40} value={draft.helperName} onChange={(e) => set('helperName', e.target.value)} /></label>
-            <label className={labelClass}>Claude model
-              <select className={inputClass} value={draft.model} onChange={(e) => set('model', e.target.value)}>
-                {HELPER_MODELS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
-              </select>
-            </label>
+            <p className="text-sm text-muted sm:self-end">The AI provider and model are shared with the guide: <Link to="/admin?tab=guide" className="text-tungsten underline-offset-4 hover:underline">set them in Admin, AI guide</Link>.</p>
             <label className={labelClass}>Answers a day, site-wide<input type="number" className={inputClass} min={0} max={10000} value={draft.dailyReplyCap} onChange={(e) => set('dailyReplyCap', Number(e.target.value))} /></label>
             <label className={labelClass}>Answers a month, site-wide<input type="number" className={inputClass} min={0} max={100000} value={draft.monthlyReplyCap} onChange={(e) => set('monthlyReplyCap', Number(e.target.value))} /></label>
             <label className={labelClass}>Answers a day, per member<input type="number" className={inputClass} min={1} max={500} value={draft.memberDailyCap} onChange={(e) => set('memberDailyCap', Number(e.target.value))} /></label>

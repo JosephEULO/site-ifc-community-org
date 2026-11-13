@@ -102,7 +102,7 @@ describe('the AI guide in Admin', () => {
   it('the Super Admin switches it on, renames it, asks for a note, and reads the log', { timeout: 20000 }, async () => {
     const user = userEvent.setup();
     renderAt('/admin?tab=guide', 'admin');
-    expect(await screen.findByText(/Not connected yet: the Claude API/, undefined, W)).toBeInTheDocument();
+    expect(await screen.findByText(/Not connected yet: the AI provider/, undefined, W)).toBeInTheDocument();
     await user.click(screen.getByRole('switch', { name: 'Guide on' }));
     const name = screen.getByLabelText(/^Name/);
     await user.clear(name);
