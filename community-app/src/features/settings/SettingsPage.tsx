@@ -150,6 +150,7 @@ function PrivacySection({ settings, save }: { settings: MemberSettings; save: (p
         </select>
       </Row>
       <Row label="Show my location on my profile"><Switch label="Show my location on my profile" checked={p.showLocation} onChange={(v) => setP('showLocation', v)} /></Row>
+      <Row label="Show when I'm online"><Switch label="Show when I'm online" checked={p.showOnline} onChange={(v) => setP('showOnline', v)} /></Row>
     </Section>
   );
 }

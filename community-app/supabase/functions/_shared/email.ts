@@ -19,7 +19,9 @@ export type LabEmailTemplate = 'lab_received' | 'lab_approved' | 'lab_declined' 
 export type MembershipEmailTemplate = 'trial_ending' | 'payment_failed';
 /** Admin and support emails (milestone 7): a member's invite, and notes to the support team and the Super Admin. */
 export type OperationsEmailTemplate = 'member_invite' | 'bug_report' | 'support_person' | 'health_alert';
-export type EmailTemplate = LabEmailTemplate | MembershipEmailTemplate | OperationsEmailTemplate;
+/** Community emails (milestone 8): the weekly summary, for members whose Email summary is set to Weekly. */
+export type CommunityEmailTemplate = 'weekly_digest';
+export type EmailTemplate = LabEmailTemplate | MembershipEmailTemplate | OperationsEmailTemplate | CommunityEmailTemplate;
 
 /** What the database puts in an outbox row's data. */
 export interface EmailData {
@@ -47,6 +49,9 @@ export interface EmailData {
   subject?: string | null;
   /** health_alert: what needs a look, in plain words. */
   alerts?: string[] | null;
+  /** weekly_digest: the week's top posts and the next two weeks' events this member can see. */
+  posts?: { id: string; excerpt: string }[] | null;
+  events?: { id: string; title: string; startsAt: string; location: string }[] | null;
 }
 
 export interface RenderedEmail {
@@ -76,6 +81,7 @@ export interface EmailAdapter {
 export const EMAIL_TEMPLATES: readonly LabEmailTemplate[] = ['lab_received', 'lab_info_requested', 'lab_approved', 'lab_declined'];
 export const MEMBERSHIP_EMAIL_TEMPLATES: readonly MembershipEmailTemplate[] = ['trial_ending', 'payment_failed'];
 export const OPERATIONS_EMAIL_TEMPLATES: readonly OperationsEmailTemplate[] = ['member_invite', 'bug_report', 'support_person', 'health_alert'];
+export const COMMUNITY_EMAIL_TEMPLATES: readonly CommunityEmailTemplate[] = ['weekly_digest'];
 
 export const TEMPLATE_NAMES: Record<EmailTemplate, string> = {
   lab_received: 'Application received',
@@ -88,6 +94,7 @@ export const TEMPLATE_NAMES: Record<EmailTemplate, string> = {
   bug_report: 'Bug report',
   support_person: 'Support: a member wants a person',
   health_alert: 'Site health alert',
+  weekly_digest: 'Weekly summary',
 };
 
 const TIER_NAMES: Record<string, string> = { storyteller: 'Aspiring Storyteller', talent: 'Talent', filmmaker: 'Filmmaker', studio: 'Studio' };
@@ -108,6 +115,7 @@ const MEMBERSHIP_FOOTER = 'You’re getting this because you have a paid members
 const INVITE_FOOTER = 'You’re getting this because the Indie Film Collective’s founder added you as a member. If you weren’t expecting it, you can ignore this email.';
 const TEAM_SIGN_OFF = 'The Indie Film Collective';
 const TEAM_FOOTER = 'You’re getting this because you’re on the Indie Film Collective’s support team.';
+const DIGEST_FOOTER = 'You’re getting this because your Email summary is set to Weekly. Change it in Settings, Notifications.';
 
 function isOperations(template: EmailTemplate): template is OperationsEmailTemplate {
   return (OPERATIONS_EMAIL_TEMPLATES as readonly string[]).includes(template);
@@ -170,6 +178,21 @@ function paragraphs(template: EmailTemplate, data: EmailData, siteUrl: string): 
           { text: `See it in Admin, Support: ${trimSlash(siteUrl)}/admin?tab=support` },
         ],
       };
+    case 'weekly_digest': {
+      const site = trimSlash(siteUrl);
+      const posts = (data.posts ?? []).slice(0, 5);
+      const events = (data.events ?? []).slice(0, 5);
+      return {
+        subject: 'This week in the Indie Film Collective',
+        body: [
+          { text: `Hi ${name},` },
+          { text: 'Here’s what you might have missed this week.' },
+          ...(posts.length ? [{ text: 'Top posts' }, ...posts.map((p) => ({ text: `- ${plainMessage(p.excerpt)} ${site}/posts/${p.id}` }))] : []),
+          ...(events.length ? [{ text: 'Coming up' }, ...events.map((e) => ({ text: `- ${e.title}, ${longDate(e.startsAt) ?? ''}, ${e.location}` })), { text: `RSVP on the Events page: ${site}/events` }] : []),
+          { text: `See everything new on Discover: ${site}/discover` },
+        ],
+      };
+    }
     case 'support_person':
       return {
         subject: `${(data.memberName ?? '').trim() || 'A member'} would like a person in Support`,
@@ -281,8 +304,8 @@ function paragraphs(template: EmailTemplate, data: EmailData, siteUrl: string): 
 /** One email, as plain text and simple HTML. */
 export function renderEmail(template: EmailTemplate, data: EmailData, opts: { siteUrl: string }): RenderedEmail {
   const { subject, body } = paragraphs(template, data, opts.siteUrl);
-  const signOff = template === 'member_invite' ? MEMBERSHIP_SIGN_OFF : isOperations(template) ? TEAM_SIGN_OFF : isMembership(template) ? MEMBERSHIP_SIGN_OFF : SIGN_OFF;
-  const footer = template === 'member_invite' ? INVITE_FOOTER : isOperations(template) ? TEAM_FOOTER : isMembership(template) ? MEMBERSHIP_FOOTER : FOOTER;
+  const signOff = template === 'weekly_digest' ? TEAM_SIGN_OFF : template === 'member_invite' ? MEMBERSHIP_SIGN_OFF : isOperations(template) ? TEAM_SIGN_OFF : isMembership(template) ? MEMBERSHIP_SIGN_OFF : SIGN_OFF;
+  const footer = template === 'weekly_digest' ? DIGEST_FOOTER : template === 'member_invite' ? INVITE_FOOTER : isOperations(template) ? TEAM_FOOTER : isMembership(template) ? MEMBERSHIP_FOOTER : FOOTER;
   const text = [...body.map((p) => p.text), signOff, `--\n${footer}`].join('\n\n');
   const linkify = (s: string) => escapeHtml(s).replace(/https?:\/\/[^\s<]+/g, (url) => `<a href="${url}">${url}</a>`);
   const html = [
@@ -405,7 +428,7 @@ export async function deliverOutbox(
   const results: Delivery[] = [];
   for (const row of rows) {
     if (row.status !== 'queued') continue;
-    if (![...EMAIL_TEMPLATES, ...MEMBERSHIP_EMAIL_TEMPLATES, ...OPERATIONS_EMAIL_TEMPLATES].includes(row.template)) { results.push({ id: row.id, outcome: 'failed', error: 'Unknown email template.' }); continue; }
+    if (!([...EMAIL_TEMPLATES, ...MEMBERSHIP_EMAIL_TEMPLATES, ...OPERATIONS_EMAIL_TEMPLATES, ...COMMUNITY_EMAIL_TEMPLATES] as readonly EmailTemplate[]).includes(row.template)) { results.push({ id: row.id, outcome: 'failed', error: 'Unknown email template.' }); continue; }
     const to = await opts.addressFor(row.profileId);
     if (!to) { results.push({ id: row.id, outcome: 'cancelled', error: 'No address for this member.' }); continue; }
     // Nothing is made (no invite link) while the adapter can't really send.

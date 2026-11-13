@@ -81,6 +81,8 @@ Phase 2, milestone 6 (memberships and payments): the Membership card in Settings
 
 Phase 2, milestone 7 (admin and operations): the Support chat in a pop-up messenger window on every page (the AI helper, labelled AI, answers from the help text; a person can step in), the Help page with Report a bug, the Support inbox for community moderators (/support), Admin, Trash (30 days, restore or delete for good), Admin, Health (errors from members' browsers, backups, the daily upkeep and how long data is kept), Admin, Support (bug reports, the helper's settings and the help text), "Move to trash" for the Super Admin, invite status on Members, before and after in the Audit Log, and the invite link page (/accept-invite). In the preview the helper is a scripted demo and no email is sent.
 
+Phase 2, milestone 8 (community features I): Search (posts, members, Spaces, events, projects, resources and #tags, only what you may see), Saved posts, Actors & Crew (one page with Actors and Crew tabs; Talent and up can be listed, Filmmaker and up can search and get in touch), event RSVPs with places, a waitlist, workshop sign-ups and add-to-calendar links, polls and questions in posts, Space discussions with categories, the Resource library, the Discover page (arranged by the Super Admin), online dots with a "Show when I'm online" switch, and the weekly summary email. In the preview the listings, resources and online dots are sample data and no email is sent.
+
 Roles are also grouped by crew department (Directing, Producing, Writing, Camera, Lighting and grip, Sound, Post, and Art, costume and makeup) for the role picker and directory filters.
 
 ## Accessibility and speed checks

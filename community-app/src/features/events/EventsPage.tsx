@@ -5,6 +5,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { canEditEventPictures, canManageCommunityContent, canManageEvent } from '@/core/permissions';
 import type { CommunityEvent } from '@/core/types';
 import { EventFormDialog } from './EventFormDialog';
+import { EventRsvp, RegistrationSettings } from '../community/EventRsvp';
 import { HeroBanner } from '../hero/HeroBanner';
 import { AdminSection, PageAdminPanel } from '../admin/PageAdminPanel';
 import { EditableAbout } from '../admin/EditableAbout';
@@ -12,6 +13,7 @@ import { isSuperAdmin } from '@/core/permissions';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
 import { LAB_SPACE_ID } from '@/core/api/seed';
 import { eventDate } from '@/core/format';
+import { COMMUNITY_IS_DEMO } from '@/core/community';
 import { Avatar, Button, Card, MockBadge, PageHeader, Pill, Reveal, Skeleton } from '@/design-system';
 
 /** One event: its banner, picture and details, and for whoever may change it an About editor and an Admin section. */
@@ -55,6 +57,7 @@ function EventCard({ event: e, onEdit }: { event: CommunityEvent; onEdit: () => 
             editing={editingAbout} onEditingChange={setEditingAbout}
             onSave={async (text) => refresh(await setPageAbout(viewer, owner, text))}
           />
+          <EventRsvp event={e} />
           {canManage && <Button type="button" variant="ghost" className="mt-1 px-3 py-1.5" onClick={onEdit}>Edit event<span className="sr-only">: {e.title}</span></Button>}
           {(canManage || canEditPictures) && (
             <AdminSection context={e.title} className="mt-3">
@@ -72,6 +75,7 @@ function EventCard({ event: e, onEdit }: { event: CommunityEvent; onEdit: () => 
                 } : undefined}
                 about={canManage ? { onEdit: () => setEditingAbout(true) } : undefined}
               />
+              {canManage && <RegistrationSettings event={e} />}
             </AdminSection>
           )}
         </div>
@@ -87,7 +91,7 @@ export function EventsPage() {
   const [editing, setEditing] = useState<CommunityEvent | null>(null);
   return (
     <div>
-      <PageHeader eyebrow="Gather" title="Events & Workshops" actions={<div className="flex flex-wrap items-center gap-3"><MockBadge>RSVP arrives in Phase 2</MockBadge>{canManageCommunityContent(viewer) && <Button type="button" onClick={() => setCreating(true)}>Create an event</Button>}</div>}>
+      <PageHeader eyebrow="Gather" title="Events & Workshops" actions={<div className="flex flex-wrap items-center gap-3">{COMMUNITY_IS_DEMO && <MockBadge>Preview: RSVPs stay in this browser</MockBadge>}{canManageCommunityContent(viewer) && <Button type="button" onClick={() => setCreating(true)}>Create an event</Button>}</div>}>
         Workshops, screenings, mixers and Rough Cuts nights, online and across NY, NJ and Philadelphia.
       </PageHeader>
       <ul className="flex flex-col gap-4">

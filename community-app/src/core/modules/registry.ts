@@ -8,7 +8,7 @@ import { canAccessAdmin, canModerate } from '../permissions';
 import { adminStore, type CommunityModuleId } from '../api/adminStore';
 import { canReviewReports } from '../api/mockApi';
 
-export type IconName = 'home' | 'spaces' | 'lounge' | 'lab' | 'members' | 'projects' | 'events' | 'talent' | 'messages' | 'moderation' | 'admin' | 'help' | 'support';
+export type IconName = 'home' | 'spaces' | 'lounge' | 'lab' | 'members' | 'projects' | 'events' | 'talent' | 'messages' | 'moderation' | 'admin' | 'help' | 'support' | 'search' | 'saved' | 'discover' | 'resources';
 
 export interface FeatureModule {
   id: string;
@@ -28,6 +28,7 @@ export interface FeatureModule {
 
 export const featureModules: FeatureModule[] = [
   { id: 'feed', label: 'Home', path: '/', icon: 'home', enabled: true, mobileTab: true, status: 'live-demo' },
+  { id: 'discover', switchId: 'discovery', label: 'Discover', path: '/discover', icon: 'discover', enabled: true, status: 'live-demo' },
   { id: 'spaces', label: 'Spaces', path: '/spaces', icon: 'spaces', enabled: true, mobileTab: true, status: 'live-demo' },
   // The community's open Space, pinned to the menu above Indie Film Lab (Joey, 2026-11-11).
   { id: 'lounge', label: 'Lounge', path: '/spaces/lounge', icon: 'lounge', enabled: true, status: 'live-demo' },
@@ -35,11 +36,15 @@ export const featureModules: FeatureModule[] = [
   { id: 'members', switchId: 'members', label: 'Members', path: '/members', icon: 'members', enabled: true, mobileTab: true, status: 'live-demo' },
   { id: 'projects', switchId: 'projects', label: 'Projects', path: '/projects', icon: 'projects', enabled: true, status: 'live-demo' },
   { id: 'events', switchId: 'events', label: 'Events', path: '/events', icon: 'events', enabled: true, status: 'live-demo' },
-  { id: 'talent', switchId: 'talent', label: 'Talent Pool', path: '/talent', icon: 'talent', enabled: true, status: 'coming-soon' },
+  // One page with Actors and Crew tabs (Joey, 2026-11-13: "cast" means people already picked for roles).
+  { id: 'talent', switchId: 'talent', label: 'Actors & Crew', path: '/talent', icon: 'talent', enabled: true, status: 'live-demo' },
+  { id: 'resources', switchId: 'resources', label: 'Resources', path: '/resources', icon: 'resources', enabled: true, status: 'live-demo' },
   { id: 'messages', switchId: 'messages', label: 'Messages', path: '/messages', icon: 'messages', enabled: true, status: 'coming-soon' },
   // Community moderators, Space moderators and Super Admins (milestone 3).
   { id: 'moderation', label: 'Moderation', path: '/moderation', icon: 'moderation', enabled: true, status: 'live-demo', visibleTo: canReviewReports },
   { id: 'support', label: 'Support inbox', path: '/support', icon: 'support', enabled: true, status: 'live-demo', visibleTo: canModerate },
+  { id: 'search', label: 'Search', path: '/search', icon: 'search', enabled: true, status: 'live-demo' },
+  { id: 'saved', label: 'Saved', path: '/saved', icon: 'saved', enabled: true, status: 'live-demo', visibleTo: (v) => Boolean(v.member) },
   { id: 'help', label: 'Help', path: '/help', icon: 'help', enabled: true, status: 'live-demo' },
   { id: 'admin', label: 'Admin', path: '/admin', icon: 'admin', enabled: true, status: 'live-demo', visibleTo: canAccessAdmin },
 ];

@@ -33,7 +33,7 @@ export const DEFAULT_ACCESS: Record<TieredModuleId, AccessRule> = {
  */
 export const ACTION_TIERS: Partial<Record<TieredModuleId, { action: string; tier: TierId }[]>> = {
   projects: [{ action: 'Posting projects and casting calls', tier: 'filmmaker' }],
-  talent: [{ action: 'A Talent Pool listing', tier: 'talent' }, { action: 'Searching the Talent Pool', tier: 'filmmaker' }],
+  talent: [{ action: 'An Actors & Crew listing', tier: 'talent' }, { action: 'Searching Actors & Crew', tier: 'filmmaker' }],
 };
 
 export function isTieredModule(id: string): id is TieredModuleId {

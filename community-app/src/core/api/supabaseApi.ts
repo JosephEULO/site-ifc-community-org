@@ -46,7 +46,7 @@ export interface SpaceRow {
   visibility: Space['visibility']; accent: Space['accent']; cover: PictureJson | null; icon: PictureJson | null;
   kind?: 'group' | 'lounge' | 'lab'; banner_shade?: number; show_avatar?: boolean;
   space_moderators?: { profile_id: string }[];
-  space_modules?: { module_id: 'activity' | 'events' | 'members_list'; enabled: boolean }[];
+  space_modules?: { module_id: 'activity' | 'events' | 'members_list' | 'discussions'; enabled: boolean }[];
   space_members?: { count: number }[];
 }
 export interface MentionRow { profile_id: string; comment_id: string | null; removed_at: string | null; profile?: { handle: string } | null }
@@ -56,6 +56,7 @@ export interface PostRow {
   media: Post['media'] | null; pinned: boolean; hidden_at: string | null; edited_at: string | null; created_at: string;
   author?: ProfileCardRow; space?: SpaceRow | null; comments?: CommentRow[]; reactions?: { profile_id: string; kind: ReactionKey }[];
   mentions?: MentionRow[];
+  kind?: 'post' | 'poll' | 'question' | 'discussion'; title?: string | null;
 }
 interface ApplicationEventRow {
   id: number; at: string; actor_id: string | null; action: ApplicationAction; note: string | null;
@@ -134,6 +135,7 @@ export function toPost(r: PostRow): Post {
     createdAt: r.created_at, reactions: { applause: 0, insight: 0, heart: 0 }, reactedBy,
     comments: (r.comments ?? []).map(toComment).sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
     editedAt: r.edited_at ?? undefined, hiddenAt: r.hidden_at ?? undefined, pinned: r.pinned || undefined, tags: toTags(r.mentions),
+    ...(r.kind && r.kind !== 'post' ? { kind: r.kind } : {}), ...(r.title ? { title: r.title } : {}),
   };
 }
 
@@ -507,14 +509,14 @@ export const saveOnboardingStep: typeof Mock.saveOnboardingStep = async (_claime
 export interface SettingsRow {
   theme: MemberSettings['theme']; notify_mentions: boolean; notify_comments: boolean; notify_events: boolean; notify_space_activity: boolean;
   email_digest: MemberSettings['notifications']['digest']; profile_visible_to: MemberSettings['privacy']['profileVisibleTo'];
-  who_can_tag: MemberSettings['privacy']['whoCanTag']; who_can_message: MemberSettings['privacy']['whoCanMessage']; show_location: boolean;
+  who_can_tag: MemberSettings['privacy']['whoCanTag']; who_can_message: MemberSettings['privacy']['whoCanMessage']; show_location: boolean; show_online?: boolean;
 }
 
 export function toSettings(r: SettingsRow): MemberSettings {
   return {
     theme: r.theme,
     notifications: { mentions: r.notify_mentions, comments: r.notify_comments, events: r.notify_events, spaceActivity: r.notify_space_activity, digest: r.email_digest },
-    privacy: { profileVisibleTo: r.profile_visible_to, whoCanTag: r.who_can_tag, whoCanMessage: r.who_can_message, showLocation: r.show_location },
+    privacy: { profileVisibleTo: r.profile_visible_to, whoCanTag: r.who_can_tag, whoCanMessage: r.who_can_message, showLocation: r.show_location, showOnline: r.show_online ?? true },
   };
 }
 
@@ -522,7 +524,7 @@ export function toSettingsRow(s: MemberSettings): SettingsRow {
   return {
     theme: s.theme, notify_mentions: s.notifications.mentions, notify_comments: s.notifications.comments, notify_events: s.notifications.events,
     notify_space_activity: s.notifications.spaceActivity, email_digest: s.notifications.digest, profile_visible_to: s.privacy.profileVisibleTo,
-    who_can_tag: s.privacy.whoCanTag, who_can_message: s.privacy.whoCanMessage, show_location: s.privacy.showLocation,
+    who_can_tag: s.privacy.whoCanTag, who_can_message: s.privacy.whoCanMessage, show_location: s.privacy.showLocation, show_online: s.privacy.showOnline,
   };
 }
 

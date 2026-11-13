@@ -158,3 +158,17 @@ describe('milestone 7 emails', () => {
     expect(alert.text).toContain('- No nightly backup has been recorded yet.');
   });
 });
+
+describe('the weekly summary (milestone 8)', () => {
+  it('lists the week’s posts and coming events, links to Discover, and says how to switch it off', () => {
+    const email = renderEmail('weekly_digest', {
+      firstName: 'Maya', posts: [{ id: 'p1', excerpt: 'Our short got into **Tribeca**!' }],
+      events: [{ id: 'e1', title: 'Lighting workshop', startsAt: '2026-11-19T23:00:00Z', location: 'Brooklyn, NY' }],
+    }, { siteUrl: SITE });
+    expect(email.subject).toBe('This week in the Indie Film Collective');
+    expect(email.text).toContain('Our short got into Tribeca! https://');
+    expect(email.text).toContain('Lighting workshop, Thursday, November 19, Brooklyn, NY');
+    expect(email.text).toContain('/discover');
+    expect(email.text).toContain('Email summary is set to Weekly');
+  });
+});

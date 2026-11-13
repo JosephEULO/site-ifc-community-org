@@ -185,6 +185,7 @@ describe('Actors & Crew', () => {
     }
     await db.as(rosa.id);
     expect(await db.fails("select * from public.find_talent('actors')")).toMatch(/needs the Filmmaker tier/);
+    expect((await db.one<{ a: unknown }>('select public.my_talent_access() a')).a).toEqual({ canList: true, canSearch: false });
     await db.as(maya.id);
     const actors = await db.rows<{ display_name: string; day_rate: string; gear: string[] }>("select * from public.find_talent('actors')");
     expect(actors.map((a) => a.display_name)).toEqual(['Nia Brooks']);

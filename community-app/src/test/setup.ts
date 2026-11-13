@@ -16,6 +16,7 @@ import { useSettingsStore } from '@/core/settings/settingsStore';
 import { resetDemoOnboarding } from '@/core/api/mockApi';
 import { resetDemoBilling } from '@/core/billing/mockBilling';
 import { resetDemoOperations } from '@/core/operations/mockOperations';
+import { resetDemoCommunity } from '@/core/community/mockCommunity';
 import { trashedStore } from '@/core/api/trashedStore';
 import { useChatDock } from '@/features/support/ChatDock';
 
@@ -55,6 +56,7 @@ beforeEach(() => {
   applicationStore.reset();
   adminStore.reset();
   communityStore.reset();
+  resetDemoCommunity();
   emailOutbox.reset();
   mockUploadSettings.failNext = false;
   useSession.setState({ accountId: 'member', joinedMemberId: null, storeVersion: 0 });

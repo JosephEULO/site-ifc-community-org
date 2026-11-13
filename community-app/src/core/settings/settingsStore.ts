@@ -23,13 +23,15 @@ export interface MemberSettings {
     whoCanTag: Audience;
     whoCanMessage: Audience;
     showLocation: boolean;
+    /** The green dot on your picture while you're here (milestone 8). */
+    showOnline: boolean;
   };
 }
 
 export const DEFAULT_SETTINGS: MemberSettings = {
   theme: 'dark',
   notifications: { mentions: true, comments: true, events: true, spaceActivity: false, digest: 'weekly' },
-  privacy: { profileVisibleTo: 'members', whoCanTag: 'everyone', whoCanMessage: 'shared', showLocation: true },
+  privacy: { profileVisibleTo: 'members', whoCanTag: 'everyone', whoCanMessage: 'shared', showLocation: true, showOnline: true },
 };
 
 /** Settings for people who aren't signed in (theme only). */
@@ -80,7 +82,7 @@ export function settingsProblems(s: MemberSettings): string[] {
   const ok = (list: readonly string[], v: unknown) => typeof v === 'string' && list.includes(v);
   const n = s.notifications;
   const p = s.privacy;
-  const bools = [n.mentions, n.comments, n.events, n.spaceActivity, p.showLocation].every((b) => typeof b === 'boolean');
+  const bools = [n.mentions, n.comments, n.events, n.spaceActivity, p.showLocation, p.showOnline].every((b) => typeof b === 'boolean');
   return ok(SETTING_CHOICES.theme, s.theme) && ok(SETTING_CHOICES.digest, n.digest) && ok(SETTING_CHOICES.profileVisibleTo, p.profileVisibleTo)
     && ok(SETTING_CHOICES.audience, p.whoCanTag) && ok(SETTING_CHOICES.audience, p.whoCanMessage) && bools
     ? [] : ['Those settings can’t be saved.'];

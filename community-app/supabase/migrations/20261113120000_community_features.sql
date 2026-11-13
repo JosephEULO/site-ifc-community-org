@@ -310,6 +310,12 @@ language sql stable security definer set search_path = '' as $$
     or (private.module_access_for(auth.uid(), 'talent') <> 'locked' and private.tier_rank(private.effective_tier(auth.uid())) >= private.tier_rank('filmmaker')))
 $$;
 
+-- What Actors & Crew lets the person asking do, for the screens (the policies and functions still decide).
+create function public.my_talent_access() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('canList', private.can_be_listed(auth.uid()), 'canSearch', private.can_search_talent())
+$$;
+
 create policy "see your own listing" on public.talent_listings for select using (profile_id = auth.uid() or private.is_super_admin());
 create policy "make your own listing" on public.talent_listings for insert with check (profile_id = auth.uid() and private.can_be_listed(auth.uid()));
 create policy "change your own listing" on public.talent_listings for update using (profile_id = auth.uid()) with check (profile_id = auth.uid());
@@ -845,14 +851,14 @@ grant update on public.talent_contacts to authenticated;
 grant insert, update on public.resources to authenticated;
 grant insert on public.resource_versions to authenticated;
 
-revoke execute on function public.popular_tags(int), public.event_attendance(uuid), public.find_talent(text, text, text, text, boolean, int),
+revoke execute on function public.my_talent_access(), public.popular_tags(int), public.event_attendance(uuid), public.find_talent(text, text, text, text, boolean, int),
   public.contact_listing(uuid, text, text), public.create_poll(uuid, text[], timestamptz), public.vote_in_poll(uuid, int),
   public.poll_results(uuid), public.ask_question(uuid), public.choose_best_answer(uuid, uuid), public.space_discussions(uuid, uuid, int),
   public.search(text, text[], int), public.save_discovery_settings(jsonb), public.members_near(text, int), public.queue_weekly_digest()
   from public, anon, authenticated;
 grant execute on function public.popular_tags(int), public.event_attendance(uuid), public.poll_results(uuid),
   public.space_discussions(uuid, uuid, int), public.search(text, text[], int) to anon, authenticated;
-grant execute on function public.find_talent(text, text, text, text, boolean, int), public.contact_listing(uuid, text, text),
+grant execute on function public.my_talent_access(), public.find_talent(text, text, text, text, boolean, int), public.contact_listing(uuid, text, text),
   public.create_poll(uuid, text[], timestamptz), public.vote_in_poll(uuid, int), public.ask_question(uuid),
   public.choose_best_answer(uuid, uuid), public.save_discovery_settings(jsonb), public.members_near(text, int) to authenticated;
 grant execute on function public.queue_weekly_digest() to service_role;

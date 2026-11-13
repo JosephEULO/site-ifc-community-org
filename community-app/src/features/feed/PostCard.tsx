@@ -16,6 +16,7 @@ import { PostMediaView } from './PostMedia';
 import { DeleteVideoDialog, ReplaceVideoDialog } from './VideoDialogs';
 import { RichText, RichTextField } from '@/features/richtext';
 import { richTextLength } from '@/core/richtext';
+import { AnswerControls, PollView, SaveButton } from '../community/PostExtras';
 import { ReportDialog } from '@/features/moderation/ReportDialog';
 
 const reactionMeta: Record<ReactionKey, { label: string; icon: 'applause' | 'insight' | 'heart' }> = {
@@ -188,6 +189,8 @@ export function PostCard({ item, spaceSlug, openComments = false }: { item: Feed
       </header>
       {trashing && <div className="mt-3"><TrashConfirm kind={trashing.kind} id={trashing.id} label={trashing.label} onDone={() => setTrashing(null)} onCancel={() => setTrashing(null)} /></div>}
       {post.pinned && <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-tungsten">Pinned</p>}
+      {post.kind === 'question' && <p className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-tungsten">Question</p>}
+      {post.kind === 'discussion' && post.title && <h2 className="mt-3 font-display text-2xl leading-tight">{post.title}</h2>}
       {post.hiddenAt && <p className="mt-3 border border-dashed border-line px-3 py-2 text-xs text-muted">Hidden from members. Only moderators and the super-admin can see it.</p>}
       {modError && <p role="alert" className="mt-2 text-xs text-danger">{modError}</p>}
 
@@ -195,6 +198,7 @@ export function PostCard({ item, spaceSlug, openComments = false }: { item: Feed
         ? <EditWriting label="Edit post" initial={post.body} allowEmpty={Boolean(post.media)} maxLength={MAX_POST_CHARS} variant="full" size="md" onSave={savePost} onCancel={() => setEditing(null)} />
         : post.body && <RichText text={post.body} tagged={taggedHandles(post)} className="mt-4 text-text/95" />}
       {post.media && <PostMediaView media={post.media} />}
+      {post.kind === 'poll' && <PollView post={post} />}
       {moderator && hasRemovedVideo && <p className="mt-4 border border-dashed border-line px-3 py-2 text-xs text-muted">Video removed from members' view. Use the post's menu to put it back or delete it.</p>}
       {!post.body && !post.media && !hasRemovedVideo && post.mediaDeletedAt && <p className="mt-4 text-sm text-muted">This video was removed.</p>}
       {!moderator && !post.body && !post.media && !post.mediaDeletedAt && <p className="mt-4 text-sm text-muted">This video was removed.</p>}
@@ -228,8 +232,9 @@ export function PostCard({ item, spaceSlug, openComments = false }: { item: Feed
           className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 text-sm text-muted transition hover:bg-surface-2 hover:text-text"
         >
           <Icon name="comment" className="size-4" />
-          {comments.length} {comments.length === 1 ? 'comment' : 'comments'}
+          {comments.length} {post.kind === 'question' ? (comments.length === 1 ? 'answer' : 'answers') : comments.length === 1 ? 'comment' : 'comments'}
         </button>
+        <SaveButton post={post} />
       </footer>
 
       <AnimatePresence initial={false}>
@@ -266,6 +271,7 @@ export function PostCard({ item, spaceSlug, openComments = false }: { item: Feed
                       {editing === c.id
                         ? <EditWriting label="Edit comment" initial={c.body} maxLength={MAX_COMMENT_CHARS} variant="compact" size="sm" onSave={saveComment(c)} onCancel={() => setEditing(null)} />
                         : <RichText text={c.body} size="sm" tagged={taggedHandles(post, c.id)} className="mt-0.5 text-text/90" />}
+                      {post.kind === 'question' && !c.hiddenAt && <AnswerControls post={post} comment={c} />}
                     </div>
                   </li>
                 );

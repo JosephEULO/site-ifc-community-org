@@ -36,8 +36,8 @@ export function Skeleton({ className }: { className?: string }) {
   return <div aria-hidden className={clsx('animate-pulse bg-surface-2', className)} />;
 }
 
-export function EmptyState({ title, children, action, page = false }: { title: string; children?: React.ReactNode; action?: React.ReactNode; page?: boolean }) {
-  const Heading = page ? 'h1' : 'h3';
+export function EmptyState({ title, children, action, page = false, level = 'h3' }: { title: string; children?: React.ReactNode; action?: React.ReactNode; page?: boolean; level?: 'h2' | 'h3' }) {
+  const Heading = page ? 'h1' : level;
   return (
     <div className="rounded-[var(--radius-card)] border border-dashed border-line px-6 py-12 text-center">
       <Heading className="font-display text-2xl">{title}</Heading>

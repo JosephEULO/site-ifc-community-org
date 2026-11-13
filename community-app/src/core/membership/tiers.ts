@@ -13,8 +13,8 @@ export interface Tier {
 export const TIERS: Tier[] = [
   { id: 'community', name: 'Community Member', price: 'Free forever', unlocks: ['Profile', 'Lounge', 'Open groups', 'Events', 'Member directory'] },
   { id: 'storyteller', name: 'Aspiring Storyteller', price: '$9.99/mo', unlocks: ['Member resources', 'Workshop discounts', 'Monthly challenges'] },
-  { id: 'talent', name: 'Talent', price: '$19.99/mo', unlocks: ['A Talent Pool listing', 'Applying to casting calls'] },
-  { id: 'filmmaker', name: 'Filmmaker', price: '$29.99/mo', unlocks: ['Posting casting calls and projects', 'Searching the Talent Pool', 'Rough Cuts submissions'] },
+  { id: 'talent', name: 'Talent', price: '$19.99/mo', unlocks: ['An Actors & Crew listing', 'Applying to casting calls'] },
+  { id: 'filmmaker', name: 'Filmmaker', price: '$29.99/mo', unlocks: ['Posting casting calls and projects', 'Searching Actors & Crew', 'Rough Cuts submissions'] },
   { id: 'studio', name: 'Studio', price: '$49.99/mo', unlocks: ['Team seats', 'Featured listings'] },
 ];
 

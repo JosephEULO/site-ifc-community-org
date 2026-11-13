@@ -157,6 +157,36 @@ grant membership automatically; only the Super Admin's approval does.
   can do nothing but add a message, file a bug report or ask for a person.
 - **Tests:** `tests/adminOps.test.ts` (23).
 
+### Milestone 8: community features I (`20261113120000_community_features.sql`)
+
+- **Notifications follow settings:** `private.notify()` now checks `private.wants_notice()` for every kind (mentions,
+  comments and answers, event updates and waitlist places, Space activity); reactions and moderation outcomes stay
+  always on. `account_settings.show_online` (on by default) drives the online dots.
+- **Saved posts** (`saved_posts`, private, only posts you can see), **tags** (`post_tags`, kept from `#words` by a
+  trigger; `popular_tags()`), and **search** (`search(q)`, security invoker, so it returns only what the caller may
+  see; members, events, projects and resources need a sign-in).
+- **Events:** `events.capacity`, `registration_required`, `registration_closes_at`; `event_rsvps` (going,
+  interested, waitlist). A full event waitlists; a freed or added place moves the first person up and notifies
+  them (`waitlist_spot`); a moved or cancelled event notifies everyone going (`event_update`). `event_attendance()`.
+- **Actors & Crew:** `talent_listings` (Talent tier and up, never AI accounts; `private.can_be_listed()`),
+  `find_talent(side, …)` (Filmmaker tier and up, the team, the Super Admin; actors and crew by role category;
+  crew-only and actor-only fields shown on their own tab; location only when the member shows it),
+  `contact_listing()` (through the site only, one a day per member, 20 a day), `talent_contacts`,
+  `my_talent_access()`.
+- **Polls and questions:** `posts.kind`, `title`, `closes_at`, `best_answer_id`; `poll_options`, `poll_votes`
+  (`create_poll`, `vote_in_poll`, `poll_results`: results after voting, to the author or once closed);
+  `answer_votes`, `ask_question`, `choose_best_answer`. Answers notify the asker once (`answer`).
+- **Resource library:** `resource_categories`, `resources`, `resource_versions` (numbered in order), a private
+  `resources` bucket; the team adds them; opening starts at Aspiring Storyteller (`module_access` 'resources').
+- **Discussions:** `discussion_categories` (the Space's moderators), the `discussions` Space module, posts of kind
+  `discussion` with a title; `space_discussions()` lists threads by latest activity.
+- **Discovery:** `discovery_settings` (`save_discovery_settings()`, Super Admin, up to 8 shown) and `members_near()`
+  (the city a member shows, never device location).
+- **Weekly summary:** `queue_weekly_digest()` (service role, once a week) queues a `weekly_digest` email for members
+  whose Email summary is Weekly, with only posts and events they can see. `daily-upkeep` calls it on Mondays.
+  Nothing is sent until Resend is connected.
+- **Tests:** `tests/community.test.ts` (17).
+
 ### The AI support helper: needs Joey's Claude API key
 
 The `support-helper` function answers from the help text with Claude (official `@anthropic-ai/sdk`), labelled AI

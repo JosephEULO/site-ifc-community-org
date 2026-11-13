@@ -17,9 +17,10 @@ import { Avatar, ButtonLink, Card, EmptyState, Icon, panelId, Pill, Reveal, Role
 import { PostCard } from '../feed/PostCard';
 import { SharePrompt } from '../media/SharePrompt';
 import { JoinButton } from './JoinButton';
+import { DiscussionsPanel } from '../community/Discussions';
 import { visibilityLabel, visibilityExplainer } from './SpacesPage';
 
-const allTabs = ['Activity', 'About', 'Members', 'Events', 'Invites', 'Admin'] as const;
+const allTabs = ['Activity', 'Discussions', 'About', 'Members', 'Events', 'Invites', 'Admin'] as const;
 type Tab = (typeof allTabs)[number];
 
 export function SpacePage() {
@@ -59,6 +60,8 @@ export function SpacePage() {
   const tabs = allTabs.filter((t) =>
     t === 'Members' ? spaceModuleOn(space, 'members_list') || isSuperAdmin(viewer)
     : t === 'Events' ? isModuleOn('events') && spaceModuleOn(space, 'events')
+    // Discussions (milestone 8): titled threads, for whoever can see the Space's posts.
+    : t === 'Discussions' ? spaceModuleOn(space, 'discussions') && canSeePosts
     // Invite links: the Space's moderators and Super Admins (plan, section 2b).
     : t === 'Invites' ? canManageInvites(viewer, space)
     // The Admin tab (Joey, 2026-11-12): the Space's moderators, community moderators and Super Admins.
@@ -106,6 +109,8 @@ export function SpacePage() {
             {canSeePosts && posts.map((item, i) => <Reveal key={item.post.id} index={i}><PostCard spaceSlug={space.slug} item={item} /></Reveal>)}
           </>
         )}
+
+        {current === 'Discussions' && <DiscussionsPanel space={space} canParticipate={canParticipate} />}
 
         {current === 'About' && (
           <Card className="grid gap-6 p-6 md:grid-cols-2">

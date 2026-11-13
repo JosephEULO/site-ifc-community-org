@@ -48,7 +48,7 @@ describe('roles by department', () => {
     ]).success).toBe(true);
   });
 
-  it('the Talent Pool filters by department, on any role or the primary only', async () => {
+  it('Actors & Crew filters by department, on any role or the primary only', async () => {
     const camera = await getMembers({ departmentId: 'camera' });
     expect(camera.length).toBeGreaterThan(0);
     for (const m of camera) expect(m.roles.some((s) => getRole(s.roleId)?.department === 'camera'), m.handle).toBe(true);

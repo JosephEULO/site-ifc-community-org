@@ -6,7 +6,7 @@ export const DRAFT_HELP_TEXT = `About the Indie Film Collective
 The Indie Film Collective is a community for independent filmmakers: actors, writers, crew and everyone who makes films. Membership starts free.
 
 Membership and tiers
-Community membership is free forever. Four paid tiers (Aspiring Storyteller, Talent, Filmmaker and Studio) open more of the site, like Projects and the Talent Pool. Choose or change your tier in Settings, Membership.
+Community membership is free forever. Four paid tiers (Aspiring Storyteller, Talent, Filmmaker and Studio) open more of the site, like Projects and Actors & Crew. Choose or change your tier in Settings, Membership.
 
 Billing
 To change tier, update your card, see receipts or cancel, open Settings, Membership, then Manage billing. Payments are handled by Stripe; card details never reach the community site. If you cancel, you keep your tier until the end of the period you paid for. If a payment fails, you keep your tier for a short grace period while you update your card.

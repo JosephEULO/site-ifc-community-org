@@ -9,7 +9,7 @@ export interface RoleSelection {
   /**
    * How the role title shows on this profile, chosen from the role's displayLabels
    * (e.g. "Actress" for the Actor role). It is still the same role underneath, so search,
-   * filters and the Talent Pool always match it as that role.
+   * filters and Actors & Crew always match it as that role.
    */
   displayLabel?: string;
 }
@@ -145,7 +145,7 @@ export interface Space {
   /** Banner slides (Joey, 2026-11-12). Unset or empty: the cover shows on its own, as before. */
   hero?: HeroSlider;
   /** The Space's switches as the server sent them (live backend). Unset: read the demo settings. */
-  modules?: Partial<Record<'activity' | 'events' | 'members_list', boolean>>;
+  modules?: Partial<Record<'activity' | 'events' | 'members_list' | 'discussions', boolean>>;
   /** Draw the Space picture over the banner (Admin tab, Joey 2026-11-12). Unset means on. */
   showAvatar?: boolean;
 }
@@ -225,6 +225,10 @@ export interface Post {
    * someone who couldn't be tagged, or removed their tag, shows as plain text. Unset on old demo posts.
    */
   tags?: PostTag[];
+  /** A poll, a question or a Space discussion (milestone 8). Unset is an ordinary post. */
+  kind?: 'poll' | 'question' | 'discussion';
+  /** A discussion's title. */
+  title?: string;
 }
 
 /** A member tagged with @handle in a post (commentId unset) or one of its comments. */

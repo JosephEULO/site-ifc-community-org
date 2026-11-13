@@ -1,0 +1,112 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { describe, expect, it } from 'vitest';
+import { routes } from '@/app/router';
+import { useSession } from '@/core/auth/session';
+import { savedPostIds } from '@/core/community/mockCommunity';
+import { buildViewer } from '@/core/api/mockApi';
+
+globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
+
+function renderAt(path: string) {
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><RouterProvider router={router} /></QueryClientProvider>);
+  return router;
+}
+
+describe('Actors & Crew', () => {
+  it('a Filmmaker searches the Actors and Crew tabs and gets in touch through the Collective', async () => {
+    useSession.setState({ accountId: 'lab' }); // Rosa, Filmmaker tier
+    const user = userEvent.setup();
+    renderAt('/talent');
+    expect(await screen.findByRole('heading', { name: 'Actors & Crew', level: 1 })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Theo Marsh' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Luis Ferreira' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Crew' }));
+    expect(await screen.findByRole('link', { name: 'Luis Ferreira' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Get in touch with Luis Ferreira' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.type(within(dialog).getByLabelText('Project'), 'Tráfico');
+    await user.type(within(dialog).getByLabelText('Message'), 'Night exteriors in Elizabeth, three days in May.');
+    await user.click(within(dialog).getByRole('button', { name: 'Send' }));
+    expect(await within(dialog).findByText(/Sent\. Luis Ferreira sees it/)).toBeInTheDocument();
+  });
+
+  it('a Talent member can edit their listing but not search', async () => {
+    useSession.setState({ accountId: 'member' }); // Maya, Talent tier
+    renderAt('/talent');
+    expect(await screen.findByRole('heading', { name: 'Searching Actors & Crew is part of Filmmaker' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit my listing' })).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'Actors' })).not.toBeInTheDocument();
+  });
+});
+
+describe('events, search and saved posts', () => {
+  it('RSVP to an event, see it counted, and cancel', async () => {
+    useSession.setState({ accountId: 'member' });
+    const user = userEvent.setup();
+    renderAt('/events');
+    const going = await screen.findAllByRole('button', { name: /^Going:/ });
+    await user.click(going[0]!);
+    expect(await screen.findByText('You’re going')).toBeInTheDocument();
+    expect(screen.getAllByText(/of 12 places taken/)[0]).toHaveTextContent('3 of 12 places taken');
+    await user.click(screen.getByRole('button', { name: /^Cancel RSVP/ }));
+    expect(await screen.findByText('RSVP cancelled.')).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /Add to calendar/ }).length).toBeGreaterThan(0);
+  });
+
+  it('search shows posts and events the member can see', async () => {
+    useSession.setState({ accountId: 'member' });
+    renderAt('/search?q=lens');
+    expect(await screen.findByText(/results? for “lens”/)).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Events' })).toBeInTheDocument();
+  });
+
+  it('Save under a post puts it in Saved posts', async () => {
+    useSession.setState({ accountId: 'member' });
+    const user = userEvent.setup();
+    renderAt('/posts/p5');
+    await screen.findByText(/Fitting day/);
+    await user.click(await screen.findByRole('button', { name: 'Save post' }));
+    await screen.findByRole('button', { name: 'Saved post' });
+    expect(await savedPostIds(buildViewer('m-maya'))).toEqual(['p5']);
+  });
+});
+
+describe('discussions, the library and Discover', () => {
+  it('starts a discussion in a Space and lists it', async () => {
+    useSession.setState({ accountId: 'moderator' });
+    const user = userEvent.setup();
+    renderAt('/spaces/crew-call?tab=discussions');
+    await user.click(await screen.findByRole('button', { name: 'Start a discussion' }));
+    const form = screen.getByRole('form', { name: 'Start a discussion' });
+    await user.type(within(form).getByLabelText('Title'), 'Best budget wireless lavs?');
+    const editor = within(form).getByRole('textbox', { name: 'What you’d like to talk about' });
+    await user.click(editor);
+    await user.type(editor, 'Looking for something under $200 for a doc.');
+    await user.click(within(form).getByRole('button', { name: 'Start discussion' }));
+    expect(await screen.findByRole('link', { name: 'Best budget wireless lavs?' })).toBeInTheDocument();
+  });
+
+  it('the library shows locked titles below Storyteller, and the team can add one', async () => {
+    useSession.setState({ accountId: 'admin' });
+    renderAt('/resources');
+    expect(await screen.findByRole('heading', { name: 'Sweat Equity Agreement' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add a resource' })).toBeInTheDocument();
+  });
+
+  it('Discover shows its sections, and the Super Admin can rearrange them', async () => {
+    useSession.setState({ accountId: 'admin' });
+    const user = userEvent.setup();
+    renderAt('/discover');
+    expect(await screen.findByRole('heading', { name: 'Members near you' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Change sections' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('switch', { name: 'Show Members near you' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Save sections' }));
+    await screen.findByRole('heading', { name: 'Upcoming events and workshops' });
+    expect(screen.queryByRole('heading', { name: 'Members near you' })).not.toBeInTheDocument();
+  });
+});

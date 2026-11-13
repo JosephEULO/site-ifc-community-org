@@ -46,6 +46,7 @@ drop table if exists public.poll_options;
 
 drop function if exists public.contact_listing(uuid, text, text);
 drop table if exists public.talent_contacts;
+drop function if exists public.my_talent_access();
 drop function if exists public.find_talent(text, text, text, text, boolean, int);
 drop table if exists public.talent_listings;
 drop function if exists private.touch_listing();

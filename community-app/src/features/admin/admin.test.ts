@@ -127,9 +127,9 @@ describe('super-admin tools (data layer)', () => {
     await reviewApplication(admin(), 'app-nia', 'decline', 'Not this round.');
     const log = (await getAuditLog(admin()))!;
     const summaries = log.map((r) => r.summary);
-    expect(summaries).toEqual(expect.arrayContaining(['Turned off Talent Pool', "Updated Actors' Studio", 'Retired the role Background Performer', 'Declined a Lab application']));
+    expect(summaries).toEqual(expect.arrayContaining(['Turned off Actors & Crew', "Updated Actors' Studio", 'Retired the role Background Performer', 'Declined a Lab application']));
     expect(log.every((r) => r.actor !== undefined)).toBe(true);
-    expect(log.find((r) => r.summary === 'Turned off Talent Pool')?.actor?.id).toBe('m-joseph');
+    expect(log.find((r) => r.summary === 'Turned off Actors & Crew')?.actor?.id).toBe('m-joseph');
     // Newest first.
     expect([...log].sort((a, b) => b.at.localeCompare(a.at)).map((r) => r.id)).toEqual(log.map((r) => r.id));
   });

@@ -15,7 +15,10 @@ export const COMMUNITY_MODULES = [
   { id: 'members', label: 'Member directory', description: 'The searchable Members page. Profiles stay reachable from posts and links.' },
   { id: 'events', label: 'Events', description: 'Workshops, screenings and meetups across the community.' },
   { id: 'projects', label: 'Projects & Challenges', description: 'Project and challenge previews.' },
-  { id: 'talent', label: 'Talent Pool', description: 'Phase 2. Shows as "coming soon" while on.' },
+  { id: 'talent', label: 'Actors & Crew', description: 'Listings for actors and crew, with Actors and Crew tabs. Talent tier and up can be listed; Filmmaker and up can search and get in touch.' },
+  { id: 'discovery', label: 'Discover', description: 'The Discover page: upcoming events, members near you, open calls and top posts.' },
+  { id: 'polls', label: 'Polls and questions', description: 'Members can add a poll to a post, or ask a question and pick the best answer.' },
+  { id: 'resources', label: 'Resource library', description: 'Shared agreements, releases, call sheets and templates.' },
   { id: 'messages', label: 'Messages', description: 'Phase 2. Shows as "coming soon" while on.' },
 ] as const;
 export type CommunityModuleId = (typeof COMMUNITY_MODULES)[number]['id'];
@@ -25,6 +28,7 @@ export const SPACE_MODULES = [
   { id: 'activity', label: 'Activity', description: 'Posts and sharing in this Space.' },
   { id: 'events', label: 'Events', description: "This Space's events." },
   { id: 'members_list', label: 'Member list', description: 'Who belongs to this Space, for people allowed to see it.' },
+  { id: 'discussions', label: 'Discussions', description: 'Titled threads in categories, for longer conversations.' },
 ] as const;
 export type SpaceModuleId = (typeof SPACE_MODULES)[number]['id'];
 

@@ -34,6 +34,9 @@ const SCREENS: [string, string][] = [
   ['/spaces/crew-call?tab=invites', 'moderator'], ['/invite/not-a-code', 'member'],
   // Milestone 5: the Lab page with its invite links (Super Admin), and the review queue with emails and history.
   ['/lab', 'admin'], ['/lab/apply', 'lab'],
+  // Milestone 8: search, saved posts, Actors & Crew (searching as a Filmmaker), the library, Discover and discussions.
+  ['/talent', 'lab'], ['/search?q=lens', 'member'], ['/search', 'visitor'], ['/saved', 'member'], ['/resources', 'member'], ['/resources', 'admin'],
+  ['/discover', 'member'], ['/discover', 'admin'], ['/spaces/crew-call?tab=discussions', 'member'],
 ];
 
 /** Screens checked again in the light theme. */

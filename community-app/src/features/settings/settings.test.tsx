@@ -86,7 +86,7 @@ describe('settings page', () => {
     const user = userEvent.setup();
     renderAt('/settings');
     expect(await screen.findByText('Talent', { selector: 'p' })).toBeInTheDocument();
-    expect(screen.getByText('A Talent Pool listing')).toBeInTheDocument();
+    expect(screen.getByText('An Actors & Crew listing')).toBeInTheDocument();
     expect(screen.getByText('Monthly challenges')).toBeInTheDocument(); // included from the tier below
     expect(screen.getByText(/Indie Film Lab is separate from every tier/)).toBeInTheDocument();
     await user.click(screen.getByRole('switch', { name: 'New posts in my Spaces' }));

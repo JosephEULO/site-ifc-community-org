@@ -2,7 +2,8 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useEffect, useId, useRef, useState } from 'react';
-import { BACKEND, createPost, getStreamAdapter, postableSpaces, uploadAdapterFor } from '@/core/api';
+import { BACKEND, createPost, getStreamAdapter, isModuleOn, postableSpaces, uploadAdapterFor } from '@/core/api';
+import { askQuestion, createPoll, POLL_LIMITS, pollProblems } from '@/core/community';
 import { useViewer } from '@/core/auth/useViewer';
 import { isSuperAdmin } from '@/core/permissions';
 import { MAX_POST_CHARS, validatePostContent } from '@/core/profile/postSchema';
@@ -51,6 +52,11 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
   const [simulateFailure, setSimulateFailure] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
+  // Milestone 8: a poll or a question instead of an ordinary post.
+  const [postKind, setPostKind] = useState<'post' | 'poll' | 'question'>('post');
+  const [pollOptions, setPollOptions] = useState(['', '']);
+  const [pollDays, setPollDays] = useState('0');
+  const pollsOn = isModuleOn('polls');
   const [submitting, setSubmitting] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const posterInput = useRef<HTMLInputElement>(null);
@@ -118,9 +124,16 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
     const problems = validatePostContent(body, media);
     if (uploads.uploading) problems.push('Wait for uploads to finish.');
     if (uploads.failed) problems.push('Retry or remove the files that failed to upload.');
+    const closesAt = postKind === 'poll' && pollDays !== '0' ? new Date(Date.now() + Number(pollDays) * 86_400_000).toISOString() : null;
+    if (postKind === 'poll') problems.push(...pollProblems(pollOptions, closesAt));
+    if (postKind === 'question' && !body.trim()) problems.push('Write your question.');
     if (problems.length) return setErrors(problems);
     setSubmitting(true);
     const result = await createPost(viewer, { body, media, audience });
+    if (result.ok && postKind !== 'post') {
+      const extra = postKind === 'poll' ? await createPoll(viewer, result.value.id, pollOptions, closesAt) : await askQuestion(viewer, result.value.id);
+      if (!extra.ok) { setSubmitting(false); return setErrors([`Your post went up, but the ${postKind} didn’t: ${extra.errors[0] ?? 'try again'}.`]); }
+    }
     setSubmitting(false);
     if (!result.ok) return setErrors(result.errors);
     await queryClient.invalidateQueries({ queryKey: ['feed'] });
@@ -229,6 +242,46 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
               </div>
             </div>
             <p className="mt-3 text-xs text-muted">{uploads.captions ? 'Captions attached.' : 'No captions yet. Add a .vtt file above so everyone can follow along.'}</p>
+          </fieldset>
+        )}
+
+        {pollsOn && (
+          <fieldset className="border border-line p-4">
+            <legend className="px-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Kind of post</legend>
+            <div className="flex flex-wrap gap-4 text-sm">
+              {([['post', 'Post'], ['poll', 'Poll'], ['question', 'Question']] as const).map(([k, label]) => (
+                <label key={k} className="flex items-center gap-2">
+                  <input type="radio" name="post-kind" value={k} checked={postKind === k} onChange={() => setPostKind(k)} className="size-4 accent-[var(--color-tungsten)]" />{label}
+                </label>
+              ))}
+            </div>
+            {postKind === 'question' && <p className="mt-2 text-xs text-muted">Answers can be voted up, and you can choose the best one.</p>}
+            {postKind === 'poll' && (
+              <div className="mt-3 flex flex-col gap-2">
+                {pollOptions.map((o, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <input
+                      value={o} maxLength={POLL_LIMITS.maxLabel} aria-label={`Choice ${i + 1}`} placeholder={`Choice ${i + 1}`}
+                      onChange={(e) => setPollOptions((list) => list.map((x, j) => (j === i ? e.target.value : x)))}
+                      className={fieldClass}
+                    />
+                    {pollOptions.length > POLL_LIMITS.minOptions && (
+                      <button type="button" className="px-2 text-muted hover:text-text" aria-label={`Remove choice ${i + 1}`} onClick={() => setPollOptions((list) => list.filter((_, j) => j !== i))}>✕</button>
+                    )}
+                  </div>
+                ))}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  {pollOptions.length < POLL_LIMITS.maxOptions
+                    ? <Button type="button" variant="ghost" className="px-3 py-1.5" onClick={() => setPollOptions((list) => [...list, ''])}>Add a choice</Button>
+                    : <span className="text-xs text-muted">Up to 10 choices.</span>}
+                  <label className="flex items-center gap-2 text-xs text-muted">Closes
+                    <select value={pollDays} onChange={(e) => setPollDays(e.target.value)} className="border border-line bg-surface-2 px-2 py-1.5 text-sm text-text">
+                      <option value="0">Never</option><option value="1">In 1 day</option><option value="3">In 3 days</option><option value="7">In a week</option><option value="30">In 30 days</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+            )}
           </fieldset>
         )}
 
