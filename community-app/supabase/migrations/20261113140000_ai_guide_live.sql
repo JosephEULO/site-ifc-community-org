@@ -127,6 +127,7 @@ begin
           and (role is null or r.id = role) and (category is null or r.category_id = category)
           and (department is null or r.department_id = department)))
       and (q = '' or lower(p.display_name) like '%' || q || '%' or lower(p.handle::text) like '%' || q || '%'
+        -- Visitors can't search by what their card leaves out, such as a location.
         or (signed_in or private.profile_is_public(p.id)) and lower(p.location) like '%' || q || '%'
         or exists (
           select 1 from public.profile_roles pr join public.roles r on r.id = pr.role_id join public.role_categories c on c.id = r.category_id
@@ -144,6 +145,24 @@ end $$;
 insert into auth.users (id, email, raw_user_meta_data)
   values ('a1de0000-0000-4000-8000-000000000001', null, '{"display_name": "Community guide", "handle": "guide"}'::jsonb)
   on conflict (id) do nothing;
+-- Hosted Supabase Auth reads these as plain text and stumbles on empty (null) values when it lists users, so fill
+-- the ones this project has. The account has no email or password, so nobody can sign in as it.
+do $$
+declare c text;
+begin
+  for c in select column_name from information_schema.columns
+    where table_schema = 'auth' and table_name = 'users' and data_type in ('character varying', 'text')
+      and column_name in ('confirmation_token', 'recovery_token', 'email_change_token_new', 'email_change',
+        'email_change_token_current', 'phone_change', 'phone_change_token', 'reauthentication_token')
+  loop
+    execute format('update auth.users set %I = coalesce(%I, '''') where id = %L', c, c, 'a1de0000-0000-4000-8000-000000000001');
+  end loop;
+  if exists (select 1 from information_schema.columns where table_schema = 'auth' and table_name = 'users' and column_name = 'aud') then
+    execute $q$update auth.users set aud = coalesce(aud, 'authenticated'), role = coalesce(role, 'authenticated'),
+      instance_id = coalesce(instance_id, '00000000-0000-0000-0000-000000000000')
+      where id = 'a1de0000-0000-4000-8000-000000000001'$q$;
+  end if;
+end $$;
 delete from public.space_members where profile_id = 'a1de0000-0000-4000-8000-000000000001';
 update public.profiles set is_ai = true, bio = 'The Collective''s AI community guide. It welcomes newcomers, introduces members and nudges unanswered questions. It is an AI and has no powers.'
   where id = 'a1de0000-0000-4000-8000-000000000001';
