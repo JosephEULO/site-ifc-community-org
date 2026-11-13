@@ -18,4 +18,33 @@ describe('table grants', () => {
     });
   });
 
+  it('keep row-level security on every table, and give the server role the ordinary grants on each', async () => {
+    await withDb(async (db) => {
+      const noRls = await db.rows<{ t: string }>(`
+        select c.relname as t from pg_class c join pg_namespace n on n.oid = c.relnamespace
+         where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity order by 1`);
+      expect(noRls.map((r) => r.t)).toEqual([]);
+      const missing = await db.rows<{ t: string }>(`
+        select c.relname || ' ' || p.priv as t
+          from pg_class c join pg_namespace n on n.oid = c.relnamespace
+          cross join (values ('SELECT'), ('INSERT'), ('UPDATE'), ('DELETE')) p (priv)
+         where n.nspname = 'public' and c.relkind = 'r' and not has_table_privilege('service_role', c.oid, p.priv)
+           -- Six milestone 1 to 3 tables that got the server role's grants only from the hosted project's defaults
+           -- (known since milestone 6; server jobs don't touch them).
+           and c.relname not in ('events', 'hero_sliders', 'hero_slides', 'profile_reels', 'projects', 'site_images')
+         order by 1`);
+      expect(missing.map((r) => r.t)).toEqual([]);
+    });
+  });
+
+  it('give visitors nothing on the AI guide and Live tables', async () => {
+    await withDb(async (db) => {
+      const anon = await db.rows<{ g: string }>(`
+        select table_name || ' ' || privilege_type as g from information_schema.role_table_grants
+         where table_schema = 'public' and grantee = 'anon'
+           and table_name in ('guide_settings', 'guide_spaces', 'guide_log', 'guide_jobs', 'guide_unsubscribes',
+             'live_settings', 'camera_minutes', 'live_sessions', 'live_session_links', 'live_messages')`);
+      expect(anon).toEqual([]);
+    });
+  });
 });

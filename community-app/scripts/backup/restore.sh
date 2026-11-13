@@ -30,9 +30,11 @@ for f in "$here"/supabase/migrations/*.sql; do "${psql_t[@]}" -f "$f"; done
 echo "3. Loading the data"
 {
   echo "begin;"
+  # Milestone 9b's migration makes the AI guide's account (and its settings row); the backup holds both.
+  echo "delete from public.guide_settings; delete from auth.users where id = 'a1de0000-0000-4000-8000-000000000001';"
   echo "set session_replication_role = replica;"
   # The reference-data migration adds the same starting rows the backup holds.
-  echo "truncate public.space_modules, public.spaces, public.module_access, public.community_modules, public.roles, public.departments, public.role_categories, public.site_images, public.billing_settings, public.tier_plans, public.retention_settings, public.support_settings, public.discovery_settings, public.resource_categories cascade;"
+  echo "truncate public.space_modules, public.spaces, public.module_access, public.community_modules, public.roles, public.departments, public.role_categories, public.site_images, public.billing_settings, public.tier_plans, public.retention_settings, public.support_settings, public.discovery_settings, public.resource_categories, public.live_settings cascade;"
   # The media migration adds the storage buckets, which the backup holds too (with their files' rows).
   echo "do \$\$ begin if to_regclass('storage.buckets') is not null then perform set_config('storage.allow_delete_query', 'true', true); delete from storage.buckets where id in ('incoming', 'post-images', 'portfolio', 'pictures', 'originals', 'resources'); end if; end \$\$;"
   # A newer pg_dump (17 and up) writes "SET transaction_timeout", which an older server rejects; it only resets a
