@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -63,6 +63,25 @@ describe('Admin, API keys', () => {
     expect(await within(custom).findByText('No custom keys yet.', undefined, W)).toBeInTheDocument();
     const stripe = screen.getByRole('region', { name: 'Stripe' });
     expect(within(stripe).getByRole('link', { name: 'Manage Stripe keys in Billing' })).toHaveAttribute('href', '/admin?tab=billing');
+  });
+
+  it('has OpenAI and Google Gemini rows, kept for future use, with their own format checks', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    renderAt('/admin?tab=keys');
+    for (const [service, name, good, hint] of [['OpenAI', 'OPENAI_API_KEY', 'sk-proj-' + 'a'.repeat(30) + 'Zz99', 'Zz99'], ['Google Gemini', 'GEMINI_API_KEY', 'AIza' + 'b'.repeat(31) + 'Qq77', 'Qq77']] as const) {
+      const card = await screen.findByRole('region', { name: service }, W);
+      expect(within(card).getByText('Stored for future use: nothing in the site uses it yet.')).toBeInTheDocument();
+      const form = within(card).getByRole('form', { name: `API key (${name})` });
+      const field = within(form).getByLabelText(/API key/);
+      await user.type(field, 'wrong-key');
+      await user.click(within(form).getByRole('button', { name: 'Save' }));
+      expect(await within(form).findByText(service === 'OpenAI' ? 'An OpenAI API key starts with sk-.' : 'A Gemini API key starts with AIza and is 39 characters long.', undefined, W)).toBeInTheDocument();
+      await user.clear(field);
+      await user.type(field, good);
+      await waitFor(() => expect(field).toHaveValue(good), W);
+      await user.click(within(form).getByRole('button', { name: 'Save' }));
+      expect(await within(form).findByText(new RegExp(`^Saved, ending …${hint}`), undefined, W)).toBeInTheDocument();
+    }
   });
 
   it('is for the Super Admin only', async () => {

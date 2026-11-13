@@ -2,6 +2,8 @@
  * "Check connection" in Admin, API keys (the check-integration Edge Function): one harmless read per service, and what
  * its answer means in plain words. No keys are written, nothing is sent to members, and a value is never echoed.
  *   anthropic          the Claude API's model list (the function uses the official SDK: models.list)
+ *   openai             OpenAI's model list (kept for future use; nothing else uses the key yet)
+ *   gemini             Google Gemini's model list (kept for future use; nothing else uses the key yet)
  *   cloudflare_stream  the account's Stream signing keys (metadata only), which also confirms the signing key ID
  *   resend             the account's sending domains, which also confirms the sender's domain is verified
  *   agora              no simple read exists, so only the saved values' shape is checked
@@ -14,7 +16,7 @@ import { readStreamConfig } from './stream.ts';
 
 export interface CheckResult { ok: boolean; message: string }
 
-export const CHECKABLE: readonly KeyService[] = ['anthropic', 'cloudflare_stream', 'agora', 'resend'];
+export const CHECKABLE: readonly KeyService[] = ['anthropic', 'openai', 'gemini', 'cloudflare_stream', 'agora', 'resend'];
 
 export function isCheckable(v: unknown): v is KeyService {
   return typeof v === 'string' && (CHECKABLE as readonly string[]).includes(v);
@@ -23,6 +25,8 @@ export function isCheckable(v: unknown): v is KeyService {
 /** What's missing before a check can run, or null when everything a service needs is there. */
 export function missingForCheck(service: KeyService, keys: EnvReader): CheckResult | null {
   if (service === 'anthropic') return keys('ANTHROPIC_API_KEY') ? null : { ok: false, message: 'No Claude API key is saved here or set as a server secret.' };
+  if (service === 'openai') return keys('OPENAI_API_KEY') ? null : { ok: false, message: 'No OpenAI API key is saved here or set as a server secret.' };
+  if (service === 'gemini') return keys('GEMINI_API_KEY') ? null : { ok: false, message: 'No Gemini API key is saved here or set as a server secret.' };
   if (service === 'cloudflare_stream') return readStreamConfig(keys) ? null : { ok: false, message: 'Some Cloudflare Stream values are missing or look wrong: all five are needed.' };
   if (service === 'resend') return readResendConfig(keys) ? null : { ok: false, message: 'The Resend API key and the sender (EMAIL_FROM) are both needed.' };
   return readAgoraConfig(keys) ? null : { ok: false, message: 'The Agora App ID and App Certificate are both needed, 32 letters and digits each.' };
@@ -77,6 +81,29 @@ export function describeResendCheck(status: number, body: unknown, from: string 
   if (!match) return { ok: false, message: `The key works, but ${domain || 'the sender’s domain'} isn’t added in Resend yet.` };
   if (match.status !== 'verified') return { ok: false, message: `The key works, but ${domain} isn’t verified in Resend yet.` };
   return { ok: true, message: `Resend accepted the key and ${domain} is verified.` };
+}
+
+// OpenAI and Google Gemini (kept for future use) -----------------------------------------------------------------------
+
+export function openaiCheckRequest(keys: EnvReader): { url: string; init: RequestInit } | null {
+  const key = keys('OPENAI_API_KEY');
+  return key ? { url: 'https://api.openai.com/v1/models', init: { method: 'GET', headers: { Authorization: `Bearer ${key}` } } } : null;
+}
+
+export function geminiCheckRequest(keys: EnvReader): { url: string; init: RequestInit } | null {
+  const key = keys('GEMINI_API_KEY');
+  // The key goes in a header, never in the address, so it can't end up in a log of addresses.
+  return key ? { url: 'https://generativelanguage.googleapis.com/v1beta/models', init: { method: 'GET', headers: { 'x-goog-api-key': key } } } : null;
+}
+
+/** What a model-list answer means, for OpenAI and Gemini alike. */
+export function describeModelListCheck(service: 'openai' | 'gemini', status: number, body: unknown): CheckResult {
+  const name = service === 'openai' ? 'OpenAI' : 'Google Gemini';
+  const b = body as { data?: unknown; models?: unknown } | null;
+  if (status === 401 || status === 403 || (service === 'gemini' && status === 400)) return { ok: false, message: `${name} turned the key down.` };
+  if (status === 429) return { ok: false, message: `${name} accepted the key but says it’s over its limit or has no credit.` };
+  if (status !== 200 || !Array.isArray(service === 'openai' ? b?.data : b?.models)) return { ok: false, message: `${name} didn’t answer as expected (${status}). Try again.` };
+  return { ok: true, message: `${name} accepted the key. It’s kept for future use: nothing in the site uses it yet.` };
 }
 
 // Claude API -------------------------------------------------------------------------------------------------------------

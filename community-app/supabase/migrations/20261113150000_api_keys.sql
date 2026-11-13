@@ -7,7 +7,8 @@
 --     writes an audit line naming the key and its last 4 characters, never the value;
 --   * only the server role (Edge Functions) reads values, through api_key_values(); the functions fall back to their
 --     Supabase secrets when a key isn't saved here.
--- Built-in keys: the Claude API, Cloudflare Stream (also camera Live), Agora and Resend. Stripe stays in Admin, Billing.
+-- Built-in keys: the Claude API, Cloudflare Stream (also camera Live), Agora and Resend; OpenAI and Google Gemini are kept
+-- for future use (nothing uses them yet). Stripe stays in Admin, Billing.
 -- Custom keys (UPPER_SNAKE_CASE names) are for future tools. Visitors, members, moderators and AI accounts get nothing.
 
 -- 1. Which keys are built in, and what each looks like -------------------------------------------------------------------
@@ -24,6 +25,8 @@ language sql immutable set search_path = '' as $$
     ('CLOUDFLARE_STREAM_CUSTOMER_CODE', 'cloudflare_stream', '^[a-z0-9]{6,64}$', 'The customer code is the part after customer- in Stream''s playback addresses.'),
     ('AGORA_APP_ID', 'agora', '^[0-9a-fA-F]{32}$', 'The Agora App ID is 32 letters and digits.'),
     ('AGORA_APP_CERTIFICATE', 'agora', '^[0-9a-fA-F]{32}$', 'The Agora App Certificate is 32 letters and digits.'),
+    ('OPENAI_API_KEY', 'openai', '^sk-[A-Za-z0-9_-]{20,250}$', 'An OpenAI API key starts with sk-.'),
+    ('GEMINI_API_KEY', 'gemini', '^AIza[0-9A-Za-z_-]{35}$', 'A Gemini API key starts with AIza and is 39 characters long.'),
     ('RESEND_API_KEY', 'resend', '^re_[A-Za-z0-9_]{10,200}$', 'A Resend API key starts with re_.'),
     ('EMAIL_FROM', 'resend', '^([^<>@]{1,80} <)?[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}>?$', 'Write the sender like Indie Film Lab <lab@theindiefilmcollective.org>.'),
     ('EMAIL_REPLY_TO', 'resend', '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$', 'The reply-to is one email address.')
@@ -42,7 +45,7 @@ $$;
 
 create table public.api_keys (
   name text primary key check (name ~ '^[A-Z][A-Z0-9_]{1,63}$'),
-  service text not null check (service in ('anthropic', 'cloudflare_stream', 'agora', 'resend', 'custom')),
+  service text not null check (service in ('anthropic', 'openai', 'gemini', 'cloudflare_stream', 'agora', 'resend', 'custom')),
   vault_id uuid not null,
   -- The last 4 characters, or null for a value too short to show any of it.
   hint text check (hint is null or char_length(hint) = 4),
@@ -52,7 +55,7 @@ create table public.api_keys (
 
 -- The last "Check connection" per service (the check-integration function writes it).
 create table public.integration_checks (
-  service text primary key check (service in ('anthropic', 'cloudflare_stream', 'agora', 'resend')),
+  service text primary key check (service in ('anthropic', 'openai', 'gemini', 'cloudflare_stream', 'agora', 'resend')),
   checked_at timestamptz not null default now(),
   ok boolean not null,
   message text not null default '' check (char_length(message) <= 300)

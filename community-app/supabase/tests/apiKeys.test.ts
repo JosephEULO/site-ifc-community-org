@@ -33,6 +33,14 @@ describe('API keys', () => {
     expect(await db.fails("select public.save_api_key('ANTHROPIC_API_KEY', 'not-a-key')")).toMatch(/starts with sk-ant-/);
     expect(await db.fails("select public.save_api_key('CLOUDFLARE_ACCOUNT_ID', 'nope')")).toMatch(/32 letters/);
     expect(await db.fails("select public.save_api_key('SOMETHING_ELSE', 'value-of-it')")).toMatch(/Add it as a custom key/);
+    // OpenAI and Gemini are built in (kept for future use), each with its own shape.
+    await db.query("select public.save_api_key('OPENAI_API_KEY', $1)", ['sk-proj-' + 'a'.repeat(30) + 'Zz99']);
+    await db.query("select public.save_api_key('GEMINI_API_KEY', $1)", ['AIza' + 'b'.repeat(31) + 'Qq77']);
+    expect((await status(db)).keys.filter((k) => k.service === 'openai' || k.service === 'gemini').map((k) => [k.name, k.service, k.hint]))
+      .toEqual([['GEMINI_API_KEY', 'gemini', 'Qq77'], ['OPENAI_API_KEY', 'openai', 'Zz99']]);
+    expect(await db.fails("select public.save_api_key('OPENAI_API_KEY', 'pk-nope-nope-nope-nope-nope')")).toMatch(/starts with sk-/);
+    expect(await db.fails("select public.save_api_key('GEMINI_API_KEY', 'AIzaTooShort')")).toMatch(/starts with AIza/);
+    expect(await db.fails("select public.save_api_key('OPENAI_API_KEY', 'sk-proj-value-123456789012345', true)")).toMatch(/That name is taken/);
     // Replacing keeps one row and one Vault value; the value is stored encrypted in Vault, not in the table.
     await db.query("select public.save_api_key('ANTHROPIC_API_KEY', $1)", [CLAUDE.replace('WXYZ', 'ABCD')]);
     await db.asOwner();
@@ -42,8 +50,9 @@ describe('API keys', () => {
     expect(row.hint).toBe('ABCD');
     // The audit log names the key and its last 4 characters, never the value.
     const audit = await db.rows<{ summary: string; detail: string }>("select summary, detail from public.audit_log where summary like '%API key%' order by id");
-    expect(audit.map((a) => a.summary)).toEqual(['Saved API key ANTHROPIC_API_KEY', 'Saved API key RESEND_API_KEY', 'Saved API key AGORA_APP_ID', 'Replaced API key ANTHROPIC_API_KEY']);
-    expect(JSON.stringify(audit)).not.toMatch(/sk-ant-|re_a{5}|970ca35de60c/);
+    expect(audit.map((a) => a.summary)).toEqual(['Saved API key ANTHROPIC_API_KEY', 'Saved API key RESEND_API_KEY', 'Saved API key AGORA_APP_ID',
+      'Saved API key OPENAI_API_KEY', 'Saved API key GEMINI_API_KEY', 'Replaced API key ANTHROPIC_API_KEY']);
+    expect(JSON.stringify(audit)).not.toMatch(/sk-ant-|sk-proj-|AIzab|re_a{5}|970ca35de60c/);
   }));
 
   it('custom keys need an UPPER_SNAKE_CASE name that isn’t built in, Supabase’s or Stripe’s; short values show no hint', () => withDb(async (db) => {

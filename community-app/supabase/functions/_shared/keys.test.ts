@@ -4,8 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  agoraCheck, cloudflareCheckRequest, describeAnthropicCheck, describeCloudflareCheck, describeResendCheck, isCheckable, missingForCheck,
-  resendCheckRequest,
+  agoraCheck, cloudflareCheckRequest, describeAnthropicCheck, describeCloudflareCheck, describeModelListCheck, describeResendCheck, geminiCheckRequest,
+  isCheckable, missingForCheck, openaiCheckRequest, resendCheckRequest,
 } from './integrations';
 import { KEY_NAMES, keyReader, type KeyStoreClient } from './keys';
 
@@ -84,6 +84,22 @@ describe('Check connection', () => {
     expect(describeResendCheck(200, { data: [] }, from).message).toMatch(/isn’t added/);
     expect(describeResendCheck(401, { name: 'restricted_api_key' }, from).ok).toBe(true);
     expect(describeResendCheck(401, { name: 'validation_error' }, from).ok).toBe(false);
+  });
+
+  it('OpenAI and Gemini: one model-list read each; Gemini’s key goes in a header, never the address', () => {
+    expect(isCheckable('openai') && isCheckable('gemini')).toBe(true);
+    expect(missingForCheck('openai', env({}))?.message).toMatch(/No OpenAI API key/);
+    expect(openaiCheckRequest(env({ OPENAI_API_KEY: 'sk-abc' }))).toEqual({ url: 'https://api.openai.com/v1/models', init: { method: 'GET', headers: { Authorization: 'Bearer sk-abc' } } });
+    const g = geminiCheckRequest(env({ GEMINI_API_KEY: 'AIzaSecret' }))!;
+    expect(g).toEqual({ url: 'https://generativelanguage.googleapis.com/v1beta/models', init: { method: 'GET', headers: { 'x-goog-api-key': 'AIzaSecret' } } });
+    expect(g.url).not.toContain('AIza');
+    expect(openaiCheckRequest(env({}))).toBeNull();
+    expect(describeModelListCheck('openai', 200, { data: [] })).toEqual({ ok: true, message: 'OpenAI accepted the key. It’s kept for future use: nothing in the site uses it yet.' });
+    expect(describeModelListCheck('gemini', 200, { models: [] }).ok).toBe(true);
+    expect(describeModelListCheck('openai', 401, {}).message).toBe('OpenAI turned the key down.');
+    expect(describeModelListCheck('gemini', 400, {}).message).toBe('Google Gemini turned the key down.');
+    expect(describeModelListCheck('openai', 429, {}).message).toMatch(/over its limit/);
+    expect(describeModelListCheck('gemini', 200, { data: [] }).ok).toBe(false);
   });
 
   it('Claude API and Agora', () => {

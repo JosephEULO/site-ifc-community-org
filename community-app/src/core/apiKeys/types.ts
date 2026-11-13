@@ -1,9 +1,9 @@
 /**
  * API keys in Admin (Super Admin only; Joey, 2026-11-13). Values are kept encrypted on the server (Supabase Vault);
- * the browser only ever sees a key's last 4 characters. The same rules as the database
+ * the browser only ever sees a key's last 4 characters. OpenAI and Gemini keys are kept for future use only. The same rules as the database
  * (supabase/migrations/20261113150000_api_keys.sql). Stripe's keys stay in Admin, Billing.
  */
-export type KeyService = 'anthropic' | 'cloudflare_stream' | 'agora' | 'resend';
+export type KeyService = 'anthropic' | 'openai' | 'gemini' | 'cloudflare_stream' | 'agora' | 'resend';
 
 export interface BuiltInKey {
   name: string;
@@ -18,6 +18,8 @@ export interface BuiltInKey {
 
 export const SERVICES: { id: KeyService; label: string; about: string }[] = [
   { id: 'anthropic', label: 'Claude API (Anthropic)', about: 'The AI community guide and the support helper. Create a key in the Claude Console, with a monthly spend limit.' },
+  { id: 'openai', label: 'OpenAI', about: 'Stored for future use: nothing in the site uses it yet.' },
+  { id: 'gemini', label: 'Google Gemini', about: 'Stored for future use: nothing in the site uses it yet.' },
   { id: 'cloudflare_stream', label: 'Cloudflare Stream', about: 'Your videos and camera Live (the default provider). All five values are needed.' },
   { id: 'agora', label: 'Agora', about: 'Camera Live, if you switch to Agora in Admin, Live.' },
   { id: 'resend', label: 'Resend', about: 'Every email the site sends. The sender must be on a domain verified in Resend.' },
@@ -25,6 +27,8 @@ export const SERVICES: { id: KeyService; label: string; about: string }[] = [
 
 export const BUILT_IN_KEYS: BuiltInKey[] = [
   { name: 'ANTHROPIC_API_KEY', service: 'anthropic', label: 'API key', help: 'Starts with sk-ant-.', pattern: /^sk-ant-[A-Za-z0-9_-]{20,250}$/, problem: 'A Claude API key starts with sk-ant-.' },
+  { name: 'OPENAI_API_KEY', service: 'openai', label: 'API key', help: 'Starts with sk-. Create one in the OpenAI platform, with a spend limit.', pattern: /^sk-[A-Za-z0-9_-]{20,250}$/, problem: 'An OpenAI API key starts with sk-.' },
+  { name: 'GEMINI_API_KEY', service: 'gemini', label: 'API key', help: 'Starts with AIza (39 characters). Create one in Google AI Studio.', pattern: /^AIza[0-9A-Za-z_-]{35}$/, problem: 'A Gemini API key starts with AIza and is 39 characters long.' },
   { name: 'CLOUDFLARE_ACCOUNT_ID', service: 'cloudflare_stream', label: 'Account ID', help: '32 letters and digits, on the Cloudflare dashboard’s overview.', pattern: /^[a-f0-9]{32}$/, problem: 'The Cloudflare account ID is 32 letters and digits (a to f, 0 to 9).' },
   { name: 'CLOUDFLARE_STREAM_API_TOKEN', service: 'cloudflare_stream', label: 'API token', help: 'A token with “Stream: Edit” only.', pattern: /^[A-Za-z0-9_-]{30,200}$/, problem: 'Paste the Stream API token as Cloudflare shows it.' },
   { name: 'CLOUDFLARE_STREAM_KEY_ID', service: 'cloudflare_stream', label: 'Signing key ID', help: 'From a Stream signing key you create.', pattern: /^[a-f0-9]{32}$/, problem: 'The signing key ID is 32 letters and digits (a to f, 0 to 9).' },
