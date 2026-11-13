@@ -238,21 +238,35 @@ grant membership automatically; only the Super Admin's approval does.
   `live_camera`), all for the server role; every write goes through a function. AI accounts never watch or go live.
 - **Tests:** `tests/aiGuideLive.test.ts` (20), `tests/grants.test.ts` (3).
 
+### API keys (`20261113150000_api_keys.sql`)
+
+- **Admin, API keys** (Super Admin only): the Claude API, Cloudflare Stream (five values), Agora, Resend (key, sender,
+  reply-to), and custom keys (UPPER_SNAKE_CASE, not a built-in, Supabase or Stripe name). Stripe stays in Admin, Billing.
+- `api_keys` (name, service, Vault id, last 4 characters) and `integration_checks`; no reading rules, nothing granted to
+  visitors or members. `save_api_key()`, `remove_api_key()` and `api_keys_status()` check the role inside; each change
+  writes an audit line with the key's name and last 4 characters only. `api_key_values()` (service role only) reads
+  values for the Edge Functions, which use a saved key first and their Supabase secret as the fallback
+  (`functions/_shared/keys.ts`). `record_integration_check()` stores the result of `check-integration` (one harmless read
+  per service; Agora: the values' shape only).
+- A restore leaves the keys out (Vault isn't in backups): enter them again after a restore.
+- **Tests:** `tests/apiKeys.test.ts` (4).
+
 ### Camera Live: Cloudflare Stream Live (default) or Agora
 
 `live-pass` answers 503 "Not connected yet" while the session's provider lacks its secrets. Cloudflare Stream Live
 uses the Stream secrets listed above for `stream-video` (hosts broadcast from the browser over WHIP, viewers play a
 signed WHEP address; the host's own recording uploads to Stream as the replay). Agora needs `AGORA_APP_ID` and
-`AGORA_APP_CERTIFICATE` (short-lived RTC tokens: host publishes, viewers only subscribe; ask Agora to turn on co-host
+`AGORA_APP_CERTIFICATE` (in Admin, API keys, or as secrets) (short-lived RTC tokens: host publishes, viewers only subscribe; ask Agora to turn on co-host
 authentication so that's enforced), and Agora's browser SDK still has to be added to the app. Replays go to Cloudflare
-Stream for both. With Joey's yes: set the secrets, deploy `live-pass`, then switch camera Live on in Admin, Live.
+Stream for both. With Joey's yes: enter the keys in Admin, API keys (or set them as secrets), deploy `live-pass`, then switch camera
+Live on in Admin, Live.
 
 ### The AI support helper: needs Joey's Claude API key
 
 The `support-helper` function answers from the help text with Claude (official `@anthropic-ai/sdk`), labelled AI
 in every message. It reads the model and caps from Admin, Support; it can't see accounts, payments or Lab
-applications. Until `ANTHROPIC_API_KEY` is set as the function's secret (never in the repository or a `VITE_`
-variable), it answers "Not connected yet" and the chat waits for a person. With Joey's yes: set the secret, deploy
+applications. Until `ANTHROPIC_API_KEY` is saved in Admin, API keys or set as the function's secret (never in the repository or a
+`VITE_` variable), it answers "Not connected yet" and the chat waits for a person. With Joey's yes: enter the key in Admin, API keys (or set the secret), deploy
 `support-helper`, `invite-member`, `accept-invite` and `daily-upkeep`, schedule `daily-upkeep` once a day with
 Supabase Cron, and turn the helper on in Admin, Support.
 

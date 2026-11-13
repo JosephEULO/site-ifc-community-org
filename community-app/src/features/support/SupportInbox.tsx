@@ -133,7 +133,7 @@ function HelperSettingsForm({ value }: { value: SupportSettings }) {
           <h2 id={headingId} className="font-display text-3xl">Support helper and help text</h2>
           <p className="mt-1 max-w-2xl text-sm text-muted">
             The helper is an AI (labelled as AI everywhere) that answers only from this help text. It can’t see or change accounts, payments or Lab applications,
-            steps back as soon as staff reply, and files bug reports. On the live site it needs the Claude key on the server; the caps keep the cost in check.
+            steps back as soon as staff reply, and files bug reports. On the live site it needs the Claude API key, which you add in Admin, API keys (a server secret works too); the caps keep the cost in check.
           </p>
         </div>
         {OPERATIONS_ARE_DEMO && <MockBadge>Preview: scripted demo helper</MockBadge>}

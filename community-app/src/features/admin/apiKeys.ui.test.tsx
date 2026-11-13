@@ -1,0 +1,75 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { routes } from '@/app/router';
+import { useSession } from '@/core/auth/session';
+import { apiKeysStatus, resetDemoApiKeys, saveApiKey } from '@/core/apiKeys';
+import { buildViewer } from '@/core/api/mockApi';
+
+globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
+
+function renderAt(path: string, accountId = 'admin') {
+  useSession.setState({ accountId });
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><RouterProvider router={router} /></QueryClientProvider>);
+  return router;
+}
+
+beforeEach(() => resetDemoApiKeys());
+const W = { timeout: 5000 };
+const CLAUDE = 'sk-ant-api03-' + 'x'.repeat(40) + 'WXYZ';
+
+describe('Admin, API keys', () => {
+  it('saves the Claude key and shows only its last 4 characters; the field is cleared and the value never shown', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    renderAt('/admin?tab=keys');
+    const claude = await screen.findByRole('region', { name: 'Claude API (Anthropic)' }, W);
+    const form = within(claude).getByRole('form', { name: 'API key (ANTHROPIC_API_KEY)' });
+    expect(within(form).getByText('Not saved here. A server secret is used if one is set.')).toBeInTheDocument();
+    const field = within(form).getByLabelText(/API key/);
+    expect(field).toHaveAttribute('type', 'password');
+    await user.type(field, 'not-a-key');
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+    expect(await within(form).findByText('A Claude API key starts with sk-ant-.', undefined, W)).toBeInTheDocument();
+    await user.clear(field);
+    await user.type(field, CLAUDE);
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+    expect(await within(form).findByText(/^Saved, ending …WXYZ/, undefined, W)).toBeInTheDocument();
+    expect(field).toHaveValue('');
+    expect(document.body.textContent).not.toContain(CLAUDE.slice(0, 16));
+    // The preview's check only says whether every value is saved; nothing is sent.
+    await user.click(within(claude).getByRole('button', { name: /Check connection/ }));
+    expect(await within(claude).findByText(/Connected: Preview: every value is saved/, undefined, W)).toBeInTheDocument();
+  });
+
+  it('adds and removes a custom key; built-in and Stripe names are refused; Stripe links to Billing', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    renderAt('/admin?tab=keys');
+    const custom = await screen.findByRole('region', { name: 'Custom keys' }, W);
+    const form = within(custom).getByRole('form', { name: 'Add a custom key' });
+    await user.type(within(form).getByLabelText('Name'), 'stripe_secret_key');
+    await user.type(within(form).getByLabelText('Value'), 'value-of-it-123');
+    await user.click(within(form).getByRole('button', { name: 'Add a custom key' }));
+    expect(await within(custom).findByText('That name is taken: choose another name for a custom key.', undefined, W)).toBeInTheDocument();
+    await user.clear(within(form).getByLabelText('Name'));
+    await user.type(within(form).getByLabelText('Name'), 'mapbox_token');
+    await user.click(within(form).getByRole('button', { name: 'Add a custom key' }));
+    const list = await within(custom).findByRole('list', { name: 'Custom keys' }, W);
+    expect(within(list).getByRole('listitem')).toHaveTextContent(/MAPBOX_TOKEN · saved, ending …-123/);
+    expect(document.body.textContent).not.toContain('value-of-it');
+    await user.click(within(list).getByRole('button', { name: 'Remove MAPBOX_TOKEN' }));
+    expect(await within(custom).findByText('No custom keys yet.', undefined, W)).toBeInTheDocument();
+    const stripe = screen.getByRole('region', { name: 'Stripe' });
+    expect(within(stripe).getByRole('link', { name: 'Manage Stripe keys in Billing' })).toHaveAttribute('href', '/admin?tab=billing');
+  });
+
+  it('is for the Super Admin only', async () => {
+    renderAt('/admin?tab=keys', 'moderator');
+    expect(await screen.findByText(/Only the Super Admin can see API keys|Admins only/, undefined, W)).toBeInTheDocument();
+    expect(await apiKeysStatus(buildViewer('m-sam'))).toBeNull();
+    expect((await saveApiKey(buildViewer('m-sam'), 'ANTHROPIC_API_KEY', CLAUDE)).ok).toBe(false);
+    expect(screen.queryByRole('region', { name: 'Claude API (Anthropic)' })).toBeNull();
+  });
+});

@@ -1,0 +1,62 @@
+/**
+ * API keys in Admin (Super Admin only; Joey, 2026-11-13). Values are kept encrypted on the server (Supabase Vault);
+ * the browser only ever sees a key's last 4 characters. The same rules as the database
+ * (supabase/migrations/20261113150000_api_keys.sql). Stripe's keys stay in Admin, Billing.
+ */
+export type KeyService = 'anthropic' | 'cloudflare_stream' | 'agora' | 'resend';
+
+export interface BuiltInKey {
+  name: string;
+  service: KeyService;
+  label: string;
+  help: string;
+  pattern: RegExp;
+  problem: string;
+  /** Not a secret as such (for example the sender address), but kept the same way. */
+  optional?: boolean;
+}
+
+export const SERVICES: { id: KeyService; label: string; about: string }[] = [
+  { id: 'anthropic', label: 'Claude API (Anthropic)', about: 'The AI community guide and the support helper. Create a key in the Claude Console, with a monthly spend limit.' },
+  { id: 'cloudflare_stream', label: 'Cloudflare Stream', about: 'Your videos and camera Live (the default provider). All five values are needed.' },
+  { id: 'agora', label: 'Agora', about: 'Camera Live, if you switch to Agora in Admin, Live.' },
+  { id: 'resend', label: 'Resend', about: 'Every email the site sends. The sender must be on a domain verified in Resend.' },
+];
+
+export const BUILT_IN_KEYS: BuiltInKey[] = [
+  { name: 'ANTHROPIC_API_KEY', service: 'anthropic', label: 'API key', help: 'Starts with sk-ant-.', pattern: /^sk-ant-[A-Za-z0-9_-]{20,250}$/, problem: 'A Claude API key starts with sk-ant-.' },
+  { name: 'CLOUDFLARE_ACCOUNT_ID', service: 'cloudflare_stream', label: 'Account ID', help: '32 letters and digits, on the Cloudflare dashboard’s overview.', pattern: /^[a-f0-9]{32}$/, problem: 'The Cloudflare account ID is 32 letters and digits (a to f, 0 to 9).' },
+  { name: 'CLOUDFLARE_STREAM_API_TOKEN', service: 'cloudflare_stream', label: 'API token', help: 'A token with “Stream: Edit” only.', pattern: /^[A-Za-z0-9_-]{30,200}$/, problem: 'Paste the Stream API token as Cloudflare shows it.' },
+  { name: 'CLOUDFLARE_STREAM_KEY_ID', service: 'cloudflare_stream', label: 'Signing key ID', help: 'From a Stream signing key you create.', pattern: /^[a-f0-9]{32}$/, problem: 'The signing key ID is 32 letters and digits (a to f, 0 to 9).' },
+  { name: 'CLOUDFLARE_STREAM_KEY_JWK', service: 'cloudflare_stream', label: 'Signing key (jwk)', help: 'The long “jwk” value of the same signing key.', pattern: /^[A-Za-z0-9+/=]{100,}$/, problem: 'Paste the signing key’s “jwk” value (a long base64 text).' },
+  { name: 'CLOUDFLARE_STREAM_CUSTOMER_CODE', service: 'cloudflare_stream', label: 'Customer code', help: 'The part after customer- in Stream’s playback addresses.', pattern: /^[a-z0-9]{6,64}$/, problem: 'The customer code is the part after customer- in Stream’s playback addresses.' },
+  { name: 'AGORA_APP_ID', service: 'agora', label: 'App ID', help: '32 letters and digits, from the Agora project.', pattern: /^[0-9a-fA-F]{32}$/, problem: 'The Agora App ID is 32 letters and digits.' },
+  { name: 'AGORA_APP_CERTIFICATE', service: 'agora', label: 'App Certificate', help: 'The project’s primary certificate.', pattern: /^[0-9a-fA-F]{32}$/, problem: 'The Agora App Certificate is 32 letters and digits.' },
+  { name: 'RESEND_API_KEY', service: 'resend', label: 'API key', help: 'Starts with re_.', pattern: /^re_[A-Za-z0-9_]{10,200}$/, problem: 'A Resend API key starts with re_.' },
+  { name: 'EMAIL_FROM', service: 'resend', label: 'Sender', help: 'Like Indie Film Lab <lab@theindiefilmcollective.org>.', pattern: /^([^<>@]{1,80} <)?[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}>?$/, problem: 'Write the sender like Indie Film Lab <lab@theindiefilmcollective.org>.' },
+  { name: 'EMAIL_REPLY_TO', service: 'resend', label: 'Reply-to (optional)', help: 'One email address.', pattern: /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/, problem: 'The reply-to is one email address.', optional: true },
+];
+
+export interface SavedKey { name: string; service: KeyService | 'custom'; hint: string | null; updatedAt: string }
+export interface IntegrationCheck { checkedAt: string; ok: boolean; message: string }
+export interface ApiKeysStatus { keys: SavedKey[]; checks: Partial<Record<KeyService, IntegrationCheck>> }
+
+export const CUSTOM_NAME = /^[A-Z][A-Z0-9_]{1,63}$/;
+
+export function customNameProblem(name: string): string | null {
+  const n = name.trim().toUpperCase();
+  if (!CUSTOM_NAME.test(n)) return 'Name the key in capitals, digits and underscores, like MY_TOOL_API_KEY.';
+  if (BUILT_IN_KEYS.some((k) => k.name === n) || /^(SUPABASE_|SB_|STRIPE_)/.test(n) || n === 'APP_ORIGIN' || n === 'DENO_DEPLOYMENT_ID') return 'That name is taken: choose another name for a custom key.';
+  return null;
+}
+
+export function keyValueProblem(name: string, value: string): string | null {
+  const v = value.trim();
+  if (!v) return 'Paste the key.';
+  if (v.length > 10000 || /[\u0000-\u001f\u007f]/.test(v)) return 'That key can’t be saved: it’s too long or has line breaks in it.';
+  const rule = BUILT_IN_KEYS.find((k) => k.name === name);
+  return rule && !rule.pattern.test(v) ? rule.problem : null;
+}
+
+/** The last 4 characters, or nothing for a value too short to show any of it (as the database does). */
+export const hintOf = (value: string): string | null => (value.trim().length >= 12 ? value.trim().slice(-4) : null);

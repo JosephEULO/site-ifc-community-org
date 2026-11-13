@@ -87,6 +87,8 @@ Phase 2, milestone 9 (community features II): Messages (direct messages kept by 
 
 Phase 2, milestone 9b (the AI Community Guide and Live): the guide, an AI member labelled AI everywhere, that welcomes newcomers, introduces members, starts conversations, nudges unanswered questions and sends welcome and check-in emails, only by rules the Super Admin sets in Admin, AI guide (off by default, Claude Haiku, daily and per-member caps, a monthly spend limit) and only as each member allows in Settings; Live in Spaces (a YouTube, Facebook, Twitch, Vimeo or StreamYard player, or a Zoom, Riverside or Google Meet join link, with chat, questions and a "Live now" bar) with replays in the Space's library; and camera Live on Cloudflare Stream Live, with Agora as the alternative, switched on in Admin, Live. In the preview the guide's work and the sample session are demos, no camera opens, and nothing is sent.
 
+Admin, API keys (Super Admin only): enter the keys for the Claude API, Cloudflare Stream, Agora, Resend and any other tool, kept encrypted on the server and shown only by their last 4 characters, with a Check connection button for each service; Stripe stays in Admin, Billing. In the preview no key is kept.
+
 Roles are also grouped by crew department (Directing, Producing, Writing, Camera, Lighting and grip, Sound, Post, and Art, costume and makeup) for the role picker and directory filters.
 
 ## Accessibility and speed checks

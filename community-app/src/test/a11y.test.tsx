@@ -43,7 +43,7 @@ const SCREENS: [string, string][] = [
   ['/rough-cuts', 'lab'], ['/rough-cuts/film-rough', 'lab'], ['/rough-cuts/film-rough', 'member'], ['/members/theo-marsh', 'member'],
   // Milestone 9b: the AI guide and Live settings, a Live watch page (with and without Live's tier), the Lounge with Live,
   // and the unsubscribe page from a guide email.
-  ['/admin?tab=guide', 'admin'], ['/admin?tab=live', 'admin'], ['/live/live-lounge', 'lab'], ['/live/live-lounge', 'applicant'],
+  ['/admin?tab=guide', 'admin'], ['/admin?tab=live', 'admin'], ['/admin?tab=keys', 'admin'], ['/admin?tab=keys', 'moderator'], ['/live/live-lounge', 'lab'], ['/live/live-lounge', 'applicant'],
   ['/live/live-lounge', 'moderator'], ['/spaces/lounge', 'lab'], ['/unsubscribe?token=0123456789abcdef', 'visitor'],
 ];
 

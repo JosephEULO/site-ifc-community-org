@@ -6,7 +6,7 @@ import type { MemberCard } from '../collab/types';
 export const GUIDE_PROFILE_ID = 'a1de0000-0000-4000-8000-000000000001';
 /** Same default as the support helper's model (support_settings.model); each keeps its own setting. */
 export const GUIDE_DEFAULT_MODEL = 'claude-haiku-5-5';
-export const GUIDE_NOT_CONNECTED = 'Not connected yet: the Claude API. The guide writes nothing until the key is set and you switch it on.';
+export const GUIDE_NOT_CONNECTED = 'Not connected yet: the Claude API. Add the key in Admin, API keys (a server secret works too). The guide writes nothing until then and until you switch it on.';
 
 export interface GuideSettings {
   guideOn: boolean;

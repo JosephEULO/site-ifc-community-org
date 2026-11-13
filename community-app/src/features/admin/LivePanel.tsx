@@ -40,7 +40,7 @@ function LiveSettingsForm({ usage }: { usage: LiveUsage }) {
       </div>
       <Notice>{usage.settings.cameraOn
         ? `Camera Live is on, using ${CAMERA_PROVIDER_LABELS[usage.settings.cameraProvider].replace(' (default)', '')}.`
-        : `Camera Live is off. Switch it on once the ${usage.settings.cameraProvider === 'agora' ? 'Agora' : 'Cloudflare Stream'} secrets are set on the server; until then it says “Not connected yet”.`}</Notice>
+        : `Camera Live is off. Switch it on once the ${usage.settings.cameraProvider === 'agora' ? 'Agora' : 'Cloudflare Stream'} keys are saved in Admin, API keys (or set as server secrets); until then it says “Not connected yet”.`}</Notice>
       <Card className="flex flex-col gap-2 p-5">
         <p className="text-xs uppercase tracking-wider text-muted">Camera minutes this month</p>
         <p className="font-display text-3xl tabular-nums">{usage.minutesThisMonth.toLocaleString()} <span className="text-base text-muted">of {usage.settings.monthlyMinuteCeiling.toLocaleString()}</span></p>
