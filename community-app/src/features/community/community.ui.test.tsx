@@ -84,8 +84,8 @@ describe('discussions, the library and Discover', () => {
     const form = screen.getByRole('form', { name: 'Start a discussion' });
     await user.type(within(form).getByLabelText('Title'), 'Best budget wireless lavs?');
     const editor = within(form).getByRole('textbox', { name: 'What you’d like to talk about' });
-    await user.click(editor);
-    await user.type(editor, 'Looking for something under $200 for a doc.');
+    editor.focus();
+    await user.type(editor, 'Looking for something under $200 for a doc.', { skipClick: true });
     await user.click(within(form).getByRole('button', { name: 'Start discussion' }));
     expect(await screen.findByRole('link', { name: 'Best budget wireless lavs?' })).toBeInTheDocument();
   });
