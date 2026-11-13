@@ -498,3 +498,41 @@ describe('support chat and bug reports', () => {
     });
   });
 });
+
+describe('the admin screens on the real backend (the writes supabaseAdmin.ts makes)', () => {
+  it('the Super Admin switches modules, changes a Space and its moderators, and the log keeps before and after', async () => {
+    await withDb(async (db) => {
+      const joey = await admin(db);
+      const sam = await person(db, 'Sam Mod');
+      const space = await makeSpace(db, 'writers-room', 'members');
+      await db.as(joey.id);
+      expect((await db.query("update public.community_modules set enabled = false where id = 'events'")).rowCount).toBe(1);
+      await db.query("insert into public.space_modules (space_id, module_id, enabled) values ($1, 'events', false) on conflict (space_id, module_id) do update set enabled = excluded.enabled", [space]);
+      expect((await db.query("update public.spaces set tagline = 'Pages, notes and table reads' where id = $1", [space])).rowCount).toBe(1);
+      await db.query('insert into public.space_moderators (space_id, profile_id) values ($1, $2)', [space, sam.id]);
+      const log = await db.rows<{ area: string; before: Record<string, unknown> | null; after: Record<string, unknown> | null }>(
+        "select area, before, after from public.audit_log where area in ('module', 'space') order by id",
+      );
+      expect(log.some((r) => r.area === 'space' && r.after?.tagline === 'Pages, notes and table reads')).toBe(true);
+
+      // Nobody else can, and a member can't read the log.
+      await db.as(sam.id);
+      expect((await db.query("update public.community_modules set enabled = true where id = 'events'")).rowCount).toBe(0);
+      expect(await db.rows('select id from public.audit_log')).toHaveLength(0);
+      await expect(db.query("update public.spaces set tagline = 'nope' where id = $1", [space])).rejects.toThrow(/Only the super-admin/);
+    });
+  });
+
+  it('the roles editor adds, renames and retires roles as the Super Admin only', async () => {
+    await withDb(async (db) => {
+      const joey = await admin(db);
+      const ana = await person(db, 'Ana Writer');
+      await db.as(joey.id);
+      await db.query("insert into public.roles (id, label, category_id, custom) values ('foley-artist', 'Foley Artist', (select id from public.role_categories order by sort_order limit 1), true)");
+      expect((await db.query("update public.roles set label = 'Foley Artist / Sound Designer' where id = 'foley-artist'")).rowCount).toBe(1);
+      expect((await db.query("update public.roles set active = false where id = 'foley-artist'")).rowCount).toBe(1);
+      await db.as(ana.id);
+      expect((await db.query("update public.roles set active = true where id = 'foley-artist'")).rowCount).toBe(0);
+    });
+  });
+});

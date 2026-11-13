@@ -6,7 +6,8 @@ import { useId, useState } from 'react';
 import { Link } from 'react-router';
 import { addComment, canEditWriting, removePostVideo, restorePostVideo, editComment, editPost, getMemberById, isTaggedIn, removeMyTag, setCommentHidden, setPostHidden, setPostPinned, taggedHandles, visibleComments, hasReacted, reactionCount, toggleReaction, type FeedItem } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
-import { canModerate, canModerateInSpace } from '@/core/permissions';
+import { canModerate, canModerateInSpace, isSuperAdmin } from '@/core/permissions';
+import { TrashConfirm } from '@/features/admin/MoveToTrash';
 import { timeAgo } from '@/core/format';
 import { MAX_COMMENT_CHARS, MAX_POST_CHARS } from '@/core/profile/postSchema';
 import type { Comment, Post, ReactionKey } from '@/core/types';
@@ -125,6 +126,9 @@ export function PostCard({ item, spaceSlug, openComments = false }: { item: Feed
     setPost((p) => ({ ...p, comments: p.comments.map((x) => (x.id === c.id ? result.value : x)) }));
   };
   const [videoDialog, setVideoDialog] = useState<null | 'replace' | 'delete'>(null);
+  // Super Admin only (milestone 7): the post or a comment goes to the 30-day trash.
+  const [trashing, setTrashing] = useState<null | { kind: 'post' | 'comment'; id: string; label: string }>(null);
+  const superAdmin = isSuperAdmin(viewer);
   const hasVideo = post.media?.kind === 'video';
   const hasRemovedVideo = post.removedMedia?.kind === 'video';
   const videoDone = (p: Post) => { setPost(p); setVideoDialog(null); setModError(null); queryClient.invalidateQueries({ queryKey: ['feed'] }); };
@@ -138,6 +142,7 @@ export function PostCard({ item, spaceSlug, openComments = false }: { item: Feed
     ...(moderator && hasRemovedVideo ? [{ key: 'video-restore', label: 'Put video back', run: () => moderate(() => restorePostVideo(viewer, post.id)) }] : []),
     ...(moderator && (hasVideo || hasRemovedVideo) ? [{ key: 'video-delete', label: 'Delete video', danger: true, run: () => setVideoDialog('delete') }] : []),
     ...(isTaggedIn(viewer, post) ? [{ key: 'untag', label: 'Remove my tag', run: () => void untag() }] : []),
+    ...(superAdmin ? [{ key: 'trash', label: 'Move to trash', danger: true, run: () => setTrashing({ kind: 'post', id: post.id, label: `${author.displayName}'s post` }) }] : []),
     ...(me && me !== post.authorId ? [{ key: 'report', label: 'Report post', run: () => setReporting({ authorName: author.displayName }) }] : []),
   ];
   const comments = visibleComments(viewer, post);
@@ -181,6 +186,7 @@ export function PostCard({ item, spaceSlug, openComments = false }: { item: Feed
         </div>
         {editing !== 'post' && <WritingMenu label={`Options for ${author.displayName}'s post`} items={postMenu} />}
       </header>
+      {trashing && <div className="mt-3"><TrashConfirm kind={trashing.kind} id={trashing.id} label={trashing.label} onDone={() => setTrashing(null)} onCancel={() => setTrashing(null)} /></div>}
       {post.pinned && <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-tungsten">Pinned</p>}
       {post.hiddenAt && <p className="mt-3 border border-dashed border-line px-3 py-2 text-xs text-muted">Hidden from members. Only moderators and the super-admin can see it.</p>}
       {modError && <p role="alert" className="mt-2 text-xs text-danger">{modError}</p>}
@@ -249,6 +255,7 @@ export function PostCard({ item, spaceSlug, openComments = false }: { item: Feed
                               ...(canEditWriting(viewer, c.authorId) ? [{ key: 'edit', label: 'Edit comment', run: () => setEditing(c.id) }] : []),
                               ...(canHide ? [{ key: 'hide', label: c.hiddenAt ? 'Restore comment' : 'Hide comment', danger: !c.hiddenAt, run: () => void hideComment(c, !c.hiddenAt) }] : []),
                               ...(isTaggedIn(viewer, post, c.id) ? [{ key: 'untag', label: 'Remove my tag', run: () => void untag(c.id) }] : []),
+                              ...(superAdmin ? [{ key: 'trash', label: 'Move to trash', danger: true, run: () => setTrashing({ kind: 'comment', id: c.id, label: `${who?.displayName ?? 'this member'}'s comment` }) }] : []),
                               ...(me && me !== c.authorId ? [{ key: 'report', label: 'Report comment', run: () => setReporting({ commentId: c.id, authorName: who?.displayName ?? 'this member' }) }] : []),
                             ]} />
                           </span>

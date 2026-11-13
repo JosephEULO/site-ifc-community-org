@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { getAdminSettings, isDefaultSpace, listAllMembers, updateSpaceSettings, type AdminSettings } from '@/core/api';
 import { getSpaceMinTier, setSpaceMinTier } from '@/core/billing';
 import { TIERS, type Tier } from '@/core/membership/tiers';
-import { LAB_SPACE_ID } from '@/core/api/seed';
+import { LAB_SPACE_ID, LOUNGE_SPACE_ID } from '@/core/api/seed';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import type { Member, SpaceVisibility } from '@/core/types';
@@ -13,6 +13,7 @@ import { visibilityLabel, visibilityExplainer } from '../spaces/SpacesPage';
 import { useAdminMutation } from './useAdminMutation';
 import { CreateSpaceDialog } from './CreateSpaceDialog';
 import { keepEscapeInEditor, RichTextField } from '@/features/richtext';
+import { MoveToTrash } from './MoveToTrash';
 
 const inputClass = 'w-full border border-line bg-surface-2 px-3 py-2.5 text-sm text-text focus:border-tungsten focus:outline-none';
 const labelClass = 'flex flex-col gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted';
@@ -142,7 +143,10 @@ export function SpacesPanel() {
                 <p className="text-xs text-muted">
                   {r.memberCount.toLocaleString()} members · Moderators: {r.moderators.length ? r.moderators.map((m) => m.displayName).join(', ') : 'none'}
                 </p>
-                <Button type="button" variant="secondary" className="mt-auto self-start px-4 py-2.5" onClick={() => setEditing(r.space.id)} aria-label={`Edit ${r.space.name}`}>Edit</Button>
+                <div className="mt-auto flex flex-wrap items-center gap-3">
+                  <Button type="button" variant="secondary" className="px-4 py-2.5" onClick={() => setEditing(r.space.id)} aria-label={`Edit ${r.space.name}`}>Edit</Button>
+                  {r.space.id !== LAB_SPACE_ID && r.space.id !== LOUNGE_SPACE_ID && <MoveToTrash kind="space" id={r.space.id} label={r.space.name} />}
+                </div>
               </Card>
             </li>
           );

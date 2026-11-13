@@ -79,6 +79,8 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432 pnpm test:db   # the 
 
 Phase 2, milestone 6 (memberships and payments): the Membership card in Settings (upgrade with a trial or a discount code, Manage billing, your referral link), Admin, Billing (connect Stripe by pasting keys, plans and trials, grace period and referral settings, discount codes, Ambassadors), hand-set tiers in Admin, Members, a tier a Space needs in Admin, Spaces, the Ambassador page and referral links (/r/…). In the preview, checkout and the billing portal are demos and nothing is charged; Stripe keys are never kept, only their last 4 characters.
 
+Phase 2, milestone 7 (admin and operations): the Support chat in a pop-up messenger window on every page (the AI helper, labelled AI, answers from the help text; a person can step in), the Help page with Report a bug, the Support inbox for community moderators (/support), Admin, Trash (30 days, restore or delete for good), Admin, Health (errors from members' browsers, backups, the daily upkeep and how long data is kept), Admin, Support (bug reports, the helper's settings and the help text), "Move to trash" for the Super Admin, invite status on Members, before and after in the Audit Log, and the invite link page (/accept-invite). In the preview the helper is a scripted demo and no email is sent.
+
 Roles are also grouped by crew department (Directing, Producing, Writing, Camera, Lighting and grip, Sound, Post, and Art, costume and makeup) for the role picker and directory filters.
 
 ## Accessibility and speed checks

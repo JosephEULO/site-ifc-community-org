@@ -13,6 +13,43 @@ import { categories, departments, roles } from '@/core/taxonomy';
 import { Avatar, Button, Card, MockBadge, Pill, RoleLine, Skeleton } from '@/design-system';
 import { AdminDialog, Errors, inputClass, labelClass } from './AdminDialog';
 import { useAdminMutation } from './useAdminMutation';
+import { MoveToTrash } from './MoveToTrash';
+import { cancelMemberInvite, listMemberInvites, OPERATIONS_ARE_DEMO, resendMemberInvite, type MemberInviteRow } from '@/core/operations';
+import { shortDate } from '@/core/billing';
+
+const INVITE_WORDS: Record<MemberInviteRow['status'], string> = {
+  waiting: 'Invite waiting to send', sent: 'Invite sent', accepted: 'Invite accepted', cancelled: 'Invite cancelled', expired: 'Invite expired',
+};
+
+/** An added member's email invite: where it stands, and Resend or Cancel while it's open. */
+function InviteLine({ invite, name }: { invite: MemberInviteRow; name: string }) {
+  const { viewer } = useViewer();
+  const [cancelling, setCancelling] = useState(false);
+  const resend = useAdminMutation(() => resendMemberInvite(viewer, invite.memberId));
+  const cancel = useAdminMutation(() => cancelMemberInvite(viewer, invite.memberId), () => setCancelling(false));
+  const open = invite.status === 'waiting' || invite.status === 'sent' || invite.status === 'expired';
+  return (
+    <div className="flex flex-col items-end gap-1 text-[11px] text-muted">
+      <span>{INVITE_WORDS[invite.status]}{invite.status === 'sent' && invite.expiresAt ? `, works until ${shortDate(invite.expiresAt)}` : ''}</span>
+      {open && !cancelling && (
+        <span className="flex gap-3">
+          <button type="button" onClick={() => resend.run(undefined)} disabled={resend.pending} aria-label={`Send ${name}'s invite again`} className="font-medium text-tungsten hover:underline disabled:opacity-50">Send again</button>
+          <button type="button" onClick={() => setCancelling(true)} aria-label={`Cancel ${name}'s invite`} className="font-medium text-danger hover:underline">Cancel invite</button>
+        </span>
+      )}
+      {cancelling && (
+        <span role="group" aria-label={`Cancel ${name}'s invite`} className="flex flex-col items-end gap-1">
+          <span>Cancelling stops the link and moves {name} to the trash for 30 days.</span>
+          <span className="flex gap-3">
+            <button type="button" onClick={() => cancel.run(undefined)} disabled={cancel.pending} className="font-medium text-danger hover:underline">Yes, cancel it</button>
+            <button type="button" onClick={() => setCancelling(false)} className="font-medium text-tungsten hover:underline">Keep it</button>
+          </span>
+        </span>
+      )}
+      <Errors errors={[...resend.errors, ...cancel.errors]} />
+    </div>
+  );
+}
 
 function RoleSelect({ label, value, onChange, optional }: { label: string; value: string; onChange: (v: string) => void; optional?: boolean }) {
   const active = roles.filter((r) => r.active);
@@ -46,7 +83,7 @@ function AddMemberDialog({ onClose }: { onClose: () => void }) {
   if (added) {
     return (
       <AdminDialog title={`${added.name} is in`} description="They're a member now, in the Lounge and any Spaces you chose." onClose={onClose}>
-        <p className="mt-4 text-sm">In Phase 2 they'll get an email invite to set up their own sign-in. Nobody chooses a password for them. <MockBadge>No email is sent in the prototype</MockBadge></p>
+        <p className="mt-4 text-sm">They get an email invite that signs them in and asks them to choose their own password. Nobody chooses a password for them. The link works for 7 days; you can send it again from Members. {OPERATIONS_ARE_DEMO && <MockBadge>No email is sent in the preview</MockBadge>}</p>
         <div className="mt-6 flex flex-wrap justify-end gap-3">
           <Link to={`/members/${added.handle}`} className="label-caps px-4 py-3 text-tungsten hover:underline">See their profile</Link>
           <Button type="button" onClick={onClose}>Done</Button>
@@ -107,6 +144,8 @@ export function MembersPanel() {
   const [adding, setAdding] = useState(false);
   const [tierFor_, setTierFor] = useState<{ id: string; name: string } | null>(null);
   const moderate = useAdminMutation(({ id, on }: { id: string; on: boolean }) => setModerator(viewer, id, on));
+  const { data: invites } = useQuery({ queryKey: ['member-invites', account.id, version], queryFn: () => listMemberInvites(viewer) });
+  const inviteOf = (id: string) => invites?.find((i) => i.memberId === id);
   return (
     <section aria-labelledby="members-h" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -133,7 +172,7 @@ export function MembersPanel() {
                     {m.platformRole === 'moderator' && <Pill tone="tungsten">Moderator</Pill>}
                     <Pill>{tierFor(m.id).name}</Pill>
                   </div>
-                  {hasPendingInvite(viewer, m.id) && <span className="text-[11px] text-muted">Invite pending</span>}
+                  {inviteOf(m.id) ? <InviteLine invite={inviteOf(m.id)!} name={m.displayName} /> : hasPendingInvite(viewer, m.id) && <span className="text-[11px] text-muted">Invite pending</span>}
                   <button type="button" onClick={() => setTierFor({ id: m.id, name: m.displayName })} aria-label={`Set ${m.displayName}'s tier by hand`}
                     className="text-xs font-medium text-tungsten underline-offset-2 hover:underline">Set tier</button>
                   {m.platformRole !== 'super_admin' && (
@@ -143,6 +182,7 @@ export function MembersPanel() {
                       {m.platformRole === 'moderator' ? 'Remove moderator' : 'Make moderator'}
                     </button>
                   )}
+                  {m.platformRole !== 'super_admin' && <MoveToTrash kind="member" id={m.id} label={m.displayName} />}
                 </div>
               </Card>
             </li>

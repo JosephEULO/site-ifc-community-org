@@ -1099,8 +1099,12 @@ export function updateSpaceSettings(claimed: Viewer, spaceId: string, patch: Spa
     changes.push(`moderators to ${names}`);
   }
   if (!changes.length) return delay({ ok: true, value: space });
+  const diff = auditDiff(
+    { name: space.name, tagline: space.tagline, description: space.description, visibility: space.visibility, moderatorIds: space.moderatorIds ?? [] },
+    { name: next.name ?? space.name, tagline: next.tagline ?? space.tagline, description: next.description ?? space.description, visibility: next.visibility ?? space.visibility, moderatorIds: next.moderatorIds ?? space.moderatorIds ?? [] },
+  );
   adminStore.setSpaceSettings(spaceId, next);
-  adminStore.log({ actorId: admin.actorId, area: 'space', summary: `Updated ${space.name}`, detail: `Changed ${changes.join('; ')}` });
+  adminStore.log({ actorId: admin.actorId, area: 'space', summary: `Updated ${space.name}`, detail: `Changed ${changes.join('; ')}`, ...diff });
   return delay({ ok: true, value: spaceStore.byId(spaceId)! });
 }
 
@@ -1225,6 +1229,16 @@ export function renameRoleGroup(claimed: Viewer, kind: 'department' | 'category'
   return delay({ ok: true, value: true });
 }
 
+/** Only the fields that changed, old and new, like the database's audit_diff (milestone 7). */
+export function auditDiff(before: object, after: object): { before: Record<string, unknown>; after: Record<string, unknown> } {
+  const b = before as Record<string, unknown>, a = after as Record<string, unknown>;
+  const out = { before: {} as Record<string, unknown>, after: {} as Record<string, unknown> };
+  for (const k of new Set([...Object.keys(b), ...Object.keys(a)])) {
+    if (JSON.stringify(b[k] ?? null) !== JSON.stringify(a[k] ?? null)) { out.before[k] = b[k] ?? null; out.after[k] = a[k] ?? null; }
+  }
+  return out;
+}
+
 export interface AuditRow {
   id: string;
   at: string;
@@ -1232,6 +1246,9 @@ export interface AuditRow {
   area: AuditEntry['area'] | 'lab';
   summary: string;
   detail?: string;
+  /** The old and new values of what changed (milestone 7). */
+  before?: Record<string, unknown> | null;
+  after?: Record<string, unknown> | null;
 }
 
 const applicationVerb: Record<ApplicationAction, string> = {
@@ -1253,7 +1270,7 @@ function labAuditDetail(applicant: string, ev: LabApplication['history'][number]
 
 export function getAuditLog(claimed: Viewer): Promise<AuditRow[] | null> {
   if (!requireAdmin(claimed)) return delay(null);
-  const rows: AuditRow[] = adminStore.audit().map((e) => ({ id: e.id, at: e.at, actor: store.byId(e.actorId), area: e.area, summary: e.summary, detail: e.detail }));
+  const rows: AuditRow[] = adminStore.audit().map((e) => ({ id: e.id, at: e.at, actor: store.byId(e.actorId), area: e.area, summary: e.summary, detail: e.detail, before: e.before, after: e.after }));
   for (const app of applicationStore.all()) {
     const applicant = store.byId(app.memberId);
     app.history.forEach((ev, i) => rows.push({
@@ -1712,7 +1729,7 @@ export function updateEvent(claimed: Viewer, eventId: string, input: NewEventInp
   if (!changed) return delay({ ok: true, value: event });
   eventStore.upsert(next);
   const statusWord = EVENT_STATUSES.find((s) => s.id === (next.status ?? 'scheduled'))!.label;
-  adminStore.log({ actorId: viewer.member.id, area: 'event', summary: `Edited the event ${event.title}`, detail: `Changed the ${changed}${changed.includes('status') ? `. Now: ${statusWord}` : ''}` });
+  adminStore.log({ actorId: viewer.member.id, area: 'event', summary: `Edited the event ${event.title}`, detail: `Changed the ${changed}${changed.includes('status') ? `. Now: ${statusWord}` : ''}`, ...auditDiff(event, next) });
   return delay({ ok: true, value: next });
 }
 
@@ -1793,7 +1810,7 @@ export function updateProject(claimed: Viewer, projectId: string, input: Project
   ]);
   if (!changed) return delay({ ok: true, value: project });
   projectStore.upsert(next);
-  adminStore.log({ actorId: viewer.member.id, area: 'project', summary: `Edited the ${project.kind.toLowerCase()} ${project.title}`, detail: `Changed the ${changed}${changed.includes('status') ? `. Now: ${next.status === 'closed' ? 'Closed' : 'Open'}` : ''}` });
+  adminStore.log({ actorId: viewer.member.id, area: 'project', summary: `Edited the ${project.kind.toLowerCase()} ${project.title}`, detail: `Changed the ${changed}${changed.includes('status') ? `. Now: ${next.status === 'closed' ? 'Closed' : 'Open'}` : ''}`, ...auditDiff(project, next) });
   return delay({ ok: true, value: next });
 }
 

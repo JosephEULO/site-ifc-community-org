@@ -15,6 +15,9 @@ import { useSession } from '@/core/auth/session';
 import { useSettingsStore } from '@/core/settings/settingsStore';
 import { resetDemoOnboarding } from '@/core/api/mockApi';
 import { resetDemoBilling } from '@/core/billing/mockBilling';
+import { resetDemoOperations } from '@/core/operations/mockOperations';
+import { trashedStore } from '@/core/api/trashedStore';
+import { useChatDock } from '@/features/support/ChatDock';
 
 // jsdom does not implement scrolling.
 window.scrollTo = () => {};
@@ -45,6 +48,9 @@ beforeEach(() => {
   projectStore.reset();
   resetTierOverrides();
   resetDemoBilling();
+  resetDemoOperations();
+  trashedStore.reset();
+  useChatDock.setState({ open: false, chatId: null });
   membershipStore.reset();
   applicationStore.reset();
   adminStore.reset();

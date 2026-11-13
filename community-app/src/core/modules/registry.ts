@@ -4,11 +4,11 @@
  * that hides them without deleting their data. Home, Spaces, the Lab and Admin are always on.
  */
 import type { Viewer } from '../types';
-import { canAccessAdmin } from '../permissions';
+import { canAccessAdmin, canModerate } from '../permissions';
 import { adminStore, type CommunityModuleId } from '../api/adminStore';
 import { canReviewReports } from '../api/mockApi';
 
-export type IconName = 'home' | 'spaces' | 'lounge' | 'lab' | 'members' | 'projects' | 'events' | 'talent' | 'messages' | 'moderation' | 'admin';
+export type IconName = 'home' | 'spaces' | 'lounge' | 'lab' | 'members' | 'projects' | 'events' | 'talent' | 'messages' | 'moderation' | 'admin' | 'help' | 'support';
 
 export interface FeatureModule {
   id: string;
@@ -39,6 +39,8 @@ export const featureModules: FeatureModule[] = [
   { id: 'messages', switchId: 'messages', label: 'Messages', path: '/messages', icon: 'messages', enabled: true, status: 'coming-soon' },
   // Community moderators, Space moderators and Super Admins (milestone 3).
   { id: 'moderation', label: 'Moderation', path: '/moderation', icon: 'moderation', enabled: true, status: 'live-demo', visibleTo: canReviewReports },
+  { id: 'support', label: 'Support inbox', path: '/support', icon: 'support', enabled: true, status: 'live-demo', visibleTo: canModerate },
+  { id: 'help', label: 'Help', path: '/help', icon: 'help', enabled: true, status: 'live-demo' },
   { id: 'admin', label: 'Admin', path: '/admin', icon: 'admin', enabled: true, status: 'live-demo', visibleTo: canAccessAdmin },
 ];
 

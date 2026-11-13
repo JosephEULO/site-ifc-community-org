@@ -6,6 +6,7 @@ import { eventDate } from '@/core/format';
 import type { CommunityEvent } from '@/core/types';
 import { Button, Card, Pill, Skeleton } from '@/design-system';
 import { EventFormDialog } from '@/features/events/EventFormDialog';
+import { MoveToTrash } from './MoveToTrash';
 
 /** Events: create new ones; pictures are changed on the Events page. */
 export function EventsPanel() {
@@ -29,7 +30,10 @@ export function EventsPanel() {
               <Card className="flex flex-col gap-1 p-4">
                 <div className="flex items-start justify-between gap-3"><h3 className="font-display text-xl leading-tight">{e.title}</h3><Pill>{e.kind}</Pill></div>
                 <p className="text-xs text-muted">{eventDate(e.startsAt).full} · {e.location}{e.status && e.status !== 'scheduled' ? ` · ${e.status === 'cancelled' ? 'Cancelled' : 'Postponed'}` : ''}</p>
-                <Button type="button" variant="ghost" className="mt-1 self-start px-3 py-1.5" onClick={() => setEditing(e)} aria-label={`Edit ${e.title}`}>Edit</Button>
+                <div className="mt-1 flex flex-wrap items-center gap-3">
+                  <Button type="button" variant="ghost" className="px-3 py-1.5" onClick={() => setEditing(e)} aria-label={`Edit ${e.title}`}>Edit</Button>
+                  <MoveToTrash kind="event" id={e.id} label={e.title} />
+                </div>
               </Card>
             </li>
           ))}

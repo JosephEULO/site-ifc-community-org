@@ -95,3 +95,15 @@ export const getStreamAdapter = pick('getStreamAdapter');
 export const checkVideoLink = pick('checkVideoLink');
 export const setMemberPicture = pick('setMemberPicture');
 export const setSpacePicture = pick('setSpacePicture');
+
+// Milestone 7: module switches, Space settings, the roles editor, the audit log and adding a member by email invite.
+export const getAdminSettings = pick('getAdminSettings');
+export const setCommunityModule = pick('setCommunityModule');
+export const setSpaceModule = pick('setSpaceModule');
+export const updateSpaceSettings = pick('updateSpaceSettings');
+export const getAuditLog = pick('getAuditLog');
+export const addRole = pick('addRole');
+export const editRole = pick('editRole');
+export const setRoleRetired = pick('setRoleRetired');
+export const renameRoleGroup = pick('renameRoleGroup');
+export const addMember = pick('addMember');

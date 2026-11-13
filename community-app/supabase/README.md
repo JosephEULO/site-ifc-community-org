@@ -127,6 +127,45 @@ grant membership automatically; only the Super Admin's approval does.
   outbox; templates in `functions/_shared/email.ts`. Not connected yet: Resend.
 - **Tests:** `tests/billing.test.ts` (15).
 
+### Milestone 7: admin and operations (`20261113110000_admin_operations.sql`)
+
+- **Before and after in the audit log:** `audit_log` gains `target_kind`, `target_id`, `before` and `after`. An
+  `aa_note_change` trigger on spaces, events, projects, posts, comments and profiles keeps only the fields that
+  changed (`audit_diff()`), and `write_audit()` attaches them to the line the existing audit triggers write.
+- **The 30-day trash:** `trash_item(kind, id, note)` (Super Admin only) sets `trashed_at` on a Space, event,
+  project, post, comment or member. Restrictive policies hide trashed rows from everyone, the Super Admin
+  included; a trashed Space hides its posts, a trashed member hides their posts and profile. `trash_items` keeps
+  a snapshot. `restore_item()` puts it back; `purge_item()` deletes for good (a member through the same
+  `private.erase_account()` as account deletion). The Lab, the Lounge and super-admin accounts can't be trashed.
+  `run_retention()` purges trash older than 30 days.
+- **Adding a member by email invite:** the `invite-member` function checks the form (`check_new_member()`, as the
+  Super Admin), creates the sign-in account with no password and calls `prepare_invited_member()`, which queues a
+  `member_invite` email. `send-emails` makes the one-time link only when it sends (`issue_member_invite_token()`;
+  only its hash is stored; 7 days). `accept-invite` redeems it and returns a one-time sign-in token; the member
+  then chooses a password. `resend_member_invite()`, `cancel_member_invite()` (also trashes the member).
+  Nothing in it touches the Lab.
+- **Data retention:** `retention_settings` (read notifications 90 days, unread 365, sent emails 90, closed support
+  chats 365, fixed bug reports 365, error reports 30, Stripe events 400; the audit log kept for good). Starting
+  points for Joey. `run_retention()` writes a line to `retention_runs`.
+- **Monitoring:** `report_client_error()` (anyone; page and message only, repeats counted, capped per hour),
+  `backup_runs` (the nightly backup records each run), `site_health()` and `health_alerts()` for Admin, Health,
+  and `queue_health_alert()` emails the Super Admin at most once every 20 hours.
+- **Support:** `support_settings` (helper off until the Super Admin turns it on; model `claude-haiku-5-5` until Joey
+  picks; daily, monthly and per-member caps), `help_page()`, `support_conversations`, `support_messages`,
+  `bug_reports`, `ai_usage`. Members see only their own chats; community moderators and the Super Admin see all
+  (Space-only moderators don't). A staff reply pauses the helper. The helper's own RPCs are service role only and
+  can do nothing but add a message, file a bug report or ask for a person.
+- **Tests:** `tests/adminOps.test.ts` (23).
+
+### The AI support helper: needs Joey's Claude API key
+
+The `support-helper` function answers from the help text with Claude (official `@anthropic-ai/sdk`), labelled AI
+in every message. It reads the model and caps from Admin, Support; it can't see accounts, payments or Lab
+applications. Until `ANTHROPIC_API_KEY` is set as the function's secret (never in the repository or a `VITE_`
+variable), it answers "Not connected yet" and the chat waits for a person. With Joey's yes: set the secret, deploy
+`support-helper`, `invite-member`, `accept-invite` and `daily-upkeep`, schedule `daily-upkeep` once a day with
+Supabase Cron, and turn the helper on in Admin, Support.
+
 ### Stripe: connected by the Super Admin in Admin, Billing (Joey's account)
 
 1. In Joey's Stripe account (start in test mode): make one monthly price per paid tier (Products) and copy each
@@ -164,6 +203,9 @@ every minute with the service role key.
 - `stripe-webhook` (no Supabase sign-in; checks Stripe's signature instead), `create-checkout`, `billing-portal`
   and `stripe-status` (milestone 6): read the Stripe keys from the vault with the service role and answer 503 "Not
   connected yet: Stripe" until the Super Admin saves them. Plain parts in `_shared/stripe.ts` (`stripe.test.ts`).
+- `invite-member`, `accept-invite` (no Supabase sign-in; checks the one-time code), `support-helper` and
+  `daily-upkeep` (milestone 7): adding members by email invite, opening an invite link, the AI support helper
+  (`_shared/support.ts`, `support.test.ts`) and the daily trash, retention and health check.
 - `send-emails`: sends the queued Lab emails from `email_outbox` (service role, on a schedule). Not connected
   yet: Resend; it answers 503 and leaves every email queued.
 - `_shared/`: the plain TypeScript they use, tested by `pnpm test` (`media.test.ts`, `stream.test.ts`,

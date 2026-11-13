@@ -4,6 +4,7 @@
  * database with the same shape.
  */
 import { projects as seedProjects } from './seed';
+import { trashedStore } from './trashedStore';
 import type { ProjectPreview } from '../types';
 
 const KEY = 'ifc-demo-projects-v1';
@@ -26,11 +27,21 @@ function save() {
 }
 
 export const projectStore = {
+  /** Everything on show: things in the trash (or in a trashed Space) are left out. */
   all(): ProjectPreview[] {
-    return projects;
+    return projects.filter((x) => !trashedStore.has('project', x.id) && !trashedStore.has('space', x.spaceId));
   },
   byId(id: string): ProjectPreview | undefined {
-    return projects.find((p) => p.id === id);
+    return this.all().find((x) => x.id === id);
+  },
+  /** Including what's in the trash, for the Trash list. */
+  anyById(id: string): ProjectPreview | undefined {
+    return projects.find((x) => x.id === id);
+  },
+  /** Removed for good. */
+  purge(id: string) {
+    projects = projects.filter((x) => x.id !== id);
+    save();
   },
   upsert(event: ProjectPreview) {
     const i = projects.findIndex((e) => e.id === event.id);

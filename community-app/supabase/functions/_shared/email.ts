@@ -156,7 +156,7 @@ function paragraphs(template: EmailTemplate, data: EmailData, siteUrl: string): 
         body: [
           { text: `Hi ${name},` },
           { text: `${(data.inviterName ?? '').trim() || 'Joseph Eulo'} has added you to the Indie Film Collective, a community for independent filmmakers. Your profile is ready for you.` },
-          { text: `Set up your sign-in here (with a password, Google or Facebook): ${data.inviteUrl ?? `${trimSlash(siteUrl)}/welcome`}` },
+          { text: `Choose your password here: ${data.inviteUrl ?? `${trimSlash(siteUrl)}/accept-invite`}` },
           { text: 'This link works once and for 7 days. Nobody else sees or sets your password.' },
         ],
       };

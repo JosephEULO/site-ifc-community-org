@@ -43,7 +43,7 @@ Deno.serve(async (req: Request) => {
       const { data: code } = await db.rpc('issue_member_invite_token', { member: row.profileId });
       if (!code) return null;
       const site = (Deno.env.get('APP_ORIGIN') ?? 'https://community.theindiefilmcollective.org').split(',')[0]!.trim().replace(/\/+$/, '');
-      return { ...row.data, inviteUrl: `${site}/welcome?invite=${encodeURIComponent(String(code))}` };
+      return { ...row.data, inviteUrl: `${site}/accept-invite?code=${encodeURIComponent(String(code))}` };
     },
   });
   for (const r of results) {

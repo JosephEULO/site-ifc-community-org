@@ -4,6 +4,7 @@
  * In Phase 2 these become the feature_flags, space settings and audit_logs tables.
  */
 import { applyRoleOverrides, type ProfessionalRole, type RoleOverrides } from '../taxonomy';
+import { trashedStore } from './trashedStore';
 import { spaces as seedSpaces } from './seed';
 import type { HeroSlider, MockStill, Space, SpaceVisibility } from '../types';
 import { DEFAULT_ACCESS, type AccessRule, type TieredModuleId } from '../membership/moduleAccess';
@@ -41,7 +42,7 @@ export interface SpaceSettings {
   showAvatar?: boolean;
 }
 
-export type AuditArea = 'module' | 'space' | 'role' | 'event' | 'project' | 'member' | 'content' | 'site' | 'invite' | 'billing';
+export type AuditArea = 'module' | 'space' | 'role' | 'event' | 'project' | 'member' | 'content' | 'site' | 'invite' | 'billing' | 'trash' | 'support' | 'operations';
 
 export interface AuditEntry {
   id: string;
@@ -52,6 +53,9 @@ export interface AuditEntry {
   summary: string;
   /** What it was changed from and to, when that helps. */
   detail?: string;
+  /** The old and new values (milestone 7). */
+  before?: Record<string, unknown> | null;
+  after?: Record<string, unknown> | null;
 }
 
 interface AdminState {
@@ -178,7 +182,12 @@ export const adminStore = {
 
 /** Spaces as the community sees them: seed data plus created Spaces, with the super-admin's settings applied. */
 export const spaceStore = {
+  /** Every Space on show: Spaces in the trash are left out (milestone 7). */
   all(): Space[] {
+    return this.withTrashed().filter((s) => !trashedStore.has('space', s.id));
+  },
+  /** Including Spaces in the trash, for the Trash list. */
+  withTrashed(): Space[] {
     return [...seedSpaces, ...adminStore.createdSpaces()].map((s) => ({ ...s, ...stripUndefined(adminStore.spaceSettings(s.id)) }));
   },
   byId(id: string): Space | undefined {

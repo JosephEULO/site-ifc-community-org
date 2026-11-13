@@ -895,3 +895,6 @@ export const setSpacePicture: typeof Mock.setSpacePicture = async (_claimed, spa
   if (!data?.length) return fail('Only moderators and the super-admin can change this Space’s pictures.');
   return { ok: true, value: toSpace(data[0]!) };
 };
+
+// Milestone 7: the Super Admin's settings on the real backend (./supabaseAdmin.ts).
+export { addMember, addRole, editRole, getAdminSettings, getAuditLog, renameRoleGroup, setCommunityModule, setRoleRetired, setSpaceModule, updateSpaceSettings } from './supabaseAdmin';

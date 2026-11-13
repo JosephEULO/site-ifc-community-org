@@ -11,6 +11,7 @@ import { Button, Card, PageHeader, Pill, Reveal, Skeleton } from '@/design-syste
 import { AdminSection, PageAdminPanel } from '../admin/PageAdminPanel';
 import { EditableAbout } from '../admin/EditableAbout';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
+import { MoveToTrash } from '@/features/admin/MoveToTrash';
 import { ProjectFormDialog } from './ProjectFormDialog';
 
 /** One project or challenge, with an About editor and an Admin section for moderators and Super Admins. */
@@ -50,7 +51,12 @@ function ProjectCard({ project: p, onEdit }: { project: ProjectPreview; onEdit: 
             {isChallenge && ' · Lab members'}
           </p>
         )}
-        {canManage && <Button type="button" variant="ghost" className="mt-3 px-3 py-1.5" onClick={onEdit}>Edit<span className="sr-only"> {p.title}</span></Button>}
+        {canManage && (
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <Button type="button" variant="ghost" className="px-3 py-1.5" onClick={onEdit}>Edit<span className="sr-only"> {p.title}</span></Button>
+            <MoveToTrash kind="project" id={p.id} label={p.title} />
+          </div>
+        )}
         {canManage && (
           <AdminSection context={p.title} className="mt-3">
             {/* Projects draw no picture over their banner, so there is no picture switch. */}

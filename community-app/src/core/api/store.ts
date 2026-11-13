@@ -4,6 +4,7 @@
  * Nothing is sent anywhere. "Reset demo data" restores the seed.
  */
 import { members as seedMembers } from './seed';
+import { trashedStore } from './trashedStore';
 import type { Member } from '../types';
 
 const KEY = 'ifc-demo-members-v1';
@@ -26,14 +27,15 @@ function save() {
 }
 
 export const store = {
+  /** Every member on show: members in the trash are left out (milestone 7). byId still finds them, so old posts' names resolve. */
   all(): Member[] {
-    return members;
+    return members.filter((m) => !trashedStore.has('member', m.id));
   },
   byId(id: string): Member | undefined {
     return members.find((m) => m.id === id);
   },
   byHandle(handle: string): Member | undefined {
-    return members.find((m) => m.handle === handle);
+    return members.find((m) => m.handle === handle && !trashedStore.has('member', m.id));
   },
   upsert(member: Member) {
     const i = members.findIndex((m) => m.id === member.id);

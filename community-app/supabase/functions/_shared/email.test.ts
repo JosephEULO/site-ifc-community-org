@@ -132,9 +132,9 @@ describe('membership emails (milestone 6)', () => {
 describe('milestone 7 emails', () => {
   it('a member invite carries its one-time link, made at send time, and says it works once for 7 days', async () => {
     const { renderEmail: render, deliverOutbox: deliver } = await import('./email');
-    const e = render('member_invite', { firstName: 'Nia', inviterName: 'Joseph Eulo', inviteUrl: `${SITE}/welcome?invite=abc` }, { siteUrl: SITE });
+    const e = render('member_invite', { firstName: 'Nia', inviterName: 'Joseph Eulo', inviteUrl: `${SITE}/accept-invite?code=abc` }, { siteUrl: SITE });
     expect(e.subject).toBe('You’re invited to the Indie Film Collective');
-    expect(e.text).toContain(`${SITE}/welcome?invite=abc`);
+    expect(e.text).toContain(`${SITE}/accept-invite?code=abc`);
     expect(e.text).toMatch(/works once and for 7 days/);
     const sent: string[] = [];
     const adapter = { name: 'resend' as const, connected: true, label: 'test', send: async (m: { text: string }) => { sent.push(m.text); return { ok: true as const, providerId: 'x' }; } };
@@ -142,9 +142,10 @@ describe('milestone 7 emails', () => {
       { id: 1, template: 'member_invite' as const, profileId: 'p1', data: { firstName: 'Nia' }, status: 'queued' as const },
       { id: 2, template: 'member_invite' as const, profileId: 'p2', data: {}, status: 'queued' as const },
     ];
-    const out = await deliver(rows, { adapter, siteUrl: SITE, addressFor: (id) => `${id}@example.test`, prepare: (r) => (r.profileId === 'p1' ? { ...r.data, inviteUrl: `${SITE}/welcome?invite=fresh` } : null) });
+    const out = await deliver(rows, { adapter, siteUrl: SITE, addressFor: (id) => `${id}@example.test`, prepare: (r) => (r.profileId === 'p1' ? { ...r.data, inviteUrl: `${SITE}/accept-invite?code=fresh` } : null) });
     expect(out.map((r) => r.outcome)).toEqual(['sent', 'cancelled']);
-    expect(sent[0]).toContain('invite=fresh');
+    expect(sent[0]).toContain('/accept-invite?code=fresh');
+    expect(sent[0]).toContain('works once and for 7 days');
   });
 
   it('team emails point to Admin and keep the member’s words short', async () => {

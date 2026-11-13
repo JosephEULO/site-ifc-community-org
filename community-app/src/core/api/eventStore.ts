@@ -4,6 +4,7 @@
  * database with the same shape.
  */
 import { events as seedEvents } from './seed';
+import { trashedStore } from './trashedStore';
 import type { CommunityEvent } from '../types';
 
 const KEY = 'ifc-demo-events-v1';
@@ -26,11 +27,21 @@ function save() {
 }
 
 export const eventStore = {
+  /** Everything on show: things in the trash (or in a trashed Space) are left out. */
   all(): CommunityEvent[] {
-    return events;
+    return events.filter((x) => !trashedStore.has('event', x.id) && !trashedStore.has('space', x.spaceId));
   },
   byId(id: string): CommunityEvent | undefined {
-    return events.find((e) => e.id === id);
+    return this.all().find((x) => x.id === id);
+  },
+  /** Including what's in the trash, for the Trash list. */
+  anyById(id: string): CommunityEvent | undefined {
+    return events.find((x) => x.id === id);
+  },
+  /** Removed for good. */
+  purge(id: string) {
+    events = events.filter((x) => x.id !== id);
+    save();
   },
   upsert(event: CommunityEvent) {
     const i = events.findIndex((e) => e.id === event.id);
