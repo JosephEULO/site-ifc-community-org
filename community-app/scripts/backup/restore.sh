@@ -41,6 +41,8 @@ echo "3. Loading the data"
   # session setting, so leaving it out is safe.
   gunzip -c "$backup/data.sql.gz" | sed '/^SET transaction_timeout = /d'
   # The Stripe keys live in Supabase Vault, which backups leave out: the Super Admin pastes them again after a restore.
+  # So do the keys saved in Admin, API keys: they're entered again too (the functions use their server secrets meanwhile).
+  echo "do \$\$ begin if to_regclass('public.api_keys') is not null then delete from public.api_keys; delete from public.integration_checks; end if; end \$\$;"
   echo "update public.billing_settings set stripe_secret_vault_id = null, stripe_secret_hint = null, stripe_webhook_vault_id = null, stripe_webhook_hint = null, stripe_connected_at = null, stripe_check_at = null, stripe_check_ok = null, stripe_check_message = null;"
   echo "set session_replication_role = origin;"
   echo "commit;"

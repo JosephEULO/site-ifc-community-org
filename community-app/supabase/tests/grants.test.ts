@@ -43,12 +43,13 @@ describe('table grants', () => {
         select table_name || ' ' || privilege_type as g from information_schema.role_table_grants
          where table_schema = 'public' and grantee = 'anon'
            and table_name in ('guide_settings', 'guide_spaces', 'guide_log', 'guide_jobs', 'guide_unsubscribes',
-             'live_settings', 'camera_minutes', 'live_sessions', 'live_session_links', 'live_messages', 'live_camera')`);
+             'live_settings', 'camera_minutes', 'live_sessions', 'live_session_links', 'live_messages', 'live_camera',
+             'api_keys', 'integration_checks')`);
       expect(anon).toEqual([]);
-      // The camera stream's details are for the server alone.
+      // The camera stream's details and the saved API keys are for the server alone.
       const signedIn = await db.rows<{ g: string }>(`
         select privilege_type as g from information_schema.role_table_grants
-         where table_schema = 'public' and grantee = 'authenticated' and table_name = 'live_camera'`);
+         where table_schema = 'public' and grantee = 'authenticated' and table_name in ('live_camera', 'api_keys', 'integration_checks')`);
       expect(signedIn).toEqual([]);
     });
   });
