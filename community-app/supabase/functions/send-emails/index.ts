@@ -1,0 +1,46 @@
+/**
+ * send-emails (Supabase Edge Function, Deno). Sends the queued rows of public.email_outbox: the Indie Film Lab
+ * emails the database writes at each step (application received, more information needed, approved,
+ * declined). Meant to run on a schedule (every minute or so) with the service role. Not deployed anywhere yet.
+ *
+ * NOT CONNECTED YET: Resend. The Resend adapter (../_shared/email.ts) never calls the network yet, so every
+ * call answers 503 "Not connected yet: Resend" and leaves the rows queued. Nothing is sent.
+ *
+ * Environment: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (set by Supabase), APP_ORIGIN (the community's
+ * address, for links in the emails), and later RESEND_API_KEY, EMAIL_FROM and optionally EMAIL_REPLY_TO.
+ * Never put any of them in the code.
+ */
+import { createClient } from 'npm:@supabase/supabase-js@2.119.0';
+import { json } from '../_shared/http.ts';
+import { createResendAdapter, deliverOutbox, type OutboxRow, readResendConfig, RESEND_NOT_CONNECTED } from '../_shared/email.ts';
+
+Deno.serve(async (req: Request) => {
+  if (req.method !== 'POST') return json({ error: 'Use POST.' }, 405, {});
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  // Only the scheduler (with the service role key) runs this; never a browser.
+  if (!serviceKey || req.headers.get('Authorization') !== `Bearer ${serviceKey}`) return json({ error: 'Not allowed.' }, 401, {});
+
+  const adapter = createResendAdapter(readResendConfig((name) => Deno.env.get(name)));
+  const db = createClient(Deno.env.get('SUPABASE_URL')!, serviceKey, { auth: { persistSession: false } });
+  const { count } = await db.from('email_outbox').select('id', { count: 'exact', head: true }).eq('status', 'queued');
+  if (!adapter.connected) return json({ error: RESEND_NOT_CONNECTED, connected: false, waiting: count ?? 0 }, 503, {});
+
+  const { data } = await db.from('email_outbox').select('id, template, profile_id, data, status').eq('status', 'queued').order('id').limit(50);
+  const rows: OutboxRow[] = (data ?? []).map((r) => ({ id: r.id, template: r.template, profileId: r.profile_id, data: r.data ?? {}, status: r.status }));
+  const results = await deliverOutbox(rows, {
+    adapter,
+    siteUrl: Deno.env.get('APP_ORIGIN') ?? 'https://community.theindiefilmcollective.org',
+    addressFor: async (profileId) => {
+      const { data: profile } = await db.from('profiles').select('deleted_at, is_ai').eq('id', profileId).maybeSingle();
+      if (!profile || profile.deleted_at || profile.is_ai) return null;
+      const { data: user } = await db.auth.admin.getUserById(profileId);
+      return user.user?.email ?? null;
+    },
+  });
+  for (const r of results) {
+    if (r.outcome === 'sent') await db.from('email_outbox').update({ status: 'sent', sent_at: new Date().toISOString(), provider_message_id: r.providerId }).eq('id', r.id);
+    else if (r.outcome === 'cancelled') await db.from('email_outbox').update({ status: 'cancelled', last_error: r.error }).eq('id', r.id);
+    else if (r.outcome === 'failed') await db.from('email_outbox').update({ status: 'failed', last_error: r.error }).eq('id', r.id);
+  }
+  return json({ sent: results.filter((r) => r.outcome === 'sent').length, results }, 200, {});
+});
