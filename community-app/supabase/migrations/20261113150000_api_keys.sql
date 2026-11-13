@@ -181,3 +181,160 @@ revoke execute on function public.api_keys_status(), public.save_api_key(text, t
   from public, anon, authenticated;
 grant execute on function public.api_keys_status(), public.save_api_key(text, text, boolean), public.remove_api_key(text) to authenticated;
 grant execute on function public.api_keys_status(), public.api_key_values(text[]), public.record_integration_check(text, boolean, text) to service_role;
+
+-- 6. Which AI provider the guide and the support helper use (Joey, 2026-11-13: "Make them selectable") -------------------
+--
+-- One setting for both: Claude (the default, claude-haiku-5-5), Google Gemini or OpenAI, each with its own model and
+-- its price per million tokens. The prices are estimates from each provider's price list on 2026-11-13, editable here;
+-- they price every call against the one monthly spend limit (guide_settings.monthly_spend_limit_usd), which now stops
+-- the support helper too. guide_settings.model and support_settings.model are no longer read.
+
+create table public.ai_settings (
+  id boolean primary key default true check (id),
+  provider text not null default 'anthropic' check (provider in ('anthropic', 'openai', 'gemini')),
+  anthropic_model text not null default 'claude-haiku-5-5' check (anthropic_model ~ '^claude-[a-z0-9.-]{3,60}$'),
+  openai_model text not null default 'gpt-5.4-mini' check (openai_model ~ '^(gpt-|o[0-9])[a-z0-9.-]{1,60}$'),
+  gemini_model text not null default 'gemini-3.1-flash-lite' check (gemini_model ~ '^gemini-[a-z0-9.-]{3,60}$'),
+  -- US dollars per million tokens, input and output, for the model picked (estimates, 2026-11-13).
+  anthropic_input_price numeric(10, 4) not null default 0.10 check (anthropic_input_price between 0 and 1000),
+  anthropic_output_price numeric(10, 4) not null default 0.50 check (anthropic_output_price between 0 and 1000),
+  openai_input_price numeric(10, 4) not null default 0.75 check (openai_input_price between 0 and 1000),
+  openai_output_price numeric(10, 4) not null default 4.50 check (openai_output_price between 0 and 1000),
+  gemini_input_price numeric(10, 4) not null default 0.25 check (gemini_input_price between 0 and 1000),
+  gemini_output_price numeric(10, 4) not null default 1.50 check (gemini_output_price between 0 and 1000),
+  updated_at timestamptz not null default now(),
+  updated_by uuid references public.profiles (id) on delete set null
+);
+insert into public.ai_settings default values;
+alter table public.ai_settings enable row level security;
+-- No reading rules: the Super Admin reads it through ai_settings_status(), the server through ai_provider_config().
+
+-- The picked provider's model and prices.
+create function private.ai_current() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('provider', a.provider,
+    'model', case a.provider when 'openai' then a.openai_model when 'gemini' then a.gemini_model else a.anthropic_model end,
+    'inputPrice', case a.provider when 'openai' then a.openai_input_price when 'gemini' then a.gemini_input_price else a.anthropic_input_price end,
+    'outputPrice', case a.provider when 'openai' then a.openai_output_price when 'gemini' then a.gemini_output_price else a.anthropic_output_price end)
+  from public.ai_settings a
+$$;
+
+create function private.ai_settings_json() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object(
+    'settings', to_jsonb(a) - 'id' - 'updated_by',
+    'current', private.ai_current(),
+    'spendThisMonth', round(private.ai_spend_this_month(), 2),
+    'monthlySpendLimitUsd', (select g.monthly_spend_limit_usd from public.guide_settings g),
+    'keysSaved', coalesce((select jsonb_agg(k.name) from public.api_keys k where k.name in ('ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'GEMINI_API_KEY')), '[]'::jsonb))
+  from public.ai_settings a
+$$;
+
+create function public.ai_settings_status() returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not private.is_super_admin() or private.is_ai_account(auth.uid()) then raise exception 'Only the Super Admin sees the AI provider.'; end if;
+  return private.ai_settings_json();
+end $$;
+
+create function public.save_ai_settings(settings jsonb) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  before_row jsonb;
+  p text := settings->>'provider';
+  am text := nullif(btrim(settings->>'anthropicModel'), '');
+  om text := nullif(btrim(settings->>'openaiModel'), '');
+  gm text := nullif(btrim(settings->>'geminiModel'), '');
+begin
+  if not private.is_super_admin() or private.is_ai_account(auth.uid()) then raise exception 'Only the Super Admin changes the AI provider.'; end if;
+  if p is not null and p not in ('anthropic', 'openai', 'gemini') then raise exception 'Choose Claude, Google Gemini or OpenAI.'; end if;
+  if am is not null and am !~ '^claude-[a-z0-9.-]{3,60}$' then raise exception 'A Claude model name starts with claude-, like claude-haiku-5-5.'; end if;
+  if om is not null and om !~ '^(gpt-|o[0-9])[a-z0-9.-]{1,60}$' then raise exception 'An OpenAI model name starts with gpt- (or o and a digit), like gpt-5.4-mini.'; end if;
+  if gm is not null and gm !~ '^gemini-[a-z0-9.-]{3,60}$' then raise exception 'A Gemini model name starts with gemini-, like gemini-3.1-flash-lite.'; end if;
+  select to_jsonb(a) - 'updated_at' - 'updated_by' - 'id' into before_row from public.ai_settings a;
+  update public.ai_settings set
+    provider = coalesce(p, provider),
+    anthropic_model = coalesce(am, anthropic_model), openai_model = coalesce(om, openai_model), gemini_model = coalesce(gm, gemini_model),
+    anthropic_input_price = coalesce((settings->>'anthropicInputPrice')::numeric, anthropic_input_price),
+    anthropic_output_price = coalesce((settings->>'anthropicOutputPrice')::numeric, anthropic_output_price),
+    openai_input_price = coalesce((settings->>'openaiInputPrice')::numeric, openai_input_price),
+    openai_output_price = coalesce((settings->>'openaiOutputPrice')::numeric, openai_output_price),
+    gemini_input_price = coalesce((settings->>'geminiInputPrice')::numeric, gemini_input_price),
+    gemini_output_price = coalesce((settings->>'geminiOutputPrice')::numeric, gemini_output_price),
+    updated_at = now(), updated_by = auth.uid();
+  perform private.write_audit_about('ai', 'Changed the AI provider settings', null, null, before_row,
+    (select to_jsonb(a) - 'updated_at' - 'updated_by' - 'id' from public.ai_settings a));
+  return private.ai_settings_json();
+end $$;
+
+-- For the Edge Functions (service role): the provider and model to use, and whether this month's limit is reached.
+create function public.ai_provider_config() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select private.ai_current() || jsonb_build_object(
+    'spendThisMonth', round(private.ai_spend_this_month(), 4),
+    'monthlySpendLimitUsd', g.monthly_spend_limit_usd,
+    'overLimit', private.ai_spend_this_month() >= g.monthly_spend_limit_usd)
+  from public.guide_settings g
+$$;
+
+-- Tokens a call used when nothing was stored (a refusal, a hand-off), so the spend limit still counts them.
+create function public.record_ai_usage(feature text, input_tokens int, output_tokens int) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if record_ai_usage.feature not in ('support', 'guide') then raise exception 'Unknown feature.'; end if;
+  insert into public.ai_usage (day, feature, calls, input_tokens, output_tokens)
+    values (current_date, record_ai_usage.feature, 0, greatest(coalesce(record_ai_usage.input_tokens, 0), 0), greatest(coalesce(record_ai_usage.output_tokens, 0), 0))
+    on conflict on constraint ai_usage_pkey do update set input_tokens = public.ai_usage.input_tokens + excluded.input_tokens,
+      output_tokens = public.ai_usage.output_tokens + excluded.output_tokens;
+end $$;
+
+-- Every call is priced at the picked provider's prices (milestone 9b priced Claude models by name).
+create or replace function private.price_ai_usage() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare c jsonb := private.ai_current(); din bigint; dout bigint;
+begin
+  din := new.input_tokens - case when tg_op = 'UPDATE' then old.input_tokens else 0 end;
+  dout := new.output_tokens - case when tg_op = 'UPDATE' then old.output_tokens else 0 end;
+  new.cost_usd := case when tg_op = 'UPDATE' then old.cost_usd else 0 end
+    + (greatest(din, 0) * (c->>'inputPrice')::numeric + greatest(dout, 0) * (c->>'outputPrice')::numeric) / 1000000.0;
+  return new;
+end $$;
+
+-- The support helper now stops at the monthly spend limit too (reason 'spend_limit'); otherwise as in milestone 7.
+create or replace function public.support_helper_context(conversation uuid) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  c public.support_conversations;
+  s public.support_settings;
+  reason text;
+begin
+  select * into c from public.support_conversations x where x.id = conversation;
+  select * into s from public.support_settings;
+  if c.id is null then return jsonb_build_object('allowed', false, 'reason', 'missing'); end if;
+  reason := case
+    when not s.helper_on then 'off'
+    when c.helper_paused then 'paused'
+    when c.status <> 'open' then 'closed'
+    when coalesce((select u.calls from public.ai_usage u where u.day = current_date and u.feature = 'support'), 0) >= s.daily_reply_cap then 'daily_cap'
+    when coalesce((select sum(u.calls) from public.ai_usage u where u.feature = 'support' and u.day >= date_trunc('month', current_date)), 0) >= s.monthly_reply_cap then 'monthly_cap'
+    when private.ai_spend_this_month() >= (select g.monthly_spend_limit_usd from public.guide_settings g) then 'spend_limit'
+    when (select count(*) from public.support_messages m join public.support_conversations x on x.id = m.conversation_id
+      where x.member_id = c.member_id and m.author_kind = 'helper' and m.created_at > now() - interval '1 day') >= s.member_daily_cap then 'member_cap'
+    when (select m.author_kind from public.support_messages m where m.conversation_id = c.id order by m.id desc limit 1) <> 'member' then 'nothing_new'
+  end;
+  return jsonb_build_object(
+    'allowed', reason is null, 'reason', reason,
+    'memberId', c.member_id,
+    'firstName', (select coalesce(nullif(split_part(btrim(p.display_name), ' ', 1), ''), 'there') from public.profiles p where p.id = c.member_id),
+    'helperName', s.helper_name, 'helpText', s.help_text, 'model', (private.ai_current())->>'model',
+    'messages', coalesce((select jsonb_agg(jsonb_build_object('kind', m.author_kind, 'body', m.body) order by m.id) from (
+      select * from public.support_messages m where m.conversation_id = c.id order by m.id desc limit 30) m), '[]'::jsonb));
+end $$;
+
+revoke all on public.ai_settings from anon, authenticated, service_role;
+grant all on public.ai_settings to service_role;
+revoke execute on function private.ai_current(), private.ai_settings_json() from public, anon, authenticated;
+revoke execute on function public.ai_settings_status(), public.save_ai_settings(jsonb), public.ai_provider_config(), public.record_ai_usage(text, int, int)
+  from public, anon, authenticated;
+grant execute on function public.ai_settings_status(), public.save_ai_settings(jsonb) to authenticated;
+grant execute on function public.ai_settings_status(), public.ai_provider_config(), public.record_ai_usage(text, int, int) to service_role;

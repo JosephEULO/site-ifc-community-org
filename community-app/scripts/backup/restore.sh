@@ -35,6 +35,8 @@ echo "3. Loading the data"
   echo "set session_replication_role = replica;"
   # The reference-data migration adds the same starting rows the backup holds.
   echo "truncate public.space_modules, public.spaces, public.module_access, public.community_modules, public.roles, public.departments, public.role_categories, public.site_images, public.billing_settings, public.tier_plans, public.retention_settings, public.support_settings, public.discovery_settings, public.resource_categories, public.live_settings cascade;"
+  # The API keys change adds the AI provider's settings row, which a backup made after it holds too.
+  echo "do \$\$ begin if to_regclass('public.ai_settings') is not null then delete from public.ai_settings; end if; end \$\$;"
   # The media migration adds the storage buckets, which the backup holds too (with their files' rows).
   echo "do \$\$ begin if to_regclass('storage.buckets') is not null then perform set_config('storage.allow_delete_query', 'true', true); delete from storage.buckets where id in ('incoming', 'post-images', 'portfolio', 'pictures', 'originals', 'resources'); end if; end \$\$;"
   # A newer pg_dump (17 and up) writes "SET transaction_timeout", which an older server rejects; it only resets a
@@ -43,6 +45,8 @@ echo "3. Loading the data"
   # The Stripe keys live in Supabase Vault, which backups leave out: the Super Admin pastes them again after a restore.
   # So do the keys saved in Admin, API keys: they're entered again too (the functions use their server secrets meanwhile).
   echo "do \$\$ begin if to_regclass('public.api_keys') is not null then delete from public.api_keys; delete from public.integration_checks; end if; end \$\$;"
+  # A backup made before the AI provider setting has no row for it: start from the defaults.
+  echo "do \$\$ begin if to_regclass('public.ai_settings') is not null then insert into public.ai_settings default values on conflict do nothing; end if; end \$\$;"
   echo "update public.billing_settings set stripe_secret_vault_id = null, stripe_secret_hint = null, stripe_webhook_vault_id = null, stripe_webhook_hint = null, stripe_connected_at = null, stripe_check_at = null, stripe_check_ok = null, stripe_check_message = null;"
   echo "set session_replication_role = origin;"
   echo "commit;"

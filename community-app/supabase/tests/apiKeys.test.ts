@@ -118,3 +118,65 @@ describe('API keys', () => {
     expect((await status(db)).checks).toEqual({});
   }));
 });
+
+type AiStatus = { settings: Record<string, unknown>; current: { provider: string; model: string; inputPrice: number; outputPrice: number }; spendThisMonth: number };
+
+describe('AI provider', () => {
+  it('is Claude Haiku by default; the Super Admin switches to Gemini or OpenAI with a model checked per provider', () => withDb(async (db) => {
+    const admin = await person(db, 'Ada Admin', { role: 'super_admin' });
+    await db.as(admin.id);
+    const first = (await db.one<{ s: AiStatus }>('select public.ai_settings_status() s')).s;
+    expect(first.current).toEqual({ provider: 'anthropic', model: 'claude-haiku-5-5', inputPrice: 0.1, outputPrice: 0.5 });
+    expect(first.settings).toMatchObject({ openai_model: 'gpt-5.4-mini', gemini_model: 'gemini-3.1-flash-lite' });
+    expect(await db.fails('select public.save_ai_settings($1)', [{ provider: 'mistral' }])).toMatch(/Choose Claude, Google Gemini or OpenAI/);
+    expect(await db.fails('select public.save_ai_settings($1)', [{ geminiModel: 'gpt-5' }])).toMatch(/starts with gemini-/);
+    expect(await db.fails('select public.save_ai_settings($1)', [{ openaiModel: 'claude-x' }])).toMatch(/starts with gpt-/);
+    expect(await db.fails('select public.save_ai_settings($1)', [{ anthropicModel: 'gemini-x' }])).toMatch(/starts with claude-/);
+    expect(await db.fails('select public.save_ai_settings($1)', [{ geminiInputPrice: -1 }])).toMatch(/gemini_input_price/);
+    const s = (await db.one<{ s: AiStatus }>('select public.save_ai_settings($1) s', [{ provider: 'gemini', geminiModel: 'gemini-2.5-flash-lite', geminiInputPrice: 0.1, geminiOutputPrice: 0.4 }])).s;
+    expect(s.current).toEqual({ provider: 'gemini', model: 'gemini-2.5-flash-lite', inputPrice: 0.1, outputPrice: 0.4 });
+    await db.asService();
+    expect((await db.one<{ c: Record<string, unknown> }>('select public.ai_provider_config() c')).c).toMatchObject({ provider: 'gemini', model: 'gemini-2.5-flash-lite', overLimit: false });
+    await db.asOwner();
+    expect((await db.one<{ summary: string }>("select summary from public.audit_log where summary = 'Changed the AI provider settings'")).summary).toBeTruthy();
+  }));
+
+  it('nobody else can see or change it, and members can’t read the provider config', () => withDb(async (db) => {
+    const member = await person(db, 'Mia Member', { tier: 'studio' });
+    const mod = await person(db, 'Mo Dee', { role: 'moderator' });
+    for (const who of [member.id, mod.id, GUIDE]) {
+      await db.as(who);
+      expect(await db.fails('select public.ai_settings_status()')).toMatch(/Only the Super Admin/);
+      expect(await db.fails('select public.save_ai_settings($1)', [{ provider: 'openai' }])).toMatch(/Only the Super Admin/);
+      expect(await db.fails('select public.ai_provider_config()')).toMatch(/permission denied/);
+      expect(await db.fails("select public.record_ai_usage('guide', 1, 1)")).toMatch(/permission denied/);
+      expect(await db.fails('select * from public.ai_settings')).toMatch(/permission denied/);
+    }
+    await db.as(null);
+    expect(await db.fails('select public.ai_settings_status()')).toMatch(/permission denied/);
+  }));
+
+  it('prices every call at the picked provider’s prices and stops the guide and the support helper at the monthly limit', () => withDb(async (db) => {
+    const admin = await person(db, 'Ada Admin', { role: 'super_admin' });
+    const ana = await person(db, 'Ana Writer');
+    await db.as(admin.id);
+    await db.query('select public.save_ai_settings($1)', [{ provider: 'openai', openaiInputPrice: 1, openaiOutputPrice: 10 }]);
+    await db.query(`select public.save_support_settings('{"helperOn": true}')`);
+    await db.query('select public.save_guide_settings($1)', [{ monthlySpendLimitUsd: 1 }]);
+    await db.as(ana.id);
+    const c = (await db.one<{ c: string }>("select public.start_support_conversation('Where do I change my tier?') c")).c;
+    await db.asService();
+    expect((await db.one<{ x: { allowed: boolean; model: string } }>('select public.support_helper_context($1) x', [c])).x).toMatchObject({ allowed: true, model: 'gpt-5.4-mini' });
+    // 100,000 tokens in and 10,000 out at $1 and $10 per million: $0.20.
+    await db.query("select public.record_ai_usage('guide', 100000, 10000)");
+    await db.asOwner();
+    expect(Number((await db.one<{ c: string }>("select cost_usd c from public.ai_usage where feature = 'guide' and day = current_date")).c)).toBeCloseTo(0.2, 6);
+    // Switching to Gemini prices the next tokens at Gemini's rate; what was spent stays.
+    await db.as(admin.id);
+    await db.query('select public.save_ai_settings($1)', [{ provider: 'gemini', geminiInputPrice: 2, geminiOutputPrice: 20 }]);
+    await db.asService();
+    await db.query("select public.record_ai_usage('guide', 200000, 30000)"); // $0.40 + $0.60
+    expect((await db.one<{ c: { overLimit: boolean; spendThisMonth: number } }>('select public.ai_provider_config() c')).c).toMatchObject({ overLimit: true, spendThisMonth: 1.2 });
+    expect((await db.one<{ x: { allowed: boolean; reason: string } }>('select public.support_helper_context($1) x', [c])).x).toMatchObject({ allowed: false, reason: 'spend_limit' });
+  }));
+});
