@@ -21,7 +21,9 @@ export type MembershipEmailTemplate = 'trial_ending' | 'payment_failed';
 export type OperationsEmailTemplate = 'member_invite' | 'bug_report' | 'support_person' | 'health_alert';
 /** Community emails (milestone 8): the weekly summary, for members whose Email summary is set to Weekly. */
 export type CommunityEmailTemplate = 'weekly_digest';
-export type EmailTemplate = LabEmailTemplate | MembershipEmailTemplate | OperationsEmailTemplate | CommunityEmailTemplate;
+/** Guide emails (milestone 9b): written by the AI Community Guide, under each member's "Let the guide email me" switch. */
+export type GuideEmailTemplate = 'guide_welcome' | 'guide_checkin' | 'guide_note';
+export type EmailTemplate = LabEmailTemplate | MembershipEmailTemplate | OperationsEmailTemplate | CommunityEmailTemplate | GuideEmailTemplate;
 
 /** What the database puts in an outbox row's data. */
 export interface EmailData {
@@ -52,12 +54,17 @@ export interface EmailData {
   /** weekly_digest: the week's top posts and the next two weeks' events this member can see. */
   posts?: { id: string; excerpt: string }[] | null;
   events?: { id: string; title: string; startsAt: string; location: string }[] | null;
+  /** guide_*: the guide's name (the words themselves are in message), and the one-click unsubscribe link made at send time. */
+  guideName?: string | null;
+  unsubscribeUrl?: string | null;
 }
 
 export interface RenderedEmail {
   subject: string;
   text: string;
   html: string;
+  /** Guide emails: the address mail apps show as "Unsubscribe". */
+  listUnsubscribe?: string;
 }
 
 export interface OutgoingEmail extends RenderedEmail {
@@ -82,6 +89,7 @@ export const EMAIL_TEMPLATES: readonly LabEmailTemplate[] = ['lab_received', 'la
 export const MEMBERSHIP_EMAIL_TEMPLATES: readonly MembershipEmailTemplate[] = ['trial_ending', 'payment_failed'];
 export const OPERATIONS_EMAIL_TEMPLATES: readonly OperationsEmailTemplate[] = ['member_invite', 'bug_report', 'support_person', 'health_alert'];
 export const COMMUNITY_EMAIL_TEMPLATES: readonly CommunityEmailTemplate[] = ['weekly_digest'];
+export const GUIDE_EMAIL_TEMPLATES: readonly GuideEmailTemplate[] = ['guide_welcome', 'guide_checkin', 'guide_note'];
 
 export const TEMPLATE_NAMES: Record<EmailTemplate, string> = {
   lab_received: 'Application received',
@@ -95,6 +103,9 @@ export const TEMPLATE_NAMES: Record<EmailTemplate, string> = {
   support_person: 'Support: a member wants a person',
   health_alert: 'Site health alert',
   weekly_digest: 'Weekly summary',
+  guide_welcome: 'Guide: welcome',
+  guide_checkin: 'Guide: check-in',
+  guide_note: 'Guide: a note',
 };
 
 const TIER_NAMES: Record<string, string> = { storyteller: 'Aspiring Storyteller', talent: 'Talent', filmmaker: 'Filmmaker', studio: 'Studio' };
@@ -116,6 +127,11 @@ const INVITE_FOOTER = 'You’re getting this because the Indie Film Collective�
 const TEAM_SIGN_OFF = 'The Indie Film Collective';
 const TEAM_FOOTER = 'You’re getting this because you’re on the Indie Film Collective’s support team.';
 const DIGEST_FOOTER = 'You’re getting this because your Email summary is set to Weekly. Change it in Settings, Notifications.';
+const GUIDE_FOOTER = 'This email was written by the Collective’s AI community guide, not a person. You’re getting it because “Let the guide email me” is on in Settings, Community guide.';
+
+function isGuide(template: EmailTemplate): template is GuideEmailTemplate {
+  return (GUIDE_EMAIL_TEMPLATES as readonly string[]).includes(template);
+}
 
 function isOperations(template: EmailTemplate): template is OperationsEmailTemplate {
   return (OPERATIONS_EMAIL_TEMPLATES as readonly string[]).includes(template);
@@ -157,6 +173,14 @@ function paragraphs(template: EmailTemplate, data: EmailData, siteUrl: string): 
   const quote = message ? [{ text: message, quote: true }] : [];
   const billing = `${trimSlash(siteUrl)}/settings#membership`;
   const tierName = TIER_NAMES[String(data.tier ?? '')] ?? 'membership';
+  if (isGuide(template)) {
+    const words = plainMessage(data.message);
+    return {
+      subject: template === 'guide_welcome' ? 'Welcome to the Indie Film Collective'
+        : template === 'guide_checkin' ? 'We’ve missed you at the Indie Film Collective' : 'A note from the Indie Film Collective',
+      body: [...(words ? [{ text: words }] : [{ text: `Hi ${name},` }]), { text: `The community: ${trimSlash(siteUrl)}` }],
+    };
+  }
   switch (template) {
     case 'member_invite':
       return {
@@ -304,8 +328,10 @@ function paragraphs(template: EmailTemplate, data: EmailData, siteUrl: string): 
 /** One email, as plain text and simple HTML. */
 export function renderEmail(template: EmailTemplate, data: EmailData, opts: { siteUrl: string }): RenderedEmail {
   const { subject, body } = paragraphs(template, data, opts.siteUrl);
-  const signOff = template === 'weekly_digest' ? TEAM_SIGN_OFF : template === 'member_invite' ? MEMBERSHIP_SIGN_OFF : isOperations(template) ? TEAM_SIGN_OFF : isMembership(template) ? MEMBERSHIP_SIGN_OFF : SIGN_OFF;
-  const footer = template === 'weekly_digest' ? DIGEST_FOOTER : template === 'member_invite' ? INVITE_FOOTER : isOperations(template) ? TEAM_FOOTER : isMembership(template) ? MEMBERSHIP_FOOTER : FOOTER;
+  const guideName = (data.guideName ?? '').trim() || 'Community guide';
+  const signOff = isGuide(template) ? `${guideName} (AI)\nThe Indie Film Collective’s community guide` : template === 'weekly_digest' ? TEAM_SIGN_OFF : template === 'member_invite' ? MEMBERSHIP_SIGN_OFF : isOperations(template) ? TEAM_SIGN_OFF : isMembership(template) ? MEMBERSHIP_SIGN_OFF : SIGN_OFF;
+  const unsubscribe = isGuide(template) ? (data.unsubscribeUrl ?? `${trimSlash(opts.siteUrl)}/settings#community-guide`) : null;
+  const footer = isGuide(template) ? `${GUIDE_FOOTER} Unsubscribe in one click: ${unsubscribe}` : template === 'weekly_digest' ? DIGEST_FOOTER : template === 'member_invite' ? INVITE_FOOTER : isOperations(template) ? TEAM_FOOTER : isMembership(template) ? MEMBERSHIP_FOOTER : FOOTER;
   const text = [...body.map((p) => p.text), signOff, `--\n${footer}`].join('\n\n');
   const linkify = (s: string) => escapeHtml(s).replace(/https?:\/\/[^\s<]+/g, (url) => `<a href="${url}">${url}</a>`);
   const html = [
@@ -314,10 +340,10 @@ export function renderEmail(template: EmailTemplate, data: EmailData, opts: { si
       ? `<blockquote style="margin:0 0 16px;padding-left:12px;border-left:3px solid #c8963e">${linkify(p.text).replace(/\n/g, '<br>')}</blockquote>`
       : `<p style="margin:0 0 16px">${linkify(p.text)}</p>`),
     `<p style="margin:0 0 16px">${escapeHtml(signOff).replace(/\n/g, '<br>')}</p>`,
-    `<p style="margin:24px 0 0;font-size:12px;color:#666">${escapeHtml(footer)}</p>`,
+    `<p style="margin:24px 0 0;font-size:12px;color:#666">${linkify(footer)}</p>`,
     '</div>',
   ].join('\n');
-  return { subject, text, html };
+  return { subject, text, html, ...(unsubscribe ? { listUnsubscribe: unsubscribe } : {}) };
 }
 
 // The local outbox mock -----------------------------------------------------------------------------------------
@@ -371,6 +397,7 @@ export function resendRequest(config: ResendConfig, email: OutgoingEmail): { url
       body: JSON.stringify({
         from: config.from, to: [email.to], subject: email.subject, text: email.text, html: email.html,
         ...(config.replyTo ? { reply_to: config.replyTo } : {}),
+        ...(email.listUnsubscribe ? { headers: { 'List-Unsubscribe': `<${email.listUnsubscribe}>` } } : {}),
         tags: [{ name: 'template', value: email.template }],
       }),
     },
@@ -428,7 +455,7 @@ export async function deliverOutbox(
   const results: Delivery[] = [];
   for (const row of rows) {
     if (row.status !== 'queued') continue;
-    if (!([...EMAIL_TEMPLATES, ...MEMBERSHIP_EMAIL_TEMPLATES, ...OPERATIONS_EMAIL_TEMPLATES, ...COMMUNITY_EMAIL_TEMPLATES] as readonly EmailTemplate[]).includes(row.template)) { results.push({ id: row.id, outcome: 'failed', error: 'Unknown email template.' }); continue; }
+    if (!([...EMAIL_TEMPLATES, ...MEMBERSHIP_EMAIL_TEMPLATES, ...OPERATIONS_EMAIL_TEMPLATES, ...COMMUNITY_EMAIL_TEMPLATES, ...GUIDE_EMAIL_TEMPLATES] as readonly EmailTemplate[]).includes(row.template)) { results.push({ id: row.id, outcome: 'failed', error: 'Unknown email template.' }); continue; }
     const to = await opts.addressFor(row.profileId);
     if (!to) { results.push({ id: row.id, outcome: 'cancelled', error: 'No address for this member.' }); continue; }
     // Nothing is made (no invite link) while the adapter can't really send.

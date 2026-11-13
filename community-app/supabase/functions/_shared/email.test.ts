@@ -172,3 +172,19 @@ describe('the weekly summary (milestone 8)', () => {
     expect(email.text).toContain('Email summary is set to Weekly');
   });
 });
+
+describe('guide emails (milestone 9b)', () => {
+  it('carry the guide’s words, sign as the AI guide, and end with a one-click unsubscribe', () => {
+    const email = renderEmail('guide_welcome', {
+      firstName: 'Nia', guideName: 'Reel Guide', message: 'Hi Nia, welcome to the Collective. The **Lounge** is a good first stop.',
+      unsubscribeUrl: `${SITE}/unsubscribe?token=abc`,
+    }, { siteUrl: SITE });
+    expect(email.subject).toBe('Welcome to the Indie Film Collective');
+    expect(email.text).toContain('Hi Nia, welcome to the Collective. The Lounge is a good first stop.');
+    expect(email.text).toContain('Reel Guide (AI)');
+    expect(email.text).toContain('written by the Collective’s AI community guide, not a person');
+    expect(email.text).toContain(`${SITE}/unsubscribe?token=abc`);
+    expect(email.listUnsubscribe).toBe(`${SITE}/unsubscribe?token=abc`);
+    expect(renderEmail('guide_checkin', { firstName: 'Nia', message: 'Hi Nia.' }, { siteUrl: SITE }).subject).toMatch(/missed you/);
+  });
+});

@@ -39,6 +39,13 @@ Deno.serve(async (req: Request) => {
     },
     // A member invite's one-time link is made now, for this email only; only its hash is stored.
     prepare: async (row) => {
+      // A guide email's one-click unsubscribe link is made now too; opening it only turns guide emails off.
+      if (row.template.startsWith('guide_')) {
+        const { data: token } = await db.rpc('issue_guide_unsubscribe', { member: row.profileId });
+        if (!token) return null;
+        const site = (Deno.env.get('APP_ORIGIN') ?? 'https://community.theindiefilmcollective.org').split(',')[0]!.trim().replace(/\/+$/, '');
+        return { ...row.data, unsubscribeUrl: `${site}/unsubscribe?token=${encodeURIComponent(String(token))}` };
+      }
       if (row.template !== 'member_invite') return row.data;
       const { data: code } = await db.rpc('issue_member_invite_token', { member: row.profileId });
       if (!code) return null;
