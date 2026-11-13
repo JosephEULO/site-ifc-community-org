@@ -35,7 +35,9 @@ echo "3. Loading the data"
   echo "truncate public.space_modules, public.spaces, public.module_access, public.community_modules, public.roles, public.departments, public.role_categories, public.site_images, public.billing_settings, public.tier_plans, public.retention_settings, public.support_settings, public.discovery_settings, public.resource_categories cascade;"
   # The media migration adds the storage buckets, which the backup holds too (with their files' rows).
   echo "do \$\$ begin if to_regclass('storage.buckets') is not null then perform set_config('storage.allow_delete_query', 'true', true); delete from storage.buckets where id in ('incoming', 'post-images', 'portfolio', 'pictures', 'originals', 'resources'); end if; end \$\$;"
-  gunzip -c "$backup/data.sql.gz"
+  # A newer pg_dump (17 and up) writes "SET transaction_timeout", which an older server rejects; it only resets a
+  # session setting, so leaving it out is safe.
+  gunzip -c "$backup/data.sql.gz" | sed '/^SET transaction_timeout = /d'
   # The Stripe keys live in Supabase Vault, which backups leave out: the Super Admin pastes them again after a restore.
   echo "update public.billing_settings set stripe_secret_vault_id = null, stripe_secret_hint = null, stripe_webhook_vault_id = null, stripe_webhook_hint = null, stripe_connected_at = null, stripe_check_at = null, stripe_check_ok = null, stripe_check_message = null;"
   echo "set session_replication_role = origin;"
