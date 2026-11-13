@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cleanGuideText, type GuideJob, outputKind, readGuideReply, systemPrompt, userPrompt } from './guide';
-import { isLiveRole, LIVE_NOT_CONNECTED, readLiveProvider } from './livePass';
+import { isLiveRole, NOT_CONNECTED_BY_PROVIDER, readLiveProvider } from './livePass';
 
 const SITE = 'https://community.theindiefilmcollective.org';
 
@@ -63,9 +63,12 @@ describe('what comes back', () => {
 });
 
 describe('camera Live passes', () => {
-  it('have no provider wired yet, whatever the environment says', () => {
-    expect(readLiveProvider(() => 'something')).toBeNull();
-    expect(LIVE_NOT_CONNECTED).toMatch(/^Not connected yet/);
+  it('are not connected for either provider without its secrets, and refuse unknown providers', () => {
+    expect(readLiveProvider('cloudflare_stream', () => 'something')).toBeNull();
+    expect(readLiveProvider('agora', () => 'something')).toBeNull();
+    expect(readLiveProvider('mock', () => 'something')).toBeNull();
+    expect(NOT_CONNECTED_BY_PROVIDER.cloudflare_stream).toMatch(/^Not connected yet: Cloudflare Stream Live/);
+    expect(NOT_CONNECTED_BY_PROVIDER.agora).toMatch(/^Not connected yet: Agora/);
     expect(isLiveRole('host')).toBe(true);
     expect(isLiveRole('admin')).toBe(false);
   });
