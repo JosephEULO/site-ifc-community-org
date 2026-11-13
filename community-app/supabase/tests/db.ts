@@ -104,6 +104,23 @@ export async function post(db: Db, author: Person, body: string, opts: { spaceId
   )).id;
 }
 
+/**
+ * Make someone a Lab member the only way there is: they apply, and a Super Admin approves.
+ * Returns the application id. Leaves the connection as the database owner.
+ */
+export async function labMember(db: Db, who: Person, admin?: Person): Promise<string> {
+  const approver = admin ?? await person(db, 'Lab Approver', { role: 'super_admin' });
+  await db.as(who.id);
+  const app = await db.one<{ id: string }>('select (public.submit_lab_application($1)).id', [goodAnswers]);
+  await db.as(approver.id);
+  await db.query("select public.review_lab_application($1, 'approve')", [app.id]);
+  await db.asOwner();
+  return app.id;
+}
+
+/** The error a write into the Lab's member list meets: row-level security, or the Lab guard before it. */
+export const LAB_DOOR_SHUT = /row-level security|approval of a Lab application adds someone/;
+
 export const goodAnswers = {
   background: 'I have directed three short films with friends and edited a local band video last spring.',
   goals: 'Finish a five minute short for a Lab challenge and learn to light a night exterior on a budget.',

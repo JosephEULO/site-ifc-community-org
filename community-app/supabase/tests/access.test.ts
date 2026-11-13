@@ -4,7 +4,7 @@
  * lets them read and change, so a mistake in the app can't leak anything.
  */
 import { afterAll, describe, expect, it } from 'vitest';
-import { closePool, goodAnswers, makeSpace, person, post, spaceId, withDb } from './db';
+import { closePool, goodAnswers, LAB_DOOR_SHUT, labMember, makeSpace, person, post, spaceId, withDb } from './db';
 
 afterAll(closePool);
 
@@ -57,7 +57,7 @@ describe('Indie Film Lab', () => {
     const lab = await spaceId(db, 'lab');
     const rosa = await person(db, 'Rosa Delgado');
     const theo = await person(db, 'Theo Marsh');
-    await db.query('insert into public.space_members (space_id, profile_id) values ($1, $2)', [lab, rosa.id]);
+    await labMember(db, rosa);
     const labPost = await post(db, rosa, 'Lab challenge cut is locked.', { spaceId: lab });
     await db.query("insert into public.comments (post_id, author_id, body) values ($1, $2, 'Congrats')", [labPost, rosa.id]);
     await db.query("insert into public.reactions (post_id, profile_id, kind) values ($1, $2, 'heart')", [labPost, rosa.id]);
@@ -68,7 +68,7 @@ describe('Indie Film Lab', () => {
     expect(await db.rows('select 1 from public.comments where post_id = $1', [labPost])).toHaveLength(0);
     expect(await db.rows('select 1 from public.reactions where post_id = $1', [labPost])).toHaveLength(0);
     expect(await db.rows('select 1 from public.space_members where space_id = $1', [lab])).toHaveLength(0);
-    expect(await db.fails('insert into public.space_members (space_id, profile_id) values ($1, $2)', [lab, theo.id])).toMatch(/row-level security/);
+    expect(await db.fails('insert into public.space_members (space_id, profile_id) values ($1, $2)', [lab, theo.id])).toMatch(LAB_DOOR_SHUT);
     expect(await db.fails("insert into public.posts (author_id, space_id, visibility, body) values ($1, $2, 'space', 'Sneaking in')", [theo.id, lab])).toMatch(/row-level security/);
     expect(await db.fails("insert into public.comments (post_id, author_id, body) values ($1, $2, 'Hi')", [labPost, theo.id])).toMatch(/row-level security/);
   }));

@@ -17,7 +17,7 @@ const powers = async (db: Db, who: Person) => {
 };
 
 describe('making invite links', () => {
-  it('a Space’s moderators and Super Admins make them; nobody else, never for the Lab or the Lounge', () => withDb(async (db) => {
+  it('a Space’s moderators and Super Admins make them; nobody else, never for the Lounge', () => withDb(async (db) => {
     const rosa = await person(db, 'Rosa Delgado');
     const sam = await person(db, 'Sam Whitlock', { role: 'moderator' });
     const maya = await person(db, 'Maya Okafor');
@@ -41,7 +41,10 @@ describe('making invite links', () => {
     }
     const [lab, lounge] = [await spaceId(db, 'lab'), await spaceId(db, 'lounge')];
     await db.as(joseph.id);
-    expect(await db.fails('select public.create_space_invite($1)', [lab])).toMatch(/Indie Film Lab has no invite links/);
+    // Lab links exist since milestone 5 (plan 2b), but they only open the application: see lab.test.ts.
+    await db.as(sam.id);
+    expect(await db.fails('select public.create_space_invite($1)', [lab])).toMatch(/Only this Space's moderators/);
+    await db.as(joseph.id);
     expect(await db.fails('select public.create_space_invite($1)', [lounge])).toMatch(/joins the Lounge automatically/);
     expect(await db.fails('select public.create_space_invite($1, 91)', [crew])).toMatch(/1 to 90 days/);
     expect(await db.fails('select public.create_space_invite($1, 14, 0)', [crew])).toMatch(/1 to 1000 times/);

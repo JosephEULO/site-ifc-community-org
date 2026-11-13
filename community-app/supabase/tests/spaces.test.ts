@@ -4,7 +4,7 @@
  * member directory and Space member lists.
  */
 import { describe, expect, it } from 'vitest';
-import { type Db, makeSpace, person, post, spaceId, withDb } from './db';
+import { type Db, LAB_DOOR_SHUT, makeSpace, person, post, spaceId, withDb } from './db';
 
 async function moderate(db: Db, space: string, who: { id: string }) {
   await db.asOwner();
@@ -34,7 +34,7 @@ describe('Space visibility types', () => {
     expect((await db.rows('select id from public.spaces where id = $1', [hidden]))).toHaveLength(0);
     await db.query('insert into public.space_members (space_id, profile_id) values ($1, $2), ($3, $2)', [open, maya.id, members]);
     for (const closed of [hidden, lab]) {
-      expect(await db.fails('insert into public.space_members (space_id, profile_id) values ($1, $2)', [closed, maya.id])).toMatch(/row-level security/);
+      expect(await db.fails('insert into public.space_members (space_id, profile_id) values ($1, $2)', [closed, maya.id])).toMatch(closed === lab ? LAB_DOOR_SHUT : /row-level security/);
     }
     await db.query("insert into public.posts (author_id, space_id, visibility, body) values ($1, $2, 'members', 'Hi writers')", [maya.id, members]);
     expect(await db.fails("insert into public.posts (author_id, space_id, visibility, body) values ($1, $2, 'public', 'Wrong visibility')", [maya.id, members])).toMatch(/row-level security/);
@@ -159,7 +159,7 @@ describe('Space moderators (option B)', () => {
     await db.as(rosa.id);
     await db.query('insert into public.space_members (space_id, profile_id) values ($1, $2)', [hidden, theo.id]);
     expect((await db.query('delete from public.space_members where space_id = $1 and profile_id = $2', [hidden, theo.id])).rowCount).toBe(1);
-    expect(await db.fails('insert into public.space_members (space_id, profile_id) values ($1, $2)', [lab, theo.id])).toMatch(/row-level security/);
+    expect(await db.fails('insert into public.space_members (space_id, profile_id) values ($1, $2)', [lab, theo.id])).toMatch(LAB_DOOR_SHUT);
   }));
 });
 
