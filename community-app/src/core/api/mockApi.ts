@@ -34,7 +34,8 @@ import { MAX_HERO_SLIDES, normalizeHero, slideWord, validateHeroSettings, valida
 import { checkAbout, HAS_PICTURE_OVER_BANNER, type PageOwner } from '../about';
 export type { PageOwner } from '../about';
 import type { HeroSettings, HeroSlider, HeroSlide } from '../types';
-import type { AppNotification, InvitePreview, ModerationItem, PostTag, SpaceInvite } from '../types';
+import type { AppNotification, InvitePreview, LabEmail, ModerationItem, PostTag, SpaceInvite } from '../types';
+import { emailOutbox, PREVIEW_EMAIL_LABEL, type StoredEmail } from '../email/labEmails';
 import type { ApplicationAction, ApplicationStatus, Comment, LabAnswers, LabApplication, SpaceVisibility, CommunityEvent, EventStatus, ProjectStatus, Member, MockStill, Post, PostMedia, PostVisibility, ProjectPreview, ReactionKey, Space, Viewer } from '../types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 180;
@@ -743,53 +744,91 @@ export function getSpaceEvents(spaceId: string): Promise<CommunityEvent[]> {
 // ---------------------------------------------------------------------------------------------
 // Indie Film Lab applications (milestone 5). Submitting never grants access. Lab membership is
 // added in exactly one place, reviewApplication() with decision 'approve', by a super-admin.
+// Every step writes its email to the local outbox (always on), as the database does.
 // ---------------------------------------------------------------------------------------------
+
+/** What the applicant may see of their own application: never the Super Admin's internal notes. */
+function forApplicant(app: LabApplication): LabApplication {
+  return { ...app, history: app.history.map(({ internalNote: _hidden, ...ev }) => ev) };
+}
+
+function invitedByOf(app: LabApplication): LabApplication {
+  const inviter = app.invitedBy ? store.byId(app.invitedBy.id) : undefined;
+  return inviter ? { ...app, invitedBy: { id: inviter.id, displayName: inviter.displayName } } : app;
+}
 
 /** The viewer's own application, or null. Nobody else's application is reachable here. */
 export function getMyApplication(claimed: Viewer): Promise<LabApplication | null> {
   const viewer = trusted(claimed);
   if (!viewer.member) return delay(null);
-  return delay(applicationStore.byMember(viewer.member.id) ?? null);
+  const app = applicationStore.byMember(viewer.member.id);
+  return delay(app ? forApplicant(invitedByOf(app)) : null);
 }
 
 export type ApplyState = 'sign-in' | 'member-already' | 'can-apply' | 'can-resubmit' | 'waiting' | 'declined-final' | 'closed';
 
-/** What the viewer may do on the application screen. */
-export function applyState(claimed: Viewer): ApplyState {
-  const viewer = trusted(claimed);
+/** What the viewer may do on the application screen, from their application's status and the module switch. */
+export function applyStateFor(viewer: Viewer, status: LabApplication['status'] | null, open: boolean): ApplyState {
   if (!viewer.member) return 'sign-in';
-  if (viewer.spaceIds.includes(seed.LAB_SPACE_ID)) return 'member-already';
-  const app = applicationStore.byMember(viewer.member.id);
-  const open = adminStore.isModuleOn('lab_applications');
-  if (!app) return open ? 'can-apply' : 'closed';
-  switch (app.status) {
+  if (viewer.spaceIds.includes(seed.LAB_SPACE_ID) || viewer.labApplication === 'approved' && !status) return 'member-already';
+  if (!status) return open ? 'can-apply' : 'closed';
+  switch (status) {
     // An application already in progress can always answer a request for more information.
     case 'more_information_requested': return 'can-resubmit';
+    // The re-apply rule, as written: a declined applicant can't re-apply from the app.
     case 'declined': return ALLOW_REAPPLY_AFTER_DECLINE && open ? 'can-apply' : 'declined-final';
     case 'approved': return 'member-already';
     case 'pending': return 'waiting';
   }
 }
 
+/** What the viewer may do on the application screen (demo stores). */
+export function applyState(claimed: Viewer): ApplyState {
+  const viewer = trusted(claimed);
+  if (!viewer.member) return 'sign-in';
+  return applyStateFor(viewer, applicationStore.byMember(viewer.member.id)?.status ?? null, adminStore.isModuleOn('lab_applications'));
+}
+
+/** The same, through the backend door: the live backend reads the database. */
+export function getApplyState(claimed: Viewer): Promise<ApplyState> {
+  return delay(applyState(claimed));
+}
+
 let appSeq = 0;
 
+function queueLabEmail(template: StoredEmail['template'], memberId: string, applicationId: string, data: StoredEmail['data'] = {}) {
+  const member = store.byId(memberId);
+  if (!member || member.deletedAt || member.isAi) return;
+  emailOutbox.queue({ template, memberId, memberName: member.displayName, email: `${member.handle}@members.example`, applicationId, data });
+}
+
 /**
- * Submit or resubmit the viewer's Lab application. The result is always 'pending':
- * this function cannot add Space membership, whatever it is sent.
+ * Submit or resubmit the viewer's Lab application, optionally through a Lab invite link, which only marks it
+ * "invited by". The result is always 'pending': this function cannot add Space membership, whatever it is sent.
  */
-export function submitApplication(claimed: Viewer, answers: LabAnswers): Promise<WriteResult<LabApplication>> {
+export function submitApplication(claimed: Viewer, answers: LabAnswers, invite?: string): Promise<WriteResult<LabApplication>> {
   const viewer = trusted(claimed);
   if (!viewer.member) return delay({ ok: false, errors: ['Join the Collective first. It is free.'] });
+  if (viewer.member.isAi) return delay({ ok: false, errors: ['AI accounts can’t apply to Indie Film Lab.'] });
   const state = applyState(viewer);
   if (state === 'member-already') return delay({ ok: false, errors: ["You're already a Lab member."] });
   if (state === 'waiting') return delay({ ok: false, errors: ['Your application is already with the reviewer.'] });
-  if (state === 'declined-final') return delay({ ok: false, errors: ["This application was closed. Re-applying isn't open yet."] });
+  if (state === 'declined-final') return delay({ ok: false, errors: ['You’ve already applied, and a declined application can’t be sent again from the app.'] });
   if (state === 'closed') return delay({ ok: false, errors: ['Lab applications are paused right now. Please check back soon.'] });
   const fieldErrors = validateLabAnswers(answers);
   if (Object.keys(fieldErrors).length) return delay({ ok: false, errors: Object.values(fieldErrors) as string[] });
 
-  const now = new Date().toISOString();
   const existing = applicationStore.byMember(viewer.member.id);
+  let link: StoredInvite | undefined;
+  if (!existing && invite?.trim()) {
+    link = findInvite(invite.trim());
+    const space = link ? spaceStore.byId(link.spaceId) : undefined;
+    if (!link || space?.visibility !== 'application') return delay({ ok: false, errors: ['This invite link isn’t for Indie Film Lab. You can still apply without it.'] });
+    const status = inviteStatus(link);
+    if (status !== 'active') return delay({ ok: false, errors: [`${INVITE_STATUS_MESSAGE[status].split('. ')[0]}. You can still apply without it.`] });
+  }
+
+  const now = new Date().toISOString();
   const action: ApplicationAction = existing ? 'resubmitted' : 'submitted';
   const app: LabApplication = {
     id: existing?.id ?? `app-${viewer.member.id}-${Date.now().toString(36)}${++appSeq}`,
@@ -799,10 +838,16 @@ export function submitApplication(claimed: Viewer, answers: LabAnswers): Promise
     submittedAt: existing?.submittedAt ?? now,
     updatedAt: now,
     reviewerMessage: undefined,
-    history: [...(existing?.history ?? []), { at: now, actorId: viewer.member.id, action }],
+    history: [...(existing?.history ?? []), { at: now, actorId: viewer.member.id, action, fromStatus: existing?.status ?? null, toStatus: 'pending' }],
+    ...(existing?.invitedBy ? { invitedBy: existing.invitedBy } : link ? { invitedBy: { id: link.createdBy, displayName: store.byId(link.createdBy)?.displayName ?? 'a member' } } : {}),
   };
   applicationStore.upsert(app);
-  return delay({ ok: true, value: app });
+  if (link) {
+    communityStore.replaceInvite({ ...link, useCount: link.useCount + 1, usedBy: [...link.usedBy, viewer.member.id] });
+    adminStore.log({ actorId: viewer.member.id, area: 'invite', summary: `${viewer.member.displayName} applied to Indie Film Lab through an invite link`, detail: `Link ending in …${link.tokenHint}, made by ${store.byId(link.createdBy)?.displayName ?? 'a member'}. Applying grants nothing: Joseph decides.` });
+  }
+  queueLabEmail('lab_received', viewer.member.id, app.id, { again: Boolean(existing) });
+  return delay({ ok: true, value: forApplicant(app) });
 }
 
 export interface ApplicationWithMember {
@@ -810,13 +855,13 @@ export interface ApplicationWithMember {
   member: Member;
 }
 
-/** The review queue. Applicants' answers are private: super-admin only. */
+/** The review queue. Applicants' answers and internal notes are private: super-admin only. */
 export function listApplications(claimed: Viewer, status?: LabApplication['status']): Promise<ApplicationWithMember[] | null> {
   const viewer = trusted(claimed);
   if (!isSuperAdmin(viewer)) return delay(null);
   const rows = applicationStore.all()
     .filter((a) => (status ? a.status === status : true))
-    .map((application) => ({ application, member: store.byId(application.memberId) }))
+    .map((application) => ({ application: invitedByOf(application), member: store.byId(application.memberId) }))
     .filter((r): r is ApplicationWithMember => Boolean(r.member))
     .sort((a, b) => b.application.updatedAt.localeCompare(a.application.updatedAt));
   return delay(rows);
@@ -827,12 +872,16 @@ export type ReviewDecision = 'approve' | 'decline' | 'request_info' | 'reopen';
 /**
  * A super-admin's decision on one application. This is the only code path that grants
  * Indie Film Lab membership, and it runs only for an explicit 'approve' by a super-admin.
+ * `note` is the message to the applicant (they see it, and it goes in the email); `internalNote` is for the
+ * Super Admin only.
  */
-export function reviewApplication(claimed: Viewer, applicationId: string, decision: ReviewDecision, note = ''): Promise<WriteResult<LabApplication>> {
+export function reviewApplication(claimed: Viewer, applicationId: string, decision: ReviewDecision, note = '', internalNote = ''): Promise<WriteResult<LabApplication>> {
   const viewer = trusted(claimed);
+  if (viewer.member?.isAi) return delay({ ok: false, errors: ['AI accounts can’t decide Lab applications. Only the Super Admin can.'] });
   if (!viewer.member || !isSuperAdmin(viewer)) return delay({ ok: false, errors: ['Only the community super-admin can review Lab applications.'] });
   const app = applicationStore.byId(applicationId);
   if (!app) return delay({ ok: false, errors: ['Application not found.'] });
+  if (app.memberId === viewer.member.id) return delay({ ok: false, errors: ['You can’t decide your own application.'] });
   // A decision can change later (Joey, 2026-11-12): a declined application can be approved or moved
   // back to pending; an approved one can be declined or moved back, which removes Lab access.
   // Only this explicit super-admin action ever grants access.
@@ -846,8 +895,11 @@ export function reviewApplication(claimed: Viewer, applicationId: string, decisi
     return delay({ ok: false, errors: [decision === 'request_info' && app.status === 'more_information_requested' ? 'More information has already been requested.' : `This application is already ${app.status === 'more_information_requested' ? 'waiting for more information' : app.status}.`] });
   }
   const text = normalizeRichText(note);
-  if (richTextLength(text) > MAX_REVIEW_NOTE || text.length > MAX_REVIEW_NOTE * 3) return delay({ ok: false, errors: [`Keep the note under ${MAX_REVIEW_NOTE} characters.`] });
+  const internal = normalizeRichText(internalNote);
+  if (richTextLength(text) > MAX_REVIEW_NOTE || text.length > MAX_REVIEW_NOTE * 3) return delay({ ok: false, errors: [`Keep the message under ${MAX_REVIEW_NOTE} characters.`] });
+  if (richTextLength(internal) > MAX_REVIEW_NOTE || internal.length > MAX_REVIEW_NOTE * 3) return delay({ ok: false, errors: [`Keep the internal note under ${MAX_REVIEW_NOTE} characters.`] });
   if (decision === 'request_info' && !text) return delay({ ok: false, errors: ['Say what information you need, so the applicant knows what to add.'] });
+  if (decision === 'reopen' && text) return delay({ ok: false, errors: ['Moving an application back to pending sends no message. Use the internal note instead.'] });
 
   const now = new Date().toISOString();
   const status: LabApplication['status'] = decision === 'approve' ? 'approved' : decision === 'decline' ? 'declined' : decision === 'reopen' ? 'pending' : 'more_information_requested';
@@ -856,12 +908,16 @@ export function reviewApplication(claimed: Viewer, applicationId: string, decisi
     ...app,
     status,
     updatedAt: now,
-    reviewerMessage: decision === 'approve' || decision === 'reopen' ? undefined : text || undefined,
-    history: [...app.history, { at: now, actorId: viewer.member.id, action, note: text || undefined }],
+    reviewerMessage: decision === 'reopen' ? undefined : text || undefined,
+    history: [...app.history, { at: now, actorId: viewer.member.id, action, fromStatus: app.status, toStatus: status, ...(text ? { note: text } : {}), ...(internal ? { internalNote: internal } : {}) }],
   };
   applicationStore.upsert(updated);
   if (decision === 'approve') membershipStore.grantFromApproval(app.memberId, seed.LAB_SPACE_ID);
   else if (app.status === 'approved') membershipStore.remove(app.memberId, seed.LAB_SPACE_ID);
+
+  if (decision === 'approve') queueLabEmail('lab_approved', app.memberId, app.id, { message: text || null });
+  else if (decision === 'decline') queueLabEmail('lab_declined', app.memberId, app.id, { message: text || null, wasApproved: app.status === 'approved' });
+  else if (decision === 'request_info') queueLabEmail('lab_info_requested', app.memberId, app.id, { message: text });
   return delay({ ok: true, value: updated });
 }
 
@@ -872,6 +928,9 @@ export interface DecisionLogEntry {
   action: ApplicationAction;
   at: string;
   note?: string;
+  internalNote?: string;
+  fromStatus?: LabApplication['status'] | null;
+  toStatus?: LabApplication['status'];
 }
 
 /** Audit trail across all applications, newest first. Super-admin only. */
@@ -882,9 +941,28 @@ export function getDecisionLog(claimed: Viewer): Promise<DecisionLogEntry[] | nu
   for (const app of applicationStore.all()) {
     const applicant = store.byId(app.memberId);
     if (!applicant) continue;
-    for (const ev of app.history) entries.push({ applicationId: app.id, applicant, actor: store.byId(ev.actorId), action: ev.action, at: ev.at, note: ev.note });
+    for (const ev of app.history) entries.push({ applicationId: app.id, applicant, actor: store.byId(ev.actorId), action: ev.action, at: ev.at, note: ev.note, internalNote: ev.internalNote, fromStatus: ev.fromStatus, toStatus: ev.toStatus });
   }
   return delay(entries.sort((a, b) => b.at.localeCompare(a.at)));
+}
+
+/** How Lab emails go out on this backend: the preview keeps them and sends nothing. */
+export function getEmailDelivery(): { connected: false; label: string } {
+  return { connected: false, label: PREVIEW_EMAIL_LABEL };
+}
+
+/** The Lab emails in the outbox, newest first (one application's, or all). Super-admin only. */
+export function getLabEmails(claimed: Viewer, applicationId?: string): Promise<LabEmail[] | null> {
+  const viewer = trusted(claimed);
+  if (!isSuperAdmin(viewer)) return delay(null);
+  return delay(emailOutbox.all()
+    .filter((e) => (applicationId ? e.applicationId === applicationId : true))
+    .map((e): LabEmail => ({
+      id: e.id, template: e.template, applicationId: e.applicationId, data: e.data, status: e.status, createdAt: e.createdAt,
+      ...(e.sentAt ? { sentAt: e.sentAt } : {}),
+      recipient: { id: e.memberId, displayName: store.byId(e.memberId)?.displayName ?? 'Deleted member' },
+    }))
+    .reverse());
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1154,6 +1232,13 @@ const applicationVerb: Record<ApplicationAction, string> = {
 };
 
 /** One audit log: settings changes plus every Lab application event, newest first. */
+/** The audit log's line for one Lab step, as the database writes it: before and after, message and internal note. */
+function labAuditDetail(applicant: string, ev: LabApplication['history'][number]): string {
+  const move = ev.toStatus ? ` ${ev.fromStatus ?? 'new'} → ${ev.toStatus}.` : '';
+  const access = ev.fromStatus === 'approved' && ev.toStatus !== 'approved' ? ' Lab access removed.' : ev.toStatus === 'approved' ? ' Lab access granted.' : '';
+  return `Applicant: ${applicant}.${move}${access}${ev.note ? ` Message to the applicant: "${richTextPlain(ev.note)}".` : ''}${ev.internalNote ? ` Internal note: "${richTextPlain(ev.internalNote)}".` : ''}`;
+}
+
 export function getAuditLog(claimed: Viewer): Promise<AuditRow[] | null> {
   if (!requireAdmin(claimed)) return delay(null);
   const rows: AuditRow[] = adminStore.audit().map((e) => ({ id: e.id, at: e.at, actor: store.byId(e.actorId), area: e.area, summary: e.summary, detail: e.detail }));
@@ -1161,7 +1246,7 @@ export function getAuditLog(claimed: Viewer): Promise<AuditRow[] | null> {
     const applicant = store.byId(app.memberId);
     app.history.forEach((ev, i) => rows.push({
       id: `${app.id}-${i}`, at: ev.at, actor: store.byId(ev.actorId), area: 'lab',
-      summary: applicationVerb[ev.action], detail: applicant ? `Applicant: ${applicant.displayName}${ev.note ? `. Note: "${ev.note}"` : ''}` : undefined,
+      summary: applicationVerb[ev.action], detail: applicant ? labAuditDetail(applicant.displayName, ev) : undefined,
     }));
   }
   return delay(rows.sort((a, b) => b.at.localeCompare(a.at)));
@@ -2502,12 +2587,15 @@ export function resolveReport(claimed: Viewer, reportId: string, action: 'dismis
 
 // Space invite links ------------------------------------------------------------------------------
 
-/** A Space's moderators and the super-admin make invite links, never for the Lab or the Lounge. */
+/**
+ * A Space's moderators and the super-admin make invite links, never for the Lounge. For Indie Film Lab, the
+ * Lab's moderators and Super Admins make links that only open the application (plan 2b). The AI makes none.
+ */
 export function canManageInvites(claimed: Viewer, space: Space): boolean {
   const viewer = claimed.moderatedSpaceIds ? claimed : trusted(claimed);
   const me = viewer.member?.id;
-  if (!me || space.visibility === 'application' || space.id === seed.LOUNGE_SPACE_ID) return false;
-  return isSuperAdmin(viewer) || Boolean(space.moderatorIds?.includes(me));
+  if (!me || viewer.member?.isAi || space.id === seed.LOUNGE_SPACE_ID) return false;
+  return isSuperAdmin(viewer) || Boolean(space.moderatorIds?.includes(me) || viewer.moderatedSpaceIds?.includes(space.id));
 }
 
 /** A demo stand-in for SHA-256 (the real backend keeps only the SHA-256 of the code). */
@@ -2552,7 +2640,7 @@ export function createSpaceInvite(claimed: Viewer, spaceId: string, limits: { da
   const viewer = trusted(claimed);
   const space = spaceStore.byId(spaceId);
   if (!viewer.member || !space || !canDiscoverSpace(viewer, space) && !space.moderatorIds?.includes(viewer.member.id)) return delay({ ok: false, errors: ['Space not found.'] });
-  if (space.visibility === 'application') return delay({ ok: false, errors: ['Indie Film Lab has no invite links: people apply, and every application is reviewed by hand.'] });
+  if (viewer.member.isAi) return delay({ ok: false, errors: ['AI accounts can’t make invite links.'] });
   if (space.id === seed.LOUNGE_SPACE_ID) return delay({ ok: false, errors: ['Everyone joins the Lounge automatically, so it needs no invite link.'] });
   if (!canManageInvites(viewer, space)) return delay({ ok: false, errors: ['Only this Space’s moderators and Super Admins can make invite links.'] });
   const problems = inviteProblems(limits.days, limits.maxUses);
@@ -2564,7 +2652,8 @@ export function createSpaceInvite(claimed: Viewer, spaceId: string, limits: { da
     expiresAt: new Date(now.getTime() + limits.days * 86_400_000).toISOString(), maxUses: limits.maxUses, useCount: 0, usedBy: [],
   };
   communityStore.addInvite(stored);
-  adminStore.log({ actorId: viewer.member.id, area: 'invite', summary: `Made an invite link for ${space.name}`, detail: `Ends in …${stored.tokenHint}. Lasts ${limits.days} day${limits.days === 1 ? '' : 's'}, up to ${limits.maxUses} use${limits.maxUses === 1 ? '' : 's'}.` });
+  const lab = space.visibility === 'application';
+  adminStore.log({ actorId: viewer.member.id, area: 'invite', summary: `${lab ? 'Made an invite link to apply to' : 'Made an invite link for'} ${space.name}`, detail: `Ends in …${stored.tokenHint}. Lasts ${limits.days} day${limits.days === 1 ? '' : 's'}, up to ${limits.maxUses} use${limits.maxUses === 1 ? '' : 's'}.${lab ? ' It opens the application only; Joseph decides.' : ''}` });
   return delay({ ok: true, value: { invite: toInvite(stored), token } });
 }
 
@@ -2589,7 +2678,10 @@ export function previewSpaceInvite(claimed: Viewer, token: string): Promise<Invi
   if (!invite || !space) return delay({ status: 'invalid' });
   const status = inviteStatus(invite);
   if (status !== 'active') return delay({ status });
-  return delay({ status, space: { id: space.id, slug: space.slug, name: space.name, tagline: space.tagline, visibility: space.visibility }, alreadyMember: viewer.spaceIds.includes(space.id) });
+  return delay({
+    status, space: { id: space.id, slug: space.slug, name: space.name, tagline: space.tagline, visibility: space.visibility }, alreadyMember: viewer.spaceIds.includes(space.id),
+    ...(space.visibility === 'application' ? { lab: { invitedBy: store.byId(invite.createdBy)?.displayName ?? 'a member' } } : {}),
+  });
 }
 
 /** Join a Space through its invite link: that one Space, and nothing else (never the Lab, no tier, no role). */
@@ -2601,7 +2693,8 @@ export function acceptSpaceInvite(claimed: Viewer, token: string): Promise<Write
   if (!invite || !space) return delay({ ok: false, errors: [INVITE_STATUS_MESSAGE.invalid] });
   const status = inviteStatus(invite);
   if (status !== 'active') return delay({ ok: false, errors: [INVITE_STATUS_MESSAGE[status]] });
-  if (space.visibility === 'application' || space.id === seed.LOUNGE_SPACE_ID) return delay({ ok: false, errors: ['This invite link can’t be used.'] });
+  if (space.visibility === 'application') return delay({ ok: false, errors: ['This link can’t be used to join Indie Film Lab. It opens the application, and Joseph reviews every application.'] });
+  if (space.id === seed.LOUNGE_SPACE_ID) return delay({ ok: false, errors: ['This invite link can’t be used.'] });
   const value = { spaceId: space.id, slug: space.slug, name: space.name };
   if (viewer.spaceIds.includes(space.id)) return delay({ ok: true, value: { ...value, alreadyMember: true } });
   membershipStore.add(viewer.member.id, space.id);

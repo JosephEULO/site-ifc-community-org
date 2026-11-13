@@ -122,6 +122,8 @@ export interface Member {
   hero?: HeroSlider;
   /** Draw the profile picture over the banner (Admin tab, Joey 2026-11-12). Unset means on. */
   showAvatar?: boolean;
+  /** An AI account (the community guide, plan 2l). It holds no role and can never decide or join the Lab. */
+  isAi?: boolean;
 }
 
 export type SpaceVisibility = 'public' | 'members' | 'private' | 'application';
@@ -272,7 +274,11 @@ export type InviteStatus = 'active' | 'expired' | 'used_up' | 'revoked';
 
 /** What an invite link leads to, before accepting it. The Space is named only while the link works. */
 export type InvitePreview =
-  | { status: 'active'; space: Pick<Space, 'id' | 'slug' | 'name' | 'tagline' | 'visibility'>; alreadyMember: boolean }
+  | {
+      status: 'active'; space: Pick<Space, 'id' | 'slug' | 'name' | 'tagline' | 'visibility'>; alreadyMember: boolean;
+      /** A Lab link opens the application only, marked "invited by" whoever made it. */
+      lab?: { invitedBy: string };
+    }
   | { status: Exclude<InviteStatus, 'active'> | 'invalid' };
 
 /** One reported post or comment in the moderation queue, with every open report on it. */
@@ -355,12 +361,20 @@ export interface LabAnswers {
 
 export type ApplicationAction = 'submitted' | 'resubmitted' | 'approved' | 'declined' | 'info_requested' | 'reopened';
 
-/** One line of the audit trail. Who did what, when, and any note they left. */
+/** One line of the decision log: who did what, when, the status before and after, and the message. */
 export interface ApplicationEvent {
   at: string;
   actorId: string;
+  /** The actor's name as the server gave it (the live backend); the mock looks people up by id. */
+  actorName?: string;
   action: ApplicationAction;
+  /** The message to the applicant: they see it, and it goes in the email. */
   note?: string;
+  /** The Super Admin's internal note. Only Super Admins ever receive it; never shown to the applicant. */
+  internalNote?: string;
+  /** Before and after (from is empty for the first submission). Older history may not have them. */
+  fromStatus?: Exclude<ApplicationStatus, 'not_applied'> | null;
+  toStatus?: Exclude<ApplicationStatus, 'not_applied'>;
 }
 
 export interface LabApplication {
@@ -370,9 +384,24 @@ export interface LabApplication {
   answers: LabAnswers;
   submittedAt: string;
   updatedAt: string;
-  /** What the reviewer told the applicant (a request for more information, or a decline note). */
+  /** What the reviewer told the applicant (a request for more information, a decline or welcome note). */
   reviewerMessage?: string;
   history: ApplicationEvent[];
+  /** Who made the Lab invite link it was sent with. A courtesy mark: it grants nothing. */
+  invitedBy?: { id: string; displayName: string };
+}
+
+/** One Lab email in the outbox (plan item 5): always on, written by each step, sent later. */
+export interface LabEmail {
+  id: string;
+  template: 'lab_received' | 'lab_approved' | 'lab_declined' | 'lab_info_requested';
+  applicationId: string | null;
+  recipient: { id: string; displayName: string };
+  data: { firstName?: string; message?: string | null; again?: boolean; wasApproved?: boolean };
+  /** queued: waiting to be sent (nothing is sent until Resend is connected); sent: in the preview, shown only. */
+  status: 'queued' | 'sent' | 'failed' | 'cancelled';
+  createdAt: string;
+  sentAt?: string;
 }
 
 export interface Viewer {

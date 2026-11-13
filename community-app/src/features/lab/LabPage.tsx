@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { bannerShade, getFeed, setHomeImage, setHomeImageShade } from '@/core/api';
+import { bannerShade, canManageInvites, getFeed, getSpace, setHomeImage, setHomeImageShade } from '@/core/api';
+import { SpaceInvitesPanel } from '../spaces/SpaceInvites';
 import { isSuperAdmin } from '@/core/permissions';
 import { HeroBanner } from '../hero/HeroBanner';
 import { AdminSection, PageAdminPanel } from '../admin/PageAdminPanel';
@@ -78,6 +79,9 @@ export function LabPage() {
   const banner = useSiteImages().labPage;
   const hero = useSiteHeroes().labPage;
   const refresh = useRefreshAfterPicture();
+  // Lab invite links (plan 2b): Super Admins and the Lab's moderators make links that only open the application.
+  const { data: labSpace } = useQuery({ queryKey: ['space', 'lab', account.id], queryFn: () => getSpace(viewer, 'lab'), enabled: Boolean(viewer.member) });
+  const canInvite = Boolean(labSpace && canManageInvites(viewer, labSpace.space));
 
   return (
     <div className="flex flex-col gap-12">
@@ -101,6 +105,12 @@ export function LabPage() {
             slides={{ owner: { kind: 'site', slot: 'labPage' }, banner, bannerShade: bannerShade(banner), pageHasTitle: true, onChanged: refresh }}
           />
         </AdminSection>
+      )}
+
+      {canInvite && labSpace && (
+        <section aria-label="Invite links to apply" className="-mt-4">
+          <SpaceInvitesPanel space={labSpace.space} />
+        </section>
       )}
 
       <section aria-labelledby="inside">

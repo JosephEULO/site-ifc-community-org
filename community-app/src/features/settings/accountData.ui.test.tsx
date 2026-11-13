@@ -118,7 +118,7 @@ describe('delete my account', () => {
     expect((await getEvents()).map((e) => e.id)).toContain('e-ana');
     const log = (await getDecisionLog(buildViewer('m-joseph')))!;
     expect(log.find((e) => e.applicant.id === ana.id)?.applicant.displayName).toBe('Deleted member');
-    expect((await getAuditLog(buildViewer('m-joseph')))!.some((r) => r.detail === 'Applicant: Deleted member')).toBe(true);
+    expect((await getAuditLog(buildViewer('m-joseph')))!.some((r) => r.detail?.startsWith('Applicant: Deleted member.'))).toBe(true);
   });
 
   it('is refused unless the handle matches, whatever the screen sends', async () => {

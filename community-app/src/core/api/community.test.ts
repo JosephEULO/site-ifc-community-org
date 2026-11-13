@@ -131,12 +131,14 @@ describe('Space moderators (option B)', () => {
 });
 
 describe('Space invite links', () => {
-  it('a Space’s moderators and Super Admins make them, never for the Lab or the Lounge', async () => {
+  it('a Space’s moderators and Super Admins make them, never for the Lounge (Lab links only open the application)', async () => {
     const crew = getSpaceById('space-crew')!;
     expect(canManageInvites(sam(), crew)).toBe(true); // Sam moderates Crew Call
     expect(canManageInvites(maya(), crew)).toBe(false);
-    expect(canManageInvites(joseph(), getSpaceById(LAB_SPACE_ID)!)).toBe(false);
-    expect((await createSpaceInvite(joseph(), LAB_SPACE_ID, { days: 14, maxUses: 25 })).ok).toBe(false);
+    // Milestone 5 (plan 2b): Lab links exist, but only open the application; see labApplications.test.ts.
+    expect(canManageInvites(joseph(), getSpaceById(LAB_SPACE_ID)!)).toBe(true);
+    expect(canManageInvites(sam(), getSpaceById(LAB_SPACE_ID)!)).toBe(false);
+    expect((await createSpaceInvite(sam(), LAB_SPACE_ID, { days: 14, maxUses: 25 })).ok).toBe(false);
     expect((await createSpaceInvite(joseph(), LOUNGE_SPACE_ID, { days: 14, maxUses: 25 })).ok).toBe(false);
     expect((await createSpaceInvite(maya(), 'space-crew', { days: 14, maxUses: 25 })).ok).toBe(false);
     expect(await createSpaceInvite(sam(), 'space-crew', { days: 91, maxUses: 25 })).toEqual({ ok: false, errors: ['Links can last from 1 to 90 days.'] });

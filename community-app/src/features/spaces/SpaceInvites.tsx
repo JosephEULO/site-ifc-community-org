@@ -24,11 +24,12 @@ const dateText = (iso: string) => new Date(iso).toLocaleDateString(undefined, { 
 
 /**
  * Invite links for one Space (plan, section 2b), for its moderators and Super Admins: make one with an
- * expiry and a use limit, copy it (the full link shows once: only a hash is kept), see how many joined
+ * expiry and a use limit (for Indie Film Lab, a link that only opens the application), copy it (the full link shows once: only a hash is kept), see how many joined
  * through each, and turn one off at once.
  */
 export function SpaceInvitesPanel({ space }: { space: Space }) {
   const { viewer, account } = useViewer();
+  const lab = space.visibility === 'application';
   const queryClient = useQueryClient();
   const daysId = useId();
   const usesId = useId();
@@ -61,9 +62,11 @@ export function SpaceInvitesPanel({ space }: { space: Space }) {
     <div className="flex flex-col gap-5">
       <Card className="flex flex-col gap-4 p-5 sm:p-6">
         <div>
-          <h2 className="font-display text-3xl">Invite people to {space.name}</h2>
+          <h2 className="font-display text-3xl">{lab ? `Invite people to apply to ${space.name}` : `Invite people to ${space.name}`}</h2>
           <p className="mt-1 text-sm text-muted">
-            Anyone with the link can join this Space. Someone new joins the Collective first, as a free member, and is in the Lounge like everyone. A link never opens Indie Film Lab and never changes anyone’s membership tier.
+            {lab
+              ? 'A Lab link opens the application, marked “invited by” you. It never opens the Lab: Joseph still approves or declines every application. Someone new joins the Collective first, as a free member.'
+              : 'Anyone with the link can join this Space. Someone new joins the Collective first, as a free member, and is in the Lounge like everyone. A link never opens Indie Film Lab and never changes anyone’s membership tier.'}
           </p>
         </div>
         <form className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end" onSubmit={async (e) => {
@@ -105,7 +108,7 @@ export function SpaceInvitesPanel({ space }: { space: Space }) {
       </Card>
 
       <section aria-labelledby={`${linkId}-list`} className="flex flex-col gap-3">
-        <h2 id={`${linkId}-list`} className="label-caps text-tungsten">Links for this Space</h2>
+        <h2 id={`${linkId}-list`} className="label-caps text-tungsten">{lab ? 'Links to apply' : 'Links for this Space'}</h2>
         {data.length === 0 && <p className="text-sm text-muted">No invite links yet.</p>}
         <ul className="flex flex-col gap-2">
           {data.map((inv) => (
@@ -116,7 +119,7 @@ export function SpaceInvitesPanel({ space }: { space: Space }) {
                   <span className={clsx('label-caps ml-1 text-[10px]', inv.status === 'active' ? 'text-tungsten' : 'text-muted')}>{statusText[inv.status]}</span>
                 </p>
                 <p className="text-xs text-muted">
-                  {inv.useCount} of {inv.maxUses} joined · {inv.status === 'expired' ? 'ended' : 'ends'} {dateText(inv.expiresAt)}
+                  {inv.useCount} of {inv.maxUses} {lab ? 'applied' : 'joined'} · {inv.status === 'expired' ? 'ended' : 'ends'} {dateText(inv.expiresAt)}
                   {inv.createdBy ? ` · made by ${inv.createdBy.displayName}` : ''}{inv.revokedAt ? ` · turned off ${dateText(inv.revokedAt)}` : ''}
                 </p>
               </div>

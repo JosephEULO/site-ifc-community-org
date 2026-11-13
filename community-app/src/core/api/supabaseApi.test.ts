@@ -154,3 +154,65 @@ describe('milestone 3 on Supabase', () => {
     ]);
   });
 });
+
+describe('milestone 5 on Supabase: Indie Film Lab', () => {
+  it('maps the decision log: before and after, actor names, the message, internal notes (Super Admin only) and "invited by"', async () => {
+    const { toApplication } = await import('./supabaseApi');
+    const app = toApplication({
+      id: 'a1', profile_id: 'u1', status: 'approved', answers: {} as never, reviewer_message: 'Welcome in.', submitted_at: 's', updated_at: 'u',
+      invited_by: 'u9', inviter: { id: 'u9', display_name: 'Luis Ferreira' },
+      lab_application_events: [
+        { id: 2, at: '2026-11-13T02:00:00Z', actor_id: 'j', action: 'approved', note: 'Welcome in.', from_status: 'pending', to_status: 'approved', actor: { display_name: 'Joseph Eulo' }, lab_application_notes: { note: 'Pair with Rosa.' } },
+        { id: 1, at: '2026-11-13T01:00:00Z', actor_id: 'u1', action: 'submitted', note: null, from_status: null, to_status: 'pending', actor: { display_name: 'Maya Okafor' }, lab_application_notes: [] },
+      ],
+    });
+    expect(app.invitedBy).toEqual({ id: 'u9', displayName: 'Luis Ferreira' });
+    expect(app.history).toEqual([
+      { at: '2026-11-13T01:00:00Z', actorId: 'u1', action: 'submitted', actorName: 'Maya Okafor', fromStatus: null, toStatus: 'pending' },
+      { at: '2026-11-13T02:00:00Z', actorId: 'j', action: 'approved', actorName: 'Joseph Eulo', note: 'Welcome in.', internalNote: 'Pair with Rosa.', fromStatus: 'pending', toStatus: 'approved' },
+    ]);
+  });
+
+  it('sends the invite and the internal note to the database functions, with the same signatures as the mock', async () => {
+    const { submitApplication, reviewApplication } = await import('./supabaseApi');
+    const calls: [string, unknown][] = [];
+    const chain = { select: () => chain, eq: () => chain, single: async () => ({ data: { id: 'a1', profile_id: 'u1', status: 'pending', answers: {}, reviewer_message: null, submitted_at: 's', updated_at: 'u', lab_application_events: [] }, error: null }) };
+    setSupabaseClient({
+      rpc: (name: string, args: unknown) => { calls.push([name, args]); return { single: async () => ({ data: { id: 'a1' }, error: null }), then: (ok: (v: unknown) => void) => ok({ error: null }) }; },
+      from: () => chain,
+    } as unknown as SupabaseClient);
+    const viewer = mock.buildViewer('m-maya');
+    const answers = { background: 'b', goals: 'g', workLink: '', feedback: 'f', interests: ['Workshops'], agreement: true };
+    expect((await submitApplication(viewer, answers, 'tok')).ok).toBe(true);
+    expect((await submitApplication(viewer, answers)).ok).toBe(true);
+    expect((await reviewApplication(mock.buildViewer('m-joseph'), 'a1', 'decline', 'Not this time.', 'Revisit in spring.')).ok).toBe(true);
+    expect(calls).toEqual([
+      ['submit_lab_application', { answers, invite: 'tok' }],
+      ['submit_lab_application', { answers }],
+      ['review_lab_application', { application: 'a1', decision: 'decline', note: 'Not this time.', internal_note: 'Revisit in spring.' }],
+    ]);
+  });
+
+  it('reads the email outbox and labels it "Not connected yet: Resend"; only the Super Admin asks', async () => {
+    const { getLabEmails, getEmailDelivery, listApplications } = await import('./supabaseApi');
+    let table = '';
+    const chain = {
+      select: () => chain, eq: () => chain, order: () => chain,
+      returns: async () => ({ data: [{ id: 5, template: 'lab_info_requested', application_id: 'a1', data: { firstName: 'Maya', message: 'Add a link.' }, status: 'queued', created_at: 'c', sent_at: null, recipient: { id: 'u1', display_name: 'Maya Okafor' } }], error: null }),
+    };
+    setSupabaseClient({ from: (name: string) => { table = name; return chain; } } as unknown as SupabaseClient);
+    expect(getEmailDelivery()).toMatchObject({ connected: false, label: expect.stringContaining('Not connected yet: Resend') });
+    expect(await getLabEmails(mock.buildViewer('m-maya'), 'a1')).toBeNull();
+    expect(await listApplications(mock.buildViewer('m-maya'))).toBeNull();
+    expect(await getLabEmails(mock.buildViewer('m-joseph'), 'a1')).toEqual([
+      { id: '5', template: 'lab_info_requested', applicationId: 'a1', data: { firstName: 'Maya', message: 'Add a link.' }, status: 'queued', createdAt: 'c', recipient: { id: 'u1', displayName: 'Maya Okafor' } },
+    ]);
+    expect(table).toBe('email_outbox');
+  });
+
+  it('maps a Lab invite preview to "opens the application, invited by"', async () => {
+    const { previewSpaceInvite } = await import('./supabaseApi');
+    setSupabaseClient({ rpc: async () => ({ data: { status: 'active', spaceId: 's-lab', slug: 'lab', name: 'Indie Film Lab', tagline: 't', visibility: 'application', alreadyMember: false, kind: 'lab', invitedBy: 'Luis Ferreira' }, error: null }) } as unknown as SupabaseClient);
+    expect(await previewSpaceInvite(mock.buildViewer('m-maya'), 'tok')).toMatchObject({ status: 'active', lab: { invitedBy: 'Luis Ferreira' } });
+  });
+});

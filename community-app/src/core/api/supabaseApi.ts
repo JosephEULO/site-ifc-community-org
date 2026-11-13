@@ -16,7 +16,7 @@ import { DEFAULT_SETTINGS, settingsProblems, type MemberSettings } from '../sett
 import { normalizeRichText, richTextLength } from '../richtext';
 import { validatePostContent, MAX_COMMENT_CHARS } from '../profile/postSchema';
 import type { WriteResult } from '../profile/schema';
-import type { AppNotification, ApplicationAction, Comment, InvitePreview, LabAnswers, LabApplication, Member, MockStill, ModerationItem, NotificationKind, PlatformRole, Post, PostTag, PostVisibility, ReactionKey, RoleSelection, Space, SpaceInvite, Viewer } from '../types';
+import type { AppNotification, ApplicationAction, Comment, InvitePreview, LabAnswers, LabEmail, LabApplication, Member, MockStill, ModerationItem, NotificationKind, PlatformRole, Post, PostTag, PostVisibility, ReactionKey, RoleSelection, Space, SpaceInvite, Viewer } from '../types';
 import { canParticipateInSpace } from '../permissions';
 import { inviteProblems, reportProblems } from '../moderation/reports';
 import { checkAbout, HAS_PICTURE_OVER_BANNER, type PageOwner } from '../about';
@@ -28,6 +28,7 @@ import { createSupabaseUploadAdapter, type StorageClient } from '../media/supaba
 import * as mockApi from './mockApi';
 import type * as Mock from './mockApi';
 import { supabase } from './supabaseClient';
+import { RESEND_NOT_CONNECTED } from '../email/labEmails';
 
 // Row shapes, as the database returns them ---------------------------------------------------------
 
@@ -35,7 +36,7 @@ interface PictureJson { path?: string; url?: string; focusX?: number; focusY?: n
 export interface ProfileRow {
   id: string; handle: string; display_name: string; pronouns: string | null; location: string; bio: string;
   avatar: PictureJson | null; banner: PictureJson | null; platform_role: PlatformRole; open_to_collaborate: boolean;
-  handle_changed_at: string | null; created_at: string; show_avatar?: boolean;
+  handle_changed_at: string | null; created_at: string; show_avatar?: boolean; is_ai?: boolean;
   profile_roles?: { role_id: string; rank: 1 | 2 | 3; display_label: string | null }[];
 }
 /** What signed-out visitors may read of any profile (20261112100800_profile_visibility.sql). */
@@ -56,10 +57,19 @@ export interface PostRow {
   author?: ProfileCardRow; space?: SpaceRow | null; comments?: CommentRow[]; reactions?: { profile_id: string; kind: ReactionKey }[];
   mentions?: MentionRow[];
 }
+interface ApplicationEventRow {
+  id: number; at: string; actor_id: string | null; action: ApplicationAction; note: string | null;
+  from_status: LabApplication['status'] | null; to_status: LabApplication['status'] | null;
+  actor?: { display_name: string } | null;
+  /** Super Admins only (row-level security); empty for the applicant. One-to-one, so an object or a list. */
+  lab_application_notes?: { note: string } | { note: string }[] | null;
+}
 interface ApplicationRow {
   id: string; profile_id: string; status: LabApplication['status']; answers: LabAnswers; reviewer_message: string | null;
-  submitted_at: string; updated_at: string;
-  lab_application_events?: { at: string; actor_id: string | null; action: ApplicationAction; note: string | null }[];
+  submitted_at: string; updated_at: string; invited_by?: string | null;
+  inviter?: { id: string; display_name: string } | null;
+  lab_application_events?: ApplicationEventRow[];
+  applicant?: ProfileRow | null;
 }
 
 // Mapping rows to the app's types ------------------------------------------------------------------
@@ -88,6 +98,7 @@ export function toMember(r: ProfileRow | ProfileCardRow): Member {
     platformRole: r.platform_role, openToCollaborate: r.open_to_collaborate ?? false, joinedYear: r.created_at ? new Date(r.created_at).getFullYear() : 0,
     portfolio: {}, fictional: false, handleChangedAt: r.handle_changed_at ?? undefined,
     ...(r.show_avatar === false ? { showAvatar: false } : {}),
+    ...(r.is_ai ? { isAi: true } : {}),
   };
 }
 
@@ -126,12 +137,22 @@ export function toPost(r: PostRow): Post {
   };
 }
 
-function toApplication(r: ApplicationRow): LabApplication {
+export function toApplication(r: ApplicationRow): LabApplication {
+  const internal = (e: ApplicationEventRow) => {
+    const n = Array.isArray(e.lab_application_notes) ? e.lab_application_notes[0] : e.lab_application_notes;
+    return n?.note;
+  };
   return {
     id: r.id, memberId: r.profile_id, status: r.status, answers: r.answers, submittedAt: r.submitted_at, updatedAt: r.updated_at,
     reviewerMessage: r.reviewer_message ?? undefined,
-    history: (r.lab_application_events ?? []).map((e) => ({ at: e.at, actorId: e.actor_id ?? '', action: e.action, note: e.note ?? undefined }))
-      .sort((a, b) => a.at.localeCompare(b.at)),
+    history: [...(r.lab_application_events ?? [])].sort((a, b) => a.at.localeCompare(b.at) || a.id - b.id).map((e) => ({
+      at: e.at, actorId: e.actor_id ?? '', action: e.action,
+      ...(e.actor ? { actorName: e.actor.display_name } : {}),
+      ...(e.note ? { note: e.note } : {}),
+      ...(internal(e) ? { internalNote: internal(e) } : {}),
+      ...(e.to_status ? { fromStatus: e.from_status, toStatus: e.to_status } : {}),
+    })),
+    ...(r.inviter ? { invitedBy: { id: r.inviter.id, displayName: r.inviter.display_name } } : {}),
   };
 }
 
@@ -242,22 +263,82 @@ export const setPostPinned: typeof Mock.setPostPinned = async (_claimed, postId,
 export const setCommentHidden: typeof Mock.setCommentHidden = async (_claimed, _postId, commentId, hidden) =>
   updateOne('comments', commentId, { hidden_at: hidden ? new Date().toISOString() : null }, toComment, 'Only moderators and the super-admin can do that.');
 
-const APP_SELECT = '*, lab_application_events(at, actor_id, action, note)';
+// Indie Film Lab (milestone 5). The database decides everything (20261112101900_lab_for_real.sql): only the
+// Super Admin's approval adds a Lab member, and the applicant reads their own application and history, never
+// the internal notes or the email outbox.
+
+const APP_EVENTS = 'lab_application_events(id, at, actor_id, action, note, from_status, to_status, actor:profiles!lab_application_events_actor_id_fkey(display_name), lab_application_notes(note))';
+const APP_SELECT = `id, profile_id, status, answers, reviewer_message, submitted_at, updated_at, invited_by, inviter:profiles!lab_applications_invited_by_fkey(id, display_name), ${APP_EVENTS}`;
 
 async function loadApplication(id: string): Promise<WriteResult<LabApplication>> {
   const { data, error } = await supabase().from('lab_applications').select(APP_SELECT).eq('id', id).single<ApplicationRow>();
   return error || !data ? fail(error) : { ok: true, value: toApplication(data) };
 }
 
-export const submitApplication: typeof Mock.submitApplication = async (_claimed, answers) => {
-  const { data, error } = await supabase().rpc('submit_lab_application', { answers }).single<{ id: string }>();
+export const getMyApplication: typeof Mock.getMyApplication = async (claimed) => {
+  if (!claimed.member) return null;
+  const { data } = await supabase().from('lab_applications').select(APP_SELECT).eq('profile_id', claimed.member.id).maybeSingle<ApplicationRow>();
+  return data ? toApplication(data) : null;
+};
+
+export const getApplyState: typeof Mock.getApplyState = async (claimed) => {
+  if (!claimed.member) return 'sign-in';
+  const [mine, module] = await Promise.all([
+    supabase().from('lab_applications').select('status').eq('profile_id', claimed.member.id).maybeSingle<{ status: LabApplication['status'] }>(),
+    supabase().from('community_modules').select('enabled').eq('id', 'lab_applications').maybeSingle<{ enabled: boolean }>(),
+  ]);
+  return mockApi.applyStateFor(claimed, mine.data?.status ?? null, module.data?.enabled ?? true);
+};
+
+export const submitApplication: typeof Mock.submitApplication = async (_claimed, answers, invite) => {
+  const { data, error } = await supabase().rpc('submit_lab_application', { answers, ...(invite ? { invite } : {}) }).single<{ id: string }>();
   return error || !data ? fail(error) : loadApplication(data.id);
 };
 
 /** Only the super-admin's explicit decision changes an application; the database refuses anyone else. */
-export const reviewApplication: typeof Mock.reviewApplication = async (_claimed, applicationId, decision, note = '') => {
-  const { error } = await supabase().rpc('review_lab_application', { application: applicationId, decision, note });
+export const reviewApplication: typeof Mock.reviewApplication = async (_claimed, applicationId, decision, note = '', internalNote = '') => {
+  const { error } = await supabase().rpc('review_lab_application', { application: applicationId, decision, note, internal_note: internalNote });
   return error ? fail(error) : loadApplication(applicationId);
+};
+
+/** The review queue, for the Super Admin (everyone else gets nothing back from the database). */
+export const listApplications: typeof Mock.listApplications = async (claimed, status) => {
+  if (claimed.member?.platformRole !== 'super_admin') return null;
+  let query = supabase().from('lab_applications').select(`${APP_SELECT}, applicant:profiles!lab_applications_profile_id_fkey(${PROFILE_SELECT})`);
+  if (status) query = query.eq('status', status);
+  const { data, error } = await query.order('updated_at', { ascending: false }).returns<ApplicationRow[]>();
+  if (error) return null;
+  return (data ?? []).filter((r) => r.applicant).map((r) => ({ application: toApplication(r), member: toMember(r.applicant!) }));
+};
+
+export const getDecisionLog: typeof Mock.getDecisionLog = async (claimed) => {
+  const rows = await listApplications(claimed);
+  if (!rows) return null;
+  return rows.flatMap(({ application, member }) => application.history.map((ev) => ({
+    applicationId: application.id, applicant: member, actor: undefined, action: ev.action, at: ev.at, note: ev.note,
+    internalNote: ev.internalNote, fromStatus: ev.fromStatus, toStatus: ev.toStatus,
+  }))).sort((a, b) => b.at.localeCompare(a.at));
+};
+
+/** Not connected yet: Resend. The database queues every Lab email; nothing is sent. */
+export const getEmailDelivery: typeof Mock.getEmailDelivery = () => ({ connected: false, label: `${RESEND_NOT_CONNECTED}. These emails wait in the outbox; nothing has been sent.` });
+
+interface EmailRow {
+  id: number; template: LabEmail['template']; application_id: string | null; data: LabEmail['data']; status: LabEmail['status'];
+  created_at: string; sent_at: string | null; recipient: { id: string; display_name: string } | null;
+}
+
+export const getLabEmails: typeof Mock.getLabEmails = async (claimed, applicationId) => {
+  if (claimed.member?.platformRole !== 'super_admin') return null;
+  let query = supabase().from('email_outbox').select('id, template, application_id, data, status, created_at, sent_at, recipient:profiles!email_outbox_profile_id_fkey(id, display_name)');
+  if (applicationId) query = query.eq('application_id', applicationId);
+  const { data, error } = await query.order('id', { ascending: false }).returns<EmailRow[]>();
+  if (error) return null;
+  return (data ?? []).map((r) => ({
+    id: String(r.id), template: r.template, applicationId: r.application_id, data: r.data ?? {}, status: r.status, createdAt: r.created_at,
+    ...(r.sent_at ? { sentAt: r.sent_at } : {}),
+    recipient: { id: r.recipient?.id ?? '', displayName: r.recipient?.display_name ?? 'Deleted member' },
+  }));
 };
 
 export const setModerator: typeof Mock.setModerator = async (_claimed, memberId, on) => {
@@ -709,9 +790,12 @@ export const revokeSpaceInvite: typeof Mock.revokeSpaceInvite = async (_claimed,
 export const previewSpaceInvite: typeof Mock.previewSpaceInvite = async (_claimed, token) => {
   const { data, error } = await supabase().rpc('space_invite_preview', { token });
   if (error || !data) return { status: 'invalid' };
-  const p = data as { status: InvitePreview['status']; spaceId?: string; slug?: string; name?: string; tagline?: string; visibility?: Space['visibility']; alreadyMember?: boolean };
+  const p = data as { status: InvitePreview['status']; spaceId?: string; slug?: string; name?: string; tagline?: string; visibility?: Space['visibility']; alreadyMember?: boolean; kind?: string; invitedBy?: string | null };
   if (p.status !== 'active') return { status: p.status } as InvitePreview;
-  return { status: 'active', space: { id: p.spaceId!, slug: p.slug!, name: p.name!, tagline: p.tagline ?? '', visibility: p.visibility! }, alreadyMember: Boolean(p.alreadyMember) };
+  return {
+    status: 'active', space: { id: p.spaceId!, slug: p.slug!, name: p.name!, tagline: p.tagline ?? '', visibility: p.visibility! }, alreadyMember: Boolean(p.alreadyMember),
+    ...(p.kind === 'lab' ? { lab: { invitedBy: p.invitedBy ?? 'a member' } } : {}),
+  };
 };
 
 export const acceptSpaceInvite: typeof Mock.acceptSpaceInvite = async (_claimed, token) => {

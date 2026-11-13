@@ -35,6 +35,35 @@ export function InvitePage() {
 
   const { space, alreadyMember } = data;
   const here = `/invite/${token}`;
+  // A Lab link opens the application only (plan 2b): nothing here can add anyone to the Lab.
+  if (data.lab) {
+    const apply = `/lab/apply?invite=${encodeURIComponent(token)}`;
+    return (
+      <Card className="mx-auto flex max-w-xl flex-col gap-5 p-6 sm:p-8">
+        <p className="label-caps text-tungsten">{data.lab.invitedBy} invited you to apply</p>
+        <h1 className="font-display text-4xl leading-tight sm:text-5xl">Apply to {space.name}</h1>
+        {space.tagline && <p className="text-text/85">{space.tagline}</p>}
+        <p className="text-sm text-muted">This link opens the Lab application, marked “invited by {data.lab.invitedBy}”. It doesn’t open the Lab by itself: Joseph reads and decides every application personally.</p>
+        {!viewer.member ? (
+          <div className="flex flex-col gap-3">
+            <p className="text-sm">You apply with a free Collective profile. Join (or sign in), then come back to this link.</p>
+            {BACKEND === 'mock' && <p className="text-xs text-muted">In this preview, pick an account from the top right, then come back here.</p>}
+            <div className="flex flex-wrap gap-3">
+              <ButtonLink to={`/join?next=${encodeURIComponent(apply)}`} variant="lab">Join the Collective</ButtonLink>
+              <ButtonLink to={`/sign-in?next=${encodeURIComponent(apply)}`} variant="secondary">Sign in</ButtonLink>
+            </div>
+          </div>
+        ) : alreadyMember ? (
+          <div className="flex flex-col gap-3">
+            <p className="text-sm">You’re already a Lab member.</p>
+            <ButtonLink to="/lab" variant="lab">Go to the Lab</ButtonLink>
+          </div>
+        ) : (
+          <ButtonLink to={apply} variant="lab" className="self-start">Start your application</ButtonLink>
+        )}
+      </Card>
+    );
+  }
   return (
     <Card className="mx-auto flex max-w-xl flex-col gap-5 p-6 sm:p-8">
       <p className="label-caps text-tungsten">You’re invited</p>

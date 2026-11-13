@@ -5,13 +5,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import clsx from 'clsx';
 import { Link } from 'react-router';
-import { getMemberById, listApplications, reviewApplication, type ApplicationWithMember, type ReviewDecision } from '@/core/api';
+import { getEmailDelivery, getLabEmails, getMemberById, listApplications, reviewApplication, type ApplicationWithMember, type ReviewDecision } from '@/core/api';
+import { renderLabEmail, TEMPLATE_NAMES } from '@/core/email/labEmails';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { timeAgo } from '@/core/format';
 import { MAX_REVIEW_NOTE } from '@/core/lab/applicationSchema';
 import type { ApplicationAction, LabApplication } from '@/core/types';
-import { Avatar, Button, Card, EmptyState, Pill, RoleLine } from '@/design-system';
+import { Avatar, Button, Card, EmptyState, Icon, MockBadge, Pill, RoleLine } from '@/design-system';
 import { AnswerList } from '../lab/ApplyPage';
 
 const filters: { status: LabApplication['status']; label: string }[] = [
@@ -30,45 +31,45 @@ export const actionLabel: Record<ApplicationAction, string> = {
   reopened: 'Moved back to pending',
 };
 
-const decisionCopy: Record<ReviewDecision, { title: string; body: (name: string) => string; confirm: string; noteLabel: string; noteRequired: boolean; variant: 'lab' | 'secondary' | 'primary' }> = {
+const decisionCopy: Record<ReviewDecision, { title: string; body: (name: string) => string; confirm: string; messageLabel: string | null; messageRequired: boolean; variant: 'lab' | 'secondary' | 'primary' }> = {
   approve: {
     title: 'Approve for Indie Film Lab?',
-    body: (name) => `${name} will get access to Lab discussions, events and member resources straight away.`,
+    body: (name) => `${name} will get access to Lab discussions, events and member resources straight away, and gets the welcome email.`,
     confirm: 'Approve and give access',
-    noteLabel: 'Private note for the log (optional)',
-    noteRequired: false,
+    messageLabel: 'Message to the applicant (optional, goes in the email)',
+    messageRequired: false,
     variant: 'lab',
   },
   request_info: {
     title: 'Ask for more information',
-    body: (name) => `${name} will see your message on their application and can update it and send it again.`,
+    body: (name) => `${name} gets an email with your question, sees it on their application, and can update it and send it again.`,
     confirm: 'Send request',
-    noteLabel: 'What do you need to know?',
-    noteRequired: true,
+    messageLabel: 'What do you need to know? (goes in the email)',
+    messageRequired: true,
     variant: 'primary',
   },
   decline: {
     title: 'Decline this application?',
-    body: (name) => `${name} stays a full Collective member. Their application closes and they can't re-apply from the app yet (draft policy).`,
+    body: (name) => `${name} stays a full Collective member and gets an email saying so. They can’t re-apply from the app.`,
     confirm: 'Decline application',
-    noteLabel: 'Message to the applicant (optional)',
-    noteRequired: false,
+    messageLabel: 'Message to the applicant (optional, goes in the email)',
+    messageRequired: false,
     variant: 'secondary',
   },
   reopen: {
     title: 'Move back to pending?',
-    body: (name) => `${name}'s application goes back into the pending list, where you can approve or decline it again.`,
+    body: (name) => `${name}’s application goes back into the pending list, where you can approve or decline it again. No email is sent.`,
     confirm: 'Move back to pending',
-    noteLabel: 'Private note for the log (optional)',
-    noteRequired: false,
+    messageLabel: null,
+    messageRequired: false,
     variant: 'secondary',
   },
 };
 
 /** Changing a decision on someone who already has Lab access says so plainly. */
 function bodyFor(decision: ReviewDecision, status: LabApplication['status'], name: string): string {
-  if (status === 'approved' && decision === 'decline') return `${name} loses Lab access straight away and stays a full Collective member.`;
-  if (status === 'approved' && decision === 'reopen') return `${name} loses Lab access until you approve the application again.`;
+  if (status === 'approved' && decision === 'decline') return `${name} loses Lab access straight away, stays a full Collective member, and gets an email saying their Lab access has ended.`;
+  if (status === 'approved' && decision === 'reopen') return `${name} loses Lab access until you approve the application again. No email is sent.`;
   return decisionCopy[decision].body(name);
 }
 
@@ -76,11 +77,12 @@ function DecisionDialog({ row, decision, onClose }: { row: ApplicationWithMember
   const { viewer } = useViewer();
   const bumpStore = useSession((s) => s.bumpStore);
   const queryClient = useQueryClient();
-  const [note, setNote] = useState('');
+  const [message, setMessage] = useState('');
+  const [internal, setInternal] = useState('');
   const [error, setError] = useState<string | null>(null);
   const copy = decisionCopy[decision];
   const mutation = useMutation({
-    mutationFn: () => reviewApplication(viewer, row.application.id, decision, note),
+    mutationFn: () => reviewApplication(viewer, row.application.id, decision, copy.messageLabel ? message : '', internal),
     onSuccess: async (result) => {
       if (!result.ok) return setError(result.errors[0] ?? 'Something went wrong.');
       bumpStore();
@@ -93,20 +95,27 @@ function DecisionDialog({ row, decision, onClose }: { row: ApplicationWithMember
     <Dialog.Root open onOpenChange={(open) => { if (!open) onClose(); }}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/70" />
-        <Dialog.Content onEscapeKeyDown={keepEscapeInEditor} className="fixed left-1/2 top-1/2 z-50 w-[min(92vw,520px)] -translate-x-1/2 -translate-y-1/2 border border-line bg-surface p-6 text-text">
+        <Dialog.Content onEscapeKeyDown={keepEscapeInEditor} className="fixed left-1/2 top-1/2 z-50 max-h-[92vh] w-[min(92vw,560px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto border border-line bg-surface p-6 text-text">
           <Dialog.Title className="font-display text-3xl">{copy.title}</Dialog.Title>
           <Dialog.Description className="mt-2 text-sm text-muted">{bodyFor(decision, row.application.status, row.member.displayName)}</Dialog.Description>
           <form
             className="mt-5 flex flex-col gap-4"
             onSubmit={(e) => {
               e.preventDefault();
-              if (copy.noteRequired && !richTextLength(note)) return setError('Add a short message first.');
+              if (copy.messageRequired && !richTextLength(message)) return setError('Add a short message first.');
               mutation.mutate();
             }}
           >
+            {copy.messageLabel && (
+              <div className="flex flex-col gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+                <span id="review-message-label">{copy.messageLabel}</span>
+                <div className="normal-case tracking-normal"><RichTextField labelId="review-message-label" value={message} maxLength={MAX_REVIEW_NOTE} onChange={setMessage} variant="compact" size="sm" embeds={false} /></div>
+                <span className="text-[11px] font-normal normal-case tracking-normal">{row.member.displayName} sees this.</span>
+              </div>
+            )}
             <div className="flex flex-col gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
-              <span id="review-note-label">{copy.noteLabel}</span>
-              <div className="normal-case tracking-normal"><RichTextField labelId="review-note-label" value={note} maxLength={MAX_REVIEW_NOTE} onChange={setNote} variant="compact" size="sm" embeds={false} /></div>
+              <span id="review-internal-label">Internal note (optional, only you see it)</span>
+              <div className="normal-case tracking-normal"><RichTextField labelId="review-internal-label" value={internal} maxLength={MAX_REVIEW_NOTE} onChange={setInternal} variant="compact" size="sm" embeds={false} /></div>
             </div>
             {error && <p role="alert" className="text-sm text-danger">{error}</p>}
             <div className="flex flex-wrap justify-end gap-3">
@@ -117,6 +126,41 @@ function DecisionDialog({ row, decision, onClose }: { row: ApplicationWithMember
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+  );
+}
+
+const statusWord: Record<LabApplication['status'], string> = {
+  pending: 'Pending', more_information_requested: 'Info requested', approved: 'Approved', declined: 'Declined',
+};
+
+/** The emails this application has produced (always on), as they will read, with how they go out here. */
+function ApplicationEmails({ applicationId, name }: { applicationId: string; name: string }) {
+  const { viewer, account } = useViewer();
+  const version = useSession((s) => s.storeVersion);
+  const { data } = useQuery({ queryKey: ['lab-emails', applicationId, account.id, version], queryFn: () => getLabEmails(viewer, applicationId) });
+  const delivery = getEmailDelivery();
+  if (!data || data.length === 0) return null;
+  return (
+    <details className="group border-t border-line pt-4">
+      <summary className="label-caps cursor-pointer list-none text-muted hover:text-tungsten">
+        <span className="inline-flex items-center gap-2">Emails to {name} ({data.length}) <Icon name="chevron" className="size-3 transition group-open:rotate-90" /></span>
+      </summary>
+      <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted"><MockBadge>Not connected</MockBadge>{delivery.label}</p>
+      <ol className="mt-3 flex flex-col gap-3">
+        {data.map((email) => {
+          const rendered = renderLabEmail(email);
+          return (
+            <li key={email.id} className="border border-line bg-surface-2 p-3 text-sm">
+              <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="font-medium">{rendered.subject}</span>
+                <span className="text-xs text-muted">{TEMPLATE_NAMES[email.template]} · <time dateTime={email.createdAt}>{timeAgo(email.createdAt)}</time> · {email.status === 'sent' ? 'kept in the preview outbox' : email.status === 'queued' ? 'waiting in the outbox' : email.status}</span>
+              </p>
+              <pre className="mt-2 whitespace-pre-wrap break-words font-sans text-xs text-text/80">{rendered.text}</pre>
+            </li>
+          );
+        })}
+      </ol>
+    </details>
   );
 }
 
@@ -131,7 +175,7 @@ function ApplicationCard({ row }: { row: ApplicationWithMember }) {
         <div className="min-w-0 flex-1">
           <h3 className="font-display text-2xl leading-tight"><Link to={`/members/${member.handle}`} className="hover:text-tungsten">{member.displayName}</Link></h3>
           <RoleLine roles={member.roles} size="sm" />
-          <p className="mt-1 text-xs text-muted">{member.location} · applied {timeAgo(app.submittedAt)}</p>
+          <p className="mt-1 text-xs text-muted">{member.location ? `${member.location} · ` : ''}applied {timeAgo(app.submittedAt)}{app.invitedBy ? ` · invited by ${app.invitedBy.displayName}` : ''}</p>
         </div>
         <Pill tone={app.status === 'approved' ? 'lab' : app.status === 'pending' ? 'tungsten' : 'neutral'}>{filters.find((f) => f.status === app.status)?.label}</Pill>
       </header>
@@ -146,13 +190,17 @@ function ApplicationCard({ row }: { row: ApplicationWithMember }) {
               <span className="w-28 shrink-0 text-xs text-muted"><time dateTime={ev.at}>{timeAgo(ev.at)}</time></span>
               <span>
                 {actionLabel[ev.action]}
-                <span className="text-muted"> by {getMemberById(ev.actorId)?.displayName ?? 'unknown'}</span>
-                {ev.note && <span className="mt-0.5 block text-xs italic text-text/75">"{richTextPlain(ev.note)}"</span>}
+                <span className="text-muted"> by {ev.actorName ?? getMemberById(ev.actorId)?.displayName ?? 'unknown'}</span>
+                {ev.toStatus && <span className="block text-xs text-muted">{ev.fromStatus ? statusWord[ev.fromStatus] : 'New'} → {statusWord[ev.toStatus]}</span>}
+                {ev.note && <span className="mt-0.5 block text-xs italic text-text/75">To {member.displayName}: "{richTextPlain(ev.note)}"</span>}
+                {ev.internalNote && <span className="mt-0.5 block text-xs text-tungsten">Internal note: "{richTextPlain(ev.internalNote)}"</span>}
               </span>
             </li>
           ))}
         </ol>
       </section>
+
+      <ApplicationEmails applicationId={app.id} name={member.displayName} />
 
       {open && (
         <div className="flex flex-wrap gap-3 border-t border-line pt-4">
@@ -187,7 +235,7 @@ export function ReviewQueue() {
     <section aria-labelledby="queue" className="flex flex-col gap-5">
       <div>
         <h2 id="queue" className="font-display text-3xl">Lab applications</h2>
-        <p className="mt-1 text-sm text-muted">Every decision is yours and is logged. Submitting an application never opens the Lab; only Approve does.</p>
+        <p className="mt-1 text-sm text-muted">Every decision is yours and is logged, with the status before and after. Submitting an application never opens the Lab; only Approve does. Applicants see your message to them, never your internal notes.</p>
       </div>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter applications">
         {filters.map((f) => {

@@ -32,6 +32,8 @@ const SCREENS: [string, string][] = [
   // Milestone 3: notifications, the moderation queue, a post's own page, invite links.
   ['/notifications', 'member'], ['/notifications', 'visitor'], ['/moderation', 'moderator'], ['/moderation', 'member'], ['/posts/p1', 'member'],
   ['/spaces/crew-call?tab=invites', 'moderator'], ['/invite/not-a-code', 'member'],
+  // Milestone 5: the Lab page with its invite links (Super Admin), and the review queue with emails and history.
+  ['/lab', 'admin'], ['/lab/apply', 'lab'],
 ];
 
 /** Screens checked again in the light theme. */
@@ -89,6 +91,15 @@ describe('accessibility (axe-core)', () => {
     expect(await violations('/lab', 'lab', async (user) => {
       await user.click(await screen.findByRole('button', { name: /Share with Lab members/ }));
       await screen.findByRole('dialog');
+    })).toEqual([]);
+  }, 15000);
+
+  it('the Lab decision dialog (message and internal note) and the email list have no violations', async () => {
+    expect(await violations('/admin', 'admin', async (user) => {
+      const summary = (await screen.findAllByText(/^Emails to /))[0]!;
+      await user.click(summary);
+      await user.click(await screen.findByRole('button', { name: 'Decline Theo Marsh' }));
+      await screen.findByRole('dialog', { name: 'Decline this application?' });
     })).toEqual([]);
   }, 15000);
 

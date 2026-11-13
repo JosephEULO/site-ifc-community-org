@@ -25,6 +25,16 @@ export const setPostPinned = pick('setPostPinned');
 export const setCommentHidden = pick('setCommentHidden');
 export const submitApplication = pick('submitApplication');
 export const reviewApplication = pick('reviewApplication');
+
+// Milestone 5: Indie Film Lab, for real. The applicant's own application and what they may do, the Super
+// Admin's queue and decision log, and the Lab emails (preview outbox in the mock; on Supabase they wait in the
+// outbox: not connected yet, Resend).
+export const getMyApplication = pick('getMyApplication');
+export const getApplyState = pick('getApplyState');
+export const listApplications = pick('listApplications');
+export const getDecisionLog = pick('getDecisionLog');
+export const getEmailDelivery = pick('getEmailDelivery');
+export const getLabEmails = pick('getLabEmails');
 export const setModerator = pick('setModerator');
 
 // Milestone 2: accounts and onboarding.

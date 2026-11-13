@@ -9,6 +9,7 @@ import { membershipStore } from '@/core/api/membershipStore';
 import { applicationStore } from '@/core/api/applicationStore';
 import { adminStore } from '@/core/api/adminStore';
 import { communityStore } from '@/core/api/communityStore';
+import { emailOutbox } from '@/core/email/labEmails';
 import { mockUploadSettings } from '@/features/media/uploadAdapter';
 import { useSession } from '@/core/auth/session';
 import { useSettingsStore } from '@/core/settings/settingsStore';
@@ -46,6 +47,7 @@ beforeEach(() => {
   applicationStore.reset();
   adminStore.reset();
   communityStore.reset();
+  emailOutbox.reset();
   mockUploadSettings.failNext = false;
   useSession.setState({ accountId: 'member', joinedMemberId: null, storeVersion: 0 });
 });

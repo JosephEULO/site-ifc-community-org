@@ -2,7 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RichText } from '@/features/richtext';
 import { useState } from 'react';
 import clsx from 'clsx';
-import { applyState, getMyApplication, submitApplication } from '@/core/api';
+import { useSearchParams } from 'react-router';
+import { getApplyState, getMyApplication, previewSpaceInvite, submitApplication } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { timeAgo } from '@/core/format';
@@ -76,7 +77,7 @@ export function ApplicationStatus({ app }: { app: LabApplication }) {
             <figcaption className="mt-1 text-xs text-muted">Joseph, {timeAgo(app.updatedAt)}</figcaption>
           </figure>
         )}
-        <p className="mt-4 text-xs text-muted">Sent {timeAgo(app.submittedAt)}{app.updatedAt !== app.submittedAt ? ` · updated ${timeAgo(app.updatedAt)}` : ''}</p>
+        <p className="mt-4 text-xs text-muted">Sent {timeAgo(app.submittedAt)}{app.updatedAt !== app.submittedAt ? ` · updated ${timeAgo(app.updatedAt)}` : ''}{app.invitedBy ? ` · invited by ${app.invitedBy.displayName}` : ''}</p>
         {app.status === 'approved' && <ButtonLink to="/lab" variant="lab" className="mt-5">Enter the Lab</ButtonLink>}
       </div>
     </section>
@@ -119,11 +120,17 @@ export function ApplyPage() {
   const bumpStore = useSession((s) => s.bumpStore);
   const queryClient = useQueryClient();
   const [serverErrors, setServerErrors] = useState<string[]>([]);
-  const state = applyState(viewer);
+  const [params] = useSearchParams();
+  const inviteToken = params.get('invite') ?? '';
+  const { data: fetchedState, isLoading: stateLoading } = useQuery({ queryKey: ['apply-state', account.id, viewer.labApplication], queryFn: () => getApplyState(viewer), enabled: Boolean(viewer.member) });
+  const state = viewer.member ? fetchedState : 'sign-in';
   const { data: app, isLoading } = useQuery({ queryKey: ['my-application', account.id, viewer.labApplication], queryFn: () => getMyApplication(viewer) });
+  // A Lab invite link only marks the application "invited by" whoever made it (plan 2b).
+  const { data: invite } = useQuery({ queryKey: ['invite', inviteToken, account.id], queryFn: () => previewSpaceInvite(viewer, inviteToken), enabled: Boolean(inviteToken) });
+  const invitedBy = invite?.status === 'active' ? invite.lab?.invitedBy : undefined;
 
   const mutation = useMutation({
-    mutationFn: (answers: LabAnswers) => submitApplication(viewer, answers),
+    mutationFn: (answers: LabAnswers) => submitApplication(viewer, answers, invitedBy ? inviteToken : undefined),
     onSuccess: async (result) => {
       if (!result.ok) return setServerErrors(result.errors);
       setServerErrors([]);
@@ -168,7 +175,7 @@ export function ApplyPage() {
     );
   }
 
-  if (isLoading) {
+  if (isLoading || stateLoading || !state) {
     return <div className="max-w-2xl">{header}<Skeleton className="h-64" /></div>;
   }
 
@@ -189,6 +196,13 @@ export function ApplyPage() {
       {header}
       <div className="flex flex-col gap-8">
         {app && <ApplicationStatus app={app} />}
+        {state === 'can-apply' && inviteToken && (
+          <p role="status" className={clsx('border-l-2 pl-4 text-sm', invitedBy ? 'border-projector text-text' : 'border-line text-muted')}>
+            {invitedBy
+              ? `${invitedBy} invited you to apply. Your application will say so; Joseph still reads and decides it personally.`
+              : 'That invite link doesn’t work any more, but you can still apply without it.'}
+          </p>
+        )}
         {state === 'can-apply' && (
           <Card className="p-6">
             <ApplicationForm submitLabel="Send application" pending={mutation.isPending} serverErrors={serverErrors} onSubmit={(a) => mutation.mutate(a)} />
