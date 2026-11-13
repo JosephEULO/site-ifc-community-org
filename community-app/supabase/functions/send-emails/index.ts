@@ -13,6 +13,7 @@
  */
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0';
 import { json } from '../_shared/http.ts';
+import { KEY_NAMES, keyReader } from '../_shared/keys.ts';
 import { createResendAdapter, deliverOutbox, type OutboxRow, readResendConfig, RESEND_NOT_CONNECTED } from '../_shared/email.ts';
 
 Deno.serve(async (req: Request) => {
@@ -21,8 +22,9 @@ Deno.serve(async (req: Request) => {
   // Only the scheduler (with the service role key) runs this; never a browser.
   if (!serviceKey || req.headers.get('Authorization') !== `Bearer ${serviceKey}`) return json({ error: 'Not allowed.' }, 401, {});
 
-  const adapter = createResendAdapter(readResendConfig((name) => Deno.env.get(name)));
   const db = createClient(Deno.env.get('SUPABASE_URL')!, serviceKey, { auth: { persistSession: false } });
+  // The Resend key and sender saved in Admin, API keys first, then the server secrets.
+  const adapter = createResendAdapter(readResendConfig(await keyReader(db, KEY_NAMES.resend, (name) => Deno.env.get(name))));
   const { count } = await db.from('email_outbox').select('id', { count: 'exact', head: true }).eq('status', 'queued');
   if (!adapter.connected) return json({ error: RESEND_NOT_CONNECTED, connected: false, waiting: count ?? 0 }, 503, {});
 

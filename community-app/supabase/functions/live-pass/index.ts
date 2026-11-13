@@ -19,11 +19,12 @@
  *   Cloudflare Stream Live: the Stream settings in ../_shared/stream.ts (CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_STREAM_API_TOKEN,
  *     CLOUDFLARE_STREAM_KEY_ID, CLOUDFLARE_STREAM_KEY_JWK, CLOUDFLARE_STREAM_CUSTOMER_CODE)
  *   Agora: AGORA_APP_ID and AGORA_APP_CERTIFICATE (../_shared/agora.ts)
- * Never put any of them in the code.
+ * Keys saved in Admin, API keys come first; these secrets are the fallback. Never put any of them in the code.
  */
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0';
 import { corsHeaders, json } from '../_shared/http.ts';
 import { type CameraStore, isCameraProvider, isLiveRole, NOT_CONNECTED_BY_PROVIDER, PASS_TTL_SECONDS, PassError, readLiveProvider } from '../_shared/livePass.ts';
+import { KEY_NAMES, keyReader } from '../_shared/keys.ts';
 import { directUploadRequest, NOT_CONNECTED, parseDirectUpload, readStreamConfig } from '../_shared/stream.ts';
 
 /** Replays are capped at four hours, like the Super Admin's uploads. */
@@ -63,8 +64,10 @@ Deno.serve(async (req: Request) => {
     },
   };
 
+  // Keys saved in Admin, API keys first, then the server secrets.
+  const keys = await keyReader(server, [...KEY_NAMES.cloudflare_stream, ...KEY_NAMES.agora], (name) => Deno.env.get(name));
   if (action === 'replay-upload') {
-    const config = readStreamConfig((name) => Deno.env.get(name));
+    const config = readStreamConfig(keys);
     if (!config) return json({ error: NOT_CONNECTED, connected: false }, 503, cors);
     const request = directUploadRequest(config, { title: `Replay: ${session.title}`, maxDurationSeconds: REPLAY_MAX_SECONDS, creatorId: auth.user.id });
     const answer = parseDirectUpload(await (await fetch(request.url, request.init)).json());
@@ -74,7 +77,7 @@ Deno.serve(async (req: Request) => {
     return json({ uploadUrl: answer.uploadUrl }, 200, cors);
   }
 
-  const provider = readLiveProvider(session.provider, (name) => Deno.env.get(name));
+  const provider = readLiveProvider(session.provider, keys);
   if (!provider) return json({ error: NOT_CONNECTED_BY_PROVIDER[session.provider], connected: false, provider: session.provider }, 503, cors);
   const ctx = { sessionId, title: String(session.title), store, fetch, appOrigin: Deno.env.get('APP_ORIGIN') };
   try {

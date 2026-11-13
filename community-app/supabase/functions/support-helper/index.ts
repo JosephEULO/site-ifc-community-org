@@ -8,8 +8,9 @@
  * function checks it (plain text, links only to the site) and stores it. Its tools can only file a bug report for this
  * member or hand the chat to a person.
  *
- * NOT CONNECTED YET: the Claude API. Until ANTHROPIC_API_KEY is set (a server secret in Joey's Anthropic account,
- * separate keys for dev, staging and production, never in the app or GitHub) and the Super Admin turns the helper on
+ * NOT CONNECTED YET: the Claude API. Until ANTHROPIC_API_KEY is saved in Admin, API keys (or set as a server secret;
+ * Joey's Anthropic account, separate keys for dev, staging and production, never in the app or GitHub) and the Super
+ * Admin turns the helper on
  * in Admin > Support, the chat gets one note that a person will reply, and the team is emailed.
  *
  * Environment: SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY (set by Supabase), APP_ORIGIN, and later
@@ -22,6 +23,7 @@ import {
   HANDOFF_NOTE, type HelperContext, MAX_HELPER_TOKENS, readHelperReply, SUPPORT_NOT_CONNECTED, SUPPORT_TOOLS, systemPrompt, toClaudeTurns,
   unavailableNote,
 } from '../_shared/support.ts';
+import { KEY_NAMES, keyReader } from '../_shared/keys.ts';
 
 Deno.serve(async (req: Request) => {
   const cors = corsHeaders(req.headers.get('Origin'), Deno.env.get('APP_ORIGIN'));
@@ -45,7 +47,8 @@ Deno.serve(async (req: Request) => {
   const { data: ctxData, error: ctxError } = await server.rpc('support_helper_context', { conversation });
   if (ctxError || !ctxData) return json({ error: 'The chat couldn’t be read.' }, 500, cors);
   const ctx = ctxData as HelperContext;
-  const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
+  // The key saved in Admin, API keys first, then the server secret.
+  const apiKey = (await keyReader(server, KEY_NAMES.anthropic, (name) => Deno.env.get(name)))('ANTHROPIC_API_KEY');
 
   if (!ctx.allowed || !apiKey) {
     const note = unavailableNote(ctx.reason, Boolean(apiKey));

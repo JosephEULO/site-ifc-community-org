@@ -14,10 +14,12 @@
  *
  * Environment: SUPABASE_URL and SUPABASE_ANON_KEY (set by Supabase), APP_ORIGIN, and the Stream settings
  * listed in ../_shared/stream.ts (CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_STREAM_API_TOKEN, CLOUDFLARE_STREAM_KEY_ID,
- * CLOUDFLARE_STREAM_KEY_JWK, CLOUDFLARE_STREAM_CUSTOMER_CODE). Never put any of them in the code.
+ * CLOUDFLARE_STREAM_KEY_JWK, CLOUDFLARE_STREAM_CUSTOMER_CODE), or the same keys saved in Admin, API keys (those come
+ * first; SUPABASE_SERVICE_ROLE_KEY reads them). Never put any of them in the code.
  */
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0';
 import { corsHeaders, json } from '../_shared/http.ts';
+import { KEY_NAMES, keyReader } from '../_shared/keys.ts';
 import { captionProblem, captionUploadRequest, directUploadRequest, NOT_CONNECTED, parseDirectUpload, playbackUrls, readStreamConfig, signPlaybackToken, STREAM_UID } from '../_shared/stream.ts';
 
 Deno.serve(async (req: Request) => {
@@ -25,7 +27,9 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   if (req.method !== 'POST') return json({ error: 'Use POST.' }, 405, cors);
 
-  const config = readStreamConfig((name) => Deno.env.get(name));
+  // Keys saved in Admin, API keys first, then the server secrets.
+  const server = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+  const config = readStreamConfig(await keyReader(server, KEY_NAMES.cloudflare_stream, (name) => Deno.env.get(name)));
   if (!config) return json({ error: NOT_CONNECTED, connected: false }, 503, cors);
 
   const authorization = req.headers.get('Authorization');
