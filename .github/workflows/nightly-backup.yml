@@ -68,6 +68,9 @@ jobs:
           HOSTINGER_SSH_KEY: /home/runner/.ssh/hostinger
           BACKUP_DIR: /tmp/backups
         run: scripts/backup/backup.sh
+      - name: Note the failure for Admin > Health
+        if: failure() && steps.ready.outputs.ready == 'true'
+        run: psql "$SOURCE_DB_URL" -qtAc "select public.record_backup(false, 'The nightly backup job failed')" || true
       - name: Remove the key
         if: always()
         run: rm -f ~/.ssh/hostinger

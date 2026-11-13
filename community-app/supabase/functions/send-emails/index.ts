@@ -1,7 +1,8 @@
 /**
  * send-emails (Supabase Edge Function, Deno). Sends the queued rows of public.email_outbox: the Indie Film Lab
  * emails the database writes at each step (application received, more information needed, approved,
- * declined). Meant to run on a schedule (every minute or so) with the service role. Not deployed anywhere yet.
+ * declined), the membership emails, member invites (whose one-time link is made at send time) and notes to the
+ * support team. Meant to run on a schedule (every minute or so) with the service role. Not deployed anywhere yet.
  *
  * NOT CONNECTED YET: Resend. The Resend adapter (../_shared/email.ts) never calls the network yet, so every
  * call answers 503 "Not connected yet: Resend" and leaves the rows queued. Nothing is sent.
@@ -35,6 +36,14 @@ Deno.serve(async (req: Request) => {
       if (!profile || profile.deleted_at || profile.is_ai) return null;
       const { data: user } = await db.auth.admin.getUserById(profileId);
       return user.user?.email ?? null;
+    },
+    // A member invite's one-time link is made now, for this email only; only its hash is stored.
+    prepare: async (row) => {
+      if (row.template !== 'member_invite') return row.data;
+      const { data: code } = await db.rpc('issue_member_invite_token', { member: row.profileId });
+      if (!code) return null;
+      const site = (Deno.env.get('APP_ORIGIN') ?? 'https://community.theindiefilmcollective.org').split(',')[0]!.trim().replace(/\/+$/, '');
+      return { ...row.data, inviteUrl: `${site}/welcome?invite=${encodeURIComponent(String(code))}` };
     },
   });
   for (const r of results) {

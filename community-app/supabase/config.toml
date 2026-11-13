@@ -123,3 +123,21 @@ verify_jwt = true
 [functions.stripe-status]
 enabled = true
 verify_jwt = true
+
+[functions.invite-member]
+enabled = true
+verify_jwt = true
+
+[functions.accept-invite]
+enabled = true
+# The invited member has no sign-in yet; the function checks the emailed one-time code instead.
+verify_jwt = false
+
+[functions.support-helper]
+enabled = true
+verify_jwt = true
+
+[functions.daily-upkeep]
+enabled = true
+verify_jwt = true
+

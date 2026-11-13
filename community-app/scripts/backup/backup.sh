@@ -65,4 +65,6 @@ if [ -n "${HOSTINGER_HOST:-}" ]; then
 fi
 
 find "$BACKUP_DIR" -maxdepth 1 -name 'ifc-*' -type d -mtime +"$RETENTION_DAYS" -exec rm -rf {} +
+# Admin > Health shows the last good backup (milestone 7). Older databases without the function just skip this.
+psql "$SOURCE_DB_URL" -qtAc "select public.record_backup(true, 'Saved ifc-$stamp')" > /dev/null 2>&1 || true
 echo "$out"
