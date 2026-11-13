@@ -114,3 +114,17 @@ describe('the Resend adapter (not connected yet)', () => {
     expect(String(r.init.body)).not.toContain('re_test_not_real');
   });
 });
+
+describe('membership emails (milestone 6)', () => {
+  it('trial ending names the date and tier; payment failed says until when access stays; both link to Manage billing', () => {
+    const trial = renderEmail('trial_ending', { firstName: 'Maya', tier: 'talent', trialEnd: '2026-11-20T15:00:00Z' }, { siteUrl: 'https://community.example.org' });
+    expect(trial.subject).toBe('Your free trial ends in 3 days');
+    expect(trial.text).toContain('Your free Talent trial ends on Friday, November 20.');
+    expect(trial.text).toContain('https://community.example.org/settings#membership');
+    expect(trial.text).toContain('The Indie Film Collective');
+    expect(trial.text).not.toContain('Indie Film Lab');
+    const failed = renderEmail('payment_failed', { firstName: 'Maya', graceUntil: '2026-11-25T15:00:00Z' }, { siteUrl: 'https://community.example.org/' });
+    expect(failed.text).toContain('You keep everything until Wednesday, November 25.');
+    expect(failed.html).toContain('<a href="https://community.example.org/settings#membership">');
+  });
+});

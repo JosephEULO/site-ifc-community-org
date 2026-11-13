@@ -11,6 +11,7 @@ import { isSuperAdmin } from '@/core/permissions';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
 import { useViewer } from '@/core/auth/useViewer';
 import { getCategory, profileCategory, rankedRoleLabels } from '@/core/taxonomy';
+import { AmbassadorBadge } from '@/features/billing/AmbassadorBadge';
 import { Avatar, ButtonLink, Card, EmptyState, panelId, Pill, Reveal, Skeleton, RoleLine, Still, tabId, TabList } from '@/design-system';
 import { PortfolioView } from './portfolio/PortfolioView';
 import { PostCard } from '../feed/PostCard';
@@ -69,6 +70,7 @@ export function ProfilePage() {
           </div>
           <div className={clsx('flex flex-wrap items-center gap-3 self-start', showAvatar && 'sm:pt-[4.5rem]')}>
             {member.platformRole === 'moderator' && <Pill tone="tungsten">Moderator</Pill>}
+            <AmbassadorBadge memberId={member.id} />
             {member.openToCollaborate && <Pill tone="tungsten">Open to collaborate</Pill>}
             {isOwner && <ButtonLink to="/me/edit" variant="secondary">Edit profile</ButtonLink>}
           </div>

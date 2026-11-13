@@ -41,7 +41,7 @@ export interface SpaceSettings {
   showAvatar?: boolean;
 }
 
-export type AuditArea = 'module' | 'space' | 'role' | 'event' | 'project' | 'member' | 'content' | 'site' | 'invite';
+export type AuditArea = 'module' | 'space' | 'role' | 'event' | 'project' | 'member' | 'content' | 'site' | 'invite' | 'billing';
 
 export interface AuditEntry {
   id: string;

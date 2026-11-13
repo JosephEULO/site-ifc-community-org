@@ -106,3 +106,20 @@ verify_jwt = true
 [functions.send-emails]
 enabled = true
 verify_jwt = true
+
+[functions.stripe-webhook]
+enabled = true
+# Stripe can't send a Supabase sign-in; the function checks Stripe's signature instead.
+verify_jwt = false
+
+[functions.create-checkout]
+enabled = true
+verify_jwt = true
+
+[functions.billing-portal]
+enabled = true
+verify_jwt = true
+
+[functions.stripe-status]
+enabled = true
+verify_jwt = true

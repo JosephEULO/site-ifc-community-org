@@ -25,6 +25,8 @@ export type Db = pg.PoolClient & {
   as(userId: string | null): Promise<void>;
   /** Back to the database owner, for setting up fixtures. */
   asOwner(): Promise<void>;
+  /** The server's service role, as the Edge Functions call the database. */
+  asService(): Promise<void>;
   one<T = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<T>;
   rows<T = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<T[]>;
   /** The error message a statement fails with (inside a savepoint, so the test can go on). */
@@ -42,6 +44,11 @@ export async function withDb(body: (db: Db) => Promise<void>) {
   client.asOwner = async () => {
     await client.query('reset role');
     await client.query("select set_config('request.jwt.claims', '{}', true)");
+  };
+  client.asService = async () => {
+    await client.query('reset role');
+    await client.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ role: 'service_role' })]);
+    await client.query('set local role service_role');
   };
   client.one = async (sql, params) => {
     const r = await client.query(sql, params);

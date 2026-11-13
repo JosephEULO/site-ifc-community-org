@@ -14,6 +14,7 @@ import { mockUploadSettings } from '@/features/media/uploadAdapter';
 import { useSession } from '@/core/auth/session';
 import { useSettingsStore } from '@/core/settings/settingsStore';
 import { resetDemoOnboarding } from '@/core/api/mockApi';
+import { resetDemoBilling } from '@/core/billing/mockBilling';
 
 // jsdom does not implement scrolling.
 window.scrollTo = () => {};
@@ -43,6 +44,7 @@ beforeEach(() => {
   eventStore.reset();
   projectStore.reset();
   resetTierOverrides();
+  resetDemoBilling();
   membershipStore.reset();
   applicationStore.reset();
   adminStore.reset();

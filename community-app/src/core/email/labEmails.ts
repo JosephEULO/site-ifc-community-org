@@ -8,7 +8,7 @@
  */
 import {
   createPreviewEmailAdapter, PREVIEW_EMAIL_LABEL, renderEmail, RESEND_NOT_CONNECTED, TEMPLATE_NAMES,
-  type EmailData, type EmailTemplate, type RenderedEmail,
+  type EmailData, type LabEmailTemplate as EmailTemplate, type RenderedEmail,
 } from '../../../supabase/functions/_shared/email';
 import { labApplications as seedApplications, members as seedMembers } from '../api/seed';
 import type { LabEmail } from '../types';

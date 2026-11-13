@@ -43,7 +43,7 @@ describe('module access by tier', () => {
     useSession.setState({ accountId: 'member' }); // Maya, Talent tier
     renderAt('/events');
     expect(await screen.findByRole('heading', { name: 'Events is part of Filmmaker' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'See membership tiers' })).toHaveAttribute('href', '/settings#membership');
+    expect(screen.getByRole('link', { name: 'Upgrade' })).toHaveAttribute('href', '/settings#membership');
   });
 
   it('lets people look without taking part when allowed', async () => {

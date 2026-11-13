@@ -14,7 +14,10 @@
  * checked by the app's test runner (email.test.ts). Wording: draft for Joey's approval.
  */
 
-export type EmailTemplate = 'lab_received' | 'lab_approved' | 'lab_declined' | 'lab_info_requested';
+export type LabEmailTemplate = 'lab_received' | 'lab_approved' | 'lab_declined' | 'lab_info_requested';
+/** Membership emails (milestone 6), written by apply_stripe_event(): a trial ends in 3 days, or a payment failed. */
+export type MembershipEmailTemplate = 'trial_ending' | 'payment_failed';
+export type EmailTemplate = LabEmailTemplate | MembershipEmailTemplate;
 
 /** What the database puts in an outbox row's data. */
 export interface EmailData {
@@ -25,6 +28,11 @@ export interface EmailData {
   again?: boolean;
   /** lab_declined: the person had Lab access, which has now ended. */
   wasApproved?: boolean;
+  /** trial_ending: when the trial ends (ISO time) and the tier it's for. */
+  trialEnd?: string | null;
+  tier?: string | null;
+  /** payment_failed: access is kept until then (ISO time). */
+  graceUntil?: string | null;
 }
 
 export interface RenderedEmail {
@@ -51,17 +59,36 @@ export interface EmailAdapter {
   send(email: OutgoingEmail): Promise<SendResult>;
 }
 
-export const EMAIL_TEMPLATES: readonly EmailTemplate[] = ['lab_received', 'lab_info_requested', 'lab_approved', 'lab_declined'];
+export const EMAIL_TEMPLATES: readonly LabEmailTemplate[] = ['lab_received', 'lab_info_requested', 'lab_approved', 'lab_declined'];
+export const MEMBERSHIP_EMAIL_TEMPLATES: readonly MembershipEmailTemplate[] = ['trial_ending', 'payment_failed'];
 
 export const TEMPLATE_NAMES: Record<EmailTemplate, string> = {
   lab_received: 'Application received',
   lab_info_requested: 'More information needed',
   lab_approved: 'Approved',
   lab_declined: 'Declined',
+  trial_ending: 'Trial ending',
+  payment_failed: 'Payment failed',
 };
+
+const TIER_NAMES: Record<string, string> = { storyteller: 'Aspiring Storyteller', talent: 'Talent', filmmaker: 'Filmmaker', studio: 'Studio' };
+
+/** A date in words, in US English ("Friday, November 20"). */
+function longDate(iso: string | null | undefined): string | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' });
+}
 
 const SIGN_OFF = 'Joseph Eulo\nIndie Film Lab';
 const FOOTER = 'You’re getting this because you applied to Indie Film Lab. Emails about your application are always sent; they can’t be switched off.';
+const MEMBERSHIP_SIGN_OFF = 'Joseph Eulo\nThe Indie Film Collective';
+const MEMBERSHIP_FOOTER = 'You’re getting this because you have a paid membership with the Indie Film Collective. Billing emails are always sent.';
+
+function isMembership(template: EmailTemplate): template is MembershipEmailTemplate {
+  return (MEMBERSHIP_EMAIL_TEMPLATES as readonly string[]).includes(template);
+}
 
 /** A message written in the app's editor, as plain text: emphasis marks removed, links written out. */
 export function plainMessage(message: string | null | undefined): string {
@@ -93,7 +120,33 @@ function paragraphs(template: EmailTemplate, data: EmailData, siteUrl: string): 
   const apply = `${trimSlash(siteUrl)}/lab/apply`;
   const lab = `${trimSlash(siteUrl)}/lab`;
   const quote = message ? [{ text: message, quote: true }] : [];
+  const billing = `${trimSlash(siteUrl)}/settings#membership`;
+  const tierName = TIER_NAMES[String(data.tier ?? '')] ?? 'membership';
   switch (template) {
+    case 'trial_ending': {
+      const when = longDate(data.trialEnd);
+      return {
+        subject: 'Your free trial ends in 3 days',
+        body: [
+          { text: `Hi ${name},` },
+          { text: `Your free ${tierName} trial ends${when ? ` on ${when}` : ' in 3 days'}. After that, the card you added is charged the ${tierName} price each month, and nothing changes for you.` },
+          { text: `To change tier or cancel before then, open Manage billing: ${billing}` },
+          { text: 'Thanks for trying it. I hope it’s been useful.' },
+        ],
+      };
+    }
+    case 'payment_failed': {
+      const until = longDate(data.graceUntil);
+      return {
+        subject: 'Your membership payment didn’t go through',
+        body: [
+          { text: `Hi ${name},` },
+          { text: 'Your latest membership payment didn’t go through. Stripe will try the card again on its own.' },
+          { text: `You keep everything${until ? ` until ${until}` : ' for now'}. To update your card, open Manage billing: ${billing}` },
+          { text: 'If it isn’t sorted by then, your account moves to the free Community Member tier. Nothing is deleted, and you can upgrade again any time.' },
+        ],
+      };
+    }
     case 'lab_received':
       return data.again
         ? {
@@ -162,15 +215,17 @@ function paragraphs(template: EmailTemplate, data: EmailData, siteUrl: string): 
 /** One email, as plain text and simple HTML. */
 export function renderEmail(template: EmailTemplate, data: EmailData, opts: { siteUrl: string }): RenderedEmail {
   const { subject, body } = paragraphs(template, data, opts.siteUrl);
-  const text = [...body.map((p) => p.text), SIGN_OFF, `--\n${FOOTER}`].join('\n\n');
+  const signOff = isMembership(template) ? MEMBERSHIP_SIGN_OFF : SIGN_OFF;
+  const footer = isMembership(template) ? MEMBERSHIP_FOOTER : FOOTER;
+  const text = [...body.map((p) => p.text), signOff, `--\n${footer}`].join('\n\n');
   const linkify = (s: string) => escapeHtml(s).replace(/https?:\/\/[^\s<]+/g, (url) => `<a href="${url}">${url}</a>`);
   const html = [
     '<div style="font-family:Georgia,serif;font-size:16px;line-height:1.5;color:#1a1a1a;max-width:560px">',
     ...body.map((p) => p.quote
       ? `<blockquote style="margin:0 0 16px;padding-left:12px;border-left:3px solid #c8963e">${linkify(p.text).replace(/\n/g, '<br>')}</blockquote>`
       : `<p style="margin:0 0 16px">${linkify(p.text)}</p>`),
-    `<p style="margin:0 0 16px">${escapeHtml(SIGN_OFF).replace(/\n/g, '<br>')}</p>`,
-    `<p style="margin:24px 0 0;font-size:12px;color:#666">${escapeHtml(FOOTER)}</p>`,
+    `<p style="margin:0 0 16px">${escapeHtml(signOff).replace(/\n/g, '<br>')}</p>`,
+    `<p style="margin:24px 0 0;font-size:12px;color:#666">${escapeHtml(footer)}</p>`,
     '</div>',
   ].join('\n');
   return { subject, text, html };
@@ -278,7 +333,7 @@ export async function deliverOutbox(
   const results: Delivery[] = [];
   for (const row of rows) {
     if (row.status !== 'queued') continue;
-    if (!EMAIL_TEMPLATES.includes(row.template)) { results.push({ id: row.id, outcome: 'failed', error: 'Unknown email template.' }); continue; }
+    if (!(EMAIL_TEMPLATES as readonly string[]).includes(row.template) && !(MEMBERSHIP_EMAIL_TEMPLATES as readonly string[]).includes(row.template)) { results.push({ id: row.id, outcome: 'failed', error: 'Unknown email template.' }); continue; }
     const to = await opts.addressFor(row.profileId);
     if (!to) { results.push({ id: row.id, outcome: 'cancelled', error: 'No address for this member.' }); continue; }
     const answer = await opts.adapter.send({ to, template: row.template, ...renderEmail(row.template, row.data, { siteUrl: opts.siteUrl }) });

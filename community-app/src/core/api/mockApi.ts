@@ -20,7 +20,9 @@ import { projectStore } from './projectStore';
 import { categories, departments, getRole, isConfiguredRole, portfolioSections, rankedRoles, roleSearchTerms, roleSelectionSchema, roleSelectionSchemaFor, roles as liveRoles, type ProfessionalRole } from '../taxonomy';
 import { basicsSchema, validateProfileWrite, videoValues, type ProfileWrite, type WriteResult } from '../profile/schema';
 import { handleFormatError, handleFromName, nextFreeHandle, nextHandleChange } from '../profile/handles';
-import { assignTier, isTierId, tierFor, type Tier } from '../membership/tiers';
+import { assignTier, isTierId, tierFor, TIERS, type Tier } from '../membership/tiers';
+import { meetsSpaceTier, spaceTierStore } from '../billing/spaceTiers';
+const TIERS_BY_ID = Object.fromEntries(TIERS.map((t) => [t.id, t.name])) as Record<Tier['id'], string>;
 import { accessFor, describeRule, isTieredModule, validRule, type AccessRule, type ModuleAccess, type TieredModuleId } from '../membership/moduleAccess';
 import { settingsFor, settingsProblems, useSettingsStore, type MemberSettings } from '../settings/settingsStore';
 import { emailSchema, issues, onboardingProgress, passwordProblems, signUpSchema, type AccountSession, type OAuthProvider, type OnboardingData, type OnboardingProgress, type OnboardingStep, type SignUpInput } from '../auth/account';
@@ -689,7 +691,7 @@ export function isDefaultSpace(space: Space): boolean {
   return space.id === seed.LOUNGE_SPACE_ID;
 }
 
-export type JoinState = 'joined' | 'can-join' | 'sign-in' | 'apply' | 'invite-only';
+export type JoinState = 'joined' | 'can-join' | 'sign-in' | 'apply' | 'invite-only' | 'needs-tier';
 
 /** What the viewer can do about membership in a Space. */
 export function joinState(claimed: Viewer, space: Space): JoinState {
@@ -698,7 +700,13 @@ export function joinState(claimed: Viewer, space: Space): JoinState {
   if (!viewer.member) return space.visibility === 'application' ? 'apply' : 'sign-in';
   if (space.visibility === 'application') return 'apply';
   if (space.visibility === 'private') return 'invite-only';
+  if (!meetsSpaceTier(space.id, tierFor(viewer.member.id).id, isSuperAdmin(viewer))) return 'needs-tier';
   return 'can-join';
+}
+
+/** The tier a Space needs to join (milestone 6), for the join button. */
+export function spaceTierNeeded(space: Space): Tier['id'] | null {
+  return spaceTierStore.get(space.id);
 }
 
 export function joinSpace(claimed: Viewer, spaceId: string): Promise<WriteResult<Space>> {
@@ -709,6 +717,10 @@ export function joinSpace(claimed: Viewer, spaceId: string): Promise<WriteResult
   // Application-only and private Spaces can never be joined by the member themselves.
   if (space.visibility === 'application') return delay({ ok: false, errors: ['This Space is application only. Every application is reviewed by hand.'] });
   if (space.visibility === 'private') return delay({ ok: false, errors: ['This Space is invite only.'] });
+  if (!meetsSpaceTier(space.id, tierFor(viewer.member.id).id, isSuperAdmin(viewer))) {
+    const needed = spaceTierStore.get(space.id);
+    return delay({ ok: false, errors: [`This Space is for ${needed ? `${TIERS_BY_ID[needed]} members and up` : 'paid members'}. Upgrade in Settings, Membership.`] });
+  }
   membershipStore.add(viewer.member.id, space.id);
   return delay({ ok: true, value: space });
 }

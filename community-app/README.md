@@ -77,6 +77,8 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432 pnpm test:db   # the 
 6. Super-admin tools (done: module switches community-wide and per Space, Space settings with moderators, role list editor, one audit log)
 7. Polish, accessibility and performance pass (done: automated axe-core check on every screen and dialog, colour-contrast tests on the design tokens, page titles and focus on page change, reduced-motion fixes, on-demand loading for less-visited screens, deferred animation engine, smaller logo)
 
+Phase 2, milestone 6 (memberships and payments): the Membership card in Settings (upgrade with a trial or a discount code, Manage billing, your referral link), Admin, Billing (connect Stripe by pasting keys, plans and trials, grace period and referral settings, discount codes, Ambassadors), hand-set tiers in Admin, Members, a tier a Space needs in Admin, Spaces, the Ambassador page and referral links (/r/…). In the preview, checkout and the billing portal are demos and nothing is charged; Stripe keys are never kept, only their last 4 characters.
+
 Roles are also grouped by crew department (Directing, Producing, Writing, Camera, Lighting and grip, Sound, Post, and Art, costume and makeup) for the role picker and directory filters.
 
 ## Accessibility and speed checks

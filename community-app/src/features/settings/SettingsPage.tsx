@@ -3,7 +3,7 @@ import { useId, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { BACKEND, changeHandle, getMySettings, saveMySettings } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
-import { TIERS, tierFor } from '@/core/membership/tiers';
+import { MembershipSection } from '@/features/billing/MembershipSection';
 import { HANDLE_CHANGE_DAYS, nextHandleChange } from '@/core/profile/handles';
 import { settingsFor, settingsKey, useSettingsStore, type Audience, type MemberSettings, type ThemeChoice } from '@/core/settings/settingsStore';
 import type { Member } from '@/core/types';
@@ -38,24 +38,6 @@ function AppearanceSection({ settings, save }: { settings: MemberSettings; save:
           })}
         </div>
       </fieldset>
-    </Section>
-  );
-}
-
-function MembershipSection({ memberId }: { memberId: string }) {
-  const tier = tierFor(memberId);
-  const index = TIERS.findIndex((t) => t.id === tier.id);
-  const included = TIERS.slice(0, index + 1).flatMap((t) => t.unlocks);
-  return (
-    <Section anchor="membership" title="Membership" description="Your tier and what it includes. Each tier includes everything below it." badge={<MockBadge>Billing arrives in Phase 2</MockBadge>}>
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <p className="font-display text-3xl text-tungsten">{tier.name}</p>
-        <p className="text-sm text-muted">{tier.price}</p>
-      </div>
-      <ul className="grid gap-1.5 text-sm sm:grid-cols-2" aria-label="Included in your tier">
-        {included.map((item) => <li key={item} className="flex items-center gap-2"><span aria-hidden className="size-1.5 rounded-full bg-tungsten" />{item}</li>)}
-      </ul>
-      <p className="text-xs text-muted">Indie Film Lab is separate from every tier: Lab access always needs Joseph's approval. Tier changes are handled by billing or by an admin.</p>
     </Section>
   );
 }

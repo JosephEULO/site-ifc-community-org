@@ -1,7 +1,9 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { getAdminSettings, listAllMembers, updateSpaceSettings, type AdminSettings } from '@/core/api';
+import { getAdminSettings, isDefaultSpace, listAllMembers, updateSpaceSettings, type AdminSettings } from '@/core/api';
+import { getSpaceMinTier, setSpaceMinTier } from '@/core/billing';
+import { TIERS, type Tier } from '@/core/membership/tiers';
 import { LAB_SPACE_ID } from '@/core/api/seed';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
@@ -28,7 +30,16 @@ function SpaceEditor({ row, allMembers, onClose }: { row: Row; allMembers: Membe
   const [visibility, setVisibility] = useState<SpaceVisibility>(space.visibility);
   const [moderatorIds, setModeratorIds] = useState<string[]>(space.moderatorIds ?? []);
   const [confirming, setConfirming] = useState(false);
-  const save = useAdminMutation(() => updateSpaceSettings(viewer, space.id, { name, tagline, description, visibility, moderatorIds }), onClose);
+  const isLounge = isDefaultSpace(space);
+  const startTier = getSpaceMinTier(space.id) ?? 'community';
+  const [minTier, setMinTier] = useState<Tier['id']>(startTier);
+  const save = useAdminMutation(async () => {
+    if (minTier !== startTier) {
+      const t = await setSpaceMinTier(viewer, space.id, minTier === 'community' ? null : minTier);
+      if (!t.ok) return t;
+    }
+    return updateSpaceSettings(viewer, space.id, { name, tagline, description, visibility, moderatorIds });
+  }, onClose);
   const visibilityChanged = visibility !== space.visibility;
 
   return (
@@ -60,6 +71,14 @@ function SpaceEditor({ row, allMembers, onClose }: { row: Row; allMembers: Membe
               )}
             </label>
             {!isLab && <p className="-mt-2 text-xs text-muted">{visibilityExplainer[visibility]}</p>}
+            {!isLab && !isLounge && (
+              <label className={labelClass}>Tier needed to join
+                <select value={minTier} onChange={(e) => setMinTier(e.target.value as Tier['id'])} className={inputClass}>
+                  {TIERS.map((t) => <option key={t.id} value={t.id}>{t.id === 'community' ? 'Every member' : `${t.name} and up`}</option>)}
+                </select>
+                <span className="normal-case tracking-normal text-xs font-normal">Members below it can see the Space but can’t join it themselves. People you or its moderators add, and people added by an invite link or a discount code, keep access.</span>
+              </label>
+            )}
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Moderators</legend>
               <div className="grid gap-2 sm:grid-cols-2">

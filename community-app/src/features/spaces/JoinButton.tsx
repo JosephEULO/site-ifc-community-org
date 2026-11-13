@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { isDefaultSpace, joinSpace, joinState, leaveSpace } from '@/core/api';
+import { isDefaultSpace, joinSpace, joinState, leaveSpace, spaceTierNeeded } from '@/core/api';
+import { tierName } from '@/core/billing';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import type { Space } from '@/core/types';
@@ -43,6 +44,11 @@ export function JoinButton({ space, compact = false }: { space: Space; compact?:
     case 'invite-only':
       control = <span className="label-caps inline-flex items-center gap-2 text-muted"><Icon name="lock" className="size-4" />Invite only</span>;
       break;
+    case 'needs-tier': {
+      const needed = spaceTierNeeded(space);
+      control = <ButtonLink to="/settings#membership" variant="secondary" className={pad} aria-label={`${space.name} is for ${needed ? tierName(needed) : 'paid'} members and up: see membership`}>{needed ? `${tierName(needed)} and up` : 'Paid members'} · Upgrade</ButtonLink>;
+      break;
+    }
     case 'sign-in':
       control = <ButtonLink to="/join" className={pad}>Join the Collective</ButtonLink>;
       break;

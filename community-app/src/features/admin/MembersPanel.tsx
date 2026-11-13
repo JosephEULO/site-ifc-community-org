@@ -6,7 +6,8 @@ import { addMember, getSpaces, hasPendingInvite, listAllMembers, setModerator, t
 import { LAB_SPACE_ID, LOUNGE_SPACE_ID } from '@/core/api/seed';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
-import { TIERS, tierFor } from '@/core/membership/tiers';
+import { TIERS, tierFor, type Tier } from '@/core/membership/tiers';
+import { clearMemberTier, getBillingSummary, setMemberTier, standing, tierName } from '@/core/billing';
 import { handleFromName } from '@/core/profile/handles';
 import { categories, departments, roles } from '@/core/taxonomy';
 import { Avatar, Button, Card, MockBadge, Pill, RoleLine, Skeleton } from '@/design-system';
@@ -104,6 +105,7 @@ export function MembersPanel() {
   const version = useSession((s) => s.storeVersion);
   const { data } = useQuery({ queryKey: ['members-all', account.id, version], queryFn: () => listAllMembers(viewer), placeholderData: keepPreviousData });
   const [adding, setAdding] = useState(false);
+  const [tierFor_, setTierFor] = useState<{ id: string; name: string } | null>(null);
   const moderate = useAdminMutation(({ id, on }: { id: string; on: boolean }) => setModerator(viewer, id, on));
   return (
     <section aria-labelledby="members-h" className="flex flex-col gap-4">
@@ -132,6 +134,8 @@ export function MembersPanel() {
                     <Pill>{tierFor(m.id).name}</Pill>
                   </div>
                   {hasPendingInvite(viewer, m.id) && <span className="text-[11px] text-muted">Invite pending</span>}
+                  <button type="button" onClick={() => setTierFor({ id: m.id, name: m.displayName })} aria-label={`Set ${m.displayName}'s tier by hand`}
+                    className="text-xs font-medium text-tungsten underline-offset-2 hover:underline">Set tier</button>
                   {m.platformRole !== 'super_admin' && (
                     <button type="button" disabled={moderate.pending} onClick={() => moderate.run({ id: m.id, on: m.platformRole !== 'moderator' })}
                       aria-label={m.platformRole === 'moderator' ? `Remove ${m.displayName} as a moderator` : `Make ${m.displayName} a moderator`}
@@ -146,6 +150,42 @@ export function MembersPanel() {
         </ul>
       )}
       {adding && <AddMemberDialog onClose={() => setAdding(false)} />}
+      {tierFor_ && <HandTierDialog memberId={tierFor_.id} name={tierFor_.name} onClose={() => setTierFor(null)} />}
     </section>
+  );
+}
+
+/** Set a member's tier by hand (comped, gifted, corrected), with an optional end date. Wins over Stripe until it ends. */
+function HandTierDialog({ memberId, name, onClose }: { memberId: string; name: string; onClose: () => void }) {
+  const { viewer } = useViewer();
+  const { data: summary } = useQuery({ queryKey: ['billing-summary', memberId, 'admin'], queryFn: () => getBillingSummary(viewer, memberId) });
+  const [tier, setTier] = useState<string>('');
+  const [endsAt, setEndsAt] = useState('');
+  const [note, setNote] = useState('');
+  const save = useAdminMutation(() => setMemberTier(viewer, memberId, (tier || summary?.tier || 'community') as Tier['id'], endsAt ? new Date(`${endsAt}T23:59:59`).toISOString() : null, note), onClose);
+  const clear = useAdminMutation(() => clearMemberTier(viewer, memberId), onClose);
+  return (
+    <AdminDialog title={`${name}'s tier`} description="A tier you set here wins over Stripe until its end date, then billing decides again. It never gives Lab access." onClose={onClose}>
+      <form className="mt-6 flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); save.run(undefined); }}>
+        {summary && <p className="text-sm">Now: <strong>{tierName(summary.tier)}</strong> ({standing(summary)})</p>}
+        <label className={labelClass}>Tier
+          <select className={inputClass} value={tier || summary?.tier || 'community'} onChange={(e) => setTier(e.target.value)}>
+            {TIERS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+          </select>
+        </label>
+        <label className={labelClass}>Ends (optional)
+          <input className={inputClass} type="date" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} />
+        </label>
+        <label className={labelClass}>Note (optional, only you see it)
+          <input className={inputClass} value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} placeholder="Workshop instructor, comped for a year" />
+        </label>
+        <Errors errors={[...save.errors, ...clear.errors]} />
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit" disabled={save.pending}>Save tier</Button>
+          {summary?.handTier && <Button type="button" variant="secondary" onClick={() => clear.run(undefined)} disabled={clear.pending}>Remove hand-set tier</Button>}
+          <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
+        </div>
+      </form>
+    </AdminDialog>
   );
 }

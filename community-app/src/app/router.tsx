@@ -27,6 +27,8 @@ const NotificationsPage = lazy(() => import('@/features/notifications/Notificati
 const ModerationPage = lazy(() => import('@/features/moderation/ModerationPage').then((m) => ({ default: m.ModerationPage })));
 const InvitePage = lazy(() => import('@/features/spaces/InvitePage').then((m) => ({ default: m.InvitePage })));
 const PostPage = lazy(() => import('@/features/feed/PostPage').then((m) => ({ default: m.PostPage })));
+const ReferralLanding = lazy(() => import('@/features/billing/ReferralLanding').then((m) => ({ default: m.ReferralLanding })));
+const AmbassadorPage = lazy(() => import('@/features/billing/AmbassadorPage').then((m) => ({ default: m.AmbassadorPage })));
 const AdminPage = lazy(() => import('@/features/admin/AdminPage').then((m) => ({ default: m.AdminPage })));
 
 export const routes: RouteObject[] = [
@@ -56,6 +58,8 @@ export const routes: RouteObject[] = [
       { path: 'notifications', element: <NotificationsPage /> },
       { path: 'moderation', element: <ModerationPage /> },
       { path: 'invite/:token', element: <InvitePage /> },
+      { path: 'r/:token', element: <ReferralLanding /> },
+      { path: 'ambassador', element: <AmbassadorPage /> },
       { path: 'posts/:id', element: <PostPage /> },
       { path: 'admin', element: <AdminPage /> },
       { path: '*', element: <NotFound /> },

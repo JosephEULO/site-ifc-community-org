@@ -98,6 +98,48 @@ grant membership automatically; only the Super Admin's approval does.
   account are cancelled.
 - **Tests:** `tests/lab.test.ts` (also in the CI job "Same tests on a local Supabase stack").
 
+### Milestone 6: memberships and payments (`20261113100000_memberships_payments.sql`)
+
+- **Where a tier comes from:** the member's Stripe subscription, or a tier the Super Admin set by hand
+  (`set_member_tier()`, optional end date and note; a direct tier change on a profile counts as hand-set). A
+  hand-set tier wins until it ends. `private.effective_tier()` works it out live, so end dates, trials, grace
+  periods and cancellations take effect on time; `profiles.tier` follows (`refresh_tiers()` on a schedule).
+- **Failed payments:** the tier stays for `billing_settings.grace_days` (7 to start) while Stripe retries, then
+  drops to free. Cancelling keeps the tier to the end of the paid period. Nothing is deleted.
+- **Tier rules in the database:** `private.module_access_for()` answers full, view or locked from Admin, Modules;
+  locked modules hide their events and projects. `spaces.min_tier` (Super Admin only, never on the Lounge or the
+  Lab) stops members below it joining a Space themselves; people added by a moderator, invite link or code keep
+  access.
+- **Trials:** per tier in `tier_plans` (off, 7, 14 or 30 days; all off until Joey picks), one per person,
+  skipped by a code. `checkout_plan()` decides.
+- **Discount codes:** Super Admin only, percent or amount off, end date and use limit, optional Spaces to add once
+  Stripe confirms payment. A code refuses the Lab and the Lounge, and the Lab's own guard refuses it too.
+- **Referrals and Ambassadors:** `create_referral_link()` (Ambassadors only to start; a setting can open it to
+  everyone), `referral_click()`, `claim_referral()` within the window after joining, a pending reward when someone
+  referred first pays, `ambassador_dashboard()`. None of it grants a tier, a role or the Lab.
+- **Connecting Stripe from the dashboard (Joey, 2026-11-13):** Admin, Billing, Stripe calls `save_stripe_keys()`.
+  The secret key and the webhook signing secret go into Supabase Vault (encrypted); the table keeps only their
+  vault ids and last 4 characters. Only the service role reads them back (`stripe_server_config()`), for the Edge
+  Functions. `remove_stripe_keys()` disconnects. Backups leave the vault out: paste the keys again after a restore.
+- **Stripe events:** `apply_stripe_event()` (service role only) applies each event once (`stripe_events`) and
+  ignores events from the other mode (test or live).
+- **Emails:** `trial_ending` (from Stripe's "trial will end" event, 3 days before) and `payment_failed` join the
+  outbox; templates in `functions/_shared/email.ts`. Not connected yet: Resend.
+- **Tests:** `tests/billing.test.ts` (15).
+
+### Stripe: connected by the Super Admin in Admin, Billing (Joey's account)
+
+1. In Joey's Stripe account (start in test mode): make one monthly price per paid tier (Products) and copy each
+   price ID into Admin, Billing, Plans and trials. Make promotion codes for any discount codes and copy their IDs.
+2. Admin, Billing, Stripe: paste the publishable key and the secret key (Developers, API keys; a restricted key
+   with Checkout, Customers, Billing portal and Subscriptions write access is enough). Press Check connection.
+3. Stripe, Developers, Webhooks: add `https://<project>.supabase.co/functions/v1/stripe-webhook` with the events the
+   page lists, then paste the endpoint's signing secret into Admin, Billing.
+4. Turn on Stripe's customer portal (Settings, Billing, Customer portal).
+5. Deploy `stripe-webhook`, `create-checkout`, `billing-portal` and `stripe-status`, and schedule `refresh_tiers()`
+   daily. No Stripe key goes in the repository, in `VITE_` variables or in function secrets: the functions read the
+   vault.
+
 ### Lab emails: need Resend (Joey's account)
 
 Not connected yet. The templates and adapters are in `functions/_shared/email.ts` (wording is a draft for Joey).
@@ -119,6 +161,9 @@ every minute with the service role key.
   function (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) and `APP_ORIGIN`.
 - `stream-video`: the Super Admin's videos on Cloudflare Stream (one-time direct upload addresses, signed
   playback tokens, thumbnails, WebVTT captions).
+- `stripe-webhook` (no Supabase sign-in; checks Stripe's signature instead), `create-checkout`, `billing-portal`
+  and `stripe-status` (milestone 6): read the Stripe keys from the vault with the service role and answer 503 "Not
+  connected yet: Stripe" until the Super Admin saves them. Plain parts in `_shared/stripe.ts` (`stripe.test.ts`).
 - `send-emails`: sends the queued Lab emails from `email_outbox` (service role, on a schedule). Not connected
   yet: Resend; it answers 503 and leaves every email queued.
 - `_shared/`: the plain TypeScript they use, tested by `pnpm test` (`media.test.ts`, `stream.test.ts`,

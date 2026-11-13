@@ -1,7 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { BACKEND, createDemoAccount, signUp } from '@/core/api';
+import { BACKEND, buildViewer, createDemoAccount, signUp } from '@/core/api';
+import { claimReferral, forgetReferral, pendingReferral } from '@/core/billing';
+import type { Viewer } from '@/core/types';
 import { signUpSchema, type SignUpInput } from '@/core/auth/account';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
@@ -81,6 +83,7 @@ export function JoinPage() {
       setPending(false);
       if (result.value.needsEmailConfirmation) return setSentTo(input.email.trim());
       await refreshSession();
+      await claimPendingReferral(buildViewer(null));
       return navigate('/welcome');
     }
     if (!isDemoAnswer(result.errors)) {
@@ -92,6 +95,7 @@ export function JoinPage() {
     setPending(false);
     if (!demo.ok) return setErrors(demo.errors);
     signInAsJoined(demo.value.id);
+    await claimPendingReferral(buildViewer(demo.value.id));
     bumpStore();
     await queryClient.invalidateQueries();
     navigate('/welcome');
@@ -125,4 +129,13 @@ export function JoinPage() {
       </form>
     </AuthLayout>
   );
+}
+
+/** If someone opened a referral link before joining, say who referred them (it grants nothing). On the live site
+ * the database knows who is signed in; the preview passes the new demo member. */
+async function claimPendingReferral(viewer: Viewer) {
+  const token = pendingReferral();
+  if (!token) return;
+  await claimReferral(viewer, token).catch(() => undefined);
+  forgetReferral();
 }

@@ -74,3 +74,28 @@ grant all on storage.buckets to service_role;
 
 -- No default table grants here, on purpose: the hosted project has "auto-expose new tables" off,
 -- so our migrations grant access explicitly (20261112100400_api_grants.sql) and the tests check that.
+
+-- Vault: where the Stripe keys saved from the Super Admin dashboard are kept (milestone 6). On Supabase this is
+-- the supabase_vault extension, which encrypts each secret; here it is a plain table with the same shape, for
+-- tests only.
+do $do$ begin
+  if not exists (select 1 from pg_namespace where nspname = 'vault') then
+    create schema vault;
+    create table vault.secrets (
+      id uuid primary key default gen_random_uuid(),
+      name text unique,
+      description text not null default '',
+      secret text not null,
+      key_id uuid,
+      nonce bytea,
+      created_at timestamptz not null default now(),
+      updated_at timestamptz not null default now()
+    );
+    create view vault.decrypted_secrets as select s.*, s.secret as decrypted_secret from vault.secrets s;
+    execute $f$create function vault.create_secret(new_secret text, new_name text default null, new_description text default '', new_key_id uuid default null)
+      returns uuid language sql as $b$ insert into vault.secrets (secret, name, description) values (new_secret, new_name, coalesce(new_description, '')) returning id $b$ $f$;
+    execute $f$create function vault.update_secret(secret_id uuid, new_secret text default null, new_name text default null, new_description text default null, new_key_id uuid default null)
+      returns void language sql as $b$ update vault.secrets set secret = coalesce(new_secret, secret), name = coalesce(new_name, name),
+        description = coalesce(new_description, description), updated_at = now() where id = secret_id $b$ $f$;
+  end if;
+end $do$;

@@ -3,7 +3,7 @@ import type { CommunityModuleId } from '@/core/api/adminStore';
 import { useViewer } from '@/core/auth/useViewer';
 import { isTieredModule, unlockingTier } from '@/core/membership/moduleAccess';
 import { canAccessAdmin } from '@/core/permissions';
-import { ButtonLink, EmptyState, Icon, MockBadge } from '@/design-system';
+import { ButtonLink, EmptyState, Icon } from '@/design-system';
 
 /**
  * Shows a page only while its module is switched on, and only to the tiers allowed to use it.
@@ -29,13 +29,12 @@ export function ModuleGate({ id, label, children }: { id: CommunityModuleId; lab
   const tier = unlockingTier(getModuleAccessRule(id));
   const tierName = tier?.name ?? 'a higher tier';
   const upgrade = viewer.member
-    ? <ButtonLink to="/settings#membership" variant="secondary">See membership tiers</ButtonLink>
+    ? <ButtonLink to="/settings#membership" variant="secondary">Upgrade</ButtonLink>
     : <ButtonLink to="/join" variant="secondary">Join the Collective</ButtonLink>;
   if (access === 'locked') {
     return (
       <EmptyState page title={`${label} is part of ${tierName}`} action={upgrade}>
-        <span className="inline-flex items-center gap-1.5"><Icon name="lock" className="size-4" />{tier ? `${tier.name} (${tier.price}) unlocks it, with everything below it.` : 'A higher tier unlocks it.'}</span>{' '}
-        <MockBadge>Upgrades arrive with payments in Phase 2</MockBadge>
+        <span className="inline-flex items-center gap-1.5"><Icon name="lock" className="size-4" />{tier ? `${tier.name} (${tier.price}) unlocks it, with everything below it.` : 'A higher tier unlocks it.'}</span>
       </EmptyState>
     );
   }

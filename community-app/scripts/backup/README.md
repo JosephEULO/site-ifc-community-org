@@ -53,3 +53,7 @@ up with storage in milestone 3.
 audit history, restores it into an empty one, and checks that everything came back, sign-ins
 included, and that new sign-ups still work afterwards. It runs with the other database tests
 (`pnpm test:db`) on every push.
+
+## Stripe keys after a restore
+
+The Stripe secret key and webhook signing secret are kept in Supabase Vault, which the backup leaves out on purpose. After a restore, open Admin, Billing, Stripe and paste them again; the restore clears the old references so the page shows Stripe as not connected until you do.
