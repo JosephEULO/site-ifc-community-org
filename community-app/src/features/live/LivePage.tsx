@@ -134,10 +134,11 @@ function Composer({ sessionId, kind }: { sessionId: string; kind: LiveMessage['k
   const { viewer } = useViewer();
   const id = useId();
   const [body, setBody] = useState('');
-  const send = useAdminMutation(() => postLiveMessage(viewer, sessionId, kind, body), () => setBody(''));
+  // The text goes with the click itself, so what's sent is what the box shows at that moment.
+  const send = useAdminMutation((text: string) => postLiveMessage(viewer, sessionId, kind, text), () => setBody(''));
   const label = kind === 'chat' ? 'Message the chat' : 'Ask a question';
   return (
-    <form className="flex flex-col gap-2 border-t border-line p-3" onSubmit={(e) => { e.preventDefault(); send.run(undefined); }}>
+    <form className="flex flex-col gap-2 border-t border-line p-3" onSubmit={(e) => { e.preventDefault(); if (body.trim()) send.run(body); }}>
       <label htmlFor={id} className="sr-only">{label}</label>
       <div className="flex gap-2">
         <input id={id} className={inputClass} value={body} maxLength={LIVE_LIMITS.message} onChange={(e) => setBody(e.target.value)} placeholder={kind === 'chat' ? 'Say something…' : 'Your question for the host…'} />

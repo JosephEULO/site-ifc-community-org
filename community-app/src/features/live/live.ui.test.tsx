@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -32,14 +32,22 @@ describe('Live', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Friday Q&A: budgets and permits' }, W)).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Live now' })).not.toBeInTheDocument();
     expect(await screen.findByTitle('YouTube video player', undefined, W)).toBeInTheDocument();
-    await user.type(await screen.findByLabelText('Message the chat', undefined, W), 'Hello from Newark!');
-    await user.click(screen.getByRole('button', { name: 'Send' }));
-    expect(await screen.findByText('Hello from Newark!', undefined, W)).toBeInTheDocument();
+    await sendFrom('Message the chat', 'Send', 'Hello from Newark!');
+    expect(await within(await screen.findByRole('list', { name: 'Chat messages' }, W)).findByText('Hello from Newark!', undefined, W)).toBeInTheDocument();
     await user.click(screen.getByRole('tab', { name: 'Questions' }));
     expect(await screen.findByText(/Do I need a permit/, undefined, W)).toBeInTheDocument();
-    await user.type(screen.getByLabelText('Ask a question'), 'What insurance do you use?');
-    await user.click(screen.getByRole('button', { name: 'Ask' }));
-    expect(await screen.findByText('What insurance do you use?', undefined, W)).toBeInTheDocument();
+    await sendFrom('Ask a question', 'Ask', 'What insurance do you use?');
+    expect(await within(await screen.findByRole('list', { name: 'Questions' }, W)).findByText('What insurance do you use?', undefined, W)).toBeInTheDocument();
+
+    /** Type into the box the page shows now, check it holds the whole text and the button is ready, then press it. */
+    async function sendFrom(label: string, button: string, text: string) {
+      const box = await screen.findByLabelText(label, undefined, W);
+      await user.type(box, text);
+      await waitFor(() => expect(screen.getByLabelText(label)).toHaveValue(text), W);
+      await waitFor(() => expect(screen.getByRole('button', { name: button })).toBeEnabled(), W);
+      await user.click(screen.getByRole('button', { name: button }));
+      await waitFor(() => expect(screen.getByLabelText(label)).toHaveValue(''), W);
+    }
   });
 
   it('is locked below Aspiring Storyteller', async () => {
@@ -58,6 +66,7 @@ describe('Live', () => {
     expect(await within(dialog).findByText(/Paste a YouTube, Facebook, Twitch/, undefined, W)).toBeInTheDocument();
     await user.clear(within(dialog).getByLabelText(/^Link/));
     await user.type(within(dialog).getByLabelText(/^Link/), 'https://www.twitch.tv/IndieFilmCo');
+    await waitFor(() => expect(within(dialog).getByLabelText(/^Link/)).toHaveValue('https://www.twitch.tv/IndieFilmCo'), W);
     expect(within(dialog).getByText(/Twitch: plays here/)).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Go live' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Grip truck walkthrough' }, W)).toBeInTheDocument();
@@ -76,6 +85,7 @@ describe('Live', () => {
     const dialog = await screen.findByRole('dialog', undefined, W);
     await user.type(within(dialog).getByLabelText(/^Link/), 'https://meet.google.com/abc-defg-hij');
     await user.type(within(dialog).getByLabelText('Title'), 'Crew sync');
+    await waitFor(() => expect(within(dialog).getByLabelText('Title')).toHaveValue('Crew sync'), W);
     await user.click(within(dialog).getByRole('button', { name: 'Go live' }));
     const join = await screen.findByRole('link', { name: /Join live/ }, W);
     expect(join).toHaveAttribute('href', 'https://meet.google.com/abc-defg-hij');
@@ -97,10 +107,12 @@ describe('the AI guide in Admin', () => {
     const name = screen.getByLabelText(/^Name/);
     await user.clear(name);
     await user.type(name, 'Reel Guide');
+    await waitFor(() => expect(screen.getByLabelText(/^Name/)).toHaveValue('Reel Guide'), W);
     await user.click(screen.getByRole('button', { name: 'Save guide settings' }));
     expect(await screen.findByText('The guide is on', undefined, W)).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText('Member'), screen.getByRole('option', { name: /Theo Marsh/ }));
     await user.type(screen.getByLabelText('What it’s about'), 'Thank him for the sound notes');
+    await waitFor(() => expect(screen.getByLabelText('What it’s about')).toHaveValue('Thank him for the sound notes'), W);
     await user.click(screen.getByRole('button', { name: 'Ask the guide' }));
     expect(await screen.findByText(/It’s in the guide’s queue/, undefined, W)).toBeInTheDocument();
     const log = screen.getByRole('region', { name: 'Guide log' });
