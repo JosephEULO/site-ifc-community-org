@@ -9,7 +9,7 @@ import { supabase } from '../api/supabaseClient';
 import { pictureSrc } from '../api/supabaseApi';
 import type { MemberCard } from '../collab/types';
 import type * as Mock from './mockLive';
-import { liveSessionProblems, type LiveMessage, type LiveSession, type LiveSettings } from './types';
+import { asCameraProvider, liveSessionProblems, meetingProblems, type LiveMessage, type LiveSession, type LiveSettings, type Meeting } from './types';
 
 const fail = <T,>(e: PostgrestError | string | null | undefined): WriteResult<T> => ({ ok: false, errors: [typeof e === 'string' ? e : e?.message ?? 'That didn’t work. Try again.'] });
 const db = () => supabase();
@@ -37,7 +37,7 @@ const toSession = (r: SessionRow): LiveSession => {
 export const liveAccess: typeof Mock.liveAccess = async (_claimed, spaceId) => {
   const { data } = await db().rpc('live_access', { space: spaceId ?? null });
   const d = (data ?? {}) as Partial<Awaited<ReturnType<typeof Mock.liveAccess>>>;
-  return { watch: Boolean(d.watch), goLive: Boolean(d.goLive), goLiveCamera: Boolean(d.goLiveCamera), cameraConnected: Boolean(d.cameraConnected), cameraProvider: d.cameraProvider === 'agora' ? 'agora' : 'cloudflare_stream', cameraMinutesLeft: Number(d.cameraMinutesLeft ?? 0) };
+  return { watch: Boolean(d.watch), goLive: Boolean(d.goLive), goLiveCamera: Boolean(d.goLiveCamera), cameraConnected: Boolean(d.cameraConnected), cameraProvider: asCameraProvider(d.cameraProvider), cameraMinutesLeft: Number(d.cameraMinutesLeft ?? 0) };
 };
 
 export const liveNow: typeof Mock.liveNow = async (claimed) => {
@@ -89,9 +89,10 @@ export const moderateLiveMessage: typeof Mock.moderateLiveMessage = async (_clai
 
 interface UsageRow { settings: Record<string, unknown>; minutesThisMonth: number; nearLimit: boolean; atLimit: boolean }
 const toLiveSettings = (s: Record<string, unknown>): LiveSettings => ({
-  cameraHosts: s.camera_hosts as LiveSettings['cameraHosts'], cameraProvider: s.camera_provider === 'agora' ? 'agora' : 'cloudflare_stream', cameraOn: Boolean(s.camera_on),
+  cameraHosts: s.camera_hosts as LiveSettings['cameraHosts'], cameraProvider: asCameraProvider(s.camera_provider), cameraOn: Boolean(s.camera_on),
   monthlyMinuteCeiling: Number(s.monthly_minute_ceiling), warnAtPercent: Number(s.warn_at_percent),
   replayRetentionDays: s.replay_retention_days == null ? null : Number(s.replay_retention_days),
+  meetingsOn: Boolean(s.meetings_on), meetingParticipantCap: Number(s.meeting_participant_cap ?? 10),
 });
 export const liveUsage: typeof Mock.liveUsage = async () => {
   const { data, error } = await db().rpc('live_usage');
@@ -113,3 +114,62 @@ export const liveReplay: typeof Mock.liveReplay = async (_claimed, sessionId) =>
 };
 
 export const resetDemoLive: typeof Mock.resetDemoLive = () => {};
+
+// Meetings (public.schedule_meeting and friends in 20261114100000_more_live_providers.sql) ------------------------------
+
+interface MeetingRow {
+  id: string; title: string; description: string; starts_at: string; status: Meeting['status']; started_at: string | null; ended_at: string | null;
+  space: { id: string; name: string; slug: string } | null; host: CardRow | null;
+}
+const MEETING = 'id, title, description, starts_at, status, started_at, ended_at, space:spaces(id, name, slug), host:profiles!meetings_host_id_fkey(id, handle, display_name, avatar, is_ai)';
+const toMeeting = (r: MeetingRow, counts: Record<string, number> = {}): Meeting => ({
+  id: r.id, title: r.title, description: r.description, startsAt: r.starts_at, status: r.status, startedAt: r.started_at, endedAt: r.ended_at,
+  space: r.space ?? { id: '', name: 'A Space', slug: '' }, host: toCard(r.host), inCall: Number(counts[r.id] ?? 0),
+});
+const counts = async (spaceId: string) => ((await db().rpc('meeting_counts', { space: spaceId })).data ?? {}) as Record<string, number>;
+
+export const meetingAccess: typeof Mock.meetingAccess = async (_claimed, spaceId) => {
+  const { data } = await db().rpc('meeting_access', { space: spaceId ?? null });
+  const d = (data ?? {}) as Record<string, unknown>;
+  return { meetingsOn: Boolean(d.meetingsOn), canHost: Boolean(d.canHost), participantCap: Number(d.participantCap ?? 10), canJoinTier: Boolean(d.canJoinTier) };
+};
+
+export const spaceMeetings: typeof Mock.spaceMeetings = async (claimed, spaceId) => {
+  if (!claimed.member) return [];
+  const { data } = await db().from('meetings').select(MEETING).eq('space_id', spaceId).neq('status', 'ended').order('starts_at').limit(20);
+  const c = await counts(spaceId);
+  return ((data ?? []) as unknown as MeetingRow[]).map((r) => toMeeting(r, c));
+};
+
+export const getMeeting: typeof Mock.getMeeting = async (claimed, id) => {
+  if (!claimed.member) return null;
+  const { data } = await db().from('meetings').select(MEETING).eq('id', id).maybeSingle();
+  if (!data) return null;
+  const r = data as unknown as MeetingRow;
+  return toMeeting(r, r.space && r.status === 'live' ? await counts(r.space.id) : {});
+};
+
+export const scheduleMeeting: typeof Mock.scheduleMeeting = async (_claimed, input) => {
+  const problems = meetingProblems(input);
+  if (problems.length) return { ok: false, errors: problems };
+  const { data, error } = await db().rpc('schedule_meeting', { space: input.spaceId, title: input.title, description: input.description, starts_at: input.startsAt });
+  return error ? fail(error) : { ok: true, value: data as string };
+};
+
+export const startMeeting: typeof Mock.startMeeting = async (_claimed, id) => {
+  const { error } = await db().rpc('start_meeting', { meeting: id });
+  return error ? fail(error) : { ok: true, value: true };
+};
+
+export const endMeeting: typeof Mock.endMeeting = async (_claimed, id) => {
+  const { error } = await db().rpc('end_meeting', { meeting: id });
+  return error ? fail(error) : { ok: true, value: true };
+};
+
+export const leaveMeeting: typeof Mock.leaveMeeting = async (_claimed, id) => {
+  const { error } = await db().rpc('meeting_leave', { meeting: id });
+  return error ? fail(error) : { ok: true, value: true };
+};
+
+/** The real site joins through the live-pass function (index.ts), which calls public.meeting_join. */
+export const joinMeetingDemo: typeof Mock.joinMeetingDemo = async () => ({ ok: false, errors: ['Join through the live-pass function.'] });

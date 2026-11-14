@@ -1,18 +1,23 @@
 /**
  * Live from the camera (plan section 2l item 12). The host's and viewers' screens talk to a CameraAdapter; the provider
- * behind it is Cloudflare Stream Live (the default) or Agora, which the Super Admin picks in Admin, Live (Joey,
- * 2026-11-13). The preview uses the demo adapter (no camera is opened, nothing is sent). The real site asks the live-pass
+ * behind it is Cloudflare Stream Live (the default), Agora or Zoom (the Video SDK), which the Super Admin picks in Admin,
+ * Live (Joey, 2026-11-13 and 2026-11-14). The same adapter hands out Zoom passes for Meetings (group video) and Zoom
+ * attendee signatures for Zoom meeting links played in the page. The preview uses the demo adapter (no camera is opened, nothing is sent). The real site asks the live-pass
  * Edge Function for a short-lived pass, which answers "Not connected yet" until the chosen provider's secrets are set.
  *
  * Cloudflare Stream Live runs on plain WebRTC: the host's browser publishes to a WHIP address and viewers play a signed
  * WHEP address (whipPublish and whepPlay below). Stream doesn't record WebRTC, so the host's browser records its own
- * camera (recordCamera) and uploads it to Stream as the replay (uploadReplay). Agora needs Agora's browser SDK, which
- * isn't added yet: an Agora pass arrives, but the screen says the player isn't added.
+ * camera (recordCamera) and uploads it to Stream as the replay (uploadReplay). Agora and Zoom play through their browser
+ * SDKs, loaded only when a session needs them (./players.ts); the host's own recording still becomes the Stream replay.
  */
 export type CameraCredentials =
   | { kind: 'whip'; whipUrl: string }
   | { kind: 'whep'; whepUrl: string }
-  | { kind: 'agora'; appId: string; channel: string; uid: string; token: string; clientRole: 'host' | 'audience' };
+  | { kind: 'agora'; appId: string; channel: string; uid: string; token: string; clientRole: 'host' | 'audience' }
+  | { kind: 'zoom-video'; topic: string; signature: string; role: 'host' | 'viewer' | 'participant' }
+  | { kind: 'zoom-meeting'; sdkKey: string; signature: string; meetingNumber: string; password: string };
+
+export type MeetingJoin = { ok: true; role: 'host' | 'participant'; credentials?: Extract<CameraCredentials, { kind: 'zoom-video' }> } | { ok: false; error: string };
 
 export type CameraJoin = { ok: true; role: 'host' | 'viewer'; credentials?: CameraCredentials } | { ok: false; error: string };
 
@@ -27,10 +32,12 @@ export interface CameraAdapter {
   replayUpload(sessionId: string): Promise<{ ok: true; uploadUrl: string } | { ok: false; error: string }>;
   /** Host only, before ending: tidy up at the provider. */
   finish(sessionId: string): Promise<void>;
+  /** Join (or renew a pass for) a Meeting. The database checks who may join and the participant cap. */
+  meetingJoin(meetingId: string): Promise<MeetingJoin>;
 }
 
-export const CAMERA_NOT_CONNECTED = 'Not connected yet: Live from the camera. It runs on Cloudflare Stream Live (or Agora) once switched on, so nothing is broadcast yet.';
-export const AGORA_PLAYER_MISSING = 'This session runs on Agora, and Agora’s player isn’t added to the site yet.';
+export const CAMERA_NOT_CONNECTED = 'Not connected yet: Live from the camera. It runs on Cloudflare Stream Live (or Agora or Zoom) once switched on, so nothing is broadcast yet.';
+export const MEETINGS_NOT_CONNECTED = 'Not connected yet: Meetings run on Zoom (Video SDK) once its keys are saved, so no one is on video yet.';
 
 export const demoCameraAdapter: CameraAdapter = {
   name: 'demo',
@@ -39,6 +46,7 @@ export const demoCameraAdapter: CameraAdapter = {
   async join() { return { ok: true, role: 'viewer' }; },
   async replayUpload() { return { ok: false, error: 'Preview only: nothing is uploaded.' }; },
   async finish() {},
+  async meetingJoin() { return { ok: true, role: 'participant' }; },
 };
 
 type Call = (body: Record<string, string>) => Promise<{ status: number; body: Record<string, unknown> }>;
@@ -49,6 +57,14 @@ function isCredentials(v: unknown): v is CameraCredentials {
   if (c.kind === 'whip') return typeof c.whipUrl === 'string' && /^https:\/\/customer-[a-z0-9]+\.cloudflarestream\.com\//.test(c.whipUrl);
   if (c.kind === 'whep') return typeof c.whepUrl === 'string' && /^https:\/\/customer-[a-z0-9]+\.cloudflarestream\.com\//.test(c.whepUrl);
   if (c.kind === 'agora') return ['appId', 'channel', 'uid', 'token'].every((k) => typeof c[k] === 'string') && (c.clientRole === 'host' || c.clientRole === 'audience');
+  if (c.kind === 'zoom-video') {
+    return typeof c.topic === 'string' && /^ifc-(live|meeting)-[0-9a-f-]{36}$/.test(c.topic) && typeof c.signature === 'string'
+      && (c.role === 'host' || c.role === 'viewer' || c.role === 'participant');
+  }
+  if (c.kind === 'zoom-meeting') {
+    return typeof c.sdkKey === 'string' && typeof c.signature === 'string' && typeof c.password === 'string'
+      && typeof c.meetingNumber === 'string' && /^[0-9]{9,11}$/.test(c.meetingNumber);
+  }
   return false;
 }
 
@@ -71,6 +87,13 @@ export function passCameraAdapter(call: Call): CameraAdapter {
       return { ok: false, error: typeof body.error === 'string' ? body.error : 'The replay can’t be uploaded right now.' };
     },
     async finish(sessionId) { await call({ action: 'finish', sessionId }); },
+    async meetingJoin(meetingId) {
+      const { status, body } = await call({ action: 'meeting-pass', meetingId });
+      if (status === 200 && (body.role === 'host' || body.role === 'participant') && isCredentials(body.credentials) && body.credentials.kind === 'zoom-video') {
+        return { ok: true, role: body.role, credentials: body.credentials };
+      }
+      return { ok: false, error: typeof body.error === 'string' ? body.error : MEETINGS_NOT_CONNECTED };
+    },
   };
 }
 

@@ -62,7 +62,7 @@ function ServiceCard({ service, status }: { service: (typeof SERVICES)[number]; 
           {check.pending ? 'Checking…' : 'Check connection'}
         </Button>
         <p role="status" className={last ? (last.ok ? 'text-sm text-success' : 'text-sm text-danger') : 'text-sm text-muted'}>
-          {last ? `${last.ok ? 'Connected' : 'Not working'}: ${last.message} (${shortDate(last.checkedAt)})` : service.id === 'agora' ? 'Agora can only be checked for the values’ shape.' : 'Not checked yet.'}
+          {last ? `${last.ok ? 'Connected' : 'Not working'}: ${last.message} (${shortDate(last.checkedAt)})` : service.id === 'agora' || service.id === 'zoom' ? `${service.label} can only be checked for the values’ shape.` : 'Not checked yet.'}
         </p>
       </div>
       <Errors errors={check.errors} />

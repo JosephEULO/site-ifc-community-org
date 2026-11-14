@@ -3,7 +3,7 @@
  * the browser only ever sees a key's last 4 characters. OpenAI and Gemini keys are used only when picked as the AI provider. The same rules as the database
  * (supabase/migrations/20261113150000_api_keys.sql). Stripe's keys stay in Admin, Billing.
  */
-export type KeyService = 'anthropic' | 'openai' | 'gemini' | 'cloudflare_stream' | 'agora' | 'resend';
+export type KeyService = 'anthropic' | 'openai' | 'gemini' | 'cloudflare_stream' | 'agora' | 'zoom' | 'resend';
 
 export interface BuiltInKey {
   name: string;
@@ -22,6 +22,7 @@ export const SERVICES: { id: KeyService; label: string; about: string }[] = [
   { id: 'gemini', label: 'Google Gemini', about: 'Used only if you pick it as the AI provider in Admin, AI guide.' },
   { id: 'cloudflare_stream', label: 'Cloudflare Stream', about: 'Your videos and camera Live (the default provider). All five values are needed.' },
   { id: 'agora', label: 'Agora', about: 'Camera Live, if you switch to Agora in Admin, Live.' },
+  { id: 'zoom', label: 'Zoom', about: 'Video SDK: camera Live (if you switch to Zoom in Admin, Live) and Meetings. Meeting SDK: Zoom meeting links shown in the page, which isn’t added yet; its keys can wait.' },
   { id: 'resend', label: 'Resend', about: 'Every email the site sends. The sender must be on a domain verified in Resend.' },
 ];
 
@@ -36,6 +37,10 @@ export const BUILT_IN_KEYS: BuiltInKey[] = [
   { name: 'CLOUDFLARE_STREAM_CUSTOMER_CODE', service: 'cloudflare_stream', label: 'Customer code', help: 'The part after customer- in Stream’s playback addresses.', pattern: /^[a-z0-9]{6,64}$/, problem: 'The customer code is the part after customer- in Stream’s playback addresses.' },
   { name: 'AGORA_APP_ID', service: 'agora', label: 'App ID', help: '32 letters and digits, from the Agora project.', pattern: /^[0-9a-fA-F]{32}$/, problem: 'The Agora App ID is 32 letters and digits.' },
   { name: 'AGORA_APP_CERTIFICATE', service: 'agora', label: 'App Certificate', help: 'The project’s primary certificate.', pattern: /^[0-9a-fA-F]{32}$/, problem: 'The Agora App Certificate is 32 letters and digits.' },
+  { name: 'ZOOM_VIDEO_SDK_KEY', service: 'zoom', label: 'Video SDK key', help: 'From a Zoom Video SDK app (Zoom’s developer site).', pattern: /^[A-Za-z0-9_-]{16,64}$/, problem: 'The Zoom Video SDK key is 16 to 64 letters and digits, from the Video SDK app.' },
+  { name: 'ZOOM_VIDEO_SDK_SECRET', service: 'zoom', label: 'Video SDK secret', help: 'The same Video SDK app’s secret.', pattern: /^[A-Za-z0-9_-]{24,128}$/, problem: 'The Zoom Video SDK secret is 24 to 128 letters and digits, from the Video SDK app.' },
+  { name: 'ZOOM_MEETING_SDK_KEY', service: 'zoom', label: 'Meeting SDK client ID (optional)', help: 'From a Zoom Meeting SDK app. Only for Zoom meeting links shown in the page.', pattern: /^[A-Za-z0-9_-]{16,64}$/, problem: 'The Zoom Meeting SDK client ID is 16 to 64 letters and digits, from the Meeting SDK app.', optional: true },
+  { name: 'ZOOM_MEETING_SDK_SECRET', service: 'zoom', label: 'Meeting SDK client secret (optional)', help: 'The same Meeting SDK app’s secret.', pattern: /^[A-Za-z0-9_-]{24,128}$/, problem: 'The Zoom Meeting SDK client secret is 24 to 128 letters and digits, from the Meeting SDK app.', optional: true },
   { name: 'RESEND_API_KEY', service: 'resend', label: 'API key', help: 'Starts with re_.', pattern: /^re_[A-Za-z0-9_]{10,200}$/, problem: 'A Resend API key starts with re_.' },
   { name: 'EMAIL_FROM', service: 'resend', label: 'Sender', help: 'Like Indie Film Lab <lab@theindiefilmcollective.org>.', pattern: /^([^<>@]{1,80} <)?[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}>?$/, problem: 'Write the sender like Indie Film Lab <lab@theindiefilmcollective.org>.' },
   { name: 'EMAIL_REPLY_TO', service: 'resend', label: 'Reply-to (optional)', help: 'One email address.', pattern: /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/, problem: 'The reply-to is one email address.', optional: true },

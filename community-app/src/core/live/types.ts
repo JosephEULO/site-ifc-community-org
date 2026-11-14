@@ -8,7 +8,10 @@ export interface LiveSession {
   space: { id: string; name: string; slug: string };
   host: MemberCard | null;
   kind: LiveKind;
-  /** youtube, vimeo, facebook, twitch, streamyard; zoom, riverside, meet; cloudflare_stream or agora for the camera. */
+  /**
+   * youtube, vimeo, facebook, twitch, streamyard, hls or video (players); zoom, riverside, meet or other (join links);
+   * cloudflare_stream, agora or zoom for the camera.
+   */
   provider: string | null;
   title: string;
   description: string;
@@ -34,15 +37,23 @@ export interface LiveAccess {
   cameraMinutesLeft: number;
 }
 
-export interface NewLiveSession { spaceId: string; kind: 'link' | 'camera'; link: string; title: string; description: string }
+/** 'other': any https link, when the Super Admin chose the Other provider (it then takes the camera's place). */
+export interface NewLiveSession { spaceId: string; kind: 'link' | 'camera' | 'other'; link: string; title: string; description: string }
 
 export type CameraHosts = 'same_as_embedded' | 'moderators' | 'super_admin';
-/** Cloudflare Stream Live is the default; Agora is the alternative the Super Admin can switch to (Joey, 2026-11-13). */
-export type CameraProvider = 'cloudflare_stream' | 'agora';
+/**
+ * Cloudflare Stream Live is the default; the Super Admin can switch to Agora (Joey, 2026-11-13), Zoom (the Video SDK) or
+ * Other, where hosts paste any https link instead of using the camera (Joey, 2026-11-14).
+ */
+export type CameraProvider = 'cloudflare_stream' | 'agora' | 'zoom' | 'other';
+export const CAMERA_PROVIDERS: readonly CameraProvider[] = ['cloudflare_stream', 'agora', 'zoom', 'other'];
 export const CAMERA_PROVIDER_LABELS: Record<CameraProvider, string> = {
   cloudflare_stream: 'Cloudflare Stream Live (default)',
   agora: 'Agora',
+  zoom: 'Zoom (Video SDK)',
+  other: 'Other: hosts paste any https link',
 };
+export const asCameraProvider = (v: unknown): CameraProvider => (CAMERA_PROVIDERS.includes(v as CameraProvider) ? v as CameraProvider : 'cloudflare_stream');
 export interface LiveSettings {
   cameraHosts: CameraHosts;
   cameraProvider: CameraProvider;
@@ -52,10 +63,14 @@ export interface LiveSettings {
   warnAtPercent: number;
   /** Null: keep every replay; nothing is deleted on its own. */
   replayRetentionDays: number | null;
+  /** Meetings: group video in a Space (Zoom Video SDK). Off until switched on. */
+  meetingsOn: boolean;
+  /** The most people in one meeting at a time, 2 to 200. */
+  meetingParticipantCap: number;
 }
 export interface LiveUsage { settings: LiveSettings; minutesThisMonth: number; nearLimit: boolean; atLimit: boolean }
 
-export const DEFAULT_LIVE_SETTINGS: LiveSettings = { cameraHosts: 'same_as_embedded', cameraProvider: 'cloudflare_stream', cameraOn: false, monthlyMinuteCeiling: 10000, warnAtPercent: 80, replayRetentionDays: null };
+export const DEFAULT_LIVE_SETTINGS: LiveSettings = { cameraHosts: 'same_as_embedded', cameraProvider: 'cloudflare_stream', cameraOn: false, monthlyMinuteCeiling: 10000, warnAtPercent: 80, replayRetentionDays: null, meetingsOn: false, meetingParticipantCap: 10 };
 
 export const CAMERA_HOST_LABELS: Record<CameraHosts, string> = {
   same_as_embedded: 'Same as embedded Live (the Super Admin, community moderators and a Space’s moderators)',
@@ -71,4 +86,64 @@ export function liveSessionProblems(input: NewLiveSession): string[] {
   if (t.length < 3 || t.length > LIVE_LIMITS.title) out.push('Give the session a title of 3 to 120 characters.');
   if (input.description.length > LIVE_LIMITS.description) out.push('Keep the description to 1,000 characters.');
   return out;
+}
+
+// Meetings: group video in a Space ----------------------------------------------------------------------------------
+
+export interface Meeting {
+  id: string;
+  space: { id: string; name: string; slug: string };
+  host: MemberCard | null;
+  title: string;
+  description: string;
+  startsAt: string;
+  status: 'scheduled' | 'live' | 'ended';
+  startedAt: string | null;
+  endedAt: string | null;
+  /** People in it now (live meetings only). */
+  inCall: number;
+}
+
+export interface MeetingAccess {
+  meetingsOn: boolean;
+  /** May schedule and start meetings in this Space. */
+  canHost: boolean;
+  participantCap: number;
+  /** Has Live's tier (meetings' hosts and moderators can join without it). */
+  canJoinTier: boolean;
+}
+
+export interface NewMeeting { spaceId: string; title: string; description: string; /** Null: start now. */ startsAt: string | null }
+
+export const MEETING_CAP = { min: 2, max: 200 } as const;
+
+export function meetingProblems(input: NewMeeting, now = Date.now()): string[] {
+  const out: string[] = [];
+  const t = input.title.trim();
+  if (t.length < 3 || t.length > LIVE_LIMITS.title) out.push('Give the meeting a title of 3 to 120 characters.');
+  if (input.description.length > LIVE_LIMITS.description) out.push('Keep the description to 1,000 characters.');
+  if (input.startsAt !== null) {
+    const at = new Date(input.startsAt).getTime();
+    if (!Number.isFinite(at) || at < now - 5 * 60_000 || at > now + 366 * 86_400_000) out.push('Choose a time from now to a year ahead.');
+  }
+  return out;
+}
+
+// Other links ---------------------------------------------------------------------------------------------------------
+
+export type OtherLink = { kind: 'embed'; provider: 'hls' | 'video'; url: string } | { kind: 'join'; provider: 'other'; url: string };
+
+/**
+ * An "Other" link, as the database checks it (private.other_live_link): https only, a real host name, no sign-in part,
+ * quotes, spaces or brackets, 500 characters at most. HLS streams (.m3u8) and video files play in the page; anything
+ * else gets a "Join live" button, because the page never frames a site it doesn't know.
+ */
+export function otherLiveLink(raw: string): OtherLink | null {
+  const u = raw.trim();
+  if (u.length > 500) return null;
+  if (!/^https:\/\/([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,24}(:[0-9]{2,5})?(\/[^\s\p{Cc}<>"'`\\]*)?$/u.test(u)) return null;
+  const path = u.split('#')[0]!.split('?')[0]!.toLowerCase();
+  if (path.endsWith('.m3u8')) return { kind: 'embed', provider: 'hls', url: u };
+  if (/\.(mp4|webm|m4v|mov)$/.test(path)) return { kind: 'embed', provider: 'video', url: u };
+  return { kind: 'join', provider: 'other', url: u };
 }

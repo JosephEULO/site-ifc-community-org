@@ -5,9 +5,11 @@
  *   - links come only from the fixed list (src/core/richtext/embeds.ts), rebuilt from the stream's id;
  *   - members see a session in Spaces they can see; only those with Live's tier get the link, the chat and questions;
  *   - Space members are told under "Live sessions in my Spaces"; on end the replay goes into that Space's library;
- *   - camera Live (Cloudflare Stream Live by default, or Agora) waits until it is switched on and stops at the monthly
- *     minute ceiling.
- * One sample session is live in the Lounge. Saved to this browser only; nothing is streamed.
+ *   - camera Live (Cloudflare Stream Live by default, Agora or Zoom) waits until it is switched on and stops at the monthly
+ *     minute ceiling; with the Other provider, hosts paste any https link instead (supabase/migrations/
+ *     20261114100000_more_live_providers.sql);
+ *   - Meetings (group video) start when the Super Admin switches them on; hosts are those who can go live in the Space.
+ * One sample session is live in the Lounge. Saved to this browser only; nothing is streamed and no one is on video.
  */
 import { store } from '../api/store';
 import { adminStore, spaceStore } from '../api/adminStore';
@@ -23,8 +25,8 @@ import type { WriteResult } from '../profile/schema';
 import type { Space, Viewer } from '../types';
 import type { MemberCard } from '../collab/types';
 import {
-  DEFAULT_LIVE_SETTINGS, LIVE_LIMITS, liveSessionProblems, type LiveAccess, type LiveMessage, type LiveSession, type LiveSettings, type LiveUsage,
-  type NewLiveSession,
+  CAMERA_PROVIDERS, DEFAULT_LIVE_SETTINGS, LIVE_LIMITS, MEETING_CAP, liveSessionProblems, meetingProblems, otherLiveLink, type LiveAccess, type LiveMessage,
+  type LiveSession, type LiveSettings, type LiveUsage, type Meeting, type MeetingAccess, type NewLiveSession, type NewMeeting,
 } from './types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 120;
@@ -40,7 +42,9 @@ const card = (id: string | null | undefined): MemberCard | null => { const m = i
 
 interface StoredSession extends Omit<LiveSession, 'space' | 'host' | 'url'> { spaceId: string; hostId: string; link: string | null }
 interface StoredMessage { id: string; sessionId: string; authorId: string; kind: LiveMessage['kind']; body: string; createdAt: string; answered?: boolean; hidden?: boolean }
-interface State { sessions: StoredSession[]; messages: StoredMessage[]; settings: LiveSettings; cameraMinutes: number }
+interface StoredMeeting extends Omit<Meeting, 'space' | 'host' | 'inCall'> { spaceId: string; hostId: string }
+interface StoredSeat { meetingId: string; memberId: string; lastSeenAt: string; left: boolean }
+interface State { sessions: StoredSession[]; messages: StoredMessage[]; settings: LiveSettings; cameraMinutes: number; meetings: StoredMeeting[]; seats: StoredSeat[] }
 
 const KEY = 'ifc-demo-live-v1';
 function sample(): State {
@@ -54,10 +58,15 @@ function sample(): State {
     ],
     settings: DEFAULT_LIVE_SETTINGS,
     cameraMinutes: 0,
+    meetings: [],
+    seats: [],
   };
 }
 function load(): State {
-  try { const raw = window.localStorage.getItem(KEY); if (raw) return { ...sample(), ...(JSON.parse(raw) as Partial<State>) }; } catch { /* fall through */ }
+  try {
+    const raw = window.localStorage.getItem(KEY);
+    if (raw) { const saved = JSON.parse(raw) as Partial<State>; return { ...sample(), ...saved, settings: { ...DEFAULT_LIVE_SETTINGS, ...saved.settings } }; }
+  } catch { /* fall through */ }
   return sample();
 }
 let state: State = load();
@@ -115,7 +124,9 @@ export function getSession(claimed: Viewer, id: string): Promise<LiveSession | n
 export function startSession(claimed: Viewer, input: NewLiveSession): Promise<WriteResult<string>> {
   const v = trusted(claimed);
   const space = spaceStore.byId(input.spaceId);
-  const camera = input.kind === 'camera';
+  let mode = input.kind;
+  if (mode === 'camera' && state.settings.cameraProvider === 'other') mode = 'other';
+  const camera = mode !== 'link';
   if (!v.member) return fail('Sign in to go live.');
   if (!canGoLive(v, space, camera)) return fail('Only the Super Admin, community moderators and this Space’s moderators can go live here.');
   const problems = liveSessionProblems(input);
@@ -124,7 +135,16 @@ export function startSession(claimed: Viewer, input: NewLiveSession): Promise<Wr
   let kind: LiveSession['kind'] = 'camera';
   let provider: string | null = state.settings.cameraProvider;
   let link: string | null = null;
-  if (camera) {
+  if (mode === 'other') {
+    if (!state.settings.cameraOn || state.settings.cameraProvider !== 'other') return fail('Live from another link isn’t switched on.');
+    const known = liveEmbedFromUrl(input.link);
+    const knownOk = known && !['soundcloud', 'spotify', 'bandcamp', 'file'].includes(known.provider);
+    const other = knownOk ? null : otherLiveLink(input.link);
+    if (!knownOk && !other) return fail('Paste an https link to the stream or meeting.');
+    kind = knownOk ? (known.player === 'join' ? 'join' : 'embed') : other!.kind;
+    provider = knownOk ? known.provider : other!.provider;
+    link = knownOk ? known.href : other!.url;
+  } else if (camera) {
     if (!state.settings.cameraOn) return fail('Live from the camera isn’t connected yet.');
     if (state.cameraMinutes >= state.settings.monthlyMinuteCeiling) return fail('This month’s camera Live minutes are used up. Embedded Live still works.');
   } else {
@@ -218,10 +238,102 @@ export function saveLiveSettings(claimed: Viewer, patch: Partial<LiveSettings>):
   const v = trusted(claimed);
   if (!isSuperAdmin(v)) return fail('Only the Super Admin changes Live settings.');
   const next = { ...state.settings, ...patch };
-  if (next.cameraProvider !== 'cloudflare_stream' && next.cameraProvider !== 'agora') return fail('Choose Cloudflare Stream Live or Agora.');
+  if (!CAMERA_PROVIDERS.includes(next.cameraProvider)) return fail('Choose Cloudflare Stream Live, Agora, Zoom or Other.');
+  if (!Number.isInteger(next.meetingParticipantCap) || next.meetingParticipantCap < MEETING_CAP.min || next.meetingParticipantCap > MEETING_CAP.max) return fail('A meeting holds 2 to 200 people.');
   if (!Number.isInteger(next.monthlyMinuteCeiling) || next.monthlyMinuteCeiling < 0 || next.monthlyMinuteCeiling > 10_000_000) return fail('The monthly ceiling must be a whole number of minutes.');
   if (!Number.isInteger(next.warnAtPercent) || next.warnAtPercent < 1 || next.warnAtPercent > 100) return fail('Warn at a percentage from 1 to 100.');
   if (next.replayRetentionDays !== null && (!Number.isInteger(next.replayRetentionDays) || next.replayRetentionDays < 7 || next.replayRetentionDays > 3650)) return fail('Keep replays for 7 to 3,650 days, or keep them all.');
   set({ settings: next });
   return liveUsage(v).then((u) => ({ ok: true as const, value: u! }));
+}
+
+// Meetings ------------------------------------------------------------------------------------------------------------
+
+const SEAT_FRESH_MS = 35 * MIN;
+const meetingsOn = () => liveOn() && state.settings.meetingsOn;
+const seesMeetings = (v: Viewer, space: Space | undefined) => Boolean(v.member) && !v.member!.isAi && liveOn() && canSee(v, space);
+const canHostMeeting = (v: Viewer, space: Space | undefined) => meetingsOn() && canGoLive(v, space);
+const inCall = (meetingId: string) => state.seats.filter((x) => x.meetingId === meetingId && !x.left && Date.now() - new Date(x.lastSeenAt).getTime() < SEAT_FRESH_MS).length;
+function shapeMeeting(v: Viewer, m: StoredMeeting): Meeting | null {
+  const space = spaceStore.byId(m.spaceId);
+  if (!space || !seesMeetings(v, space)) return null;
+  const { spaceId: _s, hostId, ...rest } = m;
+  return { ...rest, space: { id: space.id, name: space.name, slug: space.slug }, host: card(hostId), inCall: m.status === 'live' ? inCall(m.id) : 0 };
+}
+const mayRun = (v: Viewer, m: StoredMeeting) => m.hostId === v.member?.id || canModerateInSpace(v, spaceStore.byId(m.spaceId));
+
+export function meetingAccess(claimed: Viewer, spaceId?: string): Promise<MeetingAccess> {
+  const v = trusted(claimed);
+  const space = spaceId ? spaceStore.byId(spaceId) : undefined;
+  return delay({ meetingsOn: meetingsOn(), canHost: canHostMeeting(v, space), participantCap: state.settings.meetingParticipantCap, canJoinTier: canWatch(v) });
+}
+
+export function spaceMeetings(claimed: Viewer, spaceId: string): Promise<Meeting[]> {
+  const v = trusted(claimed);
+  return delay(state.meetings.filter((m) => m.spaceId === spaceId && m.status !== 'ended').sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+    .map((m) => shapeMeeting(v, m)).filter((m): m is Meeting => Boolean(m)));
+}
+
+export function getMeeting(claimed: Viewer, id: string): Promise<Meeting | null> {
+  const m = state.meetings.find((x) => x.id === id);
+  return delay(m ? shapeMeeting(trusted(claimed), m) : null);
+}
+
+export function scheduleMeeting(claimed: Viewer, input: NewMeeting): Promise<WriteResult<string>> {
+  const v = trusted(claimed);
+  const space = spaceStore.byId(input.spaceId);
+  if (!v.member) return fail('Sign in first.');
+  if (!meetingsOn()) return fail('Meetings aren’t switched on.');
+  if (!canHostMeeting(v, space)) return fail('Only the Super Admin, community moderators and this Space’s moderators can start meetings here.');
+  const problems = meetingProblems(input);
+  if (problems.length) return fail(...problems);
+  const now = input.startsAt === null;
+  const id = newId('meeting');
+  const at = new Date().toISOString();
+  set({ meetings: [...state.meetings, { id, spaceId: space!.id, hostId: v.member.id, title: input.title.trim(), description: input.description, startsAt: input.startsAt ?? at,
+    status: now ? 'live' : 'scheduled', startedAt: now ? at : null, endedAt: null }] });
+  adminStore.log({ actorId: v.member.id, area: 'space', summary: `${now ? 'Started' : 'Scheduled'} a meeting in ${space!.name}: ${input.title.trim()}` });
+  return ok(id);
+}
+
+export function startMeeting(claimed: Viewer, id: string): Promise<WriteResult<true>> {
+  const v = trusted(claimed);
+  const m = state.meetings.find((x) => x.id === id);
+  if (!m) return fail('That meeting isn’t here.');
+  if (!mayRun(v, m)) return fail('Only the host or a moderator can start this meeting.');
+  if (!meetingsOn()) return fail('Meetings aren’t switched on.');
+  if (m.status === 'scheduled') set({ meetings: state.meetings.map((x) => (x.id === id ? { ...x, status: 'live', startedAt: new Date().toISOString() } : x)) });
+  return ok(true);
+}
+
+export function endMeeting(claimed: Viewer, id: string): Promise<WriteResult<true>> {
+  const v = trusted(claimed);
+  const m = state.meetings.find((x) => x.id === id);
+  if (!m) return fail('That meeting isn’t here.');
+  if (!mayRun(v, m)) return fail('Only the host or a moderator can end this meeting.');
+  const at = new Date().toISOString();
+  set({
+    meetings: state.meetings.map((x) => (x.id === id && x.status !== 'ended' ? { ...x, status: 'ended', endedAt: at, startedAt: x.startedAt ?? at } : x)),
+    seats: state.seats.map((x) => (x.meetingId === id ? { ...x, left: true } : x)),
+  });
+  return ok(true);
+}
+
+/** The preview's stand-in for public.meeting_join: who may join, and the participant cap. Nothing is streamed. */
+export function joinMeetingDemo(claimed: Viewer, id: string): Promise<WriteResult<'host' | 'participant'>> {
+  const v = trusted(claimed);
+  const m = state.meetings.find((x) => x.id === id);
+  const space = m && spaceStore.byId(m.spaceId);
+  if (!v.member || v.member.isAi || !m || m.status !== 'live' || !meetingsOn() || !canSee(v, space) || !(canWatch(v) || mayRun(v, m))) return fail('You can’t join this meeting.');
+  const mine = state.seats.find((x) => x.meetingId === id && x.memberId === v.member!.id);
+  if ((!mine || mine.left) && inCall(id) >= state.settings.meetingParticipantCap) return fail(`This meeting is full (${state.settings.meetingParticipantCap} people at most).`);
+  const seat = { meetingId: id, memberId: v.member.id, lastSeenAt: new Date().toISOString(), left: false };
+  set({ seats: [...state.seats.filter((x) => !(x.meetingId === id && x.memberId === v.member!.id)), seat] });
+  return ok(m.hostId === v.member.id ? 'host' : 'participant');
+}
+
+export function leaveMeeting(claimed: Viewer, id: string): Promise<WriteResult<true>> {
+  const v = trusted(claimed);
+  set({ seats: state.seats.map((x) => (x.meetingId === id && x.memberId === v.member?.id ? { ...x, left: true } : x)) });
+  return ok(true);
 }
