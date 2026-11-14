@@ -12,6 +12,7 @@ import { createDemoAccount } from '@/core/api/mockApi';
 import { addHeroSlide, buildViewer, setHeroSettings } from '@/core/api/mockApi';
 import { DEFAULT_HERO_SETTINGS } from '@/core/hero';
 import { saveGuideSettings } from '@/core/guide';
+import { resetDemoLive, saveLiveSettings, scheduleMeeting, startSession } from '@/core/live';
 
 /**
  * Automated accessibility check (axe-core, WCAG 2.2 A/AA rules) on every screen, as each kind of account.
@@ -138,6 +139,34 @@ describe('accessibility (axe-core)', () => {
       await screen.findByRole('dialog');
     })).toEqual([]);
   }, 30000);
+
+  it('Meetings, the meeting dialog, an Other link and a link that plays in the page have no violations', async () => {
+    const admin = buildViewer('m-joseph');
+    await saveLiveSettings(admin, { meetingsOn: true, cameraProvider: 'other', cameraOn: true });
+    const later = await scheduleMeeting(admin, { spaceId: 'space-crew', title: 'Budget clinic', description: 'Bring numbers.', startsAt: new Date(Date.now() + 86_400_000).toISOString() });
+    const now = await scheduleMeeting(admin, { spaceId: 'space-crew', title: 'Crew huddle', description: '', startsAt: null });
+    expect(await violations('/spaces/crew-call', 'admin', async (user) => {
+      await user.click(await screen.findByRole('button', { name: 'Start a meeting' }));
+      await screen.findByRole('dialog');
+    })).toEqual([]);
+    expect(await violations('/spaces/crew-call', 'admin', async (user) => {
+      await user.click(await screen.findByRole('button', { name: 'Go live' }));
+      await user.click(await screen.findByRole('radio', { name: /Another link/ }));
+      await user.type(screen.getByLabelText(/^Link/), 'https://restream.example.tv/room/42');
+    })).toEqual([]);
+    expect(await violations(`/meetings/${later.ok ? later.value : ''}`, 'lab')).toEqual([]);
+    expect(await violations(`/meetings/${now.ok ? now.value : ''}`, 'admin', async (user) => {
+      await user.click(await screen.findByRole('button', { name: 'Join meeting' }));
+      await screen.findByRole('button', { name: 'Leave' });
+    })).toEqual([]);
+    const join = await startSession(admin, { spaceId: 'space-crew', kind: 'other', link: 'https://restream.example.tv/room/42', title: 'Elsewhere', description: '' });
+    expect(await violations(`/live/${join.ok ? join.value : ''}`, 'admin')).toEqual([]);
+    resetDemoLive();
+    await saveLiveSettings(admin, { cameraProvider: 'other', cameraOn: true });
+    const video = await startSession(admin, { spaceId: 'space-crew', kind: 'other', link: 'https://files.example.org/talk.mp4', title: 'A recorded talk', description: '' });
+    expect(await violations(`/live/${video.ok ? video.value : ''}`, 'lab')).toEqual([]);
+    resetDemoLive();
+  }, 40000);
 
   it('the report dialog and a made invite link have no violations', async () => {
     expect(await violations('/posts/p5', 'member', async (user) => {

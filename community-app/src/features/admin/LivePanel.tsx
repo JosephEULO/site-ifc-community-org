@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
-import { CAMERA_HOST_LABELS, CAMERA_PROVIDER_LABELS, LIVE_IS_DEMO, liveUsage, saveLiveSettings, type CameraHosts, type CameraProvider, type LiveUsage } from '@/core/live';
+import { CAMERA_HOST_LABELS, CAMERA_PROVIDER_LABELS, CAMERA_PROVIDERS, LIVE_IS_DEMO, liveUsage, MEETING_CAP, saveLiveSettings, type CameraHosts, type CameraProvider, type LiveUsage } from '@/core/live';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { Button, Card, MockBadge, Notice, Skeleton } from '@/design-system';
@@ -8,9 +8,24 @@ import { Errors, inputClass, labelClass } from './AdminDialog';
 import { useAdminMutation } from './useAdminMutation';
 
 /**
- * Admin, Live (Super Admin): camera Live's provider (Cloudflare Stream Live by default, or Agora), its on switch, hosts,
- * minutes, monthly ceiling and replay retention. Embedded Live needs no settings.
+ * Admin, Live (Super Admin): camera Live's provider (Cloudflare Stream Live by default, Agora, Zoom or Other), its on
+ * switch, hosts, minutes, monthly ceiling and replay retention; and Meetings (group video on Zoom) with their participant
+ * cap. Embedded Live needs no settings.
  */
+
+/** Where each provider's keys come from, for the "switch it on once…" line. */
+const KEYS_FOR: Record<CameraProvider, string> = {
+  cloudflare_stream: 'the Cloudflare Stream keys are',
+  agora: 'the Agora keys are',
+  zoom: 'the Zoom Video SDK keys are',
+  other: 'you’re ready (Other needs no keys)',
+};
+const PROVIDER_NOTE: Record<CameraProvider, string> = {
+  cloudflare_stream: 'Plays inside the page on WebRTC.',
+  agora: 'Plays inside the page with Agora’s player.',
+  zoom: 'Plays inside the page with Zoom’s Video SDK.',
+  other: 'Hosts paste any https link instead of using the camera. HLS streams and video files play inside the page; other sites get a “Join live” button, because the page never frames a site it doesn’t know.',
+};
 export function LivePanel() {
   const { viewer } = useViewer();
   const version = useSession((s) => s.storeVersion);
@@ -23,10 +38,10 @@ export function LivePanel() {
 function LiveSettingsForm({ usage }: { usage: LiveUsage }) {
   const { viewer } = useViewer();
   const headingId = useId();
-  const ids = { provider: useId(), on: useId(), hosts: useId(), ceiling: useId(), warn: useId(), keep: useId(), days: useId() };
+  const ids = { provider: useId(), on: useId(), hosts: useId(), ceiling: useId(), warn: useId(), keep: useId(), days: useId(), meetings: useId(), cap: useId(), meetingsHeading: useId() };
   const [s, setS] = useState(usage.settings);
   const [saved, setSaved] = useState(false);
-  const save = useAdminMutation(() => saveLiveSettings(viewer, { cameraProvider: s.cameraProvider, cameraOn: s.cameraOn, cameraHosts: s.cameraHosts, monthlyMinuteCeiling: s.monthlyMinuteCeiling, warnAtPercent: s.warnAtPercent, replayRetentionDays: s.replayRetentionDays }), () => setSaved(true));
+  const save = useAdminMutation(() => saveLiveSettings(viewer, { cameraProvider: s.cameraProvider, cameraOn: s.cameraOn, cameraHosts: s.cameraHosts, monthlyMinuteCeiling: s.monthlyMinuteCeiling, warnAtPercent: s.warnAtPercent, replayRetentionDays: s.replayRetentionDays, meetingsOn: s.meetingsOn, meetingParticipantCap: s.meetingParticipantCap }), () => setSaved(true));
   const put = <K extends keyof typeof s>(k: K, v: (typeof s)[K]) => { setSaved(false); setS((x) => ({ ...x, [k]: v })); };
   const pct = usage.settings.monthlyMinuteCeiling ? Math.min(100, Math.round((usage.minutesThisMonth / usage.settings.monthlyMinuteCeiling) * 100)) : 100;
   return (
@@ -40,7 +55,7 @@ function LiveSettingsForm({ usage }: { usage: LiveUsage }) {
       </div>
       <Notice>{usage.settings.cameraOn
         ? `Camera Live is on, using ${CAMERA_PROVIDER_LABELS[usage.settings.cameraProvider].replace(' (default)', '')}.`
-        : `Camera Live is off. Switch it on once the ${usage.settings.cameraProvider === 'agora' ? 'Agora' : 'Cloudflare Stream'} keys are saved in Admin, API keys (or set as server secrets); until then it says “Not connected yet”.`}</Notice>
+        : `Camera Live is off. Switch it on once ${KEYS_FOR[usage.settings.cameraProvider]}${usage.settings.cameraProvider === 'other' ? '' : ' saved in Admin, API keys (or set as server secrets); until then it says “Not connected yet”'}.`}</Notice>
       <Card className="flex flex-col gap-2 p-5">
         <p className="text-xs uppercase tracking-wider text-muted">Camera minutes this month</p>
         <p className="font-display text-3xl tabular-nums">{usage.minutesThisMonth.toLocaleString()} <span className="text-base text-muted">of {usage.settings.monthlyMinuteCeiling.toLocaleString()}</span></p>
@@ -52,9 +67,9 @@ function LiveSettingsForm({ usage }: { usage: LiveUsage }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <label htmlFor={ids.provider} className={labelClass}>Camera provider
             <select id={ids.provider} className={inputClass} value={s.cameraProvider} onChange={(e) => put('cameraProvider', e.target.value as CameraProvider)}>
-              {(Object.keys(CAMERA_PROVIDER_LABELS) as CameraProvider[]).map((k) => <option key={k} value={k}>{CAMERA_PROVIDER_LABELS[k]}</option>)}
+              {CAMERA_PROVIDERS.map((k) => <option key={k} value={k}>{CAMERA_PROVIDER_LABELS[k]}</option>)}
             </select>
-            <span className="font-normal normal-case tracking-normal">Sessions already live keep the provider they started on. Replays go to Cloudflare Stream either way.</span>
+            <span className="font-normal normal-case tracking-normal">{PROVIDER_NOTE[s.cameraProvider]} Sessions already live keep the provider they started on.{s.cameraProvider === 'other' ? '' : ' Replays go to Cloudflare Stream.'}</span>
           </label>
           <label htmlFor={ids.on} className="flex items-center gap-2 self-center text-sm">
             <input id={ids.on} type="checkbox" checked={s.cameraOn} onChange={(e) => put('cameraOn', e.target.checked)} /> Camera Live is on
@@ -74,6 +89,20 @@ function LiveSettingsForm({ usage }: { usage: LiveUsage }) {
           <label className="flex items-center gap-2 text-sm"><input type="radio" name={ids.keep} checked={s.replayRetentionDays === null} onChange={() => put('replayRetentionDays', null)} /> Keep every replay (nothing is deleted on its own)</label>
           <label className="flex items-center gap-2 text-sm"><input type="radio" name={ids.keep} checked={s.replayRetentionDays !== null} onChange={() => put('replayRetentionDays', 365)} /> Delete replays after a number of days</label>
           {s.replayRetentionDays !== null && <label htmlFor={ids.days} className={labelClass}>Days to keep<input id={ids.days} type="number" min={7} max={3650} className={inputClass} value={s.replayRetentionDays} onChange={(e) => put('replayRetentionDays', Number(e.target.value))} /></label>}
+        </fieldset>
+        <fieldset aria-labelledby={ids.meetingsHeading} className="flex flex-col gap-3 border-t border-line pt-4">
+          <legend className="sr-only">Meetings</legend>
+          <h3 id={ids.meetingsHeading} className="font-display text-xl">Meetings</h3>
+          <p className="text-sm text-muted">Group video in a Space: several members on camera at once, inside the page. Hosts are the people who can go live in that Space; members who can see the Space and have Live’s tier can join. Meetings run on Zoom’s Video SDK and need its keys in Admin, API keys.</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label htmlFor={ids.meetings} className="flex items-center gap-2 self-center text-sm">
+              <input id={ids.meetings} type="checkbox" checked={s.meetingsOn} onChange={(e) => put('meetingsOn', e.target.checked)} /> Meetings are on
+            </label>
+            <label htmlFor={ids.cap} className={labelClass}>Most people in one meeting
+              <input id={ids.cap} type="number" min={MEETING_CAP.min} max={MEETING_CAP.max} className={inputClass} value={s.meetingParticipantCap} onChange={(e) => put('meetingParticipantCap', Number(e.target.value))} />
+              <span className="font-normal normal-case tracking-normal">From 2 to 200. Zoom bills each person’s minutes.</span>
+            </label>
+          </div>
         </fieldset>
         <Errors errors={save.errors} />
         <div className="flex items-center gap-3"><Button type="submit" disabled={save.pending}>Save Live settings</Button><p role="status" className="text-sm text-muted">{saved ? 'Saved.' : ''}</p></div>

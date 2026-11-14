@@ -1,11 +1,12 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { useId, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import {
-  endSession, getSession, LIVE_IS_DEMO, LIVE_LIMITS, liveAccess, listLiveMessages, moderateLiveMessage, postLiveMessage,
+  cameraAdapter, endSession, getSession, hlsPlay, LIVE_IS_DEMO, LIVE_LIMITS, liveAccess, listLiveMessages, moderateLiveMessage, postLiveMessage, zoomMeetingEmbed,
   type LiveMessage, type LiveSession,
 } from '@/core/live';
+import { loadHls, loadZoomMeeting } from '@/core/live/sdkLoaders';
 import { liveEmbedFromUrl } from '@/core/richtext';
 import { timeAgo } from '@/core/format';
 import { canModerate } from '@/core/permissions';
@@ -73,19 +74,78 @@ function Stage({ session, isHost }: { session: LiveSession; isHost: boolean }) {
   if (session.kind === 'camera') return <CameraStage session={session} isHost={isHost} />;
   const url = session.status === 'live' ? session.url : session.replayUrl;
   if (!url) return <Card className="p-6 text-sm text-muted">This session has ended{session.resourceId ? '. Its replay is in the Space’s library.' : '.'}</Card>;
+  if (session.provider === 'hls' || session.provider === 'video') return <LinkVideo url={url} hls={session.provider === 'hls'} title={session.title} />;
   const info = liveEmbedFromUrl(url);
-  if (info?.player === 'join') {
-    return (
-      <Card className="flex flex-col items-start gap-3 p-6">
-        <h2 className="font-display text-2xl">This session is on {info.site}</h2>
-        <p className="text-sm text-muted">Only people who can see this Space get this link. Please don’t share it outside the Collective.</p>
-        {session.status === 'live'
-          ? <a href={info.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-tungsten px-5 py-3 text-sm font-semibold text-ink hover:brightness-110">Join live<span className="sr-only"> on {info.site} (opens in a new tab)</span></a>
-          : <p className="text-sm">The meeting has ended.</p>}
-      </Card>
-    );
-  }
-  return <MediaEmbed info={info} className="my-0" />;
+  if (info && info.player !== 'join') return <MediaEmbed info={info} className="my-0" />;
+  const site = info?.site ?? hostOf(url);
+  return (
+    <Card className="flex flex-col items-start gap-3 p-6">
+      <h2 className="font-display text-2xl">This session is on {site}</h2>
+      <p className="text-sm text-muted">{joinReason(session.provider, site)}</p>
+      <p className="text-sm text-muted">Only people who can see this Space get this link. Please don’t share it outside the Collective.</p>
+      {session.status === 'live'
+        ? <a href={info?.href ?? url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-tungsten px-5 py-3 text-sm font-semibold text-ink hover:brightness-110">Join live<span className="sr-only"> on {site} (opens in a new tab)</span></a>
+        : <p className="text-sm">The meeting has ended.</p>}
+      {session.status === 'live' && session.provider === 'zoom' && loadZoomMeeting && <ZoomMeetingInPage session={session} />}
+    </Card>
+  );
+}
+
+const hostOf = (url: string) => { try { return new URL(url).hostname; } catch { return 'another site'; } };
+
+/** Why a link opens in a new tab instead of playing here. */
+function joinReason(provider: string | null, site: string): string {
+  if (provider === 'zoom') return 'Zoom meetings open in Zoom for now. Zoom’s in-page meeting player needs an older version of the toolkit this site is built on.';
+  if (provider === 'other') return `It opens on ${site}, in a new tab. This site only plays links it knows inside the page: a framed page from an unknown site could pass itself off as the Collective or ask for your details.`;
+  return `${site} doesn’t let its meetings be shown inside other sites, so it opens in a new tab.`;
+}
+
+/** An HLS stream (.m3u8) or a video file, from an "Other" link: plays here, in the browser's own player. */
+function LinkVideo({ url, hls, title }: { url: string; hls: boolean; title: string }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const [note, setNote] = useState<string | null>(null);
+  useEffect(() => {
+    if (!hls || !video.current) return;
+    let alive = true;
+    let stop: (() => Promise<void>) | null = null;
+    hlsPlay(video.current, url, loadHls).then((p) => { if (alive) stop = p.stop; else void p.stop(); }, (e: unknown) => { if (alive) setNote(e instanceof Error ? e.message : 'This stream can’t be played here.'); });
+    return () => { alive = false; void stop?.(); };
+  }, [hls, url]);
+  return (
+    <div className="flex flex-col gap-2">
+      <video ref={video} className="aspect-video w-full bg-black" controls playsInline autoPlay={hls} src={hls ? undefined : url} aria-label={`Live: ${title}`} />
+      {note && <Notice>{note}</Notice>}
+    </div>
+  );
+}
+
+/** Zoom's meeting player in the page, attendee only. Only shown once its SDK can load (it can't yet: see sdkLoaders.ts). */
+function ZoomMeetingInPage({ session }: { session: LiveSession }) {
+  const adapter = useMemo(() => cameraAdapter(), []);
+  const { viewer } = useViewer();
+  const root = useRef<HTMLDivElement>(null);
+  const [on, setOn] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  useEffect(() => {
+    if (!on || !loadZoomMeeting) return;
+    let alive = true;
+    let stop: (() => Promise<void>) | null = null;
+    const load = loadZoomMeeting;
+    void adapter.join(session.id).then(async (r) => {
+      if (!alive) return;
+      if (!r.ok || r.credentials?.kind !== 'zoom-meeting' || !root.current) { setNote(r.ok ? 'This meeting can’t be shown here.' : r.error); return; }
+      try { const p = await zoomMeetingEmbed(r.credentials, root.current, viewer.member?.displayName ?? 'Member', await load()); if (alive) stop = p.stop; else void p.stop(); }
+      catch (e) { if (alive) setNote(e instanceof Error ? e.message : 'This meeting can’t be shown here.'); }
+    });
+    return () => { alive = false; void stop?.(); };
+  }, [on, adapter, session.id, viewer.member?.displayName]);
+  return (
+    <div className="w-full">
+      {!on && <Button type="button" variant="secondary" onClick={() => setOn(true)}>Watch here</Button>}
+      <div ref={root} className={on ? 'mt-3 min-h-80 w-full' : 'hidden'} />
+      {note && <Notice>{note}</Notice>}
+    </div>
+  );
 }
 
 function Conversation({ session, canModerateHere }: { session: LiveSession; canModerateHere: boolean }) {
