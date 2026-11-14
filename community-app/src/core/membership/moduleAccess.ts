@@ -43,6 +43,15 @@ export const ACTION_TIERS: Partial<Record<TieredModuleId, { action: string; tier
   talent: [{ action: 'An Actors & Crew listing', tier: 'talent' }, { action: 'Searching Actors & Crew', tier: 'filmmaker' }],
 };
 
+/**
+ * "Admins only" (Joey, 2026-11-14, for Live): no tier unlocks it, so only the Super Admin uses it. Stored as a pick of no
+ * tiers, which the database already reads that way (private.module_access_for gives the Super Admin full use).
+ */
+export const isAdminsOnly = (rule: AccessRule): boolean => rule.kind === 'pick' && rule.tiers.length === 0;
+export const adminsOnly = (below: AccessRule['below']): AccessRule => ({ kind: 'pick', tiers: [], below });
+/** Modules that offer "Admins only". */
+export const ADMINS_ONLY_MODULES: readonly TieredModuleId[] = ['live'];
+
 export function isTieredModule(id: string): id is TieredModuleId {
   return (TIERED_MODULES as readonly string[]).includes(id);
 }
@@ -61,7 +70,7 @@ export function unlockingTier(rule: AccessRule): Tier | undefined {
 export function describeRule(rule: AccessRule): string {
   const name = (id: TierId) => TIERS.find((t) => t.id === id)!.name;
   if (rule.kind === 'min') return rule.tier === 'community' ? 'Everyone' : `${name(rule.tier)} and up`;
-  if (!rule.tiers.length) return 'Nobody (super-admin only)';
+  if (!rule.tiers.length) return 'Admins only';
   return rule.tiers.map(name).join(', ');
 }
 

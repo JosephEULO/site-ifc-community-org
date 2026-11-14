@@ -375,6 +375,13 @@ describe('tier rules in the database', () => {
     expect(await db.rows('select 1 from public.events')).toHaveLength(1);
     await db.as(joseph.id);
     expect((await db.rows<{ access: string }>('select access from public.my_module_access()')).every((r) => r.access === 'full')).toBe(true);
+    // "Admins only" for Live (Joey, 2026-11-14) is a pick of no tiers: even the top tier is locked out; the Super Admin isn't.
+    await db.asOwner();
+    await db.query(`update public.module_access set rule = '{"kind":"pick","tiers":[],"below":"locked"}' where module_id = 'live'`);
+    await db.as(rosa.id);
+    expect((await db.rows<{ module_id: string; access: string }>('select * from public.my_module_access()')).find((r) => r.module_id === 'live')?.access).toBe('locked');
+    await db.as(joseph.id);
+    expect((await db.rows<{ module_id: string; access: string }>('select * from public.my_module_access()')).find((r) => r.module_id === 'live')?.access).toBe('full');
   }));
 
   it('a Space can need a tier to join, set only by the Super Admin; moderators can still add anyone; never on the Lounge or Lab', () => withDb(async (db) => {

@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { getAdminSettings, getModuleAccessRule, setCommunityModule, setModuleAccess, setSpaceModule } from '@/core/api';
-import { ACTION_TIERS, describeRule, isTieredModule, type AccessRule, type TieredModuleId } from '@/core/membership/moduleAccess';
+import { ACTION_TIERS, ADMINS_ONLY_MODULES, adminsOnly, describeRule, isAdminsOnly, isTieredModule, type AccessRule, type TieredModuleId } from '@/core/membership/moduleAccess';
 import { TIERS } from '@/core/membership/tiers';
 import type { CommunityModuleId, SpaceModuleId } from '@/core/api/adminStore';
 import { useSession } from '@/core/auth/session';
@@ -80,31 +80,33 @@ function AccessControl({ id, label }: { id: TieredModuleId; label: string }) {
   const [rule, setRule] = useState<AccessRule>(saved);
   const save = useAdminMutation((next: AccessRule) => setModuleAccess(viewer, id, next));
   const changed = JSON.stringify(rule) !== JSON.stringify(saved);
-  const selectValue = rule.kind === 'min' ? rule.tier : 'pick';
+  const offersAdminsOnly = ADMINS_ONLY_MODULES.includes(id);
+  const selectValue = rule.kind === 'min' ? rule.tier : offersAdminsOnly && isAdminsOnly(rule) ? 'admins' : 'pick';
   const pickId = `access-${id}`;
   return (
     <fieldset className="basis-full border border-line bg-surface-2 p-3">
       <legend className="px-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Who can use {label}</legend>
       <div className="flex flex-wrap items-end gap-4">
         <label className="flex flex-col gap-1 text-xs text-muted" htmlFor={pickId}>Tiers
-          <select id={pickId} value={selectValue} onChange={(e) => setRule(e.target.value === 'pick'
-            ? { kind: 'pick', tiers: rule.kind === 'pick' ? rule.tiers : TIERS.slice(TIERS.findIndex((t) => t.id === (rule.kind === 'min' ? rule.tier : 'community'))).map((t) => t.id), below: rule.below }
+          <select id={pickId} value={selectValue} onChange={(e) => setRule(e.target.value === 'admins' ? adminsOnly(rule.below) : e.target.value === 'pick'
+            ? { kind: 'pick', tiers: rule.kind === 'pick' && rule.tiers.length ? rule.tiers : TIERS.slice(TIERS.findIndex((t) => t.id === (rule.kind === 'min' ? rule.tier : 'community'))).map((t) => t.id), below: rule.below }
             : { kind: 'min', tier: e.target.value as AccessRule extends { tier: infer T } ? T : never, below: rule.below })}
             className="border border-line bg-surface px-2.5 py-2 text-sm text-text focus:border-tungsten focus:outline-none">
             {TIERS.map((t) => <option key={t.id} value={t.id}>{t.id === 'community' ? 'Everyone (free and up)' : `${t.name} and up`}</option>)}
             <option value="pick">Pick tiers…</option>
+            {offersAdminsOnly && <option value="admins">Admins only</option>}
           </select>
         </label>
         <label className="flex flex-col gap-1 text-xs text-muted">Everyone else
           <select value={rule.below} onChange={(e) => setRule({ ...rule, below: e.target.value as 'locked' | 'view' })}
             className="border border-line bg-surface px-2.5 py-2 text-sm text-text focus:border-tungsten focus:outline-none">
-            <option value="locked">Sees it locked, with an upgrade prompt</option>
+            <option value="locked">{selectValue === 'admins' ? 'Sees it locked' : 'Sees it locked, with an upgrade prompt'}</option>
             <option value="view">Can look, but not take part</option>
           </select>
         </label>
         <button type="button" disabled={!changed || save.pending} onClick={() => save.run(rule)} className="label-caps px-3 py-2 text-tungsten enabled:hover:underline disabled:text-muted">{save.pending ? 'Saving…' : 'Save'}<span className="sr-only"> who can use {label}</span></button>
       </div>
-      {rule.kind === 'pick' && (
+      {rule.kind === 'pick' && selectValue !== 'admins' && (
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2" role="group" aria-label={`Tiers that can use ${label}`}>
           {TIERS.map((t) => (
             <label key={t.id} className="flex items-center gap-2 text-sm">

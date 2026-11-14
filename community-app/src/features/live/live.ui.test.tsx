@@ -7,6 +7,8 @@ import { routes } from '@/app/router';
 import { useSession } from '@/core/auth/session';
 import { resetDemoLive } from '@/core/live';
 import { resetDemoGuide } from '@/core/guide';
+import { buildViewer, setModuleAccess } from '@/core/api/mockApi';
+import { adminsOnly, DEFAULT_ACCESS } from '@/core/membership/moduleAccess';
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 
@@ -47,6 +49,29 @@ describe('Live', () => {
       await waitFor(() => expect(screen.getByRole('button', { name: button })).toBeEnabled(), W);
       await user.click(screen.getByRole('button', { name: button }));
       await waitFor(() => expect(screen.getByLabelText(label)).toHaveValue(''), W);
+    }
+  });
+
+  it('“Admins only” (Joey, 2026-11-14): Admin, Modules offers it for Live; members then see it locked with no upgrade prompt', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    renderAt('/admin?tab=modules', 'admin');
+    const pick = await screen.findByLabelText('Tiers', { selector: '#access-live' }, W);
+    await user.selectOptions(pick, 'admins');
+    expect(within(pick.closest('fieldset')!).queryByRole('group', { name: /Tiers that can use/ })).not.toBeInTheDocument();
+    await user.click(within(pick.closest('fieldset')!).getByRole('button', { name: /Save/ }));
+    expect(await within(pick.closest('fieldset')!).findByText(/Now: Admins only/, undefined, W)).toBeInTheDocument();
+    // Other modules don't offer it.
+    expect(within(screen.getByLabelText('Tiers', { selector: '#access-events' })).queryByRole('option', { name: 'Admins only' })).not.toBeInTheDocument();
+  });
+
+  it('with Live set to admins only, a member who had Live’s tier sees it locked, and the Super Admin still uses it', async () => {
+    await setModuleAccess(buildViewer('m-joseph'), 'live', adminsOnly('locked'));
+    try {
+      renderAt('/live/live-lounge', 'member');
+      expect(await screen.findByRole('heading', { level: 1, name: 'Live is for admins only right now' }, W)).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Upgrade' })).not.toBeInTheDocument();
+    } finally {
+      await setModuleAccess(buildViewer('m-joseph'), 'live', DEFAULT_ACCESS.live);
     }
   });
 

@@ -1,7 +1,7 @@
 import { getModuleAccessRule, isModuleOn, moduleAccess } from '@/core/api';
 import type { CommunityModuleId } from '@/core/api/adminStore';
 import { useViewer } from '@/core/auth/useViewer';
-import { isTieredModule, unlockingTier } from '@/core/membership/moduleAccess';
+import { isAdminsOnly, isTieredModule, unlockingTier } from '@/core/membership/moduleAccess';
 import { canAccessAdmin } from '@/core/permissions';
 import { ButtonLink, EmptyState, Icon } from '@/design-system';
 
@@ -26,7 +26,18 @@ export function ModuleGate({ id, label, children }: { id: CommunityModuleId; lab
   }
   const access = moduleAccess(viewer, id);
   if (access === 'full' || !isTieredModule(id)) return <>{children}</>;
-  const tier = unlockingTier(getModuleAccessRule(id));
+  const rule = getModuleAccessRule(id);
+  // Admins only: no tier unlocks it, so there's nothing to upgrade to.
+  if (isAdminsOnly(rule)) {
+    if (access === 'locked') return <EmptyState page title={`${label} is for admins only right now`} action={<ButtonLink to="/" variant="secondary">Back to Home</ButtonLink>}>Check back soon.</EmptyState>;
+    return (
+      <>
+        <div role="note" className="mb-6 flex items-center gap-2 border border-tungsten/40 bg-tungsten-soft px-4 py-3 text-sm"><Icon name="lock" className="size-4 text-tungsten" />You can look around. {label} is for admins only right now.</div>
+        {children}
+      </>
+    );
+  }
+  const tier = unlockingTier(rule);
   const tierName = tier?.name ?? 'a higher tier';
   const upgrade = viewer.member
     ? <ButtonLink to="/settings#membership" variant="secondary">Upgrade</ButtonLink>
