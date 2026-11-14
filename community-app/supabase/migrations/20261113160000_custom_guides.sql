@@ -656,7 +656,10 @@ begin
       order by d.created_at desc limit 12) d), '[]'::jsonb) end,
     'guideName', gp.display_name, 'guideHandle', gp.handle::text,
     'instructions', g.instructions, 'tonePreset', g.tone_preset, 'personality', g.personality,
-    'provider', g.provider, 'model', g.model, 'siteUrl', s.site_url);
+    'provider', g.provider,
+    'model', case when g.provider is not null then coalesce(g.model, (select case g.provider when 'openai' then a.openai_model when 'gemini' then a.gemini_model
+      else a.anthropic_model end from public.ai_settings a)) end,
+    'siteUrl', s.site_url);
 end $$;
 
 create or replace function public.guide_claim_jobs(max_jobs int default 5) returns jsonb
