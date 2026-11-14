@@ -1,0 +1,141 @@
+/**
+ * The media Worker (Cloudflare): the R2 half of the app's media module. The app uses it when its media switch
+ * is set to r2 (VITE_MEDIA_BACKEND=r2); with the switch on supabase, nothing calls it.
+ *
+ *   POST /upload            an image, with the member's sign-in and the incoming path (X-Upload-Path). Checks
+ *                           sign-in and permission (public.can_upload_media), makes the WebP sizes, stores
+ *                           them and the original, answers like the optimise-image Edge Function did.
+ *   POST /sign              { bucket, path, ttl?, download? }: a time-limited link to a private file, when
+ *                           public.can_read_media says the caller may see it.
+ *   GET  /pictures/{path}   banners and pictures (public), cached for a year (every file name is new).
+ *   GET  /files/{bucket}/{path}?exp&sig[&dl]   a private file, for whoever holds a valid link.
+ *
+ * Every file is kept in one R2 bucket per environment, under the app's bucket names as folders
+ * (pictures/…, post-images/…, portfolio/…, originals/…, resources/…), so paths match Supabase Storage's.
+ *
+ * Files uploaded before the switch move across by themselves: the first time one is asked for and isn't in
+ * R2 yet, the Worker copies it from Supabase Storage (public pictures directly, private files with the
+ * asker's own sign-in, so Supabase's rules still decide), stores it in R2 and carries on.
+ */
+import { MediaError, type MediaBucket } from '../../../supabase/functions/_shared/media';
+import type { Env } from './env';
+import { bearer, corsHeaders, json } from './http';
+import { optimiseOnCloudflare, type MakeWebp } from './optimise';
+import { signFile, verifyFile } from './signing';
+import { askDatabase, fetchFromSupabaseStorage, userIdFor } from './supabase';
+
+const MAX_BODY = 10 * 1024 * 1024;
+const PRIVATE_BUCKETS = ['post-images', 'portfolio', 'originals', 'resources'] as const;
+type PrivateBucket = (typeof PRIVATE_BUCKETS)[number];
+const SAFE_PATH = /^[A-Za-z0-9][A-Za-z0-9/_.-]{0,299}$/;
+
+const isSafePath = (p: string) => SAFE_PATH.test(p) && !p.includes('..') && !p.includes('//');
+
+export interface Deps { fetch: typeof fetch; now: () => number; cache?: { match(r: Request): Promise<Response | undefined>; put(r: Request, res: Response): Promise<void> } }
+
+function makeWebpWith(env: Env): MakeWebp {
+  return async (bytes, width, height, quality) => {
+    const result = await env.IMAGES.input(new Blob([bytes as Uint8Array<ArrayBuffer>]).stream())
+      .transform({ width, height, fit: 'scale-down' })
+      .output({ format: 'image/webp', quality, anim: false });
+    return new Uint8Array(await result.response().arrayBuffer());
+  };
+}
+
+async function upload(req: Request, env: Env, deps: Deps, cors: Record<string, string>): Promise<Response> {
+  const token = bearer(req);
+  const userId = await userIdFor(env, token, deps.fetch);
+  if (!userId) return json({ error: 'Sign in to upload.' }, 401, cors);
+  const path = req.headers.get('X-Upload-Path') ?? '';
+  if (Number(req.headers.get('Content-Length') ?? 0) > MAX_BODY) return json({ error: 'Images can be up to 10 MB. Try exporting a smaller one.' }, 413, cors);
+  if (!(await askDatabase(env, token, 'can_upload_media', { path }, deps.fetch))) return json({ error: 'You can’t upload that here.' }, 403, cors);
+  const bytes = new Uint8Array(await req.arrayBuffer());
+  try {
+    const done = await optimiseOnCloudflare(path, bytes, userId, makeWebpWith(env), async (bucket, key, body, contentType) => {
+      await env.MEDIA.put(`${bucket}/${key}`, body, { httpMetadata: { contentType } });
+    });
+    return json(done, 200, cors);
+  } catch (e) {
+    if (e instanceof MediaError) return json({ error: e.message }, e.status, cors);
+    return json({ error: 'The image couldn’t be processed. Try again.' }, 500, cors);
+  }
+}
+
+async function sign(req: Request, env: Env, deps: Deps, cors: Record<string, string>): Promise<Response> {
+  let body: { bucket?: unknown; path?: unknown; ttl?: unknown; download?: unknown };
+  try { body = await req.json(); } catch { return json({ error: 'Send JSON.' }, 400, cors); }
+  const bucket = String(body.bucket ?? '');
+  const path = String(body.path ?? '');
+  if (!(PRIVATE_BUCKETS as readonly string[]).includes(bucket) || !isSafePath(path)) return json({ error: 'That file can’t be shown.' }, 400, cors);
+  const token = bearer(req);
+  if (!(await askDatabase(env, token, 'can_read_media', { bucket, path }, deps.fetch))) return json({ error: 'That file can’t be shown.' }, 403, cors);
+  if (!(await ensureInR2(env, deps, bucket, path, token))) return json({ error: 'That file can’t be found.' }, 404, cors);
+  const ttl = Math.min(Math.max(Math.round(Number(body.ttl) || 3600), 60), 3600);
+  const exp = Math.floor(deps.now() / 1000) + ttl;
+  const dl = typeof body.download === 'string' ? body.download.replace(/[^\w .()-]/g, '_').slice(0, 120) : '';
+  const q = await signFile(env.MEDIA_SIGNING_KEY, bucket, path, exp, dl);
+  const url = `${new URL(req.url).origin}/files/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}?${q}`;
+  return json({ url, expiresAt: exp * 1000 }, 200, cors);
+}
+
+function fileResponse(obj: { body: ReadableStream; httpEtag: string; httpMetadata?: { contentType?: string } }, cacheControl: string, extra: Record<string, string> = {}): Response {
+  return new Response(obj.body, {
+    headers: { 'Content-Type': obj.httpMetadata?.contentType ?? 'application/octet-stream', 'Cache-Control': cacheControl, ETag: obj.httpEtag, 'X-Content-Type-Options': 'nosniff', ...extra },
+  });
+}
+
+/** Makes sure the file is in R2, copying it from Supabase Storage when it was uploaded before the switch. */
+async function ensureInR2(env: Env, deps: Deps, bucket: string, path: string, token: string | null): Promise<boolean> {
+  if (await env.MEDIA.head(`${bucket}/${path}`)) return true;
+  const old = await fetchFromSupabaseStorage(env, token, bucket, path, deps.fetch);
+  if (!old) return false;
+  await env.MEDIA.put(`${bucket}/${path}`, old.bytes, { httpMetadata: { contentType: old.contentType } });
+  return true;
+}
+
+async function picture(req: Request, env: Env, deps: Deps, path: string): Promise<Response> {
+  if (!isSafePath(path)) return new Response('Not found', { status: 404 });
+  const cached = await deps.cache?.match(req);
+  if (cached) return cached;
+  let obj = await env.MEDIA.get(`pictures/${path}`);
+  if (!obj && (await ensureInR2(env, deps, 'pictures', path, null))) obj = await env.MEDIA.get(`pictures/${path}`);
+  if (!obj) return new Response('Not found', { status: 404 });
+  const res = fileResponse(obj, 'public, max-age=31536000, immutable');
+  if (deps.cache) await deps.cache.put(req, res.clone());
+  return res;
+}
+
+async function privateFile(env: Env, deps: Deps, bucket: string, path: string, q: URLSearchParams): Promise<Response> {
+  if (!(PRIVATE_BUCKETS as readonly string[]).includes(bucket) || !isSafePath(path)) return new Response('Not found', { status: 404 });
+  if (!(await verifyFile(env.MEDIA_SIGNING_KEY, bucket as PrivateBucket, path, q, Math.floor(deps.now() / 1000)))) return new Response('This link has run out. Reload the page.', { status: 403 });
+  const obj = await env.MEDIA.get(`${bucket}/${path}`);
+  if (!obj) return new Response('Not found', { status: 404 });
+  const dl = q.get('dl');
+  return fileResponse(obj, 'private, max-age=300', dl ? { 'Content-Disposition': `attachment; filename="${dl.replace(/"/g, '')}"` } : {});
+}
+
+export async function handle(req: Request, env: Env, deps: Deps): Promise<Response> {
+  const url = new URL(req.url);
+  const cors = corsHeaders(req.headers.get('Origin'), env.APP_ORIGINS);
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+  const decoded = (p: string) => { try { return p.split('/').map(decodeURIComponent).join('/'); } catch { return ''; } };
+  if (req.method === 'POST' && url.pathname === '/upload') return upload(req, env, deps, cors);
+  if (req.method === 'POST' && url.pathname === '/sign') return sign(req, env, deps, cors);
+  if (req.method === 'GET' && url.pathname.startsWith('/pictures/')) return picture(req, env, deps, decoded(url.pathname.slice('/pictures/'.length)));
+  if (req.method === 'GET' && url.pathname.startsWith('/files/')) {
+    const rest = url.pathname.slice('/files/'.length);
+    const slash = rest.indexOf('/');
+    return privateFile(env, deps, rest.slice(0, slash), decoded(rest.slice(slash + 1)), url.searchParams);
+  }
+  if (req.method === 'GET' && url.pathname === '/') return json({ ok: true, service: 'ifc-media' }, 200, cors);
+  return json({ error: 'Not found' }, 404, cors);
+}
+
+export default {
+  fetch(req: Request, env: Env): Promise<Response> {
+    const cache = (globalThis as unknown as { caches?: { default: Deps['cache'] } }).caches?.default;
+    return handle(req, env, { fetch: (...a) => fetch(...a), now: Date.now, cache });
+  },
+};
+
+export type { MediaBucket };

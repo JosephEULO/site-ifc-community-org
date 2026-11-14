@@ -7,7 +7,8 @@ import type { PostgrestError } from '@supabase/supabase-js';
 import type { WriteResult } from '../profile/schema';
 import type { Member, Post, Viewer } from '../types';
 import { supabase } from '../api/supabaseClient';
-import { pictureSrc, toMember } from '../api/supabaseApi';
+import { mediaSession, pictureSrc, toMember } from '../api/supabaseApi';
+import { mediaConfig, signWithWorker } from '../media/provider';
 import type * as Mock from './mockCommunity';
 import { discussionProblems, listingProblems, pollProblems, tagsIn } from './mockCommunity';
 import type {
@@ -281,6 +282,10 @@ export const addResourceVersion: typeof Mock.addResourceVersion = async (_claime
 export const resourceDownload: typeof Mock.resourceDownload = async (_claimed, _resourceId, version) => {
   if (version.linkUrl) return version.linkUrl;
   if (!version.filePath) return null;
+  const cfg = mediaConfig();
+  if (cfg.backend === 'r2') {
+    try { return (await signWithWorker(cfg, (await mediaSession())?.token ?? null, 'resources', version.filePath, 300, version.fileName)).url; } catch { return null; }
+  }
   const { data } = await db().storage.from('resources').createSignedUrl(version.filePath, 300, { download: version.fileName });
   return data?.signedUrl ?? null;
 };

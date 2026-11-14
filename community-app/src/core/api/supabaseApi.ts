@@ -23,7 +23,9 @@ import { canParticipateInSpace } from '../permissions';
 import { inviteProblems, reportProblems } from '../moderation/reports';
 import { checkAbout, HAS_PICTURE_OVER_BANNER, type PageOwner } from '../about';
 import { embedFromUrl, SUPPORTED_EMBED_SITES } from '../richtext';
-import { createMockUploadAdapter, kindOf, picturePathFromUrl, publicPictureUrl, type UploadAdapter, type UploadTarget } from '../media/upload';
+import { createMockUploadAdapter, kindOf, type UploadAdapter, type UploadTarget } from '../media/upload';
+import { mediaConfig, pictureUrl, picturePath, signWithWorker } from '../media/provider';
+import { createR2UploadAdapter } from '../media/r2Upload';
 import { SignedUrlCache } from '../media/signedUrls';
 import { createCloudflareStreamAdapter, streamUploadAdapter, type FunctionsClient, type StreamAdapter } from '../media/stream';
 import { createSupabaseUploadAdapter, type StorageClient } from '../media/supabaseUpload';
@@ -87,7 +89,7 @@ const supabaseUrl = () => (import.meta.env.VITE_SUPABASE_URL as string | undefin
 /** A stored picture: an outside https address, or a path in the public pictures bucket (milestone 4). */
 export function pictureSrc(pic: PictureJson | null | undefined): string | undefined {
   if (pic?.url) return pic.url;
-  return pic?.path && supabaseUrl() ? publicPictureUrl(supabaseUrl(), pic.path) : undefined;
+  return pic?.path ? pictureUrl(mediaConfig(), pic.path) || undefined : undefined;
 }
 
 function still(pic: PictureJson | null, alt: string, from = '#2a2118', to = '#0b0b0d'): MockStill {
@@ -503,7 +505,7 @@ const toProgress = (r: OnboardingRow): OnboardingProgress => onboardingProgress(
 export function toPictureJson(p: PictureInput) {
   const frame = { focusX: Math.round(p.focusX), focusY: Math.round(p.focusY), zoom: Math.round(p.zoom * 100) / 100 };
   // Our own public pictures are kept by path, so they follow the project if its address ever changes.
-  const own = supabaseUrl() ? picturePathFromUrl(supabaseUrl(), p.src) : null;
+  const own = picturePath(mediaConfig(), p.src);
   if (own) return { path: own, ...frame };
   return p.src.startsWith('https://') ? { url: p.src, ...frame } : { path: p.src, ...frame };
 }
@@ -880,14 +882,24 @@ export const setMemberShowAvatar: typeof Mock.setMemberShowAvatar = async (_clai
 };
 
 // Media (milestone 4) ------------------------------------------------------------------------------
-// Images go to Supabase Storage: the private incoming bucket, then the optimise-image Edge Function
+// Where images live is the media module's switch (../media/provider.ts): Cloudflare R2 through the media Worker
+// when VITE_MEDIA_BACKEND=r2, otherwise Supabase Storage. On Supabase: the private incoming bucket, then the optimise-image Edge Function
 // (supabase/functions). Private images are read through signed links that are renewed before they run
 // out. The Super Admin's videos stay on the Cloudflare Stream mock until Stream is connected
 // (VITE_STREAM=cloudflare switches to the stream-video Edge Function).
 
+/** The signed-in member's id and current sign-in token, for the media Worker (VITE_MEDIA_BACKEND=r2). */
+export async function mediaSession(): Promise<{ userId: string; token: string } | null> {
+  const { data } = await supabase().auth.getSession();
+  const s = data.session;
+  return s?.access_token && s.user?.id ? { userId: s.user.id, token: s.access_token } : null;
+}
+
 let signedUrls: SignedUrlCache | null = null;
 export const getSignedUrlCache: typeof Mock.getSignedUrlCache = () => {
   signedUrls ??= new SignedUrlCache(async (bucket, path, ttl) => {
+    const cfg = mediaConfig();
+    if (cfg.backend === 'r2') return signWithWorker(cfg, (await mediaSession())?.token ?? null, bucket, path, ttl);
     const { data, error } = await supabase().storage.from(bucket).createSignedUrl(path, ttl);
     if (error || !data?.signedUrl) throw new Error('That picture can’t be shown.');
     return { url: data.signedUrl, expiresAt: Date.now() + ttl * 1000 };
@@ -905,7 +917,10 @@ export const getStreamAdapter: typeof Mock.getStreamAdapter = () => {
 const localCaptions = createMockUploadAdapter({ tickMs: 20, steps: 4 });
 
 export const uploadAdapterFor: typeof Mock.uploadAdapterFor = (target: UploadTarget): UploadAdapter => {
-  const images = createSupabaseUploadAdapter({ client: supabase() as unknown as StorageClient, target, supabaseUrl: supabaseUrl(), signed: getSignedUrlCache() });
+  const cfg = mediaConfig();
+  const images = cfg.backend === 'r2'
+    ? createR2UploadAdapter({ cfg, target, session: mediaSession, signed: getSignedUrlCache() })
+    : createSupabaseUploadAdapter({ client: supabase() as unknown as StorageClient, target, supabaseUrl: supabaseUrl(), signed: getSignedUrlCache() });
   if (target.purpose === 'picture') return images;
   const videos = streamUploadAdapter(getStreamAdapter());
   return {

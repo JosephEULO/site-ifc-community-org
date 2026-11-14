@@ -24,6 +24,11 @@ export default defineConfig(({ mode }) => ({
         extends: true,
         test: { name: 'edge-functions', include: ['supabase/functions/**/*.test.ts'], environment: 'node' },
       },
+      {
+        // The Cloudflare Workers (cloudflare/), with their bindings faked, in Node.
+        extends: true,
+        test: { name: 'cloudflare', include: ['cloudflare/**/*.test.ts'], environment: 'node' },
+      },
     ],
   },
 }));

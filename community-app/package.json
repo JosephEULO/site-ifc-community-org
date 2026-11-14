@@ -9,7 +9,7 @@
     "build": "tsc -p tsconfig.json && vite build",
     "build:preview": "tsc -p tsconfig.json && vite build --mode preview",
     "preview": "vite preview",
-    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json && tsc -p cloudflare/media/tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:db": "vitest run --config vitest.db.config.ts",
