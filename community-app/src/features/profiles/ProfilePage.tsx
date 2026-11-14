@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import { RichText } from '@/features/richtext';
 import clsx from 'clsx';
 import { useState } from 'react';
 import { Navigate, useParams, useSearchParams } from 'react-router';
@@ -10,14 +9,12 @@ import { PageAdminPanel } from '../admin/PageAdminPanel';
 import { isSuperAdmin } from '@/core/permissions';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
 import { useViewer } from '@/core/auth/useViewer';
-import { getCategory, profileCategory, rankedRoleLabels } from '@/core/taxonomy';
+import { profileCategory } from '@/core/taxonomy';
 import { AmbassadorBadge } from '@/features/billing/AmbassadorBadge';
-import { AiBadge, showsAiTag, Avatar, ButtonLink, Card, EmptyState, panelId, Pill, Reveal, Skeleton, RoleLine, Still, tabId, TabList } from '@/design-system';
-import { PortfolioView } from './portfolio/PortfolioView';
-import { PostCard } from '../feed/PostCard';
+import { AiBadge, showsAiTag, Avatar, ButtonLink, Card, EmptyState, panelId, Pill, Skeleton, RoleLine, Still, tabId, TabList } from '@/design-system';
 import { MessageButton } from '../collab/MessageButton';
 import type { Member } from '@/core/types';
-import { linkLabel } from '@/core/profile/links';
+import { ProfileSections } from './ProfileSections';
 
 const profileTabs = ['Profile', 'Admin'] as const;
 type ProfileTab = (typeof profileTabs)[number];
@@ -39,14 +36,12 @@ export function ProfilePage() {
   if (member.isAi) return <Navigate to={`/guides/${member.handle}`} replace />;
   if (!page.full) return <ProfileCardView member={member} />;
 
-  const ranked = rankedRoleLabels(member.roles);
   const category = profileCategory(member.roles);
   const isOwner = viewer.member?.id === member.id;
   const canEditPictures = canEditMemberImages(viewer, member);
   const owner = isOwner ? 'your' : `${member.displayName}’s`;
   const initials = member.displayName.split(' ').map((p) => p[0]).slice(0, 2).join('');
   const posts = (feed ?? []).filter((item) => item.author.id === member.id);
-  const slotNames = ['Primary', 'Secondary', 'Third'];
   const showAvatar = member.showAvatar !== false;
   // The Admin tab (Joey, 2026-11-12): the owner, moderators and Super Admins. Everyone else sees no tabs.
   const current: ProfileTab = canEditPictures ? tab : 'Profile';
@@ -103,59 +98,8 @@ export function ProfilePage() {
       )}
 
       {current === 'Profile' && (
-      <div {...(canEditPictures ? { role: 'tabpanel', id: panelId('Profile'), 'aria-labelledby': tabId('Profile') } : {})} className="grid gap-8 lg:grid-cols-[320px_minmax(0,1fr)]">
-        <aside className="flex flex-col gap-5" aria-label="About this member">
-          <Card as="section" className="p-5">
-            <h2 className="font-display text-3xl">Roles</h2>
-            <ol className="mt-3 flex flex-col gap-3">
-              {ranked.map(({ role, label }, i) => {
-                const cat = getCategory(role.categoryId);
-                return (
-                  <li key={role.id} className="flex items-center justify-between gap-3">
-                    <span>
-                      <span className={i === 0 ? 'text-lg font-semibold text-tungsten' : 'text-sm'}>{label}</span>
-                      <span className="block text-xs text-muted">{cat?.label}</span>
-                    </span>
-                    <span className="text-[11px] uppercase tracking-wider text-muted">{slotNames[i]}</span>
-                  </li>
-                );
-              })}
-            </ol>
-          </Card>
-          <Card as="section" className="p-5">
-            <h2 className="font-display text-3xl">About</h2>
-            <RichText text={member.bio} size="sm" className="mt-2 text-text/90" />
-            {member.fictional && <p className="mt-3 text-xs text-muted">Fictional demo profile.</p>}
-          </Card>
-          {(member.links?.length ?? 0) > 0 && (
-            <Card as="section" aria-labelledby="links" className="p-5">
-              <h2 id="links" className="font-display text-3xl">Links</h2>
-              <ul className="mt-3 flex flex-col gap-2">
-                {member.links!.map((l, i) => (
-                  <li key={`${l.kind}-${i}`} className="flex items-baseline justify-between gap-3 text-sm">
-                    <span className="label-caps text-muted">{linkLabel(l.kind)}</span>
-                    <a href={l.url} target="_blank" rel="noopener noreferrer nofollow ugc" className="min-w-0 truncate text-tungsten hover:underline">
-                      {l.url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')}<span className="sr-only"> (opens in a new tab)</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          )}
-        </aside>
-
-        <div className="flex min-w-0 flex-col gap-8">
-          <section aria-labelledby="portfolio">
-            <h2 id="portfolio" className="mb-4 font-display text-3xl">Portfolio</h2>
-            <PortfolioView member={member} isOwner={isOwner} />
-          </section>
-
-          <section aria-labelledby="posts" className="flex flex-col gap-5">
-            <h2 id="posts" className="font-display text-3xl">Recent posts</h2>
-            {posts.length === 0 && <EmptyState title="Nothing shared here yet" />}
-            {posts.map((item, i) => <Reveal key={item.post.id} index={i}><PostCard item={item} /></Reveal>)}
-          </section>
-        </div>
+      <div {...(canEditPictures ? { role: 'tabpanel', id: panelId('Profile'), 'aria-labelledby': tabId('Profile') } : {})}>
+        <ProfileSections member={member} isOwner={isOwner} posts={posts} canArrange={canEditMemberProfile(viewer, member)} onSaved={() => void refresh({ ok: true })} />
       </div>
       )}
     </div>

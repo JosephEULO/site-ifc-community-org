@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Link, useParams } from 'react-router';
 import { eventFallback, getEvents, getSpaceById, setEventPicture, setPageAbout, setPageShowAvatar } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { canEditEventPictures, canManageCommunityContent, canManageEvent } from '@/core/permissions';
@@ -17,7 +18,7 @@ import { COMMUNITY_IS_DEMO } from '@/core/community';
 import { Avatar, Button, Card, MockBadge, PageHeader, Pill, Reveal, Skeleton } from '@/design-system';
 
 /** One event: its banner, picture and details, and for whoever may change it an About editor and an Admin section. */
-function EventCard({ event: e, onEdit }: { event: CommunityEvent; onEdit: () => void }) {
+export function EventCard({ event: e, onEdit, standalone = false }: { event: CommunityEvent; onEdit: () => void; /** On the event's own page: a taller banner, the title as the page heading. */ standalone?: boolean }) {
   const { viewer } = useViewer();
   const refresh = useRefreshAfterPicture();
   const [editingAbout, setEditingAbout] = useState(false);
@@ -33,7 +34,7 @@ function EventCard({ event: e, onEdit }: { event: CommunityEvent; onEdit: () => 
   const ownerLabel = `${e.title}’s`;
   return (
     <Card className="overflow-hidden">
-      <HeroBanner banner={banner} hero={e.hero} label={e.title} compact showAdminNotes={isSuperAdmin(viewer)} decorative className="h-24 sm:h-28" />
+      <HeroBanner banner={banner} hero={e.hero} label={e.title} compact={!standalone} showAdminNotes={isSuperAdmin(viewer)} decorative className={standalone ? 'h-36 sm:h-52' : 'h-24 sm:h-28'} />
       <div className="flex gap-5 p-5">
         <div className="flex shrink-0 flex-col items-center gap-3">
           {showAvatar && <span data-page-picture className="contents"><Avatar member={{ displayName: e.title, avatar: image }} size="lg" shape="square" className="-mt-14 ring-4 ring-surface" /></span>}
@@ -49,9 +50,12 @@ function EventCard({ event: e, onEdit }: { event: CommunityEvent; onEdit: () => 
             {e.status === 'postponed' && <Pill tone="tungsten">Postponed</Pill>}
             {e.spaceId === LAB_SPACE_ID && <span className="text-xs text-projector">Lab members</span>}
           </div>
-          <h2 className="mt-2 font-display text-2xl">{e.title}</h2>
+          {standalone
+            ? <h1 className="mt-2 font-display text-3xl sm:text-4xl">{e.title}</h1>
+            : <h2 className="mt-2 font-display text-2xl"><Link to={`/events/${e.id}`} className="hover:text-tungsten focus-visible:underline">{e.title}</Link></h2>}
           <p className="mt-1 text-sm text-muted">{d.full} · {e.location}</p>
           <p className="mt-2 text-sm text-text/85">{e.summary}</p>
+          {!standalone && <Link to={`/events/${e.id}`} className="mt-2 inline-block text-sm text-tungsten hover:underline">View event<span className="sr-only">: {e.title}</span></Link>}
           <EditableAbout
             kind="event" name={e.title} text={e.description ?? ''} canEdit={canManage} size="sm"
             editing={editingAbout} onEditingChange={setEditingAbout}
@@ -100,6 +104,31 @@ export function EventsPage() {
       </ul>
       {creating && <EventFormDialog onClose={() => setCreating(false)} />}
       {editing && <EventFormDialog event={editing} onClose={() => setEditing(null)} />}
+    </div>
+  );
+}
+
+/** One event on its own page, with its own link (Joey, 2026-11-14: "Members should be able to click into events"). */
+export function EventPage() {
+  const { id = '' } = useParams();
+  const { data, isLoading } = useQuery({ queryKey: ['events'], queryFn: getEvents });
+  const [editing, setEditing] = useState(false);
+  const event = data?.find((e) => e.id === id);
+  if (isLoading) return <Skeleton className="h-96" />;
+  if (!event) {
+    return (
+      <div className="flex flex-col gap-4">
+        <h1 className="font-display text-3xl">This event isn’t available</h1>
+        <p className="text-muted">It may have been removed, or it may be for members of a Space you’re not in.</p>
+        <Link to="/events" className="text-tungsten hover:underline">See all events</Link>
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-4">
+      <Link to="/events" className="text-sm text-muted hover:text-tungsten">← All events</Link>
+      <EventCard event={event} onEdit={() => setEditing(true)} standalone />
+      {editing && <EventFormDialog event={event} onClose={() => setEditing(false)} />}
     </div>
   );
 }

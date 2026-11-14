@@ -19,6 +19,7 @@ import { eventStore } from './eventStore';
 import { projectStore } from './projectStore';
 import { categories, departments, getRole, isConfiguredRole, portfolioSections, rankedRoles, roleSearchTerms, roleSelectionSchema, roleSelectionSchemaFor, roles as liveRoles, type ProfessionalRole } from '../taxonomy';
 import { basicsSchema, validateProfileWrite, videoValues, type ProfileWrite, type WriteResult } from '../profile/schema';
+import { layoutProblems, normalizeLayout, sameLayout, type ProfileLayout } from '@/core/profile/layout';
 import { cleanLinks, imdbNameId, type FoundCredit } from '../profile/links';
 import { handleFormatError, handleFromName, nextFreeHandle, nextHandleChange } from '../profile/handles';
 import { assignTier, isTierId, tierFor, TIERS, type Tier } from '../membership/tiers';
@@ -302,6 +303,24 @@ export function updateProfile(claimed: Viewer, memberId: string, input: ProfileW
   };
   store.upsert(updated);
   logStaffProfileEdit(viewer, existing, updated);
+  return delay({ ok: true, value: updated });
+}
+
+/** Where the profile's sections sit (Joey, 2026-11-14): the member, moderators and the Super Admin; staff changes are logged. */
+export function saveProfileLayout(claimed: Viewer, memberId: string, layout: ProfileLayout): Promise<WriteResult<Member>> {
+  const viewer = trusted(claimed);
+  const existing = store.byId(memberId);
+  if (!existing) return delay({ ok: false, errors: ['Profile not found.'] });
+  if (!canEditMemberProfile(viewer, existing)) return delay({ ok: false, errors: ['You can only arrange your own profile.'] });
+  const errors = layoutProblems(layout);
+  if (errors.length) return delay({ ok: false, errors });
+  const next = normalizeLayout(layout);
+  const updated: Member = { ...existing, layout: next };
+  store.upsert(updated);
+  if (viewer.member && viewer.member.id !== existing.id) {
+    const before = normalizeLayout(existing.layout);
+    if (!sameLayout(before, next)) adminStore.log({ actorId: viewer.member.id, area: 'member', summary: `Edited ${existing.displayName}'s profile`, detail: 'Changed the section layout', before: { layout: before }, after: { layout: next } });
+  }
   return delay({ ok: true, value: updated });
 }
 

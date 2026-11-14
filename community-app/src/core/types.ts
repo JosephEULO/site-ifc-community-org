@@ -1,5 +1,6 @@
 /** Domain types shared by the mock API today and a real API in Phase 2. */
 import type { ProfileLink } from './profile/links';
+import type { ProfileLayout } from './profile/layout';
 
 export type PlatformRole = 'visitor' | 'member' | 'moderator' | 'super_admin';
 
@@ -127,6 +128,8 @@ export interface Member {
   isAi?: boolean;
   /** Website, portfolio, IMDb and social links (Joey, 2026-11-14). */
   links?: ProfileLink[];
+  /** Which column each profile section sits in, and in what order (Joey, 2026-11-14). Unset: the usual layout. */
+  layout?: ProfileLayout;
   /** An AI account whose "AI" tag is switched off in Admin, Guides (Joey, 2026-11-14). Still an AI account. */
   aiTagOff?: boolean;
 }

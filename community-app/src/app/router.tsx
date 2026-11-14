@@ -25,6 +25,7 @@ const ResetPasswordPage = lazy(() => import('@/features/account/PasswordPages').
 const AuthCallbackPage = lazy(() => import('@/features/account/PasswordPages').then((m) => ({ default: m.AuthCallbackPage })));
 const OnboardingPage = lazy(() => import('@/features/onboarding/OnboardingPage').then((m) => ({ default: m.OnboardingPage })));
 const EventsPage = lazy(() => import('@/features/events/EventsPage').then((m) => ({ default: m.EventsPage })));
+const EventPage = lazy(() => import('@/features/events/EventsPage').then((m) => ({ default: m.EventPage })));
 const ProjectsPage = lazy(() => import('@/features/projects/ProjectsPage').then((m) => ({ default: m.ProjectsPage })));
 const SettingsPage = lazy(() => import('@/features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 const NotificationsPage = lazy(() => import('@/features/notifications/NotificationsPage').then((m) => ({ default: m.NotificationsPage })));
@@ -72,6 +73,7 @@ export const routes: RouteObject[] = [
       { path: 'auth/callback', element: <AuthCallbackPage /> },
       { path: 'welcome', element: <OnboardingPage /> },
       { path: 'events', element: <ModuleGate id="events" label="Events"><EventsPage /></ModuleGate> },
+      { path: 'events/:id', element: <ModuleGate id="events" label="Events"><EventPage /></ModuleGate> },
       { path: 'projects', element: <ModuleGate id="projects" label="Projects"><ProjectsPage kind="Project" /></ModuleGate> },
       { path: 'projects/:id', element: <ModuleGate id="projects" label="Projects"><ProjectPage kind="Project" /></ModuleGate> },
       { path: 'challenges', element: <ModuleGate id="projects" label="Challenges"><ProjectsPage kind="Challenge" /></ModuleGate> },

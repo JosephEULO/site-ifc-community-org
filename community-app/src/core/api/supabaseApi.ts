@@ -10,6 +10,7 @@
  * sessions, profile saves, handle changes, onboarding steps, settings, data export and account
  * deletion. The rest moves in milestone 3 onwards (see the Phase 2 plan).
  */
+import { layoutProblems, normalizeLayout } from '@/core/profile/layout';
 import { cleanLinks, type FoundCredit, type ProfileLink } from '../profile/links';
 import type { AuthError, PostgrestError, User } from '@supabase/supabase-js';
 import { emailSchema, issues, onboardingProgress, passwordProblems, signUpSchema, type AccountSession, type OnboardingData, type OnboardingProgress, type OnboardingStep, type PictureInput, type SignInMethod } from '../auth/account';
@@ -39,6 +40,7 @@ export interface ProfileRow {
   avatar: PictureJson | null; banner: PictureJson | null; platform_role: PlatformRole; open_to_collaborate: boolean;
   handle_changed_at: string | null; created_at: string; show_avatar?: boolean; is_ai?: boolean; ai_tag?: boolean;
   links?: ProfileLink[];
+  layout?: unknown;
   portfolio?: Record<string, { id: string; values: Record<string, string> }[]>;
   profile_roles?: { role_id: string; rank: 1 | 2 | 3; display_label: string | null }[];
 }
@@ -104,6 +106,7 @@ export function toMember(r: ProfileRow | ProfileCardRow): Member {
     portfolio: r.portfolio ?? {}, fictional: false, handleChangedAt: r.handle_changed_at ?? undefined,
     ...(r.show_avatar === false ? { showAvatar: false } : {}),
     ...(Array.isArray(r.links) && r.links.length ? { links: r.links } : {}),
+    ...(r.layout && typeof r.layout === 'object' && Object.keys(r.layout).length ? { layout: normalizeLayout(r.layout) } : {}),
     ...(r.is_ai ? { isAi: true, ...(r.ai_tag === false ? { aiTagOff: true } : {}) } : {}),
   };
 }
@@ -592,6 +595,15 @@ export const deleteMyAccount: typeof Mock.deleteMyAccount = async (_claimed, con
 };
 
 // Profile pages and the signed-in viewer ----------------------------------------------------------
+
+/** Where the profile's sections sit (save_profile_layout: the member, moderators and the Super Admin; staff changes logged). */
+export const saveProfileLayout: typeof Mock.saveProfileLayout = async (_claimed, memberId, layout) => {
+  const problems = layoutProblems(layout);
+  if (problems.length) return { ok: false, errors: problems };
+  const { error } = await supabase().rpc('save_profile_layout', { member: memberId, layout: normalizeLayout(layout) });
+  if (error) return { ok: false, errors: [friendly(error)] };
+  return loadMember(memberId);
+};
 
 /** A profile page, shaped by the database for whoever is asking (profile_page()). */
 export const getProfilePage: typeof Mock.getProfilePage = async (_claimed, handle) => {

@@ -40,6 +40,7 @@ export const setModerator = pick('setModerator');
 // Milestone 2: accounts and onboarding.
 export const updateProfile = pick('updateProfile');
 export const creditImportOn = pick('creditImportOn');
+export const saveProfileLayout = pick('saveProfileLayout');
 export const findCredits = pick('findCredits');
 export const changeHandle = pick('changeHandle');
 export const signUp = pick('signUp');

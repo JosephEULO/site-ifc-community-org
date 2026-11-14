@@ -24,7 +24,7 @@ const baseMembers: Omit<Member, 'portfolio'>[] = [
     avatar: still('#c97b5a', '#3b1d16', 'Portrait placeholder'), banner: still('#1b2a33', '#0d0c0b', 'Banner placeholder', 160),
     roles: [{ roleId: 'cinematographer', rank: 1 }, { roleId: 'photographer', rank: 2 }],
     platformRole: 'member', openToCollaborate: true, joinedYear: 2021, fictional: true,
-    links: [{ kind: 'website', url: 'https://maya-okafor.example' }, { kind: 'portfolio', url: 'https://maya-okafor.example/work' }],
+    links: [{ kind: 'website', url: 'https://maya-okafor.example' }, { kind: 'portfolio', url: 'https://maya-okafor.example/work' }, { kind: 'instagram', url: 'https://www.instagram.com/mayaokafor.example' }, { kind: 'imdb', url: 'https://www.imdb.com/name/nm0000000/' }, { kind: 'vimeo', url: 'https://vimeo.com/mayaokaforexample' }],
   },
   {
     id: 'm-theo', handle: 'theo-marsh', displayName: 'Theo Marsh', pronouns: 'he/him', location: 'Philadelphia, PA',
