@@ -21,6 +21,7 @@ import { tierFor, tierRank } from '../membership/tiers';
 import { accessFor, type TieredModuleId, type TierId } from '../membership/moduleAccess';
 import { settingsFor, useSettingsStore } from '../settings/settingsStore';
 import { embedFromUrl } from '../richtext/embeds';
+import { guideByProfile, guideCard, guideChatOpen } from '../guide/mockGuideState';
 import type { WriteResult } from '../profile/schema';
 import type { Member, NotificationKind, Viewer } from '../types';
 import {
@@ -179,15 +180,42 @@ export function canMessage(claimed: Viewer, memberId: string): Promise<boolean> 
 function toConversation(c: StoredConversation, me: string): Conversation | null {
   const otherId = c.pair.find((x) => x !== me)!;
   const other = store.byId(otherId);
-  if (!other || trashedStore.has('member', otherId) || blockedBetween(me, otherId)) return null;
+  // A conversation with an AI guide (custom guides): guides aren't in the member store.
+  const guide = other ? null : guideCard(otherId);
+  if ((!other && !guide) || trashedStore.has('member', otherId) || blockedBetween(me, otherId)) return null;
   const visible = state.messages.filter((m) => m.conversationId === c.id && !m.hidden);
   const last = visible[visible.length - 1];
   const read = c.read[me];
   return {
-    id: c.id, member: card(other), lastBody: last?.body ?? null, lastFromMe: last?.senderId === me, lastMessageAt: c.lastMessageAt,
+    id: c.id, member: other ? card(other) : guide!, lastBody: last?.body ?? null, lastFromMe: last?.senderId === me, lastMessageAt: c.lastMessageAt,
     unread: visible.filter((m) => m.senderId !== me && (!read || m.createdAt > read)).length, archived: Boolean(c.archived[me]),
-    canReply: canMessageAs(me, otherId),
+    canReply: guide ? guideChatOpen(otherId) : canMessageAs(me, otherId),
   };
+}
+
+/** Messages the member sent to any guide today (the daily limit counts them). */
+export function guideChatsToday(me: string): number {
+  const start = new Date(new Date().toDateString()).toISOString();
+  const withGuides = new Set(state.conversations.filter((c) => c.pair.includes(me) && c.pair.some((x) => x !== me && guideByProfile(x))).map((c) => c.id));
+  return state.messages.filter((m) => m.senderId === me && withGuides.has(m.conversationId) && m.createdAt >= start).length;
+}
+
+/** A member's message to a guide and the guide's answer (the demo guide's answer is fixed). Returns the conversation. */
+export function appendGuideChat(me: string, guideProfileId: string, words: string, reply: string): string {
+  let conv = state.conversations.find((c) => pairKey(...c.pair) === pairKey(me, guideProfileId));
+  let conversations = state.conversations;
+  if (!conv) {
+    conv = { id: newId('conv'), pair: [me, guideProfileId], createdAt: now(), lastMessageAt: now(), read: {}, archived: {} };
+    conversations = [...conversations, conv];
+  }
+  const at = now();
+  const later = new Date(Date.parse(at) + 1).toISOString();
+  const updated: StoredConversation = { ...conv, lastMessageAt: later, read: { ...conv.read, [me]: later, [guideProfileId]: later }, archived: {} };
+  set({
+    conversations: conversations.map((c) => (c.id === conv!.id ? updated : c)),
+    messages: [...state.messages, { id: newId('dm'), conversationId: conv.id, senderId: me, body: words, createdAt: at }, { id: newId('dm'), conversationId: conv.id, senderId: guideProfileId, body: reply, createdAt: later }],
+  });
+  return conv.id;
 }
 
 export function listConversations(claimed: Viewer, includeArchived = false): Promise<Conversation[]> {

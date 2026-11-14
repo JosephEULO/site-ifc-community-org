@@ -99,17 +99,18 @@ describe('Live', () => {
 });
 
 describe('the AI guide in Admin', () => {
-  it('the Super Admin switches it on, renames it, asks for a note, and reads the log', { timeout: 20000 }, async () => {
+  it('the Super Admin switches the guides on, sets the chat limit, asks for a note, and reads the log', { timeout: 20000 }, async () => {
     const user = userEvent.setup();
     renderAt('/admin?tab=guide', 'admin');
     expect(await screen.findByText(/Not connected yet: the AI provider/, undefined, W)).toBeInTheDocument();
-    await user.click(screen.getByRole('switch', { name: 'Guide on' }));
-    const name = screen.getByLabelText(/^Name/);
-    await user.clear(name);
-    await user.type(name, 'Reel Guide');
-    await waitFor(() => expect(screen.getByLabelText(/^Name/)).toHaveValue('Reel Guide'), W);
-    await user.click(screen.getByRole('button', { name: 'Save guide settings' }));
-    expect(await screen.findByText('The guide is on', undefined, W)).toBeInTheDocument();
+    await user.click(screen.getByRole('switch', { name: 'Guides on' }));
+    const limit = screen.getByLabelText('Messages to guides a day per member');
+    expect(limit).toHaveValue(20);
+    await user.clear(limit);
+    await user.type(limit, '10');
+    await waitFor(() => expect(screen.getByLabelText('Messages to guides a day per member')).toHaveValue(10), W);
+    await user.click(screen.getByRole('button', { name: 'Save shared settings' }));
+    expect(await screen.findByText('The guides are on', undefined, W)).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText('Member'), screen.getByRole('option', { name: /Theo Marsh/ }));
     await user.type(screen.getByLabelText('What it’s about'), 'Thank him for the sound notes');
     await waitFor(() => expect(screen.getByLabelText('What it’s about')).toHaveValue('Thank him for the sound notes'), W);

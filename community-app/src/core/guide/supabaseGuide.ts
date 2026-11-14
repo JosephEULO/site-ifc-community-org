@@ -1,40 +1,34 @@
 /**
- * The AI Community Guide (milestone 9b) on the real backend. The database's functions do every check
- * (supabase/migrations/20261113140000_ai_guide_live.sql); these only shape rows for the screens.
+ * AI guides on the real backend. The database's functions do every check (supabase/migrations/20261113140000_ai_guide_live.sql
+ * and 20261113160000_custom_guides.sql); these only shape rows for the screens.
  */
 import type { WriteResult } from '../profile/schema';
 import { supabase } from '../api/supabaseClient';
 import { pictureSrc } from '../api/supabaseApi';
 import type * as Mock from './mockGuide';
-import { type GuideLogEntry, type GuideOverview, type GuideSettings, guideSettingsProblems } from './types';
+import {
+  type Guide, type GuideChatStatus, type GuideLogEntry, type GuideOverview, type GuideProfile, type GuideSettings, guideProblems, guideSettingsProblems,
+} from './types';
 
 export { GUIDE_ADMIN_ONLY } from './mockGuide';
 
 const fail = <T,>(message?: string): WriteResult<T> => ({ ok: false, errors: [message ?? 'That didn’t work. Try again.'] });
+type Pic = { url?: string; path?: string } | null;
+const still = (alt: string, avatar: Pic, from = '#3a2f5c') => ({ from, to: '#0b0b0d', alt, src: pictureSrc(avatar) });
 
-interface OverviewRow {
-  settings: Record<string, unknown>;
-  guide: { id: string; handle: string; displayName: string; avatar: { url?: string; path?: string } | null };
-  spaceIds: string[]; today: GuideOverview['today']; queued: number; spendThisMonth: number;
-}
+interface OverviewRow { settings: Record<string, unknown>; today: GuideOverview['today']; queued: number; spendThisMonth: number }
 const toSettings = (s: Record<string, unknown>): GuideSettings => ({
-  guideOn: Boolean(s.guide_on), tone: String(s.tone ?? ''), welcomeOn: Boolean(s.welcome_on), introductionsOn: Boolean(s.introductions_on),
-  startersOn: Boolean(s.starters_on), nudgesOn: Boolean(s.nudges_on), milestonesOn: Boolean(s.milestones_on), repliesOn: Boolean(s.replies_on),
-  nudgeAfterHours: Number(s.nudge_after_hours), introductionsPerWeek: Number(s.introductions_per_week), startersPerWeek: Number(s.starters_per_week),
-  dailyPostCap: Number(s.daily_post_cap), dailyMessageCap: Number(s.daily_message_cap), dailyEmailCap: Number(s.daily_email_cap),
+  guideOn: Boolean(s.guide_on), dailyPostCap: Number(s.daily_post_cap), dailyMessageCap: Number(s.daily_message_cap), dailyEmailCap: Number(s.daily_email_cap),
   memberMessageWeekCap: Number(s.member_message_week_cap), memberEmailWeekCap: Number(s.member_email_week_cap), memberEmailMonthCap: Number(s.member_email_month_cap),
-  emailsOn: Boolean(s.emails_on), welcomeEmailOn: Boolean(s.welcome_email_on), checkinEmailOn: Boolean(s.checkin_email_on),
-  checkinAfterDays: Number(s.checkin_after_days), monthlySpendLimitUsd: Number(s.monthly_spend_limit_usd), model: String(s.model), siteUrl: String(s.site_url),
-});
-const toOverview = (r: OverviewRow): GuideOverview => ({
-  settings: toSettings(r.settings), name: r.guide.displayName, handle: r.guide.handle,
-  avatar: { from: '#3a2f5c', to: '#0b0b0d', alt: r.guide.displayName, src: pictureSrc(r.guide.avatar) },
-  spaceIds: r.spaceIds, today: r.today, queued: Number(r.queued), spendThisMonth: Number(r.spendThisMonth),
+  emailsOn: Boolean(s.emails_on), monthlySpendLimitUsd: Number(s.monthly_spend_limit_usd), chatDailyLimit: Number(s.chat_daily_limit),
+  chatRetentionDays: Number(s.chat_retention_days), siteUrl: String(s.site_url),
 });
 
 export const guideOverview: typeof Mock.guideOverview = async () => {
   const { data, error } = await supabase().rpc('guide_overview');
-  return error || !data ? null : toOverview(data as OverviewRow);
+  if (error || !data) return null;
+  const r = data as OverviewRow;
+  return { settings: toSettings(r.settings), today: { ...r.today, chats: Number(r.today.chats ?? 0) }, queued: Number(r.queued), spendThisMonth: Number(r.spendThisMonth) };
 };
 
 export const saveGuideSettings: typeof Mock.saveGuideSettings = async (claimed, patch) => {
@@ -46,17 +40,29 @@ export const saveGuideSettings: typeof Mock.saveGuideSettings = async (claimed, 
   return o ? { ok: true, value: o } : fail();
 };
 
-interface LogRow { id: number; at: string; feature: GuideLogEntry['feature']; action: GuideLogEntry['action']; trigger_kind: string; summary: string;
-  member: { id: string; handle: string; display_name: string; avatar: { url?: string; path?: string } | null } | null }
+type GuideRow = Omit<Guide, 'avatar'> & { avatar: Pic };
+export const listGuides: typeof Mock.listGuides = async () => {
+  const { data, error } = await supabase().rpc('guides_admin');
+  if (error || !Array.isArray(data)) return null;
+  return (data as GuideRow[]).map((g) => ({ ...g, avatar: still(g.name, g.avatar) }));
+};
+
+export const saveGuide: typeof Mock.saveGuide = async (_claimed, id, patch) => {
+  const problems = guideProblems(patch, id === null);
+  if (problems.length) return { ok: false, errors: problems };
+  const { data, error } = await supabase().rpc('save_guide', { guide: id, settings: patch });
+  return error ? fail(error.message) : { ok: true, value: String(data) };
+};
+
+interface LogRow { id: number; at: string; feature: GuideLogEntry['feature']; action: GuideLogEntry['action']; trigger: string; summary: string;
+  guide: { name: string } | null; member: { id: string; handle: string; displayName: string; avatar: Pic } | null }
 
 export const guideLog: typeof Mock.guideLog = async (_claimed, limit = 100) => {
-  const { data, error } = await supabase().from('guide_log')
-    .select('id, at, feature, action, trigger_kind, summary, member:profiles!guide_log_target_profile_id_fkey(id, handle, display_name, avatar)')
-    .order('at', { ascending: false }).limit(limit);
-  if (error) return null;
-  return ((data ?? []) as unknown as LogRow[]).map((r) => ({
-    id: String(r.id), at: r.at, feature: r.feature, action: r.action, trigger: r.trigger_kind, summary: r.summary,
-    member: r.member ? { id: r.member.id, handle: r.member.handle, displayName: r.member.display_name, avatar: { from: '#2a2118', to: '#0b0b0d', alt: r.member.display_name, src: pictureSrc(r.member.avatar) } } : null,
+  const { data, error } = await supabase().rpc('guide_log_lines', { max_lines: limit });
+  if (error || !Array.isArray(data)) return null;
+  return (data as LogRow[]).map((r) => ({
+    id: String(r.id), at: r.at, feature: r.feature, action: r.action, trigger: r.trigger, summary: r.summary, guideName: r.guide?.name ?? null,
+    member: r.member ? { id: r.member.id, handle: r.member.handle, displayName: r.member.displayName, avatar: still(r.member.displayName, r.member.avatar, '#2a2118') } : null,
   }));
 };
 
@@ -68,6 +74,25 @@ export const requestGuideNote: typeof Mock.requestGuideNote = async (_claimed, m
 export const unsubscribeGuideEmails: typeof Mock.unsubscribeGuideEmails = async (token) => {
   const { data, error } = await supabase().rpc('unsubscribe_guide_emails', { token });
   return !error && data === true;
+};
+
+type ProfileRow = Omit<GuideProfile, 'avatar'> & { avatar: Pic };
+export const guideProfile: typeof Mock.guideProfile = async (claimed, handle) => {
+  if (!claimed.member) return null;
+  const { data, error } = await supabase().rpc('guide_profile', { handle });
+  if (error || !data) return null;
+  const r = data as ProfileRow;
+  return { ...r, avatar: still(r.displayName, r.avatar) };
+};
+
+/** Stores the member's message, then asks the guide-chat function to answer it now (the scheduled job answers later otherwise). */
+export const chatWithGuide: typeof Mock.chatWithGuide = async (_claimed, guideProfileId, body) => {
+  const { data, error } = await supabase().rpc('guide_chat_send', { guide_profile: guideProfileId, body });
+  if (error) return fail(error.message);
+  const r = data as { status: GuideChatStatus; conversationId?: string; jobId?: number };
+  if (r.status !== 'sent') return { ok: true, value: { status: r.status } };
+  const answer = await supabase().functions.invoke('guide-chat', { body: { jobId: r.jobId } }).catch(() => ({ error: true }));
+  return { ok: true, value: { status: 'sent', conversationId: r.conversationId, ...(answer.error ? { replyNote: 'The guide couldn’t answer just now. It will reply here when it can.' } : {}) } };
 };
 
 export const resetDemoGuide: typeof Mock.resetDemoGuide = () => {};

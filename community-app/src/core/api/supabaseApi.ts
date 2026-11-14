@@ -555,7 +555,9 @@ export const exportMyData: typeof Mock.exportMyData = async () => {
   if (error || !data) return fail(error);
   // The guide log lines about you (milestone 9b): what the AI guide or support helper wrote to or about you.
   const { data: guideLog } = await supabase().rpc('my_guide_log');
-  return { ok: true, value: { ...(data as Record<string, unknown>), guideLog: Array.isArray(guideLog) ? guideLog : [] } };
+  // Your chats with AI guides (custom guides, 2026-11-13).
+  const { data: guideChats } = await supabase().rpc('my_guide_chats');
+  return { ok: true, value: { ...(data as Record<string, unknown>), guideLog: Array.isArray(guideLog) ? guideLog : [], guideChats: Array.isArray(guideChats) ? guideChats : [] } };
 };
 
 /** Deletes the signed-in account (see request_account_deletion() for what goes and what stays), then signs out. */

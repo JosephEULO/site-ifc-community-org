@@ -6,6 +6,7 @@ import {
   archiveConversation, blockedMembers, COLLAB_IS_DEMO, getConversation, listConversations, markConversationRead, MESSAGE_LIMITS, sendMessage, setBlocked,
   type Conversation,
 } from '@/core/collab';
+import { chatWithGuide, GUIDE_CHAT_NOTES, GUIDE_CHAT_PERSON } from '@/core/guide';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { timeAgo } from '@/core/format';
@@ -58,7 +59,12 @@ export function ConversationView({ id, compact = false, onBack }: { id: string; 
   const { data, isLoading } = useQuery({ queryKey: ['conversation', id, me, version], queryFn: () => getConversation(viewer, id), refetchInterval: 8_000 });
   const [text, setText] = useState('');
   const [reporting, setReporting] = useState<string | null>(null);
+  const [guideNote, setGuideNote] = useState('');
   const send = useAdminMutation((body: string) => sendMessage(viewer, data!.conversation.member.id, body), () => setText(''));
+  // A chat with an AI guide goes through the guide's own path (member-initiated only), and the AI writes the answer.
+  const ask = useAdminMutation((body: string) => chatWithGuide(viewer, data!.conversation.member.id, body), (r) => {
+    if (r.status === 'sent') { setText(''); setGuideNote(r.replyNote ?? ''); } else setGuideNote(`${GUIDE_CHAT_NOTES[r.status]} ${GUIDE_CHAT_PERSON}`);
+  });
   const archive = useAdminMutation((on: boolean) => archiveConversation(viewer, id, on), () => onBack?.());
   const block = useAdminMutation(() => setBlocked(viewer, data!.conversation.member.id, true), () => onBack?.());
   const unread = data?.conversation.unread ?? 0;
@@ -69,12 +75,14 @@ export function ConversationView({ id, compact = false, onBack }: { id: string; 
   if (isLoading) return <Skeleton className="m-3 h-40" />;
   if (!data) return <p className="p-4 text-sm text-muted">This conversation isn’t available.</p>;
   const { conversation: c, messages } = data;
-  const go = () => { if (text.trim() && !send.pending) send.run(text); };
+  const isGuide = Boolean(c.member.isAi);
+  const busy = send.pending || ask.pending;
+  const go = () => { if (text.trim() && !busy) (isGuide ? ask : send).run(text); };
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center gap-3 border-b border-line px-4 py-3">
         {onBack && <button type="button" onClick={onBack} className="text-sm text-muted hover:text-tungsten" aria-label="Back to your conversations">←</button>}
-        <Link to={`/members/${c.member.handle}`} className="flex min-w-0 flex-1 items-center gap-2 hover:text-tungsten"><Avatar member={c.member} size="sm" /><span className="truncate font-medium">{c.member.displayName}</span>{c.member.isAi && <AiBadge />}</Link>
+        <Link to={`/${isGuide ? 'guides' : 'members'}/${c.member.handle}`} className="flex min-w-0 flex-1 items-center gap-2 hover:text-tungsten"><Avatar member={c.member} size="sm" /><span className="truncate font-medium">{c.member.displayName}</span>{c.member.isAi && <AiBadge />}</Link>
         {!compact && (
           <div className="flex shrink-0 gap-1">
             <Button type="button" variant="ghost" className="px-2 py-1 text-xs" onClick={() => archive.run(!c.archived)}>{c.archived ? 'Unarchive' : 'Archive'}</Button>
@@ -107,12 +115,15 @@ export function ConversationView({ id, compact = false, onBack }: { id: string; 
           <label htmlFor={fieldId} className="sr-only">Message {c.member.displayName}</label>
           <textarea id={fieldId} rows={compact ? 1 : 2} maxLength={MESSAGE_LIMITS.body} value={text} onChange={(e) => setText(e.target.value)} className={clsx(inputClass, 'resize-none')}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); } }} placeholder="Write a message. Never share passwords or card numbers." />
-          <Button type="submit" className="px-4 py-2" disabled={send.pending || !text.trim()}>Send</Button>
+          <Button type="submit" className="px-4 py-2" disabled={busy || !text.trim()}>Send</Button>
         </form>
+      ) : isGuide ? (
+        <p className="border-t border-line p-3 text-xs text-muted">{GUIDE_CHAT_NOTES.off} {GUIDE_CHAT_PERSON}</p>
       ) : (
         <p className="border-t border-line p-3 text-xs text-muted">{c.member.displayName} isn’t taking messages from you right now.</p>
       )}
-      <div className="px-3"><Errors errors={[...send.errors, ...archive.errors, ...block.errors]} /></div>
+      {isGuide && <p role="status" className="px-3 text-xs text-muted">{guideNote || <>An AI writes these replies. You can always reach a person through <Link to="/help" className="text-tungsten underline-offset-4 hover:underline">Help</Link>.</>}</p>}
+      <div className="px-3"><Errors errors={[...send.errors, ...ask.errors, ...archive.errors, ...block.errors]} /></div>
       {reporting && <ReportMessageDialog target={{ directMessageId: reporting }} onClose={() => setReporting(null)} />}
     </div>
   );

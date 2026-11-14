@@ -25,13 +25,13 @@ async function rpc<T>(name: string, args?: Record<string, unknown>): Promise<Wri
 }
 const done = (r: WriteResult<unknown>): WriteResult<true> => (r.ok ? { ok: true, value: true } : r);
 
-interface CardRow { id: string; handle: string; display_name?: string; displayName?: string; avatar: { url?: string; path?: string } | null; is_ai?: boolean }
+interface CardRow { id: string; handle: string; display_name?: string; displayName?: string; avatar: { url?: string; path?: string } | null; is_ai?: boolean; isAi?: boolean }
 const CARD = 'id, handle, display_name, avatar';
 const toCard = (r: CardRow | null | undefined): MemberCard | null => {
   if (!r) return null;
   const name = r.display_name ?? r.displayName ?? '';
-  // The community guide's conversations come from my_conversations(), which doesn't carry is_ai: its id is fixed.
-  const isAi = r.is_ai ?? r.id === GUIDE_PROFILE_ID;
+  // my_conversations() says isAi (custom guides); other rows carry is_ai; the default guide's id is fixed.
+  const isAi = r.is_ai ?? r.isAi ?? r.id === GUIDE_PROFILE_ID;
   return { id: r.id, handle: r.handle, displayName: name, avatar: { from: '#2a2118', to: '#0b0b0d', alt: name, src: pictureSrc(r.avatar) }, ...(isAi ? { isAi: true } : {}) };
 };
 const DELETED: MemberCard = { id: '', handle: '', displayName: 'Deleted member', avatar: { from: '#2a2118', to: '#0b0b0d', alt: '' } };

@@ -35,6 +35,7 @@ const ReferralLanding = lazy(() => import('@/features/billing/ReferralLanding').
 const AmbassadorPage = lazy(() => import('@/features/billing/AmbassadorPage').then((m) => ({ default: m.AmbassadorPage })));
 const HelpPage = lazy(() => import('@/features/support/HelpPage').then((m) => ({ default: m.HelpPage })));
 const SupportTeamPage = lazy(() => import('@/features/support/SupportInbox').then((m) => ({ default: m.SupportTeamPage })));
+const GuideProfilePage = lazy(() => import('@/features/profiles/GuideProfilePage').then((m) => ({ default: m.GuideProfilePage })));
 const MessagesPage = lazy(() => import('@/features/collab/MessagesPage').then((m) => ({ default: m.MessagesPage })));
 const ProjectPage = lazy(() => import('@/features/collab/ProjectPage').then((m) => ({ default: m.ProjectPage })));
 const CastingPage = lazy(() => import('@/features/collab/CastingPage').then((m) => ({ default: m.CastingPage })));
@@ -60,6 +61,7 @@ export const routes: RouteObject[] = [
       { path: 'lab/apply', element: <ApplyPage /> },
       { path: 'members', element: <ModuleGate id="members" label="The member directory"><MembersPage /></ModuleGate> },
       { path: 'members/:handle', element: <ProfilePage /> },
+      { path: 'guides/:handle', element: <GuideProfilePage /> },
       { path: 'me/edit', element: <ProfileEditorPage /> },
       { path: 'join', element: <JoinPage /> },
       { path: 'sign-in', element: <SignInPage /> },

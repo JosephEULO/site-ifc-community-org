@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { buildViewer } from '../api/mockApi';
 import { liveEmbedFromUrl, embedFromUrl } from '../richtext/embeds';
 import { endSession, getSession, liveAccess, liveNow, postLiveMessage, resetDemoLive, saveLiveSettings, startSession } from './mockLive';
-import { guideSettingsProblems } from '../guide/types';
+import { guideProblems, guideSettingsProblems } from '../guide/types';
 
 beforeEach(() => resetDemoLive());
 
@@ -66,8 +66,11 @@ describe('Live rules (demo, as the database)', () => {
 
 describe('guide settings checks', () => {
   it('match the database’s ranges', () => {
-    expect(guideSettingsProblems({ dailyPostCap: 20, model: 'claude-haiku-5-5' })).toEqual([]);
-    expect(guideSettingsProblems({ name: 'G' })).toEqual(['Give the guide a name of 2 to 40 characters.']);
-    expect(guideSettingsProblems({ memberEmailWeekCap: 8, model: 'gpt-4' })).toHaveLength(2);
+    expect(guideSettingsProblems({ dailyPostCap: 20, chatDailyLimit: 20 })).toEqual([]);
+    expect(guideSettingsProblems({ memberEmailWeekCap: 8, chatDailyLimit: 201 })).toHaveLength(2);
+    expect(guideProblems({ name: 'G' }, true)).toEqual(['Give the guide a name of 2 to 40 characters.']);
+    expect(guideProblems({ tonePreset: 'custom', personality: ' ' })).toEqual(['A custom tone needs a personality.']);
+    expect(guideProblems({ personality: 'Pretend to be a human volunteer.' })).toEqual(['A guide is always an AI. Its instructions, personality and bio can’t say it’s a person.']);
+    expect(guideProblems({ provider: 'gemini', model: 'gpt-5' })).toEqual(['A Gemini model name starts with gemini-.']);
   });
 });

@@ -11,6 +11,7 @@ import { currentAccount } from '@/core/auth/session';
 import { createDemoAccount } from '@/core/api/mockApi';
 import { addHeroSlide, buildViewer, setHeroSettings } from '@/core/api/mockApi';
 import { DEFAULT_HERO_SETTINGS } from '@/core/hero';
+import { saveGuideSettings } from '@/core/guide';
 
 /**
  * Automated accessibility check (axe-core, WCAG 2.2 A/AA rules) on every screen, as each kind of account.
@@ -45,6 +46,8 @@ const SCREENS: [string, string][] = [
   // and the unsubscribe page from a guide email.
   ['/admin?tab=guide', 'admin'], ['/admin?tab=live', 'admin'], ['/admin?tab=keys', 'admin'], ['/admin?tab=keys', 'moderator'], ['/live/live-lounge', 'lab'], ['/live/live-lounge', 'applicant'],
   ['/live/live-lounge', 'moderator'], ['/spaces/lounge', 'lab'], ['/unsubscribe?token=0123456789abcdef', 'visitor'],
+  // Custom guides: Admin, Guides, a guide's profile (members only).
+  ['/admin?tab=guides', 'admin'], ['/guides/guide', 'member'], ['/guides/engagement-guide', 'member'], ['/guides/guide', 'visitor'],
 ];
 
 /** Screens checked again in the light theme. */
@@ -104,6 +107,25 @@ describe('accessibility (axe-core)', () => {
       await user.click(await screen.findByRole('button', { name: 'Share a rough cut' }));
       await screen.findByRole('dialog');
     })).toEqual([]);
+  }, 30000);
+
+  it('the guide editor and a chat with a guide have no violations', async () => {
+    expect(await violations('/admin?tab=guides', 'admin', async (user) => {
+      await user.click(await screen.findByRole('button', { name: 'Edit Engagement guide' }));
+      await screen.findByRole('region', { name: 'Edit Engagement guide' });
+    })).toEqual([]);
+    expect(await violations('/admin?tab=guides', 'admin', async (user) => {
+      await user.click(await screen.findByRole('button', { name: 'New guide' }));
+      await screen.findByRole('region', { name: 'New guide' });
+    })).toEqual([]);
+    await saveGuideSettings(buildViewer('m-joseph'), { guideOn: true });
+    expect(await violations('/guides/guide', 'member', async (user) => {
+      await user.click(await screen.findByRole('button', { name: 'Chat' }));
+      await user.type(screen.getByLabelText('Your first message to Community guide'), 'Hello');
+      await user.click(screen.getByRole('button', { name: 'Send' }));
+      await screen.findByRole('list', { name: 'Messages with Community guide' });
+    })).toEqual([]);
+    await saveGuideSettings(buildViewer('m-joseph'), { guideOn: false });
   }, 30000);
 
   it('the Go live and End session dialogs have no violations', async () => {

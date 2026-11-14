@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { RichText } from '@/features/richtext';
 import clsx from 'clsx';
 import { useState } from 'react';
-import { useParams, useSearchParams } from 'react-router';
+import { Navigate, useParams, useSearchParams } from 'react-router';
 import { getFeed, getProfilePage, setMemberPicture, setMemberShowAvatar } from '@/core/api';
 import { canEditMemberImages } from '@/core/permissions';
 import { HeroBanner } from '../hero/HeroBanner';
@@ -34,6 +34,8 @@ export function ProfilePage() {
 
   if (isLoading) return <Skeleton className="h-96" />;
   if (!member) return <EmptyState page title="Member not found" action={<ButtonLink to="/members" variant="secondary">Browse members</ButtonLink>} />;
+  // An AI guide has its own page, for members only (custom guides, 2026-11-13).
+  if (member.isAi) return <Navigate to={`/guides/${member.handle}`} replace />;
   if (!page.full) return <ProfileCardView member={member} />;
 
   const ranked = rankedRoleLabels(member.roles);
