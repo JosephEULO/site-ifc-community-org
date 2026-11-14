@@ -73,3 +73,26 @@ describe('event pages (Joey, 2026-11-14: "Members should be able to click into e
     expect(await screen.findByRole('heading', { level: 1, name: 'This event isn’t available' }, W)).toBeInTheDocument();
   });
 });
+
+describe('event pictures in the form (Joey, 2026-11-14: "upload image, upload banner")', () => {
+  it('a new event goes straight to adding its banner and picture; editing shows both in the form', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    renderAt('/events', 'admin');
+    await user.click(await screen.findByRole('button', { name: 'Create an event' }, W));
+    const form = await screen.findByRole('dialog', { name: 'Create an event' }, W);
+    await user.type(within(form).getByLabelText('Title'), 'Lighting on a budget');
+    await user.type(within(form).getByLabelText('Where'), 'Online');
+    await user.type(within(form).getByLabelText('Summary'), 'Practical lights you already own.');
+    await user.click(within(form).getByRole('button', { name: 'Create event' }));
+    const next = await screen.findByRole('dialog', { name: 'Add a banner and picture' }, W);
+    expect(within(next).getByRole('button', { name: /Upload banner/ })).toBeInTheDocument();
+    expect(within(next).getByRole('button', { name: /Upload image/ })).toBeInTheDocument();
+    await user.click(within(next).getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument(), W);
+
+    await user.click(screen.getAllByRole('button', { name: /^Edit event/ })[0]!);
+    const edit = await screen.findByRole('dialog', { name: /^Edit / }, W);
+    expect(within(edit).getByRole('group', { name: 'Banner and picture' })).toBeInTheDocument();
+    expect(within(edit).getByRole('button', { name: /Upload banner/ })).toBeInTheDocument();
+  });
+});
