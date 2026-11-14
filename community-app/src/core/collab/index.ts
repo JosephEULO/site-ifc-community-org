@@ -7,7 +7,7 @@ import * as mock from './mockCollab';
 import * as live from './supabaseCollab';
 
 export * from './types';
-export { applicationProblems, castingProblems, filmProblems, jobProblems, type PostingAccess } from './mockCollab';
+export { applicationProblems, castingProblems, cleanInsightConfig, customCategoryKey, filmProblems, insightProblems, jobProblems, type PostingAccess } from './mockCollab';
 
 const api = (BACKEND === 'supabase' ? live : mock) as unknown as typeof mock;
 
@@ -59,3 +59,12 @@ export const voteForFilm = api.voteForFilm;
 export const giveAward = api.giveAward;
 export const removeAward = api.removeAward;
 export const resetDemoCollab = api.resetDemoCollab;
+export const submitInsightFilm = api.submitInsightFilm;
+export const getInsightFilm = api.getInsightFilm;
+export const listInsightNotes = api.listInsightNotes;
+export const saveInsightNote = api.saveInsightNote;
+export const deleteInsightNote = api.deleteInsightNote;
+export const setInsightConfig = api.setInsightConfig;
+export const addFilmVersion = api.addFilmVersion;
+export const moderateInsightNotes = api.moderateInsightNotes;
+export const hideInsightNote = api.hideInsightNote;

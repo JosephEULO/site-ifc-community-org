@@ -86,6 +86,8 @@ export interface Film {
   id: string; kind: FilmKind; owner: MemberCard; title: string; logline: string; videoUrl: string; runtimeMinutes: number | null;
   credits: string; feedbackWanted: string; audience: FilmAudience; challengeId: string | null; status: FilmStatus; reviewNote: string | null;
   createdAt: string; listedAt: string | null; votes: number; votedByMe: boolean; awards: { id: string; title: string }[];
+  /** Rough Cuts Insight: private, categorised notes instead of the public ones. */
+  insight?: boolean;
 }
 export interface NewFilm {
   kind: FilmKind; title: string; logline: string; videoUrl: string; runtimeMinutes: number | null; credits: string; feedbackWanted: string;
@@ -109,3 +111,65 @@ export function parseTimecode(t: string): number | null {
   const n = parts.reduce((acc, p) => acc * 60 + Number(p), 0);
   return n <= 18000 ? n : null;
 }
+
+// Rough Cuts Insight (Joey, 2026-11-14) ------------------------------------------------------------------------------
+
+/** The 13 feedback categories a filmmaker can ask about, in this order. Filmmakers can add their own too. */
+export const INSIGHT_CATEGORIES = [
+  { key: 'story', label: 'Story & Narrative' },
+  { key: 'structure', label: 'Structure' },
+  { key: 'dialogue', label: 'Dialogue' },
+  { key: 'pacing', label: 'Pacing & Rhythm' },
+  { key: 'editing', label: 'Editing' },
+  { key: 'performances', label: 'Performances' },
+  { key: 'direction', label: 'Direction' },
+  { key: 'cinematography', label: 'Cinematography' },
+  { key: 'sound', label: 'Sound & Music' },
+  { key: 'design', label: 'Production Design & Value' },
+  { key: 'originality', label: 'Originality & Creativity' },
+  { key: 'engagement', label: 'Audience Engagement' },
+  { key: 'technical', label: 'Technical Issues' },
+] as const;
+
+export interface InsightCategory { key: string; label: string; custom: boolean; rating: boolean; timecode: boolean }
+export interface InsightQuestion { id: string; categoryKey: string | null; text: string }
+/** One numbered set of categories and questions. Notes keep the set they answered. */
+export interface InsightConfig { id: string; revision: number; categories: InsightCategory[]; questions: InsightQuestion[]; createdAt: string }
+export interface FilmVersion { id: string; label: string; videoUrl: string; runtimeSeconds: number | null; current: boolean; createdAt: string }
+
+export type Sentiment = 'positive' | 'concern' | 'mixed';
+export const SENTIMENT_LABELS: Record<Sentiment, string> = { positive: 'Works', concern: 'Concern', mixed: 'Mixed' };
+
+export interface InsightNote {
+  id: string; versionId: string; configId: string;
+  /** The viewer who wrote it: only ever yourself, unless you're the filmmaker. */
+  viewer: MemberCard;
+  categoryKey: string; sentiment: Sentiment; rating: number | null; questionId: string | null; body: string; atSeconds: number | null;
+  createdAt: string; updatedAt: string; hidden: boolean;
+}
+
+export interface InsightFilm {
+  filmId: string; genre: string; format: string; stage: string; director: string; statement: string;
+  opensAt: string | null; closesAt: string | null;
+  /** Feedback can be left (and changed) right now. */
+  open: boolean;
+  isOwner: boolean;
+  versions: FilmVersion[];
+  /** The newest set of categories and questions, and every earlier one (for reading old notes). */
+  config: InsightConfig;
+  configs: InsightConfig[];
+}
+
+export interface NewInsightFilm {
+  title: string; logline: string; videoUrl: string; runtimeMinutes: number | null; credits: string; audience: FilmAudience;
+  consentRights: boolean; consentPeople: boolean;
+  genre: string; format: string; stage: string; director: string; statement: string; versionLabel: string;
+  opensAt: string | null; closesAt: string | null;
+  categories: { key: string; label?: string; custom?: boolean; rating: boolean; timecode?: boolean }[];
+  questions: { categoryKey: string | null; text: string }[];
+}
+
+export interface NoteInput { id?: string; categoryKey: string; sentiment: Sentiment; rating: number | null; questionId: string | null; body: string; atSeconds: number | null }
+
+export const FILM_STAGES = ['Assembly', 'Rough cut', 'Fine cut', 'Picture lock', 'Sound mix', 'Final'] as const;
+export const FILM_FORMATS = ['Short', 'Feature', 'Series episode', 'Pilot', 'Documentary', 'Music video', 'Web series', 'Other'] as const;

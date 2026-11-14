@@ -155,6 +155,12 @@ language sql stable security definer set search_path = '' as $$
     and (f.feedback_opens_at is null or f.feedback_opens_at <= now()) and (f.feedback_closes_at is null or f.feedback_closes_at > now()))
 $$;
 
+-- For the app: whether the reader can leave notes on this film right now.
+create function public.insight_film_open(film uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select private.can_watch_film(film) and private.insight_open(film) and not private.owns_film(film)
+$$;
+
 -- Sharing a Rough Cut with Insight ---------------------------------------------------------------------------------
 
 create function public.submit_insight_film(d jsonb) returns uuid
@@ -322,8 +328,10 @@ grant execute on function private.owns_film(uuid), private.insight_open(uuid) to
 revoke execute on function private.clean_insight_config(jsonb, jsonb), private.no_public_notes_on_insight(), private.forget_insight_notes()
   from public, anon, authenticated;
 revoke execute on function public.submit_insight_film(jsonb), public.set_insight_config(uuid, jsonb, jsonb), public.add_film_version(uuid, text, text, int),
-  public.save_insight_note(uuid, jsonb), public.delete_insight_note(uuid), public.moderate_insight_notes(uuid), public.hide_insight_note(uuid, boolean)
+  public.save_insight_note(uuid, jsonb), public.delete_insight_note(uuid), public.moderate_insight_notes(uuid), public.hide_insight_note(uuid, boolean),
+  public.insight_film_open(uuid)
   from public, anon;
 grant execute on function public.submit_insight_film(jsonb), public.set_insight_config(uuid, jsonb, jsonb), public.add_film_version(uuid, text, text, int),
-  public.save_insight_note(uuid, jsonb), public.delete_insight_note(uuid), public.moderate_insight_notes(uuid), public.hide_insight_note(uuid, boolean)
+  public.save_insight_note(uuid, jsonb), public.delete_insight_note(uuid), public.moderate_insight_notes(uuid), public.hide_insight_note(uuid, boolean),
+  public.insight_film_open(uuid)
   to authenticated;

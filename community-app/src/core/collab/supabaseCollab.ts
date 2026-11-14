@@ -10,10 +10,10 @@ import { supabase } from '../api/supabaseClient';
 import { pictureSrc } from '../api/supabaseApi';
 import { GUIDE_PROFILE_ID } from '../guide/types';
 import type * as Mock from './mockCollab';
-import { applicationProblems, castingProblems, filmProblems, jobProblems } from './mockCollab';
-import type { Application, CastingCall, ChatReportItem, Conversation, Film, FilmFeedback, Job, JoinRequest, LoungeMessage, MemberCard, TeamMember } from './types';
+import { applicationProblems, castingProblems, cleanInsightConfig, customCategoryKey, filmProblems, insightProblems, jobProblems } from './mockCollab';
+import type { Application, CastingCall, ChatReportItem, Conversation, Film, FilmFeedback, FilmVersion, InsightConfig, InsightNote, Job, JoinRequest, LoungeMessage, MemberCard, TeamMember } from './types';
 
-export { applicationProblems, castingProblems, filmProblems, jobProblems };
+export { applicationProblems, castingProblems, cleanInsightConfig, customCategoryKey, filmProblems, insightProblems, jobProblems };
 
 const fail = <T,>(e: PostgrestError | string | null | undefined): WriteResult<T> =>
   ({ ok: false, errors: [typeof e === 'string' ? e : e?.message ?? 'That didn’t work. Try again.'] });
@@ -194,9 +194,9 @@ export const setApplicationStatus: typeof Mock.setApplicationStatus = async (_cl
 interface FilmRow {
   id: string; kind: Film['kind']; title: string; logline: string; video_url: string; runtime_minutes: number | null; credits: string; feedback_wanted: string;
   audience: Film['audience']; challenge_id: string | null; status: Film['status']; review_note: string | null; created_at: string; listed_at: string | null;
-  owner: CardRow | null; awards: { id: string; title: string }[];
+  owner: CardRow | null; awards: { id: string; title: string }[]; insight?: boolean;
 }
-const FILM = `id, kind, title, logline, video_url, runtime_minutes, credits, feedback_wanted, audience, challenge_id, status, review_note, created_at, listed_at, owner:profiles!films_owner_id_fkey(${CARD}), awards:film_awards(id, title)`;
+const FILM = `id, kind, title, logline, video_url, runtime_minutes, credits, feedback_wanted, audience, challenge_id, status, review_note, created_at, listed_at, insight, owner:profiles!films_owner_id_fkey(${CARD}), awards:film_awards(id, title)`;
 async function withVotes(rows: FilmRow[]): Promise<Film[]> {
   if (!rows.length) return [];
   const { data } = await db().rpc('film_vote_counts', { films: rows.map((r) => r.id) });
@@ -205,6 +205,7 @@ async function withVotes(rows: FilmRow[]): Promise<Film[]> {
     id: r.id, kind: r.kind, owner: toCard(r.owner) ?? DELETED, title: r.title, logline: r.logline, videoUrl: r.video_url, runtimeMinutes: r.runtime_minutes, credits: r.credits,
     feedbackWanted: r.feedback_wanted, audience: r.audience, challengeId: r.challenge_id, status: r.status, reviewNote: r.review_note, createdAt: r.created_at, listedAt: r.listed_at,
     votes: Number(votes.get(r.id)?.votes ?? 0), votedByMe: Boolean(votes.get(r.id)?.mine), awards: r.awards ?? [],
+    ...(r.insight ? { insight: true } : {}),
   }));
 }
 
@@ -240,3 +241,64 @@ export const giveAward: typeof Mock.giveAward = (_claimed, filmId, title) => rpc
 export const removeAward: typeof Mock.removeAward = async (_claimed, awardId) => done(await rpc('remove_film_award', { award: awardId }));
 
 export const resetDemoCollab: typeof Mock.resetDemoCollab = () => {};
+
+// Rough Cuts Insight: the database keeps notes private (each viewer reads only their own; the filmmaker reads all).
+
+interface ConfigRow { id: string; revision: number; categories: InsightConfig['categories']; questions: InsightConfig['questions']; created_at: string }
+interface VersionRow { id: string; label: string; video_url: string; runtime_seconds: number | null; is_current: boolean; created_at: string }
+interface NoteRow {
+  id: string; version_id: string; config_id: string; category_key: string; sentiment: InsightNote['sentiment']; rating: number | null; question_id: string | null;
+  body: string; at_seconds: number | null; created_at: string; updated_at: string; hidden_at: string | null; viewer: CardRow | null;
+}
+const toConfig = (c: ConfigRow): InsightConfig => ({ id: c.id, revision: c.revision, categories: c.categories, questions: c.questions, createdAt: c.created_at });
+const toVersion = (v: VersionRow): FilmVersion => ({ id: v.id, label: v.label, videoUrl: v.video_url, runtimeSeconds: v.runtime_seconds, current: v.is_current, createdAt: v.created_at });
+const toNote = (n: NoteRow): InsightNote => ({
+  id: n.id, versionId: n.version_id, configId: n.config_id, viewer: toCard(n.viewer) ?? DELETED, categoryKey: n.category_key, sentiment: n.sentiment,
+  rating: n.rating, questionId: n.question_id, body: n.body, atSeconds: n.at_seconds, createdAt: n.created_at, updatedAt: n.updated_at, hidden: Boolean(n.hidden_at),
+});
+const NOTE = `id, version_id, config_id, category_key, sentiment, rating, question_id, body, at_seconds, created_at, updated_at, hidden_at, viewer:profiles!insight_notes_viewer_id_fkey(${CARD})`;
+
+export const submitInsightFilm: typeof Mock.submitInsightFilm = async (_claimed, input) => {
+  const errors = insightProblems(input);
+  if (errors.length) return { ok: false, errors };
+  return rpc<string>('submit_insight_film', { d: input });
+};
+export const getInsightFilm: typeof Mock.getInsightFilm = async (claimed, filmId) => {
+  const { data: f } = await db().from('films').select('id, owner_id, status, insight, genre, film_format, stage, director, statement, feedback_opens_at, feedback_closes_at')
+    .eq('id', filmId).neq('status', 'withdrawn').maybeSingle();
+  if (!f || !f.insight) return null;
+  const [{ data: versions }, { data: configs }, { data: open }] = await Promise.all([
+    db().from('film_versions').select('id, label, video_url, runtime_seconds, is_current, created_at').eq('film_id', filmId).order('created_at'),
+    db().from('insight_configs').select('id, revision, categories, questions, created_at').eq('film_id', filmId).order('revision'),
+    db().rpc('insight_film_open', { film: filmId }),
+  ]);
+  const cfgs = ((configs ?? []) as ConfigRow[]).map(toConfig);
+  if (!cfgs.length) return null;
+  return {
+    filmId, genre: f.genre, format: f.film_format, stage: f.stage, director: f.director, statement: f.statement, opensAt: f.feedback_opens_at, closesAt: f.feedback_closes_at,
+    open: Boolean(open), isOwner: f.owner_id === uid(claimed), versions: ((versions ?? []) as VersionRow[]).map(toVersion), config: cfgs[cfgs.length - 1]!, configs: cfgs,
+  };
+};
+export const listInsightNotes: typeof Mock.listInsightNotes = async (_claimed, filmId) => {
+  const { data } = await db().from('insight_notes').select(NOTE).eq('film_id', filmId).order('at_seconds', { ascending: true, nullsFirst: true }).order('created_at');
+  return ((data ?? []) as unknown as NoteRow[]).map(toNote);
+};
+export const saveInsightNote: typeof Mock.saveInsightNote = (_claimed, filmId, input) => rpc<string>('save_insight_note', { film: filmId, note: input });
+export const deleteInsightNote: typeof Mock.deleteInsightNote = async (_claimed, noteId) => done(await rpc('delete_insight_note', { note: noteId }));
+export const setInsightConfig: typeof Mock.setInsightConfig = (_claimed, filmId, categories, questions) => {
+  const cfg = cleanInsightConfig(categories, questions);
+  if (!cfg.ok) return Promise.resolve({ ok: false, errors: cfg.errors });
+  return rpc<number>('set_insight_config', { film: filmId, categories, questions });
+};
+export const addFilmVersion: typeof Mock.addFilmVersion = (_claimed, filmId, label, url, minutes) => rpc<string>('add_film_version', { film: filmId, label, url, minutes });
+export const moderateInsightNotes: typeof Mock.moderateInsightNotes = async (_claimed, filmId) => {
+  const { data, error } = await db().rpc('moderate_insight_notes', { film: filmId });
+  if (error) return fail(error);
+  const rows = (data ?? []) as Omit<NoteRow, 'viewer'>[] & { viewer_id: string }[];
+  // The cards come from profiles, which members may read anyway.
+  const ids = [...new Set((rows as unknown as { viewer_id: string }[]).map((r) => r.viewer_id))];
+  const { data: cards } = ids.length ? await db().from('profiles').select(CARD).in('id', ids) : { data: [] };
+  const byId = new Map(((cards ?? []) as CardRow[]).map((c) => [c.id, c]));
+  return { ok: true, value: (rows as unknown as (NoteRow & { viewer_id: string })[]).map((r) => toNote({ ...r, viewer: byId.get(r.viewer_id) ?? null })) };
+};
+export const hideInsightNote: typeof Mock.hideInsightNote = async (_claimed, noteId, hidden) => done(await rpc('hide_insight_note', { note: noteId, hidden }));

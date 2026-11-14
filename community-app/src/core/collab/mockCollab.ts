@@ -27,7 +27,8 @@ import type { Member, NotificationKind, Viewer } from '../types';
 import {
   MESSAGE_LIMITS, type Application, type ApplicationStatus, type CastingCall, type ChatReportItem, type Conversation, type DirectMessage,
   type Film, type FilmFeedback, type FilmKind, type Job, type JoinRequest, type LoungeMessage, type MemberCard, type NewCastingCall, type NewFilm,
-  type NewJob, type ProjectDetail, type TeamMember,
+  type NewJob, type ProjectDetail, type TeamMember, INSIGHT_CATEGORIES, type FilmVersion, type InsightCategory, type InsightConfig,
+  type InsightFilm, type InsightNote, type InsightQuestion, type NewInsightFilm, type NoteInput,
 } from './types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 120;
@@ -61,6 +62,10 @@ interface StoredJob extends Omit<Job, 'postedBy'> { postedById: string }
 interface StoredApplication extends Omit<Application, 'applicant'> { applicantId: string }
 interface StoredFilm extends Omit<Film, 'owner' | 'votes' | 'votedByMe' | 'awards'> { ownerId: string }
 interface StoredFeedback { id: string; filmId: string; authorId: string; body: string; atSeconds: number | null; createdAt: string; hidden?: boolean }
+interface StoredInsight { filmId: string; genre: string; format: string; stage: string; director: string; statement: string; opensAt: string | null; closesAt: string | null }
+interface StoredVersion extends FilmVersion { filmId: string }
+interface StoredConfig extends InsightConfig { filmId: string }
+interface StoredNote extends Omit<InsightNote, 'viewer'> { filmId: string; viewerId: string }
 
 interface State {
   conversations: StoredConversation[];
@@ -77,6 +82,10 @@ interface State {
   feedback: StoredFeedback[];
   votes: { filmId: string; memberId: string }[];
   awards: { id: string; filmId: string; title: string }[];
+  insight: StoredInsight[];
+  versions: StoredVersion[];
+  configs: StoredConfig[];
+  notes: StoredNote[];
 }
 
 const KEY = 'ifc-demo-collab-v1';
@@ -120,6 +129,7 @@ function sample(): State {
       { id: 'film-tears-of-steel', kind: 'screening', ownerId: 'm-joseph', title: 'Tears of Steel', logline: 'In a future Amsterdam, a group of scientists try to save the world by reliving one painful breakup.', videoUrl: 'https://www.youtube.com/watch?v=R6MlUcmOul8', runtimeMinutes: 12, credits: 'Directed by Ian Hubert. A Blender Foundation open movie (2012), licensed CC BY 3.0. Sample entry shared by the Indie Film Collective.', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(3 * DAY), listedAt: ago(3 * DAY) },
       { id: 'film-cosmos-laundromat', kind: 'screening', ownerId: 'm-joseph', title: 'Cosmos Laundromat', logline: 'A suicidal sheep on a desolate island meets a salesman who offers him the gift of a lifetime.', videoUrl: 'https://www.youtube.com/watch?v=Y-rmzh0PI3c', runtimeMinutes: 12, credits: 'Directed by Mathieu Auvray. A Blender Institute open movie (2015), licensed CC BY 4.0. Sample entry shared by the Indie Film Collective.', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(2 * DAY), listedAt: ago(2 * DAY) },
       { id: 'film-spring', kind: 'screening', ownerId: 'm-joseph', title: 'Spring', logline: 'A shepherd girl and her dog face ancient spirits to bring back the cycle of life.', videoUrl: 'https://www.youtube.com/watch?v=WhWc3b3KhnY', runtimeMinutes: 8, credits: 'Directed by Andy Goralczyk. A Blender Animation Studio open movie (2019), licensed CC BY 4.0. Sample entry shared by the Indie Film Collective.', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(DAY), listedAt: ago(DAY) },
+      sampleInsight().film,
       { id: 'film-pending', kind: 'screening', ownerId: 'm-june', title: 'Signal', logline: 'A radio host gets a call from herself, twenty years older.', videoUrl: REEL, runtimeMinutes: 9, credits: 'June Park', feedbackWanted: '', audience: 'members', challengeId: null, status: 'pending', reviewNote: null, createdAt: ago(DAY), listedAt: null },
       { id: 'film-rough', kind: 'rough_cut', ownerId: 'm-rosa', title: 'Night Market (rough cut)', logline: 'A street vendor’s last night before the market closes for good.', videoUrl: REEL, runtimeMinutes: 18, credits: 'Rosa Delgado', feedbackWanted: 'Does the middle drag? Is the ending clear?', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(2 * DAY), listedAt: ago(2 * DAY) },
     ],
@@ -129,6 +139,55 @@ function sample(): State {
     ],
     votes: [{ filmId: 'film-late-shift', memberId: 'm-theo' }, { filmId: 'film-late-shift', memberId: 'm-maya' }, { filmId: 'film-ferry', memberId: 'm-rosa' }],
     awards: [{ id: 'aw-1', filmId: 'film-late-shift', title: 'Staff pick, November' }],
+    ...insightState(),
+  };
+}
+
+function insightState(): Pick<State, 'insight' | 'versions' | 'configs' | 'notes'> {
+  const { film: _film, ...rest } = sampleInsight();
+  return rest;
+}
+
+/**
+ * A sample Rough Cut with Insight on (Joey's, so the Super-admin account sees every note as its filmmaker). The notes
+ * are invented sample data from the demo members; the video is the demo placeholder.
+ */
+function sampleInsight(): Pick<State, 'insight' | 'versions' | 'configs' | 'notes'> & { film: StoredFilm } {
+  const filmId = 'film-tollbooth';
+  const film: StoredFilm = { id: filmId, kind: 'rough_cut', ownerId: 'm-joseph', title: 'Tollbooth (rough cut, sample)', logline: 'A night-shift toll collector notices the same car three nights running, and starts to wonder who is watching whom.', videoUrl: REEL, runtimeMinutes: 10, credits: 'Sample entry for Rough Cuts Insight. Placeholder video: Big Buck Bunny (Blender Foundation, CC BY 3.0).', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(3 * DAY), listedAt: ago(3 * DAY), insight: true };
+  const v1: StoredVersion = { id: 'ver-tollbooth-1', filmId, label: 'V1', videoUrl: REEL, runtimeSeconds: 596, current: true, createdAt: ago(3 * DAY) };
+  const cfg: StoredConfig = {
+    id: 'cfg-tollbooth-1', filmId, revision: 1, createdAt: ago(3 * DAY),
+    categories: [
+      { key: 'story', label: 'Story & Narrative', custom: false, rating: true, timecode: true },
+      { key: 'pacing', label: 'Pacing & Rhythm', custom: false, rating: true, timecode: true },
+      { key: 'dialogue', label: 'Dialogue', custom: false, rating: false, timecode: true },
+      { key: 'sound', label: 'Sound & Music', custom: false, rating: false, timecode: true },
+      { key: 'custom-ending', label: 'The ending', custom: true, rating: true, timecode: true },
+    ],
+    questions: [
+      { id: 'q1', categoryKey: 'pacing', text: 'Where did your attention drift?' },
+      { id: 'q2', categoryKey: null, text: 'What stays with you after it ends?' },
+    ],
+  };
+  const n = (id: string, viewerId: string, categoryKey: string, sentiment: StoredNote['sentiment'], body: string, atSeconds: number | null, rating: number | null = null, questionId: string | null = null): StoredNote =>
+    ({ id, filmId, versionId: v1.id, configId: cfg.id, viewerId, categoryKey, sentiment, rating, questionId, body, atSeconds, createdAt: ago(2 * DAY), updatedAt: ago(2 * DAY), hidden: false });
+  return {
+    film,
+    insight: [{ filmId, genre: 'Thriller', format: 'Short', stage: 'Rough cut', director: 'Joseph A. Eulo', statement: 'First full cut. I want to know whether the middle holds and whether the ending lands.', opensAt: ago(3 * DAY), closesAt: new Date(Date.now() + 14 * DAY).toISOString() }],
+    versions: [v1],
+    configs: [cfg],
+    notes: [
+      n('note-s1', 'm-maya', 'pacing', 'concern', 'The diner scene feels long. I checked the time twice.', 262, 2, 'q1'),
+      n('note-s2', 'm-maya', 'story', 'positive', 'The setup with the same car is gripping from the first night.', 48, 4),
+      n('note-s3', 'm-theo', 'pacing', 'concern', 'The diner conversation drags; I would trim it by a third.', 270, 3, 'q1'),
+      n('note-s4', 'm-theo', 'dialogue', 'positive', 'The toll collector’s lines are dry and funny.', 120),
+      n('note-s5', 'm-rosa', 'pacing', 'concern', 'I would shorten the restaurant sequence.', 255, 2),
+      n('note-s6', 'm-rosa', 'sound', 'mixed', 'The hum of the booth works, but the music cue at the end is loud.', 540),
+      n('note-s7', 'm-luis', 'custom-ending', 'concern', 'I didn’t understand who was in the car at the end.', 575, 2),
+      n('note-s8', 'm-june', 'custom-ending', 'positive', 'Loved the ambiguous last shot.', 580, 5, 'q2'),
+      n('note-s9', 'm-june', 'dialogue', 'concern', 'The phone call line about the manager felt on the nose.', 330),
+    ],
   };
 }
 
@@ -729,6 +788,7 @@ export function addFeedback(claimed: Viewer, filmId: string, body: string, atSec
   const f = state.films.find((x) => x.id === filmId);
   if (!f || !canWatch(v, f)) return fail('That film isn’t here.');
   if (f.status !== 'listed') return fail('Feedback opens once the film is listed.');
+  if (f.insight) return fail('This film collects private notes. Use the notes beside the player.');
   const words = body.trim();
   if (words.length < 2 || words.length > 2000) return fail('Feedback is 2 to 2,000 characters.');
   if (atSeconds !== null && (atSeconds < 0 || atSeconds > 18000)) return fail('That time code isn’t in the film.');
@@ -771,5 +831,207 @@ export function giveAward(claimed: Viewer, filmId: string, title: string): Promi
 export function removeAward(claimed: Viewer, awardId: string): Promise<WriteResult<true>> {
   if (!isSuperAdmin(trusted(claimed))) return fail('Only the Super Admin removes awards.');
   set({ awards: state.awards.filter((a) => a.id !== awardId) });
+  return ok(true);
+}
+
+// Rough Cuts Insight (Joey, 2026-11-14): the same rules as supabase/migrations/20261114130000_rough_cuts_insight.sql.
+// A viewer reads only their own notes; the filmmaker reads every note on their film; moderators look only through
+// moderateInsightNotes, which is logged.
+
+const INSIGHT_KEYS: readonly string[] = INSIGHT_CATEGORIES.map((c) => c.key);
+const fixedLabel = (key: string) => INSIGHT_CATEGORIES.find((c) => c.key === key)?.label ?? key;
+
+/** The filmmaker's categories and questions, cleaned, or what's wrong in the app's words. */
+export function cleanInsightConfig(categories: NewInsightFilm['categories'], questions: NewInsightFilm['questions']):
+  { ok: true; categories: InsightCategory[]; questions: InsightQuestion[] } | { ok: false; errors: string[] } {
+  const e: string[] = [];
+  if (!categories.length) e.push('Choose at least one feedback category.');
+  if (categories.length > 20) e.push('Choose up to 20 feedback categories.');
+  const out: InsightCategory[] = [];
+  for (const c of categories) {
+    const key = c.key.trim().toLowerCase();
+    const label = (c.label ?? '').trim();
+    if (c.custom) {
+      if (!/^custom-[a-z0-9-]{1,30}$/.test(key)) { e.push('A custom category needs a name.'); continue; }
+      if (label.length < 2 || label.length > 40) { e.push('Name each custom category in 2 to 40 characters.'); continue; }
+    } else if (!INSIGHT_KEYS.includes(key)) { e.push('That feedback category isn’t one of the choices.'); continue; }
+    if (out.some((o) => o.key === key)) { e.push('Each category can be chosen once.'); continue; }
+    out.push({ key, label: c.custom ? label : fixedLabel(key), custom: Boolean(c.custom), rating: Boolean(c.rating), timecode: c.timecode ?? true });
+  }
+  if (questions.length > 10) e.push('Ask up to 10 questions.');
+  const qs: InsightQuestion[] = [];
+  questions.forEach((q, i) => {
+    const text = q.text.trim();
+    if (text.length < 5 || text.length > 300) e.push('Each question is 5 to 300 characters.');
+    else if (q.categoryKey && !out.some((o) => o.key === q.categoryKey)) e.push('A question belongs to one of the chosen categories, or to the whole film.');
+    else qs.push({ id: `q${i + 1}`, categoryKey: q.categoryKey, text });
+  });
+  return e.length ? { ok: false, errors: [...new Set(e)] } : { ok: true, categories: out, questions: qs };
+}
+
+/** A slug for a custom category from its name: "The ending" becomes custom-the-ending. */
+export const customCategoryKey = (label: string) => `custom-${label.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'category'}`;
+
+export function insightProblems(input: NewInsightFilm): string[] {
+  const e = filmProblems({ ...input, kind: 'rough_cut', feedbackWanted: '', challengeId: null });
+  const cfg = cleanInsightConfig(input.categories, input.questions);
+  if (!cfg.ok) e.push(...cfg.errors);
+  const label = input.versionLabel.trim();
+  if (label.length < 1 || label.length > 30) e.push('Name the version in up to 30 characters, like V1.');
+  if (input.closesAt && Date.parse(input.closesAt) <= Date.parse(input.opensAt ?? now())) e.push('Feedback has to close after it opens.');
+  return e;
+}
+
+const insightOf = (filmId: string) => state.insight.find((x) => x.filmId === filmId);
+const isOpen = (f: StoredFilm, i: StoredInsight) => f.status === 'listed' && (!i.opensAt || Date.parse(i.opensAt) <= Date.now()) && (!i.closesAt || Date.parse(i.closesAt) > Date.now());
+const latestConfig = (filmId: string) => state.configs.filter((c) => c.filmId === filmId).sort((a, b) => b.revision - a.revision)[0]!;
+const strip = <T extends { filmId: string },>({ filmId: _f, ...rest }: T) => rest;
+
+export function submitInsightFilm(claimed: Viewer, input: NewInsightFilm): Promise<WriteResult<string>> {
+  const v = trusted(claimed);
+  const me = v.member?.id;
+  if (!me) return fail('Sign in to share a film.');
+  if (!meets(v, 'filmmaker')) return fail('Sharing Rough Cuts starts at the Filmmaker tier.');
+  const e = insightProblems(input);
+  if (e.length) return fail(...e);
+  if (state.films.filter((f) => f.ownerId === me && Date.parse(f.createdAt) > Date.now() - DAY).length >= 5) return fail('You’ve shared 5 films today. Try again tomorrow.');
+  const cfg = cleanInsightConfig(input.categories, input.questions) as { ok: true; categories: InsightCategory[]; questions: InsightQuestion[] };
+  const id = newId('film');
+  const url = input.videoUrl.trim();
+  set({
+    films: [...state.films, { id, kind: 'rough_cut', ownerId: me, title: input.title.trim(), logline: input.logline.trim(), videoUrl: url, runtimeMinutes: input.runtimeMinutes, credits: input.credits.trim().slice(0, 1500), feedbackWanted: '', audience: input.audience, challengeId: null, status: 'listed', reviewNote: null, createdAt: now(), listedAt: now(), insight: true }],
+    insight: [...state.insight, { filmId: id, genre: input.genre.trim().slice(0, 40), format: input.format.trim().slice(0, 40), stage: input.stage.trim().slice(0, 40), director: input.director.trim().slice(0, 100), statement: input.statement.trim().slice(0, 1500), opensAt: input.opensAt, closesAt: input.closesAt }],
+    versions: [...state.versions, { id: newId('ver'), filmId: id, label: input.versionLabel.trim(), videoUrl: url, runtimeSeconds: input.runtimeMinutes ? input.runtimeMinutes * 60 : null, current: true, createdAt: now() }],
+    configs: [...state.configs, { id: newId('cfg'), filmId: id, revision: 1, categories: cfg.categories, questions: cfg.questions, createdAt: now() }],
+  });
+  return ok(id);
+}
+
+export function getInsightFilm(claimed: Viewer, filmId: string): Promise<InsightFilm | null> {
+  const v = trusted(claimed);
+  const f = state.films.find((x) => x.id === filmId && x.status !== 'withdrawn');
+  const i = insightOf(filmId);
+  if (!f || !f.insight || !i || !canWatch(v, f)) return delay(null);
+  const configs = state.configs.filter((c) => c.filmId === filmId).sort((a, b) => a.revision - b.revision).map(strip);
+  return delay({
+    filmId, genre: i.genre, format: i.format, stage: i.stage, director: i.director, statement: i.statement, opensAt: i.opensAt, closesAt: i.closesAt,
+    open: isOpen(f, i), isOwner: f.ownerId === v.member?.id,
+    versions: state.versions.filter((x) => x.filmId === filmId).sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map(strip),
+    config: configs[configs.length - 1]!, configs,
+  });
+}
+
+const noteView = (n: StoredNote): InsightNote => {
+  const { filmId: _f, viewerId, ...rest } = n;
+  return { ...rest, viewer: cardOf(viewerId) ?? { id: '', handle: '', displayName: 'Deleted member', avatar: { from: '#2a2118', to: '#0b0b0d', alt: '' } } };
+};
+
+/** Your own notes on a film, or every note when it's your film. Nobody else gets any. */
+export function listInsightNotes(claimed: Viewer, filmId: string): Promise<InsightNote[]> {
+  const v = trusted(claimed);
+  const me = v.member?.id;
+  const f = state.films.find((x) => x.id === filmId);
+  if (!me || !f || !f.insight) return delay([]);
+  const mine = f.ownerId === me;
+  return delay(state.notes.filter((n) => n.filmId === filmId && (mine || n.viewerId === me) && active(n.viewerId))
+    .sort((a, b) => (a.atSeconds ?? -1) - (b.atSeconds ?? -1) || a.createdAt.localeCompare(b.createdAt)).map(noteView));
+}
+
+export function saveInsightNote(claimed: Viewer, filmId: string, input: NoteInput): Promise<WriteResult<string>> {
+  const v = trusted(claimed);
+  const me = v.member?.id;
+  if (!me) return fail('Sign in to leave feedback.');
+  const f = state.films.find((x) => x.id === filmId);
+  const i = insightOf(filmId);
+  if (!f || !i || !canWatch(v, f)) return fail('That film isn’t here.');
+  if (f.ownerId === me) return fail('Filmmakers read the notes; viewers write them.');
+  if (!isOpen(f, i)) return fail('Feedback isn’t open on this film right now.');
+  const existing = input.id ? state.notes.find((n) => n.id === input.id && n.filmId === filmId && n.viewerId === me) : undefined;
+  if (input.id && !existing) return fail('That note isn’t yours to change.');
+  const cfg = existing ? state.configs.find((c) => c.id === existing.configId)! : latestConfig(filmId);
+  const version = existing ? existing.versionId : state.versions.find((x) => x.filmId === filmId && x.current)!.id;
+  const cat = cfg.categories.find((c) => c.key === input.categoryKey);
+  if (!cat) return fail('Choose one of the categories the filmmaker asked about.');
+  if (!['positive', 'concern', 'mixed'].includes(input.sentiment)) return fail('Say whether it works, is a concern, or is mixed.');
+  const words = input.body.trim();
+  if (words.length < 2 || words.length > 2000) return fail('A note is 2 to 2,000 characters.');
+  if (input.rating !== null) {
+    if (!cat.rating) return fail('The filmmaker didn’t ask for a rating here.');
+    if (!Number.isInteger(input.rating) || input.rating < 1 || input.rating > 5) return fail('Ratings are 1 to 5.');
+  }
+  if (input.atSeconds !== null) {
+    const runtime = state.versions.find((x) => x.id === version)?.runtimeSeconds ?? 18000;
+    if (!Number.isInteger(input.atSeconds) || input.atSeconds < 0) return fail('That time code isn’t in the film.');
+    if (input.atSeconds > runtime) return fail('That time code is past the end of the film.');
+  }
+  if (input.questionId && !cfg.questions.some((q) => q.id === input.questionId)) return fail('That question isn’t asked here.');
+  const fields = { categoryKey: cat.key, sentiment: input.sentiment, rating: input.rating, questionId: input.questionId, body: words, atSeconds: input.atSeconds };
+  if (existing) {
+    set({ notes: state.notes.map((n) => (n.id === existing.id ? { ...n, ...fields, updatedAt: now() } : n)) });
+    return ok(existing.id);
+  }
+  if (state.notes.filter((n) => n.viewerId === me && Date.parse(n.createdAt) > Date.now() - 10 * MIN).length >= 40) return fail('You’re leaving notes very fast. Wait a few minutes.');
+  const first = !state.notes.some((n) => n.filmId === filmId && n.versionId === version && n.viewerId === me);
+  const id = newId('note');
+  set({ notes: [...state.notes, { id, filmId, versionId: version, configId: cfg.id, viewerId: me, ...fields, createdAt: now(), updatedAt: now(), hidden: false }] });
+  if (first) notify(f.ownerId, 'film_feedback', me, `/rough-cuts/${filmId}`);
+  return ok(id);
+}
+
+export function deleteInsightNote(claimed: Viewer, noteId: string): Promise<WriteResult<true>> {
+  const me = trusted(claimed).member?.id;
+  const n = state.notes.find((x) => x.id === noteId && x.viewerId === me);
+  if (!n) return fail('That note isn’t yours to delete.');
+  const f = state.films.find((x) => x.id === n.filmId)!;
+  if (!isOpen(f, insightOf(n.filmId)!)) return fail('Feedback has closed, so notes can’t change now.');
+  set({ notes: state.notes.filter((x) => x.id !== noteId) });
+  return ok(true);
+}
+
+export function setInsightConfig(claimed: Viewer, filmId: string, categories: NewInsightFilm['categories'], questions: NewInsightFilm['questions']): Promise<WriteResult<number>> {
+  const me = trusted(claimed).member?.id;
+  const f = state.films.find((x) => x.id === filmId && x.insight && x.ownerId === me);
+  if (!f || !me) return fail('Only the filmmaker changes the questions.');
+  const cfg = cleanInsightConfig(categories, questions);
+  if (!cfg.ok) return fail(...cfg.errors);
+  const revision = latestConfig(filmId).revision + 1;
+  set({ configs: [...state.configs, { id: newId('cfg'), filmId, revision, categories: cfg.categories, questions: cfg.questions, createdAt: now() }] });
+  return ok(revision);
+}
+
+export function addFilmVersion(claimed: Viewer, filmId: string, label: string, url: string, minutes: number | null): Promise<WriteResult<string>> {
+  const me = trusted(claimed).member?.id;
+  const f = state.films.find((x) => x.id === filmId && x.insight && x.ownerId === me && x.status !== 'withdrawn');
+  if (!f || !me) return fail('Only the filmmaker adds versions.');
+  const l = label.trim();
+  if (l.length < 1 || l.length > 30) return fail('Name the version in up to 30 characters, like V2.');
+  if (state.versions.some((x) => x.filmId === filmId && x.label.toLowerCase() === l.toLowerCase())) return fail('That version name is taken.');
+  if (!isReel(url.trim())) return fail('Add a YouTube or Vimeo link. Films are shown from those sites, never uploaded here.');
+  if (minutes !== null && (!Number.isInteger(minutes) || minutes < 1 || minutes > 300)) return fail('Runtime is 1 to 300 minutes.');
+  const id = newId('ver');
+  set({
+    versions: [...state.versions.map((x) => (x.filmId === filmId ? { ...x, current: false } : x)), { id, filmId, label: l, videoUrl: url.trim(), runtimeSeconds: minutes ? minutes * 60 : null, current: true, createdAt: now() }],
+    films: state.films.map((x) => (x.id === filmId ? { ...x, videoUrl: url.trim(), runtimeMinutes: minutes ?? x.runtimeMinutes } : x)),
+  });
+  return ok(id);
+}
+
+/** Moderators' separate look at a film's notes. Every look goes in the audit log. */
+export function moderateInsightNotes(claimed: Viewer, filmId: string): Promise<WriteResult<InsightNote[]>> {
+  const v = trusted(claimed);
+  if (!canModerate(v)) return fail('Only community moderators review notes.');
+  const f = state.films.find((x) => x.id === filmId && x.insight);
+  if (!f) return fail('That film isn’t here.');
+  adminStore.log({ actorId: v.member!.id, area: 'content', summary: 'Opened the private notes on a film for moderation', detail: f.title });
+  return ok(state.notes.filter((n) => n.filmId === filmId).sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map(noteView));
+}
+
+export function hideInsightNote(claimed: Viewer, noteId: string, hidden: boolean): Promise<WriteResult<true>> {
+  const v = trusted(claimed);
+  if (!canModerate(v)) return fail('Only community moderators can hide notes.');
+  const n = state.notes.find((x) => x.id === noteId);
+  if (!n) return fail('That note isn’t here.');
+  set({ notes: state.notes.map((x) => (x.id === noteId ? { ...x, hidden } : x)) });
+  adminStore.log({ actorId: v.member!.id, area: 'content', summary: hidden ? 'Hid a private film note' : 'Restored a private film note' });
   return ok(true);
 }

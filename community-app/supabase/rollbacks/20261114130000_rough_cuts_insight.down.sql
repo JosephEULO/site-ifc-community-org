@@ -10,6 +10,7 @@ drop function if exists public.save_insight_note(uuid, jsonb);
 drop function if exists public.add_film_version(uuid, text, text, int);
 drop function if exists public.set_insight_config(uuid, jsonb, jsonb);
 drop function if exists public.submit_insight_film(jsonb);
+drop function if exists public.insight_film_open(uuid);
 drop function if exists private.insight_open(uuid);
 drop function if exists private.clean_insight_config(jsonb, jsonb);
 drop function if exists private.insight_category_keys();

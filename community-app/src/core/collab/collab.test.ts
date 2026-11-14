@@ -169,3 +169,76 @@ describe('Rough Cuts and the Screening room', () => {
     expect(parseTimecode('soon')).toBeNull();
   });
 });
+
+describe('Rough Cuts Insight (Joey, 2026-11-14)', () => {
+  const insightFilm = (extra: Partial<Parameters<typeof c.submitInsightFilm>[1]> = {}) => ({
+    title: 'Tráfico (rough cut)', logline: 'A toll collector sees one car too many.', videoUrl: 'https://vimeo.com/123456789', runtimeMinutes: 12, credits: '',
+    audience: 'members' as const, consentRights: true, consentPeople: true, genre: 'Thriller', format: 'Short', stage: 'Rough cut', director: 'Rosa Delgado',
+    statement: '', versionLabel: 'V1', opensAt: null, closesAt: null,
+    categories: [{ key: 'pacing', rating: true }, { key: 'dialogue', rating: false }, { key: 'custom-ending', label: 'The ending', custom: true, rating: false }],
+    questions: [{ categoryKey: 'pacing', text: 'Where did your attention drift?' }],
+    ...extra,
+  });
+  const share = async () => {
+    const r = await c.submitInsightFilm(as('m-rosa'), insightFilm());
+    if (!r.ok) throw new Error(r.errors.join(', '));
+    return r.value;
+  };
+  const note = (who: string, filmId: string, extra: Partial<Parameters<typeof c.saveInsightNote>[2]> = {}) =>
+    c.saveInsightNote(as(who), filmId, { categoryKey: 'pacing', sentiment: 'concern', rating: null, questionId: null, body: `${who}: the middle drags`, atSeconds: 300, ...extra });
+
+  it('a filmmaker shares a cut with chosen categories; viewers get only those categories', async () => {
+    const id = await share();
+    const info = await c.getInsightFilm(as('m-maya'), id);
+    expect(info?.config.categories.map((x) => x.label)).toEqual(['Pacing & Rhythm', 'Dialogue', 'The ending']);
+    expect(info?.versions.map((v) => [v.label, v.runtimeSeconds])).toEqual([['V1', 720]]);
+    expect(info?.isOwner).toBe(false);
+    expect((await c.submitInsightFilm(as('m-maya'), insightFilm())).ok).toBe(false); // Filmmaker tier
+    expect((await note('m-maya', id, { categoryKey: 'cinematography' })).ok).toBe(false);
+  });
+
+  it('each viewer reads only their own notes; the filmmaker reads all; another filmmaker reads none', async () => {
+    const id = await share();
+    const maya = await note('m-maya', id);
+    expect(maya.ok).toBe(true);
+    expect((await note('m-theo', id, { categoryKey: 'dialogue', sentiment: 'positive', body: 'Theo: sharp lines', atSeconds: 95 })).ok).toBe(true);
+    expect((await c.listInsightNotes(as('m-maya'), id)).map((n) => n.body)).toEqual(['m-maya: the middle drags']);
+    expect((await c.listInsightNotes(as('m-theo'), id)).map((n) => n.body)).toEqual(['Theo: sharp lines']);
+    expect((await c.listInsightNotes(as('m-rosa'), id)).map((n) => n.body).sort()).toEqual(['Theo: sharp lines', 'm-maya: the middle drags']);
+    expect(await c.listInsightNotes(as('m-joseph'), id)).toEqual([]);
+    expect(await c.listInsightNotes(as('m-sam'), id)).toEqual([]);
+    // Theo can't change or delete Maya's note; moderators look only through the logged review.
+    const mayaId = maya.ok ? maya.value : '';
+    expect((await note('m-theo', id, { id: mayaId, body: 'changed by Theo' })).ok).toBe(false);
+    expect((await c.deleteInsightNote(as('m-theo'), mayaId)).ok).toBe(false);
+    const review = await c.moderateInsightNotes(as('m-sam'), id);
+    expect(review.ok && review.value.length).toBe(2);
+    expect((await c.moderateInsightNotes(as('m-maya'), id)).ok).toBe(false);
+  });
+
+  it('checks ratings, time codes, the window and the filmmaker’s own notes', async () => {
+    const id = await share();
+    expect((await note('m-maya', id, { categoryKey: 'dialogue', rating: 4 })).ok).toBe(false);
+    expect((await note('m-maya', id, { rating: 6 })).ok).toBe(false);
+    expect((await note('m-maya', id, { atSeconds: 900 })).ok).toBe(false);
+    expect((await note('m-rosa', id)).ok).toBe(false);
+    const later = await c.submitInsightFilm(as('m-rosa'), insightFilm({ title: 'Blink (rough cut)', opensAt: new Date(Date.now() + 86_400_000).toISOString() }));
+    expect(later.ok && (await note('m-maya', later.value)).ok).toBe(false);
+    expect((await c.addFeedback(as('m-maya'), id, 'A public note here', null)).ok).toBe(false);
+  });
+
+  it('keeps each note with the version and question set it answered', async () => {
+    const id = await share();
+    await note('m-maya', id, { categoryKey: 'dialogue', sentiment: 'concern', body: 'On V1: stiff dialogue' });
+    expect((await c.setInsightConfig(as('m-rosa'), id, [{ key: 'editing', rating: false }], [])).ok).toBe(true);
+    expect((await c.addFilmVersion(as('m-rosa'), id, 'V2', 'https://vimeo.com/987654321', 11)).ok).toBe(true);
+    expect((await c.addFilmVersion(as('m-maya'), id, 'V3', 'https://vimeo.com/987654321', 11)).ok).toBe(false);
+    expect((await note('m-maya', id, { categoryKey: 'dialogue', body: 'still stiff' })).ok).toBe(false);
+    await note('m-maya', id, { categoryKey: 'editing', sentiment: 'positive', body: 'On V2: tighter', atSeconds: 60 });
+    const info = (await c.getInsightFilm(as('m-rosa'), id))!;
+    const notes = await c.listInsightNotes(as('m-rosa'), id);
+    const label = (versionId: string) => info.versions.find((v) => v.id === versionId)?.label;
+    const revision = (configId: string) => info.configs.find((x) => x.id === configId)?.revision;
+    expect(notes.map((n) => [n.body, label(n.versionId), revision(n.configId)]).sort()).toEqual([['On V1: stiff dialogue', 'V1', 1], ['On V2: tighter', 'V2', 2]]);
+  });
+});

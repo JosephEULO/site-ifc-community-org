@@ -12,6 +12,8 @@ import { Button, ButtonLink, Card, EmptyState, MockBadge, PageHeader, Pill, Skel
 import { AdminDialog, Errors, inputClass, labelClass } from '../admin/AdminDialog';
 import { useAdminMutation } from '../admin/useAdminMutation';
 import { FilmPlayer, filmStill, MemberChip, Poster, shortDate } from './shared';
+import { InsightPanel } from '../insight/InsightPanel';
+import { SubmitInsightDialog } from '../insight/SubmitInsightDialog';
 
 const COPY: Record<FilmKind, { title: string; path: string; label: string; intro: string; empty: string }> = {
   rough_cut: {
@@ -34,7 +36,7 @@ export function FilmCard({ film: f }: { film: Film }) {
     <Link to={`${copy.path}/${f.id}`} className="block h-full overflow-hidden border border-line bg-surface transition hover:border-tungsten/60">
       <Poster still={filmStill(f.videoUrl, f.title)} icon={f.kind === 'rough_cut' ? 'roughcuts' : 'screening'} className="h-36" />
       <div className="p-4">
-        <div className="flex flex-wrap gap-1.5">{f.status !== 'listed' && <Pill>{STATUS_LABEL[f.status]}</Pill>}{f.awards.map((a) => <Pill key={a.id} tone="tungsten">{a.title}</Pill>)}</div>
+        <div className="flex flex-wrap gap-1.5">{f.insight && <Pill tone="tungsten">Insight</Pill>}{f.status !== 'listed' && <Pill>{STATUS_LABEL[f.status]}</Pill>}{f.awards.map((a) => <Pill key={a.id} tone="tungsten">{a.title}</Pill>)}</div>
         <p className="mt-1 font-medium">{f.title}</p>
         <p className="mt-1 line-clamp-2 text-sm text-muted">{f.logline}</p>
         <p className="mt-2 text-xs text-muted">{f.owner.displayName}{f.runtimeMinutes ? ` · ${f.runtimeMinutes} min` : ''}{f.kind === 'screening' ? ` · ${f.votes} ${f.votes === 1 ? 'vote' : 'votes'}` : ''}</p>
@@ -105,7 +107,7 @@ export function FilmsPage({ kind }: { kind: FilmKind }) {
       {isLoading ? <Skeleton className="h-40" /> : !rest.length ? <EmptyState level="h2" title={copy.empty}>{canShare ? 'Be the first to share one.' : ''}</EmptyState> : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{rest.map((f) => <li key={f.id}><FilmCard film={f} /></li>)}</ul>
       )}
-      {sharing && <SubmitFilmDialog kind={kind} onClose={() => setSharing(false)} />}
+      {sharing && (kind === 'rough_cut' ? <SubmitInsightDialog onClose={() => setSharing(false)} /> : <SubmitFilmDialog kind={kind} onClose={() => setSharing(false)} />)}
     </div>
   );
 }
@@ -202,41 +204,53 @@ export function FilmPage({ kind }: { kind: FilmKind }) {
   const { id = '' } = useParams();
   const { viewer } = useViewer();
   const version = useSession((s) => s.storeVersion);
-  const { data: film, isLoading } = useQuery({ queryKey: ['film', id, viewer.member?.id, version], queryFn: () => getFilm(viewer, id) });
+  // Keeps the page (and its player) in place while a note saves.
+  const { data: film, isLoading } = useQuery({ queryKey: ['film', id, viewer.member?.id, version], queryFn: () => getFilm(viewer, id), placeholderData: (prev) => (prev?.id === id ? prev : undefined) });
   const copy = COPY[kind];
   const vote = useAdminMutation((voted: boolean) => voteForFilm(viewer, id, voted));
   const withdraw = useAdminMutation(() => withdrawFilm(viewer, id));
   if (isLoading) return <Skeleton className="h-80" />;
   if (!film || film.kind !== kind) return <EmptyState page title={`This ${copy.label} isn’t here`} action={<ButtonLink to={copy.path} variant="secondary">Back to {copy.title}</ButtonLink>} />;
   const mine = film.owner.id === viewer.member?.id;
+  const header = (
+    <>
+      <div className="flex flex-wrap gap-2">
+        {film.status !== 'listed' && <Pill>{STATUS_LABEL[film.status]}</Pill>}
+        {kind === 'rough_cut' && <Pill>{AUDIENCE_LABELS[film.audience]}</Pill>}
+        {film.awards.map((a) => <Pill key={a.id} tone="tungsten">{a.title}</Pill>)}
+      </div>
+      <h1 className="mt-3 font-display text-4xl">{film.title}</h1>
+      <p className="mt-2 text-lg">{film.logline}</p>
+      <div className="mt-3 text-sm"><MemberChip member={film.owner} note={`${film.runtimeMinutes ? `${film.runtimeMinutes} min · ` : ''}${shortDate(film.listedAt ?? film.createdAt)}`} /></div>
+      {film.credits && <p className="mt-4 whitespace-pre-line text-sm text-muted">{film.credits}</p>}
+      {mine && film.reviewNote && <p className="mt-4 border-l-2 border-tungsten pl-3 text-sm">Moderator note: {film.reviewNote}</p>}
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        {kind === 'screening' && film.status === 'listed' && (
+          mine ? <p className="text-sm text-muted">{film.votes} {film.votes === 1 ? 'vote' : 'votes'}</p>
+            : viewer.member && <Button type="button" variant={film.votedByMe ? 'secondary' : 'primary'} aria-pressed={film.votedByMe} onClick={() => vote.run(!film.votedByMe)}>{film.votedByMe ? 'Voted' : 'Vote for this film'} · {film.votes}</Button>
+        )}
+        {mine && <Button type="button" variant="ghost" onClick={() => { if (window.confirm(`Take “${film.title}” down? Its notes go with it from view.`)) withdraw.run(undefined); }}>Take it down</Button>}
+      </div>
+      <Errors errors={[...vote.errors, ...withdraw.errors]} />
+      {kind === 'screening' && canModerate(viewer) && !mine && <ReviewPanel film={film} />}
+      {isSuperAdmin(viewer) && film.status === 'listed' && <AwardsPanel film={film} />}
+    </>
+  );
   return (
     <div>
       <Link to={copy.path} className="text-sm text-muted hover:text-tungsten">← {copy.title}</Link>
       <Card className="mt-3 overflow-hidden">
-        <FilmPlayer url={film.videoUrl} title={film.title} />
-        <div className="p-6">
-          <div className="flex flex-wrap gap-2">
-            {film.status !== 'listed' && <Pill>{STATUS_LABEL[film.status]}</Pill>}
-            {kind === 'rough_cut' && <Pill>{AUDIENCE_LABELS[film.audience]}</Pill>}
-            {film.awards.map((a) => <Pill key={a.id} tone="tungsten">{a.title}</Pill>)}
-          </div>
-          <h1 className="mt-3 font-display text-4xl">{film.title}</h1>
-          <p className="mt-2 text-lg">{film.logline}</p>
-          <div className="mt-3 text-sm"><MemberChip member={film.owner} note={`${film.runtimeMinutes ? `${film.runtimeMinutes} min · ` : ''}${shortDate(film.listedAt ?? film.createdAt)}`} /></div>
-          {film.credits && <p className="mt-4 whitespace-pre-line text-sm text-muted">{film.credits}</p>}
-          {mine && film.reviewNote && <p className="mt-4 border-l-2 border-tungsten pl-3 text-sm">Moderator note: {film.reviewNote}</p>}
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            {kind === 'screening' && film.status === 'listed' && (
-              mine ? <p className="text-sm text-muted">{film.votes} {film.votes === 1 ? 'vote' : 'votes'}</p>
-                : viewer.member && <Button type="button" variant={film.votedByMe ? 'secondary' : 'primary'} aria-pressed={film.votedByMe} onClick={() => vote.run(!film.votedByMe)}>{film.votedByMe ? 'Voted' : 'Vote for this film'} · {film.votes}</Button>
-            )}
-            {mine && <Button type="button" variant="ghost" onClick={() => { if (window.confirm(`Take “${film.title}” down? Its notes go with it from view.`)) withdraw.run(undefined); }}>Take it down</Button>}
-          </div>
-          <Errors errors={[...vote.errors, ...withdraw.errors]} />
-          {kind === 'screening' && canModerate(viewer) && !mine && <ReviewPanel film={film} />}
-          {isSuperAdmin(viewer) && film.status === 'listed' && <AwardsPanel film={film} />}
-          <FeedbackSection film={film} />
-        </div>
+        {film.insight ? (
+          <div className="pb-6"><InsightPanel film={film}><div className="mt-4">{header}</div></InsightPanel></div>
+        ) : (
+          <>
+            <FilmPlayer url={film.videoUrl} title={film.title} />
+            <div className="p-6">
+              {header}
+              <FeedbackSection film={film} />
+            </div>
+          </>
+        )}
       </Card>
     </div>
   );
