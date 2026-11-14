@@ -426,13 +426,13 @@ describe('Live', () => {
     expect((await db.one<{ d: number | null }>('select replay_retention_days d from public.live_settings')).d).toBeNull();
   }));
 
-  it('the Super Admin picks Cloudflare Stream Live or Agora; nobody else can, and nothing else is accepted', () => withDb(async (db) => {
+  it('the Super Admin picks the camera provider (Agora here); nobody else can, and nothing off the list is accepted', () => withDb(async (db) => {
     const admin = await person(db, 'Ada Admin', { role: 'super_admin' });
     const mod = await person(db, 'Mo Dee', { role: 'moderator' });
     await db.as(mod.id);
     expect(await db.fails('select public.save_live_settings($1)', [{ cameraProvider: 'agora', cameraOn: true }])).toMatch(/Only the Super Admin/);
     await db.as(admin.id);
-    expect(await db.fails('select public.save_live_settings($1)', [{ cameraProvider: 'zoom' }])).toMatch(/camera_provider/);
+    expect(await db.fails('select public.save_live_settings($1)', [{ cameraProvider: 'mux' }])).toMatch(/camera_provider/);
     await db.query('select public.save_live_settings($1)', [{ cameraProvider: 'agora', cameraOn: true }]);
     const access = await db.one<{ a: { cameraConnected: boolean; cameraProvider: string } }>('select public.live_access() a');
     expect(access.a).toMatchObject({ cameraConnected: true, cameraProvider: 'agora' });
