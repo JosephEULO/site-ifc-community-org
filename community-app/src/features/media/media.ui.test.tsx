@@ -67,7 +67,7 @@ describe('pictures and videos on posts', () => {
     await waitFor(() => expect(screen.getByRole('img', { name: 'The set at night' }).tagName).toBe('IMG'));
     const img = screen.getByRole('img', { name: 'The set at night' });
     expect(img).toHaveAttribute('src', 'user-1/abcdefgh12.webp');
-    expect(img.closest('picture')?.querySelector('source[type="image/avif"]')).toHaveAttribute('srcset', 'user-1/abcdefgh12.avif');
+    expect(img.closest('picture')).toBeNull(); // WebP only: no AVIF copy since 2026-11-14
   });
 
   it('a Stream video loads nothing until Play, and says when Stream isn’t connected', async () => {

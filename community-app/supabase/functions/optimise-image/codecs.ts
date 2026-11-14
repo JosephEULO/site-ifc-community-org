@@ -1,6 +1,6 @@
 /**
  * The image codecs for optimise-image: WebAssembly builds of libjpeg-turbo/MozJPEG, libpng, libwebp and
- * libavif (jSquash) plus a small GIF reader. They load only inside the Edge Function (Deno).
+ * libavif (jSquash; AVIF is read, never written) plus a small GIF reader. They load only inside the Edge Function (Deno).
  *
  * UNTESTED LOCALLY: there is no Deno or network access to these packages in the build environment, so the
  * decoding, resizing and encoding here have not been run. Everything around them (checks, orientation,
@@ -10,7 +10,7 @@
 import { decode as decodeJpeg } from 'npm:@jsquash/jpeg@1.6.0';
 import { decode as decodePng } from 'npm:@jsquash/png@3.1.1';
 import { decode as decodeWebp, encode as encodeWebp } from 'npm:@jsquash/webp@1.5.0';
-import { decode as decodeAvif, encode as encodeAvif } from 'npm:@jsquash/avif@2.1.1';
+import { decode as decodeAvif } from 'npm:@jsquash/avif@2.1.1';
 import resize from 'npm:@jsquash/resize@2.1.1';
 import { GifReader } from 'npm:omggif@1.0.10';
 import type { ImageCodec, ImageType, RgbaImage } from '../_shared/media.ts';
@@ -51,8 +51,5 @@ export const codec: ImageCodec = {
   },
   async encodeWebp(img, quality) {
     return new Uint8Array(await encodeWebp(toImageData(img), { quality }));
-  },
-  async encodeAvif(img, quality) {
-    return new Uint8Array(await encodeAvif(toImageData(img), { quality }));
   },
 };

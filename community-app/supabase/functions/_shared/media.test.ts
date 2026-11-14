@@ -124,11 +124,11 @@ describe('sizes and places', () => {
     if (!ok.ok) throw new Error('fixture');
     const post = planOutputs(parseIncomingPath(`${ME}/post/abcdefgh12.png`)!, ok);
     expect(post).toMatchObject({ bucket: 'post-images', main: `${ME}/abcdefgh12.webp`, original: { path: `post-images/${ME}/abcdefgh12.png` } });
-    expect(post.files.map((f) => f.path)).toEqual([`${ME}/abcdefgh12.webp`, `${ME}/abcdefgh12.avif`]);
+    expect(post.files.map((f) => f.path)).toEqual([`${ME}/abcdefgh12.webp`]);
     const banner = planOutputs(parseIncomingPath(`${ME}/picture/space/${SPACE}/banner/abcdefgh12.png`)!, ok);
     expect(banner.bucket).toBe('pictures');
     expect(banner.main).toBe(`space/${SPACE}/banner/2400/abcdefgh12.webp`);
-    expect(banner.files.map((f) => f.path)).toContain(`space/${SPACE}/banner/640/abcdefgh12.avif`);
+    expect(banner.files.map((f) => f.path)).toEqual([2400, 1200, 640].map((w) => `space/${SPACE}/banner/${w}/abcdefgh12.webp`));
     expect(banner.original.path).toBe(`pictures/space/${SPACE}/banner/abcdefgh12.png`);
   });
 });
@@ -146,18 +146,17 @@ describe('the whole job, with a stand-in codec', () => {
       },
       resize: async (_i, width, height) => { calls.push(`resize ${width}x${height}`); return { data: new Uint8ClampedArray(width * height * 4), width, height }; },
       encodeWebp: async (i, q) => { calls.push(`webp ${i.width}x${i.height} q${q}`); return new Uint8Array(10); },
-      encodeAvif: async (i) => { calls.push(`avif ${i.width}x${i.height}`); return new Uint8Array(8); },
     };
     return { stored, store, calls, codec };
   }
 
-  it('keeps the original, turns it upright, caps it and saves WebP 90 and AVIF made from the pixels', async () => {
+  it('keeps the original, turns it upright, caps it and saves WebP 90 made from the pixels (no AVIF: too slow for the 2-second CPU limit)', async () => {
     const { stored, store, calls, codec } = setup();
     const source = jpeg(4000, 3000, 6); // a portrait photo saved sideways
     const result = await optimiseUpload(`${ME}/post/abcdefgh12.jpg`, source, ME, codec, store);
     expect(stored[0]).toMatchObject({ bucket: 'originals', path: `post-images/${ME}/abcdefgh12.jpg`, type: 'image/jpeg' });
     expect(stored[0]!.bytes).toBe(source); // untouched
-    expect(calls).toEqual(['decode jpeg', 'resize 1920x2560', 'webp 1920x2560 q90', 'avif 1920x2560']);
+    expect(calls).toEqual(['decode jpeg', 'resize 1920x2560', 'webp 1920x2560 q90']);
     expect(result).toMatchObject({ bucket: 'post-images', path: `${ME}/abcdefgh12.webp`, width: 1920, height: 2560, animated: false, after: 10 });
     // What people see comes from the encoder, never the uploaded bytes, so the camera data is gone.
     for (const file of stored.slice(1)) expect(file.bytes).not.toBe(source);
@@ -167,7 +166,7 @@ describe('the whole job, with a stand-in codec', () => {
     const { stored, store, calls, codec } = setup();
     await optimiseUpload(`${ME}/picture/space/${SPACE}/banner/abcdefgh12.png`, png(3000, 1000), ME, codec, store);
     expect(calls.filter((c) => c.startsWith('resize'))).toEqual(['resize 2400x800', 'resize 1200x400', 'resize 640x213']);
-    expect(stored.filter((f) => f.bucket === 'pictures')).toHaveLength(6);
+    expect(stored.filter((f) => f.bucket === 'pictures')).toHaveLength(3);
   });
 
   it('leaves animated GIFs alone', async () => {

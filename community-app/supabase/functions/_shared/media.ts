@@ -12,14 +12,14 @@
  *   4. leaves animated GIFs (and animated WebP) as they are, since re-drawing would freeze them;
  *   5. otherwise decodes to pixels, turns the picture upright from its camera orientation, shrinks it to
  *      the size cap for what it is (post 2560, banner 2400, picture 800, video still 1920), and saves it
- *      as WebP at quality 90 plus an AVIF copy. Saving from the pixels drops camera data, GPS included.
+ *      as WebP at quality 90. Saving from the pixels drops camera data, GPS included. (No AVIF copy any more,
+ *      2026-11-14: encoding AVIF in WebAssembly took longer than an Edge Function's 2-second CPU limit for a
+ *      banner, and WebP 90 already shows everywhere.)
  */
 
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 export const MAX_PIXELS = 50_000_000;
 export const WEBP_QUALITY = 90;
-/** jSquash's AVIF quality scale (0 to 100). 60 is visually close to WebP 90 at a smaller size. */
-export const AVIF_QUALITY = 60;
 
 /** Long-edge caps, the same as the app's IMAGE_LIMITS (src/features/media/imageOptimizer.ts). */
 export const SIZE_CAPS = { post: 2560, banner: 2400, avatar: 800, poster: 1920 } as const;
@@ -266,7 +266,7 @@ export function checkUpload(b: Uint8Array): UploadCheck {
 
 export type MediaBucket = 'post-images' | 'portfolio' | 'pictures';
 
-export interface OutputFile { bucket: MediaBucket; path: string; width: number; format: 'webp' | 'avif' | 'gif' | 'keep'; contentType: string }
+export interface OutputFile { bucket: MediaBucket; path: string; width: number; format: 'webp' | 'gif' | 'keep'; contentType: string }
 
 export interface OutputPlan {
   bucket: MediaBucket;
@@ -286,10 +286,7 @@ export function planOutputs(upload: IncomingUpload, check: Extract<UploadCheck, 
     const widths = PICTURE_WIDTHS[upload.slot];
     const files: OutputFile[] = check.animated
       ? [{ bucket: 'pictures', path: `${base}/${widths[0]}/${upload.fileId}.${keepExt}`, width: widths[0], format: 'keep', contentType: keepType }]
-      : widths.flatMap((w) => [
-        { bucket: 'pictures' as const, path: `${base}/${w}/${upload.fileId}.webp`, width: w, format: 'webp' as const, contentType: IMAGE_MIME.webp },
-        { bucket: 'pictures' as const, path: `${base}/${w}/${upload.fileId}.avif`, width: w, format: 'avif' as const, contentType: IMAGE_MIME.avif },
-      ]);
+      : widths.map((w) => ({ bucket: 'pictures' as const, path: `${base}/${w}/${upload.fileId}.webp`, width: w, format: 'webp' as const, contentType: IMAGE_MIME.webp }));
     return { bucket: 'pictures', original: { path: `pictures/${base}/${upload.fileId}.${upload.ext}`, contentType: keepType }, main: files[0]!.path, files };
   }
   const bucket: MediaBucket = upload.purpose === 'portfolio' ? 'portfolio' : 'post-images';
@@ -297,10 +294,7 @@ export function planOutputs(upload: IncomingUpload, check: Extract<UploadCheck, 
   const cap = capFor(upload);
   const files: OutputFile[] = check.animated
     ? [{ bucket, path: `${base}.${keepExt}`, width: cap, format: 'keep', contentType: keepType }]
-    : [
-      { bucket, path: `${base}.webp`, width: cap, format: 'webp', contentType: IMAGE_MIME.webp },
-      { bucket, path: `${base}.avif`, width: cap, format: 'avif', contentType: IMAGE_MIME.avif },
-    ];
+    : [{ bucket, path: `${base}.webp`, width: cap, format: 'webp', contentType: IMAGE_MIME.webp }];
   return { bucket, original: { path: `${bucket}/${base}.${upload.ext}`, contentType: keepType }, main: files[0]!.path, files };
 }
 
@@ -310,7 +304,6 @@ export interface ImageCodec {
   decode(bytes: Uint8Array, type: ImageType): Promise<RgbaImage>;
   resize(img: RgbaImage, width: number, height: number): Promise<RgbaImage>;
   encodeWebp(img: RgbaImage, quality: number): Promise<Uint8Array>;
-  encodeAvif(img: RgbaImage, quality: number): Promise<Uint8Array>;
 }
 
 export interface MediaStore {
@@ -354,21 +347,25 @@ export async function optimiseUpload(path: string, bytes: Uint8Array, userId: st
     return { bucket: plan.bucket, path: plan.main, files: [{ path: file.path, width: check.width, height: check.height, contentType: file.contentType }], width: check.width, height: check.height, animated: true, before: bytes.length, after: bytes.length };
   }
 
-  // 5. Upright, within the cap for each size, WebP 90 and AVIF.
+  // 5. Upright, within the cap for each size, WebP 90.
   const decoded = await codec.decode(bytes, check.type);
   const upright = check.type === 'jpeg' ? orientRgba(decoded, jpegOrientation(bytes)) : decoded;
   const stored: OptimiseResult['files'] = [];
   const sized = new Map<number, RgbaImage>();
   let after = 0;
   let mainSize = { width: upright.width, height: upright.height };
+  // Sizes come largest first; each smaller one is made from the last one made, which is quicker than
+  // shrinking the full picture again (Edge Functions get 2 seconds of CPU per call).
+  let previous = upright;
   for (const file of plan.files) {
     let img = sized.get(file.width);
     if (!img) {
       const target = fitWithin(upright.width, upright.height, file.width);
-      img = target.width === upright.width && target.height === upright.height ? upright : await codec.resize(upright, target.width, target.height);
+      img = target.width === previous.width && target.height === previous.height ? previous : await codec.resize(previous, target.width, target.height);
       sized.set(file.width, img);
+      previous = img;
     }
-    const out = file.format === 'avif' ? await codec.encodeAvif(img, AVIF_QUALITY) : await codec.encodeWebp(img, WEBP_QUALITY);
+    const out = await codec.encodeWebp(img, WEBP_QUALITY);
     await store.put(file.bucket, file.path, out, file.contentType);
     stored.push({ path: file.path, width: img.width, height: img.height, contentType: file.contentType });
     if (file.path === plan.main) { after = out.length; mainSize = { width: img.width, height: img.height }; }
