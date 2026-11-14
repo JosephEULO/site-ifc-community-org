@@ -10,6 +10,7 @@ import { chatWithGuide, GUIDE_CHAT_NOTES, GUIDE_CHAT_PERSON } from '@/core/guide
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { timeAgo } from '@/core/format';
+import { GuideChatNotice } from './GuideChatNotice';
 import { AiBadge, showsAiTag, Avatar, Button, ButtonLink, Card, EmptyState, MockBadge, PageHeader, Skeleton } from '@/design-system';
 import { Errors, inputClass } from '../admin/AdminDialog';
 import { useAdminMutation } from '../admin/useAdminMutation';
@@ -90,6 +91,7 @@ export function ConversationView({ id, compact = false, onBack }: { id: string; 
           </div>
         )}
       </div>
+      {isGuide && !showsAiTag(c.member) && viewer.member && <GuideChatNotice memberId={viewer.member.id} guideId={c.member.id} guideName={c.member.displayName} />}
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
       <ol aria-label={`Messages with ${c.member.displayName}`} className="space-y-3">
         {messages.map((m) => {
@@ -122,7 +124,7 @@ export function ConversationView({ id, compact = false, onBack }: { id: string; 
       ) : (
         <p className="border-t border-line p-3 text-xs text-muted">{c.member.displayName} isn’t taking messages from you right now.</p>
       )}
-      {isGuide && <p role="status" className="px-3 text-xs text-muted">{guideNote || <>An AI writes these replies. You can always reach a person through <Link to="/help" className="text-tungsten underline-offset-4 hover:underline">Help</Link>.</>}</p>}
+      {isGuide && (guideNote || showsAiTag(c.member)) && <p role="status" className="px-3 text-xs text-muted">{guideNote || <>An AI writes these replies. You can always reach a person through <Link to="/help" className="text-tungsten underline-offset-4 hover:underline">Help</Link>.</>}</p>}
       <div className="px-3"><Errors errors={[...send.errors, ...ask.errors, ...archive.errors, ...block.errors]} /></div>
       {reporting && <ReportMessageDialog target={{ directMessageId: reporting }} onClose={() => setReporting(null)} />}
     </div>

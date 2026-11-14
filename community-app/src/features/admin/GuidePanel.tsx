@@ -109,7 +109,7 @@ function NoteForm() {
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-3">
       <h2 id={headingId} className="font-display text-2xl">Ask the guide to write to a member</h2>
-      <p className="max-w-2xl text-sm text-muted">The default guide turns your note into a short email, signed as the AI guide. It goes only to members who allow guide emails, within the weekly and monthly limits.</p>
+      <p className="max-w-2xl text-sm text-muted">The default guide turns your note into a short email, signed by the guide (as AI, unless its tag is off). It goes only to members who allow guide emails, within the weekly and monthly limits.</p>
       <form className="flex max-w-2xl flex-col gap-3" onSubmit={(e) => { e.preventDefault(); setSent(false); send.run(undefined); }}>
         <label htmlFor={ids.member} className={labelClass}>Member
           <select id={ids.member} className={inputClass} value={memberId} onChange={(e) => setMemberId(e.target.value)}>

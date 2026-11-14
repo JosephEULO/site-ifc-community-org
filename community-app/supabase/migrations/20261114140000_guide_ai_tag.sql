@@ -2,10 +2,11 @@
 --
 -- The tag is the small "AI" mark beside a guide's name in the feed, comments, Messages, Live and its own page. It now
 -- has a switch in Admin > Guides, one per guide, on for every guide that exists and every new one. The setting lives on
--- the guide's account (profiles.ai_tag), so every card that already carries is_ai carries it too. It changes nothing
--- else: the guide is still an AI account with no powers, its page still says it is an AI guide, a chat with it still
--- says an AI writes the replies, and its emails still sign off as AI. Only the Super Admin can change it, through
--- save_guide. On member accounts the column means nothing.
+-- the guide's account (profiles.ai_tag), so every card that already carries is_ai carries it too. Off, the tag goes
+-- everywhere it shows, emails included (Joey: "universally"). Two plain disclosures stay whatever the switch says, in
+-- the app: one line on the guide's page, and a notice the first time a member opens a chat with it. The guide is
+-- still an AI account with no powers and still never claims to be a person. Only the Super Admin can change the
+-- switch, through save_guide. On member accounts the column means nothing.
 
 alter table public.profiles add column ai_tag boolean not null default true;
 comment on column public.profiles.ai_tag is 'AI accounts only: whether the "AI" tag shows beside the name. Set per guide in Admin > Guides.';
@@ -132,3 +133,81 @@ language sql stable security definer set search_path = '' as $$
   order by c.last_message_at desc
   limit 200
 $$;
+
+-- A guide email says it's from an AI only while that guide's tag is on.
+create or replace function public.guide_store_output(job bigint, body text, input_tokens int default 0, output_tokens int default 0) returns text
+language plpgsql security definer set search_path = '' as $$
+declare
+  s public.guide_settings;
+  g public.guides;
+  j public.guide_jobs;
+  problem text;
+  words text := private.clean_rich_text(body);
+  handles text[];
+  problems text[];
+  new_post uuid;
+  conv uuid;
+  log_action text;
+begin
+  select * into s from public.guide_settings;
+  select * into j from public.guide_jobs x where x.id = job for update;
+  if j.id is null then raise exception 'Job not found.'; end if;
+  select * into g from public.guides x where x.id = j.guide_id;
+  if j.status <> 'working' then return 'skipped: not claimed'; end if;
+  -- Count the tokens whatever happens next, at the provider that wrote them.
+  if coalesce(input_tokens, 0) > 0 or coalesce(output_tokens, 0) > 0 then
+    perform set_config('ifc.ai_provider', coalesce(g.provider, ''), true);
+    insert into public.ai_usage (day, feature, calls, input_tokens, output_tokens) values (current_date, 'guide', 1, greatest(input_tokens, 0), greatest(output_tokens, 0))
+      on conflict (day, feature) do update set calls = public.ai_usage.calls + 1, input_tokens = public.ai_usage.input_tokens + excluded.input_tokens,
+        output_tokens = public.ai_usage.output_tokens + excluded.output_tokens;
+    perform set_config('ifc.ai_provider', '', true);
+  end if;
+  problem := private.guide_job_problem(j);
+  if problem like 'skip:%' then
+    update public.guide_jobs set status = 'skipped', last_error = problem, done_at = now() where id = j.id;
+    perform private.guide_log_line('guide', 'skipped', j.kind, j.id, j.target_profile_id, j.space_id, j.post_id, substr(problem, 6));
+    update public.guide_log set guide_id = g.id where id = (select max(l.id) from public.guide_log l where l.job_id = j.id);
+    return 'skipped: ' || substr(problem, 6);
+  elsif problem is not null then
+    update public.guide_jobs set status = 'queued', claimed_at = null where id = j.id;
+    return 'waiting: ' || substr(problem, 6);
+  end if;
+  words := regexp_replace(words, '\]\((/[A-Za-z0-9/_#?=&.-]*)\)', '](' || s.site_url || '\1)', 'g');
+  select coalesce(array_agg(p.handle::text), '{}') into handles from jsonb_array_elements_text(coalesce(j.data->'mentionIds', '[]')) x
+    join public.profiles p on p.id = x::uuid where private.guide_may_tag(p.id, g.id);
+  problems := case private.guide_job_category(j.kind)
+    when 'email' then private.guide_text_problems(words, 3000, 'Emails', s.site_url, '{}')
+    when 'message' then private.guide_text_problems(words, 2000, 'Messages', s.site_url, '{}')
+    when 'chat' then private.guide_text_problems(words, 2000, 'Messages', s.site_url, '{}')
+    else private.guide_text_problems(words, case when j.post_id is null then 2000 else 1000 end, case when j.post_id is null then 'Posts' else 'Comments' end, s.site_url, handles) end;
+  if cardinality(problems) > 0 then
+    update public.guide_jobs set status = 'refused', last_error = left(problems[1], 300), done_at = now() where id = j.id;
+    perform private.guide_log_line('guide', 'refused', j.kind, j.id, j.target_profile_id, j.space_id, j.post_id, problems[1]);
+    update public.guide_log set guide_id = g.id where id = (select max(l.id) from public.guide_log l where l.job_id = j.id);
+    return 'refused: ' || problems[1];
+  end if;
+
+  if j.kind in ('welcome', 'starter', 'space_welcome') or (j.kind = 'milestone' and j.post_id is null) then
+    insert into public.posts (author_id, space_id, visibility, body) values (g.profile_id, j.space_id, 'space', words) returning id into new_post;
+    perform private.guide_log_line('guide', 'post', j.kind, j.id, j.target_profile_id, j.space_id, new_post, words);
+  elsif j.kind in ('nudge', 'reply', 'milestone', 'quiet') then
+    insert into public.comments (post_id, author_id, body) values (j.post_id, g.profile_id, words);
+    perform private.guide_log_line('guide', 'comment', j.kind, j.id, j.target_profile_id, j.space_id, j.post_id, words);
+  elsif j.kind = 'introduction' then
+    perform private.guide_send_dm(g.id, j.target_profile_id, words);
+    perform private.guide_send_dm(g.id, j.other_profile_id, words);
+    perform private.guide_log_line('guide', 'message', j.kind, j.id, j.target_profile_id, null, null, words);
+    perform private.guide_log_line('guide', 'message', j.kind, j.id, j.other_profile_id, null, null, words);
+  elsif j.kind = 'chat' then
+    perform private.guide_send_dm(g.id, j.target_profile_id, words);
+    perform private.guide_log_line('guide', 'chat', 'chat', j.id, j.target_profile_id, null, null, words);
+  else
+    perform private.queue_email(case j.kind when 'welcome_email' then 'guide_welcome' when 'checkin_email' then 'guide_checkin' else 'guide_note' end,
+      j.target_profile_id, null, jsonb_build_object('message', words, 'guideName', (select p.display_name from public.profiles p where p.id = g.profile_id),
+        'guideAiTag', (select p.ai_tag from public.profiles p where p.id = g.profile_id)));
+    perform private.guide_log_line('guide', 'email', j.kind, j.id, j.target_profile_id, null, null, words);
+  end if;
+  update public.guide_log set guide_id = g.id where job_id = j.id and guide_id is distinct from g.id;
+  update public.guide_jobs set status = 'done', done_at = now(), last_error = null where id = j.id;
+  return 'done';
+end $$;

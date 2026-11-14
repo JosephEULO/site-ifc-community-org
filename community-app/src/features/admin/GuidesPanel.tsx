@@ -97,7 +97,7 @@ function GuideForm({ guide, onDone }: { guide?: Guide; onDone: () => void }) {
         <div className="flex items-center justify-between gap-4 border border-line p-3">
           <div>
             <p className="text-sm font-medium">“AI” tag beside its name: {g.aiTagOn !== false ? 'on' : 'off'} <span className="ml-1 text-muted">{g.name || 'New guide'}{g.aiTagOn !== false && <AiBadge />}</span></p>
-            <p className="text-xs text-muted">In the feed, comments, Messages, Live and notifications. Its profile, its chats and its emails still say it’s an AI.</p>
+            <p className="text-xs text-muted">Off hides it everywhere: the feed, comments, Messages, Live, notifications and its emails. Two plain notes stay, because members chatting with it must be told it’s an AI: one line on its page (“Community guide powered by AI”) and a notice the first time a member opens a chat with it.</p>
           </div>
           <Switch label="Show the AI tag" checked={g.aiTagOn !== false} onChange={(v) => put('aiTagOn', v)} />
         </div>

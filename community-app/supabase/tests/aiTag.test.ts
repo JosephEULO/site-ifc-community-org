@@ -47,4 +47,21 @@ describe('guide AI tag switch', () => {
     expect((await db.one<{ t: boolean }>('select ai_tag t from public.profiles where id = $1', [sam.id])).t).toBe(true);
     expect((await db.one<{ t: boolean }>('select p.ai_tag t from public.profiles p join public.guides g on g.profile_id = p.id where g.id = $1', [id])).t).toBe(true);
   }));
+  it('a guide email carries the tag setting, so the email can drop the AI wording when it is off', () => withDb(async (db) => {
+    const joey = await person(db, 'Joey Eulo', { role: 'super_admin' });
+    const nia = await person(db, 'Nia Brooks');
+    await db.asOwner();
+    await db.query('update public.guide_settings set guide_on = true');
+    const def = (await db.one<{ id: string }>('select id from public.guides where is_default')).id;
+    await db.as(joey.id);
+    await db.query('select public.save_guide($1, $2)', [def, { aiTagOn: false }]);
+    await db.asOwner();
+    const job = Number((await db.one<{ id: string }>("insert into public.guide_jobs (kind, dedupe_key, target_profile_id, data) values ('welcome_email', 'we-tag', $1, '{}') returning id", [nia.id])).id);
+    await db.asService();
+    await db.one('select public.guide_claim_jobs(5) r');
+    expect((await db.one<{ r: string }>('select public.guide_store_output($1, $2, 0, 0) r', [job, 'Hi Nia, welcome to the Collective.'])).r).toBe('done');
+    await db.asOwner();
+    const data = (await db.one<{ d: { guideName: string; guideAiTag: boolean } }>('select data d from public.email_outbox where profile_id = $1', [nia.id])).d;
+    expect(data).toMatchObject({ guideName: 'Community guide', guideAiTag: false });
+  }));
 });

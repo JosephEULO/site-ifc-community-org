@@ -184,6 +184,11 @@ describe('guide emails (milestone 9b)', () => {
     expect(email.text).toContain('Reel Guide (AI)');
     expect(email.text).toContain('written by the Collective’s AI community guide, not a person');
     expect(email.text).toContain(`${SITE}/unsubscribe?token=abc`);
+    // With the guide's AI tag switched off (Joey, 2026-11-14), the email drops it too.
+    const plain = renderEmail('guide_welcome', { firstName: 'Nia', guideName: 'Reel Guide', guideAiTag: false, message: 'Hi Nia.' }, { siteUrl: SITE });
+    expect(plain.text).toContain('Reel Guide\nThe Indie Film Collective’s community guide');
+    expect(plain.text).not.toContain('(AI)');
+    expect(plain.text).not.toContain('AI community guide');
     expect(email.listUnsubscribe).toBe(`${SITE}/unsubscribe?token=abc`);
     expect(renderEmail('guide_checkin', { firstName: 'Nia', message: 'Hi Nia.' }, { siteUrl: SITE }).subject).toMatch(/missed you/);
   });

@@ -31,14 +31,16 @@ export function GuideProfilePage() {
         <div className="min-w-0 flex-1">
           <h1 className="font-display text-3xl sm:text-4xl">{g.displayName}{g.aiTagOn !== false && <AiBadge className="text-xs" />}</h1>
           <p className="text-sm text-muted">@{g.handle}</p>
-          <p className="mt-3 inline-block border border-projector/40 bg-projector-soft px-3 py-1.5 text-sm text-projector">This is an AI guide, not a person. It has no powers and can’t see private Spaces or other people’s messages.</p>
+          {g.aiTagOn !== false
+            ? <p className="mt-3 inline-block border border-projector/40 bg-projector-soft px-3 py-1.5 text-sm text-projector">This is an AI guide, not a person. It has no powers and can’t see private Spaces or other people’s messages.</p>
+            : <p className="mt-2 text-sm text-muted">Community guide powered by AI</p>}
           {g.bio && <p className="mt-4 max-w-2xl">{g.bio}</p>}
           <div className="mt-5 flex flex-wrap items-center gap-3">
             {g.chatOpen
               ? <Button type="button" onClick={() => setChatting(true)}>Chat</Button>
               : <p className="text-sm text-muted">{GUIDE_CHAT_NOTES.off} {GUIDE_CHAT_PERSON}</p>}
           </div>
-          {chatting && <StartChat guideId={g.profileId} name={g.displayName} />}
+          {chatting && <StartChat guideId={g.profileId} name={g.displayName} aiTag={g.aiTagOn !== false} />}
         </div>
       </Card>
       <section aria-labelledby="guide-spaces" className="flex flex-col gap-3">
@@ -62,7 +64,7 @@ export function GuideProfilePage() {
 }
 
 /** The first message to a guide; then the conversation opens in Messages. */
-function StartChat({ guideId, name }: { guideId: string; name: string }) {
+function StartChat({ guideId, name, aiTag }: { guideId: string; name: string; aiTag: boolean }) {
   const { viewer } = useViewer();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -79,7 +81,7 @@ function StartChat({ guideId, name }: { guideId: string; name: string }) {
     <form className="mt-4 flex max-w-xl flex-col gap-2" onSubmit={(e) => { e.preventDefault(); if (text.trim()) send.run(undefined); }}>
       <label htmlFor={fieldId} className="text-sm font-medium">Your first message to {name}</label>
       <textarea id={fieldId} rows={2} maxLength={2000} className={inputClass} value={text} onChange={(e) => setText(e.target.value)} placeholder="Ask about the site, a Space or where to start. Never share passwords or card numbers." />
-      <p className="text-xs text-muted">An AI writes the replies. You can always reach a person through <Link to="/help" className="text-tungsten underline-offset-4 hover:underline">Help</Link>.</p>
+      <p className="text-xs text-muted">{aiTag ? 'An AI writes the replies. ' : ''}You can always reach a person through <Link to="/help" className="text-tungsten underline-offset-4 hover:underline">Help</Link>.</p>
       <Errors errors={send.errors} />
       {note && <p role="status" className="text-sm text-muted">{note}</p>}
       <div><Button type="submit" disabled={send.pending || !text.trim()}>Send</Button></div>

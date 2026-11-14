@@ -56,6 +56,8 @@ export interface EmailData {
   events?: { id: string; title: string; startsAt: string; location: string }[] | null;
   /** guide_*: the guide's name (the words themselves are in message), and the one-click unsubscribe link made at send time. */
   guideName?: string | null;
+  /** guide_*: false when that guide's "AI" tag is switched off in Admin, Guides (Joey, 2026-11-14). */
+  guideAiTag?: boolean | null;
   unsubscribeUrl?: string | null;
 }
 
@@ -128,6 +130,8 @@ const TEAM_SIGN_OFF = 'The Indie Film Collective';
 const TEAM_FOOTER = 'You’re getting this because you’re on the Indie Film Collective’s support team.';
 const DIGEST_FOOTER = 'You’re getting this because your Email summary is set to Weekly. Change it in Settings, Notifications.';
 const GUIDE_FOOTER = 'This email was written by the Collective’s AI community guide, not a person. You’re getting it because “Let the guide email me” is on in Settings, Community guide.';
+/** The same, for a guide whose "AI" tag is switched off. */
+const GUIDE_FOOTER_NO_TAG = 'This email is from the Collective’s community guide. You’re getting it because “Let the guide email me” is on in Settings, Community guide.';
 
 function isGuide(template: EmailTemplate): template is GuideEmailTemplate {
   return (GUIDE_EMAIL_TEMPLATES as readonly string[]).includes(template);
@@ -329,9 +333,10 @@ function paragraphs(template: EmailTemplate, data: EmailData, siteUrl: string): 
 export function renderEmail(template: EmailTemplate, data: EmailData, opts: { siteUrl: string }): RenderedEmail {
   const { subject, body } = paragraphs(template, data, opts.siteUrl);
   const guideName = (data.guideName ?? '').trim() || 'Community guide';
-  const signOff = isGuide(template) ? `${guideName} (AI)\nThe Indie Film Collective’s community guide` : template === 'weekly_digest' ? TEAM_SIGN_OFF : template === 'member_invite' ? MEMBERSHIP_SIGN_OFF : isOperations(template) ? TEAM_SIGN_OFF : isMembership(template) ? MEMBERSHIP_SIGN_OFF : SIGN_OFF;
+  const tag = data.guideAiTag !== false;
+  const signOff = isGuide(template) ? `${guideName}${tag ? ' (AI)' : ''}\nThe Indie Film Collective’s community guide` : template === 'weekly_digest' ? TEAM_SIGN_OFF : template === 'member_invite' ? MEMBERSHIP_SIGN_OFF : isOperations(template) ? TEAM_SIGN_OFF : isMembership(template) ? MEMBERSHIP_SIGN_OFF : SIGN_OFF;
   const unsubscribe = isGuide(template) ? (data.unsubscribeUrl ?? `${trimSlash(opts.siteUrl)}/settings#community-guide`) : null;
-  const footer = isGuide(template) ? `${GUIDE_FOOTER} Unsubscribe in one click: ${unsubscribe}` : template === 'weekly_digest' ? DIGEST_FOOTER : template === 'member_invite' ? INVITE_FOOTER : isOperations(template) ? TEAM_FOOTER : isMembership(template) ? MEMBERSHIP_FOOTER : FOOTER;
+  const footer = isGuide(template) ? `${tag ? GUIDE_FOOTER : GUIDE_FOOTER_NO_TAG} Unsubscribe in one click: ${unsubscribe}` : template === 'weekly_digest' ? DIGEST_FOOTER : template === 'member_invite' ? INVITE_FOOTER : isOperations(template) ? TEAM_FOOTER : isMembership(template) ? MEMBERSHIP_FOOTER : FOOTER;
   const text = [...body.map((p) => p.text), signOff, `--\n${footer}`].join('\n\n');
   const linkify = (s: string) => escapeHtml(s).replace(/https?:\/\/[^\s<]+/g, (url) => `<a href="${url}">${url}</a>`);
   const html = [

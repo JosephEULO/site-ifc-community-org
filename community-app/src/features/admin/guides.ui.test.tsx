@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { routes } from '@/app/router';
 import { useSession } from '@/core/auth/session';
 import { buildViewer } from '@/core/api/mockApi';
-import { listGuides, resetDemoGuide, saveGuideSettings, saveGuide } from '@/core/guide';
+import { GUIDE_PROFILE_ID, listGuides, resetDemoGuide, saveGuideSettings, saveGuide } from '@/core/guide';
 import { resetDemoCollab } from '@/core/collab';
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
@@ -141,6 +141,30 @@ describe('a guide’s profile and chats', () => {
     await user.click(screen.getByRole('button', { name: 'Send' }));
     expect(await screen.findByText(/You’ve reached today’s limit for messages to guides/, undefined, W)).toBeInTheDocument();
     expect(screen.getByText(/reach a person through Help/)).toBeInTheDocument();
+  });
+
+  it('with its AI tag off, the guide shows no tag anywhere but keeps one line on its page and a one-time chat notice', { timeout: 20000 }, async () => {
+    await saveGuideSettings(admin(), { guideOn: true });
+    await saveGuide(admin(), 'guide-default', { aiTagOn: false });
+    window.localStorage.removeItem(`ifc-guide-notice:m-maya:${GUIDE_PROFILE_ID}`);
+    const user = userEvent.setup();
+    const router = renderAt('/guides/guide', 'member');
+    const heading = await screen.findByRole('heading', { name: /Community guide/ }, W);
+    expect(heading).not.toHaveTextContent(/AI/);
+    expect(screen.getByText('Community guide powered by AI')).toBeInTheDocument();
+    expect(screen.queryByText(/This is an AI guide, not a person/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Chat' }));
+    expect(screen.queryByText(/An AI writes the replies/)).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText('Your first message to Community guide'), 'Hello?');
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/messages\/conv-/), W);
+    const notice = await screen.findByRole('note', { name: 'Community guide is an AI' }, W);
+    expect(notice).toHaveTextContent('an AI writes its replies');
+    expect(screen.queryByText(/An AI writes these replies/)).not.toBeInTheDocument();
+    await user.click(within(notice).getByRole('button', { name: 'Got it' }));
+    expect(screen.queryByRole('note', { name: 'Community guide is an AI' })).not.toBeInTheDocument();
+    // Once seen, it doesn't come back for this member and guide.
+    expect(window.localStorage.getItem(`ifc-guide-notice:m-maya:${GUIDE_PROFILE_ID}`)).toBe('1');
   });
 
   it('a draft guide can’t chat or act', async () => {
