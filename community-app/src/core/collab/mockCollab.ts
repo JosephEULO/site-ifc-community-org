@@ -114,6 +114,12 @@ function sample(): State {
     films: [
       { id: 'film-late-shift', kind: 'screening', ownerId: 'm-amara', title: 'Late Shift', logline: 'A diner waitress has one night to decide whether to leave town.', videoUrl: REEL, runtimeMinutes: 11, credits: 'Written and directed by Amara Lin', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(9 * DAY), listedAt: ago(8 * DAY) },
       { id: 'film-ferry', kind: 'screening', ownerId: 'm-dev', title: 'Last Ferry', logline: 'Two strangers miss the last ferry to Staten Island and talk until dawn.', videoUrl: REEL, runtimeMinutes: 14, credits: 'Directed by Dev Patel-Rios', feedbackWanted: '', audience: 'members', challengeId: challenge?.id ?? null, status: 'listed', reviewNote: null, createdAt: ago(6 * DAY), listedAt: ago(5 * DAY) },
+      // Four finished films for the Screening room (Joey, 2026-11-14): Blender Foundation open movies, free to show
+      // with credit under Creative Commons Attribution, shared as sample entries.
+      { id: 'film-sintel', kind: 'screening', ownerId: 'm-joseph', title: 'Sintel', logline: 'A young woman searches a harsh world for the baby dragon she raised and lost.', videoUrl: 'https://www.youtube.com/watch?v=eRsGyueVLvQ', runtimeMinutes: 15, credits: 'Directed by Colin Levy. A Blender Foundation open movie (2010), licensed CC BY 3.0. Sample entry shared by the Indie Film Collective.', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(4 * DAY), listedAt: ago(4 * DAY) },
+      { id: 'film-tears-of-steel', kind: 'screening', ownerId: 'm-joseph', title: 'Tears of Steel', logline: 'In a future Amsterdam, a group of scientists try to save the world by reliving one painful breakup.', videoUrl: 'https://www.youtube.com/watch?v=R6MlUcmOul8', runtimeMinutes: 12, credits: 'Directed by Ian Hubert. A Blender Foundation open movie (2012), licensed CC BY 3.0. Sample entry shared by the Indie Film Collective.', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(3 * DAY), listedAt: ago(3 * DAY) },
+      { id: 'film-cosmos-laundromat', kind: 'screening', ownerId: 'm-joseph', title: 'Cosmos Laundromat', logline: 'A suicidal sheep on a desolate island meets a salesman who offers him the gift of a lifetime.', videoUrl: 'https://www.youtube.com/watch?v=Y-rmzh0PI3c', runtimeMinutes: 12, credits: 'Directed by Mathieu Auvray. A Blender Institute open movie (2015), licensed CC BY 4.0. Sample entry shared by the Indie Film Collective.', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(2 * DAY), listedAt: ago(2 * DAY) },
+      { id: 'film-spring', kind: 'screening', ownerId: 'm-joseph', title: 'Spring', logline: 'A shepherd girl and her dog face ancient spirits to bring back the cycle of life.', videoUrl: 'https://www.youtube.com/watch?v=WhWc3b3KhnY', runtimeMinutes: 8, credits: 'Directed by Andy Goralczyk. A Blender Animation Studio open movie (2019), licensed CC BY 4.0. Sample entry shared by the Indie Film Collective.', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(DAY), listedAt: ago(DAY) },
       { id: 'film-pending', kind: 'screening', ownerId: 'm-june', title: 'Signal', logline: 'A radio host gets a call from herself, twenty years older.', videoUrl: REEL, runtimeMinutes: 9, credits: 'June Park', feedbackWanted: '', audience: 'members', challengeId: null, status: 'pending', reviewNote: null, createdAt: ago(DAY), listedAt: null },
       { id: 'film-rough', kind: 'rough_cut', ownerId: 'm-rosa', title: 'Night Market (rough cut)', logline: 'A street vendor’s last night before the market closes for good.', videoUrl: REEL, runtimeMinutes: 18, credits: 'Rosa Delgado', feedbackWanted: 'Does the middle drag? Is the ending clear?', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(2 * DAY), listedAt: ago(2 * DAY) },
     ],
@@ -129,7 +135,13 @@ function sample(): State {
 function load(): State {
   try {
     const raw = window.localStorage.getItem(KEY);
-    if (raw) return { ...sample(), ...(JSON.parse(raw) as Partial<State>) };
+    if (raw) {
+      const fresh = sample();
+      const saved = JSON.parse(raw) as Partial<State>;
+      // Sample films added later still show for someone whose browser saved the earlier list.
+      const films = saved.films ? [...saved.films, ...fresh.films.filter((f) => !saved.films!.some((x) => x.id === f.id))] : fresh.films;
+      return { ...fresh, ...saved, films };
+    }
   } catch { /* fall through */ }
   return sample();
 }

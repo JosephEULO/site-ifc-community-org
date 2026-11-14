@@ -114,6 +114,16 @@ describe('casting calls and jobs', () => {
 });
 
 describe('Rough Cuts and the Screening room', () => {
+  it('shows the four finished films, credited and playable, to members (Joey, 2026-11-14)', async () => {
+    const films = await c.listFilms(as('m-maya'), 'screening');
+    for (const title of ['Sintel', 'Tears of Steel', 'Cosmos Laundromat', 'Spring']) {
+      const f = films.find((x) => x.title === title);
+      expect(f?.status).toBe('listed');
+      expect(f?.videoUrl).toMatch(/^https:\/\/www\.youtube\.com\/watch\?v=/);
+      expect(f?.credits).toMatch(/Directed by .+ licensed CC BY .+ Sample entry/);
+    }
+  });
+
   const film = (over: Partial<NewFilm> = {}): NewFilm => ({ kind: 'rough_cut', title: 'Tide', logline: 'A fisherman’s last season on the bay.', videoUrl: REEL, runtimeMinutes: 12, credits: '', feedbackWanted: 'Pacing', audience: 'members', challengeId: null, consentRights: true, consentPeople: true, ...over });
 
   it('rough cuts need the Filmmaker tier and both consents, and list at once', async () => {
