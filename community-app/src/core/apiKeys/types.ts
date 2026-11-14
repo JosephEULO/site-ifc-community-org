@@ -3,7 +3,7 @@
  * the browser only ever sees a key's last 4 characters. OpenAI and Gemini keys are used only when picked as the AI provider. The same rules as the database
  * (supabase/migrations/20261113150000_api_keys.sql). Stripe's keys stay in Admin, Billing.
  */
-export type KeyService = 'anthropic' | 'openai' | 'gemini' | 'cloudflare_stream' | 'agora' | 'zoom' | 'resend';
+export type KeyService = 'anthropic' | 'openai' | 'gemini' | 'cloudflare_stream' | 'agora' | 'zoom' | 'resend' | 'tmdb';
 
 export interface BuiltInKey {
   name: string;
@@ -16,14 +16,40 @@ export interface BuiltInKey {
   optional?: boolean;
 }
 
-export const SERVICES: { id: KeyService; label: string; about: string }[] = [
-  { id: 'anthropic', label: 'Claude API (Anthropic)', about: 'The AI community guide and the support helper. Create a key in the Claude Console, with a monthly spend limit.' },
-  { id: 'openai', label: 'OpenAI', about: 'Used only if you pick it as the AI provider in Admin, AI guide.' },
-  { id: 'gemini', label: 'Google Gemini', about: 'Used only if you pick it as the AI provider in Admin, AI guide.' },
-  { id: 'cloudflare_stream', label: 'Cloudflare Stream', about: 'Your videos and camera Live (the default provider). All five values are needed.' },
-  { id: 'agora', label: 'Agora', about: 'Camera Live, if you switch to Agora in Admin, Live.' },
-  { id: 'zoom', label: 'Zoom', about: 'Video SDK: camera Live (if you switch to Zoom in Admin, Live) and Meetings. Meeting SDK: Zoom meeting links shown in the page, which isn’t added yet; its keys can wait.' },
-  { id: 'resend', label: 'Resend', about: 'Every email the site sends. The sender must be on a domain verified in Resend.' },
+/** Where each service's keys are made, from the provider's own docs (checked 2026-11-14). Every page needs signing in. */
+export interface KeyLink { label: string; url: string }
+
+export const SERVICES: { id: KeyService; label: string; about: string; links: KeyLink[] }[] = [
+  { id: 'anthropic', label: 'Claude API (Anthropic)', about: 'The AI community guide and the support helper. Create a key in the Claude Console, with a monthly spend limit.',
+    links: [{ label: 'Claude Console: API keys', url: 'https://platform.claude.com/settings/keys' }] },
+  { id: 'openai', label: 'OpenAI', about: 'Used only if you pick it as the AI provider in Admin, AI guide.',
+    links: [{ label: 'OpenAI platform: API keys', url: 'https://platform.openai.com/api-keys' }] },
+  { id: 'gemini', label: 'Google Gemini', about: 'Used only if you pick it as the AI provider in Admin, AI guide.',
+    links: [{ label: 'Google AI Studio: API keys', url: 'https://aistudio.google.com/apikey' }] },
+  { id: 'cloudflare_stream', label: 'Cloudflare Stream', about: 'Your videos and camera Live (the default provider). All five values are needed. The customer code is the part after customer- in a video’s manifest address (Stream, Videos, a video’s Settings).',
+    links: [
+      { label: 'Cloudflare: API tokens', url: 'https://dash.cloudflare.com/profile/api-tokens/' },
+      { label: 'Cloudflare: find your account ID', url: 'https://developers.cloudflare.com/fundamentals/account/find-account-and-zone-ids/' },
+      { label: 'Cloudflare Stream: videos (for the customer code)', url: 'https://dash.cloudflare.com/?to=/:account/stream/videos' },
+      { label: 'How to make a Stream signing key', url: 'https://developers.cloudflare.com/stream/viewing-videos/securing-your-stream/' },
+    ] },
+  { id: 'agora', label: 'Agora', about: 'Camera Live, if you switch to Agora in Admin, Live.',
+    links: [{ label: 'Agora Console: projects', url: 'https://console.agora.io/v2/project-management' }] },
+  { id: 'zoom', label: 'Zoom', about: 'Video SDK: camera Live (if you switch to Zoom in Admin, Live) and Meetings. Meeting SDK: Zoom meeting links shown in the page, which isn’t added yet; its keys can wait.',
+    links: [
+      { label: 'Zoom Platform Studio (Video SDK)', url: 'https://platform.zoom.us/' },
+      { label: 'Zoom App Marketplace (Meeting SDK)', url: 'https://marketplace.zoom.us/' },
+    ] },
+  { id: 'resend', label: 'Resend', about: 'Every email the site sends. The sender must be on a domain verified in Resend.',
+    links: [{ label: 'Resend: API keys', url: 'https://resend.com/api-keys' }, { label: 'Resend: domains', url: 'https://resend.com/domains' }] },
+  { id: 'tmdb', label: 'TMDB (The Movie Database)', about: 'Lets members import their film and TV credits from their IMDb link. Until a key is saved, the import button stays hidden. TMDB’s free API is for non-commercial use: check its commercial terms before paid tiers turn on.',
+    links: [{ label: 'TMDB: API settings', url: 'https://www.themoviedb.org/settings/api' }, { label: 'TMDB API terms', url: 'https://www.themoviedb.org/api-terms-of-use' }] },
+];
+
+/** Stripe's pages, shown in Admin, Billing and on its card in API keys. */
+export const STRIPE_LINKS: KeyLink[] = [
+  { label: 'Stripe: API keys', url: 'https://dashboard.stripe.com/apikeys' },
+  { label: 'Stripe: webhooks', url: 'https://dashboard.stripe.com/webhooks' },
 ];
 
 export const BUILT_IN_KEYS: BuiltInKey[] = [
@@ -43,6 +69,7 @@ export const BUILT_IN_KEYS: BuiltInKey[] = [
   { name: 'ZOOM_MEETING_SDK_SECRET', service: 'zoom', label: 'Meeting SDK client secret (optional)', help: 'The same Meeting SDK app’s secret.', pattern: /^[A-Za-z0-9_-]{24,128}$/, problem: 'The Zoom Meeting SDK client secret is 24 to 128 letters and digits, from the Meeting SDK app.', optional: true },
   { name: 'RESEND_API_KEY', service: 'resend', label: 'API key', help: 'Starts with re_.', pattern: /^re_[A-Za-z0-9_]{10,200}$/, problem: 'A Resend API key starts with re_.' },
   { name: 'EMAIL_FROM', service: 'resend', label: 'Sender', help: 'Like Indie Film Lab <lab@theindiefilmcollective.org>.', pattern: /^([^<>@]{1,80} <)?[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}>?$/, problem: 'Write the sender like Indie Film Lab <lab@theindiefilmcollective.org>.' },
+  { name: 'TMDB_API_KEY', service: 'tmdb', label: 'API key or read access token', help: 'In your TMDB account settings, under API: the API key (32 letters and digits) or the API read access token (starts with eyJ).', pattern: /^([a-f0-9]{32}|eyJ[A-Za-z0-9._-]{100,})$/, problem: 'Paste the TMDB API key (32 letters and digits) or the API read access token (it starts with eyJ).' },
   { name: 'EMAIL_REPLY_TO', service: 'resend', label: 'Reply-to (optional)', help: 'One email address.', pattern: /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/, problem: 'The reply-to is one email address.', optional: true },
 ];
 

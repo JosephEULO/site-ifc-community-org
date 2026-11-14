@@ -1,4 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { STRIPE_LINKS } from '@/core/apiKeys';
+import { KeyLinks } from './ApiKeysPanel';
 import { useId, useState } from 'react';
 import { getSpaces, isDefaultSpace, listAllMembers } from '@/core/api';
 import {
@@ -57,6 +59,7 @@ function StripeConnection() {
       <PanelHeading id={headingId} title="Stripe" badge={BILLING_IS_DEMO ? <MockBadge>Preview: keys aren’t kept</MockBadge> : undefined}>
         Connect the Collective’s Stripe account here. The secret key and webhook signing secret are stored encrypted, never shown again (only their last 4 characters), and only the server uses them. Start with test keys; switch to live keys when you’re ready to take payments.
       </PanelHeading>
+      <KeyLinks links={STRIPE_LINKS} />
       <Card className="flex flex-col gap-5 p-5">
         {!status ? <Skeleton className="h-16" /> : (
           <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]" data-testid="stripe-status">

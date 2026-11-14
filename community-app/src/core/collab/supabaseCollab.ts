@@ -228,6 +228,8 @@ export const submitFilm: typeof Mock.submitFilm = async (_claimed, input) => {
 };
 export const reviewFilm: typeof Mock.reviewFilm = async (_claimed, id, decision, note) => done(await rpc('review_film', { film: id, decision, note }));
 export const withdrawFilm: typeof Mock.withdrawFilm = async (_claimed, id) => done(await rpc('withdraw_film', { film: id }));
+/** The owner, community moderators and the Super Admin; update_film() checks again and logs a staff edit. */
+export const updateFilm: typeof Mock.updateFilm = async (_claimed, id, input) => done(await rpc('update_film', { film: id, d: input }));
 
 export const listFeedback: typeof Mock.listFeedback = async (_claimed, filmId) => {
   const { data } = await db().from('film_feedback').select(`id, body, at_seconds, created_at, hidden_at, author:profiles!film_feedback_author_id_fkey(${CARD})`).eq('film_id', filmId).order('created_at');

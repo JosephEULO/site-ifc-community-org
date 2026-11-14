@@ -5,7 +5,7 @@ import { getProjects } from '@/core/api';
 import { COLLAB_IS_DEMO, getCastingCall, listCastingCalls, postingAccess, saveCastingCall, type CastingCall, type NewCastingCall } from '@/core/collab';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
-import { isSuperAdmin } from '@/core/permissions';
+import { canModerate, isSuperAdmin } from '@/core/permissions';
 import type { MockStill } from '@/core/types';
 import { Button, ButtonLink, Card, EmptyState, MockBadge, PageHeader, Pill, Skeleton } from '@/design-system';
 import { AdminDialog, Errors, inputClass, labelClass } from '../admin/AdminDialog';
@@ -92,6 +92,8 @@ export function CastingCallPage() {
   if (!call) return <EmptyState page title="This casting call isn’t here" action={<ButtonLink to="/casting" variant="secondary">All casting calls</ButtonLink>} />;
   const project = projects?.find((p) => p.id === call.projectId);
   const isPoster = call.postedBy?.id === viewer.member?.id || isSuperAdmin(viewer);
+  // Moderators and the Super Admin can edit anyone's post (Joey, 2026-11-14); applications stay with the poster.
+  const canEdit = isPoster || canModerate(viewer);
   const access = postingAccess(viewer);
   const closed = call.status === 'closed' || Boolean(call.applyBy && call.applyBy < new Date().toISOString().slice(0, 10));
   return (
@@ -113,7 +115,7 @@ export function CastingCallPage() {
           {call.postedBy && <div className="mt-4 text-sm"><MemberChip member={call.postedBy} note={`Posted ${shortDate(call.createdAt)}`} /></div>}
           <div className="mt-5 flex flex-wrap gap-3">
             {!isPoster && !closed && (access.canApplyCasting ? <Button type="button" onClick={() => setApplying(true)}>Apply</Button> : <p className="text-sm text-muted">Applying to casting calls starts at the Talent tier. <Link to="/settings#membership" className="text-tungsten hover:underline">See tiers</Link></p>)}
-            {isPoster && <Button type="button" variant="secondary" onClick={() => setEditing(true)}>Edit or close</Button>}
+            {canEdit && <Button type="button" variant="secondary" onClick={() => setEditing(true)}>Edit or close</Button>}
           </div>
           <ApplicationsPanel target={{ castingCallId: call.id }} isPoster={isPoster} />
         </div>

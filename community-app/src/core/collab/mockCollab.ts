@@ -15,7 +15,7 @@ import { adminStore, spaceStore } from '../api/adminStore';
 import { membershipStore } from '../api/membershipStore';
 import { communityStore } from '../api/communityStore';
 import { trashedStore } from '../api/trashedStore';
-import { buildViewer } from '../api/mockApi';
+import { auditDiff, buildViewer } from '../api/mockApi';
 import { canModerate, isSuperAdmin } from '../permissions';
 import { tierFor, tierRank } from '../membership/tiers';
 import { accessFor, type TieredModuleId, type TierId } from '../membership/moduleAccess';
@@ -26,7 +26,7 @@ import type { WriteResult } from '../profile/schema';
 import type { Member, NotificationKind, Viewer } from '../types';
 import {
   MESSAGE_LIMITS, type Application, type ApplicationStatus, type CastingCall, type ChatReportItem, type Conversation, type DirectMessage,
-  type Film, type FilmFeedback, type FilmKind, type Job, type JoinRequest, type LoungeMessage, type MemberCard, type NewCastingCall, type NewFilm,
+  type Film, type FilmEdit, type FilmFeedback, type FilmKind, type Job, type JoinRequest, type LoungeMessage, type MemberCard, type NewCastingCall, type NewFilm,
   type NewJob, type ProjectDetail, type TeamMember, INSIGHT_CATEGORIES, type FilmVersion, type InsightCategory, type InsightConfig,
   type InsightFilm, type InsightNote, type InsightQuestion, type InsightViewCounts, type NewInsightFilm, type NoteInput,
 } from './types';
@@ -608,8 +608,10 @@ export function saveCastingCall(claimed: Viewer, id: string | null, input: NewCa
     return ok(newIdValue);
   }
   const c = state.calls.find((x) => x.id === id);
-  if (!c || (c.postedById !== me && !isSuperAdmin(v))) return fail('That casting call isn’t yours to edit.');
-  set({ calls: state.calls.map((x) => (x.id === id ? { ...x, ...fields, status: input.status ?? x.status } : x)) });
+  if (!c || (c.postedById !== me && !canModerate(v))) return fail('That casting call isn’t yours to edit.');
+  const nextCall = { ...c, ...fields, status: input.status ?? c.status };
+  set({ calls: state.calls.map((x) => (x.id === id ? nextCall : x)) });
+  if (c.postedById !== me) logStaffEdit(me, `Edited the casting call ${c.title}`, c, nextCall);
   return ok(id);
 }
 
@@ -639,9 +641,17 @@ export function saveJob(claimed: Viewer, id: string | null, input: NewJob): Prom
     return ok(jid);
   }
   const j = state.jobs.find((x) => x.id === id);
-  if (!j || (j.postedById !== me && !isSuperAdmin(v))) return fail('That job isn’t yours to edit.');
-  set({ jobs: state.jobs.map((x) => (x.id === id ? { ...x, ...fields, status: input.status ?? x.status } : x)) });
+  if (!j || (j.postedById !== me && !canModerate(v))) return fail('That job isn’t yours to edit.');
+  const nextJob = { ...j, ...fields, status: input.status ?? j.status };
+  set({ jobs: state.jobs.map((x) => (x.id === id ? nextJob : x)) });
+  if (j.postedById !== me) logStaffEdit(me, `Edited the job ${j.title}`, j, nextJob);
   return ok(id);
+}
+
+/** A moderator's or the Super Admin's edit to someone else's post goes in the Audit log (Joey, 2026-11-14). */
+function logStaffEdit(actorId: string, summary: string, before: object, after: object) {
+  const diff = auditDiff(before, after);
+  if (Object.keys(diff.after).length) adminStore.log({ actorId, area: 'content', summary, detail: `Changed the ${Object.keys(diff.after).join(', ')}`, ...diff });
 }
 
 const isReel = (url: string) => { const e = embedFromUrl(url); return e?.provider === 'youtube' || e?.provider === 'vimeo'; };
@@ -775,6 +785,41 @@ export function reviewFilm(claimed: Viewer, id: string, decision: 'listed' | 'de
   if (!f) return fail('That film isn’t here.');
   set({ films: state.films.map((x) => (x.id === id ? { ...x, status: decision, reviewNote: note.trim().slice(0, 500) || null, listedAt: decision === 'listed' ? x.listedAt ?? now() : null } : x)) });
   notify(f.ownerId, 'film_review', v.member?.id, `/screening/${id}`, decision);
+  return ok(true);
+}
+
+export function filmEditProblems(f: FilmEdit): string[] {
+  const e: string[] = [];
+  if (f.title.trim().length < 2 || f.title.trim().length > 100) e.push('Give the film a title (2 to 100 characters).');
+  if (f.logline.trim().length < 10 || f.logline.trim().length > 300) e.push('Write a logline of 10 to 300 characters.');
+  if (f.runtimeMinutes !== null && (!Number.isInteger(f.runtimeMinutes) || f.runtimeMinutes < 1 || f.runtimeMinutes > 300)) e.push('Runtime is 1 to 300 minutes.');
+  if (f.credits.trim().length > 1500) e.push('Credits are up to 1,500 characters.');
+  if (f.feedbackWanted.trim().length > 500) e.push('What you want feedback on is up to 500 characters.');
+  for (const [k, max, label] of [['genre', 40, 'Genre'], ['format', 40, 'Format'], ['stage', 40, 'Stage'], ['director', 100, 'Director'], ['statement', 1500, "The filmmaker's statement"]] as const) {
+    if ((f[k] ?? '').trim().length > max) e.push(`${label} is up to ${max.toLocaleString('en-US')} characters.`);
+  }
+  return e;
+}
+
+/** Change a film's words: its owner, community moderators and the Super Admin. A staff edit goes in the Audit log. */
+export function updateFilm(claimed: Viewer, id: string, input: FilmEdit): Promise<WriteResult<true>> {
+  const v = trusted(claimed);
+  const me = v.member?.id;
+  const f = state.films.find((x) => x.id === id && x.status !== 'withdrawn');
+  if (!f || !me) return fail('That film isn’t here.');
+  const staff = f.ownerId !== me;
+  if (staff && !canModerate(v)) return fail('Only the filmmaker, moderators and the Super Admin can edit this film.');
+  const e = filmEditProblems(input);
+  if (e.length) return fail(...e);
+  const next = { ...f, title: input.title.trim(), logline: input.logline.trim(), runtimeMinutes: input.runtimeMinutes, credits: input.credits.trim(), feedbackWanted: f.insight ? f.feedbackWanted : input.feedbackWanted.trim() };
+  const i = insightOf(id);
+  const nextInsight = i && f.insight ? { ...i, genre: (input.genre ?? i.genre).trim(), format: (input.format ?? i.format).trim(), stage: (input.stage ?? i.stage).trim(), director: (input.director ?? i.director).trim(), statement: (input.statement ?? i.statement).trim() } : i;
+  set({ films: state.films.map((x) => (x.id === id ? next : x)), insight: state.insight.map((x) => (x.filmId === id && nextInsight ? nextInsight : x)) });
+  if (staff) {
+    const words = (x: typeof f, y?: StoredInsight) => ({ title: x.title, logline: x.logline, runtimeMinutes: x.runtimeMinutes, credits: x.credits, feedbackWanted: x.feedbackWanted, ...(y ? { genre: y.genre, format: y.format, stage: y.stage, director: y.director, statement: y.statement } : {}) });
+    const diff = auditDiff(words(f, i), words(next, nextInsight));
+    if (Object.keys(diff.after).length) adminStore.log({ actorId: me, area: 'content', summary: `Edited the film ${f.title}`, detail: `Changed the ${Object.keys(diff.after).join(', ')}`, ...diff });
+  }
   return ok(true);
 }
 

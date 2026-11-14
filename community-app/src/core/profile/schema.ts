@@ -2,6 +2,7 @@
  * Profile write rules, shared by forms and the mock API (and the Phase 2 server).
  * Role rules come from the taxonomy's roleSelectionSchema, so they are enforced below the UI.
  */
+import { cleanLinks, linkProblems, type ProfileLink } from './links';
 import { z } from 'zod';
 import { normalizeRichText, richTextLength } from '../richtext';
 import { portfolioSections, roleSelectionSchemaFor } from '../taxonomy';
@@ -76,6 +77,8 @@ export function validatePortfolio(portfolio: Record<string, PortfolioEntry[]>, v
 export interface ProfileWrite extends ProfileBasics {
   roles: { roleId: string; rank: 1 | 2 | 3 }[];
   portfolio: Record<string, PortfolioEntry[]>;
+  /** Unset leaves the member's links as they are. */
+  links?: ProfileLink[];
 }
 
 export type WriteResult<T> = { ok: true; value: T } | { ok: false; errors: string[] };
@@ -84,5 +87,5 @@ export type WriteResult<T> = { ok: true; value: T } | { ok: false; errors: strin
 export function validateProfileWrite(input: ProfileWrite, keepRoleIds: readonly string[] = [], video: VideoRules = {}): string[] {
   const parsed = basicsSchema.extend({ roles: roleSelectionSchemaFor(keepRoleIds) }).safeParse(input);
   const errors = parsed.success ? [] : parsed.error.issues.map((i) => i.message);
-  return [...new Set([...errors, ...validatePortfolio(input.portfolio, video)])];
+  return [...new Set([...errors, ...validatePortfolio(input.portfolio, video), ...linkProblems(cleanLinks(input.links))])];
 }

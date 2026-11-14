@@ -1,4 +1,5 @@
 /** Domain types shared by the mock API today and a real API in Phase 2. */
+import type { ProfileLink } from './profile/links';
 
 export type PlatformRole = 'visitor' | 'member' | 'moderator' | 'super_admin';
 
@@ -124,6 +125,8 @@ export interface Member {
   showAvatar?: boolean;
   /** An AI account (the community guide, plan 2l). It holds no role and can never decide or join the Lab. */
   isAi?: boolean;
+  /** Website, portfolio, IMDb and social links (Joey, 2026-11-14). */
+  links?: ProfileLink[];
   /** An AI account whose "AI" tag is switched off in Admin, Guides (Joey, 2026-11-14). Still an AI account. */
   aiTagOff?: boolean;
 }

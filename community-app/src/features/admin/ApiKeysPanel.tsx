@@ -3,7 +3,7 @@ import { useId, useState } from 'react';
 import { Link } from 'react-router';
 import {
   API_KEYS_ADMIN_ONLY, API_KEYS_IS_DEMO, apiKeysStatus, BUILT_IN_KEYS, checkIntegration, customNameProblem, keyValueProblem, removeApiKey, saveApiKey,
-  SERVICES, type ApiKeysStatus, type BuiltInKey, type SavedKey,
+  SERVICES, STRIPE_LINKS, type ApiKeysStatus, type BuiltInKey, type KeyLink, type SavedKey,
 } from '@/core/apiKeys';
 import { getStripeStatus, shortDate } from '@/core/billing';
 import { useSession } from '@/core/auth/session';
@@ -53,6 +53,7 @@ function ServiceCard({ service, status }: { service: (typeof SERVICES)[number]; 
       <div>
         <h3 id={headingId} className="font-display text-2xl">{service.label}</h3>
         <p className="mt-1 text-sm text-muted">{service.about}</p>
+        <KeyLinks links={service.links} />
       </div>
       <ul className="flex flex-col gap-4">
         {keys.map((k) => <li key={k.name}><KeyRow rule={k} saved={status.keys.find((x) => x.name === k.name)} /></li>)}
@@ -110,6 +111,7 @@ function StripeCard() {
     <Card as="section" aria-labelledby={headingId} className="flex flex-col gap-2 p-5">
       <h3 id={headingId} className="font-display text-2xl">Stripe</h3>
       <p className="text-sm text-muted">Stripe’s keys are kept the same way, with its webhook and connection check, in Admin, Billing.</p>
+      <KeyLinks links={STRIPE_LINKS} />
       <p className="text-sm">
         {stripe?.secretKeySaved ? `Connected${stripe.mode ? ` (${stripe.mode} mode)` : ''}: secret key ending …${stripe.secretKeyHint}.` : 'Not connected yet.'}
       </p>
@@ -164,3 +166,19 @@ function CustomKeys({ status }: { status: ApiKeysStatus }) {
   );
 }
 
+
+/** Where a service's keys are made (Joey, 2026-11-14), opening in a new tab. */
+export function KeyLinks({ links }: { links: KeyLink[] }) {
+  if (!links.length) return null;
+  return (
+    <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+      {links.map((l) => (
+        <li key={l.url}>
+          <a href={l.url} target="_blank" rel="noopener noreferrer" className="font-medium text-tungsten underline-offset-4 hover:underline">
+            {l.label} ↗<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}

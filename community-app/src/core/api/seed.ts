@@ -24,6 +24,7 @@ const baseMembers: Omit<Member, 'portfolio'>[] = [
     avatar: still('#c97b5a', '#3b1d16', 'Portrait placeholder'), banner: still('#1b2a33', '#0d0c0b', 'Banner placeholder', 160),
     roles: [{ roleId: 'cinematographer', rank: 1 }, { roleId: 'photographer', rank: 2 }],
     platformRole: 'member', openToCollaborate: true, joinedYear: 2021, fictional: true,
+    links: [{ kind: 'website', url: 'https://maya-okafor.example' }, { kind: 'portfolio', url: 'https://maya-okafor.example/work' }],
   },
   {
     id: 'm-theo', handle: 'theo-marsh', displayName: 'Theo Marsh', pronouns: 'he/him', location: 'Philadelphia, PA',

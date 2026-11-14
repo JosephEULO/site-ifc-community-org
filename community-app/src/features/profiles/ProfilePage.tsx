@@ -4,7 +4,7 @@ import clsx from 'clsx';
 import { useState } from 'react';
 import { Navigate, useParams, useSearchParams } from 'react-router';
 import { getFeed, getProfilePage, setMemberPicture, setMemberShowAvatar } from '@/core/api';
-import { canEditMemberImages } from '@/core/permissions';
+import { canEditMemberImages, canEditMemberProfile } from '@/core/permissions';
 import { HeroBanner } from '../hero/HeroBanner';
 import { PageAdminPanel } from '../admin/PageAdminPanel';
 import { isSuperAdmin } from '@/core/permissions';
@@ -17,6 +17,7 @@ import { PortfolioView } from './portfolio/PortfolioView';
 import { PostCard } from '../feed/PostCard';
 import { MessageButton } from '../collab/MessageButton';
 import type { Member } from '@/core/types';
+import { linkLabel } from '@/core/profile/links';
 
 const profileTabs = ['Profile', 'Admin'] as const;
 type ProfileTab = (typeof profileTabs)[number];
@@ -76,6 +77,7 @@ export function ProfilePage() {
             <AmbassadorBadge memberId={member.id} />
             {member.openToCollaborate && <Pill tone="tungsten">Open to collaborate</Pill>}
             {isOwner && <ButtonLink to="/me/edit" variant="secondary">Edit profile</ButtonLink>}
+            {!isOwner && canEditMemberProfile(viewer, member) && <ButtonLink to={`/members/${member.handle}/edit`} variant="secondary">Edit profile</ButtonLink>}
             {!isOwner && <MessageButton member={member} />}
           </div>
         </div>
@@ -125,6 +127,21 @@ export function ProfilePage() {
             <RichText text={member.bio} size="sm" className="mt-2 text-text/90" />
             {member.fictional && <p className="mt-3 text-xs text-muted">Fictional demo profile.</p>}
           </Card>
+          {(member.links?.length ?? 0) > 0 && (
+            <Card as="section" aria-labelledby="links" className="p-5">
+              <h2 id="links" className="font-display text-3xl">Links</h2>
+              <ul className="mt-3 flex flex-col gap-2">
+                {member.links!.map((l, i) => (
+                  <li key={`${l.kind}-${i}`} className="flex items-baseline justify-between gap-3 text-sm">
+                    <span className="label-caps text-muted">{linkLabel(l.kind)}</span>
+                    <a href={l.url} target="_blank" rel="noopener noreferrer nofollow ugc" className="min-w-0 truncate text-tungsten hover:underline">
+                      {l.url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')}<span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
         </aside>
 
         <div className="flex min-w-0 flex-col gap-8">

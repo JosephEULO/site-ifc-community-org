@@ -14,6 +14,7 @@ import { useAdminMutation } from '../admin/useAdminMutation';
 import { FilmPlayer, filmStill, MemberChip, Poster, shortDate } from './shared';
 import { InsightPanel } from '../insight/InsightPanel';
 import { SubmitInsightDialog } from '../insight/SubmitInsightDialog';
+import { EditFilmDialog } from './EditFilmDialog';
 
 const COPY: Record<FilmKind, { title: string; path: string; label: string; intro: string; empty: string }> = {
   rough_cut: {
@@ -209,6 +210,7 @@ export function FilmPage({ kind }: { kind: FilmKind }) {
   const copy = COPY[kind];
   const vote = useAdminMutation((voted: boolean) => voteForFilm(viewer, id, voted));
   const withdraw = useAdminMutation(() => withdrawFilm(viewer, id));
+  const [editing, setEditing] = useState(false);
   if (isLoading) return <Skeleton className="h-80" />;
   if (!film || film.kind !== kind) return <EmptyState page title={`This ${copy.label} isn’t here`} action={<ButtonLink to={copy.path} variant="secondary">Back to {copy.title}</ButtonLink>} />;
   const mine = film.owner.id === viewer.member?.id;
@@ -229,11 +231,13 @@ export function FilmPage({ kind }: { kind: FilmKind }) {
           mine ? <p className="text-sm text-muted">{film.votes} {film.votes === 1 ? 'vote' : 'votes'}</p>
             : viewer.member && <Button type="button" variant={film.votedByMe ? 'secondary' : 'primary'} aria-pressed={film.votedByMe} onClick={() => vote.run(!film.votedByMe)}>{film.votedByMe ? 'Voted' : 'Vote for this film'} · {film.votes}</Button>
         )}
+        {(mine || canModerate(viewer)) && <Button type="button" variant="secondary" onClick={() => setEditing(true)}>Edit film</Button>}
         {mine && <Button type="button" variant="ghost" onClick={() => { if (window.confirm(`Take “${film.title}” down? Its notes go with it from view.`)) withdraw.run(undefined); }}>Take it down</Button>}
       </div>
       <Errors errors={[...vote.errors, ...withdraw.errors]} />
       {kind === 'screening' && canModerate(viewer) && !mine && <ReviewPanel film={film} />}
       {isSuperAdmin(viewer) && film.status === 'listed' && <AwardsPanel film={film} />}
+      {editing && <EditFilmDialog film={film} onClose={() => setEditing(false)} />}
     </>
   );
   return (

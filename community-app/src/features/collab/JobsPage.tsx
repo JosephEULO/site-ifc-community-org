@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router';
 import { COLLAB_IS_DEMO, getJob, listJobs, postingAccess, saveJob, type Job, type NewJob } from '@/core/collab';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
-import { isSuperAdmin } from '@/core/permissions';
+import { canModerate, isSuperAdmin } from '@/core/permissions';
 import { Button, ButtonLink, Card, EmptyState, MockBadge, PageHeader, Pill, Skeleton } from '@/design-system';
 import { AdminDialog, Errors, inputClass, labelClass } from '../admin/AdminDialog';
 import { useAdminMutation } from '../admin/useAdminMutation';
@@ -93,6 +93,8 @@ export function JobPage() {
   if (isLoading) return <Skeleton className="h-60" />;
   if (!job) return <EmptyState page title="This job isn’t here" action={<ButtonLink to="/jobs" variant="secondary">All jobs</ButtonLink>} />;
   const isPoster = job.postedBy?.id === viewer.member?.id || isSuperAdmin(viewer);
+  // Moderators and the Super Admin can edit anyone's post (Joey, 2026-11-14); applications stay with the poster.
+  const canEdit = isPoster || canModerate(viewer);
   const access = postingAccess(viewer);
   const closed = job.status !== 'open' || Boolean(job.applyBy && job.applyBy < new Date().toISOString().slice(0, 10));
   return (
@@ -113,7 +115,7 @@ export function JobPage() {
           {job.postedBy && <div className="mt-4 text-sm"><MemberChip member={job.postedBy} note={`Posted ${shortDate(job.createdAt)}`} /></div>}
           <div className="mt-5 flex flex-wrap gap-3">
             {!isPoster && !closed && (access.canApplyJob ? <Button type="button" onClick={() => setApplying(true)}>Apply</Button> : <p className="text-sm text-muted">Sign in as a member to apply.</p>)}
-            {isPoster && <Button type="button" variant="secondary" onClick={() => setEditing(true)}>Edit, fill or close</Button>}
+            {canEdit && <Button type="button" variant="secondary" onClick={() => setEditing(true)}>Edit, fill or close</Button>}
           </div>
           <ApplicationsPanel target={{ jobId: job.id }} isPoster={isPoster} />
         </div>

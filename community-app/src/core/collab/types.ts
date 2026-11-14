@@ -93,6 +93,14 @@ export interface NewFilm {
   kind: FilmKind; title: string; logline: string; videoUrl: string; runtimeMinutes: number | null; credits: string; feedbackWanted: string;
   audience: FilmAudience; challengeId: string | null; consentRights: boolean; consentPeople: boolean;
 }
+/**
+ * A film's words, changed by its owner, a moderator or the Super Admin (Joey, 2026-11-14). The video link changes
+ * through versions. The Insight fields only apply to Rough Cuts Insight films.
+ */
+export interface FilmEdit {
+  title: string; logline: string; runtimeMinutes: number | null; credits: string; feedbackWanted: string;
+  genre?: string; format?: string; stage?: string; director?: string; statement?: string;
+}
 export interface FilmFeedback { id: string; author: MemberCard; body: string; atSeconds: number | null; createdAt: string; hidden: boolean }
 
 export const AUDIENCE_LABELS: Record<FilmAudience, string> = {

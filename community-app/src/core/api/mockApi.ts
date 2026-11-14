@@ -11,7 +11,7 @@ import { applicationStore } from './applicationStore';
 import { adminStore, spaceStore, COMMUNITY_MODULES, SPACE_MODULES, type AuditArea, type AuditEntry, type CommunityModuleId, type SpaceModuleId, type SpaceSettings } from './adminStore';
 import { ALLOW_REAPPLY_AFTER_DECLINE, MAX_REVIEW_NOTE, normalizeLabAnswers, validateLabAnswers } from '../lab/applicationSchema';
 import { MAX_COMMENT_CHARS, validatePostContent } from '../profile/postSchema';
-import { canDiscoverSpace, canEditEventPictures, canEditSpaceAbout, canEditMemberImages, canEditSpacePictures, canManageCommunityContent, canManageEvent, canModerate, canModerateInSpace, canParticipateInSpace, canReadPost, canMentionEveryone, isSuperAdmin } from '../permissions';
+import { canDiscoverSpace, canEditEventPictures, canEditSpaceAbout, canEditMemberImages, canEditSpacePictures, canManageCommunityContent, canManageEvent, canModerate, canModerateInSpace, canParticipateInSpace, canReadPost, canMentionEveryone, canEditMemberProfile, canManageSignIn, isSuperAdmin } from '../permissions';
 import { BACKEND } from './backend';
 import { communityStore, newId, type StoredInvite, type StoredNotification } from './communityStore';
 import { INVITE_STATUS_MESSAGE, inviteProblems, reportProblems, reportReasonLabel } from '../moderation/reports';
@@ -19,6 +19,7 @@ import { eventStore } from './eventStore';
 import { projectStore } from './projectStore';
 import { categories, departments, getRole, isConfiguredRole, portfolioSections, rankedRoles, roleSearchTerms, roleSelectionSchema, roleSelectionSchemaFor, roles as liveRoles, type ProfessionalRole } from '../taxonomy';
 import { basicsSchema, validateProfileWrite, videoValues, type ProfileWrite, type WriteResult } from '../profile/schema';
+import { cleanLinks, imdbNameId, type FoundCredit } from '../profile/links';
 import { handleFormatError, handleFromName, nextFreeHandle, nextHandleChange } from '../profile/handles';
 import { assignTier, isTierId, tierFor, TIERS, type Tier } from '../membership/tiers';
 import { meetsSpaceTier, spaceTierStore } from '../billing/spaceTiers';
@@ -276,7 +277,7 @@ export function updateProfile(claimed: Viewer, memberId: string, input: ProfileW
   const viewer = trusted(claimed);
   const existing = store.byId(memberId);
   if (!existing) return delay({ ok: false, errors: ['Profile not found.'] });
-  if (!viewer.member || (viewer.member.id !== memberId && !isSuperAdmin(viewer))) {
+  if (!canEditMemberProfile(viewer, existing)) {
     return delay({ ok: false, errors: ['You can only edit your own profile.'] });
   }
   const errors = validateProfileWrite(input, existing.roles.map((r) => r.roleId), { allowUpload: isSuperAdmin(viewer), keep: videoValues(existing.portfolio) });
@@ -296,18 +297,52 @@ export function updateProfile(claimed: Viewer, memberId: string, input: ProfileW
     openToCollaborate: input.openToCollaborate,
     roles: [...input.roles].sort((a, b) => a.rank - b.rank),
     portfolio: { ...existing.portfolio, ...input.portfolio },
+    links: input.links === undefined ? existing.links : cleanLinks(input.links),
     handleChangedAt: handleChanged ? new Date().toISOString() : existing.handleChangedAt,
   };
   store.upsert(updated);
+  logStaffProfileEdit(viewer, existing, updated);
   return delay({ ok: true, value: updated });
 }
 
-/** Reserved words and the 30-day limit. The Super-admin can change any handle at any time. */
+/** A moderator's or the Super Admin's edit to someone else's profile goes in the Audit log: who, what, when (Joey, 2026-11-14). */
+function logStaffProfileEdit(viewer: Viewer, before: Member, after: Member) {
+  if (!viewer.member || viewer.member.id === before.id) return;
+  const pick = (m: Member) => ({ displayName: m.displayName, handle: m.handle, pronouns: m.pronouns ?? null, location: m.location, bio: m.bio, openToCollaborate: m.openToCollaborate, roles: m.roles, portfolio: m.portfolio, links: m.links ?? [] });
+  const diff = auditDiff(pick(before), pick(after));
+  const changed = Object.keys(diff.after);
+  if (!changed.length) return;
+  const words: Record<string, string> = { displayName: 'name', handle: 'handle', pronouns: 'pronouns', location: 'location', bio: 'bio', openToCollaborate: 'open to collaborate', roles: 'roles', portfolio: 'portfolio', links: 'links' };
+  adminStore.log({ actorId: viewer.member.id, area: 'member', summary: `Edited ${before.displayName}'s profile`, detail: `Changed the ${changed.map((k) => words[k] ?? k).join(', ')}`, ...diff });
+}
+
+/** Whether "Import credits from IMDb" shows: on the real backend, once a TMDB key is saved. The preview shows it with sample credits. */
+export function creditImportOn(): Promise<boolean> {
+  return delay(true);
+}
+
+const SAMPLE_CREDITS: FoundCredit[] = [
+  { id: 'tmdb-s1', kind: 'crew', title: 'Night Shift', media: 'movie', year: '2025', role: 'Director of Photography', department: 'Camera' },
+  { id: 'tmdb-s2', kind: 'crew', title: 'The Long Exposure', media: 'movie', year: '2024', role: 'Camera Operator', department: 'Camera' },
+  { id: 'tmdb-s3', kind: 'cast', title: 'Harbor Lights', media: 'tv', year: '2023', role: 'Nurse Adaeze', department: 'Acting' },
+  { id: 'tmdb-s4', kind: 'crew', title: 'Harbor Lights', media: 'tv', year: '2023', role: 'Second Unit Director of Photography', department: 'Camera' },
+  { id: 'tmdb-s5', kind: 'crew', title: 'Paper Saints', media: 'movie', year: '2021', role: 'Editor', department: 'Editing' },
+];
+
+/** Find a member's credits from their IMDb page. The preview answers with sample credits; the real backend asks TMDB. */
+export function findCredits(claimed: Viewer, imdbUrl: string): Promise<WriteResult<{ name: string; credits: FoundCredit[] }>> {
+  const viewer = trusted(claimed);
+  if (!viewer.member) return delay({ ok: false, errors: ['Sign in first.'] });
+  if (!imdbNameId(imdbUrl)) return delay({ ok: false, errors: ['Use your IMDb name page, like https://www.imdb.com/name/nm0000000/.'] });
+  return delay({ ok: true, value: { name: 'Sample credits (preview)', credits: SAMPLE_CREDITS } });
+}
+
+/** Reserved words and the 30-day limit. Staff changing someone else's handle, and the Super Admin, aren't held to the limit. */
 function handleChangeErrors(viewer: Viewer, member: Member, handle: string): string[] {
   const errors: string[] = [];
   const format = handleFormatError(handle);
   if (format) errors.push(format);
-  if (!isSuperAdmin(viewer)) {
+  if (!isSuperAdmin(viewer) && viewer.member?.id === member.id) {
     const next = nextHandleChange(member.handleChangedAt);
     if (next) errors.push(`You can change your handle again on ${next.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}.`);
   }
@@ -319,7 +354,7 @@ export function changeHandle(claimed: Viewer, memberId: string, handle: string):
   const viewer = trusted(claimed);
   const existing = store.byId(memberId);
   if (!existing) return delay({ ok: false, errors: ['Profile not found.'] });
-  if (!viewer.member || (viewer.member.id !== memberId && !isSuperAdmin(viewer))) return delay({ ok: false, errors: ['You can only change your own handle.'] });
+  if (!canEditMemberProfile(viewer, existing)) return delay({ ok: false, errors: ['You can only change your own handle.'] });
   const next = handle.trim().replace(/^@/, '');
   if (next === existing.handle) return delay({ ok: false, errors: ['That is already your handle.'] });
   const errors = handleChangeErrors(viewer, existing, next);
@@ -327,6 +362,7 @@ export function changeHandle(claimed: Viewer, memberId: string, handle: string):
   if (errors.length) return delay({ ok: false, errors });
   const updated: Member = { ...existing, handle: next, handleChangedAt: new Date().toISOString() };
   store.upsert(updated);
+  logStaffProfileEdit(viewer, existing, updated);
   return delay({ ok: true, value: updated });
 }
 
@@ -2034,6 +2070,28 @@ export interface NewMemberInput {
   tierId: string;
   /** Spaces to add them to. The Lounge is automatic; Indie Film Lab is never allowed here. */
   spaceIds: string[];
+}
+
+/**
+ * The Super Admin changes a member's sign-in (Joey, 2026-11-14): a new sign-in email, or a password reset link sent
+ * to the member. On the real backend this runs in the manage-sign-in server function; nobody sees or chooses the
+ * member's password, and no email goes to the old address. Each change goes in the Audit log.
+ */
+export type SignInChange = { kind: 'email'; email: string } | { kind: 'reset_link' };
+
+export function changeMemberSignIn(claimed: Viewer, memberId: string, change: SignInChange): Promise<WriteResult<true>> {
+  const viewer = trusted(claimed);
+  const member = store.byId(memberId);
+  if (!member) return delay({ ok: false, errors: ['Profile not found.'] });
+  if (!canManageSignIn(viewer, member)) return delay({ ok: false, errors: [viewer.member?.id === memberId ? 'Change your own sign-in in Settings.' : 'Only the Super Admin can change a member’s sign-in.'] });
+  if (change.kind === 'email') {
+    const problems = issues(emailSchema.safeParse(change.email.trim()));
+    if (problems.length) return delay({ ok: false, errors: problems });
+    adminStore.log({ actorId: viewer.member!.id, area: 'member', summary: `Changed ${member.displayName}'s sign-in email`, detail: `New sign-in email: ${change.email.trim().toLowerCase()}. No email was sent to the old address.` });
+  } else {
+    adminStore.log({ actorId: viewer.member!.id, area: 'member', summary: `Sent ${member.displayName} a password reset link`, detail: 'The link went to their sign-in email. Nobody else sees it.' });
+  }
+  return delay({ ok: true, value: true });
 }
 
 export function addMember(claimed: Viewer, input: NewMemberInput): Promise<WriteResult<Member>> {

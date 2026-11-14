@@ -1,19 +1,25 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
-import { updateProfile } from '@/core/api';
+import { Link, useNavigate, useParams } from 'react-router';
+import { getProfilePage, updateProfile } from '@/core/api';
+import { canEditMemberProfile, canManageSignIn } from '@/core/permissions';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { portfolioSections, portfolioSectionsFor } from '@/core/taxonomy';
 import type { Member } from '@/core/types';
-import { Button, ButtonLink, EmptyState, MockBadge, PageHeader } from '@/design-system';
+import { Button, ButtonLink, EmptyState, MockBadge, PageHeader, Skeleton } from '@/design-system';
 import { PortfolioSectionEditor } from '../portfolio/PortfolioEditor';
 import { RoleSlotPicker } from '../roles/RoleSlotPicker';
 import { BasicsFields } from './BasicsFields';
+import { SignInSection } from './SignInSection';
+import { LinksFields } from './LinksFields';
+import { ImportCredits } from './ImportCredits';
 import { basicsFrom, useProfileDraft } from './useProfileDraft';
 
 export function ProfileEditorPage() {
+  const { handle } = useParams();
   const { viewer } = useViewer();
+  if (handle && viewer.member && handle !== viewer.member.handle) return <StaffEditor handle={handle} />;
   if (!viewer.member) {
     return (
       <EmptyState page title="Join to create your profile" action={<ButtonLink to="/join">Join the Collective</ButtonLink>}>
@@ -24,14 +30,28 @@ export function ProfileEditorPage() {
   return <Editor key={viewer.member.id} member={viewer.member} />;
 }
 
+/** A moderator or the Super Admin editing someone else's profile (Joey, 2026-11-14). The server checks this again and logs the edit. */
+function StaffEditor({ handle }: { handle: string }) {
+  const { viewer, account } = useViewer();
+  const { data: page, isLoading } = useQuery({ queryKey: ['member', handle, account.id], queryFn: () => getProfilePage(viewer, handle) });
+  if (isLoading) return <Skeleton className="h-96" />;
+  const member = page?.member;
+  if (!member || !page.full) return <EmptyState page title="Member not found" action={<ButtonLink to="/members" variant="secondary">Browse members</ButtonLink>} />;
+  if (!canEditMemberProfile(viewer, member)) {
+    return <EmptyState page title="You can't edit this profile" action={<ButtonLink to={`/members/${member.handle}`} variant="secondary">Back to the profile</ButtonLink>}>Members edit their own profiles. Moderators and the Super Admin can edit members' profiles.</EmptyState>;
+  }
+  return <Editor key={member.id} member={member} />;
+}
+
 function Editor({ member }: { member: Member }) {
   const { viewer } = useViewer();
-  const draft = useProfileDraft({ basics: basicsFrom(member), roles: member.roles, portfolio: member.portfolio });
+  const draft = useProfileDraft({ basics: basicsFrom(member), roles: member.roles, portfolio: member.portfolio, links: member.links });
   const [submitErrors, setSubmitErrors] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const bumpStore = useSession((s) => s.bumpStore);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const isOwn = viewer.member?.id === member.id;
 
   const sections = portfolioSectionsFor(draft.roles);
   const hiddenWithContent = portfolioSections.filter(
@@ -54,9 +74,15 @@ function Editor({ member }: { member: Member }) {
 
   return (
     <form onSubmit={save} noValidate className="flex flex-col gap-10">
-      <PageHeader eyebrow="Your profile" title="Edit Profile" actions={<MockBadge>Saved in this browser only</MockBadge>}>
-        One profile follows you across the whole Collective, including Indie Film Lab if you join it.
-      </PageHeader>
+      {isOwn ? (
+        <PageHeader eyebrow="Your profile" title="Edit Profile" actions={<MockBadge>Saved in this browser only</MockBadge>}>
+          One profile follows you across the whole Collective, including Indie Film Lab if you join it.
+        </PageHeader>
+      ) : (
+        <PageHeader eyebrow="Staff edit" title={`Edit ${member.displayName}'s profile`} actions={<MockBadge>Saved in this browser only</MockBadge>}>
+          Your changes are saved to {member.displayName}'s profile and noted in the Audit log with your name. {canManageSignIn(viewer, member) ? 'Their sign-in tools are at the bottom.' : 'Their sign-in email and password stay theirs.'}
+        </PageHeader>
+      )}
 
       <section aria-labelledby="basics-h" className="flex flex-col gap-4">
         <h2 id="basics-h" className="font-display text-3xl">The basics</h2>
@@ -71,11 +97,20 @@ function Editor({ member }: { member: Member }) {
         <RoleSlotPicker value={draft.roles} onChange={draft.setRoles} error={draft.rolesError} />
       </section>
 
+      <section aria-labelledby="links-h" className="flex flex-col gap-4">
+        <div>
+          <h2 id="links-h" className="font-display text-3xl">Links</h2>
+          <p className="mt-1 text-sm text-muted">Your website, portfolio, IMDb page and social media, up to 8. They show on your profile to whoever can see it.</p>
+        </div>
+        <LinksFields value={draft.links} onChange={draft.setLinks} errors={draft.linkErrors} />
+      </section>
+
       <section aria-labelledby="portfolio-h" className="flex flex-col gap-4">
         <div>
           <h2 id="portfolio-h" className="font-display text-3xl">Portfolio</h2>
           <p className="mt-1 text-sm text-muted">These sections come from your roles, primary role first. Everything here is optional.</p>
         </div>
+        <ImportCredits links={draft.links} sections={sections} portfolio={draft.portfolio} onChange={draft.setPortfolio} />
         {sections.map((section) => (
           <PortfolioSectionEditor
             key={section.id}
@@ -91,9 +126,11 @@ function Editor({ member }: { member: Member }) {
         )}
       </section>
 
+      {!isOwn && canManageSignIn(viewer, member) && <SignInSection member={member} />}
+
       {submitErrors.length > 0 && (
         <div role="alert" className="border border-danger/50 bg-danger/10 p-4 text-sm">
-          <p className="font-medium text-danger">Your profile wasn't saved:</p>
+          <p className="font-medium text-danger">{isOwn ? "Your profile wasn't saved:" : 'The profile wasn\'t saved:'}</p>
           <ul className="mt-2 list-disc pl-5 text-text/90">{submitErrors.map((e) => <li key={e}>{e}</li>)}</ul>
         </div>
       )}

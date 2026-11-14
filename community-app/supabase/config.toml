@@ -141,3 +141,11 @@ verify_jwt = true
 enabled = true
 verify_jwt = true
 
+
+[functions.tmdb-credits]
+enabled = true
+verify_jwt = true
+
+[functions.manage-sign-in]
+enabled = true
+verify_jwt = true

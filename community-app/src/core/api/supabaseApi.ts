@@ -10,6 +10,7 @@
  * sessions, profile saves, handle changes, onboarding steps, settings, data export and account
  * deletion. The rest moves in milestone 3 onwards (see the Phase 2 plan).
  */
+import { cleanLinks, type FoundCredit, type ProfileLink } from '../profile/links';
 import type { AuthError, PostgrestError, User } from '@supabase/supabase-js';
 import { emailSchema, issues, onboardingProgress, passwordProblems, signUpSchema, type AccountSession, type OnboardingData, type OnboardingProgress, type OnboardingStep, type PictureInput, type SignInMethod } from '../auth/account';
 import { DEFAULT_SETTINGS, settingsProblems, type MemberSettings } from '../settings/settingsStore';
@@ -37,6 +38,8 @@ export interface ProfileRow {
   id: string; handle: string; display_name: string; pronouns: string | null; location: string; bio: string;
   avatar: PictureJson | null; banner: PictureJson | null; platform_role: PlatformRole; open_to_collaborate: boolean;
   handle_changed_at: string | null; created_at: string; show_avatar?: boolean; is_ai?: boolean; ai_tag?: boolean;
+  links?: ProfileLink[];
+  portfolio?: Record<string, { id: string; values: Record<string, string> }[]>;
   profile_roles?: { role_id: string; rank: 1 | 2 | 3; display_label: string | null }[];
 }
 /** What signed-out visitors may read of any profile (20261112100800_profile_visibility.sql). */
@@ -98,8 +101,9 @@ export function toMember(r: ProfileRow | ProfileCardRow): Member {
     id: r.id, handle: r.handle, displayName: r.display_name, pronouns: r.pronouns ?? undefined, location: r.location ?? '', bio: r.bio ?? '',
     avatar: still(r.avatar, r.display_name), banner: still(r.banner ?? null, `${r.display_name}'s banner`), roles,
     platformRole: r.platform_role, openToCollaborate: r.open_to_collaborate ?? false, joinedYear: r.created_at ? new Date(r.created_at).getFullYear() : 0,
-    portfolio: {}, fictional: false, handleChangedAt: r.handle_changed_at ?? undefined,
+    portfolio: r.portfolio ?? {}, fictional: false, handleChangedAt: r.handle_changed_at ?? undefined,
     ...(r.show_avatar === false ? { showAvatar: false } : {}),
+    ...(Array.isArray(r.links) && r.links.length ? { links: r.links } : {}),
     ...(r.is_ai ? { isAi: true, ...(r.ai_tag === false ? { aiTagOff: true } : {}) } : {}),
   };
 }
@@ -360,18 +364,35 @@ async function loadMember(id: string): Promise<WriteResult<Member>> {
 }
 
 /**
- * Save a profile's basics and roles. The database's save_profile() checks every rule again (and
- * lets the Super Admin edit anyone's). Portfolio entries aren't stored on the server until uploads
- * arrive in milestone 4, so they aren't sent.
+ * Save a profile's basics, roles, links and portfolio words. The database's save_profile() checks every rule again
+ * (and lets moderators and the Super Admin edit others', logged). Placeholder pictures in the portfolio aren't sent.
  */
 export const updateProfile: typeof Mock.updateProfile = async (_claimed, memberId, input) => {
   const profile = {
     displayName: input.displayName, handle: input.handle, pronouns: input.pronouns ?? '', location: input.location,
     bio: normalizeRichText(input.bio), openToCollaborate: input.openToCollaborate,
+    ...(input.links === undefined ? {} : { links: cleanLinks(input.links) }),
+    portfolio: Object.fromEntries(Object.entries(input.portfolio).map(([section, entries]) => [section, entries.map((e) => ({ id: e.id, values: e.values }))])),
     roles: input.roles.map((r) => ('displayLabel' in r && r.displayLabel ? { roleId: r.roleId, rank: r.rank, displayLabel: r.displayLabel } : { roleId: r.roleId, rank: r.rank })),
   };
   const { error } = await supabase().rpc('save_profile', { profile, member: memberId });
   return error ? fail(error) : loadMember(memberId);
+};
+
+export const creditImportOn: typeof Mock.creditImportOn = async () => {
+  const { data, error } = await supabase().rpc('credit_import_on');
+  return !error && data === true;
+};
+
+/** The tmdb-credits server function: the member's credits from TMDB, found by their IMDb page. Nothing is saved. */
+export const findCredits: typeof Mock.findCredits = async (_claimed, imdbUrl) => {
+  const { data, error } = await supabase().functions.invoke('tmdb-credits', { body: { imdbUrl } });
+  if (error || !Array.isArray(data?.credits)) {
+    let errors = ['TMDB couldn’t be reached. Try again in a minute.'];
+    try { const body = await (error as { context?: Response })?.context?.json(); if (Array.isArray(body?.errors)) errors = body.errors; } catch { /* keep the plain message */ }
+    return { ok: false, errors };
+  }
+  return { ok: true, value: { name: String(data.person?.name ?? ''), credits: data.credits as FoundCredit[] } };
 };
 
 export const changeHandle: typeof Mock.changeHandle = async (_claimed, memberId, handle) => {
@@ -912,4 +933,4 @@ export const setSpacePicture: typeof Mock.setSpacePicture = async (_claimed, spa
 };
 
 // Milestone 7: the Super Admin's settings on the real backend (./supabaseAdmin.ts).
-export { addMember, addRole, editRole, getAdminSettings, getAuditLog, renameRoleGroup, setCommunityModule, setRoleRetired, setSpaceModule, updateSpaceSettings } from './supabaseAdmin';
+export { addMember, changeMemberSignIn, addRole, editRole, getAdminSettings, getAuditLog, renameRoleGroup, setCommunityModule, setRoleRetired, setSpaceModule, updateSpaceSettings } from './supabaseAdmin';

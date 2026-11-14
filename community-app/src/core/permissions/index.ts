@@ -89,6 +89,25 @@ export function canEditMemberImages(viewer: Viewer, member: Member): boolean {
 }
 
 /**
+ * Editing a member's profile (basics, roles, portfolio): the member themselves, community moderators and the
+ * Super Admin (Joey, 2026-11-14). Moderators can't edit the Super Admin's profile. AI guides are edited in
+ * Admin, Guides, and a deleted member's profile stays as it is. Sign-in details are separate (Super Admin only).
+ */
+export function canEditMemberProfile(viewer: Viewer, member: Pick<Member, 'id' | 'platformRole' | 'isAi' | 'deletedAt'>): boolean {
+  const me = viewer.member;
+  if (!me) return false;
+  if (me.id === member.id) return true;
+  if (member.isAi || member.deletedAt) return false;
+  if (isSuperAdmin(viewer)) return true;
+  return canModerate(viewer) && member.platformRole !== 'super_admin';
+}
+
+/** Changing a member's sign-in email or password: the Super Admin only, through the server (Joey, 2026-11-14). */
+export function canManageSignIn(viewer: Viewer, member: Pick<Member, 'id' | 'isAi' | 'deletedAt'>): boolean {
+  return isSuperAdmin(viewer) && viewer.member?.id !== member.id && !member.isAi && !member.deletedAt;
+}
+
+/**
  * Creating and editing Events, Projects and Challenges: community moderators and the super-admin
  * (Joey, 2026-11-12). Deleting isn't part of this.
  */

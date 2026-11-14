@@ -174,3 +174,14 @@ export const addMember: typeof Mock.addMember = async (_claimed, input) => {
   const { data: row, error: readError } = await db.from('profiles').select('*, profile_roles(*)').eq('id', data.member.id).single();
   return readError || !row ? fail(readError) : { ok: true, value: toMember(row as never) };
 };
+
+/** The Super Admin changes a member's sign-in email or sends them a reset link (the manage-sign-in Edge Function). */
+export const changeMemberSignIn: typeof Mock.changeMemberSignIn = async (_claimed, memberId, change) => {
+  const { data, error } = await supabase().functions.invoke('manage-sign-in', { body: { member: memberId, ...change } });
+  if (error || !data?.ok) {
+    let errors = ['The sign-in couldn’t be changed. Try again.'];
+    try { const body = await (error as { context?: Response })?.context?.json(); if (Array.isArray(body?.errors)) errors = body.errors; } catch { /* keep the plain message */ }
+    return { ok: false, errors };
+  }
+  return { ok: true, value: true };
+};

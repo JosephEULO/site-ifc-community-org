@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { TMDB_NOTICE } from '@/core/profile/links';
 import { portfolioSectionsFor } from '@/core/taxonomy';
 import type { Member } from '@/core/types';
 import { Card, MockBadge } from '@/design-system';
@@ -29,7 +30,10 @@ export function PortfolioView({ member, isOwner }: { member: Member; isOwner: bo
               {(section.layout === 'media-grid' || section.layout === 'reel') && entries.length > 0 && <MockBadge>Placeholder media</MockBadge>}
             </div>
             {entries.length > 0 ? (
-              <Renderer section={section} entries={entries} />
+              <>
+                <Renderer section={section} entries={entries} />
+                {entries.some((e) => e.id.startsWith('tmdb-')) && <p className="mt-3 text-xs text-muted">Some credits came from TMDB. {TMDB_NOTICE}</p>}
+              </>
             ) : (
               <p className="text-sm text-muted">
                 {section.description}{' '}

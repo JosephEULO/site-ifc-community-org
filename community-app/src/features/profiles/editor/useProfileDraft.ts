@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { cleanLinks, linkProblems, type ProfileLink } from '@/core/profile/links';
 import { basicsSchema, type ProfileBasics, type ProfileWrite } from '@/core/profile/schema';
 import { roleSelectionSchemaFor } from '@/core/taxonomy';
 import type { Member, PortfolioEntry, RoleSelection } from '@/core/types';
@@ -17,10 +18,11 @@ export function basicsFrom(member: Member): ProfileBasics {
 }
 
 /** Form state for a profile, validated with the same schemas the mock API enforces. */
-export function useProfileDraft(initial: { basics: ProfileBasics; roles: RoleSelection[]; portfolio: Record<string, PortfolioEntry[]> }) {
+export function useProfileDraft(initial: { basics: ProfileBasics; roles: RoleSelection[]; portfolio: Record<string, PortfolioEntry[]>; links?: ProfileLink[] }) {
   const [basics, setBasics] = useState(initial.basics);
   const [roles, setRoles] = useState(initial.roles);
   const [portfolio, setPortfolio] = useState(initial.portfolio);
+  const [links, setLinks] = useState<ProfileLink[]>(initial.links ?? []);
 
   const basicsResult = basicsSchema.safeParse(basics);
   const basicsErrors: Partial<Record<keyof ProfileBasics, string>> = {};
@@ -35,6 +37,7 @@ export function useProfileDraft(initial: { basics: ProfileBasics; roles: RoleSel
   const rolesResult = roleSelectionSchemaFor(keep).safeParse(roles);
   const rolesError = rolesResult.success ? undefined : rolesResult.error.issues[0]?.message;
 
-  const write: ProfileWrite = { ...basics, roles, portfolio };
-  return { basics, setBasics, roles, setRoles, portfolio, setPortfolio, basicsErrors, rolesError, write };
+  const write: ProfileWrite = { ...basics, roles, portfolio, links };
+  const linkErrors = linkProblems(cleanLinks(links));
+  return { basics, setBasics, roles, setRoles, portfolio, setPortfolio, links, setLinks, linkErrors, basicsErrors, rolesError, write };
 }

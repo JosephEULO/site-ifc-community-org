@@ -23,6 +23,8 @@ export const KEY_NAMES = {
   // Camera Live and Meetings (Video SDK), and Zoom meeting links played in the page (Meeting SDK).
   zoom: ['ZOOM_VIDEO_SDK_KEY', 'ZOOM_VIDEO_SDK_SECRET', 'ZOOM_MEETING_SDK_KEY', 'ZOOM_MEETING_SDK_SECRET'],
   resend: ['RESEND_API_KEY', 'EMAIL_FROM', 'EMAIL_REPLY_TO'],
+  // Importing members' credits from their IMDb link, through The Movie Database.
+  tmdb: ['TMDB_API_KEY'],
 } as const;
 
 export type KeyService = keyof typeof KEY_NAMES;

@@ -52,6 +52,7 @@ export const challengeEntries = api.challengeEntries;
 export const submitFilm = api.submitFilm;
 export const reviewFilm = api.reviewFilm;
 export const withdrawFilm = api.withdrawFilm;
+export const updateFilm = api.updateFilm;
 export const listFeedback = api.listFeedback;
 export const addFeedback = api.addFeedback;
 export const hideFeedback = api.hideFeedback;

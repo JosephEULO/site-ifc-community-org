@@ -64,6 +64,7 @@ export const routes: RouteObject[] = [
       { path: 'members/:handle', element: <ProfilePage /> },
       { path: 'guides/:handle', element: <GuideProfilePage /> },
       { path: 'me/edit', element: <ProfileEditorPage /> },
+      { path: 'members/:handle/edit', element: <ProfileEditorPage /> },
       { path: 'join', element: <JoinPage /> },
       { path: 'sign-in', element: <SignInPage /> },
       { path: 'forgot-password', element: <ForgotPasswordPage /> },
