@@ -22,14 +22,17 @@ const SITE_NAME = 'Indie Film Collective';
  * screen-reader focus to that heading so the new page is announced (not on the first load).
  * Pages can load their data a moment later, so this waits briefly for the heading.
  */
-function announcePage(moveFocus: boolean) {
+export function announcePage(moveFocus: boolean) {
   let tries = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const look = () => {
     const heading = document.querySelector<HTMLElement>('#main h1');
     if (heading?.textContent?.trim()) {
       document.title = `${heading.textContent.trim()} · ${SITE_NAME}`;
-      if (moveFocus) {
+      // Don't pull focus away from someone who has already started typing on the new page.
+      const active = document.activeElement as HTMLElement | null;
+      const typing = !!active?.closest('#main') && active.matches('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
+      if (moveFocus && !typing) {
         if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
         heading.focus({ preventScroll: true });
       }
