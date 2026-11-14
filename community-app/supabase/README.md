@@ -240,14 +240,14 @@ grant membership automatically; only the Super Admin's approval does.
 
 ### API keys (`20261113150000_api_keys.sql`)
 
-- **Admin, API keys** (Super Admin only): the Claude API, Cloudflare Stream (five values), Agora, Resend (key, sender,
+- **Admin, API keys** (Super Admin only): the Claude API, Cloudflare Stream (five values), Agora, Zoom, Resend (key, sender,
   reply-to), OpenAI and Google Gemini (used when picked as the AI provider), and custom keys (UPPER_SNAKE_CASE, not a built-in, Supabase or Stripe name). Stripe stays in Admin, Billing.
 - `api_keys` (name, service, Vault id, last 4 characters) and `integration_checks`; no reading rules, nothing granted to
   visitors or members. `save_api_key()`, `remove_api_key()` and `api_keys_status()` check the role inside; each change
   writes an audit line with the key's name and last 4 characters only. `api_key_values()` (service role only) reads
   values for the Edge Functions, which use a saved key first and their Supabase secret as the fallback
   (`functions/_shared/keys.ts`). `record_integration_check()` stores the result of `check-integration` (one harmless read
-  per service; Agora: the values' shape only).
+  per service; Agora and Zoom: the values' shape only).
 - A restore leaves the keys out (Vault isn't in backups): enter them again after a restore.
 - **AI provider** (Joey, 2026-11-13): `ai_settings` (one row, server only) picks Claude (default, `claude-haiku-5-5`),
   Google Gemini (`gemini-3.1-flash-lite`) or OpenAI (`gpt-5.4-mini`) for the guide and the support helper, each with its
@@ -282,15 +282,33 @@ grant membership automatically; only the Super Admin's approval does.
   `chat_retention_days` (in `guide_plan_jobs()`).
 - **Tests:** `tests/customGuides.test.ts` (11).
 
-### Camera Live: Cloudflare Stream Live (default) or Agora
+### Camera Live: Cloudflare Stream Live (default), Agora, Zoom or Other
 
 `live-pass` answers 503 "Not connected yet" while the session's provider lacks its secrets. Cloudflare Stream Live
 uses the Stream secrets listed above for `stream-video` (hosts broadcast from the browser over WHIP, viewers play a
 signed WHEP address; the host's own recording uploads to Stream as the replay). Agora needs `AGORA_APP_ID` and
 `AGORA_APP_CERTIFICATE` (in Admin, API keys, or as secrets) (short-lived RTC tokens: host publishes, viewers only subscribe; ask Agora to turn on co-host
-authentication so that's enforced), and Agora's browser SDK still has to be added to the app. Replays go to Cloudflare
-Stream for both. With Joey's yes: enter the keys in Admin, API keys (or set them as secrets), deploy `live-pass`, then switch camera
+authentication so that's enforced). Zoom needs `ZOOM_VIDEO_SDK_KEY` and `ZOOM_VIDEO_SDK_SECRET` (a Video SDK app):
+`functions/_shared/zoom.ts` signs the session JWTs itself (host role 1, everyone else 0, 30 minutes, Zoom's shortest)
+and never calls Zoom. Agora and Zoom play inside the page through their browser SDKs, loaded only when a session needs
+one (`src/core/live/players.ts`; untested against the real services). Replays go to Cloudflare Stream for all three.
+**Other** needs no keys: hosts paste any https link (`private.other_live_link()`): `.m3u8` streams and video files play
+in the page, anything else gets "Join live" (the page never frames a site it doesn't know). With Joey's yes: enter the keys in Admin, API keys (or set them as secrets), deploy `live-pass`, then switch camera
 Live on in Admin, Live.
+
+### More Live providers and Meetings (`20261114100000_more_live_providers.sql`)
+
+- `live_settings.camera_provider` takes `zoom` and `other`; `start_live_session()` takes kind `other` (or `camera` while
+  Other is picked); `live_pass_role()` also gives `viewer` passes for a live Zoom meeting link (attendee signatures from
+  the Meeting SDK keys, `ZOOM_MEETING_SDK_KEY` and `ZOOM_MEETING_SDK_SECRET`; the in-page meeting player isn't loaded
+  because its package needs React 18). Zoom's four key rows join Admin, API keys (shape check only).
+- **Meetings** (group video in a Space, Zoom Video SDK): `meetings` and `meeting_participants` (members who can see the
+  Space read meetings; you read your own rows; no writes from the browser). `schedule_meeting()` (now or later),
+  `start_meeting()`, `end_meeting()`, `meeting_join()` (who may join, and the cap: seats seen in the last 35 minutes),
+  `meeting_leave()`, `meeting_access()`, `meeting_counts()`. Hosts are those who can go live in the Space; joiners need
+  Live's tier (or to host or moderate). Off by default (`meetings_on`); `meeting_participant_cap` 10 (2 to 200).
+  `live-pass` action `meeting-pass` hands out the Zoom token.
+- **Tests:** `tests/moreLiveProviders.test.ts`; `functions/_shared/zoom.test.ts`.
 
 ### The AI support helper: needs Joey's Claude API key
 
