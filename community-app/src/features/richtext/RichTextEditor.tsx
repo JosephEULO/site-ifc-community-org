@@ -6,13 +6,14 @@
  *   showing its keyboard shortcut. Bold Ctrl/Cmd+B, italic Ctrl/Cmd+I, link Ctrl/Cmd+K.
  * - @ shows matching members (photo, name, handle), respecting each member's "Who can tag me".
  *   Arrow keys move, Enter or Tab tags, Escape closes; the list is announced to screen readers.
+ * - Change case (Aa, or Shift+F3): the selected text becomes UPPERCASE, then lowercase, then Title Case.
  * - Pasting a YouTube, Vimeo, SoundCloud, Spotify, Bandcamp or direct audio/video file link on
  *   its own adds a player. Files can't be pasted or dropped here: images go through the
  *   composer's attach button, and video and audio are shared as links.
  * - What it saves is the plain text format in core/richtext, which the server parses again,
  *   so nothing outside the allowed formatting is ever stored or shown.
  */
-import { Node, mergeAttributes } from '@tiptap/core';
+import { Extension, Node, mergeAttributes } from '@tiptap/core';
 import Mention from '@tiptap/extension-mention';
 import { CharacterCount, Placeholder } from '@tiptap/extensions';
 import { EditorContent, NodeViewWrapper, ReactNodeViewRenderer, useEditor, type Editor, type NodeViewProps } from '@tiptap/react';
@@ -26,6 +27,7 @@ import { embedFromUrl, safeHref, SUPPORTED_EMBED_SITES } from '@/core/richtext';
 import type { Member } from '@/core/types';
 import { Avatar, Icon, RoleLine } from '@/design-system';
 import { fromEditorDoc, toEditorDoc } from './editorDoc';
+import { CASE_LABEL, changeSelectionCase } from './changeCase';
 import { MediaEmbed } from './MediaEmbed';
 import type { RichTextFieldProps } from './RichTextField';
 
@@ -112,11 +114,25 @@ export default function RichTextEditor(props: RichTextFieldProps) {
   const dismissed = useRef(false);
   const setSuggest = (next: SuggestState | null) => { suggestRef.current = next; setSuggestState(next); };
   const [panel, setPanel] = useState<null | 'link' | 'embed'>(null);
+  const caseChanged = useRef<(label: string) => void>(() => {});
+  caseChanged.current = (label: string) => setAnnounce(label);
 
   const editor = useEditor({
     immediatelyRender: true,
     shouldRerenderOnTransaction: true,
     extensions: [
+      Extension.create({
+        name: 'changeCase',
+        addKeyboardShortcuts() {
+          return {
+            'Shift-F3': () => {
+              const mode = changeSelectionCase(this.editor as Editor);
+              if (mode) caseChanged.current(`Changed to ${CASE_LABEL[mode]}`);
+              return true;
+            },
+          };
+        },
+      }),
       StarterKit.configure({
         code: false,
         codeBlock: false,
@@ -283,7 +299,7 @@ export default function RichTextEditor(props: RichTextFieldProps) {
 
   return (
     <div ref={wrapper} className={clsx('rich-editor relative', size === 'sm' ? 'rich-editor-sm' : 'rich-editor-md', !bare && 'border border-line bg-surface-2 focus-within:border-tungsten')} style={minHeight ? ({ '--rich-min-height': minHeight } as React.CSSProperties) : undefined}>
-      <Toolbar editor={editor} variant={variant} embeds={embeds} editorId={editorId} bare={bare} panel={panel} setPanel={setPanel} />
+      <Toolbar editor={editor} variant={variant} embeds={embeds} editorId={editorId} bare={bare} panel={panel} setPanel={setPanel} onCaseChanged={(label) => caseChanged.current(label)} />
       {panel && <UrlPanel key={panel} kind={panel} editor={editor} onClose={() => { setPanel(null); editor.commands.focus(); }} onEmbed={insertEmbed} />}
       <EditorContent editor={editor} />
       {suggest && suggest.items.length > 0 && <MentionList id={listboxId} state={suggest} anchor={wrapper.current} onPick={(m) => suggest.command({ id: m.handle, label: m.displayName })} onHover={(index) => setSuggest({ ...suggest, index })} />}
@@ -306,7 +322,7 @@ interface ToolButton {
   run: () => void;
 }
 
-function Toolbar({ editor, variant, embeds, editorId, bare, panel, setPanel }: { editor: Editor; variant: 'full' | 'compact'; embeds: boolean; editorId: string; bare: boolean; panel: null | 'link' | 'embed'; setPanel: (p: null | 'link' | 'embed') => void }) {
+function Toolbar({ editor, variant, embeds, editorId, bare, panel, setPanel, onCaseChanged }: { editor: Editor; variant: 'full' | 'compact'; embeds: boolean; editorId: string; bare: boolean; panel: null | 'link' | 'embed'; setPanel: (p: null | 'link' | 'embed') => void; onCaseChanged: (label: string) => void }) {
   const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
   const mod = mac ? '⌘' : 'Ctrl+';
   const chain = () => editor.chain().focus();
@@ -317,6 +333,11 @@ function Toolbar({ editor, variant, embeds, editorId, bare, panel, setPanel }: {
       { key: 'h2', label: 'Heading', content: <span className="text-xs font-bold">H</span>, active: editor.isActive('heading', { level: 2 }), run: () => chain().toggleHeading({ level: 2 }).run() },
       { key: 'h3', label: 'Subheading', content: <span className="text-[11px] font-bold">h</span>, active: editor.isActive('heading', { level: 3 }), run: () => chain().toggleHeading({ level: 3 }).run() },
     ] : []),
+    { key: 'case', label: 'Change case (UPPERCASE, lowercase, Title Case)', shortcut: 'Shift+F3', content: <span className="text-[13px] font-semibold">Aa</span>, run: () => {
+      const mode = changeSelectionCase(editor);
+      onCaseChanged(mode ? `Changed to ${CASE_LABEL[mode]}` : 'Select some text to change its case');
+      if (!mode) editor.commands.focus();
+    } },
     { key: 'bullets', label: 'Bulleted list', content: <Icon name="list" className="size-4" />, active: editor.isActive('bulletList'), run: () => chain().toggleBulletList().run() },
     ...(variant === 'full' ? [
       { key: 'numbers', label: 'Numbered list', content: <Icon name="listOrdered" className="size-4" />, active: editor.isActive('orderedList'), run: () => chain().toggleOrderedList().run() },

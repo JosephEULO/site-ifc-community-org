@@ -28,10 +28,31 @@ describe('rich text editor', () => {
     const { dialog } = await openComposer();
     const toolbar = within(dialog).getByRole('toolbar', { name: 'Formatting' });
     const buttons = within(toolbar).getAllByRole('button');
-    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['Bold', 'Italic', 'Heading', 'Subheading', 'Bulleted list', 'Numbered list', 'Quote', 'Add link', 'Add a video or audio link']);
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['Bold', 'Italic', 'Heading', 'Subheading', 'Change case (UPPERCASE, lowercase, Title Case)', 'Bulleted list', 'Numbered list', 'Quote', 'Add link', 'Add a video or audio link']);
     expect(buttons.filter((b) => b.tabIndex === 0)).toHaveLength(1);
     fireEvent.keyDown(buttons[0]!, { key: 'ArrowRight' });
     expect(buttons[1]).toHaveFocus();
+  });
+
+  it('changes the case of the selected text, keeping bold and tags, and keeps mixed case as typed', async () => {
+    const { user, dialog, el, editor } = await openComposer();
+    act(() => {
+      editor.commands.focus();
+      editor.commands.setContent('<p>Our <strong>Short Film</strong> premiere with <span data-type="mention" data-id="rosa-delgado"></span></p>');
+    });
+    // Mixed case typed by a member stays exactly as typed.
+    expect(el).toHaveTextContent('Our Short Film premiere with');
+    act(() => { editor.commands.selectAll(); });
+    const button = within(dialog).getByRole('button', { name: /Change case/ });
+    await user.click(button);
+    expect(el.textContent).toContain('OUR SHORT FILM PREMIERE WITH');
+    expect(el.querySelector('strong')).toHaveTextContent('SHORT FILM');
+    expect(el.querySelector('[data-mention="rosa-delgado"]')).toBeTruthy();
+    expect(await within(dialog).findByText('Changed to UPPERCASE')).toBeInTheDocument();
+    await user.click(button);
+    expect(el.textContent).toContain('our short film premiere with');
+    await user.click(button);
+    expect(el.textContent).toContain('Our Short Film Premiere With');
   });
 
   it('suggests members after @ and tags the chosen one', async () => {

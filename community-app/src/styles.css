@@ -149,6 +149,11 @@ body {
 /* Rich text: how formatted posts, comments, bios and descriptions look, both on the page
    (.rich-text) and while writing (.rich-editor). */
 @layer components {
+  /* Text keeps the capitals and lowercase exactly as typed, even inside a capitalised label (Joey, 2026-11-14). */
+  .rich-text, .rich-editor {
+    text-transform: none;
+    letter-spacing: normal;
+  }
   .rich-text, .rich-editor .ProseMirror {
     overflow-wrap: anywhere;
     line-height: 1.65;
