@@ -1270,7 +1270,8 @@ function labAuditDetail(applicant: string, ev: LabApplication['history'][number]
 
 export function getAuditLog(claimed: Viewer): Promise<AuditRow[] | null> {
   if (!requireAdmin(claimed)) return delay(null);
-  const rows: AuditRow[] = adminStore.audit().map((e) => ({ id: e.id, at: e.at, actor: store.byId(e.actorId), area: e.area, summary: e.summary, detail: e.detail, before: e.before, after: e.after }));
+  // Newest first; entries written in the same millisecond keep the order they were written in (newest first too).
+  const rows: AuditRow[] = [...adminStore.audit()].reverse().map((e) => ({ id: e.id, at: e.at, actor: store.byId(e.actorId), area: e.area, summary: e.summary, detail: e.detail, before: e.before, after: e.after }));
   for (const app of applicationStore.all()) {
     const applicant = store.byId(app.memberId);
     app.history.forEach((ev, i) => rows.push({
