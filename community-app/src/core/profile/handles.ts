@@ -12,6 +12,8 @@ export const RESERVED_HANDLES = [
   'lab', 'thelab', 'indiefilmlab', 'lounge', 'thelounge', 'collective', 'indiefilmcollective', 'ifc', 'official',
   'settings', 'join', 'login', 'signin', 'signup', 'members', 'spaces', 'events', 'projects', 'talent', 'messages',
   'me', 'edit', 'api', 'null', 'undefined', 'joseph-eulo-official',
+  // @everyone notifies every member (Joey, 2026-11-14), so nobody can take it as a handle.
+  'everyone',
 ];
 
 /** Lowercase letters and numbers from a first and last name: "José Eulo" becomes "joseeulo". */

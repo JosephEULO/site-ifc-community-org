@@ -13,8 +13,8 @@ function renderHome() {
   render(<QueryClientProvider client={new QueryClient()}><RouterProvider router={router} /></QueryClientProvider>);
 }
 
-async function openComposer() {
-  useSession.setState({ accountId: 'member' });
+async function openComposer(accountId = 'member') {
+  useSession.setState({ accountId });
   const user = userEvent.setup();
   renderHome();
   await user.click(await screen.findByRole('button', { name: /share a clip/i }));
@@ -70,6 +70,24 @@ describe('rich text editor', () => {
     fireEvent.keyDown(el, { key: 'Enter' });
     await waitFor(() => expect(within(dialog).queryByRole('listbox')).not.toBeInTheDocument());
     expect(el.querySelector('[data-mention="rosa-delgado"]')).toBeTruthy();
+  });
+
+  it('offers @everyone to admins and moderators only (Joey, 2026-11-14)', async () => {
+    const mod = await openComposer('moderator');
+    act(() => { mod.editor.commands.focus(); mod.editor.commands.insertContent('Tonight @ever'); });
+    const list = await within(mod.dialog).findByRole('listbox', { name: 'People to tag' });
+    const [first] = within(list).getAllByRole('option');
+    expect(first).toHaveTextContent('@everyone');
+    expect(first).toHaveTextContent('Notifies every member');
+    fireEvent.keyDown(mod.el, { key: 'Enter' });
+    await waitFor(() => expect(mod.el.querySelector('[data-mention="everyone"]')).toBeTruthy());
+  });
+
+  it('does not offer @everyone to members', async () => {
+    const { dialog, editor } = await openComposer('member');
+    act(() => { editor.commands.focus(); editor.commands.insertContent('@ever'); });
+    await new Promise((r) => setTimeout(r, 50));
+    expect(within(dialog).queryByRole('option', { name: /@everyone/ })).not.toBeInTheDocument();
   });
 
   it('respects "Who can tag me"', async () => {

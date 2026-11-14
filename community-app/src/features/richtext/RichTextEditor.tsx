@@ -23,7 +23,8 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type 
 import { createPortal } from 'react-dom';
 import { checkVideoLink, findMentionCandidates } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
-import { embedFromUrl, safeHref, SUPPORTED_EMBED_SITES } from '@/core/richtext';
+import { canMentionEveryone } from '@/core/permissions';
+import { embedFromUrl, EVERYONE_HANDLE, safeHref, SUPPORTED_EMBED_SITES } from '@/core/richtext';
 import type { Member } from '@/core/types';
 import { Avatar, Icon, RoleLine } from '@/design-system';
 import { fromEditorDoc, toEditorDoc } from './editorDoc';
@@ -84,6 +85,9 @@ function EmbedNodeView({ node, deleteNode, selected }: NodeViewProps) {
     </NodeViewWrapper>
   );
 }
+
+/** The @everyone choice in the tag list: not a member, shown with its own icon and line. */
+const EVERYONE_OPTION = { id: 'everyone-option', handle: EVERYONE_HANDLE, displayName: 'Everyone', roles: [] } as unknown as Member;
 
 interface SuggestState {
   items: Member[];
@@ -161,7 +165,12 @@ export default function RichTextEditor(props: RichTextFieldProps) {
         suggestion: {
           char: '@',
           allowSpaces: false,
-          items: ({ query }) => findMentionCandidates(viewerRef.current, query),
+          // Admins and moderators also get @everyone first when it matches (Joey, 2026-11-14).
+          items: async ({ query }) => {
+            const people = await findMentionCandidates(viewerRef.current, query);
+            const everyone = canMentionEveryone(viewerRef.current.member) && EVERYONE_HANDLE.startsWith(query.trim().toLowerCase());
+            return everyone ? [EVERYONE_OPTION, ...people] : people;
+          },
           render: () => ({
             onStart: (p) => {
               dismissed.current = false;
@@ -506,6 +515,15 @@ function MentionList({ id, state, anchor, onPick, onHover }: { id: string; state
           onMouseEnter={() => onHover(i)}
           className={clsx('flex cursor-pointer items-center gap-3 px-3 py-2', i === state.index ? 'bg-tungsten-soft' : 'hover:bg-surface-2')}
         >
+          {m === EVERYONE_OPTION ? (
+            <>
+              <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-tungsten-soft text-tungsten"><Icon name="members" className="size-4" /></span>
+              <div className="min-w-0 flex-1">
+                <span className="block text-sm font-medium text-text">@everyone</span>
+                <span className="block text-xs text-muted">Notifies every member who can see this</span>
+              </div>
+            </>
+          ) : (<>
           <Avatar member={m} size="sm" />
           <div className="min-w-0 flex-1">
             <div className="flex min-w-0 items-baseline gap-1.5">
@@ -514,6 +532,7 @@ function MentionList({ id, state, anchor, onPick, onHover }: { id: string; state
             </div>
             <RoleLine roles={m.roles} size="sm" linked={false} />
           </div>
+          </>)}
         </li>
       ))}
     </ul>,

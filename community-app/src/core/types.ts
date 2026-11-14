@@ -225,6 +225,11 @@ export interface Post {
    * someone who couldn't be tagged, or removed their tag, shows as plain text. Unset on old demo posts.
    */
   tags?: PostTag[];
+  /**
+   * Where an admin or moderator wrote @everyone and every member was notified (Joey, 2026-11-14):
+   * 'post' for the post itself, or a comment's id. Each place notifies once, however often it's edited.
+   */
+  everyone?: string[];
   /** A poll, a question or a Space discussion (milestone 8). Unset is an ordinary post. */
   kind?: 'poll' | 'question' | 'discussion';
   /** A discussion's title. */
@@ -245,7 +250,9 @@ export type NotificationKind = 'mention' | 'reply' | 'reaction' | 'report_outcom
   // Milestone 9: these lead to a page inside the site (link) and may carry a short fixed word (detail).
   | 'message' | 'application' | 'application_update' | 'join_request' | 'join_answer' | 'film_feedback' | 'film_review' | 'film_award'
   // Milestone 9b: someone went live in one of your Spaces.
-  | 'live_now';
+  | 'live_now'
+  // An admin or moderator wrote @everyone (Joey, 2026-11-14).
+  | 'everyone';
 
 export interface AppNotification {
   id: string;

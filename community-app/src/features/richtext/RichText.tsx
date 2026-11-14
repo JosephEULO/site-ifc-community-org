@@ -2,7 +2,7 @@ import clsx from 'clsx';
 import { createContext, Fragment, useContext, useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { getMemberByHandle } from '@/core/api';
-import { parseRichText, type BlockNode, type InlineNode, type Mark } from '@/core/richtext';
+import { EVERYONE_HANDLE, parseRichText, type BlockNode, type InlineNode, type Mark } from '@/core/richtext';
 import { MediaEmbed } from './MediaEmbed';
 
 /**
@@ -66,6 +66,8 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
 
 function Mention({ handle }: { handle: string }) {
   const tags = useContext(TagContext);
+  // @everyone is highlighted (not a link) only where an admin or moderator's @everyone notified everyone.
+  if (handle === EVERYONE_HANDLE) return tags?.has(handle) ? <span className="mention mention-everyone" title="Every member was notified">@everyone</span> : <>@{handle}</>;
   if (tags) return tags.has(handle) ? <Link to={`/members/${handle}`} className="mention">@{handle}</Link> : <>@{handle}</>;
   const member = getMemberByHandle(handle);
   if (!member) return <>@{handle}</>;

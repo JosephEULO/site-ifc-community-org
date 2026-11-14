@@ -31,6 +31,7 @@ export function notificationText(n: AppNotification): string {
     case 'film_feedback': return `${who} left feedback on your film`;
     case 'film_review': return n.detail === 'listed' ? 'Your film is now showing in the Screening room' : 'Moderators didn’t list your film in the Screening room this time';
     case 'film_award': return 'Your film won an award';
+    case 'everyone': return `${who} mentioned @everyone in ${onWhat}`;
     case 'live_now': return `${who} is live${n.space ? ` in ${n.space.name}` : ''}`;
     default: return 'Something new for you';
   }

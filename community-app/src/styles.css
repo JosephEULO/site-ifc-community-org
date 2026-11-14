@@ -188,6 +188,8 @@ body {
     text-decoration: none;
   }
   .rich-text .mention:hover { text-decoration: underline; }
+  .rich-text .mention-everyone { background: var(--color-tungsten-soft); padding: 0 0.2em; }
+  .rich-text .mention-everyone:hover { text-decoration: none; }
   .rich-editor .ProseMirror { outline: none; min-height: var(--rich-min-height, 4.5rem); }
   .rich-editor .ProseMirror p.is-editor-empty:first-child::before {
     content: attr(data-placeholder);

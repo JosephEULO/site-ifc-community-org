@@ -58,6 +58,35 @@ describe('tags', () => {
   });
 });
 
+describe('@everyone (Joey, 2026-11-14)', () => {
+  it('from an admin or moderator it notifies every member who can read the post, once', async () => {
+    // Sam is a community moderator.
+    const p = await post(sam(), 'Workshop tonight, @everyone!');
+    expect(taggedHandles(p)).toEqual(['everyone']);
+    expect((await getNotifications(maya())).map((n) => [n.kind, n.actor?.displayName])).toEqual([['everyone', 'Sam Whitlock']]);
+    expect((await getNotifications(theo())).map((n) => n.kind)).toEqual(['everyone']);
+    expect(await getNotifications(sam())).toEqual([]);
+    await editPost(sam(), p.id, 'Workshop tonight at 7, @everyone!');
+    expect((await getNotifications(maya())).length).toBe(1);
+    // A comment is its own place to notify from.
+    await addComment(joseph(), p.id, 'See you there @everyone');
+    expect((await getNotifications(maya())).map((n) => n.kind)).toEqual(['everyone', 'everyone']);
+  });
+
+  it('from a member it stays plain words and notifies nobody', async () => {
+    const p = await post(maya(), 'Hello @everyone');
+    expect(taggedHandles(p)).toEqual([]);
+    expect(await getNotifications(rosa())).toEqual([]);
+    expect(await getNotifications(theo())).toEqual([]);
+  });
+
+  it('reaches only the members who can read a private Space post', async () => {
+    await post(joseph(), 'Call sheet is up @everyone', 'space-ocean-city');
+    expect((await getNotifications(sam())).map((n) => n.kind)).toEqual(['everyone']);
+    expect(await getNotifications(maya())).toEqual([]);
+  });
+});
+
 describe('notifications', () => {
   it('comments and reactions tell the post’s author; taking a reaction back takes back the notice', async () => {
     await addComment(rosa(), 'p1', 'Lovely light');

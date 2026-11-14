@@ -56,6 +56,7 @@ export interface PostRow {
   media: Post['media'] | null; pinned: boolean; hidden_at: string | null; edited_at: string | null; created_at: string;
   author?: ProfileCardRow; space?: SpaceRow | null; comments?: CommentRow[]; reactions?: { profile_id: string; kind: ReactionKey }[];
   mentions?: MentionRow[];
+  everyone_mentions?: { comment_id: string | null }[];
   kind?: 'post' | 'poll' | 'question' | 'discussion'; title?: string | null;
 }
 interface ApplicationEventRow {
@@ -135,6 +136,7 @@ export function toPost(r: PostRow): Post {
     createdAt: r.created_at, reactions: { applause: 0, insight: 0, heart: 0 }, reactedBy,
     comments: (r.comments ?? []).map(toComment).sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
     editedAt: r.edited_at ?? undefined, hiddenAt: r.hidden_at ?? undefined, pinned: r.pinned || undefined, tags: toTags(r.mentions),
+    ...(r.everyone_mentions?.length ? { everyone: r.everyone_mentions.map((e) => e.comment_id ?? 'post') } : {}),
     ...(r.kind && r.kind !== 'post' ? { kind: r.kind } : {}), ...(r.title ? { title: r.title } : {}),
   };
 }
@@ -176,7 +178,7 @@ const fail = <T>(error: PostgrestError | null | string): WriteResult<T> =>
 // visitor may read of a members-only profile (20261112100800_profile_visibility.sql).
 const AUTHOR_CARD = 'id, handle, display_name, avatar, platform_role, is_ai, profile_roles(*)';
 const SPACE_SELECT = '*, space_moderators(profile_id), space_modules(module_id, enabled)';
-const POST_SELECT = `*, author:profiles!posts_author_id_fkey(${AUTHOR_CARD}), space:spaces(${SPACE_SELECT}), comments(*, author:profiles!comments_author_id_fkey(${AUTHOR_CARD})), reactions(profile_id, kind), mentions(profile_id, comment_id, removed_at, profile:profiles!mentions_profile_id_fkey(handle))`;
+const POST_SELECT = `*, author:profiles!posts_author_id_fkey(${AUTHOR_CARD}), space:spaces(${SPACE_SELECT}), comments(*, author:profiles!comments_author_id_fkey(${AUTHOR_CARD})), reactions(profile_id, kind), mentions(profile_id, comment_id, removed_at, profile:profiles!mentions_profile_id_fkey(handle)), everyone_mentions(comment_id)`;
 
 async function loadPost(id: string): Promise<WriteResult<Post>> {
   const { data, error } = await supabase().from('posts').select(POST_SELECT).eq('id', id).single<PostRow>();

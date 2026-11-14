@@ -19,6 +19,11 @@ export function canModerate(viewer: Viewer): boolean {
   return role === 'moderator' || role === 'super_admin';
 }
 
+/** @everyone notifies every member who can read the post: admins and moderators only (Joey, 2026-11-14). */
+export function canMentionEveryone(member: Pick<Member, 'platformRole'> | null | undefined): boolean {
+  return member?.platformRole === 'moderator' || member?.platformRole === 'super_admin';
+}
+
 /**
  * Hide and restore posts and comments: community moderators and the super-admin anywhere, and a Space's
  * own moderators inside that Space (Joey, option B). Editing other people's words and pinning stay with

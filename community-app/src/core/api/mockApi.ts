@@ -11,7 +11,7 @@ import { applicationStore } from './applicationStore';
 import { adminStore, spaceStore, COMMUNITY_MODULES, SPACE_MODULES, type AuditArea, type AuditEntry, type CommunityModuleId, type SpaceModuleId, type SpaceSettings } from './adminStore';
 import { ALLOW_REAPPLY_AFTER_DECLINE, MAX_REVIEW_NOTE, normalizeLabAnswers, validateLabAnswers } from '../lab/applicationSchema';
 import { MAX_COMMENT_CHARS, validatePostContent } from '../profile/postSchema';
-import { canDiscoverSpace, canEditEventPictures, canEditSpaceAbout, canEditMemberImages, canEditSpacePictures, canManageCommunityContent, canManageEvent, canModerate, canModerateInSpace, canParticipateInSpace, canReadPost, isSuperAdmin } from '../permissions';
+import { canDiscoverSpace, canEditEventPictures, canEditSpaceAbout, canEditMemberImages, canEditSpacePictures, canManageCommunityContent, canManageEvent, canModerate, canModerateInSpace, canParticipateInSpace, canReadPost, canMentionEveryone, isSuperAdmin } from '../permissions';
 import { BACKEND } from './backend';
 import { communityStore, newId, type StoredInvite, type StoredNotification } from './communityStore';
 import { INVITE_STATUS_MESSAGE, inviteProblems, reportProblems, reportReasonLabel } from '../moderation/reports';
@@ -27,7 +27,7 @@ import { accessFor, describeRule, isTieredModule, validRule, type AccessRule, ty
 import { settingsFor, settingsProblems, useSettingsStore, type MemberSettings } from '../settings/settingsStore';
 import { emailSchema, issues, onboardingProgress, passwordProblems, signUpSchema, type AccountSession, type OAuthProvider, type OnboardingData, type OnboardingProgress, type OnboardingStep, type SignUpInput } from '../auth/account';
 import { useSession, currentAccount } from '../auth/session';
-import { embedFromUrl, mentionedHandlesIn, normalizeRichText, richTextLength, richTextPlain, SUPPORTED_EMBED_SITES } from '../richtext';
+import { embedFromUrl, EVERYONE_HANDLE, mentionedHandlesIn, normalizeRichText, richTextLength, richTextPlain, SUPPORTED_EMBED_SITES } from '../richtext';
 import { createMockUploadAdapter, kindOf, type UploadAdapter, type UploadTarget } from '../media/upload';
 import { SignedUrlCache } from '../media/signedUrls';
 import { createMockStreamAdapter, streamUploadAdapter, type StreamAdapter } from '../media/stream';
@@ -2421,7 +2421,24 @@ function syncTags(post: Post, commentId: string | undefined, authorId: string, b
     kept.push({ memberId: target.id, handle: target.handle, ...(commentId ? { commentId } : {}) });
     if (wants(target.id, 'mentions')) notify(target.id, { kind: 'mention', actorId: authorId, postId: post.id, commentId });
   }
+  syncEveryone(post, commentId, authorId, body);
   return [...others, ...kept];
+}
+
+/**
+ * @everyone (Joey, 2026-11-14): written by an admin or moderator, it notifies every member who can read the
+ * post, once for each post or comment, under their tag notification setting. From anyone else it stays plain
+ * words. The writer counts, not whoever edits it (a moderator editing a member's post doesn't send it).
+ */
+function syncEveryone(post: Post, commentId: string | undefined, authorId: string, body: string) {
+  const key = commentId ?? 'post';
+  if (post.everyone?.includes(key)) return;
+  if (!mentionedHandlesIn(body).includes(EVERYONE_HANDLE) || !canMentionEveryone(store.byId(authorId))) return;
+  post.everyone = [...(post.everyone ?? []), key];
+  for (const m of store.all()) {
+    if (m.id === authorId || m.deletedAt || m.isAi || !memberReadsPost(m.id, post) || !wants(m.id, 'mentions')) continue;
+    notify(m.id, { kind: 'everyone', actorId: authorId, postId: post.id, commentId });
+  }
 }
 
 /** A comment tells the post's author, once (not again when the comment already tagged them). */
@@ -2432,8 +2449,9 @@ function notifyReply(post: Post, comment: Comment) {
 
 /** The @handles that link to a profile in one piece of writing: tagged and not removed. */
 export function taggedHandles(post: Post, commentId?: string): string[] | undefined {
-  if (!post.tags) return undefined;
-  return post.tags.filter((t) => t.commentId === commentId && !t.removed).map((t) => t.handle);
+  if (!post.tags && !post.everyone) return undefined;
+  const handles = (post.tags ?? []).filter((t) => t.commentId === commentId && !t.removed).map((t) => t.handle);
+  return post.everyone?.includes(commentId ?? 'post') ? [...handles, EVERYONE_HANDLE] : handles;
 }
 
 /** Whether the viewer is tagged (and hasn't removed it) in the post itself or one of its comments. */
