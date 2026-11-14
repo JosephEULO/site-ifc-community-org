@@ -7,16 +7,18 @@
  *   cloudflare_stream  the account's Stream signing keys (metadata only), which also confirms the signing key ID
  *   resend             the account's sending domains, which also confirms the sender's domain is verified
  *   agora              no simple read exists, so only the saved values' shape is checked
+ *   zoom               the same: the Video SDK and Meeting SDK credentials have no harmless read, so only their shape
  * Plain TypeScript, so the app's test runner checks it with fakes.
  */
 import { readAgoraConfig } from './agora.ts';
 import { readResendConfig } from './email.ts';
 import type { EnvReader, KeyService } from './keys.ts';
 import { readStreamConfig } from './stream.ts';
+import { readZoomMeetingConfig, readZoomVideoConfig } from './zoom.ts';
 
 export interface CheckResult { ok: boolean; message: string }
 
-export const CHECKABLE: readonly KeyService[] = ['anthropic', 'openai', 'gemini', 'cloudflare_stream', 'agora', 'resend'];
+export const CHECKABLE: readonly KeyService[] = ['anthropic', 'openai', 'gemini', 'cloudflare_stream', 'agora', 'zoom', 'resend'];
 
 export function isCheckable(v: unknown): v is KeyService {
   return typeof v === 'string' && (CHECKABLE as readonly string[]).includes(v);
@@ -29,7 +31,17 @@ export function missingForCheck(service: KeyService, keys: EnvReader): CheckResu
   if (service === 'gemini') return keys('GEMINI_API_KEY') ? null : { ok: false, message: 'No Gemini API key is saved here or set as a server secret.' };
   if (service === 'cloudflare_stream') return readStreamConfig(keys) ? null : { ok: false, message: 'Some Cloudflare Stream values are missing or look wrong: all five are needed.' };
   if (service === 'resend') return readResendConfig(keys) ? null : { ok: false, message: 'The Resend API key and the sender (EMAIL_FROM) are both needed.' };
+  if (service === 'zoom') return readZoomVideoConfig(keys) || readZoomMeetingConfig(keys) ? null : { ok: false, message: 'Save a Zoom Video SDK key and secret, a Meeting SDK client ID and secret, or both.' };
   return readAgoraConfig(keys) ? null : { ok: false, message: 'The Agora App ID and App Certificate are both needed, 32 letters and digits each.' };
+}
+
+/** Zoom has no harmless read for SDK credentials, so its check is the values' shape. */
+export function zoomCheck(keys: EnvReader): CheckResult {
+  const video = Boolean(readZoomVideoConfig(keys));
+  const meeting = Boolean(readZoomMeetingConfig(keys));
+  if (!video && !meeting) return { ok: false, message: 'Save a Zoom Video SDK key and secret, a Meeting SDK client ID and secret, or both.' };
+  const parts = [video ? 'the Video SDK pair (camera Live and Meetings)' : null, meeting ? 'the Meeting SDK pair (Zoom meeting links in the page)' : null].filter(Boolean).join(' and ');
+  return { ok: true, message: `The shape of ${parts} looks right. Zoom can’t be asked without starting a session, so the first session is the real test.` };
 }
 
 /** Agora has no harmless read, so its check is the values' shape. */

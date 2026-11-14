@@ -1,7 +1,10 @@
 /**
- * Live from the camera (Phase 2 plan, section 2l item 12): one provider interface, two providers.
+ * Live from the camera (Phase 2 plan, section 2l item 12): one provider interface, three providers that make passes.
  *   cloudflare_stream  Cloudflare Stream Live, the default (Joey, 2026-11-13). See cloudflareLive.ts.
  *   agora              Agora, which the Super Admin can switch to in Admin, Live. See agora.ts.
+ *   zoom               the Zoom Video SDK (Joey, 2026-11-14). See zoom.ts. Its passes last 30 minutes, Zoom's minimum.
+ * ("Other", the fourth choice, needs no pass: the host pastes a link.) The same file makes the Zoom passes for Meetings
+ * (group video) and for Zoom meeting links played in the page (attendees only).
  * The database decides who may host or watch (public.live_pass_role) and counts minutes against the monthly ceiling;
  * a provider only turns that decision into a short-lived pass. Each provider reads its own server secrets and answers
  * null while any is missing, so the live-pass function answers 503 "Not connected yet" for that provider.
@@ -10,16 +13,22 @@
 import { agoraChannel, AGORA_NOT_CONNECTED, buildRtcToken, randomAgoraUid, readAgoraConfig } from './agora.ts';
 import { createLiveInputRequest, deleteLiveInputRequest, getLiveInputRequest, parseLiveInput, viewerPlayback } from './cloudflareLive.ts';
 import { readStreamConfig } from './stream.ts';
+import {
+  parseZoomJoinUrl, readZoomMeetingConfig, readZoomVideoConfig, ZOOM_MEETING_NOT_CONNECTED, ZOOM_MIN_TTL_SECONDS, ZOOM_VIDEO_NOT_CONNECTED,
+  zoomMeetingSignature, zoomTopic, zoomVideoToken,
+} from './zoom.ts';
 
 export type LiveRole = 'host' | 'viewer';
-export type CameraProvider = 'cloudflare_stream' | 'agora';
+export type CameraProvider = 'cloudflare_stream' | 'agora' | 'zoom';
 
-export const CAMERA_PROVIDERS: readonly CameraProvider[] = ['cloudflare_stream', 'agora'];
+export const CAMERA_PROVIDERS: readonly CameraProvider[] = ['cloudflare_stream', 'agora', 'zoom'];
 
 export const NOT_CONNECTED_BY_PROVIDER: Record<CameraProvider, string> = {
   cloudflare_stream: 'Not connected yet: Cloudflare Stream Live (camera Live).',
   agora: AGORA_NOT_CONNECTED,
+  zoom: ZOOM_VIDEO_NOT_CONNECTED,
 };
+export { ZOOM_MEETING_NOT_CONNECTED, ZOOM_VIDEO_NOT_CONNECTED };
 
 /** Passes last 10 minutes at most; the player asks again while the session runs. */
 export const PASS_TTL_SECONDS = 600;
@@ -28,7 +37,9 @@ export const PASS_TTL_SECONDS = 600;
 export type LiveCredentials =
   | { kind: 'whip'; whipUrl: string }
   | { kind: 'whep'; whepUrl: string }
-  | { kind: 'agora'; appId: string; channel: string; uid: string; token: string; clientRole: 'host' | 'audience' };
+  | { kind: 'agora'; appId: string; channel: string; uid: string; token: string; clientRole: 'host' | 'audience' }
+  | { kind: 'zoom-video'; topic: string; signature: string; role: 'host' | 'viewer' | 'participant' }
+  | { kind: 'zoom-meeting'; sdkKey: string; signature: string; meetingNumber: string; password: string };
 
 export interface LivePass { credentials: LiveCredentials; expiresAt: string }
 
@@ -66,7 +77,7 @@ export function isLiveRole(v: unknown): v is LiveRole {
 }
 
 export function isCameraProvider(v: unknown): v is CameraProvider {
-  return v === 'cloudflare_stream' || v === 'agora';
+  return v === 'cloudflare_stream' || v === 'agora' || v === 'zoom';
 }
 
 const expiry = (now: Date, seconds: number) => new Date(now.getTime() + seconds * 1000).toISOString();
@@ -121,5 +132,40 @@ export function readLiveProvider(name: string, env: (name: string) => string | u
       async finish() {},
     };
   }
+  if (name === 'zoom') {
+    const config = readZoomVideoConfig(env);
+    if (!config) return null;
+    return {
+      name: 'zoom',
+      async issuePass(ctx) {
+        const now = ctx.now ?? new Date();
+        const ttl = Math.max(ctx.ttlSeconds, ZOOM_MIN_TTL_SECONDS);
+        const topic = zoomTopic('live', ctx.sessionId);
+        const signature = await zoomVideoToken({ config, topic, host: ctx.role === 'host', ttlSeconds: ttl, issuedAt: Math.floor(now.getTime() / 1000) });
+        return { credentials: { kind: 'zoom-video', topic, signature, role: ctx.role }, expiresAt: expiry(now, ttl) };
+      },
+      // The session ends when the host leaves with "end"; nothing to delete.
+      async finish() {},
+    };
+  }
   return null;
+}
+
+/** A Meetings pass: the Video SDK, the meeting's host as host (role_type 1), everyone else as a participant (0). */
+export async function meetingPass(env: (name: string) => string | undefined, meetingId: string, role: 'host' | 'participant', now = new Date()): Promise<LivePass | null> {
+  const config = readZoomVideoConfig(env);
+  if (!config) return null;
+  const topic = zoomTopic('meeting', meetingId);
+  const signature = await zoomVideoToken({ config, topic, host: role === 'host', ttlSeconds: ZOOM_MIN_TTL_SECONDS, issuedAt: Math.floor(now.getTime() / 1000) });
+  return { credentials: { kind: 'zoom-video', topic, signature, role }, expiresAt: expiry(now, ZOOM_MIN_TTL_SECONDS) };
+}
+
+/** A Zoom meeting link played in the page: an attendee signature (never host), or null when the keys aren't set. */
+export async function zoomMeetingPass(env: (name: string) => string | undefined, url: string, now = new Date()): Promise<LivePass | null> {
+  const config = readZoomMeetingConfig(env);
+  if (!config) return null;
+  const link = parseZoomJoinUrl(url);
+  if (!link) throw new PassError('That Zoom link can’t be played here.', 400);
+  const signature = await zoomMeetingSignature({ config, meetingNumber: link.meetingNumber, ttlSeconds: ZOOM_MIN_TTL_SECONDS, issuedAt: Math.floor(now.getTime() / 1000) });
+  return { credentials: { kind: 'zoom-meeting', sdkKey: config.key, signature, meetingNumber: link.meetingNumber, password: link.password }, expiresAt: expiry(now, ZOOM_MIN_TTL_SECONDS) };
 }

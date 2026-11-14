@@ -20,6 +20,8 @@ export const KEY_NAMES = {
   gemini: ['GEMINI_API_KEY'],
   cloudflare_stream: ['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_STREAM_API_TOKEN', 'CLOUDFLARE_STREAM_KEY_ID', 'CLOUDFLARE_STREAM_KEY_JWK', 'CLOUDFLARE_STREAM_CUSTOMER_CODE'],
   agora: ['AGORA_APP_ID', 'AGORA_APP_CERTIFICATE'],
+  // Camera Live and Meetings (Video SDK), and Zoom meeting links played in the page (Meeting SDK).
+  zoom: ['ZOOM_VIDEO_SDK_KEY', 'ZOOM_VIDEO_SDK_SECRET', 'ZOOM_MEETING_SDK_KEY', 'ZOOM_MEETING_SDK_SECRET'],
   resend: ['RESEND_API_KEY', 'EMAIL_FROM', 'EMAIL_REPLY_TO'],
 } as const;
 

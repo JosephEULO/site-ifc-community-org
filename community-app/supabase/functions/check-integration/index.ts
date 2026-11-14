@@ -4,7 +4,7 @@
  * (keys only by their last 4 characters). Super Admin only. Not deployed anywhere yet; untested against the services.
  * See ../_shared/integrations.ts for what each check reads. Stripe has its own check in Admin, Billing (stripe-status).
  *
- * POST { service: 'anthropic' | 'openai' | 'gemini' | 'cloudflare_stream' | 'agora' | 'resend' } with the Super Admin's
+ * POST { service: 'anthropic' | 'openai' | 'gemini' | 'cloudflare_stream' | 'agora' | 'zoom' | 'resend' } with the Super Admin's
  * Supabase sign-in.
  * Environment: SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY (set by Supabase), APP_ORIGIN; each service's
  * secrets are the fallback for keys not saved in the dashboard.
@@ -13,7 +13,7 @@ import Anthropic from 'npm:@anthropic-ai/sdk@1.3.0';
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0';
 import { corsHeaders, json } from '../_shared/http.ts';
 import {
-  agoraCheck, type CheckResult, cloudflareCheckRequest, describeAnthropicCheck, describeCloudflareCheck, describeModelListCheck, describeResendCheck,
+  agoraCheck, zoomCheck, type CheckResult, cloudflareCheckRequest, describeAnthropicCheck, describeCloudflareCheck, describeModelListCheck, describeResendCheck,
   geminiCheckRequest, isCheckable, missingForCheck, openaiCheckRequest, resendCheckRequest,
 } from '../_shared/integrations.ts';
 import { KEY_NAMES, keyReader } from '../_shared/keys.ts';
@@ -33,7 +33,7 @@ Deno.serve(async (req: Request) => {
   let body: { service?: string };
   try { body = await req.json(); } catch { return json({ error: 'That request can’t be read.' }, 400, cors); }
   const service = body.service;
-  if (!isCheckable(service)) return json({ error: 'Choose the Claude API, OpenAI, Google Gemini, Cloudflare Stream, Agora or Resend.' }, 400, cors);
+  if (!isCheckable(service)) return json({ error: 'Choose the Claude API, OpenAI, Google Gemini, Cloudflare Stream, Agora, Zoom or Resend.' }, 400, cors);
 
   const server = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
   const keys = await keyReader(server, KEY_NAMES[service], (name) => Deno.env.get(name));
@@ -41,7 +41,9 @@ Deno.serve(async (req: Request) => {
   let result: CheckResult = missingForCheck(service, keys) ?? { ok: false, message: '' };
   if (!result.message) {
     try {
-      if (service === 'agora') {
+      if (service === 'zoom') {
+        result = zoomCheck(keys);
+      } else if (service === 'agora') {
         result = agoraCheck(keys);
       } else if (service === 'anthropic') {
         try {
