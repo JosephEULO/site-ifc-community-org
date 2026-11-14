@@ -148,6 +148,9 @@ export interface InsightNote {
   createdAt: string; updatedAt: string; hidden: boolean;
 }
 
+/** For the filmmaker: how many people opened each version, by version id (counts only, never who). */
+export type InsightViewCounts = Record<string, number>;
+
 export interface InsightFilm {
   filmId: string; genre: string; format: string; stage: string; director: string; statement: string;
   opensAt: string | null; closesAt: string | null;

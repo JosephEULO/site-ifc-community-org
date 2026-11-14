@@ -26,7 +26,7 @@ describe('Rough Cuts Insight (Joey, 2026-11-14)', () => {
     expect(screen.queryByText(/The diner conversation drags/)).not.toBeInTheDocument(); // Theo's
     expect(screen.queryByText(/I would shorten the restaurant sequence/)).not.toBeInTheDocument(); // Rosa's
     const timeline = screen.getByRole('group', { name: /Timeline/ });
-    expect(within(timeline).getAllByRole('button')).toHaveLength(2);
+    expect(within(timeline).getAllByRole('button')).toHaveLength(3);
     // Only the filmmaker's chosen categories are offered.
     const form = screen.getByRole('form', { name: 'Add a note' });
     expect(within(form).getAllByRole('option').map((o) => o.textContent).slice(0, 5)).toEqual(['Story & Narrative', 'Pacing & Rhythm', 'Dialogue', 'Sound & Music', 'The ending']);
@@ -37,22 +37,29 @@ describe('Rough Cuts Insight (Joey, 2026-11-14)', () => {
     await user.type(within(form).getByLabelText('Your note'), 'The radio banter feels real.');
     await user.click(within(form).getByRole('button', { name: 'Add note' }));
     expect(await within(mine).findByText('The radio banter feels real.')).toBeInTheDocument();
-    expect(within(screen.getByRole('group', { name: /Timeline/ })).getAllByRole('button')).toHaveLength(3);
+    expect(within(screen.getByRole('group', { name: /Timeline/ })).getAllByRole('button')).toHaveLength(4);
     // A dot jumps to its moment and shows its notes.
     await user.click(within(screen.getByRole('group', { name: /Timeline/ })).getByRole('button', { name: /^2:10/ }));
     expect(await screen.findByRole('region', { name: 'Notes at 2:10' })).toBeInTheDocument();
   });
 
-  it('the filmmaker sees every note, filters them, and can change the questions', async () => {
+  it('the filmmaker sees every note, searches and filters them, and can change the questions', async () => {
     const user = userEvent.setup();
     renderAt('/rough-cuts/film-tollbooth', 'admin'); // Joseph made it
-    const all = await screen.findByRole('region', { name: /Notes on V1/ });
-    expect(await within(all).findByText(/from 5 viewers/)).toBeInTheDocument();
+    const all = await screen.findByRole('region', { name: /Insight on V1/ });
+    expect(await within(all).findByText(/16 notes from 8 viewers; 9 people opened this cut/)).toBeInTheDocument();
+    await user.click(within(all).getByRole('tab', { name: 'Notes' }));
     expect(within(all).getByText(/The diner conversation drags/)).toBeInTheDocument();
     await user.selectOptions(within(all).getByLabelText('Category'), 'pacing');
-    expect(within(all).getAllByRole('listitem')).toHaveLength(3);
+    expect(within(all).getByRole('status')).toHaveTextContent('7 of 16 notes');
     await user.selectOptions(within(all).getByLabelText('How it landed'), 'positive');
-    expect(within(all).getByText('No notes match those filters.')).toBeInTheDocument();
+    expect(within(all).getByRole('status')).toHaveTextContent('1 of 16 notes');
+    await user.click(within(all).getByRole('button', { name: 'Clear filters' }));
+    await user.type(within(all).getByLabelText('Search'), 'diner');
+    expect(within(all).getByRole('status')).toHaveTextContent('5 of 16 notes');
+    await user.clear(within(all).getByLabelText('Search'));
+    await user.type(within(all).getByLabelText('From (time)'), '9:00');
+    expect(within(all).getByRole('status')).toHaveTextContent('4 of 16 notes');
     expect(screen.queryByRole('form', { name: 'Add a note' })).not.toBeInTheDocument();
     await user.click(within(all).getByRole('button', { name: 'Edit categories and questions' }));
     const dialog = await screen.findByRole('dialog', { name: 'Categories and questions' });
@@ -60,6 +67,51 @@ describe('Rough Cuts Insight (Joey, 2026-11-14)', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Save' }));
     const key = await screen.findByRole('list', { name: 'Category colours' });
     expect(await within(key).findByText('Editing')).toBeInTheDocument();
+  });
+
+  it('the summary counts people, not notes, and names every denominator', async () => {
+    renderAt('/rough-cuts/film-tollbooth', 'admin');
+    const all = await screen.findByRole('region', { name: /Insight on V1/ });
+    const table = await within(all).findByRole('table', { name: /how many viewers wrote about it/ });
+    const pacing = within(table).getByRole('row', { name: /Pacing & Rhythm/ });
+    // Maya left two pacing notes and counts once; Nia both liked and questioned it (split).
+    expect(pacing).toHaveTextContent('5 of 8 (63%)'); // wrote about pacing, of everyone who left notes
+    expect(pacing).toHaveTextContent('7 notes');
+    expect(pacing).toHaveTextContent('5 of 5 (100%)'); // raised a concern, of those who wrote about pacing
+    expect(pacing).toHaveTextContent('2.6 of 5');
+    const dialogue = within(table).getByRole('row', { name: /Dialogue/ });
+    expect(dialogue).toHaveTextContent('1 of 2 (50%)'); // one of the two who wrote about dialogue
+    expect(dialogue).toHaveTextContent('1 of 8 (13%)'); // and one of everyone
+    const spots = within(all).getByRole('region', { name: 'Moments most people noted' });
+    expect(within(spots).getAllByRole('listitem')[0]).toHaveTextContent('5 viewers, 5 with a concern');
+  });
+
+  it('the grid shows each viewer by category, keeps every note, and marks disagreeing notes as split', async () => {
+    const user = userEvent.setup();
+    renderAt('/rough-cuts/film-tollbooth', 'admin');
+    const all = await screen.findByRole('region', { name: /Insight on V1/ });
+    await user.click(await within(all).findByRole('tab', { name: 'Grid' }));
+    const grid = within(all).getByRole('table', { name: /Each viewer’s notes by category/ });
+    expect(within(grid).getAllByRole('row')).toHaveLength(9); // a header and eight viewers
+    expect(within(grid).getByRole('button', { name: /Maya Okafor, Pacing & Rhythm: Concern, 2 notes/ })).toBeInTheDocument();
+    expect(within(grid).getByRole('button', { name: /Pacing & Rhythm: Split, 2 notes/ })).toBeInTheDocument();
+    expect(within(grid).getByRole('button', { name: /Maya Okafor, Dialogue: no note/ })).toBeDisabled();
+    await user.click(within(grid).getByRole('button', { name: /Maya Okafor, Pacing & Rhythm/ }));
+    const detail = await within(all).findByRole('region', { name: 'Maya Okafor on Pacing & Rhythm' });
+    expect(within(detail).getAllByRole('listitem')).toHaveLength(2);
+  });
+
+  it('the heatmap counts different people per stretch and jumps there on a click', async () => {
+    const user = userEvent.setup();
+    renderAt('/rough-cuts/film-tollbooth', 'admin');
+    const all = await screen.findByRole('region', { name: /Insight on V1/ });
+    await user.click(await within(all).findByRole('tab', { name: 'Heatmap' }));
+    const map = within(all).getByRole('group', { name: /Heatmap/ });
+    const busy = within(map).getByRole('button', { name: /3 notes from 3 viewers/ });
+    await user.click(busy);
+    expect(await within(all).findByRole('region', { name: /^Notes from / })).toBeInTheDocument();
+    await user.selectOptions(within(all).getByLabelText('How it landed'), 'positive');
+    expect(within(map).queryByRole('button', { name: /3 notes from 3 viewers/ })).not.toBeInTheDocument();
   });
 
   it('a filmmaker shares a rough cut choosing categories and a custom one', async () => {

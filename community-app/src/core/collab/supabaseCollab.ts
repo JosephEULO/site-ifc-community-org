@@ -283,6 +283,13 @@ export const listInsightNotes: typeof Mock.listInsightNotes = async (_claimed, f
   const { data } = await db().from('insight_notes').select(NOTE).eq('film_id', filmId).order('at_seconds', { ascending: true, nullsFirst: true }).order('created_at');
   return ((data ?? []) as unknown as NoteRow[]).map(toNote);
 };
+export const markInsightViewed: typeof Mock.markInsightViewed = async (_claimed, filmId, versionId) => {
+  await db().rpc('mark_insight_viewed', { film: filmId, version: versionId });
+};
+export const insightViewCounts: typeof Mock.insightViewCounts = async (_claimed, filmId) => {
+  const { data, error } = await db().rpc('insight_view_counts', { film: filmId });
+  return error ? null : (data as Record<string, number>);
+};
 export const saveInsightNote: typeof Mock.saveInsightNote = (_claimed, filmId, input) => rpc<string>('save_insight_note', { film: filmId, note: input });
 export const deleteInsightNote: typeof Mock.deleteInsightNote = async (_claimed, noteId) => done(await rpc('delete_insight_note', { note: noteId }));
 export const setInsightConfig: typeof Mock.setInsightConfig = (_claimed, filmId, categories, questions) => {

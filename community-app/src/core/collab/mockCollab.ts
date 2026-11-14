@@ -28,7 +28,7 @@ import {
   MESSAGE_LIMITS, type Application, type ApplicationStatus, type CastingCall, type ChatReportItem, type Conversation, type DirectMessage,
   type Film, type FilmFeedback, type FilmKind, type Job, type JoinRequest, type LoungeMessage, type MemberCard, type NewCastingCall, type NewFilm,
   type NewJob, type ProjectDetail, type TeamMember, INSIGHT_CATEGORIES, type FilmVersion, type InsightCategory, type InsightConfig,
-  type InsightFilm, type InsightNote, type InsightQuestion, type NewInsightFilm, type NoteInput,
+  type InsightFilm, type InsightNote, type InsightQuestion, type InsightViewCounts, type NewInsightFilm, type NoteInput,
 } from './types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 120;
@@ -86,6 +86,8 @@ interface State {
   versions: StoredVersion[];
   configs: StoredConfig[];
   notes: StoredNote[];
+  /** Who opened which version (part 2): the denominator for the filmmaker's counts. */
+  views: { versionId: string; filmId: string; viewerId: string; at: string }[];
 }
 
 const KEY = 'ifc-demo-collab-v1';
@@ -143,7 +145,7 @@ function sample(): State {
   };
 }
 
-function insightState(): Pick<State, 'insight' | 'versions' | 'configs' | 'notes'> {
+function insightState(): Pick<State, 'insight' | 'versions' | 'configs' | 'notes' | 'views'> {
   const { film: _film, ...rest } = sampleInsight();
   return rest;
 }
@@ -152,7 +154,7 @@ function insightState(): Pick<State, 'insight' | 'versions' | 'configs' | 'notes
  * A sample Rough Cut with Insight on (Joey's, so the Super-admin account sees every note as its filmmaker). The notes
  * are invented sample data from the demo members; the video is the demo placeholder.
  */
-function sampleInsight(): Pick<State, 'insight' | 'versions' | 'configs' | 'notes'> & { film: StoredFilm } {
+function sampleInsight(): Pick<State, 'insight' | 'versions' | 'configs' | 'notes' | 'views'> & { film: StoredFilm } {
   const filmId = 'film-tollbooth';
   const film: StoredFilm = { id: filmId, kind: 'rough_cut', ownerId: 'm-joseph', title: 'Tollbooth (rough cut, sample)', logline: 'A night-shift toll collector notices the same car three nights running, and starts to wonder who is watching whom.', videoUrl: REEL, runtimeMinutes: 10, credits: 'Sample entry for Rough Cuts Insight. Placeholder video: Big Buck Bunny (Blender Foundation, CC BY 3.0).', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(3 * DAY), listedAt: ago(3 * DAY), insight: true };
   const v1: StoredVersion = { id: 'ver-tollbooth-1', filmId, label: 'V1', videoUrl: REEL, runtimeSeconds: 596, current: true, createdAt: ago(3 * DAY) };
@@ -187,7 +189,17 @@ function sampleInsight(): Pick<State, 'insight' | 'versions' | 'configs' | 'note
       n('note-s7', 'm-luis', 'custom-ending', 'concern', 'I didn’t understand who was in the car at the end.', 575, 2),
       n('note-s8', 'm-june', 'custom-ending', 'positive', 'Loved the ambiguous last shot.', 580, 5, 'q2'),
       n('note-s9', 'm-june', 'dialogue', 'concern', 'The phone call line about the manager felt on the nose.', 330),
+      // Part 2 samples: two notes from one viewer count once; a viewer who both liked and questioned pacing is split.
+      n('note-s10', 'm-maya', 'pacing', 'concern', 'Still in the diner here. Could it cut to the booth sooner?', 292, 2),
+      n('note-s11', 'm-dev', 'pacing', 'concern', 'The diner scene could lose a minute.', 268, 3),
+      n('note-s12', 'm-dev', 'story', 'positive', 'Great hook. I wanted to know who was in the car.', 62, 4),
+      n('note-s13', 'm-nia', 'pacing', 'positive', 'The opening rhythm is great: short, tense shots.', 140, 4),
+      n('note-s14', 'm-nia', 'pacing', 'concern', 'Then the diner stalls everything.', 276, 2),
+      n('note-s15', 'm-amara', 'sound', 'positive', 'The booth hum and the rain are lovely.', 515),
+      n('note-s16', 'm-amara', 'custom-ending', 'mixed', 'The last shot is beautiful, but I wasn’t sure what it meant.', 578, 3),
     ],
+    // Nine people opened V1; eight left notes (Sam watched without writing).
+    views: ['m-maya', 'm-theo', 'm-rosa', 'm-luis', 'm-june', 'm-dev', 'm-nia', 'm-amara', 'm-sam'].map((viewerId) => ({ versionId: v1.id, filmId, viewerId, at: ago(2 * DAY) })),
   };
 }
 
@@ -199,7 +211,9 @@ function load(): State {
       const saved = JSON.parse(raw) as Partial<State>;
       // Sample films added later still show for someone whose browser saved the earlier list.
       const films = saved.films ? [...saved.films, ...fresh.films.filter((f) => !saved.films!.some((x) => x.id === f.id))] : fresh.films;
-      return { ...fresh, ...saved, films };
+      // Sample notes added later (part 2) join the sample film's saved notes.
+      const notes = saved.notes ? [...saved.notes, ...fresh.notes.filter((n) => n.id.startsWith('note-s') && !saved.notes!.some((x) => x.id === n.id))] : fresh.notes;
+      return { ...fresh, ...saved, films, notes, views: saved.views ?? fresh.views };
     }
   } catch { /* fall through */ }
   return sample();
@@ -927,6 +941,25 @@ const noteView = (n: StoredNote): InsightNote => {
 };
 
 /** Your own notes on a film, or every note when it's your film. Nobody else gets any. */
+/** A member opened a version of an Insight film they can watch (part 2). Counted once; the owner never counts. */
+export function markInsightViewed(claimed: Viewer, filmId: string, versionId: string): Promise<void> {
+  const v = trusted(claimed);
+  const me = v.member;
+  const f = state.films.find((x) => x.id === filmId);
+  if (!me || me.deletedAt || !f || !f.insight || f.ownerId === me.id || !canWatch(v, f)) return delay(undefined);
+  if (!state.versions.some((x) => x.id === versionId && x.filmId === filmId)) return delay(undefined);
+  if (!state.views.some((x) => x.versionId === versionId && x.viewerId === me.id)) set({ views: [...state.views, { versionId, filmId, viewerId: me.id, at: new Date().toISOString() }] });
+  return delay(undefined);
+}
+
+/** For the film's owner only: how many people opened each version. */
+export function insightViewCounts(claimed: Viewer, filmId: string): Promise<InsightViewCounts | null> {
+  const v = trusted(claimed);
+  const f = state.films.find((x) => x.id === filmId);
+  if (!f || !f.insight || !v.member || f.ownerId !== v.member.id) return delay(null);
+  return delay(Object.fromEntries(state.versions.filter((x) => x.filmId === filmId).map((x) => [x.id, state.views.filter((w) => w.versionId === x.id && active(w.viewerId)).length])));
+}
+
 export function listInsightNotes(claimed: Viewer, filmId: string): Promise<InsightNote[]> {
   const v = trusted(claimed);
   const me = v.member?.id;

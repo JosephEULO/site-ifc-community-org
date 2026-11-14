@@ -6,10 +6,10 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
-  addFilmVersion, deleteInsightNote, formatTimecode, getInsightFilm, hideInsightNote, listInsightNotes, moderateInsightNotes, parseTimecode,
-  saveInsightNote, SENTIMENT_LABELS, setInsightConfig, type Film, type InsightConfig, type InsightFilm, type InsightNote, type Sentiment,
+  addFilmVersion, deleteInsightNote, formatTimecode, getInsightFilm, hideInsightNote, insightViewCounts, listInsightNotes, markInsightViewed, moderateInsightNotes, parseTimecode,
+  saveInsightNote, SENTIMENT_LABELS, setInsightConfig, type Film, type InsightFilm, type InsightNote, type Sentiment,
 } from '@/core/collab';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
@@ -17,31 +17,15 @@ import { canModerate } from '@/core/permissions';
 import { Button, Pill, Skeleton } from '@/design-system';
 import { AdminDialog, Errors, inputClass, labelClass } from '../admin/AdminDialog';
 import { useAdminMutation } from '../admin/useAdminMutation';
-import { MemberChip, shortDate } from '../collab/shared';
+import { shortDate } from '../collab/shared';
 import { CategoryPicker, type PickedCategory, type PickedQuestion } from './CategoryPicker';
 import { ScreeningPlayer, type PlayerControl } from './ScreeningPlayer';
-import { categoryColour, categoryLabel, Timeline, TimelineKey, type Cluster } from './Timeline';
+import { InsightReport } from './InsightReport';
+import { allCategories, NoteItem, SENTIMENT_ICON, SENTIMENTS } from './NoteParts';
+import { reportCategories } from './report';
+import { categoryLabel, Timeline, TimelineKey, type Cluster } from './Timeline';
 
-const SENTIMENT_ICON: Record<Sentiment, string> = { positive: '✓', concern: '!', mixed: '~' };
-const SENTIMENTS: Sentiment[] = ['positive', 'concern', 'mixed'];
 
-function SentimentPill({ sentiment }: { sentiment: Sentiment }) {
-  return (
-    <span className={clsx('inline-flex items-center gap-1 border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em]',
-      sentiment === 'positive' ? 'border-success/40 text-success' : sentiment === 'concern' ? 'border-danger/40 text-danger' : 'border-tungsten/40 text-tungsten')}>
-      <span aria-hidden>{SENTIMENT_ICON[sentiment]}</span>{SENTIMENT_LABELS[sentiment]}
-    </span>
-  );
-}
-
-/** Every category a note could belong to: the newest set first, then any from earlier sets. */
-function allCategories(info: InsightFilm) {
-  const seen = new Map<string, InsightConfig['categories'][number]>();
-  for (const c of [...info.configs].reverse().flatMap((x) => x.categories)) if (!seen.has(c.key)) seen.set(c.key, c);
-  return [...seen.values()];
-}
-const questionText = (info: InsightFilm, configId: string, questionId: string | null) =>
-  questionId ? info.configs.find((c) => c.id === configId)?.questions.find((q) => q.id === questionId)?.text ?? null : null;
 
 export function InsightPanel({ film, children }: { film: Film; children?: React.ReactNode }) {
   const { viewer } = useViewer();
@@ -54,6 +38,10 @@ export function InsightPanel({ film, children }: { film: Film; children?: React.
   const [selected, setSelected] = useState<Cluster | null>(null);
   const [seekNote, setSeekNote] = useState<string | null>(null);
   const [versionId, setVersionId] = useState<string | null>(null);
+  const shownId = info ? (info.versions.find((v) => v.id === versionId) ?? info.versions.find((v) => v.current) ?? info.versions[info.versions.length - 1])?.id : undefined;
+  // Opening a version counts you once among the people who watched it (part 2's denominator). The filmmaker never counts.
+  useEffect(() => { if (info && !info.isOwner && me && shownId) void markInsightViewed(viewer, film.id, shownId); }, [info?.isOwner, me, shownId, film.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { data: opened } = useQuery({ queryKey: ['insight-views', film.id, me, version], queryFn: () => insightViewCounts(viewer, film.id), enabled: Boolean(info?.isOwner) });
   if (isLoading) return <Skeleton className="h-80" />;
   if (!info) return null;
   const current = info.versions.find((v) => v.current) ?? info.versions[info.versions.length - 1]!;
@@ -91,7 +79,7 @@ export function InsightPanel({ film, children }: { film: Film; children?: React.
         {info.statement && <p className="mt-3 whitespace-pre-line border-l-2 border-tungsten pl-3 text-sm">{info.statement}</p>}
         {selected && <ClusterNotes cluster={selected} info={info} owner={info.isOwner} onSeek={seek} onClose={() => setSelected(null)} />}
         {info.isOwner
-          ? <OwnerView film={film} info={info} notes={versionNotes} allNotes={notes ?? []} versionLabel={shown.label} onSeek={seek} />
+          ? <OwnerView film={film} info={info} notes={versionNotes} allNotes={notes ?? []} versionLabel={shown.label} runtime={runtime} opened={opened?.[shown.id] ?? null} onSeek={seek} />
           : <ViewerView film={film} info={info} notes={versionNotes} now={now} onSeek={seek} canWrite={Boolean(me) && info.open && shown.current} />}
         {canModerate(viewer) && !info.isOwner && <ModerationPanel film={film} info={info} />}
       </div>
@@ -99,25 +87,6 @@ export function InsightPanel({ film, children }: { film: Film; children?: React.
   );
 }
 
-function NoteItem({ note, info, showViewer, onSeek, actions }: { note: InsightNote; info: InsightFilm; showViewer: boolean; onSeek: (t: number) => void; actions?: React.ReactNode }) {
-  const cats = allCategories(info);
-  const q = questionText(info, note.configId, note.questionId);
-  return (
-    <li className={clsx('border border-line p-3', note.hidden && 'opacity-60')}>
-      <div className="flex flex-wrap items-center gap-2">
-        {showViewer && <MemberChip member={note.viewer} />}
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium"><span aria-hidden className="size-2.5 rounded-full" style={{ background: categoryColour(cats, note.categoryKey) }} />{categoryLabel(cats, note.categoryKey)}</span>
-        <SentimentPill sentiment={note.sentiment} />
-        {note.rating !== null && <span className="text-xs text-muted">Rated {note.rating} of 5</span>}
-        {note.atSeconds !== null && <Button type="button" variant="ghost" className="px-2 py-0.5 text-xs" onClick={() => onSeek(note.atSeconds!)}>At {formatTimecode(note.atSeconds)}<span className="sr-only">, jump there</span></Button>}
-        {note.hidden && <Pill>Hidden by a moderator</Pill>}
-        {actions && <span className="ml-auto flex gap-1">{actions}</span>}
-      </div>
-      {q && <p className="mt-2 text-xs text-muted">Answering: {q}</p>}
-      <p className="mt-1 whitespace-pre-line text-sm">{note.body}</p>
-    </li>
-  );
-}
 
 function ClusterNotes({ cluster, info, owner, onSeek, onClose }: { cluster: Cluster; info: InsightFilm; owner: boolean; onSeek: (t: number) => void; onClose: () => void }) {
   return (
@@ -238,34 +207,26 @@ function NoteEditor({ film, info, now, editing, onDone }: { film: Film; info: In
 
 // The filmmaker ---------------------------------------------------------------------------------------------------------
 
-function OwnerView({ film, info, notes, allNotes, versionLabel, onSeek }: { film: Film; info: InsightFilm; notes: InsightNote[]; allNotes: InsightNote[]; versionLabel: string; onSeek: (t: number) => void }) {
-  const [category, setCategory] = useState('');
-  const [viewerId, setViewerId] = useState('');
-  const [sentiment, setSentiment] = useState<'' | Sentiment>('');
+function OwnerView({ film, info, notes, allNotes, versionLabel, runtime, opened, onSeek }: {
+  film: Film; info: InsightFilm; notes: InsightNote[]; allNotes: InsightNote[]; versionLabel: string; runtime: number; opened: number | null; onSeek: (t: number) => void;
+}) {
   const [dialog, setDialog] = useState<null | 'questions' | 'version'>(null);
-  const cats = allCategories(info);
-  const viewers = [...new Map(notes.map((n) => [n.viewer.id, n.viewer])).values()];
-  const shown = notes.filter((n) => (!category || n.categoryKey === category) && (!viewerId || n.viewer.id === viewerId) && (!sentiment || n.sentiment === sentiment));
+  const categories = reportCategories(info.config.categories, allCategories(info), notes);
+  const viewers = new Set(notes.map((n) => n.viewer.id)).size;
   return (
     <section aria-labelledby="all-notes" className="mt-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="all-notes" className="font-display text-2xl">Notes on {versionLabel}</h2>
+        <h2 id="all-notes" className="font-display text-2xl">Insight on {versionLabel}</h2>
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="secondary" onClick={() => setDialog('questions')}>Edit categories and questions</Button>
           <Button type="button" variant="secondary" onClick={() => setDialog('version')}>Add a new cut</Button>
         </div>
       </div>
       <p className="mt-1 text-sm text-muted">
-        {notes.length} {notes.length === 1 ? 'note' : 'notes'} from {viewers.length} {viewers.length === 1 ? 'viewer' : 'viewers'}. Only you see everyone’s notes; each viewer sees only their own.
+        {notes.length} {notes.length === 1 ? 'note' : 'notes'} from {viewers} {viewers === 1 ? 'viewer' : 'viewers'}{opened !== null ? `; ${opened} ${opened === 1 ? 'person' : 'people'} opened this cut` : ''}. Only you see everyone’s notes; each viewer sees only their own.
         {allNotes.length !== notes.length ? ` ${allNotes.length - notes.length} more on other versions.` : ''}
       </p>
-      <div className="mt-3 grid gap-2 sm:grid-cols-3">
-        <label className={labelClass}>Category<select value={category} onChange={(e) => setCategory(e.target.value)} className={inputClass}><option value="">All categories</option>{cats.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</select></label>
-        <label className={labelClass}>Viewer<select value={viewerId} onChange={(e) => setViewerId(e.target.value)} className={inputClass}><option value="">All viewers</option>{viewers.map((v) => <option key={v.id} value={v.id}>{v.displayName}</option>)}</select></label>
-        <label className={labelClass}>How it landed<select value={sentiment} onChange={(e) => setSentiment(e.target.value as '' | Sentiment)} className={inputClass}><option value="">All</option>{SENTIMENTS.map((s) => <option key={s} value={s}>{SENTIMENT_LABELS[s]}</option>)}</select></label>
-      </div>
-      {shown.length ? <ul className="mt-4 flex flex-col gap-2">{shown.map((n) => <NoteItem key={n.id} note={n} info={info} showViewer onSeek={onSeek} />)}</ul>
-        : <p className="mt-4 text-sm text-muted">{notes.length ? 'No notes match those filters.' : 'No notes yet. They’ll appear here, and as dots on the timeline, as viewers leave them.'}</p>}
+      <InsightReport info={info} notes={notes} categories={categories} runtime={runtime} opened={opened} versionLabel={versionLabel} onSeek={onSeek} />
       {dialog === 'questions' && <EditQuestionsDialog film={film} info={info} onClose={() => setDialog(null)} />}
       {dialog === 'version' && <AddVersionDialog film={film} info={info} onClose={() => setDialog(null)} />}
     </section>

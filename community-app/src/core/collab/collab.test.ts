@@ -171,6 +171,17 @@ describe('Rough Cuts and the Screening room', () => {
 });
 
 describe('Rough Cuts Insight (Joey, 2026-11-14)', () => {
+
+  it('part 2: counts each person who opens a version once, never the owner, and tells only the owner how many', async () => {
+    const before = (await c.insightViewCounts(as('m-joseph'), 'film-tollbooth'))!;
+    expect(before['ver-tollbooth-1']).toBe(9);
+    await c.markInsightViewed(as('m-joseph'), 'film-tollbooth', 'ver-tollbooth-1'); // the owner
+    await c.markInsightViewed(as('m-maya'), 'film-tollbooth', 'ver-tollbooth-1'); // already counted
+    await c.markInsightViewed(as('m-rosa'), 'film-tollbooth', 'ver-nope'); // not this film's
+    expect((await c.insightViewCounts(as('m-joseph'), 'film-tollbooth'))!['ver-tollbooth-1']).toBe(9);
+    expect(await c.insightViewCounts(as('m-maya'), 'film-tollbooth')).toBeNull();
+    expect(await c.insightViewCounts(as('m-sam'), 'film-tollbooth')).toBeNull();
+  });
   const insightFilm = (extra: Partial<Parameters<typeof c.submitInsightFilm>[1]> = {}) => ({
     title: 'Tráfico (rough cut)', logline: 'A toll collector sees one car too many.', videoUrl: 'https://vimeo.com/123456789', runtimeMinutes: 12, credits: '',
     audience: 'members' as const, consentRights: true, consentPeople: true, genre: 'Thriller', format: 'Short', stage: 'Rough cut', director: 'Rosa Delgado',
