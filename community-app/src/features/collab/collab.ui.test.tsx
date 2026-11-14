@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -31,6 +31,30 @@ describe('Messages', () => {
     const user = userEvent.setup();
     const router = renderAt('/members/theo-marsh');
     await user.click(await screen.findByRole('button', { name: 'Message Theo Marsh' }, { timeout: 4000 }));
+    expect(router.state.location.pathname).toBe('/messages/conv-theo-maya');
+  });
+
+  it('“New message” in Messages finds a member and starts a conversation (Joey, 2026-11-14)', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    const router = renderAt('/messages');
+    await user.click(await screen.findByRole('button', { name: 'New message' }, { timeout: 4000 }));
+    const dialog = await screen.findByRole('dialog', { name: 'New message' });
+    await user.type(within(dialog).getByLabelText('To'), 'rosa');
+    await user.click(await within(dialog).findByRole('button', { name: /Rosa Delgado/ }, { timeout: 4000 }));
+    await user.type(await within(dialog).findByLabelText('Your message', undefined, { timeout: 4000 }), 'Hi Rosa, loved your short.');
+    await user.click(within(dialog).getByRole('button', { name: 'Send' }));
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/messages\/conv-/), { timeout: 4000 });
+    expect(await screen.findByText('Hi Rosa, loved your short.')).toBeInTheDocument();
+  });
+
+  it('“New message” to someone you already talk to opens that conversation', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    const router = renderAt('/messages');
+    await user.click(await screen.findByRole('button', { name: 'New message' }, { timeout: 4000 }));
+    const dialog = await screen.findByRole('dialog', { name: 'New message' });
+    await user.type(within(dialog).getByLabelText('To'), 'theo');
+    await user.click(await within(dialog).findByRole('button', { name: /Theo Marsh/ }, { timeout: 4000 }));
+    await user.click(await within(dialog).findByRole('button', { name: 'Open conversation' }, { timeout: 4000 }));
     expect(router.state.location.pathname).toBe('/messages/conv-theo-maya');
   });
 });

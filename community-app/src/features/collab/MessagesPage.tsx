@@ -11,6 +11,7 @@ import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { timeAgo } from '@/core/format';
 import { GuideChatNotice } from './GuideChatNotice';
+import { NewMessageButton } from './MessageButton';
 import { AiBadge, showsAiTag, Avatar, Button, ButtonLink, Card, EmptyState, MockBadge, PageHeader, Skeleton } from '@/design-system';
 import { Errors, inputClass } from '../admin/AdminDialog';
 import { useAdminMutation } from '../admin/useAdminMutation';
@@ -140,7 +141,7 @@ export function MessagesPage() {
   if (!viewer.member) return <EmptyState page title="Sign in to see your messages" action={<ButtonLink to="/sign-in" variant="secondary">Sign in</ButtonLink>} />;
   return (
     <div>
-      <PageHeader eyebrow="Connect" title="Messages" actions={COLLAB_IS_DEMO ? <MockBadge>Sample messages</MockBadge> : undefined}>
+      <PageHeader eyebrow="Connect" title="Messages" actions={<div className="flex items-center gap-2">{COLLAB_IS_DEMO && <MockBadge>Sample messages</MockBadge>}<NewMessageButton /></div>}>
         Private conversations between two members. Who can write to you is in Settings, Privacy.
       </PageHeader>
       <Card className="grid h-[min(40rem,calc(100dvh-14rem))] overflow-hidden md:grid-cols-[18rem_1fr]">
@@ -152,7 +153,7 @@ export function MessagesPage() {
           <ConversationList current={id} archived={archived} onOpen={(c) => navigate(`/messages/${c}`)} />
         </div>
         <div className={clsx('min-h-0', !id && 'hidden md:block')}>
-          {id ? <ConversationView key={id} id={id} onBack={() => navigate('/messages')} /> : <p className="p-6 text-sm text-muted">Choose a conversation.</p>}
+          {id ? <ConversationView key={id} id={id} onBack={() => navigate('/messages')} /> : <p className="p-6 text-sm text-muted">Choose a conversation, or start one with New message.</p>}
         </div>
       </Card>
     </div>

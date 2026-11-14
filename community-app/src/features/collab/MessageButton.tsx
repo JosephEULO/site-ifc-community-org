@@ -4,7 +4,8 @@ import { useNavigate } from 'react-router';
 import { canMessage, conversationWith, MESSAGE_LIMITS, messageAccess, sendMessage, type MemberCard } from '@/core/collab';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
-import { Button } from '@/design-system';
+import { findMentionCandidates } from '@/core/api';
+import { Avatar, Button } from '@/design-system';
 import { AdminDialog, Errors, inputClass, labelClass } from '../admin/AdminDialog';
 import { useAdminMutation } from '../admin/useAdminMutation';
 
@@ -37,6 +38,70 @@ function FirstMessageDialog({ member, onClose, onSent }: { member: MemberCard; o
         <Errors errors={send.errors} />
         <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit" disabled={send.pending || !body.trim()}>Send</Button></div>
       </form>
+    </AdminDialog>
+  );
+}
+
+/** “New message” in Messages (Joey, 2026-11-14): find a member and write to them, under the same rules as a profile's Message button. */
+export function NewMessageButton({ className }: { className?: string }) {
+  const { viewer } = useViewer();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  if (!viewer.member || !messageAccess(viewer).canUse) return null;
+  return (
+    <>
+      <Button type="button" className={className} onClick={() => setOpen(true)}>New message</Button>
+      {open && <NewMessageDialog onClose={() => setOpen(false)} onOpen={(id) => { setOpen(false); navigate(`/messages/${id}`); }} />}
+    </>
+  );
+}
+
+function NewMessageDialog({ onClose, onOpen }: { onClose: () => void; onOpen: (conversationId: string) => void }) {
+  const { viewer } = useViewer();
+  const version = useSession((s) => s.storeVersion);
+  const [query, setQuery] = useState('');
+  const [picked, setPicked] = useState<MemberCard | null>(null);
+  const [body, setBody] = useState('');
+  const me = viewer.member?.id;
+  const { data: found = [] } = useQuery({
+    queryKey: ['new-message-search', query.trim().toLowerCase(), me, version],
+    queryFn: () => findMentionCandidates(viewer, query.trim()),
+    enabled: !picked && query.trim().length > 0,
+  });
+  const results = found.filter((m) => m.id !== me && !m.isAi && !m.deletedAt).slice(0, 8);
+  const { data: can, isLoading: checking } = useQuery({ queryKey: ['can-message', picked?.id, me, version], queryFn: () => canMessage(viewer, picked!.id), enabled: Boolean(picked) });
+  const { data: existing } = useQuery({ queryKey: ['conversation-with', picked?.id, me, version], queryFn: () => conversationWith(viewer, picked!.id), enabled: Boolean(picked) });
+  const send = useAdminMutation(() => sendMessage(viewer, picked!.id, body), onOpen);
+  return (
+    <AdminDialog title="New message" description="Only the two of you see a conversation. Never share passwords or card numbers." onClose={onClose}>
+      {!picked ? (
+        <div className="mt-5 flex flex-col gap-3">
+          <label className={labelClass}>To<input type="search" autoFocus value={query} onChange={(e) => setQuery(e.target.value)} className={inputClass} placeholder="A member’s name or @handle" /></label>
+          {query.trim() && (results.length
+            ? <ul aria-label="Members" className="flex flex-col divide-y divide-line border border-line">
+                {results.map((m) => (
+                  <li key={m.id}><button type="button" onClick={() => setPicked(m)} className="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-surface-2"><Avatar member={m} size="sm" /><span className="min-w-0"><span className="block truncate font-medium">{m.displayName}</span><span className="block truncate text-xs text-muted">@{m.handle}</span></span></button></li>
+                ))}
+              </ul>
+            : <p className="text-sm text-muted">No members match that.</p>)}
+        </div>
+      ) : (
+        <form className="mt-5 flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); if (existing) onOpen(existing); else send.run(undefined); }}>
+          <div className="flex items-center gap-3">
+            <Avatar member={picked} size="sm" /><span className="font-medium">{picked.displayName}</span>
+            <Button type="button" variant="ghost" className="ml-auto px-2 py-1 text-xs" onClick={() => { setPicked(null); setBody(''); }}>Change</Button>
+          </div>
+          {checking ? <p className="text-sm text-muted">Checking…</p>
+            : existing ? <p className="text-sm">You already have a conversation with {picked.displayName}.</p>
+            : can ? <label className={labelClass}>Your message<textarea value={body} rows={4} maxLength={MESSAGE_LIMITS.body} autoFocus onChange={(e) => setBody(e.target.value)} className={inputClass} /></label>
+            : <p className="text-sm text-muted">{picked.displayName} isn’t taking messages from you.</p>}
+          <Errors errors={send.errors} />
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
+            {existing ? <Button type="submit">Open conversation</Button> : can && <Button type="submit" disabled={send.pending || !body.trim()}>Send</Button>}
+          </div>
+        </form>
+      )}
     </AdminDialog>
   );
 }
