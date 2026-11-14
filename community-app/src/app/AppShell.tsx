@@ -74,19 +74,19 @@ function Wordmark({ size = 'sidebar' }: { size?: 'sidebar' | 'header' }) {
 /** One mobile tab: icon over a one-line label. Shared by the module tabs and More so they line up. */
 const TAB_CLASS = 'flex h-full flex-col items-center justify-start gap-1 px-1 py-2 text-[10px] font-medium uppercase tracking-[0.08em] whitespace-nowrap transition duration-200';
 
-function NavItem({ module, active, compact = false, onNavigate }: { module: FeatureModule; active: boolean; compact?: boolean; onNavigate?: () => void }) {
+function NavItem({ module, active, compact = false, dense = false, onNavigate }: { module: FeatureModule; active: boolean; compact?: boolean; dense?: boolean; onNavigate?: () => void }) {
   return (
     <Link
       to={module.path}
       onClick={onNavigate}
       aria-current={active ? 'page' : undefined}
       className={clsx(
-        compact ? clsx('group relative', TAB_CLASS) : 'group relative flex items-center gap-3 px-3 py-3 text-[12px] font-medium uppercase tracking-[0.14em] transition duration-200',
+        compact ? clsx('group relative', TAB_CLASS) : clsx('group relative flex items-center gap-3 px-3 text-[12px] font-medium uppercase tracking-[0.14em] transition duration-200', dense ? 'min-h-10 py-2' : 'py-3'),
         active ? 'bg-surface text-text' : 'text-muted hover:text-tungsten',
       )}
     >
       {active && !compact && (
-        <m.span layoutId="nav-active" className="absolute inset-y-2 left-0 w-0.5 bg-tungsten" />
+        <m.span layoutId={dense ? undefined : 'nav-active'} className={clsx('absolute left-0 w-0.5 bg-tungsten', dense ? 'inset-y-1.5' : 'inset-y-2')} />
       )}
       <Icon name={module.icon} className={clsx('size-5', active && 'text-tungsten')} />
       <span>{compact ? module.shortLabel ?? module.label : module.label}</span>
@@ -191,12 +191,12 @@ export function AppShell() {
             </Dialog.Trigger>
             <Dialog.Portal>
               <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
-              <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-surface px-4 pb-10 pt-4">
-                <div aria-hidden className="mx-auto mb-4 h-1 w-10 rounded-full bg-line" />
-                <Dialog.Title className="mb-3 px-3 font-display text-2xl">More</Dialog.Title>
+              <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col border-t border-line bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+                <div aria-hidden className="mx-auto mb-2 h-1 w-10 shrink-0 rounded-full bg-line" />
+                <Dialog.Title className="mb-1 shrink-0 px-3 font-display text-xl">More</Dialog.Title>
                 <Dialog.Description className="sr-only">Other sections of the community</Dialog.Description>
-                <nav aria-label="More sections" className="flex flex-col gap-1">
-                  {overflow.map((m) => <NavItem key={m.id} module={m} active={m.id === activeId} onNavigate={() => setMoreOpen(false)} />)}
+                <nav aria-label="More sections" className="-mx-1 flex min-h-0 flex-col overflow-y-auto overscroll-contain px-1">
+                  {overflow.map((m) => <NavItem key={m.id} module={m} active={m.id === activeId} dense onNavigate={() => setMoreOpen(false)} />)}
                 </nav>
               </Dialog.Content>
             </Dialog.Portal>
