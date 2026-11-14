@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { BACKEND, getFeed } from '@/core/api';
 import * as mock from '@/core/api/mockApi';
-import { friendly, toMember, toPost, type PostRow, type ProfileRow } from './supabaseApi';
+import { friendly, POST_SELECT, toMember, toPost, type PostRow, type ProfileRow } from './supabaseApi';
 import { setSupabaseClient } from './supabaseClient';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -214,5 +214,12 @@ describe('milestone 5 on Supabase: Indie Film Lab', () => {
     const { previewSpaceInvite } = await import('./supabaseApi');
     setSupabaseClient({ rpc: async () => ({ data: { status: 'active', spaceId: 's-lab', slug: 'lab', name: 'Indie Film Lab', tagline: 't', visibility: 'application', alreadyMember: false, kind: 'lab', invitedBy: 'Luis Ferreira' }, error: null }) } as unknown as SupabaseClient);
     expect(await previewSpaceInvite(mock.buildViewer('m-maya'), 'tok')).toMatchObject({ status: 'active', lab: { invitedBy: 'Luis Ferreira' } });
+  });
+});
+
+describe('the feed query (staging, 2026-11-14: the Lounge and the feed wouldn’t load)', () => {
+  it('names which link to follow from posts to comments, since posts.best_answer_id links them too', () => {
+    expect(POST_SELECT).toContain('comments!comments_post_id_fkey(');
+    expect(POST_SELECT).not.toMatch(/(^|[\s,])comments\(/);
   });
 });

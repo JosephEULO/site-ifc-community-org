@@ -187,7 +187,9 @@ const fail = <T>(error: PostgrestError | null | string): WriteResult<T> =>
 // visitor may read of a members-only profile (20261112100800_profile_visibility.sql).
 const AUTHOR_CARD = 'id, handle, display_name, avatar, platform_role, is_ai, ai_tag, profile_roles(*)';
 const SPACE_SELECT = '*, space_moderators(profile_id), space_modules(module_id, enabled)';
-const POST_SELECT = `*, author:profiles!posts_author_id_fkey(${AUTHOR_CARD}), space:spaces(${SPACE_SELECT}), comments(*, author:profiles!comments_author_id_fkey(${AUTHOR_CARD})), reactions(profile_id, kind), mentions(profile_id, comment_id, removed_at, profile:profiles!mentions_profile_id_fkey(handle)), everyone_mentions(comment_id)`;
+// comments!comments_post_id_fkey: a post's comments. Naming the link matters since posts.best_answer_id also links posts and
+// comments (Q&A discussions); without it the database can't tell which is meant and refuses the whole feed.
+export const POST_SELECT = `*, author:profiles!posts_author_id_fkey(${AUTHOR_CARD}), space:spaces(${SPACE_SELECT}), comments!comments_post_id_fkey(*, author:profiles!comments_author_id_fkey(${AUTHOR_CARD})), reactions(profile_id, kind), mentions(profile_id, comment_id, removed_at, profile:profiles!mentions_profile_id_fkey(handle)), everyone_mentions(comment_id)`;
 
 async function loadPost(id: string): Promise<WriteResult<Post>> {
   const { data, error } = await supabase().from('posts').select(POST_SELECT).eq('id', id).single<PostRow>();
