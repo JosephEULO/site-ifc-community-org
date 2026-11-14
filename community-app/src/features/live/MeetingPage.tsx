@@ -5,7 +5,7 @@ import { endMeeting, getMeeting, joinMeeting, leaveMeeting, LIVE_IS_DEMO, meetin
 import { loadZoomVideo } from '@/core/live/sdkLoaders';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
-import { AiBadge, Button, ButtonLink, Card, EmptyState, Icon, MockBadge, Notice, Skeleton } from '@/design-system';
+import { AiBadge, showsAiTag, Button, ButtonLink, Card, EmptyState, Icon, MockBadge, Notice, Skeleton } from '@/design-system';
 import { Errors } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { LiveAvatar, LiveDot } from './LiveParts';
@@ -40,7 +40,7 @@ export function MeetingPage() {
         <h1 className="font-display text-4xl leading-tight">{meeting.title}</h1>
         <div className="flex flex-wrap items-center gap-3 text-sm">
           {meeting.host && <LiveAvatar member={meeting.host} live={meeting.status === 'live'} size="sm" />}
-          <span>{meeting.host ? <><Link to={`/members/${meeting.host.handle}`} className="font-medium hover:text-tungsten">{meeting.host.displayName}</Link>{meeting.host.isAi && <AiBadge />}</> : 'A host'} <span className="text-muted">· {meetingWhen(meeting)}</span></span>
+          <span>{meeting.host ? <><Link to={`/members/${meeting.host.handle}`} className="font-medium hover:text-tungsten">{meeting.host.displayName}</Link>{showsAiTag(meeting.host) && <AiBadge />}</> : 'A host'} <span className="text-muted">· {meetingWhen(meeting)}</span></span>
           {meeting.status === 'live' && access && <span className="text-muted">· {meeting.inCall} of {access.participantCap} in the meeting</span>}
         </div>
         {meeting.description && <p className="max-w-2xl text-text/85">{meeting.description}</p>}

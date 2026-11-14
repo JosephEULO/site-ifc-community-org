@@ -34,6 +34,26 @@ describe('Admin, Guides', () => {
     expect(items[1]).toHaveTextContent('Off · All open Spaces · Friendly');
   });
 
+  it('turns a guide\'s AI tag off and on; the guide stays an AI account', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    renderAt('/admin?tab=guides');
+    await user.click(await screen.findByRole('button', { name: 'Edit Community guide' }, W));
+    const form = screen.getByRole('region', { name: /Community guide/ });
+    const tag = within(form).getByRole('switch', { name: 'Show the AI tag' });
+    expect(tag).toBeChecked();
+    expect(screen.queryByText(/Always shown with/)).not.toBeInTheDocument();
+    await user.click(tag);
+    await user.click(within(form).getByRole('button', { name: 'Save guide' }));
+    await waitFor(async () => expect((await listGuides(admin()))!.find((g) => g.isDefault)!.aiTagOn).toBe(false), W);
+    const { guideCard } = await import('@/core/guide/mockGuideState');
+    const { showsAiTag } = await import('@/design-system');
+    const card = guideCard((await listGuides(admin()))!.find((g) => g.isDefault)!.profileId)!;
+    expect(card.isAi).toBe(true);
+    expect(showsAiTag(card)).toBe(false);
+    expect(await saveGuide(admin(), 'guide-default', { aiTagOn: true })).toMatchObject({ ok: true });
+    expect(showsAiTag(guideCard(card.id))).toBe(true);
+  });
+
   it('makes a guide with its own Spaces, instructions and personality; refuses a custom tone with no words or a guide that claims to be a person', { timeout: 20000 }, async () => {
     const user = userEvent.setup();
     renderAt('/admin?tab=guides');

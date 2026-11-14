@@ -36,7 +36,7 @@ interface PictureJson { path?: string; url?: string; focusX?: number; focusY?: n
 export interface ProfileRow {
   id: string; handle: string; display_name: string; pronouns: string | null; location: string; bio: string;
   avatar: PictureJson | null; banner: PictureJson | null; platform_role: PlatformRole; open_to_collaborate: boolean;
-  handle_changed_at: string | null; created_at: string; show_avatar?: boolean; is_ai?: boolean;
+  handle_changed_at: string | null; created_at: string; show_avatar?: boolean; is_ai?: boolean; ai_tag?: boolean;
   profile_roles?: { role_id: string; rank: 1 | 2 | 3; display_label: string | null }[];
 }
 /** What signed-out visitors may read of any profile (20261112100800_profile_visibility.sql). */
@@ -100,7 +100,7 @@ export function toMember(r: ProfileRow | ProfileCardRow): Member {
     platformRole: r.platform_role, openToCollaborate: r.open_to_collaborate ?? false, joinedYear: r.created_at ? new Date(r.created_at).getFullYear() : 0,
     portfolio: {}, fictional: false, handleChangedAt: r.handle_changed_at ?? undefined,
     ...(r.show_avatar === false ? { showAvatar: false } : {}),
-    ...(r.is_ai ? { isAi: true } : {}),
+    ...(r.is_ai ? { isAi: true, ...(r.ai_tag === false ? { aiTagOff: true } : {}) } : {}),
   };
 }
 
@@ -176,7 +176,7 @@ const fail = <T>(error: PostgrestError | null | string): WriteResult<T> =>
 
 // Authors come as cards (name, handle, picture, roles): all a post shows, and all a signed-out
 // visitor may read of a members-only profile (20261112100800_profile_visibility.sql).
-const AUTHOR_CARD = 'id, handle, display_name, avatar, platform_role, is_ai, profile_roles(*)';
+const AUTHOR_CARD = 'id, handle, display_name, avatar, platform_role, is_ai, ai_tag, profile_roles(*)';
 const SPACE_SELECT = '*, space_moderators(profile_id), space_modules(module_id, enabled)';
 const POST_SELECT = `*, author:profiles!posts_author_id_fkey(${AUTHOR_CARD}), space:spaces(${SPACE_SELECT}), comments(*, author:profiles!comments_author_id_fkey(${AUTHOR_CARD})), reactions(profile_id, kind), mentions(profile_id, comment_id, removed_at, profile:profiles!mentions_profile_id_fkey(handle)), everyone_mentions(comment_id)`;
 

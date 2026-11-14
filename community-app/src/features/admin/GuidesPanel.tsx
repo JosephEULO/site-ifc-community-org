@@ -37,7 +37,7 @@ export function GuidesPanel() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id={headingId} className="font-display text-3xl">Guides</h2>
-          <p className="mt-1 max-w-2xl text-sm text-muted">Each guide is its own AI account with a name, a personality, instructions and the Spaces it works in. It never acts in Indie Film Lab, has no powers and is always marked “AI”. All guides share the limits and the spend limit in Admin, AI guide.</p>
+          <p className="mt-1 max-w-2xl text-sm text-muted">Each guide is its own AI account with a name, a personality, instructions and the Spaces it works in. It never acts in Indie Film Lab, and has no powers. Its “AI” tag is on unless you turn it off. All guides share the limits and the spend limit in Admin, AI guide.</p>
         </div>
         <div className="flex items-center gap-3">
           {GUIDE_IS_DEMO && <MockBadge>Preview: nothing is written</MockBadge>}
@@ -50,7 +50,7 @@ export function GuidesPanel() {
             <Card className="flex h-full items-start gap-4 p-4">
               <Avatar member={{ displayName: g.name, avatar: g.avatar ?? { from: '#3a2f5c', to: '#0b0b0d', alt: g.name } }} size="md" />
               <div className="min-w-0 flex-1">
-                <p className="font-medium"><Link to={`/guides/${g.handle}`} className="hover:text-tungsten">{g.name}</Link><AiBadge />{g.isDefault && <span className="ml-2 text-xs text-muted">Default</span>}</p>
+                <p className="font-medium"><Link to={`/guides/${g.handle}`} className="hover:text-tungsten">{g.name}</Link>{g.aiTagOn !== false && <AiBadge />}{g.isDefault && <span className="ml-2 text-xs text-muted">Default</span>}</p>
                 <p className="text-xs text-muted">{statusOf(g)} · {scopeLabel(g)} · {TONE_PRESETS.find((t) => t.id === g.tonePreset)?.label}</p>
                 <p className="mt-1 text-xs text-muted">Today: {g.today.posts} posts, {g.today.messages} messages, {g.today.chats} chat replies</p>
               </div>
@@ -86,13 +86,20 @@ function GuideForm({ guide, onDone }: { guide?: Guide; onDone: () => void }) {
       </div>
       <form className="flex flex-col gap-5" onSubmit={(e) => { e.preventDefault(); save.run(g); }}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <label htmlFor={ids.name} className={labelClass}>Name <span className="font-normal normal-case tracking-normal">Always shown with the “AI” tag: {g.name || 'New guide'}<AiBadge /></span>
+          <label htmlFor={ids.name} className={labelClass}>Name
             <input id={ids.name} className={inputClass} value={g.name ?? ''} maxLength={40} onChange={(e) => put('name', e.target.value)} />
           </label>
           <div className="flex items-center justify-between gap-4 self-end border border-line p-3">
             <div><p className="text-sm font-medium">This guide is {g.guideOn ? 'on' : 'off'}</p><p className="text-xs text-muted">It also needs the master switch in Admin, AI guide.</p></div>
             <Switch label="This guide is on" checked={Boolean(g.guideOn)} onChange={(v) => put('guideOn', v)} />
           </div>
+        </div>
+        <div className="flex items-center justify-between gap-4 border border-line p-3">
+          <div>
+            <p className="text-sm font-medium">“AI” tag beside its name: {g.aiTagOn !== false ? 'on' : 'off'} <span className="ml-1 text-muted">{g.name || 'New guide'}{g.aiTagOn !== false && <AiBadge />}</span></p>
+            <p className="text-xs text-muted">In the feed, comments, Messages, Live and notifications. Its profile, its chats and its emails still say it’s an AI.</p>
+          </div>
+          <Switch label="Show the AI tag" checked={g.aiTagOn !== false} onChange={(v) => put('aiTagOn', v)} />
         </div>
         {/* TODO(picture): a guide's picture. The profile picture upload is tied to signing in as that member, and nobody signs
             in as a guide, so for now guides get an initials placeholder; the database already takes a picture (avatar). */}

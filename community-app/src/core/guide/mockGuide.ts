@@ -34,7 +34,7 @@ const today = () => new Date(new Date().toDateString()).toISOString();
 function asGuide(g: StoredGuide): Guide {
   const lines = guideState.get().log.filter((l) => l.guideId === g.id && l.at >= today());
   return {
-    ...g, live: guideIsLive(g),
+    ...g, aiTagOn: g.aiTagOn !== false, live: guideIsLive(g),
     today: { posts: lines.filter((l) => l.action === 'post' || l.action === 'comment').length, messages: lines.filter((l) => l.action === 'message').length, chats: lines.filter((l) => l.action === 'chat').length },
   };
 }
@@ -122,7 +122,7 @@ export function guideProfile(claimed: Viewer, handle: string): Promise<GuideProf
   const g = guideState.get().guides.find((x) => x.handle === handle.replace(/^@/, ''));
   if (!me || me.deletedAt || !g) return delay(null);
   return delay({
-    profileId: g.profileId, guideId: g.id, handle: g.handle, displayName: g.name, avatar: g.avatar, bio: g.bio, live: guideIsLive(g), chatOpen: guideChatOpen(g.profileId),
+    profileId: g.profileId, guideId: g.id, handle: g.handle, displayName: g.name, avatar: g.avatar, bio: g.bio, aiTagOn: g.aiTagOn !== false, live: guideIsLive(g), chatOpen: guideChatOpen(g.profileId),
     spaces: guideSpaceIds(g).filter((id) => memberSeesSpace(me.id, id)).map((id) => { const s = spaceStore.byId(id)!; return { id: s.id, name: s.name, slug: s.slug }; }),
     recentPosts: [],
   });

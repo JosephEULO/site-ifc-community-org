@@ -53,7 +53,7 @@ function GuideSettingsForm({ overview }: { overview: GuideOverview }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id={headingId} className="font-display text-3xl">AI guides: shared settings</h2>
-          <p className="mt-1 max-w-2xl text-sm text-muted">Every guide is an AI account, always marked “AI”, with no powers: it can’t approve anything, change settings, hide posts or read private Spaces and other people’s messages. Rules choose its work; it only writes the words, and every word is checked first. Each guide’s name, personality and Spaces are in <Link to="/admin?tab=guides" className="text-tungsten underline-offset-4 hover:underline">Admin, Guides</Link>. These limits are shared by all of them.</p>
+          <p className="mt-1 max-w-2xl text-sm text-muted">Every guide is an AI account with no powers, shown with an “AI” tag unless you turn it off for that guide: it can’t approve anything, change settings, hide posts or read private Spaces and other people’s messages. Rules choose its work; it only writes the words, and every word is checked first. Each guide’s name, personality and Spaces are in <Link to="/admin?tab=guides" className="text-tungsten underline-offset-4 hover:underline">Admin, Guides</Link>. These limits are shared by all of them.</p>
         </div>
         {GUIDE_IS_DEMO && <MockBadge>Preview: nothing is written</MockBadge>}
       </div>

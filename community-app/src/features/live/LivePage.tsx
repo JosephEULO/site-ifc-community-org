@@ -12,7 +12,7 @@ import { timeAgo } from '@/core/format';
 import { canModerate } from '@/core/permissions';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
-import { AiBadge, Button, ButtonLink, Card, EmptyState, MockBadge, Notice, Skeleton, TabList, panelId, tabId } from '@/design-system';
+import { AiBadge, showsAiTag, Button, ButtonLink, Card, EmptyState, MockBadge, Notice, Skeleton, TabList, panelId, tabId } from '@/design-system';
 import { AdminDialog, Errors, inputClass, labelClass } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { MediaEmbed } from '@/features/richtext/MediaEmbed';
@@ -47,7 +47,7 @@ export function LivePage() {
         <h1 className="font-display text-4xl leading-tight">{session.title}</h1>
         <div className="flex flex-wrap items-center gap-3 text-sm">
           {session.host && <LiveAvatar member={session.host} live={session.status === 'live'} size="sm" />}
-          <span>{session.host ? <><Link to={`/members/${session.host.handle}`} className="font-medium hover:text-tungsten">{session.host.displayName}</Link>{session.host.isAi && <AiBadge />}</> : 'A host'} <span className="text-muted">· {sessionWhen(session)}</span></span>
+          <span>{session.host ? <><Link to={`/members/${session.host.handle}`} className="font-medium hover:text-tungsten">{session.host.displayName}</Link>{showsAiTag(session.host) && <AiBadge />}</> : 'A host'} <span className="text-muted">· {sessionWhen(session)}</span></span>
           {canEnd && <Button type="button" variant="secondary" className="ml-auto px-3 py-2 text-xs" onClick={() => setEnding(true)}>End session</Button>}
         </div>
         {session.description && <p className="max-w-2xl text-text/85">{session.description}</p>}
@@ -174,7 +174,7 @@ function MessageItem({ m, canModerateHere }: { m: LiveMessage; canModerateHere: 
   return (
     <li className={clsx('text-sm', m.hidden && 'opacity-60')}>
       <p>
-        <span className="font-medium">{m.author?.displayName ?? 'Deleted member'}</span>{m.author?.isAi && <AiBadge />}
+        <span className="font-medium">{m.author?.displayName ?? 'Deleted member'}</span>{showsAiTag(m.author) && <AiBadge />}
         <span className="ml-2 text-xs text-muted">{timeAgo(m.createdAt)}</span>
         {m.kind === 'question' && m.answered && <span className="ml-2 text-xs text-tungsten">Answered</span>}
         {m.hidden && <span className="ml-2 text-xs text-muted">Hidden</span>}

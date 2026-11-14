@@ -12,8 +12,8 @@ const reactionWord = { applause: 'Applause', insight: 'Insightful', heart: 'Love
 
 /** One line saying what happened, in plain words. */
 export function notificationText(n: AppNotification): string {
-  // The AI guide's name always carries its tag (plan 2l).
-  const who = n.actor ? `${n.actor.displayName}${n.actor.isAi ? ' (AI)' : ''}` : 'Someone';
+  // A guide's name carries its tag unless that guide's tag is switched off (Joey, 2026-11-14).
+  const who = n.actor ? `${n.actor.displayName}${n.actor.isAi && !n.actor.aiTagOff ? ' (AI)' : ''}` : 'Someone';
   const onWhat = n.commentId ? 'a comment' : 'a post';
   switch (n.kind) {
     case 'mention': return `${who} tagged you in ${onWhat}`;

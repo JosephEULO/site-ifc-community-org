@@ -14,9 +14,9 @@ import { asCameraProvider, liveSessionProblems, meetingProblems, type LiveMessag
 const fail = <T,>(e: PostgrestError | string | null | undefined): WriteResult<T> => ({ ok: false, errors: [typeof e === 'string' ? e : e?.message ?? 'That didn’t work. Try again.'] });
 const db = () => supabase();
 
-interface CardRow { id: string; handle: string; display_name: string; avatar: { url?: string; path?: string } | null; is_ai?: boolean }
+interface CardRow { id: string; handle: string; display_name: string; avatar: { url?: string; path?: string } | null; is_ai?: boolean; ai_tag?: boolean }
 const toCard = (r: CardRow | null | undefined): MemberCard | null => r
-  ? { id: r.id, handle: r.handle, displayName: r.display_name, avatar: { from: '#2a2118', to: '#0b0b0d', alt: r.display_name, src: pictureSrc(r.avatar) }, ...(r.is_ai ? { isAi: true } : {}) }
+  ? { id: r.id, handle: r.handle, displayName: r.display_name, avatar: { from: '#2a2118', to: '#0b0b0d', alt: r.display_name, src: pictureSrc(r.avatar) }, ...(r.is_ai ? { isAi: true, ...(r.ai_tag === false ? { aiTagOff: true } : {}) } : {}) }
   : null;
 
 interface SessionRow {
@@ -25,7 +25,7 @@ interface SessionRow {
   space: { id: string; name: string; slug: string } | null; host: CardRow | null;
   links: { url: string | null; replay_url: string | null } | { url: string | null; replay_url: string | null }[] | null;
 }
-const SESSION = 'id, kind, provider, title, description, status, started_at, ended_at, resource_id, space:spaces(id, name, slug), host:profiles!live_sessions_host_id_fkey(id, handle, display_name, avatar, is_ai), links:live_session_links(url, replay_url)';
+const SESSION = 'id, kind, provider, title, description, status, started_at, ended_at, resource_id, space:spaces(id, name, slug), host:profiles!live_sessions_host_id_fkey(id, handle, display_name, avatar, is_ai, ai_tag), links:live_session_links(url, replay_url)';
 const toSession = (r: SessionRow): LiveSession => {
   const link = Array.isArray(r.links) ? r.links[0] : r.links;
   return {
@@ -72,7 +72,7 @@ export const endSession: typeof Mock.endSession = async (_claimed, id, replayLin
 
 interface MessageRow { id: string; kind: LiveMessage['kind']; body: string; created_at: string; answered_at: string | null; hidden_at: string | null; author: CardRow | null }
 export const listLiveMessages: typeof Mock.listLiveMessages = async (_claimed, sessionId) => {
-  const { data } = await db().from('live_messages').select('id, kind, body, created_at, answered_at, hidden_at, author:profiles!live_messages_author_id_fkey(id, handle, display_name, avatar, is_ai)')
+  const { data } = await db().from('live_messages').select('id, kind, body, created_at, answered_at, hidden_at, author:profiles!live_messages_author_id_fkey(id, handle, display_name, avatar, is_ai, ai_tag)')
     .eq('session_id', sessionId).order('created_at').limit(300);
   return ((data ?? []) as unknown as MessageRow[]).map((m) => ({ id: m.id, author: toCard(m.author), kind: m.kind, body: m.body, createdAt: m.created_at, answered: Boolean(m.answered_at), hidden: Boolean(m.hidden_at) }));
 };
@@ -121,7 +121,7 @@ interface MeetingRow {
   id: string; title: string; description: string; starts_at: string; status: Meeting['status']; started_at: string | null; ended_at: string | null;
   space: { id: string; name: string; slug: string } | null; host: CardRow | null;
 }
-const MEETING = 'id, title, description, starts_at, status, started_at, ended_at, space:spaces(id, name, slug), host:profiles!meetings_host_id_fkey(id, handle, display_name, avatar, is_ai)';
+const MEETING = 'id, title, description, starts_at, status, started_at, ended_at, space:spaces(id, name, slug), host:profiles!meetings_host_id_fkey(id, handle, display_name, avatar, is_ai, ai_tag)';
 const toMeeting = (r: MeetingRow, counts: Record<string, number> = {}): Meeting => ({
   id: r.id, title: r.title, description: r.description, startsAt: r.starts_at, status: r.status, startedAt: r.started_at, endedAt: r.ended_at,
   space: r.space ?? { id: '', name: 'A Space', slug: '' }, host: toCard(r.host), inCall: Number(counts[r.id] ?? 0),

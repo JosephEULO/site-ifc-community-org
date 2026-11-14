@@ -1,7 +1,7 @@
 /** Community features II (milestone 9): messages, the Lounge chat, teams, casting calls, jobs and films. */
 import type { Member } from '../types';
 
-export type MemberCard = Pick<Member, 'id' | 'handle' | 'displayName' | 'avatar'> & { isAi?: boolean };
+export type MemberCard = Pick<Member, 'id' | 'handle' | 'displayName' | 'avatar'> & { isAi?: boolean; aiTagOff?: boolean };
 
 // Direct messages and the Lounge chat -------------------------------------------------------------------------
 

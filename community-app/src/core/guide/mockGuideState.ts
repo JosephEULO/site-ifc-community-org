@@ -81,10 +81,10 @@ export function guideSpaceIds(g: StoredGuide): string[] {
 export const guideIsLive = (g: StoredGuide) => state.settings.guideOn && g.guideOn && g.scope !== 'draft';
 export const guideChatOpen = (profileId: string) => { const g = guideByProfile(profileId); return Boolean(g && g.chatOn && guideIsLive(g)); };
 
-/** A guide as it appears in a conversation, always marked AI. */
+/** A guide as it appears in a conversation: an AI account, with its tag unless switched off. */
 export function guideCard(profileId: string): MemberCard | null {
   const g = guideByProfile(profileId);
-  return g ? { id: g.profileId, handle: g.handle, displayName: g.name, avatar: g.avatar ?? still(g.name, '#3a2f5c'), isAi: true } : null;
+  return g ? { id: g.profileId, handle: g.handle, displayName: g.name, avatar: g.avatar ?? still(g.name, '#3a2f5c'), isAi: true, ...(g.aiTagOn === false ? { aiTagOff: true } : {}) } : null;
 }
 
 /** Whether a member can see a Space (for a guide's page): open Spaces, or ones they belong to. */

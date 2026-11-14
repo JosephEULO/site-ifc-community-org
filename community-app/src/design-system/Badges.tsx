@@ -59,6 +59,9 @@ export function RoleLine({ roles, size = 'md', spaceSlug, linked = true, classNa
  * The "AI" tag beside the name of an AI account (the community guide, plan 2l), wherever its name shows. Screen readers
  * hear "AI account".
  */
+/** Whether an account's name shows the "AI" tag: AI accounts, unless the tag is switched off for that guide. */
+export const showsAiTag = (m?: { isAi?: boolean; aiTagOff?: boolean } | null): boolean => Boolean(m?.isAi && !m.aiTagOff);
+
 export function AiBadge({ className }: { className?: string }) {
   return (
     <span title="An AI account, not a person" className={clsx('ml-1.5 inline-flex items-center border border-projector/40 bg-projector-soft px-1.5 py-px align-middle text-[10px] font-semibold uppercase tracking-[0.12em] text-projector', className)}>

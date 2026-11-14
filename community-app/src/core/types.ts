@@ -124,6 +124,8 @@ export interface Member {
   showAvatar?: boolean;
   /** An AI account (the community guide, plan 2l). It holds no role and can never decide or join the Lab. */
   isAi?: boolean;
+  /** An AI account whose "AI" tag is switched off in Admin, Guides (Joey, 2026-11-14). Still an AI account. */
+  aiTagOff?: boolean;
 }
 
 export type SpaceVisibility = 'public' | 'members' | 'private' | 'application';

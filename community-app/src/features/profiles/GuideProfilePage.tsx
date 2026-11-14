@@ -29,7 +29,7 @@ export function GuideProfilePage() {
       <Card className="flex flex-col gap-5 p-6 sm:flex-row sm:items-start sm:p-8">
         <Avatar member={member} size="xl" />
         <div className="min-w-0 flex-1">
-          <h1 className="font-display text-3xl sm:text-4xl">{g.displayName}<AiBadge className="text-xs" /></h1>
+          <h1 className="font-display text-3xl sm:text-4xl">{g.displayName}{g.aiTagOn !== false && <AiBadge className="text-xs" />}</h1>
           <p className="text-sm text-muted">@{g.handle}</p>
           <p className="mt-3 inline-block border border-projector/40 bg-projector-soft px-3 py-1.5 text-sm text-projector">This is an AI guide, not a person. It has no powers and can’t see private Spaces or other people’s messages.</p>
           {g.bio && <p className="mt-4 max-w-2xl">{g.bio}</p>}

@@ -96,6 +96,8 @@ export interface Guide {
   quietRepliesOn: boolean;
   spaceWelcomeOn: boolean;
   chatOn: boolean;
+  /** Show the "AI" tag beside its name (Joey, 2026-11-14). On unless turned off. */
+  aiTagOn: boolean;
   welcomeEmailOn: boolean;
   checkinEmailOn: boolean;
   nudgeAfterHours: number;
@@ -164,7 +166,7 @@ export function guideProblems(p: GuidePatch, creating = false): string[] {
 export const NEW_GUIDE: GuidePatch = {
   name: '', bio: '', guideOn: false, scope: 'draft', spaceIds: [], instructions: '', tonePreset: 'friendly', personality: '', provider: null, model: null,
   welcomeOn: false, introductionsOn: false, startersOn: true, nudgesOn: false, milestonesOn: false, repliesOn: true, quietRepliesOn: false,
-  spaceWelcomeOn: false, chatOn: true, welcomeEmailOn: false, checkinEmailOn: false,
+  spaceWelcomeOn: false, chatOn: true, aiTagOn: true, welcomeEmailOn: false, checkinEmailOn: false,
   nudgeAfterHours: 24, quietAfterHours: 48, introductionsPerWeek: 5, startersPerWeek: 3, checkinAfterDays: 30,
 };
 
@@ -221,6 +223,8 @@ export interface GuideProfile {
   displayName: string;
   avatar?: MockStill;
   bio: string;
+  /** Unset on older rows: on. */
+  aiTagOn?: boolean;
   live: boolean;
   chatOpen: boolean;
   spaces: { id: string; name: string; slug: string }[];

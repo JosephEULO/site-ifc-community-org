@@ -164,7 +164,7 @@ function CommunityGuideSection({ settings, save }: { settings: MemberSettings; s
   const g = settings.guide;
   const set = (key: keyof MemberSettings['guide']) => (v: boolean) => save((s) => ({ ...s, guide: { ...s.guide, [key]: v } }));
   return (
-    <Section anchor="community-guide" title="Community guide" description="The Collective’s guide is an AI, always marked “AI”. It never sees your email address, payments or private messages, and it can’t change anything on your account.">
+    <Section anchor="community-guide" title="Community guide" description="The Collective’s guide is an AI. It never sees your email address, payments or private messages, and it can’t change anything on your account.">
       <Row label="Let the guide mention me" hint="In welcome posts, nudges on questions and celebrations. “Who can tag me” still applies."><Switch label="Let the guide mention me" checked={g.mention} onChange={set('mention')} /></Row>
       <Row label="Let the guide introduce me" hint="To members who share a role or the city you show."><Switch label="Let the guide introduce me" checked={g.introduce} onChange={set('introduce')} /></Row>
       <Row label="Let the guide message me" hint="At most one message a week. “Who can message me” still applies."><Switch label="Let the guide message me" checked={g.message} onChange={set('message')} /></Row>
