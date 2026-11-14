@@ -117,7 +117,8 @@ describe('roles by department', () => {
     await user.click(screen.getByRole('button', { name: 'Filmmaker' }));
     const camera = screen.getByRole('list', { name: 'Camera roles' });
     expect(within(camera).getByRole('button', { name: /^1st AC/ })).toBeInTheDocument();
-    expect(within(camera).getByRole('button', { name: /^Cinematographer \/ DP/ })).toBeInTheDocument();
+    expect(within(camera).getByRole('button', { name: /^Cinematographer/ })).toBeInTheDocument();
+    expect(within(camera).getByRole('button', { name: /^DoP/ })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Artist' }));
     expect(within(screen.getByRole('list', { name: 'Art, costume and makeup roles' })).getByRole('button', { name: /^Hair & Makeup/ })).toBeInTheDocument();
   });

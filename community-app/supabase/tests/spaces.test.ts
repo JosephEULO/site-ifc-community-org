@@ -184,7 +184,7 @@ describe('role filters on the directory and Space member lists', () => {
     expect(await find("role => 'cinematographer', primary_only => true")).toEqual(['Maya Okafor']);
     expect(await find("category => 'actor'")).toEqual(['Theo Marsh']);
     expect(await find("department => 'lighting-grip'")).toEqual(['Luis Ferreira']);
-    expect(await find("query => 'dp'")).toEqual(['Luis Ferreira', 'Maya Okafor']);
+    expect(await find("query => 'cinematography'")).toEqual(['Luis Ferreira', 'Maya Okafor']);
     expect(await find("query => 'newark'")).toEqual(['Maya Okafor']);
   }));
 

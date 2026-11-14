@@ -112,7 +112,8 @@ export const roles: ProfessionalRole[] = [
   // Writing
   crew('writing', 'story-editor', 'Story Editor', ['writing-samples', 'production-credits'], ['script editor']),
   // Camera
-  crew('camera', 'cinematographer', 'Cinematographer / DP', ['demo-reel', 'production-credits', 'equipment'], ['dp', 'dop', 'director of photography']),
+  crew('camera', 'cinematographer', 'Cinematographer', ['demo-reel', 'production-credits', 'equipment'], ['cinematography']),
+  crew('camera', 'dop', 'DoP', ['demo-reel', 'production-credits', 'equipment'], ['dp', 'director of photography']),
   crew('camera', 'camera-operator', 'Camera Operator', ['demo-reel', 'production-credits', 'equipment'], ['camera op', 'camera']),
   crew('camera', 'first-ac', '1st AC', ['production-credits', 'equipment'], ['first ac', 'focus puller', '1st assistant camera']),
   crew('camera', 'second-ac', '2nd AC', ['production-credits', 'equipment'], ['second ac', 'clapper loader', '2nd assistant camera']),

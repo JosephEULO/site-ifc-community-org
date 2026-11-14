@@ -8,7 +8,7 @@ const JOEY: Record<string, string[]> = {
   directing: ['Director', 'Assistant Director', 'Casting Director', 'Script Supervisor'],
   producing: ['Producer', 'Executive Producer', 'Line Producer', 'Location Manager', 'Production Manager', 'Production Coordinator', 'Production Assistant'],
   writing: ['Screenwriter', 'Writer', 'Story Editor'], // Writer moved in, 2026-11-12
-  camera: ['Cinematographer / DP', 'Camera Operator', '1st AC', '2nd AC', 'DIT', 'Drone Operator', 'Steadicam Operator', 'BTS Photographer'],
+  camera: ['Cinematographer', 'DoP', 'Camera Operator', '1st AC', '2nd AC', 'DIT', 'Drone Operator', 'Steadicam Operator', 'BTS Photographer'],
   'lighting-grip': ['Gaffer', 'Best Boy', 'Key Grip', 'Grip'],
   sound: ['Production Sound Mixer', 'Boom Operator', 'Sound Designer', 'Re-recording Mixer', 'Composer'],
   post: ['Editor', 'Assistant Editor', 'Colorist', 'VFX Artist', 'Motion Graphics'],
@@ -37,7 +37,8 @@ describe('roles by department', () => {
 
   it('keeps old role ids so existing profiles still match', () => {
     expect(getRole('sound')?.label).toBe('Sound Designer');
-    expect(getRole('cinematographer')?.label).toBe('Cinematographer / DP');
+    expect(getRole('cinematographer')?.label).toBe('Cinematographer'); // was Cinematographer / DP; DoP is its own role (Joey, 2026-11-14)
+    expect(getRole('dop')).toMatchObject({ label: 'DoP', department: 'camera', categoryId: 'filmmaker' });
     expect(getRole('makeup-artist')?.label).toBe('Hair & Makeup');
     for (const m of members) expect(roleSelectionSchema.safeParse(m.roles).success, m.handle).toBe(true);
   });
