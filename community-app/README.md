@@ -89,6 +89,8 @@ Phase 2, milestone 9b (the AI Community Guide and Live): the guide, an AI member
 
 Admin, API keys (Super Admin only): enter the keys for the Claude API, Cloudflare Stream, Agora, Resend, OpenAI and Google Gemini and any other tool, kept encrypted on the server and shown only by their last 4 characters, with a Check connection button for each service; Stripe stays in Admin, Billing. In Admin, AI guide the Super Admin picks the AI provider the guide and the support helper share: Claude (default), Google Gemini or OpenAI, with its model and prices under one monthly spend limit. In the preview no key is kept and no AI writes.
 
+Admin, Guides (Super Admin only): make any number of AI guides, each with its own name, bio, instructions, personality (a tone preset plus your words), Spaces (the whole community, all open Spaces, chosen Spaces, or a draft; never the Lab) and switches. The first guide is the default community guide; a second, the engagement guide, starts off. Members visit a guide's profile and chat with it in Messages, within a daily limit and the shared monthly spend limit. In the preview a chat gets a fixed answer and no AI writes.
+
 Roles are also grouped by crew department (Directing, Producing, Writing, Camera, Lighting and grip, Sound, Post, and Art, costume and makeup) for the role picker and directory filters.
 
 ## Accessibility and speed checks

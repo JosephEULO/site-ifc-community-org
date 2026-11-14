@@ -259,6 +259,29 @@ grant membership automatically; only the Super Admin's approval does.
   support helper, and every reply goes through the same checks.
 - **Tests:** `tests/apiKeys.test.ts` (7).
 
+### Custom AI guides (`20261113160000_custom_guides.sql`)
+
+- **Admin, Guides** (Super Admin only, `guides_admin()`, `save_guide()`): any number of guides, each its own AI account
+  (`private.create_guide_account()`: no email, no password, is_ai, no memberships, closed to ordinary messages) with a
+  name, bio, instructions (2,000 characters), a tone preset (friendly, mentor, hype, calm, witty, custom) and a
+  personality (500 characters), its own on/off switch, behaviour switches, and an optional provider and model of its own.
+  Wording that says the guide is a person is refused (`private.claims_to_be_human()`).
+- **Scope** (`guides.scope`, `guide_assignments`, `private.guide_acts_in()`): `community` (welcomes, introductions,
+  milestones, emails, plus its Spaces), `all_open` (every public and members-only Space, new ones too, plus private
+  Spaces given to it), `spaces`, or `draft` (can't act). Never the Lab: assignments to it are refused by a trigger.
+- The milestone 9b guide becomes the default community guide (its settings moved into its row; `guide_spaces` is
+  replaced by `guide_assignments`). A second guide, the engagement guide, starts off: all open Spaces, conversation
+  starters, replies to quiet posts (`quiet`), welcomes for new Space members (`space_welcome`).
+- `guide_settings` keeps what every guide shares: the master switch, the daily caps, the per-member weekly limits, the
+  email switch, the spend limit, plus `chat_daily_limit` (20) and `chat_retention_days` (365). Jobs and log lines carry
+  `guide_id`; mentions and replies go to the guide mentioned (`private.mentioned_guides()`).
+- **Profiles and chats:** `guide_profile()` (members only), `guide_chat_send()` (member-initiated; daily limit and spend
+  limit; returns `off`, `limit`, `spend_limit` or `sent`), `guide_chat_status()`, `my_guide_chats()` (data export),
+  `guide_claim_chat()` for the `guide-chat` Edge Function (only the member's own job, with that one conversation).
+  `send_direct_message()` still refuses AI accounts. Chats are deleted with the account (`forget_guide_chats`) and after
+  `chat_retention_days` (in `guide_plan_jobs()`).
+- **Tests:** `tests/customGuides.test.ts` (11).
+
 ### Camera Live: Cloudflare Stream Live (default) or Agora
 
 `live-pass` answers 503 "Not connected yet" while the session's provider lacks its secrets. Cloudflare Stream Live
