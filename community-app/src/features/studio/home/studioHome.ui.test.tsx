@@ -77,11 +77,14 @@ describe('Studio Home (Joey’s mockup, 2026-11-15)', () => {
     renderHome();
     const card = await screen.findByRole('region', { name: 'Upcoming Events' }, W);
     const titles = await within(card).findAllByRole('link', { name: /^(?!View All)/ }, W);
-    expect(titles.map((a) => [a.textContent, hrefOf(a)])).toEqual([
+    // Each row is the date tile, the name, the place and the time, with no event picture (Joey, 2026-11-15).
+    expect(titles.map((a) => [a.querySelector('.line-clamp-2')?.textContent, hrefOf(a)])).toEqual([
       ['Rough Cuts: Works-in-Progress Night', '/events/e2'],
       ['Self-Tape Clinic', '/events/e5'],
       ['Collective Mixer: Jersey City', '/events/e3'],
     ]);
+    expect(within(titles[0]!).getByRole('img', { name: /^\w+day, / })).toBeInTheDocument();
+    expect(card.querySelector('img')).toBeNull();
     expect(hrefOf(within(card).getByRole('link', { name: /View All/ }))).toBe('/events');
   });
 

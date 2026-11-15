@@ -5,8 +5,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import type { CommunityEvent } from '@/core/types';
 import { Avatar, Icon } from '@/design-system';
 import { useOnline } from '@/features/community/OnlinePresence';
-import { DateChip, goldButton, photoOr, PhotoImg, Pill, SectionTitle, StudioCard, StudioPhotoEdit, useStudioPhoto, whenLabel } from '../kit';
-import { poolPhoto } from '../photos';
+import { DateChip, goldButton, PhotoImg, Pill, SectionTitle, StudioCard, StudioPhotoEdit, useStudioPhoto, whenLabel } from '../kit';
 import { useHomeMembers } from './FeaturedMembers';
 import { useHomeModules } from './useHomeModules';
 
@@ -51,19 +50,20 @@ export function MembersOnline() {
   );
 }
 
+/** One upcoming event, as in Joey's mockup (2026-11-15): date tile, name, place and time, a chevron; no picture. */
 function EventRow({ event }: { event: CommunityEvent }) {
-  // The event's own banner (or picture) when it has one, otherwise a steady photo from the event pool.
-  const photo = photoOr(event.banner?.src ? event.banner : event.image, useStudioPhoto(poolPhoto('event', event.id)));
   return (
-    <li className="flex gap-3 border-t border-line pt-3 first:border-t-0 first:pt-0">
-      <DateChip iso={event.startsAt} />
-      <div className="h-14 w-16 shrink-0 overflow-hidden rounded-md border border-line"><PhotoImg photo={photo} /></div>
-      <div className="min-w-0 flex-1">
-        <Link to={`/events/${event.id}`} className="line-clamp-2 text-sm font-medium leading-snug hover:text-tungsten">{event.title}</Link>
-        <span className="mt-0.5 block truncate text-xs text-text">{event.location}</span>
-        <span className="block text-xs text-muted">{whenLabel(event.startsAt)}</span>
-        {event.status === 'postponed' && <Pill tone="rose" className="mt-1">Postponed</Pill>}
-      </div>
+    <li className="border-t border-line first:border-t-0 first:[&>a]:pt-0 last:[&>a]:pb-0">
+      <Link to={`/events/${event.id}`} className="group flex items-center gap-3 py-3">
+        <DateChip iso={event.startsAt} />
+        <span className="min-w-0 flex-1">
+          <span className="line-clamp-2 text-[15px] font-semibold leading-snug group-hover:text-tungsten">{event.title}</span>
+          <span className="mt-0.5 block truncate text-xs text-text/90">{event.location}</span>
+          <span className="block text-xs text-text/90">{whenLabel(event.startsAt)}</span>
+          {event.status === 'postponed' && <Pill tone="rose" className="mt-1">Postponed</Pill>}
+        </span>
+        <Icon name="chevron" className="size-5 shrink-0 -rotate-90 text-tungsten" />
+      </Link>
     </li>
   );
 }
@@ -85,7 +85,7 @@ export function UpcomingEvents() {
       ) : next.length === 0 ? (
         <p className="text-sm text-muted">Nothing on the calendar yet.</p>
       ) : (
-        <ul className="flex flex-col gap-3">{next.map((e) => <EventRow key={e.id} event={e} />)}</ul>
+        <ul className="flex flex-col">{next.map((e) => <EventRow key={e.id} event={e} />)}</ul>
       )}
     </StudioCard>
   );
