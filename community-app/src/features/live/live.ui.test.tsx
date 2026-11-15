@@ -161,15 +161,11 @@ describe('the AI guide in Admin', () => {
 });
 
 describe('members’ side of the guide', () => {
-  it('Settings has a Community guide group with four switches, on by default', async () => {
-    const user = userEvent.setup();
+  it('Settings has no Community guide switches: it is on for everyone (Joey, 2026-11-15)', async () => {
     renderAt('/settings', 'member');
-    const sw = await screen.findByRole('switch', { name: 'Let the guide email me' }, W);
-    expect(sw).toHaveAttribute('aria-checked', 'true');
-    for (const n of ['Let the guide mention me', 'Let the guide introduce me', 'Let the guide message me']) expect(screen.getByRole('switch', { name: n })).toBeInTheDocument();
-    await user.click(sw);
-    expect(await screen.findByText('Saved to your account.', undefined, W)).toBeInTheDocument();
-    expect(screen.getByRole('switch', { name: 'Let the guide email me' })).toHaveAttribute('aria-checked', 'false');
+    await screen.findByRole('heading', { name: /Privacy/ }, W);
+    expect(screen.queryByRole('heading', { name: 'Community guide' })).not.toBeInTheDocument();
+    for (const n of ['Let the guide mention me', 'Let the guide introduce me', 'Let the guide message me', 'Let the guide email me']) expect(screen.queryByRole('switch', { name: n })).not.toBeInTheDocument();
   });
 
   it('the unsubscribe link from a guide email confirms it', async () => {

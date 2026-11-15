@@ -551,7 +551,8 @@ export function toSettings(r: SettingsRow): MemberSettings {
     theme: r.theme,
     notifications: { mentions: r.notify_mentions, comments: r.notify_comments, events: r.notify_events, spaceActivity: r.notify_space_activity, messages: r.notify_messages ?? true, live: r.notify_live ?? true, digest: r.email_digest },
     privacy: { profileVisibleTo: r.profile_visible_to, whoCanTag: r.who_can_tag, whoCanMessage: r.who_can_message, showLocation: r.show_location, showOnline: r.show_online ?? true },
-    guide: { mention: r.guide_mention ?? true, introduce: r.guide_introduce ?? true, message: r.guide_message ?? true, email: r.guide_email ?? true },
+    // The guide is on for everyone (Joey, 2026-11-15); only the Super Admin's site-wide switch turns it off.
+    guide: { mention: true, introduce: true, message: true, email: r.guide_email ?? true },
   };
 }
 
@@ -560,7 +561,8 @@ export function toSettingsRow(s: MemberSettings): SettingsRow {
     theme: s.theme, notify_mentions: s.notifications.mentions, notify_comments: s.notifications.comments, notify_events: s.notifications.events,
     notify_space_activity: s.notifications.spaceActivity, email_digest: s.notifications.digest, profile_visible_to: s.privacy.profileVisibleTo,
     who_can_tag: s.privacy.whoCanTag, who_can_message: s.privacy.whoCanMessage, show_location: s.privacy.showLocation, show_online: s.privacy.showOnline, notify_messages: s.notifications.messages,
-    notify_live: s.notifications.live, guide_mention: s.guide.mention, guide_introduce: s.guide.introduce, guide_message: s.guide.message, guide_email: s.guide.email,
+    notify_live: s.notifications.live,
+    // Members can't change the guide columns (20261115130000_guide_always_on); guide emails stop only by the unsubscribe link.
   };
 }
 

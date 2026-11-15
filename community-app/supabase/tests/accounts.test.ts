@@ -253,7 +253,7 @@ describe('personal settings', () => {
     await db.query("update public.account_settings set theme = 'light', who_can_tag = 'shared', email_digest = 'off' where profile_id = $1", [maya.id]);
     expect(await db.one('select theme, who_can_tag, email_digest from public.account_settings')).toEqual({ theme: 'light', who_can_tag: 'shared', email_digest: 'off' });
     expect(await db.fails("update public.account_settings set theme = 'neon' where profile_id = $1", [maya.id])).toMatch(/check constraint/);
-    expect(await db.fails('update public.account_settings set profile_id = $2 where profile_id = $1', [maya.id, luis.id])).toMatch(/can't be changed|row-level security/);
+    expect(await db.fails('update public.account_settings set profile_id = $2 where profile_id = $1', [maya.id, luis.id])).toMatch(/can't be changed|row-level security|permission denied/);
     for (const other of [luis, joey]) {
       await db.as(other.id);
       expect(await db.rows('select 1 from public.account_settings where profile_id = $1', [maya.id])).toHaveLength(0);

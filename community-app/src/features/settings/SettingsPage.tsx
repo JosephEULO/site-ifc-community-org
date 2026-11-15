@@ -192,20 +192,6 @@ function PrivacySection({ settings, save }: { settings: MemberSettings; save: (p
   );
 }
 
-/** What the AI Community Guide may do with you (milestone 9b). "Who can tag me" and "Who can message me" apply too. */
-function CommunityGuideSection({ settings, save }: { settings: MemberSettings; save: (patch: (s: MemberSettings) => MemberSettings) => void }) {
-  const g = settings.guide;
-  const set = (key: keyof MemberSettings['guide']) => (v: boolean) => save((s) => ({ ...s, guide: { ...s.guide, [key]: v } }));
-  return (
-    <Section anchor="community-guide" title="Community guide" description="The Collective’s guide never sees your email address, payments or private messages, and it can’t change anything on your account.">
-      <Row label="Let the guide mention me" hint="In welcome posts, nudges on questions and celebrations. “Who can tag me” still applies."><Switch label="Let the guide mention me" checked={g.mention} onChange={set('mention')} /></Row>
-      <Row label="Let the guide introduce me" hint="To members who share a role or the city you show."><Switch label="Let the guide introduce me" checked={g.introduce} onChange={set('introduce')} /></Row>
-      <Row label="Let the guide message me" hint="At most one message a week. “Who can message me” still applies."><Switch label="Let the guide message me" checked={g.message} onChange={set('message')} /></Row>
-      <Row label="Let the guide email me" hint="A welcome, and a check-in if you’ve been away. At most one a week."><Switch label="Let the guide email me" checked={g.email} onChange={set('email')} /></Row>
-    </Section>
-  );
-}
-
 /**
  * Saves settings to the member's account through '@/core/api' (the database row on the live site,
  * the demo store in the preview). The theme is also kept in the browser, so the right theme shows
@@ -256,7 +242,6 @@ function MemberSettingsView({ member, loaded, onDeleted }: { member: Member; loa
       <HandleSection key={member.id} memberId={member.id} handle={member.handle} changedAt={member.handleChangedAt} />
       <NotificationsSection settings={settings} save={save} />
       <PrivacySection settings={settings} save={save} />
-      <CommunityGuideSection settings={settings} save={save} />
       <SignInSection />
       <DataSection member={member} onDeleted={onDeleted} />
     </>

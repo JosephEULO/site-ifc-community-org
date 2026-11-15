@@ -30,7 +30,10 @@ export interface MemberSettings {
     /** The green dot on your picture while you're here (milestone 8). */
     showOnline: boolean;
   };
-  /** What the AI Community Guide may do with me (milestone 9b). Each is on unless I switch it off. */
+  /**
+   * What the AI Community Guide may do with me (milestone 9b). On for everyone (Joey, 2026-11-15: members can't turn
+   * it off; only the Super Admin's site-wide switch can). Email stops only through the unsubscribe link in a guide email.
+   */
   guide: {
     mention: boolean;
     introduce: boolean;
@@ -79,7 +82,7 @@ export function settingsFor(byMember: Record<string, MemberSettings>, memberKey:
     theme: saved.theme ?? DEFAULT_SETTINGS.theme,
     notifications: { ...DEFAULT_SETTINGS.notifications, ...saved.notifications },
     privacy: { ...DEFAULT_SETTINGS.privacy, ...saved.privacy },
-    guide: { ...DEFAULT_SETTINGS.guide, ...saved.guide },
+    guide: { ...DEFAULT_SETTINGS.guide, email: saved.guide?.email ?? true },
   };
 }
 

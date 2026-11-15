@@ -45,7 +45,7 @@ function sample(): GuideState {
     ],
     log: [
       { id: 'gl-1', at: ago(26 * HOUR), feature: 'support', action: 'support_reply', trigger: 'support_chat', memberId: 'm-theo', guideId: null, summary: 'Sample line: you can change your tier in Settings, Membership.' },
-      { id: 'gl-2', at: ago(3 * HOUR), feature: 'guide', action: 'skipped', trigger: 'welcome', memberId: 'm-june', guideId: 'guide-default', summary: 'Sample line: member_switch (they turned off “Let the guide mention me”).' },
+      { id: 'gl-2', at: ago(3 * HOUR), feature: 'guide', action: 'skipped', trigger: 'welcome', memberId: 'm-june', guideId: 'guide-default', summary: 'Sample line: member_switch (“Who can tag me” is set to nobody).' },
     ],
   };
 }
