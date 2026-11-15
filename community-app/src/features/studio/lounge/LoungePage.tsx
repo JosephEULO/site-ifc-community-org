@@ -43,7 +43,7 @@ function LoungeHeader({ space }: { space: Space }) {
   return (
     <header className="studio-photo-header relative isolate overflow-hidden rounded-xl border border-line">
       <div className="absolute inset-0 -z-10"><PhotoImg photo={photo} /></div>
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/85 to-ink/10" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/60 to-transparent" />
       <div className="flex min-h-[150px] flex-col justify-center gap-2 p-6 sm:p-8">
         <h1 className="flex items-center gap-3 font-display text-4xl leading-tight sm:text-5xl">
           <Icon name="lounge" className="size-9 shrink-0 text-tungsten" />The Lounge

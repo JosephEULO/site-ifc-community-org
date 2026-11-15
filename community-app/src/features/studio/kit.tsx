@@ -71,7 +71,7 @@ export function PhotoHeader({ photoId, photoLabel, eyebrow, icon, title, childre
   return (
     <header className={clsx('studio-photo-header relative isolate overflow-hidden rounded-xl border border-line', className)}>
       <div className="absolute inset-0 -z-10"><PhotoImg photo={photo} /></div>
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/85 to-ink/10" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/60 to-transparent" />
       <div className="flex min-h-[150px] flex-col justify-center gap-2 p-6 sm:p-8">
         {eyebrow && <p className="studio-eyebrow">{eyebrow}</p>}
         <h1 className="flex items-center gap-3 font-display text-4xl leading-tight sm:text-5xl">

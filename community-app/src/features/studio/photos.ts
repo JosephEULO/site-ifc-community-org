@@ -40,7 +40,7 @@ import tile_roughcuts from '@/assets/studio/tile-roughcuts.webp';
 export const STUDIO_PHOTOS = {
   'casting-1': { src: casting_1, alt: 'A woman in silhouette by the sea at sunset' },
   'casting-2': { src: casting_2, alt: 'A man in a misty blue light' },
-  'discover-header': { src: discover_header, alt: 'A clapperboard and a cinema camera' },
+  'discover-header': { src: discover_header, alt: 'A clapperboard and a cinema camera', focusX: 100 },
   'event-1': { src: event_1, alt: 'A city skyline at dusk' },
   'event-2': { src: event_2, alt: 'An empty screening room with red seats' },
   'event-3': { src: event_3, alt: 'A close view of a camera lens' },
@@ -48,14 +48,14 @@ export const STUDIO_PHOTOS = {
   'event-5': { src: event_5, alt: 'A camera operator in silhouette' },
   'event-6': { src: event_6, alt: 'An audience watching a big screen' },
   'event-feature': { src: event_feature, alt: 'An audience watching a film in a dark theatre' },
-  'events-header': { src: events_header, alt: 'A director’s chair marked Indie Film Collective under stage lights' },
+  'events-header': { src: events_header, alt: 'A director’s chair marked Indie Film Collective under stage lights', focusX: 100 },
   'home-hero': { src: home_hero, alt: 'A filmmaker behind a cinema camera at dusk, with a city skyline behind' },
   'host-card': { src: host_card, alt: 'A clapperboard' },
   'lab-card': { src: lab_card, alt: 'A director’s chair marked Indie Film Lab' },
   'lab-card-wide': { src: lab_card_wide, alt: 'A film light glowing in a dark studio' },
   'learning-1': { src: learning_1, alt: 'A clapperboard close up' },
   'learning-2': { src: learning_2, alt: 'An editing timeline' },
-  'lounge-header': { src: lounge_header, alt: 'A camera monitor and a director’s chair on a warm-lit set' },
+  'lounge-header': { src: lounge_header, alt: 'A camera monitor and a director’s chair on a warm-lit set', focusX: 100 },
   'profile-cover': { src: profile_cover, alt: 'A film crew at work in a field at sunset' },
   'project-a': { src: project_a, alt: 'A figure under an elevated train at night' },
   'project-b': { src: project_b, alt: 'An editor in headphones in front of glowing monitors' },
@@ -71,7 +71,7 @@ export const STUDIO_PHOTOS = {
   'tile-lounge': { src: tile_lounge, alt: 'A clapperboard in warm light' },
   'tile-projects': { src: tile_projects, alt: 'A small crew around a camera on set' },
   'tile-roughcuts': { src: tile_roughcuts, alt: 'An editing timeline on a monitor' },
-} as const satisfies Record<string, { src: string; alt: string }>;
+} as const satisfies Record<string, { src: string; alt: string; focusX?: number }>;
 
 export type StudioPhotoId = keyof typeof STUDIO_PHOTOS;
 
