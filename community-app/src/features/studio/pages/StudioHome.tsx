@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CardArranger } from '@/features/cardLayout/CardArranger';
 import { ComposerDialog } from '@/features/media/Composer';
 import { FeaturedMembers, YourSpaces } from '../home/FeaturedMembers';
+import { CommunityGlance } from '../home/CommunityGlance';
 import { FeaturedProjects } from '../home/FeaturedProjects';
 import { HomeAdmin } from '../home/HomeAdmin';
 import { HomeFeed } from '../home/HomeFeed';
@@ -32,6 +33,7 @@ export function StudioHome() {
         columnLabels={{ middle: 'Center column', right: 'Right column' }}
         cards={{
           'featured-projects': { label: 'Featured projects', node: <FeaturedProjects /> },
+          'community-glance': { label: 'Community at a Glance', node: <CommunityGlance /> },
           'featured-members': { label: 'Featured members', node: <FeaturedMembers /> },
           'your-spaces': { label: 'Your Spaces', node: <YourSpaces /> },
           'members-online': { label: 'Members online', node: <MembersOnline /> },

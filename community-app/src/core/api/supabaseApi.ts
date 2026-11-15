@@ -978,3 +978,11 @@ export const setSpacePicture: typeof Mock.setSpacePicture = async (_claimed, spa
 
 // Milestone 7: the Super Admin's settings on the real backend (./supabaseAdmin.ts).
 export { addMember, changeMemberSignIn, addRole, editRole, getAdminSettings, getAuditLog, renameRoleGroup, setCommunityModule, setRoleRetired, setSpaceModule, updateSpaceSettings } from './supabaseAdmin';
+
+/** Community at a Glance: live counts from public.community_stats() (20261115170000). Null when they can't be read. */
+export const getCommunityStats = async (): Promise<Mock.CommunityStats | null> => {
+  const { data, error } = await supabase().rpc('community_stats');
+  if (error || !data) return null;
+  const d = data as Partial<Mock.CommunityStats>;
+  return { members: Number(d.members ?? 0), projects: Number(d.projects ?? 0), upcomingEvents: Number(d.upcomingEvents ?? 0) };
+};

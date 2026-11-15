@@ -32,16 +32,16 @@ export function MembersOnline() {
       <ul className="mt-3 flex items-center gap-2">
         {online.slice(0, SHOWN_ONLINE).map((m) => (
           <li key={m.id}>
-            <Link to={`/members/${m.handle}`} title={m.displayName} className="relative block rounded-full">
+            <Link to={`/members/${m.handle}`} title={m.displayName} className="relative block rounded-[22%]">
               <Avatar member={m} size="row" />
-              <span className="absolute bottom-0.5 right-0.5 block size-3 rounded-full bg-success ring-2 ring-surface" aria-hidden />
+              <span className="absolute -bottom-0.5 -right-0.5 block size-3 rounded-full bg-success ring-2 ring-surface" aria-hidden />
               <span className="sr-only">{m.displayName}</span>
             </Link>
           </li>
         ))}
         {extra > 0 && (
           <li>
-            <Link to="/members" className="grid size-14 place-items-center rounded-full border border-line bg-surface-2 text-sm font-medium hover:border-tungsten">
+            <Link to="/members" className="grid size-14 place-items-center rounded-[22%] border border-line bg-surface-2 text-sm font-medium hover:border-tungsten">
               +{extra}<span className="sr-only"> more online</span>
             </Link>
           </li>

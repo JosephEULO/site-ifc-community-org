@@ -92,7 +92,7 @@ export function ProfileHeader({ member, isOwner, canEditProfile, canAdmin, super
 
         <div className="flex flex-col gap-5 md:flex-row md:items-end">
           {showPhoto && (
-            <MemberPhoto member={member} className="size-36 shrink-0 rounded-2xl border-2 border-tungsten shadow-xl sm:size-44" initialsClass="text-5xl" />
+            <MemberPhoto member={member} className="size-36 shrink-0 rounded-[22%] border-2 border-tungsten shadow-xl sm:size-44" initialsClass="text-5xl" />
           )}
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <h1 className="font-display text-4xl leading-tight sm:text-5xl">{member.displayName}{showsAiTag(member) && <AiBadge className="text-xs" />}</h1>

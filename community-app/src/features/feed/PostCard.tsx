@@ -179,7 +179,7 @@ export function PostCard({ item, spaceSlug, openComments = false }: { item: Feed
   return (
     <Card as="article" className={clsx('p-5 sm:p-6', post.hiddenAt && 'opacity-70')}>
       <header className="flex items-start gap-3">
-        <Link to={`/members/${author.handle}`} aria-hidden="true" tabIndex={-1} className="shrink-0 rounded-full"><Avatar member={author} /></Link>
+        <Link to={`/members/${author.handle}`} aria-hidden="true" tabIndex={-1} className="shrink-0 rounded-[22%]"><Avatar member={author} /></Link>
         <div className="min-w-0 flex-1">
           {studio ? (
             // Studio layout (Joey's mockups): name with the primary role as a gold pill, and "In <Space>" in gold.

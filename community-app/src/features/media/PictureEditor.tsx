@@ -149,7 +149,7 @@ export function PictureEditorDialog({ slot, ownerLabel, current, initials, shape
           </Dialog.Description>
 
           <div className="mt-5 flex justify-center">
-            <div aria-hidden data-theme="dark" className={clsx('relative overflow-hidden border border-line', isBanner ? 'aspect-[4/1] w-full' : clsx('size-40', shape === 'round' ? 'rounded-full' : 'rounded-[var(--radius-card)]'))}
+            <div aria-hidden data-theme="dark" className={clsx('relative overflow-hidden border border-line', isBanner ? 'aspect-[4/1] w-full' : clsx('size-40', shape === 'round' ? 'rounded-[22%]' : 'rounded-[var(--radius-card)]'))}
               style={{ background: `linear-gradient(${current.angle ?? 135}deg, ${current.from}, ${current.to})` }}>
               {!src && !isBanner && initials && <span className="absolute inset-0 grid place-items-center font-display text-4xl text-white/90">{initials}</span>}
               {src && <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" style={pictureStyle(preview)} />}

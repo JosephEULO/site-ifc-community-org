@@ -7,7 +7,7 @@ export type CardColumns = Record<string, string[]>;
 
 /** The pages members can arrange, with their columns and default order. */
 export const CARD_PAGES = {
-  home: { middle: ['featured-projects', 'featured-members', 'your-spaces'], right: ['members-online', 'upcoming-events', 'lab-card'] },
+  home: { middle: ['featured-projects', 'community-glance', 'featured-members', 'your-spaces'], right: ['members-online', 'upcoming-events', 'lab-card'] },
 } as const satisfies Record<string, CardColumns>;
 export type CardPageId = keyof typeof CARD_PAGES;
 

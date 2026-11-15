@@ -30,14 +30,14 @@ function OnlineNow({ canSeeDirectory }: { canSeeDirectory: boolean }) {
       <ul className="mt-3 flex flex-wrap items-center gap-2" aria-label="Members online now">
         {people.slice(0, SHOWN_ONLINE).map((m) => (
           <li key={m.id}>
-            <Link to={`/members/${m.handle}`} className="relative block rounded-full" title={m.displayName}>
+            <Link to={`/members/${m.handle}`} className="relative block rounded-[22%]" title={m.displayName}>
               <Avatar member={m} size="md" className="ring-2 ring-tungsten/70" />
-              <span aria-hidden className="absolute bottom-0 right-0 block size-3 rounded-full bg-success ring-2 ring-surface" />
+              <span aria-hidden className="absolute -bottom-0.5 -right-0.5 block size-3 rounded-full bg-success ring-2 ring-surface" />
               <span className="sr-only">{m.displayName}, online</span>
             </Link>
           </li>
         ))}
-        {extra > 0 && <li className="grid size-11 place-items-center rounded-full bg-surface-2 text-sm font-medium" aria-label={`and ${extra} more`}>+{extra}</li>}
+        {extra > 0 && <li className="grid size-11 place-items-center rounded-[22%] border border-line bg-surface-2 text-sm font-medium" aria-label={`and ${extra} more`}>+{extra}</li>}
       </ul>
     </StudioCard>
   );

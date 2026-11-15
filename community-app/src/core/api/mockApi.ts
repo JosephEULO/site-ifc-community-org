@@ -454,6 +454,17 @@ export function getEvents(): Promise<CommunityEvent[]> {
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt)));
 }
 
+/** Community at a Glance (Joey, 2026-11-15): members, projects and upcoming events, counted from the data itself. */
+export interface CommunityStats { members: number; projects: number; upcomingEvents: number }
+export function getCommunityStats(): Promise<CommunityStats | null> {
+  const now = new Date().toISOString();
+  return delay({
+    members: store.all().filter((m) => !m.deletedAt && !m.isAi).length,
+    projects: projectStore.all().length,
+    upcomingEvents: eventStore.all().filter((e) => (e.status ?? 'scheduled') === 'scheduled' && e.startsAt >= now).length,
+  });
+}
+
 export function getProjects(): Promise<ProjectPreview[]> {
   if (!adminStore.isModuleOn('projects')) return delay([]);
   return delay([...projectStore.all()]);

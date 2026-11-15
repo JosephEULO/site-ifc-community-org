@@ -80,7 +80,7 @@ export function NotificationsPage() {
               const text = notificationText(n);
               const body = (
                 <>
-                  {n.actor ? <Avatar member={n.actor} size="sm" /> : <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-surface-2 text-tungsten"><Icon name="admin" className="size-4" /></span>}
+                  {n.actor ? <Avatar member={n.actor} size="sm" /> : <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-[22%] bg-surface-2 text-tungsten"><Icon name="admin" className="size-4" /></span>}
                   <span className="min-w-0 flex-1">
                     <span className={clsx('block text-sm', !n.read && 'font-semibold')}>{!n.read && <span className="sr-only">Unread: </span>}{text}</span>
                     {n.post && <span className="mt-0.5 block truncate text-xs text-muted">“{n.post.excerpt}”{n.post.spaceName ? ` · ${n.post.spaceName}` : ''}</span>}
