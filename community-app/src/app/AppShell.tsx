@@ -19,6 +19,7 @@ import { OnlinePresence } from '@/features/community/OnlinePresence';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { LiveNowBar } from '@/features/live/LiveParts';
 import { LiveStatusSync } from '@/features/live/LiveStatusSync';
+import { BuildInfo } from './BuildInfo';
 
 const SITE_NAME = 'Indie Film Collective';
 
@@ -149,11 +150,13 @@ export function AppShell() {
           <aside aria-label="Site navigation" className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 overflow-y-auto overscroll-contain border-r border-line bg-[#0b0b0c] px-4 pb-6 pt-5 lg:flex">
             <div className="px-1"><Wordmark /></div>
             <StudioNav modules={modules} activeId={activeId} />
+            <BuildInfo className="mt-auto" />
           </aside>
         ) : calm ? (
           <aside aria-label="Site navigation" className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-7 overflow-y-auto overscroll-contain border-r border-line/60 bg-ink px-3 py-6 lg:flex">
             <div className="px-3"><Wordmark small /></div>
             <CalmNav modules={modules} activeId={activeId} />
+            <BuildInfo className="mt-auto" />
           </aside>
         ) : (
           <aside aria-label="Site navigation" className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 border-r border-line bg-ink px-4 py-6 lg:flex">
@@ -164,6 +167,7 @@ export function AppShell() {
             <p className="mt-auto px-3 text-xs leading-relaxed text-muted">
               Phase 1 prototype. A place where independent storytellers belong, collaborate, learn and share.
             </p>
+            <BuildInfo className="-mt-6" />
           </aside>
         )}
 
@@ -232,6 +236,7 @@ export function AppShell() {
                     {overflow.map((m) => <NavItem key={m.id} module={m} active={m.id === activeId} dense onNavigate={() => setMoreOpen(false)} />)}
                   </nav>
                 )}
+                <BuildInfo className="mt-1 shrink-0 border-t border-line/60 pt-2" />
               </Dialog.Content>
             </Dialog.Portal>
           </Dialog.Root>
