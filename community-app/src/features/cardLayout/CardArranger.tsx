@@ -4,14 +4,14 @@
  * their account. "Reset layout" goes back to the page's default order. Visitors see the default order.
  */
 import {
-  closestCenter, DndContext, DragOverlay, KeyboardSensor, PointerSensor, useDroppable, useSensor, useSensors,
-  type Announcements, type DragEndEvent, type DragOverEvent, type DragStartEvent,
+  closestCenter, DndContext, DragOverlay, getFirstCollision, KeyboardSensor, PointerSensor, pointerWithin, rectIntersection, useDroppable, useSensor, useSensors,
+  type Announcements, type CollisionDetection, type DragEndEvent, type DragOverEvent, type DragStartEvent,
 } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { arrangeCards, CARD_PAGES, columnOf, getCardLayout, moveCard, saveCardLayout, type CardColumns, type CardPageId } from '@/core/cardLayout';
 import { useViewer } from '@/core/auth/useViewer';
 
@@ -38,6 +38,36 @@ export function CardArranger<C extends string>({ page, cards, columnLabels, chil
   const layout = draft ?? arrangeCards(defaults, saved);
   const columnNames = Object.keys(defaults) as C[];
 
+  // Moving a card into another column moves the columns under the pointer, which can make the drop target flip back
+  // and forth forever (the page crashed with "Maximum update depth" on Home, 2026-11-15). As in dnd-kit's own
+  // multiple-columns recipe: hold the target steady for one frame after a column change, and pick the target from what
+  // is under the pointer, then the closest card within that column.
+  const layoutRef = useRef(layout);
+  layoutRef.current = layout;
+  const lastOverId = useRef<string | null>(null);
+  const justMoved = useRef(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => { justMoved.current = false; });
+    return () => cancelAnimationFrame(frame);
+  }, [draft]);
+  const collisionDetection: CollisionDetection = useCallback((args) => {
+    const underPointer = pointerWithin(args);
+    const hits = underPointer.length ? underPointer : rectIntersection(args);
+    let overId = getFirstCollision(hits, 'id');
+    if (overId != null) {
+      const current = layoutRef.current;
+      const inColumn = current[String(overId)];
+      if (inColumn?.length) {
+        const closest = closestCenter({ ...args, droppableContainers: args.droppableContainers.filter((c) => c.id !== overId && inColumn.includes(String(c.id))) });
+        overId = closest[0]?.id ?? overId;
+      }
+      lastOverId.current = String(overId);
+      return [{ id: overId }];
+    }
+    if (justMoved.current && activeId) lastOverId.current = activeId;
+    return lastOverId.current ? [{ id: lastOverId.current }] : [];
+  }, [activeId]);
+
   const persist = async (next: CardColumns | null) => {
     qc.setQueryData(key, next);
     const r = await saveCardLayout(viewer, page, next);
@@ -61,13 +91,14 @@ export function CardArranger<C extends string>({ page, cards, columnLabels, chil
   };
   const containerOf = (id: string) => (id in layout ? id : columnOf(layout, id));
 
-  const onDragStart = (e: DragStartEvent) => { setActiveId(String(e.active.id)); setDraft(layout); };
+  const onDragStart = (e: DragStartEvent) => { lastOverId.current = null; setActiveId(String(e.active.id)); setDraft(layout); };
   const onDragOver = ({ active, over }: DragOverEvent) => {
     if (!over || !draft) return;
     const from = containerOf(String(active.id));
     const to = containerOf(String(over.id));
-    if (!from || !to || from === to) return;
+    if (!from || !to || from === to || justMoved.current) return;
     const overIndex = String(over.id) in draft ? draft[to]!.length : draft[to]!.indexOf(String(over.id));
+    justMoved.current = true;
     setDraft(moveCard(draft, String(active.id), to, overIndex < 0 ? draft[to]!.length : overIndex));
   };
   const onDragEnd = ({ active, over }: DragEndEvent) => {
@@ -97,24 +128,23 @@ export function CardArranger<C extends string>({ page, cards, columnLabels, chil
   ) : layout[col]!.map((id) => <div key={id} className="contents">{cards[id]?.node}</div>)])) as Record<C, React.ReactNode>;
 
   const toolbar = !viewer.member ? null : arranging ? (
-    <div role="region" aria-label="Arrange cards" className="flex flex-wrap items-center gap-2 rounded-xl border border-tungsten/50 bg-surface px-4 py-3 text-sm">
+    <div role="region" aria-label="Arrange cards" className="flex w-full flex-wrap items-center gap-2 rounded-xl border border-tungsten/50 bg-surface px-4 py-3 text-sm">
       <span className="mr-auto text-text/90">Drag cards by their handle, or use Move. Your layout is saved to your account.</span>
       {error && <span role="alert" className="w-full text-danger">{error}</span>}
       <button type="button" className="rounded-md border border-line px-3 py-1.5 hover:border-tungsten" onClick={() => void persist(null)}>Reset layout</button>
       <button type="button" className="rounded-md bg-tungsten px-3 py-1.5 font-semibold text-ink" onClick={() => setArranging(false)}>Done</button>
     </div>
   ) : (
-    <div className="flex justify-end">
-      <button type="button" className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-tungsten" onClick={() => setArranging(true)}>
-        <GripIcon className="size-3.5" /> Arrange cards
-      </button>
-    </div>
+    // A small pill like the Admin button beside it (Joey, 2026-11-15).
+    <button type="button" className="label-caps inline-flex items-center gap-1.5 border border-line bg-surface px-3 py-2 text-text transition hover:border-tungsten motion-reduce:transition-none" onClick={() => setArranging(true)}>
+      <GripIcon className="size-4 text-tungsten" />Arrange cards
+    </button>
   );
 
   const page_ = children({ columns, toolbar });
   if (!arranging) return <>{page_}</>;
   return (
-    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={onDragStart} onDragOver={onDragOver} onDragEnd={onDragEnd}
+    <DndContext sensors={sensors} collisionDetection={collisionDetection} onDragStart={onDragStart} onDragOver={onDragOver} onDragEnd={onDragEnd}
       onDragCancel={() => { setActiveId(null); setDraft(null); }} accessibility={{ announcements, screenReaderInstructions: { draggable: 'To move this card, press Space, then the arrow keys, then Space again to drop it.' } }}>
       {page_}
       <DragOverlay>{activeId ? <div className="rounded-xl border-2 border-tungsten bg-surface px-4 py-3 text-sm font-medium shadow-xl">{labelOf(activeId)} <span className="text-muted">· {colLabelOf(activeId)}</span></div> : null}</DragOverlay>

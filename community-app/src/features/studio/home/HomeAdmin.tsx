@@ -12,13 +12,14 @@ import { useSiteImages } from '@/features/media/useSiteImages';
  * layouts' Home banner, its slides and gradient, and their Indie Film Lab card picture.
  * Same controls as the classic page's Admin section (features/feed/HomePage.tsx).
  */
-export function HomeAdmin() {
+export function HomeAdmin({ actions }: { actions?: React.ReactNode }) {
   const { viewer } = useViewer();
   const refresh = useRefreshAfterPicture();
   const images = useSiteImages();
-  if (!isSuperAdmin(viewer)) return null;
+  // Everyone else gets the row's other buttons (Arrange cards) on their own.
+  if (!isSuperAdmin(viewer)) return actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null;
   return (
-    <AdminSection context="the Home page">
+    <AdminSection context="the Home page" actions={actions}>
       <p className="mb-3 text-sm text-muted">Studio’s photos change from their own “Change photo” buttons. These settings are for the Classic and Calm layouts’ Home page.</p>
       <PageAdminPanel
         ownerLabel="the Home page’s"

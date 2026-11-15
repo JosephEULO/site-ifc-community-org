@@ -123,11 +123,13 @@ export function PageAdminPanel({ ownerLabel, level = 2, banner, slides, picture,
  * An "Admin" section that opens and closes, for pages where a tab doesn't fit (Home, the Lab page,
  * each event and project card). Closed until asked for, so the page reads cleanly.
  */
-export function AdminSection({ context, children, className }: { context?: string; children: ReactNode; className?: string }) {
+/** `actions` sit on the same row, right after the Admin button (Joey, 2026-11-15: "move Arrange Cards next to Admin"). */
+export function AdminSection({ context, children, className, actions }: { context?: string; children: ReactNode; className?: string; actions?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const regionId = useId();
   return (
     <div className={className}>
+      <div className="flex flex-wrap items-center gap-2">
       <button
         type="button"
         aria-expanded={open}
@@ -138,6 +140,8 @@ export function AdminSection({ context, children, className }: { context?: strin
         <Icon name="admin" className="size-4 text-tungsten" />Admin{context && <span className="sr-only">: {context}</span>}
         <span aria-hidden className="text-muted">{open ? '−' : '+'}</span>
       </button>
+      {actions}
+      </div>
       <div id={regionId} hidden={!open} className="mt-3">
         {open && children}
       </div>

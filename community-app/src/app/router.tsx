@@ -8,6 +8,7 @@ import { LabPage } from '@/features/lab/LabPage';
 import { MembersPage } from '@/features/profiles/MembersPage';
 import { ProfilePage } from '@/features/profiles/ProfilePage';
 import { NotFound } from '@/features/misc/NotFound';
+import { RouteError } from '@/features/misc/RouteError';
 import { ModuleGate } from '@/features/misc/ModuleGate';
 import { ByLayout } from './studio/ByLayout';
 const StudioHome = lazy(() => import('@/features/studio/pages/StudioHome').then((m) => ({ default: m.StudioHome })));
@@ -61,7 +62,10 @@ export const routes: RouteObject[] = [
   {
     path: '/',
     element: <AppShell />,
-    children: [
+    // A crash anywhere shows a calm message instead of the raw error (inside the site when the page fails, full page
+    // when the shell itself does).
+    errorElement: <RouteError />,
+    children: [{ errorElement: <RouteError />, children: [
       { index: true, element: <ByLayout studio={<StudioHome />}><HomePage /></ByLayout> },
       { path: 'spaces', element: <SpacesPage /> },
       { path: 'spaces/:slug', element: <ByLayout studio={<StudioLounge />}><SpacePage /></ByLayout> },
@@ -114,7 +118,7 @@ export const routes: RouteObject[] = [
       { path: 'meetings/:id', element: <ModuleGate id="live" label="Live"><MeetingPage /></ModuleGate> },
       { path: 'unsubscribe', element: <UnsubscribePage /> },
       { path: '*', element: <NotFound /> },
-    ],
+    ] }],
   },
 ];
 
