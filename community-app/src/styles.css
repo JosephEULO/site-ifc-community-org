@@ -162,6 +162,40 @@ body {
   display: none;
 }
 
+/*
+ * Studio layout (layout module): Joey's own mockups, 2026-11-15. Charcoal grounds, brighter gold, rounder cards,
+ * sentence-case labels. Switched on by data-layout="studio" on <html>. Unlayered, like the calm rules above.
+ */
+[data-layout='studio'] {
+  --radius-card: 12px;
+}
+[data-layout='studio'][data-theme='dark'], [data-layout='studio']:not([data-theme]) {
+  --color-ink: #0d0d0f;
+  --color-surface: #161618;
+  --color-surface-2: #202023;
+  --color-line: #2b2b30;
+  --color-text: #f3f1ec;
+  --color-muted: #aeadb2;
+  --color-tungsten: #e0ae45;
+  --color-tungsten-soft: #2e2512;
+}
+[data-layout='studio'] .label-caps {
+  text-transform: none;
+  letter-spacing: 0.005em;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+[data-layout='studio'] .studio-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-weight: 600;
+  font-size: 0.78rem;
+  color: var(--color-tungsten);
+}
+[data-layout='studio'] button.label-caps, [data-layout='studio'] a.label-caps {
+  border-radius: 0.5rem;
+}
+
 @utility letterbox {
   aspect-ratio: 2.39 / 1;
 }

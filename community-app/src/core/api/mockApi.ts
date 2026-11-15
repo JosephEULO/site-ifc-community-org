@@ -1441,6 +1441,28 @@ export function setHomeImage(claimed: Viewer, slot: HomeImageSlot, picture: Pict
 }
 
 /** Change only how strong the gradient over a site banner is. */
+/**
+ * Studio layout photos (Joey's mockups): a Super Admin can replace any of the site's own photos. Saved like the
+ * Home banner, under "studio:<id>"; an override without a picture means "back to the mockup photo".
+ */
+export function getStudioPhotoOverride(id: string): MockStill | undefined {
+  const o = adminStore.homeImage(`studio:${id}`);
+  return o?.src ? o : undefined;
+}
+
+export function setStudioPhoto(claimed: Viewer, id: string, label: string, picture: PictureChoice | null): Promise<WriteResult<MockStill>> {
+  const admin = requireAdmin(claimed);
+  if (!admin) return delay({ ok: false, errors: ['Only the community super-admin can change these pictures.'] });
+  if (!/^[a-z0-9-]{1,40}$/.test(id)) return delay({ ok: false, errors: ['That picture can’t be changed.'] });
+  const problem = checkPicture(picture);
+  if (problem) return delay({ ok: false, errors: [problem] });
+  const base: MockStill = { from: '#2a2416', to: '#0b0b0d', alt: label };
+  const next = applyPicture(base, picture ? { ...picture, shade: undefined } : null);
+  adminStore.setHomeImage(`studio:${id}`, next);
+  adminStore.log({ actorId: admin.actorId, area: 'site', summary: `${picture ? 'Changed' : 'Reset'} ${label}` });
+  return delay({ ok: true, value: next });
+}
+
 export function setHomeImageShade(claimed: Viewer, slot: HomeImageSlot, shade: number): Promise<WriteResult<MockStill>> {
   const admin = requireAdmin(claimed);
   if (!admin) return delay({ ok: false, errors: ['Only the community super-admin can change these pictures.'] });

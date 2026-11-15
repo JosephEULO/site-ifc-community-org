@@ -12,6 +12,8 @@ import { AccountSwitcher } from './AccountSwitcher';
 import { ThemeController, useTheme } from '@/core/settings/useTheme';
 import { LayoutController, useLayout } from '@/core/layout';
 import { CalmNav } from './CalmNav';
+import { StudioNav } from './studio/StudioSidebar';
+import { StudioTopBar } from './studio/StudioTopBar';
 import { ChatDock } from '@/features/support/ChatDock';
 import { OnlinePresence } from '@/features/community/OnlinePresence';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
@@ -118,7 +120,9 @@ export function AppShell() {
   const location = useLocation();
   const activeId = activeModuleId(location.pathname, modules);
   const [moreOpen, setMoreOpen] = useState(false);
-  const calm = useLayout() === 'calm';
+  const layout = useLayout();
+  const calm = layout === 'calm';
+  const studio = layout === 'studio';
 
   const firstPage = useRef(true);
   useEffect(() => {
@@ -137,9 +141,14 @@ export function AppShell() {
         Skip to content
       </a>
       {BACKEND === 'mock' && <DemoBanner />}
-      <div className="mx-auto flex max-w-[1400px]">
+      <div className={clsx('mx-auto flex', studio ? 'max-w-[1600px]' : 'max-w-[1400px]')}>
         {/* Desktop sidebar */}
-        {calm ? (
+        {studio ? (
+          <aside aria-label="Site navigation" className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 overflow-y-auto overscroll-contain border-r border-line bg-[#0b0b0c] px-4 pb-6 pt-5 lg:flex">
+            <div className="px-1"><Wordmark /></div>
+            <StudioNav modules={modules} activeId={activeId} />
+          </aside>
+        ) : calm ? (
           <aside aria-label="Site navigation" className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-7 overflow-y-auto overscroll-contain border-r border-line/60 bg-ink px-3 py-6 lg:flex">
             <div className="px-3"><Wordmark small /></div>
             <CalmNav modules={modules} activeId={activeId} />
@@ -157,6 +166,7 @@ export function AppShell() {
         )}
 
         <div className="min-w-0 flex-1">
+          {studio ? <StudioTopBar logo={<Wordmark size="header" />} /> : (
           <header className={clsx('sticky top-0 z-40 flex items-center justify-between gap-4 bg-ink/85 px-4 backdrop-blur-md sm:px-6', calm ? 'border-b border-line/60 py-2' : 'border-b border-line py-3')}>
             <div className="lg:hidden"><Wordmark size="header" /></div>
             <div className="hidden lg:block" />
@@ -171,8 +181,9 @@ export function AppShell() {
               {BACKEND === 'mock' ? <AccountSwitcher /> : <AccountMenu />}
             </div>
           </header>
+          )}
 
-          <main id="main" tabIndex={-1} className={clsx('px-4 pb-28 outline-none sm:px-6 lg:pb-16', calm ? 'mx-auto max-w-[1080px] pt-10 lg:px-12' : 'pt-8 lg:px-10')}>
+          <main id="main" tabIndex={-1} className={clsx('px-4 pb-28 outline-none sm:px-6 lg:pb-16', studio ? 'pt-4 lg:px-5' : calm ? 'mx-auto max-w-[1080px] pt-10 lg:px-12' : 'pt-8 lg:px-10')}>
             <m.div
               key={location.pathname}
               initial={{ opacity: 0 }}
@@ -206,7 +217,11 @@ export function AppShell() {
                 <div aria-hidden className="mx-auto mb-2 h-1 w-10 shrink-0 rounded-full bg-line" />
                 <Dialog.Title className="mb-1 shrink-0 px-3 font-display text-xl">More</Dialog.Title>
                 <Dialog.Description className="sr-only">Other sections of the community</Dialog.Description>
-                {calm ? (
+                {studio ? (
+                  <div className="-mx-1 min-h-0 overflow-y-auto overscroll-contain px-1 pb-2">
+                    <StudioNav modules={overflow} activeId={activeId} label="More sections" onNavigate={() => setMoreOpen(false)} />
+                  </div>
+                ) : calm ? (
                   <div className="-mx-1 min-h-0 overflow-y-auto overscroll-contain px-1 pb-2">
                     <CalmNav modules={overflow} activeId={activeId} label="More sections" collapsible={false} onNavigate={() => setMoreOpen(false)} />
                   </div>

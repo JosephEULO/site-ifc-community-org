@@ -1,21 +1,23 @@
 /**
- * The layout module (Joey, 2026-11-15: the site felt "cluttered" and "busy"). Two layouts share every page and
- * feature; only how much is on screen at once changes:
- *   calm    - grouped side menu, quieter labels, fewer frames and lines, a lighter Home page. The default.
+ * The layout module (Joey, 2026-11-15: the site felt "cluttered" and "busy"). Three layouts share every page and
+ * feature; only how they look and how much is on screen at once changes:
+ *   studio  - Joey's own mockups: charcoal and gold, photo headers, a top bar with search, messages and the
+ *             user menu. The default.
+ *   calm    - grouped side menu, quieter labels, fewer frames and lines, a lighter Home page.
  *   classic - the earlier look: every menu item listed, uppercase labels, framed cards, the big Home banner.
  * Each person's choice is kept in this browser (Settings > Appearance). The site-wide default can be changed at
- * build time with VITE_DEFAULT_LAYOUT=classic, so the old look comes back without a code change.
+ * build time with VITE_DEFAULT_LAYOUT=calm or =classic, so another look comes back without a code change.
  */
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 
-export type LayoutChoice = 'calm' | 'classic';
-export const LAYOUTS: readonly LayoutChoice[] = ['calm', 'classic'];
+export type LayoutChoice = 'studio' | 'calm' | 'classic';
+export const LAYOUTS: readonly LayoutChoice[] = ['studio', 'calm', 'classic'];
 
 export function defaultLayout(): LayoutChoice {
   const fromBuild = (import.meta.env?.VITE_DEFAULT_LAYOUT as string | undefined)?.trim();
-  return fromBuild === 'classic' ? 'classic' : 'calm';
+  return fromBuild === 'classic' || fromBuild === 'calm' ? fromBuild : 'studio';
 }
 
 const safeStorage: StateStorage = {

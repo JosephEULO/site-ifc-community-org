@@ -9,6 +9,12 @@ import { MembersPage } from '@/features/profiles/MembersPage';
 import { ProfilePage } from '@/features/profiles/ProfilePage';
 import { NotFound } from '@/features/misc/NotFound';
 import { ModuleGate } from '@/features/misc/ModuleGate';
+import { ByLayout } from './studio/ByLayout';
+const StudioHome = lazy(() => import('@/features/studio/pages/StudioHome').then((m) => ({ default: m.StudioHome })));
+const StudioLounge = lazy(() => import('@/features/studio/pages/StudioLounge').then((m) => ({ default: m.StudioLounge })));
+const StudioDiscover = lazy(() => import('@/features/studio/pages/StudioDiscover').then((m) => ({ default: m.StudioDiscover })));
+const StudioProfile = lazy(() => import('@/features/studio/pages/StudioProfile').then((m) => ({ default: m.StudioProfile })));
+const StudioEvents = lazy(() => import('@/features/studio/pages/StudioEvents').then((m) => ({ default: m.StudioEvents })));
 
 // Screens most visitors don't open on arrival load on demand, so the first page arrives faster.
 const SearchPage = lazy(() => import('@/features/community/SearchPage').then((m) => ({ default: m.SearchPage })));
@@ -56,13 +62,13 @@ export const routes: RouteObject[] = [
     path: '/',
     element: <AppShell />,
     children: [
-      { index: true, element: <HomePage /> },
+      { index: true, element: <ByLayout studio={<StudioHome />}><HomePage /></ByLayout> },
       { path: 'spaces', element: <SpacesPage /> },
-      { path: 'spaces/:slug', element: <SpacePage /> },
+      { path: 'spaces/:slug', element: <ByLayout studio={<StudioLounge />}><SpacePage /></ByLayout> },
       { path: 'lab', element: <LabPage /> },
       { path: 'lab/apply', element: <ApplyPage /> },
       { path: 'members', element: <ModuleGate id="members" label="The member directory"><MembersPage /></ModuleGate> },
-      { path: 'members/:handle', element: <ProfilePage /> },
+      { path: 'members/:handle', element: <ByLayout studio={<StudioProfile />}><ProfilePage /></ByLayout> },
       { path: 'guides/:handle', element: <GuideProfilePage /> },
       { path: 'me/edit', element: <ProfileEditorPage /> },
       { path: 'members/:handle/edit', element: <ProfileEditorPage /> },
@@ -72,7 +78,7 @@ export const routes: RouteObject[] = [
       { path: 'reset-password', element: <ResetPasswordPage /> },
       { path: 'auth/callback', element: <AuthCallbackPage /> },
       { path: 'welcome', element: <OnboardingPage /> },
-      { path: 'events', element: <ModuleGate id="events" label="Events"><EventsPage /></ModuleGate> },
+      { path: 'events', element: <ModuleGate id="events" label="Events"><ByLayout studio={<StudioEvents />}><EventsPage /></ByLayout></ModuleGate> },
       { path: 'events/:id', element: <ModuleGate id="events" label="Events"><EventPage /></ModuleGate> },
       { path: 'projects', element: <ModuleGate id="projects" label="Projects"><ProjectsPage kind="Project" /></ModuleGate> },
       { path: 'projects/:id', element: <ModuleGate id="projects" label="Projects"><ProjectPage kind="Project" /></ModuleGate> },
@@ -88,7 +94,7 @@ export const routes: RouteObject[] = [
       { path: 'rough-cuts/:id', element: <ModuleGate id="rough_cuts" label="Rough Cuts"><FilmPage kind="rough_cut" /></ModuleGate> },
       { path: 'talent', element: <ModuleGate id="talent" label="Actors & Crew"><ActorsCrewPage /></ModuleGate> },
       { path: 'resources', element: <ModuleGate id="resources" label="the resource library"><ResourcesPage /></ModuleGate> },
-      { path: 'discover', element: <ModuleGate id="discovery" label="Discover"><DiscoverPage /></ModuleGate> },
+      { path: 'discover', element: <ModuleGate id="discovery" label="Discover"><ByLayout studio={<StudioDiscover />}><DiscoverPage /></ByLayout></ModuleGate> },
       { path: 'search', element: <SearchPage /> },
       { path: 'saved', element: <SavedPage /> },
       { path: 'messages', element: <ModuleGate id="messages" label="Messages"><MessagesPage /></ModuleGate> },

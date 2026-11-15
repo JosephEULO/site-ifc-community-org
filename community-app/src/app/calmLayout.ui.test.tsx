@@ -24,8 +24,8 @@ describe('calm layout (Joey, 2026-11-15: "cluttered", "busy")', () => {
     useLayoutStore.setState({ choice: 'calm', openGroups: {} });
   });
 
-  it('is the default layout', () => {
-    expect(defaultLayout()).toBe('calm');
+  it('studio is the default layout, calm and classic stay available', () => {
+    expect(defaultLayout()).toBe('studio');
   });
 
   it('every page in the menu has a group, so the calm menu never hides one', () => {

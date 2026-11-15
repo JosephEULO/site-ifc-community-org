@@ -21,6 +21,7 @@ const THEMES: { id: ThemeChoice; label: string; hint: string; icon: 'moon' | 'su
 ];
 
 const LAYOUT_OPTIONS: { id: LayoutChoice; label: string; hint: string }[] = [
+  { id: 'studio', label: 'Studio', hint: 'Charcoal and gold, photo headers, the new top bar' },
   { id: 'calm', label: 'Calm', hint: 'Grouped menu, fewer lines, a lighter Home page' },
   { id: 'classic', label: 'Classic', hint: 'Every menu item listed, framed cards, the big Home banner' },
 ];
@@ -32,7 +33,7 @@ function LayoutPicker() {
   return (
     <fieldset className="mt-6">
       <legend className="mb-3 text-sm font-medium">Layout</legend>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-3">
         {LAYOUT_OPTIONS.map((o) => {
           const on = layout === o.id;
           return (
