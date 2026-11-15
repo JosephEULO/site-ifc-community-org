@@ -6,7 +6,7 @@ move (and move back) on its own. Plan: `/mnt/project-files/ifc-phase2/cloudflare
 | Module | Switch (Cloudflare Pages settings) | Supabase side | Cloudflare side |
 |---|---|---|---|
 | Media: images and files | `VITE_MEDIA_BACKEND=supabase\|r2`, `VITE_MEDIA_URL` | Storage + `optimise-image` | `cloudflare/media` Worker + R2 |
-| Server functions | (next) | Edge Functions | Workers |
+| Server functions | `VITE_FUNCTIONS_BACKEND=supabase\|cloudflare`, `VITE_FUNCTIONS_URL`, optional `VITE_FUNCTIONS_ON_CLOUDFLARE` | Edge Functions | `cloudflare/functions` Worker |
 | Live presence | (later) | Realtime | Durable Object |
 | Database, sign-in | (later) | Postgres, Auth | to be decided |
 
@@ -24,3 +24,17 @@ move (and move back) on its own. Plan: `/mnt/project-files/ifc-phase2/cloudflare
 To switch staging to R2: deploy the Worker, run the `can_read_media` migration on ifc-staging, then set
 `VITE_MEDIA_BACKEND=r2` and `VITE_MEDIA_URL=https://ifc-media-staging.<account>.workers.dev` in the ifc-staging
 Pages project and redeploy. To switch back, set `VITE_MEDIA_BACKEND=supabase`.
+
+## Server functions (`cloudflare/functions`)
+
+- One Worker holds all the Edge Functions except `optimise-image`. It's made from `supabase/functions` by
+  `scripts/generate.mjs` (Deno imports become package imports, `Deno.serve` becomes a registration), so there is
+  only ever one copy of each function. Same code, same database, same keys: only where it runs changes.
+- App side: `src/core/api/functionsRouter.ts`. It changes the address of `supabase.functions.invoke` calls, so no
+  call site changes. `VITE_FUNCTIONS_ON_CLOUDFLARE=guide-chat,tmdb-credits` moves just those.
+- Not moved by the switch: `stripe-webhook` (Stripe calls it; its address in Stripe would change) and the daily
+  upkeep schedule (not scheduled anywhere yet). Both run on the Worker too, whenever Joey points them there.
+- Needs the Supabase service role key as a Worker secret, copied from the GitHub secrets
+  `SUPABASE_SERVICE_ROLE_KEY_STAGING` / `_DEV` by `.github/workflows/cloudflare-functions.yml`.
+- On the free Workers plan each request gets 10 ms of CPU. The functions mostly wait on the network (database, Claude,
+  Stripe), which doesn't count, but if one hits the limit it moves back with the list switch.

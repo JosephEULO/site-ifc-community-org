@@ -1,0 +1,67 @@
+# Deploys the functions Worker (community-app/cloudflare/functions) to Joey's Cloudflare account:
+# ifc-functions-staging (ifc-staging database) and ifc-functions-dev (ifc-dev). The Worker is made from the
+# Supabase Edge Functions, so it redeploys whenever they change on the staging branch, or by hand.
+#
+# Repository secrets Joey adds himself (Settings > Secrets and variables > Actions):
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID   (already used by the media Worker)
+#   SUPABASE_SERVICE_ROLE_KEY_STAGING             ifc-staging > Project Settings > API Keys > service_role
+#   SUPABASE_SERVICE_ROLE_KEY_DEV                 the same for ifc-dev
+# An environment whose service role key isn't saved yet is skipped.
+name: cloudflare-functions
+
+on:
+  push:
+    branches: ['feature/rough-cuts-insight']
+    paths:
+      - 'community-app/cloudflare/functions/**'
+      - 'community-app/supabase/functions/**'
+      - '.github/workflows/cloudflare-functions.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: cloudflare-functions
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: community-app
+
+jobs:
+  deploy:
+    name: Test and deploy the functions Worker
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      KEY_STAGING: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY_STAGING }}
+      KEY_DEV: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY_DEV }}
+      WRANGLER: pnpm dlx wrangler@4.45.0
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 10.28.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: community-app/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc -p cloudflare/functions/tsconfig.json
+      - run: pnpm exec vitest run --project cloudflare
+
+      - name: Deploy ifc-functions-staging and ifc-functions-dev
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        working-directory: community-app/cloudflare/functions
+        run: |
+          set -euo pipefail
+          node scripts/generate.mjs
+          for target in staging dev; do
+            if [ "$target" = staging ]; then flag=""; key="$KEY_STAGING"; else flag="--env dev"; key="$KEY_DEV"; fi
+            if [ -z "$key" ]; then
+              echo "::notice::The service role key for $target isn't saved yet, so ifc-functions-$target wasn't deployed."
+              continue
+            fi
+            $WRANGLER deploy $flag
+            printf '%s' "$key" | $WRANGLER secret put SUPABASE_SERVICE_ROLE_KEY $flag
+          done

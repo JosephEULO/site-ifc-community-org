@@ -9,7 +9,7 @@
     "build": "tsc -p tsconfig.json && vite build",
     "build:preview": "tsc -p tsconfig.json && vite build --mode preview",
     "preview": "vite preview",
-    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json && tsc -p cloudflare/media/tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json && tsc -p cloudflare/media/tsconfig.json && tsc -p cloudflare/functions/tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:db": "vitest run --config vitest.db.config.ts",
@@ -39,6 +39,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "1.3.0",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",

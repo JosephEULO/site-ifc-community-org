@@ -1,0 +1,25 @@
+// The functions Worker: the app's server functions on Cloudflare (see ../README.md). One Worker per environment.
+// Its entry is made from supabase/functions by scripts/generate.mjs (run it before wrangler).
+// Deployed by .github/workflows/cloudflare-functions.yml. Only public settings live here; the Supabase service role
+// key is a Worker secret copied from Joey's GitHub secrets.
+{
+  "name": "ifc-functions-staging",
+  "main": ".generated/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "SUPABASE_URL": "https://puajnxvcjwaptzwfbabx.supabase.co",
+    "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB1YWpueHZjandhcHR6d2ZiYWJ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ0NjE2ODgsImV4cCI6MjExMDAzNzY4OH0.uM0L7N8XuHA25ioWv6SC6Sh-RsnilDulEhjNt_QgoxQ",
+    "APP_ORIGIN": "https://ifc-staging.pages.dev,http://localhost:5173"
+  },
+  "env": {
+    "dev": {
+      "name": "ifc-functions-dev",
+      "vars": {
+        "SUPABASE_URL": "https://ldkxsnszhotbrpmqwtvt.supabase.co",
+        "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxka3hzbnN6aG90YnJwbXF3dHZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ0NTgyNDAsImV4cCI6MjExMDAzNDI0MH0.VVS-c-g0GWe2aHxJwMHcY_0bj7FAmRhCfBKQrOe6NO8",
+        "APP_ORIGIN": "http://localhost:5173"
+      }
+    }
+  }
+}
