@@ -81,12 +81,12 @@ function NavItem({ module, active, compact = false, dense = false, onNavigate }:
       onClick={onNavigate}
       aria-current={active ? 'page' : undefined}
       className={clsx(
-        compact ? clsx('group relative', TAB_CLASS) : clsx('group relative flex items-center gap-3 px-3 text-[12px] font-medium uppercase tracking-[0.14em] transition duration-200', dense ? 'min-h-10 py-2' : 'py-3'),
+        compact ? clsx('group relative', TAB_CLASS) : clsx('group relative flex items-center gap-3 px-3 text-[12px] font-medium uppercase tracking-[0.14em] transition duration-200', dense ? 'min-h-10 py-2' : 'py-1.5'),
         active ? 'bg-surface text-text' : 'text-muted hover:text-tungsten',
       )}
     >
       {active && !compact && (
-        <m.span layoutId={dense ? undefined : 'nav-active'} className={clsx('absolute left-0 w-0.5 bg-tungsten', dense ? 'inset-y-1.5' : 'inset-y-2')} />
+        <m.span layoutId={dense ? undefined : 'nav-active'} className={clsx('absolute left-0 w-0.5 bg-tungsten', 'inset-y-1.5')} />
       )}
       <Icon name={module.icon} className={clsx('size-5', active && 'text-tungsten')} />
       <span>{compact ? module.shortLabel ?? module.label : module.label}</span>
@@ -137,7 +137,7 @@ export function AppShell() {
         {/* Desktop sidebar */}
         <aside aria-label="Site navigation" className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 border-r border-line bg-ink px-4 py-6 lg:flex">
           <Wordmark />
-          <nav aria-label="Main" className="flex flex-col gap-1">
+          <nav aria-label="Main" className="flex flex-col gap-0.5">
             {modules.map((m) => <NavItem key={m.id} module={m} active={m.id === activeId} />)}
           </nav>
           <p className="mt-auto px-3 text-xs leading-relaxed text-muted">
