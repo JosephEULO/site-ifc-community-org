@@ -390,7 +390,9 @@ describe('Live', () => {
     expect(res).toBeTruthy();
     await db.asOwner();
     expect(await db.one('select space_id, category_id from public.resources where id = $1', [res])).toEqual({ space_id: space, category_id: 'live-replays' });
-    expect(await db.one('select link_url from public.resource_versions where resource_id = $1', [res])).toEqual({ link_url: 'https://vimeo.com/123456789' });
+    // The library entry opens the session's page (the replay with its chat and questions); Vimeo keeps the recording.
+    expect(await db.one('select link_url from public.resource_versions where resource_id = $1', [res])).toEqual({ link_url: `${SITE}/live/${s}` });
+    expect(await db.one('select replay_url from public.live_session_links where session_id = $1', [s])).toEqual({ replay_url: 'https://vimeo.com/123456789' });
     await db.as(member.id);
     expect(await db.fails("select public.post_live_message($1, 'chat', 'late')", [s])).toMatch(/has ended/);
   }));

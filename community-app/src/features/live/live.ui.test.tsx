@@ -24,6 +24,23 @@ beforeEach(() => { resetDemoLive(); resetDemoGuide(); });
 const W = { timeout: 5000 };
 
 describe('Live', () => {
+  it('an ended Live is saved in the library with its replay, chat and questions (Joey, 2026-11-15)', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    renderAt('/live/live-lounge', 'lab');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Friday Q&A: budgets and permits' }, W)).toBeInTheDocument();
+    await act(async () => { await endSession(buildViewer('m-sam'), 'live-lounge'); });
+    expect(await screen.findByText(/saved in the/, undefined, W)).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'Resource Library' }));
+    const watch = await screen.findByRole('link', { name: /Watch replay: Replay: Friday Q&A: budgets and permits/ }, W);
+    await user.click(watch);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Friday Q&A: budgets and permits' }, W)).toBeInTheDocument();
+    // The chat and questions stay, read-only.
+    expect(await screen.findByText('Hi from Brooklyn!', undefined, W)).toBeInTheDocument();
+    expect(screen.queryByLabelText('Message the chat')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Questions' }));
+    expect(await screen.findByText(/Do I need a permit/, undefined, W)).toBeInTheDocument();
+  });
+
   it('the Live now card lists the other live sessions behind a small “more live” chip (Joey, 2026-11-15)', { timeout: 20000 }, async () => {
     const user = userEvent.setup();
     renderAt('/', 'lab');

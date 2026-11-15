@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { addResource, addResourceVersion, COMMUNITY_IS_DEMO, removeResource, RESOURCE_CATEGORIES, resourceDownload, setResourceImage, updateResource, type Resource, type ResourceVersion } from '@/core/community';
+import { addResource, addResourceVersion, COMMUNITY_IS_DEMO, liveSessionIdFromLink, removeResource, RESOURCE_CATEGORIES, resourceDownload, setResourceImage, updateResource, type Resource, type ResourceVersion } from '@/core/community';
 import type { MockStill } from '@/core/types';
 import { PictureEditButton } from '../media/PictureEditor';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
@@ -17,6 +17,9 @@ const size = (b: number | null) => (b == null ? '' : b > 1_000_000 ? `${(b / 1_0
 function OpenButton({ resource, version }: { resource: Resource; version: ResourceVersion }) {
   const { viewer } = useViewer();
   const [note, setNote] = useState<string | null>(null);
+  // A Live replay opens its session's page here on the site: the replay, the chat and the questions (Joey, 2026-11-15).
+  const liveId = resource.categoryId === 'live-replays' ? liveSessionIdFromLink(version.linkUrl) : null;
+  if (liveId) return <ButtonLink to={`/live/${liveId}`} variant="secondary" className="px-3 py-1.5">Watch replay<span className="sr-only">: {resource.title}</span></ButtonLink>;
   const open = async () => {
     const url = await resourceDownload(viewer, resource.id, version);
     if (url) window.open(url, '_blank', 'noopener,noreferrer');

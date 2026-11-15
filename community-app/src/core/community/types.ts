@@ -125,7 +125,14 @@ export const RESOURCE_CATEGORIES: ResourceCategory[] = [
   { id: 'agreements', label: 'Agreements and contracts' }, { id: 'releases', label: 'Releases and permissions' },
   { id: 'call-sheets', label: 'Call sheets and schedules' }, { id: 'budgets', label: 'Budgets' },
   { id: 'guides', label: 'Guides and checklists' }, { id: 'templates', label: 'Templates' },
+  // Filled automatically: every Live that ends (Joey, 2026-11-15).
+  { id: 'live-replays', label: 'Live replays' },
 ];
+/** A Live replay entry points at the session's own page; this reads the session back out of its link. */
+export function liveSessionIdFromLink(url: string | null | undefined): string | null {
+  const m = url ? /^https:\/\/[^/]+\/live\/([A-Za-z0-9-]{1,80})\/?$/.exec(url) : null;
+  return m ? m[1]! : null;
+}
 
 // Discussions ----------------------------------------------------------------------------------------------
 

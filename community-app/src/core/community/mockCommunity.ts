@@ -44,7 +44,7 @@ const card = (m: Member) => ({ id: m.id, handle: m.handle, displayName: m.displa
 interface StoredRsvp { memberId: string; status: RsvpStatus; at: string }
 interface StoredPoll { options: string[]; closesAt: string | null; votes: Record<string, number> }
 interface StoredContact { id: string; fromId: string; toId: string; project: string; message: string; createdAt: string; readAt: string | null }
-interface StoredResource extends Omit<Resource, 'versions' | 'canOpen'> { versions: Resource['versions']; trashed?: boolean }
+interface StoredResource extends Omit<Resource, 'versions' | 'canOpen'> { versions: Resource['versions']; trashed?: boolean; spaceId?: string }
 interface StoredExtra { kind: PostKind; title?: string; categoryId?: string | null }
 
 interface State {
@@ -86,6 +86,7 @@ function sample(): State {
       { id: 'r-sweat-equity', title: 'Sweat Equity Agreement', description: 'Joseph A. Eulo’s template for crews working for a share of a film instead of a day rate.', categoryId: 'agreements', minTier: null, currentVersion: 1, updatedAt: now(), versions: [{ version: 1, fileName: 'Sweat Equity Agreement.pdf', linkUrl: null, filePath: 'agreements/sweat-equity-agreement.pdf', sizeBytes: 182_000, note: 'First version', createdAt: now() }] },
       { id: 'r-actors-rights', title: 'Actor’s Bill of Rights Agreement', description: 'What actors can expect on an Indie Film Collective set, for producers and cast to sign together.', categoryId: 'agreements', minTier: null, currentVersion: 1, updatedAt: now(), versions: [{ version: 1, fileName: 'Actors Bill of Rights.pdf', linkUrl: null, filePath: 'agreements/actors-bill-of-rights.pdf', sizeBytes: 140_000, note: 'First version', createdAt: now() }] },
       { id: 'r-call-sheet', title: 'One-day call sheet', description: 'A simple call sheet for a small crew.', categoryId: 'call-sheets', minTier: null, currentVersion: 1, updatedAt: now(), versions: [{ version: 1, fileName: 'Call sheet.xlsx', linkUrl: null, filePath: 'call-sheets/call-sheet.xlsx', sizeBytes: 48_000, note: '', createdAt: now() }] },
+      { ...liveReplayResource('r-live-demo', 'Replay: Lighting on a budget', 'How to light a night exterior with two LED panels.\n\nLive on Nov 14, 2026, 46 min. 3 chat messages and 2 questions, kept with the replay.', 'live-ended-demo', 'space-collective'), updatedAt: new Date(Date.now() - 26 * 3_600_000).toISOString() },
       { id: 'r-location-release', title: 'Location release', description: 'Permission to film at a home or business.', categoryId: 'releases', minTier: null, currentVersion: 1, updatedAt: now(), versions: [{ version: 1, fileName: 'Location release.docx', linkUrl: null, filePath: 'releases/location-release.docx', sizeBytes: 36_000, note: '', createdAt: now() }] },
     ],
     discovery: DEFAULT_DISCOVERY.map((s) => ({ ...s })),
@@ -95,7 +96,13 @@ function sample(): State {
 function load(): State {
   try {
     const raw = window.localStorage.getItem(KEY);
-    if (raw) return { ...sample(), ...(JSON.parse(raw) as Partial<State>) };
+    if (raw) {
+      const saved = JSON.parse(raw) as Partial<State>;
+      const base = sample();
+      // Saved libraries from before the sample Live replay get it added once.
+      const resources = saved.resources ? [...saved.resources, ...base.resources.filter((r) => r.id === 'r-live-demo' && !saved.resources!.some((x) => x.id === r.id))] : base.resources;
+      return { ...base, ...saved, resources };
+    }
   } catch { /* fall through */ }
   return sample();
 }
@@ -471,10 +478,30 @@ function canOpenResources(viewer: Viewer, minTier: Resource['minTier']): boolean
   return tierRank(tier) >= tierRank('storyteller') && (!minTier || tierRank(tier) >= tierRank(minTier));
 }
 
+/** Where a Live replay's library entry points: the session's own page, with its replay, chat and questions. */
+export function liveReplayLink(sessionId: string): string { return `https://community.theindiefilmcollective.org/live/${sessionId}`; }
+function liveReplayResource(id: string, title: string, description: string, sessionId: string, spaceId: string): StoredResource {
+  return {
+    id, title: title.slice(0, 120), description: description.slice(0, 1000), categoryId: 'live-replays', minTier: null, currentVersion: 1, updatedAt: now(), spaceId,
+    versions: [{ version: 1, fileName: title.slice(0, 120), linkUrl: liveReplayLink(sessionId), filePath: null, sizeBytes: null, note: 'Live replay with its chat and questions', createdAt: now() }],
+  };
+}
+/** Every Live that ends goes into the library (Joey, 2026-11-15), as private.save_live_to_library() does. */
+export function saveLiveReplay(input: { sessionId: string; title: string; description: string; spaceId: string }): string {
+  const id = `res-live-${input.sessionId}`;
+  if (!state.resources.some((r) => r.id === id)) set({ resources: [...state.resources, liveReplayResource(id, `Replay: ${input.title}`, input.description, input.sessionId, input.spaceId)] });
+  return id;
+}
+const canSeeResourceSpace = (viewer: Viewer, spaceId?: string) => {
+  if (!spaceId) return true;
+  const space = spaceStore.byId(spaceId);
+  return Boolean(space) && (space!.visibility === 'public' || space!.visibility === 'members' || isSuperAdmin(viewer) || viewer.spaceIds.includes(spaceId));
+};
+
 export function listResources(claimed: Viewer): Promise<Resource[] | null> {
   const viewer = trusted(claimed);
   if (!viewer.member) return delay(null);
-  return delay(state.resources.filter((r) => !r.trashed).map((r) => {
+  return delay(state.resources.filter((r) => !r.trashed && canSeeResourceSpace(viewer, r.spaceId)).map((r) => {
     const canOpen = canOpenResources(viewer, r.minTier);
     return { ...r, canOpen, versions: canOpen ? [...r.versions].sort((a, b) => b.version - a.version) : [] };
   }).sort((a, b) => a.title.localeCompare(b.title)));

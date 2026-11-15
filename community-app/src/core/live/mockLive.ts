@@ -22,6 +22,7 @@ import { accessFor } from '../membership/moduleAccess';
 import { settingsFor, useSettingsStore } from '../settings/settingsStore';
 import { liveEmbedFromUrl } from '../richtext/embeds';
 import { useLiveStatus } from './status';
+import { saveLiveReplay } from '../community/mockCommunity';
 import type { WriteResult } from '../profile/schema';
 import type { Space, Viewer } from '../types';
 import type { MemberCard } from '../collab/types';
@@ -66,10 +67,19 @@ function sample(): State {
       link: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', replayUrl: null, resourceId: null },
     { id: 'live-crew-call', spaceId: 'space-crew', hostId: 'm-amara', kind: 'join', provider: 'meet', title: 'Crew Call office hours',
       description: 'Drop in with crew questions: rates, call sheets and kit.', status: 'live', startedAt: ago(11 * MIN), endedAt: null,
-      link: 'https://meet.google.com/abc-defg-hij', replayUrl: null, resourceId: null }],
+      link: 'https://meet.google.com/abc-defg-hij', replayUrl: null, resourceId: null },
+    // Ended yesterday: its replay, chat and questions are in the library (Joey, 2026-11-15).
+    { id: 'live-ended-demo', spaceId: LOUNGE_SPACE_ID, hostId: 'm-maya', kind: 'embed', provider: 'youtube', title: 'Lighting on a budget',
+      description: 'How to light a night exterior with two LED panels.', status: 'ended', startedAt: ago(26 * 60 * MIN), endedAt: ago((26 * 60 - 46) * MIN),
+      link: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', replayUrl: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', resourceId: 'r-live-demo' }],
     messages: [
       { id: 'lm-1', sessionId: 'live-lounge', authorId: 'm-amara', kind: 'chat', body: 'Hi from Brooklyn!', createdAt: ago(15 * MIN) },
       { id: 'lm-2', sessionId: 'live-lounge', authorId: 'm-theo', kind: 'question', body: 'Do I need a permit for a two-person street shoot?', createdAt: ago(9 * MIN) },
+      { id: 'lm-e1', sessionId: 'live-ended-demo', authorId: 'm-sam', kind: 'chat', body: 'Watching from the shop in Jersey City.', createdAt: ago((26 * 60 - 3) * MIN) },
+      { id: 'lm-e2', sessionId: 'live-ended-demo', authorId: 'm-amara', kind: 'question', body: 'Daylight or tungsten balance for the street lamps?', createdAt: ago((26 * 60 - 12) * MIN), answered: true },
+      { id: 'lm-e3', sessionId: 'live-ended-demo', authorId: 'm-theo', kind: 'chat', body: 'The bounce card trick is great.', createdAt: ago((26 * 60 - 20) * MIN) },
+      { id: 'lm-e4', sessionId: 'live-ended-demo', authorId: 'm-sam', kind: 'question', body: 'What battery do you run the panels on?', createdAt: ago((26 * 60 - 31) * MIN) },
+      { id: 'lm-e5', sessionId: 'live-ended-demo', authorId: 'm-amara', kind: 'chat', body: 'Thanks Maya!', createdAt: ago((26 * 60 - 45) * MIN) },
     ],
     settings: DEFAULT_LIVE_SETTINGS,
     cameraMinutes: 0,
@@ -80,7 +90,16 @@ function sample(): State {
 function load(): State {
   try {
     const raw = window.localStorage.getItem(KEY);
-    if (raw) { const saved = JSON.parse(raw) as Partial<State>; return { ...sample(), ...saved, settings: { ...DEFAULT_LIVE_SETTINGS, ...saved.settings } }; }
+    if (raw) {
+      const saved = JSON.parse(raw) as Partial<State>;
+      const base = sample();
+      // The sample ended session (with its chat and questions) is added once to demos saved before it existed.
+      const missing = saved.sessions && !saved.sessions.some((x) => x.id === 'live-ended-demo');
+      return {
+        ...base, ...saved, settings: { ...DEFAULT_LIVE_SETTINGS, ...saved.settings },
+        ...(missing ? { sessions: [...saved.sessions!, ...base.sessions.filter((x) => x.id === 'live-ended-demo')], messages: [...(saved.messages ?? []), ...base.messages.filter((m) => m.sessionId === 'live-ended-demo')] } : {}),
+      };
+    }
   } catch { /* fall through */ }
   return sample();
 }
@@ -215,7 +234,15 @@ export function endSession(claimed: Viewer, id: string, replayLink = ''): Promis
     replay = info.href;
   } else if (s.kind === 'embed' && ['youtube', 'vimeo', 'facebook', 'twitch'].includes(s.provider ?? '')) replay = s.link;
   const minutes = Math.max(1, Math.ceil((Date.now() - new Date(s.startedAt).getTime()) / MIN));
-  const resourceId = replay ? newId('res-replay') : null;
+  // Every ended Live goes into the library with its replay, chat and questions (Joey, 2026-11-15).
+  const visible = state.messages.filter((m) => m.sessionId === id && !m.hidden);
+  const chats = visible.filter((m) => m.kind === 'chat').length;
+  const questions = visible.length - chats;
+  const day = new Date(s.startedAt).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric' });
+  const resourceId = saveLiveReplay({
+    sessionId: id, title: s.title, spaceId: s.spaceId,
+    description: [s.description.trim(), `Live on ${day}, ${minutes} min. ${chats} chat ${chats === 1 ? 'message' : 'messages'} and ${questions} ${questions === 1 ? 'question' : 'questions'}, kept with the replay.`].filter(Boolean).join('\n\n'),
+  });
   set({
     sessions: state.sessions.map((x) => (x.id === id ? { ...x, status: 'ended', endedAt: new Date().toISOString(), replayUrl: replay, resourceId } : x)),
     cameraMinutes: state.cameraMinutes + (s.kind === 'camera' ? minutes : 0),

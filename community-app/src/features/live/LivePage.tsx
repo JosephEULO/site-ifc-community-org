@@ -70,7 +70,14 @@ export function LivePage() {
         </div>
         {session.description && <p className="max-w-2xl text-text/85">{session.description}</p>}
       </header>
-      {session.status === 'ended' && <Notice>This live session has ended{session.resourceId ? '. Its replay is in the Space’s library.' : '.'}</Notice>}
+      {session.status === 'ended' && (
+        <Notice>
+          This live session has ended.{' '}
+          {session.resourceId
+            ? <>It’s saved in the <Link to="/resources" className="underline underline-offset-2 hover:text-tungsten">Resource Library</Link> under Live replays, with {session.replayUrl ? 'its replay, ' : ''}the chat and the questions.</>
+            : <>Its chat and questions are kept here.</>}
+        </Notice>
+      )}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <Stage session={session} isHost={isHost} />
         {session.url !== null || session.kind === 'camera' && access?.watch ? <Conversation session={session} canModerateHere={isHost || canModerate(viewer) || Boolean(access?.goLive)} /> : null}
@@ -92,7 +99,7 @@ function Stage({ session, isHost }: { session: LiveSession; isHost: boolean }) {
   }
   if (session.kind === 'camera') return <CameraStage session={session} isHost={isHost} />;
   const url = session.status === 'live' ? session.url : session.replayUrl;
-  if (!url) return <Card className="p-6 text-sm text-muted">This live session has ended{session.resourceId ? '. Its replay is in the Space’s library.' : '.'}</Card>;
+  if (!url) return <Card className="p-6 text-sm text-muted">{session.status === 'ended' ? 'Replay not available: this session wasn’t recorded. Its chat and questions are kept here.' : 'This live session has ended.'}</Card>;
   if (session.provider === 'hls' || session.provider === 'video') return <LinkVideo url={url} hls={session.provider === 'hls'} title={session.title} />;
   const info = liveEmbedFromUrl(url);
   if (info && info.player !== 'join') return <MediaEmbed info={info} className="my-0" />;
@@ -179,22 +186,23 @@ function Conversation({ session, canModerateHere }: { session: LiveSession; canM
       <div role="tabpanel" id={panelId(tab)} aria-labelledby={tabId(tab)} className="flex min-h-0 flex-1 flex-col">
         <ol aria-label={tab === 'Chat' ? 'Chat messages' : 'Questions'} className="flex-1 space-y-3 overflow-y-auto p-4">
           {shown.length === 0 && <li className="text-sm text-muted">{tab === 'Chat' ? 'No messages yet. Say hello.' : 'No questions yet.'}</li>}
-          {shown.map((m) => <MessageItem key={m.id} m={m} canModerateHere={canModerateHere} />)}
+          {shown.map((m) => <MessageItem key={m.id} m={m} canModerateHere={canModerateHere} ended={session.status === 'ended'} />)}
         </ol>
-        {session.status === 'live' ? <Composer sessionId={session.id} kind={tab === 'Chat' ? 'chat' : 'question'} /> : <p className="border-t border-line p-3 text-xs text-muted">This live session has ended.</p>}
+        {session.status === 'live' ? <Composer sessionId={session.id} kind={tab === 'Chat' ? 'chat' : 'question'} /> : <p className="border-t border-line p-3 text-xs text-muted">This live session has ended. The chat and questions are kept as they were.</p>}
       </div>
     </Card>
   );
 }
 
-function MessageItem({ m, canModerateHere }: { m: LiveMessage; canModerateHere: boolean }) {
+function MessageItem({ m, canModerateHere, ended = false }: { m: LiveMessage; canModerateHere: boolean; ended?: boolean }) {
   const { viewer } = useViewer();
   const act = useAdminMutation((action: 'answered' | 'unanswered' | 'hide' | 'show') => moderateLiveMessage(viewer, m.id, action));
   return (
     <li className={clsx('text-sm', m.hidden && 'opacity-60')}>
       <p>
         <span className="font-medium">{m.author?.displayName ?? 'Deleted member'}</span>{showsAiTag(m.author) && <AiBadge />}
-        <span className="ml-2 text-xs text-muted">{timeAgo(m.createdAt)}</span>
+        {/* After the session, each message keeps the time it was sent. */}
+        <time dateTime={m.createdAt} className="ml-2 text-xs text-muted">{ended ? new Date(m.createdAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : timeAgo(m.createdAt)}</time>
         {m.kind === 'question' && m.answered && <span className="ml-2 text-xs text-tungsten">Answered</span>}
         {m.hidden && <span className="ml-2 text-xs text-muted">Hidden</span>}
       </p>
