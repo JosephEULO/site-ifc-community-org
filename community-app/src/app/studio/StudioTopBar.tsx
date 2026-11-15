@@ -39,7 +39,9 @@ export function StudioTopBar({ logo }: { logo: React.ReactNode }) {
         {!viewer.member && <ButtonLink to="/join" className="rounded-lg px-4 py-2">Join free</ButtonLink>}
         {viewer.member && <NotificationBell />}
         {viewer.member && <MessagesPanel />}
-        {BACKEND === 'mock' ? <AccountSwitcher /> : viewer.member ? <UserMenu /> : null}
+        {/* Signed-in people always get the user menu (its last section switches demo accounts in the preview);
+            visitors in the preview still need the switcher to sign in to a demo account. */}
+        {viewer.member ? <UserMenu /> : BACKEND === 'mock' ? <AccountSwitcher /> : null}
       </div>
     </header>
   );

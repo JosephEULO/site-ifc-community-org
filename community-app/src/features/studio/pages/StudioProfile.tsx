@@ -1,6 +1,136 @@
-import { ProfilePage } from '@/features/profiles/ProfilePage';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router';
+import { getFeed, getProfilePage, setMemberPicture, setMemberShowAvatar } from '@/core/api';
+import { useViewer } from '@/core/auth/useViewer';
+import { canEditMemberImages, canEditMemberProfile, isSuperAdmin } from '@/core/permissions';
+import type { Member } from '@/core/types';
+import { ButtonLink, EmptyState, Skeleton } from '@/design-system';
+import { PageAdminPanel } from '@/features/admin/PageAdminPanel';
+import { useRefreshAfterPicture } from '@/features/media/usePictureSaver';
+import { goldButton, outlineButton, StudioCard, StudioTabs } from '../kit';
+import { ProfileHeader } from '../profile/ProfileHeader';
+import { ProfileOverview, type ProfileTabId } from '../profile/ProfileOverview';
+import { ActivityPanel, PortfolioCards, ProjectsPanel, SkillsPanel } from '../profile/ProfilePanels';
+import { sectionsOf, useMemberProjects, WORK_LAYOUTS } from '../profile/profileData';
 
-/** The Studio version of this page (Joey's mockup). Placeholder until it's built: shows the usual page. */
+const TAB_LABELS: Record<ProfileTabId, string> = {
+  overview: 'Overview', projects: 'Projects', work: 'Reels & Work', credits: 'Credits', skills: 'Skills & Roles', activity: 'Activity', admin: 'Admin',
+};
+
+/**
+ * A member's profile in the Studio layout (Joey's mockup, 2026-11-15). Keeps everything the classic profile does:
+ * Message, Edit profile for the member and for staff, the Admin tab (banner, slides and picture) for the member,
+ * moderators and the Super Admin, the members-only card for visitors, AI guides on their own page, and deleted
+ * members shown as not found. The Studio profile has a fixed layout, so "Arrange sections" lives on the classic one.
+ */
 export function StudioProfile() {
-  return <ProfilePage />;
+  const { handle = '' } = useParams();
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState<ProfileTabId>(params.get('tab') === 'admin' ? 'admin' : 'overview');
+  const { viewer, account } = useViewer();
+  const refresh = useRefreshAfterPicture();
+  // Shaped for whoever is asking: a signed-out visitor gets only the card of a members-only profile.
+  const { data: page, isLoading } = useQuery({ queryKey: ['member', handle, account.id], queryFn: () => getProfilePage(viewer, handle) });
+  const member = page?.member;
+  const full = Boolean(page?.full);
+  const { data: feed } = useQuery({ queryKey: ['feed', account.id], queryFn: () => getFeed(viewer), enabled: full });
+  const { data: projects = [] } = useMemberProjects(full && member && !member.isAi ? member : undefined);
+
+  if (isLoading) return <Skeleton className="h-96" />;
+  if (!member) return <EmptyState page title="Member not found" action={<ButtonLink to="/members" variant="secondary">Browse members</ButtonLink>} />;
+  // An AI guide has its own page, for members only (custom guides, 2026-11-13).
+  if (member.isAi) return <Navigate to={`/guides/${member.handle}`} replace />;
+  if (!full) return <VisitorCard member={member} />;
+
+  const isOwner = viewer.member?.id === member.id;
+  const canAdmin = canEditMemberImages(viewer, member);
+  const canEdit = canEditMemberProfile(viewer, member);
+  const editTo = !canEdit ? undefined : isOwner ? '/me/edit' : `/members/${member.handle}/edit`;
+  const posts = (feed ?? []).filter((item) => item.author.id === member.id);
+  const work = sectionsOf(member, WORK_LAYOUTS, isOwner);
+  const credits = sectionsOf(member, ['credits'], isOwner);
+  const owner = isOwner ? 'your' : `${member.displayName}’s`;
+  const initials = member.displayName.split(' ').map((p) => p[0]).slice(0, 2).join('');
+
+  // A tab shows when it has something, or to the owner so they can fill it.
+  const shown: ProfileTabId[] = [
+    'overview',
+    ...(projects.length || isOwner ? ['projects' as const] : []),
+    ...(work.filled.length || (isOwner && work.sections.length) ? ['work' as const] : []),
+    ...(credits.filled.length || (isOwner && credits.sections.length) ? ['credits' as const] : []),
+    'skills',
+    ...(posts.length || isOwner ? ['activity' as const] : []),
+    ...(canAdmin ? ['admin' as const] : []),
+  ];
+  const current = shown.includes(tab) ? tab : 'overview';
+  const panel = (id: ProfileTabId) => ({ role: 'tabpanel', 'aria-label': TAB_LABELS[id] }) as const;
+
+  return (
+    <div className="flex flex-col gap-5">
+      <ProfileHeader
+        member={member}
+        isOwner={isOwner}
+        canEditProfile={canEdit}
+        canAdmin={canAdmin}
+        superAdmin={isSuperAdmin(viewer)}
+        onAdmin={() => setTab('admin')}
+      />
+
+      <StudioTabs tabs={shown.map((id) => ({ id, label: TAB_LABELS[id] }))} current={current} onChange={setTab} label={`${member.displayName}’s profile`} />
+
+      {current === 'overview' && <div {...panel('overview')}><ProfileOverview member={member} isOwner={isOwner} editTo={editTo} projects={projects} onTab={setTab} /></div>}
+      {current === 'projects' && <div {...panel('projects')}><ProjectsPanel projects={projects} isOwner={isOwner} /></div>}
+      {current === 'work' && (
+        <div {...panel('work')}>
+          <PortfolioCards member={member} sections={work.sections} emptyText={<p className="text-sm text-text/85">No reels or work shared yet.</p>} />
+        </div>
+      )}
+      {current === 'credits' && (
+        <div {...panel('credits')} className="flex flex-col gap-3">
+          <PortfolioCards member={member} sections={credits.sections} emptyText={<p className="text-sm text-text/85">No credits listed yet.</p>} />
+          {isOwner && <p className="text-xs text-text/85">You can also import credits from TMDB in your <Link to="/me/edit" className="text-tungsten hover:underline">profile editor</Link>.</p>}
+        </div>
+      )}
+      {current === 'skills' && <div {...panel('skills')}><SkillsPanel member={member} isOwner={isOwner} editTo={editTo} /></div>}
+      {current === 'activity' && <div {...panel('activity')}><ActivityPanel posts={posts} isOwner={isOwner} /></div>}
+      {current === 'admin' && canAdmin && (
+        <div {...panel('admin')}>
+          <PageAdminPanel
+            ownerLabel={owner}
+            pictureOwner={{ kind: 'profile', id: member.id }}
+            banner={{ current: member.banner, onSave: async (p) => refresh(await setMemberPicture(viewer, member.id, 'banner', p)) }}
+            slides={{ owner: { kind: 'member', id: member.id }, banner: member.banner, onChanged: refresh }}
+            picture={{ current: member.avatar, initials, shape: 'round', onSave: async (p) => refresh(await setMemberPicture(viewer, member.id, 'avatar', p)) }}
+            pictureToggle={{
+              checked: member.showAvatar !== false, label: 'Show the profile picture over the banner',
+              hint: 'On by default. Off: the banner shows without the profile picture.',
+              onChange: async (on) => refresh(await setMemberShowAvatar(viewer, member.id, on)),
+            }}
+          />
+          {isSuperAdmin(viewer) && <p className="mt-3 text-xs text-text/85">Without a banner of their own, the profile shows the Studio cover photo; change that one with “Change photo” on the cover.</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * What a signed-out visitor sees of a members-only profile (Joey, 2026-11-12): name, picture and roles, and a way
+ * in. Nothing else of the profile ever reached this page.
+ */
+function VisitorCard({ member }: { member: Member }) {
+  return (
+    <div className="flex flex-col gap-5">
+      <ProfileHeader member={member} isOwner={false} canEditProfile={false} canAdmin={false} superAdmin={false} onAdmin={() => {}} cardOnly />
+      <StudioCard as="section" aria-labelledby="sign-in-title" className="flex flex-col items-start gap-4 p-6 sm:p-8">
+        <h2 id="sign-in-title" className="font-display text-3xl">Sign in to see the full profile</h2>
+        <p className="max-w-xl text-text/85">{member.displayName.split(' ')[0]} shares their profile with Collective members: their bio, portfolio and posts. Membership is free.</p>
+        <div className="flex flex-wrap gap-3">
+          <Link to="/sign-in" className={goldButton}>Sign in</Link>
+          <Link to="/join" className={outlineButton}>Join the Collective, free</Link>
+        </div>
+      </StudioCard>
+    </div>
+  );
 }

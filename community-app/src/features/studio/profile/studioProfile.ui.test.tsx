@@ -1,0 +1,120 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { routes } from '@/app/router';
+import { useSession } from '@/core/auth/session';
+import { useLayoutStore } from '@/core/layout';
+
+function renderAt(path: string) {
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  render(<QueryClientProvider client={new QueryClient()}><RouterProvider router={router} /></QueryClientProvider>);
+  return router;
+}
+const W = { timeout: 5000 };
+const as = (accountId: string) => useSession.setState({ accountId });
+
+describe('Studio member profile (Joey’s mockup, 2026-11-15)', () => {
+  beforeEach(() => useLayoutStore.setState({ choice: 'studio', openGroups: {} }));
+
+  it('shows the member’s real name, roles, city and joining year, with a breadcrumb and one h1', async () => {
+    as('applicant');
+    renderAt('/members/maya-okafor');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Maya Okafor' }, W)).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' });
+    expect(within(crumbs).getByRole('link', { name: 'Members' })).toHaveAttribute('href', '/members');
+    const header = screen.getByRole('heading', { level: 1 }).closest('header') as HTMLElement;
+    expect(within(header).getByText(/Cinematographer/, { selector: 'p' })).toBeInTheDocument();
+    expect(within(header).getByText('Newark, NJ')).toBeInTheDocument();
+    expect(within(header).getByText('Member since 2021')).toBeInTheDocument();
+    // Nothing from the mockup's made-up profile.
+    expect(screen.queryByText(/Maya Torres|Rivermouth|Availability/)).not.toBeInTheDocument();
+  });
+
+  it('offers others Message, and the owner Edit profile instead', async () => {
+    as('applicant');
+    renderAt('/members/maya-okafor');
+    expect(await screen.findByRole('button', { name: /Message\s+Maya Okafor/ }, W)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Edit profile' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'Admin' })).not.toBeInTheDocument();
+  });
+
+  it('gives the owner Edit profile and their Admin tab, and no Message button', async () => {
+    as('member');
+    renderAt('/members/maya-okafor');
+    expect(await screen.findByRole('link', { name: 'Edit profile' }, W)).toHaveAttribute('href', '/me/edit');
+    expect(screen.queryByRole('button', { name: /Message\s+Maya Okafor/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Admin' })).toBeInTheDocument();
+    // The owner's Roles & Skills card links to the editor.
+    expect(within(screen.getByRole('region', { name: 'Roles & Skills' })).getByRole('link', { name: /Edit/ })).toHaveAttribute('href', '/me/edit');
+  });
+
+  it('lets staff open the Admin controls and edit the profile', async () => {
+    as('moderator');
+    renderAt('/members/maya-okafor');
+    await screen.findByRole('heading', { level: 1, name: 'Maya Okafor' }, W);
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    const menu = screen.getByRole('menu', { name: 'More actions' });
+    expect(within(menu).getByRole('menuitem', { name: 'Edit profile' })).toHaveAttribute('href', '/members/maya-okafor/edit');
+    await userEvent.click(within(menu).getByRole('menuitem', { name: /Admin/ }));
+    expect(screen.getByRole('tab', { name: 'Admin' })).toHaveAttribute('aria-selected', 'true');
+    const panel = screen.getByRole('tabpanel', { name: 'Admin' });
+    expect(within(panel).getByRole('heading', { name: 'Admin' })).toBeInTheDocument();
+    expect(within(panel).getByRole('heading', { name: 'Banner' })).toBeInTheDocument();
+    expect(within(panel).getByRole('heading', { name: 'Picture' })).toBeInTheDocument();
+  });
+
+  it('shows visitors only the members-only card', async () => {
+    as('visitor');
+    renderAt('/members/maya-okafor');
+    expect(await screen.findByRole('heading', { name: 'Sign in to see the full profile' }, W)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Maya Okafor' })).toBeInTheDocument();
+    expect(screen.queryByText('Newark, NJ')).not.toBeInTheDocument();
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Links' })).not.toBeInTheDocument();
+  });
+
+  it('renders the member’s own links, opening in a new tab', async () => {
+    as('applicant');
+    renderAt('/members/maya-okafor');
+    const links = await screen.findByRole('region', { name: 'Links' }, W);
+    const website = within(links).getByRole('link', { name: /Website.*maya-okafor\.example/ });
+    expect(website).toHaveAttribute('href', 'https://maya-okafor.example');
+    expect(website).toHaveAttribute('target', '_blank');
+    expect(within(links).getByRole('link', { name: /Vimeo/ })).toHaveAttribute('href', 'https://vimeo.com/mayaokaforexample');
+    expect(within(links).getAllByRole('link')).toHaveLength(5);
+  });
+
+  it('switches tabs, showing only tabs with something in them to other members', async () => {
+    as('applicant');
+    renderAt('/members/maya-okafor');
+    const tabs = await screen.findByRole('tablist', {}, W);
+    const names = within(tabs).getAllByRole('tab').map((t) => t.textContent);
+    expect(names).toContain('Overview');
+    expect(names).toContain('Skills & Roles');
+    await userEvent.click(within(tabs).getByRole('tab', { name: 'Skills & Roles' }));
+    expect(screen.getByRole('tabpanel', { name: 'Skills & Roles' })).toBeInTheDocument();
+    expect(within(screen.getByRole('tabpanel', { name: 'Skills & Roles' })).getByText('Primary')).toBeInTheDocument();
+  });
+
+  it('shows the Super Admin “Change photo” on the default cover, and not members', async () => {
+    as('admin');
+    renderAt('/members/maya-okafor');
+    expect(await screen.findByRole('button', { name: /Change photo/ }, W)).toBeInTheDocument();
+  });
+
+  it('hides “Change photo” on the cover from members', async () => {
+    as('applicant');
+    renderAt('/members/maya-okafor');
+    await screen.findByRole('heading', { level: 1, name: 'Maya Okafor' }, W);
+    expect(screen.queryByRole('button', { name: /Change photo/ })).not.toBeInTheDocument();
+  });
+
+  it('says a member who isn’t there wasn’t found', async () => {
+    as('member');
+    renderAt('/members/nobody-here');
+    expect(await screen.findByRole('heading', { name: 'Member not found' }, W)).toBeInTheDocument();
+  });
+});

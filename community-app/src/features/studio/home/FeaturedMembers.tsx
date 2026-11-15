@@ -1,0 +1,95 @@
+import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router';
+import { getMembers, getSpaces, spaceIcon } from '@/core/api';
+import { useSession } from '@/core/auth/session';
+import { useViewer } from '@/core/auth/useViewer';
+import { roleLabelFor } from '@/core/taxonomy';
+import type { Member } from '@/core/types';
+import { Avatar } from '@/design-system';
+import { SectionTitle, StudioCard } from '../kit';
+import { useHomeModules } from './useHomeModules';
+
+/** The member list the Home page reads (Featured Members and Members Online share it). */
+export function useHomeMembers() {
+  const { viewer, account } = useViewer();
+  const modules = useHomeModules();
+  const version = useSession((s) => s.storeVersion);
+  return useQuery({
+    queryKey: ['members', 'home', version, account.id],
+    queryFn: () => getMembers({}, viewer),
+    enabled: modules.has('members'),
+    // Real people only: no AI guide accounts and no deleted members.
+    select: (list: Member[]) => list.filter((m) => !m.isAi && !m.deletedAt),
+  });
+}
+
+/** The title shown under a member's name: their primary role. */
+export function primaryRole(m: Pick<Member, 'roles'>): string | undefined {
+  const first = [...m.roles].sort((a, b) => a.rank - b.rank)[0];
+  return first ? roleLabelFor(first) : undefined;
+}
+
+/**
+ * "Featured Members": three real members (not you), with their own pictures and primary roles. There is no
+ * "featured" flag in the data yet, so it picks members open to collaborating first, then the newest to join.
+ */
+export function FeaturedMembers() {
+  const { viewer } = useViewer();
+  const modules = useHomeModules();
+  const { data } = useHomeMembers();
+  if (!modules.has('members')) return null;
+  const picks = (data ?? [])
+    .filter((m) => m.id !== viewer.member?.id && m.roles.length > 0)
+    .sort((a, b) => Number(b.openToCollaborate) - Number(a.openToCollaborate) || (b.joinedYear ?? 0) - (a.joinedYear ?? 0))
+    .slice(0, 3);
+  if (data && picks.length === 0) return null;
+  const more = modules.has('discover') ? '/discover' : '/members';
+  return (
+    <StudioCard aria-labelledby="home-featured-members" className="p-4">
+      <SectionTitle id="home-featured-members" to={more} linkLabel="Discover More" className="mb-3">Featured Members</SectionTitle>
+      {!data ? (
+        <div className="h-28 animate-pulse rounded-lg bg-surface-2" />
+      ) : (
+        <ul className="grid grid-cols-3 gap-3">
+          {picks.map((m) => (
+            <li key={m.id} className="min-w-0 text-center">
+              <Link to={`/members/${m.handle}`} className="group flex flex-col items-center gap-1.5">
+                <Avatar member={m} size="lg" shape="square" />
+                <span className="w-full truncate text-sm font-medium group-hover:text-tungsten">{m.displayName}</span>
+              </Link>
+              {primaryRole(m) && <span className="block truncate text-xs text-muted">{primaryRole(m)}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </StudioCard>
+  );
+}
+
+/** "Your Spaces" from the classic Home page, kept for members so their Spaces stay one click away. */
+export function YourSpaces() {
+  const { viewer, account } = useViewer();
+  const version = useSession((s) => s.storeVersion);
+  const { data } = useQuery({ queryKey: ['spaces', account.id, version], queryFn: () => getSpaces(viewer), enabled: Boolean(viewer.member) });
+  if (!viewer.member) return null;
+  const mine = (data ?? []).filter((s) => viewer.spaceIds.includes(s.id));
+  return (
+    <StudioCard aria-labelledby="home-your-spaces" className="p-4">
+      <SectionTitle id="home-your-spaces" to="/spaces" linkLabel="Browse" className="mb-2">Your Spaces</SectionTitle>
+      {mine.length === 0 ? (
+        <p className="text-sm text-muted">You haven't joined a Space yet.</p>
+      ) : (
+        <ul className="flex flex-col">
+          {mine.map((s) => (
+            <li key={s.id}>
+              <Link to={s.slug === 'lab' ? '/lab' : `/spaces/${s.slug}`} className="flex items-center gap-3 py-1.5 text-sm hover:text-tungsten">
+                <Avatar member={{ displayName: s.name, avatar: spaceIcon(s) }} size="sm" shape="square" className="size-8" />
+                <span className="truncate">{s.name}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </StudioCard>
+  );
+}

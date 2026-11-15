@@ -25,8 +25,9 @@ import type { WriteResult } from '../profile/schema';
 import type { Space, Viewer } from '../types';
 import type { MemberCard } from '../collab/types';
 import {
-  CAMERA_PROVIDERS, DEFAULT_LIVE_SETTINGS, LIVE_LIMITS, MEETING_CAP, liveSessionProblems, meetingProblems, otherLiveLink, type LiveAccess, type LiveMessage,
-  type LiveSession, type LiveSettings, type LiveUsage, type Meeting, type MeetingAccess, type NewLiveSession, type NewMeeting,
+  CALLS_OFF_NOTE, CAMERA_PROVIDERS, DEFAULT_LIVE_SETTINGS, LIVE_LIMITS, MEETING_CAP, PRIVATE_CALL_SPACE, liveSessionProblems, meetingProblems, otherLiveLink,
+  type CallAccess, type CallKind, type LiveAccess, type LiveMessage, type LiveSession, type LiveSettings, type LiveUsage, type Meeting, type MeetingAccess,
+  type NewLiveSession, type NewMeeting,
 } from './types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 120;
@@ -42,7 +43,7 @@ const card = (id: string | null | undefined): MemberCard | null => { const m = i
 
 interface StoredSession extends Omit<LiveSession, 'space' | 'host' | 'url'> { spaceId: string; hostId: string; link: string | null }
 interface StoredMessage { id: string; sessionId: string; authorId: string; kind: LiveMessage['kind']; body: string; createdAt: string; answered?: boolean; hidden?: boolean }
-interface StoredMeeting extends Omit<Meeting, 'space' | 'host' | 'inCall'> { spaceId: string; hostId: string }
+interface StoredMeeting extends Omit<Meeting, 'space' | 'host' | 'inCall' | 'privateFor'> { spaceId: string; hostId: string; privateFor?: [string, string] }
 interface StoredSeat { meetingId: string; memberId: string; lastSeenAt: string; left: boolean }
 interface State { sessions: StoredSession[]; messages: StoredMessage[]; settings: LiveSettings; cameraMinutes: number; meetings: StoredMeeting[]; seats: StoredSeat[] }
 
@@ -255,12 +256,20 @@ const seesMeetings = (v: Viewer, space: Space | undefined) => Boolean(v.member) 
 const canHostMeeting = (v: Viewer, space: Space | undefined) => meetingsOn() && canGoLive(v, space);
 const inCall = (meetingId: string) => state.seats.filter((x) => x.meetingId === meetingId && !x.left && Date.now() - new Date(x.lastSeenAt).getTime() < SEAT_FRESH_MS).length;
 function shapeMeeting(v: Viewer, m: StoredMeeting): Meeting | null {
+  if (m.privateFor) {
+    // A private call from Messages: only its two members see it.
+    if (!v.member || !liveOn() || !m.privateFor.includes(v.member.id)) return null;
+    const { spaceId: _s, hostId, privateFor, ...rest } = m;
+    return { ...rest, space: { ...PRIVATE_CALL_SPACE }, host: card(hostId), inCall: m.status === 'live' ? inCall(m.id) : 0, privateFor: [...privateFor] };
+  }
   const space = spaceStore.byId(m.spaceId);
   if (!space || !seesMeetings(v, space)) return null;
   const { spaceId: _s, hostId, ...rest } = m;
   return { ...rest, space: { id: space.id, name: space.name, slug: space.slug }, host: card(hostId), inCall: m.status === 'live' ? inCall(m.id) : 0 };
 }
-const mayRun = (v: Viewer, m: StoredMeeting) => m.hostId === v.member?.id || canModerateInSpace(v, spaceStore.byId(m.spaceId));
+const mayRun = (v: Viewer, m: StoredMeeting) => m.privateFor
+  ? Boolean(v.member && m.privateFor.includes(v.member.id))
+  : m.hostId === v.member?.id || canModerateInSpace(v, spaceStore.byId(m.spaceId));
 
 export function meetingAccess(claimed: Viewer, spaceId?: string): Promise<MeetingAccess> {
   const v = trusted(claimed);
@@ -324,7 +333,8 @@ export function joinMeetingDemo(claimed: Viewer, id: string): Promise<WriteResul
   const v = trusted(claimed);
   const m = state.meetings.find((x) => x.id === id);
   const space = m && spaceStore.byId(m.spaceId);
-  if (!v.member || v.member.isAi || !m || m.status !== 'live' || !meetingsOn() || !canSee(v, space) || !(canWatch(v) || mayRun(v, m))) return fail('You can’t join this meeting.');
+  const seen = m?.privateFor ? mayRun(v, m) : canSee(v, space);
+  if (!v.member || v.member.isAi || !m || m.status !== 'live' || !meetingsOn() || !seen || !(canWatch(v) || mayRun(v, m))) return fail('You can’t join this meeting.');
   const mine = state.seats.find((x) => x.meetingId === id && x.memberId === v.member!.id);
   if ((!mine || mine.left) && inCall(id) >= state.settings.meetingParticipantCap) return fail(`This meeting is full (${state.settings.meetingParticipantCap} people at most).`);
   const seat = { meetingId: id, memberId: v.member.id, lastSeenAt: new Date().toISOString(), left: false };
@@ -336,4 +346,31 @@ export function leaveMeeting(claimed: Viewer, id: string): Promise<WriteResult<t
   const v = trusted(claimed);
   set({ seats: state.seats.map((x) => (x.meetingId === id && x.memberId === v.member?.id ? { ...x, left: true } : x)) });
   return ok(true);
+}
+
+// Private calls from Messages (Studio, Joey 2026-11-15) -------------------------------------------------------------
+
+/** Whether calls are switched on (Meetings, in Admin, Live) and whether this member may start one. */
+export function callAccess(claimed: Viewer): Promise<CallAccess> {
+  const v = trusted(claimed);
+  const on = meetingsOn();
+  return delay({ on, canCall: on && Boolean(v.member) && !v.member!.isAi && canWatch(v) });
+}
+
+/**
+ * Start a private call with one member: a live meeting only the two of you can see and join. Nothing is streamed in the
+ * preview. The chat checks that you may write to them; the invite goes through sendMessage, which checks again.
+ */
+export function startPrivateCall(claimed: Viewer, memberId: string, kind: CallKind): Promise<WriteResult<string>> {
+  const v = trusted(claimed);
+  if (!v.member) return fail('Sign in first.');
+  if (!meetingsOn()) return fail(CALLS_OFF_NOTE);
+  if (v.member.isAi || !canWatch(v)) return fail('Calls are part of Aspiring Storyteller and up.');
+  const other = store.byId(memberId);
+  if (!other || other.isAi || other.id === v.member.id) return fail('You can’t call this member.');
+  const at = new Date().toISOString();
+  const id = newId('call');
+  const title = `${kind === 'voice' ? 'Call' : 'Video call'}: ${v.member.displayName} and ${other.displayName}`.slice(0, LIVE_LIMITS.title);
+  set({ meetings: [...state.meetings, { id, spaceId: '', hostId: v.member.id, title, description: '', startsAt: at, status: 'live', startedAt: at, endedAt: null, privateFor: [v.member.id, other.id] }] });
+  return ok(id);
 }

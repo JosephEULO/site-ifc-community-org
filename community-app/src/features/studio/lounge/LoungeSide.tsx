@@ -1,0 +1,145 @@
+/**
+ * The Lounge's right-hand column (Joey's Lounge mockup): who is online, community highlights, upcoming activities and
+ * the Indie Film Lab card. Every card shows real data only and disappears when it has nothing to show.
+ */
+import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router';
+import { getEvents, getMemberById, getProjects } from '@/core/api';
+import { LAB_SPACE_ID } from '@/core/api/seed';
+import { useViewer } from '@/core/auth/useViewer';
+import { visibleModules } from '@/core/modules/registry';
+import type { CommunityEvent, Member, MockStill, ProjectPreview } from '@/core/types';
+import { Avatar, Icon } from '@/design-system';
+import { useOnline } from '@/features/community/OnlinePresence';
+import { DateChip, outlineButton, PhotoImg, photoOr, SectionTitle, StudioCard, StudioPhotoEdit, useStudioPhoto, whenLabel } from '../kit';
+import { poolPhoto } from '../photos';
+import { nextEvents } from '../events/eventFilters';
+import { LineIcon } from '../events/icons';
+
+const SHOWN_ONLINE = 5;
+
+/** Online now: members only, from the site's live presence (the same list that draws the green dots). */
+function OnlineNow({ canSeeDirectory }: { canSeeDirectory: boolean }) {
+  const ids = useOnline((s) => s.ids);
+  const people = [...ids].map((id) => getMemberById(id)).filter((m): m is Member => Boolean(m));
+  if (people.length === 0) return null;
+  const extra = people.length - SHOWN_ONLINE;
+  return (
+    <StudioCard aria-labelledby="lounge-online" className="p-4 sm:p-5">
+      <SectionTitle id="lounge-online" to={canSeeDirectory ? '/members' : undefined}>Online Now ({people.length})</SectionTitle>
+      <ul className="mt-3 flex flex-wrap items-center gap-2" aria-label="Members online now">
+        {people.slice(0, SHOWN_ONLINE).map((m) => (
+          <li key={m.id}>
+            <Link to={`/members/${m.handle}`} className="relative block rounded-full" title={m.displayName}>
+              <Avatar member={m} size="md" className="ring-2 ring-tungsten/70" />
+              <span aria-hidden className="absolute bottom-0 right-0 block size-3 rounded-full bg-success ring-2 ring-surface" />
+              <span className="sr-only">{m.displayName}, online</span>
+            </Link>
+          </li>
+        ))}
+        {extra > 0 && <li className="grid size-11 place-items-center rounded-full bg-surface-2 text-sm font-medium" aria-label={`and ${extra} more`}>+{extra}</li>}
+      </ul>
+    </StudioCard>
+  );
+}
+
+interface Highlight { key: string; to: string; title: string; line: string }
+
+/** The thing's own picture when it has one, otherwise a Studio pool photo. */
+function HighlightThumb({ still, pool, id }: { still?: MockStill; pool: 'event' | 'project' | 'learning'; id: string }) {
+  const fallback = useStudioPhoto(poolPhoto(pool, id));
+  return <PhotoImg photo={photoOr(still, fallback)} />;
+}
+
+function HighlightRow({ h, pool, still }: { h: Highlight; pool: 'event' | 'project' | 'learning'; still?: MockStill }) {
+  return (
+    <li className="relative flex items-center gap-3 border-t border-line py-3 first:border-t-0 first:pt-0">
+      <span className="h-12 w-20 shrink-0 overflow-hidden rounded-md border border-line"><HighlightThumb still={still} pool={pool} id={h.key} /></span>
+      <span className="min-w-0 flex-1">
+        <Link to={h.to} className="block truncate text-[15px] font-semibold after:absolute after:inset-0 after:content-[''] hover:text-tungsten focus-visible:outline-none focus-visible:underline">{h.title}</Link>
+        <span className="block truncate text-[13px] text-text/85">{h.line}</span>
+      </span>
+      <Icon name="arrow" className="size-4 shrink-0 text-tungsten" />
+    </li>
+  );
+}
+
+const shortDay = (iso: string) => new Date(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+
+/** The next Rough Cuts event, the newest project looking for people, and the next Lab event. */
+function CommunityHighlights({ events, projects, labOn }: { events: CommunityEvent[]; projects: ProjectPreview[]; labOn: boolean }) {
+  const upcoming = nextEvents(events);
+  const roughCuts = upcoming.find((e) => e.kind === 'Rough Cuts');
+  const seeking = [...projects].reverse().find((p) => p.kind === 'Project' && p.status !== 'closed' && p.lookingFor.length > 0);
+  const lab = labOn ? upcoming.find((e) => e.spaceId === LAB_SPACE_ID && e.id !== roughCuts?.id) : undefined;
+  if (!roughCuts && !seeking && !lab) return null;
+  return (
+    <StudioCard aria-labelledby="lounge-highlights" className="p-4 sm:p-5">
+      <SectionTitle id="lounge-highlights">Community Highlights</SectionTitle>
+      <ul className="mt-3">
+        {roughCuts && <HighlightRow pool="event" still={roughCuts.banner?.src ? roughCuts.banner : roughCuts.image} h={{ key: roughCuts.id, to: `/events/${roughCuts.id}`, title: roughCuts.title, line: `${shortDay(roughCuts.startsAt)} · ${roughCuts.location}` }} />}
+        {seeking && <HighlightRow pool="project" still={seeking.still} h={{ key: seeking.id, to: `/projects/${seeking.id}`, title: `Project: ${seeking.title}`, line: `${seeking.stage} · Seeking ${seeking.lookingFor.slice(0, 2).join(', ')}` }} />}
+        {lab && <HighlightRow pool="learning" still={lab.banner?.src ? lab.banner : lab.image} h={{ key: lab.id, to: `/events/${lab.id}`, title: `Indie Film Lab: ${lab.title}`, line: `${shortDay(lab.startsAt)} · ${lab.kind}` }} />}
+      </ul>
+    </StudioCard>
+  );
+}
+
+function UpcomingActivities({ events }: { events: CommunityEvent[] }) {
+  const next = nextEvents(events).slice(0, 3);
+  if (!next.length) return null;
+  return (
+    <StudioCard aria-labelledby="lounge-upcoming" className="p-4 sm:p-5">
+      <SectionTitle id="lounge-upcoming" to="/events">Upcoming Activities</SectionTitle>
+      <ul className="mt-3" aria-label="Upcoming events">
+        {next.map((e) => (
+          <li key={e.id} className="relative flex items-center gap-3 border-t border-line py-3 first:border-t-0 first:pt-0">
+            <DateChip iso={e.startsAt} />
+            <span className="min-w-0 flex-1">
+              <Link to={`/events/${e.id}`} className="block text-[15px] font-semibold leading-snug after:absolute after:inset-0 after:content-[''] hover:text-tungsten focus-visible:outline-none focus-visible:underline">{e.title}</Link>
+              <span className="mt-0.5 flex items-center gap-1.5 text-[13px] text-text/85"><LineIcon name="pin" className="size-3.5" /><span className="truncate">{e.location}</span></span>
+              <span className="flex items-center gap-1.5 text-[13px] text-text/85"><LineIcon name="clock" className="size-3.5" />{whenLabel(e.startsAt)}</span>
+            </span>
+            <Icon name="arrow" className="size-4 shrink-0 text-tungsten" />
+          </li>
+        ))}
+      </ul>
+    </StudioCard>
+  );
+}
+
+function LabCard() {
+  const photo = useStudioPhoto('lab-card-wide');
+  return (
+    <StudioCard aria-labelledby="lounge-lab" className="relative isolate overflow-hidden">
+      <div className="absolute inset-0 -z-10"><PhotoImg photo={photo} /></div>
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-l from-ink via-ink/80 to-ink/20" />
+      <div className="flex min-h-[190px] flex-col items-center justify-center gap-3 p-6 text-center sm:items-end sm:pr-8">
+        <div className="flex flex-col items-center gap-2">
+          <h2 id="lounge-lab" className="text-2xl font-medium tracking-[0.22em]">INDIE FILM LAB</h2>
+          <p className="text-[15px] text-text/85">Learn. Create. Collaborate.</p>
+          <Link to="/lab" className={`${outlineButton} mt-2`}>Enter the Lab <Icon name="arrow" className="size-4" /></Link>
+        </div>
+      </div>
+      <StudioPhotoEdit id="lab-card-wide" label="Lounge Indie Film Lab card" className="absolute left-3 top-3" />
+    </StudioCard>
+  );
+}
+
+export function LoungeSide() {
+  const { viewer } = useViewer();
+  const modules = visibleModules(viewer);
+  const on = (id: string) => modules.some((m) => m.id === id);
+  const { data: events = [] } = useQuery({ queryKey: ['events'], queryFn: getEvents });
+  const { data: projects = [] } = useQuery({ queryKey: ['projects'], queryFn: getProjects });
+  const eventsOn = on('events');
+  const shownEvents = eventsOn ? events : [];
+  return (
+    <aside aria-label="Around the Collective" className="flex flex-col gap-5">
+      {viewer.member && <OnlineNow canSeeDirectory={on('members')} />}
+      <CommunityHighlights events={shownEvents} projects={on('projects') ? projects : []} labOn={on('lab')} />
+      <UpcomingActivities events={shownEvents} />
+      {on('lab') && <LabCard />}
+    </aside>
+  );
+}

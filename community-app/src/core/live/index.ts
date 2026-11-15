@@ -39,6 +39,8 @@ export const scheduleMeeting = api.scheduleMeeting;
 export const startMeeting = api.startMeeting;
 export const endMeeting = api.endMeeting;
 export const leaveMeeting = api.leaveMeeting;
+export const callAccess = api.callAccess;
+export const startPrivateCall = api.startPrivateCall;
 
 /** Join (or renew a pass for) a Meeting: the database checks who may join and the cap. The preview streams nothing. */
 export async function joinMeeting(viewer: Parameters<typeof mock.joinMeetingDemo>[0], meetingId: string): Promise<MeetingJoin> {

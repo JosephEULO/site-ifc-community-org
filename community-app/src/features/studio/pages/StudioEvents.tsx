@@ -1,6 +1,6 @@
-import { EventsPage } from '@/features/events/EventsPage';
+import { StudioEventsPage } from '../events/StudioEventsPage';
 
-/** The Studio version of this page (Joey's mockup). Placeholder until it's built: shows the usual page. */
+/** The Studio Events page (Joey's Events mockup). The page itself lives in ../events. */
 export function StudioEvents() {
-  return <EventsPage />;
+  return <StudioEventsPage />;
 }

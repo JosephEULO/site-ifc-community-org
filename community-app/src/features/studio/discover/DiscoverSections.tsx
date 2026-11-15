@@ -1,0 +1,313 @@
+/**
+ * The sections of the Studio Discover page (Joey's mockup, 2026-11-15), each drawn from real data handed in by
+ * useDiscoverData. A section with nothing to show is never drawn (the page decides that), so these assume data.
+ */
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import clsx from 'clsx';
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { joinSpace, joinState, spaceMemberCount, spaceTierNeeded } from '@/core/api';
+import { tierName } from '@/core/billing';
+import { getAttendance, RESOURCE_CATEGORIES, setRsvp, type NearbyMember } from '@/core/community';
+import type { CastingCall } from '@/core/collab';
+import { useSession } from '@/core/auth/session';
+import { useViewer } from '@/core/auth/useViewer';
+import { rankedRoleLabels } from '@/core/taxonomy';
+import type { CommunityEvent, Member, ProjectPreview, Space } from '@/core/types';
+import { Icon } from '@/design-system';
+import { DateChip, PhotoImg, photoOr, Pill, SectionTitle, smallOutline, StudioCard, useStudioPhoto, whenLabel, outlineButton } from '../kit';
+import { poolPhoto } from '../photos';
+import { arrowLink, compactCount, MemberPhoto, MiniIcon, plainText, smallGold } from './bits';
+import type { LearningItem } from './useDiscoverData';
+
+const rolesLine = (roles: Member['roles']) => rankedRoleLabels(roles).map((r) => r.label).join(' • ');
+
+/** The small gold capitals title of the top two cards ("FEATURED FILMMAKER"), with an optional View all link. */
+function EyebrowTitle({ id, children, to }: { id: string; children: string; to?: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3">
+      <h2 id={id} className="studio-eyebrow">{children}</h2>
+      {to && <Link to={to} className={arrowLink}>View all <Icon name="arrow" className="size-3.5" /><span className="sr-only">: {children}</span></Link>}
+    </div>
+  );
+}
+
+export function FeaturedFilmmaker({ member, title = 'Featured filmmaker', className }: { member: Member; title?: string; className?: string }) {
+  const bio = plainText(member.bio);
+  return (
+    <StudioCard aria-labelledby="discover-featured" className={clsx('flex flex-col gap-4 p-5', className)}>
+      <EyebrowTitle id="discover-featured" to="/members">{title}</EyebrowTitle>
+      <div className="grid gap-5 sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)]">
+        <MemberPhoto member={member} className="aspect-[4/5] w-full max-w-[11rem] rounded-lg" initialsClass="text-5xl" />
+        <div className="flex min-w-0 flex-col gap-2">
+          <h3 className="font-display text-3xl leading-tight">{member.displayName}</h3>
+          {member.roles.length > 0 && <p className="text-sm text-text/85">{rolesLine(member.roles)}</p>}
+          {member.location && <p className="flex items-center gap-1.5 text-sm text-text/85"><MiniIcon name="pin" className="size-4 text-tungsten" />{member.location}</p>}
+          {bio && <p className="line-clamp-3 text-sm leading-relaxed text-text/85">{bio}</p>}
+          <Link to={`/members/${member.handle}`} className={clsx(outlineButton, 'mt-auto self-start py-2')}>
+            View profile <Icon name="arrow" className="size-4" /><span className="sr-only">: {member.displayName}</span>
+          </Link>
+        </div>
+      </div>
+    </StudioCard>
+  );
+}
+
+function ProjectTile({ project }: { project: ProjectPreview }) {
+  const photo = photoOr(project.still, useStudioPhoto(poolPhoto('project', project.id)));
+  const to = `/${project.kind === 'Challenge' ? 'challenges' : 'projects'}/${project.id}`;
+  return (
+    <li className="relative isolate flex min-h-[13rem] flex-col justify-end overflow-hidden rounded-lg border border-line">
+      <div className="absolute inset-0 -z-10"><PhotoImg photo={photo} /></div>
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/75 to-ink/5" />
+      <div className="flex flex-col gap-1.5 p-4">
+        <h3 className="font-display text-2xl leading-tight">{project.title}</h3>
+        <p className="text-xs text-text/85">{[project.kind, project.stage].filter(Boolean).join(' • ')}</p>
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+          {project.lookingFor.length > 0
+            ? <Pill tone="violet" className="max-w-full truncate">Seeking {project.lookingFor.slice(0, 2).join(', ')}</Pill>
+            : <span />}
+          <Link to={to} className={arrowLink}>View {project.kind === 'Challenge' ? 'challenge' : 'project'} <Icon name="arrow" className="size-3.5" /><span className="sr-only">: {project.title}</span></Link>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+export function FeaturedProjects({ projects, className }: { projects: ProjectPreview[]; className?: string }) {
+  return (
+    <StudioCard aria-labelledby="discover-projects" className={clsx('flex flex-col gap-4 p-5', className)}>
+      <EyebrowTitle id="discover-projects" to="/projects">Featured projects</EyebrowTitle>
+      <ul className="grid gap-4 sm:grid-cols-2">{projects.map((p) => <ProjectTile key={p.id} project={p} />)}</ul>
+    </StudioCard>
+  );
+}
+
+export function Collaborators({ members, title, className }: { members: (Member | NearbyMember)[]; title: string; className?: string }) {
+  return (
+    <StudioCard aria-labelledby="discover-people" className={clsx('flex flex-col gap-4 p-5', className)}>
+      <SectionTitle id="discover-people" to="/members">{title}</SectionTitle>
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {members.map((m) => {
+          const primary = rankedRoleLabels(m.roles)[0]?.label;
+          return (
+            <li key={m.id} className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface-2">
+              <MemberPhoto member={m} className="aspect-[4/3] w-full" />
+              <div className="flex flex-1 flex-col gap-0.5 p-3">
+                <h3 className="truncate font-medium">{m.displayName}</h3>
+                {primary && <p className="truncate text-xs text-text/85">{primary}</p>}
+                {m.location && <p className="flex items-center gap-1 truncate text-xs text-text/85"><MiniIcon name="pin" className="size-3.5" />{m.location}</p>}
+                {/* The app has no connections or follows yet, so the action is the honest one: see their profile. */}
+                <Link to={`/members/${m.handle}`} className={clsx(smallOutline, 'mt-2 self-center')}>
+                  <MiniIcon name="person" className="size-3.5" />View profile<span className="sr-only">: {m.displayName}</span>
+                </Link>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </StudioCard>
+  );
+}
+
+/** Join, open or explain a Space, with the same rules as the Spaces page's Join button. */
+function SpaceAction({ space }: { space: Space }) {
+  const { viewer } = useViewer();
+  const bumpStore = useSession((s) => s.bumpStore);
+  const qc = useQueryClient();
+  const [error, setError] = useState<string | null>(null);
+  const state = joinState(viewer, space);
+  const join = useMutation({
+    mutationFn: () => joinSpace(viewer, space.id),
+    onSuccess: async (r) => {
+      if (!r.ok) return setError(r.errors[0] ?? 'That didn’t work.');
+      setError(null);
+      bumpStore();
+      await qc.invalidateQueries();
+    },
+  });
+  const wide = clsx(smallOutline, 'w-full py-2');
+  let control: React.ReactNode;
+  switch (state) {
+    case 'joined': control = <Link to={`/spaces/${space.slug}`} className={wide} aria-label={`Open ${space.name}`}>Open <Icon name="arrow" className="size-3.5" /></Link>; break;
+    case 'can-join': control = <button type="button" className={wide} disabled={join.isPending} onClick={() => join.mutate()} aria-label={`Join ${space.name}`}>{join.isPending ? 'Joining…' : 'Join Space'} <Icon name="arrow" className="size-3.5" /></button>; break;
+    case 'apply': control = <Link to="/lab/apply" className={wide} aria-label={`Apply to join ${space.name}`}>Apply to join</Link>; break;
+    case 'invite-only': control = <span className="inline-flex w-full items-center justify-center gap-1.5 py-2 text-xs text-text/85"><Icon name="lock" className="size-3.5" />Invite only</span>; break;
+    case 'needs-tier': {
+      const needed = spaceTierNeeded(space);
+      control = <Link to="/settings#membership" className={wide}>{needed ? `${tierName(needed)} and up` : 'Paid members'} · Upgrade<span className="sr-only">: {space.name}</span></Link>;
+      break;
+    }
+    case 'sign-in': control = <Link to="/join" className={wide}>Join the Collective</Link>; break;
+  }
+  return <div className="mt-auto flex flex-col gap-1">{control}{error && <p role="alert" className="text-xs text-danger">{error}</p>}</div>;
+}
+
+function SpaceTile({ space }: { space: Space }) {
+  const photo = photoOr(space.cover, useStudioPhoto(poolPhoto('space', space.id)));
+  return (
+    <li className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface-2">
+      <div className="relative h-24">
+        <PhotoImg photo={photo} />
+        <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded bg-ink/80 px-1.5 py-0.5 text-xs font-medium text-text">
+          <Icon name="users" className="size-3.5" />{compactCount(spaceMemberCount(space))}<span className="sr-only"> members</span>
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col gap-1 p-3">
+        <h3 className="text-lg font-medium leading-tight"><Link to={`/spaces/${space.slug}`} className="hover:text-tungsten">{space.name}</Link></h3>
+        <p className="line-clamp-2 text-xs text-text/85">{space.tagline}</p>
+        <div className="pt-2"><SpaceAction space={space} /></div>
+      </div>
+    </li>
+  );
+}
+
+export function ActiveSpaces({ spaces, title, className }: { spaces: Space[]; title: string; className?: string }) {
+  return (
+    <StudioCard aria-labelledby="discover-spaces" className={clsx('flex flex-col gap-4 p-5', className)}>
+      <SectionTitle id="discover-spaces" to="/spaces">{title}</SectionTitle>
+      <ul className="grid gap-3 sm:grid-cols-3">{spaces.map((s) => <SpaceTile key={s.id} space={s} />)}</ul>
+    </StudioCard>
+  );
+}
+
+/** RSVP from the card: "going" in one press, with the same rules (waitlist, sign-ups, cancelled events) as the event page. */
+function RsvpControl({ event }: { event: CommunityEvent }) {
+  const { viewer } = useViewer();
+  const qc = useQueryClient();
+  const { data: a } = useQuery({ queryKey: ['attendance', event.id, viewer.member?.id], queryFn: () => getAttendance(viewer, event.id), enabled: Boolean(viewer.member) });
+  const [error, setError] = useState<string | null>(null);
+  const rsvp = useMutation({
+    mutationFn: (wanted: 'going' | null) => setRsvp(viewer, event.id, wanted),
+    onSuccess: (r) => {
+      if (!r.ok) return setError(r.errors[0] ?? 'That didn’t work.');
+      setError(null);
+      void qc.invalidateQueries({ queryKey: ['attendance', event.id] });
+    },
+  });
+  if (!viewer.member) return <Link to="/join" className={smallGold}>Join to RSVP<span className="sr-only">: {event.title}</span></Link>;
+  if (!a) return null;
+  const full = a.capacity != null && a.going >= a.capacity;
+  const closed = a.registrationRequired && !!a.registrationClosesAt && Date.parse(a.registrationClosesAt) < Date.now();
+  let control: React.ReactNode;
+  if (a.mine === 'going' || a.mine === 'waitlist') {
+    control = (
+      <span className="flex flex-col items-end gap-1">
+        <span className="text-xs font-semibold text-tungsten">{a.mine === 'waitlist' ? 'On the waitlist' : 'You’re going'}</span>
+        <button type="button" className="text-xs text-text/85 underline-offset-2 hover:underline" disabled={rsvp.isPending} onClick={() => rsvp.mutate(null)}>
+          {a.mine === 'waitlist' ? 'Leave the waitlist' : 'Cancel RSVP'}<span className="sr-only">: {event.title}</span>
+        </button>
+      </span>
+    );
+  } else if (closed) {
+    control = <span className="text-xs text-text/85">Sign-ups closed</span>;
+  } else {
+    control = (
+      <button type="button" className={smallGold} disabled={rsvp.isPending} onClick={() => rsvp.mutate('going')}>
+        {full ? 'Waitlist' : a.registrationRequired ? 'Sign up' : 'RSVP'}<span className="sr-only">: {event.title}</span>
+      </button>
+    );
+  }
+  return <span className="flex flex-col items-end gap-1">{control}{error && <span role="alert" className="text-xs text-danger">{error}</span>}</span>;
+}
+
+function EventRow({ event }: { event: CommunityEvent }) {
+  const photo = photoOr(event.image?.src ? event.image : event.banner, useStudioPhoto(poolPhoto('event', event.id)));
+  return (
+    <li className="flex items-center gap-3 border-t border-line pt-3 first:border-t-0 first:pt-0">
+      <DateChip iso={event.startsAt} />
+      <div className="hidden h-14 w-20 shrink-0 overflow-hidden rounded-md sm:block"><PhotoImg photo={photo} /></div>
+      <div className="min-w-0 flex-1">
+        <h3 className="truncate text-sm font-medium"><Link to={`/events/${event.id}`} className="hover:text-tungsten">{event.title}</Link></h3>
+        <p className="flex items-center gap-1 truncate text-xs text-text/85"><MiniIcon name="pin" className="size-3.5" />{event.location}</p>
+        <p className="flex items-center gap-1 truncate text-xs text-text/85"><MiniIcon name="calendar" className="size-3.5" />{whenLabel(event.startsAt)}</p>
+      </div>
+      <RsvpControl event={event} />
+    </li>
+  );
+}
+
+export function UpcomingEvents({ events, title, className }: { events: CommunityEvent[]; title: string; className?: string }) {
+  return (
+    <StudioCard aria-labelledby="discover-events" className={clsx('flex flex-col gap-4 p-5', className)}>
+      <SectionTitle id="discover-events" to="/events">{title}</SectionTitle>
+      <ul className="flex flex-col gap-3">{events.map((e) => <EventRow key={e.id} event={e} />)}</ul>
+    </StudioCard>
+  );
+}
+
+function CallRow({ call, project, roles }: { call: CastingCall; project?: ProjectPreview; roles: number }) {
+  const photo = photoOr(project?.still, useStudioPhoto(poolPhoto('casting', call.id)));
+  const where = call.remote ? (call.location ? `${call.location} or remote` : 'Remote') : call.location;
+  return (
+    <li className="flex items-center gap-3 border-t border-line pt-3 first:border-t-0 first:pt-0">
+      <div className="h-16 w-24 shrink-0 overflow-hidden rounded-md"><PhotoImg photo={photo} /></div>
+      <div className="min-w-0 flex-1">
+        <h3 className="flex items-center gap-1.5 truncate text-sm font-medium"><Icon name="casting" className="size-4 shrink-0 text-tungsten" />{call.title}</h3>
+        <p className="truncate text-xs text-text/85">{call.roleName}{roles > 1 ? ` • ${roles} roles open` : ''}</p>
+        <p className="truncate text-xs text-text/85">{[call.paid ? call.pay || 'Paid' : 'Unpaid', where].filter(Boolean).join(' • ')}</p>
+      </div>
+      <Link to={`/casting/${call.id}`} className={clsx(arrowLink, 'shrink-0')}>View details <Icon name="arrow" className="size-3.5" /><span className="sr-only">: {call.roleName}, {call.title}</span></Link>
+    </li>
+  );
+}
+
+export function CastingCalls({ calls, allCalls, projects, title, className }: { calls: CastingCall[]; allCalls: CastingCall[]; projects: ProjectPreview[]; title: string; className?: string }) {
+  return (
+    <StudioCard aria-labelledby="discover-casting" className={clsx('flex flex-col gap-4 p-5', className)}>
+      <SectionTitle id="discover-casting" to="/casting">{title}</SectionTitle>
+      <ul className="flex flex-col gap-3">
+        {calls.map((c) => (
+          <CallRow key={c.id} call={c} project={projects.find((p) => p.id === c.projectId)} roles={c.projectId ? allCalls.filter((x) => x.projectId === c.projectId).length : 1} />
+        ))}
+      </ul>
+    </StudioCard>
+  );
+}
+
+function LearningRow({ item }: { item: LearningItem }) {
+  const poolId = poolPhoto('learning', item.id);
+  const fallback = useStudioPhoto(poolId);
+  if (item.kind === 'workshop') {
+    const e = item.event;
+    return (
+      <Row photo={photoOr(e.image?.src ? e.image : e.banner, fallback)} title={e.title} line="Workshop" detail={<><MiniIcon name="calendar" className="size-3.5" />{whenLabel(e.startsAt)}</>}
+        to={`/events/${e.id}`} action="Details" />
+    );
+  }
+  if (item.kind === 'resource') {
+    const r = item.resource;
+    return (
+      <Row photo={fallback} title={r.title} line={`Resource library • ${RESOURCE_CATEGORIES.find((c) => c.id === r.categoryId)?.label ?? 'Resource'}`} detail={r.description ? <span className="truncate">{r.description}</span> : null}
+        to="/resources" action="Open library" />
+    );
+  }
+  const j = item.job;
+  return (
+    <Row photo={fallback} title={j.title} line={[j.kind === 'crew_call' ? 'Crew call' : 'Paid gig', j.department].filter(Boolean).join(' • ')}
+      detail={<>{[j.rate, j.remote ? 'Remote' : j.location].filter(Boolean).join(' • ')}</>} to={`/jobs/${j.id}`} action="View job" />
+  );
+}
+
+function Row({ photo, title, line, detail, to, action }: { photo: ReturnType<typeof useStudioPhoto>; title: string; line: string; detail: React.ReactNode; to: string; action: string }) {
+  return (
+    <li className="flex items-center gap-3 border-t border-line pt-3 first:border-t-0 first:pt-0">
+      <div className="h-16 w-24 shrink-0 overflow-hidden rounded-md"><PhotoImg photo={photo} /></div>
+      <div className="min-w-0 flex-1">
+        <h3 className="truncate text-sm font-medium">{title}</h3>
+        <p className="truncate text-xs text-text/85">{line}</p>
+        {detail && <p className="flex items-center gap-1 truncate text-xs text-text/85">{detail}</p>}
+      </div>
+      <Link to={to} className={clsx(arrowLink, 'shrink-0')}>{action} <Icon name="arrow" className="size-3.5" /><span className="sr-only">: {title}</span></Link>
+    </li>
+  );
+}
+
+export function LearningOpportunities({ items, title, to, className }: { items: LearningItem[]; title: string; to: string; className?: string }) {
+  return (
+    <StudioCard aria-labelledby="discover-learning" className={clsx('flex flex-col gap-4 p-5', className)}>
+      <SectionTitle id="discover-learning" to={to}>{title}</SectionTitle>
+      <ul className="flex flex-col gap-3">{items.map((i) => <LearningRow key={i.id} item={i} />)}</ul>
+    </StudioCard>
+  );
+}

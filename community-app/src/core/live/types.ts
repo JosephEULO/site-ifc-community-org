@@ -102,7 +102,24 @@ export interface Meeting {
   endedAt: string | null;
   /** People in it now (live meetings only). */
   inCall: number;
+  /**
+   * A private call started from a 1:1 chat in Messages (Studio, Joey 2026-11-15): only these two members can see or join it.
+   * Private calls belong to no Space, so `space` is a stand-in with an empty id and slug.
+   */
+  privateFor?: string[];
 }
+
+/** Calls from a 1:1 chat: switched on with Meetings (Admin, Live), and only for people with Live's tier. */
+export interface CallAccess {
+  /** Meetings (the group video provider) are switched on. */
+  on: boolean;
+  /** This member may start a call (Live's tier, not an AI account). */
+  canCall: boolean;
+}
+export type CallKind = 'voice' | 'video';
+export const CALLS_OFF_NOTE = 'Calls aren’t switched on yet.';
+/** The stand-in "Space" a private call shows. */
+export const PRIVATE_CALL_SPACE = { id: '', name: 'Private call', slug: '' } as const;
 
 export interface MeetingAccess {
   meetingsOn: boolean;

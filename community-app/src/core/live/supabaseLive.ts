@@ -9,7 +9,7 @@ import { supabase } from '../api/supabaseClient';
 import { pictureSrc } from '../api/supabaseApi';
 import type { MemberCard } from '../collab/types';
 import type * as Mock from './mockLive';
-import { asCameraProvider, liveSessionProblems, meetingProblems, type LiveMessage, type LiveSession, type LiveSettings, type Meeting } from './types';
+import { asCameraProvider, CALLS_OFF_NOTE, liveSessionProblems, meetingProblems, type LiveMessage, type LiveSession, type LiveSettings, type Meeting } from './types';
 
 const fail = <T,>(e: PostgrestError | string | null | undefined): WriteResult<T> => ({ ok: false, errors: [typeof e === 'string' ? e : e?.message ?? 'That didn’t work. Try again.'] });
 const db = () => supabase();
@@ -173,3 +173,10 @@ export const leaveMeeting: typeof Mock.leaveMeeting = async (_claimed, id) => {
 
 /** The real site joins through the live-pass function (index.ts), which calls public.meeting_join. */
 export const joinMeetingDemo: typeof Mock.joinMeetingDemo = async () => ({ ok: false, errors: ['Join through the live-pass function.'] });
+
+/**
+ * Private calls from Messages need a database change first (a meeting with two members and no Space, and the join rule for
+ * it), so on the real site they stay off and nothing is created.
+ */
+export const callAccess: typeof Mock.callAccess = async () => ({ on: false, canCall: false });
+export const startPrivateCall: typeof Mock.startPrivateCall = async () => fail(CALLS_OFF_NOTE);
