@@ -144,6 +144,9 @@ describe('event and project Admin sections', () => {
     const pic = pagePicture(card) as HTMLElement;
     expect(pic.querySelector('.event-date-tile')).not.toBeNull();
     expect(pic.querySelector('img')).toBeNull();
+    // It sits on top of the banner, not behind it, and an event with no banner shows a film photo, not a plain blur.
+    expect(pic.querySelector('.event-date-tile')!.className).toMatch(/\brelative\b.*\bz-10\b|\bz-10\b.*\brelative\b/);
+    expect(card.querySelector('img')).not.toBeNull();
   });
 
   it('an event’s About is edited from its card and logged', async () => {

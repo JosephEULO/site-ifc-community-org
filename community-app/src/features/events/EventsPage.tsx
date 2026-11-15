@@ -8,6 +8,9 @@ import type { CommunityEvent } from '@/core/types';
 import { EventFormDialog } from './EventFormDialog';
 import { EventRsvp, RegistrationSettings } from '../community/EventRsvp';
 import { HeroBanner } from '../hero/HeroBanner';
+import { normalizeHero } from '@/core/hero';
+import { useStudioPhoto } from '../studio/kit';
+import { poolPhoto } from '../studio/photos';
 import { AdminSection, PageAdminPanel } from '../admin/PageAdminPanel';
 import { EditableAbout } from '../admin/EditableAbout';
 import { isSuperAdmin } from '@/core/permissions';
@@ -28,19 +31,25 @@ export function EventCard({ event: e, onEdit, standalone = false }: { event: Com
   const canEditPictures = canEditEventPictures(viewer, e, space);
   const fallback = eventFallback(e);
   const banner = e.banner ?? fallback;
+  // No banner of its own: a steady film photo from the event pool, not a plain blur (Joey, 2026-11-15).
+  const pool = useStudioPhoto(poolPhoto('event', e.id));
+  const shownBanner = banner.src ? banner : { ...banner, src: pool.src, alt: pool.alt, focusX: pool.focusX ?? 50, focusY: pool.focusY ?? 50 };
+  // Slides that are only colour, with no picture or video, would hide that photo, so they're left out.
+  const realSlides = normalizeHero(e.hero).slides.some((sl) => (sl.kind === 'video' ? Boolean(sl.videoUrl || sl.videoFile) : Boolean(sl.picture?.src)));
   const image = e.image ?? fallback;
   const showAvatar = e.showAvatar !== false;
   const owner = { kind: 'event', id: e.id } as const;
   const ownerLabel = `${e.title}’s`;
   return (
     <Card className="overflow-hidden">
-      <HeroBanner banner={banner} hero={e.hero} label={e.title} compact={!standalone} showAdminNotes={isSuperAdmin(viewer)} decorative className={standalone ? 'h-36 sm:h-52' : 'h-24 sm:h-28'} />
-      <div className="flex gap-5 p-5">
-        <div className="flex shrink-0 flex-col items-center gap-3">
+      <HeroBanner banner={shownBanner} hero={realSlides ? e.hero : undefined} label={e.title} compact={!standalone} showAdminNotes={isSuperAdmin(viewer)} decorative className={standalone ? 'h-36 sm:h-52' : 'h-24 sm:h-28'} />
+      {/* Phones: the date sits above the title and the text gets the full width. */}
+      <div className="flex flex-col gap-4 p-5 sm:flex-row sm:gap-5">
+        <div className="flex shrink-0 flex-col items-start gap-3 sm:items-center">
           {/* The event's avatar is its date (Joey, 2026-11-15). */}
           {/* "Show the event picture over the banner" now places the date over the banner, or below it when off. */}
           {showAvatar
-            ? <span data-page-picture className="contents"><DateTile iso={e.startsAt} size="xl" className="-mt-14 ring-4 ring-surface" /></span>
+            ? <span data-page-picture className="contents"><DateTile iso={e.startsAt} size="xl" className="relative z-10 -mt-14 ring-4 ring-surface" /></span>
             : <DateTile iso={e.startsAt} size="xl" />}
         </div>
         <div className="min-w-0 flex-1">
