@@ -83,6 +83,14 @@ describe('accessibility (axe-core)', () => {
     }, 15000);
   }
 
+  // The Studio layout (Joey's mockups): every page it redesigns, as a visitor, a member and the Super Admin.
+  for (const [path, account] of [['/', 'visitor'], ['/', 'member'], ['/', 'admin'], ['/spaces/lounge', 'member'], ['/discover', 'member'], ['/discover', 'visitor'], ['/members/maya-okafor', 'member'], ['/members/maya-okafor', 'admin'], ['/members/joseph', 'member'], ['/events', 'member'], ['/events', 'admin'], ['/settings', 'member']] as const) {
+    it(`${path} as ${account} in the Studio layout has no violations`, async () => {
+      useLayoutStore.setState({ choice: 'studio', openGroups: {} });
+      expect(await violations(path, account)).toEqual([]);
+    }, 20000);
+  }
+
   // The calm layout (layout module): the screens it changes most, as a member and as the Super Admin.
   for (const [path, account] of [['/', 'member'], ['/', 'admin'], ['/members/maya-okafor', 'admin'], ['/events', 'member'], ['/jobs', 'member'], ['/settings', 'member']] as const) {
     it(`${path} as ${account} in the calm layout has no violations`, async () => {

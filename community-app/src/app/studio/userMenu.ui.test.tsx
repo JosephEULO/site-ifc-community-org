@@ -47,7 +47,7 @@ describe('Studio user menu', () => {
     expect(within(menu).getByRole('menuitem', { name: /My Submissions/ })).toHaveTextContent('Rough Cuts');
     expect(href('Saved Items')).toBe('/saved');
     expect(href('Account Settings')).toBe('/settings');
-    expect(href('Notification Preferences')).toBe('/settings');
+    expect(href('Notification Preferences')).toBe('/settings#notifications');
     expect(href('Help & Support')).toBe('/help');
     expect(within(menu).getByRole('menuitem', { name: 'Log Out' })).toBeInTheDocument();
   });

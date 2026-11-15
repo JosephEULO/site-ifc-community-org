@@ -137,8 +137,7 @@ function Glance({ member }: { member: Member }) {
       <dl className="flex flex-col gap-2.5 text-sm">
         {rows.map((r) => (
           <div key={r.label} className="flex items-start gap-3">
-            <span className="mt-0.5 text-text/85">{r.icon}</span>
-            <dt className="font-semibold">{r.label}:</dt>
+            <dt className="flex shrink-0 items-start gap-3 font-semibold"><span aria-hidden className="mt-0.5 text-text/85">{r.icon}</span>{r.label}:</dt>
             <dd className="min-w-0 text-text/85">{r.value}</dd>
           </div>
         ))}

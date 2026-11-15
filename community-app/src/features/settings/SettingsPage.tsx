@@ -140,7 +140,7 @@ function NotificationsSection({ settings, save }: { settings: MemberSettings; sa
   const set = (key: keyof Omit<MemberSettings['notifications'], 'digest'>) => (v: boolean) => save((s) => ({ ...s, notifications: { ...s.notifications, [key]: v } }));
   const digestId = useId();
   return (
-    <Section title="Notifications" description="Choose what you hear about." badge={<MockBadge>Delivery arrives in Phase 2</MockBadge>}>
+    <Section anchor="notifications" title="Notifications" description="Choose what you hear about." badge={<MockBadge>Delivery arrives in Phase 2</MockBadge>}>
       <Row label="Mentions" hint="When someone tags you in a post, comment, event or project."><Switch label="Mentions" checked={n.mentions} onChange={set('mentions')} /></Row>
       <Row label="Comments and replies" hint="On your posts and threads you joined."><Switch label="Comments and replies" checked={n.comments} onChange={set('comments')} /></Row>
       <Row label="Events and workshops" hint="Reminders for events you RSVP to."><Switch label="Events and workshops" checked={n.events} onChange={set('events')} /></Row>

@@ -61,7 +61,7 @@ export function FeaturedProjects() {
       ) : projects.length === 0 ? (
         <p className="text-sm text-muted">No open projects right now.</p>
       ) : (
-        <div role="region" aria-roledescription="carousel" aria-label="Featured projects">
+        <div role="region" aria-roledescription="carousel" aria-label="Featured projects carousel">
           {projects.map((p, i) => <Slide key={p.id} project={p} id={`${base}-slide-${i}`} hidden={i !== current} />)}
           {projects.length > 1 && (
             <div className="mt-3 flex items-center justify-between gap-2">

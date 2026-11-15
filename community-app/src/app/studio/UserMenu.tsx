@@ -78,7 +78,7 @@ export function UserMenu() {
           <MenuLink to="/saved" icon={{ ds: 'saved' }}>Saved Items</MenuLink>
           <Dropdown.Separator className={separator} />
           <MenuLink to="/settings" icon={{ ds: 'gear' }}>Account Settings</MenuLink>
-          <MenuLink to="/settings" icon={{ ds: 'bell' }}>Notification Preferences</MenuLink>
+          <MenuLink to="/settings#notifications" icon={{ ds: 'bell' }}>Notification Preferences</MenuLink>
           <MenuLink to="/help" icon={{ ds: 'help' }}>Help &amp; Support</MenuLink>
           <Dropdown.Separator className={separator} />
           <Dropdown.Item className={item} onSelect={async () => { await signOut(); await queryClient.invalidateQueries(); navigate('/'); }}>

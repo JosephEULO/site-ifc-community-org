@@ -1,4 +1,6 @@
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
+import { useLayout } from '@/core/layout';
+import { rankedRoleLabels } from '@/core/taxonomy';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { AnimatePresence, m } from 'motion/react';
@@ -85,6 +87,7 @@ function WritingMenu({ label, items }: { label: string; items: { key: string; la
 export function PostCard({ item, spaceSlug, openComments = false }: { item: FeedItem; spaceSlug?: string; openComments?: boolean }) {
   const { author, space } = item;
   const { viewer } = useViewer();
+  const layoutName = useLayout();
   const queryClient = useQueryClient();
   // Local copy so reactions and comments update instantly; the mock API is the source of truth.
   const [post, setPost] = useState<Post>(item.post);
@@ -171,16 +174,32 @@ export function PostCard({ item, spaceSlug, openComments = false }: { item: Feed
     },
   });
 
+  const studio = layoutName === 'studio';
+  const primaryRole = rankedRoleLabels(author.roles)[0];
   return (
     <Card as="article" className={clsx('p-5 sm:p-6', post.hiddenAt && 'opacity-70')}>
       <header className="flex items-start gap-3">
         <Link to={`/members/${author.handle}`} aria-hidden="true" tabIndex={-1} className="shrink-0 rounded-full"><Avatar member={author} /></Link>
         <div className="min-w-0 flex-1">
-          <Link to={`/members/${author.handle}`} className="font-medium hover:underline">{author.displayName}</Link>{showsAiTag(author) && <AiBadge />}
-          <RoleLine roles={author.roles} size="sm" spaceSlug={spaceSlug} />
+          {studio ? (
+            // Studio layout (Joey's mockups): name with the primary role as a gold pill, and "In <Space>" in gold.
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <Link to={`/members/${author.handle}`} className="text-[17px] font-semibold hover:underline">{author.displayName}</Link>{showsAiTag(author) && <AiBadge />}
+              {primaryRole && (
+                <Link to={spaceSlug ? `/spaces/${spaceSlug}?tab=members&role=${primaryRole.role.id}` : `/members?role=${primaryRole.role.id}`} className="rounded-full border border-tungsten/70 px-2 py-px text-[11px] font-medium text-tungsten hover:bg-tungsten/10">
+                  <span className="sr-only">Primary role: </span>{primaryRole.label}
+                </Link>
+              )}
+            </p>
+          ) : (
+            <>
+              <Link to={`/members/${author.handle}`} className="font-medium hover:underline">{author.displayName}</Link>{showsAiTag(author) && <AiBadge />}
+              <RoleLine roles={author.roles} size="sm" spaceSlug={spaceSlug} />
+            </>
+          )}
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
             <time dateTime={post.createdAt}>{timeAgo(post.createdAt)}</time>
-            {space && <>·<Link to={space.slug === 'lab' ? '/lab' : `/spaces/${space.slug}`} className="hover:text-text">{space.name}</Link></>}
+            {space && <>·{studio ? <span>In <Link to={space.slug === 'lab' ? '/lab' : `/spaces/${space.slug}`} className="font-medium text-tungsten hover:underline">{space.name}</Link></span> : <Link to={space.slug === 'lab' ? '/lab' : `/spaces/${space.slug}`} className="hover:text-text">{space.name}</Link>}</>}
             ·<VisibilityTag item={item} />
             {post.demoCreated && <MockBadge className="ml-1">Demo post</MockBadge>}
           </p>
