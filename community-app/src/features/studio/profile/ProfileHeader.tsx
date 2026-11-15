@@ -4,7 +4,7 @@
  * gold frame, their name, primary role, roles line, city and joining year, and Message, Edit profile and "More".
  */
 import clsx from 'clsx';
-import { useEffect, useId, useRef, useState } from 'react';
+import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import { Link } from 'react-router';
 import { isModuleOn } from '@/core/api';
 import { normalizeHero } from '@/core/hero';
@@ -19,7 +19,8 @@ import { MemberPhoto, MiniIcon } from '../discover/bits';
 
 /** The member's own cover (a banner picture or slides) when they have one. */
 export function hasOwnCover(member: Member) {
-  return Boolean(member.banner.src) || normalizeHero(member.hero).slides.length > 0;
+  // Slides count only when they hold a real picture or video; empty gradient slides would just paint the header dark.
+  return Boolean(member.banner.src) || normalizeHero(member.hero).slides.some((sl) => (sl.kind === 'video' ? Boolean(sl.videoUrl || sl.videoFile) : Boolean(sl.picture?.src)));
 }
 
 function Cover({ member, superAdmin }: { member: Member; superAdmin: boolean }) {
@@ -30,42 +31,26 @@ function Cover({ member, superAdmin }: { member: Member; superAdmin: boolean }) 
   return <PhotoImg photo={fallback} />;
 }
 
-/** The "..." menu: Edit profile and Admin for the people allowed to use them. */
+/**
+ * The "..." menu: Edit profile and Admin for the people allowed to use them. A Radix menu drawn in a portal, so the
+ * header's rounded, clipped card can't cut it off (Joey, 2026-11-15: "fix this").
+ */
 function MoreMenu({ items }: { items: { key: string; label: string; to?: string; onSelect?: () => void }[] }) {
-  const [open, setOpen] = useState(false);
-  const menuId = useId();
-  const root = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: MouseEvent | KeyboardEvent) => {
-      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !root.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('mousedown', close);
-    document.addEventListener('keydown', close);
-    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', close); };
-  }, [open]);
   if (!items.length) return null;
-  const item = 'block w-full px-4 py-2 text-left text-sm text-text hover:bg-surface-2 hover:text-tungsten';
+  const item = 'block w-full cursor-pointer rounded-md px-3 py-2 text-left text-sm text-text outline-none data-[highlighted]:bg-surface-2 data-[highlighted]:text-tungsten';
   return (
-    <div ref={root} className="relative">
-      <button
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-controls={open ? menuId : undefined}
-        onClick={() => setOpen((o) => !o)}
-        className="grid size-11 place-items-center rounded-full border border-line bg-ink/60 text-text transition hover:border-tungsten hover:text-tungsten"
-      >
+    <Dropdown.Root modal={false}>
+      <Dropdown.Trigger className="grid size-11 place-items-center rounded-full border border-line bg-ink/60 text-text transition hover:border-tungsten hover:text-tungsten data-[state=open]:border-tungsten data-[state=open]:text-tungsten">
         <Icon name="more" className="size-5" /><span className="sr-only">More actions</span>
-      </button>
-      {open && (
-        <div id={menuId} role="menu" aria-label="More actions" className="absolute right-0 top-full z-30 mt-2 min-w-44 overflow-hidden rounded-lg border border-line bg-surface py-1 shadow-xl">
+      </Dropdown.Trigger>
+      <Dropdown.Portal>
+        <Dropdown.Content align="end" sideOffset={8} collisionPadding={12} aria-label="More actions" className="z-[60] min-w-52 rounded-lg border border-line bg-surface p-1 shadow-2xl shadow-black/60">
           {items.map((i) => i.to
-            ? <Link key={i.key} role="menuitem" to={i.to} className={item} onClick={() => setOpen(false)}>{i.label}</Link>
-            : <button key={i.key} type="button" role="menuitem" className={item} onClick={() => { setOpen(false); i.onSelect?.(); }}>{i.label}</button>)}
-        </div>
-      )}
-    </div>
+            ? <Dropdown.Item key={i.key} asChild><Link to={i.to} className={item}>{i.label}</Link></Dropdown.Item>
+            : <Dropdown.Item key={i.key} className={item} onSelect={() => i.onSelect?.()}>{i.label}</Dropdown.Item>)}
+        </Dropdown.Content>
+      </Dropdown.Portal>
+    </Dropdown.Root>
   );
 }
 
@@ -86,8 +71,8 @@ export function ProfileHeader({ member, isOwner, canEditProfile, canAdmin, super
   return (
     <header className="relative isolate overflow-hidden rounded-xl border border-line">
       <div className="absolute inset-0 -z-10"><Cover member={member} superAdmin={superAdmin} /></div>
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/80 to-ink/15" />
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-ink/70 to-transparent" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-ink/95 via-ink/55 to-transparent" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-ink/60 to-transparent" />
 
       {/* Words sit over the cover; clicks pass through to the cover's slide controls except on links and buttons. */}
       <div className="pointer-events-none flex flex-col gap-5 p-5 sm:p-7 [&_a]:pointer-events-auto [&_button]:pointer-events-auto">

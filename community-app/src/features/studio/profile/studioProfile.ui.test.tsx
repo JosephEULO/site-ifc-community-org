@@ -57,6 +57,8 @@ describe('Studio member profile (Joey’s mockup, 2026-11-15)', () => {
     await screen.findByRole('heading', { level: 1, name: 'Maya Okafor' }, W);
     await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
     const menu = screen.getByRole('menu', { name: 'More actions' });
+    // Drawn outside the clipped header card, so nothing cuts it off (Joey, 2026-11-15).
+    expect(menu.closest('header')).toBeNull();
     expect(within(menu).getByRole('menuitem', { name: 'Edit profile' })).toHaveAttribute('href', '/members/maya-okafor/edit');
     await userEvent.click(within(menu).getByRole('menuitem', { name: /Admin/ }));
     expect(screen.getByRole('tab', { name: 'Admin' })).toHaveAttribute('aria-selected', 'true');
