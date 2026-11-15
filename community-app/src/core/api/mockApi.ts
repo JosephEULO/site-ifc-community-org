@@ -4,6 +4,7 @@
  * server must. Swap this module for a real client behind the same function signatures.
  */
 import * as seed from './seed';
+import { normalizeSkills, sameSkills, skillProblems } from '@/core/profile/skills';
 import { store } from './store';
 import { postStore } from './postStore';
 import { membershipStore } from './membershipStore';
@@ -124,6 +125,8 @@ export interface MemberFilters {
   departmentId?: string | null;
   /** Match the category or role against the primary role only (default: any of the three). */
   primaryOnly?: boolean;
+  /** Members who list this skill (any part of a skill's name, ignoring case). */
+  skill?: string | null;
 }
 
 /**
@@ -148,8 +151,11 @@ export function getMembers(filters: MemberFilters = {}, claimed?: Viewer): Promi
       if (q) {
         const textHit = [m.displayName, m.handle, m.location].some((t) => t.toLowerCase().includes(q));
         const roleHit = roleSearchTerms(filters.primaryOnly ? m.roles.filter((r) => r.rank === 1) : m.roles).some((t) => t.toLowerCase().includes(q));
-        if (!textHit && !roleHit) return null;
+        const skillHit = (m.skills ?? []).some((s) => s.toLowerCase().includes(q));
+        if (!textHit && !roleHit && !skillHit) return null;
       }
+      const skillWanted = filters.skill?.trim().toLowerCase();
+      if (skillWanted && !(m.skills ?? []).some((s) => s.toLowerCase().includes(skillWanted))) return null;
       const primary = ranked[0];
       const primaryHit =
         (filters.roleId ? primary?.id === filters.roleId : false) ||
@@ -320,6 +326,24 @@ export function saveProfileLayout(claimed: Viewer, memberId: string, layout: Pro
   if (viewer.member && viewer.member.id !== existing.id) {
     const before = normalizeLayout(existing.layout);
     if (!sameLayout(before, next)) adminStore.log({ actorId: viewer.member.id, area: 'member', summary: `Edited ${existing.displayName}'s profile`, detail: 'Changed the section layout', before: { layout: before }, after: { layout: next } });
+  }
+  return delay({ ok: true, value: updated });
+}
+
+/** A member's skills (Joey, 2026-11-15): the member, moderators and the Super Admin; staff changes are logged. */
+export function saveProfileSkills(claimed: Viewer, memberId: string, skills: string[]): Promise<WriteResult<Member>> {
+  const viewer = trusted(claimed);
+  const existing = store.byId(memberId);
+  if (!existing) return delay({ ok: false, errors: ['Profile not found.'] });
+  if (!canEditMemberProfile(viewer, existing)) return delay({ ok: false, errors: ['You can only change your own skills.'] });
+  const errors = skillProblems(skills);
+  if (errors.length) return delay({ ok: false, errors });
+  const next = normalizeSkills(skills);
+  const before = existing.skills ?? [];
+  const updated: Member = { ...existing, skills: next };
+  store.upsert(updated);
+  if (viewer.member && viewer.member.id !== existing.id && !sameSkills(before, next)) {
+    adminStore.log({ actorId: viewer.member.id, area: 'member', summary: `Edited ${existing.displayName}'s profile`, detail: 'Changed their skills', before: { skills: before }, after: { skills: next } });
   }
   return delay({ ok: true, value: updated });
 }

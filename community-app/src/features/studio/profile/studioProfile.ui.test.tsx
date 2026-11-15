@@ -47,8 +47,22 @@ describe('Studio member profile (Joey’s mockup, 2026-11-15)', () => {
     expect(await screen.findByRole('link', { name: 'Edit profile' }, W)).toHaveAttribute('href', '/me/edit');
     expect(screen.queryByRole('button', { name: /Message\s+Maya Okafor/ })).not.toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Admin' })).toBeInTheDocument();
-    // The owner's Roles & Skills card links to the editor.
-    expect(within(screen.getByRole('region', { name: 'Roles & Skills' })).getByRole('link', { name: /Edit/ })).toHaveAttribute('href', '/me/edit');
+    // Roles and skills are separate cards (Joey, 2026-11-15), each opening the editor at its own section.
+    expect(within(screen.getByRole('region', { name: 'Roles' })).getByRole('link', { name: /Edit/ })).toHaveAttribute('href', '/me/edit#roles-h');
+    const skills = screen.getByRole('region', { name: 'Skills' });
+    expect(within(skills).getByRole('link', { name: /^(Edit|Add)/ })).toHaveAttribute('href', '/me/edit#skills-h');
+  });
+
+  it('lists skills apart from roles, each one opening the directory filtered to it', async () => {
+    as('applicant');
+    renderAt('/members/joseph');
+    await screen.findByRole('heading', { level: 1, name: 'Joseph A. Eulo' }, W);
+    const skills = screen.getByRole('region', { name: 'Skills' });
+    const first = within(skills).getAllByRole('link')[0];
+    expect(first?.getAttribute('href')).toMatch(/^\/members\?skill=/);
+    // Their roles are not repeated in the skills card.
+    const roles = within(screen.getByRole('region', { name: 'Roles' })).getAllByRole('listitem').map((li) => li.textContent);
+    for (const r of roles) expect(within(skills).queryByText(r!)).not.toBeInTheDocument();
   });
 
   it('lets staff open the Admin controls and edit the profile', async () => {

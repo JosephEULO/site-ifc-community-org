@@ -16,6 +16,7 @@ const baseMembers: Omit<Member, 'portfolio'>[] = [
     bio: 'Founder of the Indie Film Collective and Indie Film Lab. Shoot with what you got.',
     avatar: still('#e8a24a', '#7a3b12', 'Portrait placeholder'), banner: still('#2a1a0e', '#0d0c0b', 'Banner placeholder', 160),
     roles: [{ roleId: 'director', rank: 1 }, { roleId: 'producer', rank: 2 }, { roleId: 'screenwriter', rank: 3 }],
+    skills: ['Directing actors', 'Budgeting', 'Screenwriting', 'Teaching and workshops', 'DaVinci Resolve', 'AI-assisted filmmaking'],
     platformRole: 'super_admin', openToCollaborate: true, joinedYear: 2012, fictional: false,
   },
   {
@@ -23,6 +24,7 @@ const baseMembers: Omit<Member, 'portfolio'>[] = [
     bio: 'Cinematographer chasing available light. Currently shooting a short about night-shift nurses.',
     avatar: still('#c97b5a', '#3b1d16', 'Portrait placeholder'), banner: still('#1b2a33', '#0d0c0b', 'Banner placeholder', 160),
     roles: [{ roleId: 'cinematographer', rank: 1 }, { roleId: 'photographer', rank: 2 }],
+    skills: ['Cinematography', 'Handheld', 'Low-budget lighting', 'Drone pilot (licensed)', 'Color grading'],
     platformRole: 'member', openToCollaborate: true, joinedYear: 2021, fictional: true,
     links: [{ kind: 'website', url: 'https://maya-okafor.example' }, { kind: 'portfolio', url: 'https://maya-okafor.example/work' }, { kind: 'instagram', url: 'https://www.instagram.com/mayaokafor.example' }, { kind: 'imdb', url: 'https://www.imdb.com/name/nm0000000/' }, { kind: 'vimeo', url: 'https://vimeo.com/mayaokaforexample' }],
   },
@@ -38,6 +40,7 @@ const baseMembers: Omit<Member, 'portfolio'>[] = [
     bio: 'Editor and colorist. I believe every cut is a decision about memory.',
     avatar: still('#5f9fb5', '#132a33', 'Portrait placeholder'), banner: still('#13262e', '#0d0c0b', 'Banner placeholder', 160),
     roles: [{ roleId: 'editor', rank: 1 }, { roleId: 'colorist', rank: 2 }, { roleId: 'director', rank: 3 }],
+    skills: ['Editing', 'Color grading', 'DaVinci Resolve', 'Premiere Pro'],
     platformRole: 'member', openToCollaborate: false, joinedYear: 2019, fictional: true,
   },
   {

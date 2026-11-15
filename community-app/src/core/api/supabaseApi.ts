@@ -11,6 +11,7 @@
  * deletion. The rest moves in milestone 3 onwards (see the Phase 2 plan).
  */
 import { layoutProblems, normalizeLayout } from '@/core/profile/layout';
+import { normalizeSkills, skillProblems } from '@/core/profile/skills';
 import { cleanLinks, type FoundCredit, type ProfileLink } from '../profile/links';
 import type { AuthError, PostgrestError, User } from '@supabase/supabase-js';
 import { emailSchema, issues, onboardingProgress, passwordProblems, signUpSchema, type AccountSession, type OnboardingData, type OnboardingProgress, type OnboardingStep, type PictureInput, type SignInMethod } from '../auth/account';
@@ -43,6 +44,7 @@ export interface ProfileRow {
   handle_changed_at: string | null; created_at: string; show_avatar?: boolean; is_ai?: boolean; ai_tag?: boolean;
   links?: ProfileLink[];
   layout?: unknown;
+  skills?: unknown;
   portfolio?: Record<string, { id: string; values: Record<string, string> }[]>;
   profile_roles?: { role_id: string; rank: 1 | 2 | 3; display_label: string | null }[];
 }
@@ -109,6 +111,7 @@ export function toMember(r: ProfileRow | ProfileCardRow): Member {
     ...(r.show_avatar === false ? { showAvatar: false } : {}),
     ...(Array.isArray(r.links) && r.links.length ? { links: r.links } : {}),
     ...(r.layout && typeof r.layout === 'object' && Object.keys(r.layout).length ? { layout: normalizeLayout(r.layout) } : {}),
+    ...(Array.isArray(r.skills) && r.skills.length ? { skills: normalizeSkills(r.skills) } : {}),
     ...(r.is_ai ? { isAi: true, ...(r.ai_tag === false ? { aiTagOff: true } : {}) } : {}),
   };
 }
@@ -600,6 +603,14 @@ export const deleteMyAccount: typeof Mock.deleteMyAccount = async (_claimed, con
 
 // Profile pages and the signed-in viewer ----------------------------------------------------------
 
+/** A member's skills (save_profile_skills: the member, moderators and the Super Admin; staff changes logged). */
+export const saveProfileSkills: typeof Mock.saveProfileSkills = async (_claimed, memberId, skills) => {
+  const problems = skillProblems(skills);
+  if (problems.length) return { ok: false, errors: problems };
+  const { error } = await supabase().rpc('save_profile_skills', { member: memberId, skills: normalizeSkills(skills) });
+  return error ? fail(error) : loadMember(memberId);
+};
+
 /** Where the profile's sections sit (save_profile_layout: the member, moderators and the Super Admin; staff changes logged). */
 export const saveProfileLayout: typeof Mock.saveProfileLayout = async (_claimed, memberId, layout) => {
   const problems = layoutProblems(layout);
@@ -693,6 +704,8 @@ export const getMembers: typeof Mock.getMembers = async (filters = {}) => {
   const { data, error } = await supabase().rpc('find_members', {
     role: filters.roleId ?? null, category: filters.categoryId ?? null, department: filters.departmentId ?? null,
     query: filters.query?.trim() || null, primary_only: Boolean(filters.primaryOnly),
+    // Sent only when set, so the site keeps working until the skills database file has been run.
+    ...(filters.skill?.trim() ? { skill: filters.skill.trim() } : {}),
   });
   if (error) throw new Error(friendly(error));
   return ((data ?? []) as CardJson[]).map(toMember);

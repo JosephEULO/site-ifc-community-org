@@ -27,14 +27,20 @@ export function reelsOf(member: Member): ReelItem[] {
     .flatMap((section) => (member.portfolio[section.id] ?? []).map((entry) => ({ entry, section })));
 }
 
-/** Their roles (ranked) and the skills and gear they listed, for the Roles & Skills pills. */
+/**
+ * Their roles (ranked), their skills (Joey, 2026-11-15: skills are their own list, separate from roles), and the
+ * special skills and gear listed in their portfolio (an actor's accents, a gaffer's kit).
+ */
 export function skillsOf(member: Member) {
   const roles = rankedRoleLabels(member.roles).map((r) => r.label);
   const chips = portfolioSectionsFor(member.roles).filter((s) => s.layout === 'chips');
-  const skills = chips.filter((s) => s.id !== 'equipment').flatMap((s) => (member.portfolio[s.id] ?? []).map((e) => e.values.item).filter(Boolean)) as string[];
+  const special = chips.filter((s) => s.id !== 'equipment').flatMap((s) => (member.portfolio[s.id] ?? []).map((e) => e.values.item).filter(Boolean)) as string[];
   const gear = chips.filter((s) => s.id === 'equipment').flatMap((s) => (member.portfolio[s.id] ?? []).map((e) => e.values.item).filter(Boolean)) as string[];
-  return { roles, skills, gear };
+  return { roles, skills: member.skills ?? [], special, gear };
 }
+
+/** Where the owner or staff edit the skills: the editor's Skills section. */
+export const skillsEditLink = (editTo: string | undefined) => (editTo ? `${editTo}#skills-h` : undefined);
 
 export interface MemberProject { project: ProjectPreview; role: string }
 

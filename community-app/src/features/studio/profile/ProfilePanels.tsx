@@ -13,7 +13,7 @@ import { PostCard } from '@/features/feed/PostCard';
 import { sectionRenderers } from '@/features/profiles/portfolio/renderers';
 import { Pill, StudioCard } from '../kit';
 import { CardTitle, ProjectTile } from './ProfileOverview';
-import { skillsOf, type MemberProject } from './profileData';
+import { skillsEditLink, skillsOf, type MemberProject } from './profileData';
 
 const SLOT_NAMES = ['Primary', 'Secondary', 'Third'];
 
@@ -59,7 +59,8 @@ export function ProjectsPanel({ projects, isOwner }: { projects: MemberProject[]
 
 export function SkillsPanel({ member, isOwner, editTo }: { member: Member; isOwner: boolean; editTo?: string }) {
   const ranked = rankedRoleLabels(member.roles);
-  const { skills, gear } = skillsOf(member);
+  const { skills, special, gear } = skillsOf(member);
+  const skillsEdit = skillsEditLink(editTo);
   return (
     <div className="grid gap-5 lg:grid-cols-2">
       <StudioCard aria-labelledby="roles-ranked" className="flex flex-col gap-3 p-5">
@@ -79,9 +80,15 @@ export function SkillsPanel({ member, isOwner, editTo }: { member: Member; isOwn
       <div className="flex flex-col gap-5">
         {(skills.length > 0 || isOwner) && (
           <StudioCard aria-labelledby="skills-list" className="flex flex-col gap-3 p-5">
-            <CardTitle id="skills-list">Skills</CardTitle>
-            {skills.length ? <ul className="flex flex-wrap gap-2">{skills.map((s) => <li key={s}><Pill tone="gold" className="px-3 py-1 text-[13px]">{s}</Pill></li>)}</ul>
-              : <OwnerPrompt>Skills you list (accents, languages, stunts, instruments) show here.</OwnerPrompt>}
+            <CardTitle id="skills-list" action={skillsEdit ? <Link to={skillsEdit} className="text-xs font-medium text-tungsten hover:underline">{skills.length ? 'Edit' : 'Add'}<span className="sr-only"> skills</span></Link> : undefined}>Skills</CardTitle>
+            {skills.length ? <ul className="flex flex-wrap gap-2">{skills.map((s) => <li key={s}><Link to={`/members?skill=${encodeURIComponent(s)}`} title={`Members with ${s}`} className="rounded-full hover:brightness-125"><Pill tone="gold" className="px-3 py-1 text-[13px]">{s}</Pill></Link></li>)}</ul>
+              : <OwnerPrompt>What you can do, separate from your roles: Steadicam, color grading, stage combat. Add them in Edit profile.</OwnerPrompt>}
+          </StudioCard>
+        )}
+        {special.length > 0 && (
+          <StudioCard aria-labelledby="special-skills-list" className="flex flex-col gap-3 p-5">
+            <CardTitle id="special-skills-list">Special skills</CardTitle>
+            <ul className="flex flex-wrap gap-2">{special.map((s) => <li key={s}><Pill tone="neutral" className="px-3 py-1 text-[13px]">{s}</Pill></li>)}</ul>
           </StudioCard>
         )}
         {gear.length > 0 && (

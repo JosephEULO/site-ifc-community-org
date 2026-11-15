@@ -60,6 +60,14 @@ export function ProfileSections({ member, isOwner, posts, canArrange, onSaved }:
                 </li>
               ))}
             </ol>
+            {(member.skills?.length ?? 0) > 0 && (
+              <>
+                <h3 className="mt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Skills</h3>
+                <ul aria-label="Skills" className="mt-2 flex flex-wrap gap-2">
+                  {member.skills!.map((s) => <li key={s} className="rounded-full border border-tungsten/60 px-2.5 py-0.5 text-xs text-tungsten">{s}</li>)}
+                </ul>
+              </>
+            )}
           </Card>
         );
       }

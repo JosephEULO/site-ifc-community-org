@@ -1,7 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
-import { getProfilePage, updateProfile } from '@/core/api';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
+import { getProfilePage, saveProfileSkills, updateProfile } from '@/core/api';
+import { sameSkills } from '@/core/profile/skills';
 import { canEditMemberProfile, canManageSignIn } from '@/core/permissions';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
@@ -13,6 +14,7 @@ import { RoleSlotPicker } from '../roles/RoleSlotPicker';
 import { BasicsFields } from './BasicsFields';
 import { SignInSection } from './SignInSection';
 import { LinksFields } from './LinksFields';
+import { SkillsField } from './SkillsField';
 import { ImportCredits } from './ImportCredits';
 import { basicsFrom, useProfileDraft } from './useProfileDraft';
 
@@ -46,12 +48,18 @@ function StaffEditor({ handle }: { handle: string }) {
 function Editor({ member }: { member: Member }) {
   const { viewer } = useViewer();
   const draft = useProfileDraft({ basics: basicsFrom(member), roles: member.roles, portfolio: member.portfolio, links: member.links });
+  const [skills, setSkills] = useState<string[]>(member.skills ?? []);
   const [submitErrors, setSubmitErrors] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const bumpStore = useSession((s) => s.bumpStore);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const isOwn = viewer.member?.id === member.id;
+  // "Edit" on a profile card opens the editor at its section (#skills-h, #roles-h).
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView?.({ block: 'start' });
+  }, [hash]);
 
   const sections = portfolioSectionsFor(draft.roles);
   const hiddenWithContent = portfolioSections.filter(
@@ -62,11 +70,21 @@ function Editor({ member }: { member: Member }) {
     e.preventDefault();
     setSaving(true);
     const result = await updateProfile(viewer, member.id, draft.write);
-    setSaving(false);
     if (!result.ok) {
+      setSaving(false);
       setSubmitErrors(result.errors);
       return;
     }
+    // Skills are their own list, saved on their own (Joey, 2026-11-15).
+    if (!sameSkills(skills, member.skills ?? [])) {
+      const saved = await saveProfileSkills(viewer, member.id, skills);
+      if (!saved.ok) {
+        setSaving(false);
+        setSubmitErrors(saved.errors);
+        return;
+      }
+    }
+    setSaving(false);
     bumpStore();
     await queryClient.invalidateQueries();
     navigate(`/members/${result.value.handle}`);
@@ -95,6 +113,14 @@ function Editor({ member }: { member: Member }) {
           <p className="mt-1 text-sm text-muted">Choose a primary role and up to two more, from Actor, Artist or Filmmaker. Every role you choose is searchable in the directory.</p>
         </div>
         <RoleSlotPicker value={draft.roles} onChange={draft.setRoles} error={draft.rolesError} />
+      </section>
+
+      <section aria-labelledby="skills-h" className="flex flex-col gap-4 scroll-mt-24">
+        <div>
+          <h2 id="skills-h" className="font-display text-3xl">Skills</h2>
+          <p className="mt-1 text-sm text-muted">What you can do, separate from your roles. A cinematographer might add Steadicam and Drone pilot; an actor, Stage combat and Spanish. They show on your profile and members can search by them.</p>
+        </div>
+        <SkillsField value={skills} onChange={setSkills} roles={draft.roles} />
       </section>
 
       <section aria-labelledby="links-h" className="flex flex-col gap-4">

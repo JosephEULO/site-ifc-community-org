@@ -130,6 +130,8 @@ export interface Member {
   links?: ProfileLink[];
   /** Which column each profile section sits in, and in what order (Joey, 2026-11-14). Unset: the usual layout. */
   layout?: ProfileLayout;
+  /** What they can do, separate from their roles (Joey, 2026-11-15): Steadicam, Color grading, Stage combat. Up to 25. */
+  skills?: string[];
   /** An AI account whose "AI" tag is switched off in Admin, Guides (Joey, 2026-11-14). Still an AI account. */
   aiTagOff?: boolean;
 }

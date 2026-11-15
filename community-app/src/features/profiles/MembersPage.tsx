@@ -5,6 +5,7 @@ import { useSearchParams } from 'react-router';
 import { getMembers } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
+import { SKILL_GROUPS } from '@/core/profile/skills';
 import { categories, departments, roles } from '@/core/taxonomy';
 import { EmptyState, Icon, PageHeader, Reveal, Skeleton } from '@/design-system';
 import { ProfileCard } from './ProfileCard';
@@ -16,9 +17,13 @@ export function MembersPage() {
   const [roleId, setRoleId] = useState<string | null>(null);
   const [departmentId, setDepartmentId] = useState<string | null>(null);
   const [primaryOnly, setPrimaryOnly] = useState(false);
+  const [skill, setSkill] = useState('');
   // A role link ("Director" under someone's name) opens the directory filtered to that role.
   const [params] = useSearchParams();
   const roleParam = params.get('role');
+  // A skill on someone's profile opens the directory filtered to that skill (Joey, 2026-11-15).
+  const skillParam = params.get('skill');
+  useEffect(() => { if (skillParam) setSkill(skillParam); }, [skillParam]);
   useEffect(() => {
     const role = roles.find((r) => r.id === roleParam);
     if (!role) return;
@@ -29,10 +34,12 @@ export function MembersPage() {
     setPrimaryOnly(false);
   }, [roleParam]);
   const deferred = useDeferredValue(query);
+  const deferredSkill = useDeferredValue(skill);
+  const skillInputId = useId();
   const version = useSession((s) => s.storeVersion);
   const roleSelectId = useId();
   const departmentSelectId = useId();
-  const filters = { query: deferred, categoryId, departmentId, roleId, primaryOnly };
+  const filters = { query: deferred, categoryId, departmentId, roleId, primaryOnly, skill: deferredSkill.trim() || null };
   const { data, isLoading } = useQuery({ queryKey: ['members', filters, version, account.id], queryFn: () => getMembers(filters, viewer) });
   const inCategory = roles.filter((r) => r.active && (!categoryId || r.categoryId === categoryId));
   const departmentOptions = departments.filter((d) => inCategory.some((r) => r.department === d.id));
@@ -42,7 +49,7 @@ export function MembersPage() {
   return (
     <div>
       <PageHeader eyebrow="Community" title="Members">
-        Actors, artists and filmmakers of the Collective. Search by name, place or any of the roles someone has chosen.
+        Actors, artists and filmmakers of the Collective. Search by name, place, any of the roles someone has chosen, or their skills.
       </PageHeader>
 
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center">
@@ -97,6 +104,19 @@ export function MembersPage() {
           <option value="">Any role</option>
           {roleOptions.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
         </select>
+        <label htmlFor={skillInputId} className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Skill</label>
+        <input
+          id={skillInputId}
+          type="search"
+          list={`${skillInputId}-list`}
+          value={skill}
+          onChange={(e) => setSkill(e.target.value)}
+          placeholder="Any skill"
+          className="border border-line bg-surface px-3 py-2.5 text-sm focus:border-tungsten focus:outline-none sm:w-48"
+        />
+        <datalist id={`${skillInputId}-list`}>
+          {SKILL_GROUPS.flatMap((g) => g.skills).map((s) => <option key={s} value={s} />)}
+        </datalist>
         <label className="flex items-center gap-2 text-sm text-muted sm:ml-4">
           <input type="checkbox" checked={primaryOnly} onChange={(e) => setPrimaryOnly(e.target.checked)} className="size-4 accent-[var(--color-tungsten)]" />
           Primary role only

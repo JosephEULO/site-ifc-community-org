@@ -15,7 +15,7 @@ import { iconKindFor, SocialIcon } from '@/features/profiles/SocialIcon';
 import { PhotoImg, photoOr, Pill, StudioCard, toneFor, useStudioPhoto } from '../kit';
 import { poolPhoto } from '../photos';
 import { MiniIcon } from '../discover/bits';
-import { reelsOf, skillsOf, type MemberProject, type ReelItem } from './profileData';
+import { reelsOf, skillsEditLink, skillsOf, type MemberProject, type ReelItem } from './profileData';
 
 export type ProfileTabId = 'overview' | 'projects' | 'work' | 'credits' | 'skills' | 'activity' | 'admin';
 
@@ -146,15 +146,24 @@ function Glance({ member }: { member: Member }) {
   );
 }
 
+/** Roles and skills as two lists (Joey, 2026-11-15: skills are separate from roles). */
 export function RolesSkillsCard({ member, editTo }: { member: Member; editTo?: string }) {
   const { roles, skills } = skillsOf(member);
-  const all = [...roles, ...skills.filter((s) => !roles.includes(s))];
   return (
-    <StudioCard aria-labelledby="roles-skills" className="flex flex-col gap-3 p-5">
-      <CardTitle id="roles-skills" action={editTo ? <Link to={editTo} className={actionClass}>Edit<span className="sr-only"> roles and skills</span></Link> : undefined}>Roles &amp; Skills</CardTitle>
-      {all.length ? <ul className="flex flex-wrap gap-2">{all.map((s) => <li key={s}><Pill tone="gold" className="px-3 py-1 text-[13px]">{s}</Pill></li>)}</ul>
-        : <p className="text-sm text-text/85">No roles or skills listed yet.</p>}
-    </StudioCard>
+    <>
+      <StudioCard aria-labelledby="roles-card" className="flex flex-col gap-3 p-5">
+        <CardTitle id="roles-card" action={editTo ? <Link to={`${editTo}#roles-h`} className={actionClass}>Edit<span className="sr-only"> roles</span></Link> : undefined}>Roles</CardTitle>
+        {roles.length ? <ul className="flex flex-wrap gap-2">{roles.map((s, i) => <li key={s}><Pill tone={i === 0 ? 'goldSolid' : 'gold'} className="px-3 py-1 text-[13px]">{s}</Pill></li>)}</ul>
+          : <p className="text-sm text-text/85">No roles chosen yet.</p>}
+      </StudioCard>
+      {(skills.length > 0 || editTo) && (
+        <StudioCard aria-labelledby="skills-card" className="flex flex-col gap-3 p-5">
+          <CardTitle id="skills-card" action={editTo ? <Link to={skillsEditLink(editTo)!} className={actionClass}>{skills.length ? 'Edit' : 'Add'}<span className="sr-only"> skills</span></Link> : undefined}>Skills</CardTitle>
+          {skills.length ? <ul className="flex flex-wrap gap-2">{skills.map((s) => <li key={s}><Link to={`/members?skill=${encodeURIComponent(s)}`} title={`Members with ${s}`} className="rounded-full hover:brightness-125"><Pill tone="gold" className="px-3 py-1 text-[13px]">{s}</Pill></Link></li>)}</ul>
+            : <p className="text-sm text-text/85">No skills listed yet.</p>}
+        </StudioCard>
+      )}
+    </>
   );
 }
 
