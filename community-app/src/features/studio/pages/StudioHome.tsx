@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { CardArranger } from '@/features/cardLayout/CardArranger';
 import { ComposerDialog } from '@/features/media/Composer';
 import { FeaturedMembers, YourSpaces } from '../home/FeaturedMembers';
 import { FeaturedProjects } from '../home/FeaturedProjects';
@@ -25,19 +26,32 @@ export function StudioHome() {
       <div className="min-w-0 lg:col-start-1 lg:row-start-2">
         <HomeFeed onCompose={compose} />
       </div>
-      {/* Below xl the middle and right cards share one column; at xl they split into two ("contents"). */}
-      <div className="flex flex-col gap-5 lg:col-start-2 lg:row-start-2 xl:contents">
-        <div className="flex flex-col gap-5 xl:col-start-2 xl:row-start-2 xl:self-start">
-          <FeaturedProjects />
-          <FeaturedMembers />
-          <YourSpaces />
-        </div>
-        <aside aria-label="Happening now" className="flex flex-col gap-5 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:self-start">
-          <MembersOnline />
-          <UpcomingEvents />
-          <LabCard />
-        </aside>
-      </div>
+      {/* Members drag these cards where they want them; the order is saved to their account (Joey, 2026-11-15). */}
+      <CardArranger
+        page="home"
+        columnLabels={{ middle: 'Center column', right: 'Right column' }}
+        cards={{
+          'featured-projects': { label: 'Featured projects', node: <FeaturedProjects /> },
+          'featured-members': { label: 'Featured members', node: <FeaturedMembers /> },
+          'your-spaces': { label: 'Your Spaces', node: <YourSpaces /> },
+          'members-online': { label: 'Members online', node: <MembersOnline /> },
+          'upcoming-events': { label: 'Upcoming events', node: <UpcomingEvents /> },
+          'lab-card': { label: 'Indie Film Lab', node: <LabCard /> },
+        }}
+      >
+        {({ columns, toolbar }) => (
+          /* Below xl the middle and right cards share one column; at xl they split into two ("contents"). */
+          <div className="flex flex-col gap-5 lg:col-start-2 lg:row-start-2 xl:contents">
+            <div className="flex flex-col gap-5 xl:col-start-2 xl:row-start-2 xl:self-start">
+              {toolbar}
+              {columns.middle}
+            </div>
+            <aside aria-label="Happening now" className="flex flex-col gap-5 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:self-start">
+              {columns.right}
+            </aside>
+          </div>
+        )}
+      </CardArranger>
       <ComposerDialog open={composing} onOpenChange={setComposing} />
     </div>
   );
