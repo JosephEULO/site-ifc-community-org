@@ -7,6 +7,8 @@ export interface LiveSession {
   id: string;
   space: { id: string; name: string; slug: string };
   host: MemberCard | null;
+  /** The event this session is for, when it was started from one (its date tile shows LIVE too). */
+  eventId?: string | null;
   kind: LiveKind;
   /**
    * youtube, vimeo, facebook, twitch, streamyard, hls or video (players); zoom, riverside, meet or other (join links);

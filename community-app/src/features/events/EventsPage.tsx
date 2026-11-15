@@ -49,8 +49,8 @@ export function EventCard({ event: e, onEdit, standalone = false }: { event: Com
           {/* The event's avatar is its date (Joey, 2026-11-15). */}
           {/* "Show the event picture over the banner" now places the date over the banner, or below it when off. */}
           {showAvatar
-            ? <span data-page-picture className="contents"><DateTile iso={e.startsAt} size="xl" className="relative z-10 -mt-14 ring-4 ring-surface" /></span>
-            : <DateTile iso={e.startsAt} size="xl" />}
+            ? <span data-page-picture className="contents"><DateTile iso={e.startsAt} size="xl" className="relative z-10 -mt-14 ring-4 ring-surface" eventId={e.id} /></span>
+            : <DateTile iso={e.startsAt} size="xl" eventId={e.id} />}
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">

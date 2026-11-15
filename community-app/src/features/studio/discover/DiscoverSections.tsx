@@ -92,7 +92,7 @@ export function Collaborators({ members, title, className }: { members: (Member 
           const primary = rankedRoleLabels(m.roles)[0]?.label;
           return (
             <li key={m.id} className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface-2">
-              <MemberPhoto member={m} className="aspect-[4/3] w-full" />
+              <MemberPhoto member={m} className="aspect-[4/3] w-full" liveInside />
               <div className="flex flex-1 flex-col gap-0.5 p-3">
                 <h3 className="truncate font-medium">{m.displayName}</h3>
                 {primary && <p className="truncate text-xs text-text/85">{primary}</p>}
@@ -215,7 +215,7 @@ function EventRow({ event }: { event: CommunityEvent }) {
   // The event's avatar is its date (Joey, 2026-11-15): no picture beside it.
   return (
     <li className="flex items-center gap-3 border-t border-line pt-3 first:border-t-0 first:pt-0">
-      <DateChip iso={event.startsAt} />
+      <DateChip iso={event.startsAt} eventId={event.id} />
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-sm font-medium"><Link to={`/events/${event.id}`} className="hover:text-tungsten">{event.title}</Link></h3>
         <p className="flex items-center gap-1 truncate text-xs text-text/85"><MiniIcon name="pin" className="size-3.5" />{event.location}</p>
@@ -270,7 +270,7 @@ function LearningRow({ item }: { item: LearningItem }) {
   if (item.kind === 'workshop') {
     const e = item.event;
     return (
-      <Row lead={<span className="flex h-16 w-24 shrink-0 items-center justify-center"><DateChip iso={e.startsAt} size="lg" /></span>} photo={fallback} title={e.title} line="Workshop" detail={<><MiniIcon name="calendar" className="size-3.5" />{whenLabel(e.startsAt)}</>}
+      <Row lead={<span className="flex h-16 w-24 shrink-0 items-center justify-center"><DateChip iso={e.startsAt} size="lg" eventId={e.id} /></span>} photo={fallback} title={e.title} line="Workshop" detail={<><MiniIcon name="calendar" className="size-3.5" />{whenLabel(e.startsAt)}</>}
         to={`/events/${e.id}`} action="Details" />
     );
   }

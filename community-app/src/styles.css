@@ -278,3 +278,57 @@ body {
     pointer-events: none;
   }
 }
+
+/*
+  LIVE avatars (Joey, 2026-11-15: "Global LIVE Avatar System"): the same rounded square at the same size, a solid
+  bright-red outline, and a red LIVE badge over the bottom edge. Only the badge's white dot pulses; with reduced motion
+  it stays still. src/design-system/LiveBadge.tsx draws the badge.
+*/
+:root {
+  --live-red: #ff2d2d;
+  /* Dark enough that the white LIVE passes contrast (4.8:1). */
+  --live-badge: #dc1820;
+}
+.live-avatar {
+  outline: 2px solid var(--live-red);
+  outline-offset: 2px;
+  cursor: pointer;
+}
+.live-avatar[data-live-size='lg'] { outline-width: 3px; outline-offset: 3px; }
+.live-badge {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 2;
+  transform: translate(-50%, 55%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+  padding: 0.18em 0.5em;
+  border-radius: 0.35em;
+  background: var(--live-badge);
+  color: #fff;
+  font-family: var(--font-sans, inherit);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 0 0 1.5px var(--color-ink), 0 2px 6px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+}
+.live-badge-dot {
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 9999px;
+  background: #fff;
+  animation: live-dot-pulse 1.6s ease-in-out infinite;
+}
+@keyframes live-dot-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.3; transform: scale(0.7); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-badge-dot { animation: none !important; }
+}
+.live-avatar[data-live-inside] { outline-offset: -3px; outline-width: 3px; }
+.live-avatar[data-live-inside] > .live-badge { bottom: 0.6rem; transform: translate(-50%, 0); }

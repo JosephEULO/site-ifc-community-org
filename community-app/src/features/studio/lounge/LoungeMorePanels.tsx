@@ -95,7 +95,7 @@ export function LoungeEvents({ space }: { space: Space }) {
     <ul className="flex flex-col gap-3">
       {events.map((e) => (
         <StudioCard as="li" key={e.id} className="relative flex gap-4 p-4">
-          <DateChip iso={e.startsAt} />
+          <DateChip iso={e.startsAt} eventId={e.id} />
           <span className="min-w-0">
             <Link to={`/events/${e.id}`} className="block font-display text-xl after:absolute after:inset-0 after:content-[''] hover:text-tungsten focus-visible:outline-none focus-visible:underline">{e.title}</Link>
             <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-text/85"><Pill tone={toneFor(e.kind)}>{e.kind}</Pill>{whenLabel(e.startsAt)} · {e.location}</span>

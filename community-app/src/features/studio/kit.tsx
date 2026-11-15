@@ -145,8 +145,8 @@ export function toneFor(word: string | undefined): PillTone {
 }
 
 /** The event date tile (Joey, 2026-11-15): one style everywhere, from the design system. */
-export function DateChip({ iso, size = 'md' }: { iso: string; size?: 'md' | 'lg' }) {
-  return <DateTile iso={iso} size={size} className="studio-date-chip" />;
+export function DateChip({ iso, size = 'md', eventId }: { iso: string; size?: 'md' | 'lg'; eventId?: string }) {
+  return <DateTile iso={iso} size={size} className="studio-date-chip" eventId={eventId} />;
 }
 
 /** "Wed, Dec 9 · 6:30 PM" */

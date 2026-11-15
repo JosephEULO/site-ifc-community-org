@@ -83,7 +83,7 @@ export function YourSpaces() {
           {mine.map((s) => (
             <li key={s.id}>
               <Link to={s.slug === 'lab' ? '/lab' : `/spaces/${s.slug}`} className="flex items-center gap-3 py-1.5 text-sm hover:text-tungsten">
-                <Avatar member={{ displayName: s.name, avatar: spaceIcon(s) }} size="sm" shape="square" className="size-8" />
+                <Avatar member={{ displayName: s.name, avatar: spaceIcon(s) }} liveAs={{ type: 'space', id: s.id }} size="sm" shape="square" className="size-8" />
                 <span className="truncate">{s.name}</span>
               </Link>
             </li>

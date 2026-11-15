@@ -15,8 +15,8 @@ import { LineIcon } from './icons';
 import { RegisterButton } from './RegisterButton';
 
 /** The event date tile (Joey, 2026-11-15), a little larger in the Events list. */
-export function RedDateChip({ iso, className }: { iso: string; className?: string }) {
-  return <DateTile iso={iso} size="lg" className={className} />;
+export function RedDateChip({ iso, className, eventId }: { iso: string; className?: string; eventId?: string }) {
+  return <DateTile iso={iso} size="lg" className={className} eventId={eventId} />;
 }
 
 /** An event's own banner (or picture) when it has one, otherwise a Studio pool photo. */
@@ -57,7 +57,7 @@ export function EventRow({ event: e, onEdit, past = false }: { event: CommunityE
       <Link to={`/events/${e.id}`} tabIndex={-1} aria-hidden className="hidden aspect-[16/9] overflow-hidden rounded-lg border border-line sm:block">
         <PhotoImg photo={photo} />
       </Link>
-      <RedDateChip iso={e.startsAt} />
+      <RedDateChip iso={e.startsAt} eventId={e.id} />
       <div className="min-w-0">
         <h3 className="text-[17px] font-semibold leading-snug">
           <Link to={`/events/${e.id}`} className="hover:text-tungsten focus-visible:underline">{e.title}</Link>

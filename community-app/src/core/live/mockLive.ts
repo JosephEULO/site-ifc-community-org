@@ -21,6 +21,7 @@ import { canModerate, canModerateInSpace, isSuperAdmin } from '../permissions';
 import { accessFor } from '../membership/moduleAccess';
 import { settingsFor, useSettingsStore } from '../settings/settingsStore';
 import { liveEmbedFromUrl } from '../richtext/embeds';
+import { useLiveStatus } from './status';
 import type { WriteResult } from '../profile/schema';
 import type { Space, Viewer } from '../types';
 import type { MemberCard } from '../collab/types';
@@ -42,17 +43,30 @@ const trusted = (claimed: Viewer): Viewer => buildViewer(claimed.member?.id ?? n
 const card = (id: string | null | undefined): MemberCard | null => { const m = id ? store.byId(id) : undefined; return m ? { id: m.id, handle: m.handle, displayName: m.displayName, avatar: m.avatar } : null; };
 
 interface StoredSession extends Omit<LiveSession, 'space' | 'host' | 'url'> { spaceId: string; hostId: string; link: string | null }
+
+/** One live session as the LIVE badges need it (the same shape as the database's live_status()). */
+export interface LiveStatusRow { id: string; spaceId: string; hostId: string; eventId: string | null; title: string; startedAt: string }
+export type LiveChange = { kind: 'ended'; id: string } | { kind: 'changed' };
+const listeners = new Set<(c: LiveChange) => void>();
+const emit = (c: LiveChange) => { for (const l of listeners) l(c); };
 interface StoredMessage { id: string; sessionId: string; authorId: string; kind: LiveMessage['kind']; body: string; createdAt: string; answered?: boolean; hidden?: boolean }
 interface StoredMeeting extends Omit<Meeting, 'space' | 'host' | 'inCall' | 'privateFor'> { spaceId: string; hostId: string; privateFor?: [string, string] }
 interface StoredSeat { meetingId: string; memberId: string; lastSeenAt: string; left: boolean }
 interface State { sessions: StoredSession[]; messages: StoredMessage[]; settings: LiveSettings; cameraMinutes: number; meetings: StoredMeeting[]; seats: StoredSeat[] }
 
-const KEY = 'ifc-demo-live-v1';
+// v2: three sample sessions, so the preview shows LIVE on a member, an event and a Space (Joey, 2026-11-15).
+const KEY = 'ifc-demo-live-v2';
 function sample(): State {
   return {
     sessions: [{ id: 'live-lounge', spaceId: LOUNGE_SPACE_ID, hostId: 'm-sam', kind: 'embed', provider: 'youtube', title: 'Friday Q&A: budgets and permits',
       description: 'Bring your questions about small-crew budgets, location permits and insurance.', status: 'live', startedAt: ago(18 * MIN), endedAt: null,
-      link: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', replayUrl: null, resourceId: null }],
+      link: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', replayUrl: null, resourceId: null },
+    { id: 'live-event-e1', spaceId: LOUNGE_SPACE_ID, hostId: 'm-maya', eventId: 'e1', kind: 'embed', provider: 'youtube', title: 'Shoot With What You Got: live warm-up',
+      description: 'A short live warm-up before the phone cinematography workshop.', status: 'live', startedAt: ago(6 * MIN), endedAt: null,
+      link: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', replayUrl: null, resourceId: null },
+    { id: 'live-crew-call', spaceId: 'space-crew', hostId: 'm-amara', kind: 'join', provider: 'meet', title: 'Crew Call office hours',
+      description: 'Drop in with crew questions: rates, call sheets and kit.', status: 'live', startedAt: ago(11 * MIN), endedAt: null,
+      link: 'https://meet.google.com/abc-defg-hij', replayUrl: null, resourceId: null }],
     messages: [
       { id: 'lm-1', sessionId: 'live-lounge', authorId: 'm-amara', kind: 'chat', body: 'Hi from Brooklyn!', createdAt: ago(15 * MIN) },
       { id: 'lm-2', sessionId: 'live-lounge', authorId: 'm-theo', kind: 'question', body: 'Do I need a permit for a two-person street shoot?', createdAt: ago(9 * MIN) },
@@ -73,7 +87,7 @@ function load(): State {
 let state: State = load();
 function save() { try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignore */ } }
 function set(next: Partial<State>) { state = { ...state, ...next }; save(); }
-export function resetDemoLive() { state = sample(); try { window.localStorage.removeItem(KEY); } catch { /* ignore */ } }
+export function resetDemoLive() { state = sample(); try { window.localStorage.removeItem(KEY); } catch { /* ignore */ } useLiveStatus.getState().clear(); emit({ kind: 'changed' }); }
 
 const liveOn = () => adminStore.isModuleOn('live');
 const canSee = (v: Viewer, s: Space | undefined) => Boolean(s) && (s!.visibility === 'public' || s!.visibility === 'members' || isSuperAdmin(v) || v.spaceIds.includes(s!.id));
@@ -98,6 +112,22 @@ export function liveAccess(claimed: Viewer, spaceId?: string): Promise<LiveAcces
     watch: canWatch(v), goLive: canGoLive(v, space), goLiveCamera: canGoLive(v, space, true),
     cameraConnected: state.settings.cameraOn, cameraProvider: state.settings.cameraProvider, cameraMinutesLeft: Math.max(state.settings.monthlyMinuteCeiling - state.cameraMinutes, 0),
   });
+}
+
+/** Every live session this member may see, for the LIVE badges on avatars (as the database's live_status()). */
+export function liveStatus(claimed: Viewer): Promise<LiveStatusRow[]> {
+  const v = trusted(claimed);
+  return delay(state.sessions.filter((s) => s.status === 'live' && shape(v, s))
+    .map((s) => ({ id: s.id, spaceId: s.spaceId, hostId: s.hostId, eventId: s.eventId ?? null, title: s.title, startedAt: s.startedAt })));
+}
+/** The demo's stand-in for the database's realtime feed: told when a session starts or ends. */
+export function onLiveChange(listener: (c: LiveChange) => void): () => void {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+/** The host's "still live" signal. The preview streams nothing, so nothing expires. */
+export function liveHeartbeat(_claimed: Viewer, sessionId: string): Promise<boolean> {
+  return delay(state.sessions.some((s) => s.id === sessionId && s.status === 'live'));
 }
 
 /** Sessions live now in Spaces this member can see (for the "Live now" bar and the red rings). */
@@ -160,6 +190,7 @@ export function startSession(claimed: Viewer, input: NewLiveSession): Promise<Wr
   const id = newId('live');
   set({ sessions: [{ id, spaceId: space!.id, hostId: v.member.id, kind, provider, title: input.title.trim(), description: input.description.trim(), status: 'live',
     startedAt: new Date().toISOString(), endedAt: null, link, replayUrl: null, resourceId: null }, ...state.sessions] });
+  emit({ kind: 'changed' });
   for (const memberId of membershipStore.membersOf(space!.id)) {
     if (memberId === v.member.id || store.byId(memberId)?.isAi) continue;
     if (!settingsFor(useSettingsStore.getState().byMember, memberId).notifications.live) continue;
@@ -189,6 +220,7 @@ export function endSession(claimed: Viewer, id: string, replayLink = ''): Promis
     sessions: state.sessions.map((x) => (x.id === id ? { ...x, status: 'ended', endedAt: new Date().toISOString(), replayUrl: replay, resourceId } : x)),
     cameraMinutes: state.cameraMinutes + (s.kind === 'camera' ? minutes : 0),
   });
+  emit({ kind: 'ended', id });
   return ok(resourceId);
 }
 

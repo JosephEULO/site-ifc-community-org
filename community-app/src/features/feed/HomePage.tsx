@@ -132,7 +132,7 @@ function YourSpaces() {
           {mine.map((s) => (
             <li key={s.id}>
               <Link to={s.slug === 'lab' ? '/lab' : `/spaces/${s.slug}`} className="flex items-center gap-3 px-1 py-2 text-sm hover:text-tungsten">
-                <Avatar member={{ displayName: s.name, avatar: spaceIcon(s) }} size="sm" shape="square" className="size-8" />
+                <Avatar member={{ displayName: s.name, avatar: spaceIcon(s) }} liveAs={{ type: 'space', id: s.id }} size="sm" shape="square" className="size-8" />
                 {s.name}
               </Link>
             </li>
@@ -236,7 +236,7 @@ function CalmYourSpaces() {
           {mine.map((s) => (
             <li key={s.id}>
               <Link to={s.slug === 'lab' ? '/lab' : `/spaces/${s.slug}`} className="flex items-center gap-2.5 py-1.5 text-sm text-muted hover:text-text">
-                <Avatar member={{ displayName: s.name, avatar: spaceIcon(s) }} size="sm" shape="square" className="size-6" />
+                <Avatar member={{ displayName: s.name, avatar: spaceIcon(s) }} liveAs={{ type: 'space', id: s.id }} size="sm" shape="square" className="size-6" />
                 <span className="truncate">{s.name}</span>
               </Link>
             </li>

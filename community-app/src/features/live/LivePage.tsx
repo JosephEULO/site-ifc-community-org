@@ -1,32 +1,50 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import {
-  cameraAdapter, endSession, getSession, hlsPlay, LIVE_IS_DEMO, LIVE_LIMITS, liveAccess, listLiveMessages, moderateLiveMessage, postLiveMessage, zoomMeetingEmbed,
+  cameraAdapter, endSession, getSession, hlsPlay, LIVE_IS_DEMO, LIVE_LIMITS, liveAccess, liveHeartbeat, listLiveMessages, moderateLiveMessage, postLiveMessage, zoomMeetingEmbed,
   type LiveMessage, type LiveSession,
 } from '@/core/live';
 import { loadHls, loadZoomMeeting } from '@/core/live/sdkLoaders';
+import { useSessionStillLive } from '@/core/live/status';
 import { liveEmbedFromUrl } from '@/core/richtext';
 import { timeAgo } from '@/core/format';
 import { canModerate } from '@/core/permissions';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
-import { AiBadge, showsAiTag, Button, ButtonLink, Card, EmptyState, MockBadge, Notice, Skeleton, TabList, panelId, tabId } from '@/design-system';
+import { AiBadge, showsAiTag, Button, ButtonLink, Card, EmptyState, MockBadge, Notice, Skeleton, TabList, panelId, tabId, Avatar } from '@/design-system';
 import { AdminDialog, Errors, inputClass, labelClass } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { MediaEmbed } from '@/features/richtext/MediaEmbed';
 import { CameraStage } from './CameraStage';
-import { LiveAvatar, LiveDot, sessionWhen } from './LiveParts';
+import { LiveDot, sessionWhen } from './LiveParts';
+
+/** How often a host's open page tells the server the session is still going. Camera sessions end after 90 seconds without it. */
+export const LIVE_HEARTBEAT_MS = 30_000;
 
 /** A Live session's watch page: the player (or "Join live"), a chat and a questions box (plan 2l, item 11). */
 export function LivePage() {
   const { id = '' } = useParams();
   const { viewer, account } = useViewer();
   const version = useSession((s) => s.storeVersion);
-  const { data: session, isLoading } = useQuery({ queryKey: ['live-session', id, account.id, version], queryFn: () => getSession(viewer, id), enabled: Boolean(viewer.member), refetchInterval: 30_000, placeholderData: keepPreviousData });
-  const { data: access } = useQuery({ queryKey: ['live-access', session?.space.id, account.id, version], queryFn: () => liveAccess(viewer, session?.space.id), enabled: Boolean(session), placeholderData: keepPreviousData });
+  const queryClient = useQueryClient();
+  // The realtime feed says the moment a session ends; the page switches over at once, then reloads for the replay.
+  const stillLive = useSessionStillLive(id);
+  const { data: fetched, isLoading } = useQuery({ queryKey: ['live-session', id, account.id, version], queryFn: () => getSession(viewer, id), enabled: Boolean(viewer.member), refetchInterval: 30_000, placeholderData: keepPreviousData });
   const [ending, setEnding] = useState(false);
+  const session = fetched && fetched.status === 'live' && !stillLive ? { ...fetched, status: 'ended' as const, endedAt: fetched.endedAt ?? new Date().toISOString() } : fetched;
+  const { data: access } = useQuery({ queryKey: ['live-access', session?.space.id, account.id, version], queryFn: () => liveAccess(viewer, session?.space.id), enabled: Boolean(session), placeholderData: keepPreviousData });
+  useEffect(() => { if (!stillLive) void queryClient.invalidateQueries({ queryKey: ['live-session', id] }); }, [stillLive, id, queryClient]);
+  const hosting = Boolean(session && viewer.member && session.status === 'live' && session.host?.id === viewer.member.id);
+  useEffect(() => {
+    if (!hosting) return;
+    const beat = () => { void liveHeartbeat(viewer, id); };
+    beat();
+    const timer = setInterval(beat, LIVE_HEARTBEAT_MS);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one heartbeat loop per hosted session
+  }, [hosting, id]);
 
   if (!viewer.member) {
     return <EmptyState page title="Live is for members" action={<ButtonLink to="/join">Join the Collective</ButtonLink>}>Sign in to watch live sessions in your Spaces.</EmptyState>;
@@ -46,12 +64,13 @@ export function LivePage() {
         </p>
         <h1 className="font-display text-4xl leading-tight">{session.title}</h1>
         <div className="flex flex-wrap items-center gap-3 text-sm">
-          {session.host && <LiveAvatar member={session.host} live={session.status === 'live'} size="sm" />}
+          {session.host && <Avatar member={session.host} size="sm" />}
           <span>{session.host ? <><Link to={`/members/${session.host.handle}`} className="font-medium hover:text-tungsten">{session.host.displayName}</Link>{showsAiTag(session.host) && <AiBadge />}</> : 'A host'} <span className="text-muted">· {sessionWhen(session)}</span></span>
           {canEnd && <Button type="button" variant="secondary" className="ml-auto px-3 py-2 text-xs" onClick={() => setEnding(true)}>End session</Button>}
         </div>
         {session.description && <p className="max-w-2xl text-text/85">{session.description}</p>}
       </header>
+      {session.status === 'ended' && <Notice>This live session has ended{session.resourceId ? '. Its replay is in the Space’s library.' : '.'}</Notice>}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <Stage session={session} isHost={isHost} />
         {session.url !== null || session.kind === 'camera' && access?.watch ? <Conversation session={session} canModerateHere={isHost || canModerate(viewer) || Boolean(access?.goLive)} /> : null}
@@ -73,7 +92,7 @@ function Stage({ session, isHost }: { session: LiveSession; isHost: boolean }) {
   }
   if (session.kind === 'camera') return <CameraStage session={session} isHost={isHost} />;
   const url = session.status === 'live' ? session.url : session.replayUrl;
-  if (!url) return <Card className="p-6 text-sm text-muted">This session has ended{session.resourceId ? '. Its replay is in the Space’s library.' : '.'}</Card>;
+  if (!url) return <Card className="p-6 text-sm text-muted">This live session has ended{session.resourceId ? '. Its replay is in the Space’s library.' : '.'}</Card>;
   if (session.provider === 'hls' || session.provider === 'video') return <LinkVideo url={url} hls={session.provider === 'hls'} title={session.title} />;
   const info = liveEmbedFromUrl(url);
   if (info && info.player !== 'join') return <MediaEmbed info={info} className="my-0" />;
@@ -162,7 +181,7 @@ function Conversation({ session, canModerateHere }: { session: LiveSession; canM
           {shown.length === 0 && <li className="text-sm text-muted">{tab === 'Chat' ? 'No messages yet. Say hello.' : 'No questions yet.'}</li>}
           {shown.map((m) => <MessageItem key={m.id} m={m} canModerateHere={canModerateHere} />)}
         </ol>
-        {session.status === 'live' ? <Composer sessionId={session.id} kind={tab === 'Chat' ? 'chat' : 'question'} /> : <p className="border-t border-line p-3 text-xs text-muted">This session has ended.</p>}
+        {session.status === 'live' ? <Composer sessionId={session.id} kind={tab === 'Chat' ? 'chat' : 'question'} /> : <p className="border-t border-line p-3 text-xs text-muted">This live session has ended.</p>}
       </div>
     </Card>
   );

@@ -21,6 +21,10 @@ export const LIVE_IS_DEMO = BACKEND !== 'supabase';
 
 export const liveAccess = api.liveAccess;
 export const liveNow = api.liveNow;
+export const liveStatus = api.liveStatus;
+export const onLiveChange = api.onLiveChange;
+export const liveHeartbeat = api.liveHeartbeat;
+export type { LiveChange, LiveStatusRow } from './mockLive';
 export const spaceSessions = api.spaceSessions;
 export const getSession = api.getSession;
 export const liveReplay = api.liveReplay;

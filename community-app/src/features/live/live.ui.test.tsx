@@ -1,11 +1,11 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { routes } from '@/app/router';
 import { useSession } from '@/core/auth/session';
-import { resetDemoLive } from '@/core/live';
+import { endSession, resetDemoLive } from '@/core/live';
 import { resetDemoGuide } from '@/core/guide';
 import { buildViewer, setModuleAccess } from '@/core/api/mockApi';
 import { adminsOnly, DEFAULT_ACCESS } from '@/core/membership/moduleAccess';
@@ -24,15 +24,25 @@ beforeEach(() => { resetDemoLive(); resetDemoGuide(); });
 const W = { timeout: 5000 };
 
 describe('Live', () => {
+  it('LIVE badges (Joey, 2026-11-15): a live host, event and Space show LIVE; ending clears it everywhere and viewers see it has ended', { timeout: 20000 }, async () => {
+    renderAt('/live/live-lounge', 'lab');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Friday Q&A: budgets and permits' }, W)).toBeInTheDocument();
+    await waitFor(() => expect(document.querySelector('header .live-avatar .live-badge')).not.toBeNull(), W);
+    await act(async () => { await endSession(buildViewer('m-sam'), 'live-lounge'); });
+    expect((await screen.findAllByText(/This live session has ended/, undefined, W)).length).toBeGreaterThan(0);
+    await waitFor(() => expect(document.querySelector('header .live-avatar')).toBeNull(), W);
+  });
+
   it('shows a “Live now” bar; a member with Live’s tier watches, chats and asks a question', { timeout: 20000 }, async () => {
     const user = userEvent.setup();
     renderAt('/', 'lab'); // Rosa, Filmmaker tier
     const bar = await screen.findByRole('region', { name: 'Live now' }, W);
     expect(within(bar).getByText('Friday Q&A: budgets and permits')).toBeInTheDocument();
-    expect(within(bar).getByText(/\(live now\)/)).toBeInTheDocument();
+    expect(await within(bar).findByText(/\(live now/, undefined, W)).toBeInTheDocument();
     await user.click(within(bar).getByRole('link', { name: /Watch/ }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Friday Q&A: budgets and permits' }, W)).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Live now' })).not.toBeInTheDocument();
+    // The bar leaves out the session you're watching (the preview has other sample sessions live too).
+    expect(screen.queryByRole('region', { name: 'Live now' })?.textContent ?? '').not.toContain('Friday Q&A');
     expect(await screen.findByTitle('YouTube video player', undefined, W)).toBeInTheDocument();
     await sendFrom('Message the chat', 'Send', 'Hello from Newark!');
     expect(await within(await screen.findByRole('list', { name: 'Chat messages' }, W)).findByText('Hello from Newark!', undefined, W)).toBeInTheDocument();

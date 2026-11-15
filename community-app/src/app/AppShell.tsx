@@ -18,6 +18,7 @@ import { ChatDock } from '@/features/support/ChatDock';
 import { OnlinePresence } from '@/features/community/OnlinePresence';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { LiveNowBar } from '@/features/live/LiveParts';
+import { LiveStatusSync } from '@/features/live/LiveStatusSync';
 
 const SITE_NAME = 'Indie Film Collective';
 
@@ -137,6 +138,7 @@ export function AppShell() {
       <ThemeController />
       <LayoutController />
       <SessionSync />
+      <LiveStatusSync />
       <a href="#main" className="sr-only z-[70] rounded-[var(--radius-card)] bg-tungsten px-4 py-2 text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content
       </a>

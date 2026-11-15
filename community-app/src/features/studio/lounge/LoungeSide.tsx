@@ -94,7 +94,7 @@ function UpcomingActivities({ events }: { events: CommunityEvent[] }) {
       <ul className="mt-3" aria-label="Upcoming events">
         {next.map((e) => (
           <li key={e.id} className="relative flex items-center gap-3 border-t border-line py-3 first:border-t-0 first:pt-0">
-            <DateChip iso={e.startsAt} />
+            <DateChip iso={e.startsAt} eventId={e.id} />
             <span className="min-w-0 flex-1">
               <Link to={`/events/${e.id}`} className="block text-[15px] font-semibold leading-snug after:absolute after:inset-0 after:content-[''] hover:text-tungsten focus-visible:outline-none focus-visible:underline">{e.title}</Link>
               <span className="mt-0.5 flex items-center gap-1.5 text-[13px] text-text/85"><LineIcon name="pin" className="size-3.5" /><span className="truncate">{e.location}</span></span>

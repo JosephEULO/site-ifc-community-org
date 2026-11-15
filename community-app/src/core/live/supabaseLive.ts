@@ -21,16 +21,16 @@ const toCard = (r: CardRow | null | undefined): MemberCard | null => r
 
 interface SessionRow {
   id: string; kind: LiveSession['kind']; provider: string | null; title: string; description: string; status: LiveSession['status'];
-  started_at: string; ended_at: string | null; resource_id: string | null;
+  started_at: string; ended_at: string | null; resource_id: string | null; event_id?: string | null;
   space: { id: string; name: string; slug: string } | null; host: CardRow | null;
   links: { url: string | null; replay_url: string | null } | { url: string | null; replay_url: string | null }[] | null;
 }
-const SESSION = 'id, kind, provider, title, description, status, started_at, ended_at, resource_id, space:spaces(id, name, slug), host:profiles!live_sessions_host_id_fkey(id, handle, display_name, avatar, is_ai, ai_tag), links:live_session_links(url, replay_url)';
+const SESSION = 'id, event_id, kind, provider, title, description, status, started_at, ended_at, resource_id, space:spaces(id, name, slug), host:profiles!live_sessions_host_id_fkey(id, handle, display_name, avatar, is_ai, ai_tag), links:live_session_links(url, replay_url)';
 const toSession = (r: SessionRow): LiveSession => {
   const link = Array.isArray(r.links) ? r.links[0] : r.links;
   return {
     id: r.id, kind: r.kind, provider: r.provider, title: r.title, description: r.description, status: r.status, startedAt: r.started_at, endedAt: r.ended_at,
-    resourceId: r.resource_id, space: r.space ?? { id: '', name: 'A Space', slug: '' }, host: toCard(r.host), url: link?.url ?? null, replayUrl: link?.replay_url ?? null,
+    eventId: r.event_id ?? null, resourceId: r.resource_id, space: r.space ?? { id: '', name: 'A Space', slug: '' }, host: toCard(r.host), url: link?.url ?? null, replayUrl: link?.replay_url ?? null,
   };
 };
 
@@ -180,3 +180,33 @@ export const joinMeetingDemo: typeof Mock.joinMeetingDemo = async () => ({ ok: f
  */
 export const callAccess: typeof Mock.callAccess = async () => ({ on: false, canCall: false });
 export const startPrivateCall: typeof Mock.startPrivateCall = async () => fail(CALLS_OFF_NOTE);
+
+/**
+ * LIVE badges (supabase/migrations/20261115180000_live_status.sql): live_status() ends stale sessions first, then lists
+ * the live ones this member may see (row-level security decides). The realtime feed on live_sessions tells every open
+ * page the moment one starts or ends; the channel reconnects by itself and we refetch when it does.
+ */
+export const liveStatus: typeof Mock.liveStatus = async () => {
+  const { data, error } = await db().rpc('live_status');
+  if (error) throw error;
+  return ((data ?? []) as Mock.LiveStatusRow[]).map((r) => ({ id: r.id, spaceId: r.spaceId, hostId: r.hostId, eventId: r.eventId ?? null, title: r.title, startedAt: r.startedAt }));
+};
+
+let channelSeq = 0;
+export const onLiveChange: typeof Mock.onLiveChange = (listener) => {
+  const channel = db().channel(`live-status-${++channelSeq}`)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'live_sessions' }, (payload) => {
+      const row = (payload.new ?? {}) as { id?: string; status?: string };
+      const old = (payload.old ?? {}) as { id?: string };
+      if (payload.eventType === 'DELETE' && old.id) listener({ kind: 'ended', id: old.id });
+      else if (row.status === 'ended' && row.id) listener({ kind: 'ended', id: row.id });
+      else listener({ kind: 'changed' });
+    })
+    .subscribe((status) => { if (status === 'SUBSCRIBED') listener({ kind: 'changed' }); });
+  return () => { void db().removeChannel(channel); };
+};
+
+export const liveHeartbeat: typeof Mock.liveHeartbeat = async (_claimed, sessionId) => {
+  const { data, error } = await db().rpc('live_heartbeat', { session: sessionId });
+  return !error && Boolean(data);
+};

@@ -5,6 +5,7 @@
  * (Joey, 2026-11-15: "Make the event Avatar the date of the event").
  */
 import clsx from 'clsx';
+import { LiveBadge, useLiveAvatar, type LiveBadgeSize } from './LiveBadge';
 
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 /** Dark enough that the white month passes contrast (5:1). */
@@ -17,19 +18,25 @@ const SIZES = {
   /** The event's own picture spot, the size of a large member avatar (Joey, 2026-11-15: the event's avatar is its date). */
   xl: { box: 'size-20 rounded-[22%]', month: 'text-sm', day: 'text-4xl' },
 } as const;
+const BADGE: Record<keyof typeof SIZES, LiveBadgeSize> = { sm: 'xs', md: 'xs', lg: 'sm', xl: 'md' };
 
-export function DateTile({ iso, size = 'md', className }: { iso: string; size?: keyof typeof SIZES; className?: string }) {
+/** Pass the event's id and the tile shows LIVE while one of the event's sessions is live (and a click opens it). */
+export function DateTile({ iso, size = 'md', className, eventId }: { iso: string; size?: keyof typeof SIZES; className?: string; eventId?: string }) {
   const d = new Date(iso.length === 10 ? `${iso}T12:00:00` : iso);
   const s = SIZES[size];
+  const live = useLiveAvatar(eventId ? { type: 'event', id: eventId } : null, size === 'xl');
+  const label = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   return (
     <span
       role="img"
-      aria-label={d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+      aria-label={live.live ? `${label}, live now${live.title ? `: ${live.title}` : ''}` : label}
+      {...live.frame}
       style={{ backgroundColor: DATE_TILE_RED }}
-      className={clsx('event-date-tile flex shrink-0 flex-col items-center justify-center gap-0.5 text-center leading-none text-white shadow-sm', s.box, className)}
+      className={clsx('event-date-tile relative flex shrink-0 flex-col items-center justify-center gap-0.5 text-center leading-none text-white shadow-sm', s.box, className, live.frame.className)}
     >
       <span className={clsx('font-semibold tracking-wide', s.month)}>{MONTHS[d.getMonth()]}</span>
       <span className={clsx('font-bold tabular-nums', s.day)}>{d.getDate()}</span>
+      {live.live && <LiveBadge size={BADGE[size]} />}
     </span>
   );
 }
