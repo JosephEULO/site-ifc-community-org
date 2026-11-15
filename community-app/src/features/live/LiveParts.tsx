@@ -26,8 +26,9 @@ export function LiveNowBar() {
   const s = shown[0]!;
   return (
     <section aria-label="Live now" className="mb-6 flex flex-wrap items-center gap-3 border border-[#e5484d]/50 bg-[#e5484d]/10 px-4 py-3">
-      <span className="label-caps inline-flex items-center gap-2 text-[#ff8a8d]"><LiveDot />Live now</span>
+      {/* The host's LIVE picture first, then "Live now" (Joey, 2026-11-15). */}
       {s.host && <Avatar member={s.host} size="sm" />}
+      <span className="label-caps inline-flex items-center gap-2 text-[#ff8a8d]"><LiveDot />Live now</span>
       <p className="min-w-0 flex-1 text-sm">
         <span className="font-medium">{s.title}</span>
         <span className="text-muted"> · {s.host?.displayName ?? 'A host'} in {s.space.name}{shown.length > 1 ? ` · and ${shown.length - 1} more` : ''}</span>
