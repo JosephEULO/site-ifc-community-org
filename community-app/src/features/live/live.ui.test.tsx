@@ -24,6 +24,18 @@ beforeEach(() => { resetDemoLive(); resetDemoGuide(); });
 const W = { timeout: 5000 };
 
 describe('Live', () => {
+  it('the Live now card lists the other live sessions behind a small “more live” chip (Joey, 2026-11-15)', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    renderAt('/', 'lab');
+    const bar = await screen.findByRole('region', { name: 'Live now' }, W);
+    await user.click(within(bar).getByRole('button', { name: /\+2 more live/ }));
+    const more = within(bar).getByRole('list', { name: 'More live now' });
+    expect(within(more).getByText('Crew Call office hours')).toBeInTheDocument();
+    expect(within(more).getByText('Shoot With What You Got: live warm-up')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(within(bar).queryByRole('list', { name: 'More live now' })).not.toBeInTheDocument();
+  });
+
   it('LIVE badges (Joey, 2026-11-15): a live host, event and Space show LIVE; ending clears it everywhere and viewers see it has ended', { timeout: 20000 }, async () => {
     renderAt('/live/live-lounge', 'lab');
     expect(await screen.findByRole('heading', { level: 1, name: 'Friday Q&A: budgets and permits' }, W)).toBeInTheDocument();
