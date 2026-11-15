@@ -138,6 +138,14 @@ describe('event and project Admin sections', () => {
     expect(adminStore.audit().at(-1)).toMatchObject({ actorId: 'm-maya', area: 'event', summary: 'Turned off the picture on the banner of Community Shorts Screening' });
   });
 
+  it('an event’s picture is its red date tile (Joey, 2026-11-15)', async () => {
+    open('/events', 'member');
+    const card = (await screen.findByRole('heading', { name: 'Community Shorts Screening' })).closest('div.overflow-hidden') as HTMLElement;
+    const pic = pagePicture(card) as HTMLElement;
+    expect(pic.querySelector('.event-date-tile')).not.toBeNull();
+    expect(pic.querySelector('img')).toBeNull();
+  });
+
   it('an event’s About is edited from its card and logged', async () => {
     const user = userEvent.setup();
     open('/events', 'moderator');

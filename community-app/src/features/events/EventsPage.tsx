@@ -15,7 +15,7 @@ import { useRefreshAfterPicture } from '../media/usePictureSaver';
 import { LAB_SPACE_ID } from '@/core/api/seed';
 import { eventDate } from '@/core/format';
 import { COMMUNITY_IS_DEMO } from '@/core/community';
-import { Avatar, Button, Card, DateTile, MockBadge, PageHeader, Pill, Reveal, Skeleton } from '@/design-system';
+import { Button, Card, DateTile, MockBadge, PageHeader, Pill, Reveal, Skeleton } from '@/design-system';
 
 /** One event: its banner, picture and details, and for whoever may change it an About editor and an Admin section. */
 export function EventCard({ event: e, onEdit, standalone = false }: { event: CommunityEvent; onEdit: () => void; /** On the event's own page: a taller banner, the title as the page heading. */ standalone?: boolean }) {
@@ -37,8 +37,11 @@ export function EventCard({ event: e, onEdit, standalone = false }: { event: Com
       <HeroBanner banner={banner} hero={e.hero} label={e.title} compact={!standalone} showAdminNotes={isSuperAdmin(viewer)} decorative className={standalone ? 'h-36 sm:h-52' : 'h-24 sm:h-28'} />
       <div className="flex gap-5 p-5">
         <div className="flex shrink-0 flex-col items-center gap-3">
-          {showAvatar && <span data-page-picture className="contents"><Avatar member={{ displayName: e.title, avatar: image }} size="lg" shape="square" className="-mt-14 ring-4 ring-surface" /></span>}
-          <DateTile iso={e.startsAt} size="lg" />
+          {/* The event's avatar is its date (Joey, 2026-11-15). */}
+          {/* "Show the event picture over the banner" now places the date over the banner, or below it when off. */}
+          {showAvatar
+            ? <span data-page-picture className="contents"><DateTile iso={e.startsAt} size="xl" className="-mt-14 ring-4 ring-surface" /></span>
+            : <DateTile iso={e.startsAt} size="xl" />}
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">

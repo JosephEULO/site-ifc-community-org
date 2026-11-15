@@ -6,7 +6,7 @@ import { popularTags, RESOURCE_CATEGORIES, savedPostIds, search, SEARCH_MIN, typ
 import { useViewer } from '@/core/auth/useViewer';
 import { useSession } from '@/core/auth/session';
 import { eventDate } from '@/core/format';
-import { Avatar, ButtonLink, EmptyState, Icon, PageHeader, Reveal, Skeleton } from '@/design-system';
+import { Avatar, ButtonLink, DateTile, EmptyState, Icon, PageHeader, Reveal, Skeleton } from '@/design-system';
 import { PostCard } from '../feed/PostCard';
 
 function Section({ title, count, children }: { title: string; count: number; children: React.ReactNode }) {
@@ -50,7 +50,7 @@ function Results({ r }: { r: SearchResults }) {
         {r.spaces?.map((s) => <li key={s.id}><Link to={s.slug === 'lab' ? '/lab' : `/spaces/${s.slug}`} className={rowClass}><span className="font-medium">{s.name}</span> <span className="text-muted">{s.tagline}</span></Link></li>)}
       </Section>
       <Section title="Events" count={r.events?.length ?? 0}>
-        {r.events?.map((e) => <li key={e.id}><Link to="/events" className={rowClass}><span className="font-medium">{e.title}</span> <span className="text-muted">{eventDate(e.startsAt).full} · {e.location}</span></Link></li>)}
+        {r.events?.map((e) => <li key={e.id}><Link to="/events" className={`${rowClass} flex items-center gap-3`}><DateTile iso={e.startsAt} size="sm" /><span><span className="font-medium">{e.title}</span> <span className="text-muted">{eventDate(e.startsAt).full} · {e.location}</span></span></Link></li>)}
       </Section>
       <Section title="Projects and challenges" count={r.projects?.length ?? 0}>
         {r.projects?.map((p) => <li key={p.id}><Link to="/projects" className={rowClass}><span className="font-medium">{p.title}</span> <span className="text-muted">{p.summary}</span></Link></li>)}

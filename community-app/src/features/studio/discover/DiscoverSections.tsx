@@ -212,11 +212,10 @@ function RsvpControl({ event }: { event: CommunityEvent }) {
 }
 
 function EventRow({ event }: { event: CommunityEvent }) {
-  const photo = photoOr(event.image?.src ? event.image : event.banner, useStudioPhoto(poolPhoto('event', event.id)));
+  // The event's avatar is its date (Joey, 2026-11-15): no picture beside it.
   return (
     <li className="flex items-center gap-3 border-t border-line pt-3 first:border-t-0 first:pt-0">
       <DateChip iso={event.startsAt} />
-      <div className="hidden h-14 w-20 shrink-0 overflow-hidden rounded-md sm:block"><PhotoImg photo={photo} /></div>
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-sm font-medium"><Link to={`/events/${event.id}`} className="hover:text-tungsten">{event.title}</Link></h3>
         <p className="flex items-center gap-1 truncate text-xs text-text/85"><MiniIcon name="pin" className="size-3.5" />{event.location}</p>
@@ -271,7 +270,7 @@ function LearningRow({ item }: { item: LearningItem }) {
   if (item.kind === 'workshop') {
     const e = item.event;
     return (
-      <Row photo={photoOr(e.image?.src ? e.image : e.banner, fallback)} title={e.title} line="Workshop" detail={<><MiniIcon name="calendar" className="size-3.5" />{whenLabel(e.startsAt)}</>}
+      <Row lead={<span className="flex h-16 w-24 shrink-0 items-center justify-center"><DateChip iso={e.startsAt} size="lg" /></span>} photo={fallback} title={e.title} line="Workshop" detail={<><MiniIcon name="calendar" className="size-3.5" />{whenLabel(e.startsAt)}</>}
         to={`/events/${e.id}`} action="Details" />
     );
   }
@@ -289,10 +288,10 @@ function LearningRow({ item }: { item: LearningItem }) {
   );
 }
 
-function Row({ photo, title, line, detail, to, action }: { photo: ReturnType<typeof useStudioPhoto>; title: string; line: string; detail: React.ReactNode; to: string; action: string }) {
+function Row({ photo, lead, title, line, detail, to, action }: { photo: ReturnType<typeof useStudioPhoto>; /** In place of the photo, e.g. an event's date tile. */ lead?: React.ReactNode; title: string; line: string; detail: React.ReactNode; to: string; action: string }) {
   return (
     <li className="flex items-center gap-3 border-t border-line pt-3 first:border-t-0 first:pt-0">
-      <div className="h-16 w-24 shrink-0 overflow-hidden rounded-md"><PhotoImg photo={photo} /></div>
+      {lead ?? <div className="h-16 w-24 shrink-0 overflow-hidden rounded-md"><PhotoImg photo={photo} /></div>}
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-sm font-medium">{title}</h3>
         <p className="truncate text-xs text-text/85">{line}</p>
