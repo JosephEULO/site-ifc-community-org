@@ -97,6 +97,35 @@ describe('discussions, the library and Discover', () => {
     expect(screen.getByRole('button', { name: 'Add a resource' })).toBeInTheDocument();
   });
 
+  it('staff edit and remove a resource; members only browse (Joey, 2026-11-15)', async () => {
+    useSession.setState({ accountId: 'moderator' });
+    const user = userEvent.setup();
+    renderAt('/resources');
+    await screen.findByRole('heading', { name: 'One-day call sheet' });
+    expect(screen.getAllByRole('button', { name: /^(Add|Change) picture/ }).length).toBeGreaterThan(0);
+    await user.click(screen.getByRole('button', { name: 'Edit One-day call sheet' }));
+    const dialog = await screen.findByRole('dialog');
+    const title = within(dialog).getByLabelText('Title');
+    await user.clear(title);
+    await user.type(title, 'Call sheet for small crews');
+    await user.click(within(dialog).getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findByRole('heading', { name: 'Call sheet for small crews' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Edit Location release' }));
+    const d2 = await screen.findByRole('dialog');
+    await user.click(within(d2).getByRole('button', { name: 'Remove resource' }));
+    await user.click(within(d2).getByRole('button', { name: 'Yes, remove' }));
+    await screen.findByRole('heading', { name: 'Call sheet for small crews' });
+    expect(screen.queryByRole('heading', { name: 'Location release' })).not.toBeInTheDocument();
+  });
+
+  it('members browse the library without staff controls', async () => {
+    useSession.setState({ accountId: 'lab' });
+    renderAt('/resources');
+    await screen.findByRole('heading', { name: 'Sweat Equity Agreement' });
+    expect(screen.queryByRole('button', { name: /^Edit / })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /(Add|Change) picture/ })).not.toBeInTheDocument();
+  });
+
   it('Discover shows its sections, and the Super Admin can rearrange them', async () => {
     useSession.setState({ accountId: 'admin' });
     const user = userEvent.setup();

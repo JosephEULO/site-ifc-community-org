@@ -113,7 +113,13 @@ export interface Resource {
   /** Empty when you can see the title but not open it (below the library's tier). */
   versions: ResourceVersion[];
   canOpen: boolean;
+  /** The picture beside the listing (Joey, 2026-11-15). Without one, the listing shows its category's tile. */
+  image?: ResourceImage | null;
 }
+/** A chosen picture: where it is and how it's framed. */
+export interface ResourceImage { src: string; focusX: number; focusY: number; zoom: number }
+/** What staff can change about a resource after adding it (Joey, 2026-11-15: staff only). */
+export interface ResourceEdit { title: string; description: string; categoryId: string; minTier: TierId | null }
 export interface NewResource { title: string; description: string; categoryId: string; minTier: TierId | null; linkUrl: string; fileName: string; note: string }
 export const RESOURCE_CATEGORIES: ResourceCategory[] = [
   { id: 'agreements', label: 'Agreements and contracts' }, { id: 'releases', label: 'Releases and permissions' },

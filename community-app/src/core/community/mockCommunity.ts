@@ -24,7 +24,7 @@ import type { Member, Post, Viewer } from '../types';
 import {
   DEFAULT_DISCOVERY, DISCOVERY_MAX_SHOWN, EMPTY_LISTING, POLL_LIMITS, RESOURCE_CATEGORIES, SEARCH_MIN,
   type Attendance, type ContactInput, type DiscoverySection, type DiscussionCategory, type DiscussionThread, type EventRegistration,
-  type NearbyMember, type NewDiscussion, type NewResource, type Poll, type PostKind, type QuestionState, type Resource, type RsvpStatus,
+  type NearbyMember, type NewDiscussion, type NewResource, type Poll, type ResourceEdit, type ResourceImage, type PostKind, type QuestionState, type Resource, type RsvpStatus,
   type SearchResults, type TalentAccess, type TalentContact, type TalentFilters, type TalentListing, type TalentResult, type TalentSide,
 } from './types';
 
@@ -504,6 +504,56 @@ export function addResourceVersion(claimed: Viewer, resourceId: string, input: {
   const version = r.currentVersion + 1;
   const next = { ...r, currentVersion: version, updatedAt: now(), versions: [...r.versions, { version, fileName: input.fileName.trim() || r.title, linkUrl: input.linkUrl.trim(), filePath: null, sizeBytes: null, note: input.note.trim().slice(0, 300), createdAt: now() }] };
   set({ resources: state.resources.map((x) => (x.id === resourceId ? next : x)) });
+  return ok(true);
+}
+
+/** Same rules as the database (20261115140000_resource_library_edit.sql). */
+export function resourceEditProblems(input: ResourceEdit): string[] {
+  const problems: string[] = [];
+  const title = input.title.trim();
+  if (title.length < 3 || title.length > 120) problems.push('Titles need 3 to 120 characters.');
+  if (input.description.trim().length > 1000) problems.push('Descriptions can be up to 1,000 characters.');
+  if (!RESOURCE_CATEGORIES.some((c) => c.id === input.categoryId)) problems.push('Choose a category.');
+  return problems;
+}
+
+const resourceImageOk = (p: ResourceImage | null) => p === null || (/^(blob:|data:image\/(webp|png|jpeg|gif);base64,|https:\/\/)/.test(p.src)
+  && [p.focusX, p.focusY].every((n) => Number.isFinite(n) && n >= 0 && n <= 100) && Number.isFinite(p.zoom) && p.zoom >= 1 && p.zoom <= 3);
+
+/** Staff change a resource's title, description, category or who can open it (Joey, 2026-11-15). Logged. */
+export function updateResource(claimed: Viewer, resourceId: string, input: ResourceEdit): Promise<WriteResult<true>> {
+  const viewer = trusted(claimed);
+  if (!canModerate(viewer)) return fail('Only the community team can edit resources.');
+  const r = state.resources.find((x) => x.id === resourceId && !x.trashed);
+  if (!r) return fail('This resource isn’t available.');
+  const problems = resourceEditProblems(input);
+  if (problems.length) return delay({ ok: false, errors: problems });
+  set({ resources: state.resources.map((x) => (x.id === resourceId ? { ...x, title: input.title.trim(), description: input.description.trim(), categoryId: input.categoryId, minTier: input.minTier, updatedAt: now() } : x)) });
+  adminStore.log({ actorId: viewer.member!.id, area: 'content', summary: `Edited the resource ${input.title.trim()}` });
+  return ok(true);
+}
+
+/** Staff set or remove the picture beside a resource's listing. */
+export function setResourceImage(claimed: Viewer, resourceId: string, image: ResourceImage | null): Promise<WriteResult<true>> {
+  const viewer = trusted(claimed);
+  if (!canModerate(viewer)) return fail('Only the community team can change a resource’s picture.');
+  const r = state.resources.find((x) => x.id === resourceId && !x.trashed);
+  if (!r) return fail('This resource isn’t available.');
+  if (!resourceImageOk(image)) return fail('That picture can’t be used.');
+  const next = image ? { src: image.src, focusX: Math.round(image.focusX), focusY: Math.round(image.focusY), zoom: Math.round(image.zoom * 100) / 100 } : null;
+  set({ resources: state.resources.map((x) => (x.id === resourceId ? { ...x, image: next, updatedAt: now() } : x)) });
+  adminStore.log({ actorId: viewer.member!.id, area: 'content', summary: `${image ? 'Changed' : 'Removed'} the picture of the resource ${r.title}` });
+  return ok(true);
+}
+
+/** Staff remove a resource: it goes to the Trash, where the Super Admin can bring it back. */
+export function removeResource(claimed: Viewer, resourceId: string): Promise<WriteResult<true>> {
+  const viewer = trusted(claimed);
+  if (!canModerate(viewer)) return fail('Only the community team can remove resources.');
+  const r = state.resources.find((x) => x.id === resourceId && !x.trashed);
+  if (!r) return fail('This resource isn’t available.');
+  set({ resources: state.resources.map((x) => (x.id === resourceId ? { ...x, trashed: true } : x)) });
+  adminStore.log({ actorId: viewer.member!.id, area: 'content', summary: `Removed the resource ${r.title}` });
   return ok(true);
 }
 

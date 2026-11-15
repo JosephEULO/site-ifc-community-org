@@ -7,10 +7,10 @@ import type { PostgrestError } from '@supabase/supabase-js';
 import type { WriteResult } from '../profile/schema';
 import type { Member, Post, Viewer } from '../types';
 import { supabase } from '../api/supabaseClient';
-import { mediaSession, pictureSrc, toMember } from '../api/supabaseApi';
+import { mediaSession, pictureSrc, toMember, toPictureJson } from '../api/supabaseApi';
 import { mediaConfig, signWithWorker } from '../media/provider';
 import type * as Mock from './mockCommunity';
-import { discussionProblems, listingProblems, pollProblems, tagsIn } from './mockCommunity';
+import { discussionProblems, listingProblems, pollProblems, resourceEditProblems, tagsIn } from './mockCommunity';
 import type {
   Attendance, DiscoverySection, DiscussionCategory, DiscussionThread, NearbyMember, Poll, PostKind, QuestionState, Resource,
   ResourceVersion, RsvpStatus, SearchResults, TalentAccess, TalentContact, TalentListing, TalentSide,
@@ -248,16 +248,18 @@ export const chooseBestAnswer: typeof Mock.chooseBestAnswer = async (_claimed, p
 // Resource library -------------------------------------------------------------------------------------------
 
 interface VersionRow { version: number; file_name: string; link_url: string | null; file_path: string | null; size_bytes: number | null; note: string; created_at: string }
-interface ResourceRow { id: string; title: string; description: string; category_id: string; min_tier: Resource['minTier']; current_version: number; updated_at: string; resource_versions?: VersionRow[] }
+interface ResourceRow { id: string; title: string; description: string; category_id: string; min_tier: Resource['minTier']; current_version: number; updated_at: string; image?: { path?: string; url?: string; focusX?: number; focusY?: number; zoom?: number } | null; resource_versions?: VersionRow[] }
 const toVersion = (v: VersionRow): ResourceVersion => ({ version: v.version, fileName: v.file_name, linkUrl: v.link_url, filePath: v.file_path, sizeBytes: v.size_bytes, note: v.note, createdAt: v.created_at });
 
 export const listResources: typeof Mock.listResources = async (claimed) => {
   if (!uid(claimed)) return null;
-  const { data, error } = await db().from('resources').select('*, resource_versions(*)').order('title');
+  const { data, error } = await db().from('resources').select('*, resource_versions(*)').is('trashed_at', null).order('title');
   if (error) return null;
   return ((data ?? []) as ResourceRow[]).map((r) => {
     const versions = (r.resource_versions ?? []).map(toVersion).sort((a, b) => b.version - a.version);
-    return { id: r.id, title: r.title, description: r.description, categoryId: r.category_id, minTier: r.min_tier, currentVersion: r.current_version, updatedAt: r.updated_at, versions, canOpen: versions.length > 0 };
+    const src = pictureSrc(r.image);
+    const image = src ? { src, focusX: r.image?.focusX ?? 50, focusY: r.image?.focusY ?? 50, zoom: r.image?.zoom ?? 1 } : null;
+    return { id: r.id, title: r.title, description: r.description, categoryId: r.category_id, minTier: r.min_tier, currentVersion: r.current_version, updatedAt: r.updated_at, versions, canOpen: versions.length > 0, image };
   });
 };
 
@@ -269,6 +271,27 @@ export const addResource: typeof Mock.addResource = async (_claimed, input) => {
   if (v.error) return fail(v.error);
   const row = data as ResourceRow;
   return { ok: true, value: { id: row.id, title: row.title, description: row.description, categoryId: row.category_id, minTier: row.min_tier, currentVersion: 1, updatedAt: row.updated_at, versions: [], canOpen: true } };
+};
+
+const onlyTeam = (error: PostgrestError | null, what: string): WriteResult<true> | null => (error ? fail(/row-level security|permission denied/.test(error.message) ? `Only the community team can ${what}.` : error) : null);
+
+/** Staff edit a resource (Joey, 2026-11-15); the database logs who changed it. */
+export const updateResource: typeof Mock.updateResource = async (_claimed, resourceId, input) => {
+  const problems = resourceEditProblems(input);
+  if (problems.length) return { ok: false, errors: problems };
+  const { data, error } = await db().from('resources').update({ title: input.title.trim(), description: input.description.trim(), category_id: input.categoryId, min_tier: input.minTier }).eq('id', resourceId).select('id');
+  return onlyTeam(error, 'edit resources') ?? (data?.length ? { ok: true, value: true } : fail('Only the community team can edit resources.'));
+};
+
+export const setResourceImage: typeof Mock.setResourceImage = async (_claimed, resourceId, image) => {
+  const { data, error } = await db().from('resources').update({ image: image ? toPictureJson(image) : null }).eq('id', resourceId).select('id');
+  return onlyTeam(error, 'change a resource’s picture') ?? (data?.length ? { ok: true, value: true } : fail('Only the community team can change a resource’s picture.'));
+};
+
+/** To the Trash, where the Super Admin can bring it back. */
+export const removeResource: typeof Mock.removeResource = async (_claimed, resourceId) => {
+  const { error } = await db().rpc('remove_resource', { resource: resourceId });
+  return error ? fail(error) : { ok: true, value: true };
 };
 
 export const addResourceVersion: typeof Mock.addResourceVersion = async (_claimed, resourceId, input) => {
