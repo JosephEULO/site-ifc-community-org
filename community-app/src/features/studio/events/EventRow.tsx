@@ -3,30 +3,20 @@
  * time, type pill, Register, and for staff a "…" menu with the classic page's edit and admin tools.
  */
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
-import clsx from 'clsx';
 import { Link } from 'react-router';
 import { getSpaceById } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { canEditEventPictures, canManageEvent } from '@/core/permissions';
 import type { CommunityEvent } from '@/core/types';
-import { Icon } from '@/design-system';
+import { DateTile, Icon } from '@/design-system';
 import { Pill, PhotoImg, photoOr, toneFor, useStudioPhoto, whenLabel } from '../kit';
 import { poolPhoto, type StudioPhotoId } from '../photos';
 import { LineIcon } from './icons';
 import { RegisterButton } from './RegisterButton';
 
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-
-/** The Events mockup's red date chip: month over day. */
+/** The event date tile (Joey, 2026-11-15), a little larger in the Events list. */
 export function RedDateChip({ iso, className }: { iso: string; className?: string }) {
-  const d = new Date(iso);
-  return (
-    <span role="img" aria-label={d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
-      className={clsx('grid h-14 w-12 shrink-0 place-items-center rounded-lg bg-[#c4161c] text-center leading-none text-white', className)}>
-      <span className="text-[11px] font-semibold tracking-wide">{MONTHS[d.getMonth()]}</span>
-      <span className="text-2xl font-semibold">{d.getDate()}</span>
-    </span>
-  );
+  return <DateTile iso={iso} size="lg" className={className} />;
 }
 
 /** An event's own banner (or picture) when it has one, otherwise a Studio pool photo. */

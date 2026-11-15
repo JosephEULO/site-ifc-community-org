@@ -8,3 +8,4 @@ export * from './IfcLogo';
 export * from './Switch';
 export * from './Form';
 export * from './Tabs';
+export * from './DateTile';

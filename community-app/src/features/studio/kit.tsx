@@ -10,7 +10,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { useSession } from '@/core/auth/session';
 import { isSuperAdmin } from '@/core/permissions';
 import type { MockStill } from '@/core/types';
-import { Icon } from '@/design-system';
+import { DateTile, Icon } from '@/design-system';
 import { PictureEditButton } from '@/features/media/PictureEditor';
 import { useRefreshAfterPicture } from '@/features/media/usePictureSaver';
 import { STUDIO_PHOTOS, type StudioPhotoId } from './photos';
@@ -144,18 +144,9 @@ export function toneFor(word: string | undefined): PillTone {
   return 'neutral';
 }
 
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-
-/** The gold date chip: month over day. */
+/** The event date tile (Joey, 2026-11-15): one style everywhere, from the design system. */
 export function DateChip({ iso, size = 'md' }: { iso: string; size?: 'md' | 'lg' }) {
-  const d = new Date(iso);
-  const label = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-  return (
-    <span aria-label={label} role="img" className={clsx('studio-date-chip grid shrink-0 place-items-center rounded-lg bg-tungsten text-center leading-none text-ink', size === 'lg' ? 'h-16 w-14' : 'h-12 w-11')}>
-      <span className="text-[11px] font-semibold tracking-wide">{MONTHS[d.getMonth()]}</span>
-      <span className={clsx('font-semibold', size === 'lg' ? 'text-3xl' : 'text-2xl')}>{d.getDate()}</span>
-    </span>
-  );
+  return <DateTile iso={iso} size={size} className="studio-date-chip" />;
 }
 
 /** "Wed, Dec 9 · 6:30 PM" */

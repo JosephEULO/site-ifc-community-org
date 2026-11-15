@@ -15,7 +15,7 @@ import { useRefreshAfterPicture } from '../media/usePictureSaver';
 import { LAB_SPACE_ID } from '@/core/api/seed';
 import { eventDate } from '@/core/format';
 import { COMMUNITY_IS_DEMO } from '@/core/community';
-import { Avatar, Button, Card, MockBadge, PageHeader, Pill, Reveal, Skeleton } from '@/design-system';
+import { Avatar, Button, Card, DateTile, MockBadge, PageHeader, Pill, Reveal, Skeleton } from '@/design-system';
 
 /** One event: its banner, picture and details, and for whoever may change it an About editor and an Admin section. */
 export function EventCard({ event: e, onEdit, standalone = false }: { event: CommunityEvent; onEdit: () => void; /** On the event's own page: a taller banner, the title as the page heading. */ standalone?: boolean }) {
@@ -38,10 +38,7 @@ export function EventCard({ event: e, onEdit, standalone = false }: { event: Com
       <div className="flex gap-5 p-5">
         <div className="flex shrink-0 flex-col items-center gap-3">
           {showAvatar && <span data-page-picture className="contents"><Avatar member={{ displayName: e.title, avatar: image }} size="lg" shape="square" className="-mt-14 ring-4 ring-surface" /></span>}
-          <span className="grid w-16 place-items-center rounded-[var(--radius-card)] border border-line py-2 text-center leading-tight">
-            <span className="text-xs uppercase text-tungsten">{d.month}</span>
-            <span className="font-display text-2xl">{d.day}</span>
-          </span>
+          <DateTile iso={e.startsAt} size="lg" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
