@@ -14,7 +14,7 @@ import { AiBadge, Icon, showsAiTag } from '@/design-system';
 import { AmbassadorBadge } from '@/features/billing/AmbassadorBadge';
 import { MessageButton } from '@/features/collab/MessageButton';
 import { HeroBanner } from '@/features/hero/HeroBanner';
-import { outlineButton, PhotoImg, Pill, StudioPhotoEdit, useStudioPhoto } from '../kit';
+import { outlineButton, PhotoImg, photoOr, Pill, StudioPhotoEdit, useStudioPhoto } from '../kit';
 import { MemberPhoto, MiniIcon } from '../discover/bits';
 
 /** The member's own cover (a banner picture or slides) when they have one. */
@@ -25,10 +25,12 @@ export function hasOwnCover(member: Member) {
 
 function Cover({ member, superAdmin }: { member: Member; superAdmin: boolean }) {
   const fallback = useStudioPhoto('profile-cover');
-  if (hasOwnCover(member)) {
-    return <HeroBanner banner={member.banner} hero={member.hero} label={member.displayName} showAdminNotes={superAdmin} decorative className="h-full" />;
-  }
-  return <PhotoImg photo={fallback} />;
+  const hero = normalizeHero(member.hero);
+  const realSlides = hero.slides.some((sl) => (sl.kind === 'video' ? Boolean(sl.videoUrl || sl.videoFile) : Boolean(sl.picture?.src)));
+  // Slides with real pictures or video play in the shared banner; a single banner picture uses PhotoImg, which
+  // falls back to the Studio cover if that picture no longer loads.
+  if (realSlides) return <HeroBanner banner={member.banner} hero={member.hero} label={member.displayName} showAdminNotes={superAdmin} decorative className="h-full" />;
+  return <PhotoImg photo={photoOr(member.banner, fallback)} />;
 }
 
 /**

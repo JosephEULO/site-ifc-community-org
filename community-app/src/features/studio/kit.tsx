@@ -3,6 +3,7 @@
  * pills, gold date chips and underline tabs. Every Studio page uses these, so the look stays the same everywhere.
  */
 import clsx from 'clsx';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { getStudioPhotoOverride, setStudioPhoto } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
@@ -14,18 +15,22 @@ import { PictureEditButton } from '@/features/media/PictureEditor';
 import { useRefreshAfterPicture } from '@/features/media/usePictureSaver';
 import { STUDIO_PHOTOS, type StudioPhotoId } from './photos';
 
-export interface StudioPhoto { src: string; alt: string; focusX?: number; focusY?: number }
+export interface StudioPhoto {
+  src: string; alt: string; focusX?: number; focusY?: number;
+  /** Shown instead when `src` fails to load: a saved picture that's gone (an expired preview upload, a deleted file). */
+  fallback?: StudioPhoto;
+}
 
 /** A site photo: the Super Admin's replacement if there is one, otherwise the photo from Joey's mockup. */
 export function useStudioPhoto(id: StudioPhotoId): StudioPhoto {
   useSession((s) => s.storeVersion); // re-read after a change
   const o = getStudioPhotoOverride(id);
-  return o?.src ? { src: o.src, alt: o.alt, focusX: o.focusX, focusY: o.focusY } : STUDIO_PHOTOS[id];
+  return o?.src ? { src: o.src, alt: o.alt, focusX: o.focusX, focusY: o.focusY, fallback: STUDIO_PHOTOS[id] } : STUDIO_PHOTOS[id];
 }
 
 /** A thing's own picture when it has one, otherwise the given Studio photo. */
 export function photoOr(still: MockStill | undefined, fallback: StudioPhoto): StudioPhoto {
-  return still?.src ? { src: still.src, alt: still.alt || fallback.alt, focusX: still.focusX, focusY: still.focusY } : fallback;
+  return still?.src ? { src: still.src, alt: still.alt || fallback.alt, focusX: still.focusX, focusY: still.focusY, fallback } : fallback;
 }
 
 /** "Change photo" for the Super Admin only. */
@@ -50,14 +55,22 @@ export function StudioPhotoEdit({ id, label, className }: { id: StudioPhotoId; l
 }
 
 export function PhotoImg({ photo, className, decorative = true }: { photo: StudioPhoto; className?: string; decorative?: boolean }) {
+  // A saved picture that no longer loads falls back to the photo underneath it (Joey, 2026-11-15: the Lounge
+  // banner showed as plain black). Keyed by src, so a new picture gets a fresh try.
+  return <PhotoImgInner key={photo.src} photo={photo} className={className} decorative={decorative} />;
+}
+
+function PhotoImgInner({ photo, className, decorative }: { photo: StudioPhoto; className?: string; decorative: boolean }) {
+  const [broken, setBroken] = useState(false);
+  const shown = broken && photo.fallback ? photo.fallback : photo;
   return (
     <img
-      src={photo.src}
-      alt={decorative ? '' : photo.alt}
-      loading="lazy"
+      src={shown.src}
+      alt={decorative ? '' : shown.alt}
       decoding="async"
+      onError={() => setBroken(true)}
       className={clsx('size-full object-cover', className)}
-      style={{ objectPosition: `${photo.focusX ?? 50}% ${photo.focusY ?? 50}%` }}
+      style={{ objectPosition: `${shown.focusX ?? 50}% ${shown.focusY ?? 50}%` }}
     />
   );
 }
