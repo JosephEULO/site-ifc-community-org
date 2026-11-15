@@ -43,9 +43,9 @@ export function EventCard({ event: e, onEdit, standalone = false }: { event: Com
   return (
     <Card className="overflow-hidden">
       <HeroBanner banner={shownBanner} hero={realSlides ? e.hero : undefined} label={e.title} compact={!standalone} showAdminNotes={isSuperAdmin(viewer)} decorative className={standalone ? 'h-36 sm:h-52' : 'h-24 sm:h-28'} />
-      {/* Phones: the date sits above the title and the text gets the full width. */}
-      <div className="flex flex-col gap-4 p-5 sm:flex-row sm:gap-5">
-        <div className="flex shrink-0 flex-col items-start gap-3 sm:items-center">
+      {/* The date tile on the left with the details beside it, on phones too (Joey, 2026-11-15). */}
+      <div className="flex gap-4 p-4 sm:gap-5 sm:p-5">
+        <div className="flex shrink-0 flex-col items-center gap-3">
           {/* The event's avatar is its date (Joey, 2026-11-15). */}
           {/* "Show the event picture over the banner" now places the date over the banner, or below it when off. */}
           {showAvatar

@@ -52,7 +52,8 @@ export function EventStaffMenu({ event, onEdit }: { event: CommunityEvent; onEdi
 export function EventRow({ event: e, onEdit, past = false }: { event: CommunityEvent; onEdit: () => void; past?: boolean }) {
   const photo = useEventPhoto(e);
   return (
-    <li className="studio-event-row grid gap-4 border-t border-line py-4 first:border-t-0 sm:grid-cols-[minmax(0,12rem)_auto_minmax(0,1fr)_auto]">
+    // The date tile on the left with the details beside it, on phones too (Joey, 2026-11-15).
+    <li className="studio-event-row grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 border-t border-line py-4 first:border-t-0 sm:grid-cols-[minmax(0,12rem)_auto_minmax(0,1fr)_auto]">
       <Link to={`/events/${e.id}`} tabIndex={-1} aria-hidden className="hidden aspect-[16/9] overflow-hidden rounded-lg border border-line sm:block">
         <PhotoImg photo={photo} />
       </Link>
@@ -69,7 +70,7 @@ export function EventRow({ event: e, onEdit, past = false }: { event: CommunityE
         {e.status === 'cancelled' && <p className="mt-1 text-sm font-semibold text-danger">Cancelled</p>}
         {e.status === 'postponed' && <p className="mt-1 text-sm font-semibold text-tungsten">Postponed</p>}
       </div>
-      <div className="flex flex-row flex-wrap items-center gap-3 sm:flex-col sm:items-end">
+      <div className="col-start-2 flex flex-row flex-wrap items-center gap-3 sm:col-start-auto sm:flex-col sm:items-end">
         <div className="flex items-center gap-2">
           <Pill tone={toneFor(e.kind)}>{e.kind}</Pill>
           <EventStaffMenu event={e} onEdit={onEdit} />
