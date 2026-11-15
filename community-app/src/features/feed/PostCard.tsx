@@ -206,7 +206,7 @@ export function PostCard({ item, spaceSlug, openComments = false }: { item: Feed
       {videoDialog === 'delete' && <DeleteVideoDialog post={post} authorName={author.displayName} onDone={videoDone} onClose={() => setVideoDialog(null)} />}
       {reporting && <ReportDialog postId={post.id} commentId={reporting.commentId} authorName={reporting.authorName} onClose={() => setReporting(null)} />}
 
-      <footer className="mt-4 flex flex-wrap items-center gap-1 border-t border-line pt-3">
+      <footer className="ifc-post-footer mt-4 flex flex-wrap items-center gap-1 border-t border-line pt-3">
         {(Object.keys(reactionMeta) as ReactionKey[]).map((key) => {
           const active = hasReacted(post, key, me);
           return (
@@ -220,7 +220,7 @@ export function PostCard({ item, spaceSlug, openComments = false }: { item: Feed
               className={clsx('inline-flex items-center gap-1.5 px-3 py-1.5 text-sm transition disabled:cursor-default', active ? 'font-semibold text-tungsten enabled:hover:bg-surface-2' : 'text-muted enabled:hover:bg-surface-2 enabled:hover:text-text')}
             >
               <Icon name={reactionMeta[key].icon} className="size-4" />
-              <span className="tabular-nums">{reactionCount(post, key)}</span>
+              <span className={clsx('tabular-nums', reactionCount(post, key) === 0 && 'ifc-zero')}>{reactionCount(post, key)}</span>
               <span className="sr-only">{reactionMeta[key].label}</span>
             </button>
           );

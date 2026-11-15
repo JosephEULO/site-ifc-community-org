@@ -10,6 +10,8 @@ import { BACKEND } from '@/core/api/backend';
 import { AccountMenu, SessionSync } from '@/features/account/SessionSync';
 import { AccountSwitcher } from './AccountSwitcher';
 import { ThemeController, useTheme } from '@/core/settings/useTheme';
+import { LayoutController, useLayout } from '@/core/layout';
+import { CalmNav } from './CalmNav';
 import { ChatDock } from '@/features/support/ChatDock';
 import { OnlinePresence } from '@/features/community/OnlinePresence';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
@@ -56,7 +58,7 @@ function PageLoading() {
 }
 
 /** The Indie Film Collective logo (Joey's own artwork), linking home. Its tagline is part of the artwork. */
-function Wordmark({ size = 'sidebar' }: { size?: 'sidebar' | 'header' }) {
+function Wordmark({ size = 'sidebar', small = false }: { size?: 'sidebar' | 'header'; small?: boolean }) {
   const { theme } = useTheme();
   return (
     <Link to="/" aria-label="Indie Film Collective home" className="group block">
@@ -64,7 +66,7 @@ function Wordmark({ size = 'sidebar' }: { size?: 'sidebar' | 'header' }) {
         onLight={theme === 'light'}
         className={clsx(
           'block h-auto transition-opacity duration-200 group-hover:opacity-90',
-          size === 'sidebar' ? 'w-full max-w-[224px]' : 'w-[160px] sm:w-[176px]',
+          size === 'sidebar' ? (small ? 'w-full max-w-[176px]' : 'w-full max-w-[224px]') : 'w-[160px] sm:w-[176px]',
         )}
       />
     </Link>
@@ -116,6 +118,7 @@ export function AppShell() {
   const location = useLocation();
   const activeId = activeModuleId(location.pathname, modules);
   const [moreOpen, setMoreOpen] = useState(false);
+  const calm = useLayout() === 'calm';
 
   const firstPage = useRef(true);
   useEffect(() => {
@@ -128,6 +131,7 @@ export function AppShell() {
   return (
     <div className="min-h-dvh bg-ink text-text">
       <ThemeController />
+      <LayoutController />
       <SessionSync />
       <a href="#main" className="sr-only z-[70] rounded-[var(--radius-card)] bg-tungsten px-4 py-2 text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content
@@ -135,24 +139,31 @@ export function AppShell() {
       {BACKEND === 'mock' && <DemoBanner />}
       <div className="mx-auto flex max-w-[1400px]">
         {/* Desktop sidebar */}
-        <aside aria-label="Site navigation" className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 border-r border-line bg-ink px-4 py-6 lg:flex">
-          <Wordmark />
-          <nav aria-label="Main" className="flex flex-col gap-0.5">
-            {modules.map((m) => <NavItem key={m.id} module={m} active={m.id === activeId} />)}
-          </nav>
-          <p className="mt-auto px-3 text-xs leading-relaxed text-muted">
-            Phase 1 prototype. A place where independent storytellers belong, collaborate, learn and share.
-          </p>
-        </aside>
+        {calm ? (
+          <aside aria-label="Site navigation" className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-7 overflow-y-auto overscroll-contain border-r border-line/60 bg-ink px-3 py-6 lg:flex">
+            <div className="px-3"><Wordmark small /></div>
+            <CalmNav modules={modules} activeId={activeId} />
+          </aside>
+        ) : (
+          <aside aria-label="Site navigation" className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 border-r border-line bg-ink px-4 py-6 lg:flex">
+            <Wordmark />
+            <nav aria-label="Main" className="flex flex-col gap-0.5">
+              {modules.map((m) => <NavItem key={m.id} module={m} active={m.id === activeId} />)}
+            </nav>
+            <p className="mt-auto px-3 text-xs leading-relaxed text-muted">
+              Phase 1 prototype. A place where independent storytellers belong, collaborate, learn and share.
+            </p>
+          </aside>
+        )}
 
         <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-40 flex items-center justify-between gap-4 border-b border-line bg-ink/85 px-4 py-3 backdrop-blur-md sm:px-6">
+          <header className={clsx('sticky top-0 z-40 flex items-center justify-between gap-4 bg-ink/85 px-4 backdrop-blur-md sm:px-6', calm ? 'border-b border-line/60 py-2' : 'border-b border-line py-3')}>
             <div className="lg:hidden"><Wordmark size="header" /></div>
             <div className="hidden lg:block" />
             <div className="flex items-center gap-3">
               {!viewer.member && <Link to="/sign-in" className="label-caps hidden text-muted hover:text-tungsten md:inline">Sign in</Link>}
               {!viewer.member && <ButtonLink to="/join" className="hidden px-4 py-2.5 sm:inline-flex">Join free</ButtonLink>}
-              {viewer.member && (
+              {viewer.member && !calm && (
                 <Link to={`/members/${viewer.member.handle}`} className="label-caps hidden text-muted hover:text-tungsten md:inline">My profile</Link>
               )}
               <Link to="/search" className="grid size-10 place-items-center text-muted hover:text-tungsten" aria-label="Search the community"><Icon name="search" className="size-5" /></Link>
@@ -161,7 +172,7 @@ export function AppShell() {
             </div>
           </header>
 
-          <main id="main" tabIndex={-1} className="px-4 pb-28 pt-8 outline-none sm:px-6 lg:px-10 lg:pb-16">
+          <main id="main" tabIndex={-1} className={clsx('px-4 pb-28 outline-none sm:px-6 lg:pb-16', calm ? 'mx-auto max-w-[1080px] pt-10 lg:px-12' : 'pt-8 lg:px-10')}>
             <m.div
               key={location.pathname}
               initial={{ opacity: 0 }}
@@ -195,9 +206,15 @@ export function AppShell() {
                 <div aria-hidden className="mx-auto mb-2 h-1 w-10 shrink-0 rounded-full bg-line" />
                 <Dialog.Title className="mb-1 shrink-0 px-3 font-display text-xl">More</Dialog.Title>
                 <Dialog.Description className="sr-only">Other sections of the community</Dialog.Description>
-                <nav aria-label="More sections" className="-mx-1 flex min-h-0 flex-col overflow-y-auto overscroll-contain px-1">
-                  {overflow.map((m) => <NavItem key={m.id} module={m} active={m.id === activeId} dense onNavigate={() => setMoreOpen(false)} />)}
-                </nav>
+                {calm ? (
+                  <div className="-mx-1 min-h-0 overflow-y-auto overscroll-contain px-1 pb-2">
+                    <CalmNav modules={overflow} activeId={activeId} label="More sections" collapsible={false} onNavigate={() => setMoreOpen(false)} />
+                  </div>
+                ) : (
+                  <nav aria-label="More sections" className="-mx-1 flex min-h-0 flex-col overflow-y-auto overscroll-contain px-1">
+                    {overflow.map((m) => <NavItem key={m.id} module={m} active={m.id === activeId} dense onNavigate={() => setMoreOpen(false)} />)}
+                  </nav>
+                )}
               </Dialog.Content>
             </Dialog.Portal>
           </Dialog.Root>

@@ -1,0 +1,60 @@
+/**
+ * The layout module (Joey, 2026-11-15: the site felt "cluttered" and "busy"). Two layouts share every page and
+ * feature; only how much is on screen at once changes:
+ *   calm    - grouped side menu, quieter labels, fewer frames and lines, a lighter Home page. The default.
+ *   classic - the earlier look: every menu item listed, uppercase labels, framed cards, the big Home banner.
+ * Each person's choice is kept in this browser (Settings > Appearance). The site-wide default can be changed at
+ * build time with VITE_DEFAULT_LAYOUT=classic, so the old look comes back without a code change.
+ */
+import { useEffect } from 'react';
+import { create } from 'zustand';
+import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
+
+export type LayoutChoice = 'calm' | 'classic';
+export const LAYOUTS: readonly LayoutChoice[] = ['calm', 'classic'];
+
+export function defaultLayout(): LayoutChoice {
+  const fromBuild = (import.meta.env?.VITE_DEFAULT_LAYOUT as string | undefined)?.trim();
+  return fromBuild === 'classic' ? 'classic' : 'calm';
+}
+
+const safeStorage: StateStorage = {
+  getItem: (name) => { try { return window.localStorage.getItem(name); } catch { return null; } },
+  setItem: (name, value) => { try { window.localStorage.setItem(name, value); } catch { /* ignore */ } },
+  removeItem: (name) => { try { window.localStorage.removeItem(name); } catch { /* ignore */ } },
+};
+
+interface LayoutState {
+  /** null: no choice made, so the site default applies. */
+  choice: LayoutChoice | null;
+  /** Which side-menu groups are open, by group id (calm layout). */
+  openGroups: Record<string, boolean>;
+  setChoice: (choice: LayoutChoice | null) => void;
+  setGroupOpen: (id: string, open: boolean) => void;
+}
+
+export const useLayoutStore = create<LayoutState>()(
+  persist(
+    (set) => ({
+      choice: null,
+      openGroups: {},
+      setChoice: (choice) => set({ choice: choice && LAYOUTS.includes(choice) ? choice : null }),
+      setGroupOpen: (id, open) => set((s) => ({ openGroups: { ...s.openGroups, [id]: open } })),
+    }),
+    { name: 'ifc-layout-v1', storage: createJSONStorage(() => safeStorage) },
+  ),
+);
+
+/** The layout to show now. */
+export function useLayout(): LayoutChoice {
+  return useLayoutStore((s) => s.choice) ?? defaultLayout();
+}
+
+/** Puts the layout on <html> (data-layout), so the calm styles in styles.css switch on everywhere at once. */
+export function LayoutController() {
+  const layout = useLayout();
+  useEffect(() => {
+    document.documentElement.dataset.layout = layout;
+  }, [layout]);
+  return null;
+}

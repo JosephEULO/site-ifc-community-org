@@ -20,6 +20,7 @@ import { resetDemoCommunity } from '@/core/community/mockCommunity';
 import { resetDemoCollab } from '@/core/collab/mockCollab';
 import { trashedStore } from '@/core/api/trashedStore';
 import { useChatDock } from '@/features/support/ChatDock';
+import { useLayoutStore } from '@/core/layout';
 
 // jsdom does not implement scrolling.
 window.scrollTo = () => {};
@@ -43,6 +44,8 @@ beforeEach(() => {
   try { window.localStorage.clear(); } catch { /* ignore */ }
   store.reset();
   useSettingsStore.getState().reset();
+  // Most tests were written against the classic layout; calm-layout tests switch it on themselves.
+  useLayoutStore.setState({ choice: 'classic', openGroups: {} });
   resetDemoOnboarding();
   delete document.documentElement.dataset.theme;
   postStore.reset();

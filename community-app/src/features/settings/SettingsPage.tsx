@@ -12,6 +12,7 @@ import { useRefreshSession } from '../account/SessionSync';
 import { DataSection, SignInSection } from './AccountSections';
 import { Row, Section, selectClass } from './SettingsParts';
 import { BlockedMembers } from '@/features/collab/MessagesPage';
+import { defaultLayout, useLayout, useLayoutStore, type LayoutChoice } from '@/core/layout';
 
 const THEMES: { id: ThemeChoice; label: string; hint: string; icon: 'moon' | 'sun' | 'monitor' }[] = [
   { id: 'dark', label: 'Dark', hint: 'The Collective look', icon: 'moon' },
@@ -19,11 +20,41 @@ const THEMES: { id: ThemeChoice; label: string; hint: string; icon: 'moon' | 'su
   { id: 'system', label: 'Match my device', hint: 'Follows your device setting', icon: 'monitor' },
 ];
 
+const LAYOUT_OPTIONS: { id: LayoutChoice; label: string; hint: string }[] = [
+  { id: 'calm', label: 'Calm', hint: 'Grouped menu, fewer lines, a lighter Home page' },
+  { id: 'classic', label: 'Classic', hint: 'Every menu item listed, framed cards, the big Home banner' },
+];
+
+/** The layout module's picker. Kept in this browser; nothing is saved to the account. */
+function LayoutPicker() {
+  const layout = useLayout();
+  const setChoice = useLayoutStore((s) => s.setChoice);
+  return (
+    <fieldset className="mt-6">
+      <legend className="mb-3 text-sm font-medium">Layout</legend>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {LAYOUT_OPTIONS.map((o) => {
+          const on = layout === o.id;
+          return (
+            <label key={o.id} className={clsx('flex cursor-pointer items-start gap-3 border p-4 transition', on ? 'border-tungsten bg-tungsten-soft' : 'border-line hover:border-tungsten/60')}>
+              <input type="radio" name="layout" value={o.id} checked={on} onChange={() => setChoice(o.id === defaultLayout() ? null : o.id)} className="mt-1 size-4 accent-[var(--color-tungsten)]" />
+              <span>
+                <span className="block text-sm font-medium">{o.label}{o.id === defaultLayout() && <span className="ml-2 text-xs font-normal text-muted">Default</span>}</span>
+                <span className="block text-xs text-muted">{o.hint}</span>
+              </span>
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
 function AppearanceSection({ settings, save }: { settings: MemberSettings; save: (patch: (s: MemberSettings) => MemberSettings) => void }) {
   return (
     <Section title="Appearance" description="Dark is the default. Your choice is remembered for this account.">
       <fieldset>
-        <legend className="sr-only">Theme</legend>
+        <legend className="mb-3 text-sm font-medium">Theme</legend>
         <div className="grid gap-3 sm:grid-cols-3">
           {THEMES.map((t) => {
             const on = settings.theme === t.id;
@@ -39,6 +70,7 @@ function AppearanceSection({ settings, save }: { settings: MemberSettings; save:
           })}
         </div>
       </fieldset>
+      <LayoutPicker />
     </Section>
   );
 }

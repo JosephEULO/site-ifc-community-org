@@ -3,10 +3,10 @@ import { m } from 'motion/react';
 
 export function PageHeader({ eyebrow, title, children, actions }: { eyebrow?: string; title: string; children?: React.ReactNode; actions?: React.ReactNode }) {
   return (
-    <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <header className="ifc-page-header mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="max-w-2xl">
-        {eyebrow && <p className="label-caps mb-3 text-tungsten">{eyebrow}</p>}
-        <h1 className="font-display text-4xl leading-[1.05] sm:text-6xl">{title}</h1>
+        {eyebrow && <p className="ifc-eyebrow label-caps mb-3 text-tungsten">{eyebrow}</p>}
+        <h1 className="ifc-page-title font-display text-4xl leading-[1.05] sm:text-6xl">{title}</h1>
         {children && <div className="mt-3 text-muted">{children}</div>}
       </div>
       {actions && <div className="flex shrink-0 gap-2">{actions}</div>}
@@ -15,7 +15,7 @@ export function PageHeader({ eyebrow, title, children, actions }: { eyebrow?: st
 }
 
 export function Card({ className, children, as: As = 'div', id, 'aria-labelledby': labelledBy }: { className?: string; children: React.ReactNode; as?: 'div' | 'article' | 'section' | 'li'; id?: string; 'aria-labelledby'?: string }) {
-  return <As id={id} aria-labelledby={labelledBy} className={clsx('rounded-[var(--radius-card)] border border-line bg-surface', className)}>{children}</As>;
+  return <As id={id} aria-labelledby={labelledBy} className={clsx('ifc-card rounded-[var(--radius-card)] border border-line bg-surface', className)}>{children}</As>;
 }
 
 /** Gentle entrance used for lists; becomes an instant appearance under reduced motion. */

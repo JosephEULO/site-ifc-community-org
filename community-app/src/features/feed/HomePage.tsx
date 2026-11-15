@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useLayout } from '@/core/layout';
 import { Link } from 'react-router';
 import { bannerShade, getEvents, getFeed, getSpaces, setHomeImage, setHomeImageShade, spaceIcon } from '@/core/api';
 import { useSession } from '@/core/auth/session';
@@ -159,9 +160,122 @@ function LabTeaser() {
   );
 }
 
+/** Calm layout: a short greeting instead of the big banner. */
+function CalmWelcome() {
+  const { viewer } = useViewer();
+  const first = viewer.member?.displayName.split(' ')[0];
+  return (
+    <header className="flex flex-col gap-2">
+      <h1 className="font-display text-4xl leading-tight sm:text-5xl">
+        {first ? <>Welcome back, <em className="text-tungsten">{first}.</em></> : <>A home for <em className="text-tungsten">independent storytellers.</em></>}
+      </h1>
+      <p className="max-w-xl text-muted">
+        {first ? 'Here’s what the community is sharing.' : 'Connect with actors, artists and filmmakers, share your work and find where you belong.'}
+      </p>
+      {!first && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          <ButtonLink to="/join">Join the Collective, free</ButtonLink>
+          <ButtonLink to="/members" variant="secondary">Meet the community</ButtonLink>
+        </div>
+      )}
+    </header>
+  );
+}
+
+/** Calm layout: the next few events as a plain list, no frame. */
+function CalmComingUp() {
+  const { data } = useQuery({ queryKey: ['events'], queryFn: getEvents });
+  const next = (data ?? []).slice(0, 3);
+  if (next.length === 0) return null;
+  return (
+    <section aria-labelledby="calm-coming-up" className="flex flex-col gap-3">
+      <div className="flex items-baseline justify-between">
+        <h2 id="calm-coming-up" className="text-sm font-medium">Coming up</h2>
+        <Link to="/events" className="text-xs text-muted hover:text-tungsten">All events</Link>
+      </div>
+      <ul className="flex flex-col gap-3">
+        {next.map((e) => {
+          const d = eventDate(e.startsAt);
+          return (
+            <li key={e.id}>
+              <Link to={`/events/${e.id}`} className="group flex gap-3">
+                <span className="w-10 shrink-0 text-center leading-tight">
+                  <span className="block text-[11px] font-medium text-tungsten">{d.month}</span>
+                  <span className="block font-display text-xl">{d.day}</span>
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-sm group-hover:text-tungsten">{e.title}</span>
+                  <span className="block truncate text-xs text-muted">{e.kind} · {e.location}</span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/** Calm layout: your Spaces as a plain list, no frame. */
+function CalmYourSpaces() {
+  const { viewer, account } = useViewer();
+  const version = useSession((s) => s.storeVersion);
+  const { data } = useQuery({ queryKey: ['spaces', account.id, version], queryFn: () => getSpaces(viewer), enabled: Boolean(viewer.member) });
+  if (!viewer.member) return null;
+  const mine = (data ?? []).filter((s) => viewer.spaceIds.includes(s.id));
+  return (
+    <section aria-labelledby="calm-your-spaces" className="flex flex-col gap-2">
+      <div className="flex items-baseline justify-between">
+        <h2 id="calm-your-spaces" className="text-sm font-medium">Your Spaces</h2>
+        <Link to="/spaces" className="text-xs text-muted hover:text-tungsten">Browse</Link>
+      </div>
+      {mine.length === 0 ? (
+        <p className="text-sm text-muted">You haven't joined a Space yet.</p>
+      ) : (
+        <ul className="flex flex-col">
+          {mine.map((s) => (
+            <li key={s.id}>
+              <Link to={s.slug === 'lab' ? '/lab' : `/spaces/${s.slug}`} className="flex items-center gap-2.5 py-1.5 text-sm text-muted hover:text-text">
+                <Avatar member={{ displayName: s.name, avatar: spaceIcon(s) }} size="sm" shape="square" className="size-6" />
+                <span className="truncate">{s.name}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 export function HomePage() {
   const { viewer, account } = useViewer();
   const { data, isLoading } = useQuery({ queryKey: ['feed', account.id], queryFn: () => getFeed(viewer) });
+  const calm = useLayout() === 'calm';
+
+  if (calm) {
+    return (
+      <div className="flex flex-col gap-10">
+        <CalmWelcome />
+        <HomeAdmin />
+        <div className="grid gap-12 xl:grid-cols-[minmax(0,640px)_240px] xl:justify-between">
+          <section aria-labelledby="feed-heading" className="flex min-w-0 flex-col gap-6">
+            <h2 id="feed-heading" className="sr-only">Community feed</h2>
+            {!viewer.member && <p className="text-xs text-muted">Showing public posts</p>}
+            <OnboardingPrompt />
+            <SharePrompt />
+            {isLoading && [0, 1].map((i) => <Skeleton key={i} className="h-72" />)}
+            {data?.map((item, i) => (
+              <Reveal key={item.post.id} index={i}><PostCard item={item} /></Reveal>
+            ))}
+          </section>
+          <aside className="flex flex-col gap-8 xl:sticky xl:top-20 xl:self-start" aria-label="Highlights">
+            <CalmComingUp />
+            <CalmYourSpaces />
+          </aside>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-8">

@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { routes } from '@/app/router';
 import { useSession } from '@/core/auth/session';
 import { useSettingsStore } from '@/core/settings/settingsStore';
+import { useLayoutStore } from '@/core/layout';
 import { currentAccount } from '@/core/auth/session';
 import { createDemoAccount } from '@/core/api/mockApi';
 import { addHeroSlide, buildViewer, setHeroSettings } from '@/core/api/mockApi';
@@ -78,6 +79,14 @@ async function violations(path: string, accountId: string, act?: (user: ReturnTy
 describe('accessibility (axe-core)', () => {
   for (const [path, account] of SCREENS) {
     it(`${path} as ${account} has no violations`, async () => {
+      expect(await violations(path, account)).toEqual([]);
+    }, 15000);
+  }
+
+  // The calm layout (layout module): the screens it changes most, as a member and as the Super Admin.
+  for (const [path, account] of [['/', 'member'], ['/', 'admin'], ['/members/maya-okafor', 'admin'], ['/events', 'member'], ['/jobs', 'member'], ['/settings', 'member']] as const) {
+    it(`${path} as ${account} in the calm layout has no violations`, async () => {
+      useLayoutStore.setState({ choice: 'calm', openGroups: { community: true, create: true, learn: true, staff: true } });
       expect(await violations(path, account)).toEqual([]);
     }, 15000);
   }

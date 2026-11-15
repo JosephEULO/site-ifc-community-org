@@ -117,6 +117,51 @@ body {
   }
 }
 
+/*
+ * Calm layout (layout module, Joey 2026-11-15: "cluttered", "busy"). Switched on by data-layout="calm" on <html>.
+ * Same brand colours and fonts; fewer lines and frames, quieter labels, smaller page titles, softer corners.
+ * Unlayered, so these win over the Tailwind utilities they adjust. Classic layout ignores all of it.
+ */
+[data-layout='calm'] {
+  --radius-card: 10px;
+}
+[data-layout='calm'][data-theme='dark'], [data-layout='calm']:not([data-theme]) {
+  --color-line: #222228;
+}
+[data-layout='calm'][data-theme='light'] {
+  --color-line: #e4ded3;
+}
+/* Labels: sentence case instead of spaced-out capitals. */
+[data-layout='calm'] .label-caps {
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-weight: 500;
+  font-size: 0.8125rem;
+}
+/* Cards: a soft panel with no outline. */
+[data-layout='calm'] .ifc-card {
+  border-color: transparent;
+}
+/* Page headers: smaller title, no eyebrow above it. */
+[data-layout='calm'] .ifc-eyebrow {
+  display: none;
+}
+[data-layout='calm'] .ifc-page-title {
+  font-size: clamp(2rem, 1.4rem + 1.8vw, 2.75rem);
+  line-height: 1.1;
+}
+[data-layout='calm'] .ifc-page-header {
+  margin-bottom: 1.75rem;
+}
+/* Posts: no rule above the reactions, and reactions with no count show just the icon. */
+[data-layout='calm'] .ifc-post-footer {
+  border-top-color: transparent;
+  padding-top: 0.25rem;
+}
+[data-layout='calm'] .ifc-zero {
+  display: none;
+}
+
 @utility letterbox {
   aspect-ratio: 2.39 / 1;
 }
