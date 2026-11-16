@@ -13,8 +13,9 @@ describe('preview member store', () => {
     expect(maya.avatar.src).toBeTruthy();
     expect(maya.avatar.alt).toBe("Maya Okafor's headshot");
     expect(store.byId(old[0]!.id)!.avatar.src).toBe('data:image/png;base64,AAAA');
-    // Their full profile too: an old one-line bio gives way to the two-paragraph one.
-    expect(maya.bio.split('\n\n').length).toBeGreaterThanOrEqual(2);
+    // Their full profile too: an old short bio gives way to the full one (three or four paragraphs).
+    expect(maya.bio.split('\n\n').length).toBeGreaterThanOrEqual(3);
+    expect(maya.bio.length).toBeGreaterThan(400);
     localStorage.removeItem('ifc-demo-members-v1');
   });
 });

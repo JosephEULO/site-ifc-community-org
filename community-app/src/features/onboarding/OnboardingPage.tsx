@@ -5,7 +5,7 @@ import { useSearchParams } from 'react-router';
 import { getOnboarding, saveOnboardingStep } from '@/core/api';
 import { ONBOARDING_STEPS, isOnboardingStep, type OnboardingData, type OnboardingProgress, type OnboardingStep } from '@/core/auth/account';
 import { useViewer } from '@/core/auth/useViewer';
-import { basicsSchema } from '@/core/profile/schema';
+import { BIO_MAX, basicsSchema } from '@/core/profile/schema';
 import { roleSelectionSchemaFor } from '@/core/taxonomy';
 import type { Member, RoleSelection } from '@/core/types';
 import { Avatar, Button, ButtonLink, Card, EmptyState, ErrorList, Field, RoleLine, Skeleton, Still, TextField } from '@/design-system';
@@ -182,8 +182,8 @@ function BioStep({ member, run, pending }: { member: Member; run: Run<Onboarding
   const [open, setOpen] = useState(member.openToCollaborate);
   return (
     <form noValidate className="flex flex-col gap-5" onSubmit={(e) => { e.preventDefault(); void run({ bio, openToCollaborate: open }); }}>
-      <Field label="Bio" hint="Up to 400 characters.">
-        {({ id, labelId, describedBy }) => <RichTextField id={id} labelId={labelId} describedBy={describedBy} value={bio} onChange={setBio} maxLength={400} variant="compact" size="sm" placeholder="What do you make, and what do you want to make next?" />}
+      <Field label="Bio" hint="Up to 2,000 characters.">
+        {({ id, labelId, describedBy }) => <RichTextField id={id} labelId={labelId} describedBy={describedBy} value={bio} onChange={setBio} maxLength={BIO_MAX} variant="compact" size="sm" placeholder="What do you make, and what do you want to make next?" />}
       </Field>
       <label className="flex items-center gap-3 text-sm">
         <input type="checkbox" checked={open} onChange={(e) => setOpen(e.target.checked)} className="size-4 accent-[var(--color-tungsten)]" />

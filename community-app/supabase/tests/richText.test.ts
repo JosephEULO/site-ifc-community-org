@@ -40,7 +40,8 @@ describe('rich text saved through the API', () => {
     expect(await db.fails("insert into public.posts (author_id, visibility, body) values ($1, 'public', $2)", [maya.id, bold(2001)])).toBe('Posts can be up to 2000 characters.');
     await db.query('insert into public.comments (post_id, author_id, body) values ($1, $2, $3)', [id, maya.id, bold(1000)]);
     expect(await db.fails('insert into public.comments (post_id, author_id, body) values ($1, $2, $3)', [id, maya.id, bold(1001)])).toBe('Comments can be up to 1000 characters.');
-    expect(await db.fails('update public.profiles set bio = $2 where id = $1', [maya.id, bold(401)])).toMatch(/400 characters/);
+    await db.query('update public.profiles set bio = $2 where id = $1', [maya.id, bold(2000)]);
+    expect(await db.fails('update public.profiles set bio = $2 where id = $1', [maya.id, bold(2001)])).toMatch(/2,?000 characters/);
   }));
 
   it('checks Space descriptions and event details too', () => withDb(async (db) => {

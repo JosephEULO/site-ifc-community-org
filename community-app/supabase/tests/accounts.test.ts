@@ -151,8 +151,8 @@ describe('saving a profile', () => {
     const maya = await person(db, 'Maya Okafor');
     await db.as(maya.id);
     const problems = (input: Record<string, unknown>) => db.fails('select public.save_profile($1)', [profileWrite(input)]).then((m) => m.split('\n'));
-    expect(await problems({ displayName: 'M', location: '', bio: 'x'.repeat(401) }))
-      .toEqual(['Add your name (at least 2 characters).', 'Add a city or region.', 'Keep your bio under 400 characters.']);
+    expect(await problems({ displayName: 'M', location: '', bio: 'x'.repeat(2001) }))
+      .toEqual(['Add your name (at least 2 characters).', 'Add a city or region.', 'Keep your bio under 2,000 characters.']);
     expect(await problems({ roles: [] })).toEqual(['Choose a primary role.']);
     expect(await problems({ roles: [{ roleId: 'editor', rank: 2 }] })).toEqual(['Roles must be filled in order: primary, then secondary, then third.']);
     expect(await problems({ roles: [{ roleId: 'editor', rank: 1 }, { roleId: 'editor', rank: 2 }] })).toEqual(['Each role can only be chosen once.']);
@@ -161,8 +161,8 @@ describe('saving a profile', () => {
     expect(await problems({ roles: [{ roleId: 'actor', rank: 1, displayLabel: 'Leading Lady' }] })).toEqual(['Actor can\'t be shown as "Leading Lady".']);
     expect(await problems({ roles: [{ roleId: 'not-a-role', rank: 1 }] })).toEqual(['Unknown role: not-a-role']);
     expect(await problems({ handle: 'admin' })).toEqual(['That handle is reserved. Try another.']);
-    // Formatting marks don't count towards the 400 characters.
-    await db.query('select public.save_profile($1)', [profileWrite({ bio: `**${'a'.repeat(390)}**` })]);
+    // Formatting marks don't count towards the 2,000 characters.
+    await db.query('select public.save_profile($1)', [profileWrite({ bio: `**${'a'.repeat(1990)}**` })]);
   }));
 
   it('only roles on offer can be newly chosen; a member keeps a retired role they already hold', () => withDb(async (db) => {

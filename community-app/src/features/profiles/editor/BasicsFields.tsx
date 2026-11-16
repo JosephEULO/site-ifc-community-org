@@ -1,4 +1,4 @@
-import type { ProfileBasics } from '@/core/profile/schema';
+import { BIO_MAX, type ProfileBasics } from '@/core/profile/schema';
 import { RichTextField } from '@/features/richtext';
 import { Field, inputClass } from '@/design-system';
 
@@ -20,7 +20,7 @@ export function BasicsFields({ value, onChange, errors = {} }: { value: ProfileB
       </Field>
       <div className="sm:col-span-2">
         <Field label="Bio" error={errors.bio}>
-          {({ id, labelId, describedBy }) => <RichTextField id={id} labelId={labelId} describedBy={describedBy} invalid={Boolean(errors.bio)} value={value.bio} onChange={(v) => set('bio', v)} maxLength={400} variant="compact" size="sm" placeholder="What do you make, and what do you want to make next?" />}
+          {({ id, labelId, describedBy }) => <RichTextField id={id} labelId={labelId} describedBy={describedBy} invalid={Boolean(errors.bio)} value={value.bio} onChange={(v) => set('bio', v)} maxLength={BIO_MAX} variant="compact" size="sm" placeholder="What do you make, and what do you want to make next?" />}
         </Field>
       </div>
       <label className="flex items-center gap-3 text-sm sm:col-span-2">

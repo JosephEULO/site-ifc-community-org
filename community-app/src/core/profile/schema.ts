@@ -9,6 +9,9 @@ import { portfolioSections, roleSelectionSchemaFor } from '../taxonomy';
 import { embedFromUrl } from '../richtext';
 import type { PortfolioEntry } from '../types';
 
+/** Visible characters a bio can hold (formatting marks don't count). The database holds the same line. */
+export const BIO_MAX = 2000;
+
 export const HANDLE_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export const basicsSchema = z.object({
@@ -17,7 +20,7 @@ export const basicsSchema = z.object({
     .regex(HANDLE_PATTERN, 'Use lowercase letters, numbers and single hyphens.'),
   pronouns: z.string().trim().max(30).optional(),
   location: z.string().trim().min(2, 'Add a city or region.').max(60),
-  bio: z.string().transform(normalizeRichText).refine((v) => richTextLength(v) <= 400 && v.length <= 1200, 'Keep your bio under 400 characters.'),
+  bio: z.string().transform(normalizeRichText).refine((v) => richTextLength(v) <= BIO_MAX && v.length <= BIO_MAX * 3, 'Keep your bio under 2,000 characters.'),
   openToCollaborate: z.boolean(),
 });
 
