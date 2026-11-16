@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { getMemberById, getProjects } from '@/core/api';
+import { getMemberById, getProjects, isModuleOn } from '@/core/api';
 import {
   answerJoinRequest, challengeEntries, getProjectDetail, leaveProject, listCastingCalls, postingAccess, requestToJoin, withdrawJoinRequest,
 } from '@/core/collab';
@@ -43,7 +43,7 @@ export function ProjectPage({ kind }: { kind: ProjectPreview['kind'] }) {
   const { data: projects, isLoading } = useQuery({ queryKey: ['projects', version], queryFn: getProjects });
   const project = projects?.find((p) => p.id === id);
   const { data: detail } = useQuery({ queryKey: ['project-detail', id, viewer.member?.id, version], queryFn: () => getProjectDetail(viewer, id), enabled: Boolean(project) });
-  const { data: calls } = useQuery({ queryKey: ['casting', 'project', id, viewer.member?.id, version], queryFn: () => listCastingCalls(viewer, { projectId: id }), enabled: Boolean(project) && kind === 'Project' });
+  const { data: calls } = useQuery({ queryKey: ['casting', 'project', id, viewer.member?.id, version], queryFn: () => listCastingCalls(viewer, { projectId: id }), enabled: Boolean(project) && kind === 'Project' && isModuleOn('casting') });
   const { data: entries } = useQuery({ queryKey: ['entries', id, viewer.member?.id, version], queryFn: () => challengeEntries(viewer, id), enabled: Boolean(project) && kind === 'Challenge' });
   const [asking, setAsking] = useState(false);
   const [newCall, setNewCall] = useState(false);
@@ -119,6 +119,7 @@ export function ProjectPage({ kind }: { kind: ProjectPreview['kind'] }) {
               )}
             </Card>
           </section>
+          {isModuleOn('casting') && (
           <section aria-labelledby="calls-title">
             <Card className="h-full p-5">
               <div className="flex items-center justify-between gap-3">
@@ -128,6 +129,7 @@ export function ProjectPage({ kind }: { kind: ProjectPreview['kind'] }) {
               {!calls?.length ? <p className="mt-3 text-sm text-muted">No open casting calls for this project.</p> : <ul className="mt-4 flex flex-col gap-3">{calls.map((c) => <li key={c.id}><CastingCallCard call={c} still={project.still} /></li>)}</ul>}
             </Card>
           </section>
+          )}
         </div>
       )}
 

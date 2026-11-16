@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { getEvents, getFeed, getProjects, getSpaces, reactionCount } from '@/core/api';
+import { getEvents, getFeed, getProjects, getSpaces, isModuleOn, reactionCount } from '@/core/api';
 import { listCastingCalls } from '@/core/collab';
 import { DISCOVERY_MAX_SHOWN, getDiscoverySettings, membersNear, saveDiscoverySettings, type DiscoverySection } from '@/core/community';
 import { useViewer } from '@/core/auth/useViewer';
@@ -63,7 +63,9 @@ function Near() {
 function Calls() {
   const { viewer, account } = useViewer();
   const { data } = useQuery({ queryKey: ['projects'], queryFn: getProjects });
-  const { data: casting } = useQuery({ queryKey: ['casting', account.id, 'discover'], queryFn: () => listCastingCalls(viewer) });
+  // With the Casting module off, no casting calls show here (code check M2).
+  const castingOn = isModuleOn('casting');
+  const { data: casting } = useQuery({ queryKey: ['casting', account.id, 'discover'], queryFn: () => (castingOn ? listCastingCalls(viewer) : Promise.resolve([])) });
   if (!data || !casting) return <Skeleton className="h-24" />;
   const projects = (data ?? []).filter((p) => p.status !== 'closed' && p.lookingFor.length);
   const items: { key: string; to: string; still: MockStill; eyebrow: string; title: string; body: string }[] = [
@@ -86,7 +88,7 @@ function Calls() {
           </li>
         ))}
       </ul>
-      <div className="mt-3 flex flex-wrap gap-4 text-sm"><Link to="/casting" className="text-tungsten hover:underline">All casting calls</Link><Link to="/talent" className="text-tungsten hover:underline">Browse Actors & Crew</Link></div>
+      <div className="mt-3 flex flex-wrap gap-4 text-sm">{castingOn && <Link to="/casting" className="text-tungsten hover:underline">All casting calls</Link>}<Link to="/talent" className="text-tungsten hover:underline">Browse Actors & Crew</Link></div>
     </div>
   );
 }
