@@ -15,7 +15,7 @@ import { adminStore } from '@/core/api/adminStore';
 import { communityStore } from '@/core/api/communityStore';
 import { emailOutbox } from '@/core/email/labEmails';
 import { mockUploadSettings } from '@/features/media/uploadAdapter';
-import { useSession } from '@/core/auth/session';
+import { STORE_VERSION_BASE, useSession } from '@/core/auth/session';
 import { useSettingsStore } from '@/core/settings/settingsStore';
 import { resetDemoOnboarding } from '@/core/api/mockApi';
 import { resetDemoBilling } from '@/core/billing/mockBilling';
@@ -72,5 +72,5 @@ beforeEach(() => {
   resetDemoCollab();
   emailOutbox.reset();
   mockUploadSettings.failNext = false;
-  useSession.setState({ accountId: 'member', joinedMemberId: null, storeVersion: 0 });
+  useSession.setState({ accountId: 'member', joinedMemberId: null, storeVersion: STORE_VERSION_BASE });
 });
