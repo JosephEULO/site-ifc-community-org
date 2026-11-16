@@ -3,7 +3,7 @@ import { useId, useState } from 'react';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import {
-  BODY_MAX, cancelNewsletter, daysToSend, deleteNewsletterDraft, newsletterAdminStatus, newsletterVisitors, OUTREACH_IS_DEMO, pushAdminStatus, removeNewsletterVisitor,
+  BODY_MAX, cancelNewsletter, daysToSend, deleteNewsletterDraft, MAX_NEWSLETTER_CARDS, newsletterAdminCards, newsletterAdminStatus, newsletterCardChoices, newsletterVisitors, setNewsletterCards, type NewsletterCard, OUTREACH_IS_DEMO, pushAdminStatus, removeNewsletterVisitor,
   saveNewsletterDraft, saveServiceSettings, sendNewsletter, sendNewsletterTest, serviceSettings, SUBJECT_MAX, type NewsletterIssue, type NewsletterStatus,
 } from '@/core/outreach';
 import { Button, Card, MockBadge, Notice, Skeleton } from '@/design-system';
@@ -31,6 +31,8 @@ export function NewsletterPanel() {
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
   const [confirming, setConfirming] = useState<string | null>(null);
+  const [picking, setPicking] = useState<string | null>(null);
+  const { data: cards } = useQuery({ queryKey: ['newsletter-cards', version], queryFn: () => newsletterAdminCards(viewer) });
   const [cap, setCap] = useState<string | null>(null);
   const [note, setNote] = useState('');
 
@@ -125,7 +127,13 @@ export function NewsletterPanel() {
                   <p className="text-xs text-muted">
                     {i.status === 'draft' ? `Saved ${when(i.updatedAt)}. ${i.testSent ? 'Your test copy arrived, so it can be sent.' : i.testWaiting ? 'Your test copy is on its way; Send opens once it arrives.' : 'Send yourself a test copy first; Send opens once it arrives.'}` : `Sent to ${i.sent} of ${i.recipients}${i.failed ? `, ${i.failed} couldn’t be delivered` : ''}${i.status === 'sending' ? `. About ${daysToSend(i.waiting, s.dailyCap)} more ${daysToSend(i.waiting, s.dailyCap) === 1 ? 'day' : 'days'} at ${s.dailyCap} a day` : ''}${i.finishedAt ? `. Finished ${when(i.finishedAt)}` : ''}`}
                   </p>
-                  {i.status === 'draft' && (
+                  {(cards?.[i.id]?.length ?? 0) > 0 && (
+                    <p className="text-sm"><span className="text-muted">Cards: </span>{cards![i.id]!.map((c) => c.title).join(' · ')}</p>
+                  )}
+                  {i.status === 'draft' && picking === i.id && (
+                    <CardPicker issueId={i.id} chosen={cards?.[i.id] ?? []} onDone={() => setPicking(null)} />
+                  )}
+                  {i.status === 'draft' && picking !== i.id && (
                     confirming === i.id ? (
                       <div className="flex flex-wrap items-center gap-3 border border-tungsten/40 p-3 text-sm">
                         <span>Send “{i.subject}” to {people(s.subscribers)}? It takes about {daysToSend(s.subscribers, s.dailyCap)} {daysToSend(s.subscribers, s.dailyCap) === 1 ? 'day' : 'days'}, and can’t be changed once it starts.</span>
@@ -135,6 +143,7 @@ export function NewsletterPanel() {
                     ) : (
                       <div className="flex flex-wrap gap-2">
                         <Button variant="secondary" onClick={() => open(i)} disabled={editing !== null}>Edit</Button>
+                        <Button variant="secondary" onClick={() => setPicking(i.id)}>Posts and events</Button>
                         <Button variant="secondary" onClick={() => { act.run({ kind: 'test', id: i.id }); setNote('A test copy is on its way to your email.'); }} disabled={!ready || act.pending}>Send me a test</Button>
                         <Button onClick={() => setConfirming(i.id)} disabled={!ready || !s.subscribers || !i.testSent}>Send to {people(s.subscribers)}</Button>
                         <Button variant="ghost" onClick={() => act.run({ kind: 'delete', id: i.id })} disabled={act.pending}>Delete</Button>
@@ -243,6 +252,51 @@ function ConfirmCap({ status }: { status: NewsletterStatus }) {
         </form>
       )}
       <Errors errors={save.errors} />
+    </div>
+  );
+}
+
+/**
+ * Pick up to 6 posts and upcoming events for a draft (file 57). Only public posts and public, approved events are
+ * offered, because the newsletter also goes to people who aren't members. Each shows as a card with a Read or RSVP
+ * button; changing them needs a new test copy.
+ */
+function CardPicker({ issueId, chosen, onDone }: { issueId: string; chosen: NewsletterCard[]; onDone: () => void }) {
+  const { viewer } = useViewer();
+  const { data: choices } = useQuery({ queryKey: ['newsletter-card-choices'], queryFn: () => newsletterCardChoices(viewer) });
+  const [picked, setPicked] = useState<{ kind: 'post' | 'event'; id: string }[]>(chosen.map((c) => ({ kind: c.kind, id: c.id })));
+  const save = useAdminMutation(() => setNewsletterCards(viewer, issueId, picked), onDone);
+  const isOn = (id: string) => picked.some((p) => p.id === id);
+  const toggle = (c: NewsletterCard) => setPicked((cur) => (cur.some((p) => p.id === c.id) ? cur.filter((p) => p.id !== c.id) : [...cur, { kind: c.kind, id: c.id }]));
+  const full = picked.length >= MAX_NEWSLETTER_CARDS;
+  const list = (label: string, items: NewsletterCard[], empty: string) => (
+    <fieldset className="flex min-w-0 flex-col gap-2">
+      <legend className="label-caps mb-1 text-muted">{label}</legend>
+      {!items.length ? <p className="text-sm text-muted">{empty}</p> : items.map((c) => (
+        <label key={c.id} className="flex items-start gap-2 text-sm">
+          <input type="checkbox" className="mt-1" checked={isOn(c.id)} disabled={!isOn(c.id) && full} onChange={() => toggle(c)} />
+          <span className="min-w-0">
+            <span className="block break-words font-medium">{c.title}</span>
+            <span className="block text-xs text-muted">{c.kind === 'event' ? `${when(c.date)}${c.where ? ` · ${c.where}` : ''}` : `${c.by ?? ''}${c.by ? ' · ' : ''}${when(c.date)}`}</span>
+          </span>
+        </label>
+      ))}
+    </fieldset>
+  );
+  return (
+    <div className="flex flex-col gap-4 border border-line p-4" role="group" aria-label="Posts and events for this newsletter">
+      <p className="text-sm text-muted">Pick up to {MAX_NEWSLETTER_CARDS}. Each shows as a card with a picture or colour, the date and a button to the site. Only public posts and upcoming public events are listed, because people who aren’t members get the newsletter too. {picked.length} picked.</p>
+      {!choices ? <Skeleton className="h-24" /> : (
+        <div className="grid gap-6 md:grid-cols-2">
+          {list('Posts from the last 45 days', choices.posts, 'No public posts lately.')}
+          {list('Upcoming events', choices.events, 'No upcoming public events.')}
+        </div>
+      )}
+      <Errors errors={save.errors} />
+      <div className="flex flex-wrap gap-3">
+        <Button onClick={() => save.run(undefined)} disabled={save.pending || !choices}>Save the cards</Button>
+        <Button variant="ghost" onClick={onDone}>Cancel</Button>
+      </div>
     </div>
   );
 }

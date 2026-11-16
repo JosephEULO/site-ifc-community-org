@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { MEMBER_INTRO, readBrevoConfig, renderConfirmEmail, renderNewsletter, sendBrevoEmail, unsubscribeHeaders, VISITOR_FOOTER } from './brevo';
+import { MEMBER_INTRO, NEWSLETTER_TEXT_EN, readBrevoConfig, renderConfirmEmail, renderNewsletter, sendBrevoEmail, unsubscribeHeaders, VISITOR_FOOTER, type NewsletterCard } from './brevo';
 
 const CFG = { apiKey: 'xkeysib-test', senderEmail: 'news@example.test', senderName: 'Indie Film Collective' };
 const UNSUB = 'https://site.test/newsletter/unsubscribe?token=abc';
@@ -8,7 +8,7 @@ describe('newsletter email', () => {
   it('escapes the text, keeps paragraphs and turns https addresses into links', () => {
     const e = renderNewsletter({ subject: 'News', body: 'Hello <b>all</b>.\nSecond line.\n\nSee https://example.test/a?x=1&y=2.', unsubscribeUrl: UNSUB });
     expect(e.html).toContain('Hello &lt;b&gt;all&lt;/b&gt;.<br>Second line.');
-    expect(e.html).toContain('<a href="https://example.test/a?x=1&amp;y=2" style="color:#c8a24a">https://example.test/a?x=1&amp;y=2</a>.');
+    expect(e.html).toContain('<a href="https://example.test/a?x=1&amp;y=2" style="color:#8a6d1f">https://example.test/a?x=1&amp;y=2</a>.');
     expect(e.html).not.toContain('<b>');
     expect(e.html).toContain(UNSUB.replace('&', '&amp;'));
     expect(e.text).toContain(`Unsubscribe: ${UNSUB}`);
@@ -33,6 +33,54 @@ describe('newsletter email', () => {
     expect(first.html.indexOf(MEMBER_INTRO)).toBeLessThan(first.html.indexOf('<h1'));
     expect(first.text.startsWith(MEMBER_INTRO)).toBe(true);
     expect(renderNewsletter({ subject: 'News', body: 'Hi', unsubscribeUrl: UNSUB }).html).not.toContain(MEMBER_INTRO);
+  });
+
+  it('opens with the logo on the dark band, with a text fallback when pictures are blocked', () => {
+    const e = renderNewsletter({ subject: 'News', body: 'Hi', unsubscribeUrl: UNSUB, siteUrl: 'https://site.test/' });
+    expect(e.html).toContain('bgcolor="#14120f"');
+    expect(e.html).toContain('border-bottom:3px solid #c8a24a');
+    expect(e.html).toMatch(/<img src="https:\/\/site\.test\/email\/ifc-logo\.png" width="180" height="61" alt="Indie Film Collective" style="[^"]*color:#c8a24a/);
+    expect(e.html).toContain('<a href="https://site.test" style="text-decoration:none">');
+    // Table layout, at most 600px, with a phone rule.
+    expect(e.html).toContain('max-width:600px');
+    expect(e.html).toContain('@media (max-width:480px)');
+    // No double quote inside a style, which would end the attribute early.
+    for (const style of e.html.match(/style="[^"]*"/g) ?? []) expect(style).not.toMatch(/style="[^"]*"[^ >]/);
+    expect(e.html).not.toContain('"Times');
+  });
+
+  const CARDS: NewsletterCard[] = [
+    { kind: 'event', id: 'e1', title: 'Shoot With What You Got', summary: 'A free workshop.', where: 'Brooklyn', date: '2026-11-22T19:00:00Z', image: null, colour: '#2b4a6f', link: '/events/e1' },
+    { kind: 'post', id: 'p1', title: 'Low Tide <wrapped>', summary: 'Three weekends in Ocean City.', by: 'Maya Rivera', date: '2026-11-10T15:00:00Z', image: 'https://cdn.test/still.jpg', link: '/posts/p1' },
+    { kind: 'post', id: 'p2', title: 'Bad link', date: '2026-11-11T15:00:00Z', image: 'http://insecure.test/a.jpg', link: 'javascript:alert(1)' },
+  ];
+  it('shows posts and events as cards: the event date tile in the community\'s time, Read and RSVP buttons to the site', () => {
+    const e = renderNewsletter({ subject: 'News', body: 'Hi', unsubscribeUrl: UNSUB, siteUrl: 'https://site.test', cards: CARDS });
+    expect(e.html.indexOf('From the community')).toBeLessThan(e.html.indexOf('Coming up'));
+    expect(e.html).toContain('bgcolor="#c62f2a"');
+    expect(e.html).toContain('>NOV</div><div style="font-size:26px;font-weight:bold;line-height:1.1">22</div>');
+    expect(e.html).toContain('Sun, Nov 22, 2:00 PM ET · Brooklyn');
+    expect(e.html).toContain('href="https://site.test/events/e1" style="display:inline-block');
+    expect(e.html).toContain('>RSVP</a>');
+    expect(e.html).toContain('<img src="https://cdn.test/still.jpg" width="536" alt="Low Tide &lt;wrapped&gt;"');
+    expect(e.html).toContain('By Maya Rivera · Nov 10');
+    expect(e.html).toContain('>Read</a>');
+    // Only https pictures, and only links on the site.
+    expect(e.html).not.toContain('insecure.test');
+    expect(e.html).not.toContain('javascript:');
+    expect(e.html).toContain('bgcolor="#2b4a6f"');
+    expect(e.text).toContain('Coming up\n- Shoot With What You Got\n  Sun, Nov 22, 2:00 PM ET · Brooklyn\n  A free workshop.\n  RSVP: https://site.test/events/e1');
+    expect(e.text).toContain('  Read: https://site.test/posts/p1');
+  });
+
+  it('takes its words from one table, ready for other languages', () => {
+    const text = { ...NEWSLETTER_TEXT_EN, read: 'Leer', rsvp: 'Confirmar', events: 'Próximamente', memberFooter: 'Recibes esto como miembro.' };
+    const e = renderNewsletter({ subject: 'Noticias', body: 'Hola', unsubscribeUrl: UNSUB, cards: CARDS.slice(0, 2), text, locale: 'es-ES' });
+    expect(e.html).toContain('>Confirmar</a>');
+    expect(e.html).toContain('>Leer</a>');
+    expect(e.html).toContain('Próximamente');
+    expect(e.html).toContain('Recibes esto como miembro.');
+    expect(e.html).toContain('>NOV</div>');
   });
 
   it('writes the confirm email with the link once, escaped', () => {

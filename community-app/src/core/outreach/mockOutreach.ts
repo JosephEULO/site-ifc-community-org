@@ -4,12 +4,12 @@
  */
 import { adminStore } from '../api/adminStore';
 import { demoSavedKeyNames } from '../apiKeys/demoSaved';
-import { buildViewer } from '../api/mockApi';
+import { buildViewer, getEvents, getFeed } from '../api/mockApi';
 import { store } from '../api/store';
 import { isSuperAdmin } from '../permissions';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
-import { draftProblems, looksLikeEmail, SIGNUP_DONE, STATUS_PAGE_PATTERN, type MyNewsletter, type NewsletterIssue, type NewsletterSignupConfig, type NewsletterStatus, type NewsletterVisitor, type PushAdminStatus, type PushConfig, type ServiceSettings } from './types';
+import { draftProblems, looksLikeEmail, MAX_NEWSLETTER_CARDS, SIGNUP_DONE, type NewsletterCard, type NewsletterCardChoices, STATUS_PAGE_PATTERN, type MyNewsletter, type NewsletterIssue, type NewsletterSignupConfig, type NewsletterStatus, type NewsletterVisitor, type PushAdminStatus, type PushConfig, type ServiceSettings } from './types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 100;
 const delay = <T,>(v: T): Promise<T> => new Promise((r) => setTimeout(() => r(v), LATENCY_MS));
@@ -18,8 +18,8 @@ const ok = <T,>(value: T): Promise<WriteResult<T>> => delay({ ok: true, value })
 const trusted = (claimed: Viewer): Viewer => buildViewer(claimed.member?.id ?? null);
 
 type DemoVisitor = NewsletterVisitor & { token: string | null };
-interface State { issues: NewsletterIssue[]; optIn: Record<string, boolean>; push: Record<string, boolean>; uptimeStatusUrl: string | null; dailyCap: number; confirmCap: number; keys: { brevo: boolean; onesignal: boolean }; visitors: DemoVisitor[] }
-const sample = (): State => ({ issues: [], optIn: {}, push: {}, uptimeStatusUrl: null, dailyCap: 280, confirmCap: 50, keys: { brevo: false, onesignal: false }, visitors: [] });
+interface State { cards: Record<string, NewsletterCard[]>; issues: NewsletterIssue[]; optIn: Record<string, boolean>; push: Record<string, boolean>; uptimeStatusUrl: string | null; dailyCap: number; confirmCap: number; keys: { brevo: boolean; onesignal: boolean }; visitors: DemoVisitor[] }
+const sample = (): State => ({ cards: {}, issues: [], optIn: {}, push: {}, uptimeStatusUrl: null, dailyCap: 280, confirmCap: 50, keys: { brevo: false, onesignal: false }, visitors: [] });
 const KEY = 'ifc-demo-outreach-v1';
 function load(): State { try { const raw = window.localStorage.getItem(KEY); if (raw) return { ...sample(), ...(JSON.parse(raw) as Partial<State>) }; } catch { /* fall through */ } return sample(); }
 let state: State = load();
@@ -152,6 +152,49 @@ export function newsletterVisitors(claimed: Viewer, search = ''): Promise<Newsle
   return delay(state.visitors.filter((v) => !q || v.email.includes(q)).sort((a, b) => b.consentedAt.localeCompare(a.consentedAt)).slice(0, 50)
     .map(({ token: _token, ...v }) => v));
 }
+// Post and event cards (file 57): public posts and upcoming events, as anyone may see them.
+const plain = (t: string) => t.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_#>`~|]+/g, '').trim();
+export async function newsletterCardChoices(claimed: Viewer): Promise<NewsletterCardChoices | null> {
+  if (!isSuperAdmin(trusted(claimed))) return null;
+  const since = Date.now() - 45 * 86400_000;
+  const posts = (await getFeed(buildViewer(null)))
+    .filter(({ post, author }) => post.visibility.kind === 'public' && !post.hiddenAt && !author.isDemo && Date.parse(post.createdAt) > since)
+    .slice(0, 40)
+    .map(({ post, author }): NewsletterCard => {
+      const text = plain(post.body);
+      const [first, ...rest] = text.split('\n');
+      return { kind: 'post', id: post.id, title: (first || `A post from ${author.displayName}`).slice(0, 90), summary: rest.join(' ').replace(/\s+/g, ' ').trim().slice(0, 160) || null,
+        by: author.displayName + (author.isAi ? ' (AI)' : ''), date: post.createdAt, image: null, colour: post.media && 'still' in post.media ? post.media.still.from : null, link: `/posts/${post.id}` };
+    });
+  const now = new Date().toISOString();
+  const events = (await getEvents())
+    .filter((e) => e.startsAt > now && e.status !== 'cancelled' && !e.isDemo && !e.spaceId)
+    .slice(0, 40)
+    .map((e): NewsletterCard => ({ kind: 'event', id: e.id, title: e.title, summary: e.summary, where: e.location, date: e.startsAt, image: null, colour: e.image?.from ?? e.banner?.from ?? null, link: `/events/${e.id}` }));
+  return { posts, events };
+}
+export async function setNewsletterCards(claimed: Viewer, id: string, picks: { kind: 'post' | 'event'; id: string }[]): Promise<WriteResult<NewsletterCard[]>> {
+  if (!isSuperAdmin(trusted(claimed))) return fail(ONLY_ADMIN);
+  const cur = state.issues.find((i) => i.id === id);
+  if (!cur) return fail('That newsletter isn’t there any more.');
+  if (cur.status !== 'draft') return fail('That newsletter has been sent, so it can’t be changed.');
+  if (picks.length > MAX_NEWSLETTER_CARDS) return fail('Pick up to 6 posts and events.');
+  const choices = (await newsletterCardChoices(claimed))!;
+  const all = [...choices.posts, ...choices.events];
+  const out: NewsletterCard[] = [];
+  for (const p of picks) {
+    const card = all.find((c) => c.kind === p.kind && c.id === p.id);
+    if (!card) return fail('Only public posts and upcoming public events can go in the newsletter.');
+    if (!out.some((c) => c.id === card.id)) out.push(card);
+  }
+  const changed = JSON.stringify(out) !== JSON.stringify(state.cards[id] ?? []);
+  set({ cards: { ...state.cards, [id]: out }, issues: changed ? state.issues.map((i) => (i.id === id ? { ...i, testSent: false } : i)) : state.issues });
+  return ok(out);
+}
+export function newsletterAdminCards(claimed: Viewer): Promise<Record<string, NewsletterCard[]>> {
+  return delay(isSuperAdmin(trusted(claimed)) ? state.cards : {});
+}
+
 export function removeNewsletterVisitor(claimed: Viewer, id: string): Promise<WriteResult<NewsletterStatus>> {
   if (!isSuperAdmin(trusted(claimed))) return fail(ONLY_ADMIN);
   set({ visitors: state.visitors.filter((v) => v.id !== id) });

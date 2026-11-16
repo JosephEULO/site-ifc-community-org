@@ -196,4 +196,31 @@ describe('newsletter and push modules', () => {
     expect(await screen.findByRole('switch', { name: 'Community newsletter', checked: false }, W)).toBeInTheDocument();
     expect((await newsletterAdminStatus(admin()))!.memberSubscribers).toBe(store.all().filter((m) => !m.deletedAt && !m.isAi && !m.isDemo).length - 1);
   });
+
+  it('lets the Super Admin pick posts and events as cards, and asks for a new test copy after', { timeout: 30000 }, async () => {
+    await brevoOn();
+    const user = userEvent.setup();
+    renderAt('/admin?tab=outreach');
+    await screen.findByRole('heading', { name: 'Newsletter' }, W);
+    await user.click(screen.getByRole('button', { name: 'Write a newsletter' }));
+    await user.type(screen.getByLabelText('Subject'), 'Cards issue');
+    await user.type(screen.getByLabelText('The newsletter'), 'Hello everyone.');
+    await user.click(screen.getByRole('button', { name: 'Save draft' }));
+    let card = (await screen.findByText('Cards issue', undefined, W)).closest('li')!;
+    await user.click(within(card).getByRole('button', { name: 'Send me a test' }));
+    card = (await screen.findByText(/Your test copy arrived/, undefined, W)).closest('li')!;
+    await user.click(within(card).getByRole('button', { name: 'Posts and events' }));
+    const picker = await screen.findByRole('group', { name: 'Posts and events for this newsletter' }, W);
+    const boxes = await within(picker).findAllByRole('checkbox', undefined, W);
+    expect(boxes.length).toBeGreaterThan(0);
+    // Up to 6: the rest close once 6 are picked.
+    for (const b of boxes.slice(0, 6)) await user.click(b);
+    if (boxes.length > 6) expect(boxes[6]).toBeDisabled();
+    const firstTitle = within(picker).getAllByRole('checkbox')[0]!.closest('label')!.querySelector('.font-medium')!.textContent!;
+    await user.click(within(picker).getByRole('button', { name: 'Save the cards' }));
+    card = (await screen.findByText((_, el) => el?.tagName === 'P' && /^Cards:/.test(el.textContent ?? ''), undefined, W)).closest('li')!;
+    expect(card).toHaveTextContent(firstTitle);
+    // Changed cards: a new test copy first.
+    expect(within(card).getByText(/Send yourself a test copy first/)).toBeInTheDocument();
+  });
 });

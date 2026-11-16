@@ -46,6 +46,22 @@ export interface NewsletterStatus {
 
 export interface MyNewsletter { optIn: boolean; available: boolean }
 
+/** A post or event picked for an issue (file 57), as the email shows it. Same shape as the server's NewsletterCard. */
+export interface NewsletterCard {
+  kind: 'post' | 'event';
+  id: string;
+  title: string;
+  summary?: string | null;
+  by?: string | null;
+  where?: string | null;
+  date: string;
+  image?: string | null;
+  colour?: string | null;
+  link: string;
+}
+export interface NewsletterCardChoices { posts: NewsletterCard[]; events: NewsletterCard[] }
+export const MAX_NEWSLETTER_CARDS = 6;
+
 /** A visitor's address, as Admin, Newsletter lists it. */
 export interface NewsletterVisitor { id: string; email: string; consentedAt: string; confirmedAt: string | null }
 /** What the sign-up box needs to know (anyone may ask). */

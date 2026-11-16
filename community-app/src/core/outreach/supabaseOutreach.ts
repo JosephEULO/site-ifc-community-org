@@ -5,7 +5,7 @@
 import { supabase } from '../api/supabaseClient';
 import type { WriteResult } from '../profile/schema';
 import type * as Mock from './mockOutreach';
-import { SIGNUP_DONE, type MyNewsletter, type NewsletterSignupConfig, type NewsletterStatus, type NewsletterVisitor, type PushAdminStatus, type PushConfig, type ServiceSettings } from './types';
+import { SIGNUP_DONE, type MyNewsletter, type NewsletterCard, type NewsletterCardChoices, type NewsletterSignupConfig, type NewsletterStatus, type NewsletterVisitor, type PushAdminStatus, type PushConfig, type ServiceSettings } from './types';
 import { takeHumanToken } from '../services/turnstile';
 
 const db = () => supabase();
@@ -62,6 +62,20 @@ export const newsletterVisitors: typeof Mock.newsletterVisitors = async (_c, sea
   return error ? null : ((data as NewsletterVisitor[] | null) ?? []);
 };
 export const removeNewsletterVisitor: typeof Mock.removeNewsletterVisitor = (_c, id) => write('remove_newsletter_visitor', { visitor: id });
+
+// Post and event cards (supabase/migrations/20261117540000_newsletter_cards.sql).
+export const newsletterCardChoices: typeof Mock.newsletterCardChoices = async () => {
+  const { data, error } = await db().rpc('newsletter_card_choices');
+  return error || !data ? null : (data as NewsletterCardChoices);
+};
+export const setNewsletterCards: typeof Mock.setNewsletterCards = async (_c, id, picks) => {
+  const r = await write<{ cards: NewsletterCard[] }>('set_newsletter_cards', { issue: id, picks });
+  return r.ok ? { ok: true, value: r.value.cards } : r;
+};
+export const newsletterAdminCards: typeof Mock.newsletterAdminCards = async () => {
+  const { data, error } = await db().rpc('newsletter_admin_cards');
+  return error || !data ? {} : (data as Record<string, NewsletterCard[]>);
+};
 
 export const serviceSettings: typeof Mock.serviceSettings = async () => {
   const { data, error } = await db().rpc('service_settings');
