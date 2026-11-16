@@ -65,6 +65,12 @@ export interface ChallengeEntry {
   updatedAt: string;
   mine: boolean;
   entrant: MemberCard | null;
+  /** Members' votes: the team always sees the count; everyone once results are published (otherwise null). */
+  voteCount: number | null;
+  /** This viewer voted for this entry. */
+  myVote: boolean;
+  /** Most members' votes once results are published (entries tied at the top share it). */
+  membersChoice: boolean;
 }
 
 export interface ChallengeDraft {
@@ -100,6 +106,9 @@ export function challengePhase(c: Pick<Challenge, 'kickoffAt' | 'deadlineAt' | '
   if (now <= Date.parse(c.deadlineAt)) return 'open';
   return c.resultsPublished ? 'results' : 'judging';
 }
+/** Members vote from the deadline until the results are published, on film challenges only (members can't read the scripts). */
+export const votingOpen = (c: Pick<Challenge, 'kind' | 'deadlineAt' | 'resultsPublished'>, now = Date.now()) =>
+  !isScript(c) && now > Date.parse(c.deadlineAt) && !c.resultsPublished;
 export const PHASE_LABEL: Record<ChallengePhase, string> = { upcoming: 'Coming up', open: 'Open for entries', judging: 'Judging', results: 'Winners announced' };
 
 /** Same rules as the database (20261117100000_challenges.sql). */

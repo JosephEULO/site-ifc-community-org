@@ -2,8 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { lazy, Suspense, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import {
-  challengeKindLabel, challengePhase, challengeScriptUrl, deleteChallenge, getChallenge, isScript, listChallengeEntries, publishChallengeResults,
-  setChallengeEntryAward, setChallengeEntryHidden, submitChallengeEntry, withdrawChallengeEntry,
+  castChallengeVote, challengeKindLabel, challengePhase, challengeScriptUrl, clearChallengeVote, deleteChallenge, getChallenge, isScript, listChallengeEntries,
+  publishChallengeResults, setChallengeEntryAward, setChallengeEntryHidden, submitChallengeEntry, votingOpen, withdrawChallengeEntry,
   type Challenge, type ChallengeEntry,
 } from '@/core/challenges';
 import { Avatar, Button, ButtonLink, Card, EmptyState, ErrorList, fieldLabelClass, inputClass, Notice, Skeleton } from '@/design-system';
@@ -160,6 +160,10 @@ function Gallery({ challenge: c, entries, loading }: { challenge: Challenge; ent
       <h2 id="ch-gallery" className="font-display text-2xl">{phase === 'results' ? 'Winners and entries' : 'Entries'}</h2>
       {!closed && <p className="text-sm text-muted">Members see the entries once the deadline passes. You see them now because you’re on the team.</p>}
       {phase === 'judging' && !access?.staff && <p className="text-sm text-muted">The team is picking the winners.</p>}
+      {votingOpen(c) && access?.canEnter && visible.some((e) => !e.mine && !e.hidden) && (
+        <p className="text-sm text-muted">Members’ vote: pick the one you liked best. You can change your vote until the team publishes the results.</p>
+      )}
+      {votingOpen(c) && access?.staff && <p className="text-sm text-muted">Members are voting. Only the team sees the counts until the results are published; the entry with the most votes gets “Members’ choice”.</p>}
       {loading ? <Skeleton className="h-32" /> : visible.length === 0 ? (
         access?.canEnter || access?.staff ? <EmptyState level="h3" title="No entries yet">{closed ? 'Nobody entered this one.' : 'Entries show here as they come in.'}</EmptyState>
           : <p className="text-sm text-muted">Sign in to see the entries.</p>
@@ -178,14 +182,24 @@ function EntryCard({ challenge: c, entry: e }: { challenge: Challenge; entry: Ch
   const [note, setNote] = useState<string | null>(null);
   const closed = challengePhase(c) !== 'open' && challengePhase(c) !== 'upcoming';
   const who = e.entrant?.displayName ?? 'A member';
+  const canVote = votingOpen(c) && Boolean(access?.canEnter) && !e.mine && !e.hidden;
+  const vote = async () => {
+    const r = e.myVote ? await clearChallengeVote(viewer, c.id) : await castChallengeVote(viewer, e.id);
+    setErrors(r.ok ? [] : r.errors); void refresh();
+  };
   const openScript = async () => {
     const url = await challengeScriptUrl(viewer, e.scriptPath);
     if (url) window.open(url, '_blank', 'noopener,noreferrer');
     else setNote('In the preview the script isn’t stored. On the live site this opens the PDF.');
   };
   return (
-    <Card as="article" className={`flex h-full flex-col gap-2 p-5 ${e.award ? 'border-tungsten/60' : ''}`}>
-      {e.award && <p className="label-caps text-tungsten">{e.placement ? `${e.placement}. ` : ''}{e.award}</p>}
+    <Card as="article" className={`flex h-full flex-col gap-2 p-5 ${e.award || e.membersChoice ? 'border-tungsten/60' : ''}`}>
+      {(e.award || e.membersChoice) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {e.award && <p className="label-caps text-tungsten">{e.placement ? `${e.placement}. ` : ''}{e.award}</p>}
+          {e.membersChoice && <p className="inline-flex rounded-full border border-tungsten bg-tungsten-soft px-2.5 py-0.5 text-xs text-tungsten">Members’ choice</p>}
+        </div>
+      )}
       <h3 className="font-display text-xl">{e.title}</h3>
       {e.entrant && <Link to={`/members/${e.entrant.handle}`} className="flex items-center gap-2 self-start text-sm hover:text-tungsten"><Avatar member={e.entrant} size="sm" />{who}</Link>}
       {e.logline && <p className="text-sm text-text/85">{e.logline}</p>}
@@ -197,6 +211,16 @@ function EntryCard({ challenge: c, entry: e }: { challenge: Challenge; entry: Ch
         {e.scriptPath && <button type="button" onClick={() => void openScript()} className="text-sm text-tungsten hover:underline">Open the script<span className="sr-only">: {e.title}</span></button>}
         {!e.scriptPath && e.scriptName && <span className="text-xs text-muted">Script: only its writer and the team can open it</span>}
       </div>
+      {!isScript(c) && e.voteCount !== null && closed && <p className="text-xs text-muted">{e.voteCount === 1 ? '1 member’s vote' : `${e.voteCount} members’ votes`}</p>}
+      {canVote && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" variant={e.myVote ? 'primary' : 'secondary'} aria-pressed={e.myVote} className="px-3 py-1.5" onClick={() => void vote()}>
+            {e.myVote ? 'Your vote' : 'Vote'}{" "}<span className="sr-only">for {e.title}</span>
+          </Button>
+          {e.myVote && <span className="text-xs text-muted">Press again to take it back.</span>}
+        </div>
+      )}
+      {!access?.staff && <ErrorList errors={errors} />}
       {note && <p role="status" className="text-xs text-muted">{note}</p>}
       {access?.staff && closed && (
         <div className="mt-2 flex flex-col gap-2 border-t border-line pt-3">

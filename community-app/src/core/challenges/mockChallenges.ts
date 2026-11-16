@@ -12,7 +12,7 @@ import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
 import type { MemberCard } from '../collab/types';
 import {
-  challengeProblems, challengeSlug, entryProblems, isScript,
+  challengeProblems, challengeSlug, entryProblems, isScript, votingOpen,
   type Challenge, type ChallengeDraft, type ChallengeEntry, type ChallengesAccess, type EntryDraft,
 } from './types';
 
@@ -27,8 +27,9 @@ let seq = 0;
 const newId = (p: string) => `${p}-${Date.now().toString(36)}-${(++seq).toString(36)}`;
 
 type StoredChallenge = Omit<Challenge, 'entryCount' | 'myEntry'> & { createdBy: string | null };
-interface StoredEntry extends Omit<ChallengeEntry, 'mine' | 'entrant'> { challengeId: string; entrantId: string }
-interface State { challenges: StoredChallenge[]; entries: StoredEntry[] }
+interface StoredEntry extends Omit<ChallengeEntry, 'mine' | 'entrant' | 'voteCount' | 'myVote' | 'membersChoice'> { challengeId: string; entrantId: string }
+interface StoredVote { challengeId: string; voterId: string; entryId: string }
+interface State { challenges: StoredChallenge[]; entries: StoredEntry[]; votes: StoredVote[] }
 
 function sample(): State {
   const t = Date.now();
@@ -50,6 +51,11 @@ function sample(): State {
       { id: 'ce-rosa', challengeId: 'ch-one-light', entrantId: 'm-rosa', title: 'Porch Light', logline: 'Two sisters wait up for a brother who isn’t coming home.', credits: 'Rosa Delgado', filmUrl: 'https://vimeo.com/76979871', scriptName: '', scriptPath: '', award: '', placement: null, hidden: false, hiddenReason: '', createdAt: at(-2), updatedAt: at(-2) },
       { id: 'ce-demo-mateo', challengeId: 'ch-demo-night', entrantId: 'demo-mateo-alvarez', title: 'Last Train Out', logline: 'A busker and a night guard share the last platform of the night.', credits: 'Mateo Alvarez', filmUrl: 'https://vimeo.com/76979871', scriptName: '', scriptPath: '', award: 'Winner', placement: 1, hidden: false, hiddenReason: '', createdAt: at(-10.5), updatedAt: at(-10.5) },
       { id: 'ce-demo-nia', challengeId: 'ch-demo-night', entrantId: 'demo-nia-thompson', title: 'Neon Laundromat', logline: 'Three strangers, one broken dryer, 3 a.m.', credits: 'Nia Thompson', filmUrl: 'https://vimeo.com/76979871', scriptName: '', scriptPath: '', award: '', placement: null, hidden: false, hiddenReason: '', createdAt: at(-10.4), updatedAt: at(-10.4) },
+    ],
+    // Members' votes on the demo night shoot: the team's winner and the Members' choice can differ.
+    votes: [
+      { challengeId: 'ch-demo-night', voterId: 'm-rosa', entryId: 'ce-demo-nia' },
+      { challengeId: 'ch-demo-night', voterId: 'm-joseph', entryId: 'ce-demo-nia' },
     ],
   };
 }
@@ -91,13 +97,25 @@ export function listChallengeEntries(claimed: Viewer, challengeId: string): Prom
   if (!c || !canSee(c, a)) return delay([]);
   const me = v.member?.id;
   const closed = Date.now() > Date.parse(c.deadlineAt);
+  const counts = new Map<string, number>();
+  for (const vote of state.votes) {
+    const e = state.entries.find((x) => x.id === vote.entryId);
+    if (vote.challengeId === challengeId && e && !e.hidden) counts.set(vote.entryId, (counts.get(vote.entryId) ?? 0) + 1);
+  }
+  const top = Math.max(0, ...counts.values());
   return delay(state.entries
     .filter((e) => e.challengeId === challengeId && (e.entrantId === me || a.staff || (Boolean(me) && closed && !e.hidden)))
     .sort((x, y) => (x.placement ?? 99) - (y.placement ?? 99) || x.createdAt.localeCompare(y.createdAt))
     .map(({ challengeId: _c, entrantId, ...e }) => {
       const mine = entrantId === me;
       const showAward = c.resultsPublished || a.staff;
-      return { ...e, scriptPath: mine || a.staff ? e.scriptPath : '', award: showAward ? e.award : '', placement: showAward ? e.placement : null, hiddenReason: mine || a.staff ? e.hiddenReason : '', mine, entrant: card(entrantId) };
+      const n = counts.get(e.id) ?? 0;
+      return {
+        ...e, scriptPath: mine || a.staff ? e.scriptPath : '', award: showAward ? e.award : '', placement: showAward ? e.placement : null, hiddenReason: mine || a.staff ? e.hiddenReason : '', mine, entrant: card(entrantId),
+        voteCount: showAward ? n : null,
+        myVote: state.votes.some((x) => x.challengeId === challengeId && x.voterId === me && x.entryId === e.id),
+        membersChoice: c.resultsPublished && !isScript(c) && !e.hidden && n > 0 && n === top,
+      };
     }));
 }
 
@@ -156,7 +174,7 @@ export function deleteChallenge(claimed: Viewer, id: string): Promise<WriteResul
   const c = state.challenges.find((x) => x.id === id);
   if (!c) return fail('That challenge isn’t here.');
   for (const e of [c.kickoffEventId, c.screeningEventId]) if (e) eventStore.purge(e);
-  set({ challenges: state.challenges.filter((x) => x.id !== id), entries: state.entries.filter((e) => e.challengeId !== id) });
+  set({ challenges: state.challenges.filter((x) => x.id !== id), entries: state.entries.filter((e) => e.challengeId !== id), votes: state.votes.filter((x) => x.challengeId !== id) });
   return ok(true);
 }
 
@@ -192,7 +210,7 @@ export function withdrawChallengeEntry(claimed: Viewer, entryId: string): Promis
   const e = state.entries.find((x) => x.id === entryId);
   const c = e && state.challenges.find((x) => x.id === e.challengeId);
   if (!e || !c || e.entrantId !== v.member?.id || Date.now() > Date.parse(c.deadlineAt)) return fail('That entry can’t be withdrawn now.');
-  set({ entries: state.entries.filter((x) => x.id !== entryId) });
+  set({ entries: state.entries.filter((x) => x.id !== entryId), votes: state.votes.filter((x) => x.entryId !== entryId) });
   return ok(true);
 }
 
@@ -221,6 +239,28 @@ export function publishChallengeResults(claimed: Viewer, id: string, published: 
   if (!c) return fail('That challenge isn’t here.');
   if (published && Date.now() <= Date.parse(c.deadlineAt)) return fail('Publish the results after the deadline.');
   set({ challenges: state.challenges.map((x) => (x.id === id ? { ...x, resultsPublished: published } : x)) });
+  return ok(true);
+}
+
+const canVoteOn = (c: StoredChallenge | undefined) => Boolean(c && c.published && on() && (!c.isDemo || demoOn()) && votingOpen(c));
+
+/** One vote per member per challenge; casting again moves it. Not for your own entry. */
+export function castChallengeVote(claimed: Viewer, entryId: string): Promise<WriteResult<true>> {
+  const v = trusted(claimed);
+  const me = v.member?.id;
+  if (!me || v.member?.isAi) return fail('Sign in to vote.');
+  const e = state.entries.find((x) => x.id === entryId);
+  if (!e || e.hidden) return fail('That entry isn’t here.');
+  if (!canVoteOn(state.challenges.find((x) => x.id === e.challengeId))) return fail('Voting isn’t open for this challenge.');
+  if (e.entrantId === me) return fail('You can’t vote for your own entry.');
+  set({ votes: [...state.votes.filter((x) => !(x.challengeId === e.challengeId && x.voterId === me)), { challengeId: e.challengeId, voterId: me, entryId }] });
+  return ok(true);
+}
+
+export function clearChallengeVote(claimed: Viewer, challengeId: string): Promise<WriteResult<true>> {
+  const me = trusted(claimed).member?.id;
+  if (!canVoteOn(state.challenges.find((x) => x.id === challengeId))) return fail('Voting isn’t open for this challenge.');
+  set({ votes: state.votes.filter((x) => !(x.challengeId === challengeId && x.voterId === me)) });
   return ok(true);
 }
 

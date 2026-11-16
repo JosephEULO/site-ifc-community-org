@@ -20,5 +20,7 @@ export const withdrawChallengeEntry = api.withdrawChallengeEntry;
 export const setChallengeEntryAward = api.setChallengeEntryAward;
 export const setChallengeEntryHidden = api.setChallengeEntryHidden;
 export const publishChallengeResults = api.publishChallengeResults;
+export const castChallengeVote = api.castChallengeVote;
+export const clearChallengeVote = api.clearChallengeVote;
 export const challengeScriptUrl = api.challengeScriptUrl;
 export const resetDemoChallenges = mock.resetDemoChallenges;

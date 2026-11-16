@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -7,7 +7,7 @@ import { routes } from '@/app/router';
 import { useSession } from '@/core/auth/session';
 import { adminStore } from '@/core/api/adminStore';
 import { eventStore } from '@/core/api/eventStore';
-import { resetDemoChallenges } from '@/core/challenges';
+import { resetDemoChallenges, votingOpen } from '@/core/challenges';
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 const W = { timeout: 5000 };
@@ -84,6 +84,50 @@ describe('Challenges (Builder 3, 2026-11-16)', () => {
     await user.type(within(nia).getByLabelText('Award'), 'Best sound');
     await user.click(within(nia).getByRole('button', { name: 'Save award for Neon Laundromat' }));
     await waitFor(() => expect(within(screen.getByRole('region', { name: 'Entries' })).getByText('Best sound')).toBeInTheDocument(), W);
+  });
+
+  it('members vote from the deadline until results; the most votes get “Members’ choice”', { timeout: 40000 }, async () => {
+    adminStore.setModule('demo_content', true);
+    const user = userEvent.setup();
+    // The team takes the results down, so voting is open again; the team sees the counts.
+    renderAt('/challenges/forty-eight-hour-night-shoot', 'moderator');
+    await user.click(await screen.findByRole('button', { name: 'Take down results' }, W));
+    const entries = await screen.findByRole('region', { name: 'Entries' }, W);
+    expect(await within(entries).findByText('2 members’ votes', {}, W)).toBeInTheDocument();
+    expect(within(entries).getByText(/Members are voting/)).toBeInTheDocument();
+    cleanup();
+    // A member votes; counts stay private until results.
+    renderAt('/challenges/forty-eight-hour-night-shoot', 'member');
+    const gallery = await screen.findByRole('region', { name: 'Entries' }, W);
+    expect(await within(gallery).findByText(/Members’ vote: pick the one you liked best/, {}, W)).toBeInTheDocument();
+    expect(within(gallery).queryByText(/members’ votes/)).not.toBeInTheDocument();
+    await user.click(within(gallery).getByRole('button', { name: 'Vote for Last Train Out' }));
+    const mine = await within(gallery).findByRole('button', { name: 'Your vote for Last Train Out' }, W);
+    expect(mine).toHaveAttribute('aria-pressed', 'true');
+    // Moving the vote keeps it at one.
+    await user.click(within(gallery).getByRole('button', { name: 'Vote for Neon Laundromat' }));
+    expect(await within(gallery).findByRole('button', { name: 'Your vote for Neon Laundromat' }, W)).toBeInTheDocument();
+    expect(within(gallery).getByRole('button', { name: 'Vote for Last Train Out' })).toHaveAttribute('aria-pressed', 'false');
+    cleanup();
+    // Results published: voting closes and the Members' choice shows beside the team's award.
+    renderAt('/challenges/forty-eight-hour-night-shoot', 'moderator');
+    await user.click(await screen.findByRole('button', { name: 'Publish results' }, W));
+    cleanup();
+    renderAt('/challenges/forty-eight-hour-night-shoot', 'member');
+    const results = await screen.findByRole('region', { name: 'Winners and entries' }, W);
+    const nia = (await within(results).findByRole('heading', { name: 'Neon Laundromat' }, W)).closest('article')!;
+    expect(within(nia).getByText('Members’ choice')).toBeInTheDocument();
+    expect(within(nia).getByText('3 members’ votes')).toBeInTheDocument();
+    const mateo = within(results).getByRole('heading', { name: 'Last Train Out' }).closest('article')!;
+    expect(within(mateo).getByText('1. Winner')).toBeInTheDocument();
+    expect(within(mateo).queryByText('Members’ choice')).not.toBeInTheDocument();
+    expect(within(results).queryByRole('button', { name: /^Vote for/ })).not.toBeInTheDocument();
+  });
+
+  it('Script to Screen has no members’ vote', () => {
+    expect(votingOpen({ kind: 'script_to_screen', deadlineAt: '2020-01-01T00:00:00Z', resultsPublished: false })).toBe(false);
+    expect(votingOpen({ kind: 'weekly', deadlineAt: '2020-01-01T00:00:00Z', resultsPublished: false })).toBe(true);
+    expect(votingOpen({ kind: 'weekly', deadlineAt: '2020-01-01T00:00:00Z', resultsPublished: true })).toBe(false);
   });
 
   it('demo challenges show only while demo content is on', { timeout: 20000 }, async () => {
