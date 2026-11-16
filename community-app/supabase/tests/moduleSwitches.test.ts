@@ -107,6 +107,10 @@ describe('module switches in the database', () => {
     await db.query('update public.profiles set trashed_at = now() where id = $1', [ana.id]);
     await db.as(ben.id);
     expect(await count()).toBe(before - 1);
+    await db.asOwner();
+    await db.query('update public.profiles set is_ai = true where id = $1', [ben.id]);
+    await db.as(ben.id);
+    expect(await count()).toBe(before - 2); // AI accounts aren't people (file 49)
     await db.as(null);
     expect(await db.fails('select * from public.role_holder_counts()')).toMatch(/permission denied/);
   }));

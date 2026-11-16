@@ -92,29 +92,50 @@ export function getFeed(claimed: Viewer, spaceId?: string): Promise<FeedItem[]> 
     .filter((p) => !p.spaceId || adminStore.isSpaceModuleOn(p.spaceId, 'activity'))
     .filter((p) => canReadPost(viewer, p) && (!p.hiddenAt || canModerateInSpace(viewer, p.spaceId ? spaceStore.byId(p.spaceId) : undefined)))
     // Pinned posts lead; then newest first.
-    .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) || b.createdAt.localeCompare(a.createdAt))
+    .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) || b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id))
     // A removed video reaches moderators only.
     .map((p) => (p.removedMedia && !canModerate(viewer) ? { ...p, removedMedia: undefined } : p))
     .map((p) => toFeedItem(p, viewer))
     .filter((x): x is FeedItem => x !== null);
-  return delay(items.slice(0, FEED_PAGE));
+  return delay(withRowCount(items.slice(0, FEED_PAGE), Math.min(items.length, FEED_PAGE)));
 }
 
 /** How many posts a feed shows at once; "Show older posts" brings the next ones (code check M7). */
 export const FEED_PAGE = 50;
 
-/** The posts before `before` (an ISO time), newest first, for "Show older posts". Pinned posts already lead page one. */
-export async function getOlderPosts(claimed: Viewer, spaceId: string | undefined, before: string): Promise<FeedItem[]> {
+/** Where a feed page ends: the last post's time and id, so posts sharing a timestamp aren't skipped. */
+export interface FeedCursor { at: string; id: string }
+export interface OlderPostsPage { items: FeedItem[]; more: boolean; next: FeedCursor | null }
+
+/**
+ * A feed list remembers how many rows the database sent, before any dropped out (a post whose author can't be shown),
+ * so "Show older posts" doesn't hide early.
+ */
+export function withRowCount<T>(items: T[], rows: number): T[] {
+  return Object.defineProperty(items, 'rows', { value: rows, enumerable: false });
+}
+export function rowCount(items: readonly unknown[]): number {
+  return (items as { rows?: number }).rows ?? items.length;
+}
+
+const newestFirst = (a: { createdAt: string; id: string }, b: { createdAt: string; id: string }) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id);
+const before = (p: { createdAt: string; id: string }, c: FeedCursor) => p.createdAt < c.at || (p.createdAt === c.at && p.id < c.id);
+
+/** The posts after `cursor`, newest first, for "Show older posts". Pinned posts already lead page one. */
+export async function getOlderPosts(claimed: Viewer, spaceId: string | undefined, cursor: FeedCursor): Promise<OlderPostsPage> {
   const viewer = trusted(claimed);
-  return delay(postStore.all()
-    .filter((p) => !p.pinned && p.createdAt < before && (spaceId ? p.spaceId === spaceId : true))
+  const rows = postStore.all()
+    .filter((p) => !p.pinned && before(p, cursor) && (spaceId ? p.spaceId === spaceId : true))
     .filter((p) => !p.spaceId || adminStore.isSpaceModuleOn(p.spaceId, 'activity'))
     .filter((p) => canReadPost(viewer, p) && (!p.hiddenAt || canModerateInSpace(viewer, p.spaceId ? spaceStore.byId(p.spaceId) : undefined)))
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .sort(newestFirst)
+    .slice(0, FEED_PAGE);
+  const items = rows
     .map((p) => (p.removedMedia && !canModerate(viewer) ? { ...p, removedMedia: undefined } : p))
     .map((p) => toFeedItem(p, viewer))
-    .filter((x): x is FeedItem => x !== null)
-    .slice(0, FEED_PAGE));
+    .filter((x): x is FeedItem => x !== null);
+  const last = rows.at(-1);
+  return delay({ items, more: rows.length >= FEED_PAGE, next: last ? { at: last.createdAt, id: last.id } : null });
 }
 
 export function getSpaces(claimed: Viewer): Promise<Space[]> {

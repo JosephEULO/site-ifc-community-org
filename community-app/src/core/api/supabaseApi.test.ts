@@ -297,18 +297,22 @@ describe('paging on Supabase (code check M7)', () => {
     expect(calls.map((c) => c.skip)).toEqual([undefined, 500]);
   });
 
-  it('asks only for unpinned posts older than the last one shown', async () => {
+  it('asks for unpinned posts after the last one shown, by time and id, and counts the rows sent', async () => {
     const { getOlderPosts } = await import('./supabaseApi');
     const asked: string[] = [];
+    const rows = Array.from({ length: 50 }, (_, i) => ({ id: `p${i}`, created_at: '2026-10-01T00:00:00+00:00', author: null }));
     const chain = {
-      select: () => chain, order: () => chain,
+      select: () => chain, order: (col: string) => { asked.push(`order ${col}`); return chain; },
       eq: (col: string, v: unknown) => { asked.push(`${col}=${String(v)}`); return chain; },
-      lt: (col: string, v: unknown) => { asked.push(`${col}<${String(v)}`); return chain; },
+      or: (f: string) => { asked.push(`or ${f}`); return chain; },
       limit: () => chain,
-      returns: async () => ({ data: [], error: null }),
+      returns: async () => ({ data: rows, error: null }),
     };
     setSupabaseClient({ from: () => chain } as unknown as SupabaseClient);
-    expect(await getOlderPosts(mock.buildViewer('m-maya'), 's1', '2026-11-01T00:00:00Z')).toEqual([]);
-    expect(asked).toEqual(['pinned=false', 'created_at<2026-11-01T00:00:00Z', 'space_id=s1']);
+    const page = await getOlderPosts(mock.buildViewer('m-maya'), 's1', { at: '2026-11-01T00:00:00+00:00', id: 'abc' });
+    expect(asked).toEqual(['pinned=false', 'or created_at.lt."2026-11-01T00:00:00+00:00",and(created_at.eq."2026-11-01T00:00:00+00:00",id.lt.abc)',
+      'order created_at', 'order id', 'space_id=s1']);
+    // Every row lost its author, yet there may be more: the 50 rows the database sent decide it.
+    expect(page).toEqual({ items: [], more: true, next: { at: '2026-10-01T00:00:00+00:00', id: 'p49' } });
   });
 });

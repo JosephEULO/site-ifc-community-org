@@ -209,21 +209,33 @@ async function loadPost(id: string): Promise<WriteResult<Post>> {
 
 // The functions that have moved ------------------------------------------------------------------
 
-export const getOlderPosts: typeof Mock.getOlderPosts = async (_claimed, spaceId, before) => {
-  let query = supabase().from('posts').select(POST_SELECT).eq('pinned', false).lt('created_at', before)
-    .order('created_at', { ascending: false }).limit(FEED_PAGE);
+export const getOlderPosts: typeof Mock.getOlderPosts = async (_claimed, spaceId, cursor) => {
+  // Keyset on (created_at, id), so posts that share a timestamp aren't skipped (batch 5, L1).
+  const at = `"${cursor.at}"`;
+  let query = supabase().from('posts').select(POST_SELECT).eq('pinned', false)
+    .or(`created_at.lt.${at},and(created_at.eq.${at},id.lt.${cursor.id})`)
+    .order('created_at', { ascending: false }).order('id', { ascending: false }).limit(FEED_PAGE);
   if (spaceId) query = query.eq('space_id', spaceId);
   const { data, error } = await query.returns<PostRow[]>();
   if (error) throw new Error(friendly(error));
-  return (data ?? []).filter((r) => r.author).map((r) => ({ post: toPost(r), author: toMember(r.author!), space: r.space ? toSpace(r.space) : undefined }));
+  const rows = data ?? [];
+  const last = rows.at(-1);
+  return {
+    items: rows.filter((r) => r.author).map((r) => ({ post: toPost(r), author: toMember(r.author!), space: r.space ? toSpace(r.space) : undefined })),
+    // Counted on the rows the database sent, before any without an author drop out (batch 5, L2).
+    more: rows.length >= FEED_PAGE,
+    next: last ? { at: last.created_at, id: last.id } : null,
+  };
 };
 
 export const getFeed: typeof Mock.getFeed = async (_claimed: Viewer, spaceId?: string) => {
-  let query = supabase().from('posts').select(POST_SELECT).order('pinned', { ascending: false }).order('created_at', { ascending: false }).limit(FEED_PAGE);
+  let query = supabase().from('posts').select(POST_SELECT).order('pinned', { ascending: false }).order('created_at', { ascending: false })
+    .order('id', { ascending: false }).limit(FEED_PAGE);
   if (spaceId) query = query.eq('space_id', spaceId);
   const { data, error } = await query.returns<PostRow[]>();
   if (error) throw new Error(friendly(error));
-  return (data ?? []).filter((r) => r.author).map((r) => ({ post: toPost(r), author: toMember(r.author!), space: r.space ? toSpace(r.space) : undefined }));
+  const rows = data ?? [];
+  return mockApi.withRowCount(rows.filter((r) => r.author).map((r) => ({ post: toPost(r), author: toMember(r.author!), space: r.space ? toSpace(r.space) : undefined })), rows.length);
 };
 
 export const createPost: typeof Mock.createPost = async (_claimed, input) => {
