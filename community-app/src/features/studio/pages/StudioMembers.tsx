@@ -19,7 +19,7 @@ import { MemberCard, MemberSpotlight, PeopleNearYou, StatsRow } from '../members
 const PAGE = 12;
 type Sort = 'active' | 'newest' | 'name';
 type IconName = Parameters<typeof Icon>[0]['name'];
-const TAB_ICONS: Record<string, IconName> = { all: 'members', actors: 'masks', 'above-the-line': 'chair', 'below-the-line': 'gear', location: 'globe' };
+const TAB_ICONS: Record<string, IconName> = { all: 'members', actors: 'masks', 'above-the-line': 'chair', 'below-the-line': 'gear', location: 'globe', spotlight: 'spark' };
 const cityOf = (location: string) => location.split(',')[0]?.trim() ?? '';
 
 interface Filters { scope: string; location: string; skill: string; availability: '' | MemberAvailability }
@@ -116,6 +116,8 @@ export function StudioMembers() {
   const group = memberGroup(params.get('group'));
   const partId = group?.parts.find((p) => p.id === params.get('part'))?.id ?? null;
   const byLocation = params.get('tab') === 'location';
+  // Spotlight tab (Joey, 2026-11-16: "lets add a Spotlight Option here"): only the members the team spotlights.
+  const bySpotlight = params.get('tab') === 'spotlight';
   const [query, setQuery] = useState(params.get('q') ?? '');
   const [sort, setSort] = useState<Sort>('active');
   const [layout, setLayout] = useState<'grid' | 'list'>('grid');
@@ -143,7 +145,9 @@ export function StudioMembers() {
   const all = data ?? [];
   const loc = filters.location.trim().toLowerCase();
   const results = useMemo(() => {
+    const picked = new Set(spotlight.map((p) => p.memberId));
     const list = all.filter((m) => (!m.isAi || m.isDemo)
+      && (!bySpotlight || picked.has(m.id))
       && (!loc || m.location.toLowerCase().includes(loc))
       && (!filters.availability || m.availability === filters.availability));
     const by: Record<Sort, (a: Member, b: Member) => number> = {
@@ -152,7 +156,7 @@ export function StudioMembers() {
       name: (a, b) => a.displayName.localeCompare(b.displayName),
     };
     return [...list].sort(by[sort]);
-  }, [all, loc, filters.availability, sort]);
+  }, [all, loc, filters.availability, sort, bySpotlight, spotlight]);
   const cities = useMemo(() => {
     const counts = new Map<string, number>();
     for (const m of everyone) { const c = cityOf(m.location); if (c) counts.set(c, (counts.get(c) ?? 0) + 1); }
@@ -163,7 +167,7 @@ export function StudioMembers() {
 
   const chooseTab = (id: string) => {
     const next = new URLSearchParams();
-    if (id === 'location') next.set('tab', 'location');
+    if (id === 'location' || id === 'spotlight') next.set('tab', id);
     else if (id !== 'all') next.set('group', id);
     setParams(next, { replace: true });
     setShown(PAGE);
@@ -174,8 +178,8 @@ export function StudioMembers() {
     setParams(next, { replace: true });
     setShown(PAGE);
   };
-  const currentTab = byLocation ? 'location' : group?.id ?? 'all';
-  const tabs = [{ id: 'all', label: 'All Members' }, ...MEMBER_GROUPS.map((g) => ({ id: g.id, label: g.label })), { id: 'location', label: 'By Location' }];
+  const currentTab = byLocation ? 'location' : bySpotlight ? 'spotlight' : group?.id ?? 'all';
+  const tabs = [{ id: 'all', label: 'All Members' }, ...MEMBER_GROUPS.map((g) => ({ id: g.id, label: g.label })), { id: 'location', label: 'By Location' }, { id: 'spotlight', label: 'Spotlight' }];
 
   return (
     <div className="flex flex-col gap-5">
@@ -205,7 +209,7 @@ export function StudioMembers() {
             <EmptyState title="The member directory is for members">Join free to find actors, crew and collaborators across the Collective.</EmptyState>
           ) : (
             <section aria-labelledby="members-list-title" className="flex flex-col gap-4">
-              <h2 id="members-list-title" className="sr-only">{group ? group.label : byLocation ? 'Members by location' : 'All members'}</h2>
+              <h2 id="members-list-title" className="sr-only">{group ? group.label : byLocation ? 'Members by location' : bySpotlight ? 'Spotlight members' : 'All members'}</h2>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <label className="relative flex-1">
                   <span className="sr-only">Search members</span>
@@ -259,7 +263,9 @@ export function StudioMembers() {
               )}
 
               {isLoading ? <Skeleton className="h-96" /> : results.length === 0 ? (
-                <EmptyState level="h3" title="No members match yet">Try another role, place or skill, or reset the filters.</EmptyState>
+                bySpotlight
+                  ? <EmptyState level="h3" title="No one is in the spotlight yet">The team picks members to spotlight from the ··· menu on any member card.</EmptyState>
+                  : <EmptyState level="h3" title="No members match yet">Try another role, place or skill, or reset the filters.</EmptyState>
               ) : (
                 <>
                   <ul className={layout === 'grid' ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4' : 'flex flex-col gap-3'}>

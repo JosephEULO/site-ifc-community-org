@@ -90,7 +90,7 @@ function Spotlight({ calls, projects }: { calls: CastingCall[]; projects: Projec
         {calls.slice(0, 2).map((c) => {
           const project = projects.find((p) => p.id === c.projectId);
           return (
-            <li key={c.id} className="relative flex min-h-48 overflow-hidden rounded-xl border border-tungsten/70">
+            <li key={c.id} className="relative isolate flex min-h-48 overflow-hidden rounded-xl border border-tungsten/70">
               <div className="absolute inset-0 -z-10"><CallPhoto call={c} project={project} /></div>
               <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/75 to-transparent" />
               <div className="flex max-w-sm flex-col justify-end gap-2 p-5">

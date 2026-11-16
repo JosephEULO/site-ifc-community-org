@@ -258,12 +258,13 @@ export function MemberSpotlight({ picks, members }: { picks: SpotlightPick[]; me
         Member Spotlight
       </h2>
       <div className="flex gap-4" aria-live="polite">
-        <MemberPhoto member={m} to={`/members/${m.handle}`} className="aspect-[4/5] w-28 shrink-0 rounded-lg" initialsClass="text-3xl" />
+        <MemberPhoto member={m} to={`/members/${m.handle}`} className="aspect-[4/5] w-28 shrink-0 self-start rounded-lg" initialsClass="text-3xl" />
         <div className="flex min-w-0 flex-col gap-1">
           <h3 className="flex items-center gap-1.5 text-lg font-medium leading-tight"><span className="truncate">{m.displayName}</span>{m.verified && <VerifiedCheck />}</h3>
           {primaryRole(m) && <p className="text-sm text-text/85">{primaryRole(m)}</p>}
-          {line && <p className="break-words text-sm text-text/85">{line}</p>}
-          <Link to={`/members/${m.handle}`} className={clsx(outlineButton, 'mt-auto self-start px-4 py-1.5')}>View profile <Icon name="arrow" className="size-4" /><span className="sr-only">: {m.displayName}</span></Link>
+          {/* About 4 lines; View profile has the rest (Joey, 2026-11-16: the long bios stretched this card). */}
+          {line && <p className="line-clamp-4 break-words text-sm text-text/85">{line}</p>}
+          <Link to={`/members/${m.handle}`} className={clsx(outlineButton, 'mt-2 self-start px-4 py-1.5')}>View profile <Icon name="arrow" className="size-4" /><span className="sr-only">: {m.displayName}</span></Link>
         </div>
       </div>
       {shown.length > 1 && (

@@ -87,6 +87,19 @@ describe('Studio Members (Joey’s mockup, 2026-11-16)', () => {
     expect(within(await list()).getAllByText('Verified').length).toBeGreaterThan(before);
   });
 
+  it('has a Spotlight tab that shows only the spotlighted members, and the spotlight bio stays short', async () => {
+    const user = userEvent.setup();
+    renderAt('/members');
+    const spot = await screen.findByRole('region', { name: 'Member Spotlight' }, W);
+    const name = within(spot).getByRole('heading', { level: 3 }).textContent!.trim();
+    expect(spot.querySelector('p.line-clamp-4')).not.toBeNull();
+    await user.click(within(screen.getByRole('group', { name: 'Member groups' })).getByRole('button', { name: 'Spotlight' }));
+    const region = await screen.findByRole('region', { name: 'Spotlight members' }, W);
+    const cards = within(region).getAllByRole('heading', { level: 3 }).map((h) => h.textContent!.trim());
+    expect(cards).toContain(name);
+    expect(cards.length).toBeLessThan(10);
+  });
+
   it('shows members no staff controls', async () => {
     renderAt('/members');
     const region = await list();
