@@ -63,6 +63,9 @@ export const STUDIO_PHOTOS = {
   'category-events': { src: tile_events, alt: 'A crowd at an evening screening under string lights' },
   'category-casting': { src: casting_1, alt: 'A woman in silhouette by the sea at sunset' },
   'category-jobs': { src: project_b, alt: 'An editor in headphones in front of glowing monitors' },
+  // Casting Calls and Job Board headers (Builder 2, 2026-11-16): photos from the mockups, replaceable by the Super Admin.
+  'casting-header': { src: featured_casting, alt: 'A figure on a pier at sunset', focusX: 100 },
+  'jobs-header': { src: tile_projects, alt: 'A small crew around a camera on set', focusX: 100 },
   'event-1': { src: event_1, alt: 'A city skyline at dusk' },
   'event-2': { src: event_2, alt: 'An empty screening room with red seats' },
   'event-3': { src: event_3, alt: 'A close view of a camera lens' },

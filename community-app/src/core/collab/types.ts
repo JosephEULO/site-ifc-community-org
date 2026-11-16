@@ -52,28 +52,84 @@ export interface ProjectDetail {
 
 // Casting calls, jobs and applications ---------------------------------------------------------------------------
 
+export type UnionStatus = 'non_union' | 'sag_aftra' | 'union' | 'either';
+export const UNION_LABELS: Record<UnionStatus, string> = { non_union: 'Non-union', sag_aftra: 'SAG-AFTRA', union: 'Union', either: 'Union or non-union' };
+
+/** One part in a casting call (Casting Calls module, 2026-11-16). A call lists one to twelve. */
+export type CastingRoleKind = 'lead' | 'supporting' | 'featured' | 'background' | 'voice' | 'stunt' | 'dance' | 'host';
+export const ROLE_KIND_LABELS: Record<CastingRoleKind, string> = {
+  lead: 'Lead', supporting: 'Supporting', featured: 'Featured', background: 'Background', voice: 'Voice', stunt: 'Stunts', dance: 'Dance & Movement', host: 'Host',
+};
+export interface CastingRole { id: string; name: string; kind: CastingRoleKind | null; ageRange: string; gender: string; description: string }
+export const CASTING_ROLE_LIMITS = { roles: 12, name: 80, ageRange: 20, gender: 40, description: 500, auditionNotes: 1000 } as const;
+
+export type ProductionType = 'short' | 'feature' | 'series' | 'commercial' | 'music_video' | 'web' | 'documentary' | 'student' | 'theater' | 'other';
+export const PRODUCTION_LABELS: Record<ProductionType, string> = {
+  short: 'Short film', feature: 'Feature', series: 'Series', commercial: 'Commercial', music_video: 'Music video', web: 'Web series',
+  documentary: 'Documentary', student: 'Student film', theater: 'Theater', other: 'Other',
+};
+export type AuditionType = 'self_tape' | 'in_person' | 'online' | 'either';
+export const AUDITION_LABELS: Record<AuditionType, string> = { self_tape: 'Self-tape', in_person: 'In person', online: 'Online call', either: 'Self-tape or in person' };
+
 export interface CastingCall {
-  id: string; projectId: string | null; title: string; roleName: string; description: string; paid: boolean; pay: string;
+  id: string; projectId: string | null; title: string;
+  /** The first role's name (kept for older screens and the database's role_name column). */
+  roleName: string;
+  description: string; paid: boolean; pay: string;
   shootDates: string; location: string; remote: boolean; applyBy: string | null; status: 'open' | 'closed';
   postedBy: MemberCard | null; createdAt: string;
   /** Sample content (Demo Content module). */
   isDemo?: boolean;
+  // Casting Calls module (2026-11-16, SQL file 20). Optional so older rows and the demo content still read.
+  roles?: CastingRole[];
+  unionStatus?: UnionStatus | null;
+  productionType?: ProductionType | null;
+  audition?: AuditionType | null;
+  auditionNotes?: string;
+  /** Picked by staff for the Spotlight. */
+  featured?: boolean;
 }
 export type NewCastingCall = Pick<CastingCall, 'title' | 'roleName' | 'description' | 'paid' | 'pay' | 'shootDates' | 'location' | 'remote' | 'applyBy'>
-  & { projectId?: string | null; status?: CastingCall['status'] };
+  & { projectId?: string | null; status?: CastingCall['status'] }
+  & Partial<Pick<CastingCall, 'roles' | 'unionStatus' | 'productionType' | 'audition' | 'auditionNotes'>>;
 
 export type JobKind = 'gig' | 'crew_call';
+export type Experience = 'entry' | 'mid' | 'senior' | 'any';
+export const EXPERIENCE_LABELS: Record<Experience, string> = { entry: 'Entry level', mid: 'Some experience', senior: 'Seasoned', any: 'Any level' };
+export type PayType = 'day' | 'hourly' | 'weekly' | 'flat' | 'salary';
+export const PAY_TYPE_LABELS: Record<PayType, string> = { day: 'Day rate', hourly: 'Hourly', weekly: 'Weekly', flat: 'Flat fee', salary: 'Salary' };
 export interface Job {
   id: string; title: string; kind: JobKind; department: string; rate: string; dates: string; location: string; remote: boolean;
   description: string; applyBy: string | null; status: 'open' | 'filled' | 'closed'; postedBy: MemberCard | null; createdAt: string;
+  // Job Board module (2026-11-16, SQL file 21). Optional so older rows still read.
+  positions?: number;
+  experience?: Experience | null;
+  payType?: PayType | null;
+  unionStatus?: UnionStatus | null;
+  featured?: boolean;
 }
-export type NewJob = Pick<Job, 'title' | 'kind' | 'department' | 'rate' | 'dates' | 'location' | 'remote' | 'description' | 'applyBy'> & { status?: Job['status'] };
+export type NewJob = Pick<Job, 'title' | 'kind' | 'department' | 'rate' | 'dates' | 'location' | 'remote' | 'description' | 'applyBy'> & { status?: Job['status'] }
+  & Partial<Pick<Job, 'positions' | 'experience' | 'payType' | 'unionStatus'>>;
 
 export type ApplicationStatus = 'submitted' | 'shortlisted' | 'declined' | 'hired' | 'withdrawn';
 export interface Application {
   id: string; castingCallId: string | null; jobId: string | null; applicant: MemberCard; message: string; link: string | null;
   status: ApplicationStatus; createdAt: string;
+  /** Which role of a casting call it's for (the role's id). */
+  roleId?: string | null;
 }
+
+/** One of your own applications, with what it was for (Casting Calls and Job Board modules). */
+export interface MyApplication {
+  id: string; kind: 'casting' | 'job'; listingId: string; title: string; roleName: string | null; status: ApplicationStatus; createdAt: string;
+}
+
+/** A casting call or job someone saved for later. */
+export type ListingRef = { castingCallId: string } | { jobId: string };
+export const listingKey = (t: ListingRef) => ('castingCallId' in t ? `casting:${t.castingCallId}` : `job:${t.jobId}`);
+
+/** Your own posts and how many people applied to each (by listing id). */
+export interface MyPostings { calls: CastingCall[]; jobs: Job[]; applicants: Record<string, number> }
 
 export const APPLICATION_LABELS: Record<ApplicationStatus, string> = {
   submitted: 'Sent', shortlisted: 'Shortlisted', declined: 'Not this time', hired: 'Hired', withdrawn: 'Withdrawn',

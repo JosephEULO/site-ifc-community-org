@@ -2,45 +2,18 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { getProjects } from '@/core/api';
-import { COLLAB_IS_DEMO, getCastingCall, listCastingCalls, postingAccess, saveCastingCall, type CastingCall, type NewCastingCall } from '@/core/collab';
+import { callRoles, COLLAB_IS_DEMO, getCastingCall, listCastingCalls, postingAccess, type CastingCall } from '@/core/collab';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { canModerate, isSuperAdmin } from '@/core/permissions';
 import type { MockStill } from '@/core/types';
 import { Button, ButtonLink, Card, EmptyState, MockBadge, PageHeader, Pill, Skeleton } from '@/design-system';
-import { AdminDialog, Errors, inputClass, labelClass } from '../admin/AdminDialog';
-import { useAdminMutation } from '../admin/useAdminMutation';
 import { ApplicationsPanel, ApplyDialog } from './Applications';
+import { CastingCallForm } from './CastingCallForm';
 import { listingStill, MemberChip, Poster, shortDate } from './shared';
 
-const blank: NewCastingCall = { title: '', roleName: '', description: '', paid: false, pay: '', shootDates: '', location: '', remote: false, applyBy: null };
-
-export function CastingCallDialog({ call, projectId, onClose }: { call?: CastingCall; projectId?: string; onClose: () => void }) {
-  const { viewer } = useViewer();
-  const [input, setInput] = useState<NewCastingCall>(call ? { ...call } : { ...blank, projectId: projectId ?? null });
-  const set = <K extends keyof NewCastingCall>(k: K, v: NewCastingCall[K]) => setInput((i) => ({ ...i, [k]: v }));
-  const save = useAdminMutation(() => saveCastingCall(viewer, call?.id ?? null, input), onClose);
-  return (
-    <AdminDialog title={call ? 'Edit casting call' : 'Post a casting call'} description="Members from the Talent tier up can apply. Their applications come to you only." onClose={onClose}>
-      <form className="mt-5 flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); save.run(undefined); }}>
-        <label className={labelClass}>Title<input value={input.title} maxLength={100} onChange={(e) => set('title', e.target.value)} className={inputClass} placeholder="Lead for a short drama" /></label>
-        <label className={labelClass}>The role<input value={input.roleName} maxLength={80} onChange={(e) => set('roleName', e.target.value)} className={inputClass} placeholder="Marisol, 30s" /></label>
-        <label className={labelClass}>About the role and the shoot<textarea value={input.description} rows={4} maxLength={3000} onChange={(e) => set('description', e.target.value)} className={inputClass} /></label>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={input.paid} onChange={(e) => set('paid', e.target.checked)} />This role is paid</label>
-        {input.paid && <label className={labelClass}>What it pays<input value={input.pay} maxLength={120} onChange={(e) => set('pay', e.target.value)} className={inputClass} placeholder="$200 a day" /></label>}
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className={labelClass}>Shoot dates<input value={input.shootDates} maxLength={120} onChange={(e) => set('shootDates', e.target.value)} className={inputClass} /></label>
-          <label className={labelClass}>Apply by<input type="date" value={input.applyBy ?? ''} onChange={(e) => set('applyBy', e.target.value || null)} className={inputClass} /></label>
-          <label className={labelClass}>Location<input value={input.location} maxLength={100} onChange={(e) => set('location', e.target.value)} className={inputClass} /></label>
-          <label className="flex items-center gap-2 self-end pb-3 text-sm"><input type="checkbox" checked={input.remote} onChange={(e) => set('remote', e.target.checked)} />Can be done remotely</label>
-        </div>
-        {call && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={(input.status ?? call.status) === 'closed'} onChange={(e) => set('status', e.target.checked ? 'closed' : 'open')} />Closed to new applications</label>}
-        <Errors errors={save.errors} />
-        <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit" disabled={save.pending}>{call ? 'Save' : 'Post casting call'}</Button></div>
-      </form>
-    </AdminDialog>
-  );
-}
+/** The casting call form (Casting Calls module, 2026-11-16): the call and its roles. */
+export const CastingCallDialog = CastingCallForm;
 
 const pay = (c: CastingCall) => (c.paid ? c.pay : 'Unpaid');
 
@@ -49,7 +22,7 @@ export function CastingCallCard({ call: c, still }: { call: CastingCall; still?:
     <Link to={`/casting/${c.id}`} className="block h-full overflow-hidden border border-line bg-surface transition hover:border-tungsten/60">
       <Poster still={listingStill(c.id, `Casting call: ${c.roleName}`, still)} icon="casting" className="h-28" />
       <div className="p-4">
-        <p className="label-caps text-tungsten">{c.roleName}</p>
+        <p className="label-caps text-tungsten">{callRoles(c).length > 1 ? `${callRoles(c).length} roles` : c.roleName}</p>
         <p className="mt-1 font-medium">{c.title}</p>
         <p className="mt-1 text-sm text-muted">{[pay(c), c.remote ? 'Remote' : c.location].filter(Boolean).join(' · ')}</p>
         {c.applyBy && <p className="mt-1 text-xs text-muted">Apply by {shortDate(c.applyBy)}</p>}
@@ -117,10 +90,13 @@ export function CastingCallPage() {
             {!isPoster && !closed && (access.canApplyCasting ? <Button type="button" onClick={() => setApplying(true)}>Apply</Button> : <p className="text-sm text-muted">Applying to casting calls starts at the Talent tier. <Link to="/settings#membership" className="text-tungsten hover:underline">See tiers</Link></p>)}
             {canEdit && <Button type="button" variant="secondary" onClick={() => setEditing(true)}>Edit or close</Button>}
           </div>
-          <ApplicationsPanel target={{ castingCallId: call.id }} isPoster={isPoster} />
+          {callRoles(call).length > 1 && (
+            <ul className="mt-4 flex flex-col gap-1 text-sm">{callRoles(call).map((r) => <li key={r.id}><span className="font-medium">{r.name}</span>{[r.ageRange, r.gender].filter(Boolean).length ? <span className="text-muted"> · {[r.ageRange, r.gender].filter(Boolean).join(' · ')}</span> : null}</li>)}</ul>
+          )}
+          <ApplicationsPanel target={{ castingCallId: call.id }} isPoster={isPoster} roles={callRoles(call)} />
         </div>
       </Card>
-      {applying && <ApplyDialog target={{ castingCallId: call.id }} title={call.roleName} onClose={() => setApplying(false)} />}
+      {applying && <ApplyDialog target={{ castingCallId: call.id }} title={callRoles(call).length > 1 ? call.title : call.roleName} roles={callRoles(call)} onClose={() => setApplying(false)} />}
       {editing && <CastingCallDialog call={call} onClose={() => setEditing(false)} />}
     </div>
   );

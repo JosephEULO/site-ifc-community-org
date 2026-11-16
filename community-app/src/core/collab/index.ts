@@ -46,6 +46,13 @@ export const saveJob = api.saveJob;
 export const apply = api.apply;
 export const listApplications = api.listApplications;
 export const setApplicationStatus = api.setApplicationStatus;
+// Casting Calls and Job Board modules (2026-11-16).
+export const setListingFeatured = api.setListingFeatured;
+export const listSavedListings = api.listSavedListings;
+export const toggleSavedListing = api.toggleSavedListing;
+export const listMyApplications = api.listMyApplications;
+export const listMyPostings = api.listMyPostings;
+export * from './opportunities';
 export const listFilms = api.listFilms;
 export const getFilm = api.getFilm;
 export const challengeEntries = api.challengeEntries;

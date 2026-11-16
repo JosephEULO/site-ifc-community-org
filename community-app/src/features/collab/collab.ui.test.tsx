@@ -91,10 +91,12 @@ describe('casting calls', () => {
     expect(await screen.findByRole('heading', { level: 1, name: /lead role/ })).toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: 'Apply' }));
     const dialog = await screen.findByRole('dialog');
+    // The sample call has two roles (Casting Calls module), so the applicant picks one.
+    await user.click(within(dialog).getByRole('radio', { name: /Marisol/ }));
     await user.type(within(dialog).getByLabelText('Why you’re right for it'), 'I grew up in a toll booth family.');
     await user.type(within(dialog).getByLabelText(/Your reel/), 'https://vimeo.com/123456789');
     await user.click(within(dialog).getByRole('button', { name: 'Send application' }));
-    expect(await screen.findByText(/You applied on/)).toBeInTheDocument();
+    expect(await screen.findByText(/You applied for Marisol, 30s on/)).toBeInTheDocument();
   });
 });
 

@@ -23,12 +23,13 @@ import { settingsFor, useSettingsStore } from '../settings/settingsStore';
 import { embedFromUrl } from '../richtext/embeds';
 import { guideByProfile, guideCard, guideChatOpen } from '../guide/mockGuideState';
 import { DEMO_CASTING_CALLS } from '../demo/content';
+import { callRoles, castingRoleProblems, cleanRoles, isAudition, isClosed, isExperience, isPayType, isProduction, isUnion } from './opportunities';
 import type { WriteResult } from '../profile/schema';
 import type { Member, NotificationKind, Viewer } from '../types';
 import {
   MESSAGE_LIMITS, type Application, type ApplicationStatus, type CastingCall, type ChatReportItem, type Conversation, type DirectMessage,
   type Film, type FilmEdit, type FilmFeedback, type FilmKind, type Job, type JoinRequest, type LoungeMessage, type MemberCard, type NewCastingCall, type NewFilm,
-  type NewJob, type ProjectDetail, type TeamMember, INSIGHT_CATEGORIES, type FilmVersion, type InsightCategory, type InsightConfig,
+  type NewJob, type MyApplication, type MyPostings, type ListingRef, listingKey, CASTING_ROLE_LIMITS, type ProjectDetail, type TeamMember, INSIGHT_CATEGORIES, type FilmVersion, type InsightCategory, type InsightConfig,
   type InsightFilm, type InsightNote, type InsightQuestion, type InsightViewCounts, type NewInsightFilm, type NoteInput,
 } from './types';
 
@@ -80,6 +81,8 @@ interface State {
   calls: StoredCall[];
   jobs: StoredJob[];
   applications: StoredApplication[];
+  /** Saved casting calls and jobs ("casting:<id>" or "job:<id>"), private to each member. */
+  savedListings: { memberId: string; key: string }[];
   films: StoredFilm[];
   feedback: StoredFeedback[];
   votes: { filmId: string; memberId: string }[];
@@ -116,14 +119,42 @@ function sample(): State {
     team: project ? [{ projectId: project.id, memberId: 'm-luis', role: 'Gaffer', joinedAt: ago(5 * DAY) }] : [],
     requests: [],
     calls: [
-      { id: 'cc-marisol', projectId: project?.id ?? null, title: project ? `${project.title}: lead role` : 'Lead role in a short', roleName: 'Marisol, 30s', description: 'A tired toll collector on the night shift who notices the same car three nights running. Spanish a plus.', paid: true, pay: '$200 a day', shootDates: 'Two nights in early December', location: 'Elizabeth, NJ', remote: false, applyBy: new Date(Date.now() + 14 * DAY).toISOString().slice(0, 10), status: 'open', postedById: project?.ownerId ?? 'm-joseph', createdAt: ago(3 * DAY) },
-      { id: 'cc-voice', projectId: null, title: 'Narrator for a documentary short', roleName: 'Narrator (any gender)', description: 'Warm, unhurried voice for a 12-minute documentary about a Newark jazz club. Record from a home studio.', paid: false, pay: '', shootDates: 'Flexible', location: '', remote: true, applyBy: null, status: 'open', postedById: 'm-rosa', createdAt: ago(DAY) },
+      { id: 'cc-marisol', projectId: project?.id ?? null, title: project ? `${project.title}: lead role` : 'Lead role in a short', roleName: 'Marisol, 30s', description: 'A tired toll collector on the night shift who notices the same car three nights running. Spanish a plus.', paid: true, pay: '$200 a day', shootDates: 'Two nights in early December', location: 'Elizabeth, NJ', remote: false, applyBy: new Date(Date.now() + 14 * DAY).toISOString().slice(0, 10), status: 'open', postedById: project?.ownerId ?? 'm-joseph', createdAt: ago(3 * DAY),
+        roles: [
+          { id: 'r-marisol', name: 'Marisol, 30s', kind: 'lead', ageRange: '30 to 40', gender: 'Female', description: 'Guarded, funny when she forgets to be careful. Spanish a plus.' },
+          { id: 'r-driver', name: 'The Driver', kind: 'supporting', ageRange: '40 to 60', gender: 'Any', description: 'Says very little. Three short scenes, all in the car.' },
+        ],
+        unionStatus: 'non_union', productionType: 'short', audition: 'self_tape', auditionNotes: 'Send a self-tape of the toll booth scene (sides on request). Slate with your name and height.', featured: true },
+      { id: 'cc-voice', projectId: null, title: 'Narrator for a documentary short', roleName: 'Narrator (any gender)', description: 'Warm, unhurried voice for a 12-minute documentary about a Newark jazz club. Record from a home studio.', paid: false, pay: '', shootDates: 'Flexible', location: '', remote: true, applyBy: null, status: 'open', postedById: 'm-rosa', createdAt: ago(DAY),
+        roles: [{ id: 'r-narrator', name: 'Narrator', kind: 'voice', ageRange: '', gender: 'Any', description: 'Warm and unhurried, like a regular telling you about the old days.' }],
+        unionStatus: 'either', productionType: 'documentary', audition: 'online', auditionNotes: 'A one-minute read of anything you love, recorded at home.' },
+      { id: 'cc-diner', projectId: null, title: 'Diner regulars for a music video', roleName: 'Diner regulars', description: 'One-day shoot in a working diner for a soul single. We need people who can sit, eat and look like they have been coming here for twenty years.', paid: true, pay: '$100 flat and lunch', shootDates: 'Saturday, Dec 12', location: 'Jersey City, NJ', remote: false, applyBy: new Date(Date.now() + 20 * DAY).toISOString().slice(0, 10), status: 'open', postedById: 'm-dev', createdAt: ago(4 * DAY),
+        roles: [
+          { id: 'r-regulars', name: 'Diner regulars (6)', kind: 'background', ageRange: '25 to 75', gender: 'Any', description: 'Bring two outfit choices, nothing with logos.' },
+          { id: 'r-cook', name: 'Short-order cook', kind: 'featured', ageRange: '35 to 60', gender: 'Any', description: 'A few close-ups at the grill. Bonus if you can flip an egg.' },
+        ],
+        unionStatus: 'non_union', productionType: 'music_video', audition: 'self_tape', auditionNotes: 'A recent photo and a short clip saying hello is plenty.' },
+      { id: 'cc-sisters', projectId: null, title: 'Two sisters for a pilot presentation', roleName: 'June, 20s', description: 'A five-page presentation scene for a half-hour dramedy about two sisters running their late father’s bodega.', paid: true, pay: '$250 a day (SAG-AFTRA Ultra Low Budget)', shootDates: 'Jan 9 and 10', location: 'Brooklyn, NY', remote: false, applyBy: new Date(Date.now() + 9 * DAY).toISOString().slice(0, 10), status: 'open', postedById: 'm-amara', createdAt: ago(6 * DAY),
+        roles: [
+          { id: 'r-june', name: 'June, 20s', kind: 'lead', ageRange: '22 to 30', gender: 'Female', description: 'The younger sister. Big plans, no patience.' },
+          { id: 'r-nora', name: 'Nora, 30s', kind: 'lead', ageRange: '30 to 40', gender: 'Female', description: 'The older sister. Holds the store and everyone in it together.' },
+        ],
+        unionStatus: 'sag_aftra', productionType: 'series', audition: 'either', auditionNotes: 'Self-tapes first; callbacks in person in Bushwick.' },
     ],
     jobs: [
-      { id: 'job-gaffer', title: 'Gaffer for a 3-day short', kind: 'gig', department: 'Lighting & Grip', rate: '$400/day', dates: 'Dec 5 to 7', location: 'Elizabeth, NJ', remote: false, description: 'Night exteriors with a small kit. Generator on set. Must be comfortable with LED tubes and a 600d.', applyBy: new Date(Date.now() + 10 * DAY).toISOString().slice(0, 10), status: 'open', postedById: 'm-joseph', createdAt: ago(2 * DAY) },
-      { id: 'job-editor', title: 'Editor for a music video', kind: 'crew_call', department: 'Post', rate: '$750 flat', dates: 'Two weeks in January', location: 'Brooklyn, NY', remote: true, description: 'Premiere or Resolve. Footage is ready; we need a first cut in a week.', applyBy: null, status: 'open', postedById: 'm-rosa', createdAt: ago(5 * DAY) },
+      { id: 'job-gaffer', title: 'Gaffer for a 3-day short', kind: 'gig', department: 'Lighting & Grip', rate: '$400/day', dates: 'Dec 5 to 7', location: 'Elizabeth, NJ', remote: false, description: 'Night exteriors with a small kit. Generator on set. Must be comfortable with LED tubes and a 600d.', applyBy: new Date(Date.now() + 10 * DAY).toISOString().slice(0, 10), status: 'open', postedById: 'm-joseph', createdAt: ago(2 * DAY),
+        positions: 1, experience: 'mid', payType: 'day', unionStatus: 'non_union', featured: true },
+      { id: 'job-editor', title: 'Editor for a music video', kind: 'crew_call', department: 'Post-production', rate: '$750 flat', dates: 'Two weeks in January', location: 'Brooklyn, NY', remote: true, description: 'Premiere or Resolve. Footage is ready; we need a first cut in a week.', applyBy: null, status: 'open', postedById: 'm-rosa', createdAt: ago(5 * DAY),
+        positions: 1, experience: 'any', payType: 'flat', unionStatus: null },
+      { id: 'job-sound', title: 'Production sound mixer, 2 days', kind: 'gig', department: 'Sound', rate: '$450/day with kit', dates: 'Dec 12 and 13', location: 'Newark, NJ', remote: false, description: 'Dialogue-heavy short, mostly interiors. Bring a bag rig and two wireless lavs; we have a boom op.', applyBy: new Date(Date.now() + 6 * DAY).toISOString().slice(0, 10), status: 'open', postedById: 'm-amara', createdAt: ago(1 * DAY),
+        positions: 1, experience: 'senior', payType: 'day', unionStatus: 'either' },
+      { id: 'job-pa', title: 'Set PAs for a weekend shoot', kind: 'crew_call', department: 'Production', rate: '$200/day', dates: 'Dec 19 and 20', location: 'Jersey City, NJ', remote: false, description: 'Lockups, runs and a lot of coffee. A great first set if you’re starting out. Must be 18 or older.', applyBy: new Date(Date.now() + 15 * DAY).toISOString().slice(0, 10), status: 'open', postedById: 'm-dev', createdAt: ago(3 * DAY),
+        positions: 4, experience: 'entry', payType: 'day', unionStatus: 'non_union' },
+      { id: 'job-colorist', title: 'Colorist for a festival short', kind: 'gig', department: 'Post-production', rate: '$1,200 flat', dates: 'Any week in January', location: '', remote: true, description: '14-minute drama shot on an FX6. We want a warm, filmic grade and a DCP-ready export. Resolve project and LUT from the DP supplied.', applyBy: null, status: 'open', postedById: 'm-joseph', createdAt: ago(7 * DAY),
+        positions: 1, experience: 'mid', payType: 'flat', unionStatus: null },
     ],
     applications: [],
+    savedListings: [],
     films: [
       { id: 'film-late-shift', kind: 'screening', ownerId: 'm-amara', title: 'Late Shift', logline: 'A diner waitress has one night to decide whether to leave town.', videoUrl: REEL, runtimeMinutes: 11, credits: 'Written and directed by Amara Lin', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(9 * DAY), listedAt: ago(8 * DAY) },
       { id: 'film-ferry', kind: 'screening', ownerId: 'm-dev', title: 'Last Ferry', logline: 'Two strangers miss the last ferry to Staten Island and talk until dawn.', videoUrl: REEL, runtimeMinutes: 14, credits: 'Directed by Dev Patel-Rios', feedbackWanted: '', audience: 'members', challengeId: challenge?.id ?? null, status: 'listed', reviewNote: null, createdAt: ago(6 * DAY), listedAt: ago(5 * DAY) },
@@ -215,7 +246,10 @@ function load(): State {
       const films = saved.films ? [...saved.films, ...fresh.films.filter((f) => !saved.films!.some((x) => x.id === f.id))] : fresh.films;
       // Sample notes added later (part 2) join the sample film's saved notes.
       const notes = saved.notes ? [...saved.notes, ...fresh.notes.filter((n) => n.id.startsWith('note-s') && !saved.notes!.some((x) => x.id === n.id))] : fresh.notes;
-      return { ...fresh, ...saved, films, notes, views: saved.views ?? fresh.views };
+      // Sample calls and jobs added or filled in later (Casting Calls and Job Board modules) show for earlier browsers too.
+      const calls = saved.calls ? [...saved.calls.map((c) => ({ ...fresh.calls.find((x) => x.id === c.id && !c.roles), ...c })), ...fresh.calls.filter((c) => !saved.calls!.some((x) => x.id === c.id))] : fresh.calls;
+      const jobs = saved.jobs ? [...saved.jobs.map((j) => ({ ...fresh.jobs.find((x) => x.id === j.id && j.positions === undefined), ...j })), ...fresh.jobs.filter((j) => !saved.jobs!.some((x) => x.id === j.id))] : fresh.jobs;
+      return { ...fresh, ...saved, films, notes, calls, jobs, views: saved.views ?? fresh.views, savedListings: saved.savedListings ?? [] };
     }
   } catch { /* fall through */ }
   return sample();
@@ -564,11 +598,17 @@ export function postingAccess(claimed: Viewer): PostingAccess {
 export function castingProblems(c: NewCastingCall): string[] {
   const e: string[] = [];
   if (c.title.trim().length < 3 || c.title.trim().length > 100) e.push('Give it a title of 3 to 100 characters.');
-  if (c.roleName.trim().length < 2 || c.roleName.trim().length > 80) e.push('Name the role (2 to 80 characters).');
+  // A call with a list of roles is checked role by role; an older one names its single role.
+  if (c.roles) e.push(...castingRoleProblems(c.roles));
+  else if (c.roleName.trim().length < 2 || c.roleName.trim().length > 80) e.push('Name the role (2 to 80 characters).');
   if (c.description.trim().length < 10) e.push('Describe it in 10 characters or more.');
   if (c.description.trim().length > 3000) e.push('The description is too long.');
   if (c.paid && c.pay.trim().length < 2) e.push('Say what a paid role pays.');
   if (c.location.length > 100) e.push('Keep the location to 100 characters.');
+  if (c.unionStatus != null && !isUnion(c.unionStatus)) e.push('Choose the union status.');
+  if (c.productionType != null && !isProduction(c.productionType)) e.push('Choose the kind of production.');
+  if (c.audition != null && !isAudition(c.audition)) e.push('Choose how auditions work.');
+  if ((c.auditionNotes ?? '').length > CASTING_ROLE_LIMITS.auditionNotes) e.push(`Keep the audition notes to ${CASTING_ROLE_LIMITS.auditionNotes} characters.`);
   return e;
 }
 
@@ -581,12 +621,17 @@ export function jobProblems(j: NewJob): string[] {
   if (j.rate.trim().length < 2 || j.rate.trim().length > 120) e.push('Every job on the board says what it pays.');
   else if (/^(unpaid|none|free|0|\$0|deferred|credit|copy)$/i.test(j.rate.trim())) e.push('The Job board is for paid work. Post unpaid roles as a project instead.');
   if (j.location.length > 100) e.push('Keep the location to 100 characters.');
+  if (j.positions !== undefined && (!Number.isInteger(j.positions) || j.positions < 1 || j.positions > 50)) e.push('Hire for 1 to 50 people in one post.');
+  if (j.experience != null && !isExperience(j.experience)) e.push('Choose the experience level.');
+  if (j.payType != null && !isPayType(j.payType)) e.push('Choose how it pays.');
+  if (j.unionStatus != null && !isUnion(j.unionStatus)) e.push('Choose the union status.');
   return e;
 }
 
-const callView = (c: StoredCall): CastingCall => { const { postedById, ...rest } = c; return { ...rest, postedBy: cardOf(postedById) }; };
-const jobView = (j: StoredJob): Job => { const { postedById, ...rest } = j; return { ...rest, postedBy: cardOf(postedById) }; };
+const callView = (c: StoredCall): CastingCall => { const { postedById, ...rest } = c; return { ...rest, roles: callRoles(c), postedBy: cardOf(postedById) }; };
+const jobView = (j: StoredJob): Job => { const { postedById, ...rest } = j; return { positions: 1, ...rest, postedBy: cardOf(postedById) }; };
 const seeCalls = (v: Viewer) => Boolean(v.member) && access(v, 'projects') !== 'locked';
+const seeJobs = (v: Viewer) => Boolean(v.member) && access(v, 'jobs') !== 'locked';
 
 export function listCastingCalls(claimed: Viewer, opts: { projectId?: string; includeClosed?: boolean } = {}): Promise<CastingCall[]> {
   const v = trusted(claimed);
@@ -602,13 +647,27 @@ export function getCastingCall(claimed: Viewer, id: string): Promise<CastingCall
   return delay(c && seeCalls(v) && active(c.postedById) ? callView(c) : null);
 }
 
+function callFields(input: NewCastingCall) {
+  const roles = input.roles ? cleanRoles(input.roles) : undefined;
+  return {
+    title: input.title.trim(), roleName: roles?.[0]?.name ?? input.roleName.trim(), description: input.description.trim(), paid: input.paid,
+    pay: input.paid ? input.pay.trim().slice(0, 120) : '', shootDates: input.shootDates.trim().slice(0, 120), location: input.location.trim(), remote: input.remote,
+    applyBy: input.applyBy || null,
+    ...(roles ? { roles } : {}),
+    ...(input.unionStatus !== undefined ? { unionStatus: input.unionStatus } : {}),
+    ...(input.productionType !== undefined ? { productionType: input.productionType } : {}),
+    ...(input.audition !== undefined ? { audition: input.audition } : {}),
+    ...(input.auditionNotes !== undefined ? { auditionNotes: input.auditionNotes.trim() } : {}),
+  };
+}
+
 export function saveCastingCall(claimed: Viewer, id: string | null, input: NewCastingCall): Promise<WriteResult<string>> {
   const v = trusted(claimed);
   const me = v.member?.id;
   if (!me) return fail('Sign in first.');
   const e = castingProblems(input);
   if (e.length) return fail(...e);
-  const fields = { title: input.title.trim(), roleName: input.roleName.trim(), description: input.description.trim(), paid: input.paid, pay: input.pay.trim().slice(0, 120), shootDates: input.shootDates.trim().slice(0, 120), location: input.location.trim(), remote: input.remote, applyBy: input.applyBy || null };
+  const fields = callFields(input);
   if (!id) {
     if (!meets(v, 'filmmaker')) return fail('Posting casting calls starts at the Filmmaker tier.');
     if (input.projectId && !ownsProject(v, input.projectId)) return fail('You can only add casting calls to your own projects.');
@@ -618,6 +677,11 @@ export function saveCastingCall(claimed: Viewer, id: string | null, input: NewCa
   }
   const c = state.calls.find((x) => x.id === id);
   if (!c || (c.postedById !== me && !canModerate(v))) return fail('That casting call isn’t yours to edit.');
+  // A role someone already applied for can't be taken off the call, so their application keeps its role.
+  if (fields.roles) {
+    const kept = new Set(fields.roles.map((r) => r.id));
+    if (state.applications.some((a) => a.castingCallId === id && a.roleId && a.status !== 'withdrawn' && !kept.has(a.roleId))) return fail('Someone applied for a role you took off. Close that role in its notes instead.');
+  }
   const nextCall = { ...c, ...fields, status: input.status ?? c.status };
   set({ calls: state.calls.map((x) => (x.id === id ? nextCall : x)) });
   if (c.postedById !== me) logStaffEdit(me, `Edited the casting call ${c.title}`, c, nextCall);
@@ -626,14 +690,14 @@ export function saveCastingCall(claimed: Viewer, id: string | null, input: NewCa
 
 export function listJobs(claimed: Viewer, opts: { includeClosed?: boolean } = {}): Promise<Job[]> {
   const v = trusted(claimed);
-  if (!v.member || access(v, 'jobs') === 'locked') return delay([]);
+  if (!seeJobs(v)) return delay([]);
   return delay(state.jobs.filter((j) => (opts.includeClosed || j.status === 'open') && active(j.postedById)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(jobView));
 }
 
 export function getJob(claimed: Viewer, id: string): Promise<Job | null> {
   const v = trusted(claimed);
   const j = state.jobs.find((x) => x.id === id);
-  return delay(j && v.member && access(v, 'jobs') !== 'locked' && active(j.postedById) ? jobView(j) : null);
+  return delay(j && seeJobs(v) && active(j.postedById) ? jobView(j) : null);
 }
 
 export function saveJob(claimed: Viewer, id: string | null, input: NewJob): Promise<WriteResult<string>> {
@@ -642,7 +706,14 @@ export function saveJob(claimed: Viewer, id: string | null, input: NewJob): Prom
   if (!me) return fail('Sign in first.');
   const e = jobProblems(input);
   if (e.length) return fail(...e);
-  const fields = { title: input.title.trim(), kind: input.kind, department: input.department.trim().slice(0, 60), rate: input.rate.trim(), dates: input.dates.trim().slice(0, 120), location: input.location.trim(), remote: input.remote, description: input.description.trim(), applyBy: input.applyBy || null };
+  const fields = {
+    title: input.title.trim(), kind: input.kind, department: input.department.trim().slice(0, 60), rate: input.rate.trim(), dates: input.dates.trim().slice(0, 120),
+    location: input.location.trim(), remote: input.remote, description: input.description.trim(), applyBy: input.applyBy || null,
+    ...(input.positions !== undefined ? { positions: input.positions } : {}),
+    ...(input.experience !== undefined ? { experience: input.experience } : {}),
+    ...(input.payType !== undefined ? { payType: input.payType } : {}),
+    ...(input.unionStatus !== undefined ? { unionStatus: input.unionStatus } : {}),
+  };
   if (!id) {
     if (!meets(v, 'filmmaker')) return fail('Posting on the Job board starts at the Filmmaker tier.');
     const jid = newId('job');
@@ -655,6 +726,75 @@ export function saveJob(claimed: Viewer, id: string | null, input: NewJob): Prom
   set({ jobs: state.jobs.map((x) => (x.id === id ? nextJob : x)) });
   if (j.postedById !== me) logStaffEdit(me, `Edited the job ${j.title}`, j, nextJob);
   return ok(id);
+}
+
+/** Staff pick casting calls and jobs for the Spotlight (moderators and the Super Admin), audit-logged. */
+export function setListingFeatured(claimed: Viewer, target: ListingRef, featured: boolean): Promise<WriteResult<true>> {
+  const v = trusted(claimed);
+  if (!canModerate(v)) return fail('Only the team can choose the Spotlight.');
+  if ('castingCallId' in target) {
+    const c = state.calls.find((x) => x.id === target.castingCallId);
+    if (!c) return fail('That casting call isn’t here.');
+    set({ calls: state.calls.map((x) => (x.id === c.id ? { ...x, featured } : x)) });
+    adminStore.log({ actorId: v.member!.id, area: 'content', summary: `${featured ? 'Put' : 'Took'} the casting call ${c.title} ${featured ? 'in' : 'out of'} the Spotlight` });
+  } else {
+    const j = state.jobs.find((x) => x.id === target.jobId);
+    if (!j) return fail('That job isn’t here.');
+    set({ jobs: state.jobs.map((x) => (x.id === j.id ? { ...x, featured } : x)) });
+    adminStore.log({ actorId: v.member!.id, area: 'content', summary: `${featured ? 'Put' : 'Took'} the job ${j.title} ${featured ? 'in' : 'out of'} the Spotlight` });
+  }
+  return ok(true);
+}
+
+/** Your saved casting calls and jobs, as "casting:<id>" and "job:<id>". Private to you. */
+export function listSavedListings(claimed: Viewer): Promise<string[]> {
+  const me = trusted(claimed).member?.id;
+  return delay(me ? state.savedListings.filter((x) => x.memberId === me).map((x) => x.key) : []);
+}
+
+/** Save a casting call or job for later, or take it off your list. Answers whether it's saved now. */
+export function toggleSavedListing(claimed: Viewer, target: ListingRef): Promise<WriteResult<boolean>> {
+  const v = trusted(claimed);
+  const me = v.member?.id;
+  if (!me) return fail('Sign in to save listings.');
+  const key = listingKey(target);
+  const listed = 'castingCallId' in target ? state.calls.some((c) => c.id === target.castingCallId) : state.jobs.some((j) => j.id === target.jobId);
+  if (!listed) return fail('That listing isn’t here.');
+  const on = state.savedListings.some((x) => x.memberId === me && x.key === key);
+  set({ savedListings: on ? state.savedListings.filter((x) => !(x.memberId === me && x.key === key)) : [...state.savedListings, { memberId: me, key }] });
+  return ok(!on);
+}
+
+/** Everything you applied to, newest first, with what it was for. */
+export function listMyApplications(claimed: Viewer): Promise<MyApplication[]> {
+  const me = trusted(claimed).member?.id;
+  if (!me) return delay([]);
+  return delay(state.applications.filter((a) => a.applicantId === me).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).flatMap((a): MyApplication[] => {
+    if (a.castingCallId) {
+      const c = state.calls.find((x) => x.id === a.castingCallId);
+      if (!c) return [];
+      const role = callRoles(c).find((r) => r.id === a.roleId) ?? null;
+      return [{ id: a.id, kind: 'casting', listingId: c.id, title: c.title, roleName: role?.name ?? null, status: a.status, createdAt: a.createdAt }];
+    }
+    const j = state.jobs.find((x) => x.id === a.jobId);
+    return j ? [{ id: a.id, kind: 'job', listingId: j.id, title: j.title, roleName: null, status: a.status, createdAt: a.createdAt }] : [];
+  }));
+}
+
+/** Your own casting calls and jobs (open or not), and how many people applied to each, not counting withdrawn ones. */
+export function listMyPostings(claimed: Viewer): Promise<MyPostings> {
+  const me = trusted(claimed).member?.id;
+  if (!me) return delay({ calls: [], jobs: [], applicants: {} });
+  const applicants: Record<string, number> = {};
+  for (const a of state.applications) {
+    if (a.status === 'withdrawn') continue;
+    const key = a.castingCallId ?? a.jobId;
+    if (key) applicants[key] = (applicants[key] ?? 0) + 1;
+  }
+  const calls = state.calls.filter((c) => c.postedById === me).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(callView);
+  const jobs = state.jobs.filter((j) => j.postedById === me).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(jobView);
+  const mine = new Set([...calls.map((c) => c.id), ...jobs.map((j) => j.id)]);
+  return delay({ calls, jobs, applicants: Object.fromEntries(Object.entries(applicants).filter(([k]) => mine.has(k))) });
 }
 
 /** A moderator's or the Super Admin's edit to someone else's post goes in the Audit log (Joey, 2026-11-14). */
@@ -676,22 +816,33 @@ export function applicationProblems(target: 'casting' | 'job', message: string, 
   return e;
 }
 
-export function apply(claimed: Viewer, input: { castingCallId?: string; jobId?: string; message: string; link: string }): Promise<WriteResult<string>> {
+export function apply(claimed: Viewer, input: { castingCallId?: string; jobId?: string; message: string; link: string; roleId?: string | null }): Promise<WriteResult<string>> {
   const v = trusted(claimed);
   const me = v.member?.id;
   if (!me) return fail('Sign in to apply.');
   const target = input.castingCallId ? 'casting' : 'job';
   if (target === 'casting' && !meets(v, 'talent')) return fail('Applying to casting calls starts at the Talent tier.');
   if (target === 'job' && access(v, 'jobs') === 'locked') return fail('The Job board isn’t part of your membership.');
-  const listing = input.castingCallId ? state.calls.find((c) => c.id === input.castingCallId) : state.jobs.find((j) => j.id === input.jobId);
+  const call = input.castingCallId ? state.calls.find((c) => c.id === input.castingCallId) : undefined;
+  const listing = input.castingCallId ? call : state.jobs.find((j) => j.id === input.jobId);
   if (!listing) return fail('That listing isn’t here.');
   if (listing.postedById === me) return fail('That’s your own listing.');
-  if (listing.status !== 'open' || (listing.applyBy && listing.applyBy < now().slice(0, 10))) return fail('Applications are closed.');
+  if (isClosed(listing)) return fail('Applications are closed.');
+  // A call with more than one role asks which one; a single-role call takes its role.
+  let roleId: string | null = null;
+  if (call) {
+    const roles = callRoles(call);
+    if (input.roleId) {
+      if (!roles.some((r) => r.id === input.roleId)) return fail('Pick one of the roles in this call.');
+      roleId = input.roleId;
+    } else if (roles.length > 1) return fail('Pick the role you’re applying for.');
+    else roleId = roles[0]?.id ?? null;
+  }
   const e = applicationProblems(target, input.message, input.link);
   if (e.length) return fail(...e);
   if (state.applications.some((a) => a.applicantId === me && (a.castingCallId ?? null) === (input.castingCallId ?? null) && (a.jobId ?? null) === (input.jobId ?? null))) return fail('You already applied.');
   const id = newId('app');
-  set({ applications: [...state.applications, { id, castingCallId: input.castingCallId ?? null, jobId: input.jobId ?? null, applicantId: me, message: input.message.trim(), link: input.link.trim() || null, status: 'submitted', createdAt: now() }] });
+  set({ applications: [...state.applications, { id, castingCallId: input.castingCallId ?? null, jobId: input.jobId ?? null, applicantId: me, message: input.message.trim(), link: input.link.trim() || null, status: 'submitted', createdAt: now(), roleId }] });
   notify(listing.postedById, 'application', me, input.castingCallId ? `/casting/${input.castingCallId}` : `/jobs/${input.jobId}`);
   return ok(id);
 }

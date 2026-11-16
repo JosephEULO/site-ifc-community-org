@@ -11,7 +11,8 @@ import { pictureSrc } from '../api/supabaseApi';
 import { GUIDE_PROFILE_ID } from '../guide/types';
 import type * as Mock from './mockCollab';
 import { applicationProblems, castingProblems, cleanInsightConfig, customCategoryKey, filmProblems, insightProblems, jobProblems } from './mockCollab';
-import type { Application, CastingCall, ChatReportItem, Conversation, Film, FilmFeedback, FilmVersion, InsightConfig, InsightNote, Job, JoinRequest, LoungeMessage, MemberCard, TeamMember } from './types';
+import { listingKey, type Application, type CastingCall, type CastingRole, type MyApplication, type ChatReportItem, type Conversation, type Film, type FilmFeedback, type FilmVersion, type InsightConfig, type InsightNote, type Job, type JoinRequest, type LoungeMessage, type MemberCard, type TeamMember } from './types';
+import { callRoles } from './opportunities';
 
 export { applicationProblems, castingProblems, cleanInsightConfig, customCategoryKey, filmProblems, insightProblems, jobProblems };
 
@@ -134,9 +135,17 @@ export const postingAccess: typeof Mock.postingAccess = (claimed) => {
   return { canPostCasting: m, canApplyCasting: m, canPostJob: m, canApplyJob: m, canShareRoughCut: m, canSubmitScreening: m };
 };
 
-interface CallRow { id: string; project_id: string | null; title: string; role_name: string; description: string; paid: boolean; pay: string; shoot_dates: string; location: string; remote: boolean; apply_by: string | null; status: CastingCall['status']; created_at: string; poster: CardRow | null }
-const CALL = `id, project_id, title, role_name, description, paid, pay, shoot_dates, location, remote, apply_by, status, created_at, poster:profiles!casting_calls_created_by_fkey(${CARD})`;
-const toCall = (r: CallRow): CastingCall => ({ id: r.id, projectId: r.project_id, title: r.title, roleName: r.role_name, description: r.description, paid: r.paid, pay: r.pay, shootDates: r.shoot_dates, location: r.location, remote: r.remote, applyBy: r.apply_by, status: r.status, postedBy: toCard(r.poster), createdAt: r.created_at });
+interface CallRow {
+  id: string; project_id: string | null; title: string; role_name: string; description: string; paid: boolean; pay: string; shoot_dates: string; location: string; remote: boolean;
+  apply_by: string | null; status: CastingCall['status']; created_at: string; poster: CardRow | null;
+  // Casting Calls module (SQL file 20).
+  roles: CastingRole[] | null; union_status: CastingCall['unionStatus']; production_type: CastingCall['productionType']; audition: CastingCall['audition']; audition_notes: string | null; featured_at: string | null;
+}
+const CALL = `id, project_id, title, role_name, description, paid, pay, shoot_dates, location, remote, apply_by, status, created_at, roles, union_status, production_type, audition, audition_notes, featured_at, poster:profiles!casting_calls_created_by_fkey(${CARD})`;
+const toCall = (r: CallRow): CastingCall => {
+  const base = { id: r.id, projectId: r.project_id, title: r.title, roleName: r.role_name, description: r.description, paid: r.paid, pay: r.pay, shootDates: r.shoot_dates, location: r.location, remote: r.remote, applyBy: r.apply_by, status: r.status, postedBy: toCard(r.poster), createdAt: r.created_at };
+  return { ...base, roles: callRoles({ roles: r.roles ?? [], roleName: r.role_name }), unionStatus: r.union_status, productionType: r.production_type, audition: r.audition, auditionNotes: r.audition_notes ?? '', featured: Boolean(r.featured_at) };
+};
 
 export const listCastingCalls: typeof Mock.listCastingCalls = async (_claimed, opts = {}) => {
   let q = db().from('casting_calls').select(CALL).order('created_at', { ascending: false }).limit(100);
@@ -178,14 +187,64 @@ export const saveJob: typeof Mock.saveJob = async (_claimed, id, input) => {
 export const apply: typeof Mock.apply = async (_claimed, input) => {
   const errors = applicationProblems(input.castingCallId ? 'casting' : 'job', input.message, input.link);
   if (errors.length) return { ok: false, errors };
-  return rpc<string>('apply', { call: input.castingCallId ?? null, job: input.jobId ?? null, message: input.message, link: input.link || null });
+  return rpc<string>('apply', { call: input.castingCallId ?? null, job: input.jobId ?? null, message: input.message, link: input.link || null, role: input.roleId ?? null });
 };
 export const listApplications: typeof Mock.listApplications = async (_claimed, target) => {
-  let q = db().from('applications').select(`id, casting_call_id, job_id, message, link, status, created_at, applicant:profiles!applications_applicant_id_fkey(${CARD})`).order('created_at');
+  let q = db().from('applications').select(`id, casting_call_id, job_id, message, link, status, created_at, role_key, applicant:profiles!applications_applicant_id_fkey(${CARD})`).order('created_at');
   q = target.castingCallId ? q.eq('casting_call_id', target.castingCallId) : q.eq('job_id', target.jobId!);
   const { data } = await q;
-  return ((data ?? []) as unknown as { id: string; casting_call_id: string | null; job_id: string | null; message: string; link: string | null; status: Application['status']; created_at: string; applicant: CardRow }[])
-    .map((a) => ({ id: a.id, castingCallId: a.casting_call_id, jobId: a.job_id, applicant: toCard(a.applicant)!, message: a.message, link: a.link, status: a.status, createdAt: a.created_at }));
+  return ((data ?? []) as unknown as { id: string; casting_call_id: string | null; job_id: string | null; message: string; link: string | null; status: Application['status']; created_at: string; role_key: string | null; applicant: CardRow }[])
+    .map((a) => ({ id: a.id, castingCallId: a.casting_call_id, jobId: a.job_id, applicant: toCard(a.applicant)!, message: a.message, link: a.link, status: a.status, createdAt: a.created_at, roleId: a.role_key }));
+};
+
+/** Staff pick listings for the Spotlight; the database checks who may (moderators and the Super Admin) and logs it. */
+export const setListingFeatured: typeof Mock.setListingFeatured = async (_claimed, target, featured) =>
+  done(await rpc('set_listing_featured', { call: 'castingCallId' in target ? target.castingCallId : null, job: 'jobId' in target ? target.jobId : null, featured }));
+
+export const listSavedListings: typeof Mock.listSavedListings = async (claimed) => {
+  if (!uid(claimed)) return [];
+  const { data } = await db().from('saved_listings').select('casting_call_id, job_id');
+  return ((data ?? []) as { casting_call_id: string | null; job_id: string | null }[]).map((r) => (r.casting_call_id ? listingKey({ castingCallId: r.casting_call_id }) : listingKey({ jobId: r.job_id! })));
+};
+export const toggleSavedListing: typeof Mock.toggleSavedListing = async (_claimed, target) =>
+  rpc<boolean>('toggle_saved_listing', { call: 'castingCallId' in target ? target.castingCallId : null, job: 'jobId' in target ? target.jobId : null });
+
+export const listMyApplications: typeof Mock.listMyApplications = async (claimed) => {
+  const me = uid(claimed);
+  if (!me) return [];
+  const { data } = await db().from('applications').select('id, status, created_at, role_key, call:casting_calls(id, title, role_name, roles), job:jobs(id, title)')
+    .eq('applicant_id', me).order('created_at', { ascending: false }).limit(200);
+  type Row = { id: string; status: Application['status']; created_at: string; role_key: string | null; call: { id: string; title: string; role_name: string; roles: CastingRole[] | null } | null; job: { id: string; title: string } | null };
+  return ((data ?? []) as unknown as Row[]).flatMap((a): MyApplication[] => {
+    if (a.call) {
+      const role = callRoles({ roles: a.call.roles ?? [], roleName: a.call.role_name }).find((r) => r.id === a.role_key) ?? null;
+      return [{ id: a.id, kind: 'casting', listingId: a.call.id, title: a.call.title, roleName: role?.name ?? null, status: a.status, createdAt: a.created_at }];
+    }
+    return a.job ? [{ id: a.id, kind: 'job', listingId: a.job.id, title: a.job.title, roleName: null, status: a.status, createdAt: a.created_at }] : [];
+  });
+};
+
+export const listMyPostings: typeof Mock.listMyPostings = async (claimed) => {
+  const me = uid(claimed);
+  if (!me) return { calls: [], jobs: [], applicants: {} };
+  const [calls, jobs] = await Promise.all([
+    db().from('casting_calls').select(CALL).eq('created_by', me).order('created_at', { ascending: false }).limit(100),
+    db().from('jobs').select(JOB).eq('created_by', me).order('created_at', { ascending: false }).limit(100),
+  ]);
+  const callRows = ((calls.data ?? []) as unknown as CallRow[]).map(toCall);
+  const jobRows = ((jobs.data ?? []) as unknown as JobRow[]).map(toJob);
+  const applicants: Record<string, number> = {};
+  const ids = { calls: callRows.map((c) => c.id), jobs: jobRows.map((j) => j.id) };
+  if (ids.calls.length || ids.jobs.length) {
+    // Row-level security lets a poster read the applications to their own listings.
+    const filters = [ids.calls.length ? `casting_call_id.in.(${ids.calls.join(',')})` : '', ids.jobs.length ? `job_id.in.(${ids.jobs.join(',')})` : ''].filter(Boolean).join(',');
+    const { data } = await db().from('applications').select('casting_call_id, job_id').neq('status', 'withdrawn').or(filters);
+    for (const a of (data ?? []) as { casting_call_id: string | null; job_id: string | null }[]) {
+      const key = a.casting_call_id ?? a.job_id;
+      if (key) applicants[key] = (applicants[key] ?? 0) + 1;
+    }
+  }
+  return { calls: callRows, jobs: jobRows, applicants };
 };
 export const setApplicationStatus: typeof Mock.setApplicationStatus = async (_claimed, applicationId, status) => done(await rpc('set_application_status', { application: applicationId, status }));
 
