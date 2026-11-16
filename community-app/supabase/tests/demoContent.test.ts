@@ -133,7 +133,7 @@ describe('demo content', () => {
     expect(await db.fails('select public.remove_demo_content()')).toMatch(/Only the Super Admin/);
     await db.as(boss.id);
     const gone = (await db.one<{ r: Record<string, number> }>('select public.remove_demo_content() r')).r;
-    expect(gone).toEqual({ people: 29, projects: 9, spaces: 12, events: 7, castingCalls: 2, challenges: 0 });
+    expect(gone).toMatchObject({ people: 29, projects: 9, spaces: 12, events: 7, castingCalls: 2, challenges: 0 });
     await db.asOwner();
     for (const t of ['profiles', 'spaces', 'projects', 'events', 'casting_calls']) {
       expect(await db.rows(`select id from public.${t} where is_demo`)).toHaveLength(0);
@@ -143,5 +143,28 @@ describe('demo content', () => {
     await db.as(mia.id);
     const convs = await db.rows<{ member: { id: string } }>('select member from public.my_conversations()');
     expect(convs.map((c) => c.member.id)).toEqual([otto.id]);
+  }));
+
+  it('keeps real members\' posts, resources and casting calls that sit inside demo items (code check H2)', () => withDb(async (db) => {
+    await seed(db);
+    await demo(db, true);
+    const mia = await person(db, 'Mia Member');
+    const boss = await person(db, 'Sue Admin', { role: 'super_admin' });
+    await db.asOwner();
+    const space = await db.one<{ id: string }>('select id from public.spaces where is_demo order by slug limit 1');
+    const project = await db.one<{ id: string }>('select id from public.projects where is_demo order by title limit 1');
+    const event = await db.one<{ id: string }>('select id from public.events where is_demo order by title limit 1');
+    const post = await db.one<{ id: string }>("insert into public.posts (author_id, space_id, visibility, body) values ($1, $2, 'space', 'Real words in a demo Space') returning id", [mia.id, space.id]);
+    const call = await db.one<{ id: string }>("insert into public.casting_calls (created_by, project_id, title, role_name, description) values ($1, $2, 'A real call', 'Lead', 'A real casting call on a demo project.') returning id", [mia.id, project.id]);
+    await db.query("insert into public.event_rsvps (event_id, profile_id, status) values ($1, $2, 'going')", [event.id, mia.id]);
+    await db.as(boss.id);
+    const r = (await db.one<{ r: Record<string, number> }>('select public.remove_demo_content() r')).r;
+    expect(r).toMatchObject({ keptPosts: 1, removedRsvps: 1 });
+    await db.asOwner();
+    expect(await db.one('select space_id, visibility::text from public.posts where id = $1', [post.id])).toEqual({ space_id: null, visibility: 'members' });
+    expect(r.keptCastingCalls).toBe(1);
+    expect(await db.one('select project_id from public.casting_calls where id = $1', [call.id])).toEqual({ project_id: null });
+    const log = await db.one<{ detail: string }>("select detail from public.audit_log where summary = 'Removed demo content' order by at desc limit 1");
+    expect(log.detail).toMatch(/Kept real members' 1 posts, 0 resources, 1 casting calls/);
   }));
 });

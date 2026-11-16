@@ -15,7 +15,7 @@ import { rankedRoleLabels } from '@/core/taxonomy';
 import { AVAILABILITY_LABELS, type Member } from '@/core/types';
 import { Icon, inputClass } from '@/design-system';
 import { useOnline } from '@/features/community/OnlinePresence';
-import { compactCount, MemberPhoto, MiniIcon, plainText } from '../discover/bits';
+import { MemberPhoto, MiniIcon, plainText } from '../discover/bits';
 import { outlineButton, SectionTitle, smallOutline, StudioCard } from '../kit';
 
 type IconName = Parameters<typeof Icon>[0]['name'];
@@ -36,10 +36,10 @@ export function VerifiedCheck({ className = 'size-4' }: { className?: string }) 
 
 const STATS: { key: keyof CommunityStats; label: string; icon: IconName }[] = [
   { key: 'members', label: 'Members', icon: 'members' },
-  { key: 'states', label: 'States', icon: 'events' },
+  { key: 'states', label: 'States', icon: 'pin' },
   { key: 'countries', label: 'Countries', icon: 'globe' },
-  { key: 'projects', label: 'Projects', icon: 'projects' },
-  { key: 'events', label: 'Events', icon: 'events' },
+  { key: 'projects', label: 'Projects', icon: 'clapper' },
+  { key: 'events', label: 'Events', icon: 'calendar' },
 ];
 
 /**
@@ -55,16 +55,19 @@ export function StatsRow({ stats }: { stats: CommunityStats }) {
   if (!shown.length) return null;
   return (
     <StudioCard as="div" className="flex flex-col gap-3 px-4 py-4 sm:px-6">
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
+      {/* Joey's mockup (Nov 16): bold Inter numbers above the label (Cormorant's old-style figures made 31 read "3I"),
+          even columns with thin dividers. Real counts, with thousands separators. */}
+      <dl className="grid grid-cols-2 gap-y-4 sm:flex sm:items-stretch">
         {shown.map((s) => {
           const n = stats[s.key] as number;
           const hidden = n < min;
           return (
-            <div key={s.key} className="flex items-center gap-3">
-              <Icon name={s.icon} className="size-8 shrink-0 text-tungsten [stroke-width:1.4]" />
-              <div className="min-w-0">
-                <dd className="font-display text-2xl leading-none">{compactCount(n)}</dd>
-                <dt className="text-sm text-text/85">{s.label}{admin && hidden && <span className="block text-xs text-text/85">Hidden from members</span>}</dt>
+            <div key={s.key} title={admin && hidden ? 'Hidden from members' : undefined}
+              className={clsx('flex min-w-0 items-center gap-2.5 px-2 sm:flex-1 sm:justify-center sm:border-l sm:border-line sm:first:border-l-0', admin && hidden && 'opacity-55')}>
+              <Icon name={s.icon} className="size-7 shrink-0 text-tungsten [stroke-width:1.4]" />
+              <div className="flex min-w-0 flex-col">
+                <dt className="order-2 text-sm text-text/85">{s.label}{admin && hidden && <span className="sr-only"> (hidden from members)</span>}</dt>
+                <dd className="order-1 text-[1.35rem] font-bold leading-tight tabular-nums">{n.toLocaleString('en-US')}</dd>
               </div>
             </div>
           );
@@ -72,7 +75,7 @@ export function StatsRow({ stats }: { stats: CommunityStats }) {
       </dl>
       {admin && (editing ? <StatsMinForm current={min} onDone={() => setEditing(false)} /> : (
         <button type="button" onClick={() => setEditing(true)} className="self-start text-xs font-medium text-tungsten hover:underline">
-          Counts under {min} are hidden from members · Change
+          {min > 1 ? `Counts under ${min.toLocaleString('en-US')} are hidden from members${shown.some((s) => (stats[s.key] as number) < min) ? ' (dimmed here)' : ''}` : 'Every count is shown to members'} · Change
         </button>
       ))}
     </StudioCard>
