@@ -332,7 +332,9 @@ export const listApplications: typeof Mock.listApplications = async (claimed, st
   if (status) query = query.eq('status', status);
   const { data, error } = await query.order('updated_at', { ascending: false }).returns<ApplicationRow[]>();
   if (error) return null;
-  return (data ?? []).filter((r) => r.applicant).map((r) => ({ application: toApplication(r), member: toMember(r.applicant!) }));
+  const rows = (data ?? []).filter((r) => r.applicant);
+  const located = new Map((await withLocations(rows.map((r) => r.applicant!))).map((p) => [p.id, p]));
+  return rows.map((r) => ({ application: toApplication(r), member: toMember(located.get(r.applicant!.id) ?? r.applicant!) }));
 };
 
 export const getDecisionLog: typeof Mock.getDecisionLog = async (claimed) => {
@@ -372,7 +374,30 @@ export const setModerator: typeof Mock.setModerator = async (_claimed, memberId,
 
 // Milestone 2: accounts and onboarding ------------------------------------------------------------
 
-const PROFILE_SELECT = '*, profile_roles(*)';
+/** Every profiles column but location, which file 46 locks: each person's location comes from withLocations(). */
+export const PROFILE_COLUMNS = 'id, handle, display_name, pronouns, bio, avatar, banner, platform_role, tier, open_to_collaborate, '
+  + 'handle_changed_at, created_at, onboarding_done, onboarding_skipped, onboarding_finished_at, deleted_at, show_avatar, is_ai, '
+  + 'trashed_at, trashed_by, ai_tag, links, portfolio, layout, skills, availability, is_demo';
+export const PROFILE_SELECT = `${PROFILE_COLUMNS}, profile_roles(*)`;
+
+/**
+ * Puts each person's location on rows read straight from profiles: shown where they allow it, to themselves and to
+ * moderators (profile_locations). Until file 46 has been run that function doesn't exist, so the column is read as before.
+ */
+export async function withLocations<T extends { id: string; location?: string | null }>(rows: T[]): Promise<(T & { location: string })[]> {
+  const ids = [...new Set(rows.map((r) => r.id))];
+  const read = async (): Promise<unknown> => {
+    if (!ids.length) return [];
+    const viaRule = await supabase().rpc('profile_locations', { ids });
+    if (!viaRule.error) return viaRule.data;
+    const direct = await supabase().from('profiles').select('id, location').in('id', ids);
+    return direct.error ? null : direct.data;
+  };
+  let found: unknown = null;
+  try { found = await read(); } catch { /* keep whatever the rows carry */ }
+  const at = new Map(Array.isArray(found) ? (found as { id: string; location: string | null }[]).map((r) => [r.id, r.location ?? '']) : []);
+  return rows.map((r) => ({ ...r, location: at.get(r.id) ?? r.location ?? '' }));
+}
 
 /**
  * Admin > Members: everyone in the database, A to Z, including people added by staff who haven't signed in yet
@@ -383,12 +408,12 @@ export const listAllMembers: typeof Mock.listAllMembers = async (claimed) => {
   if (claimed.member?.platformRole !== 'super_admin') return null;
   const { data, error } = await supabase().from('profiles').select(PROFILE_SELECT).order('display_name', { ascending: true });
   if (error) throw new Error(friendly(error));
-  return ((data ?? []) as ProfileRow[]).map(toMember).sort((a, b) => a.displayName.localeCompare(b.displayName));
+  return (await withLocations((data ?? []) as unknown as ProfileRow[])).map(toMember).sort((a, b) => a.displayName.localeCompare(b.displayName));
 };
 
 async function loadMember(id: string): Promise<WriteResult<Member>> {
   const { data, error } = await supabase().from('profiles').select(PROFILE_SELECT).eq('id', id).single<ProfileRow>();
-  return error || !data ? fail(error) : { ok: true, value: toMember(data) };
+  return error || !data ? fail(error) : { ok: true, value: toMember((await withLocations([data]))[0]!) };
 }
 
 /**
@@ -664,10 +689,11 @@ export const getSessionViewer: typeof Mock.getSessionViewer = async () => {
     supabase().from('space_moderators').select('space_id').eq('profile_id', uid).returns<{ space_id: string }[]>(),
   ]);
   if (!profile.data || profile.data.deleted_at) return visitor;
+  const [me] = await withLocations([profile.data]);
   const rows = spaces.data ?? [];
   const inLab = rows.some((r) => r.space?.kind === 'lab');
   return {
-    member: toMember(profile.data), spaceIds: rows.map((r) => r.space_id), labApplication: inLab ? 'approved' : application.data?.status ?? 'not_applied',
+    member: toMember(me!), spaceIds: rows.map((r) => r.space_id), labApplication: inLab ? 'approved' : application.data?.status ?? 'not_applied',
     moderatedSpaceIds: (moderated.data ?? []).map((r) => r.space_id),
   };
 };

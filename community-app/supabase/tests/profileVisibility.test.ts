@@ -106,7 +106,8 @@ describe('profile visibility for members', () => {
     const luis = await person(db, 'Luis Ferreira');
     await fillProfile(db, maya);
     await db.as(luis.id);
-    expect(await db.one('select bio, location from public.profiles where id = $1', [maya.id])).toEqual({ bio: 'Cinematographer.', location: 'Newark, NJ' });
+    expect(await db.one('select bio from public.profiles where id = $1', [maya.id])).toEqual({ bio: 'Cinematographer.' });
+    expect(await db.one('select location from public.profile_locations($1)', [[maya.id]])).toEqual({ location: 'Newark, NJ' });
     const seen = await page(db, maya.handle);
     expect(seen).toMatchObject({ full: true, membersOnly: true, profile: { bio: 'Cinematographer.', pronouns: 'she/her' } });
   }));

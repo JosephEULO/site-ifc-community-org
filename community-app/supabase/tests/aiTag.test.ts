@@ -26,7 +26,7 @@ describe('guide AI tag switch', () => {
     const { id: pid, handle } = await profile();
     // The card members see says it is still an AI account, with the tag off.
     await db.as(maya.id);
-    const card = (await db.one<{ c: { is_ai: boolean; ai_tag: boolean } }>('select private.member_card(p) c from public.profiles p where p.id = $1', [pid])).c;
+    const card = (await db.one<{ c: { is_ai: boolean; ai_tag: boolean } }>('select private.member_card(p) c from private.profile_row($1) p', [pid])).c;
     expect(card).toMatchObject({ is_ai: true, ai_tag: false });
     expect((await db.one<{ g: { aiTagOn: boolean } | null }>('select public.guide_profile($1) g', [handle])).g?.aiTagOn).toBe(false);
     await db.as(joey.id);
