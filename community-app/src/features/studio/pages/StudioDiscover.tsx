@@ -1,19 +1,21 @@
 import clsx from 'clsx';
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { isModuleOn } from '@/core/api';
+import { isModuleOn, spaceMemberCount } from '@/core/api';
+import { getRoleGroupCounts } from '@/core/directory';
 import { DEFAULT_DISCOVERY, type DiscoverySectionId } from '@/core/community';
 import { useViewer } from '@/core/auth/useViewer';
 import { isSuperAdmin } from '@/core/permissions';
 import { groupPath, MEMBER_GROUPS, type MemberGroupId } from '@/core/taxonomy/groups';
 import { EmptyState, Icon, Skeleton } from '@/design-system';
-import { goldButton, outlineButton, PhotoHeader } from '../kit';
-import type { StudioPhotoId } from '../photos';
+import { goldButton, outlineButton, PhotoHeader, photoOr } from '../kit';
+import { poolPhoto, STUDIO_PHOTOS, type StudioPhotoId } from '../photos';
 import { ActiveSpaces, CastingCalls, FeaturedFilmmaker, FeaturedProjects, LearningOpportunities, UpcomingEvents } from '../discover/DiscoverSections';
 import { DiscoverSectionsEditor, GettingStarted, TopPosts } from '../discover/DiscoverExtras';
 import { ActiveProjects, BrowseByCategory, EventsSoon, FeaturedNow, PeopleToConnect, type CategoryTile, type FeaturedItem } from '../discover/DiscoverV2';
 import { useDiscoverData, type DiscoverData, type LearningItem } from '../discover/useDiscoverData';
-import { stageText } from '../terms';
+import { kindText, stageText } from '../terms';
 import { fmtDate, t as tr, useT } from '@/core/i18n';
 
 type Tab = 'all' | 'people' | 'projects' | 'spaces' | 'events' | 'opportunities' | 'resources';
@@ -30,14 +32,21 @@ const TABS: { id: Tab; icon: IconName }[] = [
 ];
 
 const GROUP_ICONS: Record<MemberGroupId, IconName> = { actors: 'masks', 'above-the-line': 'chair', 'below-the-line': 'gear' };
-/** An icon for each part of a people group, as in the mockup's Includes row. */
+/** An icon for each part of a people group; Hosts has its own, no longer Voice's mic (Joey, Nov 16). */
 const PART_ICONS: Record<string, IconName> = {
-  actors: 'masks', voice: 'mic', stunts: 'spark', background: 'users', movement: 'applause', hosts: 'mic',
+  actors: 'masks', voice: 'mic', stunts: 'spark', background: 'users', movement: 'applause', hosts: 'speaker',
   directors: 'film', producers: 'casting', writers: 'quote', creators: 'insight', 'executive-producers': 'spaces', development: 'members',
   camera: 'monitor', 'lighting-grip': 'sun', sound: 'mic', art: 'image', hmw: 'heart', post: 'roughcuts', production: 'list',
 };
 
 const shortDate = (iso: string) => fmtDate(iso, { month: 'short', day: 'numeric' });
+/** "Brooklyn, NY and online" as "Brooklyn"; "Online" stays. */
+const placeShort = (where: string) => where.split(/,| and /)[0]?.trim() ?? '';
+/** Every part of every people group, and each group as a whole, as role lists for role_group_counts (file 64). */
+const GROUP_ROLE_SETS: Record<string, string[]> = Object.fromEntries(MEMBER_GROUPS.flatMap((g) => [
+  [`group:${g.id}`, [...new Set(g.parts.flatMap((p) => p.roleIds))]],
+  ...g.parts.map((p) => [`${g.id}:${p.id}`, p.roleIds] as const),
+]));
 
 /** Featured Right Now: one of each kind in turn (project, event, Space, casting call), two rounds. */
 function featuredItems(d: DiscoverData, show: { events: boolean; spaces: boolean; calls: boolean }): FeaturedItem[] {
@@ -72,7 +81,7 @@ interface OtherTile extends CategoryTile { on: boolean }
  * rename or hide sections ("Change sections"), and a hidden section's items leave Featured Right Now too.
  */
 export function StudioDiscover() {
-  const { viewer } = useViewer();
+  const { viewer, account } = useViewer();
   const d = useDiscoverData();
   const [tab, setTab] = useState<Tab>('all');
   const [editing, setEditing] = useState(false);
@@ -99,42 +108,76 @@ export function StudioDiscover() {
   };
   const signedIn = Boolean(viewer.member);
 
-  // Browse by Category: the three people groups open the member directory; the rest list a few real items.
+  // Browse by Category (Joey, Nov 16, the redesigned panels): the three people groups list their parts with how many
+  // people are in each; the rest list real items with their count. Everything here is real data.
+  const { data: groupCounts } = useQuery({
+    queryKey: ['role-group-counts', account.id], queryFn: () => getRoleGroupCounts(viewer, GROUP_ROLE_SETS),
+    enabled: signedIn && isModuleOn('members'), staleTime: 60_000,
+  });
+  const members = (n: number | undefined) => (n == null ? undefined : t('Page.panel.members', { count: n }));
   const groupTiles: CategoryTile[] = isModuleOn('members') ? MEMBER_GROUPS.map((g) => ({
     id: g.id, label: t(`studio:Nav.${g.id}`, { defaultValue: g.label }), tagline: t(`Page.groups.${g.id}.tagline`, { defaultValue: g.tagline }), icon: GROUP_ICONS[g.id],
     description: t(`Page.groups.${g.id}.description`, { defaultValue: g.description }), photoId: `category-${g.id}` as StudioPhotoId,
     to: groupPath(g.id), browseLabel: t('Page.browseGroup', { group: t(`studio:Nav.${g.id}`, { defaultValue: g.label }) }),
-    includes: g.parts.map((p) => ({
-      label: t(`studioMembers:parts.${g.id}.${p.id}`, { defaultValue: p.label }), note: p.note && t(`Page.notes.${p.id}`, { defaultValue: p.note }),
-      to: groupPath(g.id, p.id), icon: PART_ICONS[p.id],
+    heading: t(`Page.panel.heading.${g.id}`),
+    count: g.id === 'actors' ? members(groupCounts?.[`group:${g.id}`])
+      : t(g.id === 'above-the-line' ? 'Page.panel.roles' : 'Page.panel.departments', { count: g.parts.length }),
+    total: g.parts.length,
+    items: g.parts.map((p) => ({
+      key: p.id, label: t(`studioMembers:parts.${g.id}.${p.id}`, { defaultValue: p.label }), to: groupPath(g.id, p.id),
+      lead: { kind: 'icon' as const, icon: PART_ICONS[p.id] ?? GROUP_ICONS[g.id] },
+      sub: [p.note && t(`Page.notes.${p.id}`, { defaultValue: p.note }), members(groupCounts?.[`${g.id}:${p.id}`])].filter(Boolean).join(' · ') || undefined,
     })),
   })) : [];
   const openCalls = callsS.hidden ? [] : d.allCalls.filter((c) => c.status === 'open');
+  const projectOf = (id: string | null) => (id ? d.allProjects.find((p) => p.id === id) : undefined);
+  const pay = (paid: boolean, text?: string) => ({ text: text || t(paid ? 'Page.panel.paid' : 'Page.panel.unpaid'), paid });
   const otherTiles: OtherTile[] = [
     {
       id: 'spaces', label: t('Page.tiles.spaces.label'), tagline: t('Page.tiles.spaces.tagline'), icon: 'spaces', photoId: 'category-spaces', to: '/spaces', browseLabel: t('Page.tiles.spaces.browse'), on: true,
       description: t('Page.tiles.spaces.description'),
-      includes: d.moreSpaces.map((s) => ({ label: s.name, to: `/spaces/${s.slug}` })),
+      heading: t('Page.panel.heading.spaces'), count: t('Page.panel.spaces', { count: d.totals.spaces }), total: d.totals.spaces,
+      items: d.moreSpaces.map((sp) => ({
+        key: sp.id, label: sp.name, to: `/spaces/${sp.slug}`, sub: members(spaceMemberCount(sp)),
+        lead: { kind: 'cover' as const, photo: photoOr(sp.cover, STUDIO_PHOTOS[poolPhoto('space', sp.id)]) },
+      })),
     },
     {
       id: 'projects', label: t('Page.tiles.projects.label'), tagline: t('Page.tiles.projects.tagline'), icon: 'projects', photoId: 'category-projects', to: '/projects', browseLabel: t('Page.tiles.projects.browse'),
       on: isModuleOn('projects'), description: t('Page.tiles.projects.description'),
-      includes: d.moreProjects.map((p) => ({ label: p.title, to: `/${p.kind === 'Challenge' ? 'challenges' : 'projects'}/${p.id}` })),
+      heading: t('Page.panel.heading.projects'), count: t('Page.panel.projects', { count: d.totals.projects }), total: d.totals.projects,
+      items: d.moreProjects.map((p) => ({
+        key: p.id, label: p.title, to: `/${p.kind === 'Challenge' ? 'challenges' : 'projects'}/${p.id}`,
+        sub: [p.kind === 'Challenge' ? t('V2.challenge') : '', stageText(p.stage), p.lookingFor[0] ? t('Page.seekingOne', { role: p.lookingFor[0] }) : ''].filter(Boolean).join(' · ') || undefined,
+        lead: { kind: 'poster' as const, photo: photoOr(p.still, STUDIO_PHOTOS[poolPhoto('project', p.id)]) },
+      })),
     },
     {
       id: 'events', label: t('Page.tiles.events.label'), tagline: t('Page.tiles.events.tagline'), icon: 'events', photoId: 'category-events', to: '/events', browseLabel: t('Page.tiles.events.browse'),
       on: isModuleOn('events'), description: t('Page.tiles.events.description'),
-      includes: d.moreEvents.map((e) => ({ label: e.title, note: shortDate(e.startsAt), to: `/events/${e.id}` })),
+      heading: t('Page.panel.heading.events'), count: t('Page.panel.events', { count: d.totals.events }), total: d.totals.events,
+      items: d.moreEvents.map((e) => ({
+        key: e.id, label: e.title, to: `/events/${e.id}`, sub: [kindText(e.kind), placeShort(e.location)].filter(Boolean).join(' · ') || undefined,
+        lead: { kind: 'date' as const, iso: e.startsAt, eventId: e.id },
+      })),
     },
     {
       id: 'casting', label: t('Page.tiles.casting.label'), tagline: t('Page.tiles.casting.tagline'), icon: 'casting', photoId: 'category-casting', to: '/casting', browseLabel: t('Page.tiles.casting.browse'),
       on: isModuleOn('casting') && signedIn, description: t('Page.tiles.casting.description'),
-      includes: openCalls.slice(0, 6).map((c) => ({ label: c.roleName, note: c.title, to: `/casting/${c.id}` })),
+      heading: t('Page.panel.heading.casting'), count: t('Page.panel.open', { count: openCalls.length }), total: openCalls.length,
+      items: openCalls.slice(0, 6).map((c) => ({
+        key: c.id, label: c.roleName, to: `/casting/${c.id}`, sub: projectOf(c.projectId)?.title ?? c.title,
+        badge: pay(c.paid), lead: { kind: 'icon' as const, icon: 'masks' as const },
+      })),
     },
     {
       id: 'jobs', label: t('Page.tiles.jobs.label'), tagline: t('Page.tiles.jobs.tagline'), icon: 'jobs', photoId: 'category-jobs', to: '/jobs', browseLabel: t('Page.tiles.jobs.browse'),
       on: isModuleOn('jobs') && signedIn, description: t('Page.tiles.jobs.description'),
-      includes: d.jobs.map((j) => ({ label: j.title, to: `/jobs/${j.id}` })),
+      heading: t('Page.panel.heading.jobs'), count: t('Page.panel.open', { count: d.totals.jobs }), total: d.totals.jobs,
+      items: d.jobs.map((j) => ({
+        key: j.id, label: j.title, to: `/jobs/${j.id}`, sub: j.dates || undefined,
+        badge: pay(Boolean(j.rate), j.rate), lead: { kind: 'icon' as const, icon: 'jobs' as const },
+      })),
     },
   ];
   const tiles: CategoryTile[] = [...groupTiles, ...otherTiles.filter((x) => x.on)];

@@ -10,8 +10,8 @@ import { Link } from 'react-router';
 import type { NearbyMember } from '@/core/community';
 import { rankedRoleLabels } from '@/core/taxonomy';
 import type { CommunityEvent, Member, MockStill, ProjectPreview } from '@/core/types';
-import { Icon } from '@/design-system';
-import { DateChip, PhotoImg, photoOr, Pill, SectionTitle, smallOutline, StudioCard, StudioPhotoEdit, toneFor, useStudioPhoto, whenLabel } from '../kit';
+import { DateTile, Icon } from '@/design-system';
+import { DateChip, PhotoImg, photoOr, Pill, SectionTitle, smallOutline, StudioCard, StudioPhotoEdit, toneFor, useStudioPhoto, whenLabel, type StudioPhoto } from '../kit';
 import { poolPhoto, type StudioPhotoId } from '../photos';
 import { MemberPhoto, MiniIcon } from './bits';
 import { stageText } from '../terms';
@@ -93,7 +93,22 @@ export function FeaturedNow({ items, className }: { items: FeaturedItem[]; class
 
 // Browse by Category -------------------------------------------------------------------------------------------
 
-export interface CategoryInclude { label: string; note?: string; to: string; icon?: IconName }
+/** How an item's tile leads: an icon, the event's red date tile, a project's poster or a Space's cover. */
+export type CategoryLead =
+  | { kind: 'icon'; icon: IconName }
+  | { kind: 'date'; iso: string; eventId: string }
+  | { kind: 'poster'; photo: StudioPhoto }
+  | { kind: 'cover'; photo: StudioPhoto };
+export interface CategoryItem {
+  key: string;
+  label: string;
+  /** One short line under the label: the project, the length, "Workshop · Online", "42 members". */
+  sub?: string;
+  /** A pay badge (green when it's paid). */
+  badge?: { text: string; paid: boolean };
+  lead: CategoryLead;
+  to: string;
+}
 export interface CategoryTile {
   id: string;
   label: string;
@@ -103,46 +118,90 @@ export interface CategoryTile {
   photoId: StudioPhotoId;
   to: string;
   browseLabel: string;
-  includes: CategoryInclude[];
+  /** What the tiles are ("Open gigs", "Coming up", "Departments"), instead of a bare "Includes:". */
+  heading: string;
+  /** The count beside it ("23 open", "11 events"), or nothing while it's unknown. */
+  count?: string;
+  items: CategoryItem[];
+  /** How many there are in all, for "+N more" when it's more than the panel shows. */
+  total: number;
 }
 
+/** At most 6 tiles: 5 and a "+N more" tile when there are more than 6. */
+const PANEL_CAP = 6;
+
+function ItemLead({ lead }: { lead: CategoryLead }) {
+  switch (lead.kind) {
+    case 'date': return <DateTile iso={lead.iso} size="md" eventId={lead.eventId} />;
+    case 'poster': return <span className="relative block h-12 w-[34px] shrink-0 overflow-hidden rounded-[5px]"><PhotoImg photo={lead.photo} /></span>;
+    case 'cover': return <span className="relative block h-[38px] w-[46px] shrink-0 overflow-hidden rounded-md"><PhotoImg photo={lead.photo} /></span>;
+    default: return <span className="grid size-[38px] shrink-0 place-items-center rounded-[9px] bg-tungsten/15"><Icon name={lead.icon} className="size-5 text-tungsten" /></span>;
+  }
+}
+
+const tileClass = 'flex min-h-[66px] items-center gap-2.5 rounded-[10px] border border-line bg-surface-2 p-2.5 transition hover:border-tungsten focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tungsten motion-reduce:transition-none';
+
+/**
+ * The open category's panel (Joey, Nov 16, the before-and-after he approved): the photo, name, description and
+ * Browse pinned to the bottom on the left; on the right a specific heading with the count, and up to six bordered tiles
+ * of real content (an event's date tile, a project's poster, a Space's cover and members, a gig's pay and length, a
+ * role and its project, a department and how many people are in it), labels kept to two lines, and "+N more".
+ */
 function CategoryPanel({ tile, id, onClose }: { tile: CategoryTile; id: string; onClose: () => void }) {
   const photo = useStudioPhoto(tile.photoId);
   const close = useRef<HTMLButtonElement>(null);
+  const headingId = useId();
   const { t } = useT('studioDiscover');
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
+  const total = Math.max(tile.total, tile.items.length);
+  const over = total > PANEL_CAP;
+  const shown = over ? tile.items.slice(0, PANEL_CAP - 1) : tile.items.slice(0, PANEL_CAP);
   return (
-    <div id={id} role="region" aria-label={tile.label} className="relative grid gap-5 rounded-xl border-2 border-tungsten bg-surface p-4 pe-12 sm:p-5 sm:pe-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.6fr)]">
-      <div className="flex gap-4">
-        <div className="relative hidden h-28 w-40 shrink-0 overflow-hidden rounded-lg sm:block">
+    <div id={id} role="region" aria-label={tile.label} className="relative grid gap-5 rounded-xl border border-tungsten bg-surface p-4 pe-12 sm:p-5 sm:pe-14 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-6">
+      <div className="flex min-w-0 flex-col gap-2 border-b border-line pb-4 lg:border-b-0 lg:border-e lg:pb-0 lg:pe-6">
+        <div className="relative aspect-[2/1] w-full max-w-full overflow-hidden rounded-lg">
           <PhotoImg photo={photo} />
           <StudioPhotoEdit id={tile.photoId} label={t('V2.panelPhoto', { label: tile.label })} className="absolute start-1 top-1" />
         </div>
-        <div className="flex min-w-0 flex-col gap-2 sm:border-e sm:border-line sm:pe-5">
-          <h3 className="font-display text-3xl leading-tight">{tile.label}</h3>
-          <p className="text-sm leading-relaxed text-text/85">{tile.description}</p>
-          <Link to={tile.to} className="mt-auto inline-flex items-center gap-1 self-start text-sm font-medium text-tungsten hover:underline">
-            {tile.browseLabel} <Icon name="arrow" className="size-4" />
-          </Link>
-        </div>
+        <h3 className="mt-1 font-display text-2xl leading-tight">{tile.label}</h3>
+        <p className="text-sm leading-relaxed text-text/85">{tile.description}</p>
+        <Link to={tile.to} className="mt-auto inline-flex items-center gap-1 self-start pt-3 text-sm font-medium text-tungsten hover:underline">
+          {tile.browseLabel} <Icon name="arrow" className="size-4" />
+        </Link>
       </div>
-      {tile.includes.length > 0 && (
+      {shown.length > 0 && (
         <div className="flex min-w-0 flex-col gap-3">
-          <p className="text-sm font-semibold text-tungsten">{t('V2.includes')}</p>
-          <ul className="grid grid-cols-2 gap-x-3 gap-y-3 sm:grid-cols-3 xl:grid-cols-6">
-            {tile.includes.map((inc) => (
-              <li key={inc.label}>
-                <Link to={inc.to} className="group flex flex-col items-center gap-1.5 rounded-lg p-1 text-center hover:text-tungsten">
-                  <Icon name={inc.icon ?? tile.icon} className="size-7 text-text group-hover:text-tungsten" />
-                  <span className="text-sm font-medium leading-tight">{inc.label}</span>
-                  {inc.note && <span className="text-xs leading-tight text-text/85">({inc.note})</span>}
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <p id={headingId} className="text-sm font-semibold text-tungsten">{tile.heading}</p>
+            {tile.count && <span className="text-xs text-muted">{tile.count}</span>}
+          </div>
+          <ul aria-labelledby={headingId} className="grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2 xl:grid-cols-3">
+            {shown.map((it) => (
+              <li key={it.key} className="min-w-0">
+                <Link to={it.to} className={tileClass}>
+                  <ItemLead lead={it.lead} />
+                  <span className="flex min-w-0 flex-col">
+                    <span className="line-clamp-2 text-[13px] font-semibold leading-snug">{it.label}</span>
+                    {/* The separators keep the label, line and badge apart for screen readers. */}
+                    {it.sub && <span className="break-words text-xs text-text/75"><span className="sr-only">,</span> {it.sub}</span>}
+                    {it.badge && (
+                      <span className={clsx('mt-1 self-start break-words rounded-full px-2 py-0.5 text-[11px] font-semibold', it.badge.paid ? 'bg-success/15 text-success' : 'bg-surface text-text/75')}><span className="sr-only">,</span> {it.badge.text}</span>
+                    )}
+                  </span>
                 </Link>
               </li>
             ))}
+            {over && (
+              <li className="min-w-0">
+                <Link to={tile.to} className={clsx(tileClass, 'justify-center border-dashed text-sm font-semibold text-tungsten')}>
+                  {t('V2.moreTile', { count: total - shown.length })} <span className="sr-only">{t('V2.moreIn', { label: tile.label })}</span>
+                </Link>
+              </li>
+            )}
           </ul>
         </div>
       )}

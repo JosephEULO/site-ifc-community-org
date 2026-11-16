@@ -1,6 +1,6 @@
 import type { IconName } from '@/core/modules/registry';
 
-type Name = IconName | 'play' | 'chevron' | 'search' | 'plus' | 'lock' | 'globe' | 'users' | 'spark' | 'comment' | 'applause' | 'heart' | 'insight' | 'cc' | 'arrow' | 'gear' | 'sun' | 'moon' | 'monitor' | 'film' | 'mic' | 'link' | 'list' | 'listOrdered' | 'quote' | 'image' | 'bell' | 'more' | 'pin' | 'clapper' | 'calendar';
+type Name = IconName | 'play' | 'chevron' | 'search' | 'plus' | 'lock' | 'globe' | 'users' | 'spark' | 'comment' | 'applause' | 'heart' | 'insight' | 'cc' | 'arrow' | 'gear' | 'sun' | 'moon' | 'monitor' | 'film' | 'mic' | 'speaker' | 'link' | 'list' | 'listOrdered' | 'quote' | 'image' | 'bell' | 'more' | 'pin' | 'clapper' | 'calendar';
 
 const paths: Record<Name, string> = {
   home: 'M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5',
@@ -43,6 +43,8 @@ const paths: Record<Name, string> = {
   pin: 'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11ZM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
   clapper: 'M4 10h16v10H4zM4 10l1.4-4.6 14.3-2.2.9 3.8L4 10ZM8.6 4.9 10.4 9M13.6 4.1l1.8 4.3M4 14h16',
   calendar: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17h.01M12 17h.01',
+  /** A host's loudspeaker, so Hosts no longer shares Voice's mic (Joey, Nov 16). */
+  speaker: 'M4 9.5v5h3.5l5 4v-13l-5 4H4ZM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11',
   mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6',
   link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',

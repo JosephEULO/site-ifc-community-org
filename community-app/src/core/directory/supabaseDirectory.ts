@@ -48,3 +48,9 @@ export const getMyAvailability: typeof Mock.getMyAvailability = async (claimed) 
 
 export const saveStatsMin: typeof Mock.saveStatsMin = async (_claimed, statsMin) =>
   done((await db().rpc('save_directory_settings', { stats_min: statsMin })).error);
+
+export const getRoleGroupCounts: typeof Mock.getRoleGroupCounts = async (claimed, groups) => {
+  if (!claimed.member) return null;
+  const { data, error } = await db().rpc('role_group_counts', { groups });
+  return error || !data ? null : (data as Record<string, number>);
+};

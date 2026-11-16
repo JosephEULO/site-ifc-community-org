@@ -42,7 +42,10 @@
     "seeking": "Seeking {{roles}}",
     "challenge": "Challenge",
     "openProject": "Open project",
-    "activeProjects": "Active Projects"
+    "activeProjects": "Active Projects",
+    "moreTile_one": "+{{count}} more",
+    "moreTile_other": "+{{count}} more",
+    "moreIn": "in {{label}}"
   },
   "Sections": {
     "viewAll": "View all",
@@ -171,6 +174,34 @@
     "nothing": "Nothing to discover yet",
     "nothingBody": "New members, projects and events will show here as they arrive.",
     "jobBoard": "Job Board",
-    "learning": "Learning & Resources"
+    "learning": "Learning & Resources",
+    "panel": {
+      "heading": {
+        "actors": "Performers",
+        "above-the-line": "Roles",
+        "below-the-line": "Departments",
+        "spaces": "Popular Spaces",
+        "projects": "Active projects",
+        "events": "Coming up",
+        "casting": "Open roles",
+        "jobs": "Open gigs"
+      },
+      "members_one": "{{count}} member",
+      "members_other": "{{count}} members",
+      "roles_one": "{{count}} role",
+      "roles_other": "{{count}} roles",
+      "departments_one": "{{count}} department",
+      "departments_other": "{{count}} departments",
+      "spaces_one": "{{count}} Space",
+      "spaces_other": "{{count}} Spaces",
+      "projects_one": "{{count}} project",
+      "projects_other": "{{count}} projects",
+      "events_one": "{{count}} event",
+      "events_other": "{{count}} events",
+      "open_one": "{{count}} open",
+      "open_other": "{{count}} open",
+      "paid": "Paid",
+      "unpaid": "Unpaid"
+    }
   }
 }
