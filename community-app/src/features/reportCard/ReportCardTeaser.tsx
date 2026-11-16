@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { getReportCardGuide, listReportCardCompanies } from '@/core/reportCard';
+import { useT } from '@/core/i18n';
 import { ButtonLink, Card } from '@/design-system';
 import { GuideText, Stars } from './ReportCardParts';
 import { useReportCard } from './useReportCard';
@@ -11,6 +12,7 @@ import { useReportCard } from './useReportCard';
  */
 export function ReportCardTeaser() {
   const { viewer, key, access } = useReportCard();
+  const { t } = useT('reportCard');
   const guide = useQuery({ queryKey: ['report-card', 'guide', ...key], queryFn: () => getReportCardGuide(viewer), enabled: Boolean(access?.visible) });
   const companies = useQuery({ queryKey: ['report-card', 'companies', ...key], queryFn: () => listReportCardCompanies(viewer), enabled: Boolean(access?.visible) });
   if (!access?.visible) return null;
@@ -19,14 +21,14 @@ export function ReportCardTeaser() {
     <section aria-labelledby="rc-teaser" className="mb-8">
       <Card className="grid gap-6 p-5 sm:p-6 md:grid-cols-2">
         <div className="flex flex-col gap-3">
-          <p className="label-caps text-tungsten">Distribution{access.on ? '' : ' · Switched off: only you see this'}</p>
-          <h2 id="rc-teaser" className="font-display text-2xl">Distribution guide</h2>
-          {guide.data ? <GuideText body={guide.data} limit={1} /> : <p className="text-sm text-muted">The team’s guide to signing with distributors and choosing festivals.</p>}
-          <Link to="/resources/report-card" className="self-start text-sm text-tungsten hover:underline">Read the whole guide</Link>
+          <p className="label-caps text-tungsten">{access.on ? t('Teaser.eyebrow') : t('Teaser.eyebrowOff')}</p>
+          <h2 id="rc-teaser" className="font-display text-2xl">{t('Guide.title')}</h2>
+          {guide.data ? <GuideText body={guide.data} limit={1} /> : <p className="text-sm text-muted">{t('Teaser.guideFallback')}</p>}
+          <Link to="/resources/report-card" className="self-start text-sm text-tungsten hover:underline">{t('Teaser.readGuide')}</Link>
         </div>
         <div className="flex flex-col gap-3">
-          <h3 className="font-display text-2xl">Distributor report card</h3>
-          <p className="text-sm text-text/90">Members rate the distributors, festivals and sales agents they’ve worked with: paid on time, transparency, and whether they’d go back.</p>
+          <h3 className="font-display text-2xl">{t('Page.title')}</h3>
+          <p className="text-sm text-text/90">{t('Teaser.about')}</p>
           {top.length > 0 && (
             <ul className="flex flex-col gap-2">
               {top.map((c) => (
@@ -37,7 +39,7 @@ export function ReportCardTeaser() {
               ))}
             </ul>
           )}
-          <ButtonLink to="/resources/report-card" variant="secondary" className="self-start">Open the report card</ButtonLink>
+          <ButtonLink to="/resources/report-card" variant="secondary" className="self-start">{t('Teaser.open')}</ButtonLink>
         </div>
       </Card>
     </section>

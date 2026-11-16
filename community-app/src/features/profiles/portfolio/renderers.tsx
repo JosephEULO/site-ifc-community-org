@@ -2,7 +2,8 @@
  * Renderer registry: one component per section layout. A new layout means one new entry here;
  * sections themselves are pure data in core/taxonomy/config.ts.
  */
-import type { PortfolioSectionDef, SectionLayout } from '@/core/taxonomy';
+import { fieldText, optionText, sectionText, type PortfolioSectionDef, type SectionLayout } from '@/core/taxonomy';
+import { useT } from '@/core/i18n';
 import { embedFromUrl } from '@/core/richtext';
 import { MediaEmbed, RichText } from '@/features/richtext';
 import type { PortfolioEntry } from '@/core/types';
@@ -18,7 +19,7 @@ function MediaGrid({ section, entries }: RendererProps) {
       {entries.map((e) => (
         <li key={e.id}>
           <figure>
-            <Still still={e.still ?? fallbackStill(e.values.caption || section.label)} className="aspect-[4/5] w-full" />
+            <Still still={e.still ?? fallbackStill(e.values.caption || sectionText(section))} className="aspect-[4/5] w-full" />
             {e.values.caption && <figcaption className="mt-2 text-xs text-muted">{e.values.caption}</figcaption>}
           </figure>
         </li>
@@ -29,6 +30,7 @@ function MediaGrid({ section, entries }: RendererProps) {
 
 /** Reels side by side (Joey, 2026-11-12): a player for each YouTube or Vimeo link, or an uploaded file. */
 function Reel({ entries }: RendererProps) {
+  const { t } = useT('profiles');
   return (
     <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {entries.map((e) => {
@@ -37,29 +39,29 @@ function Reel({ entries }: RendererProps) {
           return (
             <li key={e.id} className="min-w-0">
               <MediaEmbed url={video} className="my-0" />
-              <p className="mt-2 text-sm">{e.values.title}{e.values.length && <span className="ml-2 text-xs tabular-nums text-muted">{e.values.length}</span>}</p>
+              <p className="mt-2 text-sm">{e.values.title}{e.values.length && <span className="ms-2 text-xs tabular-nums text-muted">{e.values.length}</span>}</p>
             </li>
           );
         }
         if (video && (video.startsWith('blob:') || embedFromUrl(video)?.player === 'video')) {
           return (
             <li key={e.id} className="min-w-0">
-              <video src={video} controls preload="metadata" className="block aspect-video w-full border border-line bg-black" aria-label={e.values.title || 'Reel'} />
-              <p className="mt-2 text-sm">{e.values.title}{e.values.length && <span className="ml-2 text-xs tabular-nums text-muted">{e.values.length}</span>}</p>
+              <video src={video} controls preload="metadata" className="block aspect-video w-full border border-line bg-black" aria-label={e.values.title || t('Reel.reel')} />
+              <p className="mt-2 text-sm">{e.values.title}{e.values.length && <span className="ms-2 text-xs tabular-nums text-muted">{e.values.length}</span>}</p>
             </li>
           );
         }
         return (
         <li key={e.id}>
           <div className="relative">
-            <Still still={e.still ?? fallbackStill(e.values.title ?? 'Reel')} className="aspect-video w-full" />
+            <Still still={e.still ?? fallbackStill(e.values.title ?? t('Reel.reel'))} className="aspect-video w-full" />
             <span className="absolute inset-0 grid place-items-center">
               <span className="grid size-14 place-items-center rounded-full bg-black/50 text-white ring-1 ring-white/30"><Icon name="play" className="ml-1 size-5" /></span>
             </span>
-            {e.values.length && <span className="absolute bottom-2 left-2 bg-black/60 px-1.5 py-0.5 text-xs tabular-nums text-white">{e.values.length}</span>}
+            {e.values.length && <span className="absolute bottom-2 start-2 bg-black/60 px-1.5 py-0.5 text-xs tabular-nums text-white">{e.values.length}</span>}
           </div>
           <p className="mt-2 text-sm">{e.values.title}</p>
-          <p className="text-[11px] text-muted">Sample reel. Add a YouTube or Vimeo link to play it here.</p>
+          <p className="text-[11px] text-muted">{t('Reel.sample')}</p>
         </li>
         );
       })}
@@ -68,24 +70,25 @@ function Reel({ entries }: RendererProps) {
 }
 
 function Credits({ section, entries }: RendererProps) {
+  const { t } = useT('profiles');
   const roleField = section.fields.find((f) => f.key === 'role');
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[420px] text-left text-sm">
+      <table className="w-full min-w-[420px] text-start text-sm">
         <thead>
           <tr className="border-b border-line text-[10px] uppercase tracking-[0.14em] text-muted">
-            <th scope="col" className="py-2 pr-4 font-semibold">Title</th>
-            <th scope="col" className="py-2 pr-4 font-semibold">{roleField?.label ?? 'Role'}</th>
-            <th scope="col" className="py-2 pr-4 font-semibold">Year</th>
-            <th scope="col" className="py-2 font-semibold">Notes</th>
+            <th scope="col" className="py-2 pe-4 font-semibold">{t('Credits.title')}</th>
+            <th scope="col" className="py-2 pe-4 font-semibold">{roleField ? fieldText(section.id, roleField) : t('Credits.role')}</th>
+            <th scope="col" className="py-2 pe-4 font-semibold">{t('Credits.year')}</th>
+            <th scope="col" className="py-2 font-semibold">{t('Credits.notes')}</th>
           </tr>
         </thead>
         <tbody>
           {entries.map((e) => (
             <tr key={e.id} className="border-b border-line/60 align-top">
-              <td className="py-3 pr-4 font-display text-lg leading-tight">{e.values.title}</td>
-              <td className="py-3 pr-4">{e.values.role}</td>
-              <td className="py-3 pr-4 tabular-nums text-muted">{e.values.year}</td>
+              <td className="py-3 pe-4 font-display text-lg leading-tight">{e.values.title}</td>
+              <td className="py-3 pe-4">{e.values.role}</td>
+              <td className="py-3 pe-4 tabular-nums text-muted">{e.values.year}</td>
               <td className="py-3 text-muted">{e.values.note}</td>
             </tr>
           ))}
@@ -102,7 +105,7 @@ function Samples({ entries }: RendererProps) {
         <li key={e.id} className="py-3 first:pt-0">
           <div className="flex flex-wrap items-baseline gap-x-3">
             <p className="font-display text-xl">{e.values.title}</p>
-            {e.values.format && <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-tungsten">{e.values.format}</span>}
+            {e.values.format && <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-tungsten">{optionText(e.values.format)}</span>}
             {e.values.meta && <span className="text-xs text-muted">{e.values.meta}</span>}
           </div>
           {e.values.detail && <RichText text={e.values.detail} size="sm" className="mt-1 text-text/85" />}

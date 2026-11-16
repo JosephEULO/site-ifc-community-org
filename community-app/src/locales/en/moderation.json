@@ -1,0 +1,99 @@
+{
+  "Reasons": {
+    "spam": {
+      "label": "Spam or scam",
+      "hint": "Ads, fake offers, or the same thing posted over and over."
+    },
+    "harassment": {
+      "label": "Harassment or bullying",
+      "hint": "Attacks, insults or pile-ons aimed at someone."
+    },
+    "hate": {
+      "label": "Hate or discrimination",
+      "hint": "Against people for who they are."
+    },
+    "sexual": {
+      "label": "Sexual content",
+      "hint": "Nudity or sexual material that does not belong here."
+    },
+    "violence": {
+      "label": "Violence or threats",
+      "hint": "Threatening or encouraging harm."
+    },
+    "privacy": {
+      "label": "Private information",
+      "hint": "Someone’s address, phone number or likeness shared without their permission."
+    },
+    "copyright": {
+      "label": "Someone else’s work without permission",
+      "hint": "Footage, music or writing used without credit or permission."
+    },
+    "other": {
+      "label": "Something else",
+      "hint": "Tell the moderators what is wrong."
+    }
+  },
+  "ModerationPage": {
+    "modsOnly": "Moderators only",
+    "modsOnlyHelp": "The moderation queue is for community moderators, Space moderators and Super Admins.",
+    "eyebrow": "Community care",
+    "title": "Moderation queue",
+    "intro": "Reported posts and comments, oldest first. Reporters aren’t named. Every decision goes in the audit log.",
+    "introSpaces": "Reported posts and comments in the Spaces you moderate, oldest first. Reporters aren’t named. Every decision goes in the audit log.",
+    "open": "Open reports",
+    "nothing": "Nothing to review",
+    "nothingHelp": "No open reports right now."
+  },
+  "QueueItem": {
+    "failed": "Something went wrong.",
+    "reports_one": "{{count}} report",
+    "reports_other": "{{count}} reports",
+    "reported": {
+      "post": "Reported post",
+      "comment": "Reported comment"
+    },
+    "firstReported": "first reported {{ago}}",
+    "alreadyHidden": "Already hidden",
+    "hasMedia": "The post also has a picture or video.",
+    "openPost": "Open the post",
+    "openPostOfComment": "Open the post this comment is on",
+    "reasons": "Reasons",
+    "auditNote": "Note for the audit log (optional)",
+    "keepHidden": {
+      "post": "Keep the post hidden",
+      "comment": "Keep the comment hidden"
+    },
+    "hide": {
+      "post": "Hide post",
+      "comment": "Hide comment"
+    },
+    "dismiss": "Dismiss"
+  },
+  "ReportDialog": {
+    "pickReason": "Pick a reason.",
+    "tooLong": "Keep the note under {{max}} characters.",
+    "sayWhat": "Say what’s wrong, so a moderator knows what to look for.",
+    "thanks": "Thanks for telling us",
+    "thanksHelp": {
+      "post": "A moderator will look at this post. You’ll get a notification when they have.",
+      "comment": "A moderator will look at this comment. You’ll get a notification when they have.",
+      "project": "A moderator will look at this project. Until then, only its owner and moderators can see it. You’ll get a notification when they have."
+    },
+    "title": {
+      "post": "Report this post",
+      "comment": "Report this comment",
+      "project": "Report this project"
+    },
+    "description": {
+      "post": "What’s wrong with {{name}}’s post? Moderators see your reason and note, not your name.",
+      "comment": "What’s wrong with {{name}}’s comment? Moderators see your reason and note, not your name.",
+      "project": "What’s wrong with {{name}}’s project? Moderators see your reason and note, not your name."
+    },
+    "reason": "Reason",
+    "noteRequired": "Anything moderators should know",
+    "noteOptional": "Anything moderators should know (optional)",
+    "characters": "{{n}}/{{max}} characters",
+    "sending": "Sending…",
+    "send": "Send report"
+  }
+}

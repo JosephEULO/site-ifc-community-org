@@ -16,6 +16,8 @@ import { poolPhoto } from '../photos';
 import { nextEvents } from '../events/eventFilters';
 import { LineIcon } from '../events/icons';
 import { pickMembers, useMembersById } from '@/core/members/useMembersById';
+import { kindText, stageText } from '../terms';
+import { fmtDate, fmtList, fmtNumber, useT } from '@/core/i18n';
 
 const SHOWN_ONLINE = 5;
 
@@ -24,22 +26,23 @@ function OnlineNow({ canSeeDirectory }: { canSeeDirectory: boolean }) {
   const ids = useOnline((s) => s.ids);
   const online = [...ids];
   const people = pickMembers(useMembersById(online), online);
+  const { t } = useT('studioLounge');
   if (people.length === 0) return null;
   const extra = people.length - SHOWN_ONLINE;
   return (
     <StudioCard aria-labelledby="lounge-online" className="p-4 sm:p-5">
-      <SectionTitle id="lounge-online" to={canSeeDirectory ? '/members' : undefined}>Online Now ({people.length})</SectionTitle>
-      <ul className="mt-3 flex flex-wrap items-center gap-2" aria-label="Members online now">
+      <SectionTitle id="lounge-online" to={canSeeDirectory ? '/members' : undefined}>{t('Side.online', { n: fmtNumber(people.length) })}</SectionTitle>
+      <ul className="mt-3 flex flex-wrap items-center gap-2" aria-label={t('Side.onlineList')}>
         {people.slice(0, SHOWN_ONLINE).map((m) => (
           <li key={m.id}>
             <Link to={`/members/${m.handle}`} className="relative block rounded-[22%]" title={m.displayName}>
               <Avatar member={m} size="md" className="ring-2 ring-tungsten/70" />
-              <span aria-hidden className="absolute -bottom-0.5 -right-0.5 block size-3 rounded-full bg-success ring-2 ring-surface" />
-              <span className="sr-only">{m.displayName}, online</span>
+              <span aria-hidden className="absolute -bottom-0.5 -end-0.5 block size-3 rounded-full bg-success ring-2 ring-surface" />
+              <span className="sr-only">{t('Side.isOnline', { name: m.displayName })}</span>
             </Link>
           </li>
         ))}
-        {extra > 0 && <li className="grid size-11 place-items-center rounded-[22%] border border-line bg-surface-2 text-sm font-medium" aria-label={`and ${extra} more`}>+{extra}</li>}
+        {extra > 0 && <li className="grid size-11 place-items-center rounded-[22%] border border-line bg-surface-2 text-sm font-medium" aria-label={t('Side.andMore', { count: extra })}>+{fmtNumber(extra)}</li>}
       </ul>
     </StudioCard>
   );
@@ -58,15 +61,15 @@ function HighlightRow({ h, pool, still }: { h: Highlight; pool: 'event' | 'proje
     <li className="relative flex items-center gap-3 border-t border-line py-3 first:border-t-0 first:pt-0">
       <span className="h-12 w-20 shrink-0 overflow-hidden rounded-md border border-line"><HighlightThumb still={still} pool={pool} id={h.key} /></span>
       <span className="min-w-0 flex-1">
-        <Link to={h.to} className="block truncate text-[15px] font-semibold after:absolute after:inset-0 after:content-[''] hover:text-tungsten focus-visible:outline-none focus-visible:underline">{h.title}</Link>
-        <span className="block truncate text-[13px] text-text/85">{h.line}</span>
+        <Link to={h.to} className="block break-words text-[15px] font-semibold after:absolute after:inset-0 after:content-[''] hover:text-tungsten focus-visible:outline-none focus-visible:underline">{h.title}</Link>
+        <span className="block break-words text-[13px] text-text/85">{h.line}</span>
       </span>
       <Icon name="arrow" className="size-4 shrink-0 text-tungsten" />
     </li>
   );
 }
 
-const shortDay = (iso: string) => new Date(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+const shortDay = (iso: string) => fmtDate(iso, { weekday: 'short', month: 'short', day: 'numeric' });
 
 /** The next Rough Cuts event, the newest project looking for people, and the next Lab event. */
 function CommunityHighlights({ events, projects, labOn }: { events: CommunityEvent[]; projects: ProjectPreview[]; labOn: boolean }) {
@@ -74,14 +77,15 @@ function CommunityHighlights({ events, projects, labOn }: { events: CommunityEve
   const roughCuts = upcoming.find((e) => e.kind === 'Rough Cuts');
   const seeking = [...projects].reverse().find((p) => p.kind === 'Project' && p.status !== 'closed' && p.lookingFor.length > 0);
   const lab = labOn ? upcoming.find((e) => e.spaceId === LAB_SPACE_ID && e.id !== roughCuts?.id) : undefined;
+  const { t } = useT('studioLounge');
   if (!roughCuts && !seeking && !lab) return null;
   return (
     <StudioCard aria-labelledby="lounge-highlights" className="p-4 sm:p-5">
-      <SectionTitle id="lounge-highlights">Community Highlights</SectionTitle>
+      <SectionTitle id="lounge-highlights">{t('Side.highlights')}</SectionTitle>
       <ul className="mt-3">
         {roughCuts && <HighlightRow pool="event" still={roughCuts.banner?.src ? roughCuts.banner : roughCuts.image} h={{ key: roughCuts.id, to: `/events/${roughCuts.id}`, title: roughCuts.title, line: `${shortDay(roughCuts.startsAt)} · ${roughCuts.location}` }} />}
-        {seeking && <HighlightRow pool="project" still={seeking.still} h={{ key: seeking.id, to: `/projects/${seeking.id}`, title: `Project: ${seeking.title}`, line: `${seeking.stage} · Seeking ${seeking.lookingFor.slice(0, 2).join(', ')}` }} />}
-        {lab && <HighlightRow pool="learning" still={lab.banner?.src ? lab.banner : lab.image} h={{ key: lab.id, to: `/events/${lab.id}`, title: `Indie Film Lab: ${lab.title}`, line: `${shortDay(lab.startsAt)} · ${lab.kind}` }} />}
+        {seeking && <HighlightRow pool="project" still={seeking.still} h={{ key: seeking.id, to: `/projects/${seeking.id}`, title: t('Side.project', { title: seeking.title }), line: `${stageText(seeking.stage)} · ${t('Side.seeking', { roles: fmtList(seeking.lookingFor.slice(0, 2)) })}` }} />}
+        {lab && <HighlightRow pool="learning" still={lab.banner?.src ? lab.banner : lab.image} h={{ key: lab.id, to: `/events/${lab.id}`, title: t('Side.lab', { title: lab.title }), line: `${shortDay(lab.startsAt)} · ${kindText(lab.kind)}` }} />}
       </ul>
     </StudioCard>
   );
@@ -89,11 +93,12 @@ function CommunityHighlights({ events, projects, labOn }: { events: CommunityEve
 
 function UpcomingActivities({ events }: { events: CommunityEvent[] }) {
   const next = nextEvents(events).slice(0, 3);
+  const { t } = useT('studioLounge');
   if (!next.length) return null;
   return (
     <StudioCard aria-labelledby="lounge-upcoming" className="p-4 sm:p-5">
-      <SectionTitle id="lounge-upcoming" to="/events">Upcoming Activities</SectionTitle>
-      <ul className="mt-3" aria-label="Upcoming events">
+      <SectionTitle id="lounge-upcoming" to="/events">{t('Side.upcoming')}</SectionTitle>
+      <ul className="mt-3" aria-label={t('Side.upcomingList')}>
         {next.map((e) => (
           <li key={e.id} className="relative flex items-center gap-3 border-t border-line py-3 first:border-t-0 first:pt-0">
             <DateChip iso={e.startsAt} eventId={e.id} />
@@ -112,18 +117,19 @@ function UpcomingActivities({ events }: { events: CommunityEvent[] }) {
 
 function LabCard() {
   const photo = useStudioPhoto('lab-card-wide');
+  const { t } = useT('studioLounge');
   return (
     <StudioCard aria-labelledby="lounge-lab" className="relative isolate overflow-hidden">
       <div className="absolute inset-0 -z-10"><PhotoImg photo={photo} /></div>
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-l from-ink via-ink/80 to-ink/20" />
-      <div className="flex min-h-[190px] flex-col items-center justify-center gap-3 p-6 text-center sm:items-end sm:pr-8">
+      <div className="flex min-h-[190px] flex-col items-center justify-center gap-3 p-6 text-center sm:items-end sm:pe-8">
         <div className="flex flex-col items-center gap-2">
-          <h2 id="lounge-lab" className="text-2xl font-medium tracking-[0.22em]">INDIE FILM LAB</h2>
-          <p className="text-[15px] text-text/85">Learn. Create. Collaborate.</p>
-          <Link to="/lab" className={`${outlineButton} mt-2`}>Enter the Lab <Icon name="arrow" className="size-4" /></Link>
+          <h2 id="lounge-lab" className="text-2xl font-medium tracking-[0.22em]">{t('Side.labTitle')}</h2>
+          <p className="text-[15px] text-text/85">{t('Side.labTag')}</p>
+          <Link to="/lab" className={`${outlineButton} mt-2`}>{t('Side.enterLab')} <Icon name="arrow" className="size-4" /></Link>
         </div>
       </div>
-      <StudioPhotoEdit id="lab-card-wide" label="Lounge Indie Film Lab card" className="absolute left-3 top-3" />
+      <StudioPhotoEdit id="lab-card-wide" label={t('Side.labPhoto')} className="absolute start-3 top-3" />
     </StudioCard>
   );
 }
@@ -135,9 +141,10 @@ export function LoungeSide() {
   const { data: events = [] } = useQuery({ queryKey: ['events'], queryFn: getEvents });
   const { data: projects = [] } = useQuery({ queryKey: ['projects'], queryFn: getProjects });
   const eventsOn = on('events');
+  const { t } = useT('studioLounge');
   const shownEvents = eventsOn ? events : [];
   return (
-    <aside aria-label="Around the Collective" className="flex flex-col gap-5">
+    <aside aria-label={t('Side.aside')} className="flex flex-col gap-5">
       {viewer.member && <OnlineNow canSeeDirectory={on('members')} />}
       <CommunityHighlights events={shownEvents} projects={on('projects') ? projects : []} labOn={on('lab')} />
       <UpcomingActivities events={shownEvents} />

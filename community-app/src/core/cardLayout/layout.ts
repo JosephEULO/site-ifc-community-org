@@ -3,6 +3,7 @@
  * site remembers that when they log in"). A page has named columns, each an ordered list of card ids. A member's
  * saved order is applied over the page's defaults, so cards added later still show, and cards that are gone drop out.
  */
+import { t } from '@/core/i18n';
 export type CardColumns = Record<string, string[]>;
 
 /** The pages members can arrange, with their columns and default order. */
@@ -31,10 +32,10 @@ export function arrangeCards(defaults: CardColumns, saved: unknown): CardColumns
 /** What's wrong with a layout before it's saved (the database checks the same). */
 export function cardLayoutProblems(page: string, layout: CardColumns): string[] {
   const defaults = (CARD_PAGES as Record<string, CardColumns>)[page];
-  if (!defaults) return ['That page can’t be arranged.'];
+  if (!defaults) return [t('core:CardLayout.page')];
   const cols = Object.keys(layout);
-  if (cols.some((c) => !(c in defaults))) return ['That layout has an unknown column.'];
-  if (cols.some((c) => !Array.isArray(layout[c]) || layout[c]!.length > MAX_CARDS_PER_COLUMN || layout[c]!.some((id) => typeof id !== 'string' || !ID.test(id)))) return ['That layout can’t be saved.'];
+  if (cols.some((c) => !(c in defaults))) return [t('core:CardLayout.column')];
+  if (cols.some((c) => !Array.isArray(layout[c]) || layout[c]!.length > MAX_CARDS_PER_COLUMN || layout[c]!.some((id) => typeof id !== 'string' || !ID.test(id)))) return [t('core:CardLayout.save')];
   return [];
 }
 

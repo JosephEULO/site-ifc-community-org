@@ -3,6 +3,7 @@
  * editor, the mock API and the live adapter. The database checks the same limits again
  * (20261112101000_rich_text.sql, 20261112101500_page_admin.sql).
  */
+import { t } from '@/core/i18n';
 import { normalizeRichText, richTextLength } from '../richtext';
 import type { WriteResult } from '../profile/schema';
 
@@ -20,9 +21,9 @@ interface AboutLimit {
 }
 
 export const ABOUT_LIMITS: Record<PageKind, AboutLimit> = {
-  space: { min: 10, max: 600, stored: 1800, message: 'Descriptions need 10 to 600 characters.' },
-  event: { min: 0, max: 2000, stored: 6000, message: 'Keep the description under 2,000 characters.' },
-  project: { min: 0, max: 2000, stored: 6000, message: 'Keep the description under 2,000 characters.' },
+  space: { min: 10, max: 600, stored: 1800, get message() { return t('core:About.space'); } },
+  event: { min: 0, max: 2000, stored: 6000, get message() { return t('core:About.long'); } },
+  project: { min: 0, max: 2000, stored: 6000, get message() { return t('core:About.long'); } },
 };
 
 /** Cleans an About text and checks it against its page's limits. */

@@ -1,0 +1,39 @@
+{
+  "Picker": {
+    "label": "Idioma",
+    "notSaved": "Seu idioma aparece aqui, mas não foi possível salvá-lo na sua conta. Tente de novo."
+  },
+  "Settings": {
+    "title": "Idioma",
+    "intro": "O idioma dos menus, botões, e-mails e notificações do site. As publicações dos membros ficam como foram escritas.",
+    "autoTitle": "Traduzir publicações automaticamente",
+    "autoHelp": "Publicações, comentários, mensagens e bios escritos em outro idioma são traduzidos para o seu, com “Ver original” embaixo de cada um. Desativado: você vê um botão Traduzir."
+  },
+  "Onboarding": {
+    "title": "Escolha seu idioma",
+    "intro": "Escolha o idioma que você quer usar. Dá para mudar quando quiser em Configurações ou no fim de qualquer página.",
+    "useThis": "Usar este idioma",
+    "notNow": "Agora não"
+  },
+  "Bar": {
+    "translating": "Traduzindo…",
+    "translatedFrom": "Traduzido do {{language}}",
+    "original": "Original em {{language}}",
+    "seeOriginal": "Ver original",
+    "seeTranslation": "Ver tradução",
+    "translate": "Traduzir"
+  },
+  "Admin": {
+    "languagesTitle": "Idiomas que os membros podem escolher",
+    "englishAlways": "O inglês está sempre disponível",
+    "offer": "Oferecer {{language}}",
+    "englishNote": "O inglês está sempre ativado. Quem escolheu um idioma que você desativar vê o site em inglês até escolher outro.",
+    "autoTitle": "Traduzir o que os membros escrevem",
+    "autoHelp": "Publicações, comentários, mensagens, bios e descrições de eventos e projetos são traduzidos para o idioma de cada leitor, uma vez só, e ficam salvos. Grátis com o Cloudflare Workers AI até cerca de 300.000 tokens por dia (aproximadamente 1.500 publicações); depois disso, os originais aparecem com um botão Traduzir até a meia-noite UTC.",
+    "usage": "Hoje: {{used}} de {{cap}} tokens usados, {{translations}} traduções feitas. {{saved}} traduções salvas no total.",
+    "usagePreview": "O uso de hoje da cota gratuita aparece aqui no site ao vivo."
+  },
+  "Footer": {
+    "label": "Idioma"
+  }
+}

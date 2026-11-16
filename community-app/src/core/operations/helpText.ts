@@ -1,7 +1,11 @@
 /**
  * A starting help text for the support helper. DRAFT: Joey writes and keeps the real one current in Admin > Support;
- * the helper answers only from what's here.
+ * the helper answers only from what's here. draftHelpText() is the same text in the admin's language (core.json).
  */
+import { t } from '@/core/i18n';
+
+export const draftHelpText = () => t('core:Operations.draftHelpText');
+
 export const DRAFT_HELP_TEXT = `About the Indie Film Collective
 The Indie Film Collective is a community for independent filmmakers: actors, writers, crew and everyone who makes films. Membership starts free.
 

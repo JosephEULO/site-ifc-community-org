@@ -8,13 +8,19 @@ import type { CommunityEvent } from '@/core/types';
 import { Icon } from '@/design-system';
 import { StudioCard } from '../kit';
 import { dayKey } from './eventFilters';
+import { fmtDate, fmtNumber, useT } from '@/core/i18n';
 
-const WEEKDAYS = [['SUN', 'Sunday'], ['MON', 'Monday'], ['TUE', 'Tuesday'], ['WED', 'Wednesday'], ['THU', 'Thursday'], ['FRI', 'Friday'], ['SAT', 'Saturday']] as const;
+/** Sunday to Saturday (Jan 4, 2026 was a Sunday), named in the language on screen. */
+const weekdays = () => Array.from({ length: 7 }, (_, i) => {
+  const d = new Date(2026, 0, 4 + i);
+  return [fmtDate(d, { weekday: 'short' }).toUpperCase(), fmtDate(d, { weekday: 'long' })] as const;
+});
 
 export function MonthCalendar({ events, selected, onSelect, id }: {
   events: CommunityEvent[]; selected: string | null; onSelect: (day: string | null) => void; id?: string;
 }) {
   const today = new Date();
+  const { t } = useT('studioEvents');
   const [month, setMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
   const counts = new Map<string, number>();
   for (const e of events) counts.set(dayKey(e.startsAt), (counts.get(dayKey(e.startsAt)) ?? 0) + 1);
@@ -24,24 +30,24 @@ export function MonthCalendar({ events, selected, onSelect, id }: {
   const cells: (number | null)[] = [...Array<null>(first).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
   while (cells.length % 7) cells.push(null);
   const weeks = Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7));
-  const title = month.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const title = fmtDate(month, { month: 'long', year: 'numeric' });
   const step = (n: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + n, 1));
   const todayKey = dayKey(today);
 
   return (
-    <StudioCard id={id} aria-label="Events calendar" className="p-4 sm:p-5">
+    <StudioCard id={id} aria-label={t('Calendar.label')} className="p-4 sm:p-5">
       <div className="flex items-center justify-between">
-        <button type="button" onClick={() => step(-1)} aria-label="Previous month" className="grid size-8 place-items-center rounded-md hover:bg-surface-2 hover:text-tungsten">
+        <button type="button" onClick={() => step(-1)} aria-label={t('Calendar.prev')} className="grid size-8 place-items-center rounded-md hover:bg-surface-2 hover:text-tungsten">
           <Icon name="chevron" className="size-5 rotate-90" />
         </button>
         <h2 aria-live="polite" className="text-base font-medium">{title}</h2>
-        <button type="button" onClick={() => step(1)} aria-label="Next month" className="grid size-8 place-items-center rounded-md hover:bg-surface-2 hover:text-tungsten">
+        <button type="button" onClick={() => step(1)} aria-label={t('Calendar.next')} className="grid size-8 place-items-center rounded-md hover:bg-surface-2 hover:text-tungsten">
           <Icon name="chevron" className="size-5 -rotate-90" />
         </button>
       </div>
       <table className="mt-3 w-full table-fixed border-collapse text-center text-sm">
         <thead>
-          <tr>{WEEKDAYS.map(([short, long]) => <th key={short} scope="col" abbr={long} className="pb-2 text-[11px] font-semibold tracking-wide text-text/85">{short}</th>)}</tr>
+          <tr>{weekdays().map(([short, long]) => <th key={short} scope="col" abbr={long} className="pb-2 text-[11px] font-semibold tracking-wide text-text/85">{short}</th>)}</tr>
         </thead>
         <tbody>
           {weeks.map((week, w) => (
@@ -52,7 +58,7 @@ export function MonthCalendar({ events, selected, onSelect, id }: {
                 const key = dayKey(date);
                 const n = counts.get(key) ?? 0;
                 const isSelected = selected === key;
-                const label = `${date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}${n ? `, ${n} ${n === 1 ? 'event' : 'events'}` : ', no events'}${key === todayKey ? ', today' : ''}`;
+                const label = `${fmtDate(date, { weekday: 'long', month: 'long', day: 'numeric' })}${n ? t('Calendar.events', { count: n }) : t('Calendar.noEvents')}${key === todayKey ? t('Calendar.today') : ''}`;
                 return (
                   <td key={i} className="py-0.5">
                     <button
@@ -68,7 +74,7 @@ export function MonthCalendar({ events, selected, onSelect, id }: {
                         key === todayKey && !isSelected && 'ring-2 ring-tungsten',
                       )}
                     >
-                      {d}
+                      {fmtNumber(d)}
                       {n > 0 && !isSelected && <span aria-hidden className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-tungsten" />}
                     </button>
                   </td>

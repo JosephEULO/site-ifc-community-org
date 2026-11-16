@@ -1,0 +1,119 @@
+{
+  "Page": {
+    "dates": {
+      "week": "7 prochains jours",
+      "month": "Ce mois-ci",
+      "next-month": "Le mois prochain",
+      "label": "Dates"
+    },
+    "eventsOn": "Événements du {{date}}",
+    "upcoming": "Événements à venir",
+    "photoLabel": "En-tête de la page Événements",
+    "eyebrow": "ÉVÉNEMENTS",
+    "title": "Événements",
+    "preview": "Aperçu : les réponses restent dans ce navigateur",
+    "intro": "Projections, rencontres, ateliers, défis et événements communautaires pour les cinéastes indépendants.",
+    "types": "Types d’événement",
+    "search": "Rechercher des événements",
+    "searchPlaceholder": "Rechercher par titre, lieu ou mot-clé…",
+    "location": "Lieu",
+    "allLocations": "Tous les lieux",
+    "online": "En ligne",
+    "allDates": "Toutes les dates",
+    "layout": "Affichage",
+    "grid": "Vue en grille",
+    "list": "Vue en liste",
+    "viewAll": "Voir tous les événements",
+    "matches_one": "{{count}} événement correspond.",
+    "matches_other": "{{count}} événements correspondent.",
+    "clear": "Effacer les filtres",
+    "noneScheduled": "Aucun événement n’est encore prévu. Les nouvelles rencontres, ateliers et projections apparaîtront ici.",
+    "noMatch": "Aucun événement ne correspond. Essayez un autre onglet, lieu ou date.",
+    "showMore": "Afficher plus",
+    "past": "Événements passés ({{count}})",
+    "pastLabel": "Événements passés",
+    "aside": "Créer, calendrier et vos événements"
+  },
+  "Row": {
+    "staff": "Actions de l’équipe pour {{title}}",
+    "edit": "Modifier l’événement",
+    "admin": "Images, inscriptions et administration",
+    "cancelled": "Annulé",
+    "postponed": "Reporté"
+  },
+  "Register": {
+    "register": "S’inscrire",
+    "failed": "Ça n’a pas fonctionné.",
+    "waitlisted": "C’est complet, vous êtes donc sur la liste d’attente.",
+    "registered": "Vous êtes inscrit à {{title}}.",
+    "cancelled": "Inscription annulée.",
+    "join": "Rejoindre pour s’inscrire",
+    "onWaitlist": "Sur la liste d’attente",
+    "signedUp": "Vous êtes inscrit",
+    "going": "Vous y allez",
+    "leave": "Quitter la liste d’attente",
+    "cancel": "Annuler",
+    "closed": "Les inscriptions sont closes",
+    "joinWaitlist": "Rejoindre la liste d’attente"
+  },
+  "Calendar": {
+    "label": "Calendrier des événements",
+    "prev": "Mois précédent",
+    "next": "Mois suivant",
+    "events_one": ", {{count}} événement",
+    "events_other": ", {{count}} événements",
+    "noEvents": ", aucun événement",
+    "today": ", aujourd’hui"
+  },
+  "Card": {
+    "range": "{{start}} – {{end}} {{year}}",
+    "when": "{{day}} · {{time}}",
+    "waiting": "En attente d’approbation",
+    "declined": "Refusé",
+    "declinedNote": "Refusé : {{note}}",
+    "unfeature": "Retirer de la une",
+    "feature": "Mettre à la une",
+    "labMembers": "Membres du Lab"
+  },
+  "Featured": {
+    "eyebrow": "Événement à la une",
+    "view": "Voir l’événement"
+  },
+  "Mine": {
+    "registered": "Inscrit",
+    "attending": "Participe",
+    "interested": "Intéressé",
+    "waitlist": "Liste d’attente",
+    "title": "Mes événements",
+    "empty": "Les événements auxquels vous répondez apparaissent ici.",
+    "more": "Plus d’options pour {{title}}",
+    "view": "Voir l’événement",
+    "notInterested": "Plus intéressé",
+    "cancel": "Annuler ma réponse"
+  },
+  "Categories": {
+    "title": "Catégories d’événements",
+    "notes": {
+      "meetups": "Rencontres locales et régionales",
+      "workshops": "Formations pratiques pour progresser",
+      "screenings": "Projections de films des membres et de la communauté",
+      "panels": "Conversations et tables rondes du secteur",
+      "challenges": "Défis créatifs de cinéma et de contenu",
+      "lab": "Événements et programmes de l’Indie Film Lab"
+    }
+  },
+  "Pending": {
+    "title": "En attente d’approbation",
+    "note": "Note pour l’organisateur (facultatif)",
+    "approve": "Approuver",
+    "decline": "Refuser"
+  },
+  "Host": {
+    "none": "Organiser des événements est inclus à partir de l’adhésion Filmmaker.",
+    "memberships": "Voir les adhésions",
+    "submit": "Proposer un événement",
+    "create": "Créer un événement",
+    "submitNote": "L’équipe examine les événements proposés avant leur publication.",
+    "spaceNote": "Les événements des Espaces que vous modérez sont publiés immédiatement."
+  }
+}

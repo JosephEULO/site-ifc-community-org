@@ -25,6 +25,7 @@ import { SpaceMeetings } from '../live/SpaceMeetings';
 import { visibilityLabel, visibilityExplainer } from './SpacesPage';
 import { pickMembers, useMembersById } from '@/core/members/useMembersById';
 import { OlderPosts } from '@/features/feed/OlderPosts';
+import { Trans, useT } from '@/core/i18n';
 
 const allTabs = ['Activity', 'Discussions', 'About', 'Members', 'Events', 'Invites', 'Admin'] as const;
 type Tab = (typeof allTabs)[number];
@@ -32,6 +33,7 @@ type Tab = (typeof allTabs)[number];
 export function SpacePage() {
   const { slug = '' } = useParams();
   const { viewer, account } = useViewer();
+  const { t } = useT('spaces');
   const version = useSession((s) => s.storeVersion);
   const refresh = useRefreshAfterPicture();
   const [params, setParams] = useSearchParams();
@@ -54,8 +56,8 @@ export function SpacePage() {
   if (isLoading) return <Skeleton className="h-80" />;
   if (!data) {
     return (
-      <EmptyState page title="This Space isn't available" action={<ButtonLink to="/spaces" variant="secondary">Browse Spaces</ButtonLink>}>
-        It may be private, or it may not exist. Private Spaces are only visible to their members.
+      <EmptyState page title={t('SpacePage.unavailableTitle')} action={<ButtonLink to="/spaces" variant="secondary">{t('SpacePage.browse')}</ButtonLink>}>
+        {t('SpacePage.unavailableBody')}
       </EmptyState>
     );
   }
@@ -65,20 +67,25 @@ export function SpacePage() {
   const activityOn = spaceModuleOn(space, 'activity');
   const canSeePosts = activityOn && (canParticipate || space.visibility === 'public' || viewer.spaceIds.includes(space.id));
   // Tabs the super-admin switched off disappear (their data is kept).
-  const tabs = allTabs.filter((t) =>
-    t === 'Members' ? spaceModuleOn(space, 'members_list') || isSuperAdmin(viewer)
-    : t === 'Events' ? isModuleOn('events') && spaceModuleOn(space, 'events')
+  const tabs = allTabs.filter((tb) =>
+    tb === 'Members' ? spaceModuleOn(space, 'members_list') || isSuperAdmin(viewer)
+    : tb === 'Events' ? isModuleOn('events') && spaceModuleOn(space, 'events')
     // Discussions (milestone 8): titled threads, for whoever can see the Space's posts.
-    : t === 'Discussions' ? spaceModuleOn(space, 'discussions') && canSeePosts
+    : tb === 'Discussions' ? spaceModuleOn(space, 'discussions') && canSeePosts
     // Invite links: the Space's moderators and Super Admins (plan, section 2b).
-    : t === 'Invites' ? canManageInvites(viewer, space)
+    : tb === 'Invites' ? canManageInvites(viewer, space)
     // The Admin tab (Joey, 2026-11-12): the Space's moderators, community moderators and Super Admins.
-    : t === 'Admin' ? canEditSpaceAbout(viewer, space)
+    : tb === 'Admin' ? canEditSpaceAbout(viewer, space)
     : true);
   const current: Tab = tabs.includes(tab) ? tab : 'Activity';
+  // The tab bar shows each tab's name in the language on screen; the tab ids stay English. (TabList shows what it's
+  // given, so it gets the names and they're mapped back; each translation is one word so the element ids stay valid.)
+  const tabName = (tb: Tab) => t(`SpacePage.tabs.${tb}`);
+  const tabByName = (name: string) => tabs.find((tb) => tabName(tb) === name) ?? 'Activity';
+  const currentName = tabName(current);
   const canAdmin = canEditSpaceAbout(viewer, space);
   const showAvatar = space.showAvatar !== false;
-  const ownerLabel = `${space.name}’s`;
+  const ownerLabel = t('SpacePage.ownerLabel', { space: space.name });
   const bannerShade = space.cover.shade ?? DEFAULT_BANNER_SHADE;
   const icon = spaceIcon(space);
   const shownMembers = (members ?? []).filter((m) => !roleFilter || m.roles.some((r) => r.roleId === roleFilter.id));
@@ -96,26 +103,26 @@ export function SpacePage() {
           <p className="max-w-xl text-text/85">{space.tagline}</p>
           <div className="flex flex-wrap items-center gap-4">
             <JoinButton space={space} />
-            <span className="text-xs text-text/70">{formatCount(spaceMemberCount(space))} members</span>
+            <span className="text-xs text-text/70">{t('SpacesPage.members', { count: spaceMemberCount(space), n: formatCount(spaceMemberCount(space)) })}</span>
           </div>
         </div>
       </HeroBanner>
 
-      <TabList tabs={tabs} current={current} onChange={setTab} label={`${space.name} sections`} />
+      <TabList tabs={tabs.map(tabName)} current={currentName} onChange={(name) => setTab(tabByName(name))} label={t('SpacePage.sections', { space: space.name })} />
 
-      <section role="tabpanel" id={panelId(current)} aria-labelledby={tabId(current)} className="flex flex-col gap-5">
+      <section role="tabpanel" id={panelId(currentName)} aria-labelledby={tabId(currentName)} className="flex flex-col gap-5">
         {current === 'Activity' && (
           <>
             <SpaceLive spaceId={space.id} spaceName={space.name} />
             <SpaceMeetings spaceId={space.id} spaceName={space.name} />
-            {canParticipate && <SharePrompt defaultAudience={space.id} label={`Share in ${space.name}…`} />}
-            {!activityOn && <EmptyState title="Activity is paused">Posting in this Space is switched off for now. Nothing has been deleted.</EmptyState>}
+            {canParticipate && <SharePrompt defaultAudience={space.id} label={t('SpacePage.shareIn', { space: space.name })} />}
+            {!activityOn && <EmptyState title={t('SpacePage.pausedTitle')}>{t('SpacePage.pausedBody')}</EmptyState>}
             {activityOn && !canSeePosts && (
-              <EmptyState title="Members only">
-                {viewer.member ? 'Join this Space to read and share posts.' : 'Join the Collective for free to see what members are sharing here.'}
+              <EmptyState title={t('SpacePage.membersOnlyTitle')}>
+                {viewer.member ? t('SpacePage.membersOnlyMember') : t('SpacePage.membersOnlyVisitor')}
               </EmptyState>
             )}
-            {canSeePosts && posts.length === 0 && <EmptyState title="Quiet in here for now">Be the first to share something.</EmptyState>}
+            {canSeePosts && posts.length === 0 && <EmptyState title={t('SpacePage.quietTitle')}>{t('SpacePage.quietBody')}</EmptyState>}
             {canSeePosts && posts.map((item, i) => <Reveal key={item.post.id} index={i}><PostCard spaceSlug={space.slug} item={item} /></Reveal>)}
             {canSeePosts && <OlderPosts key={posts.at(-1)?.post.id ?? 'none'} firstPage={posts} spaceId={space.id} spaceSlug={space.slug} />}
           </>
@@ -129,28 +136,28 @@ export function SpacePage() {
               kind="space" name={space.name} text={space.description} canEdit={canAdmin}
               editing={editingAbout} onEditingChange={setEditingAbout}
               onSave={async (text) => refresh(await setPageAbout(viewer, { kind: 'space', id: space.id }, text))}
-              heading={<h2 className="font-display text-3xl">About this Space</h2>}
+              heading={<h2 className="font-display text-3xl">{t('SpacePage.aboutHeading')}</h2>}
             />
             <div className="flex flex-col gap-4 text-sm">
               <div>
-                <p className="label-caps text-tungsten">Who can join</p>
+                <p className="label-caps text-tungsten">{t('SpacePage.whoCanJoin')}</p>
                 <p className="mt-1 text-text/85">{visibilityExplainer[space.visibility]}</p>
               </div>
               {space.visibility !== 'application' && <SpaceTopics space={space} canEdit={canAdmin} />}
               {moderators.length > 0 && (
                 <div>
-                  <p className="label-caps text-tungsten">Moderators</p>
+                  <p className="label-caps text-tungsten">{t('SpacePage.moderators')}</p>
                   <p className="mt-1 text-text/85">
                     {moderators.map((m, i) => <span key={m.id}>{i > 0 && ', '}<Link to={`/members/${m.handle}`} className="underline-offset-4 hover:text-tungsten hover:underline">{m.displayName}</Link></span>)}
                   </p>
                 </div>
               )}
               <div>
-                <p className="label-caps text-tungsten">House rules</p>
-                <ul className="mt-1 list-disc pl-5 text-text/85">
-                  <li>Give feedback that is honest, specific and kind.</li>
-                  <li>Only share footage, likeness and contact details you have permission to share.</li>
-                  <li>Credit your collaborators.</li>
+                <p className="label-caps text-tungsten">{t('SpacePage.houseRules')}</p>
+                <ul className="mt-1 list-disc ps-5 text-text/85">
+                  <li>{t('SpacePage.rule1')}</li>
+                  <li>{t('SpacePage.rule2')}</li>
+                  <li>{t('SpacePage.rule3')}</li>
                 </ul>
               </div>
             </div>
@@ -162,8 +169,8 @@ export function SpacePage() {
             <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {roleFilter && (
                 <li className="flex flex-wrap items-center gap-3 text-sm sm:col-span-2 xl:col-span-3">
-                  <span>Showing everyone here who is a <strong className="text-text">{roleFilter.label}</strong> ({shownMembers.length})</span>
-                  <button type="button" onClick={() => setParams((p) => { p.delete('role'); return p; }, { replace: true })} className="label-caps text-tungsten hover:underline">Show everyone</button>
+                  <span><Trans t={t} i18nKey="SpacePage.roleFilter" values={{ role: roleFilter.label, count: shownMembers.length }} components={{ b: <strong className="text-text" /> }} /></span>
+                  <button type="button" onClick={() => setParams((p) => { p.delete('role'); return p; }, { replace: true })} className="label-caps text-tungsten hover:underline">{t('SpacePage.showEveryone')}</button>
                 </li>
               )}
               {shownMembers.map((m) => (
@@ -175,10 +182,10 @@ export function SpacePage() {
                   </span>
                 </li>
               ))}
-              {shownMembers.length === 0 && <li className="text-sm text-muted">No demo members yet.</li>}
+              {shownMembers.length === 0 && <li className="text-sm text-muted">{t('SpacePage.noMembers')}</li>}
             </ul>
           ) : (
-            <EmptyState title="Member list is private">Only members of this Space can see who else is here.</EmptyState>
+            <EmptyState title={t('SpacePage.listPrivateTitle')}>{t('SpacePage.listPrivateBody')}</EmptyState>
           )
         )}
 
@@ -197,8 +204,8 @@ export function SpacePage() {
             slides={{ owner: { kind: 'space', id: space.id }, banner: space.cover, bannerShade, pageHasTitle: true, onChanged: refresh }}
             picture={{ current: icon, initials: space.name.slice(0, 2), onSave: async (p) => refresh(await setSpacePicture(viewer, space.id, 'avatar', p)) }}
             pictureToggle={{
-              checked: showAvatar, label: 'Show the Space picture over the banner',
-              hint: 'On by default. Off: the banner shows without the square Space picture.',
+              checked: showAvatar, label: t('SpacePage.pictureToggle'),
+              hint: t('SpacePage.pictureToggleHint'),
               onChange: async (on) => refresh(await setPageShowAvatar(viewer, { kind: 'space', id: space.id }, on)),
             }}
             about={{ onEdit: () => { setEditingAbout(true); setTab('About'); } }}
@@ -218,7 +225,7 @@ export function SpacePage() {
                     </span>
                     <span>
                       <span className="block font-display text-xl">{e.title}</span>
-                      <span className="block text-xs text-muted">{e.kind} · {d.full} · {e.location}</span>
+                      <span className="block text-xs text-muted">{t(`feed:eventKinds.${e.kind}`, { defaultValue: e.kind })} · {d.full} · {e.location}</span>
                       <span className="mt-1 block text-sm text-text/85">{e.summary}</span>
                     </span>
                   </li>
@@ -226,7 +233,7 @@ export function SpacePage() {
               })}
             </ul>
           ) : (
-            <EmptyState title="No events scheduled">Events for this Space will show up here.</EmptyState>
+            <EmptyState title={t('SpacePage.noEventsTitle')}>{t('SpacePage.noEventsBody')}</EmptyState>
           )
         )}
       </section>

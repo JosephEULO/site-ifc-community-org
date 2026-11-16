@@ -10,6 +10,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { rankedRoleLabels } from '@/core/taxonomy';
 import { Avatar, Icon } from '@/design-system';
 import { StudioIcon, type StudioIconName } from './messages/icons';
+import { useT } from '@/core/i18n';
 
 const item = 'flex items-center gap-4 rounded-lg px-3 py-2.5 text-[15px] text-text outline-none transition data-[highlighted]:bg-surface-2 data-[highlighted]:text-tungsten';
 const iconClass = 'size-5 shrink-0 text-text';
@@ -21,7 +22,7 @@ const glyph = (g: Glyph) => ('studio' in g ? <StudioIcon name={g.studio} classNa
 function MenuLink({ to, icon, children, extra }: { to: string; icon: Glyph; children: ReactNode; extra?: ReactNode }) {
   return (
     <Dropdown.Item asChild>
-      <Link to={to} className={item}>{glyph(icon)}<span className="flex-1">{children}</span>{extra}</Link>
+      <Link to={to} className={item}>{glyph(icon)}<span className="min-w-0 flex-1 break-words">{children}</span>{extra}</Link>
     </Dropdown.Item>
   );
 }
@@ -33,6 +34,7 @@ function MenuLink({ to, icon, children, extra }: { to: string; icon: Glyph; chil
  */
 export function UserMenu() {
   const { viewer, account } = useViewer();
+  const { t } = useT('studio');
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const setAccount = useSession((s) => s.setAccount);
@@ -44,11 +46,11 @@ export function UserMenu() {
 
   return (
     <Dropdown.Root>
-      <Dropdown.Trigger className="group flex items-center gap-2 rounded-xl border border-transparent py-1 pl-1 pr-2.5 text-sm transition hover:border-line data-[state=open]:border-tungsten">
+      <Dropdown.Trigger className="group flex items-center gap-2 rounded-xl border border-transparent py-1 ps-1 pe-2.5 text-sm transition hover:border-line data-[state=open]:border-tungsten">
         <Avatar member={me} size="sm" />
         <span className="hidden max-w-[10rem] truncate font-medium sm:block">{me.displayName}</span>
         <Icon name="chevron" className="size-4 text-muted transition group-data-[state=open]:rotate-180" />
-        <span className="sr-only">Account menu</span>
+        <span className="sr-only">{t('UserMenu.accountMenu')}</span>
       </Dropdown.Trigger>
       <Dropdown.Portal>
         <Dropdown.Content
@@ -64,32 +66,32 @@ export function UserMenu() {
               {roles.length > 0 && <p className="break-words text-sm text-muted">{roles.join(' • ')}</p>}
               <Dropdown.Item asChild>
                 <Link to={`/members/${me.handle}`} className="mt-1 inline-flex items-center gap-1.5 rounded text-sm font-medium text-tungsten outline-none data-[highlighted]:underline">
-                  View My Profile <span aria-hidden>→</span>
+                  {t('UserMenu.viewMyProfile')} <span aria-hidden>→</span>
                 </Link>
               </Dropdown.Item>
             </div>
           </div>
           <Dropdown.Separator className={separator} />
-          <MenuLink to={`/members/${me.handle}`} icon={{ studio: 'user' }}>My Profile</MenuLink>
-          <MenuLink to="/me/edit" icon={{ studio: 'pencil' }}>Edit Profile</MenuLink>
-          <MenuLink to="/me/edit#roles-h" icon={{ studio: 'layers' }}>My Roles &amp; Skills</MenuLink>
-          <MenuLink to="/projects" icon={{ studio: 'folder' }}>My Projects</MenuLink>
-          <MenuLink to="/rough-cuts" icon={{ studio: 'clapper' }} extra={<span className="rounded-full bg-tungsten px-2.5 py-0.5 text-xs font-semibold text-ink">Rough Cuts</span>}>My Submissions</MenuLink>
-          <MenuLink to="/saved" icon={{ ds: 'saved' }}>Saved Items</MenuLink>
+          <MenuLink to={`/members/${me.handle}`} icon={{ studio: 'user' }}>{t('UserMenu.myProfile')}</MenuLink>
+          <MenuLink to="/me/edit" icon={{ studio: 'pencil' }}>{t('UserMenu.editProfile')}</MenuLink>
+          <MenuLink to="/me/edit#roles-h" icon={{ studio: 'layers' }}>{t('UserMenu.rolesSkills')}</MenuLink>
+          <MenuLink to="/projects" icon={{ studio: 'folder' }}>{t('UserMenu.myProjects')}</MenuLink>
+          <MenuLink to="/rough-cuts" icon={{ studio: 'clapper' }} extra={<span className="rounded-full bg-tungsten px-2.5 py-0.5 text-xs font-semibold text-ink">{t('UserMenu.roughCuts')}</span>}>{t('UserMenu.mySubmissions')}</MenuLink>
+          <MenuLink to="/saved" icon={{ ds: 'saved' }}>{t('UserMenu.savedItems')}</MenuLink>
           <Dropdown.Separator className={separator} />
-          <MenuLink to="/settings" icon={{ ds: 'gear' }}>Account Settings</MenuLink>
-          <MenuLink to="/settings#notifications" icon={{ ds: 'bell' }}>Notification Preferences</MenuLink>
-          <MenuLink to="/help" icon={{ ds: 'help' }}>Help &amp; Support</MenuLink>
+          <MenuLink to="/settings" icon={{ ds: 'gear' }}>{t('UserMenu.accountSettings')}</MenuLink>
+          <MenuLink to="/settings#notifications" icon={{ ds: 'bell' }}>{t('UserMenu.notificationPrefs')}</MenuLink>
+          <MenuLink to="/help" icon={{ ds: 'help' }}>{t('UserMenu.help')}</MenuLink>
           <Dropdown.Separator className={separator} />
           <Dropdown.Item className={item} onSelect={async () => { await signOut(); queryClient.clear(); navigate('/'); }}>
-            <StudioIcon name="logout" className={iconClass} />Log Out
+            <StudioIcon name="logout" className={iconClass} />{t('UserMenu.logOut')}
           </Dropdown.Item>
 
           {BACKEND === 'mock' && (
             <>
               <Dropdown.Separator className={separator} />
-              <Dropdown.Label className="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-[0.16em] text-tungsten">Demo: view as</Dropdown.Label>
-              <p className="px-3 pb-2 text-xs text-muted">Test accounts, not real sign-in.</p>
+              <Dropdown.Label className="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-[0.16em] text-tungsten">{t('UserMenu.demoViewAs')}</Dropdown.Label>
+              <p className="px-3 pb-2 text-xs text-muted">{t('UserMenu.testAccounts')}</p>
               <Dropdown.RadioGroup value={account.id} onValueChange={(id) => { queryClient.clear(); setAccount(id); }}>
                 {accounts.map((a) => (
                   <Dropdown.RadioItem
@@ -102,8 +104,8 @@ export function UserMenu() {
                   </Dropdown.RadioItem>
                 ))}
               </Dropdown.RadioGroup>
-              <Dropdown.Item asChild><Link to="/welcome" className={item}>Profile setup</Link></Dropdown.Item>
-              <Dropdown.Item asChild><Link to="/sign-in" className={item}>Sign-in screens</Link></Dropdown.Item>
+              <Dropdown.Item asChild><Link to="/welcome" className={item}>{t('UserMenu.profileSetup')}</Link></Dropdown.Item>
+              <Dropdown.Item asChild><Link to="/sign-in" className={item}>{t('UserMenu.signInScreens')}</Link></Dropdown.Item>
             </>
           )}
         </Dropdown.Content>

@@ -18,6 +18,7 @@ import { spaceTierStore } from './spaceTiers';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
 import { discountWords, money, tierName } from './format';
+import { t } from '@/core/i18n';
 import type {
   AmbassadorDashboard, AmbassadorRow, BillingSettings, BillingSummary, CheckoutPlan, CheckoutStart, CodeCheck, DiscountCode,
   NewDiscountCode, PaidTierId, ReferralLink, StripeKeysInput, StripeStatus, SubscriptionInfo, TierId, TierPlan, TrialDays,
@@ -31,6 +32,8 @@ const DAY = 86_400_000;
 const iso = (ms: number) => new Date(ms).toISOString();
 
 export const PREVIEW_STRIPE_LABEL = 'Preview: nothing is charged. On the live site this opens Stripe.';
+/** PREVIEW_STRIPE_LABEL in the member's language, for screens. */
+export const previewStripeLabel = () => t('core:Billing.previewStripe');
 export const ADMIN_ONLY = 'Only the Super Admin can do that.';
 
 interface Grant { tier: TierId; endsAt: string | null; note: string }

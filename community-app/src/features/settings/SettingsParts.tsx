@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { Card } from '@/design-system';
 
-export const selectClass = 'border border-line bg-surface-2 px-3 py-2.5 text-sm text-text focus:border-tungsten focus:outline-none';
+export const selectClass = 'w-full min-w-0 max-w-full sm:w-auto border border-line bg-surface-2 px-3 py-2.5 text-sm text-text focus:border-tungsten focus:outline-none';
 
 /** One Settings card, with its heading. */
 export function Section({ title, description, children, badge, anchor }: { title: string; description?: string; children: React.ReactNode; badge?: React.ReactNode; anchor?: string }) {
@@ -22,7 +22,7 @@ export function Section({ title, description, children, badge, anchor }: { title
 export function Row({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-2 border-t border-line pt-4 first:border-t-0 first:pt-0 sm:flex-row sm:items-center sm:justify-between">
-      <div>
+      <div className="min-w-0 break-words">
         <p className="text-sm font-medium">{label}</p>
         {hint && <p className="text-xs text-muted">{hint}</p>}
       </div>

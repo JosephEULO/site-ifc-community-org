@@ -3,6 +3,7 @@
  * preview, the database screens and the tests all use the same ones. The database checks the same limits again
  * (supabase/migrations/20261116200000_casting_calls_module.sql and 20261116210000_job_board_module.sql).
  */
+import { t } from '@/core/i18n';
 import {
   CASTING_ROLE_LIMITS, PRODUCTION_LABELS, ROLE_KIND_LABELS, UNION_LABELS, AUDITION_LABELS, EXPERIENCE_LABELS, PAY_TYPE_LABELS,
   type AuditionType, type CastingCall, type CastingRole, type CastingRoleKind, type Experience, type Job, type PayType, type ProductionType, type UnionStatus,
@@ -36,19 +37,19 @@ export const blankRole = (taken: string[] = []): CastingRole => ({ id: newRoleId
 export function castingRoleProblems(roles: CastingRole[] | undefined): string[] {
   if (roles === undefined) return [];
   const e: string[] = [];
-  if (!roles.length) e.push('Add at least one role.');
-  if (roles.length > CASTING_ROLE_LIMITS.roles) e.push(`List up to ${CASTING_ROLE_LIMITS.roles} roles in one call.`);
+  if (!roles.length) e.push(t('core:Collab.roles.none'));
+  if (roles.length > CASTING_ROLE_LIMITS.roles) e.push(t('core:Collab.roles.tooMany', { max: CASTING_ROLE_LIMITS.roles }));
   const ids = new Set<string>();
   roles.forEach((r, i) => {
-    const n = `Role ${i + 1}`;
-    if (!/^[a-z0-9-]{1,40}$/.test(r.id) || ids.has(r.id)) e.push(`${n} needs a fresh start: remove it and add it again.`);
+    const n = i + 1;
+    if (!/^[a-z0-9-]{1,40}$/.test(r.id) || ids.has(r.id)) e.push(t('core:Collab.roles.fresh', { n }));
     ids.add(r.id);
     const name = r.name.trim();
-    if (name.length < 2 || name.length > CASTING_ROLE_LIMITS.name) e.push(`${n}: give it a name of 2 to ${CASTING_ROLE_LIMITS.name} characters.`);
-    if (r.kind !== null && !isRoleKind(r.kind)) e.push(`${n}: choose the kind of role.`);
-    if (r.ageRange.length > CASTING_ROLE_LIMITS.ageRange) e.push(`${n}: keep the age range short.`);
-    if (r.gender.length > CASTING_ROLE_LIMITS.gender) e.push(`${n}: keep the gender line short.`);
-    if (r.description.length > CASTING_ROLE_LIMITS.description) e.push(`${n}: keep the role notes to ${CASTING_ROLE_LIMITS.description} characters.`);
+    if (name.length < 2 || name.length > CASTING_ROLE_LIMITS.name) e.push(t('core:Collab.roles.name', { n, max: CASTING_ROLE_LIMITS.name }));
+    if (r.kind !== null && !isRoleKind(r.kind)) e.push(t('core:Collab.roles.kind', { n }));
+    if (r.ageRange.length > CASTING_ROLE_LIMITS.ageRange) e.push(t('core:Collab.roles.age', { n }));
+    if (r.gender.length > CASTING_ROLE_LIMITS.gender) e.push(t('core:Collab.roles.gender', { n }));
+    if (r.description.length > CASTING_ROLE_LIMITS.description) e.push(t('core:Collab.roles.notes', { n, max: CASTING_ROLE_LIMITS.description }));
   });
   return e;
 }

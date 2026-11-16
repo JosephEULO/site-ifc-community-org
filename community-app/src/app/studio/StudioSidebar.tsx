@@ -8,6 +8,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { useSession } from '@/core/auth/session';
 import type { FeatureModule } from '@/core/modules/registry';
 import { Icon } from '@/design-system';
+import { useT } from '@/core/i18n';
 import { STUDIO_LABELS, studioActiveId, studioMenuGroups } from './studioMenu';
 
 function useCounts() {
@@ -30,8 +31,9 @@ function BellIcon({ className }: { className?: string }) {
   );
 }
 
-function StudioItem({ module, active, badge, badgeLabel = 'unread', dot, onNavigate }: { module: FeatureModule; active: boolean; badge?: number; badgeLabel?: string; dot?: boolean; onNavigate?: () => void }) {
-  const label = STUDIO_LABELS[module.id] ?? module.label;
+function StudioItem({ module, active, badge, badgeLabel, dot, onNavigate }: { module: FeatureModule; active: boolean; badge?: number; badgeLabel?: string; dot?: boolean; onNavigate?: () => void }) {
+  const { t } = useT('studio');
+  const label = t(`Nav.${module.id}`, { defaultValue: STUDIO_LABELS[module.id] ?? module.label });
   return (
     <Link
       to={module.path}
@@ -46,25 +48,26 @@ function StudioItem({ module, active, badge, badgeLabel = 'unread', dot, onNavig
         {module.id === 'notifications' ? <BellIcon className="size-6" /> : <Icon name={module.icon} className="size-6 [stroke-width:1.45]" />}
         {dot && <span aria-hidden className="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-[#e5484d]" />}
       </span>
-      <span className="truncate">{label}</span>
+      <span className="min-w-0 break-words leading-tight">{label}</span>
       {badge ? (
-        <span className={clsx('ml-auto grid min-w-6 place-items-center rounded-full px-1.5 text-xs font-semibold leading-6', active ? 'bg-ink text-tungsten' : 'bg-tungsten text-ink')}>
-          {badge}<span className="sr-only"> {badgeLabel}</span>
+        <span className={clsx('ms-auto grid min-w-6 place-items-center rounded-full px-1.5 text-xs font-semibold leading-6', active ? 'bg-ink text-tungsten' : 'bg-tungsten text-ink')}>
+          {badge}<span className="sr-only"> {badgeLabel ?? t('Sidebar.unread')}</span>
         </span>
-      ) : dot ? <span className="sr-only">(new)</span> : null}
+      ) : dot ? <span className="sr-only">{t('Sidebar.new')}</span> : null}
     </Link>
   );
 }
 
 /** The Studio layout's side menu: logo, then the menu in Joey's order, in groups split by thin rules. */
-export function StudioNav({ modules, activeId, label = 'Main', onNavigate }: { modules: FeatureModule[]; activeId: string | undefined; label?: string; onNavigate?: () => void }) {
+export function StudioNav({ modules, activeId, label, onNavigate }: { modules: FeatureModule[]; activeId: string | undefined; label?: string; onNavigate?: () => void }) {
   const { viewer } = useViewer();
+  const { t } = useT('studio');
   const counts = useCounts();
   const groups = studioMenuGroups(modules, Boolean(viewer.member));
   const location = useLocation();
   const current = studioActiveId(activeId, location.pathname, location.search);
   return (
-    <nav aria-label={label} className="flex flex-col">
+    <nav aria-label={label ?? t('Sidebar.main')} className="flex flex-col">
       {groups.map((g, i) => (
         <ul key={g.id} className={clsx('flex flex-col gap-0.5', i > 0 && 'mt-3 border-t border-line pt-3')}>
           {g.items.map((m) => (
@@ -73,7 +76,7 @@ export function StudioNav({ modules, activeId, label = 'Main', onNavigate }: { m
                 module={m}
                 active={m.id === current}
                 badge={m.id === 'messages' ? counts.messages : m.id === 'connections' ? counts.connections : undefined}
-                badgeLabel={m.id === 'connections' ? (counts.connections === 1 ? 'request waiting' : 'requests waiting') : undefined}
+                badgeLabel={m.id === 'connections' ? t('Sidebar.requestsWaiting', { count: counts.connections }) : undefined}
                 dot={m.id === 'notifications' && counts.notifications > 0}
                 onNavigate={onNavigate}
               />

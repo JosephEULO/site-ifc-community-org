@@ -1,0 +1,74 @@
+{
+  "Kinds": {
+    "local_business": {
+      "label": "Local business",
+      "plural": "Local businesses"
+    },
+    "gear": {
+      "label": "Gear",
+      "plural": "Gear"
+    },
+    "screening": {
+      "label": "Screening",
+      "plural": "Screenings"
+    },
+    "software": {
+      "label": "Software",
+      "plural": "Software"
+    },
+    "other": {
+      "label": "Other",
+      "plural": "Other"
+    }
+  },
+  "PerksGate": {
+    "signIn": "Sign in to see member perks",
+    "signInButton": "Sign in",
+    "signInBody": "Members get discounts from local businesses and gear houses, and seats at members-only screenings.",
+    "unavailable": "This page isn’t available",
+    "home": "Back to Home",
+    "unavailableBody": "It may have moved, or it isn’t open right now.",
+    "off": "Member perks are switched off. Only you can see them while you set them up; members see nothing until you switch the module on.",
+    "adminModules": "Admin, Modules"
+  },
+  "PerksPage": {
+    "eyebrow": "For members",
+    "title": "Member perks",
+    "sample": "Sample perks",
+    "add": "Add a perk",
+    "intro": "Discounts from local businesses and gear houses, and seats at members-only screenings. Codes are for members only, so please don’t share them outside the Collective.",
+    "kindFilter": "Kind of perk",
+    "empty": "No perks yet",
+    "emptyStaff": "Add the first perk for members.",
+    "emptyMember": "The team adds perks here. Check back soon."
+  },
+  "PerkCard": {
+    "copyFailed": "Couldn’t copy. Select the code and copy it yourself.",
+    "expired": "Expired {{date}}",
+    "until": "Until {{date}}",
+    "hidden": "Hidden from members",
+    "noLongerSeen": "Members no longer see it",
+    "code": "Code {{code}}",
+    "copy": "Copy code",
+    "for": "for {{title}}",
+    "get": "Get the perk",
+    "confirmRemove": "Remove “{{title}}”?"
+  },
+  "PerkDialog": {
+    "editTitle": "Edit {{title}}",
+    "description": "Members see it on Member perks. Give a code, a link, or both.",
+    "title": "Title",
+    "titlePlaceholder": "15% off weekend rentals",
+    "partner": "Business or partner",
+    "kind": "Kind",
+    "how": "How it works",
+    "code": "Code",
+    "link": "Link",
+    "where": "Where (optional)",
+    "wherePlaceholder": "Brooklyn, NY",
+    "lastDay": "Last day (optional)",
+    "show": "Show it to members",
+    "save": "Save perk",
+    "addPerk": "Add perk"
+  }
+}

@@ -14,10 +14,14 @@ import { useRefreshAfterPicture } from '../media/usePictureSaver';
 import { MoveToTrash } from '@/features/admin/MoveToTrash';
 import { ProjectFormDialog } from './ProjectFormDialog';
 import { useMembersById } from '@/core/members/useMembersById';
+import { fmtDate, Trans, useT } from '@/core/i18n';
+import { useProjectLabels } from './labels';
 
 /** One project or challenge, with an About editor and an Admin section for moderators and Super Admins. */
 function ProjectCard({ project: p, onEdit }: { project: ProjectPreview; onEdit: () => void }) {
   const { viewer } = useViewer();
+  const { t } = useT('projects');
+  const labels = useProjectLabels();
   const refresh = useRefreshAfterPicture();
   const [editingAbout, setEditingAbout] = useState(false);
   const canManage = canManageCommunityContent(viewer);
@@ -28,9 +32,9 @@ function ProjectCard({ project: p, onEdit }: { project: ProjectPreview; onEdit: 
       <HeroBanner banner={p.still} hero={p.hero} label={p.title} compact showAdminNotes={isSuperAdmin(viewer)} className="h-44" />
       <div className="p-5">
         <div className="flex flex-wrap gap-2">
-          <Pill tone={isChallenge ? 'lab' : 'tungsten'}>{p.kind}</Pill>
-          <Pill>{p.stage}</Pill>
-          {p.status === 'closed' && <Pill>Closed</Pill>}
+          <Pill tone={isChallenge ? 'lab' : 'tungsten'}>{labels.kind(p.kind)}</Pill>
+          <Pill>{labels.stage(p.stage)}</Pill>
+          {p.status === 'closed' && <Pill>{t('ProjectCard.closed')}</Pill>}
         </div>
         <h2 className="mt-3 font-display text-2xl"><Link to={`/${isChallenge ? 'challenges' : 'projects'}/${p.id}`} className="hover:text-tungsten">{p.title}</Link></h2>
         <p className="mt-1 text-sm text-muted">{p.summary}</p>
@@ -41,20 +45,20 @@ function ProjectCard({ project: p, onEdit }: { project: ProjectPreview; onEdit: 
         />
         {p.lookingFor.length > 0 && p.status !== 'closed' && (
           <>
-            <p className="mt-4 text-xs uppercase tracking-wider text-muted">Looking for</p>
+            <p className="mt-4 text-xs uppercase tracking-wider text-muted">{t('ProjectCard.lookingFor')}</p>
             <p className="mt-1 text-sm">{p.lookingFor.join(' · ')}</p>
           </>
         )}
-        {p.deadline && <p className="mt-3 text-xs text-muted">Deadline {new Date(`${p.deadline}T12:00:00`).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })}</p>}
+        {p.deadline && <p className="mt-3 text-xs text-muted">{t('ProjectCard.deadline', { date: fmtDate(`${p.deadline}T12:00:00`, { month: 'long', day: 'numeric', year: 'numeric' }) })}</p>}
         {owner && (
           <p className="mt-4 text-xs text-muted">
-            Led by <Link to={`/members/${owner.handle}`} className="text-text hover:underline">{owner.displayName}</Link>
-            {isChallenge && ' · Lab members'}
+            <Trans t={t} i18nKey="ProjectCard.ledBy" values={{ name: owner.displayName }} components={{ a: <Link to={`/members/${owner.handle}`} className="text-text hover:underline" /> }} />
+            {isChallenge && ` · ${t('ProjectCard.labMembers')}`}
           </p>
         )}
         {canManage && (
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <Button type="button" variant="ghost" className="px-3 py-1.5" onClick={onEdit}>Edit<span className="sr-only"> {p.title}</span></Button>
+            <Button type="button" variant="ghost" className="px-3 py-1.5" onClick={onEdit}>{t('common:edit')}<span className="sr-only"> {p.title}</span></Button>
             <MoveToTrash kind="project" id={p.id} label={p.title} />
           </div>
         )}
@@ -63,7 +67,7 @@ function ProjectCard({ project: p, onEdit }: { project: ProjectPreview; onEdit: 
             {/* Projects draw no picture over their banner, so there is no picture switch. */}
             <PageAdminPanel
               level={3}
-              ownerLabel={`${p.title}’s`}
+              ownerLabel={t('ProjectCard.ownerLabel', { title: p.title })}
               pictureOwner={{ kind: 'project', id: p.id }}
               banner={{ current: p.still, onSave: async (pic) => refresh(await setProjectPicture(viewer, p.id, pic)) }}
               slides={{ owner: { kind: 'project', id: p.id }, banner: p.still, onChanged: refresh }}
@@ -88,14 +92,16 @@ export function ProjectsPage({ kind = 'Project' }: { kind?: ProjectPreview['kind
   const canManage = canManageCommunityContent(viewer);
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<ProjectPreview | null>(null);
+  const { t } = useT('projects');
+  const challenges = kind === 'Challenge';
   return (
     <div>
-      <PageHeader eyebrow="Make" title={kind === 'Challenge' ? 'Challenges' : 'Projects'} actions={canManage ? <Button type="button" onClick={() => setCreating(true)}>{kind === 'Challenge' ? 'Create a challenge' : 'Create a project'}</Button> : undefined}>
-        {kind === 'Challenge' ? 'Prompts and deadlines that get new films started. Enter with a film from the Screening room.' : 'Films in motion across the community. Ask to join a team, or answer a casting call.'}
+      <PageHeader eyebrow={t('ProjectsPage.eyebrow')} title={challenges ? t('ProjectsPage.challenges') : t('ProjectsPage.projects')} actions={canManage ? <Button type="button" onClick={() => setCreating(true)}>{challenges ? t('ProjectsPage.createChallenge') : t('ProjectsPage.createProject')}</Button> : undefined}>
+        {challenges ? t('ProjectsPage.introChallenges') : t('ProjectsPage.introProjects')}
       </PageHeader>
       <ul className="grid gap-5 md:grid-cols-2">
         {isLoading && [0, 1].map((i) => <li key={i}><Skeleton className="h-64" /></li>)}
-        {data && !data.some((p) => p.kind === kind) && <li className="md:col-span-2"><Card className="p-6 text-sm text-muted">{kind === 'Challenge' ? 'No challenges yet.' : 'No projects yet.'}</Card></li>}
+        {data && !data.some((p) => p.kind === kind) && <li className="md:col-span-2"><Card className="p-6 text-sm text-muted">{challenges ? t('ProjectsPage.noChallenges') : t('ProjectsPage.noProjects')}</Card></li>}
         {data?.filter((p) => p.kind === kind).map((p, i) => <li key={p.id}><Reveal index={i} className="h-full"><ProjectCard project={p} onEdit={() => setEditing(p)} /></Reveal></li>)}
       </ul>
       {creating && <ProjectFormDialog kind={kind} onClose={() => setCreating(false)} />}

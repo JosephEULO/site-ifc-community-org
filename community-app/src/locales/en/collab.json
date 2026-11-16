@@ -1,0 +1,481 @@
+{
+  "ReportMessageDialog": {
+    "title": "Report this message",
+    "description": "Community moderators see only this message, never the rest of the conversation. The writer isn’t told who reported it.",
+    "thanks": "Thank you. A moderator will look at it.",
+    "whatsWrong": "What’s wrong?",
+    "note": "A note for the moderators",
+    "noteOptional": "A note for the moderators (optional)",
+    "send": "Send report"
+  },
+  "FilmPlayer": {
+    "cantPlay": "This film’s link can’t be played here.",
+    "label": "{{title}}, the film"
+  },
+  "filmStill": {
+    "alt": "Still from {{title}}"
+  },
+  "Labels": {
+    "union": {
+      "non_union": "Non-union",
+      "sag_aftra": "SAG-AFTRA",
+      "union": "Union",
+      "either": "Union or non-union"
+    },
+    "roleKind": {
+      "lead": "Lead",
+      "supporting": "Supporting",
+      "featured": "Featured",
+      "background": "Background",
+      "voice": "Voice",
+      "stunt": "Stunts",
+      "dance": "Dance & Movement",
+      "host": "Host"
+    },
+    "production": {
+      "short": "Short film",
+      "feature": "Feature",
+      "series": "Series",
+      "commercial": "Commercial",
+      "music_video": "Music video",
+      "web": "Web series",
+      "documentary": "Documentary",
+      "student": "Student film",
+      "theater": "Theater",
+      "other": "Other"
+    },
+    "audition": {
+      "self_tape": "Self-tape",
+      "in_person": "In person",
+      "online": "Online call",
+      "either": "Self-tape or in person"
+    },
+    "experience": {
+      "entry": "Entry level",
+      "mid": "Some experience",
+      "senior": "Seasoned",
+      "any": "Any level"
+    },
+    "payType": {
+      "day": "Day rate",
+      "hourly": "Hourly",
+      "weekly": "Weekly",
+      "flat": "Flat fee",
+      "salary": "Salary"
+    },
+    "application": {
+      "submitted": "Sent",
+      "shortlisted": "Shortlisted",
+      "declined": "Not this time",
+      "hired": "Hired",
+      "withdrawn": "Withdrawn"
+    },
+    "audience": {
+      "members": "All members",
+      "filmmakers": "Filmmaker tier and up",
+      "team": "Only me and the moderators"
+    },
+    "department": {
+      "Directing": "Directing",
+      "Producing": "Producing",
+      "Writing": "Writing",
+      "Production": "Production",
+      "Camera": "Camera",
+      "LightingGrip": "Lighting & Grip",
+      "Sound": "Sound",
+      "ArtDepartment": "Art Department",
+      "HairMakeupWardrobe": "Hair, Makeup & Wardrobe",
+      "Postproduction": "Post-production",
+      "VFXAnimation": "VFX & Animation",
+      "Acting": "Acting",
+      "Other": "Other"
+    },
+    "reportReason": {
+      "spam": "Spam or scam",
+      "harassment": "Harassment or bullying",
+      "hate": "Hate or discrimination",
+      "sexual": "Sexual content",
+      "violence": "Violence or threats",
+      "privacy": "Private information",
+      "copyright": "Someone else’s work without permission",
+      "other": "Something else"
+    },
+    "guideNote": {
+      "off": "This guide isn’t taking chats right now.",
+      "limit": "You’ve reached today’s limit for messages to guides. Try again tomorrow.",
+      "spend_limit": "The guides have reached this month’s limit, so they can’t answer right now.",
+      "person": "You can still reach a person through Help."
+    }
+  },
+  "ApplyDialog": {
+    "title": "Apply: {{title}}",
+    "description": "Only the person who posted it sees your application, with your profile. You’ll get a notification when they answer.",
+    "whichRole": "Which role?",
+    "why": "Why you’re right for it",
+    "reelLink": "Your reel on YouTube or Vimeo (optional)",
+    "portfolioLink": "A portfolio or reel link (optional)",
+    "send": "Send application"
+  },
+  "ApplicationsPanel": {
+    "youApplied": "You applied on {{date}}.",
+    "youAppliedFor": "You applied for {{role}} on {{date}}.",
+    "withdraw": "Withdraw my application",
+    "heading": "Applications ({{n}})",
+    "introCasting": "Only you see these. Applicants get a notification when you shortlist or decline them.",
+    "introJob": "Only you see these. Applicants get a notification when you shortlist or decline them, or hire them.",
+    "none": "No applications yet.",
+    "applied": "Applied {{date}}",
+    "appliedFor": "For {{role}} · Applied {{date}}",
+    "watchReel": "Watch their reel",
+    "seeWork": "See their work",
+    "shortlist": "Shortlist",
+    "hire": "Hire",
+    "decline": "Decline"
+  },
+  "JobKind": {
+    "gig": "Paid gig",
+    "crew_call": "Crew call"
+  },
+  "JobCard": {
+    "posterAlt": "{{department}} job",
+    "remote": "Remote",
+    "applyBy": "Apply by {{date}}"
+  },
+  "JobsPage": {
+    "eyebrow": "Make",
+    "title": "Job board",
+    "sample": "Sample jobs",
+    "post": "Post a job",
+    "intro": "Paid gigs and crew calls from members. Every listing shows its rate.",
+    "department": "Department",
+    "allDepartments": "All departments",
+    "empty": "No open jobs",
+    "tryAnother": "Try another department.",
+    "checkBack": "Check back soon."
+  },
+  "JobPage": {
+    "missing": "This job isn’t here",
+    "allJobs": "All jobs",
+    "filled": "Filled",
+    "closed": "Closed",
+    "dates": "Dates",
+    "where": "Where",
+    "applyBy": "Apply by",
+    "posted": "Posted {{date}}",
+    "apply": "Apply",
+    "signIn": "Sign in as a member to apply.",
+    "edit": "Edit, fill or close"
+  },
+  "JobForm": {
+    "editTitle": "Edit job",
+    "postTitle": "Post a job",
+    "description": "Every job lists its pay. Any member can apply; applications come to you only.",
+    "title": "Title",
+    "titlePlaceholder": "Gaffer for a two-day short",
+    "kind": "Kind",
+    "department": "Department",
+    "rate": "Rate",
+    "ratePlaceholder": "$350 a day",
+    "howItPays": "How it pays",
+    "notSet": "Not set",
+    "people": "People needed",
+    "experience": "Experience",
+    "union": "Union status",
+    "dates": "Dates",
+    "location": "Location",
+    "locationPlaceholder": "Newark, NJ",
+    "applyBy": "Apply by",
+    "remote": "Can be done remotely",
+    "about": "About the job",
+    "status": "Status",
+    "open": "Open",
+    "postJob": "Post job"
+  },
+  "CastingCallCard": {
+    "posterAlt": "Casting call: {{role}}",
+    "roles_one": "{{count}} role",
+    "roles_other": "{{count}} roles",
+    "unpaid": "Unpaid"
+  },
+  "CastingPage": {
+    "title": "Casting calls",
+    "sample": "Sample calls",
+    "post": "Post a casting call",
+    "intro": "Roles open across the community.",
+    "introApply": "Apply through the site; your application goes to the poster only.",
+    "introTier": "Applying starts at the Talent tier.",
+    "empty": "No open casting calls",
+    "emptyBody": "Check back soon, or browse Actors & Crew."
+  },
+  "CastingCallPage": {
+    "missing": "This casting call isn’t here",
+    "all": "All casting calls",
+    "forProject": "For <a>{{title}}</a>",
+    "shootDates": "Shoot dates",
+    "tier": "Applying to casting calls starts at the Talent tier.",
+    "seeTiers": "See tiers",
+    "edit": "Edit or close"
+  },
+  "RoleEditor": {
+    "legend": "Role {{n}}",
+    "legendNamed": "Role {{n}}: {{name}}",
+    "name": "Character or part",
+    "namePlaceholder": "Marisol, 30s",
+    "kind": "Kind of role",
+    "age": "Playing age",
+    "agePlaceholder": "30 to 40",
+    "gender": "Gender",
+    "genderPlaceholder": "Any",
+    "about": "About this role (optional)",
+    "remove": "Remove role {{n}}"
+  },
+  "CastingCallForm": {
+    "editTitle": "Edit casting call",
+    "description": "Members from the Talent tier up can apply. Their applications come to you only.",
+    "titlePlaceholder": "Two leads for a short drama",
+    "project": "For one of your projects (optional)",
+    "noProject": "Not for a project",
+    "about": "About the project and the shoot",
+    "production": "Production",
+    "auditions": "Auditions",
+    "roles": "Roles",
+    "rolesCount": "({{n}} of {{max}})",
+    "addRole": "Add another role",
+    "notes": "Audition notes (optional)",
+    "notesPlaceholder": "What to put in a self-tape, where sides come from, callback dates",
+    "paid": "These roles are paid",
+    "pay": "What it pays",
+    "payPlaceholder": "$200 a day",
+    "locationPlaceholder": "Elizabeth, NJ",
+    "closed": "Closed to new applications",
+    "postCall": "Post casting call"
+  },
+  "AskToJoinDialog": {
+    "title": "Ask to join {{title}}",
+    "description": "The owner sees your note and your profile, and answers yes or no. You’ll get a notification.",
+    "role": "The role you’d take on",
+    "note": "A note about you",
+    "notePlaceholder": "What you’ve done, what you’d bring, when you’re free.",
+    "send": "Send request"
+  },
+  "ProjectPage": {
+    "allChallenges": "All challenges",
+    "allProjects": "All projects",
+    "missingChallenge": "This challenge isn’t here",
+    "missingProject": "This project isn’t here",
+    "lookingFor": "Looking for",
+    "entriesClose": "Entries close {{date}}",
+    "deadline": "Deadline {{date}}",
+    "ledBy": "Led by <a>{{name}}</a>",
+    "askToJoin": "Ask to join",
+    "withdraw": "Withdraw my request",
+    "onTeam": "You’re on this team.",
+    "enterFilm": "Enter a film",
+    "signInToEnter": "Sign in to enter a film.",
+    "team": "The team",
+    "owner": "Owner",
+    "teamMember": "Team member",
+    "leave": "Leave",
+    "requests": "Requests to join",
+    "noRequests": "No requests waiting.",
+    "wantsToBe": "Wants to be {{role}}",
+    "addToTeam": "Add to team",
+    "addCall": "Add a casting call",
+    "noCalls": "No open casting calls for this project.",
+    "entries": "Entries",
+    "entriesIntro": "Films entered through the Screening room. A moderator lists each one first.",
+    "noEntries": "No entries showing yet.",
+    "reviewHiddenOwner": "A moderator hid this project after a report. Only you and the moderators can see it.",
+    "reviewHidden": "Hidden by a moderator. Only its owner and the moderators can see it.",
+    "reviewReportedOwner": "Someone reported this project, so only you and the moderators can see it until a moderator looks at it.",
+    "reviewReported": "Reported: only its owner and the moderators can see it until a moderator looks at it in the Moderation queue.",
+    "report": "Report project",
+    "showAgain": "Show project again",
+    "hide": "Hide project"
+  },
+  "Films": {
+    "rough_cut": {
+      "title": "Rough Cuts",
+      "intro": "Works in progress shared for honest notes. Leave feedback at a time code so the filmmaker can find the moment.",
+      "empty": "No rough cuts shared yet.",
+      "missing": "This rough cut isn’t here"
+    },
+    "screening": {
+      "title": "The Screening room",
+      "intro": "Finished films from the community. A moderator looks at each one before it’s listed. Vote for the ones that stay with you.",
+      "empty": "No films in the Screening room yet.",
+      "missing": "This film isn’t here"
+    }
+  },
+  "FilmStatus": {
+    "pending": "Waiting for review",
+    "listed": "Listed",
+    "declined": "Not listed",
+    "withdrawn": "Taken down"
+  },
+  "FilmCard": {
+    "insight": "Insight",
+    "minutes": "{{n}} min",
+    "votes_one": "{{count}} vote",
+    "votes_other": "{{count}} votes"
+  },
+  "SubmitFilmDialog": {
+    "titleChallenge": "Enter a film in this challenge",
+    "titleRough": "Share a rough cut",
+    "titleScreening": "Submit a film to the Screening room",
+    "descriptionRough": "Your cut shows from YouTube or Vimeo; nothing is uploaded here. Unlisted links work.",
+    "descriptionScreening": "Your film shows from YouTube or Vimeo; nothing is uploaded here. A moderator reviews it before it’s listed.",
+    "logline": "Logline",
+    "link": "YouTube or Vimeo link",
+    "runtime": "Runtime in minutes (optional)",
+    "audience": "Who can watch",
+    "credits": "Credits (optional)",
+    "notesWanted": "What notes you want (optional)",
+    "notesPlaceholder": "Pacing in the second act, the ending",
+    "beforeShare": "Before you share",
+    "consentRights": "I made this film or have the rights to share it, including its music.",
+    "consentPeople": "Everyone on screen agreed to be shown to community members.",
+    "shareRough": "Share rough cut",
+    "submit": "Submit for review"
+  },
+  "FilmsPage": {
+    "eyebrow": "Watch",
+    "sample": "Sample films",
+    "submit": "Submit a film",
+    "tier": "Sharing starts at the Filmmaker tier.",
+    "waiting": "Waiting for your review ({{n}})",
+    "beFirst": "Be the first to share one."
+  },
+  "ReviewPanel": {
+    "title": "Moderator review",
+    "intro": "The filmmaker gets a notification with your note.",
+    "note": "Note to the filmmaker (optional)",
+    "list": "List it",
+    "dontList": "Don’t list it"
+  },
+  "AwardsPanel": {
+    "title": "Awards",
+    "give": "Give an award",
+    "placeholder": "Best Short, Fall Challenge",
+    "giveButton": "Give award"
+  },
+  "FeedbackSection": {
+    "notes": "Notes ({{n}})",
+    "comments": "Comments ({{n}})",
+    "lookingFor": "The filmmaker is looking for notes on: {{notes}}",
+    "at": "At {{time}}",
+    "hidden": "Hidden",
+    "restore": "Restore",
+    "hide": "Hide",
+    "noteFrom": "note from {{name}}",
+    "yourNote": "Your note",
+    "yourComment": "Your comment",
+    "timecode": "At time code (optional)",
+    "timeError": "Write the time as minutes:seconds, like 4:05."
+  },
+  "FilmPage": {
+    "backTo": "Back to {{title}}",
+    "moderatorNote": "Moderator note: {{note}}",
+    "voted": "Voted",
+    "vote": "Vote for this film",
+    "edit": "Edit film",
+    "confirmTakeDown": "Take “{{title}}” down? Its notes go with it from view.",
+    "takeDown": "Take it down"
+  },
+  "EditFilmDialog": {
+    "title": "Edit the film",
+    "staff": "You're editing {{name}}'s film. The change is noted in the Audit log with your name.",
+    "owner": "Change the words members see. To change the video, add a new version.",
+    "genre": "Genre",
+    "format": "Format",
+    "stage": "Stage",
+    "director": "Director",
+    "statement": "Filmmaker's statement",
+    "save": "Save changes"
+  },
+  "ConversationList": {
+    "noneArchived": "Nothing archived.",
+    "none": "No messages yet. Start one from a member’s profile with “Message”.",
+    "archivedLabel": "Archived conversations",
+    "label": "Your conversations",
+    "you": "You: ",
+    "unread": "unread"
+  },
+  "ConversationView": {
+    "unavailable": "This conversation isn’t available.",
+    "back": "Back to your conversations",
+    "unarchive": "Unarchive",
+    "archive": "Archive",
+    "confirmBlock": "Block {{name}}? Neither of you can message the other, and this conversation is hidden. You can unblock them in Settings.",
+    "block": "Block",
+    "messagesWith": "Messages with {{name}}",
+    "youSaid": "You",
+    "report": "Report",
+    "thisMessage": "this message",
+    "messageField": "Message {{name}}",
+    "placeholder": "Write a message. Never share passwords or card numbers.",
+    "notTaking": "{{name}} isn’t taking messages from you right now.",
+    "aiWrites": "An AI writes these replies. You can always reach a person through <a>Help</a>."
+  },
+  "MessagesPage": {
+    "signIn": "Sign in to see your messages",
+    "signInButton": "Sign in",
+    "eyebrow": "Connect",
+    "title": "Messages",
+    "sample": "Sample messages",
+    "intro": "Private conversations between two members. Who can write to you is in Settings, Privacy.",
+    "inbox": "Inbox",
+    "archived": "Archived",
+    "choose": "Choose a conversation, or start one with New message."
+  },
+  "BlockedMembers": {
+    "none": "You haven’t blocked anyone.",
+    "unblock": "Unblock"
+  },
+  "MessageButton": {
+    "message": "Message"
+  },
+  "FirstMessageDialog": {
+    "neverShare": "Never share passwords or card numbers.",
+    "private": "Only the two of you see this conversation. Never share passwords or card numbers.",
+    "yourMessage": "Your message"
+  },
+  "NewMessage": {
+    "button": "New message",
+    "description": "Only the two of you see a conversation. Never share passwords or card numbers.",
+    "to": "To",
+    "toPlaceholder": "A member’s name or @handle",
+    "noMatch": "No members match that.",
+    "change": "Change",
+    "checking": "Checking…",
+    "existing": "You already have a conversation with {{name}}.",
+    "notTaking": "{{name}} isn’t taking messages from you.",
+    "open": "Open conversation"
+  },
+  "LoungeChat": {
+    "notIncluded": "The Lounge isn’t part of your membership yet.",
+    "quiet": "It’s quiet in here. Say hello.",
+    "messages": "Lounge messages",
+    "messageFrom": "message from {{name}}",
+    "field": "Message the Lounge",
+    "placeholder": "Say something to the community"
+  },
+  "ChatReports": {
+    "title": "Reported chat messages",
+    "intro": "From the Lounge and direct messages. You see only the message that was reported, never the rest of a private conversation.",
+    "none": "No reported chat messages.",
+    "lounge": "Lounge",
+    "direct": "Direct message",
+    "count_one": "{{count}} report, first {{ago}}",
+    "count_other": "{{count}} reports, first {{ago}}",
+    "deleted": "Deleted member",
+    "reasons": "Reasons: ",
+    "hide": "Hide the message",
+    "dismiss": "Dismiss"
+  },
+  "GuideChatNotice": {
+    "label": "{{name}} is an AI",
+    "body": "{{name}} is an AI guide, not a person: an AI writes its replies. You can always reach a person through <a>Help</a>.",
+    "gotIt": "Got it"
+  }
+}

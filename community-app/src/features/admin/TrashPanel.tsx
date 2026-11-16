@@ -1,15 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { listTrash, purgeItem, restoreItem, TRASH_KIND_LABEL, type TrashEntry } from '@/core/operations';
-import { shortDate } from '@/core/billing';
+import { longDate } from './adminFormat';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { Button, Card, EmptyState, Pill, Skeleton } from '@/design-system';
 import { Errors } from './AdminDialog';
 import { useAdminMutation } from './useAdminMutation';
+import { useT } from '@/core/i18n';
 
 /** Admin, Trash (Super Admin): what was moved to the trash in the last 30 days, to restore or delete for good. */
 export function TrashPanel() {
+  const { t } = useT('admin');
   const { viewer } = useViewer();
   const version = useSession((s) => s.storeVersion);
   const headingId = useId();
@@ -21,36 +23,36 @@ export function TrashPanel() {
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-4">
       <div>
-        <h2 id={headingId} className="font-display text-3xl">Trash</h2>
+        <h2 id={headingId} className="font-display text-3xl">{t('TrashPanel.title')}</h2>
         <p className="mt-1 max-w-2xl text-sm text-muted">
-          Anything moved to the trash disappears for everyone at once. It can be restored for 30 days, then it’s removed for good by the daily upkeep.
-          Indie Film Lab, The Lounge and super-admin accounts can’t be trashed.
+          {t('TrashPanel.intro')}
         </p>
       </div>
       <Errors errors={[...restore.errors, ...purge.errors]} />
       {isLoading ? <Skeleton className="h-24" /> : !data?.length ? (
-        <EmptyState title="The trash is empty">Use “Move to trash” on a post, comment, event, project, Space or member to remove it.</EmptyState>
+        <EmptyState title={t('TrashPanel.emptyTitle')}>{t('TrashPanel.emptyBody')}</EmptyState>
       ) : (
-        <ul className="flex flex-col gap-3" aria-label="In the trash">
-          {data.map((t: TrashEntry) => (
-            <li key={t.id}>
+        <ul className="flex flex-col gap-3" aria-label={t('TrashPanel.listLabel')}>
+          {data.map((item: TrashEntry) => (
+            <li key={item.id}>
               <Card className="flex flex-wrap items-center justify-between gap-4 p-4">
                 <div className="min-w-0">
-                  <p className="flex flex-wrap items-center gap-2"><Pill>{TRASH_KIND_LABEL[t.kind]}</Pill><span className="truncate font-medium">{t.label}</span></p>
+                  <p className="flex flex-wrap items-center gap-2"><Pill>{t(`trashKinds.${item.kind}`, { defaultValue: TRASH_KIND_LABEL[item.kind] })}</Pill><span className="truncate font-medium">{item.label}</span></p>
                   <p className="mt-1 text-xs text-muted">
-                    Moved {shortDate(t.trashedAt)}{t.trashedByName ? ` by ${t.trashedByName}` : ''}. Removed for good on {shortDate(t.purgeAfter)}.
-                    {t.note ? ` Note: ${t.note}` : ''}
+                    {item.trashedByName ? t('TrashPanel.movedBy', { date: longDate(item.trashedAt), name: item.trashedByName }) : t('TrashPanel.moved', { date: longDate(item.trashedAt) })}
+                    {' '}{t('TrashPanel.removedOn', { date: longDate(item.purgeAfter) })}
+                    {item.note ? ` ${t('TrashPanel.note', { note: item.note })}` : ''}
                   </p>
                 </div>
-                <div className="flex gap-2">
-                  <Button variant="secondary" onClick={() => restore.run(t.id)} disabled={restore.pending} aria-label={`Restore ${t.label}`}>Restore</Button>
-                  {confirm === t.id ? (
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="secondary" onClick={() => restore.run(item.id)} disabled={restore.pending} aria-label={t('TrashPanel.restoreLabel', { label: item.label })}>{t('TrashPanel.restore')}</Button>
+                  {confirm === item.id ? (
                     <>
-                      <Button variant="danger" onClick={() => purge.run(t.id)} disabled={purge.pending}>Yes, delete for good</Button>
-                      <Button variant="ghost" onClick={() => setConfirm(null)}>Keep it</Button>
+                      <Button variant="danger" onClick={() => purge.run(item.id)} disabled={purge.pending}>{t('TrashPanel.confirmPurge')}</Button>
+                      <Button variant="ghost" onClick={() => setConfirm(null)}>{t('keepIt')}</Button>
                     </>
                   ) : (
-                    <Button variant="ghost" onClick={() => setConfirm(t.id)} aria-label={`Delete ${t.label} for good`}>Delete for good</Button>
+                    <Button variant="ghost" onClick={() => setConfirm(item.id)} aria-label={t('TrashPanel.purgeLabel', { label: item.label })}>{t('TrashPanel.purge')}</Button>
                   )}
                 </div>
               </Card>

@@ -4,9 +4,13 @@ import type { FeatureModule } from '@/core/modules/registry';
 import { useLayoutStore } from '@/core/layout';
 import { groupModules } from '@/core/layout/navGroups';
 import { Icon } from '@/design-system';
+import { useT } from '@/core/i18n';
+import { useNavLabels } from './navLabels';
 
 /** One calm menu row: sentence-case label, small icon, a thin gold mark on the page you're on. */
 function CalmItem({ module, active, onNavigate }: { module: FeatureModule; active: boolean; onNavigate?: () => void }) {
+  const { t } = useT('app');
+  const names = useNavLabels();
   return (
     <Link
       to={module.path}
@@ -17,10 +21,10 @@ function CalmItem({ module, active, onNavigate }: { module: FeatureModule; activ
         active ? 'bg-surface-2 font-medium text-text' : 'text-muted hover:bg-surface hover:text-text',
       )}
     >
-      {active && <span aria-hidden className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-tungsten" />}
+      {active && <span aria-hidden className="absolute inset-y-2 start-0 w-0.5 rounded-full bg-tungsten" />}
       <Icon name={module.icon} className={clsx('size-[18px] shrink-0', active ? 'text-tungsten' : 'opacity-80')} />
-      <span className="truncate">{module.label}</span>
-      {module.status === 'coming-soon' && <span className="ml-auto text-[11px] text-muted">Soon</span>}
+      <span className="min-w-0 break-words">{names.label(module)}</span>
+      {module.status === 'coming-soon' && <span className="ms-auto shrink-0 text-[11px] text-muted">{t('Nav.soon')}</span>}
     </Link>
   );
 }
@@ -30,9 +34,12 @@ function CalmItem({ module, active, onNavigate }: { module: FeatureModule; activ
  * than the first open and close; the group holding the page you're on is always open, so you never lose your
  * place. What's open is remembered in this browser.
  */
-export function CalmNav({ modules, activeId, label = 'Main', collapsible = true, onNavigate }: {
+export function CalmNav({ modules, activeId, label: labelProp, collapsible = true, onNavigate }: {
   modules: FeatureModule[]; activeId: string | undefined; label?: string; collapsible?: boolean; onNavigate?: () => void;
 }) {
+  const { t } = useT('app');
+  const names = useNavLabels();
+  const label = labelProp ?? t('AppShell.main');
   const openGroups = useLayoutStore((s) => s.openGroups);
   const setGroupOpen = useLayoutStore((s) => s.setGroupOpen);
   const groups = groupModules(modules);
@@ -51,13 +58,13 @@ export function CalmNav({ modules, activeId, label = 'Main', collapsible = true,
                 aria-controls={listId}
                 disabled={holdsActive}
                 onClick={() => setGroupOpen(g.id, !open)}
-                className="flex items-center justify-between px-3 pb-1 text-[12px] font-medium text-muted transition-colors hover:text-text disabled:cursor-default disabled:hover:text-muted"
+                className="flex items-center justify-between gap-2 px-3 pb-1 text-start text-[12px] font-medium text-muted transition-colors hover:text-text disabled:cursor-default disabled:hover:text-muted"
               >
-                {g.label}
-                <Icon name="chevron" className={clsx('size-3.5 transition-transform duration-150', open ? '' : '-rotate-90')} />
+                <span className="min-w-0 break-words">{names.group(g.id, g.label)}</span>
+                <Icon name="chevron" className={clsx('size-3.5 shrink-0 transition-transform duration-150', open ? '' : '-rotate-90 rtl:rotate-90')} />
               </button>
             ) : (
-              <p className="px-3 pb-1 text-[12px] font-medium text-muted">{g.label}</p>
+              <p className="px-3 pb-1 text-[12px] font-medium text-muted">{names.group(g.id, g.label)}</p>
             ))}
             {open && (
               <ul id={listId} className="flex flex-col gap-0.5">

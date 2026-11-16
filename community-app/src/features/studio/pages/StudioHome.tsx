@@ -8,6 +8,7 @@ import { HomeAdmin } from '../home/HomeAdmin';
 import { HomeFeed } from '../home/HomeFeed';
 import { HomeHero } from '../home/HomeHero';
 import { LabCard, MembersOnline, UpcomingEvents } from '../home/HomeRail';
+import { useT } from '@/core/i18n';
 
 /**
  * Studio Home (Joey's mockup, 2026-11-15). Desktop: the hero and tiles over the feed and a middle column, with a
@@ -18,20 +19,21 @@ export function StudioHome() {
   // One composer for the page: "Share an Update" in the hero and the post box both open it.
   const [composing, setComposing] = useState(false);
   const compose = () => setComposing(true);
+  const { t } = useT('studio');
   return (
     /* Members drag the side cards where they want them; the order is saved to their account (Joey, 2026-11-15).
        "Arrange cards" sits beside the Admin button. */
     <CardArranger
       page="home"
-      columnLabels={{ middle: 'Center column', right: 'Right column' }}
+      columnLabels={{ middle: t('Home.center'), right: t('Home.right') }}
       cards={{
-        'featured-projects': { label: 'Featured projects', node: <FeaturedProjects /> },
-        'community-glance': { label: 'Community at a Glance', node: <CommunityGlance /> },
-        'featured-members': { label: 'Featured members', node: <FeaturedMembers /> },
-        'your-spaces': { label: 'Your Spaces', node: <YourSpaces /> },
-        'members-online': { label: 'Members online', node: <MembersOnline /> },
-        'upcoming-events': { label: 'Upcoming events', node: <UpcomingEvents /> },
-        'lab-card': { label: 'Indie Film Lab', node: <LabCard /> },
+        'featured-projects': { label: t('Home.cards.featured-projects'), node: <FeaturedProjects /> },
+        'community-glance': { label: t('Home.cards.community-glance'), node: <CommunityGlance /> },
+        'featured-members': { label: t('Home.cards.featured-members'), node: <FeaturedMembers /> },
+        'your-spaces': { label: t('Home.cards.your-spaces'), node: <YourSpaces /> },
+        'members-online': { label: t('Home.cards.members-online'), node: <MembersOnline /> },
+        'upcoming-events': { label: t('Home.cards.upcoming-events'), node: <UpcomingEvents /> },
+        'lab-card': { label: t('Home.cards.lab-card'), node: <LabCard /> },
       }}
     >
       {({ columns, toolbar }) => (
@@ -48,7 +50,7 @@ export function StudioHome() {
             <div className="flex flex-col gap-5 xl:col-start-2 xl:row-start-2 xl:self-start">
               {columns.middle}
             </div>
-            <aside aria-label="Happening now" className="flex flex-col gap-5 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:self-start">
+            <aside aria-label={t('Home.happening')} className="flex flex-col gap-5 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:self-start">
               {columns.right}
             </aside>
           </div>

@@ -15,7 +15,9 @@ import { RoleSlotPicker } from '../profiles/roles/RoleSlotPicker';
 import { RichTextField } from '../richtext';
 import { NewsletterOnboardingCard } from '../outreach/NewsletterOnboardingCard';
 import { SetupBar, SetupSteps } from './SetupProgress';
-import { STEP_TEXT, previousStep } from './steps';
+import { fmtNumber, Trans, useT } from '@/core/i18n';
+import { stepText, previousStep } from './steps';
+import { OnboardingLanguageStep } from '@/features/languages/OnboardingLanguageStep';
 import { isModuleOn } from '@/core/api';
 import { getMemberPlace, placeProblems, saveMemberPlace } from '@/core/location';
 import { LocationPicker, type PickedPlace } from '../location/LocationPicker';
@@ -28,6 +30,7 @@ type SaveStep = <S extends OnboardingStep>(step: S, data: OnboardingData[S] | nu
  * you stopped (the home page card links back here). It ends in The Lounge.
  */
 export function OnboardingPage() {
+  const { t } = useT('onboarding');
   const { viewer, account } = useViewer();
   const [params, setParams] = useSearchParams();
   const queryClient = useQueryClient();
@@ -36,12 +39,12 @@ export function OnboardingPage() {
 
   if (!viewer.member) {
     return (
-      <EmptyState page title="Join to set up your profile" action={<div className="flex flex-wrap justify-center gap-3"><ButtonLink to="/join">Join the Collective</ButtonLink><ButtonLink to="/sign-in" variant="secondary">Sign in</ButtonLink></div>}>
-        The guided setup starts once you have an account.
+      <EmptyState page title={t('OnboardingPage.joinTitle')} action={<div className="flex flex-wrap justify-center gap-3"><ButtonLink to="/join">{t('OnboardingPage.join')}</ButtonLink><ButtonLink to="/sign-in" variant="secondary">{t('OnboardingPage.signIn')}</ButtonLink></div>}>
+        {t('OnboardingPage.joinBody')}
       </EmptyState>
     );
   }
-  if (isLoading || !progress) return <div role="status" aria-label="Loading your setup"><Skeleton className="h-96" /></div>;
+  if (isLoading || !progress) return <div role="status" aria-label={t('OnboardingPage.loading')}><Skeleton className="h-96" /></div>;
 
   const requested = params.get('step');
   const step: OnboardingStep | null = requested && isOnboardingStep(requested) ? requested : progress.next;
@@ -59,6 +62,9 @@ export function OnboardingPage() {
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8">
+      {/* The skippable "Choose your language" step (Languages module). It comes before the profile steps and isn't one
+          of the five counted below. */}
+      <OnboardingLanguageStep />
       <div className="flex flex-col gap-4">
         <SetupSteps progress={progress} current={step} onPick={go} />
         <SetupBar progress={progress} />
@@ -77,9 +83,10 @@ export function OnboardingPage() {
 }
 
 function StepView({ step, member, save, onBack }: { step: OnboardingStep; member: Member; save: SaveStep; onBack: () => void }) {
+  const { t } = useT('onboarding');
   const [errors, setErrors] = useState<string[]>([]);
   const [pending, setPending] = useState(false);
-  const text = STEP_TEXT[step];
+  const text = stepText(step);
   const index = ONBOARDING_STEPS.indexOf(step);
 
   async function run<S extends OnboardingStep>(data: OnboardingData[S] | null) {
@@ -87,17 +94,17 @@ function StepView({ step, member, save, onBack }: { step: OnboardingStep; member
     setPending(true);
     const result = await save(step as S, data);
     setPending(false);
-    if (!result.ok) setErrors(result.errors ?? ['That didn’t save. Try again.']);
+    if (!result.ok) setErrors(result.errors ?? [t('StepView.notSaved')]);
     return result;
   }
 
-  const skip = <Button type="button" variant="ghost" disabled={pending} onClick={() => void run(null)}>Skip for now</Button>;
-  const back = index > 0 ? <Button type="button" variant="ghost" onClick={onBack}>Back</Button> : <span />;
+  const skip = <Button type="button" variant="ghost" disabled={pending} onClick={() => void run(null)}>{t('common:skipForNow')}</Button>;
+  const back = index > 0 ? <Button type="button" variant="ghost" onClick={onBack}>{t('common:back')}</Button> : <span />;
 
   return (
     <section aria-labelledby="setup-step" className="flex flex-col gap-6">
       <div>
-        <p className="label-caps text-tungsten">Step {index + 1} of 5</p>
+        <p className="label-caps text-tungsten">{t('StepView.stepOf', { n: index + 1, total: ONBOARDING_STEPS.length })}</p>
         <h1 id="setup-step" className="mt-2 font-display text-4xl outline-none sm:text-5xl">{text.title}</h1>
         <p className="mt-2 max-w-2xl text-muted">{text.intro}</p>
       </div>
@@ -106,8 +113,8 @@ function StepView({ step, member, save, onBack }: { step: OnboardingStep; member
       {step === 'basics' && <BasicsStep member={member} run={(d) => run<'basics'>(d)} pending={pending} />}
       {step === 'roles' && <RolesStep member={member} run={(d) => run<'roles'>(d)} pending={pending} />}
       {step === 'bio' && <BioStep member={member} run={(d) => run<'bio'>(d)} pending={pending} />}
-      <ErrorList errors={errors} title="That step didn't save:" />
-      <div className="flex items-center justify-between gap-3 border-t border-line pt-5">
+      <ErrorList errors={errors} title={t('StepView.errorsTitle')} />
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
         {back}
         {skip}
       </div>
@@ -119,16 +126,16 @@ type Run<T> = (data: T) => Promise<{ ok: boolean }>;
 
 /** Photo and cover: the same picture editor as the profile page, then saved as this step. */
 function PictureStep({ slot, member, run, pending }: { slot: 'avatar' | 'banner'; member: Member; run: (pic: { src: string; focusX: number; focusY: number; zoom: number } | null) => Promise<{ ok: boolean; errors?: string[] }>; pending: boolean }) {
+  const { t } = useT('onboarding');
   const current = slot === 'avatar' ? member.avatar : member.banner;
   const initials = member.displayName.split(' ').map((p) => p[0]).slice(0, 2).join('');
-  const word = slot === 'avatar' ? 'photo' : 'cover image';
   return (
     <Card className="flex flex-col items-start gap-5 p-6">
       {slot === 'avatar' ? <Avatar member={member} size="xl" /> : <Still still={current} decorative className="h-32 w-full sm:h-40" />}
       <div className="flex flex-wrap items-center gap-3">
         <PictureEditButton
           slot={slot}
-          label={current.src ? `Change ${word}` : `Choose a ${word}`}
+          label={current.src ? t(`PictureStep.change.${slot}`) : t(`PictureStep.choose.${slot}`)}
           ownerLabel="your"
           owner={{ kind: 'profile', id: member.id }}
           initials={initials}
@@ -137,11 +144,11 @@ function PictureStep({ slot, member, run, pending }: { slot: 'avatar' | 'banner'
         />
         {current.src && (
           <Button type="button" disabled={pending} onClick={() => void run({ src: current.src!, focusX: current.focusX ?? 50, focusY: current.focusY ?? 50, zoom: current.zoom ?? 1 })}>
-            Keep this {word}
+            {t(`PictureStep.keep.${slot}`)}
           </Button>
         )}
       </div>
-      <p className="text-xs text-muted">JPG, PNG, WebP, GIF or AVIF, up to 10 MB. Pictures are resized for the web and their location data is removed before upload.</p>
+      <p className="text-xs text-muted">{t('PictureStep.formats')}</p>
     </Card>
   );
 }
@@ -154,6 +161,7 @@ function BasicsStep({ member, run, pending }: { member: Member; run: Run<Onboard
   const [picked, setPicked] = useState<PickedPlace | null | undefined>(undefined);
   const place = picked === undefined ? (saved ? { place: saved, fromList: saved.fromList } : null) : picked;
   const [placeError, setPlaceError] = useState<string | null>(null);
+  const { t } = useT('onboarding');
   const [value, setValue] = useState({ displayName: member.displayName, location: member.location, pronouns: member.pronouns ?? '' });
   const [shown, setShown] = useState(false);
   const parsed = basicsSchema.pick({ displayName: true, location: true, pronouns: true }).safeParse(usePicker ? { ...value, location: 'set below' } : value);
@@ -175,17 +183,18 @@ function BasicsStep({ member, run, pending }: { member: Member; run: Run<Onboard
         void run({ ...value, location: where.value });
       }}
     >
-      <TextField label="Name" autoComplete="name" value={value.displayName} onChange={(e) => setValue({ ...value, displayName: e.target.value })} error={show.displayName} />
+      <TextField label={t('BasicsStep.name')} autoComplete="name" value={value.displayName} onChange={(e) => setValue({ ...value, displayName: e.target.value })} error={show.displayName} />
       {usePicker
         ? <div className="sm:col-span-2">{!placeLoading && <LocationPicker value={place} onChange={(p) => { setPicked(p); setPlaceError(null); }} error={shown ? placeError ?? undefined : undefined} />}</div>
-        : <TextField label="Location" placeholder="Brooklyn, NY" value={value.location} onChange={(e) => setValue({ ...value, location: e.target.value })} error={show.location} hint="A city or region. You can hide it in Settings." />}
-      <TextField label="Pronouns (optional)" placeholder="she/her, he/him, they/them…" value={value.pronouns} onChange={(e) => setValue({ ...value, pronouns: e.target.value })} error={show.pronouns} />
-      <div className="flex items-end justify-end sm:col-span-2"><Button type="submit" disabled={pending}>{pending ? 'Saving…' : 'Save and continue'}</Button></div>
+        : <TextField label={t('BasicsStep.location')} placeholder={t('BasicsStep.locationPlaceholder')} value={value.location} onChange={(e) => setValue({ ...value, location: e.target.value })} error={show.location} hint={t('BasicsStep.locationHint')} />}
+      <TextField label={t('BasicsStep.pronouns')} placeholder={t('BasicsStep.pronounsPlaceholder')} value={value.pronouns} onChange={(e) => setValue({ ...value, pronouns: e.target.value })} error={show.pronouns} />
+      <div className="flex items-end justify-end sm:col-span-2"><Button type="submit" disabled={pending}>{pending ? t('common:saving') : t('StepView.saveContinue')}</Button></div>
     </form>
   );
 }
 
 function RolesStep({ member, run, pending }: { member: Member; run: Run<OnboardingData['roles']>; pending: boolean }) {
+  const { t } = useT('onboarding');
   const [roles, setRoles] = useState<RoleSelection[]>(member.roles);
   const [shown, setShown] = useState(false);
   const result = roleSelectionSchemaFor(member.roles.map((r) => r.roleId)).safeParse(roles);
@@ -193,53 +202,55 @@ function RolesStep({ member, run, pending }: { member: Member; run: Run<Onboardi
   return (
     <form noValidate className="flex flex-col gap-5" onSubmit={(e) => { e.preventDefault(); if (error) return setShown(true); void run({ roles }); }}>
       <RoleSlotPicker value={roles} onChange={setRoles} error={shown ? error : undefined} />
-      {roles.length > 0 && <p className="text-sm text-muted">On your profile: <RoleLine roles={roles} linked={false} size="sm" className="inline-flex" /></p>}
-      <div className="flex justify-end"><Button type="submit" disabled={pending}>{pending ? 'Saving…' : 'Save and continue'}</Button></div>
+      {roles.length > 0 && <p className="text-sm text-muted">{t('RolesStep.onProfile')} <RoleLine roles={roles} linked={false} size="sm" className="inline-flex" /></p>}
+      <div className="flex justify-end"><Button type="submit" disabled={pending}>{pending ? t('common:saving') : t('StepView.saveContinue')}</Button></div>
     </form>
   );
 }
 
 function BioStep({ member, run, pending }: { member: Member; run: Run<OnboardingData['bio']>; pending: boolean }) {
+  const { t } = useT('onboarding');
   const [bio, setBio] = useState(member.bio);
   const [open, setOpen] = useState(member.openToCollaborate);
   return (
     <form noValidate className="flex flex-col gap-5" onSubmit={(e) => { e.preventDefault(); void run({ bio, openToCollaborate: open }); }}>
-      <Field label="Bio" hint="Up to 2,000 characters.">
-        {({ id, labelId, describedBy }) => <RichTextField id={id} labelId={labelId} describedBy={describedBy} value={bio} onChange={setBio} maxLength={BIO_MAX} variant="compact" size="sm" placeholder="What do you make, and what do you want to make next?" />}
+      <Field label={t('BioStep.bio')} hint={t('BioStep.hint', { max: fmtNumber(BIO_MAX) })}>
+        {({ id, labelId, describedBy }) => <RichTextField id={id} labelId={labelId} describedBy={describedBy} value={bio} onChange={setBio} maxLength={BIO_MAX} variant="compact" size="sm" placeholder={t('BioStep.placeholder')} />}
       </Field>
       <label className="flex items-center gap-3 text-sm">
-        <input type="checkbox" checked={open} onChange={(e) => setOpen(e.target.checked)} className="size-4 accent-[var(--color-tungsten)]" />
-        Show “Open to collaborate” on my profile
+        <input type="checkbox" checked={open} onChange={(e) => setOpen(e.target.checked)} className="size-4 shrink-0 accent-[var(--color-tungsten)]" />
+        {t('BioStep.open')}
       </label>
-      <div className="flex justify-end"><Button type="submit" disabled={pending}>{pending ? 'Saving…' : 'Save and finish'}</Button></div>
+      <div className="flex justify-end"><Button type="submit" disabled={pending}>{pending ? t('common:saving') : t('BioStep.saveFinish')}</Button></div>
     </form>
   );
 }
 
 function Finished({ member, progress, onResume }: { member: Member; progress: OnboardingProgress; onResume: (step: OnboardingStep) => void }) {
+  const { t } = useT('onboarding');
   const first = member.displayName.split(' ')[0];
   const left = progress.left;
   return (
     <section className="flex flex-col items-start gap-5">
-      <p className="label-caps text-tungsten">Welcome in</p>
+      <p className="label-caps text-tungsten">{t('Finished.eyebrow')}</p>
       <h1 className="font-display text-5xl leading-[1.02] outline-none sm:text-6xl">
-        {left.length ? <>That's the setup, <em className="text-tungsten">{first}.</em></> : <>You're all set, <em className="text-tungsten">{first}.</em></>}
+        <Trans t={t} i18nKey={left.length ? 'Finished.titleSkipped' : 'Finished.titleDone'} values={{ name: first }} components={{ em: <em className="text-tungsten" /> }} />
       </h1>
       <RoleLine roles={member.roles} size="lg" />
       {left.length > 0 ? (
         <div className="flex flex-col gap-2">
-          <p className="text-muted">You skipped {left.length === 1 ? 'one step' : `${left.length} steps`}. Finish {left.length === 1 ? 'it' : 'them'} any time from the card on the home page, or now:</p>
+          <p className="text-muted">{t('Finished.skipped', { count: left.length })}</p>
           <ul className="flex flex-wrap gap-2">
-            {left.map((s) => <li key={s}><Button type="button" variant="secondary" onClick={() => onResume(s)}>{STEP_TEXT[s].label}</Button></li>)}
+            {left.map((s) => <li key={s}><Button type="button" variant="secondary" onClick={() => onResume(s)}>{stepText(s).label}</Button></li>)}
           </ul>
         </div>
       ) : (
-        <p className="max-w-xl text-muted">Your profile is ready. Say hello in The Lounge: every member is there.</p>
+        <p className="max-w-xl text-muted">{t('Finished.ready')}</p>
       )}
       <NewsletterOnboardingCard />
       <div className="flex flex-wrap gap-3">
-        <ButtonLink to="/spaces/lounge">Go to The Lounge</ButtonLink>
-        <ButtonLink to={`/members/${member.handle}`} variant="secondary">See your profile</ButtonLink>
+        <ButtonLink to="/spaces/lounge">{t('Finished.lounge')}</ButtonLink>
+        <ButtonLink to={`/members/${member.handle}`} variant="secondary">{t('Finished.profile')}</ButtonLink>
       </div>
     </section>
   );

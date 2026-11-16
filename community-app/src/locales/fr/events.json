@@ -1,0 +1,80 @@
+{
+  "Kinds": {
+    "Meetup": "Rencontre",
+    "Workshop": "Atelier",
+    "Screening": "Projection",
+    "RoughCuts": "Rough Cuts",
+    "Panel": "Table ronde",
+    "Challenge": "Défi"
+  },
+  "KindOptions": {
+    "Meetup": "Rencontre",
+    "Workshop": "Atelier",
+    "Screening": "Projection",
+    "RoughCuts": "Rough Cuts (projection de films en cours)",
+    "Panel": "Table ronde ou conférence",
+    "Challenge": "Défi"
+  },
+  "Statuses": {
+    "scheduled": "Maintenu",
+    "postponed": "Reporté",
+    "cancelled": "Annulé"
+  },
+  "EventCard": {
+    "ownerLabel": "{{title}}",
+    "labMembers": "Membres du Lab",
+    "pending": "En attente de validation",
+    "declined": "Refusé",
+    "declinedNote": "Refusé : {{note}}",
+    "view": "Voir l’événement",
+    "locked": "Cet événement est réservé aux membres d’Indie Film Lab.",
+    "aboutLab": "À propos du Lab",
+    "edit": "Modifier l’événement",
+    "pictureToggle": "Afficher l’image de l’événement sur la bannière",
+    "pictureToggleHint": "Activé par défaut. Désactivé : la bannière s’affiche sans l’image de l’événement."
+  },
+  "EventsPage": {
+    "eyebrow": "Se retrouver",
+    "title": "Événements et ateliers",
+    "preview": "Aperçu : les réponses restent dans ce navigateur",
+    "create": "Créer un événement",
+    "intro": "Ateliers, projections, rencontres et soirées Rough Cuts, en ligne et à NY, dans le NJ et à Philadelphie."
+  },
+  "EventPage": {
+    "missing": "Cet événement n’est pas disponible",
+    "missingBody": "Il a peut-être été supprimé, ou il est réservé aux membres d’un Espace dont vous ne faites pas partie.",
+    "seeAll": "Voir tous les événements",
+    "all": "Tous les événements"
+  },
+  "EventFormDialog": {
+    "addPictures": "Ajouter une bannière et une image",
+    "created": "{{title}} est créé. Ajoutez sa bannière et son image maintenant, ou plus tard depuis la section Admin de l’événement.",
+    "editTitle": "Modifier {{title}}",
+    "submitTitle": "Proposer un événement",
+    "editDescription": "Modifiez ses détails, sa date, son Espace ou son statut. Chaque changement est noté dans le journal d’audit.",
+    "submitDescription": "L’équipe l’examine avant qu’il apparaisse dans Événements. Vous ajoutez ensuite sa bannière et son image.",
+    "createDescription": "Il apparaît dans Événements, et dans son Espace si vous en choisissez un. Vous ajoutez ensuite sa bannière et son image.",
+    "title": "Titre",
+    "kind": "Type",
+    "starts": "Début",
+    "ends": "Fin (facultatif, pour les événements sur plusieurs jours)",
+    "where": "Où",
+    "wherePlaceholder": "Brooklyn, NY, ou En ligne (Zoom)",
+    "online": "Il a lieu en ligne",
+    "space": "Espace (facultatif)",
+    "wholeCollective": "Tout le Collectif",
+    "status": "Statut",
+    "summary": "Résumé",
+    "summaryPlaceholder": "Une ou deux lignes pour la liste des événements",
+    "details": "Détails (facultatif)",
+    "save": "Enregistrer les modifications",
+    "submit": "Envoyer pour examen",
+    "createEvent": "Créer l’événement"
+  },
+  "EventPictures": {
+    "legend": "Bannière et image",
+    "uploadBanner": "Téléverser une bannière",
+    "uploadImage": "Téléverser une image",
+    "note": "Chaque image est enregistrée dès que vous la choisissez, et notée dans le journal d’audit."
+  }
+}

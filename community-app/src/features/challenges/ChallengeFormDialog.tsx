@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router';
 import { CHALLENGE_KINDS, saveChallenge, type Challenge, type ChallengeDraft, type ChallengeKind } from '@/core/challenges';
 import { Button, ErrorList, fieldLabelClass, inputClass } from '@/design-system';
 import { AdminDialog } from '../admin/AdminDialog';
-import { useChallenges } from './ChallengeParts';
+import { useT } from '@/core/i18n';
+import { kindLabel, useChallenges } from './ChallengeParts';
 
 const DAY = 86_400_000;
 /** "2026-11-20T19:00" in the viewer's time zone, for datetime-local fields. */
@@ -22,6 +23,7 @@ function defaults(kind: ChallengeKind): Pick<ChallengeDraft, 'kickoffAt' | 'prod
 }
 
 export function ChallengeFormDialog({ challenge, onClose }: { challenge?: Challenge; onClose: () => void }) {
+  const { t } = useT('challenges');
   const { viewer, refresh } = useChallenges();
   const navigate = useNavigate();
   const [d, setD] = useState<ChallengeDraft>(() => challenge ? { ...challenge } : {
@@ -38,7 +40,7 @@ export function ChallengeFormDialog({ challenge, onClose }: { challenge?: Challe
   );
   const script = d.kind === 'script_to_screen';
   return (
-    <AdminDialog title={challenge ? `Edit ${challenge.title}` : 'Create a challenge'} description="Publishing it puts the kickoff and the screening in Events, and they follow any change you make here." onClose={onClose}>
+    <AdminDialog title={challenge ? t('ChallengeFormDialog.editTitle', { title: challenge.title }) : t('ChallengesPage.create')} description={t('ChallengeFormDialog.description')} onClose={onClose}>
       <form className="mt-5 flex flex-col gap-4" onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
@@ -49,32 +51,32 @@ export function ChallengeFormDialog({ challenge, onClose }: { challenge?: Challe
         if (!challenge || challenge.slug !== r.value) void navigate(`/challenges/${r.value}`);
       }}>
         <ErrorList errors={errors} />
-        <label className={fieldLabelClass}>Title<input value={d.title} maxLength={90} onChange={(e) => field('title', e.target.value)} className={`${inputClass} mt-1 normal-case tracking-normal`} /></label>
-        <label className={fieldLabelClass}>Kind
+        <label className={fieldLabelClass}>{t('ChallengeFormDialog.title')}<input value={d.title} maxLength={90} onChange={(e) => field('title', e.target.value)} className={`${inputClass} mt-1 normal-case tracking-normal`} /></label>
+        <label className={fieldLabelClass}>{t('ChallengeFormDialog.kind')}
           <select value={d.kind} onChange={(e) => { const k = e.target.value as ChallengeKind; setD((x) => ({ ...x, kind: k, ...(challenge ? {} : defaults(k)) })); }} className={`${inputClass} mt-1 normal-case tracking-normal`}>
-            {CHALLENGE_KINDS.map((k) => <option key={k.id} value={k.id}>{k.label}: {k.blurb}</option>)}
+            {CHALLENGE_KINDS.map((k) => <option key={k.id} value={k.id}>{t('ChallengeFormDialog.kindOption', { label: kindLabel(k.id), blurb: kindLabel(k.id, 'blurb') })}</option>)}
           </select>
         </label>
-        <label className={fieldLabelClass}>Summary (shows on the card)<textarea value={d.summary} rows={2} maxLength={300} onChange={(e) => field('summary', e.target.value)} className={`${inputClass} mt-1 normal-case tracking-normal`} /></label>
-        <label className={fieldLabelClass}>{script ? 'The brief for writers' : 'The brief (the prompt)'}<textarea value={d.brief} rows={4} maxLength={6000} onChange={(e) => field('brief', e.target.value)} className={`${inputClass} mt-1 normal-case tracking-normal`} /></label>
-        <label className={fieldLabelClass}>Rules (start a line with “- ” for a list)<textarea value={d.rules} rows={3} maxLength={4000} onChange={(e) => field('rules', e.target.value)} className={`${inputClass} mt-1 normal-case tracking-normal`} /></label>
-        <label className={fieldLabelClass}>Prize (optional)<input value={d.prize} maxLength={500} onChange={(e) => field('prize', e.target.value)} placeholder={script ? 'The winning script gets produced by the Collective.' : ''} className={`${inputClass} mt-1 normal-case tracking-normal`} /></label>
+        <label className={fieldLabelClass}>{t('ChallengeFormDialog.summary')}<textarea value={d.summary} rows={2} maxLength={300} onChange={(e) => field('summary', e.target.value)} className={`${inputClass} mt-1 normal-case tracking-normal`} /></label>
+        <label className={fieldLabelClass}>{script ? t('ChallengeFormDialog.briefWriters') : t('ChallengeFormDialog.brief')}<textarea value={d.brief} rows={4} maxLength={6000} onChange={(e) => field('brief', e.target.value)} className={`${inputClass} mt-1 normal-case tracking-normal`} /></label>
+        <label className={fieldLabelClass}>{t('ChallengeFormDialog.rules')}<textarea value={d.rules} rows={3} maxLength={4000} onChange={(e) => field('rules', e.target.value)} className={`${inputClass} mt-1 normal-case tracking-normal`} /></label>
+        <label className={fieldLabelClass}>{t('ChallengeFormDialog.prize')}<input value={d.prize} maxLength={500} onChange={(e) => field('prize', e.target.value)} placeholder={script ? t('ChallengeFormDialog.prizePlaceholder') : ''} className={`${inputClass} mt-1 normal-case tracking-normal`} /></label>
         <div className="grid gap-3 sm:grid-cols-2">
-          {dateField('kickoffAt', 'Kickoff')}
-          <label className={fieldLabelClass}>Kickoff place<input value={d.kickoffLocation} maxLength={100} onChange={(e) => field('kickoffLocation', e.target.value)} className={`${inputClass} mt-1 normal-case tracking-normal`} /></label>
-          {dateField('productionStartsAt', script ? 'Writing starts' : 'Production starts')}
-          {dateField('productionEndsAt', script ? 'Writing ends' : 'Production ends')}
-          {dateField('deadlineAt', 'Submission deadline')}
+          {dateField('kickoffAt', t('Calendar.kickoff'))}
+          <label className={fieldLabelClass}>{t('ChallengeFormDialog.kickoffPlace')}<input value={d.kickoffLocation} maxLength={100} onChange={(e) => field('kickoffLocation', e.target.value)} className={`${inputClass} mt-1 normal-case tracking-normal`} /></label>
+          {dateField('productionStartsAt', script ? t('ChallengeFormDialog.writingStarts') : t('ChallengeFormDialog.productionStarts'))}
+          {dateField('productionEndsAt', script ? t('ChallengeFormDialog.writingEnds') : t('ChallengeFormDialog.productionEnds'))}
+          {dateField('deadlineAt', t('Calendar.deadline'))}
         </div>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={hasScreening} onChange={(e) => setHasScreening(e.target.checked)} />{script ? 'Announce the winner at an event' : 'Hold a screening'}</label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={hasScreening} onChange={(e) => setHasScreening(e.target.checked)} />{script ? t('ChallengeFormDialog.announceAtEvent') : t('ChallengeFormDialog.holdScreening')}</label>
         {hasScreening && (
           <div className="grid gap-3 sm:grid-cols-2">
-            {dateField('screeningAt', script ? 'Winner announcement' : 'Screening')}
-            <label className={fieldLabelClass}>{script ? 'Announcement place' : 'Screening place'}<input value={d.screeningLocation} maxLength={100} onChange={(e) => field('screeningLocation', e.target.value)} className={`${inputClass} mt-1 normal-case tracking-normal`} /></label>
+            {dateField('screeningAt', script ? t('ChallengeFormDialog.winnerAnnouncement') : t('Calendar.screening'))}
+            <label className={fieldLabelClass}>{script ? t('ChallengeFormDialog.announcementPlace') : t('ChallengeFormDialog.screeningPlace')}<input value={d.screeningLocation} maxLength={100} onChange={(e) => field('screeningLocation', e.target.value)} className={`${inputClass} mt-1 normal-case tracking-normal`} /></label>
           </div>
         )}
-        <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={d.published} onChange={(e) => field('published', e.target.checked)} className="mt-1" /><span>Published: members and visitors see it, and its events show in Events</span></label>
-        <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy}>{challenge ? 'Save challenge' : 'Create challenge'}</Button></div>
+        <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={d.published} onChange={(e) => field('published', e.target.checked)} className="mt-1" /><span>{t('ChallengeFormDialog.published')}</span></label>
+        <div className="flex flex-wrap justify-end gap-2"><Button type="button" variant="ghost" onClick={onClose}>{t('common:cancel')}</Button><Button type="submit" disabled={busy}>{challenge ? t('ChallengeFormDialog.save') : t('ChallengeFormDialog.createButton')}</Button></div>
       </form>
     </AdminDialog>
   );

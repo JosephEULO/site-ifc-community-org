@@ -2,9 +2,12 @@ import { useState } from 'react';
 import { useViewer } from '@/core/auth/useViewer';
 import { Avatar, Card, Icon } from '@/design-system';
 import { ComposerDialog } from './Composer';
+import { useT } from '@/core/i18n';
 
 /** The "share something" bar that opens the composer. Hidden for signed-out visitors. */
-export function SharePrompt({ defaultAudience, label = 'Share a clip, a still or a project update…' }: { defaultAudience?: string; label?: string }) {
+export function SharePrompt({ defaultAudience, label: givenLabel }: { defaultAudience?: string; label?: string }) {
+  const { t } = useT('media');
+  const label = givenLabel ?? t('SharePrompt.label');
   const { viewer } = useViewer();
   const [open, setOpen] = useState(false);
   if (!viewer.member) return null;
@@ -15,10 +18,10 @@ export function SharePrompt({ defaultAudience, label = 'Share a clip, a still or
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="flex flex-1 items-center justify-between gap-3 border border-line bg-surface-2 px-4 py-3 text-left text-sm text-muted transition hover:border-tungsten hover:text-text"
+          className="flex min-w-0 flex-1 items-center justify-between gap-3 border border-line bg-surface-2 px-4 py-3 text-start text-sm text-muted transition hover:border-tungsten hover:text-text"
         >
-          <span>{label}</span>
-          <Icon name="plus" className="size-4 text-tungsten" />
+          <span className="min-w-0 break-words">{label}</span>
+          <Icon name="plus" className="size-4 shrink-0 text-tungsten" />
         </button>
       </Card>
       <ComposerDialog open={open} onOpenChange={setOpen} defaultAudience={defaultAudience} />

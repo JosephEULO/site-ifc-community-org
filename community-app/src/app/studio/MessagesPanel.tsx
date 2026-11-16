@@ -12,6 +12,7 @@ import { goldButton, StudioTabs } from '@/features/studio/kit';
 import { ChatPane } from './messages/ChatPane';
 import { ConversationRows } from './messages/ConversationRows';
 import { StudioIcon } from './messages/icons';
+import { useT } from '@/core/i18n';
 
 type Tab = 'all' | 'unread';
 // The shared New message button is the design system's big uppercase button; these bring it to the mockup's size.
@@ -42,6 +43,7 @@ export function MessagesPanel() {
   const { viewer, account } = useViewer();
   const version = useSession((s) => s.storeVersion);
   const canUse = messageAccess(viewer).canUse;
+  const { t } = useT('studio');
   const { data: unread = 0 } = useQuery({ queryKey: ['studio-panel', 'unread', account.id, version], queryFn: () => unreadMessageCount(viewer), enabled: canUse, refetchInterval: 30_000, placeholderData: keepPreviousData });
   const [open, setOpen] = useState(false);
   const [pointer, setPointer] = useState<number | null>(null);
@@ -52,7 +54,7 @@ export function MessagesPanel() {
   useEffect(() => { setOpen(false); }, [pathname]);
 
   // Below Messages' tier the icon goes to the page, which explains how to get it.
-  if (!canUse) return <Link to="/messages" className={iconButton} aria-label="Messages"><Icon name="messages" className="size-5" /></Link>;
+  if (!canUse) return <Link to="/messages" className={iconButton} aria-label={t('Messages.title')}><Icon name="messages" className="size-5" /></Link>;
 
   return (
     <Dialog.Root
@@ -64,7 +66,7 @@ export function MessagesPanel() {
         if (o && r && r.width) setPointer(Math.max(16, window.innerWidth - 16 - (r.left + r.width / 2) - 8));
       }}
     >
-      <Dialog.Trigger ref={trigger} className={iconButton} aria-label={unread ? `Messages, ${unread} unread` : 'Messages'}>
+      <Dialog.Trigger ref={trigger} className={iconButton} aria-label={unread ? t('Messages.unreadLabel', { count: unread }) : t('Messages.title')}>
         <Icon name="messages" className="size-5" />
         {unread > 0 && <span aria-hidden className="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-tungsten px-1 text-[10px] font-bold text-ink ring-2 ring-ink">{unread > 9 ? '9+' : unread}</span>}
       </Dialog.Trigger>
@@ -87,6 +89,7 @@ function PanelBody() {
   const version = useSession((s) => s.storeVersion);
   const navigate = useNavigate();
   const wide = useWide();
+  const { t } = useT('studio');
   const [tab, setTab] = useState<Tab>('all');
   const [current, setCurrent] = useState<string | null>(null);
   const { data } = useQuery({ queryKey: ['studio-panel', 'conversations', account.id, version], queryFn: () => listConversations(viewer), refetchInterval: 15_000, placeholderData: keepPreviousData });
@@ -106,12 +109,12 @@ function PanelBody() {
       <div className="flex items-start gap-3 px-5 pt-4">
         <span className="mt-1.5 text-tungsten"><Icon name="messages" className="size-7" /></span>
         <div className="min-w-0 flex-1">
-          <Dialog.Title className="font-display text-3xl leading-tight">Messages</Dialog.Title>
+          <Dialog.Title className="font-display text-3xl leading-tight">{t('Messages.title')}</Dialog.Title>
           <StudioTabs
-            label="Which conversations"
+            label={t('Messages.which')}
             current={tab}
             onChange={setTab}
-            tabs={[{ id: 'all', label: 'All' }, { id: 'unread', label: `Unread (${unreadCount})` }]}
+            tabs={[{ id: 'all', label: t('Messages.all') }, { id: 'unread', label: t('Messages.unreadTab', { count: unreadCount }) }]}
             className="mt-1 border-b-0"
           />
         </div>
@@ -119,11 +122,11 @@ function PanelBody() {
         <Link
           to={current ? `/messages/${current}` : '/messages'}
           className="mt-1 grid size-10 shrink-0 place-items-center rounded-lg border border-line text-text hover:border-tungsten/70 hover:text-tungsten"
-          aria-label="Open the full Messages page"
+          aria-label={t('Messages.openFull')}
         >
           <StudioIcon name="expand" className="size-[18px]" />
         </Link>
-        <Dialog.Close className="mt-1 grid size-10 shrink-0 place-items-center rounded-lg text-muted hover:text-tungsten md:hidden" aria-label="Close messages">
+        <Dialog.Close className="mt-1 grid size-10 shrink-0 place-items-center rounded-lg text-muted hover:text-tungsten md:hidden" aria-label={t('Messages.close')}>
           <Icon name="plus" className="size-5 rotate-45" />
         </Dialog.Close>
       </div>
@@ -134,21 +137,21 @@ function PanelBody() {
           <div className="grid flex-1 place-items-center border-t border-line p-8 text-center">
             <div className="flex max-w-sm flex-col items-center gap-3">
               <Icon name="messages" className="size-8 text-tungsten" />
-              <p className="font-display text-2xl">No messages yet</p>
-              <p className="text-sm text-muted">Start a conversation with New message, or with “Message” on a member’s profile.</p>
+              <p className="font-display text-2xl">{t('Messages.emptyTitle')}</p>
+              <p className="text-sm text-muted">{t('Messages.emptyBody')}</p>
             </div>
           </div>
         ) : (
           <div className="grid min-h-0 flex-1 border-t border-line md:grid-cols-[19rem_1fr]">
-            <div role="tabpanel" aria-label={tab === 'all' ? 'All conversations' : 'Unread conversations'} className={clsx('min-h-0 overflow-y-auto border-line md:border-r', current && 'hidden md:block')}>
+            <div role="tabpanel" aria-label={tab === 'all' ? t('Messages.allConversations') : t('Messages.unreadConversations')} className={clsx('min-h-0 overflow-y-auto border-line md:border-e', current && 'hidden md:block')}>
               {shown.length
-                ? <ConversationRows label="Your conversations" conversations={shown} current={current} onOpen={setCurrent} />
-                : <p className="px-5 py-6 text-sm text-muted">You’re all caught up.</p>}
+                ? <ConversationRows label={t('Messages.yourConversations')} conversations={shown} current={current} onOpen={setCurrent} />
+                : <p className="px-5 py-6 text-sm text-muted">{t('Messages.caughtUp')}</p>}
             </div>
             <div className={clsx('min-h-0', !current && 'hidden md:block')}>
               {current
                 ? <ChatPane key={current} id={current} onBack={wide ? undefined : () => setCurrent(null)} onClosed={() => setCurrent(null)} onCall={(m) => navigate(`/meetings/${m}`)} />
-                : <p className="p-6 text-sm text-muted">Choose a conversation.</p>}
+                : <p className="p-6 text-sm text-muted">{t('Messages.choose')}</p>}
             </div>
           </div>
         )}

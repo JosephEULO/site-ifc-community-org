@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import { useDeferredValue, useId, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import {
-  COLLAB_IS_DEMO, EMPTY_JOB_FILTERS, EXPERIENCE_LABELS, filterJobs, JOB_DEPARTMENTS, listJobs, PAY_TYPE_LABELS, postingAccess, sortListings, UNION_LABELS,
+  COLLAB_IS_DEMO, EMPTY_JOB_FILTERS, EXPERIENCE_LABELS, filterJobs, JOB_DEPARTMENTS, listJobs, postingAccess, sortListings, UNION_LABELS,
   type Experience, type Job, type JobFilters, type JobTab, type ListingSort, type UnionStatus,
 } from '@/core/collab';
 import { useSession } from '@/core/auth/session';
@@ -11,11 +11,14 @@ import { useViewer } from '@/core/auth/useViewer';
 import { EmptyState, Icon, MockBadge, Skeleton } from '@/design-system';
 import { JobForm } from '@/features/collab/JobForm';
 import { goldButton, outlineButton, PhotoHeader, Pill, SectionTitle, smallOutline, StudioCard } from '../kit';
+import { deptText, experienceText, jobKindText, payTypeText, unionText } from './labels';
+import { fmtNumber, t as tr, useT } from '@/core/i18n';
 import { ClosingSoonCard, DeadlinePill, MyApplicationsCard, MyPostingsCard, PillTabs, PostCard, SaveListingButton, SearchBox, selectClass, useSavedListings } from './parts';
 
 const PAGE = 10;
 type IconName = Parameters<typeof Icon>[0]['name'];
-export const KIND_LABEL: Record<Job['kind'], string> = { gig: 'Paid gig', crew_call: 'Crew call' };
+/** 'Paid gig' or 'Crew call', in the language on screen. */
+export const kindLabel = (kind: Job['kind']) => jobKindText(kind);
 
 /** An icon for each department, so a job card has a picture without a photo. */
 const DEPT_ICON: Record<string, IconName> = {
@@ -30,24 +33,26 @@ export function DeptTile({ department, className }: { department: string; classN
   );
 }
 
-const city = (j: Job) => (j.remote ? 'Remote' : j.location.split(',')[0]?.trim() ?? '');
-export const jobLine = (j: Job) => [j.department, KIND_LABEL[j.kind], city(j)].filter(Boolean).join(' • ');
+const city = (j: Job) => (j.remote ? tr('studioOpportunities:Common.remote') : j.location.split(',')[0]?.trim() ?? '');
+export const jobLine = (j: Job) => [deptText(j.department), kindLabel(j.kind), city(j)].filter(Boolean).join(' • ');
 
 function JobPills({ job: j }: { job: Job }) {
+  const { t } = useT('studioOpportunities');
   return (
     <div className="flex flex-wrap gap-1.5">
-      {(j.positions ?? 1) > 1 && <Pill tone="violet">{j.positions} openings</Pill>}
-      {j.experience && j.experience !== 'any' && <Pill tone="blue">{EXPERIENCE_LABELS[j.experience]}</Pill>}
-      {j.unionStatus && <Pill tone="neutral">{UNION_LABELS[j.unionStatus]}</Pill>}
+      {(j.positions ?? 1) > 1 && <Pill tone="violet">{t('Jobs.openings', { count: j.positions })}</Pill>}
+      {j.experience && j.experience !== 'any' && <Pill tone="blue">{experienceText(j.experience)}</Pill>}
+      {j.unionStatus && <Pill tone="neutral">{unionText(j.unionStatus)}</Pill>}
       <DeadlinePill applyBy={j.applyBy} />
     </div>
   );
 }
 
-const rateLine = (j: Job) => `${j.rate}${j.payType ? ` · ${PAY_TYPE_LABELS[j.payType]}` : ''}`;
+const rateLine = (j: Job) => `${j.rate}${j.payType ? ` · ${payTypeText(j.payType)}` : ''}`;
 
 /** One job as a row or a card: department picture, title, rate, the details that decide it, and a bookmark. */
 export function JobCard({ job: j, saved, layout = 'list' }: { job: Job; saved: boolean; layout?: 'grid' | 'list' }) {
+  const { t } = useT('studioOpportunities');
   if (layout === 'grid') {
     return (
       <li className="relative flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 transition hover:border-tungsten/60">
@@ -68,13 +73,13 @@ export function JobCard({ job: j, saved, layout = 'list' }: { job: Job; saved: b
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-line bg-surface p-3">
       <DeptTile department={j.department} className="size-16" />
       <div className="min-w-[12rem] flex-1 basis-56">
-        <h3 className="truncate text-lg font-medium leading-tight"><Link to={`/jobs/${j.id}`} className="hover:text-tungsten">{j.title}</Link></h3>
+        <h3 className="break-words text-lg font-medium leading-tight"><Link to={`/jobs/${j.id}`} className="hover:text-tungsten">{j.title}</Link></h3>
         <p className="break-words text-sm text-text/85">{jobLine(j)}{j.dates ? ` • ${j.dates}` : ''}</p>
         <div className="mt-1.5"><JobPills job={j} /></div>
       </div>
-      <p className="w-full font-semibold text-tungsten sm:w-auto sm:text-right">{rateLine(j)}</p>
-      <div className="ml-auto flex shrink-0 items-center gap-2 whitespace-nowrap">
-        <Link to={`/jobs/${j.id}`} className={clsx(smallOutline, 'px-4')}>View job<span className="sr-only">: {j.title}</span></Link>
+      <p className="w-full font-semibold text-tungsten sm:w-auto sm:text-end">{rateLine(j)}</p>
+      <div className="ms-auto flex flex-wrap items-center gap-2">
+        <Link to={`/jobs/${j.id}`} className={clsx(smallOutline, 'px-4')}>{t('Jobs.viewJob')}<span className="sr-only">: {j.title}</span></Link>
         <SaveListingButton target={{ jobId: j.id }} saved={saved} title={j.title} />
       </div>
     </li>
@@ -82,16 +87,17 @@ export function JobCard({ job: j, saved, layout = 'list' }: { job: Job; saved: b
 }
 
 function Spotlight({ jobs }: { jobs: Job[] }) {
+  const { t } = useT('studioOpportunities');
   if (!jobs.length) return null;
   return (
     <section aria-labelledby="jobs-spotlight" className="flex flex-col gap-3">
-      <SectionTitle id="jobs-spotlight">Job Spotlight</SectionTitle>
+      <SectionTitle id="jobs-spotlight">{t('Jobs.spotlightTitle')}</SectionTitle>
       <ul className="grid gap-4 md:grid-cols-2">
         {jobs.slice(0, 2).map((j) => (
           <li key={j.id} className="relative flex items-center gap-4 rounded-xl border border-tungsten/70 bg-gradient-to-r from-[#2a2010] to-surface p-5">
             <DeptTile department={j.department} className="size-16" />
             <div className="min-w-0">
-              <Pill tone="goldSolid">Spotlight</Pill>
+              <Pill tone="goldSolid">{t('Common.spotlight')}</Pill>
               <h3 className="mt-1 font-display text-2xl leading-tight"><Link to={`/jobs/${j.id}`} className="after:absolute after:inset-0 hover:text-tungsten">{j.title}</Link></h3>
               <p className="text-sm text-text/85">{jobLine(j)}</p>
               <p className="text-sm font-semibold text-tungsten">{rateLine(j)}</p>
@@ -105,19 +111,20 @@ function Spotlight({ jobs }: { jobs: Job[] }) {
 
 /** Open jobs by department; a tap filters the list. */
 function Departments({ jobs, current, onPick }: { jobs: Job[]; current: string; onPick: (d: string) => void }) {
+  const { t } = useT('studioOpportunities');
   const counts = new Map<string, number>();
   for (const j of jobs) counts.set(j.department, (counts.get(j.department) ?? 0) + 1);
   if (!counts.size) return null;
   return (
     <StudioCard aria-labelledby="jobs-departments" className="flex flex-col gap-2 p-5">
-      <SectionTitle id="jobs-departments">Departments</SectionTitle>
+      <SectionTitle id="jobs-departments">{t('Jobs.departments')}</SectionTitle>
       <ul className="flex flex-col">
         {[...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([d, n]) => (
           <li key={d}>
             <button type="button" aria-pressed={current === d} onClick={() => onPick(current === d ? '' : d)}
-              className={clsx('flex w-full items-center justify-between gap-3 rounded-md px-2 py-2 text-left text-sm transition hover:bg-surface-2', current === d && 'text-tungsten')}>
-              <span className="flex items-center gap-2.5"><Icon name={DEPT_ICON[d] ?? 'jobs'} className="size-4 text-tungsten" />{d}</span>
-              <span className="rounded-full bg-tungsten px-2 text-xs font-semibold text-ink">{n}</span>
+              className={clsx('flex w-full items-center justify-between gap-3 rounded-md px-2 py-2 text-start text-sm transition hover:bg-surface-2', current === d && 'text-tungsten')}>
+              <span className="flex min-w-0 items-center gap-2.5 break-words"><Icon name={DEPT_ICON[d] ?? 'jobs'} className="size-4 shrink-0 text-tungsten" />{deptText(d)}</span>
+              <span className="rounded-full bg-tungsten px-2 text-xs font-semibold text-ink">{fmtNumber(n)}</span>
             </button>
           </li>
         ))}
@@ -137,6 +144,7 @@ export function StudioJobs() {
   const version = useSession((s) => s.storeVersion);
   const signedIn = Boolean(viewer.member);
   const access = postingAccess(viewer);
+  const { t } = useT('studioOpportunities');
   const [tab, setTab] = useState<JobTab>('all');
   const [filters, setFilters] = useState<JobFilters>(EMPTY_JOB_FILTERS);
   const [sort, setSort] = useState<ListingSort>('newest');
@@ -152,43 +160,43 @@ export function StudioJobs() {
   const results = useMemo(() => sortListings(filterJobs(jobs, tab, { ...filters, query }, saved, viewer.member?.id), sort), [jobs, tab, filters, query, saved, viewer.member?.id, sort]);
   const savedCount = jobs.filter((j) => saved.has(`job:${j.id}`)).length;
   const tabs = [
-    { id: 'all' as const, label: 'All Jobs', icon: 'jobs' as const },
-    { id: 'gig' as const, label: 'Paid Gigs', icon: 'spark' as const },
-    { id: 'crew_call' as const, label: 'Crew Calls', icon: 'members' as const },
-    { id: 'remote' as const, label: 'Remote', icon: 'globe' as const },
-    ...(signedIn ? [{ id: 'saved' as const, label: 'Saved', icon: 'saved' as const, count: savedCount }] : []),
-    ...(access.canPostJob ? [{ id: 'mine' as const, label: 'My Jobs', icon: 'film' as const }] : []),
+    { id: 'all' as const, label: t('Jobs.tabs.all'), icon: 'jobs' as const },
+    { id: 'gig' as const, label: t('Jobs.tabs.gig'), icon: 'spark' as const },
+    { id: 'crew_call' as const, label: t('Jobs.tabs.crew_call'), icon: 'members' as const },
+    { id: 'remote' as const, label: t('Jobs.tabs.remote'), icon: 'globe' as const },
+    ...(signedIn ? [{ id: 'saved' as const, label: t('Jobs.tabs.saved'), icon: 'saved' as const, count: savedCount }] : []),
+    ...(access.canPostJob ? [{ id: 'mine' as const, label: t('Jobs.tabs.mine'), icon: 'film' as const }] : []),
   ];
   const filtered = Boolean(filters.query || filters.department || filters.experience || filters.union || filters.location);
   const departments = filters.department && !(JOB_DEPARTMENTS as readonly string[]).includes(filters.department) ? [filters.department, ...JOB_DEPARTMENTS] : JOB_DEPARTMENTS;
-  const tabLabel = tabs.find((t) => t.id === tab)?.label ?? 'All Jobs';
+  const tabLabel = tabs.find((x) => x.id === tab)?.label ?? t('Jobs.tabs.all');
 
   return (
     <div className="flex flex-col gap-5">
-      <PhotoHeader photoId="jobs-header" photoLabel="Job Board header" eyebrow="Job Board" title="Job Board"
-        actions={!signedIn ? <Link to="/join" className={goldButton}>Join free</Link> : COLLAB_IS_DEMO ? <MockBadge>Sample jobs</MockBadge> : undefined}>
-        Paid gigs and crew calls from members’ productions. Every listing shows its rate.
+      <PhotoHeader photoId="jobs-header" photoLabel={t('Jobs.photoLabel')} eyebrow={t('Jobs.title')} title={t('Jobs.title')}
+        actions={!signedIn ? <Link to="/join" className={goldButton}>{t('Common.joinFree')}</Link> : COLLAB_IS_DEMO ? <MockBadge>{t('Jobs.sample')}</MockBadge> : undefined}>
+        {t('Jobs.intro')}
       </PhotoHeader>
 
       {!signedIn ? (
-        <EmptyState title="The Job Board is for members">Join free to see paid gigs and crew calls across the Collective.</EmptyState>
+        <EmptyState title={t('Jobs.membersOnly')}>{t('Jobs.membersOnlyBody')}</EmptyState>
       ) : (
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
           <div className="flex min-w-0 flex-col gap-5">
-            <PillTabs tabs={tabs} current={tab} onChange={(t) => { setTab(t); setShown(PAGE); }} label="Kinds of job" />
+            <PillTabs tabs={tabs} current={tab} onChange={(id) => { setTab(id); setShown(PAGE); }} label={t('Jobs.kinds')} />
 
             <div className="flex flex-col gap-3">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                <SearchBox value={filters.query} onChange={(v) => set('query', v)} label="Search jobs" placeholder="Search by title, department, city, or keyword…" />
-                <div className="flex items-center gap-2">
-                  <label htmlFor={ids.sort} className="text-sm text-text/85">Sort by</label>
+                <SearchBox value={filters.query} onChange={(v) => set('query', v)} label={t('Jobs.search')} placeholder={t('Jobs.searchPlaceholder')} />
+                <div className="flex flex-wrap items-center gap-2">
+                  <label htmlFor={ids.sort} className="text-sm text-text/85">{t('Common.sortBy')}</label>
                   <select id={ids.sort} value={sort} onChange={(e) => setSort(e.target.value as ListingSort)} className={selectClass}>
-                    <option value="newest">Newest</option>
-                    <option value="closing">Closing soon</option>
+                    <option value="newest">{t('Common.newest')}</option>
+                    <option value="closing">{t('Common.closingSoon')}</option>
                   </select>
-                  <div role="group" aria-label="Layout" className="flex rounded-lg border border-line bg-surface p-0.5">
+                  <div role="group" aria-label={t('Common.layout')} className="flex rounded-lg border border-line bg-surface p-0.5">
                     {(['list', 'grid'] as const).map((l) => (
-                      <button key={l} type="button" aria-pressed={layout === l} aria-label={l === 'grid' ? 'Grid' : 'List'} onClick={() => setLayout(l)}
+                      <button key={l} type="button" aria-pressed={layout === l} aria-label={l === 'grid' ? t('Common.grid') : t('Common.list')} onClick={() => setLayout(l)}
                         className={clsx('grid size-8 place-items-center rounded-md', layout === l ? 'bg-tungsten text-ink' : 'text-text hover:bg-surface-2')}>
                         <Icon name={l === 'grid' ? 'spaces' : 'list'} className="size-4" />
                       </button>
@@ -197,34 +205,34 @@ export function StudioJobs() {
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <label htmlFor={ids.department} className="sr-only">Department</label>
+                <label htmlFor={ids.department} className="sr-only">{t('Jobs.department')}</label>
                 <select id={ids.department} value={filters.department} onChange={(e) => set('department', e.target.value)} className={selectClass}>
-                  <option value="">All departments</option>
-                  {departments.map((d) => <option key={d}>{d}</option>)}
+                  <option value="">{t('Jobs.allDepartments')}</option>
+                  {departments.map((d) => <option key={d} value={d}>{deptText(d)}</option>)}
                 </select>
-                <label htmlFor={ids.experience} className="sr-only">Experience</label>
+                <label htmlFor={ids.experience} className="sr-only">{t('Jobs.experience')}</label>
                 <select id={ids.experience} value={filters.experience} onChange={(e) => set('experience', e.target.value as '' | Experience)} className={selectClass}>
-                  <option value="">Any experience</option>
-                  {Object.entries(EXPERIENCE_LABELS).filter(([v]) => v !== 'any').map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                  <option value="">{t('Jobs.anyExperience')}</option>
+                  {(Object.keys(EXPERIENCE_LABELS) as Experience[]).filter((v) => v !== 'any').map((v) => <option key={v} value={v}>{experienceText(v)}</option>)}
                 </select>
-                <label htmlFor={ids.union} className="sr-only">Union status</label>
+                <label htmlFor={ids.union} className="sr-only">{t('Common.union')}</label>
                 <select id={ids.union} value={filters.union} onChange={(e) => set('union', e.target.value as '' | UnionStatus)} className={selectClass}>
-                  <option value="">Any union status</option>
-                  {Object.entries(UNION_LABELS).filter(([v]) => v !== 'either').map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                  <option value="">{t('Common.anyUnion')}</option>
+                  {(Object.keys(UNION_LABELS) as UnionStatus[]).filter((v) => v !== 'either').map((v) => <option key={v} value={v}>{unionText(v)}</option>)}
                 </select>
-                <label htmlFor={ids.location} className="sr-only">Location</label>
-                <input id={ids.location} value={filters.location} onChange={(e) => set('location', e.target.value)} placeholder="City or state" className={clsx(selectClass, 'w-40')} />
-                {filtered && <button type="button" className="text-sm font-medium text-tungsten hover:underline" onClick={() => { setFilters(EMPTY_JOB_FILTERS); setShown(PAGE); }}>Reset</button>}
+                <label htmlFor={ids.location} className="sr-only">{t('Jobs.location')}</label>
+                <input id={ids.location} value={filters.location} onChange={(e) => set('location', e.target.value)} placeholder={t('Jobs.cityState')} className={clsx(selectClass, 'w-40')} />
+                {filtered && <button type="button" className="text-sm font-medium text-tungsten hover:underline" onClick={() => { setFilters(EMPTY_JOB_FILTERS); setShown(PAGE); }}>{t('Common.reset')}</button>}
               </div>
             </div>
 
             {tab === 'all' && !filtered && <Spotlight jobs={jobs.filter((j) => j.featured)} />}
 
             <section aria-labelledby="jobs-list-title" className="flex flex-col gap-4">
-              <SectionTitle id="jobs-list-title">{tab === 'all' ? 'Open Jobs' : tabLabel}</SectionTitle>
+              <SectionTitle id="jobs-list-title">{tab === 'all' ? t('Jobs.open') : tabLabel}</SectionTitle>
               {isLoading ? <Skeleton className="h-96" /> : results.length === 0 ? (
-                <EmptyState level="h3" title={tab === 'saved' ? 'Nothing saved yet' : tab === 'mine' ? 'You haven’t posted a job yet' : 'No jobs match'}>
-                  {tab === 'saved' ? 'Tap the bookmark on a job to keep it here.' : tab === 'mine' ? 'Post one and the applications come to you.' : 'Try another department or reset the filters.'}
+                <EmptyState level="h3" title={tab === 'saved' ? t('Common.nothingSaved') : tab === 'mine' ? t('Jobs.noneMine') : t('Jobs.noMatch')}>
+                  {tab === 'saved' ? t('Jobs.savedBody') : tab === 'mine' ? t('Common.postOne') : t('Jobs.noMatchBody')}
                 </EmptyState>
               ) : (
                 <>
@@ -232,20 +240,20 @@ export function StudioJobs() {
                     {results.slice(0, shown).map((j) => <JobCard key={j.id} job={j} saved={saved.has(`job:${j.id}`)} layout={layout} />)}
                   </ul>
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p role="status" className="text-sm text-text/85">Showing {Math.min(shown, results.length)} of {results.length} {results.length === 1 ? 'job' : 'jobs'}</p>
-                    {shown < results.length && <button type="button" className={outlineButton} onClick={() => setShown((n) => n + PAGE)}>Load more</button>}
+                    <p role="status" className="text-sm text-text/85">{t('Jobs.showing', { shown: Math.min(shown, results.length), count: results.length })}</p>
+                    {shown < results.length && <button type="button" className={outlineButton} onClick={() => setShown((n) => n + PAGE)}>{t('Common.loadMore')}</button>}
                   </div>
                 </>
               )}
             </section>
           </div>
 
-          <aside aria-label="Your jobs" className="flex flex-col gap-5">
-            <PostCard can={access.canPostJob} label="Post a Job" note="Every job lists its pay. Applications come to you only." onPost={() => setPosting(true)}
-              upgrade="Posting on the Job Board starts at the Filmmaker tier." />
-            <MyApplicationsCard kind="job" title="My Applications" />
-            <MyPostingsCard kind="job" title="My Job Posts" />
-            <ClosingSoonCard items={jobs} kind="job" title="Closing Soon" />
+          <aside aria-label={t('Jobs.aside')} className="flex flex-col gap-5">
+            <PostCard can={access.canPostJob} label={t('Jobs.post')} note={t('Jobs.postNote')} onPost={() => setPosting(true)}
+              upgrade={t('Jobs.upgrade')} />
+            <MyApplicationsCard kind="job" title={t('Common.myApplications')} />
+            <MyPostingsCard kind="job" title={t('Jobs.myPosts')} />
+            <ClosingSoonCard items={jobs} kind="job" title={t('Common.closingSoonTitle')} />
             <Departments jobs={jobs} current={filters.department} onPick={(d) => set('department', d)} />
           </aside>
         </div>

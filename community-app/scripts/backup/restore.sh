@@ -45,6 +45,8 @@ echo "3. Loading the data"
   echo "do \$\$ begin if to_regclass('storage.buckets') is not null then perform set_config('storage.allow_delete_query', 'true', true); delete from storage.buckets where id in ('incoming', 'post-images', 'portfolio', 'pictures', 'originals', 'resources', 'challenge-scripts'); end if; end \$\$;"
   # The newsletter module adds the outside services' settings row, which a backup made after it holds too.
   echo "do \$\$ begin if to_regclass('public.service_settings') is not null then delete from public.service_settings; end if; end \$\$;"
+  # The Languages module adds the site's language settings row, which a backup made after it holds too.
+  echo "do \$\$ begin if to_regclass('public.language_settings') is not null then delete from public.language_settings; end if; end \$\$;"
   # A newer pg_dump (17 and up) writes "SET transaction_timeout", which an older server rejects; it only resets a
   # session setting, so leaving it out is safe.
   gunzip -c "$backup/data.sql.gz" | sed '/^SET transaction_timeout = /d'
@@ -55,6 +57,8 @@ echo "3. Loading the data"
   echo "do \$\$ begin if to_regclass('public.ai_settings') is not null then insert into public.ai_settings default values on conflict do nothing; end if; end \$\$;"
   # A backup made before the newsletter module has no settings row for it: start from the defaults.
   echo "do \$\$ begin if to_regclass('public.service_settings') is not null then insert into public.service_settings default values on conflict do nothing; end if; end \$\$;"
+  # A backup made before the Languages module has no settings row for it: start from the defaults.
+  echo "do \$\$ begin if to_regclass('public.language_settings') is not null then insert into public.language_settings default values on conflict do nothing; end if; end \$\$;"
   echo "update public.billing_settings set stripe_secret_vault_id = null, stripe_secret_hint = null, stripe_webhook_vault_id = null, stripe_webhook_hint = null, stripe_connected_at = null, stripe_check_at = null, stripe_check_ok = null, stripe_check_message = null;"
   echo "set session_replication_role = origin;"
   echo "commit;"

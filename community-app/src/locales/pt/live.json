@@ -1,0 +1,231 @@
+{
+  "LivePage": {
+    "membersOnly": "As transmissões ao vivo são para membros",
+    "join": "Entre para o Coletivo",
+    "signIn": "Entre na sua conta para assistir às transmissões ao vivo dos seus Espaços.",
+    "unavailable": "Esta sessão não está disponível",
+    "browseSpaces": "Explorar Espaços",
+    "unavailableHelp": "Ela pode estar em um Espaço que você não pode ver, ou pode não existir.",
+    "liveNow": "Ao vivo agora",
+    "ended": "Encerrado",
+    "demo": "Prévia: sessão de exemplo",
+    "aHost": "Um anfitrião",
+    "end": "Encerrar a sessão",
+    "endedNotice": "Esta transmissão ao vivo terminou.",
+    "savedWithReplay": "Ela está salva na <a>Biblioteca de recursos</a>, em Reprises das transmissões, com a reprise, o chat e as perguntas.",
+    "saved": "Ela está salva na <a>Biblioteca de recursos</a>, em Reprises das transmissões, com o chat e as perguntas.",
+    "keptHere": "O chat e as perguntas ficam guardados aqui."
+  },
+  "Stage": {
+    "tierTitle": "As transmissões ao vivo fazem parte do Emerging Storyteller em diante",
+    "tierHelp": "Faça upgrade da sua assinatura para assistir às transmissões, conversar no chat e fazer perguntas.",
+    "seeMemberships": "Ver assinaturas",
+    "noReplay": "Reprise indisponível: esta sessão não foi gravada. O chat e as perguntas ficam guardados aqui.",
+    "replay": "Reprise",
+    "twitchTitle": "A reprise está na Twitch",
+    "twitchHelp": "A Twitch guarda as transmissões anteriores no canal do anfitrião. O chat e as perguntas desta sessão ficam guardados aqui.",
+    "watchOnTwitch": "Assistir na Twitch",
+    "newTab": "(abre em uma nova aba)",
+    "onSite": "Esta sessão acontece no {{site}}",
+    "dontShare": "Só quem pode ver este Espaço recebe este link. Por favor, não compartilhe fora do Coletivo.",
+    "joinLive": "Entrar ao vivo",
+    "joinLiveSr": "no {{site}} (abre em uma nova aba)",
+    "meetingEnded": "A reunião terminou.",
+    "anotherSite": "outro site",
+    "zoomReason": "Por enquanto, as reuniões do Zoom abrem no Zoom. O player de reunião embutido do Zoom precisa de uma versão mais antiga das ferramentas com que este site é feito.",
+    "otherReason": "Abre no {{site}}, em uma nova aba. Este site só reproduz dentro da página os links que conhece: uma página embutida de um site desconhecido poderia se passar pelo Coletivo ou pedir seus dados.",
+    "noFrameReason": "O {{site}} não permite que suas reuniões apareçam dentro de outros sites, então ela abre em uma nova aba."
+  },
+  "LinkVideo": {
+    "cantPlay": "Esta transmissão não pode ser reproduzida aqui.",
+    "label": "Ao vivo: {{title}}"
+  },
+  "ZoomMeetingInPage": {
+    "cantShow": "Esta reunião não pode ser exibida aqui.",
+    "watchHere": "Assistir aqui"
+  },
+  "Conversation": {
+    "label": "Chat e perguntas",
+    "tabs": {
+      "Chat": "Chat",
+      "Questions": "Perguntas"
+    },
+    "chatMessages": "Mensagens do chat",
+    "noMessages": "Ainda não há mensagens. Diga oi.",
+    "noQuestions": "Ainda não há perguntas.",
+    "ended": "Esta transmissão ao vivo terminou. O chat e as perguntas ficam guardados como estavam."
+  },
+  "MessageItem": {
+    "deleted": "Membro excluído",
+    "answered": "Respondida",
+    "hidden": "Oculto",
+    "markUnanswered": "Marcar como não respondida",
+    "markAnswered": "Marcar como respondida",
+    "restore": "Restaurar",
+    "hide": "Ocultar",
+    "from": "mensagem de {{name}}",
+    "aMember": "um membro",
+    "aMemberCap": "Um membro"
+  },
+  "Composer": {
+    "chatLabel": "Escreva no chat",
+    "questionLabel": "Faça uma pergunta",
+    "chatPlaceholder": "Diga alguma coisa…",
+    "questionPlaceholder": "Sua pergunta para o anfitrião…",
+    "ask": "Perguntar"
+  },
+  "EndDialog": {
+    "title": "Encerrar esta sessão?",
+    "description": "O chat é fechado. O link da reprise vai para a biblioteca deste Espaço, onde os membros podem encontrá-lo depois.",
+    "doneReplay": "Encerrada. A reprise está na biblioteca do Espaço.",
+    "doneNoReplay": "Encerrada. Não havia link de reprise para salvar.",
+    "cameraFirst": "Primeiro desligue sua câmera, para a gravação ser enviada. Depois a reprise vai para a biblioteca deste Espaço.",
+    "replayLink": "Link da reprise (opcional)",
+    "keepsRecording": "Deixe em branco para salvar o mesmo link: a plataforma guarda a gravação lá.",
+    "pasteRecording": "Cole onde a gravação está guardada, se houver uma.",
+    "keepGoing": "Continuar"
+  },
+  "LiveNowBar": {
+    "label": "Ao vivo agora",
+    "watch": "Assistir"
+  },
+  "MoreLive": {
+    "more_one": "+{{count}} ao vivo",
+    "more_other": "+{{count}} ao vivo",
+    "label": "Mais ao vivo agora"
+  },
+  "sessionWhen": {
+    "since": "Ao vivo desde {{time}}",
+    "ended": "Encerrou {{time}}"
+  },
+  "CameraStage": {
+    "replayAlt": "Reprise da transmissão",
+    "notLoaded": "Este player não é carregado na prévia.",
+    "notReady": "O player não está pronto.",
+    "cantPlayPass": "Este passe não pode reproduzir a transmissão.",
+    "cantBroadcastPass": "Este passe não pode transmitir.",
+    "cantPlayNow": "A transmissão não pode ser reproduzida agora.",
+    "stream": "Transmissão da câmera",
+    "connecting": "Conectando…",
+    "host": "Anfitrião",
+    "allowCamera": "Permita a câmera e o microfone para entrar ao vivo.",
+    "cameraFailed": "Não foi possível ligar a câmera.",
+    "stopped": "A transmissão parou. Encerre a sessão para fechar o chat.",
+    "stoppedUploaded": "A transmissão parou e a reprise foi enviada. Encerre a sessão para salvá-la na biblioteca do Espaço.",
+    "stoppedNoUpload": "A transmissão parou, mas a reprise não foi enviada.",
+    "stoppedError": "A transmissão parou. {{error}}",
+    "yourCamera": "Sua câmera",
+    "ready": "Quando você quiser. Sua câmera e seu microfone vão ao vivo para quem pode ver este Espaço.",
+    "starting": "Iniciando…",
+    "start": "Ligar câmera",
+    "saving": "Salvando a reprise…",
+    "stop": "Desligar câmera",
+    "recorded": "Sua câmera é gravada para a reprise.",
+    "replayLabel": "Reprise: {{title}}",
+    "noReplay": "Esta sessão terminou. Não há reprise dela."
+  },
+  "GoLiveDialog": {
+    "cantHostOther": "Você não pode transmitir outros links aqui.",
+    "cantHostCamera": "Você não pode transmitir ao vivo pela câmera aqui.",
+    "offOther": "Ainda não conectado: outros links estão desativados.",
+    "offCamera": "Ainda não conectado: a transmissão pela câmera está desativada.",
+    "anyLink": "Qualquer link https de transmissão ou reunião.",
+    "minutesUsed": "Os minutos de câmera deste mês acabaram.",
+    "minutesLeft_one": "Resta {{minutes}} minuto de câmera este mês.",
+    "minutesLeft_other": "Restam {{minutes}} minutos de câmera este mês.",
+    "joinButton": "{{site}}: os membros veem um botão “Entrar ao vivo”.",
+    "playsHere": "{{site}}: reproduz aqui, dentro da comunidade.",
+    "fullLink": "Use um link https completo, como https://example.com/live.",
+    "hls": "Uma transmissão ao vivo (HLS): reproduz aqui, dentro da comunidade.",
+    "videoFile": "Um arquivo de vídeo: reproduz aqui, dentro da comunidade.",
+    "unknownSite": "Os membros veem um botão “Entrar ao vivo” que abre em uma nova aba. Sites que a comunidade não conhece não aparecem dentro da página, para não poderem se passar pelo Coletivo.",
+    "paste": "Cole um link do YouTube, Facebook, Twitch, Vimeo ou StreamYard (um player), ou do Zoom, Riverside ou Google Meet (um botão “Entrar ao vivo”).",
+    "title": "Entrar ao vivo em {{space}}",
+    "description": "Os membros deste Espaço são avisados de que você está ao vivo, conforme as configurações de notificação deles. Só quem pode ver este Espaço pode assistir ou entrar.",
+    "how": "Como você vai entrar ao vivo",
+    "kindLink": "Um link de transmissão ou reunião",
+    "kindOther": "Outro link",
+    "kindCamera": "Pela minha câmera",
+    "link": "Link",
+    "sessionTitle": "Título",
+    "about": "Sobre o que é (opcional)",
+    "goLive": "Entrar ao vivo"
+  },
+  "SpaceLive": {
+    "heading": "Ao vivo",
+    "nobody": "Ninguém está ao vivo aqui agora.",
+    "replay": "Reprise · {{when}}"
+  },
+  "UnsubscribePage": {
+    "working": "Cancelando a inscrição",
+    "done": "Sua inscrição foi cancelada",
+    "back": "Voltar ao Coletivo",
+    "doneHelp": "Você não vai mais receber e-mails do guia da comunidade. Todo o resto continua igual.",
+    "failed": "Esse link não funcionou",
+    "failedHelp": "Ele pode estar incompleto. Tente de novo o link do e-mail."
+  },
+  "SpaceMeetings": {
+    "onNow": "Acontecendo agora",
+    "heading": "Reuniões",
+    "start": "Iniciar uma reunião",
+    "empty": "Ainda não há reuniões. Inicie uma agora ou agende para depois: os membros entram por vídeo, aqui na página.",
+    "inMeeting": "{{n}} de {{cap}} na reunião",
+    "hostedBy": "Organizada por {{name}}"
+  },
+  "ScheduleMeetingDialog": {
+    "title": "Iniciar uma reunião em {{space}}",
+    "description_one": "Os membros que podem ver este Espaço entram por vídeo, aqui na página. Até {{count}} pessoa por vez.",
+    "description_other": "Os membros que podem ver este Espaço entram por vídeo, aqui na página. Até {{count}} pessoas por vez.",
+    "when": "Quando",
+    "now": "Agora",
+    "later": "Mais tarde",
+    "dateTime": "Data e hora",
+    "schedule": "Agendar reunião"
+  },
+  "Scheduled": {
+    "starts": "Começa: {{when}}",
+    "hostHelp": "Inicie quando estiver pronto. Aí os membros que podem ver este Espaço podem entrar por vídeo.",
+    "memberHelp": "Volte quando começar. Você vai entrar por vídeo, aqui na página.",
+    "start": "Iniciar reunião"
+  },
+  "MeetingPage": {
+    "membersOnly": "As reuniões são para membros",
+    "signIn": "Entre na sua conta para participar das reuniões dos seus Espaços.",
+    "unavailable": "Esta reunião não está disponível",
+    "onNow": "Reunião acontecendo agora",
+    "meeting": "Reunião",
+    "private": "Chamada privada",
+    "demo": "Prévia: ninguém está no vídeo",
+    "ended": "Esta reunião terminou.",
+    "tierTitle": "As reuniões fazem parte do Emerging Storyteller em diante",
+    "tierHelp": "Faça upgrade da sua assinatura para participar de reuniões por vídeo."
+  },
+  "Room": {
+    "endedForAll": "Você encerrou a reunião para todos.",
+    "notLoaded": "O player de vídeo não está carregado aqui.",
+    "cantJoin": "Não é possível entrar na reunião agora.",
+    "allowCamera": "Permita a câmera e o microfone para ser visto e ouvido.",
+    "left": "Você saiu da reunião.",
+    "label": "Vídeo da reunião",
+    "youreIn": "Você entrou",
+    "joinOnVideo": "Entre por vídeo",
+    "previewOnly": "Só prévia: nenhuma câmera é aberta e ninguém está no vídeo.",
+    "joining": "Entrando…",
+    "offUntil": "Sua câmera e seu microfone ficam desligados até você ligá-los. Só quem pode ver este Espaço pode entrar.",
+    "joinAgain": "Entrar de novo",
+    "join": "Entrar na reunião",
+    "cameraOff": "Desligar câmera",
+    "cameraOn": "Ligar câmera",
+    "leave": "Sair",
+    "endForAll": "Encerrar para todos",
+    "people_one": "{{count}} na reunião",
+    "people_other": "{{count}} na reunião",
+    "end": "Encerrar reunião",
+    "you": "Você",
+    "aloneIn": "Você entrou. Ainda não há mais ninguém no vídeo.",
+    "mute": "Silenciar",
+    "unmute": "Ativar som",
+    "inCall_one": "{{count}} na chamada",
+    "inCall_other": "{{count}} na chamada"
+  }
+}

@@ -10,11 +10,8 @@ import { useRefreshAfterPicture } from '@/features/media/usePictureSaver';
 import { RichTextField } from '@/features/richtext';
 import { AdminDialog, Errors, inputClass, labelClass } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
-
-/** The kinds as the form names them (Joey's tabs, 2026-11-16). */
-const KIND_OPTION: Record<CommunityEvent['kind'], string> = {
-  Meetup: 'Meetup', Workshop: 'Workshop', Screening: 'Screening', 'Rough Cuts': 'Rough Cuts (work-in-progress screening)', Panel: 'Panel or talk', Challenge: 'Challenge',
-};
+import { useT } from '@/core/i18n';
+import { useEventLabels } from './labels';
 
 /** Local date and time input value for a Date. */
 function localInput(d: Date): string {
@@ -30,6 +27,8 @@ function localInput(d: Date): string {
  */
 export function EventFormDialog({ event, onClose, submit = false }: { event?: CommunityEvent; onClose: () => void; submit?: boolean }) {
   const { viewer, account } = useViewer();
+  const { t } = useT('events');
+  const labels = useEventLabels();
   const descId = useId();
   const [created, setCreated] = useState<CommunityEvent | null>(null);
   const { data: spaces } = useQuery({ queryKey: ['spaces', account.id], queryFn: () => getSpaces(viewer) });
@@ -47,10 +46,10 @@ export function EventFormDialog({ event, onClose, submit = false }: { event?: Co
 
   if (created) {
     return (
-      <AdminDialog title="Add a banner and picture" description={`${created.title} is created. Add its banner and picture now, or later from the event’s Admin section.`} onClose={onClose}>
+      <AdminDialog title={t('EventFormDialog.addPictures')} description={t('EventFormDialog.created', { title: created.title })} onClose={onClose}>
         <div className="mt-5 flex flex-col gap-5">
           <EventPictures event={created} />
-          <div className="flex justify-end"><Button type="button" onClick={onClose}>Done</Button></div>
+          <div className="flex justify-end"><Button type="button" onClick={onClose}>{t('common:done')}</Button></div>
         </div>
       </AdminDialog>
     );
@@ -58,43 +57,43 @@ export function EventFormDialog({ event, onClose, submit = false }: { event?: Co
 
   return (
     <AdminDialog
-      title={event ? `Edit ${event.title}` : submit ? 'Submit an event' : 'Create an event'}
-      description={event ? 'Change its details, date, Space or status. Every change goes in the Audit log.' : submit ? 'The team reviews it before it shows in Events. You add its banner and picture next.' : 'It shows in Events, and in its Space if you choose one. You add its banner and picture next.'}
+      title={event ? t('EventFormDialog.editTitle', { title: event.title }) : submit ? t('EventFormDialog.submitTitle') : t('EventsPage.create')}
+      description={event ? t('EventFormDialog.editDescription') : submit ? t('EventFormDialog.submitDescription') : t('EventFormDialog.createDescription')}
       onClose={onClose}
     >
       <form className="mt-5 flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); save.run(undefined); }}>
-        <label className={labelClass}>Title<input value={input.title} onChange={(e) => set('title', e.target.value)} className={inputClass} required /></label>
+        <label className={labelClass}>{t('EventFormDialog.title')}<input value={input.title} onChange={(e) => set('title', e.target.value)} className={inputClass} required /></label>
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className={labelClass}>Kind
+          <label className={labelClass}>{t('EventFormDialog.kind')}
             <select value={input.kind} onChange={(e) => set('kind', e.target.value as NewEventInput['kind'])} className={inputClass}>
-              {EVENT_KINDS.map((k) => <option key={k} value={k}>{KIND_OPTION[k]}</option>)}
+              {EVENT_KINDS.map((k) => <option key={k} value={k}>{labels.kindOption(k)}</option>)}
             </select>
           </label>
-          <label className={labelClass}>Starts<input type="datetime-local" value={input.local} onChange={(e) => set('local', e.target.value)} className={inputClass} required /></label>
+          <label className={labelClass}>{t('EventFormDialog.starts')}<input type="datetime-local" value={input.local} onChange={(e) => set('local', e.target.value)} className={inputClass} required /></label>
         </div>
-        <label className={labelClass}>Ends (optional, for events over several days)<input type="datetime-local" value={input.endLocal} min={input.local} onChange={(e) => set('endLocal', e.target.value)} className={inputClass} /></label>
-        <label className={labelClass}>Where<input value={input.location} onChange={(e) => set('location', e.target.value)} className={inputClass} placeholder="Brooklyn, NY, or Online (Zoom)" required /></label>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={Boolean(input.online)} onChange={(e) => set('online', e.target.checked)} className="size-4 accent-[var(--color-tungsten)]" />It’s held online</label>
+        <label className={labelClass}>{t('EventFormDialog.ends')}<input type="datetime-local" value={input.endLocal} min={input.local} onChange={(e) => set('endLocal', e.target.value)} className={inputClass} /></label>
+        <label className={labelClass}>{t('EventFormDialog.where')}<input value={input.location} onChange={(e) => set('location', e.target.value)} className={inputClass} placeholder={t('EventFormDialog.wherePlaceholder')} required /></label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={Boolean(input.online)} onChange={(e) => set('online', e.target.checked)} className="size-4 accent-[var(--color-tungsten)]" />{t('EventFormDialog.online')}</label>
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className={labelClass}>Space (optional)
+          <label className={labelClass}>{t('EventFormDialog.space')}
             <select value={input.spaceId} onChange={(e) => set('spaceId', e.target.value)} className={inputClass}>
-              <option value="">The whole Collective</option>
+              <option value="">{t('EventFormDialog.wholeCollective')}</option>
               {spaces?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
           </label>
-          <label className={labelClass}>Status
+          <label className={labelClass}>{t('EventFormDialog.status')}
             <select value={input.status} onChange={(e) => set('status', e.target.value as EventStatus)} className={inputClass}>
-              {EVENT_STATUSES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+              {EVENT_STATUSES.map((s) => <option key={s.id} value={s.id}>{labels.status(s.id)}</option>)}
             </select>
           </label>
         </div>
-        <label className={labelClass}>Summary<input value={input.summary} onChange={(e) => set('summary', e.target.value)} maxLength={200} className={inputClass} placeholder="One or two lines for the event list" required /></label>
-        <div className={labelClass}><span id={descId}>Details (optional)</span><RichTextField labelId={descId} value={input.description ?? ''} onChange={(v) => set('description', v)} maxLength={2000} variant="full" size="sm" /></div>
+        <label className={labelClass}>{t('EventFormDialog.summary')}<input value={input.summary} onChange={(e) => set('summary', e.target.value)} maxLength={200} className={inputClass} placeholder={t('EventFormDialog.summaryPlaceholder')} required /></label>
+        <div className={labelClass}><span id={descId}>{t('EventFormDialog.details')}</span><RichTextField labelId={descId} value={input.description ?? ''} onChange={(v) => set('description', v)} maxLength={2000} variant="full" size="sm" /></div>
         {event && <EventPictures event={event} />}
         <Errors errors={save.errors} />
         <div className="flex flex-wrap justify-end gap-3">
-          <Dialog.Close asChild><Button type="button" variant="ghost">Cancel</Button></Dialog.Close>
-          <Button type="submit" disabled={save.pending}>{save.pending ? 'Saving…' : event ? 'Save changes' : submit ? 'Submit for review' : 'Create event'}</Button>
+          <Dialog.Close asChild><Button type="button" variant="ghost">{t('common:cancel')}</Button></Dialog.Close>
+          <Button type="submit" disabled={save.pending}>{save.pending ? t('common:saving') : event ? t('EventFormDialog.save') : submit ? t('EventFormDialog.submit') : t('EventFormDialog.createEvent')}</Button>
         </div>
       </form>
     </AdminDialog>
@@ -104,11 +103,12 @@ export function EventFormDialog({ event, onClose, submit = false }: { event?: Co
 /** The event's banner and picture, each with its upload, crop and position editor. Each change saves straight away. */
 function EventPictures({ event }: { event: CommunityEvent }) {
   const { viewer } = useViewer();
+  const { t } = useT('events');
   const refresh = useRefreshAfterPicture();
   const [current, setCurrent] = useState(event);
   const fallback = eventFallback(current);
   const owner = { kind: 'event', id: current.id } as const;
-  const label = `${current.title}’s`;
+  const label = t('EventCard.ownerLabel', { title: current.title });
   const saveSlot = (slot: 'banner' | 'avatar') => async (p: Parameters<typeof setEventPicture>[3]) => {
     const res = await refresh(await setEventPicture(viewer, current.id, slot, p));
     if (res.ok) setCurrent(res.value);
@@ -116,16 +116,16 @@ function EventPictures({ event }: { event: CommunityEvent }) {
   };
   return (
     <fieldset className="flex flex-col gap-3 border border-line p-4">
-      <legend className="label-caps px-1 text-muted">Banner and picture</legend>
+      <legend className="label-caps px-1 text-muted">{t('EventPictures.legend')}</legend>
       <div className="flex flex-wrap items-center gap-4">
         <Still still={current.banner ?? fallback} decorative className="h-16 w-40 shrink-0 rounded-[var(--radius-card)]" />
-        <PictureEditButton slot="banner" trigger="button" label="Upload banner" ownerLabel={label} owner={owner} current={current.banner ?? fallback} onSave={saveSlot('banner')} />
+        <PictureEditButton slot="banner" trigger="button" label={t('EventPictures.uploadBanner')} ownerLabel={label} owner={owner} current={current.banner ?? fallback} onSave={saveSlot('banner')} />
       </div>
       <div className="flex flex-wrap items-center gap-4">
         <Still still={current.image ?? fallback} decorative className="size-16 shrink-0 rounded-[var(--radius-card)]" />
-        <PictureEditButton slot="avatar" trigger="button" label="Upload image" ownerLabel={label} owner={owner} shape="square" initials={current.title.slice(0, 2)} current={current.image ?? fallback} onSave={saveSlot('avatar')} />
+        <PictureEditButton slot="avatar" trigger="button" label={t('EventPictures.uploadImage')} ownerLabel={label} owner={owner} shape="square" initials={current.title.slice(0, 2)} current={current.image ?? fallback} onSave={saveSlot('avatar')} />
       </div>
-      <p className="text-xs text-muted">Each picture saves as soon as you choose it, and goes in the Audit log.</p>
+      <p className="text-xs text-muted">{t('EventPictures.note')}</p>
     </fieldset>
   );
 }

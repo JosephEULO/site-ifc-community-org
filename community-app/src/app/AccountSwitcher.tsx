@@ -5,9 +5,11 @@ import { joinedAccount, useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { Link } from 'react-router';
 import { Avatar, Icon } from '@/design-system';
+import { useT } from '@/core/i18n';
 
 /** DEMO ONLY: switch between test accounts to see what each role can access. */
 export function AccountSwitcher() {
+  const { t } = useT('app');
   const { viewer, account } = useViewer();
   const setAccount = useSession((s) => s.setAccount);
   const joinedMemberId = useSession((s) => s.joinedMemberId);
@@ -16,22 +18,22 @@ export function AccountSwitcher() {
 
   return (
     <Dropdown.Root>
-      <Dropdown.Trigger className="flex items-center gap-2 border border-line bg-surface py-1 pl-1 pr-3 text-sm transition hover:border-tungsten/60">
+      <Dropdown.Trigger className="flex items-center gap-2 border border-line bg-surface py-1 ps-1 pe-3 text-sm transition hover:border-tungsten/60">
         {viewer.member ? (
           <Avatar member={viewer.member} size="sm" />
         ) : (
           <span className="grid size-9 place-items-center rounded-full bg-surface-2 text-muted"><Icon name="users" className="size-4" /></span>
         )}
-        <span className="hidden text-left sm:block">
-          <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-tungsten">Viewing as</span>
+        <span className="hidden text-start sm:block">
+          <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-tungsten">{t('AccountSwitcher.viewingAs')}</span>
           <span className="block font-medium leading-tight">{account.label}</span>
         </span>
         <Icon name="chevron" className="size-4 text-muted" />
-        <span className="sr-only">Switch demo account</span>
+        <span className="sr-only">{t('AccountSwitcher.switch')}</span>
       </Dropdown.Trigger>
       <Dropdown.Portal>
         <Dropdown.Content align="end" sideOffset={8} className="z-50 w-72 rounded-[var(--radius-card)] border border-line bg-surface-2 p-2 shadow-2xl shadow-black/60">
-          <Dropdown.Label className="px-3 pb-2 pt-1 text-xs text-muted">Demo accounts (not real sign-in)</Dropdown.Label>
+          <Dropdown.Label className="px-3 pb-2 pt-1 text-xs text-muted">{t('AccountSwitcher.demoAccounts')}</Dropdown.Label>
           <Dropdown.RadioGroup
             value={account.id}
             onValueChange={(id) => {
@@ -53,18 +55,18 @@ export function AccountSwitcher() {
           <Dropdown.Separator className="my-2 h-px bg-line" />
           <Dropdown.Item asChild>
             <Link to="/settings" className="flex items-center gap-2 rounded-[var(--radius-card)] px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface">
-              <Icon name="gear" className="size-4 text-tungsten" />Settings
+              <Icon name="gear" className="size-4 text-tungsten" />{t('common:settings')}
             </Link>
           </Dropdown.Item>
           {viewer.member && (
             <Dropdown.Item asChild>
-              <Link to="/welcome" className="flex items-center gap-2 rounded-[var(--radius-card)] px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface">Profile setup</Link>
+              <Link to="/welcome" className="flex items-center gap-2 rounded-[var(--radius-card)] px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface">{t('AccountSwitcher.profileSetup')}</Link>
             </Dropdown.Item>
           )}
           <Dropdown.Item asChild>
             <Link to="/sign-in" className="flex flex-col rounded-[var(--radius-card)] px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface">
-              Sign-in screens
-              <span className="text-xs text-muted">How the live site's sign-in looks</span>
+              {t('AccountSwitcher.signInScreens')}
+              <span className="text-xs text-muted">{t('AccountSwitcher.signInScreensHint')}</span>
             </Link>
           </Dropdown.Item>
         </Dropdown.Content>

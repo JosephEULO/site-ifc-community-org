@@ -9,7 +9,7 @@ import * as live from './supabaseBilling';
 
 export * from './types';
 export * from './format';
-export { PREVIEW_STRIPE_LABEL, ADMIN_ONLY, type DemoPortalAction } from './mockBilling';
+export { PREVIEW_STRIPE_LABEL, previewStripeLabel, ADMIN_ONLY, type DemoPortalAction } from './mockBilling';
 export { meetsSpaceTier } from './spaceTiers';
 
 const api = (BACKEND === 'supabase' ? live : mock) as unknown as typeof mock;

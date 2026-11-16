@@ -8,6 +8,7 @@
  *   - the resource library opens from Storyteller up; the Discovery sections are the Super Admin's.
  * The few listings, resources and RSVPs already here are sample data. Saved to this browser only; no email is sent.
  */
+import { t } from '@/core/i18n';
 import { store } from '../api/store';
 import { postStore } from '../api/postStore';
 import { eventStore } from '../api/eventStore';
@@ -293,13 +294,13 @@ export function getMyListing(claimed: Viewer): Promise<TalentListing | null> {
 
 export function listingProblems(l: TalentListing): string[] {
   const errors: string[] = [];
-  if (l.headline.length > 120) errors.push('Keep the headline to 120 characters.');
-  if (l.availability === 'from' && !l.availableFrom) errors.push('Choose the date you’re available from.');
-  if (l.reelUrl && !/^https:\/\/\S+$/.test(l.reelUrl)) errors.push('Reel links start with https://.');
-  if (l.playingAgeMin != null && l.playingAgeMax != null && l.playingAgeMin > l.playingAgeMax) errors.push('The youngest playing age comes first.');
-  for (const a of [l.playingAgeMin, l.playingAgeMax]) if (a != null && (a < 1 || a > 99)) errors.push('Playing ages run from 1 to 99.');
-  if (l.skills.length > 20 || l.gear.length > 20) errors.push('Up to 20 skills and 20 pieces of gear.');
-  if (l.dayRate.length > 60) errors.push('Keep the day rate to 60 characters.');
+  if (l.headline.length > 120) errors.push(t('core:Community.headline'));
+  if (l.availability === 'from' && !l.availableFrom) errors.push(t('core:Community.availableFrom'));
+  if (l.reelUrl && !/^https:\/\/\S+$/.test(l.reelUrl)) errors.push(t('core:Community.reel'));
+  if (l.playingAgeMin != null && l.playingAgeMax != null && l.playingAgeMin > l.playingAgeMax) errors.push(t('core:Community.ageOrder'));
+  for (const a of [l.playingAgeMin, l.playingAgeMax]) if (a != null && (a < 1 || a > 99)) errors.push(t('core:Community.ageRange'));
+  if (l.skills.length > 20 || l.gear.length > 20) errors.push(t('core:Community.skillsGear'));
+  if (l.dayRate.length > 60) errors.push(t('core:Community.dayRate'));
   return [...new Set(errors)];
 }
 
@@ -385,11 +386,11 @@ export function postTitle(postId: string): string | null { return extraOf(postId
 export function pollProblems(options: string[], closesAt: string | null): string[] {
   const clean = options.map((o) => o.trim()).filter(Boolean);
   const errors: string[] = [];
-  if (clean.length < POLL_LIMITS.minOptions || clean.length > POLL_LIMITS.maxOptions) errors.push('A poll needs 2 to 10 choices.');
-  if (clean.some((o) => o.length > POLL_LIMITS.maxLabel)) errors.push('Each choice needs 1 to 80 characters.');
+  if (clean.length < POLL_LIMITS.minOptions || clean.length > POLL_LIMITS.maxOptions) errors.push(t('core:Community.pollChoices'));
+  if (clean.some((o) => o.length > POLL_LIMITS.maxLabel)) errors.push(t('core:Community.pollChoiceLength'));
   if (closesAt) {
-    const t = Date.parse(closesAt);
-    if (Number.isNaN(t) || t < Date.now() + 5 * 60_000 || t > Date.now() + POLL_LIMITS.maxDays * DAY) errors.push('A poll can close between 5 minutes and 90 days from now.');
+    const at = Date.parse(closesAt);
+    if (Number.isNaN(at) || at < Date.now() + 5 * 60_000 || at > Date.now() + POLL_LIMITS.maxDays * DAY) errors.push(t('core:Community.pollCloses'));
   }
   return errors;
 }
@@ -518,8 +519,8 @@ export function addResource(claimed: Viewer, input: NewResource): Promise<WriteR
   const viewer = trusted(claimed);
   if (!canModerate(viewer)) return fail('Only the community team can add resources.');
   const title = input.title.trim();
-  if (title.length < 3 || title.length > 120) return fail('Titles need 3 to 120 characters.');
-  if (!RESOURCE_CATEGORIES.some((c) => c.id === input.categoryId)) return fail('Choose a category.');
+  if (title.length < 3 || title.length > 120) return fail(t('core:Community.resourceTitle'));
+  if (!RESOURCE_CATEGORIES.some((c) => c.id === input.categoryId)) return fail(t('core:Community.resourceCategory'));
   if (!/^https:\/\/\S+$/.test(input.linkUrl.trim())) return fail('Add a link that starts with https://. (File uploads arrive with the live library.)');
   const r: StoredResource = {
     id: newId('res'), title, description: input.description.trim().slice(0, 1000), categoryId: input.categoryId, minTier: input.minTier,
@@ -545,9 +546,9 @@ export function addResourceVersion(claimed: Viewer, resourceId: string, input: {
 export function resourceEditProblems(input: ResourceEdit): string[] {
   const problems: string[] = [];
   const title = input.title.trim();
-  if (title.length < 3 || title.length > 120) problems.push('Titles need 3 to 120 characters.');
-  if (input.description.trim().length > 1000) problems.push('Descriptions can be up to 1,000 characters.');
-  if (!RESOURCE_CATEGORIES.some((c) => c.id === input.categoryId)) problems.push('Choose a category.');
+  if (title.length < 3 || title.length > 120) problems.push(t('core:Community.resourceTitle'));
+  if (input.description.trim().length > 1000) problems.push(t('core:Community.resourceDescription'));
+  if (!RESOURCE_CATEGORIES.some((c) => c.id === input.categoryId)) problems.push(t('core:Community.resourceCategory'));
   return problems;
 }
 
@@ -641,10 +642,10 @@ export function markDiscussion(claimed: Viewer, postId: string, input: NewDiscus
 }
 
 export function discussionProblems(input: NewDiscussion): string[] {
-  const t = input.title.trim();
+  const title = input.title.trim();
   const errors: string[] = [];
-  if (t.length < 3 || t.length > 140) errors.push('A discussion needs a title (3 to 140 characters).');
-  if (!input.body.trim()) errors.push('Write something to start the discussion.');
+  if (title.length < 3 || title.length > 140) errors.push(t('core:Community.discussionTitle'));
+  if (!input.body.trim()) errors.push(t('core:Community.discussionBody'));
   return errors;
 }
 

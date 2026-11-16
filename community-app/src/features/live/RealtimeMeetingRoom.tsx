@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { endMeeting, RealtimeRoom, realtimeCall, type Meeting } from '@/core/live';
 import { useViewer } from '@/core/auth/useViewer';
+import { t as tr, useT } from '@/core/i18n';
 import { Button, Card, Icon } from '@/design-system';
 import { Errors } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
@@ -27,6 +28,7 @@ type Phase = 'out' | 'joining' | 'in' | 'left';
 export function RealtimeMeetingRoom({ meeting, canRun }: { meeting: Meeting; canRun: boolean }) {
   const { viewer } = useViewer();
   const qc = useQueryClient();
+  const { t } = useT('live');
   const room = useRef<RealtimeRoom | null>(null);
   const [phase, setPhase] = useState<Phase>('out');
   const [note, setNote] = useState('');
@@ -35,7 +37,7 @@ export function RealtimeMeetingRoom({ meeting, canRun }: { meeting: Meeting; can
   const [camera, setCamera] = useState(false);
   const [mic, setMic] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const end = useAdminMutation(async () => { await room.current?.leave(); room.current = null; return endMeeting(viewer, meeting.id); }, () => { setPhase('left'); setNote('You ended the meeting for everyone.'); });
+  const end = useAdminMutation(async () => { await room.current?.leave(); room.current = null; return endMeeting(viewer, meeting.id); }, () => { setPhase('left'); setNote(tr('live:Room.endedForAll')); });
 
   useEffect(() => () => { void room.current?.leave(); }, []);
 
@@ -53,7 +55,7 @@ export function RealtimeMeetingRoom({ meeting, canRun }: { meeting: Meeting; can
       void qc.invalidateQueries({ queryKey: ['meeting', meeting.id] });
     } catch (e) {
       await r.leave();
-      setError(e instanceof Error ? e.message : 'The meeting can’t be joined right now.');
+      setError(e instanceof Error ? e.message : tr('live:Room.cantJoin'));
       setPhase('out');
     }
   }
@@ -61,7 +63,7 @@ export function RealtimeMeetingRoom({ meeting, canRun }: { meeting: Meeting; can
   async function toggleCamera() {
     setError(null);
     try { await room.current?.setCamera(!camera); setCamera(!camera); }
-    catch (e) { setError(e instanceof Error && e.name === 'NotAllowedError' ? 'Allow the camera and microphone to be seen and heard.' : e instanceof Error ? e.message : 'The camera couldn’t start.'); }
+    catch (e) { setError(e instanceof Error && e.name === 'NotAllowedError' ? tr('live:Room.allowCamera') : e instanceof Error ? e.message : tr('live:CameraStage.cameraFailed')); }
   }
 
   function toggleMic() { room.current?.setMicrophone(!mic); setMic(!mic); }
@@ -73,40 +75,40 @@ export function RealtimeMeetingRoom({ meeting, canRun }: { meeting: Meeting; can
     setPeers(new Map());
     void qc.invalidateQueries({ queryKey: ['meeting', meeting.id] });
     setPhase('left');
-    setNote('You left the meeting.');
+    setNote(tr('live:Room.left'));
   }
 
   const mine = room.current?.localStream();
   return (
-    <section aria-label="Meeting video" className="flex flex-col gap-3">
+    <section aria-label={t('Room.label')} className="flex flex-col gap-3">
       {phase === 'in' ? (
         <div className="grid min-h-64 grid-cols-1 gap-2 bg-black p-2 sm:grid-cols-2 lg:grid-cols-3">
-          {camera && mine && <Tile stream={mine} label="You" mine />}
-          {[...peers].map(([id, stream]) => <Tile key={id} stream={stream} label={names.get(id) ?? 'A member'} />)}
-          {peers.size === 0 && !camera && <p className="col-span-full self-center p-6 text-center text-sm text-white/70" role="status">You’re in. No one else is on video yet.</p>}
+          {camera && mine && <Tile stream={mine} label={t('Room.you')} mine />}
+          {[...peers].map(([id, stream]) => <Tile key={id} stream={stream} label={names.get(id) ?? t('MessageItem.aMemberCap')} />)}
+          {peers.size === 0 && !camera && <p className="col-span-full self-center p-6 text-center text-sm text-white/70" role="status">{t('Room.aloneIn')}</p>}
         </div>
       ) : (
         <Card className="grid aspect-video place-items-center bg-[linear-gradient(135deg,#2a2118,#0b0b0d)] p-6 text-center">
           <span className="flex flex-col items-center gap-3">
             <Icon name="film" className="size-8 text-muted" />
-            <span className="font-display text-xl">{phase === 'left' ? 'Meeting' : 'Join on video'}</span>
+            <span className="font-display text-xl">{phase === 'left' ? t('MeetingPage.meeting') : t('Room.joinOnVideo')}</span>
             <span className="max-w-sm text-sm text-muted" role="status">
-              {phase === 'left' ? note : phase === 'joining' ? 'Joining…' : 'Your camera and microphone stay off until you turn them on. Only people who can see this Space can join.'}
+              {phase === 'left' ? note : phase === 'joining' ? t('Room.joining') : t('Room.offUntil')}
             </span>
-            <Button type="button" onClick={() => void join()} disabled={phase === 'joining'}>{phase === 'left' ? 'Join again' : 'Join meeting'}</Button>
+            <Button type="button" onClick={() => void join()} disabled={phase === 'joining'}>{phase === 'left' ? t('Room.joinAgain') : t('Room.join')}</Button>
           </span>
         </Card>
       )}
       {phase === 'in' && (
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="button" variant="secondary" onClick={() => void toggleCamera()}>{camera ? 'Turn camera off' : 'Turn camera on'}</Button>
-          {camera && <Button type="button" variant="secondary" onClick={toggleMic} aria-pressed={!mic}>{mic ? 'Mute' : 'Unmute'}</Button>}
-          <Button type="button" variant="secondary" onClick={() => void leave()}>Leave</Button>
-          {canRun && <Button type="button" variant="ghost" onClick={() => end.run(undefined)} disabled={end.pending}>End for everyone</Button>}
-          <span className="text-sm text-muted" role="status">{peers.size + 1} in the call</span>
+          <Button type="button" variant="secondary" onClick={() => void toggleCamera()}>{camera ? t('Room.cameraOff') : t('Room.cameraOn')}</Button>
+          {camera && <Button type="button" variant="secondary" onClick={toggleMic} aria-pressed={!mic}>{mic ? t('Room.mute') : t('Room.unmute')}</Button>}
+          <Button type="button" variant="secondary" onClick={() => void leave()}>{t('Room.leave')}</Button>
+          {canRun && <Button type="button" variant="ghost" onClick={() => end.run(undefined)} disabled={end.pending}>{t('Room.endForAll')}</Button>}
+          <span className="text-sm text-muted" role="status">{t('Room.inCall', { count: peers.size + 1 })}</span>
         </div>
       )}
-      {canRun && phase !== 'in' && <div><Button type="button" variant="ghost" onClick={() => end.run(undefined)} disabled={end.pending}>End meeting</Button></div>}
+      {canRun && phase !== 'in' && <div><Button type="button" variant="ghost" onClick={() => end.run(undefined)} disabled={end.pending}>{t('Room.end')}</Button></div>}
       {error && <Errors errors={[error]} />}
       <Errors errors={end.errors} />
     </section>

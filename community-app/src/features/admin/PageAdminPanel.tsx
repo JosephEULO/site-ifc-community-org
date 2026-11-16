@@ -11,6 +11,7 @@ import type { MockStill } from '@/core/types';
 import { Button, Card, ErrorList, Icon, Switch } from '@/design-system';
 import { PictureEditButton, type PictureEditorProps, type PictureOwner } from '@/features/media/PictureEditor';
 import { HeroSlidesButton, type HeroSlidesButtonProps } from '@/features/hero/HeroSlidesEditor';
+import { useT } from '@/core/i18n';
 
 export interface PageAdminPanelProps {
   /** Whose page, for labels: "Crew Call’s", "the Home page’s". */
@@ -43,6 +44,7 @@ function Section({ title, level, children }: { title: string; level: 3 | 4; chil
 }
 
 function PictureToggle({ toggle }: { toggle: NonNullable<PageAdminPanelProps['pictureToggle']> }) {
+  const { t } = useT('admin');
   const hintId = useId();
   const [checked, setChecked] = useState(toggle.checked);
   const [busy, setBusy] = useState(false);
@@ -52,7 +54,7 @@ function PictureToggle({ toggle }: { toggle: NonNullable<PageAdminPanelProps['pi
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-start justify-between gap-4">
-        <span className="text-sm">
+        <span className="min-w-0 text-sm">
           <span className="block font-medium">{toggle.label}</span>
           {toggle.hint && <span id={hintId} className="mt-0.5 block text-xs text-muted">{toggle.hint}</span>}
         </span>
@@ -68,7 +70,7 @@ function PictureToggle({ toggle }: { toggle: NonNullable<PageAdminPanelProps['pi
             const result = await toggle.onChange(next);
             setBusy(false);
             if (!result.ok) { setChecked(!next); setErrors(result.errors); setStatus(''); return; }
-            setStatus(next ? 'Picture shown over the banner.' : 'Picture hidden from the banner.');
+            setStatus(next ? t('PictureToggle.shown') : t('PictureToggle.hidden'));
           }}
         />
       </div>
@@ -79,6 +81,7 @@ function PictureToggle({ toggle }: { toggle: NonNullable<PageAdminPanelProps['pi
 }
 
 export function PageAdminPanel({ ownerLabel, level = 2, banner, slides, picture, pictureOwner, pictureToggle, about, children }: PageAdminPanelProps) {
+  const { t } = useT('admin');
   const titleId = useId();
   const H = level === 2 ? 'h2' : 'h3';
   const inner = (level + 1) as 3 | 4;
@@ -86,20 +89,20 @@ export function PageAdminPanel({ ownerLabel, level = 2, banner, slides, picture,
     <section aria-labelledby={titleId}>
       <Card className="flex flex-col gap-5 p-5 sm:p-6">
         <div>
-          <H id={titleId} className="flex items-center gap-2 font-display text-2xl"><Icon name="admin" className="size-5 text-tungsten" />Admin</H>
-          <p className="mt-1 text-sm text-muted">Only people who can change this page see this. Every change is saved to the audit log.</p>
+          <H id={titleId} className="flex items-center gap-2 font-display text-2xl"><Icon name="admin" className="size-5 text-tungsten" />{t('PageAdminPanel.title')}</H>
+          <p className="mt-1 text-sm text-muted">{t('PageAdminPanel.intro')}</p>
         </div>
         {(banner || slides) && (
-          <Section title="Banner" level={inner}>
+          <Section title={t('PageAdminPanel.banner')} level={inner}>
             <div className="flex flex-wrap gap-2">
               {banner && <PictureEditButton slot="banner" trigger="button" ownerLabel={ownerLabel} owner={pictureOwner} current={banner.current} shadeValue={banner.shade} onSave={banner.onSave} onSaveShade={banner.onSaveShade} />}
               {slides && <HeroSlidesButton {...slides} trigger="button" ownerLabel={ownerLabel} />}
             </div>
-            {banner?.onSaveShade && <p className="text-xs text-muted">The banner gradient is in Change banner and Edit slides.</p>}
+            {banner?.onSaveShade && <p className="text-xs text-muted">{t('PageAdminPanel.gradient')}</p>}
           </Section>
         )}
         {(picture || pictureToggle) && (
-          <Section title="Picture" level={inner}>
+          <Section title={t('PageAdminPanel.picture')} level={inner}>
             {picture && (
               <div className="flex flex-wrap gap-2">
                 <PictureEditButton slot="avatar" trigger="button" ownerLabel={ownerLabel} owner={pictureOwner} initials={picture.initials} current={picture.current} shape={picture.shape ?? 'square'} onSave={picture.onSave} />
@@ -109,8 +112,8 @@ export function PageAdminPanel({ ownerLabel, level = 2, banner, slides, picture,
           </Section>
         )}
         {about && (
-          <Section title="About" level={inner}>
-            <div><Button type="button" variant="secondary" className="px-3 py-2" onClick={about.onEdit}>Edit About</Button></div>
+          <Section title={t('PageAdminPanel.about')} level={inner}>
+            <div><Button type="button" variant="secondary" className="px-3 py-2" onClick={about.onEdit}>{t('EditableAbout.edit')}</Button></div>
           </Section>
         )}
         {children}
@@ -125,6 +128,7 @@ export function PageAdminPanel({ ownerLabel, level = 2, banner, slides, picture,
  */
 /** `actions` sit on the same row, right after the Admin button (Joey, 2026-11-15: "move Arrange Cards next to Admin"). */
 export function AdminSection({ context, children, className, actions }: { context?: string; children: ReactNode; className?: string; actions?: ReactNode }) {
+  const { t } = useT('admin');
   const [open, setOpen] = useState(false);
   const regionId = useId();
   return (
@@ -137,7 +141,7 @@ export function AdminSection({ context, children, className, actions }: { contex
         onClick={() => setOpen((o) => !o)}
         className="label-caps inline-flex items-center gap-1.5 border border-line bg-surface px-3 py-2 text-text transition hover:border-tungsten motion-reduce:transition-none"
       >
-        <Icon name="admin" className="size-4 text-tungsten" />Admin{context && <span className="sr-only">: {context}</span>}
+        <Icon name="admin" className="size-4 text-tungsten" />{t('PageAdminPanel.title')}{context && <span className="sr-only">: {context}</span>}
         <span aria-hidden className="text-muted">{open ? '−' : '+'}</span>
       </button>
       {actions}

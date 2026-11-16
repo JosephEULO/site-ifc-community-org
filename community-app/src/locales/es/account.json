@@ -1,0 +1,102 @@
+{
+  "PasswordField": {
+    "ruleLength": "Al menos {{n}} caracteres",
+    "ruleMix": "Letras y números",
+    "hidePassword": "Ocultar contraseña",
+    "showPassword": "Mostrar contraseña",
+    "hide": "Ocultar",
+    "show": "Mostrar",
+    "rules": "Requisitos de la contraseña",
+    "done": ": cumplido",
+    "notYet": ": todavía no"
+  },
+  "OAuthButtons": {
+    "continue": "Continuar",
+    "withProvider": "{{verb}} con {{provider}}",
+    "comingSoon": "Próximamente"
+  },
+  "OrDivider": {
+    "or": "o"
+  },
+  "AcceptInvitePage": {
+    "eyebrow": "Te damos la bienvenida",
+    "title": "Te invitamos al Indie Film Collective",
+    "failed": "Los enlaces de invitación funcionan una sola vez y durante 7 días. Si ya elegiste una contraseña, <a>inicia sesión</a>.",
+    "done": "Ya estás dentro. Usa esta contraseña la próxima vez que inicies sesión.",
+    "setUpProfile": "Configura tu perfil"
+  },
+  "ChoosePassword": {
+    "mismatch": "Las dos contraseñas no coinciden.",
+    "intro": "Ya iniciaste sesión. Elige una contraseña para poder volver a entrar más adelante.",
+    "password": "Contraseña",
+    "again": "Repite la contraseña",
+    "save": "Guardar contraseña"
+  },
+  "DemoAccountPicker": {
+    "tryAs": "Prueba la vista previa como:"
+  },
+  "SignInPage": {
+    "yourAccount": "Tu cuenta",
+    "signedInTitle": "Ya iniciaste sesión",
+    "signedInAs": "Iniciaste sesión como {{name}} (@{{handle}}).",
+    "goToFeed": "Ir al feed",
+    "signOut": "Cerrar sesión",
+    "eyebrow": "Qué bueno verte de nuevo",
+    "title": "Iniciar sesión",
+    "intro": "Inicia sesión para publicar, comentar, unirte a Espacios y postularte a Indie Film Lab.",
+    "newHere": "¿Eres nuevo?",
+    "join": "Únete al Collective, gratis",
+    "email": "Correo electrónico",
+    "forgot": "¿Olvidaste tu contraseña?",
+    "signingIn": "Iniciando sesión…"
+  },
+  "JoinPage": {
+    "almostThere": "Ya casi",
+    "checkEmail": "Revisa tu correo",
+    "sentTo": "Enviamos un enlace a <b>{{email}}</b>.",
+    "openIt": "Ábrelo para confirmar tu dirección. Volverás aquí con la sesión iniciada, listo para configurar tu perfil.",
+    "nothingThere": "¿No llegó nada después de unos minutos? Revisa la carpeta de spam o vuelve a unirte con el mismo correo.",
+    "goToSignIn": "Ir a iniciar sesión",
+    "alreadyMember": "Ya eres miembro",
+    "switchToVisitor": "Cambia a la cuenta de demostración Visitante, arriba a la derecha, para probar a unirte.",
+    "editProfile": "Editar tu perfil",
+    "eyebrow": "Luces. Cámara. Comunidad.",
+    "title": "Únete al Collective",
+    "intro": "Membresía gratuita para actores, artistas y cineastas. Un perfil, todos los Espacios.",
+    "alreadyAsk": "¿Ya eres miembro?",
+    "firstName": "Nombre",
+    "lastName": "Apellido",
+    "emailHint": "Te enviaremos un enlace para confirmarlo. Los miembros nunca ven tu correo.",
+    "handleNote": "Tu nombre de usuario se crea a partir de tu nombre (Joseph Eulo pasa a ser @josepheulo). Puedes cambiarlo en Configuración. Unirte no da acceso a Indie Film Lab: para eso hace falta una solicitud y la aprobación de Joseph.",
+    "couldntCreate": "No pudimos crear tu cuenta:",
+    "demoBadge": "Vista previa: crea un perfil de demostración en este navegador",
+    "creating": "Creando…",
+    "create": "Crear mi cuenta"
+  },
+  "ForgotPasswordPage": {
+    "intro": "Escribe el correo con el que te uniste y te enviaremos un enlace para crear una contraseña nueva.",
+    "back": "Volver a iniciar sesión",
+    "sent": "Si hay una cuenta para <b>{{email}}</b>, el enlace para crear una contraseña nueva va en camino. Funciona una sola vez.",
+    "demo": "Esta vista previa usa cuentas de demostración, así que no se envía ningún correo.",
+    "sending": "Enviando…",
+    "send": "Enviar el enlace"
+  },
+  "ResetPasswordPage": {
+    "title": "Crea una contraseña nueva",
+    "done": "Tu contraseña se cambió. Úsala la próxima vez que inicies sesión.",
+    "newPassword": "Contraseña nueva",
+    "again": "Escríbela otra vez",
+    "save": "Guardar contraseña nueva"
+  },
+  "AuthCallbackPage": {
+    "expired": "Ese enlace caducó o ya se usó. Inicia sesión o pide un enlace nuevo.",
+    "signingIn": "Iniciando tu sesión",
+    "demo": "Esta vista previa usa cuentas de demostración: cambia de cuenta arriba a la derecha. El inicio de sesión real llegará con el sitio en vivo.",
+    "failed": "Ese enlace no funcionó",
+    "newLink": "Pedir un enlace nuevo"
+  },
+  "AccountMenu": {
+    "label": "Menú de la cuenta",
+    "profile": "Tu perfil"
+  }
+}

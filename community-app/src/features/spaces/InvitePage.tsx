@@ -5,7 +5,7 @@ import { acceptSpaceInvite, previewSpaceInvite } from '@/core/api';
 import { BACKEND } from '@/core/api/backend';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
-import { INVITE_STATUS_MESSAGE } from '@/core/moderation/reports';
+import { useT } from '@/core/i18n';
 import { Button, ButtonLink, Card, EmptyState, Skeleton } from '@/design-system';
 import { visibilityLabel } from './SpacesPage';
 import { useAfterWrite } from '@/core/useAfterWrite';
@@ -17,6 +17,7 @@ import { useAfterWrite } from '@/core/useAfterWrite';
 export function InvitePage() {
   const { token = '' } = useParams();
   const { viewer, account } = useViewer();
+  const { t } = useT('spaces');
   const version = useSession((s) => s.storeVersion);
   const afterWrite = useAfterWrite();
   const navigate = useNavigate();
@@ -27,8 +28,8 @@ export function InvitePage() {
   if (isLoading || !data) return <Skeleton className="h-64" />;
   if (data.status !== 'active') {
     return (
-      <EmptyState page title="This invite link doesn’t work" action={<ButtonLink to="/spaces" variant="secondary">Browse Spaces</ButtonLink>}>
-        {INVITE_STATUS_MESSAGE[data.status]}
+      <EmptyState page title={t('InvitePage.brokenTitle')} action={<ButtonLink to="/spaces" variant="secondary">{t('InvitePage.browse')}</ButtonLink>}>
+        {t(`InvitePage.status.${data.status}`)}
       </EmptyState>
     );
   }
@@ -40,50 +41,50 @@ export function InvitePage() {
     const apply = `/lab/apply?invite=${encodeURIComponent(token)}`;
     return (
       <Card className="mx-auto flex max-w-xl flex-col gap-5 p-6 sm:p-8">
-        <p className="label-caps text-tungsten">{data.lab.invitedBy} invited you to apply</p>
-        <h1 className="font-display text-4xl leading-tight sm:text-5xl">Apply to {space.name}</h1>
+        <p className="label-caps text-tungsten">{t('InvitePage.labInvitedBy', { name: data.lab.invitedBy })}</p>
+        <h1 className="font-display text-4xl leading-tight break-words sm:text-5xl">{t('InvitePage.applyTo', { space: space.name })}</h1>
         {space.tagline && <p className="text-text/85">{space.tagline}</p>}
-        <p className="text-sm text-muted">This link opens the Lab application, marked “invited by {data.lab.invitedBy}”. It doesn’t open the Lab by itself: Joseph reads and decides every application personally.</p>
+        <p className="text-sm text-muted">{t('InvitePage.labExplainer', { name: data.lab.invitedBy })}</p>
         {!viewer.member ? (
           <div className="flex flex-col gap-3">
-            <p className="text-sm">You apply with a free Collective profile. Join (or sign in), then come back to this link.</p>
-            {BACKEND === 'mock' && <p className="text-xs text-muted">In this preview, pick an account from the top right, then come back here.</p>}
+            <p className="text-sm">{t('InvitePage.labSignedOut')}</p>
+            {BACKEND === 'mock' && <p className="text-xs text-muted">{t('InvitePage.previewHint')}</p>}
             <div className="flex flex-wrap gap-3">
-              <ButtonLink to={`/join?next=${encodeURIComponent(apply)}`} variant="lab">Join the Collective</ButtonLink>
-              <ButtonLink to={`/sign-in?next=${encodeURIComponent(apply)}`} variant="secondary">Sign in</ButtonLink>
+              <ButtonLink to={`/join?next=${encodeURIComponent(apply)}`} variant="lab">{t('InvitePage.joinCollective')}</ButtonLink>
+              <ButtonLink to={`/sign-in?next=${encodeURIComponent(apply)}`} variant="secondary">{t('InvitePage.signIn')}</ButtonLink>
             </div>
           </div>
         ) : alreadyMember ? (
           <div className="flex flex-col gap-3">
-            <p className="text-sm">You’re already a Lab member.</p>
-            <ButtonLink to="/lab" variant="lab">Go to the Lab</ButtonLink>
+            <p className="text-sm">{t('InvitePage.alreadyLab')}</p>
+            <ButtonLink to="/lab" variant="lab">{t('InvitePage.goToLab')}</ButtonLink>
           </div>
         ) : (
-          <ButtonLink to={apply} variant="lab" className="self-start">Start your application</ButtonLink>
+          <ButtonLink to={apply} variant="lab" className="self-start">{t('InvitePage.startApplication')}</ButtonLink>
         )}
       </Card>
     );
   }
   return (
     <Card className="mx-auto flex max-w-xl flex-col gap-5 p-6 sm:p-8">
-      <p className="label-caps text-tungsten">You’re invited</p>
-      <h1 className="font-display text-4xl leading-tight sm:text-5xl">Join {space.name}</h1>
+      <p className="label-caps text-tungsten">{t('InvitePage.invited')}</p>
+      <h1 className="font-display text-4xl leading-tight break-words sm:text-5xl">{t('InvitePage.joinSpace', { space: space.name })}</h1>
       {space.tagline && <p className="text-text/85">{space.tagline}</p>}
-      <p className="text-sm text-muted">A {visibilityLabel[space.visibility].text.toLowerCase()} Space in the Indie Film Collective. Joining adds you to this Space only.</p>
-      {errors.length > 0 && <ul role="alert" className="list-disc pl-5 text-sm text-danger">{errors.map((e) => <li key={e}>{e}</li>)}</ul>}
+      <p className="text-sm text-muted">{t('InvitePage.kindOfSpace', { kind: visibilityLabel[space.visibility].text.toLowerCase() })}</p>
+      {errors.length > 0 && <ul role="alert" className="list-disc ps-5 text-sm text-danger">{errors.map((e) => <li key={e}>{e}</li>)}</ul>}
       {!viewer.member ? (
         <div className="flex flex-col gap-3">
-          <p className="text-sm">Join the Collective (it’s free) or sign in, then come back to this link to join {space.name}.</p>
-          {BACKEND === 'mock' && <p className="text-xs text-muted">In this preview, pick an account from the top right, then come back here.</p>}
+          <p className="text-sm">{t('InvitePage.signedOut', { space: space.name })}</p>
+          {BACKEND === 'mock' && <p className="text-xs text-muted">{t('InvitePage.previewHint')}</p>}
           <div className="flex flex-wrap gap-3">
-            <ButtonLink to={`/join?next=${encodeURIComponent(here)}`}>Join the Collective</ButtonLink>
-            <ButtonLink to={`/sign-in?next=${encodeURIComponent(here)}`} variant="secondary">Sign in</ButtonLink>
+            <ButtonLink to={`/join?next=${encodeURIComponent(here)}`}>{t('InvitePage.joinCollective')}</ButtonLink>
+            <ButtonLink to={`/sign-in?next=${encodeURIComponent(here)}`} variant="secondary">{t('InvitePage.signIn')}</ButtonLink>
           </div>
         </div>
       ) : alreadyMember ? (
         <div className="flex flex-col gap-3">
-          <p className="text-sm">You’re already a member of {space.name}.</p>
-          <ButtonLink to={`/spaces/${space.slug}`}>Go to {space.name}</ButtonLink>
+          <p className="text-sm">{t('InvitePage.alreadyMember', { space: space.name })}</p>
+          <ButtonLink to={`/spaces/${space.slug}`}>{t('InvitePage.goTo', { space: space.name })}</ButtonLink>
         </div>
       ) : (
         <Button type="button" disabled={joining} onClick={async () => {
@@ -93,7 +94,7 @@ export function InvitePage() {
           if (!result.ok) return setErrors(result.errors);
           void afterWrite();
           navigate(`/spaces/${result.value.slug}`);
-        }}>{joining ? 'Joining…' : `Join ${space.name}`}</Button>
+        }}>{joining ? t('InvitePage.joining') : t('InvitePage.joinSpace', { space: space.name })}</Button>
       )}
     </Card>
   );

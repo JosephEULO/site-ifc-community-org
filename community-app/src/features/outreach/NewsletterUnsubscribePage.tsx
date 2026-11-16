@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 import { unsubscribeNewsletter } from '@/core/outreach';
 import { Button, ButtonLink, EmptyState } from '@/design-system';
+import { useT } from '@/core/i18n';
 
 /**
  * The unsubscribe link at the end of every newsletter. It asks first and acts only on the button (Code Checker M3):
@@ -9,26 +10,27 @@ import { Button, ButtonLink, EmptyState } from '@/design-system';
  * Worker instead. It only turns the newsletter off for that member.
  */
 export function NewsletterUnsubscribePage() {
+  const { t } = useT('outreach');
   const [params] = useSearchParams();
   const token = params.get('token') ?? '';
   const go = useMutation({ mutationFn: () => unsubscribeNewsletter(token) });
   if (go.data === true) {
     return (
-      <EmptyState page title="You’re unsubscribed" action={<ButtonLink to="/" variant="secondary">Back to the Collective</ButtonLink>}>
-        You won’t get the community newsletter any more. You can turn it back on in Settings.
+      <EmptyState page title={t('Unsubscribe.doneTitle')} action={<ButtonLink to="/" variant="secondary">{t('Unsubscribe.back')}</ButtonLink>}>
+        {t('Unsubscribe.doneBody')}
       </EmptyState>
     );
   }
   if (go.data === false || go.isError) {
     return (
-      <EmptyState page title="That link didn’t work" action={<ButtonLink to="/settings#newsletter" variant="secondary">Open Settings</ButtonLink>}>
-        It may be incomplete. Try the link from the email again, or turn the newsletter off in Settings.
+      <EmptyState page title={t('Unsubscribe.brokenTitle')} action={<ButtonLink to="/settings#newsletter" variant="secondary">{t('Unsubscribe.openSettings')}</ButtonLink>}>
+        {t('Unsubscribe.brokenBody')}
       </EmptyState>
     );
   }
   return (
-    <EmptyState page title="Unsubscribe from the newsletter?" action={<Button onClick={() => go.mutate()} disabled={go.isPending || !token}>{go.isPending ? 'Unsubscribing…' : 'Unsubscribe'}</Button>}>
-      You’ll stop getting the Indie Film Collective newsletter. Nothing else changes.
+    <EmptyState page title={t('Unsubscribe.askTitle')} action={<Button onClick={() => go.mutate()} disabled={go.isPending || !token}>{go.isPending ? t('Unsubscribe.working') : t('Unsubscribe.button')}</Button>}>
+      {t('Unsubscribe.askBody')}
     </EmptyState>
   );
 }

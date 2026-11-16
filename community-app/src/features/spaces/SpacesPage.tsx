@@ -10,37 +10,35 @@ import { formatCount } from '@/core/format';
 import type { Space } from '@/core/types';
 import { Card, EmptyState, Icon, PageHeader, Pill, Reveal, Skeleton, Still } from '@/design-system';
 import { JoinButton } from './JoinButton';
+import { t as tr, useT } from '@/core/i18n';
 
-export const visibilityLabel: Record<Space['visibility'], { text: string; icon: 'globe' | 'users' | 'lock' | 'lab' }> = {
-  public: { text: 'Public', icon: 'globe' },
-  members: { text: 'Members only', icon: 'users' },
-  private: { text: 'Private, invite only', icon: 'lock' },
-  application: { text: 'Application only', icon: 'lab' },
-};
+const VISIBILITIES = ['public', 'members', 'private', 'application'] as const satisfies readonly Space['visibility'][];
+const visIcon = { public: 'globe', members: 'users', private: 'lock', application: 'lab' } as const;
 
-export const visibilityExplainer: Record<Space['visibility'], string> = {
-  public: 'Anyone can read along. Collective members can join and post.',
-  members: 'Any Collective member can join. Posts are visible to signed-in members only.',
-  private: 'Invite only. The Space and its posts are visible to its members alone.',
-  application: 'Visible to everyone as a preview. Joining requires an application, reviewed and approved by hand.',
-};
+/**
+ * Who can join a Space, in the language on screen. `text` is read when it's shown (a getter), so every screen that
+ * uses `visibilityLabel[v].text` gets the words of the language on screen without changing.
+ */
+export const visibilityLabel = Object.fromEntries(VISIBILITIES.map((v) => [v, {
+  get text() { return tr(`spaces:visibility.${v}`); },
+  icon: visIcon[v],
+}])) as Record<Space['visibility'], { readonly text: string; icon: 'globe' | 'users' | 'lock' | 'lab' }>;
+
+/** What each kind of Space means, in the language on screen (read when shown, like visibilityLabel). */
+export const visibilityExplainer = Object.defineProperties({}, Object.fromEntries(VISIBILITIES.map((v) => [v, {
+  get: () => tr(`spaces:visibilityExplainer.${v}`), enumerable: true,
+}]))) as Record<Space['visibility'], string>;
 
 export function spacePath(space: Space) {
   return space.slug === 'lab' ? '/lab' : `/spaces/${space.slug}`;
 }
 
 type Filter = 'all' | 'mine' | Space['visibility'];
-const filters: { id: Filter; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'mine', label: 'Your Spaces' },
-  { id: 'public', label: 'Public' },
-  { id: 'members', label: 'Members only' },
-  { id: 'application', label: 'Application' },
-  { id: 'private', label: 'Private' },
-];
+const filters: { id: Filter }[] = [{ id: 'all' }, { id: 'mine' }, { id: 'public' }, { id: 'members' }, { id: 'application' }, { id: 'private' }];
 
 export function SpacesPage() {
   const { viewer, account } = useViewer();
+  const { t } = useT('spaces');
   const version = useSession((s) => s.storeVersion);
   const [filter, setFilter] = useState<Filter>('all');
   const { data, isLoading } = useQuery({ queryKey: ['spaces', account.id, version], placeholderData: keepAcrossVersions(['spaces', account.id, version]), queryFn: () => getSpaces(viewer) });
@@ -54,11 +52,11 @@ export function SpacesPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="Discover" title="Spaces">
-        Rooms inside the Collective for every craft and project. Some are open to everyone, some to members, and some by invitation or application.
+      <PageHeader eyebrow={t('SpacesPage.eyebrow')} title={t('SpacesPage.title')}>
+        {t('SpacesPage.intro')}
       </PageHeader>
 
-      <div role="group" aria-label="Filter Spaces" className="mb-6 flex flex-wrap gap-2">
+      <div role="group" aria-label={t('SpacesPage.filterLabel')} className="mb-6 flex flex-wrap gap-2">
         {available.map((f) => (
           <button
             key={f.id}
@@ -67,7 +65,7 @@ export function SpacesPage() {
             onClick={() => setFilter(f.id)}
             className={clsx('label-caps border px-4 py-2.5 transition', filter === f.id ? 'border-tungsten bg-tungsten-soft text-tungsten' : 'border-line text-muted hover:text-text')}
           >
-            {f.label}
+            {t(`SpacesPage.filters.${f.id}`)}
           </button>
         ))}
       </div>
@@ -87,14 +85,14 @@ export function SpacesPage() {
                   <div className="flex flex-1 flex-col p-5">
                     <div className="flex flex-wrap items-center gap-2">
                       <Pill tone={space.visibility === 'application' ? 'lab' : 'neutral'}><Icon name={vis.icon} className="size-3.5" />{vis.text}</Pill>
-                      {joined && <Pill tone="tungsten">Joined</Pill>}
+                      {joined && <Pill tone="tungsten">{t('SpacesPage.joined')}</Pill>}
                     </div>
                     <h2 className="mt-3 font-display text-3xl leading-tight">
                       <Link to={spacePath(space)} className="transition group-hover:text-tungsten">{space.name}</Link>
                     </h2>
                     <p className="mt-1 text-sm text-muted">{space.tagline}</p>
                     <div className="mt-auto flex items-end justify-between gap-3 pt-5">
-                      <p className="text-xs text-muted">{formatCount(spaceMemberCount(space))} members</p>
+                      <p className="text-xs text-muted">{t('SpacesPage.members', { count: spaceMemberCount(space), n: formatCount(spaceMemberCount(space)) })}</p>
                       <JoinButton space={space} compact />
                     </div>
                   </div>
@@ -105,11 +103,11 @@ export function SpacesPage() {
         })}
       </ul>
       {!isLoading && shown.length === 0 && (
-        <EmptyState title={filter === 'mine' ? "You haven't joined any Spaces yet" : 'No Spaces here yet'}>
-          {filter === 'mine' ? 'Join a public or members-only Space to see it here.' : 'Try another filter.'}
+        <EmptyState title={filter === 'mine' ? t('SpacesPage.noneMineTitle') : t('SpacesPage.noneTitle')}>
+          {filter === 'mine' ? t('SpacesPage.noneMineBody') : t('SpacesPage.noneBody')}
         </EmptyState>
       )}
-      <p className="mt-6 text-xs text-muted">Private Spaces only appear to their members. Member counts are demo figures.</p>
+      <p className="mt-6 text-xs text-muted">{t('SpacesPage.footnote')}</p>
     </div>
   );
 }

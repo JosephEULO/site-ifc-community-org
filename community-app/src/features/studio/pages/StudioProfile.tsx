@@ -13,10 +13,9 @@ import { ProfileHeader } from '../profile/ProfileHeader';
 import { ProfileOverview, type ProfileTabId } from '../profile/ProfileOverview';
 import { ActivityPanel, PortfolioCards, ProjectsPanel, SkillsPanel } from '../profile/ProfilePanels';
 import { sectionsOf, useMemberProjects, WORK_LAYOUTS } from '../profile/profileData';
+import { Trans, useT } from '@/core/i18n';
 
-const TAB_LABELS: Record<ProfileTabId, string> = {
-  overview: 'Overview', projects: 'Projects', work: 'Reels & Work', credits: 'Credits', skills: 'Skills & Roles', activity: 'Activity', admin: 'Admin',
-};
+/** Tab labels are studioProfile.json Page.tabs.<id>. */
 
 /**
  * A member's profile in the Studio layout (Joey's mockup, 2026-11-15). Keeps everything the classic profile does:
@@ -30,6 +29,7 @@ export function StudioProfile() {
   const [tab, setTab] = useState<ProfileTabId>(params.get('tab') === 'admin' ? 'admin' : 'overview');
   const { viewer, account } = useViewer();
   const refresh = useRefreshAfterPicture();
+  const { t } = useT('studioProfile');
   // Shaped for whoever is asking: a signed-out visitor gets only the card of a members-only profile.
   const { data: page, isLoading } = useQuery({ queryKey: ['member', handle, account.id], queryFn: () => getProfilePage(viewer, handle) });
   const member = page?.member;
@@ -38,7 +38,7 @@ export function StudioProfile() {
   const { data: projects = [] } = useMemberProjects(full && member && (!member.isAi || member.isDemo) ? member : undefined);
 
   if (isLoading) return <Skeleton className="h-96" />;
-  if (!member) return <EmptyState page title="Member not found" action={<ButtonLink to="/members" variant="secondary">Browse members</ButtonLink>} />;
+  if (!member) return <EmptyState page title={t('Page.notFound')} action={<ButtonLink to="/members" variant="secondary">{t('Page.browse')}</ButtonLink>} />;
   // An AI guide has its own page, for members only (custom guides, 2026-11-13).
   if (member.isAi && !member.isDemo) return <Navigate to={`/guides/${member.handle}`} replace />;
   if (!full) return <VisitorCard member={member} />;
@@ -50,7 +50,7 @@ export function StudioProfile() {
   const posts = (feed ?? []).filter((item) => item.author.id === member.id);
   const work = sectionsOf(member, WORK_LAYOUTS, isOwner);
   const credits = sectionsOf(member, ['credits'], isOwner);
-  const owner = isOwner ? 'your' : `${member.displayName}’s`;
+  const owner = isOwner ? t('Page.your') : t('Page.theirs', { name: member.displayName });
   const initials = member.displayName.split(' ').map((p) => p[0]).slice(0, 2).join('');
 
   // A tab shows when it has something, or to the owner so they can fill it.
@@ -64,7 +64,7 @@ export function StudioProfile() {
     ...(canAdmin ? ['admin' as const] : []),
   ];
   const current = shown.includes(tab) ? tab : 'overview';
-  const panel = (id: ProfileTabId) => ({ role: 'tabpanel', 'aria-label': TAB_LABELS[id] }) as const;
+  const panel = (id: ProfileTabId) => ({ role: 'tabpanel', 'aria-label': t(`Page.tabs.${id}`) }) as const;
 
   return (
     <div className="flex flex-col gap-5">
@@ -77,19 +77,19 @@ export function StudioProfile() {
         onAdmin={() => setTab('admin')}
       />
 
-      <StudioTabs tabs={shown.map((id) => ({ id, label: TAB_LABELS[id] }))} current={current} onChange={setTab} label={`${member.displayName}’s profile`} />
+      <StudioTabs tabs={shown.map((id) => ({ id, label: t(`Page.tabs.${id}`) }))} current={current} onChange={setTab} label={t('Page.tabsLabel', { name: member.displayName })} />
 
       {current === 'overview' && <div {...panel('overview')}><ProfileOverview member={member} isOwner={isOwner} editTo={editTo} projects={projects} onTab={setTab} canArrange={canEdit} startArranging={params.get('arrange') === '1'} /></div>}
       {current === 'projects' && <div {...panel('projects')}><ProjectsPanel projects={projects} isOwner={isOwner} /></div>}
       {current === 'work' && (
         <div {...panel('work')}>
-          <PortfolioCards member={member} sections={work.sections} emptyText={<p className="text-sm text-text/85">No reels or work shared yet.</p>} />
+          <PortfolioCards member={member} sections={work.sections} emptyText={<p className="text-sm text-text/85">{t('Page.noWork')}</p>} />
         </div>
       )}
       {current === 'credits' && (
         <div {...panel('credits')} className="flex flex-col gap-3">
-          <PortfolioCards member={member} sections={credits.sections} emptyText={<p className="text-sm text-text/85">No credits listed yet.</p>} />
-          {isOwner && <p className="text-xs text-text/85">You can also import credits from TMDB in your <Link to="/me/edit" className="text-tungsten hover:underline">profile editor</Link>.</p>}
+          <PortfolioCards member={member} sections={credits.sections} emptyText={<p className="text-sm text-text/85">{t('Page.noCredits')}</p>} />
+          {isOwner && <p className="text-xs text-text/85"><Trans t={t} i18nKey="Page.tmdbImport" components={{ a: <Link to="/me/edit" className="text-tungsten hover:underline" /> }} /></p>}
         </div>
       )}
       {current === 'skills' && <div {...panel('skills')}><SkillsPanel member={member} isOwner={isOwner} editTo={editTo} /></div>}
@@ -103,12 +103,12 @@ export function StudioProfile() {
             slides={{ owner: { kind: 'member', id: member.id }, banner: member.banner, onChanged: refresh }}
             picture={{ current: member.avatar, initials, shape: 'round', onSave: async (p) => refresh(await setMemberPicture(viewer, member.id, 'avatar', p)) }}
             pictureToggle={{
-              checked: member.showAvatar !== false, label: 'Show the profile picture over the banner',
-              hint: 'On by default. Off: the banner shows without the profile picture.',
+              checked: member.showAvatar !== false, label: t('Page.showPicture'),
+              hint: t('Page.showPictureHint'),
               onChange: async (on) => refresh(await setMemberShowAvatar(viewer, member.id, on)),
             }}
           />
-          {isSuperAdmin(viewer) && <p className="mt-3 text-xs text-text/85">Without a banner of their own, the profile shows the Studio cover photo; change that one with “Change photo” on the cover.</p>}
+          {isSuperAdmin(viewer) && <p className="mt-3 text-xs text-text/85">{t('Page.coverNote')}</p>}
         </div>
       )}
     </div>
@@ -120,15 +120,16 @@ export function StudioProfile() {
  * in. Nothing else of the profile ever reached this page.
  */
 function VisitorCard({ member }: { member: Member }) {
+  const { t } = useT('studioProfile');
   return (
     <div className="flex flex-col gap-5">
       <ProfileHeader member={member} isOwner={false} canEditProfile={false} canAdmin={false} superAdmin={false} onAdmin={() => {}} cardOnly />
       <StudioCard as="section" aria-labelledby="sign-in-title" className="flex flex-col items-start gap-4 p-6 sm:p-8">
-        <h2 id="sign-in-title" className="font-display text-3xl">Sign in to see the full profile</h2>
-        <p className="max-w-xl text-text/85">{member.displayName.split(' ')[0]} shares their profile with Collective members: their bio, portfolio and posts. Membership is free.</p>
+        <h2 id="sign-in-title" className="font-display text-3xl">{t('Visitor.title')}</h2>
+        <p className="max-w-xl text-text/85">{t('Visitor.body', { name: member.displayName.split(' ')[0] })}</p>
         <div className="flex flex-wrap gap-3">
-          <Link to="/sign-in" className={goldButton}>Sign in</Link>
-          <Link to="/join" className={outlineButton}>Join the Collective, free</Link>
+          <Link to="/sign-in" className={goldButton}>{t('Visitor.signIn')}</Link>
+          <Link to="/join" className={outlineButton}>{t('Visitor.join')}</Link>
         </div>
       </StudioCard>
     </div>

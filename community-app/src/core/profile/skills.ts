@@ -5,6 +5,7 @@
  * (profiles.skills, supabase/migrations/20261115120000_profile_skills.sql).
  */
 import { rankedRoles } from '@/core/taxonomy';
+import { t } from '@/core/i18n';
 import type { RoleSelection } from '@/core/types';
 
 export const MAX_SKILLS = 25;
@@ -19,8 +20,11 @@ export interface SkillGroup {
   skills: string[];
 }
 
-/** Suggested skills, grouped by department. Members can add anything else themselves. */
-export const SKILL_GROUPS: SkillGroup[] = [
+/** "Directing actors" becomes "directingActors": a suggestion's key in core.json (Skills.items). */
+const skillKey = (s: string) => s.split(/[^A-Za-z0-9]+/).filter(Boolean).map((w, i) => (i ? w[0]!.toUpperCase() + w.slice(1).toLowerCase() : w.toLowerCase())).join('');
+
+/** Suggested skills, grouped by department, in English. Members can add anything else themselves. */
+const GROUPS: SkillGroup[] = [
   { id: 'directing', label: 'Directing', forDepartments: ['directing'], skills: ['Directing actors', 'Shot listing', 'Storyboarding', 'Blocking', 'Rehearsal', 'Documentary interviewing'] },
   { id: 'producing', label: 'Producing', forDepartments: ['producing'], skills: ['Budgeting', 'Scheduling', 'Location scouting', 'Permits', 'Fundraising', 'Crowdfunding', 'Festival strategy', 'Distribution'] },
   { id: 'writing', label: 'Writing', forDepartments: ['writing'], skills: ['Screenwriting', 'Script development', 'Script editing', 'Treatments', 'Pitch decks', 'Story editing'] },
@@ -33,6 +37,13 @@ export const SKILL_GROUPS: SkillGroup[] = [
   { id: 'music', label: 'Music', forDepartments: [], forCategories: ['artist'], skills: ['Film scoring', 'Composing', 'Music supervision', 'Songwriting', 'Music production'] },
   { id: 'general', label: 'Other', forDepartments: [], skills: ['Photography', 'Social media video', 'Teaching and workshops', 'Live streaming', 'Animation', 'AI-assisted filmmaking', 'Translation'] },
 ];
+
+/** The suggestions as screens show them: group names and skills in the member's language (core.json, Skills). */
+export const SKILL_GROUPS: SkillGroup[] = GROUPS.map((g) => ({
+  ...g,
+  get label() { return t(`core:Skills.groups.${g.id}`); },
+  get skills() { return g.skills.map((s) => t(`core:Skills.items.${skillKey(s)}`)); },
+}));
 
 /** Tidies a list of skills: trims, squeezes spaces, drops empties and repeats (ignoring case), keeps the first MAX_SKILLS. */
 export function normalizeSkills(list: unknown): string[] {
@@ -54,9 +65,9 @@ export function normalizeSkills(list: unknown): string[] {
 /** What's wrong with a list before it's saved (the same rules as the database). */
 export function skillProblems(list: string[]): string[] {
   const problems: string[] = [];
-  if (list.length > MAX_SKILLS) problems.push(`Up to ${MAX_SKILLS} skills.`);
-  if (list.some((s) => s.trim().length === 0)) problems.push('A skill can’t be empty.');
-  if (list.some((s) => s.trim().length > MAX_SKILL_LENGTH)) problems.push(`Each skill can be up to ${MAX_SKILL_LENGTH} characters.`);
+  if (list.length > MAX_SKILLS) problems.push(t('core:Skills.tooMany', { max: MAX_SKILLS }));
+  if (list.some((s) => s.trim().length === 0)) problems.push(t('core:Skills.empty'));
+  if (list.some((s) => s.trim().length > MAX_SKILL_LENGTH)) problems.push(t('core:Skills.tooLong', { max: MAX_SKILL_LENGTH }));
   return problems;
 }
 

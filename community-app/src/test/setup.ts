@@ -26,6 +26,8 @@ import { resetDemoCollab } from '@/core/collab/mockCollab';
 import { trashedStore } from '@/core/api/trashedStore';
 import { useChatDock } from '@/features/support/ChatDock';
 import { useLayoutStore } from '@/core/layout';
+import { i18next } from '@/core/i18n';
+import { resetDemoLanguages } from '@/core/languages';
 
 // jsdom does not implement scrolling.
 window.scrollTo = () => {};
@@ -45,8 +47,11 @@ if (!nodeProto.getClientRects) nodeProto.getClientRects = emptyList;
 if (!nodeProto.getBoundingClientRect) nodeProto.getBoundingClientRect = emptyRect;
 
 // Every test starts from the seed data and the default demo account.
-beforeEach(() => {
+beforeEach(async () => {
   try { window.localStorage.clear(); } catch { /* ignore */ }
+  // Tests read the English wording; language tests switch it themselves.
+  if (i18next.language !== 'en') await i18next.changeLanguage('en');
+  resetDemoLanguages();
   store.reset();
   useSettingsStore.getState().reset();
   // Most tests were written against the classic layout; calm-layout tests switch it on themselves.

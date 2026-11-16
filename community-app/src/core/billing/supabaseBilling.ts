@@ -13,7 +13,7 @@ import type {
 } from './types';
 import type { DemoPortalAction } from './mockBilling';
 
-export { PREVIEW_STRIPE_LABEL, ADMIN_ONLY } from './mockBilling';
+export { PREVIEW_STRIPE_LABEL, previewStripeLabel, ADMIN_ONLY } from './mockBilling';
 
 const err = <T,>(e: { message?: string } | null | undefined, fallback = 'That didn’t work. Try again.'): WriteResult<T> =>
   ({ ok: false, errors: [(e?.message ?? fallback).replace(/^Please fix: /, '')] });

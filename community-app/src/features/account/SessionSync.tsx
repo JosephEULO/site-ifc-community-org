@@ -8,6 +8,7 @@ import { useSettingsStore } from '@/core/settings/settingsStore';
 import { useViewer } from '@/core/auth/useViewer';
 import { Avatar, Icon } from '@/design-system';
 import { useAfterWrite } from '@/core/useAfterWrite';
+import { useT } from '@/core/i18n';
 
 /**
  * On the live backend: loads who is signed in, and again whenever someone signs in or out (in this
@@ -59,27 +60,28 @@ export function useRefreshSession() {
 
 /** The live site's account menu: Sign in when signed out; your profile, Settings and Sign out when in. */
 export function AccountMenu() {
+  const { t } = useT('account');
   const { viewer } = useViewer();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const me = viewer.member;
-  if (!me) return <Link to="/sign-in" className="label-caps border border-line px-4 py-2.5 text-sm hover:border-tungsten hover:text-tungsten">Sign in</Link>;
+  if (!me) return <Link to="/sign-in" className="label-caps border border-line px-4 py-2.5 text-sm hover:border-tungsten hover:text-tungsten">{t('SignInPage.title')}</Link>;
   const item = 'flex items-center gap-2 rounded-[var(--radius-card)] px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface';
   return (
     <Dropdown.Root>
-      <Dropdown.Trigger className="flex items-center gap-2 border border-line bg-surface py-1 pl-1 pr-3 text-sm transition hover:border-tungsten/60">
+      <Dropdown.Trigger className="flex items-center gap-2 border border-line bg-surface py-1 ps-1 pe-3 text-sm transition hover:border-tungsten/60">
         <Avatar member={me} size="sm" />
         <span className="hidden font-medium sm:block">{me.displayName}</span>
         <Icon name="chevron" className="size-4 text-muted" />
-        <span className="sr-only">Account menu</span>
+        <span className="sr-only">{t('AccountMenu.label')}</span>
       </Dropdown.Trigger>
       <Dropdown.Portal>
         <Dropdown.Content align="end" sideOffset={8} className="z-50 w-60 rounded-[var(--radius-card)] border border-line bg-surface-2 p-2 shadow-2xl shadow-black/60">
           <Dropdown.Label className="px-3 pb-2 pt-1 text-xs text-muted">@{me.handle}</Dropdown.Label>
-          <Dropdown.Item asChild><Link to={`/members/${me.handle}`} className={item}>Your profile</Link></Dropdown.Item>
-          <Dropdown.Item asChild><Link to="/settings" className={item}><Icon name="gear" className="size-4 text-tungsten" />Settings</Link></Dropdown.Item>
+          <Dropdown.Item asChild><Link to={`/members/${me.handle}`} className={item}>{t('AccountMenu.profile')}</Link></Dropdown.Item>
+          <Dropdown.Item asChild><Link to="/settings" className={item}><Icon name="gear" className="size-4 text-tungsten" />{t('common:settings')}</Link></Dropdown.Item>
           <Dropdown.Separator className="my-2 h-px bg-line" />
-          <Dropdown.Item className={item} onSelect={async () => { await signOut(); queryClient.clear(); navigate('/'); }}>Sign out</Dropdown.Item>
+          <Dropdown.Item className={item} onSelect={async () => { await signOut(); queryClient.clear(); navigate('/'); }}>{t('SignInPage.signOut')}</Dropdown.Item>
         </Dropdown.Content>
       </Dropdown.Portal>
     </Dropdown.Root>

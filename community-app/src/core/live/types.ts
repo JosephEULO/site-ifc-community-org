@@ -1,4 +1,5 @@
 /** Live (milestone 9b, plan section 2l items 11 and 12): embedded streams, join links, and camera groundwork. */
+import { t } from '@/core/i18n';
 import type { MemberCard } from '../collab/types';
 
 export type LiveKind = 'embed' | 'join' | 'camera';
@@ -95,9 +96,9 @@ export const LIVE_LIMITS = { title: 120, description: 1000, message: 500, perMin
 
 export function liveSessionProblems(input: NewLiveSession): string[] {
   const out: string[] = [];
-  const t = input.title.trim();
-  if (t.length < 3 || t.length > LIVE_LIMITS.title) out.push('Give the session a title of 3 to 120 characters.');
-  if (input.description.length > LIVE_LIMITS.description) out.push('Keep the description to 1,000 characters.');
+  const title = input.title.trim();
+  if (title.length < 3 || title.length > LIVE_LIMITS.title) out.push(t('core:Live.sessionTitle'));
+  if (input.description.length > LIVE_LIMITS.description) out.push(t('core:Live.description'));
   return out;
 }
 
@@ -131,6 +132,8 @@ export interface CallAccess {
 }
 export type CallKind = 'voice' | 'video';
 export const CALLS_OFF_NOTE = 'Calls aren’t switched on yet.';
+/** CALLS_OFF_NOTE in the member's language, for screens. */
+export const callsOffNote = () => t('core:Live.callsOff');
 /** The stand-in "Space" a private call shows. */
 export const PRIVATE_CALL_SPACE = { id: '', name: 'Private call', slug: '' } as const;
 
@@ -154,12 +157,12 @@ export const MEETING_CAP = { min: 2, max: 200 } as const;
 
 export function meetingProblems(input: NewMeeting, now = Date.now()): string[] {
   const out: string[] = [];
-  const t = input.title.trim();
-  if (t.length < 3 || t.length > LIVE_LIMITS.title) out.push('Give the meeting a title of 3 to 120 characters.');
-  if (input.description.length > LIVE_LIMITS.description) out.push('Keep the description to 1,000 characters.');
+  const title = input.title.trim();
+  if (title.length < 3 || title.length > LIVE_LIMITS.title) out.push(t('core:Live.meetingTitle'));
+  if (input.description.length > LIVE_LIMITS.description) out.push(t('core:Live.description'));
   if (input.startsAt !== null) {
     const at = new Date(input.startsAt).getTime();
-    if (!Number.isFinite(at) || at < now - 5 * 60_000 || at > now + 366 * 86_400_000) out.push('Choose a time from now to a year ahead.');
+    if (!Number.isFinite(at) || at < now - 5 * 60_000 || at > now + 366 * 86_400_000) out.push(t('core:Live.meetingTime'));
   }
   return out;
 }

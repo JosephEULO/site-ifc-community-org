@@ -1,0 +1,106 @@
+{
+  "Steps": {
+    "photo": {
+      "label": "Photo",
+      "title": "Add a profile photo",
+      "intro": "A clear photo helps collaborators recognise you. It shows round, next to your name."
+    },
+    "cover": {
+      "label": "Cover",
+      "title": "Add a cover image",
+      "intro": "The wide image across the top of your profile. A still from your work is perfect."
+    },
+    "basics": {
+      "label": "Name and place",
+      "title": "Your name and where you are",
+      "intro": "How you appear to the community, and roughly where you work."
+    },
+    "roles": {
+      "label": "Roles",
+      "title": "What do you do?",
+      "intro": "Pick a primary role, then up to two more from any category. You can change these any time."
+    },
+    "bio": {
+      "label": "Bio",
+      "title": "A short bio",
+      "intro": "A line or two about what you make, and what you want to make next."
+    }
+  },
+  "SetupBar": {
+    "label": "Profile setup",
+    "valueText": "{{done}} of {{total}} steps done",
+    "done": "{{done}} of {{total}} done"
+  },
+  "SetupSteps": {
+    "label": "Setup steps",
+    "state": {
+      "done": "done",
+      "skipped": "skipped",
+      "current": "current step",
+      "todo": "to do"
+    },
+    "done": "Done",
+    "skipped": "Skipped"
+  },
+  "OnboardingPrompt": {
+    "title": "Finish setting up your profile",
+    "left": "Still to do: {{steps}}.",
+    "continue": "Continue setup"
+  },
+  "OnboardingPage": {
+    "joinTitle": "Join to set up your profile",
+    "join": "Join the Collective",
+    "signIn": "Sign in",
+    "joinBody": "The guided setup starts once you have an account.",
+    "loading": "Loading your setup"
+  },
+  "StepView": {
+    "notSaved": "That didn’t save. Try again.",
+    "stepOf": "Step {{n}} of {{total}}",
+    "errorsTitle": "That step didn't save:",
+    "saveContinue": "Save and continue"
+  },
+  "PictureStep": {
+    "change": {
+      "avatar": "Change photo",
+      "banner": "Change cover image"
+    },
+    "choose": {
+      "avatar": "Choose a photo",
+      "banner": "Choose a cover image"
+    },
+    "keep": {
+      "avatar": "Keep this photo",
+      "banner": "Keep this cover image"
+    },
+    "formats": "JPG, PNG, WebP, GIF or AVIF, up to 10 MB. Pictures are resized for the web and their location data is removed before upload."
+  },
+  "BasicsStep": {
+    "name": "Name",
+    "location": "Location",
+    "locationPlaceholder": "Brooklyn, NY",
+    "locationHint": "A city or region. You can hide it in Settings.",
+    "pronouns": "Pronouns (optional)",
+    "pronounsPlaceholder": "she/her, he/him, they/them…"
+  },
+  "RolesStep": {
+    "onProfile": "On your profile:"
+  },
+  "BioStep": {
+    "bio": "Bio",
+    "hint": "Up to {{max}} characters.",
+    "placeholder": "What do you make, and what do you want to make next?",
+    "open": "Show “Open to collaborate” on my profile",
+    "saveFinish": "Save and finish"
+  },
+  "Finished": {
+    "eyebrow": "Welcome in",
+    "titleSkipped": "That's the setup, <em>{{name}}.</em>",
+    "titleDone": "You're all set, <em>{{name}}.</em>",
+    "skipped_one": "You skipped one step. Finish it any time from the card on the home page, or now:",
+    "skipped_other": "You skipped {{count}} steps. Finish them any time from the card on the home page, or now:",
+    "ready": "Your profile is ready. Say hello in The Lounge: every member is there.",
+    "lounge": "Go to The Lounge",
+    "profile": "See your profile"
+  }
+}

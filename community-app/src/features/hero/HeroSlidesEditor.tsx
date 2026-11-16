@@ -13,6 +13,7 @@ import {
 import type { WriteResult } from '@/core/profile/schema';
 import { useViewer } from '@/core/auth/useViewer';
 import { isSuperAdmin } from '@/core/permissions';
+import { useT } from '@/core/i18n';
 import {
   DEFAULT_SLIDE_SHADE, HERO_INTERVAL, HERO_LIMITS, MAX_HERO_SLIDES, MAX_SLIDE_SHADE, heroVideoLink, parseSliderRevolutionEmbed,
   type HeroSlideInput,
@@ -44,15 +45,16 @@ export interface HeroSlidesButtonProps {
 
 /** The "Edit slides" button. Shows only for people who can change this banner. */
 export function HeroSlidesButton(props: HeroSlidesButtonProps) {
+  const { t } = useT('hero');
   const { viewer } = useViewer();
   const [open, setOpen] = useState(false);
   if (!canEditHero(viewer, props.owner)) return null;
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-label={`Edit slides for ${props.ownerLabel} banner`}
+      <button type="button" onClick={() => setOpen(true)} aria-label={t('HeroSlidesButton.label', { owner: props.ownerLabel })}
         className={clsx('label-caps inline-flex items-center gap-1.5 px-3 py-2 transition',
           props.trigger === 'button' ? 'border border-line bg-surface text-text hover:border-tungsten' : 'bg-black/60 text-white backdrop-blur-sm hover:bg-black/75', props.className)}>
-        <Icon name="film" className="size-4" />Edit slides
+        <Icon name="film" className="size-4" />{t('HeroSlidesButton.edit')}
       </button>
       {open && <HeroSlidesDialog {...props} onClose={() => setOpen(false)} />}
     </>
@@ -62,6 +64,7 @@ export function HeroSlidesButton(props: HeroSlidesButtonProps) {
 type View = { kind: 'list' } | { kind: 'add' } | { kind: 'edit'; slide: HeroSlide; position: number };
 
 export function HeroSlidesDialog({ owner, ownerLabel, banner, bannerShade, pageHasTitle, onChanged, onClose }: HeroSlidesButtonProps & { onClose: () => void }) {
+  const { t } = useT('hero');
   const { viewer } = useViewer();
   const superAdmin = isSuperAdmin(viewer);
   const [hero, setHero] = useState<HeroSlider>(() => getHero(owner));
@@ -85,32 +88,32 @@ export function HeroSlidesDialog({ owner, ownerLabel, banner, bannerShade, pageH
 
   const firstFromBanner = () => {
     const { shade: _shade, ...picture } = banner;
-    return run(() => addHeroSlide(viewer, owner, { kind: 'picture', picture, shade: bannerShade ?? DEFAULT_SLIDE_SHADE }), 'Added the banner picture as slide 1.');
+    return run(() => addHeroSlide(viewer, owner, { kind: 'picture', picture, shade: bannerShade ?? DEFAULT_SLIDE_SHADE }), t('HeroSlidesDialog.addedBanner'));
   };
 
   return (
-    <AdminDialog title={view.kind === 'list' ? 'Banner slides' : view.kind === 'add' ? 'Add a slide' : `Edit slide ${view.position}`}
-      description={`Slides take the place of ${ownerLabel} banner picture and play one after another. With no slides, the banner picture shows on its own, as it does now.`}
+    <AdminDialog title={view.kind === 'list' ? t('HeroSlidesDialog.title') : view.kind === 'add' ? t('HeroSlidesDialog.addTitle') : t('HeroSlidesDialog.editTitle', { n: view.position })}
+      description={t('HeroSlidesDialog.description', { owner: ownerLabel })}
       onClose={onClose}>
       <p role="status" aria-live="polite" className="sr-only">{status}</p>
       {view.kind === 'list' ? (
         <div className="mt-5 flex flex-col gap-6">
           {hero.settings.mode === 'slider_revolution' && (
             <p className="border border-tungsten/50 bg-tungsten-soft px-3 py-2 text-sm">
-              This banner shows a Slider Revolution module. The slides below show only if it can’t load.
+              {t('HeroSlidesDialog.srNotice')}
             </p>
           )}
           <section aria-labelledby="slides-heading" className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 id="slides-heading" className="label-caps text-tungsten">Slides ({slides.length} of {MAX_HERO_SLIDES})</h3>
+              <h3 id="slides-heading" className="label-caps text-tungsten">{t('HeroSlidesDialog.slidesCount', { n: slides.length, max: MAX_HERO_SLIDES })}</h3>
               <Button type="button" variant="secondary" disabled={busy || slides.length >= MAX_HERO_SLIDES} onClick={() => { setErrors([]); setView({ kind: 'add' }); }}>
-                <Icon name="plus" className="size-4" />Add slide
+                <Icon name="plus" className="size-4" />{t('HeroSlidesDialog.addSlide')}
               </Button>
             </div>
             {slides.length === 0 ? (
               <div className="border border-dashed border-line p-4 text-sm text-muted">
-                <p>No slides yet: the banner picture shows on its own.</p>
-                <Button type="button" variant="ghost" className="mt-2 px-3 py-1.5" disabled={busy} onClick={() => void firstFromBanner()}>Use the banner picture as the first slide</Button>
+                <p>{t('HeroSlidesDialog.empty')}</p>
+                <Button type="button" variant="ghost" className="mt-2 px-3 py-1.5" disabled={busy} onClick={() => void firstFromBanner()}>{t('HeroSlidesDialog.useBanner')}</Button>
               </div>
             ) : (
               <ol className="flex flex-col gap-2">
@@ -118,24 +121,24 @@ export function HeroSlidesDialog({ owner, ownerLabel, banner, bannerShade, pageH
                   <li key={slide.id} className="flex flex-wrap items-center gap-3 border border-line bg-surface-2 p-2">
                     <SlidePreview slide={slide} banner={banner} showText={false} className="h-12 w-28 shrink-0" />
                     <span className="min-w-0 flex-1 text-sm">
-                      <span className="block font-medium">Slide {i + 1}: {slide.kind === 'video' ? (slide.videoFile ? 'Uploaded video' : `${heroVideoLink(slide.videoUrl ?? '')?.site ?? 'Video'} video`) : 'Picture'}</span>
+                      <span className="block font-medium">{t('HeroSlidesDialog.slideRow', { n: i + 1, kind: slide.kind === 'video' ? (slide.videoFile ? t('HeroSlidesDialog.uploadedVideo') : heroVideoLink(slide.videoUrl ?? '')?.site ? t('HeroSlidesDialog.siteVideo', { site: heroVideoLink(slide.videoUrl ?? '')!.site }) : t('HeroSlidesDialog.videoVideo')) : t('HeroSlidesDialog.picture') })}</span>
                       {slide.headline && <span className="block truncate text-xs text-muted">{slide.headline}</span>}
                     </span>
                     <span className="flex flex-wrap gap-1">
-                      <Button type="button" variant="ghost" className="px-2 py-1.5" disabled={busy || i === 0} aria-label={`Move slide ${i + 1} up`}
-                        onClick={() => void run(() => moveHeroSlide(viewer, owner, slide.id, 'up'), `Moved slide ${i + 1} up. It is now slide ${i}.`)}>
+                      <Button type="button" variant="ghost" className="px-2 py-1.5" disabled={busy || i === 0} aria-label={t('HeroSlidesDialog.moveUp', { n: i + 1 })}
+                        onClick={() => void run(() => moveHeroSlide(viewer, owner, slide.id, 'up'), t('HeroSlidesDialog.movedUp', { n: i + 1, to: i }))}>
                         <Icon name="chevron" className="size-4 rotate-180" />
                       </Button>
-                      <Button type="button" variant="ghost" className="px-2 py-1.5" disabled={busy || i === slides.length - 1} aria-label={`Move slide ${i + 1} down`}
-                        onClick={() => void run(() => moveHeroSlide(viewer, owner, slide.id, 'down'), `Moved slide ${i + 1} down. It is now slide ${i + 2}.`)}>
+                      <Button type="button" variant="ghost" className="px-2 py-1.5" disabled={busy || i === slides.length - 1} aria-label={t('HeroSlidesDialog.moveDown', { n: i + 1 })}
+                        onClick={() => void run(() => moveHeroSlide(viewer, owner, slide.id, 'down'), t('HeroSlidesDialog.movedDown', { n: i + 1, to: i + 2 }))}>
                         <Icon name="chevron" className="size-4" />
                       </Button>
-                      <Button type="button" variant="ghost" className="px-2 py-1.5" disabled={busy} aria-label={`Edit slide ${i + 1}`} onClick={() => { setErrors([]); setView({ kind: 'edit', slide, position: i + 1 }); }}>
-                        Edit
+                      <Button type="button" variant="ghost" className="px-2 py-1.5" disabled={busy} aria-label={t('HeroSlidesDialog.editTitle', { n: i + 1 })} onClick={() => { setErrors([]); setView({ kind: 'edit', slide, position: i + 1 }); }}>
+                        {t('common:edit')}
                       </Button>
-                      <Button type="button" variant="ghost" className="px-2 py-1.5 text-danger" disabled={busy} aria-label={`Remove slide ${i + 1}`}
-                        onClick={() => void run(() => removeHeroSlide(viewer, owner, slide.id), `Removed slide ${i + 1}.`)}>
-                        Remove
+                      <Button type="button" variant="ghost" className="px-2 py-1.5 text-danger" disabled={busy} aria-label={t('HeroSlidesDialog.removeSlide', { n: i + 1 })}
+                        onClick={() => void run(() => removeHeroSlide(viewer, owner, slide.id), t('HeroSlidesDialog.removed', { n: i + 1 }))}>
+                        {t('common:remove')}
                       </Button>
                     </span>
                   </li>
@@ -145,12 +148,12 @@ export function HeroSlidesDialog({ owner, ownerLabel, banner, bannerShade, pageH
           </section>
           <Errors errors={errors} />
           <SettingsForm settings={hero.settings} pageHasTitle={pageHasTitle} busy={busy}
-            onSave={(next) => run(() => setHeroSettings(viewer, owner, next), 'Saved the slide settings.')} />
+            onSave={(next) => run(() => setHeroSettings(viewer, owner, next), t('HeroSlidesDialog.savedSettings'))} />
           {superAdmin && (
             <SliderRevolutionForm settings={hero.settings} busy={busy}
-              onSave={(next) => run(() => setHeroSettings(viewer, owner, next), next.mode === 'slider_revolution' ? 'This banner now shows the Slider Revolution module.' : 'Saved.')} />
+              onSave={(next) => run(() => setHeroSettings(viewer, owner, next), next.mode === 'slider_revolution' ? t('HeroSlidesDialog.srNowShows') : t('HeroSlidesDialog.saved'))} />
           )}
-          <div className="flex justify-end"><Button type="button" variant="ghost" onClick={onClose}>Done</Button></div>
+          <div className="flex justify-end"><Button type="button" variant="ghost" onClick={onClose}>{t('common:done')}</Button></div>
         </div>
       ) : (
         <SlideForm
@@ -163,8 +166,8 @@ export function HeroSlidesDialog({ owner, ownerLabel, banner, bannerShade, pageH
           onCancel={() => { setErrors([]); setView({ kind: 'list' }); }}
           onSubmit={async (input) => {
             const ok = view.kind === 'edit'
-              ? await run(() => updateHeroSlide(viewer, owner, view.slide.id, input), `Saved slide ${view.position}.`)
-              : await run(() => addHeroSlide(viewer, owner, input), 'Added a slide.');
+              ? await run(() => updateHeroSlide(viewer, owner, view.slide.id, input), t('HeroSlidesDialog.savedSlide', { n: view.position }))
+              : await run(() => addHeroSlide(viewer, owner, input), t('HeroSlidesDialog.addedSlide'));
             if (ok) setView({ kind: 'list' });
           }}
         />
@@ -174,35 +177,36 @@ export function HeroSlidesDialog({ owner, ownerLabel, banner, bannerShade, pageH
 }
 
 function SettingsForm({ settings, pageHasTitle, busy, onSave }: { settings: HeroSettings; pageHasTitle?: boolean; busy: boolean; onSave: (s: HeroSettings) => Promise<boolean> }) {
+  const { t } = useT('hero');
   const [draft, setDraft] = useState(settings);
   useEffect(() => setDraft(settings), [settings]);
   const ids = { interval: useId(), textHint: useId(), zoomHint: useId() };
   const changed = JSON.stringify(draft) !== JSON.stringify(settings);
   return (
     <form className="flex flex-col gap-4 border-t border-line pt-5" onSubmit={(e) => { e.preventDefault(); void onSave(draft); }}>
-      <h3 className="label-caps text-tungsten">How the slides move</h3>
+      <h3 className="label-caps text-tungsten">{t('SettingsForm.heading')}</h3>
       <fieldset className="flex flex-wrap gap-4 text-sm">
-        <legend className={clsx(labelClass, 'mb-2')}>Change between slides with</legend>
-        {(['fade', 'slide'] as const).map((t) => (
-          <label key={t} className="inline-flex items-center gap-2">
-            <input type="radio" name="hero-transition" value={t} checked={draft.transition === t} onChange={() => setDraft({ ...draft, transition: t })} className="accent-[var(--color-tungsten)]" />
-            {t === 'fade' ? 'A fade' : 'A slide across'}
+        <legend className={clsx(labelClass, 'mb-2')}>{t('SettingsForm.transition')}</legend>
+        {(['fade', 'slide'] as const).map((tr) => (
+          <label key={tr} className="inline-flex items-center gap-2">
+            <input type="radio" name="hero-transition" value={tr} checked={draft.transition === tr} onChange={() => setDraft({ ...draft, transition: tr })} className="accent-[var(--color-tungsten)]" />
+            {tr === 'fade' ? t('SettingsForm.fade') : t('SettingsForm.slideAcross')}
           </label>
         ))}
       </fieldset>
-      <SwitchRow label="Play the slides on their own" checked={draft.autoplay} onChange={(v) => setDraft({ ...draft, autoplay: v })}
-        hint="They pause while someone points at or tabs into the banner, and there’s always a pause button." />
+      <SwitchRow label={t('SettingsForm.autoplay')} checked={draft.autoplay} onChange={(v) => setDraft({ ...draft, autoplay: v })}
+        hint={t('SettingsForm.autoplayHint')} />
       <label htmlFor={ids.interval} className={labelClass}>
-        Seconds per slide
+        {t('SettingsForm.seconds')}
         <input id={ids.interval} type="number" min={HERO_INTERVAL.min} max={HERO_INTERVAL.max} step={1} value={draft.intervalSeconds}
           onChange={(e) => setDraft({ ...draft, intervalSeconds: Number(e.target.value) })} className={clsx(inputClass, 'w-28')} />
       </label>
-      <SwitchRow label="Slow zoom on pictures" checked={draft.kenBurns} onChange={(v) => setDraft({ ...draft, kenBurns: v })}
-        hint="A gentle push-in while each picture shows." />
-      <SwitchRow label="Show slide headlines, text and buttons" checked={draft.showText} onChange={(v) => setDraft({ ...draft, showText: v })}
-        hint={pageHasTitle ? 'Off by default: this banner already shows the page’s title. When on, slide words sit in the top-left corner so the title stays clear.' : 'Slide words sit in the top-left corner of the banner.'} />
-      <p className="text-xs text-muted">For people whose device asks for less motion, slides never play on their own, never zoom and change instantly.</p>
-      <div><Button type="submit" variant="secondary" disabled={busy || !changed}>Save settings</Button></div>
+      <SwitchRow label={t('SettingsForm.zoom')} checked={draft.kenBurns} onChange={(v) => setDraft({ ...draft, kenBurns: v })}
+        hint={t('SettingsForm.zoomHint')} />
+      <SwitchRow label={t('SettingsForm.showText')} checked={draft.showText} onChange={(v) => setDraft({ ...draft, showText: v })}
+        hint={pageHasTitle ? t('SettingsForm.showTextHintTitle') : t('SettingsForm.showTextHint')} />
+      <p className="text-xs text-muted">{t('SettingsForm.reducedMotion')}</p>
+      <div><Button type="submit" variant="secondary" disabled={busy || !changed}>{t('SettingsForm.save')}</Button></div>
     </form>
   );
 }
@@ -211,13 +215,14 @@ function SwitchRow({ label, checked, onChange, hint }: { label: string; checked:
   const hintId = useId();
   return (
     <div className="flex items-start justify-between gap-4">
-      <span className="text-sm"><span className="block">{label}</span><span id={hintId} className="block text-xs text-muted">{hint}</span></span>
+      <span className="min-w-0 break-words text-sm"><span className="block">{label}</span><span id={hintId} className="block text-xs text-muted">{hint}</span></span>
       <Switch label={label} checked={checked} onChange={onChange} describedBy={hintId} />
     </div>
   );
 }
 
 function SliderRevolutionForm({ settings, busy, onSave }: { settings: HeroSettings; busy: boolean; onSave: (s: HeroSettings) => Promise<boolean> }) {
+  const { t } = useT('hero');
   const [pasted, setPasted] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
   const embedId = useId();
@@ -225,26 +230,23 @@ function SliderRevolutionForm({ settings, busy, onSave }: { settings: HeroSettin
   const on = settings.mode === 'slider_revolution';
   return (
     <section aria-labelledby="sr-heading" className="flex flex-col gap-3 border-t border-line pt-5">
-      <h3 id="sr-heading" className="label-caps text-tungsten">Slider Revolution Anywhere <span className="normal-case tracking-normal text-muted">(Super Admins only)</span></h3>
-      <p className="text-xs text-muted">
-        Shows a slider built in Slider Revolution’s own editor instead of these slides. It loads their script on this page, so only Super Admins can set it up.
-        Paste the embed line they give you; only its key is kept. One module per page. If it can’t load, the slides (or the banner picture) show instead.
-      </p>
-      <p className="text-sm">{on ? 'This banner shows the Slider Revolution module.' : 'This banner uses the built-in slider.'}{settings.sliderRevolutionKey ? ' A module is saved.' : ''}</p>
+      <h3 id="sr-heading" className="label-caps text-tungsten">{/* i18n-ignore: product name */}Slider Revolution Anywhere <span className="normal-case tracking-normal text-muted">{t('SliderRevolutionForm.superOnly')}</span></h3>
+      <p className="text-xs text-muted">{t('SliderRevolutionForm.intro')}</p>
+      <p className="text-sm">{on ? t('SliderRevolutionForm.on') : t('SliderRevolutionForm.off')}{settings.sliderRevolutionKey ? ` ${t('SliderRevolutionForm.saved')}` : ''}</p>
       <label htmlFor={embedId} className={labelClass}>
-        Embed line
+        {t('SliderRevolutionForm.embedLine')}
         <textarea id={embedId} rows={2} value={pasted} onChange={(e) => { setPasted(e.target.value); setProblem(null); }}
-          placeholder={'<script src="https://embed.sliderrevolution.com/i/…/embed.js"></script>'} className={clsx(inputClass, 'font-mono text-xs')} />
+          /* i18n-ignore: code sample */ placeholder={'<script src="https://embed.sliderrevolution.com/i/…/embed.js"></script>'} className={clsx(inputClass, 'font-mono text-xs')} />
       </label>
       {problem && <p role="alert" className="text-sm text-danger">{problem}</p>}
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="secondary" disabled={busy || !pasted.trim()} onClick={async () => {
-          if (!key) return setProblem('That isn’t a Slider Revolution Anywhere embed line. Paste the single script line exactly as they give it.');
+          if (!key) return setProblem(t('SliderRevolutionForm.notEmbed'));
           if (await onSave({ ...settings, mode: 'slider_revolution', sliderRevolutionKey: key })) setPasted('');
-        }}>Use this module</Button>
-        {on && <Button type="button" variant="ghost" disabled={busy} onClick={() => void onSave({ ...settings, mode: 'native' })}>Switch back to the built-in slider</Button>}
-        {!on && settings.sliderRevolutionKey && <Button type="button" variant="ghost" disabled={busy} onClick={() => void onSave({ ...settings, mode: 'slider_revolution' })}>Use the saved module</Button>}
-        {settings.sliderRevolutionKey && !on && <Button type="button" variant="ghost" disabled={busy} onClick={() => void onSave({ ...settings, sliderRevolutionKey: undefined })}>Forget the saved module</Button>}
+        }}>{t('SliderRevolutionForm.use')}</Button>
+        {on && <Button type="button" variant="ghost" disabled={busy} onClick={() => void onSave({ ...settings, mode: 'native' })}>{t('SliderRevolutionForm.switchBack')}</Button>}
+        {!on && settings.sliderRevolutionKey && <Button type="button" variant="ghost" disabled={busy} onClick={() => void onSave({ ...settings, mode: 'slider_revolution' })}>{t('SliderRevolutionForm.useSaved')}</Button>}
+        {settings.sliderRevolutionKey && !on && <Button type="button" variant="ghost" disabled={busy} onClick={() => void onSave({ ...settings, sliderRevolutionKey: undefined })}>{t('SliderRevolutionForm.forget')}</Button>}
       </div>
     </section>
   );
@@ -254,6 +256,7 @@ function SlideForm({ initial, banner, showText, canUploadVideo, busy, errors, on
   initial?: HeroSlide; banner: MockStill; showText: boolean; canUploadVideo: boolean; busy: boolean; errors: string[];
   onCancel: () => void; onSubmit: (input: HeroSlideInput) => Promise<void>;
 }) {
+  const { t } = useT('hero');
   const [kind, setKind] = useState<HeroSlide['kind']>(initial?.kind ?? 'picture');
   const [picture, setPicture] = useState<MockStill | undefined>(initial?.picture);
   const [videoUrl, setVideoUrl] = useState(initial?.videoUrl ?? '');
@@ -282,7 +285,7 @@ function SlideForm({ initial, banner, showText, canUploadVideo, busy, errors, on
   async function pickVideo(file: File | undefined) {
     setLocalError(null);
     if (!file) return;
-    const problem = validateFile(file, { allowVideo: true }) ?? (isVideoFile(file) ? null : `${file.name}: choose an MP4, MOV or WebM video.`);
+    const problem = validateFile(file, { allowVideo: true }) ?? (isVideoFile(file) ? null : t('SlideForm.chooseVideo', { name: file.name }));
     if (problem) return setLocalError(problem);
     abort.current?.abort();
     const controller = new AbortController();
@@ -294,7 +297,7 @@ function SlideForm({ initial, banner, showText, canUploadVideo, busy, errors, on
       setFileName(`${uploaded.name} (${formatBytes(uploaded.size)})`);
       setVideoUrl('');
     } catch (e) {
-      if (!controller.signal.aborted) setLocalError(e instanceof Error ? e.message : 'The upload failed. Try again.');
+      if (!controller.signal.aborted) setLocalError(e instanceof Error ? e.message : t('SlideForm.uploadFailed'));
     } finally {
       setProgress(null);
     }
@@ -311,14 +314,14 @@ function SlideForm({ initial, banner, showText, canUploadVideo, busy, errors, on
       });
     }}>
       <SlidePreview slide={previewSlide} banner={banner} showText className="letterbox w-full border border-line" />
-      <p className="-mt-2 text-center text-xs text-muted">{showText ? 'Preview.' : 'Preview. Slide words are hidden on the banner until “Show slide headlines, text and buttons” is on.'}</p>
+      <p className="-mt-2 text-center text-xs text-muted">{showText ? t('SlideForm.preview') : t('SlideForm.previewHidden')}</p>
 
       <fieldset className="flex flex-wrap gap-4 text-sm">
-        <legend className={clsx(labelClass, 'mb-2')}>This slide is</legend>
+        <legend className={clsx(labelClass, 'mb-2')}>{t('SlideForm.kind')}</legend>
         {(['picture', 'video'] as const).map((k) => (
           <label key={k} className="inline-flex items-center gap-2">
             <input type="radio" name="slide-kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="accent-[var(--color-tungsten)]" />
-            {k === 'picture' ? 'A picture' : 'A video'}
+            {k === 'picture' ? t('SlideForm.aPicture') : t('SlideForm.aVideo')}
           </label>
         ))}
       </fieldset>
@@ -326,48 +329,48 @@ function SlideForm({ initial, banner, showText, canUploadVideo, busy, errors, on
       {kind === 'video' && (
         <div className="flex flex-col gap-3">
           <label htmlFor={ids.url} className={labelClass}>
-            YouTube or Vimeo link
+            {t('SlideForm.videoLink')}
             <input id={ids.url} type="url" inputMode="url" value={videoUrl} disabled={Boolean(videoFile)} onChange={(e) => setVideoUrl(e.target.value)}
-              placeholder="https://www.youtube.com/watch?v=…" className={inputClass} />
+              /* i18n-ignore: example address */ placeholder="https://www.youtube.com/watch?v=…" className={inputClass} />
           </label>
           {canUploadVideo ? (
             <div className="flex flex-col gap-2">
               <label htmlFor={ids.file} className={labelClass}>
-                Or upload a video file (Super Admins only)
+                {t('SlideForm.uploadVideo')}
                 <input id={ids.file} type="file" accept="video/mp4,video/quicktime,video/webm" disabled={progress !== null}
                   onChange={(e) => { void pickVideo(e.target.files?.[0]); e.target.value = ''; }} className={inputClass} />
               </label>
               {progress !== null && (
-                <div role="progressbar" aria-label="Uploading video" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} className="h-1 w-full bg-line">
+                <div role="progressbar" aria-label={t('SlideForm.uploading')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} className="h-1 w-full bg-line">
                   <div className="h-full bg-tungsten" style={{ width: `${Math.round(progress * 100)}%` }} />
                 </div>
               )}
               {videoFile && (
                 <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
-                  <span>Video file: {fileName ?? 'uploaded'}</span>
-                  <Button type="button" variant="ghost" className="px-2 py-1" onClick={() => { setVideoFile(''); setFileName(null); }}>Remove file</Button>
-                  <MockBadge>Not connected yet: Cloudflare Stream</MockBadge>
+                  <span>{t('SlideForm.videoFile', { name: fileName ?? t('SlideForm.uploaded') })}</span>
+                  <Button type="button" variant="ghost" className="px-2 py-1" onClick={() => { setVideoFile(''); setFileName(null); }}>{t('SlideForm.removeFile')}</Button>
+                  <MockBadge>{t('SlideForm.streamBadge')}</MockBadge>
                 </p>
               )}
             </div>
           ) : (
             videoFile
-              ? <p className="text-xs text-muted">This slide plays a video file a Super Admin uploaded. You can change its words, picture and gradient.</p>
-              : <p className="text-xs text-muted">Members link to YouTube or Vimeo; only Super Admins upload video files.</p>
+              ? <p className="text-xs text-muted">{t('SlideForm.adminVideo')}</p>
+              : <p className="text-xs text-muted">{t('SlideForm.membersLink')}</p>
           )}
-          <p className="text-xs text-muted">The video plays muted in the background where the site allows it. Otherwise its still shows, with a link to watch it.</p>
+          <p className="text-xs text-muted">{t('SlideForm.mutedNote')}</p>
         </div>
       )}
 
       <div className="flex flex-wrap items-center gap-3">
         <Button type="button" variant="secondary" onClick={() => setChoosing(true)}>
-          {picture?.src ? 'Change picture' : 'Choose a picture'}
+          {picture?.src ? t('SlideForm.changePicture') : t('SlideForm.choosePicture')}
         </Button>
-        <span className="text-xs text-muted">{kind === 'video' ? 'Optional: the still shown while the video can’t play.' : 'The slide’s picture, with its crop and zoom.'}</span>
-        {picture && <Button type="button" variant="ghost" className="px-2 py-1" onClick={() => setPicture(undefined)}>Remove picture</Button>}
+        <span className="text-xs text-muted">{kind === 'video' ? t('SlideForm.stillHint') : t('SlideForm.pictureHint')}</span>
+        {picture && <Button type="button" variant="ghost" className="px-2 py-1" onClick={() => setPicture(undefined)}>{t('SlideForm.removePicture')}</Button>}
       </div>
       {choosing && (
-        <PictureEditorDialog slot="banner" heading="Slide picture" ownerLabel="this slide’s" current={picture ?? base}
+        <PictureEditorDialog slot="banner" heading={t('SlideForm.pictureHeading')} ownerLabel={t('SlideForm.pictureOwner')} current={picture ?? base}
           onClose={() => setChoosing(false)}
           onSave={async (choice) => {
             setPicture(choice ? { ...base, src: choice.src, focusX: Math.round(choice.focusX), focusY: Math.round(choice.focusY), zoom: Math.round(choice.zoom * 100) / 100 } : undefined);
@@ -376,39 +379,39 @@ function SlideForm({ initial, banner, showText, canUploadVideo, busy, errors, on
       )}
 
       <div className="flex flex-col gap-1">
-        <label htmlFor={ids.shade} className="flex justify-between text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
-          <span>Gradient</span><span className="normal-case tracking-normal" aria-hidden>{shade === 0 ? 'Off' : `${shade}%`}</span>
+        <label htmlFor={ids.shade} className="flex flex-wrap justify-between text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+          <span>{t('SlideForm.gradient')}</span><span className="normal-case tracking-normal" aria-hidden>{shade === 0 ? t('common:off') : `${shade}%`}</span>
         </label>
-        <input id={ids.shade} type="range" min={0} max={MAX_SLIDE_SHADE} step={5} value={shade} aria-valuetext={shade === 0 ? 'Off' : `${shade}%`}
+        <input id={ids.shade} type="range" min={0} max={MAX_SLIDE_SHADE} step={5} value={shade} aria-valuetext={shade === 0 ? t('common:off') : `${shade}%`}
           onChange={(e) => setShade(Number(e.target.value))} className="accent-[var(--color-tungsten)]" />
       </div>
 
       <label htmlFor={ids.headline} className={labelClass}>
-        Headline (optional)
+        {t('SlideForm.headline')}
         <input id={ids.headline} value={headline} maxLength={HERO_LIMITS.headline} onChange={(e) => setHeadline(e.target.value)} className={inputClass} />
       </label>
       <label htmlFor={ids.text} className={labelClass}>
-        Text (optional)
+        {t('SlideForm.text')}
         <textarea id={ids.text} rows={2} value={text} maxLength={HERO_LIMITS.text} onChange={(e) => setText(e.target.value)} className={inputClass} />
       </label>
       <div className="grid gap-3 sm:grid-cols-2">
         <label htmlFor={ids.label} className={labelClass}>
-          Button label (optional)
+          {t('SlideForm.buttonLabel')}
           <input id={ids.label} value={buttonLabel} maxLength={HERO_LIMITS.buttonLabel} onChange={(e) => setButtonLabel(e.target.value)} className={inputClass} />
         </label>
         <label htmlFor={ids.href} className={labelClass}>
-          Button link
+          {t('SlideForm.buttonLink')}
           <input id={ids.href} value={buttonHref} maxLength={HERO_LIMITS.buttonHref} aria-describedby={ids.hrefHint} onChange={(e) => setButtonHref(e.target.value)}
-            placeholder="/events or https://…" className={inputClass} />
+            placeholder={t('SlideForm.buttonLinkPlaceholder')} className={inputClass} />
         </label>
       </div>
-      <p id={ids.hrefHint} className="-mt-2 text-xs text-muted">A page here, like /events, or an https:// address (opens in a new tab).</p>
+      <p id={ids.hrefHint} className="-mt-2 text-xs text-muted">{t('SlideForm.buttonLinkHint')}</p>
 
       {localError && <p role="alert" className="text-sm text-danger">{localError}</p>}
       <Errors errors={errors} />
       <div className="flex flex-wrap justify-end gap-3">
-        <Button type="button" variant="ghost" onClick={onCancel}>Back to slides</Button>
-        <Button type="submit" disabled={busy || progress !== null}>{busy ? 'Saving…' : initial ? 'Save slide' : 'Add slide'}</Button>
+        <Button type="button" variant="ghost" onClick={onCancel}>{t('SlideForm.back')}</Button>
+        <Button type="submit" disabled={busy || progress !== null}>{busy ? t('common:saving') : initial ? t('SlideForm.save') : t('HeroSlidesDialog.addSlide')}</Button>
       </div>
     </form>
   );

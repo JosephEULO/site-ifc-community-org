@@ -13,12 +13,14 @@ import { Button, ErrorList, inputClass, Still, Switch } from '@/design-system';
 import { AdminDialog } from '../../admin/AdminDialog';
 import { SectionTitle, StudioCard } from '../kit';
 import { plainText } from './bits';
+import { t as tr, useT } from '@/core/i18n';
 
 export function GettingStarted({ title }: { title: string }) {
   const { viewer } = useViewer();
+  const { t } = useT('studioDiscover');
   const steps = viewer.member
-    ? [{ to: `/members/${viewer.member.handle}`, label: 'Finish your profile', body: 'Add your roles, a picture and your work.' }, { to: '/spaces', label: 'Join a Space', body: 'Writers, sound, producers and more.' }, { to: '/events', label: 'Come to an event', body: 'Workshops, screenings and meetups.' }]
-    : [{ to: '/join', label: 'Join free', body: 'Community membership is free forever.' }, { to: '/spaces', label: 'Look around the Spaces', body: 'See what members talk about.' }, { to: '/events', label: 'See upcoming events', body: 'Workshops, screenings and meetups.' }];
+    ? [{ to: `/members/${viewer.member.handle}`, label: t('Extras.steps.profile'), body: t('Extras.steps.profileBody') }, { to: '/spaces', label: t('Extras.steps.space'), body: t('Extras.steps.spaceBody') }, { to: '/events', label: t('Extras.steps.event'), body: t('Extras.steps.eventBody') }]
+    : [{ to: '/join', label: t('Extras.steps.join'), body: t('Extras.steps.joinBody') }, { to: '/spaces', label: t('Extras.steps.look'), body: t('Extras.steps.lookBody') }, { to: '/events', label: t('Extras.steps.see'), body: t('Extras.steps.eventBody') }];
   return (
     <StudioCard aria-labelledby="discover-welcome" className="flex flex-col gap-4 p-5">
       <SectionTitle id="discover-welcome">{title}</SectionTitle>
@@ -43,12 +45,13 @@ function postStill(i: FeedItem): MockStill {
   const m = i.post.media;
   if (m && (m.kind === 'image' || m.kind === 'video' || m.kind === 'project')) return m.still;
   if (m?.kind === 'images' && m.items[0]) return m.items[0].still;
-  return { ...i.author.avatar, alt: `${i.author.displayName}’s picture` };
+  return { ...i.author.avatar, alt: tr('studioDiscover:Extras.picture', { name: i.author.displayName }) };
 }
 
 export function TopPosts({ title }: { title: string }) {
   const { viewer, account } = useViewer();
   const { data } = useQuery({ queryKey: ['feed', 'all', account.id], queryFn: () => getFeed(viewer) });
+  const { t } = useT('studioDiscover');
   if (!data?.length) return null;
   const keys: ReactionKey[] = ['applause', 'insight', 'heart'];
   const score = (i: FeedItem) => keys.reduce((n, k) => n + reactionCount(i.post, k), 0) + i.post.comments.length;
@@ -57,7 +60,7 @@ export function TopPosts({ title }: { title: string }) {
   const top = (recent.length >= 3 ? recent : data).slice().sort((a, b) => score(b) - score(a)).slice(0, 3);
   return (
     <StudioCard aria-labelledby="discover-posts" className="flex flex-col gap-4 p-5">
-      <SectionTitle id="discover-posts" to="/" linkLabel="Go to Home">{title}</SectionTitle>
+      <SectionTitle id="discover-posts" to="/" linkLabel={t('Extras.goHome')}>{title}</SectionTitle>
       <ul className="grid gap-3 sm:grid-cols-3">
         {top.map((i) => (
           <li key={i.post.id}>
@@ -85,26 +88,27 @@ export function DiscoverSectionsEditor({ sections, onClose }: { sections: Discov
     mutationFn: () => saveDiscoverySettings(viewer, list),
     onSuccess: (r) => { if (!r.ok) return setErrors(r.errors); void qc.invalidateQueries({ queryKey: ['discovery'] }); onClose(); },
   });
+  const { t } = useT('studioDiscover');
   const move = (i: number, d: -1 | 1) => setList((l) => { const n = [...l]; [n[i], n[i + d]] = [n[i + d]!, n[i]!]; return n; });
   return (
     <AdminDialog
-      title="Discover sections"
-      description={`Rename or hide sections. Up to ${DISCOVERY_MAX_SHOWN} show at once. In the Studio layout the main sections keep the mockup's places; the order applies to the classic layout and to the sections at the bottom.`}
+      title={t('Extras.editorTitle')}
+      description={t('Extras.editorDescription', { max: DISCOVERY_MAX_SHOWN })}
       onClose={onClose}
     >
       <form className="mt-5 flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         {errors.length > 0 && <ErrorList errors={errors} />}
         <ol className="flex flex-col gap-2">
           {list.map((s, i) => (
-            <li key={s.id} className="flex items-center gap-2 border border-line p-2">
-              <label className="flex-1"><span className="sr-only">Title of section {i + 1}</span><input value={s.title} maxLength={60} onChange={(e) => setList((l) => l.map((x) => (x.id === s.id ? { ...x, title: e.target.value } : x)))} className={inputClass} /></label>
-              <Switch label={`Show ${s.title}`} checked={!s.hidden} onChange={(on) => setList((l) => l.map((x) => (x.id === s.id ? { ...x, hidden: !on } : x)))} />
-              <button type="button" disabled={i === 0} onClick={() => move(i, -1)} className="px-2 text-muted enabled:hover:text-text disabled:opacity-30" aria-label={`Move ${s.title} up`}>▲</button>
-              <button type="button" disabled={i === list.length - 1} onClick={() => move(i, 1)} className="px-2 text-muted enabled:hover:text-text disabled:opacity-30" aria-label={`Move ${s.title} down`}>▼</button>
+            <li key={s.id} className="flex flex-wrap items-center gap-2 border border-line p-2">
+              <label className="min-w-0 flex-1"><span className="sr-only">{t('Extras.sectionTitle', { n: i + 1 })}</span><input value={s.title} maxLength={60} onChange={(e) => setList((l) => l.map((x) => (x.id === s.id ? { ...x, title: e.target.value } : x)))} className={inputClass} /></label>
+              <Switch label={t('Extras.show', { title: s.title })} checked={!s.hidden} onChange={(on) => setList((l) => l.map((x) => (x.id === s.id ? { ...x, hidden: !on } : x)))} />
+              <button type="button" disabled={i === 0} onClick={() => move(i, -1)} className="px-2 text-muted enabled:hover:text-text disabled:opacity-30" aria-label={t('Extras.up', { title: s.title })}>▲</button>
+              <button type="button" disabled={i === list.length - 1} onClick={() => move(i, 1)} className="px-2 text-muted enabled:hover:text-text disabled:opacity-30" aria-label={t('Extras.down', { title: s.title })}>▼</button>
             </li>
           ))}
         </ol>
-        <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit" disabled={save.isPending}>Save sections</Button></div>
+        <div className="flex flex-wrap justify-end gap-2"><Button type="button" variant="ghost" onClick={onClose}>{t('Extras.cancel')}</Button><Button type="submit" disabled={save.isPending}>{t('Extras.save')}</Button></div>
       </form>
     </AdminDialog>
   );

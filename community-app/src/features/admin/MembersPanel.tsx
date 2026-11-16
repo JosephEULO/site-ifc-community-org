@@ -7,7 +7,7 @@ import { LAB_SPACE_ID, LOUNGE_SPACE_ID } from '@/core/api/seed';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { TIERS, tierFor, type Tier } from '@/core/membership/tiers';
-import { clearMemberTier, getBillingSummary, setMemberTier, standing, tierName } from '@/core/billing';
+import { clearMemberTier, getBillingSummary, setMemberTier, standing } from '@/core/billing';
 import { handleFromName } from '@/core/profile/handles';
 import { categories, departments, roles } from '@/core/taxonomy';
 import { Avatar, Button, Card, MockBadge, Pill, RoleLine, Skeleton } from '@/design-system';
@@ -15,14 +15,12 @@ import { AdminDialog, Errors, inputClass, labelClass } from './AdminDialog';
 import { useAdminMutation } from './useAdminMutation';
 import { MoveToTrash } from './MoveToTrash';
 import { cancelMemberInvite, listMemberInvites, OPERATIONS_ARE_DEMO, resendMemberInvite, type MemberInviteRow } from '@/core/operations';
-import { shortDate } from '@/core/billing';
-
-const INVITE_WORDS: Record<MemberInviteRow['status'], string> = {
-  waiting: 'Invite waiting to send', sent: 'Invite sent', accepted: 'Invite accepted', cancelled: 'Invite cancelled', expired: 'Invite expired',
-};
+import { longDate, tierLabel } from './adminFormat';
+import { Trans, useT } from '@/core/i18n';
 
 /** An added member's email invite: where it stands, and Resend or Cancel while it's open. */
 function InviteLine({ invite, name }: { invite: MemberInviteRow; name: string }) {
+  const { t } = useT('admin');
   const { viewer } = useViewer();
   const [cancelling, setCancelling] = useState(false);
   const resend = useAdminMutation(() => resendMemberInvite(viewer, invite.memberId));
@@ -30,19 +28,19 @@ function InviteLine({ invite, name }: { invite: MemberInviteRow; name: string })
   const open = invite.status === 'waiting' || invite.status === 'sent' || invite.status === 'expired';
   return (
     <div className="flex flex-col items-end gap-1 text-[11px] text-muted">
-      <span>{INVITE_WORDS[invite.status]}{invite.status === 'sent' && invite.expiresAt ? `, works until ${shortDate(invite.expiresAt)}` : ''}</span>
+      <span>{invite.status === 'sent' && invite.expiresAt ? t('InviteLine.sentUntil', { date: longDate(invite.expiresAt) }) : t(`InviteLine.status.${invite.status}`)}</span>
       {open && !cancelling && (
-        <span className="flex gap-3">
-          <button type="button" onClick={() => resend.run(undefined)} disabled={resend.pending} aria-label={`Send ${name}'s invite again`} className="font-medium text-tungsten hover:underline disabled:opacity-50">Send again</button>
-          <button type="button" onClick={() => setCancelling(true)} aria-label={`Cancel ${name}'s invite`} className="font-medium text-danger hover:underline">Cancel invite</button>
+        <span className="flex flex-wrap justify-end gap-3">
+          <button type="button" onClick={() => resend.run(undefined)} disabled={resend.pending} aria-label={t('InviteLine.resendLabel', { name })} className="font-medium text-tungsten hover:underline disabled:opacity-50">{t('InviteLine.resend')}</button>
+          <button type="button" onClick={() => setCancelling(true)} aria-label={t('InviteLine.cancelLabel', { name })} className="font-medium text-danger hover:underline">{t('InviteLine.cancel')}</button>
         </span>
       )}
       {cancelling && (
-        <span role="group" aria-label={`Cancel ${name}'s invite`} className="flex flex-col items-end gap-1">
-          <span>Cancelling stops the link and moves {name} to the trash for 30 days.</span>
-          <span className="flex gap-3">
-            <button type="button" onClick={() => cancel.run(undefined)} disabled={cancel.pending} className="font-medium text-danger hover:underline">Yes, cancel it</button>
-            <button type="button" onClick={() => setCancelling(false)} className="font-medium text-tungsten hover:underline">Keep it</button>
+        <span role="group" aria-label={t('InviteLine.cancelLabel', { name })} className="flex flex-col items-end gap-1">
+          <span>{t('InviteLine.cancelBody', { name })}</span>
+          <span className="flex flex-wrap justify-end gap-3">
+            <button type="button" onClick={() => cancel.run(undefined)} disabled={cancel.pending} className="font-medium text-danger hover:underline">{t('InviteLine.confirmCancel')}</button>
+            <button type="button" onClick={() => setCancelling(false)} className="font-medium text-tungsten hover:underline">{t('keepIt')}</button>
           </span>
         </span>
       )}
@@ -52,11 +50,12 @@ function InviteLine({ invite, name }: { invite: MemberInviteRow; name: string })
 }
 
 function RoleSelect({ label, value, onChange, optional }: { label: string; value: string; onChange: (v: string) => void; optional?: boolean }) {
+  const { t } = useT('admin');
   const active = roles.filter((r) => r.active);
   return (
     <label className={labelClass}>{label}
       <select value={value} onChange={(e) => onChange(e.target.value)} className={inputClass} required={!optional}>
-        <option value="">{optional ? 'None' : 'Choose a role…'}</option>
+        <option value="">{optional ? t('RoleSelect.none') : t('RoleSelect.choose')}</option>
         {categories.map((c) => (
           <optgroup key={c.id} label={c.label}>
             {active.filter((r) => r.categoryId === c.id).map((r) => (
@@ -70,6 +69,7 @@ function RoleSelect({ label, value, onChange, optional }: { label: string; value
 }
 
 function AddMemberDialog({ onClose }: { onClose: () => void }) {
+  const { t } = useT('admin');
   const { viewer, account } = useViewer();
   const { data: spaces } = useQuery({ queryKey: ['spaces', account.id], queryFn: () => getSpaces(viewer) });
   const [input, setInput] = useState<NewMemberInput>({ displayName: '', email: '', handle: '', location: '', primaryRoleId: '', otherRoleIds: ['', ''], tierId: 'community', spaceIds: [] });
@@ -82,41 +82,41 @@ function AddMemberDialog({ onClose }: { onClose: () => void }) {
 
   if (added) {
     return (
-      <AdminDialog title={`${added.name} is in`} description="They're a member now, in the Lounge and any Spaces you chose." onClose={onClose}>
-        <p className="mt-4 text-sm">They get an email invite that signs them in and asks them to choose their own password. Nobody chooses a password for them. The link works for 7 days; you can send it again from Members. {OPERATIONS_ARE_DEMO && <MockBadge>No email is sent in the preview</MockBadge>}</p>
+      <AdminDialog title={t('AddMemberDialog.addedTitle', { name: added.name })} description={t('AddMemberDialog.addedDescription')} onClose={onClose}>
+        <p className="mt-4 text-sm">{t('AddMemberDialog.addedBody')} {OPERATIONS_ARE_DEMO && <MockBadge>{t('AddMemberDialog.noEmail')}</MockBadge>}</p>
         <div className="mt-6 flex flex-wrap justify-end gap-3">
-          <Link to={`/members/${added.handle}`} className="label-caps px-4 py-3 text-tungsten hover:underline">See their profile</Link>
-          <Button type="button" onClick={onClose}>Done</Button>
+          <Link to={`/members/${added.handle}`} className="label-caps px-4 py-3 text-tungsten hover:underline">{t('AddMemberDialog.seeProfile')}</Link>
+          <Button type="button" onClick={onClose}>{t('common:done')}</Button>
         </div>
       </AdminDialog>
     );
   }
 
   return (
-    <AdminDialog title="Add a member" description="For people you're bringing in yourself. They join the Lounge automatically." onClose={onClose}>
+    <AdminDialog title={t('AddMemberDialog.title')} description={t('AddMemberDialog.description')} onClose={onClose}>
       <form className="mt-5 flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); save.run(undefined); }}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className={labelClass}>Name<input value={input.displayName} onChange={(e) => set('displayName', e.target.value)} autoComplete="off" className={inputClass} required /></label>
-          <label className={labelClass}>Email for their invite<input type="email" value={input.email} onChange={(e) => set('email', e.target.value)} autoComplete="off" className={inputClass} required /></label>
-          <label className={labelClass}>Handle
-            <input value={input.handle} onChange={(e) => set('handle', e.target.value.toLowerCase())} placeholder={suggested ? `@${suggested}` : 'Made from their name'} className={inputClass} aria-describedby="handle-hint" />
-            <span id="handle-hint" className="normal-case tracking-normal text-muted">Leave empty to use @{suggested || 'firstnamelastname'} (a number is added if it's taken).</span>
+          <label className={labelClass}>{t('AddMemberDialog.name')}<input value={input.displayName} onChange={(e) => set('displayName', e.target.value)} autoComplete="off" className={inputClass} required /></label>
+          <label className={labelClass}>{t('AddMemberDialog.email')}<input type="email" value={input.email} onChange={(e) => set('email', e.target.value)} autoComplete="off" className={inputClass} required /></label>
+          <label className={labelClass}>{t('AddMemberDialog.handle')}
+            <input value={input.handle} onChange={(e) => set('handle', e.target.value.toLowerCase())} placeholder={suggested ? `@${suggested}` : t('AddMemberDialog.handlePlaceholder')} className={inputClass} aria-describedby="handle-hint" />
+            <span id="handle-hint" className="normal-case tracking-normal text-muted">{t('AddMemberDialog.handleHint', { handle: suggested || 'firstnamelastname' })}</span>
           </label>
-          <label className={labelClass}>Location (optional)<input value={input.location} onChange={(e) => set('location', e.target.value)} className={inputClass} /></label>
+          <label className={labelClass}>{t('AddMemberDialog.location')}<input value={input.location} onChange={(e) => set('location', e.target.value)} className={inputClass} /></label>
         </div>
-        <RoleSelect label="Primary role" value={input.primaryRoleId} onChange={(v) => set('primaryRoleId', v)} />
+        <RoleSelect label={t('AddMemberDialog.primaryRole')} value={input.primaryRoleId} onChange={(v) => set('primaryRoleId', v)} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <RoleSelect optional label="Second role" value={input.otherRoleIds[0] ?? ''} onChange={(v) => set('otherRoleIds', [v, input.otherRoleIds[1] ?? ''])} />
-          <RoleSelect optional label="Third role" value={input.otherRoleIds[1] ?? ''} onChange={(v) => set('otherRoleIds', [input.otherRoleIds[0] ?? '', v])} />
+          <RoleSelect optional label={t('AddMemberDialog.secondRole')} value={input.otherRoleIds[0] ?? ''} onChange={(v) => set('otherRoleIds', [v, input.otherRoleIds[1] ?? ''])} />
+          <RoleSelect optional label={t('AddMemberDialog.thirdRole')} value={input.otherRoleIds[1] ?? ''} onChange={(v) => set('otherRoleIds', [input.otherRoleIds[0] ?? '', v])} />
         </div>
-        <label className={labelClass}>Tier
+        <label className={labelClass}>{t('AddMemberDialog.tier')}
           <select value={input.tierId} onChange={(e) => set('tierId', e.target.value)} className={inputClass}>
-            {TIERS.map((t) => <option key={t.id} value={t.id}>{t.name} ({t.price})</option>)}
+            {TIERS.map((x) => <option key={x.id} value={x.id}>{tierLabel(x.id)} ({x.id === 'community' ? t('AddMemberDialog.free') : x.price})</option>)}
           </select>
         </label>
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Spaces</legend>
-          <label className="flex items-center gap-2 text-sm text-muted"><input type="checkbox" checked disabled className="size-4" />Lounge (everyone)</label>
+          <legend className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{t('AddMemberDialog.spaces')}</legend>
+          <label className="flex items-center gap-2 text-sm text-muted"><input type="checkbox" checked disabled className="size-4" />{t('AddMemberDialog.lounge')}</label>
           {joinable.map((s) => (
             <label key={s.id} className="flex items-center gap-2 text-sm">
               <input type="checkbox" className="size-4 accent-[var(--color-tungsten)]" checked={input.spaceIds.includes(s.id)}
@@ -124,12 +124,12 @@ function AddMemberDialog({ onClose }: { onClose: () => void }) {
               {s.name}
             </label>
           ))}
-          <p className="text-xs text-muted">Indie Film Lab isn't listed: Lab access only comes from an approved application.</p>
+          <p className="text-xs text-muted">{t('AddMemberDialog.noLab')}</p>
         </fieldset>
         <Errors errors={save.errors} />
         <div className="flex flex-wrap justify-end gap-3">
-          <Dialog.Close asChild><Button type="button" variant="ghost">Cancel</Button></Dialog.Close>
-          <Button type="submit" disabled={save.pending}>{save.pending ? 'Adding…' : 'Add member'}</Button>
+          <Dialog.Close asChild><Button type="button" variant="ghost">{t('common:cancel')}</Button></Dialog.Close>
+          <Button type="submit" disabled={save.pending}>{save.pending ? t('AddMemberDialog.adding') : t('AddMemberDialog.submit')}</Button>
         </div>
       </form>
     </AdminDialog>
@@ -138,6 +138,7 @@ function AddMemberDialog({ onClose }: { onClose: () => void }) {
 
 /** Members: everyone in the Collective, with their tier, and a way to add people. */
 export function MembersPanel() {
+  const { t } = useT('admin');
   const { viewer, account } = useViewer();
   const version = useSession((s) => s.storeVersion);
   const { data } = useQuery({ queryKey: ['members-all', account.id, version], queryFn: () => listAllMembers(viewer), placeholderData: keepPreviousData });
@@ -150,10 +151,10 @@ export function MembersPanel() {
     <section aria-labelledby="members-h" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 id="members-h" className="font-display text-3xl">Members</h2>
-          <p className="mt-1 max-w-2xl text-sm text-muted">Everyone, A to Z by first name. Add people yourself, or make someone a moderator: moderators can hide, pin and edit posts and comments, and change profile, event and Space pictures. They can't change members, modules or tiers.</p>
+          <h2 id="members-h" className="font-display text-3xl">{t('MembersPanel.title')}</h2>
+          <p className="mt-1 max-w-2xl text-sm text-muted">{t('MembersPanel.intro')}</p>
         </div>
-        <Button type="button" onClick={() => setAdding(true)}>Add a member</Button>
+        <Button type="button" onClick={() => setAdding(true)}>{t('MembersPanel.add')}</Button>
       </div>
       {moderate.errors.length > 0 && <p role="alert" className="text-sm text-danger">{moderate.errors[0]}</p>}
       {!data ? <Skeleton className="h-40" /> : (
@@ -166,20 +167,20 @@ export function MembersPanel() {
                   <Link to={`/members/${m.handle}`} className="font-medium hover:underline">{m.displayName}</Link>
                   <RoleLine roles={m.roles} size="sm" />
                 </div>
-                <div className="flex shrink-0 flex-col items-end gap-1.5">
+                <div className="flex max-w-[50%] shrink-0 flex-col items-end gap-1.5 text-end">
                   <div className="flex flex-wrap justify-end gap-1.5">
-                    {m.platformRole === 'super_admin' && <Pill tone="tungsten">Super Admin</Pill>}
-                    {m.platformRole === 'moderator' && <Pill tone="tungsten">Moderator</Pill>}
-                    <Pill>{tierFor(m.id).name}</Pill>
+                    {m.platformRole === 'super_admin' && <Pill tone="tungsten">{t('MembersPanel.superAdmin')}</Pill>}
+                    {m.platformRole === 'moderator' && <Pill tone="tungsten">{t('MembersPanel.moderator')}</Pill>}
+                    <Pill>{tierLabel(tierFor(m.id).id)}</Pill>
                   </div>
-                  {inviteOf(m.id) ? <InviteLine invite={inviteOf(m.id)!} name={m.displayName} /> : hasPendingInvite(viewer, m.id) && <span className="text-[11px] text-muted">Invite pending</span>}
-                  <button type="button" onClick={() => setTierFor({ id: m.id, name: m.displayName })} aria-label={`Set ${m.displayName}'s tier by hand`}
-                    className="text-xs font-medium text-tungsten underline-offset-2 hover:underline">Set tier</button>
+                  {inviteOf(m.id) ? <InviteLine invite={inviteOf(m.id)!} name={m.displayName} /> : hasPendingInvite(viewer, m.id) && <span className="text-[11px] text-muted">{t('MembersPanel.invitePending')}</span>}
+                  <button type="button" onClick={() => setTierFor({ id: m.id, name: m.displayName })} aria-label={t('MembersPanel.setTierLabel', { name: m.displayName })}
+                    className="text-xs font-medium text-tungsten underline-offset-2 hover:underline">{t('MembersPanel.setTier')}</button>
                   {m.platformRole !== 'super_admin' && (
                     <button type="button" disabled={moderate.pending} onClick={() => moderate.run({ id: m.id, on: m.platformRole !== 'moderator' })}
-                      aria-label={m.platformRole === 'moderator' ? `Remove ${m.displayName} as a moderator` : `Make ${m.displayName} a moderator`}
+                      aria-label={m.platformRole === 'moderator' ? t('MembersPanel.removeModLabel', { name: m.displayName }) : t('MembersPanel.makeModLabel', { name: m.displayName })}
                       className="text-xs font-medium text-tungsten underline-offset-2 hover:underline disabled:opacity-50">
-                      {m.platformRole === 'moderator' ? 'Remove moderator' : 'Make moderator'}
+                      {m.platformRole === 'moderator' ? t('MembersPanel.removeMod') : t('MembersPanel.makeMod')}
                     </button>
                   )}
                   {m.platformRole !== 'super_admin' && <MoveToTrash kind="member" id={m.id} label={m.displayName} />}
@@ -197,6 +198,7 @@ export function MembersPanel() {
 
 /** Set a member's tier by hand (comped, gifted, corrected), with an optional end date. Wins over Stripe until it ends. */
 function HandTierDialog({ memberId, name, onClose }: { memberId: string; name: string; onClose: () => void }) {
+  const { t } = useT('admin');
   const { viewer } = useViewer();
   const { data: summary } = useQuery({ queryKey: ['billing-summary', memberId, 'admin'], queryFn: () => getBillingSummary(viewer, memberId) });
   const [tier, setTier] = useState<string>('');
@@ -205,25 +207,25 @@ function HandTierDialog({ memberId, name, onClose }: { memberId: string; name: s
   const save = useAdminMutation(() => setMemberTier(viewer, memberId, (tier || summary?.tier || 'community') as Tier['id'], endsAt ? new Date(`${endsAt}T23:59:59`).toISOString() : null, note), onClose);
   const clear = useAdminMutation(() => clearMemberTier(viewer, memberId), onClose);
   return (
-    <AdminDialog title={`${name}'s tier`} description="A tier you set here wins over Stripe until its end date, then billing decides again. It never gives Lab access." onClose={onClose}>
+    <AdminDialog title={t('HandTierDialog.title', { name })} description={t('HandTierDialog.description')} onClose={onClose}>
       <form className="mt-6 flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); save.run(undefined); }}>
-        {summary && <p className="text-sm">Now: <strong>{tierName(summary.tier)}</strong> ({standing(summary)})</p>}
-        <label className={labelClass}>Tier
+        {summary && <p className="text-sm"><Trans t={t} i18nKey="HandTierDialog.now" values={{ tier: tierLabel(summary.tier), standing: standing(summary) }} components={{ strong: <strong /> }} /></p>}
+        <label className={labelClass}>{t('AddMemberDialog.tier')}
           <select className={inputClass} value={tier || summary?.tier || 'community'} onChange={(e) => setTier(e.target.value)}>
-            {TIERS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+            {TIERS.map((x) => <option key={x.id} value={x.id}>{tierLabel(x.id)}</option>)}
           </select>
         </label>
-        <label className={labelClass}>Ends (optional)
+        <label className={labelClass}>{t('HandTierDialog.ends')}
           <input className={inputClass} type="date" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} />
         </label>
-        <label className={labelClass}>Note (optional, only you see it)
-          <input className={inputClass} value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} placeholder="Workshop instructor, comped for a year" />
+        <label className={labelClass}>{t('HandTierDialog.note')}
+          <input className={inputClass} value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} placeholder={t('HandTierDialog.notePlaceholder')} />
         </label>
         <Errors errors={[...save.errors, ...clear.errors]} />
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" disabled={save.pending}>Save tier</Button>
-          {summary?.handTier && <Button type="button" variant="secondary" onClick={() => clear.run(undefined)} disabled={clear.pending}>Remove hand-set tier</Button>}
-          <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
+          <Button type="submit" disabled={save.pending}>{t('HandTierDialog.save')}</Button>
+          {summary?.handTier && <Button type="button" variant="secondary" onClick={() => clear.run(undefined)} disabled={clear.pending}>{t('HandTierDialog.clear')}</Button>}
+          <Button type="button" variant="ghost" onClick={onClose}>{t('common:cancel')}</Button>
         </div>
       </form>
     </AdminDialog>

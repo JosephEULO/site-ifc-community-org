@@ -25,6 +25,8 @@ export function registeredNames(): string[] {
 /** The settings and secrets for this request (the same object for every request on a Worker). */
 export function useEnv(env: Record<string, unknown>): void {
   current = env;
+  // Bindings that aren't strings (the Workers AI binding, AI) for the functions that use them (translate).
+  (globalThis as unknown as { __ifcEnv?: Record<string, unknown> }).__ifcEnv = env;
 }
 
 const deno = {

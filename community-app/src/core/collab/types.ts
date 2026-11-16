@@ -1,4 +1,5 @@
 /** Community features II (milestone 9): messages, the Lounge chat, teams, casting calls, jobs and films. */
+import { t } from '@/core/i18n';
 import type { Member } from '../types';
 
 export type MemberCard = Pick<Member, 'id' | 'handle' | 'displayName' | 'avatar'> & { isAi?: boolean; aiTagOff?: boolean; isDemo?: boolean };
@@ -162,7 +163,9 @@ export interface FilmEdit {
 export interface FilmFeedback { id: string; author: MemberCard; body: string; atSeconds: number | null; createdAt: string; hidden: boolean }
 
 export const AUDIENCE_LABELS: Record<FilmAudience, string> = {
-  members: 'All members', filmmakers: 'Filmmaker tier and up', team: 'Only me and the moderators',
+  get members() { return t('core:Labels.audience.members'); },
+  get filmmakers() { return t('core:Labels.audience.filmmakers'); },
+  get team() { return t('core:Labels.audience.team'); },
 };
 
 /** "1:05" or "1:02:03" from seconds, and back. */
@@ -197,6 +200,10 @@ export const INSIGHT_CATEGORIES = [
   { key: 'technical', label: 'Technical Issues' },
 ] as const;
 
+/** A fixed category's name in the member's language (INSIGHT_CATEGORIES keeps the English, which notes store). */
+export const insightCategoryLabel = (key: string): string =>
+  INSIGHT_CATEGORIES.some((c) => c.key === key) ? t(`core:Labels.insight.${key}`) : key;
+
 export interface InsightCategory { key: string; label: string; custom: boolean; rating: boolean; timecode: boolean }
 export interface InsightQuestion { id: string; categoryKey: string | null; text: string }
 /** One numbered set of categories and questions. Notes keep the set they answered. */
@@ -204,7 +211,11 @@ export interface InsightConfig { id: string; revision: number; categories: Insig
 export interface FilmVersion { id: string; label: string; videoUrl: string; runtimeSeconds: number | null; current: boolean; createdAt: string }
 
 export type Sentiment = 'positive' | 'concern' | 'mixed';
-export const SENTIMENT_LABELS: Record<Sentiment, string> = { positive: 'Works', concern: 'Concern', mixed: 'Mixed' };
+export const SENTIMENT_LABELS: Record<Sentiment, string> = {
+  get positive() { return t('core:Labels.sentiment.positive'); },
+  get concern() { return t('core:Labels.sentiment.concern'); },
+  get mixed() { return t('core:Labels.sentiment.mixed'); },
+};
 
 export interface InsightNote {
   id: string; versionId: string; configId: string;
@@ -242,3 +253,8 @@ export interface NoteInput { id?: string; categoryKey: string; sentiment: Sentim
 
 export const FILM_STAGES = ['Assembly', 'Rough cut', 'Fine cut', 'Picture lock', 'Sound mix', 'Final'] as const;
 export const FILM_FORMATS = ['Short', 'Feature', 'Series episode', 'Pilot', 'Documentary', 'Music video', 'Web series', 'Other'] as const;
+/** "Rough cut" becomes "roughCut": a stage's or format's key in core.json. */
+const wordKey = (s: string) => s.split(' ').map((w, i) => (i ? w[0]!.toUpperCase() + w.slice(1) : w.toLowerCase())).join('');
+/** The saved stage or format (English, from the lists above) in the member's language; anything else as it was written. */
+export const filmStageLabel = (stage: string): string => ((FILM_STAGES as readonly string[]).includes(stage) ? t(`core:Labels.stage.${wordKey(stage)}`) : stage);
+export const filmFormatLabel = (format: string): string => ((FILM_FORMATS as readonly string[]).includes(format) ? t(`core:Labels.format.${wordKey(format)}`) : format);

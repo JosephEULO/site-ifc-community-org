@@ -4,6 +4,7 @@
  * (supabase/migrations/20261112100700_accounts.sql); keep the two in step.
  */
 import { z } from 'zod';
+import { t } from '@/core/i18n';
 import type { RoleSelection } from '../types';
 
 // Sign-in ----------------------------------------------------------------------------------------------
@@ -24,18 +25,21 @@ export const MIN_PASSWORD_LENGTH = 10;
 
 export function passwordProblems(password: string): string[] {
   const problems: string[] = [];
-  if (password.length < MIN_PASSWORD_LENGTH) problems.push(`Use at least ${MIN_PASSWORD_LENGTH} characters.`);
-  if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) problems.push('Use both letters and numbers.');
+  if (password.length < MIN_PASSWORD_LENGTH) problems.push(t('core:Account.passwordLength', { n: MIN_PASSWORD_LENGTH }));
+  if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) problems.push(t('core:Account.passwordMix'));
   return problems;
 }
 
-const email = z.string().trim().toLowerCase().email('Enter a valid email address.').max(254, 'That email address is too long.');
+/** Zod messages worded when a check fails, so they follow the language on screen. */
+const say = (key: string) => ({ error: () => t(`core:Account.${key}`) });
+
+const email = z.string().trim().toLowerCase().email(say('emailInvalid')).max(254, say('emailLong'));
 
 export const signUpSchema = z.object({
   email,
   password: z.string().superRefine((v, ctx) => passwordProblems(v).forEach((message) => ctx.addIssue({ code: 'custom', message }))),
-  firstName: z.string().trim().min(1, 'Add your first name.').max(40, 'Keep your first name under 40 characters.'),
-  lastName: z.string().trim().max(40, 'Keep your last name under 40 characters.'),
+  firstName: z.string().trim().min(1, say('firstName')).max(40, say('firstNameLong')),
+  lastName: z.string().trim().max(40, say('lastNameLong')),
 });
 export type SignUpInput = z.input<typeof signUpSchema>;
 
@@ -105,7 +109,7 @@ export function enabledOAuthProviders(raw: string | undefined = import.meta.env.
   return OAUTH_PROVIDERS.map((p) => p.id).filter((id) => wanted.includes(id));
 }
 
-export const oauthComingSoon = (label: string) => `Signing in with ${label} is coming soon. Use your email for now.`;
+export const oauthComingSoon = (label: string) => t('core:Account.oauthSoon', { provider: label });
 
 /** Where Supabase sends people back to after a reset email: the "Set a new password" page. */
 export const RESET_PASSWORD_PATH = '/reset-password';

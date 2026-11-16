@@ -14,6 +14,7 @@ import clsx from 'clsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { arrangeCards, CARD_PAGES, columnOf, getCardLayout, moveCard, saveCardLayout, type CardColumns, type CardPageId } from '@/core/cardLayout';
 import { useViewer } from '@/core/auth/useViewer';
+import { useT } from '@/core/i18n';
 
 export interface ArrangeableCard { label: string; node: React.ReactNode }
 
@@ -27,6 +28,7 @@ interface Props<C extends string> {
 
 export function CardArranger<C extends string>({ page, cards, columnLabels, children }: Props<C>) {
   const { viewer, account } = useViewer();
+  const { t } = useT('cardLayout');
   const qc = useQueryClient();
   const defaults = CARD_PAGES[page] as CardColumns;
   const key = ['card-layout', page, account.id];
@@ -71,7 +73,7 @@ export function CardArranger<C extends string>({ page, cards, columnLabels, chil
   const persist = async (next: CardColumns | null) => {
     qc.setQueryData(key, next);
     const r = await saveCardLayout(viewer, page, next);
-    setError(r.ok ? null : r.errors[0] ?? 'Your layout couldn’t be saved.');
+    setError(r.ok ? null : r.errors[0] ?? t('CardArranger.saveFailed'));
     if (!r.ok) void qc.invalidateQueries({ queryKey: key });
   };
   const move = (id: string, toColumn: string, toIndex: number) => void persist(moveCard(layout, id, toColumn, toIndex));
@@ -80,14 +82,14 @@ export function CardArranger<C extends string>({ page, cards, columnLabels, chil
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
-  const labelOf = (id: string | number) => cards[String(id)]?.label ?? 'card';
+  const labelOf = (id: string | number) => cards[String(id)]?.label ?? t('CardArranger.card');
   const colLabelOf = (id: string) => columnLabels[(columnOf(layout, id) ?? id) as C] ?? '';
-  const placeOf = (id: string) => { const c = columnOf(layout, id); return c ? `${layout[c]!.indexOf(id) + 1} of ${layout[c]!.length} in ${columnLabels[c as C]}` : ''; };
+  const placeOf = (id: string) => { const c = columnOf(layout, id); return c ? t('CardArranger.placeIn', { n: layout[c]!.indexOf(id) + 1, total: layout[c]!.length, column: columnLabels[c as C] }) : ''; };
   const announcements: Announcements = {
-    onDragStart: ({ active }) => `Picked up ${labelOf(active.id)}. Use the arrow keys to move it, Space to drop it, Escape to cancel.`,
-    onDragOver: ({ active, over }) => (over ? `${labelOf(active.id)} is now ${placeOf(String(active.id))}.` : undefined),
-    onDragEnd: ({ active }) => `Dropped ${labelOf(active.id)}, ${placeOf(String(active.id))}. Saved.`,
-    onDragCancel: ({ active }) => `Moving ${labelOf(active.id)} was cancelled.`,
+    onDragStart: ({ active }) => t('CardArranger.pickedUp', { card: labelOf(active.id) }),
+    onDragOver: ({ active, over }) => (over ? t('CardArranger.isNow', { card: labelOf(active.id), place: placeOf(String(active.id)) }) : undefined),
+    onDragEnd: ({ active }) => t('CardArranger.dropped', { card: labelOf(active.id), place: placeOf(String(active.id)) }),
+    onDragCancel: ({ active }) => t('CardArranger.cancelled', { card: labelOf(active.id) }),
   };
   const containerOf = (id: string) => (id in layout ? id : columnOf(layout, id));
 
@@ -118,7 +120,7 @@ export function CardArranger<C extends string>({ page, cards, columnLabels, chil
           key={id}
           id={id}
           label={labelOf(id)}
-          place={`${i + 1} of ${layout[col]!.length}`}
+          place={t('CardArranger.place', { n: i + 1, total: layout[col]!.length })}
           onUp={i > 0 ? () => move(id, col, i - 1) : undefined}
           onDown={i < layout[col]!.length - 1 ? () => move(id, col, i + 1) : undefined}
           otherColumns={columnNames.filter((c) => c !== col).map((c) => ({ label: columnLabels[c], go: () => move(id, c, layout[c]!.length) }))}
@@ -128,16 +130,16 @@ export function CardArranger<C extends string>({ page, cards, columnLabels, chil
   ) : layout[col]!.map((id) => <div key={id} className="contents">{cards[id]?.node}</div>)])) as Record<C, React.ReactNode>;
 
   const toolbar = !viewer.member ? null : arranging ? (
-    <div role="region" aria-label="Arrange cards" className="flex w-full flex-wrap items-center gap-2 rounded-xl border border-tungsten/50 bg-surface px-4 py-3 text-sm">
-      <span className="mr-auto text-text/90">Drag cards by their handle, or use Move. Your layout is saved to your account.</span>
+    <div role="region" aria-label={t('CardArranger.arrange')} className="flex w-full flex-wrap items-center gap-2 rounded-xl border border-tungsten/50 bg-surface px-4 py-3 text-sm">
+      <span className="me-auto min-w-0 break-words text-text/90">{t('CardArranger.help')}</span>
       {error && <span role="alert" className="w-full text-danger">{error}</span>}
-      <button type="button" className="rounded-md border border-line px-3 py-1.5 hover:border-tungsten" onClick={() => void persist(null)}>Reset layout</button>
-      <button type="button" className="rounded-md bg-tungsten px-3 py-1.5 font-semibold text-ink" onClick={() => setArranging(false)}>Done</button>
+      <button type="button" className="rounded-md border border-line px-3 py-1.5 hover:border-tungsten" onClick={() => void persist(null)}>{t('CardArranger.reset')}</button>
+      <button type="button" className="rounded-md bg-tungsten px-3 py-1.5 font-semibold text-ink" onClick={() => setArranging(false)}>{t('common:done')}</button>
     </div>
   ) : (
     // A small pill like the Admin button beside it (Joey, 2026-11-15).
     <button type="button" className="label-caps inline-flex items-center gap-1.5 border border-line bg-surface px-3 py-2 text-text transition hover:border-tungsten motion-reduce:transition-none" onClick={() => setArranging(true)}>
-      <GripIcon className="size-4 text-tungsten" />Arrange cards
+      <GripIcon className="size-4 text-tungsten" />{t('CardArranger.arrange')}
     </button>
   );
 
@@ -145,7 +147,7 @@ export function CardArranger<C extends string>({ page, cards, columnLabels, chil
   if (!arranging) return <>{page_}</>;
   return (
     <DndContext sensors={sensors} collisionDetection={collisionDetection} onDragStart={onDragStart} onDragOver={onDragOver} onDragEnd={onDragEnd}
-      onDragCancel={() => { setActiveId(null); setDraft(null); }} accessibility={{ announcements, screenReaderInstructions: { draggable: 'To move this card, press Space, then the arrow keys, then Space again to drop it.' } }}>
+      onDragCancel={() => { setActiveId(null); setDraft(null); }} accessibility={{ announcements, screenReaderInstructions: { draggable: t('CardArranger.instructions') } }}>
       {page_}
       <DragOverlay>{activeId ? <div className="rounded-xl border-2 border-tungsten bg-surface px-4 py-3 text-sm font-medium shadow-xl">{labelOf(activeId)} <span className="text-muted">· {colLabelOf(activeId)}</span></div> : null}</DragOverlay>
     </DndContext>
@@ -154,11 +156,12 @@ export function CardArranger<C extends string>({ page, cards, columnLabels, chil
 
 function Column({ id, label, ids, children }: { id: string; label: string; ids: string[]; children: React.ReactNode }) {
   const { setNodeRef, isOver } = useDroppable({ id });
+  const { t } = useT('cardLayout');
   return (
     <SortableContext id={id} items={ids} strategy={verticalListSortingStrategy}>
-      <div ref={setNodeRef} role="list" aria-label={`${label} cards`} className={clsx('flex min-h-24 flex-col gap-5 rounded-xl', isOver && 'outline outline-2 outline-dashed outline-tungsten/60')}>
+      <div ref={setNodeRef} role="list" aria-label={t('Column.cards', { column: label })} className={clsx('flex min-h-24 flex-col gap-5 rounded-xl', isOver && 'outline outline-2 outline-dashed outline-tungsten/60')}>
         {children}
-        {ids.length === 0 && <p className="grid min-h-24 place-items-center rounded-xl border border-dashed border-line text-sm text-muted">Drop a card here</p>}
+        {ids.length === 0 && <p className="grid min-h-24 place-items-center rounded-xl border border-dashed border-line text-sm text-muted">{t('Column.dropHere')}</p>}
       </div>
     </SortableContext>
   );
@@ -168,19 +171,20 @@ function SortableCard({ id, label, place, onUp, onDown, otherColumns, children }
   id: string; label: string; place: string; onUp?: () => void; onDown?: () => void; otherColumns: { label: string; go: () => void }[]; children: React.ReactNode;
 }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id });
+  const { t } = useT('cardLayout');
   const small = 'rounded-md px-2 py-1 text-xs text-text/90 hover:bg-surface-2 disabled:opacity-40';
   return (
     <div ref={setNodeRef} role="listitem" style={{ transform: CSS.Transform.toString(transform), transition }}
       className={clsx('rounded-xl outline outline-2 outline-dashed outline-tungsten/40', isDragging && 'opacity-40')}>
       <div className="flex flex-wrap items-center gap-1 rounded-t-xl bg-surface-2/80 px-2 py-1.5">
-        <button ref={setActivatorNodeRef} type="button" {...attributes} {...listeners} aria-label={`Move ${label}, ${place}`}
+        <button ref={setActivatorNodeRef} type="button" {...attributes} {...listeners} aria-label={t('SortableCard.handle', { card: label, place })}
           className="cursor-grab touch-none rounded-md p-1.5 text-tungsten hover:bg-surface active:cursor-grabbing">
           <GripIcon className="size-4" />
         </button>
         <span className="mr-auto text-sm font-medium">{label}</span>
-        <button type="button" className={small} disabled={!onUp} onClick={onUp} aria-label={`Move ${label} up`}>Up</button>
-        <button type="button" className={small} disabled={!onDown} onClick={onDown} aria-label={`Move ${label} down`}>Down</button>
-        {otherColumns.map((c) => <button key={c.label} type="button" className={small} onClick={c.go} aria-label={`Move ${label} to ${c.label}`}>To {c.label.toLowerCase()}</button>)}
+        <button type="button" className={small} disabled={!onUp} onClick={onUp} aria-label={t('SortableCard.moveUpLabel', { card: label })}>{t('SortableCard.up')}</button>
+        <button type="button" className={small} disabled={!onDown} onClick={onDown} aria-label={t('SortableCard.moveDownLabel', { card: label })}>{t('SortableCard.down')}</button>
+        {otherColumns.map((c) => <button key={c.label} type="button" className={small} onClick={c.go} aria-label={t('SortableCard.moveToLabel', { card: label, column: c.label })}>{t('SortableCard.moveTo', { column: c.label.toLowerCase() })}</button>)}
       </div>
       {/* Inert while arranging, so a press moves the card instead of opening a link inside it. */}
       <div inert className="select-none">{children}</div>

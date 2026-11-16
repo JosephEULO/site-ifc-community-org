@@ -1,0 +1,59 @@
+{
+  "failed": "That didn’t work. Try again.",
+  "ConnectButton": {
+    "connected": "Connected",
+    "pendingTitle": "Waiting for them to answer. Press to withdraw your request.",
+    "pendingLabel": "Pending: withdraw your request to {{name}}",
+    "pending": "Pending",
+    "acceptLabel": "Accept {{name}}’s connection request",
+    "accept": "Accept",
+    "connectLabel": "Connect with {{name}}",
+    "sending": "Sending…",
+    "connect": "Connect"
+  },
+  "MessageConnection": {
+    "title": "You’re connected",
+    "label": "Connected. Message {{name}}",
+    "message": "Message"
+  },
+  "Views": {
+    "connections": "My connections",
+    "received": "Requests received",
+    "sent": "Sent"
+  },
+  "Empty": {
+    "connections": {
+      "title": "No connections yet",
+      "body": "Press Connect on a member’s card or profile. Once they accept, they show up here."
+    },
+    "received": {
+      "title": "No requests waiting",
+      "body": "When someone asks to connect with you, you can accept or decline here."
+    },
+    "sent": {
+      "title": "Nothing sent",
+      "body": "Requests you send wait here until the other person answers."
+    }
+  },
+  "ConnectionsPage": {
+    "signIn": "Sign in to see your connections",
+    "signInButton": "Sign in",
+    "signInBody": "Connect with the filmmakers, actors and crew you meet here.",
+    "eyebrow": "Your network",
+    "title": "Connections",
+    "sample": "Sample connections",
+    "intro": "The people you’ve connected with across the Collective. <a>Find members</a> to connect with more.",
+    "browse": "Browse members"
+  },
+  "Row": {
+    "connected": "Connected {{ago}}",
+    "asked": "Asked {{ago}}",
+    "sent": "Sent {{ago}}",
+    "acceptLabel": "Accept {{name}}’s request",
+    "declineLabel": "Decline {{name}}’s request",
+    "decline": "Decline",
+    "withdrawLabel": "Withdraw your request to {{name}}",
+    "withdraw": "Withdraw",
+    "removeLabel": "Remove {{name}} from your connections"
+  }
+}

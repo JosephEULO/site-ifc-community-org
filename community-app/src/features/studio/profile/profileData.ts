@@ -42,7 +42,8 @@ export function skillsOf(member: Member) {
 /** Where the owner or staff edit the skills: the editor's Skills section. */
 export const skillsEditLink = (editTo: string | undefined) => (editTo ? `${editTo}#skills-h` : undefined);
 
-export interface MemberProject { project: ProjectPreview; role: string }
+/** `owner` is true for the member's own projects (shown as "Owner" in the language on screen); `role` is their seat on the team. */
+export interface MemberProject { project: ProjectPreview; role: string; owner?: boolean }
 
 /** Projects and challenges the member owns or is on the team of (only while Projects is switched on). */
 export function useMemberProjects(member: Member | undefined) {
@@ -55,7 +56,7 @@ export function useMemberProjects(member: Member | undefined) {
       const all = await getProjects();
       const withTeams = await Promise.all(all.map(async (project) => ({ project, detail: await getProjectDetail(viewer, project.id) })));
       return withTeams.flatMap(({ project, detail }) => {
-        if (project.ownerId === member!.id) return [{ project, role: 'Owner' }];
+        if (project.ownerId === member!.id) return [{ project, role: '', owner: true }];
         const seat = detail.team.find((t) => t.member.id === member!.id);
         return seat ? [{ project, role: seat.role }] : [];
       });

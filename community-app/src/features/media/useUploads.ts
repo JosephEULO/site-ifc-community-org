@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { IMAGE_LIMITS, optimizeImage } from './imageOptimizer';
 import { uploadAdapterFor } from '@/core/api';
+import { t } from '@/core/i18n';
 import { kindOf, LIMITS, mockUploadSettings, UploadError, validateFile, type MediaBucket, type UploadAdapter } from './uploadAdapter';
 
 export type AttachmentStatus = 'uploading' | 'done' | 'error';
@@ -66,7 +67,7 @@ export function useUploads({ adapter: given, allowVideo = false }: { adapter?: U
       .then((uploaded) => patch(att.id, { status: 'done', progress: 1, url: uploaded.url, path: uploaded.path, bucket: uploaded.bucket, streamUid: uploaded.streamUid }))
       .catch((err: unknown) => {
         if (controller.signal.aborted) return;
-        patch(att.id, { status: 'error', error: err instanceof UploadError ? err.message : 'The upload failed.' });
+        patch(att.id, { status: 'error', error: err instanceof UploadError ? err.message : t('media:useUploads.failed') });
       })
       .finally(() => controllers.current.delete(att.id));
   }, [adapter]);
@@ -82,10 +83,10 @@ export function useUploads({ adapter: given, allowVideo = false }: { adapter?: U
       const all = [...current, ...accepted];
       const images = all.filter((a) => a.kind === 'image').length;
       const videos = all.filter((a) => a.kind === 'video').length;
-      if (kind === 'image' && videos > 0) { errors.push('A post can have up to 4 images or one video, not both.'); continue; }
-      if (kind === 'video' && (images > 0 || videos >= LIMITS.maxVideosPerPost)) { errors.push('A post can have one video, or up to 4 images.'); continue; }
-      if (kind === 'image' && images >= LIMITS.maxImagesPerPost) { errors.push('You can attach up to 4 images per post.'); continue; }
-      if (kind === 'captions' && (videos === 0 || all.some((a) => a.kind === 'captions'))) { errors.push('Add a video first, then one .vtt captions file.'); continue; }
+      if (kind === 'image' && videos > 0) { errors.push(t('media:useUploads.notBoth', { count: LIMITS.maxImagesPerPost })); continue; }
+      if (kind === 'video' && (images > 0 || videos >= LIMITS.maxVideosPerPost)) { errors.push(t('media:useUploads.oneVideo', { count: LIMITS.maxImagesPerPost })); continue; }
+      if (kind === 'image' && images >= LIMITS.maxImagesPerPost) { errors.push(t('media:useUploads.maxImages', { count: LIMITS.maxImagesPerPost })); continue; }
+      if (kind === 'captions' && (videos === 0 || all.some((a) => a.kind === 'captions'))) { errors.push(t('media:useUploads.captionsAfterVideo')); continue; }
       accepted.push({ id: `att-${++seq}`, file, kind, status: 'uploading', progress: 0, previewUrl: URL.createObjectURL(file), alt: '', simulateFailure: simulateFailure && accepted.length === 0 });
     }
     if (accepted.length) {

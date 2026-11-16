@@ -16,6 +16,8 @@ import { Pill, PhotoImg, photoOr, toneFor, useStudioPhoto, whenLabel } from '../
 import { poolPhoto, type StudioPhotoId } from '../photos';
 import { LineIcon } from './icons';
 import { RegisterButton } from './RegisterButton';
+import { kindText } from '../terms';
+import { useT } from '@/core/i18n';
 
 /** The event date tile (Joey, 2026-11-15), a little larger in the Events list. */
 export function RedDateChip({ iso, className, eventId }: { iso: string; className?: string; eventId?: string }) {
@@ -59,17 +61,18 @@ export function EventStaffMenu({ event, onEdit }: { event: CommunityEvent; onEdi
   const space = event.spaceId ? getSpaceById(event.spaceId) : undefined;
   const canManage = canManageEvent(viewer, event, space);
   const canPictures = canEditEventPictures(viewer, event, space);
+  const { t } = useT('studioEvents');
   if (!canManage && !canPictures) return null;
   return (
     <Dropdown.Root>
-      <Dropdown.Trigger className="grid size-8 place-items-center rounded-md text-text hover:bg-surface-2 hover:text-tungsten" aria-label={`Staff actions for ${event.title}`}>
+      <Dropdown.Trigger className="grid size-8 place-items-center rounded-md text-text hover:bg-surface-2 hover:text-tungsten" aria-label={t('Row.staff', { title: event.title })}>
         <Icon name="more" className="size-5" />
       </Dropdown.Trigger>
       <Dropdown.Portal>
         <Dropdown.Content align="end" sideOffset={6} className="z-50 w-60 rounded-lg border border-line bg-surface-2 p-1.5 shadow-2xl shadow-black/60">
-          {canManage && <Dropdown.Item onSelect={onEdit} className="cursor-pointer rounded-md px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface data-[highlighted]:text-tungsten">Edit event</Dropdown.Item>}
+          {canManage && <Dropdown.Item onSelect={onEdit} className="cursor-pointer rounded-md px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface data-[highlighted]:text-tungsten">{t('Row.edit')}</Dropdown.Item>}
           <Dropdown.Item asChild>
-            <Link to={`/events/${event.id}`} className="block rounded-md px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface data-[highlighted]:text-tungsten">Pictures, sign-ups and admin</Link>
+            <Link to={`/events/${event.id}`} className="block rounded-md px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface data-[highlighted]:text-tungsten">{t('Row.admin')}</Link>
           </Dropdown.Item>
         </Dropdown.Content>
       </Dropdown.Portal>
@@ -78,6 +81,8 @@ export function EventStaffMenu({ event, onEdit }: { event: CommunityEvent; onEdi
 }
 
 export function EventRow({ event: e, onEdit, past = false }: { event: CommunityEvent; onEdit: () => void; past?: boolean }) {
+  const photo = useEventPhoto(e);
+  const { t } = useT('studioEvents');
   return (
     // The photo with its date tile on the left and the details beside it; on phones the photo runs across the top, the
     // tile still on its left side, and the details sit under it. The tile never shrinks or gets cut off.
@@ -92,12 +97,12 @@ export function EventRow({ event: e, onEdit, past = false }: { event: CommunityE
           <span className="inline-flex items-center gap-1.5"><LineIcon name="pin" />{e.location}</span>
           <span className="inline-flex items-center gap-1.5"><LineIcon name="clock" />{whenLabel(e.startsAt)}</span>
         </p>
-        {e.status === 'cancelled' && <p className="mt-1 text-sm font-semibold text-danger">Cancelled</p>}
-        {e.status === 'postponed' && <p className="mt-1 text-sm font-semibold text-tungsten">Postponed</p>}
+        {e.status === 'cancelled' && <p className="mt-1 text-sm font-semibold text-danger">{t('Row.cancelled')}</p>}
+        {e.status === 'postponed' && <p className="mt-1 text-sm font-semibold text-tungsten">{t('Row.postponed')}</p>}
       </div>
       <div className="flex flex-row flex-wrap items-center gap-3 sm:flex-col sm:items-end">
         <div className="flex items-center gap-2">
-          <Pill tone={toneFor(e.kind)}>{e.kind}</Pill>
+          <Pill tone={toneFor(e.kind)}>{kindText(e.kind)}</Pill>
           <EventStaffMenu event={e} onEdit={onEdit} />
         </div>
         {!past && <RegisterButton event={e} />}

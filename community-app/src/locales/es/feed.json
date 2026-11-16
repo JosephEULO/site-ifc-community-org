@@ -1,0 +1,145 @@
+{
+  "eventKinds": {
+    "Workshop": "Taller",
+    "Screening": "Proyección",
+    "Meetup": "Encuentro",
+    "Rough Cuts": "Rough Cuts",
+    "Panel": "Mesa redonda",
+    "Challenge": "Reto"
+  },
+  "Welcome": {
+    "bannerLabel": "Página de inicio",
+    "tagline": "Luces. Cámara. Comunidad.",
+    "welcomeBack": "Hola de nuevo, <em>{{name}}.</em>",
+    "homeFor": "Un hogar para <em>narradores independientes.</em>",
+    "memberIntro": "Mira lo que está creando la comunidad, comparte tu último trabajo y encuentra a tu próximo colaborador.",
+    "visitorIntro": "Conecta con actores, artistas y cineastas. Comparte tu trabajo, aprende en comunidad y encuentra tu lugar.",
+    "joinFree": "Únete al Collective, gratis",
+    "meet": "Conoce a la comunidad"
+  },
+  "CalmWelcome": {
+    "memberIntro": "Esto es lo que está compartiendo la comunidad.",
+    "visitorIntro": "Conecta con actores, artistas y cineastas, comparte tu trabajo y encuentra tu lugar."
+  },
+  "HomeAdmin": {
+    "context": "la página de inicio",
+    "ownerLabel": "la página de inicio",
+    "labCard": "Tarjeta de Indie Film Lab",
+    "changeCardPicture": "Cambiar imagen de la tarjeta",
+    "labCardOwner": "la tarjeta de Indie Film Lab en la página de inicio"
+  },
+  "UpcomingEvents": {
+    "title": "Próximamente",
+    "all": "Todos los eventos"
+  },
+  "YourSpaces": {
+    "title": "Tus Espacios",
+    "browse": "Explorar",
+    "none": "Todavía no te has unido a ningún Espacio."
+  },
+  "LabTeaser": {
+    "body": "Talleres, retos y proyecciones de <em>Rough Cuts</em>.",
+    "enter": "Entra al Lab"
+  },
+  "HomePage": {
+    "feed": "Muro de la comunidad",
+    "publicOnly": "Mostrando publicaciones públicas",
+    "highlights": "Destacados"
+  },
+  "Reactions": {
+    "applause": "Aplausos",
+    "insight": "Revelador",
+    "heart": "Me encanta"
+  },
+  "VisibilityTag": {
+    "public": "Público",
+    "members": "Miembros",
+    "spaceOnly": "Solo {{space}}",
+    "aSpaceOnly": "Solo el Espacio"
+  },
+  "PostCard": {
+    "crashed": "No se pudo mostrar esta publicación.",
+    "failed": "Algo salió mal.",
+    "authorsPost": "la publicación de {{name}}",
+    "primaryRole": "Rol principal:",
+    "inSpace": "En <a>{{space}}</a>",
+    "demoPost": "Publicación de demostración",
+    "postOptions": "Opciones de la publicación de {{name}}",
+    "pinned": "Fijada",
+    "question": "Pregunta",
+    "hidden": "Oculta para los miembros. Solo los moderadores y el superadministrador pueden verla.",
+    "videoRemovedMod": "Video retirado de la vista de los miembros. Usa el menú de la publicación para restaurarlo o eliminarlo.",
+    "videoRemoved": "Este video se retiró.",
+    "joinToReact": "Únete para reaccionar",
+    "answers_one": "{{count}} respuesta",
+    "answers_other": "{{count}} respuestas",
+    "comments_one": "{{count}} comentario",
+    "comments_other": "{{count}} comentarios",
+    "noComments": "Todavía no hay comentarios. Empieza la conversación.",
+    "writeComment": "Escribe un comentario",
+    "commentPlaceholder": "Deja un comentario respetuoso y útil…",
+    "joinToComment": "<a>Únete al Collective</a> para comentar y reaccionar."
+  },
+  "PostMenu": {
+    "edit": "Editar publicación",
+    "unpin": "Desfijar",
+    "pin": "Fijar arriba",
+    "restore": "Restaurar publicación",
+    "hide": "Ocultar publicación",
+    "replaceVideo": "Reemplazar video",
+    "removeVideo": "Retirar video",
+    "restoreVideo": "Restaurar video",
+    "deleteVideo": "Eliminar video",
+    "untag": "Quitar mi etiqueta",
+    "trash": "Mover a la papelera",
+    "report": "Denunciar publicación"
+  },
+  "CommentMenu": {
+    "options": "Opciones del comentario de {{name}}",
+    "optionsUnknown": "Opciones del comentario de este miembro",
+    "edit": "Editar comentario",
+    "restore": "Restaurar comentario",
+    "hide": "Ocultar comentario",
+    "authorsComment": "el comentario de {{name}}",
+    "thisMembersComment": "el comentario de este miembro",
+    "thisMember": "este miembro",
+    "report": "Denunciar comentario",
+    "hidden": "Oculto para los miembros."
+  },
+  "MockVideoNotice": {
+    "title": "Video de muestra",
+    "body": "Esta publicación de demostración tiene una imagen fija de relleno, no un clip real. Los videos que compartas en el editor se reproducen aquí."
+  },
+  "PostMediaView": {
+    "english": "Inglés",
+    "play": "Reproducir video: {{title}}",
+    "captions": "Subtítulos",
+    "projectUpdate": "Novedades del proyecto"
+  },
+  "PostPage": {
+    "unavailableTitle": "Esta publicación no está disponible",
+    "backHome": "Volver al inicio",
+    "unavailableBody": "Puede que se haya ocultado o eliminado, o que esté en un Espacio del que no formas parte.",
+    "heading": "Publicación de {{name}}"
+  },
+  "OlderPosts": {
+    "show": "Ver publicaciones anteriores",
+    "failed": "No se pudieron cargar las publicaciones anteriores. Inténtalo de nuevo."
+  },
+  "ReplaceVideoDialog": {
+    "notVideo": "{{name}}: elige un video MP4, MOV o WebM.",
+    "title": "Reemplazar video",
+    "description": "El nuevo video sustituye al de la publicación de {{name}}. El cambio queda en el registro de auditoría.",
+    "chooseFirst": "Primero elige un video.",
+    "newVideo": "Video nuevo",
+    "notConnected": "Aún sin conectar: Cloudflare Stream",
+    "preview": "Vista previa del nuevo video",
+    "alt": "Describe el video (texto alternativo)",
+    "replacing": "Reemplazando…"
+  },
+  "DeleteVideoDialog": {
+    "title": "¿Eliminar este video para siempre?",
+    "description": "El video de la publicación de {{name}} se elimina y no se puede recuperar. El texto de la publicación se queda. Para retirarlo solo por ahora, usa Retirar video.",
+    "deleting": "Eliminando…"
+  }
+}

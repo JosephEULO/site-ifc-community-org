@@ -2,7 +2,10 @@
  * Membership tiers (Joey, 2026-11-11). Each tier includes everything in the tiers below it.
  * Indie Film Lab is separate from every tier: Lab access always needs Joseph's approval.
  * Prototype only: tiers are shown, not charged. Stripe and hand-assigned tiers arrive in Phase 2.
+ * Names, prices and what each tier opens are worded in the member's language when read (core.json, Tiers).
  */
+import { fmtMoney, t } from '@/core/i18n';
+
 export interface Tier {
   id: 'community' | 'storyteller' | 'talent' | 'filmmaker' | 'studio';
   name: string;
@@ -10,13 +13,21 @@ export interface Tier {
   unlocks: string[];
 }
 
-export const TIERS: Tier[] = [
-  { id: 'community', name: 'Community Member', price: 'Free forever', unlocks: ['Profile', 'Lounge', 'Open groups', 'Events', 'Member directory'] },
-  { id: 'storyteller', name: 'Emerging Storyteller', price: '$9.99/mo', unlocks: ['Member resources', 'Workshop discounts', 'Monthly challenges'] },
-  { id: 'talent', name: 'Talent', price: '$19.99/mo', unlocks: ['An Actors & Crew listing', 'Applying to casting calls'] },
-  { id: 'filmmaker', name: 'Filmmaker', price: '$29.99/mo', unlocks: ['Posting casting calls and projects', 'Searching Actors & Crew', 'Rough Cuts submissions'] },
-  { id: 'studio', name: 'Studio', price: '$49.99/mo', unlocks: ['Team seats', 'Featured listings'] },
+/** Monthly price in dollars (null: free), and the keys of what each tier opens (core.json, Tiers.<id>.unlocks). */
+const TIER_DATA: { id: Tier['id']; dollars: number | null; unlocks: string[] }[] = [
+  { id: 'community', dollars: null, unlocks: ['profile', 'lounge', 'openGroups', 'events', 'directory'] },
+  { id: 'storyteller', dollars: 9.99, unlocks: ['resources', 'workshopDiscounts', 'challenges'] },
+  { id: 'talent', dollars: 19.99, unlocks: ['listing', 'castingApply'] },
+  { id: 'filmmaker', dollars: 29.99, unlocks: ['castingPost', 'search', 'roughCuts'] },
+  { id: 'studio', dollars: 49.99, unlocks: ['teamSeats', 'featured'] },
 ];
+
+export const TIERS: Tier[] = TIER_DATA.map(({ id, dollars, unlocks }) => ({
+  id,
+  get name() { return t(`core:Tiers.${id}.name`); },
+  get price() { return dollars === null ? t('core:Tiers.free') : t('core:Tiers.perMonth', { amount: fmtMoney(dollars) }); },
+  get unlocks() { return unlocks.map((k) => t(`core:Tiers.${id}.unlocks.${k}`)); },
+}));
 
 /** Demo tiers for the test accounts; everyone else is a free Community Member. */
 const DEMO_TIERS: Record<string, Tier['id']> = {

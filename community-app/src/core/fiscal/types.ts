@@ -1,4 +1,5 @@
 /** Fiscal Sponsorship (Joey, 2026-11-16: built switched off until the Collective's nonprofit status is approved). */
+import { fmtMoney, t } from '@/core/i18n';
 import type { MemberCard } from '../collab/types';
 
 export type FiscalStatus = 'submitted' | 'approved' | 'declined' | 'withdrawn';
@@ -68,24 +69,25 @@ export interface FiscalAccess {
 export function fiscalApplicationProblems(a: NewFiscalApplication): string[] {
   const out: string[] = [];
   const title = a.projectTitle.trim();
-  if (title.length < 3 || title.length > 120) out.push('Give the project a title of 3 to 120 characters.');
+  if (title.length < 3 || title.length > 120) out.push(t('core:Fiscal.title'));
   const logline = a.logline.trim();
-  if (logline.length < 10 || logline.length > 300) out.push('Write a logline of 10 to 300 characters.');
-  if (a.description.trim().length > 4000) out.push('Keep the description to 4,000 characters.');
-  if (!Number.isInteger(a.budgetUsd) || a.budgetUsd < 1 || a.budgetUsd > 10_000_000) out.push('Enter the budget in whole dollars, up to $10,000,000.');
-  if (a.timeline.trim().length > 500) out.push('Keep the timeline to 500 characters.');
-  if (!a.copyrightConfirmed || !a.charitableUseConfirmed || !a.feeTermsAccepted) out.push('Please confirm all three statements.');
+  if (logline.length < 10 || logline.length > 300) out.push(t('core:Fiscal.logline'));
+  if (a.description.trim().length > 4000) out.push(t('core:Fiscal.description'));
+  if (!Number.isInteger(a.budgetUsd) || a.budgetUsd < 1 || a.budgetUsd > 10_000_000) out.push(t('core:Fiscal.budget'));
+  if (a.timeline.trim().length > 500) out.push(t('core:Fiscal.timeline'));
+  if (!a.copyrightConfirmed || !a.charitableUseConfirmed || !a.feeTermsAccepted) out.push(t('core:Fiscal.confirm'));
   return out;
 }
 
 export function fiscalProjectProblems(p: FiscalProjectEdit): string[] {
   const out: string[] = [];
-  if (p.title.trim().length < 3 || p.title.trim().length > 120) out.push('Give the project a title of 3 to 120 characters.');
-  if (p.logline.trim().length < 10 || p.logline.trim().length > 300) out.push('Write a logline of 10 to 300 characters.');
-  if (p.description.trim().length > 4000) out.push('Keep the description to 4,000 characters.');
-  if (p.goalUsd !== null && (!Number.isInteger(p.goalUsd) || p.goalUsd < 1 || p.goalUsd > 10_000_000)) out.push('Enter the goal in whole dollars, up to $10,000,000.');
+  if (p.title.trim().length < 3 || p.title.trim().length > 120) out.push(t('core:Fiscal.title'));
+  if (p.logline.trim().length < 10 || p.logline.trim().length > 300) out.push(t('core:Fiscal.logline'));
+  if (p.description.trim().length > 4000) out.push(t('core:Fiscal.description'));
+  if (p.goalUsd !== null && (!Number.isInteger(p.goalUsd) || p.goalUsd < 1 || p.goalUsd > 10_000_000)) out.push(t('core:Fiscal.goal'));
   return out;
 }
 
 export const fiscalSlug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70) || 'project';
-export const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
+/** Whole dollars: "$12,000" in English, the language's own form elsewhere. */
+export const usd = (n: number) => fmtMoney(n, 'USD', { minimumFractionDigits: 0, maximumFractionDigits: 2 });

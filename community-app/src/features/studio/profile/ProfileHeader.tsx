@@ -17,6 +17,7 @@ import { MessageButton } from '@/features/collab/MessageButton';
 import { HeroBanner } from '@/features/hero/HeroBanner';
 import { outlineButton, PhotoImg, photoOr, Pill, StudioPhotoEdit, useStudioPhoto } from '../kit';
 import { MemberPhoto, MiniIcon } from '../discover/bits';
+import { useT } from '@/core/i18n';
 
 /** The member's own cover (a banner picture or slides) when they have one. */
 export function hasOwnCover(member: Member) {
@@ -39,15 +40,16 @@ function Cover({ member, superAdmin }: { member: Member; superAdmin: boolean }) 
  * header's rounded, clipped card can't cut it off (Joey, 2026-11-15: "fix this").
  */
 function MoreMenu({ items }: { items: { key: string; label: string; to?: string; onSelect?: () => void }[] }) {
+  const { t } = useT('studioProfile');
   if (!items.length) return null;
-  const item = 'block w-full cursor-pointer rounded-md px-3 py-2 text-left text-sm text-text outline-none data-[highlighted]:bg-surface-2 data-[highlighted]:text-tungsten';
+  const item = 'block w-full cursor-pointer rounded-md px-3 py-2 text-start text-sm text-text outline-none data-[highlighted]:bg-surface-2 data-[highlighted]:text-tungsten';
   return (
     <Dropdown.Root modal={false}>
       <Dropdown.Trigger className="grid size-11 place-items-center rounded-full border border-line bg-ink/60 text-text transition hover:border-tungsten hover:text-tungsten data-[state=open]:border-tungsten data-[state=open]:text-tungsten">
-        <Icon name="more" className="size-5" /><span className="sr-only">More actions</span>
+        <Icon name="more" className="size-5" /><span className="sr-only">{t('Header.more')}</span>
       </Dropdown.Trigger>
       <Dropdown.Portal>
-        <Dropdown.Content align="end" sideOffset={8} collisionPadding={12} aria-label="More actions" className="z-[60] min-w-52 rounded-lg border border-line bg-surface p-1 shadow-2xl shadow-black/60">
+        <Dropdown.Content align="end" sideOffset={8} collisionPadding={12} aria-label={t('Header.more')} className="z-[60] min-w-52 rounded-lg border border-line bg-surface p-1 shadow-2xl shadow-black/60">
           {items.map((i) => i.to
             ? <Dropdown.Item key={i.key} asChild><Link to={i.to} className={item}>{i.label}</Link></Dropdown.Item>
             : <Dropdown.Item key={i.key} className={item} onSelect={() => i.onSelect?.()}>{i.label}</Dropdown.Item>)}
@@ -61,13 +63,14 @@ export function ProfileHeader({ member, isOwner, canEditProfile, canAdmin, super
   member: Member; isOwner: boolean; canEditProfile: boolean; canAdmin: boolean; superAdmin: boolean; onAdmin: () => void; cardOnly?: boolean;
 }) {
   const ranked = rankedRoleLabels(member.roles);
+  const { t } = useT('studioProfile');
   const category = profileCategory(member.roles);
   const primaryPill = category?.label ?? ranked[0]?.label;
   const showPhoto = member.showAvatar !== false;
   const editTo = isOwner ? '/me/edit' : `/members/${member.handle}/edit`;
   const menu = [
-    ...(!isOwner && canEditProfile ? [{ key: 'edit', label: 'Edit profile', to: editTo }] : []),
-    ...(canAdmin ? [{ key: 'admin', label: 'Admin: banner and picture', onSelect: onAdmin }] : []),
+    ...(!isOwner && canEditProfile ? [{ key: 'edit', label: t('Header.edit'), to: editTo }] : []),
+    ...(canAdmin ? [{ key: 'admin', label: t('Header.admin'), onSelect: onAdmin }] : []),
   ];
   const defaultCover = !hasOwnCover(member);
 
@@ -79,12 +82,12 @@ export function ProfileHeader({ member, isOwner, canEditProfile, canAdmin, super
 
       {/* Words sit over the cover; clicks pass through to the cover's slide controls except on links and buttons. */}
       <div className="pointer-events-none flex flex-col gap-5 p-5 sm:p-7 [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
-        <nav aria-label="Breadcrumb">
-          <ol className="flex items-center gap-2 text-sm text-text/85">
+        <nav aria-label={t('Header.breadcrumb')}>
+          <ol className="flex flex-wrap items-center gap-2 text-sm text-text/85">
             <li>
               {isModuleOn('members')
-                ? <Link to="/members" className="inline-flex items-center gap-1 hover:text-tungsten"><MiniIcon name="chevronLeft" className="size-3.5" />Members</Link>
-                : <span className="inline-flex items-center gap-1"><MiniIcon name="chevronLeft" className="size-3.5" />Members</span>}
+                ? <Link to="/members" className="inline-flex items-center gap-1 hover:text-tungsten"><MiniIcon name="chevronLeft" className="size-3.5 rtl:rotate-180" />{t('Header.members')}</Link>
+                : <span className="inline-flex items-center gap-1"><MiniIcon name="chevronLeft" className="size-3.5 rtl:rotate-180" />{t('Header.members')}</span>}
             </li>
             <li aria-hidden>/</li>
             <li aria-current="page" className="font-medium text-text">{member.displayName}</li>
@@ -99,19 +102,19 @@ export function ProfileHeader({ member, isOwner, canEditProfile, canAdmin, super
             <h1 className="font-display text-4xl leading-tight sm:text-5xl">{member.displayName}{showsAiTag(member) && <AiBadge className="text-xs" />}</h1>
             <div className="flex flex-wrap items-center gap-2">
               {primaryPill && <Pill tone="gold" className="px-3.5 py-1 text-sm">{primaryPill}</Pill>}
-              {member.platformRole === 'moderator' && <Pill tone="neutral">Moderator</Pill>}
+              {member.platformRole === 'moderator' && <Pill tone="neutral">{t('Header.moderator')}</Pill>}
               <AmbassadorBadge memberId={member.id} />
             </div>
-            {ranked.length > 0 && <p className="text-lg text-text"><span className="sr-only">Roles: </span>{ranked.map((r) => r.label).join(' • ')}</p>}
+            {ranked.length > 0 && <p className="text-lg text-text"><span className="sr-only">{t('Header.roles')}</span>{ranked.map((r) => r.label).join(' • ')}</p>}
             <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-text/85">
               {cardOnly && <span>@{member.handle}</span>}
               {member.location && <span className="inline-flex items-center gap-1.5"><MiniIcon name="pin" />{member.location}</span>}
-              {member.joinedYear > 0 && <span className="inline-flex items-center gap-1.5"><Icon name="users" className="size-4" />Member since {member.joinedYear}</span>}
+              {member.joinedYear > 0 && <span className="inline-flex items-center gap-1.5"><Icon name="users" className="size-4" />{t('Header.since', { year: member.joinedYear })}</span>}
             </div>
           </div>
           {!cardOnly && (
             <div className="flex flex-wrap items-center gap-3">
-              {isOwner && <Link to="/me/edit" className={outlineButton}>Edit profile</Link>}
+              {isOwner && <Link to="/me/edit" className={outlineButton}>{t('Header.edit')}</Link>}
               {/* The usual Message button, dressed in the mockup's gold. */}
               {!isOwner && <ConnectButton member={member} className={clsx(outlineButton, 'px-5 py-2.5')} fallback={null} showConnected />}
               {!isOwner && (
@@ -124,7 +127,7 @@ export function ProfileHeader({ member, isOwner, canEditProfile, canAdmin, super
           )}
         </div>
       </div>
-      {defaultCover && <StudioPhotoEdit id="profile-cover" label="Default profile cover" className={clsx('absolute right-3 top-3')} />}
+      {defaultCover && <StudioPhotoEdit id="profile-cover" label={t('Header.coverPhoto')} className={clsx('absolute end-3 top-3')} />}
     </header>
   );
 }

@@ -16,9 +16,10 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { backgroundVideoSrc, DEFAULT_SLIDE_SHADE, heroVideoLink, isSafeHeroLink, normalizeHero } from '@/core/hero';
 import type { HeroSettings, HeroSlide, HeroSlider, MockStill } from '@/core/types';
+import { useT } from '@/core/i18n';
 import { Icon, ShadeOverlay, StillLayer, UploadedPicture } from '@/design-system';
 import { usePrefersReducedMotion } from './useReducedMotion';
-import { SR_FAILURE_WORDS, useSliderRevolution } from './sliderRevolution';
+import { useSliderRevolution } from './sliderRevolution';
 
 const PREVIEW = typeof __PREVIEW_BUILD__ !== 'undefined' && __PREVIEW_BUILD__;
 const TRANSITION_MS = 700;
@@ -41,6 +42,7 @@ export interface HeroBannerProps {
 }
 
 export function HeroBanner({ banner, shade, hero: stored, className, decorative = false, label, compact, showAdminNotes, children }: HeroBannerProps) {
+  const { t } = useT('hero');
   const hero = normalizeHero(stored);
   const { slides, settings } = hero;
   const srKey = settings.mode === 'slider_revolution' && settings.sliderRevolutionKey ? settings.sliderRevolutionKey : null;
@@ -51,15 +53,15 @@ export function HeroBanner({ banner, shade, hero: stored, className, decorative 
   const slidesId = useId();
 
   const note = sr.state.status === 'failed' && showAdminNotes ? (
-    <p role="status" className="absolute bottom-3 right-3 z-20 max-w-[16rem] bg-black/70 px-2 py-1 text-[11px] leading-snug text-white">
-      The Slider Revolution module couldn’t load here ({SR_FAILURE_WORDS[sr.state.why]}). Showing the built-in banner instead.
+    <p role="status" className="absolute bottom-3 end-3 z-20 max-w-[16rem] break-words bg-black/70 px-2 py-1 text-[11px] leading-snug text-white">
+      {t('HeroBanner.srFailed', { why: t(`HeroBanner.srWhy.${sr.state.why}`) })}
     </p>
   ) : null;
 
   // Slider Revolution module, while it loads or once it has.
   if (srShowing) {
     return (
-      <div ref={root} data-theme="dark" role="region" aria-label={`${label} banner`} aria-busy={sr.state.status === 'loading' || undefined}
+      <div ref={root} data-theme="dark" role="region" aria-label={t('HeroBanner.region', { label })} aria-busy={sr.state.status === 'loading' || undefined}
         className={clsx('relative overflow-hidden bg-ink text-text', className)}>
         <div key="sr" ref={sr.box} data-slider-revolution-box className="absolute inset-0" />
         {null}
@@ -90,7 +92,7 @@ export function HeroBanner({ banner, shade, hero: stored, className, decorative 
   const videosMayPlay = !reduced && !userPaused && !PREVIEW;
   const watchLink = activeVideo && !videosMayPlay ? (
     <a href={activeVideo.href} target="_blank" rel="noopener noreferrer nofollow" className={clsx('label-caps px-2 py-1 text-[10px] hover:text-tungsten', count === 1 && 'absolute left-3 top-3 z-20 bg-black/55 text-white')}>
-      Watch on {activeVideo.site}<span className="sr-only"> (opens in a new tab)</span>
+      {t('HeroBanner.watchOn', { site: activeVideo.site })}<span className="sr-only"> {t('HeroBanner.newTab')}</span>
     </a>
   ) : null;
 
@@ -100,7 +102,7 @@ export function HeroBanner({ banner, shade, hero: stored, className, decorative 
       data-theme="dark"
       role="region"
       aria-roledescription="carousel"
-      aria-label={`${label} banner`}
+      aria-label={t('HeroBanner.region', { label })}
       className={clsx('relative overflow-hidden text-text', className)}
       onMouseEnter={() => slider.setHovered(true)}
       onMouseLeave={() => slider.setHovered(false)}
@@ -122,7 +124,7 @@ export function HeroBanner({ banner, shade, hero: stored, className, decorative 
               key={slide.id}
               role="group"
               aria-roledescription="slide"
-              aria-label={`${i + 1} of ${count}`}
+              aria-label={t('HeroBanner.slideOf', { n: i + 1, total: count })}
               aria-hidden={!isActive || undefined}
               inert={!isActive || undefined}
               data-active={isActive || undefined}
@@ -150,13 +152,13 @@ export function HeroBanner({ banner, shade, hero: stored, className, decorative 
 
       {count > 1 ? (
         <div data-hero-controls className="absolute left-3 top-3 z-20 flex items-center gap-1 bg-black/55 p-1 text-white backdrop-blur-sm">
-          <ControlButton label="Previous slide" onClick={slider.prev} controls={slidesId}><Icon name="chevron" className="size-4 rotate-90" /></ControlButton>
+          <ControlButton label={t('HeroBanner.previous')} onClick={slider.prev} controls={slidesId}><Icon name="chevron" className="size-4 rotate-90" /></ControlButton>
           <div className="flex items-center gap-0.5 px-1">
             {slides.map((s, i) => (
               <button
                 key={s.id}
                 type="button"
-                aria-label={`Show slide ${i + 1} of ${count}`}
+                aria-label={t('HeroBanner.showSlide', { n: i + 1, total: count })}
                 aria-current={i === current ? 'true' : undefined}
                 aria-controls={slidesId}
                 onClick={() => slider.go(i, i >= current ? 1 : -1)}
@@ -166,9 +168,9 @@ export function HeroBanner({ banner, shade, hero: stored, className, decorative 
               </button>
             ))}
           </div>
-          <ControlButton label="Next slide" onClick={slider.next} controls={slidesId}><Icon name="chevron" className="size-4 -rotate-90" /></ControlButton>
+          <ControlButton label={t('HeroBanner.next')} onClick={slider.next} controls={slidesId}><Icon name="chevron" className="size-4 -rotate-90" /></ControlButton>
           {canPlay && (
-            <ControlButton label={userPaused ? 'Play slides' : 'Pause slides'} onClick={() => slider.setUserPaused((p) => !p)} pressed={userPaused}>
+            <ControlButton label={userPaused ? t('HeroBanner.play') : t('HeroBanner.pause')} onClick={() => slider.setUserPaused((p) => !p)} pressed={userPaused}>
               {userPaused ? <Icon name="play" className="size-3.5" /> : <PauseGlyph />}
             </ControlButton>
           )}
@@ -279,12 +281,13 @@ function SlideWords({ slide, compact }: { slide: HeroSlide; compact?: boolean })
 }
 
 function SlideButton({ button, compact }: { button: { label: string; href: string }; compact?: boolean }) {
+  const { t } = useT('hero');
   if (!isSafeHeroLink(button.href)) return null;
   const cls = clsx('label-caps inline-flex items-center gap-1 bg-tungsten text-ink hover:brightness-110', compact ? 'px-2 py-1 text-[10px]' : 'mt-1 px-3 py-2');
   if (button.href.startsWith('/')) return <Link to={button.href} className={cls}>{button.label}<Icon name="arrow" className="size-3.5" /></Link>;
   return (
     <a href={button.href} target="_blank" rel="noopener noreferrer nofollow" className={cls}>
-      {button.label}<Icon name="arrow" className="size-3.5" /><span className="sr-only"> (opens in a new tab)</span>
+      {button.label}<Icon name="arrow" className="size-3.5" /><span className="sr-only"> {t('HeroBanner.newTab')}</span>
     </a>
   );
 }

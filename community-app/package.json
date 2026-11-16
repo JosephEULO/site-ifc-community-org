@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:db": "vitest run --config vitest.db.config.ts",
-    "db:gen-reference": "jiti scripts/gen-reference-data.ts"
+    "db:gen-reference": "jiti scripts/gen-reference-data.ts",
+    "check:i18n": "node scripts/check-i18n.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "6.3.1",
@@ -34,16 +35,19 @@
     "agora-rtc-sdk-ng": "4.24.9",
     "clsx": "^2.1.1",
     "hls.js": "1.7.4",
+    "i18next": "25.5.2",
     "motion": "^14.12.0",
     "posthog-js": "1.447.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-i18next": "15.7.3",
     "react-router": "^7.18.5",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "1.3.0",
+    "@babel/parser": "7.28.4",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",

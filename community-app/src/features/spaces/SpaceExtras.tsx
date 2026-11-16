@@ -6,6 +6,7 @@ import { cancelSpaceInvite, cleanTopics, getSpaceDirectory, inviteToSpace, listS
 import type { Space } from '@/core/types';
 import { Avatar, Button, Card } from '@/design-system';
 import { Errors, inputClass, labelClass } from '@/features/admin/AdminDialog';
+import { Trans, useT } from '@/core/i18n';
 
 /** Opening one of your Spaces clears its new-post dot on the Spaces page (Joey's mockup 07). */
 export function useMarkSpaceRead(space: Space | undefined) {
@@ -26,6 +27,7 @@ export function useMarkSpaceRead(space: Space | undefined) {
  */
 export function InviteMemberCard({ space }: { space: Space }) {
   const { viewer, account } = useViewer();
+  const { t } = useT('spaces');
   const queryClient = useQueryClient();
   const searchId = useId();
   const noteId = useId();
@@ -44,16 +46,14 @@ export function InviteMemberCard({ space }: { space: Space }) {
   return (
     <Card className="flex flex-col gap-4 p-5 sm:p-6">
       <div>
-        <h2 className="font-display text-3xl">Invite a member</h2>
+        <h2 className="font-display text-3xl">{t('InviteMemberCard.title')}</h2>
         <p className="mt-1 text-sm text-muted">
-          {space.visibility === 'private'
-            ? 'This Space is private, so a personal invite is the way in. They get a notification and can accept or decline from My Invites.'
-            : 'They get a notification and can accept or decline from My Invites on the Spaces page.'}
+          {space.visibility === 'private' ? t('InviteMemberCard.introPrivate') : t('InviteMemberCard.intro')}
         </p>
       </div>
       <form className="flex flex-col gap-3" onSubmit={async (e) => {
         e.preventDefault();
-        if (!picked) return setErrors(['Choose a member to invite.']);
+        if (!picked) return setErrors([t('InviteMemberCard.chooseMember')]);
         setBusy(true);
         const result = await inviteToSpace(viewer, space.id, picked.id, note);
         setBusy(false);
@@ -65,21 +65,21 @@ export function InviteMemberCard({ space }: { space: Space }) {
       }}>
         {picked ? (
           <div className="flex items-center justify-between gap-3 border border-tungsten/60 bg-surface-2 px-3 py-2.5 text-sm">
-            <span>Inviting <strong>{picked.displayName}</strong></span>
-            <button type="button" className="label-caps text-tungsten hover:underline" onClick={() => setPicked(null)}>Change</button>
+            <span className="min-w-0 break-words"><Trans t={t} i18nKey="InviteMemberCard.inviting" values={{ name: picked.displayName }} components={{ b: <strong /> }} /></span>
+            <button type="button" className="label-caps text-tungsten hover:underline" onClick={() => setPicked(null)}>{t('InviteMemberCard.change')}</button>
           </div>
         ) : (
           <label htmlFor={searchId} className={labelClass}>
-            Member
-            <input id={searchId} type="search" value={query} onChange={(e) => { setQuery(e.target.value); setSent(null); }} placeholder="Search by name" className={inputClass} autoComplete="off" />
+            {t('InviteMemberCard.member')}
+            <input id={searchId} type="search" value={query} onChange={(e) => { setQuery(e.target.value); setSent(null); }} placeholder={t('InviteMemberCard.searchPlaceholder')} className={inputClass} autoComplete="off" />
           </label>
         )}
         {!picked && q.length >= 2 && (
-          <ul aria-label="Matching members" className="flex flex-col border border-line">
-            {choices.length === 0 && <li className="px-3 py-2.5 text-sm text-muted">No one matches that name.</li>}
+          <ul aria-label={t('InviteMemberCard.matching')} className="flex flex-col border border-line">
+            {choices.length === 0 && <li className="px-3 py-2.5 text-sm text-muted">{t('InviteMemberCard.noMatch')}</li>}
             {choices.map((m) => (
               <li key={m.id}>
-                <button type="button" onClick={() => setPicked({ id: m.id, displayName: m.displayName })} className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-surface-2">
+                <button type="button" onClick={() => setPicked({ id: m.id, displayName: m.displayName })} className="flex w-full items-center gap-3 px-3 py-2 text-start text-sm hover:bg-surface-2">
                   <Avatar member={m} size="sm" className="size-7" />
                   {m.displayName}
                 </button>
@@ -88,28 +88,28 @@ export function InviteMemberCard({ space }: { space: Space }) {
           </ul>
         )}
         <label htmlFor={noteId} className={labelClass}>
-          A note (optional)
-          <input id={noteId} value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} placeholder="Come shoot with us" className={inputClass} />
+          {t('InviteMemberCard.note')}
+          <input id={noteId} value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} placeholder={t('InviteMemberCard.notePlaceholder')} className={inputClass} />
         </label>
         <Errors errors={errors} />
-        {sent && <p role="status" className="text-sm text-tungsten">Invite sent to {sent}.</p>}
-        <Button type="submit" disabled={busy || !picked} className="self-start px-5 py-3">{busy ? 'Sending…' : 'Send invite'}</Button>
+        {sent && <p role="status" className="text-sm text-tungsten">{t('InviteMemberCard.sent', { name: sent })}</p>}
+        <Button type="submit" disabled={busy || !picked} className="self-start px-5 py-3">{busy ? t('InviteMemberCard.sending') : t('InviteMemberCard.send')}</Button>
       </form>
       {waiting.length > 0 && (
-        <section aria-label="Invites waiting for an answer" className="flex flex-col gap-2 border-t border-line pt-4">
-          <h3 className="label-caps text-tungsten">Waiting for an answer</h3>
+        <section aria-label={t('InviteMemberCard.waitingLabel')} className="flex flex-col gap-2 border-t border-line pt-4">
+          <h3 className="label-caps text-tungsten">{t('InviteMemberCard.waiting')}</h3>
           <ul className="flex flex-col gap-2">
             {waiting.map((w) => (
               <li key={w.id} className="flex items-center justify-between gap-3 text-sm">
                 <span className="flex items-center gap-2">
                   {w.invitee && <Avatar member={w.invitee} size="sm" className="size-7" />}
-                  {w.invitee?.displayName ?? 'A member'}
+                  {w.invitee?.displayName ?? t('InviteMemberCard.aMember')}
                 </span>
-                <Button type="button" variant="ghost" className="px-3 py-1.5" aria-label={`Cancel the invite to ${w.invitee?.displayName ?? 'this member'}`} onClick={async () => {
+                <Button type="button" variant="ghost" className="px-3 py-1.5" aria-label={w.invitee ? t('InviteMemberCard.cancelLabel', { name: w.invitee.displayName }) : t('InviteMemberCard.cancelLabelUnknown')} onClick={async () => {
                   const r = await cancelSpaceInvite(viewer, w.id);
                   if (!r.ok) return setErrors(r.errors);
                   refresh();
-                }}>Cancel</Button>
+                }}>{t('common:cancel')}</Button>
               </li>
             ))}
           </ul>
@@ -122,6 +122,7 @@ export function InviteMemberCard({ space }: { space: Space }) {
 /** A Space's topics, shown on its About tab; the Space's moderators and staff can change them (up to 5). */
 export function SpaceTopics({ space, canEdit }: { space: Space; canEdit: boolean }) {
   const { viewer, account } = useViewer();
+  const { t } = useT('spaces');
   const queryClient = useQueryClient();
   const fieldId = useId();
   const { data: dir } = useQuery({ queryKey: ['space-directory', account.id], queryFn: () => getSpaceDirectory(viewer) });
@@ -133,30 +134,30 @@ export function SpaceTopics({ space, canEdit }: { space: Space; canEdit: boolean
 
   return (
     <div>
-      <p className="label-caps text-tungsten">Topics</p>
+      <p className="label-caps text-tungsten">{t('SpaceTopics.title')}</p>
       {editing ? (
         <form className="mt-2 flex flex-col gap-2" onSubmit={async (e) => {
           e.preventDefault();
           const words = cleanTopics(text.split(','));
-          if (words.length > TOPIC_LIMIT) return setErrors(['A Space can have up to 5 topics.']);
+          if (words.length > TOPIC_LIMIT) return setErrors([t('SpaceTopics.tooMany', { count: TOPIC_LIMIT })]);
           const r = await saveSpaceTopics(viewer, space.id, words);
           if (!r.ok) return setErrors(r.errors);
           setErrors([]); setEditing(false);
           await queryClient.invalidateQueries({ queryKey: ['space-directory'] });
         }}>
-          <label htmlFor={fieldId} className="text-xs text-muted">Up to 5, separated by commas</label>
-          <input id={fieldId} value={text} onChange={(e) => setText(e.target.value)} className={inputClass} placeholder="Camera, Lighting, Gear" />
+          <label htmlFor={fieldId} className="text-xs text-muted">{t('SpaceTopics.hint', { count: TOPIC_LIMIT })}</label>
+          <input id={fieldId} value={text} onChange={(e) => setText(e.target.value)} className={inputClass} placeholder={t('SpaceTopics.placeholder')} />
           <Errors errors={errors} />
-          <div className="flex gap-2">
-            <Button type="submit" className="px-4 py-2">Save topics</Button>
-            <Button type="button" variant="ghost" className="px-4 py-2" onClick={() => { setEditing(false); setErrors([]); }}>Cancel</Button>
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" className="px-4 py-2">{t('SpaceTopics.save')}</Button>
+            <Button type="button" variant="ghost" className="px-4 py-2" onClick={() => { setEditing(false); setErrors([]); }}>{t('common:cancel')}</Button>
           </div>
         </form>
       ) : (
         <div className="mt-1 flex flex-wrap items-center gap-2">
-          {topics.map((t) => <span key={t} className="border border-line px-2 py-0.5 text-xs text-text/85">{t}</span>)}
-          {topics.length === 0 && <span className="text-muted">No topics yet.</span>}
-          {canEdit && <button type="button" onClick={() => { setText(topics.join(', ')); setEditing(true); }} className="label-caps text-tungsten hover:underline">{topics.length ? 'Edit topics' : 'Add topics'}</button>}
+          {topics.map((topic) => <span key={topic} className="border border-line px-2 py-0.5 text-xs text-text/85">{topic}</span>)}
+          {topics.length === 0 && <span className="text-muted">{t('SpaceTopics.none')}</span>}
+          {canEdit && <button type="button" onClick={() => { setText(topics.join(', ')); setEditing(true); }} className="label-caps text-tungsten hover:underline">{topics.length ? t('SpaceTopics.edit') : t('SpaceTopics.add')}</button>}
         </div>
       )}
     </div>

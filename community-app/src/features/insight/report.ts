@@ -11,9 +11,11 @@
  * - Frequency is not correctness: a point only one viewer raised is still listed.
  */
 import { formatTimecode, type InsightCategory, type InsightNote, type MemberCard, type Sentiment } from '@/core/collab';
+import { t } from '@/core/i18n';
 
 export type CellKind = Sentiment | 'split' | 'none';
-export const CELL_LABEL: Record<CellKind, string> = { positive: 'Works', concern: 'Concern', mixed: 'Mixed', split: 'Split', none: 'No note' };
+/** A cell's word on screen ("Works", "Split", ...), in the member's language. Call it while rendering. */
+export const cellLabel = (k: CellKind): string => t(`insight:Cell.${k}`);
 export const CELL_ICON: Record<CellKind, string> = { positive: '✓', concern: '!', mixed: '~', split: '±', none: '·' };
 
 /** One viewer's notes in one category, summed up. */
@@ -113,7 +115,7 @@ export function summarize(notes: InsightNote[], categories: InsightCategory[], o
 
 /** "3 of 5", with the share in whole percent when there is a denominator. */
 export function share(n: number, of: number): string {
-  return of ? `${n} of ${of} (${Math.round((n / of) * 100)}%)` : `${n} of 0`;
+  return of ? t('insight:share', { n, of, pct: Math.round((n / of) * 100) }) : t('insight:shareNone', { n });
 }
 
 // The heatmap ------------------------------------------------------------------------------------------------------------
@@ -167,15 +169,16 @@ export function hotSpots(bins: Bin[], min = 2, limit = 3): Bin[] {
   return out.sort((a, b) => b.viewers - a.viewers || b.concernViewers - a.concernViewers || a.start - b.start).slice(0, limit);
 }
 
-export const rangeLabel = (b: { start: number; end: number }) => `${formatTimecode(b.start)} to ${formatTimecode(b.end)}`;
+export const rangeLabel = (b: { start: number; end: number }) => t('insight:range', { from: formatTimecode(b.start), to: formatTimecode(b.end) });
 
 /** A bin in words, so the colour is never the only signal. */
 export function describeBin(b: Bin, label: (key: string) => string): string {
-  if (!b.notes.length) return `${rangeLabel(b)}: no notes`;
-  const people = `${b.viewers} ${b.viewers === 1 ? 'viewer' : 'viewers'}`;
-  const notesWord = `${b.notes.length} ${b.notes.length === 1 ? 'note' : 'notes'}`;
-  const feel = (['concern', 'positive', 'mixed'] as Sentiment[]).filter((s) => b.counts[s]).map((s) => `${b.counts[s]} ${CELL_LABEL[s].toLowerCase()}`).join(', ');
-  return `${rangeLabel(b)}: ${notesWord} from ${people} (${feel}); ${b.categories.map(label).join(', ')}`;
+  if (!b.notes.length) return t('insight:Bin.empty', { range: rangeLabel(b) });
+  const feel = (['concern', 'positive', 'mixed'] as Sentiment[]).filter((s) => b.counts[s]).map((s) => t('insight:Bin.feel', { count: b.counts[s], label: cellLabel(s).toLowerCase() })).join(', ');
+  return t('insight:Bin.described', {
+    range: rangeLabel(b), notes: t('insight:Count.notes', { count: b.notes.length }), people: t('insight:Count.viewers', { count: b.viewers }),
+    feel, categories: b.categories.map(label).join(', '),
+  });
 }
 
 // The detailed list -------------------------------------------------------------------------------------------------------

@@ -7,6 +7,7 @@
  * - Button links go to a page inside the app ("/events") or to an https address.
  * - Slider Revolution Anywhere: Super Admins only; only the key is kept, never pasted HTML.
  */
+import { t } from '@/core/i18n';
 import { embedFromUrl, type EmbedInfo } from '../richtext/embeds';
 import type { HeroSettings, HeroSlide, HeroSlider, MockStill } from '../types';
 
@@ -72,11 +73,11 @@ export function heroVideoLink(raw: string): EmbedInfo | null {
 }
 
 function checkPicture(p: MockStill, problems: string[]) {
-  if (!HEX.test(p.from) || !HEX.test(p.to)) problems.push('That picture can’t be used.');
-  if (typeof p.alt !== 'string' || p.alt.length > HERO_LIMITS.alt) problems.push(`Keep the picture description under ${HERO_LIMITS.alt} characters.`);
-  if (p.src !== undefined && !PICTURE_SRC.test(p.src)) problems.push('That picture can’t be used.');
+  if (!HEX.test(p.from) || !HEX.test(p.to)) problems.push(t('core:Hero.picture'));
+  if (typeof p.alt !== 'string' || p.alt.length > HERO_LIMITS.alt) problems.push(t('core:Hero.alt', { max: HERO_LIMITS.alt }));
+  if (p.src !== undefined && !PICTURE_SRC.test(p.src)) problems.push(t('core:Hero.picture'));
   const inRange = (n: number | undefined, lo: number, hi: number) => n === undefined || (Number.isFinite(n) && n >= lo && n <= hi);
-  if (!inRange(p.focusX, 0, 100) || !inRange(p.focusY, 0, 100) || !inRange(p.zoom, 1, 3)) problems.push('That position can’t be used.');
+  if (!inRange(p.focusX, 0, 100) || !inRange(p.focusY, 0, 100) || !inRange(p.zoom, 1, 3)) problems.push(t('core:Hero.position'));
 }
 
 /**
@@ -90,33 +91,33 @@ export function validateSlideInput(input: HeroSlideInput, { canUploadVideo }: { 
   const text = (input.text ?? '').trim();
   const label = (input.buttonLabel ?? '').trim();
   const href = (input.buttonHref ?? '').trim();
-  if (headline.length > HERO_LIMITS.headline) problems.push(`Keep the headline to ${HERO_LIMITS.headline} characters.`);
-  if (text.length > HERO_LIMITS.text) problems.push(`Keep the text to ${HERO_LIMITS.text} characters.`);
-  if (label.length > HERO_LIMITS.buttonLabel) problems.push(`Keep the button label to ${HERO_LIMITS.buttonLabel} characters.`);
+  if (headline.length > HERO_LIMITS.headline) problems.push(t('core:Hero.headline', { max: HERO_LIMITS.headline }));
+  if (text.length > HERO_LIMITS.text) problems.push(t('core:Hero.text', { max: HERO_LIMITS.text }));
+  if (label.length > HERO_LIMITS.buttonLabel) problems.push(t('core:Hero.buttonLabel', { max: HERO_LIMITS.buttonLabel }));
   if (Boolean(label) !== Boolean(href)) problems.push('A button needs both a label and a link.');
-  if (href && !isSafeHeroLink(href)) problems.push('Button links go to a page here (like /events) or to an https:// address.');
+  if (href && !isSafeHeroLink(href)) problems.push(t('core:Hero.buttonLink'));
   const shade = input.shade ?? DEFAULT_SLIDE_SHADE;
-  if (!Number.isFinite(shade) || shade < 0 || shade > MAX_SLIDE_SHADE) problems.push(`The gradient goes from 0 to ${MAX_SLIDE_SHADE}%.`);
+  if (!Number.isFinite(shade) || shade < 0 || shade > MAX_SLIDE_SHADE) problems.push(t('core:Hero.shade', { max: MAX_SLIDE_SHADE }));
   if (input.picture) checkPicture(input.picture, problems);
 
   let videoUrl: string | undefined;
   let videoFile: string | undefined;
   if (input.kind === 'picture') {
-    if (!input.picture) problems.push('Choose a picture for this slide.');
+    if (!input.picture) problems.push(t('core:Hero.choosePicture'));
     if (input.videoUrl || input.videoFile) problems.push('A picture slide has no video.');
   } else if (input.kind === 'video') {
     const link = (input.videoUrl ?? '').trim();
     const file = (input.videoFile ?? '').trim();
-    if (link && file) problems.push('Use a video link or a video file, not both.');
+    if (link && file) problems.push(t('core:Hero.linkOrFile'));
     else if (file) {
       if (!canUploadVideo) problems.push('Only Super Admins can upload a video file. Paste a YouTube or Vimeo link instead.');
-      else if (!VIDEO_FILE.test(file)) problems.push('That video file can’t be used.');
+      else if (!VIDEO_FILE.test(file)) problems.push(t('core:Hero.videoFile'));
       else videoFile = file;
     } else if (link) {
       const info = heroVideoLink(link);
-      if (!info) problems.push('Paste a YouTube or Vimeo link.');
+      if (!info) problems.push(t('core:Hero.videoLink'));
       else videoUrl = info.href;
-    } else problems.push('Paste a YouTube or Vimeo link for this slide.');
+    } else problems.push(t('core:Hero.videoLinkSlide'));
   } else problems.push('A slide is a picture or a video.');
 
   if (problems.length) return { ok: false, errors: [...new Set(problems)] };
@@ -132,14 +133,14 @@ export function validateSlideInput(input: HeroSlideInput, { canUploadVideo }: { 
 
 export function validateHeroSettings(s: HeroSettings): string[] {
   const problems: string[] = [];
-  if (s.transition !== 'fade' && s.transition !== 'slide') problems.push('Choose fade or slide.');
-  if (typeof s.kenBurns !== 'boolean' || typeof s.autoplay !== 'boolean' || typeof s.showText !== 'boolean') problems.push('Those settings can’t be used.');
+  if (s.transition !== 'fade' && s.transition !== 'slide') problems.push(t('core:Hero.transition'));
+  if (typeof s.kenBurns !== 'boolean' || typeof s.autoplay !== 'boolean' || typeof s.showText !== 'boolean') problems.push(t('core:Hero.settings'));
   if (!Number.isInteger(s.intervalSeconds) || s.intervalSeconds < HERO_INTERVAL.min || s.intervalSeconds > HERO_INTERVAL.max) {
-    problems.push(`Each slide shows for ${HERO_INTERVAL.min} to ${HERO_INTERVAL.max} seconds.`);
+    problems.push(t('core:Hero.interval', { min: HERO_INTERVAL.min, max: HERO_INTERVAL.max }));
   }
-  if (s.mode !== 'native' && s.mode !== 'slider_revolution') problems.push('That slider type can’t be used.');
+  if (s.mode !== 'native' && s.mode !== 'slider_revolution') problems.push(t('core:Hero.mode'));
   if (s.sliderRevolutionKey !== undefined && !SR_KEY.test(s.sliderRevolutionKey)) problems.push('That Slider Revolution key can’t be used.');
-  if (s.mode === 'slider_revolution' && !s.sliderRevolutionKey) problems.push('Paste the Slider Revolution embed line first.');
+  if (s.mode === 'slider_revolution' && !s.sliderRevolutionKey) problems.push(t('core:Hero.sliderRevolution'));
   return problems;
 }
 

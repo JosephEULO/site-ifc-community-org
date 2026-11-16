@@ -3,6 +3,7 @@ import { FEED_PAGE, getOlderPosts, rowCount, type FeedCursor, type FeedItem, typ
 import { useViewer } from '@/core/auth/useViewer';
 import { Button } from '@/design-system';
 import { PostCard } from './PostCard';
+import { useT } from '@/core/i18n';
 
 /**
  * "Show older posts" under a feed (code check M7). A feed's first page holds the newest posts (pinned ones first);
@@ -12,6 +13,7 @@ import { PostCard } from './PostCard';
  */
 export function OlderPosts({ firstPage, spaceId, spaceSlug }: { firstPage: FeedItem[]; spaceId?: string; spaceSlug?: string }) {
   const { viewer } = useViewer();
+  const { t } = useT('feed');
   const [pages, setPages] = useState<OlderPostsPage[]>([]);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -42,8 +44,8 @@ export function OlderPosts({ firstPage, spaceId, spaceSlug }: { firstPage: FeedI
       {extra.map((item) => <PostCard key={item.post.id} item={item} spaceSlug={spaceSlug ?? item.space?.slug} />)}
       {more && (
         <div className="flex flex-col items-center gap-2 py-2">
-          <Button type="button" variant="secondary" onClick={() => void load()} disabled={busy}>{busy ? 'Loading…' : 'Show older posts'}</Button>
-          {failed && <p role="alert" className="text-sm text-muted">Older posts couldn’t be loaded. Try again.</p>}
+          <Button type="button" variant="secondary" onClick={() => void load()} disabled={busy}>{busy ? t('common:loading') : t('OlderPosts.show')}</Button>
+          {failed && <p role="alert" className="text-sm text-muted">{t('OlderPosts.failed')}</p>}
         </div>
       )}
     </>

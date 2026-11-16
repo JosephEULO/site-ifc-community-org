@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { humanCheckStatus, loadTurnstile, registerHumanReset, setHumanToken, TURNSTILE_TEST_SITE_KEY, type HumanAction } from '@/core/services';
 import { useSession } from '@/core/auth/session';
 import { useServiceConfig } from './useServiceConfig';
+import { t as translate, useT } from '@/core/i18n';
 
 /**
  * Cloudflare Turnstile's "I'm human" check, shown in a form while the Turnstile module is on (Admin, Modules). Most
@@ -10,6 +11,7 @@ import { useServiceConfig } from './useServiceConfig';
  * For posts and comments it shows only to members who need it: the team never does, and a fresh pass lasts 30 minutes.
  */
 export function HumanCheck({ action, className }: { action: HumanAction; className?: string }) {
+  const { t: tr } = useT('services');
   const config = useServiceConfig();
   const version = useSession((s) => s.storeVersion);
   const writing = action === 'post' || action === 'comment';
@@ -31,10 +33,10 @@ export function HumanCheck({ action, className }: { action: HumanAction; classNa
         size: 'flexible',
         callback: (token: string) => { setProblem(null); setHumanToken(action, token); },
         'expired-callback': () => setHumanToken(action, null),
-        'error-callback': () => { setHumanToken(action, null); setProblem('The check couldn’t finish. It will try again; if it keeps failing, reload the page.'); },
+        'error-callback': () => { setHumanToken(action, null); setProblem(translate('services:HumanCheck.failed')); },
       });
       registerHumanReset(action, () => { if (widget) t.reset(widget); });
-    }).catch((e: unknown) => setProblem(e instanceof Error ? e.message : 'The check didn’t load.'));
+    }).catch((e: unknown) => setProblem(e instanceof Error ? e.message : translate('services:HumanCheck.notLoaded')));
     return () => {
       gone = true;
       registerHumanReset(action, null);
@@ -46,7 +48,7 @@ export function HumanCheck({ action, className }: { action: HumanAction; classNa
   if (!needed) return null;
   return (
     <div className={className}>
-      <div ref={box} aria-label="Human check" />
+      <div ref={box} aria-label={tr('HumanCheck.label')} />
       {problem && <p role="alert" className="mt-1 text-xs text-danger">{problem}</p>}
     </div>
   );

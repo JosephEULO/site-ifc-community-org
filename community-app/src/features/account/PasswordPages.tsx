@@ -5,11 +5,13 @@ import { BACKEND, getAccountSession, getOnboarding, getSessionViewer, requestPas
 import { RESET_PASSWORD_PATH, passwordProblems } from '@/core/auth/account';
 import { useLiveSession } from '@/core/auth/liveSession';
 import { Button, ButtonLink, ErrorList, Notice, Skeleton, TextField } from '@/design-system';
+import { Trans, useT } from '@/core/i18n';
 import { AuthLayout, PasswordField, callbackUrl, isDemoAnswer } from './AuthParts';
 import { HumanCheck } from '@/features/services/HumanCheck';
 
 /** Step one of a reset: ask for the email. The answer is the same whether or not it has an account. */
 export function ForgotPasswordPage() {
+  const { t } = useT('account');
   const [email, setEmail] = useState('');
   const [errors, setErrors] = useState<string[]>([]);
   const [sent, setSent] = useState<string | null>(null);
@@ -27,22 +29,22 @@ export function ForgotPasswordPage() {
 
   return (
     <AuthLayout
-      eyebrow="Your account"
-      title="Forgot your password?"
-      intro="Enter the email you joined with and we'll send a link to set a new password."
-      footer={<Link to="/sign-in" className="text-tungsten hover:underline">Back to sign in</Link>}
+      eyebrow={t('SignInPage.yourAccount')}
+      title={t('SignInPage.forgot')}
+      intro={t('ForgotPasswordPage.intro')}
+      footer={<Link to="/sign-in" className="text-tungsten hover:underline">{t('ForgotPasswordPage.back')}</Link>}
     >
       {sent ? (
         <Notice tone="success">
-          <p>If there's an account for <strong>{sent}</strong>, a link to set a new password is on its way. It works once.</p>
-          {BACKEND === 'mock' && <p className="mt-2 text-muted">This preview uses demo accounts, so no email is sent.</p>}
+          <p><Trans t={t} i18nKey="ForgotPasswordPage.sent" values={{ email: sent }} components={{ b: <strong className="break-all" /> }} /></p>
+          {BACKEND === 'mock' && <p className="mt-2 text-muted">{t('ForgotPasswordPage.demo')}</p>}
         </Notice>
       ) : (
         <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-          <TextField label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={errors.length > 0} />
+          <TextField label={t('SignInPage.email')} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={errors.length > 0} />
           <ErrorList errors={errors} />
           <HumanCheck action="reset" />
-          <Button type="submit" disabled={pending} className="self-end">{pending ? 'Sending…' : 'Send the link'}</Button>
+          <Button type="submit" disabled={pending} className="self-end">{pending ? t('ForgotPasswordPage.sending') : t('ForgotPasswordPage.send')}</Button>
         </form>
       )}
     </AuthLayout>
@@ -51,6 +53,7 @@ export function ForgotPasswordPage() {
 
 /** Step two: the reset link signs you in for a moment, and you choose a new password here. */
 export function ResetPasswordPage() {
+  const { t } = useT('account');
   const [password, setPassword] = useState('');
   const [again, setAgain] = useState('');
   const [showErrors, setShowErrors] = useState(false);
@@ -60,7 +63,7 @@ export function ResetPasswordPage() {
   const [pending, setPending] = useState(false);
 
   const problems = passwordProblems(password);
-  const mismatch = again !== password ? 'The two passwords don’t match.' : undefined;
+  const mismatch = again !== password ? t('ChoosePassword.mismatch') : undefined;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -76,19 +79,19 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <AuthLayout eyebrow="Your account" title="Set a new password">
+    <AuthLayout eyebrow={t('SignInPage.yourAccount')} title={t('ResetPasswordPage.title')}>
       {done ? (
         <>
-          <Notice tone="success">Your password is changed. Use it next time you sign in.</Notice>
-          <ButtonLink to="/" className="self-start">Go to the feed</ButtonLink>
+          <Notice tone="success">{t('ResetPasswordPage.done')}</Notice>
+          <ButtonLink to="/" className="self-start">{t('SignInPage.goToFeed')}</ButtonLink>
         </>
       ) : (
         <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-          <PasswordField label="New password" autoComplete="new-password" value={password} onChange={setPassword} showRules error={showErrors ? problems[0] : undefined} />
-          <PasswordField label="Type it again" autoComplete="new-password" value={again} onChange={setAgain} error={showErrors ? mismatch : undefined} />
+          <PasswordField label={t('ResetPasswordPage.newPassword')} autoComplete="new-password" value={password} onChange={setPassword} showRules error={showErrors ? problems[0] : undefined} />
+          <PasswordField label={t('ResetPasswordPage.again')} autoComplete="new-password" value={again} onChange={setAgain} error={showErrors ? mismatch : undefined} />
           <ErrorList errors={errors} />
           {demo && <Notice>{demo}</Notice>}
-          <Button type="submit" disabled={pending} className="self-end">{pending ? 'Saving…' : 'Save new password'}</Button>
+          <Button type="submit" disabled={pending} className="self-end">{pending ? t('common:saving') : t('ResetPasswordPage.save')}</Button>
         </form>
       )}
     </AuthLayout>
@@ -100,7 +103,11 @@ export function ResetPasswordPage() {
  * Facebook. Supabase reads the link itself; this page waits for the session, then goes to the
  * guided setup (or home, when it's done). A failed or expired link says so.
  */
+/** The link expired or was used; worded at render time so it follows the language on screen. */
+const EXPIRED = '\u0000expired';
+
 export function AuthCallbackPage() {
+  const { t } = useT('account');
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const setLiveViewer = useLiveSession((s) => s.setViewer);
@@ -115,7 +122,7 @@ export function AuthCallbackPage() {
     void (async () => {
       const session = await getAccountSession();
       if (cancelled) return;
-      if (!session) return setProblem('That link has expired or was already used. Sign in, or ask for a new link.');
+      if (!session) return setProblem(EXPIRED);
       const viewer = await getSessionViewer();
       setLiveViewer(viewer);
       await queryClient.invalidateQueries();
@@ -127,21 +134,21 @@ export function AuthCallbackPage() {
 
   if (BACKEND === 'mock') {
     return (
-      <AuthLayout eyebrow="Your account" title="Signing you in">
-        <Notice>This preview uses demo accounts: switch accounts from the top right. Real sign-in comes with the live site.</Notice>
-        <ButtonLink to="/" className="self-start">Go to the feed</ButtonLink>
+      <AuthLayout eyebrow={t('SignInPage.yourAccount')} title={t('AuthCallbackPage.signingIn')}>
+        <Notice>{t('AuthCallbackPage.demo')}</Notice>
+        <ButtonLink to="/" className="self-start">{t('SignInPage.goToFeed')}</ButtonLink>
       </AuthLayout>
     );
   }
   return (
-    <AuthLayout eyebrow="Your account" title={problem ? 'That link didn’t work' : 'Signing you in'}>
+    <AuthLayout eyebrow={t('SignInPage.yourAccount')} title={problem ? t('AuthCallbackPage.failed') : t('AuthCallbackPage.signingIn')}>
       {problem ? (
         <>
-          <ErrorList errors={[problem]} />
-          <div className="flex flex-wrap gap-3"><ButtonLink to="/sign-in">Sign in</ButtonLink><ButtonLink to="/forgot-password" variant="secondary">Get a new link</ButtonLink></div>
+          <ErrorList errors={[problem === EXPIRED ? t('AuthCallbackPage.expired') : problem]} />
+          <div className="flex flex-wrap gap-3"><ButtonLink to="/sign-in">{t('SignInPage.title')}</ButtonLink><ButtonLink to="/forgot-password" variant="secondary">{t('AuthCallbackPage.newLink')}</ButtonLink></div>
         </>
       ) : (
-        <div role="status" aria-label="Signing you in"><Skeleton className="h-12" /></div>
+        <div role="status" aria-label={t('AuthCallbackPage.signingIn')}><Skeleton className="h-12" /></div>
       )}
     </AuthLayout>
   );

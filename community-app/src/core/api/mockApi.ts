@@ -4,6 +4,7 @@
  * server must. Swap this module for a real client behind the same function signatures.
  */
 import * as seed from './seed';
+import { t } from '@/core/i18n';
 import { normalizeSkills, sameSkills, skillProblems } from '@/core/profile/skills';
 import { store } from './store';
 import { postStore } from './postStore';
@@ -15,7 +16,7 @@ import { MAX_COMMENT_CHARS, validatePostContent } from '../profile/postSchema';
 import { canDiscoverSpace, canEditEventPictures, canEditSpaceAbout, canEditMemberImages, canEditSpacePictures, canManageCommunityContent, canManageEvent, canModerate, canModerateInSpace, canParticipateInSpace, canReadPost, canMentionEveryone, canEditMemberProfile, canManageSignIn, isSuperAdmin } from '../permissions';
 import { BACKEND } from './backend';
 import { communityStore, newId, type StoredInvite, type StoredNotification } from './communityStore';
-import { INVITE_STATUS_MESSAGE, inviteProblems, reportProblems, reportReasonLabel } from '../moderation/reports';
+import { INVITE_STATUS_MESSAGE, inviteProblems, REPORT_REASONS, reportProblems } from '../moderation/reports';
 import { eventStore } from './eventStore';
 import { projectStore } from './projectStore';
 import { categories, departments, getRole, isConfiguredRole, portfolioSections, rankedRoles, roleSearchTerms, roleSelectionSchema, roleSelectionSchemaFor, roles as liveRoles, type ProfessionalRole } from '../taxonomy';
@@ -33,7 +34,7 @@ import { settingsFor, settingsProblems, useSettingsStore, type MemberSettings } 
 import { emailSchema, issues, onboardingProgress, passwordProblems, signUpSchema, type AccountSession, type OAuthProvider, type OnboardingData, type OnboardingProgress, type OnboardingStep, type SignUpInput } from '../auth/account';
 import { useSession, currentAccount } from '../auth/session';
 import { projectShownTo } from '../projectsDir/mockStore';
-import { embedFromUrl, EVERYONE_HANDLE, mentionedHandlesIn, normalizeRichText, richTextLength, richTextPlain, SUPPORTED_EMBED_SITES } from '../richtext';
+import { embedFromUrl, EVERYONE_HANDLE, mentionedHandlesIn, normalizeRichText, richTextLength, richTextPlain, supportedEmbedSites } from '../richtext';
 import { createMockUploadAdapter, kindOf, type UploadAdapter, type UploadTarget } from '../media/upload';
 import { SignedUrlCache } from '../media/signedUrls';
 import { createMockStreamAdapter, streamUploadAdapter, type StreamAdapter } from '../media/stream';
@@ -1020,7 +1021,7 @@ export function submitApplication(claimed: Viewer, answers: LabAnswers, invite?:
     const space = link ? spaceStore.byId(link.spaceId) : undefined;
     if (!link || space?.visibility !== 'application') return delay({ ok: false, errors: ['This invite link isn’t for Indie Film Lab. You can still apply without it.'] });
     const status = inviteStatus(link);
-    if (status !== 'active') return delay({ ok: false, errors: [`${INVITE_STATUS_MESSAGE[status].split('. ')[0]}. You can still apply without it.`] });
+    if (status !== 'active') return delay({ ok: false, errors: [t('core:Moderation.applyAnyway', { reason: INVITE_STATUS_MESSAGE[status].split('. ')[0] })] });
   }
 
   const now = new Date().toISOString();
@@ -1874,11 +1875,10 @@ export interface NewEventInput {
   status?: EventStatus;
 }
 
-export const EVENT_STATUSES: { id: EventStatus; label: string }[] = [
-  { id: 'scheduled', label: 'Going ahead' },
-  { id: 'postponed', label: 'Postponed' },
-  { id: 'cancelled', label: 'Cancelled' },
-];
+export const EVENT_STATUSES: { id: EventStatus; label: string }[] = (['scheduled', 'postponed', 'cancelled'] as const).map((id) => ({
+  id,
+  get label() { return t(`core:Labels.eventStatus.${id}`); },
+}));
 
 const CONTENT_ONLY = 'Only moderators and the super-admin can do that.';
 
@@ -2395,6 +2395,8 @@ export function setModuleAccess(claimed: Viewer, id: TieredModuleId, rule: Acces
 // demo store with the same rules the database applies (supabase/migrations/20261112100700_accounts.sql).
 
 export const DEMO_AUTH_MESSAGE = 'This preview uses demo accounts: switch accounts from the top right. Real sign-in comes with the live site.';
+/** DEMO_AUTH_MESSAGE in the member's language: what the preview answers, and what the sign-in screens compare and show. */
+export const demoAuthMessage = () => t('core:Api.demoAuth');
 
 function demoSession(): AccountSession | null {
   const { accountId, joinedMemberId } = useSession.getState();
@@ -2405,12 +2407,12 @@ function demoSession(): AccountSession | null {
 /** Create an account with email and password. The live site then sends a confirmation email. */
 export function signUp(input: SignUpInput): Promise<WriteResult<{ needsEmailConfirmation: boolean }>> {
   const problems = issues(signUpSchema.safeParse(input));
-  return delay(problems.length ? { ok: false, errors: problems } : { ok: false, errors: [DEMO_AUTH_MESSAGE] });
+  return delay(problems.length ? { ok: false, errors: problems } : { ok: false, errors: [demoAuthMessage()] });
 }
 
 export function signIn(email: string, password: string): Promise<WriteResult<AccountSession>> {
-  const problems = [...issues(emailSchema.safeParse(email)), ...(password ? [] : ['Enter your password.'])];
-  return delay(problems.length ? { ok: false, errors: problems } : { ok: false, errors: [DEMO_AUTH_MESSAGE] });
+  const problems = [...issues(emailSchema.safeParse(email)), ...(password ? [] : [t('core:Account.enterPassword')])];
+  return delay(problems.length ? { ok: false, errors: problems } : { ok: false, errors: [demoAuthMessage()] });
 }
 
 export async function signOut(): Promise<void> {
@@ -2418,12 +2420,12 @@ export async function signOut(): Promise<void> {
 }
 
 export function startOAuth(_provider: OAuthProvider, _redirectTo?: string): Promise<WriteResult<{ url: string }>> {
-  return delay({ ok: false, errors: [DEMO_AUTH_MESSAGE] });
+  return delay({ ok: false, errors: [demoAuthMessage()] });
 }
 
 /** Connect Google or Facebook to the signed-in account (Settings). */
 export function connectSignInMethod(_provider: OAuthProvider, _redirectTo?: string): Promise<WriteResult<{ url: string }>> {
-  return delay({ ok: false, errors: [DEMO_AUTH_MESSAGE] });
+  return delay({ ok: false, errors: [demoAuthMessage()] });
 }
 
 /** Always answers the same way, so nobody can find out whether an address has an account. */
@@ -2435,12 +2437,12 @@ export function requestPasswordReset(email: string, _redirectTo?: string): Promi
 /** The last step of a password reset, or a change of password in Settings. */
 export function setNewPassword(password: string): Promise<WriteResult<true>> {
   const problems = passwordProblems(password);
-  return delay(problems.length ? { ok: false, errors: problems } : { ok: false, errors: [DEMO_AUTH_MESSAGE] });
+  return delay(problems.length ? { ok: false, errors: problems } : { ok: false, errors: [demoAuthMessage()] });
 }
 
 export function changeEmail(email: string): Promise<WriteResult<true>> {
   const problems = issues(emailSchema.safeParse(email));
-  return delay(problems.length ? { ok: false, errors: problems } : { ok: false, errors: [DEMO_AUTH_MESSAGE] });
+  return delay(problems.length ? { ok: false, errors: problems } : { ok: false, errors: [demoAuthMessage()] });
 }
 
 export function getAccountSession(): Promise<AccountSession | null> {
@@ -2842,7 +2844,7 @@ export function reportContent(claimed: Viewer, input: ReportInput): Promise<Writ
   }
   communityStore.addReport({ id: newId('r'), postId: post.id, commentId: input.commentId, spaceId: post.spaceId, reporterId: me, reason: input.reason, note, status: 'open', createdAt: new Date().toISOString() });
   const author = store.byId((comment ?? post).authorId);
-  adminStore.log({ actorId: me, area: 'content', summary: `Reported ${author?.displayName ?? 'a member'}'s ${comment ? 'comment' : 'post'}`, detail: `${reportReasonLabel(input.reason)}. "${clip((comment ?? post).body)}"` });
+  adminStore.log({ actorId: me, area: 'content', summary: `Reported ${author?.displayName ?? 'a member'}'s ${comment ? 'comment' : 'post'}`, detail: `${REPORT_REASONS.find((r) => r.id === input.reason)?.label ?? 'Something else'}. "${clip((comment ?? post).body)}"` });
   return delay({ ok: true, value: true });
 }
 
@@ -3068,5 +3070,5 @@ export function getSignedUrlCache(): SignedUrlCache {
 /** Whether a video or audio link is on the allowed list, and which site plays it. */
 export async function checkVideoLink(url: string): Promise<{ ok: true; site: string } | { ok: false; error: string }> {
   const info = embedFromUrl(url);
-  return info ? { ok: true, site: info.site } : { ok: false, error: `That isn’t a link we can play. Use ${SUPPORTED_EMBED_SITES}.` };
+  return info ? { ok: true, site: info.site } : { ok: false, error: t('core:Richtext.cantPlay', { sites: supportedEmbedSites() }) };
 }

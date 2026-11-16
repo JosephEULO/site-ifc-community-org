@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { watchOnline, COMMUNITY_IS_DEMO } from '@/core/community';
 import { useViewer } from '@/core/auth/useViewer';
 import { settingsFor, settingsKey, useSettingsStore } from '@/core/settings/settingsStore';
+import { useT } from '@/core/i18n';
 
 /** Who is online right now (milestone 8). Fed by <OnlinePresence />, read by <OnlineDot />. */
 export const useOnline = create<{ ids: Set<string>; set: (ids: Set<string>) => void }>((set) => ({ ids: new Set(), set: (ids) => set({ ids }) }));
@@ -22,11 +23,12 @@ export function OnlinePresence() {
 
 /** A small green dot on someone's picture while they're here. Says "Online" to screen readers. */
 export function OnlineDot({ memberId, className = '' }: { memberId: string; className?: string }) {
+  const { t } = useT('community');
   const online = useOnline((s) => s.ids.has(memberId));
   if (!online) return null;
   return (
-    <span className={`absolute bottom-0 right-0 block size-3 rounded-full bg-success ring-2 ring-surface ${className}`}>
-      <span className="sr-only">Online</span>
+    <span className={`absolute bottom-0 end-0 block size-3 rounded-full bg-success ring-2 ring-surface ${className}`}>
+      <span className="sr-only">{t('OnlineDot.online')}</span>
     </span>
   );
 }

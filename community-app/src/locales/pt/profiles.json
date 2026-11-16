@@ -1,0 +1,271 @@
+{
+  "signIn": "Entrar",
+  "memberNotFound": "Membro não encontrado",
+  "browseMembers": "Ver membros",
+  "openToCollaborate": "Aberto a colaborações",
+  "ProfileLinkIcons": {
+    "title": "{{label}}: {{where}}",
+    "srLink": "{{label}}: {{where}} (abre em uma nova aba)"
+  },
+  "GuideProfilePage": {
+    "membersOnly": "Somente para membros",
+    "signInToSee": "Entre para ver esta página.",
+    "notFound": "Guia não encontrado",
+    "backHome": "Voltar ao início",
+    "aiNote": "Este é um guia de IA, não uma pessoa. Ele não tem poderes e não vê Espaços privados nem mensagens de outras pessoas.",
+    "poweredByAi": "Guia da comunidade com IA",
+    "chat": "Conversar",
+    "whereActive": "Onde está ativo",
+    "nowhere": "Em nenhum lugar que você possa ver agora.",
+    "inSpace": "Em <a>{{space}}</a> · {{time}}",
+    "noPosts": "Nenhum post ainda."
+  },
+  "StartChat": {
+    "openChat": "Abrir sua conversa com {{name}}",
+    "firstMessage": "Sua primeira mensagem para {{name}}",
+    "placeholder": "Pergunte sobre o site, um Espaço ou por onde começar. Nunca compartilhe senhas ou números de cartão.",
+    "aiWrites": "Uma IA escreve as respostas.",
+    "reachPerson": "Você sempre pode falar com uma pessoa pela <a>Ajuda</a>."
+  },
+  "MembersPage": {
+    "eyebrow": "Comunidade",
+    "intro": "Atores, artistas e cineastas do Coletivo. Pesquise por nome, local, qualquer uma das funções escolhidas ou habilidades.",
+    "groupsLabel": "Grupos de pessoas",
+    "allMembers": "Todos os membros",
+    "partsOf": "Partes de {{group}}",
+    "allOf": "Todos: {{group}}",
+    "searchLabel": "Pesquisar membros",
+    "searchPlaceholder": "Tente “fotografia”, “voz” ou “Filadélfia”",
+    "filterCategory": "Filtrar por categoria",
+    "department": "Departamento",
+    "anyDepartment": "Qualquer departamento",
+    "role": "Função",
+    "anyRole": "Qualquer função",
+    "skill": "Habilidade",
+    "anySkill": "Qualquer habilidade",
+    "primaryOnly": "Somente função principal",
+    "searching": "Pesquisando…",
+    "count_one": "{{count}} membro",
+    "count_other": "{{count}} membros",
+    "matchingAny": "corresponde a qualquer uma das funções, a principal primeiro",
+    "emptyTitle": "Nenhum membro corresponde ainda",
+    "emptyBody": "Tente outra função, nome ou cidade."
+  },
+  "ProfilePage": {
+    "ownerYour": "seu",
+    "ownerOf": "de {{name}}",
+    "memberSince": "Membro desde {{year}}",
+    "editProfile": "Editar perfil",
+    "sectionsLabel": "Seções do perfil de {{name}}",
+    "tabProfile": "Perfil",
+    "tabAdmin": "Administração",
+    "pictureToggle": "Mostrar a foto de perfil sobre o banner",
+    "pictureToggleHint": "Ativado por padrão. Desativado: o banner aparece sem a foto de perfil redonda."
+  },
+  "ProfileCardView": {
+    "signInTitle": "Entre para ver o perfil completo",
+    "shares": "{{name}} compartilha o perfil com os membros do Coletivo: bio, portfólio e posts. A participação é gratuita.",
+    "joinFree": "Entre para o Coletivo de graça"
+  },
+  "ProfileSections": {
+    "names": {
+      "roles": "Funções",
+      "about": "Sobre",
+      "links": "Links",
+      "portfolio": "Portfólio",
+      "posts": "Posts recentes"
+    },
+    "slots": {
+      "primary": "Principal",
+      "secondary": "Secundária",
+      "third": "Terceira"
+    },
+    "skills": "Habilidades",
+    "noLinks": "Nenhum link ainda. Esta seção aparece quando houver algum.",
+    "nothingShared": "Nada compartilhado aqui ainda",
+    "aboutMember": "Sobre este membro",
+    "moveLabel": "Mover {{name}}",
+    "up": "Subir",
+    "down": "Descer",
+    "toMain": "Para a coluna principal",
+    "toSide": "Para a coluna lateral",
+    "emptyColumn": "Nada nesta coluna ainda.",
+    "arrangeHint": "Arraste as seções pela alça, ou use Subir, Descer e os botões de coluna, e depois salve. Todo mundo que vê o perfil vê esta ordem.",
+    "auditNote": "A mudança fica registrada no registro de auditoria com o seu nome.",
+    "reset": "Redefinir",
+    "saveLayout": "Salvar layout",
+    "arrange": "Organizar seções"
+  },
+  "PortfolioView": {
+    "empty": "Nenhum item de portfólio compartilhado ainda.",
+    "placeholderMedia": "Mídia provisória",
+    "fromTmdb": "Alguns créditos vieram do TMDB.",
+    "addToPortfolio": "Adicionar ao seu portfólio"
+  },
+  "Reel": {
+    "reel": "Reel",
+    "sample": "Reel de exemplo. Adicione um link do YouTube ou Vimeo para assistir aqui."
+  },
+  "Credits": {
+    "title": "Título",
+    "role": "Função",
+    "year": "Ano",
+    "notes": "Observações"
+  },
+  "FieldInput": {
+    "srFor": "de {{item}}",
+    "mediaNote": "Os envios chegam na etapa 3. Por enquanto, um quadro provisório fica no lugar.",
+    "choose": "Escolha…"
+  },
+  "VideoField": {
+    "uploadedFile": "Arquivo enviado",
+    "usingUploaded": "Usando um arquivo de vídeo enviado.",
+    "pasteLink": "Cole um link do YouTube ou Vimeo. O vídeo toca direto no seu perfil.",
+    "replaceFile": "Substituir o arquivo",
+    "uploadFile": "Enviar um arquivo de vídeo",
+    "chooseFile": "Escolha um arquivo de vídeo para o reel",
+    "wrongType": "Escolha um arquivo MP4, WebM ou MOV.",
+    "mockUpload": "Somente Super Admin · envio simulado"
+  },
+  "PortfolioSectionEditor": {
+    "count": "{{count}} de {{max}}",
+    "mockMedia": "Mídia simulada",
+    "item": "{{section}}, item {{n}}",
+    "addTo": "Adicionar a {{section}}"
+  },
+  "RoleSlotPicker": {
+    "slots": {
+      "primary": {
+        "name": "Função principal",
+        "inSentence": "função principal",
+        "hint": "Obrigatória. Aparece em destaque no seu perfil."
+      },
+      "secondary": {
+        "name": "Função secundária",
+        "inSentence": "função secundária",
+        "hint": "Opcional."
+      },
+      "third": {
+        "name": "Terceira função",
+        "inSentence": "terceira função",
+        "hint": "Opcional."
+      }
+    },
+    "other": "Outras",
+    "nowYour": "{{role}} agora é sua {{slot}}.",
+    "addedAs": "{{role}} adicionado como sua {{slot}}.",
+    "yourRoles": "Suas funções",
+    "chosenCount": "{{count}} de {{max}} escolhidas",
+    "showAs": "Mostrar como",
+    "willShow": "Seu perfil vai mostrar {{label}}.",
+    "moveUp": "Mover {{role}} para cima",
+    "movedUp": "{{role}} subiu.",
+    "moveDown": "Mover {{role}} para baixo",
+    "movedDown": "{{role}} desceu.",
+    "cancelReplacing": "Cancelar a substituição",
+    "replaceRole": "Substituir {{role}}",
+    "replace": "Substituir",
+    "removeRole": "Remover {{role}}",
+    "removed": "{{role}} removido.",
+    "pickBelow": "Escolha uma função abaixo.",
+    "browseByCategory": "Navegar por categoria",
+    "searchAll": "Pesquisar todas as funções",
+    "chooseToReplace": "Escolha uma função para substituir sua {{slot}}.",
+    "full": "Você escolheu três funções. Substitua ou remova uma para fazer uma mudança.",
+    "choosing": "Escolhendo sua {{slot}}. As funções podem ser de qualquer categoria.",
+    "roles": "Funções",
+    "groupRoles": "Funções de {{group}}",
+    "noMatch": "Nenhuma função corresponde a \"{{query}}\".",
+    "chosen": "Escolhida"
+  },
+  "ProfileEditorPage": {
+    "joinTitle": "Entre para criar seu perfil",
+    "joinCollective": "Entre para o Coletivo",
+    "joinBody": "Os perfis são para membros do Coletivo. A participação é gratuita.",
+    "cantEdit": "Você não pode editar este perfil",
+    "backToProfile": "Voltar ao perfil",
+    "cantEditBody": "Cada membro edita o próprio perfil. Moderadores e o Super Admin podem editar os perfis dos membros.",
+    "ownEyebrow": "Seu perfil",
+    "ownTitle": "Editar perfil",
+    "savedLocally": "Salvo somente neste navegador",
+    "ownIntro": "Um único perfil acompanha você por todo o Coletivo, inclusive no Indie Film Lab se você entrar.",
+    "staffEyebrow": "Edição da equipe",
+    "staffTitle": "Editar o perfil de {{name}}",
+    "staffIntro": "Suas alterações são salvas no perfil de {{name}} e registradas no registro de auditoria com o seu nome.",
+    "staffSignInHere": "As ferramentas de acesso ficam no final.",
+    "staffSignInTheirs": "O e-mail e a senha de acesso continuam sendo da pessoa.",
+    "basics": "O básico",
+    "roles": "Funções profissionais",
+    "rolesIntro": "Escolha uma função principal e até mais duas, entre Ator, Artista ou Cineasta. Cada função escolhida pode ser pesquisada no diretório.",
+    "skillsIntro": "O que você sabe fazer, além das suas funções. Um diretor de fotografia pode adicionar Steadicam e Piloto de drone; um ator, Luta cênica e Espanhol. Elas aparecem no seu perfil e os membros podem pesquisar por elas.",
+    "linksIntro": "Seu site, portfólio, página do IMDb e redes sociais, até 8. Eles aparecem no seu perfil para quem puder vê-lo.",
+    "portfolioIntro": "Estas seções vêm das suas funções, a principal primeiro. Tudo aqui é opcional.",
+    "keptHidden": "Mantido, mas oculto: {{sections}}. Pertencem a funções que você removeu e voltam se você adicionar a função de novo.",
+    "notSavedOwn": "Seu perfil não foi salvo:",
+    "notSavedStaff": "O perfil não foi salvo:",
+    "save": "Salvar perfil"
+  },
+  "BasicsFields": {
+    "name": "Nome",
+    "handle": "Nome de usuário",
+    "handleHint": "O endereço do seu perfil. Letras minúsculas, números e hífens.",
+    "pronouns": "Pronomes (opcional)",
+    "pronounsPlaceholder": "ela/dela, ele/dele, elu/delu…",
+    "location": "Localização",
+    "locationPlaceholder": "Brooklyn, NY",
+    "bio": "Bio",
+    "bioPlaceholder": "O que você faz e o que quer fazer a seguir?",
+    "openToCollaborate": "Mostrar “Aberto a colaborações” no meu perfil"
+  },
+  "LinksFields": {
+    "none": "Nenhum link ainda.",
+    "linkIs": "O link {{n}} é",
+    "address": "Endereço",
+    "srLink": "link {{n}}",
+    "add": "Adicionar um link"
+  },
+  "SignInSection": {
+    "emailChanged": "O e-mail de acesso de {{name}} agora é {{email}}.",
+    "resetSent": "Um link para redefinir a senha está a caminho do e-mail de acesso de {{name}}.",
+    "heading": "Acesso",
+    "superAdminOnly": "Somente Super Admin",
+    "intro": "Isto é salvo na hora. Você nunca vê nem escolhe a senha de {{name}}, e cada mudança entra no registro de auditoria.",
+    "nothingSent": "Nada é enviado na prévia",
+    "confirmEmail": "Trocar o e-mail de acesso de {{name}} para {{email}}? A partir de agora, o acesso será com o novo endereço.",
+    "newEmail": "Novo e-mail de acesso",
+    "changeEmail": "Trocar e-mail de acesso",
+    "confirmReset": "Enviar para {{name}} um link de redefinição de senha no e-mail de acesso?",
+    "sendReset": "Enviar link de redefinição de senha",
+    "resetNote": "A pessoa escolhe a nova senha pelo link."
+  },
+  "SkillsField": {
+    "count": "{{count}} de {{max}} habilidades",
+    "yours": "Suas habilidades",
+    "remove": "Remover {{skill}}",
+    "none": "Nenhuma habilidade ainda. Escolha algumas abaixo ou adicione as suas.",
+    "addOwn": "Adicione as suas",
+    "placeholder": "Luta cênica, Steadicam, espanhol…",
+    "tooLong": "Uma habilidade pode ter até {{max}} caracteres.",
+    "full": "Você chegou a {{max}}. Remova uma para adicionar outra.",
+    "suggestions": "Sugestões",
+    "showMine": "Mostrar só sugestões para minhas funções",
+    "showAll": "Mostrar sugestões de todos os departamentos"
+  },
+  "ImportCredits": {
+    "tvSeries": "Série de TV",
+    "import": "Importar créditos do IMDb",
+    "pickNote": "Escolha quais créditos adicionar. Nada é salvo até você salvar seu perfil.",
+    "addImdb": "Adicione sua página do IMDb em Links, acima, para importar seus créditos.",
+    "over": "{{section}} aceita até {{max}} créditos. Desmarque alguns ou remova os mais antigos primeiro.",
+    "dialogDescription": "Encontrados pelo TMDB a partir da sua página do IMDb. Marque os créditos para adicionar e escolha onde cada um vai; você pode editá-los depois.",
+    "sample": "Créditos de exemplo na prévia",
+    "looking": "Buscando seus créditos…",
+    "allIn": "Todos os créditos que o TMDB tem de você já estão no seu portfólio.",
+    "noneFound": "O TMDB ainda não tem créditos seus. Adicione à mão.",
+    "tv": "TV",
+    "addTo": "Adicionar {{title}} a",
+    "addCount_one": "Adicionar {{count}} crédito",
+    "addCount_other": "Adicionar {{count}} créditos",
+    "addCredits": "Adicionar créditos"
+  }
+}

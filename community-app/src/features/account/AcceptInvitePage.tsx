@@ -1,16 +1,18 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { ACCEPT_INVITE_DEMO, acceptMemberInvite } from '@/core/operations';
+import { acceptInviteDemo, acceptMemberInvite } from '@/core/operations';
 import { setNewPassword } from '@/core/api';
 import { passwordProblems } from '@/core/auth/account';
 import { Button, ButtonLink, ErrorList, Notice, Skeleton } from '@/design-system';
+import { Trans, useT } from '@/core/i18n';
 import { AuthLayout, PasswordField } from './AuthParts';
 
 type Stage = 'opening' | 'choose-password' | 'done' | 'failed' | 'demo';
 
 /** Where an emailed member invite lands: sign the new member in, then have them choose a password. */
 export function AcceptInvitePage() {
+  const { t } = useT('account');
   const [params] = useSearchParams();
   const code = params.get('code') ?? '';
   const queryClient = useQueryClient();
@@ -23,27 +25,27 @@ export function AcceptInvitePage() {
     started.current = true;
     acceptMemberInvite(code).then((r) => {
       if (r.ok) { void queryClient.invalidateQueries(); setStage('choose-password'); return; }
-      if (r.errors[0] === ACCEPT_INVITE_DEMO) { setStage('demo'); return; }
+      if (r.errors[0] === acceptInviteDemo()) { setStage('demo'); return; }
       setErrors(r.errors);
       setStage('failed');
     });
   }, [code, queryClient]);
 
   return (
-    <AuthLayout eyebrow="Welcome" title="You’re invited to the Indie Film Collective">
+    <AuthLayout eyebrow={t('AcceptInvitePage.eyebrow')} title={t('AcceptInvitePage.title')}>
       {stage === 'opening' && <Skeleton className="h-24" />}
-      {stage === 'demo' && <Notice>{ACCEPT_INVITE_DEMO}</Notice>}
+      {stage === 'demo' && <Notice>{acceptInviteDemo()}</Notice>}
       {stage === 'failed' && (
         <>
           <ErrorList errors={errors} />
-          <p className="text-sm text-muted">Invite links work once and for 7 days. If you already chose a password, <Link to="/sign-in" className="text-tungsten hover:underline">sign in</Link>.</p>
+          <p className="text-sm text-muted"><Trans t={t} i18nKey="AcceptInvitePage.failed" components={{ a: <Link to="/sign-in" className="text-tungsten hover:underline" /> }} /></p>
         </>
       )}
       {stage === 'choose-password' && <ChoosePassword onDone={() => setStage('done')} />}
       {stage === 'done' && (
         <>
-          <Notice tone="success">You’re in. Use this password next time you sign in.</Notice>
-          <ButtonLink to="/welcome" className="self-start">Set up your profile</ButtonLink>
+          <Notice tone="success">{t('AcceptInvitePage.done')}</Notice>
+          <ButtonLink to="/welcome" className="self-start">{t('AcceptInvitePage.setUpProfile')}</ButtonLink>
         </>
       )}
     </AuthLayout>
@@ -51,13 +53,14 @@ export function AcceptInvitePage() {
 }
 
 function ChoosePassword({ onDone }: { onDone: () => void }) {
+  const { t } = useT('account');
   const [password, setPassword] = useState('');
   const [again, setAgain] = useState('');
   const [showErrors, setShowErrors] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [pending, setPending] = useState(false);
   const problems = passwordProblems(password);
-  const mismatch = again !== password ? 'The two passwords don’t match.' : undefined;
+  const mismatch = again !== password ? t('ChoosePassword.mismatch') : undefined;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -71,11 +74,11 @@ function ChoosePassword({ onDone }: { onDone: () => void }) {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      <p className="text-sm text-muted">You’re signed in. Choose a password so you can sign in again later.</p>
-      <PasswordField label="Password" value={password} onChange={setPassword} autoComplete="new-password" showRules error={showErrors ? problems[0] : undefined} />
-      <PasswordField label="Password again" value={again} onChange={setAgain} autoComplete="new-password" error={showErrors ? mismatch : undefined} />
+      <p className="text-sm text-muted">{t('ChoosePassword.intro')}</p>
+      <PasswordField label={t('ChoosePassword.password')} value={password} onChange={setPassword} autoComplete="new-password" showRules error={showErrors ? problems[0] : undefined} />
+      <PasswordField label={t('ChoosePassword.again')} value={again} onChange={setAgain} autoComplete="new-password" error={showErrors ? mismatch : undefined} />
       <ErrorList errors={errors} />
-      <Button type="submit" disabled={pending} className="self-end">{pending ? 'Saving…' : 'Save password'}</Button>
+      <Button type="submit" disabled={pending} className="self-end">{pending ? t('common:saving') : t('ChoosePassword.save')}</Button>
     </form>
   );
 }

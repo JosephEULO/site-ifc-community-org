@@ -1,0 +1,149 @@
+{
+  "SettingsPage": {
+    "eyebrow": "Sua conta",
+    "title": "Configurações",
+    "previewBadge": "Prévia: salvo neste navegador",
+    "intro": "As alterações são salvas na sua conta conforme você faz.",
+    "savedToAccount": "Salvo na sua conta.",
+    "didntSave": "Essa alteração não foi salva:",
+    "deletedTitle": "Sua conta foi excluída",
+    "goHome": "Ir para a página inicial",
+    "deletedBody": "Seu perfil, seus posts e seus comentários foram apagados. Obrigado por fazer parte do Collective.",
+    "loading": "Carregando suas configurações",
+    "joinTitle": "Cadastre-se para gerenciar sua conta",
+    "joinCollective": "Entre no Collective",
+    "signIn": "Entrar",
+    "joinBody": "Notificações, privacidade, seu nome de usuário e sua assinatura ficam aqui quando você tiver um perfil."
+  },
+  "Themes": {
+    "dark": { "label": "Escuro", "hint": "O visual do Collective" },
+    "light": { "label": "Claro", "hint": "Branco suave com dourado mais escuro" },
+    "system": { "label": "Igual ao meu dispositivo", "hint": "Segue a configuração do seu dispositivo" }
+  },
+  "Layouts": {
+    "studio": { "label": "Studio", "hint": "Carvão e dourado, cabeçalhos com foto, a nova barra superior" },
+    "calm": { "label": "Calmo", "hint": "Menu agrupado, menos linhas, uma página inicial mais leve" },
+    "classic": { "label": "Clássico", "hint": "Todos os itens do menu à mostra, cartões com moldura, o grande banner da página inicial" }
+  },
+  "LayoutPicker": {
+    "legend": "Layout",
+    "default": "Padrão"
+  },
+  "AppearanceSection": {
+    "title": "Aparência",
+    "description": "O modo escuro é o padrão. Sua escolha fica salva nesta conta.",
+    "theme": "Tema"
+  },
+  "HandleSection": {
+    "title": "Nome de usuário",
+    "description_one": "Seu @nome para menções e o endereço do seu perfil. Você pode mudá-lo uma vez a cada {{count}} dia.",
+    "description_other": "Seu @nome para menções e o endereço do seu perfil. Você pode mudá-lo uma vez a cada {{count}} dias.",
+    "label": "Nome de usuário",
+    "change": "Mudar nome de usuário",
+    "locked": "Você mudou seu nome de usuário recentemente. Poderá mudá-lo de novo em {{date}}.",
+    "saved": "Seu nome de usuário agora é @{{handle}}."
+  },
+  "Audiences": {
+    "everyone": "Qualquer membro",
+    "shared": "Pessoas dos meus Espaços",
+    "nobody": "Ninguém",
+    "sharedAndConnections": "Pessoas dos meus Espaços e minhas conexões"
+  },
+  "NotificationsSection": {
+    "title": "Notificações",
+    "description": "Escolha sobre o que quer ser avisado.",
+    "badge": "O envio chega na Fase 2",
+    "mentions": "Menções",
+    "mentionsHint": "Quando alguém marca você em um post, comentário, evento ou projeto.",
+    "comments": "Comentários e respostas",
+    "commentsHint": "Nos seus posts e nas conversas de que você participa.",
+    "events": "Eventos e oficinas",
+    "eventsHint": "Lembretes dos eventos em que você confirmou presença.",
+    "spaceActivity": "Novos posts nos meus Espaços",
+    "messages": "Novas mensagens",
+    "live": "Transmissões ao vivo nos meus Espaços",
+    "liveHint": "Quando alguém entra ao vivo em um Espaço de que você faz parte.",
+    "lab": "Novidades da candidatura ao Lab",
+    "labHint": "Sempre ativado, para você nunca perder uma decisão.",
+    "digest": "Resumo por e-mail",
+    "daily": "Diário",
+    "weekly": "Semanal",
+    "digestOff": "Desativado"
+  },
+  "PrivacySection": {
+    "title": "Privacidade",
+    "description": "Quem pode ver e contatar você. Seu e-mail e telefone nunca são mostrados aos membros.",
+    "profile": "Quem pode ver meu perfil",
+    "profileMembersHint": "Visitantes não conectados veem só seu nome, sua foto e suas funções, com um convite para entrar.",
+    "profileEveryoneHint": "Qualquer pessoa pode ver seu perfil completo, mesmo sem entrar.",
+    "membersOnly": "Só membros",
+    "everyoneVisitors": "Todos, inclusive visitantes",
+    "tag": "Quem pode me marcar",
+    "tagHint": "Você sempre pode remover uma marcação sua.",
+    "message": "Quem pode me enviar mensagens",
+    "blocked": "Membros bloqueados",
+    "blockedHint": "Membros bloqueados não podem enviar mensagens para você, e você também não pode enviar para eles.",
+    "showLocation": "Mostrar minha localização no perfil",
+    "showOnline": "Mostrar quando estou on-line"
+  },
+  "EmailForm": {
+    "checkInbox": "Confira {{email}}: enviamos um link de confirmação. Seu e-mail muda quando você confirmar; seu endereço atual também recebe um aviso.",
+    "current": "Seu e-mail: <b>{{email}}</b>",
+    "noneDemo": "nenhum (conta de demonstração)",
+    "notSet": "não definido",
+    "newEmail": "Novo e-mail",
+    "sending": "Enviando…",
+    "change": "Mudar e-mail"
+  },
+  "PasswordForm": {
+    "changed": "Sua senha foi alterada.",
+    "newPassword": "Nova senha",
+    "change": "Mudar senha"
+  },
+  "SignInMethods": {
+    "emailPassword": "E-mail e senha",
+    "emailPasswordHint": "Entre com seu endereço de e-mail.",
+    "signInWith": "Entrar com {{provider}}",
+    "connectedHint": "Conectado.",
+    "comingSoon": "Em breve.",
+    "connected": "Conectado",
+    "connect": "Conectar {{provider}}"
+  },
+  "SignInSection": {
+    "title": "E-mail, senha e login",
+    "description": "Como você entra no Collective. Os membros nunca veem seu e-mail.",
+    "previewBadge": "Prévia: contas de demonstração"
+  },
+  "DataSection": {
+    "downloading": "Seus dados estão sendo baixados como {{filename}}.",
+    "title": "Seus dados",
+    "description": "Baixe tudo o que o Collective guarda sobre você ou exclua sua conta.",
+    "download": "Baixar meus dados",
+    "downloadHint": "Seu perfil, configurações, Espaços, posts, comentários e candidatura ao Lab, em um único arquivo JSON.",
+    "preparing": "Preparando…",
+    "delete": "Excluir minha conta",
+    "deleteHint": "Exclui sua conta para sempre. Vamos pedir uma confirmação.",
+    "superAdminNote": "A conta de Super Admin não pode ser excluída pelas Configurações. É a única conta que pode aprovar candidaturas do Indie Film Lab e gerenciar toda a comunidade, então, se fosse excluída, ninguém mais poderia fazer isso."
+  },
+  "DeleteAccountDialog": {
+    "typeHandle": "Digite seu nome de usuário para confirmar.",
+    "title": "Excluir sua conta?",
+    "description": "Não dá para desfazer. Baixe seus dados antes se quiser uma cópia.",
+    "removedHeading": "Apagado para sempre",
+    "staysHeading": "O que fica",
+    "removes": {
+      "profile": "Seu perfil: nome, foto, capa, bio, localização, funções e reels",
+      "posts": "Seus posts, com todos os comentários e respostas",
+      "comments": "Seus comentários e reações nos posts de outras pessoas",
+      "memberships": "Sua participação em Espaços, suas configurações e seu login",
+      "labAnswers": "Suas respostas na candidatura ao Indie Film Lab"
+    },
+    "stays": {
+      "listings": "Eventos e projetos que você criou continuam publicados como anúncios da comunidade",
+      "history": "As decisões do Indie Film Lab e o registro de auditoria mantêm o histórico, mostrando você como “Membro excluído”",
+      "handle": "Seu nome de usuário fica reservado por 90 dias para que ninguém mais o use"
+    },
+    "typeLabel": "Digite seu nome de usuário (@{{handle}}) para confirmar",
+    "deleting": "Excluindo…"
+  }
+}

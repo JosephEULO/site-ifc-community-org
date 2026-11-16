@@ -11,7 +11,7 @@ import { embedFromUrl } from '@/core/richtext';
 import { linkLabel, type ProfileLink } from '@/core/profile/links';
 import type { Member } from '@/core/types';
 import { Icon, Still } from '@/design-system';
-import { MediaEmbed, RichText } from '@/features/richtext';
+import { MediaEmbed } from '@/features/richtext';
 import { iconKindFor, SocialIcon } from '@/features/profiles/SocialIcon';
 import { PhotoImg, photoOr, Pill, StudioCard, toneFor, useStudioPhoto } from '../kit';
 import { poolPhoto } from '../photos';
@@ -22,13 +22,16 @@ import { useViewer } from '@/core/auth/useViewer';
 import { useAfterWrite } from '@/core/useAfterWrite';
 import { cardLabel, DEFAULT_CARD_ORDER, isDefaultCardOrder, moveCardAcross, moveCardWithin, normalizeCardOrder, sameCardOrder, type CardId, type CardOrder } from '@/core/profile/cardOrder';
 import { ProfileSectionDnd, SortableColumn, SortableSection, useArrangeLayout } from '@/features/profiles/ProfileSectionDnd';
+import { stageText } from '../terms';
+import { fmtList, t as tr, useT } from '@/core/i18n';
+import { TranslatedRichText } from '@/features/languages/Translated';
 
 export type ProfileTabId = 'overview' | 'projects' | 'work' | 'credits' | 'skills' | 'activity' | 'admin';
 
 /** A card title with an optional action on the right (a link, or a button that opens another tab). */
 export function CardTitle({ id, children, action }: { id: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 border-b border-line pb-3">
+    <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-3">
       <h2 id={id} className="font-display text-[1.6rem] leading-tight">{children}</h2>
       {action}
     </div>
@@ -46,13 +49,13 @@ function ReelPlayer({ item }: { item: ReelItem }) {
   const embed = video ? embedFromUrl(video) : null;
   if (video && embed?.player === 'iframe') return <MediaEmbed url={video} className="my-0 rounded-lg" />;
   if (video && (video.startsWith('blob:') || embed?.player === 'video')) {
-    return <video src={video} controls preload="metadata" className="block aspect-video w-full rounded-lg border border-line bg-black" aria-label={item.entry.values.title || 'Reel'} />;
+    return <video src={video} controls preload="metadata" className="block aspect-video w-full rounded-lg border border-line bg-black" aria-label={item.entry.values.title || tr('studioProfile:Overview.reel')} />;
   }
   return (
     <div className="relative overflow-hidden rounded-lg border border-line">
-      <Still still={item.entry.still ?? { from: '#3a3226', to: '#0b0b0d', alt: item.entry.values.title || 'Reel' }} decorative className="aspect-video w-full" />
-      <span aria-hidden className="absolute inset-0 grid place-items-center"><span className="grid size-14 place-items-center rounded-full bg-black/55 text-white ring-1 ring-white/40"><Icon name="play" className="ml-1 size-5" /></span></span>
-      {item.entry.values.length && <span className="absolute bottom-2 right-2 rounded bg-black/70 px-1.5 py-0.5 text-xs tabular-nums text-white">{item.entry.values.length}</span>}
+      <Still still={item.entry.still ?? { from: '#3a3226', to: '#0b0b0d', alt: item.entry.values.title || tr('studioProfile:Overview.reel') }} decorative className="aspect-video w-full" />
+      <span aria-hidden className="absolute inset-0 grid place-items-center"><span className="grid size-14 place-items-center rounded-full bg-black/55 text-white ring-1 ring-white/40"><Icon name="play" className="ms-1 size-5" /></span></span>
+      {item.entry.values.length && <span className="absolute bottom-2 end-2 rounded bg-black/70 px-1.5 py-0.5 text-xs tabular-nums text-white">{item.entry.values.length}</span>}
     </div>
   );
 }
@@ -60,12 +63,13 @@ function ReelPlayer({ item }: { item: ReelItem }) {
 function FeaturedWork({ member, isOwner, onAll }: { member: Member; isOwner: boolean; onAll: () => void }) {
   const reels = reelsOf(member);
   const [i, setI] = useState(0);
+  const { t } = useT('studioProfile');
   if (!reels.length) {
     if (!isOwner) return null;
     return (
       <StudioCard aria-labelledby="featured-work" className="flex flex-col gap-3 p-5">
-        <CardTitle id="featured-work">Featured Work</CardTitle>
-        <p className="text-sm text-text/85">Add a reel from YouTube or Vimeo and it plays here. <Link to="/me/edit" className="text-tungsten hover:underline">Add to your portfolio</Link></p>
+        <CardTitle id="featured-work">{t('Overview.featuredWork')}</CardTitle>
+        <p className="text-sm text-text/85">{t('Overview.addReel')} <Link to="/me/edit" className="text-tungsten hover:underline">{t('Panels.addPortfolio')}</Link></p>
       </StudioCard>
     );
   }
@@ -75,24 +79,24 @@ function FeaturedWork({ member, isOwner, onAll }: { member: Member; isOwner: boo
   const go = (d: number) => setI((at + d + reels.length) % reels.length);
   return (
     <StudioCard aria-labelledby="featured-work" className="flex flex-col gap-4 p-5" aria-roledescription="carousel">
-      <CardTitle id="featured-work" action={<TabJump label="View all work" onClick={onAll} />}>Featured Work</CardTitle>
+      <CardTitle id="featured-work" action={<TabJump label={t('Overview.viewAllWork')} onClick={onAll} />}>{t('Overview.featuredWork')}</CardTitle>
       <div className="flex items-center gap-3">
-        {reels.length > 1 && <button type="button" onClick={() => go(-1)} className="hidden size-10 shrink-0 place-items-center rounded-full border border-line hover:border-tungsten hover:text-tungsten sm:grid"><MiniIcon name="chevronLeft" /><span className="sr-only">Previous reel</span></button>}
+        {reels.length > 1 && <button type="button" onClick={() => go(-1)} className="hidden size-10 shrink-0 place-items-center rounded-full border border-line hover:border-tungsten hover:text-tungsten sm:grid"><MiniIcon name="chevronLeft" /><span className="sr-only">{t('Overview.prevReel')}</span></button>}
         <div className="grid min-w-0 flex-1 gap-5 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]" aria-live="polite">
           <ReelPlayer item={item} />
           <div className="flex min-w-0 flex-col gap-1.5">
-            <h3 className="font-display text-2xl leading-tight">{item.entry.values.title || 'Untitled reel'}</h3>
+            <h3 className="font-display text-2xl leading-tight">{item.entry.values.title || t('Overview.untitled')}</h3>
             <p className="text-sm text-text/85">{[item.section.label, item.entry.values.length].filter(Boolean).join(' • ')}</p>
-            {!playable && <p className="text-xs text-text/85">Sample reel. Add a YouTube or Vimeo link to play it here.</p>}
+            {!playable && <p className="text-xs text-text/85">{t('Overview.sample')}</p>}
           </div>
         </div>
-        {reels.length > 1 && <button type="button" onClick={() => go(1)} className="hidden size-10 shrink-0 place-items-center rounded-full border border-line hover:border-tungsten hover:text-tungsten sm:grid"><MiniIcon name="chevronRight" /><span className="sr-only">Next reel</span></button>}
+        {reels.length > 1 && <button type="button" onClick={() => go(1)} className="hidden size-10 shrink-0 place-items-center rounded-full border border-line hover:border-tungsten hover:text-tungsten sm:grid"><MiniIcon name="chevronRight" /><span className="sr-only">{t('Overview.nextReel')}</span></button>}
       </div>
       {reels.length > 1 && (
         <div className="flex justify-center gap-2">
           {reels.map((r, n) => (
             <button key={r.entry.id} type="button" aria-current={n === at} onClick={() => setI(n)} className={clsx('size-2.5 rounded-full', n === at ? 'bg-tungsten' : 'bg-text/40 hover:bg-text/70')}>
-              <span className="sr-only">Reel {n + 1}: {r.entry.values.title}</span>
+              <span className="sr-only">{t('Overview.reelN', { n: n + 1, title: r.entry.values.title })}</span>
             </button>
           ))}
         </div>
@@ -103,26 +107,28 @@ function FeaturedWork({ member, isOwner, onAll }: { member: Member; isOwner: boo
 
 export function ProjectTile({ item }: { item: MemberProject }) {
   const { project, role } = item;
+  const { t } = useT('studioProfile');
   const photo = photoOr(project.still, useStudioPhoto(poolPhoto('project', project.id)));
   const to = `/${project.kind === 'Challenge' ? 'challenges' : 'projects'}/${project.id}`;
   return (
     <li className="flex min-w-0 flex-col gap-2">
       <Link to={to} className="block h-28 overflow-hidden rounded-lg border border-line transition hover:border-tungsten/60"><PhotoImg photo={photo} /><span className="sr-only">{project.title}</span></Link>
-      <h3 className="truncate text-sm font-medium"><Link to={to} className="hover:text-tungsten">{project.title}</Link></h3>
+      <h3 className="break-words text-sm font-medium"><Link to={to} className="hover:text-tungsten">{project.title}</Link></h3>
       <div className="flex flex-wrap gap-1.5">
-        {project.stage && <Pill tone={toneFor(project.stage)}>{project.stage}</Pill>}
-        {project.status === 'closed' && <Pill tone="neutral">Closed</Pill>}
+        {project.stage && <Pill tone={toneFor(project.stage)}>{stageText(project.stage)}</Pill>}
+        {project.status === 'closed' && <Pill tone="neutral">{t('Overview.closed')}</Pill>}
       </div>
-      <p className="break-words text-xs text-text/85">{role}</p>
+      <p className="break-words text-xs text-text/85">{item.owner ? t('Overview.owner') : role}</p>
     </li>
   );
 }
 
 function RecentProjects({ projects, onAll }: { projects: MemberProject[]; onAll: () => void }) {
+  const { t } = useT('studioProfile');
   if (!projects.length) return null;
   return (
     <StudioCard aria-labelledby="recent-projects" className="flex flex-col gap-4 p-5">
-      <CardTitle id="recent-projects" action={projects.length > 3 ? <TabJump label="View all projects" onClick={onAll} /> : undefined}>Recent Projects</CardTitle>
+      <CardTitle id="recent-projects" action={projects.length > 3 ? <TabJump label={t('Overview.viewAllProjects')} onClick={onAll} /> : undefined}>{t('Overview.recentProjects')}</CardTitle>
       <ul className="grid gap-4 sm:grid-cols-3">{projects.slice(0, 3).map((p) => <ProjectTile key={p.project.id} item={p} />)}</ul>
     </StudioCard>
   );
@@ -130,20 +136,21 @@ function RecentProjects({ projects, onAll }: { projects: MemberProject[]; onAll:
 
 function Glance({ member }: { member: Member }) {
   const { roles } = skillsOf(member);
+  const { t } = useT('studioProfile');
   const rows: { icon: React.ReactNode; label: string; value: string }[] = [
-    ...(roles[0] ? [{ icon: <Icon name="projects" className="size-4" />, label: 'Primary', value: roles[0] }] : []),
-    ...(roles.length > 1 ? [{ icon: <Icon name="users" className="size-4" />, label: 'Also', value: roles.slice(1).join(', ') }] : []),
-    ...(member.location ? [{ icon: <MiniIcon name="pin" />, label: 'Based in', value: member.location }] : []),
-    ...(member.pronouns ? [{ icon: <MiniIcon name="person" />, label: 'Pronouns', value: member.pronouns }] : []),
-    ...(member.openToCollaborate ? [{ icon: <Icon name="globe" className="size-4" />, label: 'Open to', value: 'Collaborating' }] : []),
+    ...(roles[0] ? [{ icon: <Icon name="projects" className="size-4" />, label: t('Overview.primary'), value: roles[0] }] : []),
+    ...(roles.length > 1 ? [{ icon: <Icon name="users" className="size-4" />, label: t('Overview.also'), value: fmtList(roles.slice(1)) }] : []),
+    ...(member.location ? [{ icon: <MiniIcon name="pin" />, label: t('Overview.basedIn'), value: member.location }] : []),
+    ...(member.pronouns ? [{ icon: <MiniIcon name="person" />, label: t('Overview.pronouns'), value: member.pronouns }] : []),
+    ...(member.openToCollaborate ? [{ icon: <Icon name="globe" className="size-4" />, label: t('Overview.openTo'), value: t('Overview.collaborating') }] : []),
   ];
   return (
     <StudioCard aria-labelledby="at-a-glance" className="flex flex-col gap-3 p-5">
-      <CardTitle id="at-a-glance">At a Glance</CardTitle>
+      <CardTitle id="at-a-glance">{t('Overview.glance')}</CardTitle>
       <dl className="flex flex-col gap-2.5 text-sm">
         {rows.map((r) => (
-          <div key={r.label} className="flex items-start gap-3">
-            <dt className="flex shrink-0 items-start gap-3 font-semibold"><span aria-hidden className="mt-0.5 text-text/85">{r.icon}</span>{r.label}:</dt>
+          <div key={r.label} className="flex flex-wrap items-start gap-x-3">
+            <dt className="flex shrink-0 items-start gap-3 font-semibold"><span aria-hidden className="mt-0.5 text-text/85">{r.icon}</span>{t('Overview.labelColon', { label: r.label })}</dt>
             <dd className="min-w-0 text-text/85">{r.value}</dd>
           </div>
         ))}
@@ -155,18 +162,19 @@ function Glance({ member }: { member: Member }) {
 /** Roles and skills as two lists (Joey, 2026-11-15: skills are separate from roles). */
 export function RolesSkillsCard({ member, editTo }: { member: Member; editTo?: string }) {
   const { roles, skills } = skillsOf(member);
+  const { t } = useT('studioProfile');
   return (
     <>
       <StudioCard aria-labelledby="roles-card" className="flex flex-col gap-3 p-5">
-        <CardTitle id="roles-card" action={editTo ? <Link to={`${editTo}#roles-h`} className={actionClass}>Edit<span className="sr-only"> roles</span></Link> : undefined}>Roles</CardTitle>
+        <CardTitle id="roles-card" action={editTo ? <Link to={`${editTo}#roles-h`} className={actionClass}>{t('Panels.edit')}<span className="sr-only">{t('Panels.srRoles')}</span></Link> : undefined}>{t('Panels.roles')}</CardTitle>
         {roles.length ? <ul className="flex flex-wrap gap-2">{roles.map((s, i) => <li key={s}><Pill tone={i === 0 ? 'goldSolid' : 'gold'} className="px-3 py-1 text-[13px]">{s}</Pill></li>)}</ul>
-          : <p className="text-sm text-text/85">No roles chosen yet.</p>}
+          : <p className="text-sm text-text/85">{t('Overview.noRoles')}</p>}
       </StudioCard>
       {(skills.length > 0 || editTo) && (
         <StudioCard aria-labelledby="skills-card" className="flex flex-col gap-3 p-5">
-          <CardTitle id="skills-card" action={editTo ? <Link to={skillsEditLink(editTo)!} className={actionClass}>{skills.length ? 'Edit' : 'Add'}<span className="sr-only"> skills</span></Link> : undefined}>Skills</CardTitle>
-          {skills.length ? <ul className="flex flex-wrap gap-2">{skills.map((s) => <li key={s}><Link to={`/members?skill=${encodeURIComponent(s)}`} title={`Members with ${s}`} className="rounded-full hover:brightness-125"><Pill tone="gold" className="px-3 py-1 text-[13px]">{s}</Pill></Link></li>)}</ul>
-            : <p className="text-sm text-text/85">No skills listed yet.</p>}
+          <CardTitle id="skills-card" action={editTo ? <Link to={skillsEditLink(editTo)!} className={actionClass}>{skills.length ? t('Panels.edit') : t('Panels.add')}<span className="sr-only">{t('Panels.srSkills')}</span></Link> : undefined}>{t('Panels.skills')}</CardTitle>
+          {skills.length ? <ul className="flex flex-wrap gap-2">{skills.map((s) => <li key={s}><Link to={`/members?skill=${encodeURIComponent(s)}`} title={t('Panels.membersWith', { skill: s })} className="rounded-full hover:brightness-125"><Pill tone="gold" className="px-3 py-1 text-[13px]">{s}</Pill></Link></li>)}</ul>
+            : <p className="text-sm text-text/85">{t('Overview.noSkills')}</p>}
         </StudioCard>
       )}
     </>
@@ -174,10 +182,11 @@ export function RolesSkillsCard({ member, editTo }: { member: Member; editTo?: s
 }
 
 function LinksCard({ links }: { links: ProfileLink[] }) {
+  const { t } = useT('studioProfile');
   return (
     <StudioCard aria-labelledby="profile-links" className="flex flex-col gap-1 p-5">
-      <CardTitle id="profile-links">Links</CardTitle>
-      <ul className="flex flex-col divide-y divide-line" aria-label="Links">
+      <CardTitle id="profile-links">{t('Overview.links')}</CardTitle>
+      <ul className="flex flex-col divide-y divide-line" aria-label={t('Overview.links')}>
         {links.map((l, n) => {
           const kind = iconKindFor(l);
           const label = kind === l.kind ? linkLabel(l.kind) : linkLabel(kind);
@@ -186,10 +195,10 @@ function LinksCard({ links }: { links: ProfileLink[] }) {
             <li key={`${l.kind}-${n}`}>
               <a href={l.url} target="_blank" rel="noopener noreferrer nofollow ugc" className="flex items-center gap-3 py-3 text-sm transition hover:text-tungsten">
                 <SocialIcon kind={kind} className="size-5 shrink-0" />
-                <span className="w-24 shrink-0 font-medium">{label}</span>
+                <span className="w-24 shrink-0 break-words font-medium">{label}</span>
                 <span className="min-w-0 flex-1 truncate text-text/85">{where}</span>
-                <MiniIcon name="external" className="size-4 text-text/85" />
-                <span className="sr-only">(opens in a new tab)</span>
+                <MiniIcon name="external" className="size-4 text-text/85 rtl:-scale-x-100" />
+                <span className="sr-only">{t('Overview.newTab')}</span>
               </a>
             </li>
           );
@@ -206,6 +215,7 @@ export function ProfileOverview({ member, isOwner, editTo, projects, onTab, canA
   /** Opened from the profile editor's "Arrange sections" link. */
   startArranging?: boolean;
 }) {
+  const { t } = useT('studioProfile');
   const { viewer } = useViewer();
   const afterWrite = useAfterWrite();
   const saved = normalizeCardOrder(member.cardOrder ?? DEFAULT_CARD_ORDER);
@@ -216,10 +226,10 @@ export function ProfileOverview({ member, isOwner, editTo, projects, onTab, canA
   const cards: Record<CardId, React.ReactNode> = {
     about: (
       <StudioCard aria-labelledby="about" className="flex flex-col gap-3 p-5">
-        <CardTitle id="about">About</CardTitle>
+        <CardTitle id="about">{t('Overview.about')}</CardTitle>
         {member.bio.trim()
-          ? <RichText text={member.bio} size="sm" className="text-[15px] text-text/90" />
-          : <p className="text-sm text-text/85">{isOwner ? <>Say a little about yourself and your work. <Link to="/me/edit" className="text-tungsten hover:underline">Add a bio</Link></> : 'No bio yet.'}</p>}
+          ? <TranslatedRichText kind="profile" id={member.id} field="bio" text={member.bio} size="sm" className="text-[15px] text-text/90" />
+          : <p className="text-sm text-text/85">{isOwner ? <>{t('Overview.bioPrompt')} <Link to="/me/edit" className="text-tungsten hover:underline">{t('Overview.addBio')}</Link></> : t('Overview.noBio')}</p>}
       </StudioCard>
     ),
     work: <FeaturedWork member={member} isOwner={isOwner} onAll={() => onTab('work')} />,
@@ -240,7 +250,7 @@ export function ProfileOverview({ member, isOwner, editTo, projects, onTab, canA
   }
   const column = (col: 'main' | 'side') => {
     const Tag = col === 'side' ? 'aside' : 'div';
-    const props = col === 'side' ? { 'aria-label': 'About this member' } : {};
+    const props = col === 'side' ? { 'aria-label': t('Overview.aside') } : {};
     if (!draft) return <Tag className="flex min-w-0 flex-col gap-5" {...props}>{order[col].map((id) => (cards[id] ? <div key={id} className="contents">{cards[id]}</div> : null))}</Tag>;
     return <Tag className="flex min-w-0 flex-col" {...props}><ArrangeCards col={col} order={draft} cards={cards} setDraft={setDraft} /></Tag>;
   };

@@ -1,0 +1,41 @@
+# Review: shell group (app, outreach, lab, onboarding, misc, services, emails)
+
+Strings I was unsure of. One line each: namespace.key, English, my translation(s), why.
+
+- app.Modules.casting, "Casting calls", es/fr "Castings", pt "Testes de elenco": "casting" is the everyday word in es/fr; pt uses "teste de elenco" (could also be "Chamadas de elenco").
+- app.Modules.connections, "Connections", es "Contactos", fr "Relations", pt "Conexões": should match whatever the Connections area uses.
+- app.Modules.jobs, "Job board", es "Bolsa de trabajo", fr "Offres d’emploi", pt "Vagas": short menu names, not literal.
+- app.Modules.lounge, "Lounge": kept as a place name, per the README.
+- app.Modules.fiscal, "Fiscal Sponsorship", es "Patrocinio fiscal", fr "Parrainage fiscal", pt "Patrocínio fiscal": US nonprofit concept with no exact equivalent; a native speaker may prefer keeping the English.
+- app.BuildInfo.env.staging, "Staging", es "Pruebas", fr "Préproduction", pt "Homologação": technical; staff-only label.
+- app.AppShell.tagline, "...where independent storytellers belong...", es "encuentran su sitio", fr "trouvent leur place", pt "se sentem em casa": "belong" has no one-word verb.
+- app.AppShell.joinFree, "Join free", fr "Inscription gratuite": a noun reads better on a French button than "Rejoindre gratuitement".
+- misc.NotFound.title, "That scene was cut", es "Esa escena quedó fuera del corte final", fr "Cette scène a été coupée au montage", pt "Essa cena foi cortada": film pun kept where it works.
+- misc.ModuleGate.off etc., "{{label}} is switched off", es "La sección {{label}} está desactivada" (same pattern in fr/pt): "La sección/La section/A seção" avoids the gender of each page name.
+- misc.ModuleGate.names.resources, "the resource library" (lower case in English, as before): capitalised in es/fr/pt since it always follows "La sección …".
+- misc.ModuleGate.upgrade, "Upgrade", es "Mejorar plan", fr "Changer de formule", pt "Fazer upgrade": should match the billing area's word.
+- misc.ModuleGate.higherTier, "a higher tier", es "un nivel superior", fr "une formule supérieure", pt "um plano superior": tier wording should match billing.
+- services.HumanCheck.label, "Human check", es "Comprobación de persona", fr "Vérification humaine", pt "Verificação humana": Cloudflare's own widget uses its own words.
+- onboarding.BasicsStep.locationPlaceholder, "Brooklyn, NY", es "Ciudad de México", fr "Paris", pt "São Paulo, SP": a local example in each language.
+- onboarding.BasicsStep.pronounsPlaceholder, "she/her, he/him, they/them…", es "ella, él, elle…", fr "elle, il, iel…", pt "ela/dela, ele/dele, elu/delu…": neutral pronouns (elle, iel, elu) are newer usage.
+- onboarding.Steps.cover.intro, "A still from your work", es "Un fotograma", fr "Un photogramme", pt "Um still": pt film crews say "still".
+- onboarding.Finished.eyebrow, "Welcome in", es "Te damos la bienvenida", pt "Boas-vindas": gender-neutral welcomes.
+- outreach.NewsletterPanel.title, "Newsletter", es "Boletín", fr/pt "Newsletter": fr and pt commonly keep the English word.
+- outreach.NewsletterPanel.failed_*, ", {{count}} couldn’t be delivered": starts with a comma because it is joined to "Sent to X of Y".
+- outreach.NewsletterPanel.daysLeft_*, ". About {{count}} more days at {{cap}} a day": starts with ". " for the same reason.
+- outreach.Unsubscribe.doneTitle, "You’re unsubscribed", es "Te diste de baja", fr "Vous êtes désabonné", pt "Inscrição cancelada": fr is masculine by default; pt avoids gender.
+- outreach.NewsletterPanel.pushNoKeys, "App ID and App API key": OneSignal's own field names kept in English.
+- lab.LabPage.previews.workshop.title, "Shoot With What You Got": kept in English in every language as the Lab's motto and workshop name (the intro paragraph translates it).
+- lab.LabPage.previews.challenge.title, "One Location, One Light", es "Una locación, una luz": "locación" is Latin American film usage; Spain says "localización".
+- lab.LabPage.testimonials.*.who, "Lab member, editor" / "Lab member, director", es "editora"/"director", fr "monteuse"/"réalisateur", pt "montadora"/"diretor": sample quotes; I picked one gender for each, since the words are gendered.
+- lab.LabPage.inside.resources.body, "Sweat Equity Agreement": kept as the document's name.
+- lab.ApplicationForm.errors.*: the form's validation messages come from core/lab/applicationSchema.ts in English; the form maps them to these keys by field (the English stays as the fallback).
+- lab.ApplicationForm.interests.*: the options are stored in English (database values); only their labels are translated.
+- lab.ApplicationStatus.invitedBy, "invited by {{name}}", es "invitación de {{name}}", pt "convite de {{name}}": avoids gendered "invitado/a".
+- Emails (supabase/functions/_shared/emailWords.ts), greetings: es "Hola, {name}:", fr "Bonjour {name},", pt "Olá, {name},": letter conventions in each language.
+- Emails, tier names: es "Talento / Cineasta / Estudio", fr "Talent / Cinéaste / Studio", pt "Talento / Cineasta / Estúdio" ("Emerging Storyteller" kept): should match whatever the billing area uses.
+- Emails, "Community Member tier", es "Miembro de la comunidad", fr "Membre de la communauté", pt "Membro da comunidade": should match billing.
+- Emails, guide AI label " (AI)": es/fr/pt " (IA)"; the AI footer says the guide is an AI in every language.
+- Emails, admin place names ("Admin, Support", "Admin, Health", "Settings, Notifications"): translated as es "Admin, Soporte / Estado / Configuración, Notificaciones", fr "Admin, Assistance / État / Paramètres", pt "Admin, Suporte / Saúde / Configurações": they must match the Admin and Settings areas' tab names once those are translated.
+- Emails, Joseph's first person: pt "eu mesmo leio" is masculine (Joseph); fine as he writes them.
+- Spanish is Latin American throughout (lead, 2026-11-16): "agregar", "Configuración", "celular", "Administrar", "Te extrañamos".

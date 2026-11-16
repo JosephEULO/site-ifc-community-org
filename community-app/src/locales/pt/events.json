@@ -1,0 +1,80 @@
+{
+  "Kinds": {
+    "Meetup": "Encontro",
+    "Workshop": "Oficina",
+    "Screening": "Exibição",
+    "RoughCuts": "Rough Cuts",
+    "Panel": "Painel",
+    "Challenge": "Desafio"
+  },
+  "KindOptions": {
+    "Meetup": "Encontro",
+    "Workshop": "Oficina",
+    "Screening": "Exibição",
+    "RoughCuts": "Rough Cuts (exibição de trabalhos em andamento)",
+    "Panel": "Painel ou palestra",
+    "Challenge": "Desafio"
+  },
+  "Statuses": {
+    "scheduled": "Confirmado",
+    "postponed": "Adiado",
+    "cancelled": "Cancelado"
+  },
+  "EventCard": {
+    "ownerLabel": "{{title}}",
+    "labMembers": "Membros do Lab",
+    "pending": "Aguardando aprovação",
+    "declined": "Recusado",
+    "declinedNote": "Recusado: {{note}}",
+    "view": "Ver evento",
+    "locked": "Este evento é para membros do Indie Film Lab.",
+    "aboutLab": "Sobre o Lab",
+    "edit": "Editar evento",
+    "pictureToggle": "Mostrar a imagem do evento sobre o banner",
+    "pictureToggleHint": "Ativado por padrão. Desativado: o banner aparece sem a imagem do evento."
+  },
+  "EventsPage": {
+    "eyebrow": "Encontrar",
+    "title": "Eventos e oficinas",
+    "preview": "Prévia: as confirmações ficam neste navegador",
+    "create": "Criar um evento",
+    "intro": "Oficinas, exibições, encontros e noites de Rough Cuts, online e em NY, NJ e Filadélfia."
+  },
+  "EventPage": {
+    "missing": "Este evento não está disponível",
+    "missingBody": "Ele pode ter sido removido, ou pode ser para membros de um Espaço do qual você não faz parte.",
+    "seeAll": "Ver todos os eventos",
+    "all": "Todos os eventos"
+  },
+  "EventFormDialog": {
+    "addPictures": "Adicione um banner e uma imagem",
+    "created": "{{title}} foi criado. Adicione o banner e a imagem agora, ou depois pela seção Admin do evento.",
+    "editTitle": "Editar {{title}}",
+    "submitTitle": "Sugerir um evento",
+    "editDescription": "Altere os detalhes, a data, o Espaço ou o status. Toda alteração fica no log de auditoria.",
+    "submitDescription": "A equipe analisa antes de ele aparecer em Eventos. Depois você adiciona o banner e a imagem.",
+    "createDescription": "Aparece em Eventos, e no Espaço escolhido, se houver. Depois você adiciona o banner e a imagem.",
+    "title": "Título",
+    "kind": "Tipo",
+    "starts": "Começa",
+    "ends": "Termina (opcional, para eventos de vários dias)",
+    "where": "Onde",
+    "wherePlaceholder": "Brooklyn, NY, ou Online (Zoom)",
+    "online": "É online",
+    "space": "Espaço (opcional)",
+    "wholeCollective": "Todo o Coletivo",
+    "status": "Status",
+    "summary": "Resumo",
+    "summaryPlaceholder": "Uma ou duas linhas para a lista de eventos",
+    "details": "Detalhes (opcional)",
+    "save": "Salvar alterações",
+    "submit": "Enviar para análise",
+    "createEvent": "Criar evento"
+  },
+  "EventPictures": {
+    "legend": "Banner e imagem",
+    "uploadBanner": "Enviar banner",
+    "uploadImage": "Enviar imagem",
+    "note": "Cada imagem é salva assim que você a escolhe, e fica no log de auditoria."
+  }
+}

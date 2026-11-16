@@ -25,7 +25,8 @@ import type { AppNotification, ApplicationAction, Comment, InvitePreview, LabAns
 import { canParticipateInSpace } from '../permissions';
 import { inviteProblems, reportProblems } from '../moderation/reports';
 import { checkAbout, HAS_PICTURE_OVER_BANNER, type PageOwner } from '../about';
-import { embedFromUrl, SUPPORTED_EMBED_SITES } from '../richtext';
+import { embedFromUrl, supportedEmbedSites } from '../richtext';
+import { t } from '@/core/i18n';
 import { createMockUploadAdapter, kindOf, type UploadAdapter, type UploadTarget } from '../media/upload';
 import { mediaConfig, pictureUrl, picturePath, signWithWorker } from '../media/provider';
 import { createR2UploadAdapter } from '../media/r2Upload';
@@ -1103,10 +1104,10 @@ export const uploadAdapterFor: typeof Mock.uploadAdapterFor = (target: UploadTar
 /** The app's own check, then the database's (public.video_link_site): both must name the same site. */
 export const checkVideoLink: typeof Mock.checkVideoLink = async (url) => {
   const info = embedFromUrl(url);
-  const refused = { ok: false as const, error: `That isn’t a link we can play. Use ${SUPPORTED_EMBED_SITES}.` };
+  const refused = { ok: false as const, error: t('core:Richtext.cantPlay', { sites: supportedEmbedSites() }) };
   if (!info) return refused;
   const { data, error } = await supabase().rpc('video_link_site', { url: url.trim() });
-  if (error) return { ok: false, error: 'That link couldn’t be checked just now. Try again.' };
+  if (error) return { ok: false, error: t('core:Richtext.cantCheck') };
   return data === info.site ? { ok: true, site: info.site } : refused;
 };
 

@@ -4,17 +4,16 @@
  * that misses a section (or names one twice, or one we don't know) is mended here, so the page always shows every
  * section once. The database's private.profile_layout_ok() accepts the same shape.
  */
+import { t } from '@/core/i18n';
+
 export type ProfileSectionId = 'roles' | 'about' | 'links' | 'portfolio' | 'posts';
 export type ProfileColumn = 'side' | 'main';
 export interface ProfileLayout { side: ProfileSectionId[]; main: ProfileSectionId[] }
 
-export const PROFILE_SECTIONS: { id: ProfileSectionId; label: string }[] = [
-  { id: 'roles', label: 'Roles' },
-  { id: 'about', label: 'About' },
-  { id: 'links', label: 'Links' },
-  { id: 'portfolio', label: 'Portfolio' },
-  { id: 'posts', label: 'Recent posts' },
-];
+export const PROFILE_SECTIONS: { id: ProfileSectionId; label: string }[] = (['roles', 'about', 'links', 'portfolio', 'posts'] as const).map((id) => ({
+  id,
+  get label() { return t(`core:ProfileSections.${id}`); },
+}));
 
 export const DEFAULT_PROFILE_LAYOUT: ProfileLayout = { side: ['roles', 'about', 'links'], main: ['portfolio', 'posts'] };
 
@@ -57,8 +56,8 @@ export function moveAcross(layout: ProfileLayout, id: ProfileSectionId): Profile
 
 export function layoutProblems(layout: unknown): string[] {
   const r = layout as Partial<ProfileLayout> | null;
-  if (!r || !Array.isArray(r.side) || !Array.isArray(r.main)) return ['The layout couldn’t be read. Try again.'];
+  if (!r || !Array.isArray(r.side) || !Array.isArray(r.main)) return [t('core:ProfileSections.unreadable')];
   const all = [...r.side, ...r.main];
-  if (all.length !== KNOWN.size || new Set(all).size !== all.length || all.some((x) => !KNOWN.has(x))) return ['Every section has to appear once. Reload and try again.'];
+  if (all.length !== KNOWN.size || new Set(all).size !== all.length || all.some((x) => !KNOWN.has(x))) return [t('core:ProfileSections.once')];
   return [];
 }

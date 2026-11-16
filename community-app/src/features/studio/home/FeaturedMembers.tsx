@@ -8,6 +8,7 @@ import type { Member } from '@/core/types';
 import { Avatar } from '@/design-system';
 import { SectionTitle, StudioCard } from '../kit';
 import { useHomeModules } from './useHomeModules';
+import { useT } from '@/core/i18n';
 
 /** The member list the Home page reads (Featured Members and Members Online share it). */
 export function useHomeMembers() {
@@ -37,6 +38,7 @@ export function FeaturedMembers() {
   const { viewer } = useViewer();
   const modules = useHomeModules();
   const { data } = useHomeMembers();
+  const { t } = useT('studio');
   if (!modules.has('members')) return null;
   const picks = (data ?? [])
     .filter((m) => m.id !== viewer.member?.id && m.roles.length > 0)
@@ -46,7 +48,7 @@ export function FeaturedMembers() {
   const more = modules.has('discover') ? '/discover' : '/members';
   return (
     <StudioCard aria-labelledby="home-featured-members" className="p-4">
-      <SectionTitle id="home-featured-members" to={more} linkLabel="Discover More" className="mb-3">Featured Members</SectionTitle>
+      <SectionTitle id="home-featured-members" to={more} linkLabel={t('Members.discoverMore')} className="mb-3">{t('Members.featured')}</SectionTitle>
       {!data ? (
         <div className="h-28 animate-pulse rounded-lg bg-surface-2" />
       ) : (
@@ -70,14 +72,15 @@ export function FeaturedMembers() {
 export function YourSpaces() {
   const { viewer, account } = useViewer();
   const version = useSession((s) => s.storeVersion);
+  const { t } = useT('studio');
   const { data } = useQuery({ queryKey: ['spaces', account.id, version], queryFn: () => getSpaces(viewer), enabled: Boolean(viewer.member) });
   if (!viewer.member) return null;
   const mine = (data ?? []).filter((s) => viewer.spaceIds.includes(s.id));
   return (
     <StudioCard aria-labelledby="home-your-spaces" className="p-4">
-      <SectionTitle id="home-your-spaces" to="/spaces" linkLabel="Browse" className="mb-2">Your Spaces</SectionTitle>
+      <SectionTitle id="home-your-spaces" to="/spaces" linkLabel={t('Members.browse')} className="mb-2">{t('Members.yourSpaces')}</SectionTitle>
       {mine.length === 0 ? (
-        <p className="text-sm text-muted">You haven't joined a Space yet.</p>
+        <p className="text-sm text-muted">{t('Members.noSpaces')}</p>
       ) : (
         <ul className="flex flex-col">
           {mine.map((s) => (

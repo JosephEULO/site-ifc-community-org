@@ -1,3 +1,4 @@
+import { t } from '@/core/i18n';
 import type { MemberCard } from '../collab/types';
 
 /** The five stages (Joey's mockup 08 defaults, 2026-11-16). */
@@ -64,13 +65,13 @@ export function stageKeyFrom(text: string): StageKey {
 
 export function projectProblems(i: ProjectFormInput): string[] {
   const e: string[] = [];
-  if (i.title.trim().length < 3 || i.title.trim().length > 100) e.push('Project titles need 3 to 100 characters.');
-  if (i.summary.trim().length < 10 || i.summary.trim().length > 300) e.push('Describe the project in 10 to 300 characters.');
-  if (!STAGES.some((s) => s.key === i.stageKey)) e.push('Choose a stage.');
-  if (i.format && !(FORMATS as readonly string[]).includes(i.format)) e.push('Choose a format.');
-  if (i.genre.trim().length > 40) e.push('Keep the genre to 40 characters.');
-  if (i.location.trim().length > 80) e.push('Keep the place to 80 characters.');
-  if (i.lookingFor.filter((x) => x.trim()).length > 8) e.push('List up to 8 roles you’re looking for.');
+  if (i.title.trim().length < 3 || i.title.trim().length > 100) e.push(t('core:Projects.title'));
+  if (i.summary.trim().length < 10 || i.summary.trim().length > 300) e.push(t('core:Projects.summary'));
+  if (!STAGES.some((s) => s.key === i.stageKey)) e.push(t('core:Projects.stage'));
+  if (i.format && !(FORMATS as readonly string[]).includes(i.format)) e.push(t('core:Projects.format'));
+  if (i.genre.trim().length > 40) e.push(t('core:Projects.genre'));
+  if (i.location.trim().length > 80) e.push(t('core:Projects.location'));
+  if (i.lookingFor.filter((x) => x.trim()).length > 8) e.push(t('core:Projects.lookingFor'));
   return e;
 }
 

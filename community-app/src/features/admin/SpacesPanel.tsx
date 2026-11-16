@@ -9,13 +9,14 @@ import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import type { Member, SpaceVisibility } from '@/core/types';
 import { Button, Card, Pill, Skeleton } from '@/design-system';
-import { visibilityLabel, visibilityExplainer } from '../spaces/SpacesPage';
 import { useAdminMutation } from './useAdminMutation';
+import { tierLabel } from './adminFormat';
 import { CreateSpaceDialog } from './CreateSpaceDialog';
 import { keepEscapeInEditor, RichTextField } from '@/features/richtext';
 import { MoveToTrash } from './MoveToTrash';
 import { SpaceRequestsSection } from './SpaceRequestsSection';
 import { isSuperAdmin } from '@/core/permissions';
+import { fmtNumber, Trans, useT } from '@/core/i18n';
 
 const inputClass = 'w-full border border-line bg-surface-2 px-3 py-2.5 text-sm text-text focus:border-tungsten focus:outline-none';
 const labelClass = 'flex flex-col gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted';
@@ -24,6 +25,7 @@ const editableVisibility: SpaceVisibility[] = ['public', 'members', 'private'];
 type Row = AdminSettings['spaces'][number];
 
 function SpaceEditor({ row, allMembers, onClose }: { row: Row; allMembers: Member[]; onClose: () => void }) {
+  const { t } = useT('admin');
   const { viewer } = useViewer();
   const { space } = row;
   const isLab = space.id === LAB_SPACE_ID;
@@ -50,8 +52,8 @@ function SpaceEditor({ row, allMembers, onClose }: { row: Row; allMembers: Membe
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/70" />
         <Dialog.Content onEscapeKeyDown={keepEscapeInEditor} className="fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto border-t border-line bg-surface p-6 text-text sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-[min(92vw,620px)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:border">
-          <Dialog.Title className="font-display text-3xl">Edit {space.name}</Dialog.Title>
-          <Dialog.Description className="mt-1 text-sm text-muted">Every change is saved to the audit log.</Dialog.Description>
+          <Dialog.Title className="font-display text-3xl break-words">{t('SpaceEditor.title', { name: space.name })}</Dialog.Title>
+          <Dialog.Description className="mt-1 text-sm text-muted">{t('SpaceEditor.description')}</Dialog.Description>
           <form
             className="mt-5 flex flex-col gap-4"
             onSubmit={(e) => {
@@ -60,30 +62,30 @@ function SpaceEditor({ row, allMembers, onClose }: { row: Row; allMembers: Membe
               save.run(undefined);
             }}
           >
-            <label className={labelClass}>Name<input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} /></label>
-            <label className={labelClass}>Tagline<input value={tagline} onChange={(e) => setTagline(e.target.value)} className={inputClass} /></label>
-            <div className={labelClass}><span id={`desc-${space.id}`}>Description</span><RichTextField labelId={`desc-${space.id}`} value={description} onChange={setDescription} maxLength={600} variant="full" size="sm" /></div>
+            <label className={labelClass}>{t('SpaceForm.name')}<input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} /></label>
+            <label className={labelClass}>{t('SpaceForm.tagline')}<input value={tagline} onChange={(e) => setTagline(e.target.value)} className={inputClass} /></label>
+            <div className={labelClass}><span id={`desc-${space.id}`}>{t('SpaceForm.description')}</span><RichTextField labelId={`desc-${space.id}`} value={description} onChange={setDescription} maxLength={600} variant="full" size="sm" /></div>
             <label className={labelClass}>
-              Who can join
+              {t('SpaceForm.whoCanJoin')}
               {isLab ? (
-                <span className="text-sm normal-case tracking-normal text-text/85">Application only. Indie Film Lab always stays application only, so access only ever comes from your approval.</span>
+                <span className="text-sm normal-case tracking-normal text-text/85">{t('SpaceEditor.labOnly')}</span>
               ) : (
                 <select value={visibility} onChange={(e) => { setVisibility(e.target.value as SpaceVisibility); setConfirming(false); }} className={inputClass}>
-                  {editableVisibility.map((v) => <option key={v} value={v}>{visibilityLabel[v].text}</option>)}
+                  {editableVisibility.map((v) => <option key={v} value={v}>{t(`visibility.${v}`)}</option>)}
                 </select>
               )}
             </label>
-            {!isLab && <p className="-mt-2 text-xs text-muted">{visibilityExplainer[visibility]}</p>}
+            {!isLab && <p className="-mt-2 text-xs text-muted">{t(`visibilityExplainer.${visibility}`)}</p>}
             {!isLab && !isLounge && (
-              <label className={labelClass}>Tier needed to join
+              <label className={labelClass}>{t('SpaceEditor.tierNeeded')}
                 <select value={minTier} onChange={(e) => setMinTier(e.target.value as Tier['id'])} className={inputClass}>
-                  {TIERS.map((t) => <option key={t.id} value={t.id}>{t.id === 'community' ? 'Every member' : `${t.name} and up`}</option>)}
+                  {TIERS.map((x) => <option key={x.id} value={x.id}>{x.id === 'community' ? t('SpaceEditor.everyMember') : t('tierAndUp', { tier: tierLabel(x.id) })}</option>)}
                 </select>
-                <span className="normal-case tracking-normal text-xs font-normal">Members below it can see the Space but can’t join it themselves. People you or its moderators add, and people added by an invite link or a discount code, keep access.</span>
+                <span className="normal-case tracking-normal text-xs font-normal">{t('SpaceEditor.tierHint')}</span>
               </label>
             )}
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Moderators</legend>
+              <legend className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{t('SpaceForm.moderators')}</legend>
               <div className="grid gap-2 sm:grid-cols-2">
                 {allMembers.map((m) => (
                   <label key={m.id} className="flex items-center gap-2 text-sm">
@@ -96,13 +98,13 @@ function SpaceEditor({ row, allMembers, onClose }: { row: Row; allMembers: Membe
             </fieldset>
             {confirming && (
               <p role="alert" className="border border-tungsten/50 bg-surface-2 p-3 text-sm">
-                Changing who can join from <strong>{visibilityLabel[space.visibility].text}</strong> to <strong>{visibilityLabel[visibility].text}</strong> changes who can see this Space's posts. Save again to confirm.
+                <Trans t={t} i18nKey="SpaceEditor.confirmVisibility" values={{ from: t(`visibility.${space.visibility}`), to: t(`visibility.${visibility}`) }} components={{ strong: <strong /> }} />
               </p>
             )}
-            {save.errors.length > 0 && <ul role="alert" className="list-disc pl-5 text-sm text-danger">{save.errors.map((m) => <li key={m}>{m}</li>)}</ul>}
+            {save.errors.length > 0 && <ul role="alert" className="list-disc ps-5 text-sm text-danger">{save.errors.map((m) => <li key={m}>{m}</li>)}</ul>}
             <div className="flex flex-wrap justify-end gap-3">
-              <Dialog.Close asChild><Button type="button" variant="ghost">Cancel</Button></Dialog.Close>
-              <Button type="submit" disabled={save.pending}>{save.pending ? 'Saving…' : confirming ? 'Confirm and save' : 'Save changes'}</Button>
+              <Dialog.Close asChild><Button type="button" variant="ghost">{t('common:cancel')}</Button></Dialog.Close>
+              <Button type="submit" disabled={save.pending}>{save.pending ? t('common:saving') : confirming ? t('SpaceEditor.confirmSave') : t('SpaceEditor.saveChanges')}</Button>
             </div>
           </form>
         </Dialog.Content>
@@ -113,6 +115,7 @@ function SpaceEditor({ row, allMembers, onClose }: { row: Row; allMembers: Membe
 
 /** Space settings: details, who can join, and moderators. */
 export function SpacesPanel() {
+  const { t } = useT('admin');
   const { viewer, account } = useViewer();
   const version = useSession((s) => s.storeVersion);
   const { data } = useQuery({ queryKey: ['admin-settings', account.id, version], queryFn: () => getAdminSettings(viewer), placeholderData: keepPreviousData });
@@ -126,28 +129,27 @@ export function SpacesPanel() {
     <section aria-labelledby="spaces-h" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 id="spaces-h" className="font-display text-3xl">Spaces</h2>
-          <p className="mt-1 max-w-2xl text-sm text-muted">Create Spaces, and edit each one's details, who can join, and its moderators. Moderator powers are still an open decision, so for now they're listed on the Space's About tab.</p>
+          <h2 id="spaces-h" className="font-display text-3xl">{t('SpacesPanel.title')}</h2>
+          <p className="mt-1 max-w-2xl text-sm text-muted">{t('SpacesPanel.intro')}</p>
         </div>
-        <Button type="button" onClick={() => setCreating(true)} disabled={!members}>Create a Space</Button>
+        <Button type="button" onClick={() => setCreating(true)} disabled={!members}>{t('SpacesPanel.create')}</Button>
       </div>
       {isSuperAdmin(viewer) && <SpaceRequestsSection />}
       <ul className="grid gap-4 lg:grid-cols-2">
         {data.spaces.map((r) => {
-          const vis = visibilityLabel[r.space.visibility];
           return (
             <li key={r.space.id}>
               <Card className="flex h-full flex-col gap-3 p-5">
                 <div className="flex items-start justify-between gap-3">
                   <h3 className="font-display text-2xl leading-tight">{r.space.name}</h3>
-                  <Pill tone={r.space.visibility === 'application' ? 'lab' : 'neutral'}>{vis.text}</Pill>
+                  <Pill tone={r.space.visibility === 'application' ? 'lab' : 'neutral'}>{t(`visibility.${r.space.visibility}`)}</Pill>
                 </div>
                 <p className="text-sm text-text/85">{r.space.tagline}</p>
                 <p className="text-xs text-muted">
-                  {r.memberCount.toLocaleString()} members · Moderators: {r.moderators.length ? r.moderators.map((m) => m.displayName).join(', ') : 'none'}
+                  {t('SpacesPanel.memberCount', { count: r.memberCount, n: fmtNumber(r.memberCount) })} · {t('SpacesPanel.moderators', { names: r.moderators.length ? r.moderators.map((m) => m.displayName).join(', ') : t('SpacesPanel.none') })}
                 </p>
                 <div className="mt-auto flex flex-wrap items-center gap-3">
-                  <Button type="button" variant="secondary" className="px-4 py-2.5" onClick={() => setEditing(r.space.id)} aria-label={`Edit ${r.space.name}`}>Edit</Button>
+                  <Button type="button" variant="secondary" className="px-4 py-2.5" onClick={() => setEditing(r.space.id)} aria-label={t('SpacesPanel.editLabel', { name: r.space.name })}>{t('common:edit')}</Button>
                   {r.space.id !== LAB_SPACE_ID && r.space.id !== LOUNGE_SPACE_ID && <MoveToTrash kind="space" id={r.space.id} label={r.space.name} />}
                 </div>
               </Card>

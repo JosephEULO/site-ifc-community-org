@@ -7,14 +7,16 @@
  */
 import type { MouseEvent } from 'react';
 import { useLiveFor, useLiveStatus, type LiveTarget } from '@/core/live/status';
+import { useT } from '@/core/i18n';
 
 export type LiveBadgeSize = 'xs' | 'sm' | 'md' | 'lg';
 const TEXT: Record<LiveBadgeSize, string> = { xs: '7px', sm: '8px', md: '10px', lg: '12px' };
 
 export function LiveBadge({ size = 'sm' }: { size?: LiveBadgeSize }) {
+  const { t } = useT('ui');
   return (
     <span className="live-badge" aria-hidden style={{ fontSize: TEXT[size] }}>
-      <span className="live-badge-dot" />LIVE
+      <span className="live-badge-dot" />{t('LiveBadge.live')}
     </span>
   );
 }
@@ -29,6 +31,7 @@ export interface LiveAvatarState {
 
 export function useLiveAvatar(target: LiveTarget | null | undefined, large = false): LiveAvatarState {
   const session = useLiveFor(target);
+  const { t } = useT('ui');
   if (!session) return { live: false, sessionId: null, title: null, frame: {} };
   const onClickCapture = (e: MouseEvent) => {
     const open = useLiveStatus.getState().open;
@@ -41,11 +44,12 @@ export function useLiveAvatar(target: LiveTarget | null | undefined, large = fal
     live: true,
     sessionId: session.id,
     title: session.title,
-    frame: { className: 'live-avatar', ...(large ? { 'data-live-size': 'lg' as const } : {}), onClickCapture, title: `Live now: ${session.title}` },
+    frame: { className: 'live-avatar', ...(large ? { 'data-live-size': 'lg' as const } : {}), onClickCapture, title: t('LiveBadge.liveNowTitle', { title: session.title }) },
   };
 }
 
 /** Screen-reader words for a live picture (the picture itself is hidden from them). */
 export function LiveNote({ title }: { title: string | null }) {
-  return <span className="sr-only"> (live now{title ? `: ${title}` : ''})</span>;
+  const { t } = useT('ui');
+  return <span className="sr-only"> ({title ? t('LiveBadge.noteTitle', { title }) : t('LiveBadge.note')})</span>;
 }

@@ -1,0 +1,231 @@
+{
+  "LivePage": {
+    "membersOnly": "Le direct est réservé aux membres",
+    "join": "Rejoindre le Collectif",
+    "signIn": "Connectez-vous pour regarder les sessions en direct de vos Espaces.",
+    "unavailable": "Cette session n’est pas disponible",
+    "browseSpaces": "Parcourir les Espaces",
+    "unavailableHelp": "Elle se trouve peut-être dans un Espace auquel vous n’avez pas accès, ou elle n’existe pas.",
+    "liveNow": "En direct",
+    "ended": "Terminé",
+    "demo": "Aperçu : session d’exemple",
+    "aHost": "Un hôte",
+    "end": "Terminer la session",
+    "endedNotice": "Cette session en direct est terminée.",
+    "savedWithReplay": "Elle est enregistrée dans la <a>Bibliothèque de ressources</a>, dans Rediffusions, avec sa rediffusion, le chat et les questions.",
+    "saved": "Elle est enregistrée dans la <a>Bibliothèque de ressources</a>, dans Rediffusions, avec le chat et les questions.",
+    "keptHere": "Son chat et ses questions sont conservés ici."
+  },
+  "Stage": {
+    "tierTitle": "Le direct est inclus à partir d’Emerging Storyteller",
+    "tierHelp": "Passez à une adhésion supérieure pour regarder les sessions en direct, discuter et poser des questions.",
+    "seeMemberships": "Voir les adhésions",
+    "noReplay": "Pas de rediffusion : cette session n’a pas été enregistrée. Son chat et ses questions sont conservés ici.",
+    "replay": "Rediffusion",
+    "twitchTitle": "La rediffusion est sur Twitch",
+    "twitchHelp": "Twitch conserve les anciennes diffusions sur la chaîne de l’hôte. Le chat et les questions de cette session sont conservés ici.",
+    "watchOnTwitch": "Regarder sur Twitch",
+    "newTab": "(s’ouvre dans un nouvel onglet)",
+    "onSite": "Cette session a lieu sur {{site}}",
+    "dontShare": "Seules les personnes qui ont accès à cet Espace reçoivent ce lien. Merci de ne pas le partager en dehors du Collectif.",
+    "joinLive": "Rejoindre le direct",
+    "joinLiveSr": "sur {{site}} (s’ouvre dans un nouvel onglet)",
+    "meetingEnded": "La réunion est terminée.",
+    "anotherSite": "un autre site",
+    "zoomReason": "Pour l’instant, les réunions Zoom s’ouvrent dans Zoom. Le lecteur de réunion intégré de Zoom exige une version plus ancienne des outils sur lesquels ce site est construit.",
+    "otherReason": "Elle s’ouvre sur {{site}}, dans un nouvel onglet. Ce site n’intègre que les liens qu’il connaît : une page intégrée venant d’un site inconnu pourrait se faire passer pour le Collectif ou vous demander vos informations.",
+    "noFrameReason": "{{site}} ne permet pas d’afficher ses réunions dans d’autres sites : elle s’ouvre donc dans un nouvel onglet."
+  },
+  "LinkVideo": {
+    "cantPlay": "Ce flux ne peut pas être lu ici.",
+    "label": "En direct : {{title}}"
+  },
+  "ZoomMeetingInPage": {
+    "cantShow": "Cette réunion ne peut pas être affichée ici.",
+    "watchHere": "Regarder ici"
+  },
+  "Conversation": {
+    "label": "Chat et questions",
+    "tabs": {
+      "Chat": "Chat",
+      "Questions": "Questions"
+    },
+    "chatMessages": "Messages du chat",
+    "noMessages": "Aucun message pour l’instant. Dites bonjour.",
+    "noQuestions": "Aucune question pour l’instant.",
+    "ended": "Cette session en direct est terminée. Le chat et les questions sont conservés tels quels."
+  },
+  "MessageItem": {
+    "deleted": "Membre supprimé",
+    "answered": "Répondue",
+    "hidden": "Masqué",
+    "markUnanswered": "Marquer comme sans réponse",
+    "markAnswered": "Marquer comme répondue",
+    "restore": "Rétablir",
+    "hide": "Masquer",
+    "from": "message de {{name}}",
+    "aMember": "un membre",
+    "aMemberCap": "Un membre"
+  },
+  "Composer": {
+    "chatLabel": "Écrire dans le chat",
+    "questionLabel": "Poser une question",
+    "chatPlaceholder": "Dites quelque chose…",
+    "questionPlaceholder": "Votre question pour l’hôte…",
+    "ask": "Demander"
+  },
+  "EndDialog": {
+    "title": "Terminer cette session ?",
+    "description": "Le chat se ferme. Le lien de la rediffusion est ajouté à la bibliothèque de cet Espace, où les membres pourront le retrouver.",
+    "doneReplay": "Terminée. La rediffusion est dans la bibliothèque de l’Espace.",
+    "doneNoReplay": "Terminée. Il n’y avait pas de lien de rediffusion à enregistrer.",
+    "cameraFirst": "Arrêtez d’abord votre caméra pour que son enregistrement soit téléversé. La rediffusion est ensuite ajoutée à la bibliothèque de cet Espace.",
+    "replayLink": "Lien de la rediffusion (facultatif)",
+    "keepsRecording": "Laissez vide pour enregistrer le même lien : la plateforme y conserve l’enregistrement.",
+    "pasteRecording": "Collez l’adresse de l’enregistrement, s’il y en a un.",
+    "keepGoing": "Continuer"
+  },
+  "LiveNowBar": {
+    "label": "En direct",
+    "watch": "Regarder"
+  },
+  "MoreLive": {
+    "more_one": "+{{count}} autre en direct",
+    "more_other": "+{{count}} autres en direct",
+    "label": "Autres directs en cours"
+  },
+  "sessionWhen": {
+    "since": "En direct depuis {{time}}",
+    "ended": "Terminé {{time}}"
+  },
+  "CameraStage": {
+    "replayAlt": "Rediffusion du direct",
+    "notLoaded": "Ce lecteur n’est pas chargé dans l’aperçu.",
+    "notReady": "Le lecteur n’est pas prêt.",
+    "cantPlayPass": "Ce laissez-passer ne permet pas de lire le flux.",
+    "cantBroadcastPass": "Ce laissez-passer ne permet pas de diffuser.",
+    "cantPlayNow": "Le flux ne peut pas être lu pour le moment.",
+    "stream": "Flux de la caméra",
+    "connecting": "Connexion…",
+    "host": "Hôte",
+    "allowCamera": "Autorisez la caméra et le micro pour passer en direct.",
+    "cameraFailed": "La caméra n’a pas pu démarrer.",
+    "stopped": "La diffusion est arrêtée. Terminez la session pour fermer le chat.",
+    "stoppedUploaded": "La diffusion est arrêtée et la rediffusion est téléversée. Terminez la session pour l’enregistrer dans la bibliothèque de l’Espace.",
+    "stoppedNoUpload": "La diffusion est arrêtée, mais la rediffusion n’a pas été téléversée.",
+    "stoppedError": "La diffusion est arrêtée. {{error}}",
+    "yourCamera": "Votre caméra",
+    "ready": "Prêt quand vous l’êtes. Votre caméra et votre micro seront diffusés en direct aux personnes qui ont accès à cet Espace.",
+    "starting": "Démarrage…",
+    "start": "Démarrer la caméra",
+    "saving": "Enregistrement de la rediffusion…",
+    "stop": "Arrêter la caméra",
+    "recorded": "Votre caméra est enregistrée pour la rediffusion.",
+    "replayLabel": "Rediffusion : {{title}}",
+    "noReplay": "Cette session est terminée. Il n’y a pas de rediffusion."
+  },
+  "GoLiveDialog": {
+    "cantHostOther": "Vous ne pouvez pas diffuser d’autres liens ici.",
+    "cantHostCamera": "Vous ne pouvez pas diffuser en direct depuis la caméra ici.",
+    "offOther": "Pas encore connecté : les autres liens sont désactivés.",
+    "offCamera": "Pas encore connecté : le direct par caméra est désactivé.",
+    "anyLink": "N’importe quel lien https de flux ou de réunion.",
+    "minutesUsed": "Les minutes de caméra de ce mois sont épuisées.",
+    "minutesLeft_one": "Il reste {{minutes}} minute de caméra ce mois-ci.",
+    "minutesLeft_other": "Il reste {{minutes}} minutes de caméra ce mois-ci.",
+    "joinButton": "{{site}} : les membres voient un bouton « Rejoindre le direct ».",
+    "playsHere": "{{site}} : lu ici, au sein de la communauté.",
+    "fullLink": "Utilisez un lien https complet, comme https://example.com/live.",
+    "hls": "Un flux en direct (HLS) : lu ici, au sein de la communauté.",
+    "videoFile": "Un fichier vidéo : lu ici, au sein de la communauté.",
+    "unknownSite": "Les membres voient un bouton « Rejoindre le direct » qui l’ouvre dans un nouvel onglet. Les sites que la communauté ne connaît pas ne sont pas affichés dans la page, pour qu’ils ne puissent pas se faire passer pour le Collectif.",
+    "paste": "Collez un lien YouTube, Facebook, Twitch, Vimeo ou StreamYard (un lecteur), ou Zoom, Riverside ou Google Meet (un bouton « Rejoindre le direct »).",
+    "title": "Passer en direct dans {{space}}",
+    "description": "Les membres de cet Espace sont prévenus que vous êtes en direct, selon leurs réglages de notifications. Seules les personnes qui ont accès à cet Espace peuvent regarder ou rejoindre.",
+    "how": "Comment vous passez en direct",
+    "kindLink": "Un lien de flux ou de réunion",
+    "kindOther": "Un autre lien",
+    "kindCamera": "Depuis ma caméra",
+    "link": "Lien",
+    "sessionTitle": "Titre",
+    "about": "Le sujet (facultatif)",
+    "goLive": "Passer en direct"
+  },
+  "SpaceLive": {
+    "heading": "Direct",
+    "nobody": "Personne n’est en direct ici pour le moment.",
+    "replay": "Rediffusion · {{when}}"
+  },
+  "UnsubscribePage": {
+    "working": "Désabonnement en cours",
+    "done": "Vous êtes désabonné",
+    "back": "Retour au Collectif",
+    "doneHelp": "Vous ne recevrez plus d’e-mails du guide de la communauté. Tout le reste ne change pas.",
+    "failed": "Ce lien n’a pas fonctionné",
+    "failedHelp": "Il est peut-être incomplet. Réessayez le lien de l’e-mail."
+  },
+  "SpaceMeetings": {
+    "onNow": "En cours",
+    "heading": "Réunions",
+    "start": "Lancer une réunion",
+    "empty": "Aucune réunion pour l’instant. Lancez-en une maintenant ou planifiez-la : les membres rejoignent en vidéo, ici dans la page.",
+    "inMeeting": "{{n}} sur {{cap}} dans la réunion",
+    "hostedBy": "Animée par {{name}}"
+  },
+  "ScheduleMeetingDialog": {
+    "title": "Lancer une réunion dans {{space}}",
+    "description_one": "Les membres qui ont accès à cet Espace rejoignent en vidéo, ici dans la page. Jusqu’à {{count}} personne à la fois.",
+    "description_other": "Les membres qui ont accès à cet Espace rejoignent en vidéo, ici dans la page. Jusqu’à {{count}} personnes à la fois.",
+    "when": "Quand",
+    "now": "Maintenant",
+    "later": "Plus tard",
+    "dateTime": "Date et heure",
+    "schedule": "Planifier la réunion"
+  },
+  "Scheduled": {
+    "starts": "Début : {{when}}",
+    "hostHelp": "Lancez-la quand vous êtes prêt. Les membres qui ont accès à cet Espace pourront alors rejoindre en vidéo.",
+    "memberHelp": "Revenez quand elle commence. Vous la rejoindrez en vidéo, ici dans la page.",
+    "start": "Lancer la réunion"
+  },
+  "MeetingPage": {
+    "membersOnly": "Les réunions sont réservées aux membres",
+    "signIn": "Connectez-vous pour rejoindre les réunions de vos Espaces.",
+    "unavailable": "Cette réunion n’est pas disponible",
+    "onNow": "Réunion en cours",
+    "meeting": "Réunion",
+    "private": "Appel privé",
+    "demo": "Aperçu : personne n’est en vidéo",
+    "ended": "Cette réunion est terminée.",
+    "tierTitle": "Les réunions sont incluses à partir d’Emerging Storyteller",
+    "tierHelp": "Passez à une adhésion supérieure pour rejoindre les réunions en vidéo."
+  },
+  "Room": {
+    "endedForAll": "Vous avez terminé la réunion pour tout le monde.",
+    "notLoaded": "Le lecteur vidéo n’est pas chargé ici.",
+    "cantJoin": "Impossible de rejoindre la réunion pour le moment.",
+    "allowCamera": "Autorisez la caméra et le micro pour être vu et entendu.",
+    "left": "Vous avez quitté la réunion.",
+    "label": "Vidéo de la réunion",
+    "youreIn": "Vous y êtes",
+    "joinOnVideo": "Rejoindre en vidéo",
+    "previewOnly": "Aperçu seulement : aucune caméra n’est ouverte et personne n’est en vidéo.",
+    "joining": "Connexion…",
+    "offUntil": "Votre caméra et votre micro restent coupés jusqu’à ce que vous les activiez. Seules les personnes qui ont accès à cet Espace peuvent rejoindre.",
+    "joinAgain": "Rejoindre à nouveau",
+    "join": "Rejoindre la réunion",
+    "cameraOff": "Couper la caméra",
+    "cameraOn": "Activer la caméra",
+    "leave": "Quitter",
+    "endForAll": "Terminer pour tout le monde",
+    "people_one": "{{count}} dans la réunion",
+    "people_other": "{{count}} dans la réunion",
+    "end": "Terminer la réunion",
+    "you": "Vous",
+    "aloneIn": "Vous y êtes. Personne d’autre n’est encore en vidéo.",
+    "mute": "Couper le micro",
+    "unmute": "Réactiver le micro",
+    "inCall_one": "{{count}} dans l’appel",
+    "inCall_other": "{{count}} dans l’appel"
+  }
+}

@@ -16,11 +16,13 @@ import { SharePrompt } from '../media/SharePrompt';
 import { PostCard } from './PostCard';
 import { OnboardingPrompt } from '../onboarding/OnboardingPrompt';
 import { OlderPosts } from './OlderPosts';
+import { Trans, useT } from '@/core/i18n';
 
 const useHomeImages = useSiteImages;
 
 function Welcome() {
   const { viewer } = useViewer();
+  const { t } = useT('feed');
   const images = useHomeImages();
   const heroes = useSiteHeroes();
   const first = viewer.member?.displayName.split(' ')[0];
@@ -29,29 +31,27 @@ function Welcome() {
       banner={images.hero}
       shade={bannerShade(images.hero)}
       hero={heroes.hero}
-      label="Home page"
+      label={t('Welcome.bannerLabel')}
       showAdminNotes={isSuperAdmin(viewer)}
       decorative
       className="letterbox min-h-[220px] w-full rounded-[var(--radius-card)] border border-line sm:min-h-0"
     >
       <div className="absolute inset-0 flex flex-col justify-end p-6 sm:p-10">
-        <p className="label-caps text-tungsten">Lights. Camera. Community.</p>
-        <h1 className="mt-3 max-w-2xl font-display text-4xl leading-[1.02] sm:text-7xl">
+        <p className="label-caps text-tungsten">{t('Welcome.tagline')}</p>
+        <h1 className="mt-3 max-w-2xl font-display text-4xl leading-[1.02] break-words sm:text-7xl">
           {first ? (
-            <>Welcome back, <em className="text-tungsten">{first}.</em></>
+            <Trans t={t} i18nKey="Welcome.welcomeBack" values={{ name: first }} components={{ em: <em className="text-tungsten" /> }} />
           ) : (
-            <>A home for <em className="text-tungsten">independent storytellers.</em></>
+            <Trans t={t} i18nKey="Welcome.homeFor" components={{ em: <em className="text-tungsten" /> }} />
           )}
         </h1>
         <p className="mt-3 max-w-lg text-sm text-text/80 sm:text-base">
-          {first
-            ? 'See what the community is making, share your latest work, and find your next collaborator.'
-            : 'Connect with actors, artists and filmmakers. Share your work, learn together, and find where you belong.'}
+          {first ? t('Welcome.memberIntro') : t('Welcome.visitorIntro')}
         </p>
         {!first && (
           <div className="mt-5 flex flex-wrap gap-2">
-            <ButtonLink to="/join">Join the Collective, free</ButtonLink>
-            <ButtonLink to="/members" variant="secondary">Meet the community</ButtonLink>
+            <ButtonLink to="/join">{t('Welcome.joinFree')}</ButtonLink>
+            <ButtonLink to="/members" variant="secondary">{t('Welcome.meet')}</ButtonLink>
           </div>
         )}
       </div>
@@ -65,20 +65,21 @@ function Welcome() {
  */
 function HomeAdmin() {
   const { viewer } = useViewer();
+  const { t } = useT('feed');
   const refresh = useRefreshAfterPicture();
   const images = useHomeImages();
   if (!isSuperAdmin(viewer)) return null;
   return (
-    <AdminSection context="the Home page">
+    <AdminSection context={t('HomeAdmin.context')}>
       <PageAdminPanel
-        ownerLabel="the Home page’s"
+        ownerLabel={t('HomeAdmin.ownerLabel')}
         pictureOwner={{ kind: 'site', id: 'home_banner' }}
         banner={{ current: images.hero, shade: bannerShade(images.hero), onSave: async (p) => refresh(await setHomeImage(viewer, 'hero', p)), onSaveShade: async (s) => refresh(await setHomeImageShade(viewer, 'hero', s)) }}
         slides={{ owner: { kind: 'site', slot: 'hero' }, banner: images.hero, bannerShade: bannerShade(images.hero), pageHasTitle: true, onChanged: refresh }}
       >
         <section aria-labelledby="home-lab-card" className="flex flex-col gap-3 border-t border-line pt-4">
-          <h3 id="home-lab-card" className="label-caps text-tungsten">Indie Film Lab card</h3>
-          <div><PictureEditButton slot="banner" trigger="button" label="Change card picture" ownerLabel="the Indie Film Lab card on the Home page" owner={{ kind: 'site', id: 'home_lab_card' }} current={images.lab} onSave={async (p) => refresh(await setHomeImage(viewer, 'lab', p))} /></div>
+          <h3 id="home-lab-card" className="label-caps text-tungsten">{t('HomeAdmin.labCard')}</h3>
+          <div><PictureEditButton slot="banner" trigger="button" label={t('HomeAdmin.changeCardPicture')} ownerLabel={t('HomeAdmin.labCardOwner')} owner={{ kind: 'site', id: 'home_lab_card' }} current={images.lab} onSave={async (p) => refresh(await setHomeImage(viewer, 'lab', p))} /></div>
         </section>
       </PageAdminPanel>
     </AdminSection>
@@ -86,12 +87,13 @@ function HomeAdmin() {
 }
 
 function UpcomingEvents() {
+  const { t } = useT('feed');
   const { data } = useQuery({ queryKey: ['events'], queryFn: getEvents });
   return (
     <Card as="section" className="p-5">
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="font-display text-3xl">Coming up</h2>
-        <Link to="/events" className="label-caps text-[10px] text-tungsten hover:underline">All events →</Link>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-display text-3xl">{t('UpcomingEvents.title')}</h2>
+        <Link to="/events" className="label-caps text-[10px] text-tungsten hover:underline">{t('UpcomingEvents.all')} →</Link>
       </div>
       <ul className="flex flex-col gap-4">
         {(data ?? []).slice(0, 3).map((e) => {
@@ -104,7 +106,7 @@ function UpcomingEvents() {
               </span>
               <span>
                 <span className="block text-sm font-medium leading-snug">{e.title}</span>
-                <span className="block text-xs text-muted">{e.kind} · {e.location}</span>
+                <span className="block text-xs text-muted">{t(`eventKinds.${e.kind}`, { defaultValue: e.kind })} · {e.location}</span>
               </span>
             </li>
           );
@@ -116,18 +118,19 @@ function UpcomingEvents() {
 
 function YourSpaces() {
   const { viewer, account } = useViewer();
+  const { t } = useT('feed');
   const version = useSession((s) => s.storeVersion);
   const { data } = useQuery({ queryKey: ['spaces', account.id, version], queryFn: () => getSpaces(viewer), enabled: Boolean(viewer.member) });
   if (!viewer.member) return null;
   const mine = (data ?? []).filter((s) => viewer.spaceIds.includes(s.id));
   return (
     <Card as="section" className="p-5">
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-display text-2xl">Your Spaces</h2>
-        <Link to="/spaces" className="label-caps text-[10px] text-tungsten hover:underline">Browse →</Link>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-display text-2xl">{t('YourSpaces.title')}</h2>
+        <Link to="/spaces" className="label-caps text-[10px] text-tungsten hover:underline">{t('YourSpaces.browse')} →</Link>
       </div>
       {mine.length === 0 ? (
-        <p className="text-sm text-muted">You haven't joined a Space yet.</p>
+        <p className="text-sm text-muted">{t('YourSpaces.none')}</p>
       ) : (
         <ul className="flex flex-col gap-1">
           {mine.map((s) => (
@@ -145,16 +148,18 @@ function YourSpaces() {
 }
 
 function LabTeaser() {
+  const { t } = useT('feed');
   const images = useHomeImages();
   return (
     <Card as="section" className="overflow-hidden">
       <Still still={images.lab} decorative className="h-24">
       </Still>
       <div className="p-5">
+        {/* i18n-ignore: a name kept in English */}
         <p className="label-caps text-tungsten">Indie Film Lab</p>
-        <p className="mt-2 font-display text-2xl leading-tight">Workshops, challenges and <em className="text-tungsten">Rough Cuts</em> screenings.</p>
+        <p className="mt-2 font-display text-2xl leading-tight"><Trans t={t} i18nKey="LabTeaser.body" components={{ em: <em className="text-tungsten" /> }} /></p>
         <Link to="/lab" className="label-caps mt-4 inline-flex items-center gap-1 text-tungsten hover:underline">
-          Enter the Lab <Icon name="arrow" className="size-4" />
+          {t('LabTeaser.enter')} <Icon name="arrow" className="size-4 rtl:-scale-x-100" />
         </Link>
       </div>
     </Card>
@@ -164,19 +169,21 @@ function LabTeaser() {
 /** Calm layout: a short greeting instead of the big banner. */
 function CalmWelcome() {
   const { viewer } = useViewer();
+  const { t } = useT('feed');
   const first = viewer.member?.displayName.split(' ')[0];
+  const em = { em: <em className="text-tungsten" /> };
   return (
     <header className="flex flex-col gap-2">
-      <h1 className="font-display text-4xl leading-tight sm:text-5xl">
-        {first ? <>Welcome back, <em className="text-tungsten">{first}.</em></> : <>A home for <em className="text-tungsten">independent storytellers.</em></>}
+      <h1 className="font-display text-4xl leading-tight break-words sm:text-5xl">
+        {first ? <Trans t={t} i18nKey="Welcome.welcomeBack" values={{ name: first }} components={em} /> : <Trans t={t} i18nKey="Welcome.homeFor" components={em} />}
       </h1>
       <p className="max-w-xl text-muted">
-        {first ? 'Here’s what the community is sharing.' : 'Connect with actors, artists and filmmakers, share your work and find where you belong.'}
+        {first ? t('CalmWelcome.memberIntro') : t('CalmWelcome.visitorIntro')}
       </p>
       {!first && (
         <div className="mt-3 flex flex-wrap gap-2">
-          <ButtonLink to="/join">Join the Collective, free</ButtonLink>
-          <ButtonLink to="/members" variant="secondary">Meet the community</ButtonLink>
+          <ButtonLink to="/join">{t('Welcome.joinFree')}</ButtonLink>
+          <ButtonLink to="/members" variant="secondary">{t('Welcome.meet')}</ButtonLink>
         </div>
       )}
     </header>
@@ -185,14 +192,15 @@ function CalmWelcome() {
 
 /** Calm layout: the next few events as a plain list, no frame. */
 function CalmComingUp() {
+  const { t } = useT('feed');
   const { data } = useQuery({ queryKey: ['events'], queryFn: getEvents });
   const next = (data ?? []).slice(0, 3);
   if (next.length === 0) return null;
   return (
     <section aria-labelledby="calm-coming-up" className="flex flex-col gap-3">
-      <div className="flex items-baseline justify-between">
-        <h2 id="calm-coming-up" className="text-sm font-medium">Coming up</h2>
-        <Link to="/events" className="text-xs text-muted hover:text-tungsten">All events</Link>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="calm-coming-up" className="text-sm font-medium">{t('UpcomingEvents.title')}</h2>
+        <Link to="/events" className="text-xs text-muted hover:text-tungsten">{t('UpcomingEvents.all')}</Link>
       </div>
       <ul className="flex flex-col gap-3">
         {next.map((e) => {
@@ -206,7 +214,7 @@ function CalmComingUp() {
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate text-sm group-hover:text-tungsten">{e.title}</span>
-                  <span className="block break-words text-xs text-muted">{e.kind} · {e.location}</span>
+                  <span className="block break-words text-xs text-muted">{t(`eventKinds.${e.kind}`, { defaultValue: e.kind })} · {e.location}</span>
                 </span>
               </Link>
             </li>
@@ -220,18 +228,19 @@ function CalmComingUp() {
 /** Calm layout: your Spaces as a plain list, no frame. */
 function CalmYourSpaces() {
   const { viewer, account } = useViewer();
+  const { t } = useT('feed');
   const version = useSession((s) => s.storeVersion);
   const { data } = useQuery({ queryKey: ['spaces', account.id, version], queryFn: () => getSpaces(viewer), enabled: Boolean(viewer.member) });
   if (!viewer.member) return null;
   const mine = (data ?? []).filter((s) => viewer.spaceIds.includes(s.id));
   return (
     <section aria-labelledby="calm-your-spaces" className="flex flex-col gap-2">
-      <div className="flex items-baseline justify-between">
-        <h2 id="calm-your-spaces" className="text-sm font-medium">Your Spaces</h2>
-        <Link to="/spaces" className="text-xs text-muted hover:text-tungsten">Browse</Link>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="calm-your-spaces" className="text-sm font-medium">{t('YourSpaces.title')}</h2>
+        <Link to="/spaces" className="text-xs text-muted hover:text-tungsten">{t('YourSpaces.browse')}</Link>
       </div>
       {mine.length === 0 ? (
-        <p className="text-sm text-muted">You haven't joined a Space yet.</p>
+        <p className="text-sm text-muted">{t('YourSpaces.none')}</p>
       ) : (
         <ul className="flex flex-col">
           {mine.map((s) => (
@@ -250,6 +259,7 @@ function CalmYourSpaces() {
 
 export function HomePage() {
   const { viewer, account } = useViewer();
+  const { t } = useT('feed');
   const { data, isLoading } = useQuery({ queryKey: ['feed', account.id], queryFn: () => getFeed(viewer) });
   const calm = useLayout() === 'calm';
 
@@ -260,8 +270,8 @@ export function HomePage() {
         <HomeAdmin />
         <div className="grid gap-12 xl:grid-cols-[minmax(0,640px)_240px] xl:justify-between">
           <section aria-labelledby="feed-heading" className="flex min-w-0 flex-col gap-6">
-            <h2 id="feed-heading" className="sr-only">Community feed</h2>
-            {!viewer.member && <p className="text-xs text-muted">Showing public posts</p>}
+            <h2 id="feed-heading" className="sr-only">{t('HomePage.feed')}</h2>
+            {!viewer.member && <p className="text-xs text-muted">{t('HomePage.publicOnly')}</p>}
             <OnboardingPrompt />
             <SharePrompt />
             {isLoading && [0, 1].map((i) => <Skeleton key={i} className="h-72" />)}
@@ -270,7 +280,7 @@ export function HomePage() {
             ))}
             {data && <OlderPosts key={data?.at(-1)?.post.id ?? 'none'} firstPage={data} />}
           </section>
-          <aside className="flex flex-col gap-8 xl:sticky xl:top-20 xl:self-start" aria-label="Highlights">
+          <aside className="flex flex-col gap-8 xl:sticky xl:top-20 xl:self-start" aria-label={t('HomePage.highlights')}>
             <CalmComingUp />
             <CalmYourSpaces />
           </aside>
@@ -285,9 +295,9 @@ export function HomePage() {
       <HomeAdmin />
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_320px]">
         <section aria-labelledby="feed-heading" className="flex min-w-0 flex-col gap-5">
-          <div className="flex items-baseline justify-between">
-            <h2 id="feed-heading" className="font-display text-3xl">Community feed</h2>
-            {!viewer.member && <span className="text-xs text-muted">Showing public posts</span>}
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="feed-heading" className="font-display text-3xl">{t('HomePage.feed')}</h2>
+            {!viewer.member && <span className="text-xs text-muted">{t('HomePage.publicOnly')}</span>}
           </div>
           <OnboardingPrompt />
           <SharePrompt />
@@ -297,7 +307,7 @@ export function HomePage() {
           ))}
           {data && <OlderPosts key={data?.at(-1)?.post.id ?? 'none'} firstPage={data} />}
         </section>
-        <aside className="flex flex-col gap-5" aria-label="Highlights">
+        <aside className="flex flex-col gap-5" aria-label={t('HomePage.highlights')}>
           <YourSpaces />
           <LabTeaser />
           <UpcomingEvents />

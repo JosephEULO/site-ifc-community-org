@@ -8,6 +8,7 @@ import { useOnline } from '@/features/community/OnlinePresence';
 import { DateChip, goldButton, PhotoImg, Pill, SectionTitle, StudioCard, StudioPhotoEdit, useStudioPhoto, whenLabel } from '../kit';
 import { useHomeMembers } from './FeaturedMembers';
 import { useHomeModules } from './useHomeModules';
+import { fmtNumber, useT } from '@/core/i18n';
 
 const SHOWN_ONLINE = 4;
 
@@ -18,6 +19,7 @@ const SHOWN_ONLINE = 4;
 export function MembersOnline() {
   const { viewer } = useViewer();
   const ids = useOnline((s) => s.ids);
+  const { t } = useT('studio');
   const { data } = useHomeMembers();
   if (!viewer.member || !data) return null;
   const online = data.filter((m) => ids.has(m.id) && m.id !== viewer.member?.id);
@@ -26,7 +28,7 @@ export function MembersOnline() {
   return (
     <StudioCard aria-labelledby="home-online" className="p-4">
       <h2 id="home-online" className="font-display text-[1.6rem] leading-tight">
-        Members Online <span className="font-sans text-base text-tungsten">· {online.length}</span>
+        {t('Rail.membersOnline')} <span className="font-sans text-base text-tungsten">· {fmtNumber(online.length)}</span>
       </h2>
       <ul className="mt-3 flex items-center gap-2">
         {online.slice(0, SHOWN_ONLINE).map((m) => (
@@ -41,7 +43,7 @@ export function MembersOnline() {
         {extra > 0 && (
           <li>
             <Link to="/members" className="grid size-14 place-items-center rounded-[22%] border border-line bg-surface-2 text-sm font-medium hover:border-tungsten">
-              +{extra}<span className="sr-only"> more online</span>
+              +{fmtNumber(extra)}<span className="sr-only">{t('Rail.moreOnline')}</span>
             </Link>
           </li>
         )}
@@ -52,6 +54,7 @@ export function MembersOnline() {
 
 /** One upcoming event, as in Joey's mockup (2026-11-15): date tile, name, place and time, a chevron; no picture. */
 function EventRow({ event }: { event: CommunityEvent }) {
+  const { t } = useT('studio');
   return (
     <li className="border-t border-line first:border-t-0 first:[&>a]:pt-0 last:[&>a]:pb-0">
       <Link to={`/events/${event.id}`} className="group flex items-center gap-3 py-3">
@@ -60,7 +63,7 @@ function EventRow({ event }: { event: CommunityEvent }) {
           <span className="line-clamp-2 text-[15px] font-semibold leading-snug group-hover:text-tungsten">{event.title}</span>
           <span className="mt-0.5 block break-words text-xs text-text/90">{event.location}</span>
           <span className="block text-xs text-text/90">{whenLabel(event.startsAt)}</span>
-          {event.status === 'postponed' && <Pill tone="rose" className="mt-1">Postponed</Pill>}
+          {event.status === 'postponed' && <Pill tone="rose" className="mt-1">{t('Rail.postponed')}</Pill>}
         </span>
         <Icon name="chevron" className="size-5 shrink-0 -rotate-90 text-tungsten" />
       </Link>
@@ -72,6 +75,7 @@ function EventRow({ event }: { event: CommunityEvent }) {
 export function UpcomingEvents() {
   const modules = useHomeModules();
   const on = modules.has('events');
+  const { t } = useT('studio');
   const { data } = useQuery({ queryKey: ['events'], queryFn: getEvents, enabled: on });
   if (!on) return null;
   const now = Date.now();
@@ -79,11 +83,11 @@ export function UpcomingEvents() {
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt)).slice(0, 3);
   return (
     <StudioCard aria-labelledby="home-events" className="p-4">
-      <SectionTitle id="home-events" to="/events" linkLabel="View All" className="mb-3">Upcoming Events</SectionTitle>
+      <SectionTitle id="home-events" to="/events" linkLabel={t('Rail.viewAllCaps')} className="mb-3">{t('Rail.upcoming')}</SectionTitle>
       {!data ? (
         <div className="h-40 animate-pulse rounded-lg bg-surface-2" />
       ) : next.length === 0 ? (
-        <p className="text-sm text-muted">Nothing on the calendar yet.</p>
+        <p className="text-sm text-muted">{t('Rail.noEvents')}</p>
       ) : (
         <ul className="flex flex-col">{next.map((e) => <EventRow key={e.id} event={e} />)}</ul>
       )}
@@ -95,16 +99,17 @@ export function UpcomingEvents() {
 export function LabCard() {
   const modules = useHomeModules();
   const photo = useStudioPhoto('lab-card');
+  const { t } = useT('studio');
   if (!modules.has('lab')) return null;
   return (
     <StudioCard aria-labelledby="home-lab" className="relative isolate flex min-h-[360px] flex-col overflow-hidden border-tungsten/40 p-6">
       <div className="absolute inset-0 -z-10"><PhotoImg photo={photo} /></div>
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-ink/90 via-ink/40 to-ink/85" />
-      <StudioPhotoEdit id="lab-card" label="the Indie Film Lab card on the Home page" className="absolute right-3 top-3" />
-      <h2 id="home-lab" className="font-display text-[2.1rem] leading-tight">Indie Film Lab</h2>
-      <p className="mt-1 text-[15px] text-text">Learn. Create. Produce.</p>
-      <p className="mt-1 max-w-[15rem] text-[15px] leading-snug text-text">A hands-on lab for filmmakers ready to do.</p>
-      <Link to="/lab" className={`${goldButton} mt-auto self-start`}>Enter the Lab <Icon name="arrow" className="size-4" /></Link>
+      <StudioPhotoEdit id="lab-card" label={t('Rail.labPhoto')} className="absolute end-3 top-3" />
+      <h2 id="home-lab" className="font-display text-[2.1rem] leading-tight">{t('Rail.labTitle')}</h2>
+      <p className="mt-1 text-[15px] text-text">{t('Rail.labTag')}</p>
+      <p className="mt-1 max-w-[15rem] text-[15px] leading-snug text-text">{t('Rail.labLine')}</p>
+      <Link to="/lab" className={`${goldButton} mt-auto self-start`}>{t('Rail.enterLab')} <Icon name="arrow" className="size-4" /></Link>
     </StudioCard>
   );
 }

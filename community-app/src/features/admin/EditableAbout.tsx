@@ -8,6 +8,9 @@ import { ABOUT_LIMITS, type PageKind } from '@/core/about';
 import type { WriteResult } from '@/core/profile/schema';
 import { Button, ErrorList } from '@/design-system';
 import { RichText, RichTextField } from '@/features/richtext';
+import { useT } from '@/core/i18n';
+import { TranslatedRichText } from '@/features/languages/Translated';
+import type { TranslateKind } from '@/core/translate';
 
 export interface EditableAboutProps {
   kind: PageKind;
@@ -23,9 +26,12 @@ export interface EditableAboutProps {
   heading?: ReactNode;
   size?: 'sm' | 'md';
   className?: string;
+  /** Show the text in the reader's language (Languages module), e.g. an event's description. */
+  translate?: { kind: TranslateKind; id: string; field: string };
 }
 
-export function EditableAbout({ kind, name, text, canEdit, editing, onEditingChange, onSave, heading, size = 'md', className }: EditableAboutProps) {
+export function EditableAbout({ kind, name, text, canEdit, editing, onEditingChange, onSave, heading, size = 'md', className, translate }: EditableAboutProps) {
+  const { t } = useT('admin');
   const labelId = useId();
   const [draft, setDraft] = useState(text);
   const [errors, setErrors] = useState<string[]>([]);
@@ -58,20 +64,20 @@ export function EditableAbout({ kind, name, text, canEdit, editing, onEditingCha
             onEditingChange(false);
           }}
         >
-          <span id={labelId} className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">About {name}</span>
+          <span id={labelId} className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{t('EditableAbout.about', { name })}</span>
           <RichTextField labelId={labelId} value={draft} onChange={setDraft} maxLength={ABOUT_LIMITS[kind].max} variant="full" size="sm" />
           {errors.length > 0 && <ErrorList errors={errors} />}
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={busy} className="px-4 py-2.5">{busy ? 'Saving…' : 'Save About'}</Button>
-            <Button type="button" variant="ghost" className="px-4 py-2.5" onClick={() => onEditingChange(false)}>Cancel</Button>
+            <Button type="submit" disabled={busy} className="px-4 py-2.5">{busy ? t('common:saving') : t('EditableAbout.save')}</Button>
+            <Button type="button" variant="ghost" className="px-4 py-2.5" onClick={() => onEditingChange(false)}>{t('common:cancel')}</Button>
           </div>
         </form>
       ) : (
         <>
-          {text ? <RichText text={text} size={size} className="mt-3 text-text/90" /> : <p className="mt-3 text-sm text-muted">No About text yet.</p>}
+          {text ? (translate ? <TranslatedRichText {...translate} text={text} size={size} className="mt-3 text-text/90" /> : <RichText text={text} size={size} className="mt-3 text-text/90" />) : <p className="mt-3 text-sm text-muted">{t('EditableAbout.empty')}</p>}
           {canEdit && (
-            <Button ref={editButton} type="button" variant="ghost" className="mt-2 px-0 py-1.5" aria-label={`Edit About for ${name}`} onClick={() => onEditingChange(true)}>
-              Edit About
+            <Button ref={editButton} type="button" variant="ghost" className="mt-2 px-0 py-1.5" aria-label={t('EditableAbout.editLabel', { name })} onClick={() => onEditingChange(true)}>
+              {t('EditableAbout.edit')}
             </Button>
           )}
         </>

@@ -7,11 +7,12 @@ import { INVITE_DEFAULT_DAYS, INVITE_DEFAULT_USES, INVITE_MAX_USES, inviteProble
 import type { Space, SpaceInvite } from '@/core/types';
 import { Button, Card, EmptyState, Skeleton } from '@/design-system';
 import { Errors, inputClass, labelClass } from '@/features/admin/AdminDialog';
+import { fmtDate, Trans, useT } from '@/core/i18n';
 
 const DAY_CHOICES = [1, 7, 14, 30, 60, 90];
 
-const statusText: Record<SpaceInvite['status'], string> = {
-  active: 'Working', expired: 'Expired', used_up: 'Used up', revoked: 'Turned off',
+const statusKey: Record<SpaceInvite['status'], string> = {
+  active: 'active', expired: 'expired', used_up: 'usedUp', revoked: 'revoked',
 };
 
 /** The full address of an invite link, for copying. */
@@ -20,7 +21,7 @@ export function inviteUrl(token: string): string {
   return `${origin}/invite/${token}`;
 }
 
-const dateText = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+const dateText = (iso: string) => fmtDate(iso, { day: 'numeric', month: 'short', year: 'numeric' });
 
 /**
  * Invite links for one Space (plan, section 2b), for its moderators and Super Admins: make one with an
@@ -29,6 +30,7 @@ const dateText = (iso: string) => new Date(iso).toLocaleDateString(undefined, { 
  */
 export function SpaceInvitesPanel({ space }: { space: Space }) {
   const { viewer, account } = useViewer();
+  const { t } = useT('spaces');
   const lab = space.visibility === 'application';
   const queryClient = useQueryClient();
   const daysId = useId();
@@ -44,7 +46,7 @@ export function SpaceInvitesPanel({ space }: { space: Space }) {
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['space-invites', space.id] });
 
   if (isLoading) return <Skeleton className="h-40" />;
-  if (!data) return <EmptyState title="Invite links">Only this Space’s moderators and Super Admins can make invite links.</EmptyState>;
+  if (!data) return <EmptyState title={t('SpaceInvitesPanel.title')}>{t('SpaceInvitesPanel.notAllowed')}</EmptyState>;
 
   const copy = async (url: string) => {
     try {
@@ -62,11 +64,9 @@ export function SpaceInvitesPanel({ space }: { space: Space }) {
     <div className="flex flex-col gap-5">
       <Card className="flex flex-col gap-4 p-5 sm:p-6">
         <div>
-          <h2 className="font-display text-3xl">{lab ? `Invite people to apply to ${space.name}` : `Invite people to ${space.name}`}</h2>
+          <h2 className="font-display text-3xl break-words">{lab ? t('SpaceInvitesPanel.headingLab', { space: space.name }) : t('SpaceInvitesPanel.heading', { space: space.name })}</h2>
           <p className="mt-1 text-sm text-muted">
-            {lab
-              ? 'A Lab link opens the application, marked “invited by” you. It never opens the Lab: Joseph still approves or declines every application. Someone new joins the Collective first, as a free member.'
-              : 'Anyone with the link can join this Space. Someone new joins the Collective first, as a free member, and is in the Lounge like everyone. A link never opens Indie Film Lab and never changes anyone’s membership tier.'}
+            {lab ? t('SpaceInvitesPanel.introLab') : t('SpaceInvitesPanel.intro')}
           </p>
         </div>
         <form className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end" onSubmit={async (e) => {
@@ -83,59 +83,59 @@ export function SpaceInvitesPanel({ space }: { space: Space }) {
           refresh();
         }}>
           <label htmlFor={daysId} className={labelClass}>
-            Works for
+            {t('SpaceInvitesPanel.worksFor')}
             <select id={daysId} value={days} onChange={(e) => setDays(Number(e.target.value))} className={inputClass}>
-              {DAY_CHOICES.map((d) => <option key={d} value={d}>{d} {d === 1 ? 'day' : 'days'}</option>)}
+              {DAY_CHOICES.map((d) => <option key={d} value={d}>{t('SpaceInvitesPanel.days', { count: d })}</option>)}
             </select>
           </label>
           <label htmlFor={usesId} className={labelClass}>
-            Number of people
+            {t('SpaceInvitesPanel.people')}
             <input id={usesId} type="number" inputMode="numeric" min={1} max={INVITE_MAX_USES} value={uses} onChange={(e) => setUses(e.target.value)} className={inputClass} />
           </label>
-          <Button type="submit" disabled={busy} className="px-5 py-3">{busy ? 'Making…' : 'Make a link'}</Button>
+          <Button type="submit" disabled={busy} className="px-5 py-3">{busy ? t('SpaceInvitesPanel.making') : t('SpaceInvitesPanel.make')}</Button>
         </form>
         <Errors errors={errors} />
         {made && (
           <div role="status" className="flex flex-col gap-2 border border-tungsten/60 bg-surface-2 p-4">
-            <label htmlFor={linkId} className="text-sm font-medium">Your new link. Copy it now: for safety it’s only shown once.</label>
+            <label htmlFor={linkId} className="text-sm font-medium">{t('SpaceInvitesPanel.newLink')}</label>
             <div className="flex flex-col gap-2 sm:flex-row">
               <input id={linkId} readOnly value={made.url} onFocus={(e) => e.currentTarget.select()} className={clsx(inputClass, 'font-mono text-xs')} />
-              <Button type="button" variant="secondary" onClick={() => copy(made.url)} className="px-4 py-2.5">{made.copied ? 'Copied' : 'Copy link'}</Button>
+              <Button type="button" variant="secondary" onClick={() => copy(made.url)} className="px-4 py-2.5">{made.copied ? t('common:copied') : t('SpaceInvitesPanel.copy')}</Button>
             </div>
-            {made.copied === false && <p className="text-xs text-muted">If copying doesn’t work here, select the link and copy it yourself.</p>}
+            {made.copied === false && <p className="text-xs text-muted">{t('SpaceInvitesPanel.copyByHand')}</p>}
           </div>
         )}
       </Card>
 
       <section aria-labelledby={`${linkId}-list`} className="flex flex-col gap-3">
-        <h2 id={`${linkId}-list`} className="label-caps text-tungsten">{lab ? 'Links to apply' : 'Links for this Space'}</h2>
-        {data.length === 0 && <p className="text-sm text-muted">No invite links yet.</p>}
+        <h2 id={`${linkId}-list`} className="label-caps text-tungsten">{lab ? t('SpaceInvitesPanel.listLab') : t('SpaceInvitesPanel.list')}</h2>
+        {data.length === 0 && <p className="text-sm text-muted">{t('SpaceInvitesPanel.none')}</p>}
         <ul className="flex flex-col gap-2">
           {data.map((inv) => (
             <li key={inv.id} className="flex flex-col gap-2 border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="text-sm">
                 <p className="font-medium">
-                  Link ending in <span className="font-mono">…{inv.tokenHint}</span>{' '}
-                  <span className={clsx('label-caps ml-1 text-[10px]', inv.status === 'active' ? 'text-tungsten' : 'text-muted')}>{statusText[inv.status]}</span>
+                  <Trans t={t} i18nKey="SpaceInvitesPanel.endingIn" values={{ hint: inv.tokenHint }} components={{ code: <span className="font-mono" /> }} />{' '}
+                  <span className={clsx('label-caps ms-1 text-[10px]', inv.status === 'active' ? 'text-tungsten' : 'text-muted')}>{t(`SpaceInvitesPanel.status.${statusKey[inv.status]}`)}</span>
                 </p>
                 <p className="text-xs text-muted">
-                  {inv.useCount} of {inv.maxUses} {lab ? 'applied' : 'joined'} · {inv.status === 'expired' ? 'ended' : 'ends'} {dateText(inv.expiresAt)}
-                  {inv.createdBy ? ` · made by ${inv.createdBy.displayName}` : ''}{inv.revokedAt ? ` · turned off ${dateText(inv.revokedAt)}` : ''}
+                  {lab ? t('SpaceInvitesPanel.applied', { n: inv.useCount, max: inv.maxUses }) : t('SpaceInvitesPanel.joined', { n: inv.useCount, max: inv.maxUses })} · {inv.status === 'expired' ? t('SpaceInvitesPanel.ended', { date: dateText(inv.expiresAt) }) : t('SpaceInvitesPanel.ends', { date: dateText(inv.expiresAt) })}
+                  {inv.createdBy ? ` · ${t('SpaceInvitesPanel.madeBy', { name: inv.createdBy.displayName })}` : ''}{inv.revokedAt ? ` · ${t('SpaceInvitesPanel.turnedOff', { date: dateText(inv.revokedAt) })}` : ''}
                 </p>
               </div>
               {inv.status === 'active' && (confirming === inv.id ? (
-                <span className="flex items-center gap-2">
-                  <span className="text-xs">Turn this link off? It stops working at once.</span>
+                <span className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs">{t('SpaceInvitesPanel.confirmOff')}</span>
                   <Button type="button" variant="danger" className="px-3 py-2" onClick={async () => {
                     const result = await revokeSpaceInvite(viewer, inv.id);
                     setConfirming(null);
                     if (!result.ok) return setErrors(result.errors);
                     refresh();
-                  }}>Turn off</Button>
-                  <Button type="button" variant="ghost" className="px-3 py-2" onClick={() => setConfirming(null)}>Keep</Button>
+                  }}>{t('SpaceInvitesPanel.turnOff')}</Button>
+                  <Button type="button" variant="ghost" className="px-3 py-2" onClick={() => setConfirming(null)}>{t('SpaceInvitesPanel.keep')}</Button>
                 </span>
               ) : (
-                <Button type="button" variant="secondary" className="px-4 py-2" onClick={() => setConfirming(inv.id)} aria-label={`Revoke the link ending in ${inv.tokenHint}`}>Revoke</Button>
+                <Button type="button" variant="secondary" className="px-4 py-2" onClick={() => setConfirming(inv.id)} aria-label={t('SpaceInvitesPanel.revokeLabel', { hint: inv.tokenHint })}>{t('SpaceInvitesPanel.revoke')}</Button>
               ))}
             </li>
           ))}

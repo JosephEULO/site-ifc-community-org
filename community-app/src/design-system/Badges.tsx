@@ -1,8 +1,9 @@
 import clsx from 'clsx';
 import { Fragment } from 'react';
 import { Link } from 'react-router';
-import { rankedRoleLabels } from '@/core/taxonomy';
+import { rankedRoleLabels, showAsText } from '@/core/taxonomy';
 import type { RoleSelection } from '@/core/types';
+import { useT } from '@/core/i18n';
 
 /** Marks anything simulated in the prototype so it is never mistaken for a working backend. */
 export function MockBadge({ children = 'Mock', className }: { children?: React.ReactNode; className?: string }) {
@@ -29,14 +30,16 @@ export function Pill({ children, tone = 'neutral', className }: { children: Reac
  * Long lines end in an ellipsis rather than wrapping; the full list is in the tooltip.
  */
 export function RoleLine({ roles, size = 'md', spaceSlug, linked = true, className }: { roles: RoleSelection[]; size?: 'sm' | 'md' | 'lg'; spaceSlug?: string; linked?: boolean; className?: string }) {
-  const ranked = rankedRoleLabels(roles);
+  const { t } = useT('ui');
+  // Built-in role names show in the language on screen; names the Super Admin typed stay as typed.
+  const ranked = rankedRoleLabels(roles).map((r) => ({ ...r, label: showAsText(r.role.id, r.label) }));
   if (!ranked.length) return null;
   const textSize = { sm: 'text-xs', md: 'text-sm', lg: 'text-base' }[size];
   const all = ranked.map((r) => r.label).join(' / ');
   const href = (roleId: string) => (spaceSlug ? `/spaces/${spaceSlug}?tab=members&role=${roleId}` : `/members?role=${roleId}`);
   return (
     <p className={clsx('block min-w-0 break-words', textSize, className)} title={all}>
-      <span className="sr-only">Roles: </span>
+      <span className="sr-only">{t('RoleLine.roles')} </span>
       {ranked.map(({ role, label }, i) => {
         const primary = i === 0;
         const cls = clsx(primary ? 'font-semibold text-tungsten' : 'text-muted');
@@ -44,7 +47,7 @@ export function RoleLine({ roles, size = 'md', spaceSlug, linked = true, classNa
           <Fragment key={role.id}>
             {i > 0 && <span aria-hidden className="text-muted"> / </span>}
             {linked ? (
-              <Link to={href(role.id)} className={clsx(cls, 'underline-offset-2 hover:underline')} title={spaceSlug ? `Everyone in this Space who is a ${label}` : `Every ${label} in the Collective`}>{label}</Link>
+              <Link to={href(role.id)} className={clsx(cls, 'underline-offset-2 hover:underline')} title={spaceSlug ? t('RoleLine.everyoneInSpace', { role: label }) : t('RoleLine.everyoneInCollective', { role: label })}>{label}</Link>
             ) : (
               <span className={cls}>{label}</span>
             )}
@@ -63,9 +66,10 @@ export function RoleLine({ roles, size = 'md', spaceSlug, linked = true, classNa
 export const showsAiTag = (m?: { isAi?: boolean; aiTagOff?: boolean } | null): boolean => Boolean(m?.isAi && !m.aiTagOff);
 
 export function AiBadge({ className }: { className?: string }) {
+  const { t } = useT('ui');
   return (
-    <span title="An AI account, not a person" className={clsx('ml-1.5 inline-flex items-center border border-projector/40 bg-projector-soft px-1.5 py-px align-middle text-[10px] font-semibold uppercase tracking-[0.12em] text-projector', className)}>
-      AI<span className="sr-only"> account</span>
+    <span title={t('AiBadge.title')} className={clsx('ml-1.5 inline-flex items-center border border-projector/40 bg-projector-soft px-1.5 py-px align-middle text-[10px] font-semibold uppercase tracking-[0.12em] text-projector', className)}>
+      {t('AiBadge.tag')}<span className="sr-only"> {t('AiBadge.account')}</span>
     </span>
   );
 }

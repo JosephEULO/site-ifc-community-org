@@ -5,6 +5,7 @@
  *   incoming bucket and has the optimise-image Edge Function make the WebP and AVIF versions.
  * Screens get the right one from '@/core/api' (uploadAdapterFor) and never know which answers.
  */
+import { t } from '@/core/i18n';
 export interface UploadProgress {
   loaded: number;
   total: number;
@@ -91,15 +92,14 @@ export function kindOf(file: File): 'image' | 'video' | 'captions' | null {
  * everyone else shares video and audio as links, which become players in the post.
  */
 export function validateFile(file: File, { allowVideo = false }: { allowVideo?: boolean } = {}): string | null {
-  if (isAudioFile(file)) return `${file.name} ${AUDIO_REFUSED}`;
-  if (isVideoFile(file) && !allowVideo) return `${file.name} ${VIDEO_REFUSED}`;
+  const name = file.name;
+  if (isAudioFile(file)) return t('core:Upload.audioRefused', { name });
+  if (isVideoFile(file) && !allowVideo) return t('core:Upload.videoRefused', { name });
   const kind = kindOf(file);
-  if (!kind) return allowVideo
-    ? `${file.name}: use a JPG, PNG, WebP, GIF or AVIF image, an MP4, MOV or WebM video, or a .vtt captions file.`
-    : `${file.name}: use a JPG, PNG, WebP, GIF or AVIF image.`;
-  if (kind === 'captions' && !allowVideo) return `${file.name}: captions files go with uploaded videos, which only the community super-admin can add.`;
-  if (kind === 'image' && file.size > LIMITS.maxImageBytes) return `${file.name} is larger than 10 MB. Try exporting a smaller image.`;
-  if (kind === 'video' && file.size > LIMITS.maxVideoBytes) return `${file.name} is larger than the 500 MB demo limit. Try a shorter clip or a lighter export.`;
+  if (!kind) return allowVideo ? t('core:Upload.typeWithVideo', { name }) : t('core:Upload.type', { name });
+  if (kind === 'captions' && !allowVideo) return t('core:Upload.captionsAdmin', { name });
+  if (kind === 'image' && file.size > LIMITS.maxImageBytes) return t('core:Upload.imageSize', { name });
+  if (kind === 'video' && file.size > LIMITS.maxVideoBytes) return t('core:Upload.videoSize', { name });
   return null;
 }
 
@@ -118,7 +118,7 @@ export function createMockUploadAdapter(opts: { tickMs?: number; steps?: number 
     upload(file, { onProgress, signal }) {
       const kind = kindOf(file);
       return new Promise<UploadedMedia>((resolve, reject) => {
-        if (!kind) return reject(new UploadError('Unsupported file type.', false));
+        if (!kind) return reject(new UploadError(t('core:Upload.unsupported'), false));
         const shouldFail = mockUploadSettings.failNext || /fail/i.test(file.name);
         mockUploadSettings.failNext = false;
         let step = 0;
@@ -127,7 +127,7 @@ export function createMockUploadAdapter(opts: { tickMs?: number; steps?: number 
           onProgress?.({ loaded: Math.min(file.size, Math.round((file.size * step) / steps)), total: file.size });
           if (shouldFail && step === Math.ceil(steps * 0.6)) {
             clearInterval(timer);
-            reject(new UploadError('The connection dropped during the upload (simulated).', true));
+            reject(new UploadError(t('core:Upload.dropped'), true));
           } else if (step >= steps) {
             clearInterval(timer);
             resolve({ url: URL.createObjectURL(file), kind, name: file.name, size: file.size });
@@ -135,7 +135,7 @@ export function createMockUploadAdapter(opts: { tickMs?: number; steps?: number 
         }, tickMs);
         signal?.addEventListener('abort', () => {
           clearInterval(timer);
-          reject(new UploadError('Upload cancelled.', true));
+          reject(new UploadError(t('core:Upload.cancelled'), true));
         });
       });
     },

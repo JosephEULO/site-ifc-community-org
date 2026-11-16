@@ -15,35 +15,35 @@ import { DataSection, SignInSection } from './AccountSections';
 import { Row, Section, selectClass } from './SettingsParts';
 import { BlockedMembers } from '@/features/collab/MessagesPage';
 import { defaultLayout, useLayout, useLayoutStore, type LayoutChoice } from '@/core/layout';
+import { fmtDate, useT } from '@/core/i18n';
+import { LanguageSettingsSection } from '@/features/languages/LanguageSettingsSection';
 
-const THEMES: { id: ThemeChoice; label: string; hint: string; icon: 'moon' | 'sun' | 'monitor' }[] = [
-  { id: 'dark', label: 'Dark', hint: 'The Collective look', icon: 'moon' },
-  { id: 'light', label: 'Light', hint: 'Off-white with darker gold', icon: 'sun' },
-  { id: 'system', label: 'Match my device', hint: 'Follows your device setting', icon: 'monitor' },
+// Names and hints are in locales/<lang>/settings.json (Themes.<id>, Layouts.<id>).
+const THEMES: { id: ThemeChoice; icon: 'moon' | 'sun' | 'monitor' }[] = [
+  { id: 'dark', icon: 'moon' },
+  { id: 'light', icon: 'sun' },
+  { id: 'system', icon: 'monitor' },
 ];
 
-const LAYOUT_OPTIONS: { id: LayoutChoice; label: string; hint: string }[] = [
-  { id: 'studio', label: 'Studio', hint: 'Charcoal and gold, photo headers, the new top bar' },
-  { id: 'calm', label: 'Calm', hint: 'Grouped menu, fewer lines, a lighter Home page' },
-  { id: 'classic', label: 'Classic', hint: 'Every menu item listed, framed cards, the big Home banner' },
-];
+const LAYOUT_OPTIONS: { id: LayoutChoice }[] = [{ id: 'studio' }, { id: 'calm' }, { id: 'classic' }];
 
 /** The layout module's picker. Kept in this browser; nothing is saved to the account. */
 function LayoutPicker() {
+  const { t } = useT('settings');
   const layout = useLayout();
   const setChoice = useLayoutStore((s) => s.setChoice);
   return (
     <fieldset className="mt-6">
-      <legend className="mb-3 text-sm font-medium">Layout</legend>
+      <legend className="mb-3 text-sm font-medium">{t('LayoutPicker.legend')}</legend>
       <div className="grid gap-3 sm:grid-cols-3">
         {LAYOUT_OPTIONS.map((o) => {
           const on = layout === o.id;
           return (
             <label key={o.id} className={clsx('flex cursor-pointer items-start gap-3 border p-4 transition', on ? 'border-tungsten bg-tungsten-soft' : 'border-line hover:border-tungsten/60')}>
               <input type="radio" name="layout" value={o.id} checked={on} onChange={() => setChoice(o.id === defaultLayout() ? null : o.id)} className="mt-1 size-4 accent-[var(--color-tungsten)]" />
-              <span>
-                <span className="block text-sm font-medium">{o.label}{o.id === defaultLayout() && <span className="ml-2 text-xs font-normal text-muted">Default</span>}</span>
-                <span className="block text-xs text-muted">{o.hint}</span>
+              <span className="min-w-0 break-words">
+                <span className="block text-sm font-medium">{t(`Layouts.${o.id}.label`)}{o.id === defaultLayout() && <span className="ms-2 text-xs font-normal text-muted">{t('LayoutPicker.default')}</span>}</span>
+                <span className="block text-xs text-muted">{t(`Layouts.${o.id}.hint`)}</span>
               </span>
             </label>
           );
@@ -54,19 +54,20 @@ function LayoutPicker() {
 }
 
 function AppearanceSection({ settings, save }: { settings: MemberSettings; save: (patch: (s: MemberSettings) => MemberSettings) => void }) {
+  const { t } = useT('settings');
   return (
-    <Section title="Appearance" description="Dark is the default. Your choice is remembered for this account.">
+    <Section title={t('AppearanceSection.title')} description={t('AppearanceSection.description')}>
       <fieldset>
-        <legend className="mb-3 text-sm font-medium">Theme</legend>
+        <legend className="mb-3 text-sm font-medium">{t('AppearanceSection.theme')}</legend>
         <div className="grid gap-3 sm:grid-cols-3">
-          {THEMES.map((t) => {
-            const on = settings.theme === t.id;
+          {THEMES.map((theme) => {
+            const on = settings.theme === theme.id;
             return (
-              <label key={t.id} className={clsx('flex cursor-pointer items-start gap-3 border p-4 transition', on ? 'border-tungsten bg-tungsten-soft' : 'border-line hover:border-tungsten/60')}>
-                <input type="radio" name="theme" value={t.id} checked={on} onChange={() => save((s) => ({ ...s, theme: t.id }))} className="mt-1 size-4 accent-[var(--color-tungsten)]" />
-                <span>
-                  <span className="flex items-center gap-2 text-sm font-medium"><Icon name={t.icon} className="size-4 text-tungsten" />{t.label}</span>
-                  <span className="block text-xs text-muted">{t.hint}</span>
+              <label key={theme.id} className={clsx('flex cursor-pointer items-start gap-3 border p-4 transition', on ? 'border-tungsten bg-tungsten-soft' : 'border-line hover:border-tungsten/60')}>
+                <input type="radio" name="theme" value={theme.id} checked={on} onChange={() => save((s) => ({ ...s, theme: theme.id }))} className="mt-1 size-4 accent-[var(--color-tungsten)]" />
+                <span className="min-w-0 break-words">
+                  <span className="flex items-center gap-2 text-sm font-medium"><Icon name={theme.icon} className="size-4 shrink-0 text-tungsten" />{t(`Themes.${theme.id}.label`)}</span>
+                  <span className="block text-xs text-muted">{t(`Themes.${theme.id}.hint`)}</span>
                 </span>
               </label>
             );
@@ -80,6 +81,7 @@ function AppearanceSection({ settings, save }: { settings: MemberSettings; save:
 
 function HandleSection({ memberId, handle, changedAt }: { memberId: string; handle: string; changedAt?: string }) {
   const { viewer } = useViewer();
+  const { t } = useT('settings');
   const refreshSession = useRefreshSession();
   const [value, setValue] = useState(handle);
   const [errors, setErrors] = useState<string[]>([]);
@@ -88,7 +90,7 @@ function HandleSection({ memberId, handle, changedAt }: { memberId: string; hand
   const inputId = useId();
   const errorId = useId();
   const locked = nextHandleChange(changedAt);
-  const lockedLabel = locked?.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  const lockedLabel = locked ? fmtDate(locked, { month: 'long', day: 'numeric', year: 'numeric' }) : undefined;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -103,10 +105,10 @@ function HandleSection({ memberId, handle, changedAt }: { memberId: string; hand
   }
 
   return (
-    <Section title="Handle" description={`Your @name for mentions and your profile address. You can change it once every ${HANDLE_CHANGE_DAYS} days.`}>
+    <Section title={t('HandleSection.title')} description={t('HandleSection.description', { count: HANDLE_CHANGE_DAYS })}>
       <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <label htmlFor={inputId} className="flex flex-1 flex-col gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
-          Handle
+          {t('HandleSection.label')}
           <span className="relative">
             <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm normal-case tracking-normal text-muted">@</span>
             <input
@@ -122,40 +124,38 @@ function HandleSection({ memberId, handle, changedAt }: { memberId: string; hand
             />
           </span>
         </label>
-        <Button type="submit" disabled={pending || Boolean(locked) || value.trim() === handle}>{pending ? 'Saving…' : 'Change handle'}</Button>
+        <Button type="submit" disabled={pending || Boolean(locked) || value.trim() === handle}>{pending ? t('common:saving') : t('HandleSection.change')}</Button>
       </form>
-      {locked && <p className="text-sm text-muted">You changed your handle recently. You can change it again on {lockedLabel}.</p>}
-      {errors.length > 0 && <ul id={errorId} role="alert" className="list-disc pl-5 text-sm text-danger">{errors.map((m) => <li key={m}>{m}</li>)}</ul>}
-      {saved && <p role="status" className="text-sm text-tungsten">Your handle is now @{saved}.</p>}
+      {locked && <p className="text-sm text-muted">{t('HandleSection.locked', { date: lockedLabel })}</p>}
+      {errors.length > 0 && <ul id={errorId} role="alert" className="list-disc ps-5 text-sm text-danger">{errors.map((m) => <li key={m}>{m}</li>)}</ul>}
+      {saved && <p role="status" className="text-sm text-tungsten">{t('HandleSection.saved', { handle: saved })}</p>}
     </Section>
   );
 }
 
-const AUDIENCES: { id: Audience; label: string }[] = [
-  { id: 'everyone', label: 'Any member' },
-  { id: 'shared', label: 'People in my Spaces' },
-  { id: 'nobody', label: 'Nobody' },
-];
+const AUDIENCES: Audience[] = ['everyone', 'shared', 'nobody'];
 
 function NotificationsSection({ settings, save }: { settings: MemberSettings; save: (patch: (s: MemberSettings) => MemberSettings) => void }) {
+  const { t } = useT('settings');
   const n = settings.notifications;
   const set = (key: keyof Omit<MemberSettings['notifications'], 'digest'>) => (v: boolean) => save((s) => ({ ...s, notifications: { ...s.notifications, [key]: v } }));
   const digestId = useId();
+  const L = (k: string) => t(`NotificationsSection.${k}`);
   return (
-    <Section anchor="notifications" title="Notifications" description="Choose what you hear about." badge={<MockBadge>Delivery arrives in Phase 2</MockBadge>}>
-      <Row label="Mentions" hint="When someone tags you in a post, comment, event or project."><Switch label="Mentions" checked={n.mentions} onChange={set('mentions')} /></Row>
-      <Row label="Comments and replies" hint="On your posts and threads you joined."><Switch label="Comments and replies" checked={n.comments} onChange={set('comments')} /></Row>
-      <Row label="Events and workshops" hint="Reminders for events you RSVP to."><Switch label="Events and workshops" checked={n.events} onChange={set('events')} /></Row>
-      <Row label="New posts in my Spaces"><Switch label="New posts in my Spaces" checked={n.spaceActivity} onChange={set('spaceActivity')} /></Row>
-      <Row label="New messages"><Switch label="New messages" checked={n.messages} onChange={set('messages')} /></Row>
-      <Row label="Live sessions in my Spaces" hint="When someone goes live in a Space you belong to."><Switch label="Live sessions in my Spaces" checked={n.live} onChange={set('live')} /></Row>
-      <Row label="Lab application updates" hint="Always on, so you never miss a decision."><Switch label="Lab application updates" checked disabled onChange={() => {}} /></Row>
-      <Row label="Email summary">
-        <label htmlFor={digestId} className="sr-only">Email summary</label>
+    <Section anchor="notifications" title={L('title')} description={L('description')} badge={<MockBadge>{L('badge')}</MockBadge>}>
+      <Row label={L('mentions')} hint={L('mentionsHint')}><Switch label={L('mentions')} checked={n.mentions} onChange={set('mentions')} /></Row>
+      <Row label={L('comments')} hint={L('commentsHint')}><Switch label={L('comments')} checked={n.comments} onChange={set('comments')} /></Row>
+      <Row label={L('events')} hint={L('eventsHint')}><Switch label={L('events')} checked={n.events} onChange={set('events')} /></Row>
+      <Row label={L('spaceActivity')}><Switch label={L('spaceActivity')} checked={n.spaceActivity} onChange={set('spaceActivity')} /></Row>
+      <Row label={L('messages')}><Switch label={L('messages')} checked={n.messages} onChange={set('messages')} /></Row>
+      <Row label={L('live')} hint={L('liveHint')}><Switch label={L('live')} checked={n.live} onChange={set('live')} /></Row>
+      <Row label={L('lab')} hint={L('labHint')}><Switch label={L('lab')} checked disabled onChange={() => {}} /></Row>
+      <Row label={L('digest')}>
+        <label htmlFor={digestId} className="sr-only">{L('digest')}</label>
         <select id={digestId} value={n.digest} onChange={(e) => save((s) => ({ ...s, notifications: { ...s.notifications, digest: e.target.value as MemberSettings['notifications']['digest'] } }))} className={selectClass}>
-          <option value="daily">Daily</option>
-          <option value="weekly">Weekly</option>
-          <option value="off">Off</option>
+          <option value="daily">{L('daily')}</option>
+          <option value="weekly">{L('weekly')}</option>
+          <option value="off">{L('digestOff')}</option>
         </select>
       </Row>
     </Section>
@@ -163,34 +163,36 @@ function NotificationsSection({ settings, save }: { settings: MemberSettings; sa
 }
 
 function PrivacySection({ settings, save }: { settings: MemberSettings; save: (patch: (s: MemberSettings) => MemberSettings) => void }) {
+  const { t } = useT('settings');
   const p = settings.privacy;
   const ids = { profile: useId(), tag: useId(), message: useId() };
   const setP = <K extends keyof MemberSettings['privacy']>(key: K, v: MemberSettings['privacy'][K]) => save((s) => ({ ...s, privacy: { ...s.privacy, [key]: v } }));
+  const L = (k: string) => t(`PrivacySection.${k}`);
   return (
-    <Section title="Privacy" description="Who can see you and reach you. Your email and phone are never shown to members.">
-      <Row label="Who can see my profile" hint={p.profileVisibleTo === 'members' ? 'Visitors who aren’t signed in see only your name, picture and roles, with a prompt to sign in.' : 'Anyone can see your whole profile, even without signing in.'}>
-        <label htmlFor={ids.profile} className="sr-only">Who can see my profile</label>
+    <Section title={L('title')} description={L('description')}>
+      <Row label={L('profile')} hint={p.profileVisibleTo === 'members' ? L('profileMembersHint') : L('profileEveryoneHint')}>
+        <label htmlFor={ids.profile} className="sr-only">{L('profile')}</label>
         <select id={ids.profile} value={p.profileVisibleTo} onChange={(e) => setP('profileVisibleTo', e.target.value as MemberSettings['privacy']['profileVisibleTo'])} className={selectClass}>
-          <option value="members">Members only</option>
-          <option value="everyone">Everyone, including visitors</option>
+          <option value="members">{L('membersOnly')}</option>
+          <option value="everyone">{L('everyoneVisitors')}</option>
         </select>
       </Row>
-      <Row label="Who can tag me" hint="You can always remove a tag of yourself.">
-        <label htmlFor={ids.tag} className="sr-only">Who can tag me</label>
+      <Row label={L('tag')} hint={L('tagHint')}>
+        <label htmlFor={ids.tag} className="sr-only">{L('tag')}</label>
         <select id={ids.tag} value={p.whoCanTag} onChange={(e) => setP('whoCanTag', e.target.value as Audience)} className={selectClass}>
-          {AUDIENCES.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
+          {AUDIENCES.map((a) => <option key={a} value={a}>{t(`Audiences.${a}`)}</option>)}
         </select>
       </Row>
-      <Row label="Who can message me">
-        <label htmlFor={ids.message} className="sr-only">Who can message me</label>
+      <Row label={L('message')}>
+        <label htmlFor={ids.message} className="sr-only">{L('message')}</label>
         <select id={ids.message} value={p.whoCanMessage} onChange={(e) => setP('whoCanMessage', e.target.value as Audience)} className={selectClass}>
           {/* Connected members count like people in your Spaces (Joey, 2026-11-16). */}
-          {AUDIENCES.map((a) => <option key={a.id} value={a.id}>{a.id === 'shared' && connectionsOn() ? 'People in my Spaces and my connections' : a.label}</option>)}
+          {AUDIENCES.map((a) => <option key={a} value={a}>{a === 'shared' && connectionsOn() ? t('Audiences.sharedAndConnections') : t(`Audiences.${a}`)}</option>)}
         </select>
       </Row>
-      <Row label="Blocked members" hint="Blocked members can’t message you, and you can’t message them."><BlockedMembers /></Row>
-      <Row label="Show my location on my profile"><Switch label="Show my location on my profile" checked={p.showLocation} onChange={(v) => setP('showLocation', v)} /></Row>
-      <Row label="Show when I'm online"><Switch label="Show when I'm online" checked={p.showOnline} onChange={(v) => setP('showOnline', v)} /></Row>
+      <Row label={L('blocked')} hint={L('blockedHint')}><BlockedMembers /></Row>
+      <Row label={L('showLocation')}><Switch label={L('showLocation')} checked={p.showLocation} onChange={(v) => setP('showLocation', v)} /></Row>
+      <Row label={L('showOnline')}><Switch label={L('showOnline')} checked={p.showOnline} onChange={(v) => setP('showOnline', v)} /></Row>
     </Section>
   );
 }
@@ -235,11 +237,14 @@ function useAccountSettings(member: Member, loaded: MemberSettings) {
 }
 
 function MemberSettingsView({ member, loaded, onDeleted }: { member: Member; loaded: MemberSettings; onDeleted: () => void }) {
+  const { t } = useT('settings');
   const { settings, save, status, errors } = useAccountSettings(member, loaded);
   return (
     <>
-      <p role="status" className="-mt-2 min-h-5 text-sm text-muted">{status === 'saving' ? 'Saving…' : status === 'saved' ? 'Saved to your account.' : ''}</p>
-      <ErrorList errors={errors} title="That change didn't save:" />
+      <p role="status" className="-mt-2 min-h-5 text-sm text-muted">{status === 'saving' ? t('common:saving') : status === 'saved' ? t('SettingsPage.savedToAccount') : ''}</p>
+      <ErrorList errors={errors} title={t('SettingsPage.didntSave')} />
+      {/* Language (Languages module): the picker and the automatic translation switch, first card on the page. */}
+      <LanguageSettingsSection />
       <AppearanceSection settings={settings} save={save} />
       <MembershipSection memberId={member.id} />
       <HandleSection key={member.id} memberId={member.id} handle={member.handle} changedAt={member.handleChangedAt} />
@@ -255,6 +260,7 @@ function MemberSettingsView({ member, loaded, onDeleted }: { member: Member; loa
 /** Personal settings: appearance, membership, handle, notifications, privacy, sign-in and your data. */
 export function SettingsPage() {
   const { viewer, account } = useViewer();
+  const { t } = useT('settings');
   const member = viewer.member;
   const queryClient = useQueryClient();
   const byMember = useSettingsStore((s) => s.byMember);
@@ -264,8 +270,8 @@ export function SettingsPage() {
 
   if (deleted) {
     return (
-      <EmptyState page title="Your account is deleted" action={<ButtonLink to="/">Go to the home page</ButtonLink>}>
-        Your profile, posts and comments are gone. Thanks for being part of the Collective.
+      <EmptyState page title={t('SettingsPage.deletedTitle')} action={<ButtonLink to="/">{t('SettingsPage.goHome')}</ButtonLink>}>
+        {t('SettingsPage.deletedBody')}
       </EmptyState>
     );
   }
@@ -275,21 +281,23 @@ export function SettingsPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="Your account" title="Settings" actions={BACKEND === 'mock' ? <MockBadge>Preview: saved in this browser</MockBadge> : undefined}>
-        Changes save to your account as you make them.
+      <PageHeader eyebrow={t('SettingsPage.eyebrow')} title={t('SettingsPage.title')} actions={BACKEND === 'mock' ? <MockBadge>{t('SettingsPage.previewBadge')}</MockBadge> : undefined}>
+        {t('SettingsPage.intro')}
       </PageHeader>
       <div className="flex max-w-3xl flex-col gap-6">
         {member ? (
           loaded ? (
             <MemberSettingsView key={member.id} member={member} loaded={loaded} onDeleted={() => { setDeleted(true); void queryClient.invalidateQueries(); }} />
           ) : (
-            <div role="status" aria-label="Loading your settings"><Skeleton className="h-64" /></div>
+            <div role="status" aria-label={t('SettingsPage.loading')}><Skeleton className="h-64" /></div>
           )
         ) : (
           <>
+            {/* Language (visitors too), above Appearance. */}
+            <LanguageSettingsSection />
             <AppearanceSection settings={settingsFor(byMember, key)} save={(patch) => update(key, patch)} />
-            <EmptyState title="Join to manage your account" action={<div className="flex flex-wrap justify-center gap-3"><ButtonLink to="/join">Join the Collective</ButtonLink><ButtonLink to="/sign-in" variant="secondary">Sign in</ButtonLink></div>}>
-              Notifications, privacy, your handle and your membership live here once you have a profile.
+            <EmptyState title={t('SettingsPage.joinTitle')} action={<div className="flex flex-wrap justify-center gap-3"><ButtonLink to="/join">{t('SettingsPage.joinCollective')}</ButtonLink><ButtonLink to="/sign-in" variant="secondary">{t('SettingsPage.signIn')}</ButtonLink></div>}>
+              {t('SettingsPage.joinBody')}
             </EmptyState>
           </>
         )}

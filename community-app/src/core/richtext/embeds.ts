@@ -6,6 +6,7 @@
  * Spotify id, ...) on a fixed list of player hosts. The pasted URL itself is never used as an
  * iframe address. Direct files must be https and end in a known audio or video extension.
  */
+import { t } from '@/core/i18n';
 
 export type EmbedProvider = 'youtube' | 'vimeo' | 'soundcloud' | 'spotify' | 'bandcamp' | 'file'
   // Live sessions only (milestone 9b): players from Facebook, Twitch and StreamYard, and join links for meetings.
@@ -131,6 +132,8 @@ export function embedFromUrl(raw: string): EmbedInfo | null {
 }
 
 export const SUPPORTED_EMBED_SITES = 'YouTube, Vimeo, SoundCloud, Spotify, Bandcamp, or a direct link to an MP4, WebM, MP3, WAV, M4A or OGG file';
+/** SUPPORTED_EMBED_SITES in the member's language, for screens and messages. */
+export const supportedEmbedSites = () => t('core:Richtext.embedSites');
 
 // Live sessions (milestone 9b) ----------------------------------------------------------------------------------------
 // The same rule as posts: the player address is rebuilt from the stream's id on a fixed list of hosts, never taken from

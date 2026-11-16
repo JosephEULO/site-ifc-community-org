@@ -1,0 +1,39 @@
+{
+  "Picker": {
+    "label": "Langue",
+    "notSaved": "Votre langue s’affiche ici, mais elle n’a pas pu être enregistrée sur votre compte. Réessayez."
+  },
+  "Settings": {
+    "title": "Langue",
+    "intro": "La langue des menus, boutons, e-mails et notifications du site. Les publications des membres restent telles qu’elles ont été écrites.",
+    "autoTitle": "Traduire les publications automatiquement",
+    "autoHelp": "Les publications, commentaires, messages et bios écrits dans une autre langue sont traduits dans la vôtre, avec « Voir l’original » sous chacun. Désactivé : vous avez un bouton Traduire à la place."
+  },
+  "Onboarding": {
+    "title": "Choisissez votre langue",
+    "intro": "Choisissez la langue que vous souhaitez utiliser. Vous pouvez la changer à tout moment dans Paramètres ou en bas de n’importe quelle page.",
+    "useThis": "Utiliser cette langue",
+    "notNow": "Pas maintenant"
+  },
+  "Bar": {
+    "translating": "Traduction…",
+    "translatedFrom": "Traduit (original en {{language}})",
+    "original": "Original en {{language}}",
+    "seeOriginal": "Voir l’original",
+    "seeTranslation": "Voir la traduction",
+    "translate": "Traduire"
+  },
+  "Admin": {
+    "languagesTitle": "Langues proposées aux membres",
+    "englishAlways": "L’anglais est toujours proposé",
+    "offer": "Proposer le {{language}}",
+    "englishNote": "L’anglais est toujours activé. Les membres qui avaient choisi une langue que vous désactivez voient le site en anglais jusqu’à ce qu’ils en choisissent une autre.",
+    "autoTitle": "Traduire ce qu’écrivent les membres",
+    "autoHelp": "Les publications, commentaires, messages, bios et descriptions d’événements et de projets sont traduits dans la langue de chaque lecteur, une seule fois, puis conservés. Gratuit avec Cloudflare Workers AI jusqu’à environ 300 000 tokens par jour (environ 1 500 publications) ; au-delà, les originaux s’affichent avec un bouton Traduire jusqu’à minuit UTC.",
+    "usage": "Aujourd’hui : {{used}} tokens utilisés sur {{cap}}, {{translations}} traductions faites. {{saved}} traductions conservées au total.",
+    "usagePreview": "L’utilisation du jour de l’allocation gratuite s’affiche ici sur le site en ligne."
+  },
+  "Footer": {
+    "label": "Langue"
+  }
+}

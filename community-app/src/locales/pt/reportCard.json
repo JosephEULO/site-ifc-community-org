@@ -1,0 +1,133 @@
+{
+  "Kind": {
+    "distributor": "Distribuidora",
+    "festival": "Festival",
+    "sales_agent": "Agente de vendas",
+    "aggregator": "Agregador",
+    "company": "Empresa"
+  },
+  "KindPlural": {
+    "distributor": "Distribuidoras",
+    "festival": "Festivais",
+    "sales_agent": "Agentes de vendas",
+    "aggregator": "Agregadores"
+  },
+  "Paid": {
+    "yes": "Pagou em dia",
+    "late": "Pagou atrasado",
+    "never": "Nunca pagou",
+    "not_applicable": "Nenhum valor devido"
+  },
+  "Gate": {
+    "signInTitle": "Entre na sua conta para ver o boletim",
+    "signIn": "Entrar",
+    "signInHelp": "Os membros avaliam as distribuidoras e os festivais com que trabalharam.",
+    "unavailable": "Esta página não está disponível",
+    "library": "Biblioteca de recursos",
+    "unavailableHelp": "Ela pode ter mudado de lugar ou não estar aberta agora.",
+    "off": "O boletim de distribuidoras está desativado. Só você pode vê-lo; os membros não veem nada até você ativá-lo.",
+    "adminModules": "Admin, Módulos"
+  },
+  "Stars": {
+    "none": "Ainda sem avaliações",
+    "label": "{{value}} de 5 estrelas"
+  },
+  "StarInput": {
+    "stars_one": "{{count}} estrela",
+    "stars_other": "{{count}} estrelas"
+  },
+  "ScoreLine": {
+    "reviews_one": "{{count}} avaliação",
+    "reviews_other": "{{count}} avaliações",
+    "paidOnTime": "{{pct}}% pagou em dia",
+    "workAgain": "{{pct}}% trabalharia de novo",
+    "transparency": "transparência {{score}}/5"
+  },
+  "Teaser": {
+    "eyebrow": "Distribuição",
+    "eyebrowOff": "Distribuição · Desativado: só você vê isto",
+    "guideFallback": "O guia da equipe para assinar com distribuidoras e escolher festivais.",
+    "readGuide": "Ler o guia completo",
+    "about": "Os membros avaliam as distribuidoras, os festivais e os agentes de vendas com que trabalharam: pagamento em dia, transparência e se voltariam a trabalhar com eles.",
+    "open": "Abrir o boletim"
+  },
+  "Guide": {
+    "title": "Guia de distribuição",
+    "text": "Texto do guia",
+    "help": "Comece uma linha com “## ” para um título e com “- ” para um item de lista. Deixe uma linha em branco entre as seções.",
+    "save": "Salvar guia",
+    "empty": "A equipe ainda não escreveu o guia.",
+    "saved": "Guia salvo.",
+    "edit": "Editar guia"
+  },
+  "Page": {
+    "title": "Boletim de distribuidoras",
+    "demo": "Empresas de exemplo",
+    "add": "Adicionar uma empresa",
+    "intro": "Os membros avaliam as distribuidoras, os festivais, os agentes de vendas e os agregadores com que trabalharam. Só membros podem ler.",
+    "listHeading": "Boletim",
+    "kindGroup": "Tipo de empresa",
+    "search": "Buscar empresas",
+    "noMatch": "Nenhuma empresa corresponde",
+    "none": "Ainda não há empresas",
+    "noneReviewer": "Adicione uma empresa com que você trabalhou e escreva a primeira avaliação.",
+    "checkBack": "Volte em breve.",
+    "kindHidden": "{{kind}} · Oculta",
+    "reviewed": "Você já avaliou"
+  },
+  "AddCompany": {
+    "description": "Adicione uma distribuidora, um festival, um agente de vendas ou um agregador com que você trabalhou e depois escreva sua avaliação. Se já estiver na lista, você vai direto para a página.",
+    "website": "Site (opcional)",
+    "submit": "Adicionar empresa"
+  },
+  "Listing": {
+    "name": "Nome da empresa",
+    "kind": "Tipo",
+    "website": "Site",
+    "hide": "Ocultar esta ficha e as avaliações dos membros",
+    "save": "Salvar ficha"
+  },
+  "Company": {
+    "notListed": "Esta empresa não está na lista",
+    "notListedHelp": "Ela pode ter sido ocultada ou renomeada.",
+    "kindHidden": "{{kind}} · Oculta para os membros",
+    "editListing": "Editar ficha",
+    "reviews": "Avaliações",
+    "noReviews": "Ainda não há avaliações",
+    "beFirst": "Seja a primeira pessoa a contar como foi."
+  },
+  "Review": {
+    "aMember": "Um membro",
+    "yours": "Sua avaliação",
+    "again": "Trabalharia com eles de novo",
+    "notAgain": "Não trabalharia com eles de novo",
+    "transparency": "Transparência {{score}}/5",
+    "year": "Trabalharam juntos em {{year}}",
+    "shownAs": "Aparece para os outros membros como “Um membro”.",
+    "hidden": "Ocultada pela equipe. Os outros membros não podem vê-la.",
+    "hiddenWhy": "Ocultada pela equipe: {{reason}} Os outros membros não podem vê-la.",
+    "showAgain": "Mostrar de novo",
+    "by": "avaliação de {{name}}",
+    "whyHidden": "Por que foi ocultada (o autor vê isto)",
+    "hideReview": "Ocultar avaliação",
+    "hide": "Ocultar",
+    "confirmDeleteMine": "Excluir sua avaliação?",
+    "confirmDelete": "Excluir esta avaliação de {{name}}?"
+  },
+  "Form": {
+    "editTitle": "Editar sua avaliação",
+    "writeTitle": "Escrever uma avaliação",
+    "needAgain": "Diga se você trabalharia com eles de novo.",
+    "overall": "Geral",
+    "transparency": "Transparência",
+    "paid": "Você recebeu em dia?",
+    "again": "Você trabalharia com eles de novo?",
+    "body": "Sua avaliação",
+    "bodyHelp": "Fale só do que aconteceu com você. Não inclua dados pessoais de outras pessoas; a equipe oculta as avaliações que incluírem.",
+    "year": "Ano em que trabalharam juntos (opcional)",
+    "showName": "Mostrar meu nome nesta avaliação. Sem marcar, os outros membros veem “Um membro”; a equipe ainda vê que é você.",
+    "saved": "Avaliação salva.",
+    "saveChanges": "Salvar alterações",
+    "post": "Publicar avaliação"
+  }
+}

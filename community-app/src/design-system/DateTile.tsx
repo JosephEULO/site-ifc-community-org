@@ -6,6 +6,7 @@
  */
 import clsx from 'clsx';
 import { LiveBadge, useLiveAvatar, type LiveBadgeSize } from './LiveBadge';
+import { currentLanguage, fmtDate, useT } from '@/core/i18n';
 
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 /** Dark enough that the white month passes contrast (5:1). */
@@ -25,16 +26,19 @@ export function DateTile({ iso, size = 'md', className, eventId }: { iso: string
   const d = new Date(iso.length === 10 ? `${iso}T12:00:00` : iso);
   const s = SIZES[size];
   const live = useLiveAvatar(eventId ? { type: 'event', id: eventId } : null, size === 'xl');
-  const label = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  const { t } = useT('ui');
+  const label = fmtDate(d, { weekday: 'long', month: 'long', day: 'numeric' });
+  // English keeps its three-letter capitals; other languages use their own short month ("NOV." becomes "NOV").
+  const month = currentLanguage() === 'en' ? MONTHS[d.getMonth()] : fmtDate(d, { month: 'short' }).replace(/\.$/, '').toLocaleUpperCase();
   return (
     <span
       role="img"
-      aria-label={live.live ? `${label}, live now${live.title ? `: ${live.title}` : ''}` : label}
+      aria-label={live.live ? (live.title ? t('DateTile.liveTitle', { date: label, title: live.title }) : t('DateTile.live', { date: label })) : label}
       {...live.frame}
       style={{ backgroundColor: DATE_TILE_RED }}
       className={clsx('event-date-tile relative flex shrink-0 flex-col items-center justify-center gap-0.5 text-center leading-none text-white shadow-sm', s.box, className, live.frame.className)}
     >
-      <span className={clsx('font-semibold tracking-wide', s.month)}>{MONTHS[d.getMonth()]}</span>
+      <span className={clsx('font-semibold tracking-wide', s.month)}>{month}</span>
       <span className={clsx('font-bold tabular-nums', s.day)}>{d.getDate()}</span>
       {live.live && <LiveBadge size={BADGE[size]} />}
     </span>

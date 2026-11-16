@@ -1,0 +1,100 @@
+{
+  "FiscalGate": {
+    "unavailableTitle": "Esta página não está disponível",
+    "backHome": "Voltar para o início",
+    "unavailableBody": "Ela pode ter mudado de lugar ou ainda não estar aberta.",
+    "offNote": "O patrocínio fiscal está desligado. Só você pode vê-lo enquanto configura; os membros não veem nada até você ligá-lo.",
+    "adminModules": "Admin, Módulos"
+  },
+  "Status": {
+    "submitted": "Aguardando análise",
+    "approved": "Aprovada",
+    "declined": "Recusada",
+    "withdrawn": "Retirada"
+  },
+  "FiscalPage": {
+    "eyebrow": "O Collective",
+    "title": "Patrocínio fiscal",
+    "apply": "Pedir patrocínio",
+    "projects": "Projetos patrocinados",
+    "aMember": "Um membro",
+    "goal": "Meta {{amount}}",
+    "hidden": "Oculto",
+    "emptyTitle": "Ainda não há projetos patrocinados",
+    "emptyBody": "Os projetos aprovados aparecem aqui com uma página própria."
+  },
+  "FeeTerms": {
+    "heading": "Condições da taxa"
+  },
+  "MyApplications": {
+    "heading": "Meus pedidos",
+    "empty": "Você ainda não fez nenhum pedido.",
+    "statusLine": "{{status}} · enviado {{ago}}",
+    "seeProject": "Ver a página do projeto",
+    "withdraw": "Retirar"
+  },
+  "ReviewQueue": {
+    "heading": "Pedidos para analisar",
+    "waiting_one": "({{count}} aguardando)",
+    "waiting_other": "({{count}} aguardando)",
+    "nothing": "Nada aguardando.",
+    "decided": "Decididos ({{n}})"
+  },
+  "ReviewCard": {
+    "meta": "{{name}} · enviado {{ago}} · orçamento {{budget}}",
+    "timeline": "Cronograma:",
+    "confirmed": "Confirmado: detém os direitos autorais, uso beneficente dos fundos, aceita as condições da taxa.",
+    "note": "Nota para quem pediu (opcional)",
+    "approve": "Aprovar",
+    "decline": "Recusar"
+  },
+  "SettingsEditor": {
+    "heading": "Configurações",
+    "superAdmin": "(Super Admin)",
+    "intro": "Introdução",
+    "feeTerms": "Condições da taxa (quem pede aceita estas condições)",
+    "donations": "Abrir doações. Somente depois que o status de organização sem fins lucrativos for aprovado e os pagamentos estiverem configurados; até os pagamentos estarem conectados, o botão de doar não cobra ninguém.",
+    "saved": "Salvo.",
+    "save": "Salvar configurações"
+  },
+  "FiscalApplyPage": {
+    "signInTitle": "Entre para fazer o pedido",
+    "signIn": "Entrar",
+    "signInBody": "O patrocínio fiscal é para membros do Collective.",
+    "intro": "Conte para a equipe sobre o seu projeto. A resposta vai aparecer aqui, em Meus pedidos.",
+    "projectTitle": "Título do projeto",
+    "logline": "Logline (uma ou duas frases)",
+    "about": "Sobre o projeto",
+    "aboutPlaceholder": "Formato, duração, equipe, em que pé está, para que é o dinheiro.",
+    "budget": "Orçamento total (dólares americanos)",
+    "timeline": "Cronograma",
+    "timelinePlaceholder": "ex.: filmagem na primavera, finalizar no outono",
+    "confirm": "Confirme, por favor",
+    "copyright": "Eu (ou minha empresa) detenho os direitos autorais deste projeto, ou tenho os direitos para fazê-lo.",
+    "charitable": "O dinheiro arrecadado pelo Collective será usado apenas para fazer este projeto, para o seu fim beneficente e educativo.",
+    "feeTerms": "Li e aceito as condições da taxa acima.",
+    "send": "Enviar pedido"
+  },
+  "FiscalProjectPage": {
+    "unavailableTitle": "Este projeto não está disponível",
+    "allProjects": "Todos os projetos patrocinados",
+    "unavailableBody": "Ele pode ter sido ocultado ou renomeado.",
+    "sponsored": "Com patrocínio fiscal do Collective",
+    "hidden": "Esta página está oculta para os membros.",
+    "edit": "Editar página"
+  },
+  "DonateBox": {
+    "heading": "Apoie este filme",
+    "goal": "Meta: {{amount}}",
+    "amount": "Valor",
+    "donate": "Doar {{amount}}",
+    "closed": "As doações abrem quando o status de organização sem fins lucrativos do Collective for aprovado.",
+    "demo": "Prévia: nada é cobrado"
+  },
+  "ProjectEditor": {
+    "title": "Título",
+    "logline": "Logline",
+    "goal": "Meta (dólares americanos, opcional)",
+    "published": "Mostrar esta página aos membros"
+  }
+}

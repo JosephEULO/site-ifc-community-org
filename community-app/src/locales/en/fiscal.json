@@ -1,0 +1,100 @@
+{
+  "FiscalGate": {
+    "unavailableTitle": "This page isn’t available",
+    "backHome": "Back to Home",
+    "unavailableBody": "It may have moved, or it isn’t open yet.",
+    "offNote": "Fiscal Sponsorship is switched off. Only you can see it while you set it up; members see nothing until you switch it on.",
+    "adminModules": "Admin, Modules"
+  },
+  "Status": {
+    "submitted": "Waiting for review",
+    "approved": "Approved",
+    "declined": "Declined",
+    "withdrawn": "Withdrawn"
+  },
+  "FiscalPage": {
+    "eyebrow": "The Collective",
+    "title": "Fiscal Sponsorship",
+    "apply": "Apply for sponsorship",
+    "projects": "Sponsored projects",
+    "aMember": "A member",
+    "goal": "Goal {{amount}}",
+    "hidden": "Hidden",
+    "emptyTitle": "No sponsored projects yet",
+    "emptyBody": "Approved projects show up here with their own page."
+  },
+  "FeeTerms": {
+    "heading": "Fee terms"
+  },
+  "MyApplications": {
+    "heading": "My applications",
+    "empty": "You haven’t applied yet.",
+    "statusLine": "{{status}} · applied {{ago}}",
+    "seeProject": "See the project page",
+    "withdraw": "Withdraw"
+  },
+  "ReviewQueue": {
+    "heading": "Applications to review",
+    "waiting_one": "({{count}} waiting)",
+    "waiting_other": "({{count}} waiting)",
+    "nothing": "Nothing waiting.",
+    "decided": "Decided ({{n}})"
+  },
+  "ReviewCard": {
+    "meta": "{{name}} · applied {{ago}} · budget {{budget}}",
+    "timeline": "Timeline:",
+    "confirmed": "Confirmed: holds the copyright, charitable use of funds, accepts the fee terms.",
+    "note": "Note to the applicant (optional)",
+    "approve": "Approve",
+    "decline": "Decline"
+  },
+  "SettingsEditor": {
+    "heading": "Settings",
+    "superAdmin": "(Super Admin)",
+    "intro": "Introduction",
+    "feeTerms": "Fee terms (applicants accept these)",
+    "donations": "Open donations. Only once the nonprofit status is approved and payments are set up; until payments are connected, the donate button still won’t charge anyone.",
+    "saved": "Saved.",
+    "save": "Save settings"
+  },
+  "FiscalApplyPage": {
+    "signInTitle": "Sign in to apply",
+    "signIn": "Sign in",
+    "signInBody": "Fiscal sponsorship is for members of the Collective.",
+    "intro": "Tell the team about your project. You’ll hear back here, under My applications.",
+    "projectTitle": "Project title",
+    "logline": "Logline (one or two sentences)",
+    "about": "About the project",
+    "aboutPlaceholder": "Format, length, team, where you are now, what the money is for.",
+    "budget": "Total budget (US dollars)",
+    "timeline": "Timeline",
+    "timelinePlaceholder": "e.g. Shoot in spring, finish by fall",
+    "confirm": "Please confirm",
+    "copyright": "I (or my company) hold the copyright to this project, or have the rights to make it.",
+    "charitable": "Money raised through the Collective will be used only to make this project, for its charitable and educational purpose.",
+    "feeTerms": "I’ve read and accept the fee terms above.",
+    "send": "Send application"
+  },
+  "FiscalProjectPage": {
+    "unavailableTitle": "This project isn’t available",
+    "allProjects": "All sponsored projects",
+    "unavailableBody": "It may have been hidden or renamed.",
+    "sponsored": "Fiscally sponsored by the Collective",
+    "hidden": "This page is hidden from members.",
+    "edit": "Edit page"
+  },
+  "DonateBox": {
+    "heading": "Support this film",
+    "goal": "Goal: {{amount}}",
+    "amount": "Amount",
+    "donate": "Donate {{amount}}",
+    "closed": "Donations open once the Collective’s nonprofit status is approved.",
+    "demo": "Preview: nothing is charged"
+  },
+  "ProjectEditor": {
+    "title": "Title",
+    "logline": "Logline",
+    "goal": "Goal (US dollars, optional)",
+    "published": "Show this page to members"
+  }
+}

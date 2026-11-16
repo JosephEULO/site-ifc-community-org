@@ -23,36 +23,38 @@ import { GuidesPanel } from './GuidesPanel';
 import { LivePanel } from './LivePanel';
 import { ApiKeysPanel } from './ApiKeysPanel';
 import { NewsletterPanel } from '@/features/outreach/NewsletterPanel';
+import { useT } from '@/core/i18n';
 
 const sections = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'modules', label: 'Modules' },
-  { id: 'members', label: 'Members' },
-  { id: 'billing', label: 'Billing' },
-  { id: 'spaces', label: 'Spaces' },
-  { id: 'events', label: 'Events' },
-  { id: 'roles', label: 'Roles' },
-  { id: 'audit', label: 'Audit Log' },
-  { id: 'trash', label: 'Trash' },
-  { id: 'health', label: 'Health' },
-  { id: 'support', label: 'Support' },
-  { id: 'guide', label: 'AI guide' },
-  { id: 'guides', label: 'Guides' },
-  { id: 'live', label: 'Live' },
-  { id: 'outreach', label: 'Newsletter & push' },
-  { id: 'keys', label: 'API keys' },
+  { id: 'overview' },
+  { id: 'modules' },
+  { id: 'members' },
+  { id: 'billing' },
+  { id: 'spaces' },
+  { id: 'events' },
+  { id: 'roles' },
+  { id: 'audit' },
+  { id: 'trash' },
+  { id: 'health' },
+  { id: 'support' },
+  { id: 'guide' },
+  { id: 'guides' },
+  { id: 'live' },
+  { id: 'outreach' },
+  { id: 'keys' },
 ] as const;
 type SectionId = (typeof sections)[number]['id'];
 
 function Overview() {
+  const { t } = useT('admin');
   const { viewer, account } = useViewer();
   const version = useSession((s) => s.storeVersion);
   const { data } = useQuery({ queryKey: ['admin-summary', account.id, version], queryFn: () => getAdminSummary(viewer) });
   const stats = [
-    ['Pending Lab applications', data?.pendingApplications],
-    ['Lab members', data?.labMembers],
-    ['Members', data?.members],
-    ['Spaces', data?.spaces],
+    ['pendingApplications', data?.pendingApplications],
+    ['labMembers', data?.labMembers],
+    ['members', data?.members],
+    ['spaces', data?.spaces],
   ] as const;
   return (
     <div className="flex flex-col gap-10">
@@ -60,7 +62,7 @@ function Overview() {
         {stats.map(([label, value]) => (
           <li key={label}>
             <Card className="p-5">
-              <p className="text-xs uppercase tracking-wider text-muted">{label}</p>
+              <p className="break-words text-xs uppercase tracking-wider text-muted">{t(`Overview.${label}`)}</p>
               <p className="mt-2 font-display text-4xl tabular-nums">{value ?? '–'}</p>
             </Card>
           </li>
@@ -74,26 +76,27 @@ function Overview() {
 }
 
 export function AdminPage() {
+  const { t } = useT('admin');
   const { viewer } = useViewer();
   const [params, setParams] = useSearchParams();
   const requested = params.get('tab');
   const current: SectionId = sections.some((s) => s.id === requested) ? (requested as SectionId) : 'overview';
 
   if (!canAccessAdmin(viewer)) {
-    return <EmptyState page title="Admins only">This area is for the community super-admin.</EmptyState>;
+    return <EmptyState page title={t('AdminPage.adminsOnly')}>{t('AdminPage.adminsOnlyBody')}</EmptyState>;
   }
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader eyebrow="Super-admin" title="Community Dashboard">
-        Lab approvals, members, billing, Spaces, events, module switches, the role list, the trash, site health, support, the AI guides, Live, the newsletter and API keys. Every change is logged, and switching something off never deletes it.
+      <PageHeader eyebrow={t('AdminPage.eyebrow')} title={t('AdminPage.title')}>
+        {t('AdminPage.intro')}
       </PageHeader>
-      <nav aria-label="Admin sections" className="no-scrollbar -mt-2 flex gap-x-1 overflow-x-auto border-b border-line sm:flex-wrap sm:overflow-visible">
+      <nav aria-label={t('AdminPage.sectionsNav')} className="no-scrollbar -mt-2 flex gap-x-1 overflow-x-auto border-b border-line sm:flex-wrap sm:overflow-visible">
         {sections.map((s) => (
           <button key={s.id} type="button" aria-current={current === s.id ? 'page' : undefined}
             onClick={() => setParams(s.id === 'overview' ? {} : { tab: s.id })}
             className={clsx('label-caps -mb-px shrink-0 border-b-2 px-4 py-3 transition', current === s.id ? 'border-tungsten text-tungsten' : 'border-transparent text-muted hover:text-text')}>
-            {s.label}
+            {t(`AdminPage.sections.${s.id}`)}
           </button>
         ))}
       </nav>

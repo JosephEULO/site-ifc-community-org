@@ -1,0 +1,57 @@
+{
+  "Kinds": {
+    "Project": "Project",
+    "Challenge": "Challenge"
+  },
+  "Stages": {
+    "development": "Development",
+    "preproduction": "Pre-production",
+    "production": "Production",
+    "postproduction": "Post-production",
+    "roughcut": "Rough cut",
+    "picturelock": "Picture lock",
+    "distribution": "Distribution",
+    "released": "Released"
+  },
+  "ProjectCard": {
+    "closed": "Closed",
+    "lookingFor": "Looking for",
+    "deadline": "Deadline {{date}}",
+    "ledBy": "Led by <a>{{name}}</a>",
+    "labMembers": "Lab members",
+    "ownerLabel": "{{title}}’s"
+  },
+  "ProjectsPage": {
+    "eyebrow": "Make",
+    "challenges": "Challenges",
+    "projects": "Projects",
+    "createChallenge": "Create a challenge",
+    "createProject": "Create a project",
+    "introChallenges": "Prompts and deadlines that get new films started. Enter with a film from the Screening room.",
+    "introProjects": "Films in motion across the community. Ask to join a team, or answer a casting call.",
+    "noChallenges": "No challenges yet.",
+    "noProjects": "No projects yet."
+  },
+  "ProjectFormDialog": {
+    "editTitle": "Edit {{title}}",
+    "createTitle": "Create a project or challenge",
+    "editDescription": "Change its details, deadline or status. Every change goes in the Audit log.",
+    "createDescription": "It shows in Projects & Challenges. You can change its picture afterwards.",
+    "type": "Type",
+    "status": "Status",
+    "open": "Open: looking for people",
+    "title": "Title",
+    "stage": "Stage",
+    "stagePlaceholderChallenge": "Opens Friday",
+    "stagePlaceholderProject": "Pre-production",
+    "deadline": "Deadline (optional)",
+    "summary": "Summary",
+    "lookingFor": "Looking for (comma separated)",
+    "lookingForPlaceholder": "Directors, Actors, Gaffers",
+    "space": "Space (optional)",
+    "wholeCollective": "The whole Collective",
+    "save": "Save changes",
+    "createChallenge": "Create challenge",
+    "createProject": "Create project"
+  }
+}

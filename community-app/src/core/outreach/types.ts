@@ -3,6 +3,7 @@
  * notifications (OneSignal) and the outside services' settings (the UptimeRobot status page, the newsletter's daily
  * limit). The same rules as supabase/migrations/20261117500000_newsletter_module.sql and 20261117510000_push_notifications.sql.
  */
+import { t } from '@/core/i18n';
 export type NewsletterIssueStatus = 'draft' | 'sending' | 'sent' | 'cancelled';
 
 export interface NewsletterIssue {
@@ -80,10 +81,10 @@ export const BODY_MAX = 20000;
 
 export function draftProblems(subject: string, body: string): string[] {
   const s = subject.trim(); const b = body.trim(); const out: string[] = [];
-  if (!s) out.push('Give the newsletter a subject.');
-  else if (s.length > SUBJECT_MAX || /[\r\n]/.test(s)) out.push('Keep the subject to one line of up to 150 characters.');
-  if (!b) out.push('Write the newsletter before saving it.');
-  else if (b.length > BODY_MAX) out.push('Keep the newsletter under 20,000 characters.');
+  if (!s) out.push(t('core:Outreach.subject'));
+  else if (s.length > SUBJECT_MAX || /[\r\n]/.test(s)) out.push(t('core:Outreach.subjectLong'));
+  if (!b) out.push(t('core:Outreach.body'));
+  else if (b.length > BODY_MAX) out.push(t('core:Outreach.bodyLong'));
   return out;
 }
 

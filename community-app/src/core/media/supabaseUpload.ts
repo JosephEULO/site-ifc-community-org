@@ -10,6 +10,7 @@
  */
 import { imageExtension, incomingPath, kindOf, MAX_IMAGE_BYTES, newFileId, publicPictureUrl, UploadError, type MediaBucket, type UploadAdapter, type UploadTarget } from './upload';
 import type { SignedUrlCache } from './signedUrls';
+import { t } from '@/core/i18n';
 
 /** The few parts of the Supabase client this needs, so tests can pass a stand-in. */
 export interface StorageClient {
@@ -44,19 +45,19 @@ async function functionError(error: { message: string; context?: unknown }): Pro
     const body = ctx?.json ? await ctx.json() : null;
     if (body?.error) return body.error;
   } catch { /* fall through */ }
-  return 'The image couldn’t be processed. Try again.';
+  return t('core:Upload.processing');
 }
 
 export function createSupabaseUploadAdapter(deps: { client: StorageClient; target: UploadTarget; supabaseUrl: string; signed: SignedUrlCache; newId?: () => string }): UploadAdapter {
   const { client, target, supabaseUrl, signed } = deps;
   return {
     async upload(file, { onProgress, signal }) {
-      if (kindOf(file) !== 'image') throw new UploadError('Only images can be uploaded here. Share video and audio as a link.', false);
-      if (file.size > MAX_IMAGE_BYTES) throw new UploadError(`${file.name} is larger than 10 MB. Try exporting a smaller image.`, false);
+      if (kindOf(file) !== 'image') throw new UploadError(t('core:Upload.imagesOnly'), false);
+      if (file.size > MAX_IMAGE_BYTES) throw new UploadError(t('core:Upload.imageSize', { name: file.name }), false);
       const ext = imageExtension(file);
-      if (!ext) throw new UploadError('Use a JPG, PNG, WebP, GIF or AVIF image.', false);
+      if (!ext) throw new UploadError(t('core:Upload.imageType'), false);
       const { data } = await client.auth.getUser();
-      if (!data.user) throw new UploadError('Sign in to upload.', false);
+      if (!data.user) throw new UploadError(t('core:Upload.signIn'), false);
       const path = incomingPath(target, data.user.id, (deps.newId ?? newFileId)(), ext);
       const total = file.size;
       onProgress?.({ loaded: 0, total });
@@ -64,19 +65,19 @@ export function createSupabaseUploadAdapter(deps: { client: StorageClient; targe
       const { error } = await client.storage.from('incoming').upload(path, file, { contentType: file.type, upsert: false });
       if (error) {
         const refused = /row-level security|not authorized|unauthorized|403/i.test(`${error.message} ${error.statusCode ?? ''}`);
-        throw new UploadError(refused ? 'You can’t upload that here.' : 'The upload didn’t finish. Check your connection and try again.', !refused);
+        throw new UploadError(refused ? t('core:Upload.refused') : t('core:Upload.unfinished'), !refused);
       }
       if (signal?.aborted) {
         await client.storage.from('incoming').remove([path]);
-        throw new UploadError('Upload cancelled.', true);
+        throw new UploadError(t('core:Upload.cancelled'), true);
       }
       onProgress?.({ loaded: Math.round(total * 0.7), total });
 
       const result = await client.functions.invoke('optimise-image', { body: { path } });
       if (result.error) throw new UploadError(await functionError(result.error), true);
-      if (!isOptimiseResponse(result.data)) throw new UploadError('The image couldn’t be processed. Try again.', true);
+      if (!isOptimiseResponse(result.data)) throw new UploadError(t('core:Upload.processing'), true);
       const done = result.data;
-      if (signal?.aborted) throw new UploadError('Upload cancelled.', true);
+      if (signal?.aborted) throw new UploadError(t('core:Upload.cancelled'), true);
       onProgress?.({ loaded: total, total });
       const url = done.bucket === 'pictures' ? publicPictureUrl(supabaseUrl, done.path) : await signed.get(done.bucket, done.path);
       return { url, kind: 'image', name: file.name, size: file.size, path: done.path, bucket: done.bucket, width: done.width, height: done.height };

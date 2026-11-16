@@ -1,17 +1,22 @@
 /** Distributor report card (Joey's build queue, 2026-11-16): members rate the companies they've worked with. */
+import { t } from '@/core/i18n';
 import type { MemberCard } from '../collab/types';
 
 export type CompanyKind = 'distributor' | 'festival' | 'sales_agent' | 'aggregator';
-export const COMPANY_KINDS: { id: CompanyKind; label: string; plural: string }[] = [
-  { id: 'distributor', label: 'Distributor', plural: 'Distributors' },
-  { id: 'festival', label: 'Festival', plural: 'Festivals' },
-  { id: 'sales_agent', label: 'Sales agent', plural: 'Sales agents' },
-  { id: 'aggregator', label: 'Aggregator', plural: 'Aggregators' },
-];
-export const kindLabel = (k: CompanyKind) => COMPANY_KINDS.find((x) => x.id === k)?.label ?? 'Company';
+export const COMPANY_KINDS: { id: CompanyKind; label: string; plural: string }[] = (['distributor', 'festival', 'sales_agent', 'aggregator'] as const).map((id) => ({
+  id,
+  get label() { return t(`core:Labels.company.${id}`); },
+  get plural() { return t(`core:Labels.companyPlural.${id}`); },
+}));
+export const kindLabel = (k: CompanyKind) => COMPANY_KINDS.find((x) => x.id === k)?.label ?? t('core:Labels.company.other');
 
 export type PaidOnTime = 'yes' | 'late' | 'never' | 'not_applicable';
-export const PAID_LABEL: Record<PaidOnTime, string> = { yes: 'Paid on time', late: 'Paid late', never: 'Never paid', not_applicable: 'No money owed' };
+export const PAID_LABEL: Record<PaidOnTime, string> = {
+  get yes() { return t('core:Labels.paid.yes'); },
+  get late() { return t('core:Labels.paid.late'); },
+  get never() { return t('core:Labels.paid.never'); },
+  get not_applicable() { return t('core:Labels.paid.notApplicable'); },
+};
 
 /** What the module lets this viewer do. */
 export interface ReportCardAccess {
@@ -75,19 +80,19 @@ export interface CompanyEdit extends CompanyDraft { hidden: boolean }
 /** Same limits as the database (20261116233000_distributor_report_card.sql). */
 export function reviewProblems(r: ReviewDraft): string[] {
   const out: string[] = [];
-  if (!Number.isInteger(r.stars) || r.stars < 1 || r.stars > 5 || !Number.isInteger(r.transparency) || r.transparency < 1 || r.transparency > 5) out.push('Give a rating from 1 to 5 stars.');
+  if (!Number.isInteger(r.stars) || r.stars < 1 || r.stars > 5 || !Number.isInteger(r.transparency) || r.transparency < 1 || r.transparency > 5) out.push(t('core:ReportCard.rating'));
   const len = r.body.trim().length;
-  if (len < 20 || len > 2000) out.push('Write a review of 20 to 2,000 characters.');
-  if (r.yearWorked !== null && (!Number.isInteger(r.yearWorked) || r.yearWorked < 1950 || r.yearWorked > 2100)) out.push('Enter the year as four digits.');
+  if (len < 20 || len > 2000) out.push(t('core:ReportCard.review'));
+  if (r.yearWorked !== null && (!Number.isInteger(r.yearWorked) || r.yearWorked < 1950 || r.yearWorked > 2100)) out.push(t('core:ReportCard.year'));
   return out;
 }
 
 export function companyProblems(c: CompanyDraft): string[] {
   const out: string[] = [];
   const len = c.name.trim().length;
-  if (len < 2 || len > 120) out.push('Give the company a name of 2 to 120 characters.');
+  if (len < 2 || len > 120) out.push(t('core:ReportCard.name'));
   const w = c.website.trim();
-  if (w && (!/^https?:\/\/\S+$/.test(w) || w.length > 300)) out.push('Enter the website as a full address starting with https://');
+  if (w && (!/^https?:\/\/\S+$/.test(w) || w.length > 300)) out.push(t('core:ReportCard.website'));
   return out;
 }
 

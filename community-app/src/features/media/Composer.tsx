@@ -15,7 +15,9 @@ import { useUploads, type Attachment } from './useUploads';
 import { inspectVideo } from './videoFrame';
 import { IMAGE_LIMITS, optimizedPosterUrl, optimizeImage } from './imageOptimizer';
 import { HumanCheck } from '@/features/services/HumanCheck';
+import { useT } from '@/core/i18n';
 
+/** A project's stage is saved in English (it's data); each language's name for it is in media.json (Stages.*). */
 const STAGES = ['Development', 'Pre-production', 'Production', 'Post-production', 'Picture lock', 'Festival run', 'Released'];
 const placeholder = (alt: string): MockStill => ({ from: '#4a3a1c', to: '#0b0b0d', alt });
 const fieldClass = 'w-full border border-line bg-surface-2 px-3 py-2.5 text-sm placeholder:text-muted focus:border-tungsten focus:outline-none';
@@ -39,6 +41,7 @@ export function ComposerDialog({ open, onOpenChange, defaultAudience }: { open: 
 
 function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDone: () => void }) {
   const { viewer } = useViewer();
+  const { t } = useT('media');
   const queryClient = useQueryClient();
   const canUploadVideo = isSuperAdmin(viewer);
   const uploads = useUploads({ allowVideo: canUploadVideo });
@@ -87,12 +90,12 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
   function buildMedia(): PostMedia | undefined {
     if (isProject) {
       const cover = uploads.images[0];
-      return { kind: 'project', still: placeholder(projectTitle || 'Project update'), projectTitle: projectTitle.trim(), stage, ...(cover ? picture(cover) : {}) };
+      return { kind: 'project', still: placeholder(projectTitle || t('Composer.projectUpdateAlt')), projectTitle: projectTitle.trim(), stage, ...(cover ? picture(cover) : {}) };
     }
     if (video) {
       return {
         kind: 'video',
-        still: placeholder(video.alt || 'Shared video'),
+        still: placeholder(video.alt || t('Composer.sharedVideoAlt')),
         durationSec: videoInfo?.durationSec ?? 0,
         captions: Boolean(uploads.captions),
         alt: video.alt,
@@ -115,7 +118,7 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
       const uploaded = await uploadAdapterFor({ purpose: 'poster' }).upload(optimized, {});
       setCustomPoster({ url: uploaded.url, path: uploaded.path });
     } catch (e) {
-      setPosterError(e instanceof Error ? e.message : 'That still didn’t upload. Try again.');
+      setPosterError(e instanceof Error ? e.message : t('Composer.posterFailed'));
     }
   }
 
@@ -123,17 +126,17 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
     e.preventDefault();
     const media = buildMedia();
     const problems = validatePostContent(body, media);
-    if (uploads.uploading) problems.push('Wait for uploads to finish.');
-    if (uploads.failed) problems.push('Retry or remove the files that failed to upload.');
+    if (uploads.uploading) problems.push(t('Composer.waitUploads'));
+    if (uploads.failed) problems.push(t('Composer.fixFailed'));
     const closesAt = postKind === 'poll' && pollDays !== '0' ? new Date(Date.now() + Number(pollDays) * 86_400_000).toISOString() : null;
     if (postKind === 'poll') problems.push(...pollProblems(pollOptions, closesAt));
-    if (postKind === 'question' && !body.trim()) problems.push('Write your question.');
+    if (postKind === 'question' && !body.trim()) problems.push(t('Composer.writeQuestion'));
     if (problems.length) return setErrors(problems);
     setSubmitting(true);
     const result = await createPost(viewer, { body, media, audience });
     if (result.ok && postKind !== 'post') {
       const extra = postKind === 'poll' ? await createPoll(viewer, result.value.id, pollOptions, closesAt) : await askQuestion(viewer, result.value.id);
-      if (!extra.ok) { setSubmitting(false); return setErrors([`Your post went up, but the ${postKind} didn’t: ${extra.errors[0] ?? 'try again'}.`]); }
+      if (!extra.ok) { setSubmitting(false); return setErrors([t(postKind === 'poll' ? 'Composer.pollFailed' : 'Composer.questionFailed', { error: extra.errors[0] ?? t('Composer.tryAgain') })]); }
     }
     setSubmitting(false);
     if (!result.ok) return setErrors(result.errors);
@@ -148,21 +151,21 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
   return (
     <form onSubmit={submit} noValidate className="flex min-h-full flex-col">
       <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-surface px-5 py-4">
-        <Dialog.Title className="font-display text-3xl">Share with the community</Dialog.Title>
-        <Dialog.Close className="grid size-10 place-items-center text-muted hover:text-text" aria-label="Close composer">✕</Dialog.Close>
+        <Dialog.Title className="min-w-0 break-words font-display text-3xl">{t('Composer.title')}</Dialog.Title>
+        <Dialog.Close className="grid size-10 shrink-0 place-items-center text-muted hover:text-text" aria-label={t('Composer.close')}>✕</Dialog.Close>
       </header>
 
       <div className="flex flex-1 flex-col gap-5 px-5 py-5">
         <div className="flex items-start gap-3">
           <Avatar member={viewer.member} />
           <div className="flex-1">
-            <label id={bodyId} className="sr-only">What are you working on?</label>
+            <label id={bodyId} className="sr-only">{t('Composer.bodyLabel')}</label>
             <RichTextField
               labelId={bodyId}
               value={body}
               onChange={setBody}
               maxLength={MAX_POST_CHARS}
-              placeholder="What are you working on? Share a clip, a still or an update…"
+              placeholder={t('Composer.bodyPlaceholder')}
               variant="full"
               bare
               minHeight="7rem"
@@ -178,8 +181,8 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
           className={clsx('flex flex-col items-center gap-3 border border-dashed px-4 py-6 text-center transition', dragging ? 'border-tungsten bg-tungsten-soft' : 'border-line')}
         >
           <Icon name="plus" className="size-6 text-tungsten" />
-          <p className="text-sm">Drag clips or stills here, or</p>
-          <Button type="button" variant="secondary" onClick={() => fileInput.current?.click()}>Choose files</Button>
+          <p className="text-sm">{t('Composer.dragHere')}</p>
+          <Button type="button" variant="secondary" onClick={() => fileInput.current?.click()}>{t('Composer.chooseFiles')}</Button>
           <input
             ref={fileInput}
             type="file"
@@ -187,18 +190,18 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
             accept={canUploadVideo ? 'image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/quicktime,video/webm,.vtt' : 'image/jpeg,image/png,image/webp,image/gif,image/avif'}
             className="sr-only"
             tabIndex={-1}
-            aria-label="Choose files to share"
+            aria-label={t('Composer.chooseFilesLabel')}
             onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }}
           />
           <p className="text-xs text-muted">
-            {canUploadVideo ? 'Up to 4 images (10 MB each) or one video (500 MB). Add a .vtt file for captions.' : 'Up to 4 images, 10 MB each. Images are optimised for the web as they upload, and location data is removed.'}
+            {canUploadVideo ? t('Composer.limitsVideo') : t('Composer.limitsImages')}
           </p>
-          {!canUploadVideo && <p className="max-w-md text-xs text-muted">Video or audio? Paste a YouTube, Vimeo, SoundCloud, Spotify or Bandcamp link on its own line in your post and it becomes a player.</p>}
-          {localOnly && <MockBadge>Mock upload: files stay in your browser</MockBadge>}
+          {!canUploadVideo && <p className="max-w-md text-xs text-muted">{t('Composer.embedHint')}</p>}
+          {localOnly && <MockBadge>{t('Composer.mockUpload')}</MockBadge>}
           {canUploadVideo && !getStreamAdapter().connected && (
             <div className="flex max-w-md flex-col items-center gap-1">
               <MockBadge>{getStreamAdapter().label}</MockBadge>
-              <p className="text-xs text-muted">Your videos go to Cloudflare Stream once it’s switched on. Until then a video you add stays in this browser.</p>
+              <p className="text-xs text-muted">{t('Composer.streamHint')}</p>
             </div>
           )}
         </div>
@@ -208,7 +211,7 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
         )}
 
         {uploads.items.length > 0 && (
-          <ul className="flex flex-col gap-3" aria-label="Attached files">
+          <ul className="flex flex-col gap-3" aria-label={t('Composer.attached')}>
             {uploads.items.map((a) => (
               <AttachmentRow key={a.id} att={a} onAlt={(v) => uploads.setAlt(a.id, v)} onRetry={() => uploads.retry(a.id)} onRemove={() => uploads.remove(a.id)} />
             ))}
@@ -217,18 +220,18 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
 
         {video && (
           <fieldset className="border border-line p-4">
-            <legend className="px-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Thumbnail</legend>
+            <legend className="px-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{t('Composer.thumbnail')}</legend>
             <div className="flex flex-wrap items-center gap-4">
               {customPoster?.url ?? videoInfo?.poster ? (
-                <img src={customPoster?.url ?? videoInfo?.poster ?? ''} alt="Chosen thumbnail" className="h-20 w-36 object-cover" />
+                <img src={customPoster?.url ?? videoInfo?.poster ?? ''} alt={t('Composer.chosenThumbnail')} className="h-20 w-36 object-cover" />
               ) : (
-                <div className="grid h-20 w-36 place-items-center bg-surface-2 text-[11px] text-muted">{videoInfo ? 'No frame available' : 'Reading frame…'}</div>
+                <div className="grid h-20 w-36 place-items-center bg-surface-2 p-1 text-center text-[11px] text-muted">{videoInfo ? t('Composer.noFrame') : t('Composer.readingFrame')}</div>
               )}
-              <div className="flex flex-col gap-2 text-sm">
-                <p className="text-muted">{customPoster ? 'Using your custom still.' : 'Using an early frame from the clip.'}</p>
-                <div className="flex gap-2">
-                  <Button type="button" variant="secondary" className="px-3 py-2" onClick={() => posterInput.current?.click()}>Upload a still</Button>
-                  {customPoster && <Button type="button" variant="ghost" className="px-3 py-2" onClick={() => setCustomPoster(null)}>Use clip frame</Button>}
+              <div className="flex min-w-0 flex-col gap-2 text-sm">
+                <p className="text-muted">{customPoster ? t('Composer.usingCustom') : t('Composer.usingFrame')}</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button type="button" variant="secondary" className="px-3 py-2" onClick={() => posterInput.current?.click()}>{t('Composer.uploadStill')}</Button>
+                  {customPoster && <Button type="button" variant="ghost" className="px-3 py-2" onClick={() => setCustomPoster(null)}>{t('Composer.useFrame')}</Button>}
                 </div>
                 <input
                   ref={posterInput}
@@ -236,48 +239,48 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
                   accept="image/jpeg,image/png,image/webp,image/avif"
                   className="sr-only"
                   tabIndex={-1}
-                  aria-label="Choose a thumbnail image"
+                  aria-label={t('Composer.chooseThumbnail')}
                   onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void choosePoster(f); }}
                 />
                 {posterError && <p role="alert" className="text-xs text-danger">{posterError}</p>}
               </div>
             </div>
-            <p className="mt-3 text-xs text-muted">{uploads.captions ? 'Captions attached.' : 'No captions yet. Add a .vtt file above so everyone can follow along.'}</p>
+            <p className="mt-3 text-xs text-muted">{uploads.captions ? t('Composer.captionsAttached') : t('Composer.noCaptions')}</p>
           </fieldset>
         )}
 
         {pollsOn && (
           <fieldset className="border border-line p-4">
-            <legend className="px-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Kind of post</legend>
+            <legend className="px-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{t('Composer.kind')}</legend>
             <div className="flex flex-wrap gap-4 text-sm">
-              {([['post', 'Post'], ['poll', 'Poll'], ['question', 'Question']] as const).map(([k, label]) => (
+              {(['post', 'poll', 'question'] as const).map((k) => (
                 <label key={k} className="flex items-center gap-2">
-                  <input type="radio" name="post-kind" value={k} checked={postKind === k} onChange={() => setPostKind(k)} className="size-4 accent-[var(--color-tungsten)]" />{label}
+                  <input type="radio" name="post-kind" value={k} checked={postKind === k} onChange={() => setPostKind(k)} className="size-4 accent-[var(--color-tungsten)]" />{t(`Composer.kinds.${k}`)}
                 </label>
               ))}
             </div>
-            {postKind === 'question' && <p className="mt-2 text-xs text-muted">Answers can be voted up, and you can choose the best one.</p>}
+            {postKind === 'question' && <p className="mt-2 text-xs text-muted">{t('Composer.questionHint')}</p>}
             {postKind === 'poll' && (
               <div className="mt-3 flex flex-col gap-2">
                 {pollOptions.map((o, i) => (
                   <div key={i} className="flex items-center gap-2">
                     <input
-                      value={o} maxLength={POLL_LIMITS.maxLabel} aria-label={`Choice ${i + 1}`} placeholder={`Choice ${i + 1}`}
+                      value={o} maxLength={POLL_LIMITS.maxLabel} aria-label={t('Composer.choice', { n: i + 1 })} placeholder={t('Composer.choice', { n: i + 1 })}
                       onChange={(e) => setPollOptions((list) => list.map((x, j) => (j === i ? e.target.value : x)))}
                       className={fieldClass}
                     />
                     {pollOptions.length > POLL_LIMITS.minOptions && (
-                      <button type="button" className="px-2 text-muted hover:text-text" aria-label={`Remove choice ${i + 1}`} onClick={() => setPollOptions((list) => list.filter((_, j) => j !== i))}>✕</button>
+                      <button type="button" className="px-2 text-muted hover:text-text" aria-label={t('Composer.removeChoice', { n: i + 1 })} onClick={() => setPollOptions((list) => list.filter((_, j) => j !== i))}>✕</button>
                     )}
                   </div>
                 ))}
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   {pollOptions.length < POLL_LIMITS.maxOptions
-                    ? <Button type="button" variant="ghost" className="px-3 py-1.5" onClick={() => setPollOptions((list) => [...list, ''])}>Add a choice</Button>
-                    : <span className="text-xs text-muted">Up to 10 choices.</span>}
-                  <label className="flex items-center gap-2 text-xs text-muted">Closes
+                    ? <Button type="button" variant="ghost" className="px-3 py-1.5" onClick={() => setPollOptions((list) => [...list, ''])}>{t('Composer.addChoice')}</Button>
+                    : <span className="text-xs text-muted">{t('Composer.maxChoices', { count: POLL_LIMITS.maxOptions })}</span>}
+                  <label className="flex items-center gap-2 text-xs text-muted">{t('Composer.closes')}
                     <select value={pollDays} onChange={(e) => setPollDays(e.target.value)} className="border border-line bg-surface-2 px-2 py-1.5 text-sm text-text">
-                      <option value="0">Never</option><option value="1">In 1 day</option><option value="3">In 3 days</option><option value="7">In a week</option><option value="30">In 30 days</option>
+                      <option value="0">{t('Composer.never')}</option><option value="1">{t('Composer.inDays', { count: 1 })}</option><option value="3">{t('Composer.inDays', { count: 3 })}</option><option value="7">{t('Composer.inAWeek')}</option><option value="30">{t('Composer.inDays', { count: 30 })}</option>
                     </select>
                   </label>
                 </div>
@@ -289,32 +292,32 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
         <fieldset className="border border-line p-4">
           <label className="flex items-center gap-3 text-sm">
             <input type="checkbox" checked={isProject} disabled={Boolean(video)} onChange={(e) => setIsProject(e.target.checked)} className="size-4 accent-[var(--color-tungsten)]" />
-            This is a project update
-            {video && <span className="text-xs text-muted">(not available with a video)</span>}
+            {t('Composer.isProject')}
+            {video && <span className="text-xs text-muted">{t('Composer.notWithVideo')}</span>}
           </label>
           {isProject && (
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <label className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Project title
+              <label className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{t('Composer.projectTitle')}
                 <input value={projectTitle} onChange={(e) => setProjectTitle(e.target.value)} className={clsx(fieldClass, 'mt-1 normal-case tracking-normal')} />
               </label>
-              <label className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Stage
+              <label className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{t('Composer.stage')}
                 <select value={stage} onChange={(e) => setStage(e.target.value)} className={clsx(fieldClass, 'mt-1 normal-case tracking-normal')}>
-                  {STAGES.map((s) => <option key={s}>{s}</option>)}
+                  {STAGES.map((s) => <option key={s} value={s}>{t(`Stages.${s}`)}</option>)}
                 </select>
               </label>
-              {uploads.images.length > 0 && <p className="text-xs text-muted sm:col-span-2">The first image becomes the project cover.</p>}
+              {uploads.images.length > 0 && <p className="text-xs text-muted sm:col-span-2">{t('Composer.firstImageCover')}</p>}
             </div>
           )}
         </fieldset>
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <label htmlFor={audienceId} className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Who can see this</label>
-            <select id={audienceId} value={audience} onChange={(e) => setAudience(e.target.value)} className="border border-line bg-surface-2 px-3 py-2 text-sm focus:border-tungsten focus:outline-none">
-              <option value="public">Public preview (anyone)</option>
-              <option value="members">Collective members</option>
+          <div className="flex flex-wrap items-center gap-3">
+            <label htmlFor={audienceId} className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{t('Composer.audience')}</label>
+            <select id={audienceId} value={audience} onChange={(e) => setAudience(e.target.value)} className="min-w-0 max-w-full border border-line bg-surface-2 px-3 py-2 text-sm focus:border-tungsten focus:outline-none">
+              <option value="public">{t('Composer.audiencePublic')}</option>
+              <option value="members">{t('Composer.audienceMembers')}</option>
               {spaces.length > 0 && (
-                <optgroup label="A Space you belong to">
+                <optgroup label={t('Composer.audienceSpaces')}>
                   {spaces.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </optgroup>
               )}
@@ -322,7 +325,7 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
           </div>
           <label className="flex items-center gap-2 text-xs text-muted">
             <input type="checkbox" checked={simulateFailure} onChange={(e) => setSimulateFailure(e.target.checked)} className="size-3.5 accent-[var(--color-tungsten)]" />
-            Demo: make the next upload fail
+            {t('Composer.simulateFailure')}
           </label>
         </div>
 
@@ -333,14 +336,15 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
       </div>
 
       <footer className="sticky bottom-0 flex items-center justify-between gap-3 border-t border-line bg-surface px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <p className="text-xs text-muted">{uploads.uploading ? 'Uploading… you can keep writing.' : 'Only you and the people you choose will see this.'}</p>
-        <Button type="submit" disabled={!canPost}>{submitting ? 'Posting…' : 'Post'}</Button>
+        <p className="min-w-0 text-xs text-muted">{uploads.uploading ? t('Composer.uploadingNote') : t('Composer.privacyNote')}</p>
+        <Button type="submit" disabled={!canPost} className="shrink-0">{submitting ? t('Composer.posting') : t('common:post')}</Button>
       </footer>
     </form>
   );
 }
 
 function AttachmentRow({ att, onAlt, onRetry, onRemove }: { att: Attachment; onAlt: (v: string) => void; onRetry: () => void; onRemove: () => void }) {
+  const { t } = useT('media');
   const altId = useId();
   const pct = Math.round(att.progress * 100);
   return (
@@ -353,20 +357,20 @@ function AttachmentRow({ att, onAlt, onRetry, onRemove }: { att: Attachment; onA
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
           <p className="truncate text-sm font-medium">{att.file.name}</p>
-          <button type="button" onClick={onRemove} className="text-xs text-muted hover:text-danger">
-            {att.status === 'uploading' ? 'Cancel' : 'Remove'}<span className="sr-only"> {att.file.name}</span>
+          <button type="button" onClick={onRemove} className="shrink-0 text-xs text-muted hover:text-danger">
+            {att.status === 'uploading' ? t('common:cancel') : t('common:remove')}<span className="sr-only"> {att.file.name}</span>
           </button>
         </div>
-        <p className="text-xs text-muted">{formatBytes(att.file.size)} · {att.kind === 'captions' ? 'Captions' : att.kind === 'video' ? 'Video' : 'Image'}</p>
+        <p className="text-xs text-muted">{formatBytes(att.file.size)} · {t(`AttachmentRow.kinds.${att.kind}`)}</p>
         {att.optimized && (
           <p className="text-[11px] text-muted">
-            Optimised for the web: {formatBytes(att.optimized.before)} → {formatBytes(att.optimized.after)}{att.optimized.width ? `, ${att.optimized.width} × ${att.optimized.height}` : ''}. Location data removed.
+            {t('AttachmentRow.optimised', { before: formatBytes(att.optimized.before), after: formatBytes(att.optimized.after), size: att.optimized.width ? `, ${att.optimized.width} × ${att.optimized.height}` : '' })}
           </p>
         )}
 
         {att.status === 'uploading' && (
           <div className="mt-2">
-            <div role="progressbar" aria-label={`Uploading ${att.file.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="h-1 w-full bg-line">
+            <div role="progressbar" aria-label={t('AttachmentRow.uploading', { name: att.file.name })} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="h-1 w-full bg-line">
               <div className="h-full bg-tungsten transition-[width] duration-150" style={{ width: `${pct}%` }} />
             </div>
             <p className="mt-1 text-[11px] text-muted">{pct}%</p>
@@ -375,17 +379,17 @@ function AttachmentRow({ att, onAlt, onRetry, onRemove }: { att: Attachment; onA
         {att.status === 'error' && (
           <div role="alert" className="mt-2 flex flex-wrap items-center gap-3 text-xs">
             <span className="text-danger">{att.error}</span>
-            <button type="button" onClick={onRetry} className="label-caps text-tungsten hover:underline">Retry</button>
+            <button type="button" onClick={onRetry} className="label-caps text-tungsten hover:underline">{t('AttachmentRow.retry')}</button>
           </div>
         )}
-        {att.status === 'done' && att.kind !== 'captions' && <p className="mt-1 text-[11px] text-success">Ready</p>}
+        {att.status === 'done' && att.kind !== 'captions' && <p className="mt-1 text-[11px] text-success">{t('AttachmentRow.ready')}</p>}
 
         {att.kind !== 'captions' && (
           <div className="mt-2">
             <label htmlFor={altId} className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
-              Describe this {att.kind} <span className="text-tungsten">*</span>
+              {t(att.kind === 'video' ? 'AttachmentRow.describeVideo' : 'AttachmentRow.describeImage')} <span className="text-tungsten">*</span>
             </label>
-            <input id={altId} value={att.alt} onChange={(e) => onAlt(e.target.value)} placeholder="For people using screen readers" className={clsx(fieldClass, 'mt-1')} />
+            <input id={altId} value={att.alt} onChange={(e) => onAlt(e.target.value)} placeholder={t('AttachmentRow.altPlaceholder')} className={clsx(fieldClass, 'mt-1')} />
           </div>
         )}
       </div>

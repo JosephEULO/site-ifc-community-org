@@ -1,0 +1,99 @@
+{
+  "Reasons": {
+    "spam": {
+      "label": "Spam o estafa",
+      "hint": "Anuncios, ofertas falsas o lo mismo publicado una y otra vez."
+    },
+    "harassment": {
+      "label": "Acoso o intimidación",
+      "hint": "Ataques, insultos o ataques en grupo contra alguien."
+    },
+    "hate": {
+      "label": "Odio o discriminación",
+      "hint": "Contra personas por ser quienes son."
+    },
+    "sexual": {
+      "label": "Contenido sexual",
+      "hint": "Desnudos o material sexual que no corresponde aquí."
+    },
+    "violence": {
+      "label": "Violencia o amenazas",
+      "hint": "Amenazar con hacer daño o animar a hacerlo."
+    },
+    "privacy": {
+      "label": "Información privada",
+      "hint": "La dirección, el teléfono o la imagen de alguien compartidos sin su permiso."
+    },
+    "copyright": {
+      "label": "Obra de otra persona sin permiso",
+      "hint": "Imágenes, música o textos usados sin crédito ni permiso."
+    },
+    "other": {
+      "label": "Otra cosa",
+      "hint": "Cuéntale al equipo de moderación qué pasa."
+    }
+  },
+  "ModerationPage": {
+    "modsOnly": "Solo para moderación",
+    "modsOnlyHelp": "La cola de moderación es para moderadores de la comunidad, moderadores de Espacios y Super Admins.",
+    "eyebrow": "Cuidado de la comunidad",
+    "title": "Cola de moderación",
+    "intro": "Publicaciones y comentarios reportados, primero los más antiguos. No se muestra quién los reportó. Cada decisión queda en el registro de auditoría.",
+    "introSpaces": "Publicaciones y comentarios reportados en los Espacios que moderas, primero los más antiguos. No se muestra quién los reportó. Cada decisión queda en el registro de auditoría.",
+    "open": "Reportes abiertos",
+    "nothing": "Nada que revisar",
+    "nothingHelp": "No hay reportes abiertos ahora mismo."
+  },
+  "QueueItem": {
+    "failed": "Algo salió mal.",
+    "reports_one": "{{count}} reporte",
+    "reports_other": "{{count}} reportes",
+    "reported": {
+      "post": "Publicación reportada",
+      "comment": "Comentario reportado"
+    },
+    "firstReported": "reportado por primera vez {{ago}}",
+    "alreadyHidden": "Ya oculto",
+    "hasMedia": "La publicación también tiene una imagen o un video.",
+    "openPost": "Abrir la publicación",
+    "openPostOfComment": "Abrir la publicación de este comentario",
+    "reasons": "Motivos",
+    "auditNote": "Nota para el registro de auditoría (opcional)",
+    "keepHidden": {
+      "post": "Mantener oculta la publicación",
+      "comment": "Mantener oculto el comentario"
+    },
+    "hide": {
+      "post": "Ocultar publicación",
+      "comment": "Ocultar comentario"
+    },
+    "dismiss": "Descartar"
+  },
+  "ReportDialog": {
+    "pickReason": "Elige un motivo.",
+    "tooLong": "La nota debe tener menos de {{max}} caracteres.",
+    "sayWhat": "Di qué pasa, para que el equipo de moderación sepa qué buscar.",
+    "thanks": "Gracias por avisarnos",
+    "thanksHelp": {
+      "post": "Alguien del equipo de moderación revisará esta publicación. Recibirás una notificación cuando lo haga.",
+      "comment": "Alguien del equipo de moderación revisará este comentario. Recibirás una notificación cuando lo haga.",
+      "project": "Un moderador revisará este proyecto. Mientras tanto, solo su dueño y los moderadores pueden verlo. Recibirás una notificación cuando lo hayan revisado."
+    },
+    "title": {
+      "post": "Reportar esta publicación",
+      "comment": "Reportar este comentario",
+      "project": "Reportar este proyecto"
+    },
+    "description": {
+      "post": "¿Qué pasa con la publicación de {{name}}? El equipo de moderación ve tu motivo y tu nota, no tu nombre.",
+      "comment": "¿Qué pasa con el comentario de {{name}}? El equipo de moderación ve tu motivo y tu nota, no tu nombre.",
+      "project": "¿Qué problema tiene el proyecto de {{name}}? Los moderadores ven tu motivo y tu nota, no tu nombre."
+    },
+    "reason": "Motivo",
+    "noteRequired": "Lo que el equipo de moderación debería saber",
+    "noteOptional": "Lo que el equipo de moderación debería saber (opcional)",
+    "characters": "{{n}}/{{max}} caracteres",
+    "sending": "Enviando…",
+    "send": "Enviar reporte"
+  }
+}

@@ -1,3 +1,4 @@
+import { t } from '@/core/i18n';
 import type { MemberCard } from '../collab/types';
 import type { MockStill, SpaceVisibility } from '../types';
 
@@ -64,13 +65,13 @@ export function cleanTopics(words: string[]): string[] {
 export function requestProblems(input: SpaceRequestInput): string[] {
   const errors: string[] = [];
   const name = input.name.trim();
-  if (name.length < 3 || name.length > 60) errors.push('Space names need 3 to 60 characters.');
+  if (name.length < 3 || name.length > 60) errors.push(t('core:Spaces.name'));
   const tagline = input.tagline.trim();
-  if (tagline.length < 5 || tagline.length > 120) errors.push('Taglines need 5 to 120 characters.');
+  if (tagline.length < 5 || tagline.length > 120) errors.push(t('core:Spaces.tagline'));
   const description = input.description.trim();
-  if (description.length < 10 || description.length > 1800) errors.push('Tell us what the Space is for in 10 characters or more.');
-  if (!['public', 'members', 'private'].includes(input.visibility)) errors.push('Choose who can join.');
-  if (cleanTopics(input.topics).length > TOPIC_LIMIT) errors.push('A Space can have up to 5 topics.');
-  if (input.reason.length > 1000) errors.push('Keep the reason to 1,000 characters.');
+  if (description.length < 10 || description.length > 1800) errors.push(t('core:Spaces.description'));
+  if (!['public', 'members', 'private'].includes(input.visibility)) errors.push(t('core:Spaces.visibility'));
+  if (cleanTopics(input.topics).length > TOPIC_LIMIT) errors.push(t('core:Spaces.topics'));
+  if (input.reason.length > 1000) errors.push(t('core:Spaces.reason'));
   return errors;
 }

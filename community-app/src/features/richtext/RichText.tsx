@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { getMemberByHandle } from '@/core/api';
 import { EVERYONE_HANDLE, parseRichText, type BlockNode, type InlineNode, type Mark } from '@/core/richtext';
 import { MediaEmbed } from './MediaEmbed';
+import { useT } from '@/core/i18n';
 
 /**
  * Shows a rich text value. It builds React elements from the parsed tree (never HTML strings),
@@ -61,13 +62,15 @@ function wrap(mark: Mark, child: ReactNode): ReactNode {
 }
 
 function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
-  return <a href={href} target="_blank" rel="noopener noreferrer nofollow ugc">{children}<span className="sr-only"> (opens in a new tab)</span></a>;
+  const { t } = useT('richtext');
+  return <a href={href} target="_blank" rel="noopener noreferrer nofollow ugc">{children}<span className="sr-only"> {t('newTab')}</span></a>;
 }
 
 function Mention({ handle }: { handle: string }) {
+  const { t } = useT('richtext');
   const tags = useContext(TagContext);
   // @everyone is highlighted (not a link) only where an admin or moderator's @everyone notified everyone.
-  if (handle === EVERYONE_HANDLE) return tags?.has(handle) ? <span className="mention mention-everyone" title="Every member was notified">@everyone</span> : <>@{handle}</>;
+  if (handle === EVERYONE_HANDLE) return tags?.has(handle) ? <span className="mention mention-everyone" title={t('Mention.everyoneNotified')}>@everyone</span> : <>@{handle}</>; // i18n-ignore: the @everyone handle
   if (tags) return tags.has(handle) ? <Link to={`/members/${handle}`} className="mention">@{handle}</Link> : <>@{handle}</>;
   const member = getMemberByHandle(handle);
   if (!member) return <>@{handle}</>;

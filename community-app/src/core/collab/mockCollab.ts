@@ -9,6 +9,7 @@
  *   - Rough Cuts start at Filmmaker and list at once; Screening room films wait for a moderator; one vote each.
  * The few messages, calls, jobs and films already here are sample data. Saved to this browser only; nothing is sent.
  */
+import { t } from '@/core/i18n';
 import { store } from '../api/store';
 import { projectStore } from '../api/projectStore';
 import { adminStore, spaceStore } from '../api/adminStore';
@@ -604,34 +605,34 @@ export function postingAccess(claimed: Viewer): PostingAccess {
 
 export function castingProblems(c: NewCastingCall): string[] {
   const e: string[] = [];
-  if (c.title.trim().length < 3 || c.title.trim().length > 100) e.push('Give it a title of 3 to 100 characters.');
+  if (c.title.trim().length < 3 || c.title.trim().length > 100) e.push(t('core:Collab.title'));
   // A call with a list of roles is checked role by role; an older one names its single role.
   if (c.roles) e.push(...castingRoleProblems(c.roles));
-  else if (c.roleName.trim().length < 2 || c.roleName.trim().length > 80) e.push('Name the role (2 to 80 characters).');
-  if (c.description.trim().length < 10) e.push('Describe it in 10 characters or more.');
-  if (c.description.trim().length > 3000) e.push('The description is too long.');
-  if (c.paid && c.pay.trim().length < 2) e.push('Say what a paid role pays.');
-  if (c.location.length > 100) e.push('Keep the location to 100 characters.');
-  if (c.unionStatus != null && !isUnion(c.unionStatus)) e.push('Choose the union status.');
-  if (c.productionType != null && !isProduction(c.productionType)) e.push('Choose the kind of production.');
-  if (c.audition != null && !isAudition(c.audition)) e.push('Choose how auditions work.');
-  if ((c.auditionNotes ?? '').length > CASTING_ROLE_LIMITS.auditionNotes) e.push(`Keep the audition notes to ${CASTING_ROLE_LIMITS.auditionNotes} characters.`);
+  else if (c.roleName.trim().length < 2 || c.roleName.trim().length > 80) e.push(t('core:Collab.roleName'));
+  if (c.description.trim().length < 10) e.push(t('core:Collab.describe'));
+  if (c.description.trim().length > 3000) e.push(t('core:Collab.descriptionLong'));
+  if (c.paid && c.pay.trim().length < 2) e.push(t('core:Collab.pay'));
+  if (c.location.length > 100) e.push(t('core:Collab.location'));
+  if (c.unionStatus != null && !isUnion(c.unionStatus)) e.push(t('core:Collab.union'));
+  if (c.productionType != null && !isProduction(c.productionType)) e.push(t('core:Collab.production'));
+  if (c.audition != null && !isAudition(c.audition)) e.push(t('core:Collab.audition'));
+  if ((c.auditionNotes ?? '').length > CASTING_ROLE_LIMITS.auditionNotes) e.push(t('core:Collab.auditionNotes', { max: CASTING_ROLE_LIMITS.auditionNotes }));
   return e;
 }
 
 export function jobProblems(j: NewJob): string[] {
   const e: string[] = [];
-  if (j.title.trim().length < 3 || j.title.trim().length > 100) e.push('Give it a title of 3 to 100 characters.');
-  if (j.description.trim().length < 10) e.push('Describe it in 10 characters or more.');
-  if (j.description.trim().length > 4000) e.push('The description is too long.');
-  if (j.kind !== 'gig' && j.kind !== 'crew_call') e.push('Choose paid gig or crew call.');
-  if (j.rate.trim().length < 2 || j.rate.trim().length > 120) e.push('Every job on the board says what it pays.');
-  else if (/^(unpaid|none|free|0|\$0|deferred|credit|copy)$/i.test(j.rate.trim())) e.push('The Job board is for paid work. Post unpaid roles as a project instead.');
-  if (j.location.length > 100) e.push('Keep the location to 100 characters.');
-  if (j.positions !== undefined && (!Number.isInteger(j.positions) || j.positions < 1 || j.positions > 50)) e.push('Hire for 1 to 50 people in one post.');
-  if (j.experience != null && !isExperience(j.experience)) e.push('Choose the experience level.');
-  if (j.payType != null && !isPayType(j.payType)) e.push('Choose how it pays.');
-  if (j.unionStatus != null && !isUnion(j.unionStatus)) e.push('Choose the union status.');
+  if (j.title.trim().length < 3 || j.title.trim().length > 100) e.push(t('core:Collab.title'));
+  if (j.description.trim().length < 10) e.push(t('core:Collab.describe'));
+  if (j.description.trim().length > 4000) e.push(t('core:Collab.descriptionLong'));
+  if (j.kind !== 'gig' && j.kind !== 'crew_call') e.push(t('core:Collab.jobKind'));
+  if (j.rate.trim().length < 2 || j.rate.trim().length > 120) e.push(t('core:Collab.rate'));
+  else if (/^(unpaid|none|free|0|\$0|deferred|credit|copy)$/i.test(j.rate.trim())) e.push(t('core:Collab.unpaid'));
+  if (j.location.length > 100) e.push(t('core:Collab.location'));
+  if (j.positions !== undefined && (!Number.isInteger(j.positions) || j.positions < 1 || j.positions > 50)) e.push(t('core:Collab.positions'));
+  if (j.experience != null && !isExperience(j.experience)) e.push(t('core:Collab.experience'));
+  if (j.payType != null && !isPayType(j.payType)) e.push(t('core:Collab.payType'));
+  if (j.unionStatus != null && !isUnion(j.unionStatus)) e.push(t('core:Collab.union'));
   return e;
 }
 
@@ -815,11 +816,11 @@ const isReel = (url: string) => { const e = embedFromUrl(url); return e?.provide
 export function applicationProblems(target: 'casting' | 'job', message: string, link: string): string[] {
   const e: string[] = [];
   const words = message.trim();
-  if (words.length < 10) e.push('Write a few words about why you’re right for it (10 characters or more).');
-  if (words.length > 1500) e.push('Keep your note to 1,500 characters.');
+  if (words.length < 10) e.push(t('core:Collab.applyNote'));
+  if (words.length > 1500) e.push(t('core:Collab.applyNoteLong'));
   const url = link.trim();
-  if (url && target === 'casting' && !isReel(url)) e.push('Add a YouTube or Vimeo link to your reel, or leave it empty.');
-  if (url && target === 'job' && !/^https:\/\/[^\s/@]+\.[^\s/@]+(\/\S*)?$/.test(url)) e.push('Add a link that starts with https://, or leave it empty.');
+  if (url && target === 'casting' && !isReel(url)) e.push(t('core:Collab.reel'));
+  if (url && target === 'job' && !/^https:\/\/[^\s/@]+\.[^\s/@]+(\/\S*)?$/.test(url)) e.push(t('core:Collab.link'));
   return e;
 }
 
@@ -888,13 +889,13 @@ export function setApplicationStatus(claimed: Viewer, applicationId: string, sta
 
 export function filmProblems(f: NewFilm): string[] {
   const e: string[] = [];
-  if (f.title.trim().length < 2 || f.title.trim().length > 100) e.push('Give the film a title (2 to 100 characters).');
-  if (f.logline.trim().length < 10 || f.logline.trim().length > 300) e.push('Write a logline of 10 to 300 characters.');
-  if (!isReel(f.videoUrl.trim())) e.push('Add a YouTube or Vimeo link. Films are shown from those sites, never uploaded here.');
-  if (f.runtimeMinutes !== null && (!Number.isInteger(f.runtimeMinutes) || f.runtimeMinutes < 1 || f.runtimeMinutes > 300)) e.push('Runtime is 1 to 300 minutes.');
-  if (!f.consentRights) e.push('Confirm you have the rights to share this film.');
-  if (!f.consentPeople) e.push('Confirm everyone on screen agreed to be shown to members.');
-  if (f.kind === 'screening' && f.audience !== 'members') e.push('Screening room films are shown to all members.');
+  if (f.title.trim().length < 2 || f.title.trim().length > 100) e.push(t('core:Collab.filmTitle'));
+  if (f.logline.trim().length < 10 || f.logline.trim().length > 300) e.push(t('core:Collab.logline'));
+  if (!isReel(f.videoUrl.trim())) e.push(t('core:Collab.filmLink'));
+  if (f.runtimeMinutes !== null && (!Number.isInteger(f.runtimeMinutes) || f.runtimeMinutes < 1 || f.runtimeMinutes > 300)) e.push(t('core:Collab.runtime'));
+  if (!f.consentRights) e.push(t('core:Collab.rights'));
+  if (!f.consentPeople) e.push(t('core:Collab.people'));
+  if (f.kind === 'screening' && f.audience !== 'members') e.push(t('core:Collab.screeningAudience'));
   return e;
 }
 
@@ -957,13 +958,13 @@ export function reviewFilm(claimed: Viewer, id: string, decision: 'listed' | 'de
 
 export function filmEditProblems(f: FilmEdit): string[] {
   const e: string[] = [];
-  if (f.title.trim().length < 2 || f.title.trim().length > 100) e.push('Give the film a title (2 to 100 characters).');
-  if (f.logline.trim().length < 10 || f.logline.trim().length > 300) e.push('Write a logline of 10 to 300 characters.');
-  if (f.runtimeMinutes !== null && (!Number.isInteger(f.runtimeMinutes) || f.runtimeMinutes < 1 || f.runtimeMinutes > 300)) e.push('Runtime is 1 to 300 minutes.');
-  if (f.credits.trim().length > 1500) e.push('Credits are up to 1,500 characters.');
-  if (f.feedbackWanted.trim().length > 500) e.push('What you want feedback on is up to 500 characters.');
-  for (const [k, max, label] of [['genre', 40, 'Genre'], ['format', 40, 'Format'], ['stage', 40, 'Stage'], ['director', 100, 'Director'], ['statement', 1500, "The filmmaker's statement"]] as const) {
-    if ((f[k] ?? '').trim().length > max) e.push(`${label} is up to ${max.toLocaleString('en-US')} characters.`);
+  if (f.title.trim().length < 2 || f.title.trim().length > 100) e.push(t('core:Collab.filmTitle'));
+  if (f.logline.trim().length < 10 || f.logline.trim().length > 300) e.push(t('core:Collab.logline'));
+  if (f.runtimeMinutes !== null && (!Number.isInteger(f.runtimeMinutes) || f.runtimeMinutes < 1 || f.runtimeMinutes > 300)) e.push(t('core:Collab.runtime'));
+  if (f.credits.trim().length > 1500) e.push(t('core:Collab.credits'));
+  if (f.feedbackWanted.trim().length > 500) e.push(t('core:Collab.feedbackWanted'));
+  for (const [k, max] of [['genre', 40], ['format', 40], ['stage', 40], ['director', 100], ['statement', 1500]] as const) {
+    if ((f[k] ?? '').trim().length > max) e.push(t(`core:Collab.fieldMax.${k}`));
   }
   return e;
 }
@@ -1071,25 +1072,25 @@ const fixedLabel = (key: string) => INSIGHT_CATEGORIES.find((c) => c.key === key
 export function cleanInsightConfig(categories: NewInsightFilm['categories'], questions: NewInsightFilm['questions']):
   { ok: true; categories: InsightCategory[]; questions: InsightQuestion[] } | { ok: false; errors: string[] } {
   const e: string[] = [];
-  if (!categories.length) e.push('Choose at least one feedback category.');
-  if (categories.length > 20) e.push('Choose up to 20 feedback categories.');
+  if (!categories.length) e.push(t('core:Collab.insight.none'));
+  if (categories.length > 20) e.push(t('core:Collab.insight.tooMany'));
   const out: InsightCategory[] = [];
   for (const c of categories) {
     const key = c.key.trim().toLowerCase();
     const label = (c.label ?? '').trim();
     if (c.custom) {
-      if (!/^custom-[a-z0-9-]{1,30}$/.test(key)) { e.push('A custom category needs a name.'); continue; }
-      if (label.length < 2 || label.length > 40) { e.push('Name each custom category in 2 to 40 characters.'); continue; }
-    } else if (!INSIGHT_KEYS.includes(key)) { e.push('That feedback category isn’t one of the choices.'); continue; }
-    if (out.some((o) => o.key === key)) { e.push('Each category can be chosen once.'); continue; }
+      if (!/^custom-[a-z0-9-]{1,30}$/.test(key)) { e.push(t('core:Collab.insight.customName')); continue; }
+      if (label.length < 2 || label.length > 40) { e.push(t('core:Collab.insight.customLength')); continue; }
+    } else if (!INSIGHT_KEYS.includes(key)) { e.push(t('core:Collab.insight.unknown')); continue; }
+    if (out.some((o) => o.key === key)) { e.push(t('core:Collab.insight.once')); continue; }
     out.push({ key, label: c.custom ? label : fixedLabel(key), custom: Boolean(c.custom), rating: Boolean(c.rating), timecode: c.timecode ?? true });
   }
-  if (questions.length > 10) e.push('Ask up to 10 questions.');
+  if (questions.length > 10) e.push(t('core:Collab.insight.questions'));
   const qs: InsightQuestion[] = [];
   questions.forEach((q, i) => {
     const text = q.text.trim();
-    if (text.length < 5 || text.length > 300) e.push('Each question is 5 to 300 characters.');
-    else if (q.categoryKey && !out.some((o) => o.key === q.categoryKey)) e.push('A question belongs to one of the chosen categories, or to the whole film.');
+    if (text.length < 5 || text.length > 300) e.push(t('core:Collab.insight.questionLength'));
+    else if (q.categoryKey && !out.some((o) => o.key === q.categoryKey)) e.push(t('core:Collab.insight.questionCategory'));
     else qs.push({ id: `q${i + 1}`, categoryKey: q.categoryKey, text });
   });
   return e.length ? { ok: false, errors: [...new Set(e)] } : { ok: true, categories: out, questions: qs };
@@ -1103,8 +1104,8 @@ export function insightProblems(input: NewInsightFilm): string[] {
   const cfg = cleanInsightConfig(input.categories, input.questions);
   if (!cfg.ok) e.push(...cfg.errors);
   const label = input.versionLabel.trim();
-  if (label.length < 1 || label.length > 30) e.push('Name the version in up to 30 characters, like V1.');
-  if (input.closesAt && Date.parse(input.closesAt) <= Date.parse(input.opensAt ?? now())) e.push('Feedback has to close after it opens.');
+  if (label.length < 1 || label.length > 30) e.push(t('core:Collab.versionLabel'));
+  if (input.closesAt && Date.parse(input.closesAt) <= Date.parse(input.opensAt ?? now())) e.push(t('core:Collab.closeAfterOpen'));
   return e;
 }
 
@@ -1251,8 +1252,8 @@ export function addFilmVersion(claimed: Viewer, filmId: string, label: string, u
   const l = label.trim();
   if (l.length < 1 || l.length > 30) return fail('Name the version in up to 30 characters, like V2.');
   if (state.versions.some((x) => x.filmId === filmId && x.label.toLowerCase() === l.toLowerCase())) return fail('That version name is taken.');
-  if (!isReel(url.trim())) return fail('Add a YouTube or Vimeo link. Films are shown from those sites, never uploaded here.');
-  if (minutes !== null && (!Number.isInteger(minutes) || minutes < 1 || minutes > 300)) return fail('Runtime is 1 to 300 minutes.');
+  if (!isReel(url.trim())) return fail(t('core:Collab.filmLink'));
+  if (minutes !== null && (!Number.isInteger(minutes) || minutes < 1 || minutes > 300)) return fail(t('core:Collab.runtime'));
   const id = newId('ver');
   set({
     versions: [...state.versions.map((x) => (x.filmId === filmId ? { ...x, current: false } : x)), { id, filmId, label: l, videoUrl: url.trim(), runtimeSeconds: minutes ? minutes * 60 : null, current: true, createdAt: now() }],

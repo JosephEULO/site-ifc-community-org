@@ -9,6 +9,7 @@ import { useSession } from '@/core/auth/session';
 import { Icon } from '@/design-system';
 import { StudioCard } from '../kit';
 import { useHomeModules } from './useHomeModules';
+import { fmtNumber, useT } from '@/core/i18n';
 
 function BarsIcon({ className }: { className?: string }) {
   return (
@@ -21,29 +22,30 @@ function BarsIcon({ className }: { className?: string }) {
 export function CommunityGlance() {
   const version = useSession((s) => s.storeVersion);
   const modules = useHomeModules();
+  const { t } = useT('studio');
   const { data } = useQuery({ queryKey: ['community-stats', version], queryFn: () => getCommunityStats() });
   if (!data) return null;
   const stats = [
-    { label: 'Members', value: data.members, icon: 'members' as const, to: '/members', on: true },
-    { label: 'Projects', value: data.projects, icon: 'projects' as const, to: '/projects', on: modules.has('projects') },
-    { label: 'Upcoming Events', value: data.upcomingEvents, icon: 'events' as const, to: '/events', on: modules.has('events') },
+    { id: 'members', label: t('Glance.members'), value: data.members, icon: 'members' as const, to: '/members', on: true },
+    { id: 'projects', label: t('Glance.projects'), value: data.projects, icon: 'projects' as const, to: '/projects', on: modules.has('projects') },
+    { id: 'events', label: t('Glance.events'), value: data.upcomingEvents, icon: 'events' as const, to: '/events', on: modules.has('events') },
   ];
   return (
     <StudioCard aria-labelledby="home-glance" className="p-4">
       <h2 id="home-glance" className="flex items-center gap-2.5 font-display text-[1.45rem] leading-tight">
-        <BarsIcon className="size-5 text-tungsten" /> Community at a Glance
+        <BarsIcon className="size-5 text-tungsten" /> {t('Glance.title')}
       </h2>
-      <ul className="mt-4 grid grid-cols-3 divide-x divide-line text-center">
+      <ul className="mt-4 grid grid-cols-3 divide-x divide-line rtl:divide-x-reverse text-center">
         {stats.map((s) => {
           const inner = (
             <>
               <Icon name={s.icon} className="mx-auto size-7 text-text/90" />
-              <span className="mt-2 block text-2xl font-semibold tabular-nums">{s.value.toLocaleString('en-US')}</span>
-              <span className="mt-0.5 block text-xs leading-tight text-text/85">{s.label}</span>
+              <span className="mt-2 block text-2xl font-semibold tabular-nums">{fmtNumber(s.value)}</span>
+              <span className="mt-0.5 block break-words text-xs leading-tight text-text/85">{s.label}</span>
             </>
           );
           return (
-            <li key={s.label} className="px-1">
+            <li key={s.id} className="min-w-0 px-1">
               {s.on ? <Link to={s.to} className="block rounded-lg py-1 hover:bg-surface-2">{inner}</Link> : <div className="py-1">{inner}</div>}
             </li>
           );

@@ -7,6 +7,7 @@ import { router } from './app/router';
 import './styles.css';
 import { installErrorReporter } from '@/core/operations/errorReporter';
 import { createAppQueryClient } from '@/core/queryClient';
+import '@/core/i18n';
 
 // The preview frame can drop the page's <html lang>; screen readers need it to pick a voice.
 if (!document.documentElement.lang) document.documentElement.lang = 'en';

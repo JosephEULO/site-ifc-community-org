@@ -1,0 +1,29 @@
+{
+  "CardArranger": {
+    "saveFailed": "Impossible d’enregistrer votre disposition.",
+    "card": "carte",
+    "placeIn": "{{n}} sur {{total}} dans {{column}}",
+    "place": "{{n}} sur {{total}}",
+    "pickedUp": "{{card}} est saisie. Utilisez les flèches pour la déplacer, Espace pour la déposer, Échap pour annuler.",
+    "isNow": "{{card}} est maintenant {{place}}.",
+    "dropped": "{{card}} déposée, {{place}}. Enregistré.",
+    "cancelled": "Le déplacement de {{card}} a été annulé.",
+    "arrange": "Organiser les cartes",
+    "help": "Faites glisser les cartes par leur poignée, ou utilisez Déplacer. Votre disposition est enregistrée dans votre compte.",
+    "reset": "Réinitialiser la disposition",
+    "instructions": "Pour déplacer cette carte, appuyez sur Espace, puis sur les flèches, puis de nouveau sur Espace pour la déposer."
+  },
+  "Column": {
+    "cards": "Cartes : {{column}}",
+    "dropHere": "Déposez une carte ici"
+  },
+  "SortableCard": {
+    "handle": "Déplacer {{card}}, {{place}}",
+    "moveUpLabel": "Monter {{card}}",
+    "moveDownLabel": "Descendre {{card}}",
+    "moveToLabel": "Déplacer {{card}} vers {{column}}",
+    "up": "Monter",
+    "down": "Descendre",
+    "moveTo": "Vers {{column}}"
+  }
+}

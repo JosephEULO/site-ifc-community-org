@@ -1,0 +1,111 @@
+{
+  "Parts": {
+    "members_one": "{{n}} membro",
+    "members_other": "{{n}} membros",
+    "private": "Privado",
+    "failed": "Não deu certo.",
+    "unfeature": "Tirar do destaque",
+    "feature": "Destacar",
+    "seeChallenges": "Ver desafios",
+    "topicsOf": "Temas de {{name}}",
+    "featured": "Espaços em destaque",
+    "earlier": "Espaços em destaque anteriores",
+    "more": "Mais Espaços em destaque",
+    "joinToCreate": "Entre para criar um Espaço",
+    "create": "Criar um Espaço",
+    "request": "Solicitar um Espaço"
+  },
+  "Request": {
+    "description": "Conte para a equipe para que serve o Espaço. Se for aprovado, o Espaço é criado e você o modera.",
+    "name": "Nome",
+    "tagline": "Slogan",
+    "taglinePlaceholder": "Uma linha sobre para que serve",
+    "purpose": "Para que serve",
+    "who": "Quem pode entrar",
+    "topics": "Temas (até {{limit}}, separados por vírgulas)",
+    "topicsPlaceholder": "Terror, efeitos práticos",
+    "why": "Por que o Coletivo precisa dele (opcional)",
+    "cancel": "Cancelar",
+    "send": "Enviar solicitação"
+  },
+  "Mine": {
+    "leaveConfirm": "Sair de {{name}}?",
+    "title": "Meus Espaços",
+    "viewAll": "Ver todos",
+    "empty": "Entre em um Espaço para vê-lo aqui.",
+    "newPosts": "Publicações novas",
+    "more": "Mais opções para {{name}}",
+    "open": "Abrir",
+    "leave": "Sair"
+  },
+  "Events": {
+    "title": "Próximos eventos dos Espaços"
+  },
+  "About": {
+    "title": "Sobre os Espaços",
+    "body": "Os Espaços são comunidades temáticas dentro do Coletivo. Entre nos que já existem ou peça o seu para se conectar com criativos afins, compartilhar seu trabalho, receber feedback e colaborar em projetos."
+  },
+  "Invites": {
+    "none": "Nenhum convite pendente. Quando os moderadores de um Espaço convidarem você, vai aparecer aqui.",
+    "title": "Meus convites",
+    "by": "{{name}} convidou você",
+    "youWere": "Você foi convidado",
+    "accept": "Aceitar",
+    "decline": "Recusar"
+  },
+  "Requests": {
+    "status": {
+      "pending": "Aguardando a equipe",
+      "approved": "Aprovado",
+      "declined": "Não aprovado"
+    },
+    "none": "Você ainda não pediu nenhum Espaço.",
+    "title": "Minhas solicitações",
+    "teamSaid": "A equipe disse: “{{note}}”",
+    "open": "Abrir seu Espaço"
+  },
+  "Page": {
+    "tabs": {
+      "all": "Todos os Espaços",
+      "mine": "Meus Espaços",
+      "explore": "Explorar",
+      "invites": "Meus convites",
+      "requests": "Minhas solicitações"
+    },
+    "types": {
+      "all": "Todos os tipos",
+      "public": "Aberto",
+      "members": "Só membros",
+      "private": "Privado"
+    },
+    "photoLabel": "Cabeçalho de Espaços",
+    "title": "Espaços",
+    "intro": "Comunidades por interesse para se conectar, colaborar, aprender e criar juntos.",
+    "views": "Visualizações de Espaços",
+    "waiting": " pendentes",
+    "search": "Buscar Espaços",
+    "searchPlaceholder": "Buscar Espaços…",
+    "type": "Tipo",
+    "topic": "Tema",
+    "allTopics": "Todos os temas",
+    "layout": "Visualização",
+    "grid": "Grade",
+    "list": "Lista",
+    "mine": "Meus Espaços",
+    "explore": "Espaços para explorar",
+    "all": "Todos os Espaços",
+    "sortBy": "Ordenar por",
+    "active": "Mais ativos",
+    "members": "Mais membros",
+    "newest": "Mais recentes",
+    "name": "Nome de A a Z",
+    "noneMine": "Você ainda não entrou em nenhum Espaço",
+    "noMatch": "Nenhum Espaço encontrado ainda",
+    "noneMineBody": "Explore os Espaços e entre nos que combinam com seu trabalho.",
+    "noMatchBody": "Tente outra busca, tipo ou tema.",
+    "showing_one": "Mostrando {{shown}} de {{count}} Espaço",
+    "showing_other": "Mostrando {{shown}} de {{count}} Espaços",
+    "loadMore": "Carregar mais",
+    "aside": "Seus Espaços"
+  }
+}

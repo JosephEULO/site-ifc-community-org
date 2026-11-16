@@ -5,6 +5,7 @@
  * claude.ai preview), it shows the usual "Play on YouTube" card and the time is typed in by hand.
  */
 import { useEffect, useRef, useState } from 'react';
+import { useT } from '@/core/i18n';
 import { embedFromUrl } from '@/core/richtext';
 import { MediaEmbed } from '../richtext/MediaEmbed';
 
@@ -23,6 +24,7 @@ export function ScreeningPlayer({ url, title, onTime, control }: {
   onTime: (seconds: number) => void;
   control: { current: PlayerControl | null };
 }) {
+  const { t } = useT('insight');
   const info = embedFromUrl(url);
   const frame = useRef<HTMLIFrameElement>(null);
   const [connected, setConnected] = useState(false);
@@ -59,8 +61,8 @@ export function ScreeningPlayer({ url, title, onTime, control }: {
     return () => { window.removeEventListener('message', onMessage); control.current = null; };
   }, [runs, provider, control]);
 
-  if (!info || !provider) return <p className="p-4 text-sm text-muted">This film’s link can’t be played here.</p>;
-  if (!runs) return <figure aria-label={`${title}, the film`} className="overflow-hidden border-b border-line bg-black"><MediaEmbed url={url} className="my-0 border-0" /></figure>;
+  if (!info || !provider) return <p className="p-4 text-sm text-muted">{t('ScreeningPlayer.cantPlay')}</p>;
+  if (!runs) return <figure aria-label={t('ScreeningPlayer.film', { title })} className="overflow-hidden border-b border-line bg-black"><MediaEmbed url={url} className="my-0 border-0" /></figure>;
 
   const sep = info.src!.includes('?') ? '&' : '?';
   const src = provider === 'youtube'
@@ -73,11 +75,11 @@ export function ScreeningPlayer({ url, title, onTime, control }: {
     else for (const value of ['timeupdate', 'pause']) w.postMessage({ method: 'addEventListener', value }, ORIGINS.vimeo);
   };
   return (
-    <figure aria-label={`${title}, the film`} className="overflow-hidden border-b border-line bg-black">
+    <figure aria-label={t('ScreeningPlayer.film', { title })} className="overflow-hidden border-b border-line bg-black">
       <iframe
         ref={frame}
         src={src}
-        title={`${title}, ${info.site} player`}
+        title={t('ScreeningPlayer.player', { title, site: info.site })}
         onLoad={listen}
         referrerPolicy="strict-origin-when-cross-origin"
         sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox"
@@ -85,7 +87,7 @@ export function ScreeningPlayer({ url, title, onTime, control }: {
         allowFullScreen
         className="block aspect-video w-full border-0"
       />
-      {!connected && <figcaption className="px-3 py-1.5 text-xs text-muted">Press play to link the timeline to the film.</figcaption>}
+      {!connected && <figcaption className="px-3 py-1.5 text-xs text-muted">{t('ScreeningPlayer.pressPlay')}</figcaption>}
     </figure>
   );
 }

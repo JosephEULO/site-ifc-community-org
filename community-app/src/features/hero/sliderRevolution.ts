@@ -14,13 +14,7 @@ export const SR_LOAD_TIMEOUT_MS = 6000;
 const PREVIEW = typeof __PREVIEW_BUILD__ !== 'undefined' && __PREVIEW_BUILD__;
 
 export type SliderRevolutionFailure = 'preview' | 'error' | 'timeout' | 'blocked' | 'busy';
-export const SR_FAILURE_WORDS: Record<SliderRevolutionFailure, string> = {
-  preview: 'it can’t load in this preview',
-  error: 'it didn’t load',
-  timeout: 'it took too long to load',
-  blocked: 'the browser blocked it',
-  busy: 'another Slider Revolution module is already on this page',
-};
+/** Why a module couldn't load; the words for each are in hero.json under HeroBanner.srWhy. */
 
 export type SliderRevolutionState =
   | { status: 'off' }

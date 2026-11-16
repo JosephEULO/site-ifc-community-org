@@ -29,38 +29,39 @@ import { LoungeComposer } from './LoungeComposer';
 import { LoungeAbout, LoungeAdmin, LoungeEvents, LoungeInvites, LoungeMembers } from './LoungeMorePanels';
 import { LoungeSide } from './LoungeSide';
 import { OlderPosts } from '@/features/feed/OlderPosts';
+import { useT } from '@/core/i18n';
 
 type MoreView = 'about' | 'members' | 'events' | 'invites' | 'admin';
 type View = 'activity' | 'discussions' | 'questions' | `cat:${string}` | MoreView;
-const MORE_LABELS: Record<MoreView, string> = { about: 'About', members: 'Members', events: 'Events', invites: 'Invites', admin: 'Admin' };
-
-const INTRO = 'The heart of the Indie Film Collective. Share ideas, get feedback, find collaborators, and keep the conversation going.';
+/** The "More" sections, in order; their labels are studioLounge.json Page.more.<view>. */
+const MORE_VIEWS: MoreView[] = ['about', 'members', 'events', 'invites', 'admin'];
 
 /** The header over a photo: the Lounge's own banner when an admin has given it one, otherwise Joey's Lounge photo. */
 function LoungeHeader({ space }: { space: Space }) {
   const { viewer } = useViewer();
   const photo = photoOr(space.cover, useStudioPhoto('lounge-header'));
   const vis = visibilityLabel[space.visibility];
+  const { t } = useT('studioLounge');
   return (
     <header className="studio-photo-header relative isolate overflow-hidden rounded-xl border border-line">
       <div className="absolute inset-0 -z-10"><PhotoImg photo={photo} /></div>
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/60 to-transparent" />
       <div className="flex min-h-[150px] flex-col justify-center gap-2 p-6 sm:p-8">
         <h1 className="flex items-center gap-3 font-display text-4xl leading-tight sm:text-5xl">
-          <Icon name="lounge" className="size-9 shrink-0 text-tungsten" />The Lounge
+          <Icon name="lounge" className="size-9 shrink-0 text-tungsten" />{t('Page.title')}
         </h1>
-        <p className="max-w-xl text-[15px] leading-relaxed text-text/85">{INTRO}</p>
+        <p className="max-w-xl text-[15px] leading-relaxed text-text/85">{t('Page.intro')}</p>
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <JoinButton space={space} compact />
           {viewer.member && (
             <button type="button" onClick={() => useChatDock.getState().openTab('lounge')} className={`${outlineButton} px-4 py-2`}>
-              <Icon name="messages" className="size-4" />Lounge chat
+              <Icon name="messages" className="size-4" />{t('Page.chat')}
             </button>
           )}
-          <span className="inline-flex items-center gap-1.5 text-xs text-text/85"><Icon name={vis.icon} className="size-3.5" />{vis.text} · {formatCount(spaceMemberCount(space))} members</span>
+          <span className="inline-flex items-center gap-1.5 text-xs text-text/85"><Icon name={vis.icon} className="size-3.5" />{vis.text} · {t('Page.members', { count: spaceMemberCount(space), n: formatCount(spaceMemberCount(space)) })}</span>
         </div>
       </div>
-      <StudioPhotoEdit id="lounge-header" label="Lounge page header" className="absolute right-3 top-3" />
+      <StudioPhotoEdit id="lounge-header" label={t('Page.photoLabel')} className="absolute end-3 top-3" />
     </header>
   );
 }
@@ -74,9 +75,10 @@ function PostList({ posts, slug, empty }: { posts: FeedItem[]; slug: string; emp
 function CategoryPosts({ space, categoryId, posts }: { space: Space; categoryId: string; posts: FeedItem[] }) {
   const { viewer, account } = useViewer();
   const { data: threads, isLoading } = useQuery({ queryKey: ['discussions', space.id, categoryId, account.id], queryFn: () => listDiscussions(viewer, space.id, categoryId) });
+  const { t } = useT('studioLounge');
   if (isLoading) return <Skeleton className="h-40" />;
-  const ids = new Set((threads ?? []).map((t) => t.postId));
-  return <PostList posts={posts.filter((p) => ids.has(p.post.id))} slug={space.slug} empty={<EmptyState title="Nothing here yet">Start a discussion in this category from the Discussions tab.</EmptyState>} />;
+  const ids = new Set((threads ?? []).map((x) => x.postId));
+  return <PostList posts={posts.filter((p) => ids.has(p.post.id))} slug={space.slug} empty={<EmptyState title={t('Page.nothing')}>{t('Page.nothingBody')}</EmptyState>} />;
 }
 
 export function LoungePage({ slug }: { slug: string }) {
@@ -85,6 +87,7 @@ export function LoungePage({ slug }: { slug: string }) {
   const [params, setParams] = useSearchParams();
   const [viewState, setViewState] = useState<View>('activity');
   const [editingAbout, setEditingAbout] = useState(false);
+  const { t } = useT('studioLounge');
   // Keep showing the Lounge while it refreshes after an edit (an open dialog on the page stays open).
   const { data, isLoading } = useQuery({ queryKey: ['space', slug, account.id, version], queryFn: () => getSpace(viewer, slug), placeholderData: (prev, prevQuery) => (prevQuery?.queryKey[1] === slug && prevQuery?.queryKey[2] === account.id ? prev : undefined) });
   const space = data?.space;
@@ -96,8 +99,8 @@ export function LoungePage({ slug }: { slug: string }) {
   if (isLoading) return <Skeleton className="h-80" />;
   if (!data || !space) {
     return (
-      <EmptyState page title="This Space isn't available" action={<ButtonLink to="/spaces" variant="secondary">Browse Spaces</ButtonLink>}>
-        It may be private, or it may not exist. Private Spaces are only visible to their members.
+      <EmptyState page title={t('Page.unavailable')} action={<ButtonLink to="/spaces" variant="secondary">{t('Page.browse')}</ButtonLink>}>
+        {t('Page.unavailableBody')}
       </EmptyState>
     );
   }
@@ -106,30 +109,30 @@ export function LoungePage({ slug }: { slug: string }) {
 
   // The mockup's tabs, where something real backs them: all posts, discussions, questions, and each discussion category.
   const mainTabs: { id: View; label: string }[] = [
-    { id: 'activity', label: 'Activity' },
-    ...(discussionsOn ? [{ id: 'discussions' as View, label: 'Discussions' }] : []),
-    ...(canSeePosts ? [{ id: 'questions' as View, label: 'Questions' }] : []),
+    { id: 'activity', label: t('Page.tabs.activity') },
+    ...(discussionsOn ? [{ id: 'discussions' as View, label: t('Page.tabs.discussions') }] : []),
+    ...(canSeePosts ? [{ id: 'questions' as View, label: t('Page.tabs.questions') }] : []),
     ...(discussionsOn ? categories.map((c) => ({ id: `cat:${c.id}` as View, label: c.name })) : []),
   ];
   // The classic page's other sections, with the same rules for who sees them.
-  const moreViews = (Object.keys(MORE_LABELS) as MoreView[]).filter((v) =>
+  const moreViews = MORE_VIEWS.filter((v) =>
     v === 'members' ? spaceModuleOn(space, 'members_list') || isSuperAdmin(viewer)
     : v === 'events' ? isModuleOn('events') && spaceModuleOn(space, 'events')
     : v === 'invites' ? canManageInvites(viewer, space)
     : v === 'admin' ? canAdmin
     : true);
-  const all = [...mainTabs.map((t) => t.id), ...moreViews];
+  const all = [...mainTabs.map((x) => x.id), ...moreViews];
   // Links like /spaces/lounge?tab=members (from a role line) open that section.
   const tabParam = params.get('tab') as View | null;
   const wanted = tabParam && all.includes(tabParam) ? tabParam : viewState;
   const current: View = all.includes(wanted) ? wanted : 'activity';
   const setView = (v: View) => { setViewState(v); if (params.get('tab')) setParams((p) => { p.delete('tab'); if (v !== 'members') p.delete('role'); return p; }, { replace: true }); };
   const isMore = (moreViews as View[]).includes(current);
-  const tabs = isMore ? [...mainTabs, { id: current, label: MORE_LABELS[current as MoreView] }] : mainTabs;
-  const currentLabel = tabs.find((t) => t.id === current)?.label ?? 'Activity';
+  const tabs = isMore ? [...mainTabs, { id: current, label: t(`Page.more.${current}`) }] : mainTabs;
+  const currentLabel = tabs.find((x) => x.id === current)?.label ?? t('Page.tabs.activity');
 
   const membersOnly = activityOn && !canSeePosts && (
-    <EmptyState title="Members only">{viewer.member ? 'Join this Space to read and share posts.' : 'Join the Collective for free to see what members are sharing here.'}</EmptyState>
+    <EmptyState title={t('Page.membersOnly')}>{viewer.member ? t('Page.joinSpace') : t('Page.joinCollective')}</EmptyState>
   );
 
   return (
@@ -138,16 +141,16 @@ export function LoungePage({ slug }: { slug: string }) {
         <LoungeHeader space={space} />
 
         <div className="flex items-end gap-2">
-          <StudioTabs tabs={tabs} current={current} onChange={setView} label="Lounge sections" className="min-w-0 flex-1" />
+          <StudioTabs tabs={tabs} current={current} onChange={setView} label={t('Page.sections')} className="min-w-0 flex-1" />
           {moreViews.length > 0 && (
             <Dropdown.Root>
-              <Dropdown.Trigger aria-label="More Lounge sections" className="mb-1 inline-flex shrink-0 items-center gap-1 rounded-md px-3 py-2 text-sm text-text hover:bg-surface-2 hover:text-tungsten">
-                More<Icon name="chevron" className="size-4" />
+              <Dropdown.Trigger aria-label={t('Page.moreSections')} className="mb-1 inline-flex shrink-0 items-center gap-1 rounded-md px-3 py-2 text-sm text-text hover:bg-surface-2 hover:text-tungsten">
+                {t('Page.more.label')}<Icon name="chevron" className="size-4" />
               </Dropdown.Trigger>
               <Dropdown.Portal>
                 <Dropdown.Content align="end" sideOffset={6} className="z-50 w-48 rounded-lg border border-line bg-surface-2 p-1.5 shadow-2xl shadow-black/60">
                   {moreViews.map((v) => (
-                    <Dropdown.Item key={v} onSelect={() => setView(v)} className="cursor-pointer rounded-md px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface data-[highlighted]:text-tungsten">{MORE_LABELS[v]}</Dropdown.Item>
+                    <Dropdown.Item key={v} onSelect={() => setView(v)} className="cursor-pointer rounded-md px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface data-[highlighted]:text-tungsten">{t(`Page.more.${v}`)}</Dropdown.Item>
                   ))}
                 </Dropdown.Content>
               </Dropdown.Portal>
@@ -161,12 +164,12 @@ export function LoungePage({ slug }: { slug: string }) {
               {current === 'activity' && <SpaceLive spaceId={space.id} spaceName={space.name} />}
               {current === 'activity' && <SpaceMeetings spaceId={space.id} spaceName={space.name} />}
               {canParticipate && <LoungeComposer spaceId={space.id} />}
-              {!activityOn && <EmptyState title="Activity is paused">Posting in this Space is switched off for now. Nothing has been deleted.</EmptyState>}
+              {!activityOn && <EmptyState title={t('Page.paused')}>{t('Page.pausedBody')}</EmptyState>}
               {membersOnly}
-              {canSeePosts && current === 'activity' && <PostList posts={posts} slug={space.slug} empty={<EmptyState title="Quiet in here for now">Be the first to start a conversation.</EmptyState>} />}
+              {canSeePosts && current === 'activity' && <PostList posts={posts} slug={space.slug} empty={<EmptyState title={t('Page.quiet')}>{t('Page.quietBody')}</EmptyState>} />}
               {canSeePosts && current === 'activity' && <OlderPosts key={posts.at(-1)?.post.id ?? 'none'} firstPage={posts} spaceId={space.id} spaceSlug={space.slug} />}
               {canSeePosts && current === 'questions' && (
-                <PostList posts={posts.filter((p) => p.post.kind === 'question')} slug={space.slug} empty={<EmptyState title="No questions yet">Ask one: choose “Question” in the composer.</EmptyState>} />
+                <PostList posts={posts.filter((p) => p.post.kind === 'question')} slug={space.slug} empty={<EmptyState title={t('Page.noQuestions')}>{t('Page.noQuestionsBody')}</EmptyState>} />
               )}
             </>
           )}

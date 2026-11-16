@@ -149,3 +149,7 @@ verify_jwt = true
 [functions.manage-sign-in]
 enabled = true
 verify_jwt = true
+
+[functions.translate]
+enabled = true
+verify_jwt = true

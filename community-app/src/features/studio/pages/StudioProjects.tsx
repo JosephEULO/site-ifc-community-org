@@ -13,6 +13,8 @@ import { outlineButton, PhotoHeader } from '../kit';
 import {
   CreateProjectButton, FeaturedProjects, MyProjectsCard, OpportunitiesCard, ProjectDialog, ProjectItem, ProjectSpotlight, projectPath, type DirProject,
 } from '../projects/ProjectsParts';
+import { formatText, needText } from '../terms';
+import { Trans, useT } from '@/core/i18n';
 
 /**
  * Projects in the Studio layout (Joey's mockup 08, 2026-11-16, his yes to the defaults): the photo header, tabs by
@@ -24,13 +26,14 @@ type Tab = 'all' | 'development' | 'production' | 'post_production' | 'completed
 type Sort = 'recent' | 'interested' | 'title';
 type IconName = Parameters<typeof Icon>[0]['name'];
 const PAGE = 8;
-const TABS: { id: Tab; label: string; icon: IconName; stages?: StageKey[] }[] = [
-  { id: 'all', label: 'All Projects', icon: 'spaces' },
-  { id: 'development', label: 'In Development', icon: 'spark', stages: ['development', 'pre_production'] },
-  { id: 'production', label: 'In Production', icon: 'film', stages: ['production'] },
-  { id: 'post_production', label: 'Post-Production', icon: 'roughcuts', stages: ['post_production'] },
-  { id: 'completed', label: 'Completed', icon: 'applause', stages: ['completed'] },
-  { id: 'saved', label: 'Saved', icon: 'saved' },
+/** Tab labels are studioProjects.json Page.tabs.<id>. */
+const TABS: { id: Tab; icon: IconName; stages?: StageKey[] }[] = [
+  { id: 'all', icon: 'spaces' },
+  { id: 'development', icon: 'spark', stages: ['development', 'pre_production'] },
+  { id: 'production', icon: 'film', stages: ['production'] },
+  { id: 'post_production', icon: 'roughcuts', stages: ['post_production'] },
+  { id: 'completed', icon: 'applause', stages: ['completed'] },
+  { id: 'saved', icon: 'saved' },
 ];
 const select = 'rounded-lg border border-line bg-surface px-3 py-2 text-sm focus:border-tungsten focus:outline-none';
 
@@ -40,7 +43,7 @@ export function StudioProjects() {
   const version = useSession((s) => s.storeVersion);
   const [params, setParams] = useSearchParams();
   const tabParam = params.get('tab') as Tab | null;
-  const tab: Tab = tabParam && TABS.some((t) => t.id === tabParam) ? tabParam : 'all';
+  const tab: Tab = tabParam && TABS.some((x) => x.id === tabParam) ? tabParam : 'all';
   const [query, setQuery] = useState('');
   const deferred = useDeferredValue(query.trim().toLowerCase());
   const [genre, setGenre] = useState('');
@@ -53,6 +56,7 @@ export function StudioProjects() {
   const [dialog, setDialog] = useState<{ project?: DirProject } | null>(null);
   const ids = { genre: useId(), format: useId(), place: useId(), sort: useId() };
   const me = viewer.member?.id ?? null;
+  const { t } = useT('studioProjects');
 
   const { data: projects, isLoading } = useQuery({ queryKey: ['projects', version], queryFn: () => getProjects() });
   const { data: dir = [] } = useQuery({ queryKey: ['project-directory', account.id, version], queryFn: () => getProjectDirectory(viewer) });
@@ -73,12 +77,12 @@ export function StudioProjects() {
     && (p.dir.needs.includes(n.key) || (n.key === 'cast' && (cast[p.id] ?? 0) > 0))).length])) as Record<NeedKey, number>, [all, cast]);
 
   const results = useMemo(() => {
-    const stages = TABS.find((t) => t.id === tab)?.stages;
+    const stages = TABS.find((x) => x.id === tab)?.stages;
     const base = all.filter((p) => (!stages || stages.includes(p.dir.stageKey))
       && (tab !== 'saved' || p.dir.saved)
       && (!genre || p.dir.genre === genre) && (!format || p.dir.format === format) && (!place || p.dir.location === place)
       && (!need || p.dir.needs.includes(need) || (need === 'cast' && (cast[p.id] ?? 0) > 0))
-      && (!deferred || [p.title, p.summary, p.dir.genre, p.dir.format, p.dir.location, ...p.lookingFor].some((t) => t.toLowerCase().includes(deferred))));
+      && (!deferred || [p.title, p.summary, p.dir.genre, p.dir.format, p.dir.location, ...p.lookingFor].some((x) => x.toLowerCase().includes(deferred))));
     const by: Record<Sort, (a: DirProject, b: DirProject) => number> = {
       recent: (a, b) => b.dir.createdAt.localeCompare(a.dir.createdAt),
       interested: (a, b) => b.dir.interested - a.dir.interested,
@@ -92,49 +96,49 @@ export function StudioProjects() {
   const canEdit = (p: DirProject) => Boolean(me && (p.ownerId === me || canModerate(viewer)));
 
   const chooseTab = (id: Tab) => { setParams(id === 'all' ? {} : { tab: id }, { replace: true }); setShown(PAGE); };
-  const tabs = TABS.filter((t) => t.id !== 'saved' || me);
+  const tabs = TABS.filter((x) => x.id !== 'saved' || me);
 
   return (
     <div className="flex flex-col gap-5">
-      <PhotoHeader photoId="projects-header" photoLabel="Projects header" eyebrow="Projects" title="Projects">
-        Develop, staff, and collaborate on films, series, shorts, and creative media.
+      <PhotoHeader photoId="projects-header" photoLabel={t('Page.photoLabel')} eyebrow={t('Page.title')} title={t('Page.title')}>
+        {t('Page.intro')}
       </PhotoHeader>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="flex min-w-0 flex-col gap-5">
-          <div role="group" aria-label="Project stages" className="no-scrollbar flex gap-1 overflow-x-auto rounded-xl border border-line bg-surface p-1.5 sm:flex-wrap sm:overflow-visible">
-            {tabs.map((t) => (
-              <button key={t.id} type="button" aria-pressed={t.id === tab} onClick={() => chooseTab(t.id)}
-                className={clsx('inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2.5 text-[15px] transition',
-                  t.id === tab ? 'bg-gradient-to-b from-[#e8b94f] to-[#c9952f] font-semibold text-ink' : 'text-text hover:bg-surface-2')}>
-                <Icon name={t.icon} className="size-5 [stroke-width:1.45]" />{t.label}
+          <div role="group" aria-label={t('Page.stages')} className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1.5">
+            {tabs.map((x) => (
+              <button key={x.id} type="button" aria-pressed={x.id === tab} onClick={() => chooseTab(x.id)}
+                className={clsx('inline-flex min-w-0 items-center gap-2 rounded-lg px-4 py-2.5 text-start text-[15px] transition',
+                  x.id === tab ? 'bg-gradient-to-b from-[#e8b94f] to-[#c9952f] font-semibold text-ink' : 'text-text hover:bg-surface-2')}>
+                <Icon name={x.icon} className="size-5 shrink-0 [stroke-width:1.45]" /><span className="min-w-0 break-words">{t(`Page.tabs.${x.id}`)}</span>
               </button>
             ))}
           </div>
 
           <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
             <label className="relative min-w-[14rem] flex-1 basis-64">
-              <span className="sr-only">Search projects</span>
-              <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-text/85" />
-              <input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setShown(PAGE); }} placeholder="Search projects by title, genre, role, or keyword…"
-                className="w-full rounded-full border border-line bg-surface py-2.5 pl-11 pr-4 text-sm placeholder:text-text/85 focus:border-tungsten focus:outline-none" />
+              <span className="sr-only">{t('Page.search')}</span>
+              <Icon name="search" className="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-text/85" />
+              <input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setShown(PAGE); }} placeholder={t('Page.searchPlaceholder')}
+                className="w-full rounded-full border border-line bg-surface py-2.5 ps-11 pe-4 text-sm placeholder:text-text/85 focus:border-tungsten focus:outline-none" />
             </label>
             <div className="flex flex-wrap items-center gap-2">
-              <label htmlFor={ids.genre} className="sr-only">Genre</label>
+              <label htmlFor={ids.genre} className="sr-only">{t('Page.genre')}</label>
               <select id={ids.genre} value={genre} onChange={(e) => { setGenre(e.target.value); setShown(PAGE); }} className={select}>
-                <option value="">Genre</option>{genres.map((g) => <option key={g} value={g}>{g}</option>)}
+                <option value="">{t('Page.genre')}</option>{genres.map((g) => <option key={g} value={g}>{g}</option>)}
               </select>
-              <label htmlFor={ids.format} className="sr-only">Format</label>
+              <label htmlFor={ids.format} className="sr-only">{t('Page.format')}</label>
               <select id={ids.format} value={format} onChange={(e) => { setFormat(e.target.value); setShown(PAGE); }} className={select}>
-                <option value="">Format</option>{FORMATS.map((f) => <option key={f} value={f}>{f}</option>)}
+                <option value="">{t('Page.format')}</option>{FORMATS.map((f) => <option key={f} value={f}>{formatText(f)}</option>)}
               </select>
-              <label htmlFor={ids.place} className="sr-only">Location</label>
+              <label htmlFor={ids.place} className="sr-only">{t('Page.location')}</label>
               <select id={ids.place} value={place} onChange={(e) => { setPlace(e.target.value); setShown(PAGE); }} className={select}>
-                <option value="">Location</option>{places.map((l) => <option key={l} value={l}>{l}</option>)}
+                <option value="">{t('Page.location')}</option>{places.map((l) => <option key={l} value={l}>{l}</option>)}
               </select>
-              <div role="group" aria-label="Layout" className="flex rounded-lg border border-line bg-surface p-0.5">
+              <div role="group" aria-label={t('Page.layout')} className="flex rounded-lg border border-line bg-surface p-0.5">
                 {(['grid', 'list'] as const).map((l) => (
-                  <button key={l} type="button" aria-pressed={layout === l} aria-label={l === 'grid' ? 'Cards' : 'Rows'} onClick={() => setLayout(l)}
+                  <button key={l} type="button" aria-pressed={layout === l} aria-label={l === 'grid' ? t('Page.cards') : t('Page.rows')} onClick={() => setLayout(l)}
                     className={clsx('grid size-8 place-items-center rounded-md', layout === l ? 'bg-tungsten text-ink' : 'text-text hover:bg-surface-2')}>
                     <Icon name={l === 'grid' ? 'spaces' : 'list'} className="size-4" />
                   </button>
@@ -145,8 +149,8 @@ export function StudioProjects() {
 
           {need && (
             <p className="flex flex-wrap items-center gap-3 text-sm">
-              Showing projects with <strong>{NEEDS.find((n) => n.key === need)?.label}</strong>
-              <button type="button" className="text-tungsten hover:underline" onClick={() => setNeed('')}>Show all</button>
+              <span><Trans t={t} i18nKey="Page.showingNeed" values={{ need: needText(need) }} components={{ strong: <strong /> }} /></span>
+              <button type="button" className="text-tungsten hover:underline" onClick={() => setNeed('')}>{t('Page.showAll')}</button>
             </p>
           )}
 
@@ -154,19 +158,19 @@ export function StudioProjects() {
 
           <section aria-labelledby="projects-list-title" className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 id="projects-list-title" className="font-display text-2xl">{tab === 'saved' ? 'Saved Projects' : 'Browse Projects'}</h2>
-              <div className="flex items-center gap-2">
-                <label htmlFor={ids.sort} className="text-sm text-text/85">Sort by</label>
+              <h2 id="projects-list-title" className="font-display text-2xl">{tab === 'saved' ? t('Page.saved') : t('Page.browse')}</h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <label htmlFor={ids.sort} className="text-sm text-text/85">{t('Page.sortBy')}</label>
                 <select id={ids.sort} value={sort} onChange={(e) => setSort(e.target.value as Sort)} className={select}>
-                  <option value="recent">Most Recent</option>
-                  <option value="interested">Most Interested</option>
-                  <option value="title">Title A to Z</option>
+                  <option value="recent">{t('Page.recent')}</option>
+                  <option value="interested">{t('Page.interested')}</option>
+                  <option value="title">{t('Page.titleSort')}</option>
                 </select>
               </div>
             </div>
             {isLoading ? <Skeleton className="h-96" /> : results.length === 0 ? (
-              <EmptyState level="h3" title={tab === 'saved' ? 'No saved projects yet' : 'No projects match yet'}>
-                {tab === 'saved' ? 'Tap the bookmark on any project to keep it here.' : 'Try another search, stage or filter.'}
+              <EmptyState level="h3" title={tab === 'saved' ? t('Page.noSaved') : t('Page.noMatch')}>
+                {tab === 'saved' ? t('Page.noSavedBody') : t('Page.noMatchBody')}
               </EmptyState>
             ) : (
               <>
@@ -176,15 +180,15 @@ export function StudioProjects() {
                   ))}
                 </ul>
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p role="status" className="text-sm text-text/85">Showing {Math.min(shown, results.length)} of {results.length} {results.length === 1 ? 'project' : 'projects'}</p>
-                  {shown < results.length && <button type="button" className={outlineButton} onClick={() => setShown((n) => n + PAGE)}>Load more</button>}
+                  <p role="status" className="text-sm text-text/85">{t('Page.showing', { shown: Math.min(shown, results.length), count: results.length })}</p>
+                  {shown < results.length && <button type="button" className={outlineButton} onClick={() => setShown((n) => n + PAGE)}>{t('Page.loadMore')}</button>}
                 </div>
               </>
             )}
           </section>
         </div>
 
-        <aside aria-label="Your projects" className="flex flex-col gap-5">
+        <aside aria-label={t('Page.aside')} className="flex flex-col gap-5">
           <CreateProjectButton allowance={allowance} onCreate={() => setDialog({})} />
           <MyProjectsCard projects={mine} onViewAll={() => chooseTab('all')} />
           <OpportunitiesCard counts={counts} picked={need} onPick={(k) => { setNeed(k); setShown(PAGE); }} />

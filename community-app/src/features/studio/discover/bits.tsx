@@ -6,6 +6,7 @@
 import clsx from 'clsx';
 import type { Member } from '@/core/types';
 import { LiveBadge, LiveNote, PhotoLink, UploadedPicture, useLiveAvatar } from '@/design-system';
+import { fmtNumber } from '@/core/i18n';
 
 const MINI = {
   pin: 'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11ZM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
@@ -51,9 +52,9 @@ export function MemberPhoto({ member, className, initialsClass = 'text-4xl', liv
   );
 }
 
-/** "16204" as "16K", "1844" as "1.8K". */
+/** "16204" as "16K", "1844" as "1.8K" (in the language on screen). */
 export function compactCount(n: number): string {
-  return new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
+  return fmtNumber(n, { notation: 'compact', maximumFractionDigits: 1 });
 }
 
 /** Rich text as one plain line, for short excerpts on cards. */

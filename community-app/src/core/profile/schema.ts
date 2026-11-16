@@ -4,6 +4,7 @@
  */
 import { cleanLinks, linkProblems, type ProfileLink } from './links';
 import { z } from 'zod';
+import { t } from '@/core/i18n';
 import { normalizeRichText, richTextLength } from '../richtext';
 import { portfolioSections, roleSelectionSchemaFor } from '../taxonomy';
 import { embedFromUrl } from '../richtext';
@@ -14,13 +15,16 @@ export const BIO_MAX = 2000;
 
 export const HANDLE_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+/** Zod messages worded when a check fails, so they follow the language on screen. */
+const say = (key: string) => ({ error: () => t(`core:Profile.${key}`) });
+
 export const basicsSchema = z.object({
-  displayName: z.string().trim().min(2, 'Add your name (at least 2 characters).').max(60, 'Keep your name under 60 characters.'),
-  handle: z.string().trim().min(3, 'Handles need at least 3 characters.').max(30, 'Keep your handle under 30 characters.')
-    .regex(HANDLE_PATTERN, 'Use lowercase letters, numbers and single hyphens.'),
+  displayName: z.string().trim().min(2, say('name')).max(60, say('nameLong')),
+  handle: z.string().trim().min(3, say('handleShort')).max(30, say('handleLong'))
+    .regex(HANDLE_PATTERN, say('handlePattern')),
   pronouns: z.string().trim().max(30).optional(),
-  location: z.string().trim().min(2, 'Add a city or region.').max(60),
-  bio: z.string().transform(normalizeRichText).refine((v) => richTextLength(v) <= BIO_MAX && v.length <= BIO_MAX * 3, 'Keep your bio under 2,000 characters.'),
+  location: z.string().trim().min(2, say('location')).max(60),
+  bio: z.string().transform(normalizeRichText).refine((v) => richTextLength(v) <= BIO_MAX && v.length <= BIO_MAX * 3, say('bioLong')),
   openToCollaborate: z.boolean(),
 });
 
@@ -40,7 +44,7 @@ export function videoValueError(value: string, rules: VideoRules = {}): string |
   const embed = embedFromUrl(v);
   if (embed && (embed.provider === 'youtube' || embed.provider === 'vimeo')) return null;
   if (rules.allowUpload && (v.startsWith('blob:') || (embed?.provider === 'file' && embed.media === 'video'))) return null;
-  return 'Use a YouTube or Vimeo link.';
+  return t('core:Profile.videoLink');
 }
 
 /** Every reel video value on a profile, for VideoRules.keep. */
@@ -60,15 +64,15 @@ export function validatePortfolio(portfolio: Record<string, PortfolioEntry[]>, v
       errors.push(`Unknown portfolio section: ${sectionId}`);
       continue;
     }
-    if (entries.length > def.maxItems) errors.push(`${def.label} holds at most ${def.maxItems} items.`);
+    if (entries.length > def.maxItems) errors.push(t('core:Profile.sectionMax', { section: def.label, max: def.maxItems }));
     entries.forEach((entry, i) => {
       for (const field of def.fields) {
         if (field.required && field.type !== 'media' && !entry.values[field.key]?.trim()) {
-          errors.push(`${def.label}, item ${i + 1}: ${field.label} is required.`);
+          errors.push(t('core:Profile.required', { section: def.label, n: i + 1, field: field.label }));
         }
         if (field.type === 'video' && entry.values[field.key]) {
           const problem = videoValueError(entry.values[field.key]!, video);
-          if (problem) errors.push(`${def.label}, item ${i + 1}: ${problem}`);
+          if (problem) errors.push(t('core:Profile.itemProblem', { section: def.label, n: i + 1, problem }));
         }
       }
     });

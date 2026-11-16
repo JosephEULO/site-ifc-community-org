@@ -1,0 +1,271 @@
+{
+  "signIn": "Iniciar sesión",
+  "memberNotFound": "No se encontró el miembro",
+  "browseMembers": "Ver miembros",
+  "openToCollaborate": "Abierto a colaborar",
+  "ProfileLinkIcons": {
+    "title": "{{label}}: {{where}}",
+    "srLink": "{{label}}: {{where}} (se abre en una pestaña nueva)"
+  },
+  "GuideProfilePage": {
+    "membersOnly": "Solo para miembros",
+    "signInToSee": "Inicia sesión para ver esta página.",
+    "notFound": "No se encontró la guía",
+    "backHome": "Volver al inicio",
+    "aiNote": "Esta es una guía de IA, no una persona. No tiene permisos especiales y no puede ver Espacios privados ni los mensajes de otras personas.",
+    "poweredByAi": "Guía de la comunidad con IA",
+    "chat": "Chatear",
+    "whereActive": "Dónde está activa",
+    "nowhere": "En ningún lugar que puedas ver ahora mismo.",
+    "inSpace": "En <a>{{space}}</a> · {{time}}",
+    "noPosts": "Todavía no hay publicaciones."
+  },
+  "StartChat": {
+    "openChat": "Abrir tu chat con {{name}}",
+    "firstMessage": "Tu primer mensaje a {{name}}",
+    "placeholder": "Pregunta sobre el sitio, un Espacio o por dónde empezar. Nunca compartas contraseñas ni números de tarjeta.",
+    "aiWrites": "Una IA escribe las respuestas.",
+    "reachPerson": "Siempre puedes hablar con una persona desde <a>Ayuda</a>."
+  },
+  "MembersPage": {
+    "eyebrow": "Comunidad",
+    "intro": "Actores, artistas y cineastas del Colectivo. Busca por nombre, lugar, cualquiera de los roles que alguien eligió o sus habilidades.",
+    "groupsLabel": "Grupos de personas",
+    "allMembers": "Todos los miembros",
+    "partsOf": "Partes de {{group}}",
+    "allOf": "Todos: {{group}}",
+    "searchLabel": "Buscar miembros",
+    "searchPlaceholder": "Prueba “fotografía”, “voz” o “Filadelfia”",
+    "filterCategory": "Filtrar por categoría",
+    "department": "Departamento",
+    "anyDepartment": "Cualquier departamento",
+    "role": "Rol",
+    "anyRole": "Cualquier rol",
+    "skill": "Habilidad",
+    "anySkill": "Cualquier habilidad",
+    "primaryOnly": "Solo rol principal",
+    "searching": "Buscando…",
+    "count_one": "{{count}} miembro",
+    "count_other": "{{count}} miembros",
+    "matchingAny": "coincide con cualquiera de sus roles, primero el principal",
+    "emptyTitle": "Todavía no hay miembros que coincidan",
+    "emptyBody": "Prueba con otro rol, nombre o ciudad."
+  },
+  "ProfilePage": {
+    "ownerYour": "tu",
+    "ownerOf": "de {{name}}",
+    "memberSince": "Miembro desde {{year}}",
+    "editProfile": "Editar perfil",
+    "sectionsLabel": "Secciones del perfil de {{name}}",
+    "tabProfile": "Perfil",
+    "tabAdmin": "Administración",
+    "pictureToggle": "Mostrar la foto de perfil sobre el banner",
+    "pictureToggleHint": "Activado por defecto. Desactivado: el banner se muestra sin la foto de perfil redonda."
+  },
+  "ProfileCardView": {
+    "signInTitle": "Inicia sesión para ver el perfil completo",
+    "shares": "{{name}} comparte su perfil con los miembros del Colectivo: su biografía, portafolio y publicaciones. La membresía es gratis.",
+    "joinFree": "Únete al Colectivo gratis"
+  },
+  "ProfileSections": {
+    "names": {
+      "roles": "Roles",
+      "about": "Acerca de",
+      "links": "Enlaces",
+      "portfolio": "Portafolio",
+      "posts": "Publicaciones recientes"
+    },
+    "slots": {
+      "primary": "Principal",
+      "secondary": "Secundario",
+      "third": "Tercero"
+    },
+    "skills": "Habilidades",
+    "noLinks": "Todavía no hay enlaces. Esta sección aparecerá cuando haya alguno.",
+    "nothingShared": "Todavía no se ha compartido nada aquí",
+    "aboutMember": "Acerca de este miembro",
+    "moveLabel": "Mover {{name}}",
+    "up": "Subir",
+    "down": "Bajar",
+    "toMain": "A la columna principal",
+    "toSide": "A la columna lateral",
+    "emptyColumn": "Todavía no hay nada en esta columna.",
+    "arrangeHint": "Arrastra las secciones por su asa, o usa Subir, Bajar y los botones de columna, y luego guarda. Todos los que vean el perfil verán este orden.",
+    "auditNote": "El cambio queda anotado en el registro de auditoría con tu nombre.",
+    "reset": "Restablecer",
+    "saveLayout": "Guardar diseño",
+    "arrange": "Ordenar secciones"
+  },
+  "PortfolioView": {
+    "empty": "Todavía no se ha compartido nada del portafolio.",
+    "placeholderMedia": "Contenido de muestra",
+    "fromTmdb": "Algunos créditos vienen de TMDB.",
+    "addToPortfolio": "Agregar a tu portafolio"
+  },
+  "Reel": {
+    "reel": "Reel",
+    "sample": "Reel de muestra. Agrega un enlace de YouTube o Vimeo para reproducirlo aquí."
+  },
+  "Credits": {
+    "title": "Título",
+    "role": "Rol",
+    "year": "Año",
+    "notes": "Notas"
+  },
+  "FieldInput": {
+    "srFor": "de {{item}}",
+    "mediaNote": "La subida de archivos llega en la etapa 3. Por ahora se muestra un marco de muestra.",
+    "choose": "Elige…"
+  },
+  "VideoField": {
+    "uploadedFile": "Archivo subido",
+    "usingUploaded": "Usando un archivo de video subido.",
+    "pasteLink": "Pega un enlace de YouTube o Vimeo. Se reproduce directamente en tu perfil.",
+    "replaceFile": "Reemplazar el archivo",
+    "uploadFile": "Subir un archivo de video",
+    "chooseFile": "Elige un archivo de video para el reel",
+    "wrongType": "Elige un archivo MP4, WebM o MOV.",
+    "mockUpload": "Solo Super Admin · subida de prueba"
+  },
+  "PortfolioSectionEditor": {
+    "count": "{{count}} de {{max}}",
+    "mockMedia": "Contenido simulado",
+    "item": "{{section}}, elemento {{n}}",
+    "addTo": "Agregar a {{section}}"
+  },
+  "RoleSlotPicker": {
+    "slots": {
+      "primary": {
+        "name": "Rol principal",
+        "inSentence": "rol principal",
+        "hint": "Obligatorio. Se muestra de forma destacada en tu perfil."
+      },
+      "secondary": {
+        "name": "Rol secundario",
+        "inSentence": "rol secundario",
+        "hint": "Opcional."
+      },
+      "third": {
+        "name": "Tercer rol",
+        "inSentence": "tercer rol",
+        "hint": "Opcional."
+      }
+    },
+    "other": "Otros",
+    "nowYour": "{{role}} es ahora tu {{slot}}.",
+    "addedAs": "{{role}} agregado como tu {{slot}}.",
+    "yourRoles": "Tus roles",
+    "chosenCount": "{{count}} de {{max}} elegidos",
+    "showAs": "Mostrar como",
+    "willShow": "Tu perfil mostrará {{label}}.",
+    "moveUp": "Subir {{role}}",
+    "movedUp": "{{role}} subió.",
+    "moveDown": "Bajar {{role}}",
+    "movedDown": "{{role}} bajó.",
+    "cancelReplacing": "Cancelar el reemplazo",
+    "replaceRole": "Reemplazar {{role}}",
+    "replace": "Reemplazar",
+    "removeRole": "Quitar {{role}}",
+    "removed": "{{role}} quitado.",
+    "pickBelow": "Elige un rol abajo.",
+    "browseByCategory": "Explorar por categoría",
+    "searchAll": "Buscar en todos los roles",
+    "chooseToReplace": "Elige un rol para reemplazar tu {{slot}}.",
+    "full": "Ya elegiste tres roles. Reemplaza o quita uno para hacer un cambio.",
+    "choosing": "Eligiendo tu {{slot}}. Los roles pueden ser de cualquier categoría.",
+    "roles": "Roles",
+    "groupRoles": "Roles de {{group}}",
+    "noMatch": "Ningún rol coincide con \"{{query}}\".",
+    "chosen": "Elegido"
+  },
+  "ProfileEditorPage": {
+    "joinTitle": "Únete para crear tu perfil",
+    "joinCollective": "Únete al Colectivo",
+    "joinBody": "Los perfiles son para los miembros del Colectivo. La membresía es gratis.",
+    "cantEdit": "No puedes editar este perfil",
+    "backToProfile": "Volver al perfil",
+    "cantEditBody": "Cada miembro edita su propio perfil. Los moderadores y el Super Admin pueden editar los perfiles de los miembros.",
+    "ownEyebrow": "Tu perfil",
+    "ownTitle": "Editar perfil",
+    "savedLocally": "Guardado solo en este navegador",
+    "ownIntro": "Un solo perfil te acompaña por todo el Colectivo, incluido Indie Film Lab si te unes.",
+    "staffEyebrow": "Edición del equipo",
+    "staffTitle": "Editar el perfil de {{name}}",
+    "staffIntro": "Tus cambios se guardan en el perfil de {{name}} y quedan anotados en el registro de auditoría con tu nombre.",
+    "staffSignInHere": "Sus herramientas de inicio de sesión están al final.",
+    "staffSignInTheirs": "Su correo y su contraseña de inicio de sesión siguen siendo suyos.",
+    "basics": "Lo básico",
+    "roles": "Roles profesionales",
+    "rolesIntro": "Elige un rol principal y hasta dos más, entre Actor, Artista o Cineasta. Cada rol que elijas se puede buscar en el directorio.",
+    "skillsIntro": "Lo que sabes hacer, aparte de tus roles. Un director de fotografía podría agregar Steadicam y Piloto de dron; un actor, Combate escénico e Inglés. Aparecen en tu perfil y los miembros pueden buscar por ellas.",
+    "linksIntro": "Tu sitio web, portafolio, página de IMDb y redes sociales, hasta 8. Aparecen en tu perfil para quien pueda verlo.",
+    "portfolioIntro": "Estas secciones vienen de tus roles, primero el principal. Todo aquí es opcional.",
+    "keptHidden": "Guardado pero oculto: {{sections}}. Pertenecen a roles que quitaste y vuelven si agregas el rol de nuevo.",
+    "notSavedOwn": "No se guardó tu perfil:",
+    "notSavedStaff": "No se guardó el perfil:",
+    "save": "Guardar perfil"
+  },
+  "BasicsFields": {
+    "name": "Nombre",
+    "handle": "Nombre de usuario",
+    "handleHint": "La dirección de tu perfil. Letras minúsculas, números y guiones.",
+    "pronouns": "Pronombres (opcional)",
+    "pronounsPlaceholder": "ella, él, elle…",
+    "location": "Ubicación",
+    "locationPlaceholder": "Brooklyn, NY",
+    "bio": "Biografía",
+    "bioPlaceholder": "¿Qué haces y qué quieres hacer después?",
+    "openToCollaborate": "Mostrar “Abierto a colaborar” en mi perfil"
+  },
+  "LinksFields": {
+    "none": "Todavía no hay enlaces.",
+    "linkIs": "El enlace {{n}} es",
+    "address": "Dirección",
+    "srLink": "enlace {{n}}",
+    "add": "Agregar un enlace"
+  },
+  "SignInSection": {
+    "emailChanged": "El correo de inicio de sesión de {{name}} ahora es {{email}}.",
+    "resetSent": "Un enlace para restablecer la contraseña va en camino al correo de inicio de sesión de {{name}}.",
+    "heading": "Inicio de sesión",
+    "superAdminOnly": "Solo Super Admin",
+    "intro": "Esto se guarda de inmediato. Nunca ves ni eliges la contraseña de {{name}}, y cada cambio queda en el registro de auditoría.",
+    "nothingSent": "En la vista previa no se envía nada",
+    "confirmEmail": "¿Cambiar el correo de inicio de sesión de {{name}} a {{email}}? A partir de ahora iniciará sesión con la nueva dirección.",
+    "newEmail": "Nuevo correo de inicio de sesión",
+    "changeEmail": "Cambiar correo de inicio de sesión",
+    "confirmReset": "¿Enviar a {{name}} un enlace para restablecer la contraseña a su correo de inicio de sesión?",
+    "sendReset": "Enviar un enlace para restablecer la contraseña",
+    "resetNote": "La persona elige su nueva contraseña desde el enlace."
+  },
+  "SkillsField": {
+    "count": "{{count}} de {{max}} habilidades",
+    "yours": "Tus habilidades",
+    "remove": "Quitar {{skill}}",
+    "none": "Todavía no hay habilidades. Elige algunas abajo o agrega las tuyas.",
+    "addOwn": "Agrega las tuyas",
+    "placeholder": "Combate escénico, Steadicam, inglés…",
+    "tooLong": "Una habilidad puede tener hasta {{max}} caracteres.",
+    "full": "Llegaste a {{max}}. Quita una para agregar otra.",
+    "suggestions": "Sugerencias",
+    "showMine": "Mostrar solo sugerencias para mis roles",
+    "showAll": "Mostrar sugerencias de todos los departamentos"
+  },
+  "ImportCredits": {
+    "tvSeries": "Serie de TV",
+    "import": "Importar créditos de IMDb",
+    "pickNote": "Elige qué créditos agregar. No se guarda nada hasta que guardes tu perfil.",
+    "addImdb": "Agrega tu página de IMDb en Enlaces, arriba, para importar tus créditos.",
+    "over": "{{section}} admite hasta {{max}} créditos. Desmarca algunos o quita primero los más antiguos.",
+    "dialogDescription": "Encontrados en TMDB a partir de tu página de IMDb. Marca los créditos que quieras agregar y elige dónde va cada uno; puedes editarlos después.",
+    "sample": "Créditos de muestra en la vista previa",
+    "looking": "Buscando tus créditos…",
+    "allIn": "Todos los créditos que TMDB tiene de ti ya están en tu portafolio.",
+    "noneFound": "TMDB todavía no tiene créditos tuyos. Añádelos a mano.",
+    "tv": "TV",
+    "addTo": "Agregar {{title}} a",
+    "addCount_one": "Agregar {{count}} crédito",
+    "addCount_other": "Agregar {{count}} créditos",
+    "addCredits": "Agregar créditos"
+  }
+}

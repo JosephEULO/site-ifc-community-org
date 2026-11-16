@@ -7,6 +7,7 @@ import { signUpSchema, type SignUpInput } from '@/core/auth/account';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { Button, ButtonLink, ErrorList, MockBadge, TextField } from '@/design-system';
+import { Trans, useT } from '@/core/i18n';
 import { useRefreshSession } from './SessionSync';
 import { AuthLayout, OAuthButtons, OrDivider, PasswordField, isDemoAnswer } from './AuthParts';
 import { HumanCheck } from '@/features/services/HumanCheck';
@@ -30,6 +31,7 @@ function fieldErrors(input: SignUpInput): Partial<Record<FieldKey, string>> {
  * Either way the guided setup comes next. Joining never grants Indie Film Lab access.
  */
 export function JoinPage() {
+  const { t } = useT('account');
   const { viewer } = useViewer();
   const navigate = useNavigate();
   const signInAsJoined = useSession((s) => s.signInAsJoined);
@@ -44,20 +46,20 @@ export function JoinPage() {
 
   if (sentTo) {
     return (
-      <AuthLayout eyebrow="Almost there" title="Check your email" intro={<>We sent a link to <strong className="text-text">{sentTo}</strong>.</>}>
-        <p className="text-sm">Open it to confirm your address. You'll come back here signed in, ready to set up your profile.</p>
-        <p className="text-xs text-muted">Nothing there after a few minutes? Check your spam folder, or try joining again with the same email.</p>
-        <ButtonLink to="/sign-in" variant="secondary" className="self-start">Go to sign in</ButtonLink>
+      <AuthLayout eyebrow={t('JoinPage.almostThere')} title={t('JoinPage.checkEmail')} intro={<Trans t={t} i18nKey="JoinPage.sentTo" values={{ email: sentTo }} components={{ b: <strong className="break-all text-text" /> }} />}>
+        <p className="text-sm">{t('JoinPage.openIt')}</p>
+        <p className="text-xs text-muted">{t('JoinPage.nothingThere')}</p>
+        <ButtonLink to="/sign-in" variant="secondary" className="self-start">{t('JoinPage.goToSignIn')}</ButtonLink>
       </AuthLayout>
     );
   }
 
   if (viewer.member) {
     return (
-      <AuthLayout eyebrow="Your account" title="You're already a member" intro={BACKEND === 'mock' ? 'Switch to the Visitor demo account at the top right to try joining.' : undefined}>
+      <AuthLayout eyebrow={t('SignInPage.yourAccount')} title={t('JoinPage.alreadyMember')} intro={BACKEND === 'mock' ? t('JoinPage.switchToVisitor') : undefined}>
         <div className="flex flex-wrap gap-3">
-          <ButtonLink to="/welcome">Set up your profile</ButtonLink>
-          <ButtonLink to="/me/edit" variant="secondary">Edit your profile</ButtonLink>
+          <ButtonLink to="/welcome">{t('AcceptInvitePage.setUpProfile')}</ButtonLink>
+          <ButtonLink to="/me/edit" variant="secondary">{t('JoinPage.editProfile')}</ButtonLink>
         </div>
       </AuthLayout>
     );
@@ -102,29 +104,29 @@ export function JoinPage() {
 
   return (
     <AuthLayout
-      eyebrow="Lights. Camera. Community."
-      title="Join the Collective"
-      intro="Free membership for actors, artists and filmmakers. One profile, every Space."
-      footer={<>Already a member? <Link to="/sign-in" className="text-tungsten hover:underline">Sign in</Link></>}
+      eyebrow={t('JoinPage.eyebrow')}
+      title={t('JoinPage.title')}
+      intro={t('JoinPage.intro')}
+      footer={<>{t('JoinPage.alreadyAsk')} <Link to="/sign-in" className="text-tungsten hover:underline">{t('SignInPage.title')}</Link></>}
     >
       <OAuthButtons />
       <OrDivider />
       <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="First name" name="firstName" autoComplete="given-name" value={input.firstName} onChange={set('firstName')} error={shown.firstName} />
-          <TextField label="Last name" name="lastName" autoComplete="family-name" value={input.lastName} onChange={set('lastName')} error={shown.lastName} />
+          <TextField label={t('JoinPage.firstName')} name="firstName" autoComplete="given-name" value={input.firstName} onChange={set('firstName')} error={shown.firstName} />
+          <TextField label={t('JoinPage.lastName')} name="lastName" autoComplete="family-name" value={input.lastName} onChange={set('lastName')} error={shown.lastName} />
         </div>
-        <TextField label="Email" name="email" type="email" autoComplete="email" value={input.email} onChange={set('email')} error={shown.email}
-          hint="We'll send a link to confirm it. Members never see your email." />
+        <TextField label={t('SignInPage.email')} name="email" type="email" autoComplete="email" value={input.email} onChange={set('email')} error={shown.email}
+          hint={t('JoinPage.emailHint')} />
         <div>
-          <PasswordField label="Password" name="password" autoComplete="new-password" value={input.password} onChange={(password) => setInput((v) => ({ ...v, password }))} error={shown.password} showRules />
+          <PasswordField label={t('ChoosePassword.password')} name="password" autoComplete="new-password" value={input.password} onChange={(password) => setInput((v) => ({ ...v, password }))} error={shown.password} showRules />
         </div>
-        <p className="text-xs text-muted">Your handle is made from your name (Joseph Eulo becomes @josepheulo). You can change it in Settings. Joining never gives access to Indie Film Lab: that needs an application and Joseph's approval.</p>
+        <p className="text-xs text-muted">{t('JoinPage.handleNote')}</p>
         <HumanCheck action="signup" />
-        <ErrorList errors={errors} title="We couldn't create your account:" />
+        <ErrorList errors={errors} title={t('JoinPage.couldntCreate')} />
         <div className="flex flex-wrap items-center justify-between gap-3">
-          {BACKEND === 'mock' ? <MockBadge>Preview: makes a demo profile in this browser</MockBadge> : <span />}
-          <Button type="submit" disabled={pending}>{pending ? 'Creating…' : 'Create my account'}</Button>
+          {BACKEND === 'mock' ? <MockBadge>{t('JoinPage.demoBadge')}</MockBadge> : <span />}
+          <Button type="submit" disabled={pending}>{pending ? t('JoinPage.creating') : t('JoinPage.create')}</Button>
         </div>
       </form>
       {/* The newsletter is on by default (Joey 2026-11-16): say so before they join, whichever way they join. */}

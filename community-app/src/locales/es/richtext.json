@@ -1,0 +1,74 @@
+{
+  "newTab": "(se abre en una pestaña nueva)",
+  "Mention": {
+    "everyoneNotified": "Se avisó a todos los miembros"
+  },
+  "Embed": {
+    "videoFile": "Archivo de video",
+    "audioFile": "Archivo de audio",
+    "siteVideo": "Video de {{site}}",
+    "siteAudio": "Audio de {{site}}"
+  },
+  "MediaEmbed": {
+    "openOn": "Abrir en {{site}}",
+    "watchOn": "Ver en {{site}}",
+    "openItsSite": "Abrir en su sitio",
+    "watchItsSite": "Ver en su sitio",
+    "download": "Descargar el video",
+    "listenOn": "Escuchar en {{site}}",
+    "playOn": "Reproducir en {{site}}",
+    "videoPlayer": "Reproductor de video de {{site}}",
+    "audioPlayer": "Reproductor de audio de {{site}}"
+  },
+  "EmbedNodeView": {
+    "unsupported": "Enlace no compatible",
+    "hidePreview": "Ocultar vista previa",
+    "preview": "Vista previa",
+    "player": "reproductor"
+  },
+  "Case": {
+    "changedTo": "Cambiado a {{mode}}",
+    "upper": "MAYÚSCULAS",
+    "lower": "minúsculas",
+    "title": "Tipo Título",
+    "selectFirst": "Selecciona texto para cambiar las mayúsculas y minúsculas"
+  },
+  "RichTextEditor": {
+    "noPaste": "Aquí no se pueden pegar archivos. Usa el botón de adjuntar para las imágenes; comparte video y audio como enlace.",
+    "noDrop": "Aquí no se pueden soltar archivos. Usa el botón de adjuntar para las imágenes; comparte video y audio como enlace.",
+    "found_one": "Se encontró {{count}} persona. Usa las flechas arriba y abajo y luego Enter para etiquetar.",
+    "found_other": "Se encontraron {{count}} personas. Usa las flechas arriba y abajo y luego Enter para etiquetar.",
+    "noMatch": "Nadie para etiquetar coincide con eso.",
+    "hintEmbeds": "Escribe @ para etiquetar a alguien. Pega un enlace de video o audio en una línea aparte para agregar un reproductor.",
+    "hint": "Escribe @ para etiquetar a alguien.",
+    "charsLeft_one": "Queda {{n}} carácter",
+    "charsLeft_other": "Quedan {{n}} caracteres"
+  },
+  "Toolbar": {
+    "label": "Formato",
+    "bold": "Negrita",
+    "italic": "Cursiva",
+    "heading": "Título",
+    "subheading": "Subtítulo",
+    "changeCase": "Cambiar mayúsculas y minúsculas (MAYÚSCULAS, minúsculas, Tipo Título)",
+    "bullets": "Lista con viñetas",
+    "numbers": "Lista numerada",
+    "quote": "Cita",
+    "editLink": "Editar enlace",
+    "addLink": "Agregar enlace",
+    "addEmbed": "Agregar un enlace de video o audio"
+  },
+  "UrlPanel": {
+    "cantPlay": "Ese enlace no se puede reproducir. Usa {{sites}}.",
+    "badLink": "Usa una dirección web que empiece por https:// o un enlace de correo.",
+    "linkAddress": "Dirección del enlace",
+    "embedLink": "Enlace de video o audio",
+    "addPlayer": "Agregar reproductor",
+    "removeLink": "Quitar enlace",
+    "worksWith": "Funciona con {{sites}}."
+  },
+  "MentionList": {
+    "label": "Personas para etiquetar",
+    "everyoneHint": "Avisa a todos los miembros que pueden ver esto"
+  }
+}

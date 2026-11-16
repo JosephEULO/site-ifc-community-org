@@ -14,13 +14,14 @@ import { Icon } from '@/design-system';
 import { DateChip, PhotoImg, photoOr, Pill, SectionTitle, smallOutline, StudioCard, StudioPhotoEdit, toneFor, useStudioPhoto, whenLabel } from '../kit';
 import { poolPhoto, type StudioPhotoId } from '../photos';
 import { MemberPhoto, MiniIcon } from './bits';
+import { stageText } from '../terms';
+import { fmtList, useT } from '@/core/i18n';
 
 type IconName = Parameters<typeof Icon>[0]['name'];
 
 // Featured Right Now -------------------------------------------------------------------------------------------
 
 export type FeaturedKind = 'project' | 'event' | 'space' | 'casting';
-const KIND_LABEL: Record<FeaturedKind, string> = { project: 'Project', event: 'Event', space: 'Space', casting: 'Casting call' };
 const KIND_POOL = { project: 'project', event: 'event', space: 'space', casting: 'casting' } as const;
 
 export interface FeaturedItem {
@@ -38,14 +39,15 @@ export interface FeaturedItem {
 function FeaturedCard({ item }: { item: FeaturedItem }) {
   const photoId: StudioPhotoId = item.order === 0 ? `featured-${item.kind}` : poolPhoto(KIND_POOL[item.kind], item.id);
   const photo = photoOr(item.still, useStudioPhoto(photoId));
+  const { t } = useT('studioDiscover');
   return (
-    <li className="relative isolate flex h-40 w-[16.5rem] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-lg border border-line sm:w-[18.5rem]">
+    <li className="relative isolate flex min-h-40 w-[16.5rem] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-lg border border-line sm:w-[18.5rem]">
       <div className="absolute inset-0 -z-10"><PhotoImg photo={photo} /></div>
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/70 to-transparent" />
       <div className="flex items-end gap-3 p-4">
         <div className="min-w-0 flex-1">
-          <p className="studio-eyebrow text-[11px]">{KIND_LABEL[item.kind]}</p>
-          <h3 className="truncate text-lg font-medium leading-snug">
+          <p className="studio-eyebrow text-[11px]">{t(`V2.kinds.${item.kind}`)}</p>
+          <h3 className="break-words text-lg font-medium leading-snug">
             <Link to={item.to} className="after:absolute after:inset-0 hover:text-tungsten">{item.title}</Link>
           </h3>
           {item.line && <p className="break-words text-xs text-text/85">{item.line}</p>}
@@ -68,19 +70,20 @@ export function FeaturedNow({ items, className }: { items: FeaturedItem[]; class
     window.addEventListener('resize', measure);
     return () => { el.removeEventListener('scroll', measure); window.removeEventListener('resize', measure); };
   }, [items.length]);
+  const { t } = useT('studioDiscover');
   const move = (dir: 1 | -1) => list.current?.scrollBy({ left: dir * Math.max(240, list.current.clientWidth * 0.8), behavior: 'smooth' });
   const arrow = 'absolute top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-full border transition disabled:pointer-events-none disabled:opacity-0';
   return (
     <StudioCard aria-labelledby="discover-featured-now" className={clsx('flex flex-col gap-4 p-5', className)}>
-      <SectionTitle id="discover-featured-now">Featured Right Now</SectionTitle>
+      <SectionTitle id="discover-featured-now">{t('V2.featuredNow')}</SectionTitle>
       <div className="relative">
-        <button type="button" aria-label="Show earlier featured" disabled={edges.start} onClick={() => move(-1)} className={clsx(arrow, '-left-2 border-line bg-ink text-text hover:border-tungsten')}>
+        <button type="button" aria-label={t('V2.earlier')} disabled={edges.start} onClick={() => move(-1)} className={clsx(arrow, '-left-2 border-line bg-ink text-text hover:border-tungsten')}>
           <MiniIcon name="chevronLeft" className="size-4" />
         </button>
         <ul ref={list} className="no-scrollbar flex snap-x gap-4 overflow-x-auto scroll-smooth">
           {items.map((i) => <FeaturedCard key={`${i.kind}-${i.id}`} item={i} />)}
         </ul>
-        <button type="button" aria-label="Show more featured" disabled={edges.end} onClick={() => move(1)} className={clsx(arrow, '-right-2 border-tungsten bg-tungsten text-ink hover:brightness-110')}>
+        <button type="button" aria-label={t('V2.more')} disabled={edges.end} onClick={() => move(1)} className={clsx(arrow, '-right-2 border-tungsten bg-tungsten text-ink hover:brightness-110')}>
           <MiniIcon name="chevronRight" className="size-4" />
         </button>
       </div>
@@ -106,19 +109,20 @@ export interface CategoryTile {
 function CategoryPanel({ tile, id, onClose }: { tile: CategoryTile; id: string; onClose: () => void }) {
   const photo = useStudioPhoto(tile.photoId);
   const close = useRef<HTMLButtonElement>(null);
+  const { t } = useT('studioDiscover');
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
   return (
-    <div id={id} role="region" aria-label={tile.label} className="relative grid gap-5 rounded-xl border-2 border-tungsten bg-surface p-4 pr-12 sm:p-5 sm:pr-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.6fr)]">
+    <div id={id} role="region" aria-label={tile.label} className="relative grid gap-5 rounded-xl border-2 border-tungsten bg-surface p-4 pe-12 sm:p-5 sm:pe-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.6fr)]">
       <div className="flex gap-4">
         <div className="relative hidden h-28 w-40 shrink-0 overflow-hidden rounded-lg sm:block">
           <PhotoImg photo={photo} />
-          <StudioPhotoEdit id={tile.photoId} label={`${tile.label} panel photo`} className="absolute left-1 top-1" />
+          <StudioPhotoEdit id={tile.photoId} label={t('V2.panelPhoto', { label: tile.label })} className="absolute start-1 top-1" />
         </div>
-        <div className="flex min-w-0 flex-col gap-2 sm:border-r sm:border-line sm:pr-5">
+        <div className="flex min-w-0 flex-col gap-2 sm:border-e sm:border-line sm:pe-5">
           <h3 className="font-display text-3xl leading-tight">{tile.label}</h3>
           <p className="text-sm leading-relaxed text-text/85">{tile.description}</p>
           <Link to={tile.to} className="mt-auto inline-flex items-center gap-1 self-start text-sm font-medium text-tungsten hover:underline">
@@ -128,7 +132,7 @@ function CategoryPanel({ tile, id, onClose }: { tile: CategoryTile; id: string; 
       </div>
       {tile.includes.length > 0 && (
         <div className="flex min-w-0 flex-col gap-3">
-          <p className="text-sm font-semibold text-tungsten">Includes:</p>
+          <p className="text-sm font-semibold text-tungsten">{t('V2.includes')}</p>
           <ul className="grid grid-cols-2 gap-x-3 gap-y-3 sm:grid-cols-3 xl:grid-cols-6">
             {tile.includes.map((inc) => (
               <li key={inc.label}>
@@ -142,7 +146,7 @@ function CategoryPanel({ tile, id, onClose }: { tile: CategoryTile; id: string; 
           </ul>
         </div>
       )}
-      <button ref={close} type="button" aria-label={`Close ${tile.label}`} onClick={onClose} className="absolute right-3 top-3 grid size-8 place-items-center rounded-md text-text hover:bg-surface-2">
+      <button ref={close} type="button" aria-label={t('V2.close', { label: tile.label })} onClick={onClose} className="absolute end-3 top-3 grid size-8 place-items-center rounded-md text-text hover:bg-surface-2">
         <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
       </button>
     </div>
@@ -152,8 +156,9 @@ function CategoryPanel({ tile, id, onClose }: { tile: CategoryTile; id: string; 
 export function BrowseByCategory({ tiles, className }: { tiles: CategoryTile[]; className?: string }) {
   const [open, setOpen] = useState<string | null>(null);
   const base = useId();
-  const current = tiles.find((t) => t.id === open);
+  const current = tiles.find((x) => x.id === open);
   const panelId = `${base}-panel`;
+  const { t } = useT('studioDiscover');
   const tileRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const closePanel = () => {
     const was = open;
@@ -162,24 +167,24 @@ export function BrowseByCategory({ tiles, className }: { tiles: CategoryTile[]; 
   };
   return (
     <section aria-labelledby={`${base}-title`} className={clsx('flex flex-col gap-3', className)}>
-      <h2 id={`${base}-title`} className="font-display text-[1.6rem] leading-tight">Browse by Category</h2>
+      <h2 id={`${base}-title`} className="font-display text-[1.6rem] leading-tight">{t('V2.browseByCategory')}</h2>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 2xl:grid-cols-8">
-        {tiles.map((t) => {
-          const on = t.id === open;
+        {tiles.map((x) => {
+          const on = x.id === open;
           return (
-            <li key={t.id}>
+            <li key={x.id}>
               <button
-                ref={(el) => { tileRefs.current[t.id] = el; }}
+                ref={(el) => { tileRefs.current[x.id] = el; }}
                 type="button"
                 aria-expanded={on}
                 aria-controls={on ? panelId : undefined}
-                onClick={() => setOpen(on ? null : t.id)}
+                onClick={() => setOpen(on ? null : x.id)}
                 className={clsx('flex h-full w-full flex-col items-center gap-1 rounded-xl border bg-surface px-2 py-4 text-center transition',
                   on ? 'border-2 border-tungsten' : 'border-line hover:border-tungsten/60')}
               >
-                <Icon name={t.icon} className="size-8 text-tungsten [stroke-width:1.45]" />
-                <span className="mt-1 font-medium">{t.label}</span>
-                <span className="text-xs text-text/85">{t.tagline}</span>
+                <Icon name={x.icon} className="size-8 text-tungsten [stroke-width:1.45]" />
+                <span className="mt-1 break-words font-medium">{x.label}</span>
+                <span className="break-words text-xs text-text/85">{x.tagline}</span>
               </button>
             </li>
           );
@@ -193,6 +198,7 @@ export function BrowseByCategory({ tiles, className }: { tiles: CategoryTile[]; 
 // The bottom row -----------------------------------------------------------------------------------------------
 
 export function PeopleToConnect({ members, title, className }: { members: (Member | NearbyMember)[]; title: string; className?: string }) {
+  const { t } = useT('studioDiscover');
   return (
     <StudioCard aria-labelledby="discover-connect" className={clsx('flex flex-col gap-4 p-5', className)}>
       <SectionTitle id="discover-connect" to="/members">{title}</SectionTitle>
@@ -206,7 +212,7 @@ export function PeopleToConnect({ members, title, className }: { members: (Membe
               {primary && <p className="w-full break-words text-xs text-text/85">{primary}</p>}
               {/* Connect while Connections is on (Builder 2, 2026-11-16); otherwise their profile. */}
               <div className="mt-1 flex flex-col items-center gap-1">
-                <ConnectButton member={m} className={smallOutline} fallback={<Link to={`/members/${m.handle}`} className={smallOutline}>View profile<span className="sr-only">: {m.displayName}</span></Link>} />
+                <ConnectButton member={m} className={smallOutline} fallback={<Link to={`/members/${m.handle}`} className={smallOutline}>{t('V2.viewProfile')}<span className="sr-only">: {m.displayName}</span></Link>} />
               </div>
             </li>
           );
@@ -219,16 +225,17 @@ export function PeopleToConnect({ members, title, className }: { members: (Membe
 function ProjectRow({ project }: { project: ProjectPreview }) {
   const photo = photoOr(project.still, useStudioPhoto(poolPhoto('activeProject', project.id)));
   const to = `/${project.kind === 'Challenge' ? 'challenges' : 'projects'}/${project.id}`;
-  const needs = project.lookingFor.length ? `Seeking ${project.lookingFor.slice(0, 2).join(', ')}` : '';
+  const { t } = useT('studioDiscover');
+  const needs = project.lookingFor.length ? t('V2.seeking', { roles: fmtList(project.lookingFor.slice(0, 2)) }) : '';
   return (
     <li className="relative flex items-center gap-3 border-t border-line pt-3 first:border-t-0 first:pt-0">
       <div className="h-14 w-24 shrink-0 overflow-hidden rounded-md"><PhotoImg photo={photo} /></div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="min-w-0 truncate text-sm font-medium"><Link to={to} className="after:absolute after:inset-0 hover:text-tungsten">{project.title}</Link></h3>
-          {project.stage && <Pill tone={toneFor(project.stage)}>{project.stage}</Pill>}
+          <h3 className="min-w-0 break-words text-sm font-medium"><Link to={to} className="after:absolute after:inset-0 hover:text-tungsten">{project.title}</Link></h3>
+          {project.stage && <Pill tone={toneFor(project.stage)}>{stageText(project.stage)}</Pill>}
         </div>
-        <p className="break-words text-xs text-text/85">{[project.kind === 'Challenge' ? 'Challenge' : '', needs].filter(Boolean).join(' • ') || 'Open project'}</p>
+        <p className="break-words text-xs text-text/85">{[project.kind === 'Challenge' ? t('V2.challenge') : '', needs].filter(Boolean).join(' • ') || t('V2.openProject')}</p>
       </div>
       <MiniIcon name="chevronRight" className="size-4 shrink-0 text-tungsten" />
     </li>
@@ -236,9 +243,10 @@ function ProjectRow({ project }: { project: ProjectPreview }) {
 }
 
 export function ActiveProjects({ projects, className }: { projects: ProjectPreview[]; className?: string }) {
+  const { t } = useT('studioDiscover');
   return (
     <StudioCard aria-labelledby="discover-active-projects" className={clsx('flex flex-col gap-4 p-5', className)}>
-      <SectionTitle id="discover-active-projects" to="/projects">Active Projects</SectionTitle>
+      <SectionTitle id="discover-active-projects" to="/projects">{t('V2.activeProjects')}</SectionTitle>
       <ul className="flex flex-col gap-3">{projects.map((p) => <ProjectRow key={p.id} project={p} />)}</ul>
     </StudioCard>
   );
@@ -249,7 +257,7 @@ function EventLine({ event }: { event: CommunityEvent }) {
     <li className="relative flex items-center gap-3 border-t border-line pt-3 first:border-t-0 first:pt-0">
       <DateChip iso={event.startsAt} eventId={event.id} />
       <div className="min-w-0 flex-1">
-        <h3 className="truncate text-sm font-medium"><Link to={`/events/${event.id}`} className="after:absolute after:inset-0 hover:text-tungsten">{event.title}</Link></h3>
+        <h3 className="break-words text-sm font-medium"><Link to={`/events/${event.id}`} className="after:absolute after:inset-0 hover:text-tungsten">{event.title}</Link></h3>
         <p className="break-words text-xs text-text/85">{[event.location, whenLabel(event.startsAt)].filter(Boolean).join(' • ')}</p>
       </div>
       <MiniIcon name="chevronRight" className="size-4 shrink-0 text-tungsten" />

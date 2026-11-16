@@ -2,6 +2,7 @@ import clsx from 'clsx';
 import { useEffect, useState } from 'react';
 import { embedFromUrl, type EmbedInfo } from '@/core/richtext';
 import { Icon } from '@/design-system';
+import { t as tr, useT } from '@/core/i18n';
 
 /**
  * A player for a linked video or audio file. Players come only from embedFromUrl, which
@@ -9,15 +10,16 @@ import { Icon } from '@/design-system';
  * player has a plain link underneath in case the site can't load inside this page.
  */
 export function MediaEmbed({ url, info: given, className, linkVerb = 'Open' }: { url?: string; info?: EmbedInfo | null; className?: string; linkVerb?: 'Open' | 'Watch' }) {
+  const { t } = useT('richtext');
   const info = given ?? (url ? embedFromUrl(url) : null);
   if (!info || info.player === 'join') return null;
   return (
     <figure className={clsx('my-4 overflow-hidden border border-line bg-surface-2', className)}>
       <Player info={info} />
-      <figcaption className="flex items-center justify-between gap-3 px-3 py-2 text-xs text-muted">
+      <figcaption className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2 text-xs text-muted">
         <span className="inline-flex items-center gap-1.5"><Icon name={info.media === 'video' ? 'film' : 'mic'} className="size-3.5" />{label(info)}</span>
-        <a href={info.href} target="_blank" rel="noopener noreferrer nofollow ugc" className="truncate text-tungsten hover:underline">
-          {linkVerb} on {info.provider === 'file' ? 'its site' : info.site}<span className="sr-only"> (opens in a new tab)</span>
+        <a href={info.href} target="_blank" rel="noopener noreferrer nofollow ugc" className="min-w-0 break-words text-tungsten hover:underline">
+          {info.provider === 'file' ? t(linkVerb === 'Watch' ? 'MediaEmbed.watchItsSite' : 'MediaEmbed.openItsSite') : t(linkVerb === 'Watch' ? 'MediaEmbed.watchOn' : 'MediaEmbed.openOn', { site: info.site })}<span className="sr-only"> {t('newTab')}</span>
         </a>
       </figcaption>
     </figure>
@@ -25,18 +27,19 @@ export function MediaEmbed({ url, info: given, className, linkVerb = 'Open' }: {
 }
 
 function label(info: EmbedInfo): string {
-  if (info.provider === 'file') return info.media === 'video' ? 'Video file' : 'Audio file';
-  return `${info.site} ${info.media}`;
+  if (info.provider === 'file') return tr(info.media === 'video' ? 'richtext:Embed.videoFile' : 'richtext:Embed.audioFile');
+  return tr(info.media === 'video' ? 'richtext:Embed.siteVideo' : 'richtext:Embed.siteAudio', { site: info.site });
 }
 
 function Player({ info }: { info: EmbedInfo }) {
-  if (info.player === 'video') return <video src={info.src} controls preload="metadata" className="block aspect-video w-full bg-black"><a href={info.href}>Download the video</a></video>;
-  if (info.player === 'audio') return <audio src={info.src} controls preload="metadata" className="block w-full p-3" aria-label="Audio file" />;
+  const { t } = useT('richtext');
+  if (info.player === 'video') return <video src={info.src} controls preload="metadata" className="block aspect-video w-full bg-black"><a href={info.href}>{t('MediaEmbed.download')}</a></video>;
+  if (info.player === 'audio') return <audio src={info.src} controls preload="metadata" className="block w-full p-3" aria-label={t('Embed.audioFile')} />;
   if (info.player === 'link') {
     return (
       <a href={info.href} target="_blank" rel="noopener noreferrer nofollow ugc" className="flex items-center gap-3 px-4 py-5 hover:bg-surface">
         <span className="grid size-10 place-items-center bg-tungsten-soft text-tungsten"><Icon name="mic" className="size-5" /></span>
-        <span className="min-w-0"><span className="block font-medium text-text">Listen on {info.site}</span><span className="block truncate text-xs text-muted">{info.href}</span></span>
+        <span className="min-w-0"><span className="block font-medium text-text">{t('MediaEmbed.listenOn', { site: info.site })}</span><span className="block truncate text-xs text-muted">{info.href}</span></span>
       </a>
     );
   }
@@ -66,6 +69,7 @@ function usePlayerBlocked(src: string): boolean {
 }
 
 function IframePlayer({ info }: { info: EmbedInfo }) {
+  const { t } = useT('richtext');
   const blocked = usePlayerBlocked(info.src!);
   const [thumbFailed, setThumbFailed] = useState(false);
   const isVideo = info.media === 'video';
@@ -77,7 +81,7 @@ function IframePlayer({ info }: { info: EmbedInfo }) {
         {info.thumbnail && !thumbFailed && <img src={info.thumbnail} alt="" loading="lazy" onError={() => setThumbFailed(true)} className="absolute inset-0 h-full w-full object-cover opacity-80 transition group-hover:opacity-100 motion-reduce:transition-none" />}
         <span className="relative flex flex-col items-center gap-2">
           <span className="grid size-14 place-items-center rounded-full bg-black/60 ring-1 ring-white/40"><Icon name="play" className="ml-1 size-5" /></span>
-          <span className="bg-black/60 px-2 py-1 text-xs">Play on {info.site}<span className="sr-only"> (opens in a new tab)</span></span>
+          <span className="bg-black/60 px-2 py-1 text-xs">{t('MediaEmbed.playOn', { site: info.site })}<span className="sr-only"> {t('newTab')}</span></span>
         </span>
       </a>
     );
@@ -85,7 +89,7 @@ function IframePlayer({ info }: { info: EmbedInfo }) {
   return (
     <iframe
       src={info.src}
-      title={`${info.site} ${info.media} player`}
+      title={t(info.media === 'video' ? 'MediaEmbed.videoPlayer' : 'MediaEmbed.audioPlayer', { site: info.site })}
       loading="lazy"
       referrerPolicy="strict-origin-when-cross-origin"
       sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox"

@@ -18,11 +18,13 @@ import { EventRow } from './EventRow';
 import { dayKey, monthKey } from './eventFilters';
 import { EventCard, EventCategories, FeaturedEventBanner, HostButton, MyEvents, PendingEvents, tabIcon } from './EventsParts';
 import { MonthCalendar } from './MonthCalendar';
+import { eventTabText } from '../terms';
+import { fmtDate, useT } from '@/core/i18n';
 
 const PAGE = 6;
 const CALENDAR_ID = 'events-calendar';
 type DateFilter = '' | 'week' | 'month' | 'next-month';
-const DATE_LABEL: Record<Exclude<DateFilter, ''>, string> = { week: 'Next 7 days', month: 'This month', 'next-month': 'Next month' };
+const DATE_FILTERS: Exclude<DateFilter, ''>[] = ['week', 'month', 'next-month'];
 
 /** Over once it ended (or started, for one-day events) more than 12 hours ago, as the RSVP buttons count it. */
 const isOver = (e: CommunityEvent, now: number) => Date.parse(e.endsAt ?? e.startsAt) < now - 43_200_000;
@@ -39,6 +41,7 @@ function matchesDates(e: CommunityEvent, f: DateFilter, now: Date): boolean {
 
 export function StudioEventsPage() {
   const { viewer, account } = useViewer();
+  const { t } = useT('studioEvents');
   const ids = { search: useId(), location: useId(), dates: useId() };
   const { data: entries = [], isLoading } = useQuery({ queryKey: ['event-directory', account.id], queryFn: () => getEventDirectory(viewer) });
   const { data: mode = 'none' } = useQuery({ queryKey: ['event-host-mode', account.id], queryFn: () => myEventHostMode(viewer) });
@@ -53,7 +56,7 @@ export function StudioEventsPage() {
   const [editing, setEditing] = useState<CommunityEvent | null>(null);
 
   const now = new Date();
-  const choose = (t: EventTabId) => { setTab(t); setDay(null); setShown(PAGE); };
+  const choose = (id: EventTabId) => { setTab(id); setDay(null); setShown(PAGE); };
   const clear = () => { setQuery(''); setLocation(''); setDates(''); setDay(null); setShown(PAGE); };
   const cities = useMemo(() => [...new Set(entries.filter((x) => !x.event.online).map((x) => cityOf(x.event.location)).filter((c) => c && !/^online$/i.test(c)))].sort((a, b) => a.localeCompare(b)), [entries]);
   const featuredIds = entries.filter((x) => x.featuredRank != null).sort((a, b) => a.featuredRank! - b.featuredRank!).map((x) => x.event.id);
@@ -76,30 +79,30 @@ export function StudioEventsPage() {
     ? (featuredIds.map((id) => entries.find((x) => x.event.id === id)).find((x): x is EventDirEntry => Boolean(x && live(x))) ?? entries.find(live))
     : undefined;
   const list = (day ? found.filter((x) => dayKey(x.event.startsAt) === day) : found.filter((x) => !isOver(x.event, now.getTime()))).filter((x) => x !== featured);
-  const tabLabel = EVENT_TAB_LIST.find((t) => t.id === tab)!.label;
+  const tabLabel = eventTabText(tab);
   const heading = day
-    ? `Events on ${new Date(`${day}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}`
-    : tab === 'all' ? 'Upcoming Events' : tabLabel;
+    ? t('Page.eventsOn', { date: fmtDate(`${day}T12:00:00`, { weekday: 'long', month: 'long', day: 'numeric' }) })
+    : tab === 'all' ? t('Page.upcoming') : tabLabel;
 
   return (
     <div className="studio-events flex flex-col gap-5">
       <PhotoHeader
-        photoId="events-header-v2" photoLabel="Events page header" eyebrow="EVENTS" title="Events"
-        actions={COMMUNITY_IS_DEMO ? <MockBadge>Preview: RSVPs stay in this browser</MockBadge> : undefined}
+        photoId="events-header-v2" photoLabel={t('Page.photoLabel')} eyebrow={t('Page.eyebrow')} title={t('Page.title')}
+        actions={COMMUNITY_IS_DEMO ? <MockBadge>{t('Page.preview')}</MockBadge> : undefined}
       >
-        Screenings, meetups, workshops, challenges, and community events for independent filmmakers.
+        {t('Page.intro')}
       </PhotoHeader>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="flex min-w-0 flex-col gap-5">
-          <div role="group" aria-label="Event types" className="no-scrollbar flex gap-1 overflow-x-auto rounded-xl border border-line bg-surface p-1.5 sm:flex-wrap sm:overflow-visible">
-            {EVENT_TAB_LIST.map((t) => {
-              const on = t.id === tab;
+          <div role="group" aria-label={t('Page.types')} className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1.5">
+            {EVENT_TAB_LIST.map((x) => {
+              const on = x.id === tab;
               return (
-                <button key={t.id} type="button" aria-pressed={on} onClick={() => choose(t.id)}
-                  className={clsx('inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2.5 text-[15px] transition',
+                <button key={x.id} type="button" aria-pressed={on} onClick={() => choose(x.id)}
+                  className={clsx('inline-flex min-w-0 items-center gap-2 text-start rounded-lg px-4 py-2.5 text-[15px] transition',
                     on ? 'bg-gradient-to-b from-[#e8b94f] to-[#c9952f] font-semibold text-ink' : 'text-text hover:bg-surface-2')}>
-                  <Icon name={tabIcon(t.id)} className="size-5 [stroke-width:1.45]" />{t.label}
+                  <Icon name={tabIcon(x.id)} className="size-5 shrink-0 [stroke-width:1.45]" /><span className="min-w-0 break-words">{eventTabText(x.id)}</span>
                 </button>
               );
             })}
@@ -107,26 +110,26 @@ export function StudioEventsPage() {
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <label htmlFor={ids.search} className="relative flex-1">
-              <span className="sr-only">Search events</span>
-              <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-text/85" />
-              <input id={ids.search} type="search" value={query} onChange={(e) => { setQuery(e.target.value); setShown(PAGE); }} placeholder="Search events by title, location, or keyword…"
-                className="w-full rounded-full border border-line bg-surface py-2.5 pl-11 pr-4 text-sm placeholder:text-text/85 focus:border-tungsten focus:outline-none" />
+              <span className="sr-only">{t('Page.search')}</span>
+              <Icon name="search" className="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-text/85" />
+              <input id={ids.search} type="search" value={query} onChange={(e) => { setQuery(e.target.value); setShown(PAGE); }} placeholder={t('Page.searchPlaceholder')}
+                className="w-full rounded-full border border-line bg-surface py-2.5 ps-11 pe-4 text-sm placeholder:text-text/85 focus:border-tungsten focus:outline-none" />
             </label>
             <div className="flex flex-wrap items-center gap-2">
-              <label htmlFor={ids.location} className="sr-only">Location</label>
+              <label htmlFor={ids.location} className="sr-only">{t('Page.location')}</label>
               <select id={ids.location} value={location} onChange={(e) => { setLocation(e.target.value); setShown(PAGE); }} className="rounded-lg border border-line bg-surface px-3 py-2 text-sm focus:border-tungsten focus:outline-none">
-                <option value="">All Locations</option>
-                <option value="online">Online</option>
+                <option value="">{t('Page.allLocations')}</option>
+                <option value="online">{t('Page.online')}</option>
                 {cities.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
-              <label htmlFor={ids.dates} className="sr-only">Dates</label>
+              <label htmlFor={ids.dates} className="sr-only">{t('Page.dates.label')}</label>
               <select id={ids.dates} value={dates} onChange={(e) => { setDates(e.target.value as DateFilter); setShown(PAGE); }} className="rounded-lg border border-line bg-surface px-3 py-2 text-sm focus:border-tungsten focus:outline-none">
-                <option value="">All Dates</option>
-                {(Object.keys(DATE_LABEL) as Exclude<DateFilter, ''>[]).map((d) => <option key={d} value={d}>{DATE_LABEL[d]}</option>)}
+                <option value="">{t('Page.allDates')}</option>
+                {DATE_FILTERS.map((d) => <option key={d} value={d}>{t(`Page.dates.${d}`)}</option>)}
               </select>
-              <div role="group" aria-label="Layout" className="flex rounded-lg border border-line bg-surface p-0.5">
+              <div role="group" aria-label={t('Page.layout')} className="flex rounded-lg border border-line bg-surface p-0.5">
                 {(['grid', 'list'] as const).map((l) => (
-                  <button key={l} type="button" aria-pressed={layout === l} aria-label={l === 'grid' ? 'Grid view' : 'List view'} onClick={() => setLayout(l)}
+                  <button key={l} type="button" aria-pressed={layout === l} aria-label={l === 'grid' ? t('Page.grid') : t('Page.list')} onClick={() => setLayout(l)}
                     className={clsx('grid size-8 place-items-center rounded-md', layout === l ? 'bg-tungsten text-ink' : 'text-text hover:bg-surface-2')}>
                     <Icon name={l === 'grid' ? 'spaces' : 'list'} className="size-4" />
                   </button>
@@ -138,22 +141,22 @@ export function StudioEventsPage() {
           {isLoading ? <Skeleton className="h-48" /> : featured && <FeaturedEventBanner entry={featured} />}
 
           <section aria-labelledby="upcoming-events-title" className="flex flex-col gap-3">
-            <div className="flex items-baseline justify-between gap-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
               <h2 id="upcoming-events-title" className="font-display text-[1.6rem] leading-tight">{heading}</h2>
               {list.length > shown && (
-                <button type="button" onClick={() => setShown(list.length)} className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-tungsten hover:underline">View All Events <Icon name="arrow" className="size-4" /></button>
+                <button type="button" onClick={() => setShown(list.length)} className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-tungsten hover:underline">{t('Page.viewAll')} <Icon name="arrow" className="size-4" /></button>
               )}
             </div>
             {filtered && (
               <p role="status" className="flex flex-wrap items-center gap-2 text-sm text-text/85">
-                {list.length === 1 ? '1 event matches.' : `${list.length} events match.`}
-                <button type="button" onClick={clear} className="font-medium text-tungsten hover:underline">Clear filters</button>
+                {t('Page.matches', { count: list.length })}
+                <button type="button" onClick={clear} className="font-medium text-tungsten hover:underline">{t('Page.clear')}</button>
               </p>
             )}
             {isLoading && <Skeleton className="h-64" />}
             {!isLoading && list.length === 0 && (
               <StudioCard className="p-5 text-sm text-text/85">
-                {entries.length === 0 ? 'No events are scheduled yet. New meetups, workshops and screenings will show up here.' : 'No events match. Try another tab, place or date.'}
+                {entries.length === 0 ? t('Page.noneScheduled') : t('Page.noMatch')}
               </StudioCard>
             )}
             {list.length > 0 && (layout === 'grid' ? (
@@ -166,18 +169,18 @@ export function StudioEventsPage() {
               </StudioCard>
             ))}
             {list.length > shown && (
-              <button type="button" onClick={() => setShown((n) => n + PAGE)} className="self-center rounded-lg border border-line px-5 py-2 text-sm hover:border-tungsten/60">Show more</button>
+              <button type="button" onClick={() => setShown((n) => n + PAGE)} className="self-center rounded-lg border border-line px-5 py-2 text-sm hover:border-tungsten/60">{t('Page.showMore')}</button>
             )}
             {!day && past.length > 0 && (
               <details className="rounded-xl border border-line bg-surface px-4 py-3">
-                <summary className="cursor-pointer text-sm font-medium text-tungsten">Past events ({past.length})</summary>
-                <ul aria-label="Past events" className="mt-2">{past.map((x) => <EventRow key={x.event.id} event={x.event} onEdit={() => setEditing(x.event)} past />)}</ul>
+                <summary className="cursor-pointer text-sm font-medium text-tungsten">{t('Page.past', { count: past.length })}</summary>
+                <ul aria-label={t('Page.pastLabel')} className="mt-2">{past.map((x) => <EventRow key={x.event.id} event={x.event} onEdit={() => setEditing(x.event)} past />)}</ul>
               </details>
             )}
           </section>
         </div>
 
-        <aside aria-label="Create, calendar and your events" className="flex flex-col gap-5">
+        <aside aria-label={t('Page.aside')} className="flex flex-col gap-5">
           <HostButton mode={mode} onCreate={() => setCreating(true)} />
           <PendingEvents entries={entries} />
           <MonthCalendar id={CALENDAR_ID} events={tabbed.map((x) => x.event)} selected={day} onSelect={(d) => { setDay(d); setShown(PAGE); }} />

@@ -1,0 +1,307 @@
+{
+  "roles": {
+    "actor": "Actor",
+    "voice-actor": "Actor de voz",
+    "stunt-performer": "Doble de acción",
+    "dancer": "Bailarín",
+    "movement-artist": "Artista de movimiento",
+    "host": "Presentador",
+    "background": "Extra",
+    "screenwriter": "Guionista",
+    "writer": "Escritor",
+    "composer": "Compositor",
+    "musician": "Músico",
+    "photographer": "Fotógrafo",
+    "illustrator": "Ilustrador o artista de storyboard",
+    "animator": "Animador",
+    "production-designer": "Diseñador de producción",
+    "art-director": "Director de arte",
+    "set-decorator": "Decorador de set",
+    "props": "Utilería",
+    "costume-designer": "Diseñador de vestuario",
+    "wardrobe": "Vestuario",
+    "makeup-artist": "Peluquería y maquillaje",
+    "sfx-makeup": "Maquillaje FX",
+    "director": "Director",
+    "assistant-director": "Asistente de dirección",
+    "casting-director": "Director de casting",
+    "script-supervisor": "Supervisor de continuidad",
+    "producer": "Productor",
+    "executive-producer": "Productor ejecutivo",
+    "line-producer": "Productor de línea",
+    "location-manager": "Jefe de locaciones",
+    "production-manager": "Jefe de producción",
+    "production-coordinator": "Coordinador de producción",
+    "production-assistant": "Asistente de producción",
+    "showrunner": "Creador / Showrunner",
+    "development": "Desarrollo",
+    "story-editor": "Editor de guion",
+    "cinematographer": "Director de fotografía",
+    "dop": "DoP",
+    "camera-operator": "Operador de cámara",
+    "first-ac": "1.er asistente de cámara",
+    "second-ac": "2.º asistente de cámara",
+    "dit": "DIT",
+    "drone-operator": "Operador de dron",
+    "steadicam-operator": "Operador de Steadicam",
+    "bts-photographer": "Fotógrafo de making of",
+    "gaffer": "Gaffer",
+    "best-boy": "Best boy",
+    "key-grip": "Jefe de maquinistas",
+    "grip": "Maquinista",
+    "production-sound-mixer": "Sonidista de rodaje",
+    "boom-operator": "Microfonista",
+    "sound": "Diseñador de sonido",
+    "re-recording-mixer": "Mezclador de sonido",
+    "editor": "Editor",
+    "assistant-editor": "Asistente de edición",
+    "colorist": "Colorista",
+    "vfx-artist": "Artista VFX",
+    "motion-graphics": "Motion graphics"
+  },
+  "showAs": {
+    "actor": {
+      "actress": "Actriz"
+    }
+  },
+  "categories": {
+    "actor": {
+      "label": "Actor",
+      "description": "Intérpretes de pantalla, escenario y micrófono."
+    },
+    "artist": {
+      "label": "Artista",
+      "description": "Escritores, compositores, diseñadores y artistas visuales."
+    },
+    "filmmaker": {
+      "label": "Cineasta",
+      "description": "Directores, productores y equipo de producción."
+    }
+  },
+  "departments": {
+    "directing": "Dirección",
+    "producing": "Producción",
+    "writing": "Guion",
+    "camera": "Cámara",
+    "lighting-grip": "Iluminación y maquinaria",
+    "sound": "Sonido",
+    "post": "Postproducción",
+    "art": "Arte, vestuario y maquillaje"
+  },
+  "sections": {
+    "headshots": {
+      "label": "Retratos",
+      "description": "Retratos recientes con el crédito del fotógrafo.",
+      "fields": {
+        "media": "Imagen",
+        "caption": "Fotógrafo o pie de foto"
+      }
+    },
+    "acting-reel": {
+      "label": "Reel de actuación",
+      "description": "Reels de YouTube o Vimeo, uno al lado del otro.",
+      "fields": {
+        "video": "Enlace del video",
+        "title": "Título",
+        "length": "Duración"
+      }
+    },
+    "acting-credits": {
+      "label": "Créditos de actuación",
+      "description": "Producción, papel, director y año.",
+      "fields": {
+        "title": "Título",
+        "role": "Personaje o papel",
+        "year": "Año",
+        "note": "Director, festival o enlace"
+      },
+      "placeholders": {
+        "title": "Título del proyecto"
+      }
+    },
+    "special-skills": {
+      "label": "Habilidades especiales",
+      "description": "Acentos, idiomas, combate escénico, instrumentos.",
+      "fields": {
+        "item": "Habilidad"
+      }
+    },
+    "filmography": {
+      "label": "Filmografía",
+      "description": "Títulos, años, funciones y festivales.",
+      "fields": {
+        "title": "Título",
+        "role": "Función en la película",
+        "year": "Año",
+        "note": "Director, festival o enlace"
+      },
+      "placeholders": {
+        "title": "Título del proyecto"
+      }
+    },
+    "production-credits": {
+      "label": "Créditos de producción",
+      "description": "Título, departamento, puesto y año.",
+      "fields": {
+        "title": "Título",
+        "role": "Puesto",
+        "year": "Año",
+        "note": "Director, festival o enlace"
+      },
+      "placeholders": {
+        "title": "Título del proyecto"
+      }
+    },
+    "demo-reel": {
+      "label": "Reel de trabajo",
+      "description": "Reels de tu oficio de YouTube o Vimeo, uno al lado del otro.",
+      "fields": {
+        "video": "Enlace del video",
+        "title": "Título",
+        "length": "Duración"
+      }
+    },
+    "writing-samples": {
+      "label": "Muestras de escritura",
+      "description": "Título, logline, formato y número de páginas.",
+      "fields": {
+        "title": "Título",
+        "format": "Formato",
+        "detail": "Logline",
+        "meta": "Páginas"
+      },
+      "placeholders": {
+        "meta": "12 páginas"
+      }
+    },
+    "audio-samples": {
+      "label": "Muestras de audio",
+      "description": "Pistas, muestras de voz o mezclas.",
+      "fields": {
+        "title": "Título",
+        "format": "Tipo",
+        "detail": "Notas",
+        "meta": "Duración"
+      }
+    },
+    "gallery": {
+      "label": "Galería",
+      "description": "Imágenes con pie de foto.",
+      "fields": {
+        "media": "Imagen",
+        "caption": "Pie de foto"
+      }
+    },
+    "equipment": {
+      "label": "Equipo",
+      "description": "El equipo que tienes o llevas al rodaje.",
+      "fields": {
+        "item": "Artículo"
+      }
+    }
+  },
+  "options": {
+    "feature": "Largometraje",
+    "short": "Cortometraje",
+    "pilot": "Piloto",
+    "play": "Obra de teatro",
+    "other": "Otro",
+    "score": "Música original",
+    "song": "Canción",
+    "voiceSample": "Muestra de voz",
+    "mix": "Mezcla",
+    "soundDesign": "Diseño de sonido"
+  },
+  "groups": {
+    "actors": {
+      "label": "Actores",
+      "tagline": "Encuentra talento",
+      "description": "Intérpretes para pantalla, escenario y micrófono: desde protagonistas hasta extras, trabajo de voz y escenas de acción.",
+      "parts": {
+        "actors": {
+          "label": "Actores"
+        },
+        "voice": {
+          "label": "Voz"
+        },
+        "stunts": {
+          "label": "Dobles de acción"
+        },
+        "background": {
+          "label": "Extras"
+        },
+        "movement": {
+          "label": "Danza y movimiento"
+        },
+        "hosts": {
+          "label": "Presentadores"
+        }
+      }
+    },
+    "above-the-line": {
+      "label": "Above-the-Line",
+      "tagline": "Dirigir, producir, escribir",
+      "description": "Los puestos creativos y de liderazgo que llevan una película del desarrollo a la pantalla.",
+      "parts": {
+        "directors": {
+          "label": "Directores"
+        },
+        "producers": {
+          "label": "Productores"
+        },
+        "writers": {
+          "label": "Guionistas"
+        },
+        "creators": {
+          "label": "Creadores",
+          "note": "Showrunners"
+        },
+        "executive-producers": {
+          "label": "Productores ejecutivos"
+        },
+        "development": {
+          "label": "Desarrollo",
+          "note": "Guion, historia, packaging"
+        }
+      }
+    },
+    "below-the-line": {
+      "label": "Below-the-Line",
+      "tagline": "Equipo y departamentos",
+      "description": "El equipo y los departamentos que crean la imagen y el sonido, en el rodaje y en la postproducción.",
+      "parts": {
+        "camera": {
+          "label": "Cámara"
+        },
+        "lighting-grip": {
+          "label": "Iluminación y maquinaria"
+        },
+        "sound": {
+          "label": "Sonido"
+        },
+        "art": {
+          "label": "Departamento de arte"
+        },
+        "hmw": {
+          "label": "Peluquería, maquillaje y vestuario"
+        },
+        "post": {
+          "label": "Postproducción"
+        },
+        "production": {
+          "label": "Producción",
+          "note": "Asistentes de dirección, coordinadores, asistentes de producción"
+        }
+      }
+    }
+  },
+  "errors": {
+    "choosePrimary": "Elige un rol principal.",
+    "atMost": "Elige como máximo {{max}} roles.",
+    "inOrder": "Los roles se completan en orden: principal, luego secundario y luego tercero.",
+    "once": "Cada rol solo se puede elegir una vez.",
+    "cantShowAs": "{{role}} no se puede mostrar como \"{{label}}\".",
+    "unknown": "Rol desconocido: {{id}}",
+    "retired": "{{role}} ya no se ofrece como nueva opción."
+  }
+}

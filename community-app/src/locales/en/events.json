@@ -1,0 +1,80 @@
+{
+  "Kinds": {
+    "Meetup": "Meetup",
+    "Workshop": "Workshop",
+    "Screening": "Screening",
+    "RoughCuts": "Rough Cuts",
+    "Panel": "Panel",
+    "Challenge": "Challenge"
+  },
+  "KindOptions": {
+    "Meetup": "Meetup",
+    "Workshop": "Workshop",
+    "Screening": "Screening",
+    "RoughCuts": "Rough Cuts (work-in-progress screening)",
+    "Panel": "Panel or talk",
+    "Challenge": "Challenge"
+  },
+  "Statuses": {
+    "scheduled": "Going ahead",
+    "postponed": "Postponed",
+    "cancelled": "Cancelled"
+  },
+  "EventCard": {
+    "ownerLabel": "{{title}}’s",
+    "labMembers": "Lab members",
+    "pending": "Waiting for approval",
+    "declined": "Declined",
+    "declinedNote": "Declined: {{note}}",
+    "view": "View event",
+    "locked": "This event is for Indie Film Lab members.",
+    "aboutLab": "About the Lab",
+    "edit": "Edit event",
+    "pictureToggle": "Show the event picture over the banner",
+    "pictureToggleHint": "On by default. Off: the banner shows without the event picture."
+  },
+  "EventsPage": {
+    "eyebrow": "Gather",
+    "title": "Events & Workshops",
+    "preview": "Preview: RSVPs stay in this browser",
+    "create": "Create an event",
+    "intro": "Workshops, screenings, mixers and Rough Cuts nights, online and across NY, NJ and Philadelphia."
+  },
+  "EventPage": {
+    "missing": "This event isn’t available",
+    "missingBody": "It may have been removed, or it may be for members of a Space you’re not in.",
+    "seeAll": "See all events",
+    "all": "All events"
+  },
+  "EventFormDialog": {
+    "addPictures": "Add a banner and picture",
+    "created": "{{title}} is created. Add its banner and picture now, or later from the event’s Admin section.",
+    "editTitle": "Edit {{title}}",
+    "submitTitle": "Submit an event",
+    "editDescription": "Change its details, date, Space or status. Every change goes in the Audit log.",
+    "submitDescription": "The team reviews it before it shows in Events. You add its banner and picture next.",
+    "createDescription": "It shows in Events, and in its Space if you choose one. You add its banner and picture next.",
+    "title": "Title",
+    "kind": "Kind",
+    "starts": "Starts",
+    "ends": "Ends (optional, for events over several days)",
+    "where": "Where",
+    "wherePlaceholder": "Brooklyn, NY, or Online (Zoom)",
+    "online": "It’s held online",
+    "space": "Space (optional)",
+    "wholeCollective": "The whole Collective",
+    "status": "Status",
+    "summary": "Summary",
+    "summaryPlaceholder": "One or two lines for the event list",
+    "details": "Details (optional)",
+    "save": "Save changes",
+    "submit": "Submit for review",
+    "createEvent": "Create event"
+  },
+  "EventPictures": {
+    "legend": "Banner and picture",
+    "uploadBanner": "Upload banner",
+    "uploadImage": "Upload image",
+    "note": "Each picture saves as soon as you choose it, and goes in the Audit log."
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "Kind": {
+    "distributor": "Distributor",
+    "festival": "Festival",
+    "sales_agent": "Sales agent",
+    "aggregator": "Aggregator",
+    "company": "Company"
+  },
+  "KindPlural": {
+    "distributor": "Distributors",
+    "festival": "Festivals",
+    "sales_agent": "Sales agents",
+    "aggregator": "Aggregators"
+  },
+  "Paid": {
+    "yes": "Paid on time",
+    "late": "Paid late",
+    "never": "Never paid",
+    "not_applicable": "No money owed"
+  },
+  "Gate": {
+    "signInTitle": "Sign in to see the report card",
+    "signIn": "Sign in",
+    "signInHelp": "Members rate the distributors and festivals they’ve worked with.",
+    "unavailable": "This page isn’t available",
+    "library": "Resource library",
+    "unavailableHelp": "It may have moved, or it isn’t open right now.",
+    "off": "The distributor report card is switched off. Only you can see it; members see nothing until you switch it on.",
+    "adminModules": "Admin, Modules"
+  },
+  "Stars": {
+    "none": "No ratings yet",
+    "label": "{{value}} out of 5 stars"
+  },
+  "StarInput": {
+    "stars_one": "{{count}} star",
+    "stars_other": "{{count}} stars"
+  },
+  "ScoreLine": {
+    "reviews_one": "{{count}} review",
+    "reviews_other": "{{count}} reviews",
+    "paidOnTime": "{{pct}}% paid on time",
+    "workAgain": "{{pct}}% would work again",
+    "transparency": "transparency {{score}}/5"
+  },
+  "Teaser": {
+    "eyebrow": "Distribution",
+    "eyebrowOff": "Distribution · Switched off: only you see this",
+    "guideFallback": "The team’s guide to signing with distributors and choosing festivals.",
+    "readGuide": "Read the whole guide",
+    "about": "Members rate the distributors, festivals and sales agents they’ve worked with: paid on time, transparency, and whether they’d go back.",
+    "open": "Open the report card"
+  },
+  "Guide": {
+    "title": "Distribution guide",
+    "text": "Guide text",
+    "help": "Start a line with “## ” for a heading and “- ” for a list item. Leave a blank line between sections.",
+    "save": "Save guide",
+    "empty": "The team hasn’t written the guide yet.",
+    "saved": "Guide saved.",
+    "edit": "Edit guide"
+  },
+  "Page": {
+    "title": "Distributor report card",
+    "demo": "Sample companies",
+    "add": "Add a company",
+    "intro": "Members rate the distributors, festivals, sales agents and aggregators they’ve worked with. Only members can read it.",
+    "listHeading": "Report card",
+    "kindGroup": "Kind of company",
+    "search": "Search companies",
+    "noMatch": "No companies match",
+    "none": "No companies yet",
+    "noneReviewer": "Add a company you’ve worked with and write the first review.",
+    "checkBack": "Check back soon.",
+    "kindHidden": "{{kind}} · Hidden",
+    "reviewed": "You reviewed this"
+  },
+  "AddCompany": {
+    "description": "Add a distributor, festival, sales agent or aggregator you’ve worked with, then write your review. If it’s already listed, you’ll go straight to it.",
+    "website": "Website (optional)",
+    "submit": "Add company"
+  },
+  "Listing": {
+    "name": "Company name",
+    "kind": "Kind",
+    "website": "Website",
+    "hide": "Hide this listing and its reviews from members",
+    "save": "Save listing"
+  },
+  "Company": {
+    "notListed": "This company isn’t listed",
+    "notListedHelp": "It may have been hidden or renamed.",
+    "kindHidden": "{{kind}} · Hidden from members",
+    "editListing": "Edit listing",
+    "reviews": "Reviews",
+    "noReviews": "No reviews yet",
+    "beFirst": "Be the first to say how it went."
+  },
+  "Review": {
+    "aMember": "A member",
+    "yours": "Your review",
+    "again": "Would work with them again",
+    "notAgain": "Wouldn’t work with them again",
+    "transparency": "Transparency {{score}}/5",
+    "year": "Worked together in {{year}}",
+    "shownAs": "Shown to other members as “A member”.",
+    "hidden": "Hidden by the team. Other members can’t see it.",
+    "hiddenWhy": "Hidden by the team: {{reason}} Other members can’t see it.",
+    "showAgain": "Show again",
+    "by": "review by {{name}}",
+    "whyHidden": "Why it’s hidden (the author sees this)",
+    "hideReview": "Hide review",
+    "hide": "Hide",
+    "confirmDeleteMine": "Delete your review?",
+    "confirmDelete": "Delete this review by {{name}}?"
+  },
+  "Form": {
+    "editTitle": "Edit your review",
+    "writeTitle": "Write a review",
+    "needAgain": "Say whether you would work with them again.",
+    "overall": "Overall",
+    "transparency": "Transparency",
+    "paid": "Were you paid on time?",
+    "again": "Would you work with them again?",
+    "body": "Your review",
+    "bodyHelp": "Stick to what happened to you. Leave out other people’s private details; the team hides reviews that don’t.",
+    "year": "Year you worked together (optional)",
+    "showName": "Show my name on this review. Unticked, other members see “A member”; the team still sees it’s you.",
+    "saved": "Review saved.",
+    "saveChanges": "Save changes",
+    "post": "Post review"
+  }
+}

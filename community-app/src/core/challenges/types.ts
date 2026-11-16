@@ -1,4 +1,5 @@
 /** Challenges (Joey's spec, 2026-11-16): film challenges (weekly, monthly, festival) and Script to Screen. */
+import { t } from '@/core/i18n';
 import type { MemberCard } from '../collab/types';
 
 export type ChallengeKind = 'weekly' | 'monthly' | 'festival' | 'script_to_screen';
@@ -114,32 +115,32 @@ export const PHASE_LABEL: Record<ChallengePhase, string> = { upcoming: 'Coming u
 /** Same rules as the database (20261117100000_challenges.sql). */
 export function challengeProblems(d: ChallengeDraft): string[] {
   const out: string[] = [];
-  const t = d.title.trim().length;
-  if (t < 3 || t > 90) out.push('Give the challenge a title of 3 to 90 characters.');
+  const len = d.title.trim().length;
+  if (len < 3 || len > 90) out.push(t('core:Challenges.title'));
   const s = d.summary.trim().length;
-  if (s < 10 || s > 300) out.push('Write a short summary of 10 to 300 characters.');
-  if (d.brief.length > 6000) out.push('Keep the brief to 6,000 characters.');
-  if (d.rules.length > 4000) out.push('Keep the rules to 4,000 characters.');
-  if (d.prize.length > 500) out.push('Keep the prize to 500 characters.');
+  if (s < 10 || s > 300) out.push(t('core:Challenges.summary'));
+  if (d.brief.length > 6000) out.push(t('core:Challenges.brief'));
+  if (d.rules.length > 4000) out.push(t('core:Challenges.rules'));
+  if (d.prize.length > 500) out.push(t('core:Challenges.prize'));
   const ko = Date.parse(d.kickoffAt); const ps = Date.parse(d.productionStartsAt || d.kickoffAt); const pe = Date.parse(d.productionEndsAt);
   const dl = Date.parse(d.deadlineAt || d.productionEndsAt); const sc = d.screeningAt ? Date.parse(d.screeningAt) : null;
-  if ([ko, pe, dl].some(Number.isNaN)) out.push('Set the kickoff, the end of the production period and the deadline.');
-  else if (!(ko <= ps && ps < pe && pe <= dl)) out.push('The kickoff comes first, then the production period, then the deadline.');
-  else if (sc !== null && sc < dl) out.push('The screening comes after the deadline.');
+  if ([ko, pe, dl].some(Number.isNaN)) out.push(t('core:Challenges.dates'));
+  else if (!(ko <= ps && ps < pe && pe <= dl)) out.push(t('core:Challenges.order'));
+  else if (sc !== null && sc < dl) out.push(t('core:Challenges.screening'));
   return out;
 }
 
 export function entryProblems(d: EntryDraft, script: boolean, hasScript: boolean): string[] {
   const out: string[] = [];
-  const t = d.title.trim().length;
-  if (t < 2 || t > 120) out.push('Give your entry a title of 2 to 120 characters.');
-  if (d.logline.length > 300) out.push('Keep the logline to 300 characters.');
-  if (d.credits.length > 500) out.push('Keep the credits to 500 characters.');
+  const len = d.title.trim().length;
+  if (len < 2 || len > 120) out.push(t('core:Challenges.entryTitle'));
+  if (d.logline.length > 300) out.push(t('core:Challenges.logline'));
+  if (d.credits.length > 500) out.push(t('core:Challenges.credits'));
   if (script) {
-    if (!d.scriptFile && !hasScript) out.push('Upload your script as a PDF.');
-    if (d.scriptFile && (d.scriptFile.type !== 'application/pdf' || d.scriptFile.size > 10 * 1024 * 1024)) out.push('Upload your script as a PDF of up to 10 MB.');
-  } else if (!/^https:\/\/\S+$/.test(d.filmUrl.trim())) out.push('Add a link to your film that starts with https://');
-  if (!d.rightsConfirmed) out.push('Confirm that the work is yours to enter.');
+    if (!d.scriptFile && !hasScript) out.push(t('core:Challenges.script'));
+    if (d.scriptFile && (d.scriptFile.type !== 'application/pdf' || d.scriptFile.size > 10 * 1024 * 1024)) out.push(t('core:Challenges.scriptSize'));
+  } else if (!/^https:\/\/\S+$/.test(d.filmUrl.trim())) out.push(t('core:Challenges.filmLink'));
+  if (!d.rightsConfirmed) out.push(t('core:Challenges.rights'));
   return out;
 }
 

@@ -1,8 +1,8 @@
 import { useViewer } from '@/core/auth/useViewer';
 import { Avatar, Icon } from '@/design-system';
 import { goldButton, StudioCard } from '../kit';
+import { useT } from '@/core/i18n';
 
-const PROMPT = 'Share a thought, update, project or opportunity with the Collective...';
 const iconButton = 'grid size-9 place-items-center rounded-md text-text transition hover:bg-surface-2 hover:text-tungsten';
 
 /**
@@ -12,6 +12,7 @@ const iconButton = 'grid size-9 place-items-center rounded-md text-text transiti
  */
 export function HomeComposer({ onOpen }: { onOpen: () => void }) {
   const { viewer } = useViewer();
+  const { t } = useT('studio');
   if (!viewer.member) return null;
   return (
     <StudioCard as="div" className="flex gap-3 p-4">
@@ -20,15 +21,15 @@ export function HomeComposer({ onOpen }: { onOpen: () => void }) {
         <button
           type="button"
           onClick={onOpen}
-          className="w-full rounded-lg border border-line bg-surface-2 px-4 py-3 text-left text-sm text-muted transition hover:border-tungsten hover:text-text"
+          className="w-full rounded-lg border border-line bg-surface-2 px-4 py-3 text-start text-sm text-muted transition hover:border-tungsten hover:text-text"
         >
-          {PROMPT}
+          {t('Composer.prompt')}
         </button>
-        <div className="flex items-center justify-end gap-1">
-          <button type="button" onClick={onOpen} className={iconButton} aria-label="Add a photo" title="Add a photo"><Icon name="image" className="size-5" /></button>
-          <button type="button" onClick={onOpen} className={iconButton} aria-label="Add a video" title="Add a video"><Icon name="film" className="size-5" /></button>
-          <button type="button" onClick={onOpen} className={iconButton} aria-label="Add a link" title="Add a link"><Icon name="link" className="size-5" /></button>
-          <button type="button" onClick={onOpen} className={`${goldButton} ml-2 px-7 py-2`}>Post</button>
+        <div className="flex flex-wrap items-center justify-end gap-1">
+          <button type="button" onClick={onOpen} className={iconButton} aria-label={t('Composer.photo')} title={t('Composer.photo')}><Icon name="image" className="size-5" /></button>
+          <button type="button" onClick={onOpen} className={iconButton} aria-label={t('Composer.video')} title={t('Composer.video')}><Icon name="film" className="size-5" /></button>
+          <button type="button" onClick={onOpen} className={iconButton} aria-label={t('Composer.link')} title={t('Composer.link')}><Icon name="link" className="size-5" /></button>
+          <button type="button" onClick={onOpen} className={`${goldButton} ms-2 px-7 py-2`}>{t('Composer.post')}</button>
         </div>
       </div>
     </StudioCard>

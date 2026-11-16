@@ -1,0 +1,136 @@
+{
+  "HelpPage": {
+    "eyebrow": "Aide",
+    "title": "Aide et assistance",
+    "intro": "Des réponses aux questions fréquentes, un chat d’assistance et un moyen de nous signaler quand quelque chose ne fonctionne pas sur le site.",
+    "helpSection": "Aide",
+    "beingWritten": "La page d’aide est en cours de rédaction. En attendant, ouvrez un chat d’assistance et une personne vous répondra.",
+    "signInToChat": "Connectez-vous pour discuter avec l’assistance ou signaler un bug.",
+    "signIn": "Se connecter"
+  },
+  "SupportChats": {
+    "heading": "Chat d’assistance",
+    "defaultHelper": "Assistant d’aide",
+    "helperOn": "{{name}} est un assistant IA qui répond à partir du texte d’aide. Il ne peut ni voir ni modifier votre compte ou vos paiements. Vous pouvez demander une personne à tout moment.",
+    "helperOff": "Une personne de l’équipe vous répondra.",
+    "smallWindow": "Le chat s’ouvre dans une petite fenêtre qui vous suit pendant que vous naviguez sur le site.",
+    "open": "Ouvrir le chat",
+    "yourChats": "Vos chats",
+    "closed": "fermé",
+    "openStatus": "ouvert"
+  },
+  "BugForm": {
+    "heading": "Signaler un bug",
+    "whatHappened": "Que s’est-il passé ?",
+    "where": "Où sur le site ?",
+    "wherePlaceholder": "Par exemple, Paramètres, Adhésion",
+    "device": "Appareil et navigateur",
+    "devicePlaceholder": "Par exemple, iPhone, Safari",
+    "steps": "Comment pouvons-nous reproduire le problème ?",
+    "thanks": "Merci. Votre signalement a été transmis à l’équipe.",
+    "send": "Envoyer le signalement"
+  },
+  "MyBugReports": {
+    "heading": "Vos signalements de bugs",
+    "status": {
+      "new": "Envoyé",
+      "looking": "En cours d’examen",
+      "fixed": "Corrigé",
+      "closed": "Fermé"
+    }
+  },
+  "SupportTeamPage": {
+    "onlyTitle": "Réservé à l’équipe d’assistance",
+    "onlyBody": "Cette page est réservée aux modérateurs de la communauté et au Super Admin.",
+    "eyebrow": "Équipe d’assistance",
+    "title": "Assistance",
+    "intro": "Les chats d’assistance et les signalements de bugs des membres. Les modérateurs des Espaces ne les voient pas."
+  },
+  "Inbox": {
+    "heading": "Chats d’assistance",
+    "empty": "Aucun chat d’assistance pour l’instant.",
+    "chats": "Chats",
+    "wantsPerson": "Demande une personne",
+    "closed": "Fermé",
+    "choose": "Choisissez un chat pour le lire et y répondre."
+  },
+  "BugReports": {
+    "heading": "Signalements de bugs",
+    "empty": "Aucun signalement de bug."
+  },
+  "BugRow": {
+    "status": {
+      "new": "Nouveau",
+      "looking": "En cours d’examen",
+      "fixed": "Corrigé",
+      "closed": "Fermé"
+    },
+    "from": "De",
+    "fromLine": "{{name}}, {{when}}",
+    "fromByHelper": "{{name}} (envoyé par l’assistant IA), {{when}}",
+    "aMember": "Un membre",
+    "where": "Où",
+    "device": "Appareil",
+    "steps": "Pour le reproduire",
+    "note": "Note au membre",
+    "statusOf": "Statut de « {{what}} »"
+  },
+  "HelperSettings": {
+    "heading": "Assistant d’aide et texte d’aide",
+    "intro": "L’assistant est une IA (signalée comme IA partout) qui répond uniquement à partir de ce texte d’aide. Il ne peut ni voir ni modifier les comptes, les paiements ou les candidatures au Lab, se retire dès que l’équipe répond et enregistre les signalements de bugs. Sur le site en ligne, il utilise le fournisseur d’IA choisi dans Admin, Guide IA, avec sa clé dans Admin, Clés d’API (un secret serveur fonctionne aussi) ; les plafonds et la limite de dépenses mensuelle maîtrisent le coût.",
+    "demoBadge": "Aperçu : assistant de démonstration scénarisé",
+    "formLabel": "Paramètres de l’assistant d’aide",
+    "turnOn": "Activer l’assistant IA",
+    "name": "Nom de l’assistant",
+    "providerShared": "Le fournisseur et le modèle d’IA sont partagés avec le guide : <a>réglez-les dans Admin, Guide IA</a>.",
+    "dailyCap": "Réponses par jour, sur tout le site",
+    "monthlyCap": "Réponses par mois, sur tout le site",
+    "memberCap": "Réponses par jour, par membre",
+    "helpText": "Texte d’aide",
+    "helpTextHint": "Les lignes vides séparent les sections ; la première ligne de chaque section est son titre sur la page Aide.",
+    "startFromDraft": "Partir du brouillon"
+  },
+  "SupportChatView": {
+    "notFound": "Ce chat est introuvable.",
+    "closed": "Fermé",
+    "waitingForPerson": "En attente d’une personne",
+    "withTeam": "Avec l’équipe d’assistance",
+    "answering": "{{name}} répond",
+    "messages": "Messages",
+    "supportTeam": "Équipe d’assistance",
+    "staffAuthor": "{{name}} · Équipe d’assistance",
+    "you": "Vous",
+    "replyAsTeam": "Répondre au nom de l’équipe d’assistance",
+    "yourMessage": "Votre message",
+    "staffPlaceholder": "Répondez au nom de l’équipe d’assistance. L’assistant se retire dès que vous écrivez.",
+    "memberPlaceholder": "Écrivez un message. Ne partagez jamais de mot de passe ni de numéro de carte.",
+    "askForPerson": "Demander une personne",
+    "handBack": "Rendre la main à l’assistant",
+    "closeChat": "Fermer le chat"
+  },
+  "ChatDock": {
+    "tabs": {
+      "lounge": "Lounge",
+      "messages": "Messages",
+      "support": "Assistance"
+    },
+    "allConversations": "Toutes vos conversations",
+    "allChats": "Tous vos chats",
+    "loungeSub": "Un seul salon pour toute la communauté. Soyez bienveillant.",
+    "messagesSub": "Messages privés entre membres.",
+    "helperSub": "{{name}} (IA) répond en premier. Une personne peut intervenir à tout moment.",
+    "personSub": "Une personne de l’équipe vous répond ici.",
+    "minimise": "Réduire le chat",
+    "unread": "non lus",
+    "minimiseChats": "Réduire les chats",
+    "openChatsUnread_one": "Ouvrir les chats ({{count}} message non lu)",
+    "openChatsUnread_other": "Ouvrir les chats ({{count}} messages non lus)",
+    "openChats": "Ouvrir les chats"
+  },
+  "ChatList": {
+    "open": "Ouvert",
+    "empty": "Posez vos questions sur l’adhésion, la facturation, le Lab ou le site. Les réponses viennent de notre page d’aide, et vous pouvez demander une personne à tout moment.",
+    "startNew": "Démarrer un nouveau chat",
+    "placeholder": "Comment pouvons-nous vous aider ? Ne partagez jamais de mot de passe ni de numéro de carte."
+  }
+}

@@ -6,6 +6,10 @@
 import { posts as seedPosts } from './seed';
 import type { Post, PostMedia } from '../types';
 import { trashedStore } from './trashedStore';
+import { foreignDemoPosts } from '../demo/foreignPosts';
+
+// The preview also shows three demo posts in Spanish, Portuguese and French (Languages module); the tests don't.
+const startingPosts = (): Post[] => (import.meta.env.MODE === 'test' ? structuredClone(seedPosts) : [...structuredClone(seedPosts), ...foreignDemoPosts()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
 
 const KEY = 'ifc-demo-posts-v1';
 
@@ -35,7 +39,7 @@ function load(): Post[] {
       if (Array.isArray(parsed) && parsed.length > 0) return parsed;
     }
   } catch { /* fall back to seed */ }
-  return structuredClone(seedPosts);
+  return startingPosts();
 }
 
 let posts: Post[] = load();
@@ -102,7 +106,7 @@ export const postStore = {
     save();
   },
   reset() {
-    posts = structuredClone(seedPosts);
+    posts = startingPosts();
     try { window.localStorage.removeItem(KEY); } catch { /* ignore */ }
   },
 };

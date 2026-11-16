@@ -1,4 +1,5 @@
 import { LINK_KINDS, httpsHost, linkLabel, type LinkKind, type ProfileLink } from '@/core/profile/links';
+import { useT } from '@/core/i18n';
 
 /**
  * Profile links as icons (Joey, 2026-11-14: "I want the social Links to show up as icons"). Simple one-colour marks
@@ -26,6 +27,7 @@ const MARKS: Record<LinkKind, React.ReactNode> = {
   vimeo: <path d="M3 9.2 4.6 11c1.3-1 2-1.1 2.4.4L9.5 19c.8 2 1.8 2 3.4.4C16 16 19 12.4 20.4 8.6c1.1-3-1.3-4.6-4.3-3.3-1.5.7-2.6 2-3 3.4 1.6-.9 3-.8 2.6 1.3-.3 1.5-1.9 4-3.1 4.7-.8.5-1.3-.3-1.7-1.6-.5-1.6-1-4.9-1.6-6.4-.6-1.4-2-1.4-3.3-.5Z" fill="currentColor" />,
   x: <path d="M4 4l16 16M20 4 4 20" {...S} strokeWidth={2.2} />,
   facebook: <><circle cx="12" cy="12" r="9.5" fill="currentColor" /><path d="M13.3 21.4v-7.2h2.3l.4-2.8h-2.7V9.7c0-.8.3-1.4 1.4-1.4H16V5.9a17 17 0 0 0-2.1-.1c-2.1 0-3.5 1.3-3.5 3.6v2H8v2.8h2.4v7.2" fill="var(--color-ink, #0b0b0d)" /></>,
+  // i18n-ignore: the LinkedIn mark, not wording
   linkedin: <><rect x="2.5" y="2.5" width="19" height="19" rx="3" fill="currentColor" /><text x="12" y="16.6" fontSize="11" {...T} fill="var(--color-ink, #0b0b0d)">in</text></>,
   letterboxd: <><circle cx="5.5" cy="12" r="3.3" fill="currentColor" /><circle cx="12" cy="12" r="3.3" fill="currentColor" opacity="0.75" /><circle cx="18.5" cy="12" r="3.3" fill="currentColor" opacity="0.5" /></>,
   threads: <text x="12" y="18" fontSize="18" {...T}>@</text>,
@@ -38,8 +40,9 @@ export function SocialIcon({ kind, className }: { kind: LinkKind; className?: st
 
 /** The row of link icons on a profile: each opens the link in a new tab, named for screen readers and on hover. */
 export function ProfileLinkIcons({ links }: { links: ProfileLink[] }) {
+  const { t } = useT('profiles');
   return (
-    <ul className="mt-3 flex flex-wrap gap-2" aria-label="Links">
+    <ul className="mt-3 flex flex-wrap gap-2" aria-label={t('ProfileSections.names.links')}>
       {links.map((l, i) => {
         const kind = iconKindFor(l);
         const label = kind === l.kind ? linkLabel(l.kind) : `${linkLabel(kind)} (${linkLabel(l.kind)})`;
@@ -50,11 +53,11 @@ export function ProfileLinkIcons({ links }: { links: ProfileLink[] }) {
               href={l.url}
               target="_blank"
               rel="noopener noreferrer nofollow ugc"
-              title={`${label}: ${where}`}
+              title={t('ProfileLinkIcons.title', { label, where })}
               className="grid size-10 place-items-center rounded-full border border-line text-text/85 transition hover:border-tungsten hover:text-tungsten focus-visible:outline-2 focus-visible:outline-tungsten"
             >
               <SocialIcon kind={kind} className="size-5" />
-              <span className="sr-only">{label}: {where} (opens in a new tab)</span>
+              <span className="sr-only">{t('ProfileLinkIcons.srLink', { label, where })}</span>
             </a>
           </li>
         );

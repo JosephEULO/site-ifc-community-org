@@ -13,6 +13,7 @@ import {
 } from './types';
 
 export const DEMO_HELPER_LABEL = '';
+export const demoHelperLabel = () => '';
 export const ONLY_SUPER_ADMIN = 'Only the Super Admin can do that.';
 export const ONLY_SUPPORT_TEAM = 'Only the support team can do that.';
 

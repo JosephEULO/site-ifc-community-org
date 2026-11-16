@@ -13,34 +13,39 @@ import type { NearbyMember } from '@/core/community';
 import { removeSpotlight, saveSpotlight, saveStatsMin, setVerified, toggleSavedMember, type SpotlightPick } from '@/core/directory';
 import { canModerate, isSuperAdmin } from '@/core/permissions';
 import { rankedRoleLabels } from '@/core/taxonomy';
-import { AVAILABILITY_LABELS, type Member } from '@/core/types';
+import { AVAILABILITY_LABELS, type Member, type MemberAvailability } from '@/core/types';
 import { Icon, inputClass, QuietBoundary } from '@/design-system';
 import { useOnline } from '@/features/community/OnlinePresence';
 import { MemberPhoto, MiniIcon, plainText } from '../discover/bits';
 import { outlineButton, SectionTitle, smallOutline, StudioCard } from '../kit';
+import { fmtNumber, t as tr, useT } from '@/core/i18n';
 
 type IconName = Parameters<typeof Icon>[0]['name'];
 const primaryRole = (m: Pick<Member, 'roles'>) => rankedRoleLabels(m.roles)[0]?.label;
 const city = (location: string | undefined) => (location ?? '').trim();
+/** 'Available for work' and the like, in the language on screen. */
+export const availabilityText = (a: MemberAvailability) => tr(`studioMembers:availability.${a}`, { defaultValue: AVAILABILITY_LABELS[a] });
 
 /** The gold check beside a verified member's name. */
 export function VerifiedCheck({ className = 'size-4' }: { className?: string }) {
+  const { t } = useT('studioMembers');
   return (
-    <span className="inline-flex shrink-0 text-tungsten" title="Verified">
+    <span className="inline-flex shrink-0 text-tungsten" title={t('Parts.verified')}>
       <svg viewBox="0 0 24 24" aria-hidden="true" className={className}><path fill="currentColor" d="M12 2l2.4 1.8 3-.2 1 2.8 2.5 1.7-.8 2.9.8 2.9-2.5 1.7-1 2.8-3-.2L12 22l-2.4-1.8-3 .2-1-2.8L3.1 15.9l.8-2.9-.8-2.9 2.5-1.7 1-2.8 3 .2z" /><path d="M8 12.2l2.6 2.6L16 9.4" fill="none" stroke="#0b0b0d" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>
-      <span className="sr-only">Verified</span>
+      <span className="sr-only">{t('Parts.verified')}</span>
     </span>
   );
 }
 
 // Stats row ----------------------------------------------------------------------------------------------------
 
-const STATS: { key: keyof CommunityStats; label: string; icon: IconName }[] = [
-  { key: 'members', label: 'Members', icon: 'members' },
-  { key: 'states', label: 'States', icon: 'pin' },
-  { key: 'countries', label: 'Countries', icon: 'globe' },
-  { key: 'projects', label: 'Projects', icon: 'clapper' },
-  { key: 'events', label: 'Events', icon: 'calendar' },
+/** Each stat's label is studioMembers.json Parts.stats.<key>. */
+const STATS: { key: keyof CommunityStats; icon: IconName }[] = [
+  { key: 'members', icon: 'members' },
+  { key: 'states', icon: 'pin' },
+  { key: 'countries', icon: 'globe' },
+  { key: 'projects', icon: 'clapper' },
+  { key: 'events', icon: 'calendar' },
 ];
 
 /**
@@ -50,6 +55,7 @@ const STATS: { key: keyof CommunityStats; label: string; icon: IconName }[] = [
 export function StatsRow({ stats }: { stats: CommunityStats }) {
   const { viewer } = useViewer();
   const admin = isSuperAdmin(viewer);
+  const { t } = useT('studioMembers');
   const min = stats.statsMin ?? 50;
   const shown = STATS.filter((s) => typeof stats[s.key] === 'number' && (admin || (stats[s.key] as number) >= min));
   const [editing, setEditing] = useState(false);
@@ -63,20 +69,20 @@ export function StatsRow({ stats }: { stats: CommunityStats }) {
           const n = stats[s.key] as number;
           const hidden = n < min;
           return (
-            <div key={s.key} title={admin && hidden ? 'Hidden from members' : undefined}
-              className={clsx('flex min-w-0 items-center gap-2.5 px-2 sm:flex-1 sm:justify-center sm:border-l sm:border-line sm:first:border-l-0', admin && hidden && 'opacity-55')}>
+            <div key={s.key} title={admin && hidden ? t('Parts.hiddenTitle') : undefined}
+              className={clsx('flex min-w-0 items-center gap-2.5 px-2 sm:flex-1 sm:justify-center sm:border-s sm:border-line sm:first:border-s-0', admin && hidden && 'opacity-55')}>
               <Icon name={s.icon} className="size-7 shrink-0 text-tungsten [stroke-width:1.4]" />
               <div className="flex min-w-0 flex-col">
-                <dt className="order-2 text-sm text-text/85">{s.label}{admin && hidden && <span className="sr-only"> (hidden from members)</span>}</dt>
-                <dd className="order-1 text-[1.35rem] font-bold leading-tight tabular-nums">{n.toLocaleString('en-US')}</dd>
+                <dt className="order-2 break-words text-sm text-text/85">{t(`Parts.stats.${s.key}`)}{admin && hidden && <span className="sr-only">{t('Parts.hiddenSr')}</span>}</dt>
+                <dd className="order-1 text-[1.35rem] font-bold leading-tight tabular-nums">{fmtNumber(n)}</dd>
               </div>
             </div>
           );
         })}
       </dl>
       {admin && (editing ? <StatsMinForm current={min} onDone={() => setEditing(false)} /> : (
-        <button type="button" onClick={() => setEditing(true)} className="self-start text-xs font-medium text-tungsten hover:underline">
-          {min > 1 ? `Counts under ${min.toLocaleString('en-US')} are hidden from members${shown.some((s) => (stats[s.key] as number) < min) ? ' (dimmed here)' : ''}` : 'Every count is shown to members'} · Change
+        <button type="button" onClick={() => setEditing(true)} className="self-start text-start text-xs font-medium text-tungsten hover:underline">
+          {min > 1 ? `${t('Parts.countsHidden', { min: fmtNumber(min) })}${shown.some((s) => (stats[s.key] as number) < min) ? t('Parts.dimmed') : ''}` : t('Parts.allShown')} · {t('Parts.change')}
         </button>
       ))}
     </StudioCard>
@@ -87,22 +93,23 @@ function StatsMinForm({ current, onDone }: { current: number; onDone: () => void
   const { viewer } = useViewer();
   const qc = useQueryClient();
   const [value, setValue] = useState(String(current));
+  const { t } = useT('studioMembers');
   const [error, setError] = useState<string | null>(null);
   const save = useMutation({
     mutationFn: () => saveStatsMin(viewer, Number(value)),
     onSuccess: async (r) => {
-      if (!r.ok) return setError(r.errors[0] ?? 'That didn’t work.');
+      if (!r.ok) return setError(r.errors[0] ?? t('Parts.failed'));
       await qc.invalidateQueries({ queryKey: ['community-stats'] });
       onDone();
     },
   });
   return (
     <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
-      <label className="flex flex-col gap-1 text-xs text-text/85">Hide counts under
+      <label className="flex flex-col gap-1 text-xs text-text/85">{t('Parts.hideUnder')}
         <input type="number" min={0} value={value} onChange={(e) => setValue(e.target.value)} className={clsx(inputClass, 'w-28 py-1.5')} />
       </label>
-      <button type="submit" className={smallOutline} disabled={save.isPending}>Save</button>
-      <button type="button" className="text-xs text-text/85 hover:underline" onClick={onDone}>Cancel</button>
+      <button type="submit" className={smallOutline} disabled={save.isPending}>{t('Parts.save')}</button>
+      <button type="button" className="text-xs text-text/85 hover:underline" onClick={onDone}>{t('Parts.cancel')}</button>
       {error && <p role="alert" className="w-full text-xs text-danger">{error}</p>}
     </form>
   );
@@ -117,12 +124,13 @@ function SaveButton({ member, saved }: { member: Member; saved: boolean }) {
     mutationFn: () => toggleSavedMember(viewer, member.id),
     onSuccess: (r) => { if (r.ok) void qc.invalidateQueries({ queryKey: ['saved-members'] }); },
   });
+  const { t } = useT('studioMembers');
   if (!viewer.member || viewer.member.id === member.id) return null;
   return (
     <button
       type="button"
       aria-pressed={saved}
-      aria-label={`Save ${member.displayName}`}
+      aria-label={t('Parts.saveMember', { name: member.displayName })}
       disabled={toggle.isPending}
       onClick={() => toggle.mutate()}
       className="grid size-8 place-items-center rounded-md bg-ink/70 text-tungsten transition hover:bg-ink"
@@ -137,8 +145,9 @@ function StaffMenu({ member, inSpotlight }: { member: Member; inSpotlight: boole
   const { viewer } = useViewer();
   const qc = useQueryClient();
   const [error, setError] = useState<string | null>(null);
+  const { t } = useT('studioMembers');
   const after = async (r: { ok: boolean; errors?: string[] }) => {
-    if (!r.ok) return setError(r.errors?.[0] ?? 'That didn’t work.');
+    if (!r.ok) return setError(r.errors?.[0] ?? t('Parts.failed'));
     setError(null);
     await qc.invalidateQueries();
   };
@@ -147,13 +156,13 @@ function StaffMenu({ member, inSpotlight }: { member: Member; inSpotlight: boole
   if (!canModerate(viewer) || member.isAi) return null;
   return (
     <details className="w-full text-xs">
-      <summary className="cursor-pointer text-text/85 hover:text-text">Staff<span className="sr-only">: {member.displayName}</span></summary>
+      <summary className="cursor-pointer text-text/85 hover:text-text">{t('Parts.staff')}<span className="sr-only">: {member.displayName}</span></summary>
       <div className="mt-2 flex flex-wrap gap-2">
         <button type="button" className={smallOutline} disabled={verify.isPending} onClick={() => verify.mutate()}>
-          {member.verified ? 'Remove check' : 'Verify'}<span className="sr-only">: {member.displayName}</span>
+          {member.verified ? t('Parts.removeCheck') : t('Parts.verify')}<span className="sr-only">: {member.displayName}</span>
         </button>
         <button type="button" className={smallOutline} disabled={spot.isPending} onClick={() => spot.mutate()}>
-          {inSpotlight ? 'Take out of spotlight' : 'Add to spotlight'}<span className="sr-only">: {member.displayName}</span>
+          {inSpotlight ? t('Parts.unspotlight') : t('Parts.spotlight')}<span className="sr-only">: {member.displayName}</span>
         </button>
       </div>
       {error && <p role="alert" className="mt-1 text-danger">{error}</p>}
@@ -162,10 +171,11 @@ function StaffMenu({ member, inSpotlight }: { member: Member; inSpotlight: boole
 }
 
 function SkillPills({ member, align = 'center' }: { member: Member; align?: 'center' | 'start' }) {
+  const { t } = useT('studioMembers');
   const pills = (member.skills?.length ? member.skills : rankedRoleLabels(member.roles).slice(1).map((r) => r.label)).slice(0, 3);
   if (!pills.length) return null;
   return (
-    <ul className={clsx('flex flex-wrap gap-1.5', align === 'center' ? 'justify-center' : 'justify-start')} aria-label={`Skills of ${member.displayName}`}>
+    <ul className={clsx('flex flex-wrap gap-1.5', align === 'center' ? 'justify-center' : 'justify-start')} aria-label={t('Parts.skillsOf', { name: member.displayName })}>
       {pills.map((p) => <li key={p} className="rounded-md border border-line bg-surface-2 px-2 py-0.5 text-xs">{p}</li>)}
     </ul>
   );
@@ -173,8 +183,9 @@ function SkillPills({ member, align = 'center' }: { member: Member; align?: 'cen
 
 function OnlinePill({ id }: { id: string }) {
   const online = useOnline((s) => s.ids.has(id));
+  const { t } = useT('studioMembers');
   if (!online) return null;
-  return <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/75 px-2 py-0.5 text-xs font-medium text-text"><span aria-hidden className="size-2 rounded-full bg-success" />Online</span>;
+  return <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/75 px-2 py-0.5 text-xs font-medium text-text"><span aria-hidden className="size-2 rounded-full bg-success" />{t('Parts.online')}</span>;
 }
 
 type MemberCardProps = { member: Member; saved: boolean; inSpotlight: boolean; layout: 'grid' | 'list' };
@@ -186,12 +197,13 @@ export function MemberCard(props: MemberCardProps) {
 
 function MemberCardInner({ member, saved, inSpotlight, layout }: MemberCardProps) {
   const role = primaryRole(member);
+  const { t } = useT('studioMembers');
   const line = [role, city(member.location)].filter(Boolean).join(' • ');
   // Connect replaces View profile while Connections is on (Builder 2, 2026-11-16).
   const profile = (
     <ConnectButton member={member} className={clsx(smallOutline, 'px-4')} fallback={(
       <Link to={`/members/${member.handle}`} className={clsx(smallOutline, 'px-4')}>
-        View profile<span className="sr-only">: {member.displayName}</span>
+        {t('Parts.viewProfile')}<span className="sr-only">: {member.displayName}</span>
       </Link>
     )} />
   );
@@ -205,10 +217,10 @@ function MemberCardInner({ member, saved, inSpotlight, layout }: MemberCardProps
           <div className="min-w-[12rem] flex-1 basis-56" data-testid="member-list-text">
             <h3 className="flex items-center gap-1.5 text-lg font-medium leading-tight"><span className="truncate">{member.displayName}</span>{member.verified && <VerifiedCheck />}</h3>
             {line && <p className="break-words text-sm text-text/85">{line}</p>}
-            <div className="mt-1 flex flex-wrap items-center gap-2"><OnlinePill id={member.id} />{member.availability && <span className="text-xs text-success">{AVAILABILITY_LABELS[member.availability]}</span>}</div>
+            <div className="mt-1 flex flex-wrap items-center gap-2"><OnlinePill id={member.id} />{member.availability && <span className="text-xs text-success">{availabilityText(member.availability)}</span>}</div>
             <div className="mt-2 hidden md:block"><SkillPills member={member} align="start" /></div>
           </div>
-          <div className="ml-auto flex shrink-0 items-center gap-2 whitespace-nowrap">{profile}<SaveButton member={member} saved={saved} /></div>
+          <div className="ms-auto flex flex-wrap items-center gap-2">{profile}<SaveButton member={member} saved={saved} /></div>
         </div>
         <StaffMenu member={member} inSpotlight={inSpotlight} />
       </li>
@@ -218,13 +230,13 @@ function MemberCardInner({ member, saved, inSpotlight, layout }: MemberCardProps
     <li className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface">
       <div className="relative">
         <MemberPhoto member={member} to={`/members/${member.handle}`} className="aspect-[4/3] w-full" liveInside />
-        <span className="absolute bottom-2 left-2"><OnlinePill id={member.id} /></span>
-        <span className="absolute right-2 top-2"><SaveButton member={member} saved={saved} /></span>
+        <span className="absolute bottom-2 start-2"><OnlinePill id={member.id} /></span>
+        <span className="absolute end-2 top-2"><SaveButton member={member} saved={saved} /></span>
       </div>
       <div className="flex flex-1 flex-col items-center gap-1.5 p-3 text-center">
         <h3 className="flex max-w-full items-center gap-1.5 text-lg font-medium leading-tight"><span className="truncate">{member.displayName}</span>{member.verified && <VerifiedCheck />}</h3>
         {line && <p className="max-w-full break-words text-sm text-text/85">{line}</p>}
-        {member.availability && <p className="text-xs text-success">{AVAILABILITY_LABELS[member.availability]}</p>}
+        {member.availability && <p className="text-xs text-success">{availabilityText(member.availability)}</p>}
         <SkillPills member={member} />
         <div className="mt-auto pt-2">{profile}</div>
         <StaffMenu member={member} inSpotlight={inSpotlight} />
@@ -237,9 +249,10 @@ function MemberCardInner({ member, saved, inSpotlight, layout }: MemberCardProps
 
 export function PeopleNearYou({ people, myCity }: { people: NearbyMember[]; myCity: string }) {
   const mine = myCity.split(',')[0]?.trim().toLowerCase();
+  const { t } = useT('studioMembers');
   return (
     <StudioCard aria-labelledby="members-near" className="flex flex-col gap-4 p-5">
-      <SectionTitle id="members-near">People Near You</SectionTitle>
+      <SectionTitle id="members-near">{t('Parts.near')}</SectionTitle>
       <ul className="grid grid-cols-4 gap-3">
         {people.slice(0, 4).map((m) => {
           const same = m.location.split(',')[0]?.trim().toLowerCase() === mine;
@@ -250,7 +263,7 @@ export function PeopleNearYou({ people, myCity }: { people: NearbyMember[]; myCi
                 <span className="w-full truncate text-xs font-medium">{m.displayName}</span>
               </Link>
               <span className="inline-flex max-w-full items-center gap-1 break-words rounded-md border border-tungsten/70 px-1.5 py-0.5 text-[11px] text-tungsten">
-                <MiniIcon name="pin" className="size-3" />{same ? 'Same city' : m.location.split(',')[0]}
+                <MiniIcon name="pin" className="size-3" />{same ? t('Parts.sameCity') : m.location.split(',')[0]}
               </span>
             </li>
           );
@@ -265,6 +278,7 @@ export function PeopleNearYou({ people, myCity }: { people: NearbyMember[]; myCi
 export function MemberSpotlight({ picks, members }: { picks: SpotlightPick[]; members: Member[] }) {
   const shown = picks.map((p) => ({ pick: p, member: members.find((m) => m.id === p.memberId) })).filter((x): x is { pick: SpotlightPick; member: Member } => Boolean(x.member));
   const [index, setIndex] = useState(0);
+  const { t } = useT('studioMembers');
   if (!shown.length) return null;
   const current = shown[index % shown.length]!;
   const m = current.member;
@@ -273,7 +287,7 @@ export function MemberSpotlight({ picks, members }: { picks: SpotlightPick[]; me
     <StudioCard aria-labelledby="members-spotlight" className="flex flex-col gap-4 p-5">
       <h2 id="members-spotlight" className="flex items-center gap-2 font-display text-[1.6rem] leading-tight">
         <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6 text-tungsten" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" /></svg>
-        Member Spotlight
+        {t('Parts.spotlightTitle')}
       </h2>
       <div className="flex gap-4" aria-live="polite">
         <MemberPhoto member={m} to={`/members/${m.handle}`} className="aspect-[4/5] w-28 shrink-0 self-start rounded-lg" initialsClass="text-3xl" />
@@ -284,15 +298,15 @@ export function MemberSpotlight({ picks, members }: { picks: SpotlightPick[]; me
           {line && <p className="line-clamp-4 break-words text-sm text-text/85">{line}</p>}
           {/* View profile stays here because the bio is cut short; Connect sits beside it (Builder 2). */}
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <Link to={`/members/${m.handle}`} className={clsx(outlineButton, 'px-4 py-1.5')}>View profile <Icon name="arrow" className="size-4" /><span className="sr-only">: {m.displayName}</span></Link>
+            <Link to={`/members/${m.handle}`} className={clsx(outlineButton, 'px-4 py-1.5')}>{t('Parts.viewProfile')} <Icon name="arrow" className="size-4" /><span className="sr-only">: {m.displayName}</span></Link>
             <ConnectButton member={m} className={clsx(outlineButton, 'px-4 py-1.5')} fallback={null} />
           </div>
         </div>
       </div>
       {shown.length > 1 && (
-        <div role="group" aria-label="Spotlight members" className="flex justify-center gap-2">
+        <div role="group" aria-label={t('Parts.spotlightMembers')} className="flex justify-center gap-2">
           {shown.map((s, i) => (
-            <button key={s.member.id} type="button" aria-pressed={i === index % shown.length} aria-label={`Show ${s.member.displayName}`} onClick={() => setIndex(i)}
+            <button key={s.member.id} type="button" aria-pressed={i === index % shown.length} aria-label={t('Parts.show', { name: s.member.displayName })} onClick={() => setIndex(i)}
               className={clsx('size-2.5 rounded-full transition', i === index % shown.length ? 'bg-tungsten' : 'bg-line hover:bg-text/60')} />
           ))}
         </div>

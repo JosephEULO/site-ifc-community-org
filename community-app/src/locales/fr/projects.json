@@ -1,0 +1,57 @@
+{
+  "Kinds": {
+    "Project": "Projet",
+    "Challenge": "Défi"
+  },
+  "Stages": {
+    "development": "Développement",
+    "preproduction": "Préproduction",
+    "production": "Tournage",
+    "postproduction": "Postproduction",
+    "roughcut": "Premier montage",
+    "picturelock": "Montage image figé",
+    "distribution": "Distribution",
+    "released": "Sorti"
+  },
+  "ProjectCard": {
+    "closed": "Fermé",
+    "lookingFor": "Recherche",
+    "deadline": "Date limite : {{date}}",
+    "ledBy": "Dirigé par <a>{{name}}</a>",
+    "labMembers": "Membres du Lab",
+    "ownerLabel": "{{title}}"
+  },
+  "ProjectsPage": {
+    "eyebrow": "Créer",
+    "challenges": "Défis",
+    "projects": "Projets",
+    "createChallenge": "Créer un défi",
+    "createProject": "Créer un projet",
+    "introChallenges": "Des consignes et des dates limites pour lancer de nouveaux films. Participez avec un film de la Salle de projection.",
+    "introProjects": "Des films en cours dans toute la communauté. Demandez à rejoindre une équipe ou répondez à un casting.",
+    "noChallenges": "Aucun défi pour l’instant.",
+    "noProjects": "Aucun projet pour l’instant."
+  },
+  "ProjectFormDialog": {
+    "editTitle": "Modifier {{title}}",
+    "createTitle": "Créer un projet ou un défi",
+    "editDescription": "Modifiez ses détails, sa date limite ou son statut. Chaque changement est noté dans le journal d’audit.",
+    "createDescription": "Il apparaît dans Projets et défis. Vous pourrez changer son image ensuite.",
+    "type": "Type",
+    "status": "Statut",
+    "open": "Ouvert : recherche des personnes",
+    "title": "Titre",
+    "stage": "Étape",
+    "stagePlaceholderChallenge": "Ouvre vendredi",
+    "stagePlaceholderProject": "Préproduction",
+    "deadline": "Date limite (facultatif)",
+    "summary": "Résumé",
+    "lookingFor": "Recherche (séparés par des virgules)",
+    "lookingForPlaceholder": "Réalisateurs, acteurs, chefs électriciens",
+    "space": "Espace (facultatif)",
+    "wholeCollective": "Tout le Collectif",
+    "save": "Enregistrer les modifications",
+    "createChallenge": "Créer le défi",
+    "createProject": "Créer le projet"
+  }
+}

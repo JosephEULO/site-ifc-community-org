@@ -14,6 +14,7 @@ import { DateTile, Icon } from '@/design-system';
 import { PictureEditButton } from '@/features/media/PictureEditor';
 import { useRefreshAfterPicture } from '@/features/media/usePictureSaver';
 import { STUDIO_PHOTOS, type StudioPhotoId } from './photos';
+import { fmtDate, fmtTime, t as tr, useT } from '@/core/i18n';
 
 export interface StudioPhoto {
   src: string; alt: string; focusX?: number; focusY?: number;
@@ -24,8 +25,11 @@ export interface StudioPhoto {
 /** A site photo: the Super Admin's replacement if there is one, otherwise the photo from Joey's mockup. */
 export function useStudioPhoto(id: StudioPhotoId): StudioPhoto {
   useSession((s) => s.storeVersion); // re-read after a change
+  const { t } = useT('studio');
   const o = getStudioPhotoOverride(id);
-  return o?.src ? { src: o.src, alt: o.alt, focusX: o.focusX, focusY: o.focusY, fallback: STUDIO_PHOTOS[id] } : STUDIO_PHOTOS[id];
+  // The mockup photos' descriptions are site wording (studio.json photos.<id>); a replacement keeps the Super Admin's own.
+  const built: StudioPhoto = { ...STUDIO_PHOTOS[id], alt: t(`photos.${id}`, { defaultValue: STUDIO_PHOTOS[id].alt }) };
+  return o?.src ? { src: o.src, alt: o.alt, focusX: o.focusX, focusY: o.focusY, fallback: built } : built;
 }
 
 /** A thing's own picture when it has one, otherwise the given Studio photo. */
@@ -37,6 +41,7 @@ export function photoOr(still: MockStill | undefined, fallback: StudioPhoto): St
 export function StudioPhotoEdit({ id, label, className }: { id: StudioPhotoId; label: string; className?: string }) {
   const { viewer } = useViewer();
   const refresh = useRefreshAfterPicture();
+  const { t } = useT('studio');
   const current = useStudioPhoto(id);
   if (!isSuperAdmin(viewer)) return null;
   return (
@@ -44,7 +49,7 @@ export function StudioPhotoEdit({ id, label, className }: { id: StudioPhotoId; l
       <PictureEditButton
         slot="banner"
         trigger="button"
-        label="Change photo"
+        label={t('kit.changePhoto')}
         ownerLabel={label}
         owner={{ kind: 'site', id: `studio_${id}` }}
         current={{ from: '#2a2416', to: '#0b0b0d', alt: current.alt, src: current.src, focusX: current.focusX, focusY: current.focusY }}
@@ -93,7 +98,7 @@ export function PhotoHeader({ photoId, photoLabel, eyebrow, icon, title, childre
         {children && <div className="max-w-xl text-[15px] leading-relaxed text-text/85">{children}</div>}
         {actions && <div className="mt-3 flex flex-wrap gap-3">{actions}</div>}
       </div>
-      <StudioPhotoEdit id={photoId} label={photoLabel} className="absolute right-3 top-3" />
+      <StudioPhotoEdit id={photoId} label={photoLabel} className="absolute end-3 top-3" />
     </header>
   );
 }
@@ -103,16 +108,17 @@ export function StudioCard({ as: As = 'section', className, children, ...rest }:
 }
 
 /** A serif section title with an optional "View all" link on the right. */
-export function SectionTitle({ id, children, to, linkLabel = 'View all', level = 'h2', className }: {
+export function SectionTitle({ id, children, to, linkLabel, level = 'h2', className }: {
   id?: string; children: React.ReactNode; to?: string; linkLabel?: string; level?: 'h2' | 'h3'; className?: string;
 }) {
   const H = level;
+  const { t } = useT('studio');
   return (
     <div className={clsx('flex items-baseline justify-between gap-3', className)}>
       <H id={id} className="font-display text-[1.6rem] leading-tight">{children}</H>
       {to && (
         <Link to={to} className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-tungsten hover:underline">
-          {linkLabel} <Icon name="arrow" className="size-3.5" /><span className="sr-only">: {typeof children === 'string' ? children : ''}</span>
+          {linkLabel ?? t('kit.viewAll')} <Icon name="arrow" className="size-3.5" /><span className="sr-only">: {typeof children === 'string' ? children : ''}</span>
         </Link>
       )}
     </div>
@@ -131,7 +137,7 @@ const PILL: Record<PillTone, string> = {
 };
 
 export function Pill({ tone = 'gold', children, className }: { tone?: PillTone; children: React.ReactNode; className?: string }) {
-  return <span className={clsx('inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-medium leading-5', PILL[tone], className)}>{children}</span>;
+  return <span className={clsx('inline-flex min-w-0 items-center break-words rounded-full px-2.5 py-0.5 text-[12px] font-medium leading-5', PILL[tone], className)}>{children}</span>;
 }
 
 /** Pill colours for project stages and event kinds, so the same word is always the same colour. */
@@ -152,9 +158,10 @@ export function DateChip({ iso, size = 'md', eventId }: { iso: string; size?: 'm
 /** "Wed, Dec 9 · 6:30 PM" */
 export function whenLabel(iso: string, endIso?: string): string {
   const d = new Date(iso);
-  const day = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-  const t = (x: Date) => x.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-  return endIso ? `${day} · ${t(d)} – ${t(new Date(endIso))}` : `${day} · ${t(d)}`;
+  const day = fmtDate(d, { weekday: 'short', month: 'short', day: 'numeric' });
+  return endIso
+    ? tr('studio:kit.whenRange', { day, start: fmtTime(d), end: fmtTime(new Date(endIso)) })
+    : tr('studio:kit.when', { day, time: fmtTime(d) });
 }
 
 /** Underline tabs (gold under the current one). Buttons, for switching a view on the same page. */
@@ -162,7 +169,7 @@ export function StudioTabs<T extends string>({ tabs, current, onChange, label, c
   tabs: readonly { id: T; label: string }[]; current: T; onChange: (id: T) => void; label: string; className?: string;
 }) {
   return (
-    <div role="tablist" aria-label={label} className={clsx('studio-tabs flex gap-1 overflow-x-auto border-b border-line', className)}>
+    <div role="tablist" aria-label={label} className={clsx('studio-tabs flex flex-wrap gap-x-1 border-b border-line', className)}>
       {tabs.map((t) => {
         const on = t.id === current;
         return (
@@ -172,7 +179,7 @@ export function StudioTabs<T extends string>({ tabs, current, onChange, label, c
             role="tab"
             aria-selected={on}
             onClick={() => onChange(t.id)}
-            className={clsx('relative shrink-0 whitespace-nowrap px-4 pb-3 pt-2 text-[15px] transition-colors', on ? 'font-medium text-tungsten' : 'text-text/80 hover:text-text')}
+            className={clsx('relative min-w-0 break-words px-4 pb-3 pt-2 text-[15px] transition-colors', on ? 'font-medium text-tungsten' : 'text-text/80 hover:text-text')}
           >
             {t.label}
             {on && <span aria-hidden className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-tungsten" />}

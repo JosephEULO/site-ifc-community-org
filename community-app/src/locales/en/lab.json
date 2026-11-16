@@ -1,0 +1,193 @@
+{
+  "StatusPanel": {
+    "apply": "Apply to Join Indie Film Lab",
+    "freeFirst": "Free Collective membership comes first, then your Lab application.",
+    "member": "You're a Lab member",
+    "pendingTitle": "Application pending review",
+    "pendingBody": "Joseph reviews every application personally. While it's pending you can explore the public preview, but Lab discussions stay closed until you're approved.",
+    "view": "View your application",
+    "infoTitle": "Joseph asked for more information",
+    "infoBody": "Add what was asked and send your application again.",
+    "update": "Update your application",
+    "declinedTitle": "Your application wasn't accepted this time",
+    "details": "See the details"
+  },
+  "LabPage": {
+    "eyebrow": "A Space inside the Indie Film Collective",
+    "intro": "An open workshop for independent storytellers: craft, psychology, and the business of making things without waiting for permission. Shoot with what you got, alongside people who will help you make it better.",
+    "inviteLinks": "Invite links to apply",
+    "insideTitle": "What's inside",
+    "inside": {
+      "workshops": {
+        "title": "Workshops",
+        "body": "Small-group sessions on directing, lighting, sound and the business of indie film."
+      },
+      "challenges": {
+        "title": "Monthly challenges",
+        "body": "Make a complete short from a brief, crewed from the community talent pool."
+      },
+      "roughCuts": {
+        "title": "Rough Cuts screenings",
+        "body": "Screen works in progress and get structured, respectful feedback."
+      },
+      "resources": {
+        "title": "Member resources",
+        "body": "Templates, agreements and guides, including the Sweat Equity Agreement."
+      }
+    },
+    "previewsTitle": "Public previews",
+    "previewsNote": "Selected Lab activity, shared openly for everyone.",
+    "previews": {
+      "challenge": {
+        "kind": "Challenge preview",
+        "title": "One Location, One Light",
+        "body": "December brief: a complete short using a single location and a single light source."
+      },
+      "workshop": {
+        "kind": "Workshop preview",
+        "title": "Shoot With What You Got",
+        "body": "Phone cinematography: lenses, exposure and stabilization with the gear in your pocket."
+      },
+      "screening": {
+        "kind": "Screening preview",
+        "title": "Rough Cuts: Works-in-Progress Night",
+        "body": "Members screen cuts in a supportive room and leave with clear notes."
+      }
+    },
+    "howTitle": "How joining works",
+    "how": {
+      "apply": {
+        "title": "Apply",
+        "body": "Tell us about your work and what you want from Indie Film Lab."
+      },
+      "review": {
+        "title": "Personal review",
+        "body": "Joseph reads every application himself. Applying never grants access on its own."
+      },
+      "decision": {
+        "title": "Decision",
+        "body": "You will be approved, asked for more information, or declined, and told either way."
+      }
+    },
+    "fromMembers": "From members",
+    "sampleQuotes": "Sample quotes",
+    "testimonials": {
+      "editor": {
+        "quote": "\"The Rough Cuts notes changed my ending. I finally trusted the quiet scene.\"",
+        "who": "Lab member, editor"
+      },
+      "director": {
+        "quote": "\"I crewed my first challenge short entirely from people I met here.\"",
+        "who": "Lab member, director"
+      }
+    },
+    "discussions": "Lab discussions",
+    "share": "Share with Lab members…",
+    "closed": "Lab discussions, workshop recordings and challenge submissions are for approved members only."
+  },
+  "ApplicationForm": {
+    "optional": "optional",
+    "draftBadge": "Draft questions",
+    "draftNote": "These questions are placeholders until Joseph signs off on the final wording.",
+    "checkAnswers": "Some answers need another look. They're marked above.",
+    "sending": "Sending…",
+    "readsEvery": "Joseph reads every application. Sending it does not give you Lab access by itself.",
+    "questions": {
+      "background": {
+        "label": "Tell us about your filmmaking so far.",
+        "hint": "Projects, roles, training, or simply what got you started. Every level is welcome."
+      },
+      "goals": {
+        "label": "What do you want to make or learn in the Lab over the next six months?"
+      },
+      "workLink": {
+        "label": "A link to your work (optional)",
+        "hint": "A reel, short, portfolio or social page. Starts with https://"
+      },
+      "feedback": {
+        "label": "How do you like to give and receive feedback on creative work?",
+        "hint": "Indie Film Lab runs on honest, kind notes, especially at Rough Cuts screenings."
+      },
+      "interests": {
+        "label": "Which parts of the Lab interest you most?",
+        "hint": "Pick at least one."
+      },
+      "agreement": {
+        "label": "I will treat fellow Lab members with respect and keep shared work and feedback inside the Lab."
+      }
+    },
+    "interests": {
+      "workshops": "Workshops",
+      "challenges": "Monthly challenges",
+      "roughCuts": "Rough Cuts screenings",
+      "collaborating": "Collaborating on projects",
+      "resources": "Member resources"
+    },
+    "errors": {
+      "tooLong": "Keep this under {{max}} characters.",
+      "tooShort": {
+        "background": "Write at least {{min}} characters about your filmmaking.",
+        "goals": "Write at least {{min}} characters about your goals.",
+        "feedback": "Write at least {{min}} characters about how you handle feedback."
+      },
+      "workLink": "Enter a full link that starts with https://",
+      "interests": "Pick at least one part of the Lab.",
+      "agreement": "Please agree before you submit."
+    }
+  },
+  "ApplicationStatus": {
+    "progress": "Application progress",
+    "steps": {
+      "sent": "Application sent",
+      "review": "Personal review by Joseph",
+      "decision": "Decision"
+    },
+    "pending": {
+      "title": "Your application is with Joseph",
+      "body": "He reviews every application personally. Until it's approved you can explore the public Lab preview, but Lab discussions, events and resources stay closed."
+    },
+    "more_information_requested": {
+      "title": "Joseph asked for a little more",
+      "body": "Add what was asked below and send your application again. It goes straight back into review."
+    },
+    "approved": {
+      "title": "You're in. Welcome to Indie Film Lab",
+      "body": "Lab discussions, events and member resources are open to you now."
+    },
+    "declined": {
+      "title": "Your application wasn't accepted this time",
+      "body": "Thank you for applying. You're still a full member of the Collective, with all of its Spaces and events."
+    },
+    "fromJoseph": "Joseph, {{when}}",
+    "sent": "Sent {{when}}",
+    "updated": "updated {{when}}",
+    "invitedBy": "invited by {{name}}"
+  },
+  "Answers": {
+    "title": "Your answers",
+    "background": "Filmmaking so far",
+    "goals": "Six-month goals",
+    "workLink": "Work link",
+    "noLink": "None given",
+    "feedback": "Feedback",
+    "interests": "Interested in"
+  },
+  "ApplyPage": {
+    "applyTitle": "Apply to Join Indie Film Lab",
+    "yourTitle": "Your Lab Application",
+    "intro": "Every application is read and decided by Joseph personally. Sending one never opens the Lab by itself.",
+    "signInTitle": "Start with a free Collective profile",
+    "signInBody": "Indie Film Lab is a Space inside the Indie Film Collective, so you apply with your Collective profile. It takes a couple of minutes and costs nothing.",
+    "join": "Join the Collective",
+    "backToLab": "Back to the Lab preview",
+    "closedTitle": "Applications are paused right now",
+    "closedBody": "New Lab applications are closed for the moment. Explore the public preview, and check back soon.",
+    "alreadyTitle": "You're already a Lab member",
+    "enter": "Enter the Lab",
+    "invited": "{{name}} invited you to apply. Your application will say so; Joseph still reads and decides it personally.",
+    "inviteBroken": "That invite link doesn’t work any more, but you can still apply without it.",
+    "send": "Send application",
+    "updateTitle": "Update your application",
+    "sendAgain": "Send it again"
+  }
+}

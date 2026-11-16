@@ -1,0 +1,59 @@
+{
+  "failed": "Eso no funcionó. Inténtalo de nuevo.",
+  "ConnectButton": {
+    "connected": "Conectado",
+    "pendingTitle": "Esperando su respuesta. Pulsa para retirar tu solicitud.",
+    "pendingLabel": "Pendiente: retirar tu solicitud a {{name}}",
+    "pending": "Pendiente",
+    "acceptLabel": "Aceptar la solicitud de conexión de {{name}}",
+    "accept": "Aceptar",
+    "connectLabel": "Conectar con {{name}}",
+    "sending": "Enviando…",
+    "connect": "Conectar"
+  },
+  "MessageConnection": {
+    "title": "Están conectados",
+    "label": "Conectado. Escribir a {{name}}",
+    "message": "Mensaje"
+  },
+  "Views": {
+    "connections": "Mis conexiones",
+    "received": "Solicitudes recibidas",
+    "sent": "Enviadas"
+  },
+  "Empty": {
+    "connections": {
+      "title": "Todavía no tienes conexiones",
+      "body": "Pulsa Conectar en la tarjeta o el perfil de un miembro. Cuando acepte, aparecerá aquí."
+    },
+    "received": {
+      "title": "No hay solicitudes pendientes",
+      "body": "Cuando alguien quiera conectar contigo, podrás aceptar o rechazar aquí."
+    },
+    "sent": {
+      "title": "No has enviado nada",
+      "body": "Las solicitudes que envías esperan aquí hasta que la otra persona responda."
+    }
+  },
+  "ConnectionsPage": {
+    "signIn": "Inicia sesión para ver tus conexiones",
+    "signInButton": "Iniciar sesión",
+    "signInBody": "Conecta con los cineastas, actores y técnicos que conoces aquí.",
+    "eyebrow": "Tu red",
+    "title": "Conexiones",
+    "sample": "Conexiones de ejemplo",
+    "intro": "Las personas con las que has conectado en todo el Colectivo. <a>Busca miembros</a> para conectar con más.",
+    "browse": "Explorar miembros"
+  },
+  "Row": {
+    "connected": "Conectados {{ago}}",
+    "asked": "Lo pidió {{ago}}",
+    "sent": "Enviada {{ago}}",
+    "acceptLabel": "Aceptar la solicitud de {{name}}",
+    "declineLabel": "Rechazar la solicitud de {{name}}",
+    "decline": "Rechazar",
+    "withdrawLabel": "Retirar tu solicitud a {{name}}",
+    "withdraw": "Retirar",
+    "removeLabel": "Quitar a {{name}} de tus conexiones"
+  }
+}

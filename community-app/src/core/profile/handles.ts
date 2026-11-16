@@ -4,6 +4,7 @@
  * Shared by the Settings page and the mock API (and the Phase 2 server).
  */
 import { HANDLE_PATTERN } from './schema';
+import { t } from '@/core/i18n';
 
 export const HANDLE_CHANGE_DAYS = 30;
 
@@ -38,10 +39,10 @@ export function isReservedHandle(handle: string): boolean {
 /** Problems with a new handle's format, or none. Uniqueness is checked against the store separately. */
 export function handleFormatError(handle: string): string | null {
   const h = handle.trim();
-  if (h.length < 3) return 'Handles need at least 3 characters.';
-  if (h.length > 30) return 'Keep your handle under 30 characters.';
-  if (!HANDLE_PATTERN.test(h)) return 'Use lowercase letters, numbers and single hyphens.';
-  if (isReservedHandle(h)) return 'That handle is reserved. Try another.';
+  if (h.length < 3) return t('core:Profile.handleShort');
+  if (h.length > 30) return t('core:Profile.handleLong');
+  if (!HANDLE_PATTERN.test(h)) return t('core:Profile.handlePattern');
+  if (isReservedHandle(h)) return t('core:Profile.handleReserved');
   return null;
 }
 

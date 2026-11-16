@@ -7,43 +7,44 @@ import { useViewer } from '@/core/auth/useViewer';
 import { timeAgo } from '@/core/format';
 import type { AppNotification } from '@/core/types';
 import { Avatar, Button, ButtonLink, Card, EmptyState, Icon, PageHeader, Skeleton } from '@/design-system';
+import { t as tr, Trans, useT } from '@/core/i18n';
 
-const reactionWord = { applause: 'Applause', insight: 'Insightful', heart: 'Love' } as const;
-
-/** One line saying what happened, in plain words. */
+/**
+ * One line saying what happened, in plain words, in the language on screen. The words for each kind are in
+ * locales/<lang>/notifications.json (Text.*); names, Space names and details fill the {{placeholders}}.
+ */
 export function notificationText(n: AppNotification): string {
+  const t = (key: string, opts?: Record<string, unknown>) => tr(`notifications:Text.${key}`, opts);
   // A guide's name carries its tag unless that guide's tag is switched off (Joey, 2026-11-14).
-  const who = n.actor ? `${n.actor.displayName}${n.actor.isAi && !n.actor.aiTagOff ? ' (AI)' : ''}` : 'Someone';
-  const onWhat = n.commentId ? 'a comment' : 'a post';
+  const who = n.actor ? (n.actor.isAi && !n.actor.aiTagOff ? t('aiName', { name: n.actor.displayName }) : n.actor.displayName) : t('someone');
+  const c = n.commentId ? 'Comment' : 'Post';
   switch (n.kind) {
-    case 'mention': return `${who} tagged you in ${onWhat}`;
-    case 'reply': return `${who} commented on your post`;
-    case 'reaction': return `${who} reacted to your post${n.reaction ? ` with ${reactionWord[n.reaction]}` : ''}`;
+    case 'mention': return t(`mention${c}`, { who });
+    case 'reply': return t('reply', { who });
+    case 'reaction': return n.reaction ? t('reactionWith', { who, reaction: t(`reactions.${n.reaction}`) }) : t('reaction', { who });
     case 'report_outcome': if (n.link?.startsWith('/projects/')) {
-      if (n.detail === 'project_hidden') return 'Moderators hid your project after a report. Only you and the moderators can see it.';
-      return n.outcome === 'hidden' ? 'Moderators hid the project you reported. Thank you.' : 'Moderators looked at the project you reported and left it up.';
+      if (n.detail === 'project_hidden') return t('reportOwnProjectHidden');
+      return n.outcome === 'hidden' ? t('reportHiddenProject') : t('reportKeptProject');
     }
-    return n.outcome === 'hidden'
-      ? `Moderators hid the ${n.commentId ? 'comment' : 'post'} you reported. Thank you.`
-      : `Moderators looked at the ${n.commentId ? 'comment' : 'post'} you reported and left it up.`;
-    case 'invite_accepted': return n.space ? `${who} joined ${n.space.name} through your invite link` : `${who} accepted your invite to ${n.detail ?? 'your Space'}`;
-    case 'message': return `${who} sent you a message`;
-    case 'application': return `${who} applied to your ${n.link?.startsWith('/jobs/') ? 'job' : 'casting call'}`;
-    case 'application_update': return `Your application was ${n.detail === 'shortlisted' ? 'shortlisted' : n.detail === 'hired' ? 'chosen: you’re hired' : 'not taken this time'}`;
-    case 'join_request': return `${who} asked to join your project`;
-    case 'join_answer': return n.detail === 'accepted' ? `${who} added you to their project team` : `${who} didn’t add you to their project this time`;
-    case 'film_feedback': return `${who} left feedback on your film`;
-    case 'film_review': return n.detail === 'listed' ? 'Your film is now showing in the Screening room' : 'Moderators didn’t list your film in the Screening room this time';
-    case 'film_award': return 'Your film won an award';
-    case 'everyone': return `${who} mentioned @everyone in ${onWhat}`;
-    case 'space_invite': return `${who} invited you to join ${n.detail ?? 'a Space'}`;
-    case 'space_request': return `${who} asked for a new Space${n.detail ? `: ${n.detail}` : ''}`;
-    case 'space_request_answer': return n.detail === 'approved' ? 'Your Space request was approved. Your new Space is ready.' : 'Your Space request wasn’t approved this time';
-    case 'connection_request': return `${who} wants to connect with you`;
-    case 'connection_accepted': return `${who} accepted your connection request`;
-    case 'usage_alert': return n.detail ? `${n.detail}. Check the cap in Admin, Live.` : 'Video calls are nearing this month’s cap. Check Admin, Live.';
-    case 'live_now': return `${who} is live${n.space ? ` in ${n.space.name}` : ''}`;
-    default: return 'Something new for you';
+    return n.outcome === 'hidden' ? t(`reportHidden${c}`) : t(`reportKept${c}`);
+    case 'invite_accepted': return n.space ? t('inviteJoined', { who, space: n.space.name }) : n.detail ? t('inviteAccepted', { who, space: n.detail }) : t('inviteAcceptedYourSpace', { who });
+    case 'message': return t('message', { who });
+    case 'application': return n.link?.startsWith('/jobs/') ? t('applicationJob', { who }) : t('applicationCasting', { who });
+    case 'application_update': return n.detail === 'shortlisted' ? t('applicationShortlisted') : n.detail === 'hired' ? t('applicationHired') : t('applicationNotTaken');
+    case 'join_request': return t('joinRequest', { who });
+    case 'join_answer': return n.detail === 'accepted' ? t('joinAccepted', { who }) : t('joinDeclined', { who });
+    case 'film_feedback': return t('filmFeedback', { who });
+    case 'film_review': return n.detail === 'listed' ? t('filmListed') : t('filmNotListed');
+    case 'film_award': return t('filmAward');
+    case 'everyone': return t(`everyone${c}`, { who });
+    case 'space_invite': return n.detail ? t('spaceInvite', { who, space: n.detail }) : t('spaceInviteASpace', { who });
+    case 'space_request': return n.detail ? t('spaceRequestNamed', { who, name: n.detail }) : t('spaceRequest', { who });
+    case 'space_request_answer': return n.detail === 'approved' ? t('spaceRequestApproved') : t('spaceRequestDeclined');
+    case 'connection_request': return t('connectionRequest', { who });
+    case 'connection_accepted': return t('connectionAccepted', { who });
+    case 'usage_alert': return n.detail ? t('usageAlertDetail', { detail: n.detail }) : t('usageAlert');
+    case 'live_now': return n.space ? t('liveIn', { who, space: n.space.name }) : t('live', { who });
+    default: return t('fallback');
   }
 }
 
@@ -56,6 +57,7 @@ function target(n: AppNotification): string | null {
 /** Your notifications: tags, comments, reactions, report outcomes and invite links used. */
 export function NotificationsPage() {
   const { viewer, account } = useViewer();
+  const { t } = useT('notifications');
   const version = useSession((s) => s.storeVersion);
   const queryClient = useQueryClient();
   const { data, isLoading } = useQuery({ queryKey: ['notifications', account.id, version], queryFn: () => getNotifications(viewer), enabled: Boolean(viewer.member) });
@@ -69,19 +71,20 @@ export function NotificationsPage() {
   };
 
   if (!viewer.member) {
-    return <EmptyState page title="Sign in to see notifications" action={<ButtonLink to="/sign-in">Sign in</ButtonLink>}>Tags, comments on your posts and other updates show up here.</EmptyState>;
+    return <EmptyState page title={t('NotificationsPage.signInTitle')} action={<ButtonLink to="/sign-in">{t('NotificationsPage.signIn')}</ButtonLink>}>{t('NotificationsPage.signInBody')}</EmptyState>;
   }
   if (isLoading || !data) return <Skeleton className="h-64" />;
   const unread = data.filter((n) => !n.read).length;
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader eyebrow="For you" title="Notifications" actions={unread > 0 ? <Button type="button" variant="secondary" onClick={() => markRead()}>Mark all as read</Button> : undefined}>
-        {unread ? `${unread} unread.` : 'You’re all caught up.'} Choose what you hear about in <Link to="/settings" className="text-tungsten hover:underline">Settings</Link>.
+      <PageHeader eyebrow={t('NotificationsPage.eyebrow')} title={t('NotificationsPage.title')} actions={unread > 0 ? <Button type="button" variant="secondary" onClick={() => markRead()}>{t('NotificationsPage.markAllRead')}</Button> : undefined}>
+        {unread ? t('NotificationsPage.unread', { count: unread }) : t('NotificationsPage.caughtUp')}{' '}
+        <Trans t={t} i18nKey="NotificationsPage.chooseInSettings" components={{ a: <Link to="/settings" className="text-tungsten hover:underline" /> }} />
       </PageHeader>
-      <h2 className="sr-only">All notifications</h2>
+      <h2 className="sr-only">{t('NotificationsPage.all')}</h2>
       {data.length === 0 ? (
-        <EmptyState title="Nothing yet">When someone tags you, comments on your post or reacts to it, you’ll see it here.</EmptyState>
+        <EmptyState title={t('NotificationsPage.emptyTitle')}>{t('NotificationsPage.emptyBody')}</EmptyState>
       ) : (
         <Card className="p-0">
           <ul className="divide-y divide-line">
@@ -92,7 +95,7 @@ export function NotificationsPage() {
                 <>
                   {n.actor ? <Avatar member={n.actor} size="sm" /> : <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-[22%] bg-surface-2 text-tungsten"><Icon name="admin" className="size-4" /></span>}
                   <span className="min-w-0 flex-1">
-                    <span className={clsx('block text-sm', !n.read && 'font-semibold')}>{!n.read && <span className="sr-only">Unread: </span>}{text}</span>
+                    <span className={clsx('block text-sm', !n.read && 'font-semibold')}>{!n.read && <span className="sr-only">{t('NotificationsPage.unreadPrefix')} </span>}{text}</span>
                     {n.post && <span className="mt-0.5 block truncate text-xs text-muted">“{n.post.excerpt}”{n.post.spaceName ? ` · ${n.post.spaceName}` : ''}</span>}
                     <time dateTime={n.createdAt} className="mt-0.5 block text-xs text-muted">{timeAgo(n.createdAt)}</time>
                   </span>
@@ -103,7 +106,7 @@ export function NotificationsPage() {
                 <li key={n.id}>
                   {href
                     ? <Link to={href} onClick={() => { if (!n.read) void markRead([n.id]); }} className="flex items-start gap-3 px-4 py-3 transition hover:bg-surface-2 focus-visible:bg-surface-2">{body}</Link>
-                    : <div className="flex items-start gap-3 px-4 py-3">{body}{!n.read && <button type="button" onClick={() => markRead([n.id])} className="label-caps shrink-0 text-xs text-tungsten hover:underline">Mark read</button>}</div>}
+                    : <div className="flex items-start gap-3 px-4 py-3">{body}{!n.read && <button type="button" onClick={() => markRead([n.id])} className="label-caps shrink-0 text-xs text-tungsten hover:underline">{t('NotificationsPage.markRead')}</button>}</div>}
                 </li>
               );
             })}

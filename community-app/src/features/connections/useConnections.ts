@@ -7,6 +7,7 @@ import {
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import type { WriteResult } from '@/core/profile/schema';
+import { t } from '@/core/i18n';
 
 /** The query keys this module reads; all refreshed together after a change, without a page-wide reload. */
 export const CONNECTION_KEYS = [['connection-states'], ['connections'], ['connections-pending'], ['notifications'], ['notifications-count']] as const;
@@ -36,10 +37,10 @@ export function useConnectionAction() {
           : removeConnection(viewer, a.memberId)
     ),
     onSuccess: async (r) => {
-      setError(r.ok ? null : r.errors[0] ?? 'That didn’t work. Try again.');
+      setError(r.ok ? null : r.errors[0] ?? t('connections:failed'));
       await Promise.all(CONNECTION_KEYS.map((queryKey) => qc.invalidateQueries({ queryKey })));
     },
-    onError: () => setError('That didn’t work. Try again.'),
+    onError: () => setError(t('connections:failed')),
   });
   return { run: mutation.mutate, pending: mutation.isPending, error };
 }

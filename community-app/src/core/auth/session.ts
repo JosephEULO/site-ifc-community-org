@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage, type StateStorage } from 'zustand/middleware';
 import { demoAccounts, type DemoAccount } from './demoAccounts';
+import { t } from '@/core/i18n';
 
 /** localStorage can be missing or blocked (private windows, previews); never let that break the app. */
 const safeStorage: StateStorage = {
@@ -59,7 +60,7 @@ export const useSession = create<SessionState>()(
 );
 
 export function joinedAccount(memberId: string): DemoAccount {
-  return { id: JOINED_ACCOUNT_ID, label: 'You (new member)', description: 'The profile you created in the join flow.', memberId };
+  return { id: JOINED_ACCOUNT_ID, label: t('core:DemoAccounts.joined.label'), description: t('core:DemoAccounts.joined.description'), memberId };
 }
 
 export function currentAccount(accountId: string, joinedMemberId: string | null = null): DemoAccount {

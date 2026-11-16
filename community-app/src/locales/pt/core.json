@@ -1,0 +1,633 @@
+{
+  "Tiers": {
+    "free": "Grátis para sempre",
+    "perMonth": "{{amount}}/mês",
+    "community": {
+      "name": "Membro da comunidade",
+      "unlocks": {
+        "profile": "Perfil",
+        "lounge": "Lounge",
+        "openGroups": "Grupos abertos",
+        "events": "Eventos",
+        "directory": "Diretório de membros"
+      }
+    },
+    "storyteller": {
+      "name": "Emerging Storyteller",
+      "unlocks": {
+        "resources": "Recursos para membros",
+        "workshopDiscounts": "Descontos em oficinas",
+        "challenges": "Desafios mensais"
+      }
+    },
+    "talent": {
+      "name": "Talent",
+      "unlocks": {
+        "listing": "Um perfil em Elenco e equipe",
+        "castingApply": "Candidatar-se a testes de elenco"
+      }
+    },
+    "filmmaker": {
+      "name": "Filmmaker",
+      "unlocks": {
+        "castingPost": "Publicar testes de elenco e projetos",
+        "search": "Buscar em Elenco e equipe",
+        "roughCuts": "Envios para o Rough Cuts"
+      }
+    },
+    "studio": {
+      "name": "Studio",
+      "unlocks": {
+        "teamSeats": "Vagas para sua equipe",
+        "featured": "Anúncios em destaque"
+      }
+    }
+  },
+  "Billing": {
+    "trial_one": "Teste grátis de {{count}} dia",
+    "trial_other": "Teste grátis de {{count}} dias",
+    "noTrial": "Sem teste",
+    "percentOff": "{{n}}% de desconto",
+    "amountOff": "{{amount}} de desconto",
+    "standing": {
+      "hand": "Definido pelo Super Admin.",
+      "handUntil": "Definido pelo Super Admin até {{date}}.",
+      "cancelled": "Cancelada. Você mantém {{tier}} até {{date}} e depois passa para o nível gratuito.",
+      "trialing": "Teste grátis até {{date}}. Depois, {{tier}} é cobrado todo mês.",
+      "pastDue": "Seu último pagamento não foi aprovado. Você mantém {{tier}} até {{date}}; atualize seu cartão em Gerenciar cobrança.",
+      "renews": "Renova em {{date}}.",
+      "paidMonthly": "Pago mensalmente.",
+      "free": "Grátis para sempre. Faça upgrade quando quiser."
+    },
+    "previewStripe": "Prévia: nada é cobrado. No site real, isto abre a Stripe."
+  },
+  "Challenges": {
+    "title": "Dê ao desafio um título de 3 a 90 caracteres.",
+    "summary": "Escreva um resumo curto de 10 a 300 caracteres.",
+    "brief": "O briefing pode ter até 6.000 caracteres.",
+    "rules": "As regras podem ter até 4.000 caracteres.",
+    "prize": "O prêmio pode ter até 500 caracteres.",
+    "dates": "Defina o início, o fim do período de produção e o prazo.",
+    "order": "Primeiro vem o início, depois o período de produção e depois o prazo.",
+    "screening": "A exibição vem depois do prazo.",
+    "entryTitle": "Dê à sua inscrição um título de 2 a 120 caracteres.",
+    "logline": "A logline pode ter até 300 caracteres.",
+    "credits": "Os créditos podem ter até 500 caracteres.",
+    "script": "Envie seu roteiro em PDF.",
+    "scriptSize": "Envie seu roteiro em um PDF de até 10 MB.",
+    "filmLink": "Adicione um link para o seu filme que comece com https://",
+    "rights": "Confirme que a obra é sua e que você pode inscrevê-la."
+  },
+  "Fiscal": {
+    "title": "Dê ao projeto um título de 3 a 120 caracteres.",
+    "logline": "Escreva uma logline de 10 a 300 caracteres.",
+    "description": "A descrição pode ter até 4.000 caracteres.",
+    "budget": "Informe o orçamento em dólares inteiros, até US$ 10.000.000.",
+    "timeline": "O cronograma pode ter até 500 caracteres.",
+    "confirm": "Confirme as três declarações, por favor.",
+    "goal": "Informe a meta em dólares inteiros, até US$ 10.000.000."
+  },
+  "Account": {
+    "passwordLength": "Use pelo menos {{n}} caracteres.",
+    "passwordMix": "Use letras e números.",
+    "emailInvalid": "Digite um e-mail válido.",
+    "emailLong": "Esse e-mail é longo demais.",
+    "firstName": "Adicione seu nome.",
+    "firstNameLong": "Seu nome pode ter até 40 caracteres.",
+    "lastNameLong": "Seu sobrenome pode ter até 40 caracteres.",
+    "oauthSoon": "Em breve você poderá entrar com {{provider}}. Por enquanto, use seu e-mail.",
+    "enterPassword": "Digite sua senha."
+  },
+  "DemoAccounts": {
+    "visitor": {
+      "label": "Visitante",
+      "description": "Sem login. Só prévias públicas."
+    },
+    "member": {
+      "label": "Membro do Collective",
+      "description": "{{name}}, membro gratuito."
+    },
+    "applicant": {
+      "label": "Candidatura ao Lab",
+      "description": "{{name}}, candidatura enviada ao Indie Film Lab."
+    },
+    "lab": {
+      "label": "Membro do Lab",
+      "description": "{{name}}, acesso ao Indie Film Lab aprovado."
+    },
+    "moderator": {
+      "label": "Moderação",
+      "description": "{{name}}, moderação da comunidade."
+    },
+    "admin": {
+      "label": "Super Admin",
+      "description": "{{name}}, autoridade total de aprovação."
+    },
+    "joined": {
+      "label": "Você (novo membro)",
+      "description": "O perfil que você criou ao entrar."
+    }
+  },
+  "Operations": {
+    "draftHelpText": "Sobre o Indie Film Collective\nO Indie Film Collective é uma comunidade para cineastas independentes: atores, roteiristas, equipe técnica e todo mundo que faz cinema. A assinatura começa grátis.\n\nAssinatura e níveis\nA assinatura da comunidade é grátis para sempre. Quatro níveis pagos (Emerging Storyteller, Talent, Filmmaker e Studio) liberam mais partes do site, como Projetos e Elenco e equipe. Escolha ou mude seu nível em Configurações, Assinatura.\n\nCobrança\nPara mudar de nível, atualizar seu cartão, ver recibos ou cancelar, abra Configurações, Assinatura e depois Gerenciar cobrança. Os pagamentos são processados pela Stripe; os dados do seu cartão nunca chegam ao site da comunidade. Se você cancelar, mantém seu nível até o fim do período pago. Se um pagamento falhar, você mantém seu nível por um curto período de carência enquanto atualiza seu cartão.\n\nIndie Film Lab\nO Indie Film Lab é um Espaço privado para cineastas que se candidatam e são aceitos. Candidate-se pela página do Lab. Cada candidatura é lida e decidida pelo fundador da comunidade; não há aprovação automática, e o suporte não consegue acelerar nem antecipar uma decisão. Você vai receber um e-mail quando houver novidades e pode ver o status da sua candidatura na página do Lab.\n\nSeu perfil e suas configurações\nEdite seu perfil pela sua página de perfil. Em Configurações, escolha quem pode ver seu perfil, marcar você e enviar mensagens. Você pode baixar seus dados ou excluir sua conta em Configurações, Conta.\n\nEspaços\nEspaços são grupos para um ofício, um lugar ou um projeto. Entre nos Espaços abertos pela página Espaços. Espaços privados precisam de um link de convite de um moderador.\n\nRelatar um problema\nPara denunciar uma publicação ou um comentário, use o menu dela e escolha Denunciar. Para relatar um erro no site, use Relatar um erro na página de Ajuda, ou conte ao assistente de suporte o que aconteceu.",
+    "demoHelper": "Prévia: uma demonstração roteirizada do assistente de IA que cita o texto de ajuda. No site real, o Claude escreve as respostas.",
+    "acceptInviteDemo": "Esta prévia usa contas de demonstração, então os links de convite não fazem login de ninguém. No site real, este link faz o login do novo membro e pede que ele escolha uma senha."
+  },
+  "Moderation": {
+    "applyAnyway": "{{reason}}. Você ainda pode se candidatar sem ele.",
+    "reasons": {
+      "spam": "Spam ou golpe",
+      "harassment": "Assédio ou bullying",
+      "hate": "Ódio ou discriminação",
+      "sexual": "Conteúdo sexual",
+      "violence": "Violência ou ameaças",
+      "privacy": "Informações privadas",
+      "copyright": "Obra de outra pessoa sem permissão",
+      "other": "Outra coisa"
+    },
+    "pickReason": "Escolha um motivo.",
+    "noteLong": "A nota pode ter até {{max}} caracteres.",
+    "sayWhat": "Diga o que está errado, para que um moderador saiba o que procurar.",
+    "inviteDays": "Os links podem durar de 1 a {{max}} dias.",
+    "inviteUses": "Os links podem ser usados de 1 a {{max}} vezes.",
+    "invite": {
+      "expired": "Este link de convite expirou. Peça um novo a quem enviou.",
+      "usedUp": "Este link de convite já foi usado o número máximo de vezes. Peça um novo a quem enviou.",
+      "revoked": "Este link de convite foi desativado. Peça um novo a quem enviou.",
+      "invalid": "Este link de convite não é válido. Confira se você copiou o link inteiro."
+    }
+  },
+  "Api": {
+    "demoAuth": "Esta prévia usa contas de demonstração: troque de conta no canto superior direito. O login de verdade chega com o site no ar."
+  },
+  "Labels": {
+    "eventStatus": {
+      "scheduled": "Mantido",
+      "postponed": "Adiado",
+      "cancelled": "Cancelado"
+    },
+    "audience": {
+      "members": "Todos os membros",
+      "filmmakers": "Nível Filmmaker em diante",
+      "team": "Só eu e os moderadores"
+    },
+    "sentiment": {
+      "positive": "Funciona",
+      "concern": "Preocupa",
+      "mixed": "Misto"
+    },
+    "insight": {
+      "story": "História e narrativa",
+      "structure": "Estrutura",
+      "dialogue": "Diálogos",
+      "pacing": "Ritmo",
+      "editing": "Montagem",
+      "performances": "Atuações",
+      "direction": "Direção",
+      "cinematography": "Fotografia",
+      "sound": "Som e música",
+      "design": "Direção de arte e valor de produção",
+      "originality": "Originalidade e criatividade",
+      "engagement": "Envolvimento do público",
+      "technical": "Problemas técnicos"
+    },
+    "stage": {
+      "assembly": "Primeira montagem",
+      "roughCut": "Primeiro corte",
+      "fineCut": "Corte fino",
+      "pictureLock": "Imagem travada",
+      "soundMix": "Mixagem de som",
+      "final": "Versão final"
+    },
+    "format": {
+      "short": "Curta-metragem",
+      "feature": "Longa-metragem",
+      "seriesEpisode": "Episódio de série",
+      "pilot": "Piloto",
+      "documentary": "Documentário",
+      "musicVideo": "Videoclipe",
+      "webSeries": "Websérie",
+      "other": "Outro"
+    },
+    "company": {
+      "distributor": "Distribuidora",
+      "festival": "Festival",
+      "sales_agent": "Agente de vendas",
+      "aggregator": "Agregador",
+      "other": "Empresa"
+    },
+    "companyPlural": {
+      "distributor": "Distribuidoras",
+      "festival": "Festivais",
+      "sales_agent": "Agentes de vendas",
+      "aggregator": "Agregadores"
+    },
+    "paid": {
+      "yes": "Pagou em dia",
+      "late": "Pagou atrasado",
+      "never": "Nunca pagou",
+      "notApplicable": "Nenhum valor devido"
+    }
+  },
+  "Richtext": {
+    "cantPlay": "Esse link não pode ser reproduzido. Use {{sites}}.",
+    "cantCheck": "Não foi possível verificar esse link agora. Tente de novo.",
+    "embedSites": "YouTube, Vimeo, SoundCloud, Spotify, Bandcamp ou um link direto para um arquivo MP4, WebM, MP3, WAV, M4A ou OGG"
+  },
+  "Upload": {
+    "audioRefused": "{{name}} não pode ser enviado: áudio é compartilhado por link. Cole um link do SoundCloud, Spotify ou Bandcamp, ou um link para o arquivo de áudio, em uma linha separada na sua publicação.",
+    "videoRefused": "{{name}} não pode ser enviado: vídeo é compartilhado por link. Cole um link do YouTube ou Vimeo, ou um link para o arquivo de vídeo, em uma linha separada na sua publicação.",
+    "typeWithVideo": "{{name}}: use uma imagem JPG, PNG, WebP, GIF ou AVIF, um vídeo MP4, MOV ou WebM, ou um arquivo de legendas .vtt.",
+    "type": "{{name}}: use uma imagem JPG, PNG, WebP, GIF ou AVIF.",
+    "captionsAdmin": "{{name}}: arquivos de legenda acompanham vídeos enviados, que só o super-admin da comunidade pode adicionar.",
+    "imageSize": "{{name}} tem mais de 10 MB. Tente exportar uma imagem menor.",
+    "videoSize": "{{name}} passa do limite de 500 MB da demonstração. Tente um clipe mais curto ou uma exportação mais leve.",
+    "unsupported": "Tipo de arquivo não compatível.",
+    "dropped": "A conexão caiu durante o envio (simulado).",
+    "cancelled": "Envio cancelado.",
+    "imagesOnly": "Aqui só é possível enviar imagens. Compartilhe vídeo e áudio por link.",
+    "imageType": "Use uma imagem JPG, PNG, WebP, GIF ou AVIF.",
+    "signIn": "Entre para enviar arquivos.",
+    "unfinished": "O envio não terminou. Confira sua conexão e tente de novo.",
+    "refused": "Você não pode enviar isso aqui.",
+    "processing": "Não foi possível processar a imagem. Tente de novo.",
+    "captionsLanguage": "Escolha o idioma das legendas (por exemplo, en ou es).",
+    "captionsSize": "Arquivos de legenda podem ter até 1 MB.",
+    "captionsFormat": "As legendas precisam ser um arquivo WebVTT (.vtt).",
+    "videoTitle": "Dê um título ao vídeo.",
+    "addressExpired": "Esse endereço de envio expirou. Tente de novo.",
+    "videoMissing": "Esse vídeo não foi encontrado.",
+    "streamNoAnswer": "O Cloudflare Stream não respondeu. Tente de novo.",
+    "addressRefused": "Esse endereço de envio não pode ser usado.",
+    "videoUnfinished": "O vídeo não terminou de ser enviado. Tente de novo."
+  },
+  "Links": {
+    "website": "Site",
+    "portfolio": "Portfólio",
+    "x": "X (Twitter)",
+    "link": "Link",
+    "tooMany": "Adicione até {{max}} links.",
+    "chooseKind": "Escolha o que é cada link.",
+    "tooLong": "O link de {{label}} pode ter até {{max}} caracteres.",
+    "https": "Use um endereço completo começando com https:// para {{label}}.",
+    "wrongSite": "O link de {{label}} precisa estar em {{host}}.",
+    "tmdbNotice": "Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB."
+  },
+  "Profile": {
+    "videoLink": "Use um link do YouTube ou Vimeo.",
+    "name": "Adicione seu nome (pelo menos 2 caracteres).",
+    "nameLong": "Seu nome pode ter até 60 caracteres.",
+    "handleShort": "O nome de usuário precisa de pelo menos 3 caracteres.",
+    "handleLong": "Seu nome de usuário pode ter até 30 caracteres.",
+    "handlePattern": "Use letras minúsculas, números e hifens simples.",
+    "location": "Adicione uma cidade ou região.",
+    "bioLong": "Sua bio pode ter até 2.000 caracteres.",
+    "sectionMax": "{{section}} comporta no máximo {{max}} itens.",
+    "required": "{{section}}, item {{n}}: {{field}} é obrigatório.",
+    "itemProblem": "{{section}}, item {{n}}: {{problem}}",
+    "handleReserved": "Esse nome de usuário é reservado. Tente outro."
+  },
+  "ProfileSections": {
+    "unreadable": "Não foi possível ler o layout. Tente de novo.",
+    "once": "Cada seção precisa aparecer uma vez. Recarregue a página e tente de novo.",
+    "roles": "Funções",
+    "about": "Sobre",
+    "links": "Links",
+    "portfolio": "Portfólio",
+    "posts": "Publicações recentes"
+  },
+  "Skills": {
+    "groups": {
+      "directing": "Direção",
+      "producing": "Produção",
+      "writing": "Roteiro",
+      "camera": "Câmera",
+      "lighting-grip": "Iluminação e maquinaria",
+      "sound": "Som",
+      "post": "Montagem e pós-produção",
+      "art": "Arte, figurino e maquiagem",
+      "performance": "Atuação",
+      "music": "Música",
+      "general": "Outras"
+    },
+    "items": {
+      "directingActors": "Direção de atores",
+      "shotListing": "Decupagem",
+      "storyboarding": "Storyboard",
+      "blocking": "Marcação de cena",
+      "rehearsal": "Ensaios",
+      "documentaryInterviewing": "Entrevistas para documentário",
+      "budgeting": "Orçamento",
+      "scheduling": "Plano de filmagem",
+      "locationScouting": "Busca de locações",
+      "permits": "Autorizações",
+      "fundraising": "Captação de recursos",
+      "crowdfunding": "Financiamento coletivo",
+      "festivalStrategy": "Estratégia de festivais",
+      "distribution": "Distribuição",
+      "screenwriting": "Roteiro",
+      "scriptDevelopment": "Desenvolvimento de roteiro",
+      "scriptEditing": "Revisão de roteiro",
+      "treatments": "Argumentos",
+      "pitchDecks": "Apresentações de pitch",
+      "storyEditing": "Edição de história",
+      "cinematography": "Direção de fotografia",
+      "cameraOperating": "Operação de câmera",
+      "steadicam": "Steadicam",
+      "gimbal": "Gimbal",
+      "handheld": "Câmera na mão",
+      "focusPulling": "Foquista",
+      "dronePilotLicensed": "Piloto de drone (habilitado)",
+      "underwaterFilming": "Filmagem subaquática",
+      "liveMulticam": "Multicâmera ao vivo",
+      "lightingDesign": "Desenho de luz",
+      "lowBudgetLighting": "Iluminação de baixo orçamento",
+      "rigging": "Rigging",
+      "dollyGrip": "Operação de dolly",
+      "dmxLightingControl": "Controle de luz DMX",
+      "generatorOperation": "Operação de gerador",
+      "productionSound": "Som direto",
+      "boomOperating": "Microfonista (boom)",
+      "wirelessMics": "Microfones sem fio",
+      "soundDesign": "Desenho de som",
+      "dialogueEditing": "Edição de diálogos",
+      "foley": "Foley",
+      "mixing": "Mixagem",
+      "adr": "ADR (dublagem)",
+      "editing": "Montagem",
+      "colorGrading": "Correção de cor",
+      "visualEffects": "Efeitos visuais",
+      "motionGraphics": "Motion graphics",
+      "compositing": "Composição",
+      "subtitling": "Legendagem",
+      "davinciResolve": "DaVinci Resolve",
+      "premierePro": "Premiere Pro",
+      "finalCutPro": "Final Cut Pro",
+      "avidMediaComposer": "Avid Media Composer",
+      "afterEffects": "After Effects",
+      "productionDesign": "Direção de arte",
+      "setDressing": "Cenografia",
+      "props": "Objetos de cena",
+      "costumeDesign": "Figurino",
+      "sewing": "Costura",
+      "makeup": "Maquiagem",
+      "sfxMakeup": "Maquiagem de efeitos especiais",
+      "hairStyling": "Cabelo",
+      "improv": "Improvisação",
+      "stageCombat": "Combate cênico",
+      "stunts": "Dublês e acrobacias",
+      "dance": "Dança",
+      "singing": "Canto",
+      "accentsAndDialects": "Sotaques e dialetos",
+      "voiceActing": "Dublagem e locução",
+      "selfTaping": "Self-tape",
+      "teleprompter": "Teleprompter",
+      "filmScoring": "Trilha sonora para cinema",
+      "composing": "Composição musical",
+      "musicSupervision": "Supervisão musical",
+      "songwriting": "Composição de canções",
+      "musicProduction": "Produção musical",
+      "photography": "Fotografia",
+      "socialMediaVideo": "Vídeo para redes sociais",
+      "teachingAndWorkshops": "Ensino e oficinas",
+      "liveStreaming": "Transmissões ao vivo",
+      "animation": "Animação",
+      "aiAssistedFilmmaking": "Cinema assistido por IA",
+      "translation": "Tradução"
+    },
+    "tooMany": "Até {{max}} habilidades.",
+    "empty": "Uma habilidade não pode ficar vazia.",
+    "tooLong": "Cada habilidade pode ter até {{max}} caracteres."
+  },
+  "Collab": {
+    "roles": {
+      "none": "Adicione pelo menos um papel.",
+      "tooMany": "Liste até {{max}} papéis em um teste de elenco.",
+      "fresh": "O papel {{n}} precisa recomeçar: remova e adicione de novo.",
+      "name": "Papel {{n}}: dê um nome de 2 a {{max}} caracteres.",
+      "kind": "Papel {{n}}: escolha o tipo de papel.",
+      "age": "Papel {{n}}: encurte a faixa etária.",
+      "gender": "Papel {{n}}: encurte a linha de gênero.",
+      "notes": "Papel {{n}}: as notas do papel podem ter até {{max}} caracteres."
+    },
+    "title": "Dê um título de 3 a 100 caracteres.",
+    "roleName": "Dê um nome ao papel (de 2 a 80 caracteres).",
+    "describe": "Descreva em 10 caracteres ou mais.",
+    "descriptionLong": "A descrição está longa demais.",
+    "pay": "Diga quanto um papel pago paga.",
+    "location": "O local pode ter até 100 caracteres.",
+    "union": "Escolha a situação sindical.",
+    "production": "Escolha o tipo de produção.",
+    "audition": "Escolha como funcionam os testes.",
+    "auditionNotes": "As notas do teste podem ter até {{max}} caracteres.",
+    "jobKind": "Escolha trabalho pago ou chamada de equipe.",
+    "rate": "Toda vaga do mural diz quanto paga.",
+    "unpaid": "O mural de vagas é para trabalho pago. Publique papéis não pagos como um projeto.",
+    "positions": "Contrate de 1 a 50 pessoas por anúncio.",
+    "experience": "Escolha o nível de experiência.",
+    "payType": "Escolha a forma de pagamento.",
+    "applyNote": "Escreva algumas palavras sobre por que você é a pessoa certa (10 caracteres ou mais).",
+    "applyNoteLong": "Sua nota pode ter até 1.500 caracteres.",
+    "reel": "Adicione um link do YouTube ou Vimeo para o seu reel, ou deixe em branco.",
+    "link": "Adicione um link que comece com https://, ou deixe em branco.",
+    "filmTitle": "Dê um título ao filme (de 2 a 100 caracteres).",
+    "logline": "Escreva uma logline de 10 a 300 caracteres.",
+    "filmLink": "Adicione um link do YouTube ou Vimeo. Os filmes são exibidos a partir desses sites, nunca enviados aqui.",
+    "runtime": "A duração vai de 1 a 300 minutos.",
+    "rights": "Confirme que você tem os direitos para compartilhar este filme.",
+    "people": "Confirme que todas as pessoas em cena concordaram em aparecer para os membros.",
+    "screeningAudience": "Os filmes da sala de exibição são mostrados a todos os membros.",
+    "credits": "Os créditos podem ter até 1.500 caracteres.",
+    "feedbackWanted": "O que você quer de feedback pode ter até 500 caracteres.",
+    "fieldMax": {
+      "genre": "O gênero pode ter até 40 caracteres.",
+      "format": "O formato pode ter até 40 caracteres.",
+      "stage": "A etapa pode ter até 40 caracteres.",
+      "director": "A direção pode ter até 100 caracteres.",
+      "statement": "A declaração de quem fez o filme pode ter até 1.500 caracteres."
+    },
+    "versionLabel": "Dê um nome à versão com até 30 caracteres, como V1.",
+    "closeAfterOpen": "O feedback precisa fechar depois de abrir.",
+    "insight": {
+      "none": "Escolha pelo menos uma categoria de feedback.",
+      "tooMany": "Escolha até 20 categorias de feedback.",
+      "customName": "Uma categoria personalizada precisa de um nome.",
+      "customLength": "Dê a cada categoria personalizada um nome de 2 a 40 caracteres.",
+      "unknown": "Essa categoria de feedback não é uma das opções.",
+      "once": "Cada categoria só pode ser escolhida uma vez.",
+      "questions": "Faça até 10 perguntas.",
+      "questionLength": "Cada pergunta tem de 5 a 300 caracteres.",
+      "questionCategory": "Uma pergunta pertence a uma das categorias escolhidas ou ao filme inteiro."
+    }
+  },
+  "Community": {
+    "headline": "O título pode ter até 120 caracteres.",
+    "availableFrom": "Escolha a data a partir da qual você está disponível.",
+    "reel": "Links de reel começam com https://.",
+    "ageOrder": "A menor idade de interpretação vem primeiro.",
+    "ageRange": "As idades de interpretação vão de 1 a 99.",
+    "skillsGear": "Até 20 habilidades e 20 equipamentos.",
+    "dayRate": "A diária pode ter até 60 caracteres.",
+    "pollChoices": "Uma enquete precisa de 2 a 10 opções.",
+    "pollChoiceLength": "Cada opção precisa de 1 a 80 caracteres.",
+    "pollCloses": "Uma enquete pode fechar entre 5 minutos e 90 dias a partir de agora.",
+    "resourceTitle": "Os títulos precisam de 3 a 120 caracteres.",
+    "resourceDescription": "As descrições podem ter até 1.000 caracteres.",
+    "resourceCategory": "Escolha uma categoria.",
+    "discussionTitle": "Uma discussão precisa de um título (de 3 a 140 caracteres).",
+    "discussionBody": "Escreva algo para começar a discussão."
+  },
+  "Spaces": {
+    "name": "Nomes de Espaços precisam de 3 a 60 caracteres.",
+    "tagline": "Os slogans precisam de 5 a 120 caracteres.",
+    "description": "Conte para que serve o Espaço em 10 caracteres ou mais.",
+    "visibility": "Escolha quem pode entrar.",
+    "topics": "Um Espaço pode ter até 5 temas.",
+    "reason": "O motivo pode ter até 1.000 caracteres."
+  },
+  "CardLayout": {
+    "page": "Essa página não pode ser organizada.",
+    "column": "Esse layout tem uma coluna desconhecida.",
+    "save": "Esse layout não pode ser salvo."
+  },
+  "Projects": {
+    "title": "Títulos de projeto precisam de 3 a 100 caracteres.",
+    "summary": "Descreva o projeto em 10 a 300 caracteres.",
+    "stage": "Escolha uma etapa.",
+    "format": "Escolha um formato.",
+    "genre": "O gênero pode ter até 40 caracteres.",
+    "location": "O local pode ter até 80 caracteres.",
+    "lookingFor": "Liste até 8 funções que você está procurando."
+  },
+  "Outreach": {
+    "subject": "Dê um assunto à newsletter.",
+    "subjectLong": "O assunto deve ter uma linha só, com até 150 caracteres.",
+    "body": "Escreva a newsletter antes de salvar.",
+    "bodyLong": "A newsletter pode ter até 20.000 caracteres."
+  },
+  "Perks": {
+    "title": "Dê ao benefício um título de 3 a 120 caracteres.",
+    "partner": "Diga o nome da empresa ou parceiro (de 2 a 120 caracteres).",
+    "description": "A descrição pode ter até 2.000 caracteres.",
+    "codeOrLink": "Adicione um código, um link ou os dois.",
+    "code": "O código pode ter até 60 caracteres.",
+    "link": "Digite o link como um endereço completo começando com https://",
+    "location": "O local pode ter até 120 caracteres.",
+    "expires": "Escolha o último dia em que pode ser usado."
+  },
+  "ReportCard": {
+    "rating": "Dê uma nota de 1 a 5 estrelas.",
+    "review": "Escreva uma avaliação de 20 a 2.000 caracteres.",
+    "year": "Digite o ano com quatro dígitos.",
+    "name": "Dê à empresa um nome de 2 a 120 caracteres.",
+    "website": "Digite o site como um endereço completo começando com https://"
+  },
+  "ApiKeys": {
+    "prices": "Os preços são em dólares americanos por milhão de tokens, de 0 a 1.000."
+  },
+  "Guide": {
+    "name": "Dê ao guia um nome de 2 a 40 caracteres.",
+    "instructions": "As instruções podem ter até 2.000 caracteres.",
+    "personality": "A personalidade pode ter até 500 caracteres.",
+    "bio": "A bio pode ter até 300 caracteres.",
+    "customTone": "Um tom personalizado precisa de uma personalidade.",
+    "alwaysAi": "Um guia é sempre uma IA. As instruções, a personalidade e a bio não podem dizer que ele é uma pessoa.",
+    "provider": "Escolha um provedor para esse modelo.",
+    "claudeModel": "O nome de um modelo Claude começa com claude-.",
+    "openaiModel": "O nome de um modelo OpenAI começa com gpt- (ou com o e um dígito).",
+    "geminiModel": "O nome de um modelo Gemini começa com gemini-.",
+    "range": "{{what}}: precisa ser um número inteiro de {{lo}} a {{hi}}.",
+    "what": {
+      "nudgeAfterHours": "Horas antes de um lembrete",
+      "quietAfterHours": "Horas antes de responder a uma publicação sem resposta",
+      "introductionsPerWeek": "Apresentações por semana",
+      "startersPerWeek": "Puxadores de conversa por semana",
+      "checkinAfterDays": "Dias de ausência antes de uma mensagem de acompanhamento",
+      "dailyPostCap": "Publicações por dia",
+      "dailyMessageCap": "Mensagens por dia",
+      "dailyEmailCap": "E-mails por dia",
+      "memberMessageWeekCap": "Mensagens por semana por membro",
+      "memberEmailWeekCap": "E-mails por semana por membro",
+      "memberEmailMonthCap": "E-mails por mês por membro",
+      "chatDailyLimit": "Mensagens para guias por dia por membro",
+      "chatRetentionDays": "Dias para guardar as conversas"
+    },
+    "spendLimit": "O limite de gasto mensal precisa ficar entre US$ 0 e US$ 10.000.",
+    "logAction": {
+      "post": "Publicou",
+      "comment": "Comentou",
+      "message": "Enviou uma mensagem",
+      "email": "Colocou um e-mail na fila",
+      "support_reply": "Resposta do suporte",
+      "skipped": "Pulado",
+      "refused": "Palavras recusadas",
+      "failed": "Falhou",
+      "note_requested": "Nota solicitada",
+      "chat": "Resposta no chat"
+    },
+    "trigger": {
+      "welcome": "Boas-vindas",
+      "introduction": "Apresentação",
+      "starter": "Puxador de conversa",
+      "nudge": "Pergunta sem resposta",
+      "milestone": "Marco",
+      "reply": "Resposta",
+      "welcome_email": "E-mail de boas-vindas",
+      "checkin_email": "E-mail de acompanhamento",
+      "note_email": "Nota sua",
+      "support_chat": "Chat de suporte",
+      "quiet": "Publicação sem resposta",
+      "space_welcome": "Novo membro do Espaço",
+      "chat": "Chat"
+    },
+    "chat": {
+      "off": "Este guia não está aceitando conversas agora.",
+      "limit": "Você chegou ao limite de hoje de mensagens para guias. Tente de novo amanhã.",
+      "spend_limit": "Os guias chegaram ao limite deste mês, então não podem responder agora."
+    },
+    "chatPerson": "Você ainda pode falar com uma pessoa pela Ajuda."
+  },
+  "Settings": {
+    "cantSave": "Essas configurações não podem ser salvas."
+  },
+  "Live": {
+    "meetingTime": "Escolha um horário de agora até daqui a um ano.",
+    "sessionTitle": "Dê à sessão um título de 3 a 120 caracteres.",
+    "meetingTitle": "Dê à reunião um título de 3 a 120 caracteres.",
+    "description": "A descrição pode ter até 1.000 caracteres.",
+    "callsOff": "As chamadas ainda não estão ativadas."
+  },
+  "Posts": {
+    "empty": "Escreva algo ou anexe um clipe ou uma imagem.",
+    "tooLong": "As publicações podem ter até {{max}} caracteres.",
+    "oneImage": "Anexe pelo menos uma imagem.",
+    "fourImages": "Anexe até 4 imagens por publicação.",
+    "imageAlt": "Descreva cada imagem para que todos possam aproveitar (texto alternativo).",
+    "videoAlt": "Adicione uma descrição curta do vídeo (texto alternativo).",
+    "projectTitle": "Dê um nome ao projeto para uma atualização de projeto."
+  },
+  "About": {
+    "space": "As descrições precisam de 10 a 600 caracteres.",
+    "long": "A descrição pode ter até 2.000 caracteres."
+  },
+  "Hero": {
+    "picture": "Essa imagem não pode ser usada.",
+    "position": "Essa posição não pode ser usada.",
+    "buttonLink": "Links de botão levam a uma página deste site (como /events) ou a um endereço https://.",
+    "choosePicture": "Escolha uma imagem para este slide.",
+    "linkOrFile": "Use um link de vídeo ou um arquivo de vídeo, não os dois.",
+    "videoFile": "Esse arquivo de vídeo não pode ser usado.",
+    "videoLink": "Cole um link do YouTube ou Vimeo.",
+    "videoLinkSlide": "Cole um link do YouTube ou Vimeo para este slide.",
+    "transition": "Escolha esmaecer ou deslizar.",
+    "settings": "Essas configurações não podem ser usadas.",
+    "mode": "Esse tipo de carrossel não pode ser usado.",
+    "sliderRevolution": "Cole primeiro a linha de incorporação do Slider Revolution.",
+    "alt": "A descrição da imagem pode ter até {{max}} caracteres.",
+    "headline": "O título pode ter até {{max}} caracteres.",
+    "text": "O texto pode ter até {{max}} caracteres.",
+    "buttonLabel": "O rótulo do botão pode ter até {{max}} caracteres.",
+    "shade": "O degradê vai de 0 a {{max}}%.",
+    "interval": "Cada slide aparece de {{min}} a {{max}} segundos."
+  }
+}

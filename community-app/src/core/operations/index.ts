@@ -8,13 +8,14 @@ import * as mock from './mockOperations';
 import * as live from './supabaseOperations';
 
 export * from './types';
-export { DRAFT_HELP_TEXT } from './helpText';
+export { DRAFT_HELP_TEXT, draftHelpText } from './helpText';
 
 const api = (BACKEND === 'supabase' ? live : mock) as unknown as typeof mock;
 
 /** True in the claude.ai preview, where the Support helper is a scripted demo and no email is sent. */
 export const OPERATIONS_ARE_DEMO = BACKEND !== 'supabase';
 export const DEMO_HELPER_LABEL = mock.DEMO_HELPER_LABEL;
+export const demoHelperLabel = mock.demoHelperLabel;
 
 export const listTrash = api.listTrash;
 export const trashItem = api.trashItem;
@@ -25,6 +26,7 @@ export const resendMemberInvite = api.resendMemberInvite;
 export const cancelMemberInvite = api.cancelMemberInvite;
 export const acceptMemberInvite = api.acceptMemberInvite;
 export const ACCEPT_INVITE_DEMO = mock.ACCEPT_INVITE_DEMO;
+export const acceptInviteDemo = mock.acceptInviteDemo;
 export const reportClientError = api.reportClientError;
 export const getSiteHealth = api.getSiteHealth;
 export const saveRetentionSettings = api.saveRetentionSettings;

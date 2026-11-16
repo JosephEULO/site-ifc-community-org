@@ -1,0 +1,87 @@
+{
+  "PageLoading": {
+    "label": "Cargando la página"
+  },
+  "Wordmark": {
+    "home": "Inicio del Indie Film Collective"
+  },
+  "Nav": {
+    "soon": "Pronto"
+  },
+  "DemoBanner": {
+    "title": "Modo demo",
+    "body": "Prototipo con datos ficticios y cuentas de prueba. Sin servidor real, subidas ni inicio de sesión."
+  },
+  "AppShell": {
+    "skip": "Saltar al contenido",
+    "siteNavigation": "Navegación del sitio",
+    "main": "Principal",
+    "tagline": "Prototipo de la fase 1. Un lugar donde los narradores independientes encuentran su sitio, colaboran, aprenden y comparten.",
+    "signIn": "Iniciar sesión",
+    "joinFree": "Únete gratis",
+    "myProfile": "Mi perfil",
+    "search": "Buscar en la comunidad",
+    "mainTabs": "Pestañas principales",
+    "more": "Más",
+    "moreDescription": "Otras secciones de la comunidad",
+    "moreSections": "Más secciones",
+    "footer": "Pie de página del sitio"
+  },
+  "AccountSwitcher": {
+    "viewingAs": "Viendo como",
+    "switch": "Cambiar de cuenta demo",
+    "demoAccounts": "Cuentas demo (sin inicio de sesión real)",
+    "profileSetup": "Configurar el perfil",
+    "signInScreens": "Pantallas de inicio de sesión",
+    "signInScreensHint": "Cómo se ve el inicio de sesión del sitio real"
+  },
+  "BuildInfo": {
+    "title": "Detalles de la versión. Toca para copiar.",
+    "build": "Versión:",
+    "copied": "Detalles de la versión copiados",
+    "env": {
+      "preview": "Vista previa",
+      "staging": "Pruebas",
+      "live": "En vivo",
+      "development": "Desarrollo",
+      "test": "Prueba"
+    }
+  },
+  "Modules": {
+    "feed": "Inicio",
+    "discover": "Descubrir",
+    "spaces": "Espacios",
+    "lounge": "Lounge",
+    "lab": "Indie Film Lab",
+    "members": "Miembros",
+    "projects": "Proyectos",
+    "challenges": "Retos",
+    "casting": "Castings",
+    "jobs": "Bolsa de trabajo",
+    "screening": "Sala de proyección",
+    "rough-cuts": "Rough Cuts",
+    "events": "Eventos",
+    "talent": "Actores y equipo",
+    "resources": "Recursos",
+    "fiscal": "Patrocinio fiscal",
+    "perks": "Ventajas para miembros",
+    "connections": "Contactos",
+    "messages": "Mensajes",
+    "moderation": "Moderación",
+    "support": "Bandeja de soporte",
+    "search": "Buscar",
+    "saved": "Guardados",
+    "help": "Ayuda",
+    "admin": "Admin"
+  },
+  "ModulesShort": {
+    "lab": "Lab"
+  },
+  "NavGroups": {
+    "community": "Comunidad",
+    "create": "Crear y trabajar",
+    "learn": "Aprender",
+    "staff": "Equipo",
+    "more": "Más"
+  }
+}

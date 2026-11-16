@@ -8,6 +8,7 @@ import { getHelpPage, listMySupportChats, startSupportChat } from '@/core/operat
 import { isModuleOn } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
+import { fmtDateTime, useT } from '@/core/i18n';
 import { Button, Icon } from '@/design-system';
 import { Errors, inputClass } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
@@ -16,7 +17,8 @@ import { ConversationList, ConversationView } from '../collab/MessagesPage';
 import { SupportChatView } from './SupportChatView';
 
 export type DockTab = 'lounge' | 'messages' | 'support';
-const TABS: { id: DockTab; label: string }[] = [{ id: 'lounge', label: 'Lounge' }, { id: 'messages', label: 'Messages' }, { id: 'support', label: 'Support' }];
+/** The window's tabs; their names are in support.json under ChatDock.tabs. */
+const TABS: { id: DockTab }[] = [{ id: 'lounge' }, { id: 'messages' }, { id: 'support' }];
 
 /** Whether the chat window is open, which tab it shows, and which support chat or conversation is open in it. */
 interface DockState {
@@ -49,6 +51,7 @@ export const useChatDock = create<DockState>((set) => ({
  * move between pages. Visitors who aren't signed in don't get it.
  */
 export function ChatDock() {
+  const { t } = useT('support');
   const { viewer } = useViewer();
   const { open, tab, chatId, conversationId, openDock, openTab, openConversation, showList, close } = useChatDock();
   const version = useSession((s) => s.storeVersion);
@@ -64,8 +67,8 @@ export function ChatDock() {
   const { data: unread = 0 } = useQuery({ queryKey: ['unread-messages', memberId, version], queryFn: () => unreadMessageCount(viewer), enabled: dms, refetchInterval: 30_000 });
   // The Lounge chat switch hides the Lounge tab (code check H6); Support is always there.
   const loungeOn = isModuleOn('lounge_chat');
-  const tabs = TABS.filter((t) => (t.id !== 'messages' || dms) && (t.id !== 'lounge' || loungeOn));
-  const current = tabs.some((t) => t.id === tab) ? tab : tabs[0]?.id ?? 'support';
+  const tabs = TABS.filter((tb) => (tb.id !== 'messages' || dms) && (tb.id !== 'lounge' || loungeOn));
+  const current = tabs.some((tb) => tb.id === tab) ? tab : tabs[0]?.id ?? 'support';
   const inside = current === 'support' ? chatId : current === 'messages' ? conversationId : null;
 
   // Opening moves focus into the window; closing gives it back to the button.
@@ -77,7 +80,7 @@ export function ChatDock() {
   }, [open]);
 
   if (!viewer.member) return null;
-  const helperName = help?.helperName ?? 'Support helper';
+  const helperName = help?.helperName ?? t('SupportChats.defaultHelper');
 
   return (
     <div className="fixed bottom-20 right-3 z-40 flex flex-col items-end gap-3 sm:right-5 lg:bottom-5">
@@ -97,25 +100,25 @@ export function ChatDock() {
           >
             <div className="flex items-center gap-2 border-b border-line bg-ink px-3 py-2.5">
               {inside && (
-                <button type="button" onClick={showList} aria-label={current === 'messages' ? 'All your conversations' : 'All your chats'} className="p-1 text-muted hover:text-tungsten">
+                <button type="button" onClick={showList} aria-label={current === 'messages' ? t('ChatDock.allConversations') : t('ChatDock.allChats')} className="p-1 text-muted hover:text-tungsten">
                   <Icon name="chevron" className="size-4 rotate-90" />
                 </button>
               )}
               <div className="min-w-0 flex-1">
-                <p id={titleId} className="font-display text-lg leading-tight">{TABS.find((t) => t.id === current)!.label}</p>
-                <p className="truncate text-[11px] text-muted">
-                  {current === 'lounge' ? 'One room for the whole community. Be kind.' : current === 'messages' ? 'Private messages between members.' : help?.helperOn ? `${helperName} (AI) answers first. A person can step in any time.` : 'A person from the team replies here.'}
+                <p id={titleId} className="font-display text-lg leading-tight break-words">{t(`ChatDock.tabs.${current}`)}</p>
+                <p className="break-words text-[11px] text-muted">
+                  {current === 'lounge' ? t('ChatDock.loungeSub') : current === 'messages' ? t('ChatDock.messagesSub') : help?.helperOn ? t('ChatDock.helperSub', { name: helperName }) : t('ChatDock.personSub')}
                 </p>
               </div>
-              <button type="button" onClick={close} aria-label="Minimise the chat" className="p-1.5 text-muted hover:text-tungsten">
+              <button type="button" onClick={close} aria-label={t('ChatDock.minimise')} className="p-1.5 text-muted hover:text-tungsten">
                 <span aria-hidden className="block h-0.5 w-3.5 bg-current" />
               </button>
             </div>
-            <div role="tablist" aria-label="Chats" className="flex border-b border-line">
-              {tabs.map((t) => (
-                <button key={t.id} type="button" role="tab" id={`dock-tab-${t.id}`} aria-selected={current === t.id} aria-controls="dock-panel" onClick={() => openTab(t.id)}
-                  className={clsx('flex-1 px-2 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition', current === t.id ? 'border-b-2 border-tungsten text-text' : 'text-muted hover:text-text')}>
-                  {t.label}{t.id === 'messages' && unread > 0 && <span className="ml-1 rounded-full bg-tungsten px-1.5 text-[10px] text-ink">{unread}{' '}<span className="sr-only">unread</span></span>}
+            <div role="tablist" aria-label={t('Inbox.chats')} className="flex border-b border-line">
+              {tabs.map((tb) => (
+                <button key={tb.id} type="button" role="tab" id={`dock-tab-${tb.id}`} aria-selected={current === tb.id} aria-controls="dock-panel" onClick={() => openTab(tb.id)}
+                  className={clsx('min-w-0 flex-1 break-words px-2 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition', current === tb.id ? 'border-b-2 border-tungsten text-text' : 'text-muted hover:text-text')}>
+                  {t(`ChatDock.tabs.${tb.id}`)}{tb.id === 'messages' && unread > 0 && <span className="ms-1 rounded-full bg-tungsten px-1.5 text-[10px] text-ink">{unread}{' '}<span className="sr-only">{t('ChatDock.unread')}</span></span>}
                 </button>
               ))}
             </div>
@@ -136,7 +139,7 @@ export function ChatDock() {
         type="button"
         onClick={() => (open ? close() : openDock())}
         aria-expanded={open}
-        aria-label={open ? 'Minimise chats' : unread > 0 ? `Open chats (${unread} unread ${unread === 1 ? 'message' : 'messages'})` : 'Open chats'}
+        aria-label={open ? t('ChatDock.minimiseChats') : unread > 0 ? t('ChatDock.openChatsUnread', { count: unread }) : t('ChatDock.openChats')}
         className="relative flex size-14 items-center justify-center rounded-full bg-tungsten text-ink shadow-lg shadow-black/40 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tungsten"
       >
         <Icon name={open ? 'chevron' : 'messages'} className="size-6" />
@@ -148,42 +151,43 @@ export function ChatDock() {
 
 /** Inside the window: the member's chats, newest first, and a box to start a new one. */
 function ChatList({ onOpen }: { onOpen: (id: string) => void }) {
+  const { t } = useT('support');
   const { viewer } = useViewer();
   const version = useSession((s) => s.storeVersion);
   const fieldId = useId();
   const { data: chats } = useQuery({ queryKey: ['my-support-chats', viewer.member?.id, version], queryFn: () => listMySupportChats(viewer) });
   const [first, setFirst] = useState('');
-  const start = useAdminMutation((t: string) => startSupportChat(viewer, t), (chat) => { setFirst(''); onOpen(chat.id); });
+  const start = useAdminMutation((body: string) => startSupportChat(viewer, body), (chat) => { setFirst(''); onOpen(chat.id); });
   const send = () => { if (first.trim() && !start.pending) start.run(first); };
 
   return (
     <div className="flex h-full flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto">
         {(chats ?? []).length > 0 ? (
-          <ul aria-label="Your chats" className="divide-y divide-line">
+          <ul aria-label={t('SupportChats.yourChats')} className="divide-y divide-line">
             {chats!.map((c) => (
               <li key={c.id}>
-                <button type="button" onClick={() => onOpen(c.id)} className="flex w-full flex-col gap-0.5 px-4 py-3 text-left text-sm hover:bg-surface-2">
-                  <span className="flex items-center justify-between gap-2">
-                    <span className="truncate font-medium">{c.subject || 'Support chat'}</span>
-                    <span className={clsx('shrink-0 text-[11px]', c.status === 'closed' ? 'text-muted' : 'text-tungsten')}>{c.status === 'closed' ? 'Closed' : c.wantsPerson ? 'Waiting for a person' : 'Open'}</span>
+                <button type="button" onClick={() => onOpen(c.id)} className="flex w-full flex-col gap-0.5 px-4 py-3 text-start text-sm hover:bg-surface-2">
+                  <span className="flex flex-wrap items-center justify-between gap-x-2">
+                    <span className="truncate font-medium">{c.subject || t('SupportChats.heading')}</span>
+                    <span className={clsx('text-[11px]', c.status === 'closed' ? 'text-muted' : 'text-tungsten')}>{c.status === 'closed' ? t('SupportChatView.closed') : c.wantsPerson ? t('SupportChatView.waitingForPerson') : t('ChatList.open')}</span>
                   </span>
-                  <span className="text-[11px] text-muted">{new Date(c.lastMessageAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>
+                  <span className="text-[11px] text-muted">{fmtDateTime(c.lastMessageAt, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>
                 </button>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="px-4 py-6 text-sm text-muted">Ask about membership, billing, the Lab or the site. The answers come from our help page, and you can ask for a person any time.</p>
+          <p className="px-4 py-6 text-sm text-muted">{t('ChatList.empty')}</p>
         )}
       </div>
       <form className="flex flex-col gap-2 border-t border-line p-3" onSubmit={(e) => { e.preventDefault(); send(); }}>
-        <label htmlFor={fieldId} className="text-xs font-medium text-muted">Start a new chat</label>
+        <label htmlFor={fieldId} className="text-xs font-medium text-muted">{t('ChatList.startNew')}</label>
         <textarea id={fieldId} className={clsx(inputClass, 'resize-none')} rows={2} maxLength={4000} value={first} onChange={(e) => setFirst(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
-          placeholder="How can we help? Never share passwords or card numbers." />
+          placeholder={t('ChatList.placeholder')} />
         <Errors errors={start.errors} />
-        <Button type="submit" className="self-end px-4 py-2" disabled={start.pending || !first.trim()}>Send</Button>
+        <Button type="submit" className="self-end px-4 py-2" disabled={start.pending || !first.trim()}>{t('common:send')}</Button>
       </form>
     </div>
   );

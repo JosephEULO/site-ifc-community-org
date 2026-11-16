@@ -14,6 +14,9 @@
  * checked by the app's test runner (email.test.ts). Wording: draft for Joey's approval.
  */
 
+// @ts-ignore: the app type-checks this file without allowImportingTsExtensions; Deno needs the extension.
+import { emailWords, type EmailWords } from './emailWords.ts';
+
 export type LabEmailTemplate = 'lab_received' | 'lab_approved' | 'lab_declined' | 'lab_info_requested';
 /** Membership emails (milestone 6), written by apply_stripe_event(): a trial ends in 3 days, or a payment failed. */
 export type MembershipEmailTemplate = 'trial_ending' | 'payment_failed';
@@ -27,6 +30,8 @@ export type EmailTemplate = LabEmailTemplate | MembershipEmailTemplate | Operati
 
 /** What the database puts in an outbox row's data. */
 export interface EmailData {
+  /** The recipient's language ("en", "es", "fr", "pt"), put there by the database. Unknown or missing: English. */
+  lang?: string | null;
   firstName?: string;
   /** Joseph's message to the applicant (never an internal note). */
   message?: string | null;
@@ -110,28 +115,13 @@ export const TEMPLATE_NAMES: Record<EmailTemplate, string> = {
   guide_note: 'Guide: a note',
 };
 
-const TIER_NAMES: Record<string, string> = { storyteller: 'Emerging Storyteller', talent: 'Talent', filmmaker: 'Filmmaker', studio: 'Studio' };
-
-/** A date in words, in US English ("Friday, November 20"). */
-function longDate(iso: string | null | undefined): string | null {
+/** A date in words, in the recipient's language ("Friday, November 20" in US English). */
+function longDate(iso: string | null | undefined, locale = 'en-US'): string | null {
   if (!iso) return null;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' });
+  return d.toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' });
 }
-
-const SIGN_OFF = 'Joseph Eulo\nIndie Film Lab';
-const FOOTER = 'You’re getting this because you applied to Indie Film Lab. Emails about your application are always sent; they can’t be switched off.';
-const MEMBERSHIP_SIGN_OFF = 'Joseph Eulo\nThe Indie Film Collective';
-const MEMBERSHIP_FOOTER = 'You’re getting this because you have a paid membership with the Indie Film Collective. Billing emails are always sent.';
-
-const INVITE_FOOTER = 'You’re getting this because the Indie Film Collective’s founder added you as a member. If you weren’t expecting it, you can ignore this email.';
-const TEAM_SIGN_OFF = 'The Indie Film Collective';
-const TEAM_FOOTER = 'You’re getting this because you’re on the Indie Film Collective’s support team.';
-const DIGEST_FOOTER = 'You’re getting this because your Email summary is set to Weekly. Change it in Settings, Notifications.';
-const GUIDE_FOOTER = 'This email was written by the Collective’s AI community guide, not a person. You’re getting it because “Let the guide email me” is on in Settings, Community guide.';
-/** The same, for a guide whose "AI" tag is switched off. */
-const GUIDE_FOOTER_NO_TAG = 'This email is from the Collective’s community guide. You’re getting it because “Let the guide email me” is on in Settings, Community guide.';
 
 function isGuide(template: EmailTemplate): template is GuideEmailTemplate {
   return (GUIDE_EMAIL_TEMPLATES as readonly string[]).includes(template);
@@ -166,44 +156,45 @@ function trimSlash(url: string): string {
 }
 
 /**
- * The words of one email. Paragraphs are separated by blank lines; a paragraph that is Joseph's own message
- * is marked so the HTML version can set it apart.
+ * The words of one email, in the recipient's language (emailWords.ts). Paragraphs are separated by blank lines; a
+ * paragraph that is Joseph's own message is marked so the HTML version can set it apart.
  */
-function paragraphs(template: EmailTemplate, data: EmailData, siteUrl: string): { subject: string; body: { text: string; quote?: boolean }[] } {
-  const name = (data.firstName ?? '').trim() || 'there';
+function paragraphs(template: EmailTemplate, data: EmailData, siteUrl: string, w: EmailWords): { subject: string; body: { text: string; quote?: boolean }[] } {
+  const hi = { text: w.hi((data.firstName ?? '').trim() || null) };
   const message = plainMessage(data.message);
   const apply = `${trimSlash(siteUrl)}/lab/apply`;
   const lab = `${trimSlash(siteUrl)}/lab`;
   const quote = message ? [{ text: message, quote: true }] : [];
   const billing = `${trimSlash(siteUrl)}/settings#membership`;
-  const tierName = TIER_NAMES[String(data.tier ?? '')] ?? 'membership';
+  const tierName = w.tierNames[String(data.tier ?? '')] ?? w.membershipWord;
+  const who = (s: string | null | undefined) => (s ?? '').trim() || null;
   if (isGuide(template)) {
     const words = plainMessage(data.message);
     return {
-      subject: template === 'guide_welcome' ? 'Welcome to the Indie Film Collective'
-        : template === 'guide_checkin' ? 'We’ve missed you at the Indie Film Collective' : 'A note from the Indie Film Collective',
-      body: [...(words ? [{ text: words }] : [{ text: `Hi ${name},` }]), { text: `The community: ${trimSlash(siteUrl)}` }],
+      subject: template === 'guide_welcome' ? w.guide.subjectWelcome
+        : template === 'guide_checkin' ? w.guide.subjectCheckin : w.guide.subjectNote,
+      body: [...(words ? [{ text: words }] : [hi]), { text: w.guide.community(trimSlash(siteUrl)) }],
     };
   }
   switch (template) {
     case 'member_invite':
       return {
-        subject: data.again ? 'Your invite to the Indie Film Collective (sent again)' : 'You’re invited to the Indie Film Collective',
+        subject: data.again ? w.invite.subjectAgain : w.invite.subject,
         body: [
-          { text: `Hi ${name},` },
-          { text: `${(data.inviterName ?? '').trim() || 'Joseph Eulo'} has added you to the Indie Film Collective, a community for independent filmmakers. Your profile is ready for you.` },
-          { text: `Choose your password here: ${data.inviteUrl ?? `${trimSlash(siteUrl)}/accept-invite`}` },
-          { text: 'This link works once and for 7 days. Nobody else sees or sets your password.' },
+          hi,
+          { text: w.invite.added(who(data.inviterName) ?? w.invite.defaultInviter) },
+          { text: w.invite.choose(data.inviteUrl ?? `${trimSlash(siteUrl)}/accept-invite`) },
+          { text: w.invite.once },
         ],
       };
     case 'bug_report':
       return {
-        subject: `Bug report from ${(data.reporterName ?? '').trim() || 'a member'}`,
+        subject: w.bug.subject(who(data.reporterName)),
         body: [
-          { text: `Hi ${name},` },
-          { text: `${(data.reporterName ?? '').trim() || 'A member'} reported a problem${data.whereSeen ? ` (where: ${data.whereSeen})` : ''}:` },
+          hi,
+          { text: w.bug.reported(who(data.reporterName), data.whereSeen || null) },
           { text: String(data.what ?? '').slice(0, 300), quote: true },
-          { text: `See it in Admin, Support: ${trimSlash(siteUrl)}/admin?tab=support` },
+          { text: w.bug.see(`${trimSlash(siteUrl)}/admin?tab=support`) },
         ],
       };
     case 'weekly_digest': {
@@ -211,132 +202,78 @@ function paragraphs(template: EmailTemplate, data: EmailData, siteUrl: string): 
       const posts = (data.posts ?? []).slice(0, 5);
       const events = (data.events ?? []).slice(0, 5);
       return {
-        subject: 'This week in the Indie Film Collective',
+        subject: w.digest.subject,
         body: [
-          { text: `Hi ${name},` },
-          { text: 'Here’s what you might have missed this week.' },
-          ...(posts.length ? [{ text: 'Top posts' }, ...posts.map((p) => ({ text: `- ${plainMessage(p.excerpt)} ${site}/posts/${p.id}` }))] : []),
-          ...(events.length ? [{ text: 'Coming up' }, ...events.map((e) => ({ text: `- ${e.title}, ${longDate(e.startsAt) ?? ''}, ${e.location}` })), { text: `RSVP on the Events page: ${site}/events` }] : []),
-          { text: `See everything new on Discover: ${site}/discover` },
+          hi,
+          { text: w.digest.intro },
+          ...(posts.length ? [{ text: w.digest.topPosts }, ...posts.map((p) => ({ text: `- ${plainMessage(p.excerpt)} ${site}/posts/${p.id}` }))] : []),
+          ...(events.length ? [{ text: w.digest.comingUp }, ...events.map((e) => ({ text: `- ${e.title}, ${longDate(e.startsAt, w.locale) ?? ''}, ${e.location}` })), { text: w.digest.rsvp(`${site}/events`) }] : []),
+          { text: w.digest.discover(`${site}/discover`) },
         ],
       };
     }
     case 'support_person':
       return {
-        subject: `${(data.memberName ?? '').trim() || 'A member'} would like a person in Support`,
+        subject: w.support.subject(who(data.memberName)),
         body: [
-          { text: `Hi ${name},` },
-          { text: `${(data.memberName ?? '').trim() || 'A member'} is waiting for a person to reply in their Support chat${data.subject ? ` about “${data.subject}”` : ''}.` },
-          { text: `Reply in Admin, Support: ${trimSlash(siteUrl)}/admin?tab=support` },
+          hi,
+          { text: w.support.waiting(who(data.memberName), data.subject || null) },
+          { text: w.support.reply(`${trimSlash(siteUrl)}/admin?tab=support`) },
         ],
       };
     case 'health_alert':
       return {
-        subject: 'The community site needs a look',
+        subject: w.health.subject,
         body: [
-          { text: `Hi ${name},` },
-          { text: 'The daily check found:' },
+          hi,
+          { text: w.health.found },
           ...((data.alerts ?? []).map((a) => ({ text: `- ${a}` }))),
-          { text: `See Admin, Health: ${trimSlash(siteUrl)}/admin?tab=health` },
+          { text: w.health.see(`${trimSlash(siteUrl)}/admin?tab=health`) },
         ],
       };
-    case 'trial_ending': {
-      const when = longDate(data.trialEnd);
+    case 'trial_ending':
       return {
-        subject: 'Your free trial ends in 3 days',
-        body: [
-          { text: `Hi ${name},` },
-          { text: `Your free ${tierName} trial ends${when ? ` on ${when}` : ' in 3 days'}. After that, the card you added is charged the ${tierName} price each month, and nothing changes for you.` },
-          { text: `To change tier or cancel before then, open Manage billing: ${billing}` },
-          { text: 'Thanks for trying it. I hope it’s been useful.' },
-        ],
+        subject: w.trial.subject,
+        body: [hi, { text: w.trial.ends(tierName, longDate(data.trialEnd, w.locale)) }, { text: w.trial.change(billing) }, { text: w.trial.thanks }],
       };
-    }
-    case 'payment_failed': {
-      const until = longDate(data.graceUntil);
+    case 'payment_failed':
       return {
-        subject: 'Your membership payment didn’t go through',
-        body: [
-          { text: `Hi ${name},` },
-          { text: 'Your latest membership payment didn’t go through. Stripe will try the card again on its own.' },
-          { text: `You keep everything${until ? ` until ${until}` : ' for now'}. To update your card, open Manage billing: ${billing}` },
-          { text: 'If it isn’t sorted by then, your account moves to the free Community Member tier. Nothing is deleted, and you can upgrade again any time.' },
-        ],
+        subject: w.payment.subject,
+        body: [hi, { text: w.payment.didnt }, { text: w.payment.keep(longDate(data.graceUntil, w.locale), billing) }, { text: w.payment.after }],
       };
-    }
     case 'lab_received':
       return data.again
-        ? {
-            subject: 'Your updated Indie Film Lab application is in',
-            body: [
-              { text: `Hi ${name},` },
-              { text: 'Thanks for sending the extra details. Your application is back with me, and I’ll email you again once I’ve decided.' },
-              { text: `You can see where it stands at any time: ${apply}` },
-            ],
-          }
+        ? { subject: w.lab.receivedAgainSubject, body: [hi, { text: w.lab.receivedAgainThanks }, { text: w.lab.seeWhere(apply) }] }
         : {
-            subject: 'We got your Indie Film Lab application',
-            body: [
-              { text: `Hi ${name},` },
-              { text: 'Thanks for applying to Indie Film Lab. Your application is in, and I read every one myself.' },
-              { text: 'Sending it doesn’t open the Lab yet. I’ll email you again once I’ve made a decision, or if I need to know a little more.' },
-              { text: `You can see where it stands at any time: ${apply}` },
-              { text: 'In the meantime, the rest of the Collective is open to you.' },
-            ],
+            subject: w.lab.receivedSubject,
+            body: [hi, { text: w.lab.receivedThanks }, { text: w.lab.receivedNotYet }, { text: w.lab.seeWhere(apply) }, { text: w.lab.receivedMeantime }],
           };
     case 'lab_info_requested':
       return {
-        subject: 'A question about your Indie Film Lab application',
-        body: [
-          { text: `Hi ${name},` },
-          { text: 'Thanks for applying to Indie Film Lab. Before I decide, I’d like to know a little more:' },
-          ...quote,
-          { text: `You can add it to your application here: ${apply}` },
-          { text: 'Once you send it again, it comes straight back to me.' },
-        ],
+        subject: w.lab.infoSubject,
+        body: [hi, { text: w.lab.infoThanks }, ...quote, { text: w.lab.infoAdd(apply) }, { text: w.lab.infoOnce }],
       };
     case 'lab_approved':
       return {
-        subject: 'You’re in: welcome to Indie Film Lab',
-        body: [
-          { text: `Hi ${name},` },
-          { text: 'Good news: I’ve approved your application, and Indie Film Lab is open to you now.' },
-          ...quote,
-          { text: `Come on in: ${lab}` },
-          { text: 'You’ll find the Lab’s discussions, workshops, monthly challenges and Rough Cuts screenings there. Say hello when you arrive.' },
-        ],
+        subject: w.lab.approvedSubject,
+        body: [hi, { text: w.lab.approvedNews }, ...quote, { text: w.lab.approvedIn(lab) }, { text: w.lab.approvedFind }],
       };
     case 'lab_declined':
       return data.wasApproved
-        ? {
-            subject: 'Your Indie Film Lab access has changed',
-            body: [
-              { text: `Hi ${name},` },
-              { text: 'I’m writing to let you know that your access to Indie Film Lab has ended.' },
-              ...quote,
-              { text: 'You’re still a full member of the Indie Film Collective, with all of its Spaces and events.' },
-            ],
-          }
-        : {
-            subject: 'About your Indie Film Lab application',
-            body: [
-              { text: `Hi ${name},` },
-              { text: 'Thank you for applying to Indie Film Lab and for telling me about your work. I’m not able to offer you a place this time.' },
-              ...quote,
-              { text: 'You’re still a full member of the Indie Film Collective, with all of its Spaces and events, and I hope to see you there.' },
-            ],
-          };
+        ? { subject: w.lab.endedSubject, body: [hi, { text: w.lab.endedNote }, ...quote, { text: w.lab.stillMember }] }
+        : { subject: w.lab.declinedSubject, body: [hi, { text: w.lab.declinedThanks }, ...quote, { text: w.lab.stillMemberHope }] };
   }
 }
 
-/** One email, as plain text and simple HTML. */
+/** One email, as plain text and simple HTML, in the recipient's language (data.lang; English when unknown). */
 export function renderEmail(template: EmailTemplate, data: EmailData, opts: { siteUrl: string }): RenderedEmail {
-  const { subject, body } = paragraphs(template, data, opts.siteUrl);
-  const guideName = (data.guideName ?? '').trim() || 'Community guide';
+  const w = emailWords(data.lang);
+  const { subject, body } = paragraphs(template, data, opts.siteUrl, w);
+  const guideName = (data.guideName ?? '').trim() || w.guide.defaultName;
   const tag = data.guideAiTag !== false;
-  const signOff = isGuide(template) ? `${guideName}${tag ? ' (AI)' : ''}\nThe Indie Film Collective’s community guide` : template === 'weekly_digest' ? TEAM_SIGN_OFF : template === 'member_invite' ? MEMBERSHIP_SIGN_OFF : isOperations(template) ? TEAM_SIGN_OFF : isMembership(template) ? MEMBERSHIP_SIGN_OFF : SIGN_OFF;
+  const signOff = isGuide(template) ? `${guideName}${tag ? w.guide.aiTag : ''}\n${w.guide.signOffLine}` : template === 'weekly_digest' ? w.teamSignOff : template === 'member_invite' ? w.membershipSignOff : isOperations(template) ? w.teamSignOff : isMembership(template) ? w.membershipSignOff : w.signOff;
   const unsubscribe = isGuide(template) ? (data.unsubscribeUrl ?? `${trimSlash(opts.siteUrl)}/settings#community-guide`) : null;
-  const footer = isGuide(template) ? `${tag ? GUIDE_FOOTER : GUIDE_FOOTER_NO_TAG} Unsubscribe in one click: ${unsubscribe}` : template === 'weekly_digest' ? DIGEST_FOOTER : template === 'member_invite' ? INVITE_FOOTER : isOperations(template) ? TEAM_FOOTER : isMembership(template) ? MEMBERSHIP_FOOTER : FOOTER;
+  const footer = isGuide(template) ? `${tag ? w.guideFooter : w.guideFooterNoTag} ${w.unsubscribeInOneClick(unsubscribe!)}` : template === 'weekly_digest' ? w.digestFooter : template === 'member_invite' ? w.inviteFooter : isOperations(template) ? w.teamFooter : isMembership(template) ? w.membershipFooter : w.footer;
   const text = [...body.map((p) => p.text), signOff, `--\n${footer}`].join('\n\n');
   const linkify = (s: string) => escapeHtml(s).replace(/https?:\/\/[^\s<]+/g, (url) => `<a href="${url}">${url}</a>`);
   const html = [

@@ -2,6 +2,7 @@
  * AI guides (milestone 9b, plan section 2l; custom guides, personalities and chats added 2026-11-13). The database is
  * supabase/migrations/20261113140000_ai_guide_live.sql and 20261113160000_custom_guides.sql.
  */
+import { t } from '@/core/i18n';
 import type { MockStill } from '../types';
 import type { MemberCard } from '../collab/types';
 
@@ -141,24 +142,24 @@ export function claimsToBeHuman(words: string): boolean {
 /** Problems with a guide's settings, matching the database's checks. */
 export function guideProblems(p: GuidePatch, creating = false): string[] {
   const out: string[] = [];
-  if ((creating || p.name !== undefined) && ((p.name ?? '').trim().length < 2 || (p.name ?? '').trim().length > 40)) out.push('Give the guide a name of 2 to 40 characters.');
-  if (p.instructions !== undefined && p.instructions.length > GUIDE_LIMITS.instructions) out.push('Keep the instructions to 2,000 characters.');
-  if (p.personality !== undefined && p.personality.length > GUIDE_LIMITS.personality) out.push('Keep the personality to 500 characters.');
-  if (p.bio !== undefined && p.bio.length > GUIDE_LIMITS.bio) out.push('Keep the bio to 300 characters.');
-  if (p.tonePreset === 'custom' && !(p.personality ?? '').trim()) out.push('A custom tone needs a personality.');
-  if ([p.instructions, p.personality, p.bio].some((w) => w && claimsToBeHuman(w))) out.push('A guide is always an AI. Its instructions, personality and bio can’t say it’s a person.');
-  if (p.model && !p.provider) out.push('Choose a provider for that model.');
-  if (p.provider === 'anthropic' && p.model && !/^claude-[a-z0-9.-]{3,60}$/.test(p.model)) out.push('A Claude model name starts with claude-.');
-  if (p.provider === 'openai' && p.model && !/^(gpt-|o[0-9])[a-z0-9.-]{1,60}$/.test(p.model)) out.push('An OpenAI model name starts with gpt- (or o and a digit).');
-  if (p.provider === 'gemini' && p.model && !/^gemini-[a-z0-9.-]{3,60}$/.test(p.model)) out.push('A Gemini model name starts with gemini-.');
+  if ((creating || p.name !== undefined) && ((p.name ?? '').trim().length < 2 || (p.name ?? '').trim().length > 40)) out.push(t('core:Guide.name'));
+  if (p.instructions !== undefined && p.instructions.length > GUIDE_LIMITS.instructions) out.push(t('core:Guide.instructions'));
+  if (p.personality !== undefined && p.personality.length > GUIDE_LIMITS.personality) out.push(t('core:Guide.personality'));
+  if (p.bio !== undefined && p.bio.length > GUIDE_LIMITS.bio) out.push(t('core:Guide.bio'));
+  if (p.tonePreset === 'custom' && !(p.personality ?? '').trim()) out.push(t('core:Guide.customTone'));
+  if ([p.instructions, p.personality, p.bio].some((w) => w && claimsToBeHuman(w))) out.push(t('core:Guide.alwaysAi'));
+  if (p.model && !p.provider) out.push(t('core:Guide.provider'));
+  if (p.provider === 'anthropic' && p.model && !/^claude-[a-z0-9.-]{3,60}$/.test(p.model)) out.push(t('core:Guide.claudeModel'));
+  if (p.provider === 'openai' && p.model && !/^(gpt-|o[0-9])[a-z0-9.-]{1,60}$/.test(p.model)) out.push(t('core:Guide.openaiModel'));
+  if (p.provider === 'gemini' && p.model && !/^gemini-[a-z0-9.-]{3,60}$/.test(p.model)) out.push(t('core:Guide.geminiModel'));
   const range = (v: number | undefined, lo: number, hi: number, what: string) => {
-    if (v !== undefined && (!Number.isInteger(v) || v < lo || v > hi)) out.push(`${what} must be a whole number from ${lo} to ${hi}.`);
+    if (v !== undefined && (!Number.isInteger(v) || v < lo || v > hi)) out.push(t('core:Guide.range', { what: t(`core:Guide.what.${what}`), lo, hi }));
   };
-  range(p.nudgeAfterHours, 1, 168, 'Hours before a nudge');
-  range(p.quietAfterHours, 1, 336, 'Hours before replying to a quiet post');
-  range(p.introductionsPerWeek, 0, 100, 'Introductions a week');
-  range(p.startersPerWeek, 0, 21, 'Conversation starters a week');
-  range(p.checkinAfterDays, 7, 365, 'Days away before a check-in');
+  range(p.nudgeAfterHours, 1, 168, 'nudgeAfterHours');
+  range(p.quietAfterHours, 1, 336, 'quietAfterHours');
+  range(p.introductionsPerWeek, 0, 100, 'introductionsPerWeek');
+  range(p.startersPerWeek, 0, 21, 'startersPerWeek');
+  range(p.checkinAfterDays, 7, 365, 'checkinAfterDays');
   return out;
 }
 
@@ -185,32 +186,34 @@ export interface GuideLogEntry {
   summary: string;
 }
 
-export const LOG_ACTION_LABELS: Record<GuideLogAction, string> = {
-  post: 'Posted', comment: 'Commented', message: 'Sent a message', email: 'Queued an email', support_reply: 'Support reply',
-  skipped: 'Skipped', refused: 'Words refused', failed: 'Failed', note_requested: 'Note requested', chat: 'Chat reply',
-};
+/** A record whose values are worded from core.json when read, so admin screens follow the language on screen. */
+function worded<T extends string>(ids: readonly T[], prefix: string): Record<T, string> {
+  const out = {} as Record<T, string>;
+  for (const id of ids) Object.defineProperty(out, id, { enumerable: true, get: () => t(`core:${prefix}.${id}`) });
+  return out;
+}
 
-export const TRIGGER_LABELS: Record<string, string> = {
-  welcome: 'Welcome', introduction: 'Introduction', starter: 'Conversation starter', nudge: 'Unanswered question', milestone: 'Milestone',
-  reply: 'Reply', welcome_email: 'Welcome email', checkin_email: 'Check-in email', note_email: 'Note from you', support_chat: 'Support chat',
-  quiet: 'Quiet post', space_welcome: 'New Space member', chat: 'Chat',
-};
+export const LOG_ACTION_LABELS: Record<GuideLogAction, string> = worded(
+  ['post', 'comment', 'message', 'email', 'support_reply', 'skipped', 'refused', 'failed', 'note_requested', 'chat'], 'Guide.logAction');
+
+export const TRIGGER_LABELS: Record<string, string> = worded(
+  ['welcome', 'introduction', 'starter', 'nudge', 'milestone', 'reply', 'welcome_email', 'checkin_email', 'note_email', 'support_chat', 'quiet', 'space_welcome', 'chat'], 'Guide.trigger');
 
 /** Problems with the shared settings, matching the database's checks on guide_settings. */
 export function guideSettingsProblems(p: GuideSettingsPatch): string[] {
   const out: string[] = [];
   const range = (v: number | undefined, lo: number, hi: number, what: string) => {
-    if (v !== undefined && (!Number.isInteger(v) || v < lo || v > hi)) out.push(`${what} must be a whole number from ${lo} to ${hi}.`);
+    if (v !== undefined && (!Number.isInteger(v) || v < lo || v > hi)) out.push(t('core:Guide.range', { what: t(`core:Guide.what.${what}`), lo, hi }));
   };
-  range(p.dailyPostCap, 0, 500, 'Posts a day');
-  range(p.dailyMessageCap, 0, 500, 'Messages a day');
-  range(p.dailyEmailCap, 0, 5000, 'Emails a day');
-  range(p.memberMessageWeekCap, 0, 20, 'Messages a week per member');
-  range(p.memberEmailWeekCap, 0, 7, 'Emails a week per member');
-  range(p.memberEmailMonthCap, 0, 31, 'Emails a month per member');
-  range(p.chatDailyLimit, 0, 200, 'Messages to guides a day per member');
-  range(p.chatRetentionDays, 30, 3650, 'Days to keep chats');
-  if (p.monthlySpendLimitUsd !== undefined && !(p.monthlySpendLimitUsd >= 0 && p.monthlySpendLimitUsd <= 10000)) out.push('The monthly spend limit must be from $0 to $10,000.');
+  range(p.dailyPostCap, 0, 500, 'dailyPostCap');
+  range(p.dailyMessageCap, 0, 500, 'dailyMessageCap');
+  range(p.dailyEmailCap, 0, 5000, 'dailyEmailCap');
+  range(p.memberMessageWeekCap, 0, 20, 'memberMessageWeekCap');
+  range(p.memberEmailWeekCap, 0, 7, 'memberEmailWeekCap');
+  range(p.memberEmailMonthCap, 0, 31, 'memberEmailMonthCap');
+  range(p.chatDailyLimit, 0, 200, 'chatDailyLimit');
+  range(p.chatRetentionDays, 30, 3650, 'chatRetentionDays');
+  if (p.monthlySpendLimitUsd !== undefined && !(p.monthlySpendLimitUsd >= 0 && p.monthlySpendLimitUsd <= 10000)) out.push(t('core:Guide.spendLimit'));
   return out;
 }
 
@@ -234,9 +237,7 @@ export interface GuideProfile {
 export type GuideChatStatus = 'sent' | 'off' | 'limit' | 'spend_limit';
 export interface GuideChatResult { status: GuideChatStatus; conversationId?: string; replyNote?: string }
 
-export const GUIDE_CHAT_NOTES: Record<Exclude<GuideChatStatus, 'sent'>, string> = {
-  off: 'This guide isn’t taking chats right now.',
-  limit: 'You’ve reached today’s limit for messages to guides. Try again tomorrow.',
-  spend_limit: 'The guides have reached this month’s limit, so they can’t answer right now.',
-};
+export const GUIDE_CHAT_NOTES: Record<Exclude<GuideChatStatus, 'sent'>, string> = worded(['off', 'limit', 'spend_limit'], 'Guide.chat');
 export const GUIDE_CHAT_PERSON = 'You can still reach a person through Help.';
+/** GUIDE_CHAT_PERSON in the member's language, for screens. */
+export const guideChatPerson = () => t('core:Guide.chatPerson');

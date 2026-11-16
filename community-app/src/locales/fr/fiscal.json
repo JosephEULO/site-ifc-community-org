@@ -1,0 +1,100 @@
+{
+  "FiscalGate": {
+    "unavailableTitle": "Cette page n’est pas disponible",
+    "backHome": "Retour à l’accueil",
+    "unavailableBody": "Elle a peut-être été déplacée, ou elle n’est pas encore ouverte.",
+    "offNote": "Le parrainage fiscal est désactivé. Vous seul pouvez le voir pendant que vous le configurez ; les membres ne voient rien tant que vous ne l’activez pas.",
+    "adminModules": "Admin, Modules"
+  },
+  "Status": {
+    "submitted": "En attente d’examen",
+    "approved": "Acceptée",
+    "declined": "Refusée",
+    "withdrawn": "Retirée"
+  },
+  "FiscalPage": {
+    "eyebrow": "Le Collective",
+    "title": "Parrainage fiscal",
+    "apply": "Demander un parrainage",
+    "projects": "Projets parrainés",
+    "aMember": "Un membre",
+    "goal": "Objectif {{amount}}",
+    "hidden": "Masqué",
+    "emptyTitle": "Aucun projet parrainé pour l’instant",
+    "emptyBody": "Les projets acceptés apparaissent ici avec leur propre page."
+  },
+  "FeeTerms": {
+    "heading": "Conditions de frais"
+  },
+  "MyApplications": {
+    "heading": "Mes candidatures",
+    "empty": "Vous n’avez pas encore postulé.",
+    "statusLine": "{{status}} · envoyée {{ago}}",
+    "seeProject": "Voir la page du projet",
+    "withdraw": "Retirer"
+  },
+  "ReviewQueue": {
+    "heading": "Candidatures à examiner",
+    "waiting_one": "({{count}} en attente)",
+    "waiting_other": "({{count}} en attente)",
+    "nothing": "Rien en attente.",
+    "decided": "Traitées ({{n}})"
+  },
+  "ReviewCard": {
+    "meta": "{{name}} · envoyée {{ago}} · budget {{budget}}",
+    "timeline": "Calendrier :",
+    "confirmed": "Confirmé : détient les droits d’auteur, usage caritatif des fonds, accepte les conditions de frais.",
+    "note": "Note au candidat (facultatif)",
+    "approve": "Accepter",
+    "decline": "Refuser"
+  },
+  "SettingsEditor": {
+    "heading": "Réglages",
+    "superAdmin": "(Super Admin)",
+    "intro": "Introduction",
+    "feeTerms": "Conditions de frais (les candidats les acceptent)",
+    "donations": "Ouvrir les dons. Seulement une fois le statut d’organisme à but non lucratif accordé et les paiements configurés ; tant que les paiements ne sont pas connectés, le bouton de don ne débite personne.",
+    "saved": "Enregistré.",
+    "save": "Enregistrer les réglages"
+  },
+  "FiscalApplyPage": {
+    "signInTitle": "Connectez-vous pour postuler",
+    "signIn": "Se connecter",
+    "signInBody": "Le parrainage fiscal est réservé aux membres du Collective.",
+    "intro": "Présentez votre projet à l’équipe. Vous recevrez la réponse ici, dans Mes candidatures.",
+    "projectTitle": "Titre du projet",
+    "logline": "Logline (une ou deux phrases)",
+    "about": "À propos du projet",
+    "aboutPlaceholder": "Format, durée, équipe, où vous en êtes, à quoi servira l’argent.",
+    "budget": "Budget total (dollars américains)",
+    "timeline": "Calendrier",
+    "timelinePlaceholder": "p. ex. tournage au printemps, fin à l’automne",
+    "confirm": "Merci de confirmer",
+    "copyright": "Je détiens (ou ma société détient) les droits d’auteur de ce projet, ou les droits pour le réaliser.",
+    "charitable": "L’argent récolté par le Collective servira uniquement à réaliser ce projet, dans son but caritatif et éducatif.",
+    "feeTerms": "J’ai lu et j’accepte les conditions de frais ci-dessus.",
+    "send": "Envoyer la candidature"
+  },
+  "FiscalProjectPage": {
+    "unavailableTitle": "Ce projet n’est pas disponible",
+    "allProjects": "Tous les projets parrainés",
+    "unavailableBody": "Il a peut-être été masqué ou renommé.",
+    "sponsored": "Parrainé fiscalement par le Collective",
+    "hidden": "Cette page est masquée pour les membres.",
+    "edit": "Modifier la page"
+  },
+  "DonateBox": {
+    "heading": "Soutenir ce film",
+    "goal": "Objectif : {{amount}}",
+    "amount": "Montant",
+    "donate": "Donner {{amount}}",
+    "closed": "Les dons ouvriront une fois le statut d’organisme à but non lucratif du Collective accordé.",
+    "demo": "Aperçu : rien n’est débité"
+  },
+  "ProjectEditor": {
+    "title": "Titre",
+    "logline": "Logline",
+    "goal": "Objectif (dollars américains, facultatif)",
+    "published": "Montrer cette page aux membres"
+  }
+}

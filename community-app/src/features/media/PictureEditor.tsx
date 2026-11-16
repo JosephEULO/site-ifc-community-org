@@ -13,6 +13,7 @@ import type { MockStill } from '@/core/types';
 import { Button, Icon, MockBadge, pictureStyle, ShadeOverlay } from '@/design-system';
 import { IMAGE_LIMITS, optimizeImage } from './imageOptimizer';
 import { createMockUploadAdapter, formatBytes, isAudioFile, isVideoFile, kindOf, MAX_IMAGE_BYTES } from './uploadAdapter';
+import { fmtNumber, useT } from '@/core/i18n';
 
 /** Used only when a screen doesn't say whose picture it is: it stays in this browser. */
 const localOnly = createMockUploadAdapter({ tickMs: 40, steps: 8 });
@@ -48,8 +49,9 @@ export interface PictureEditorProps {
 }
 
 export function PictureEditButton(props: PictureEditorProps) {
+  const { t } = useT('media');
   const [open, setOpen] = useState(false);
-  const label = props.label ?? (props.slot === 'banner' ? 'Change banner' : 'Change picture');
+  const label = props.label ?? (props.slot === 'banner' ? t('PictureEditor.changeBanner') : t('PictureEditor.changePicture'));
   return (
     <>
       <button
@@ -61,7 +63,7 @@ export function PictureEditButton(props: PictureEditorProps) {
           props.className,
         )}
       >
-        <Icon name="image" className="size-4" />{label}<span className="sr-only"> for {props.ownerLabel}</span>
+        <Icon name="image" className="size-4" />{label}<span className="sr-only"> {t('PictureEditor.forOwner', { owner: props.ownerLabel })}</span>
       </button>
       {open && <PictureEditorDialog {...props} onClose={() => setOpen(false)} />}
     </>
@@ -69,6 +71,7 @@ export function PictureEditButton(props: PictureEditorProps) {
 }
 
 export function PictureEditorDialog({ slot, ownerLabel, current, initials, shape = 'round', onSave, onClose, shadeValue, onSaveShade, heading, owner }: PictureEditorProps & { onClose: () => void }) {
+  const { t } = useT('media');
   const withShade = shadeValue !== undefined;
   const [shade, setShade] = useState(shadeValue ?? 0);
   const [src, setSrc] = useState<string | null>(current.src ?? null);
@@ -83,15 +86,16 @@ export function PictureEditorDialog({ slot, ownerLabel, current, initials, shape
   const abort = useRef<AbortController | null>(null);
   const ids = { x: useId(), y: useId(), zoom: useId(), shade: useId() };
   const isBanner = slot === 'banner';
-  const word = isBanner ? 'banner' : 'picture';
+  // Keys come in banner/picture pairs (e.g. PictureEditor.banner.change / PictureEditor.picture.change).
+  const w = (key: string) => t(`PictureEditor.${isBanner ? 'banner' : 'picture'}.${key}`);
 
   useEffect(() => () => abort.current?.abort(), []);
 
   async function choose(file: File | undefined) {
     if (!file) return;
     setError(null);
-    if (isAudioFile(file) || isVideoFile(file) || kindOf(file) !== 'image') return setError('Choose a JPG, PNG, WebP, GIF or AVIF image.');
-    if (file.size > MAX_IMAGE_BYTES) return setError('That image is larger than 10 MB. Try exporting a smaller one.');
+    if (isAudioFile(file) || isVideoFile(file) || kindOf(file) !== 'image') return setError(t('PictureEditor.notImage'));
+    if (file.size > MAX_IMAGE_BYTES) return setError(t('PictureEditor.tooLarge'));
     const optimized = await optimizeImage(file, isBanner ? IMAGE_LIMITS.banner : IMAGE_LIMITS.avatar);
     abort.current?.abort();
     const controller = new AbortController();
@@ -103,10 +107,10 @@ export function PictureEditorDialog({ slot, ownerLabel, current, initials, shape
       setSrc(uploaded.url);
       setFocusX(50); setFocusY(50); setZoom(1);
       setNote(optimized.optimized
-        ? `Optimised for the web: ${formatBytes(optimized.before)} → ${formatBytes(optimized.after)}${optimized.width ? `, ${optimized.width} × ${optimized.height}` : ''}. Location data removed.`
+        ? t('AttachmentRow.optimised', { before: formatBytes(optimized.before), after: formatBytes(optimized.after), size: optimized.width ? `, ${optimized.width} × ${optimized.height}` : '' })
         : null);
     } catch (e) {
-      if (!controller.signal.aborted) setError(e instanceof Error ? e.message : 'The upload failed. Try again.');
+      if (!controller.signal.aborted) setError(e instanceof Error ? e.message : t('PictureEditor.uploadFailed'));
     } finally {
       setProgress(null);
     }
@@ -116,14 +120,14 @@ export function PictureEditorDialog({ slot, ownerLabel, current, initials, shape
     setSaving(true);
     const result = await onSave(picture);
     setSaving(false);
-    if (!result.ok) return setError(result.errors?.[0] ?? 'That didn’t save. Try again.');
+    if (!result.ok) return setError(result.errors?.[0] ?? t('PictureEditor.saveFailed'));
     onClose();
   }
 
   const preview: MockStill = { ...current, src: src ?? undefined, focusX, focusY, zoom };
   const slider = (id: string, label: string, value: number, set: (v: number) => void, min: number, max: number, step: number, text: string, enabled = Boolean(src)) => (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="flex justify-between text-[11px] font-semibold uppercase tracking-[0.14em] text-muted"><span>{label}</span><span className="normal-case tracking-normal" aria-hidden>{text}</span></label>
+      <label htmlFor={id} className="flex justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted"><span>{label}</span><span className="normal-case tracking-normal" aria-hidden>{text}</span></label>
       <input id={id} type="range" min={min} max={max} step={step} value={value} aria-valuetext={text} disabled={!enabled} onChange={(e) => set(Number(e.target.value))} className="accent-[var(--color-tungsten)]" />
     </div>
   );
@@ -134,7 +138,7 @@ export function PictureEditorDialog({ slot, ownerLabel, current, initials, shape
     setSaving(true);
     const result = await onSaveShade(shade);
     setSaving(false);
-    if (!result.ok) return setError(result.errors?.[0] ?? 'That didn’t save. Try again.');
+    if (!result.ok) return setError(result.errors?.[0] ?? t('PictureEditor.saveFailed'));
     onClose();
   }
 
@@ -143,9 +147,9 @@ export function PictureEditorDialog({ slot, ownerLabel, current, initials, shape
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/70" />
         <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto border-t border-line bg-surface p-6 text-text sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-[min(92vw,620px)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:border">
-          <Dialog.Title className="font-display text-3xl">{heading ?? `Change ${word}`}</Dialog.Title>
+          <Dialog.Title className="font-display text-3xl">{heading ?? w('change')}</Dialog.Title>
           <Dialog.Description className="mt-1 text-sm text-muted">
-            {isBanner ? `The wide image across the top of ${ownerLabel} page.` : `The ${shape} picture shown with ${ownerLabel} name.`} Images are optimised for the web as they upload.
+            {isBanner ? t('PictureEditor.bannerDescription', { owner: ownerLabel }) : t(shape === 'square' ? 'PictureEditor.squareDescription' : 'PictureEditor.roundDescription', { owner: ownerLabel })} {t('PictureEditor.optimisedNote')}
           </Dialog.Description>
 
           <div className="mt-5 flex justify-center">
@@ -156,39 +160,39 @@ export function PictureEditorDialog({ slot, ownerLabel, current, initials, shape
               {withShade && shade > 0 && <ShadeOverlay shade={shade} />}
             </div>
           </div>
-          <p className="mt-2 text-center text-xs text-muted">{src ? 'Preview of how it will be cropped.' : `No ${word} yet: a generated frame shows instead.`}</p>
+          <p className="mt-2 text-center text-xs text-muted">{src ? t('PictureEditor.previewNote') : w('none')}</p>
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <Button type="button" variant="secondary" onClick={() => fileInput.current?.click()} disabled={progress !== null}>{src ? 'Choose another image' : 'Choose an image'}</Button>
-            <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" className="sr-only" tabIndex={-1} aria-label={`Choose a ${word} image`} onChange={(e) => { void choose(e.target.files?.[0]); e.target.value = ''; }} />
-            {(BACKEND === 'mock' || !owner) && <MockBadge>Mock upload: this browser session only</MockBadge>}
+            <Button type="button" variant="secondary" onClick={() => fileInput.current?.click()} disabled={progress !== null}>{src ? t('PictureEditor.chooseAnother') : t('PictureEditor.choose')}</Button>
+            <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" className="sr-only" tabIndex={-1} aria-label={w('chooseLabel')} onChange={(e) => { void choose(e.target.files?.[0]); e.target.value = ''; }} />
+            {(BACKEND === 'mock' || !owner) && <MockBadge>{t('PictureEditor.mockUpload')}</MockBadge>}
           </div>
           {progress !== null && (
-            <div role="progressbar" aria-label={`Uploading ${word}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} className="mt-3 h-1 w-full bg-line">
+            <div role="progressbar" aria-label={w('uploading')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} className="mt-3 h-1 w-full bg-line">
               <div className="h-full bg-tungsten" style={{ width: `${Math.round(progress * 100)}%` }} />
             </div>
           )}
           {note && <p className="mt-2 text-xs text-muted">{note}</p>}
 
           <fieldset className="mt-5 grid gap-4 sm:grid-cols-3" disabled={!src}>
-            <legend className="sr-only">Position</legend>
-            {slider(ids.x, 'Left to right', focusX, setFocusX, 0, 100, 1, `${focusX}%`)}
-            {slider(ids.y, 'Top to bottom', focusY, setFocusY, 0, 100, 1, `${focusY}%`)}
-            {slider(ids.zoom, 'Zoom', zoom, setZoom, 1, 3, 0.05, `${Math.round(zoom * 100)}%`)}
+            <legend className="sr-only">{t('PictureEditor.position')}</legend>
+            {slider(ids.x, t('PictureEditor.leftRight'), focusX, setFocusX, 0, 100, 1, fmtNumber(focusX / 100, { style: 'percent' }))}
+            {slider(ids.y, t('PictureEditor.topBottom'), focusY, setFocusY, 0, 100, 1, fmtNumber(focusY / 100, { style: 'percent' }))}
+            {slider(ids.zoom, t('PictureEditor.zoom'), zoom, setZoom, 1, 3, 0.05, fmtNumber(zoom, { style: 'percent', maximumFractionDigits: 0 }))}
           </fieldset>
           {withShade && (
             <div className="mt-4">
-              {slider(ids.shade, 'Gradient', shade, setShade, 0, 80, 5, shade === 0 ? 'Off' : `${shade}%`, true)}
-              <p className="mt-1 text-xs text-muted">Darkens the bottom of the banner so the Space name stays easy to read.</p>
+              {slider(ids.shade, t('PictureEditor.gradient'), shade, setShade, 0, 80, 5, shade === 0 ? t('common:off') : fmtNumber(shade / 100, { style: 'percent' }), true)}
+              <p className="mt-1 text-xs text-muted">{t('PictureEditor.gradientHint')}</p>
             </div>
           )}
 
           {error && <p role="alert" className="mt-4 text-sm text-danger">{error}</p>}
 
           <div className="mt-6 flex flex-wrap justify-end gap-3">
-            {current.src && <Button type="button" variant="ghost" onClick={() => void save(null)} disabled={saving}>Remove {word}</Button>}
-            <Dialog.Close asChild><Button type="button" variant="ghost">Cancel</Button></Dialog.Close>
-            <Button type="button" disabled={!canSave || saving || progress !== null} onClick={() => (src ? void save({ src, focusX, focusY, zoom, ...(withShade ? { shade } : {}) }) : void saveShadeOnly())}>{saving ? 'Saving…' : src ? `Save ${word}` : 'Save gradient'}</Button>
+            {current.src && <Button type="button" variant="ghost" onClick={() => void save(null)} disabled={saving}>{w('remove')}</Button>}
+            <Dialog.Close asChild><Button type="button" variant="ghost">{t('common:cancel')}</Button></Dialog.Close>
+            <Button type="button" disabled={!canSave || saving || progress !== null} onClick={() => (src ? void save({ src, focusX, focusY, zoom, ...(withShade ? { shade } : {}) }) : void saveShadeOnly())}>{saving ? t('common:saving') : src ? w('save') : t('PictureEditor.saveGradient')}</Button>
           </div>
         </Dialog.Content>
       </Dialog.Portal>

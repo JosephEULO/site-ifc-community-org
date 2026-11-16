@@ -19,6 +19,7 @@ import { canModerate, isSuperAdmin } from '../permissions';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
 import { DRAFT_HELP_TEXT } from './helpText';
+import { t } from '@/core/i18n';
 import {
   DEFAULT_RETENTION, RETENTION_LIMITS, type BugInput, type BugReport, type BugStatus, type ClientErrorInput, type ClientErrorRow, type HelpPage,
   type MemberInviteRow, type RetentionSettings, type SiteHealth, type SupportChat, type SupportChatWithMessages, type SupportMessage,
@@ -38,6 +39,8 @@ export const ONLY_SUPER_ADMIN = 'Only the Super Admin can do that.';
 export const ONLY_SUPPORT_TEAM = 'Only the support team can do that.';
 /** Shown wherever the demo helper speaks. */
 export const DEMO_HELPER_LABEL = 'Preview: a scripted demo of the AI helper that quotes the help text. On the live site Claude writes the answers.';
+/** DEMO_HELPER_LABEL in the member's language, for screens. */
+export const demoHelperLabel = () => t('core:Operations.demoHelper');
 
 /** The viewer as the demo stores know them, never as the screen claims. */
 function trusted(claimed: Viewer): Viewer {
@@ -237,9 +240,11 @@ export function listMemberInvites(claimed: Viewer): Promise<MemberInviteRow[] | 
 
 /** The preview has no invite emails, so an invite link only explains what would happen. */
 export function acceptMemberInvite(_code: string): Promise<WriteResult<null>> {
-  return delay({ ok: false as const, errors: [ACCEPT_INVITE_DEMO] });
+  return delay({ ok: false as const, errors: [acceptInviteDemo()] });
 }
 export const ACCEPT_INVITE_DEMO = 'This preview uses demo accounts, so invite links don’t sign anyone in. On the live site this link signs the new member in and asks them to choose a password.';
+/** ACCEPT_INVITE_DEMO in the member's language: what the preview answers, and what the screen compares and shows. */
+export const acceptInviteDemo = () => t('core:Operations.acceptInviteDemo');
 
 export function resendMemberInvite(claimed: Viewer, memberId: string): Promise<WriteResult<null>> {
   const viewer = trusted(claimed);

@@ -20,10 +20,15 @@ import { LAB_SPACE_ID } from '@/core/api/seed';
 import { eventDate } from '@/core/format';
 import { COMMUNITY_IS_DEMO } from '@/core/community';
 import { Button, Card, DateTile, MockBadge, PageHeader, Pill, Reveal, Skeleton } from '@/design-system';
+import { useT } from '@/core/i18n';
+import { useEventLabels } from './labels';
+import { TranslatedText } from '@/features/languages/Translated';
 
 /** One event: its banner, picture and details, and for whoever may change it an About editor and an Admin section. */
 export function EventCard({ event: e, onEdit, standalone = false, locked = false }: { event: CommunityEvent; onEdit: () => void; /** On the event's own page: a taller banner, the title as the page heading. */ standalone?: boolean; /** A Lab event seen from outside the Lab: no details or RSVP (Joey, 2026-11-16). */ locked?: boolean }) {
   const { viewer } = useViewer();
+  const { t } = useT('events');
+  const labels = useEventLabels();
   const refresh = useRefreshAfterPicture();
   const [editingAbout, setEditingAbout] = useState(false);
   const d = eventDate(e.startsAt);
@@ -40,7 +45,7 @@ export function EventCard({ event: e, onEdit, standalone = false, locked = false
   const image = e.image ?? fallback;
   const showAvatar = e.showAvatar !== false;
   const owner = { kind: 'event', id: e.id } as const;
-  const ownerLabel = `${e.title}’s`;
+  const ownerLabel = t('EventCard.ownerLabel', { title: e.title });
   return (
     <Card className="overflow-hidden">
       <HeroBanner banner={shownBanner} hero={realSlides ? e.hero : undefined} label={e.title} compact={!standalone} showAdminNotes={isSuperAdmin(viewer)} decorative className={standalone ? 'h-36 sm:h-52' : 'h-24 sm:h-28'} />
@@ -55,32 +60,32 @@ export function EventCard({ event: e, onEdit, standalone = false, locked = false
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <Pill tone={e.spaceId === LAB_SPACE_ID ? 'lab' : 'neutral'}>{e.kind}</Pill>
-            {e.status === 'cancelled' && <Pill className="border-danger/60 text-danger">Cancelled</Pill>}
-            {e.status === 'postponed' && <Pill tone="tungsten">Postponed</Pill>}
-            {e.spaceId === LAB_SPACE_ID && <span className="text-xs text-projector">Lab members</span>}
-            {e.approval === 'pending' && <Pill tone="tungsten">Waiting for approval</Pill>}
-            {e.approval === 'declined' && <Pill className="border-danger/60 text-danger">Declined{e.approvalNote ? `: ${e.approvalNote}` : ''}</Pill>}
+            <Pill tone={e.spaceId === LAB_SPACE_ID ? 'lab' : 'neutral'}>{labels.kind(e.kind)}</Pill>
+            {e.status === 'cancelled' && <Pill className="border-danger/60 text-danger">{labels.status('cancelled')}</Pill>}
+            {e.status === 'postponed' && <Pill tone="tungsten">{labels.status('postponed')}</Pill>}
+            {e.spaceId === LAB_SPACE_ID && <span className="text-xs text-projector">{t('EventCard.labMembers')}</span>}
+            {e.approval === 'pending' && <Pill tone="tungsten">{t('EventCard.pending')}</Pill>}
+            {e.approval === 'declined' && <Pill className="border-danger/60 text-danger">{e.approvalNote ? t('EventCard.declinedNote', { note: e.approvalNote }) : t('EventCard.declined')}</Pill>}
           </div>
           {standalone
             ? <h1 className="mt-2 font-display text-3xl sm:text-4xl">{e.title}</h1>
             : <h2 className="mt-2 font-display text-2xl"><Link to={`/events/${e.id}`} className="hover:text-tungsten focus-visible:underline">{e.title}</Link></h2>}
           <p className="mt-1 text-sm text-muted">{d.full} · {e.location}</p>
-          <p className="mt-2 text-sm text-text/85">{e.summary}</p>
-          {!standalone && <Link to={`/events/${e.id}`} className="mt-2 inline-block text-sm text-tungsten hover:underline">View event<span className="sr-only">: {e.title}</span></Link>}
+          <TranslatedText kind="event" id={e.id} field="summary" text={e.summary} className="mt-2 text-sm text-text/85" />
+          {!standalone && <Link to={`/events/${e.id}`} className="mt-2 inline-block text-sm text-tungsten hover:underline">{t('EventCard.view')}<span className="sr-only">: {e.title}</span></Link>}
           {locked ? (
-            <p className="mt-3 text-sm text-text/85">This event is for Indie Film Lab members. <Link to="/lab" className="text-tungsten hover:underline">About the Lab</Link></p>
+            <p className="mt-3 text-sm text-text/85">{t('EventCard.locked')} <Link to="/lab" className="text-tungsten hover:underline">{t('EventCard.aboutLab')}</Link></p>
           ) : (
             <>
               <EditableAbout
-                kind="event" name={e.title} text={e.description ?? ''} canEdit={canManage} size="sm"
+                kind="event" name={e.title} text={e.description ?? ''} canEdit={canManage} size="sm" translate={{ kind: 'event', id: e.id, field: 'description' }}
                 editing={editingAbout} onEditingChange={setEditingAbout}
                 onSave={async (text) => refresh(await setPageAbout(viewer, owner, text))}
               />
               {(e.approval ?? 'approved') === 'approved' && <EventRsvp event={e} />}
             </>
           )}
-          {canManage && <Button type="button" variant="ghost" className="mt-1 px-3 py-1.5" onClick={onEdit}>Edit event<span className="sr-only">: {e.title}</span></Button>}
+          {canManage && <Button type="button" variant="ghost" className="mt-1 px-3 py-1.5" onClick={onEdit}>{t('EventCard.edit')}<span className="sr-only">: {e.title}</span></Button>}
           {(canManage || canEditPictures) && (
             <AdminSection context={e.title} className="mt-3">
               <PageAdminPanel
@@ -91,8 +96,8 @@ export function EventCard({ event: e, onEdit, standalone = false, locked = false
                 slides={{ owner, banner, onChanged: refresh }}
                 picture={canEditPictures ? { current: image, initials: e.title.slice(0, 2), onSave: async (p) => refresh(await setEventPicture(viewer, e.id, 'avatar', p)) } : undefined}
                 pictureToggle={canManage ? {
-                  checked: showAvatar, label: 'Show the event picture over the banner',
-                  hint: 'On by default. Off: the banner shows without the event picture.',
+                  checked: showAvatar, label: t('EventCard.pictureToggle'),
+                  hint: t('EventCard.pictureToggleHint'),
                   onChange: async (on) => refresh(await setPageShowAvatar(viewer, owner, on)),
                 } : undefined}
                 about={canManage ? { onEdit: () => setEditingAbout(true) } : undefined}
@@ -111,10 +116,11 @@ export function EventsPage() {
   const { viewer } = useViewer();
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<CommunityEvent | null>(null);
+  const { t } = useT('events');
   return (
     <div>
-      <PageHeader eyebrow="Gather" title="Events & Workshops" actions={<div className="flex flex-wrap items-center gap-3">{COMMUNITY_IS_DEMO && <MockBadge>Preview: RSVPs stay in this browser</MockBadge>}{canManageCommunityContent(viewer) && <Button type="button" onClick={() => setCreating(true)}>Create an event</Button>}</div>}>
-        Workshops, screenings, mixers and Rough Cuts nights, online and across NY, NJ and Philadelphia.
+      <PageHeader eyebrow={t('EventsPage.eyebrow')} title={t('EventsPage.title')} actions={<div className="flex flex-wrap items-center gap-3">{COMMUNITY_IS_DEMO && <MockBadge>{t('EventsPage.preview')}</MockBadge>}{canManageCommunityContent(viewer) && <Button type="button" onClick={() => setCreating(true)}>{t('EventsPage.create')}</Button>}</div>}>
+        {t('EventsPage.intro')}
       </PageHeader>
       <ul className="flex flex-col gap-4">
         {isLoading && [0, 1].map((i) => <li key={i}><Skeleton className="h-28" /></li>)}
@@ -134,21 +140,22 @@ export function EventPage() {
   const dir = useQuery({ queryKey: ['event-directory', account.id], queryFn: () => getEventDirectory(viewer) });
   const { data, isLoading } = useQuery({ queryKey: ['events'], queryFn: getEvents });
   const [editing, setEditing] = useState(false);
+  const { t } = useT('events');
   const entry = dir.data?.find((x) => x.event.id === id);
   const event = entry?.event ?? data?.find((e) => e.id === id);
   if (isLoading || dir.isLoading) return <Skeleton className="h-96" />;
   if (!event) {
     return (
       <div className="flex flex-col gap-4">
-        <h1 className="font-display text-3xl">This event isn’t available</h1>
-        <p className="text-muted">It may have been removed, or it may be for members of a Space you’re not in.</p>
-        <Link to="/events" className="text-tungsten hover:underline">See all events</Link>
+        <h1 className="font-display text-3xl">{t('EventPage.missing')}</h1>
+        <p className="text-muted">{t('EventPage.missingBody')}</p>
+        <Link to="/events" className="text-tungsten hover:underline">{t('EventPage.seeAll')}</Link>
       </div>
     );
   }
   return (
     <div className="flex flex-col gap-4">
-      <Link to="/events" className="text-sm text-muted hover:text-tungsten">← All events</Link>
+      <Link to="/events" className="text-sm text-muted hover:text-tungsten">← {t('EventPage.all')}</Link>
       <EventCard event={event} onEdit={() => setEditing(true)} standalone locked={entry?.locked ?? false} />
       {editing && <EventFormDialog event={event} onClose={() => setEditing(false)} />}
     </div>

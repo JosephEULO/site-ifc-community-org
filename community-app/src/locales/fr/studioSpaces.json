@@ -1,0 +1,111 @@
+{
+  "Parts": {
+    "members_one": "{{n}} membre",
+    "members_other": "{{n}} membres",
+    "private": "Privé",
+    "failed": "Ça n’a pas fonctionné.",
+    "unfeature": "Retirer de la une",
+    "feature": "Mettre à la une",
+    "seeChallenges": "Voir les défis",
+    "topicsOf": "Thèmes de {{name}}",
+    "featured": "Espaces à la une",
+    "earlier": "Espaces à la une précédents",
+    "more": "Plus d’Espaces à la une",
+    "joinToCreate": "Rejoindre pour créer un Espace",
+    "create": "Créer un Espace",
+    "request": "Demander un Espace"
+  },
+  "Request": {
+    "description": "Dites à l’équipe à quoi sert l’Espace. S’il est approuvé, l’Espace est créé et vous le modérez.",
+    "name": "Nom",
+    "tagline": "Accroche",
+    "taglinePlaceholder": "Une ligne sur sa raison d’être",
+    "purpose": "À quoi il sert",
+    "who": "Qui peut le rejoindre",
+    "topics": "Thèmes (jusqu’à {{limit}}, séparés par des virgules)",
+    "topicsPlaceholder": "Horreur, effets pratiques",
+    "why": "Pourquoi le Collectif en a besoin (facultatif)",
+    "cancel": "Annuler",
+    "send": "Envoyer la demande"
+  },
+  "Mine": {
+    "leaveConfirm": "Quitter {{name}} ?",
+    "title": "Mes Espaces",
+    "viewAll": "Tout voir",
+    "empty": "Rejoignez un Espace pour le voir ici.",
+    "newPosts": "Nouvelles publications",
+    "more": "Plus d’options pour {{name}}",
+    "open": "Ouvrir",
+    "leave": "Quitter"
+  },
+  "Events": {
+    "title": "Événements à venir dans les Espaces"
+  },
+  "About": {
+    "title": "À propos des Espaces",
+    "body": "Les Espaces sont des communautés thématiques au sein du Collectif. Rejoignez ceux qui existent ou demandez le vôtre pour échanger avec des créatifs qui vous ressemblent, partager votre travail, recevoir des retours et collaborer sur des projets."
+  },
+  "Invites": {
+    "none": "Aucune invitation en attente. Quand les modérateurs d’un Espace vous inviteront, cela apparaîtra ici.",
+    "title": "Mes invitations",
+    "by": "{{name}} vous a invité",
+    "youWere": "Vous avez été invité",
+    "accept": "Accepter",
+    "decline": "Refuser"
+  },
+  "Requests": {
+    "status": {
+      "pending": "En attente de l’équipe",
+      "approved": "Approuvé",
+      "declined": "Non approuvé"
+    },
+    "none": "Vous n’avez encore demandé aucun Espace.",
+    "title": "Mes demandes",
+    "teamSaid": "L’équipe a répondu : « {{note}} »",
+    "open": "Ouvrir votre Espace"
+  },
+  "Page": {
+    "tabs": {
+      "all": "Tous les Espaces",
+      "mine": "Mes Espaces",
+      "explore": "Explorer",
+      "invites": "Mes invitations",
+      "requests": "Mes demandes"
+    },
+    "types": {
+      "all": "Tous les types",
+      "public": "Ouvert",
+      "members": "Membres uniquement",
+      "private": "Privé"
+    },
+    "photoLabel": "En-tête Espaces",
+    "title": "Espaces",
+    "intro": "Des communautés par centres d’intérêt pour échanger, collaborer, apprendre et créer ensemble.",
+    "views": "Vues des Espaces",
+    "waiting": " en attente",
+    "search": "Rechercher des Espaces",
+    "searchPlaceholder": "Rechercher des Espaces…",
+    "type": "Type",
+    "topic": "Thème",
+    "allTopics": "Tous les thèmes",
+    "layout": "Affichage",
+    "grid": "Grille",
+    "list": "Liste",
+    "mine": "Mes Espaces",
+    "explore": "Espaces à explorer",
+    "all": "Tous les Espaces",
+    "sortBy": "Trier par",
+    "active": "Les plus actifs",
+    "members": "Le plus de membres",
+    "newest": "Les plus récents",
+    "name": "Nom de A à Z",
+    "noneMine": "Vous n’avez encore rejoint aucun Espace",
+    "noMatch": "Aucun Espace ne correspond pour l’instant",
+    "noneMineBody": "Explorez les Espaces et rejoignez ceux qui correspondent à votre travail.",
+    "noMatchBody": "Essayez une autre recherche, un autre type ou thème.",
+    "showing_one": "{{shown}} sur {{count}} Espace",
+    "showing_other": "{{shown}} sur {{count}} Espaces",
+    "loadMore": "Charger plus",
+    "aside": "Vos Espaces"
+  }
+}

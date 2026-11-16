@@ -2,6 +2,7 @@
  * DEMO SETTINGS STORE: each member's personal settings, saved in this browser only.
  * Phase 2 moves these to the member's account in the database (one row per member).
  */
+import { t } from '@/core/i18n';
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 
@@ -103,7 +104,7 @@ export function settingsProblems(s: MemberSettings): string[] {
     .every((b) => typeof b === 'boolean');
   return ok(SETTING_CHOICES.theme, s.theme) && ok(SETTING_CHOICES.digest, n.digest) && ok(SETTING_CHOICES.profileVisibleTo, p.profileVisibleTo)
     && ok(SETTING_CHOICES.audience, p.whoCanTag) && ok(SETTING_CHOICES.audience, p.whoCanMessage) && bools
-    ? [] : ['Those settings can’t be saved.'];
+    ? [] : [t('core:Settings.cantSave')];
 }
 
 /** Turns a theme choice into the theme to show, following the device for "system". */

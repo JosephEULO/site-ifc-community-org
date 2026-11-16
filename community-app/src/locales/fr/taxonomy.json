@@ -1,0 +1,307 @@
+{
+  "roles": {
+    "actor": "Acteur",
+    "voice-actor": "Comédien voix-off",
+    "stunt-performer": "Cascadeur",
+    "dancer": "Danseur",
+    "movement-artist": "Artiste du mouvement",
+    "host": "Présentateur",
+    "background": "Figurant",
+    "screenwriter": "Scénariste",
+    "writer": "Auteur",
+    "composer": "Compositeur",
+    "musician": "Musicien",
+    "photographer": "Photographe",
+    "illustrator": "Illustrateur ou storyboarder",
+    "animator": "Animateur",
+    "production-designer": "Chef décorateur",
+    "art-director": "Directeur artistique",
+    "set-decorator": "Ensemblier",
+    "props": "Accessoiriste",
+    "costume-designer": "Chef costumier",
+    "wardrobe": "Habilleur",
+    "makeup-artist": "Coiffure et maquillage",
+    "sfx-makeup": "Maquillage effets spéciaux",
+    "director": "Réalisateur",
+    "assistant-director": "Assistant réalisateur",
+    "casting-director": "Directeur de casting",
+    "script-supervisor": "Scripte",
+    "producer": "Producteur",
+    "executive-producer": "Producteur exécutif",
+    "line-producer": "Directeur de production",
+    "location-manager": "Régisseur d’extérieurs",
+    "production-manager": "Régisseur général",
+    "production-coordinator": "Coordinateur de production",
+    "production-assistant": "Assistant de production",
+    "showrunner": "Créateur / Showrunner",
+    "development": "Développement",
+    "story-editor": "Script-éditeur",
+    "cinematographer": "Chef opérateur",
+    "dop": "DoP",
+    "camera-operator": "Cadreur",
+    "first-ac": "1er assistant caméra",
+    "second-ac": "2e assistant caméra",
+    "dit": "DIT",
+    "drone-operator": "Télépilote de drone",
+    "steadicam-operator": "Opérateur Steadicam",
+    "bts-photographer": "Photographe de plateau",
+    "gaffer": "Chef électricien",
+    "best-boy": "Sous-chef électricien",
+    "key-grip": "Chef machiniste",
+    "grip": "Machiniste",
+    "production-sound-mixer": "Chef opérateur du son",
+    "boom-operator": "Perchman",
+    "sound": "Designer sonore",
+    "re-recording-mixer": "Mixeur",
+    "editor": "Monteur",
+    "assistant-editor": "Assistant monteur",
+    "colorist": "Étalonneur",
+    "vfx-artist": "Artiste VFX",
+    "motion-graphics": "Motion design"
+  },
+  "showAs": {
+    "actor": {
+      "actress": "Actrice"
+    }
+  },
+  "categories": {
+    "actor": {
+      "label": "Acteur",
+      "description": "Interprètes à l’écran, sur scène et au micro."
+    },
+    "artist": {
+      "label": "Artiste",
+      "description": "Auteurs, compositeurs, designers et artistes visuels."
+    },
+    "filmmaker": {
+      "label": "Cinéaste",
+      "description": "Réalisateurs, producteurs et équipe de production."
+    }
+  },
+  "departments": {
+    "directing": "Réalisation",
+    "producing": "Production",
+    "writing": "Écriture",
+    "camera": "Image",
+    "lighting-grip": "Lumière et machinerie",
+    "sound": "Son",
+    "post": "Postproduction",
+    "art": "Décors, costumes et maquillage"
+  },
+  "sections": {
+    "headshots": {
+      "label": "Portraits",
+      "description": "Portraits récents avec le crédit du photographe.",
+      "fields": {
+        "media": "Image",
+        "caption": "Photographe ou légende"
+      }
+    },
+    "acting-reel": {
+      "label": "Bande démo de jeu",
+      "description": "Bandes démo YouTube ou Vimeo, côte à côte.",
+      "fields": {
+        "video": "Lien vidéo",
+        "title": "Titre",
+        "length": "Durée"
+      }
+    },
+    "acting-credits": {
+      "label": "Crédits d’interprétation",
+      "description": "Production, rôle, réalisateur et année.",
+      "fields": {
+        "title": "Titre",
+        "role": "Personnage ou rôle",
+        "year": "Année",
+        "note": "Réalisateur, festival ou lien"
+      },
+      "placeholders": {
+        "title": "Titre du projet"
+      }
+    },
+    "special-skills": {
+      "label": "Compétences particulières",
+      "description": "Accents, langues, combat scénique, instruments.",
+      "fields": {
+        "item": "Compétence"
+      }
+    },
+    "filmography": {
+      "label": "Filmographie",
+      "description": "Titres, années, rôles et festivals.",
+      "fields": {
+        "title": "Titre",
+        "role": "Rôle sur le film",
+        "year": "Année",
+        "note": "Réalisateur, festival ou lien"
+      },
+      "placeholders": {
+        "title": "Titre du projet"
+      }
+    },
+    "production-credits": {
+      "label": "Crédits de production",
+      "description": "Titre, département, poste et année.",
+      "fields": {
+        "title": "Titre",
+        "role": "Poste",
+        "year": "Année",
+        "note": "Réalisateur, festival ou lien"
+      },
+      "placeholders": {
+        "title": "Titre du projet"
+      }
+    },
+    "demo-reel": {
+      "label": "Bande démo",
+      "description": "Bandes démo de votre métier, YouTube ou Vimeo, côte à côte.",
+      "fields": {
+        "video": "Lien vidéo",
+        "title": "Titre",
+        "length": "Durée"
+      }
+    },
+    "writing-samples": {
+      "label": "Extraits d’écriture",
+      "description": "Titre, pitch, format et nombre de pages.",
+      "fields": {
+        "title": "Titre",
+        "format": "Format",
+        "detail": "Pitch",
+        "meta": "Pages"
+      },
+      "placeholders": {
+        "meta": "12 pages"
+      }
+    },
+    "audio-samples": {
+      "label": "Extraits audio",
+      "description": "Morceaux, extraits de voix ou mixages.",
+      "fields": {
+        "title": "Titre",
+        "format": "Type",
+        "detail": "Notes",
+        "meta": "Durée"
+      }
+    },
+    "gallery": {
+      "label": "Galerie",
+      "description": "Images avec légendes.",
+      "fields": {
+        "media": "Image",
+        "caption": "Légende"
+      }
+    },
+    "equipment": {
+      "label": "Matériel",
+      "description": "Le matériel que vous possédez ou apportez sur le tournage.",
+      "fields": {
+        "item": "Élément"
+      }
+    }
+  },
+  "options": {
+    "feature": "Long métrage",
+    "short": "Court métrage",
+    "pilot": "Pilote",
+    "play": "Pièce de théâtre",
+    "other": "Autre",
+    "score": "Musique originale",
+    "song": "Chanson",
+    "voiceSample": "Extrait de voix",
+    "mix": "Mixage",
+    "soundDesign": "Design sonore"
+  },
+  "groups": {
+    "actors": {
+      "label": "Acteurs",
+      "tagline": "Trouver des talents",
+      "description": "Des interprètes pour l’écran, la scène et le micro, des premiers rôles à la figuration, en passant par la voix et les cascades.",
+      "parts": {
+        "actors": {
+          "label": "Acteurs"
+        },
+        "voice": {
+          "label": "Voix"
+        },
+        "stunts": {
+          "label": "Cascades"
+        },
+        "background": {
+          "label": "Figuration"
+        },
+        "movement": {
+          "label": "Danse et mouvement"
+        },
+        "hosts": {
+          "label": "Présentateurs"
+        }
+      }
+    },
+    "above-the-line": {
+      "label": "Above-the-Line",
+      "tagline": "Réaliser, produire, écrire",
+      "description": "Les postes créatifs et de direction qui guident un film du développement jusqu’à l’écran.",
+      "parts": {
+        "directors": {
+          "label": "Réalisateurs"
+        },
+        "producers": {
+          "label": "Producteurs"
+        },
+        "writers": {
+          "label": "Scénaristes"
+        },
+        "creators": {
+          "label": "Créateurs",
+          "note": "Showrunners"
+        },
+        "executive-producers": {
+          "label": "Producteurs exécutifs"
+        },
+        "development": {
+          "label": "Développement",
+          "note": "Scénario, histoire, packaging"
+        }
+      }
+    },
+    "below-the-line": {
+      "label": "Below-the-Line",
+      "tagline": "Équipe et départements",
+      "description": "L’équipe et les départements qui fabriquent l’image et le son, sur le tournage et en postproduction.",
+      "parts": {
+        "camera": {
+          "label": "Image"
+        },
+        "lighting-grip": {
+          "label": "Lumière et machinerie"
+        },
+        "sound": {
+          "label": "Son"
+        },
+        "art": {
+          "label": "Décors"
+        },
+        "hmw": {
+          "label": "Coiffure, maquillage et costumes"
+        },
+        "post": {
+          "label": "Postproduction"
+        },
+        "production": {
+          "label": "Production",
+          "note": "Assistants réalisateur, coordinateurs, assistants de production"
+        }
+      }
+    }
+  },
+  "errors": {
+    "choosePrimary": "Choisissez un rôle principal.",
+    "atMost": "Choisissez au plus {{max}} rôles.",
+    "inOrder": "Les rôles se remplissent dans l’ordre : principal, puis secondaire, puis troisième.",
+    "once": "Chaque rôle ne peut être choisi qu’une fois.",
+    "cantShowAs": "{{role}} ne peut pas s’afficher comme « {{label}} ».",
+    "unknown": "Rôle inconnu : {{id}}",
+    "retired": "{{role}} n’est plus proposé comme nouveau choix."
+  }
+}

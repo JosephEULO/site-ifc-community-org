@@ -9,8 +9,9 @@ import {
 import { Button, Card, MockBadge, Notice, Skeleton } from '@/design-system';
 import { Errors, inputClass, labelClass } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
+import { fmtDateTime, fmtNumber, useT } from '@/core/i18n';
 
-const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');
+const when = (iso: string | null) => (iso ? fmtDateTime(iso, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');
 const STATUS_LABEL: Record<NewsletterIssue['status'], string> = { draft: 'Draft', sending: 'Sending', sent: 'Sent', cancelled: 'Stopped' };
 const people = (n: number) => `${n} ${n === 1 ? 'person' : 'people'}`;
 
@@ -21,6 +22,7 @@ const people = (n: number) => `${n} ${n === 1 ? 'person' : 'people'}`;
  * sends at most the daily limit (280) and carries on the next day. Below: how phone and browser notifications are doing.
  */
 export function NewsletterPanel() {
+  const { t } = useT('outreach');
   const { viewer } = useViewer();
   const version = useSession((s) => s.storeVersion);
   const headingId = useId();
@@ -36,14 +38,14 @@ export function NewsletterPanel() {
   const [cap, setCap] = useState<string | null>(null);
   const [note, setNote] = useState('');
 
-  const save = useAdminMutation((a: { id: string | null }) => saveNewsletterDraft(viewer, a.id, subject, body), () => { setEditing(null); setNote('Draft saved.'); });
+  const save = useAdminMutation((a: { id: string | null }) => saveNewsletterDraft(viewer, a.id, subject, body), () => { setEditing(null); setNote(t('NewsletterPanel.draftSaved')); });
   const act = useAdminMutation((a: { kind: 'test' | 'send' | 'stop' | 'delete'; id: string }) => {
     if (a.kind === 'test') return sendNewsletterTest(viewer, a.id);
     if (a.kind === 'send') return sendNewsletter(viewer, a.id);
     if (a.kind === 'stop') return cancelNewsletter(viewer, a.id);
     return deleteNewsletterDraft(viewer, a.id);
   }, () => setConfirming(null));
-  const saveCap = useAdminMutation((n: number) => saveServiceSettings(viewer, { newsletterDailyCap: n }), () => { setCap(null); setNote('Daily limit saved.'); });
+  const saveCap = useAdminMutation((n: number) => saveServiceSettings(viewer, { newsletterDailyCap: n }), () => { setCap(null); setNote(t('NewsletterPanel.capSaved')); });
 
   if (isLoading || !s) return <Skeleton className="h-64" />;
   const ready = s.moduleOn && s.keysSaved;
@@ -62,10 +64,10 @@ export function NewsletterPanel() {
             <h2 id={headingId} className="font-display text-3xl">Newsletter</h2>
             <p className="mt-1 max-w-2xl text-sm text-muted">Goes by email, through Brevo, to every member unless they turned it off in Settings, and to people who signed up on the site and confirmed their email. Never to AI accounts or demo people. Every email has a one-click unsubscribe link. The site’s own emails (sign-in, notifications) still go through Resend.</p>
           </div>
-          {OUTREACH_IS_DEMO && <MockBadge>Preview: nothing is sent</MockBadge>}
+          {OUTREACH_IS_DEMO && <MockBadge>{t('NewsletterPanel.demo')}</MockBadge>}
         </div>
         {!s.keysSaved ? (
-          <Notice>Save the Brevo API key, sender email and sender name in Admin, API keys, then switch the Newsletter on in Admin, Modules.</Notice>
+          <Notice>{t('NewsletterPanel.noKeys')}</Notice>
         ) : !s.moduleOn ? (
           <Notice>The Brevo keys are saved. Switch the Newsletter on in Admin, Modules to send, and to show members the switch in Settings that turns it off.</Notice>
         ) : null}
@@ -76,17 +78,17 @@ export function NewsletterPanel() {
         </ul>
         <div className="flex flex-wrap items-end gap-3">
           {cap === null ? (
-            <Button variant="secondary" onClick={() => setCap(String(settings?.newsletterDailyCap ?? s.dailyCap))}>Change the daily limit</Button>
+            <Button variant="secondary" onClick={() => setCap(String(settings?.newsletterDailyCap ?? s.dailyCap))}>{t('NewsletterPanel.changeCap')}</Button>
           ) : (
             <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); saveCap.run(Number(cap)); }}>
-              <label className={labelClass}>Emails a day (1 to 300)
+              <label className={labelClass}>{t('NewsletterPanel.capLabel')}
                 <input className={`${inputClass} w-32`} inputMode="numeric" value={cap} onChange={(e) => setCap(e.target.value.replace(/[^0-9]/g, ''))} />
               </label>
-              <Button type="submit" disabled={saveCap.pending}>Save</Button>
-              <Button type="button" variant="ghost" onClick={() => { setCap(null); saveCap.clearErrors(); }}>Cancel</Button>
+              <Button type="submit" disabled={saveCap.pending}>{t('common:save')}</Button>
+              <Button type="button" variant="ghost" onClick={() => { setCap(null); saveCap.clearErrors(); }}>{t('common:cancel')}</Button>
             </form>
           )}
-          <Button onClick={() => open('new')} disabled={editing !== null}>Write a newsletter</Button>
+          <Button onClick={() => open('new')} disabled={editing !== null}>{t('NewsletterPanel.write')}</Button>
         </div>
         <Errors errors={saveCap.errors} />
         {note && <p role="status" className="text-sm text-muted">{note}</p>}
@@ -94,38 +96,45 @@ export function NewsletterPanel() {
 
       {editing !== null && (
         <Card as="section" className="flex flex-col gap-4 p-5">
-          <h3 className="font-display text-2xl">{editing === 'new' ? 'New newsletter' : 'Edit the draft'}</h3>
+          <h3 className="font-display text-2xl">{editing === 'new' ? t('NewsletterPanel.new') : t('NewsletterPanel.editDraft')}</h3>
           <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); save.run({ id: editing === 'new' ? null : editing.id }); }}>
-            <label className={labelClass}>Subject
+            <label className={labelClass}>{t('NewsletterPanel.subject')}
               <input className={inputClass} maxLength={SUBJECT_MAX} value={subject} onChange={(e) => setSubject(e.target.value.replace(/[\r\n]/g, ' '))} />
             </label>
-            <label className={labelClass}>The newsletter
+            <label className={labelClass}>{t('NewsletterPanel.body')}
               <textarea className={`${inputClass} min-h-64 font-sans`} maxLength={BODY_MAX} value={body} onChange={(e) => setBody(e.target.value)} />
             </label>
-            <p className="text-xs text-muted">Plain text. Leave a blank line between paragraphs. Web addresses starting with https:// become links. {body.length.toLocaleString()} of {BODY_MAX.toLocaleString()} characters.</p>
+            <p className="text-xs text-muted">{t('NewsletterPanel.bodyHint', { used: fmtNumber(body.length), max: fmtNumber(BODY_MAX) })}</p>
             <Errors errors={save.errors} />
             <div className="flex flex-wrap gap-3">
-              <Button type="submit" disabled={save.pending}>Save draft</Button>
-              <Button type="button" variant="ghost" onClick={() => { setEditing(null); save.clearErrors(); }}>Cancel</Button>
+              <Button type="submit" disabled={save.pending}>{t('NewsletterPanel.saveDraft')}</Button>
+              <Button type="button" variant="ghost" onClick={() => { setEditing(null); save.clearErrors(); }}>{t('common:cancel')}</Button>
             </div>
           </form>
         </Card>
       )}
 
       <section className="flex flex-col gap-3">
-        <h3 className="font-display text-2xl">Your newsletters</h3>
+        <h3 className="font-display text-2xl">{t('NewsletterPanel.yours')}</h3>
         <Errors errors={act.errors} />
-        {!s.issues.length ? <p className="text-sm text-muted">Nothing written yet.</p> : (
+        {!s.issues.length ? <p className="text-sm text-muted">{t('NewsletterPanel.none')}</p> : (
           <ul className="flex flex-col gap-3">
             {s.issues.map((i) => (
               <li key={i.id}>
                 <Card className="flex flex-col gap-3 p-4">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <p className="font-medium break-words">{i.subject}</p>
-                    <span className="label-caps text-muted">{STATUS_LABEL[i.status]}</span>
+                    <span className="label-caps text-muted">{t(`NewsletterPanel.status.${i.status}`)}</span>
                   </div>
                   <p className="text-xs text-muted">
-                    {i.status === 'draft' ? `Saved ${when(i.updatedAt)}. ${i.testSent ? 'Your test copy arrived, so it can be sent.' : i.testWaiting ? 'Your test copy is on its way; Send opens once it arrives.' : 'Send yourself a test copy first; Send opens once it arrives.'}` : `Sent to ${i.sent} of ${i.recipients}${i.failed ? `, ${i.failed} couldn’t be delivered` : ''}${i.status === 'sending' ? `. About ${daysToSend(i.waiting, s.dailyCap)} more ${daysToSend(i.waiting, s.dailyCap) === 1 ? 'day' : 'days'} at ${s.dailyCap} a day` : ''}${i.finishedAt ? `. Finished ${when(i.finishedAt)}` : ''}`}
+                    {i.status === 'draft'
+                      ? `${t('NewsletterPanel.savedAt', { when: when(i.updatedAt) })} ${i.testSent ? t('NewsletterPanel.testArrived') : i.testWaiting ? t('NewsletterPanel.testWaiting') : t('NewsletterPanel.testFirst')}`
+                      : [
+                          t('NewsletterPanel.sentTo', { sent: fmtNumber(i.sent), recipients: fmtNumber(i.recipients) }),
+                          i.failed ? t('NewsletterPanel.failed', { count: i.failed }) : '',
+                          i.status === 'sending' ? t('NewsletterPanel.daysLeft', { count: daysToSend(i.waiting, s.dailyCap), cap: fmtNumber(s.dailyCap) }) : '',
+                          i.finishedAt ? t('NewsletterPanel.finished', { when: when(i.finishedAt) }) : '',
+                        ].join('')}
                   </p>
                   {(cards?.[i.id]?.length ?? 0) > 0 && (
                     <p className="text-sm"><span className="text-muted">Cards: </span>{cards![i.id]!.map((c) => c.title).join(' · ')}</p>
@@ -151,7 +160,7 @@ export function NewsletterPanel() {
                     )
                   )}
                   {i.status === 'sending' && (
-                    <div><Button variant="secondary" onClick={() => act.run({ kind: 'stop', id: i.id })} disabled={act.pending}>Stop sending the rest</Button></div>
+                    <div><Button variant="secondary" onClick={() => act.run({ kind: 'stop', id: i.id })} disabled={act.pending}>{t('NewsletterPanel.stop')}</Button></div>
                   )}
                 </Card>
               </li>
@@ -163,15 +172,15 @@ export function NewsletterPanel() {
       <VisitorsSection status={s} />
 
       <section className="flex flex-col gap-3">
-        <h3 className="font-display text-2xl">Phone and browser notifications</h3>
-        <p className="max-w-2xl text-sm text-muted">Sent through OneSignal to members who turned them on in Settings and allowed them in their browser. Each one says who did what (“Maya replied to your post”), never the words of a post or message, and follows the member’s own notification choices and blocks.</p>
+        <h3 className="font-display text-2xl">{t('NewsletterPanel.pushTitle')}</h3>
+        <p className="max-w-2xl text-sm text-muted">{t('NewsletterPanel.pushIntro')}</p>
         {!push ? <Skeleton className="h-20" /> : (
           <>
-            {!push.keysSaved ? <Notice>Save the OneSignal App ID and App API key in Admin, API keys, then switch Push notifications on in Admin, Modules.</Notice>
-              : !push.moduleOn ? <Notice>The OneSignal keys are saved. Switch Push notifications on in Admin, Modules to offer it to members.</Notice> : null}
+            {!push.keysSaved ? <Notice>{t('NewsletterPanel.pushNoKeys')}</Notice>
+              : !push.moduleOn ? <Notice>{t('NewsletterPanel.pushModuleOff')}</Notice> : null}
             <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              {([['Members with it on', push.membersOptedIn], ['Sent in the last day', push.sentToday], ['Not delivered in the last day', push.failedToday], ['Waiting', push.waiting]] as const).map(([label, value]) => (
-                <li key={label}><Card className="p-4"><p className="text-xs uppercase tracking-wider text-muted">{label}</p><p className="mt-1 font-display text-2xl tabular-nums">{value}</p></Card></li>
+              {([['optedIn', fmtNumber(push.membersOptedIn)], ['sentToday', fmtNumber(push.sentToday)], ['failedToday', fmtNumber(push.failedToday)], ['waiting', fmtNumber(push.waiting)]] as const).map(([key, value]) => (
+                <li key={key}><Card className="p-4"><p className="text-xs uppercase tracking-wider text-muted">{t(`NewsletterPanel.pushStats.${key}`)}</p><p className="mt-1 font-display text-2xl tabular-nums">{value}</p></Card></li>
               ))}
             </ul>
           </>

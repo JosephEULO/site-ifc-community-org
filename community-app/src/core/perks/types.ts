@@ -1,5 +1,6 @@
 /** Member perks (Joey's build queue, 2026-11-16): discounts and members-only screenings the team lists for members. */
 
+import { t } from '@/core/i18n';
 export type PerkKind = 'local_business' | 'gear' | 'screening' | 'software' | 'other';
 export const PERK_KINDS: { id: PerkKind; label: string; plural: string }[] = [
   { id: 'local_business', label: 'Local business', plural: 'Local businesses' },
@@ -41,18 +42,18 @@ export const emptyPerk = (): PerkDraft => ({ title: '', partner: '', kind: 'loca
 /** Same limits as the database (20261116234000_member_perks.sql). */
 export function perkProblems(p: PerkDraft): string[] {
   const out: string[] = [];
-  const t = p.title.trim().length;
-  if (t < 3 || t > 120) out.push('Give the perk a title of 3 to 120 characters.');
+  const len = p.title.trim().length;
+  if (len < 3 || len > 120) out.push(t('core:Perks.title'));
   const n = p.partner.trim().length;
-  if (n < 2 || n > 120) out.push('Name the business or partner (2 to 120 characters).');
-  if (p.description.length > 2000) out.push('Keep the description to 2,000 characters.');
+  if (n < 2 || n > 120) out.push(t('core:Perks.partner'));
+  if (p.description.length > 2000) out.push(t('core:Perks.description'));
   const code = p.code.trim();
   const link = p.link.trim();
-  if (!code && !link) out.push('Add a code, a link, or both.');
-  if (code.length > 60) out.push('Keep the code to 60 characters.');
-  if (link && (!/^https?:\/\/\S+$/.test(link) || link.length > 500)) out.push('Enter the link as a full address starting with https://');
-  if (p.location.length > 120) out.push('Keep the location to 120 characters.');
-  if (p.expiresOn !== null && !/^\d{4}-\d{2}-\d{2}$/.test(p.expiresOn)) out.push('Pick the last day it can be used.');
+  if (!code && !link) out.push(t('core:Perks.codeOrLink'));
+  if (code.length > 60) out.push(t('core:Perks.code'));
+  if (link && (!/^https?:\/\/\S+$/.test(link) || link.length > 500)) out.push(t('core:Perks.link'));
+  if (p.location.length > 120) out.push(t('core:Perks.location'));
+  if (p.expiresOn !== null && !/^\d{4}-\d{2}-\d{2}$/.test(p.expiresOn)) out.push(t('core:Perks.expires'));
   return out;
 }
 

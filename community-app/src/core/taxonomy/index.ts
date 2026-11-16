@@ -1,8 +1,11 @@
 import { z } from 'zod';
 import { categories as configCategories, departments as configDepartments, roles as configRoles, portfolioSections, MAX_ROLES, type Department, type FieldDef, type FieldType, type PortfolioSectionDef, type ProfessionalRole, type ProfileCategory, type SectionLayout } from './config';
 import type { RoleSelection } from '../types';
+import { t } from '@/core/i18n';
+import { categoryText, roleText, showAsText } from './text';
 
 export { portfolioSections, MAX_ROLES };
+export * from './text';
 export type { Department, FieldDef, FieldType, PortfolioSectionDef, ProfessionalRole, ProfileCategory, SectionLayout };
 
 /**
@@ -83,6 +86,11 @@ export function roleLabelFor(selection: RoleSelection): string {
   return selection.displayLabel && role.displayLabels?.includes(selection.displayLabel) ? selection.displayLabel : role.label;
 }
 
+/** The title a profile shows for one of its roles, in the language on screen (built-in titles translated). */
+export function roleTitleText(selection: RoleSelection): string {
+  return showAsText(selection.roleId, roleLabelFor(selection));
+}
+
 /** Roles ordered by rank with the title each shows on this profile. */
 export function rankedRoleLabels(selection: RoleSelection[]): { role: ProfessionalRole; label: string; rank: RoleSelection['rank'] }[] {
   return [...selection]
@@ -114,34 +122,35 @@ export function profileCategory(selection: RoleSelection[]): ProfileCategory | u
  * - no duplicate roles; every role must exist and be active
  */
 export function roleSelectionSchemaFor(keepRoleIds: readonly string[] = []) {
+  // Messages are worked out when they are shown, so they come in the language on screen.
   return z
     .array(z.object({ roleId: z.string().min(1), rank: z.union([z.literal(1), z.literal(2), z.literal(3)]), displayLabel: z.string().optional() }))
-    .min(1, 'Choose a primary role.')
-    .max(MAX_ROLES, `Choose at most ${MAX_ROLES} roles.`)
+    .min(1, { error: () => t('taxonomy:errors.choosePrimary') })
+    .max(MAX_ROLES, { error: () => t('taxonomy:errors.atMost', { max: MAX_ROLES }) })
     .superRefine((selection, ctx) => {
       const ranks = selection.map((s) => s.rank).sort();
       ranks.forEach((rank, i) => {
         if (rank !== i + 1) {
-          ctx.addIssue({ code: 'custom', message: 'Roles must be filled in order: primary, then secondary, then third.' });
+          ctx.addIssue({ code: 'custom', message: t('taxonomy:errors.inOrder') });
         }
       });
       const ids = selection.map((s) => s.roleId);
       if (new Set(ids).size !== ids.length) {
-        ctx.addIssue({ code: 'custom', message: 'Each role can only be chosen once.' });
+        ctx.addIssue({ code: 'custom', message: t('taxonomy:errors.once') });
       }
       for (const { roleId, displayLabel } of selection) {
         const role = roleById.get(roleId);
         if (role && displayLabel !== undefined && !(role.displayLabels ?? [role.label]).includes(displayLabel)) {
-          ctx.addIssue({ code: 'custom', message: `${role.label} can't be shown as "${displayLabel}".` });
+          ctx.addIssue({ code: 'custom', message: t('taxonomy:errors.cantShowAs', { role: roleText(role), label: displayLabel }) });
         }
       }
       for (const id of ids) {
         const role = roleById.get(id);
         if (!role) {
-          ctx.addIssue({ code: 'custom', message: `Unknown role: ${id}` });
+          ctx.addIssue({ code: 'custom', message: t('taxonomy:errors.unknown', { id }) });
         } else if (!role.active && !keepRoleIds.includes(id)) {
           // A retired role can't be newly chosen, but members who already hold it keep it.
-          ctx.addIssue({ code: 'custom', message: `${role.label} is no longer offered as a new choice.` });
+          ctx.addIssue({ code: 'custom', message: t('taxonomy:errors.retired', { role: roleText(role) }) });
         }
       }
     });
@@ -152,11 +161,13 @@ export const roleSelectionSchema = roleSelectionSchemaFor();
 
 /** Text a member can be found by: every selected role plus its aliases and category. */
 export function roleSearchTerms(selection: RoleSelection[]): string[] {
-  return rankedRoles(selection).flatMap((role) => [
-    role.label,
-    ...role.aliases,
-    categoryById.get(role.categoryId)?.label ?? '',
-  ]);
+  // The names in the language on screen count too, so "directora" finds a Director.
+  return rankedRoles(selection).flatMap((role) => {
+    const category = categoryById.get(role.categoryId);
+    const names = [role.label, ...role.aliases, category?.label ?? ''];
+    const shown = [roleText(role), category ? categoryText(category) : ''].filter((n) => n && !names.includes(n));
+    return [...names, ...shown];
+  });
 }
 
 /**

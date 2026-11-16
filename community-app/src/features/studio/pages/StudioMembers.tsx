@@ -14,7 +14,8 @@ import { groupRoleIds, MEMBER_GROUPS, memberGroup } from '@/core/taxonomy/groups
 import { AVAILABILITY_LABELS, type Member, type MemberAvailability } from '@/core/types';
 import { EmptyState, Icon, inputClass, Skeleton } from '@/design-system';
 import { goldButton, outlineButton, PhotoHeader, SectionTitle, StudioCard } from '../kit';
-import { MemberCard, MemberSpotlight, PeopleNearYou, StatsRow } from '../members/MembersParts';
+import { availabilityText, MemberCard, MemberSpotlight, PeopleNearYou, StatsRow } from '../members/MembersParts';
+import { fmtNumber, useT } from '@/core/i18n';
 
 const PAGE = 12;
 type Sort = 'active' | 'newest' | 'name';
@@ -32,10 +33,11 @@ function MyAvailability() {
   const id = useId();
   const { data: mine } = useQuery({ queryKey: ['my-availability', account.id], queryFn: () => getMyAvailability(viewer), enabled: Boolean(viewer.member) });
   const [error, setError] = useState<string | null>(null);
+  const { t } = useT('studioMembers');
   const save = useMutation({
     mutationFn: (v: MemberAvailability | null) => saveMyAvailability(viewer, v),
     onSuccess: async (r) => {
-      if (!r.ok) return setError(r.errors[0] ?? 'That didn’t work.');
+      if (!r.ok) return setError(r.errors[0] ?? t('Parts.failed'));
       setError(null);
       await qc.invalidateQueries();
     },
@@ -43,10 +45,10 @@ function MyAvailability() {
   if (!viewer.member || viewer.member.isAi) return null;
   return (
     <StudioCard as="div" className="flex flex-col gap-2 p-4">
-      <label htmlFor={id} className="text-sm font-medium">Your availability</label>
+      <label htmlFor={id} className="text-sm font-medium">{t('Page.availability')}</label>
       <select id={id} value={mine ?? ''} disabled={save.isPending} onChange={(e) => save.mutate((e.target.value || null) as MemberAvailability | null)} className={inputClass}>
-        <option value="">Not shown</option>
-        {Object.entries(AVAILABILITY_LABELS).map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+        <option value="">{t('Page.notShown')}</option>
+        {(Object.keys(AVAILABILITY_LABELS) as MemberAvailability[]).map((v) => <option key={v} value={v}>{availabilityText(v)}</option>)}
       </select>
       {error && <p role="alert" className="text-xs text-danger">{error}</p>}
     </StudioCard>
@@ -57,6 +59,7 @@ function FilterPanel({ value, onApply, onReset, cities }: { value: Filters; onAp
   const [draft, setDraft] = useState<Filters>(value);
   const ids = { scope: useId(), location: useId(), skill: useId(), availability: useId() };
   const set = <K extends keyof Filters>(k: K, v: Filters[K]) => setDraft((d) => ({ ...d, [k]: v }));
+  const { t } = useT('studioMembers');
   const row = 'flex flex-col gap-1.5 border-b border-line pb-3';
   const label = 'flex items-center gap-2 text-sm font-medium';
   return (
@@ -65,40 +68,40 @@ function FilterPanel({ value, onApply, onReset, cities }: { value: Filters; onAp
       className="studio-card flex flex-col gap-3 rounded-xl border border-line bg-surface p-5"
       onSubmit={(e) => { e.preventDefault(); onApply(draft); }}
     >
-      <div className="flex items-baseline justify-between">
-        <h2 id="members-filter-title" className="font-display text-[1.6rem] leading-tight">Filter Members</h2>
-        <button type="button" className="text-sm font-medium text-tungsten hover:underline" onClick={() => { setDraft(EMPTY); onReset(); }}>Reset</button>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="members-filter-title" className="font-display text-[1.6rem] leading-tight">{t('Page.filterTitle')}</h2>
+        <button type="button" className="text-sm font-medium text-tungsten hover:underline" onClick={() => { setDraft(EMPTY); onReset(); }}>{t('Page.reset')}</button>
       </div>
       <div className={row}>
-        <label htmlFor={ids.scope} className={label}><Icon name="members" className="size-5 text-tungsten" />Role / Department</label>
+        <label htmlFor={ids.scope} className={label}><Icon name="members" className="size-5 shrink-0 text-tungsten" />{t('Page.roleDept')}</label>
         <select id={ids.scope} value={draft.scope} onChange={(e) => set('scope', e.target.value)} className={inputClass}>
-          <option value="">Any role or department</option>
-          <optgroup label="Departments">{departments.map((d) => <option key={d.id} value={`dept:${d.id}`}>{d.label}</option>)}</optgroup>
+          <option value="">{t('Page.anyRole')}</option>
+          <optgroup label={t('Page.departments')}>{departments.map((d) => <option key={d.id} value={`dept:${d.id}`}>{d.label}</option>)}</optgroup>
           {categories.map((c) => (
-            <optgroup key={c.id} label={`${c.label} roles`}>
+            <optgroup key={c.id} label={t('Page.categoryRoles', { category: c.label })}>
               {roles.filter((r) => r.active && r.categoryId === c.id).map((r) => <option key={r.id} value={`role:${r.id}`}>{r.label}</option>)}
             </optgroup>
           ))}
         </select>
       </div>
       <div className={row}>
-        <label htmlFor={ids.location} className={label}><Icon name="globe" className="size-5 text-tungsten" />Location (City, State, Country)</label>
-        <input id={ids.location} list={`${ids.location}-list`} value={draft.location} onChange={(e) => set('location', e.target.value)} placeholder="Any location" className={inputClass} />
+        <label htmlFor={ids.location} className={label}><Icon name="globe" className="size-5 shrink-0 text-tungsten" />{t('Page.location')}</label>
+        <input id={ids.location} list={`${ids.location}-list`} value={draft.location} onChange={(e) => set('location', e.target.value)} placeholder={t('Page.anyLocation')} className={inputClass} />
         <datalist id={`${ids.location}-list`}>{cities.map((c) => <option key={c} value={c} />)}</datalist>
       </div>
       <div className={row}>
-        <label htmlFor={ids.skill} className={label}><Icon name="spaces" className="size-5 text-tungsten" />Skills &amp; Expertise</label>
-        <input id={ids.skill} list={`${ids.skill}-list`} value={draft.skill} onChange={(e) => set('skill', e.target.value)} placeholder="Any skill" className={inputClass} />
+        <label htmlFor={ids.skill} className={label}><Icon name="spaces" className="size-5 shrink-0 text-tungsten" />{t('Page.skills')}</label>
+        <input id={ids.skill} list={`${ids.skill}-list`} value={draft.skill} onChange={(e) => set('skill', e.target.value)} placeholder={t('Page.anySkill')} className={inputClass} />
         <datalist id={`${ids.skill}-list`}>{SKILL_GROUPS.flatMap((g) => g.skills).map((s) => <option key={s} value={s} />)}</datalist>
       </div>
       <div className={row}>
-        <label htmlFor={ids.availability} className={label}><Icon name="saved" className="size-5 text-tungsten" />Availability</label>
+        <label htmlFor={ids.availability} className={label}><Icon name="saved" className="size-5 shrink-0 text-tungsten" />{t('Page.availabilityFilter')}</label>
         <select id={ids.availability} value={draft.availability} onChange={(e) => set('availability', e.target.value as Filters['availability'])} className={inputClass}>
-          <option value="">Anyone</option>
-          {Object.entries(AVAILABILITY_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          <option value="">{t('Page.anyone')}</option>
+          {(Object.keys(AVAILABILITY_LABELS) as MemberAvailability[]).map((v) => <option key={v} value={v}>{availabilityText(v)}</option>)}
         </select>
       </div>
-      <button type="submit" className={clsx(outlineButton, 'w-full')}>Apply Filters</button>
+      <button type="submit" className={clsx(outlineButton, 'w-full')}>{t('Page.apply')}</button>
     </form>
   );
 }
@@ -127,6 +130,8 @@ export function StudioMembers() {
   const sortId = useId();
   const deferred = useDeferredValue(query);
   const signedIn = Boolean(viewer.member);
+  const { t } = useT('studioMembers');
+  const groupLabel = (g: { id: string; label: string }) => t(`studio:Nav.${g.id}`, { defaultValue: g.label });
 
   const roleParam = roles.find((r) => r.id === params.get('role'))?.id;
   const scopeRole = filters.scope.startsWith('role:') ? filters.scope.slice(5) : roleParam ?? null;
@@ -179,25 +184,25 @@ export function StudioMembers() {
     setShown(PAGE);
   };
   const currentTab = byLocation ? 'location' : bySpotlight ? 'spotlight' : group?.id ?? 'all';
-  const tabs = [{ id: 'all', label: 'All Members' }, ...MEMBER_GROUPS.map((g) => ({ id: g.id, label: g.label })), { id: 'location', label: 'By Location' }, { id: 'spotlight', label: 'Spotlight' }];
+  const tabs = [{ id: 'all', label: t('Page.tabs.all') }, ...MEMBER_GROUPS.map((g) => ({ id: g.id, label: groupLabel(g) })), { id: 'location', label: t('Page.tabs.location') }, { id: 'spotlight', label: t('Page.tabs.spotlight') }];
 
   return (
     <div className="flex flex-col gap-5">
-      <PhotoHeader photoId="members-header" photoLabel="Members header" eyebrow="Members" title="Members"
-        actions={!signedIn ? <Link to="/join" className={goldButton}>Join free</Link> : undefined}>
-        Meet the filmmakers, actors, and creative professionals in the Indie Film Collective.
+      <PhotoHeader photoId="members-header" photoLabel={t('Page.photoLabel')} eyebrow={t('Page.title')} title={t('Page.title')}
+        actions={!signedIn ? <Link to="/join" className={goldButton}>{t('Page.joinFree')}</Link> : undefined}>
+        {t('Page.intro')}
       </PhotoHeader>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="flex min-w-0 flex-col gap-5">
-          <div role="group" aria-label="Member groups" className="no-scrollbar flex gap-1 overflow-x-auto rounded-xl border border-line bg-surface p-1.5 sm:flex-wrap sm:overflow-visible">
-            {tabs.map((t) => {
-              const on = t.id === currentTab;
+          <div role="group" aria-label={t('Page.groups')} className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1.5">
+            {tabs.map((x) => {
+              const on = x.id === currentTab;
               return (
-                <button key={t.id} type="button" aria-pressed={on} onClick={() => chooseTab(t.id)}
-                  className={clsx('inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2.5 text-[15px] transition',
+                <button key={x.id} type="button" aria-pressed={on} onClick={() => chooseTab(x.id)}
+                  className={clsx('inline-flex min-w-0 items-center gap-2 text-start rounded-lg px-4 py-2.5 text-[15px] transition',
                     on ? 'bg-gradient-to-b from-[#e8b94f] to-[#c9952f] font-semibold text-ink' : 'text-text hover:bg-surface-2')}>
-                  <Icon name={TAB_ICONS[t.id] ?? 'members'} className="size-5 [stroke-width:1.45]" />{t.label}
+                  <Icon name={TAB_ICONS[x.id] ?? 'members'} className="size-5 shrink-0 [stroke-width:1.45]" /><span className="min-w-0 break-words">{x.label}</span>
                 </button>
               );
             })}
@@ -206,41 +211,41 @@ export function StudioMembers() {
           {stats && <StatsRow stats={stats} />}
 
           {!signedIn ? (
-            <EmptyState title="The member directory is for members">Join free to find actors, crew and collaborators across the Collective.</EmptyState>
+            <EmptyState title={t('Page.membersOnly')}>{t('Page.membersOnlyBody')}</EmptyState>
           ) : (
             <section aria-labelledby="members-list-title" className="flex flex-col gap-4">
-              <h2 id="members-list-title" className="sr-only">{group ? group.label : byLocation ? 'Members by location' : bySpotlight ? 'Spotlight members' : 'All members'}</h2>
+              <h2 id="members-list-title" className="sr-only">{group ? groupLabel(group) : byLocation ? t('Page.byLocation') : bySpotlight ? t('Page.spotlightMembers') : t('Page.allMembers')}</h2>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <label className="relative flex-1">
-                  <span className="sr-only">Search members</span>
-                  <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-text/85" />
+                  <span className="sr-only">{t('Page.search')}</span>
+                  <Icon name="search" className="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-text/85" />
                   <input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setShown(PAGE); }}
-                    placeholder="Search members by name, role, skills, or location…"
-                    className="w-full rounded-full border border-line bg-surface py-2.5 pl-11 pr-4 text-sm placeholder:text-text/85 focus:border-tungsten focus:outline-none" />
+                    placeholder={t('Page.searchPlaceholder')}
+                    className="w-full rounded-full border border-line bg-surface py-2.5 ps-11 pe-4 text-sm placeholder:text-text/85 focus:border-tungsten focus:outline-none" />
                 </label>
-                <div className="flex items-center gap-2">
-                  <label htmlFor={sortId} className="text-sm text-text/85">Sort by</label>
+                <div className="flex flex-wrap items-center gap-2">
+                  <label htmlFor={sortId} className="text-sm text-text/85">{t('Page.sortBy')}</label>
                   <select id={sortId} value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="rounded-lg border border-line bg-surface px-3 py-2 text-sm focus:border-tungsten focus:outline-none">
-                    <option value="active">Most active</option>
-                    <option value="newest">Newest</option>
-                    <option value="name">Name A to Z</option>
+                    <option value="active">{t('Page.active')}</option>
+                    <option value="newest">{t('Page.newest')}</option>
+                    <option value="name">{t('Page.name')}</option>
                   </select>
-                  <div role="group" aria-label="Layout" className="flex rounded-lg border border-line bg-surface p-0.5">
+                  <div role="group" aria-label={t('Page.layout')} className="flex rounded-lg border border-line bg-surface p-0.5">
                     {(['grid', 'list'] as const).map((l) => (
-                      <button key={l} type="button" aria-pressed={layout === l} aria-label={l === 'grid' ? 'Grid' : 'List'} onClick={() => setLayout(l)}
+                      <button key={l} type="button" aria-pressed={layout === l} aria-label={l === 'grid' ? t('Page.grid') : t('Page.list')} onClick={() => setLayout(l)}
                         className={clsx('grid size-8 place-items-center rounded-md', layout === l ? 'bg-tungsten text-ink' : 'text-text hover:bg-surface-2')}>
                         <Icon name={l === 'grid' ? 'spaces' : 'list'} className="size-4" />
                       </button>
                     ))}
                   </div>
-                  <button type="button" className="rounded-lg border border-line bg-surface px-3 py-2 text-sm xl:hidden" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((o) => !o)}>Filters</button>
+                  <button type="button" className="rounded-lg border border-line bg-surface px-3 py-2 text-sm xl:hidden" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((o) => !o)}>{t('Page.filters')}</button>
                 </div>
               </div>
 
               {group && (
-                <div role="group" aria-label={`Parts of ${group.label}`} className="flex flex-wrap gap-2">
-                  {[{ id: null as string | null, label: `All ${group.label}` }, ...group.parts.map((p) => ({ id: p.id as string | null, label: p.label }))].map((p) => (
-                    <button key={p.label} type="button" aria-pressed={partId === p.id} onClick={() => choosePart(p.id)}
+                <div role="group" aria-label={t('Page.partsOf', { group: groupLabel(group) })} className="flex flex-wrap gap-2">
+                  {[{ id: null as string | null, label: t('Page.allGroup', { group: groupLabel(group) }) }, ...group.parts.map((p) => ({ id: p.id as string | null, label: t(`parts.${group.id}.${p.id}`, { defaultValue: p.label }) }))].map((p) => (
+                    <button key={p.id ?? 'all'} type="button" aria-pressed={partId === p.id} onClick={() => choosePart(p.id)}
                       className={clsx('rounded-full border px-3 py-1.5 text-sm transition', partId === p.id ? 'border-tungsten bg-tungsten/15 text-tungsten' : 'border-line text-text hover:border-tungsten/60')}>
                       {p.label}
                     </button>
@@ -249,13 +254,13 @@ export function StudioMembers() {
               )}
 
               {byLocation && cities.length > 0 && (
-                <div role="group" aria-label="Cities" className="flex flex-wrap gap-2">
+                <div role="group" aria-label={t('Page.cities')} className="flex flex-wrap gap-2">
                   {cities.slice(0, 24).map(([c, n]) => {
                     const on = loc === c.toLowerCase();
                     return (
                       <button key={c} type="button" aria-pressed={on} onClick={() => { setFilters((f) => ({ ...f, location: on ? '' : c })); setShown(PAGE); }}
                         className={clsx('rounded-full border px-3 py-1.5 text-sm transition', on ? 'border-tungsten bg-tungsten/15 text-tungsten' : 'border-line text-text hover:border-tungsten/60')}>
-                        {c} <span className="text-text/85">({n})</span>
+                        {c} <span className="text-text/85">({fmtNumber(n)})</span>
                       </button>
                     );
                   })}
@@ -264,16 +269,16 @@ export function StudioMembers() {
 
               {isLoading ? <Skeleton className="h-96" /> : results.length === 0 ? (
                 bySpotlight
-                  ? <EmptyState level="h3" title="No one is in the spotlight yet">The team picks members to spotlight from the ··· menu on any member card.</EmptyState>
-                  : <EmptyState level="h3" title="No members match yet">Try another role, place or skill, or reset the filters.</EmptyState>
+                  ? <EmptyState level="h3" title={t('Page.noSpotlight')}>{t('Page.noSpotlightBody')}</EmptyState>
+                  : <EmptyState level="h3" title={t('Page.noMatch')}>{t('Page.noMatchBody')}</EmptyState>
               ) : (
                 <>
                   <ul className={layout === 'grid' ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4' : 'flex flex-col gap-3'}>
                     {results.slice(0, shown).map((m) => <MemberCard key={m.id} member={m} saved={savedSet.has(m.id)} inSpotlight={spotSet.has(m.id)} layout={layout} />)}
                   </ul>
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p role="status" className="text-sm text-text/85">Showing {Math.min(shown, results.length)} of {results.length} {results.length === 1 ? 'member' : 'members'}</p>
-                    {shown < results.length && <button type="button" className={outlineButton} onClick={() => setShown((n) => n + PAGE)}>Load more</button>}
+                    <p role="status" className="text-sm text-text/85">{t('Page.showing', { shown: Math.min(shown, results.length), count: results.length })}</p>
+                    {shown < results.length && <button type="button" className={outlineButton} onClick={() => setShown((n) => n + PAGE)}>{t('Page.loadMore')}</button>}
                   </div>
                 </>
               )}
@@ -282,16 +287,16 @@ export function StudioMembers() {
         </div>
 
         {signedIn && (
-          <aside aria-label="Find members" className={clsx('flex-col gap-5', filtersOpen ? 'flex' : 'hidden xl:flex')}>
+          <aside aria-label={t('Page.find')} className={clsx('flex-col gap-5', filtersOpen ? 'flex' : 'hidden xl:flex')}>
             <FilterPanel value={filters} cities={cities.map(([c]) => c)} onApply={(f) => { setFilters(f); setShown(PAGE); }} onReset={() => { setFilters(EMPTY); setShown(PAGE); }} />
             <MyAvailability />
             {near.length > 0 && <PeopleNearYou people={near} myCity={viewer.member?.location ?? ''} />}
             <MemberSpotlight picks={spotlight} members={everyone} />
             {saved.length > 0 && (
               <StudioCard aria-labelledby="members-saved" className="flex flex-col gap-3 p-5">
-                <SectionTitle id="members-saved">Saved members</SectionTitle>
+                <SectionTitle id="members-saved">{t('Page.saved')}</SectionTitle>
                 <SavedMemberRows members={saved.map((id) => everyone.find((m) => m.id === id)).filter((m): m is Member => Boolean(m)).slice(0, 8)} />
-                {saved.length > 8 && <Link to="/saved" className="text-sm text-tungsten hover:underline">See all {saved.length} in Saved items</Link>}
+                {saved.length > 8 && <Link to="/saved" className="text-sm text-tungsten hover:underline">{t('Page.seeAllSaved', { count: saved.length })}</Link>}
               </StudioCard>
             )}
           </aside>

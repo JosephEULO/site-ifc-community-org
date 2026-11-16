@@ -13,21 +13,23 @@ import type { CommunityEvent } from '@/core/types';
 import { Icon } from '@/design-system';
 import { goldButton, smallOutline } from '../kit';
 import { isPast } from './eventFilters';
+import { useT } from '@/core/i18n';
 
-export function RegisterButton({ event, variant = 'outline', label = 'Register', className }: {
+export function RegisterButton({ event, variant = 'outline', label, className }: {
   event: CommunityEvent; variant?: 'gold' | 'outline'; label?: string; className?: string;
 }) {
   const { viewer } = useViewer();
   const qc = useQueryClient();
+  const { t } = useT('studioEvents');
   const { data: a } = useQuery({ queryKey: ['attendance', event.id, viewer.member?.id], queryFn: () => getAttendance(viewer, event.id) });
   const [announce, setAnnounce] = useState('');
   const [error, setError] = useState<string | null>(null);
   const rsvp = useMutation({
     mutationFn: (wanted: 'going' | null) => setRsvp(viewer, event.id, wanted),
     onSuccess: (r) => {
-      if (!r.ok) return setError(r.errors[0] ?? 'That didn’t work.');
+      if (!r.ok) return setError(r.errors[0] ?? t('Register.failed'));
       setError(null);
-      setAnnounce(r.value === 'waitlist' ? 'It’s full, so you’re on the waitlist.' : r.value === 'going' ? `You’re registered for ${event.title}.` : 'Registration cancelled.');
+      setAnnounce(r.value === 'waitlist' ? t('Register.waitlisted') : r.value === 'going' ? t('Register.registered', { title: event.title }) : t('Register.cancelled'));
       void qc.invalidateQueries({ queryKey: ['attendance', event.id] });
       void qc.invalidateQueries({ queryKey: ['event-directory'] });
     },
@@ -37,7 +39,7 @@ export function RegisterButton({ event, variant = 'outline', label = 'Register',
   const name = <span className="sr-only">: {event.title}</span>;
 
   if (isPast(event) || event.status === 'cancelled' || (event.approval ?? 'approved') !== 'approved') return null;
-  if (!viewer.member) return <Link to="/join" className={cls}>Join to register{name} {arrow}</Link>;
+  if (!viewer.member) return <Link to="/join" className={cls}>{t('Register.join')}{name} {arrow}</Link>;
   if (!a) return null;
 
   const closed = !!a.registrationClosesAt && Date.parse(a.registrationClosesAt) < Date.now();
@@ -48,19 +50,19 @@ export function RegisterButton({ event, variant = 'outline', label = 'Register',
   if (a.mine === 'going' || a.mine === 'waitlist') {
     return (
       <span className="inline-flex flex-wrap items-center gap-2">
-        <span className="text-sm font-semibold text-tungsten">{a.mine === 'waitlist' ? 'On the waitlist' : a.registrationRequired ? 'You’re signed up' : 'You’re going'}</span>
+        <span className="text-sm font-semibold text-tungsten">{a.mine === 'waitlist' ? t('Register.onWaitlist') : a.registrationRequired ? t('Register.signedUp') : t('Register.going')}</span>
         <button type="button" className="text-xs text-muted underline-offset-4 hover:text-text hover:underline" disabled={rsvp.isPending} onClick={() => rsvp.mutate(null)}>
-          {a.mine === 'waitlist' ? 'Leave the waitlist' : 'Cancel'}{name}
+          {a.mine === 'waitlist' ? t('Register.leave') : t('Register.cancel')}{name}
         </button>
         {live}{err}
       </span>
     );
   }
-  if (a.registrationRequired && closed) return <span className="text-sm text-muted">Sign-ups have closed{live}</span>;
+  if (a.registrationRequired && closed) return <span className="text-sm text-muted">{t('Register.closed')}{live}</span>;
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
       <button type="button" className={cls} disabled={rsvp.isPending} onClick={() => rsvp.mutate('going')}>
-        {full ? 'Join the waitlist' : label}{name} {arrow}
+        {full ? t('Register.joinWaitlist') : label ?? t('Register.register')}{name} {arrow}
       </button>
       {live}{err}
     </span>

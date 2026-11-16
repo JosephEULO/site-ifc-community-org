@@ -8,6 +8,7 @@
  * Members never upload video: they share links (src/core/richtext/embeds.ts).
  */
 import { createMockUploadAdapter, UploadError, type UploadAdapter, type UploadProgress } from './upload';
+import { t } from '@/core/i18n';
 
 export const STREAM_NOT_CONNECTED = 'Not connected yet: Cloudflare Stream';
 
@@ -42,10 +43,10 @@ const hex = (n: number) => Array.from({ length: n }, () => Math.floor(Math.rando
 
 /** Readable the same way the server reads a caption file (supabase/functions/_shared/stream.ts). */
 export async function captionFileProblem(language: string, file: File): Promise<string | null> {
-  if (!/^[a-z]{2,3}(-[A-Z]{2})?$/.test(language)) return 'Choose the captions’ language (for example en or es).';
-  if (file.size > 1024 * 1024) return 'Caption files can be up to 1 MB.';
+  if (!/^[a-z]{2,3}(-[A-Z]{2})?$/.test(language)) return t('core:Upload.captionsLanguage');
+  if (file.size > 1024 * 1024) return t('core:Upload.captionsSize');
   const text = await file.text();
-  return /^﻿?WEBVTT(?:[ \t].*)?(?:\r?\n|$)/.test(text) ? null : 'Captions must be a WebVTT (.vtt) file.';
+  return /^﻿?WEBVTT(?:[ \t].*)?(?:\r?\n|$)/.test(text) ? null : t('core:Upload.captionsFormat');
 }
 
 /** The local stand-in: "uploads" stay in this browser, ids look like Stream's, nothing leaves the page. */
@@ -58,20 +59,20 @@ export function createMockStreamAdapter(opts: { tickMs?: number; steps?: number;
     connected: false,
     label: STREAM_NOT_CONNECTED,
     async createUpload({ title }) {
-      if (!title.trim()) throw new UploadError('Give the video a title.', false);
+      if (!title.trim()) throw new UploadError(t('core:Upload.videoTitle'), false);
       const uid = hex(32);
       videos.set(uid, { title: title.trim(), captions: new Map() });
       return { uid, uploadUrl: `mock-stream://upload/${uid}` };
     },
     async uploadVideo(uploadUrl, file, { onProgress, signal } = {}) {
       const video = videos.get(uidFor(uploadUrl));
-      if (!video) throw new UploadError('That upload address has expired. Try again.', true);
+      if (!video) throw new UploadError(t('core:Upload.addressExpired'), true);
       // The same simulated progress (and demo failure switch) as the other mock uploads.
       video.src = (await uploader.upload(file, { onProgress, signal })).url;
     },
     async playback(uid) {
       const video = videos.get(uid);
-      if (!video) throw new Error('That video can’t be found.');
+      if (!video) throw new Error(t('core:Upload.videoMissing'));
       return { uid, src: video.src, expiresAt: now() + 3600_000 };
     },
     async thumbnailUrl() {
@@ -79,7 +80,7 @@ export function createMockStreamAdapter(opts: { tickMs?: number; steps?: number;
     },
     async addCaptions(uid, language, file) {
       const video = videos.get(uid);
-      if (!video) throw new Error('That video can’t be found.');
+      if (!video) throw new Error(t('core:Upload.videoMissing'));
       const problem = await captionFileProblem(language, file);
       if (problem) throw new UploadError(problem, false);
       video.captions.set(language, URL.createObjectURL(file));
@@ -102,7 +103,7 @@ export interface FunctionsClient {
 export function createCloudflareStreamAdapter(client: FunctionsClient, fetcher: typeof fetch = fetch): StreamAdapter {
   const call = async <T>(body: Record<string, unknown>): Promise<T> => {
     const { data, error } = await client.functions.invoke('stream-video', { body });
-    if (error) throw new UploadError(/503|not connected/i.test(error.message) ? STREAM_NOT_CONNECTED : 'Cloudflare Stream didn’t answer. Try again.', true);
+    if (error) throw new UploadError(/503|not connected/i.test(error.message) ? STREAM_NOT_CONNECTED : t('core:Upload.streamNoAnswer'), true);
     return data as T;
   };
   return {
@@ -110,12 +111,12 @@ export function createCloudflareStreamAdapter(client: FunctionsClient, fetcher: 
     label: 'Cloudflare Stream',
     createUpload: (input) => call<{ uid: string; uploadUrl: string }>({ action: 'create-upload', ...input }),
     async uploadVideo(uploadUrl, file, { onProgress, signal } = {}) {
-      if (!/^https:\/\/upload\.(videodelivery\.net|cloudflarestream\.com)\//.test(uploadUrl)) throw new UploadError('That upload address can’t be used.', false);
+      if (!/^https:\/\/upload\.(videodelivery\.net|cloudflarestream\.com)\//.test(uploadUrl)) throw new UploadError(t('core:Upload.addressRefused'), false);
       const form = new FormData();
       form.append('file', file, file.name);
       onProgress?.({ loaded: 0, total: file.size });
       const response = await fetcher(uploadUrl, { method: 'POST', body: form, signal });
-      if (!response.ok) throw new UploadError('The video didn’t finish uploading. Try again.', true);
+      if (!response.ok) throw new UploadError(t('core:Upload.videoUnfinished'), true);
       onProgress?.({ loaded: file.size, total: file.size });
     },
     playback: (uid) => call<StreamPlayback>({ action: 'playback', uid }),

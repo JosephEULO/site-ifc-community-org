@@ -3,20 +3,22 @@
  * address; the social and IMDb kinds must point at that site, so a link labelled IMDb really goes to IMDb. The
  * database's private.links_problems() applies the same rules.
  */
+import { t } from '@/core/i18n';
+
 export type LinkKind = 'website' | 'portfolio' | 'imdb' | 'instagram' | 'tiktok' | 'youtube' | 'vimeo' | 'x' | 'facebook' | 'linkedin' | 'letterboxd' | 'threads' | 'bluesky';
 
 export interface ProfileLink { kind: LinkKind; url: string }
 
 /** In the order the menu offers them. hosts: the sites a link of that kind may point at (and their subdomains). */
 export const LINK_KINDS: { id: LinkKind; label: string; hosts?: string[] }[] = [
-  { id: 'website', label: 'Website' },
-  { id: 'portfolio', label: 'Portfolio' },
+  { id: 'website', get label() { return t('core:Links.website'); } },
+  { id: 'portfolio', get label() { return t('core:Links.portfolio'); } },
   { id: 'imdb', label: 'IMDb', hosts: ['imdb.com'] },
   { id: 'instagram', label: 'Instagram', hosts: ['instagram.com'] },
   { id: 'tiktok', label: 'TikTok', hosts: ['tiktok.com'] },
   { id: 'youtube', label: 'YouTube', hosts: ['youtube.com', 'youtu.be'] },
   { id: 'vimeo', label: 'Vimeo', hosts: ['vimeo.com'] },
-  { id: 'x', label: 'X (Twitter)', hosts: ['x.com', 'twitter.com'] },
+  { id: 'x', get label() { return t('core:Links.x'); }, hosts: ['x.com', 'twitter.com'] },
   { id: 'facebook', label: 'Facebook', hosts: ['facebook.com', 'fb.com'] },
   { id: 'linkedin', label: 'LinkedIn', hosts: ['linkedin.com'] },
   { id: 'letterboxd', label: 'Letterboxd', hosts: ['letterboxd.com'] },
@@ -27,7 +29,7 @@ export const LINK_KINDS: { id: LinkKind; label: string; hosts?: string[] }[] = [
 export const MAX_LINKS = 8;
 export const MAX_LINK_LENGTH = 300;
 
-export const linkLabel = (kind: LinkKind) => LINK_KINDS.find((k) => k.id === kind)?.label ?? 'Link';
+export const linkLabel = (kind: LinkKind) => LINK_KINDS.find((k) => k.id === kind)?.label ?? t('core:Links.link');
 
 /** The host of an https address, lowercase, or null when it isn't one. */
 export function httpsHost(url: string): string | null {
@@ -38,16 +40,16 @@ export function httpsHost(url: string): string | null {
 export function linkProblems(links: readonly ProfileLink[] | undefined): string[] {
   const list = links ?? [];
   const problems: string[] = [];
-  if (list.length > MAX_LINKS) problems.push(`Add up to ${MAX_LINKS} links.`);
+  if (list.length > MAX_LINKS) problems.push(t('core:Links.tooMany', { max: MAX_LINKS }));
   for (const link of list) {
     const kind = LINK_KINDS.find((k) => k.id === link.kind);
-    const label = kind?.label ?? 'link';
-    if (!kind) { problems.push('Choose what each link is.'); continue; }
+    if (!kind) { problems.push(t('core:Links.chooseKind')); continue; }
+    const label = kind.label;
     const url = link.url.trim();
-    if (url.length > MAX_LINK_LENGTH) { problems.push(`Keep the ${label} link under ${MAX_LINK_LENGTH} characters.`); continue; }
+    if (url.length > MAX_LINK_LENGTH) { problems.push(t('core:Links.tooLong', { label, max: MAX_LINK_LENGTH })); continue; }
     const host = httpsHost(url);
-    if (!host) { problems.push(`Use a full address starting with https:// for ${label}.`); continue; }
-    if (kind.hosts && !kind.hosts.some((h) => host === h || host.endsWith(`.${h}`))) problems.push(`The ${label} link needs to be on ${kind.hosts[0]}.`);
+    if (!host) { problems.push(t('core:Links.https', { label })); continue; }
+    if (kind.hosts && !kind.hosts.some((h) => host === h || host.endsWith(`.${h}`))) problems.push(t('core:Links.wrongSite', { label, host: kind.hosts[0] }));
   }
   return [...new Set(problems)];
 }
@@ -75,3 +77,5 @@ export interface FoundCredit {
 
 /** TMDB asks for this notice wherever its data is shown. */
 export const TMDB_NOTICE = 'This product uses the TMDB API but is not endorsed or certified by TMDB.';
+/** TMDB_NOTICE in the member's language, for screens. */
+export const tmdbNotice = () => t('core:Links.tmdbNotice');

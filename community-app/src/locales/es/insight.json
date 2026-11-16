@@ -1,0 +1,281 @@
+{
+  "Category": {
+    "story": "Historia y narrativa",
+    "structure": "Estructura",
+    "dialogue": "Diálogos",
+    "pacing": "Ritmo y tempo",
+    "editing": "Montaje",
+    "performances": "Interpretaciones",
+    "direction": "Dirección",
+    "cinematography": "Fotografía",
+    "sound": "Sonido y música",
+    "design": "Dirección de arte y valores de producción",
+    "originality": "Originalidad y creatividad",
+    "engagement": "Conexión con el público",
+    "technical": "Problemas técnicos"
+  },
+  "Sentiment": {
+    "positive": "Funciona",
+    "concern": "Reparo",
+    "mixed": "Mixto"
+  },
+  "Cell": {
+    "positive": "Funciona",
+    "concern": "Reparo",
+    "mixed": "Mixto",
+    "split": "Dividido",
+    "none": "Sin nota"
+  },
+  "Audience": {
+    "members": "Todos los miembros",
+    "filmmakers": "Nivel Cineasta o superior",
+    "team": "Solo yo y el equipo de moderación"
+  },
+  "FilmStage": {
+    "Assembly": "Ensamblaje",
+    "Rough cut": "Primer corte",
+    "Fine cut": "Corte fino",
+    "Picture lock": "Montaje cerrado",
+    "Sound mix": "Mezcla de sonido",
+    "Final": "Versión final"
+  },
+  "FilmFormat": {
+    "Short": "Cortometraje",
+    "Feature": "Largometraje",
+    "Series episode": "Episodio de serie",
+    "Pilot": "Piloto",
+    "Documentary": "Documental",
+    "Music video": "Videoclip",
+    "Web series": "Serie web",
+    "Other": "Otro"
+  },
+  "Count": {
+    "notes_one": "{{count}} nota",
+    "notes_other": "{{count}} notas",
+    "viewers_one": "{{count}} espectador",
+    "viewers_other": "{{count}} espectadores",
+    "people_one": "{{count}} persona",
+    "people_other": "{{count}} personas"
+  },
+  "share": "{{n}} de {{of}} ({{pct}} %)",
+  "shareNone": "{{n}} de 0",
+  "range": "{{from}} a {{to}}",
+  "Bin": {
+    "empty": "{{range}}: sin notas",
+    "feel": "{{count}} {{label}}",
+    "described": "{{range}}: {{notes}} de {{people}} ({{feel}}); {{categories}}"
+  },
+  "Timeline": {
+    "oldCategory": "Una categoría por la que ya no se pregunta",
+    "and": " y ",
+    "cluster": "{{when}}: {{notes}}, {{categories}}, {{feel}}",
+    "label": "Línea de tiempo, {{length}} de duración",
+    "key": "Colores de las categorías"
+  },
+  "NoteItem": {
+    "rated": "Valoración: {{rating}} de 5",
+    "at": "En {{time}}",
+    "jump": ", ir a ese momento",
+    "hidden": "Ocultada por moderación",
+    "answering": "Responde a: {{question}}"
+  },
+  "CategoryPicker": {
+    "legend": "¿Sobre qué quieres que opinen los espectadores?",
+    "help": "Los espectadores solo ven las categorías que elijas. Nadie tiene que responder a todas.",
+    "rating": "Valoración de 1 a 5",
+    "ratingFor": "para {{category}}",
+    "yours": "(tuya)",
+    "addOwn": "Añade tu propia categoría",
+    "addOwnPlaceholder": "El final",
+    "addCategory": "Añadir categoría",
+    "questions": "Tus preguntas (opcional)",
+    "about": "Sobre",
+    "wholeFilm": "La película entera",
+    "question": "Pregunta {{n}}",
+    "questionLower": "pregunta {{n}}",
+    "addQuestion": "Añadir una pregunta"
+  },
+  "ScreeningPlayer": {
+    "cantPlay": "El enlace de esta película no se puede reproducir aquí.",
+    "film": "{{title}}, la película",
+    "player": "{{title}}, reproductor de {{site}}",
+    "pressPlay": "Dale a reproducir para vincular la línea de tiempo con la película."
+  },
+  "SubmitInsightDialog": {
+    "title": "Comparte un primer corte",
+    "description": "Los espectadores dejan notas privadas en momentos concretos de tu película. Cada espectador solo ve sus propias notas; tú las ves todas. Tu corte se muestra desde YouTube o Vimeo (los enlaces ocultos funcionan); aquí no se sube nada.",
+    "filmTitle": "Título",
+    "synopsis": "Sinopsis",
+    "genre": "Género",
+    "genrePlaceholder": "Thriller",
+    "director": "Dirección",
+    "format": "Formato",
+    "stage": "Etapa",
+    "thisCut": "Este corte",
+    "link": "Enlace de YouTube o Vimeo",
+    "version": "Versión",
+    "runtime": "Duración (minutos)",
+    "audience": "Quién puede verlo",
+    "window": "Cuándo se aceptan comentarios",
+    "opens": "Abre (opcional)",
+    "closes": "Cierra (opcional)",
+    "windowHelp": "Deja los dos vacíos para abrir los comentarios ahora, sin fecha de cierre. Los espectadores pueden cambiar sus notas hasta que se cierre.",
+    "statement": "Una nota tuya para los espectadores (opcional)",
+    "statementPlaceholder": "Lo que no tienes claro, lo que has cambiado desde el último corte",
+    "credits": "Créditos (opcional)",
+    "beforeShare": "Antes de compartir",
+    "consentRights": "Hice esta película o tengo los derechos para compartirla, incluida su música.",
+    "consentPeople": "Todas las personas que aparecen en pantalla aceptaron que se las muestre a los miembros de la comunidad.",
+    "submit": "Compartir primer corte"
+  },
+  "InsightPanel": {
+    "cantSeek": "El reproductor no se puede mover desde aquí. Ve a {{time}} en el reproductor.",
+    "version": "Versión",
+    "currentVersion": "{{label}} (actual)",
+    "openUntil": "Comentarios abiertos hasta el {{date}}",
+    "open": "Comentarios abiertos",
+    "opens": "Los comentarios abren el {{date}}",
+    "closedOwner": "Comentarios cerrados",
+    "closed": "Los comentarios están cerrados",
+    "directedBy": "Dirigida por {{name}}"
+  },
+  "ClusterNotes": {
+    "label": "Notas en {{time}}",
+    "atRange": "De {{from}} a {{to}}"
+  },
+  "ViewerView": {
+    "heading": "Tus notas ({{n}})",
+    "private": "Solo tú y la persona que hizo la película ven tus notas. Los demás espectadores nunca las ven.",
+    "filmmakerAsks": "Quien hizo la película pregunta",
+    "currentOnly": "Las notas van en la versión actual.",
+    "notOpen": "Los comentarios no están abiertos ahora, así que no se pueden añadir ni cambiar notas.",
+    "editSr": "tu nota en {{time}}",
+    "noTime": "sin tiempo",
+    "confirmDelete": "¿Eliminar esta nota?",
+    "deleteSr": "tu nota"
+  },
+  "NoteEditor": {
+    "needSentiment": "Indica si funciona, si tienes un reparo o si es mixto.",
+    "badTime": "Escribe el tiempo como minutos:segundos, por ejemplo 4:05.",
+    "changeLabel": "Cambiar tu nota",
+    "addLabel": "Añadir una nota",
+    "category": "Categoría",
+    "at": "En (opcional)",
+    "useNow": "Usar el tiempo del reproductor, {{time}}",
+    "now": "Ahora",
+    "howLanded": "¿Qué te pareció?",
+    "rating": "Valoración (opcional)",
+    "of5": "de 5",
+    "answering": "Responde a una pregunta (opcional)",
+    "noQuestion": "Ninguna pregunta en concreto",
+    "note": "Tu nota",
+    "notePlaceholder": "Concreta y amable: qué notaste y por qué",
+    "saveChanges": "Guardar cambios",
+    "addNote": "Añadir nota"
+  },
+  "OwnerView": {
+    "heading": "Insight sobre {{version}}",
+    "editQuestions": "Editar categorías y preguntas",
+    "addCut": "Añadir un nuevo corte",
+    "counts": "{{notes}} de {{viewers}}. Solo tú ves las notas de todos; cada espectador solo ve las suyas.",
+    "countsOpened": "{{notes}} de {{viewers}}; {{people}} abrieron este corte. Solo tú ves las notas de todos; cada espectador solo ve las suyas.",
+    "otherVersions_one": "{{count}} más en otras versiones.",
+    "otherVersions_other": "{{count}} más en otras versiones."
+  },
+  "EditQuestionsDialog": {
+    "title": "Categorías y preguntas",
+    "description": "Las notas nuevas usan estas. Las notas ya dejadas conservan las preguntas que respondieron."
+  },
+  "AddVersionDialog": {
+    "title": "Añadir un nuevo corte",
+    "description": "Los espectadores verán el nuevo corte. Cada corte conserva sus propias notas, así puedes compararlos.",
+    "versionPlaceholder": "V2, montaje cerrado",
+    "submit": "Añadir corte"
+  },
+  "ModerationPanel": {
+    "heading": "Revisión de moderación",
+    "help": "Estas notas son privadas entre cada espectador y quien hizo la película. Ábrelas solo para atender un reporte o un problema; cada vez queda registrada en el registro de auditoría.",
+    "open": "Abrir las notas para revisarlas",
+    "restore": "Restaurar",
+    "hide": "Ocultar",
+    "noteFrom": "nota de {{name}}",
+    "none": "Todavía no hay notas."
+  },
+  "InsightReport": {
+    "label": "Informe sobre {{version}}",
+    "tabs": {
+      "Summary": "Resumen",
+      "Grid": "Cuadrícula",
+      "Heatmap": "Mapa de calor",
+      "Notes": "Notas"
+    },
+    "noneHere": "No hay notas aquí."
+  },
+  "SummaryView": {
+    "openedNoNotes_one": "{{count}} persona abrió este corte, pero nadie ha dejado una nota todavía.",
+    "openedNoNotes_other": "{{count}} personas abrieron este corte, pero nadie ha dejado una nota todavía.",
+    "empty": "Todavía no hay notas. El resumen se completa a medida que los espectadores dejan notas.",
+    "opened": "Abrieron este corte",
+    "leftNotes": "Dejaron notas",
+    "notes": "Notas",
+    "explain": "Se cuentan personas, no notas: seis notas sobre el ritmo de un mismo espectador cuentan como un espectador. “Sin nota” significa que escribieron sobre otras cosas, no que esta parte funcione. Un punto que solo planteó una persona puede importar igual; abre cualquier fila para leer las notas.",
+    "caption": "Cada categoría: cuántos espectadores escribieron sobre ella y qué les pareció",
+    "category": "Categoría",
+    "wroteAbout": "Escribieron sobre ella",
+    "mixedOrSplit": "Mixto o dividido",
+    "raisedConcern": "Plantearon un reparo",
+    "rating": "Valoración",
+    "everyNote": "{{category}}: todas las notas",
+    "concernOf": "de quienes escribieron sobre ella; {{share}} de todos los que dejaron notas",
+    "ratingOf5": "{{rating}} de 5",
+    "ratedBy": "de {{viewers}}",
+    "hotSpots": "Momentos que más personas comentaron",
+    "noHotSpots": "Todavía ningún momento tiene notas de dos o más personas."
+  },
+  "HotSpot": {
+    "viewersConcern": "{{viewers}}, {{count}} con un reparo",
+    "jump": "Ir a ese momento",
+    "read": "Leer notas",
+    "notesFrom": "Notas de {{range}}"
+  },
+  "GridView": {
+    "empty": "Todavía no hay notas. Cada espectador tendrá aquí una fila cuando deje una.",
+    "cellNone": "{{name}}, {{category}}: sin nota",
+    "cell": "{{name}}, {{category}}: {{kind}}, {{notes}}",
+    "cellRated": "{{name}}, {{category}}: {{kind}}, {{notes}}, valoración {{rating}}",
+    "legend": "Qué significan los colores",
+    "splitMeans": "{{label}} (sus notas no coinciden)",
+    "caption": "Las notas de cada espectador por categoría",
+    "viewer": "Espectador",
+    "on": "{{name}} sobre {{category}}"
+  },
+  "Filters": {
+    "category": "Categoría",
+    "allCategories": "Todas las categorías",
+    "howLanded": "Qué les pareció"
+  },
+  "HeatmapView": {
+    "explain": "Cada bloque es un tramo de la película. Cuanto más brilla, más personas distintas dejaron notas ahí (varias notas de una misma persona cuentan una vez). Haz clic en un bloque para ir a ese momento y leer sus notas.",
+    "label": "Mapa de calor, {{length}} de duración",
+    "key": "Un borde rojo significa que alguien planteó un reparo ahí. El número indica cuántas personas distintas.",
+    "untimed_one": "{{count}} nota no tiene tiempo y no aparece en el mapa de calor.",
+    "untimed_other": "{{count}} notas no tienen tiempo y no aparecen en el mapa de calor."
+  },
+  "NotesView": {
+    "searchPlaceholder": "Palabras de una nota, el nombre de un espectador",
+    "sorts": {
+      "time": "Momento de la película",
+      "newest": "Más recientes primero",
+      "category": "Categoría",
+      "viewer": "Espectador",
+      "rating": "Valoración, de mayor a menor"
+    },
+    "allViewers": "Todos los espectadores",
+    "from": "Desde (tiempo)",
+    "to": "Hasta (tiempo)",
+    "clear": "Borrar filtros",
+    "someOf": "{{shown}} de {{count}} notas",
+    "noMatch": "Ninguna nota coincide con esos filtros.",
+    "empty": "Todavía no hay notas. Aparecerán aquí, y como puntos en la línea de tiempo, a medida que los espectadores las dejen."
+  }
+}

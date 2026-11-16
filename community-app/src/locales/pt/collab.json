@@ -1,0 +1,481 @@
+{
+  "ReportMessageDialog": {
+    "title": "Denunciar esta mensagem",
+    "description": "Os moderadores da comunidade veem só esta mensagem, nunca o resto da conversa. Quem escreveu não fica sabendo quem denunciou.",
+    "thanks": "Obrigado. Um moderador vai analisar.",
+    "whatsWrong": "Qual é o problema?",
+    "note": "Uma observação para os moderadores",
+    "noteOptional": "Uma observação para os moderadores (opcional)",
+    "send": "Enviar denúncia"
+  },
+  "FilmPlayer": {
+    "cantPlay": "O link deste filme não pode ser reproduzido aqui.",
+    "label": "{{title}}, o filme"
+  },
+  "filmStill": {
+    "alt": "Fotograma de {{title}}"
+  },
+  "Labels": {
+    "union": {
+      "non_union": "Sem sindicato",
+      "sag_aftra": "SAG-AFTRA",
+      "union": "Sindicalizado",
+      "either": "Sindicalizado ou não"
+    },
+    "roleKind": {
+      "lead": "Protagonista",
+      "supporting": "Coadjuvante",
+      "featured": "Participação",
+      "background": "Figuração",
+      "voice": "Voz",
+      "stunt": "Dublês",
+      "dance": "Dança e movimento",
+      "host": "Apresentação"
+    },
+    "production": {
+      "short": "Curta-metragem",
+      "feature": "Longa-metragem",
+      "series": "Série",
+      "commercial": "Publicidade",
+      "music_video": "Videoclipe",
+      "web": "Websérie",
+      "documentary": "Documentário",
+      "student": "Filme estudantil",
+      "theater": "Teatro",
+      "other": "Outro"
+    },
+    "audition": {
+      "self_tape": "Self-tape",
+      "in_person": "Presencial",
+      "online": "Chamada de vídeo",
+      "either": "Self-tape ou presencial"
+    },
+    "experience": {
+      "entry": "Iniciante",
+      "mid": "Alguma experiência",
+      "senior": "Experiente",
+      "any": "Qualquer nível"
+    },
+    "payType": {
+      "day": "Diária",
+      "hourly": "Por hora",
+      "weekly": "Por semana",
+      "flat": "Valor fechado",
+      "salary": "Salário"
+    },
+    "application": {
+      "submitted": "Enviada",
+      "shortlisted": "Pré-selecionada",
+      "declined": "Não desta vez",
+      "hired": "Contratada",
+      "withdrawn": "Retirada"
+    },
+    "audience": {
+      "members": "Todos os membros",
+      "filmmakers": "Nível Cineasta ou acima",
+      "team": "Só eu e os moderadores"
+    },
+    "department": {
+      "Directing": "Direção",
+      "Producing": "Produção",
+      "Writing": "Roteiro",
+      "Production": "Equipe de produção",
+      "Camera": "Câmera",
+      "LightingGrip": "Iluminação e maquinária",
+      "Sound": "Som",
+      "ArtDepartment": "Direção de arte",
+      "HairMakeupWardrobe": "Cabelo, maquiagem e figurino",
+      "Postproduction": "Pós-produção",
+      "VFXAnimation": "VFX e animação",
+      "Acting": "Atuação",
+      "Other": "Outro"
+    },
+    "reportReason": {
+      "spam": "Spam ou golpe",
+      "harassment": "Assédio ou intimidação",
+      "hate": "Ódio ou discriminação",
+      "sexual": "Conteúdo sexual",
+      "violence": "Violência ou ameaças",
+      "privacy": "Informações privadas",
+      "copyright": "Trabalho de outra pessoa sem permissão",
+      "other": "Outra coisa"
+    },
+    "guideNote": {
+      "off": "Este guia não está aceitando conversas agora.",
+      "limit": "Você atingiu o limite de hoje de mensagens para os guias. Tente de novo amanhã.",
+      "spend_limit": "Os guias atingiram o limite deste mês, então não podem responder agora.",
+      "person": "Você ainda pode falar com uma pessoa pela Ajuda."
+    }
+  },
+  "ApplyDialog": {
+    "title": "Candidatar-se: {{title}}",
+    "description": "Só quem publicou vê a sua candidatura, junto com o seu perfil. Você vai receber uma notificação quando a pessoa responder.",
+    "whichRole": "Qual papel?",
+    "why": "Por que você é a pessoa certa",
+    "reelLink": "Seu reel no YouTube ou Vimeo (opcional)",
+    "portfolioLink": "Um link para o seu portfólio ou reel (opcional)",
+    "send": "Enviar candidatura"
+  },
+  "ApplicationsPanel": {
+    "youApplied": "Você se candidatou em {{date}}.",
+    "youAppliedFor": "Você se candidatou para {{role}} em {{date}}.",
+    "withdraw": "Retirar minha candidatura",
+    "heading": "Candidaturas ({{n}})",
+    "introCasting": "Só você vê estas candidaturas. As pessoas recebem uma notificação quando você as pré-seleciona ou recusa.",
+    "introJob": "Só você vê estas candidaturas. As pessoas recebem uma notificação quando você as pré-seleciona, recusa ou contrata.",
+    "none": "Ainda não há candidaturas.",
+    "applied": "Candidatou-se em {{date}}",
+    "appliedFor": "Para {{role}} · Candidatou-se em {{date}}",
+    "watchReel": "Ver o reel",
+    "seeWork": "Ver o trabalho",
+    "shortlist": "Pré-selecionar",
+    "hire": "Contratar",
+    "decline": "Recusar"
+  },
+  "JobKind": {
+    "gig": "Trabalho pago",
+    "crew_call": "Chamada de equipe"
+  },
+  "JobCard": {
+    "posterAlt": "Vaga de {{department}}",
+    "remote": "Remoto",
+    "applyBy": "Inscrições até {{date}}"
+  },
+  "JobsPage": {
+    "eyebrow": "Criar",
+    "title": "Vagas",
+    "sample": "Vagas de exemplo",
+    "post": "Publicar uma vaga",
+    "intro": "Trabalhos pagos e chamadas de equipe dos membros. Todo anúncio mostra o valor.",
+    "department": "Departamento",
+    "allDepartments": "Todos os departamentos",
+    "empty": "Nenhuma vaga aberta",
+    "tryAnother": "Tente outro departamento.",
+    "checkBack": "Volte em breve."
+  },
+  "JobPage": {
+    "missing": "Esta vaga não está aqui",
+    "allJobs": "Todas as vagas",
+    "filled": "Preenchida",
+    "closed": "Encerrada",
+    "dates": "Datas",
+    "where": "Onde",
+    "applyBy": "Inscrições até",
+    "posted": "Publicada em {{date}}",
+    "apply": "Candidatar-me",
+    "signIn": "Entre como membro para se candidatar.",
+    "edit": "Editar, preencher ou encerrar"
+  },
+  "JobForm": {
+    "editTitle": "Editar vaga",
+    "postTitle": "Publicar uma vaga",
+    "description": "Toda vaga informa quanto paga. Qualquer membro pode se candidatar; as candidaturas chegam só para você.",
+    "title": "Título",
+    "titlePlaceholder": "Gaffer para um curta de dois dias",
+    "kind": "Tipo",
+    "department": "Departamento",
+    "rate": "Valor",
+    "ratePlaceholder": "US$ 350 por dia",
+    "howItPays": "Forma de pagamento",
+    "notSet": "Não informado",
+    "people": "Pessoas necessárias",
+    "experience": "Experiência",
+    "union": "Situação sindical",
+    "dates": "Datas",
+    "location": "Local",
+    "locationPlaceholder": "Newark, NJ",
+    "applyBy": "Inscrições até",
+    "remote": "Pode ser feito remotamente",
+    "about": "Sobre a vaga",
+    "status": "Status",
+    "open": "Aberta",
+    "postJob": "Publicar vaga"
+  },
+  "CastingCallCard": {
+    "posterAlt": "Teste de elenco: {{role}}",
+    "roles_one": "{{count}} papel",
+    "roles_other": "{{count}} papéis",
+    "unpaid": "Sem cachê"
+  },
+  "CastingPage": {
+    "title": "Testes de elenco",
+    "sample": "Testes de exemplo",
+    "post": "Publicar um teste de elenco",
+    "intro": "Papéis abertos em toda a comunidade.",
+    "introApply": "Candidate-se pelo site; sua candidatura vai só para quem publicou.",
+    "introTier": "As candidaturas começam no nível Talent.",
+    "empty": "Nenhum teste de elenco aberto",
+    "emptyBody": "Volte em breve, ou veja Atores e equipe."
+  },
+  "CastingCallPage": {
+    "missing": "Este teste de elenco não está aqui",
+    "all": "Todos os testes de elenco",
+    "forProject": "Para <a>{{title}}</a>",
+    "shootDates": "Datas de filmagem",
+    "tier": "Candidatar-se a testes de elenco começa no nível Talent.",
+    "seeTiers": "Ver níveis",
+    "edit": "Editar ou encerrar"
+  },
+  "RoleEditor": {
+    "legend": "Papel {{n}}",
+    "legendNamed": "Papel {{n}}: {{name}}",
+    "name": "Personagem ou papel",
+    "namePlaceholder": "Marisol, uns 30 anos",
+    "kind": "Tipo de papel",
+    "age": "Idade aparente",
+    "agePlaceholder": "De 30 a 40",
+    "gender": "Gênero",
+    "genderPlaceholder": "Qualquer",
+    "about": "Sobre este papel (opcional)",
+    "remove": "Remover o papel {{n}}"
+  },
+  "CastingCallForm": {
+    "editTitle": "Editar teste de elenco",
+    "description": "Membros a partir do nível Talent podem se candidatar. As candidaturas chegam só para você.",
+    "titlePlaceholder": "Dois protagonistas para um drama curto",
+    "project": "Para um dos seus projetos (opcional)",
+    "noProject": "Não é para um projeto",
+    "about": "Sobre o projeto e a filmagem",
+    "production": "Produção",
+    "auditions": "Testes",
+    "roles": "Papéis",
+    "rolesCount": "({{n}} de {{max}})",
+    "addRole": "Adicionar outro papel",
+    "notes": "Observações para o teste (opcional)",
+    "notesPlaceholder": "O que colocar no self-tape, de onde vêm as cenas, datas de callback",
+    "paid": "Estes papéis são pagos",
+    "pay": "Quanto paga",
+    "payPlaceholder": "US$ 200 por dia",
+    "locationPlaceholder": "Elizabeth, NJ",
+    "closed": "Encerrado para novas candidaturas",
+    "postCall": "Publicar teste de elenco"
+  },
+  "AskToJoinDialog": {
+    "title": "Pedir para entrar em {{title}}",
+    "description": "A pessoa responsável vê sua mensagem e seu perfil, e responde sim ou não. Você vai receber uma notificação.",
+    "role": "A função que você assumiria",
+    "note": "Uma mensagem sobre você",
+    "notePlaceholder": "O que você já fez, o que traria, quando está disponível.",
+    "send": "Enviar pedido"
+  },
+  "ProjectPage": {
+    "allChallenges": "Todos os desafios",
+    "allProjects": "Todos os projetos",
+    "missingChallenge": "Este desafio não está aqui",
+    "missingProject": "Este projeto não está aqui",
+    "lookingFor": "Procurando",
+    "entriesClose": "Inscrições até {{date}}",
+    "deadline": "Prazo: {{date}}",
+    "ledBy": "Liderado por <a>{{name}}</a>",
+    "askToJoin": "Pedir para entrar",
+    "withdraw": "Retirar meu pedido",
+    "onTeam": "Você faz parte desta equipe.",
+    "enterFilm": "Inscrever um filme",
+    "signInToEnter": "Entre para inscrever um filme.",
+    "team": "A equipe",
+    "owner": "Responsável",
+    "teamMember": "Membro da equipe",
+    "leave": "Sair",
+    "requests": "Pedidos para entrar",
+    "noRequests": "Nenhum pedido aguardando.",
+    "wantsToBe": "Quer ser {{role}}",
+    "addToTeam": "Adicionar à equipe",
+    "addCall": "Adicionar um teste de elenco",
+    "noCalls": "Nenhum teste de elenco aberto para este projeto.",
+    "entries": "Inscrições",
+    "entriesIntro": "Filmes inscritos pela Sala de exibição. Um moderador aprova cada um antes.",
+    "noEntries": "Ainda não há inscrições visíveis.",
+    "reviewHiddenOwner": "Um moderador ocultou este projeto após uma denúncia. Só você e os moderadores podem vê-lo.",
+    "reviewHidden": "Ocultado por um moderador. Só o dono e os moderadores podem vê-lo.",
+    "reviewReportedOwner": "Alguém denunciou este projeto, então só você e os moderadores podem vê-lo até um moderador analisá-lo.",
+    "reviewReported": "Denunciado: só o dono e os moderadores podem vê-lo até um moderador analisá-lo na fila de Moderação.",
+    "report": "Denunciar projeto",
+    "showAgain": "Mostrar o projeto de novo",
+    "hide": "Ocultar projeto"
+  },
+  "Films": {
+    "rough_cut": {
+      "title": "Rough Cuts",
+      "intro": "Trabalhos em andamento compartilhados para receber comentários sinceros. Deixe seu comentário num timecode para quem fez o filme achar o momento.",
+      "empty": "Nenhum corte compartilhado ainda.",
+      "missing": "Este corte não está aqui"
+    },
+    "screening": {
+      "title": "A Sala de exibição",
+      "intro": "Filmes finalizados da comunidade. Um moderador analisa cada um antes de publicar. Vote nos que ficam com você.",
+      "empty": "Ainda não há filmes na Sala de exibição.",
+      "missing": "Este filme não está aqui"
+    }
+  },
+  "FilmStatus": {
+    "pending": "Aguardando análise",
+    "listed": "Publicado",
+    "declined": "Não publicado",
+    "withdrawn": "Retirado"
+  },
+  "FilmCard": {
+    "insight": "Insight",
+    "minutes": "{{n}} min",
+    "votes_one": "{{count}} voto",
+    "votes_other": "{{count}} votos"
+  },
+  "SubmitFilmDialog": {
+    "titleChallenge": "Inscrever um filme neste desafio",
+    "titleRough": "Compartilhar um corte",
+    "titleScreening": "Enviar um filme para a Sala de exibição",
+    "descriptionRough": "Seu corte é exibido pelo YouTube ou Vimeo; nada é enviado para cá. Links não listados funcionam.",
+    "descriptionScreening": "Seu filme é exibido pelo YouTube ou Vimeo; nada é enviado para cá. Um moderador analisa antes de publicar.",
+    "logline": "Logline",
+    "link": "Link do YouTube ou Vimeo",
+    "runtime": "Duração em minutos (opcional)",
+    "audience": "Quem pode assistir",
+    "credits": "Créditos (opcional)",
+    "notesWanted": "Sobre o que você quer comentários (opcional)",
+    "notesPlaceholder": "O ritmo do segundo ato, o final",
+    "beforeShare": "Antes de compartilhar",
+    "consentRights": "Eu fiz este filme ou tenho os direitos para compartilhá-lo, incluindo a música.",
+    "consentPeople": "Todas as pessoas que aparecem concordaram em ser mostradas aos membros da comunidade.",
+    "shareRough": "Compartilhar corte",
+    "submit": "Enviar para análise"
+  },
+  "FilmsPage": {
+    "eyebrow": "Assistir",
+    "sample": "Filmes de exemplo",
+    "submit": "Enviar um filme",
+    "tier": "O compartilhamento começa no nível Filmmaker.",
+    "waiting": "Aguardando sua análise ({{n}})",
+    "beFirst": "Seja a primeira pessoa a compartilhar um."
+  },
+  "ReviewPanel": {
+    "title": "Análise de moderação",
+    "intro": "Quem fez o filme recebe uma notificação com a sua observação.",
+    "note": "Observação para quem fez o filme (opcional)",
+    "list": "Publicar",
+    "dontList": "Não publicar"
+  },
+  "AwardsPanel": {
+    "title": "Prêmios",
+    "give": "Dar um prêmio",
+    "placeholder": "Melhor curta, Desafio de outono",
+    "giveButton": "Dar prêmio"
+  },
+  "FeedbackSection": {
+    "notes": "Comentários ({{n}})",
+    "comments": "Comentários ({{n}})",
+    "lookingFor": "Quem fez o filme quer comentários sobre: {{notes}}",
+    "at": "Em {{time}}",
+    "hidden": "Oculto",
+    "restore": "Restaurar",
+    "hide": "Ocultar",
+    "noteFrom": "comentário de {{name}}",
+    "yourNote": "Seu comentário",
+    "yourComment": "Seu comentário",
+    "timecode": "No timecode (opcional)",
+    "timeError": "Escreva o tempo como minutos:segundos, por exemplo 4:05."
+  },
+  "FilmPage": {
+    "backTo": "Voltar para {{title}}",
+    "moderatorNote": "Observação da moderação: {{note}}",
+    "voted": "Votou",
+    "vote": "Votar neste filme",
+    "edit": "Editar filme",
+    "confirmTakeDown": "Retirar “{{title}}”? Os comentários também deixam de aparecer.",
+    "takeDown": "Retirar"
+  },
+  "EditFilmDialog": {
+    "title": "Editar o filme",
+    "staff": "Você está editando o filme de {{name}}. A alteração fica registrada no log de auditoria com o seu nome.",
+    "owner": "Altere os textos que os membros veem. Para trocar o vídeo, adicione uma nova versão.",
+    "genre": "Gênero",
+    "format": "Formato",
+    "stage": "Etapa",
+    "director": "Direção",
+    "statement": "Declaração de quem fez o filme",
+    "save": "Salvar alterações"
+  },
+  "ConversationList": {
+    "noneArchived": "Nada arquivado.",
+    "none": "Ainda não há mensagens. Comece uma pelo perfil de um membro com “Mensagem”.",
+    "archivedLabel": "Conversas arquivadas",
+    "label": "Suas conversas",
+    "you": "Você: ",
+    "unread": "não lidas"
+  },
+  "ConversationView": {
+    "unavailable": "Esta conversa não está disponível.",
+    "back": "Voltar para suas conversas",
+    "unarchive": "Desarquivar",
+    "archive": "Arquivar",
+    "confirmBlock": "Bloquear {{name}}? Nenhum de vocês poderá mandar mensagem para o outro, e esta conversa fica oculta. Você pode desbloquear em Configurações.",
+    "block": "Bloquear",
+    "messagesWith": "Mensagens com {{name}}",
+    "youSaid": "Você",
+    "report": "Denunciar",
+    "thisMessage": "esta mensagem",
+    "messageField": "Mensagem para {{name}}",
+    "placeholder": "Escreva uma mensagem. Nunca compartilhe senhas ou números de cartão.",
+    "notTaking": "{{name}} não está aceitando suas mensagens agora.",
+    "aiWrites": "Uma IA escreve estas respostas. Você sempre pode falar com uma pessoa pela <a>Ajuda</a>."
+  },
+  "MessagesPage": {
+    "signIn": "Entre para ver suas mensagens",
+    "signInButton": "Entrar",
+    "eyebrow": "Conectar",
+    "title": "Mensagens",
+    "sample": "Mensagens de exemplo",
+    "intro": "Conversas privadas entre dois membros. Quem pode escrever para você fica em Configurações, Privacidade.",
+    "inbox": "Caixa de entrada",
+    "archived": "Arquivadas",
+    "choose": "Escolha uma conversa, ou comece uma com Nova mensagem."
+  },
+  "BlockedMembers": {
+    "none": "Você não bloqueou ninguém.",
+    "unblock": "Desbloquear"
+  },
+  "MessageButton": {
+    "message": "Mensagem"
+  },
+  "FirstMessageDialog": {
+    "neverShare": "Nunca compartilhe senhas ou números de cartão.",
+    "private": "Só vocês dois veem esta conversa. Nunca compartilhe senhas ou números de cartão.",
+    "yourMessage": "Sua mensagem"
+  },
+  "NewMessage": {
+    "button": "Nova mensagem",
+    "description": "Só vocês dois veem uma conversa. Nunca compartilhe senhas ou números de cartão.",
+    "to": "Para",
+    "toPlaceholder": "O nome ou @usuário de um membro",
+    "noMatch": "Nenhum membro corresponde.",
+    "change": "Trocar",
+    "checking": "Verificando…",
+    "existing": "Você já tem uma conversa com {{name}}.",
+    "notTaking": "{{name}} não está aceitando suas mensagens.",
+    "open": "Abrir conversa"
+  },
+  "LoungeChat": {
+    "notIncluded": "The Lounge ainda não faz parte da sua assinatura.",
+    "quiet": "Está tranquilo por aqui. Diga oi.",
+    "messages": "Mensagens do Lounge",
+    "messageFrom": "mensagem de {{name}}",
+    "field": "Escrever no Lounge",
+    "placeholder": "Diga algo para a comunidade"
+  },
+  "ChatReports": {
+    "title": "Mensagens de chat denunciadas",
+    "intro": "Do Lounge e das mensagens diretas. Você vê só a mensagem denunciada, nunca o resto de uma conversa privada.",
+    "none": "Nenhuma mensagem de chat denunciada.",
+    "lounge": "Lounge",
+    "direct": "Mensagem direta",
+    "count_one": "{{count}} denúncia, a primeira {{ago}}",
+    "count_other": "{{count}} denúncias, a primeira {{ago}}",
+    "deleted": "Membro excluído",
+    "reasons": "Motivos: ",
+    "hide": "Ocultar a mensagem",
+    "dismiss": "Dispensar"
+  },
+  "GuideChatNotice": {
+    "label": "{{name}} é uma IA",
+    "body": "{{name}} é um guia de IA, não uma pessoa: uma IA escreve as respostas. Você sempre pode falar com uma pessoa pela <a>Ajuda</a>.",
+    "gotIt": "Entendi"
+  }
+}

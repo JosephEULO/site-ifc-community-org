@@ -1,0 +1,22 @@
+{
+  "RoleLine": {
+    "roles": "Funções:",
+    "everyoneInSpace": "Todas as pessoas deste Espaço com a função {{role}}",
+    "everyoneInCollective": "Todas as pessoas do Coletivo com a função {{role}}"
+  },
+  "AiBadge": {
+    "title": "Uma conta de IA, não uma pessoa",
+    "tag": "IA",
+    "account": "conta"
+  },
+  "LiveBadge": {
+    "live": "AO VIVO",
+    "liveNowTitle": "Ao vivo agora: {{title}}",
+    "note": "ao vivo agora",
+    "noteTitle": "ao vivo agora: {{title}}"
+  },
+  "DateTile": {
+    "live": "{{date}}, ao vivo agora",
+    "liveTitle": "{{date}}, ao vivo agora: {{title}}"
+  }
+}

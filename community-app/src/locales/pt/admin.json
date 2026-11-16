@@ -1,0 +1,1581 @@
+{
+  "AdminPage": {
+    "sections": {
+      "overview": "Visão geral",
+      "modules": "Módulos",
+      "members": "Membros",
+      "billing": "Cobrança",
+      "spaces": "Espaços",
+      "events": "Eventos",
+      "roles": "Funções",
+      "audit": "Registro de auditoria",
+      "trash": "Lixeira",
+      "health": "Saúde do site",
+      "support": "Suporte",
+      "guide": "Guia de IA",
+      "guides": "Guias",
+      "live": "Ao vivo",
+      "outreach": "Newsletter e notificações push",
+      "keys": "Chaves de API"
+    },
+    "adminsOnly": "Somente administradores",
+    "adminsOnlyBody": "Esta área é para o superadministrador da comunidade.",
+    "eyebrow": "Superadministrador",
+    "title": "Painel da comunidade",
+    "intro": "Aprovações do Lab, membros, cobrança, Espaços, eventos, chaves dos módulos, a lista de funções, a lixeira, a saúde do site, o suporte, os guias de IA, Ao vivo, a newsletter e as chaves de API. Cada alteração fica registrada, e desativar algo nunca o exclui.",
+    "sectionsNav": "Seções da administração"
+  },
+  "Overview": {
+    "pendingApplications": "Inscrições no Lab pendentes",
+    "labMembers": "Membros do Lab",
+    "members": "Membros",
+    "spaces": "Espaços"
+  },
+  "keepIt": "Manter",
+  "EventsPanel": {
+    "title": "Eventos",
+    "intro": "Oficinas, exibições, encontros e noites de Rough Cuts. Editar altera os detalhes, a data ou o status de um evento. Troque o banner ou a imagem na página Eventos e oficinas.",
+    "create": "Criar um evento",
+    "cancelled": "Cancelado",
+    "postponed": "Adiado",
+    "editLabel": "Editar {{title}}",
+    "kinds": {
+      "Meetup": "Encontro",
+      "Workshop": "Oficina",
+      "Screening": "Exibição",
+      "Rough Cuts": "Rough Cuts",
+      "Panel": "Painel",
+      "Challenge": "Desafio"
+    }
+  },
+  "trashKinds": {
+    "space": "Espaço",
+    "event": "Evento",
+    "project": "Projeto",
+    "post": "Publicação",
+    "comment": "Comentário",
+    "member": "Membro"
+  },
+  "MoveToTrash": {
+    "label": "Mover {{label}} para a lixeira",
+    "button": "Mover para a lixeira"
+  },
+  "TrashConfirm": {
+    "body": {
+      "space": "Este Espaço desaparece agora para todos. Você pode restaurá-lo em Administração, Lixeira, por 30 dias.",
+      "event": "Este evento desaparece agora para todos. Você pode restaurá-lo em Administração, Lixeira, por 30 dias.",
+      "project": "Este projeto desaparece agora para todos. Você pode restaurá-lo em Administração, Lixeira, por 30 dias.",
+      "post": "Esta publicação desaparece agora para todos. Você pode restaurá-la em Administração, Lixeira, por 30 dias.",
+      "comment": "Este comentário desaparece agora para todos. Você pode restaurá-lo em Administração, Lixeira, por 30 dias.",
+      "member": "Este membro desaparece agora para todos. Você pode restaurá-lo em Administração, Lixeira, por 30 dias."
+    },
+    "note": "Nota para o registro (opcional)"
+  },
+  "TrashPanel": {
+    "title": "Lixeira",
+    "intro": "Tudo o que vai para a lixeira desaparece na hora para todos. Pode ser restaurado por 30 dias; depois, a manutenção diária remove para sempre. Indie Film Lab, the Lounge e as contas de superadministrador não podem ir para a lixeira.",
+    "emptyTitle": "A lixeira está vazia",
+    "emptyBody": "Use “Mover para a lixeira” em uma publicação, comentário, evento, projeto, Espaço ou membro para removê-lo.",
+    "listLabel": "Na lixeira",
+    "moved": "Movido em {{date}}.",
+    "movedBy": "Movido em {{date}} por {{name}}.",
+    "removedOn": "Será removido para sempre em {{date}}.",
+    "note": "Nota: {{note}}",
+    "restore": "Restaurar",
+    "restoreLabel": "Restaurar {{label}}",
+    "confirmPurge": "Sim, excluir para sempre",
+    "purge": "Excluir para sempre",
+    "purgeLabel": "Excluir {{label}} para sempre"
+  },
+  "AuditPanel": {
+    "areas": {
+      "all": "Tudo",
+      "lab": "Inscrições no Lab",
+      "module": "Módulos",
+      "space": "Espaços",
+      "role": "Funções",
+      "event": "Eventos",
+      "project": "Projetos e desafios",
+      "member": "Membros",
+      "content": "Publicações e denúncias",
+      "invite": "Links de convite",
+      "site": "Banners do site",
+      "trash": "Lixeira",
+      "support": "Suporte",
+      "operations": "Manutenção e configurações"
+    },
+    "recent": "Atividade recente",
+    "title": "Registro de auditoria",
+    "intro": "Cada decisão do Lab, mudança de configuração e edição de um administrador na publicação de um membro, com quem fez e quando. As entradas não podem ser editadas nem excluídas.",
+    "filter": "Filtrar o registro",
+    "nothing": "Nada registrado aqui ainda.",
+    "unknown": "desconhecido",
+    "beforeAfter": "Antes e depois",
+    "changedTo": "mudou para",
+    "empty": "vazio",
+    "none": "nenhum",
+    "fields": {
+      "startsAt": "data e hora",
+      "spaceId": "Espaço",
+      "moderatorIds": "moderadores",
+      "lookingFor": "procurando",
+      "displayName": "nome",
+      "trashedAt": "na lixeira desde"
+    }
+  },
+  "tierAndUp": "{{tier}} ou superior",
+  "tiers": {
+    "community": "Membro da comunidade",
+    "storyteller": "Emerging Storyteller",
+    "talent": "Talent",
+    "filmmaker": "Filmmaker",
+    "studio": "Studio"
+  },
+  "ModulesPanel": {
+    "communityTitle": "Módulos da comunidade",
+    "communityIntro": "Desativar um módulo o esconde para todos e mantém todo o seu conteúdo. Início, Espaços, a prévia do Lab e Administração estão sempre ativos. “Quem pode usar” define quais níveis têm cada módulo; você sempre tem acesso total.",
+    "labApproval": "Quem pode usar: só com aprovação. O acesso ao Lab sempre depende da sua aprovação, seja qual for o nível da pessoa.",
+    "perSpaceTitle": "Por Espaço",
+    "perSpaceIntro": "Desative partes de um único Espaço sem mexer no resto da comunidade.",
+    "space": "Espaço",
+    "inSpace": "{{module}} em {{space}}",
+    "actions": {
+      "projects": {
+        "storyteller": "Participar de projetos",
+        "talent": "Candidatar-se a testes de elenco",
+        "filmmaker": "Publicar projetos e testes de elenco"
+      },
+      "jobs": {
+        "filmmaker": "Publicar no quadro de vagas"
+      },
+      "rough_cuts": {
+        "filmmaker": "Compartilhar um primeiro corte"
+      },
+      "talent": {
+        "talent": "Um perfil em Elenco e equipe",
+        "filmmaker": "Buscar em Elenco e equipe"
+      }
+    }
+  },
+  "RemoveDemo": {
+    "counts": {
+      "people_one": "{{n}} pessoa",
+      "people_other": "{{n}} pessoas",
+      "projects_one": "{{n}} projeto",
+      "projects_other": "{{n}} projetos",
+      "spaces_one": "{{n}} Espaço",
+      "spaces_other": "{{n}} Espaços",
+      "events_one": "{{n}} evento",
+      "events_other": "{{n}} eventos",
+      "castingCalls_one": "{{n}} teste de elenco",
+      "castingCalls_other": "{{n}} testes de elenco",
+      "posts_one": "{{n}} publicação",
+      "posts_other": "{{n}} publicações",
+      "resources_one": "{{n}} recurso",
+      "resources_other": "{{n}} recursos",
+      "chats_one": "{{n}} conversa com pessoas de demonstração",
+      "chats_other": "{{n}} conversas com pessoas de demonstração",
+      "rsvps_one": "{{n}} confirmação de presença",
+      "rsvps_other": "{{n}} confirmações de presença",
+      "applications_one": "{{n}} candidatura",
+      "applications_other": "{{n}} candidaturas"
+    },
+    "removed": "Removidos: {{people}}, {{projects}}, {{spaces}}, {{events}} e {{castingCalls}}.",
+    "kept": "Mantidos dos membros: {{posts}}, {{resources}} e {{castingCalls}}.",
+    "removedWith": "Removidos com a demonstração: {{chats}}, {{rsvps}} e {{applications}}.",
+    "intro": "Terminou com a demonstração? Removê-la exclui todas as pessoas, projetos, Espaços, eventos e testes de elenco de demonstração. As publicações e os recursos dos próprios membros em Espaços de demonstração, e seus testes de elenco em projetos de demonstração, são mantidos e movidos antes. As conversas com pessoas de demonstração (incluindo as próprias mensagens), confirmações em eventos de demonstração, candidaturas a testes de elenco de demonstração, itens de demonstração salvos e salas ao vivo e reuniões em Espaços de demonstração são excluídos com a demonstração.",
+    "confirm": "Remover todo o conteúdo de demonstração para sempre? As conversas dos membros com pessoas de demonstração (incluindo as próprias mensagens) e suas confirmações e candidaturas em itens de demonstração são excluídas junto. Não dá para desfazer.",
+    "button": "Remover o conteúdo de demonstração"
+  },
+  "AccessControl": {
+    "legend": "Quem pode usar {{label}}",
+    "tiers": "Níveis",
+    "everyone": "Todos",
+    "everyoneFree": "Todos (grátis ou superior)",
+    "pick": "Escolher níveis…",
+    "adminsOnly": "Somente administradores",
+    "everyoneElse": "Todos os outros",
+    "locked": "Vê bloqueado",
+    "lockedUpgrade": "Vê bloqueado, com um convite para fazer upgrade",
+    "view": "Pode ver, mas não participar",
+    "saveWho": "quem pode usar {{label}}",
+    "tiersFor": "Níveis que podem usar {{label}}",
+    "nowView": "Agora: {{rule}}; os outros podem ver.",
+    "nowLocked": "Agora: {{rule}}; os outros veem bloqueado.",
+    "action": "{{action}}: {{tier}} ou superior."
+  },
+  "modules": {
+    "lab_applications": {
+      "label": "Inscrições no Lab",
+      "description": "Novas inscrições no Indie Film Lab. Desativar pausa as novas inscrições; as pendentes continuam na sua fila."
+    },
+    "members": {
+      "label": "Diretório de membros",
+      "description": "A página de Membros com busca. Os perfis continuam acessíveis por publicações e links."
+    },
+    "events": {
+      "label": "Eventos",
+      "description": "Oficinas, exibições e encontros em toda a comunidade."
+    },
+    "projects": {
+      "label": "Projetos",
+      "description": "Prévias de projetos e equipes. (Os desafios têm sua própria chave.)"
+    },
+    "talent": {
+      "label": "Elenco e equipe",
+      "description": "Perfis de elenco e equipe técnica, com as abas Elenco e Equipe. A partir do nível Talent é possível aparecer; a partir de Cineasta, buscar e entrar em contato."
+    },
+    "discovery": {
+      "label": "Descobrir",
+      "description": "A página Descobrir: próximos eventos, membros perto de você, chamadas abertas e publicações em destaque."
+    },
+    "polls": {
+      "label": "Enquetes e perguntas",
+      "description": "Os membros podem adicionar uma enquete a uma publicação, ou fazer uma pergunta e escolher a melhor resposta."
+    },
+    "resources": {
+      "label": "Biblioteca de recursos",
+      "description": "Contratos, autorizações, ordens do dia e modelos compartilhados."
+    },
+    "messages": {
+      "label": "Mensagens",
+      "description": "Mensagens diretas entre membros, conforme a configuração “Quem pode me enviar mensagens” de cada um."
+    },
+    "lounge_chat": {
+      "label": "Chat do Lounge",
+      "description": "A sala ao vivo do Lounge no painel de chat. Os moderadores ocultam mensagens lá como fazem com publicações."
+    },
+    "casting": {
+      "label": "Testes de elenco",
+      "description": "Testes de elenco na própria página e nos projetos. O nível Filmmaker ou superior publica; a partir do nível Talent é possível se candidatar."
+    },
+    "jobs": {
+      "label": "Quadro de vagas",
+      "description": "Trabalhos pagos e chamadas de equipe. Cada vaga informa o cachê; o nível Filmmaker ou superior publica."
+    },
+    "rough_cuts": {
+      "label": "Rough Cuts",
+      "description": "Trabalhos em andamento compartilhados por link incorporado para receber comentários. O nível Filmmaker ou superior compartilha."
+    },
+    "screening": {
+      "label": "Sala de exibição",
+      "description": "Filmes finalizados por link incorporado, listados por um moderador, com comentários, votos e prêmios."
+    },
+    "live": {
+      "label": "Ao vivo",
+      "description": "Sessões ao vivo nos Espaços: um link de transmissão colado ou um link para entrar, com chat e perguntas. O superadministrador, os moderadores da comunidade e os moderadores de um Espaço fazem transmissões ao vivo."
+    },
+    "demo_content": {
+      "label": "Conteúdo de demonstração",
+      "description": "Pessoas, projetos, Espaços, eventos e testes de elenco de exemplo das suas maquetes, com as imagens, para o site parecer movimentado enquanto cresce. Os membros podem enviar mensagens às pessoas de demonstração, e uma IA responde por elas. Desativar esconde todos os itens de demonstração de uma vez; membros reais e o conteúdo deles nunca são afetados."
+    },
+    "fiscal_sponsorship": {
+      "label": "Patrocínio fiscal",
+      "description": "Os membros pedem que o Collective faça o patrocínio fiscal de um projeto de filme; a equipe analisa cada pedido, e os projetos aprovados ganham uma página com botão de doação. Começa desativado: ative quando o status de organização sem fins lucrativos for aprovado. As doações ficam fechadas até você abri-las."
+    },
+    "distributor_report_card": {
+      "label": "Avaliação de distribuidoras",
+      "description": "Na Biblioteca de recursos: os membros avaliam as distribuidoras, festivais, agentes de vendas e agregadores com quem trabalharam, ao lado de um guia de distribuição editado pela equipe. Só para membros; os moderadores podem ocultar avaliações."
+    },
+    "challenges": {
+      "label": "Desafios",
+      "description": "Desafios de cinema (semanais, mensais, de festival) e o Script to Screen anual. Cada um tem um lançamento, um período de produção, um prazo e uma exibição, que aparecem em Eventos. Os membros participam com o link de um filme (ou o PDF de um roteiro); as participações aparecem numa galeria depois do prazo, e a equipe escolhe os vencedores."
+    },
+    "connections": {
+      "label": "Conexões",
+      "description": "Os membros pedem para se conectar; a outra pessoa aceita ou recusa. Botões de Conectar nos cartões e perfis, uma página de Conexões com os pedidos e um aviso para cada pedido e cada sim. Só as duas pessoas envolvidas veem um pedido."
+    },
+    "newsletter": {
+      "label": "Newsletter",
+      "description": "Uma newsletter da comunidade por e-mail, pelo Brevo, para os membros que ativam em Configurações. Você escreve e envia em Administração, Newsletter e notificações push. Começa desativada: primeiro salve as chaves do Brevo em Administração, Chaves de API. O plano gratuito do Brevo envia 300 por dia, então um envio grande leva alguns dias."
+    },
+    "push_notifications": {
+      "label": "Notificações push",
+      "description": "Notificações no celular e no navegador pelo OneSignal, para os membros que ativam em Configurações: respostas, menções, mensagens e pedidos, conforme as preferências de notificação de cada membro. Começa desativado: primeiro salve as chaves do OneSignal em Administração, Chaves de API."
+    },
+    "member_perks": {
+      "label": "Benefícios para membros",
+      "description": "Descontos de negócios locais e locadoras de equipamento, exibições só para membros e outros benefícios que a equipe lista, cada um com um código ou link. Só para membros."
+    },
+    "turnstile": {
+      "label": "Cloudflare Turnstile",
+      "description": "Uma verificação discreta de “sou humano” no cadastro, no login, na redefinição de senha e em novas publicações e comentários, contra contas e publicações de spam. A maioria das pessoas nunca vê um quebra-cabeça. Mensagens, chat do Lounge, inscrições e envios de eventos não pedem. Depois de uma verificação, o membro pode publicar por 30 minutos; a equipe não precisa dela. Precisa das chaves em Administração, Chaves de API; para o login, ative também a proteção CAPTCHA no Supabase depois."
+    },
+    "posthog": {
+      "label": "Análises do PostHog",
+      "description": "Quais páginas os membros usam e onde desistem, e os erros quando acontecem, no PostHog. Sem gravações de sessão; o que é digitado e o texto das páginas nunca são enviados; os membros são contados só por um identificador, e navegadores que pedem para não serem rastreados não são. Precisa do token do projeto em Administração, Chaves de API."
+    },
+    "web_analytics": {
+      "label": "Cloudflare Web Analytics",
+      "description": "Contagem simples de visitantes e páginas mais vistas no Cloudflare, sem cookies e sem banner. Mais leve que o PostHog: você pode usar um, outro ou os dois. Precisa do token do site em Administração, Chaves de API."
+    },
+    "realtime_video": {
+      "label": "Vídeo do Cloudflare Realtime",
+      "description": "Vídeo para oficinas e chamadas do Lounge (Reuniões) no Cloudflare Realtime em vez do Zoom: escolha como provedor de Reuniões em Administração, Ao vivo. Grátis nos primeiros 1.000 GB por mês, depois US$ 0,05 por GB; o limite mensal em Administração, Ao vivo interrompe as chamadas antes. Precisa das chaves em Administração, Chaves de API."
+    },
+    "languages": {
+      "label": "Idiomas",
+      "description": "O site em inglês, espanhol, francês e português: os membros escolhem o idioma em Configurações, no rodapé ou ao entrar, e os textos do próprio site, os e-mails e as notificações seguem essa escolha. Também traduz o que os membros escrevem para o idioma de cada leitor, com “Ver original” em cada tradução (cota gratuita do Cloudflare Workers AI; quando acaba, o original aparece com um botão Traduzir). Escolha os idiomas e a chave de tradução logo abaixo desta chave. Desativado: só inglês."
+    }
+  },
+  "spaceModules": {
+    "activity": {
+      "label": "Atividade",
+      "description": "Publicações e compartilhamentos neste Espaço."
+    },
+    "events": {
+      "label": "Eventos",
+      "description": "Os eventos deste Espaço."
+    },
+    "members_list": {
+      "label": "Lista de membros",
+      "description": "Quem faz parte deste Espaço, para as pessoas que podem ver."
+    },
+    "discussions": {
+      "label": "Discussões",
+      "description": "Tópicos com título organizados em categorias, para conversas mais longas."
+    }
+  },
+  "visibility": {
+    "public": "Público",
+    "members": "Somente membros",
+    "private": "Privado, só com convite",
+    "application": "Só com inscrição"
+  },
+  "visibilityExplainer": {
+    "public": "Qualquer pessoa pode ler. Os membros do Collective podem entrar e publicar.",
+    "members": "Qualquer membro do Collective pode entrar. As publicações ficam visíveis só para membros conectados.",
+    "private": "Só com convite. O Espaço e suas publicações ficam visíveis apenas para os membros dele.",
+    "application": "Visível para todos como prévia. Para entrar é preciso uma inscrição, analisada e aprovada manualmente."
+  },
+  "SpaceForm": {
+    "name": "Nome",
+    "tagline": "Slogan",
+    "description": "Descrição",
+    "whoCanJoin": "Quem pode entrar",
+    "moderators": "Moderadores"
+  },
+  "CreateSpaceDialog": {
+    "title": "Criar um Espaço",
+    "description": "Ele aparece em Espaços na hora. Todos os membros continuam no Lounge; isto adiciona um novo lugar para se reunir.",
+    "taglinePlaceholder": "Uma linha sobre para que serve",
+    "noApplication": "Espaços só com inscrição não estão disponíveis: o Indie Film Lab é o único.",
+    "switches": "Chaves",
+    "moderatorsJoin": "Os moderadores entram no Espaço automaticamente.",
+    "creating": "Criando…",
+    "submit": "Criar Espaço"
+  },
+  "SpaceEditor": {
+    "title": "Editar {{name}}",
+    "description": "Cada alteração é salva no registro de auditoria.",
+    "labOnly": "Só com inscrição. O Indie Film Lab é sempre só com inscrição, então o acesso só vem da sua aprovação.",
+    "tierNeeded": "Nível necessário para entrar",
+    "everyMember": "Todos os membros",
+    "tierHint": "Membros abaixo desse nível podem ver o Espaço, mas não entrar por conta própria. As pessoas adicionadas por você ou pelos moderadores, e as que entraram por link de convite ou código de desconto, mantêm o acesso.",
+    "confirmVisibility": "Mudar quem pode entrar de <strong>{{from}}</strong> para <strong>{{to}}</strong> muda quem pode ver as publicações deste Espaço. Salve de novo para confirmar.",
+    "confirmSave": "Confirmar e salvar",
+    "saveChanges": "Salvar alterações"
+  },
+  "SpacesPanel": {
+    "title": "Espaços",
+    "intro": "Crie Espaços e edite os detalhes de cada um, quem pode entrar e os moderadores. Os poderes dos moderadores ainda estão em aberto, então por enquanto eles aparecem na aba Sobre do Espaço.",
+    "create": "Criar um Espaço",
+    "memberCount_one": "{{n}} membro",
+    "memberCount_other": "{{n}} membros",
+    "moderators": "Moderadores: {{names}}",
+    "none": "nenhum",
+    "editLabel": "Editar {{name}}"
+  },
+  "SpaceRequests": {
+    "title": "Pedidos de Espaços",
+    "none": "Nenhum pedido aguardando. Os membros pedem um Espaço na página Espaços.",
+    "recent": "Respondidos recentemente",
+    "approved": "aprovado",
+    "declined": "recusado",
+    "askedBy": "pedido por {{name}}",
+    "topics": "Temas: {{topics}}",
+    "why": "Por quê: {{reason}}",
+    "askedOn": "Pedido por {{name}} em {{date}}. Aprovar cria o Espaço com essa pessoa como moderadora.",
+    "aMember": "um membro",
+    "note": "Nota para a pessoa (opcional)",
+    "noteLabel": "Nota sobre {{name}}",
+    "approve": "Aprovar",
+    "approveLabel": "Aprovar {{name}}",
+    "decline": "Recusar",
+    "declineLabel": "Recusar {{name}}"
+  },
+  "EditableAbout": {
+    "about": "Sobre {{name}}",
+    "save": "Salvar Sobre",
+    "empty": "Ainda não há texto Sobre.",
+    "editLabel": "Editar Sobre de {{name}}",
+    "edit": "Editar Sobre"
+  },
+  "InviteLine": {
+    "status": {
+      "waiting": "Convite aguardando envio",
+      "sent": "Convite enviado",
+      "accepted": "Convite aceito",
+      "cancelled": "Convite cancelado",
+      "expired": "Convite expirado"
+    },
+    "sentUntil": "Convite enviado, válido até {{date}}",
+    "resend": "Enviar de novo",
+    "resendLabel": "Enviar de novo o convite de {{name}}",
+    "cancel": "Cancelar convite",
+    "cancelLabel": "Cancelar o convite de {{name}}",
+    "cancelBody": "Cancelar desativa o link e move {{name}} para a lixeira por 30 dias.",
+    "confirmCancel": "Sim, cancelar"
+  },
+  "RoleSelect": {
+    "none": "Nenhuma",
+    "choose": "Escolha uma função…"
+  },
+  "AddMemberDialog": {
+    "addedTitle": "{{name}} já faz parte",
+    "addedDescription": "Agora é membro, no Lounge e nos Espaços que você escolheu.",
+    "addedBody": "A pessoa recebe um convite por e-mail que faz o login e pede que ela escolha a própria senha. Ninguém escolhe a senha por ela. O link vale por 7 dias; você pode enviá-lo de novo em Membros.",
+    "noEmail": "Nenhum e-mail é enviado na prévia",
+    "seeProfile": "Ver o perfil",
+    "title": "Adicionar um membro",
+    "description": "Para pessoas que você mesmo está trazendo. Elas entram no Lounge automaticamente.",
+    "name": "Nome",
+    "email": "E-mail para o convite",
+    "handle": "Usuário",
+    "handlePlaceholder": "Criado a partir do nome",
+    "handleHint": "Deixe em branco para usar @{{handle}} (um número é adicionado se já estiver em uso).",
+    "location": "Local (opcional)",
+    "primaryRole": "Função principal",
+    "secondRole": "Segunda função",
+    "thirdRole": "Terceira função",
+    "tier": "Nível",
+    "free": "Grátis para sempre",
+    "spaces": "Espaços",
+    "lounge": "Lounge (todos)",
+    "noLab": "O Indie Film Lab não aparece: o acesso ao Lab só vem de uma inscrição aprovada.",
+    "adding": "Adicionando…",
+    "submit": "Adicionar membro"
+  },
+  "MembersPanel": {
+    "title": "Membros",
+    "intro": "Todos, de A a Z pelo primeiro nome. Adicione pessoas você mesmo ou torne alguém moderador: os moderadores podem ocultar, fixar e editar publicações e comentários, e trocar as imagens de perfis, eventos e Espaços. Eles não podem alterar membros, módulos nem níveis.",
+    "add": "Adicionar um membro",
+    "superAdmin": "Superadministrador",
+    "moderator": "Moderador",
+    "invitePending": "Convite pendente",
+    "setTier": "Definir nível",
+    "setTierLabel": "Definir manualmente o nível de {{name}}",
+    "removeMod": "Remover moderador",
+    "makeMod": "Tornar moderador",
+    "removeModLabel": "Remover {{name}} como moderador",
+    "makeModLabel": "Tornar {{name}} moderador"
+  },
+  "HandTierDialog": {
+    "title": "Nível de {{name}}",
+    "description": "Um nível definido aqui vale mais que o Stripe até a data de término; depois, a cobrança volta a decidir. Ele nunca dá acesso ao Lab.",
+    "now": "Agora: <strong>{{tier}}</strong> ({{standing}})",
+    "ends": "Termina em (opcional)",
+    "note": "Nota (opcional, só você vê)",
+    "notePlaceholder": "Instrutor de oficina, cortesia por um ano",
+    "save": "Salvar nível",
+    "clear": "Remover o nível definido manualmente"
+  },
+  "RoleForm": {
+    "name": "Nome da função",
+    "category": "Categoria",
+    "department": "Departamento",
+    "none": "Nenhum"
+  },
+  "AddRoleForm": {
+    "title": "Adicionar uma função",
+    "intro": "As novas funções aparecem na hora no seletor de funções, nos filtros do diretório e na busca.",
+    "namePlaceholder": "Armeiro",
+    "aliases": "Outros nomes que as pessoas buscam (separados por vírgula)",
+    "aliasesPlaceholder": "mestre de armas, armas cenográficas",
+    "sections": "Seções do portfólio para esta função",
+    "added": "{{label}} adicionada.",
+    "adding": "Adicionando…",
+    "submit": "Adicionar função"
+  },
+  "EditRoleForm": {
+    "hint": "Os membros que têm esta função continuam com ela. O nome antigo ainda a encontra na busca."
+  },
+  "NameRow": {
+    "departmentLabel": "Nome do departamento {{label}}",
+    "categoryLabel": "Nome da categoria {{label}}",
+    "rename": "Renomear",
+    "renamed": "Renomeado."
+  },
+  "GroupNames": {
+    "title": "Nomes de departamentos e categorias",
+    "intro": "Renomear mantém cada função onde está.",
+    "departments": "Departamentos",
+    "categories": "Categorias"
+  },
+  "RolesPanel": {
+    "title": "Funções",
+    "intro": "As funções que os membros escolhem para o perfil, nas três categorias, agrupadas por departamento. Abra um departamento para ver as funções. Editar renomeia uma função ou a move para outra categoria ou departamento; quem já a tem continua com ela. Aposentar uma função impede que novos membros a escolham; quem já a tem continua com ela.",
+    "other": "Outros",
+    "new": "Nova",
+    "retired": "aposentada",
+    "holders_one": "{{n}} membro",
+    "holders_other": "{{n}} membros",
+    "changeLabel": "Alterar {{label}}",
+    "retire": "Aposentar",
+    "restore": "Restaurar",
+    "retireLabel": "Aposentar {{label}}",
+    "restoreLabel": "Restaurar {{label}}",
+    "roleCount_one": "{{n}} função",
+    "roleCount_other": "{{n}} funções",
+    "groupLabel": "Funções de {{group}}"
+  },
+  "ReviewQueue": {
+    "status": {
+      "pending": "Pendentes",
+      "more_information_requested": "Informações solicitadas",
+      "approved": "Aprovadas",
+      "declined": "Recusadas"
+    },
+    "actions": {
+      "submitted": "Enviou a inscrição",
+      "resubmitted": "Reenviada com mais informações",
+      "info_requested": "Mais informações solicitadas",
+      "approved": "Aprovada, acesso ao Lab liberado",
+      "declined": "Recusada",
+      "reopened": "Voltou para pendentes"
+    },
+    "title": "Inscrições no Lab",
+    "intro": "Cada decisão é sua e fica registrada, com o status antes e depois. Enviar uma inscrição nunca abre o Lab; só Aprovar faz isso. Quem se inscreve vê sua mensagem, nunca suas notas internas.",
+    "filter": "Filtrar inscrições",
+    "emptyTitle": "Nada por aqui",
+    "emptyBody": "Nenhuma inscrição com este status."
+  },
+  "DecisionDialog": {
+    "approve": {
+      "title": "Aprovar para o Indie Film Lab?",
+      "body": "{{name}} terá acesso na hora às discussões, eventos e recursos para membros do Lab, e receberá o e-mail de boas-vindas.",
+      "confirm": "Aprovar e liberar acesso"
+    },
+    "request_info": {
+      "title": "Pedir mais informações",
+      "body": "{{name}} recebe um e-mail com sua pergunta, vê a pergunta na inscrição e pode atualizá-la e enviá-la de novo.",
+      "confirm": "Enviar pedido"
+    },
+    "decline": {
+      "title": "Recusar esta inscrição?",
+      "body": "{{name}} continua membro pleno do Collective e recebe um e-mail confirmando. Não pode se inscrever de novo pelo app.",
+      "confirm": "Recusar inscrição"
+    },
+    "reopen": {
+      "title": "Voltar para pendentes?",
+      "body": "A inscrição de {{name}} volta para a lista de pendentes, onde você pode aprovar ou recusar de novo. Nenhum e-mail é enviado.",
+      "confirm": "Voltar para pendentes"
+    },
+    "declineApproved": "{{name}} perde o acesso ao Lab na hora, continua membro pleno do Collective e recebe um e-mail avisando que o acesso ao Lab terminou.",
+    "reopenApproved": "{{name}} perde o acesso ao Lab até você aprovar a inscrição de novo. Nenhum e-mail é enviado.",
+    "failed": "Algo deu errado.",
+    "needMessage": "Adicione uma mensagem curta primeiro.",
+    "message": "Mensagem para quem se inscreveu (opcional, vai no e-mail)",
+    "question": "O que você precisa saber? (vai no e-mail)",
+    "seesThis": "{{name}} vê isto.",
+    "internal": "Nota interna (opcional, só você vê)"
+  },
+  "ApplicationEmails": {
+    "title": "E-mails para {{name}} ({{n}})",
+    "notConnected": "Não conectado",
+    "sent": "guardado na caixa de saída da prévia",
+    "queued": "aguardando na caixa de saída",
+    "templates": {
+      "lab_received": "Inscrição recebida",
+      "lab_info_requested": "Mais informações necessárias",
+      "lab_approved": "Aprovada",
+      "lab_declined": "Recusada"
+    }
+  },
+  "ApplicationCard": {
+    "applied": "se inscreveu {{ago}}",
+    "invitedBy": "convidado por {{name}}",
+    "historyFor": "Histórico de {{name}}",
+    "history": "Histórico",
+    "by": "por {{name}}",
+    "unknown": "desconhecido",
+    "new": "Nova",
+    "noteTo": "Para {{name}}: “{{note}}”",
+    "internalNote": "Nota interna: “{{note}}”",
+    "approve": "Aprovar",
+    "approveLabel": "Aprovar {{name}}",
+    "ask": "Pedir mais informações",
+    "askLabel": "Pedir mais informações a {{name}}",
+    "decline": "Recusar",
+    "declineLabel": "Recusar {{name}}",
+    "waiting": "Aguardando {{name}} enviar mais informações. Você ainda pode decidir agora.",
+    "change": "Mudar esta decisão:",
+    "reopen": "Voltar para pendentes",
+    "reopenLabel": "Voltar {{name}} para pendentes"
+  },
+  "savedDot": "Salvo.",
+  "chooseMember": "Escolha um membro",
+  "GuidePanel": {
+    "adminOnly": "Só o superadministrador vê as configurações do guia."
+  },
+  "GuideSettingsForm": {
+    "title": "Guias de IA: configurações compartilhadas",
+    "intro": "Cada guia é uma conta de IA sem poderes, mostrada com a etiqueta “IA” a menos que você a desative para esse guia: ele não pode aprovar nada, mudar configurações, ocultar publicações nem ler Espaços privados e mensagens de outras pessoas. Regras escolhem o trabalho dele; ele só escreve as palavras, e cada palavra é verificada antes. O nome, a personalidade e os Espaços de cada guia estão em <a>Administração, Guias</a>. Estes limites valem para todos.",
+    "preview": "Prévia: nada é escrito",
+    "notConnected": "Ainda não conectado: o provedor de IA. Adicione a chave em Administração, Chaves de API (um segredo do servidor também funciona). Os guias não escrevem nada até lá e até você ativá-los.",
+    "stats": {
+      "postsToday": "Publicações hoje",
+      "messagesToday": "Mensagens hoje",
+      "chatsToday": "Respostas no chat hoje",
+      "emailsToday": "E-mails hoje",
+      "spend": "Gasto neste mês"
+    },
+    "spendOf": "{{spent}} de {{limit}}",
+    "guidesOn": "Os guias estão ativados",
+    "guidesOff": "Os guias estão desativados",
+    "masterHint": "A chave geral. Desativada, ela para todos os guias, seja qual for a chave de cada um.",
+    "guidesSwitch": "Guias ativados",
+    "emails": "E-mails dos guias",
+    "emailsHint": "A chave de todos os e-mails dos guias. Os membros sempre podem desativá-los em Configurações.",
+    "spendLimit": "Limite de gasto mensal (dólares americanos, todos os guias e o assistente de suporte juntos)",
+    "limits": "Limites, compartilhados por todos os guias",
+    "numbers": {
+      "dailyPostCap": "Publicações e comentários por dia",
+      "dailyMessageCap": "Mensagens por dia",
+      "dailyEmailCap": "E-mails por dia",
+      "memberMessageWeekCap": "Mensagens dos guias por semana por membro",
+      "memberEmailWeekCap": "E-mails por semana por membro",
+      "memberEmailMonthCap": "E-mails por mês por membro",
+      "chatDailyLimit": "Mensagens aos guias por dia por membro",
+      "chatRetentionDays": "Dias para guardar as conversas com os guias"
+    },
+    "save": "Salvar configurações compartilhadas"
+  },
+  "NoteForm": {
+    "title": "Pedir ao guia que escreva para um membro",
+    "intro": "O guia padrão transforma sua nota em um e-mail curto, assinado pelo guia (como IA, a menos que a etiqueta esteja desativada). Ele só vai para membros que aceitam e-mails dos guias, dentro dos limites semanais e mensais.",
+    "member": "Membro",
+    "about": "Sobre o que é",
+    "sent": "Pedido feito. Está na fila do guia e no registro.",
+    "submit": "Pedir ao guia"
+  },
+  "GuideLog": {
+    "title": "Registro dos guias",
+    "intro": "Cada publicação, mensagem, resposta no chat, e-mail e resposta de suporte da IA: qual guia, o quê, para quem e por quê. Os moderadores podem ocultar qualquer publicação de IA como qualquer outra.",
+    "empty": "Nada ainda.",
+    "supportHelper": "Assistente de suporte",
+    "actions": {
+      "post": "Publicou",
+      "comment": "Comentou",
+      "message": "Enviou uma mensagem",
+      "email": "Colocou um e-mail na fila",
+      "support_reply": "Resposta de suporte",
+      "skipped": "Ignorado",
+      "refused": "Texto recusado",
+      "failed": "Falhou",
+      "note_requested": "Nota solicitada",
+      "chat": "Resposta no chat"
+    },
+    "triggers": {
+      "welcome": "Boas-vindas",
+      "introduction": "Apresentação",
+      "starter": "Puxa-conversa",
+      "nudge": "Pergunta sem resposta",
+      "milestone": "Marco",
+      "reply": "Resposta",
+      "welcome_email": "E-mail de boas-vindas",
+      "checkin_email": "E-mail de acompanhamento",
+      "note_email": "Nota sua",
+      "support_chat": "Chat de suporte",
+      "quiet": "Publicação em Espaço parado",
+      "space_welcome": "Novo membro do Espaço",
+      "chat": "Chat"
+    }
+  },
+  "HealthPanel": {
+    "never": "Nunca",
+    "title": "Saúde do site",
+    "intro": "A manutenção diária verifica isto toda manhã e envia um e-mail quando algo precisa de atenção.",
+    "preview": "Prévia: só erros deste navegador",
+    "needsLook": "Precisa de atenção",
+    "fine": "Tudo parece bem.",
+    "stats": {
+      "errors24h": "Erros no último dia",
+      "emailsWaiting": "E-mails aguardando envio",
+      "bugsOpen": "Relatos de bugs abertos",
+      "supportWaiting": "Chats de suporte aguardando uma pessoa",
+      "labWaiting": "Inscrições no Lab aguardando",
+      "reportsOpen": "Denúncias para analisar",
+      "trashItems": "Na lixeira",
+      "lastBackup": "Último backup bem-sucedido"
+    },
+    "errorsTitle": "Erros dos navegadores dos membros",
+    "errorsIntro": "Só a página e o erro, nunca o que alguém digitou. As repetições são contadas.",
+    "noErrors": "Nenhum erro relatado.",
+    "unknownPage": "Página desconhecida",
+    "times_one": "{{n}} vez",
+    "times_other": "{{n}} vezes",
+    "last": "última: {{when}}",
+    "upkeepTitle": "Manutenção diária",
+    "upkeepIntro": "Remove o que está na lixeira há mais de 30 dias e os dados antigos conforme as regras abaixo. Última execução: {{when}}.",
+    "runNow": "Executar agora",
+    "byHand": "(manualmente)",
+    "nothingRemoved": "nada para remover",
+    "removedKinds": {
+      "trash": "itens da lixeira",
+      "errorReports": "relatórios de erro",
+      "supportChats": "chats de suporte",
+      "notifications": "notificações",
+      "emails": "e-mails",
+      "bugReports": "relatos de bugs",
+      "stripeEvents": "eventos do Stripe"
+    },
+    "aiTitle": "Uso do assistente de suporte",
+    "aiDay": "{{date}}: {{answers}}, {{tokens}}",
+    "answers_one": "{{n}} resposta",
+    "answers_other": "{{n}} respostas",
+    "tokens_one": "{{n}} token",
+    "tokens_other": "{{n}} tokens"
+  },
+  "RetentionForm": {
+    "title": "Por quanto tempo os dados são guardados",
+    "intro": "Pontos de partida para ajustar; as regras da comunidade e o aviso de privacidade devem dizer o mesmo.",
+    "fields": {
+      "notificationsReadDays": "Notificações lidas (dias)",
+      "notificationsUnreadDays": "Notificações não lidas (dias)",
+      "emailsDays": "E-mails enviados (dias)",
+      "supportDays": "Chats de suporte encerrados (dias)",
+      "bugReportsDays": "Relatos de bugs corrigidos ou encerrados (dias)",
+      "clientErrorsDays": "Relatórios de erro (dias)",
+      "stripeEventsDays": "Eventos do Stripe (dias)"
+    },
+    "keepAudit": "Guardar o registro de auditoria para sempre",
+    "auditDays": "Registro de auditoria (dias)"
+  },
+  "LivePanel": {
+    "adminOnly": "Só o superadministrador vê as configurações de Ao vivo."
+  },
+  "LiveSettingsForm": {
+    "title": "Ao vivo",
+    "intro": "A transmissão incorporada (um link colado do YouTube, Facebook, Twitch, Vimeo ou StreamYard, ou um link do Zoom, Riverside ou Google Meet) não custa nada e não precisa de configuração. Estas opções são para transmitir ao vivo pela câmera.",
+    "preview": "Prévia: salvo neste navegador",
+    "cameraOnNotice": "A transmissão pela câmera está ativada, com {{provider}}.",
+    "providerNames": {
+      "cloudflare_stream": "Cloudflare Stream Live",
+      "agora": "Agora",
+      "zoom": "Zoom (Video SDK)",
+      "other": "Outro: os anfitriões colam qualquer link https"
+    },
+    "cameraOff": {
+      "cloudflare_stream": "A transmissão pela câmera está desativada. Ative quando as chaves do Cloudflare Stream estiverem salvas em Administração, Chaves de API (ou definidas como segredos do servidor); até lá aparece “Ainda não conectado”.",
+      "agora": "A transmissão pela câmera está desativada. Ative quando as chaves do Agora estiverem salvas em Administração, Chaves de API (ou definidas como segredos do servidor); até lá aparece “Ainda não conectado”.",
+      "zoom": "A transmissão pela câmera está desativada. Ative quando as chaves do Video SDK do Zoom estiverem salvas em Administração, Chaves de API (ou definidas como segredos do servidor); até lá aparece “Ainda não conectado”.",
+      "other": "A transmissão pela câmera está desativada. Ative quando estiver pronto (Outro não precisa de chaves)."
+    },
+    "minutes": "Minutos de câmera neste mês",
+    "of": "de {{total}}",
+    "minutesUsed": "Minutos de câmera usados neste mês",
+    "atLimit": "O limite mensal foi atingido: novas sessões de câmera são recusadas até o mês que vem.",
+    "nearLimit": "Quase no limite mensal.",
+    "provider": "Provedor da câmera",
+    "providers": {
+      "cloudflare_stream": "Cloudflare Stream Live (padrão)",
+      "agora": "Agora",
+      "zoom": "Zoom (Video SDK)",
+      "other": "Outro: os anfitriões colam qualquer link https"
+    },
+    "providerNote": {
+      "cloudflare_stream": "Toca dentro da página com WebRTC.",
+      "agora": "Toca dentro da página com o player do Agora.",
+      "zoom": "Toca dentro da página com o Video SDK do Zoom.",
+      "other": "Os anfitriões colam qualquer link https em vez de usar a câmera. Transmissões HLS e arquivos de vídeo tocam dentro da página; outros sites ganham um botão “Entrar ao vivo”, porque a página nunca incorpora um site que não conhece."
+    },
+    "keepProvider": "Sessões que já estão ao vivo mantêm o provedor com que começaram.",
+    "replaysTo": "As gravações vão para o Cloudflare Stream.",
+    "cameraOn": "Transmissão pela câmera ativada",
+    "hosts": "Quem pode transmitir ao vivo pela câmera",
+    "hostOptions": {
+      "same_as_embedded": "Igual à transmissão incorporada (o superadministrador, os moderadores da comunidade e os moderadores de um Espaço)",
+      "moderators": "Os moderadores da comunidade e o superadministrador",
+      "super_admin": "Só o superadministrador"
+    },
+    "ceiling": "Limite mensal (minutos)",
+    "warn": "Avisar quando chegar a (porcentagem do limite)",
+    "replays": "Gravações da câmera",
+    "keepAll": "Guardar todas as gravações (nada é excluído sozinho)",
+    "deleteAfter": "Excluir as gravações depois de alguns dias",
+    "daysToKeep": "Dias para guardar",
+    "meetings": "Reuniões",
+    "meetingsIntro": "Vídeo em grupo num Espaço, como oficinas e chamadas do Lounge: vários membros na câmera ao mesmo tempo, dentro da página. Os anfitriões são as pessoas que podem transmitir ao vivo naquele Espaço; podem entrar os membros que veem o Espaço e têm o nível de Ao vivo. As reuniões usam o Video SDK do Zoom, ou o Cloudflare Realtime quando o módulo dele estiver ativado em Administração, Módulos; cada um precisa das chaves em Administração, Chaves de API.",
+    "meetingProvider": "Provedor das reuniões",
+    "meetingProviders": {
+      "zoom": "Zoom (Video SDK)",
+      "cloudflare_realtime": "Cloudflare Realtime"
+    },
+    "realtimeOn": "As reuniões usam o Cloudflare Realtime.",
+    "realtimeOff": "O Cloudflare Realtime está escolhido, mas o módulo dele está desativado: as reuniões usam o Zoom até você ativá-lo em Administração, Módulos.",
+    "zoomBills": "O Zoom cobra os minutos de cada pessoa.",
+    "meetingsOn": "Reuniões ativadas",
+    "cap": "Máximo de pessoas em uma reunião",
+    "capHint": "De {{min}} a {{max}}. O Zoom cobra os minutos de cada pessoa.",
+    "save": "Salvar configurações de Ao vivo"
+  },
+  "RealtimeCap": {
+    "title": "Vídeo do Cloudflare Realtime neste mês (estimativa)",
+    "gb": "{{n}} GB",
+    "ofGb": "de {{n}} GB",
+    "used": "Vídeo do Realtime usado neste mês",
+    "atCap": "O limite foi atingido: não dá para entrar em reuniões do Realtime até o mês que vem, a menos que você aumente o limite.",
+    "nearCap": "Quase no limite.",
+    "cap": "Limite mensal (GB)",
+    "capHint": "No máximo os {{n}} GB grátis por mês, para que o vídeo nunca custe dinheiro. O Cloudflare cobra além disso, então o site para antes.",
+    "warn": "Avisar quando chegar a (porcentagem do limite)",
+    "warnHint": "Você recebe um aviso por mês quando o vídeo chega a este ponto."
+  },
+  "PictureToggle": {
+    "shown": "Imagem mostrada sobre o banner.",
+    "hidden": "Imagem ocultada do banner."
+  },
+  "PageAdminPanel": {
+    "title": "Administração",
+    "intro": "Só as pessoas que podem alterar esta página veem isto. Cada alteração é salva no registro de auditoria.",
+    "banner": "Banner",
+    "gradient": "O degradê do banner está em Trocar banner e Editar slides.",
+    "picture": "Imagem",
+    "about": "Sobre"
+  },
+  "private": "(privado)",
+  "GuidesPanel": {
+    "adminOnly": "Só o superadministrador vê os guias.",
+    "title": "Guias",
+    "intro": "Cada guia é uma conta de IA própria, com nome, personalidade, instruções e os Espaços onde atua. Ele nunca age no Indie Film Lab e não tem poderes. A etiqueta “IA” fica ativada a menos que você a desative. Todos os guias compartilham os limites e o limite de gasto de Administração, Guia de IA.",
+    "new": "Novo guia",
+    "list": "Seus guias",
+    "default": "Padrão",
+    "status": {
+      "draft": "Rascunho",
+      "off": "Desativado",
+      "on": "Ativado",
+      "waiting": "Ativado, aguardando a chave geral"
+    },
+    "today": "Hoje: {{posts}} publicações, {{messages}} mensagens, {{chats}} respostas no chat"
+  },
+  "GuideForm": {
+    "edit": "Editar {{name}}",
+    "name": "Nome",
+    "isOn": "Este guia está ativado",
+    "isOff": "Este guia está desativado",
+    "needsMaster": "Também precisa da chave geral em Administração, Guia de IA.",
+    "tagOn": "Etiqueta “IA” ao lado do nome: ativada",
+    "tagOff": "Etiqueta “IA” ao lado do nome: desativada",
+    "tagHint": "Desativada, some de todo lugar: o feed, os comentários, Mensagens, Ao vivo, as notificações e os e-mails dele. Ficam dois avisos simples, porque quem conversa com ele precisa saber que é uma IA: uma linha na página dele (“Guia da comunidade com IA”) e um aviso na primeira vez que um membro abre um chat com ele.",
+    "showTag": "Mostrar a etiqueta IA",
+    "picture": "Imagem: por enquanto, as iniciais.",
+    "bio": "Bio curta",
+    "bioHint": "No perfil dele. Diga que é uma IA.",
+    "where": "Onde atua",
+    "scopes": {
+      "community": {
+        "label": "A comunidade inteira",
+        "hint": "Boas-vindas, apresentações, marcos e e-mails, além dos Espaços que você escolher."
+      },
+      "all_open": {
+        "label": "Todos os Espaços abertos",
+        "hint": "Todos os Espaços públicos e só para membros, inclusive os novos, além dos Espaços privados que você escolher."
+      },
+      "spaces": {
+        "label": "Só os Espaços que eu escolher",
+        "hint": "Em nenhum outro lugar."
+      },
+      "draft": {
+        "label": "Rascunho",
+        "hint": "Não pode agir em lugar nenhum."
+      }
+    },
+    "privateSpaces": "Espaços privados onde também atua",
+    "itsSpaces": "Seus Espaços",
+    "neverLab": "Nunca o Indie Film Lab. Espaços privados só se você marcar.",
+    "instructions": "Instruções",
+    "instructionsHint": "Para que serve este guia. Elas vêm depois das regras de segurança fixas e não podem mudá-las.",
+    "personality": "Personalidade",
+    "personalityHint": "Como ele soa, separado do que faz. Não pode transformar o guia numa pessoa: a etiqueta “IA” sempre aparece.",
+    "tones": {
+      "friendly": {
+        "label": "Amigável",
+        "sample": "Boas-vindas! Que bom que você nos encontrou. No que está trabalhando?"
+      },
+      "mentor": {
+        "label": "Mentor",
+        "sample": "Boa pergunta. Comece pelo som: uma gravação limpa poupa muitos ajustes depois."
+      },
+      "hype": {
+        "label": "Empolgado",
+        "sample": "Terminou o primeiro curta-metragem? Isso é enorme. Mostra pra gente!"
+      },
+      "calm": {
+        "label": "Calmo",
+        "sample": "Sem pressa. Compartilhe quando estiver pronto."
+      },
+      "witty": {
+        "label": "Espirituoso",
+        "sample": "Um filme sem nenhuma refilmagem? Conta o seu segredo."
+      },
+      "custom": {
+        "label": "Personalizado",
+        "sample": "Usa só a personalidade que você escrever abaixo."
+      }
+    },
+    "sample": "Frase de exemplo:",
+    "ownWords": "Com suas palavras (opcional)",
+    "ownWordsCustom": "Com suas palavras (necessário para um tom personalizado)",
+    "providers": {
+      "site": "O provedor de IA do site",
+      "anthropic": "Claude (Anthropic)",
+      "gemini": "Google Gemini",
+      "openai": "OpenAI"
+    },
+    "priced": "As chamadas dele são calculadas com os preços desse provedor em Administração, Guia de IA, e contam para o limite de gasto compartilhado.",
+    "does": "O que faz",
+    "behaviours": {
+      "welcomeOn": {
+        "label": "Dar boas-vindas a quem chega",
+        "hint": "Uma publicação curta que menciona a pessoa e sugere pessoas e Espaços."
+      },
+      "introductionsOn": {
+        "label": "Apresentar membros",
+        "hint": "Por mensagem, a membros que têm a mesma função ou cidade, quando os dois permitem."
+      },
+      "milestonesOn": {
+        "label": "Comemorar marcos",
+        "hint": "Uma primeira publicação, um filme compartilhado, um aniversário de entrada. As decisões do Lab nunca são anunciadas."
+      },
+      "welcomeEmailOn": {
+        "label": "E-mail de boas-vindas",
+        "hint": "Um dia depois de alguém confirmar o e-mail."
+      },
+      "checkinEmailOn": {
+        "label": "E-mail de acompanhamento",
+        "hint": "Quando um membro some por um tempo."
+      },
+      "startersOn": {
+        "label": "Puxar conversas",
+        "hint": "Uma pergunta aberta algumas vezes por semana em cada um dos seus Espaços."
+      },
+      "nudgesOn": {
+        "label": "Reanimar perguntas sem resposta",
+        "hint": "Menciona alguns membros que escreveram sobre o mesmo assunto."
+      },
+      "quietRepliesOn": {
+        "label": "Responder publicações sem resposta",
+        "hint": "Uma palavra simpática numa publicação que ninguém respondeu ainda."
+      },
+      "spaceWelcomeOn": {
+        "label": "Dar boas-vindas aos novos membros do Espaço",
+        "hint": "Uma boas-vindas curta quando alguém entra em um dos seus Espaços."
+      },
+      "repliesOn": {
+        "label": "Responder quando mencionado",
+        "hint": "Quando alguém o menciona ou responde a uma de suas publicações."
+      },
+      "chatOn": {
+        "label": "Os membros podem conversar com ele",
+        "hint": "Pelo perfil dele, em Mensagens. Dentro do limite diário de cada membro."
+      }
+    },
+    "communityOnly": "Boas-vindas, apresentações, marcos e e-mails são para um guia da comunidade inteira.",
+    "make": "Criar guia",
+    "save": "Salvar guia"
+  },
+  "AiProviderCard": {
+    "title": "Provedor de IA",
+    "intro": "Qual IA escreve para o guia e o assistente de suporte. Cada resposta é verificada do mesmo jeito, seja qual for a escolha, e cada chamada conta para o limite de gasto mensal ({{spent}} de {{limit}} neste mês).",
+    "settings": "Configurações do provedor de IA",
+    "provider": "Provedor",
+    "providers": {
+      "anthropic": {
+        "label": "Claude (Anthropic, padrão)",
+        "hint": "Padrão: claude-haiku-5-5."
+      },
+      "gemini": {
+        "label": "Google Gemini",
+        "hint": "Padrão: gemini-3.1-flash-lite (um modelo pequeno e barato)."
+      },
+      "openai": {
+        "label": "OpenAI",
+        "hint": "Padrão: gpt-5.4-mini (um modelo pequeno e barato)."
+      }
+    },
+    "keySaved": "{{key}} está salva em Chaves de API.",
+    "keyMissing": "{{key}} não está salva em Chaves de API (um segredo do servidor também funciona).",
+    "addKey": "Adicione em Chaves de API",
+    "model": "Modelo",
+    "inputPrice": "Preço de entrada ($ por milhão de tokens)",
+    "outputPrice": "Preço de saída ($ por milhão de tokens)",
+    "pricesNote": "Os preços são estimativas da tabela de cada provedor em 13 de novembro de 2026, para os modelos padrão. Se mudar o modelo, confira o preço.",
+    "save": "Salvar provedor de IA"
+  },
+  "newTab": "(abre em uma nova aba)",
+  "keysNotKept": "Prévia: as chaves não são guardadas",
+  "ApiKeysPanel": {
+    "adminOnly": "Só o superadministrador pode ver as chaves de API.",
+    "title": "Chaves de API",
+    "intro": "Chaves das ferramentas que o site usa. Cada uma é guardada criptografada e nunca mais é mostrada: você só vê os 4 últimos caracteres. Só o servidor as usa. Uma chave salva aqui tem prioridade; uma definida como segredo do Supabase continua funcionando quando nada está salvo aqui."
+  },
+  "ServiceCard": {
+    "checkLabel": "Verificar conexão: {{service}}",
+    "checking": "Verificando…",
+    "check": "Verificar conexão",
+    "connected": "Conectado: {{message}} ({{date}})",
+    "notWorking": "Não está funcionando: {{message}} ({{date}})",
+    "shapeOnly": "No {{service}}, só dá para verificar o formato dos valores.",
+    "notChecked": "Ainda não verificado."
+  },
+  "KeyRow": {
+    "savedEnding": "Salva, termina em …{{hint}} ({{date}})",
+    "saved": "Salva ({{date}})",
+    "notSaved": "Não está salva aqui. Se houver um segredo do servidor, ele é usado.",
+    "replacePlaceholder": "Cole um novo valor para substituir",
+    "pastePlaceholder": "Cole o valor",
+    "replace": "Substituir",
+    "removeLabel": "Remover {{name}}"
+  },
+  "KeyHelp": {
+    "label": "Onde conseguir {{name}}",
+    "getIt": "Consiga aqui: {{label}}"
+  },
+  "StripeCard": {
+    "intro": "As chaves do Stripe são guardadas do mesmo jeito, com o webhook e a verificação de conexão, em Administração, Cobrança.",
+    "connected": "Conectado: a chave secreta termina em …{{hint}}.",
+    "connectedLive": "Conectado (modo produção): a chave secreta termina em …{{hint}}.",
+    "connectedTest": "Conectado (modo de teste): a chave secreta termina em …{{hint}}.",
+    "notConnected": "Ainda não conectado.",
+    "manage": "Gerenciar as chaves do Stripe em Cobrança"
+  },
+  "CustomKeys": {
+    "title": "Chaves personalizadas",
+    "intro": "Para outras ferramentas adicionadas depois. As funções do servidor do site podem lê-las pelo nome; nada no navegador consegue.",
+    "savedEnding": "salva, termina em …{{hint}} ({{date}})",
+    "saved": "salva ({{date}})",
+    "none": "Ainda não há chaves personalizadas.",
+    "add": "Adicionar uma chave personalizada",
+    "name": "Nome",
+    "value": "Valor"
+  },
+  "apiKeys": {
+    "services": {
+      "anthropic": {
+        "about": "O guia de IA da comunidade e o assistente de suporte. Crie uma chave no Claude Console, com um limite de gasto mensal.",
+        "links": {
+          "0": "Claude Console: chaves de API"
+        }
+      },
+      "openai": {
+        "about": "Usado só se você escolher como provedor de IA em Administração, Guia de IA.",
+        "links": {
+          "0": "Plataforma da OpenAI: chaves de API"
+        }
+      },
+      "gemini": {
+        "about": "Usado só se você escolher como provedor de IA em Administração, Guia de IA.",
+        "links": {
+          "0": "Google AI Studio: chaves de API"
+        }
+      },
+      "cloudflare_stream": {
+        "about": "Seus vídeos e a transmissão ao vivo pela câmera (o provedor padrão). Os cinco valores são necessários. O código de cliente é a parte depois de customer- no endereço do manifesto de um vídeo (Stream, Videos, Settings de um vídeo).",
+        "links": {
+          "0": "Cloudflare: tokens de API",
+          "1": "Cloudflare: encontre o ID da sua conta",
+          "2": "Cloudflare Stream: vídeos (para o código de cliente)",
+          "3": "Como criar uma chave de assinatura do Stream"
+        }
+      },
+      "agora": {
+        "about": "Transmissão ao vivo pela câmera, se você mudar para o Agora em Administração, Ao vivo.",
+        "links": {
+          "0": "Agora Console"
+        }
+      },
+      "zoom": {
+        "about": "Video SDK: transmissão ao vivo pela câmera (se você mudar para o Zoom em Administração, Ao vivo) e Reuniões. Meeting SDK: links de reuniões do Zoom mostrados na página, que ainda não foram adicionados; as chaves dele podem esperar.",
+        "links": {
+          "0": "Zoom Platform Studio (Video SDK)",
+          "1": "Zoom App Marketplace (Meeting SDK)"
+        }
+      },
+      "resend": {
+        "about": "Todos os e-mails que o site envia. O remetente precisa estar em um domínio verificado no Resend.",
+        "links": {
+          "0": "Resend: chaves de API",
+          "1": "Resend: domínios"
+        }
+      },
+      "tmdb": {
+        "about": "Permite que os membros importem seus créditos de cinema e TV pelo link do IMDb. Até uma chave ser salva, o botão de importar fica escondido. A API gratuita do TMDB é para uso não comercial: confira os termos comerciais antes de ativar os níveis pagos.",
+        "links": {
+          "0": "TMDB: configurações da API",
+          "1": "Termos da API do TMDB"
+        }
+      },
+      "turnstile": {
+        "about": "A verificação discreta de “sou humano” no cadastro, no login, na redefinição de senha e em novas publicações e comentários. Grátis. Crie um widget para ifc-staging.pages.dev e localhost no modo Managed, salve as duas chaves e depois ative o Turnstile em Administração, Módulos. Por último, coloque a mesma chave secreta no Supabase (Authentication, Attack Protection, Enable CAPTCHA protection, Cloudflare Turnstile).",
+        "links": {
+          "0": "Cloudflare: widgets do Turnstile",
+          "1": "Supabase: proteção CAPTCHA"
+        }
+      },
+      "posthog": {
+        "about": "Como os membros usam o site, e os erros quando acontecem. Grátis até 1 milhão de eventos e 100.000 erros por mês; sem cartão cadastrado, nunca cobra. As gravações de sessão ficam desativadas, o que é digitado e o texto das páginas nunca são enviados, e os membros são contados por um identificador, nunca pelo nome ou e-mail.",
+        "links": {
+          "0": "PostHog: configurações do projeto"
+        }
+      },
+      "cloudflare_realtime": {
+        "about": "Vídeo para oficinas e chamadas do Lounge (Reuniões), dentro da página. Os primeiros 1.000 GB de vídeo de cada mês são grátis, depois US$ 0,05 por GB: o limite mensal em Administração, Ao vivo interrompe as chamadas antes disso. Escolha o Cloudflare Realtime como provedor de Reuniões em Administração, Ao vivo, e ative-o em Administração, Módulos.",
+        "links": {
+          "0": "Cloudflare: apps do Realtime",
+          "1": "Preços do Realtime"
+        }
+      },
+      "cloudflare_web_analytics": {
+        "about": "Contagem simples de visitantes e páginas mais vistas, grátis, sem cookies e sem banner. Adicione o site no Web Analytics do Cloudflare, abra Manage site e copie só o token do trecho de código. Não ative também o Web Analytics no projeto do Pages: um contador por página.",
+        "links": {
+          "0": "Cloudflare: Web Analytics"
+        }
+      },
+      "brevo": {
+        "about": "A newsletter da comunidade (Administração, Newsletter e notificações push). Grátis: 300 e-mails por dia. O remetente precisa ser adicionado e confirmado no Brevo, Senders. O Resend continua enviando os e-mails do próprio site.",
+        "links": {
+          "0": "Brevo: chaves de API",
+          "1": "Brevo: remetentes"
+        }
+      },
+      "onesignal": {
+        "about": "Notificações no celular e no navegador para os membros que ativam em Configurações. Os dois valores estão no OneSignal, Settings, Keys & IDs; cada endereço web precisa do próprio app do OneSignal.",
+        "links": {
+          "0": "OneSignal: painel",
+          "1": "OneSignal: ajuda sobre chaves e IDs"
+        }
+      }
+    },
+    "keys": {
+      "ANTHROPIC_API_KEY": {
+        "label": "Chave de API",
+        "help": "Começa com sk-ant-.",
+        "problem": "Uma chave de API do Claude começa com sk-ant-.",
+        "link": "Claude Console: chaves de API",
+        "steps": {
+          "0": "Entre no Claude Console.",
+          "1": "Clique em Create key, dê um nome (por exemplo, IFC site) e crie.",
+          "2": "Copie a chave agora: ela começa com sk-ant- e só aparece uma vez.",
+          "3": "Defina um limite de gasto mensal no Console, em Limits."
+        }
+      },
+      "OPENAI_API_KEY": {
+        "label": "Chave de API",
+        "help": "Começa com sk-. Crie uma na plataforma da OpenAI, com limite de gasto.",
+        "problem": "Uma chave de API da OpenAI começa com sk-.",
+        "link": "Plataforma da OpenAI: chaves de API",
+        "steps": {
+          "0": "Entre na plataforma da OpenAI.",
+          "1": "Crie uma nova chave secreta e dê um nome a ela.",
+          "2": "Copie a chave agora (começa com sk-) e defina um limite de gasto em Limits."
+        }
+      },
+      "GEMINI_API_KEY": {
+        "label": "Chave de API",
+        "help": "Começa com AIza (39 caracteres). Crie uma no Google AI Studio.",
+        "problem": "Uma chave de API do Gemini começa com AIza e tem 39 caracteres.",
+        "link": "Google AI Studio: chaves de API",
+        "steps": {
+          "0": "Entre no Google AI Studio com sua conta Google.",
+          "1": "Clique em Create API key.",
+          "2": "Copie a chave (começa com AIza)."
+        }
+      },
+      "CLOUDFLARE_ACCOUNT_ID": {
+        "label": "ID da conta",
+        "help": "32 letras e números, na visão geral do painel do Cloudflare.",
+        "problem": "O ID da conta do Cloudflare tem 32 letras e números (de a a f, de 0 a 9).",
+        "link": "Cloudflare: Workers & Pages",
+        "steps": {
+          "0": "Entre no Cloudflare e abra Workers & Pages.",
+          "1": "Em Account Details, clique no botão de copiar ao lado de Account ID."
+        }
+      },
+      "CLOUDFLARE_STREAM_API_TOKEN": {
+        "label": "Token de API",
+        "help": "Um token só com “Stream: Edit”.",
+        "problem": "Cole o token de API do Stream como o Cloudflare mostra.",
+        "link": "Cloudflare: tokens de API",
+        "steps": {
+          "0": "Clique em Create Token e comece um token personalizado do zero.",
+          "1": "Adicione uma permissão: Account, Stream, Edit.",
+          "2": "Clique em Continue to summary e depois em Create Token.",
+          "3": "Copie o token agora: o Cloudflare só mostra uma vez."
+        }
+      },
+      "CLOUDFLARE_STREAM_KEY_ID": {
+        "label": "ID da chave de assinatura",
+        "help": "De uma chave de assinatura do Stream que você cria.",
+        "problem": "O ID da chave de assinatura tem 32 letras e números (de a a f, de 0 a 9).",
+        "link": "Documentação do Cloudflare: chaves de assinatura do Stream",
+        "steps": {
+          "0": "As chaves de assinatura do Stream não têm página no painel: são criadas com uma solicitação ao Cloudflare, explicada em “Creating a signing key”.",
+          "1": "A solicitação usa o ID da sua conta e o token de API do Stream acima. Quem desenvolve o site pode fazer isso por você.",
+          "2": "Cole aqui o “id” da resposta."
+        }
+      },
+      "CLOUDFLARE_STREAM_KEY_JWK": {
+        "label": "Chave de assinatura (jwk)",
+        "help": "O valor longo “jwk” da mesma chave de assinatura.",
+        "problem": "Cole o valor “jwk” da chave de assinatura (um texto longo em base64).",
+        "link": "Documentação do Cloudflare: chaves de assinatura do Stream",
+        "steps": {
+          "0": "Use a mesma solicitação de chave de assinatura do ID da chave de assinatura.",
+          "1": "Cole aqui o valor longo “jwk” da resposta. O Cloudflare não mostra de novo."
+        }
+      },
+      "CLOUDFLARE_STREAM_CUSTOMER_CODE": {
+        "label": "Código de cliente",
+        "help": "A parte depois de customer- nos endereços de reprodução do Stream.",
+        "problem": "O código de cliente é a parte depois de customer- nos endereços de reprodução do Stream.",
+        "link": "Cloudflare: vídeos do Stream",
+        "steps": {
+          "0": "Abra o Stream e escolha qualquer vídeo.",
+          "1": "Abra a aba Settings e encontre a HLS Manifest URL.",
+          "2": "Copie a parte entre customer- e .cloudflarestream.com."
+        }
+      },
+      "AGORA_APP_ID": {
+        "label": "App ID",
+        "help": "32 letras e números, do projeto no Agora.",
+        "problem": "O App ID do Agora tem 32 letras e números.",
+        "link": "Agora Console",
+        "steps": {
+          "0": "Entre no Agora Console. No menu de projetos, escolha Create project.",
+          "1": "Em Home, clique em Manage credentials no cartão do projeto.",
+          "2": "Copie o App ID."
+        }
+      },
+      "AGORA_APP_CERTIFICATE": {
+        "label": "App Certificate",
+        "help": "O certificado principal do projeto.",
+        "problem": "O App Certificate do Agora tem 32 letras e números.",
+        "link": "Agora Console",
+        "steps": {
+          "0": "Em Home, clique em Manage credentials no cartão do mesmo projeto.",
+          "1": "Copie o Primary certificate."
+        }
+      },
+      "ZOOM_VIDEO_SDK_KEY": {
+        "label": "Chave do Video SDK",
+        "help": "De um app de Video SDK do Zoom (o site para desenvolvedores do Zoom).",
+        "problem": "A chave do Video SDK do Zoom tem de 16 a 64 letras e números, do app de Video SDK.",
+        "link": "Zoom Platform Studio",
+        "steps": {
+          "0": "Entre no Zoom Platform Studio com sua conta de Video SDK.",
+          "1": "Abra Credentials.",
+          "2": "Em SDK credentials, copie a SDK Key. (Não as API keys: essas são para outra coisa.)"
+        }
+      },
+      "ZOOM_VIDEO_SDK_SECRET": {
+        "label": "Segredo do Video SDK",
+        "help": "O segredo do mesmo app de Video SDK.",
+        "problem": "O segredo do Video SDK do Zoom tem de 24 a 128 letras e números, do app de Video SDK.",
+        "link": "Zoom Platform Studio",
+        "steps": {
+          "0": "No Platform Studio, abra Credentials.",
+          "1": "Em SDK credentials, copie o SDK Secret."
+        }
+      },
+      "ZOOM_MEETING_SDK_KEY": {
+        "label": "Client ID do Meeting SDK (opcional)",
+        "help": "De um app de Meeting SDK do Zoom. Só para links de reuniões do Zoom mostrados na página.",
+        "problem": "O Client ID do Meeting SDK do Zoom tem de 16 a 64 letras e números, do app de Meeting SDK.",
+        "link": "Zoom App Marketplace",
+        "steps": {
+          "0": "Entre no Zoom App Marketplace e crie um General app (ou abra o seu em Manage).",
+          "1": "Em Features, Embed, ative o Meeting SDK.",
+          "2": "Em Basic Information, copie o Client ID."
+        }
+      },
+      "ZOOM_MEETING_SDK_SECRET": {
+        "label": "Client secret do Meeting SDK (opcional)",
+        "help": "O segredo do mesmo app de Meeting SDK.",
+        "problem": "O Client secret do Meeting SDK do Zoom tem de 24 a 128 letras e números, do app de Meeting SDK.",
+        "link": "Zoom App Marketplace",
+        "steps": {
+          "0": "Abra o mesmo app em Manage.",
+          "1": "Em Basic Information, copie o Client Secret."
+        }
+      },
+      "RESEND_API_KEY": {
+        "label": "Chave de API",
+        "help": "Começa com re_.",
+        "problem": "Uma chave de API do Resend começa com re_.",
+        "link": "Resend: chaves de API",
+        "steps": {
+          "0": "Entre no Resend e abra API Keys.",
+          "1": "Crie uma chave chamada IFC site, com acesso de envio.",
+          "2": "Copie agora: ela começa com re_ e só aparece uma vez."
+        }
+      },
+      "EMAIL_FROM": {
+        "label": "Remetente",
+        "help": "Como Indie Film Lab <lab@theindiefilmcollective.org>.",
+        "problem": "Escreva o remetente assim: Indie Film Lab <lab@theindiefilmcollective.org>.",
+        "link": "Resend: domínios",
+        "steps": {
+          "0": "No Resend, abra Domains e clique em Add Domain.",
+          "1": "Adicione os registros DNS que ele mostra no provedor do seu domínio e espere até aparecer Verified.",
+          "2": "Escreva o remetente com esse domínio, como Indie Film Lab <lab@theindiefilmcollective.org>."
+        }
+      },
+      "TMDB_API_KEY": {
+        "label": "Chave de API ou token de acesso de leitura",
+        "help": "Nas configurações da sua conta do TMDB, em API: a chave de API (32 letras e números) ou o token de acesso de leitura da API (começa com eyJ).",
+        "problem": "Cole a chave de API do TMDB (32 letras e números) ou o token de acesso de leitura da API (começa com eyJ).",
+        "link": "TMDB: configurações da API",
+        "steps": {
+          "0": "Entre no TMDB (uma conta gratuita) e abra Settings, API.",
+          "1": "Peça uma chave pelo navegador de um computador e aceite os termos do TMDB.",
+          "2": "Copie o API Read Access Token (começa com eyJ) ou a API Key."
+        }
+      },
+      "BREVO_API_KEY": {
+        "label": "Chave de API",
+        "help": "Começa com xkeysib-. O Brevo só mostra uma vez.",
+        "problem": "Uma chave de API do Brevo começa com xkeysib-.",
+        "link": "Brevo: chaves de API",
+        "steps": {
+          "0": "Entre no Brevo (plano Free). Digite o código que o Brevo envia por e-mail e clique em Verify.",
+          "1": "Clique em Generate a new API key, chame de IFC newsletter e depois Generate.",
+          "2": "Copie agora (começa com xkeysib-): o Brevo só mostra uma vez."
+        }
+      },
+      "BREVO_SENDER_EMAIL": {
+        "label": "E-mail do remetente",
+        "help": "Um endereço adicionado e confirmado no Brevo, Senders.",
+        "problem": "O remetente é um único endereço de e-mail, adicionado e confirmado no Brevo, Senders.",
+        "link": "Ajuda do Brevo: adicionar um remetente",
+        "steps": {
+          "0": "No Brevo, abra o nome da sua conta, depois Senders, Domains & Dedicated IPs e então Senders.",
+          "1": "Clique em Add a sender, com um endereço de e-mail que você consiga abrir.",
+          "2": "Digite o código de 6 dígitos que o Brevo envia para ele e cole o endereço aqui."
+        }
+      },
+      "BREVO_SENDER_NAME": {
+        "label": "Nome do remetente",
+        "help": "Como Indie Film Collective.",
+        "problem": "O nome do remetente tem até 70 caracteres, sem < > ou @.",
+        "link": "Ajuda do Brevo: adicionar um remetente",
+        "steps": {
+          "0": "Use o nome “From” que você deu ao remetente no Brevo, como Indie Film Collective."
+        }
+      },
+      "ONESIGNAL_APP_ID": {
+        "label": "App ID",
+        "help": "Parece com 8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d.",
+        "problem": "O App ID do OneSignal parece com 8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d (Settings, Keys & IDs).",
+        "link": "Painel do OneSignal",
+        "steps": {
+          "0": "Cadastre-se no plano gratuito do OneSignal e crie um app chamado IFC staging.",
+          "1": "Configure o Web push com Custom Code e o endereço do site https://ifc-staging.pages.dev.",
+          "2": "Abra Settings, Keys & IDs e copie o OneSignal App ID."
+        }
+      },
+      "ONESIGNAL_API_KEY": {
+        "label": "Chave de API do app",
+        "help": "Começa com os_v2_app_. Criada com Add Key; aparece só uma vez.",
+        "problem": "Uma chave de API de app do OneSignal começa com os_v2_app_ (Settings, Keys & IDs, Add Key).",
+        "link": "Painel do OneSignal",
+        "steps": {
+          "0": "No mesmo app, abra Settings, Keys & IDs.",
+          "1": "Clique em Add Key, chame de IFC site e depois Create.",
+          "2": "Copie a chave agora (começa com os_v2_app_): ela só aparece uma vez."
+        }
+      },
+      "EMAIL_REPLY_TO": {
+        "label": "Responder para (opcional)",
+        "help": "Um único endereço de e-mail.",
+        "problem": "O endereço de resposta é um único endereço de e-mail.",
+        "steps": {
+          "0": "Qualquer endereço de e-mail que você leia. As respostas aos e-mails do site vão para lá.",
+          "1": "Deixe em branco para que as respostas vão para o remetente."
+        }
+      },
+      "TURNSTILE_SITE_KEY": {
+        "label": "Chave do site",
+        "help": "Começa com 0x. É um valor público: fica na página.",
+        "problem": "Uma chave do site do Turnstile começa com 0x, como o Cloudflare mostra.",
+        "link": "Cloudflare: Turnstile",
+        "steps": {
+          "0": "Abra o Turnstile e clique em Add widget. Chame de IFC staging.",
+          "1": "Adicione os hostnames ifc-staging.pages.dev e localhost, escolha Managed e depois Create.",
+          "2": "Copie a Site Key (começa com 0x)."
+        }
+      },
+      "TURNSTILE_SECRET_KEY": {
+        "label": "Chave secreta",
+        "help": "Começa com 0x. Só o servidor usa.",
+        "problem": "Uma chave secreta do Turnstile começa com 0x, como o Cloudflare mostra.",
+        "link": "Cloudflare: Turnstile",
+        "steps": {
+          "0": "Abra o mesmo widget e depois Settings.",
+          "1": "Copie a Secret Key (começa com 0x).",
+          "2": "Depois, cole o mesmo segredo também no Supabase (Authentication, Attack Protection), como dizem os passos de configuração."
+        }
+      },
+      "POSTHOG_PROJECT_TOKEN": {
+        "label": "Token do projeto",
+        "help": "Começa com phc_. É um valor público: fica na página.",
+        "problem": "Um token de projeto do PostHog começa com phc_.",
+        "link": "PostHog: configurações do projeto",
+        "steps": {
+          "0": "Cadastre-se em posthog.com (grátis, sem cartão) e escolha uma região: US ou EU.",
+          "1": "Abra Settings, Project. Na EU, o endereço começa com eu.posthog.com.",
+          "2": "Copie o Project token (começa com phc_)."
+        }
+      },
+      "POSTHOG_REGION": {
+        "label": "Região (opcional)",
+        "help": "Digite us ou eu: a região que você escolheu no cadastro. US se nada for salvo.",
+        "problem": "Escolha US ou EU, a região que você escolheu ao se cadastrar no PostHog.",
+        "link": "PostHog: configurações do projeto",
+        "steps": {
+          "0": "Veja o endereço do PostHog depois de entrar.",
+          "1": "app.posthog.com ou us.posthog.com: digite us. eu.posthog.com: digite eu."
+        }
+      },
+      "CLOUDFLARE_REALTIME_APP_ID": {
+        "label": "App ID",
+        "help": "32 letras e números, do app do Realtime.",
+        "problem": "O App ID do Realtime tem 32 letras e números (de a a f, de 0 a 9).",
+        "link": "Cloudflare: Realtime, Serverless SFU",
+        "steps": {
+          "0": "Abra Realtime, Serverless SFU no Cloudflare.",
+          "1": "Clique em Create e chame o app de ifc-staging.",
+          "2": "Copie o App ID."
+        }
+      },
+      "CLOUDFLARE_WEB_ANALYTICS_TOKEN": {
+        "label": "Token do site",
+        "help": "Só o token do trecho de código: as letras e números depois de \"token\":, sem as aspas. É um valor público.",
+        "problem": "Cole só o token do trecho do Web Analytics: as letras e números depois de \"token\":, sem as aspas.",
+        "link": "Cloudflare: Web Analytics",
+        "steps": {
+          "0": "Clique em Add a site, digite ifc-staging.pages.dev e depois Done.",
+          "1": "No cartão do site, clique em Manage site.",
+          "2": "No trecho de código, copie só o valor depois de \"token\": (sem as aspas).",
+          "3": "Não ative também o Web Analytics no projeto do Pages."
+        }
+      },
+      "CLOUDFLARE_REALTIME_APP_SECRET": {
+        "label": "Segredo do app",
+        "help": "O segredo do mesmo app (às vezes chamado de App Token).",
+        "problem": "Cole o App Secret do Realtime como o Cloudflare mostra.",
+        "link": "Cloudflare: Realtime, Serverless SFU",
+        "steps": {
+          "0": "Logo depois de criar o app, copie o App Secret (às vezes chamado de App Token).",
+          "1": "Copie nesse momento: o Cloudflare pode mostrar só uma vez."
+        }
+      }
+    },
+    "stripeLinks": {
+      "0": "Stripe: chaves de API",
+      "1": "Stripe: webhooks"
+    }
+  },
+  "aSpace": "um Espaço",
+  "StripeConnection": {
+    "intro": "Conecte aqui a conta do Stripe do Collective. A chave secreta e o segredo de assinatura do webhook são guardados criptografados, nunca mais são mostrados (só os 4 últimos caracteres) e só o servidor os usa. Comece com chaves de teste; mude para chaves de produção quando estiver pronto para receber pagamentos.",
+    "status": "Status",
+    "connected": "Conectado",
+    "notConnected": "Não conectado",
+    "liveMode": "Modo produção: pagamentos reais",
+    "testMode": "Modo de teste: sem cobranças reais",
+    "publishable": "Chave publicável",
+    "secret": "Chave secreta",
+    "webhookSecret": "Segredo de assinatura do webhook",
+    "notSaved": "Não salva",
+    "savedEnding": "Salva, termina em …{{hint}}",
+    "lastCheck": "Última verificação",
+    "lastEvent": "Último evento do Stripe",
+    "replaceKeys": "Substituir chaves",
+    "pasteKeys": "Cole suas chaves",
+    "where": "No Stripe: Developers, API keys. Deixe um campo em branco para manter o que já está salvo.",
+    "publishableField": "Chave publicável (pk_…)",
+    "secretField": "Chave secreta (sk_… ou uma restrita rk_…)",
+    "webhookField": "Segredo de assinatura do webhook (whsec_…)",
+    "saveKeys": "Salvar chaves",
+    "disconnectStripe": "Desconectar o Stripe",
+    "disconnectAsk": "Desconectar o Stripe?",
+    "disconnectBody": "Isto remove as chaves salvas. Novos pagamentos e o portal de cobrança param até as chaves serem salvas de novo. As assinaturas existentes no Stripe não são afetadas.",
+    "disconnect": "Desconectar",
+    "webhook": "Webhook",
+    "webhookHow": "No Stripe: Developers, Webhooks, Add endpoint. Use este endereço, escolha estes eventos e cole acima o segredo de assinatura do endpoint."
+  },
+  "PlanRow": {
+    "perMonth": "{{price}}/mês",
+    "trial": "Teste grátis",
+    "off": "Desativado",
+    "days_one": "{{count}} dia",
+    "days_other": "{{count}} dias",
+    "priceId": "ID do preço no Stripe",
+    "saveLabel": "Salvar o plano {{tier}}"
+  },
+  "PlansAndTrials": {
+    "title": "Planos e testes",
+    "intro": "Os preços são os que você aprovou. Para cada nível pago, crie um preço mensal no Stripe (Products) e cole o ID do preço aqui. Um teste pode estar desativado ou durar 7, 14 ou 30 dias; um teste por pessoa, e um código de desconto pula o teste. Membros em teste nunca têm acesso ao Lab."
+  },
+  "BillingSettings": {
+    "title": "Período de carência e indicações",
+    "intro": "Quando um pagamento falha, os membros mantêm o nível durante o período de carência enquanto o Stripe tenta de novo; depois passam para o nível gratuito (nada é excluído). As configurações de indicação são provisórias até você decidir.",
+    "grace": "Período de carência (dias)",
+    "linksFor": "Links de indicação para",
+    "ambassadorsOnly": "Somente embaixadores",
+    "everyMember": "Todos os membros",
+    "reward": "Recompensa",
+    "credit": "Crédito na assinatura",
+    "discount": "Um desconto",
+    "amount": "Valor da recompensa ($)",
+    "window": "Uma indicação vale por (dias depois de entrar)",
+    "save": "Salvar configurações"
+  },
+  "DiscountCodes": {
+    "title": "Códigos de desconto",
+    "intro": "Desconto em porcentagem ou valor, com data de término e limite de usos opcionais. Um código também pode adicionar o membro aos Espaços escolhidos (inclusive privados) quando o Stripe confirma o pagamento. Um código nunca pode adicionar ninguém ao Indie Film Lab. Crie o código promocional correspondente no Stripe (Products, Coupons) e cole o ID.",
+    "new": "Novo código de desconto",
+    "code": "Código",
+    "kind": "Tipo",
+    "percentOff": "% de desconto",
+    "amountOff": "$ de desconto",
+    "percent": "Porcentagem",
+    "amount": "Valor ($)",
+    "useLimit": "Limite de usos (opcional)",
+    "promoId": "ID do código promocional no Stripe",
+    "alsoAdd": "Adicionar também a estes Espaços (opcional)",
+    "make": "Criar código",
+    "none": "Ainda não há códigos.",
+    "used": "usado {{used}} vezes",
+    "usedOf": "usado {{used}} de {{max}}",
+    "ends": "termina em {{date}}",
+    "addsTo": "adiciona a {{spaces}}",
+    "notInStripe": "ainda não configurado no Stripe",
+    "turnOff": "Desativar",
+    "turnOn": "Ativar",
+    "turnOffLabel": "Desativar {{code}}",
+    "turnOnLabel": "Ativar {{code}}"
+  },
+  "Ambassadors": {
+    "title": "Embaixadores",
+    "intro": "Membros que você convida para o programa de indicações. Cada um recebe um selo de embaixador, um link de indicação e um pequeno painel, e pode cuidar de um Espaço de grupo como moderador, nada mais. Ser embaixador nunca dá acesso ao Lab, um nível ou uma função.",
+    "add": "Adicionar um embaixador",
+    "hosts": "Cuida de (opcional)",
+    "noSpace": "Nenhum Espaço",
+    "none": "Ainda não há embaixadores.",
+    "hostsSpace": "cuida de {{space}}",
+    "removeLabel": "Remover {{name}} do programa de embaixadores"
+  }
+}

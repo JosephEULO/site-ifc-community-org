@@ -3,6 +3,7 @@
  * the browser only ever sees a key's last 4 characters. OpenAI and Gemini keys are used only when picked as the AI provider. The same rules as the database
  * (supabase/migrations/20261113150000_api_keys.sql). Stripe's keys stay in Admin, Billing.
  */
+import { t } from '@/core/i18n';
 export type KeyService = 'anthropic' | 'openai' | 'gemini' | 'cloudflare_stream' | 'agora' | 'zoom' | 'resend' | 'tmdb' | 'turnstile' | 'posthog' | 'cloudflare_realtime' | 'cloudflare_web_analytics' | 'brevo' | 'onesignal';
 
 export interface BuiltInKey {
@@ -179,7 +180,7 @@ export function aiSettingsProblems(s: AiSettings): string[] {
     const model = s[`${p.id}Model` as const];
     if (!p.modelPattern.test(model)) out.push(p.modelProblem);
     for (const k of [`${p.id}InputPrice`, `${p.id}OutputPrice`] as const) {
-      if (!Number.isFinite(s[k]) || s[k] < 0 || s[k] > 1000) { out.push('Prices are US dollars per million tokens, from 0 to 1,000.'); break; }
+      if (!Number.isFinite(s[k]) || s[k] < 0 || s[k] > 1000) { out.push(t('core:ApiKeys.prices')); break; }
     }
   }
   return [...new Set(out)];
