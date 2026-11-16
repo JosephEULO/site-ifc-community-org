@@ -9,6 +9,7 @@ drop function if exists public.newsletter_signup_config();
 drop function if exists public.remove_newsletter_visitor(uuid);
 drop function if exists public.newsletter_visitors(text);
 drop function if exists private.newsletter_drop_visitor(uuid);
+drop function if exists private.newsletter_prune_visitors();
 
 -- Files 53 and 55's versions.
 create or replace function private.newsletter_status_json() returns jsonb

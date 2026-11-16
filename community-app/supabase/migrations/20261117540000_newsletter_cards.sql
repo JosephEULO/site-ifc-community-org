@@ -7,6 +7,13 @@
 -- aren't hidden, and approved, upcoming events that aren't cancelled or in a private Space. Never demo content. What a
 -- card shows is copied when it's picked (newsletter_issues.cards), so an edit after sending doesn't change what went out,
 -- and a changed choice needs a new test copy, like a changed text.
+--
+-- Cards are checked again when a test copy is asked for and when the newsletter is sent: if a post or event was taken
+-- down or made private since it was picked, that stops with a message to pick again, and the rest are copied afresh
+-- so the newest title goes out. While the emails go out over the next days, a card that stops being live or public is
+-- left out of the emails that haven't gone yet.
+--
+-- If file 53, 55 or 56 is ever run again, run this file again after them (it adds the check to their send functions).
 
 alter table public.newsletter_issues add column if not exists cards jsonb not null default '[]'::jsonb;
 do $$
@@ -32,7 +39,8 @@ language sql immutable set search_path = '' as $$
   select case when pic->>'from' ~ '^#[0-9A-Fa-f]{6}$' then pic->>'from' end
 $$;
 
--- Posts that can go in a newsletter: public, shown, not demo, by a real member.
+-- Posts that can go in a newsletter: public, shown, not demo, by a real member; not in the trash, and neither its
+-- author nor its Space in the trash (post_is_live, the site's own rule).
 create or replace function private.newsletter_post_card(post uuid) returns jsonb
 language sql stable security definer set search_path = '' as $$
   select jsonb_build_object('kind', 'post', 'id', p.id,
@@ -45,9 +53,11 @@ language sql stable security definer set search_path = '' as $$
     'link', '/posts/' || p.id)
   from public.posts p join public.profiles a on a.id = p.author_id
   where p.id = post and p.visibility = 'public' and p.hidden_at is null and p.trashed_at is null and a.deleted_at is null and not a.is_demo
+    and private.post_is_live(p.id)
 $$;
 
--- Events that can go in: approved, upcoming, not cancelled, not demo, not in a Space only some people can see.
+-- Events that can go in: approved, upcoming, not cancelled, not demo, not in a Space only some people can see, in the
+-- trash or with its Events switched off, and not a Challenge's event while Challenges is off.
 create or replace function private.newsletter_event_card(ev uuid) returns jsonb
 language sql stable security definer set search_path = '' as $$
   select jsonb_build_object('kind', 'event', 'id', e.id, 'title', e.title, 'summary', e.summary, 'where', e.location,
@@ -57,7 +67,9 @@ language sql stable security definer set search_path = '' as $$
     'link', '/events/' || e.id)
   from public.events e left join public.spaces s on s.id = e.space_id
   where e.id = ev and e.approval = 'approved' and e.status <> 'cancelled' and e.starts_at > now()
-    and e.trashed_at is null and not e.is_demo and (e.space_id is null or s.visibility = 'public')
+    and e.trashed_at is null and not e.is_demo
+    and (e.space_id is null or (s.visibility = 'public' and s.trashed_at is null and private.space_module_on(e.space_id, 'events')))
+    and (private.challenges_on() or not private.is_challenge_event(e.id))
 $$;
 
 -- What the Super Admin can pick from: public posts from the last 45 days and upcoming events, newest and soonest first.
@@ -102,11 +114,54 @@ begin
   return private.newsletter_status_json() || jsonb_build_object('cards', out);
 end $$;
 
--- The cards of the issues a sending run has claimed (the send-newsletter function, service role).
+-- The cards of the issues a sending run has claimed (the send-newsletter function, service role). A card that has
+-- stopped being live or public since the newsletter was sent (taken down, made private, an event that has passed) is
+-- left out of the emails still to go.
+create or replace function private.newsletter_card_now(card jsonb) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select case card->>'kind'
+    when 'post' then private.newsletter_post_card(nullif(card->>'id', '')::uuid)
+    when 'event' then private.newsletter_event_card(nullif(card->>'id', '')::uuid) end
+$$;
+
 create or replace function public.newsletter_issue_cards(issues uuid[]) returns jsonb
 language sql stable security definer set search_path = '' as $$
-  select coalesce(jsonb_object_agg(i.id, i.cards), '{}'::jsonb) from public.newsletter_issues i where i.id = any (issues)
+  select coalesce(jsonb_object_agg(i.id, coalesce((
+    select jsonb_agg(c.card order by c.n) from jsonb_array_elements(i.cards) with ordinality c(card, n)
+    where private.newsletter_card_now(c.card) is not null), '[]'::jsonb)), '{}'::jsonb)
+  from public.newsletter_issues i where i.id = any (issues)
 $$;
+
+-- Before a test copy or the send: every card must still be live and public, or it stops with a message to pick again.
+-- The cards are copied afresh, so an edited title goes out as it is now. A changed copy doesn't need a new test copy.
+create or replace function private.newsletter_refresh_cards(issue uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare cur public.newsletter_issues; card jsonb; fresh jsonb; out jsonb := '[]'::jsonb;
+begin
+  select * into cur from public.newsletter_issues i where i.id = issue and i.status = 'draft';
+  if cur.id is null or jsonb_array_length(cur.cards) = 0 then return; end if;
+  for card in select * from jsonb_array_elements(cur.cards) loop
+    fresh := private.newsletter_card_now(card);
+    if fresh is null then raise exception 'A post or event in this newsletter is no longer public. Pick again.'; end if;
+    out := out || jsonb_build_array(fresh);
+  end loop;
+  if out is distinct from cur.cards then update public.newsletter_issues set cards = out where id = issue; end if;
+end $$;
+
+-- Adds that check to the test copy and the send (files 53, 55 and 56 wrote them), right after the Super Admin check.
+-- Safe to run again: it's only added once.
+do $$
+declare fn text; def text;
+begin
+  foreach fn in array array['public.send_newsletter_test(uuid)', 'public.send_newsletter(uuid)'] loop
+    def := pg_get_functiondef(fn::regprocedure);
+    if position('newsletter_refresh_cards' in def) = 0 then
+      if position('perform private.require_newsletter_admin();' in def) = 0 then raise exception 'Can''t find where to add the card check in %.', fn; end if;
+      execute replace(def, 'perform private.require_newsletter_admin();',
+        'perform private.require_newsletter_admin();' || chr(10) || '  perform private.newsletter_refresh_cards(issue);');
+    end if;
+  end loop;
+end $$;
 
 -- Admin's list carries each issue's cards.
 create or replace function public.newsletter_admin_cards() returns jsonb
@@ -117,7 +172,8 @@ begin
 end $$;
 
 revoke execute on function private.newsletter_plain(text), private.newsletter_image(jsonb), private.newsletter_colour(jsonb),
-  private.newsletter_post_card(uuid), private.newsletter_event_card(uuid) from public, anon, authenticated;
+  private.newsletter_post_card(uuid), private.newsletter_event_card(uuid), private.newsletter_card_now(jsonb),
+  private.newsletter_refresh_cards(uuid) from public, anon, authenticated;
 revoke execute on function public.newsletter_card_choices(), public.set_newsletter_cards(uuid, jsonb), public.newsletter_issue_cards(uuid[]),
   public.newsletter_admin_cards() from public, anon;
 grant execute on function public.newsletter_card_choices(), public.set_newsletter_cards(uuid, jsonb), public.newsletter_admin_cards() to authenticated;

@@ -264,6 +264,7 @@ begin
   perform pg_advisory_xact_lock(hashtext('ifc_newsletter_claim'));
   if not private.service_module_on('newsletter') then return jsonb_build_object('rows', out, 'reason', 'off'); end if;
   update public.newsletter_deliveries set status = 'queued', claimed_at = null where status = 'sending' and claimed_at < now() - interval '15 minutes';
+  perform private.newsletter_prune_visitors();
   room := least((select s.newsletter_daily_cap from public.service_settings s)
       - coalesce((select d.sent from public.newsletter_daily d where d.day = private.newsletter_today()), 0),
       private.newsletter_brevo_room())
@@ -321,6 +322,15 @@ begin
   end if;
 end $$;
 
+-- Sign-ups never confirmed, and visitors who left while a copy was on its way to them, go after 7 days. A visitor whose
+-- copy is still being sent stays until that copy is done, so its delivery row isn't lost mid-send. Run at each sign-up
+-- and at the start of each sending run (every 10 minutes), so an address that left doesn't wait for the next sign-up.
+create or replace function private.newsletter_prune_visitors() returns void
+language sql security definer set search_path = '' as $$
+  delete from public.newsletter_subscribers s where s.confirmed_at is null and s.consented_at < now() - interval '7 days'
+    and not exists (select 1 from public.newsletter_deliveries d where d.subscriber_id = s.id and d.status = 'sending')
+$$;
+
 -- 4. One-click unsubscribe: anyone holding the link may only turn that person's newsletter off. A member's switch goes
 -- off; a visitor is removed and only a hash of their email stays.
 create or replace function public.unsubscribe_newsletter(token text) returns boolean
@@ -364,7 +374,7 @@ begin
   ih := case when nullif(btrim(coalesce(ip, '')), '') is null then null else sha256(convert_to('ifc-newsletter-ip:' || btrim(ip), 'UTF8')) end;
   -- Old attempts and sign-ups never confirmed go.
   delete from public.newsletter_signup_attempts where created_at < now() - interval '1 day';
-  delete from public.newsletter_subscribers where confirmed_at is null and consented_at < now() - interval '7 days';
+  perform private.newsletter_prune_visitors();
   if ih is not null and (select count(*) from public.newsletter_signup_attempts a where a.ip_hash = ih and a.created_at > now() - interval '1 hour') >= 5 then
     return jsonb_build_object('result', 'slow_down');
   end if;
@@ -442,7 +452,7 @@ create trigger zz_newsletter_merge after insert or update of email, email_confir
 
 -- Grants ---------------------------------------------------------------------------------------------------------------------
 
-revoke execute on function private.newsletter_signup_on(), private.newsletter_member_with_email(text), private.newsletter_visitor_audience(), private.newsletter_drop_visitor(uuid), private.newsletter_brevo_room(),
+revoke execute on function private.newsletter_signup_on(), private.newsletter_member_with_email(text), private.newsletter_visitor_audience(), private.newsletter_drop_visitor(uuid), private.newsletter_prune_visitors(), private.newsletter_brevo_room(),
   private.newsletter_merge_member(), private.newsletter_email_hash(text) from public, anon, authenticated;
 revoke execute on function public.newsletter_visitors(text), public.remove_newsletter_visitor(uuid), public.send_newsletter(uuid),
   public.newsletter_claim_batch(integer), public.unsubscribe_newsletter(text), public.newsletter_signup_config(),

@@ -31,9 +31,11 @@ Deno.serve(async (req: Request) => {
   const rows = ((data as { rows?: Claimed[] })?.rows ?? []);
   // The posts and events picked for each issue (file 57), copied when they were picked.
   const issueIds = [...new Set(rows.map((r) => r.issueId))];
-  const { data: cardData } = issueIds.length ? await db.rpc('newsletter_issue_cards', { issues: issueIds }) : { data: {} };
+  const { data: cardData, error: cardError } = issueIds.length ? await db.rpc('newsletter_issue_cards', { issues: issueIds }) : { data: {}, error: null };
   const cardsFor = (id: string): NewsletterCard[] => (((cardData ?? {}) as Record<string, NewsletterCard[]>)[id] ?? []);
   let sent = 0; let failed = 0; let inARow = 0; let stopped: string | null = null;
+  // Never send an issue without the posts and events it was meant to carry: if they can't be read, the run waits.
+  if (cardError) stopped = `The newsletter's posts and events couldn't be read, so the emails wait for the next run. ${cardError.message}`.slice(0, 300);
   for (const row of rows) {
     if (stopped) { await db.rpc('newsletter_mark', { delivery: row.id, outcome: 'retry', error: stopped }); continue; }
     // A visitor's email comes with the row (file 56); a member's from their sign-in.

@@ -239,14 +239,21 @@ describe('newsletter sign-up for visitors', () => {
     await db.as(null);
     await db.query('select public.unsubscribe_newsletter($1)', [row.unsubscribeToken]);
     expect((await status(db, admin)).visitorSubscribers).toBe(0);
+    // A sending run while their copy is still on its way keeps the row, so the copy is counted.
+    await db.asService();
+    await db.query('select public.newsletter_claim_batch(10)');
+    await db.asOwner();
+    expect(await db.one("select count(*)::int n from public.newsletter_subscribers where email = 'mid@example.org'")).toEqual({ n: 1 });
     await db.asService();
     await db.query("select public.newsletter_mark($1, 'sent', 'm')", [row.id]);
     await db.asOwner();
     expect(await db.one('select sent from public.newsletter_issues where id = $1', [issue])).toEqual({ sent: 1 });
-    // The clean-up at the next sign-up removes the row.
-    await signup(db, 'other@example.org', '192.0.2.77');
+    // The next sending run (every 10 minutes) removes the address, without waiting for someone else to sign up.
+    await db.asService();
+    await db.query('select public.newsletter_claim_batch(10)');
     await db.asOwner();
     expect(await db.one("select count(*)::int n from public.newsletter_subscribers where email = 'mid@example.org'")).toEqual({ n: 0 });
+    expect((await status(db, admin)).visitorsWaiting).toBe(0);
 
     // Without the Brevo keys the box is closed, so nobody is told to check an inbox that gets nothing.
     await db.as(admin.id);

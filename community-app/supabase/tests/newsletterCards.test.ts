@@ -6,6 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import { makeSpace, person, post, withDb, type Db, type Person } from './db';
 
+const draftNamed = async (db: Db, subject: string) => (await db.one<{ s: { issues: { id: string; subject: string }[] } }>('select public.save_newsletter_draft(null, $1, $2) s', [subject, 'Hello.'])).s.issues.find((i) => i.subject === subject)!.id;
+
 const BREVO = 'xkeysib-' + 'a1'.repeat(30) + '-Zz9';
 
 async function newsletterOn(db: Db, admin: Person) {
@@ -99,5 +101,87 @@ describe('newsletter cards', () => {
     await db.query('select public.set_newsletter_cards($1, $2)', [draft, JSON.stringify([{ kind: 'event', id: workshop }])]);
     await db.query('select public.send_newsletter($1)', [draft]);
     expect(await db.fails('select public.set_newsletter_cards($1, $2)', [draft, '[]'])).toMatch(/been sent/);
+  }));
+
+  it('leaves out what the site hides: a trashed author or Space, a Space with Events off, a Challenge event while Challenges is off', () => withDb(async (db) => {
+    const admin = await person(db, 'Ada Admin', { role: 'super_admin' });
+    const maya = await person(db, 'Maya Rivera');
+    const gone = await person(db, 'Gone Member');
+    await newsletterOn(db, admin);
+    const ok = await post(db, maya, 'Still here');
+    const byTrashed = await post(db, gone, 'By someone in the trash');
+    const openSpace = await makeSpace(db, 'open-house', 'public');
+    const inTrashedSpace = await post(db, maya, 'In a trashed Space', { spaceId: openSpace, visibility: 'public' });
+    const eventsOffSpace = await makeSpace(db, 'no-events', 'public');
+    const fine = await event(db, 'Open night');
+    const inTrashed = await event(db, 'Trashed Space night', { spaceId: openSpace });
+    const eventsOff = await event(db, 'Events off night', { spaceId: eventsOffSpace });
+    const kickoff = await event(db, 'Challenge kickoff');
+    await db.asOwner();
+    await db.query('update public.profiles set trashed_at = now() where id = $1', [gone.id]);
+    await db.query('update public.spaces set trashed_at = now() where id = $1', [openSpace]);
+    await db.query("insert into public.space_modules (space_id, module_id, enabled) values ($1, 'events', false)", [eventsOffSpace]);
+    await db.query(`insert into public.challenges (slug, title, kind, summary, kickoff_at, production_starts_at, production_ends_at, deadline_at, kickoff_event_id)
+      values ('sprint', 'Sprint', 'weekly', 'A weekly challenge.', now() + interval '7 days', now() + interval '7 days', now() + interval '14 days', now() + interval '15 days', $1)`, [kickoff]);
+    await db.query("update public.community_modules set enabled = false where id = 'challenges'");
+
+    await db.as(admin.id);
+    const choices = (await db.one<{ c: { posts: Card[]; events: Card[] } }>('select public.newsletter_card_choices() c')).c;
+    expect(choices.posts.map((p) => p.id)).toEqual([ok]);
+    expect(choices.events.map((e) => e.id)).toEqual([fine]);
+    expect(choices.posts.map((p) => p.id)).not.toContain(byTrashed);
+    expect(choices.posts.map((p) => p.id)).not.toContain(inTrashedSpace);
+    expect(choices.events.map((e) => e.id)).not.toEqual(expect.arrayContaining([inTrashed, eventsOff, kickoff]));
+    // With Challenges on, its kickoff can go in.
+    await db.asOwner();
+    await db.query("update public.community_modules set enabled = true where id = 'challenges'");
+    await db.as(admin.id);
+    expect((await db.one<{ c: { events: Card[] } }>('select public.newsletter_card_choices() c')).c.events.map((e) => e.id)).toContain(kickoff);
+  }));
+
+  it('checks the cards again before a test copy and the send, and leaves out of later emails a card taken down while sending', () => withDb(async (db) => {
+    const admin = await person(db, 'Ada Admin', { role: 'super_admin' });
+    const maya = await person(db, 'Maya Rivera');
+    await newsletterOn(db, admin);
+    const first = await post(db, maya, 'First news');
+    const second = await post(db, maya, 'Second news');
+    await db.as(admin.id);
+    const issue = await draftNamed(db, 'December');
+    await db.query('select public.set_newsletter_cards($1, $2)', [issue, JSON.stringify([{ kind: 'post', id: first }, { kind: 'post', id: second }])]);
+
+    // Taken down after it was picked: the test copy stops with a message to pick again.
+    await db.asOwner();
+    await db.query('update public.posts set trashed_at = now() where id = $1', [first]);
+    await db.as(admin.id);
+    expect(await db.fails('select public.send_newsletter_test($1)', [issue])).toMatch(/no longer public\. Pick again/);
+    await db.asOwner();
+    await db.query('update public.posts set trashed_at = null where id = $1', [first]);
+
+    // A test copy goes out; then the post is edited and the other made members-only before the send.
+    await db.as(admin.id);
+    await db.query('select public.send_newsletter_test($1)', [issue]);
+    await db.asService();
+    const testRow = (await db.one<{ b: { rows: { id: number; isTest: boolean }[] } }>('select public.newsletter_claim_batch(10) b')).b.rows.find((r) => r.isTest)!;
+    await db.query("select public.newsletter_mark($1, 'sent', 't')", [testRow.id]);
+    await db.asOwner();
+    await db.query('delete from public.newsletter_daily');
+    await db.query("update public.posts set body = 'First news, updated' where id = $1", [first]);
+    await db.query("update public.posts set visibility = 'members' where id = $1", [second]);
+    await db.as(admin.id);
+    expect(await db.fails('select public.send_newsletter($1)', [issue])).toMatch(/no longer public/);
+    await db.asOwner();
+    await db.query("update public.posts set visibility = 'public' where id = $1", [second]);
+
+    // The send copies the cards afresh, so the edited title goes out, and the test copy still counts.
+    await db.as(admin.id);
+    await db.query('select public.send_newsletter($1)', [issue]);
+    await db.asOwner();
+    expect((await db.one<{ cards: Card[] }>('select cards from public.newsletter_issues where id = $1', [issue])).cards.map((c) => c.title)).toEqual(['First news, updated', 'Second news']);
+
+    // Taken down while the emails are going out: the emails still to go leave it out.
+    await db.query('update public.posts set hidden_at = now() where id = $1', [second]);
+    await db.asService();
+    const cards = (await db.one<{ c: Record<string, Card[]> }>('select public.newsletter_issue_cards($1) c', [[issue]])).c[issue]!;
+    expect(cards.map((c) => c.id)).toEqual([first]);
   }));
 });
