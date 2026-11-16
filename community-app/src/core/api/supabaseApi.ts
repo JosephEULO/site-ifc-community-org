@@ -374,6 +374,18 @@ export const setModerator: typeof Mock.setModerator = async (_claimed, memberId,
 
 const PROFILE_SELECT = '*, profile_roles(*)';
 
+/**
+ * Admin > Members: everyone in the database, A to Z, including people added by staff who haven't signed in yet
+ * (their invite line comes from member_invites). This used to fall through to the mock list, so a member added on
+ * staging never showed up there (Joey, Nov 16). Trashed members stay hidden by the profiles policy.
+ */
+export const listAllMembers: typeof Mock.listAllMembers = async (claimed) => {
+  if (claimed.member?.platformRole !== 'super_admin') return null;
+  const { data, error } = await supabase().from('profiles').select(PROFILE_SELECT).order('display_name', { ascending: true });
+  if (error) throw new Error(friendly(error));
+  return ((data ?? []) as ProfileRow[]).map(toMember).sort((a, b) => a.displayName.localeCompare(b.displayName));
+};
+
 async function loadMember(id: string): Promise<WriteResult<Member>> {
   const { data, error } = await supabase().from('profiles').select(PROFILE_SELECT).eq('id', id).single<ProfileRow>();
   return error || !data ? fail(error) : { ok: true, value: toMember(data) };

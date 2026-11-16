@@ -59,6 +59,21 @@ describe('Supabase adapter mapping', () => {
   });
 });
 
+describe('Admin > Members on Supabase', () => {
+  it('lists everyone from the database, including a member added by staff who has not signed in yet', async () => {
+    const { listAllMembers } = await import('./supabaseApi');
+    let table = '';
+    const added = { ...profile, id: 'u9', handle: 'tonytiger', display_name: 'Tony TIGER' };
+    const chain = { select: () => chain, order: async () => ({ data: [profile, added], error: null }) };
+    setSupabaseClient({ from: (t: string) => { table = t; return chain; } } as unknown as SupabaseClient);
+    const admin = mock.buildViewer('m-joseph');
+    expect(admin.member?.platformRole).toBe('super_admin');
+    expect((await listAllMembers(admin))?.map((m) => m.handle)).toEqual(['mayaokafor', 'tonytiger']);
+    expect(table).toBe('profiles');
+    expect(await listAllMembers(mock.buildViewer('m-maya'))).toBeNull();
+  });
+});
+
 describe('profile pages and the signed-in viewer on Supabase', () => {
   it('maps a visitor’s card from profile_page() without inventing the rest', async () => {
     const { getProfilePage } = await import('./supabaseApi');

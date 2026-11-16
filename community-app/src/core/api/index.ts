@@ -123,4 +123,5 @@ export const editRole = pick('editRole');
 export const setRoleRetired = pick('setRoleRetired');
 export const renameRoleGroup = pick('renameRoleGroup');
 export const addMember = pick('addMember');
+export const listAllMembers = pick('listAllMembers');
 export const changeMemberSignIn = pick('changeMemberSignIn');
