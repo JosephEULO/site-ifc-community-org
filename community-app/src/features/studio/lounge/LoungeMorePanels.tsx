@@ -2,6 +2,7 @@
  * The Lounge's other sections, kept from the classic Space page so nothing is lost in Studio: About, Members, Events,
  * Invites and Admin (banner, Space picture and About text). They sit behind the "More" menu next to the tabs.
  */
+import { keepAcrossVersions } from '@/core/query/keepAcrossVersions';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
 import { DEFAULT_BANNER_SHADE, getMemberById, getSpaceEvents, getSpaceMembers, setPageAbout, setPageShowAvatar, setSpaceBannerShade, setSpacePicture, spaceIcon } from '@/core/api';
@@ -61,7 +62,7 @@ export function LoungeMembers({ space }: { space: Space }) {
   const [params, setParams] = useSearchParams();
   const roleParam = params.get('role');
   const role = roleParam ? getRole(roleParam) : undefined;
-  const { data: members, isLoading } = useQuery({ queryKey: ['space-members', space.id, account.id, version], queryFn: () => getSpaceMembers(viewer, space.id) });
+  const { data: members, isLoading } = useQuery({ queryKey: ['space-members', space.id, account.id, version], placeholderData: keepAcrossVersions(['space-members', space.id, account.id, version]), queryFn: () => getSpaceMembers(viewer, space.id) });
   if (isLoading) return null;
   if (!members) return <EmptyState title="Member list is private">Only members of this Space can see who else is here.</EmptyState>;
   const shown = members.filter((m) => !role || m.roles.some((r) => r.roleId === role.id));
@@ -89,7 +90,7 @@ export function LoungeMembers({ space }: { space: Space }) {
 
 export function LoungeEvents({ space }: { space: Space }) {
   const version = useSession((s) => s.storeVersion);
-  const { data: events } = useQuery({ queryKey: ['space-events', space.id, version], queryFn: () => getSpaceEvents(space.id) });
+  const { data: events } = useQuery({ queryKey: ['space-events', space.id, version], placeholderData: keepAcrossVersions(['space-events', space.id, version]), queryFn: () => getSpaceEvents(space.id) });
   if (!events?.length) return <EmptyState title="No events scheduled">Events for the Lounge will show up here.</EmptyState>;
   return (
     <ul className="flex flex-col gap-3">

@@ -1,3 +1,4 @@
+import { keepAcrossVersions } from '@/core/query/keepAcrossVersions';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router';
@@ -42,8 +43,8 @@ export function SpacePage() {
   // Keep showing this Space while it refreshes after an edit (an open dialog on the page stays open).
   const { data, isLoading } = useQuery({ queryKey: ['space', slug, account.id, version], queryFn: () => getSpace(viewer, slug), placeholderData: (prev, prevQuery) => (prevQuery?.queryKey[1] === slug && prevQuery?.queryKey[2] === account.id ? prev : undefined) });
   const spaceId = data?.space.id;
-  const { data: members } = useQuery({ queryKey: ['space-members', spaceId, account.id, version], queryFn: () => getSpaceMembers(viewer, spaceId!), enabled: Boolean(spaceId) });
-  const { data: events } = useQuery({ queryKey: ['space-events', spaceId, version], queryFn: () => getSpaceEvents(spaceId!), enabled: Boolean(spaceId) });
+  const { data: members } = useQuery({ queryKey: ['space-members', spaceId, account.id, version], placeholderData: keepAcrossVersions(['space-members', spaceId, account.id, version]), queryFn: () => getSpaceMembers(viewer, spaceId!), enabled: Boolean(spaceId) });
+  const { data: events } = useQuery({ queryKey: ['space-events', spaceId, version], placeholderData: keepAcrossVersions(['space-events', spaceId, version]), queryFn: () => getSpaceEvents(spaceId!), enabled: Boolean(spaceId) });
   useMarkSpaceRead(data?.space);
 
   if (slug === 'lab') return <Navigate to="/lab" replace />;
