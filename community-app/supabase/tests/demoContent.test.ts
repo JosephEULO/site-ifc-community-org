@@ -107,6 +107,24 @@ describe('demo content', () => {
     expect(await db.one("select bool_or(g.guide_on) running from public.guides g join public.profiles p on p.id = g.profile_id where p.is_demo")).toEqual({ running: false });
   }));
 
+  it('leaves demo people out of Space member counts unless demo counts are on (code check H4)', () => withDb(async (db) => {
+    await seed(db);
+    await demo(db, true);
+    const mia = await person(db, 'Mia Member');
+    await db.asOwner();
+    const lounge = await db.one<{ id: string }>('select sm.space_id id from public.space_members sm join public.profiles p on p.id = sm.profile_id join public.spaces s on s.id = sm.space_id where p.is_demo group by sm.space_id order by count(*) desc limit 1');
+    const demoIn = await db.one<{ n: number }>('select count(*)::int n from public.space_members sm join public.profiles p on p.id = sm.profile_id where p.is_demo and sm.space_id = $1', [lounge.id]);
+    const realIn = await db.one<{ n: number }>('select count(*)::int n from public.space_members sm join public.profiles p on p.id = sm.profile_id where not p.is_demo and sm.space_id = $1', [lounge.id]);
+    expect(demoIn.n).toBeGreaterThan(0);
+    await db.as(mia.id);
+    const count = async () => Number((await db.rows<{ space_id: string; members: string }>('select * from public.space_member_counts()')).find((r) => r.space_id === lounge.id)?.members ?? 0);
+    expect(await count()).toBe(realIn.n);
+    await db.asOwner();
+    await db.query('update public.demo_settings set count_in_stats = true where id');
+    await db.as(mia.id);
+    expect(await count()).toBe(realIn.n + demoIn.n);
+  }));
+
   it('never lets the app mark or unmark a row as demo', () => withDb(async (db) => {
     const mia = await person(db, 'Mia Member');
     const boss = await person(db, 'Sue Admin', { role: 'super_admin' });

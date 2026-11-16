@@ -681,18 +681,36 @@ export const getPost: typeof Mock.getPost = async (_claimed, postId) => {
   return data?.author ? toFeedItem(data) : null;
 };
 
+/**
+ * Member counts without demo people (unless demo counts are on) or deleted accounts: space_member_counts() (code check
+ * H4). Until that database file has run, the embedded count stands.
+ */
+async function realMemberCounts(): Promise<Map<string, number> | null> {
+  const { data, error } = await supabase().rpc('space_member_counts');
+  if (error || !Array.isArray(data)) return null;
+  return new Map((data as { space_id: string; members: number | string }[]).map((r) => [r.space_id, Number(r.members)]));
+}
+const withRealCount = (space: Space, counts: Map<string, number> | null): Space =>
+  counts ? { ...space, memberCount: counts.get(space.id) ?? 0 } : space;
+
 export const getSpaces: typeof Mock.getSpaces = async () => {
-  const { data, error } = await supabase().from('spaces').select(`${SPACE_SELECT}, space_members(count)`).order('created_at').returns<SpaceRow[]>();
+  const [{ data, error }, counts] = await Promise.all([
+    supabase().from('spaces').select(`${SPACE_SELECT}, space_members(count)`).order('created_at').returns<SpaceRow[]>(),
+    realMemberCounts(),
+  ]);
   if (error) throw new Error(friendly(error));
-  return (data ?? []).map(toSpace);
+  return (data ?? []).map((r) => withRealCount(toSpace(r), counts));
 };
 
 /** A Space by its address. Who may take part is worked out for the screen; the database decides again on every write. */
 export const getSpace: typeof Mock.getSpace = async (claimed, slug) => {
-  const { data, error } = await supabase().from('spaces').select(`${SPACE_SELECT}, space_members(count)`).eq('slug', slug).maybeSingle<SpaceRow>();
+  const [{ data, error }, counts] = await Promise.all([
+    supabase().from('spaces').select(`${SPACE_SELECT}, space_members(count)`).eq('slug', slug).maybeSingle<SpaceRow>(),
+    realMemberCounts(),
+  ]);
   if (error) throw new Error(friendly(error));
   if (!data) return null;
-  const space = toSpace(data);
+  const space = withRealCount(toSpace(data), counts);
   const activityOn = space.modules?.activity ?? true;
   const posts = await getFeed(claimed, space.id);
   return { space, canParticipate: canParticipateInSpace(claimed, space) && activityOn, posts };
