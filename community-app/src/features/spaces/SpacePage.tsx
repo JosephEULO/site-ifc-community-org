@@ -177,7 +177,7 @@ export function SpacePage() {
                 <li key={m.id} className="relative flex items-center gap-3 border border-line bg-surface p-3 transition focus-within:border-tungsten/60 hover:border-tungsten/60">
                   <Avatar member={m} size="row" />
                   <span className="min-w-0">
-                    <Link to={`/members/${m.handle}`} className="block truncate font-medium after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{m.displayName}</Link>
+                    <Link to={`/members/${m.handle}`} className="block break-words font-medium after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{m.displayName}</Link>
                     <RoleLine roles={m.roles} size="sm" spaceSlug={space.slug} className="relative z-10 w-fit max-w-full" />
                   </span>
                 </li>

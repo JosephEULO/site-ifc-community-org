@@ -54,7 +54,7 @@ function Near() {
           <Link to={`/members/${m.handle}`} className="flex h-full items-center gap-3 border border-line p-3 transition hover:border-tungsten/60">
             <span className="relative shrink-0"><Avatar member={m} size="lg" /><OnlineDot memberId={m.id} /></span>
             <span className="min-w-0">
-              <span className="block truncate font-medium">{m.displayName}</span>
+              <span className="block break-words font-medium">{m.displayName}</span>
               <RoleLine roles={m.roles} size="sm" linked={false} />
               {m.location && <span className="block break-words text-xs text-muted">{m.location}</span>}
             </span>
