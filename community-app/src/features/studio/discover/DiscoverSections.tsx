@@ -100,14 +100,14 @@ export function Collaborators({ members, title, className }: { members: (Member 
   return (
     <StudioCard aria-labelledby="discover-people" className={clsx('flex flex-col gap-4 p-5', className)}>
       <SectionTitle id="discover-people" to="/members">{title}</SectionTitle>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(8rem,1fr))]">
         {members.map((m) => {
           const primary = rankedRoleLabels(m.roles)[0]?.label;
           return (
             <li key={m.id} className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface-2">
               <MemberPhoto member={m} to={`/members/${m.handle}`} className="aspect-[4/3] w-full" liveInside />
               <div className="flex flex-1 flex-col gap-0.5 p-3">
-                <h3 className="truncate font-medium">{m.displayName}</h3>
+                <h3 className="break-words font-medium">{m.displayName}</h3>
                 {primary && <p className="break-words text-xs text-text/85">{primary}</p>}
                 {m.location && <p className="flex items-center gap-1 break-words text-xs text-text/85"><MiniIcon name="pin" className="size-3.5 shrink-0" />{m.location}</p>}
                 {/* Connect while Connections is on (Builder 2, 2026-11-16); otherwise their profile. */}

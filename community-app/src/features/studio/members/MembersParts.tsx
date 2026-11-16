@@ -240,7 +240,7 @@ function MemberCardInner({ member, saved, inSpotlight, layout }: MemberCardProps
             {live && <WatchLiveBadge member={member} sessionId={live.id} title={live.title} className="-bottom-5 left-1/2 -translate-x-1/2" />}
           </span>
           <div className="min-w-[12rem] flex-1 basis-56" data-testid="member-list-text">
-            <h3 className="flex items-center gap-1.5 text-lg font-medium leading-tight"><span className="truncate">{member.displayName}</span>{member.verified && <VerifiedCheck />}</h3>
+            <h3 className="flex items-center gap-1.5 text-lg font-medium leading-tight"><span className="min-w-0 break-words">{member.displayName}</span>{member.verified && <VerifiedCheck />}</h3>
             {line && <p className="break-words text-sm text-text/85">{line}</p>}
             <div className="mt-1 flex flex-wrap items-center gap-2"><OnlinePill id={member.id} />{member.availability && <span className="text-xs text-success">{availabilityText(member.availability)}</span>}</div>
             <div className="mt-2 hidden md:block"><SkillPills member={member} align="start" /></div>
@@ -260,7 +260,7 @@ function MemberCardInner({ member, saved, inSpotlight, layout }: MemberCardProps
         <span className="absolute end-2 top-2"><SaveButton member={member} saved={saved} /></span>
       </div>
       <div className="flex flex-1 flex-col items-center gap-1.5 p-3 text-center">
-        <h3 className="flex max-w-full items-center gap-1.5 text-lg font-medium leading-tight"><span className="truncate">{member.displayName}</span>{member.verified && <VerifiedCheck />}</h3>
+        <h3 className="flex max-w-full items-center gap-1.5 text-lg font-medium leading-tight"><span className="min-w-0 break-words">{member.displayName}</span>{member.verified && <VerifiedCheck />}</h3>
         {line && <p className="max-w-full break-words text-sm text-text/85">{line}</p>}
         {member.availability && <p className="text-xs text-success">{availabilityText(member.availability)}</p>}
         <SkillPills member={member} />
@@ -279,14 +279,15 @@ export function PeopleNearYou({ people, myCity }: { people: NearbyMember[]; myCi
   return (
     <StudioCard aria-labelledby="members-near" className="flex flex-col gap-4 p-5">
       <SectionTitle id="members-near">{t('Parts.near')}</SectionTitle>
-      <ul className="grid grid-cols-4 gap-3">
+      {/* As many across as fit, so names wrap whole rather than being cut (Joey: nothing cut off). */}
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-3">
         {people.slice(0, 4).map((m) => {
           const same = m.location.split(',')[0]?.trim().toLowerCase() === mine;
           return (
             <li key={m.id} className="flex flex-col items-center gap-1 text-center">
               <Link to={`/members/${m.handle}`} className="flex w-full flex-col items-center gap-1 hover:text-tungsten">
                 <MemberPhoto member={m} className="aspect-square w-full rounded-[22%]" initialsClass="text-lg" />
-                <span className="w-full truncate text-xs font-medium">{m.displayName}</span>
+                <span className="w-full break-words text-xs font-medium">{m.displayName}</span>
               </Link>
               <span className="inline-flex max-w-full items-center gap-1 break-words rounded-md border border-tungsten/70 px-1.5 py-0.5 text-[11px] text-tungsten">
                 <MiniIcon name="pin" className="size-3" />{same ? t('Parts.sameCity') : m.location.split(',')[0]}
@@ -318,7 +319,7 @@ export function MemberSpotlight({ picks, members }: { picks: SpotlightPick[]; me
       <div className="flex gap-4" aria-live="polite">
         <MemberPhoto member={m} to={`/members/${m.handle}`} className="aspect-[4/5] w-28 shrink-0 self-start rounded-lg" initialsClass="text-3xl" />
         <div className="flex min-w-0 flex-col gap-1">
-          <h3 className="flex items-center gap-1.5 text-lg font-medium leading-tight"><span className="truncate">{m.displayName}</span>{m.verified && <VerifiedCheck />}</h3>
+          <h3 className="flex items-center gap-1.5 text-lg font-medium leading-tight"><span className="min-w-0 break-words">{m.displayName}</span>{m.verified && <VerifiedCheck />}</h3>
           {primaryRole(m) && <p className="text-sm text-text/85">{primaryRole(m)}</p>}
           {/* About 4 lines; View profile has the rest (Joey, 2026-11-16: the long bios stretched this card). */}
           {line && <p className="line-clamp-4 break-words text-sm text-text/85">{line}</p>}

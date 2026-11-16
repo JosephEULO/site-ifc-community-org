@@ -57,7 +57,7 @@ export function FeaturedMembers() {
             <li key={m.id} className="min-w-0 text-center">
               <Link to={`/members/${m.handle}`} className="group flex flex-col items-center gap-1.5">
                 <Avatar member={m} size="lg" shape="square" />
-                <span className="w-full truncate text-sm font-medium group-hover:text-tungsten">{m.displayName}</span>
+                <span className="w-full break-words text-sm font-medium group-hover:text-tungsten">{m.displayName}</span>
               </Link>
               {primaryRole(m) && <span className="block break-words text-xs text-muted">{primaryRole(m)}</span>}
             </li>
