@@ -18,8 +18,8 @@ const ok = <T,>(value: T): Promise<WriteResult<T>> => delay({ ok: true, value })
 const trusted = (claimed: Viewer): Viewer => buildViewer(claimed.member?.id ?? null);
 
 type DemoVisitor = NewsletterVisitor & { token: string | null };
-interface State { issues: NewsletterIssue[]; optIn: Record<string, boolean>; push: Record<string, boolean>; uptimeStatusUrl: string | null; dailyCap: number; keys: { brevo: boolean; onesignal: boolean }; visitors: DemoVisitor[] }
-const sample = (): State => ({ issues: [], optIn: {}, push: {}, uptimeStatusUrl: null, dailyCap: 280, keys: { brevo: false, onesignal: false }, visitors: [] });
+interface State { issues: NewsletterIssue[]; optIn: Record<string, boolean>; push: Record<string, boolean>; uptimeStatusUrl: string | null; dailyCap: number; confirmCap: number; keys: { brevo: boolean; onesignal: boolean }; visitors: DemoVisitor[] }
+const sample = (): State => ({ issues: [], optIn: {}, push: {}, uptimeStatusUrl: null, dailyCap: 280, confirmCap: 50, keys: { brevo: false, onesignal: false }, visitors: [] });
 const KEY = 'ifc-demo-outreach-v1';
 function load(): State { try { const raw = window.localStorage.getItem(KEY); if (raw) return { ...sample(), ...(JSON.parse(raw) as Partial<State>) }; } catch { /* fall through */ } return sample(); }
 let state: State = load();
@@ -38,11 +38,12 @@ const getsNewsletter = (m: { id: string; isAi?: boolean; isDemo?: boolean; delet
 const memberSubscribers = () => store.all().filter(getsNewsletter).length;
 const visitorSubscribers = () => state.visitors.filter((v) => v.confirmedAt).length;
 const subscribers = () => memberSubscribers() + visitorSubscribers();
-const signupOn = () => adminStore.isModuleOn('newsletter') && adminStore.isModuleOn('newsletter_signup');
+// Open only with the Newsletter on and the "I'm human" check on (file 56).
+const signupOn = () => adminStore.isModuleOn('newsletter') && adminStore.isModuleOn('turnstile') && adminStore.isModuleOn('newsletter_signup');
 function status(): NewsletterStatus {
   return { moduleOn: adminStore.isModuleOn('newsletter'), keysSaved: brevoKeys(), subscribers: subscribers(), signupOn: signupOn(),
     memberSubscribers: memberSubscribers(), visitorSubscribers: visitorSubscribers(), visitorsWaiting: state.visitors.filter((v) => !v.confirmedAt).length,
-    dailyCap: state.dailyCap, sentToday: 0,
+    dailyCap: state.dailyCap, confirmsToday: 0, confirmCap: state.confirmCap, sentToday: 0,
     waiting: state.issues.reduce((n, i) => n + i.waiting, 0), issues: [...state.issues].sort((a, b) => b.createdAt.localeCompare(a.createdAt)) };
 }
 
@@ -159,10 +160,10 @@ export function removeNewsletterVisitor(claimed: Viewer, id: string): Promise<Wr
 
 export function serviceSettings(claimed: Viewer): Promise<ServiceSettings | null> {
   if (!isSuperAdmin(trusted(claimed))) return delay(null);
-  return delay({ uptimeStatusUrl: state.uptimeStatusUrl, newsletterDailyCap: state.dailyCap, brevoKeysSaved: brevoKeys(), oneSignalKeysSaved: oneSignalKeys() });
+  return delay({ uptimeStatusUrl: state.uptimeStatusUrl, newsletterDailyCap: state.dailyCap, newsletterConfirmCap: state.confirmCap, brevoKeysSaved: brevoKeys(), oneSignalKeysSaved: oneSignalKeys() });
 }
 
-export async function saveServiceSettings(claimed: Viewer, patch: Partial<Pick<ServiceSettings, 'uptimeStatusUrl' | 'newsletterDailyCap'>>): Promise<WriteResult<ServiceSettings>> {
+export async function saveServiceSettings(claimed: Viewer, patch: Partial<Pick<ServiceSettings, 'uptimeStatusUrl' | 'newsletterDailyCap' | 'newsletterConfirmCap'>>): Promise<WriteResult<ServiceSettings>> {
   if (!isSuperAdmin(trusted(claimed))) return fail('Only the Super Admin changes these settings.');
   if ('uptimeStatusUrl' in patch) {
     const url = (patch.uptimeStatusUrl ?? '').trim();
@@ -173,6 +174,11 @@ export async function saveServiceSettings(claimed: Viewer, patch: Partial<Pick<S
     const cap = Number(patch.newsletterDailyCap);
     if (!Number.isInteger(cap) || cap < 1 || cap > 300) return fail('The daily limit is a number from 1 to 300 (Brevo’s free plan sends 300 a day).');
     set({ dailyCap: cap });
+  }
+  if ('newsletterConfirmCap' in patch) {
+    const cap = Number(patch.newsletterConfirmCap);
+    if (!Number.isInteger(cap) || cap < 1 || cap > 300) return fail('The confirm emails’ daily limit is a number from 1 to 300.');
+    set({ confirmCap: cap });
   }
   return ok((await serviceSettings(claimed))!);
 }

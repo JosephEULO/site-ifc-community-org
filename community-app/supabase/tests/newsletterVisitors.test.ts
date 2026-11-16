@@ -7,6 +7,8 @@ import { describe, expect, it } from 'vitest';
 import { person, withDb, type Db, type Person } from './db';
 
 const BREVO = 'xkeysib-' + 'a1'.repeat(30) + '-Zz9';
+const SITE = '0x4AAAAAAAB' + 'c'.repeat(12);
+const SECRET = '0x4AAAAAAAB' + 's'.repeat(24);
 
 async function newsletterOn(db: Db, admin: Person) {
   await db.as(admin.id);
@@ -14,6 +16,10 @@ async function newsletterOn(db: Db, admin: Person) {
   await db.query("select public.save_api_key('BREVO_SENDER_EMAIL', 'news@example.test')");
   await db.query("select public.save_api_key('BREVO_SENDER_NAME', 'Indie Film Collective')");
   await db.query("update public.community_modules set enabled = true where id = 'newsletter'");
+  // Sign-up also needs the "I'm human" check on.
+  await db.query("select public.save_api_key('TURNSTILE_SITE_KEY', $1)", [SITE]);
+  await db.query("select public.save_api_key('TURNSTILE_SECRET_KEY', $1)", [SECRET]);
+  await db.query("update public.community_modules set enabled = true where id = 'turnstile'");
 }
 
 type Answer = { result: string; token?: string; email?: string };
@@ -61,7 +67,13 @@ describe('newsletter sign-up for visitors', () => {
     expect((await db.one<{ c: { available: boolean } }>('select public.newsletter_signup_config() c')).c.available).toBe(false);
     await newsletterOn(db, admin);
     await db.as(null);
-    expect((await db.one<{ c: unknown }>('select public.newsletter_signup_config() c')).c).toEqual({ available: true, humanCheck: false });
+    expect((await db.one<{ c: unknown }>('select public.newsletter_signup_config() c')).c).toEqual({ available: true, humanCheck: true });
+    // Closed without the human check.
+    await db.as(admin.id);
+    await db.query("update public.community_modules set enabled = false where id = 'turnstile'");
+    expect((await signup(db, 'early@example.org')).result).toBe('off');
+    await db.as(admin.id);
+    await db.query("update public.community_modules set enabled = true where id = 'turnstile'");
     expect(await db.fails("select public.newsletter_signup_request('x@example.org', null)")).toMatch(/permission denied/);
 
     expect((await signup(db, 'not an email')).result).toBe('invalid');
@@ -97,12 +109,21 @@ describe('newsletter sign-up for visitors', () => {
     // Five tries an hour from one IP.
     for (let i = 0; i < 5; i++) await signup(db, `p${i}@example.org`, '203.0.113.50');
     expect((await signup(db, 'p9@example.org', '203.0.113.50')).result).toBe('slow_down');
-    // Brevo's 300 a day, newsletters and confirm emails together.
+    // Confirm emails have their own daily limit (50, set in Admin), apart from the newsletter's.
     await db.asService();
     for (let i = 0; i < 3; i++) await db.query('select public.newsletter_count_sent()');
     await db.asOwner();
-    await db.query('update public.newsletter_daily set sent = 300');
+    expect(await db.one('select sent, confirms from public.newsletter_daily')).toEqual({ sent: 0, confirms: 3 });
+    await db.query('update public.newsletter_daily set confirms = 50');
     expect((await signup(db, 'late@example.org', '192.0.2.200')).result).toBe('busy');
+    await db.as(admin.id);
+    await db.query("select public.save_service_settings('{\"newsletterConfirmCap\": 60}')");
+    expect(await db.fails("select public.save_service_settings('{\"newsletterConfirmCap\": 0}')")).toMatch(/1 to 300/);
+    expect((await signup(db, 'late@example.org', '192.0.2.201')).result).toBe('send');
+    // And Brevo's 300 a day, newsletters and confirm emails together.
+    await db.asOwner();
+    await db.query('update public.newsletter_daily set confirms = 20, sent = 280');
+    expect((await signup(db, 'later@example.org', '192.0.2.202')).result).toBe('busy');
     await db.query('delete from public.newsletter_daily');
     // A confirm link stops working after 3 days; an unconfirmed sign-up goes after 7.
     const old = await signup(db, 'old@example.org', '192.0.2.201');
@@ -200,5 +221,37 @@ describe('newsletter sign-up for visitors', () => {
     expect((await db.one<{ s: { visitorSubscribers: number } }>('select public.remove_newsletter_visitor($1) s', [one[0]!.id])).s.visitorSubscribers).toBe(0);
     await db.asOwner();
     expect(await db.one("select count(*)::int n from public.newsletter_subscribers where email = 'one@example.org'")).toEqual({ n: 0 });
+  }));
+
+  it('counts a copy already on its way when that visitor unsubscribes, and the box stays closed without the Brevo keys', () => withDb(async (db) => {
+    const admin = await person(db, 'Ada Admin', { role: 'super_admin' });
+    await newsletterOn(db, admin);
+    expect(await confirm(db, (await signup(db, 'mid@example.org')).token!)).toBe(true);
+    await db.as(admin.id);
+    await db.query('select public.set_newsletter_opt_in(false)');
+    const issue = (await db.one<{ s: { issues: { id: string }[] } }>("select public.save_newsletter_draft(null, 'Mid', 'Hello.') s")).s.issues[0]!.id;
+    await deliverTest(db, admin, issue);
+    await db.as(admin.id);
+    await db.query('select public.send_newsletter($1)', [issue]);
+    await db.asService();
+    const row = (await db.one<{ b: { rows: Row[] } }>('select public.newsletter_claim_batch(10) b')).b.rows[0]!;
+    // They unsubscribe while their copy is being sent.
+    await db.as(null);
+    await db.query('select public.unsubscribe_newsletter($1)', [row.unsubscribeToken]);
+    expect((await status(db, admin)).visitorSubscribers).toBe(0);
+    await db.asService();
+    await db.query("select public.newsletter_mark($1, 'sent', 'm')", [row.id]);
+    await db.asOwner();
+    expect(await db.one('select sent from public.newsletter_issues where id = $1', [issue])).toEqual({ sent: 1 });
+    // The clean-up at the next sign-up removes the row.
+    await signup(db, 'other@example.org', '192.0.2.77');
+    await db.asOwner();
+    expect(await db.one("select count(*)::int n from public.newsletter_subscribers where email = 'mid@example.org'")).toEqual({ n: 0 });
+
+    // Without the Brevo keys the box is closed, so nobody is told to check an inbox that gets nothing.
+    await db.as(admin.id);
+    await db.query("select public.remove_api_key('BREVO_SENDER_EMAIL')");
+    await db.as(null);
+    expect((await db.one<{ c: { available: boolean } }>('select public.newsletter_signup_config() c')).c.available).toBe(false);
   }));
 });

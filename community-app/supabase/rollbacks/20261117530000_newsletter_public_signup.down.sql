@@ -8,6 +8,7 @@ drop function if exists public.newsletter_signup_request(text, text);
 drop function if exists public.newsletter_signup_config();
 drop function if exists public.remove_newsletter_visitor(uuid);
 drop function if exists public.newsletter_visitors(text);
+drop function if exists private.newsletter_drop_visitor(uuid);
 
 -- Files 53 and 55's versions.
 create or replace function private.newsletter_status_json() returns jsonb
@@ -133,6 +134,43 @@ drop table if exists public.newsletter_optouts;
 drop table if exists public.newsletter_subscribers;
 drop function if exists private.newsletter_email_hash(text);
 delete from public.community_modules where id = 'newsletter_signup';
+-- File 53's settings functions.
+create or replace function private.service_settings_json() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('uptimeStatusUrl', s.uptime_status_url, 'newsletterDailyCap', s.newsletter_daily_cap,
+    'brevoKeysSaved', private.service_module_ready('newsletter'),
+    'oneSignalKeysSaved', private.service_module_ready('push_notifications'))
+  from public.service_settings s
+$$;
+
+
+create or replace function public.save_service_settings(settings jsonb) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare url text; cap integer;
+begin
+  if not private.is_super_admin() or private.is_ai_account(auth.uid()) then raise exception 'Only the Super Admin changes these settings.'; end if;
+  if settings ? 'uptimeStatusUrl' then
+    url := nullif(btrim(coalesce(settings->>'uptimeStatusUrl', '')), '');
+    if url is not null and (char_length(url) > 300 or url !~ '^https://[A-Za-z0-9.-]+\.[A-Za-z]{2,}(/[A-Za-z0-9._~%/-]*)?$') then
+      raise exception 'Paste the status page''s full address, starting with https://.';
+    end if;
+    update public.service_settings set uptime_status_url = url, updated_at = now(), updated_by = auth.uid();
+  end if;
+  if settings ? 'newsletterDailyCap' then
+    begin cap := (settings->>'newsletterDailyCap')::integer; exception when others then cap := null; end;
+    if cap is null or cap < 1 or cap > 300 then raise exception 'The daily limit is a number from 1 to 300 (Brevo''s free plan sends 300 a day).'; end if;
+    update public.service_settings set newsletter_daily_cap = cap, updated_at = now(), updated_by = auth.uid();
+  end if;
+  perform private.write_audit('operations', 'Changed the outside services'' settings');
+  return private.service_settings_json();
+end $$;
+
+
+drop function if exists private.newsletter_brevo_room();
+alter table public.service_settings drop constraint if exists service_settings_confirm_cap_range;
+alter table public.service_settings drop column if exists newsletter_confirm_cap;
+alter table public.newsletter_daily drop column if exists confirms;
+
 
 revoke execute on function public.send_newsletter(uuid), public.newsletter_claim_batch(integer), public.unsubscribe_newsletter(text) from public;
 grant execute on function public.send_newsletter(uuid) to authenticated;

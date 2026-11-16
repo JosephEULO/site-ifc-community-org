@@ -193,6 +193,7 @@ function VisitorsSection({ status }: { status: NewsletterStatus }) {
           : 'Sign-up for visitors is closed: it opens while the Newsletter and Newsletter sign-up for visitors are both on in Admin, Modules. People already on the list still get it. '}
         {status.visitorsWaiting > 0 && `${people(status.visitorsWaiting)} haven’t confirmed yet; unconfirmed sign-ups go after 7 days.`}
       </p>
+      <ConfirmCap status={status} />
       <label className={`${labelClass} max-w-sm`} htmlFor={searchId}>Find an address
         <input id={searchId} className={inputClass} type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
       </label>
@@ -219,5 +220,29 @@ function VisitorsSection({ status }: { status: NewsletterStatus }) {
         </ul>
       )}
     </section>
+  );
+}
+
+/** Confirm emails for visitors' sign-ups have their own daily limit (file 56), apart from the newsletter's. */
+function ConfirmCap({ status }: { status: NewsletterStatus }) {
+  const { viewer } = useViewer();
+  const [cap, setCap] = useState<string | null>(null);
+  const save = useAdminMutation((n: number) => saveServiceSettings(viewer, { newsletterConfirmCap: n }), () => setCap(null));
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-sm">Confirm emails today: <span className="tabular-nums">{status.confirmsToday} of {status.confirmCap}</span>. When the limit is reached, sign-ups say to try again tomorrow. With the newsletter, never more than Brevo’s 300 a day.</p>
+      {cap === null ? (
+        <div><Button variant="secondary" onClick={() => setCap(String(status.confirmCap))}>Change the confirm emails’ limit</Button></div>
+      ) : (
+        <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); save.run(Number(cap)); }}>
+          <label className={labelClass}>Confirm emails a day (1 to 300)
+            <input className={`${inputClass} w-32`} inputMode="numeric" value={cap} onChange={(e) => setCap(e.target.value.replace(/[^0-9]/g, ''))} />
+          </label>
+          <Button type="submit" disabled={save.pending}>Save</Button>
+          <Button type="button" variant="ghost" onClick={() => { setCap(null); save.clearErrors(); }}>Cancel</Button>
+        </form>
+      )}
+      <Errors errors={save.errors} />
+    </div>
   );
 }

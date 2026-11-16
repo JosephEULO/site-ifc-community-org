@@ -36,6 +36,9 @@ export interface NewsletterStatus {
   /** Visitors who signed up and haven't confirmed yet. */
   visitorsWaiting: number;
   dailyCap: number;
+  /** Visitors' confirm emails today, and their own daily limit (file 56). */
+  confirmsToday: number;
+  confirmCap: number;
   sentToday: number;
   waiting: number;
   issues: NewsletterIssue[];
@@ -50,7 +53,7 @@ export interface NewsletterSignupConfig { available: boolean; humanCheck: boolea
 export const SIGNUP_DONE = 'Check your inbox for a link to confirm. If it doesn’t come in a few minutes, look in your spam folder.';
 export const looksLikeEmail = (v: string) => v.trim().length >= 6 && v.trim().length <= 254 && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(v.trim());
 
-export interface ServiceSettings { uptimeStatusUrl: string | null; newsletterDailyCap: number; brevoKeysSaved: boolean; oneSignalKeysSaved: boolean }
+export interface ServiceSettings { uptimeStatusUrl: string | null; newsletterDailyCap: number; /** Confirm emails a day for visitors' sign-ups (file 56), apart from the newsletter's limit. */ newsletterConfirmCap: number; brevoKeysSaved: boolean; oneSignalKeysSaved: boolean }
 
 export interface PushConfig { available: boolean; appId: string | null; optIn: boolean }
 

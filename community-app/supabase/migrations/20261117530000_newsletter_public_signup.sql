@@ -20,15 +20,29 @@
 -- 6. Admin, Newsletter shows members and non-members separately, and the Super Admin can remove an address.
 -- 7. A member's first issue opens with a line saying why they get it and that they can turn it off (claim batch: intro).
 --
--- Running file 53 or 55 again after this file puts back their versions of the functions below; run this file again after.
+-- 8. Confirm emails have their own daily limit (50 by default, set in Admin, Newsletter), apart from the newsletter's
+--    own; together they never pass Brevo's free 300 a day.
+--
+-- Rerun order: running file 53 or 55 again puts back their versions of functions this file changes, so whenever 53 or
+-- 55 is run again, run this file again after them (53, 55, 56).
+
+-- File 55 must have run first (it records members' own choices, which this file relies on).
+do $$
+begin
+  if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'account_settings' and column_name = 'newsletter_chosen_at') then
+    raise exception 'Run file 55 (newsletter_on_by_default) first.';
+  end if;
+end $$;
 
 -- 1. The switch --------------------------------------------------------------------------------------------------------
+-- Sign-up is open only while the Newsletter is on with its Brevo keys saved (so the confirm email can go) and the
+-- "I'm human" check (Turnstile) is on, against sign-up spam.
 
 insert into public.community_modules (id, enabled) values ('newsletter_signup', true) on conflict (id) do nothing;
 
 create or replace function private.newsletter_signup_on() returns boolean
 language sql stable security definer set search_path = '' as $$
-  select private.service_module_on('newsletter')
+  select private.service_module_on('newsletter') and private.service_module_ready('newsletter') and private.service_module_on('turnstile')
     and coalesce((select m.enabled from public.community_modules m where m.id = 'newsletter_signup'), false)
 $$;
 
@@ -78,6 +92,57 @@ alter table public.newsletter_signup_attempts enable row level security;
 revoke all on public.newsletter_subscribers, public.newsletter_optouts, public.newsletter_signup_attempts from anon, authenticated;
 grant all on public.newsletter_subscribers, public.newsletter_optouts, public.newsletter_signup_attempts to service_role;
 
+-- 8. Confirm emails' own daily limit, and today's count of them.
+alter table public.service_settings add column if not exists newsletter_confirm_cap integer not null default 50;
+alter table public.newsletter_daily add column if not exists confirms integer not null default 0;
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'service_settings_confirm_cap_range') then
+    alter table public.service_settings add constraint service_settings_confirm_cap_range check (newsletter_confirm_cap between 1 and 300);
+  end if;
+end $$;
+
+-- Brevo's free plan: 300 emails a day, newsletters and confirm emails together.
+create or replace function private.newsletter_brevo_room() returns integer
+language sql stable security definer set search_path = '' as $$
+  select 300 - coalesce((select d.sent + d.confirms from public.newsletter_daily d where d.day = private.newsletter_today()), 0)
+$$;
+
+create or replace function private.service_settings_json() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('uptimeStatusUrl', s.uptime_status_url, 'newsletterDailyCap', s.newsletter_daily_cap,
+    'newsletterConfirmCap', s.newsletter_confirm_cap,
+    'brevoKeysSaved', private.service_module_ready('newsletter'),
+    'oneSignalKeysSaved', private.service_module_ready('push_notifications'))
+  from public.service_settings s
+$$;
+
+create or replace function public.save_service_settings(settings jsonb) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare url text; cap integer;
+begin
+  if not private.is_super_admin() or private.is_ai_account(auth.uid()) then raise exception 'Only the Super Admin changes these settings.'; end if;
+  if settings ? 'uptimeStatusUrl' then
+    url := nullif(btrim(coalesce(settings->>'uptimeStatusUrl', '')), '');
+    if url is not null and (char_length(url) > 300 or url !~ '^https://[A-Za-z0-9.-]+\.[A-Za-z]{2,}(/[A-Za-z0-9._~%/-]*)?$') then
+      raise exception 'Paste the status page''s full address, starting with https://.';
+    end if;
+    update public.service_settings set uptime_status_url = url, updated_at = now(), updated_by = auth.uid();
+  end if;
+  if settings ? 'newsletterDailyCap' then
+    begin cap := (settings->>'newsletterDailyCap')::integer; exception when others then cap := null; end;
+    if cap is null or cap < 1 or cap > 300 then raise exception 'The daily limit is a number from 1 to 300 (Brevo''s free plan sends 300 a day).'; end if;
+    update public.service_settings set newsletter_daily_cap = cap, updated_at = now(), updated_by = auth.uid();
+  end if;
+  if settings ? 'newsletterConfirmCap' then
+    begin cap := (settings->>'newsletterConfirmCap')::integer; exception when others then cap := null; end;
+    if cap is null or cap < 1 or cap > 300 then raise exception 'The confirm emails'' daily limit is a number from 1 to 300.'; end if;
+    update public.service_settings set newsletter_confirm_cap = cap, updated_at = now(), updated_by = auth.uid();
+  end if;
+  perform private.write_audit('operations', 'Changed the outside services'' settings');
+  return private.service_settings_json();
+end $$;
+
 -- A delivery and an unsubscribe link belong to a member or to a visitor.
 alter table public.newsletter_deliveries alter column profile_id drop not null;
 alter table public.newsletter_deliveries add column if not exists subscriber_id uuid references public.newsletter_subscribers (id) on delete cascade;
@@ -119,6 +184,8 @@ language sql stable security definer set search_path = '' as $$
     'subscribers', (select count(*) from private.newsletter_audience()) + (select count(*) from private.newsletter_visitor_audience()),
     'dailyCap', (select s.newsletter_daily_cap from public.service_settings s),
     'sentToday', coalesce((select d.sent from public.newsletter_daily d where d.day = private.newsletter_today()), 0),
+    'confirmsToday', coalesce((select d.confirms from public.newsletter_daily d where d.day = private.newsletter_today()), 0),
+    'confirmCap', (select s.newsletter_confirm_cap from public.service_settings s),
     'waiting', (select count(*) from public.newsletter_deliveries d where d.status in ('queued', 'sending') and not d.is_test),
     -- The text only for drafts (the ones that can still be edited), to keep this small.
     'issues', coalesce((select jsonb_agg(jsonb_build_object('id', i.id, 'subject', i.subject, 'body', case when i.status = 'draft' then i.body end, 'status', i.status,
@@ -146,8 +213,10 @@ create or replace function public.remove_newsletter_visitor(visitor uuid) return
 language plpgsql security definer set search_path = '' as $$
 begin
   perform private.require_newsletter_admin();
-  delete from public.newsletter_subscribers where id = visitor;
-  if found then perform private.write_audit('operations', 'Removed an address from the newsletter'); end if;
+  if exists (select 1 from public.newsletter_subscribers where id = visitor) then
+    perform private.newsletter_drop_visitor(visitor);
+    perform private.write_audit('operations', 'Removed an address from the newsletter');
+  end if;
   return private.newsletter_status_json();
 end $$;
 
@@ -195,8 +264,9 @@ begin
   perform pg_advisory_xact_lock(hashtext('ifc_newsletter_claim'));
   if not private.service_module_on('newsletter') then return jsonb_build_object('rows', out, 'reason', 'off'); end if;
   update public.newsletter_deliveries set status = 'queued', claimed_at = null where status = 'sending' and claimed_at < now() - interval '15 minutes';
-  room := (select s.newsletter_daily_cap from public.service_settings s)
-    - coalesce((select d.sent from public.newsletter_daily d where d.day = private.newsletter_today()), 0)
+  room := least((select s.newsletter_daily_cap from public.service_settings s)
+      - coalesce((select d.sent from public.newsletter_daily d where d.day = private.newsletter_today()), 0),
+      private.newsletter_brevo_room())
     - (select count(*) from public.newsletter_deliveries d where d.status = 'sending');
   room := least(greatest(room, 0), greatest(coalesce(max_rows, 50), 0), 200);
   if room = 0 then return jsonb_build_object('rows', out, 'reason', 'daily_cap'); end if;
@@ -214,7 +284,9 @@ begin
     -- Someone who has left, gone to the trash or said no since the send is skipped.
     if not r.is_test and (
          (r.profile_id is not null and not exists (select 1 from private.newsletter_audience() a where a = r.profile_id))
-      or (r.subscriber_id is not null and not exists (select 1 from private.newsletter_visitor_audience() v where v = r.subscriber_id))) then
+      or (r.subscriber_id is not null and (
+            not exists (select 1 from public.newsletter_subscribers s where s.id = r.subscriber_id and s.confirmed_at is not null)
+            or private.newsletter_member_with_email(r.visitor_email) is not null))) then
       update public.newsletter_deliveries set status = 'skipped' where id = r.id;
       continue;
     end if;
@@ -236,6 +308,19 @@ begin
   return jsonb_build_object('rows', out, 'reason', case when jsonb_array_length(out) = 0 then 'empty' else null end);
 end $$;
 
+-- Takes a visitor off the list. A copy that is being sent right now keeps its row until it's marked (so it is counted);
+-- the visitor is only unconfirmed then, which takes them out of every send, and the 7-day clean-up removes them.
+create or replace function private.newsletter_drop_visitor(visitor uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if exists (select 1 from public.newsletter_deliveries d where d.subscriber_id = visitor and d.status = 'sending') then
+    update public.newsletter_subscribers set confirmed_at = null, confirm_token_hash = null, consented_at = least(consented_at, now() - interval '8 days') where id = visitor;
+    update public.newsletter_deliveries set status = 'skipped' where subscriber_id = visitor and status = 'queued';
+  else
+    delete from public.newsletter_subscribers where id = visitor;
+  end if;
+end $$;
+
 -- 4. One-click unsubscribe: anyone holding the link may only turn that person's newsletter off. A member's switch goes
 -- off; a visitor is removed and only a hash of their email stays.
 create or replace function public.unsubscribe_newsletter(token text) returns boolean
@@ -250,7 +335,7 @@ begin
     update public.newsletter_deliveries set status = 'skipped' where profile_id = u.profile_id and status = 'queued' and not is_test;
   else
     insert into public.newsletter_optouts (email_hash) values (u.email_hash) on conflict do nothing;
-    delete from public.newsletter_subscribers s where private.newsletter_email_hash(s.email) = u.email_hash;
+    perform private.newsletter_drop_visitor(s.id) from public.newsletter_subscribers s where private.newsletter_email_hash(s.email) = u.email_hash;
   end if;
   return true;
 end $$;
@@ -283,8 +368,10 @@ begin
   if ih is not null and (select count(*) from public.newsletter_signup_attempts a where a.ip_hash = ih and a.created_at > now() - interval '1 hour') >= 5 then
     return jsonb_build_object('result', 'slow_down');
   end if;
-  -- Brevo's free plan sends 300 a day, newsletters and confirm emails together.
-  if coalesce((select d.sent from public.newsletter_daily d where d.day = private.newsletter_today()), 0) >= 300 then
+  -- Confirm emails' own daily limit (Admin), and Brevo's 300 a day with the newsletter.
+  if coalesce((select d.confirms from public.newsletter_daily d where d.day = private.newsletter_today()), 0)
+       >= coalesce((select s.newsletter_confirm_cap from public.service_settings s), 50)
+     or private.newsletter_brevo_room() <= 0 then
     return jsonb_build_object('result', 'busy');
   end if;
   insert into public.newsletter_signup_attempts (ip_hash, email_hash) values (ih, eh);
@@ -305,10 +392,10 @@ begin
   return jsonb_build_object('result', 'send', 'email', e, 'token', tok);
 end $$;
 
--- The function calls this after Brevo took a confirm email, so it counts toward the day's emails.
+-- The function calls this after Brevo took a confirm email, so it counts toward the confirm emails' daily limit.
 create or replace function public.newsletter_count_sent() returns void
 language sql security definer set search_path = '' as $$
-  insert into public.newsletter_daily (day, sent) values (private.newsletter_today(), 1) on conflict (day) do update set sent = public.newsletter_daily.sent + 1
+  insert into public.newsletter_daily (day, confirms) values (private.newsletter_today(), 1) on conflict (day) do update set confirms = public.newsletter_daily.confirms + 1
 $$;
 
 -- The confirm page's button. A link more than 3 days old no longer works. Confirming as a member's email turns that
@@ -355,7 +442,7 @@ create trigger zz_newsletter_merge after insert or update of email, email_confir
 
 -- Grants ---------------------------------------------------------------------------------------------------------------------
 
-revoke execute on function private.newsletter_signup_on(), private.newsletter_member_with_email(text), private.newsletter_visitor_audience(),
+revoke execute on function private.newsletter_signup_on(), private.newsletter_member_with_email(text), private.newsletter_visitor_audience(), private.newsletter_drop_visitor(uuid), private.newsletter_brevo_room(),
   private.newsletter_merge_member(), private.newsletter_email_hash(text) from public, anon, authenticated;
 revoke execute on function public.newsletter_visitors(text), public.remove_newsletter_visitor(uuid), public.send_newsletter(uuid),
   public.newsletter_claim_batch(integer), public.unsubscribe_newsletter(text), public.newsletter_signup_config(),

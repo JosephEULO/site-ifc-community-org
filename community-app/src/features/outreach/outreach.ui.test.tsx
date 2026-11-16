@@ -37,6 +37,8 @@ beforeEach(() => {
   adminStore.setModule('newsletter', false);
   adminStore.setModule('push_notifications', false);
   adminStore.setModule('newsletter_signup', true);
+  // Visitors' sign-up also needs the "I'm human" check on.
+  adminStore.setModule('turnstile', true);
 });
 
 describe('newsletter and push modules', () => {
@@ -161,6 +163,15 @@ describe('newsletter and push modules', () => {
     renderAt('/spaces', 'visitor');
     await new Promise((r) => setTimeout(r, 50));
     expect(screen.queryByRole('button', { name: 'Sign up' })).not.toBeInTheDocument();
+    // No empty footer or "Newsletter" landmark while sign-up is closed.
+    expect(screen.queryByRole('contentinfo', { name: 'Newsletter' })).not.toBeInTheDocument();
+    cleanup();
+    adminStore.setModule('newsletter_signup', true);
+    adminStore.setModule('turnstile', false);
+    renderAt('/spaces', 'visitor');
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByRole('contentinfo', { name: 'Newsletter' })).not.toBeInTheDocument();
+    adminStore.setModule('turnstile', true);
     cleanup();
     adminStore.setModule('newsletter_signup', true);
     renderAt('/spaces', 'member');

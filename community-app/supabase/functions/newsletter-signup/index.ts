@@ -29,7 +29,8 @@ Deno.serve(async (req: Request) => {
   const c = (config ?? {}) as { available?: boolean; humanCheck?: boolean };
   if (!c.available) return json({ error: SIGNUP_CLOSED }, 404, cors);
 
-  const ip = req.headers.get('CF-Connecting-IP') ?? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null;
+  // Cloudflare sets this and a visitor can't; any other header could be made up, so none is used.
+  const ip = req.headers.get('CF-Connecting-IP')?.trim() || null;
   if (c.humanCheck) {
     const secret = readTurnstileSecret(await keyReader(server, KEY_NAMES.turnstile, (name) => Deno.env.get(name)));
     if (!secret) return json({ error: TURNSTILE_NOT_CONNECTED }, 503, cors);

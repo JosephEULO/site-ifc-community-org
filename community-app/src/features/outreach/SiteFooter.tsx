@@ -1,4 +1,6 @@
+import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'react-router';
+import { newsletterSignupConfig } from '@/core/outreach';
 import { useViewer } from '@/core/auth/useViewer';
 import { NewsletterSignupBox } from './NewsletterSignupBox';
 
@@ -10,7 +12,10 @@ import { NewsletterSignupBox } from './NewsletterSignupBox';
 export function SiteFooter() {
   const { viewer } = useViewer();
   const { pathname } = useLocation();
-  if (viewer.member || pathname.startsWith('/newsletter')) return null;
+  const hidden = Boolean(viewer.member) || pathname.startsWith('/newsletter');
+  const { data: config } = useQuery({ queryKey: ['newsletter-signup-config'], queryFn: newsletterSignupConfig, staleTime: 60_000, enabled: !hidden });
+  // No empty footer (and no "Newsletter" landmark) while sign-up is closed.
+  if (hidden || !config?.available) return null;
   return (
     <footer aria-label="Newsletter" className="mt-16 border-t border-line pt-8">
       <div className="max-w-xl">
