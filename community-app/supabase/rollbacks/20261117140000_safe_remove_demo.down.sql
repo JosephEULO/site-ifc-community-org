@@ -1,4 +1,4 @@
--- Undo 20261117021000_safe_remove_demo: "Remove demo content" deletes demo items without moving real members' posts,
+-- Undo 20261117140000_safe_remove_demo: "Remove demo content" deletes demo items without moving real members' posts,
 -- resources and casting calls out first (the earlier behaviour; demo challenges still go when that module is installed).
 create or replace function public.remove_demo_content() returns jsonb
 language plpgsql security definer set search_path = '' as $$

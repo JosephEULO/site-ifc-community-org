@@ -3,8 +3,10 @@
 --   - real members' posts in demo Spaces move to the members-only feed (with their comments and reactions),
 --   - real members' resources in demo Spaces stay in the library, no longer tied to a Space,
 --   - real members' casting calls under a demo project stay, no longer tied to the project.
+--   - moderation reports and real members' notices tied to a demo Space stay, no longer tied to the Space.
 -- What still goes is only activity that means nothing without the demo item: RSVPs to demo events, applications to
--- demo casting calls, join requests to demo projects, saves and follows of demo items, and chats with demo people.
+-- demo casting calls, join requests to demo projects, saves and follows of demo items, live rooms and meetings held in
+-- demo Spaces, and chats with demo people (the member's own messages in those chats included).
 -- The result counts what was kept and what went, and the audit log records both.
 -- Built on file 32's version: it also removes demo challenges when the Challenges module is installed.
 create or replace function public.remove_demo_content() returns jsonb
@@ -23,7 +25,9 @@ begin
   n_people := cardinality(people);
 
   -- Keep real members' work.
-  update public.posts set space_id = null, category_id = null, visibility = 'members'
+  -- A discussion needs a Space (check_discussion), so a moved discussion becomes an ordinary post.
+  update public.posts set space_id = null, category_id = null, visibility = 'members',
+      kind = case when kind = 'discussion' then 'post' else kind end
     where space_id = any (demo_spaces) and not (author_id = any (people));
   get diagnostics kept_posts = row_count;
   update public.resources set space_id = null where space_id = any (demo_spaces) and not coalesce(created_by = any (people), false);
@@ -31,6 +35,10 @@ begin
   update public.casting_calls set project_id = null
     where project_id = any (demo_projects) and not (id = any (demo_calls));
   get diagnostics kept_calls = row_count;
+
+  -- Moderation reports and real members' notices keep their history, no longer tied to the Space.
+  update public.reports set space_id = null where space_id = any (demo_spaces);
+  update public.notifications set space_id = null where space_id = any (demo_spaces) and not (profile_id = any (people));
 
   -- Count the real activity that goes with the demo items, for the result and the audit log.
   select count(*) into gone_chats from public.conversations c

@@ -91,10 +91,10 @@ function RemoveDemo() {
   if (!isSuperAdmin(viewer)) return null;
   return (
     <div className="basis-full border border-line bg-surface-2 p-3 text-sm">
-      <p className="text-muted">Done with the demo? Removing it deletes every demo person, project, Space, event and casting call. Members’ own posts and resources in demo Spaces, and their casting calls on demo projects, are kept and moved out first. Their chats with demo people, RSVPs to demo events, applications to demo casting calls and saved demo items are deleted with the demo.</p>
+      <p className="text-muted">Done with the demo? Removing it deletes every demo person, project, Space, event and casting call. Members’ own posts and resources in demo Spaces, and their casting calls on demo projects, are kept and moved out first. Their chats with demo people (their own messages in those chats included), RSVPs to demo events, applications to demo casting calls, saved demo items, and live rooms and meetings held in demo Spaces are deleted with the demo.</p>
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <Button type="button" variant="danger" disabled={remove.pending}
-          onClick={() => { if (window.confirm('Remove all demo content for good? Members’ chats with demo people, RSVPs and applications to demo items go too. This can’t be undone.')) remove.run(undefined); }}>Remove demo content</Button>
+          onClick={() => { if (window.confirm('Remove all demo content for good? Members’ chats with demo people (their own messages too), and their RSVPs and applications to demo items, are deleted with it. This can’t be undone.')) remove.run(undefined); }}>Remove demo content</Button>
         {done && <p role="status" className="text-xs text-muted">{done}</p>}
         {remove.errors[0] && <p role="alert" className="text-xs text-danger">{remove.errors[0]}</p>}
       </div>
