@@ -4,7 +4,7 @@ import { RichText } from '@/features/richtext';
 import { saveProfileLayout } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { getCategory, rankedRoleLabels } from '@/core/taxonomy';
-import { DEFAULT_PROFILE_LAYOUT, moveAcross, moveWithin, normalizeLayout, sameLayout, type ProfileColumn, type ProfileLayout, type ProfileSectionId } from '@/core/profile/layout';
+import { DEFAULT_PROFILE_LAYOUT, moveAcross, moveWithin, normalizeLayout, sameLayout, sectionLabel, type ProfileColumn, type ProfileLayout, type ProfileSectionId } from '@/core/profile/layout';
 import type { Member } from '@/core/types';
 import type { FeedItem } from '@/core/api/mockApi';
 import { Button, Card, EmptyState, Reveal } from '@/design-system';
@@ -140,7 +140,7 @@ export function ProfileSections({ member, isOwner, posts, canArrange, onSaved, s
       )}
       <Errors errors={errors} />
       {arranging ? (
-        <ProfileSectionDnd layout={layout} onChange={setDraft}>
+        <ProfileSectionDnd layout={layout} onChange={setDraft} labelOf={(id) => sectionLabel(id as ProfileSectionId)}>
           <div className="grid gap-8 lg:grid-cols-[320px_minmax(0,1fr)]">
             {column('side')}
             {column('main')}
@@ -166,7 +166,7 @@ function ArrangeColumn({ col, layout, body, setDraft }: {
   return (
     <SortableColumn id={col} ids={ids}>
       {ids.map((id, i) => (
-        <SortableSection key={id} id={id} place={`${i + 1} of ${ids.length}`}
+        <SortableSection key={id} id={id} name={sectionLabel(id)} place={`${i + 1} of ${ids.length}`}
           onUp={i > 0 ? () => setDraft(moveWithin(layout, id, -1)) : undefined}
           onDown={i < ids.length - 1 ? () => setDraft(moveWithin(layout, id, 1)) : undefined}
           across={{ label: col === 'side' ? 'To main column' : 'To side column', go: () => setDraft(moveAcross(layout, id)) }}>

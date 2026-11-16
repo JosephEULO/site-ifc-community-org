@@ -21,6 +21,7 @@ import { projectStore } from './projectStore';
 import { categories, departments, getRole, isConfiguredRole, portfolioSections, rankedRoles, roleSearchTerms, roleSelectionSchema, roleSelectionSchemaFor, roles as liveRoles, type ProfessionalRole } from '../taxonomy';
 import { basicsSchema, validateProfileWrite, videoValues, type ProfileWrite, type WriteResult } from '../profile/schema';
 import { layoutProblems, normalizeLayout, sameLayout, type ProfileLayout } from '@/core/profile/layout';
+import { cardOrderProblems, DEFAULT_CARD_ORDER, isDefaultCardOrder, normalizeCardOrder, sameCardOrder, type CardOrder } from '@/core/profile/cardOrder';
 import { cleanLinks, imdbNameId, type FoundCredit } from '../profile/links';
 import { handleFormatError, handleFromName, nextFreeHandle, nextHandleChange } from '../profile/handles';
 import { assignTier, isTierId, tierFor, tierRank, TIERS, type Tier } from '../membership/tiers';
@@ -386,6 +387,24 @@ export function saveProfileLayout(claimed: Viewer, memberId: string, layout: Pro
     if (!sameLayout(before, next)) adminStore.log({ actorId: viewer.member.id, area: 'member', summary: `Edited ${existing.displayName}'s profile`, detail: 'Changed the section layout', before: { layout: before }, after: { layout: next } });
   }
   return delay({ ok: true, value: updated });
+}
+
+/** The Studio Overview's card order (Joey, Nov 16): the member, moderators and the Super Admin; staff changes are logged. Null resets it. */
+export function saveProfileCardOrder(claimed: Viewer, memberId: string, order: CardOrder | null): Promise<WriteResult<void>> {
+  const viewer = trusted(claimed);
+  const existing = store.byId(memberId);
+  if (!existing) return delay({ ok: false, errors: ['Profile not found.'] });
+  if (!canEditMemberProfile(viewer, existing)) return delay({ ok: false, errors: ['You can only arrange your own profile.'] });
+  const errors = order ? cardOrderProblems(order) : [];
+  if (errors.length) return delay({ ok: false, errors });
+  const next = order ? normalizeCardOrder(order) : undefined;
+  const before = normalizeCardOrder(existing.cardOrder);
+  const { cardOrder: _old, ...rest } = existing;
+  store.upsert(next && !isDefaultCardOrder(next) ? { ...rest, cardOrder: next } : rest);
+  if (viewer.member && viewer.member.id !== existing.id && !sameCardOrder(before, next ?? DEFAULT_CARD_ORDER)) {
+    adminStore.log({ actorId: viewer.member.id, area: 'member', summary: `Edited ${existing.displayName}'s profile`, detail: 'Changed the card order', before: { cardOrder: before }, after: { cardOrder: next ?? DEFAULT_CARD_ORDER } });
+  }
+  return delay({ ok: true, value: undefined });
 }
 
 /** A member's skills (Joey, 2026-11-15): the member, moderators and the Super Admin; staff changes are logged. */
