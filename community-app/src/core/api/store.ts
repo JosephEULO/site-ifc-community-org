@@ -14,12 +14,22 @@ const demo = (): Member[] => (adminStore.isModuleOn('demo_content') ? DEMO_MEMBE
 
 const KEY = 'ifc-demo-members-v1';
 
+/**
+ * A copy saved in this browser before a sample member had a headshot keeps showing their initials. Take the seed's
+ * headshot then (Joey, 2026-11-16: "none of the avatars i gave you are showing on the preview"). A picture the member
+ * uploaded themselves is kept.
+ */
+function withSeedPhoto(m: Member): Member {
+  const seed = seedMembers.find((x) => x.id === m.id);
+  return seed?.avatar.src && !m.avatar?.src ? { ...m, avatar: seed.avatar } : m;
+}
+
 function load(): Member[] {
   try {
     const raw = window.localStorage.getItem(KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Member[];
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed.map(withSeedPhoto);
     }
   } catch { /* storage unavailable or corrupt: fall back to seed */ }
   return structuredClone(seedMembers);
