@@ -2,6 +2,8 @@
 
 Spanish (Latin American), French (France) and Portuguese (Brazilian) were translated by Claude on Nov 16 2026. These are the strings each area was least sure of, with the reason. Everything else should still get a read-through before launch. Tier names (Filmmaker, Talent, Studio, Emerging Storyteller) are kept in English in every language as plan names.
 
+Automatic translation of members' writing: @mentions, #hashtags, links, code, display names (the author's and the reader's) and runs of capitalised words such as "Maya Okafor" are kept as written. A name typed without @ that isn't a display name and isn't capitalised (or is one capitalised word, such as a first name of someone else) can still be changed by the translation model. The original is always one tap away (See original).
+
 ## admin
 
 # Admin wording: strings to check (namespace "admin")
