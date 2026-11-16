@@ -204,7 +204,6 @@ export function ProfileOverview({ member, isOwner, editTo, projects, onTab }: {
           {member.bio.trim()
             ? <RichText text={member.bio} size="sm" className="text-[15px] text-text/90" />
             : <p className="text-sm text-text/85">{isOwner ? <>Say a little about yourself and your work. <Link to="/me/edit" className="text-tungsten hover:underline">Add a bio</Link></> : 'No bio yet.'}</p>}
-          {member.fictional && <p className="text-xs text-text/85">Fictional demo profile.</p>}
         </StudioCard>
         <FeaturedWork member={member} isOwner={isOwner} onAll={() => onTab('work')} />
         <RecentProjects projects={projects} onAll={() => onTab('projects')} />

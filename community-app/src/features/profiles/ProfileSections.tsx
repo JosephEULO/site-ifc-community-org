@@ -76,7 +76,6 @@ export function ProfileSections({ member, isOwner, posts, canArrange, onSaved }:
           <Card as="section" className="p-5">
             <h2 className="font-display text-3xl">About</h2>
             <RichText text={member.bio} size="sm" className="mt-2 text-text/90" />
-            {member.fictional && <p className="mt-3 text-xs text-muted">Fictional demo profile.</p>}
           </Card>
         );
       case 'links':

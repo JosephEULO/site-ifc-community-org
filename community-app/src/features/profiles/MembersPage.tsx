@@ -177,7 +177,6 @@ export function MembersPage() {
         ))}
       </ul>
       {!isLoading && results.length === 0 && <EmptyState title="No members match yet">Try a different role, name or city.</EmptyState>}
-      <p className="mt-8 text-xs text-muted">All members except Joseph are fictional demo profiles.</p>
     </div>
   );
 }
