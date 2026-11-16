@@ -290,7 +290,7 @@ function canMessageAs(actor: string | null, target: string): boolean {
 
 export function messageAccess(claimed: Viewer): { canUse: boolean } {
   const v = trusted(claimed);
-  return { canUse: Boolean(v.member) && access(v, 'messages') === 'full' };
+  return { canUse: Boolean(v.member) && adminStore.isModuleOn('messages') && access(v, 'messages') === 'full' };
 }
 
 export function canMessage(claimed: Viewer, memberId: string): Promise<boolean> {

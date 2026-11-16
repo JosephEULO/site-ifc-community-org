@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { create } from 'zustand';
 import { messageAccess, unreadMessageCount } from '@/core/collab';
 import { getHelpPage, listMySupportChats, startSupportChat } from '@/core/operations';
+import { isModuleOn } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { Button, Icon } from '@/design-system';
@@ -61,8 +62,10 @@ export function ChatDock() {
   useEffect(() => { useChatDock.setState({ open: false, tab: 'lounge', chatId: null, conversationId: null }); }, [memberId]);
   const dms = messageAccess(viewer).canUse;
   const { data: unread = 0 } = useQuery({ queryKey: ['unread-messages', memberId, version], queryFn: () => unreadMessageCount(viewer), enabled: dms, refetchInterval: 30_000 });
-  const tabs = TABS.filter((t) => t.id !== 'messages' || dms);
-  const current = tabs.some((t) => t.id === tab) ? tab : 'lounge';
+  // The Lounge chat switch hides the Lounge tab (code check H6); Support is always there.
+  const loungeOn = isModuleOn('lounge_chat');
+  const tabs = TABS.filter((t) => (t.id !== 'messages' || dms) && (t.id !== 'lounge' || loungeOn));
+  const current = tabs.some((t) => t.id === tab) ? tab : tabs[0]?.id ?? 'support';
   const inside = current === 'support' ? chatId : current === 'messages' ? conversationId : null;
 
   // Opening moves focus into the window; closing gives it back to the button.

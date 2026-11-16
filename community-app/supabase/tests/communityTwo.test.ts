@@ -52,6 +52,20 @@ describe('direct messages', () => {
     expect(await send(db, sam, maya, 'Want to shoot Saturday?')).toBe(conv);
   }));
 
+  it('stop while Messages is switched off, and Lounge chat stops while its switch is off (code check H5/H6)', () => withDb(async (db) => {
+    const maya = await person(db, 'Maya Okafor');
+    const sam = await person(db, 'Sam Rivera');
+    await share(db, maya, sam);
+    await db.asOwner();
+    await db.query("update public.community_modules set enabled = false where id in ('messages', 'lounge_chat')");
+    await db.as(sam.id);
+    expect(await db.fails('select public.send_direct_message($1, $2)', [maya.id, 'Hi Maya'])).toMatch(/Messages are switched off/);
+    expect(await db.fails("select public.post_lounge_message('Hello all')")).toMatch(/Lounge chat is switched off/);
+    await db.asOwner();
+    await db.query("update public.community_modules set enabled = true where id in ('messages', 'lounge_chat')");
+    expect(await send(db, sam, maya, 'Hi Maya')).toBeTruthy();
+  }));
+
   it('only the two people read a conversation', () => withDb(async (db) => {
     const maya = await person(db, 'Maya Okafor');
     const sam = await person(db, 'Sam Rivera');
