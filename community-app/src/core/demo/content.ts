@@ -11,7 +11,7 @@ import type { CommunityEvent, Member, MockStill, ProjectPreview, RoleSelection, 
 import seed from './seed.json';
 
 const pics = import.meta.glob('../../assets/demo/*.webp', { eager: true, import: 'default' }) as Record<string, string>;
-const pic = (name: string): string => pics[`../../assets/demo/${name}.webp`] ?? '';
+const pic = (name: string): string | undefined => pics[`../../assets/demo/${name}.webp`];
 const still = (name: string, alt: string): MockStill => ({ from: '#2a2118', to: '#0b0b0d', alt, src: pic(name) });
 const roles = (...ids: string[]): RoleSelection[] => ids.map((roleId, i) => ({ roleId, rank: (i + 1) as 1 | 2 | 3 }));
 

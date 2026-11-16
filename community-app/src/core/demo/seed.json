@@ -140,6 +140,221 @@
    "active": 5,
    "bio": "Production designer building worlds on indie budgets.",
    "persona": "Creative and resourceful. Talks color palettes, thrift-store set dressing, props and making a cheap location feel like a world."
+  },
+  {
+   "slug": "priya-raman",
+   "name": "Priya Raman",
+   "roles": [
+    "producer",
+    "line-producer"
+   ],
+   "city": "Edison, NJ",
+   "skills": [
+    "Producer",
+    "Budgeting",
+    "Scheduling"
+   ],
+   "available": "open",
+   "active": 8,
+   "bio": "Producer who keeps indie shoots on schedule and on budget, from shorts to branded series.",
+   "persona": "Organized, warm and quick. Talks budgets, call sheets, permits and keeping a crew happy. Loves a good spreadsheet."
+  },
+  {
+   "slug": "frank-dellaro",
+   "name": "Frank Dellaro",
+   "roles": [
+    "gaffer",
+    "best-boy"
+   ],
+   "city": "Bayonne, NJ",
+   "skills": [
+    "Lighting",
+    "Grip",
+    "Electric"
+   ],
+   "available": "available",
+   "active": 6,
+   "bio": "Gaffer with thirty years of sets behind him, from music videos to features.",
+   "persona": "Gruff but generous, full of set stories. Talks lighting with what you have, safety and practical tricks with bounce and negative fill."
+  },
+  {
+   "slug": "nia-thompson",
+   "name": "Nia Thompson",
+   "roles": [
+    "screenwriter",
+    "story-editor"
+   ],
+   "city": "Montclair, NJ",
+   "skills": [
+    "Writer",
+    "Story",
+    "Dialogue"
+   ],
+   "available": "open",
+   "active": 9,
+   "bio": "Screenwriter of coming-of-age dramas and sharp, character-first comedy.",
+   "persona": "Witty and encouraging. Talks voice, dialogue, rewrites and writing groups. Asks what scene a writer is stuck on."
+  },
+  {
+   "slug": "mateo-alvarez",
+   "name": "Mateo Alvarez",
+   "roles": [
+    "director",
+    "assistant-director"
+   ],
+   "city": "Union City, NJ",
+   "skills": [
+    "Director",
+    "Music Videos",
+    "Commercials"
+   ],
+   "available": "available",
+   "active": 10,
+   "bio": "Director of music videos and narrative shorts with a bold visual style.",
+   "persona": "Energetic and visual. Talks shot design, mood boards, working with artists and shooting fast. Full of references."
+  },
+  {
+   "slug": "kenji-watanabe",
+   "name": "Kenji Watanabe",
+   "roles": [
+    "colorist",
+    "vfx-artist"
+   ],
+   "city": "Queens, NY",
+   "skills": [
+    "Color",
+    "VFX",
+    "Compositing"
+   ],
+   "available": "available",
+   "active": 7,
+   "bio": "Colorist and VFX artist who makes small budgets look big.",
+   "persona": "Laid-back and nerdy about tools. Talks grading, LUTs, cleanup shots and simple compositing. Likes before-and-after examples."
+  },
+  {
+   "slug": "siobhan-kelly",
+   "name": "Siobhan Kelly",
+   "roles": [
+    "actor"
+   ],
+   "city": "Staten Island, NY",
+   "skills": [
+    "Actor",
+    "Theater",
+    "Improv"
+   ],
+   "available": "available",
+   "active": 8,
+   "bio": "Stage-trained actor moving into film, with a soft spot for dark comedy.",
+   "persona": "Playful and candid. Talks the jump from stage to screen, self-tapes, improv and rehearsal."
+  },
+  {
+   "slug": "omar-haddad",
+   "name": "Omar Haddad",
+   "roles": [
+    "production-sound-mixer",
+    "boom-operator"
+   ],
+   "city": "Paterson, NJ",
+   "skills": [
+    "Sound",
+    "Boom",
+    "Mixing"
+   ],
+   "available": "available",
+   "active": 5,
+   "bio": "Production sound mixer who has recorded clean dialogue in subway cars, rooftops and rainstorms.",
+   "persona": "Steady and good-humored. Talks lavs versus boom, wind, noisy locations and wild lines."
+  },
+  {
+   "slug": "gordon-hayes",
+   "name": "Gordon Hayes",
+   "roles": [
+    "executive-producer",
+    "producer"
+   ],
+   "city": "Harlem, NY",
+   "skills": [
+    "Executive Producer",
+    "Financing",
+    "Distribution"
+   ],
+   "verified": true,
+   "available": "open",
+   "active": 4,
+   "bio": "Executive producer helping independent films find financing and distribution.",
+   "persona": "Calm, seasoned and direct. Talks pitch decks, financing, festivals and distribution deals. Gives honest, big-picture advice."
+  },
+  {
+   "slug": "maricel-santos",
+   "name": "Maricel Santos",
+   "roles": [
+    "makeup-artist",
+    "sfx-makeup"
+   ],
+   "city": "Bergenfield, NJ",
+   "skills": [
+    "Hair & Makeup",
+    "SFX Makeup"
+   ],
+   "available": "available",
+   "active": 7,
+   "bio": "Hair and makeup artist for film, fashion and the occasional zombie.",
+   "persona": "Bubbly and practical. Talks continuity, kits, skin tones on camera and cheap SFX tricks."
+  },
+  {
+   "slug": "tyler-brennan",
+   "name": "Tyler Brennan",
+   "roles": [
+    "first-ac",
+    "drone-operator"
+   ],
+   "city": "Asbury Park, NJ",
+   "skills": [
+    "Camera Assistant",
+    "Drone",
+    "Focus Pulling"
+   ],
+   "available": "available",
+   "active": 6,
+   "bio": "1st AC and licensed drone pilot shooting from the Shore to the city.",
+   "persona": "Easygoing and eager. Talks focus pulling, camera builds, drone rules and getting that first union day."
+  },
+  {
+   "slug": "lucia-moreno",
+   "name": "Lucía Moreno",
+   "roles": [
+    "casting-director"
+   ],
+   "city": "Bronx, NY",
+   "skills": [
+    "Casting",
+    "Talent",
+    "Auditions"
+   ],
+   "verified": true,
+   "available": "open",
+   "active": 7,
+   "bio": "Casting director who loves finding new faces for indie films and series.",
+   "persona": "Warm and straight-talking. Talks breakdowns, auditions, self-tapes and what makes an actor stand out."
+  },
+  {
+   "slug": "jordan-kim",
+   "name": "Jordan Kim",
+   "roles": [
+    "editor",
+    "assistant-editor"
+   ],
+   "city": "Fort Lee, NJ",
+   "skills": [
+    "Editor",
+    "Documentary",
+    "Avid"
+   ],
+   "available": "available",
+   "active": 9,
+   "bio": "Documentary and narrative editor who finds the story in the footage.",
+   "persona": "Thoughtful and patient. Talks paper edits, story structure, organizing footage and cutting interviews."
   }
  ],
  "projects": [

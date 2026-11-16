@@ -28,6 +28,8 @@ def arr(items) -> str:
     return 'array[' + ', '.join(q(i) for i in items) + ']::text[]' if items else "'{}'::text[]"
 
 def pic(name: str) -> str:
+    if not (ROOT / 'public/demo' / f'{name}.webp').exists():
+        return 'null'
     return q(json.dumps({'url': f'/demo/{name}.webp'})) + '::jsonb'
 
 KIND = {'Rough Cuts': 'rough_cuts', 'Meetup': 'meetup', 'Workshop': 'workshop', 'Screening': 'screening'}
@@ -36,7 +38,10 @@ ROLE_WORDS = {
     'gaffer': 'gaffer', 'editor': 'editor', 'colorist': 'colorist', 'development': 'development producer',
     'production-sound-mixer': 'production sound mixer', 're-recording-mixer': 're-recording mixer', 'actor': 'actor',
     'voice-actor': 'voice actor', 'screenwriter': 'screenwriter', 'writer': 'writer', 'production-designer': 'production designer',
-    'art-director': 'art director',
+    'art-director': 'art director', 'line-producer': 'line producer', 'best-boy': 'best boy', 'story-editor': 'story editor',
+    'assistant-director': 'assistant director', 'vfx-artist': 'VFX artist', 'boom-operator': 'boom operator',
+    'executive-producer': 'executive producer', 'makeup-artist': 'hair and makeup artist', 'sfx-makeup': 'SFX makeup artist',
+    'first-ac': '1st AC', 'drone-operator': 'drone operator', 'casting-director': 'casting director', 'assistant-editor': 'assistant editor',
 }
 # Which demo Spaces each demo person belongs to.
 JOINS = {
@@ -48,6 +53,18 @@ JOINS = {
     'jasmine-allen': ['actors-network', 'indie-filmmakers', 'film-challenges'],
     'ethan-brooks': ['writers-room', 'indie-filmmakers'],
     'marisol-vega': ['production-design', 'indie-filmmakers', 'vfx-motion'],
+    'priya-raman': ['producers-exchange', 'indie-filmmakers'],
+    'frank-dellaro': ['cinematography', 'indie-filmmakers'],
+    'nia-thompson': ['writers-room', 'film-challenges'],
+    'mateo-alvarez': ['directors-circle', 'indie-filmmakers', 'film-challenges'],
+    'kenji-watanabe': ['post-production', 'vfx-motion'],
+    'siobhan-kelly': ['actors-network', 'film-challenges'],
+    'omar-haddad': ['sound-music', 'indie-filmmakers'],
+    'gordon-hayes': ['producers-exchange'],
+    'maricel-santos': ['production-design', 'actors-network'],
+    'tyler-brennan': ['cinematography', 'film-challenges'],
+    'lucia-moreno': ['actors-network', 'indie-filmmakers'],
+    'jordan-kim': ['film-editing', 'post-production'],
 }
 
 def instructions(p: dict) -> str:

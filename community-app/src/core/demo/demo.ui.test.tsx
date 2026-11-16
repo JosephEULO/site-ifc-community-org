@@ -56,7 +56,7 @@ describe('Demo Content (Joey, 2026-11-16)', () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     renderAt('/admin?tab=modules');
     await user.click(await screen.findByRole('button', { name: 'Remove demo content' }, W));
-    expect(await screen.findByText(/Removed 8 people, 9 projects, 12 Spaces, 7 events and 2 casting calls/, {}, W)).toBeInTheDocument();
+    expect(await screen.findByText(/Removed 20 people, 9 projects, 12 Spaces, 7 events and 2 casting calls/, {}, W)).toBeInTheDocument();
     expect(demoOn()).toBe(false);
   });
 });
