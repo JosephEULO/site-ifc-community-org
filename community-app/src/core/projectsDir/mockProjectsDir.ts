@@ -11,8 +11,13 @@ import { tierRank } from '../membership/tiers';
 import { canModerate } from '../permissions';
 import type { WriteResult } from '../profile/schema';
 import type { ProjectPreview, Viewer } from '../types';
-import { projectsDirState, saveProjectsDirState, type StoredDetails } from './mockStore';
-import { FEATURED_PROJECT_LIMIT, NEEDS, projectProblems, stageKeyFrom, stageLabel, type NeedKey, type ProjectDirEntry, type ProjectFormat, type ProjectFormInput, type StageKey } from './types';
+import { communityStore } from '../api/communityStore';
+import { projectReviewStateOf, projectShownTo, projectsDirState, saveProjectsDirState, type StoredDetails } from './mockStore';
+import { reportProblems, reportReasonLabel } from '../moderation/reports';
+import {
+  FEATURED_PROJECT_LIMIT, NEEDS, PROJECT_DAILY_LIMIT, projectLimitMessage, projectProblems, stageKeyFrom, stageLabel,
+  type NeedKey, type ProjectAllowance, type ProjectDirEntry, type ProjectFormat, type ProjectFormInput, type ProjectReportItem, type ProjectReviewState, type StageKey,
+} from './types';
 
 const delay = <T,>(v: T): Promise<T> => new Promise((r) => setTimeout(() => r(v), 60));
 const fail = <T,>(msg: string): Promise<WriteResult<T>> => delay({ ok: false, errors: [msg] });
@@ -42,7 +47,8 @@ export function getProjectDirectory(claimed: Viewer): Promise<ProjectDirEntry[]>
   const me = trusted(claimed).member?.id ?? null;
   const st = projectsDirState();
   const featured = st.featured ?? (adminStore.isModuleOn('demo_content') ? DEMO_FEATURED_PROJECTS : []);
-  const projects = projectStore.all().filter((p) => p.kind === 'Project');
+  const v = trusted(claimed);
+  const projects = projectStore.all().filter((p) => p.kind === 'Project' && projectShownTo(p, me, canModerate(v)));
   return delay(projects.map((p, i) => {
     const d = detailsOf(p);
     const follows = st.follows[p.id] ?? [];
@@ -59,9 +65,32 @@ export function getProjectDirectory(claimed: Viewer): Promise<ProjectDirEntry[]>
   }));
 }
 
+function mayCreate(v: Viewer): boolean {
+  return Boolean(v.member && (canModerate(v) || tierRank(effectiveTier(v.member.id)) >= tierRank('filmmaker') || adminStore.isModuleOn('member_projects')));
+}
+
 export function canCreateProjects(claimed: Viewer): Promise<boolean> {
-  const v = trusted(claimed);
-  return delay(Boolean(v.member && (canModerate(v) || tierRank(effectiveTier(v.member.id)) >= tierRank('filmmaker'))));
+  return delay(mayCreate(trusted(claimed)));
+}
+
+const DAY = 86_400_000;
+/** The member's starts in the last day, newest first. */
+function recentStarts(memberId: string, now = Date.now()): string[] {
+  return (projectsDirState().started[memberId] ?? []).filter((t) => now - new Date(t).getTime() < DAY).sort().reverse();
+}
+
+function allowanceOf(v: Viewer): ProjectAllowance {
+  if (!mayCreate(v)) return { canCreate: false, limit: PROJECT_DAILY_LIMIT, left: 0, nextAt: null };
+  if (canModerate(v)) return { canCreate: true, limit: null, left: null, nextAt: null };
+  const recent = recentStarts(v.member!.id).slice(0, PROJECT_DAILY_LIMIT);
+  const full = recent.length >= PROJECT_DAILY_LIMIT;
+  return { canCreate: !full, limit: PROJECT_DAILY_LIMIT, left: Math.max(PROJECT_DAILY_LIMIT - recent.length, 0),
+    nextAt: full ? new Date(new Date(recent[recent.length - 1]!).getTime() + DAY).toISOString() : null };
+}
+
+/** May I create, how many are left today, and when the next one frees up (file 61's my_project_allowance). */
+export function getProjectAllowance(claimed: Viewer): Promise<ProjectAllowance> {
+  return delay(allowanceOf(trusted(claimed)));
 }
 
 const PROJECT_TONES: [string, string][] = [['#3a2a1a', '#0b0b0d'], ['#1b3b4a', '#05080a'], ['#4a2a3a', '#0d0710'], ['#2c4a2a', '#070d06']];
@@ -69,7 +98,9 @@ const PROJECT_TONES: [string, string][] = [['#3a2a1a', '#0b0b0d'], ['#1b3b4a', '
 export async function createProjectFull(claimed: Viewer, input: ProjectFormInput): Promise<WriteResult<string>> {
   const v = trusted(claimed);
   if (!v.member) return fail('Sign in to create a project.');
-  if (!(await canCreateProjects(v))) return fail('Creating projects comes with the Filmmaker membership and up.');
+  if (!mayCreate(v)) return fail('Creating projects comes with the Filmmaker membership and up.');
+  const allowance = allowanceOf(v);
+  if (!allowance.canCreate && allowance.limit !== null) return fail(projectLimitMessage(allowance.limit, allowance.nextAt));
   const problems = projectProblems(input);
   if (problems.length) return delay({ ok: false, errors: problems });
   const id = `pr-new-${Date.now().toString(36)}`;
@@ -77,6 +108,8 @@ export async function createProjectFull(claimed: Viewer, input: ProjectFormInput
   projectStore.upsert({ id, title: input.title.trim(), kind: 'Project', stage: stageLabel(input.stageKey), summary: input.summary.trim(),
     lookingFor: input.lookingFor.map((x) => x.trim()).filter(Boolean).slice(0, 8), still: { from, to, alt: input.title.trim() }, ownerId: v.member.id });
   saveDetails(id, input);
+  const st = projectsDirState();
+  saveProjectsDirState({ started: { ...st.started, [v.member.id]: [...(st.started[v.member.id] ?? []), new Date().toISOString()] } });
   adminStore.log({ actorId: v.member.id, area: 'project', summary: `Created the project ${input.title.trim()}` });
   return ok(id);
 }
@@ -127,4 +160,96 @@ export function saveFeaturedProjects(claimed: Viewer, projectIds: string[]): Pro
   saveProjectsDirState({ featured: picked });
   adminStore.log({ actorId: v.member!.id, area: 'project', summary: 'Changed featured projects', detail: `${picked.length} featured` });
   return ok(undefined);
+}
+
+// Project reports (file 61) -------------------------------------------------------------------------------------------
+
+const ownerName = (ownerId: string) => cardOf(ownerId)?.displayName ?? 'a member';
+function notifyLink(memberId: string, kind: 'report_outcome', link: string, detail: string) {
+  if (store.byId(memberId)?.deletedAt) return;
+  communityStore.addNotification({ memberId, kind, link, ...(detail === 'hidden' || detail === 'dismissed' ? { outcome: detail } : { detail }) });
+}
+
+/** Report a project you can see (not your own): it's hidden from everyone but its owner and moderators until a moderator looks. */
+export function reportProject(claimed: Viewer, projectId: string, reason: string, note = ''): Promise<WriteResult<true>> {
+  const v = trusted(claimed);
+  const me = v.member?.id;
+  if (!me) return fail('Join the Collective to report something.');
+  const p = projectStore.byId(projectId);
+  if (!p || p.kind !== 'Project' || !projectShownTo(p, me, canModerate(v))) return fail('That project isn’t here.');
+  if (p.ownerId === me) return fail('You can’t report your own project.');
+  const clean = note.trim();
+  const problems = reportProblems(reason, clean);
+  if (problems.length) return delay({ ok: false, errors: problems });
+  const st = projectsDirState();
+  if (st.reports.some((r) => r.projectId === p.id && r.reporterId === me && r.status === 'open')) return fail('You’ve already reported this project. A moderator will look at it.');
+  if (st.reports.filter((r) => r.reporterId === me && Date.now() - new Date(r.createdAt).getTime() < DAY).length >= 10) return fail('You’ve reported 10 projects today. If something else needs a look, tell a moderator.');
+  saveProjectsDirState({ reports: [...st.reports, { id: `prr-${Date.now().toString(36)}-${st.reports.length}`, projectId: p.id, reporterId: me, reason, note: clean, status: 'open', createdAt: new Date().toISOString() }] });
+  adminStore.log({ actorId: me, area: 'project', summary: `Reported ${ownerName(p.ownerId)}'s project ${p.title.slice(0, 60)}`, detail: `${reportReasonLabel(reason)}. Hidden until a moderator looks at it.` });
+  return ok(true);
+}
+
+/** Reported projects waiting for a moderator, oldest first; null for anyone else. */
+export function getProjectReportQueue(claimed: Viewer): Promise<ProjectReportItem[] | null> {
+  const v = trusted(claimed);
+  if (!v.member || !canModerate(v)) return delay(null);
+  const st = projectsDirState();
+  const items = new Map<string, ProjectReportItem>();
+  for (const r of [...st.reports].filter((x) => x.status === 'open').sort((a, b) => a.createdAt.localeCompare(b.createdAt))) {
+    const p = projectStore.byId(r.projectId);
+    const owner = p ? cardOf(p.ownerId) : null;
+    if (!p || !owner) continue;
+    const entry = { id: r.id, reason: r.reason, note: r.note, createdAt: r.createdAt };
+    const had = items.get(p.id);
+    if (had) { had.reports.push(entry); continue; }
+    items.set(p.id, { projectId: p.id, title: p.title, summary: p.summary, owner, hidden: Boolean(st.hidden[p.id]), createdAt: r.createdAt, firstReportedAt: r.createdAt, reports: [entry] });
+  }
+  return delay([...items.values()]);
+}
+
+/** A moderator's answer to every open report on a project: dismiss (it shows again) or hide (it stays hidden). */
+export function resolveProjectReport(claimed: Viewer, projectId: string, action: 'dismiss' | 'hide', note = ''): Promise<WriteResult<number>> {
+  const v = trusted(claimed);
+  if (!v.member || !canModerate(v)) return fail('Only moderators handle reports.');
+  const clean = note.trim();
+  if (clean.length > 500) return fail('Keep the note under 500 characters.');
+  const p = projectStore.byId(projectId);
+  if (!p) return fail('That project isn’t here.');
+  const st = projectsDirState();
+  const open = st.reports.filter((r) => r.projectId === p.id && r.status === 'open');
+  if (!open.length) return fail('These reports were already handled.');
+  const now = new Date().toISOString();
+  saveProjectsDirState({
+    reports: st.reports.map((r) => (r.projectId === p.id && r.status === 'open' ? { ...r, status: action === 'hide' ? 'actioned' : 'dismissed', resolvedAt: now, resolvedBy: v.member!.id } : r)),
+    hidden: action === 'hide' ? { ...st.hidden, [p.id]: st.hidden[p.id] ?? now } : st.hidden,
+  });
+  const link = `/projects/${p.id}`;
+  if (action === 'hide') notifyLink(p.ownerId, 'report_outcome', link, 'project_hidden');
+  for (const r of open) notifyLink(r.reporterId, 'report_outcome', link, action === 'hide' ? 'hidden' : 'dismissed');
+  adminStore.log({ actorId: v.member.id, area: 'project',
+    summary: `${action === 'hide' ? 'Hid' : 'Left up'} ${ownerName(p.ownerId)}'s project ${p.title.slice(0, 60)} after a report`,
+    detail: `${open.length} ${open.length === 1 ? 'report' : 'reports'}${clean ? `. Note: "${clean}"` : ''}` });
+  return ok(open.length);
+}
+
+/** A moderator shows a hidden project again, or hides one. */
+export function setProjectHidden(claimed: Viewer, projectId: string, hidden: boolean): Promise<WriteResult<void>> {
+  const v = trusted(claimed);
+  if (!v.member || !canModerate(v)) return fail('Only moderators can hide or show a project.');
+  const p = projectStore.byId(projectId);
+  if (!p) return fail('That project isn’t here.');
+  const st = projectsDirState();
+  if (hidden === Boolean(st.hidden[p.id])) return ok(undefined);
+  const { [p.id]: _gone, ...rest } = st.hidden;
+  saveProjectsDirState({ hidden: hidden ? { ...st.hidden, [p.id]: new Date().toISOString() } : rest });
+  adminStore.log({ actorId: v.member.id, area: 'project', summary: `${hidden ? 'Hid' : 'Showed again'} ${ownerName(p.ownerId)}'s project ${p.title.slice(0, 60)}` });
+  return ok(undefined);
+}
+
+/** For the project's page: why it's out of sight, told only to its owner and moderators. */
+export function getProjectReviewState(claimed: Viewer, projectId: string): Promise<ProjectReviewState> {
+  const v = trusted(claimed);
+  const p = projectStore.byId(projectId);
+  if (!p || !v.member || !(p.ownerId === v.member.id || canModerate(v))) return delay(null);
+  return delay(projectReviewStateOf(p.id));
 }

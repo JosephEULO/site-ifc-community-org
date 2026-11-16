@@ -5,8 +5,8 @@ import { Link } from 'react-router';
 import { useViewer } from '@/core/auth/useViewer';
 import { canModerate } from '@/core/permissions';
 import {
-  createProjectFull, FEATURED_PROJECT_LIMIT, FORMATS, NEEDS, projectProblems, saveFeaturedProjects, saveProjectDetails, STAGES, stageLabel,
-  toggleProjectBookmark, toggleProjectInterest, type NeedKey, type ProjectDirEntry, type ProjectFormInput, type StageKey,
+  createProjectFull, FEATURED_PROJECT_LIMIT, FORMATS, NEEDS, projectLimitMessage, projectProblems, saveFeaturedProjects, saveProjectDetails, STAGES, stageLabel,
+  toggleProjectBookmark, toggleProjectInterest, type NeedKey, type ProjectAllowance, type ProjectDirEntry, type ProjectFormInput, type StageKey,
 } from '@/core/projectsDir';
 import type { ProjectPreview } from '@/core/types';
 import { Avatar, Icon, Still } from '@/design-system';
@@ -171,10 +171,22 @@ export function ProjectItem({ project: p, layout, featuredIds, onEdit }: { proje
   );
 }
 
-export function CreateProjectButton({ allowed, onCreate }: { allowed: boolean | undefined; onCreate: () => void }) {
+/**
+ * Create a Project (Joey, Nov 16): every member while Member projects is on, up to 3 a day; the team has no limit.
+ * At the limit it says when the next one frees up. With the switch off, it's the Filmmaker membership and up.
+ */
+export function CreateProjectButton({ allowance, onCreate }: { allowance: ProjectAllowance | undefined; onCreate: () => void }) {
   const { viewer } = useViewer();
   if (!viewer.member) return <Link to="/join" className={clsx(goldButton, 'w-full py-3 text-base')}><Icon name="plus" className="size-5" />Join to create a project</Link>;
-  if (allowed === false) {
+  if (allowance && !allowance.canCreate && allowance.limit !== null && allowance.nextAt) {
+    return (
+      <StudioCard className="flex flex-col gap-2 p-4 text-sm" role="status">
+        <p className="font-semibold">Create a Project</p>
+        <p className="text-text/85">{projectLimitMessage(allowance.limit, allowance.nextAt)}</p>
+      </StudioCard>
+    );
+  }
+  if (allowance && !allowance.canCreate) {
     return (
       <StudioCard className="flex flex-col gap-2 p-4 text-sm">
         <p className="font-semibold">Create a Project</p>
@@ -183,7 +195,14 @@ export function CreateProjectButton({ allowed, onCreate }: { allowed: boolean | 
       </StudioCard>
     );
   }
-  return <button type="button" className={clsx(goldButton, 'w-full py-3 text-base')} disabled={allowed === undefined} onClick={onCreate}><Icon name="plus" className="size-5" />Create a Project</button>;
+  return (
+    <div className="flex flex-col gap-1.5">
+      <button type="button" className={clsx(goldButton, 'w-full py-3 text-base')} disabled={allowance === undefined} onClick={onCreate}><Icon name="plus" className="size-5" />Create a Project</button>
+      {allowance?.left != null && allowance.left < (allowance.limit ?? 0) && (
+        <p className="text-center text-xs text-muted">You can start {allowance.left} more {allowance.left === 1 ? 'project' : 'projects'} today.</p>
+      )}
+    </div>
+  );
 }
 
 export function MyProjectsCard({ projects, onViewAll }: { projects: DirProject[]; onViewAll: () => void }) {

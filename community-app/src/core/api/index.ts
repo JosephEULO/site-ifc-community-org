@@ -42,6 +42,7 @@ export const setModerator = pick('setModerator');
 export const updateProfile = pick('updateProfile');
 export const creditImportOn = pick('creditImportOn');
 export const saveProfileLayout = pick('saveProfileLayout');
+export const saveProfileCardOrder = pick('saveProfileCardOrder');
 export const saveProfileSkills = pick('saveProfileSkills');
 export const getCommunityStats = pick('getCommunityStats');
 export const findCredits = pick('findCredits');

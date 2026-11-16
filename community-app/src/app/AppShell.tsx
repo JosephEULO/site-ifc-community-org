@@ -18,6 +18,7 @@ import { ChatDock } from '@/features/support/ChatDock';
 import { OnlinePresence } from '@/features/community/OnlinePresence';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { LiveNowBar } from '@/features/live/LiveParts';
+import { LocationPrompt } from '@/features/location/LocationPrompt';
 import { LiveStatusSync } from '@/features/live/LiveStatusSync';
 import { BuildInfo } from './BuildInfo';
 import { ModuleSync } from '@/features/account/ModuleSync';
@@ -203,6 +204,7 @@ export function AppShell() {
               animate={{ opacity: 1 }}
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             >
+              <QuietBoundary name="LocationPrompt"><LocationPrompt /></QuietBoundary>
               <QuietBoundary name="LiveNowBar"><LiveNowBar /></QuietBoundary>
               <Suspense fallback={<PageLoading />}>
                 <Outlet />

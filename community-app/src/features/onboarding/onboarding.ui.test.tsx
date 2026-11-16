@@ -37,8 +37,10 @@ describe('guided setup', () => {
     // Name and place: checked like the profile editor before it's sent.
     expect(await screen.findByRole('heading', { name: 'Your name and where you are' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Save and continue' }));
-    expect(await screen.findByText('Add a city or region.')).toBeInTheDocument();
-    await user.type(screen.getByLabelText('Location'), 'Newark, NJ');
+    // Where you're based is picked from the city list, and required (Joey, Nov 16).
+    expect(await screen.findByText(/Add where you’re based/)).toBeInTheDocument();
+    await user.type(screen.getByRole('combobox', { name: 'Where you’re based' }), 'Newa');
+    await user.click(await screen.findByRole('option', { name: /Newark, New Jersey, United States/ }, { timeout: 5000 }));
     await user.click(screen.getByRole('button', { name: 'Save and continue' }));
 
     expect(await screen.findByRole('heading', { name: 'What do you do?' })).toBeInTheDocument();
@@ -58,7 +60,7 @@ describe('guided setup', () => {
     expect(screen.getByRole('link', { name: 'Go to The Lounge' })).toHaveAttribute('href', '/spaces/lounge');
     expect(router.state.location.search).toBe('');
     const member = buildViewer(ana.id).member!;
-    expect(member.location).toBe('Newark, NJ');
+    expect(member.location).toBe('Newark, New Jersey');
     expect(member.roles).toEqual([{ roleId: 'actor', rank: 1 }]);
     const progress = (await getOnboarding(buildViewer(ana.id)))!;
     expect(progress).toMatchObject({ done: ['basics', 'roles'], skipped: ['photo', 'cover', 'bio'], next: null, left: ['photo', 'cover', 'bio'] });

@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { WhereMembersAre } from '../location/WhereMembersAre';
 import clsx from 'clsx';
 import { useSearchParams } from 'react-router';
 import { getAdminSummary } from '@/core/api';
@@ -65,6 +66,7 @@ function Overview() {
           </li>
         ))}
       </ul>
+      <WhereMembersAre />
       <ReviewQueue />
       <AuditPanel limit={6} compact />
     </div>

@@ -1,17 +1,19 @@
 import { useId, useState } from 'react';
 import { reportContent } from '@/core/api';
+import { reportProject } from '@/core/projectsDir';
 import { useViewer } from '@/core/auth/useViewer';
 import { MAX_REPORT_NOTE, REPORT_REASONS, reportProblems, type ReportReason } from '@/core/moderation/reports';
 import { Button } from '@/design-system';
 import { AdminDialog, Errors, inputClass } from '@/features/admin/AdminDialog';
 
 /**
- * Report a post or comment to the moderators (milestone 3). One reason from a fixed list and an
- * optional note (needed for "Something else"). The reporter isn't named in the moderation queue.
+ * Report a post, comment or project to the moderators (milestone 3; projects since Nov 16). One reason from a fixed
+ * list and an optional note (needed for "Something else"). The reporter isn't named in the moderation queue. A reported
+ * project is hidden from everyone but its owner and moderators until a moderator looks at it.
  */
-export function ReportDialog({ postId, commentId, authorName, onClose }: { postId: string; commentId?: string; authorName: string; onClose: () => void }) {
+export function ReportDialog({ postId, commentId, projectId, authorName, onClose, onDone }: { postId?: string; commentId?: string; projectId?: string; authorName: string; onClose: () => void; onDone?: () => void }) {
   const { viewer } = useViewer();
-  const what = commentId ? 'comment' : 'post';
+  const what = projectId ? 'project' : commentId ? 'comment' : 'post';
   const noteId = useId();
   const hintId = useId();
   const [reason, setReason] = useState<ReportReason | null>(null);
@@ -22,8 +24,10 @@ export function ReportDialog({ postId, commentId, authorName, onClose }: { postI
 
   if (sent) {
     return (
-      <AdminDialog title="Thanks for telling us" description={`A moderator will look at this ${what}. You’ll get a notification when they have.`} onClose={onClose}>
-        <div className="mt-6 flex justify-end"><Button type="button" onClick={onClose}>Done</Button></div>
+      <AdminDialog title="Thanks for telling us" description={projectId
+        ? 'A moderator will look at this project. Until then, only its owner and moderators can see it. You’ll get a notification when they have.'
+        : `A moderator will look at this ${what}. You’ll get a notification when they have.`} onClose={onClose}>
+        <div className="mt-6 flex justify-end"><Button type="button" onClick={onDone ?? onClose}>Done</Button></div>
       </AdminDialog>
     );
   }
@@ -35,7 +39,7 @@ export function ReportDialog({ postId, commentId, authorName, onClose }: { postI
         const problems = reportProblems(reason, note);
         if (problems.length) return setErrors(problems);
         setSending(true);
-        const result = await reportContent(viewer, { postId, commentId, reason: reason!, note });
+        const result = projectId ? await reportProject(viewer, projectId, reason!, note) : await reportContent(viewer, { postId: postId!, commentId, reason: reason!, note });
         setSending(false);
         if (!result.ok) return setErrors(result.errors);
         setSent(true);

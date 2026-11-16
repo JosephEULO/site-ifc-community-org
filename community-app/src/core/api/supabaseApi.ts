@@ -11,6 +11,7 @@
  * deletion. The rest moves in milestone 3 onwards (see the Phase 2 plan).
  */
 import { layoutProblems, normalizeLayout } from '@/core/profile/layout';
+import { cardOrderProblems, normalizeCardOrder, type CardOrder } from '@/core/profile/cardOrder';
 import { normalizeSkills, skillProblems } from '@/core/profile/skills';
 import { cleanLinks, type FoundCredit, type ProfileLink } from '../profile/links';
 import type { AuthError, PostgrestError, User } from '@supabase/supabase-js';
@@ -47,6 +48,7 @@ export interface ProfileRow {
   handle_changed_at: string | null; created_at: string; show_avatar?: boolean; is_ai?: boolean; ai_tag?: boolean; is_demo?: boolean;
   links?: ProfileLink[];
   layout?: unknown;
+  card_order?: unknown;
   skills?: unknown;
   verified?: boolean; availability?: MemberAvailability | null; active_score?: number;
   portfolio?: Record<string, { id: string; values: Record<string, string> }[]>;
@@ -115,6 +117,7 @@ export function toMember(r: ProfileRow | ProfileCardRow): Member {
     ...(r.show_avatar === false ? { showAvatar: false } : {}),
     ...(Array.isArray(r.links) && r.links.length ? { links: r.links } : {}),
     ...(r.layout && typeof r.layout === 'object' && Object.keys(r.layout).length ? { layout: normalizeLayout(r.layout) } : {}),
+    ...(r.card_order && typeof r.card_order === 'object' && Object.keys(r.card_order).length ? { cardOrder: normalizeCardOrder(r.card_order) } : {}),
     ...(Array.isArray(r.skills) && r.skills.length ? { skills: normalizeSkills(r.skills) } : {}),
     ...(r.is_ai ? { isAi: true, ...(r.ai_tag === false ? { aiTagOff: true } : {}) } : {}),
     ...(r.is_demo ? { isDemo: true } : {}),
@@ -701,6 +704,14 @@ export const saveProfileSkills: typeof Mock.saveProfileSkills = async (_claimed,
   if (problems.length) return { ok: false, errors: problems };
   const { error } = await supabase().rpc('save_profile_skills', { member: memberId, skills: normalizeSkills(skills) });
   return error ? fail(error) : loadMember(memberId);
+};
+
+/** The Studio Overview's card order (save_profile_card_order, file 63: the member and staff; staff changes logged). Null resets it. */
+export const saveProfileCardOrder: typeof Mock.saveProfileCardOrder = async (_claimed, memberId, order: CardOrder | null) => {
+  const problems = order ? cardOrderProblems(order) : [];
+  if (problems.length) return { ok: false, errors: problems };
+  const { error } = await supabase().rpc('save_profile_card_order', { member: memberId, cards: order ? normalizeCardOrder(order) : {} });
+  return error ? fail(error) : { ok: true, value: undefined };
 };
 
 /** Where the profile's sections sit (save_profile_layout: the member, moderators and the Super Admin; staff changes logged). */

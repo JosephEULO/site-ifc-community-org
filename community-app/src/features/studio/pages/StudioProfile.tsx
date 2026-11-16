@@ -22,7 +22,7 @@ const TAB_LABELS: Record<ProfileTabId, string> = {
  * A member's profile in the Studio layout (Joey's mockup, 2026-11-15). Keeps everything the classic profile does:
  * Message, Edit profile for the member and for staff, the Admin tab (banner, slides and picture) for the member,
  * moderators and the Super Admin, the members-only card for visitors, AI guides on their own page (Demo Content people keep a member profile), and deleted
- * members shown as not found. The Studio profile has a fixed layout, so "Arrange sections" lives on the classic one.
+ * members shown as not found. The member and staff can arrange the Overview's cards (Joey, Nov 16: "Yes, draggable").
  */
 export function StudioProfile() {
   const { handle = '' } = useParams();
@@ -79,7 +79,7 @@ export function StudioProfile() {
 
       <StudioTabs tabs={shown.map((id) => ({ id, label: TAB_LABELS[id] }))} current={current} onChange={setTab} label={`${member.displayName}’s profile`} />
 
-      {current === 'overview' && <div {...panel('overview')}><ProfileOverview member={member} isOwner={isOwner} editTo={editTo} projects={projects} onTab={setTab} /></div>}
+      {current === 'overview' && <div {...panel('overview')}><ProfileOverview member={member} isOwner={isOwner} editTo={editTo} projects={projects} onTab={setTab} canArrange={canEdit} startArranging={params.get('arrange') === '1'} /></div>}
       {current === 'projects' && <div {...panel('projects')}><ProjectsPanel projects={projects} isOwner={isOwner} /></div>}
       {current === 'work' && (
         <div {...panel('work')}>

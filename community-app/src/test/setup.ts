@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { resetDemoDirectory } from '@/core/directory/mockDirectoryStore';
 import { resetDemoSpacesDir } from '@/core/spacesDir/mockStore';
 import { resetDemoProjectsDir } from '@/core/projectsDir/mockStore';
+import { resetDemoPlaces } from '@/core/location/mockLocation';
 import { resetDemoEventsDir } from '@/core/eventsDir/mockStore';
 import { beforeEach } from 'vitest';
 import { store } from '@/core/api/store';
@@ -54,6 +55,7 @@ beforeEach(() => {
   resetDemoDirectory();
   resetDemoSpacesDir();
   resetDemoProjectsDir();
+  resetDemoPlaces();
   resetDemoEventsDir();
   delete document.documentElement.dataset.theme;
   postStore.reset();

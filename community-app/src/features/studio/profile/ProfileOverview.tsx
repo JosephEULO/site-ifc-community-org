@@ -1,7 +1,8 @@
 /**
  * The Overview tab of a Studio profile (Joey's mockup, 2026-11-15): About, Featured Work and Recent Projects on the
  * left; At a Glance, Roles & Skills and Links on the right. Each card shows only what the member really has; the
- * owner sees a short prompt where something is still empty.
+ * owner sees a short prompt where something is still empty. The member, moderators and the Super Admin can arrange the
+ * cards (Joey, Nov 16: "Yes, draggable"): drag by the handle, or Up, Down and the column button; everyone sees that order.
  */
 import clsx from 'clsx';
 import { useState } from 'react';
@@ -16,6 +17,11 @@ import { PhotoImg, photoOr, Pill, StudioCard, toneFor, useStudioPhoto } from '..
 import { poolPhoto } from '../photos';
 import { MiniIcon } from '../discover/bits';
 import { reelsOf, skillsEditLink, skillsOf, type MemberProject, type ReelItem } from './profileData';
+import { saveProfileCardOrder } from '@/core/api';
+import { useViewer } from '@/core/auth/useViewer';
+import { useAfterWrite } from '@/core/useAfterWrite';
+import { cardLabel, DEFAULT_CARD_ORDER, isDefaultCardOrder, moveCardAcross, moveCardWithin, normalizeCardOrder, sameCardOrder, type CardId, type CardOrder } from '@/core/profile/cardOrder';
+import { ProfileSectionDnd, SortableColumn, SortableSection, useArrangeLayout } from '@/features/profiles/ProfileSectionDnd';
 
 export type ProfileTabId = 'overview' | 'projects' | 'work' | 'credits' | 'skills' | 'activity' | 'admin';
 
@@ -193,26 +199,88 @@ function LinksCard({ links }: { links: ProfileLink[] }) {
   );
 }
 
-export function ProfileOverview({ member, isOwner, editTo, projects, onTab }: {
+export function ProfileOverview({ member, isOwner, editTo, projects, onTab, canArrange = false, startArranging = false }: {
   member: Member; isOwner: boolean; editTo?: string; projects: MemberProject[]; onTab: (t: ProfileTabId) => void;
+  /** The member, moderators and the Super Admin. */
+  canArrange?: boolean;
+  /** Opened from the profile editor's "Arrange sections" link. */
+  startArranging?: boolean;
 }) {
+  const { viewer } = useViewer();
+  const afterWrite = useAfterWrite();
+  const saved = normalizeCardOrder(member.cardOrder ?? DEFAULT_CARD_ORDER);
+  const [draft, setDraft] = useState<CardOrder | null>(canArrange && startArranging ? saved : null);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const order = draft ?? saved;
+  const cards: Record<CardId, React.ReactNode> = {
+    about: (
+      <StudioCard aria-labelledby="about" className="flex flex-col gap-3 p-5">
+        <CardTitle id="about">About</CardTitle>
+        {member.bio.trim()
+          ? <RichText text={member.bio} size="sm" className="text-[15px] text-text/90" />
+          : <p className="text-sm text-text/85">{isOwner ? <>Say a little about yourself and your work. <Link to="/me/edit" className="text-tungsten hover:underline">Add a bio</Link></> : 'No bio yet.'}</p>}
+      </StudioCard>
+    ),
+    work: <FeaturedWork member={member} isOwner={isOwner} onAll={() => onTab('work')} />,
+    projects: <RecentProjects projects={projects} onAll={() => onTab('projects')} />,
+    glance: <Glance member={member} />,
+    roles: <RolesSkillsCard member={member} editTo={editTo} />,
+    links: member.links && member.links.length > 0 ? <LinksCard links={member.links} /> : null,
+  };
+  async function save() {
+    if (!draft) return;
+    setPending(true);
+    const r = await saveProfileCardOrder(viewer, member.id, isDefaultCardOrder(draft) ? null : draft);
+    setPending(false);
+    if (!r.ok) return setError(r.errors[0] ?? 'The order couldn’t be saved.');
+    setError(null);
+    setDraft(null);
+    await afterWrite();
+  }
+  const column = (col: 'main' | 'side') => {
+    const Tag = col === 'side' ? 'aside' : 'div';
+    const props = col === 'side' ? { 'aria-label': 'About this member' } : {};
+    if (!draft) return <Tag className="flex min-w-0 flex-col gap-5" {...props}>{order[col].map((id) => (cards[id] ? <div key={id} className="contents">{cards[id]}</div> : null))}</Tag>;
+    return <Tag className="flex min-w-0 flex-col" {...props}><ArrangeCards col={col} order={draft} cards={cards} setDraft={setDraft} /></Tag>;
+  };
+  const grid = <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">{column('main')}{column('side')}</div>;
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
-      <div className="flex min-w-0 flex-col gap-5">
-        <StudioCard aria-labelledby="about" className="flex flex-col gap-3 p-5">
-          <CardTitle id="about">About</CardTitle>
-          {member.bio.trim()
-            ? <RichText text={member.bio} size="sm" className="text-[15px] text-text/90" />
-            : <p className="text-sm text-text/85">{isOwner ? <>Say a little about yourself and your work. <Link to="/me/edit" className="text-tungsten hover:underline">Add a bio</Link></> : 'No bio yet.'}</p>}
-        </StudioCard>
-        <FeaturedWork member={member} isOwner={isOwner} onAll={() => onTab('work')} />
-        <RecentProjects projects={projects} onAll={() => onTab('projects')} />
-      </div>
-      <aside aria-label="About this member" className="flex min-w-0 flex-col gap-5">
-        <Glance member={member} />
-        <RolesSkillsCard member={member} editTo={editTo} />
-        {member.links && member.links.length > 0 && <LinksCard links={member.links} />}
-      </aside>
+    <div className="flex flex-col gap-4">
+      {canArrange && (
+        <div className={clsx('flex flex-wrap items-center gap-2', draft ? 'rounded-xl border border-tungsten/50 bg-surface px-4 py-3 text-sm' : 'justify-end')} {...(draft ? { role: 'region', 'aria-label': 'Arrange cards' } : {})}>
+          {draft ? (
+            <>
+              <p className="mr-auto min-w-0 basis-64 text-text/90">Drag cards by their handle, or use Up, Down and the column buttons, then save. Everyone who views the profile sees this order.{!isOwner && ' The change is noted in the Audit log with your name.'}</p>
+              {error && <p role="alert" className="w-full text-danger">{error}</p>}
+              <button type="button" className="rounded-md border border-line px-3 py-1.5 hover:border-tungsten disabled:opacity-40" disabled={isDefaultCardOrder(draft)} onClick={() => setDraft(DEFAULT_CARD_ORDER)}>Reset to default</button>
+              <button type="button" className="rounded-md border border-line px-3 py-1.5 hover:border-tungsten" onClick={() => { setDraft(null); setError(null); }}>Cancel</button>
+              <button type="button" className="rounded-md bg-tungsten px-3 py-1.5 font-semibold text-ink disabled:opacity-50" disabled={pending || sameCardOrder(draft, saved)} onClick={save}>Save order</button>
+            </>
+          ) : (
+            <button type="button" className="label-caps inline-flex items-center gap-1.5 border border-line bg-surface px-3 py-2 text-text transition hover:border-tungsten motion-reduce:transition-none" onClick={() => setDraft(saved)}>Arrange cards</button>
+          )}
+        </div>
+      )}
+      {draft ? <ProfileSectionDnd layout={draft} onChange={setDraft} labelOf={cardLabel}>{grid}</ProfileSectionDnd> : grid}
     </div>
+  );
+}
+
+/** One column while arranging, in the held order during a drag; an empty card still shows so it can be placed. */
+function ArrangeCards({ col, order, cards, setDraft }: { col: 'main' | 'side'; order: CardOrder; cards: Record<CardId, React.ReactNode>; setDraft: (o: CardOrder) => void }) {
+  const shown = useArrangeLayout(order);
+  const ids = shown[col];
+  return (
+    <SortableColumn id={col} ids={ids} noun="Cards">
+      {ids.map((id, i) => (
+        <SortableSection key={id} id={id} name={cardLabel(id)} place={`${i + 1} of ${ids.length}`}
+          onUp={i > 0 ? () => setDraft(moveCardWithin(order, id, -1)) : undefined}
+          onDown={i < ids.length - 1 ? () => setDraft(moveCardWithin(order, id, 1)) : undefined}
+          across={{ label: col === 'side' ? 'To main column' : 'To side column', go: () => setDraft(moveCardAcross(order, id)) }}>
+          {cards[id] ?? <p className="rounded-xl border border-line p-4 text-sm text-muted">Nothing here yet.</p>}
+        </SortableSection>
+      ))}
+    </SortableColumn>
   );
 }

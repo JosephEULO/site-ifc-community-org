@@ -13,7 +13,9 @@ type Row = { id: string; stageKey: string; genre: string; format: string; locati
   interested: number; iAmInterested: boolean; saved: boolean; teamSize: number; faces: { id: string }[] };
 
 describe('projects directory', () => {
-  it('lets Filmmaker members and staff create projects, but not free members', () => withDb(async (db) => {
+  it('with Member projects off, lets Filmmaker members and staff create projects, but not free members', () => withDb(async (db) => {
+    await db.asOwner();
+    await db.query("update public.community_modules set enabled = false where id = 'member_projects'");
     const free = await person(db, 'Fran Free');
     const maker = await person(db, 'Fay Filmmaker', { tier: 'filmmaker' });
     const mod = await person(db, 'Mo Dee', { role: 'moderator' });

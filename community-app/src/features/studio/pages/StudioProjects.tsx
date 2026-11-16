@@ -7,7 +7,7 @@ import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { castNeeded, listCastingCalls } from '@/core/collab';
 import { canModerate } from '@/core/permissions';
-import { canCreateProjects, FORMATS, getProjectDirectory, NEEDS, type NeedKey, type StageKey } from '@/core/projectsDir';
+import { FORMATS, getProjectAllowance, getProjectDirectory, NEEDS, type NeedKey, type StageKey } from '@/core/projectsDir';
 import { EmptyState, Icon, Skeleton } from '@/design-system';
 import { outlineButton, PhotoHeader } from '../kit';
 import {
@@ -57,7 +57,7 @@ export function StudioProjects() {
   const { data: projects, isLoading } = useQuery({ queryKey: ['projects', version], queryFn: () => getProjects() });
   const { data: dir = [] } = useQuery({ queryKey: ['project-directory', account.id, version], queryFn: () => getProjectDirectory(viewer) });
   const { data: calls = [] } = useQuery({ queryKey: ['casting-calls', account.id, version], queryFn: () => listCastingCalls(viewer) });
-  const { data: canCreate } = useQuery({ queryKey: ['can-create-projects', account.id, version], queryFn: () => canCreateProjects(viewer) });
+  const { data: allowance } = useQuery({ queryKey: ['project-allowance', account.id, version], queryFn: () => getProjectAllowance(viewer) });
 
   const all: DirProject[] = useMemo(() => {
     const byId = new Map(dir.map((d) => [d.id, d]));
@@ -185,7 +185,7 @@ export function StudioProjects() {
         </div>
 
         <aside aria-label="Your projects" className="flex flex-col gap-5">
-          <CreateProjectButton allowed={canCreate} onCreate={() => setDialog({})} />
+          <CreateProjectButton allowance={allowance} onCreate={() => setDialog({})} />
           <MyProjectsCard projects={mine} onViewAll={() => chooseTab('all')} />
           <OpportunitiesCard counts={counts} picked={need} onPick={(k) => { setNeed(k); setShown(PAGE); }} />
           <ProjectSpotlight project={spotlight} />

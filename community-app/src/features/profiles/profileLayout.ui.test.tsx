@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { routes } from '@/app/router';
 import { useSession } from '@/core/auth/session';
 import { iconKindFor } from './SocialIcon';
+import { adminStore } from '@/core/api/adminStore';
 
 function renderAt(path: string, accountId: string) {
   useSession.setState({ accountId });
@@ -47,6 +48,37 @@ describe('moving profile sections between columns (Joey, 2026-11-14)', () => {
     expect(within(side).getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['About', 'Roles']);
     expect(within(side).queryByRole('heading', { name: 'Links' })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Links' })).toBeInTheDocument();
+  });
+
+  it('each section has a drag handle the keyboard can pick up, and Reset to default puts the usual order back (Joey, Nov 16)', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    renderAt('/members/maya-okafor', 'member');
+    await user.click(await screen.findByRole('button', { name: 'Arrange sections' }, W));
+    // A real drag needs a real page layout (checked in the browser); here, the handles are sortable and focusable.
+    const handle = screen.getByRole('button', { name: 'Drag Roles, 1 of 3' });
+    expect(handle).toHaveAttribute('aria-roledescription', 'sortable');
+    expect(handle).toHaveAttribute('aria-describedby');
+    expect(screen.getByRole('button', { name: 'Drag Recent posts, 2 of 2' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Down: Roles' }));
+    const sideList = screen.getByRole('list', { name: 'Sections in the side column' });
+    expect([...sideList.querySelectorAll(':scope > [role=listitem] > [role=group]')].map((g) => g.getAttribute('aria-label'))).toEqual(['Move About', 'Move Roles', 'Move Links']);
+    await user.click(screen.getByRole('button', { name: 'Save layout' }));
+    await waitFor(() => expect(within(sideOf()).getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['About', 'Roles', 'Links']), W);
+    await user.click(screen.getByRole('button', { name: 'Arrange sections' }));
+    await user.click(screen.getByRole('button', { name: 'Reset to default' }));
+    await user.click(screen.getByRole('button', { name: 'Save layout' }));
+    await waitFor(() => expect(within(sideOf()).getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Roles', 'About', 'Links']), W);
+  });
+
+  it('opens arranging from the profile editor, and a moderator’s change shows to everyone and goes in the Audit log', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    const router = renderAt('/members/maya-okafor/edit', 'moderator');
+    await user.click(await screen.findByRole('link', { name: 'Arrange sections' }, W));
+    expect(router.state.location.search).toBe('?arrange=1');
+    await user.click(await screen.findByRole('button', { name: 'Down: Roles' }, W));
+    await user.click(screen.getByRole('button', { name: 'Save layout' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Arrange sections' })).toBeInTheDocument(), W);
+    expect(adminStore.audit().some((e) => e.actorId === 'm-sam' && /Maya Okafor/.test(e.summary) && /layout/i.test(`${e.summary} ${e.detail ?? ''}`))).toBe(true);
   });
 
   it('another member sees no Arrange button', async () => {

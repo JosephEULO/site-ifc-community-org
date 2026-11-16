@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -6,6 +6,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { routes } from '@/app/router';
 import { useSession } from '@/core/auth/session';
 import { useLayoutStore } from '@/core/layout';
+import { adminStore } from '@/core/api/adminStore';
+import { store } from '@/core/api/store';
 
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
@@ -133,4 +135,43 @@ describe('Studio member profile (Joey’s mockup, 2026-11-15)', () => {
     renderAt('/members/nobody-here');
     expect(await screen.findByRole('heading', { name: 'Member not found' }, W)).toBeInTheDocument();
   });
+
+  it('lets the member arrange the Overview cards, which everyone then sees in that order (Joey, Nov 16: "Yes, draggable")', { timeout: 20000 }, async () => {
+    as('member');
+    const user = userEvent.setup();
+    renderAt('/members/maya-okafor');
+    await user.click(await screen.findByRole('button', { name: 'Arrange cards' }, W));
+    const region = screen.getByRole('region', { name: 'Arrange cards' });
+    expect(screen.getByRole('button', { name: 'Drag About, 1 of 3' })).toHaveAttribute('aria-roledescription', 'sortable');
+    await user.click(screen.getByRole('button', { name: 'Down: About' }));
+    await user.click(screen.getByRole('button', { name: 'To main column: Links' }));
+    const mainList = screen.getByRole('list', { name: 'Cards in the main column' });
+    expect([...mainList.querySelectorAll(':scope > [role=listitem] > [role=group]')].map((g) => g.getAttribute('aria-label'))).toEqual(['Move Featured work', 'Move About', 'Move Recent projects', 'Move Links']);
+    await user.click(within(region).getByRole('button', { name: 'Save order' }));
+    await waitFor(() => expect(store.byId('m-maya')?.cardOrder).toEqual({ main: ['work', 'about', 'projects', 'links'], side: ['glance', 'roles'] }), W);
+    // Another member sees the same order, and no Arrange button.
+    cleanup();
+    as('lab');
+    renderAt('/members/maya-okafor');
+    await screen.findByRole('heading', { level: 1, name: 'Maya Okafor' }, W);
+    const panel = await screen.findByRole('tabpanel', { name: 'Overview' }, W);
+    const ids = [...panel.querySelectorAll('[aria-labelledby]')].map((el) => el.getAttribute('aria-labelledby'));
+    expect(ids.indexOf('about')).toBeGreaterThan(-1);
+    expect(screen.queryByRole('button', { name: 'Arrange cards' })).not.toBeInTheDocument();
+  });
+
+  it('records a moderator’s new card order in the Audit log, and Reset to default puts the usual order back', { timeout: 20000 }, async () => {
+    as('moderator');
+    const user = userEvent.setup();
+    renderAt('/members/maya-okafor?arrange=1');
+    const region = await screen.findByRole('region', { name: 'Arrange cards' }, W);
+    await user.click(screen.getByRole('button', { name: 'To side column: About' }));
+    await user.click(within(region).getByRole('button', { name: 'Save order' }));
+    await waitFor(() => expect(adminStore.audit().some((e) => e.actorId === 'm-sam' && e.detail === 'Changed the card order')).toBe(true), W);
+    await user.click(await screen.findByRole('button', { name: 'Arrange cards' }, W));
+    await user.click(screen.getByRole('button', { name: 'Reset to default' }));
+    await user.click(screen.getByRole('button', { name: 'Save order' }));
+    await waitFor(() => expect(store.byId('m-maya')?.cardOrder).toBeUndefined(), W);
+  });
 });
+

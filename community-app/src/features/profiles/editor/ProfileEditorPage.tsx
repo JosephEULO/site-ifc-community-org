@@ -102,7 +102,7 @@ function Editor({ member }: { member: Member }) {
 
       <section aria-labelledby="basics-h" className="flex flex-col gap-4">
         <h2 id="basics-h" className="font-display text-3xl">The basics</h2>
-        <BasicsFields value={draft.basics} onChange={draft.setBasics} errors={draft.basicsErrors} />
+        <BasicsFields value={draft.basics} onChange={draft.setBasics} errors={draft.basicsErrors} member={member} />
       </section>
 
       <section aria-labelledby="roles-h" className="flex flex-col gap-4">
@@ -148,6 +148,12 @@ function Editor({ member }: { member: Member }) {
             Kept but hidden: {hiddenWithContent.map((s) => s.label).join(', ')}. These belong to roles you removed and come back if you add the role again.
           </p>
         )}
+      </section>
+
+      <section aria-labelledby="order-h" className="flex flex-col gap-2">
+        <h2 id="order-h" className="font-display text-3xl">Section order</h2>
+        <p className="text-sm text-muted">Choose the order of the sections on {isOwn ? 'your' : 'this'} profile: drag them, or move them up and down. Everyone who views the profile sees that order. Save your other changes first: this opens the profile.</p>
+        <Link to={`/members/${member.handle}?arrange=1`} className="label-caps self-start border border-line px-4 py-2 text-text hover:border-tungsten hover:text-tungsten">Arrange sections</Link>
       </section>
 
       {!isOwn && canManageSignIn(viewer, member) && <SignInSection member={member} />}

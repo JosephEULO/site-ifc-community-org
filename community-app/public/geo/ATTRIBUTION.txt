@@ -1,0 +1,3 @@
+City and region names: GeoNames (https://www.geonames.org), licensed under Creative Commons Attribution 4.0
+(https://creativecommons.org/licenses/by/4.0/). Cities with a population over 1,000 and first-level divisions
+(admin1), from GeoNames' cities1000 and admin1CodesASCII lists, regrouped by the first two letters of each name. Populations are from the cities1000 list of March 2020; places added since show none and list after the others.

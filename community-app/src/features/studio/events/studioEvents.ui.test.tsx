@@ -190,4 +190,35 @@ describe('Studio Events (Joey’s mockup 09)', () => {
       expect(result.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
     }, 15000);
   }
+
+  it('shows each event’s photo with its red date tile over the photo’s left side, in List and Grid view (Joey, Nov 16)', async () => {
+    useSession.setState({ accountId: 'member' });
+    renderAt('/events');
+    const tileOk = (tile: Element | null | undefined) => {
+      expect(tile).not.toBeNull();
+      expect(tile).toHaveClass('shrink-0');
+      expect(tile).toHaveAttribute('role', 'img');
+      expect(tile?.getAttribute('aria-label')).toMatch(/^(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day, [A-Z][a-z]+ \d+/);
+    };
+    // Grid: the tile on the photo's lower-left corner, half over the photo and half over the card.
+    const grid = await screen.findByRole('list', { name: 'Upcoming Events' }, W);
+    for (const card of within(grid).getAllByRole('listitem')) {
+      const frame = card.querySelector('.event-photo-tile');
+      expect(frame?.querySelector('img')).not.toBeNull();
+      tileOk(frame?.querySelector('.event-date-tile'));
+      expect(frame?.querySelector('.event-date-tile')?.parentElement).toHaveClass('bottom-0', 'left-3', 'translate-y-1/2');
+    }
+    // List: the photo is back, with the tile centred on its left edge.
+    await userEvent.click(await screen.findByRole('button', { name: 'List view' }, W));
+    const list = await screen.findByRole('list', { name: 'Upcoming Events' }, W);
+    const rows = within(list).getAllByRole('listitem');
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      const frame = row.querySelector('.event-photo-tile');
+      expect(frame?.querySelector('img')).not.toBeNull();
+      tileOk(frame?.querySelector('.event-date-tile'));
+      expect(frame?.querySelector('.event-date-tile')?.parentElement).toHaveClass('left-0', 'top-1/2');
+    }
+  });
 });
+

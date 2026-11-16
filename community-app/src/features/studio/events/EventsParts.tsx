@@ -14,7 +14,7 @@ import { canModerate } from '@/core/permissions';
 import type { CommunityEvent, EventKind } from '@/core/types';
 import { Icon } from '@/design-system';
 import { goldButton, Pill, PhotoImg, smallOutline, StudioCard, type PillTone } from '../kit';
-import { EventStaffMenu, useEventPhoto } from './EventRow';
+import { EventPhotoWithTile, EventStaffMenu, useEventPhoto } from './EventRow';
 import { RegisterButton } from './RegisterButton';
 import { LineIcon } from './icons';
 
@@ -73,23 +73,25 @@ export function FeatureToggle({ event, featuredIds }: { event: CommunityEvent; f
   );
 }
 
-/** One event as a card (Upcoming Events grid): photo with the kind pill, title, summary, date, place and an arrow. */
+/**
+ * One event as a card (Upcoming Events grid): the wide photo with the red date tile on its lower-left corner, half over
+ * the photo and half over the card, like a member's avatar over their banner (Joey, Nov 16); the kind pill beside the
+ * tile; then title, summary, date, place and an arrow.
+ */
 export function EventCard({ entry, featuredIds, onEdit }: { entry: EventDirEntry; featuredIds: string[]; onEdit: () => void }) {
   const e = entry.event;
-  const photo = useEventPhoto(e);
   const to = entry.locked ? '/lab' : `/events/${e.id}`;
   return (
     <li className="relative isolate flex flex-col overflow-hidden rounded-xl border border-line bg-surface transition hover:border-tungsten/60">
-      <div className="relative h-36">
-        <PhotoImg photo={photo} />
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent" />
-        <span className="absolute bottom-2 left-3 flex flex-wrap gap-1.5">
+      <EventPhotoWithTile event={e} to={to} place="corner" className="h-36" bare>
+        <span className="absolute right-2 top-2 z-10"><EventStaffMenu event={e} onEdit={onEdit} /></span>
+      </EventPhotoWithTile>
+      <div className="flex flex-1 flex-col gap-1.5 p-3">
+        {/* The kind pill sits beside the tile's lower half, so the title starts clear of it. */}
+        <span className="flex min-h-8 flex-wrap items-start gap-1.5 pl-[4.75rem]">
           <Pill tone={entry.lab ? 'green' : KIND_TONE[e.kind]}>{entry.lab ? 'The Lab' : KIND_PILL[e.kind]}</Pill>
           {entry.locked && <Pill tone="neutral"><Icon name="lock" className="size-3" />Lab members</Pill>}
         </span>
-        <span className="absolute right-2 top-2 z-10"><EventStaffMenu event={e} onEdit={onEdit} /></span>
-      </div>
-      <div className="flex flex-1 flex-col gap-1.5 p-3">
         <ReviewBadge event={e} />
         <h3 className="text-lg font-medium leading-tight">
           <Link to={to} className="after:absolute after:inset-0 hover:text-tungsten">{e.title}</Link>

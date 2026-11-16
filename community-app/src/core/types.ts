@@ -1,6 +1,7 @@
 /** Domain types shared by the mock API today and a real API in Phase 2. */
 import type { ProfileLink } from './profile/links';
 import type { ProfileLayout } from './profile/layout';
+import type { CardOrder } from './profile/cardOrder';
 
 export type PlatformRole = 'visitor' | 'member' | 'moderator' | 'super_admin';
 
@@ -130,6 +131,8 @@ export interface Member {
   links?: ProfileLink[];
   /** Which column each profile section sits in, and in what order (Joey, 2026-11-14). Unset: the usual layout. */
   layout?: ProfileLayout;
+  /** The order of the Overview cards in the Studio layout (Joey, Nov 16); absent means the usual order. */
+  cardOrder?: CardOrder;
   /** What they can do, separate from their roles (Joey, 2026-11-15): Steadicam, Color grading, Stage combat. Up to 25. */
   skills?: string[];
   /** An AI account whose "AI" tag is switched off in Admin, Guides (Joey, 2026-11-14). Still an AI account. */

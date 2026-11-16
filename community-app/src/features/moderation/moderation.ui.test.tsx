@@ -143,3 +143,37 @@ describe('Space invite links', () => {
     expect(screen.queryByRole('tab', { name: 'Invites' })).not.toBeInTheDocument();
   });
 });
+
+describe('reporting a project (Joey, Nov 16)', () => {
+  it('hides a reported project from everyone but its owner and moderators until a moderator leaves it up', async () => {
+    useSession.setState({ accountId: 'lab' }); // Rosa
+    const user = userEvent.setup();
+    const router = renderAt('/projects/pr4');
+    await screen.findByRole('heading', { name: 'The Answering Machine', level: 1 }, { timeout: 8000 });
+    await user.click(screen.getByRole('button', { name: 'Report project' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Report this project' });
+    await user.click(within(dialog).getByRole('radio', { name: /Spam/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Send report' }));
+    const thanks = await screen.findByRole('dialog', { name: 'Thanks for telling us' });
+    expect(thanks).toHaveTextContent(/only its owner and moderators can see it/);
+    await user.click(within(thanks).getByRole('button', { name: 'Done' }));
+    await screen.findByRole('heading', { name: /Projects/ }, { timeout: 8000 });
+    expect(router.state.location.pathname).toBe('/projects');
+    await act(() => router.navigate('/projects/pr4'));
+    expect(await screen.findByText(/This project isn’t here/, {}, { timeout: 8000 })).toBeInTheDocument();
+
+    // A moderator sees it, with a note, and leaves it up from the queue.
+    act(() => useSession.setState({ accountId: 'moderator' }));
+    await act(() => router.navigate('/moderation'));
+    const section = await screen.findByRole('region', { name: 'Reported projects' }, { timeout: 8000 });
+    expect(within(section).getByRole('link', { name: 'The Answering Machine' })).toBeInTheDocument();
+    expect(within(section).getByText('Hidden while it waits')).toBeInTheDocument();
+    await user.click(within(section).getByRole('button', { name: 'Leave it up' }));
+    // (The test's plain query client re-mounts the page after a write, so look the section up again.)
+    expect(await screen.findByText('No reported projects right now.', {}, { timeout: 8000 })).toBeInTheDocument();
+    expect(communityStore.notifications('m-rosa').some((n) => n.kind === 'report_outcome' && n.link === '/projects/pr4' && n.outcome === 'dismissed')).toBe(true);
+    act(() => useSession.setState({ accountId: 'lab' }));
+    await act(() => router.navigate('/projects/pr4'));
+    expect(await screen.findByRole('heading', { name: 'The Answering Machine', level: 1 }, { timeout: 8000 })).toBeInTheDocument();
+  }, 30000);
+});

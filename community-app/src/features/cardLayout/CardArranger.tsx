@@ -188,7 +188,7 @@ function SortableCard({ id, label, place, onUp, onDown, otherColumns, children }
   );
 }
 
-function GripIcon({ className }: { className?: string }) {
+export function GripIcon({ className }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 16 16" className={className} fill="currentColor">
       {[3, 8, 13].flatMap((y) => [5, 11].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.4" />))}
