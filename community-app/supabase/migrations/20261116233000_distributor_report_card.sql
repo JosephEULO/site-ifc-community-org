@@ -14,13 +14,15 @@ insert into public.community_modules (id, enabled) values ('distributor_report_c
 -- The audit log names what each entry is about. Rebuilt from the kinds already allowed, so it keeps whatever other
 -- modules have added.
 do $$
-declare kinds text[];
+declare kinds text[]; def text;
 begin
+  select pg_get_constraintdef(c.oid) into def from pg_constraint c where c.conname = 'audit_log_target_kind_check' and c.conrelid = 'public.audit_log'::regclass;
+  -- The check reads either IN ('a', 'b') or = ANY ('{a,b}'::text[]), depending on who last wrote it.
   select array_agg(distinct k order by k) into kinds from (
-    select (regexp_matches(pg_get_constraintdef(c.oid), '''([a-z_]+)''', 'g'))[1] k
-      from pg_constraint c where c.conname = 'audit_log_target_kind_check' and c.conrelid = 'public.audit_log'::regclass
+    select (regexp_matches(coalesce(def, ''), '''([a-z_]+)''::text', 'g'))[1] k
+    union select btrim(unnest(string_to_array((regexp_match(coalesce(def, ''), '''\{([^}]*)\}'''))[1], ',')))
     union select unnest(array['report_card_company', 'report_card_review', 'report_card_guide'])
-  ) x;
+  ) x where k ~ '^[a-z_]+$';
   alter table public.audit_log drop constraint if exists audit_log_target_kind_check;
   execute format('alter table public.audit_log add constraint audit_log_target_kind_check check (target_kind = any (%L::text[]))', kinds);
 end $$;
