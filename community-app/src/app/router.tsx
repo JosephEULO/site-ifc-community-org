@@ -15,6 +15,7 @@ const StudioHome = lazy(() => import('@/features/studio/pages/StudioHome').then(
 const StudioLounge = lazy(() => import('@/features/studio/pages/StudioLounge').then((m) => ({ default: m.StudioLounge })));
 const StudioMembers = lazy(() => import('@/features/studio/pages/StudioMembers').then((m) => ({ default: m.StudioMembers })));
 const StudioSpaces = lazy(() => import('@/features/studio/pages/StudioSpaces').then((m) => ({ default: m.StudioSpaces })));
+const StudioProjects = lazy(() => import('@/features/studio/pages/StudioProjects').then((m) => ({ default: m.StudioProjects })));
 const StudioDiscover = lazy(() => import('@/features/studio/pages/StudioDiscover').then((m) => ({ default: m.StudioDiscover })));
 const StudioProfile = lazy(() => import('@/features/studio/pages/StudioProfile').then((m) => ({ default: m.StudioProfile })));
 const StudioEvents = lazy(() => import('@/features/studio/pages/StudioEvents').then((m) => ({ default: m.StudioEvents })));
@@ -100,7 +101,7 @@ export const routes: RouteObject[] = [
       { path: 'welcome', element: <OnboardingPage /> },
       { path: 'events', element: <ModuleGate id="events" label="Events"><ByLayout studio={<StudioEvents />}><EventsPage /></ByLayout></ModuleGate> },
       { path: 'events/:id', element: <ModuleGate id="events" label="Events"><EventPage /></ModuleGate> },
-      { path: 'projects', element: <ModuleGate id="projects" label="Projects"><ProjectsPage kind="Project" /></ModuleGate> },
+      { path: 'projects', element: <ModuleGate id="projects" label="Projects"><ByLayout studio={<StudioProjects />}><ProjectsPage kind="Project" /></ByLayout></ModuleGate> },
       { path: 'projects/:id', element: <ModuleGate id="projects" label="Projects"><ProjectPage kind="Project" /></ModuleGate> },
       { path: 'challenges', element: <ModuleGate id="projects" label="Challenges"><ProjectsPage kind="Challenge" /></ModuleGate> },
       { path: 'challenges/:id', element: <ModuleGate id="projects" label="Challenges"><ProjectPage kind="Challenge" /></ModuleGate> },

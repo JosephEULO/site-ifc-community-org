@@ -1690,7 +1690,15 @@
     "Writers",
     "Producers"
    ],
-   "owner": "elena-rivera"
+   "owner": "elena-rivera",
+   "stageKey": "development",
+   "genre": "Psychological Thriller",
+   "format": "Series",
+   "location": "Elizabeth, NJ",
+   "needs": [
+    "writers",
+    "collaborators"
+   ]
   },
   {
    "slug": "blink",
@@ -1700,7 +1708,14 @@
    "seeking": [
     "Crew"
    ],
-   "owner": "lena-cho"
+   "owner": "lena-cho",
+   "stageKey": "development",
+   "genre": "Sci-Fi Thriller",
+   "format": "Series",
+   "location": "Jersey City, NJ",
+   "needs": [
+    "crew"
+   ]
   },
   {
    "slug": "daemons",
@@ -1710,7 +1725,14 @@
    "seeking": [
     "Creatives"
    ],
-   "owner": "ethan-brooks"
+   "owner": "ethan-brooks",
+   "stageKey": "development",
+   "genre": "Horror",
+   "format": "Anthology",
+   "location": "Hoboken, NJ",
+   "needs": [
+    "collaborators"
+   ]
   },
   {
    "slug": "its-okay",
@@ -1720,54 +1742,93 @@
    "seeking": [
     "Cast"
    ],
-   "owner": "darius-cole"
+   "owner": "darius-cole",
+   "stageKey": "production",
+   "genre": "Drama",
+   "format": "Short",
+   "location": "Newark, NJ",
+   "needs": [
+    "cast"
+   ]
   },
   {
    "slug": "in-the-loop",
    "title": "In the Loop",
    "stage": "In Development",
-   "summary": "Drama · Short · Jersey City, NJ",
+   "summary": "A sound editor stuck in a looping workday starts hearing tomorrow in her headphones.",
    "seeking": [
     "DP",
     "Editor",
     "Sound"
    ],
-   "owner": "lena-cho"
+   "owner": "lena-cho",
+   "stageKey": "development",
+   "genre": "Drama",
+   "format": "Short",
+   "location": "Jersey City, NJ",
+   "needs": [
+    "crew"
+   ]
   },
   {
    "slug": "baggage",
    "title": "Baggage",
    "stage": "In Production",
-   "summary": "Drama · Feature · New York, NY",
+   "summary": "Two estranged sisters share one suitcase and a long weekend clearing out their mother’s apartment.",
    "seeking": [
     "Cast",
     "Gaffer",
     "Art Dept."
    ],
-   "owner": "darius-cole"
+   "owner": "darius-cole",
+   "stageKey": "production",
+   "genre": "Drama",
+   "format": "Feature",
+   "location": "New York, NY",
+   "needs": [
+    "cast",
+    "crew"
+   ]
   },
   {
    "slug": "uninvited",
    "title": "Uninvited",
    "stage": "Pre-Production",
-   "summary": "Thriller · Short · Elizabeth, NJ",
+   "summary": "A dinner party goes wrong when a guest nobody invited knows everyone’s secrets.",
    "seeking": [
     "Cast",
     "Crew",
     "Locations"
    ],
-   "owner": "elena-rivera"
+   "owner": "elena-rivera",
+   "stageKey": "pre_production",
+   "genre": "Thriller",
+   "format": "Short",
+   "location": "Elizabeth, NJ",
+   "needs": [
+    "cast",
+    "crew",
+    "locations"
+   ]
   },
   {
    "slug": "persona",
    "title": "Persona",
    "stage": "In Development",
-   "summary": "Psychological Drama · Series",
+   "summary": "An actor loses track of where her character ends and she begins.",
    "seeking": [
     "Writers",
     "Producers"
    ],
-   "owner": "ethan-brooks"
+   "owner": "ethan-brooks",
+   "stageKey": "development",
+   "genre": "Psychological Drama",
+   "format": "Series",
+   "location": "",
+   "needs": [
+    "writers",
+    "collaborators"
+   ]
   },
   {
    "slug": "help-next-door",
@@ -1777,7 +1838,14 @@
    "seeking": [
     "Cast"
    ],
-   "owner": "marcus-reed"
+   "owner": "marcus-reed",
+   "stageKey": "production",
+   "genre": "Drama",
+   "format": "Short",
+   "location": "New York, NY",
+   "needs": [
+    "cast"
+   ]
   }
  ],
  "spaces": [
@@ -2005,5 +2073,12 @@
   "actors-network",
   "writers-room",
   "post-production"
+ ],
+ "featuredProjects": [
+  "eternal",
+  "blink",
+  "daemons",
+  "its-okay",
+  "help-next-door"
  ]
 }

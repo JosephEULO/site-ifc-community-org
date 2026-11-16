@@ -21,7 +21,7 @@ interface PersonSeed { slug: string; name: string; roles: string[]; city: string
 export function demoPortfolio(p: { slug: string; portfolio?: Record<string, Record<string, string>[]> }): Member['portfolio'] {
   return Object.fromEntries(Object.entries(p.portfolio ?? {}).map(([sec, items]) => [sec, items.map((values, n) => ({ id: `demo-${p.slug}-${sec}-${n + 1}`, values }))]));
 }
-interface ProjectSeed { slug: string; title: string; stage: string; summary: string; seeking: string[]; owner: string }
+interface ProjectSeed { slug: string; title: string; stage: string; summary: string; seeking: string[]; owner: string; stageKey: string; genre: string; format: string; location: string; needs: string[] }
 interface SpaceSeed { slug: string; name: string; tagline: string; members: number; topics: string[] }
 interface EventSeed { slug: string; title: string; kind: CommunityEvent['kind']; startsAt: string; location: string; summary: string; picture: string }
 interface CallSeed { slug: string; project: string | null; title: string; roleName: string; description: string; paid: boolean; pay: string; shootDates: string; location: string; owner: string; createdAt: string }
@@ -65,6 +65,10 @@ export const DEMO_CASTING_CALLS: CastingCall[] = (seed.castingCalls as CallSeed[
 /** The demo Spaces' topics and the mockup's Featured Spaces, for the Spaces page. */
 export const DEMO_SPACE_TOPICS: Record<string, string[]> = Object.fromEntries((seed.spaces as SpaceSeed[]).map((s) => [`demo-${s.slug}`, s.topics]));
 export const DEMO_FEATURED_SPACES: string[] = (seed.featuredSpaces as string[]).map((slug) => `demo-${slug}`);
+/** The Projects page's details for each demo project (Joey's mockup 08). */
+export const DEMO_PROJECT_DETAILS: Record<string, { stageKey: string; genre: string; format: string; location: string; needs: string[] }> =
+  Object.fromEntries((seed.projects as ProjectSeed[]).map((p) => [`demo-${p.slug}`, { stageKey: p.stageKey, genre: p.genre, format: p.format, location: p.location, needs: p.needs }]));
+export const DEMO_FEATURED_PROJECTS: string[] = (seed.featuredProjects as string[]).map((slug) => `demo-${slug}`);
 /** A few demo people in each demo Space, for the faces on its card. */
 export const DEMO_SPACE_FACES: Record<string, string[]> = Object.fromEntries((seed.spaces as SpaceSeed[]).map((s, i) => [`demo-${s.slug}`,
   [0, 1, 2].map((k) => DEMO_MEMBERS[(i * 3 + k) % DEMO_MEMBERS.length]!.id)]));

@@ -517,6 +517,11 @@ export function resolveChatReport(claimed: Viewer, item: { loungeMessageId: stri
 
 const ownsProject = (v: Viewer, projectId: string) => isSuperAdmin(v) || (Boolean(v.member) && projectStore.byId(projectId)?.ownerId === v.member!.id);
 
+/** Who is on a project's team in this preview, oldest first (the Projects page's faces and team size). */
+export function projectTeamIds(projectId: string): string[] {
+  return state.team.filter((t) => t.projectId === projectId && active(t.memberId)).sort((a, b) => a.joinedAt.localeCompare(b.joinedAt)).map((t) => t.memberId);
+}
+
 export function getProjectDetail(claimed: Viewer, projectId: string): Promise<ProjectDetail> {
   const v = trusted(claimed);
   const me = v.member?.id ?? null;

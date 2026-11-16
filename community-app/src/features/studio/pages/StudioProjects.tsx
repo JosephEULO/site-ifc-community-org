@@ -1,0 +1,198 @@
+import { useQuery } from '@tanstack/react-query';
+import clsx from 'clsx';
+import { useDeferredValue, useId, useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router';
+import { getProjects } from '@/core/api';
+import { useSession } from '@/core/auth/session';
+import { useViewer } from '@/core/auth/useViewer';
+import { castNeeded, listCastingCalls } from '@/core/collab';
+import { canModerate } from '@/core/permissions';
+import { canCreateProjects, FORMATS, getProjectDirectory, NEEDS, type NeedKey, type StageKey } from '@/core/projectsDir';
+import { EmptyState, Icon, Skeleton } from '@/design-system';
+import { outlineButton, PhotoHeader } from '../kit';
+import {
+  CreateProjectButton, FeaturedProjects, MyProjectsCard, OpportunitiesCard, ProjectDialog, ProjectItem, ProjectSpotlight, projectPath, type DirProject,
+} from '../projects/ProjectsParts';
+
+/**
+ * Projects in the Studio layout (Joey's mockup 08, 2026-11-16, his yes to the defaults): the photo header, tabs by
+ * stage (Pre-Production sits with In Development), search with genre, format and place filters, the staff-picked
+ * Featured Projects, Browse Projects as rows or cards with Load more, and the side column with Create a Project
+ * (Filmmaker tier and up, and staff), My Projects, Collaboration Opportunities and the Project Spotlight.
+ */
+type Tab = 'all' | 'development' | 'production' | 'post_production' | 'completed' | 'saved';
+type Sort = 'recent' | 'interested' | 'title';
+type IconName = Parameters<typeof Icon>[0]['name'];
+const PAGE = 8;
+const TABS: { id: Tab; label: string; icon: IconName; stages?: StageKey[] }[] = [
+  { id: 'all', label: 'All Projects', icon: 'spaces' },
+  { id: 'development', label: 'In Development', icon: 'spark', stages: ['development', 'pre_production'] },
+  { id: 'production', label: 'In Production', icon: 'film', stages: ['production'] },
+  { id: 'post_production', label: 'Post-Production', icon: 'roughcuts', stages: ['post_production'] },
+  { id: 'completed', label: 'Completed', icon: 'applause', stages: ['completed'] },
+  { id: 'saved', label: 'Saved', icon: 'saved' },
+];
+const select = 'rounded-lg border border-line bg-surface px-3 py-2 text-sm focus:border-tungsten focus:outline-none';
+
+export function StudioProjects() {
+  const { viewer, account } = useViewer();
+  const navigate = useNavigate();
+  const version = useSession((s) => s.storeVersion);
+  const [params, setParams] = useSearchParams();
+  const tabParam = params.get('tab') as Tab | null;
+  const tab: Tab = tabParam && TABS.some((t) => t.id === tabParam) ? tabParam : 'all';
+  const [query, setQuery] = useState('');
+  const deferred = useDeferredValue(query.trim().toLowerCase());
+  const [genre, setGenre] = useState('');
+  const [format, setFormat] = useState('');
+  const [place, setPlace] = useState('');
+  const [need, setNeed] = useState<NeedKey | ''>('');
+  const [layout, setLayout] = useState<'list' | 'grid'>('list');
+  const [sort, setSort] = useState<Sort>('recent');
+  const [shown, setShown] = useState(PAGE);
+  const [dialog, setDialog] = useState<{ project?: DirProject } | null>(null);
+  const ids = { genre: useId(), format: useId(), place: useId(), sort: useId() };
+  const me = viewer.member?.id ?? null;
+
+  const { data: projects, isLoading } = useQuery({ queryKey: ['projects', version], queryFn: () => getProjects() });
+  const { data: dir = [] } = useQuery({ queryKey: ['project-directory', account.id, version], queryFn: () => getProjectDirectory(viewer) });
+  const { data: calls = [] } = useQuery({ queryKey: ['casting-calls', account.id, version], queryFn: () => listCastingCalls(viewer) });
+  const { data: canCreate } = useQuery({ queryKey: ['can-create-projects', account.id, version], queryFn: () => canCreateProjects(viewer) });
+
+  const all: DirProject[] = useMemo(() => {
+    const byId = new Map(dir.map((d) => [d.id, d]));
+    return (projects ?? []).filter((p) => p.kind === 'Project' && byId.has(p.id)).map((p) => ({ ...p, dir: byId.get(p.id)! }));
+  }, [projects, dir]);
+  const featured = useMemo(() => all.filter((p) => p.dir.featuredRank != null).sort((a, b) => a.dir.featuredRank! - b.dir.featuredRank!), [all]);
+  const featuredIds = featured.map((p) => p.id);
+  const genres = useMemo(() => [...new Set(all.map((p) => p.dir.genre).filter(Boolean))].sort(), [all]);
+  const places = useMemo(() => [...new Set(all.map((p) => p.dir.location).filter(Boolean))].sort(), [all]);
+  const cast = useMemo(() => castNeeded(calls), [calls]);
+  /** Open projects that need each thing; Cast Needed also counts projects with an open casting call. */
+  const counts = useMemo(() => Object.fromEntries(NEEDS.map((n) => [n.key, all.filter((p) => p.status !== 'closed' && p.dir.stageKey !== 'completed'
+    && (p.dir.needs.includes(n.key) || (n.key === 'cast' && (cast[p.id] ?? 0) > 0))).length])) as Record<NeedKey, number>, [all, cast]);
+
+  const results = useMemo(() => {
+    const stages = TABS.find((t) => t.id === tab)?.stages;
+    const base = all.filter((p) => (!stages || stages.includes(p.dir.stageKey))
+      && (tab !== 'saved' || p.dir.saved)
+      && (!genre || p.dir.genre === genre) && (!format || p.dir.format === format) && (!place || p.dir.location === place)
+      && (!need || p.dir.needs.includes(need) || (need === 'cast' && (cast[p.id] ?? 0) > 0))
+      && (!deferred || [p.title, p.summary, p.dir.genre, p.dir.format, p.dir.location, ...p.lookingFor].some((t) => t.toLowerCase().includes(deferred))));
+    const by: Record<Sort, (a: DirProject, b: DirProject) => number> = {
+      recent: (a, b) => b.dir.createdAt.localeCompare(a.dir.createdAt),
+      interested: (a, b) => b.dir.interested - a.dir.interested,
+      title: (a, b) => a.title.localeCompare(b.title),
+    };
+    return [...base].sort((a, b) => by[sort](a, b) || a.title.localeCompare(b.title));
+  }, [all, tab, genre, format, place, need, cast, deferred, sort]);
+  const mine = useMemo(() => (me ? all.filter((p) => p.ownerId === me || p.dir.faces.some((f) => f.id === me)) : []), [all, me]);
+  const spotlight = featured[featured.length - 1];
+  const filtering = Boolean(deferred || genre || format || place || need);
+  const canEdit = (p: DirProject) => Boolean(me && (p.ownerId === me || canModerate(viewer)));
+
+  const chooseTab = (id: Tab) => { setParams(id === 'all' ? {} : { tab: id }, { replace: true }); setShown(PAGE); };
+  const tabs = TABS.filter((t) => t.id !== 'saved' || me);
+
+  return (
+    <div className="flex flex-col gap-5">
+      <PhotoHeader photoId="projects-header" photoLabel="Projects header" eyebrow="Projects" title="Projects">
+        Develop, staff, and collaborate on films, series, shorts, and creative media.
+      </PhotoHeader>
+
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="flex min-w-0 flex-col gap-5">
+          <div role="group" aria-label="Project stages" className="no-scrollbar flex gap-1 overflow-x-auto rounded-xl border border-line bg-surface p-1.5">
+            {tabs.map((t) => (
+              <button key={t.id} type="button" aria-pressed={t.id === tab} onClick={() => chooseTab(t.id)}
+                className={clsx('inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2.5 text-[15px] transition',
+                  t.id === tab ? 'bg-gradient-to-b from-[#e8b94f] to-[#c9952f] font-semibold text-ink' : 'text-text hover:bg-surface-2')}>
+                <Icon name={t.icon} className="size-5 [stroke-width:1.45]" />{t.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+            <label className="relative flex-1">
+              <span className="sr-only">Search projects</span>
+              <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-text/85" />
+              <input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setShown(PAGE); }} placeholder="Search projects by title, genre, role, or keyword…"
+                className="w-full rounded-full border border-line bg-surface py-2.5 pl-11 pr-4 text-sm placeholder:text-text/85 focus:border-tungsten focus:outline-none" />
+            </label>
+            <div className="flex flex-wrap items-center gap-2">
+              <label htmlFor={ids.genre} className="sr-only">Genre</label>
+              <select id={ids.genre} value={genre} onChange={(e) => { setGenre(e.target.value); setShown(PAGE); }} className={select}>
+                <option value="">Genre</option>{genres.map((g) => <option key={g} value={g}>{g}</option>)}
+              </select>
+              <label htmlFor={ids.format} className="sr-only">Format</label>
+              <select id={ids.format} value={format} onChange={(e) => { setFormat(e.target.value); setShown(PAGE); }} className={select}>
+                <option value="">Format</option>{FORMATS.map((f) => <option key={f} value={f}>{f}</option>)}
+              </select>
+              <label htmlFor={ids.place} className="sr-only">Location</label>
+              <select id={ids.place} value={place} onChange={(e) => { setPlace(e.target.value); setShown(PAGE); }} className={select}>
+                <option value="">Location</option>{places.map((l) => <option key={l} value={l}>{l}</option>)}
+              </select>
+              <div role="group" aria-label="Layout" className="flex rounded-lg border border-line bg-surface p-0.5">
+                {(['grid', 'list'] as const).map((l) => (
+                  <button key={l} type="button" aria-pressed={layout === l} aria-label={l === 'grid' ? 'Cards' : 'Rows'} onClick={() => setLayout(l)}
+                    className={clsx('grid size-8 place-items-center rounded-md', layout === l ? 'bg-tungsten text-ink' : 'text-text hover:bg-surface-2')}>
+                    <Icon name={l === 'grid' ? 'spaces' : 'list'} className="size-4" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {need && (
+            <p className="flex flex-wrap items-center gap-3 text-sm">
+              Showing projects with <strong>{NEEDS.find((n) => n.key === need)?.label}</strong>
+              <button type="button" className="text-tungsten hover:underline" onClick={() => setNeed('')}>Show all</button>
+            </p>
+          )}
+
+          {tab === 'all' && !filtering && <FeaturedProjects projects={featured} />}
+
+          <section aria-labelledby="projects-list-title" className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="projects-list-title" className="font-display text-2xl">{tab === 'saved' ? 'Saved Projects' : 'Browse Projects'}</h2>
+              <div className="flex items-center gap-2">
+                <label htmlFor={ids.sort} className="text-sm text-text/85">Sort by</label>
+                <select id={ids.sort} value={sort} onChange={(e) => setSort(e.target.value as Sort)} className={select}>
+                  <option value="recent">Most Recent</option>
+                  <option value="interested">Most Interested</option>
+                  <option value="title">Title A to Z</option>
+                </select>
+              </div>
+            </div>
+            {isLoading ? <Skeleton className="h-96" /> : results.length === 0 ? (
+              <EmptyState level="h3" title={tab === 'saved' ? 'No saved projects yet' : 'No projects match yet'}>
+                {tab === 'saved' ? 'Tap the bookmark on any project to keep it here.' : 'Try another search, stage or filter.'}
+              </EmptyState>
+            ) : (
+              <>
+                <ul className={layout === 'grid' ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3' : 'flex flex-col gap-2'}>
+                  {results.slice(0, shown).map((p) => (
+                    <ProjectItem key={p.id} project={p} layout={layout} featuredIds={featuredIds} onEdit={canEdit(p) ? () => setDialog({ project: p }) : undefined} />
+                  ))}
+                </ul>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p role="status" className="text-sm text-text/85">Showing {Math.min(shown, results.length)} of {results.length} {results.length === 1 ? 'project' : 'projects'}</p>
+                  {shown < results.length && <button type="button" className={outlineButton} onClick={() => setShown((n) => n + PAGE)}>Load more</button>}
+                </div>
+              </>
+            )}
+          </section>
+        </div>
+
+        <aside aria-label="Your projects" className="flex flex-col gap-5">
+          <CreateProjectButton allowed={canCreate} onCreate={() => setDialog({})} />
+          <MyProjectsCard projects={mine} onViewAll={() => chooseTab('all')} />
+          <OpportunitiesCard counts={counts} picked={need} onPick={(k) => { setNeed(k); setShown(PAGE); }} />
+          <ProjectSpotlight project={spotlight} />
+        </aside>
+      </div>
+
+      {dialog && <ProjectDialog project={dialog.project} onClose={() => setDialog(null)} onSaved={(id) => { if (!dialog.project) navigate(projectPath({ id })); }} />}
+    </div>
+  );
+}
