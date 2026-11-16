@@ -190,4 +190,22 @@ describe('Studio Events (Joey’s mockup 09)', () => {
       expect(result.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
     }, 15000);
   }
+
+  it('shows each Upcoming Events row in List view with its red date tile and no photo (Joey, Nov 16: "Use date tiles")', async () => {
+    useSession.setState({ accountId: 'member' });
+    renderAt('/events');
+    await userEvent.click(await screen.findByRole('button', { name: 'List view' }, W));
+    const list = await screen.findByRole('list', { name: 'Upcoming Events' }, W);
+    const rows = within(list).getAllByRole('listitem');
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(row.querySelector('img')).toBeNull();
+      const tile = row.querySelector('.event-date-tile');
+      expect(tile).not.toBeNull();
+      expect(tile).toHaveClass('shrink-0');
+      expect(tile).toHaveAttribute('role', 'img');
+      expect(tile?.getAttribute('aria-label')).toMatch(/^(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day, [A-Z][a-z]+ \d+/);
+    }
+  });
 });
+

@@ -1,6 +1,7 @@
 /**
- * One row of the Studio "Upcoming Events" list (Joey's Events mockup): photo, red date chip, title, summary, place,
- * time, type pill, Register, and for staff a "…" menu with the classic page's edit and admin tools.
+ * One row of the Studio "Upcoming Events" list (Joey's Events mockup): red date tile, title, summary, place, time,
+ * type pill, Register, and for staff a "…" menu with the classic page's edit and admin tools. The row's photo gave way
+ * to the date tile (Joey, Nov 16: "Use date tiles"), as on the event page, cards, Discover and Search; banners stay.
  */
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import { Link } from 'react-router';
@@ -9,7 +10,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { canEditEventPictures, canManageEvent } from '@/core/permissions';
 import type { CommunityEvent } from '@/core/types';
 import { DateTile, Icon } from '@/design-system';
-import { Pill, PhotoImg, photoOr, toneFor, useStudioPhoto, whenLabel } from '../kit';
+import { Pill, photoOr, toneFor, useStudioPhoto, whenLabel } from '../kit';
 import { poolPhoto, type StudioPhotoId } from '../photos';
 import { LineIcon } from './icons';
 import { RegisterButton } from './RegisterButton';
@@ -50,13 +51,9 @@ export function EventStaffMenu({ event, onEdit }: { event: CommunityEvent; onEdi
 }
 
 export function EventRow({ event: e, onEdit, past = false }: { event: CommunityEvent; onEdit: () => void; past?: boolean }) {
-  const photo = useEventPhoto(e);
   return (
-    // The date tile on the left with the details beside it, on phones too (Joey, 2026-11-15).
-    <li className="studio-event-row grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 border-t border-line py-4 first:border-t-0 sm:grid-cols-[minmax(0,12rem)_auto_minmax(0,1fr)_auto]">
-      <Link to={`/events/${e.id}`} tabIndex={-1} aria-hidden className="hidden aspect-[16/9] overflow-hidden rounded-lg border border-line sm:block">
-        <PhotoImg photo={photo} />
-      </Link>
+    // The date tile on the left with the details beside it, on phones too (Joey, 2026-11-15). The tile never shrinks.
+    <li className="studio-event-row grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 border-t border-line py-4 first:border-t-0 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
       <RedDateChip iso={e.startsAt} eventId={e.id} />
       <div className="min-w-0">
         <h3 className="text-[17px] font-semibold leading-snug">
