@@ -35,6 +35,7 @@ import * as mockApi from './mockApi';
 import type * as Mock from './mockApi';
 import { supabase } from './supabaseClient';
 import { RESEND_NOT_CONNECTED } from '../email/labEmails';
+import { currentServiceConfig, ensureHumanPass, HUMAN_CHECK_FIRST, isHumanCheckError, setHumanPass, takeHumanToken } from '../services';
 
 // Row shapes, as the database returns them ---------------------------------------------------------
 
@@ -229,9 +230,12 @@ export const createPost: typeof Mock.createPost = async (_claimed, input) => {
     spaceId = space.id;
     visibility = space.visibility === 'public' ? 'public' : space.visibility === 'members' ? 'members' : 'space';
   }
+  const human = await ensureHumanPass('post');
+  if (human) return fail(human);
   const { data, error } = await supabase().from('posts')
     .insert({ author_id: auth.user.id, space_id: spaceId, visibility, body, media: input.media ?? null })
     .select('id').single<{ id: string }>();
+  if (error && isHumanCheckError(error.message)) { setHumanPass(null); return fail(HUMAN_CHECK_FIRST); }
   return error || !data ? fail(error) : loadPost(data.id);
 };
 
@@ -241,7 +245,10 @@ export const addComment: typeof Mock.addComment = async (_claimed, postId, body)
   if (richTextLength(text) > MAX_COMMENT_CHARS) return fail(`Comments can be up to ${MAX_COMMENT_CHARS} characters.`);
   const { data: auth } = await supabase().auth.getUser();
   if (!auth.user) return fail('Join the Collective to comment.');
+  const human = await ensureHumanPass('comment');
+  if (human) return fail(human);
   const { data, error } = await supabase().from('comments').insert({ post_id: postId, author_id: auth.user.id, body: text }).select(`*, author:profiles!comments_author_id_fkey(${AUTHOR_CARD})`).single<CommentRow>();
+  if (error && isHumanCheckError(error.message)) { setHumanPass(null); return fail(HUMAN_CHECK_FIRST); }
   return error || !data ? fail(error) : { ok: true, value: toComment(data) };
 };
 
@@ -444,6 +451,7 @@ export function toAccountSession(user: User | null | undefined): AccountSession 
 export function friendlyAuth(error: AuthError): string {
   if (error.status === 429 || /rate limit|too many/i.test(error.message)) return 'Too many tries. Wait a few minutes and try again.';
   if (/invalid login credentials/i.test(error.message)) return "That email and password don't match.";
+  if (/captcha/i.test(error.message)) return 'The “I’m human” check didn’t go through. Reload the page, let the check finish, then try again.';
   if (/email not confirmed/i.test(error.message)) return 'Confirm your email first: the link is in your inbox.';
   if (/already registered|already been registered/i.test(error.message)) return 'There is already an account with that email. Sign in, or reset your password.';
   if (/identity.*already exists|already linked/i.test(error.message)) return 'That account is already connected to another member.';
@@ -451,14 +459,26 @@ export function friendlyAuth(error: AuthError): string {
 }
 const authFail = <T>(error: AuthError): WriteResult<T> => ({ ok: false, errors: [friendlyAuth(error)] });
 
+/**
+ * Turnstile on sign-up, sign-in and password reset: while its module is on, Supabase Auth checks the token (its captcha
+ * setting). False: the check isn't finished yet. Off: nothing to add.
+ */
+function captchaFor(action: 'signup' | 'signin' | 'reset'): { captchaToken?: string } | false {
+  if (!currentServiceConfig().turnstile.on) return {};
+  const token = takeHumanToken(action);
+  return token ? { captchaToken: token } : false;
+}
+
 export const signUp: typeof Mock.signUp = async (input) => {
   const parsed = signUpSchema.safeParse(input);
   if (!parsed.success) return { ok: false, errors: issues(parsed) };
   const { email, password, firstName, lastName } = parsed.data;
+  const captcha = captchaFor('signup');
+  if (captcha === false) return { ok: false, errors: [HUMAN_CHECK_FIRST] };
   const { data, error } = await supabase().auth.signUp({
     email, password,
     // The database makes the handle from these (@josepheulo) when the account is created.
-    options: { data: { first_name: firstName, last_name: lastName, display_name: `${firstName} ${lastName}`.trim() }, emailRedirectTo: callbackUrl() },
+    options: { data: { first_name: firstName, last_name: lastName, display_name: `${firstName} ${lastName}`.trim() }, emailRedirectTo: callbackUrl(), ...captcha },
   });
   return error ? authFail(error) : { ok: true, value: { needsEmailConfirmation: !data.session } };
 };
@@ -466,7 +486,9 @@ export const signUp: typeof Mock.signUp = async (input) => {
 export const signIn: typeof Mock.signIn = async (email, password) => {
   const parsed = emailSchema.safeParse(email);
   if (!parsed.success || !password) return { ok: false, errors: [...issues(parsed), ...(password ? [] : ['Enter your password.'])] };
-  const { data, error } = await supabase().auth.signInWithPassword({ email: parsed.data, password });
+  const captcha = captchaFor('signin');
+  if (captcha === false) return { ok: false, errors: [HUMAN_CHECK_FIRST] };
+  const { data, error } = await supabase().auth.signInWithPassword({ email: parsed.data, password, options: captcha });
   return error ? authFail(error) : { ok: true, value: toAccountSession(data.user)! };
 };
 
@@ -488,7 +510,9 @@ export const connectSignInMethod: typeof Mock.connectSignInMethod = async (provi
 export const requestPasswordReset: typeof Mock.requestPasswordReset = async (email, redirectTo) => {
   const parsed = emailSchema.safeParse(email);
   if (!parsed.success) return { ok: false, errors: issues(parsed) };
-  const { error } = await supabase().auth.resetPasswordForEmail(parsed.data, { redirectTo: callbackUrl(redirectTo) });
+  const captcha = captchaFor('reset');
+  if (captcha === false) return { ok: false, errors: [HUMAN_CHECK_FIRST] };
+  const { error } = await supabase().auth.resetPasswordForEmail(parsed.data, { redirectTo: callbackUrl(redirectTo), ...captcha });
   if (error && (error.status === 429 || /rate limit/i.test(error.message))) return authFail(error);
   return { ok: true, value: true };
 };

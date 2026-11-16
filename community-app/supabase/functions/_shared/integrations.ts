@@ -9,6 +9,9 @@
  *   agora              no simple read exists, so only the saved values' shape is checked
  *   zoom               the same: the Video SDK and Meeting SDK credentials have no harmless read, so only their shape
  *   tmdb               TMDB's configuration, a harmless read
+ *   turnstile          Cloudflare's siteverify with a made-up token: a good secret gets the token refused, a bad one is named
+ *   cloudflare_realtime a new, unused Realtime session (it expires by itself)
+ *   posthog, cloudflare_web_analytics  public values with no harmless read, so only their shape is checked
  * Plain TypeScript, so the app's test runner checks it with fakes.
  */
 import { readAgoraConfig } from './agora.ts';
@@ -17,10 +20,12 @@ import type { EnvReader, KeyService } from './keys.ts';
 import { readStreamConfig } from './stream.ts';
 import { readZoomMeetingConfig, readZoomVideoConfig } from './zoom.ts';
 import { readTmdbKey } from './tmdb.ts';
+import { readTurnstileSecret } from './turnstile.ts';
+import { readRealtimeConfig } from './realtime.ts';
 
 export interface CheckResult { ok: boolean; message: string }
 
-export const CHECKABLE: readonly KeyService[] = ['anthropic', 'openai', 'gemini', 'cloudflare_stream', 'agora', 'zoom', 'resend', 'tmdb'];
+export const CHECKABLE: readonly KeyService[] = ['anthropic', 'openai', 'gemini', 'cloudflare_stream', 'agora', 'zoom', 'resend', 'tmdb', 'turnstile', 'posthog', 'cloudflare_realtime', 'cloudflare_web_analytics'];
 
 export function isCheckable(v: unknown): v is KeyService {
   return typeof v === 'string' && (CHECKABLE as readonly string[]).includes(v);
@@ -35,7 +40,27 @@ export function missingForCheck(service: KeyService, keys: EnvReader): CheckResu
   if (service === 'resend') return readResendConfig(keys) ? null : { ok: false, message: 'The Resend API key and the sender (EMAIL_FROM) are both needed.' };
   if (service === 'tmdb') return readTmdbKey(keys) ? null : { ok: false, message: 'No TMDB API key or read access token is saved here or set as a server secret.' };
   if (service === 'zoom') return readZoomVideoConfig(keys) || readZoomMeetingConfig(keys) ? null : { ok: false, message: 'Save a Zoom Video SDK key and secret, a Meeting SDK client ID and secret, or both.' };
+  if (service === 'turnstile') return readTurnstileSecret(keys) ? null : { ok: false, message: 'No Turnstile secret key is saved here or set as a server secret.' };
+  if (service === 'cloudflare_realtime') return readRealtimeConfig(keys) ? null : { ok: false, message: 'The Realtime app ID and app secret are both needed.' };
+  if (service === 'posthog' || service === 'cloudflare_web_analytics') return null;
   return readAgoraConfig(keys) ? null : { ok: false, message: 'The Agora App ID and App Certificate are both needed, 32 letters and digits each.' };
+}
+
+const POSTHOG_TOKEN = /^phc_[A-Za-z0-9]{20,100}$/;
+const BEACON_TOKEN = /^[A-Za-z0-9]{16,64}$/;
+
+/** PostHog's project token and Web Analytics' site token are public and have no harmless read: their shape is the check. */
+export function publicTokenCheck(service: 'posthog' | 'cloudflare_web_analytics', keys: EnvReader): CheckResult {
+  if (service === 'posthog') {
+    const token = keys('POSTHOG_PROJECT_TOKEN');
+    if (!token || !POSTHOG_TOKEN.test(token)) return { ok: false, message: 'No PostHog project token (it starts with phc_) is saved.' };
+    const region = keys('POSTHOG_REGION') ?? 'us';
+    return { ok: true, message: `The project token looks right (${region === 'eu' ? 'EU' : 'US'} region). Visits show in PostHog a minute after the module is on.` };
+  }
+  const token = keys('CLOUDFLARE_WEB_ANALYTICS_TOKEN');
+  return token && BEACON_TOKEN.test(token)
+    ? { ok: true, message: 'The site token looks right. Visits show in Cloudflare’s Web Analytics a few minutes after the module is on.' }
+    : { ok: false, message: 'No Web Analytics site token is saved.' };
 }
 
 /** Zoom has no harmless read for SDK credentials, so its check is the values' shape. */

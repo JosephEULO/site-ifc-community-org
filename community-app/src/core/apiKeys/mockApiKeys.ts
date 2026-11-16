@@ -4,13 +4,15 @@
  * "Check connection" only checks the saved values' shape (nothing is sent anywhere).
  */
 import { buildViewer } from '../api/mockApi';
+import { DEMO_KEYS_STORAGE } from './demoSaved';
 import { isSuperAdmin } from '../permissions';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
 import {
   type AiSettings, aiSettingsProblems, type AiSettingsStatus, type ApiKeysStatus, BUILT_IN_KEYS, customNameProblem, DEFAULT_AI_SETTINGS, hintOf, type IntegrationCheck,
-  type KeyService, keyValueProblem, type SavedKey,
+  type KeyService, keyValueProblem, type SavedKey, SERVICE_MODULE_KEYS, type ServiceModuleId,
 } from './types';
+import { adminStore } from '../api/adminStore';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 120;
 const delay = <T,>(value: T): Promise<T> => new Promise((resolve) => setTimeout(() => resolve(value), LATENCY_MS));
@@ -18,7 +20,7 @@ const trusted = (claimed: Viewer): Viewer => buildViewer(claimed.member?.id ?? n
 const fail = <T,>(message: string): Promise<WriteResult<T>> => delay({ ok: false, errors: [message] });
 
 export const API_KEYS_ADMIN_ONLY = 'Only the Super Admin can see API keys.';
-const KEY = 'ifc-demo-api-keys-v1';
+const KEY = DEMO_KEYS_STORAGE;
 
 /** Hints and which service, never values: the preview keeps no key. */
 interface State { keys: SavedKey[]; checks: ApiKeysStatus['checks']; shapeOk: Record<string, boolean>; ai: AiSettings }
@@ -66,6 +68,10 @@ export function removeApiKey(claimed: Viewer, name: string): Promise<WriteResult
   if (k.service !== 'custom') delete checks[k.service];
   const { [name]: _gone, ...shapeOk } = state.shapeOk;
   set({ ...state, keys: state.keys.filter((x) => x.name !== name), checks, shapeOk });
+  // Removing one of a module's keys switches the module off, as the database does.
+  for (const [module, names] of Object.entries(SERVICE_MODULE_KEYS)) {
+    if ((names as readonly string[]).includes(name)) adminStore.setModule(module as ServiceModuleId, false);
+  }
   return delay({ ok: true, value: view() });
 }
 

@@ -14,6 +14,7 @@ import { formatBytes } from './uploadAdapter';
 import { useUploads, type Attachment } from './useUploads';
 import { inspectVideo } from './videoFrame';
 import { IMAGE_LIMITS, optimizedPosterUrl, optimizeImage } from './imageOptimizer';
+import { HumanCheck } from '@/features/services/HumanCheck';
 
 const STAGES = ['Development', 'Pre-production', 'Production', 'Post-production', 'Picture lock', 'Festival run', 'Released'];
 const placeholder = (alt: string): MockStill => ({ from: '#4a3a1c', to: '#0b0b0d', alt });
@@ -325,6 +326,7 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
           </label>
         </div>
 
+        <HumanCheck action="post" />
         {errors.length > 0 && (
           <ul role="alert" className="border border-danger/50 bg-danger/10 p-3 text-sm text-text/90">{errors.map((er) => <li key={er}>{er}</li>)}</ul>
         )}

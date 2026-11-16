@@ -87,18 +87,23 @@ export const moderateLiveMessage: typeof Mock.moderateLiveMessage = async (_clai
   return error ? fail(error) : { ok: true, value: true };
 };
 
-interface UsageRow { settings: Record<string, unknown>; minutesThisMonth: number; nearLimit: boolean; atLimit: boolean }
+interface UsageRow { settings: Record<string, unknown>; minutesThisMonth: number; nearLimit: boolean; atLimit: boolean; realtimeGbThisMonth?: number; realtimeOn?: boolean; realtimeNearCap?: boolean; realtimeAtCap?: boolean }
 const toLiveSettings = (s: Record<string, unknown>): LiveSettings => ({
   cameraHosts: s.camera_hosts as LiveSettings['cameraHosts'], cameraProvider: asCameraProvider(s.camera_provider), cameraOn: Boolean(s.camera_on),
   monthlyMinuteCeiling: Number(s.monthly_minute_ceiling), warnAtPercent: Number(s.warn_at_percent),
   replayRetentionDays: s.replay_retention_days == null ? null : Number(s.replay_retention_days),
   meetingsOn: Boolean(s.meetings_on), meetingParticipantCap: Number(s.meeting_participant_cap ?? 10),
+  meetingProvider: s.meeting_provider === 'cloudflare_realtime' ? 'cloudflare_realtime' : 'zoom',
+  realtimeMonthlyGbCap: Number(s.realtime_monthly_gb_cap ?? 800), realtimeWarnPercent: Number(s.realtime_warn_percent ?? 80),
 });
 export const liveUsage: typeof Mock.liveUsage = async () => {
   const { data, error } = await db().rpc('live_usage');
   if (error || !data) return null;
   const r = data as UsageRow;
-  return { settings: toLiveSettings(r.settings), minutesThisMonth: Number(r.minutesThisMonth), nearLimit: r.nearLimit, atLimit: r.atLimit };
+  return {
+    settings: toLiveSettings(r.settings), minutesThisMonth: Number(r.minutesThisMonth), nearLimit: r.nearLimit, atLimit: r.atLimit,
+    realtimeGbThisMonth: Number(r.realtimeGbThisMonth ?? 0), realtimeOn: Boolean(r.realtimeOn), realtimeNearCap: Boolean(r.realtimeNearCap), realtimeAtCap: Boolean(r.realtimeAtCap),
+  };
 };
 
 export const saveLiveSettings: typeof Mock.saveLiveSettings = async (claimed, patch) => {
@@ -131,7 +136,7 @@ const counts = async (spaceId: string) => ((await db().rpc('meeting_counts', { s
 export const meetingAccess: typeof Mock.meetingAccess = async (_claimed, spaceId) => {
   const { data } = await db().rpc('meeting_access', { space: spaceId ?? null });
   const d = (data ?? {}) as Record<string, unknown>;
-  return { meetingsOn: Boolean(d.meetingsOn), canHost: Boolean(d.canHost), participantCap: Number(d.participantCap ?? 10), canJoinTier: Boolean(d.canJoinTier) };
+  return { meetingsOn: Boolean(d.meetingsOn), canHost: Boolean(d.canHost), participantCap: Number(d.participantCap ?? 10), canJoinTier: Boolean(d.canJoinTier), provider: d.provider === 'cloudflare_realtime' ? 'cloudflare_realtime' : 'zoom' };
 };
 
 export const spaceMeetings: typeof Mock.spaceMeetings = async (claimed, spaceId) => {

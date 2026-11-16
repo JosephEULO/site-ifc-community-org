@@ -20,6 +20,7 @@ import { RichText, RichTextField } from '@/features/richtext';
 import { richTextLength } from '@/core/richtext';
 import { AnswerControls, PollView, SaveButton } from '../community/PostExtras';
 import { ReportDialog } from '@/features/moderation/ReportDialog';
+import { HumanCheck } from '@/features/services/HumanCheck';
 
 const reactionMeta: Record<ReactionKey, { label: string; icon: 'applause' | 'insight' | 'heart' }> = {
   applause: { label: 'Applause', icon: 'applause' },
@@ -325,6 +326,7 @@ function PostCardInner({ item, spaceSlug, openComments = false }: PostCardProps)
                     size="sm"
                     minHeight="2.75rem"
                   />
+                  <HumanCheck action="comment" className="mt-2" />
                   {commentError && <p role="alert" className="mt-1 text-xs text-danger">{commentError}</p>}
                 </div>
                 <Button type="submit" disabled={!richTextLength(draft) || comment.isPending} className="px-4 py-2.5">Post</Button>

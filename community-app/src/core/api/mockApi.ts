@@ -42,6 +42,8 @@ export type { PageOwner } from '../about';
 import type { HeroSettings, HeroSlider, HeroSlide } from '../types';
 import type { AppNotification, InvitePreview, LabEmail, ModerationItem, PostTag, SpaceInvite } from '../types';
 import { emailOutbox, PREVIEW_EMAIL_LABEL, type StoredEmail } from '../email/labEmails';
+import { demoSavedKeyNames } from '../apiKeys/demoSaved';
+import { SERVICE_MODULE_KEYS, SERVICE_MODULE_NEEDS, type ServiceModuleId } from '../apiKeys/types';
 import type { ApplicationAction, ApplicationStatus, Comment, LabAnswers, LabApplication, SpaceVisibility, CommunityEvent, EventStatus, ProjectStatus, Member, MockStill, Post, PostMedia, PostVisibility, ProjectPreview, ReactionKey, Space, Viewer } from '../types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 180;
@@ -1148,6 +1150,10 @@ export function setCommunityModule(claimed: Viewer, id: CommunityModuleId, on: b
   const def = COMMUNITY_MODULES.find((m) => m.id === id);
   if (!def) return delay({ ok: false, errors: ['Unknown module.'] });
   if (adminStore.isModuleOn(id) === on) return delay({ ok: true, value: true });
+  // A free-service module needs its keys first, as on the real site (20261117300000_service_modules.sql).
+  if (on && id in SERVICE_MODULE_KEYS && !SERVICE_MODULE_KEYS[id as ServiceModuleId].every((n) => demoSavedKeyNames().includes(n))) {
+    return delay({ ok: false, errors: [SERVICE_MODULE_NEEDS[id as ServiceModuleId]] });
+  }
   adminStore.setModule(id, on);
   adminStore.log({ actorId: admin.actorId, area: 'module', summary: `Turned ${on ? 'on' : 'off'} ${def.label}`, detail: 'Community-wide' });
   return delay({ ok: true, value: true });

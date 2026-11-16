@@ -279,7 +279,9 @@ export type NotificationKind = 'mention' | 'reply' | 'reaction' | 'report_outcom
   // The Spaces page (Joey's mockup 07, 2026-11-16): a personal invite, a Space request, and the answer to one.
   | 'space_invite' | 'space_request' | 'space_request_answer'
   // Connections (Joey's build queue, 2026-11-16): someone asked to connect, and someone said yes.
-  | 'connection_request' | 'connection_accepted';
+  | 'connection_request' | 'connection_accepted'
+  // To the Super Admin: Cloudflare Realtime video reached the warning point of the monthly cap (2026-11-16).
+  | 'usage_alert';
 
 export interface AppNotification {
   id: string;

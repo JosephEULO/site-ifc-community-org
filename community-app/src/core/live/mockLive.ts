@@ -291,7 +291,11 @@ export function moderateLiveMessage(claimed: Viewer, messageId: string, action: 
 export function liveUsage(claimed: Viewer): Promise<LiveUsage | null> {
   if (!isSuperAdmin(trusted(claimed))) return delay(null);
   const c = state.settings.monthlyMinuteCeiling;
-  return delay({ settings: state.settings, minutesThisMonth: state.cameraMinutes, nearLimit: state.cameraMinutes >= (c * state.settings.warnAtPercent) / 100, atLimit: state.cameraMinutes >= c });
+  return delay({
+    settings: state.settings, minutesThisMonth: state.cameraMinutes, nearLimit: state.cameraMinutes >= (c * state.settings.warnAtPercent) / 100, atLimit: state.cameraMinutes >= c,
+    // The preview sends no video, so Realtime's estimate stays at 0.
+    realtimeGbThisMonth: 0, realtimeOn: adminStore.isModuleOn('realtime_video'), realtimeNearCap: false, realtimeAtCap: false,
+  });
 }
 
 export function saveLiveSettings(claimed: Viewer, patch: Partial<LiveSettings>): Promise<WriteResult<LiveUsage>> {
@@ -303,6 +307,9 @@ export function saveLiveSettings(claimed: Viewer, patch: Partial<LiveSettings>):
   if (!Number.isInteger(next.monthlyMinuteCeiling) || next.monthlyMinuteCeiling < 0 || next.monthlyMinuteCeiling > 10_000_000) return fail('The monthly ceiling must be a whole number of minutes.');
   if (!Number.isInteger(next.warnAtPercent) || next.warnAtPercent < 1 || next.warnAtPercent > 100) return fail('Warn at a percentage from 1 to 100.');
   if (next.replayRetentionDays !== null && (!Number.isInteger(next.replayRetentionDays) || next.replayRetentionDays < 7 || next.replayRetentionDays > 3650)) return fail('Keep replays for 7 to 3,650 days, or keep them all.');
+  if (next.meetingProvider !== 'zoom' && next.meetingProvider !== 'cloudflare_realtime') return fail('Choose Zoom or Cloudflare Realtime for meetings.');
+  if (!Number.isFinite(next.realtimeMonthlyGbCap) || next.realtimeMonthlyGbCap < 0 || next.realtimeMonthlyGbCap > 1_000) return fail('The monthly video cap is 0 to 1,000 GB, the free amount.');
+  if (!Number.isInteger(next.realtimeWarnPercent) || next.realtimeWarnPercent < 1 || next.realtimeWarnPercent > 100) return fail('Warn at a percentage from 1 to 100.');
   set({ settings: next });
   return liveUsage(v).then((u) => ({ ok: true as const, value: u! }));
 }
@@ -333,7 +340,8 @@ const mayRun = (v: Viewer, m: StoredMeeting) => m.privateFor
 export function meetingAccess(claimed: Viewer, spaceId?: string): Promise<MeetingAccess> {
   const v = trusted(claimed);
   const space = spaceId ? spaceStore.byId(spaceId) : undefined;
-  return delay({ meetingsOn: meetingsOn(), canHost: canHostMeeting(v, space), participantCap: state.settings.meetingParticipantCap, canJoinTier: canWatch(v) });
+  const realtime = state.settings.meetingProvider === 'cloudflare_realtime' && adminStore.isModuleOn('realtime_video');
+  return delay({ meetingsOn: meetingsOn(), canHost: canHostMeeting(v, space), participantCap: state.settings.meetingParticipantCap, canJoinTier: canWatch(v), provider: realtime ? 'cloudflare_realtime' : 'zoom' });
 }
 
 export function spaceMeetings(claimed: Viewer, spaceId: string): Promise<Meeting[]> {

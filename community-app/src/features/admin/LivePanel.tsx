@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
-import { CAMERA_HOST_LABELS, CAMERA_PROVIDER_LABELS, CAMERA_PROVIDERS, LIVE_IS_DEMO, liveUsage, MEETING_CAP, saveLiveSettings, type CameraHosts, type CameraProvider, type LiveUsage } from '@/core/live';
+import { CAMERA_HOST_LABELS, CAMERA_PROVIDER_LABELS, CAMERA_PROVIDERS, LIVE_IS_DEMO, liveUsage, MEETING_CAP, MEETING_PROVIDER_LABELS, REALTIME_FREE_GB, saveLiveSettings, type CameraHosts, type CameraProvider, type LiveUsage, type MeetingProvider } from '@/core/live';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { Button, Card, MockBadge, Notice, Skeleton } from '@/design-system';
@@ -38,10 +38,10 @@ export function LivePanel() {
 function LiveSettingsForm({ usage }: { usage: LiveUsage }) {
   const { viewer } = useViewer();
   const headingId = useId();
-  const ids = { provider: useId(), on: useId(), hosts: useId(), ceiling: useId(), warn: useId(), keep: useId(), days: useId(), meetings: useId(), cap: useId(), meetingsHeading: useId() };
+  const ids = { provider: useId(), on: useId(), hosts: useId(), ceiling: useId(), warn: useId(), keep: useId(), days: useId(), meetings: useId(), cap: useId(), meetingsHeading: useId(), meetingProvider: useId(), gbCap: useId(), gbWarn: useId() };
   const [s, setS] = useState(usage.settings);
   const [saved, setSaved] = useState(false);
-  const save = useAdminMutation(() => saveLiveSettings(viewer, { cameraProvider: s.cameraProvider, cameraOn: s.cameraOn, cameraHosts: s.cameraHosts, monthlyMinuteCeiling: s.monthlyMinuteCeiling, warnAtPercent: s.warnAtPercent, replayRetentionDays: s.replayRetentionDays, meetingsOn: s.meetingsOn, meetingParticipantCap: s.meetingParticipantCap }), () => setSaved(true));
+  const save = useAdminMutation(() => saveLiveSettings(viewer, { cameraProvider: s.cameraProvider, cameraOn: s.cameraOn, cameraHosts: s.cameraHosts, monthlyMinuteCeiling: s.monthlyMinuteCeiling, warnAtPercent: s.warnAtPercent, replayRetentionDays: s.replayRetentionDays, meetingsOn: s.meetingsOn, meetingParticipantCap: s.meetingParticipantCap, meetingProvider: s.meetingProvider, realtimeMonthlyGbCap: s.realtimeMonthlyGbCap, realtimeWarnPercent: s.realtimeWarnPercent }), () => setSaved(true));
   const put = <K extends keyof typeof s>(k: K, v: (typeof s)[K]) => { setSaved(false); setS((x) => ({ ...x, [k]: v })); };
   const pct = usage.settings.monthlyMinuteCeiling ? Math.min(100, Math.round((usage.minutesThisMonth / usage.settings.monthlyMinuteCeiling) * 100)) : 100;
   return (
@@ -93,7 +93,15 @@ function LiveSettingsForm({ usage }: { usage: LiveUsage }) {
         <fieldset aria-labelledby={ids.meetingsHeading} className="flex flex-col gap-3 border-t border-line pt-4">
           <legend className="sr-only">Meetings</legend>
           <h3 id={ids.meetingsHeading} className="font-display text-xl">Meetings</h3>
-          <p className="text-sm text-muted">Group video in a Space: several members on camera at once, inside the page. Hosts are the people who can go live in that Space; members who can see the Space and have Live’s tier can join. Meetings run on Zoom’s Video SDK and need its keys in Admin, API keys.</p>
+          <p className="text-sm text-muted">Group video in a Space, like workshops and Lounge calls: several members on camera at once, inside the page. Hosts are the people who can go live in that Space; members who can see the Space and have Live’s tier can join. Meetings run on Zoom’s Video SDK, or on Cloudflare Realtime once its module is on in Admin, Modules; each needs its keys in Admin, API keys.</p>
+          <label htmlFor={ids.meetingProvider} className={labelClass}>Meetings provider
+            <select id={ids.meetingProvider} className={inputClass} value={s.meetingProvider} onChange={(e) => put('meetingProvider', e.target.value as MeetingProvider)}>
+              {(Object.keys(MEETING_PROVIDER_LABELS) as MeetingProvider[]).map((k) => <option key={k} value={k}>{MEETING_PROVIDER_LABELS[k]}</option>)}
+            </select>
+            <span className="font-normal normal-case tracking-normal">{s.meetingProvider === 'cloudflare_realtime'
+              ? usage.realtimeOn ? 'Meetings use Cloudflare Realtime.' : 'Cloudflare Realtime is picked, but its module is off: meetings use Zoom until you switch it on in Admin, Modules.'
+              : 'Zoom bills each person’s minutes.'}</span>
+          </label>
           <div className="grid gap-4 sm:grid-cols-2">
             <label htmlFor={ids.meetings} className="flex items-center gap-2 self-center text-sm">
               <input id={ids.meetings} type="checkbox" checked={s.meetingsOn} onChange={(e) => put('meetingsOn', e.target.checked)} /> Meetings are on
@@ -103,10 +111,42 @@ function LiveSettingsForm({ usage }: { usage: LiveUsage }) {
               <span className="font-normal normal-case tracking-normal">From 2 to 200. Zoom bills each person’s minutes.</span>
             </label>
           </div>
+          {s.meetingProvider === 'cloudflare_realtime' && <RealtimeCap usage={usage} cap={s.realtimeMonthlyGbCap} warn={s.realtimeWarnPercent} ids={ids}
+            onCap={(v) => put('realtimeMonthlyGbCap', v)} onWarn={(v) => put('realtimeWarnPercent', v)} />}
         </fieldset>
         <Errors errors={save.errors} />
         <div className="flex items-center gap-3"><Button type="submit" disabled={save.pending}>Save Live settings</Button><p role="status" className="text-sm text-muted">{saved ? 'Saved.' : ''}</p></div>
       </form>
     </section>
+  );
+}
+
+/**
+ * Cloudflare Realtime's own cap (Joey, 2026-11-16): the first 1,000 GB of video each month are free, then $0.05 per GB.
+ * The server counts each month's video from the feeds it connects; at the warning you get a notice, and at the cap
+ * nobody can join a Realtime meeting until the month turns. The cap can't go past the free 1,000 GB. Cloudflare's bill is
+ * the final word.
+ */
+function RealtimeCap({ usage, cap, warn, ids, onCap, onWarn }: { usage: LiveUsage; cap: number; warn: number; ids: { gbCap: string; gbWarn: string }; onCap: (v: number) => void; onWarn: (v: number) => void }) {
+  const savedCap = usage.settings.realtimeMonthlyGbCap;
+  const pct = savedCap ? Math.min(100, Math.round((usage.realtimeGbThisMonth / savedCap) * 100)) : 100;
+  return (
+    <div className="flex flex-col gap-3 border border-line bg-surface-2 p-4">
+      <p className="text-xs uppercase tracking-wider text-muted">Cloudflare Realtime video this month (estimate)</p>
+      <p className="font-display text-2xl tabular-nums">{usage.realtimeGbThisMonth.toLocaleString(undefined, { maximumFractionDigits: 1 })} GB <span className="text-base text-muted">of {savedCap.toLocaleString()} GB</span></p>
+      <div className="h-2 w-full bg-surface" role="progressbar" aria-label="Realtime video used this month" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><div className="h-2 bg-tungsten" style={{ width: `${pct}%` }} /></div>
+      {usage.realtimeAtCap ? <p className="text-sm text-danger">The cap is reached: Realtime meetings can’t be joined until next month, unless you raise it.</p>
+        : usage.realtimeNearCap ? <p className="text-sm text-tungsten">Nearly at the cap.</p> : null}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label htmlFor={ids.gbCap} className={labelClass}>Monthly cap (GB)
+          <input id={ids.gbCap} type="number" min={0} max={REALTIME_FREE_GB} step={10} className={inputClass} value={cap} onChange={(e) => onCap(Math.min(REALTIME_FREE_GB, Math.max(0, Number(e.target.value))))} />
+          <span className="font-normal normal-case tracking-normal">{'At most the free ' + REALTIME_FREE_GB.toLocaleString() + ' GB a month, so video never costs money. Cloudflare charges past that, so the site stops first.'}</span>
+        </label>
+        <label htmlFor={ids.gbWarn} className={labelClass}>Warn me at (percent of the cap)
+          <input id={ids.gbWarn} type="number" min={1} max={100} className={inputClass} value={warn} onChange={(e) => onWarn(Number(e.target.value))} />
+          <span className="font-normal normal-case tracking-normal">You get one notice a month when video reaches this point.</span>
+        </label>
+      </div>
+    </div>
   );
 }

@@ -8,6 +8,7 @@ import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { Button, ButtonLink, ErrorList, Notice, TextField } from '@/design-system';
 import { AuthLayout, OAuthButtons, OrDivider, PasswordField, isDemoAnswer } from './AuthParts';
+import { HumanCheck } from '@/features/services/HumanCheck';
 
 /** In the preview: the demo accounts, one tap each (the same ones as the switcher at the top right). */
 function DemoAccountPicker() {
@@ -88,6 +89,7 @@ export function SignInPage() {
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <TextField label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <PasswordField label="Password" autoComplete="current-password" value={password} onChange={setPassword} />
+        <HumanCheck action="signin" />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link to="/forgot-password" className="text-sm text-tungsten hover:underline">Forgot your password?</Link>
           <Button type="submit" disabled={pending}>{pending ? 'Signing in…' : 'Sign in'}</Button>

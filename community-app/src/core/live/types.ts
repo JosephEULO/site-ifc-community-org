@@ -69,10 +69,21 @@ export interface LiveSettings {
   meetingsOn: boolean;
   /** The most people in one meeting at a time, 2 to 200. */
   meetingParticipantCap: number;
+  /** Meetings' video: Zoom (the default) or Cloudflare Realtime (used once its module is on with keys). */
+  meetingProvider: MeetingProvider;
+  /** Cloudflare Realtime: the site's own monthly cap, in GB (the first 1,000 GB a month are free), and when to warn. */
+  realtimeMonthlyGbCap: number;
+  realtimeWarnPercent: number;
 }
-export interface LiveUsage { settings: LiveSettings; minutesThisMonth: number; nearLimit: boolean; atLimit: boolean }
+export interface LiveUsage {
+  settings: LiveSettings; minutesThisMonth: number; nearLimit: boolean; atLimit: boolean;
+  /** Cloudflare Realtime this month: the site's estimate, in GB. */
+  realtimeGbThisMonth: number; realtimeOn: boolean; realtimeNearCap: boolean; realtimeAtCap: boolean;
+}
 
-export const DEFAULT_LIVE_SETTINGS: LiveSettings = { cameraHosts: 'same_as_embedded', cameraProvider: 'cloudflare_stream', cameraOn: false, monthlyMinuteCeiling: 10000, warnAtPercent: 80, replayRetentionDays: null, meetingsOn: false, meetingParticipantCap: 10 };
+export const DEFAULT_LIVE_SETTINGS: LiveSettings = { cameraHosts: 'same_as_embedded', cameraProvider: 'cloudflare_stream', cameraOn: false, monthlyMinuteCeiling: 10000, warnAtPercent: 80, replayRetentionDays: null, meetingsOn: false, meetingParticipantCap: 10, meetingProvider: 'zoom', realtimeMonthlyGbCap: 800, realtimeWarnPercent: 80 };
+/** Cloudflare Realtime's free amount each month, in GB. */
+export const REALTIME_FREE_GB = 1000;
 
 export const CAMERA_HOST_LABELS: Record<CameraHosts, string> = {
   same_as_embedded: 'Same as embedded Live (the Super Admin, community moderators and a Space’s moderators)',
@@ -130,7 +141,12 @@ export interface MeetingAccess {
   participantCap: number;
   /** Has Live's tier (meetings' hosts and moderators can join without it). */
   canJoinTier: boolean;
+  /** Which video service meetings use: Zoom, or Cloudflare Realtime once its module is on (Admin, Live and Modules). */
+  provider: MeetingProvider;
 }
+
+export type MeetingProvider = 'zoom' | 'cloudflare_realtime';
+export const MEETING_PROVIDER_LABELS: Record<MeetingProvider, string> = { zoom: 'Zoom (Video SDK)', cloudflare_realtime: 'Cloudflare Realtime' };
 
 export interface NewMeeting { spaceId: string; title: string; description: string; /** Null: start now. */ startsAt: string | null }
 

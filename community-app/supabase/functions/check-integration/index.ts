@@ -4,7 +4,7 @@
  * (keys only by their last 4 characters). Super Admin only. Not deployed anywhere yet; untested against the services.
  * See ../_shared/integrations.ts for what each check reads. Stripe has its own check in Admin, Billing (stripe-status).
  *
- * POST { service: 'anthropic' | 'openai' | 'gemini' | 'cloudflare_stream' | 'agora' | 'zoom' | 'resend' | 'tmdb' } with the Super Admin's
+ * POST { service: 'anthropic' | 'openai' | 'gemini' | 'cloudflare_stream' | 'agora' | 'zoom' | 'resend' | 'tmdb' | 'turnstile' | 'posthog' | 'cloudflare_realtime' | 'cloudflare_web_analytics' } with the Super Admin's
  * Supabase sign-in.
  * Environment: SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY (set by Supabase), APP_ORIGIN; each service's
  * secrets are the fallback for keys not saved in the dashboard.
@@ -14,8 +14,10 @@ import { createClient } from 'npm:@supabase/supabase-js@2.119.0';
 import { corsHeaders, json } from '../_shared/http.ts';
 import {
   agoraCheck, zoomCheck, type CheckResult, cloudflareCheckRequest, describeAnthropicCheck, describeCloudflareCheck, describeModelListCheck, describeResendCheck,
-  geminiCheckRequest, isCheckable, missingForCheck, openaiCheckRequest, resendCheckRequest,
+  geminiCheckRequest, isCheckable, missingForCheck, openaiCheckRequest, publicTokenCheck, resendCheckRequest,
 } from '../_shared/integrations.ts';
+import { describeRealtimeCheck, newSession, readRealtimeConfig } from '../_shared/realtime.ts';
+import { describeTurnstileCheck, readTurnstileSecret, siteverifyRequest } from '../_shared/turnstile.ts';
 import { KEY_NAMES, keyReader } from '../_shared/keys.ts';
 import { describeTmdbCheck, readTmdbKey, tmdbRequest } from '../_shared/tmdb.ts';
 
@@ -34,7 +36,7 @@ Deno.serve(async (req: Request) => {
   let body: { service?: string };
   try { body = await req.json(); } catch { return json({ error: 'That request can’t be read.' }, 400, cors); }
   const service = body.service;
-  if (!isCheckable(service)) return json({ error: 'Choose the Claude API, OpenAI, Google Gemini, Cloudflare Stream, Agora, Zoom, Resend or TMDB.' }, 400, cors);
+  if (!isCheckable(service)) return json({ error: 'Choose one of the services listed in Admin, API keys.' }, 400, cors);
 
   const server = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
   const keys = await keyReader(server, KEY_NAMES[service], (name) => Deno.env.get(name));
@@ -44,6 +46,16 @@ Deno.serve(async (req: Request) => {
     try {
       if (service === 'zoom') {
         result = zoomCheck(keys);
+      } else if (service === 'posthog' || service === 'cloudflare_web_analytics') {
+        result = publicTokenCheck(service, keys);
+      } else if (service === 'turnstile') {
+        const request = siteverifyRequest(readTurnstileSecret(keys)!, 'connection-check-token', null, crypto.randomUUID());
+        const res = await fetch(request.url, request.init);
+        result = describeTurnstileCheck(res.status, await res.json().catch(() => null));
+      } else if (service === 'cloudflare_realtime') {
+        const request = newSession(readRealtimeConfig(keys)!);
+        const res = await fetch(request.url, request.init);
+        result = describeRealtimeCheck(res.status, await res.json().catch(() => null));
       } else if (service === 'agora') {
         result = agoraCheck(keys);
       } else if (service === 'anthropic') {

@@ -3,7 +3,7 @@
  * the browser only ever sees a key's last 4 characters. OpenAI and Gemini keys are used only when picked as the AI provider. The same rules as the database
  * (supabase/migrations/20261113150000_api_keys.sql). Stripe's keys stay in Admin, Billing.
  */
-export type KeyService = 'anthropic' | 'openai' | 'gemini' | 'cloudflare_stream' | 'agora' | 'zoom' | 'resend' | 'tmdb';
+export type KeyService = 'anthropic' | 'openai' | 'gemini' | 'cloudflare_stream' | 'agora' | 'zoom' | 'resend' | 'tmdb' | 'turnstile' | 'posthog' | 'cloudflare_realtime' | 'cloudflare_web_analytics';
 
 export interface BuiltInKey {
   name: string;
@@ -44,6 +44,15 @@ export const SERVICES: { id: KeyService; label: string; about: string; links: Ke
     links: [{ label: 'Resend: API keys', url: 'https://resend.com/api-keys' }, { label: 'Resend: domains', url: 'https://resend.com/domains' }] },
   { id: 'tmdb', label: 'TMDB (The Movie Database)', about: 'Lets members import their film and TV credits from their IMDb link. Until a key is saved, the import button stays hidden. TMDB’s free API is for non-commercial use: check its commercial terms before paid tiers turn on.',
     links: [{ label: 'TMDB: API settings', url: 'https://www.themoviedb.org/settings/api' }, { label: 'TMDB API terms', url: 'https://www.themoviedb.org/api-terms-of-use' }] },
+  // Free services as modules (Joey, 2026-11-16). Each module in Admin, Modules switches on once its keys are saved here.
+  { id: 'turnstile', label: 'Cloudflare Turnstile', about: 'The quiet “I’m human” check on sign-up, sign-in, password reset, new posts and comments. Free. Make a widget for ifc-staging.pages.dev and localhost in Managed mode, save both keys, then switch Turnstile on in Admin, Modules. Last, put the same secret key in Supabase (Authentication, Attack Protection, Enable CAPTCHA protection, Cloudflare Turnstile).',
+    links: [{ label: 'Cloudflare: Turnstile widgets', url: 'https://dash.cloudflare.com/?to=/:account/turnstile' }, { label: 'Supabase: CAPTCHA protection', url: 'https://supabase.com/docs/guides/auth/auth-captcha' }] },
+  { id: 'posthog', label: 'PostHog', about: 'How members use the site, and errors as they happen. Free up to 1 million events and 100,000 errors a month; without a card on file it never charges. Session recordings stay off, typing and page text are never sent, and members are counted by an id, never a name or email.',
+    links: [{ label: 'PostHog: project settings', url: 'https://us.posthog.com/settings/project' }] },
+  { id: 'cloudflare_realtime', label: 'Cloudflare Realtime', about: 'Video for workshops and Lounge calls (Meetings), inside the page. The first 1,000 GB of video each month is free, then $0.05 per GB: the monthly cap in Admin, Live stops calls before that. Pick Cloudflare Realtime as the Meetings provider in Admin, Live, and switch it on in Admin, Modules.',
+    links: [{ label: 'Cloudflare: Realtime apps', url: 'https://dash.cloudflare.com/?to=/:account/realtime/sfu' }, { label: 'Realtime pricing', url: 'https://developers.cloudflare.com/realtime/sfu/platform/pricing/' }] },
+  { id: 'cloudflare_web_analytics', label: 'Cloudflare Web Analytics', about: 'Simple visitor counts and top pages, free, with no cookies and no banner. Add the site in Cloudflare’s Web Analytics, open Manage site and copy only the token from the snippet. Don’t also switch on Web Analytics in the Pages project: one counter per page.',
+    links: [{ label: 'Cloudflare: Web Analytics', url: 'https://dash.cloudflare.com/?to=/:account/web-analytics' }] },
 ];
 
 /** Stripe's pages, shown in Admin, Billing and on its card in API keys. */
@@ -71,7 +80,29 @@ export const BUILT_IN_KEYS: BuiltInKey[] = [
   { name: 'EMAIL_FROM', service: 'resend', label: 'Sender', help: 'Like Indie Film Lab <lab@theindiefilmcollective.org>.', pattern: /^([^<>@]{1,80} <)?[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}>?$/, problem: 'Write the sender like Indie Film Lab <lab@theindiefilmcollective.org>.' },
   { name: 'TMDB_API_KEY', service: 'tmdb', label: 'API key or read access token', help: 'In your TMDB account settings, under API: the API key (32 letters and digits) or the API read access token (starts with eyJ).', pattern: /^([a-f0-9]{32}|eyJ[A-Za-z0-9._-]{100,})$/, problem: 'Paste the TMDB API key (32 letters and digits) or the API read access token (it starts with eyJ).' },
   { name: 'EMAIL_REPLY_TO', service: 'resend', label: 'Reply-to (optional)', help: 'One email address.', pattern: /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/, problem: 'The reply-to is one email address.', optional: true },
+  { name: 'TURNSTILE_SITE_KEY', service: 'turnstile', label: 'Site key', help: 'Starts with 0x. A public value: it sits in the page.', pattern: /^0x[A-Za-z0-9_-]{16,80}$/, problem: 'A Turnstile site key starts with 0x, as Cloudflare shows it.' },
+  { name: 'TURNSTILE_SECRET_KEY', service: 'turnstile', label: 'Secret key', help: 'Starts with 0x. Only the server uses it.', pattern: /^0x[A-Za-z0-9_-]{16,120}$/, problem: 'A Turnstile secret key starts with 0x, as Cloudflare shows it.' },
+  { name: 'POSTHOG_PROJECT_TOKEN', service: 'posthog', label: 'Project token', help: 'Starts with phc_. A public value: it sits in the page.', pattern: /^phc_[A-Za-z0-9]{20,100}$/, problem: 'A PostHog project token starts with phc_.' },
+  { name: 'POSTHOG_REGION', service: 'posthog', label: 'Region (optional)', help: 'Type us or eu: the region you picked at sign-up. US if not saved.', pattern: /^(us|eu)$/, problem: 'Choose US or EU, the region you picked when you signed up for PostHog.', optional: true },
+  { name: 'CLOUDFLARE_REALTIME_APP_ID', service: 'cloudflare_realtime', label: 'App ID', help: '32 letters and digits, from the Realtime app.', pattern: /^[a-f0-9]{32}$/, problem: 'The Realtime App ID is 32 letters and digits (a to f, 0 to 9).' },
+  { name: 'CLOUDFLARE_WEB_ANALYTICS_TOKEN', service: 'cloudflare_web_analytics', label: 'Site token', help: 'Only the token from the snippet: the letters and digits after "token":, without the quotes. A public value.', pattern: /^[A-Za-z0-9]{16,64}$/, problem: 'Paste only the token from the Web Analytics snippet: the letters and digits after "token":, without the quotes.' },
+  { name: 'CLOUDFLARE_REALTIME_APP_SECRET', service: 'cloudflare_realtime', label: 'App secret', help: 'The same app’s secret (sometimes called the App Token).', pattern: /^[A-Za-z0-9_-]{32,200}$/, problem: 'Paste the Realtime App Secret as Cloudflare shows it.' },
 ];
+
+/** The keys each free-service module needs before it can be switched on (the database's private.service_module_keys). */
+export const SERVICE_MODULE_KEYS = {
+  turnstile: ['TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET_KEY'],
+  posthog: ['POSTHOG_PROJECT_TOKEN'],
+  realtime_video: ['CLOUDFLARE_REALTIME_APP_ID', 'CLOUDFLARE_REALTIME_APP_SECRET'],
+  web_analytics: ['CLOUDFLARE_WEB_ANALYTICS_TOKEN'],
+} as const;
+export type ServiceModuleId = keyof typeof SERVICE_MODULE_KEYS;
+export const SERVICE_MODULE_NEEDS: Record<ServiceModuleId, string> = {
+  turnstile: 'Save the Turnstile site key and secret key in Admin, API keys first.',
+  posthog: 'Save the PostHog project token in Admin, API keys first.',
+  realtime_video: 'Save the Cloudflare Realtime app ID and app secret in Admin, API keys first.',
+  web_analytics: 'Save the Cloudflare Web Analytics site token in Admin, API keys first.',
+};
 
 export interface SavedKey { name: string; service: KeyService | 'custom'; hint: string | null; updatedAt: string }
 export interface IntegrationCheck { checkedAt: string; ok: boolean; message: string }

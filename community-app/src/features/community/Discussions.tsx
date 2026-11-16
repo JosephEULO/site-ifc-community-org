@@ -9,6 +9,7 @@ import { timeAgo } from '@/core/format';
 import type { Space } from '@/core/types';
 import { Button, Card, EmptyState, ErrorList, fieldLabelClass, inputClass, Skeleton } from '@/design-system';
 import { RichTextField } from '@/features/richtext';
+import { HumanCheck } from '@/features/services/HumanCheck';
 
 function NewDiscussion({ space, categories, onDone }: { space: Space; categories: { id: string; name: string }[]; onDone: () => void }) {
   const { viewer } = useViewer();
@@ -47,6 +48,7 @@ function NewDiscussion({ space, categories, onDone }: { space: Space; categories
         )}
         <span id="discussion-body" className={fieldLabelClass}>What you’d like to talk about</span>
         <RichTextField labelId="discussion-body" value={body} onChange={setBody} maxLength={6000} variant="full" minHeight="6rem" />
+        <HumanCheck action="post" />
         <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={onDone}>Cancel</Button><Button type="submit" disabled={start.isPending}>Start discussion</Button></div>
       </form>
     </Card>

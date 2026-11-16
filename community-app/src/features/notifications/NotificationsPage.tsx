@@ -37,6 +37,7 @@ export function notificationText(n: AppNotification): string {
     case 'space_request_answer': return n.detail === 'approved' ? 'Your Space request was approved. Your new Space is ready.' : 'Your Space request wasn’t approved this time';
     case 'connection_request': return `${who} wants to connect with you`;
     case 'connection_accepted': return `${who} accepted your connection request`;
+    case 'usage_alert': return n.detail ? `${n.detail}. Check the cap in Admin, Live.` : 'Video calls are nearing this month’s cap. Check Admin, Live.';
     case 'live_now': return `${who} is live${n.space ? ` in ${n.space.name}` : ''}`;
     default: return 'Something new for you';
   }

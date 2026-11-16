@@ -9,6 +9,7 @@ import { AiBadge, showsAiTag, Button, ButtonLink, Card, EmptyState, Icon, MockBa
 import { Errors } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { LiveDot } from './LiveParts';
+import { RealtimeMeetingRoom } from './RealtimeMeetingRoom';
 import { meetingWhen } from './SpaceMeetings';
 
 /** Keep this member's seat while they're in (the cap counts seats seen in the last 35 minutes). */
@@ -48,7 +49,7 @@ export function MeetingPage() {
       {meeting.status === 'ended' && <Notice>This meeting has ended.</Notice>}
       {meeting.status === 'scheduled' && <Scheduled meeting={meeting} canRun={canRun} />}
       {meeting.status === 'live' && (canJoin
-        ? <Room meeting={meeting} canRun={canRun} />
+        ? access?.provider === 'cloudflare_realtime' && !LIVE_IS_DEMO ? <RealtimeMeetingRoom meeting={meeting} canRun={canRun} /> : <Room meeting={meeting} canRun={canRun} />
         : <Card className="flex flex-col items-start gap-3 p-6">
             <h2 className="font-display text-2xl">Meetings are part of Emerging Storyteller and up</h2>
             <p className="text-sm text-muted">Upgrade your membership to join meetings on video.</p>

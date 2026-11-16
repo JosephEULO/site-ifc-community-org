@@ -6,6 +6,7 @@ import { RESET_PASSWORD_PATH, passwordProblems } from '@/core/auth/account';
 import { useLiveSession } from '@/core/auth/liveSession';
 import { Button, ButtonLink, ErrorList, Notice, Skeleton, TextField } from '@/design-system';
 import { AuthLayout, PasswordField, callbackUrl, isDemoAnswer } from './AuthParts';
+import { HumanCheck } from '@/features/services/HumanCheck';
 
 /** Step one of a reset: ask for the email. The answer is the same whether or not it has an account. */
 export function ForgotPasswordPage() {
@@ -40,6 +41,7 @@ export function ForgotPasswordPage() {
         <form onSubmit={submit} noValidate className="flex flex-col gap-4">
           <TextField label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={errors.length > 0} />
           <ErrorList errors={errors} />
+          <HumanCheck action="reset" />
           <Button type="submit" disabled={pending} className="self-end">{pending ? 'Sending…' : 'Send the link'}</Button>
         </form>
       )}

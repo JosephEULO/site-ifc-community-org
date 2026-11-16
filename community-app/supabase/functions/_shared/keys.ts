@@ -25,6 +25,11 @@ export const KEY_NAMES = {
   resend: ['RESEND_API_KEY', 'EMAIL_FROM', 'EMAIL_REPLY_TO'],
   // Importing members' credits from their IMDb link, through The Movie Database.
   tmdb: ['TMDB_API_KEY'],
+  // Free services as modules (2026-11-16): Turnstile's secret checks posts and comments; Realtime runs Meetings' video.
+  turnstile: ['TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET_KEY'],
+  posthog: ['POSTHOG_PROJECT_TOKEN', 'POSTHOG_REGION'],
+  cloudflare_realtime: ['CLOUDFLARE_REALTIME_APP_ID', 'CLOUDFLARE_REALTIME_APP_SECRET'],
+  cloudflare_web_analytics: ['CLOUDFLARE_WEB_ANALYTICS_TOKEN'],
 } as const;
 
 export type KeyService = keyof typeof KEY_NAMES;

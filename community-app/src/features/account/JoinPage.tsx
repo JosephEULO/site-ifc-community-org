@@ -10,6 +10,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { Button, ButtonLink, ErrorList, MockBadge, TextField } from '@/design-system';
 import { useRefreshSession } from './SessionSync';
 import { AuthLayout, OAuthButtons, OrDivider, PasswordField, isDemoAnswer } from './AuthParts';
+import { HumanCheck } from '@/features/services/HumanCheck';
 
 type FieldKey = keyof SignUpInput;
 const ORDER: FieldKey[] = ['firstName', 'lastName', 'email', 'password'];
@@ -121,6 +122,7 @@ export function JoinPage() {
           <PasswordField label="Password" name="password" autoComplete="new-password" value={input.password} onChange={(password) => setInput((v) => ({ ...v, password }))} error={shown.password} showRules />
         </div>
         <p className="text-xs text-muted">Your handle is made from your name (Joseph Eulo becomes @josepheulo). You can change it in Settings. Joining never gives access to Indie Film Lab: that needs an application and Joseph's approval.</p>
+        <HumanCheck action="signup" />
         <ErrorList errors={errors} title="We couldn't create your account:" />
         <div className="flex flex-wrap items-center justify-between gap-3">
           {BACKEND === 'mock' ? <MockBadge>Preview: makes a demo profile in this browser</MockBadge> : <span />}

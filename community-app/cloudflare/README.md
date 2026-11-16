@@ -38,3 +38,12 @@ Pages project and redeploy. To switch back, set `VITE_MEDIA_BACKEND=supabase`.
   `SUPABASE_SERVICE_ROLE_KEY_STAGING` / `_DEV` by `.github/workflows/cloudflare-functions.yml`.
 - On the free Workers plan each request gets 10 ms of CPU. The functions mostly wait on the network (database, Claude,
   Stripe), which doesn't count, but if one hits the limit it moves back with the list switch.
+
+### Supabase key types (note for early 2027)
+
+The functions Worker uses the legacy `service_role` key (a JWT) for now, the same key the Edge Functions get. Supabase
+retires legacy keys in early 2027. Moving to a new `sb_secret_...` key should be only a GitHub secret change, because
+the functions reach Supabase through supabase-js, which sends the key in the `apikey` header, and daily-upkeep only
+compares its `Authorization` header with the key. Two things to check on the day: supabase-js calls made with the
+secret key succeed (Supabase refuses an `sb_` key sent alone as a bearer token), and nothing sends the secret key from
+a browser (Supabase refuses those). The public anon keys in the wrangler files move to `sb_publishable_...` the same way.

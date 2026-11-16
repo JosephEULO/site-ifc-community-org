@@ -66,3 +66,16 @@ export function cameraAdapter(): CameraAdapter {
     return { status: 200, body: data ?? {} };
   });
 }
+
+export { RealtimeRoom, type RoomCall } from './realtimeRoom';
+
+/** Calls the realtime-room function (Meetings on Cloudflare Realtime); errors come back with their status and message. */
+export const realtimeCall: import('./realtimeRoom').RoomCall = async (body) => {
+  const { data, error } = await supabase().functions.invoke('realtime-room', { body });
+  if (error) {
+    const ctx = (error as { context?: Response }).context;
+    const answer = ctx ? await ctx.json().catch(() => ({})) : {};
+    return { status: ctx?.status ?? 500, body: answer as Record<string, unknown> };
+  }
+  return { status: 200, body: (data ?? {}) as Record<string, unknown> };
+};

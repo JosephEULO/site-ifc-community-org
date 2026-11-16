@@ -34,10 +34,15 @@ export const COMMUNITY_MODULES = [
   { id: 'challenges', label: 'Challenges', description: 'Film challenges (weekly, monthly, festival) and the yearly Script to Screen. Each has a kickoff, a production period, a deadline and a screening, which show in Events. Members enter with a film link (or a script PDF); entries show in a gallery after the deadline, and the team picks the winners.' },
   { id: 'connections', label: 'Connections', description: 'Members ask to connect with each other; the other person accepts or declines. Connect buttons on member cards and profiles, a Connections page with requests, and a notice for each request and each yes. Only the two people involved see a request.' },
   { id: 'member_perks', label: 'Member perks', description: 'Discounts from local businesses and gear houses, members-only screenings and other perks the team lists, each with a code or link. Members only.' },
+  // Free services (Joey, 2026-11-16). Each starts off and can only be switched on once its keys are saved in Admin, API keys.
+  { id: 'turnstile', label: 'Cloudflare Turnstile', description: 'A quiet “I’m human” check on sign-up, sign-in, password reset, new posts and comments, against spam accounts and spam posts. Most people never see a puzzle. Messages, Lounge chat, applications and event submissions don’t ask. After one check a member can post for 30 minutes; the team doesn’t need it. Needs its keys in Admin, API keys; for sign-in, also switch on CAPTCHA protection in Supabase after this.' },
+  { id: 'posthog', label: 'PostHog analytics', description: 'Which pages members use and where they drop off, and errors as they happen, in PostHog. No session recordings; typing and page text are never sent; members are counted by an id only, and browsers asking not to be tracked aren’t. Needs its project token in Admin, API keys.' },
+  { id: 'web_analytics', label: 'Cloudflare Web Analytics', description: 'Simple visitor counts and top pages in Cloudflare, with no cookies and no banner. Lighter than PostHog: you can run either or both. Needs its site token in Admin, API keys.' },
+  { id: 'realtime_video', label: 'Cloudflare Realtime video', description: 'Video for workshops and Lounge calls (Meetings) on Cloudflare Realtime instead of Zoom: pick it as the Meetings provider in Admin, Live. Free for the first 1,000 GB a month, then $0.05 per GB; the monthly cap in Admin, Live stops calls first. Needs its keys in Admin, API keys.' },
 ] as const;
 /** Modules that start switched off until the Super Admin turns them on. */
 // Demo content starts on in the preview only (not in tests, which switch it on themselves); off on the live site.
-export const MODULES_OFF_BY_DEFAULT: ReadonlySet<string> = new Set(['fiscal_sponsorship', ...(BACKEND !== 'supabase' && import.meta.env.MODE !== 'test' ? [] : ['demo_content'])]);
+export const MODULES_OFF_BY_DEFAULT: ReadonlySet<string> = new Set(['fiscal_sponsorship', 'turnstile', 'posthog', 'realtime_video', 'web_analytics', ...(BACKEND !== 'supabase' && import.meta.env.MODE !== 'test' ? [] : ['demo_content'])]);
 export type CommunityModuleId = (typeof COMMUNITY_MODULES)[number]['id'];
 
 /** Switches each Space has. */
