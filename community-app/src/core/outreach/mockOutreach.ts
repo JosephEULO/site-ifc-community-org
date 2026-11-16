@@ -5,6 +5,7 @@
 import { adminStore } from '../api/adminStore';
 import { demoSavedKeyNames } from '../apiKeys/demoSaved';
 import { buildViewer } from '../api/mockApi';
+import { store } from '../api/store';
 import { isSuperAdmin } from '../permissions';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
@@ -30,7 +31,10 @@ const has = (names: string[]) => { const saved = new Set(demoSavedKeyNames()); r
 const brevoKeys = () => state.keys.brevo || has(['BREVO_API_KEY', 'BREVO_SENDER_EMAIL', 'BREVO_SENDER_NAME']);
 const oneSignalKeys = () => state.keys.onesignal || has(['ONESIGNAL_APP_ID', 'ONESIGNAL_API_KEY']);
 const ONLY_ADMIN = 'Only the Super Admin writes and sends the newsletter.';
-const subscribers = () => Object.values(state.optIn).filter(Boolean).length;
+// On by default (Joey 2026-11-16): every real member gets it unless they turned it off. Never AI accounts or demo people.
+const getsNewsletter = (m: { id: string; isAi?: boolean; isDemo?: boolean; deletedAt?: string } | null | undefined) =>
+  Boolean(m && !m.deletedAt && !m.isAi && !m.isDemo && state.optIn[m.id] !== false);
+const subscribers = () => store.all().filter(getsNewsletter).length;
 function status(): NewsletterStatus {
   return { moduleOn: adminStore.isModuleOn('newsletter'), keysSaved: brevoKeys(), subscribers: subscribers(), dailyCap: state.dailyCap, sentToday: 0,
     waiting: state.issues.reduce((n, i) => n + i.waiting, 0), issues: [...state.issues].sort((a, b) => b.createdAt.localeCompare(a.createdAt)) };
@@ -81,7 +85,7 @@ export function sendNewsletter(claimed: Viewer, id: string): Promise<WriteResult
   if (!cur || cur.status !== 'draft') return fail('That newsletter has already been sent.');
   if (!cur.testSent) return fail('Send yourself a test copy first, and send this once it has arrived.');
   const n = subscribers();
-  if (!n) return fail('Nobody has signed up for the newsletter yet, so there is no one to send it to.');
+  if (!n) return fail('Every member has turned the newsletter off, so there is no one to send it to.');
   // The preview sends nothing: the issue shows as sending, with every copy waiting.
   set({ issues: state.issues.map((i) => (i.id === id ? { ...i, status: 'sending', body: null, recipients: n, waiting: n, queuedAt: new Date().toISOString() } : i)) });
   return ok(status());
@@ -96,7 +100,7 @@ export function cancelNewsletter(claimed: Viewer, id: string): Promise<WriteResu
 
 export function myNewsletter(claimed: Viewer): Promise<MyNewsletter> {
   const v = trusted(claimed);
-  return delay({ optIn: Boolean(v.member && state.optIn[v.member.id]), available: adminStore.isModuleOn('newsletter') });
+  return delay({ optIn: getsNewsletter(v.member), available: adminStore.isModuleOn('newsletter') });
 }
 
 export function setNewsletterOptIn(claimed: Viewer, optIn: boolean): Promise<WriteResult<boolean>> {

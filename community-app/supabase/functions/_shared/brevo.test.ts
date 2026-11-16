@@ -12,6 +12,8 @@ describe('newsletter email', () => {
     expect(e.html).not.toContain('<b>');
     expect(e.html).toContain(UNSUB.replace('&', '&amp;'));
     expect(e.text).toContain(`Unsubscribe: ${UNSUB}`);
+    expect(e.text).toContain('Turn it off any time in your settings');
+    expect(e.html).toContain('or turn it off any time in your settings');
     expect(e.subject).toBe('News');
     expect(renderNewsletter({ subject: 'News', body: 'x', unsubscribeUrl: UNSUB, isTest: true }).subject).toBe('[Test] News');
   });

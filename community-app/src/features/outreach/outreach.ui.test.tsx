@@ -8,7 +8,8 @@ import { useSession } from '@/core/auth/session';
 import { resetDemoApiKeys, saveApiKey } from '@/core/apiKeys';
 import { buildViewer, setCommunityModule } from '@/core/api/mockApi';
 import { adminStore } from '@/core/api/adminStore';
-import { resetDemoOutreach, setNewsletterOptIn } from '@/core/outreach';
+import { store } from '@/core/api/store';
+import { newsletterAdminStatus, resetDemoOutreach, setNewsletterOptIn } from '@/core/outreach';
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 
@@ -51,9 +52,14 @@ describe('newsletter and push modules', () => {
     expect(screen.queryByRole('switch', { name: 'Community newsletter' })).not.toBeInTheDocument();
   });
 
-  it('the Super Admin writes a newsletter and sends it to members who opted in', { timeout: 20000 }, async () => {
+  it('the Super Admin writes a newsletter and sends it to every member who didn\'t turn it off', { timeout: 20000 }, async () => {
     await brevoOn();
-    await setNewsletterOptIn(buildViewer('m-maya'), true);
+    // On by default: every real member, never AI accounts or demo people, minus Maya who turns it off.
+    const real = store.all().filter((m) => !m.deletedAt && !m.isAi && !m.isDemo).length;
+    expect((await newsletterAdminStatus(admin()))!.subscribers).toBe(real);
+    await setNewsletterOptIn(buildViewer('m-maya'), false);
+    const n = real - 1;
+    const label = `Send to ${n} ${n === 1 ? 'member' : 'members'}`;
     const user = userEvent.setup();
     renderAt('/admin?tab=outreach');
     await screen.findByRole('heading', { name: 'Newsletter' }, W);
@@ -62,24 +68,25 @@ describe('newsletter and push modules', () => {
     await user.type(screen.getByLabelText('The newsletter'), 'Hello everyone.');
     await user.click(screen.getByRole('button', { name: 'Save draft' }));
     const card = (await screen.findByText('November at the Collective', undefined, W)).closest('li')!;
-    expect(within(card).getByRole('button', { name: 'Send to 1 member' })).toBeDisabled();
+    expect(within(card).getByRole('button', { name: label })).toBeDisabled();
     await user.click(within(card).getByRole('button', { name: 'Send me a test' }));
     const tested = (await screen.findByText(/Your test copy arrived/, undefined, W)).closest('li')!;
-    await user.click(within(tested).getByRole('button', { name: 'Send to 1 member' }));
+    await user.click(within(tested).getByRole('button', { name: label }));
     await user.click(await screen.findByRole('button', { name: 'Yes, send it' }, W));
     const sent = (await screen.findByText('Sending', undefined, W)).closest('li')!;
     expect(sent).toHaveTextContent('November at the Collective');
     expect(within(sent).getByRole('button', { name: 'Stop sending the rest' })).toBeInTheDocument();
   });
 
-  it('the Settings switch appears for members when the newsletter is on', { timeout: 20000 }, async () => {
+  it('the Settings switch appears for members when the newsletter is on, already on, and turns it off', { timeout: 20000 }, async () => {
     await brevoOn();
     const user = userEvent.setup();
     renderAt('/settings', 'member');
     const sw = await screen.findByRole('switch', { name: 'Community newsletter' }, W);
-    expect(sw).toHaveAttribute('aria-checked', 'false');
+    expect(sw).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByText(/The newsletter is on unless you turn it off/)).toBeInTheDocument();
     await user.click(sw);
-    expect(await screen.findByRole('switch', { name: 'Community newsletter', checked: true }, W)).toBeInTheDocument();
+    expect(await screen.findByRole('switch', { name: 'Community newsletter', checked: false }, W)).toBeInTheDocument();
   });
 
   it('Admin, Health keeps the uptime status page link', { timeout: 20000 }, async () => {

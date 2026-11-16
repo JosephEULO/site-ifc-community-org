@@ -51,12 +51,12 @@ export function renderNewsletter(input: { subject: string; body: string; name?: 
     ...paras.map((p) => `<p style="font-size:16px;line-height:1.6;margin:0 0 16px">${p.split('\n').map(linkify).join('<br>')}</p>`),
     '<hr style="border:none;border-top:1px solid #e6e1d6;margin:28px 0 16px">',
     '<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#6b665c">',
-    'You get this because you said yes to the Indie Film Collective newsletter in your settings. ',
-    `<a href="${escapeHtml(input.unsubscribeUrl)}" style="color:#6b665c">Unsubscribe</a> in one click.</p>`,
+    'You get this as a member of the Indie Film Collective. ',
+    `<a href="${escapeHtml(input.unsubscribeUrl)}" style="color:#6b665c">Unsubscribe</a> in one click, or turn it off any time in your settings.</p>`,
     '</div></body></html>',
   ].join('');
   const text = [input.isTest ? 'Test copy: only you got this one.\n' : '', paras.join('\n\n'), '\n\n--\n',
-    'You get this because you said yes to the Indie Film Collective newsletter in your settings.\n',
+    'You get this as a member of the Indie Film Collective. Turn it off any time in your settings, or unsubscribe in one click:\n',
     `Unsubscribe: ${input.unsubscribeUrl}`].join('');
   return { subject, html, text };
 }

@@ -1,8 +1,10 @@
 /**
  * Newsletter (Brevo) and push notifications (OneSignal), Services builder, Joey 2026-11-16. Both start switched off and
- * can't be switched on until their keys are saved; only members who said yes get either; the newsletter keeps to the
- * daily cap; a push never carries a post's or message's words and skips blocked people.
+ * can't be switched on until their keys are saved. The newsletter goes to every real member unless they turned it off
+ * (Joey 2026-11-16: "No, on by default"), keeps to the daily cap and never reaches AI accounts or demo people. Push
+ * goes only to members who said yes, never carries a post's or message's words and skips blocked people.
  */
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { person, withDb, type Db } from './db';
 
@@ -44,7 +46,7 @@ describe('newsletter', () => {
     expect(await db.one("select enabled from public.community_modules where id = 'newsletter'")).toEqual({ enabled: false });
   }));
 
-  it('goes only to members who opted in, keeps to the daily cap, and unsubscribes in one click', () => withDb(async (db) => {
+  it('goes to members who didn\'t turn it off, keeps to the daily cap, and unsubscribes in one click', () => withDb(async (db) => {
     const admin = await person(db, 'Ada Admin', { role: 'super_admin' });
     const yes1 = await person(db, 'Yara Yes');
     const yes2 = await person(db, 'Yuri Yes');
@@ -54,7 +56,10 @@ describe('newsletter', () => {
     await saveBrevo(db);
     await db.query("update public.community_modules set enabled = true where id = 'newsletter'");
     await db.query("select public.save_service_settings('{\"newsletterDailyCap\": 1}')");
-    for (const p of [yes1, yes2]) { await db.as(p.id); await db.query('select public.set_newsletter_opt_in(true)'); }
+    // Yara and Yuri do nothing: new members start subscribed. The others turn it off.
+    for (const p of [no, mod, admin]) { await db.as(p.id); await db.query('select public.set_newsletter_opt_in(false)'); }
+    await db.as(yes1.id);
+    expect(await db.one<{ s: { optIn: boolean; available: boolean } }>('select public.my_newsletter_opt_in() s')).toEqual({ s: { optIn: true, available: true } });
     await db.as(no.id);
     expect(await db.one<{ s: { optIn: boolean; available: boolean } }>('select public.my_newsletter_opt_in() s')).toEqual({ s: { optIn: false, available: true } });
 
@@ -94,7 +99,7 @@ describe('newsletter', () => {
     expect(await db.one('select public.unsubscribe_newsletter($1) ok', [first[0]!.unsubscribeToken])).toEqual({ ok: true });
     expect(await db.one("select public.unsubscribe_newsletter('nope') ok")).toEqual({ ok: false });
     await db.asOwner();
-    expect(await db.one('select newsletter_opt_in from public.account_settings where profile_id = $1', [first[0]!.profileId])).toEqual({ newsletter_opt_in: false });
+    expect(await db.one('select newsletter_opt_in, newsletter_chosen_at is not null as chose from public.account_settings where profile_id = $1', [first[0]!.profileId])).toEqual({ newsletter_opt_in: false, chose: true });
   }));
 
   it('refuses to send to nobody, and skips people who opted out after the send', () => withDb(async (db) => {
@@ -103,9 +108,13 @@ describe('newsletter', () => {
     await db.as(admin.id);
     await saveBrevo(db);
     await db.query("update public.community_modules set enabled = true where id = 'newsletter'");
+    await db.query('select public.set_newsletter_opt_in(false)');
+    await db.as(m.id);
+    await db.query('select public.set_newsletter_opt_in(false)');
+    await db.as(admin.id);
     const issue = (await db.one<{ s: { issues: { id: string }[] } }>("select public.save_newsletter_draft(null, 'Hi', 'Hello') s")).s.issues[0]!.id;
     await deliverTest(db, admin.id, issue);
-    expect(await db.fails('select public.send_newsletter($1)', [issue])).toMatch(/Nobody has signed up/);
+    expect(await db.fails('select public.send_newsletter($1)', [issue])).toMatch(/Every member has turned the newsletter off/);
     // Changing the draft needs a new test copy.
     await db.query("select public.save_newsletter_draft($1, 'Hi', 'Hello again')", [issue]);
     expect(await db.fails('select public.send_newsletter($1)', [issue])).toMatch(/test copy first/);
@@ -120,6 +129,60 @@ describe('newsletter', () => {
     expect((await db.one<{ b: { rows: unknown[] } }>('select public.newsletter_claim_batch(10) b')).b.rows).toHaveLength(0);
     await db.asOwner();
     expect(await db.one('select status from public.newsletter_issues where id = $1', [issue])).toEqual({ status: 'sent' });
+  }));
+
+  it('is on by default: existing members switched on once, a member\'s own choice kept, AI and demo never', () => withDb(async (db) => {
+    const admin = await person(db, 'Ada Admin', { role: 'super_admin' });
+    const old = await person(db, 'Olga Old');
+    const chose = await person(db, 'Cleo Chose');
+    const ai = await person(db, 'Guide Bot');
+    const demo = await person(db, 'Demo Dana');
+    const gone = await person(db, 'Rowan Rowless');
+    await db.asOwner();
+    await db.query('update public.profiles set is_ai = true where id = $1', [ai.id]);
+    await db.query('update public.profiles set is_demo = true where id = $1', [demo.id]);
+    // New members start subscribed.
+    expect(await db.one('select newsletter_opt_in from public.account_settings where profile_id = $1', [old.id])).toEqual({ newsletter_opt_in: true });
+    // Before this change: everyone was off, and Cleo had turned it off by choice.
+    await db.query('update public.account_settings set newsletter_opt_in = false, newsletter_chosen_at = null');
+    await db.query('update public.account_settings set newsletter_chosen_at = now() where profile_id = $1', [chose.id]);
+    await db.query('update public.account_settings set newsletter_opt_in = true where profile_id in ($1, $2)', [ai.id, demo.id]);
+    await db.query('update public.service_settings set newsletter_default_on_at = null');
+    const FILE = readFileSync(new URL('../migrations/20261117520000_newsletter_on_by_default.sql', import.meta.url), 'utf8');
+    await db.query(FILE);
+    const on = async (id: string) => (await db.one<{ o: boolean }>('select newsletter_opt_in o from public.account_settings where profile_id = $1', [id])).o;
+    expect(await on(old.id)).toBe(true);
+    expect(await on(admin.id)).toBe(true);
+    expect(await on(chose.id)).toBe(false);
+    expect(await on(ai.id)).toBe(false);
+    expect(await on(demo.id)).toBe(false);
+    // Olga turns it off; running the file again never switches her back on.
+    await db.as(old.id);
+    await db.query('select public.set_newsletter_opt_in(false)');
+    await db.asOwner();
+    await db.query(FILE);
+    expect(await on(old.id)).toBe(false);
+    // A member with no settings row yet still gets it, and the email's link can still turn it off.
+    await db.query('delete from public.account_settings where profile_id = $1', [gone.id]);
+    await db.as(admin.id);
+    await saveBrevo(db);
+    await db.query("update public.community_modules set enabled = true where id = 'newsletter'");
+    await db.as(ai.id);
+    expect((await db.one<{ s: { optIn: boolean } }>('select public.my_newsletter_opt_in() s')).s.optIn).toBe(false);
+    await db.as(gone.id);
+    expect((await db.one<{ s: { optIn: boolean } }>('select public.my_newsletter_opt_in() s')).s.optIn).toBe(true);
+    await db.as(admin.id);
+    const st = (await db.one<{ s: { issues: { id: string }[]; subscribers: number } }>("select public.save_newsletter_draft(null, 'Hi', 'Hello') s")).s;
+    expect(st.subscribers).toBe(2); // Ada and Rowan: never the AI account or the demo person
+    await deliverTest(db, admin.id, st.issues[0]!.id);
+    await db.query('select public.send_newsletter($1)', [st.issues[0]!.id]);
+    await db.asService();
+    const rows = (await db.one<{ b: { rows: { profileId: string; unsubscribeToken: string }[] } }>('select public.newsletter_claim_batch(10) b')).b.rows;
+    expect(rows.map((r) => r.profileId).sort()).toEqual([admin.id, gone.id].sort());
+    await db.as(null);
+    await db.query('select public.unsubscribe_newsletter($1)', [rows.find((r) => r.profileId === gone.id)!.unsubscribeToken]);
+    await db.asOwner();
+    expect(await db.one('select newsletter_opt_in, newsletter_chosen_at is not null as chose from public.account_settings where profile_id = $1', [gone.id])).toEqual({ newsletter_opt_in: false, chose: true });
   }));
 });
 

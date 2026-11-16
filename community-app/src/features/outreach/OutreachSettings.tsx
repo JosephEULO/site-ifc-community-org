@@ -8,8 +8,9 @@ import { Row, Section } from '@/features/settings/SettingsParts';
 
 /**
  * Settings, "Newsletter and phone notifications" (Services builder, Joey 2026-11-16). Shows only the parts the Super
- * Admin has switched on. Both start off: a member gets the newsletter or push only after saying yes here, and push
- * also needs the browser's own permission. Push follows the Notifications choices above.
+ * Admin has switched on. The newsletter is on unless the member turns it off (Joey 2026-11-16: "No, on by default").
+ * Push starts off: a member gets it only after saying yes here, and it also needs the browser's own permission. Push
+ * follows the Notifications choices above.
  */
 export function OutreachSettings() {
   const { viewer } = useViewer();
@@ -50,10 +51,13 @@ export function OutreachSettings() {
   }
 
   return (
-    <Section anchor="newsletter" title="Newsletter and phone notifications" description="Both are off until you turn them on. You can turn them off again any time.">
+    <Section anchor="newsletter" title="Newsletter and phone notifications" description={news?.available && push?.available
+      ? 'The newsletter is on unless you turn it off. Phone and browser notifications are off until you turn them on. You can change either any time.'
+      : news?.available ? 'The newsletter is on unless you turn it off. You can turn it off or on again any time.'
+        : 'Phone and browser notifications are off until you turn them on. You can turn them off again any time.'}>
       <ErrorList errors={errors} title="That didn't change:" />
       {news?.available && (
-        <Row label="Community newsletter" hint="News from the Collective by email, now and then. Every email has a one-click unsubscribe link.">
+        <Row label="Community newsletter" hint="News from the Collective by email, now and then. Every member gets it unless they turn it off here, and every email has a one-click unsubscribe link.">
           <Switch label="Community newsletter" checked={news.optIn} onChange={(v) => void toggleNews(v)} />
         </Row>
       )}

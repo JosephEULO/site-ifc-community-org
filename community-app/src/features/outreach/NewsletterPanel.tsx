@@ -15,7 +15,8 @@ const STATUS_LABEL: Record<NewsletterIssue['status'], string> = { draft: 'Draft'
 
 /**
  * Admin, Newsletter & push (Super Admin; Services builder, Joey 2026-11-16). Write the newsletter, send a test copy to
- * yourself, then send it to every member who said yes in Settings. Brevo's free plan sends 300 a day, so the site
+ * yourself, then send it to every member who hasn't turned it off in Settings (on by default, Joey 2026-11-16; never AI
+ * accounts or demo people). Brevo's free plan sends 300 a day, so the site
  * sends at most the daily limit (280) and carries on the next day. Below: how phone and browser notifications are doing.
  */
 export function NewsletterPanel() {
@@ -56,17 +57,17 @@ export function NewsletterPanel() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 id={headingId} className="font-display text-3xl">Newsletter</h2>
-            <p className="mt-1 max-w-2xl text-sm text-muted">Goes by email, through Brevo, only to members who turned it on in Settings. Every email has a one-click unsubscribe link. The site’s own emails (sign-in, notifications) still go through Resend.</p>
+            <p className="mt-1 max-w-2xl text-sm text-muted">Goes by email, through Brevo, to every member unless they turned it off in Settings. Never to AI accounts or demo people. Every email has a one-click unsubscribe link. The site’s own emails (sign-in, notifications) still go through Resend.</p>
           </div>
           {OUTREACH_IS_DEMO && <MockBadge>Preview: nothing is sent</MockBadge>}
         </div>
         {!s.keysSaved ? (
           <Notice>Save the Brevo API key, sender email and sender name in Admin, API keys, then switch the Newsletter on in Admin, Modules.</Notice>
         ) : !s.moduleOn ? (
-          <Notice>The Brevo keys are saved. Switch the Newsletter on in Admin, Modules to send, and to show members the newsletter switch in Settings.</Notice>
+          <Notice>The Brevo keys are saved. Switch the Newsletter on in Admin, Modules to send, and to show members the switch in Settings that turns it off.</Notice>
         ) : null}
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {([['Members signed up', s.subscribers], ['Sent today', `${s.sentToday} of ${s.dailyCap}`], ['Waiting to send', s.waiting], ['Daily limit', s.dailyCap]] as const).map(([label, value]) => (
+          {([['Members getting it', s.subscribers], ['Sent today', `${s.sentToday} of ${s.dailyCap}`], ['Waiting to send', s.waiting], ['Daily limit', s.dailyCap]] as const).map(([label, value]) => (
             <li key={label}><Card className="p-4"><p className="text-xs uppercase tracking-wider text-muted">{label}</p><p className="mt-1 font-display text-2xl tabular-nums">{value}</p></Card></li>
           ))}
         </ul>
