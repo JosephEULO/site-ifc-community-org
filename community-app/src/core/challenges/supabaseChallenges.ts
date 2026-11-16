@@ -1,5 +1,5 @@
 /**
- * Challenges on the real backend. Row-level security and the functions in supabase/migrations/20261117100000_challenges.sql (and 20261117120000_challenge_votes.sql)
+ * Challenges on the real backend. Row-level security and the functions in supabase/migrations/20261117100000_challenges.sql (and 20261117125000_challenge_votes.sql)
  * decide everything; these only shape rows. Scripts go to the private challenge-scripts bucket.
  */
 import type { PostgrestError } from '@supabase/supabase-js';

@@ -53,13 +53,23 @@ describe('challenge votes', () => {
     await db.as(mod.id);
     expect((await db.rows<{ title: string; vote_count: number }>('select title, vote_count from public.challenge_entries_for($1) order by title', [id])).map((r) => [r.title, r.vote_count])).toEqual([['Drizzle', 2], ['Puddles', 0]]);
     expect(await db.fails('select * from public.challenge_votes')).toMatch(/permission denied/);
+    // Before results the order can't give the team's pick away; members get no placement.
+    await db.query("select public.set_challenge_entry_award($1, 'Winner', 1)", [mayaEntry]);
+    await db.as(rosa.id);
+    // (Created in the same test transaction, so the entries tie on created_at; the point is that no placement leaks.)
+    expect((await db.rows<{ title: string; placement: number | null }>('select title, placement from public.challenge_entries_for($1)', [id])).map((r) => [r.title, r.placement]).sort()).toEqual([['Drizzle', null], ['Puddles', null]]);
     // Results published: voting closes, counts show, Drizzle is the Members' choice.
+    await db.as(mod.id);
     await db.query('select public.publish_challenge_results($1, true)', [id]);
     await db.as(rosa.id);
     expect(await db.fails('select public.cast_challenge_vote($1)', [mayaEntry])).toMatch(/isn't open/);
     expect(await db.fails('select public.clear_challenge_vote($1)', [id])).toMatch(/isn't open/);
     expect((await db.rows<{ title: string; vote_count: number; members_choice: boolean }>('select title, vote_count, members_choice from public.challenge_entries_for($1) order by title', [id])).map((r) => [r.title, r.vote_count, r.members_choice]))
       .toEqual([['Drizzle', 2, true], ['Puddles', 0, false]]);
+    // Visitors see the team's winner (with the 32 fix kept), never a vote of their own.
+    await db.as(null);
+    expect(await db.rows('select title, award, my_vote from public.challenge_entries_for($1)', [id])).toEqual([{ title: 'Puddles', award: 'Winner', my_vote: false }]);
+    expect(await db.fails('select public.clear_challenge_vote($1)', [id])).toMatch(/permission denied|Sign in/);
   }));
 
   it('a member can take a vote back; hidden entries and Script to Screen get no votes', () => withDb(async (db) => {

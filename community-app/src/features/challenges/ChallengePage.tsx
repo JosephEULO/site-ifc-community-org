@@ -266,6 +266,7 @@ function StaffBar({ challenge: c, onEdit }: { challenge: Challenge; onEdit: () =
         }}>Remove</Button>
       </div>
       {closed && !c.resultsPublished && <p className="text-xs text-muted">Give awards on the entries below, then publish the results. Until then only the team sees the awards.</p>}
+      {closed && c.resultsPublished && !isScript(c) && <p className="text-xs text-muted">Taking the results down reopens the members’ vote until you publish again.</p>}
       <ErrorList errors={errors} />
     </div>
   );

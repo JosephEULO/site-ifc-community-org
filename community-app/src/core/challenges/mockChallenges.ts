@@ -259,6 +259,7 @@ export function castChallengeVote(claimed: Viewer, entryId: string): Promise<Wri
 
 export function clearChallengeVote(claimed: Viewer, challengeId: string): Promise<WriteResult<true>> {
   const me = trusted(claimed).member?.id;
+  if (!me) return fail('Sign in to vote.');
   if (!canVoteOn(state.challenges.find((x) => x.id === challengeId))) return fail('Voting isn’t open for this challenge.');
   set({ votes: state.votes.filter((x) => !(x.challengeId === challengeId && x.voterId === me)) });
   return ok(true);

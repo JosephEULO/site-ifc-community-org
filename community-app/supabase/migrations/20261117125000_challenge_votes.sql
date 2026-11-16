@@ -1,11 +1,12 @@
 -- Members' vote on challenges (Joey, 2026-11-16: "Add members' vote"), alongside the awards the team picks.
---   * Voting opens at the submission deadline and closes when the team publishes the results.
+--   * Voting opens at the submission deadline and closes when the team publishes the results (taking the results down
+--     reopens it, so the team can correct a mistake).
 --   * One vote per member per challenge (they can move it or take it back while voting is open); no voting for your own
 --     entry; AI accounts don't vote; hidden entries can't be voted for.
 --   * Script to Screen has no members' vote: members can't read the scripts, so they'd be voting on titles.
 --   * Vote counts stay private until the results are published (the team sees them all along). Then the entry with the
 --     most votes is the "Members' choice" (entries tied at the top share it).
--- Safe to apply twice. Rollback: supabase/rollbacks/20261117120000_challenge_votes.down.sql
+-- Safe to apply twice. Rollback: supabase/rollbacks/20261117125000_challenge_votes.down.sql
 
 -- An entry belongs to exactly one challenge; votes point at both so a vote can't land on another challenge's entry.
 create unique index if not exists challenge_entries_id_challenge on public.challenge_entries (id, challenge_id);
@@ -47,11 +48,13 @@ end $$;
 create or replace function public.clear_challenge_vote(challenge uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
+  if auth.uid() is null then raise exception 'Sign in to vote.'; end if;
   if not private.challenge_voting_open(challenge) then raise exception 'Voting isn''t open for this challenge.'; end if;
   delete from public.challenge_votes v where v.challenge_id = clear_challenge_vote.challenge and v.voter_id = auth.uid();
 end $$;
 
--- One challenge's entries as this viewer may see them (the rules of 20261117100000_challenges), now with the vote: the
+-- One challenge's entries as this viewer may see them (the rules of 20261117100000_challenges as re-tidied in paste file 32,
+-- with the winners-for-visitors fix and placement sorting only after results), now with the vote: the
 -- viewer's own vote, the count (the team always; everyone once results are published) and the Members' choice.
 drop function if exists public.challenge_entries_for(uuid);
 create function public.challenge_entries_for(challenge uuid)
@@ -82,8 +85,11 @@ language sql stable security definer set search_path = '' as $$
     and (private.is_super_admin() or (private.challenges_on() and (c.published or private.challenges_staff())))
     and (not c.is_demo or private.demo_on())
     and (e.entrant_id = auth.uid() or private.challenges_staff()
-      or (auth.uid() is not null and private.is_active_member(auth.uid()) and now() > c.deadline_at and not e.hidden))
-  order by e.placement nulls last, e.created_at
+      or (auth.uid() is not null and private.is_active_member(auth.uid()) and now() > c.deadline_at and not e.hidden)
+      -- Winners show to everyone, visitors included, once results are published.
+      or (c.results_published and e.award <> '' and not e.hidden))
+  -- Sorted by placement only once results are published (or for the team), so the order can't give the winners away.
+  order by case when c.results_published or private.challenges_staff() then e.placement end nulls last, e.created_at
 $$;
 
 revoke execute on function public.cast_challenge_vote(uuid), public.clear_challenge_vote(uuid) from public, anon;

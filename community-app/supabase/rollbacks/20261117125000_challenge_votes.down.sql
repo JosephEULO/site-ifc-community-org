@@ -1,4 +1,4 @@
--- Undo 20261117120000_challenge_votes.sql: removes the members' vote and every vote cast. Challenges, entries and awards stay.
+-- Undo 20261117125000_challenge_votes.sql: removes the members' vote and every vote cast. Challenges, entries and awards stay.
 drop function if exists public.clear_challenge_vote(uuid);
 drop function if exists public.cast_challenge_vote(uuid);
 drop table if exists public.challenge_votes;
@@ -25,7 +25,10 @@ language sql stable security definer set search_path = '' as $$
     and (private.is_super_admin() or (private.challenges_on() and (c.published or private.challenges_staff())))
     and (not c.is_demo or private.demo_on())
     and (e.entrant_id = auth.uid() or private.challenges_staff()
-      or (auth.uid() is not null and private.is_active_member(auth.uid()) and now() > c.deadline_at and not e.hidden))
-  order by e.placement nulls last, e.created_at
+      or (auth.uid() is not null and private.is_active_member(auth.uid()) and now() > c.deadline_at and not e.hidden)
+      -- Winners show to everyone, visitors included, once results are published.
+      or (c.results_published and e.award <> '' and not e.hidden))
+  -- Sorted by placement only once results are published (or for the team), so the order can't give the winners away.
+  order by case when c.results_published or private.challenges_staff() then e.placement end nulls last, e.created_at
 $$;
 grant execute on function public.challenge_entries_for(uuid) to anon, authenticated;
