@@ -39,7 +39,7 @@ describe('skills on profiles (Joey, 2026-11-15: separate from roles)', () => {
     expect(within(performance).getByRole('button', { name: 'Stage combat' })).toHaveAttribute('aria-pressed', 'true');
     await user.type(within(section).getByLabelText('Add your own'), 'Spanish{Enter}');
     const mine = within(section).getByRole('list', { name: 'Your skills' });
-    expect(within(mine).getAllByRole('listitem').map((li) => li.textContent?.replace('×', '').trim())).toEqual(['Stage combat', 'Spanish']);
+    expect(within(mine).getAllByRole('listitem').map((li) => li.textContent?.replace('×', '').trim())).toEqual(['Screen acting', 'Stage acting', 'Directing', 'Script analysis', 'Stage combat', 'Spanish']);
     await user.click(within(mine).getByRole('button', { name: 'Remove Spanish' }));
     await user.type(within(section).getByLabelText('Add your own'), 'Spanish');
     await user.click(within(section).getByRole('button', { name: 'Add' }));
@@ -53,11 +53,11 @@ describe('skills on profiles (Joey, 2026-11-15: separate from roles)', () => {
   it('filters the member directory by skill, from a link or by typing', async () => {
     useSession.setState({ accountId: 'member' });
     const user = userEvent.setup();
-    renderAt('/members?skill=Drone%20pilot');
+    renderAt('/members?skill=Handheld');
     expect(await screen.findByText('Maya Okafor')).toBeInTheDocument();
     expect(screen.queryByText('Theo Marsh')).not.toBeInTheDocument();
     const box = screen.getByLabelText('Skill');
-    expect(box).toHaveValue('Drone pilot');
+    expect(box).toHaveValue('Handheld');
     await user.clear(box);
     await user.type(box, 'premiere');
     expect(await screen.findByText(/^1 member$/)).toBeInTheDocument();

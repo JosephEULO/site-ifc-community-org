@@ -50,6 +50,16 @@ describe('Demo Content (Joey, 2026-11-16)', () => {
     expect((await screen.findAllByText(/an AI replies as me/, {}, W)).length).toBeGreaterThan(0);
   }, 15_000);
 
+  it('gives each demo person a full profile: bio, skills, credits and gear (Joey: "full bios for each demo member")', async () => {
+    renderAt('/members/marcus-reed');
+    expect(await screen.findByText(/worked my way up through the grip and electric department/, {}, W)).toBeInTheDocument();
+    expect(screen.getAllByText('Night exteriors').length).toBeGreaterThan(0);
+    await userEvent.click(screen.getByRole('tab', { name: 'Credits' }));
+    expect(await screen.findByText('Static Hours', {}, W)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('tab', { name: 'Skills & Roles' }));
+    expect(await screen.findByText('Wireless follow focus', {}, W)).toBeInTheDocument();
+  }, 15000);
+
   it('lets the Super Admin remove demo content, which switches it off', async () => {
     const user = userEvent.setup();
     useSession.setState({ accountId: 'admin' });

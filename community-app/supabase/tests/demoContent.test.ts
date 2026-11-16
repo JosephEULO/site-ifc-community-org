@@ -50,7 +50,7 @@ describe('demo content', () => {
     expect(await db.rows('select id from public.events where is_demo')).toHaveLength(7);
     expect(await db.rows('select id from public.casting_calls where is_demo')).toHaveLength(2);
     const page = (await db.one<{ p: { profile: { is_ai: boolean; ai_tag: boolean; is_demo: boolean; bio: string } } }>("select public.profile_page('marcus-reed') p")).p;
-    expect(page.profile).toMatchObject({ is_ai: true, ai_tag: false, is_demo: true, bio: expect.stringMatching(/DP/) });
+    expect(page.profile).toMatchObject({ is_ai: true, ai_tag: false, is_demo: true, bio: expect.stringMatching(/Cinematographer/) });
     await demo(db, false);
     await db.as(mia.id);
     expect(await db.one("select public.profile_page('marcus-reed') p")).toEqual({ p: null });

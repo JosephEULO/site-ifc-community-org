@@ -2,6 +2,8 @@
  * DEMO SEED DATA. Every person below except the founder is fictional.
  * Media are generated gradient "stills" or Joey's sample headshots, not real photos of these people.
  */
+import demoSeed from '../demo/seed.json';
+import { demoPortfolio } from '../demo/content';
 import type { CommunityEvent, LabApplication, Member, MockStill, PortfolioEntry, Post, ProjectPreview, Space } from '../types';
 
 const still = (from: string, to: string, alt: string, angle = 135): MockStill => ({ from, to, alt, angle });
@@ -171,8 +173,14 @@ const withFace = (m: Omit<Member, 'portfolio'>): Omit<Member, 'portfolio'> => {
   const src = faceFiles[m.id] && faces[`../../assets/members/${faceFiles[m.id]}.webp`];
   return src ? { ...m, avatar: { ...m.avatar, src, alt: `${m.displayName}'s headshot` } } : m;
 };
+/** The 9 sample members are demo people on the live site, with full profiles (Joey, 2026-11-16): the preview shows the same. */
+const demoPeople = (demoSeed.people as unknown as { slug: string; name: string; bio: string; skills: string[]; portfolio?: Record<string, Record<string, string>[]> }[]);
+const fullProfile = (m: Member): Member => {
+  const p = faceFiles[m.id] ? demoPeople.find((x) => x.slug === faceFiles[m.id]) : undefined;
+  return p ? { ...m, bio: p.bio, skills: p.skills, portfolio: { ...m.portfolio, ...demoPortfolio(p) } } : m;
+};
 
-export const members: Member[] = baseMembers.map(withFace).map((m) => ({ ...m, portfolio: portfolios[m.id] ?? {} }));
+export const members: Member[] = baseMembers.map(withFace).map((m) => fullProfile({ ...m, portfolio: portfolios[m.id] ?? {} }));
 
 export const spaces: Space[] = [
   {

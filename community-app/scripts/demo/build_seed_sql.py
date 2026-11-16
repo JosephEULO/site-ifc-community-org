@@ -96,6 +96,23 @@ def instructions(p: dict) -> str:
     assert len(text) <= 2000, p['slug']
     return text
 
+def portfolio(p: dict) -> str:
+    """Credits, gear, special skills and samples, as profile portfolio entries ({section: [{id, values}]})."""
+    out = {sec: [{'id': f"demo-{p['slug']}-{sec}-{n}", 'values': vals} for n, vals in enumerate(items, 1)]
+           for sec, items in p.get('portfolio', {}).items()}
+    return q(json.dumps(out, ensure_ascii=False)) + '::jsonb'
+
+def profiles_sql(people, label: str) -> str:
+    """File 15: full profiles (bio, skills, portfolio) and the AI guide's background, for demo people already there."""
+    out = [f'-- {label} (built by scripts/demo/build_seed_sql.py; do not edit by hand).',
+           '-- Needs files 12 and 14. Safe to run twice.', 'begin;', "select set_config('ifc.ai_tag_change', 'on', true);", '']
+    for p in people:
+        i = uid('person', p['slug'])
+        out.append(f"update public.profiles set bio = {q(p['bio'])}, skills = {arr(p['skills'])}, portfolio = {portfolio(p)} where id = {q(i)} and is_demo;")
+        out.append(f"update public.guides set instructions = {q(instructions(p))}, personality = {q(p['persona'])} where profile_id = {q(i)};")
+    out += ['', 'commit;', '']
+    return '\n'.join(out)
+
 def people_sql(people) -> list:
     """AI accounts (no email, no sign-in) with their profile, roles and an in-character guide."""
     out = []
@@ -106,7 +123,7 @@ def people_sql(people) -> list:
         out.append(
             f"update public.profiles set is_demo = true, ai_tag = false, display_name = {q(p['name'])}, bio = {q(p['bio'])}, "
             f"location = {q(p['city'])}, avatar = {pic('person-' + p['slug'])}, banner = {pic('space-indie-filmmakers')}, "
-            f"skills = {arr(p['skills'])}, availability = {q(p.get('available'))}, open_to_collaborate = true, "
+            f"skills = {arr(p['skills'])}, portfolio = {portfolio(p)}, availability = {q(p.get('available'))}, open_to_collaborate = true, "
             f"onboarding_finished_at = coalesce(onboarding_finished_at, now()) where id = {q(i)};")
         for rank, role in enumerate(p['roles'][:3], 1):
             out.append(f"insert into public.profile_roles (profile_id, role_id, rank) values ({q(i)}, {q(role)}, {rank}) on conflict do nothing;")
@@ -187,6 +204,15 @@ MORE = ROOT / 'supabase/demo/demo-content-more-people.sql'
 
 if __name__ == '__main__':
     import sys
+    if '--profiles' in sys.argv:
+        (ROOT / 'supabase/demo/demo-content-profiles.sql').write_text(profiles_sql(SEED['people'], 'Demo Content: full profiles for all 29 demo people'))
+        import subprocess
+        old = json.loads(subprocess.run(['git', 'show', 'aaf01ad:community-app/src/core/demo/seed.json'], capture_output=True, text=True, check=True, cwd=ROOT).stdout)
+        for o in old['people']:
+            o['portfolio'] = {}
+        (ROOT / 'supabase/demo/demo-content-profiles-ROLLBACK.sql').write_text(profiles_sql(old['people'], 'Undo for the demo full profiles: short bios back, portfolios emptied'))
+        print('profiles written')
+        raise SystemExit
     if '--more' in sys.argv:
         MORE.write_text(build_more())
         print(MORE)

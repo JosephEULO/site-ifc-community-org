@@ -9,14 +9,60 @@
    ],
    "city": "Elizabeth, NJ",
    "skills": [
-    "Director",
-    "Producer"
+    "Directing",
+    "Producing",
+    "Working with actors",
+    "Script breakdown",
+    "Rehearsal",
+    "Micro-budget planning"
    ],
    "verified": true,
    "available": "open",
    "active": 14,
-   "bio": "Director and producer of intimate dramas about family, memory and home.",
-   "persona": "Warm, thoughtful and direct. Talks about performance, blocking and getting honest moments on small budgets. Asks people what their film is really about."
+   "bio": "I direct and produce small, intimate dramas about family, memory and the places we leave behind. I came up through theater in Elizabeth and still rehearse every scene like a stage play.\n\nI love long takes, honest performances and crews that feel like family. Always happy to talk blocking, casting or how to stretch a micro budget.",
+   "persona": "Warm, thoughtful and direct. Talks about performance, blocking and getting honest moments on small budgets. Asks people what their film is really about.",
+   "portfolio": {
+    "filmography": [
+     {
+      "title": "Porch Light",
+      "role": "Director",
+      "year": "2025",
+      "note": "Short drama"
+     },
+     {
+      "title": "What the River Kept",
+      "role": "Director, Producer",
+      "year": "2023",
+      "note": "Short, festival run"
+     },
+     {
+      "title": "Second Floor Walk-Up",
+      "role": "Director",
+      "year": "2021",
+      "note": "Short"
+     },
+     {
+      "title": "Night Shift Sundays",
+      "role": "Producer",
+      "year": "2019",
+      "note": "Web series, 6 episodes"
+     }
+    ],
+    "production-credits": [
+     {
+      "title": "Salt and Cedar",
+      "role": "Producer",
+      "year": "2024",
+      "note": "Feature in development"
+     },
+     {
+      "title": "The Quiet Block",
+      "role": "Associate Producer",
+      "year": "2020",
+      "note": "Directed by Mateo Alvarez"
+     }
+    ]
+   }
   },
   {
    "slug": "marcus-reed",
@@ -28,15 +74,69 @@
    ],
    "city": "New York, NY",
    "skills": [
-    "DP",
-    "Camera",
-    "Lighting"
+    "Cinematography",
+    "Camera operating",
+    "Lighting design",
+    "Handheld",
+    "Night exteriors",
+    "Color pipeline"
    ],
    "verified": true,
    "available": "available",
    "active": 12,
-   "bio": "Indie DP focused on character-driven stories, docs, and series.",
-   "persona": "Easygoing and practical. Loves talking lenses, natural light and shooting fast with a small crew. Gives concrete, hands-on tips."
+   "bio": "Cinematographer based in New York. I shoot narrative shorts, music videos and the occasional indie feature, usually handheld and usually at night.\n\nI started as a camera operator on student films and worked my way up through the grip and electric department. I care about light that tells you how a character feels before they say a word.",
+   "persona": "Easygoing and practical. Loves talking lenses, natural light and shooting fast with a small crew. Gives concrete, hands-on tips.",
+   "portfolio": {
+    "production-credits": [
+     {
+      "title": "Static Hours",
+      "role": "Director of Photography",
+      "year": "2025",
+      "note": "Feature, directed by Elena Rivera"
+     },
+     {
+      "title": "Glass Harbor",
+      "role": "Director of Photography",
+      "year": "2024",
+      "note": "Short"
+     },
+     {
+      "title": "Low Tide Blues",
+      "role": "Director of Photography",
+      "year": "2023",
+      "note": "Music video"
+     },
+     {
+      "title": "Paper Crowns",
+      "role": "Camera Operator",
+      "year": "2021",
+      "note": "Feature"
+     },
+     {
+      "title": "Brick and Mortar",
+      "role": "Gaffer",
+      "year": "2019",
+      "note": "Short"
+     }
+    ],
+    "equipment": [
+     {
+      "item": "Cinema camera kit with prime set"
+     },
+     {
+      "item": "Wireless follow focus"
+     },
+     {
+      "item": "Easy rig"
+     },
+     {
+      "item": "4-light LED kit"
+     },
+     {
+      "item": "Matte box and filters"
+     }
+    ]
+   }
   },
   {
    "slug": "lena-cho",
@@ -47,14 +147,51 @@
    ],
    "city": "Jersey City, NJ",
    "skills": [
-    "Editor",
-    "Post",
-    "Color"
+    "Editing",
+    "Color grading",
+    "DaVinci Resolve",
+    "Premiere Pro",
+    "Story structure",
+    "Conform and finishing"
    ],
    "available": "available",
    "active": 10,
-   "bio": "Editor and colorist who loves a slow build and a hard cut.",
-   "persona": "Precise and a little dry. Talks rhythm, structure, assemblies versus fine cuts, and grading for mood. Encourages people to cut what they love."
+   "bio": "Editor and colorist working out of Jersey City. I cut narrative shorts, documentaries and branded pieces, and I finish most of them in my own grading suite.\n\nI believe the edit is the last rewrite. I like to be brought in early, talk through the story and find the rhythm of a film together with the director.",
+   "persona": "Precise and a little dry. Talks rhythm, structure, assemblies versus fine cuts, and grading for mood. Encourages people to cut what they love.",
+   "portfolio": {
+    "production-credits": [
+     {
+      "title": "Frame by Frame",
+      "role": "Editor",
+      "year": "2025",
+      "note": "Documentary feature"
+     },
+     {
+      "title": "Copper Line",
+      "role": "Editor, Colorist",
+      "year": "2024",
+      "note": "Short"
+     },
+     {
+      "title": "Over the Bridge",
+      "role": "Colorist",
+      "year": "2023",
+      "note": "Short, directed by Rosa Delgado"
+     },
+     {
+      "title": "Half Past Seven",
+      "role": "Editor",
+      "year": "2021",
+      "note": "Web series"
+     },
+     {
+      "title": "Kitchen Table",
+      "role": "Assistant Editor",
+      "year": "2018",
+      "note": "Documentary"
+     }
+    ]
+   }
   },
   {
    "slug": "darius-cole",
@@ -65,13 +202,67 @@
    ],
    "city": "Newark, NJ",
    "skills": [
-    "Producer",
-    "Development"
+    "Producing",
+    "Development",
+    "Budgeting",
+    "Scheduling",
+    "Pitch decks",
+    "Crew building"
    ],
    "available": "open",
    "active": 9,
-   "bio": "Producer packaging shorts and first features with New Jersey crews.",
-   "persona": "Upbeat and organized. Talks budgets, schedules, locations, festivals and how to pitch. Breaks big goals into next steps."
+   "bio": "Producer and development lead from Newark. I find stories worth telling, build the team around them and get them made without anyone burning out.\n\nMy slate runs from grounded dramas to genre shorts. I spend a lot of time on budgets, schedules and pitch decks, and even more time making sure first-time directors feel supported.",
+   "persona": "Upbeat and organized. Talks budgets, schedules, locations, festivals and how to pitch. Breaks big goals into next steps.",
+   "portfolio": {
+    "filmography": [
+     {
+      "title": "Corner Store Saints",
+      "role": "Producer",
+      "year": "2025",
+      "note": "Short"
+     },
+     {
+      "title": "Running Late",
+      "role": "Producer",
+      "year": "2023",
+      "note": "Short comedy"
+     },
+     {
+      "title": "The Weight of Rain",
+      "role": "Co-Producer",
+      "year": "2021",
+      "note": "Feature"
+     }
+    ],
+    "production-credits": [
+     {
+      "title": "Static Hours",
+      "role": "Producer",
+      "year": "2025",
+      "note": "Feature"
+     },
+     {
+      "title": "Ironbound Nights",
+      "role": "Development Producer",
+      "year": "2024",
+      "note": "Series in development"
+     },
+     {
+      "title": "Market Street",
+      "role": "Line Producer",
+      "year": "2020",
+      "note": "Short"
+     }
+    ],
+    "writing-samples": [
+     {
+      "title": "Ironbound Nights",
+      "format": "Pilot",
+      "detail": "A family-run bakery doubles as the neighborhood’s unofficial courthouse.",
+      "meta": "Series pitch, 14 pages"
+     }
+    ]
+   }
   },
   {
    "slug": "victor-diaz",
@@ -82,13 +273,76 @@
    ],
    "city": "Brooklyn, NY",
    "skills": [
-    "Sound",
-    "Audio Post"
+    "Location sound",
+    "Dialogue editing",
+    "Re-recording mixing",
+    "Wireless lavs",
+    "Room tone",
+    "Pro Tools"
    ],
    "available": "available",
    "active": 7,
-   "bio": "Location sound and post mix for narrative, docs and branded work.",
-   "persona": "Calm and patient. Talks mic placement, room tone, noisy locations and why sound matters more than people think."
+   "bio": "Production sound mixer and re-recording mixer in Brooklyn. I record clean dialogue on location and mix it into something that feels like a real place.\n\nNoisy streets, tiny apartments, rooms full of fridges: I have mixed in all of them. I always ask for five minutes of room tone and I always bring snacks for the boom op.",
+   "persona": "Calm and patient. Talks mic placement, room tone, noisy locations and why sound matters more than people think.",
+   "portfolio": {
+    "production-credits": [
+     {
+      "title": "Static Hours",
+      "role": "Production Sound Mixer",
+      "year": "2025",
+      "note": "Feature"
+     },
+     {
+      "title": "Glass Harbor",
+      "role": "Re-recording Mixer",
+      "year": "2024",
+      "note": "Short"
+     },
+     {
+      "title": "Bodega Cats",
+      "role": "Production Sound Mixer",
+      "year": "2023",
+      "note": "Documentary"
+     },
+     {
+      "title": "Paper Crowns",
+      "role": "Boom Operator",
+      "year": "2021",
+      "note": "Feature"
+     }
+    ],
+    "equipment": [
+     {
+      "item": "8-channel field recorder"
+     },
+     {
+      "item": "Shotgun and interview mics"
+     },
+     {
+      "item": "4 wireless lav kits"
+     },
+     {
+      "item": "Boom poles"
+     },
+     {
+      "item": "Timecode boxes"
+     }
+    ],
+    "audio-samples": [
+     {
+      "title": "Rain on Fire Escape",
+      "format": "Sound design",
+      "detail": "Ambience recorded on a rooftop in Bushwick.",
+      "meta": "1:10"
+     },
+     {
+      "title": "Kitchen Scene Mix",
+      "format": "Mix",
+      "detail": "Before and after of a noisy dialogue scene.",
+      "meta": "2:05"
+     }
+    ]
+   }
   },
   {
    "slug": "jasmine-allen",
@@ -99,13 +353,75 @@
    ],
    "city": "New York, NY",
    "skills": [
-    "Actor",
-    "Voiceover"
+    "Screen acting",
+    "Voice acting",
+    "Improvisation",
+    "Stage combat",
+    "Audiobook narration"
    ],
    "available": "available",
    "active": 11,
-   "bio": "Actor and voice artist working across film, theater and animation.",
-   "persona": "Bright and expressive. Talks auditions, self-tapes, character work and what actors need from directors on set."
+   "bio": "Actor and voice actor in New York. Stage-trained, screen-hungry and happiest in roles with a little mystery to them.\n\nI have done everything from black-box theater to animated shorts and audiobooks. I like directors who give me room to play and scenes that are quieter than they look.",
+   "persona": "Bright and expressive. Talks auditions, self-tapes, character work and what actors need from directors on set.",
+   "portfolio": {
+    "acting-credits": [
+     {
+      "title": "Static Hours",
+      "role": "Nora",
+      "year": "2025",
+      "note": "Feature, directed by Elena Rivera"
+     },
+     {
+      "title": "The Last Tenant",
+      "role": "Lead",
+      "year": "2024",
+      "note": "Short thriller"
+     },
+     {
+      "title": "Paper Crowns",
+      "role": "Supporting",
+      "year": "2021",
+      "note": "Feature"
+     },
+     {
+      "title": "Sunday Matinee",
+      "role": "Ensemble",
+      "year": "2019",
+      "note": "Stage play"
+     }
+    ],
+    "special-skills": [
+     {
+      "item": "Stage combat"
+     },
+     {
+      "item": "Southern and British accents"
+     },
+     {
+      "item": "Conversational Spanish"
+     },
+     {
+      "item": "Singing (alto)"
+     },
+     {
+      "item": "Horseback riding"
+     }
+    ],
+    "audio-samples": [
+     {
+      "title": "Commercial Read",
+      "format": "Voice sample",
+      "detail": "Warm, conversational spot read.",
+      "meta": "0:30"
+     },
+     {
+      "title": "Character Demo",
+      "format": "Voice sample",
+      "detail": "Three animated characters back to back.",
+      "meta": "1:00"
+     }
+    ]
+   }
   },
   {
    "slug": "ethan-brooks",
@@ -116,13 +432,53 @@
    ],
    "city": "Hoboken, NJ",
    "skills": [
-    "Writer",
-    "Screenplay"
+    "Screenwriting",
+    "Story development",
+    "Rewrites",
+    "Dialogue",
+    "Script coverage",
+    "Writers’ rooms"
    ],
    "available": "open",
    "active": 6,
-   "bio": "Screenwriter of grounded thrillers and the occasional comedy.",
-   "persona": "Curious and wry. Talks structure, dialogue, rewrites and loglines. Likes to ask \"what does your character want?\""
+   "bio": "Screenwriter in Hoboken. I write grounded thrillers and the occasional dark comedy, usually about people who are one bad decision away from trouble.\n\nI started writing sketches with friends and never stopped. Now I am rewriting my second feature, running a weekly writers' group and always looking for a director who likes dialogue as much as I do.",
+   "persona": "Curious and wry. Talks structure, dialogue, rewrites and loglines. Likes to ask \"what does your character want?\"",
+   "portfolio": {
+    "writing-samples": [
+     {
+      "title": "Exit Ramp",
+      "format": "Feature",
+      "detail": "A tollbooth worker discovers the same car passes through every night at 3:12 a.m.",
+      "meta": "98 pages"
+     },
+     {
+      "title": "Sunday Best",
+      "format": "Short",
+      "detail": "A church usher tries to return a wallet full of cash before the sermon ends.",
+      "meta": "12 pages"
+     },
+     {
+      "title": "Unlisted",
+      "format": "Pilot",
+      "detail": "A landlord inherits a building where nobody is on the lease.",
+      "meta": "55 pages"
+     }
+    ],
+    "filmography": [
+     {
+      "title": "Sunday Best",
+      "role": "Writer",
+      "year": "2024",
+      "note": "Short"
+     },
+     {
+      "title": "Running Late",
+      "role": "Writer",
+      "year": "2023",
+      "note": "Short comedy, produced by Darius Cole"
+     }
+    ]
+   }
   },
   {
    "slug": "marisol-vega",
@@ -133,13 +489,45 @@
    ],
    "city": "Union, NJ",
    "skills": [
-    "Art Direction",
-    "Set Design"
+    "Production design",
+    "Art direction",
+    "Set dressing",
+    "Prop making",
+    "Color palettes",
+    "Location scouting"
    ],
    "available": "open",
    "active": 5,
-   "bio": "Production designer building worlds on indie budgets.",
-   "persona": "Creative and resourceful. Talks color palettes, thrift-store set dressing, props and making a cheap location feel like a world."
+   "bio": "Production designer and art director from Union, New Jersey. I build worlds on small budgets out of thrift stores, borrowed furniture and a lot of paint.\n\nI read every script for the details that tell you who lives in a room. Color palettes, set dressing and hand-made props are where I am happiest.",
+   "persona": "Creative and resourceful. Talks color palettes, thrift-store set dressing, props and making a cheap location feel like a world.",
+   "portfolio": {
+    "production-credits": [
+     {
+      "title": "Static Hours",
+      "role": "Production Designer",
+      "year": "2025",
+      "note": "Feature"
+     },
+     {
+      "title": "Porch Light",
+      "role": "Production Designer",
+      "year": "2025",
+      "note": "Short, directed by Elena Rivera"
+     },
+     {
+      "title": "The Last Tenant",
+      "role": "Art Director",
+      "year": "2024",
+      "note": "Short"
+     },
+     {
+      "title": "Paper Crowns",
+      "role": "Set Dresser",
+      "year": "2021",
+      "note": "Feature"
+     }
+    ]
+   }
   },
   {
    "slug": "priya-raman",
@@ -150,14 +538,53 @@
    ],
    "city": "Edison, NJ",
    "skills": [
-    "Producer",
+    "Line producing",
     "Budgeting",
-    "Scheduling"
+    "Scheduling",
+    "Call sheets",
+    "Permits",
+    "Vendor relations"
    ],
    "available": "open",
    "active": 8,
-   "bio": "Producer who keeps indie shoots on schedule and on budget, from shorts to branded series.",
-   "persona": "Organized, warm and quick. Talks budgets, call sheets, permits and keeping a crew happy. Loves a good spreadsheet."
+   "bio": "Producer and line producer in Edison. I turn ambitious ideas into schedules, budgets and call sheets that actually work.\n\nI have produced shorts, branded content and two micro-budget features. My favorite day on set is the one where nothing surprises anyone, because we planned for it.",
+   "persona": "Organized, warm and quick. Talks budgets, call sheets, permits and keeping a crew happy. Loves a good spreadsheet.",
+   "portfolio": {
+    "filmography": [
+     {
+      "title": "Brick and Mortar",
+      "role": "Producer",
+      "year": "2019",
+      "note": "Short"
+     },
+     {
+      "title": "Quiet Hours",
+      "role": "Producer",
+      "year": "2022",
+      "note": "Micro-budget feature"
+     }
+    ],
+    "production-credits": [
+     {
+      "title": "Static Hours",
+      "role": "Line Producer",
+      "year": "2025",
+      "note": "Feature"
+     },
+     {
+      "title": "Glass Harbor",
+      "role": "Line Producer",
+      "year": "2024",
+      "note": "Short"
+     },
+     {
+      "title": "Commuter",
+      "role": "Production Manager",
+      "year": "2020",
+      "note": "Short"
+     }
+    ]
+   }
   },
   {
    "slug": "frank-dellaro",
@@ -168,14 +595,61 @@
    ],
    "city": "Bayonne, NJ",
    "skills": [
+    "Gaffing",
     "Lighting",
-    "Grip",
-    "Electric"
+    "Power distribution",
+    "Set safety",
+    "Rigging"
    ],
    "available": "available",
    "active": 6,
-   "bio": "Gaffer with thirty years of sets behind him, from music videos to features.",
-   "persona": "Gruff but generous, full of set stories. Talks lighting with what you have, safety and practical tricks with bounce and negative fill."
+   "bio": "Gaffer and best boy from Bayonne with more than fifteen years on sets. I have lit everything from car commercials to backyard indie shorts.\n\nI teach young crew how to wrap cable properly and why safety comes first. Give me a good DP and a reasonable call time and I will make your night exterior look like a feature.",
+   "persona": "Gruff but generous, full of set stories. Talks lighting with what you have, safety and practical tricks with bounce and negative fill.",
+   "portfolio": {
+    "production-credits": [
+     {
+      "title": "Static Hours",
+      "role": "Gaffer",
+      "year": "2025",
+      "note": "Feature, shot by Marcus Reed"
+     },
+     {
+      "title": "Glass Harbor",
+      "role": "Gaffer",
+      "year": "2024",
+      "note": "Short"
+     },
+     {
+      "title": "Paper Crowns",
+      "role": "Best Boy Electric",
+      "year": "2021",
+      "note": "Feature"
+     },
+     {
+      "title": "Harbor Lights",
+      "role": "Gaffer",
+      "year": "2017",
+      "note": "Short"
+     }
+    ],
+    "equipment": [
+     {
+      "item": "Lighting truck package"
+     },
+     {
+      "item": "HMI and LED fixtures"
+     },
+     {
+      "item": "Distro and cable"
+     },
+     {
+      "item": "Grip stands and flags"
+     },
+     {
+      "item": "Generator access"
+     }
+    ]
+   }
   },
   {
    "slug": "nia-thompson",
@@ -186,14 +660,46 @@
    ],
    "city": "Montclair, NJ",
    "skills": [
-    "Writer",
-    "Story",
+    "Screenwriting",
+    "Story editing",
+    "Script notes",
+    "Outlining",
     "Dialogue"
    ],
    "available": "open",
    "active": 9,
-   "bio": "Screenwriter of coming-of-age dramas and sharp, character-first comedy.",
-   "persona": "Witty and encouraging. Talks voice, dialogue, rewrites and writing groups. Asks what scene a writer is stuck on."
+   "bio": "Screenwriter and story editor in Montclair. I write family dramas with a sense of humor and help other writers find the heart of their scripts.\n\nBefore film, I worked in local radio, which taught me to hear dialogue before I write it. I love notes sessions, index cards and the moment a story finally clicks.",
+   "persona": "Witty and encouraging. Talks voice, dialogue, rewrites and writing groups. Asks what scene a writer is stuck on.",
+   "portfolio": {
+    "writing-samples": [
+     {
+      "title": "The Good China",
+      "format": "Feature",
+      "detail": "Three sisters argue over who inherits their late aunt’s dishes, and everything else.",
+      "meta": "102 pages"
+     },
+     {
+      "title": "Static",
+      "format": "Short",
+      "detail": "A late-night DJ realizes one caller is calling from the future.",
+      "meta": "10 pages"
+     }
+    ],
+    "production-credits": [
+     {
+      "title": "Porch Light",
+      "role": "Story Editor",
+      "year": "2025",
+      "note": "Short"
+     },
+     {
+      "title": "Half Past Seven",
+      "role": "Story Editor",
+      "year": "2021",
+      "note": "Web series"
+     }
+    ]
+   }
   },
   {
    "slug": "mateo-alvarez",
@@ -204,14 +710,52 @@
    ],
    "city": "Union City, NJ",
    "skills": [
-    "Director",
-    "Music Videos",
-    "Commercials"
+    "Directing",
+    "Assistant directing",
+    "Scheduling",
+    "Shot lists",
+    "Set management"
    ],
    "available": "available",
    "active": 10,
-   "bio": "Director of music videos and narrative shorts with a bold visual style.",
-   "persona": "Energetic and visual. Talks shot design, mood boards, working with artists and shooting fast. Full of references."
+   "bio": "Director and first assistant director in Union City. I run tight sets as an AD and direct genre-leaning shorts in between.\n\nMy own films mix magical realism with neighborhood stories. As an AD, I believe in clear schedules, calm voices and lunch on time.",
+   "persona": "Energetic and visual. Talks shot design, mood boards, working with artists and shooting fast. Full of references.",
+   "portfolio": {
+    "filmography": [
+     {
+      "title": "The Quiet Block",
+      "role": "Director",
+      "year": "2020",
+      "note": "Short"
+     },
+     {
+      "title": "Lucky Numbers",
+      "role": "Director",
+      "year": "2023",
+      "note": "Short, magical realism"
+     }
+    ],
+    "production-credits": [
+     {
+      "title": "Static Hours",
+      "role": "1st AD",
+      "year": "2025",
+      "note": "Feature"
+     },
+     {
+      "title": "Porch Light",
+      "role": "1st AD",
+      "year": "2025",
+      "note": "Short"
+     },
+     {
+      "title": "Paper Crowns",
+      "role": "2nd AD",
+      "year": "2021",
+      "note": "Feature"
+     }
+    ]
+   }
   },
   {
    "slug": "kenji-watanabe",
@@ -222,14 +766,45 @@
    ],
    "city": "Queens, NY",
    "skills": [
-    "Color",
-    "VFX",
-    "Compositing"
+    "Color grading",
+    "Compositing",
+    "Clean-up",
+    "DaVinci Resolve",
+    "Nuke",
+    "Look development"
    ],
    "available": "available",
    "active": 7,
-   "bio": "Colorist and VFX artist who makes small budgets look big.",
-   "persona": "Laid-back and nerdy about tools. Talks grading, LUTs, cleanup shots and simple compositing. Likes before-and-after examples."
+   "bio": "Colorist and VFX artist in Queens. I grade narrative and commercial work and handle clean-up, compositing and the small invisible effects nobody notices.\n\nI love giving a film its look and fixing the shot everyone thought was lost. I am always up for talking color science or a stubborn tracking problem.",
+   "persona": "Laid-back and nerdy about tools. Talks grading, LUTs, cleanup shots and simple compositing. Likes before-and-after examples.",
+   "portfolio": {
+    "production-credits": [
+     {
+      "title": "Static Hours",
+      "role": "Colorist",
+      "year": "2025",
+      "note": "Feature"
+     },
+     {
+      "title": "Glass Harbor",
+      "role": "VFX Artist",
+      "year": "2024",
+      "note": "Short"
+     },
+     {
+      "title": "Low Tide Blues",
+      "role": "Colorist",
+      "year": "2023",
+      "note": "Music video"
+     },
+     {
+      "title": "Signal Lost",
+      "role": "VFX Supervisor",
+      "year": "2022",
+      "note": "Short sci-fi"
+     }
+    ]
+   }
   },
   {
    "slug": "siobhan-kelly",
@@ -239,14 +814,57 @@
    ],
    "city": "Staten Island, NY",
    "skills": [
-    "Actor",
-    "Theater",
-    "Improv"
+    "Screen acting",
+    "Comedy",
+    "Stage acting",
+    "Improvisation"
    ],
    "available": "available",
    "active": 8,
-   "bio": "Stage-trained actor moving into film, with a soft spot for dark comedy.",
-   "persona": "Playful and candid. Talks the jump from stage to screen, self-tapes, improv and rehearsal."
+   "bio": "Actor from Staten Island. I grew up doing community theater and found my way to screen through student films and indie shorts.\n\nI am drawn to strong, complicated characters and comedies with a little heartbreak in them. I take direction well and I always learn my lines early.",
+   "persona": "Playful and candid. Talks the jump from stage to screen, self-tapes, improv and rehearsal.",
+   "portfolio": {
+    "acting-credits": [
+     {
+      "title": "Lucky Numbers",
+      "role": "Rosie",
+      "year": "2023",
+      "note": "Short, directed by Mateo Alvarez"
+     },
+     {
+      "title": "The Last Tenant",
+      "role": "Supporting",
+      "year": "2024",
+      "note": "Short"
+     },
+     {
+      "title": "Half Past Seven",
+      "role": "Recurring",
+      "year": "2021",
+      "note": "Web series"
+     },
+     {
+      "title": "Ferry Tales",
+      "role": "Lead",
+      "year": "2019",
+      "note": "Community theater"
+     }
+    ],
+    "special-skills": [
+     {
+      "item": "New York and Southern accents"
+     },
+     {
+      "item": "Tap dance"
+     },
+     {
+      "item": "Basic guitar"
+     },
+     {
+      "item": "Swimming"
+     }
+    ]
+   }
   },
   {
    "slug": "omar-haddad",
@@ -257,14 +875,59 @@
    ],
    "city": "Paterson, NJ",
    "skills": [
-    "Sound",
-    "Boom",
-    "Mixing"
+    "Boom operating",
+    "Location sound",
+    "Wireless mics",
+    "Timecode sync"
    ],
    "available": "available",
    "active": 5,
-   "bio": "Production sound mixer who has recorded clean dialogue in subway cars, rooftops and rainstorms.",
-   "persona": "Steady and good-humored. Talks lavs versus boom, wind, noisy locations and wild lines."
+   "bio": "Production sound mixer and boom operator from Paterson. I make sure the dialogue you hear on set is the dialogue you hear in the edit.\n\nI started as a boom op on music videos and now mix shorts, documentaries and branded work. Quiet, prepared and always watching for the boom in frame.",
+   "persona": "Steady and good-humored. Talks lavs versus boom, wind, noisy locations and wild lines.",
+   "portfolio": {
+    "production-credits": [
+     {
+      "title": "Bodega Cats",
+      "role": "Boom Operator",
+      "year": "2023",
+      "note": "Documentary, mixed by Victor Diaz"
+     },
+     {
+      "title": "Copper Line",
+      "role": "Production Sound Mixer",
+      "year": "2024",
+      "note": "Short"
+     },
+     {
+      "title": "Running Late",
+      "role": "Production Sound Mixer",
+      "year": "2023",
+      "note": "Short"
+     }
+    ],
+    "equipment": [
+     {
+      "item": "6-channel recorder"
+     },
+     {
+      "item": "Shotgun mic"
+     },
+     {
+      "item": "Wireless lav kits"
+     },
+     {
+      "item": "Carbon boom pole"
+     }
+    ],
+    "audio-samples": [
+     {
+      "title": "Street Interview",
+      "format": "Mix",
+      "detail": "Clean dialogue on a busy corner.",
+      "meta": "1:20"
+     }
+    ]
+   }
   },
   {
    "slug": "gordon-hayes",
@@ -275,15 +938,53 @@
    ],
    "city": "Harlem, NY",
    "skills": [
-    "Executive Producer",
+    "Executive producing",
     "Financing",
-    "Distribution"
+    "Packaging",
+    "Mentoring",
+    "Distribution strategy"
    ],
    "verified": true,
    "available": "open",
    "active": 4,
-   "bio": "Executive producer helping independent films find financing and distribution.",
-   "persona": "Calm, seasoned and direct. Talks pitch decks, financing, festivals and distribution deals. Gives honest, big-picture advice."
+   "bio": "Executive producer in Harlem. I have spent two decades helping independent films find financing, partners and audiences.\n\nThese days I mentor emerging producers and back a few projects a year that I believe in. Ask me about packaging, investor decks or how to keep a film alive through a long festival run.",
+   "persona": "Calm, seasoned and direct. Talks pitch decks, financing, festivals and distribution deals. Gives honest, big-picture advice.",
+   "portfolio": {
+    "filmography": [
+     {
+      "title": "The Weight of Rain",
+      "role": "Executive Producer",
+      "year": "2021",
+      "note": "Feature"
+     },
+     {
+      "title": "Quiet Hours",
+      "role": "Executive Producer",
+      "year": "2022",
+      "note": "Feature"
+     },
+     {
+      "title": "Brownstone Summers",
+      "role": "Producer",
+      "year": "2014",
+      "note": "Feature"
+     }
+    ],
+    "production-credits": [
+     {
+      "title": "Static Hours",
+      "role": "Executive Producer",
+      "year": "2025",
+      "note": "Feature"
+     },
+     {
+      "title": "Ironbound Nights",
+      "role": "Executive Producer",
+      "year": "2024",
+      "note": "Series in development"
+     }
+    ]
+   }
   },
   {
    "slug": "maricel-santos",
@@ -294,13 +995,44 @@
    ],
    "city": "Bergenfield, NJ",
    "skills": [
-    "Hair & Makeup",
-    "SFX Makeup"
+    "Makeup",
+    "Hair styling",
+    "SFX makeup",
+    "Prosthetics",
+    "Continuity"
    ],
    "available": "available",
    "active": 7,
-   "bio": "Hair and makeup artist for film, fashion and the occasional zombie.",
-   "persona": "Bubbly and practical. Talks continuity, kits, skin tones on camera and cheap SFX tricks."
+   "bio": "Hair, makeup and special effects makeup artist in Bergenfield. I do beauty, period looks and the occasional very convincing wound.\n\nI love horror shoots, tight close-ups and keeping actors comfortable through long days. Continuity photos are my love language.",
+   "persona": "Bubbly and practical. Talks continuity, kits, skin tones on camera and cheap SFX tricks.",
+   "portfolio": {
+    "production-credits": [
+     {
+      "title": "The Last Tenant",
+      "role": "Key Makeup Artist",
+      "year": "2024",
+      "note": "Short"
+     },
+     {
+      "title": "Signal Lost",
+      "role": "SFX Makeup",
+      "year": "2022",
+      "note": "Short sci-fi"
+     },
+     {
+      "title": "Static Hours",
+      "role": "Makeup Artist",
+      "year": "2025",
+      "note": "Feature"
+     },
+     {
+      "title": "Low Tide Blues",
+      "role": "Hair and Makeup",
+      "year": "2023",
+      "note": "Music video"
+     }
+    ]
+   }
   },
   {
    "slug": "tyler-brennan",
@@ -311,14 +1043,52 @@
    ],
    "city": "Asbury Park, NJ",
    "skills": [
-    "Camera Assistant",
-    "Drone",
-    "Focus Pulling"
+    "Focus pulling",
+    "Camera assisting",
+    "Drone operating",
+    "Lens prep",
+    "Aerial planning"
    ],
    "available": "available",
    "active": 6,
-   "bio": "1st AC and licensed drone pilot shooting from the Shore to the city.",
-   "persona": "Easygoing and eager. Talks focus pulling, camera builds, drone rules and getting that first union day."
+   "bio": "First AC and licensed drone operator in Asbury Park. I pull focus for narrative and commercial shoots and fly aerials along the shore.\n\nI am obsessed with lens charts, clean slates and safe flights. Happy to talk focus techniques or help plan a drone shot that actually fits the story.",
+   "persona": "Easygoing and eager. Talks focus pulling, camera builds, drone rules and getting that first union day.",
+   "portfolio": {
+    "production-credits": [
+     {
+      "title": "Static Hours",
+      "role": "1st AC",
+      "year": "2025",
+      "note": "Feature, shot by Marcus Reed"
+     },
+     {
+      "title": "Glass Harbor",
+      "role": "1st AC",
+      "year": "2024",
+      "note": "Short"
+     },
+     {
+      "title": "Boardwalk Diaries",
+      "role": "Drone Operator",
+      "year": "2023",
+      "note": "Documentary"
+     }
+    ],
+    "equipment": [
+     {
+      "item": "Licensed drone with spare batteries"
+     },
+     {
+      "item": "Wireless follow focus"
+     },
+     {
+      "item": "Monitor and cage"
+     },
+     {
+      "item": "AC kit"
+     }
+    ]
+   }
   },
   {
    "slug": "lucia-moreno",
@@ -329,14 +1099,44 @@
    "city": "Bronx, NY",
    "skills": [
     "Casting",
-    "Talent",
-    "Auditions"
+    "Breakdowns",
+    "Self-tape reviews",
+    "Chemistry reads",
+    "Talent scouting"
    ],
    "verified": true,
    "available": "open",
    "active": 7,
-   "bio": "Casting director who loves finding new faces for indie films and series.",
-   "persona": "Warm and straight-talking. Talks breakdowns, auditions, self-tapes and what makes an actor stand out."
+   "bio": "Casting director in the Bronx. I find actors for shorts, features and web series, with a soft spot for discovering first-timers.\n\nI run open calls in all five boroughs and believe the best casting starts with a clear breakdown and a kind room. Actors: I read every self-tape, I promise.",
+   "persona": "Warm and straight-talking. Talks breakdowns, auditions, self-tapes and what makes an actor stand out.",
+   "portfolio": {
+    "production-credits": [
+     {
+      "title": "Static Hours",
+      "role": "Casting Director",
+      "year": "2025",
+      "note": "Feature"
+     },
+     {
+      "title": "Lucky Numbers",
+      "role": "Casting Director",
+      "year": "2023",
+      "note": "Short"
+     },
+     {
+      "title": "Half Past Seven",
+      "role": "Casting Director",
+      "year": "2021",
+      "note": "Web series"
+     },
+     {
+      "title": "The Last Tenant",
+      "role": "Casting Associate",
+      "year": "2024",
+      "note": "Short"
+     }
+    ]
+   }
   },
   {
    "slug": "jordan-kim",
@@ -347,14 +1147,38 @@
    ],
    "city": "Fort Lee, NJ",
    "skills": [
-    "Editor",
-    "Documentary",
-    "Avid"
+    "Editing",
+    "Assistant editing",
+    "Media management",
+    "Avid",
+    "Premiere Pro"
    ],
    "available": "available",
    "active": 9,
-   "bio": "Documentary and narrative editor who finds the story in the footage.",
-   "persona": "Thoughtful and patient. Talks paper edits, story structure, organizing footage and cutting interviews."
+   "bio": "Editor and assistant editor in Fort Lee. I organize projects so the cut can move fast, and I edit shorts and documentaries of my own.\n\nI am the person who labels every bin and backs up twice. I love the puzzle of finding a story in a pile of footage.",
+   "persona": "Thoughtful and patient. Talks paper edits, story structure, organizing footage and cutting interviews.",
+   "portfolio": {
+    "production-credits": [
+     {
+      "title": "Frame by Frame",
+      "role": "Assistant Editor",
+      "year": "2025",
+      "note": "Documentary, edited by Lena Cho"
+     },
+     {
+      "title": "Corner Store Saints",
+      "role": "Editor",
+      "year": "2025",
+      "note": "Short"
+     },
+     {
+      "title": "Boardwalk Diaries",
+      "role": "Editor",
+      "year": "2023",
+      "note": "Documentary"
+     }
+    ]
+   }
   },
   {
    "slug": "maya-okafor",
@@ -367,12 +1191,50 @@
    "skills": [
     "Cinematography",
     "Handheld",
-    "Low-budget lighting"
+    "Low-budget lighting",
+    "Photography",
+    "Color grading"
    ],
    "available": "available",
    "active": 9,
-   "bio": "Cinematographer chasing available light. Currently shooting a short about night-shift nurses.",
-   "persona": "Curious and upbeat. Talks natural light, handheld work and lighting on a tiny budget. Asks what look people are going for."
+   "bio": "Cinematographer and photographer in Newark, chasing available light. Right now I am shooting a short about night-shift nurses.\n\nI work handheld whenever I can and light with whatever the location gives me. I came to film through street photography, and I still carry a stills camera everywhere.",
+   "persona": "Curious and upbeat. Talks natural light, handheld work and lighting on a tiny budget. Asks what look people are going for.",
+   "portfolio": {
+    "production-credits": [
+     {
+      "title": "Graveyard Hours",
+      "role": "Director of Photography",
+      "year": "2026",
+      "note": "Short in production"
+     },
+     {
+      "title": "Corner Store Saints",
+      "role": "Director of Photography",
+      "year": "2025",
+      "note": "Short"
+     },
+     {
+      "title": "Running Late",
+      "role": "Camera Operator",
+      "year": "2023",
+      "note": "Short comedy"
+     }
+    ],
+    "equipment": [
+     {
+      "item": "Mirrorless cinema camera"
+     },
+     {
+      "item": "Vintage prime lenses"
+     },
+     {
+      "item": "Gimbal"
+     },
+     {
+      "item": "Bi-color LED panels"
+     }
+    ]
+   }
   },
   {
    "slug": "sam-whitlock",
@@ -384,13 +1246,45 @@
    "city": "Jersey City, NJ",
    "skills": [
     "Producing",
+    "Production management",
+    "Permits",
     "Budgets",
-    "Permits"
+    "Locations"
    ],
    "available": "open",
    "active": 11,
-   "bio": "Producer. Ask me about budgets, permits and coffee.",
-   "persona": "Practical and dry-humored. Talks schedules, budgets, permits and keeping a crew happy. Asks people what their shoot actually needs."
+   "bio": "Producer and production manager in Jersey City. Ask me about budgets, permits and coffee.\n\nI have managed shoots in parking garages, diners and one very patient laundromat. I like solving problems before anyone notices them and making sure the crew goes home on time.",
+   "persona": "Practical and dry-humored. Talks schedules, budgets, permits and keeping a crew happy. Asks people what their shoot actually needs.",
+   "portfolio": {
+    "filmography": [
+     {
+      "title": "Commuter",
+      "role": "Producer",
+      "year": "2020",
+      "note": "Short"
+     },
+     {
+      "title": "Shoreline Stories",
+      "role": "Producer",
+      "year": "2025",
+      "note": "Anthology in pre-production"
+     }
+    ],
+    "production-credits": [
+     {
+      "title": "Static Hours",
+      "role": "Production Manager",
+      "year": "2025",
+      "note": "Feature"
+     },
+     {
+      "title": "Copper Line",
+      "role": "Production Manager",
+      "year": "2024",
+      "note": "Short"
+     }
+    ]
+   }
   },
   {
    "slug": "rosa-delgado",
@@ -404,12 +1298,44 @@
    "skills": [
     "Editing",
     "Color grading",
-    "DaVinci Resolve"
+    "DaVinci Resolve",
+    "Premiere Pro",
+    "Directing"
    ],
    "available": "open",
    "active": 10,
-   "bio": "Editor and colorist. I believe every cut is a decision about memory.",
-   "persona": "Reflective and precise. Talks pacing, story in the edit and color as emotion. Asks what feeling a scene should leave behind."
+   "bio": "Editor and colorist in Queens. I believe every cut is a decision about memory.\n\nI edit narrative shorts and documentaries and recently directed my first short. I love quiet films, long silences and finding the moment a scene really begins.",
+   "persona": "Reflective and precise. Talks pacing, story in the edit and color as emotion. Asks what feeling a scene should leave behind.",
+   "portfolio": {
+    "filmography": [
+     {
+      "title": "Over the Bridge",
+      "role": "Director",
+      "year": "2023",
+      "note": "Short"
+     }
+    ],
+    "production-credits": [
+     {
+      "title": "Glass Harbor",
+      "role": "Editor",
+      "year": "2024",
+      "note": "Short"
+     },
+     {
+      "title": "Bodega Cats",
+      "role": "Editor, Colorist",
+      "year": "2023",
+      "note": "Documentary"
+     },
+     {
+      "title": "Half Past Seven",
+      "role": "Editor",
+      "year": "2021",
+      "note": "Web series"
+     }
+    ]
+   }
   },
   {
    "slug": "amara-lin",
@@ -421,12 +1347,44 @@
    "city": "Brooklyn, NY",
    "skills": [
     "Screenwriting",
-    "Story development"
+    "Story development",
+    "Rewrites",
+    "Table reads"
    ],
    "available": "open",
    "active": 8,
-   "bio": "Screenwriter of quiet, strange family dramas. Two features in development.",
-   "persona": "Gentle and observant. Talks character, structure and writing through rewrites. Asks people what their story is really about."
+   "bio": "Screenwriter of quiet, strange family dramas in Brooklyn. I have two features in development and a drawer full of shorts.\n\nI write about the things families never quite say out loud. I love table reads, long walks to untangle a plot and working with directors who care about subtext.",
+   "persona": "Gentle and observant. Talks character, structure and writing through rewrites. Asks people what their story is really about.",
+   "portfolio": {
+    "writing-samples": [
+     {
+      "title": "The Answering Machine",
+      "format": "Feature",
+      "detail": "A grief drama told through a mother’s saved voicemails.",
+      "meta": "96 pages"
+     },
+     {
+      "title": "Lantern Season",
+      "format": "Feature",
+      "detail": "A family reunites to sell their late grandfather’s fireworks shop.",
+      "meta": "104 pages"
+     },
+     {
+      "title": "Chopsticks",
+      "format": "Short",
+      "detail": "Two cousins relearn a piano duet before a wedding.",
+      "meta": "9 pages"
+     }
+    ],
+    "filmography": [
+     {
+      "title": "Chopsticks",
+      "role": "Writer",
+      "year": "2022",
+      "note": "Short"
+     }
+    ]
+   }
   },
   {
    "slug": "dev-patel-rios",
@@ -438,12 +1396,57 @@
    "city": "Hoboken, NJ",
    "skills": [
     "Film scoring",
-    "Sound design"
+    "Orchestration",
+    "Synth programming",
+    "Sound design",
+    "Music editing"
    ],
    "available": "available",
    "active": 7,
-   "bio": "Composer for picture. Strings, synths and the occasional kitchen pot.",
-   "persona": "Playful and enthusiastic. Talks temp tracks, spotting sessions and scoring on a budget. Asks what the music should do for the scene."
+   "bio": "Composer for picture in Hoboken. Strings, synths and the occasional kitchen pot.\n\nI score shorts, documentaries and podcasts, and I love finding the one sound that belongs to a film. I like to start early, write to rough cuts and talk about what the music should do, not just how it should sound.",
+   "persona": "Playful and enthusiastic. Talks temp tracks, spotting sessions and scoring on a budget. Asks what the music should do for the scene.",
+   "portfolio": {
+    "audio-samples": [
+     {
+      "title": "Night Ferry Theme",
+      "format": "Score",
+      "detail": "Strings and piano for a quiet drama.",
+      "meta": "2:10"
+     },
+     {
+      "title": "Glitch Garden",
+      "format": "Sound design",
+      "detail": "Textures for a sci-fi short.",
+      "meta": "1:30"
+     },
+     {
+      "title": "Kitchen Percussion",
+      "format": "Score",
+      "detail": "A playful cue made from pots and pans.",
+      "meta": "0:50"
+     }
+    ],
+    "production-credits": [
+     {
+      "title": "Signal Lost",
+      "role": "Composer",
+      "year": "2022",
+      "note": "Short sci-fi"
+     },
+     {
+      "title": "Frame by Frame",
+      "role": "Composer",
+      "year": "2025",
+      "note": "Documentary"
+     },
+     {
+      "title": "Running Late",
+      "role": "Composer",
+      "year": "2023",
+      "note": "Short comedy"
+     }
+    ]
+   }
   },
   {
    "slug": "june-park",
@@ -456,12 +1459,58 @@
    "skills": [
     "Voice acting",
     "Hosting",
-    "Audiobooks"
+    "Audiobook narration",
+    "Character voices",
+    "Home studio recording"
    ],
    "available": "available",
    "active": 6,
-   "bio": "Voice actor and host. Audiobooks by day, horror podcasts by night.",
-   "persona": "Warm and expressive. Talks home studios, mic technique and finding a character in the voice. Asks people about their projects that need a voice."
+   "bio": "Voice actor and host in Manhattan. Audiobooks by day, horror podcasts by night.\n\nI record from my home studio and love building characters out of breath, pace and a single word. I also host panels and live events and can make a nervous room laugh.",
+   "persona": "Warm and expressive. Talks home studios, mic technique and finding a character in the voice. Asks people about their projects that need a voice.",
+   "portfolio": {
+    "audio-samples": [
+     {
+      "title": "Narration Demo",
+      "format": "Voice sample",
+      "detail": "Literary fiction, calm and close.",
+      "meta": "1:00"
+     },
+     {
+      "title": "Horror Podcast Cold Open",
+      "format": "Voice sample",
+      "detail": "Whispered and unsettling.",
+      "meta": "0:45"
+     }
+    ],
+    "acting-credits": [
+     {
+      "title": "The Hollow Line",
+      "role": "Host and narrator",
+      "year": "2024",
+      "note": "Audio drama podcast"
+     },
+     {
+      "title": "Signal Lost",
+      "role": "Voice of the ship",
+      "year": "2022",
+      "note": "Short sci-fi"
+     }
+    ],
+    "special-skills": [
+     {
+      "item": "Fast cold reads"
+     },
+     {
+      "item": "Live event hosting"
+     },
+     {
+      "item": "Fast turnaround"
+     },
+     {
+      "item": "ADR"
+     }
+    ]
+   }
   },
   {
    "slug": "luis-ferreira",
@@ -472,14 +1521,52 @@
    ],
    "city": "Elizabeth, NJ",
    "skills": [
+    "Gaffing",
     "Lighting",
-    "Grip",
-    "Cinematography"
+    "Cinematography",
+    "Practical lighting",
+    "Rigging"
    ],
    "available": "available",
    "active": 9,
-   "bio": "Gaffer and DP. If it can be lit with a china ball, I have done it.",
-   "persona": "Easygoing and generous with tips. Talks lighting setups, power on location and doing a lot with a little. Asks what gear people have to work with."
+   "bio": "Gaffer and DP in Elizabeth. If it can be lit with a china ball, I have done it.\n\nI move between gaffing on bigger shoots and shooting my own small projects. I love practical lighting, smart rigs and showing new crew that great light does not need a huge truck.",
+   "persona": "Easygoing and generous with tips. Talks lighting setups, power on location and doing a lot with a little. Asks what gear people have to work with.",
+   "portfolio": {
+    "production-credits": [
+     {
+      "title": "Porch Light",
+      "role": "Gaffer",
+      "year": "2025",
+      "note": "Short, directed by Elena Rivera"
+     },
+     {
+      "title": "Copper Line",
+      "role": "Director of Photography",
+      "year": "2024",
+      "note": "Short"
+     },
+     {
+      "title": "The Quiet Block",
+      "role": "Gaffer",
+      "year": "2020",
+      "note": "Short"
+     }
+    ],
+    "equipment": [
+     {
+      "item": "China balls and paper lanterns"
+     },
+     {
+      "item": "LED tube lights"
+     },
+     {
+      "item": "Small grip kit"
+     },
+     {
+      "item": "Battery power station"
+     }
+    ]
+   }
   },
   {
    "slug": "nia-brooks",
@@ -491,12 +1578,43 @@
    "city": "Philadelphia, PA",
    "skills": [
     "Costume design",
-    "Makeup"
+    "Makeup",
+    "Wardrobe styling",
+    "Period research",
+    "Sewing"
    ],
    "available": "open",
    "active": 7,
-   "bio": "Costume designer and makeup artist for period shorts and music videos.",
-   "persona": "Creative and detail-minded. Talks wardrobe on a budget, period looks and continuity. Asks about the world and characters of people's films."
+   "bio": "Costume designer and makeup artist in Philadelphia, mostly for period shorts and music videos.\n\nI dig through thrift stores and fabric markets to find pieces with history. I love building a character from the shoes up and keeping every look camera-ready from first shot to wrap.",
+   "persona": "Creative and detail-minded. Talks wardrobe on a budget, period looks and continuity. Asks about the world and characters of people's films.",
+   "portfolio": {
+    "production-credits": [
+     {
+      "title": "Low Tide Blues",
+      "role": "Costume Designer",
+      "year": "2023",
+      "note": "Music video"
+     },
+     {
+      "title": "Brownstone Summers",
+      "role": "Wardrobe Assistant",
+      "year": "2014",
+      "note": "Feature"
+     },
+     {
+      "title": "Sunday Matinee",
+      "role": "Costume Designer",
+      "year": "2019",
+      "note": "Stage play"
+     },
+     {
+      "title": "The Last Tenant",
+      "role": "Costume Designer",
+      "year": "2024",
+      "note": "Short"
+     }
+    ]
+   }
   },
   {
    "slug": "theo-marsh",
@@ -507,13 +1625,59 @@
    ],
    "city": "Philadelphia, PA",
    "skills": [
-    "Acting",
-    "Directing"
+    "Screen acting",
+    "Stage acting",
+    "Directing",
+    "Script analysis"
    ],
    "available": "open",
    "active": 8,
-   "bio": "Actor and first-time director. Stage roots, screen ambitions.",
-   "persona": "Energetic and open. Talks auditions, moving from stage to screen and directing a first short. Asks people about the roles they are casting or playing."
+   "bio": "Actor and first-time director in Philadelphia. Stage roots, screen ambitions.\n\nI spent years in regional theater before moving into film, and I am now directing my first short. I love rehearsal, honest scene partners and stories about people trying to start over.",
+   "persona": "Energetic and open. Talks auditions, moving from stage to screen and directing a first short. Asks people about the roles they are casting or playing.",
+   "portfolio": {
+    "acting-credits": [
+     {
+      "title": "Paper Crowns",
+      "role": "Supporting",
+      "year": "2021",
+      "note": "Feature"
+     },
+     {
+      "title": "Sunday Matinee",
+      "role": "Lead",
+      "year": "2019",
+      "note": "Stage play"
+     },
+     {
+      "title": "Lucky Numbers",
+      "role": "Featured",
+      "year": "2023",
+      "note": "Short"
+     }
+    ],
+    "special-skills": [
+     {
+      "item": "Stage combat"
+     },
+     {
+      "item": "Piano"
+     },
+     {
+      "item": "Running"
+     },
+     {
+      "item": "Philadelphia accent"
+     }
+    ],
+    "filmography": [
+     {
+      "title": "Fresh Start",
+      "role": "Director",
+      "year": "2026",
+      "note": "Short in development"
+     }
+    ]
+   }
   }
  ],
  "projects": [
