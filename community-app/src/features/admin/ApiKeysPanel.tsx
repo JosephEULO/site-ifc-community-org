@@ -3,7 +3,7 @@ import { useId, useState } from 'react';
 import { Link } from 'react-router';
 import {
   API_KEYS_ADMIN_ONLY, API_KEYS_IS_DEMO, apiKeysStatus, BUILT_IN_KEYS, checkIntegration, customNameProblem, keyValueProblem, removeApiKey, saveApiKey,
-  SERVICES, STRIPE_LINKS, type ApiKeysStatus, type BuiltInKey, type KeyLink, type SavedKey,
+  KEY_HELP, SERVICES, STRIPE_LINKS, type ApiKeysStatus, type BuiltInKey, type KeyLink, type SavedKey,
 } from '@/core/apiKeys';
 import { getStripeStatus, shortDate } from '@/core/billing';
 import { useSession } from '@/core/auth/session';
@@ -97,8 +97,27 @@ function KeyRow({ rule, saved }: { rule: BuiltInKey; saved?: SavedKey }) {
         {saved && <Button type="button" variant="ghost" onClick={() => remove.run(undefined)} disabled={remove.pending} aria-label={`Remove ${rule.name}`}>Remove</Button>}
       </div>
       <p id={`${id}-help`} className="text-xs text-muted">{rule.help}</p>
+      <KeyHelp name={rule.name} />
       <Errors errors={problem ? [problem, ...save.errors] : [...save.errors, ...remove.errors]} />
     </form>
+  );
+}
+
+/** Under each key box (Joey, Nov 16): where to get the value, on the provider's own site, and the steps there. */
+function KeyHelp({ name }: { name: string }) {
+  const help = KEY_HELP[name];
+  if (!help) return null;
+  return (
+    <div className="rounded-[var(--radius-card)] border border-line bg-surface px-3 py-2.5 text-xs" aria-label={`Where to get ${name}`} role="group">
+      {help.link && (
+        <a href={help.link.url} target="_blank" rel="noopener noreferrer" className="font-medium text-tungsten underline-offset-4 hover:underline">
+          Get it: {help.link.label} ↗<span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      )}
+      <ol className="mt-1.5 list-decimal space-y-0.5 pl-5 text-muted">
+        {help.steps.map((step) => <li key={step}>{step}</li>)}
+      </ol>
+    </div>
   );
 }
 

@@ -117,4 +117,18 @@ describe('Admin, AI guide: the AI provider', () => {
     expect(await within(card).findByText('Saved.', undefined, W)).toBeInTheDocument();
     expect((await aiSettingsStatus(buildViewer('m-joseph')))?.settings).toMatchObject({ provider: 'gemini', geminiModel: 'gemini-2.5-flash-lite' });
   });
+
+  it('shows where to get each key, opening the provider’s page in a new tab, with the steps', { timeout: 20000 }, async () => {
+    renderAt('/admin?tab=keys');
+    const claude = await screen.findByRole('region', { name: 'Claude API (Anthropic)' }, W);
+    const form = within(claude).getByRole('form', { name: 'API key (ANTHROPIC_API_KEY)' });
+    const help = within(form).getByRole('group', { name: 'Where to get ANTHROPIC_API_KEY' });
+    const link = within(help).getByRole('link', { name: /Get it: Claude Console: API keys/ });
+    expect(link).toHaveAttribute('href', 'https://platform.claude.com/settings/keys');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(within(help).getAllByRole('listitem').length).toBeGreaterThanOrEqual(2);
+    const stream = screen.getByRole('region', { name: 'Cloudflare Stream' });
+    expect(within(stream).getAllByRole('group', { name: /^Where to get / })).toHaveLength(5);
+  });
 });

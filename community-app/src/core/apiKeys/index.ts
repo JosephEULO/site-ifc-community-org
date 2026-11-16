@@ -7,6 +7,7 @@ import * as mock from './mockApiKeys';
 import * as live from './supabaseApiKeys';
 
 export * from './types';
+export * from './keyHelp';
 
 const api = (BACKEND === 'supabase' ? live : mock) as unknown as typeof mock;
 

@@ -16,7 +16,7 @@ export interface BuiltInKey {
   optional?: boolean;
 }
 
-/** Where each service's keys are made, from the provider's own docs (checked 2026-11-14). Every page needs signing in. */
+/** Where each service's keys are made, from the provider's own docs (checked 2026-11-14; Agora 2026-11-16). Every page needs signing in. */
 export interface KeyLink { label: string; url: string }
 
 export const SERVICES: { id: KeyService; label: string; about: string; links: KeyLink[] }[] = [
@@ -34,7 +34,7 @@ export const SERVICES: { id: KeyService; label: string; about: string; links: Ke
       { label: 'How to make a Stream signing key', url: 'https://developers.cloudflare.com/stream/viewing-videos/securing-your-stream/' },
     ] },
   { id: 'agora', label: 'Agora', about: 'Camera Live, if you switch to Agora in Admin, Live.',
-    links: [{ label: 'Agora Console: projects', url: 'https://console.agora.io/v2/project-management' }] },
+    links: [{ label: 'Agora Console', url: 'https://console.agora.io/' }] },
   { id: 'zoom', label: 'Zoom', about: 'Video SDK: camera Live (if you switch to Zoom in Admin, Live) and Meetings. Meeting SDK: Zoom meeting links shown in the page, which isn’t added yet; its keys can wait.',
     links: [
       { label: 'Zoom Platform Studio (Video SDK)', url: 'https://platform.zoom.us/' },
