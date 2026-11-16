@@ -1,5 +1,5 @@
 /**
- * Member location (Joey, Nov 16, file 56): country, state or region, and city, worldwide. Only the member, moderators and
+ * Member location (Joey, Nov 16, file 62): country, state or region, and city, worldwide. Only the member, moderators and
  * the Super Admin read the place; profiles keep the masked display line; staff corrections are logged; Admin's counts
  * leave out demo and AI accounts; the asking stops once a member has said, or when the switch is off.
  */
@@ -78,6 +78,16 @@ describe('member location', () => {
       { countryCode: 'NG', region: 'Lagos', city: 'Ikeja', members: 1 },
       { countryCode: 'US', region: 'New Jersey', city: 'Newark', members: 2 },
     ] });
+  }));
+
+  it('forgets a member’s place when they delete their account', () => withDb(async (db) => {
+    const maya = await person(db, 'Maya Okafor');
+    const theo = await person(db, 'Theo Marsh');
+    for (const who of [maya, theo]) { await db.as(who.id); await save(db, who.id, 'US', 'New Jersey', 'Newark'); }
+    await db.as(maya.id);
+    await db.query('select public.request_account_deletion($1)', [maya.handle]);
+    await db.asOwner();
+    expect(await db.rows('select profile_id from public.member_places order by city')).toEqual([{ profile_id: theo.id }]);
   }));
 
   it('stops asking when Admin switches Member location off, and puts the place in the data download', () => withDb(async (db) => {

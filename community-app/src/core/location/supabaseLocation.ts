@@ -1,4 +1,4 @@
-/** Member location on the live site (20261117610000_member_places.sql). The preview's twin is ./mockLocation.ts. */
+/** Member location on the live site (20261117710000_member_places.sql). The preview's twin is ./mockLocation.ts. */
 import { supabase } from '../api/supabaseClient';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';

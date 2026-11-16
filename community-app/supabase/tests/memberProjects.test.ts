@@ -1,5 +1,5 @@
 /**
- * Member projects (Joey, Nov 16, file 55): every member creates projects while Admin > Modules > Member projects is on,
+ * Member projects (Joey, Nov 16, file 61): every member creates projects while Admin > Modules > Member projects is on,
  * up to 3 a day (the team has no limit); a reported project is hidden from everyone but its owner and moderators until a
  * moderator looks at it, and a moderator's Hide keeps it hidden until they show it again.
  */

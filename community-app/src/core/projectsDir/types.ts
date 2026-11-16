@@ -74,7 +74,7 @@ export function projectProblems(i: ProjectFormInput): string[] {
   return e;
 }
 
-// Member projects (Joey, Nov 16, file 55) ----------------------------------------------------------------------------
+// Member projects (Joey, Nov 16, file 61) ----------------------------------------------------------------------------
 
 /** New projects a member may start in a rolling day while Member projects is on. The team has no limit. */
 export const PROJECT_DAILY_LIMIT = 3;

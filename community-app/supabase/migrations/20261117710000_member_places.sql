@@ -372,6 +372,15 @@ declare
   added text := '    ''profile'', to_jsonb(p),' || chr(10) || '    ''place'', (select to_jsonb(x) - ''profile_id'' - ''updated_by'' from public.member_places x where x.profile_id = me),';
 begin
   if position('''place'', (select to_jsonb(x)' in body) > 0 then return; end if;
-  if position(anchor in body) = 0 then raise exception 'File 56: export_my_data has changed; ask the builder before running this file.'; end if;
+  if position(anchor in body) = 0 then raise exception 'File 62: export_my_data has changed; ask the builder before running this file.'; end if;
   execute replace(body, anchor, added);
 end $$;
+
+-- Deleting an account forgets the member's place, as every module with personal data does (Code Checker M1).
+create or replace function private.forget_member_place() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin delete from public.member_places where profile_id = new.id; return new; end $$;
+drop trigger if exists forget_member_place on public.profiles;
+create trigger forget_member_place after update of deleted_at on public.profiles
+  for each row when (old.deleted_at is null and new.deleted_at is not null) execute function private.forget_member_place();
+revoke execute on function private.forget_member_place() from public, anon, authenticated;

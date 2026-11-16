@@ -556,7 +556,7 @@ export function getCommunityStats(): Promise<CommunityStats | null> {
 
 export function getProjects(): Promise<ProjectPreview[]> {
   if (!adminStore.isModuleOn('projects')) return delay([]);
-  // A reported or hidden project shows only to its owner and moderators (file 55), as the database's rule does.
+  // A reported or hidden project shows only to its owner and moderators (file 61), as the database's rule does.
   const { accountId, joinedMemberId } = useSession.getState();
   const viewer = buildViewer(currentAccount(accountId, joinedMemberId).memberId);
   const me = viewer.member?.id ?? null;

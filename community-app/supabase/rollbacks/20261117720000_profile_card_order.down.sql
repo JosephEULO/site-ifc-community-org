@@ -1,4 +1,4 @@
--- Undo 20261117620000_profile_card_order: profiles go back to the usual card order on the Overview.
+-- Undo 20261117720000_profile_card_order: profiles go back to the usual card order on the Overview.
 do $$
 declare body text := pg_get_functiondef('public.profile_page(text)'::regprocedure);
 begin

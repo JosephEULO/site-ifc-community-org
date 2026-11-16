@@ -1,4 +1,4 @@
--- Undo 20261117600000_member_projects: creating projects goes back to the Filmmaker membership and up (and the team),
+-- Undo 20261117700000_member_projects: creating projects goes back to the Filmmaker membership and up (and the team),
 -- with no daily limit; project reports, their queue and the moderator's hide on projects are removed.
 do $$
 declare

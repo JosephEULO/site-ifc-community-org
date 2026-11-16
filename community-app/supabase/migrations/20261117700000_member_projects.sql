@@ -267,7 +267,7 @@ begin
     f := pairs[i][1];
     body := pg_get_functiondef(f::regprocedure);
     if position(pairs[i][3] in body) > 0 then continue; end if;
-    if position(pairs[i][2] in body) = 0 then raise exception 'File 55: % has changed; ask the builder before running this file.', f; end if;
+    if position(pairs[i][2] in body) = 0 then raise exception 'File 61: % has changed; ask the builder before running this file.', f; end if;
     execute replace(body, pairs[i][2], pairs[i][3]);
   end loop;
 end $$;

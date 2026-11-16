@@ -1,5 +1,5 @@
 /**
- * Profile card order (Joey, Nov 16: "Yes, draggable", file 57): the member, moderators and the Super Admin set the
+ * Profile card order (Joey, Nov 16: "Yes, draggable", file 63): the member, moderators and the Super Admin set the
  * order of the Overview cards; everyone who sees the full profile gets it; staff changes are logged.
  */
 import { describe, expect, it } from 'vitest';

@@ -49,7 +49,7 @@ export async function saveFeaturedProjects(_claimed: Viewer, projectIds: string[
   return error ? fail(error) : { ok: true, value: undefined };
 }
 
-// Member projects and project reports (20261117600000_member_projects.sql) --------------------------------------------
+// Member projects and project reports (20261117700000_member_projects.sql) --------------------------------------------
 
 export async function getProjectAllowance(claimed: Viewer): Promise<ProjectAllowance> {
   const none: ProjectAllowance = { canCreate: false, limit: null, left: 0, nextAt: null };

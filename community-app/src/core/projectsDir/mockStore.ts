@@ -16,7 +16,7 @@ export interface ProjectsDirState {
   saved: Record<string, string[]>;
   /** Staff picks in order; null until someone picks (the demo's own picks show meanwhile). */
   featured: string[] | null;
-  /** Member projects (file 55): when each member started their projects, for the daily limit. */
+  /** Member projects (file 61): when each member started their projects, for the daily limit. */
   started: Record<string, string[]>;
   /** Project reports, open and closed. */
   reports: StoredProjectReport[];
@@ -61,7 +61,7 @@ export function resetDemoProjectsDir() {
   try { localStorage.removeItem(KEY); } catch { /* ignore */ }
 }
 
-/** Why a project is out of sight: a report waits for a moderator, or a moderator hid it (file 55's rule). */
+/** Why a project is out of sight: a report waits for a moderator, or a moderator hid it (file 61's rule). */
 export function projectReviewStateOf(projectId: string): 'in_review' | 'hidden' | null {
   const st = projectsDirState();
   if (st.hidden[projectId]) return 'hidden';

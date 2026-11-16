@@ -1,6 +1,6 @@
 /**
  * Where a member is based (Joey, Nov 16: "Build it, required", worldwide, country / state or region / city). The city
- * list is GeoNames' cities over 1,000 people with their first-level divisions (CC BY 4.0, credited on the About page),
+ * list is GeoNames' cities over 1,000 people with their population and first-level divisions (CC BY 4.0, credited under the picker),
  * split into small files by the first two letters of a name under public/geo/, so nothing loads until someone types.
  */
 import { countryName, isCountryCode } from './countries';
@@ -57,20 +57,21 @@ export const cleanPlace = (p: MemberPlace): MemberPlace => ({ countryCode: p.cou
 
 // The city list ---------------------------------------------------------------------------------------------------
 
-type Row = [name: string, country: string, admin1: string];
+/** A city: its name, country, first-level division code and population (0 where GeoNames has none). */
+type Row = [name: string, country: string, admin1: string, population?: number];
 
 /** A few well-known places, for the preview (which has no city files) and if the list can't be reached. */
 const SAMPLE: Row[] = [
-  ['New York City', 'US', 'NY'], ['Brooklyn', 'US', 'NY'], ['Los Angeles', 'US', 'CA'], ['Chicago', 'US', 'IL'], ['Atlanta', 'US', 'GA'],
-  ['Austin', 'US', 'TX'], ['Newark', 'US', 'NJ'], ['Jersey City', 'US', 'NJ'], ['Philadelphia', 'US', 'PA'], ['Elizabeth', 'US', 'NJ'],
-  ['Union', 'US', 'NJ'], ['Montclair', 'US', 'NJ'], ['Asbury Park', 'US', 'NJ'], ['Ocean City', 'US', 'NJ'], ['San Francisco', 'US', 'CA'],
-  ['Seattle', 'US', 'WA'], ['Miami', 'US', 'FL'], ['New Orleans', 'US', 'LA'], ['Paris', 'US', 'TX'], ['Toronto', 'CA', '08'],
-  ['Vancouver', 'CA', '02'], ['Montréal', 'CA', '10'], ['Mexico City', 'MX', '09'], ['São Paulo', 'BR', '27'], ['Buenos Aires', 'AR', '07'],
-  ['London', 'GB', 'ENG'], ['Manchester', 'GB', 'ENG'], ['Dublin', 'IE', 'L'], ['Paris', 'FR', '11'], ['Lyon', 'FR', '84'], ['Berlin', 'DE', '16'],
-  ['Madrid', 'ES', '29'], ['Barcelona', 'ES', '56'], ['Lisbon', 'PT', '14'], ['Rome', 'IT', '07'], ['Amsterdam', 'NL', '07'], ['Stockholm', 'SE', '26'],
-  ['Lagos', 'NG', '05'], ['Nairobi', 'KE', '05'], ['Cape Town', 'ZA', '11'], ['Cairo', 'EG', '11'], ['Mumbai', 'IN', '16'], ['Delhi', 'IN', '07'],
-  ['Tokyo', 'JP', '40'], ['Seoul', 'KR', '11'], ['Manila', 'PH', 'NCR'], ['Bangkok', 'TH', '40'], ['Sydney', 'AU', '02'], ['Melbourne', 'AU', '07'],
-  ['Auckland', 'NZ', 'E7'],
+  ['New York City', 'US', 'NY', 8175133], ['Brooklyn', 'US', 'NY', 2300664], ['Los Angeles', 'US', 'CA', 3971883], ['Chicago', 'US', 'IL', 2720546], ['Atlanta', 'US', 'GA', 463878],
+  ['Austin', 'US', 'TX', 931830], ['Newark', 'US', 'NJ', 281944], ['Jersey City', 'US', 'NJ', 264290], ['Philadelphia', 'US', 'PA', 1567442], ['Elizabeth', 'US', 'NJ', 129007],
+  ['Union', 'US', 'NJ', 56771], ['Montclair', 'US', 'NJ', 39701], ['Asbury Park', 'US', 'NJ', 15818], ['Ocean City', 'US', 'NJ', 11355], ['San Francisco', 'US', 'CA', 864816],
+  ['Seattle', 'US', 'WA', 684451], ['Miami', 'US', 'FL', 441003], ['New Orleans', 'US', 'LA', 389617], ['Paris', 'US', 'TX', 24782], ['Toronto', 'CA', '08', 2600000],
+  ['Vancouver', 'CA', '02', 600000], ['Montréal', 'CA', '10', 1600000], ['Mexico City', 'MX', '09', 12294193], ['São Paulo', 'BR', '27', 10021295], ['Buenos Aires', 'AR', '07', 13076300],
+  ['London', 'GB', 'ENG', 7556900], ['Manchester', 'GB', 'ENG', 395515], ['Dublin', 'IE', 'L', 1024027], ['Paris', 'FR', '11', 2138551], ['Lyon', 'FR', '84', 472317], ['Berlin', 'DE', '16', 3426354],
+  ['Madrid', 'ES', '29', 3255944], ['Barcelona', 'ES', '56', 1621537], ['Lisbon', 'PT', '14', 517802], ['Rome', 'IT', '07', 2318895], ['Amsterdam', 'NL', '07', 741636], ['Stockholm', 'SE', '26', 1515017],
+  ['Lagos', 'NG', '05', 9000000], ['Nairobi', 'KE', '05', 2750547], ['Cape Town', 'ZA', '11', 3433441], ['Cairo', 'EG', '11', 7734614], ['Mumbai', 'IN', '16', 12691836], ['Delhi', 'IN', '07', 10927986],
+  ['Tokyo', 'JP', '40', 8336599], ['Seoul', 'KR', '11', 10349312], ['Manila', 'PH', 'NCR', 1600000], ['Bangkok', 'TH', '40', 5104476], ['Sydney', 'AU', '02', 4627345], ['Melbourne', 'AU', '07', 4246375],
+  ['Auckland', 'NZ', 'E7', 417910],
 ];
 const SAMPLE_REGIONS: Record<string, string> = {
   'US.NY': 'New York', 'US.CA': 'California', 'US.IL': 'Illinois', 'US.GA': 'Georgia', 'US.TX': 'Texas', 'US.NJ': 'New Jersey', 'US.PA': 'Pennsylvania',
@@ -118,9 +119,10 @@ export async function regionsOf(countryCode: string): Promise<string[]> {
 export let usingSample = false;
 
 /**
- * Cities whose name starts with what was typed (two letters or more), exact names first, then the viewer's own
- * country, then by country and region. "Paris" finds Paris, France and Paris, Texas: the region and country tell them
- * apart. Words after a comma narrow it by state, region or country, by name or code: "Newark, NJ", "Paris, France".
+ * Cities whose name starts with what was typed (two letters or more): exact names first, then the biggest places, so
+ * "Newark" lists Newark, New Jersey first and "Paris" lists Paris, France before Paris, Texas. Among places of the same
+ * size, the viewer's own country comes first. Words after a comma narrow it by state, region or country, by name or
+ * code: "Newark, NJ", "Paris, France".
  */
 export async function searchCities(query: string, opts: { preferCountry?: string; limit?: number } = {}): Promise<CityOption[]> {
   const [cityPart = '', ...rest] = query.split(',');
@@ -134,8 +136,10 @@ export async function searchCities(query: string, opts: { preferCountry?: string
   const regionOf = (r: Row) => names[`${r[1]}.${r[2]}`] ?? '';
   const fits = (r: Row) => !narrow || [regionOf(r), r[2], countryName(r[1]), r[1]].some((x) => foldText(x).startsWith(narrow));
   const matches = pool.filter((r) => foldText(r[0]).startsWith(q) && fits(r));
-  const rank = (r: Row) => (foldText(r[0]) === q ? 0 : 2) + (opts.preferCountry && r[1] === opts.preferCountry ? 0 : 1);
-  matches.sort((a, b) => rank(a) - rank(b) || foldText(a[0]).localeCompare(foldText(b[0])) || countryName(a[1]).localeCompare(countryName(b[1])) || regionOf(a).localeCompare(regionOf(b)));
+  const exact = (r: Row) => (foldText(r[0]) === q ? 0 : 1);
+  const home = (r: Row) => (opts.preferCountry && r[1] === opts.preferCountry ? 0 : 1);
+  matches.sort((a, b) => exact(a) - exact(b) || (b[3] ?? 0) - (a[3] ?? 0) || home(a) - home(b)
+    || foldText(a[0]).localeCompare(foldText(b[0])) || countryName(a[1]).localeCompare(countryName(b[1])) || regionOf(a).localeCompare(regionOf(b)));
   return matches.slice(0, opts.limit ?? 15).map((r) => {
     const place = { countryCode: r[1], region: regionOf(r), city: r[0] };
     return { ...place, label: placeLabel(place) };

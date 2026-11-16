@@ -88,7 +88,7 @@ function allowanceOf(v: Viewer): ProjectAllowance {
     nextAt: full ? new Date(new Date(recent[recent.length - 1]!).getTime() + DAY).toISOString() : null };
 }
 
-/** May I create, how many are left today, and when the next one frees up (file 55's my_project_allowance). */
+/** May I create, how many are left today, and when the next one frees up (file 61's my_project_allowance). */
 export function getProjectAllowance(claimed: Viewer): Promise<ProjectAllowance> {
   return delay(allowanceOf(trusted(claimed)));
 }
@@ -162,7 +162,7 @@ export function saveFeaturedProjects(claimed: Viewer, projectIds: string[]): Pro
   return ok(undefined);
 }
 
-// Project reports (file 55) -------------------------------------------------------------------------------------------
+// Project reports (file 61) -------------------------------------------------------------------------------------------
 
 const ownerName = (ownerId: string) => cardOf(ownerId)?.displayName ?? 'a member';
 function notifyLink(memberId: string, kind: 'report_outcome', link: string, detail: string) {

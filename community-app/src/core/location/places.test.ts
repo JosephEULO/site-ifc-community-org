@@ -40,13 +40,17 @@ describe('places (Joey, Nov 16: worldwide, country / region / city)', () => {
     expect(placeProblems({ countryCode: 'US', region: '', city: ' ' })).toEqual(['Add your city or town.']);
   });
 
-  it('finds cities across the world from the real list, with region and country, exact names and the viewer’s country first', async () => {
+  it('finds cities across the world from the real list, with region and country, exact names and then the biggest places first', async () => {
     serveGeoFiles();
+    // Biggest first, wherever the viewer is: Paris, France before Paris, Texas; Newark, New Jersey before Delaware and Ohio.
     const paris = await searchCities('paris', { preferCountry: 'US' });
-    expect(paris[0]).toMatchObject({ city: 'Paris', countryCode: 'US' });
-    expect(paris.some((c) => c.countryCode === 'FR' && c.region === 'Île-de-France')).toBe(true);
-    const newark = await searchCities('Newark', { preferCountry: 'US' });
-    expect(newark).toContainEqual({ city: 'Newark', region: 'New Jersey', countryCode: 'US', label: 'Newark, New Jersey, United States' });
+    expect(paris[0]).toMatchObject({ city: 'Paris', countryCode: 'FR', region: 'Île-de-France' });
+    expect(paris[1]).toMatchObject({ city: 'Paris', countryCode: 'US', region: 'Texas' });
+    const newark = await searchCities('Newark');
+    expect(newark[0]).toEqual({ city: 'Newark', region: 'New Jersey', countryCode: 'US', label: 'Newark, New Jersey, United States' });
+    expect(newark.slice(1, 3).map((c) => c.region)).toEqual(['Ohio', 'California']);
+    // Exact names still come before longer ones: "Newark" before "Newark-on-Trent".
+    expect(newark.findIndex((c) => c.city !== 'Newark')).toBeGreaterThan(5);
     expect((await searchCities('sao paulo'))[0]).toMatchObject({ city: 'São Paulo', countryCode: 'BR' });
     expect((await searchCities('lagos')).some((c) => c.countryCode === 'NG')).toBe(true);
     expect(await searchCities('n')).toEqual([]);

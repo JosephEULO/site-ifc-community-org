@@ -51,6 +51,6 @@ declare
   anchor text := '''layout'', p.layout,';
 begin
   if position('''card_order'', p.card_order,' in body) > 0 then return; end if;
-  if position(anchor in body) = 0 then raise exception 'File 57: profile_page has changed; ask the builder before running this file.'; end if;
+  if position(anchor in body) = 0 then raise exception 'File 63: profile_page has changed; ask the builder before running this file.'; end if;
   execute replace(body, anchor, anchor || ' ''card_order'', p.card_order,');
 end $$;
