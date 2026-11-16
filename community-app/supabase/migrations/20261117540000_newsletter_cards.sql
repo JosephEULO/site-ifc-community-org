@@ -40,7 +40,8 @@ language sql immutable set search_path = '' as $$
 $$;
 
 -- Posts that can go in a newsletter: public, shown, not demo, by a real member; not in the trash, and neither its
--- author nor its Space in the trash (post_is_live, the site's own rule).
+-- author nor its Space in the trash (post_is_live, the site's own rule); and a post in a Space only while that Space is
+-- still public and its Activity is on, as in the weekly digest.
 create or replace function private.newsletter_post_card(post uuid) returns jsonb
 language sql stable security definer set search_path = '' as $$
   select jsonb_build_object('kind', 'post', 'id', p.id,
@@ -54,6 +55,7 @@ language sql stable security definer set search_path = '' as $$
   from public.posts p join public.profiles a on a.id = p.author_id
   where p.id = post and p.visibility = 'public' and p.hidden_at is null and p.trashed_at is null and a.deleted_at is null and not a.is_demo
     and private.post_is_live(p.id)
+    and (p.space_id is null or (private.space_visibility_of(p.space_id) = 'public' and private.space_module_on(p.space_id, 'activity')))
 $$;
 
 -- Events that can go in: approved, upcoming, not cancelled, not demo, not in a Space only some people can see, in the

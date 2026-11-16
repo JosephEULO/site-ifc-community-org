@@ -199,7 +199,7 @@ function VisitorsSection({ status }: { status: NewsletterStatus }) {
       <p className="max-w-2xl text-sm text-muted">
         {status.signupOn
           ? 'Visitors sign up with an email in the site footer or on the newsletter page, then confirm by email. Only confirmed addresses get the newsletter. '
-          : 'Sign-up for visitors is closed: it opens while the Newsletter and Newsletter sign-up for visitors are both on in Admin, Modules. People already on the list still get it. '}
+          : 'Sign-up for visitors is closed: it opens while the Newsletter, Newsletter sign-up for visitors and Cloudflare Turnstile are all on in Admin, Modules, and the Brevo keys are saved in Admin, API keys. People already on the list still get it. '}
         {status.visitorsWaiting > 0 && `${people(status.visitorsWaiting)} haven’t confirmed yet; unconfirmed sign-ups go after 7 days.`}
       </p>
       <ConfirmCap status={status} />

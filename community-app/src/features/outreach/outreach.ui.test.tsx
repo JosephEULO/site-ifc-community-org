@@ -171,6 +171,10 @@ describe('newsletter and push modules', () => {
     renderAt('/spaces', 'visitor');
     await new Promise((r) => setTimeout(r, 50));
     expect(screen.queryByRole('contentinfo', { name: 'Newsletter' })).not.toBeInTheDocument();
+    cleanup();
+    // Admin says what sign-up needs: the Brevo keys and the "I'm human" check.
+    renderAt('/admin?tab=outreach');
+    expect(await screen.findByText(/Sign-up for visitors is closed: .*Cloudflare Turnstile .*Brevo keys/, undefined, W)).toBeInTheDocument();
     adminStore.setModule('turnstile', true);
     cleanup();
     adminStore.setModule('newsletter_signup', true);

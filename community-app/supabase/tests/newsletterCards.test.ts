@@ -103,7 +103,7 @@ describe('newsletter cards', () => {
     expect(await db.fails('select public.set_newsletter_cards($1, $2)', [draft, '[]'])).toMatch(/been sent/);
   }));
 
-  it('leaves out what the site hides: a trashed author or Space, a Space with Events off, a Challenge event while Challenges is off', () => withDb(async (db) => {
+  it('leaves out what the site hides: a trashed author or Space, a Space no longer public or with Activity or Events off, a Challenge event while Challenges is off', () => withDb(async (db) => {
     const admin = await person(db, 'Ada Admin', { role: 'super_admin' });
     const maya = await person(db, 'Maya Rivera');
     const gone = await person(db, 'Gone Member');
@@ -113,6 +113,10 @@ describe('newsletter cards', () => {
     const openSpace = await makeSpace(db, 'open-house', 'public');
     const inTrashedSpace = await post(db, maya, 'In a trashed Space', { spaceId: openSpace, visibility: 'public' });
     const eventsOffSpace = await makeSpace(db, 'no-events', 'public');
+    const quietSpace = await makeSpace(db, 'quiet-room', 'public');
+    const activityOff = await post(db, maya, 'In a Space with Activity off', { spaceId: quietSpace, visibility: 'public' });
+    const closedLater = await makeSpace(db, 'closed-later', 'public');
+    const inClosedLater = await post(db, maya, 'In a Space made members-only', { spaceId: closedLater, visibility: 'public' });
     const fine = await event(db, 'Open night');
     const inTrashed = await event(db, 'Trashed Space night', { spaceId: openSpace });
     const eventsOff = await event(db, 'Events off night', { spaceId: eventsOffSpace });
@@ -124,6 +128,8 @@ describe('newsletter cards', () => {
     await db.query(`insert into public.challenges (slug, title, kind, summary, kickoff_at, production_starts_at, production_ends_at, deadline_at, kickoff_event_id)
       values ('sprint', 'Sprint', 'weekly', 'A weekly challenge.', now() + interval '7 days', now() + interval '7 days', now() + interval '14 days', now() + interval '15 days', $1)`, [kickoff]);
     await db.query("update public.community_modules set enabled = false where id = 'challenges'");
+    await db.query("insert into public.space_modules (space_id, module_id, enabled) values ($1, 'activity', false)", [quietSpace]);
+    await db.query("update public.spaces set visibility = 'members' where id = $1", [closedLater]);
 
     await db.as(admin.id);
     const choices = (await db.one<{ c: { posts: Card[]; events: Card[] } }>('select public.newsletter_card_choices() c')).c;
@@ -131,6 +137,8 @@ describe('newsletter cards', () => {
     expect(choices.events.map((e) => e.id)).toEqual([fine]);
     expect(choices.posts.map((p) => p.id)).not.toContain(byTrashed);
     expect(choices.posts.map((p) => p.id)).not.toContain(inTrashedSpace);
+    expect(choices.posts.map((p) => p.id)).not.toContain(activityOff);
+    expect(choices.posts.map((p) => p.id)).not.toContain(inClosedLater);
     expect(choices.events.map((e) => e.id)).not.toEqual(expect.arrayContaining([inTrashed, eventsOff, kickoff]));
     // With Challenges on, its kickoff can go in.
     await db.asOwner();
