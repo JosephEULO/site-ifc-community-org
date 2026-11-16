@@ -103,7 +103,7 @@ export async function sendBrevoEmail(fetchFn: typeof fetch, cfg: BrevoConfig, to
   if (res.status === 401 || res.status === 403) return { outcome: 'retry', error: `${why}. Check the Brevo key in Admin, API keys.`.slice(0, 300), stop: true };
   if (res.status === 429 || res.status >= 500) return { outcome: 'retry', error: why, stop: true };
   // A refusal about the sender or the account (not this one address) would fail every email: keep them all queued.
-  if (/sender|not activated|suspended|unauthori[sz]ed|permission denied|account/i.test(`${data.code ?? ''} ${data.message ?? ''}`)) {
+  if (/sender|not activated|suspended|unauthori[sz]ed|permission denied/i.test(`${data.code ?? ''} ${data.message ?? ''}`)) {
     return { outcome: 'retry', error: `${why}. Check the sender in Admin, API keys and in Brevo, Senders.`.slice(0, 300), stop: true };
   }
   return { outcome: 'failed', error: why };

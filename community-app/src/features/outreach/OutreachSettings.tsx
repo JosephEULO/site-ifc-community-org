@@ -58,7 +58,7 @@ export function OutreachSettings() {
         </Row>
       )}
       {push?.available && (
-        <Row label="Phone and browser notifications" hint="Replies, mentions, messages and requests, on this device, following your choices above. They say who did what, never the words of a post or message.">
+        <Row label="Phone and browser notifications" hint="Replies, mentions, messages and requests, on this device, following your choices above. They say who did what, never the words of a post or message. This switch is for this device: on a new phone or browser, or after someone else used this one, turn it on again here.">
           <Switch label="Phone and browser notifications" checked={push.optIn} disabled={busy} onChange={(v) => void togglePush(v)} />
         </Row>
       )}
