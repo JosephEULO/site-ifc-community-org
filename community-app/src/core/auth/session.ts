@@ -17,6 +17,14 @@ const safeStorage: StateStorage = {
 
 export const JOINED_ACCOUNT_ID = 'joined';
 
+/**
+ * storeVersion counts from a big base so the query client can tell it apart from any other number in a query key
+ * (pages and limits never get near it). See core/queryClient.ts: the version part of a key is left out of the key's
+ * identity, so a write refreshes the data in place instead of blanking the screen (code check H1, the blink).
+ */
+export const STORE_VERSION_BASE = 1_000_000_000;
+export const isStoreVersion = (x: unknown): x is number => typeof x === 'number' && Number.isInteger(x) && x >= STORE_VERSION_BASE;
+
 interface SessionState {
   accountId: string;
   /** Member created through the demo join flow in this browser, if any. */
@@ -34,7 +42,7 @@ export const useSession = create<SessionState>()(
     (set, get) => ({
       accountId: 'member',
       joinedMemberId: null,
-      storeVersion: 0,
+      storeVersion: STORE_VERSION_BASE,
       bumpStore: () => set((st) => ({ storeVersion: st.storeVersion + 1 })),
       setAccount: (id) => {
         if (demoAccounts.some((a) => a.id === id) || (id === JOINED_ACCOUNT_ID && get().joinedMemberId)) set({ accountId: id });

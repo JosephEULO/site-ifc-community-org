@@ -21,7 +21,7 @@ describe('Membership in Settings', () => {
     renderAt('/settings');
     expect(await screen.findByText('Free forever. Upgrade any time.')).toBeInTheDocument();
     expect(screen.getByText('7-day free trial')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Choose Aspiring Storyteller' }));
+    await user.click(screen.getByRole('button', { name: 'Choose Emerging Storyteller' }));
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getByRole('button', { name: 'Continue to payment' }));
     expect(await within(dialog).findByText(/nothing is charged/)).toBeInTheDocument();
@@ -32,7 +32,7 @@ describe('Membership in Settings', () => {
     const portal = await screen.findByRole('dialog', { name: 'Manage billing' });
     await user.click(within(portal).getByRole('button', { name: 'Cancel at the end of the period' }));
     await user.click(within(portal).getByRole('button', { name: 'Done' }));
-    expect(await screen.findByText(/Cancelled. You keep Aspiring Storyteller until/)).toBeInTheDocument();
+    expect(await screen.findByText(/Cancelled. You keep Emerging Storyteller until/)).toBeInTheDocument();
   });
 
   it('checks a discount code before checkout and says it skips the trial', async () => {

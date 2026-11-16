@@ -102,7 +102,7 @@ export function StudioProjects() {
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="flex min-w-0 flex-col gap-5">
-          <div role="group" aria-label="Project stages" className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1.5">
+          <div role="group" aria-label="Project stages" className="no-scrollbar flex gap-1 overflow-x-auto rounded-xl border border-line bg-surface p-1.5 sm:flex-wrap sm:overflow-visible">
             {tabs.map((t) => (
               <button key={t.id} type="button" aria-pressed={t.id === tab} onClick={() => chooseTab(t.id)}
                 className={clsx('inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2.5 text-[15px] transition',

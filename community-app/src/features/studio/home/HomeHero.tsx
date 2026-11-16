@@ -22,10 +22,12 @@ function Tile({ tile }: { tile: (typeof TILES)[number] }) {
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/75 to-transparent" />
       {/* The whole tile is the link; the Super Admin's "Change photo" sits beside it, never inside it. */}
       <Link to={tile.to} className="flex h-full flex-col justify-end p-3 outline-offset-[-3px]">
-        <span className="font-display text-[1.35rem] leading-tight text-text">{tile.title}</span>
+        <span className="font-display text-lg leading-tight text-text xl:text-base">{tile.title}</span>
         <span className="mt-0.5 flex items-end justify-between gap-2 text-[13px] leading-snug text-text">
-          <span>{tile.line}</span>
-          <Icon name="arrow" className="size-4 shrink-0 text-tungsten" />
+          {/* Narrow tiles at desktop width: two lines with an ellipsis, words hyphenated rather than cut, and no arrow
+              (the whole tile is the link) so "conversation" fits. */}
+          <span className="line-clamp-2 min-w-0 hyphens-auto break-words" lang="en">{tile.line}</span>
+          <Icon name="arrow" className="size-4 shrink-0 text-tungsten xl:hidden" />
         </span>
       </Link>
       <StudioPhotoEdit id={tile.photo} label={`the ${tile.title} tile on the Home page`} className="absolute right-2 top-2" />

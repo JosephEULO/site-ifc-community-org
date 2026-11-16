@@ -177,7 +177,7 @@ grant membership automatically; only the Super Admin's approval does.
   (`create_poll`, `vote_in_poll`, `poll_results`: results after voting, to the author or once closed);
   `answer_votes`, `ask_question`, `choose_best_answer`. Answers notify the asker once (`answer`).
 - **Resource library:** `resource_categories`, `resources`, `resource_versions` (numbered in order), a private
-  `resources` bucket; the team adds them; opening starts at Aspiring Storyteller (`module_access` 'resources').
+  `resources` bucket; the team adds them; opening starts at Emerging Storyteller (`module_access` 'resources').
 - **Discussions:** `discussion_categories` (the Space's moderators), the `discussions` Space module, posts of kind
   `discussion` with a title; `space_discussions()` lists threads by latest activity.
 - **Discovery:** `discovery_settings` (`save_discovery_settings()`, Super Admin, up to 8 shown) and `members_near()`
@@ -199,7 +199,7 @@ grant membership automatically; only the Super Admin's approval does.
 - **Lounge chat:** `lounge_messages`, `post_lounge_message()` (10 a minute), `hide_lounge_message()` (moderators).
 - **Chat reports:** `message_reports` keeps a copy of the reported message only; `chat_report_queue()` and
   `resolve_chat_report()` for community moderators.
-- **Projects:** `project_members`, `project_requests`; `request_to_join()` (Aspiring Storyteller and up),
+- **Projects:** `project_members`, `project_requests`; `request_to_join()` (Emerging Storyteller and up),
   `answer_join_request()`, `withdraw_join_request()`, `leave_project()`.
 - **Casting calls and jobs:** `casting_calls` (a paid role must say what it pays), `jobs` (rate required, unpaid
   wording refused), `save_casting_call()` and `save_job()` (Filmmaker and up), `applications`, `apply()` (casting:

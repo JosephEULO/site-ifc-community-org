@@ -107,6 +107,24 @@ describe('demo content', () => {
     expect(await db.one("select bool_or(g.guide_on) running from public.guides g join public.profiles p on p.id = g.profile_id where p.is_demo")).toEqual({ running: false });
   }));
 
+  it('leaves demo people out of Space member counts unless demo counts are on (code check H4)', () => withDb(async (db) => {
+    await seed(db);
+    await demo(db, true);
+    const mia = await person(db, 'Mia Member');
+    await db.asOwner();
+    const lounge = await db.one<{ id: string }>('select sm.space_id id from public.space_members sm join public.profiles p on p.id = sm.profile_id join public.spaces s on s.id = sm.space_id where p.is_demo group by sm.space_id order by count(*) desc limit 1');
+    const demoIn = await db.one<{ n: number }>('select count(*)::int n from public.space_members sm join public.profiles p on p.id = sm.profile_id where p.is_demo and sm.space_id = $1', [lounge.id]);
+    const realIn = await db.one<{ n: number }>('select count(*)::int n from public.space_members sm join public.profiles p on p.id = sm.profile_id where not p.is_demo and sm.space_id = $1', [lounge.id]);
+    expect(demoIn.n).toBeGreaterThan(0);
+    await db.as(mia.id);
+    const count = async () => Number((await db.rows<{ space_id: string; members: string }>('select * from public.space_member_counts()')).find((r) => r.space_id === lounge.id)?.members ?? 0);
+    expect(await count()).toBe(realIn.n);
+    await db.asOwner();
+    await db.query('update public.demo_settings set count_in_stats = true where id');
+    await db.as(mia.id);
+    expect(await count()).toBe(realIn.n + demoIn.n);
+  }));
+
   it('never lets the app mark or unmark a row as demo', () => withDb(async (db) => {
     const mia = await person(db, 'Mia Member');
     const boss = await person(db, 'Sue Admin', { role: 'super_admin' });
@@ -133,7 +151,7 @@ describe('demo content', () => {
     expect(await db.fails('select public.remove_demo_content()')).toMatch(/Only the Super Admin/);
     await db.as(boss.id);
     const gone = (await db.one<{ r: Record<string, number> }>('select public.remove_demo_content() r')).r;
-    expect(gone).toEqual({ people: 29, projects: 9, spaces: 12, events: 7, castingCalls: 2, challenges: 0 });
+    expect(gone).toMatchObject({ people: 29, projects: 9, spaces: 12, events: 7, castingCalls: 2, challenges: 0 });
     await db.asOwner();
     for (const t of ['profiles', 'spaces', 'projects', 'events', 'casting_calls']) {
       expect(await db.rows(`select id from public.${t} where is_demo`)).toHaveLength(0);
@@ -143,5 +161,32 @@ describe('demo content', () => {
     await db.as(mia.id);
     const convs = await db.rows<{ member: { id: string } }>('select member from public.my_conversations()');
     expect(convs.map((c) => c.member.id)).toEqual([otto.id]);
+  }));
+
+  it('keeps real members\' posts, resources and casting calls that sit inside demo items (code check H2)', () => withDb(async (db) => {
+    await seed(db);
+    await demo(db, true);
+    const mia = await person(db, 'Mia Member');
+    const boss = await person(db, 'Sue Admin', { role: 'super_admin' });
+    await db.asOwner();
+    const space = await db.one<{ id: string }>('select id from public.spaces where is_demo order by slug limit 1');
+    const project = await db.one<{ id: string }>('select id from public.projects where is_demo order by title limit 1');
+    const event = await db.one<{ id: string }>('select id from public.events where is_demo order by title limit 1');
+    const post = await db.one<{ id: string }>("insert into public.posts (author_id, space_id, visibility, body) values ($1, $2, 'space', 'Real words in a demo Space') returning id", [mia.id, space.id]);
+    const cat = await db.one<{ id: string } | undefined>('select id from public.discussion_categories where space_id = $1 limit 1', [space.id]).catch(() => undefined);
+    const talk = await db.one<{ id: string }>("insert into public.posts (author_id, space_id, visibility, kind, title, body, category_id) values ($1, $2, 'space', 'discussion', 'A real discussion', 'Let us talk about lenses.', $3) returning id", [mia.id, space.id, cat?.id ?? null]);
+    await db.query("insert into public.notifications (profile_id, kind, space_id) values ($1, 'mention', $2)", [mia.id, space.id]).catch(() => undefined);
+    const call = await db.one<{ id: string }>("insert into public.casting_calls (created_by, project_id, title, role_name, description) values ($1, $2, 'A real call', 'Lead', 'A real casting call on a demo project.') returning id", [mia.id, project.id]);
+    await db.query("insert into public.event_rsvps (event_id, profile_id, status) values ($1, $2, 'going')", [event.id, mia.id]);
+    await db.as(boss.id);
+    const r = (await db.one<{ r: Record<string, number> }>('select public.remove_demo_content() r')).r;
+    expect(r).toMatchObject({ keptPosts: 2, removedRsvps: 1 });
+    await db.asOwner();
+    expect(await db.one('select space_id, visibility::text from public.posts where id = $1', [post.id])).toEqual({ space_id: null, visibility: 'members' });
+    expect(await db.one('select space_id, kind from public.posts where id = $1', [talk.id])).toEqual({ space_id: null, kind: 'post' });
+    expect(r.keptCastingCalls).toBe(1);
+    expect(await db.one('select project_id from public.casting_calls where id = $1', [call.id])).toEqual({ project_id: null });
+    const log = await db.one<{ detail: string }>("select detail from public.audit_log where summary = 'Removed demo content' order by at desc limit 1");
+    expect(log.detail).toMatch(/Kept real members' 2 posts, 0 resources, 1 casting calls/);
   }));
 });

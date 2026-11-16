@@ -7,6 +7,7 @@ import type { PostgrestError } from '@supabase/supabase-js';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
 import { supabase } from '../api/supabaseClient';
+import { adminStore } from '../api/adminStore';
 import { pictureSrc } from '../api/supabaseApi';
 import { GUIDE_PROFILE_ID } from '../guide/types';
 import type * as Mock from './mockCollab';
@@ -39,7 +40,8 @@ const DELETED: MemberCard = { id: '', handle: '', displayName: 'Deleted member',
 
 // Direct messages ---------------------------------------------------------------------------------------------
 
-export const messageAccess: typeof Mock.messageAccess = (claimed) => ({ canUse: Boolean(uid(claimed)) });
+// The Messages switch turns messaging off everywhere: the dock tab, the top-bar panel and Message buttons (code check H5).
+export const messageAccess: typeof Mock.messageAccess = (claimed) => ({ canUse: Boolean(uid(claimed)) && adminStore.isModuleOn('messages') });
 
 export const canMessage: typeof Mock.canMessage = async (_claimed, memberId) => {
   const { data } = await db().rpc('can_message_member', { member: memberId });

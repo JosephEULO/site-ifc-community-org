@@ -424,7 +424,7 @@ export function startPrivateCall(claimed: Viewer, memberId: string, kind: CallKi
   const v = trusted(claimed);
   if (!v.member) return fail('Sign in first.');
   if (!meetingsOn()) return fail(CALLS_OFF_NOTE);
-  if (v.member.isAi || !canWatch(v)) return fail('Calls are part of Aspiring Storyteller and up.');
+  if (v.member.isAi || !canWatch(v)) return fail('Calls are part of Emerging Storyteller and up.');
   const other = store.byId(memberId);
   if (!other || other.isAi || other.id === v.member.id) return fail('You can’t call this member.');
   const at = new Date().toISOString();

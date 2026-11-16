@@ -92,7 +92,10 @@ export function ConversationView({ id, compact = false, onBack }: { id: string; 
           </div>
         )}
       </div>
-      {c.member.isDemo ? <DemoAiLine /> : isGuide && !showsAiTag(c.member) && viewer.member && <GuideChatNotice memberId={viewer.member.id} guideId={c.member.id} guideName={c.member.displayName} />}
+      {/* Joey's standing rule: every chat with an AI account always shows "Replies are written by AI." The one-time
+          guide explainer is extra, never a replacement (code check H3). */}
+      {(c.member.isDemo || isGuide) && <DemoAiLine />}
+      {!c.member.isDemo && isGuide && !showsAiTag(c.member) && viewer.member && <GuideChatNotice memberId={viewer.member.id} guideId={c.member.id} guideName={c.member.displayName} />}
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
       <ol aria-label={`Messages with ${c.member.displayName}`} className="space-y-3">
         {messages.map((m) => {

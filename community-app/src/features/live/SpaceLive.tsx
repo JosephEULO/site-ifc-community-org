@@ -5,7 +5,7 @@ import { liveAccess, spaceSessions } from '@/core/live';
 import { isModuleOn } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
-import { Button, Card, Avatar } from '@/design-system';
+import { Button, Card, Avatar, memberHref } from '@/design-system';
 import { GoLiveDialog } from './GoLiveDialog';
 import { LiveDot, sessionWhen } from './LiveParts';
 
@@ -31,7 +31,7 @@ export function SpaceLive({ spaceId, spaceName }: { spaceId: string; spaceName: 
       <ul className="flex flex-col gap-2">
         {[...live, ...replays].map((s) => (
           <li key={s.id} className="flex items-center gap-3">
-            {s.host && <Avatar member={s.host} size="sm" />}
+            {s.host && <Avatar member={s.host} size="sm" to={memberHref(s.host)} />}
             <span className="min-w-0 flex-1 text-sm">
               <Link to={`/live/${s.id}`} className="font-medium hover:text-tungsten">{s.title}</Link>
               <span className="block text-xs text-muted">{s.status === 'live' ? <span className="inline-flex items-center gap-1.5"><LiveDot />{sessionWhen(s)}</span> : `Replay · ${sessionWhen(s)}`}</span>

@@ -165,6 +165,8 @@ describe('a guide’s profile and chats', () => {
     expect(screen.queryByRole('note', { name: 'Community guide is an AI' })).not.toBeInTheDocument();
     // Once seen, it doesn't come back for this member and guide.
     expect(window.localStorage.getItem(`ifc-guide-notice:m-maya:${GUIDE_PROFILE_ID}`)).toBe('1');
+    // The fixed AI line stays after the explainer is closed (Joey's rule, code check H3).
+    expect(screen.getByText('Replies are written by AI.')).toBeInTheDocument();
   });
 
   it('a draft guide can’t chat or act', async () => {

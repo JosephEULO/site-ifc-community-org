@@ -52,6 +52,24 @@ describe('direct messages', () => {
     expect(await send(db, sam, maya, 'Want to shoot Saturday?')).toBe(conv);
   }));
 
+  it('stop while Messages is switched off, and Lounge chat stops while its switch is off (code check H5/H6)', () => withDb(async (db) => {
+    const maya = await person(db, 'Maya Okafor');
+    const sam = await person(db, 'Sam Rivera');
+    await share(db, maya, sam);
+    await db.asOwner();
+    await db.query("update public.community_modules set enabled = false where id in ('messages', 'lounge_chat')");
+    await db.as(sam.id);
+    expect(await db.fails('select public.send_direct_message($1, $2)', [maya.id, 'Hi Maya'])).toMatch(/Messages are switched off/);
+    expect(await db.fails("select public.post_lounge_message('Hello all')")).toMatch(/Lounge chat is switched off/);
+    await db.asOwner();
+    const guide = await db.one<{ id: string }>('select profile_id id from public.guides order by created_at limit 1');
+    await db.as(sam.id);
+    expect(await db.fails('select public.guide_chat_send($1, $2)', [guide.id, 'Hello guide'])).toMatch(/Messages are switched off/);
+    await db.asOwner();
+    await db.query("update public.community_modules set enabled = true where id in ('messages', 'lounge_chat')");
+    expect(await send(db, sam, maya, 'Hi Maya')).toBeTruthy();
+  }));
+
   it('only the two people read a conversation', () => withDb(async (db) => {
     const maya = await person(db, 'Maya Okafor');
     const sam = await person(db, 'Sam Rivera');
@@ -163,7 +181,7 @@ describe('Projects & Challenges', () => {
     const free = await person(db, 'Sam Rivera');
     const p = await project(db, owner);
     await db.as(free.id);
-    expect(await db.fails("select public.request_to_join($1, 'Gaffer', 'I have a small lighting kit.')", [p])).toMatch(/Aspiring Storyteller/);
+    expect(await db.fails("select public.request_to_join($1, 'Gaffer', 'I have a small lighting kit.')", [p])).toMatch(/Emerging Storyteller/);
     await db.as(nia.id);
     const req = (await db.one<{ id: string }>("select public.request_to_join($1, 'Costume designer', 'Period costume is my thing.') id", [p])).id;
     expect((await notices(db, owner, 'join_request')).map((n) => n.link)).toEqual([`/projects/${p}`]);

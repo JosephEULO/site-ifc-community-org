@@ -23,7 +23,7 @@ export function PillTabs<T extends string>({ tabs, current, onChange, label }: {
   tabs: readonly { id: T; label: string; icon: IconName; count?: number }[]; current: T; onChange: (id: T) => void; label: string;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1.5">
+    <div role="group" aria-label={label} className="no-scrollbar flex gap-1 overflow-x-auto rounded-xl border border-line bg-surface p-1.5 sm:flex-wrap sm:overflow-visible">
       {tabs.map((t) => {
         const on = t.id === current;
         return (

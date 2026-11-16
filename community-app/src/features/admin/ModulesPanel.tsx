@@ -76,21 +76,25 @@ export function ModulesPanel() {
 }
 
 /**
- * Demo Content's clean-up (Joey, 2026-11-16): deletes every demo person, project, Space, event and casting call, and
- * every chat or other interaction members had with them, then switches the module off. Real members and their content
- * stay as they are. Super Admin only.
+ * Demo Content's clean-up (Joey, 2026-11-16): deletes every demo person, project, Space, event and casting call, then
+ * switches the module off. Real members' posts, resources and casting calls inside demo items are kept and moved out
+ * first; their chats with demo people, RSVPs to demo events, applications to demo casting calls and saves of demo
+ * items go with them (code check H2). Super Admin only.
  */
 function RemoveDemo() {
   const { viewer } = useViewer();
   const [done, setDone] = useState('');
-  const remove = useAdminMutation(() => removeDemoContent(viewer), (r) => setDone(`Removed ${r.people} people, ${r.projects} projects, ${r.spaces} Spaces, ${r.events} events and ${r.castingCalls} casting calls.`));
+  const remove = useAdminMutation(() => removeDemoContent(viewer), (r) => setDone(
+    `Removed ${r.people} people, ${r.projects} projects, ${r.spaces} Spaces, ${r.events} events and ${r.castingCalls} casting calls.`
+    + (r.keptPosts || r.keptResources || r.keptCastingCalls ? ` Kept members' ${r.keptPosts ?? 0} posts, ${r.keptResources ?? 0} resources and ${r.keptCastingCalls ?? 0} casting calls.` : '')
+    + (r.removedChats || r.removedRsvps || r.removedApplications ? ` Removed with the demo: ${r.removedChats ?? 0} chats with demo people, ${r.removedRsvps ?? 0} RSVPs and ${r.removedApplications ?? 0} applications.` : '')));
   if (!isSuperAdmin(viewer)) return null;
   return (
     <div className="basis-full border border-line bg-surface-2 p-3 text-sm">
-      <p className="text-muted">Done with the demo? Removing it deletes every demo person, project, Space, event and casting call, and every chat members had with demo people. Real members and their content stay.</p>
+      <p className="text-muted">Done with the demo? Removing it deletes every demo person, project, Space, event and casting call. Members’ own posts and resources in demo Spaces, and their casting calls on demo projects, are kept and moved out first. Their chats with demo people (their own messages in those chats included), RSVPs to demo events, applications to demo casting calls, saved demo items, and live rooms and meetings held in demo Spaces are deleted with the demo.</p>
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <Button type="button" variant="danger" disabled={remove.pending}
-          onClick={() => { if (window.confirm('Remove all demo content for good? This can’t be undone.')) remove.run(undefined); }}>Remove demo content</Button>
+          onClick={() => { if (window.confirm('Remove all demo content for good? Members’ chats with demo people (their own messages too), and their RSVPs and applications to demo items, are deleted with it. This can’t be undone.')) remove.run(undefined); }}>Remove demo content</Button>
         {done && <p role="status" className="text-xs text-muted">{done}</p>}
         {remove.errors[0] && <p role="alert" className="text-xs text-danger">{remove.errors[0]}</p>}
       </div>

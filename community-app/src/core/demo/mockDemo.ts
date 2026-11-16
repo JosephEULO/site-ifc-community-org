@@ -8,7 +8,13 @@ import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
 import { DEMO_CASTING_CALLS, DEMO_EVENTS, DEMO_MEMBERS, DEMO_PROJECTS, DEMO_SPACES } from './content';
 
-export interface DemoRemoved { people: number; projects: number; spaces: number; events: number; castingCalls: number }
+export interface DemoRemoved {
+  people: number; projects: number; spaces: number; events: number; castingCalls: number;
+  /** Real members' work that sat inside demo items and was kept (the site's database only). */
+  keptPosts?: number; keptResources?: number; keptCastingCalls?: number;
+  /** Real members' activity that only made sense with the demo items, removed with them. */
+  removedChats?: number; removedRsvps?: number; removedApplications?: number;
+}
 
 export function removeDemoContent(claimed: Viewer): Promise<WriteResult<DemoRemoved>> {
   const v = buildViewer(claimed.member?.id ?? null);

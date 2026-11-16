@@ -110,7 +110,9 @@ export function ChatPane({ id, onBack, onClosed, onCall }: { id: string; onBack?
         </Dropdown.Root>
       </div>
 
-      {them.isDemo ? <DemoAiLine /> : isGuide && !showsAiTag(them) && me && <GuideChatNotice memberId={me.id} guideId={them.id} guideName={them.displayName} />}
+      {/* Every chat with an AI account always shows "Replies are written by AI." (Joey's rule, code check H3). */}
+      {(them.isDemo || isGuide) && <DemoAiLine />}
+      {!them.isDemo && isGuide && !showsAiTag(them) && me && <GuideChatNotice memberId={me.id} guideId={them.id} guideName={them.displayName} />}
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
         <ol aria-label={`Messages with ${them.displayName}`} className="flex flex-col gap-4">

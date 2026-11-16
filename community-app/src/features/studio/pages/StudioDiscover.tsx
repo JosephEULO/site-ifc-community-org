@@ -161,7 +161,7 @@ export function StudioDiscover() {
       </PhotoHeader>
 
       {tabs.length > 2 && (
-        <div role="group" aria-label="Show on Discover" className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1.5">
+        <div role="group" aria-label="Show on Discover" className="no-scrollbar flex gap-1 overflow-x-auto rounded-xl border border-line bg-surface p-1.5 sm:flex-wrap sm:overflow-visible">
           {tabs.map((t) => {
             const on = t.id === current;
             return (

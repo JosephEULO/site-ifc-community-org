@@ -292,7 +292,7 @@ function canMessageAs(actor: string | null, target: string): boolean {
 
 export function messageAccess(claimed: Viewer): { canUse: boolean } {
   const v = trusted(claimed);
-  return { canUse: Boolean(v.member) && access(v, 'messages') === 'full' };
+  return { canUse: Boolean(v.member) && adminStore.isModuleOn('messages') && access(v, 'messages') === 'full' };
 }
 
 export function canMessage(claimed: Viewer, memberId: string): Promise<boolean> {
@@ -537,7 +537,7 @@ export function getProjectDetail(claimed: Viewer, projectId: string): Promise<Pr
     .filter((r) => r.requester);
   const pending = requests.some((r) => r.requester.id === me && r.status === 'pending');
   const reason = !me ? 'Sign in to ask to join.' : !p || p.status === 'closed' ? 'This project isn’t taking people right now.'
-    : isOnTeam ? null : access(v, 'projects') !== 'full' ? 'Joining projects starts at the Aspiring Storyteller tier.' : pending ? 'You asked to join. The owner will answer.' : null;
+    : isOnTeam ? null : access(v, 'projects') !== 'full' ? 'Joining projects starts at the Emerging Storyteller tier.' : pending ? 'You asked to join. The owner will answer.' : null;
   return delay({ team, requests, isOwner, isOnTeam, canAskToJoin: !isOnTeam && !reason, joinBlockedReason: isOnTeam ? null : reason });
 }
 
@@ -545,7 +545,7 @@ export function requestToJoin(claimed: Viewer, projectId: string, role: string, 
   const v = trusted(claimed);
   const me = v.member?.id;
   if (!me) return fail('Sign in to ask to join.');
-  if (access(v, 'projects') !== 'full') return fail('Joining projects starts at the Aspiring Storyteller tier.');
+  if (access(v, 'projects') !== 'full') return fail('Joining projects starts at the Emerging Storyteller tier.');
   const p = projectStore.byId(projectId);
   if (!p) return fail('That project isn’t here.');
   if (p.status === 'closed') return fail('This project isn’t taking people right now.');

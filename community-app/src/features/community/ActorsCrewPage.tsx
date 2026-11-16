@@ -8,7 +8,7 @@ import {
 } from '@/core/community';
 import { useViewer } from '@/core/auth/useViewer';
 import { roles } from '@/core/taxonomy';
-import { Avatar, Button, ButtonLink, Card, EmptyState, ErrorList, fieldLabelClass, Icon, inputClass, MockBadge, Notice, PageHeader, panelId, Reveal, RoleLine, Skeleton, Switch, TabList, tabId } from '@/design-system';
+import { Avatar, Button, ButtonLink, Card, EmptyState, ErrorList, fieldLabelClass, Icon, inputClass, MockBadge, Notice, PageHeader, panelId, Reveal, RoleLine, Skeleton, Switch, TabList, tabId, memberHref } from '@/design-system';
 import { AdminDialog } from '../admin/AdminDialog';
 import { OnlineDot } from './OnlinePresence';
 
@@ -22,7 +22,7 @@ function ListingCard({ result, side, onContact }: { result: TalentResult; side: 
   return (
     <Card className="flex h-full flex-col gap-3 p-5">
       <div className="flex items-start gap-3">
-        <span className="relative shrink-0"><Avatar member={m} size="lg" /><OnlineDot memberId={m.id} /></span>
+        <span className="relative shrink-0"><Avatar member={m} size="lg" to={memberHref(m)} /><OnlineDot memberId={m.id} /></span>
         <div className="min-w-0">
           <h2 className="font-display text-2xl leading-tight"><Link to={`/members/${m.handle}`} className="hover:underline">{m.displayName}</Link></h2>
           <RoleLine roles={m.roles} size="sm" />
@@ -207,7 +207,7 @@ export function ActorsCrewPage() {
           <ul className="mt-2 flex flex-col gap-3">
             {contacts.slice(0, 5).map((c) => (
               <li key={c.id} className="flex gap-3 text-sm">
-                <Avatar member={c.from} size="sm" />
+                <Avatar member={c.from} size="sm" to={memberHref(c.from)} />
                 <div><p><Link to={`/members/${c.from.handle}`} className="font-medium hover:underline">{c.from.displayName}</Link>{c.project && <span className="text-muted"> · {c.project}</span>}</p><p className="text-text/90">{c.message}</p></div>
               </li>
             ))}

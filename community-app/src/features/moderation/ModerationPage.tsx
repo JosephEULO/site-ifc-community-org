@@ -7,7 +7,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { timeAgo } from '@/core/format';
 import { reportReasonLabel } from '@/core/moderation/reports';
 import type { ModerationItem } from '@/core/types';
-import { Avatar, Button, Card, EmptyState, PageHeader, Pill, RoleLine, Skeleton } from '@/design-system';
+import { Avatar, Button, Card, EmptyState, PageHeader, Pill, RoleLine, Skeleton, memberHref } from '@/design-system';
 import { inputClass } from '@/features/admin/AdminDialog';
 import { RichText } from '@/features/richtext';
 import { ChatReports } from '@/features/collab/ChatReports';
@@ -77,7 +77,7 @@ function QueueItem({ item }: { item: ModerationItem }) {
         {item.hidden && <Pill>Already hidden</Pill>}
       </div>
       <div className="flex items-start gap-3">
-        <Avatar member={item.author} size="sm" />
+        <Avatar member={item.author} size="sm" to={memberHref(item.author)} />
         <div className="min-w-0 flex-1">
           <p className="text-sm"><Link to={`/members/${item.author.handle}`} className="font-medium hover:underline">{item.author.displayName}</Link> <span className="text-xs text-muted">· {timeAgo(item.createdAt)}</span></p>
           <RoleLine roles={item.author.roles} size="sm" />

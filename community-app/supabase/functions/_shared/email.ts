@@ -110,7 +110,7 @@ export const TEMPLATE_NAMES: Record<EmailTemplate, string> = {
   guide_note: 'Guide: a note',
 };
 
-const TIER_NAMES: Record<string, string> = { storyteller: 'Aspiring Storyteller', talent: 'Talent', filmmaker: 'Filmmaker', studio: 'Studio' };
+const TIER_NAMES: Record<string, string> = { storyteller: 'Emerging Storyteller', talent: 'Talent', filmmaker: 'Filmmaker', studio: 'Studio' };
 
 /** A date in words, in US English ("Friday, November 20"). */
 function longDate(iso: string | null | undefined): string | null {

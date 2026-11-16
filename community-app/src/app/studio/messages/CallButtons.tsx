@@ -36,7 +36,7 @@ export function CallButtons({ conversation, onStarted }: { conversation: Convers
     if (!conversation.canReply) return;
     const now = access ?? await callAccess(viewer);
     if (!now.on) { setNote({ text: CALLS_OFF_NOTE }); return; }
-    if (!now.canCall) { setNote({ text: 'Calls are part of Aspiring Storyteller and up.', tier: true }); return; }
+    if (!now.canCall) { setNote({ text: 'Calls are part of Emerging Storyteller and up.', tier: true }); return; }
     setBusy(true);
     try {
       const started = await startPrivateCall(viewer, them.id, kind);

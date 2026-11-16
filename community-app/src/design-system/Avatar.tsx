@@ -28,6 +28,12 @@ function liveTargetOf(member: AvatarSubject, liveAs: LiveTarget | null | undefin
  * A picture that opens a profile when clicked (Joey, 2026-11-16: "make the avatar image clickable"). The name or
  * View profile link next to it stays the one keyboard and screen readers use, so this copy is skipped by both.
  */
+/** Where a member's photo leads: a guide's page for an AI guide, otherwise the member's profile (demo people included). */
+export function memberHref(m: { handle?: string | null; isAi?: boolean; isDemo?: boolean } | null | undefined): string | undefined {
+  if (!m?.handle) return undefined;
+  return m.isAi && !m.isDemo ? `/guides/${m.handle}` : `/members/${m.handle}`;
+}
+
 export function PhotoLink({ to, children }: { to?: string; children: React.ReactNode }) {
   if (!to) return <>{children}</>;
   return <Link to={to} tabIndex={-1} aria-hidden="true" className="contents" onClick={(e) => e.stopPropagation()}>{children}</Link>;

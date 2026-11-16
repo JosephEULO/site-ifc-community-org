@@ -374,6 +374,18 @@ export const setModerator: typeof Mock.setModerator = async (_claimed, memberId,
 
 const PROFILE_SELECT = '*, profile_roles(*)';
 
+/**
+ * Admin > Members: everyone in the database, A to Z, including people added by staff who haven't signed in yet
+ * (their invite line comes from member_invites). This used to fall through to the mock list, so a member added on
+ * staging never showed up there (Joey, Nov 16). Trashed members stay hidden by the profiles policy.
+ */
+export const listAllMembers: typeof Mock.listAllMembers = async (claimed) => {
+  if (claimed.member?.platformRole !== 'super_admin') return null;
+  const { data, error } = await supabase().from('profiles').select(PROFILE_SELECT).order('display_name', { ascending: true });
+  if (error) throw new Error(friendly(error));
+  return ((data ?? []) as ProfileRow[]).map(toMember).sort((a, b) => a.displayName.localeCompare(b.displayName));
+};
+
 async function loadMember(id: string): Promise<WriteResult<Member>> {
   const { data, error } = await supabase().from('profiles').select(PROFILE_SELECT).eq('id', id).single<ProfileRow>();
   return error || !data ? fail(error) : { ok: true, value: toMember(data) };
@@ -669,18 +681,36 @@ export const getPost: typeof Mock.getPost = async (_claimed, postId) => {
   return data?.author ? toFeedItem(data) : null;
 };
 
+/**
+ * Member counts without demo people (unless demo counts are on) or deleted accounts: space_member_counts() (code check
+ * H4). Until that database file has run, the embedded count stands.
+ */
+async function realMemberCounts(): Promise<Map<string, number> | null> {
+  const { data, error } = await supabase().rpc('space_member_counts');
+  if (error || !Array.isArray(data)) return null;
+  return new Map((data as { space_id: string; members: number | string }[]).map((r) => [r.space_id, Number(r.members)]));
+}
+const withRealCount = (space: Space, counts: Map<string, number> | null): Space =>
+  counts ? { ...space, memberCount: counts.get(space.id) ?? 0 } : space;
+
 export const getSpaces: typeof Mock.getSpaces = async () => {
-  const { data, error } = await supabase().from('spaces').select(`${SPACE_SELECT}, space_members(count)`).order('created_at').returns<SpaceRow[]>();
+  const [{ data, error }, counts] = await Promise.all([
+    supabase().from('spaces').select(`${SPACE_SELECT}, space_members(count)`).order('created_at').returns<SpaceRow[]>(),
+    realMemberCounts(),
+  ]);
   if (error) throw new Error(friendly(error));
-  return (data ?? []).map(toSpace);
+  return (data ?? []).map((r) => withRealCount(toSpace(r), counts));
 };
 
 /** A Space by its address. Who may take part is worked out for the screen; the database decides again on every write. */
 export const getSpace: typeof Mock.getSpace = async (claimed, slug) => {
-  const { data, error } = await supabase().from('spaces').select(`${SPACE_SELECT}, space_members(count)`).eq('slug', slug).maybeSingle<SpaceRow>();
+  const [{ data, error }, counts] = await Promise.all([
+    supabase().from('spaces').select(`${SPACE_SELECT}, space_members(count)`).eq('slug', slug).maybeSingle<SpaceRow>(),
+    realMemberCounts(),
+  ]);
   if (error) throw new Error(friendly(error));
   if (!data) return null;
-  const space = toSpace(data);
+  const space = withRealCount(toSpace(data), counts);
   const activityOn = space.modules?.activity ?? true;
   const posts = await getFeed(claimed, space.id);
   return { space, canParticipate: canParticipateInSpace(claimed, space) && activityOn, posts };
