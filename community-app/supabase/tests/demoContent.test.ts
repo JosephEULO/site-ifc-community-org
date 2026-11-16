@@ -42,7 +42,7 @@ describe('demo content', () => {
     const mia = await person(db, 'Mia Member');
     await db.as(mia.id);
     const cards = await demoCards(db);
-    expect(cards).toHaveLength(20);
+    expect(cards).toHaveLength(29);
     expect(cards.every((c) => c.is_ai)).toBe(true);
     expect(await db.one("select ai_tag from public.profiles where display_name = 'Marcus Reed'")).toEqual({ ai_tag: false });
     expect(await db.rows('select id from public.spaces where is_demo')).toHaveLength(12);
@@ -72,7 +72,7 @@ describe('demo content', () => {
     await db.asOwner();
     await db.query('update public.demo_settings set count_in_stats = true');
     await db.as(mia.id);
-    expect((await db.one<{ s: Stats }>('select public.community_stats() s')).s).toMatchObject({ members: before.members + 20, projects: before.projects + 9 });
+    expect((await db.one<{ s: Stats }>('select public.community_stats() s')).s).toMatchObject({ members: before.members + 29, projects: before.projects + 9 });
     await demo(db, false);
     await db.as(mia.id);
     expect((await db.one<{ s: Stats }>('select public.community_stats() s')).s).toMatchObject({ members: before.members, projects: before.projects });
@@ -133,7 +133,7 @@ describe('demo content', () => {
     expect(await db.fails('select public.remove_demo_content()')).toMatch(/Only the Super Admin/);
     await db.as(boss.id);
     const gone = (await db.one<{ r: Record<string, number> }>('select public.remove_demo_content() r')).r;
-    expect(gone).toEqual({ people: 20, projects: 9, spaces: 12, events: 7, castingCalls: 2 });
+    expect(gone).toEqual({ people: 29, projects: 9, spaces: 12, events: 7, castingCalls: 2 });
     await db.asOwner();
     for (const t of ['profiles', 'spaces', 'projects', 'events', 'casting_calls']) {
       expect(await db.rows(`select id from public.${t} where is_demo`)).toHaveLength(0);

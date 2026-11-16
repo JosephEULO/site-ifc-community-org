@@ -21,7 +21,9 @@ interface SpaceSeed { slug: string; name: string; tagline: string; members: numb
 interface EventSeed { slug: string; title: string; kind: CommunityEvent['kind']; startsAt: string; location: string; summary: string; picture: string }
 interface CallSeed { slug: string; project: string | null; title: string; roleName: string; description: string; paid: boolean; pay: string; shootDates: string; location: string; owner: string; createdAt: string }
 
-const PEOPLE = seed.people as PersonSeed[];
+/** The preview already has these people as its sample members (with the same headshots), so it shows them once. */
+const PREVIEW_SAMPLE_MEMBERS = new Set(['maya-okafor', 'sam-whitlock', 'rosa-delgado', 'amara-lin', 'dev-patel-rios', 'june-park', 'luis-ferreira', 'nia-brooks', 'theo-marsh']);
+const PEOPLE = (seed.people as PersonSeed[]).filter((p) => !PREVIEW_SAMPLE_MEMBERS.has(p.slug));
 export const DEMO_PERSONAS: Record<string, string> = Object.fromEntries(PEOPLE.map((p) => [`demo-${p.slug}`, p.persona]));
 
 export const DEMO_MEMBERS: Member[] = PEOPLE.map((p) => ({

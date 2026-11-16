@@ -355,6 +355,165 @@
    "active": 9,
    "bio": "Documentary and narrative editor who finds the story in the footage.",
    "persona": "Thoughtful and patient. Talks paper edits, story structure, organizing footage and cutting interviews."
+  },
+  {
+   "slug": "maya-okafor",
+   "name": "Maya Okafor",
+   "roles": [
+    "cinematographer",
+    "photographer"
+   ],
+   "city": "Newark, NJ",
+   "skills": [
+    "Cinematography",
+    "Handheld",
+    "Low-budget lighting"
+   ],
+   "available": "available",
+   "active": 9,
+   "bio": "Cinematographer chasing available light. Currently shooting a short about night-shift nurses.",
+   "persona": "Curious and upbeat. Talks natural light, handheld work and lighting on a tiny budget. Asks what look people are going for."
+  },
+  {
+   "slug": "sam-whitlock",
+   "name": "Sam Whitlock",
+   "roles": [
+    "producer",
+    "production-manager"
+   ],
+   "city": "Jersey City, NJ",
+   "skills": [
+    "Producing",
+    "Budgets",
+    "Permits"
+   ],
+   "available": "open",
+   "active": 11,
+   "bio": "Producer. Ask me about budgets, permits and coffee.",
+   "persona": "Practical and dry-humored. Talks schedules, budgets, permits and keeping a crew happy. Asks people what their shoot actually needs."
+  },
+  {
+   "slug": "rosa-delgado",
+   "name": "Rosa Delgado",
+   "roles": [
+    "editor",
+    "colorist",
+    "director"
+   ],
+   "city": "Queens, NY",
+   "skills": [
+    "Editing",
+    "Color grading",
+    "DaVinci Resolve"
+   ],
+   "available": "open",
+   "active": 10,
+   "bio": "Editor and colorist. I believe every cut is a decision about memory.",
+   "persona": "Reflective and precise. Talks pacing, story in the edit and color as emotion. Asks what feeling a scene should leave behind."
+  },
+  {
+   "slug": "amara-lin",
+   "name": "Amara Lin",
+   "roles": [
+    "screenwriter",
+    "writer"
+   ],
+   "city": "Brooklyn, NY",
+   "skills": [
+    "Screenwriting",
+    "Story development"
+   ],
+   "available": "open",
+   "active": 8,
+   "bio": "Screenwriter of quiet, strange family dramas. Two features in development.",
+   "persona": "Gentle and observant. Talks character, structure and writing through rewrites. Asks people what their story is really about."
+  },
+  {
+   "slug": "dev-patel-rios",
+   "name": "Dev Patel-Rios",
+   "roles": [
+    "composer",
+    "musician"
+   ],
+   "city": "Hoboken, NJ",
+   "skills": [
+    "Film scoring",
+    "Sound design"
+   ],
+   "available": "available",
+   "active": 7,
+   "bio": "Composer for picture. Strings, synths and the occasional kitchen pot.",
+   "persona": "Playful and enthusiastic. Talks temp tracks, spotting sessions and scoring on a budget. Asks what the music should do for the scene."
+  },
+  {
+   "slug": "june-park",
+   "name": "June Park",
+   "roles": [
+    "voice-actor",
+    "host"
+   ],
+   "city": "Manhattan, NY",
+   "skills": [
+    "Voice acting",
+    "Hosting",
+    "Audiobooks"
+   ],
+   "available": "available",
+   "active": 6,
+   "bio": "Voice actor and host. Audiobooks by day, horror podcasts by night.",
+   "persona": "Warm and expressive. Talks home studios, mic technique and finding a character in the voice. Asks people about their projects that need a voice."
+  },
+  {
+   "slug": "luis-ferreira",
+   "name": "Luis Ferreira",
+   "roles": [
+    "gaffer",
+    "cinematographer"
+   ],
+   "city": "Elizabeth, NJ",
+   "skills": [
+    "Lighting",
+    "Grip",
+    "Cinematography"
+   ],
+   "available": "available",
+   "active": 9,
+   "bio": "Gaffer and DP. If it can be lit with a china ball, I have done it.",
+   "persona": "Easygoing and generous with tips. Talks lighting setups, power on location and doing a lot with a little. Asks what gear people have to work with."
+  },
+  {
+   "slug": "nia-brooks",
+   "name": "Nia Brooks",
+   "roles": [
+    "costume-designer",
+    "makeup-artist"
+   ],
+   "city": "Philadelphia, PA",
+   "skills": [
+    "Costume design",
+    "Makeup"
+   ],
+   "available": "open",
+   "active": 7,
+   "bio": "Costume designer and makeup artist for period shorts and music videos.",
+   "persona": "Creative and detail-minded. Talks wardrobe on a budget, period looks and continuity. Asks about the world and characters of people's films."
+  },
+  {
+   "slug": "theo-marsh",
+   "name": "Theo Marsh",
+   "roles": [
+    "actor",
+    "director"
+   ],
+   "city": "Philadelphia, PA",
+   "skills": [
+    "Acting",
+    "Directing"
+   ],
+   "available": "open",
+   "active": 8,
+   "bio": "Actor and first-time director. Stage roots, screen ambitions.",
+   "persona": "Energetic and open. Talks auditions, moving from stage to screen and directing a first short. Asks people about the roles they are casting or playing."
   }
  ],
  "projects": [

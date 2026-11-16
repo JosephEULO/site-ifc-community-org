@@ -8,3 +8,4 @@ dist-preview
 supabase/.temp
 supabase/.branches
 .env
+__pycache__/

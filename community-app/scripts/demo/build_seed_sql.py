@@ -42,6 +42,8 @@ ROLE_WORDS = {
     'assistant-director': 'assistant director', 'vfx-artist': 'VFX artist', 'boom-operator': 'boom operator',
     'executive-producer': 'executive producer', 'makeup-artist': 'hair and makeup artist', 'sfx-makeup': 'SFX makeup artist',
     'first-ac': '1st AC', 'drone-operator': 'drone operator', 'casting-director': 'casting director', 'assistant-editor': 'assistant editor',
+    'photographer': 'photographer', 'production-manager': 'production manager', 'composer': 'composer', 'musician': 'musician',
+    'host': 'host', 'costume-designer': 'costume designer',
 }
 # Which demo Spaces each demo person belongs to.
 JOINS = {
@@ -65,7 +67,19 @@ JOINS = {
     'tyler-brennan': ['cinematography', 'film-challenges'],
     'lucia-moreno': ['actors-network', 'indie-filmmakers'],
     'jordan-kim': ['film-editing', 'post-production'],
+    # Added 2026-11-16 (Joey: "Make all 9 demo people"), file 14.
+    'maya-okafor': ['cinematography', 'indie-filmmakers', 'film-challenges'],
+    'sam-whitlock': ['producers-exchange', 'indie-filmmakers'],
+    'rosa-delgado': ['film-editing', 'post-production', 'directors-circle'],
+    'amara-lin': ['writers-room', 'indie-filmmakers'],
+    'dev-patel-rios': ['sound-music', 'post-production'],
+    'june-park': ['actors-network', 'sound-music'],
+    'luis-ferreira': ['cinematography', 'indie-filmmakers'],
+    'nia-brooks': ['production-design', 'actors-network'],
+    'theo-marsh': ['actors-network', 'directors-circle', 'film-challenges'],
 }
+# The 9 people file 14 adds to a database that already ran file 12.
+FILE_14 = ['maya-okafor', 'sam-whitlock', 'rosa-delgado', 'amara-lin', 'dev-patel-rios', 'june-park', 'luis-ferreira', 'nia-brooks', 'theo-marsh']
 
 def instructions(p: dict) -> str:
     roles = ', '.join(ROLE_WORDS.get(r, r) for r in p['roles'])
@@ -82,17 +96,10 @@ def instructions(p: dict) -> str:
     assert len(text) <= 2000, p['slug']
     return text
 
-def build() -> str:
-    out = [
-        '-- Demo Content seed (built by scripts/demo/build_seed_sql.py from src/core/demo/seed.json; do not edit by hand).',
-        '-- Needs migration 20261116160000_demo_content. Safe to run twice: fixed ids, nothing is added a second time.',
-        "-- Nothing shows until the Super Admin switches on Admin > Modules > Demo content.",
-        'begin;',
-        "select set_config('ifc.ai_tag_change', 'on', true);",
-        '',
-        '-- People: AI accounts (no email, no sign-in) with their profile, roles and an in-character guide.',
-    ]
-    for p in SEED['people']:
+def people_sql(people) -> list:
+    """AI accounts (no email, no sign-in) with their profile, roles and an in-character guide."""
+    out = []
+    for p in people:
         i = uid('person', p['slug'])
         out.append(f"do $$ begin if not exists (select 1 from auth.users where id = {q(i)}) then "
                    f"perform private.create_guide_account({q(i)}, {q(p['name'])}, {q(p['slug'])}); end if; end $$;")
@@ -110,6 +117,38 @@ def build() -> str:
             "introductions_on, starters_on, nudges_on, milestones_on, replies_on, quiet_replies_on, space_welcome_on, welcome_email_on, checkin_email_on) "
             f"values ({q(i)}, private.demo_on(), 'spaces', {q(instructions(p))}, 'custom', {q(p['persona'])}, true, "
             "false, false, false, false, false, false, false, false, false, false) on conflict (profile_id) do nothing;")
+    return out
+
+def joins_sql(slugs) -> list:
+    out = []
+    for person in slugs:
+        for s in JOINS.get(person, []):
+            out.append(f"insert into public.space_members (space_id, profile_id) select {q(uid('space', s))}, {q(uid('person', person))} "
+                       f"where exists (select 1 from public.spaces x where x.id = {q(uid('space', s))}) "
+                       f"and exists (select 1 from public.profiles x where x.id = {q(uid('person', person))}) on conflict do nothing;")
+    return out
+
+def build_more() -> str:
+    """File 14: only the 9 people added after file 12, for a database that already ran file 12."""
+    people = [p for p in SEED['people'] if p['slug'] in FILE_14]
+    assert len(people) == len(FILE_14)
+    return '\n'.join([
+        '-- Demo Content: 9 more demo people (built by scripts/demo/build_seed_sql.py --more; do not edit by hand).',
+        '-- Needs file 12. Safe to run twice: fixed ids, nothing is added a second time.',
+        'begin;', "select set_config('ifc.ai_tag_change', 'on', true);", '',
+        *people_sql(people), '', '-- Their demo Spaces.', *joins_sql(FILE_14), '', 'commit;', ''])
+
+def build() -> str:
+    out = [
+        '-- Demo Content seed (built by scripts/demo/build_seed_sql.py from src/core/demo/seed.json; do not edit by hand).',
+        '-- Needs migration 20261116160000_demo_content. Safe to run twice: fixed ids, nothing is added a second time.',
+        "-- Nothing shows until the Super Admin switches on Admin > Modules > Demo content.",
+        'begin;',
+        "select set_config('ifc.ai_tag_change', 'on', true);",
+        '',
+        '-- People: AI accounts (no email, no sign-in) with their profile, roles and an in-character guide.',
+        *people_sql(SEED['people']),
+    ]
     out += ['', '-- Spaces (a Space whose address is already taken is left out).']
     for s in SEED['spaces']:
         i = uid('space', s['slug'])
@@ -117,10 +156,7 @@ def build() -> str:
             "insert into public.spaces (id, slug, name, tagline, description, visibility, kind, cover, is_demo) "
             f"select {q(i)}, {q(s['slug'])}, {q(s['name'])}, {q(s['tagline'])}, {q(s['tagline'])}, 'public', 'group', {pic('space-' + s['slug'])}, true "
             f"where not exists (select 1 from public.spaces x where x.id = {q(i)} or x.slug = {q(s['slug'])});")
-    for person, slugs in JOINS.items():
-        for s in slugs:
-            out.append(f"insert into public.space_members (space_id, profile_id) select {q(uid('space', s))}, {q(uid('person', person))} "
-                       f"where exists (select 1 from public.spaces x where x.id = {q(uid('space', s))}) on conflict do nothing;")
+    out += joins_sql(JOINS.keys())
     out += ['', '-- Projects.']
     for p in SEED['projects']:
         i = uid('project', p['slug'])
@@ -147,7 +183,14 @@ def build() -> str:
     out += ['', 'commit;', '']
     return '\n'.join(out)
 
+MORE = ROOT / 'supabase/demo/demo-content-more-people.sql'
+
 if __name__ == '__main__':
+    import sys
+    if '--more' in sys.argv:
+        MORE.write_text(build_more())
+        print(MORE)
+        raise SystemExit
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(build())
     print(f'Wrote {OUT.relative_to(ROOT)}')
