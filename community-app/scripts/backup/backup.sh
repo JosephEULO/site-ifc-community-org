@@ -22,6 +22,10 @@
 #   HOSTINGER_HOST, HOSTINGER_PORT (default 22), HOSTINGER_USER, HOSTINGER_PATH,
 #   HOSTINGER_SSH_KEY  path to the private key file. Leave HOSTINGER_HOST unset to keep the
 #                      backup local only (testing).
+#   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET, R2_PREFIX
+#                      Cloudflare R2 (Joey, 2026-11-16: nightly copies in R2, 14 days). Leave
+#                      R2_BUCKET unset to skip. Needs the aws CLI. R2_PREFIX keeps each database
+#                      apart (staging, dev). R2_RETENTION_DAYS (default 14) days are kept there.
 set -euo pipefail
 
 : "${SOURCE_DB_URL:?Set SOURCE_DB_URL to the Supabase database connection string}"
@@ -62,6 +66,26 @@ if [ -n "${HOSTINGER_HOST:-}" ]; then
   "${ssh_cmd[@]}" "$HOSTINGER_USER@$HOSTINGER_HOST" "cd '$HOSTINGER_PATH/ifc-$stamp' && sha256sum -c SHA256SUMS --quiet"
   "${ssh_cmd[@]}" "$HOSTINGER_USER@$HOSTINGER_HOST" "find '$HOSTINGER_PATH' -maxdepth 1 -name 'ifc-*' -type d -mtime +$RETENTION_DAYS -exec rm -rf {} +"
   echo "Copied to Hostinger and checked"
+fi
+
+if [ -n "${R2_BUCKET:-}" ]; then
+  : "${R2_ACCOUNT_ID:?}" "${R2_ACCESS_KEY_ID:?}" "${R2_SECRET_ACCESS_KEY:?}"
+  prefix="${R2_PREFIX:-backups}"
+  export AWS_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY" AWS_DEFAULT_REGION=auto
+  s3=(aws s3 --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors)
+  "${s3[@]}" cp --recursive "$out" "s3://$R2_BUCKET/$prefix/ifc-$stamp/"
+  # Check the copy arrived whole: download it again and compare the checksums.
+  check="$(mktemp -d)"
+  "${s3[@]}" cp --recursive "s3://$R2_BUCKET/$prefix/ifc-$stamp/" "$check/"
+  (cd "$check" && sha256sum -c SHA256SUMS --quiet)
+  rm -rf "$check"
+  # Prune copies older than R2_RETENTION_DAYS (14), judged by the date in the folder name.
+  cutoff="$(date -u -d "-${R2_RETENTION_DAYS:-14} days" +%Y-%m-%d)"
+  "${s3[@]}" ls "s3://$R2_BUCKET/$prefix/" | awk '$1 == "PRE" { print $2 }' | while read -r dir; do
+    day="${dir#ifc-}"; day="${day:0:10}"
+    if [[ "$dir" == ifc-* && "$day" < "$cutoff" ]]; then "${s3[@]}" rm --recursive "s3://$R2_BUCKET/$prefix/$dir"; fi
+  done
+  echo "Copied to R2 ($R2_BUCKET/$prefix) and checked"
 fi
 
 find "$BACKUP_DIR" -maxdepth 1 -name 'ifc-*' -type d -mtime +"$RETENTION_DAYS" -exec rm -rf {} +

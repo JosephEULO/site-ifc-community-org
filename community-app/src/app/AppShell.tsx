@@ -22,6 +22,7 @@ import { LiveStatusSync } from '@/features/live/LiveStatusSync';
 import { BuildInfo } from './BuildInfo';
 import { ModuleSync } from '@/features/account/ModuleSync';
 import { ServiceSync } from '@/features/services/ServiceSync';
+import { OutreachSync } from '@/features/outreach/OutreachSync';
 
 const SITE_NAME = 'Indie Film Collective';
 
@@ -144,6 +145,7 @@ export function AppShell() {
       <QuietBoundary name="LiveStatusSync"><LiveStatusSync /></QuietBoundary>
       <QuietBoundary name="ModuleSync"><ModuleSync /></QuietBoundary>
       <QuietBoundary name="ServiceSync"><ServiceSync /></QuietBoundary>
+      <QuietBoundary name="OutreachSync"><OutreachSync /></QuietBoundary>
       <a href="#main" className="sr-only z-[70] rounded-[var(--radius-card)] bg-tungsten px-4 py-2 text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content
       </a>

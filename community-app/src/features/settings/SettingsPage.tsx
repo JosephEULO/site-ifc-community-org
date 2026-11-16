@@ -8,6 +8,7 @@ import { MembershipSection } from '@/features/billing/MembershipSection';
 import { HANDLE_CHANGE_DAYS, nextHandleChange } from '@/core/profile/handles';
 import { settingsFor, settingsKey, useSettingsStore, type Audience, type MemberSettings, type ThemeChoice } from '@/core/settings/settingsStore';
 import type { Member } from '@/core/types';
+import { OutreachSettings } from '@/features/outreach/OutreachSettings';
 import { Button, ButtonLink, EmptyState, ErrorList, Icon, MockBadge, PageHeader, Skeleton, Switch, inputClass } from '@/design-system';
 import { useRefreshSession } from '../account/SessionSync';
 import { DataSection, SignInSection } from './AccountSections';
@@ -243,6 +244,7 @@ function MemberSettingsView({ member, loaded, onDeleted }: { member: Member; loa
       <MembershipSection memberId={member.id} />
       <HandleSection key={member.id} memberId={member.id} handle={member.handle} changedAt={member.handleChangedAt} />
       <NotificationsSection settings={settings} save={save} />
+      <OutreachSettings />
       <PrivacySection settings={settings} save={save} />
       <SignInSection />
       <DataSection member={member} onDeleted={onDeleted} />

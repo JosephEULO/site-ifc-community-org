@@ -1,0 +1,48 @@
+import { describe, expect, it, vi } from 'vitest';
+import { readBrevoConfig, renderNewsletter, sendBrevoEmail } from './brevo';
+
+const CFG = { apiKey: 'xkeysib-test', senderEmail: 'news@example.test', senderName: 'Indie Film Collective' };
+const UNSUB = 'https://site.test/newsletter/unsubscribe?token=abc';
+
+describe('newsletter email', () => {
+  it('escapes the text, keeps paragraphs and turns https addresses into links', () => {
+    const e = renderNewsletter({ subject: 'News', body: 'Hello <b>all</b>.\nSecond line.\n\nSee https://example.test/a?x=1&y=2.', unsubscribeUrl: UNSUB });
+    expect(e.html).toContain('Hello &lt;b&gt;all&lt;/b&gt;.<br>Second line.');
+    expect(e.html).toContain('<a href="https://example.test/a?x=1&amp;y=2" style="color:#c8a24a">https://example.test/a?x=1&amp;y=2</a>.');
+    expect(e.html).not.toContain('<b>');
+    expect(e.html).toContain(UNSUB.replace('&', '&amp;'));
+    expect(e.text).toContain(`Unsubscribe: ${UNSUB}`);
+    expect(e.subject).toBe('News');
+    expect(renderNewsletter({ subject: 'News', body: 'x', unsubscribeUrl: UNSUB, isTest: true }).subject).toBe('[Test] News');
+  });
+
+  it('never links javascript or plain http addresses', () => {
+    const e = renderNewsletter({ subject: 'S', body: 'javascript:alert(1) http://plain.test', unsubscribeUrl: UNSUB });
+    expect(e.html).not.toMatch(/href="(javascript|http:)/);
+  });
+
+  it('needs the key and the sender', () => {
+    expect(readBrevoConfig(() => undefined)).toBeNull();
+    expect(readBrevoConfig((n) => ({ BREVO_API_KEY: 'k', BREVO_SENDER_EMAIL: 'a@b.co' } as Record<string, string>)[n])).toEqual({ apiKey: 'k', senderEmail: 'a@b.co', senderName: 'Indie Film Collective' });
+  });
+});
+
+describe('sending through Brevo', () => {
+  const email = renderNewsletter({ subject: 'S', body: 'B', unsubscribeUrl: UNSUB });
+  it('sends with the key and an unsubscribe header', async () => {
+    const f = vi.fn(async () => new Response(JSON.stringify({ messageId: '<m1>' }), { status: 201 }));
+    expect(await sendBrevoEmail(f as unknown as typeof fetch, CFG, { email: 'a@b.co', name: 'Ana' }, email, UNSUB)).toEqual({ outcome: 'sent', messageId: '<m1>' });
+    const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://api.brevo.com/v3/smtp/email');
+    expect((init.headers as Record<string, string>)['api-key']).toBe('xkeysib-test');
+    const body = JSON.parse(String(init.body));
+    expect(body.headers['List-Unsubscribe']).toBe(`<${UNSUB}>`);
+    expect(body.to).toEqual([{ email: 'a@b.co', name: 'Ana' }]);
+  });
+  it('stops on a bad key or a full day, and fails only a refused address', async () => {
+    const answer = (status: number) => vi.fn(async () => new Response(JSON.stringify({ message: 'no' }), { status })) as unknown as typeof fetch;
+    expect(await sendBrevoEmail(answer(401), CFG, { email: 'a@b.co' }, email, UNSUB)).toMatchObject({ outcome: 'retry', stop: true });
+    expect(await sendBrevoEmail(answer(429), CFG, { email: 'a@b.co' }, email, UNSUB)).toMatchObject({ outcome: 'retry', stop: true });
+    expect(await sendBrevoEmail(answer(400), CFG, { email: 'a@b.co' }, email, UNSUB)).toMatchObject({ outcome: 'failed' });
+  });
+});

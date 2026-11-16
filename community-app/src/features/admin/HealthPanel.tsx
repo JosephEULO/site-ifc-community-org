@@ -7,6 +7,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { Button, Card, MockBadge, Notice, Skeleton } from '@/design-system';
 import { Errors, inputClass, labelClass } from './AdminDialog';
 import { useAdminMutation } from './useAdminMutation';
+import { UptimeSection } from '@/features/outreach/UptimeSection';
 
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Never');
 
@@ -60,6 +61,8 @@ export function HealthPanel() {
           ))}
         </ul>
       </section>
+
+      <UptimeSection />
 
       <section aria-labelledby={`${headingId}-errors`} className="flex flex-col gap-3">
         <h3 id={`${headingId}-errors`} className="font-display text-2xl">Errors from members’ browsers</h3>

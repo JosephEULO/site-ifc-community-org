@@ -3,7 +3,7 @@
  * the browser only ever sees a key's last 4 characters. OpenAI and Gemini keys are used only when picked as the AI provider. The same rules as the database
  * (supabase/migrations/20261113150000_api_keys.sql). Stripe's keys stay in Admin, Billing.
  */
-export type KeyService = 'anthropic' | 'openai' | 'gemini' | 'cloudflare_stream' | 'agora' | 'zoom' | 'resend' | 'tmdb' | 'turnstile' | 'posthog' | 'cloudflare_realtime' | 'cloudflare_web_analytics';
+export type KeyService = 'anthropic' | 'openai' | 'gemini' | 'cloudflare_stream' | 'agora' | 'zoom' | 'resend' | 'tmdb' | 'turnstile' | 'posthog' | 'cloudflare_realtime' | 'cloudflare_web_analytics' | 'brevo' | 'onesignal';
 
 export interface BuiltInKey {
   name: string;
@@ -53,6 +53,11 @@ export const SERVICES: { id: KeyService; label: string; about: string; links: Ke
     links: [{ label: 'Cloudflare: Realtime apps', url: 'https://dash.cloudflare.com/?to=/:account/realtime/sfu' }, { label: 'Realtime pricing', url: 'https://developers.cloudflare.com/realtime/sfu/platform/pricing/' }] },
   { id: 'cloudflare_web_analytics', label: 'Cloudflare Web Analytics', about: 'Simple visitor counts and top pages, free, with no cookies and no banner. Add the site in Cloudflare’s Web Analytics, open Manage site and copy only the token from the snippet. Don’t also switch on Web Analytics in the Pages project: one counter per page.',
     links: [{ label: 'Cloudflare: Web Analytics', url: 'https://dash.cloudflare.com/?to=/:account/web-analytics' }] },
+  // Services builder, Joey 2026-11-16: the newsletter (Brevo) and phone and browser notifications (OneSignal).
+  { id: 'brevo', label: 'Brevo', about: 'The community newsletter (Admin, Newsletter & push). Free: 300 emails a day. The sender must be added and confirmed in Brevo, Senders. Resend still sends the site’s own emails.',
+    links: [{ label: 'Brevo: API keys', url: 'https://app.brevo.com/settings/keys/api' }, { label: 'Brevo: senders', url: 'https://app.brevo.com/senders/list' }] },
+  { id: 'onesignal', label: 'OneSignal', about: 'Phone and browser notifications for members who turn them on in Settings. Both values are in OneSignal, Settings, Keys & IDs; each web address needs its own OneSignal app.',
+    links: [{ label: 'OneSignal: dashboard', url: 'https://dashboard.onesignal.com/' }, { label: 'OneSignal: keys and IDs help', url: 'https://documentation.onesignal.com/docs/en/keys-and-ids' }] },
 ];
 
 /** Stripe's pages, shown in Admin, Billing and on its card in API keys. */
@@ -79,6 +84,11 @@ export const BUILT_IN_KEYS: BuiltInKey[] = [
   { name: 'RESEND_API_KEY', service: 'resend', label: 'API key', help: 'Starts with re_.', pattern: /^re_[A-Za-z0-9_]{10,200}$/, problem: 'A Resend API key starts with re_.' },
   { name: 'EMAIL_FROM', service: 'resend', label: 'Sender', help: 'Like Indie Film Lab <lab@theindiefilmcollective.org>.', pattern: /^([^<>@]{1,80} <)?[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}>?$/, problem: 'Write the sender like Indie Film Lab <lab@theindiefilmcollective.org>.' },
   { name: 'TMDB_API_KEY', service: 'tmdb', label: 'API key or read access token', help: 'In your TMDB account settings, under API: the API key (32 letters and digits) or the API read access token (starts with eyJ).', pattern: /^([a-f0-9]{32}|eyJ[A-Za-z0-9._-]{100,})$/, problem: 'Paste the TMDB API key (32 letters and digits) or the API read access token (it starts with eyJ).' },
+  { name: 'BREVO_API_KEY', service: 'brevo', label: 'API key', help: 'Starts with xkeysib-. Brevo shows it only once.', pattern: /^xkeysib-[A-Za-z0-9-]{20,200}$/, problem: 'A Brevo API key starts with xkeysib-.' },
+  { name: 'BREVO_SENDER_EMAIL', service: 'brevo', label: 'Sender email', help: 'An address added and confirmed in Brevo, Senders.', pattern: /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/, problem: 'The sender is one email address, added and confirmed in Brevo, Senders.' },
+  { name: 'BREVO_SENDER_NAME', service: 'brevo', label: 'Sender name', help: 'Like Indie Film Collective.', pattern: /^[^<>@\u0000-\u001f]{1,70}$/, problem: 'The sender name is up to 70 characters, without < > or @.' },
+  { name: 'ONESIGNAL_APP_ID', service: 'onesignal', label: 'App ID', help: 'Looks like 8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d.', pattern: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/, problem: 'The OneSignal App ID looks like 8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d (Settings, Keys & IDs).' },
+  { name: 'ONESIGNAL_API_KEY', service: 'onesignal', label: 'App API key', help: 'Starts with os_v2_app_. Made with Add Key; shown only once.', pattern: /^os_v2_app_[A-Za-z0-9]{20,255}$/, problem: 'A OneSignal App API key starts with os_v2_app_ (Settings, Keys & IDs, Add Key).' },
   { name: 'EMAIL_REPLY_TO', service: 'resend', label: 'Reply-to (optional)', help: 'One email address.', pattern: /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/, problem: 'The reply-to is one email address.', optional: true },
   { name: 'TURNSTILE_SITE_KEY', service: 'turnstile', label: 'Site key', help: 'Starts with 0x. A public value: it sits in the page.', pattern: /^0x[A-Za-z0-9_-]{16,80}$/, problem: 'A Turnstile site key starts with 0x, as Cloudflare shows it.' },
   { name: 'TURNSTILE_SECRET_KEY', service: 'turnstile', label: 'Secret key', help: 'Starts with 0x. Only the server uses it.', pattern: /^0x[A-Za-z0-9_-]{16,120}$/, problem: 'A Turnstile secret key starts with 0x, as Cloudflare shows it.' },
@@ -95,6 +105,9 @@ export const SERVICE_MODULE_KEYS = {
   posthog: ['POSTHOG_PROJECT_TOKEN'],
   realtime_video: ['CLOUDFLARE_REALTIME_APP_ID', 'CLOUDFLARE_REALTIME_APP_SECRET'],
   web_analytics: ['CLOUDFLARE_WEB_ANALYTICS_TOKEN'],
+  // Services builder, Joey 2026-11-16.
+  newsletter: ['BREVO_API_KEY', 'BREVO_SENDER_EMAIL', 'BREVO_SENDER_NAME'],
+  push_notifications: ['ONESIGNAL_APP_ID', 'ONESIGNAL_API_KEY'],
 } as const;
 export type ServiceModuleId = keyof typeof SERVICE_MODULE_KEYS;
 export const SERVICE_MODULE_NEEDS: Record<ServiceModuleId, string> = {
@@ -102,6 +115,8 @@ export const SERVICE_MODULE_NEEDS: Record<ServiceModuleId, string> = {
   posthog: 'Save the PostHog project token in Admin, API keys first.',
   realtime_video: 'Save the Cloudflare Realtime app ID and app secret in Admin, API keys first.',
   web_analytics: 'Save the Cloudflare Web Analytics site token in Admin, API keys first.',
+  newsletter: 'Save the Brevo API key, sender email and sender name in Admin, API keys first.',
+  push_notifications: 'Save the OneSignal App ID and App API key in Admin, API keys first.',
 };
 
 export interface SavedKey { name: string; service: KeyService | 'custom'; hint: string | null; updatedAt: string }

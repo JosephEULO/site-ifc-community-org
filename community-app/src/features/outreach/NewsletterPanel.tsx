@@ -1,0 +1,169 @@
+import { useQuery } from '@tanstack/react-query';
+import { useId, useState } from 'react';
+import { useSession } from '@/core/auth/session';
+import { useViewer } from '@/core/auth/useViewer';
+import {
+  BODY_MAX, cancelNewsletter, daysToSend, deleteNewsletterDraft, newsletterAdminStatus, OUTREACH_IS_DEMO, pushAdminStatus, saveNewsletterDraft,
+  saveServiceSettings, sendNewsletter, sendNewsletterTest, serviceSettings, SUBJECT_MAX, type NewsletterIssue,
+} from '@/core/outreach';
+import { Button, Card, MockBadge, Notice, Skeleton } from '@/design-system';
+import { Errors, inputClass, labelClass } from '@/features/admin/AdminDialog';
+import { useAdminMutation } from '@/features/admin/useAdminMutation';
+
+const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');
+const STATUS_LABEL: Record<NewsletterIssue['status'], string> = { draft: 'Draft', sending: 'Sending', sent: 'Sent', cancelled: 'Stopped' };
+
+/**
+ * Admin, Newsletter & push (Super Admin; Services builder, Joey 2026-11-16). Write the newsletter, send a test copy to
+ * yourself, then send it to every member who said yes in Settings. Brevo's free plan sends 300 a day, so the site
+ * sends at most the daily limit (280) and carries on the next day. Below: how phone and browser notifications are doing.
+ */
+export function NewsletterPanel() {
+  const { viewer } = useViewer();
+  const version = useSession((s) => s.storeVersion);
+  const headingId = useId();
+  const { data: s, isLoading } = useQuery({ queryKey: ['newsletter-admin', version], queryFn: () => newsletterAdminStatus(viewer) });
+  const { data: push } = useQuery({ queryKey: ['push-admin', version], queryFn: () => pushAdminStatus(viewer) });
+  const { data: settings } = useQuery({ queryKey: ['service-settings', version], queryFn: () => serviceSettings(viewer) });
+  const [editing, setEditing] = useState<NewsletterIssue | 'new' | null>(null);
+  const [subject, setSubject] = useState('');
+  const [body, setBody] = useState('');
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const [cap, setCap] = useState<string | null>(null);
+  const [note, setNote] = useState('');
+
+  const save = useAdminMutation((a: { id: string | null }) => saveNewsletterDraft(viewer, a.id, subject, body), () => { setEditing(null); setNote('Draft saved.'); });
+  const act = useAdminMutation((a: { kind: 'test' | 'send' | 'stop' | 'delete'; id: string }) => {
+    if (a.kind === 'test') return sendNewsletterTest(viewer, a.id);
+    if (a.kind === 'send') return sendNewsletter(viewer, a.id);
+    if (a.kind === 'stop') return cancelNewsletter(viewer, a.id);
+    return deleteNewsletterDraft(viewer, a.id);
+  }, () => setConfirming(null));
+  const saveCap = useAdminMutation((n: number) => saveServiceSettings(viewer, { newsletterDailyCap: n }), () => { setCap(null); setNote('Daily limit saved.'); });
+
+  if (isLoading || !s) return <Skeleton className="h-64" />;
+  const ready = s.moduleOn && s.keysSaved;
+
+  const open = (issue: NewsletterIssue | 'new') => {
+    setEditing(issue); setNote('');
+    setSubject(issue === 'new' ? '' : issue.subject);
+    setBody(issue === 'new' ? '' : issue.body);
+  };
+
+  return (
+    <div className="flex flex-col gap-10">
+      <section aria-labelledby={headingId} className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id={headingId} className="font-display text-3xl">Newsletter</h2>
+            <p className="mt-1 max-w-2xl text-sm text-muted">Goes by email, through Brevo, only to members who turned it on in Settings. Every email has a one-click unsubscribe link. The site’s own emails (sign-in, notifications) still go through Resend.</p>
+          </div>
+          {OUTREACH_IS_DEMO && <MockBadge>Preview: nothing is sent</MockBadge>}
+        </div>
+        {!s.keysSaved ? (
+          <Notice>Save the Brevo API key, sender email and sender name in Admin, API keys, then switch the Newsletter on in Admin, Modules.</Notice>
+        ) : !s.moduleOn ? (
+          <Notice>The Brevo keys are saved. Switch the Newsletter on in Admin, Modules to send, and to show members the newsletter switch in Settings.</Notice>
+        ) : null}
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {([['Members signed up', s.subscribers], ['Sent today', `${s.sentToday} of ${s.dailyCap}`], ['Waiting to send', s.waiting], ['Daily limit', s.dailyCap]] as const).map(([label, value]) => (
+            <li key={label}><Card className="p-4"><p className="text-xs uppercase tracking-wider text-muted">{label}</p><p className="mt-1 font-display text-2xl tabular-nums">{value}</p></Card></li>
+          ))}
+        </ul>
+        <div className="flex flex-wrap items-end gap-3">
+          {cap === null ? (
+            <Button variant="secondary" onClick={() => setCap(String(settings?.newsletterDailyCap ?? s.dailyCap))}>Change the daily limit</Button>
+          ) : (
+            <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); saveCap.run(Number(cap)); }}>
+              <label className={labelClass}>Emails a day (1 to 300)
+                <input className={`${inputClass} w-32`} inputMode="numeric" value={cap} onChange={(e) => setCap(e.target.value.replace(/[^0-9]/g, ''))} />
+              </label>
+              <Button type="submit" disabled={saveCap.pending}>Save</Button>
+              <Button type="button" variant="ghost" onClick={() => { setCap(null); saveCap.clearErrors(); }}>Cancel</Button>
+            </form>
+          )}
+          <Button onClick={() => open('new')} disabled={editing !== null}>Write a newsletter</Button>
+        </div>
+        <Errors errors={saveCap.errors} />
+        {note && <p role="status" className="text-sm text-muted">{note}</p>}
+      </section>
+
+      {editing !== null && (
+        <Card as="section" className="flex flex-col gap-4 p-5">
+          <h3 className="font-display text-2xl">{editing === 'new' ? 'New newsletter' : 'Edit the draft'}</h3>
+          <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); save.run({ id: editing === 'new' ? null : editing.id }); }}>
+            <label className={labelClass}>Subject
+              <input className={inputClass} maxLength={SUBJECT_MAX} value={subject} onChange={(e) => setSubject(e.target.value.replace(/[\r\n]/g, ' '))} />
+            </label>
+            <label className={labelClass}>The newsletter
+              <textarea className={`${inputClass} min-h-64 font-sans`} maxLength={BODY_MAX} value={body} onChange={(e) => setBody(e.target.value)} />
+            </label>
+            <p className="text-xs text-muted">Plain text. Leave a blank line between paragraphs. Web addresses starting with https:// become links. {body.length.toLocaleString()} of {BODY_MAX.toLocaleString()} characters.</p>
+            <Errors errors={save.errors} />
+            <div className="flex flex-wrap gap-3">
+              <Button type="submit" disabled={save.pending}>Save draft</Button>
+              <Button type="button" variant="ghost" onClick={() => { setEditing(null); save.clearErrors(); }}>Cancel</Button>
+            </div>
+          </form>
+        </Card>
+      )}
+
+      <section className="flex flex-col gap-3">
+        <h3 className="font-display text-2xl">Your newsletters</h3>
+        <Errors errors={act.errors} />
+        {!s.issues.length ? <p className="text-sm text-muted">Nothing written yet.</p> : (
+          <ul className="flex flex-col gap-3">
+            {s.issues.map((i) => (
+              <li key={i.id}>
+                <Card className="flex flex-col gap-3 p-4">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="font-medium break-words">{i.subject}</p>
+                    <span className="label-caps text-muted">{STATUS_LABEL[i.status]}</span>
+                  </div>
+                  <p className="text-xs text-muted">
+                    {i.status === 'draft' ? `Saved ${when(i.updatedAt)}` : `Sent to ${i.sent} of ${i.recipients}${i.failed ? `, ${i.failed} couldn’t be delivered` : ''}${i.status === 'sending' ? `. About ${daysToSend(i.waiting, s.dailyCap)} more ${daysToSend(i.waiting, s.dailyCap) === 1 ? 'day' : 'days'} at ${s.dailyCap} a day` : ''}${i.finishedAt ? `. Finished ${when(i.finishedAt)}` : ''}`}
+                  </p>
+                  {i.status === 'draft' && (
+                    confirming === i.id ? (
+                      <div className="flex flex-wrap items-center gap-3 border border-tungsten/40 p-3 text-sm">
+                        <span>Send “{i.subject}” to {s.subscribers} {s.subscribers === 1 ? 'member' : 'members'}? It takes about {daysToSend(s.subscribers, s.dailyCap)} {daysToSend(s.subscribers, s.dailyCap) === 1 ? 'day' : 'days'}, and can’t be changed once it starts.</span>
+                        <Button onClick={() => act.run({ kind: 'send', id: i.id })} disabled={act.pending}>Yes, send it</Button>
+                        <Button variant="ghost" onClick={() => setConfirming(null)}>Cancel</Button>
+                      </div>
+                    ) : (
+                      <div className="flex flex-wrap gap-2">
+                        <Button variant="secondary" onClick={() => open(i)} disabled={editing !== null}>Edit</Button>
+                        <Button variant="secondary" onClick={() => { act.run({ kind: 'test', id: i.id }); setNote('A test copy is on its way to your email.'); }} disabled={!ready || act.pending}>Send me a test</Button>
+                        <Button onClick={() => setConfirming(i.id)} disabled={!ready || !s.subscribers}>Send to {s.subscribers} {s.subscribers === 1 ? 'member' : 'members'}</Button>
+                        <Button variant="ghost" onClick={() => act.run({ kind: 'delete', id: i.id })} disabled={act.pending}>Delete</Button>
+                      </div>
+                    )
+                  )}
+                  {i.status === 'sending' && (
+                    <div><Button variant="secondary" onClick={() => act.run({ kind: 'stop', id: i.id })} disabled={act.pending}>Stop sending the rest</Button></div>
+                  )}
+                </Card>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h3 className="font-display text-2xl">Phone and browser notifications</h3>
+        <p className="max-w-2xl text-sm text-muted">Sent through OneSignal to members who turned them on in Settings and allowed them in their browser. Each one says who did what (“Maya replied to your post”), never the words of a post or message, and follows the member’s own notification choices and blocks.</p>
+        {!push ? <Skeleton className="h-20" /> : (
+          <>
+            {!push.keysSaved ? <Notice>Save the OneSignal App ID and App API key in Admin, API keys, then switch Push notifications on in Admin, Modules.</Notice>
+              : !push.moduleOn ? <Notice>The OneSignal keys are saved. Switch Push notifications on in Admin, Modules to offer it to members.</Notice> : null}
+            <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {([['Members with it on', push.membersOptedIn], ['Sent in the last day', push.sentToday], ['Not delivered in the last day', push.failedToday], ['Waiting', push.waiting]] as const).map(([label, value]) => (
+                <li key={label}><Card className="p-4"><p className="text-xs uppercase tracking-wider text-muted">{label}</p><p className="mt-1 font-display text-2xl tabular-nums">{value}</p></Card></li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+    </div>
+  );
+}

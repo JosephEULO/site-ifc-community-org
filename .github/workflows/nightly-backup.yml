@@ -1,9 +1,16 @@
-# Nightly backup of the Indie Film Collective database to Joey's Hostinger storage, keeping 30
-# days (Joey, 2026-11-12). See community-app/scripts/backup/README.md.
+# Nightly backup of the Indie Film Collective databases. Joey, 2026-11-16: a copy of each database
+# (staging and dev) goes to the private Cloudflare R2 bucket ifc-db-backups, keeping 14 days.
+# The older Hostinger copy (2026-11-12, 30 days) still runs for staging if its secrets are set.
+# See community-app/scripts/backup/README.md.
 #
-# It does nothing until the secrets below exist in this repository's settings, and GitHub runs
-# scheduled jobs only from the main branch, so it starts once this file is on main.
-#   SUPABASE_DB_URL        session-pooler connection string, with the database password
+# Each database does nothing until its secrets exist, and GitHub runs scheduled jobs only from
+# the main branch, so the schedule starts once this file is on main (Run workflow works before).
+#   SUPABASE_DB_URL_STAGING, SUPABASE_DB_URL_DEV
+#                          session-pooler connection strings, with the database password
+#                          (SUPABASE_DB_URL is still read for staging if the new one isn't set)
+#   R2_BACKUP_ACCESS_KEY_ID, R2_BACKUP_SECRET_ACCESS_KEY
+#                          an R2 token with Object Read & Write on ifc-db-backups only
+#   CLOUDFLARE_ACCOUNT_ID  already saved for the uploads move
 #   HOSTINGER_HOST, HOSTINGER_PORT, HOSTINGER_USER, HOSTINGER_PATH
 #   HOSTINGER_SSH_KEY      private key whose public half is added in Hostinger's SSH access page
 #   HOSTINGER_KNOWN_HOSTS  the server's host key line (ssh-keyscan -p PORT HOST), so the copy
@@ -26,22 +33,33 @@ jobs:
   backup:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        database: [staging, dev]
     defaults:
       run:
         working-directory: community-app
     env:
-      SOURCE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-      HOSTINGER_HOST: ${{ secrets.HOSTINGER_HOST }}
+      SOURCE_DB_URL: ${{ matrix.database == 'staging' && (secrets.SUPABASE_DB_URL_STAGING || secrets.SUPABASE_DB_URL) || secrets.SUPABASE_DB_URL_DEV }}
+      # The Hostinger copy stays staging-only, as before.
+      HOSTINGER_HOST: ${{ matrix.database == 'staging' && secrets.HOSTINGER_HOST || '' }}
       HOSTINGER_PORT: ${{ secrets.HOSTINGER_PORT }}
       HOSTINGER_USER: ${{ secrets.HOSTINGER_USER }}
       HOSTINGER_PATH: ${{ secrets.HOSTINGER_PATH }}
+      R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+      R2_BUCKET: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID != '' && 'ifc-db-backups' || '' }}
+      R2_PREFIX: ${{ matrix.database }}
       RETENTION_DAYS: '30'
+      R2_RETENTION_DAYS: '14'
     steps:
       - name: Check it is set up
         id: ready
         run: |
-          if [ -z "$SOURCE_DB_URL" ] || [ -z "$HOSTINGER_HOST" ]; then
-            echo "::notice::Backup secrets aren't set yet, so there is nothing to back up."
+          if [ -z "$SOURCE_DB_URL" ] || { [ -z "$HOSTINGER_HOST" ] && [ -z "$R2_BUCKET" ]; }; then
+            echo "::notice::Backup secrets for ${{ matrix.database }} aren't set yet, so there is nothing to back up."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
@@ -57,12 +75,12 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -yq postgresql-client-17
           echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
       - name: SSH key and host
-        if: steps.ready.outputs.ready == 'true'
+        if: steps.ready.outputs.ready == 'true' && env.HOSTINGER_HOST != ''
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "${{ secrets.HOSTINGER_SSH_KEY }}" > ~/.ssh/hostinger && chmod 600 ~/.ssh/hostinger
           printf '%s\n' "${{ secrets.HOSTINGER_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
-      - name: Back up and copy to Hostinger
+      - name: Back up and copy to R2 (and Hostinger)
         if: steps.ready.outputs.ready == 'true'
         env:
           HOSTINGER_SSH_KEY: /home/runner/.ssh/hostinger

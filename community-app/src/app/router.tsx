@@ -65,6 +65,7 @@ const FilmPage = lazy(() => import('@/features/collab/FilmsPage').then((m) => ({
 const AcceptInvitePage = lazy(() => import('@/features/account/AcceptInvitePage').then((m) => ({ default: m.AcceptInvitePage })));
 const LivePage = lazy(() => import('@/features/live/LivePage').then((m) => ({ default: m.LivePage })));
 const MeetingPage = lazy(() => import('@/features/live/MeetingPage').then((m) => ({ default: m.MeetingPage })));
+const NewsletterUnsubscribePage = lazy(() => import('@/features/outreach/NewsletterUnsubscribePage').then((m) => ({ default: m.NewsletterUnsubscribePage })));
 const UnsubscribePage = lazy(() => import('@/features/live/UnsubscribePage').then((m) => ({ default: m.UnsubscribePage })));
 const FiscalPage = lazy(() => import('@/features/fiscal/FiscalPage').then((m) => ({ default: m.FiscalPage })));
 const FiscalApplyPage = lazy(() => import('@/features/fiscal/FiscalApplyPage').then((m) => ({ default: m.FiscalApplyPage })));
@@ -149,6 +150,7 @@ export const routes: RouteObject[] = [
       { path: 'live/:id', element: <ModuleGate id="live" label="Live"><LivePage /></ModuleGate> },
       { path: 'meetings/:id', element: <ModuleGate id="live" label="Live"><MeetingPage /></ModuleGate> },
       { path: 'unsubscribe', element: <UnsubscribePage /> },
+      { path: 'newsletter/unsubscribe', element: <NewsletterUnsubscribePage /> },
       // Fiscal Sponsorship gates itself: hidden while off, except to the Super Admin (Joey, 2026-11-16).
       { path: 'fiscal-sponsorship', element: <FiscalPage /> },
       { path: 'fiscal-sponsorship/apply', element: <FiscalApplyPage /> },

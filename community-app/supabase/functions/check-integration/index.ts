@@ -20,6 +20,8 @@ import { describeRealtimeCheck, newSession, readRealtimeConfig } from '../_share
 import { describeTurnstileCheck, readTurnstileSecret, siteverifyRequest } from '../_shared/turnstile.ts';
 import { KEY_NAMES, keyReader } from '../_shared/keys.ts';
 import { describeTmdbCheck, readTmdbKey, tmdbRequest } from '../_shared/tmdb.ts';
+import { BREVO_KEY_NAMES, checkBrevo } from '../_shared/brevo.ts';
+import { checkOneSignal, ONESIGNAL_KEY_NAMES } from '../_shared/onesignal.ts';
 
 Deno.serve(async (req: Request) => {
   const cors = corsHeaders(req.headers.get('Origin'), Deno.env.get('APP_ORIGIN'));
@@ -36,6 +38,14 @@ Deno.serve(async (req: Request) => {
   let body: { service?: string };
   try { body = await req.json(); } catch { return json({ error: 'That request can’t be read.' }, 400, cors); }
   const service = body.service;
+  // Brevo (newsletter) and OneSignal (push), Services builder 2026-11-16: checked by their own modules.
+  if (service === 'brevo' || service === 'onesignal') {
+    const server = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+    const keys = await keyReader(server, service === 'brevo' ? BREVO_KEY_NAMES : ONESIGNAL_KEY_NAMES, (name) => Deno.env.get(name));
+    const result = service === 'brevo' ? await checkBrevo(fetch, keys) : await checkOneSignal(fetch, keys);
+    const { data: status } = await server.rpc('record_integration_check', { service, ok: result.ok, message: result.message });
+    return json({ result, status }, 200, cors);
+  }
   if (!isCheckable(service)) return json({ error: 'Choose one of the services listed in Admin, API keys.' }, 400, cors);
 
   const server = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });

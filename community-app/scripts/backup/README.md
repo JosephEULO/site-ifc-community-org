@@ -3,6 +3,16 @@
 Decided by Joey on 2026-11-12: the database stays on Supabase, and every night a full copy goes
 to his Hostinger storage, where the last 30 days are kept.
 
+Added on 2026-11-16 (Joey): every night each database (staging and dev) is also copied to the
+private Cloudflare R2 bucket `ifc-db-backups`, under `staging/` and `dev/`, keeping 14 days.
+Supabase's free plan keeps no backups of its own. Secrets: `SUPABASE_DB_URL_STAGING`,
+`SUPABASE_DB_URL_DEV` (session pooler: project, Connect, Session pooler), `R2_BACKUP_ACCESS_KEY_ID`,
+`R2_BACKUP_SECRET_ACCESS_KEY` (an R2 token with Object Read & Write on that bucket only) and the
+existing `CLOUDFLARE_ACCOUNT_ID`. Each copy is downloaded again and its checksums checked.
+To restore from R2, download a folder with
+`aws s3 cp --recursive s3://ifc-db-backups/staging/ifc-<date>/ ./ifc-<date> --endpoint-url https://<account id>.r2.cloudflarestorage.com`
+and follow the steps below.
+
 ## What a backup is
 
 Each night `backup.sh` makes one folder, `ifc-YYYY-MM-DDTHHMMZ`, holding:
