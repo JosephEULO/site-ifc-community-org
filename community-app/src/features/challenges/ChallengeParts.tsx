@@ -13,7 +13,7 @@ export function useChallenges() {
   return {
     viewer, key: [account.id, version] as const, access: access.data, loading: access.isLoading,
     // Events change with a challenge, so their lists refresh too.
-    refresh: () => Promise.all([qc.invalidateQueries({ queryKey: ['challenges'] }), qc.invalidateQueries({ queryKey: ['events'] })]),
+    refresh: () => Promise.all([qc.invalidateQueries({ queryKey: ['challenges'] }), qc.invalidateQueries({ queryKey: ['events'] }), qc.invalidateQueries({ queryKey: ['event-directory'] })]),
   };
 }
 

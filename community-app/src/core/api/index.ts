@@ -7,6 +7,7 @@
 import { BACKEND } from './backend';
 import * as mock from './mockApi';
 import * as live from './supabaseApi';
+import * as liveEvents from '../eventsDir/supabaseEventsDir';
 
 export * from './mockApi';
 export { BACKEND } from './backend';
@@ -85,6 +86,15 @@ export const createSpaceInvite = pick('createSpaceInvite');
 export const revokeSpaceInvite = pick('revokeSpaceInvite');
 export const previewSpaceInvite = pick('previewSpaceInvite');
 export const acceptSpaceInvite = pick('acceptSpaceInvite');
+
+// Events in the database (Joey's Events redesign, 2026-11-16): until then they lived only in the browser.
+const pickEvents = <K extends keyof typeof liveEvents & keyof typeof mock>(name: K): (typeof mock)[K] =>
+  (BACKEND === 'supabase' ? liveEvents[name] : mock[name]) as (typeof mock)[K];
+export const getEvents = pickEvents('getEvents');
+export const getSpaceEvents = pickEvents('getSpaceEvents');
+export const createEvent = pickEvents('createEvent');
+export const updateEvent = pickEvents('updateEvent');
+export const setEventPicture = pickEvents('setEventPicture');
 
 // The Admin tab on Spaces, Events and Projects (Joey, 2026-11-12).
 export const setPageAbout = pick('setPageAbout');

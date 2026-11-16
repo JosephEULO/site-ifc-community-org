@@ -38,8 +38,8 @@ describe('challenges', () => {
     await db.as(null);
     const events = await db.rows<{ title: string; kind: string; location: string }>('select title, kind::text, location from public.events where id in ($1, $2) order by starts_at', [c.kickoff_event_id, c.screening_event_id]);
     expect(events).toEqual([
-      { title: 'One Location, One Light: kickoff', kind: 'meetup', location: 'The Lounge' },
-      { title: 'One Location, One Light: screening', kind: 'screening', location: 'Brooklyn, NY' },
+      { title: 'One Location, One Light: kickoff', kind: 'challenge', location: 'The Lounge' },
+      { title: 'One Location, One Light: screening', kind: 'challenge', location: 'Brooklyn, NY' },
     ]);
     expect(await db.rows('select id from public.challenges_list()')).toHaveLength(1);
     // No screening: its event goes. Unpublished: both go, and visitors no longer see the challenge.

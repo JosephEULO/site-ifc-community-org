@@ -1979,7 +1979,8 @@
    "startsAt": "2026-12-10T00:00:00Z",
    "location": "Manhattan, NY",
    "summary": "A work-in-progress screening and filmmaker feedback session.",
-   "picture": "event-rough-cuts"
+   "picture": "event-rough-cuts",
+   "online": false
   },
   {
    "slug": "meetup",
@@ -1988,7 +1989,8 @@
    "startsAt": "2026-12-09T23:30:00Z",
    "location": "Manhattan, NY",
    "summary": "Network, share projects, and connect with fellow filmmakers.",
-   "picture": "event-meetup"
+   "picture": "event-meetup",
+   "online": false
   },
   {
    "slug": "cinematography-workshop",
@@ -1997,7 +1999,8 @@
    "startsAt": "2026-12-13T15:00:00Z",
    "location": "Jersey City, NJ",
    "summary": "Lighting, camera movement, and cinematic storytelling.",
-   "picture": "event-workshop"
+   "picture": "event-workshop",
+   "online": false
   },
   {
    "slug": "indie-shorts",
@@ -2006,16 +2009,19 @@
    "startsAt": "2026-12-18T00:00:00Z",
    "location": "Brooklyn, NY",
    "summary": "A curated night of short films from Collective members.",
-   "picture": "event-shorts"
+   "picture": "event-shorts",
+   "online": false
   },
   {
    "slug": "short-film-challenge",
    "title": "30-Day Short Film Challenge",
-   "kind": "Meetup",
+   "kind": "Challenge",
    "startsAt": "2027-01-01T14:00:00Z",
    "location": "Collective-Wide (Online)",
    "summary": "Write, shoot, and finish a short film in 30 days. Open to all members.",
-   "picture": "event-challenge"
+   "picture": "event-challenge",
+   "endsAt": "2027-01-31T23:00:00Z",
+   "online": true
   },
   {
    "slug": "editing-lab",
@@ -2024,16 +2030,19 @@
    "startsAt": "2027-01-10T16:00:00Z",
    "location": "Online (Zoom)",
    "summary": "A hands-on Lab session focused on professional post workflows.",
-   "picture": "event-editing"
+   "picture": "event-editing",
+   "online": true,
+   "lab": true
   },
   {
    "slug": "producers-roundtable",
    "title": "Producers Roundtable",
-   "kind": "Meetup",
+   "kind": "Panel",
    "startsAt": "2027-01-16T00:00:00Z",
    "location": "Online (Live)",
    "summary": "Development, funding, and distribution for independent filmmakers.",
-   "picture": "event-roundtable"
+   "picture": "event-roundtable",
+   "online": true
   }
  ],
  "castingCalls": [
@@ -2080,5 +2089,8 @@
   "daemons",
   "its-okay",
   "help-next-door"
+ ],
+ "featuredEvents": [
+  "rough-cuts"
  ]
 }

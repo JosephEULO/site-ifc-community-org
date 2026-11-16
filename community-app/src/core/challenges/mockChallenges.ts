@@ -110,7 +110,7 @@ function syncEvents(c: StoredChallenge, by: string | null): StoredChallenge {
   const script = isScript(c);
   const t = c.title.trim().slice(0, 70);
   const kickoffId = c.kickoffEventId ?? newId('ev-challenge');
-  eventStore.upsert({ ...(eventStore.anyById(kickoffId) ?? {}), id: kickoffId, title: `${t}: kickoff`, kind: 'Meetup', startsAt: c.kickoffAt, location: c.kickoffLocation,
+  eventStore.upsert({ ...(eventStore.anyById(kickoffId) ?? {}), id: kickoffId, title: `${t}: kickoff`, kind: 'Challenge', startsAt: c.kickoffAt, location: c.kickoffLocation,
     summary: `Kickoff for the ${t} ${script ? 'script' : 'film'} challenge. The brief and the rules are on the Challenges page.`.slice(0, 200), ...(by ? { createdBy: by } : {}) });
   let screeningId = c.screeningEventId;
   if (!c.screeningAt) {
@@ -118,7 +118,7 @@ function syncEvents(c: StoredChallenge, by: string | null): StoredChallenge {
     screeningId = null;
   } else {
     screeningId ??= newId('ev-challenge');
-    eventStore.upsert({ ...(eventStore.anyById(screeningId) ?? {}), id: screeningId, title: `${t}${script ? ': winner announced' : ': screening'}`, kind: 'Screening', startsAt: c.screeningAt,
+    eventStore.upsert({ ...(eventStore.anyById(screeningId) ?? {}), id: screeningId, title: `${t}${script ? ': winner announced' : ': screening'}`, kind: 'Challenge', startsAt: c.screeningAt,
       location: c.screeningLocation, summary: (script ? `The winning script of ${t} is announced.` : `The entries and winners of ${t} on the big screen.`).slice(0, 200), ...(by ? { createdBy: by } : {}) });
   }
   return { ...c, kickoffEventId: kickoffId, screeningEventId: screeningId };

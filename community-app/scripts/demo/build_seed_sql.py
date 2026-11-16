@@ -32,7 +32,7 @@ def pic(name: str) -> str:
         return 'null'
     return q(json.dumps({'url': f'/demo/{name}.webp'})) + '::jsonb'
 
-KIND = {'Rough Cuts': 'rough_cuts', 'Meetup': 'meetup', 'Workshop': 'workshop', 'Screening': 'screening'}
+KIND = {'Rough Cuts': 'rough_cuts', 'Meetup': 'meetup', 'Workshop': 'workshop', 'Screening': 'screening', 'Panel': 'panel', 'Challenge': 'challenge'}
 ROLE_WORDS = {
     'director': 'director', 'producer': 'producer', 'cinematographer': 'cinematographer', 'camera-operator': 'camera operator',
     'gaffer': 'gaffer', 'editor': 'editor', 'colorist': 'colorist', 'development': 'development producer',

@@ -343,9 +343,17 @@ export interface ModerationItem {
 export interface CommunityEvent {
   id: string;
   title: string;
-  kind: 'Workshop' | 'Screening' | 'Meetup' | 'Rough Cuts';
+  kind: EventKind;
   startsAt: string;
+  /** For events that run over several days (Joey, 2026-11-16). Unset: a one-day event. */
+  endsAt?: string;
   location: string;
+  /** Held online (the location filter's Online choice). */
+  online?: boolean;
+  /** Unset means published. A member's submitted event waits for the team (Joey, 2026-11-16). */
+  approval?: 'approved' | 'pending' | 'declined';
+  /** The team's note when it declines a submitted event (only its host and the team see it). */
+  approvalNote?: string;
   spaceId?: string;
   summary: string;
   /** Longer rich text description (see core/richtext). */
@@ -366,6 +374,8 @@ export interface CommunityEvent {
 }
 
 export type EventStatus = 'scheduled' | 'postponed' | 'cancelled';
+/** Panels & Talks and Challenges joined with the Events redesign (Joey, 2026-11-16). */
+export type EventKind = 'Workshop' | 'Screening' | 'Meetup' | 'Rough Cuts' | 'Panel' | 'Challenge';
 export type ProjectStatus = 'open' | 'closed';
 
 export interface ProjectPreview {

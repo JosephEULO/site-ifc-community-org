@@ -29,6 +29,7 @@ import lounge_header from '@/assets/studio/lounge-header.webp';
 import members_header from '@/assets/studio/members-header.webp';
 import spaces_header from '@/assets/studio/spaces-header.webp';
 import projects_header from '@/assets/studio/projects-header.webp';
+import events_header_v2 from '@/assets/studio/events-header-v2.webp';
 import profile_cover from '@/assets/studio/profile-cover.webp';
 import project_a from '@/assets/studio/project-a.webp';
 import project_b from '@/assets/studio/project-b.webp';
@@ -84,6 +85,7 @@ export const STUDIO_PHOTOS = {
   'members-header': { src: members_header, alt: 'A camera operator in silhouette on a warm-lit set', focusX: 100 },
   'spaces-header': { src: spaces_header, alt: 'A director’s chair marked The Collective on a warm-lit set', focusX: 100 },
   'projects-header': { src: projects_header, alt: 'A camera monitor framing a lone figure on a warm-lit set', focusX: 100 },
+  'events-header-v2': { src: events_header_v2, alt: 'An audience watching a film on a big screen', focusX: 70 },
   'lounge-header': { src: lounge_header, alt: 'A camera monitor and a director’s chair on a warm-lit set', focusX: 100 },
   'profile-cover': { src: profile_cover, alt: 'A film crew at work in a field at sunset' },
   'project-a': { src: project_a, alt: 'A figure under an elevated train at night' },

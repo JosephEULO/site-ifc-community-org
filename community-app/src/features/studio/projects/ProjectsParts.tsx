@@ -177,7 +177,7 @@ export function CreateProjectButton({ allowed, onCreate }: { allowed: boolean | 
       <StudioCard className="flex flex-col gap-2 p-4 text-sm">
         <p className="font-semibold">Create a Project</p>
         <p className="text-text/85">Creating projects comes with the Filmmaker membership and up. You can still follow projects, save them and ask to join.</p>
-        <Link to="/membership" className={smallOutline}>See memberships</Link>
+        <Link to="/settings#membership" className={smallOutline}>See memberships</Link>
       </StudioCard>
     );
   }

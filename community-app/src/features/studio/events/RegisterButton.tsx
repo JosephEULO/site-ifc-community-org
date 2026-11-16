@@ -29,6 +29,7 @@ export function RegisterButton({ event, variant = 'outline', label = 'Register',
       setError(null);
       setAnnounce(r.value === 'waitlist' ? 'It’s full, so you’re on the waitlist.' : r.value === 'going' ? `You’re registered for ${event.title}.` : 'Registration cancelled.');
       void qc.invalidateQueries({ queryKey: ['attendance', event.id] });
+      void qc.invalidateQueries({ queryKey: ['event-directory'] });
     },
   });
   const cls = clsx(variant === 'gold' ? goldButton : smallOutline, className);

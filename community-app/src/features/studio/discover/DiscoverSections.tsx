@@ -182,7 +182,7 @@ function RsvpControl({ event }: { event: CommunityEvent }) {
     onSuccess: (r) => {
       if (!r.ok) return setError(r.errors[0] ?? 'That didn’t work.');
       setError(null);
-      void qc.invalidateQueries({ queryKey: ['attendance', event.id] });
+      void qc.invalidateQueries({ queryKey: ['attendance', event.id] }); void qc.invalidateQueries({ queryKey: ['event-directory'] });
     },
   });
   if (!viewer.member) return <Link to="/join" className={smallGold}>Join to RSVP<span className="sr-only">: {event.title}</span></Link>;

@@ -23,7 +23,8 @@ import { basicsSchema, validateProfileWrite, videoValues, type ProfileWrite, typ
 import { layoutProblems, normalizeLayout, sameLayout, type ProfileLayout } from '@/core/profile/layout';
 import { cleanLinks, imdbNameId, type FoundCredit } from '../profile/links';
 import { handleFormatError, handleFromName, nextFreeHandle, nextHandleChange } from '../profile/handles';
-import { assignTier, isTierId, tierFor, TIERS, type Tier } from '../membership/tiers';
+import { assignTier, isTierId, tierFor, tierRank, TIERS, type Tier } from '../membership/tiers';
+import { effectiveTier } from '../billing/mockBilling';
 import { meetsSpaceTier, spaceTierStore } from '../billing/spaceTiers';
 const TIERS_BY_ID = Object.fromEntries(TIERS.map((t) => [t.id, t.name])) as Record<Tier['id'], string>;
 import { accessFor, describeRule, isTieredModule, validRule, type AccessRule, type ModuleAccess, type TieredModuleId } from '../membership/moduleAccess';
@@ -461,7 +462,7 @@ export function roleLabel(roleId: string): string {
 export function getEvents(): Promise<CommunityEvent[]> {
   if (!adminStore.isModuleOn('events')) return delay([]);
   return delay([...eventStore.all()]
-    .filter((e) => !e.spaceId || adminStore.isSpaceModuleOn(e.spaceId, 'events'))
+    .filter((e) => (e.approval ?? 'approved') === 'approved' && (!e.spaceId || adminStore.isSpaceModuleOn(e.spaceId, 'events')))
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt)));
 }
 
@@ -863,7 +864,7 @@ export function getSpaceMembers(claimed: Viewer, spaceId: string): Promise<Membe
 
 export function getSpaceEvents(spaceId: string): Promise<CommunityEvent[]> {
   if (!adminStore.isModuleOn('events') || !adminStore.isSpaceModuleOn(spaceId, 'events')) return delay([]);
-  return delay(eventStore.all().filter((e) => e.spaceId === spaceId));
+  return delay(eventStore.all().filter((e) => e.spaceId === spaceId && (e.approval ?? 'approved') === 'approved'));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1697,7 +1698,7 @@ export function setEventPicture(claimed: Viewer, eventId: string, slot: ImageSlo
 /** The generated frame an event shows until it has a picture. */
 export function eventFallback(event: Pick<CommunityEvent, 'kind' | 'title'>): MockStill {
   const tones: Record<CommunityEvent['kind'], [string, string]> = {
-    Workshop: ['#6b4f1d', '#0b0b0d'], Screening: ['#3b2a4f', '#0b0b0d'], Meetup: ['#1f4a44', '#0b0b0d'], 'Rough Cuts': ['#5a2a1e', '#0b0b0d'],
+    Workshop: ['#6b4f1d', '#0b0b0d'], Screening: ['#3b2a4f', '#0b0b0d'], Meetup: ['#1f4a44', '#0b0b0d'], 'Rough Cuts': ['#5a2a1e', '#0b0b0d'], Panel: ['#5a3a1f', '#0b0b0d'], Challenge: ['#5a1f2a', '#0b0b0d'],
   };
   const [from, to] = tones[event.kind];
   return { from, to, alt: event.title };
@@ -1777,14 +1778,18 @@ function visibilityWord(v: SpaceVisibility): string {
   return v === 'public' ? 'Open to everyone' : v === 'members' ? 'Members only' : v === 'private' ? 'Private' : 'Application only';
 }
 
-export const EVENT_KINDS: CommunityEvent['kind'][] = ['Workshop', 'Screening', 'Meetup', 'Rough Cuts'];
+export const EVENT_KINDS: CommunityEvent['kind'][] = ['Meetup', 'Workshop', 'Screening', 'Rough Cuts', 'Panel', 'Challenge'];
 
 export interface NewEventInput {
   title: string;
   kind: CommunityEvent['kind'];
   /** ISO date-time. */
   startsAt: string;
+  /** ISO date-time, for events over several days; empty or unset for one day. */
+  endsAt?: string;
   location: string;
+  /** Held online (the location filter's Online choice). */
+  online?: boolean;
   spaceId?: string;
   summary: string;
   description?: string;
@@ -1809,30 +1814,49 @@ function checkEvent(input: NewEventInput) {
   if (!EVENT_KINDS.includes(input.kind)) errors.push('Choose what kind of event it is.');
   const when = new Date(input.startsAt);
   if (!input.startsAt || Number.isNaN(when.getTime())) errors.push('Choose a date and start time.');
+  const ends = input.endsAt ? new Date(input.endsAt) : null;
+  if (ends && (Number.isNaN(ends.getTime()) || ends < when)) errors.push('The end date has to be after the start.');
   if (location.length < 2 || location.length > 100) errors.push('Add where it happens (or “Online”).');
   if (summary.length < 10 || summary.length > 200) errors.push('Summaries need 10 to 200 characters.');
   if (richTextLength(description) > 2000 || description.length > 6000) errors.push('Keep the description under 2,000 characters.');
   if (input.spaceId && !spaceStore.byId(input.spaceId)) errors.push('Choose a Space from the list.');
   if (input.status && !EVENT_STATUSES.some((s) => s.id === input.status)) errors.push('Choose a status from the list.');
-  return { errors, title, location, summary, description, when };
+  return { errors, title, location, summary, description, when, ends };
 }
 
-/** Moderators and the super-admin create events (Joey, 2026-11-12). */
+/**
+ * Who may host (Joey, 2026-11-16): moderators, the super-admin and a Space's moderators (in their Space) publish straight
+ * away; members on the Filmmaker tier and up submit an event for the team to approve. The database holds the same line
+ * (20261117110000_events_directory.sql).
+ */
+export function eventHostMode(viewer: Viewer, spaceId?: string): 'direct' | 'submit' | 'none' {
+  if (!viewer.member) return 'none';
+  if (canManageCommunityContent(viewer)) return 'direct';
+  if (spaceId && spaceStore.byId(spaceId)?.moderatorIds?.includes(viewer.member.id)) return 'direct';
+  if (!spaceId && spaceStore.all().some((s) => s.moderatorIds?.includes(viewer.member!.id))) return 'direct';
+  return tierRank(effectiveTier(viewer.member.id)) >= tierRank('filmmaker') ? 'submit' : 'none';
+}
+
+/** Moderators, the super-admin and Space moderators publish events; Filmmaker members submit them (Joey, 2026-11-16). */
 export function createEvent(claimed: Viewer, input: NewEventInput): Promise<WriteResult<CommunityEvent>> {
   const viewer = trusted(claimed);
-  if (!canManageCommunityContent(viewer)) return delay({ ok: false, errors: [CONTENT_ONLY] });
-  const { errors, title, location, summary, description, when } = checkEvent(input);
+  const mode = eventHostMode(viewer, input.spaceId);
+  if (mode === 'none') return delay({ ok: false, errors: [viewer.member ? 'Hosting events comes with the Filmmaker membership and up.' : CONTENT_ONLY] });
+  const { errors, title, location, summary, description, when, ends } = checkEvent(input);
   if (errors.length) return delay({ ok: false, errors });
   const event: CommunityEvent = {
     id: `e-new-${Date.now().toString(36)}`,
     title, kind: input.kind, startsAt: when.toISOString(), location, summary,
+    ...(ends ? { endsAt: ends.toISOString() } : {}),
+    ...(input.online ? { online: true } : {}),
     ...(input.spaceId ? { spaceId: input.spaceId } : {}),
     ...(description ? { description } : {}),
     createdBy: viewer.member!.id,
     ...(input.status && input.status !== 'scheduled' ? { status: input.status } : {}),
+    ...(mode === 'submit' ? { approval: 'pending' as const } : {}),
   };
   eventStore.upsert(event);
-  adminStore.log({ actorId: viewer.member!.id, area: 'event', summary: `Created the event ${title}`, detail: event.spaceId ? `In ${spaceStore.byId(event.spaceId)?.name}` : 'Collective-wide' });
+  adminStore.log({ actorId: viewer.member!.id, area: 'event', summary: `${mode === 'submit' ? 'Submitted' : 'Created'} the event ${title}`, detail: event.spaceId ? `In ${spaceStore.byId(event.spaceId)?.name}` : 'Collective-wide' });
   return delay({ ok: true, value: event });
 }
 
@@ -1848,11 +1872,16 @@ export function updateEvent(claimed: Viewer, eventId: string, input: NewEventInp
   if (!event) return delay({ ok: false, errors: ['Event not found.'] });
   const space = event.spaceId ? spaceStore.byId(event.spaceId) : undefined;
   if (!viewer.member || !canManageEvent(viewer, event, space)) return delay({ ok: false, errors: [CONTENT_ONLY] });
-  const { errors, title, location, summary, description, when } = checkEvent(input);
+  const { errors, title, location, summary, description, when, ends } = checkEvent(input);
   if (errors.length) return delay({ ok: false, errors });
-  const { spaceId: _s, description: _d, status: _st, ...rest } = event;
+  const { spaceId: _s, description: _d, status: _st, endsAt: _e, online: _o, approval: _a, ...rest } = event;
+  // A declined event the host edits goes back to the team (Joey, 2026-11-16).
+  const approval = event.approval === 'declined' && !canManageCommunityContent(viewer) ? 'pending' : event.approval;
   const next: CommunityEvent = {
     ...rest, title, kind: input.kind, startsAt: when.toISOString(), location, summary,
+    ...(ends ? { endsAt: ends.toISOString() } : {}),
+    ...(input.online ? { online: true } : {}),
+    ...(approval && approval !== 'approved' ? { approval } : {}),
     ...(input.spaceId ? { spaceId: input.spaceId } : {}),
     ...(description ? { description } : {}),
     ...(input.status && input.status !== 'scheduled' ? { status: input.status } : {}),
@@ -1861,6 +1890,7 @@ export function updateEvent(claimed: Viewer, eventId: string, input: NewEventInp
     ['title', event.title, next.title], ['kind', event.kind, next.kind], ['date and time', event.startsAt, next.startsAt],
     ['place', event.location, next.location], ['Space', event.spaceId, next.spaceId], ['summary', event.summary, next.summary],
     ['details', event.description, next.description], ['status', event.status ?? 'scheduled', next.status ?? 'scheduled'],
+    ['end date', event.endsAt, next.endsAt], ['online', event.online, next.online], ['review', event.approval, next.approval],
   ]);
   if (!changed) return delay({ ok: true, value: event });
   eventStore.upsert(next);

@@ -10,6 +10,9 @@ import type { CastingCall } from '../collab/types';
 import type { CommunityEvent, Member, MockStill, ProjectPreview, RoleSelection, Space } from '../types';
 import seed from './seed.json';
 
+/** The Lab's Space in the preview (the same id as LAB_SPACE_ID in ../api/seed, kept here to avoid an import loop). */
+const LAB_SPACE_ID = 'space-lab';
+
 const pics = import.meta.glob('../../assets/demo/*.webp', { eager: true, import: 'default' }) as Record<string, string>;
 const pic = (name: string): string | undefined => pics[`../../assets/demo/${name}.webp`];
 const still = (name: string, alt: string): MockStill => ({ from: '#2a2118', to: '#0b0b0d', alt, src: pic(name) });
@@ -23,7 +26,7 @@ export function demoPortfolio(p: { slug: string; portfolio?: Record<string, Reco
 }
 interface ProjectSeed { slug: string; title: string; stage: string; summary: string; seeking: string[]; owner: string; stageKey: string; genre: string; format: string; location: string; needs: string[] }
 interface SpaceSeed { slug: string; name: string; tagline: string; members: number; topics: string[] }
-interface EventSeed { slug: string; title: string; kind: CommunityEvent['kind']; startsAt: string; location: string; summary: string; picture: string }
+interface EventSeed { slug: string; title: string; kind: CommunityEvent['kind']; startsAt: string; endsAt?: string; location: string; online?: boolean; lab?: boolean; summary: string; picture: string }
 interface CallSeed { slug: string; project: string | null; title: string; roleName: string; description: string; paid: boolean; pay: string; shootDates: string; location: string; owner: string; createdAt: string }
 
 /** The preview already has these people as its sample members (with the same headshots), so it shows them once. */
@@ -52,8 +55,11 @@ export const DEMO_SPACES: Space[] = (seed.spaces as SpaceSeed[]).map((s) => ({
 
 export const DEMO_EVENTS: CommunityEvent[] = (seed.events as EventSeed[]).map((e) => ({
   id: `demo-${e.slug}`, title: e.title, kind: e.kind, startsAt: e.startsAt, location: e.location, summary: e.summary,
+  ...(e.endsAt ? { endsAt: e.endsAt } : {}), ...(e.online ? { online: true } : {}), ...(e.lab ? { spaceId: LAB_SPACE_ID } : {}),
   banner: still(e.picture, e.title), image: still(e.picture, e.title), status: 'scheduled', isDemo: true,
 }));
+/** The Events page's Featured pick for the demo (Joey's mockup 09). */
+export const DEMO_FEATURED_EVENTS: string[] = ((seed as { featuredEvents?: string[] }).featuredEvents ?? []).map((slug) => `demo-${slug}`);
 
 const card = (slug: string) => { const m = DEMO_MEMBERS.find((x) => x.id === `demo-${slug}`)!; return { id: m.id, handle: m.handle, displayName: m.displayName, avatar: m.avatar }; };
 export const DEMO_CASTING_CALLS: CastingCall[] = (seed.castingCalls as CallSeed[]).map((c) => ({

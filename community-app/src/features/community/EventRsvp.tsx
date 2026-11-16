@@ -30,7 +30,7 @@ export function EventRsvp({ event }: { event: CommunityEvent }) {
       if (!r.ok) return setError(r.errors[0] ?? 'That didn’t work.');
       setError(null);
       setAnnounce(r.value === 'waitlist' ? 'It’s full, so you’re on the waitlist. We’ll tell you if a place opens.' : r.value === 'going' ? 'You’re going.' : r.value === 'interested' ? 'Marked as interested.' : 'RSVP cancelled.');
-      void qc.invalidateQueries({ queryKey: ['attendance', event.id] });
+      void qc.invalidateQueries({ queryKey: ['attendance', event.id] }); void qc.invalidateQueries({ queryKey: ['event-directory'] });
     },
   });
   if (!a) return null;
