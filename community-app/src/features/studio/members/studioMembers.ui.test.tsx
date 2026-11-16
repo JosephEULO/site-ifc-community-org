@@ -23,7 +23,7 @@ describe('Studio Members (Joey’s mockup, 2026-11-16)', () => {
     useSession.setState({ accountId: 'member' });
   });
 
-  it('shows the photo header, the group tabs and real member cards with View profile', async () => {
+  it('shows the photo header, the group tabs and real member cards with Connect', async () => {
     renderAt('/members');
     expect(await screen.findByRole('heading', { level: 1, name: 'Members' }, W)).toBeInTheDocument();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
@@ -31,8 +31,9 @@ describe('Studio Members (Joey’s mockup, 2026-11-16)', () => {
     expect(within(tabs).getByRole('button', { name: 'All Members' })).toHaveAttribute('aria-pressed', 'true');
     for (const t of ['Actors', 'Above-the-Line', 'Below-the-Line', 'By Location']) expect(within(tabs).getByRole('button', { name: t })).toBeInTheDocument();
     const region = await list();
-    expect((await within(region).findAllByRole('link', { name: /View profile/ }, W)).length).toBeGreaterThan(3);
-    expect(within(region).queryByRole('button', { name: /^Connect/ })).not.toBeInTheDocument();
+    expect((await within(region).findAllByRole('button', { name: /^Connect with / }, W)).length).toBeGreaterThan(3);
+    // Only your own card keeps View profile.
+    expect(within(region).queryAllByRole('link', { name: /View profile/ }).length).toBeLessThanOrEqual(1);
     expect(screen.getByRole('status')).toHaveTextContent(/Showing \d+ of \d+ members/);
   });
 
@@ -103,7 +104,7 @@ describe('Studio Members (Joey’s mockup, 2026-11-16)', () => {
   it('shows members no staff controls', async () => {
     renderAt('/members');
     const region = await list();
-    await within(region).findAllByRole('link', { name: /View profile/ }, W);
+    await within(region).findAllByRole('button', { name: /^Connect with / }, W);
     expect(within(region).queryByText('Staff')).not.toBeInTheDocument();
   });
 

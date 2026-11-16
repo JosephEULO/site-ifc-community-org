@@ -1,3 +1,4 @@
+import { keepAcrossVersions } from '@/core/query/keepAcrossVersions';
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useDeferredValue, useId, useMemo, useState } from 'react';
@@ -52,10 +53,10 @@ export function StudioSpaces() {
   const ids = { type: useId(), topic: useId(), sort: useId() };
   const signedIn = Boolean(viewer.member);
 
-  const { data: spaces, isLoading } = useQuery({ queryKey: ['spaces', account.id, version], queryFn: () => getSpaces(viewer) });
-  const { data: dir = [] } = useQuery({ queryKey: ['space-directory', account.id, version], queryFn: () => getSpaceDirectory(viewer) });
-  const { data: invites = [] } = useQuery({ queryKey: ['my-space-invites', account.id, version], queryFn: () => getMySpaceInvites(viewer), enabled: signedIn });
-  const { data: requests = [] } = useQuery({ queryKey: ['space-requests-mine', account.id, version], queryFn: () => getMySpaceRequests(viewer), enabled: signedIn });
+  const { data: spaces, isLoading } = useQuery({ queryKey: ['spaces', account.id, version], placeholderData: keepAcrossVersions(['spaces', account.id, version]), queryFn: () => getSpaces(viewer) });
+  const { data: dir = [] } = useQuery({ queryKey: ['space-directory', account.id, version], placeholderData: keepAcrossVersions(['space-directory', account.id, version]), queryFn: () => getSpaceDirectory(viewer) });
+  const { data: invites = [] } = useQuery({ queryKey: ['my-space-invites', account.id, version], placeholderData: keepAcrossVersions(['my-space-invites', account.id, version]), queryFn: () => getMySpaceInvites(viewer), enabled: signedIn });
+  const { data: requests = [] } = useQuery({ queryKey: ['space-requests-mine', account.id, version], placeholderData: keepAcrossVersions(['space-requests-mine', account.id, version]), queryFn: () => getMySpaceRequests(viewer), enabled: signedIn });
 
   const all: DirSpace[] = useMemo(() => {
     const byId = new Map(dir.map((d) => [d.id, d]));

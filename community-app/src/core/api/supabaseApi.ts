@@ -38,7 +38,7 @@ import { RESEND_NOT_CONNECTED } from '../email/labEmails';
 
 // Row shapes, as the database returns them ---------------------------------------------------------
 
-interface PictureJson { path?: string; url?: string; focusX?: number; focusY?: number; zoom?: number }
+export interface PictureJson { path?: string; url?: string; focusX?: number; focusY?: number; zoom?: number }
 export interface ProfileRow {
   id: string; handle: string; display_name: string; pronouns: string | null; location: string; bio: string;
   avatar: PictureJson | null; banner: PictureJson | null; platform_role: PlatformRole; open_to_collaborate: boolean;
@@ -96,7 +96,7 @@ export function pictureSrc(pic: PictureJson | null | undefined): string | undefi
   return pic?.path ? pictureUrl(mediaConfig(), pic.path) || undefined : undefined;
 }
 
-function still(pic: PictureJson | null, alt: string, from = '#2a2118', to = '#0b0b0d'): MockStill {
+export function still(pic: PictureJson | null, alt: string, from = '#2a2118', to = '#0b0b0d'): MockStill {
   return { from, to, alt, src: pictureSrc(pic), focusX: pic?.focusX, focusY: pic?.focusY, zoom: pic?.zoom };
 }
 
@@ -690,7 +690,9 @@ export const joinSpace: typeof Mock.joinSpace = async (_claimed, spaceId) => {
   const { data: auth } = await supabase().auth.getUser();
   if (!auth.user) return fail('Join the Collective first. It is free.');
   const { error } = await supabase().from('space_members').insert({ space_id: spaceId, profile_id: auth.user.id });
-  if (error) return fail(/row-level security/i.test(error.message) ? 'This Space is invite only.' : friendly(error));
+  // Joining twice is fine (staging, 2026-11-16): a second click, or a button that hadn't caught up yet, used to fail on
+  // space_members_pkey. Already a member (23505) counts as joined.
+  if (error && error.code !== '23505') return fail(/row-level security/i.test(error.message) ? 'This Space is invite only.' : friendly(error));
   const { data } = await supabase().from('spaces').select(SPACE_SELECT).eq('id', spaceId).single<SpaceRow>();
   return data ? { ok: true, value: toSpace(data) } : fail('Space not found.');
 };

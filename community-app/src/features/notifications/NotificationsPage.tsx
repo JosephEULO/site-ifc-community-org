@@ -35,6 +35,8 @@ export function notificationText(n: AppNotification): string {
     case 'space_invite': return `${who} invited you to join ${n.detail ?? 'a Space'}`;
     case 'space_request': return `${who} asked for a new Space${n.detail ? `: ${n.detail}` : ''}`;
     case 'space_request_answer': return n.detail === 'approved' ? 'Your Space request was approved. Your new Space is ready.' : 'Your Space request wasn’t approved this time';
+    case 'connection_request': return `${who} wants to connect with you`;
+    case 'connection_accepted': return `${who} accepted your connection request`;
     case 'live_now': return `${who} is live${n.space ? ` in ${n.space.name}` : ''}`;
     default: return 'Something new for you';
   }

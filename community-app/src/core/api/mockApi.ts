@@ -2707,16 +2707,23 @@ function toNotification(viewer: Viewer, n: StoredNotification): AppNotification 
 }
 
 /** Your notifications, newest first. Only you can read them. */
+// Connection notices follow the Connections switch, and demo people's notices follow Demo Content (Builder 2,
+// 2026-11-16), as the database's policy does.
+function noticeShows(n: { kind: string; actorId?: string }): boolean {
+  if (n.kind !== 'connection_request' && n.kind !== 'connection_accepted') return true;
+  return adminStore.isModuleOn('connections') && (!n.actorId || !n.actorId.startsWith('demo-') || adminStore.isModuleOn('demo_content'));
+}
+
 export function getNotifications(claimed: Viewer): Promise<AppNotification[]> {
   const viewer = trusted(claimed);
   if (!viewer.member) return delay([]);
-  return delay(communityStore.notifications(viewer.member.id).slice(0, 100).map((n) => toNotification(viewer, n)));
+  return delay(communityStore.notifications(viewer.member.id).filter(noticeShows).slice(0, 100).map((n) => toNotification(viewer, n)));
 }
 
 export function getUnreadNotificationCount(claimed: Viewer): Promise<number> {
   const viewer = trusted(claimed);
   if (!viewer.member) return delay(0);
-  return delay(communityStore.notifications(viewer.member.id).filter((n) => !n.readAt).length);
+  return delay(communityStore.notifications(viewer.member.id).filter((n) => !n.readAt && noticeShows(n)).length);
 }
 
 /** Mark some of your notifications (or all of them) as read. */

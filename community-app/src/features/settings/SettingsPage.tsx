@@ -1,3 +1,4 @@
+import { connectionsOn } from '@/core/connections';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useRef, useState } from 'react';
 import clsx from 'clsx';
@@ -182,7 +183,8 @@ function PrivacySection({ settings, save }: { settings: MemberSettings; save: (p
       <Row label="Who can message me">
         <label htmlFor={ids.message} className="sr-only">Who can message me</label>
         <select id={ids.message} value={p.whoCanMessage} onChange={(e) => setP('whoCanMessage', e.target.value as Audience)} className={selectClass}>
-          {AUDIENCES.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
+          {/* Connected members count like people in your Spaces (Joey, 2026-11-16). */}
+          {AUDIENCES.map((a) => <option key={a.id} value={a.id}>{a.id === 'shared' && connectionsOn() ? 'People in my Spaces and my connections' : a.label}</option>)}
         </select>
       </Row>
       <Row label="Blocked members" hint="Blocked members can’t message you, and you can’t message them."><BlockedMembers /></Row>

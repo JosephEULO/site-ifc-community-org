@@ -1,3 +1,4 @@
+import { keepAcrossVersions } from '@/core/query/keepAcrossVersions';
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useState } from 'react';
@@ -42,7 +43,7 @@ export function SpacesPage() {
   const { viewer, account } = useViewer();
   const version = useSession((s) => s.storeVersion);
   const [filter, setFilter] = useState<Filter>('all');
-  const { data, isLoading } = useQuery({ queryKey: ['spaces', account.id, version], queryFn: () => getSpaces(viewer) });
+  const { data, isLoading } = useQuery({ queryKey: ['spaces', account.id, version], placeholderData: keepAcrossVersions(['spaces', account.id, version]), queryFn: () => getSpaces(viewer) });
 
   const shown = (data ?? []).filter((s) => {
     if (filter === 'all') return true;

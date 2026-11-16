@@ -3,6 +3,7 @@
  * own banner or slides, otherwise the Studio cover photo the Super Admin can replace), the member's photo in a
  * gold frame, their name, primary role, roles line, city and joining year, and Message, Edit profile and "More".
  */
+import { ConnectButton } from '@/features/connections/ConnectButton';
 import clsx from 'clsx';
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import { Link } from 'react-router';
@@ -112,6 +113,7 @@ export function ProfileHeader({ member, isOwner, canEditProfile, canAdmin, super
             <div className="flex flex-wrap items-center gap-3">
               {isOwner && <Link to="/me/edit" className={outlineButton}>Edit profile</Link>}
               {/* The usual Message button, dressed in the mockup's gold. */}
+              {!isOwner && <ConnectButton member={member} className={clsx(outlineButton, 'px-5 py-2.5')} fallback={null} showConnected />}
               {!isOwner && (
                 <span className="[&>button]:rounded-lg [&>button]:border-0 [&>button]:bg-tungsten [&>button]:px-6 [&>button]:py-2.5 [&>button]:text-sm [&>button]:font-semibold [&>button]:text-ink [&>button:hover]:text-ink">
                   <MessageButton member={member} />

@@ -1,3 +1,4 @@
+import { ConnectButton } from '@/features/connections/ConnectButton';
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useState } from 'react';
@@ -73,6 +74,7 @@ export function ProfilePage() {
             {member.openToCollaborate && <Pill tone="tungsten">Open to collaborate</Pill>}
             {isOwner && <ButtonLink to="/me/edit" variant="secondary">Edit profile</ButtonLink>}
             {!isOwner && canEditMemberProfile(viewer, member) && <ButtonLink to={`/members/${member.handle}/edit`} variant="secondary">Edit profile</ButtonLink>}
+            {!isOwner && <ConnectButton member={member} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-4 py-2 text-sm hover:border-tungsten hover:text-tungsten disabled:opacity-60" fallback={null} showConnected />}
             {!isOwner && <MessageButton member={member} />}
           </div>
         </div>

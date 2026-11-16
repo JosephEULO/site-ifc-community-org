@@ -3,6 +3,7 @@
  * panel, and the bottom row (People to Connect With, Active Projects, Upcoming Events). Everything shown is real data
  * handed in by the page; a member's picture is always their own, never a face from the mockup.
  */
+import { ConnectButton } from '@/features/connections/ConnectButton';
 import clsx from 'clsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
@@ -203,8 +204,10 @@ export function PeopleToConnect({ members, title, className }: { members: (Membe
               <MemberPhoto member={m} to={`/members/${m.handle}`} className="aspect-square w-full max-w-[6rem] rounded-[22%]" initialsClass="text-2xl" />
               <h3 className="mt-1 w-full truncate text-sm font-medium">{m.displayName}</h3>
               {primary && <p className="w-full break-words text-xs text-text/85">{primary}</p>}
-              {/* Connect arrives with Connections (Joey, 2026-11-16); until then the honest action is their profile. */}
-              <Link to={`/members/${m.handle}`} className={clsx(smallOutline, 'mt-1')}>View profile<span className="sr-only">: {m.displayName}</span></Link>
+              {/* Connect while Connections is on (Builder 2, 2026-11-16); otherwise their profile. */}
+              <div className="mt-1 flex flex-col items-center gap-1">
+                <ConnectButton member={m} className={smallOutline} fallback={<Link to={`/members/${m.handle}`} className={smallOutline}>View profile<span className="sr-only">: {m.displayName}</span></Link>} />
+              </div>
             </li>
           );
         })}

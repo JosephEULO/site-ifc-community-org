@@ -31,7 +31,7 @@ export function MessageButton({ member }: { member: MemberCard }) {
   );
 }
 
-function FirstMessageDialog({ member, onClose, onSent }: { member: MemberCard; onClose: () => void; onSent: (conversationId: string) => void }) {
+export function FirstMessageDialog({ member, onClose, onSent }: { member: MemberCard; onClose: () => void; onSent: (conversationId: string) => void }) {
   const { viewer } = useViewer();
   const [body, setBody] = useState('');
   const [note, setNote] = useState('');

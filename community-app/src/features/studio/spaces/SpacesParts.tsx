@@ -1,3 +1,4 @@
+import { keepAcrossVersions } from '@/core/query/keepAcrossVersions';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useId, useRef, useState } from 'react';
@@ -275,7 +276,7 @@ export function MySpacesCard({ spaces, onViewAll }: { spaces: DirSpace[]; onView
 /** Upcoming events in your Spaces (or in any Space, before you've joined one). */
 export function UpcomingSpaceEvents({ spaces, mine }: { spaces: Space[]; mine: Set<string> }) {
   const version = useSession((s) => s.storeVersion);
-  const { data: events = [] } = useQuery({ queryKey: ['events', version], queryFn: () => getEvents() });
+  const { data: events = [] } = useQuery({ queryKey: ['events', version], placeholderData: keepAcrossVersions(['events', version]), queryFn: () => getEvents() });
   const now = new Date().toISOString();
   const named = new Map(spaces.map((s) => [s.id, s.name]));
   const inSpaces = events.filter((e) => e.spaceId && named.has(e.spaceId) && e.startsAt >= now && e.status !== 'cancelled');
@@ -322,7 +323,7 @@ export function InvitesList() {
   const bump = useSession((s) => s.bumpStore);
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const { data: invites = [], isLoading } = useQuery({ queryKey: ['my-space-invites', account.id, version], queryFn: () => getMySpaceInvites(viewer) });
+  const { data: invites = [], isLoading } = useQuery({ queryKey: ['my-space-invites', account.id, version], placeholderData: keepAcrossVersions(['my-space-invites', account.id, version]), queryFn: () => getMySpaceInvites(viewer) });
   const [error, setError] = useState<string | null>(null);
   const answer = async (i: SpaceInviteView, accept: boolean) => {
     const r = await respondSpaceInvite(viewer, i.id, accept);

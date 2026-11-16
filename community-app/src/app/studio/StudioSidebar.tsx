@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import { Link, useLocation } from 'react-router';
 import { unreadMessageCount } from '@/core/collab';
 import { getUnreadNotificationCount } from '@/core/api';
+import { connectionsOn, pendingConnectionCount } from '@/core/connections';
 import { useViewer } from '@/core/auth/useViewer';
 import { useSession } from '@/core/auth/session';
 import type { FeatureModule } from '@/core/modules/registry';
@@ -15,7 +16,9 @@ function useCounts() {
   const signedIn = Boolean(viewer.member);
   const { data: messages = 0 } = useQuery({ queryKey: ['studio-unread-messages', account.id, version], queryFn: () => unreadMessageCount(viewer), enabled: signedIn, refetchInterval: 30_000 });
   const { data: notifications = 0 } = useQuery({ queryKey: ['notifications-count', account.id, version], queryFn: () => getUnreadNotificationCount(viewer), enabled: signedIn, refetchInterval: 30_000 });
-  return { messages, notifications };
+  // Connection requests waiting for you (Builder 2, 2026-11-16).
+  const { data: connections = 0 } = useQuery({ queryKey: ['connections-pending', account.id, version], queryFn: () => pendingConnectionCount(viewer), enabled: signedIn && connectionsOn(), refetchInterval: 30_000 });
+  return { messages, notifications, connections: connectionsOn() ? connections : 0 };
 }
 
 /** The bell drawn inline (the shared icon set has no bell outline at menu size). */
@@ -27,7 +30,7 @@ function BellIcon({ className }: { className?: string }) {
   );
 }
 
-function StudioItem({ module, active, badge, dot, onNavigate }: { module: FeatureModule; active: boolean; badge?: number; dot?: boolean; onNavigate?: () => void }) {
+function StudioItem({ module, active, badge, badgeLabel = 'unread', dot, onNavigate }: { module: FeatureModule; active: boolean; badge?: number; badgeLabel?: string; dot?: boolean; onNavigate?: () => void }) {
   const label = STUDIO_LABELS[module.id] ?? module.label;
   return (
     <Link
@@ -46,7 +49,7 @@ function StudioItem({ module, active, badge, dot, onNavigate }: { module: Featur
       <span className="truncate">{label}</span>
       {badge ? (
         <span className={clsx('ml-auto grid min-w-6 place-items-center rounded-full px-1.5 text-xs font-semibold leading-6', active ? 'bg-ink text-tungsten' : 'bg-tungsten text-ink')}>
-          {badge}<span className="sr-only"> unread</span>
+          {badge}<span className="sr-only"> {badgeLabel}</span>
         </span>
       ) : dot ? <span className="sr-only">(new)</span> : null}
     </Link>
@@ -69,7 +72,8 @@ export function StudioNav({ modules, activeId, label = 'Main', onNavigate }: { m
               <StudioItem
                 module={m}
                 active={m.id === current}
-                badge={m.id === 'messages' ? counts.messages : undefined}
+                badge={m.id === 'messages' ? counts.messages : m.id === 'connections' ? counts.connections : undefined}
+                badgeLabel={m.id === 'connections' ? (counts.connections === 1 ? 'request waiting' : 'requests waiting') : undefined}
                 dot={m.id === 'notifications' && counts.notifications > 0}
                 onNavigate={onNavigate}
               />

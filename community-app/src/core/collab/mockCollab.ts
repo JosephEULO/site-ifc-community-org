@@ -22,6 +22,7 @@ import { accessFor, type TieredModuleId, type TierId } from '../membership/modul
 import { settingsFor, useSettingsStore } from '../settings/settingsStore';
 import { embedFromUrl } from '../richtext/embeds';
 import { guideByProfile, guideCard, guideChatOpen } from '../guide/mockGuideState';
+import { areConnected } from '../connections/mockConnections';
 import { DEMO_CASTING_CALLS } from '../demo/content';
 import { callRoles, castingRoleProblems, cleanRoles, isAudition, isClosed, isExperience, isPayType, isProduction, isUnion } from './opportunities';
 import type { WriteResult } from '../profile/schema';
@@ -285,7 +286,8 @@ function canMessageAs(actor: string | null, target: string): boolean {
   const conv = state.conversations.find((c) => c.id && pairKey(...c.pair) === pairKey(actor, target));
   if (conv && state.messages.some((m) => m.conversationId === conv.id && m.senderId === target)) return true;
   const who = settingsFor(useSettingsStore.getState().byMember, target).privacy.whoCanMessage;
-  return who === 'everyone' ? true : who === 'nobody' ? false : sharesSpace(actor, target);
+  // Connected members count like people who share a Space (Joey, 2026-11-16).
+  return who === 'everyone' ? true : who === 'nobody' ? false : sharesSpace(actor, target) || areConnected(actor, target);
 }
 
 export function messageAccess(claimed: Viewer): { canUse: boolean } {

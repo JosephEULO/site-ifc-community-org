@@ -7,8 +7,8 @@ import { groupPath, MEMBER_GROUPS } from '@/core/taxonomy/groups';
  * of the second group, so switching a new module on never hides it. Search lives in the top bar instead.
  */
 export const STUDIO_MENU: { id: string; moduleIds: string[] }[] = [
-  // Joey's Discover mockup (2026-11-16): Connections joins this group once it is built.
-  { id: 'main', moduleIds: ['feed', 'lounge', 'discover', 'members'] },
+  // Joey's Discover mockup (2026-11-16): Connections sits under Members.
+  { id: 'main', moduleIds: ['feed', 'lounge', 'discover', 'members', 'connections'] },
   { id: 'browse', moduleIds: ['actors', 'above-the-line', 'below-the-line', 'spaces', 'projects', 'events', 'rough-cuts', 'lab'] },
   { id: 'work', moduleIds: ['challenges', 'casting', 'jobs', 'screening', 'resources', 'talent', 'fiscal'] },
   { id: 'you', moduleIds: ['messages', 'notifications', 'saved', 'perks', 'help'] },

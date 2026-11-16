@@ -277,7 +277,9 @@ export type NotificationKind = 'mention' | 'reply' | 'reaction' | 'report_outcom
   // An admin or moderator wrote @everyone (Joey, 2026-11-14).
   | 'everyone'
   // The Spaces page (Joey's mockup 07, 2026-11-16): a personal invite, a Space request, and the answer to one.
-  | 'space_invite' | 'space_request' | 'space_request_answer';
+  | 'space_invite' | 'space_request' | 'space_request_answer'
+  // Connections (Joey's build queue, 2026-11-16): someone asked to connect, and someone said yes.
+  | 'connection_request' | 'connection_accepted';
 
 export interface AppNotification {
   id: string;
