@@ -112,7 +112,7 @@ export function LocationPicker({ value, onChange, error, label = 'Where you’re
             )}
           </div>
           <p id={ids.hint} className="text-xs text-muted" aria-live="polite">
-            {searching ? 'Looking…' : text.trim().length >= 2 && !options.length && !value ? 'No cities match yet. Keep typing, or choose “My town isn’t listed”.' : 'Your city, anywhere in the world. Your profile shows only city and state or region, and only if you choose to show it.'}
+            {searching ? 'Looking…' : text.trim().length >= 2 && !options.length && !value ? 'No cities match yet. Keep typing, or choose “My town isn’t listed”.' : 'Your city, anywhere in the world. To narrow it, add a comma and your state or country, like “Newark, NJ”. Your profile shows only city and state or region, and only if you choose to show it.'}
           </p>
           <button type="button" className="self-start text-sm text-tungsten hover:underline" onClick={() => { setManual(true); onChange(null); }}>My town isn’t listed</button>
         </>

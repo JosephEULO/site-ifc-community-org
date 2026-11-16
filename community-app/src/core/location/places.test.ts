@@ -50,6 +50,10 @@ describe('places (Joey, Nov 16: worldwide, country / region / city)', () => {
     expect((await searchCities('sao paulo'))[0]).toMatchObject({ city: 'São Paulo', countryCode: 'BR' });
     expect((await searchCities('lagos')).some((c) => c.countryCode === 'NG')).toBe(true);
     expect(await searchCities('n')).toEqual([]);
+    // A comma narrows by state, region or country, by name or code.
+    expect((await searchCities('Newark, NJ'))[0]).toMatchObject({ city: 'Newark', region: 'New Jersey' });
+    expect((await searchCities('newark, new j')).every((c) => c.region === 'New Jersey')).toBe(true);
+    expect((await searchCities('Paris, France'))[0]).toMatchObject({ city: 'Paris', countryCode: 'FR' });
     expect((await regionsOf('CA'))).toContain('Ontario');
   });
 

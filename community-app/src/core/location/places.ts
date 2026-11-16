@@ -119,21 +119,25 @@ export let usingSample = false;
 
 /**
  * Cities whose name starts with what was typed (two letters or more), exact names first, then the viewer's own
- * country, then by country and region. "Paris" finds Paris, France and Paris, Texas: the region and country tell them apart.
+ * country, then by country and region. "Paris" finds Paris, France and Paris, Texas: the region and country tell them
+ * apart. Words after a comma narrow it by state, region or country, by name or code: "Newark, NJ", "Paris, France".
  */
 export async function searchCities(query: string, opts: { preferCountry?: string; limit?: number } = {}): Promise<CityOption[]> {
-  const q = foldText(query.trim()).replace(/\s+/g, ' ');
+  const [cityPart = '', ...rest] = query.split(',');
+  const q = foldText(cityPart.trim()).replace(/\s+/g, ' ');
+  const narrow = foldText(rest.join(',').trim()).replace(/\s+/g, ' ');
   if ([...q].filter((c) => /[a-z0-9]/.test(c)).length < 2) return [];
   const rows = await loadFile(cityFileKey(q));
   usingSample = rows === null;
   const pool = rows ?? SAMPLE;
   const names = await loadRegions();
-  const matches = pool.filter((r) => foldText(r[0]).startsWith(q));
+  const regionOf = (r: Row) => names[`${r[1]}.${r[2]}`] ?? '';
+  const fits = (r: Row) => !narrow || [regionOf(r), r[2], countryName(r[1]), r[1]].some((x) => foldText(x).startsWith(narrow));
+  const matches = pool.filter((r) => foldText(r[0]).startsWith(q) && fits(r));
   const rank = (r: Row) => (foldText(r[0]) === q ? 0 : 2) + (opts.preferCountry && r[1] === opts.preferCountry ? 0 : 1);
-  matches.sort((a, b) => rank(a) - rank(b) || foldText(a[0]).localeCompare(foldText(b[0])) || countryName(a[1]).localeCompare(countryName(b[1])) || (names[`${a[1]}.${a[2]}`] ?? '').localeCompare(names[`${b[1]}.${b[2]}`] ?? ''));
-  return matches.slice(0, opts.limit ?? 12).map(([city, countryCode, a1]) => {
-    const region = names[`${countryCode}.${a1}`] ?? '';
-    const place = { countryCode, region, city };
+  matches.sort((a, b) => rank(a) - rank(b) || foldText(a[0]).localeCompare(foldText(b[0])) || countryName(a[1]).localeCompare(countryName(b[1])) || regionOf(a).localeCompare(regionOf(b)));
+  return matches.slice(0, opts.limit ?? 15).map((r) => {
+    const place = { countryCode: r[1], region: regionOf(r), city: r[0] };
     return { ...place, label: placeLabel(place) };
   });
 }
