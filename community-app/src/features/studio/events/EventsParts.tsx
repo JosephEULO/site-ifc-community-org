@@ -15,6 +15,7 @@ import type { CommunityEvent, EventKind } from '@/core/types';
 import { Icon } from '@/design-system';
 import { goldButton, Pill, PhotoImg, smallOutline, StudioCard, type PillTone } from '../kit';
 import { EventStaffMenu, useEventPhoto } from './EventRow';
+import { RegisterButton } from './RegisterButton';
 import { LineIcon } from './icons';
 
 type IconName = Parameters<typeof Icon>[0]['name'];
@@ -27,7 +28,10 @@ const TAB_ICON: Record<EventTabId, IconName> = {
 };
 export const tabIcon = (id: EventTabId): IconName => TAB_ICON[id];
 
-/** "Tue, Dec 9, 2026 · 6:30 PM", or "Jan 1 – Jan 31, 2027" for an event over several days. */
+/**
+ * "Wed, Dec 9, 2026 · 6:30 PM EST", or "Jan 1 – Jan 31, 2027" for an event over several days. Times show in the viewer's
+ * own time zone, named, so a browser set to another zone (or UTC) can't make an evening event look like midnight.
+ */
 export function eventDateLabel(e: Pick<CommunityEvent, 'startsAt' | 'endsAt'>): string {
   const s = new Date(e.startsAt);
   if (e.endsAt) {
@@ -38,7 +42,7 @@ export function eventDateLabel(e: Pick<CommunityEvent, 'startsAt' | 'endsAt'>): 
     }
   }
   const day = s.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-  return `${day} · ${s.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
+  return `${day} · ${s.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })}`;
 }
 
 /** Waiting for approval, or declined with the team's note: shown to the host (and the team) only. */
@@ -100,6 +104,8 @@ export function EventCard({ entry, featuredIds, onEdit }: { entry: EventDirEntry
           </div>
           <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-tungsten text-ink"><Icon name="arrow" className="size-4" /></span>
         </div>
+        {/* Register on the card too (Joey, 2026-11-16); locked Lab events have none. */}
+        {!entry.locked && <div className="relative z-10 empty:hidden"><RegisterButton event={e} /></div>}
         <div className="relative z-10 empty:hidden"><FeatureToggle event={e} featuredIds={featuredIds} /></div>
       </div>
     </li>
@@ -271,8 +277,9 @@ export function HostButton({ mode, onCreate }: { mode: HostMode; onCreate: () =>
   }
   return (
     <div className="flex flex-col gap-1.5">
-      <button type="button" onClick={onCreate} className={clsx(goldButton, 'w-full py-3.5 text-base')}><Icon name="plus" className="size-5" />{mode === 'direct' ? 'Create an Event' : 'Submit an Event'}</button>
+      <button type="button" onClick={onCreate} className={clsx(goldButton, 'w-full py-3.5 text-base')}><Icon name="plus" className="size-5" />{mode === 'submit' ? 'Submit an Event' : 'Create an Event'}</button>
       {mode === 'submit' && <p className="text-center text-xs text-text/85">The team reviews submitted events before they go live.</p>}
+      {mode === 'space' && <p className="text-center text-xs text-text/85">Events in the Spaces you moderate go live straight away.</p>}
     </div>
   );
 }

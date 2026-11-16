@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { eventFallback, getEvents, getSpaceById, setEventPicture, setPageAbout, setPageShowAvatar } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
+import { getEventDirectory } from '@/core/eventsDir';
 import { canEditEventPictures, canManageCommunityContent, canManageEvent } from '@/core/permissions';
 import type { CommunityEvent } from '@/core/types';
 import { EventFormDialog } from './EventFormDialog';
@@ -21,7 +22,7 @@ import { COMMUNITY_IS_DEMO } from '@/core/community';
 import { Button, Card, DateTile, MockBadge, PageHeader, Pill, Reveal, Skeleton } from '@/design-system';
 
 /** One event: its banner, picture and details, and for whoever may change it an About editor and an Admin section. */
-export function EventCard({ event: e, onEdit, standalone = false }: { event: CommunityEvent; onEdit: () => void; /** On the event's own page: a taller banner, the title as the page heading. */ standalone?: boolean }) {
+export function EventCard({ event: e, onEdit, standalone = false, locked = false }: { event: CommunityEvent; onEdit: () => void; /** On the event's own page: a taller banner, the title as the page heading. */ standalone?: boolean; /** A Lab event seen from outside the Lab: no details or RSVP (Joey, 2026-11-16). */ locked?: boolean }) {
   const { viewer } = useViewer();
   const refresh = useRefreshAfterPicture();
   const [editingAbout, setEditingAbout] = useState(false);
@@ -58,6 +59,8 @@ export function EventCard({ event: e, onEdit, standalone = false }: { event: Com
             {e.status === 'cancelled' && <Pill className="border-danger/60 text-danger">Cancelled</Pill>}
             {e.status === 'postponed' && <Pill tone="tungsten">Postponed</Pill>}
             {e.spaceId === LAB_SPACE_ID && <span className="text-xs text-projector">Lab members</span>}
+            {e.approval === 'pending' && <Pill tone="tungsten">Waiting for approval</Pill>}
+            {e.approval === 'declined' && <Pill className="border-danger/60 text-danger">Declined{e.approvalNote ? `: ${e.approvalNote}` : ''}</Pill>}
           </div>
           {standalone
             ? <h1 className="mt-2 font-display text-3xl sm:text-4xl">{e.title}</h1>
@@ -65,12 +68,18 @@ export function EventCard({ event: e, onEdit, standalone = false }: { event: Com
           <p className="mt-1 text-sm text-muted">{d.full} · {e.location}</p>
           <p className="mt-2 text-sm text-text/85">{e.summary}</p>
           {!standalone && <Link to={`/events/${e.id}`} className="mt-2 inline-block text-sm text-tungsten hover:underline">View event<span className="sr-only">: {e.title}</span></Link>}
-          <EditableAbout
-            kind="event" name={e.title} text={e.description ?? ''} canEdit={canManage} size="sm"
-            editing={editingAbout} onEditingChange={setEditingAbout}
-            onSave={async (text) => refresh(await setPageAbout(viewer, owner, text))}
-          />
-          <EventRsvp event={e} />
+          {locked ? (
+            <p className="mt-3 text-sm text-text/85">This event is for Indie Film Lab members. <Link to="/lab" className="text-tungsten hover:underline">About the Lab</Link></p>
+          ) : (
+            <>
+              <EditableAbout
+                kind="event" name={e.title} text={e.description ?? ''} canEdit={canManage} size="sm"
+                editing={editingAbout} onEditingChange={setEditingAbout}
+                onSave={async (text) => refresh(await setPageAbout(viewer, owner, text))}
+              />
+              {(e.approval ?? 'approved') === 'approved' && <EventRsvp event={e} />}
+            </>
+          )}
           {canManage && <Button type="button" variant="ghost" className="mt-1 px-3 py-1.5" onClick={onEdit}>Edit event<span className="sr-only">: {e.title}</span></Button>}
           {(canManage || canEditPictures) && (
             <AdminSection context={e.title} className="mt-3">
@@ -120,10 +129,14 @@ export function EventsPage() {
 /** One event on its own page, with its own link (Joey, 2026-11-14: "Members should be able to click into events"). */
 export function EventPage() {
   const { id = '' } = useParams();
+  const { viewer, account } = useViewer();
+  // The Events page's list: it has the host's own submissions and the Lab lock. Older events come from the full list.
+  const dir = useQuery({ queryKey: ['event-directory', account.id], queryFn: () => getEventDirectory(viewer) });
   const { data, isLoading } = useQuery({ queryKey: ['events'], queryFn: getEvents });
   const [editing, setEditing] = useState(false);
-  const event = data?.find((e) => e.id === id);
-  if (isLoading) return <Skeleton className="h-96" />;
+  const entry = dir.data?.find((x) => x.event.id === id);
+  const event = entry?.event ?? data?.find((e) => e.id === id);
+  if (isLoading || dir.isLoading) return <Skeleton className="h-96" />;
   if (!event) {
     return (
       <div className="flex flex-col gap-4">
@@ -136,7 +149,7 @@ export function EventPage() {
   return (
     <div className="flex flex-col gap-4">
       <Link to="/events" className="text-sm text-muted hover:text-tungsten">← All events</Link>
-      <EventCard event={event} onEdit={() => setEditing(true)} standalone />
+      <EventCard event={event} onEdit={() => setEditing(true)} standalone locked={entry?.locked ?? false} />
       {editing && <EventFormDialog event={event} onClose={() => setEditing(false)} />}
     </div>
   );

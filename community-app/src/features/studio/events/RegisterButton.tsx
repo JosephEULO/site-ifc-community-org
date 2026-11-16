@@ -36,7 +36,7 @@ export function RegisterButton({ event, variant = 'outline', label = 'Register',
   const arrow = <Icon name="arrow" className={variant === 'gold' ? 'size-4' : 'size-3.5'} />;
   const name = <span className="sr-only">: {event.title}</span>;
 
-  if (isPast(event) || event.status === 'cancelled') return null;
+  if (isPast(event) || event.status === 'cancelled' || (event.approval ?? 'approved') !== 'approved') return null;
   if (!viewer.member) return <Link to="/join" className={cls}>Join to register{name} {arrow}</Link>;
   if (!a) return null;
 

@@ -11,6 +11,7 @@
 import { store } from '../api/store';
 import { postStore } from '../api/postStore';
 import { eventStore } from '../api/eventStore';
+import { LAB_SPACE_ID } from '../api/seed';
 import { projectStore } from '../api/projectStore';
 import { adminStore, spaceStore } from '../api/adminStore';
 import { buildViewer } from '../api/mockApi';
@@ -20,7 +21,7 @@ import { accessFor } from '../membership/moduleAccess';
 import { getRole } from '../taxonomy';
 import { settingsFor, useSettingsStore } from '../settings/settingsStore';
 import type { WriteResult } from '../profile/schema';
-import type { Member, Post, Viewer } from '../types';
+import type { CommunityEvent, Member, Post, Viewer } from '../types';
 import {
   DEFAULT_DISCOVERY, DISCOVERY_MAX_SHOWN, EMPTY_LISTING, POLL_LIMITS, RESOURCE_CATEGORIES, SEARCH_MIN,
   type Attendance, type ContactInput, type DiscoverySection, type DiscussionCategory, type DiscussionThread, type EventRegistration,
@@ -220,12 +221,18 @@ function promoteWaitlist(eventId: string) {
 }
 
 /** Going, interested, or a sign-up; a full event puts you on the waitlist. null cancels. */
+/** Lab events are for the Lab: everyone else sees them locked (Joey, 2026-11-16). */
+function eventLockedFor(viewer: Viewer, event: CommunityEvent): boolean {
+  return event.spaceId === LAB_SPACE_ID && !(canModerate(viewer) || viewer.spaceIds.includes(LAB_SPACE_ID));
+}
+
 export function setRsvp(claimed: Viewer, eventId: string, wanted: 'going' | 'interested' | null): Promise<WriteResult<RsvpStatus | null>> {
   const viewer = trusted(claimed);
   if (!viewer.member) return fail('Sign in to RSVP.');
   const event = eventStore.byId(eventId);
   if (!event) return fail('This event isn’t available.');
-  if (event.status === 'cancelled') return fail('This event isn’t taking RSVPs.');
+  if (event.status === 'cancelled' || (event.approval ?? 'approved') !== 'approved') return fail('This event isn’t taking RSVPs.');
+  if (wanted !== null && eventLockedFor(viewer, event)) return fail('This event is for Lab members.');
   if (Date.parse(event.startsAt) < Date.now() - DAY / 2) return fail('This event has already happened.');
   const reg = regOf(eventId);
   const me = viewer.member.id;

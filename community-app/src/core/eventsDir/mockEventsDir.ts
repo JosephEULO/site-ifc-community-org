@@ -30,13 +30,18 @@ export async function getEventDirectory(claimed: Viewer): Promise<EventDirEntry[
     .filter((e) => (!e.spaceId || adminStore.isSpaceModuleOn(e.spaceId, 'events'))
       && ((e.approval ?? 'approved') === 'approved' || staff || (me && e.createdBy === me)))
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
-  return Promise.all(events.map(async (event) => {
+  // Like the live site: events that ended more than 30 days ago stay out.
+  const since = Date.now() - 30 * 864e5;
+  return Promise.all(events.filter((e) => Date.parse(e.endsAt ?? e.startsAt) >= since).map(async (event) => {
     const a = await getAttendance(v, event.id);
     const lab = event.spaceId === LAB_SPACE_ID;
+    const locked = lab && !(staff || v.spaceIds.includes(LAB_SPACE_ID));
     const rank = picks.indexOf(event.id);
+    const { description: _d, ...rest } = event;
     return {
-      event, featuredRank: rank >= 0 ? rank + 1 : null, going: a?.going ?? 0, interested: a?.interested ?? 0, myRsvp: a?.mine ?? null,
-      lab, locked: lab && !(staff || v.spaceIds.includes(LAB_SPACE_ID)),
+      // A locked Lab event keeps its description to the Lab.
+      event: locked ? rest : event, featuredRank: rank >= 0 ? rank + 1 : null, going: a?.going ?? 0, interested: a?.interested ?? 0, myRsvp: a?.mine ?? null,
+      lab, locked,
     };
   }));
 }

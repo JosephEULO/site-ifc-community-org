@@ -43,6 +43,11 @@ describe('Studio Events (Joey’s mockup 09)', () => {
     const banner = await screen.findByRole('region', { name: 'Shoot With What You Got: Phone Cinematography' }, W);
     expect(within(banner).getByText('Featured Event')).toBeInTheDocument();
     expect(await listTitles()).toEqual(['Rough Cuts: Works-in-Progress Night', 'Self-Tape Clinic', 'Collective Mixer: Jersey City', 'Table Read: Member Shorts', 'Community Shorts Screening']);
+    // Cards have Register too (Joey, 2026-11-16), except a Lab event for someone outside the Lab.
+    const grid = screen.getByRole('list', { name: 'Upcoming Events' });
+    expect(await within(grid).findByRole('button', { name: 'Register: Self-Tape Clinic' }, W)).toBeInTheDocument();
+    expect(within(grid).queryByRole('button', { name: 'Register: Rough Cuts: Works-in-Progress Night' })).not.toBeInTheDocument();
+    expect(within(grid).getByText('Lab members')).toBeInTheDocument();
   });
 
   it('filters by tab; Screenings include Rough Cuts and The Lab shows the Lab’s events', async () => {

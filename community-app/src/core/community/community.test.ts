@@ -34,7 +34,7 @@ describe('tags, search and saved posts', () => {
 
 describe('RSVPs and the waitlist', () => {
   it('a full event waitlists, and a freed place moves the first person up', async () => {
-    const ev = eventStore.all()[1]!;
+    const ev = eventStore.byId('e5')!; // not a Lab event: those take RSVPs from the Lab only
     expect((await c.setEventRegistration(as('m-sam'), ev.id, { capacity: 1, registrationRequired: false, registrationClosesAt: null })).ok).toBe(true);
     expect(await c.setRsvp(as('m-maya'), ev.id, 'going')).toMatchObject({ ok: true, value: 'going' });
     expect(await c.setRsvp(as('m-theo'), ev.id, 'going')).toMatchObject({ ok: true, value: 'waitlist' });
@@ -44,7 +44,7 @@ describe('RSVPs and the waitlist', () => {
   });
 
   it('workshops take sign-ups, not “interested”, and close on time', async () => {
-    const ev = eventStore.all()[1]!;
+    const ev = eventStore.byId('e5')!; // not a Lab event: those take RSVPs from the Lab only
     await c.setEventRegistration(as('m-joseph'), ev.id, { capacity: null, registrationRequired: true, registrationClosesAt: new Date(Date.now() - 60_000).toISOString() });
     expect((await c.setRsvp(as('m-maya'), ev.id, 'interested')).ok).toBe(false);
     expect(await c.setRsvp(as('m-maya'), ev.id, 'going')).toMatchObject({ ok: false, errors: ['Sign-ups for this workshop have closed.'] });

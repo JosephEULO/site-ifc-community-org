@@ -1829,19 +1829,23 @@ function checkEvent(input: NewEventInput) {
  * away; members on the Filmmaker tier and up submit an event for the team to approve. The database holds the same line
  * (20261117110000_events_directory.sql).
  */
-export function eventHostMode(viewer: Viewer, spaceId?: string): 'direct' | 'submit' | 'none' {
+/** 'space': a Space moderator without wider rights, who publishes in the Spaces they moderate (shown on the page only). */
+export function eventHostMode(viewer: Viewer, spaceId?: string): 'direct' | 'space' | 'submit' | 'none' {
   if (!viewer.member) return 'none';
   if (canManageCommunityContent(viewer)) return 'direct';
   if (spaceId && spaceStore.byId(spaceId)?.moderatorIds?.includes(viewer.member.id)) return 'direct';
-  if (!spaceId && spaceStore.all().some((s) => s.moderatorIds?.includes(viewer.member!.id))) return 'direct';
+  if (!spaceId && spaceStore.all().some((s) => s.moderatorIds?.includes(viewer.member!.id))) return 'space';
   return tierRank(effectiveTier(viewer.member.id)) >= tierRank('filmmaker') ? 'submit' : 'none';
 }
 
 /** Moderators, the super-admin and Space moderators publish events; Filmmaker members submit them (Joey, 2026-11-16). */
 export function createEvent(claimed: Viewer, input: NewEventInput): Promise<WriteResult<CommunityEvent>> {
   const viewer = trusted(claimed);
-  const mode = eventHostMode(viewer, input.spaceId);
+  const page = eventHostMode(viewer, input.spaceId);
+  // A Space moderator posting outside their Spaces is like any member: Filmmaker members submit.
+  const mode = page === 'space' ? (viewer.member && tierRank(effectiveTier(viewer.member.id)) >= tierRank('filmmaker') ? 'submit' : 'none') : page;
   if (mode === 'none') return delay({ ok: false, errors: [viewer.member ? 'Hosting events comes with the Filmmaker membership and up.' : CONTENT_ONLY] });
+  if (mode === 'submit' && input.spaceId && !viewer.spaceIds.includes(input.spaceId)) return delay({ ok: false, errors: ['Choose a Space you belong to.'] });
   const { errors, title, location, summary, description, when, ends } = checkEvent(input);
   if (errors.length) return delay({ ok: false, errors });
   const event: CommunityEvent = {
@@ -1875,8 +1879,11 @@ export function updateEvent(claimed: Viewer, eventId: string, input: NewEventInp
   const { errors, title, location, summary, description, when, ends } = checkEvent(input);
   if (errors.length) return delay({ ok: false, errors });
   const { spaceId: _s, description: _d, status: _st, endsAt: _e, online: _o, approval: _a, ...rest } = event;
-  // A declined event the host edits goes back to the team (Joey, 2026-11-16).
-  const approval = event.approval === 'declined' && !canManageCommunityContent(viewer) ? 'pending' : event.approval;
+  // Anyone who can't publish (the team, or a moderator of the event's Space and the one it moves to) sends an approved or
+  // declined event back to the team when they edit it (Joey, 2026-11-16; Code Checker H1).
+  const modOf = (id?: string) => Boolean(id && spaceStore.byId(id)?.moderatorIds?.includes(viewer.member!.id));
+  const publisher = canManageCommunityContent(viewer) || (modOf(event.spaceId) && (!input.spaceId || modOf(input.spaceId)));
+  const approval = !publisher && (event.approval ?? 'approved') !== 'pending' ? 'pending' : event.approval;
   const next: CommunityEvent = {
     ...rest, title, kind: input.kind, startsAt: when.toISOString(), location, summary,
     ...(ends ? { endsAt: ends.toISOString() } : {}),

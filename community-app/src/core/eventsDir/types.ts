@@ -5,7 +5,8 @@
 import type { RsvpStatus } from '../community/types';
 import type { CommunityEvent, EventKind } from '../types';
 
-export type HostMode = 'direct' | 'submit' | 'none';
+/** direct: the team; space: a Space moderator (publishes in their Spaces); submit: Filmmaker members; none: everyone else. */
+export type HostMode = 'direct' | 'space' | 'submit' | 'none';
 export const FEATURED_EVENT_LIMIT = 5;
 
 export interface EventDirEntry {
