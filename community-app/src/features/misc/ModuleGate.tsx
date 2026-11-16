@@ -1,9 +1,9 @@
-import { getModuleAccessRule, isModuleOn, moduleAccess } from '@/core/api';
+import { getModuleAccessRule, isModuleOn, moduleAccess, modulesReady } from '@/core/api';
 import type { CommunityModuleId } from '@/core/api/adminStore';
 import { useViewer } from '@/core/auth/useViewer';
 import { isAdminsOnly, isTieredModule, unlockingTier } from '@/core/membership/moduleAccess';
 import { canAccessAdmin } from '@/core/permissions';
-import { ButtonLink, EmptyState, Icon } from '@/design-system';
+import { ButtonLink, EmptyState, Icon, Skeleton } from '@/design-system';
 
 /**
  * Shows a page only while its module is switched on, and only to the tiers allowed to use it.
@@ -13,6 +13,8 @@ import { ButtonLink, EmptyState, Icon } from '@/design-system';
 export function ModuleGate({ id, label, children }: { id: CommunityModuleId; label: string; children: React.ReactNode }) {
   const { viewer } = useViewer(); // re-renders when settings change
   const admin = canAccessAdmin(viewer);
+  // On the live site, wait for the switches rather than call the page switched off for a moment.
+  if (!modulesReady()) return <Skeleton className="h-80" aria-label={`Loading ${label}`} />;
   if (!isModuleOn(id)) {
     return (
       <EmptyState

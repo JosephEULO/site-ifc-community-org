@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { createPost, getMemberById } from '@/core/api';
+import { createPost } from '@/core/api';
 import { addDiscussionCategory, discussionProblems, listDiscussionCategories, listDiscussions, markDiscussion } from '@/core/community';
 import { useViewer } from '@/core/auth/useViewer';
 import { canModerateInSpace } from '@/core/permissions';
@@ -10,6 +10,7 @@ import type { Space } from '@/core/types';
 import { Button, Card, EmptyState, ErrorList, fieldLabelClass, inputClass, Skeleton } from '@/design-system';
 import { RichTextField } from '@/features/richtext';
 import { HumanCheck } from '@/features/services/HumanCheck';
+import { useMembersById } from '@/core/members/useMembersById';
 
 function NewDiscussion({ space, categories, onDone }: { space: Space; categories: { id: string; name: string }[]; onDone: () => void }) {
   const { viewer } = useViewer();
@@ -65,6 +66,7 @@ export function DiscussionsPanel({ space, canParticipate }: { space: Space; canP
   const [catError, setCatError] = useState<string | null>(null);
   const { data: categories = [] } = useQuery({ queryKey: ['discussion-categories', space.id], queryFn: () => listDiscussionCategories(space.id) });
   const { data: threads, isLoading } = useQuery({ queryKey: ['discussions', space.id, category, account.id], queryFn: () => listDiscussions(viewer, space.id, category) });
+  const authors = useMembersById((threads ?? []).map((t) => t.authorId));
   const mod = canModerateInSpace(viewer, space);
   const addCat = useMutation({
     mutationFn: () => addDiscussionCategory(viewer, space.id, newCat),
@@ -86,7 +88,7 @@ export function DiscussionsPanel({ space, canParticipate }: { space: Space; canP
       ) : (
         <ul className="divide-y divide-line border border-line bg-surface">
           {threads.map((t) => {
-            const author = getMemberById(t.authorId);
+            const author = authors.get(t.authorId);
             return (
               <li key={t.postId} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
                 <div className="min-w-0 flex-1">

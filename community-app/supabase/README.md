@@ -10,6 +10,17 @@ Everything the real backend needs, kept in the repository so it can be reviewed 
   Supabase's sign-in schema so the tests also run on plain PostgreSQL; it is skipped on Supabase.
 - `config.toml`: settings for a local Supabase (`supabase start`). No hosted project is linked.
 
+## Adding a column to `profiles`
+
+Signed-in members read `profiles` column by column, and never `location` (file 46). So a migration that adds a
+column to `profiles` must:
+
+1. end with `select private.grant_profile_columns();`, which grants the new column (everything but `location`); and
+2. add the column to `PROFILE_COLUMNS` in `src/core/api/supabaseApi.ts` if the app reads it.
+
+`profileLocationLock.test.ts` fails until step 1 is there. Never read `profiles` with `select *` from the app: that
+needs `location` and is refused. A person's location comes from `profile_locations()` (`withLocations()` in the app).
+
 ## Running the tests
 
 With any PostgreSQL 16 or newer server you can create databases on:

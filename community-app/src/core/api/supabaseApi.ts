@@ -33,6 +33,7 @@ import { createCloudflareStreamAdapter, streamUploadAdapter, type FunctionsClien
 import { createSupabaseUploadAdapter, type StorageClient } from '../media/supabaseUpload';
 import * as mockApi from './mockApi';
 import type * as Mock from './mockApi';
+const { FEED_PAGE } = mockApi;
 import { supabase } from './supabaseClient';
 import { RESEND_NOT_CONNECTED } from '../email/labEmails';
 import { currentServiceConfig, ensureHumanPass, HUMAN_CHECK_FIRST, isHumanCheckError, setHumanPass, takeHumanToken } from '../services';
@@ -208,8 +209,17 @@ async function loadPost(id: string): Promise<WriteResult<Post>> {
 
 // The functions that have moved ------------------------------------------------------------------
 
+export const getOlderPosts: typeof Mock.getOlderPosts = async (_claimed, spaceId, before) => {
+  let query = supabase().from('posts').select(POST_SELECT).eq('pinned', false).lt('created_at', before)
+    .order('created_at', { ascending: false }).limit(FEED_PAGE);
+  if (spaceId) query = query.eq('space_id', spaceId);
+  const { data, error } = await query.returns<PostRow[]>();
+  if (error) throw new Error(friendly(error));
+  return (data ?? []).filter((r) => r.author).map((r) => ({ post: toPost(r), author: toMember(r.author!), space: r.space ? toSpace(r.space) : undefined }));
+};
+
 export const getFeed: typeof Mock.getFeed = async (_claimed: Viewer, spaceId?: string) => {
-  let query = supabase().from('posts').select(POST_SELECT).order('pinned', { ascending: false }).order('created_at', { ascending: false }).limit(50);
+  let query = supabase().from('posts').select(POST_SELECT).order('pinned', { ascending: false }).order('created_at', { ascending: false }).limit(FEED_PAGE);
   if (spaceId) query = query.eq('space_id', spaceId);
   const { data, error } = await query.returns<PostRow[]>();
   if (error) throw new Error(friendly(error));
@@ -788,18 +798,42 @@ export const leaveSpace: typeof Mock.leaveSpace = async (_claimed, spaceId) => {
   return space ? { ok: true, value: toSpace(space) } : fail('Space not found.');
 };
 
+/** Member cards by id (code check M4): the same card columns a post's author carries, so visitors can read them too. */
+export const getMembersByIds: typeof Mock.getMembersByIds = async (ids) => {
+  if (!ids.length) return [];
+  const { data, error } = await supabase().from('profiles').select(AUTHOR_CARD).in('id', [...ids]);
+  if (error) throw new Error(friendly(error));
+  return ((data ?? []) as unknown as ProfileCardRow[]).map(toMember);
+};
+
 /** Cards from find_members(): a visitor's card carries only what visitors may read. */
 type CardJson = ProfileCardRow & { profile_roles: NonNullable<ProfileRow['profile_roles']> };
 
+/** find_members() answers 500 people at a time; the directory reads up to this many pages (code check M7, file 48). */
+const MEMBERS_PAGE = 500;
+const MEMBERS_MAX_PAGES = 20;
+
 export const getMembers: typeof Mock.getMembers = async (filters = {}) => {
-  const { data, error } = await supabase().rpc('find_members', {
+  const args = {
     role: filters.roleId ?? null, category: filters.categoryId ?? null, department: filters.departmentId ?? null,
     query: filters.query?.trim() || null, primary_only: Boolean(filters.primaryOnly),
     // Sent only when set, so the site keeps working until the skills database file has been run.
     ...(filters.skill?.trim() ? { skill: filters.skill.trim() } : {}),
-  });
-  if (error) throw new Error(friendly(error));
-  const members = ((data ?? []) as CardJson[]).map(toMember);
+  };
+  const rows: CardJson[] = [];
+  for (let page = 0; page < MEMBERS_MAX_PAGES; page++) {
+    // `skip` is sent only after the first page, so the first 500 still load before file 48 has been run.
+    const { data, error } = await supabase().rpc('find_members', page ? { ...args, skip: page * MEMBERS_PAGE } : args);
+    if (error) {
+      if (page) break; // file 48 not run yet: keep the first 500
+      throw new Error(friendly(error));
+    }
+    const batch = (data ?? []) as CardJson[];
+    rows.push(...batch);
+    if (batch.length < MEMBERS_PAGE) break;
+  }
+  const seen = new Set<string>();
+  const members = rows.filter((r) => !seen.has(r.id) && seen.add(r.id)).map(toMember);
   // A people group (Above-the-Line and so on) is a set of roles; find_members takes one, so the set is applied here.
   const wanted = filters.roleIds?.length ? new Set(filters.roleIds) : null;
   if (!wanted) return members;

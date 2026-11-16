@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { getMemberById, getProjects, setPageAbout, setProjectPicture } from '@/core/api';
+import { getProjects, setPageAbout, setProjectPicture } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { canManageCommunityContent, isSuperAdmin } from '@/core/permissions';
@@ -13,6 +13,7 @@ import { EditableAbout } from '../admin/EditableAbout';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
 import { MoveToTrash } from '@/features/admin/MoveToTrash';
 import { ProjectFormDialog } from './ProjectFormDialog';
+import { useMembersById } from '@/core/members/useMembersById';
 
 /** One project or challenge, with an About editor and an Admin section for moderators and Super Admins. */
 function ProjectCard({ project: p, onEdit }: { project: ProjectPreview; onEdit: () => void }) {
@@ -20,7 +21,7 @@ function ProjectCard({ project: p, onEdit }: { project: ProjectPreview; onEdit: 
   const refresh = useRefreshAfterPicture();
   const [editingAbout, setEditingAbout] = useState(false);
   const canManage = canManageCommunityContent(viewer);
-  const owner = getMemberById(p.ownerId);
+  const owner = useMembersById([p.ownerId]).get(p.ownerId);
   const isChallenge = p.kind === 'Challenge';
   return (
     <Card className="h-full overflow-hidden">

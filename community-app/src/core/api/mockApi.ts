@@ -97,7 +97,24 @@ export function getFeed(claimed: Viewer, spaceId?: string): Promise<FeedItem[]> 
     .map((p) => (p.removedMedia && !canModerate(viewer) ? { ...p, removedMedia: undefined } : p))
     .map((p) => toFeedItem(p, viewer))
     .filter((x): x is FeedItem => x !== null);
-  return delay(items);
+  return delay(items.slice(0, FEED_PAGE));
+}
+
+/** How many posts a feed shows at once; "Show older posts" brings the next ones (code check M7). */
+export const FEED_PAGE = 50;
+
+/** The posts before `before` (an ISO time), newest first, for "Show older posts". Pinned posts already lead page one. */
+export async function getOlderPosts(claimed: Viewer, spaceId: string | undefined, before: string): Promise<FeedItem[]> {
+  const viewer = trusted(claimed);
+  return delay(postStore.all()
+    .filter((p) => !p.pinned && p.createdAt < before && (spaceId ? p.spaceId === spaceId : true))
+    .filter((p) => !p.spaceId || adminStore.isSpaceModuleOn(p.spaceId, 'activity'))
+    .filter((p) => canReadPost(viewer, p) && (!p.hiddenAt || canModerateInSpace(viewer, p.spaceId ? spaceStore.byId(p.spaceId) : undefined)))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .map((p) => (p.removedMedia && !canModerate(viewer) ? { ...p, removedMedia: undefined } : p))
+    .map((p) => toFeedItem(p, viewer))
+    .filter((x): x is FeedItem => x !== null)
+    .slice(0, FEED_PAGE));
 }
 
 export function getSpaces(claimed: Viewer): Promise<Space[]> {
@@ -190,6 +207,11 @@ export function getMember(handle: string): Promise<Member | null> {
 
 export function getMemberById(id: string): Member | undefined {
   return store.byId(id);
+}
+
+/** Members by id, for screens that hold only ids (moderators, owners, authors, who's online). Use useMembersById(). */
+export function getMembersByIds(ids: readonly string[]): Promise<Member[]> {
+  return delay(ids.map((id) => store.byId(id)).filter((m): m is Member => Boolean(m)));
 }
 
 /** A member by handle, for turning "@handle" in text into a profile link. */
@@ -1107,6 +1129,11 @@ function requireAdmin(claimed: Viewer): { viewer: Viewer; actorId: string } | nu
 
 export function isModuleOn(id: CommunityModuleId): boolean {
   return adminStore.isModuleOn(id);
+}
+
+/** False on the live site until the module switches have been read (ModuleGate waits instead of saying "switched off"). */
+export function modulesReady(): boolean {
+  return adminStore.modulesReady();
 }
 
 export function isSpaceModuleOn(spaceId: string, id: SpaceModuleId): boolean {

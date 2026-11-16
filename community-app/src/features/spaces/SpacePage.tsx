@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import { getRole } from '@/core/taxonomy';
-import { canManageInvites, getMemberById, getSpace, getSpaceEvents, getSpaceMembers, isModuleOn, setPageAbout, setPageShowAvatar, setSpaceBannerShade, setSpacePicture, DEFAULT_BANNER_SHADE, spaceMemberCount, spaceIcon, spaceModuleOn } from '@/core/api';
+import { canManageInvites, getSpace, getSpaceEvents, getSpaceMembers, isModuleOn, setPageAbout, setPageShowAvatar, setSpaceBannerShade, setSpacePicture, DEFAULT_BANNER_SHADE, spaceMemberCount, spaceIcon, spaceModuleOn } from '@/core/api';
 import { SpaceInvitesPanel } from './SpaceInvites';
 import { InviteMemberCard, SpaceTopics, useMarkSpaceRead } from './SpaceExtras';
 import { canEditSpaceAbout } from '@/core/permissions';
@@ -23,6 +23,8 @@ import { DiscussionsPanel } from '../community/Discussions';
 import { SpaceLive } from '../live/SpaceLive';
 import { SpaceMeetings } from '../live/SpaceMeetings';
 import { visibilityLabel, visibilityExplainer } from './SpacesPage';
+import { pickMembers, useMembersById } from '@/core/members/useMembersById';
+import { OlderPosts } from '@/features/feed/OlderPosts';
 
 const allTabs = ['Activity', 'Discussions', 'About', 'Members', 'Events', 'Invites', 'Admin'] as const;
 type Tab = (typeof allTabs)[number];
@@ -46,6 +48,7 @@ export function SpacePage() {
   const { data: members } = useQuery({ queryKey: ['space-members', spaceId, account.id, version], placeholderData: keepAcrossVersions(['space-members', spaceId, account.id, version]), queryFn: () => getSpaceMembers(viewer, spaceId!), enabled: Boolean(spaceId) });
   const { data: events } = useQuery({ queryKey: ['space-events', spaceId, version], placeholderData: keepAcrossVersions(['space-events', spaceId, version]), queryFn: () => getSpaceEvents(spaceId!), enabled: Boolean(spaceId) });
   useMarkSpaceRead(data?.space);
+  const people = useMembersById(data?.space.moderatorIds ?? []);
 
   if (slug === 'lab') return <Navigate to="/lab" replace />;
   if (isLoading) return <Skeleton className="h-80" />;
@@ -79,7 +82,7 @@ export function SpacePage() {
   const bannerShade = space.cover.shade ?? DEFAULT_BANNER_SHADE;
   const icon = spaceIcon(space);
   const shownMembers = (members ?? []).filter((m) => !roleFilter || m.roles.some((r) => r.roleId === roleFilter.id));
-  const moderators = (space.moderatorIds ?? []).map((id) => getMemberById(id)).filter((m) => m !== undefined);
+  const moderators = pickMembers(people, space.moderatorIds ?? []);
 
   return (
     <div className="flex flex-col gap-8">
@@ -114,6 +117,7 @@ export function SpacePage() {
             )}
             {canSeePosts && posts.length === 0 && <EmptyState title="Quiet in here for now">Be the first to share something.</EmptyState>}
             {canSeePosts && posts.map((item, i) => <Reveal key={item.post.id} index={i}><PostCard spaceSlug={space.slug} item={item} /></Reveal>)}
+            {canSeePosts && <OlderPosts key={posts.at(-1)?.post.id ?? 'none'} firstPage={posts} spaceId={space.id} spaceSlug={space.slug} />}
           </>
         )}
 

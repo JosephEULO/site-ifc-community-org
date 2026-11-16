@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useDeferredValue, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { getFeed, getMemberById } from '@/core/api';
+import { getFeed } from '@/core/api';
 import { popularTags, RESOURCE_CATEGORIES, savedPostIds, search, SEARCH_MIN, type SearchResults } from '@/core/community';
 import { useViewer } from '@/core/auth/useViewer';
 import { useSession } from '@/core/auth/session';
@@ -9,6 +9,7 @@ import { eventDate } from '@/core/format';
 import { Avatar, ButtonLink, DateTile, EmptyState, Icon, PageHeader, Reveal, Skeleton } from '@/design-system';
 import { PostCard } from '../feed/PostCard';
 import { SavedMemberRows, useSavedMembers } from '../studio/members/SavedMembers';
+import { useMembersById } from '@/core/members/useMembersById';
 
 function Section({ title, count, children }: { title: string; count: number; children: React.ReactNode }) {
   if (!count) return null;
@@ -23,6 +24,7 @@ function Section({ title, count, children }: { title: string; count: number; chi
 const rowClass = 'block border border-line bg-surface px-4 py-3 text-sm transition hover:border-tungsten/60';
 
 function Results({ r }: { r: SearchResults }) {
+  const authors = useMembersById((r.posts ?? []).map((p) => p.authorId));
   const total = (r.posts?.length ?? 0) + (r.members?.length ?? 0) + (r.spaces?.length ?? 0) + (r.events?.length ?? 0) + (r.projects?.length ?? 0) + (r.resources?.length ?? 0) + (r.tags?.length ?? 0);
   if (!total) return <EmptyState level="h2" title={`Nothing found for “${r.query}”`}>Try fewer words, a name, a role or a #tag.</EmptyState>;
   const cat = (id: string) => RESOURCE_CATEGORIES.find((c) => c.id === id)?.label ?? id;
@@ -34,7 +36,7 @@ function Results({ r }: { r: SearchResults }) {
       </Section>
       <Section title="Posts" count={r.posts?.length ?? 0}>
         {r.posts?.map((p) => {
-          const author = getMemberById(p.authorId);
+          const author = authors.get(p.authorId);
           return (
             <li key={p.id}><Link to={`/posts/${p.id}`} className={rowClass}>
               {p.title && <span className="block font-medium">{p.title}</span>}

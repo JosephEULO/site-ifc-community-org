@@ -15,6 +15,7 @@ import { Avatar, ButtonLink, Card, Icon, Reveal, Skeleton, Still } from '@/desig
 import { SharePrompt } from '../media/SharePrompt';
 import { PostCard } from './PostCard';
 import { OnboardingPrompt } from '../onboarding/OnboardingPrompt';
+import { OlderPosts } from './OlderPosts';
 
 const useHomeImages = useSiteImages;
 
@@ -267,6 +268,7 @@ export function HomePage() {
             {data?.map((item, i) => (
               <Reveal key={item.post.id} index={i}><PostCard item={item} /></Reveal>
             ))}
+            {data && <OlderPosts key={data?.at(-1)?.post.id ?? 'none'} firstPage={data} />}
           </section>
           <aside className="flex flex-col gap-8 xl:sticky xl:top-20 xl:self-start" aria-label="Highlights">
             <CalmComingUp />
@@ -293,6 +295,7 @@ export function HomePage() {
           {data?.map((item, i) => (
             <Reveal key={item.post.id} index={i}><PostCard item={item} /></Reveal>
           ))}
+          {data && <OlderPosts key={data?.at(-1)?.post.id ?? 'none'} firstPage={data} />}
         </section>
         <aside className="flex flex-col gap-5" aria-label="Highlights">
           <YourSpaces />

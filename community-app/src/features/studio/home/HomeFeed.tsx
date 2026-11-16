@@ -11,6 +11,7 @@ import { OnboardingPrompt } from '@/features/onboarding/OnboardingPrompt';
 import { Pill, StudioCard, StudioTabs, smallOutline } from '../kit';
 import { HomeComposer } from './HomeComposer';
 import { useHomeModules } from './useHomeModules';
+import { OlderPosts } from '@/features/feed/OlderPosts';
 
 type TabId = 'community' | 'projects' | 'opportunities';
 
@@ -100,6 +101,7 @@ export function HomeFeed({ onCompose }: { onCompose: () => void }) {
             {shown.map((item, i) => (
               <Reveal key={item.post.id} index={i}><PostCard item={item} /></Reveal>
             ))}
+            {tab === 'community' && data && <OlderPosts key={data?.at(-1)?.post.id ?? 'none'} firstPage={data} />}
           </>
         )}
       </div>

@@ -124,14 +124,31 @@ function save() {
 
 let seq = 0;
 
+/**
+ * On the live site the switches are unknown until ModuleSync has read them, so every switch-controlled part counts as
+ * off until then (code check M3): a switched-off feature never flashes into the menu, from defaults or from what this
+ * browser saw last time. The preview's own switches are known at once.
+ */
+let modulesKnown = BACKEND !== 'supabase';
+
 export const adminStore = {
   isModuleOn(id: CommunityModuleId): boolean {
+    if (!modulesKnown) return false;
     return state.modules[id] ?? !MODULES_OFF_BY_DEFAULT.has(id);
+  },
+  /** Whether the live site's switches have been read yet. */
+  modulesReady(): boolean {
+    return modulesKnown;
   },
   /** The live site's switches, as the database has them (src/features/account/ModuleSync.tsx). */
   replaceModules(switches: Partial<Record<CommunityModuleId, boolean>>) {
     state = { ...state, modules: { ...switches } };
+    modulesKnown = true;
     save();
+  },
+  /** The switches couldn't be read: go by what this browser last saw, or the defaults. */
+  useLastKnownModules() {
+    modulesKnown = true;
   },
   setModule(id: CommunityModuleId, on: boolean) {
     state = { ...state, modules: { ...state.modules, [id]: on } };

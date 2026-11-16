@@ -28,6 +28,7 @@ import { outlineButton, PhotoImg, photoOr, StudioPhotoEdit, StudioTabs, useStudi
 import { LoungeComposer } from './LoungeComposer';
 import { LoungeAbout, LoungeAdmin, LoungeEvents, LoungeInvites, LoungeMembers } from './LoungeMorePanels';
 import { LoungeSide } from './LoungeSide';
+import { OlderPosts } from '@/features/feed/OlderPosts';
 
 type MoreView = 'about' | 'members' | 'events' | 'invites' | 'admin';
 type View = 'activity' | 'discussions' | 'questions' | `cat:${string}` | MoreView;
@@ -163,6 +164,7 @@ export function LoungePage({ slug }: { slug: string }) {
               {!activityOn && <EmptyState title="Activity is paused">Posting in this Space is switched off for now. Nothing has been deleted.</EmptyState>}
               {membersOnly}
               {canSeePosts && current === 'activity' && <PostList posts={posts} slug={space.slug} empty={<EmptyState title="Quiet in here for now">Be the first to start a conversation.</EmptyState>} />}
+              {canSeePosts && current === 'activity' && <OlderPosts key={posts.at(-1)?.post.id ?? 'none'} firstPage={posts} spaceId={space.id} spaceSlug={space.slug} />}
               {canSeePosts && current === 'questions' && (
                 <PostList posts={posts.filter((p) => p.post.kind === 'question')} slug={space.slug} empty={<EmptyState title="No questions yet">Ask one: choose “Question” in the composer.</EmptyState>} />
               )}
