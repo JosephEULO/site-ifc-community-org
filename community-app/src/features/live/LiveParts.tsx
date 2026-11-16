@@ -6,7 +6,7 @@ import { useLiveStatus } from '@/core/live/status';
 import { liveNow, type LiveSession } from '@/core/live';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
-import { Avatar, ButtonLink } from '@/design-system';
+import { Avatar, ButtonLink, memberHref } from '@/design-system';
 
 /** Sessions live now in Spaces this member can see. Refreshes every half minute. */
 export function useLiveNow() {
@@ -39,7 +39,7 @@ export function LiveNowBar() {
       className="relative mb-6 flex flex-col gap-4 overflow-visible rounded-xl border border-line bg-[linear-gradient(100deg,rgba(220,24,32,0.14),rgba(220,24,32,0.04)_40%,transparent_75%)] p-4 shadow-[inset_3px_0_0_var(--live-red)] sm:flex-row sm:items-center sm:gap-5 sm:p-5"
     >
       <div className="flex min-w-0 flex-1 items-center gap-4 sm:gap-5">
-        {s.host && <span className="shrink-0 pb-2"><Avatar member={s.host} size="feature" /></span>}
+        {s.host && <span className="shrink-0 pb-2"><Avatar member={s.host} size="feature" to={memberHref(s.host)} /></span>}
         <div className="flex min-w-0 flex-col gap-1">
           <span className="label-caps inline-flex items-center gap-2 text-[11px] text-[#ff8a8d]"><LiveDot />Live now</span>
           <p className="truncate font-display text-xl font-semibold leading-snug sm:text-[1.35rem]">{s.title}</p>

@@ -13,7 +13,7 @@ import { timeAgo } from '@/core/format';
 import { canModerate } from '@/core/permissions';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
-import { AiBadge, showsAiTag, Button, ButtonLink, Card, EmptyState, MockBadge, Notice, Skeleton, TabList, panelId, tabId, Avatar } from '@/design-system';
+import { AiBadge, showsAiTag, Button, ButtonLink, Card, EmptyState, MockBadge, Notice, Skeleton, TabList, panelId, tabId, Avatar, memberHref } from '@/design-system';
 import { AdminDialog, Errors, inputClass, labelClass } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { MediaEmbed } from '@/features/richtext/MediaEmbed';
@@ -64,7 +64,7 @@ export function LivePage() {
         </p>
         <h1 className="font-display text-4xl leading-tight">{session.title}</h1>
         <div className="flex flex-wrap items-center gap-3 text-sm">
-          {session.host && <Avatar member={session.host} size="sm" />}
+          {session.host && <Avatar member={session.host} size="sm" to={memberHref(session.host)} />}
           <span>{session.host ? <><Link to={`/members/${session.host.handle}`} className="font-medium hover:text-tungsten">{session.host.displayName}</Link>{showsAiTag(session.host) && <AiBadge />}</> : 'A host'} <span className="text-muted">· {sessionWhen(session)}</span></span>
           {canEnd && <Button type="button" variant="secondary" className="ml-auto px-3 py-2 text-xs" onClick={() => setEnding(true)}>End session</Button>}
         </div>

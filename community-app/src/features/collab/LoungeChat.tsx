@@ -6,7 +6,7 @@ import { hideLounge, listLounge, MESSAGE_LIMITS, postLounge } from '@/core/colla
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { canModerate } from '@/core/permissions';
-import { Avatar, Button, Skeleton } from '@/design-system';
+import { Avatar, Button, Skeleton, memberHref } from '@/design-system';
 import { Errors, inputClass } from '../admin/AdminDialog';
 import { useAdminMutation } from '../admin/useAdminMutation';
 import { ReportMessageDialog } from './shared';
@@ -36,7 +36,7 @@ export function LoungeChat() {
           <ol aria-label="Lounge messages" className="space-y-3">
             {data.map((m) => (
               <li key={m.id} className={clsx('flex gap-2 text-sm', m.hidden && 'opacity-60')}>
-                <Avatar member={m.author} size="sm" />
+                <Avatar member={m.author} size="sm" to={memberHref(m.author)} />
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-baseline gap-x-2">
                     {m.author.handle ? <Link to={`/members/${m.author.handle}`} className="font-medium hover:text-tungsten">{m.author.displayName}</Link> : <span className="font-medium">{m.author.displayName}</span>}

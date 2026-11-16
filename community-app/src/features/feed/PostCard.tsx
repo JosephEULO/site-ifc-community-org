@@ -13,7 +13,7 @@ import { TrashConfirm } from '@/features/admin/MoveToTrash';
 import { timeAgo } from '@/core/format';
 import { MAX_COMMENT_CHARS, MAX_POST_CHARS } from '@/core/profile/postSchema';
 import type { Comment, Post, ReactionKey } from '@/core/types';
-import { AiBadge, showsAiTag, Avatar, Button, Card, Icon, MockBadge, QuietBoundary, RoleLine } from '@/design-system';
+import { AiBadge, showsAiTag, Avatar, Button, Card, Icon, MockBadge, QuietBoundary, RoleLine, memberHref } from '@/design-system';
 import { PostMediaView } from './PostMedia';
 import { DeleteVideoDialog, ReplaceVideoDialog } from './VideoDialogs';
 import { RichText, RichTextField } from '@/features/richtext';
@@ -280,7 +280,7 @@ function PostCardInner({ item, spaceSlug, openComments = false }: PostCardProps)
                 const who = c.author ?? getMemberById(c.authorId);
                 return (
                   <li key={c.id} className="flex gap-3">
-                    {who && <Avatar member={who} size="sm" />}
+                    {who && <Avatar member={who} size="sm" to={memberHref(who)} />}
                     <div className={clsx('min-w-0 bg-surface-2 px-4 py-2.5 text-sm', editing === c.id && 'flex-1', c.hiddenAt && 'opacity-70')}>
                       <p className="flex items-baseline gap-1 font-medium">
                         <span>{who ? <><Link to={`/members/${who.handle}`} className="hover:underline">{who.displayName}</Link>{showsAiTag(who) && <AiBadge />}</> : 'Member'} <span className="ml-1 text-xs font-normal text-muted">{timeAgo(c.createdAt)}</span></span>
