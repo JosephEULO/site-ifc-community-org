@@ -10,11 +10,11 @@ import { joinSpace, joinState, spaceMemberCount, spaceTierNeeded } from '@/core/
 import { tierName } from '@/core/billing';
 import { getAttendance, RESOURCE_CATEGORIES, setRsvp, type NearbyMember } from '@/core/community';
 import type { CastingCall } from '@/core/collab';
-import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { rankedRoleLabels } from '@/core/taxonomy';
 import type { CommunityEvent, Member, ProjectPreview, Space } from '@/core/types';
 import { Icon } from '@/design-system';
+import { useRefreshSession } from '@/features/account/SessionSync';
 import { DateChip, PhotoImg, photoOr, Pill, SectionTitle, smallOutline, StudioCard, useStudioPhoto, whenLabel, outlineButton } from '../kit';
 import { poolPhoto } from '../photos';
 import { arrowLink, compactCount, MemberPhoto, MiniIcon, plainText, smallGold } from './bits';
@@ -113,8 +113,7 @@ export function Collaborators({ members, title, className }: { members: (Member 
 /** Join, open or explain a Space, with the same rules as the Spaces page's Join button. */
 function SpaceAction({ space }: { space: Space }) {
   const { viewer } = useViewer();
-  const bumpStore = useSession((s) => s.bumpStore);
-  const qc = useQueryClient();
+  const refreshSession = useRefreshSession();
   const [error, setError] = useState<string | null>(null);
   const state = joinState(viewer, space);
   const join = useMutation({
@@ -122,8 +121,7 @@ function SpaceAction({ space }: { space: Space }) {
     onSuccess: async (r) => {
       if (!r.ok) return setError(r.errors[0] ?? 'That didn’t work.');
       setError(null);
-      bumpStore();
-      await qc.invalidateQueries();
+      await refreshSession();
     },
   });
   const wide = clsx(smallOutline, 'w-full py-2');

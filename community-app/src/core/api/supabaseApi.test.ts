@@ -223,3 +223,28 @@ describe('the feed query (staging, 2026-11-14: the Lounge and the feed wouldn’
     expect(POST_SELECT).not.toMatch(/(^|[\s,])comments\(/);
   });
 });
+
+describe('joining a Space on Supabase (staging, 2026-11-16: "duplicate key value violates unique constraint space_members_pkey")', () => {
+  const spaceRow = { id: 's1', slug: 'sound', name: 'Sound', tagline: '', description: '', visibility: 'open', accent: 'tungsten', cover: null, icon: null };
+  const client = (insertError: { code: string; message: string } | null) => {
+    const spaces = { select: () => spaces, eq: () => spaces, single: async () => ({ data: spaceRow, error: null }) };
+    return {
+      auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) },
+      from: (name: string) => (name === 'space_members' ? { insert: async () => ({ error: insertError }) } : spaces),
+    } as unknown as SupabaseClient;
+  };
+
+  it('counts joining a Space you are already in as joined', async () => {
+    const { joinSpace } = await import('./supabaseApi');
+    setSupabaseClient(client({ code: '23505', message: 'duplicate key value violates unique constraint "space_members_pkey"' }));
+    const r = await joinSpace(mock.buildViewer('m-maya'), 's1');
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.value.slug).toBe('sound');
+  });
+
+  it('still explains a real refusal', async () => {
+    const { joinSpace } = await import('./supabaseApi');
+    setSupabaseClient(client({ code: '42501', message: 'new row violates row-level security policy for table "space_members"' }));
+    expect(await joinSpace(mock.buildViewer('m-maya'), 's1')).toEqual({ ok: false, errors: ['This Space is invite only.'] });
+  });
+});

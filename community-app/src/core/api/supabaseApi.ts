@@ -690,7 +690,9 @@ export const joinSpace: typeof Mock.joinSpace = async (_claimed, spaceId) => {
   const { data: auth } = await supabase().auth.getUser();
   if (!auth.user) return fail('Join the Collective first. It is free.');
   const { error } = await supabase().from('space_members').insert({ space_id: spaceId, profile_id: auth.user.id });
-  if (error) return fail(/row-level security/i.test(error.message) ? 'This Space is invite only.' : friendly(error));
+  // Joining twice is fine (staging, 2026-11-16): a second click, or a button that hadn't caught up yet, used to fail on
+  // space_members_pkey. Already a member (23505) counts as joined.
+  if (error && error.code !== '23505') return fail(/row-level security/i.test(error.message) ? 'This Space is invite only.' : friendly(error));
   const { data } = await supabase().from('spaces').select(SPACE_SELECT).eq('id', spaceId).single<SpaceRow>();
   return data ? { ok: true, value: toSpace(data) } : fail('Space not found.');
 };

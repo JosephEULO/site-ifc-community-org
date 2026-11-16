@@ -1,17 +1,17 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { isDefaultSpace, joinSpace, joinState, leaveSpace, spaceTierNeeded } from '@/core/api';
 import { tierName } from '@/core/billing';
-import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import type { Space } from '@/core/types';
 import { Button, ButtonLink, Icon } from '@/design-system';
+import { useRefreshSession } from '@/features/account/SessionSync';
 
 /** Join or leave a Space, or explain why the viewer can't (apply, invite only, sign in). */
 export function JoinButton({ space, compact = false }: { space: Space; compact?: boolean }) {
   const { viewer } = useViewer();
-  const bumpStore = useSession((s) => s.bumpStore);
-  const queryClient = useQueryClient();
+  // Reloads who you are too, so the live site's button turns into "Joined" instead of offering Join again.
+  const refreshSession = useRefreshSession();
   const [error, setError] = useState<string | null>(null);
   const state = joinState(viewer, space);
   const pad = compact ? 'px-4 py-2.5' : undefined;
@@ -21,8 +21,7 @@ export function JoinButton({ space, compact = false }: { space: Space; compact?:
     onSuccess: async (result) => {
       if (!result.ok) return setError(result.errors[0] ?? 'Something went wrong.');
       setError(null);
-      bumpStore();
-      await queryClient.invalidateQueries();
+      await refreshSession();
     },
   });
 
