@@ -11,6 +11,7 @@ import type { TierId } from '@/core/membership/moduleAccess';
 import { listResources } from '@/core/community';
 import { Button, ButtonLink, Card, EmptyState, ErrorList, fieldLabelClass, Icon, inputClass, MockBadge, PageHeader, Skeleton } from '@/design-system';
 import { AdminDialog } from '../admin/AdminDialog';
+import { ReportCardTeaser } from '../reportCard/ReportCardTeaser';
 
 const size = (b: number | null) => (b == null ? '' : b > 1_000_000 ? `${(b / 1_000_000).toFixed(1)} MB` : `${Math.round(b / 1000)} KB`);
 
@@ -189,6 +190,7 @@ export function ResourcesPage() {
       <PageHeader eyebrow="Tools" title="Resource library" actions={<div className="flex flex-wrap items-center gap-3">{COMMUNITY_IS_DEMO && <MockBadge>Sample files</MockBadge>}{team && <Button type="button" onClick={() => setDialog({})}>Add a resource</Button>}</div>}>
         Agreements, releases, call sheets and templates the Collective uses, including Joseph’s Sweat Equity Agreement and Actor’s Bill of Rights.
       </PageHeader>
+      <ReportCardTeaser />
       {anyLocked && <p role="note" className="mb-4 flex items-center gap-2 border border-tungsten/40 bg-tungsten-soft px-4 py-3 text-sm"><Icon name="lock" className="size-4 text-tungsten" />You can browse the titles. Opening files starts at Aspiring Storyteller. <a href="/settings#membership" className="ml-auto text-tungsten hover:underline">See tiers</a></p>}
       <div className="mb-5 flex flex-col gap-3 sm:flex-row">
         <label className="flex-1"><span className="sr-only">Search the library</span><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the library" className={inputClass} /></label>

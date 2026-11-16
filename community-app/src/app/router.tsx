@@ -66,6 +66,8 @@ const UnsubscribePage = lazy(() => import('@/features/live/UnsubscribePage').the
 const FiscalPage = lazy(() => import('@/features/fiscal/FiscalPage').then((m) => ({ default: m.FiscalPage })));
 const FiscalApplyPage = lazy(() => import('@/features/fiscal/FiscalApplyPage').then((m) => ({ default: m.FiscalApplyPage })));
 const FiscalProjectPage = lazy(() => import('@/features/fiscal/FiscalProjectPage').then((m) => ({ default: m.FiscalProjectPage })));
+const ReportCardPage = lazy(() => import('@/features/reportCard/ReportCardPage').then((m) => ({ default: m.ReportCardPage })));
+const ReportCardCompanyPage = lazy(() => import('@/features/reportCard/ReportCardCompanyPage').then((m) => ({ default: m.ReportCardCompanyPage })));
 const AdminPage = lazy(() => import('@/features/admin/AdminPage').then((m) => ({ default: m.AdminPage })));
 
 export const routes: RouteObject[] = [
@@ -111,6 +113,9 @@ export const routes: RouteObject[] = [
       { path: 'rough-cuts/:id', element: <ModuleGate id="rough_cuts" label="Rough Cuts"><FilmPage kind="rough_cut" /></ModuleGate> },
       { path: 'talent', element: <ModuleGate id="talent" label="Actors & Crew"><ActorsCrewPage /></ModuleGate> },
       { path: 'resources', element: <ModuleGate id="resources" label="the resource library"><ResourcesPage /></ModuleGate> },
+      // Distributor report card (Builder 3, 2026-11-16): inside the Resource Library; it gates itself like Fiscal Sponsorship.
+      { path: 'resources/report-card', element: <ModuleGate id="resources" label="the resource library"><ReportCardPage /></ModuleGate> },
+      { path: 'resources/report-card/:slug', element: <ModuleGate id="resources" label="the resource library"><ReportCardCompanyPage /></ModuleGate> },
       { path: 'discover', element: <ModuleGate id="discovery" label="Discover"><ByLayout studio={<StudioDiscover />}><DiscoverPage /></ByLayout></ModuleGate> },
       { path: 'search', element: <SearchPage /> },
       { path: 'saved', element: <SavedPage /> },
