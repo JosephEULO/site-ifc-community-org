@@ -47,7 +47,8 @@ describe('Demo Content (Joey, 2026-11-16)', () => {
     await user.click(screen.getByRole('button', { name: 'Send' }));
     expect(await screen.findByText('Replies are written by AI.', {}, W)).toHaveAttribute('role', 'note');
     expect(router.state.location.pathname).toMatch(/^\/messages\//);
-    expect((await screen.findAllByText(/an AI replies as me/, {}, W)).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText(/Thanks for the message! I’m Marcus Reed\.$/, {}, W)).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/fixed answer/)).toBeNull();
   }, 15_000);
 
   it('gives each demo person a full profile: bio, skills, credits and gear (Joey: "full bios for each demo member")', async () => {

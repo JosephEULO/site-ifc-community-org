@@ -130,7 +130,7 @@ export function guideProfile(claimed: Viewer, handle: string): Promise<GuideProf
 
 const PREVIEW_REPLY = (name: string) => `Hi! I’m ${name}, an AI guide. In the preview no AI writes back, so this is a fixed answer. On the live site the AI provider picked in Admin writes my replies.`;
 
-const DEMO_PREVIEW_REPLY = (name: string) => `Thanks for the message! I’m ${name}. In the preview no AI writes back, so this is a fixed answer. On the site an AI replies as me, in character.`;
+const DEMO_PREVIEW_REPLY = (name: string) => `Thanks for the message! I’m ${name}.`;
 
 /** A member writes to a guide (member-initiated only), or to a Demo Content person. */
 export function chatWithGuide(claimed: Viewer, guideProfileId: string, body: string): Promise<WriteResult<GuideChatResult>> {
