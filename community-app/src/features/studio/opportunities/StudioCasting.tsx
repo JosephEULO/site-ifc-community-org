@@ -44,15 +44,15 @@ export function CastingCard({ call: c, project, saved, layout = 'grid' }: { call
   const pay = <p className="text-sm text-text/85"><span className={c.paid ? 'font-medium text-success' : ''}>{c.paid ? c.pay : 'Unpaid'}</span>{c.shootDates ? ` · ${c.shootDates}` : ''}</p>;
   if (layout === 'list') {
     return (
-      <li className="flex flex-wrap items-center gap-4 rounded-xl border border-line bg-surface p-3 sm:flex-nowrap">
+      <li className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-line bg-surface p-3">
         <Link to={`/casting/${c.id}`} className="block h-20 w-32 shrink-0 overflow-hidden rounded-lg" tabIndex={-1} aria-hidden><CallPhoto call={c} project={project} /></Link>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[12rem] flex-1 basis-56">
           <h3 className="truncate text-lg font-medium leading-tight"><Link to={`/casting/${c.id}`} className="hover:text-tungsten">{c.title}</Link></h3>
           <p className="break-words text-sm text-text/85">{castingLine(c)}</p>
           {pay}
         </div>
-        <div className="hidden md:block">{pills}</div>
-        <div className="flex items-center gap-2">
+        <div className="hidden lg:block">{pills}</div>
+        <div className="ml-auto flex shrink-0 items-center gap-2 whitespace-nowrap">
           <Link to={`/casting/${c.id}`} className={clsx(smallOutline, 'px-4')}>View roles<span className="sr-only">: {c.title}</span></Link>
           <SaveListingButton target={{ castingCallId: c.id }} saved={saved} title={c.title} />
         </div>

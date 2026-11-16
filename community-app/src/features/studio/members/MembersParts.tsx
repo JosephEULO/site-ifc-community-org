@@ -157,11 +157,11 @@ function StaffMenu({ member, inSpotlight }: { member: Member; inSpotlight: boole
   );
 }
 
-function SkillPills({ member }: { member: Member }) {
+function SkillPills({ member, align = 'center' }: { member: Member; align?: 'center' | 'start' }) {
   const pills = (member.skills?.length ? member.skills : rankedRoleLabels(member.roles).slice(1).map((r) => r.label)).slice(0, 3);
   if (!pills.length) return null;
   return (
-    <ul className="flex flex-wrap justify-center gap-1.5" aria-label={`Skills of ${member.displayName}`}>
+    <ul className={clsx('flex flex-wrap gap-1.5', align === 'center' ? 'justify-center' : 'justify-start')} aria-label={`Skills of ${member.displayName}`}>
       {pills.map((p) => <li key={p} className="rounded-md border border-line bg-surface-2 px-2 py-0.5 text-xs">{p}</li>)}
     </ul>
   );
@@ -183,15 +183,19 @@ export function MemberCard({ member, saved, inSpotlight, layout }: { member: Mem
   );
   if (layout === 'list') {
     return (
-      <li className="flex flex-wrap items-center gap-4 rounded-xl border border-line bg-surface p-3 sm:flex-nowrap">
-        <MemberPhoto member={member} to={`/members/${member.handle}`} className="size-16 shrink-0 rounded-[22%]" initialsClass="text-xl" />
-        <div className="min-w-0 flex-1">
-          <h3 className="flex items-center gap-1.5 text-lg font-medium leading-tight"><span className="truncate">{member.displayName}</span>{member.verified && <VerifiedCheck />}</h3>
-          {line && <p className="break-words text-sm text-text/85">{line}</p>}
-          <div className="mt-1 flex flex-wrap items-center gap-2"><OnlinePill id={member.id} />{member.availability && <span className="text-xs text-success">{AVAILABILITY_LABELS[member.availability]}</span>}</div>
+      // The row wraps instead of squeezing: the text column keeps at least 12rem (it used to collapse to one
+      // letter wide when the staff menu took the full row), and the staff menu sits on its own line below.
+      <li className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-3" data-testid="member-list-row">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <MemberPhoto member={member} to={`/members/${member.handle}`} className="size-16 shrink-0 rounded-[22%]" initialsClass="text-xl" />
+          <div className="min-w-[12rem] flex-1 basis-56" data-testid="member-list-text">
+            <h3 className="flex items-center gap-1.5 text-lg font-medium leading-tight"><span className="truncate">{member.displayName}</span>{member.verified && <VerifiedCheck />}</h3>
+            {line && <p className="break-words text-sm text-text/85">{line}</p>}
+            <div className="mt-1 flex flex-wrap items-center gap-2"><OnlinePill id={member.id} />{member.availability && <span className="text-xs text-success">{AVAILABILITY_LABELS[member.availability]}</span>}</div>
+            <div className="mt-2 hidden md:block"><SkillPills member={member} align="start" /></div>
+          </div>
+          <div className="ml-auto flex shrink-0 items-center gap-2 whitespace-nowrap">{profile}<SaveButton member={member} saved={saved} /></div>
         </div>
-        <div className="hidden max-w-xs md:block"><SkillPills member={member} /></div>
-        <div className="flex items-center gap-2">{profile}<SaveButton member={member} saved={saved} /></div>
         <StaffMenu member={member} inSpotlight={inSpotlight} />
       </li>
     );
