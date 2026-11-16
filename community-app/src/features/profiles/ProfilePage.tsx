@@ -101,7 +101,7 @@ export function ProfilePage() {
 
       {current === 'Profile' && (
       <div {...(canEditPictures ? { role: 'tabpanel', id: panelId('Profile'), 'aria-labelledby': tabId('Profile') } : {})}>
-        <ProfileSections member={member} isOwner={isOwner} posts={posts} canArrange={canEditMemberProfile(viewer, member)} onSaved={() => void refresh({ ok: true })} />
+        <ProfileSections member={member} isOwner={isOwner} posts={posts} canArrange={canEditMemberProfile(viewer, member)} onSaved={() => void refresh({ ok: true })} startArranging={params.get('arrange') === '1'} />
       </div>
       )}
     </div>

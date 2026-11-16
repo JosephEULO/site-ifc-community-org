@@ -4,7 +4,7 @@ import { RichText } from '@/features/richtext';
 import { saveProfileLayout } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { getCategory, rankedRoleLabels } from '@/core/taxonomy';
-import { DEFAULT_PROFILE_LAYOUT, moveAcross, moveWithin, normalizeLayout, sameLayout, sectionLabel, type ProfileColumn, type ProfileLayout, type ProfileSectionId } from '@/core/profile/layout';
+import { DEFAULT_PROFILE_LAYOUT, moveAcross, moveWithin, normalizeLayout, sameLayout, type ProfileColumn, type ProfileLayout, type ProfileSectionId } from '@/core/profile/layout';
 import type { Member } from '@/core/types';
 import type { FeedItem } from '@/core/api/mockApi';
 import { Button, Card, EmptyState, Reveal } from '@/design-system';
@@ -12,20 +12,25 @@ import { Errors } from '../admin/AdminDialog';
 import { PortfolioView } from './portfolio/PortfolioView';
 import { PostCard } from '../feed/PostCard';
 import { ProfileLinkIcons } from './SocialIcon';
+import { ProfileSectionDnd, SortableColumn, SortableSection, useArrangeLayout } from './ProfileSectionDnd';
 
 const SLOT_NAMES = ['Primary', 'Secondary', 'Third'];
 
 /**
- * A profile's sections in two columns, in the order the member chose (Joey, 2026-11-14). The member, moderators and the
- * Super Admin can arrange them: up and down within a column, or across to the other column. Buttons rather than
- * dragging, so it works the same with a mouse, a finger, a keyboard or a screen reader.
+ * A profile's sections in two columns, in the order the member chose (Joey, 2026-11-14), which everyone who views the
+ * profile sees. The member, moderators and the Super Admin can arrange them: drag a section by its handle (Joey, Nov 16:
+ * "Yes, draggable"; mouse, touch or keyboard), or use Up, Down and the other-column button, which work the same with a
+ * finger on a phone or a screen reader. "Reset to default" goes back to the usual order. A moderator's change goes in
+ * the Audit log, like other profile edits.
  */
-export function ProfileSections({ member, isOwner, posts, canArrange, onSaved }: {
+export function ProfileSections({ member, isOwner, posts, canArrange, onSaved, startArranging = false }: {
   member: Member; isOwner: boolean; posts: FeedItem[]; canArrange: boolean; onSaved: () => void;
+  /** Opened from the profile editor's "Arrange sections" link. */
+  startArranging?: boolean;
 }) {
   const { viewer } = useViewer();
   const saved = normalizeLayout(member.layout ?? DEFAULT_PROFILE_LAYOUT);
-  const [draft, setDraft] = useState<ProfileLayout | null>(null);
+  const [draft, setDraft] = useState<ProfileLayout | null>(canArrange && startArranging ? saved : null);
   const [errors, setErrors] = useState<string[]>([]);
   const [pending, setPending] = useState(false);
   const layout = draft ?? saved;
@@ -106,30 +111,15 @@ export function ProfileSections({ member, isOwner, posts, canArrange, onSaved }:
 
   const column = (col: ProfileColumn) => {
     const Tag = col === 'side' ? 'aside' : 'div';
-    return (
-    <Tag className={clsx('flex min-w-0 flex-col', col === 'side' ? 'gap-5' : 'gap-8')} {...(col === 'side' ? { 'aria-label': 'About this member' } : {})}>
-      {layout[col].map((id, i) => {
-        const content = body(id);
-        if (!content) return null;
-        if (!arranging) return <div key={id}>{content}</div>;
-        const name = sectionLabel(id);
-        return (
-          <div key={id} className="rounded-[var(--radius-card)] border border-dashed border-tungsten/60 p-2">
-            <div role="group" aria-label={`Move ${name}`} className="mb-2 flex flex-wrap items-center gap-1 text-xs">
-              <span className="label-caps mr-auto px-1 text-tungsten">{name}</span>
-              <Button type="button" variant="ghost" className="px-2 py-1 text-xs" disabled={i === 0} onClick={() => setDraft(moveWithin(layout, id, -1))}>Up<span className="sr-only">: {name}</span></Button>
-              <Button type="button" variant="ghost" className="px-2 py-1 text-xs" disabled={i === layout[col].length - 1} onClick={() => setDraft(moveWithin(layout, id, 1))}>Down<span className="sr-only">: {name}</span></Button>
-              <Button type="button" variant="ghost" className="px-2 py-1 text-xs" onClick={() => setDraft(moveAcross(layout, id))}>
-                {col === 'side' ? 'To main column' : 'To side column'}<span className="sr-only">: {name}</span>
-              </Button>
-            </div>
-            <div className="pointer-events-none opacity-90" inert>{content}</div>
-          </div>
-        );
-      })}
-      {arranging && layout[col].length === 0 && <p className="rounded-[var(--radius-card)] border border-dashed border-line p-6 text-center text-sm text-muted">Nothing in this column yet.</p>}
-    </Tag>
-    );
+    const tagProps = col === 'side' ? { 'aria-label': 'About this member' } : {};
+    if (!arranging) {
+      return (
+        <Tag className={clsx('flex min-w-0 flex-col', col === 'side' ? 'gap-5' : 'gap-8')} {...tagProps}>
+          {layout[col].map((id) => { const content = body(id); return content ? <div key={id}>{content}</div> : null; })}
+        </Tag>
+      );
+    }
+    return <Tag className="flex min-w-0 flex-col" {...tagProps}><ArrangeColumn col={col} layout={layout} body={body} setDraft={setDraft} /></Tag>;
   };
 
   return (
@@ -138,8 +128,8 @@ export function ProfileSections({ member, isOwner, posts, canArrange, onSaved }:
         <div className="flex flex-wrap items-center justify-end gap-3">
           {arranging ? (
             <>
-              <p className="mr-auto text-sm text-muted">Move sections up, down or to the other column, then save.{!isOwner && ' The change is noted in the Audit log with your name.'}</p>
-              <Button type="button" variant="ghost" onClick={() => setDraft(DEFAULT_PROFILE_LAYOUT)} disabled={sameLayout(layout, DEFAULT_PROFILE_LAYOUT)}>Reset</Button>
+              <p className="mr-auto text-sm text-muted">Drag sections by their handle, or use Up, Down and the column buttons, then save. Everyone who views the profile sees this order.{!isOwner && ' The change is noted in the Audit log with your name.'}</p>
+              <Button type="button" variant="ghost" onClick={() => setDraft(DEFAULT_PROFILE_LAYOUT)} disabled={sameLayout(layout, DEFAULT_PROFILE_LAYOUT)}>Reset to default</Button>
               <Button type="button" variant="ghost" onClick={() => { setDraft(null); setErrors([]); }}>Cancel</Button>
               <Button type="button" onClick={save} disabled={pending || sameLayout(layout, saved)}>Save layout</Button>
             </>
@@ -149,10 +139,40 @@ export function ProfileSections({ member, isOwner, posts, canArrange, onSaved }:
         </div>
       )}
       <Errors errors={errors} />
-      <div className="grid gap-8 lg:grid-cols-[320px_minmax(0,1fr)]">
-        {column('side')}
-        {column('main')}
-      </div>
+      {arranging ? (
+        <ProfileSectionDnd layout={layout} onChange={setDraft}>
+          <div className="grid gap-8 lg:grid-cols-[320px_minmax(0,1fr)]">
+            {column('side')}
+            {column('main')}
+          </div>
+        </ProfileSectionDnd>
+      ) : (
+        <div className="grid gap-8 lg:grid-cols-[320px_minmax(0,1fr)]">
+          {column('side')}
+          {column('main')}
+        </div>
+      )}
     </div>
+  );
+}
+
+/** One column while arranging, drawn in the held order during a drag. Sections with nothing to show still appear, so
+ * they can be placed before they have content. */
+function ArrangeColumn({ col, layout, body, setDraft }: {
+  col: ProfileColumn; layout: ProfileLayout; body: (id: ProfileSectionId) => React.ReactNode; setDraft: (l: ProfileLayout) => void;
+}) {
+  const shown = useArrangeLayout(layout);
+  const ids = shown[col];
+  return (
+    <SortableColumn id={col} ids={ids}>
+      {ids.map((id, i) => (
+        <SortableSection key={id} id={id} place={`${i + 1} of ${ids.length}`}
+          onUp={i > 0 ? () => setDraft(moveWithin(layout, id, -1)) : undefined}
+          onDown={i < ids.length - 1 ? () => setDraft(moveWithin(layout, id, 1)) : undefined}
+          across={{ label: col === 'side' ? 'To main column' : 'To side column', go: () => setDraft(moveAcross(layout, id)) }}>
+          {body(id) ?? <p className="p-3 text-sm text-muted">Nothing here yet.</p>}
+        </SortableSection>
+      ))}
+    </SortableColumn>
   );
 }
