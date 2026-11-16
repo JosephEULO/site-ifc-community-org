@@ -54,7 +54,7 @@ function ResourceDialog({ resource, onClose }: { resource?: Resource; onClose: (
     onSuccess: (r) => { if (!r.ok) return setErrors(r.errors); void qc.invalidateQueries({ queryKey: ['resources'] }); onClose(); },
   });
   return (
-    <AdminDialog title={resource ? `New version of ${resource.title}` : 'Add a resource'} description={resource ? 'The earlier versions stay listed underneath.' : 'Members from Aspiring Storyteller up can open it. Add its picture from the listing once it’s saved.'} onClose={onClose}>
+    <AdminDialog title={resource ? `New version of ${resource.title}` : 'Add a resource'} description={resource ? 'The earlier versions stay listed underneath.' : 'Members from Emerging Storyteller up can open it. Add its picture from the listing once it’s saved.'} onClose={onClose}>
       <form className="mt-5 flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         {errors.length > 0 && <ErrorList errors={errors} />}
         {!resource && (
@@ -191,7 +191,7 @@ export function ResourcesPage() {
         Agreements, releases, call sheets and templates the Collective uses, including Joseph’s Sweat Equity Agreement and Actor’s Bill of Rights.
       </PageHeader>
       <ReportCardTeaser />
-      {anyLocked && <p role="note" className="mb-4 flex items-center gap-2 border border-tungsten/40 bg-tungsten-soft px-4 py-3 text-sm"><Icon name="lock" className="size-4 text-tungsten" />You can browse the titles. Opening files starts at Aspiring Storyteller. <a href="/settings#membership" className="ml-auto text-tungsten hover:underline">See tiers</a></p>}
+      {anyLocked && <p role="note" className="mb-4 flex items-center gap-2 border border-tungsten/40 bg-tungsten-soft px-4 py-3 text-sm"><Icon name="lock" className="size-4 text-tungsten" />You can browse the titles. Opening files starts at Emerging Storyteller. <a href="/settings#membership" className="ml-auto text-tungsten hover:underline">See tiers</a></p>}
       <div className="mb-5 flex flex-col gap-3 sm:flex-row">
         <label className="flex-1"><span className="sr-only">Search the library</span><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the library" className={inputClass} /></label>
         <label><span className="sr-only">Category</span>

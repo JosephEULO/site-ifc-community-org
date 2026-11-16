@@ -91,7 +91,7 @@ function Stage({ session, isHost }: { session: LiveSession; isHost: boolean }) {
   if (session.kind !== 'camera' && session.url === null) {
     return (
       <Card className="flex flex-col items-start gap-3 p-6">
-        <h2 className="font-display text-2xl">Live is part of Aspiring Storyteller and up</h2>
+        <h2 className="font-display text-2xl">Live is part of Emerging Storyteller and up</h2>
         <p className="text-sm text-muted">Upgrade your membership to watch live sessions, chat and ask questions.</p>
         <ButtonLink to="/settings#membership">See memberships</ButtonLink>
       </Card>

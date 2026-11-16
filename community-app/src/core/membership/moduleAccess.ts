@@ -28,7 +28,7 @@ export const DEFAULT_ACCESS: Record<TieredModuleId, AccessRule> = {
   jobs: { kind: 'min', tier: 'community', below: 'locked' },
   rough_cuts: { kind: 'min', tier: 'community', below: 'locked' },
   screening: { kind: 'min', tier: 'community', below: 'locked' },
-  // Plan section 2i: Aspiring Storyteller and up watch Live (milestone 9b).
+  // Plan section 2i: Emerging Storyteller and up watch Live (milestone 9b).
   live: { kind: 'min', tier: 'storyteller', below: 'locked' },
 };
 

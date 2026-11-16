@@ -163,7 +163,7 @@ describe('Projects & Challenges', () => {
     const free = await person(db, 'Sam Rivera');
     const p = await project(db, owner);
     await db.as(free.id);
-    expect(await db.fails("select public.request_to_join($1, 'Gaffer', 'I have a small lighting kit.')", [p])).toMatch(/Aspiring Storyteller/);
+    expect(await db.fails("select public.request_to_join($1, 'Gaffer', 'I have a small lighting kit.')", [p])).toMatch(/Emerging Storyteller/);
     await db.as(nia.id);
     const req = (await db.one<{ id: string }>("select public.request_to_join($1, 'Costume designer', 'Period costume is my thing.') id", [p])).id;
     expect((await notices(db, owner, 'join_request')).map((n) => n.link)).toEqual([`/projects/${p}`]);

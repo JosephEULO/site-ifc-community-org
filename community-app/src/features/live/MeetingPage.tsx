@@ -50,7 +50,7 @@ export function MeetingPage() {
       {meeting.status === 'live' && (canJoin
         ? <Room meeting={meeting} canRun={canRun} />
         : <Card className="flex flex-col items-start gap-3 p-6">
-            <h2 className="font-display text-2xl">Meetings are part of Aspiring Storyteller and up</h2>
+            <h2 className="font-display text-2xl">Meetings are part of Emerging Storyteller and up</h2>
             <p className="text-sm text-muted">Upgrade your membership to join meetings on video.</p>
             <ButtonLink to="/settings#membership">See memberships</ButtonLink>
           </Card>)}

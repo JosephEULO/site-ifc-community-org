@@ -17,7 +17,7 @@ function renderAt(path: string) {
 
 describe('module access by tier', () => {
   it('follows the minimum tier or a pick of tiers, and the super-admin always has full use', () => {
-    // m-maya is Talent, m-sam is Aspiring Storyteller, m-rosa is Filmmaker.
+    // m-maya is Talent, m-sam is Emerging Storyteller, m-rosa is Filmmaker.
     const min: AccessRule = { kind: 'min', tier: 'filmmaker', below: 'locked' };
     expect(accessFor(min, 'm-rosa', false)).toBe('full');
     expect(accessFor(min, 'm-maya', false)).toBe('locked');
