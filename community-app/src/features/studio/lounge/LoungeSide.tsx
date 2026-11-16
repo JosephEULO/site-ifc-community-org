@@ -4,24 +4,26 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { getEvents, getMemberById, getProjects } from '@/core/api';
+import { getEvents, getProjects } from '@/core/api';
 import { LAB_SPACE_ID } from '@/core/api/seed';
 import { useViewer } from '@/core/auth/useViewer';
 import { visibleModules } from '@/core/modules/registry';
-import type { CommunityEvent, Member, MockStill, ProjectPreview } from '@/core/types';
+import type { CommunityEvent, MockStill, ProjectPreview } from '@/core/types';
 import { Avatar, Icon } from '@/design-system';
 import { useOnline } from '@/features/community/OnlinePresence';
 import { DateChip, outlineButton, PhotoImg, photoOr, SectionTitle, StudioCard, StudioPhotoEdit, useStudioPhoto, whenLabel } from '../kit';
 import { poolPhoto } from '../photos';
 import { nextEvents } from '../events/eventFilters';
 import { LineIcon } from '../events/icons';
+import { pickMembers, useMembersById } from '@/core/members/useMembersById';
 
 const SHOWN_ONLINE = 5;
 
 /** Online now: members only, from the site's live presence (the same list that draws the green dots). */
 function OnlineNow({ canSeeDirectory }: { canSeeDirectory: boolean }) {
   const ids = useOnline((s) => s.ids);
-  const people = [...ids].map((id) => getMemberById(id)).filter((m): m is Member => Boolean(m));
+  const online = [...ids];
+  const people = pickMembers(useMembersById(online), online);
   if (people.length === 0) return null;
   const extra = people.length - SHOWN_ONLINE;
   return (

@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import clsx from 'clsx';
 import { Link } from 'react-router';
-import { getEmailDelivery, getLabEmails, getMemberById, listApplications, reviewApplication, type ApplicationWithMember, type ReviewDecision } from '@/core/api';
+import { getEmailDelivery, getLabEmails, listApplications, reviewApplication, type ApplicationWithMember, type ReviewDecision } from '@/core/api';
 import { renderLabEmail, TEMPLATE_NAMES } from '@/core/email/labEmails';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
@@ -14,6 +14,7 @@ import { MAX_REVIEW_NOTE } from '@/core/lab/applicationSchema';
 import type { ApplicationAction, LabApplication } from '@/core/types';
 import { Avatar, Button, Card, EmptyState, Icon, MockBadge, Pill, RoleLine } from '@/design-system';
 import { AnswerList } from '../lab/ApplyPage';
+import { useMembersById } from '@/core/members/useMembersById';
 
 const filters: { status: LabApplication['status']; label: string }[] = [
   { status: 'pending', label: 'Pending' },
@@ -167,6 +168,7 @@ function ApplicationEmails({ applicationId, name }: { applicationId: string; nam
 function ApplicationCard({ row }: { row: ApplicationWithMember }) {
   const [decision, setDecision] = useState<ReviewDecision | null>(null);
   const { application: app, member } = row;
+  const actors = useMembersById(app.history.filter((ev) => !ev.actorName).map((ev) => ev.actorId));
   const open = app.status === 'pending' || app.status === 'more_information_requested';
   return (
     <Card as="article" className="flex flex-col gap-5 p-5 sm:p-6">
@@ -190,7 +192,7 @@ function ApplicationCard({ row }: { row: ApplicationWithMember }) {
               <span className="w-28 shrink-0 text-xs text-muted"><time dateTime={ev.at}>{timeAgo(ev.at)}</time></span>
               <span>
                 {actionLabel[ev.action]}
-                <span className="text-muted"> by {ev.actorName ?? getMemberById(ev.actorId)?.displayName ?? 'unknown'}</span>
+                <span className="text-muted"> by {ev.actorName ?? (ev.actorId ? actors.get(ev.actorId)?.displayName : undefined) ?? 'unknown'}</span>
                 {ev.toStatus && <span className="block text-xs text-muted">{ev.fromStatus ? statusWord[ev.fromStatus] : 'New'} → {statusWord[ev.toStatus]}</span>}
                 {ev.note && <span className="mt-0.5 block text-xs italic text-text/75">To {member.displayName}: "{richTextPlain(ev.note)}"</span>}
                 {ev.internalNote && <span className="mt-0.5 block text-xs text-tungsten">Internal note: "{richTextPlain(ev.internalNote)}"</span>}

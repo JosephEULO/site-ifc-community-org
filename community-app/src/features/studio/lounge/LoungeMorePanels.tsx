@@ -4,7 +4,7 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
-import { DEFAULT_BANNER_SHADE, getMemberById, getSpaceEvents, getSpaceMembers, setPageAbout, setPageShowAvatar, setSpaceBannerShade, setSpacePicture, spaceIcon } from '@/core/api';
+import { DEFAULT_BANNER_SHADE, getSpaceEvents, getSpaceMembers, setPageAbout, setPageShowAvatar, setSpaceBannerShade, setSpacePicture, spaceIcon } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { getRole } from '@/core/taxonomy';
@@ -16,11 +16,12 @@ import { useRefreshAfterPicture } from '@/features/media/usePictureSaver';
 import { SpaceInvitesPanel } from '@/features/spaces/SpaceInvites';
 import { visibilityExplainer } from '@/features/spaces/SpacesPage';
 import { DateChip, Pill, StudioCard, toneFor, whenLabel } from '../kit';
+import { pickMembers, useMembersById } from '@/core/members/useMembersById';
 
 export function LoungeAbout({ space, canAdmin, editing, onEditingChange }: { space: Space; canAdmin: boolean; editing: boolean; onEditingChange: (on: boolean) => void }) {
   const { viewer } = useViewer();
   const refresh = useRefreshAfterPicture();
-  const moderators = (space.moderatorIds ?? []).map((id) => getMemberById(id)).filter((m) => m !== undefined);
+  const moderators = pickMembers(useMembersById(space.moderatorIds ?? []), space.moderatorIds ?? []);
   return (
     <StudioCard className="grid gap-6 p-6 md:grid-cols-2">
       <EditableAbout

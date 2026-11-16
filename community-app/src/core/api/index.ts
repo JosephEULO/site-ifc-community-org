@@ -72,6 +72,7 @@ export const getSpace = pick('getSpace');
 export const joinSpace = pick('joinSpace');
 export const leaveSpace = pick('leaveSpace');
 export const getMembers = pick('getMembers');
+export const getMembersByIds = pick('getMembersByIds');
 export const getSpaceMembers = pick('getSpaceMembers');
 export const findMentionCandidates = pick('findMentionCandidates');
 export const removeMyTag = pick('removeMyTag');

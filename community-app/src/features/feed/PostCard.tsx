@@ -6,7 +6,7 @@ import clsx from 'clsx';
 import { AnimatePresence, m } from 'motion/react';
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
-import { addComment, canEditWriting, removePostVideo, restorePostVideo, editComment, editPost, getMemberById, isTaggedIn, removeMyTag, setCommentHidden, setPostHidden, setPostPinned, taggedHandles, visibleComments, hasReacted, reactionCount, toggleReaction, type FeedItem } from '@/core/api';
+import { addComment, canEditWriting, removePostVideo, restorePostVideo, editComment, editPost, isTaggedIn, removeMyTag, setCommentHidden, setPostHidden, setPostPinned, taggedHandles, visibleComments, hasReacted, reactionCount, toggleReaction, type FeedItem } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { canModerate, canModerateInSpace, isSuperAdmin } from '@/core/permissions';
 import { TrashConfirm } from '@/features/admin/MoveToTrash';
@@ -20,6 +20,7 @@ import { RichText, RichTextField } from '@/features/richtext';
 import { richTextLength } from '@/core/richtext';
 import { AnswerControls, PollView, SaveButton } from '../community/PostExtras';
 import { ReportDialog } from '@/features/moderation/ReportDialog';
+import { useMembersById } from '@/core/members/useMembersById';
 
 const reactionMeta: Record<ReactionKey, { label: string; icon: 'applause' | 'insight' | 'heart' }> = {
   applause: { label: 'Applause', icon: 'applause' },
@@ -161,6 +162,7 @@ function PostCardInner({ item, spaceSlug, openComments = false }: PostCardProps)
     ...(me && me !== post.authorId ? [{ key: 'report', label: 'Report post', run: () => setReporting({ authorName: author.displayName }) }] : []),
   ];
   const comments = visibleComments(viewer, post);
+  const commenters = useMembersById(comments.filter((c) => !c.author).map((c) => c.authorId));
   const saveComment = (c: Comment) => async (body: string) => {
     const result = await editComment(viewer, post.id, c.id, body);
     if (!result.ok) return result.errors[0] ?? 'Something went wrong.';
@@ -277,7 +279,7 @@ function PostCardInner({ item, spaceSlug, openComments = false }: PostCardProps)
             <ul className="flex flex-col gap-3 pt-3">
               {comments.length === 0 && <li className="text-sm text-muted">No comments yet. Start the conversation.</li>}
               {comments.map((c) => {
-                const who = c.author ?? getMemberById(c.authorId);
+                const who = c.author ?? commenters.get(c.authorId);
                 return (
                   <li key={c.id} className="flex gap-3">
                     {who && <Avatar member={who} size="sm" to={memberHref(who)} />}

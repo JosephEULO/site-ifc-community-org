@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { getMemberById, getProjects, isModuleOn } from '@/core/api';
+import { getProjects, isModuleOn } from '@/core/api';
 import {
   answerJoinRequest, challengeEntries, getProjectDetail, leaveProject, listCastingCalls, postingAccess, requestToJoin, withdrawJoinRequest,
 } from '@/core/collab';
@@ -16,6 +16,7 @@ import { useAdminMutation } from '../admin/useAdminMutation';
 import { CastingCallCard, CastingCallDialog } from './CastingPage';
 import { FilmCard, SubmitFilmDialog } from './FilmsPage';
 import { MemberChip, shortDate } from './shared';
+import { useMembersById } from '@/core/members/useMembersById';
 
 function AskToJoinDialog({ project, onClose }: { project: ProjectPreview; onClose: () => void }) {
   const { viewer } = useViewer();
@@ -42,6 +43,7 @@ export function ProjectPage({ kind }: { kind: ProjectPreview['kind'] }) {
   const version = useSession((s) => s.storeVersion);
   const { data: projects, isLoading } = useQuery({ queryKey: ['projects', version], queryFn: getProjects });
   const project = projects?.find((p) => p.id === id);
+  const owners = useMembersById([project?.ownerId]);
   const { data: detail } = useQuery({ queryKey: ['project-detail', id, viewer.member?.id, version], queryFn: () => getProjectDetail(viewer, id), enabled: Boolean(project) });
   const { data: calls } = useQuery({ queryKey: ['casting', 'project', id, viewer.member?.id, version], queryFn: () => listCastingCalls(viewer, { projectId: id }), enabled: Boolean(project) && kind === 'Project' && isModuleOn('casting') });
   const { data: entries } = useQuery({ queryKey: ['entries', id, viewer.member?.id, version], queryFn: () => challengeEntries(viewer, id), enabled: Boolean(project) && kind === 'Challenge' });
@@ -54,7 +56,7 @@ export function ProjectPage({ kind }: { kind: ProjectPreview['kind'] }) {
   const back = kind === 'Challenge' ? { to: '/challenges', label: 'All challenges' } : { to: '/projects', label: 'All projects' };
   if (isLoading) return <Skeleton className="h-80" />;
   if (!project || project.kind !== kind) return <EmptyState page title={`This ${kind === 'Challenge' ? 'challenge' : 'project'} isn’t here`} action={<ButtonLink to={back.to} variant="secondary">{back.label}</ButtonLink>} />;
-  const owner = getMemberById(project.ownerId);
+  const owner = owners.get(project.ownerId);
   const access = postingAccess(viewer);
   const isChallenge = kind === 'Challenge';
   const mine = detail?.requests.find((r) => r.requester.id === viewer.member?.id && r.status === 'pending');

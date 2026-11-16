@@ -762,6 +762,14 @@ export const leaveSpace: typeof Mock.leaveSpace = async (_claimed, spaceId) => {
   return space ? { ok: true, value: toSpace(space) } : fail('Space not found.');
 };
 
+/** Member cards by id (code check M4): the same card columns a post's author carries, so visitors can read them too. */
+export const getMembersByIds: typeof Mock.getMembersByIds = async (ids) => {
+  if (!ids.length) return [];
+  const { data, error } = await supabase().from('profiles').select(AUTHOR_CARD).in('id', [...ids]);
+  if (error) throw new Error(friendly(error));
+  return ((data ?? []) as unknown as ProfileCardRow[]).map(toMember);
+};
+
 /** Cards from find_members(): a visitor's card carries only what visitors may read. */
 type CardJson = ProfileCardRow & { profile_roles: NonNullable<ProfileRow['profile_roles']> };
 

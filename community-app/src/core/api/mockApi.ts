@@ -190,6 +190,11 @@ export function getMemberById(id: string): Member | undefined {
   return store.byId(id);
 }
 
+/** Members by id, for screens that hold only ids (moderators, owners, authors, who's online). Use useMembersById(). */
+export function getMembersByIds(ids: readonly string[]): Promise<Member[]> {
+  return delay(ids.map((id) => store.byId(id)).filter((m): m is Member => Boolean(m)));
+}
+
 /** A member by handle, for turning "@handle" in text into a profile link. */
 export function getMemberByHandle(handle: string): Member | undefined {
   return store.byHandle(handle.toLowerCase());
