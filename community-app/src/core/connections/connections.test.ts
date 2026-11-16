@@ -3,6 +3,8 @@ import { adminStore } from '../api/adminStore';
 import { buildViewer, getNotifications } from '../api/mockApi';
 import { DEMO_MEMBERS } from '../demo';
 import { removeDemoContent } from '../demo/mockDemo';
+import { canMessage } from '../collab/mockCollab';
+import { store } from '../api/store';
 import * as c from './mockConnections';
 
 const as = (id: string | null) => buildViewer(id);
@@ -74,5 +76,19 @@ describe('connections (preview data, same rules as the database)', () => {
     expect(await c.getMyConnections(as('m-maya'))).toEqual({ connections: [], received: [], sent: [] });
     expect(await c.pendingConnectionCount(as('m-maya'))).toBe(0);
     expect((await c.sendConnectionRequest(as('m-maya'), 'm-sam')).ok).toBe(false);
+  });
+  it('connected members can message each other without a shared Space', async () => {
+    // Someone Sam can't message today (no shared Space, "People in my Spaces").
+    const others = store.all().filter((m) => m.id.startsWith('m-') && m.id !== 'm-sam');
+    let target: string | undefined;
+    for (const m of others) if (!(await canMessage(as('m-sam'), m.id))) { target = m.id; break; }
+    expect(target).toBeDefined();
+    await c.sendConnectionRequest(as('m-sam'), target!);
+    expect(await canMessage(as('m-sam'), target!)).toBe(false);
+    const req = (await c.getMyConnections(as(target!))).received.find((e) => e.member.id === 'm-sam')!;
+    await c.answerConnectionRequest(as(target!), req.requestId, true);
+    expect(await canMessage(as('m-sam'), target!)).toBe(true);
+    adminStore.setModule('connections', false);
+    expect(await canMessage(as('m-sam'), target!)).toBe(false);
   });
 });

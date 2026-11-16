@@ -248,6 +248,33 @@ language sql stable security definer set search_path = '' as $$
   )
 $$;
 
+-- Connected members can message each other even if they share no Space (Joey, 2026-11-16). Only "People in my
+-- Spaces" changes, to "People in my Spaces and my connections"; "Nobody", blocks, guides, deleted accounts and the
+-- Messages switch (checked in can_message_member and send_direct_message) work as before.
+create or replace function private.can_message(actor uuid, target uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select case
+    when actor is null or target is null or actor = target then false
+    when not private.is_active_member(actor) or not private.is_active_member(target) then false
+    when private.is_ai_account(target) or private.blocked_between(actor, target) then false
+    when exists (
+      select 1 from public.conversations c join public.direct_messages d on d.conversation_id = c.id
+      where c.pair_key = least(actor::text, target::text) || ':' || greatest(actor::text, target::text) and d.sender_id = target) then true
+    else case coalesce((select s.who_can_message from public.account_settings s where s.profile_id = target), 'shared')
+      when 'everyone' then true
+      when 'nobody' then false
+      else exists (
+        select 1 from public.space_members a
+        join public.space_members b on b.space_id = a.space_id
+        join public.spaces sp on sp.id = a.space_id
+        where a.profile_id = actor and b.profile_id = target and sp.kind <> 'lounge')
+      or (private.connections_on() and exists (
+        select 1 from public.connections k
+        where k.pair_key = least(actor::text, target::text) || ':' || greatest(actor::text, target::text) and k.status = 'accepted'))
+    end
+  end
+$$;
+
 revoke execute on function public.send_connection_request(uuid), public.answer_connection_request(uuid, boolean), public.remove_connection(uuid),
   public.my_connections() from public, anon;
 grant execute on function public.send_connection_request(uuid), public.answer_connection_request(uuid, boolean), public.remove_connection(uuid),

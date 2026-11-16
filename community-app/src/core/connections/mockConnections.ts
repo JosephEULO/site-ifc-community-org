@@ -73,6 +73,11 @@ function forgetRequestNotice(to: string, from: string) {
 
 export function connectionsOn(): boolean { return on(); }
 
+/** Whether two members are connected (for Messages: connections count like a shared Space). */
+export function areConnected(a: string, b: string): boolean {
+  return on() && pairOf(a, b)?.status === 'accepted';
+}
+
 export function getConnectionStates(claimed: Viewer): Promise<ConnectionStates> {
   const v = trusted(claimed);
   const me = v.member?.id;

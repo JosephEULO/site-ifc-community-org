@@ -210,4 +210,47 @@ describe('connections', () => {
     // Their notices go too, rather than staying as "Someone accepted your connection request".
     expect(await notices(db, mia.id)).toEqual([]);
   }));
+  it('connected members can message each other without a shared Space; Nobody, blocks and the switches still hold', () => withDb(async (db) => {
+    const mia = await person(db, 'Mia Member');
+    const ray = await person(db, 'Ray Reel');
+    const can = async (who: string, to: string) => { await db.as(who); return (await db.one<{ c: boolean }>('select public.can_message_member($1) c', [to])).c; };
+    expect(await can(mia.id, ray.id)).toBe(false);
+    await db.as(mia.id);
+    await db.query('select public.send_connection_request($1)', [ray.id]);
+    expect(await can(mia.id, ray.id)).toBe(false); // a request alone isn't enough
+    await db.as(ray.id);
+    await db.query('select public.answer_connection_request($1, true)', [(await lists(db)).received[0]!.requestId]);
+    expect(await can(mia.id, ray.id)).toBe(true);
+    expect(await can(ray.id, mia.id)).toBe(true);
+    await db.as(mia.id);
+    expect(await db.one<{ id: string }>('select public.send_direct_message($1, $2) id', [ray.id, 'Hi Ray'])).toBeTruthy();
+
+    // Connections switched off: back to shared Spaces only (Ray can still answer Mia, who wrote first).
+    await db.asOwner();
+    await db.query("update public.community_modules set enabled = false where id = 'connections'");
+    expect(await can(mia.id, ray.id)).toBe(false);
+    await db.asOwner();
+    await db.query("update public.community_modules set enabled = true where id = 'connections'");
+    // "Nobody" still means nobody.
+    await db.asOwner();
+    await db.query("insert into public.account_settings (profile_id, who_can_message) values ($1, 'nobody') on conflict (profile_id) do update set who_can_message = 'nobody'", [ray.id]);
+    const sam = await person(db, 'Sam Sound');
+    await db.as(sam.id);
+    await db.query('select public.send_connection_request($1)', [ray.id]);
+    await db.as(ray.id);
+    await db.query('select public.answer_connection_request($1, true)', [(await lists(db)).received[0]!.requestId]);
+    expect(await can(sam.id, ray.id)).toBe(false);
+    // A block wins.
+    await db.as(mia.id);
+    await db.query('select public.block_member($1, true)', [ray.id]);
+    expect(await can(ray.id, mia.id)).toBe(false);
+    // Messages' membership rule wins (the database's side of the Messages switch).
+    await db.as(mia.id);
+    await db.query('select public.block_member($1, false)', [ray.id]);
+    expect(await can(ray.id, mia.id)).toBe(true);
+    await db.asOwner();
+    await db.query(`insert into public.module_access (module_id, rule) values ('messages', '{"kind": "min", "tier": "studio", "below": "locked"}')
+      on conflict (module_id) do update set rule = excluded.rule`);
+    expect(await can(ray.id, mia.id)).toBe(false);
+  }));
 });
