@@ -86,7 +86,9 @@
     "lighting-grip": "Iluminação e maquinária",
     "sound": "Som",
     "post": "Pós-produção",
-    "art": "Arte, figurino e maquiagem"
+    "art": "Direção de arte",
+    "hair-makeup": "Cabelo e maquiagem",
+    "wardrobe": "Figurino"
   },
   "sections": {
     "headshots": {
@@ -282,8 +284,11 @@
         "art": {
           "label": "Direção de arte"
         },
-        "hmw": {
-          "label": "Cabelo, maquiagem e figurino"
+        "hair-makeup": {
+          "label": "Cabelo e maquiagem"
+        },
+        "wardrobe": {
+          "label": "Figurino"
         },
         "post": {
           "label": "Pós-produção"

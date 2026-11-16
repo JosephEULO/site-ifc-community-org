@@ -13,7 +13,10 @@ const JOEY: Record<string, string[]> = {
   'lighting-grip': ['Gaffer', 'Best Boy', 'Key Grip', 'Grip'],
   sound: ['Production Sound Mixer', 'Boom Operator', 'Sound Designer', 'Re-recording Mixer', 'Composer'],
   post: ['Editor', 'Assistant Editor', 'Colorist', 'VFX Artist', 'Motion Graphics'],
-  art: ['Production Designer', 'Art Director', 'Set Decorator', 'Props', 'Costume Designer', 'Wardrobe', 'Hair & Makeup', 'SFX Makeup'],
+  art: ['Production Designer', 'Art Director', 'Set Decorator', 'Props'],
+  // Their own departments since Nov 16 (Joey).
+  'hair-makeup': ['Hair & Makeup', 'SFX Makeup'],
+  wardrobe: ['Costume Designer', 'Wardrobe'],
 };
 
 describe('roles by department', () => {
@@ -33,7 +36,7 @@ describe('roles by department', () => {
   });
 
   it('puts art, costume and makeup roles in the Artist category', () => {
-    for (const r of roles.filter((x) => x.department === 'art')) expect(r.categoryId, r.id).toBe('artist');
+    for (const r of roles.filter((x) => ['art', 'hair-makeup', 'wardrobe'].includes(x.department ?? ''))) expect(r.categoryId, r.id).toBe('artist');
   });
 
   it('keeps old role ids so existing profiles still match', () => {

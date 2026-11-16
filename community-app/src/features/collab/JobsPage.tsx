@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { COLLAB_IS_DEMO, getJob, JOB_DEPARTMENTS, listJobs, postingAccess, type Job } from '@/core/collab';
+import { COLLAB_IS_DEMO, getJob, inDepartment, JOB_DEPARTMENTS, listJobs, postingAccess, type Job } from '@/core/collab';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { canModerate, isSuperAdmin } from '@/core/permissions';
@@ -42,7 +42,7 @@ export function JobsPage() {
   const [department, setDepartment] = useState('');
   const [posting, setPosting] = useState(false);
   const access = postingAccess(viewer);
-  const shown = (data ?? []).filter((j) => !department || j.department === department);
+  const shown = (data ?? []).filter((j) => !department || inDepartment(j.department, department));
   return (
     <div>
       <PageHeader eyebrow={t('JobsPage.eyebrow')} title={t('JobsPage.title')} actions={<div className="flex flex-wrap items-center gap-3">{COLLAB_IS_DEMO && <MockBadge>{t('JobsPage.sample')}</MockBadge>}{access.canPostJob && <Button type="button" onClick={() => setPosting(true)}>{t('JobsPage.post')}</Button>}</div>}>

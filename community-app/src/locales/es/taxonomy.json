@@ -86,7 +86,9 @@
     "lighting-grip": "Iluminación y maquinaria",
     "sound": "Sonido",
     "post": "Postproducción",
-    "art": "Arte, vestuario y maquillaje"
+    "art": "Dirección de arte",
+    "hair-makeup": "Peluquería y maquillaje",
+    "wardrobe": "Vestuario"
   },
   "sections": {
     "headshots": {
@@ -282,8 +284,11 @@
         "art": {
           "label": "Departamento de arte"
         },
-        "hmw": {
-          "label": "Peluquería, maquillaje y vestuario"
+        "hair-makeup": {
+          "label": "Peluquería y maquillaje"
+        },
+        "wardrobe": {
+          "label": "Vestuario"
         },
         "post": {
           "label": "Postproducción"

@@ -14,6 +14,7 @@ import { poolPhoto, STUDIO_PHOTOS, type StudioPhotoId } from '../photos';
 import { ActiveSpaces, CastingCalls, FeaturedFilmmaker, FeaturedProjects, LearningOpportunities, UpcomingEvents } from '../discover/DiscoverSections';
 import { DiscoverSectionsEditor, GettingStarted, TopPosts } from '../discover/DiscoverExtras';
 import { ActiveProjects, BrowseByCategory, EventsSoon, FeaturedNow, PeopleToConnect, type CategoryTile, type FeaturedItem } from '../discover/DiscoverV2';
+import { jobRoleIcon } from '../discover/jobRoleIcon';
 import { useDiscoverData, type DiscoverData, type LearningItem } from '../discover/useDiscoverData';
 import { kindText, stageText } from '../terms';
 import { fmtDate, t as tr, useT } from '@/core/i18n';
@@ -31,12 +32,16 @@ const TABS: { id: Tab; icon: IconName }[] = [
   { id: 'resources', icon: 'resources' },
 ];
 
-const GROUP_ICONS: Record<MemberGroupId, IconName> = { actors: 'masks', 'above-the-line': 'chair', 'below-the-line': 'gear' };
-/** An icon for each part of a people group; Hosts has its own, no longer Voice's mic (Joey, Nov 16). */
+const GROUP_ICONS: Record<MemberGroupId, IconName> = { actors: 'masks', 'above-the-line': 'chair', 'below-the-line': 'clapper' };
+/**
+ * An icon for each part of a people group, each one the role itself (Joey, Nov 16): a camera for Camera, a leaping
+ * figure for Stunts, a dancer for Dance & Movement, a walkie-talkie for Production, a brush for Hair & Makeup and a
+ * hanger for Wardrobe.
+ */
 const PART_ICONS: Record<string, IconName> = {
-  actors: 'masks', voice: 'mic', stunts: 'spark', background: 'users', movement: 'applause', hosts: 'speaker',
-  directors: 'film', producers: 'casting', writers: 'quote', creators: 'insight', 'executive-producers': 'spaces', development: 'members',
-  camera: 'monitor', 'lighting-grip': 'sun', sound: 'mic', art: 'image', hmw: 'heart', post: 'roughcuts', production: 'list',
+  actors: 'masks', voice: 'mic', stunts: 'stunt', background: 'users', movement: 'dance', hosts: 'podium',
+  directors: 'chair', producers: 'clipboard', writers: 'pen', creators: 'creator', 'executive-producers': 'dollar', development: 'script',
+  camera: 'camera', 'lighting-grip': 'bulb', sound: 'mic', art: 'palette', 'hair-makeup': 'brush', wardrobe: 'hanger', post: 'scissors', production: 'walkie',
 };
 
 const shortDate = (iso: string) => fmtDate(iso, { month: 'short', day: 'numeric' });
@@ -176,7 +181,7 @@ export function StudioDiscover() {
       heading: t('Page.panel.heading.jobs'), count: t('Page.panel.open', { count: d.totals.jobs }), total: d.totals.jobs,
       items: d.jobs.map((j) => ({
         key: j.id, label: j.title, to: `/jobs/${j.id}`, sub: j.dates || undefined,
-        badge: pay(Boolean(j.rate), j.rate), lead: { kind: 'icon' as const, icon: 'jobs' as const },
+        badge: pay(Boolean(j.rate), j.rate), lead: { kind: 'icon' as const, icon: jobRoleIcon(j) },
       })),
     },
   ];

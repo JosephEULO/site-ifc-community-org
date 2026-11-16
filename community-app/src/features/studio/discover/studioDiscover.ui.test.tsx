@@ -63,15 +63,16 @@ describe('Studio Discover v2 (Joey’s mockup, 2026-11-16)', () => {
     expect(screen.queryByRole('region', { name: 'Above-the-Line' })).not.toBeInTheDocument();
     expect(tile).toHaveFocus();
 
-    // Below-the-Line lists Joey's departments: five tiles and "+2 more", under a "Departments" heading with the count.
+    // Below-the-Line lists Joey's departments: five tiles and "+3 more", under a "Departments" heading with the count;
+    // Hair & Makeup and Wardrobe are two departments (Joey, Nov 16).
     await userEvent.click(screen.getByRole('button', { name: /Below-the-Line/ }));
     const btl = section('Below-the-Line');
     expect(within(btl).getByText('Departments')).toBeInTheDocument();
-    expect(within(btl).getByText('7 departments')).toBeInTheDocument();
-    for (const part of ['Camera', 'Lighting & Grip', 'Sound', 'Art Department', 'Hair, Makeup & Wardrobe']) {
+    expect(within(btl).getByText('8 departments')).toBeInTheDocument();
+    for (const part of ['Camera', 'Lighting & Grip', 'Sound', 'Art Department', 'Hair & Makeup']) {
       expect(within(btl).getByRole('link', { name: new RegExp(`^${part.replace(/[&,]/g, '.')}`) })).toBeInTheDocument();
     }
-    expect(within(btl).getByRole('link', { name: '+2 more in Below-the-Line' })).toHaveAttribute('href', '/members?group=below-the-line');
+    expect(within(btl).getByRole('link', { name: '+3 more in Below-the-Line' })).toHaveAttribute('href', '/members?group=below-the-line');
     expect(within(btl).queryByText('Includes:')).toBeNull();
   });
 

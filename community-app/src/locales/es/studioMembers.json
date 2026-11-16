@@ -26,7 +26,8 @@
       "lighting-grip": "Iluminación y grip",
       "sound": "Sonido",
       "art": "Dirección de arte",
-      "hmw": "Peinado, maquillaje y vestuario",
+      "hair-makeup": "Peluquería y maquillaje",
+      "wardrobe": "Vestuario",
       "post": "Postproducción",
       "production": "Producción"
     }

@@ -57,7 +57,9 @@ export const MEMBER_GROUPS: MemberGroup[] = [
       { id: 'lighting-grip', label: 'Lighting & Grip', roleIds: deptRoles('lighting-grip') },
       { id: 'sound', label: 'Sound', roleIds: deptRoles('sound').filter((id) => id !== 'composer') },
       { id: 'art', label: 'Art Department', roleIds: ['production-designer', 'art-director', 'set-decorator', 'props'] },
-      { id: 'hmw', label: 'Hair, Makeup & Wardrobe', roleIds: ['costume-designer', 'wardrobe', 'makeup-artist', 'sfx-makeup'] },
+      // Two departments since Nov 16 (Joey: "Hair and Makeup Department and Wardrobe are seperate departments").
+      { id: 'hair-makeup', label: 'Hair & Makeup', roleIds: deptRoles('hair-makeup') },
+      { id: 'wardrobe', label: 'Wardrobe', roleIds: deptRoles('wardrobe') },
       { id: 'post', label: 'Post-production', roleIds: deptRoles('post') },
       {
         id: 'production', label: 'Production', note: 'ADs, coordinators, PAs',

@@ -120,7 +120,10 @@ describe('roles by department', () => {
     expect(within(camera).getByRole('button', { name: /^Cinematographer/ })).toBeInTheDocument();
     expect(within(camera).getByRole('button', { name: /^DoP/ })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Artist' }));
-    expect(within(screen.getByRole('list', { name: 'Art, costume and makeup roles' })).getByRole('button', { name: /^Hair & Makeup/ })).toBeInTheDocument();
+    // Hair & Makeup and Wardrobe are their own departments (Joey, Nov 16).
+    expect(within(screen.getByRole('list', { name: 'Hair & Makeup roles' })).getByRole('button', { name: /^Hair & Makeup/ })).toBeInTheDocument();
+    expect(within(screen.getByRole('list', { name: 'Wardrobe roles' })).getByRole('button', { name: /^Costume Designer/ })).toBeInTheDocument();
+    expect(within(screen.getByRole('list', { name: 'Art Department roles' })).getByRole('button', { name: /^Art Director/ })).toBeInTheDocument();
   });
 
   it('filters the member directory by department', async () => {

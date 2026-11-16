@@ -20,7 +20,7 @@ import { fmtNumber, useT } from '@/core/i18n';
 const PAGE = 12;
 type Sort = 'active' | 'newest' | 'name';
 type IconName = Parameters<typeof Icon>[0]['name'];
-const TAB_ICONS: Record<string, IconName> = { all: 'members', actors: 'masks', 'above-the-line': 'chair', 'below-the-line': 'gear', location: 'globe', spotlight: 'spark' };
+const TAB_ICONS: Record<string, IconName> = { all: 'members', actors: 'masks', 'above-the-line': 'chair', 'below-the-line': 'clapper', location: 'globe', spotlight: 'spark' };
 const cityOf = (location: string) => location.split(',')[0]?.trim() ?? '';
 
 interface Filters { scope: string; location: string; skill: string; availability: '' | MemberAvailability }

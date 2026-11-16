@@ -26,7 +26,8 @@
       "lighting-grip": "Lumière et machinerie",
       "sound": "Son",
       "art": "Décors",
-      "hmw": "Coiffure, maquillage et costumes",
+      "hair-makeup": "Coiffure et maquillage",
+      "wardrobe": "Costumes",
       "post": "Postproduction",
       "production": "Régie"
     }
