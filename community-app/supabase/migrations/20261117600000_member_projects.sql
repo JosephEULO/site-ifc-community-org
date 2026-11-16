@@ -35,6 +35,7 @@ create unique index if not exists project_reports_one_open_each on public.projec
 alter table public.project_reports enable row level security;
 revoke all on public.project_reports from public, anon, authenticated;
 grant select on public.project_reports to authenticated;
+grant select, insert, update, delete on public.project_reports to service_role;
 drop policy if exists "moderators see project reports, members their own" on public.project_reports;
 create policy "moderators see project reports, members their own" on public.project_reports for select to authenticated
   using (reporter_id = auth.uid() or private.can_moderate());

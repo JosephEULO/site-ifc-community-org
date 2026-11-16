@@ -15,6 +15,9 @@ import { RoleSlotPicker } from '../profiles/roles/RoleSlotPicker';
 import { RichTextField } from '../richtext';
 import { SetupBar, SetupSteps } from './SetupProgress';
 import { STEP_TEXT, previousStep } from './steps';
+import { isModuleOn } from '@/core/api';
+import { getMemberPlace, placeProblems, saveMemberPlace } from '@/core/location';
+import { LocationPicker, type PickedPlace } from '../location/LocationPicker';
 
 type SaveStep = <S extends OnboardingStep>(step: S, data: OnboardingData[S] | null) => Promise<{ ok: boolean; errors?: string[] }>;
 
@@ -143,9 +146,16 @@ function PictureStep({ slot, member, run, pending }: { slot: 'avatar' | 'banner'
 }
 
 function BasicsStep({ member, run, pending }: { member: Member; run: Run<OnboardingData['basics']>; pending: boolean }) {
+  const { viewer } = useViewer();
+  // Where you're based is picked from the city list while Member location is on (Joey, Nov 16: required).
+  const usePicker = isModuleOn('member_location');
+  const { data: saved, isLoading: placeLoading } = useQuery({ queryKey: ['member-place', member.id, viewer.member?.id], queryFn: () => getMemberPlace(viewer, member.id), enabled: usePicker });
+  const [picked, setPicked] = useState<PickedPlace | null | undefined>(undefined);
+  const place = picked === undefined ? (saved ? { place: saved, fromList: saved.fromList } : null) : picked;
+  const [placeError, setPlaceError] = useState<string | null>(null);
   const [value, setValue] = useState({ displayName: member.displayName, location: member.location, pronouns: member.pronouns ?? '' });
   const [shown, setShown] = useState(false);
-  const parsed = basicsSchema.pick({ displayName: true, location: true, pronouns: true }).safeParse(value);
+  const parsed = basicsSchema.pick({ displayName: true, location: true, pronouns: true }).safeParse(usePicker ? { ...value, location: 'set below' } : value);
   const errors: Partial<Record<keyof typeof value, string>> = {};
   if (!parsed.success) for (const i of parsed.error.issues) errors[i.path[0] as keyof typeof value] ??= i.message;
   const show = shown ? errors : {};
@@ -153,10 +163,21 @@ function BasicsStep({ member, run, pending }: { member: Member; run: Run<Onboard
     <form
       noValidate
       className="grid gap-5 sm:grid-cols-2"
-      onSubmit={(e) => { e.preventDefault(); if (!parsed.success) return setShown(true); void run(value); }}
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const placeIssue = usePicker ? placeProblems(place?.place)[0] : undefined;
+        setPlaceError(placeIssue ?? null);
+        if (!parsed.success || placeIssue) return setShown(true);
+        if (!usePicker || !place) return void run(value);
+        const where = await saveMemberPlace(viewer, member.id, place.place, place.fromList);
+        if (!where.ok) return setPlaceError(where.errors[0] ?? 'Your location couldn’t be saved.');
+        void run({ ...value, location: where.value });
+      }}
     >
       <TextField label="Name" autoComplete="name" value={value.displayName} onChange={(e) => setValue({ ...value, displayName: e.target.value })} error={show.displayName} />
-      <TextField label="Location" placeholder="Brooklyn, NY" value={value.location} onChange={(e) => setValue({ ...value, location: e.target.value })} error={show.location} hint="A city or region. You can hide it in Settings." />
+      {usePicker
+        ? <div className="sm:col-span-2">{!placeLoading && <LocationPicker value={place} onChange={(p) => { setPicked(p); setPlaceError(null); }} error={shown ? placeError ?? undefined : undefined} />}</div>
+        : <TextField label="Location" placeholder="Brooklyn, NY" value={value.location} onChange={(e) => setValue({ ...value, location: e.target.value })} error={show.location} hint="A city or region. You can hide it in Settings." />}
       <TextField label="Pronouns (optional)" placeholder="she/her, he/him, they/them…" value={value.pronouns} onChange={(e) => setValue({ ...value, pronouns: e.target.value })} error={show.pronouns} />
       <div className="flex items-end justify-end sm:col-span-2"><Button type="submit" disabled={pending}>{pending ? 'Saving…' : 'Save and continue'}</Button></div>
     </form>

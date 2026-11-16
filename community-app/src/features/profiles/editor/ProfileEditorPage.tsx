@@ -102,7 +102,7 @@ function Editor({ member }: { member: Member }) {
 
       <section aria-labelledby="basics-h" className="flex flex-col gap-4">
         <h2 id="basics-h" className="font-display text-3xl">The basics</h2>
-        <BasicsFields value={draft.basics} onChange={draft.setBasics} errors={draft.basicsErrors} />
+        <BasicsFields value={draft.basics} onChange={draft.setBasics} errors={draft.basicsErrors} member={member} />
       </section>
 
       <section aria-labelledby="roles-h" className="flex flex-col gap-4">

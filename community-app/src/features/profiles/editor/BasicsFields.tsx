@@ -1,9 +1,22 @@
 import { BIO_MAX, type ProfileBasics } from '@/core/profile/schema';
 import { RichTextField } from '@/features/richtext';
 import { Field, inputClass } from '@/design-system';
+import { useState } from 'react';
+import { isModuleOn } from '@/core/api';
+import { LocationDialog } from '@/features/location/LocationDialog';
 
-export function BasicsFields({ value, onChange, errors = {} }: { value: ProfileBasics; onChange: (next: ProfileBasics) => void; errors?: Partial<Record<keyof ProfileBasics, string>> }) {
+/**
+ * The editor's basics. While Member location is on (Joey, Nov 16), the location is picked from the city list in its
+ * own dialog and saved straight away (a moderator's correction goes in the Audit log); the line here follows it.
+ */
+export function BasicsFields({ value, onChange, errors = {}, member }: {
+  value: ProfileBasics; onChange: (next: ProfileBasics) => void; errors?: Partial<Record<keyof ProfileBasics, string>>;
+  /** Whose profile this is, for the location picker. */
+  member?: { id: string; displayName: string };
+}) {
   const set = <K extends keyof ProfileBasics>(key: K, v: ProfileBasics[K]) => onChange({ ...value, [key]: v });
+  const [picking, setPicking] = useState(false);
+  const picker = Boolean(member) && isModuleOn('member_location');
   return (
     <div className="grid gap-5 sm:grid-cols-2">
       <Field label="Name" error={errors.displayName}>
@@ -15,9 +28,21 @@ export function BasicsFields({ value, onChange, errors = {} }: { value: ProfileB
       <Field label="Pronouns (optional)">
         {({ id }) => <input id={id} value={value.pronouns ?? ''} onChange={(e) => set('pronouns', e.target.value)} placeholder="she/her, he/him, they/them…" className={inputClass} />}
       </Field>
-      <Field label="Location" error={errors.location}>
-        {({ id, describedBy }) => <input id={id} aria-describedby={describedBy} aria-invalid={Boolean(errors.location)} value={value.location} onChange={(e) => set('location', e.target.value)} placeholder="Brooklyn, NY" className={inputClass} />}
-      </Field>
+      {picker ? (
+        <Field label="Location" hint="Picked from the city list and saved straight away." error={errors.location}>
+          {({ id, describedBy }) => (
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <output id={id} aria-describedby={describedBy} className="min-w-0 flex-1 basis-40 border border-line bg-surface-2 px-3 py-2.5 text-sm [overflow-wrap:anywhere]">{value.location || 'Not set yet'}</output>
+              <button type="button" className="label-caps border border-line px-3 py-2.5 hover:border-tungsten hover:text-tungsten" onClick={() => setPicking(true)}>Change location</button>
+            </div>
+          )}
+        </Field>
+      ) : (
+        <Field label="Location" error={errors.location}>
+          {({ id, describedBy }) => <input id={id} aria-describedby={describedBy} aria-invalid={Boolean(errors.location)} value={value.location} onChange={(e) => set('location', e.target.value)} placeholder="Brooklyn, NY" className={inputClass} />}
+        </Field>
+      )}
+      {picking && member && <LocationDialog memberId={member.id} memberName={member.displayName} onClose={() => setPicking(false)} onSaved={(line) => set('location', line)} />}
       <div className="sm:col-span-2">
         <Field label="Bio" error={errors.bio}>
           {({ id, labelId, describedBy }) => <RichTextField id={id} labelId={labelId} describedBy={describedBy} invalid={Boolean(errors.bio)} value={value.bio} onChange={(v) => set('bio', v)} maxLength={BIO_MAX} variant="compact" size="sm" placeholder="What do you make, and what do you want to make next?" />}
