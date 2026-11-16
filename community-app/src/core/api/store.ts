@@ -21,7 +21,14 @@ const KEY = 'ifc-demo-members-v1';
  */
 function withSeedPhoto(m: Member): Member {
   const seed = seedMembers.find((x) => x.id === m.id);
-  return seed?.avatar.src && !m.avatar?.src ? { ...m, avatar: seed.avatar } : m;
+  if (!seed) return m;
+  let next = seed.avatar.src && !m.avatar?.src ? { ...m, avatar: seed.avatar } : m;
+  // The same for the full profiles (Joey, 2026-11-16: "make the bios at least 2 paragraphs"): a saved copy from before
+  // a sample member had one keeps its one-line bio, so take the seed's bio, skills and credits. Edits made since stay.
+  if (seed.fictional && seed.bio.includes('\n\n') && !next.bio.includes('\n\n')) {
+    next = { ...next, bio: seed.bio, skills: next.skills?.length ? next.skills : seed.skills, portfolio: { ...seed.portfolio, ...next.portfolio } };
+  }
+  return next;
 }
 
 function load(): Member[] {
