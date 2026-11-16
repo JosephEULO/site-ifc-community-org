@@ -31,6 +31,7 @@ import { accessFor, describeRule, isTieredModule, validRule, type AccessRule, ty
 import { settingsFor, settingsProblems, useSettingsStore, type MemberSettings } from '../settings/settingsStore';
 import { emailSchema, issues, onboardingProgress, passwordProblems, signUpSchema, type AccountSession, type OAuthProvider, type OnboardingData, type OnboardingProgress, type OnboardingStep, type SignUpInput } from '../auth/account';
 import { useSession, currentAccount } from '../auth/session';
+import { projectShownTo } from '../projectsDir/mockStore';
 import { embedFromUrl, EVERYONE_HANDLE, mentionedHandlesIn, normalizeRichText, richTextLength, richTextPlain, SUPPORTED_EMBED_SITES } from '../richtext';
 import { createMockUploadAdapter, kindOf, type UploadAdapter, type UploadTarget } from '../media/upload';
 import { SignedUrlCache } from '../media/signedUrls';
@@ -536,7 +537,11 @@ export function getCommunityStats(): Promise<CommunityStats | null> {
 
 export function getProjects(): Promise<ProjectPreview[]> {
   if (!adminStore.isModuleOn('projects')) return delay([]);
-  return delay([...projectStore.all()]);
+  // A reported or hidden project shows only to its owner and moderators (file 55), as the database's rule does.
+  const { accountId, joinedMemberId } = useSession.getState();
+  const viewer = buildViewer(currentAccount(accountId, joinedMemberId).memberId);
+  const me = viewer.member?.id ?? null;
+  return delay(projectStore.all().filter((p) => projectShownTo(p, me, canModerate(viewer))));
 }
 
 export function getAdminSummary(claimed: Viewer) {

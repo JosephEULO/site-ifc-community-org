@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { getProjects, isModuleOn } from '@/core/api';
 import {
   answerJoinRequest, challengeEntries, getProjectDetail, leaveProject, listCastingCalls, postingAccess, requestToJoin, withdrawJoinRequest,
@@ -17,6 +17,9 @@ import { CastingCallCard, CastingCallDialog } from './CastingPage';
 import { FilmCard, SubmitFilmDialog } from './FilmsPage';
 import { MemberChip, shortDate } from './shared';
 import { useMembersById } from '@/core/members/useMembersById';
+import { getProjectReviewState, setProjectHidden } from '@/core/projectsDir';
+import { canModerate } from '@/core/permissions';
+import { ReportDialog } from '../moderation/ReportDialog';
 
 function AskToJoinDialog({ project, onClose }: { project: ProjectPreview; onClose: () => void }) {
   const { viewer } = useViewer();
@@ -50,6 +53,13 @@ export function ProjectPage({ kind }: { kind: ProjectPreview['kind'] }) {
   const [asking, setAsking] = useState(false);
   const [newCall, setNewCall] = useState(false);
   const [entering, setEntering] = useState(false);
+  const [reporting, setReporting] = useState(false);
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const isMod = canModerate(viewer);
+  const isOwnerHere = Boolean(project && viewer.member?.id === project.ownerId);
+  const { data: review } = useQuery({ queryKey: ['project-review', id, viewer.member?.id, version], queryFn: () => getProjectReviewState(viewer, id), enabled: Boolean(project) && kind === 'Project' && (isOwnerHere || isMod) });
+  const hide = useAdminMutation((hidden: boolean) => setProjectHidden(viewer, id, hidden));
   const answer = useAdminMutation(({ request, accept }: { request: string; accept: boolean }) => answerJoinRequest(viewer, request, accept));
   const withdraw = useAdminMutation((request: string) => withdrawJoinRequest(viewer, request));
   const remove = useAdminMutation((memberId: string) => leaveProject(viewer, id, memberId));
@@ -66,6 +76,13 @@ export function ProjectPage({ kind }: { kind: ProjectPreview['kind'] }) {
       <Card className="mt-3 overflow-hidden">
         <HeroBanner banner={project.still} hero={project.hero} label={project.title} className="h-56" />
         <div className="p-6">
+          {review && (
+            <p role="status" className="mb-4 border border-tungsten/60 bg-tungsten/10 px-3 py-2 text-sm">
+              {review === 'hidden'
+                ? (isOwnerHere ? 'A moderator hid this project after a report. Only you and the moderators can see it.' : 'Hidden by a moderator. Only its owner and the moderators can see it.')
+                : (isOwnerHere ? 'Someone reported this project, so only you and the moderators can see it until a moderator looks at it.' : 'Reported: only its owner and the moderators can see it until a moderator looks at it in the Moderation queue.')}
+            </p>
+          )}
           <div className="flex flex-wrap gap-2"><Pill tone={isChallenge ? 'lab' : 'tungsten'}>{project.kind}</Pill><Pill>{project.stage}</Pill>{project.status === 'closed' && <Pill>Closed</Pill>}</div>
           <h1 className="mt-3 font-display text-4xl">{project.title}</h1>
           <p className="mt-2 text-text/90">{project.summary}</p>
@@ -78,11 +95,17 @@ export function ProjectPage({ kind }: { kind: ProjectPreview['kind'] }) {
             {!isChallenge && mine && <Button type="button" variant="ghost" onClick={() => withdraw.run(mine.id)}>Withdraw my request</Button>}
             {!isChallenge && !detail?.canAskToJoin && detail?.joinBlockedReason && !mine && <p className="text-sm text-muted">{detail.joinBlockedReason}</p>}
             {!isChallenge && detail?.isOnTeam && !detail.isOwner && <p className="text-sm text-success">You’re on this team.</p>}
+            {!isChallenge && viewer.member && !isOwnerHere && !isMod && <Button type="button" variant="ghost" className="ml-auto" onClick={() => setReporting(true)}>Report project</Button>}
+            {!isChallenge && isMod && review !== 'in_review' && (
+              <Button type="button" variant={review === 'hidden' ? 'secondary' : 'ghost'} className="ml-auto" disabled={hide.pending} onClick={() => hide.run(review !== 'hidden')}>
+                {review === 'hidden' ? 'Show project again' : 'Hide project'}
+              </Button>
+            )}
             {isChallenge && project.status !== 'closed' && (access.canSubmitScreening
               ? <Button type="button" onClick={() => setEntering(true)}>Enter a film</Button>
               : <p className="text-sm text-muted">Sign in to enter a film.</p>)}
           </div>
-          <Errors errors={[...answer.errors, ...withdraw.errors, ...remove.errors]} />
+          <Errors errors={[...answer.errors, ...withdraw.errors, ...remove.errors, ...hide.errors]} />
         </div>
       </Card>
 
@@ -145,6 +168,7 @@ export function ProjectPage({ kind }: { kind: ProjectPreview['kind'] }) {
 
       {asking && <AskToJoinDialog project={project} onClose={() => setAsking(false)} />}
       {newCall && <CastingCallDialog projectId={project.id} onClose={() => setNewCall(false)} />}
+      {reporting && owner && <ReportDialog projectId={project.id} authorName={owner.displayName} onClose={() => setReporting(false)} onDone={() => { void queryClient.invalidateQueries({ queryKey: ['projects'] }); navigate(back.to); }} />}
       {entering && <SubmitFilmDialog kind="screening" challengeId={project.id} onClose={() => setEntering(false)} />}
     </div>
   );

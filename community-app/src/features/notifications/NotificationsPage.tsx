@@ -19,7 +19,11 @@ export function notificationText(n: AppNotification): string {
     case 'mention': return `${who} tagged you in ${onWhat}`;
     case 'reply': return `${who} commented on your post`;
     case 'reaction': return `${who} reacted to your post${n.reaction ? ` with ${reactionWord[n.reaction]}` : ''}`;
-    case 'report_outcome': return n.outcome === 'hidden'
+    case 'report_outcome': if (n.link?.startsWith('/projects/')) {
+      if (n.detail === 'project_hidden') return 'Moderators hid your project after a report. Only you and the moderators can see it.';
+      return n.outcome === 'hidden' ? 'Moderators hid the project you reported. Thank you.' : 'Moderators looked at the project you reported and left it up.';
+    }
+    return n.outcome === 'hidden'
       ? `Moderators hid the ${n.commentId ? 'comment' : 'post'} you reported. Thank you.`
       : `Moderators looked at the ${n.commentId ? 'comment' : 'post'} you reported and left it up.`;
     case 'invite_accepted': return n.space ? `${who} joined ${n.space.name} through your invite link` : `${who} accepted your invite to ${n.detail ?? 'your Space'}`;

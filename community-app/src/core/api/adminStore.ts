@@ -17,6 +17,7 @@ export const COMMUNITY_MODULES = [
   { id: 'members', label: 'Member directory', description: 'The searchable Members page. Profiles stay reachable from posts and links.' },
   { id: 'events', label: 'Events', description: 'Workshops, screenings and meetups across the community.' },
   { id: 'projects', label: 'Projects', description: 'Project previews and teams. (Challenges have their own switch.)' },
+  { id: 'member_projects', label: 'Member projects', description: 'Every member can start a project, up to 3 a day each; moderators and the Super Admin have no limit. Turn this off to keep creating projects to the Filmmaker membership and up, for when paid memberships begin. Either way, a reported project is hidden from everyone but its owner and moderators until a moderator looks at it.' },
   { id: 'talent', label: 'Actors & Crew', description: 'Listings for actors and crew, with Actors and Crew tabs. Talent tier and up can be listed; Filmmaker and up can search and get in touch.' },
   { id: 'discovery', label: 'Discover', description: 'The Discover page: upcoming events, members near you, open calls and top posts.' },
   { id: 'polls', label: 'Polls and questions', description: 'Members can add a poll to a post, or ask a question and pick the best answer.' },

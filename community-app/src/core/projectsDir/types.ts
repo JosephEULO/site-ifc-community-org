@@ -73,3 +73,34 @@ export function projectProblems(i: ProjectFormInput): string[] {
   if (i.lookingFor.filter((x) => x.trim()).length > 8) e.push('List up to 8 roles you’re looking for.');
   return e;
 }
+
+// Member projects (Joey, Nov 16, file 55) ----------------------------------------------------------------------------
+
+/** New projects a member may start in a rolling day while Member projects is on. The team has no limit. */
+export const PROJECT_DAILY_LIMIT = 3;
+
+/** What the Create a Project button needs. limit and left are null for the team (no limit). */
+export interface ProjectAllowance { canCreate: boolean; limit: number | null; left: number | null; nextAt: string | null }
+
+/** Why a project is out of sight, for its owner and moderators only: a report waits, or a moderator hid it. */
+export type ProjectReviewState = 'in_review' | 'hidden' | null;
+
+/** One reported project in the moderators' queue, with every open report on it. */
+export interface ProjectReportItem {
+  projectId: string;
+  title: string;
+  summary: string;
+  owner: MemberCard;
+  hidden: boolean;
+  createdAt: string;
+  firstReportedAt: string;
+  reports: { id: string; reason: string; note: string; createdAt: string }[];
+}
+
+/** The friendly words at the daily limit, the same as the database's. */
+export function projectLimitMessage(limit: number, nextAt: string | null, now = Date.now()): string {
+  const wait = nextAt ? new Date(nextAt).getTime() - now : 0;
+  const hours = Math.ceil(wait / 3_600_000);
+  const when = wait < 3_600_000 ? 'in under an hour.' : `in about ${hours} ${hours === 1 ? 'hour' : 'hours'}.`;
+  return `You’ve started ${limit} projects today, which is the daily limit. You can start another ${when}`;
+}

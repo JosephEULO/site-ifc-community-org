@@ -11,6 +11,7 @@ import { Avatar, Button, Card, EmptyState, PageHeader, Pill, RoleLine, Skeleton,
 import { inputClass } from '@/features/admin/AdminDialog';
 import { RichText } from '@/features/richtext';
 import { ChatReports } from '@/features/collab/ChatReports';
+import { ProjectReports } from './ProjectReports';
 
 /**
  * The moderation queue (milestone 3). Community moderators and Super Admins see every open report;
@@ -40,6 +41,7 @@ export function ModerationPage() {
       {data.length === 0
         ? <EmptyState title="Nothing to review">No open reports right now.</EmptyState>
         : <ul className="flex flex-col gap-4">{data.map((item) => <QueueItem key={`${item.postId}/${item.commentId ?? ''}`} item={item} />)}</ul>}
+      <ProjectReports />
       <ChatReports />
     </div>
   );
