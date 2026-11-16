@@ -81,7 +81,7 @@ export function UserMenu() {
           <MenuLink to="/settings#notifications" icon={{ ds: 'bell' }}>Notification Preferences</MenuLink>
           <MenuLink to="/help" icon={{ ds: 'help' }}>Help &amp; Support</MenuLink>
           <Dropdown.Separator className={separator} />
-          <Dropdown.Item className={item} onSelect={async () => { await signOut(); await queryClient.invalidateQueries(); navigate('/'); }}>
+          <Dropdown.Item className={item} onSelect={async () => { await signOut(); queryClient.clear(); navigate('/'); }}>
             <StudioIcon name="logout" className={iconClass} />Log Out
           </Dropdown.Item>
 
@@ -90,7 +90,7 @@ export function UserMenu() {
               <Dropdown.Separator className={separator} />
               <Dropdown.Label className="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-[0.16em] text-tungsten">Demo: view as</Dropdown.Label>
               <p className="px-3 pb-2 text-xs text-muted">Test accounts, not real sign-in.</p>
-              <Dropdown.RadioGroup value={account.id} onValueChange={(id) => { setAccount(id); void queryClient.invalidateQueries(); }}>
+              <Dropdown.RadioGroup value={account.id} onValueChange={(id) => { queryClient.clear(); setAccount(id); }}>
                 {accounts.map((a) => (
                   <Dropdown.RadioItem
                     key={a.id}

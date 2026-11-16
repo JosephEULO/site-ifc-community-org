@@ -141,8 +141,9 @@ describe('saving a profile', () => {
     const maya = await person(db, 'Maya Okafor');
     await db.as(maya.id);
     await db.query('select public.save_profile($1)', [profileWrite({ roles: [{ roleId: 'actor', rank: 1, displayLabel: 'Actress' }, { roleId: 'editor', rank: 2 }] })]);
-    expect(await db.one('select display_name, location, pronouns, open_to_collaborate from public.profiles where id = $1', [maya.id]))
-      .toEqual({ display_name: 'Maya Okafor', location: 'Newark, NJ', pronouns: 'she/her', open_to_collaborate: true });
+    expect(await db.one('select display_name, pronouns, open_to_collaborate from public.profiles where id = $1', [maya.id]))
+      .toEqual({ display_name: 'Maya Okafor', pronouns: 'she/her', open_to_collaborate: true });
+    expect(await db.one('select location from public.profile_locations($1)', [[maya.id]])).toEqual({ location: 'Newark, NJ' });
     expect(await db.rows('select role_id, rank, display_label from public.profile_roles where profile_id = $1 order by rank', [maya.id]))
       .toEqual([{ role_id: 'actor', rank: 1, display_label: 'Actress' }, { role_id: 'editor', rank: 2, display_label: null }]);
   }));

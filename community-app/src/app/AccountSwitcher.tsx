@@ -35,8 +35,8 @@ export function AccountSwitcher() {
           <Dropdown.RadioGroup
             value={account.id}
             onValueChange={(id) => {
+              queryClient.clear();
               setAccount(id);
-              queryClient.invalidateQueries();
             }}
           >
             {accounts.map((a) => (

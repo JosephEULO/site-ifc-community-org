@@ -263,3 +263,20 @@ describe('joining a Space on Supabase (staging, 2026-11-16: "duplicate key value
     expect(await joinSpace(mock.buildViewer('m-maya'), 's1')).toEqual({ ok: false, errors: ['This Space is invite only.'] });
   });
 });
+
+describe('locations on Supabase (file 46)', () => {
+  it('never asks profiles for every column, and takes each location from profile_locations', async () => {
+    const { listAllMembers, PROFILE_SELECT } = await import('./supabaseApi');
+    expect(PROFILE_SELECT).not.toMatch(/\*,|location/);
+    const { location: _hidden, ...row } = profile;
+    const chain = { select: (cols: string) => { expect(cols).toBe(PROFILE_SELECT); return chain; }, order: async () => ({ data: [row], error: null }) };
+    const asked: unknown[] = [];
+    setSupabaseClient({
+      from: () => chain,
+      rpc: async (name: string, args: unknown) => { asked.push([name, args]); return { data: [{ id: 'u1', location: '' }], error: null }; },
+    } as unknown as SupabaseClient);
+    const [maya] = (await listAllMembers(mock.buildViewer('m-joseph'))) ?? [];
+    expect(asked).toEqual([['profile_locations', { ids: ['u1'] }]]);
+    expect(maya?.location).toBe('');
+  });
+});

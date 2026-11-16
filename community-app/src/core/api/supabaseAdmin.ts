@@ -11,7 +11,7 @@ import type { ProfessionalRole } from '../taxonomy';
 import { COMMUNITY_MODULES, MODULES_OFF_BY_DEFAULT, SPACE_MODULES, type CommunityModuleId, type SpaceModuleId, type SpaceSettings } from './adminStore';
 import type * as Mock from './mockApi';
 import { supabase } from './supabaseClient';
-import { toMember, toSpace, type SpaceRow } from './supabaseApi';
+import { PROFILE_SELECT, toMember, toSpace, withLocations, type SpaceRow } from './supabaseApi';
 
 const fail = <T>(error: PostgrestError | string | null): WriteResult<T> =>
   ({ ok: false, errors: [typeof error === 'string' ? error : error?.message ?? 'Something went wrong. Try again.'] });
@@ -42,9 +42,9 @@ export const getAdminSettings: typeof Mock.getAdminSettings = async () => {
   const spaceRows = (spaces.data ?? []) as (SpaceRow & { space_members?: { count: number }[] })[];
   const moderatorIds = [...new Set(spaceRows.flatMap((s) => (s.space_moderators ?? []).map((m) => m.profile_id)))];
   const { data: modProfiles } = moderatorIds.length
-    ? await db.from('profiles').select('*, profile_roles(*)').in('id', moderatorIds)
+    ? await db.from('profiles').select(PROFILE_SELECT).in('id', moderatorIds)
     : { data: [] };
-  const people = new Map((modProfiles ?? []).map((p) => [p.id as string, toMember(p as never)]));
+  const people = new Map((await withLocations((modProfiles ?? []) as { id: string }[])).map((p) => [p.id, toMember(p as never)]));
   const counts = new Map<string, number>();
   for (const h of holders.data ?? []) counts.set(h.role_id as string, (counts.get(h.role_id as string) ?? 0) + 1);
   return {
@@ -171,8 +171,8 @@ export const addMember: typeof Mock.addMember = async (_claimed, input) => {
     try { const body = await (error as { context?: Response })?.context?.json(); if (Array.isArray(body?.errors)) errors = body.errors; } catch { /* keep the plain message */ }
     return { ok: false, errors };
   }
-  const { data: row, error: readError } = await db.from('profiles').select('*, profile_roles(*)').eq('id', data.member.id).single();
-  return readError || !row ? fail(readError) : { ok: true, value: toMember(row as never) };
+  const { data: row, error: readError } = await db.from('profiles').select(PROFILE_SELECT).eq('id', data.member.id).single<{ id: string }>();
+  return readError || !row ? fail(readError) : { ok: true, value: toMember((await withLocations([row]))[0] as never) };
 };
 
 /** The Super Admin changes a member's sign-in email or sends them a reset link (the manage-sign-in Edge Function). */

@@ -1,6 +1,6 @@
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { BACKEND, getMySettings, getSessionViewer, onAccountSessionChange, signOut } from '@/core/api';
 import { useLiveSession } from '@/core/auth/liveSession';
@@ -11,17 +11,23 @@ import { Avatar, Icon } from '@/design-system';
 
 /**
  * On the live backend: loads who is signed in, and again whenever someone signs in or out (in this
- * tab or another), then refreshes every screen's data. The preview's demo switcher needs none of this.
+ * tab or another), then refreshes every screen's data. When the person changes (signed out, or someone else
+ * signed in), everything cached is dropped first, so one person's data never shows for the next.
+ * The preview's demo switcher needs none of this.
  */
 export function SessionSync() {
   const setViewer = useLiveSession((s) => s.setViewer);
   const queryClient = useQueryClient();
+  const lastPerson = useRef<string | null | undefined>(undefined);
   useEffect(() => {
     if (BACKEND !== 'supabase') return;
     let cancelled = false;
     const refresh = async () => {
       const viewer = await getSessionViewer();
       if (cancelled) return;
+      const person = viewer.member?.id ?? null;
+      if (lastPerson.current !== undefined && lastPerson.current !== person) queryClient.clear();
+      lastPerson.current = person;
       setViewer(viewer);
       // Your theme follows you from device to device: copy the account's choice into this browser.
       if (viewer.member) {
@@ -75,7 +81,7 @@ export function AccountMenu() {
           <Dropdown.Item asChild><Link to={`/members/${me.handle}`} className={item}>Your profile</Link></Dropdown.Item>
           <Dropdown.Item asChild><Link to="/settings" className={item}><Icon name="gear" className="size-4 text-tungsten" />Settings</Link></Dropdown.Item>
           <Dropdown.Separator className="my-2 h-px bg-line" />
-          <Dropdown.Item className={item} onSelect={async () => { await signOut(); await queryClient.invalidateQueries(); navigate('/'); }}>Sign out</Dropdown.Item>
+          <Dropdown.Item className={item} onSelect={async () => { await signOut(); queryClient.clear(); navigate('/'); }}>Sign out</Dropdown.Item>
         </Dropdown.Content>
       </Dropdown.Portal>
     </Dropdown.Root>
