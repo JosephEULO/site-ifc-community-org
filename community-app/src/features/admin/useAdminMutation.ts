@@ -17,6 +17,9 @@ export function useAdminMutation<A, T>(fn: (args: A) => Promise<WriteResult<T>>,
       await queryClient.invalidateQueries();
       onDone?.(result.value);
     },
+    // A write that throws (a network failure, a refusal turned into an error) says so instead of failing silently
+    // (code check M9).
+    onError: (e) => setErrors([e instanceof Error && e.message ? e.message : 'Something went wrong. Try again.']),
   });
   return { run: mutation.mutate, pending: mutation.isPending, errors, clearErrors: () => setErrors([]) };
 }

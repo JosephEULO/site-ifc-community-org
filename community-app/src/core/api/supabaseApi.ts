@@ -515,7 +515,8 @@ export const getAccountSession: typeof Mock.getAccountSession = async () => {
 };
 
 export const onAccountSessionChange: typeof Mock.onAccountSessionChange = (listener) => {
-  const { data } = supabase().auth.onAuthStateChange((_event, session) => listener(toAccountSession(session?.user)));
+  // The hourly token refresh changes nothing about who is signed in; passing it on refetched every screen (code check M6).
+  const { data } = supabase().auth.onAuthStateChange((event, session) => { if (event !== 'TOKEN_REFRESHED') listener(toAccountSession(session?.user)); });
   return () => data.subscription.unsubscribe();
 };
 

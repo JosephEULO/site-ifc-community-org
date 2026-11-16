@@ -24,6 +24,7 @@ export function JoinButton({ space, compact = false }: { space: Space; compact?:
       bumpStore();
       await queryClient.invalidateQueries();
     },
+    onError: (e) => setError(e instanceof Error && e.message ? e.message : 'Something went wrong. Try again.'),
   });
 
   let control: React.ReactNode;
