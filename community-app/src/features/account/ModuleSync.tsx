@@ -15,7 +15,11 @@ export function ModuleSync() {
     let alive = true;
     const load = async () => {
       const { data, error } = await supabase().from('community_modules').select('id, enabled');
-      if (!alive || error || !data) return;
+      if (!alive) return;
+      if (error || !data) {
+        if (!adminStore.modulesReady()) { adminStore.useLastKnownModules(); useSession.getState().bumpStore(); }
+        return;
+      }
       const known = new Set<string>(COMMUNITY_MODULES.map((m) => m.id));
       const switches = Object.fromEntries((data as { id: string; enabled: boolean }[]).filter((r) => known.has(r.id)).map((r) => [r.id, r.enabled])) as Partial<Record<CommunityModuleId, boolean>>;
       adminStore.replaceModules(switches);

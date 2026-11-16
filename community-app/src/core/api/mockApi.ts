@@ -1112,6 +1112,11 @@ export function isModuleOn(id: CommunityModuleId): boolean {
   return adminStore.isModuleOn(id);
 }
 
+/** False on the live site until the module switches have been read (ModuleGate waits instead of saying "switched off"). */
+export function modulesReady(): boolean {
+  return adminStore.modulesReady();
+}
+
 export function isSpaceModuleOn(spaceId: string, id: SpaceModuleId): boolean {
   return adminStore.isSpaceModuleOn(spaceId, id);
 }
