@@ -109,6 +109,11 @@ describe('Events: About and the event picture on the banner', () => {
     await db.as(maya.id);
     expect((await db.query("update public.events set description = 'Hijacked' where id = $1", [id])).rowCount).toBe(0);
     expect((await db.query('update public.events set show_avatar = true where id = $1', [id])).rowCount).toBe(0);
+    // The host isn't on the team, so their edit sent the event back for review (Events page, file 17); the team approves it again.
+    await db.asOwner();
+    expect(await db.one('select approval from public.events where id = $1', [id])).toEqual({ approval: 'pending' });
+    await db.as(sam.id);
+    await db.query('select public.review_event($1, true)', [id]);
     await db.as(null);
     expect(await db.one('select description, show_avatar from public.events where id = $1', [id])).toEqual({ description: 'Bring a phone and a lamp, version 4.', show_avatar: true });
 
@@ -116,7 +121,10 @@ describe('Events: About and the event picture on the banner', () => {
     expect(summaries.filter((s) => s === 'Edited About for Lighting on a Budget')).toHaveLength(4);
     expect(summaries).toContain('Turned off the picture on the banner of Lighting on a Budget');
     expect(summaries).toContain('Turned on the picture on the banner of Lighting on a Budget');
-    expect(summaries.some((s) => s.startsWith('Edited the event'))).toBe(false);
+    // About and the banner picture have their own lines; the one "Edited the event" line is the host's edit sending it back
+    // for review. The team's approval has its own line.
+    expect(summaries.filter((s) => s.startsWith('Edited the event'))).toHaveLength(1);
+    expect(summaries).toContain('Approved the event Lighting on a Budget');
   }));
 });
 

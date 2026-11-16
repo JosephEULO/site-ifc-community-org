@@ -11,7 +11,7 @@ seed = json.loads((root / 'src/core/demo/seed.json').read_text())
 out = ['-- Demo events: Events page details and the Featured pick (built by scripts/demo/build_events_dir_sql.py from seed.json).']
 for e in seed['events']:
     ends = q(e['endsAt']) if e.get('endsAt') else 'null'
-    space = "(select s.id from public.spaces s where s.kind = 'lab')" if e.get('lab') else 'space_id'
+    space = "(select s.id from public.spaces s where s.kind = 'lab' order by s.created_at limit 1)" if e.get('lab') else 'space_id'
     out.append(f"update public.events set kind = {q(KIND[e['kind']])}, ends_at = {ends}, online = {'true' if e.get('online') else 'false'}, "
                f"space_id = {space} where id = {q(uid('event', e['slug']))} and is_demo;")
 picks = [uid('event', slug) for slug in seed.get('featuredEvents', [])]

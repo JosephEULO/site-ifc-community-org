@@ -95,6 +95,10 @@ describe('challenges', () => {
     await db.as(null);
     expect(await db.rows('select id from public.challenge_entries_for($1)', [id])).toHaveLength(0);
     await db.as(mod.id);
+    // Entries made in one test transaction share a timestamp; give Theo's the later one, as in real life.
+    await db.asOwner();
+    await db.query("update public.challenge_entries set created_at = created_at + interval '1 minute' where id = $1", [theirs]);
+    await db.as(mod.id);
     await db.query("select public.set_challenge_entry_award($1, 'Runner-up', 2)", [mine]);
     await db.query("select public.set_challenge_entry_award($1, 'Winner', 1)", [theirs]);
     await db.as(theo.id);
