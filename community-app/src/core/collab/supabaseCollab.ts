@@ -164,9 +164,18 @@ export const saveCastingCall: typeof Mock.saveCastingCall = async (_claimed, id,
   return rpc<string>('save_casting_call', { call: id, d: input });
 };
 
-interface JobRow { id: string; title: string; kind: Job['kind']; department: string; rate: string; dates: string; location: string; remote: boolean; description: string; apply_by: string | null; status: Job['status']; created_at: string; poster: CardRow | null }
-const JOB = `id, title, kind, department, rate, dates, location, remote, description, apply_by, status, created_at, poster:profiles!jobs_created_by_fkey(${CARD})`;
-const toJob = (r: JobRow): Job => ({ id: r.id, title: r.title, kind: r.kind, department: r.department, rate: r.rate, dates: r.dates, location: r.location, remote: r.remote, description: r.description, applyBy: r.apply_by, status: r.status, postedBy: toCard(r.poster), createdAt: r.created_at });
+interface JobRow {
+  id: string; title: string; kind: Job['kind']; department: string; rate: string; dates: string; location: string; remote: boolean; description: string;
+  apply_by: string | null; status: Job['status']; created_at: string; poster: CardRow | null;
+  // Job Board module (SQL file 21).
+  positions: number | null; experience: Job['experience']; pay_type: Job['payType']; union_status: Job['unionStatus']; featured_at: string | null;
+}
+const JOB = `id, title, kind, department, rate, dates, location, remote, description, apply_by, status, created_at, positions, experience, pay_type, union_status, featured_at, poster:profiles!jobs_created_by_fkey(${CARD})`;
+const toJob = (r: JobRow): Job => ({
+  id: r.id, title: r.title, kind: r.kind, department: r.department, rate: r.rate, dates: r.dates, location: r.location, remote: r.remote, description: r.description,
+  applyBy: r.apply_by, status: r.status, postedBy: toCard(r.poster), createdAt: r.created_at,
+  positions: r.positions ?? 1, experience: r.experience, payType: r.pay_type, unionStatus: r.union_status, featured: Boolean(r.featured_at),
+});
 
 export const listJobs: typeof Mock.listJobs = async (_claimed, opts = {}) => {
   let q = db().from('jobs').select(JOB).order('created_at', { ascending: false }).limit(100);

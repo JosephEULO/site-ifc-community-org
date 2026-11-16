@@ -1,48 +1,20 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { COLLAB_IS_DEMO, getJob, listJobs, postingAccess, saveJob, type Job, type NewJob } from '@/core/collab';
+import { COLLAB_IS_DEMO, getJob, JOB_DEPARTMENTS, listJobs, postingAccess, type Job } from '@/core/collab';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { canModerate, isSuperAdmin } from '@/core/permissions';
 import { Button, ButtonLink, Card, EmptyState, MockBadge, PageHeader, Pill, Skeleton } from '@/design-system';
-import { AdminDialog, Errors, inputClass, labelClass } from '../admin/AdminDialog';
-import { useAdminMutation } from '../admin/useAdminMutation';
+import { inputClass } from '../admin/AdminDialog';
+import { JobForm } from './JobForm';
 import { ApplicationsPanel, ApplyDialog } from './Applications';
 import { listingStill, MemberChip, Poster, shortDate } from './shared';
 
-const DEPARTMENTS = ['Directing', 'Producing', 'Writing', 'Camera', 'Lighting & Grip', 'Sound', 'Post', 'Art, Costume & Makeup', 'Acting', 'Other'];
-const blank: NewJob = { title: '', kind: 'gig', department: 'Camera', rate: '', dates: '', location: '', remote: false, description: '', applyBy: null };
+const DEPARTMENTS = JOB_DEPARTMENTS;
 const KIND_LABEL: Record<Job['kind'], string> = { gig: 'Paid gig', crew_call: 'Crew call' };
-
-function JobDialog({ job, onClose }: { job?: Job; onClose: () => void }) {
-  const { viewer } = useViewer();
-  const [input, setInput] = useState<NewJob>(job ? { ...job } : blank);
-  const set = <K extends keyof NewJob>(k: K, v: NewJob[K]) => setInput((i) => ({ ...i, [k]: v }));
-  const save = useAdminMutation(() => saveJob(viewer, job?.id ?? null, input), onClose);
-  return (
-    <AdminDialog title={job ? 'Edit job' : 'Post a job'} description="Every job lists its pay. Any member can apply; applications come to you only." onClose={onClose}>
-      <form className="mt-5 flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); save.run(undefined); }}>
-        <label className={labelClass}>Title<input value={input.title} maxLength={100} onChange={(e) => set('title', e.target.value)} className={inputClass} placeholder="Gaffer for a two-day short" /></label>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className={labelClass}>Kind<select value={input.kind} onChange={(e) => set('kind', e.target.value as Job['kind'])} className={inputClass}><option value="gig">Paid gig</option><option value="crew_call">Crew call</option></select></label>
-          <label className={labelClass}>Department<select value={input.department} onChange={(e) => set('department', e.target.value)} className={inputClass}>{DEPARTMENTS.map((d) => <option key={d}>{d}</option>)}</select></label>
-          <label className={labelClass}>Rate<input value={input.rate} maxLength={120} onChange={(e) => set('rate', e.target.value)} className={inputClass} placeholder="$350 a day" /></label>
-          <label className={labelClass}>Dates<input value={input.dates} maxLength={120} onChange={(e) => set('dates', e.target.value)} className={inputClass} /></label>
-          <label className={labelClass}>Location<input value={input.location} maxLength={100} onChange={(e) => set('location', e.target.value)} className={inputClass} /></label>
-          <label className={labelClass}>Apply by<input type="date" value={input.applyBy ?? ''} onChange={(e) => set('applyBy', e.target.value || null)} className={inputClass} /></label>
-        </div>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={input.remote} onChange={(e) => set('remote', e.target.checked)} />Can be done remotely</label>
-        <label className={labelClass}>About the job<textarea value={input.description} rows={4} maxLength={3000} onChange={(e) => set('description', e.target.value)} className={inputClass} /></label>
-        {job && (
-          <label className={labelClass}>Status<select value={input.status ?? job.status} onChange={(e) => set('status', e.target.value as Job['status'])} className={inputClass}><option value="open">Open</option><option value="filled">Filled</option><option value="closed">Closed</option></select></label>
-        )}
-        <Errors errors={save.errors} />
-        <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit" disabled={save.pending}>{job ? 'Save' : 'Post job'}</Button></div>
-      </form>
-    </AdminDialog>
-  );
-}
+/** The job form (Job Board module, 2026-11-16). */
+const JobDialog = JobForm;
 
 function JobCard({ job: j }: { job: Job }) {
   return (

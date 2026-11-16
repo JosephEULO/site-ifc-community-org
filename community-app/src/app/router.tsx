@@ -21,6 +21,8 @@ const StudioEvents = lazy(() => import('@/features/studio/pages/StudioEvents').t
 // Casting Calls and Job Board modules (Builder 2, 2026-11-16).
 const StudioCasting = lazy(() => import('@/features/studio/opportunities/StudioCasting').then((m) => ({ default: m.StudioCasting })));
 const StudioCastingCall = lazy(() => import('@/features/studio/opportunities/StudioCastingCall').then((m) => ({ default: m.StudioCastingCall })));
+const StudioJobs = lazy(() => import('@/features/studio/opportunities/StudioJobs').then((m) => ({ default: m.StudioJobs })));
+const StudioJob = lazy(() => import('@/features/studio/opportunities/StudioJob').then((m) => ({ default: m.StudioJob })));
 
 // Screens most visitors don't open on arrival load on demand, so the first page arrives faster.
 const SearchPage = lazy(() => import('@/features/community/SearchPage').then((m) => ({ default: m.SearchPage })));
@@ -101,8 +103,8 @@ export const routes: RouteObject[] = [
       { path: 'challenges/:id', element: <ModuleGate id="projects" label="Challenges"><ProjectPage kind="Challenge" /></ModuleGate> },
       { path: 'casting', element: <ModuleGate id="casting" label="Casting calls"><ByLayout studio={<StudioCasting />}><CastingPage /></ByLayout></ModuleGate> },
       { path: 'casting/:id', element: <ModuleGate id="casting" label="Casting calls"><ByLayout studio={<StudioCastingCall />}><CastingCallPage /></ByLayout></ModuleGate> },
-      { path: 'jobs', element: <ModuleGate id="jobs" label="The Job board"><JobsPage /></ModuleGate> },
-      { path: 'jobs/:id', element: <ModuleGate id="jobs" label="The Job board"><JobPage /></ModuleGate> },
+      { path: 'jobs', element: <ModuleGate id="jobs" label="The Job board"><ByLayout studio={<StudioJobs />}><JobsPage /></ByLayout></ModuleGate> },
+      { path: 'jobs/:id', element: <ModuleGate id="jobs" label="The Job board"><ByLayout studio={<StudioJob />}><JobPage /></ByLayout></ModuleGate> },
       { path: 'screening', element: <ModuleGate id="screening" label="The Screening room"><FilmsPage kind="screening" /></ModuleGate> },
       { path: 'screening/:id', element: <ModuleGate id="screening" label="The Screening room"><FilmPage kind="screening" /></ModuleGate> },
       { path: 'rough-cuts', element: <ModuleGate id="rough_cuts" label="Rough Cuts"><FilmsPage kind="rough_cut" /></ModuleGate> },

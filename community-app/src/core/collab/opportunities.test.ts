@@ -123,3 +123,26 @@ describe('casting calls module (preview data)', () => {
     expect((await c.getCastingCall(as('m-maya'), 'cc-voice'))?.featured).toBe(true);
   });
 });
+
+describe('job board module (preview data)', () => {
+  const newJob = { title: 'Boom op for a weekend', kind: 'gig' as const, department: 'Sound', rate: '$300/day', dates: '', location: 'Newark, NJ', remote: false, description: 'Two days of dialogue scenes.', applyBy: null };
+
+  it('saves the new parts, and refuses odd ones', async () => {
+    expect((await c.saveJob(as('m-rosa'), null, { ...newJob, positions: 0 })).ok).toBe(false);
+    expect((await c.saveJob(as('m-rosa'), null, { ...newJob, rate: 'deferred' })).ok).toBe(false);
+    const saved = await c.saveJob(as('m-rosa'), null, { ...newJob, positions: 2, experience: 'mid', payType: 'day', unionStatus: 'either' });
+    if (!saved.ok) throw new Error(saved.errors.join(' '));
+    expect(await c.getJob(as('m-maya'), saved.value)).toMatchObject({ positions: 2, experience: 'mid', payType: 'day', unionStatus: 'either' });
+    expect((await c.apply(as('m-maya'), { jobId: saved.value, message: 'I have my own boom and mixer.', link: '' })).ok).toBe(true);
+    expect((await c.listMyApplications(as('m-maya')))[0]).toMatchObject({ kind: 'job', listingId: saved.value, roleName: null });
+    expect((await c.listMyPostings(as('m-rosa'))).applicants[saved.value]).toBe(1);
+  });
+
+  it('saves jobs for later and lets staff put one in the Spotlight', async () => {
+    expect(await c.toggleSavedListing(as('m-maya'), { jobId: 'job-sound' })).toEqual({ ok: true, value: true });
+    expect(await c.listSavedListings(as('m-maya'))).toContain('job:job-sound');
+    expect((await c.setListingFeatured(as('m-maya'), { jobId: 'job-sound' }, true)).ok).toBe(false);
+    expect((await c.setListingFeatured(as('m-joseph'), { jobId: 'job-sound' }, true)).ok).toBe(true);
+    expect((await c.getJob(as('m-maya'), 'job-sound'))?.featured).toBe(true);
+  });
+});

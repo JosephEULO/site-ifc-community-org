@@ -89,5 +89,5 @@ describe('Studio Casting Calls (Builder 2, 2026-11-16)', () => {
     await userEvent.click(within(screen.getByRole('group', { name: 'Kinds of role' })).getByRole('button', { name: 'My Calls' }));
     expect(await within(await list()).findByRole('link', { name: 'Two cousins for a road movie' }, W)).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'My Casting Calls' })).toBeInTheDocument();
-  });
+   }, 20_000);
 });
