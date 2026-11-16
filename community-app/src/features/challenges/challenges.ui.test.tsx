@@ -7,7 +7,9 @@ import { routes } from '@/app/router';
 import { useSession } from '@/core/auth/session';
 import { adminStore } from '@/core/api/adminStore';
 import { eventStore } from '@/core/api/eventStore';
-import { resetDemoChallenges, votingOpen } from '@/core/challenges';
+import { listChallengeEntries, publishChallengeResults, resetDemoChallenges, setChallengeEntryAward, votingOpen } from '@/core/challenges';
+import { buildViewer } from '@/core/api/mockApi';
+import { VISITOR } from '@/core/auth/liveSession';
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 const W = { timeout: 5000 };
@@ -84,6 +86,21 @@ describe('Challenges (Builder 3, 2026-11-16)', () => {
     await user.type(within(nia).getByLabelText('Award'), 'Best sound');
     await user.click(within(nia).getByRole('button', { name: 'Save award for Neon Laundromat' }));
     await waitFor(() => expect(within(screen.getByRole('region', { name: 'Entries' })).getByText('Best sound')).toBeInTheDocument(), W);
+  });
+
+  it('winners show to visitors once results are published; before that the order gives nothing away', async () => {
+    adminStore.setModule('demo_content', true);
+    const joseph = buildViewer('m-joseph');
+    const maya = buildViewer('m-maya');
+    expect((await listChallengeEntries(VISITOR, 'ch-demo-night')).map((e) => e.title)).toEqual(['Last Train Out']);
+    // The team makes the later entry the winner and takes results down: members see entry order, visitors nothing.
+    expect((await publishChallengeResults(joseph, 'ch-demo-night', false)).ok).toBe(true);
+    await setChallengeEntryAward(joseph, 'ce-demo-nia', 'Winner', 1);
+    await setChallengeEntryAward(joseph, 'ce-demo-mateo', 'Runner-up', 2);
+    expect(await listChallengeEntries(VISITOR, 'ch-demo-night')).toEqual([]);
+    expect((await listChallengeEntries(maya, 'ch-demo-night')).map((e) => e.title)).toEqual(['Last Train Out', 'Neon Laundromat']);
+    expect((await publishChallengeResults(joseph, 'ch-demo-night', true)).ok).toBe(true);
+    expect((await listChallengeEntries(VISITOR, 'ch-demo-night')).map((e) => e.title)).toEqual(['Neon Laundromat', 'Last Train Out']);
   });
 
   it('members vote from the deadline until results; the most votes get “Members’ choice”', { timeout: 40000 }, async () => {

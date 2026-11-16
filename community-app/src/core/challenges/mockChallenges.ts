@@ -103,12 +103,15 @@ export function listChallengeEntries(claimed: Viewer, challengeId: string): Prom
     if (vote.challengeId === challengeId && e && !e.hidden) counts.set(vote.entryId, (counts.get(vote.entryId) ?? 0) + 1);
   }
   const top = Math.max(0, ...counts.values());
+  const showAward = c.resultsPublished || a.staff;
   return delay(state.entries
-    .filter((e) => e.challengeId === challengeId && (e.entrantId === me || a.staff || (Boolean(me) && closed && !e.hidden)))
-    .sort((x, y) => (x.placement ?? 99) - (y.placement ?? 99) || x.createdAt.localeCompare(y.createdAt))
+    // Winners show to everyone, visitors included, once results are published (like the live site).
+    .filter((e) => e.challengeId === challengeId && (e.entrantId === me || a.staff || (Boolean(me) && closed && !e.hidden)
+      || (c.resultsPublished && Boolean(e.award) && !e.hidden)))
+    // Sorted by placement only once results are published (or for the team), so the order can't give the winners away.
+    .sort((x, y) => (showAward ? (x.placement ?? 99) - (y.placement ?? 99) : 0) || x.createdAt.localeCompare(y.createdAt))
     .map(({ challengeId: _c, entrantId, ...e }) => {
       const mine = entrantId === me;
-      const showAward = c.resultsPublished || a.staff;
       const n = counts.get(e.id) ?? 0;
       return {
         ...e, scriptPath: mine || a.staff ? e.scriptPath : '', award: showAward ? e.award : '', placement: showAward ? e.placement : null, hiddenReason: mine || a.staff ? e.hiddenReason : '', mine, entrant: card(entrantId),
