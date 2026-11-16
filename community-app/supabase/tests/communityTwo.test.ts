@@ -62,6 +62,10 @@ describe('direct messages', () => {
     expect(await db.fails('select public.send_direct_message($1, $2)', [maya.id, 'Hi Maya'])).toMatch(/Messages are switched off/);
     expect(await db.fails("select public.post_lounge_message('Hello all')")).toMatch(/Lounge chat is switched off/);
     await db.asOwner();
+    const guide = await db.one<{ id: string }>('select profile_id id from public.guides order by created_at limit 1');
+    await db.as(sam.id);
+    expect(await db.fails('select public.guide_chat_send($1, $2)', [guide.id, 'Hello guide'])).toMatch(/Messages are switched off/);
+    await db.asOwner();
     await db.query("update public.community_modules set enabled = true where id in ('messages', 'lounge_chat')");
     expect(await send(db, sam, maya, 'Hi Maya')).toBeTruthy();
   }));
