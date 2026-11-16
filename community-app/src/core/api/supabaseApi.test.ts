@@ -255,3 +255,35 @@ describe('locations on Supabase (file 46)', () => {
     expect(maya?.location).toBe('');
   });
 });
+
+describe('paging on Supabase (code check M7)', () => {
+  it('reads the member directory 500 at a time until a short page', async () => {
+    const { getMembers } = await import('./supabaseApi');
+    const card = (i: number) => ({ id: `u${i}`, handle: `h${i}`, display_name: `Member ${i}`, avatar: null, profile_roles: [] });
+    const calls: Record<string, unknown>[] = [];
+    setSupabaseClient({
+      rpc: async (_name: string, args: Record<string, unknown>) => {
+        calls.push(args);
+        const skip = Number(args.skip ?? 0);
+        return { data: Array.from({ length: skip ? 3 : 500 }, (_, i) => card(skip + i)), error: null };
+      },
+    } as unknown as SupabaseClient);
+    expect(await getMembers({})).toHaveLength(503);
+    expect(calls.map((c) => c.skip)).toEqual([undefined, 500]);
+  });
+
+  it('asks only for unpinned posts older than the last one shown', async () => {
+    const { getOlderPosts } = await import('./supabaseApi');
+    const asked: string[] = [];
+    const chain = {
+      select: () => chain, order: () => chain,
+      eq: (col: string, v: unknown) => { asked.push(`${col}=${String(v)}`); return chain; },
+      lt: (col: string, v: unknown) => { asked.push(`${col}<${String(v)}`); return chain; },
+      limit: () => chain,
+      returns: async () => ({ data: [], error: null }),
+    };
+    setSupabaseClient({ from: () => chain } as unknown as SupabaseClient);
+    expect(await getOlderPosts(mock.buildViewer('m-maya'), 's1', '2026-11-01T00:00:00Z')).toEqual([]);
+    expect(asked).toEqual(['pinned=false', 'created_at<2026-11-01T00:00:00Z', 'space_id=s1']);
+  });
+});

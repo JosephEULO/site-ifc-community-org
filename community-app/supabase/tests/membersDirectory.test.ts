@@ -89,3 +89,16 @@ describe('members directory', () => {
     expect((await db.one<{ s: Record<string, number> }>('select public.community_stats() s')).s.statsMin).toBe(0);
   }));
 });
+
+describe('member directory paging (code check M7, file 48)', () => {
+  it('skips the people already shown, in the same order', () => withDb(async (db) => {
+    const viewer = await person(db, 'Pat Pager');
+    for (const name of ['Aa Paging One', 'Aa Paging Two', 'Aa Paging Three']) await person(db, name);
+    await db.as(viewer.id);
+    const names = async (skip: number) => (await db.one<{ m: { display_name: string }[] }>("select public.find_members(query => 'aa paging', skip => $1) m", [skip])).m.map((x) => x.display_name);
+    const all = await names(0);
+    expect(all).toHaveLength(3);
+    expect(await names(1)).toEqual(all.slice(1));
+    expect(await names(3)).toEqual([]);
+  }));
+});
