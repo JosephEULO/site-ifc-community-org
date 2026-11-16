@@ -8,6 +8,10 @@ export interface Env {
   SUPABASE_URL: string;
   SUPABASE_ANON_KEY: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
+  /** This Worker's own public address, for the newsletter's one-click unsubscribe link. */
+  PUBLIC_URL?: string;
+  /** The site, where a plain visit to the unsubscribe link is sent to confirm. */
+  SITE_URL?: string;
 }
 interface ScheduledEvent { cron: string; scheduledTime: number }
 interface Ctx { waitUntil(p: Promise<unknown>): void }
@@ -24,7 +28,8 @@ export async function runJobs(cron: string, env: Env): Promise<{ job: string; st
   const out: { job: string; status: number }[] = [];
   for (const job of JOBS[cron] ?? []) {
     try {
-      const res = await env.FUNCTIONS.fetch(`https://functions/${job}`, { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: '{}' });
+      const body = job === 'send-newsletter' && env.PUBLIC_URL ? { unsubscribeEndpoint: `${env.PUBLIC_URL.replace(/\/+$/, '')}/newsletter/unsubscribe` } : {};
+      const res = await env.FUNCTIONS.fetch(`https://functions/${job}`, { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       out.push({ job, status: res.status });
       // A 503 means the module's keys aren't saved yet: nothing to do, not an error.
       if (!res.ok && res.status !== 503) console.error(`${job} answered ${res.status}`);
@@ -50,10 +55,37 @@ export async function health(env: Env, fetchFn: typeof fetch = fetch): Promise<R
   }
 }
 
+/**
+ * The newsletter's one-click unsubscribe (RFC 8058): mail apps such as Gmail POST here with the token in the address.
+ * Only a POST acts. A plain visit (GET, which link scanners also make) is sent to the site's page, which asks first.
+ */
+export async function unsubscribe(req: Request, env: Env, fetchFn: typeof fetch = fetch): Promise<Response> {
+  const token = new URL(req.url).searchParams.get('token') ?? '';
+  if (req.method === 'GET' || req.method === 'HEAD') {
+    const site = (env.SITE_URL ?? '').replace(/\/+$/, '');
+    if (!site) return new Response('Not found', { status: 404 });
+    return Response.redirect(`${site}/newsletter/unsubscribe?token=${encodeURIComponent(token)}`, 303);
+  }
+  if (req.method !== 'POST') return new Response('Use POST.', { status: 405 });
+  if (!/^[a-f0-9]{64}$/.test(token)) return new Response('That link isn’t complete.', { status: 400 });
+  try {
+    const res = await fetchFn(`${env.SUPABASE_URL}/rest/v1/rpc/unsubscribe_newsletter`, {
+      method: 'POST',
+      headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: `Bearer ${env.SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token }),
+    });
+    const ok = res.ok && (await res.json().catch(() => false)) === true;
+    return new Response(ok ? 'You’re unsubscribed from the Indie Film Collective newsletter.' : 'That link didn’t work.', { status: ok ? 200 : 400, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  } catch {
+    return new Response('Try again in a moment.', { status: 503 });
+  }
+}
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     if (req.method === 'GET' && url.pathname === '/health') return health(env);
+    if (url.pathname === '/newsletter/unsubscribe') return unsubscribe(req, env);
     return new Response('Not found', { status: 404 });
   },
   async scheduled(event: ScheduledEvent, env: Env, ctx: Ctx): Promise<void> {

@@ -67,7 +67,17 @@ export type SendOutcome = { outcome: 'sent'; messageId: string | null } | { outc
  * Sends one newsletter email. Brevo answers 201 with a messageId. A wrong key (401) or a full day (429) stops the
  * run and keeps the email queued; a refused address (400) fails just that email.
  */
-export async function sendBrevoEmail(fetchFn: typeof fetch, cfg: BrevoConfig, to: { email: string; name?: string | null }, email: NewsletterEmail, unsubscribeUrl: string): Promise<SendOutcome> {
+/**
+ * The List-Unsubscribe headers: the one-click https address (an answer to a POST, as Gmail and Yahoo send it) when
+ * there is one, then the page address. Without a one-click address, only the page.
+ */
+export function unsubscribeHeaders(pageUrl: string, oneClickUrl?: string | null): Record<string, string> {
+  return oneClickUrl
+    ? { 'List-Unsubscribe': `<${oneClickUrl}>, <${pageUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' }
+    : { 'List-Unsubscribe': `<${pageUrl}>` };
+}
+
+export async function sendBrevoEmail(fetchFn: typeof fetch, cfg: BrevoConfig, to: { email: string; name?: string | null }, email: NewsletterEmail, unsubscribeUrl: string, oneClickUrl?: string | null): Promise<SendOutcome> {
   let res: Response;
   try {
     res = await fetchFn(BREVO_ENDPOINT, {
@@ -79,7 +89,7 @@ export async function sendBrevoEmail(fetchFn: typeof fetch, cfg: BrevoConfig, to
         subject: email.subject,
         htmlContent: email.html,
         textContent: email.text,
-        headers: { 'List-Unsubscribe': `<${unsubscribeUrl}>` },
+        headers: unsubscribeHeaders(unsubscribeUrl, oneClickUrl),
         tags: ['newsletter'],
       }),
     });
@@ -92,8 +102,15 @@ export async function sendBrevoEmail(fetchFn: typeof fetch, cfg: BrevoConfig, to
   const why = `Brevo answered ${res.status}${data.message ? `: ${data.message}` : ''}`.slice(0, 300);
   if (res.status === 401 || res.status === 403) return { outcome: 'retry', error: `${why}. Check the Brevo key in Admin, API keys.`.slice(0, 300), stop: true };
   if (res.status === 429 || res.status >= 500) return { outcome: 'retry', error: why, stop: true };
+  // A refusal about the sender or the account (not this one address) would fail every email: keep them all queued.
+  if (/sender|not activated|suspended|unauthori[sz]ed|permission denied|account/i.test(`${data.code ?? ''} ${data.message ?? ''}`)) {
+    return { outcome: 'retry', error: `${why}. Check the sender in Admin, API keys and in Brevo, Senders.`.slice(0, 300), stop: true };
+  }
   return { outcome: 'failed', error: why };
 }
+
+/** After this many refused addresses in a row, a run stops and keeps the rest queued: something bigger is wrong. */
+export const MAX_FAILURES_IN_A_ROW = 5;
 
 /** "Check connection" in Admin, API keys: Brevo's account page, a harmless read. */
 export async function checkBrevo(fetchFn: typeof fetch, env: (name: string) => string | undefined): Promise<{ ok: boolean; message: string }> {

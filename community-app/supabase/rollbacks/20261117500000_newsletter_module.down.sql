@@ -59,6 +59,8 @@ language sql stable security definer set search_path = '' as $$
   select nullif(d.decrypted_secret, '') from public.api_keys k join vault.decrypted_secrets d on d.id = k.vault_id
   where k.name = key_name and key_name in ('TURNSTILE_SITE_KEY', 'POSTHOG_PROJECT_TOKEN', 'POSTHOG_REGION', 'CLOUDFLARE_WEB_ANALYTICS_TOKEN')
 $$;
+-- Their values in Vault go too (as file 50's undo does).
+delete from vault.secrets v using public.api_keys k where k.vault_id = v.id and k.service in ('brevo', 'onesignal');
 delete from public.api_keys where service in ('brevo', 'onesignal');
 delete from public.integration_checks where service in ('brevo', 'onesignal');
 -- Take the Brevo and OneSignal rows out of the key rules, keeping every other row.

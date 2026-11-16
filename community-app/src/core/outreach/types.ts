@@ -8,8 +8,12 @@ export type NewsletterIssueStatus = 'draft' | 'sending' | 'sent' | 'cancelled';
 export interface NewsletterIssue {
   id: string;
   subject: string;
-  body: string;
+  /** Only drafts carry their text (the rest can't be edited). */
+  body: string | null;
   status: NewsletterIssueStatus;
+  /** A test copy reached the Super Admin; needed before Send (Code Checker M4). */
+  testSent: boolean;
+  testWaiting: boolean;
   recipients: number;
   sent: number;
   failed: number;

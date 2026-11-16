@@ -245,7 +245,10 @@ language sql stable security definer set search_path = '' as $$
     'dailyCap', (select s.newsletter_daily_cap from public.service_settings s),
     'sentToday', coalesce((select d.sent from public.newsletter_daily d where d.day = private.newsletter_today()), 0),
     'waiting', (select count(*) from public.newsletter_deliveries d where d.status in ('queued', 'sending') and not d.is_test),
-    'issues', coalesce((select jsonb_agg(jsonb_build_object('id', i.id, 'subject', i.subject, 'body', i.body, 'status', i.status,
+    -- The text only for drafts (the ones that can still be edited), to keep this small.
+    'issues', coalesce((select jsonb_agg(jsonb_build_object('id', i.id, 'subject', i.subject, 'body', case when i.status = 'draft' then i.body end, 'status', i.status,
+        'testSent', exists (select 1 from public.newsletter_deliveries d where d.issue_id = i.id and d.is_test and d.status = 'sent'),
+        'testWaiting', exists (select 1 from public.newsletter_deliveries d where d.issue_id = i.id and d.is_test and d.status in ('queued', 'sending')),
         'recipients', i.recipients, 'sent', i.sent, 'failed', i.failed, 'createdAt', i.created_at, 'updatedAt', i.updated_at,
         'queuedAt', i.queued_at, 'finishedAt', i.finished_at,
         'waiting', (select count(*) from public.newsletter_deliveries d where d.issue_id = i.id and d.status in ('queued', 'sending') and not d.is_test))
@@ -281,6 +284,10 @@ begin
     if cur.id is null then raise exception 'That newsletter isn''t there any more.'; end if;
     if cur.status <> 'draft' then raise exception 'That newsletter has been sent, so it can''t be changed.'; end if;
     update public.newsletter_issues set subject = s, body = b, updated_at = now() where id = issue;
+    -- A changed draft needs a new test copy before it can be sent.
+    if s is distinct from cur.subject or b is distinct from cur.body then
+      delete from public.newsletter_deliveries where issue_id = issue and is_test and status in ('sent', 'failed', 'skipped');
+    end if;
   end if;
   return private.newsletter_status_json();
 end $$;
@@ -319,6 +326,10 @@ begin
   select * into cur from public.newsletter_issues i where i.id = issue for update;
   if cur.id is null then raise exception 'That newsletter isn''t there any more.'; end if;
   if cur.status <> 'draft' then raise exception 'That newsletter has already been sent.'; end if;
+  -- A test copy must have reached the Super Admin first, so a Brevo setup mistake shows up on one email, not on all.
+  if not exists (select 1 from public.newsletter_deliveries d where d.issue_id = issue and d.is_test and d.status = 'sent') then
+    raise exception 'Send yourself a test copy first, and send this once it has arrived.';
+  end if;
   insert into public.newsletter_deliveries (issue_id, profile_id)
     select issue, a from private.newsletter_audience() a on conflict do nothing;
   get diagnostics n = row_count;
@@ -385,6 +396,8 @@ declare
   r record;
   token text;
 begin
+  -- One run at a time, so two runs together can't pass the daily cap.
+  perform pg_advisory_xact_lock(hashtext('ifc_newsletter_claim'));
   if not private.service_module_on('newsletter') then return jsonb_build_object('rows', out, 'reason', 'off'); end if;
   update public.newsletter_deliveries set status = 'queued', claimed_at = null where status = 'sending' and claimed_at < now() - interval '15 minutes';
   room := (select s.newsletter_daily_cap from public.service_settings s)

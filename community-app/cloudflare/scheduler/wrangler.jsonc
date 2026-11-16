@@ -1,8 +1,8 @@
 // The scheduler Worker (Services builder, Joey 2026-11-16): runs the server functions that must happen on a clock.
 //   every minute       send-push        phone and browser notifications (OneSignal)
 //   every 10 minutes   send-newsletter  the newsletter (Brevo), at most the daily cap a day
-// It reaches the functions Worker through a service binding (no public call), and GET /health tells UptimeRobot
-// whether the database answers. Deployed by .github/workflows/cloudflare-scheduler.yml. The free plan allows five
+// It reaches the functions Worker through a service binding (no public call), GET /health tells UptimeRobot
+// whether the database answers, and POST /newsletter/unsubscribe is the newsletter's one-click unsubscribe. Deployed by .github/workflows/cloudflare-scheduler.yml. The free plan allows five
 // cron triggers per account; this uses two. The service role key is a Worker secret copied from GitHub secrets.
 {
   "name": "ifc-scheduler-staging",
@@ -11,6 +11,8 @@
   "triggers": { "crons": ["* * * * *", "*/10 * * * *"] },
   "services": [{ "binding": "FUNCTIONS", "service": "ifc-functions-staging" }],
   "vars": {
+    "PUBLIC_URL": "https://ifc-scheduler-staging.josepheulo72.workers.dev",
+    "SITE_URL": "https://ifc-staging.pages.dev",
     "SUPABASE_URL": "https://puajnxvcjwaptzwfbabx.supabase.co",
     // The public (anon) key, the same one the app ships to every browser. Not a secret.
     "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB1YWpueHZjandhcHR6d2ZiYWJ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ0NjE2ODgsImV4cCI6MjExMDAzNzY4OH0.uM0L7N8XuHA25ioWv6SC6Sh-RsnilDulEhjNt_QgoxQ"
@@ -21,6 +23,8 @@
       "triggers": { "crons": [] },
       "services": [{ "binding": "FUNCTIONS", "service": "ifc-functions-dev" }],
       "vars": {
+        "PUBLIC_URL": "https://ifc-scheduler-dev.josepheulo72.workers.dev",
+        "SITE_URL": "http://localhost:5173",
         "SUPABASE_URL": "https://ldkxsnszhotbrpmqwtvt.supabase.co",
         "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxka3hzbnN6aG90YnJwbXF3dHZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ0NTgyNDAsImV4cCI6MjExMDAzNDI0MH0.VVS-c-g0GWe2aHxJwMHcY_0bj7FAmRhCfBKQrOe6NO8"
       }

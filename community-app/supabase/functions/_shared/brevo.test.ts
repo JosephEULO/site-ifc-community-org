@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { readBrevoConfig, renderNewsletter, sendBrevoEmail } from './brevo';
+import { readBrevoConfig, renderNewsletter, sendBrevoEmail, unsubscribeHeaders } from './brevo';
 
 const CFG = { apiKey: 'xkeysib-test', senderEmail: 'news@example.test', senderName: 'Indie Film Collective' };
 const UNSUB = 'https://site.test/newsletter/unsubscribe?token=abc';
@@ -44,5 +44,16 @@ describe('sending through Brevo', () => {
     expect(await sendBrevoEmail(answer(401), CFG, { email: 'a@b.co' }, email, UNSUB)).toMatchObject({ outcome: 'retry', stop: true });
     expect(await sendBrevoEmail(answer(429), CFG, { email: 'a@b.co' }, email, UNSUB)).toMatchObject({ outcome: 'retry', stop: true });
     expect(await sendBrevoEmail(answer(400), CFG, { email: 'a@b.co' }, email, UNSUB)).toMatchObject({ outcome: 'failed' });
+  });
+  it('a sender problem stops the run and keeps every email queued', async () => {
+    const f = vi.fn(async () => new Response(JSON.stringify({ code: 'invalid_parameter', message: 'Sender is not valid' }), { status: 400 })) as unknown as typeof fetch;
+    expect(await sendBrevoEmail(f, CFG, { email: 'a@b.co' }, email, UNSUB)).toMatchObject({ outcome: 'retry', stop: true });
+    const recipient = vi.fn(async () => new Response(JSON.stringify({ code: 'invalid_parameter', message: 'email is not valid in to' }), { status: 400 })) as unknown as typeof fetch;
+    expect(await sendBrevoEmail(recipient, CFG, { email: 'a@b.co' }, email, UNSUB)).toMatchObject({ outcome: 'failed' });
+  });
+  it('sends one-click unsubscribe headers when there is a one-click address', async () => {
+    expect(unsubscribeHeaders(UNSUB, 'https://sched.test/newsletter/unsubscribe?token=abc')).toEqual({
+      'List-Unsubscribe': `<https://sched.test/newsletter/unsubscribe?token=abc>, <${UNSUB}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' });
+    expect(unsubscribeHeaders(UNSUB)).toEqual({ 'List-Unsubscribe': `<${UNSUB}>` });
   });
 });

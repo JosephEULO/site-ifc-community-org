@@ -61,7 +61,9 @@ language sql stable security definer set search_path = '' as $$
     when 'invite_accepted' then who || ' accepted your invite'
     else 'You have a new notification'
   end, 120)
-  from (select coalesce((select left(p.display_name, 60) from public.profiles p where p.id = actor and p.deleted_at is null), 'Someone') as who) w
+  -- An AI account always says so (Joey's rule: the AI line always stays), so a guide's reply reads "Maya (AI)".
+  from (select coalesce((select left(p.display_name, 55) || case when p.is_ai then ' (AI)' else '' end
+                         from public.profiles p where p.id = actor and p.deleted_at is null), 'Someone') as who) w
 $$;
 
 create or replace function private.queue_push() returns trigger

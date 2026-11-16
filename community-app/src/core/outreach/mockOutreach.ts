@@ -46,13 +46,14 @@ export function saveNewsletterDraft(claimed: Viewer, id: string | null, subject:
   if (problems.length) return fail(...problems);
   const now = new Date().toISOString();
   if (!id) {
-    const issue: NewsletterIssue = { id: `nl-${Date.now().toString(36)}`, subject: subject.trim(), body: body.trim(), status: 'draft', recipients: 0, sent: 0, failed: 0, waiting: 0, createdAt: now, updatedAt: now, queuedAt: null, finishedAt: null };
+    const issue: NewsletterIssue = { id: `nl-${Date.now().toString(36)}`, subject: subject.trim(), body: body.trim(), status: 'draft', testSent: false, testWaiting: false, recipients: 0, sent: 0, failed: 0, waiting: 0, createdAt: now, updatedAt: now, queuedAt: null, finishedAt: null };
     set({ issues: [issue, ...state.issues] });
   } else {
     const cur = state.issues.find((i) => i.id === id);
     if (!cur) return fail('That newsletter isn’t there any more.');
     if (cur.status !== 'draft') return fail('That newsletter has been sent, so it can’t be changed.');
-    set({ issues: state.issues.map((i) => (i.id === id ? { ...i, subject: subject.trim(), body: body.trim(), updatedAt: now } : i)) });
+    const changed = cur.subject !== subject.trim() || cur.body !== body.trim();
+    set({ issues: state.issues.map((i) => (i.id === id ? { ...i, subject: subject.trim(), body: body.trim(), updatedAt: now, testSent: changed ? false : i.testSent } : i)) });
   }
   return ok(status());
 }
@@ -68,6 +69,8 @@ export function sendNewsletterTest(claimed: Viewer, id: string): Promise<WriteRe
   if (!isSuperAdmin(trusted(claimed))) return fail(ONLY_ADMIN);
   if (!adminStore.isModuleOn('newsletter')) return fail('Switch the Newsletter on in Admin, Modules first.');
   if (!state.issues.some((i) => i.id === id && i.status === 'draft')) return fail('Only a draft can be tested.');
+  // The preview sends nothing: the test copy counts as arrived.
+  set({ issues: state.issues.map((i) => (i.id === id ? { ...i, testSent: true } : i)) });
   return ok(status());
 }
 
@@ -76,10 +79,11 @@ export function sendNewsletter(claimed: Viewer, id: string): Promise<WriteResult
   if (!adminStore.isModuleOn('newsletter')) return fail('Switch the Newsletter on in Admin, Modules first.');
   const cur = state.issues.find((i) => i.id === id);
   if (!cur || cur.status !== 'draft') return fail('That newsletter has already been sent.');
+  if (!cur.testSent) return fail('Send yourself a test copy first, and send this once it has arrived.');
   const n = subscribers();
   if (!n) return fail('Nobody has signed up for the newsletter yet, so there is no one to send it to.');
   // The preview sends nothing: the issue shows as sending, with every copy waiting.
-  set({ issues: state.issues.map((i) => (i.id === id ? { ...i, status: 'sending', recipients: n, waiting: n, queuedAt: new Date().toISOString() } : i)) });
+  set({ issues: state.issues.map((i) => (i.id === id ? { ...i, status: 'sending', body: null, recipients: n, waiting: n, queuedAt: new Date().toISOString() } : i)) });
   return ok(status());
 }
 

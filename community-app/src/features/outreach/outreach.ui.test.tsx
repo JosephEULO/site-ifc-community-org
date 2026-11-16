@@ -62,8 +62,11 @@ describe('newsletter and push modules', () => {
     await user.type(screen.getByLabelText('The newsletter'), 'Hello everyone.');
     await user.click(screen.getByRole('button', { name: 'Save draft' }));
     const card = (await screen.findByText('November at the Collective', undefined, W)).closest('li')!;
-    await user.click(within(card).getByRole('button', { name: 'Send to 1 member' }));
-    await user.click(within(card).getByRole('button', { name: 'Yes, send it' }));
+    expect(within(card).getByRole('button', { name: 'Send to 1 member' })).toBeDisabled();
+    await user.click(within(card).getByRole('button', { name: 'Send me a test' }));
+    const tested = (await screen.findByText(/Your test copy arrived/, undefined, W)).closest('li')!;
+    await user.click(within(tested).getByRole('button', { name: 'Send to 1 member' }));
+    await user.click(await screen.findByRole('button', { name: 'Yes, send it' }, W));
     const sent = (await screen.findByText('Sending', undefined, W)).closest('li')!;
     expect(sent).toHaveTextContent('November at the Collective');
     expect(within(sent).getByRole('button', { name: 'Stop sending the rest' })).toBeInTheDocument();
@@ -91,5 +94,12 @@ describe('newsletter and push modules', () => {
     await user.type(within(uptime).getByLabelText('Uptime status page'), 'https://stats.uptimerobot.com/AbC123');
     await user.click(within(uptime).getByRole('button', { name: 'Save' }));
     expect(await screen.findByRole('link', { name: 'Open the uptime status page' }, W)).toHaveAttribute('href', 'https://stats.uptimerobot.com/AbC123');
+  });
+  it('the unsubscribe page asks before it acts', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    renderAt(`/newsletter/unsubscribe?token=${'a'.repeat(64)}`, 'member');
+    await screen.findByRole('heading', { name: 'Unsubscribe from the newsletter?' }, W);
+    await user.click(screen.getByRole('button', { name: 'Unsubscribe' }));
+    expect(await screen.findByRole('heading', { name: 'You’re unsubscribed' }, W)).toBeInTheDocument();
   });
 });

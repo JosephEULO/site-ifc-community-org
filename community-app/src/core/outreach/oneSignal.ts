@@ -14,6 +14,18 @@ interface OneSignalApi {
 declare global { interface Window { OneSignalDeferred?: ((os: OneSignalApi) => void | Promise<void>)[] } }
 
 const SDK = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
+/**
+ * Which member this device is linked to in OneSignal, and the app (Code Checker M2). Kept in this browser so a device
+ * shared by two people, an expired session or a sign-out in another tab can be unlinked on the next visit.
+ */
+const LINKED = 'ifc-push-linked-v1';
+interface Linked { profileId: string; appId: string }
+function readLinked(): Linked | null {
+  try { const v = JSON.parse(window.localStorage.getItem(LINKED) ?? 'null') as Linked | null; return v && typeof v.profileId === 'string' && typeof v.appId === 'string' ? v : null; } catch { return null; }
+}
+function writeLinked(v: Linked | null) {
+  try { if (v) window.localStorage.setItem(LINKED, JSON.stringify(v)); else window.localStorage.removeItem(LINKED); } catch { /* private window */ }
+}
 let ready: Promise<OneSignalApi> | null = null;
 let readyFor: string | null = null;
 
@@ -49,12 +61,15 @@ export async function turnOnPush(appId: string, profileId: string): Promise<bool
   if (!os.Notifications.permission) await os.Notifications.requestPermission();
   if (!os.Notifications.permission) return false;
   await os.User.PushSubscription.optIn();
+  writeLinked({ profileId, appId });
   return true;
 }
 
 export async function turnOffPush(appId: string): Promise<void> {
   const os = await load(appId);
   await os.User.PushSubscription.optOut();
+  await os.logout();
+  writeLinked(null);
 }
 
 /** On each visit by a member who has push on, keep this device linked to them (OneSignal asks for this on every load). */
@@ -62,10 +77,20 @@ export async function relinkPush(appId: string, profileId: string): Promise<void
   if (!pushSupported() || Notification.permission !== 'granted') return;
   const os = await load(appId);
   await os.login(profileId);
+  writeLinked({ profileId, appId });
 }
 
-/** Signing out unlinks this device, so the next person on it doesn't get the last member's notifications. */
-export async function unlinkPush(): Promise<void> {
-  if (!ready) return;
-  try { (await ready).logout(); } catch { /* nothing to undo */ }
+/**
+ * Unlinks this device when it's linked to someone other than `currentMember` (or anyone, when nobody is signed in), so
+ * the next person on it doesn't get the last member's notifications. Loads the SDK only when there's a link to undo.
+ */
+export async function unlinkPushUnless(currentMember: string | null): Promise<void> {
+  const linked = readLinked();
+  if (!linked || linked.profileId === currentMember) return;
+  try {
+    const os = await load(linked.appId);
+    await os.User.PushSubscription.optOut();
+    await os.logout();
+  } catch { /* the SDK couldn't load: try again next visit */ return; }
+  writeLinked(null);
 }

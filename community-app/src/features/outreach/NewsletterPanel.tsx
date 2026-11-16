@@ -47,7 +47,7 @@ export function NewsletterPanel() {
   const open = (issue: NewsletterIssue | 'new') => {
     setEditing(issue); setNote('');
     setSubject(issue === 'new' ? '' : issue.subject);
-    setBody(issue === 'new' ? '' : issue.body);
+    setBody(issue === 'new' ? '' : issue.body ?? '');
   };
 
   return (
@@ -121,7 +121,7 @@ export function NewsletterPanel() {
                     <span className="label-caps text-muted">{STATUS_LABEL[i.status]}</span>
                   </div>
                   <p className="text-xs text-muted">
-                    {i.status === 'draft' ? `Saved ${when(i.updatedAt)}` : `Sent to ${i.sent} of ${i.recipients}${i.failed ? `, ${i.failed} couldn’t be delivered` : ''}${i.status === 'sending' ? `. About ${daysToSend(i.waiting, s.dailyCap)} more ${daysToSend(i.waiting, s.dailyCap) === 1 ? 'day' : 'days'} at ${s.dailyCap} a day` : ''}${i.finishedAt ? `. Finished ${when(i.finishedAt)}` : ''}`}
+                    {i.status === 'draft' ? `Saved ${when(i.updatedAt)}. ${i.testSent ? 'Your test copy arrived, so it can be sent.' : i.testWaiting ? 'Your test copy is on its way; Send opens once it arrives.' : 'Send yourself a test copy first; Send opens once it arrives.'}` : `Sent to ${i.sent} of ${i.recipients}${i.failed ? `, ${i.failed} couldn’t be delivered` : ''}${i.status === 'sending' ? `. About ${daysToSend(i.waiting, s.dailyCap)} more ${daysToSend(i.waiting, s.dailyCap) === 1 ? 'day' : 'days'} at ${s.dailyCap} a day` : ''}${i.finishedAt ? `. Finished ${when(i.finishedAt)}` : ''}`}
                   </p>
                   {i.status === 'draft' && (
                     confirming === i.id ? (
@@ -134,7 +134,7 @@ export function NewsletterPanel() {
                       <div className="flex flex-wrap gap-2">
                         <Button variant="secondary" onClick={() => open(i)} disabled={editing !== null}>Edit</Button>
                         <Button variant="secondary" onClick={() => { act.run({ kind: 'test', id: i.id }); setNote('A test copy is on its way to your email.'); }} disabled={!ready || act.pending}>Send me a test</Button>
-                        <Button onClick={() => setConfirming(i.id)} disabled={!ready || !s.subscribers}>Send to {s.subscribers} {s.subscribers === 1 ? 'member' : 'members'}</Button>
+                        <Button onClick={() => setConfirming(i.id)} disabled={!ready || !s.subscribers || !i.testSent}>Send to {s.subscribers} {s.subscribers === 1 ? 'member' : 'members'}</Button>
                         <Button variant="ghost" onClick={() => act.run({ kind: 'delete', id: i.id })} disabled={act.pending}>Delete</Button>
                       </div>
                     )

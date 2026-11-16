@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import worker, { health, runJobs, type Env } from '../src/index';
+import worker, { health, runJobs, unsubscribe, type Env } from '../src/index';
 
 function env(over: Partial<Env> = {}) {
   const calls: { url: string; init?: RequestInit }[] = [];
@@ -29,5 +29,23 @@ describe('scheduler', () => {
     expect((await health(e, vi.fn(async () => new Response('', { status: 500 })) as unknown as typeof fetch)).status).toBe(503);
     expect((await health(e, vi.fn(async () => { throw new Error('down'); }) as unknown as typeof fetch)).status).toBe(503);
     expect((await worker.fetch(new Request('https://x.test/other'), e)).status).toBe(404);
+  });
+  it('passes its one-click unsubscribe address to the newsletter run', async () => {
+    const { e, calls } = env({ PUBLIC_URL: 'https://sched.test/' });
+    await runJobs('*/10 * * * *', e);
+    expect(JSON.parse(String(calls[0]!.init!.body))).toEqual({ unsubscribeEndpoint: 'https://sched.test/newsletter/unsubscribe' });
+  });
+  it('one-click unsubscribe acts only on POST; a visit goes to the page that asks first', async () => {
+    const { e } = env({ SITE_URL: 'https://site.test' });
+    const token = 'a'.repeat(64);
+    const f = vi.fn(async () => new Response('true', { status: 200 })) as unknown as typeof fetch;
+    const visit = await unsubscribe(new Request(`https://s.test/newsletter/unsubscribe?token=${token}`), e, f);
+    expect(visit.status).toBe(303);
+    expect(visit.headers.get('Location')).toBe(`https://site.test/newsletter/unsubscribe?token=${token}`);
+    expect(f).not.toHaveBeenCalled();
+    const post = await unsubscribe(new Request(`https://s.test/newsletter/unsubscribe?token=${token}`, { method: 'POST', body: 'List-Unsubscribe=One-Click' }), e, f);
+    expect(post.status).toBe(200);
+    expect((f as unknown as { mock: { calls: [string, RequestInit][] } }).mock.calls[0]![0]).toBe('https://db.test/rest/v1/rpc/unsubscribe_newsletter');
+    expect((await unsubscribe(new Request('https://s.test/newsletter/unsubscribe?token=bad', { method: 'POST' }), e, f)).status).toBe(400);
   });
 });

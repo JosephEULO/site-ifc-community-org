@@ -7,7 +7,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0';
 import { json } from '../_shared/http.ts';
 import { keyReader } from '../_shared/keys.ts';
-import { BREVO_KEY_NAMES, readBrevoConfig, renderNewsletter, sendBrevoEmail } from '../_shared/brevo.ts';
+import { BREVO_KEY_NAMES, MAX_FAILURES_IN_A_ROW, readBrevoConfig, renderNewsletter, sendBrevoEmail } from '../_shared/brevo.ts';
 
 interface Claimed { id: number; profileId: string; isTest: boolean; subject: string; body: string; name: string | null; unsubscribeToken: string }
 
@@ -19,11 +19,17 @@ Deno.serve(async (req: Request) => {
   const cfg = readBrevoConfig(await keyReader(db, BREVO_KEY_NAMES, (n) => Deno.env.get(n)));
   if (!cfg) return json({ error: 'Not connected yet: Brevo. Save its keys in Admin, API keys.', connected: false }, 503, {});
 
+  // The scheduler passes its public one-click unsubscribe address (cloudflare/scheduler: POST /newsletter/unsubscribe).
+  let oneClick: string | null = null;
+  try {
+    const posted = (await req.json()) as { unsubscribeEndpoint?: unknown };
+    if (typeof posted.unsubscribeEndpoint === 'string' && /^https:\/\/[A-Za-z0-9.-]+\/[A-Za-z0-9/_-]*$/.test(posted.unsubscribeEndpoint)) oneClick = posted.unsubscribeEndpoint;
+  } catch { /* no body: page link only */ }
   const site = (Deno.env.get('APP_ORIGIN') ?? 'https://community.theindiefilmcollective.org').split(',')[0]!.trim().replace(/\/+$/, '');
   const { data, error } = await db.rpc('newsletter_claim_batch', { max_rows: 40 });
   if (error) return json({ error: error.message }, 500, {});
   const rows = ((data as { rows?: Claimed[] })?.rows ?? []);
-  let sent = 0; let failed = 0; let stopped: string | null = null;
+  let sent = 0; let failed = 0; let inARow = 0; let stopped: string | null = null;
   for (const row of rows) {
     if (stopped) { await db.rpc('newsletter_mark', { delivery: row.id, outcome: 'retry', error: stopped }); continue; }
     const { data: user } = await db.auth.admin.getUserById(row.profileId);
@@ -31,12 +37,14 @@ Deno.serve(async (req: Request) => {
     if (!email) { await db.rpc('newsletter_mark', { delivery: row.id, outcome: 'failed', error: 'No email address on the account' }); failed++; continue; }
     const unsubscribeUrl = `${site}/newsletter/unsubscribe?token=${encodeURIComponent(row.unsubscribeToken)}`;
     const message = renderNewsletter({ subject: row.subject, body: row.body, name: row.name, unsubscribeUrl, isTest: row.isTest });
-    const r = await sendBrevoEmail(fetch, cfg, { email, name: row.name }, message, unsubscribeUrl);
-    if (r.outcome === 'sent') { await db.rpc('newsletter_mark', { delivery: row.id, outcome: 'sent', message_id: r.messageId }); sent++; }
+    const oneClickUrl = oneClick ? `${oneClick}?token=${encodeURIComponent(row.unsubscribeToken)}` : null;
+    const r = await sendBrevoEmail(fetch, cfg, { email, name: row.name }, message, unsubscribeUrl, oneClickUrl);
+    if (r.outcome === 'sent') { await db.rpc('newsletter_mark', { delivery: row.id, outcome: 'sent', message_id: r.messageId }); sent++; inARow = 0; }
     else {
       await db.rpc('newsletter_mark', { delivery: row.id, outcome: r.outcome, error: r.error });
-      if (r.outcome === 'failed') failed++;
+      if (r.outcome === 'failed') { failed++; inARow++; }
       if (r.stop) stopped = r.error;
+      else if (inARow >= MAX_FAILURES_IN_A_ROW) stopped = `${inARow} emails in a row were refused, so the rest wait. Last answer: ${r.error}`.slice(0, 300);
     }
   }
   return json({ claimed: rows.length, sent, failed, stopped, reason: (data as { reason?: string })?.reason ?? null }, 200, {});

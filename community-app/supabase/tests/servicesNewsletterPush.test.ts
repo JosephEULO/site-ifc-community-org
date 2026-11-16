@@ -10,6 +10,19 @@ const BREVO = 'xkeysib-' + 'a1'.repeat(30) + '-Zz9';
 const ONESIGNAL_ID = '8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d';
 const ONESIGNAL_KEY = 'os_v2_app_' + 'q'.repeat(60);
 
+/** Sends and delivers the issue's test copy (as the Super Admin, then the sender), back as the Super Admin. */
+async function deliverTest(db: Db, adminId: string, issue: string) {
+  await db.as(adminId);
+  await db.query('select public.send_newsletter_test($1)', [issue]);
+  await db.asService();
+  const rows = (await db.one<{ b: { rows: { id: number; isTest: boolean }[] } }>('select public.newsletter_claim_batch(10) b')).b.rows;
+  const t = rows.find((r) => r.isTest)!;
+  await db.query("select public.newsletter_mark($1, 'sent', 'test-1')", [t.id]);
+  await db.asOwner();
+  await db.query('delete from public.newsletter_daily');
+  await db.as(adminId);
+}
+
 async function saveBrevo(db: Db) {
   await db.query("select public.save_api_key('BREVO_API_KEY', $1)", [BREVO]);
   await db.query("select public.save_api_key('BREVO_SENDER_EMAIL', 'news@example.test')");
@@ -51,7 +64,12 @@ describe('newsletter', () => {
     const st = (await db.one<{ s: { issues: { id: string }[]; subscribers: number } }>("select public.save_newsletter_draft(null, 'November news', 'Hello everyone.') s")).s;
     expect(st.subscribers).toBe(2);
     const issue = st.issues[0]!.id;
+    expect(await db.fails('select public.send_newsletter($1)', [issue])).toMatch(/test copy first/);
+    await deliverTest(db, admin.id, issue);
+    // Admin status carries the text only for drafts, and says the test arrived.
+    expect((await db.one<{ s: { issues: { testSent: boolean; body: string | null }[] } }>('select public.newsletter_admin_status() s')).s.issues[0]).toMatchObject({ testSent: true, body: 'Hello everyone.' });
     await db.query('select public.send_newsletter($1)', [issue]);
+    expect((await db.one<{ s: { issues: { body: string | null }[] } }>('select public.newsletter_admin_status() s')).s.issues[0]!.body).toBeNull();
     expect(await db.fails("select public.save_newsletter_draft($1, 'Changed', 'x')", [issue])).toMatch(/can't be changed|can’t be changed|been sent/);
     await db.as(yes1.id);
     expect(await db.fails('select public.newsletter_claim_batch(10)')).toMatch(/permission denied/);
@@ -86,7 +104,12 @@ describe('newsletter', () => {
     await saveBrevo(db);
     await db.query("update public.community_modules set enabled = true where id = 'newsletter'");
     const issue = (await db.one<{ s: { issues: { id: string }[] } }>("select public.save_newsletter_draft(null, 'Hi', 'Hello') s")).s.issues[0]!.id;
+    await deliverTest(db, admin.id, issue);
     expect(await db.fails('select public.send_newsletter($1)', [issue])).toMatch(/Nobody has signed up/);
+    // Changing the draft needs a new test copy.
+    await db.query("select public.save_newsletter_draft($1, 'Hi', 'Hello again')", [issue]);
+    expect(await db.fails('select public.send_newsletter($1)', [issue])).toMatch(/test copy first/);
+    await deliverTest(db, admin.id, issue);
     await db.as(m.id);
     await db.query('select public.set_newsletter_opt_in(true)');
     await db.as(admin.id);
@@ -124,6 +147,12 @@ describe('push notifications', () => {
     await db.query("insert into public.notifications (profile_id, kind, actor_id) values ($1, 'reaction', $2)", [on.id, sender.id]);
     const queued = await db.rows('select profile_id, heading, body, link from public.push_outbox');
     expect(queued).toEqual([{ profile_id: on.id, heading: 'Indie Film Collective', body: 'New message from Sam Sender', link: '/messages/x' }]);
+    // An AI account always says so.
+    await db.query("update public.profiles set is_ai = true where id = $1", [sender.id]);
+    await db.query("insert into public.notifications (profile_id, kind, actor_id) values ($1, 'mention', $2)", [on.id, sender.id]);
+    expect((await db.one<{ body: string }>("select body from public.push_outbox where body like '%mentioned%'")).body).toBe('Sam Sender (AI) mentioned you');
+    await db.query("delete from public.push_outbox where body like '%mentioned%'");
+    await db.query("update public.profiles set is_ai = false where id = $1", [sender.id]);
     // A burst from the same person makes one push.
     await db.query("insert into public.notifications (profile_id, kind, actor_id) values ($1, 'message', $2)", [on.id, sender.id]);
     expect(await db.rows('select id from public.push_outbox')).toHaveLength(1);
