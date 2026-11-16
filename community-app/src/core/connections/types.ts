@@ -23,4 +23,4 @@ export const CONNECTIONS_VIEWS: { id: ConnectionsView; label: string; path: stri
 ];
 
 /** The same limits the database keeps. */
-export const CONNECTION_LIMITS = { pendingSent: 100, perDay: 50 } as const;
+export const CONNECTION_LIMITS = { pendingSent: 100, perDay: 50, perPersonPer30Days: 3 } as const;

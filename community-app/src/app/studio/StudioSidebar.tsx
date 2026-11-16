@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import { Link, useLocation } from 'react-router';
 import { unreadMessageCount } from '@/core/collab';
 import { getUnreadNotificationCount } from '@/core/api';
-import { pendingConnectionCount } from '@/core/connections';
+import { connectionsOn, pendingConnectionCount } from '@/core/connections';
 import { useViewer } from '@/core/auth/useViewer';
 import { useSession } from '@/core/auth/session';
 import type { FeatureModule } from '@/core/modules/registry';
@@ -17,8 +17,8 @@ function useCounts() {
   const { data: messages = 0 } = useQuery({ queryKey: ['studio-unread-messages', account.id, version], queryFn: () => unreadMessageCount(viewer), enabled: signedIn, refetchInterval: 30_000 });
   const { data: notifications = 0 } = useQuery({ queryKey: ['notifications-count', account.id, version], queryFn: () => getUnreadNotificationCount(viewer), enabled: signedIn, refetchInterval: 30_000 });
   // Connection requests waiting for you (Builder 2, 2026-11-16).
-  const { data: connections = 0 } = useQuery({ queryKey: ['connections-pending', account.id, version], queryFn: () => pendingConnectionCount(viewer), enabled: signedIn, refetchInterval: 30_000 });
-  return { messages, notifications, connections };
+  const { data: connections = 0 } = useQuery({ queryKey: ['connections-pending', account.id, version], queryFn: () => pendingConnectionCount(viewer), enabled: signedIn && connectionsOn(), refetchInterval: 30_000 });
+  return { messages, notifications, connections: connectionsOn() ? connections : 0 };
 }
 
 /** The bell drawn inline (the shared icon set has no bell outline at menu size). */

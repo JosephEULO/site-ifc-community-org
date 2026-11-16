@@ -17,7 +17,8 @@ export function ConnectButton({ member, className, fallback, showConnected = fal
 }) {
   const { on, me, states } = useConnectionStates();
   const action = useConnectionAction();
-  if (!on || !me || member.id === me) return <>{fallback}</>;
+  // Guides (AI, not demo people) don't take requests.
+  if (!on || !me || member.id === me || (member.isAi && !member.isDemo)) return <>{fallback}</>;
   const status = states[member.id] ?? { state: 'none' as const };
   const name = member.displayName;
   let control: React.ReactNode;

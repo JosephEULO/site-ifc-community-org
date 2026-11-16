@@ -35,10 +35,22 @@ describe('connections (preview data, same rules as the database)', () => {
     expect(await c.answerConnectionRequest(as('m-maya'), req.requestId, false)).toEqual({ ok: true, value: 'none' });
     expect(await c.pendingConnectionCount(as('m-maya'))).toBe(0);
     expect((await getNotifications(as('m-maya'))).some((n) => n.kind === 'connection_request')).toBe(false);
+    // Quiet: Rosa still sees it as waiting, and asking again sends nothing.
+    expect((await c.getConnectionStates(as('m-rosa')))['m-maya']?.state).toBe('sent');
+    expect(await c.sendConnectionRequest(as('m-rosa'), 'm-maya')).toEqual({ ok: true, value: 'sent' });
+    expect(await c.pendingConnectionCount(as('m-maya'))).toBe(0);
     // Withdrawing takes the notice with it.
     await c.sendConnectionRequest(as('m-sam'), 'm-theo');
     expect(await c.removeConnection(as('m-sam'), 'm-theo')).toEqual({ ok: true, value: true });
     expect((await getNotifications(as('m-theo'))).some((n) => n.kind === 'connection_request')).toBe(false);
+    // Sending again within 30 days puts it back in Theo's list, with no second notice; a fourth try is too many.
+    await c.sendConnectionRequest(as('m-sam'), 'm-theo');
+    expect(await c.pendingConnectionCount(as('m-theo'))).toBe(1);
+    expect((await getNotifications(as('m-theo'))).some((n) => n.kind === 'connection_request')).toBe(false);
+    await c.removeConnection(as('m-sam'), 'm-theo');
+    await c.sendConnectionRequest(as('m-sam'), 'm-theo');
+    await c.removeConnection(as('m-sam'), 'm-theo');
+    expect((await c.sendConnectionRequest(as('m-sam'), 'm-theo')).ok).toBe(false);
     // Rosa asked Joseph; Joseph asking back connects them.
     expect(await c.sendConnectionRequest(as('m-joseph'), 'm-rosa')).toEqual({ ok: true, value: 'connected' });
   });
@@ -48,13 +60,17 @@ describe('connections (preview data, same rules as the database)', () => {
     const demo = DEMO_MEMBERS[0]!.id;
     expect(await c.sendConnectionRequest(as('m-maya'), demo)).toEqual({ ok: true, value: 'connected' });
     expect((await c.getMyConnections(as('m-maya'))).connections.map((e) => e.member.id)).toContain(demo);
+    expect((await getNotifications(as('m-maya'))).some((n) => n.kind === 'connection_accepted')).toBe(true);
     expect((await removeDemoContent(as('m-joseph'))).ok).toBe(true);
     adminStore.setModule('demo_content', true);
     expect((await c.getConnectionStates(as('m-maya')))[demo]).toBeUndefined();
+    expect((await getNotifications(as('m-maya'))).some((n) => n.kind === 'connection_accepted')).toBe(false);
   });
 
   it('switched off: nothing shows and no one can ask', async () => {
+    await c.sendConnectionRequest(as('m-sam'), 'm-maya');
     adminStore.setModule('connections', false);
+    expect((await getNotifications(as('m-maya'))).some((n) => n.kind === 'connection_request')).toBe(false);
     expect(await c.getMyConnections(as('m-maya'))).toEqual({ connections: [], received: [], sent: [] });
     expect(await c.pendingConnectionCount(as('m-maya'))).toBe(0);
     expect((await c.sendConnectionRequest(as('m-maya'), 'm-sam')).ok).toBe(false);

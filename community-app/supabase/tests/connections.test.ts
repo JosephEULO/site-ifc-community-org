@@ -56,9 +56,10 @@ describe('connections', () => {
     expect(await lists(db)).toEqual({ connections: [], received: [], sent: [] });
   }));
 
-  it('declining and withdrawing remove the request quietly; asking back connects', () => withDb(async (db) => {
+  it('declining is quiet, re-sends within 30 days send no new notice, and asking back connects', () => withDb(async (db) => {
     const mia = await person(db, 'Mia Member');
     const ray = await person(db, 'Ray Reel');
+    const requests = (who: string) => db.rows("select id from public.notifications where profile_id = $1 and kind = 'connection_request'", [who]);
     await db.as(mia.id);
     await db.query('select public.send_connection_request($1)', [ray.id]);
     await db.as(ray.id);
@@ -67,22 +68,71 @@ describe('connections', () => {
     expect(await db.one('select public.remove_connection($1) r', [mia.id])).toEqual({ r: false });
     expect(await db.one('select public.answer_connection_request($1, false) s', [id])).toEqual({ s: 'none' });
     expect(await rows(db)).toHaveLength(0);
-    await db.asOwner();
-    expect(await notices(db, ray.id)).toEqual([]);
-    expect(await notices(db, mia.id)).toEqual([]);
-
+    expect((await lists(db)).received).toEqual([]);
+    expect(await requests(ray.id)).toEqual([]);
+    // Mia still sees her request as waiting, and asking again changes nothing and sends nothing.
     await db.as(mia.id);
-    await db.query('select public.send_connection_request($1)', [ray.id]);
+    expect((await lists(db)).sent.map((x) => x.member.id)).toEqual([ray.id]);
+    expect(await db.one('select public.send_connection_request($1) s', [ray.id])).toEqual({ s: 'sent' });
+    // Withdrawing and asking again within 30 days stays quiet too.
     expect(await db.one('select public.remove_connection($1) r', [ray.id])).toEqual({ r: true });
-    await db.asOwner();
-    expect(await notices(db, ray.id)).toEqual([]);
-
-    // Ray asks; Mia asking back accepts.
+    expect((await lists(db)).sent).toEqual([]);
+    expect(await db.one('select public.send_connection_request($1) s', [ray.id])).toEqual({ s: 'sent' });
     await db.as(ray.id);
-    await db.query('select public.send_connection_request($1)', [mia.id]);
+    expect(await requests(ray.id)).toEqual([]);
+    expect((await lists(db)).received).toEqual([]);
+
+    // Withdraw and re-send on a request that wasn't declined: back in Ray's list, but only one notice.
+    const sam = await person(db, 'Sam Sound');
+    await db.as(sam.id);
+    await db.query('select public.send_connection_request($1)', [ray.id]);
+    await db.query('select public.remove_connection($1)', [ray.id]);
+    await db.as(ray.id);
+    expect(await requests(ray.id)).toEqual([]);
+    await db.as(sam.id);
+    await db.query('select public.send_connection_request($1)', [ray.id]);
+    await db.as(ray.id);
+    expect((await lists(db)).received.map((x) => x.member.id)).toEqual([sam.id]);
+    expect(await requests(ray.id)).toHaveLength(0);
+    // Three requests to one person in 30 days is the limit.
+    await db.as(sam.id);
+    await db.query('select public.remove_connection($1)', [ray.id]);
+    await db.query('select public.send_connection_request($1)', [ray.id]);
+    await db.query('select public.remove_connection($1)', [ray.id]);
+    expect(await db.fails('select public.send_connection_request($1)', [ray.id])).toMatch(/a few times lately/);
+
+    // Ray asks Mia (whose request he declined); that's a fresh request to her, and her asking back connects.
+    await db.as(ray.id);
+    expect(await db.one('select public.send_connection_request($1) s', [mia.id])).toEqual({ s: 'sent' });
+    await db.asOwner();
+    expect(await notices(db, mia.id)).toEqual([{ kind: 'connection_request', actor_id: ray.id, link: '/connections/received' }]);
     await db.as(mia.id);
     expect(await db.one('select public.send_connection_request($1) s', [ray.id])).toEqual({ s: 'connected' });
     expect(await rows(db)).toEqual([{ requester_id: ray.id, addressee_id: mia.id, status: 'accepted' }]);
+  }));
+
+  it('counts the daily cap from every request sent, withdrawn ones included', () => withDb(async (db) => {
+    const mia = await person(db, 'Mia Member');
+    const ray = await person(db, 'Ray Reel');
+    await db.asOwner();
+    await db.query("insert into public.connection_sends (requester_id, addressee_id) select $1, $2 from generate_series(1, 50)", [mia.id, ray.id]);
+    await db.as(mia.id);
+    expect(await db.fails('select public.send_connection_request($1)', [ray.id])).toMatch(/for one day/);
+    await db.asOwner();
+    expect(await db.rows('select id from public.connection_sends')).toHaveLength(50);
+    expect(await db.rows('select id from public.connections')).toHaveLength(0);
+  }));
+
+  it('is safe to run twice', () => withDb(async (db) => {
+    const mia = await person(db, 'Mia Member');
+    const ray = await person(db, 'Ray Reel');
+    await db.as(mia.id);
+    await db.query('select public.send_connection_request($1)', [ray.id]);
+    await db.asOwner();
+    await db.query(readFileSync(new URL('../migrations/20261117120000_connections_module.sql', import.meta.url), 'utf8'));
+    expect(await db.rows('select id from public.connections')).toHaveLength(1);
+    await db.as(ray.id);
+    expect((await lists(db)).received).toHaveLength(1);
   }));
 
   it('blocking hides the connection and stops new requests', () => withDb(async (db) => {
@@ -111,8 +161,13 @@ describe('connections', () => {
     expect(await rows(db)).toHaveLength(0);
     expect(await lists(db)).toEqual({ connections: [], received: [], sent: [] });
     expect(await db.fails('select public.send_connection_request($1)', [mia.id])).toMatch(/switched off/);
+    // The request's notice hides with the module, and comes back with it.
+    expect(await db.rows("select id from public.notifications where kind = 'connection_request'")).toHaveLength(0);
     await db.asOwner();
     expect(await db.rows('select id from public.connections')).toHaveLength(1);
+    await db.query("update public.community_modules set enabled = true where id = 'connections'");
+    await db.as(ray.id);
+    expect(await db.rows("select id from public.notifications where kind = 'connection_request'")).toHaveLength(1);
   }));
 
   it('demo people accept at once, hide while demo is off, and go with the demo clean-up', () => withDb(async (db) => {
@@ -145,11 +200,14 @@ describe('connections', () => {
     await db.as(mia.id);
     expect(await rows(db)).toHaveLength(0);
     expect((await lists(db)).connections).toEqual([]);
+    expect(await db.rows("select id from public.notifications where kind = 'connection_accepted'")).toHaveLength(0);
     await db.asOwner();
     await db.query("update public.community_modules set enabled = true where id = 'demo_content'");
     await db.as(boss.id);
     await db.query('select public.remove_demo_content()');
     await db.asOwner();
     expect(await db.rows('select id from public.connections')).toHaveLength(0);
+    // Their notices go too, rather than staying as "Someone accepted your connection request".
+    expect(await notices(db, mia.id)).toEqual([]);
   }));
 });

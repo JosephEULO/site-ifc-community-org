@@ -18,8 +18,14 @@ const trusted = (claimed: Viewer): Viewer => buildViewer(claimed.member?.id ?? n
 let seq = 0;
 const newId = () => `conn-${Date.now().toString(36)}-${(++seq).toString(36)}`;
 
-interface Row { id: string; requesterId: string; addresseeId: string; status: 'pending' | 'accepted'; createdAt: string; respondedAt?: string }
-interface State { rows: Row[] }
+interface Row {
+  id: string; requesterId: string; addresseeId: string; status: 'pending' | 'accepted' | 'declined' | 'withdrawn'; createdAt: string;
+  respondedAt?: string; declinedAt?: string; lastNoticeAt?: string;
+}
+interface Send { requesterId: string; addresseeId: string; at: string }
+interface State { rows: Row[]; sends: Send[] }
+const DAY = 86_400_000;
+const within = (iso: string | undefined, days: number) => Boolean(iso && Date.parse(iso) > Date.now() - days * DAY);
 
 function sample(): State {
   const t = Date.now();
@@ -30,6 +36,7 @@ function sample(): State {
       { id: 'conn-maya-theo', requesterId: 'm-maya', addresseeId: 'm-theo', status: 'accepted', createdAt: at(80), respondedAt: at(70) },
       { id: 'conn-rosa-joseph', requesterId: 'm-rosa', addresseeId: 'm-joseph', status: 'pending', createdAt: at(20) },
     ],
+    sends: [],
   };
 }
 const KEY = 'ifc-demo-connections-v1';
@@ -41,6 +48,7 @@ export function resetDemoConnections() { state = sample(); try { window.localSto
 export function forgetConnectionsWith(memberIds: string[]) {
   const gone = new Set(memberIds);
   set({ rows: state.rows.filter((r) => !gone.has(r.requesterId) && !gone.has(r.addresseeId)) });
+  communityStore.removeNotifications((n) => Boolean(n.actorId && gone.has(n.actorId)));
 }
 
 const on = () => adminStore.isModuleOn('connections');
@@ -51,7 +59,9 @@ const pairOf = (a: string, b: string) => state.rows.find((r) => (r.requesterId =
 function mine(v: Viewer): Row[] {
   const me = v.member?.id;
   if (!me || !on()) return [];
-  return state.rows.filter((r) => (r.requesterId === me || r.addresseeId === me) && present(other(r, me)));
+  // A decline is quiet: only the person who asked still sees it, as waiting. Withdrawn requests show to no one.
+  return state.rows.filter((r) => (r.requesterId === me || r.addresseeId === me) && present(other(r, me))
+    && (r.status === 'pending' || r.status === 'accepted' || (r.status === 'declined' && r.requesterId === me)));
 }
 function notify(memberId: string, kind: NotificationKind, actorId: string, link: string) {
   if (memberId === actorId) return;
@@ -95,7 +105,7 @@ export function getMyConnections(claimed: Viewer): Promise<MyConnections> {
   return delay({
     connections: rows.filter((r) => r.status === 'accepted').map((r) => entry(r, r.respondedAt ?? r.createdAt)).sort(newest),
     received: rows.filter((r) => r.status === 'pending' && r.addresseeId === me).map((r) => entry(r, r.createdAt)).sort(newest),
-    sent: rows.filter((r) => r.status === 'pending' && r.requesterId === me).map((r) => entry(r, r.createdAt)).sort(newest),
+    sent: rows.filter((r) => r.status !== 'accepted' && r.requesterId === me).map((r) => entry(r, r.createdAt)).sort(newest),
   });
 }
 
@@ -111,23 +121,35 @@ export function sendConnectionRequest(claimed: Viewer, memberId: string): Promis
   const existing = pairOf(me, memberId);
   if (existing) {
     if (existing.status === 'accepted') return ok('connected');
-    if (existing.requesterId === me) return ok('sent');
-    set({ rows: state.rows.map((r) => (r.id === existing.id ? { ...r, status: 'accepted', respondedAt: new Date().toISOString() } : r)) });
-    notify(existing.requesterId, 'connection_accepted', me, '/connections');
-    return ok('connected');
+    if (existing.status === 'pending' && existing.requesterId === me) return ok('sent');
+    if (existing.status === 'pending') {
+      set({ rows: state.rows.map((r) => (r.id === existing.id ? { ...r, status: 'accepted', respondedAt: new Date().toISOString() } : r)) });
+      notify(existing.requesterId, 'connection_accepted', me, '/connections');
+      return ok('connected');
+    }
+    // Declined you less than 30 days ago: it still shows to you as waiting; nothing is sent.
+    if (existing.requesterId === me && within(existing.declinedAt, 30)) {
+      set({ rows: state.rows.map((r) => (r.id === existing.id ? { ...r, status: 'declined' } : r)) });
+      return ok('sent');
+    }
   }
-  const sentRows = state.rows.filter((r) => r.requesterId === me);
-  if (sentRows.filter((r) => r.status === 'pending').length >= CONNECTION_LIMITS.pendingSent) return fail('You have 100 requests waiting. Withdraw some under Connections, Sent, before you send more.');
-  const dayAgo = new Date(Date.now() - 86_400_000).toISOString();
-  if (sentRows.filter((r) => r.createdAt > dayAgo).length >= CONNECTION_LIMITS.perDay) return fail('That’s a lot of requests for one day. Try again tomorrow.');
+  if (state.rows.filter((r) => r.requesterId === me && (r.status === 'pending' || r.status === 'declined')).length >= CONNECTION_LIMITS.pendingSent) return fail('You have 100 requests waiting. Withdraw some under Connections, Sent, before you send more.');
+  const mySends = state.sends.filter((x) => x.requesterId === me);
+  if (mySends.filter((x) => within(x.at, 1)).length >= CONNECTION_LIMITS.perDay) return fail('That’s a lot of requests for one day. Try again tomorrow.');
+  if (mySends.filter((x) => x.addresseeId === memberId && within(x.at, 30)).length >= CONNECTION_LIMITS.perPersonPer30Days) return fail(`You’ve asked ${target.displayName} a few times lately. Try again in a few weeks.`);
   const now = new Date().toISOString();
+  set({ sends: [...state.sends, { requesterId: me, addresseeId: memberId, at: now }] });
   if (target.isDemo) {
-    set({ rows: [...state.rows, { id: newId(), requesterId: me, addresseeId: memberId, status: 'accepted', createdAt: now, respondedAt: now }] });
+    const row: Row = { id: existing?.id ?? newId(), requesterId: me, addresseeId: memberId, status: 'accepted', createdAt: now, respondedAt: now };
+    set({ rows: existing ? state.rows.map((r) => (r.id === existing.id ? row : r)) : [...state.rows, row] });
     notify(me, 'connection_accepted', memberId, '/connections');
     return ok('connected');
   }
-  set({ rows: [...state.rows, { id: newId(), requesterId: me, addresseeId: memberId, status: 'pending', createdAt: now }] });
-  notify(memberId, 'connection_request', me, '/connections/received');
+  // One notice per person asking, per 30 days: a request withdrawn and sent again stays quiet.
+  const quiet = Boolean(existing && existing.requesterId === me && within(existing.lastNoticeAt, 30));
+  const row: Row = { id: existing?.id ?? newId(), requesterId: me, addresseeId: memberId, status: 'pending', createdAt: now, lastNoticeAt: quiet ? existing!.lastNoticeAt : now };
+  set({ rows: existing ? state.rows.map((r) => (r.id === existing.id ? row : r)) : [...state.rows, row] });
+  if (!quiet) notify(memberId, 'connection_request', me, '/connections/received');
   return ok('sent');
 }
 
@@ -143,7 +165,8 @@ export function answerConnectionRequest(claimed: Viewer, requestId: string, acce
     notify(r.requesterId, 'connection_accepted', me, '/connections');
     return ok('connected');
   }
-  set({ rows: state.rows.filter((x) => x.id !== r.id) });
+  const now = new Date().toISOString();
+  set({ rows: state.rows.map((x) => (x.id === r.id ? { ...x, status: 'declined', respondedAt: now, declinedAt: now } : x)) });
   forgetRequestNotice(me, r.requesterId);
   return ok('none');
 }
@@ -153,8 +176,11 @@ export function removeConnection(claimed: Viewer, memberId: string): Promise<Wri
   const me = v.member?.id;
   if (!me) return fail('Sign in to manage your connections.');
   const r = pairOf(me, memberId);
-  if (!r || (r.status === 'pending' && r.requesterId !== me)) return ok(false);
-  set({ rows: state.rows.filter((x) => x.id !== r.id) });
-  if (r.status === 'pending') forgetRequestNotice(memberId, me);
+  if (!r) return ok(false);
+  if (r.status === 'accepted') { set({ rows: state.rows.filter((x) => x.id !== r.id) }); return ok(true); }
+  if (r.requesterId !== me || (r.status !== 'pending' && r.status !== 'declined')) return ok(false);
+  // Kept on record (with any decline), so asking again soon sends no new notice.
+  set({ rows: state.rows.map((x) => (x.id === r.id ? { ...x, status: 'withdrawn', respondedAt: new Date().toISOString() } : x)) });
+  forgetRequestNotice(memberId, me);
   return ok(true);
 }

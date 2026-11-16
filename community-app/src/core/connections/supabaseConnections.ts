@@ -13,7 +13,8 @@ import { NO_CONNECTIONS, type ConnectionState, type ConnectionStates, type MyCon
 const db = () => supabase();
 const fail = <T,>(e: PostgrestError | string | null | undefined): WriteResult<T> => ({ ok: false, errors: [typeof e === 'string' ? e : e?.message ?? 'That didn’t work. Try again.'] });
 
-interface Row { id: string; requester_id: string; addressee_id: string; status: 'pending' | 'accepted' }
+// A declined request only reaches the person who asked, and reads to them as still waiting.
+interface Row { id: string; requester_id: string; addressee_id: string; status: 'pending' | 'accepted' | 'declined' }
 async function myRows(meId: string | undefined): Promise<Row[]> {
   if (!meId) return [];
   const { data } = await db().from('connections').select('id, requester_id, addressee_id, status');
@@ -34,7 +35,9 @@ export const getConnectionStates: typeof Mock.getConnectionStates = async (claim
 
 export const pendingConnectionCount: typeof Mock.pendingConnectionCount = async (claimed) => {
   const me = claimed.member?.id;
-  return (await myRows(me)).filter((r) => r.status === 'pending' && r.addressee_id === me).length;
+  if (!me) return 0;
+  const { count } = await db().from('connections').select('id', { count: 'exact', head: true }).eq('addressee_id', me).eq('status', 'pending');
+  return count ?? 0;
 };
 
 export const getMyConnections: typeof Mock.getMyConnections = async (claimed) => {

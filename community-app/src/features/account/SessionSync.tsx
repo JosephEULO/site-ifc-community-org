@@ -47,7 +47,8 @@ export function useRefreshSession() {
   const queryClient = useQueryClient();
   return async (keep?: (queryKey: readonly unknown[]) => boolean) => {
     bumpStore();
-    if (BACKEND === 'supabase') setViewer(await getSessionViewer());
+    // A failed reload of who you are mustn't turn a change that worked into an error: the screens still refresh.
+    if (BACKEND === 'supabase') { try { setViewer(await getSessionViewer()); } catch { /* keep the viewer we have */ } }
     await queryClient.invalidateQueries(keep ? { predicate: (q) => !keep(q.queryKey) } : undefined);
   };
 }
