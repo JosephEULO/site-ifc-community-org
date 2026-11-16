@@ -9,3 +9,6 @@ supabase/.temp
 supabase/.branches
 .env
 __pycache__/
+
+# TypeScript build cache
+*.tsbuildinfo
