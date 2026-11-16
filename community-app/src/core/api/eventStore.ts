@@ -6,6 +6,8 @@
 import { events as seedEvents } from './seed';
 import { trashedStore } from './trashedStore';
 import type { CommunityEvent } from '../types';
+import { adminStore } from './adminStore';
+import { DEMO_EVENTS } from '../demo/content';
 
 const KEY = 'ifc-demo-events-v1';
 
@@ -29,7 +31,8 @@ function save() {
 export const eventStore = {
   /** Everything on show: things in the trash (or in a trashed Space) are left out. */
   all(): CommunityEvent[] {
-    return events.filter((x) => !trashedStore.has('event', x.id) && !trashedStore.has('space', x.spaceId));
+    const demo = adminStore.isModuleOn('demo_content') ? DEMO_EVENTS : [];
+    return [...events.filter((x) => !trashedStore.has('event', x.id) && !trashedStore.has('space', x.spaceId)), ...demo];
   },
   byId(id: string): CommunityEvent | undefined {
     return this.all().find((x) => x.id === id);

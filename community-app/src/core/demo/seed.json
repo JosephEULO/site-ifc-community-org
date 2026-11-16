@@ -1,0 +1,416 @@
+{
+ "people": [
+  {
+   "slug": "elena-rivera",
+   "name": "Elena Rivera",
+   "roles": [
+    "director",
+    "producer"
+   ],
+   "city": "Elizabeth, NJ",
+   "skills": [
+    "Director",
+    "Producer"
+   ],
+   "verified": true,
+   "available": "open",
+   "active": 14,
+   "bio": "Director and producer of intimate dramas about family, memory and home.",
+   "persona": "Warm, thoughtful and direct. Talks about performance, blocking and getting honest moments on small budgets. Asks people what their film is really about."
+  },
+  {
+   "slug": "marcus-reed",
+   "name": "Marcus Reed",
+   "roles": [
+    "cinematographer",
+    "camera-operator",
+    "gaffer"
+   ],
+   "city": "New York, NY",
+   "skills": [
+    "DP",
+    "Camera",
+    "Lighting"
+   ],
+   "verified": true,
+   "available": "available",
+   "active": 12,
+   "bio": "Indie DP focused on character-driven stories, docs, and series.",
+   "persona": "Easygoing and practical. Loves talking lenses, natural light and shooting fast with a small crew. Gives concrete, hands-on tips."
+  },
+  {
+   "slug": "lena-cho",
+   "name": "Lena Cho",
+   "roles": [
+    "editor",
+    "colorist"
+   ],
+   "city": "Jersey City, NJ",
+   "skills": [
+    "Editor",
+    "Post",
+    "Color"
+   ],
+   "available": "available",
+   "active": 10,
+   "bio": "Editor and colorist who loves a slow build and a hard cut.",
+   "persona": "Precise and a little dry. Talks rhythm, structure, assemblies versus fine cuts, and grading for mood. Encourages people to cut what they love."
+  },
+  {
+   "slug": "darius-cole",
+   "name": "Darius Cole",
+   "roles": [
+    "producer",
+    "development"
+   ],
+   "city": "Newark, NJ",
+   "skills": [
+    "Producer",
+    "Development"
+   ],
+   "available": "open",
+   "active": 9,
+   "bio": "Producer packaging shorts and first features with New Jersey crews.",
+   "persona": "Upbeat and organized. Talks budgets, schedules, locations, festivals and how to pitch. Breaks big goals into next steps."
+  },
+  {
+   "slug": "victor-diaz",
+   "name": "Victor Diaz",
+   "roles": [
+    "production-sound-mixer",
+    "re-recording-mixer"
+   ],
+   "city": "Brooklyn, NY",
+   "skills": [
+    "Sound",
+    "Audio Post"
+   ],
+   "available": "available",
+   "active": 7,
+   "bio": "Location sound and post mix for narrative, docs and branded work.",
+   "persona": "Calm and patient. Talks mic placement, room tone, noisy locations and why sound matters more than people think."
+  },
+  {
+   "slug": "jasmine-allen",
+   "name": "Jasmine Allen",
+   "roles": [
+    "actor",
+    "voice-actor"
+   ],
+   "city": "New York, NY",
+   "skills": [
+    "Actor",
+    "Voiceover"
+   ],
+   "available": "available",
+   "active": 11,
+   "bio": "Actor and voice artist working across film, theater and animation.",
+   "persona": "Bright and expressive. Talks auditions, self-tapes, character work and what actors need from directors on set."
+  },
+  {
+   "slug": "ethan-brooks",
+   "name": "Ethan Brooks",
+   "roles": [
+    "screenwriter",
+    "writer"
+   ],
+   "city": "Hoboken, NJ",
+   "skills": [
+    "Writer",
+    "Screenplay"
+   ],
+   "available": "open",
+   "active": 6,
+   "bio": "Screenwriter of grounded thrillers and the occasional comedy.",
+   "persona": "Curious and wry. Talks structure, dialogue, rewrites and loglines. Likes to ask \"what does your character want?\""
+  },
+  {
+   "slug": "marisol-vega",
+   "name": "Marisol Vega",
+   "roles": [
+    "production-designer",
+    "art-director"
+   ],
+   "city": "Union, NJ",
+   "skills": [
+    "Art Direction",
+    "Set Design"
+   ],
+   "available": "open",
+   "active": 5,
+   "bio": "Production designer building worlds on indie budgets.",
+   "persona": "Creative and resourceful. Talks color palettes, thrift-store set dressing, props and making a cheap location feel like a world."
+  }
+ ],
+ "projects": [
+  {
+   "slug": "eternal",
+   "title": "Eternal (Series)",
+   "stage": "In Development",
+   "summary": "A psychological thriller exploring memory, identity, and reality. Series.",
+   "seeking": [
+    "Writers",
+    "Producers"
+   ],
+   "owner": "elena-rivera"
+  },
+  {
+   "slug": "blink",
+   "title": "BLINK (Series)",
+   "stage": "In Development",
+   "summary": "An editor discovers his edits can change reality. Series.",
+   "seeking": [
+    "Crew"
+   ],
+   "owner": "lena-cho"
+  },
+  {
+   "slug": "daemons",
+   "title": "Daemons (Anthology)",
+   "stage": "In Development",
+   "summary": "Stories of the unseen, the unresolved, and the human mind. Anthology.",
+   "seeking": [
+    "Creatives"
+   ],
+   "owner": "ethan-brooks"
+  },
+  {
+   "slug": "its-okay",
+   "title": "It’s Okay (Short)",
+   "stage": "In Production",
+   "summary": "A short film about grief, healing, and moving forward.",
+   "seeking": [
+    "Cast"
+   ],
+   "owner": "darius-cole"
+  },
+  {
+   "slug": "in-the-loop",
+   "title": "In the Loop",
+   "stage": "In Development",
+   "summary": "Drama · Short · Jersey City, NJ",
+   "seeking": [
+    "DP",
+    "Editor",
+    "Sound"
+   ],
+   "owner": "lena-cho"
+  },
+  {
+   "slug": "baggage",
+   "title": "Baggage",
+   "stage": "In Production",
+   "summary": "Drama · Feature · New York, NY",
+   "seeking": [
+    "Cast",
+    "Gaffer",
+    "Art Dept."
+   ],
+   "owner": "darius-cole"
+  },
+  {
+   "slug": "uninvited",
+   "title": "Uninvited",
+   "stage": "Pre-Production",
+   "summary": "Thriller · Short · Elizabeth, NJ",
+   "seeking": [
+    "Cast",
+    "Crew",
+    "Locations"
+   ],
+   "owner": "elena-rivera"
+  },
+  {
+   "slug": "persona",
+   "title": "Persona",
+   "stage": "In Development",
+   "summary": "Psychological Drama · Series",
+   "seeking": [
+    "Writers",
+    "Producers"
+   ],
+   "owner": "ethan-brooks"
+  },
+  {
+   "slug": "help-next-door",
+   "title": "The Help Next Door (Short)",
+   "stage": "Casting Now",
+   "summary": "A community drama about connection, service, and second chances.",
+   "seeking": [
+    "Cast"
+   ],
+   "owner": "marcus-reed"
+  }
+ ],
+ "spaces": [
+  {
+   "slug": "indie-filmmakers",
+   "name": "Indie Filmmakers",
+   "tagline": "A community for independent filmmakers at any stage.",
+   "members": 4892
+  },
+  {
+   "slug": "actors-network",
+   "name": "Actors Network",
+   "tagline": "Acting, casting, and performance for film, TV, and new media.",
+   "members": 3127
+  },
+  {
+   "slug": "writers-room",
+   "name": "Writers Room",
+   "tagline": "Develop ideas, share scripts, and get creative feedback.",
+   "members": 2046
+  },
+  {
+   "slug": "post-production",
+   "name": "Post Production",
+   "tagline": "Editing, color, sound, VFX, and finishing.",
+   "members": 1803
+  },
+  {
+   "slug": "directors-circle",
+   "name": "Directors Circle",
+   "tagline": "Craft, leadership, and the director’s process.",
+   "members": 1452
+  },
+  {
+   "slug": "cinematography",
+   "name": "Cinematography",
+   "tagline": "Camera, lighting, and cinematic storytelling.",
+   "members": 2381
+  },
+  {
+   "slug": "producers-exchange",
+   "name": "Producers Exchange",
+   "tagline": "Development, financing, and getting it made.",
+   "members": 1097
+  },
+  {
+   "slug": "sound-music",
+   "name": "Sound & Music",
+   "tagline": "Location sound, post sound, and music for film.",
+   "members": 876
+  },
+  {
+   "slug": "film-editing",
+   "name": "Film Editing",
+   "tagline": "Workflow, tools, and the art of the cut.",
+   "members": 1214
+  },
+  {
+   "slug": "vfx-motion",
+   "name": "VFX & Motion",
+   "tagline": "Visual effects, motion graphics, and virtual production.",
+   "members": 682
+  },
+  {
+   "slug": "production-design",
+   "name": "Production Design",
+   "tagline": "Art, sets, props, locations, and world building.",
+   "members": 591
+  },
+  {
+   "slug": "film-challenges",
+   "name": "Film Challenges",
+   "tagline": "Creative prompts, short film challenges, and collaborations.",
+   "members": 4320
+  }
+ ],
+ "events": [
+  {
+   "slug": "rough-cuts",
+   "title": "Rough Cuts",
+   "kind": "Rough Cuts",
+   "startsAt": "2026-12-10T00:00:00Z",
+   "location": "Manhattan, NY",
+   "summary": "A work-in-progress screening and filmmaker feedback session.",
+   "picture": "event-rough-cuts"
+  },
+  {
+   "slug": "meetup",
+   "title": "Indie Film Collective Meetup",
+   "kind": "Meetup",
+   "startsAt": "2026-12-09T23:30:00Z",
+   "location": "Manhattan, NY",
+   "summary": "Network, share projects, and connect with fellow filmmakers.",
+   "picture": "event-meetup"
+  },
+  {
+   "slug": "cinematography-workshop",
+   "title": "Cinematography Workshop",
+   "kind": "Workshop",
+   "startsAt": "2026-12-13T15:00:00Z",
+   "location": "Jersey City, NJ",
+   "summary": "Lighting, camera movement, and cinematic storytelling.",
+   "picture": "event-workshop"
+  },
+  {
+   "slug": "indie-shorts",
+   "title": "Indie Shorts Screening",
+   "kind": "Screening",
+   "startsAt": "2026-12-18T00:00:00Z",
+   "location": "Brooklyn, NY",
+   "summary": "A curated night of short films from Collective members.",
+   "picture": "event-shorts"
+  },
+  {
+   "slug": "short-film-challenge",
+   "title": "30-Day Short Film Challenge",
+   "kind": "Meetup",
+   "startsAt": "2027-01-01T14:00:00Z",
+   "location": "Collective-Wide (Online)",
+   "summary": "Write, shoot, and finish a short film in 30 days. Open to all members.",
+   "picture": "event-challenge"
+  },
+  {
+   "slug": "editing-lab",
+   "title": "Editing for Indie Filmmakers",
+   "kind": "Workshop",
+   "startsAt": "2027-01-10T16:00:00Z",
+   "location": "Online (Zoom)",
+   "summary": "A hands-on Lab session focused on professional post workflows.",
+   "picture": "event-editing"
+  },
+  {
+   "slug": "producers-roundtable",
+   "title": "Producers Roundtable",
+   "kind": "Meetup",
+   "startsAt": "2027-01-16T00:00:00Z",
+   "location": "Online (Live)",
+   "summary": "Development, funding, and distribution for independent filmmakers.",
+   "picture": "event-roundtable"
+  }
+ ],
+ "castingCalls": [
+  {
+   "slug": "shore-shorts",
+   "project": null,
+   "title": "Shore Shorts",
+   "roleName": "Lead, 20s to 30s",
+   "description": "A boardwalk romance shot over two summer weekends at the Jersey Shore. Two roles open.",
+   "paid": false,
+   "pay": "",
+   "shootDates": "June weekends",
+   "location": "NJ",
+   "owner": "elena-rivera",
+   "createdAt": "2026-11-10T15:00:00Z"
+  },
+  {
+   "slug": "help-next-door",
+   "project": "help-next-door",
+   "title": "The Help Next Door",
+   "roleName": "Supporting, the neighbor",
+   "description": "A community drama about connection, service, and second chances.",
+   "paid": true,
+   "pay": "Day rate",
+   "shootDates": "Spring",
+   "location": "Elizabeth, NJ",
+   "owner": "marcus-reed",
+   "createdAt": "2026-11-12T15:00:00Z"
+  }
+ ],
+ "spotlight": {
+  "member": "marcus-reed",
+  "blurb": "Indie DP focused on character-driven stories, docs, and series."
+ }
+}

@@ -6,6 +6,11 @@
 import { members as seedMembers } from './seed';
 import { trashedStore } from './trashedStore';
 import type { Member } from '../types';
+import { adminStore } from './adminStore';
+import { DEMO_MEMBERS } from '../demo/content';
+
+/** Demo Content people (Joey's mockups), on show only while that module is on. */
+const demo = (): Member[] => (adminStore.isModuleOn('demo_content') ? DEMO_MEMBERS : []);
 
 const KEY = 'ifc-demo-members-v1';
 
@@ -29,13 +34,13 @@ function save() {
 export const store = {
   /** Every member on show: members in the trash are left out (milestone 7). byId still finds them, so old posts' names resolve. */
   all(): Member[] {
-    return members.filter((m) => !trashedStore.has('member', m.id));
+    return [...members.filter((m) => !trashedStore.has('member', m.id)), ...demo()];
   },
   byId(id: string): Member | undefined {
-    return members.find((m) => m.id === id);
+    return members.find((m) => m.id === id) ?? demo().find((m) => m.id === id);
   },
   byHandle(handle: string): Member | undefined {
-    return members.find((m) => m.handle === handle && !trashedStore.has('member', m.id));
+    return members.find((m) => m.handle === handle && !trashedStore.has('member', m.id)) ?? demo().find((m) => m.handle === handle);
   },
   upsert(member: Member) {
     const i = members.findIndex((m) => m.id === member.id);

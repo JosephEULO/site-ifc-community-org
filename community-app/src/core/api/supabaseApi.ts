@@ -42,7 +42,7 @@ interface PictureJson { path?: string; url?: string; focusX?: number; focusY?: n
 export interface ProfileRow {
   id: string; handle: string; display_name: string; pronouns: string | null; location: string; bio: string;
   avatar: PictureJson | null; banner: PictureJson | null; platform_role: PlatformRole; open_to_collaborate: boolean;
-  handle_changed_at: string | null; created_at: string; show_avatar?: boolean; is_ai?: boolean; ai_tag?: boolean;
+  handle_changed_at: string | null; created_at: string; show_avatar?: boolean; is_ai?: boolean; ai_tag?: boolean; is_demo?: boolean;
   links?: ProfileLink[];
   layout?: unknown;
   skills?: unknown;
@@ -115,6 +115,7 @@ export function toMember(r: ProfileRow | ProfileCardRow): Member {
     ...(r.layout && typeof r.layout === 'object' && Object.keys(r.layout).length ? { layout: normalizeLayout(r.layout) } : {}),
     ...(Array.isArray(r.skills) && r.skills.length ? { skills: normalizeSkills(r.skills) } : {}),
     ...(r.is_ai ? { isAi: true, ...(r.ai_tag === false ? { aiTagOff: true } : {}) } : {}),
+    ...(r.is_demo ? { isDemo: true } : {}),
     ...(r.verified ? { verified: true } : {}),
     ...(r.availability ? { availability: r.availability } : {}),
     ...(typeof r.active_score === 'number' ? { activeScore: r.active_score } : {}),

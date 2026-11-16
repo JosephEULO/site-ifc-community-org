@@ -142,7 +142,7 @@ export function StudioMembers() {
   const all = data ?? [];
   const loc = filters.location.trim().toLowerCase();
   const results = useMemo(() => {
-    const list = all.filter((m) => !m.isAi
+    const list = all.filter((m) => (!m.isAi || m.isDemo)
       && (!loc || m.location.toLowerCase().includes(loc))
       && (!filters.availability || m.availability === filters.availability));
     const by: Record<Sort, (a: Member, b: Member) => number> = {

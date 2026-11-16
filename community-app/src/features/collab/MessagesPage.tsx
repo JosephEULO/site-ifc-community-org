@@ -10,7 +10,7 @@ import { chatWithGuide, GUIDE_CHAT_NOTES, GUIDE_CHAT_PERSON } from '@/core/guide
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { timeAgo } from '@/core/format';
-import { GuideChatNotice } from './GuideChatNotice';
+import { DemoAiLine, GuideChatNotice } from './GuideChatNotice';
 import { NewMessageButton } from './MessageButton';
 import { AiBadge, showsAiTag, Avatar, Button, ButtonLink, Card, EmptyState, MockBadge, PageHeader, Skeleton } from '@/design-system';
 import { Errors, inputClass } from '../admin/AdminDialog';
@@ -84,7 +84,7 @@ export function ConversationView({ id, compact = false, onBack }: { id: string; 
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center gap-3 border-b border-line px-4 py-3">
         {onBack && <button type="button" onClick={onBack} className="text-sm text-muted hover:text-tungsten" aria-label="Back to your conversations">←</button>}
-        <Link to={`/${isGuide ? 'guides' : 'members'}/${c.member.handle}`} className="flex min-w-0 flex-1 items-center gap-2 hover:text-tungsten"><Avatar member={c.member} size="sm" /><span className="truncate font-medium">{c.member.displayName}</span>{showsAiTag(c.member) && <AiBadge />}</Link>
+        <Link to={`/${isGuide && !c.member.isDemo ? 'guides' : 'members'}/${c.member.handle}`} className="flex min-w-0 flex-1 items-center gap-2 hover:text-tungsten"><Avatar member={c.member} size="sm" /><span className="truncate font-medium">{c.member.displayName}</span>{showsAiTag(c.member) && <AiBadge />}</Link>
         {!compact && (
           <div className="flex shrink-0 gap-1">
             <Button type="button" variant="ghost" className="px-2 py-1 text-xs" onClick={() => archive.run(!c.archived)}>{c.archived ? 'Unarchive' : 'Archive'}</Button>
@@ -92,7 +92,7 @@ export function ConversationView({ id, compact = false, onBack }: { id: string; 
           </div>
         )}
       </div>
-      {isGuide && !showsAiTag(c.member) && viewer.member && <GuideChatNotice memberId={viewer.member.id} guideId={c.member.id} guideName={c.member.displayName} />}
+      {c.member.isDemo ? <DemoAiLine /> : isGuide && !showsAiTag(c.member) && viewer.member && <GuideChatNotice memberId={viewer.member.id} guideId={c.member.id} guideName={c.member.displayName} />}
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
       <ol aria-label={`Messages with ${c.member.displayName}`} className="space-y-3">
         {messages.map((m) => {

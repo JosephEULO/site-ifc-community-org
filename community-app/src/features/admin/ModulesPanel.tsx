@@ -6,7 +6,9 @@ import { TIERS } from '@/core/membership/tiers';
 import type { CommunityModuleId, SpaceModuleId } from '@/core/api/adminStore';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
-import { Card, Skeleton, Switch } from '@/design-system';
+import { Button, Card, Skeleton, Switch } from '@/design-system';
+import { removeDemoContent } from '@/core/demo';
+import { isSuperAdmin } from '@/core/permissions';
 import { useAdminMutation } from './useAdminMutation';
 
 /** Module switches: community-wide and per Space. Off hides a module; its data is kept. */
@@ -35,6 +37,7 @@ export function ModulesPanel() {
               <div className="flex shrink-0 flex-col items-end gap-2">
                 <Switch checked={m.on} label={m.label} describedBy={`mod-${m.id}`} disabled={community.pending} onChange={(on) => community.run({ id: m.id, on })} />
               </div>
+              {m.id === 'demo_content' && <RemoveDemo />}
               {isTieredModule(m.id) ? <AccessControl id={m.id} label={m.label} /> : m.id === 'lab_applications' ? <p className="basis-full text-xs text-muted">Who can use it: approval only. Lab access always comes from your approval, whatever someone's tier.</p> : null}
             </li>
           ))}
@@ -68,6 +71,29 @@ export function ModulesPanel() {
         </div>
       </Card>
       {errors.length > 0 && <p role="alert" className="text-sm text-danger">{errors[0]}</p>}
+    </div>
+  );
+}
+
+/**
+ * Demo Content's clean-up (Joey, 2026-11-16): deletes every demo person, project, Space, event and casting call, and
+ * every chat or other interaction members had with them, then switches the module off. Real members and their content
+ * stay as they are. Super Admin only.
+ */
+function RemoveDemo() {
+  const { viewer } = useViewer();
+  const [done, setDone] = useState('');
+  const remove = useAdminMutation(() => removeDemoContent(viewer), (r) => setDone(`Removed ${r.people} people, ${r.projects} projects, ${r.spaces} Spaces, ${r.events} events and ${r.castingCalls} casting calls.`));
+  if (!isSuperAdmin(viewer)) return null;
+  return (
+    <div className="basis-full border border-line bg-surface-2 p-3 text-sm">
+      <p className="text-muted">Done with the demo? Removing it deletes every demo person, project, Space, event and casting call, and every chat members had with demo people. Real members and their content stay.</p>
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <Button type="button" variant="danger" disabled={remove.pending}
+          onClick={() => { if (window.confirm('Remove all demo content for good? This can’t be undone.')) remove.run(undefined); }}>Remove demo content</Button>
+        {done && <p role="status" className="text-xs text-muted">{done}</p>}
+        {remove.errors[0] && <p role="alert" className="text-xs text-danger">{remove.errors[0]}</p>}
+      </div>
     </div>
   );
 }

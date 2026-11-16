@@ -26,3 +26,11 @@ export function GuideChatNotice({ memberId, guideId, guideName }: { memberId: st
     </div>
   );
 }
+
+/**
+ * Demo Content (Joey, 2026-11-16, option 2): a demo person carries no AI tag, so every chat with one shows this one
+ * small line, always, with no way to close it.
+ */
+export function DemoAiLine() {
+  return <p role="note" className="border-b border-line px-4 py-1.5 text-xs text-muted">Replies are written by AI.</p>;
+}

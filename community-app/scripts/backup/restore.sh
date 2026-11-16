@@ -36,7 +36,7 @@ echo "3. Loading the data"
   echo "delete from auth.users where id in ('a1de0000-0000-4000-8000-000000000001', 'a1de0000-0000-4000-8000-000000000002');"
   echo "set session_replication_role = replica;"
   # The reference-data migration adds the same starting rows the backup holds.
-  echo "truncate public.space_modules, public.spaces, public.module_access, public.community_modules, public.roles, public.departments, public.role_categories, public.site_images, public.billing_settings, public.tier_plans, public.retention_settings, public.support_settings, public.discovery_settings, public.resource_categories, public.live_settings, public.fiscal_settings, public.directory_settings cascade;"
+  echo "truncate public.space_modules, public.spaces, public.module_access, public.community_modules, public.roles, public.departments, public.role_categories, public.site_images, public.billing_settings, public.tier_plans, public.retention_settings, public.support_settings, public.discovery_settings, public.resource_categories, public.live_settings, public.fiscal_settings, public.directory_settings, public.demo_settings cascade;"
   # The API keys change adds the AI provider's settings row, which a backup made after it holds too.
   echo "do \$\$ begin if to_regclass('public.ai_settings') is not null then delete from public.ai_settings; end if; end \$\$;"
   # The media migration adds the storage buckets, which the backup holds too (with their files' rows).

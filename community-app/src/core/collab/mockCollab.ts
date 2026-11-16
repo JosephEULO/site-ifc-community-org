@@ -22,6 +22,7 @@ import { accessFor, type TieredModuleId, type TierId } from '../membership/modul
 import { settingsFor, useSettingsStore } from '../settings/settingsStore';
 import { embedFromUrl } from '../richtext/embeds';
 import { guideByProfile, guideCard, guideChatOpen } from '../guide/mockGuideState';
+import { DEMO_CASTING_CALLS } from '../demo/content';
 import type { WriteResult } from '../profile/schema';
 import type { Member, NotificationKind, Viewer } from '../types';
 import {
@@ -43,7 +44,8 @@ let seq = 0;
 const newId = (p: string) => `${p}-${Date.now().toString(36)}-${(++seq).toString(36)}`;
 
 const trusted = (claimed: Viewer): Viewer => buildViewer(claimed.member?.id ?? null);
-const card = (m: Member): MemberCard => ({ id: m.id, handle: m.handle, displayName: m.displayName, avatar: m.avatar });
+const card = (m: Member): MemberCard => ({ id: m.id, handle: m.handle, displayName: m.displayName, avatar: m.avatar,
+  ...(m.isAi ? { isAi: true, ...(m.aiTagOff ? { aiTagOff: true } : {}) } : {}), ...(m.isDemo ? { isDemo: true } : {}) });
 const cardOf = (id: string | null | undefined): MemberCard | null => { const m = id ? store.byId(id) : undefined; return m ? card(m) : null; };
 const active = (id: string | null | undefined) => { const m = id ? store.byId(id) : undefined; return Boolean(m && !m.deletedAt && !trashedStore.has('member', m.id)); };
 const tierOf = (v: Viewer): TierId => (v.member ? tierFor(v.member.id).id : 'community');
@@ -274,8 +276,14 @@ function toConversation(c: StoredConversation, me: string): Conversation | null 
   return {
     id: c.id, member: other ? card(other) : guide!, lastBody: last?.body ?? null, lastFromMe: last?.senderId === me, lastMessageAt: c.lastMessageAt,
     unread: visible.filter((m) => m.senderId !== me && (!read || m.createdAt > read)).length, archived: Boolean(c.archived[me]),
-    canReply: guide ? guideChatOpen(otherId) : canMessageAs(me, otherId),
+    canReply: guide ? guideChatOpen(otherId) : other?.isDemo ? true : canMessageAs(me, otherId),
   };
+}
+
+/** Demo Content clean-up: every conversation with these people goes, with its messages. */
+export function forgetConversationsWith(ids: string[]) {
+  const gone = new Set(state.conversations.filter((c) => c.pair.some((x) => ids.includes(x))).map((c) => c.id));
+  set({ conversations: state.conversations.filter((c) => !gone.has(c.id)), messages: state.messages.filter((m) => !gone.has(m.conversationId)) });
 }
 
 /** Messages the member sent to any guide today (the daily limit counts them). */
@@ -584,7 +592,8 @@ export function listCastingCalls(claimed: Viewer, opts: { projectId?: string; in
   const v = trusted(claimed);
   if (!seeCalls(v)) return delay([]);
   return delay(state.calls.filter((c) => (opts.includeClosed || c.status === 'open') && (!opts.projectId || c.projectId === opts.projectId) && active(c.postedById)
-    && (!c.projectId || projectStore.byId(c.projectId))).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(callView));
+    && (!c.projectId || projectStore.byId(c.projectId))).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(callView)
+    .concat(adminStore.isModuleOn('demo_content') ? DEMO_CASTING_CALLS.filter((c) => !opts.projectId || c.projectId === opts.projectId) : []));
 }
 
 export function getCastingCall(claimed: Viewer, id: string): Promise<CastingCall | null> {

@@ -114,4 +114,11 @@ describe('camera Live passes', () => {
     expect(isLiveRole('host')).toBe(true);
     expect(isLiveRole('admin')).toBe(false);
   });
+  it('tells the AI behind a demo person that it plays a sample profile and must say so if asked', () => {
+    const p = systemPrompt(job({ kind: 'chat', mentionHandles: [], demo: true, guideName: 'Elena Rivera' }));
+    expect(p).toMatch(/^You are an AI playing Elena Rivera, a sample member profile/);
+    expect(p).toMatch(/say plainly that you are an AI playing a sample profile/);
+    expect(p).not.toMatch(/an AI guide of/);
+    expect(systemPrompt(job())).toMatch(/an AI guide of/);
+  });
 });

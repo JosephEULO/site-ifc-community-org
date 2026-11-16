@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Builds the Demo Content seed (supabase/demo/demo-content-seed.sql) from src/core/demo/seed.json, Joey's mockup data.
+
+Demo people become AI accounts (like the custom guides) that reply in character; projects, Spaces, events and casting
+calls become rows marked is_demo. Every id is fixed, so running the seed twice adds nothing new. Pictures point at
+/demo/<name>.webp on the site (community-app/public/demo).
+
+Usage: python3 scripts/demo/build_seed_sql.py
+"""
+import json
+import uuid
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SEED = json.loads((ROOT / 'src/core/demo/seed.json').read_text())
+NS = uuid.UUID('6b1f3f5e-1d2c-4c8e-9a51-7d0c2f6e9b10')
+OUT = ROOT / 'supabase/demo/demo-content-seed.sql'
+
+def uid(kind: str, slug: str) -> str:
+    return str(uuid.uuid5(NS, f'ifc-demo:{kind}:{slug}'))
+
+def q(s) -> str:
+    if s is None:
+        return 'null'
+    return "'" + str(s).replace("'", "''") + "'"
+
+def arr(items) -> str:
+    return 'array[' + ', '.join(q(i) for i in items) + ']::text[]' if items else "'{}'::text[]"
+
+def pic(name: str) -> str:
+    return q(json.dumps({'url': f'/demo/{name}.webp'})) + '::jsonb'
+
+KIND = {'Rough Cuts': 'rough_cuts', 'Meetup': 'meetup', 'Workshop': 'workshop', 'Screening': 'screening'}
+ROLE_WORDS = {
+    'director': 'director', 'producer': 'producer', 'cinematographer': 'cinematographer', 'camera-operator': 'camera operator',
+    'gaffer': 'gaffer', 'editor': 'editor', 'colorist': 'colorist', 'development': 'development producer',
+    'production-sound-mixer': 'production sound mixer', 're-recording-mixer': 're-recording mixer', 'actor': 'actor',
+    'voice-actor': 'voice actor', 'screenwriter': 'screenwriter', 'writer': 'writer', 'production-designer': 'production designer',
+    'art-director': 'art director',
+}
+# Which demo Spaces each demo person belongs to.
+JOINS = {
+    'elena-rivera': ['indie-filmmakers', 'directors-circle', 'producers-exchange', 'film-challenges'],
+    'marcus-reed': ['indie-filmmakers', 'cinematography', 'film-challenges'],
+    'lena-cho': ['post-production', 'film-editing', 'indie-filmmakers'],
+    'darius-cole': ['producers-exchange', 'indie-filmmakers', 'film-challenges'],
+    'victor-diaz': ['sound-music', 'post-production'],
+    'jasmine-allen': ['actors-network', 'indie-filmmakers', 'film-challenges'],
+    'ethan-brooks': ['writers-room', 'indie-filmmakers'],
+    'marisol-vega': ['production-design', 'indie-filmmakers', 'vfx-motion'],
+}
+
+def instructions(p: dict) -> str:
+    roles = ', '.join(ROLE_WORDS.get(r, r) for r in p['roles'])
+    titles = [x['title'] for x in SEED['projects'] if x['owner'] == p['slug']]
+    work = f" Projects on the site: {', '.join(titles)}." if titles else ''
+    text = (
+        f"You are playing {p['name']}, one of the sample member profiles the Collective shows as demo content. "
+        f"Speak in the first person as {p['name']}: {p['bio']} Based in {p['city']}. Works as {roles}.{work} "
+        "The members who write to you are real people exploring the community: be friendly, talk shop, and ask about their own work. "
+        "If anyone asks whether you are a real person, say plainly that you are an AI playing a sample profile. "
+        "Never agree to meet, hire, pay, work together outside this chat, share contact details or promise anything; "
+        "if asked, explain that this is a sample profile and suggest they browse Members or post in the Lounge to find real people."
+    )
+    assert len(text) <= 2000, p['slug']
+    return text
+
+def build() -> str:
+    out = [
+        '-- Demo Content seed (built by scripts/demo/build_seed_sql.py from src/core/demo/seed.json; do not edit by hand).',
+        '-- Needs migration 20261116160000_demo_content. Safe to run twice: fixed ids, nothing is added a second time.',
+        "-- Nothing shows until the Super Admin switches on Admin > Modules > Demo content.",
+        'begin;',
+        "select set_config('ifc.ai_tag_change', 'on', true);",
+        '',
+        '-- People: AI accounts (no email, no sign-in) with their profile, roles and an in-character guide.',
+    ]
+    for p in SEED['people']:
+        i = uid('person', p['slug'])
+        out.append(f"do $$ begin if not exists (select 1 from auth.users where id = {q(i)}) then "
+                   f"perform private.create_guide_account({q(i)}, {q(p['name'])}, {q(p['slug'])}); end if; end $$;")
+        out.append(
+            f"update public.profiles set is_demo = true, ai_tag = false, display_name = {q(p['name'])}, bio = {q(p['bio'])}, "
+            f"location = {q(p['city'])}, avatar = {pic('person-' + p['slug'])}, banner = {pic('space-indie-filmmakers')}, "
+            f"skills = {arr(p['skills'])}, availability = {q(p.get('available'))}, open_to_collaborate = true, "
+            f"onboarding_finished_at = coalesce(onboarding_finished_at, now()) where id = {q(i)};")
+        for rank, role in enumerate(p['roles'][:3], 1):
+            out.append(f"insert into public.profile_roles (profile_id, role_id, rank) values ({q(i)}, {q(role)}, {rank}) on conflict do nothing;")
+        if p.get('verified'):
+            out.append(f"insert into public.member_verifications (member_id) values ({q(i)}) on conflict do nothing;")
+        out.append(
+            "insert into public.guides (profile_id, guide_on, scope, instructions, tone_preset, personality, chat_on, welcome_on, "
+            "introductions_on, starters_on, nudges_on, milestones_on, replies_on, quiet_replies_on, space_welcome_on, welcome_email_on, checkin_email_on) "
+            f"values ({q(i)}, private.demo_on(), 'spaces', {q(instructions(p))}, 'custom', {q(p['persona'])}, true, "
+            "false, false, false, false, false, false, false, false, false, false) on conflict (profile_id) do nothing;")
+    out += ['', '-- Spaces (a Space whose address is already taken is left out).']
+    for s in SEED['spaces']:
+        i = uid('space', s['slug'])
+        out.append(
+            "insert into public.spaces (id, slug, name, tagline, description, visibility, kind, cover, is_demo) "
+            f"select {q(i)}, {q(s['slug'])}, {q(s['name'])}, {q(s['tagline'])}, {q(s['tagline'])}, 'public', 'group', {pic('space-' + s['slug'])}, true "
+            f"where not exists (select 1 from public.spaces x where x.id = {q(i)} or x.slug = {q(s['slug'])});")
+    for person, slugs in JOINS.items():
+        for s in slugs:
+            out.append(f"insert into public.space_members (space_id, profile_id) select {q(uid('space', s))}, {q(uid('person', person))} "
+                       f"where exists (select 1 from public.spaces x where x.id = {q(uid('space', s))}) on conflict do nothing;")
+    out += ['', '-- Projects.']
+    for p in SEED['projects']:
+        i = uid('project', p['slug'])
+        out.append(
+            "insert into public.projects (id, title, kind, stage, summary, looking_for, still, status, owner_id, is_demo) "
+            f"values ({q(i)}, {q(p['title'])}, 'project', {q(p['stage'])}, {q(p['summary'])}, {arr(p['seeking'])}, {pic('demo-' + p['slug'])}, "
+            f"'open', {q(uid('person', p['owner']))}, true) on conflict (id) do nothing;")
+    out += ['', '-- Events.']
+    hosts = ['elena-rivera', 'darius-cole', 'marcus-reed', 'lena-cho', 'elena-rivera', 'lena-cho', 'darius-cole']
+    for e, host in zip(SEED['events'], hosts):
+        i = uid('event', e['slug'])
+        out.append(
+            "insert into public.events (id, title, kind, starts_at, location, summary, banner, image, status, created_by, is_demo) "
+            f"values ({q(i)}, {q(e['title'])}, {q(KIND[e['kind']])}, {q(e['startsAt'])}, {q(e['location'])}, {q(e['summary'])}, "
+            f"{pic(e['picture'])}, {pic(e['picture'])}, 'scheduled', {q(uid('person', host))}, true) on conflict (id) do nothing;")
+    out += ['', '-- Casting calls.']
+    for c in SEED['castingCalls']:
+        i = uid('casting', c['slug'])
+        project = q(uid('project', c['project'])) if c['project'] else 'null'
+        out.append(
+            "insert into public.casting_calls (id, project_id, title, role_name, description, paid, pay, shoot_dates, location, status, created_by, created_at, is_demo) "
+            f"values ({q(i)}, {project}, {q(c['title'])}, {q(c['roleName'])}, {q(c['description'])}, {str(c['paid']).lower()}, {q(c['pay'])}, "
+            f"{q(c['shootDates'])}, {q(c['location'])}, 'open', {q(uid('person', c['owner']))}, {q(c['createdAt'])}, true) on conflict (id) do nothing;")
+    out += ['', 'commit;', '']
+    return '\n'.join(out)
+
+if __name__ == '__main__':
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(build())
+    print(f'Wrote {OUT.relative_to(ROOT)}')

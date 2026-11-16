@@ -1,0 +1,147 @@
+/**
+ * Demo Content (Joey, 2026-11-16): sample people, projects, Spaces, events and casting calls from his mockups, behind
+ * a module switch. Demo people are AI accounts with no tag that members can message; off hides everything; the stats
+ * count demo rows only where count_in_stats is on; the Super Admin's clean-up removes only demo rows.
+ */
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { person, withDb, type Db } from './db';
+
+const SEED = readFileSync(new URL('../demo/demo-content-seed.sql', import.meta.url), 'utf8')
+  .split('\n').filter((l) => l !== 'begin;' && l !== 'commit;').join('\n');
+
+async function seed(db: Db) {
+  await db.asOwner();
+  await db.query(SEED);
+}
+async function demo(db: Db, on: boolean) {
+  await db.asOwner();
+  await db.query("update public.community_modules set enabled = $1 where id = 'demo_content'", [on]);
+}
+type Card = { id: string; handle: string; is_ai: boolean; is_demo?: boolean };
+const demoCards = async (db: Db) => (await db.one<{ c: Card[] }>('select public.find_members() c')).c.filter((c) => c.is_demo);
+const ELENA = async (db: Db) => (await db.one<{ id: string }>("select id from public.profiles where is_demo and display_name = 'Elena Rivera'")).id;
+
+describe('demo content', () => {
+  it('is off to start: members and visitors see no demo rows, and the seed can run twice', () => withDb(async (db) => {
+    await seed(db);
+    await seed(db);
+    const mia = await person(db, 'Mia Member');
+    await db.as(mia.id);
+    expect(await demoCards(db)).toHaveLength(0);
+    for (const t of ['profiles', 'spaces', 'projects', 'events', 'casting_calls']) {
+      expect(await db.rows(`select id from public.${t} where is_demo`)).toHaveLength(0);
+    }
+    await db.as(null);
+    expect(await db.rows('select id from public.spaces where is_demo')).toHaveLength(0);
+  }));
+
+  it('shows demo people in the directory while on, with no AI tag, and their Spaces, projects and events', () => withDb(async (db) => {
+    await seed(db);
+    await demo(db, true);
+    const mia = await person(db, 'Mia Member');
+    await db.as(mia.id);
+    const cards = await demoCards(db);
+    expect(cards).toHaveLength(8);
+    expect(cards.every((c) => c.is_ai)).toBe(true);
+    expect(await db.one("select ai_tag from public.profiles where display_name = 'Marcus Reed'")).toEqual({ ai_tag: false });
+    expect(await db.rows('select id from public.spaces where is_demo')).toHaveLength(12);
+    expect(await db.rows('select id from public.projects where is_demo')).toHaveLength(9);
+    expect(await db.rows('select id from public.events where is_demo')).toHaveLength(7);
+    expect(await db.rows('select id from public.casting_calls where is_demo')).toHaveLength(2);
+    const page = (await db.one<{ p: { profile: { is_ai: boolean; ai_tag: boolean; is_demo: boolean; bio: string } } }>("select public.profile_page('marcus-reed') p")).p;
+    expect(page.profile).toMatchObject({ is_ai: true, ai_tag: false, is_demo: true, bio: expect.stringMatching(/DP/) });
+    await demo(db, false);
+    await db.as(mia.id);
+    expect(await db.one("select public.profile_page('marcus-reed') p")).toEqual({ p: null });
+    // Demo people are members (not moderators) of demo Spaces only.
+    await db.asOwner();
+    const elena = await ELENA(db);
+    expect(await db.fails("insert into public.space_members (space_id, profile_id) select id, $1 from public.spaces where slug = 'lounge'", [elena])).toMatch(/AI accounts/);
+  }));
+
+  it('counts demo rows in the stats only where count_in_stats is on (preview and staging, never the live site)', () => withDb(async (db) => {
+    const mia = await person(db, 'Mia Member');
+    await db.as(mia.id);
+    type Stats = { members: number; projects: number };
+    const before = (await db.one<{ s: Stats }>('select public.community_stats() s')).s;
+    await seed(db);
+    await demo(db, true);
+    await db.as(mia.id);
+    expect((await db.one<{ s: Stats }>('select public.community_stats() s')).s).toMatchObject({ members: before.members, projects: before.projects });
+    await db.asOwner();
+    await db.query('update public.demo_settings set count_in_stats = true');
+    await db.as(mia.id);
+    expect((await db.one<{ s: Stats }>('select public.community_stats() s')).s).toMatchObject({ members: before.members + 8, projects: before.projects + 9 });
+    await demo(db, false);
+    await db.as(mia.id);
+    expect((await db.one<{ s: Stats }>('select public.community_stats() s')).s).toMatchObject({ members: before.members, projects: before.projects });
+  }));
+
+  it('lets members message a demo person while on (even with the guides off); off closes and hides the chat', () => withDb(async (db) => {
+    await seed(db);
+    const mia = await person(db, 'Mia Member');
+    await db.asOwner();
+    const elena = await ELENA(db);
+    await db.as(mia.id);
+    expect((await db.one<{ r: { status: string } }>('select public.guide_chat_send($1, $2) r', [elena, 'Hi'])).r.status).toBe('off');
+    await demo(db, true);
+    await db.as(mia.id);
+    const sent = (await db.one<{ r: { status: string; jobId: number } }>('select public.guide_chat_send($1, $2) r', [elena, 'What are you shooting?'])).r;
+    expect(sent.status).toBe('sent');
+    expect(await db.rows('select can_reply from public.my_conversations()')).toEqual([{ can_reply: true }]);
+    // The reply waits for the AI to be switched on; the job tells the AI it plays a sample profile.
+    await db.asService();
+    expect((await db.one<{ r: { waiting: string } }>('select public.guide_claim_chat($1, $2) r', [sent.jobId, mia.id])).r.waiting).toBe('off');
+    await db.asOwner();
+    await db.query('update public.guide_settings set guide_on = true');
+    await db.asService();
+    const job = (await db.one<{ r: { job: { demo: boolean; guideName: string; instructions: string } } }>('select public.guide_claim_chat($1, $2) r', [sent.jobId, mia.id])).r.job;
+    expect(job).toMatchObject({ demo: true, guideName: 'Elena Rivera' });
+    expect(job.instructions).toMatch(/AI playing a sample profile/);
+    await demo(db, false);
+    await db.as(mia.id);
+    expect(await db.rows('select * from public.my_conversations()')).toHaveLength(0);
+    expect((await db.one<{ r: { status: string } }>('select public.guide_chat_send($1, $2) r', [elena, 'Hello?'])).r.status).toBe('off');
+    await db.asOwner();
+    expect(await db.one("select bool_or(g.guide_on) running from public.guides g join public.profiles p on p.id = g.profile_id where p.is_demo")).toEqual({ running: false });
+  }));
+
+  it('never lets the app mark or unmark a row as demo', () => withDb(async (db) => {
+    const mia = await person(db, 'Mia Member');
+    const boss = await person(db, 'Sue Admin', { role: 'super_admin' });
+    await db.as(mia.id);
+    expect(await db.fails('update public.profiles set is_demo = true where id = $1', [mia.id])).toMatch(/can't be changed|permission denied|row-level security/);
+    await db.as(boss.id);
+    expect(await db.fails("insert into public.spaces (slug, name, visibility, is_demo) values ('fake-demo', 'Fake', 'public', true)")).toMatch(/can't be marked as demo|permission denied/);
+  }));
+
+  it('lets only the Super Admin remove demo content, which leaves real members, Spaces and chats alone', () => withDb(async (db) => {
+    await seed(db);
+    await demo(db, true);
+    const mia = await person(db, 'Mia Member');
+    const otto = await person(db, 'Otto Other');
+    const mod = await person(db, 'Mo Dee', { role: 'moderator' });
+    const boss = await person(db, 'Sue Admin', { role: 'super_admin' });
+    await db.asOwner();
+    const elena = await ELENA(db);
+    await db.query("update public.account_settings set who_can_message = 'everyone' where profile_id = $1", [otto.id]);
+    await db.as(mia.id);
+    await db.query('select public.guide_chat_send($1, $2)', [elena, 'Hi Elena']);
+    await db.query('select public.send_direct_message($1, $2)', [otto.id, 'Hi Otto']);
+    await db.as(mod.id);
+    expect(await db.fails('select public.remove_demo_content()')).toMatch(/Only the Super Admin/);
+    await db.as(boss.id);
+    const gone = (await db.one<{ r: Record<string, number> }>('select public.remove_demo_content() r')).r;
+    expect(gone).toEqual({ people: 8, projects: 9, spaces: 12, events: 7, castingCalls: 2 });
+    await db.asOwner();
+    for (const t of ['profiles', 'spaces', 'projects', 'events', 'casting_calls']) {
+      expect(await db.rows(`select id from public.${t} where is_demo`)).toHaveLength(0);
+    }
+    expect(await db.one("select enabled from public.community_modules where id = 'demo_content'")).toEqual({ enabled: false });
+    expect(await db.rows("select id from public.spaces where slug = 'lounge'")).toHaveLength(1);
+    await db.as(mia.id);
+    const convs = await db.rows<{ member: { id: string } }>('select member from public.my_conversations()');
+    expect(convs.map((c) => c.member.id)).toEqual([otto.id]);
+  }));
+});

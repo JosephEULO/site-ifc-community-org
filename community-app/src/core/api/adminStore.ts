@@ -5,7 +5,9 @@
  */
 import { applyRoleOverrides, type ProfessionalRole, type RoleOverrides } from '../taxonomy';
 import { trashedStore } from './trashedStore';
+import { BACKEND } from './backend';
 import { spaces as seedSpaces } from './seed';
+import { DEMO_SPACES } from '../demo/content';
 import type { HeroSlider, MockStill, Space, SpaceVisibility } from '../types';
 import { DEFAULT_ACCESS, type AccessRule, type TieredModuleId } from '../membership/moduleAccess';
 
@@ -26,10 +28,12 @@ export const COMMUNITY_MODULES = [
   { id: 'rough_cuts', label: 'Rough Cuts', description: 'Works in progress shared for feedback by embedded link. Filmmaker tier and up share them.' },
   { id: 'screening', label: 'Screening room', description: 'Finished films by embedded link, listed by a moderator, with feedback, votes and awards.' },
   { id: 'live', label: 'Live', description: 'Live sessions in Spaces: a pasted stream link or a join link, with a chat and questions. The Super Admin, community moderators and a Space’s moderators go live.' },
+  { id: 'demo_content', label: 'Demo content', description: 'Sample people, projects, Spaces, events and casting calls from your mockups, with their pictures, so the site looks lived-in while it grows. Members can message demo people, and an AI replies as them. Turning it off hides every demo item at once; real members and their content are never touched.' },
   { id: 'fiscal_sponsorship', label: 'Fiscal Sponsorship', description: 'Members apply to have the Collective fiscally sponsor a film project; the team reviews each one, and approved projects get a page with a donate button. Starts off: switch it on once the nonprofit status is approved. Donations stay closed until you open them.' },
 ] as const;
 /** Modules that start switched off until the Super Admin turns them on. */
-export const MODULES_OFF_BY_DEFAULT: ReadonlySet<string> = new Set(['fiscal_sponsorship']);
+// Demo content starts on in the preview only (not in tests, which switch it on themselves); off on the live site.
+export const MODULES_OFF_BY_DEFAULT: ReadonlySet<string> = new Set(['fiscal_sponsorship', ...(BACKEND !== 'supabase' && import.meta.env.MODE !== 'test' ? [] : ['demo_content'])]);
 export type CommunityModuleId = (typeof COMMUNITY_MODULES)[number]['id'];
 
 /** Switches each Space has. */
@@ -206,7 +210,8 @@ export const spaceStore = {
   },
   /** Including Spaces in the trash, for the Trash list. */
   withTrashed(): Space[] {
-    return [...seedSpaces, ...adminStore.createdSpaces()].map((s) => ({ ...s, ...stripUndefined(adminStore.spaceSettings(s.id)) }));
+    const demo = adminStore.isModuleOn('demo_content') ? DEMO_SPACES : [];
+    return [...seedSpaces, ...adminStore.createdSpaces(), ...demo].map((s) => ({ ...s, ...stripUndefined(adminStore.spaceSettings(s.id)) }));
   },
   byId(id: string): Space | undefined {
     return this.all().find((s) => s.id === id);

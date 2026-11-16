@@ -140,6 +140,8 @@ export interface Member {
   availability?: MemberAvailability;
   /** Posts and comments in the last 30 days, for "Most active" on the Members page. */
   activeScore?: number;
+  /** Sample content from Joey's mockups (Demo Content module, 2026-11-16): never a real account. */
+  isDemo?: boolean;
 }
 
 export type MemberAvailability = 'available' | 'open' | 'unavailable';
@@ -167,6 +169,8 @@ export interface Space {
   modules?: Partial<Record<'activity' | 'events' | 'members_list' | 'discussions', boolean>>;
   /** Draw the Space picture over the banner (Admin tab, Joey 2026-11-12). Unset means on. */
   showAvatar?: boolean;
+  /** Sample content (Demo Content module). */
+  isDemo?: boolean;
 }
 
 export type PostVisibility =
@@ -355,6 +359,8 @@ export interface CommunityEvent {
   hero?: HeroSlider;
   /** Draw the event picture over the banner (Admin section, Joey 2026-11-12). Unset means on. */
   showAvatar?: boolean;
+  /** Sample content (Demo Content module). */
+  isDemo?: boolean;
 }
 
 export type EventStatus = 'scheduled' | 'postponed' | 'cancelled';
@@ -377,6 +383,8 @@ export interface ProjectPreview {
   description?: string;
   /** Banner slides (Joey, 2026-11-12). Unset or empty: the picture shows on its own, as before. */
   hero?: HeroSlider;
+  /** Sample content (Demo Content module). */
+  isDemo?: boolean;
 }
 
 export type ApplicationStatus =

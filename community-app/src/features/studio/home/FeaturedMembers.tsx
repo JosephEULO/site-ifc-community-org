@@ -19,7 +19,7 @@ export function useHomeMembers() {
     queryFn: () => getMembers({}, viewer),
     enabled: modules.has('members'),
     // Real people only: no AI guide accounts and no deleted members.
-    select: (list: Member[]) => list.filter((m) => !m.isAi && !m.deletedAt),
+    select: (list: Member[]) => list.filter((m) => (!m.isAi || m.isDemo) && !m.deletedAt),
   });
 }
 

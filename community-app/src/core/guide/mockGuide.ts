@@ -130,15 +130,24 @@ export function guideProfile(claimed: Viewer, handle: string): Promise<GuideProf
 
 const PREVIEW_REPLY = (name: string) => `Hi! I’m ${name}, an AI guide. In the preview no AI writes back, so this is a fixed answer. On the live site the AI provider picked in Admin writes my replies.`;
 
-/** A member writes to a guide (member-initiated only). */
+const DEMO_PREVIEW_REPLY = (name: string) => `Thanks for the message! I’m ${name}. In the preview no AI writes back, so this is a fixed answer. On the site an AI replies as me, in character.`;
+
+/** A member writes to a guide (member-initiated only), or to a Demo Content person. */
 export function chatWithGuide(claimed: Viewer, guideProfileId: string, body: string): Promise<WriteResult<GuideChatResult>> {
   const v = trusted(claimed);
   const me = v.member;
   if (!me) return delay({ ok: false, errors: ['Sign in to chat with a guide.'] });
   if (me.isAi || me.deletedAt) return delay({ ok: false, errors: ['Your account can’t chat right now.'] });
+  const words = body.trim();
+  const person = store.byId(guideProfileId);
+  if (person?.isDemo) {
+    if (!words) return delay({ ok: false, errors: ['Write a message first.'] });
+    if (words.length > 2000) return delay({ ok: false, errors: ['Keep a message to 2,000 characters.'] });
+    const conversationId = appendGuideChat(me.id, guideProfileId, words, DEMO_PREVIEW_REPLY(person.displayName));
+    return delay({ ok: true, value: { status: 'sent', conversationId } });
+  }
   const g = guideByProfile(guideProfileId);
   if (!g) return delay({ ok: false, errors: ['That guide isn’t here.'] });
-  const words = body.trim();
   if (!words) return delay({ ok: false, errors: ['Write a message first.'] });
   if (words.length > 2000) return delay({ ok: false, errors: ['Keep a message to 2,000 characters.'] });
   const s = guideState.get().settings;

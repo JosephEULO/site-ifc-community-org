@@ -6,6 +6,8 @@
 import { projects as seedProjects } from './seed';
 import { trashedStore } from './trashedStore';
 import type { ProjectPreview } from '../types';
+import { adminStore } from './adminStore';
+import { DEMO_PROJECTS } from '../demo/content';
 
 const KEY = 'ifc-demo-projects-v1';
 
@@ -29,7 +31,8 @@ function save() {
 export const projectStore = {
   /** Everything on show: things in the trash (or in a trashed Space) are left out. */
   all(): ProjectPreview[] {
-    return projects.filter((x) => !trashedStore.has('project', x.id) && !trashedStore.has('space', x.spaceId));
+    const demo = adminStore.isModuleOn('demo_content') ? DEMO_PROJECTS : [];
+    return [...projects.filter((x) => !trashedStore.has('project', x.id) && !trashedStore.has('space', x.spaceId)), ...demo];
   },
   byId(id: string): ProjectPreview | undefined {
     return this.all().find((x) => x.id === id);

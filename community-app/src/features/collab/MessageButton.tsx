@@ -8,17 +8,21 @@ import { findMentionCandidates } from '@/core/api';
 import { Avatar, Button } from '@/design-system';
 import { AdminDialog, Errors, inputClass, labelClass } from '../admin/AdminDialog';
 import { useAdminMutation } from '../admin/useAdminMutation';
+import { chatWithGuide, GUIDE_CHAT_NOTES, GUIDE_CHAT_PERSON } from '@/core/guide';
 
-/** “Message” on a member's profile: opens your conversation, or a first message if you have none. Hidden when they don't take messages from you. */
+/**
+ * “Message” on a member's profile: opens your conversation, or a first message if you have none. Hidden when they don't take
+ * messages from you. A Demo Content person always takes messages while the module is on; an AI writes their replies.
+ */
 export function MessageButton({ member }: { member: MemberCard }) {
   const { viewer } = useViewer();
   const navigate = useNavigate();
   const version = useSession((s) => s.storeVersion);
   const allowed = messageAccess(viewer).canUse && viewer.member?.id !== member.id;
-  const { data: can } = useQuery({ queryKey: ['can-message', member.id, viewer.member?.id, version], queryFn: () => canMessage(viewer, member.id), enabled: allowed });
+  const { data: can } = useQuery({ queryKey: ['can-message', member.id, viewer.member?.id, version], queryFn: () => canMessage(viewer, member.id), enabled: allowed && !member.isDemo });
   const { data: existing } = useQuery({ queryKey: ['conversation-with', member.id, viewer.member?.id, version], queryFn: () => conversationWith(viewer, member.id), enabled: allowed });
   const [writing, setWriting] = useState(false);
-  if (!allowed || (!can && !existing)) return null;
+  if (!allowed || (!can && !existing && !member.isDemo)) return null;
   return (
     <>
       <Button type="button" variant="secondary" onClick={() => (existing ? navigate(`/messages/${existing}`) : setWriting(true))}>Message{' '}<span className="sr-only">{member.displayName}</span></Button>
@@ -30,13 +34,20 @@ export function MessageButton({ member }: { member: MemberCard }) {
 function FirstMessageDialog({ member, onClose, onSent }: { member: MemberCard; onClose: () => void; onSent: (conversationId: string) => void }) {
   const { viewer } = useViewer();
   const [body, setBody] = useState('');
+  const [note, setNote] = useState('');
   const send = useAdminMutation(() => sendMessage(viewer, member.id, body), onSent);
+  // A demo person's replies come from an AI, through the guide chat (member-initiated only).
+  const ask = useAdminMutation(() => chatWithGuide(viewer, member.id, body), (r) => {
+    if (r.status === 'sent') { if (r.conversationId) onSent(r.conversationId); } else setNote(`${GUIDE_CHAT_NOTES[r.status]} ${GUIDE_CHAT_PERSON}`);
+  });
+  const run = member.isDemo ? ask : send;
   return (
-    <AdminDialog title={`Message ${member.displayName}`} description="Only the two of you see this conversation. Never share passwords or card numbers." onClose={onClose}>
-      <form className="mt-5 flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); send.run(undefined); }}>
+    <AdminDialog title={`Message ${member.displayName}`} description={member.isDemo ? 'Replies are written by AI. Never share passwords or card numbers.' : 'Only the two of you see this conversation. Never share passwords or card numbers.'} onClose={onClose}>
+      <form className="mt-5 flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); run.run(undefined); }}>
         <label className={labelClass}>Your message<textarea value={body} rows={4} maxLength={MESSAGE_LIMITS.body} onChange={(e) => setBody(e.target.value)} className={inputClass} /></label>
-        <Errors errors={send.errors} />
-        <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit" disabled={send.pending || !body.trim()}>Send</Button></div>
+        {note && <p role="status" className="text-sm text-muted">{note}</p>}
+        <Errors errors={run.errors} />
+        <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit" disabled={run.pending || !body.trim()}>Send</Button></div>
       </form>
     </AdminDialog>
   );

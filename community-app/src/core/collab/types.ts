@@ -1,7 +1,7 @@
 /** Community features II (milestone 9): messages, the Lounge chat, teams, casting calls, jobs and films. */
 import type { Member } from '../types';
 
-export type MemberCard = Pick<Member, 'id' | 'handle' | 'displayName' | 'avatar'> & { isAi?: boolean; aiTagOff?: boolean };
+export type MemberCard = Pick<Member, 'id' | 'handle' | 'displayName' | 'avatar'> & { isAi?: boolean; aiTagOff?: boolean; isDemo?: boolean };
 
 // Direct messages and the Lounge chat -------------------------------------------------------------------------
 
@@ -56,6 +56,8 @@ export interface CastingCall {
   id: string; projectId: string | null; title: string; roleName: string; description: string; paid: boolean; pay: string;
   shootDates: string; location: string; remote: boolean; applyBy: string | null; status: 'open' | 'closed';
   postedBy: MemberCard | null; createdAt: string;
+  /** Sample content (Demo Content module). */
+  isDemo?: boolean;
 }
 export type NewCastingCall = Pick<CastingCall, 'title' | 'roleName' | 'description' | 'paid' | 'pay' | 'shootDates' | 'location' | 'remote' | 'applyBy'>
   & { projectId?: string | null; status?: CastingCall['status'] };

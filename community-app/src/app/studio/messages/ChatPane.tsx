@@ -13,7 +13,7 @@ import { AiBadge, Avatar, Icon, showsAiTag, Skeleton } from '@/design-system';
 import { Errors } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { useOnline } from '@/features/community/OnlinePresence';
-import { GuideChatNotice } from '@/features/collab/GuideChatNotice';
+import { DemoAiLine, GuideChatNotice } from '@/features/collab/GuideChatNotice';
 import { ReportMessageDialog } from '@/features/collab/shared';
 import { RichText } from '@/features/richtext/RichText';
 import { CallButtons } from './CallButtons';
@@ -73,7 +73,7 @@ export function ChatPane({ id, onBack, onClosed, onCall }: { id: string; onBack?
   const busy = send.pending || ask.pending;
   const go = () => { if (text.trim() && !busy) (isGuide ? ask : send).run(text); };
   const lastFromThem = [...messages].reverse().find((m) => m.senderId !== me?.id);
-  const profile = `/${isGuide ? 'guides' : 'members'}/${them.handle}`;
+  const profile = `/${isGuide && !them.isDemo ? 'guides' : 'members'}/${them.handle}`;
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -110,7 +110,7 @@ export function ChatPane({ id, onBack, onClosed, onCall }: { id: string; onBack?
         </Dropdown.Root>
       </div>
 
-      {isGuide && !showsAiTag(them) && me && <GuideChatNotice memberId={me.id} guideId={them.id} guideName={them.displayName} />}
+      {them.isDemo ? <DemoAiLine /> : isGuide && !showsAiTag(them) && me && <GuideChatNotice memberId={me.id} guideId={them.id} guideName={them.displayName} />}
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
         <ol aria-label={`Messages with ${them.displayName}`} className="flex flex-col gap-4">

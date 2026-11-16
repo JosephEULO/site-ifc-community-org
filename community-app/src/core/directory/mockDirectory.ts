@@ -10,6 +10,8 @@ import type { WriteResult } from '../profile/schema';
 import type { MemberAvailability, Viewer } from '../types';
 import { directoryState, saveDirectoryState } from './mockDirectoryStore';
 import type { SpotlightPick } from './types';
+import { adminStore } from '../api/adminStore';
+import { DEMO_SPOTLIGHT } from '../demo/content';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 80;
 const delay = <T,>(v: T): Promise<T> => new Promise((r) => setTimeout(() => r(v), LATENCY_MS));
@@ -38,7 +40,8 @@ export function toggleSavedMember(claimed: Viewer, memberId: string): Promise<Wr
 
 export function getSpotlight(claimed: Viewer): Promise<SpotlightPick[]> {
   if (!trusted(claimed).member) return delay([]);
-  return delay(directoryState().spotlight.filter((p) => isMember(p.memberId)));
+  const picks = directoryState().spotlight.filter((p) => isMember(p.memberId));
+  return delay(picks.length || !adminStore.isModuleOn('demo_content') ? picks : DEMO_SPOTLIGHT);
 }
 
 export function saveSpotlight(claimed: Viewer, memberId: string, blurb: string): Promise<WriteResult<void>> {

@@ -63,6 +63,8 @@ export interface GuideJob {
   guideId?: string;
   guideName: string;
   guideHandle?: string;
+  /** A Demo Content person (Joey, 2026-11-16): the AI plays a sample member profile, in character. */
+  demo?: boolean;
   /** The Super Admin's instructions for this guide (added after the fixed rules). */
   instructions?: string;
   tonePreset?: TonePreset;
@@ -97,13 +99,21 @@ export function personalityText(job: Pick<GuideJob, 'tonePreset' | 'personality'
  * The fixed identity and safety rules come first and always win. The Super Admin's instructions and the guide's
  * personality follow, fenced and marked as unable to change the rules; the guide is always an AI.
  */
-export function systemPrompt(job: Pick<GuideJob, 'guideName' | 'siteUrl' | 'mentionHandles' | 'kind' | 'post' | 'instructions' | 'tonePreset' | 'personality'>): string {
+export function systemPrompt(job: Pick<GuideJob, 'guideName' | 'siteUrl' | 'mentionHandles' | 'kind' | 'post' | 'instructions' | 'tonePreset' | 'personality' | 'demo'>): string {
   const kind = outputKind(job);
   const handles = job.mentionHandles.length ? job.mentionHandles.map((h) => `@${h}`).join(', ') : 'nobody';
   const instructions = (job.instructions ?? '').trim().slice(0, 2000);
+  const opening = job.demo
+    ? [
+      `You are an AI playing ${job.guideName}, a sample member profile in the demo content of the Indie Film Collective, an online community for independent filmmakers (${job.siteUrl}).`,
+      `Stay in character as ${job.guideName}, but every chat with you says the replies are written by AI. If asked whether you are a real person, say plainly that you are an AI playing a sample profile. Never agree to meet, hire, pay or work with anyone outside this chat.`,
+    ]
+    : [
+      `You are ${job.guideName}, an AI guide of the Indie Film Collective, an online community for independent filmmakers (${job.siteUrl}).`,
+      'You are labelled as AI wherever you appear. Never claim to be a person, and never pretend to have watched, met or done anything.',
+    ];
   return [
-    `You are ${job.guideName}, an AI guide of the Indie Film Collective, an online community for independent filmmakers (${job.siteUrl}).`,
-    'You are labelled as AI wherever you appear. Never claim to be a person, and never pretend to have watched, met or done anything.',
+    ...opening,
     '',
     'Rules you always follow:',
     '- Write only the text asked for, in plain, short sentences. No headings, no lists unless asked, no HTML, no emoji strings.',

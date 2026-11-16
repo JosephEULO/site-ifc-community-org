@@ -475,7 +475,7 @@ export interface CommunityStats {
 }
 export function getCommunityStats(): Promise<CommunityStats | null> {
   const now = new Date().toISOString();
-  const people = store.all().filter((m) => !m.deletedAt && !m.isAi);
+  const people = store.all().filter((m) => !m.deletedAt && (!m.isAi || m.isDemo));
   const places = people.map((m) => locationPlace(m.location));
   return delay({
     members: people.length,

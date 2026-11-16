@@ -21,7 +21,7 @@ const TAB_LABELS: Record<ProfileTabId, string> = {
 /**
  * A member's profile in the Studio layout (Joey's mockup, 2026-11-15). Keeps everything the classic profile does:
  * Message, Edit profile for the member and for staff, the Admin tab (banner, slides and picture) for the member,
- * moderators and the Super Admin, the members-only card for visitors, AI guides on their own page, and deleted
+ * moderators and the Super Admin, the members-only card for visitors, AI guides on their own page (Demo Content people keep a member profile), and deleted
  * members shown as not found. The Studio profile has a fixed layout, so "Arrange sections" lives on the classic one.
  */
 export function StudioProfile() {
@@ -35,12 +35,12 @@ export function StudioProfile() {
   const member = page?.member;
   const full = Boolean(page?.full);
   const { data: feed } = useQuery({ queryKey: ['feed', account.id], queryFn: () => getFeed(viewer), enabled: full });
-  const { data: projects = [] } = useMemberProjects(full && member && !member.isAi ? member : undefined);
+  const { data: projects = [] } = useMemberProjects(full && member && (!member.isAi || member.isDemo) ? member : undefined);
 
   if (isLoading) return <Skeleton className="h-96" />;
   if (!member) return <EmptyState page title="Member not found" action={<ButtonLink to="/members" variant="secondary">Browse members</ButtonLink>} />;
   // An AI guide has its own page, for members only (custom guides, 2026-11-13).
-  if (member.isAi) return <Navigate to={`/guides/${member.handle}`} replace />;
+  if (member.isAi && !member.isDemo) return <Navigate to={`/guides/${member.handle}`} replace />;
   if (!full) return <VisitorCard member={member} />;
 
   const isOwner = viewer.member?.id === member.id;

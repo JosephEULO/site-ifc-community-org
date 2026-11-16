@@ -33,7 +33,7 @@ export function ProfilePage() {
   if (isLoading) return <Skeleton className="h-96" />;
   if (!member) return <EmptyState page title="Member not found" action={<ButtonLink to="/members" variant="secondary">Browse members</ButtonLink>} />;
   // An AI guide has its own page, for members only (custom guides, 2026-11-13).
-  if (member.isAi) return <Navigate to={`/guides/${member.handle}`} replace />;
+  if (member.isAi && !member.isDemo) return <Navigate to={`/guides/${member.handle}`} replace />;
   if (!page.full) return <ProfileCardView member={member} />;
 
   const category = profileCategory(member.roles);
