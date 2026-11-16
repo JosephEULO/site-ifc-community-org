@@ -104,6 +104,17 @@ function Stage({ session, isHost }: { session: LiveSession; isHost: boolean }) {
   const info = liveEmbedFromUrl(url);
   // A replay plays here in the platform's own player (YouTube's privacy-enhanced one), with a link out if it won't load
   // (Joey, 2026-11-16: "allow the video on those platforms to be embedded").
+  // Twitch replays aren't embedded (Joey, 2026-11-16: "don't include Twitch"): a Twitch link points at the channel,
+  // not the recording, so the page links out and keeps the chat and questions.
+  if (session.status === 'ended' && info?.provider === 'twitch') {
+    return (
+      <section aria-label="Replay"><Card className="flex flex-col items-start gap-3 p-6">
+        <h2 className="font-display text-2xl">The replay is on Twitch</h2>
+        <p className="text-sm text-muted">Twitch keeps past broadcasts on the host’s channel. The chat and questions from this session are kept here.</p>
+        <a href={info.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-tungsten px-5 py-3 text-sm font-semibold text-ink hover:brightness-110">Watch on Twitch<span className="sr-only"> (opens in a new tab)</span></a>
+      </Card></section>
+    );
+  }
   if (info && info.player !== 'join') {
     return session.status === 'ended'
       ? <section aria-label="Replay"><MediaEmbed info={info} className="my-0" linkVerb="Watch" /></section>
