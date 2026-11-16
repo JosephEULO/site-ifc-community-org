@@ -1,3 +1,5 @@
+import { currentLanguage, currentLocale, DEFAULT_LANGUAGE } from '@/core/i18n';
+
 /** Every country in the GeoNames city list, by ISO code, with its English name (generated from Intl.DisplayNames). */
 export const COUNTRIES: readonly (readonly [string, string])[] = [
   ['AD', "Andorra"],
@@ -250,5 +252,22 @@ export const COUNTRIES: readonly (readonly [string, string])[] = [
 
 const NAMES = new Map(COUNTRIES);
 export const isCountryCode = (code: string) => NAMES.has(code);
-/** The English name of a country, or the code itself if it isn't known. */
-export const countryName = (code: string) => NAMES.get(code) ?? code;
+/** The English name of a country, or the code itself if it isn't known. For saved text, like the profile line. */
+export const englishCountryName = (code: string) => NAMES.get(code) ?? code;
+
+const displayNames = new Map<string, Intl.DisplayNames | null>();
+function namesIn(locale: string): Intl.DisplayNames | null {
+  if (!displayNames.has(locale)) {
+    try { displayNames.set(locale, new Intl.DisplayNames([locale], { type: 'region', fallback: 'none' })); } catch { displayNames.set(locale, null); }
+  }
+  return displayNames.get(locale) ?? null;
+}
+
+/**
+ * A country's name in the language on screen (Intl.DisplayNames), for showing. English keeps the list's own names;
+ * where the browser has no name for the code, the English name.
+ */
+export function countryName(code: string): string {
+  if (currentLanguage() === DEFAULT_LANGUAGE || !NAMES.has(code)) return englishCountryName(code);
+  try { return namesIn(currentLocale())?.of(code) || englishCountryName(code); } catch { return englishCountryName(code); }
+}

@@ -69,8 +69,8 @@
     "live": "{{who}} est en direct",
     "liveIn": "{{who}} est en direct dans {{space}}",
     "fallback": "Du nouveau pour vous",
-    "reportOwnProjectHidden": "Les modérateurs ont masqué ton projet après un signalement. Seuls toi et les modérateurs pouvez le voir.",
-    "reportHiddenProject": "Les modérateurs ont masqué le projet que tu as signalé. Merci.",
-    "reportKeptProject": "Les modérateurs ont examiné le projet que tu as signalé et l’ont laissé en ligne."
+    "reportOwnProjectHidden": "Les modérateurs ont masqué votre projet après un signalement. Seuls vous et les modérateurs pouvez le voir.",
+    "reportHiddenProject": "Les modérateurs ont masqué le projet que vous avez signalé. Merci.",
+    "reportKeptProject": "Les modérateurs ont examiné le projet que vous avez signalé et l’ont laissé en ligne."
   }
 }

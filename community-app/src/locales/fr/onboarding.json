@@ -81,7 +81,8 @@
     "locationPlaceholder": "Paris",
     "locationHint": "Une ville ou une région. Vous pouvez la masquer dans les Paramètres.",
     "pronouns": "Pronoms (facultatif)",
-    "pronounsPlaceholder": "elle, il, iel…"
+    "pronounsPlaceholder": "elle, il, iel…",
+    "locationNotSaved": "Votre lieu n’a pas pu être enregistré."
   },
   "RolesStep": {
     "onProfile": "Sur votre profil :"

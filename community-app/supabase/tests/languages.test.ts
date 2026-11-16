@@ -72,6 +72,23 @@ describe('languages (file 60)', () => {
     expect(await db.rows('select 1 from public.content_translations')).toHaveLength(0);
   }));
 
+  it('a members-only profile keeps its translated bio from visitors, like the bio itself', () => withDb(async (db) => {
+    const maya = await person(db, 'Maya Okafor');
+    await db.asOwner();
+    await db.query("insert into public.account_settings (profile_id, profile_visible_to) values ($1, 'members') on conflict (profile_id) do update set profile_visible_to = 'members'", [maya.id]);
+    await db.asService();
+    await db.query("insert into public.content_translations (kind, item_id, field, lang, source_lang, body) values ('profile', $1, 'bio', 'en', 'es', 'Cinematographer in Madrid')", [maya.id]);
+    await db.as(null);
+    expect(await db.rows("select 1 from public.content_translations where kind = 'profile' and item_id = $1", [maya.id])).toHaveLength(0);
+    const luis = await person(db, 'Luis Ferreira');
+    await db.as(luis.id);
+    expect(await db.rows("select 1 from public.content_translations where kind = 'profile' and item_id = $1", [maya.id])).toHaveLength(1);
+    await db.asOwner();
+    await db.query("update public.account_settings set profile_visible_to = 'everyone' where profile_id = $1", [maya.id]);
+    await db.as(null);
+    expect(await db.rows("select 1 from public.content_translations where kind = 'profile' and item_id = $1", [maya.id])).toHaveLength(1);
+  }));
+
   it('members save their own language; only offered languages; the Super Admin chooses what is offered', () => withDb(async (db) => {
     const maya = await person(db, 'Maya Okafor');
     const boss = await person(db, 'Joey Admin', { role: 'super_admin' });
@@ -81,6 +98,8 @@ describe('languages (file 60)', () => {
     expect(await db.fails("select public.set_my_language('de')")).toMatch(/isn't offered/);
     expect(await db.fails("select public.set_language_settings(array['en','es'], true)")).toMatch(/Only the Super Admin/);
     await db.as(boss.id);
+    expect(await db.fails("select public.set_language_settings(array['es'], true, 400000)")).toMatch(/free amount/);
+    expect(await db.fails("select public.set_language_settings(array['es'], true, null, -1)")).toMatch(/Each member/);
     const cfg = (await db.one<{ v: { languages: string[]; translateOn: boolean } }>("select public.set_language_settings(array['es'], false) v")).v;
     expect(cfg.languages).toEqual(['en', 'es']);
     expect(cfg.translateOn).toBe(false);
@@ -100,10 +119,28 @@ describe('languages (file 60)', () => {
     expect((await db.one<{ ok: boolean }>('select public.translation_take_budget(600) ok')).ok).toBe(true);
     expect((await db.one<{ ok: boolean }>('select public.translation_take_budget(600) ok')).ok).toBe(false);
     expect((await db.one<{ ok: boolean }>('select public.translation_take_budget(400) ok')).ok).toBe(true);
+    await db.asOwner();
+    expect(await db.fails('update public.language_settings set daily_token_cap = 400000')).toMatch(/check constraint/);
     const maya = await person(db, 'Maya Okafor');
     await db.as(maya.id);
     expect(await db.fails('select public.translation_take_budget(1)')).toMatch(/permission denied/);
     expect(await db.fails('select public.translation_usage_today()')).toMatch(/Only the Super Admin/);
+  }));
+
+  it('one member can only use their own daily share of the allowance', () => withDb(async (db) => {
+    const maya = await person(db, 'Maya Okafor');
+    const luis = await person(db, 'Luis Ferreira');
+    await db.asOwner();
+    await db.query('update public.language_settings set daily_token_cap = 1000, member_daily_token_cap = 500');
+    await db.asService();
+    const take = async (n: number, who: string) => (await db.one<{ ok: boolean }>('select public.translation_take_budget($1, $2) ok', [n, who])).ok;
+    expect(await take(400, maya.id)).toBe(true);
+    expect(await take(200, maya.id)).toBe(false);
+    expect(await take(400, luis.id)).toBe(true);
+    // The site's allowance has 200 left: Luis's next 300 is refused and his share is given back.
+    expect(await take(300, luis.id)).toBe(false);
+    expect((await db.one<{ tokens: number }>('select tokens from public.translation_member_usage where profile_id = $1', [luis.id])).tokens).toBe(400);
+    expect((await db.one<{ tokens: number }>('select tokens from public.translation_usage')).tokens).toBe(800);
   }));
 
   it('emails and phone notifications go out in the member’s language', () => withDb(async (db) => {

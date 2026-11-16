@@ -92,9 +92,10 @@
     "emptyColumn": "Nada nesta coluna ainda.",
     "arrangeHint": "Arraste as seções pela alça, ou use Subir, Descer e os botões de coluna, e depois salve. Todo mundo que vê o perfil vê esta ordem.",
     "auditNote": "A mudança fica registrada no registro de auditoria com o seu nome.",
-    "reset": "Redefinir",
+    "reset": "Voltar ao padrão",
     "saveLayout": "Salvar layout",
-    "arrange": "Organizar seções"
+    "arrange": "Organizar seções",
+    "nothingYet": "Nada aqui ainda."
   },
   "PortfolioView": {
     "empty": "Nenhum item de portfólio compartilhado ainda.",
@@ -203,7 +204,10 @@
     "keptHidden": "Mantido, mas oculto: {{sections}}. Pertencem a funções que você removeu e voltam se você adicionar a função de novo.",
     "notSavedOwn": "Seu perfil não foi salvo:",
     "notSavedStaff": "O perfil não foi salvo:",
-    "save": "Salvar perfil"
+    "save": "Salvar perfil",
+    "orderTitle": "Ordem das seções",
+    "orderBodyOwn": "Escolha a ordem das seções do seu perfil: arraste-as ou mova-as para cima e para baixo. Todo mundo que vê o perfil vê essa ordem. Salve suas outras alterações primeiro: isto abre o perfil.",
+    "orderBodyStaff": "Escolha a ordem das seções deste perfil: arraste-as ou mova-as para cima e para baixo. Todo mundo que vê o perfil vê essa ordem. Salve suas outras alterações primeiro: isto abre o perfil."
   },
   "BasicsFields": {
     "name": "Nome",
@@ -215,7 +219,10 @@
     "locationPlaceholder": "Brooklyn, NY",
     "bio": "Bio",
     "bioPlaceholder": "O que você faz e o que quer fazer a seguir?",
-    "openToCollaborate": "Mostrar “Aberto a colaborações” no meu perfil"
+    "openToCollaborate": "Mostrar “Aberto a colaborações” no meu perfil",
+    "locationHint": "Escolhida na lista de cidades e salva na hora.",
+    "locationNotSet": "Ainda não definida",
+    "changeLocation": "Alterar localização"
   },
   "LinksFields": {
     "none": "Nenhum link ainda.",
@@ -267,5 +274,22 @@
     "addCount_one": "Adicionar {{count}} crédito",
     "addCount_other": "Adicionar {{count}} créditos",
     "addCredits": "Adicionar créditos"
+  },
+  "ProfileSectionDnd": {
+    "columns": {
+      "side": "coluna lateral",
+      "main": "coluna principal"
+    },
+    "place": "{{n}} de {{total}}",
+    "placeIn": "{{n}} de {{total}} na {{column}}",
+    "pickedUp": "Você pegou {{name}}. Use as setas para mover, Espaço para soltar e Esc para cancelar.",
+    "isNow": "{{name}} agora está na posição {{place}}.",
+    "dropped": "Você soltou {{name}}, {{place}}. Salve o layout para mantê-lo.",
+    "cancelled": "A movimentação de {{name}} foi cancelada.",
+    "instructions": "Para mover esta seção, pressione Espaço, depois as setas e Espaço de novo para soltar.",
+    "sectionsIn": "Seções na {{column}}",
+    "cardsIn": "Cartões na {{column}}",
+    "dropHere": "Solte uma seção aqui",
+    "drag": "Arrastar {{name}}, {{place}}"
   }
 }

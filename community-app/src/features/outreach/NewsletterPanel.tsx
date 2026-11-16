@@ -9,11 +9,9 @@ import {
 import { Button, Card, MockBadge, Notice, Skeleton } from '@/design-system';
 import { Errors, inputClass, labelClass } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
-import { fmtDateTime, fmtNumber, useT } from '@/core/i18n';
+import { fmtDateTime, fmtNumber, Trans, useT } from '@/core/i18n';
 
 const when = (iso: string | null) => (iso ? fmtDateTime(iso, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');
-const STATUS_LABEL: Record<NewsletterIssue['status'], string> = { draft: 'Draft', sending: 'Sending', sent: 'Sent', cancelled: 'Stopped' };
-const people = (n: number) => `${n} ${n === 1 ? 'person' : 'people'}`;
 
 /**
  * Admin, Newsletter & push (Super Admin; Services builder, Joey 2026-11-16). Write the newsletter, send a test copy to
@@ -60,20 +58,20 @@ export function NewsletterPanel() {
     <div className="flex flex-col gap-10">
       <section aria-labelledby={headingId} className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 id={headingId} className="font-display text-3xl">Newsletter</h2>
-            <p className="mt-1 max-w-2xl text-sm text-muted">Goes by email, through Brevo, to every member unless they turned it off in Settings, and to people who signed up on the site and confirmed their email. Never to AI accounts or demo people. Every email has a one-click unsubscribe link. The site’s own emails (sign-in, notifications) still go through Resend.</p>
+          <div className="min-w-0">
+            <h2 id={headingId} className="font-display text-3xl">{t('NewsletterPanel.title')}</h2>
+            <p className="mt-1 max-w-2xl text-sm text-muted">{t('NewsletterPanel.introAll')}</p>
           </div>
           {OUTREACH_IS_DEMO && <MockBadge>{t('NewsletterPanel.demo')}</MockBadge>}
         </div>
         {!s.keysSaved ? (
           <Notice>{t('NewsletterPanel.noKeys')}</Notice>
         ) : !s.moduleOn ? (
-          <Notice>The Brevo keys are saved. Switch the Newsletter on in Admin, Modules to send, and to show members the switch in Settings that turns it off.</Notice>
+          <Notice>{t('NewsletterPanel.moduleOffNow')}</Notice>
         ) : null}
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-          {([['Members getting it', s.memberSubscribers], ['Others signed up', s.visitorSubscribers], ['Sent today', `${s.sentToday} of ${s.dailyCap}`], ['Waiting to send', s.waiting], ['Daily limit', s.dailyCap]] as const).map(([label, value]) => (
-            <li key={label}><Card className="p-4"><p className="text-xs uppercase tracking-wider text-muted">{label}</p><p className="mt-1 font-display text-2xl tabular-nums">{value}</p></Card></li>
+          {([['members', fmtNumber(s.memberSubscribers)], ['visitors', fmtNumber(s.visitorSubscribers)], ['sentToday', t('NewsletterPanel.ofCap', { sent: fmtNumber(s.sentToday), cap: fmtNumber(s.dailyCap) })], ['waiting', fmtNumber(s.waiting)], ['dailyCap', fmtNumber(s.dailyCap)]] as const).map(([key, value]) => (
+            <li key={key}><Card className="p-4"><p className="text-xs uppercase tracking-wider text-muted break-words">{t(`NewsletterPanel.stats.${key}`)}</p><p className="mt-1 font-display text-2xl tabular-nums">{value}</p></Card></li>
           ))}
         </ul>
         <div className="flex flex-wrap items-end gap-3">
@@ -137,7 +135,7 @@ export function NewsletterPanel() {
                         ].join('')}
                   </p>
                   {(cards?.[i.id]?.length ?? 0) > 0 && (
-                    <p className="text-sm"><span className="text-muted">Cards: </span>{cards![i.id]!.map((c) => c.title).join(' · ')}</p>
+                    <p className="text-sm break-words"><span className="text-muted">{t('NewsletterPanel.cards')} </span>{cards![i.id]!.map((c) => c.title).join(' · ')}</p>
                   )}
                   {i.status === 'draft' && picking === i.id && (
                     <CardPicker issueId={i.id} chosen={cards?.[i.id] ?? []} onDone={() => setPicking(null)} />
@@ -145,17 +143,17 @@ export function NewsletterPanel() {
                   {i.status === 'draft' && picking !== i.id && (
                     confirming === i.id ? (
                       <div className="flex flex-wrap items-center gap-3 border border-tungsten/40 p-3 text-sm">
-                        <span>Send “{i.subject}” to {people(s.subscribers)}? It takes about {daysToSend(s.subscribers, s.dailyCap)} {daysToSend(s.subscribers, s.dailyCap) === 1 ? 'day' : 'days'}, and can’t be changed once it starts.</span>
-                        <Button onClick={() => act.run({ kind: 'send', id: i.id })} disabled={act.pending}>Yes, send it</Button>
-                        <Button variant="ghost" onClick={() => setConfirming(null)}>Cancel</Button>
+                        <span className="min-w-0 break-words">{`${t('NewsletterPanel.confirmPeople', { subject: i.subject, count: s.subscribers })} ${t('NewsletterPanel.confirmDays', { count: daysToSend(s.subscribers, s.dailyCap) })}`}</span>
+                        <Button onClick={() => act.run({ kind: 'send', id: i.id })} disabled={act.pending}>{t('NewsletterPanel.yesSend')}</Button>
+                        <Button variant="ghost" onClick={() => setConfirming(null)}>{t('common:cancel')}</Button>
                       </div>
                     ) : (
                       <div className="flex flex-wrap gap-2">
-                        <Button variant="secondary" onClick={() => open(i)} disabled={editing !== null}>Edit</Button>
-                        <Button variant="secondary" onClick={() => setPicking(i.id)}>Posts and events</Button>
-                        <Button variant="secondary" onClick={() => { act.run({ kind: 'test', id: i.id }); setNote('A test copy is on its way to your email.'); }} disabled={!ready || act.pending}>Send me a test</Button>
-                        <Button onClick={() => setConfirming(i.id)} disabled={!ready || !s.subscribers || !i.testSent}>Send to {people(s.subscribers)}</Button>
-                        <Button variant="ghost" onClick={() => act.run({ kind: 'delete', id: i.id })} disabled={act.pending}>Delete</Button>
+                        <Button variant="secondary" onClick={() => open(i)} disabled={editing !== null}>{t('common:edit')}</Button>
+                        <Button variant="secondary" onClick={() => setPicking(i.id)}>{t('NewsletterPanel.postsAndEvents')}</Button>
+                        <Button variant="secondary" onClick={() => { act.run({ kind: 'test', id: i.id }); setNote(t('NewsletterPanel.testOnWay')); }} disabled={!ready || act.pending}>{t('NewsletterPanel.sendTest')}</Button>
+                        <Button onClick={() => setConfirming(i.id)} disabled={!ready || !s.subscribers || !i.testSent}>{t('NewsletterPanel.sendToPeople', { count: s.subscribers })}</Button>
+                        <Button variant="ghost" onClick={() => act.run({ kind: 'delete', id: i.id })} disabled={act.pending}>{t('common:delete')}</Button>
                       </div>
                     )
                   )}
@@ -195,6 +193,7 @@ export function NewsletterPanel() {
  * the email and the sign-up and confirm times are kept.
  */
 function VisitorsSection({ status }: { status: NewsletterStatus }) {
+  const { t } = useT('outreach');
   const { viewer } = useViewer();
   const version = useSession((st) => st.storeVersion);
   const [search, setSearch] = useState('');
@@ -204,34 +203,32 @@ function VisitorsSection({ status }: { status: NewsletterStatus }) {
   const searchId = useId();
   return (
     <section aria-labelledby={`${searchId}-h`} className="flex flex-col gap-3">
-      <h3 id={`${searchId}-h`} className="font-display text-2xl">People who signed up on the site</h3>
+      <h3 id={`${searchId}-h`} className="font-display text-2xl">{t('VisitorsSection.title')}</h3>
       <p className="max-w-2xl text-sm text-muted">
-        {status.signupOn
-          ? 'Visitors sign up with an email in the site footer or on the newsletter page, then confirm by email. Only confirmed addresses get the newsletter. '
-          : 'Sign-up for visitors is closed: it opens while the Newsletter, Newsletter sign-up for visitors and Cloudflare Turnstile are all on in Admin, Modules, and the Brevo keys are saved in Admin, API keys. People already on the list still get it. '}
-        {status.visitorsWaiting > 0 && `${people(status.visitorsWaiting)} haven’t confirmed yet; unconfirmed sign-ups go after 7 days.`}
+        {status.signupOn ? t('VisitorsSection.open') : t('VisitorsSection.closed')}
+        {status.visitorsWaiting > 0 && ` ${t('VisitorsSection.waiting', { count: status.visitorsWaiting })}`}
       </p>
       <ConfirmCap status={status} />
-      <label className={`${labelClass} max-w-sm`} htmlFor={searchId}>Find an address
+      <label className={`${labelClass} max-w-sm`} htmlFor={searchId}>{t('VisitorsSection.find')}
         <input id={searchId} className={inputClass} type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
       </label>
       <Errors errors={remove.errors} />
-      {!visitors ? <Skeleton className="h-16" /> : !visitors.length ? <p className="text-sm text-muted">{search ? 'No address matches.' : 'No one yet.'}</p> : (
+      {!visitors ? <Skeleton className="h-16" /> : !visitors.length ? <p className="text-sm text-muted">{search ? t('VisitorsSection.noMatch') : t('VisitorsSection.noneYet')}</p> : (
         <ul className="flex flex-col divide-y divide-line border-y border-line">
           {visitors.map((v) => (
             <li key={v.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <div className="min-w-0">
                 <p className="break-all">{v.email}</p>
-                <p className="text-xs text-muted">{v.confirmedAt ? `Confirmed ${when(v.confirmedAt)}` : `Waiting to confirm since ${when(v.consentedAt)}`}</p>
+                <p className="text-xs text-muted">{v.confirmedAt ? t('VisitorsSection.confirmed', { when: when(v.confirmedAt) }) : t('VisitorsSection.waitingSince', { when: when(v.consentedAt) })}</p>
               </div>
               {removing === v.id ? (
                 <div className="flex flex-wrap items-center gap-2 text-sm">
-                  <span>Remove this address?</span>
-                  <Button variant="secondary" onClick={() => remove.run(v.id)} disabled={remove.pending}>Yes, remove</Button>
-                  <Button variant="ghost" onClick={() => setRemoving(null)}>Cancel</Button>
+                  <span>{t('VisitorsSection.removeAsk')}</span>
+                  <Button variant="secondary" onClick={() => remove.run(v.id)} disabled={remove.pending}>{t('VisitorsSection.yesRemove')}</Button>
+                  <Button variant="ghost" onClick={() => setRemoving(null)}>{t('common:cancel')}</Button>
                 </div>
               ) : (
-                <Button variant="ghost" onClick={() => setRemoving(v.id)} aria-label={`Remove ${v.email}`}>Remove</Button>
+                <Button variant="ghost" onClick={() => setRemoving(v.id)} aria-label={t('VisitorsSection.removeLabel', { email: v.email })}>{t('common:remove')}</Button>
               )}
             </li>
           ))}
@@ -243,21 +240,22 @@ function VisitorsSection({ status }: { status: NewsletterStatus }) {
 
 /** Confirm emails for visitors' sign-ups have their own daily limit (file 56), apart from the newsletter's. */
 function ConfirmCap({ status }: { status: NewsletterStatus }) {
+  const { t } = useT('outreach');
   const { viewer } = useViewer();
   const [cap, setCap] = useState<string | null>(null);
   const save = useAdminMutation((n: number) => saveServiceSettings(viewer, { newsletterConfirmCap: n }), () => setCap(null));
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-sm">Confirm emails today: <span className="tabular-nums">{status.confirmsToday} of {status.confirmCap}</span>. When the limit is reached, sign-ups say to try again tomorrow. With the newsletter, never more than Brevo’s 300 a day.</p>
+      <p className="text-sm"><Trans t={t} i18nKey="ConfirmCap.today" values={{ sent: fmtNumber(status.confirmsToday), cap: fmtNumber(status.confirmCap) }} components={{ n: <span className="tabular-nums" /> }} /></p>
       {cap === null ? (
-        <div><Button variant="secondary" onClick={() => setCap(String(status.confirmCap))}>Change the confirm emails’ limit</Button></div>
+        <div><Button variant="secondary" onClick={() => setCap(String(status.confirmCap))}>{t('ConfirmCap.change')}</Button></div>
       ) : (
         <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); save.run(Number(cap)); }}>
-          <label className={labelClass}>Confirm emails a day (1 to 300)
+          <label className={labelClass}>{t('ConfirmCap.label')}
             <input className={`${inputClass} w-32`} inputMode="numeric" value={cap} onChange={(e) => setCap(e.target.value.replace(/[^0-9]/g, ''))} />
           </label>
-          <Button type="submit" disabled={save.pending}>Save</Button>
-          <Button type="button" variant="ghost" onClick={() => { setCap(null); save.clearErrors(); }}>Cancel</Button>
+          <Button type="submit" disabled={save.pending}>{t('common:save')}</Button>
+          <Button type="button" variant="ghost" onClick={() => { setCap(null); save.clearErrors(); }}>{t('common:cancel')}</Button>
         </form>
       )}
       <Errors errors={save.errors} />
@@ -271,6 +269,7 @@ function ConfirmCap({ status }: { status: NewsletterStatus }) {
  * button; changing them needs a new test copy.
  */
 function CardPicker({ issueId, chosen, onDone }: { issueId: string; chosen: NewsletterCard[]; onDone: () => void }) {
+  const { t } = useT('outreach');
   const { viewer } = useViewer();
   const { data: choices } = useQuery({ queryKey: ['newsletter-card-choices'], queryFn: () => newsletterCardChoices(viewer) });
   const [picked, setPicked] = useState<{ kind: 'post' | 'event'; id: string }[]>(chosen.map((c) => ({ kind: c.kind, id: c.id })));
@@ -293,18 +292,18 @@ function CardPicker({ issueId, chosen, onDone }: { issueId: string; chosen: News
     </fieldset>
   );
   return (
-    <div className="flex flex-col gap-4 border border-line p-4" role="group" aria-label="Posts and events for this newsletter">
-      <p className="text-sm text-muted">Pick up to {MAX_NEWSLETTER_CARDS}. Each shows as a card with a picture or colour, the date and a button to the site. Only public posts and upcoming public events are listed, because people who aren’t members get the newsletter too. {picked.length} picked.</p>
+    <div className="flex flex-col gap-4 border border-line p-4" role="group" aria-label={t('CardPicker.group')}>
+      <p className="text-sm text-muted">{t('CardPicker.intro', { max: MAX_NEWSLETTER_CARDS, count: picked.length })}</p>
       {!choices ? <Skeleton className="h-24" /> : (
         <div className="grid gap-6 md:grid-cols-2">
-          {list('Posts from the last 45 days', choices.posts, 'No public posts lately.')}
-          {list('Upcoming events', choices.events, 'No upcoming public events.')}
+          {list(t('CardPicker.posts'), choices.posts, t('CardPicker.noPosts'))}
+          {list(t('CardPicker.events'), choices.events, t('CardPicker.noEvents'))}
         </div>
       )}
       <Errors errors={save.errors} />
       <div className="flex flex-wrap gap-3">
-        <Button onClick={() => save.run(undefined)} disabled={save.pending || !choices}>Save the cards</Button>
-        <Button variant="ghost" onClick={onDone}>Cancel</Button>
+        <Button onClick={() => save.run(undefined)} disabled={save.pending || !choices}>{t('CardPicker.save')}</Button>
+        <Button variant="ghost" onClick={onDone}>{t('common:cancel')}</Button>
       </div>
     </div>
   );

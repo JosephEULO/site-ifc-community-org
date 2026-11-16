@@ -1,4 +1,5 @@
 /** Member location in the preview (file 62's twin), kept in this browser. */
+import { t } from '@/core/i18n';
 import { adminStore } from '../api/adminStore';
 import { buildViewer } from '../api/mockApi';
 import { store } from '../api/store';
@@ -34,9 +35,9 @@ export function getMemberPlace(claimed: Viewer, memberId: string): Promise<Saved
 export function saveMemberPlace(claimed: Viewer, memberId: string, place: MemberPlace, fromList = true): Promise<WriteResult<string>> {
   const v = trusted(claimed);
   const target = store.byId(memberId);
-  if (!v.member) return delay({ ok: false, errors: ['Sign in first.'] });
-  if (!target || target.deletedAt) return delay({ ok: false, errors: ['Profile not found.'] });
-  if (v.member.id !== memberId && !canEditMemberProfile(v, target)) return delay({ ok: false, errors: ['You can only change your own location.'] });
+  if (!v.member) return delay({ ok: false, errors: [t('location:Errors.signIn')] });
+  if (!target || target.deletedAt) return delay({ ok: false, errors: [t('location:Errors.notFound')] });
+  if (v.member.id !== memberId && !canEditMemberProfile(v, target)) return delay({ ok: false, errors: [t('location:Errors.ownOnly')] });
   const p = cleanPlace(place);
   const problems = placeProblems(p);
   if (problems.length) return delay({ ok: false, errors: problems });

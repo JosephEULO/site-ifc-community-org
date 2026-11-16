@@ -3,16 +3,15 @@
     "draftSaved": "Draft saved.",
     "capSaved": "Daily limit saved.",
     "title": "Newsletter",
-    "intro": "Goes by email, through Brevo, only to members who turned it on in Settings. Every email has a one-click unsubscribe link. The site’s own emails (sign-in, notifications) still go through Resend.",
     "demo": "Preview: nothing is sent",
     "noKeys": "Save the Brevo API key, sender email and sender name in Admin, API keys, then switch the Newsletter on in Admin, Modules.",
-    "moduleOff": "The Brevo keys are saved. Switch the Newsletter on in Admin, Modules to send, and to show members the newsletter switch in Settings.",
     "ofCap": "{{sent}} of {{cap}}",
     "stats": {
-      "subscribers": "Members signed up",
       "sentToday": "Sent today",
       "waiting": "Waiting to send",
-      "dailyCap": "Daily limit"
+      "dailyCap": "Daily limit",
+      "members": "Members getting it",
+      "visitors": "Others signed up"
     },
     "changeCap": "Change the daily limit",
     "capLabel": "Emails a day (1 to 300)",
@@ -41,15 +40,11 @@
     "daysLeft_one": ". About {{count}} more day at {{cap}} a day",
     "daysLeft_other": ". About {{count}} more days at {{cap}} a day",
     "finished": ". Finished {{when}}",
-    "confirm_one": "Send “{{subject}}” to {{count}} member?",
-    "confirm_other": "Send “{{subject}}” to {{count}} members?",
     "confirmDays_one": "It takes about {{count}} day, and can’t be changed once it starts.",
     "confirmDays_other": "It takes about {{count}} days, and can’t be changed once it starts.",
     "yesSend": "Yes, send it",
     "testOnWay": "A test copy is on its way to your email.",
     "sendTest": "Send me a test",
-    "sendTo_one": "Send to {{count}} member",
-    "sendTo_other": "Send to {{count}} members",
     "stop": "Stop sending the rest",
     "pushTitle": "Phone and browser notifications",
     "pushIntro": "Sent through OneSignal to members who turned them on in Settings and allowed them in their browser. Each one says who did what (“Maya replied to your post”), never the words of a post or message, and follows the member’s own notification choices and blocks.",
@@ -60,7 +55,15 @@
       "sentToday": "Sent in the last day",
       "failedToday": "Not delivered in the last day",
       "waiting": "Waiting"
-    }
+    },
+    "introAll": "Goes by email, through Brevo, to every member unless they turned it off in Settings, and to people who signed up on the site and confirmed their email. Never to AI accounts or demo people. Every email has a one-click unsubscribe link. The site’s own emails (sign-in, notifications) still go through Resend.",
+    "moduleOffNow": "The Brevo keys are saved. Switch the Newsletter on in Admin, Modules to send, and to show members the switch in Settings that turns it off.",
+    "cards": "Cards:",
+    "confirmPeople_one": "Send “{{subject}}” to {{count}} person?",
+    "confirmPeople_other": "Send “{{subject}}” to {{count}} people?",
+    "postsAndEvents": "Posts and events",
+    "sendToPeople_one": "Send to {{count}} person",
+    "sendToPeople_other": "Send to {{count}} people"
   },
   "Unsubscribe": {
     "doneTitle": "You’re unsubscribed",
@@ -97,5 +100,103 @@
     "change": "Change",
     "add": "Add the status page",
     "label": "Uptime status page"
+  },
+  "VisitorsSection": {
+    "title": "People who signed up on the site",
+    "open": "Visitors sign up with an email in the site footer or on the newsletter page, then confirm by email. Only confirmed addresses get the newsletter.",
+    "closed": "Sign-up for visitors is closed: it opens while the Newsletter, Newsletter sign-up for visitors and Cloudflare Turnstile are all on in Admin, Modules, and the Brevo keys are saved in Admin, API keys. People already on the list still get it.",
+    "waiting_one": "{{count}} person haven’t confirmed yet; unconfirmed sign-ups go after 7 days.",
+    "waiting_other": "{{count}} people haven’t confirmed yet; unconfirmed sign-ups go after 7 days.",
+    "find": "Find an address",
+    "noMatch": "No address matches.",
+    "noneYet": "No one yet.",
+    "confirmed": "Confirmed {{when}}",
+    "waitingSince": "Waiting to confirm since {{when}}",
+    "removeAsk": "Remove this address?",
+    "yesRemove": "Yes, remove",
+    "removeLabel": "Remove {{email}}"
+  },
+  "ConfirmCap": {
+    "today": "Confirm emails today: <n>{{sent}} of {{cap}}</n>. When the limit is reached, sign-ups say to try again tomorrow. With the newsletter, never more than Brevo’s 300 a day.",
+    "change": "Change the confirm emails’ limit",
+    "label": "Confirm emails a day (1 to 300)"
+  },
+  "CardPicker": {
+    "group": "Posts and events for this newsletter",
+    "intro_one": "Pick up to {{max}}. Each shows as a card with a picture or colour, the date and a button to the site. Only public posts and upcoming public events are listed, because people who aren’t members get the newsletter too. {{count}} picked.",
+    "intro_other": "Pick up to {{max}}. Each shows as a card with a picture or colour, the date and a button to the site. Only public posts and upcoming public events are listed, because people who aren’t members get the newsletter too. {{count}} picked.",
+    "posts": "Posts from the last 45 days",
+    "noPosts": "No public posts lately.",
+    "events": "Upcoming events",
+    "noEvents": "No upcoming public events.",
+    "save": "Save the cards"
+  },
+  "NewsletterSignupBox": {
+    "title": "Get the newsletter",
+    "email": "Email",
+    "signingUp": "Signing up…",
+    "signUp": "Sign up",
+    "errorsTitle": "That didn't go through:",
+    "note": "We’ll email you a link to confirm. Every newsletter has a one-click unsubscribe link. We keep only your email and when you signed up.",
+    "demo": "Preview: no email is sent"
+  },
+  "NewsletterPage": {
+    "closedTitle": "The newsletter isn’t open for sign-ups",
+    "closedBody": "Check back soon.",
+    "eyebrow": "Indie Film Collective",
+    "title": "The newsletter",
+    "intro": "News from the Collective now and then: what members are making, workshops, screenings and events. You don’t need an account.",
+    "member": "As a member you can turn it on or off in <a>Settings</a>."
+  },
+  "NewsletterConfirm": {
+    "doneTitle": "You’re signed up",
+    "visit": "Visit the Collective",
+    "doneBody": "The Indie Film Collective newsletter will come to this address now and then. Every one has a one-click unsubscribe link.",
+    "brokenTitle": "That link didn’t work",
+    "again": "Sign up again",
+    "brokenBody": "It may have run out (links work for 3 days) or already been used. Sign up again and use the newest email.",
+    "askTitle": "Confirm your sign-up",
+    "confirming": "Confirming…",
+    "button": "Confirm my sign-up",
+    "askBody": "You’ll get the Indie Film Collective newsletter now and then. You can unsubscribe in one click from any of them."
+  },
+  "NewsletterOnboardingCard": {
+    "title": "The community newsletter",
+    "body": "You’ll get it by email now and then: what members are making, workshops and events. Turn it off here if you’d rather not, or any time in Settings.",
+    "switch": "Community newsletter",
+    "errorsTitle": "That didn't change:"
+  },
+  "SiteFooter": {
+    "label": "Newsletter"
+  },
+  "Errors": {
+    "onlyAdmin": "Only the Super Admin writes and sends the newsletter.",
+    "gone": "That newsletter isn’t there any more.",
+    "sentNoChange": "That newsletter has been sent, so it can’t be changed.",
+    "onlyDrafts": "Only drafts can be deleted.",
+    "moduleFirst": "Switch the Newsletter on in Admin, Modules first.",
+    "onlyDraftTest": "Only a draft can be tested.",
+    "alreadySent": "That newsletter has already been sent.",
+    "testFirst": "Send yourself a test copy first, and send this once it has arrived.",
+    "noOne": "No one gets the newsletter right now, so there is no one to send it to.",
+    "onlySending": "Only a newsletter that is still sending can be stopped.",
+    "signInNewsletter": "Sign in to change your newsletter setting.",
+    "signupClosed": "Newsletter sign-up isn’t open right now.",
+    "invalidEmail": "Enter a valid email address.",
+    "signupDone": "Check your inbox for a link to confirm. If it doesn’t come in a few minutes, look in your spam folder.",
+    "maxCards": "Pick up to {{max}} posts and events.",
+    "onlyPublic": "Only public posts and upcoming public events can go in the newsletter.",
+    "onlyAdminSettings": "Only the Super Admin changes these settings.",
+    "statusUrl": "Paste the status page’s full address, starting with https://.",
+    "dailyCap": "The daily limit is a number from 1 to 300 (Brevo’s free plan sends 300 a day).",
+    "confirmCap": "The confirm emails’ daily limit is a number from 1 to 300.",
+    "signInPush": "Sign in to change your notification settings.",
+    "pushOff": "Phone and browser notifications aren’t switched on yet.",
+    "tryAgain": "That didn’t work. Try again.",
+    "sdkLoad": "The notification service couldn’t load. A blocker in the browser may stop it."
+  },
+  "Demo": {
+    "postFrom": "A post from {{name}}",
+    "aiName": "{{name}} (AI)"
   }
 }

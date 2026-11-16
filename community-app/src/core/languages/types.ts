@@ -20,6 +20,8 @@ export interface MyLanguage {
 export interface TranslationUsage {
   tokens: number;
   cap: number;
+  /** Tokens a day one member's reading may use (file 60). */
+  memberCap?: number;
   translations: number;
   refused: number;
   failures: number;

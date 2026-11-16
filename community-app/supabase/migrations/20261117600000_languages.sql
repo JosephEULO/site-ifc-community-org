@@ -17,6 +17,15 @@
 alter table public.account_settings add column if not exists language text check (language is null or language ~ '^[a-z]{2,3}$');
 alter table public.account_settings add column if not exists auto_translate boolean not null default true;
 
+-- A visitor's newsletter language (file 56's sign-up list): the language the site showed when they signed up, so the
+-- confirm email and the newsletters come in it. Null: English.
+do $$
+begin
+  if to_regclass('public.newsletter_subscribers') is not null then
+    alter table public.newsletter_subscribers add column if not exists lang text check (lang ~ '^[a-z]{2,3}$');
+  end if;
+end $$;
+
 -- 2. The site's settings ------------------------------------------------------------------------------------------
 
 create table if not exists public.language_settings (
@@ -27,11 +36,20 @@ create table if not exists public.language_settings (
   -- Automatic translation of what members write (the module's own switch).
   auto_translate boolean not null default true,
   -- Tokens a day the translate function may use: Workers AI's free 10,000 neurons a day are about 322,000 tokens of
-  -- this model (in and out), so 300,000 keeps a margin.
-  daily_token_cap integer not null default 300000 check (daily_token_cap between 0 and 5000000),
+  -- this model (in and out), so 300,000 keeps a margin. It can't be set above the free amount (no card on file).
+  daily_token_cap integer not null default 300000,
+  -- Tokens a day one member's reading may use, so nobody uses up the whole allowance (20,000 is about 100 posts).
+  member_daily_token_cap integer not null default 20000,
   updated_at timestamptz not null default now(),
   updated_by uuid references public.profiles (id) on delete set null
 );
+-- Safe to run again: the limits are (re)stated here, as the table may already exist.
+alter table public.language_settings add column if not exists member_daily_token_cap integer not null default 20000;
+alter table public.language_settings drop constraint if exists language_settings_daily_token_cap_check;
+alter table public.language_settings add constraint language_settings_daily_token_cap_check check (daily_token_cap between 0 and 320000);
+alter table public.language_settings drop constraint if exists language_settings_member_daily_token_cap_check;
+alter table public.language_settings add constraint language_settings_member_daily_token_cap_check
+  check (member_daily_token_cap between 0 and 320000);
 insert into public.language_settings (id) values (true) on conflict (id) do nothing;
 alter table public.language_settings enable row level security;
 drop policy if exists "anyone reads the language settings" on public.language_settings;
@@ -54,6 +72,17 @@ alter table public.translation_usage enable row level security;
 revoke all on public.translation_usage from anon, authenticated;
 grant all on public.translation_usage to service_role;
 
+-- Each member's use today (the reader whose page asked for the translation).
+create table if not exists public.translation_member_usage (
+  day date not null,
+  profile_id uuid not null references public.profiles (id) on delete cascade,
+  tokens integer not null default 0,
+  primary key (day, profile_id)
+);
+alter table public.translation_member_usage enable row level security;
+revoke all on public.translation_member_usage from anon, authenticated;
+grant all on public.translation_member_usage to service_role;
+
 -- What the site offers. translateOn: the module and its translation switch are both on.
 create or replace function public.language_config() returns jsonb
 language sql stable security definer set search_path = '' as $$
@@ -70,19 +99,31 @@ language sql stable security definer set search_path = '' as $$
   select jsonb_build_object('on', (c ->> 'translateOn')::boolean, 'languages', c -> 'languages') from (select public.language_config() c) x
 $$;
 
-create or replace function public.set_language_settings(enabled text[], translate boolean, token_cap integer default null) returns jsonb
+drop function if exists public.set_language_settings(text[], boolean, integer);
+create or replace function public.set_language_settings(enabled text[], translate boolean, token_cap integer default null,
+  member_token_cap integer default null) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare before_row public.language_settings; langs text[];
 begin
   if not private.is_super_admin() then raise exception 'Only the Super Admin can change the site''s languages.'; end if;
+  if token_cap is not null and (token_cap < 0 or token_cap > 320000) then
+    raise exception 'The daily limit can be 0 to 320,000 tokens, Workers AI''s free amount.';
+  end if;
+  if member_token_cap is not null and (member_token_cap < 0 or member_token_cap > 320000) then
+    raise exception 'Each member''s daily limit can be 0 to 320,000 tokens.';
+  end if;
   select array_agg(distinct l order by l) into langs from unnest(coalesce(enabled, '{}') || array['en']) l where l ~ '^[a-z]{2,3}$';
   if cardinality(langs) > 20 then raise exception 'That''s more languages than the site can offer.'; end if;
   select * into before_row from public.language_settings where id;
   update public.language_settings set enabled_languages = langs, auto_translate = coalesce(translate, auto_translate),
-    daily_token_cap = coalesce(token_cap, daily_token_cap), updated_at = now(), updated_by = auth.uid() where id;
+    daily_token_cap = coalesce(token_cap, daily_token_cap), member_daily_token_cap = coalesce(member_token_cap, member_daily_token_cap),
+    updated_at = now(), updated_by = auth.uid() where id;
   perform private.write_audit_about('module', 'Changed the site''s languages', null, null,
-    jsonb_build_object('languages', before_row.enabled_languages, 'autoTranslate', before_row.auto_translate, 'dailyTokenCap', before_row.daily_token_cap),
-    jsonb_build_object('languages', langs, 'autoTranslate', coalesce(translate, before_row.auto_translate), 'dailyTokenCap', coalesce(token_cap, before_row.daily_token_cap)));
+    jsonb_build_object('languages', before_row.enabled_languages, 'autoTranslate', before_row.auto_translate,
+      'dailyTokenCap', before_row.daily_token_cap, 'memberDailyTokenCap', before_row.member_daily_token_cap),
+    jsonb_build_object('languages', langs, 'autoTranslate', coalesce(translate, before_row.auto_translate),
+      'dailyTokenCap', coalesce(token_cap, before_row.daily_token_cap),
+      'memberDailyTokenCap', coalesce(member_token_cap, before_row.member_daily_token_cap)));
   return public.language_config();
 end $$;
 
@@ -107,20 +148,39 @@ begin
   return public.my_language();
 end $$;
 
--- The translate function's side (service role only): take tokens from today's allowance, or say no.
-create or replace function public.translation_take_budget(tokens integer) returns boolean
+-- The translate function's side (service role only): take tokens from today's allowance and from the reading
+-- member's own daily share, or say no. Both checks happen in one transaction, so a refusal takes nothing.
+drop function if exists public.translation_take_budget(integer);
+create or replace function public.translation_take_budget(tokens integer, member uuid default null) returns boolean
 language plpgsql security definer set search_path = '' as $$
-declare cap integer; used integer;
+declare cap integer; member_cap integer; used integer; today date := (now() at time zone 'utc')::date;
 begin
   if tokens is null or tokens < 1 then return false; end if;
-  select daily_token_cap into cap from public.language_settings where id;
-  insert into public.translation_usage (day) values ((now() at time zone 'utc')::date) on conflict (day) do nothing;
+  select daily_token_cap, member_daily_token_cap into cap, member_cap from public.language_settings where id;
+  insert into public.translation_usage (day) values (today) on conflict (day) do nothing;
+  if member is not null then
+    insert into public.translation_member_usage (day, profile_id) values (today, member) on conflict (day, profile_id) do nothing;
+    update public.translation_member_usage set tokens = translation_member_usage.tokens + take_budget.tokens
+      from (select tokens) take_budget
+     where day = today and profile_id = member and translation_member_usage.tokens + take_budget.tokens <= coalesce(member_cap, 0)
+    returning translation_member_usage.tokens into used;
+    if used is null then
+      update public.translation_usage set refused = refused + 1 where day = today;
+      return false;
+    end if;
+    used := null;
+  end if;
   update public.translation_usage set tokens = translation_usage.tokens + take_budget.tokens, translations = translations + 1
     from (select tokens) take_budget
-   where day = (now() at time zone 'utc')::date and translation_usage.tokens + take_budget.tokens <= coalesce(cap, 0)
+   where day = today and translation_usage.tokens + take_budget.tokens <= coalesce(cap, 0)
   returning translation_usage.tokens into used;
   if used is null then
-    update public.translation_usage set refused = refused + 1 where day = (now() at time zone 'utc')::date;
+    -- Give the member's share back: the site's allowance said no.
+    if member is not null then
+      update public.translation_member_usage set tokens = greatest(0, translation_member_usage.tokens - take_budget.tokens)
+        from (select tokens) take_budget where day = today and profile_id = member;
+    end if;
+    update public.translation_usage set refused = refused + 1 where day = today;
     return false;
   end if;
   return true;
@@ -139,7 +199,7 @@ begin
   if not private.is_super_admin() then raise exception 'Only the Super Admin can see this.'; end if;
   return (select jsonb_build_object(
     'tokens', coalesce(u.tokens, 0), 'translations', coalesce(u.translations, 0), 'refused', coalesce(u.refused, 0),
-    'failures', coalesce(u.failures, 0), 'cap', s.daily_token_cap,
+    'failures', coalesce(u.failures, 0), 'cap', s.daily_token_cap, 'memberCap', s.member_daily_token_cap,
     'saved', (select count(*) from public.content_translations))
     from public.language_settings s left join public.translation_usage u on u.day = (now() at time zone 'utc')::date where s.id);
 end $$;
@@ -251,7 +311,9 @@ create policy "read like the original" on public.content_translations for select
   case kind
     when 'post' then exists (select 1 from public.posts x where x.id = item_id)
     when 'comment' then exists (select 1 from public.comments x where x.id = item_id)
+    -- A members-only profile's bio is hidden from visitors, so its translation is too.
     when 'profile' then exists (select 1 from public.profiles x where x.id = item_id)
+      and (auth.uid() is not null or private.profile_is_public(item_id))
     when 'event' then exists (select 1 from public.events x where x.id = item_id)
     when 'project' then exists (select 1 from public.projects x where x.id = item_id)
     else false
@@ -414,10 +476,10 @@ end $$;
 
 revoke execute on function private.detect_lang(text), private.set_content_lang(), private.clear_translations(),
   private.email_in_member_language(), private.push_text_in(text, uuid, text), private.push_in_member_language() from public, anon, authenticated;
-revoke execute on function public.language_config(), public.translation_config(), public.set_language_settings(text[], boolean, integer),
-  public.my_language(), public.set_my_language(text, boolean), public.translation_take_budget(integer), public.translation_failed(),
+revoke execute on function public.language_config(), public.translation_config(), public.set_language_settings(text[], boolean, integer, integer),
+  public.my_language(), public.set_my_language(text, boolean), public.translation_take_budget(integer, uuid), public.translation_failed(),
   public.translation_usage_today() from public;
 grant execute on function public.language_config() to anon, authenticated;
-grant execute on function public.set_language_settings(text[], boolean, integer), public.my_language(), public.set_my_language(text, boolean),
+grant execute on function public.set_language_settings(text[], boolean, integer, integer), public.my_language(), public.set_my_language(text, boolean),
   public.translation_usage_today() to authenticated;
-grant execute on function public.translation_config(), public.translation_take_budget(integer), public.translation_failed() to service_role;
+grant execute on function public.translation_config(), public.translation_take_budget(integer, uuid), public.translation_failed() to service_role;

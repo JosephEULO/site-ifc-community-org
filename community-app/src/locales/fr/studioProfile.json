@@ -94,5 +94,29 @@
     "body": "{{name}} partage son profil avec les membres du Collectif : sa bio, son portfolio et ses publications. L’adhésion est gratuite.",
     "signIn": "Se connecter",
     "join": "Rejoindre le Collectif, gratuitement"
+  },
+  "Arrange": {
+    "open": "Organiser les cartes",
+    "region": "Organiser les cartes",
+    "hint": "Faites glisser les cartes par leur poignée, ou utilisez Monter, Descendre et les boutons de colonne, puis enregistrez. Tous ceux qui voient le profil verront cet ordre.",
+    "auditNote": "La modification est consignée dans le journal d’audit avec votre nom.",
+    "reset": "Rétablir l’ordre par défaut",
+    "save": "Enregistrer l’ordre",
+    "saveFailed": "Impossible d’enregistrer l’ordre.",
+    "toMain": "Vers la colonne principale",
+    "toSide": "Vers la colonne latérale",
+    "nothingYet": "Rien ici pour l’instant."
+  },
+  "CardOrder": {
+    "cards": {
+      "about": "À propos",
+      "work": "Travaux à la une",
+      "projects": "Projets récents",
+      "glance": "En bref",
+      "roles": "Rôles et compétences",
+      "links": "Liens"
+    },
+    "unreadable": "Impossible de lire l’ordre. Réessayez.",
+    "once": "Chaque carte doit apparaître une seule fois. Rechargez la page et réessayez."
   }
 }

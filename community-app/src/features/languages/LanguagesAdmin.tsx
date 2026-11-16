@@ -59,6 +59,7 @@ export function LanguagesAdmin() {
         {usage
           ? t('Admin.usage', { used: fmtNumber(usage.tokens), cap: fmtNumber(usage.cap), translations: fmtNumber(usage.translations), saved: fmtNumber(usage.saved) })
           : t('Admin.usagePreview')}
+        {usage?.memberCap != null && <> {t('Admin.memberCap', { cap: fmtNumber(usage.memberCap) })}</>}
       </p>
       {error && <p role="alert" className="mt-2 text-sm text-red-400">{error}</p>}
     </div>

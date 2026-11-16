@@ -3,16 +3,15 @@
     "draftSaved": "Rascunho salvo.",
     "capSaved": "Limite diário salvo.",
     "title": "Newsletter",
-    "intro": "Vai por e-mail, pela Brevo, só para os membros que a ativaram nas Configurações. Todo e-mail tem um link para cancelar a inscrição com um clique. Os e-mails do próprio site (login, notificações) continuam passando pela Resend.",
     "demo": "Prévia: nada é enviado",
     "noKeys": "Salve a chave de API da Brevo, o e-mail e o nome do remetente em Admin, Chaves de API, e depois ative a Newsletter em Admin, Módulos.",
-    "moduleOff": "As chaves da Brevo estão salvas. Ative a Newsletter em Admin, Módulos para enviar e para mostrar aos membros a opção da newsletter nas Configurações.",
     "ofCap": "{{sent}} de {{cap}}",
     "stats": {
-      "subscribers": "Membros inscritos",
       "sentToday": "Enviados hoje",
       "waiting": "Aguardando envio",
-      "dailyCap": "Limite diário"
+      "dailyCap": "Limite diário",
+      "members": "Membros que recebem",
+      "visitors": "Outros inscritos"
     },
     "changeCap": "Alterar o limite diário",
     "capLabel": "E-mails por dia (de 1 a 300)",
@@ -41,15 +40,11 @@
     "daysLeft_one": ". Falta cerca de {{count}} dia, a {{cap}} por dia",
     "daysLeft_other": ". Faltam cerca de {{count}} dias, a {{cap}} por dia",
     "finished": ". Concluída em {{when}}",
-    "confirm_one": "Enviar “{{subject}}” para {{count}} membro?",
-    "confirm_other": "Enviar “{{subject}}” para {{count}} membros?",
     "confirmDays_one": "Leva cerca de {{count}} dia e não pode ser alterado depois que começa.",
     "confirmDays_other": "Leva cerca de {{count}} dias e não pode ser alterado depois que começa.",
     "yesSend": "Sim, enviar",
     "testOnWay": "Uma cópia de teste está a caminho do seu e-mail.",
     "sendTest": "Enviar um teste para mim",
-    "sendTo_one": "Enviar para {{count}} membro",
-    "sendTo_other": "Enviar para {{count}} membros",
     "stop": "Parar de enviar o restante",
     "pushTitle": "Notificações no celular e no navegador",
     "pushIntro": "Enviadas pela OneSignal aos membros que as ativaram nas Configurações e permitiram no navegador. Cada uma diz quem fez o quê (“Maya respondeu à sua publicação”), nunca as palavras de uma publicação ou mensagem, e segue as escolhas de notificação e os bloqueios de cada membro.",
@@ -60,7 +55,15 @@
       "sentToday": "Enviadas no último dia",
       "failedToday": "Não entregues no último dia",
       "waiting": "Aguardando"
-    }
+    },
+    "introAll": "Vai por e-mail, pela Brevo, para todos os membros, exceto quem a desativou nas Configurações, e para as pessoas que se inscreveram no site e confirmaram o e-mail. Nunca para contas de IA nem pessoas de demonstração. Todo e-mail tem um link para cancelar a inscrição com um clique. Os e-mails do próprio site (login, notificações) continuam passando pela Resend.",
+    "moduleOffNow": "As chaves da Brevo estão salvas. Ative a Newsletter em Admin, Módulos para enviar e para mostrar aos membros a opção nas Configurações que a desativa.",
+    "cards": "Cards:",
+    "confirmPeople_one": "Enviar “{{subject}}” para {{count}} pessoa?",
+    "confirmPeople_other": "Enviar “{{subject}}” para {{count}} pessoas?",
+    "postsAndEvents": "Posts e eventos",
+    "sendToPeople_one": "Enviar para {{count}} pessoa",
+    "sendToPeople_other": "Enviar para {{count}} pessoas"
   },
   "Unsubscribe": {
     "doneTitle": "Inscrição cancelada",
@@ -97,5 +100,103 @@
     "change": "Alterar",
     "add": "Adicionar a página de status",
     "label": "Página de status"
+  },
+  "VisitorsSection": {
+    "title": "Pessoas que se inscreveram no site",
+    "open": "Os visitantes se inscrevem com um e-mail no rodapé do site ou na página da newsletter e depois confirmam por e-mail. Só os endereços confirmados recebem a newsletter.",
+    "closed": "A inscrição de visitantes está fechada: ela abre quando a Newsletter, a Inscrição de visitantes na newsletter e o Cloudflare Turnstile estão ativados em Admin, Módulos, e as chaves da Brevo estão salvas em Admin, Chaves de API. Quem já está na lista continua recebendo.",
+    "waiting_one": "{{count}} pessoa ainda não confirmou; inscrições não confirmadas são apagadas depois de 7 dias.",
+    "waiting_other": "{{count}} pessoas ainda não confirmaram; inscrições não confirmadas são apagadas depois de 7 dias.",
+    "find": "Buscar um endereço",
+    "noMatch": "Nenhum endereço corresponde.",
+    "noneYet": "Ninguém ainda.",
+    "confirmed": "Confirmado em {{when}}",
+    "waitingSince": "Aguardando confirmação desde {{when}}",
+    "removeAsk": "Remover este endereço?",
+    "yesRemove": "Sim, remover",
+    "removeLabel": "Remover {{email}}"
+  },
+  "ConfirmCap": {
+    "today": "E-mails de confirmação hoje: <n>{{sent}} de {{cap}}</n>. Quando o limite é atingido, a inscrição pede para tentar de novo amanhã. Somando com a newsletter, nunca mais que os 300 por dia da Brevo.",
+    "change": "Alterar o limite dos e-mails de confirmação",
+    "label": "E-mails de confirmação por dia (de 1 a 300)"
+  },
+  "CardPicker": {
+    "group": "Posts e eventos desta newsletter",
+    "intro_one": "Escolha até {{max}}. Cada um aparece como um card com uma imagem ou cor, a data e um botão para o site. Só aparecem posts públicos e próximos eventos públicos, porque pessoas que não são membros também recebem a newsletter. {{count}} escolhido.",
+    "intro_other": "Escolha até {{max}}. Cada um aparece como um card com uma imagem ou cor, a data e um botão para o site. Só aparecem posts públicos e próximos eventos públicos, porque pessoas que não são membros também recebem a newsletter. {{count}} escolhidos.",
+    "posts": "Posts dos últimos 45 dias",
+    "noPosts": "Nenhum post público recente.",
+    "events": "Próximos eventos",
+    "noEvents": "Nenhum evento público em breve.",
+    "save": "Salvar os cards"
+  },
+  "NewsletterSignupBox": {
+    "title": "Receba a newsletter",
+    "email": "E-mail",
+    "signingUp": "Inscrevendo…",
+    "signUp": "Inscrever-me",
+    "errorsTitle": "Não deu certo:",
+    "note": "Vamos enviar um link por e-mail para você confirmar. Toda newsletter tem um link para cancelar a inscrição com um clique. Guardamos só o seu e-mail e quando você se inscreveu.",
+    "demo": "Prévia: nenhum e-mail é enviado"
+  },
+  "NewsletterPage": {
+    "closedTitle": "A newsletter não está aberta para inscrições",
+    "closedBody": "Volte em breve.",
+    "eyebrow": "Indie Film Collective",
+    "title": "A newsletter",
+    "intro": "Novidades do Collective de vez em quando: o que os membros estão fazendo, oficinas, sessões de exibição e eventos. Você não precisa de uma conta.",
+    "member": "Como membro, você pode ativá-la ou desativá-la nas <a>Configurações</a>."
+  },
+  "NewsletterConfirm": {
+    "doneTitle": "Inscrição feita",
+    "visit": "Visitar o Collective",
+    "doneBody": "A newsletter do Indie Film Collective vai chegar neste endereço de vez em quando. Cada uma tem um link para cancelar a inscrição com um clique.",
+    "brokenTitle": "Esse link não funcionou",
+    "again": "Inscrever-me de novo",
+    "brokenBody": "Ele pode ter expirado (os links valem por 3 dias) ou já ter sido usado. Inscreva-se de novo e use o e-mail mais recente.",
+    "askTitle": "Confirme sua inscrição",
+    "confirming": "Confirmando…",
+    "button": "Confirmar minha inscrição",
+    "askBody": "Você vai receber a newsletter do Indie Film Collective de vez em quando. Dá para cancelar a inscrição com um clique em qualquer uma delas."
+  },
+  "NewsletterOnboardingCard": {
+    "title": "A newsletter da comunidade",
+    "body": "Você vai recebê-la por e-mail de vez em quando: o que os membros estão fazendo, oficinas e eventos. Desative aqui se preferir não receber, ou quando quiser nas Configurações.",
+    "switch": "Newsletter da comunidade",
+    "errorsTitle": "Não foi alterado:"
+  },
+  "SiteFooter": {
+    "label": "Newsletter"
+  },
+  "Errors": {
+    "onlyAdmin": "Só o Super Admin escreve e envia a newsletter.",
+    "gone": "Essa newsletter não existe mais.",
+    "sentNoChange": "Essa newsletter já foi enviada, então não pode ser alterada.",
+    "onlyDrafts": "Só rascunhos podem ser excluídos.",
+    "moduleFirst": "Primeiro ative a Newsletter em Admin, Módulos.",
+    "onlyDraftTest": "Só um rascunho pode ser testado.",
+    "alreadySent": "Essa newsletter já foi enviada.",
+    "testFirst": "Primeiro envie uma cópia de teste para você e envie a newsletter depois que ela chegar.",
+    "noOne": "No momento ninguém recebe a newsletter, então não há para quem enviar.",
+    "onlySending": "Só é possível interromper uma newsletter que ainda está sendo enviada.",
+    "signInNewsletter": "Entre na sua conta para alterar sua configuração da newsletter.",
+    "signupClosed": "As inscrições na newsletter não estão abertas no momento.",
+    "invalidEmail": "Digite um endereço de e-mail válido.",
+    "signupDone": "Confira sua caixa de entrada: enviamos um link para confirmar. Se ele não chegar em alguns minutos, olhe na pasta de spam.",
+    "maxCards": "Escolha até {{max}} posts e eventos.",
+    "onlyPublic": "Só posts públicos e próximos eventos públicos podem entrar na newsletter.",
+    "onlyAdminSettings": "Só o Super Admin altera essas configurações.",
+    "statusUrl": "Cole o endereço completo da página de status, começando com https://.",
+    "dailyCap": "O limite diário é um número de 1 a 300 (o plano gratuito da Brevo envia 300 por dia).",
+    "confirmCap": "O limite diário dos e-mails de confirmação é um número de 1 a 300.",
+    "signInPush": "Entre na sua conta para alterar suas configurações de notificação.",
+    "pushOff": "As notificações no celular e no navegador ainda não estão ativadas.",
+    "tryAgain": "Não deu certo. Tente de novo.",
+    "sdkLoad": "Não foi possível carregar o serviço de notificações. Um bloqueador no navegador pode estar impedindo."
+  },
+  "Demo": {
+    "postFrom": "Um post de {{name}}",
+    "aiName": "{{name}} (IA)"
   }
 }

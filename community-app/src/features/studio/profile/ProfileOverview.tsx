@@ -243,7 +243,7 @@ export function ProfileOverview({ member, isOwner, editTo, projects, onTab, canA
     setPending(true);
     const r = await saveProfileCardOrder(viewer, member.id, isDefaultCardOrder(draft) ? null : draft);
     setPending(false);
-    if (!r.ok) return setError(r.errors[0] ?? 'The order couldn’t be saved.');
+    if (!r.ok) return setError(r.errors[0] ?? t('Arrange.saveFailed'));
     setError(null);
     setDraft(null);
     await afterWrite();
@@ -258,17 +258,17 @@ export function ProfileOverview({ member, isOwner, editTo, projects, onTab, canA
   return (
     <div className="flex flex-col gap-4">
       {canArrange && (
-        <div className={clsx('flex flex-wrap items-center gap-2', draft ? 'rounded-xl border border-tungsten/50 bg-surface px-4 py-3 text-sm' : 'justify-end')} {...(draft ? { role: 'region', 'aria-label': 'Arrange cards' } : {})}>
+        <div className={clsx('flex flex-wrap items-center gap-2', draft ? 'rounded-xl border border-tungsten/50 bg-surface px-4 py-3 text-sm' : 'justify-end')} {...(draft ? { role: 'region', 'aria-label': t('Arrange.region') } : {})}>
           {draft ? (
             <>
-              <p className="mr-auto min-w-0 basis-64 text-text/90">Drag cards by their handle, or use Up, Down and the column buttons, then save. Everyone who views the profile sees this order.{!isOwner && ' The change is noted in the Audit log with your name.'}</p>
+              <p className="me-auto min-w-0 basis-64 break-words text-text/90">{t('Arrange.hint')}{!isOwner && ` ${t('Arrange.auditNote')}`}</p>
               {error && <p role="alert" className="w-full text-danger">{error}</p>}
-              <button type="button" className="rounded-md border border-line px-3 py-1.5 hover:border-tungsten disabled:opacity-40" disabled={isDefaultCardOrder(draft)} onClick={() => setDraft(DEFAULT_CARD_ORDER)}>Reset to default</button>
-              <button type="button" className="rounded-md border border-line px-3 py-1.5 hover:border-tungsten" onClick={() => { setDraft(null); setError(null); }}>Cancel</button>
-              <button type="button" className="rounded-md bg-tungsten px-3 py-1.5 font-semibold text-ink disabled:opacity-50" disabled={pending || sameCardOrder(draft, saved)} onClick={save}>Save order</button>
+              <button type="button" className="rounded-md border border-line px-3 py-1.5 hover:border-tungsten disabled:opacity-40" disabled={isDefaultCardOrder(draft)} onClick={() => setDraft(DEFAULT_CARD_ORDER)}>{t('Arrange.reset')}</button>
+              <button type="button" className="rounded-md border border-line px-3 py-1.5 hover:border-tungsten" onClick={() => { setDraft(null); setError(null); }}>{t('common:cancel')}</button>
+              <button type="button" className="rounded-md bg-tungsten px-3 py-1.5 font-semibold text-ink disabled:opacity-50" disabled={pending || sameCardOrder(draft, saved)} onClick={save}>{t('Arrange.save')}</button>
             </>
           ) : (
-            <button type="button" className="label-caps inline-flex items-center gap-1.5 border border-line bg-surface px-3 py-2 text-text transition hover:border-tungsten motion-reduce:transition-none" onClick={() => setDraft(saved)}>Arrange cards</button>
+            <button type="button" className="label-caps inline-flex items-center gap-1.5 border border-line bg-surface px-3 py-2 text-text transition hover:border-tungsten motion-reduce:transition-none" onClick={() => setDraft(saved)}>{t('Arrange.open')}</button>
           )}
         </div>
       )}
@@ -279,16 +279,17 @@ export function ProfileOverview({ member, isOwner, editTo, projects, onTab, canA
 
 /** One column while arranging, in the held order during a drag; an empty card still shows so it can be placed. */
 function ArrangeCards({ col, order, cards, setDraft }: { col: 'main' | 'side'; order: CardOrder; cards: Record<CardId, React.ReactNode>; setDraft: (o: CardOrder) => void }) {
+  const { t } = useT('studioProfile');
   const shown = useArrangeLayout(order);
   const ids = shown[col];
   return (
-    <SortableColumn id={col} ids={ids} noun="Cards">
+    <SortableColumn id={col} ids={ids} kind="cards">
       {ids.map((id, i) => (
-        <SortableSection key={id} id={id} name={cardLabel(id)} place={`${i + 1} of ${ids.length}`}
+        <SortableSection key={id} id={id} name={cardLabel(id)} place={tr('profiles:ProfileSectionDnd.place', { n: i + 1, total: ids.length })}
           onUp={i > 0 ? () => setDraft(moveCardWithin(order, id, -1)) : undefined}
           onDown={i < ids.length - 1 ? () => setDraft(moveCardWithin(order, id, 1)) : undefined}
-          across={{ label: col === 'side' ? 'To main column' : 'To side column', go: () => setDraft(moveCardAcross(order, id)) }}>
-          {cards[id] ?? <p className="rounded-xl border border-line p-4 text-sm text-muted">Nothing here yet.</p>}
+          across={{ label: col === 'side' ? t('Arrange.toMain') : t('Arrange.toSide'), go: () => setDraft(moveCardAcross(order, id)) }}>
+          {cards[id] ?? <p className="rounded-xl border border-line p-4 text-sm text-muted">{t('Arrange.nothingYet')}</p>}
         </SortableSection>
       ))}
     </SortableColumn>

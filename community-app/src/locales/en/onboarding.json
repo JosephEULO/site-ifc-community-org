@@ -81,7 +81,8 @@
     "locationPlaceholder": "Brooklyn, NY",
     "locationHint": "A city or region. You can hide it in Settings.",
     "pronouns": "Pronouns (optional)",
-    "pronounsPlaceholder": "she/her, he/him, they/them…"
+    "pronounsPlaceholder": "she/her, he/him, they/them…",
+    "locationNotSaved": "Your location couldn’t be saved."
   },
   "RolesStep": {
     "onProfile": "On your profile:"

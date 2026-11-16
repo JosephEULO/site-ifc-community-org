@@ -10,6 +10,7 @@ import { buildViewer, setCommunityModule } from '@/core/api/mockApi';
 import { adminStore } from '@/core/api/adminStore';
 import { store } from '@/core/api/store';
 import { lastDemoConfirmToken, newsletterAdminStatus, resetDemoOutreach, setNewsletterOptIn } from '@/core/outreach';
+import { chooseLanguageNow as showLanguage } from '@/core/languages';
 import { NewsletterOnboardingCard } from './NewsletterOnboardingCard';
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
@@ -226,5 +227,21 @@ describe('newsletter and push modules', () => {
     expect(card).toHaveTextContent(firstTitle);
     // Changed cards: a new test copy first.
     expect(within(card).getByText(/Send yourself a test copy first/)).toBeInTheDocument();
+  });
+
+  it('shows the newsletter page and the Admin panel in Spanish', { timeout: 20000 }, async () => {
+    await brevoOn();
+    await showLanguage('es');
+    try {
+      renderAt('/newsletter', 'visitor');
+      await screen.findByRole('heading', { name: 'El boletín' }, W);
+      expect(screen.getByRole('button', { name: 'Suscribirme' })).toBeInTheDocument();
+      cleanup();
+      renderAt('/admin?tab=outreach');
+      await screen.findByRole('heading', { name: 'Personas que se suscribieron en el sitio' }, W);
+      expect(screen.getByText('Miembros que lo reciben')).toBeInTheDocument();
+    } finally {
+      await showLanguage('en');
+    }
   });
 });

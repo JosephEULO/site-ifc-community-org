@@ -5,11 +5,23 @@
 import { supabase } from '../api/supabaseClient';
 import type { WriteResult } from '../profile/schema';
 import type * as Mock from './mockOutreach';
-import { SIGNUP_DONE, type MyNewsletter, type NewsletterCard, type NewsletterCardChoices, type NewsletterSignupConfig, type NewsletterStatus, type NewsletterVisitor, type PushAdminStatus, type PushConfig, type ServiceSettings } from './types';
+import { MAX_NEWSLETTER_CARDS, SIGNUP_DONE, type MyNewsletter, type NewsletterCard, type NewsletterCardChoices, type NewsletterSignupConfig, type NewsletterStatus, type NewsletterVisitor, type PushAdminStatus, type PushConfig, type ServiceSettings } from './types';
 import { takeHumanToken } from '../services/turnstile';
+import { currentLanguage, i18next, t } from '@/core/i18n';
+
+/**
+ * The database words its refusals in English, the same sentences as ./mockOutreach.ts. Shown in the viewer's language
+ * when the sentence is one we know (outreach:Errors); anything else is shown as it came.
+ */
+function fromServer(message: string | undefined): string {
+  if (!message) return t('outreach:Errors.tryAgain');
+  const keys = Object.keys((i18next.getResource('en', 'outreach', 'Errors') ?? {}) as Record<string, string>);
+  const key = keys.find((k) => t(`outreach:Errors.${k}`, { lng: 'en', max: MAX_NEWSLETTER_CARDS }) === message.trim());
+  return key ? t(`outreach:Errors.${key}`) : message;
+}
 
 const db = () => supabase();
-const fail = <T,>(message?: string): WriteResult<T> => ({ ok: false, errors: [message ?? 'That didn’t work. Try again.'] });
+const fail = <T,>(message?: string): WriteResult<T> => ({ ok: false, errors: [fromServer(message)] });
 async function write<T>(fn: string, args: Record<string, unknown>): Promise<WriteResult<T>> {
   const { data, error } = await db().rpc(fn, args);
   return error ? fail(error.message) : { ok: true, value: data as T };
@@ -42,16 +54,18 @@ export const newsletterSignupConfig: typeof Mock.newsletterSignupConfig = async 
   return (data as NewsletterSignupConfig | null) ?? { available: false, humanCheck: false };
 };
 export const signUpForNewsletter: typeof Mock.signUpForNewsletter = async (email) => {
-  const { data, error } = await db().functions.invoke('newsletter-signup', { body: { email: email.trim(), token: takeHumanToken('newsletter') } });
+  const { data, error } = await db().functions.invoke('newsletter-signup', { body: { email: email.trim(), token: takeHumanToken('newsletter'), lang: currentLanguage() } });
   if (error) {
-    let message = 'That didn’t work. Try again.';
+    let message: string | undefined;
     try {
       const ctx = (error as { context?: Response }).context;
-      if (ctx && typeof ctx.json === 'function') message = ((await ctx.json()) as { error?: string }).error ?? message;
+      if (ctx && typeof ctx.json === 'function') message = ((await ctx.json()) as { error?: string }).error;
     } catch { /* keep the plain message */ }
     return fail(message);
   }
-  return { ok: true, value: (data as { message?: string } | null)?.message ?? SIGNUP_DONE };
+  // The same answer whether or not the address was already on the list; worded here so it follows the language.
+  const said = (data as { message?: string } | null)?.message;
+  return { ok: true, value: !said || said === SIGNUP_DONE ? t('outreach:Errors.signupDone') : said };
 };
 export const confirmNewsletterSignup: typeof Mock.confirmNewsletterSignup = async (token) => {
   const { data, error } = await db().rpc('confirm_newsletter_signup', { token });

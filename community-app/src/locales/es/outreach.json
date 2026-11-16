@@ -3,16 +3,15 @@
     "draftSaved": "Borrador guardado.",
     "capSaved": "Límite diario guardado.",
     "title": "Boletín",
-    "intro": "Se envía por correo, a través de Brevo, solo a los miembros que lo activaron en Configuración. Cada correo incluye un enlace para darse de baja con un clic. Los correos propios del sitio (inicio de sesión, notificaciones) siguen enviándose con Resend.",
     "demo": "Vista previa: no se envía nada",
     "noKeys": "Guarda la clave API de Brevo, el correo y el nombre del remitente en Admin, Claves API, y luego activa el Boletín en Admin, Módulos.",
-    "moduleOff": "Las claves de Brevo están guardadas. Activa el Boletín en Admin, Módulos para enviarlo y para mostrar a los miembros el interruptor del boletín en Configuración.",
     "ofCap": "{{sent}} de {{cap}}",
     "stats": {
-      "subscribers": "Miembros suscritos",
       "sentToday": "Enviados hoy",
       "waiting": "Pendientes de envío",
-      "dailyCap": "Límite diario"
+      "dailyCap": "Límite diario",
+      "members": "Miembros que lo reciben",
+      "visitors": "Otros suscritos"
     },
     "changeCap": "Cambiar el límite diario",
     "capLabel": "Correos al día (de 1 a 300)",
@@ -41,15 +40,11 @@
     "daysLeft_one": ". Queda aproximadamente {{count}} día más a {{cap}} al día",
     "daysLeft_other": ". Quedan aproximadamente {{count}} días más a {{cap}} al día",
     "finished": ". Terminado el {{when}}",
-    "confirm_one": "¿Enviar “{{subject}}” a {{count}} miembro?",
-    "confirm_other": "¿Enviar “{{subject}}” a {{count}} miembros?",
     "confirmDays_one": "Tarda aproximadamente {{count}} día y no se puede cambiar una vez que empieza.",
     "confirmDays_other": "Tarda aproximadamente {{count}} días y no se puede cambiar una vez que empieza.",
     "yesSend": "Sí, enviarlo",
     "testOnWay": "Una copia de prueba va de camino a tu correo.",
     "sendTest": "Enviarme una prueba",
-    "sendTo_one": "Enviar a {{count}} miembro",
-    "sendTo_other": "Enviar a {{count}} miembros",
     "stop": "Dejar de enviar el resto",
     "pushTitle": "Notificaciones en el teléfono y el navegador",
     "pushIntro": "Se envían a través de OneSignal a los miembros que las activaron en Configuración y las permitieron en su navegador. Cada una dice quién hizo qué (“Maya respondió a tu publicación”), nunca las palabras de una publicación o mensaje, y respeta las preferencias de notificación y los bloqueos de cada miembro.",
@@ -60,7 +55,15 @@
       "sentToday": "Enviadas en el último día",
       "failedToday": "No entregadas en el último día",
       "waiting": "En espera"
-    }
+    },
+    "introAll": "Se envía por correo, a través de Brevo, a todos los miembros salvo a quienes lo desactivaron en Configuración, y a las personas que se suscribieron en el sitio y confirmaron su correo. Nunca a cuentas de IA ni a personas de demostración. Cada correo incluye un enlace para darse de baja con un clic. Los correos propios del sitio (inicio de sesión, notificaciones) siguen enviándose con Resend.",
+    "moduleOffNow": "Las claves de Brevo están guardadas. Activa el Boletín en Admin, Módulos para enviarlo y para mostrar a los miembros el interruptor de Configuración que lo desactiva.",
+    "cards": "Tarjetas:",
+    "confirmPeople_one": "¿Enviar “{{subject}}” a {{count}} persona?",
+    "confirmPeople_other": "¿Enviar “{{subject}}” a {{count}} personas?",
+    "postsAndEvents": "Publicaciones y eventos",
+    "sendToPeople_one": "Enviar a {{count}} persona",
+    "sendToPeople_other": "Enviar a {{count}} personas"
   },
   "Unsubscribe": {
     "doneTitle": "Te diste de baja",
@@ -97,5 +100,103 @@
     "change": "Cambiar",
     "add": "Agregar la página de estado",
     "label": "Página de estado"
+  },
+  "VisitorsSection": {
+    "title": "Personas que se suscribieron en el sitio",
+    "open": "Los visitantes se suscriben con su correo en el pie del sitio o en la página del boletín y luego lo confirman por correo. Solo las direcciones confirmadas reciben el boletín.",
+    "closed": "La suscripción para visitantes está cerrada: se abre cuando el Boletín, la Suscripción al boletín para visitantes y Cloudflare Turnstile están activados en Admin, Módulos, y las claves de Brevo están guardadas en Admin, Claves API. Quienes ya están en la lista lo siguen recibiendo.",
+    "waiting_one": "{{count}} persona aún no ha confirmado; las suscripciones sin confirmar se eliminan a los 7 días.",
+    "waiting_other": "{{count}} personas aún no han confirmado; las suscripciones sin confirmar se eliminan a los 7 días.",
+    "find": "Buscar una dirección",
+    "noMatch": "Ninguna dirección coincide.",
+    "noneYet": "Nadie todavía.",
+    "confirmed": "Confirmado el {{when}}",
+    "waitingSince": "Pendiente de confirmar desde el {{when}}",
+    "removeAsk": "¿Quitar esta dirección?",
+    "yesRemove": "Sí, quitarla",
+    "removeLabel": "Quitar {{email}}"
+  },
+  "ConfirmCap": {
+    "today": "Correos de confirmación hoy: <n>{{sent}} de {{cap}}</n>. Al llegar al límite, el formulario de suscripción pide volver a intentarlo mañana. Junto con el boletín, nunca más de los 300 al día de Brevo.",
+    "change": "Cambiar el límite de correos de confirmación",
+    "label": "Correos de confirmación al día (de 1 a 300)"
+  },
+  "CardPicker": {
+    "group": "Publicaciones y eventos de este boletín",
+    "intro_one": "Elige hasta {{max}}. Cada uno aparece como una tarjeta con una imagen o un color, la fecha y un botón al sitio. Solo se muestran publicaciones públicas y próximos eventos públicos, porque el boletín también llega a personas que no son miembros. {{count}} elegido.",
+    "intro_other": "Elige hasta {{max}}. Cada uno aparece como una tarjeta con una imagen o un color, la fecha y un botón al sitio. Solo se muestran publicaciones públicas y próximos eventos públicos, porque el boletín también llega a personas que no son miembros. {{count}} elegidos.",
+    "posts": "Publicaciones de los últimos 45 días",
+    "noPosts": "No hay publicaciones públicas recientes.",
+    "events": "Próximos eventos",
+    "noEvents": "No hay próximos eventos públicos.",
+    "save": "Guardar las tarjetas"
+  },
+  "NewsletterSignupBox": {
+    "title": "Recibe el boletín",
+    "email": "Correo electrónico",
+    "signingUp": "Suscribiendo…",
+    "signUp": "Suscribirme",
+    "errorsTitle": "No se pudo completar:",
+    "note": "Te enviaremos un enlace por correo para confirmar. Cada boletín incluye un enlace para darte de baja con un clic. Solo guardamos tu correo y la fecha en que te suscribiste.",
+    "demo": "Vista previa: no se envía ningún correo"
+  },
+  "NewsletterPage": {
+    "closedTitle": "El boletín no está abierto a suscripciones",
+    "closedBody": "Vuelve pronto.",
+    "eyebrow": "Indie Film Collective",
+    "title": "El boletín",
+    "intro": "Noticias del Collective de vez en cuando: lo que están haciendo los miembros, talleres, proyecciones y eventos. No necesitas una cuenta.",
+    "member": "Como miembro, puedes activarlo o desactivarlo en <a>Configuración</a>."
+  },
+  "NewsletterConfirm": {
+    "doneTitle": "Ya estás suscrito",
+    "visit": "Visitar el Collective",
+    "doneBody": "El boletín de Indie Film Collective llegará a esta dirección de vez en cuando. Cada uno incluye un enlace para darte de baja con un clic.",
+    "brokenTitle": "Ese enlace no funcionó",
+    "again": "Suscribirme de nuevo",
+    "brokenBody": "Puede que haya vencido (los enlaces duran 3 días) o que ya se haya usado. Suscríbete de nuevo y usa el correo más reciente.",
+    "askTitle": "Confirma tu suscripción",
+    "confirming": "Confirmando…",
+    "button": "Confirmar mi suscripción",
+    "askBody": "Recibirás el boletín de Indie Film Collective de vez en cuando. Puedes darte de baja con un clic desde cualquiera de ellos."
+  },
+  "NewsletterOnboardingCard": {
+    "title": "El boletín de la comunidad",
+    "body": "Lo recibirás por correo de vez en cuando: lo que están haciendo los miembros, talleres y eventos. Desactívalo aquí si prefieres no recibirlo, o cuando quieras en Configuración.",
+    "switch": "Boletín de la comunidad",
+    "errorsTitle": "No se pudo cambiar:"
+  },
+  "SiteFooter": {
+    "label": "Boletín"
+  },
+  "Errors": {
+    "onlyAdmin": "Solo el Super Admin escribe y envía el boletín.",
+    "gone": "Ese boletín ya no existe.",
+    "sentNoChange": "Ese boletín ya se envió, así que no se puede cambiar.",
+    "onlyDrafts": "Solo se pueden eliminar los borradores.",
+    "moduleFirst": "Primero activa el Boletín en Admin, Módulos.",
+    "onlyDraftTest": "Solo se puede probar un borrador.",
+    "alreadySent": "Ese boletín ya se envió.",
+    "testFirst": "Primero envíate una copia de prueba y envía el boletín cuando haya llegado.",
+    "noOne": "Ahora mismo nadie recibe el boletín, así que no hay a quién enviarlo.",
+    "onlySending": "Solo se puede detener un boletín que aún se está enviando.",
+    "signInNewsletter": "Inicia sesión para cambiar tu configuración del boletín.",
+    "signupClosed": "La suscripción al boletín no está abierta en este momento.",
+    "invalidEmail": "Escribe una dirección de correo válida.",
+    "signupDone": "Revisa tu bandeja de entrada: te enviamos un enlace para confirmar. Si no llega en unos minutos, mira en la carpeta de spam.",
+    "maxCards": "Elige hasta {{max}} publicaciones y eventos.",
+    "onlyPublic": "Solo las publicaciones públicas y los próximos eventos públicos pueden ir en el boletín.",
+    "onlyAdminSettings": "Solo el Super Admin cambia estos ajustes.",
+    "statusUrl": "Pega la dirección completa de la página de estado, empezando por https://.",
+    "dailyCap": "El límite diario es un número del 1 al 300 (el plan gratuito de Brevo envía 300 al día).",
+    "confirmCap": "El límite diario de correos de confirmación es un número del 1 al 300.",
+    "signInPush": "Inicia sesión para cambiar tu configuración de notificaciones.",
+    "pushOff": "Las notificaciones en el teléfono y el navegador aún no están activadas.",
+    "tryAgain": "No funcionó. Inténtalo de nuevo.",
+    "sdkLoad": "No se pudo cargar el servicio de notificaciones. Puede que un bloqueador del navegador lo esté impidiendo."
+  },
+  "Demo": {
+    "postFrom": "Una publicación de {{name}}",
+    "aiName": "{{name}} (IA)"
   }
 }

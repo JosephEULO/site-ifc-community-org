@@ -31,7 +31,8 @@
     "autoTitle": "Traducir lo que escriben los miembros",
     "autoHelp": "Las publicaciones, comentarios, mensajes, biografías y descripciones de eventos y proyectos se traducen al idioma de cada lector, una sola vez, y se guardan. Gratis con Cloudflare Workers AI hasta unos 300 000 tokens al día (aproximadamente 1500 publicaciones); después, se muestran los originales con un botón Traducir hasta la medianoche UTC.",
     "usage": "Hoy: {{used}} de {{cap}} tokens usados, {{translations}} traducciones hechas. {{saved}} traducciones guardadas en total.",
-    "usagePreview": "El uso de hoy de la cuota gratuita se muestra aquí en el sitio en vivo."
+    "usagePreview": "El uso de hoy de la cuota gratuita se muestra aquí en el sitio en vivo.",
+    "memberCap": "La lectura de cada miembro puede usar hasta {{cap}} tokens al día, para que nadie agote la cuota."
   },
   "Footer": {
     "label": "Idioma"

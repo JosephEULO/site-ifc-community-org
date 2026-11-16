@@ -95,5 +95,21 @@
     "characters": "{{n}}/{{max}} caracteres",
     "sending": "Enviando…",
     "send": "Enviar reporte"
+  },
+  "ProjectReports": {
+    "title": "Proyectos reportados",
+    "empty": "No hay proyectos reportados en este momento.",
+    "reports_one": "{{count}} reporte",
+    "reports_other": "{{count}} reportes",
+    "reportedProject": "Proyecto reportado",
+    "firstReported": "primer reporte {{ago}}",
+    "alreadyHidden": "Ya está oculto",
+    "hiddenWaiting": "Oculto mientras espera",
+    "byOwner": "de <a>{{name}}</a>",
+    "reasons": "Motivos",
+    "note": "Nota para el registro de auditoría (opcional)",
+    "keepHidden": "Mantener el proyecto oculto",
+    "hide": "Ocultar proyecto",
+    "leaveUp": "Dejarlo visible"
   }
 }

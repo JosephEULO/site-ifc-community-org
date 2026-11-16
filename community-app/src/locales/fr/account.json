@@ -71,7 +71,8 @@
     "couldntCreate": "Nous n’avons pas pu créer votre compte :",
     "demoBadge": "Aperçu : crée un profil de démo dans ce navigateur",
     "creating": "Création…",
-    "create": "Créer mon compte"
+    "create": "Créer mon compte",
+    "newsletterNote": "Vous recevrez notre newsletter. Vous pouvez la désactiver à tout moment dans les Paramètres."
   },
   "ForgotPasswordPage": {
     "intro": "Saisissez l’e-mail avec lequel vous avez rejoint et nous vous enverrons un lien pour choisir un nouveau mot de passe.",

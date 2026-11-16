@@ -4,6 +4,7 @@ Spanish (Latin American), French (France) and Portuguese (Brazilian) were transl
 
 ## admin
 
+# Admin wording: strings to check (namespace "admin")
 
 One line each: key · English · translation (es / fr / pt) · why I was unsure.
 
@@ -35,6 +36,7 @@ One line each: key · English · translation (es / fr / pt) · why I was unsure.
 
 ## collab
 
+# Review: collab group (namespaces collab, projects, events, perks, connections)
 
 Strings I was unsure of. Format: namespace.key | English | translation (es / fr / pt) | why.
 
@@ -65,6 +67,7 @@ Strings I was unsure of. Format: namespace.key | English | translation (es / fr 
 
 ## core
 
+# Review: core group (namespace core: English worded by shared code in src/core)
 
 Strings I was unsure of. Format: namespace.key | English | translation (es / fr / pt) | why.
 
@@ -86,6 +89,7 @@ Strings I was unsure of. Format: namespace.key | English | translation (es / fr 
 
 ## feed
 
+# Review: feed group (spaces, settings, feed, media, richtext, notifications, cardLayout)
 
 Strings I was unsure of. Format: namespace.key | English | translations | why.
 
@@ -113,6 +117,7 @@ Strings I was unsure of. Format: namespace.key | English | translations | why.
 
 ## insight
 
+# Review: insight group (namespaces insight, live, reportCard, moderation)
 
 Strings I was unsure of, one per line: namespace.key | English | translation(s) | why.
 
@@ -146,8 +151,26 @@ Strings I was unsure of, one per line: namespace.key | English | translation(s) 
 - moderation.QueueItem.dismiss | Dismiss | fr "Classer sans suite" | formal; "Ignorer" is shorter.
 - moderation.ReportDialog.* (report) | Report | es "Reportar/reporte", pt "Denunciar/denúncia", fr "Signaler" | es "denunciar" is also used; pt "denunciar" is what the big platforms say.
 
+## location
+
+# Review: location group (namespaces location, onboarding)
+
+Strings I was unsure of. Format: key · English · es / fr / pt · why.
+
+- French tone (whole `location` namespace and `onboarding.BasicsStep.locationNotSaved`) · — · uses "vous" · the brief asked for "tu", but every French file on the site (including `onboarding`, where the picker appears) uses "vous", as does the README. Switch both namespaces together if the site moves to "tu".
+- location.LocationDialog.titleOwn, location.LocationPrompt.body, location.LocationPicker.label · "Where are you based?" / "Where you’re based" · ¿Dónde vives? / Où habitez-vous ? / Onde você mora? · "based" (where you work from) said as "where you live" so French needs no basé/basée agreement. A native speaker may prefer "¿Desde dónde trabajas?" or similar.
+- location.LocationPicker.hint · "…like “Newark, NJ”…" · «Guadalajara, Jalisco» / « Lyon, France » / “Campinas, São Paulo” · local examples instead of Newark. Each one works with the search (narrowing by region name or country name). Brazilian state codes like "SP" don't narrow the search, so the full state name is used.
+- location.LocationPicker.notListed (and the texts that quote it) · "My town isn’t listed" · Mi ciudad no aparece / Ma ville n’est pas dans la liste / Minha cidade não está na lista · "town" became "city" in all three (more natural); the quotes elsewhere repeat it exactly.
+- location.LocationPicker.city · "City or town" · Ciudad o pueblo / Ville ou commune / Cidade · pt has no common short pair; "Cidade" alone covers towns in Brazilian usage.
+- location.LocationPicker.region / WhereMembersAre.noRegion · "State or region" · Estado o región / État ou région / Estado ou região · French "État" fits the US, Brazil, Mexico; "province" is not mentioned.
+- location.LocationPicker.credit · "City list from GeoNames, under CC BY 4.0." · licence credit, keep both links; fr uses "sous licence".
+- location.WhereMembersAre.summary · "{{members}} in {{countries}}. Demo and AI accounts aren’t counted." · pt "não entram na conta" · idiomatic "aren't counted"; "não são contadas" is the literal alternative.
+- location.LocationDialog.descriptionOther · "…noted in the Audit log…" · Registro de actividad / Journal d’audit / Registro de auditoria · uses the Audit Log section names already in admin.json.
+- Country names (countries.ts) · e.g. "United States" · from Intl.DisplayNames in the language on screen (Estados Unidos / États-Unis / Estados Unidos) · browser-provided, so wording can vary slightly between browsers. The saved profile line ("City, Country" when there's no region) keeps the English country name, because it is stored text that every viewer sees. City and region names are never translated.
+
 ## misc
 
+# Review: misc group (support, hero, fiscal, challenges, account, billing)
 
 Strings I was unsure of. One line each: namespace.key | English | translation | why.
 
@@ -174,8 +197,53 @@ Strings I was unsure of. One line each: namespace.key | English | translation | 
 - account.PasswordField.done | : done | fr " : respectée" | French puts a space before the colon; the string is appended to the rule text.
 - es (all six namespaces) | Settings / Add / Press | "Configuración", "agregar", "presiona" | switched to Latin American Spanish per the lead note; "Configuración" matches common:settings.
 
+## outreach
+
+# Review: outreach group (namespace outreach)
+
+Strings I was unsure of. Format: key · English · es / fr / pt · why.
+
+- (all of outreach, fr) · — · — / vous / — · the brief asked for "tu" in French, but the rest of the site (and this file's earlier strings) use "vous"; kept "vous" so one screen doesn't mix both. Switch the whole site at once if "tu" is wanted.
+- NewsletterPanel.title, SiteFooter.label, and every "newsletter" · Newsletter · Boletín / Newsletter / Newsletter · Spanish uses "boletín" as the rest of the site does; French and Brazilian Portuguese keep the loanword (feminine: la newsletter, a newsletter).
+- VisitorsSection.waiting_one · "{{count}} person haven’t confirmed yet; …" · es "{{count}} persona aún no ha confirmado" / fr "{{count}} personne n’a pas encore confirmé" / pt "{{count}} pessoa ainda não confirmou" · the English singular is ungrammatical ("person haven’t") but was kept byte-identical; the translations use the correct singular. Suggest fixing the English to "hasn’t".
+- VisitorsSection.waiting_* · "unconfirmed sign-ups go after 7 days" · se eliminan / sont supprimées / são apagadas · "go" read as "are deleted".
+- NewsletterPanel.cards, CardPicker.* · Cards · Tarjetas / Cartes / Cards · pt keeps "cards" (common in Brazilian web UI); "cartões" is the alternative.
+- NewsletterPanel.postsAndEvents, CardPicker.* · Posts · Publicaciones / Publications / Posts · pt keeps "posts" as on Brazilian social sites.
+- ConfirmCap.today · "When the limit is reached, sign-ups say to try again tomorrow. With the newsletter, never more than Brevo’s 300 a day." · reworded slightly ("the sign-up form asks to try again tomorrow"; "together with the newsletter") · the English is compact; check the meaning (confirm emails plus newsletter emails share Brevo's 300 a day) still reads right.
+- NewsletterSignupBox.signUp · Sign up · Suscribirme / S’inscrire / Inscrever-me · first-person button wording in es/pt; fr uses the infinitive as usual for French buttons.
+- NewsletterConfirm.doneTitle · You’re signed up · Ya estás suscrito / Vous êtes inscrit / Inscrição feita · es and fr are masculine for an unknown visitor; pt avoids gender. A neutral form ("Suscripción confirmada" / "Inscription confirmée") may be preferred.
+- Errors.signupDone · "Check your inbox for a link to confirm. …" · es "Revisa tu bandeja de entrada: te enviamos un enlace…" / pt similar · restructured so the sentence reads naturally; the real backend's English answer is swapped for this translation only when it matches word for word.
+- Errors.* (real backend) · — · — · the database words its refusals in English; supabaseOutreach.ts shows the translation when the sentence matches one of outreach:Errors exactly, otherwise the English as it came. Any database sentence that differs from the preview's will stay English.
+- Demo.aiName · "{{name}} (AI)" · (IA) in all three · matches common:ai usage (IA).
+
+## people-projects
+
+# Review notes: people-projects (profiles, studioProfile, studioProjects, studioEvents, moderation, collab, account)
+
+Format: key · English · es / fr / pt · why
+
+- profiles:ProfileSectionDnd.placeIn · "{{n}} of {{total}} in the {{column}}" · "{{n}} de {{total}} en la {{column}}" / "{{n}} sur {{total}} dans la {{column}}" / "{{n}} de {{total}} na {{column}}" · The article is in the sentence, so it only works because "columna/colonne/coluna" are feminine in all three. A new column name of another gender would need its own key.
+- profiles:ProfileSectionDnd.isNow · "{{name}} is now {{place}}." · "{{name}} ahora está en la posición {{place}}." / "{{name}} est maintenant en position {{place}}." / "{{name}} agora está na posição {{place}}." · This is read aloud by screen readers. "posición/position/posição" was added so it reads naturally before "1 de 3 …".
+- profiles:ProfileSectionDnd.pickedUp / dropped · "Picked up {{name}}…" · "Tomaste {{name}}… moverla" / "Vous avez saisi {{name}}… la déplacer" / "Você pegou {{name}}…" · The pronouns are feminine (sección/section). They are used for Studio cards too. "Tarjeta" and "carte" are feminine too, but pt "cartão" is masculine. The pt wording avoids the pronoun, so it still reads correctly. Words follow cardLayout:CardArranger.
+- profiles:ProfileSectionDnd.drag · "Drag {{name}}, {{place}}" · "Arrastrar …" / "Faire glisser …" / "Arrastar …" · Label for the drag handle button. Infinitive used, like other button labels.
+- profiles:ProfileSections.reset · "Reset to default" (was "Reset") · "Restablecer el orden predeterminado" / "Rétablir l’ordre par défaut" / "Voltar ao padrão" · The English key had drifted from the screen's English ("Reset to default", and the test checks it), so it was corrected in all four.
+- studioProfile:CardOrder.cards.glance · "At a glance" · "De un vistazo" / "En bref" / "Em resumo" · Card name. "En bref" and "Em resumo" are looser than the English.
+- studioProfile:CardOrder.cards.work · "Featured work" · "Trabajo destacado" / "Travaux à la une" / "Trabalhos em destaque" · "à la une" is a press term; "en vedette" is a possible alternative.
+- studioProjects:Errors.tier · "Creating projects comes with the Filmmaker membership and up." · "…membresía Filmmaker o superior." / "…à partir de l’adhésion Filmmaker." / "…assinatura Filmmaker ou superior." · Filmmaker is the plan name, kept in English. "Membresía", "adhésion" and "assinatura" should match the Billing area's wording.
+- studioProjects:Errors.limitHours_* · "… You can start another in about {{count}} hours." · "en aproximadamente …" / "dans environ …" / "em cerca de …" · Plural on hours only. {{limit}} is always 3 or more today, so "projects" stays plural.
+- moderation:ProjectReports.firstReported · "first reported {{ago}}" · "primer reporte {{ago}}" / "premier signalement {{ago}}" / "primeira denúncia {{ago}}" · {{ago}} comes from fmtAgo ("hace 5 min", "il y a 5 min", "há 5 min"). Lower case on purpose: it follows a "·".
+- moderation:ProjectReports.reports_* / title · "report(s)", "Reported projects" · "reporte(s)" / "signalement(s)" / "denúncia(s)" · Matches the words the existing Report dialogs use (es "reportar", pt "denunciar"). Check these against moderation:QueueItem.
+- moderation:ProjectReports.leaveUp · "Leave it up" · "Dejarlo visible" / "Le laisser en ligne" / "Deixar visível" · The meaning is "show it again". The DB error "Choose Leave it up or Hide." is still in English (see below).
+- account:JoinPage.newsletterNote · "You'll get our newsletter. You can turn it off anytime in Settings." · "…en Configuración." / "…dans les Paramètres." / "…em Configurações." · Must match the name of the Settings page in each language.
+
+## Not translated on purpose
+- Audit-log summaries written by src/core/projectsDir/mockProjectsDir.ts (for example "Hid X's project …") stay in English. They are saved records, and staff read them in any language.
+- Live-site errors: src/core/projectsDir/types.ts projectErrorText() maps the database's known English project messages to studioProjects:Errors.* (including the daily-limit, report-limit and note-length messages that carry numbers). Other database messages (for example "Choose Leave it up or Hide.", "Pick a reason.", "This account was deleted.") still show in English.
+- EventRow's date tile keeps left-0 / left-3 (studioEvents.ui.test.tsx checks those classes), with rtl:right-* added so it sits on the start side in right-to-left languages. pl-8 became ps-8.
+
 ## people
 
+# Review: people (community, profiles, taxonomy)
 
 Strings I was unsure of. One line each: namespace.key, the English, my translation (es / fr / pt), why.
 
@@ -215,6 +283,7 @@ Strings I was unsure of. One line each: namespace.key, the English, my translati
 
 ## shell
 
+# Review: shell group (app, outreach, lab, onboarding, misc, services, emails)
 
 Strings I was unsure of. One line each: namespace.key, English, my translation(s), why.
 
@@ -258,6 +327,7 @@ Strings I was unsure of. One line each: namespace.key, English, my translation(s
 
 ## studio
 
+# Studio wording: strings to double-check
 
 - studio.Nav.casting / studioDiscover.V2.kinds.casting: "Casting Calls" / "Casting call". es "Convocatorias de casting", fr "Appels à casting", pt "Chamadas de elenco". pt could also be "Testes de elenco"; please check which one Brazilian members use.
 - studioDiscover.Page.tiles.jobs.label / Page.jobBoard: "Job Board". es "Bolsa de trabajo", fr "Offres d’emploi", pt "Vagas". These are not word-for-word; I chose the name each audience usually uses for a jobs page.
@@ -274,4 +344,3 @@ Strings I was unsure of. One line each: namespace.key, English, my translation(s
 - Names kept in English everywhere: The Lounge, Indie Film Lab, Rough Cuts, Spotlight, Emerging Storyteller, Filmmaker/Talent tiers, Studio. Spanish/Portuguese articles sit around them ("el Indie Film Lab", "do The Lounge"), which can sound a bit odd.
 - studioLounge.Side.labTitle: "INDIE FILM LAB" is uppercase in the source text rather than through CSS; kept as is.
 - studioProfile.Overview.reel: "Reel". fr uses "Bande démo" (the usual French term); es/pt keep "Reel", which is common in Latin American and Brazilian production.
-

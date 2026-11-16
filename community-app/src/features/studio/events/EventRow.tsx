@@ -42,13 +42,14 @@ export function EventPhotoWithTile({ event: e, to, place, bare = false, classNam
 }) {
   const photo = useEventPhoto(e);
   return (
-    <div className={clsx('event-photo-tile relative shrink-0', place === 'edge' && 'pl-8', className)}>
+    <div className={clsx('event-photo-tile relative shrink-0', place === 'edge' && 'ps-8', className)}>
       <Link to={to} tabIndex={-1} aria-hidden className={clsx('block h-full overflow-hidden', !bare && 'rounded-lg border border-line')}>
         <PhotoImg photo={photo} />
       </Link>
       {children}
       <Link to={to} tabIndex={-1} className={clsx('absolute z-10 rounded-[15px] ring-4 ring-surface',
-        place === 'edge' ? 'left-0 top-1/2 -translate-y-1/2' : 'bottom-0 left-3 translate-y-1/2')}>
+        // left-0/left-3 with rtl: overrides (the tests look for the left-* classes), so the tile sits on the start side.
+        place === 'edge' ? 'left-0 top-1/2 -translate-y-1/2 rtl:left-auto rtl:right-0' : 'bottom-0 left-3 translate-y-1/2 rtl:left-auto rtl:right-3')}>
         <RedDateChip iso={e.startsAt} eventId={e.id} />
       </Link>
     </div>
@@ -81,7 +82,6 @@ export function EventStaffMenu({ event, onEdit }: { event: CommunityEvent; onEdi
 }
 
 export function EventRow({ event: e, onEdit, past = false }: { event: CommunityEvent; onEdit: () => void; past?: boolean }) {
-  const photo = useEventPhoto(e);
   const { t } = useT('studioEvents');
   return (
     // The photo with its date tile on the left and the details beside it; on phones the photo runs across the top, the

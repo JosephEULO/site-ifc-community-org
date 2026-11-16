@@ -95,5 +95,21 @@
     "characters": "{{n}}/{{max}} characters",
     "sending": "Sending…",
     "send": "Send report"
+  },
+  "ProjectReports": {
+    "title": "Reported projects",
+    "empty": "No reported projects right now.",
+    "reports_one": "{{count}} report",
+    "reports_other": "{{count}} reports",
+    "reportedProject": "Reported project",
+    "firstReported": "first reported {{ago}}",
+    "alreadyHidden": "Already hidden",
+    "hiddenWaiting": "Hidden while it waits",
+    "byOwner": "by <a>{{name}}</a>",
+    "reasons": "Reasons",
+    "note": "Note for the audit log (optional)",
+    "keepHidden": "Keep the project hidden",
+    "hide": "Hide project",
+    "leaveUp": "Leave it up"
   }
 }

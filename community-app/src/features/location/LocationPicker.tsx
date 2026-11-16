@@ -6,18 +6,21 @@
  */
 import clsx from 'clsx';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Trans, useT } from '@/core/i18n';
 import { browserCountry, COUNTRIES, countryName, placeLabel, PLACE_MAX, regionsOf, searchCities, type CityOption, type MemberPlace } from '@/core/location';
 import { inputClass } from '@/features/admin/AdminDialog';
 
 export interface PickedPlace { place: MemberPlace; fromList: boolean }
 
-export function LocationPicker({ value, onChange, error, label = 'Where you’re based' }: {
+export function LocationPicker({ value, onChange, error, label: labelProp }: {
   value: PickedPlace | null;
   /** Called with a full place, or null while the manual form is unfinished. */
   onChange: (next: PickedPlace | null) => void;
   error?: string;
   label?: string;
 }) {
+  const { t, i18n } = useT('location');
+  const label = labelProp ?? t('LocationPicker.label');
   const ids = { input: useId(), list: useId(), hint: useId(), error: useId(), country: useId(), region: useId(), regions: useId(), city: useId() };
   const prefer = useMemo(() => browserCountry(), []);
   const [manual, setManual] = useState(Boolean(value && !value.fromList));
@@ -38,7 +41,7 @@ export function LocationPicker({ value, onChange, error, label = 'Where you’re
     const mine = ++seq.current;
     if (q.length < 2) { setOptions([]); setSearching(false); return; }
     setSearching(true);
-    const t = setTimeout(async () => {
+    const timer = setTimeout(async () => {
       const found = await searchCities(q, { preferCountry: prefer });
       if (mine !== seq.current) return;
       setOptions(found);
@@ -46,7 +49,7 @@ export function LocationPicker({ value, onChange, error, label = 'Where you’re
       setSearching(false);
       setOpen(true);
     }, 150);
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
   }, [text, manual, prefer, value]);
 
   useEffect(() => {
@@ -66,7 +69,8 @@ export function LocationPicker({ value, onChange, error, label = 'Where you’re
     setM(next);
     onChange(next.city.trim() && next.countryCode ? { place: next, fromList: false } : null);
   };
-  const sortedCountries = useMemo(() => [...COUNTRIES].sort((a, b) => a[1].localeCompare(b[1])), []);
+  // Country names in the language on screen, sorted the way that language sorts.
+  const sortedCountries = useMemo(() => COUNTRIES.map(([code]) => [code, countryName(code)] as const).sort((a, b) => a[1].localeCompare(b[1], i18n.language)), [i18n.language]);
   const describedBy = [ids.hint, error ? ids.error : ''].filter(Boolean).join(' ');
 
   return (
@@ -85,7 +89,7 @@ export function LocationPicker({ value, onChange, error, label = 'Where you’re
               aria-describedby={describedBy}
               aria-invalid={Boolean(error)}
               autoComplete="off"
-              placeholder="Start typing your city"
+              placeholder={t('LocationPicker.placeholder')}
               value={text}
               onChange={(e) => { setText(e.target.value); if (value?.fromList) onChange(null); }}
               onFocus={() => options.length && setOpen(true)}
@@ -99,7 +103,7 @@ export function LocationPicker({ value, onChange, error, label = 'Where you’re
               className={clsx(inputClass, 'w-full')}
             />
             {open && options.length > 0 && (
-              <ul id={ids.list} role="listbox" aria-label="Cities" className="absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-md border border-line bg-surface-2 py-1 shadow-xl">
+              <ul id={ids.list} role="listbox" aria-label={t('LocationPicker.cities')} className="absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-md border border-line bg-surface-2 py-1 shadow-xl">
                 {options.map((o, i) => (
                   <li key={`${o.city}|${o.region}|${o.countryCode}`} id={`${ids.list}-${i}`} role="option" aria-selected={i === active}
                     onMouseDown={(e) => { e.preventDefault(); pick(o); }} onMouseEnter={() => setActive(i)}
@@ -112,31 +116,31 @@ export function LocationPicker({ value, onChange, error, label = 'Where you’re
             )}
           </div>
           <p id={ids.hint} className="text-xs text-muted" aria-live="polite">
-            {searching ? 'Looking…' : text.trim().length >= 2 && !options.length && !value ? 'No cities match yet. Keep typing, or choose “My town isn’t listed”.' : 'Your city, anywhere in the world. To narrow it, add a comma and your state or country, like “Newark, NJ”. Your profile shows only city and state or region, and only if you choose to show it.'}
+            {searching ? t('LocationPicker.looking') : text.trim().length >= 2 && !options.length && !value ? t('LocationPicker.noMatch') : t('LocationPicker.hint')}
           </p>
-          <button type="button" className="self-start text-sm text-tungsten hover:underline" onClick={() => { setManual(true); onChange(null); }}>My town isn’t listed</button>
+          <button type="button" className="self-start text-sm text-tungsten hover:underline" onClick={() => { setManual(true); onChange(null); }}>{t('LocationPicker.notListed')}</button>
         </>
       ) : (
         <fieldset className="flex min-w-0 flex-col gap-3">
           <legend className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{label}</legend>
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="flex min-w-0 flex-col gap-1">
-              <label htmlFor={ids.country} className="text-xs text-muted">Country</label>
+              <label htmlFor={ids.country} className="text-xs text-muted">{t('LocationPicker.country')}</label>
               <select id={ids.country} value={m.countryCode} onChange={(e) => setManualPlace({ ...m, countryCode: e.target.value, region: '' })} className={clsx(inputClass, 'w-full')}>
                 {sortedCountries.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
               </select>
             </div>
             <div className="flex min-w-0 flex-col gap-1">
-              <label htmlFor={ids.region} className="text-xs text-muted">State or region</label>
+              <label htmlFor={ids.region} className="text-xs text-muted">{t('LocationPicker.region')}</label>
               <input id={ids.region} list={ids.regions} value={m.region} maxLength={PLACE_MAX} onChange={(e) => setManualPlace({ ...m, region: e.target.value })} className={clsx(inputClass, 'w-full')} />
               <datalist id={ids.regions}>{regionList.map((r) => <option key={r} value={r} />)}</datalist>
             </div>
             <div className="flex min-w-0 flex-col gap-1">
-              <label htmlFor={ids.city} className="text-xs text-muted">City or town</label>
+              <label htmlFor={ids.city} className="text-xs text-muted">{t('LocationPicker.city')}</label>
               <input id={ids.city} value={m.city} maxLength={PLACE_MAX} aria-invalid={Boolean(error)} aria-describedby={error ? ids.error : undefined} onChange={(e) => setManualPlace({ ...m, city: e.target.value })} className={clsx(inputClass, 'w-full')} />
             </div>
           </div>
-          <button type="button" className="self-start text-sm text-tungsten hover:underline" onClick={() => { setManual(false); setText(''); onChange(null); }}>Back to the city list</button>
+          <button type="button" className="self-start text-sm text-tungsten hover:underline" onClick={() => { setManual(false); setText(''); onChange(null); }}>{t('LocationPicker.backToList')}</button>
         </fieldset>
       )}
       {error && <p id={ids.error} role="alert" className="text-sm text-danger">{error}</p>}
@@ -147,9 +151,13 @@ export function LocationPicker({ value, onChange, error, label = 'Where you’re
 
 /** The city list's credit, which its licence (CC BY 4.0) asks for wherever it's used. */
 export function GeoNamesCredit() {
+  const { t } = useT('location');
   return (
-    <p className="text-[11px] text-muted">
-      City list from <a href="https://www.geonames.org" target="_blank" rel="noopener noreferrer" className="underline hover:text-tungsten">GeoNames</a>, under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="underline hover:text-tungsten">CC BY 4.0</a>.
+    <p className="min-w-0 break-words text-[11px] text-muted">
+      <Trans t={t} i18nKey="LocationPicker.credit" components={{
+        geo: <a href="https://www.geonames.org" target="_blank" rel="noopener noreferrer" className="underline hover:text-tungsten" />,
+        license: <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="underline hover:text-tungsten" />,
+      }} />
     </p>
   );
 }

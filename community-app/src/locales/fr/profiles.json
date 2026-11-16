@@ -90,11 +90,12 @@
     "toMain": "Vers la colonne principale",
     "toSide": "Vers la colonne latérale",
     "emptyColumn": "Rien dans cette colonne pour l’instant.",
-    "arrangeHint": "Fais glisser les sections par leur poignée, ou utilise Monter, Descendre et les boutons de colonne, puis enregistre. Tous ceux qui voient le profil verront cet ordre.",
+    "arrangeHint": "Faites glisser les sections par leur poignée, ou utilisez Monter, Descendre et les boutons de colonne, puis enregistrez. Tous ceux qui voient le profil verront cet ordre.",
     "auditNote": "La modification est consignée dans le journal d’audit avec votre nom.",
-    "reset": "Réinitialiser",
+    "reset": "Rétablir l’ordre par défaut",
     "saveLayout": "Enregistrer la disposition",
-    "arrange": "Organiser les sections"
+    "arrange": "Organiser les sections",
+    "nothingYet": "Rien ici pour l’instant."
   },
   "PortfolioView": {
     "empty": "Aucun élément de portfolio partagé pour l’instant.",
@@ -203,7 +204,10 @@
     "keptHidden": "Conservé mais masqué : {{sections}}. Ces sections appartiennent à des rôles retirés et reviennent si vous ajoutez à nouveau le rôle.",
     "notSavedOwn": "Votre profil n’a pas été enregistré :",
     "notSavedStaff": "Le profil n’a pas été enregistré :",
-    "save": "Enregistrer le profil"
+    "save": "Enregistrer le profil",
+    "orderTitle": "Ordre des sections",
+    "orderBodyOwn": "Choisissez l’ordre des sections de votre profil : faites-les glisser, ou montez-les et descendez-les. Tous ceux qui voient le profil verront cet ordre. Enregistrez d’abord vos autres modifications : ceci ouvre le profil.",
+    "orderBodyStaff": "Choisissez l’ordre des sections de ce profil : faites-les glisser, ou montez-les et descendez-les. Tous ceux qui voient le profil verront cet ordre. Enregistrez d’abord vos autres modifications : ceci ouvre le profil."
   },
   "BasicsFields": {
     "name": "Nom",
@@ -215,7 +219,10 @@
     "locationPlaceholder": "Brooklyn, NY",
     "bio": "Bio",
     "bioPlaceholder": "Que faites-vous, et que voulez-vous faire ensuite ?",
-    "openToCollaborate": "Afficher « Ouvert aux collaborations » sur mon profil"
+    "openToCollaborate": "Afficher « Ouvert aux collaborations » sur mon profil",
+    "locationHint": "Choisie dans la liste des villes et enregistrée tout de suite.",
+    "locationNotSet": "Pas encore indiquée",
+    "changeLocation": "Changer de lieu"
   },
   "LinksFields": {
     "none": "Pas encore de liens.",
@@ -267,5 +274,22 @@
     "addCount_one": "Ajouter {{count}} crédit",
     "addCount_other": "Ajouter {{count}} crédits",
     "addCredits": "Ajouter des crédits"
+  },
+  "ProfileSectionDnd": {
+    "columns": {
+      "side": "colonne latérale",
+      "main": "colonne principale"
+    },
+    "place": "{{n}} sur {{total}}",
+    "placeIn": "{{n}} sur {{total}} dans la {{column}}",
+    "pickedUp": "Vous avez saisi {{name}}. Utilisez les flèches pour la déplacer, Espace pour la déposer, Échap pour annuler.",
+    "isNow": "{{name}} est maintenant en position {{place}}.",
+    "dropped": "{{name}} déposée, {{place}}. Enregistrez la disposition pour la garder.",
+    "cancelled": "Le déplacement de {{name}} a été annulé.",
+    "instructions": "Pour déplacer cette section, appuyez sur Espace, puis sur les flèches, puis de nouveau sur Espace pour la déposer.",
+    "sectionsIn": "Sections dans la {{column}}",
+    "cardsIn": "Cartes dans la {{column}}",
+    "dropHere": "Déposez une section ici",
+    "drag": "Faire glisser {{name}}, {{place}}"
   }
 }

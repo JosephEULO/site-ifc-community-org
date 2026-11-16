@@ -94,5 +94,29 @@
     "body": "{{name}} comparte su perfil con los miembros del Colectivo: su bio, portafolio y publicaciones. La membresía es gratis.",
     "signIn": "Iniciar sesión",
     "join": "Únete al Colectivo, gratis"
+  },
+  "Arrange": {
+    "open": "Ordenar tarjetas",
+    "region": "Ordenar tarjetas",
+    "hint": "Arrastra las tarjetas por su asa, o usa Subir, Bajar y los botones de columna, y luego guarda. Todos los que vean el perfil verán este orden.",
+    "auditNote": "El cambio queda anotado en el registro de auditoría con tu nombre.",
+    "reset": "Restablecer el orden predeterminado",
+    "save": "Guardar orden",
+    "saveFailed": "No se pudo guardar el orden.",
+    "toMain": "A la columna principal",
+    "toSide": "A la columna lateral",
+    "nothingYet": "Todavía no hay nada aquí."
+  },
+  "CardOrder": {
+    "cards": {
+      "about": "Acerca de",
+      "work": "Trabajo destacado",
+      "projects": "Proyectos recientes",
+      "glance": "De un vistazo",
+      "roles": "Roles y habilidades",
+      "links": "Enlaces"
+    },
+    "unreadable": "No se pudo leer el orden. Inténtalo de nuevo.",
+    "once": "Cada tarjeta tiene que aparecer una sola vez. Recarga la página e inténtalo de nuevo."
   }
 }

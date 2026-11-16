@@ -31,7 +31,8 @@
     "autoTitle": "Translate what members write",
     "autoHelp": "Posts, comments, messages, bios, and event and project descriptions are translated into each reader’s language, once each, and kept. Free with Cloudflare Workers AI up to about 300,000 tokens a day (roughly 1,500 posts); after that, originals show with a Translate button until midnight UTC.",
     "usage": "Today: {{used}} of {{cap}} tokens used, {{translations}} translations made. {{saved}} translations saved in all.",
-    "usagePreview": "Today’s use of the free allowance shows here on the live site."
+    "usagePreview": "Today’s use of the free allowance shows here on the live site.",
+    "memberCap": "Each member’s reading can use up to {{cap}} tokens a day, so nobody uses up the allowance."
   },
   "Footer": {
     "label": "Language"

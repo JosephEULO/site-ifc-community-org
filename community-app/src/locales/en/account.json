@@ -71,7 +71,8 @@
     "couldntCreate": "We couldn't create your account:",
     "demoBadge": "Preview: makes a demo profile in this browser",
     "creating": "Creating…",
-    "create": "Create my account"
+    "create": "Create my account",
+    "newsletterNote": "You'll get our newsletter. You can turn it off anytime in Settings."
   },
   "ForgotPasswordPage": {
     "intro": "Enter the email you joined with and we'll send a link to set a new password.",

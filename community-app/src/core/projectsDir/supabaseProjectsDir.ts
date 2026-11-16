@@ -4,9 +4,9 @@ import type { MemberCard } from '../collab/types';
 import type { WriteResult } from '../profile/schema';
 import type { MockStill, Viewer } from '../types';
 import { reportProblems } from '../moderation/reports';
-import type { ProjectAllowance, ProjectDirEntry, ProjectFormInput, ProjectReportItem, ProjectReviewState } from './types';
+import { projectErrorText, type ProjectAllowance, type ProjectDirEntry, type ProjectFormInput, type ProjectReportItem, type ProjectReviewState } from './types';
 
-const fail = <T,>(e: { message: string }): WriteResult<T> => ({ ok: false, errors: [e.message.replace(/^.*?:\s*/, '')] });
+const fail = <T,>(e: { message: string }): WriteResult<T> => ({ ok: false, errors: [projectErrorText(e.message.replace(/^.*?:\s*/, ''))] });
 type Face = { id: string; handle: string; display_name: string; avatar: MockStill | null };
 type Row = Omit<ProjectDirEntry, 'faces'> & { faces: Face[] };
 const toCard = (f: Face): MemberCard => ({ id: f.id, handle: f.handle, displayName: f.display_name, avatar: f.avatar ?? { from: '#2a2118', to: '#0b0b0d', alt: f.display_name } });

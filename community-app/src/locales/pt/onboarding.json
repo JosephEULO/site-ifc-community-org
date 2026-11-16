@@ -81,7 +81,8 @@
     "locationPlaceholder": "São Paulo, SP",
     "locationHint": "Uma cidade ou região. Você pode ocultá-la nas Configurações.",
     "pronouns": "Pronomes (opcional)",
-    "pronounsPlaceholder": "ela/dela, ele/dele, elu/delu…"
+    "pronounsPlaceholder": "ela/dela, ele/dele, elu/delu…",
+    "locationNotSaved": "Não foi possível salvar sua localização."
   },
   "RolesStep": {
     "onProfile": "No seu perfil:"

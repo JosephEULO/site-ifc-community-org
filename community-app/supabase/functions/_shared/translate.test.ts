@@ -29,6 +29,19 @@ describe('translate (shared)', () => {
     expect(await translateText('Same', 'en', 'en', fake)).toBe('Same');
   });
 
+  it('keeps plain names as written: members’ display names, and capitalised names that do not start a sentence', async () => {
+    const fake = vi.fn(async (t: string) => `[${t}]`);
+    const kept = (text: string, names: string[] = []) => splitForTranslation(text, names).filter((p) => !p.translate).map((p) => p.text);
+    expect(kept('Gracias Luis por el plano', ['Luis Ferreira', 'Luis'])).toEqual(['Luis']);
+    expect(kept('Rodamos con Maya Okafor en São Paulo el sábado.')).toEqual(['Maya Okafor', 'São Paulo']);
+    // A sentence's own first word is not a name: "Gracias" is translated, "Maya Okafor" is not.
+    expect(kept('Gracias Maya Okafor.')).toEqual(['Maya Okafor.']);
+    expect(kept('Buen trabajo. Nos vemos pronto')).toEqual([]);
+    expect(kept('Hola Amara', ['Amara'])).toEqual(['Amara']);
+    expect(await translateText('Gracias Luis, nos vemos', 'es', 'en', fake, ['Luis'])).toBe('[Gracias] Luis[, nos vemos]');
+    expect(splitForTranslation('Gracias Luis por el plano', ['Luis']).map((p) => p.text).join('')).toBe('Gracias Luis por el plano');
+  });
+
   it('calls Workers AI through the binding, or the REST API, or says it is not set up', async () => {
     const run = vi.fn(async () => ({ translated_text: 'Hello' }));
     expect(await workersAiTranslator({ binding: { run } })!('Hola', 'es', 'en')).toBe('Hello');

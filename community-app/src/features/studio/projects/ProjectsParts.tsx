@@ -5,7 +5,7 @@ import { Link } from 'react-router';
 import { useViewer } from '@/core/auth/useViewer';
 import { canModerate } from '@/core/permissions';
 import {
-  createProjectFull, FEATURED_PROJECT_LIMIT, FORMATS, NEEDS, projectLimitMessage, projectProblems, saveFeaturedProjects, saveProjectDetails, STAGES, stageLabel,
+  createProjectFull, FEATURED_PROJECT_LIMIT, FORMATS, NEEDS, projectLimitMessage, projectProblems, saveFeaturedProjects, saveProjectDetails, STAGES,
   toggleProjectBookmark, toggleProjectInterest, type NeedKey, type ProjectAllowance, type ProjectDirEntry, type ProjectFormInput, type StageKey,
 } from '@/core/projectsDir';
 import type { ProjectPreview } from '@/core/types';
@@ -190,7 +190,7 @@ export function CreateProjectButton({ allowance, onCreate }: { allowance: Projec
   if (allowance && !allowance.canCreate && allowance.limit !== null && allowance.nextAt) {
     return (
       <StudioCard className="flex flex-col gap-2 p-4 text-sm" role="status">
-        <p className="font-semibold">Create a Project</p>
+        <p className="font-semibold">{t('Parts.create')}</p>
         <p className="text-text/85">{projectLimitMessage(allowance.limit, allowance.nextAt)}</p>
       </StudioCard>
     );
@@ -208,7 +208,7 @@ export function CreateProjectButton({ allowance, onCreate }: { allowance: Projec
     <div className="flex flex-col gap-1.5">
       <button type="button" className={clsx(goldButton, 'w-full py-3 text-base')} disabled={allowance === undefined} onClick={onCreate}><Icon name="plus" className="size-5" />{t('Parts.create')}</button>
       {allowance?.left != null && allowance.left < (allowance.limit ?? 0) && (
-        <p className="text-center text-xs text-muted">You can start {allowance.left} more {allowance.left === 1 ? 'project' : 'projects'} today.</p>
+        <p className="text-center text-xs text-muted">{t('Parts.leftToday', { count: allowance.left })}</p>
       )}
     </div>
   );

@@ -102,6 +102,39 @@ export interface ProjectReportItem {
 export function projectLimitMessage(limit: number, nextAt: string | null, now = Date.now()): string {
   const wait = nextAt ? new Date(nextAt).getTime() - now : 0;
   const hours = Math.ceil(wait / 3_600_000);
-  const when = wait < 3_600_000 ? 'in under an hour.' : `in about ${hours} ${hours === 1 ? 'hour' : 'hours'}.`;
-  return `You’ve started ${limit} projects today, which is the daily limit. You can start another ${when}`;
+  return wait < 3_600_000
+    ? t('studioProjects:Errors.limitSoon', { limit })
+    : t('studioProjects:Errors.limitHours', { limit, count: hours });
+}
+
+/** The database's English messages for the Projects page, so the live site shows them in the viewer's language too.
+ * The texts match the raise exception lines in 20261117700000_member_projects.sql and 20261117010000_projects_directory.sql. */
+const DB_ERRORS: Record<string, string> = {
+  'Sign in to create a project.': 'signInCreate',
+  'Creating projects comes with the Filmmaker membership and up.': 'tier',
+  'That project isn’t here.': 'notHere',
+  'Only the project’s owner or the team can edit it.': 'ownerOnly',
+  'Sign in to follow a project.': 'signInFollow',
+  'Sign in to save a project.': 'signInSave',
+  'Only the team can pick featured projects.': 'teamFeatures',
+  'Join the Collective to report something.': 'joinToReport',
+  'You can’t report your own project.': 'ownProject',
+  'You’ve already reported this project. A moderator will look at it.': 'alreadyReported',
+  'Only moderators handle reports.': 'modsHandleReports',
+  'These reports were already handled.': 'alreadyHandled',
+  'Only moderators can hide or show a project.': 'modsHide',
+};
+export function projectErrorText(message: string): string {
+  const m = message.replace(/'/g, '’').trim();
+  const key = DB_ERRORS[m];
+  if (key) return t(`studioProjects:Errors.${key}`);
+  const limit = /^You’ve started (\d+) projects today, which is the daily limit\. You can start another (?:in under an hour|in about (\d+) hours?)\.$/.exec(m);
+  if (limit) return limit[2] ? t('studioProjects:Errors.limitHours', { limit: Number(limit[1]), count: Number(limit[2]) }) : t('studioProjects:Errors.limitSoon', { limit: Number(limit[1]) });
+  const featured = /^Feature up to (\d+) projects\.$/.exec(m);
+  if (featured) return t('studioProjects:Errors.featureMax', { n: Number(featured[1]) });
+  const reports = /^You’ve reported (\d+) projects today\. If something else needs a look, tell a moderator\.$/.exec(m);
+  if (reports) return t('studioProjects:Errors.reportLimit', { n: Number(reports[1]) });
+  const note = /^Keep the note under (\d+) characters\.$/.exec(m);
+  if (note) return t('studioProjects:Errors.noteTooLong', { n: Number(note[1]) });
+  return message;
 }

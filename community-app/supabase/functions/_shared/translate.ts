@@ -89,10 +89,59 @@ const KEEP = /(```[\s\S]*?```|`[^`\n]*`|\]\([^)\s]+\)|https?:\/\/[^\s)]+|www\.[^
 // Markdown at the start of a line: list bullets, numbers, quotes, headings.
 const LINE_START = /^(\s*(?:[-*+]|\d+[.)]|>|#{1,6})\s+)/;
 
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** Two or more capitalised words in a row ("Maya Okafor", "São Paulo", "Rough Cuts"): most likely a name. */
+const CAPS_RUN = /\p{Lu}[\p{Ll}\p{M}]+(?:[ '’-]\p{Lu}[\p{Ll}\p{M}]+)+/gu;
+
+/**
+ * Plain names written without @ are kept as written too, as well as can be told: the names passed in (the author's
+ * and other members' display names) wherever they appear, and runs of two or more capitalised words that don't start
+ * a sentence. Display names are never sent to translation on their own.
+ */
+function keepNames(segment: string, names: RegExp | null): Array<{ text: string; translate: boolean }> {
+  const spans: Array<[number, number]> = [];
+  if (names) for (const m of segment.matchAll(names)) spans.push([m.index ?? 0, (m.index ?? 0) + m[0].length]);
+  for (const m of segment.matchAll(CAPS_RUN)) {
+    let start = m.index ?? 0;
+    const end = start + m[0].length;
+    // The first word of a sentence is capitalised anyway: keep only the words after it, if two or more remain.
+    const before = segment.slice(0, start);
+    if (before.trim() === '' || /[.!?¡¿:;]\s*$/u.test(before)) {
+      const words = m[0].split(/[ '’-]/u);
+      if (words.length < 3) continue;
+      start += words[0]!.length + 1;
+    }
+    spans.push([start, end]);
+  }
+  if (!spans.length) return [{ text: segment, translate: true }];
+  spans.sort((x, y) => x[0] - y[0]);
+  const out: Array<{ text: string; translate: boolean }> = [];
+  let at = 0;
+  for (const [s0, e0] of spans) {
+    if (e0 <= at) continue;
+    const s1 = Math.max(s0, at);
+    if (s1 > at) out.push({ text: segment.slice(at, s1), translate: true });
+    out.push({ text: segment.slice(s1, e0), translate: false });
+    at = e0;
+  }
+  if (at < segment.length) out.push({ text: segment.slice(at), translate: true });
+  return out;
+}
+
 /** The parts of a text to translate, and the parts to keep exactly as written (in order, so joining gives the text back). */
-export function splitForTranslation(text: string): Part[] {
+export function splitForTranslation(text: string, names: readonly string[] = []): Part[] {
+  const usable = [...new Set(names.map((n) => n.trim()).filter((n) => n.length >= 2))].sort((x, y) => y.length - x.length);
+  const nameRe = usable.length ? new RegExp(`(?<![\\p{L}\\p{N}])(?:${usable.map(escapeRe).join('|')})(?![\\p{L}\\p{N}])`, 'gu') : null;
   const out: Part[] = [];
   const push = (t: string, translate: boolean) => {
+    if (!t) return;
+    if (translate) {
+      const pieces = keepNames(t, nameRe);
+      if (pieces.length > 1 || !pieces[0]!.translate) { for (const p of pieces) pushOne(p.text, p.translate); return; }
+    }
+    pushOne(t, translate);
+  };
+  const pushOne = (t: string, translate: boolean) => {
     if (!t) return;
     const last = out[out.length - 1];
     const worth = translate && /\p{L}{2,}/u.test(t);
@@ -129,9 +178,9 @@ export function estimateTokens(text: string): number {
  * Translates the translatable parts (keeping their own leading and trailing spaces) and joins everything back.
  * At most 40 parts are sent; a text with more is translated as far as that and the rest kept as written.
  */
-export async function translateText(text: string, from: TranslatableLanguage, to: TranslatableLanguage, translator: Translator): Promise<string> {
+export async function translateText(text: string, from: TranslatableLanguage, to: TranslatableLanguage, translator: Translator, names: readonly string[] = []): Promise<string> {
   if (from === to) return text;
-  const parts = splitForTranslation(text);
+  const parts = splitForTranslation(text, names);
   let sent = 0;
   const done = await Promise.all(parts.map(async (p) => {
     if (!p.translate || sent >= 40) return p.text;

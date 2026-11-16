@@ -155,9 +155,9 @@ function Editor({ member }: { member: Member }) {
       </section>
 
       <section aria-labelledby="order-h" className="flex flex-col gap-2">
-        <h2 id="order-h" className="font-display text-3xl">Section order</h2>
-        <p className="text-sm text-muted">Choose the order of the sections on {isOwn ? 'your' : 'this'} profile: drag them, or move them up and down. Everyone who views the profile sees that order. Save your other changes first: this opens the profile.</p>
-        <Link to={`/members/${member.handle}?arrange=1`} className="label-caps self-start border border-line px-4 py-2 text-text hover:border-tungsten hover:text-tungsten">Arrange sections</Link>
+        <h2 id="order-h" className="font-display text-3xl">{t('ProfileEditorPage.orderTitle')}</h2>
+        <p className="text-sm text-muted">{isOwn ? t('ProfileEditorPage.orderBodyOwn') : t('ProfileEditorPage.orderBodyStaff')}</p>
+        <Link to={`/members/${member.handle}?arrange=1`} className="label-caps self-start border border-line px-4 py-2 text-text hover:border-tungsten hover:text-tungsten">{t('ProfileSections.arrange')}</Link>
       </section>
 
       {!isOwn && canManageSignIn(viewer, member) && <SignInSection member={member} />}

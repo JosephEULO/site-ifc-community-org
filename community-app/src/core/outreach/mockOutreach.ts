@@ -9,7 +9,8 @@ import { store } from '../api/store';
 import { isSuperAdmin } from '../permissions';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
-import { draftProblems, looksLikeEmail, MAX_NEWSLETTER_CARDS, SIGNUP_DONE, type NewsletterCard, type NewsletterCardChoices, STATUS_PAGE_PATTERN, type MyNewsletter, type NewsletterIssue, type NewsletterSignupConfig, type NewsletterStatus, type NewsletterVisitor, type PushAdminStatus, type PushConfig, type ServiceSettings } from './types';
+import { t } from '@/core/i18n';
+import { draftProblems, looksLikeEmail, MAX_NEWSLETTER_CARDS, type NewsletterCard, type NewsletterCardChoices, STATUS_PAGE_PATTERN, type MyNewsletter, type NewsletterIssue, type NewsletterSignupConfig, type NewsletterStatus, type NewsletterVisitor, type PushAdminStatus, type PushConfig, type ServiceSettings } from './types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 100;
 const delay = <T,>(v: T): Promise<T> => new Promise((r) => setTimeout(() => r(v), LATENCY_MS));
@@ -31,7 +32,8 @@ export function setDemoServiceKeys(keys: Partial<State['keys']>) { set({ keys: {
 const has = (names: string[]) => { const saved = new Set(demoSavedKeyNames()); return names.every((n) => saved.has(n)); };
 const brevoKeys = () => state.keys.brevo || has(['BREVO_API_KEY', 'BREVO_SENDER_EMAIL', 'BREVO_SENDER_NAME']);
 const oneSignalKeys = () => state.keys.onesignal || has(['ONESIGNAL_APP_ID', 'ONESIGNAL_API_KEY']);
-const ONLY_ADMIN = 'Only the Super Admin writes and sends the newsletter.';
+// Errors are worded when they're shown (in the viewer's language), never at module level.
+const onlyAdmin = () => t('outreach:Errors.onlyAdmin');
 // On by default (Joey 2026-11-16): every real member gets it unless they turned it off. Never AI accounts or demo people.
 const getsNewsletter = (m: { id: string; isAi?: boolean; isDemo?: boolean; deletedAt?: string } | null | undefined) =>
   Boolean(m && !m.deletedAt && !m.isAi && !m.isDemo && state.optIn[m.id] !== false);
@@ -52,7 +54,7 @@ export function newsletterAdminStatus(claimed: Viewer): Promise<NewsletterStatus
 }
 
 export function saveNewsletterDraft(claimed: Viewer, id: string | null, subject: string, body: string): Promise<WriteResult<NewsletterStatus>> {
-  if (!isSuperAdmin(trusted(claimed))) return fail(ONLY_ADMIN);
+  if (!isSuperAdmin(trusted(claimed))) return fail(onlyAdmin());
   const problems = draftProblems(subject, body);
   if (problems.length) return fail(...problems);
   const now = new Date().toISOString();
@@ -61,8 +63,8 @@ export function saveNewsletterDraft(claimed: Viewer, id: string | null, subject:
     set({ issues: [issue, ...state.issues] });
   } else {
     const cur = state.issues.find((i) => i.id === id);
-    if (!cur) return fail('That newsletter isn’t there any more.');
-    if (cur.status !== 'draft') return fail('That newsletter has been sent, so it can’t be changed.');
+    if (!cur) return fail(t('outreach:Errors.gone'));
+    if (cur.status !== 'draft') return fail(t('outreach:Errors.sentNoChange'));
     const changed = cur.subject !== subject.trim() || cur.body !== body.trim();
     set({ issues: state.issues.map((i) => (i.id === id ? { ...i, subject: subject.trim(), body: body.trim(), updatedAt: now, testSent: changed ? false : i.testSent } : i)) });
   }
@@ -70,37 +72,37 @@ export function saveNewsletterDraft(claimed: Viewer, id: string | null, subject:
 }
 
 export function deleteNewsletterDraft(claimed: Viewer, id: string): Promise<WriteResult<NewsletterStatus>> {
-  if (!isSuperAdmin(trusted(claimed))) return fail(ONLY_ADMIN);
-  if (state.issues.some((i) => i.id === id && i.status !== 'draft')) return fail('Only drafts can be deleted.');
+  if (!isSuperAdmin(trusted(claimed))) return fail(onlyAdmin());
+  if (state.issues.some((i) => i.id === id && i.status !== 'draft')) return fail(t('outreach:Errors.onlyDrafts'));
   set({ issues: state.issues.filter((i) => i.id !== id) });
   return ok(status());
 }
 
 export function sendNewsletterTest(claimed: Viewer, id: string): Promise<WriteResult<NewsletterStatus>> {
-  if (!isSuperAdmin(trusted(claimed))) return fail(ONLY_ADMIN);
-  if (!adminStore.isModuleOn('newsletter')) return fail('Switch the Newsletter on in Admin, Modules first.');
-  if (!state.issues.some((i) => i.id === id && i.status === 'draft')) return fail('Only a draft can be tested.');
+  if (!isSuperAdmin(trusted(claimed))) return fail(onlyAdmin());
+  if (!adminStore.isModuleOn('newsletter')) return fail(t('outreach:Errors.moduleFirst'));
+  if (!state.issues.some((i) => i.id === id && i.status === 'draft')) return fail(t('outreach:Errors.onlyDraftTest'));
   // The preview sends nothing: the test copy counts as arrived.
   set({ issues: state.issues.map((i) => (i.id === id ? { ...i, testSent: true } : i)) });
   return ok(status());
 }
 
 export function sendNewsletter(claimed: Viewer, id: string): Promise<WriteResult<NewsletterStatus>> {
-  if (!isSuperAdmin(trusted(claimed))) return fail(ONLY_ADMIN);
-  if (!adminStore.isModuleOn('newsletter')) return fail('Switch the Newsletter on in Admin, Modules first.');
+  if (!isSuperAdmin(trusted(claimed))) return fail(onlyAdmin());
+  if (!adminStore.isModuleOn('newsletter')) return fail(t('outreach:Errors.moduleFirst'));
   const cur = state.issues.find((i) => i.id === id);
-  if (!cur || cur.status !== 'draft') return fail('That newsletter has already been sent.');
-  if (!cur.testSent) return fail('Send yourself a test copy first, and send this once it has arrived.');
+  if (!cur || cur.status !== 'draft') return fail(t('outreach:Errors.alreadySent'));
+  if (!cur.testSent) return fail(t('outreach:Errors.testFirst'));
   const n = subscribers();
-  if (!n) return fail('No one gets the newsletter right now, so there is no one to send it to.');
+  if (!n) return fail(t('outreach:Errors.noOne'));
   // The preview sends nothing: the issue shows as sending, with every copy waiting.
   set({ issues: state.issues.map((i) => (i.id === id ? { ...i, status: 'sending', body: null, recipients: n, waiting: n, queuedAt: new Date().toISOString() } : i)) });
   return ok(status());
 }
 
 export function cancelNewsletter(claimed: Viewer, id: string): Promise<WriteResult<NewsletterStatus>> {
-  if (!isSuperAdmin(trusted(claimed))) return fail(ONLY_ADMIN);
-  if (!state.issues.some((i) => i.id === id && i.status === 'sending')) return fail('Only a newsletter that is still sending can be stopped.');
+  if (!isSuperAdmin(trusted(claimed))) return fail(onlyAdmin());
+  if (!state.issues.some((i) => i.id === id && i.status === 'sending')) return fail(t('outreach:Errors.onlySending'));
   set({ issues: state.issues.map((i) => (i.id === id ? { ...i, status: 'cancelled', waiting: 0, finishedAt: new Date().toISOString() } : i)) });
   return ok(status());
 }
@@ -112,7 +114,7 @@ export function myNewsletter(claimed: Viewer): Promise<MyNewsletter> {
 
 export function setNewsletterOptIn(claimed: Viewer, optIn: boolean): Promise<WriteResult<boolean>> {
   const v = trusted(claimed);
-  if (!v.member) return fail('Sign in to change your newsletter setting.');
+  if (!v.member) return fail(t('outreach:Errors.signInNewsletter'));
   set({ optIn: { ...state.optIn, [v.member.id]: optIn } });
   return ok(optIn);
 }
@@ -128,8 +130,8 @@ let lastToken: string | null = null;
 /** The token the preview's last sign-up would have emailed (tests and the demo use it). */
 export const lastDemoConfirmToken = () => lastToken;
 export function signUpForNewsletter(email: string): Promise<WriteResult<string>> {
-  if (!signupOn()) return fail('Newsletter sign-up isn’t open right now.');
-  if (!looksLikeEmail(email)) return fail('Enter a valid email address.');
+  if (!signupOn()) return fail(t('outreach:Errors.signupClosed'));
+  if (!looksLikeEmail(email)) return fail(t('outreach:Errors.invalidEmail'));
   const e = email.trim().toLowerCase();
   const cur = state.visitors.find((v) => v.email === e);
   // Already confirmed: the same answer, and nothing new (the preview has no members' emails to match).
@@ -138,7 +140,7 @@ export function signUpForNewsletter(email: string): Promise<WriteResult<string>>
     const now = new Date().toISOString();
     set({ visitors: cur ? state.visitors.map((v) => (v.email === e ? { ...v, consentedAt: now, token: lastToken } : v)) : [...state.visitors, { id: `nv-${Date.now().toString(36)}`, email: e, consentedAt: now, confirmedAt: null, token: lastToken }] });
   }
-  return ok(SIGNUP_DONE);
+  return ok(t('outreach:Errors.signupDone'));
 }
 export function confirmNewsletterSignup(token: string): Promise<boolean> {
   const v = /^[0-9a-f]{64}$/.test(token) ? state.visitors.find((x) => x.token === token) : undefined;
@@ -153,7 +155,7 @@ export function newsletterVisitors(claimed: Viewer, search = ''): Promise<Newsle
     .map(({ token: _token, ...v }) => v));
 }
 // Post and event cards (file 57): public posts and upcoming events, as anyone may see them.
-const plain = (t: string) => t.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_#>`~|]+/g, '').trim();
+const plain = (s: string) => s.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_#>`~|]+/g, '').trim();
 export async function newsletterCardChoices(claimed: Viewer): Promise<NewsletterCardChoices | null> {
   if (!isSuperAdmin(trusted(claimed))) return null;
   const since = Date.now() - 45 * 86400_000;
@@ -163,8 +165,8 @@ export async function newsletterCardChoices(claimed: Viewer): Promise<Newsletter
     .map(({ post, author }): NewsletterCard => {
       const text = plain(post.body);
       const [first, ...rest] = text.split('\n');
-      return { kind: 'post', id: post.id, title: (first || `A post from ${author.displayName}`).slice(0, 90), summary: rest.join(' ').replace(/\s+/g, ' ').trim().slice(0, 160) || null,
-        by: author.displayName + (author.isAi ? ' (AI)' : ''), date: post.createdAt, image: null, colour: post.media && 'still' in post.media ? post.media.still.from : null, link: `/posts/${post.id}` };
+      return { kind: 'post', id: post.id, title: (first || t('outreach:Demo.postFrom', { name: author.displayName })).slice(0, 90), summary: rest.join(' ').replace(/\s+/g, ' ').trim().slice(0, 160) || null,
+        by: author.isAi ? t('outreach:Demo.aiName', { name: author.displayName }) : author.displayName, date: post.createdAt, image: null, colour: post.media && 'still' in post.media ? post.media.still.from : null, link: `/posts/${post.id}` };
     });
   const now = new Date().toISOString();
   const events = (await getEvents())
@@ -174,17 +176,17 @@ export async function newsletterCardChoices(claimed: Viewer): Promise<Newsletter
   return { posts, events };
 }
 export async function setNewsletterCards(claimed: Viewer, id: string, picks: { kind: 'post' | 'event'; id: string }[]): Promise<WriteResult<NewsletterCard[]>> {
-  if (!isSuperAdmin(trusted(claimed))) return fail(ONLY_ADMIN);
+  if (!isSuperAdmin(trusted(claimed))) return fail(onlyAdmin());
   const cur = state.issues.find((i) => i.id === id);
-  if (!cur) return fail('That newsletter isn’t there any more.');
-  if (cur.status !== 'draft') return fail('That newsletter has been sent, so it can’t be changed.');
-  if (picks.length > MAX_NEWSLETTER_CARDS) return fail('Pick up to 6 posts and events.');
+  if (!cur) return fail(t('outreach:Errors.gone'));
+  if (cur.status !== 'draft') return fail(t('outreach:Errors.sentNoChange'));
+  if (picks.length > MAX_NEWSLETTER_CARDS) return fail(t('outreach:Errors.maxCards', { max: MAX_NEWSLETTER_CARDS }));
   const choices = (await newsletterCardChoices(claimed))!;
   const all = [...choices.posts, ...choices.events];
   const out: NewsletterCard[] = [];
   for (const p of picks) {
     const card = all.find((c) => c.kind === p.kind && c.id === p.id);
-    if (!card) return fail('Only public posts and upcoming public events can go in the newsletter.');
+    if (!card) return fail(t('outreach:Errors.onlyPublic'));
     if (!out.some((c) => c.id === card.id)) out.push(card);
   }
   const changed = JSON.stringify(out) !== JSON.stringify(state.cards[id] ?? []);
@@ -196,7 +198,7 @@ export function newsletterAdminCards(claimed: Viewer): Promise<Record<string, Ne
 }
 
 export function removeNewsletterVisitor(claimed: Viewer, id: string): Promise<WriteResult<NewsletterStatus>> {
-  if (!isSuperAdmin(trusted(claimed))) return fail(ONLY_ADMIN);
+  if (!isSuperAdmin(trusted(claimed))) return fail(onlyAdmin());
   set({ visitors: state.visitors.filter((v) => v.id !== id) });
   return ok(status());
 }
@@ -207,20 +209,20 @@ export function serviceSettings(claimed: Viewer): Promise<ServiceSettings | null
 }
 
 export async function saveServiceSettings(claimed: Viewer, patch: Partial<Pick<ServiceSettings, 'uptimeStatusUrl' | 'newsletterDailyCap' | 'newsletterConfirmCap'>>): Promise<WriteResult<ServiceSettings>> {
-  if (!isSuperAdmin(trusted(claimed))) return fail('Only the Super Admin changes these settings.');
+  if (!isSuperAdmin(trusted(claimed))) return fail(t('outreach:Errors.onlyAdminSettings'));
   if ('uptimeStatusUrl' in patch) {
     const url = (patch.uptimeStatusUrl ?? '').trim();
-    if (url && (url.length > 300 || !STATUS_PAGE_PATTERN.test(url))) return fail('Paste the status page’s full address, starting with https://.');
+    if (url && (url.length > 300 || !STATUS_PAGE_PATTERN.test(url))) return fail(t('outreach:Errors.statusUrl'));
     set({ uptimeStatusUrl: url || null });
   }
   if ('newsletterDailyCap' in patch) {
     const cap = Number(patch.newsletterDailyCap);
-    if (!Number.isInteger(cap) || cap < 1 || cap > 300) return fail('The daily limit is a number from 1 to 300 (Brevo’s free plan sends 300 a day).');
+    if (!Number.isInteger(cap) || cap < 1 || cap > 300) return fail(t('outreach:Errors.dailyCap'));
     set({ dailyCap: cap });
   }
   if ('newsletterConfirmCap' in patch) {
     const cap = Number(patch.newsletterConfirmCap);
-    if (!Number.isInteger(cap) || cap < 1 || cap > 300) return fail('The confirm emails’ daily limit is a number from 1 to 300.');
+    if (!Number.isInteger(cap) || cap < 1 || cap > 300) return fail(t('outreach:Errors.confirmCap'));
     set({ confirmCap: cap });
   }
   return ok((await serviceSettings(claimed))!);
@@ -235,8 +237,8 @@ export function pushConfig(claimed: Viewer): Promise<PushConfig> {
 
 export function setPushOptIn(claimed: Viewer, optIn: boolean): Promise<WriteResult<boolean>> {
   const v = trusted(claimed);
-  if (!v.member) return fail('Sign in to change your notification settings.');
-  if (optIn && !adminStore.isModuleOn('push_notifications')) return fail('Phone and browser notifications aren’t switched on yet.');
+  if (!v.member) return fail(t('outreach:Errors.signInPush'));
+  if (optIn && !adminStore.isModuleOn('push_notifications')) return fail(t('outreach:Errors.pushOff'));
   set({ push: { ...state.push, [v.member.id]: optIn } });
   return ok(optIn);
 }

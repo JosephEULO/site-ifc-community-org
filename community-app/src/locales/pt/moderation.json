@@ -95,5 +95,21 @@
     "characters": "{{n}}/{{max}} caracteres",
     "sending": "Enviando…",
     "send": "Enviar denúncia"
+  },
+  "ProjectReports": {
+    "title": "Projetos denunciados",
+    "empty": "Nenhum projeto denunciado no momento.",
+    "reports_one": "{{count}} denúncia",
+    "reports_other": "{{count}} denúncias",
+    "reportedProject": "Projeto denunciado",
+    "firstReported": "primeira denúncia {{ago}}",
+    "alreadyHidden": "Já está oculto",
+    "hiddenWaiting": "Oculto enquanto aguarda",
+    "byOwner": "de <a>{{name}}</a>",
+    "reasons": "Motivos",
+    "note": "Nota para o registro de auditoria (opcional)",
+    "keepHidden": "Manter o projeto oculto",
+    "hide": "Ocultar projeto",
+    "leaveUp": "Deixar visível"
   }
 }

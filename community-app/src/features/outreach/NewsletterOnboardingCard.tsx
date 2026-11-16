@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useViewer } from '@/core/auth/useViewer';
 import { myNewsletter, setNewsletterOptIn } from '@/core/outreach';
 import { Card, ErrorList, Switch } from '@/design-system';
+import { useT } from '@/core/i18n';
 
 /**
  * The newsletter in a new member's setup (Joey 2026-11-16: "Include it during new member onboarding"). Says they'll get
@@ -10,6 +11,7 @@ import { Card, ErrorList, Switch } from '@/design-system';
  * while the Newsletter is on.
  */
 export function NewsletterOnboardingCard() {
+  const { t } = useT('outreach');
   const { viewer } = useViewer();
   const qc = useQueryClient();
   const [errors, setErrors] = useState<string[]>([]);
@@ -27,12 +29,12 @@ export function NewsletterOnboardingCard() {
     <Card as="section" aria-labelledby="onboarding-newsletter" className="flex w-full max-w-xl flex-col gap-3 p-5">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h2 id="onboarding-newsletter" className="font-display text-2xl">The community newsletter</h2>
-          <p className="mt-1 text-sm text-muted">You’ll get it by email now and then: what members are making, workshops and events. Turn it off here if you’d rather not, or any time in Settings.</p>
+          <h2 id="onboarding-newsletter" className="font-display text-2xl">{t('NewsletterOnboardingCard.title')}</h2>
+          <p className="mt-1 text-sm text-muted">{t('NewsletterOnboardingCard.body')}</p>
         </div>
-        <Switch label="Community newsletter" checked={news.optIn} onChange={(v) => void toggle(v)} />
+        <Switch label={t('NewsletterOnboardingCard.switch')} checked={news.optIn} onChange={(v) => void toggle(v)} />
       </div>
-      <ErrorList errors={errors} title="That didn't change:" />
+      <ErrorList errors={errors} title={t('NewsletterOnboardingCard.errorsTitle')} />
     </Card>
   );
 }

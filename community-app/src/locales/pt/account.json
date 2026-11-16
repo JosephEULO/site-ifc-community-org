@@ -71,7 +71,8 @@
     "couldntCreate": "Não conseguimos criar sua conta:",
     "demoBadge": "Prévia: cria um perfil de demonstração neste navegador",
     "creating": "Criando…",
-    "create": "Criar minha conta"
+    "create": "Criar minha conta",
+    "newsletterNote": "Você vai receber nossa newsletter. Pode desativá-la quando quiser em Configurações."
   },
   "ForgotPasswordPage": {
     "intro": "Digite o e-mail com que você se cadastrou e enviaremos um link para criar uma nova senha.",

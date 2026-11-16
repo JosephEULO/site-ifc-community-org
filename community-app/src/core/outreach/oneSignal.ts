@@ -4,6 +4,8 @@
  * is known to OneSignal only by their profile id (the external id); no name or email goes to OneSignal from here.
  * The worker file public/OneSignalSDKWorker.js must sit at the site's root (OneSignal's rule).
  */
+import { t } from '@/core/i18n';
+
 interface OneSignalApi {
   init(opts: Record<string, unknown>): Promise<void>;
   login(externalId: string): Promise<void>;
@@ -47,7 +49,7 @@ function load(appId: string): Promise<OneSignalApi> {
     });
     if (!document.querySelector(`script[src="${SDK}"]`)) {
       const s = document.createElement('script');
-      s.src = SDK; s.defer = true; s.onerror = () => reject(new Error('The notification service couldn’t load. A blocker in the browser may stop it.'));
+      s.src = SDK; s.defer = true; s.onerror = () => reject(new Error(t('outreach:Errors.sdkLoad')));
       document.head.appendChild(s);
     }
   });

@@ -94,5 +94,29 @@
     "body": "{{name}} shares their profile with Collective members: their bio, portfolio and posts. Membership is free.",
     "signIn": "Sign in",
     "join": "Join the Collective, free"
+  },
+  "Arrange": {
+    "open": "Arrange cards",
+    "region": "Arrange cards",
+    "hint": "Drag cards by their handle, or use Up, Down and the column buttons, then save. Everyone who views the profile sees this order.",
+    "auditNote": "The change is noted in the Audit log with your name.",
+    "reset": "Reset to default",
+    "save": "Save order",
+    "saveFailed": "The order couldn’t be saved.",
+    "toMain": "To main column",
+    "toSide": "To side column",
+    "nothingYet": "Nothing here yet."
+  },
+  "CardOrder": {
+    "cards": {
+      "about": "About",
+      "work": "Featured work",
+      "projects": "Recent projects",
+      "glance": "At a glance",
+      "roles": "Roles and skills",
+      "links": "Links"
+    },
+    "unreadable": "The order couldn’t be read. Try again.",
+    "once": "Every card has to appear once. Reload and try again."
   }
 }

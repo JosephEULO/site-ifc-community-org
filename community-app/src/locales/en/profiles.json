@@ -92,9 +92,10 @@
     "emptyColumn": "Nothing in this column yet.",
     "arrangeHint": "Drag sections by their handle, or use Up, Down and the column buttons, then save. Everyone who views the profile sees this order.",
     "auditNote": "The change is noted in the Audit log with your name.",
-    "reset": "Reset",
+    "reset": "Reset to default",
     "saveLayout": "Save layout",
-    "arrange": "Arrange sections"
+    "arrange": "Arrange sections",
+    "nothingYet": "Nothing here yet."
   },
   "PortfolioView": {
     "empty": "No portfolio items shared yet.",
@@ -203,7 +204,10 @@
     "keptHidden": "Kept but hidden: {{sections}}. These belong to roles you removed and come back if you add the role again.",
     "notSavedOwn": "Your profile wasn't saved:",
     "notSavedStaff": "The profile wasn't saved:",
-    "save": "Save profile"
+    "save": "Save profile",
+    "orderTitle": "Section order",
+    "orderBodyOwn": "Choose the order of the sections on your profile: drag them, or move them up and down. Everyone who views the profile sees that order. Save your other changes first: this opens the profile.",
+    "orderBodyStaff": "Choose the order of the sections on this profile: drag them, or move them up and down. Everyone who views the profile sees that order. Save your other changes first: this opens the profile."
   },
   "BasicsFields": {
     "name": "Name",
@@ -215,7 +219,10 @@
     "locationPlaceholder": "Brooklyn, NY",
     "bio": "Bio",
     "bioPlaceholder": "What do you make, and what do you want to make next?",
-    "openToCollaborate": "Show “Open to collaborate” on my profile"
+    "openToCollaborate": "Show “Open to collaborate” on my profile",
+    "locationHint": "Picked from the city list and saved straight away.",
+    "locationNotSet": "Not set yet",
+    "changeLocation": "Change location"
   },
   "LinksFields": {
     "none": "No links yet.",
@@ -267,5 +274,22 @@
     "addCount_one": "Add {{count}} credit",
     "addCount_other": "Add {{count}} credits",
     "addCredits": "Add credits"
+  },
+  "ProfileSectionDnd": {
+    "columns": {
+      "side": "side column",
+      "main": "main column"
+    },
+    "place": "{{n}} of {{total}}",
+    "placeIn": "{{n}} of {{total}} in the {{column}}",
+    "pickedUp": "Picked up {{name}}. Use the arrow keys to move it, Space to drop it, Escape to cancel.",
+    "isNow": "{{name}} is now {{place}}.",
+    "dropped": "Dropped {{name}}, {{place}}. Save the layout to keep it.",
+    "cancelled": "Moving {{name}} was cancelled.",
+    "instructions": "To move this section, press Space, then the arrow keys, then Space again to drop it.",
+    "sectionsIn": "Sections in the {{column}}",
+    "cardsIn": "Cards in the {{column}}",
+    "dropHere": "Drop a section here",
+    "drag": "Drag {{name}}, {{place}}"
   }
 }

@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -7,6 +7,7 @@ import { routes } from '@/app/router';
 import { useSession } from '@/core/auth/session';
 import { iconKindFor } from './SocialIcon';
 import { adminStore } from '@/core/api/adminStore';
+import { chooseLanguageNow as showLanguage } from '@/core/languages';
 
 function renderAt(path: string, accountId: string) {
   useSession.setState({ accountId });
@@ -79,6 +80,17 @@ describe('moving profile sections between columns (Joey, 2026-11-14)', () => {
     await user.click(screen.getByRole('button', { name: 'Save layout' }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Arrange sections' })).toBeInTheDocument(), W);
     expect(adminStore.audit().some((e) => e.actorId === 'm-sam' && /Maya Okafor/.test(e.summary) && /layout/i.test(`${e.summary} ${e.detail ?? ''}`))).toBe(true);
+  });
+
+  it('arranging shows its own wording in Spanish', { timeout: 20000 }, async () => {
+    await act(() => showLanguage('es'));
+    const user = userEvent.setup();
+    renderAt('/members/maya-okafor', 'member');
+    await user.click(await screen.findByRole('button', { name: 'Ordenar secciones' }, W));
+    expect(screen.getByRole('button', { name: 'Arrastrar Roles, 1 de 3' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Secciones en la columna lateral' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Restablecer el orden predeterminado' })).toBeInTheDocument();
+    await act(() => showLanguage('en'));
   });
 
   it('another member sees no Arrange button', async () => {

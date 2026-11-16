@@ -29,7 +29,9 @@
     "mineEmpty": "Projects you create or join show here.",
     "opps": "Collaboration Opportunities",
     "spotlight": "Project Spotlight",
-    "castingNow": "Casting Now"
+    "castingNow": "Casting Now",
+    "leftToday_one": "You can start {{count}} more project today.",
+    "leftToday_other": "You can start {{count}} more projects today."
   },
   "Dialog": {
     "edit": "Edit {{title}}",
@@ -89,5 +91,26 @@
     "showing_other": "Showing {{shown}} of {{count}} projects",
     "loadMore": "Load more",
     "aside": "Your projects"
+  },
+  "Errors": {
+    "limitSoon": "You’ve started {{limit}} projects today, which is the daily limit. You can start another in under an hour.",
+    "limitHours_one": "You’ve started {{limit}} projects today, which is the daily limit. You can start another in about {{count}} hour.",
+    "limitHours_other": "You’ve started {{limit}} projects today, which is the daily limit. You can start another in about {{count}} hours.",
+    "signInCreate": "Sign in to create a project.",
+    "tier": "Creating projects comes with the Filmmaker membership and up.",
+    "notHere": "That project isn’t here.",
+    "ownerOnly": "Only the project’s owner or the team can edit it.",
+    "signInFollow": "Sign in to follow a project.",
+    "signInSave": "Sign in to save a project.",
+    "teamFeatures": "Only the team can pick featured projects.",
+    "featureMax": "Feature up to {{n}} projects.",
+    "joinToReport": "Join the Collective to report something.",
+    "ownProject": "You can’t report your own project.",
+    "alreadyReported": "You’ve already reported this project. A moderator will look at it.",
+    "reportLimit": "You’ve reported {{n}} projects today. If something else needs a look, tell a moderator.",
+    "modsHandleReports": "Only moderators handle reports.",
+    "noteTooLong": "Keep the note under {{n}} characters.",
+    "alreadyHandled": "These reports were already handled.",
+    "modsHide": "Only moderators can hide or show a project."
   }
 }

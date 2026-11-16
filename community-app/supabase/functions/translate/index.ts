@@ -22,15 +22,16 @@ import {
   type TranslatableLanguage,
 } from '../_shared/translate.ts';
 
-const SOURCE: Record<string, { table: string; key: string }> = {
-  post: { table: 'posts', key: 'id' },
-  comment: { table: 'comments', key: 'id' },
-  message: { table: 'direct_messages', key: 'id' },
-  lounge: { table: 'lounge_messages', key: 'id' },
-  profile: { table: 'profiles', key: 'id' },
-  listing: { table: 'talent_listings', key: 'profile_id' },
-  event: { table: 'events', key: 'id' },
-  project: { table: 'projects', key: 'id' },
+// author: who wrote it, so their display name (and the reader's) is kept as written when it appears as plain text.
+const SOURCE: Record<string, { table: string; key: string; author: string }> = {
+  post: { table: 'posts', key: 'id', author: 'author_id' },
+  comment: { table: 'comments', key: 'id', author: 'author_id' },
+  message: { table: 'direct_messages', key: 'id', author: 'sender_id' },
+  lounge: { table: 'lounge_messages', key: 'id', author: 'author_id' },
+  profile: { table: 'profiles', key: 'id', author: 'id' },
+  listing: { table: 'talent_listings', key: 'profile_id', author: 'profile_id' },
+  event: { table: 'events', key: 'id', author: 'created_by' },
+  project: { table: 'projects', key: 'id', author: 'owner_id' },
 };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isLang = (v: unknown): v is TranslatableLanguage => typeof v === 'string' && (TRANSLATABLE_LANGUAGES as readonly string[]).includes(v);
@@ -38,9 +39,9 @@ const isLang = (v: unknown): v is TranslatableLanguage => typeof v === 'string' 
 interface Item { kind: string; id: string; field: string }
 interface Answer extends Item { status: 'ok' | 'same' | 'unknown' | 'unavailable' | 'off' | 'missing'; text?: string; from?: string }
 
-/** The Worker's AI binding, when the function runs on Cloudflare (cloudflare/functions/src/registry.ts). */
+/** The Worker's AI binding, when the function runs on Cloudflare (cloudflare/functions/src/registry.ts shares only this). */
 function aiBinding(): unknown {
-  return (globalThis as { __ifcEnv?: Record<string, unknown> }).__ifcEnv?.AI;
+  return (globalThis as { __ifcWorkersAi?: unknown }).__ifcWorkersAi;
 }
 
 Deno.serve(async (req: Request) => {
@@ -78,7 +79,8 @@ Deno.serve(async (req: Request) => {
   for (const item of items) {
     const src = SOURCE[item.kind]!;
     // Read as the member: the database's own rules decide whether they may see it.
-    const { data: row } = await asMember.from(src.table).select(`${item.field}, lang`).eq(src.key, item.id).maybeSingle();
+    const columns = [...new Set([item.field, 'lang', src.author])].join(', ');
+    const { data: row } = await asMember.from(src.table).select(columns).eq(src.key, item.id).maybeSingle();
     const text = (row as Record<string, unknown> | null)?.[item.field];
     if (typeof text !== 'string') { answers.push({ ...item, status: 'missing' }); continue; }
     const stored = (row as { lang?: unknown }).lang;
@@ -91,11 +93,19 @@ Deno.serve(async (req: Request) => {
     if (typeof (saved as { body?: unknown } | null)?.body === 'string') { answers.push({ ...item, status: 'ok', text: (saved as { body: string }).body, from }); continue; }
 
     if (!translator) { answers.push({ ...item, status: 'unavailable', from }); continue; }
-    // The free allowance: about twice the text's tokens (in and out) against today's budget.
-    const { data: allowed } = await server.rpc('translation_take_budget', { tokens: estimateTokens(text) * 2 });
+    // The free allowance: about twice the text's tokens (in and out) against today's budget and the reader's own daily share.
+    const { data: allowed } = await server.rpc('translation_take_budget', { tokens: estimateTokens(text) * 2, member: auth.user.id });
     if (allowed !== true) { answers.push({ ...item, status: 'unavailable', from }); continue; }
     try {
-      const out = await translateText(text, from, to, translator);
+      // Display names are never sent to translation: the author's and the reader's are kept wherever they appear.
+      const authorId = (row as Record<string, unknown>)[src.author];
+      const ids = [...new Set([auth.user.id, typeof authorId === 'string' ? authorId : null].filter((v): v is string => Boolean(v)))];
+      const { data: people } = await server.from('profiles').select('display_name').in('id', ids);
+      const names = ((people ?? []) as Array<{ display_name?: unknown }>).flatMap((p) => {
+        const n = typeof p.display_name === 'string' ? p.display_name.trim() : '';
+        return n ? [n, ...n.split(/\s+/).filter((w) => w.length >= 3)] : [];
+      });
+      const out = await translateText(text, from, to, translator, names);
       await server.from('content_translations').upsert({ kind: item.kind, item_id: item.id, field: item.field, lang: to, source_lang: from, body: out.slice(0, 12000) });
       answers.push({ ...item, status: 'ok', text: out, from });
     } catch (e) {

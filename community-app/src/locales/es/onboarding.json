@@ -81,7 +81,8 @@
     "locationPlaceholder": "Ciudad de México",
     "locationHint": "Una ciudad o región. Puedes ocultarla en Configuración.",
     "pronouns": "Pronombres (opcional)",
-    "pronounsPlaceholder": "ella, él, elle…"
+    "pronounsPlaceholder": "ella, él, elle…",
+    "locationNotSaved": "No se pudo guardar tu ubicación."
   },
   "RolesStep": {
     "onProfile": "En tu perfil:"

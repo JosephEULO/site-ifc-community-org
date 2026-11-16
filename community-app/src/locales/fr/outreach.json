@@ -3,16 +3,15 @@
     "draftSaved": "Brouillon enregistré.",
     "capSaved": "Limite quotidienne enregistrée.",
     "title": "Newsletter",
-    "intro": "Envoyée par e-mail, via Brevo, uniquement aux membres qui l’ont activée dans les Paramètres. Chaque e-mail contient un lien de désabonnement en un clic. Les e-mails du site lui-même (connexion, notifications) passent toujours par Resend.",
     "demo": "Aperçu : rien n’est envoyé",
     "noKeys": "Enregistrez la clé API Brevo, l’adresse et le nom de l’expéditeur dans Admin, Clés API, puis activez la Newsletter dans Admin, Modules.",
-    "moduleOff": "Les clés Brevo sont enregistrées. Activez la Newsletter dans Admin, Modules pour l’envoyer, et pour montrer aux membres l’interrupteur de la newsletter dans les Paramètres.",
     "ofCap": "{{sent}} sur {{cap}}",
     "stats": {
-      "subscribers": "Membres inscrits",
       "sentToday": "Envoyés aujourd’hui",
       "waiting": "En attente d’envoi",
-      "dailyCap": "Limite quotidienne"
+      "dailyCap": "Limite quotidienne",
+      "members": "Membres qui la reçoivent",
+      "visitors": "Autres inscrits"
     },
     "changeCap": "Modifier la limite quotidienne",
     "capLabel": "E-mails par jour (de 1 à 300)",
@@ -41,15 +40,11 @@
     "daysLeft_one": ". Encore environ {{count}} jour à {{cap}} par jour",
     "daysLeft_other": ". Encore environ {{count}} jours à {{cap}} par jour",
     "finished": ". Terminée le {{when}}",
-    "confirm_one": "Envoyer « {{subject}} » à {{count}} membre ?",
-    "confirm_other": "Envoyer « {{subject}} » à {{count}} membres ?",
     "confirmDays_one": "Cela prend environ {{count}} jour, et ne peut plus être modifié une fois lancé.",
     "confirmDays_other": "Cela prend environ {{count}} jours, et ne peut plus être modifié une fois lancé.",
     "yesSend": "Oui, l’envoyer",
     "testOnWay": "Une copie de test est en route vers votre e-mail.",
     "sendTest": "M’envoyer un test",
-    "sendTo_one": "Envoyer à {{count}} membre",
-    "sendTo_other": "Envoyer à {{count}} membres",
     "stop": "Arrêter d’envoyer le reste",
     "pushTitle": "Notifications sur téléphone et navigateur",
     "pushIntro": "Envoyées via OneSignal aux membres qui les ont activées dans les Paramètres et autorisées dans leur navigateur. Chacune dit qui a fait quoi (« Maya a répondu à votre publication »), jamais le contenu d’une publication ou d’un message, et respecte les choix de notification et les blocages de chaque membre.",
@@ -60,7 +55,15 @@
       "sentToday": "Envoyées ces dernières 24 h",
       "failedToday": "Non distribuées ces dernières 24 h",
       "waiting": "En attente"
-    }
+    },
+    "introAll": "Envoyée par e-mail, via Brevo, à tous les membres sauf ceux qui l’ont désactivée dans les Paramètres, et aux personnes qui se sont inscrites sur le site et ont confirmé leur adresse. Jamais aux comptes IA ni aux personnes de démonstration. Chaque e-mail contient un lien de désabonnement en un clic. Les e-mails du site lui-même (connexion, notifications) passent toujours par Resend.",
+    "moduleOffNow": "Les clés Brevo sont enregistrées. Activez la Newsletter dans Admin, Modules pour l’envoyer, et pour montrer aux membres l’interrupteur des Paramètres qui permet de la désactiver.",
+    "cards": "Cartes :",
+    "confirmPeople_one": "Envoyer « {{subject}} » à {{count}} personne ?",
+    "confirmPeople_other": "Envoyer « {{subject}} » à {{count}} personnes ?",
+    "postsAndEvents": "Publications et événements",
+    "sendToPeople_one": "Envoyer à {{count}} personne",
+    "sendToPeople_other": "Envoyer à {{count}} personnes"
   },
   "Unsubscribe": {
     "doneTitle": "Vous êtes désabonné",
@@ -85,9 +88,9 @@
     "newsletterHint": "Des nouvelles du Collective par e-mail, de temps en temps. Chaque membre la reçoit sauf s’il la désactive ici, et chaque e-mail contient un lien de désinscription en un clic.",
     "push": "Notifications sur téléphone et navigateur",
     "pushHint": "Réponses, mentions, messages et demandes, sur cet appareil, selon vos choix ci-dessus. Elles disent qui a fait quoi, jamais le contenu d’une publication ou d’un message. Cet interrupteur concerne cet appareil : sur un nouveau téléphone ou navigateur, ou si quelqu’un d’autre a utilisé celui-ci, réactivez-le ici.",
-    "descriptionBoth": "La newsletter est activée sauf si tu la désactives. Les notifications sur téléphone et navigateur sont désactivées jusqu’à ce que tu les actives. Tu peux changer l’un ou l’autre à tout moment.",
-    "descriptionNews": "La newsletter est activée sauf si tu la désactives. Tu peux la désactiver ou la réactiver à tout moment.",
-    "descriptionPush": "Les notifications sur téléphone et navigateur sont désactivées jusqu’à ce que tu les actives. Tu peux les désactiver à nouveau à tout moment."
+    "descriptionBoth": "La newsletter est activée sauf si vous la désactivez. Les notifications sur téléphone et navigateur sont désactivées jusqu’à ce que vous les activiez. Vous pouvez changer l’un ou l’autre à tout moment.",
+    "descriptionNews": "La newsletter est activée sauf si vous la désactivez. Vous pouvez la désactiver ou la réactiver à tout moment.",
+    "descriptionPush": "Les notifications sur téléphone et navigateur sont désactivées jusqu’à ce que vous les activiez. Vous pouvez les désactiver à nouveau à tout moment."
   },
   "Uptime": {
     "title": "Disponibilité",
@@ -97,5 +100,103 @@
     "change": "Modifier",
     "add": "Ajouter la page d’état",
     "label": "Page d’état"
+  },
+  "VisitorsSection": {
+    "title": "Personnes inscrites sur le site",
+    "open": "Les visiteurs s’inscrivent avec leur adresse e-mail en bas du site ou sur la page de la newsletter, puis confirment par e-mail. Seules les adresses confirmées reçoivent la newsletter.",
+    "closed": "L’inscription des visiteurs est fermée : elle s’ouvre quand la Newsletter, l’Inscription des visiteurs à la newsletter et Cloudflare Turnstile sont tous activés dans Admin, Modules, et que les clés Brevo sont enregistrées dans Admin, Clés API. Les personnes déjà sur la liste la reçoivent toujours.",
+    "waiting_one": "{{count}} personne n’a pas encore confirmé ; les inscriptions non confirmées sont supprimées au bout de 7 jours.",
+    "waiting_other": "{{count}} personnes n’ont pas encore confirmé ; les inscriptions non confirmées sont supprimées au bout de 7 jours.",
+    "find": "Trouver une adresse",
+    "noMatch": "Aucune adresse ne correspond.",
+    "noneYet": "Personne pour l’instant.",
+    "confirmed": "Confirmée le {{when}}",
+    "waitingSince": "En attente de confirmation depuis le {{when}}",
+    "removeAsk": "Retirer cette adresse ?",
+    "yesRemove": "Oui, la retirer",
+    "removeLabel": "Retirer {{email}}"
+  },
+  "ConfirmCap": {
+    "today": "E-mails de confirmation aujourd’hui : <n>{{sent}} sur {{cap}}</n>. Une fois la limite atteinte, le formulaire d’inscription invite à réessayer demain. Avec la newsletter, jamais plus que les 300 par jour de Brevo.",
+    "change": "Modifier la limite des e-mails de confirmation",
+    "label": "E-mails de confirmation par jour (de 1 à 300)"
+  },
+  "CardPicker": {
+    "group": "Publications et événements de cette newsletter",
+    "intro_one": "Choisissez-en jusqu’à {{max}}. Chacun s’affiche sous forme de carte avec une image ou une couleur, la date et un bouton vers le site. Seules les publications publiques et les événements publics à venir sont proposés, car la newsletter va aussi à des personnes qui ne sont pas membres. {{count}} choisi.",
+    "intro_other": "Choisissez-en jusqu’à {{max}}. Chacun s’affiche sous forme de carte avec une image ou une couleur, la date et un bouton vers le site. Seules les publications publiques et les événements publics à venir sont proposés, car la newsletter va aussi à des personnes qui ne sont pas membres. {{count}} choisis.",
+    "posts": "Publications des 45 derniers jours",
+    "noPosts": "Aucune publication publique récemment.",
+    "events": "Événements à venir",
+    "noEvents": "Aucun événement public à venir.",
+    "save": "Enregistrer les cartes"
+  },
+  "NewsletterSignupBox": {
+    "title": "Recevoir la newsletter",
+    "email": "E-mail",
+    "signingUp": "Inscription…",
+    "signUp": "S’inscrire",
+    "errorsTitle": "Cela n’a pas abouti :",
+    "note": "Nous vous enverrons un lien par e-mail pour confirmer. Chaque newsletter contient un lien de désabonnement en un clic. Nous ne gardons que votre adresse e-mail et la date de votre inscription.",
+    "demo": "Aperçu : aucun e-mail n’est envoyé"
+  },
+  "NewsletterPage": {
+    "closedTitle": "Les inscriptions à la newsletter ne sont pas ouvertes",
+    "closedBody": "Revenez bientôt.",
+    "eyebrow": "Indie Film Collective",
+    "title": "La newsletter",
+    "intro": "Des nouvelles du Collective de temps en temps : ce que font les membres, les ateliers, les projections et les événements. Pas besoin de compte.",
+    "member": "En tant que membre, vous pouvez l’activer ou la désactiver dans les <a>Paramètres</a>."
+  },
+  "NewsletterConfirm": {
+    "doneTitle": "Vous êtes inscrit",
+    "visit": "Découvrir le Collective",
+    "doneBody": "La newsletter d’Indie Film Collective arrivera à cette adresse de temps en temps. Chacune contient un lien de désabonnement en un clic.",
+    "brokenTitle": "Ce lien n’a pas fonctionné",
+    "again": "Se réinscrire",
+    "brokenBody": "Il a peut-être expiré (les liens sont valables 3 jours) ou a déjà été utilisé. Réinscrivez-vous et utilisez l’e-mail le plus récent.",
+    "askTitle": "Confirmez votre inscription",
+    "confirming": "Confirmation…",
+    "button": "Confirmer mon inscription",
+    "askBody": "Vous recevrez la newsletter d’Indie Film Collective de temps en temps. Vous pourrez vous désabonner en un clic depuis n’importe laquelle."
+  },
+  "NewsletterOnboardingCard": {
+    "title": "La newsletter de la communauté",
+    "body": "Vous la recevrez par e-mail de temps en temps : ce que font les membres, les ateliers et les événements. Désactivez-la ici si vous préférez ne pas la recevoir, ou à tout moment dans les Paramètres.",
+    "switch": "Newsletter de la communauté",
+    "errorsTitle": "Cela n’a pas changé :"
+  },
+  "SiteFooter": {
+    "label": "Newsletter"
+  },
+  "Errors": {
+    "onlyAdmin": "Seul le Super Admin rédige et envoie la newsletter.",
+    "gone": "Cette newsletter n’existe plus.",
+    "sentNoChange": "Cette newsletter a été envoyée, elle ne peut donc plus être modifiée.",
+    "onlyDrafts": "Seuls les brouillons peuvent être supprimés.",
+    "moduleFirst": "Activez d’abord la Newsletter dans Admin, Modules.",
+    "onlyDraftTest": "Seul un brouillon peut être testé.",
+    "alreadySent": "Cette newsletter a déjà été envoyée.",
+    "testFirst": "Envoyez-vous d’abord une copie de test, puis envoyez la newsletter une fois qu’elle est arrivée.",
+    "noOne": "Personne ne reçoit la newsletter pour l’instant, il n’y a donc personne à qui l’envoyer.",
+    "onlySending": "Seule une newsletter encore en cours d’envoi peut être arrêtée.",
+    "signInNewsletter": "Connectez-vous pour modifier votre réglage de newsletter.",
+    "signupClosed": "Les inscriptions à la newsletter ne sont pas ouvertes pour le moment.",
+    "invalidEmail": "Saisissez une adresse e-mail valide.",
+    "signupDone": "Consultez votre boîte de réception pour trouver le lien de confirmation. S’il n’arrive pas d’ici quelques minutes, regardez dans vos spams.",
+    "maxCards": "Choisissez jusqu’à {{max}} publications et événements.",
+    "onlyPublic": "Seules les publications publiques et les événements publics à venir peuvent figurer dans la newsletter.",
+    "onlyAdminSettings": "Seul le Super Admin modifie ces réglages.",
+    "statusUrl": "Collez l’adresse complète de la page de statut, en commençant par https://.",
+    "dailyCap": "La limite quotidienne est un nombre de 1 à 300 (l’offre gratuite de Brevo envoie 300 e-mails par jour).",
+    "confirmCap": "La limite quotidienne des e-mails de confirmation est un nombre de 1 à 300.",
+    "signInPush": "Connectez-vous pour modifier vos réglages de notifications.",
+    "pushOff": "Les notifications sur téléphone et navigateur ne sont pas encore activées.",
+    "tryAgain": "Cela n’a pas fonctionné. Réessayez.",
+    "sdkLoad": "Le service de notifications n’a pas pu se charger. Un bloqueur dans le navigateur l’en empêche peut-être."
+  },
+  "Demo": {
+    "postFrom": "Une publication de {{name}}",
+    "aiName": "{{name}} (IA)"
   }
 }

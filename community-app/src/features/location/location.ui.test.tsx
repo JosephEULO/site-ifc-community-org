@@ -10,6 +10,7 @@ import { buildViewer } from '@/core/api/mockApi';
 import { store } from '@/core/api/store';
 import { getMemberPlace, saveMemberPlace } from '@/core/location';
 import { clearSamplePlaceForTests } from '@/core/location/mockLocation';
+import { chooseLanguageNow as showLanguage } from '@/core/languages';
 
 function renderAt(path: string, accountId: string) {
   useSession.setState({ accountId });
@@ -99,5 +100,18 @@ describe('member location (Joey, Nov 16: required, worldwide)', () => {
     await user.click(within(section).getByText('United States'));
     await user.click(within(section).getByText('New Jersey'));
     expect(within(section).getByText('Newark')).toBeInTheDocument();
+  });
+  it('shows the ask and the picker in Spanish, with country names in Spanish', { timeout: 20000 }, async () => {
+    clearSamplePlaceForTests('m-maya');
+    await showLanguage('es');
+    const user = userEvent.setup();
+    renderAt('/members', 'member');
+    const ask = await screen.findByRole('region', { name: 'Agrega tu ubicación' }, W);
+    await user.click(within(ask).getByRole('button', { name: 'Agregar mi ubicación' }));
+    const dialog = await screen.findByRole('dialog', { name: '¿Dónde vives?' }, W);
+    await user.click(await within(dialog).findByRole('button', { name: 'Mi ciudad no aparece' }, W));
+    expect(within(within(dialog).getByLabelText('País')).getByRole('option', { name: 'Estados Unidos' })).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar ubicación' }));
+    expect(await within(dialog).findByRole('alert', {}, W)).toHaveTextContent('Agrega dónde vives');
   });
 });

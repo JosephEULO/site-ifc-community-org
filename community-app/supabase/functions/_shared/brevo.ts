@@ -80,6 +80,8 @@ export interface NewsletterText {
   textUnsubscribe: string;
   textSettings: string;
   timeZoneLabel: string;
+  /** The plain-text email's last line, before the address. */
+  textUnsubscribeLabel: string;
 }
 export const NEWSLETTER_TEXT_EN: NewsletterText = {
   logoAlt: 'Indie Film Collective',
@@ -100,6 +102,7 @@ export const NEWSLETTER_TEXT_EN: NewsletterText = {
   textUnsubscribe: 'Unsubscribe in one click:',
   textSettings: 'Turn it off any time in your settings, or unsubscribe in one click:',
   timeZoneLabel: 'ET',
+  textUnsubscribeLabel: 'Unsubscribe:',
 };
 export const MEMBER_FOOTER = NEWSLETTER_TEXT_EN.memberFooter;
 export const VISITOR_FOOTER = NEWSLETTER_TEXT_EN.visitorFooter;
@@ -200,6 +203,8 @@ function cardText(c: NewsletterCard, site: string, locale: string, text: Newslet
 export function renderNewsletter(input: {
   subject: string; body: string; name?: string | null; unsubscribeUrl: string; isTest?: boolean; kind?: NewsletterAudience; intro?: boolean;
   cards?: NewsletterCard[]; siteUrl?: string; logoUrl?: string; text?: NewsletterText; locale?: string;
+  /** The html lang attribute (the recipient's language); English by default. */
+  lang?: string;
 }): NewsletterEmail {
   const t = input.text ?? NEWSLETTER_TEXT_EN;
   const locale = input.locale ?? 'en-US';
@@ -215,7 +220,7 @@ export function renderNewsletter(input: {
   const subject = (input.isTest ? '[Test] ' : '') + input.subject.replace(/[\r\n]+/g, ' ').trim();
   const heading = escapeHtml(subject.replace(/^\[Test\] /, ''));
   const html = [
-    '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
+    `<!doctype html><html lang="${escapeHtml(/^[a-z]{2,3}$/.test(input.lang ?? '') ? input.lang! : 'en')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`,
     '<meta name="x-apple-disable-message-reformatting"><meta name="color-scheme" content="light only">',
     `<title>${heading}</title>`,
     '<style>@media (max-width:480px){.px{padding-left:20px!important;padding-right:20px!important}.card-pad{padding:14px 16px 18px!important}}</style>',
@@ -244,28 +249,39 @@ export function renderNewsletter(input: {
     intro ? `${t.memberIntro} ${t.textUnsubscribe} ${input.unsubscribeUrl}\n\n` : '',
     paras.join('\n\n'), cardBlock(posts, t.posts), cardBlock(events, t.events), '\n\n--\n',
     visitor ? `${t.visitorFooter} ${t.textUnsubscribe}\n` : `${t.memberFooter} ${t.textSettings}\n`,
-    `Unsubscribe: ${input.unsubscribeUrl}`].join('');
+    `${t.textUnsubscribeLabel} ${input.unsubscribeUrl}`].join('');
   return { subject, html, text };
 }
 
 /** The double opt-in email for a visitor's sign-up (file 56). The link opens the site's confirm page, which has a button,
  * so a mail scanner opening links can't confirm for them. */
-export function renderConfirmEmail(confirmUrl: string): NewsletterEmail {
+export function renderConfirmEmail(confirmUrl: string, words: {
+  subject: string; heading: string; body: string; button: string; small: string; textIntro: string;
+} = CONFIRM_WORDS_EN, lang = 'en'): NewsletterEmail {
   const url = escapeHtml(confirmUrl);
-  const subject = 'Confirm your sign-up for the Indie Film Collective newsletter';
+  const w = words;
   const html = [
-    '<!doctype html><html><body style="margin:0;padding:24px;background:#f6f4ef;font-family:Georgia,serif;color:#1d1b18">',
+    `<!doctype html><html lang="${/^[a-z]{2,3}$/.test(lang) ? lang : 'en'}"><body style="margin:0;padding:24px;background:#f6f4ef;font-family:Georgia,serif;color:#1d1b18">`,
     '<div style="max-width:600px;margin:0 auto;background:#ffffff;padding:32px;border-radius:8px">',
-    '<h1 style="font-size:22px;line-height:1.3;margin:0 0 16px">One step left</h1>',
-    '<p style="font-size:16px;line-height:1.6;margin:0 0 20px">Someone, hopefully you, asked for the Indie Film Collective newsletter at this address. Confirm to start getting it.</p>',
-    `<p style="margin:0 0 24px"><a href="${url}" style="display:inline-block;background:#1d1b18;color:#ffffff;font-family:Arial,sans-serif;font-size:15px;text-decoration:none;padding:12px 20px;border-radius:6px">Confirm my sign-up</a></p>`,
-    '<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#6b665c">The link works for 3 days. If it wasn’t you, ignore this email: nothing is sent without a confirmation.</p>',
+    `<h1 style="font-size:22px;line-height:1.3;margin:0 0 16px">${escapeHtml(w.heading)}</h1>`,
+    `<p style="font-size:16px;line-height:1.6;margin:0 0 20px">${escapeHtml(w.body)}</p>`,
+    `<p style="margin:0 0 24px"><a href="${url}" style="display:inline-block;background:#1d1b18;color:#ffffff;font-family:Arial,sans-serif;font-size:15px;text-decoration:none;padding:12px 20px;border-radius:6px">${escapeHtml(w.button)}</a></p>`,
+    `<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#6b665c">${escapeHtml(w.small)}</p>`,
     '</div></body></html>',
   ].join('');
-  const text = 'Someone, hopefully you, asked for the Indie Film Collective newsletter at this address. Confirm to start getting it:\n'
-    + `${confirmUrl}\n\nThe link works for 3 days. If it wasn’t you, ignore this email: nothing is sent without a confirmation.`;
-  return { subject, html, text };
+  const text = `${w.textIntro}\n${confirmUrl}\n\n${w.small}`;
+  return { subject: w.subject, html, text };
 }
+
+/** The confirm email's English words (newsletterWords.ts has the other languages). */
+export const CONFIRM_WORDS_EN = {
+  subject: 'Confirm your sign-up for the Indie Film Collective newsletter',
+  heading: 'One step left',
+  body: 'Someone, hopefully you, asked for the Indie Film Collective newsletter at this address. Confirm to start getting it.',
+  button: 'Confirm my sign-up',
+  small: 'The link works for 3 days. If it wasn’t you, ignore this email: nothing is sent without a confirmation.',
+  textIntro: 'Someone, hopefully you, asked for the Indie Film Collective newsletter at this address. Confirm to start getting it:',
+};
 
 export type SendOutcome = { outcome: 'sent'; messageId: string | null } | { outcome: 'retry' | 'failed'; error: string; stop?: boolean };
 

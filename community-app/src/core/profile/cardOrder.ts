@@ -3,17 +3,16 @@
  * each an ordered list; everyone who views the profile sees the member's order. A saved order that misses a card, names
  * one twice or one we don't know is mended here. The database's private.profile_card_order_ok() accepts the same shape.
  */
+import { t } from '@/core/i18n';
+
 export type CardId = 'about' | 'work' | 'projects' | 'glance' | 'roles' | 'links';
 export interface CardOrder { main: CardId[]; side: CardId[] }
 
-export const PROFILE_CARDS: { id: CardId; label: string }[] = [
-  { id: 'about', label: 'About' },
-  { id: 'work', label: 'Featured work' },
-  { id: 'projects', label: 'Recent projects' },
-  { id: 'glance', label: 'At a glance' },
-  { id: 'roles', label: 'Roles and skills' },
-  { id: 'links', label: 'Links' },
-];
+/** The card names, in the viewer's language (studioProfile:CardOrder.cards), read when shown. */
+export const PROFILE_CARDS: { id: CardId; label: string }[] = (['about', 'work', 'projects', 'glance', 'roles', 'links'] as const).map((id) => ({
+  id,
+  get label() { return t(`studioProfile:CardOrder.cards.${id}`); },
+}));
 export const DEFAULT_CARD_ORDER: CardOrder = { main: ['about', 'work', 'projects'], side: ['glance', 'roles', 'links'] };
 const KNOWN = new Set<string>(PROFILE_CARDS.map((c) => c.id));
 export const cardLabel = (id: string) => PROFILE_CARDS.find((c) => c.id === id)?.label ?? id;
@@ -45,7 +44,7 @@ export const moveCardAcross = (o: CardOrder, id: CardId): CardOrder => (o.main.i
 
 export function cardOrderProblems(o: unknown): string[] {
   const r = o as Partial<CardOrder> | null;
-  if (!r || !Array.isArray(r.main) || !Array.isArray(r.side)) return ['The order couldn’t be read. Try again.'];
+  if (!r || !Array.isArray(r.main) || !Array.isArray(r.side)) return [t('studioProfile:CardOrder.unreadable')];
   const all = [...r.main, ...r.side];
-  return all.length !== KNOWN.size || new Set(all).size !== all.length || all.some((x) => !KNOWN.has(x)) ? ['Every card has to appear once. Reload and try again.'] : [];
+  return all.length !== KNOWN.size || new Set(all).size !== all.length || all.some((x) => !KNOWN.has(x)) ? [t('studioProfile:CardOrder.once')] : [];
 }

@@ -29,7 +29,9 @@
     "mineEmpty": "Les projets que vous créez ou rejoignez apparaissent ici.",
     "opps": "Opportunités de collaboration",
     "spotlight": "Projet en Spotlight",
-    "castingNow": "Casting en cours"
+    "castingNow": "Casting en cours",
+    "leftToday_one": "Vous pouvez encore lancer {{count}} projet aujourd’hui.",
+    "leftToday_other": "Vous pouvez encore lancer {{count}} projets aujourd’hui."
   },
   "Dialog": {
     "edit": "Modifier {{title}}",
@@ -89,5 +91,26 @@
     "showing_other": "{{shown}} sur {{count}} projets",
     "loadMore": "Charger plus",
     "aside": "Vos projets"
+  },
+  "Errors": {
+    "limitSoon": "Vous avez lancé {{limit}} projets aujourd’hui, c’est la limite quotidienne. Vous pourrez en lancer un autre dans moins d’une heure.",
+    "limitHours_one": "Vous avez lancé {{limit}} projets aujourd’hui, c’est la limite quotidienne. Vous pourrez en lancer un autre dans environ {{count}} heure.",
+    "limitHours_other": "Vous avez lancé {{limit}} projets aujourd’hui, c’est la limite quotidienne. Vous pourrez en lancer un autre dans environ {{count}} heures.",
+    "signInCreate": "Connectez-vous pour créer un projet.",
+    "tier": "La création de projets est incluse à partir de l’adhésion Filmmaker.",
+    "notHere": "Ce projet n’est pas ici.",
+    "ownerOnly": "Seul le propriétaire du projet ou l’équipe peut le modifier.",
+    "signInFollow": "Connectez-vous pour suivre un projet.",
+    "signInSave": "Connectez-vous pour enregistrer un projet.",
+    "teamFeatures": "Seule l’équipe peut choisir les projets à la une.",
+    "featureMax": "Mettez jusqu’à {{n}} projets à la une.",
+    "joinToReport": "Rejoignez le Collective pour signaler quelque chose.",
+    "ownProject": "Vous ne pouvez pas signaler votre propre projet.",
+    "alreadyReported": "Vous avez déjà signalé ce projet. Un modérateur va l’examiner.",
+    "reportLimit": "Vous avez signalé {{n}} projets aujourd’hui. Si autre chose mérite un coup d’œil, prévenez un modérateur.",
+    "modsHandleReports": "Seuls les modérateurs traitent les signalements.",
+    "noteTooLong": "La note doit faire moins de {{n}} caractères.",
+    "alreadyHandled": "Ces signalements ont déjà été traités.",
+    "modsHide": "Seuls les modérateurs peuvent masquer ou afficher un projet."
   }
 }

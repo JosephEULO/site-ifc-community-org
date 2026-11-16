@@ -8,7 +8,7 @@ import * as live from './supabaseLocation';
 
 export * from './places';
 export * from './types';
-export { COUNTRIES, countryName, isCountryCode } from './countries';
+export { COUNTRIES, countryName, englishCountryName, isCountryCode } from './countries';
 const api = (BACKEND === 'supabase' ? live : mock) as typeof mock;
 export const getMemberPlace = api.getMemberPlace;
 export const saveMemberPlace = api.saveMemberPlace;

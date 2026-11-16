@@ -29,7 +29,9 @@
     "mineEmpty": "Os projetos que você criar ou dos quais participar aparecem aqui.",
     "opps": "Oportunidades de colaboração",
     "spotlight": "Projeto em Spotlight",
-    "castingNow": "Elenco aberto"
+    "castingNow": "Elenco aberto",
+    "leftToday_one": "Você ainda pode começar {{count}} projeto hoje.",
+    "leftToday_other": "Você ainda pode começar {{count}} projetos hoje."
   },
   "Dialog": {
     "edit": "Editar {{title}}",
@@ -89,5 +91,26 @@
     "showing_other": "Mostrando {{shown}} de {{count}} projetos",
     "loadMore": "Carregar mais",
     "aside": "Seus projetos"
+  },
+  "Errors": {
+    "limitSoon": "Você começou {{limit}} projetos hoje, que é o limite diário. Você poderá começar outro em menos de uma hora.",
+    "limitHours_one": "Você começou {{limit}} projetos hoje, que é o limite diário. Você poderá começar outro em cerca de {{count}} hora.",
+    "limitHours_other": "Você começou {{limit}} projetos hoje, que é o limite diário. Você poderá começar outro em cerca de {{count}} horas.",
+    "signInCreate": "Entre para criar um projeto.",
+    "tier": "Criar projetos vem com a assinatura Filmmaker ou superior.",
+    "notHere": "Esse projeto não está aqui.",
+    "ownerOnly": "Só o dono do projeto ou a equipe podem editá-lo.",
+    "signInFollow": "Entre para seguir um projeto.",
+    "signInSave": "Entre para salvar um projeto.",
+    "teamFeatures": "Só a equipe pode escolher os projetos em destaque.",
+    "featureMax": "Destaque até {{n}} projetos.",
+    "joinToReport": "Entre para o Collective para denunciar algo.",
+    "ownProject": "Você não pode denunciar o seu próprio projeto.",
+    "alreadyReported": "Você já denunciou este projeto. Um moderador vai analisá-lo.",
+    "reportLimit": "Você denunciou {{n}} projetos hoje. Se mais alguma coisa precisar de atenção, avise um moderador.",
+    "modsHandleReports": "Só os moderadores cuidam das denúncias.",
+    "noteTooLong": "A nota precisa ter menos de {{n}} caracteres.",
+    "alreadyHandled": "Essas denúncias já foram resolvidas.",
+    "modsHide": "Só os moderadores podem ocultar ou mostrar um projeto."
   }
 }

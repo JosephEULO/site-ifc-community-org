@@ -130,7 +130,7 @@ export function JoinPage() {
         </div>
       </form>
       {/* The newsletter is on by default (Joey 2026-11-16): say so before they join, whichever way they join. */}
-      {isModuleOn('newsletter') && <p className="text-xs text-muted">You'll get our newsletter. You can turn it off anytime in Settings.</p>}
+      {isModuleOn('newsletter') && <p className="text-xs text-muted">{t('JoinPage.newsletterNote')}</p>}
     </AuthLayout>
   );
 }

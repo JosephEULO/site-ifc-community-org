@@ -179,7 +179,7 @@ function BasicsStep({ member, run, pending }: { member: Member; run: Run<Onboard
         if (!parsed.success || placeIssue) return setShown(true);
         if (!usePicker || !place) return void run(value);
         const where = await saveMemberPlace(viewer, member.id, place.place, place.fromList);
-        if (!where.ok) return setPlaceError(where.errors[0] ?? 'Your location couldn’t be saved.');
+        if (!where.ok) return setPlaceError(where.errors[0] ?? t('BasicsStep.locationNotSaved'));
         void run({ ...value, location: where.value });
       }}
     >

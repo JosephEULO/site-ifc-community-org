@@ -3,7 +3,8 @@
  * list is GeoNames' cities over 1,000 people with their population and first-level divisions (CC BY 4.0, credited under the picker),
  * split into small files by the first two letters of a name under public/geo/, so nothing loads until someone types.
  */
-import { countryName, isCountryCode } from './countries';
+import { t } from '@/core/i18n';
+import { countryName, englishCountryName, isCountryCode } from './countries';
 
 export interface MemberPlace {
   /** ISO 3166-1 alpha-2, like US or NG. */
@@ -32,24 +33,28 @@ export function cityFileKey(name: string): string {
   return f.length >= 2 ? f.slice(0, 2) : f ? `${f}_` : '__';
 }
 
-/** "City, Region" for the profile line; "City, Country" where there's no region or it repeats the city. */
+/**
+ * "City, Region" for the profile line; "City, Country" where there's no region or it repeats the city. It is saved as
+ * the member's location text, so the country stays in English (never the viewer's language).
+ */
 export function displayLocation(p: MemberPlace): string {
   const region = p.region.trim();
   const city = p.city.trim();
-  return region && foldText(region) !== foldText(city) ? `${city}, ${region}` : `${city}, ${countryName(p.countryCode)}`;
+  return region && foldText(region) !== foldText(city) ? `${city}, ${region}` : `${city}, ${englishCountryName(p.countryCode)}`;
 }
 
+/** "Newark, New Jersey, United States" for showing, with the country in the language on screen. City and region stay as written. */
 export function placeLabel(p: MemberPlace): string {
   return [p.city, p.region, countryName(p.countryCode)].map((x) => x.trim()).filter(Boolean).join(', ');
 }
 
 export function placeProblems(p: MemberPlace | null | undefined): string[] {
-  if (!p) return ['Add where you’re based: pick your city, or choose “My town isn’t listed”.'];
+  if (!p) return [t('location:Errors.pickPlace')];
   const e: string[] = [];
-  if (!isCountryCode(p.countryCode)) e.push('Choose a country.');
-  if (p.city.trim().length < 1) e.push('Add your city or town.');
-  if (p.city.trim().length > PLACE_MAX) e.push(`Keep the city to ${PLACE_MAX} characters.`);
-  if (p.region.trim().length > PLACE_MAX) e.push(`Keep the state or region to ${PLACE_MAX} characters.`);
+  if (!isCountryCode(p.countryCode)) e.push(t('location:Errors.country'));
+  if (p.city.trim().length < 1) e.push(t('location:Errors.city'));
+  if (p.city.trim().length > PLACE_MAX) e.push(t('location:Errors.cityTooLong', { max: PLACE_MAX }));
+  if (p.region.trim().length > PLACE_MAX) e.push(t('location:Errors.regionTooLong', { max: PLACE_MAX }));
   return e;
 }
 
@@ -134,12 +139,13 @@ export async function searchCities(query: string, opts: { preferCountry?: string
   const pool = rows ?? SAMPLE;
   const names = await loadRegions();
   const regionOf = (r: Row) => names[`${r[1]}.${r[2]}`] ?? '';
-  const fits = (r: Row) => !narrow || [regionOf(r), r[2], countryName(r[1]), r[1]].some((x) => foldText(x).startsWith(narrow));
+  // The country by its English name or its name in the language on screen ("Paris, France", "Londres, Reino Unido").
+  const fits = (r: Row) => !narrow || [regionOf(r), r[2], englishCountryName(r[1]), countryName(r[1]), r[1]].some((x) => foldText(x).startsWith(narrow));
   const matches = pool.filter((r) => foldText(r[0]).startsWith(q) && fits(r));
   const exact = (r: Row) => (foldText(r[0]) === q ? 0 : 1);
   const home = (r: Row) => (opts.preferCountry && r[1] === opts.preferCountry ? 0 : 1);
   matches.sort((a, b) => exact(a) - exact(b) || (b[3] ?? 0) - (a[3] ?? 0) || home(a) - home(b)
-    || foldText(a[0]).localeCompare(foldText(b[0])) || countryName(a[1]).localeCompare(countryName(b[1])) || regionOf(a).localeCompare(regionOf(b)));
+    || foldText(a[0]).localeCompare(foldText(b[0])) || englishCountryName(a[1]).localeCompare(englishCountryName(b[1])) || regionOf(a).localeCompare(regionOf(b)));
   return matches.slice(0, opts.limit ?? 15).map((r) => {
     const place = { countryCode: r[1], region: regionOf(r), city: r[0] };
     return { ...place, label: placeLabel(place) };

@@ -77,7 +77,7 @@
     "thanksHelp": {
       "post": "Un modérateur examinera cette publication. Vous recevrez une notification une fois que ce sera fait.",
       "comment": "Un modérateur examinera ce commentaire. Vous recevrez une notification une fois que ce sera fait.",
-      "project": "Un modérateur va examiner ce projet. D’ici là, seuls son propriétaire et les modérateurs peuvent le voir. Tu recevras une notification une fois que ce sera fait."
+      "project": "Un modérateur va examiner ce projet. D’ici là, seuls son propriétaire et les modérateurs peuvent le voir. Vous recevrez une notification une fois que ce sera fait."
     },
     "title": {
       "post": "Signaler cette publication",
@@ -87,7 +87,7 @@
     "description": {
       "post": "Quel est le problème avec la publication de {{name}} ? La modération voit votre motif et votre note, pas votre nom.",
       "comment": "Quel est le problème avec le commentaire de {{name}} ? La modération voit votre motif et votre note, pas votre nom.",
-      "project": "Quel est le problème avec le projet de {{name}} ? Les modérateurs voient ta raison et ta note, pas ton nom."
+      "project": "Quel est le problème avec le projet de {{name}} ? Les modérateurs voient votre raison et votre note, pas votre nom."
     },
     "reason": "Motif",
     "noteRequired": "Ce que la modération devrait savoir",
@@ -95,5 +95,21 @@
     "characters": "{{n}}/{{max}} caractères",
     "sending": "Envoi…",
     "send": "Envoyer le signalement"
+  },
+  "ProjectReports": {
+    "title": "Projets signalés",
+    "empty": "Aucun projet signalé pour le moment.",
+    "reports_one": "{{count}} signalement",
+    "reports_other": "{{count}} signalements",
+    "reportedProject": "Projet signalé",
+    "firstReported": "premier signalement {{ago}}",
+    "alreadyHidden": "Déjà masqué",
+    "hiddenWaiting": "Masqué en attendant",
+    "byOwner": "de <a>{{name}}</a>",
+    "reasons": "Motifs",
+    "note": "Note pour le journal d’audit (facultatif)",
+    "keepHidden": "Garder le projet masqué",
+    "hide": "Masquer le projet",
+    "leaveUp": "Le laisser en ligne"
   }
 }

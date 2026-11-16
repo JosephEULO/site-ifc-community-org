@@ -31,11 +31,11 @@ export function BasicsFields({ value, onChange, errors = {}, member }: {
         {({ id }) => <input id={id} value={value.pronouns ?? ''} onChange={(e) => set('pronouns', e.target.value)} placeholder={t('BasicsFields.pronounsPlaceholder')} className={inputClass} />}
       </Field>
       {picker ? (
-        <Field label={t('BasicsFields.location')} hint="Picked from the city list and saved straight away." error={errors.location}>
+        <Field label={t('BasicsFields.location')} hint={t('BasicsFields.locationHint')} error={errors.location}>
           {({ id, describedBy }) => (
             <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <output id={id} aria-describedby={describedBy} className="min-w-0 flex-1 basis-40 border border-line bg-surface-2 px-3 py-2.5 text-sm [overflow-wrap:anywhere]">{value.location || 'Not set yet'}</output>
-              <button type="button" className="label-caps border border-line px-3 py-2.5 hover:border-tungsten hover:text-tungsten" onClick={() => setPicking(true)}>Change location</button>
+              <output id={id} aria-describedby={describedBy} className="min-w-0 flex-1 basis-40 border border-line bg-surface-2 px-3 py-2.5 text-sm [overflow-wrap:anywhere]">{value.location || t('BasicsFields.locationNotSet')}</output>
+              <button type="button" className="label-caps border border-line px-3 py-2.5 hover:border-tungsten hover:text-tungsten" onClick={() => setPicking(true)}>{t('BasicsFields.changeLocation')}</button>
             </div>
           )}
         </Field>

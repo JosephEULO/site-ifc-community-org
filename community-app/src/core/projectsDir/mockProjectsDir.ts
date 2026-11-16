@@ -1,5 +1,6 @@
 /** The Projects page's extras in the preview (Joey's mockup 08, 2026-11-16). The live site's twin is ./supabaseProjectsDir.ts. */
 import { adminStore } from '../api/adminStore';
+import { t } from '@/core/i18n';
 import { buildViewer } from '../api/mockApi';
 import { projectStore } from '../api/projectStore';
 import { store } from '../api/store';
@@ -97,8 +98,8 @@ const PROJECT_TONES: [string, string][] = [['#3a2a1a', '#0b0b0d'], ['#1b3b4a', '
 
 export async function createProjectFull(claimed: Viewer, input: ProjectFormInput): Promise<WriteResult<string>> {
   const v = trusted(claimed);
-  if (!v.member) return fail('Sign in to create a project.');
-  if (!mayCreate(v)) return fail('Creating projects comes with the Filmmaker membership and up.');
+  if (!v.member) return fail(t('studioProjects:Errors.signInCreate'));
+  if (!mayCreate(v)) return fail(t('studioProjects:Errors.tier'));
   const allowance = allowanceOf(v);
   if (!allowance.canCreate && allowance.limit !== null) return fail(projectLimitMessage(allowance.limit, allowance.nextAt));
   const problems = projectProblems(input);
@@ -122,8 +123,8 @@ function saveDetails(id: string, input: ProjectFormInput) {
 export function saveProjectDetails(claimed: Viewer, projectId: string, input: ProjectFormInput): Promise<WriteResult<void>> {
   const v = trusted(claimed);
   const p = projectStore.byId(projectId);
-  if (!p) return fail('That project isn’t here.');
-  if (!v.member || !(canModerate(v) || p.ownerId === v.member.id)) return fail('Only the project’s owner or the team can edit it.');
+  if (!p) return fail(t('studioProjects:Errors.notHere'));
+  if (!v.member || !(canModerate(v) || p.ownerId === v.member.id)) return fail(t('studioProjects:Errors.ownerOnly'));
   const problems = projectProblems(input);
   if (problems.length) return delay({ ok: false, errors: problems });
   projectStore.upsert({ ...p, title: input.title.trim(), summary: input.summary.trim(), stage: p.kind === 'Project' ? stageLabel(input.stageKey) : p.stage,
@@ -134,7 +135,7 @@ export function saveProjectDetails(claimed: Viewer, projectId: string, input: Pr
 
 export function toggleProjectInterest(claimed: Viewer, projectId: string): Promise<WriteResult<boolean>> {
   const me = trusted(claimed).member?.id;
-  if (!me) return fail('Sign in to follow a project.');
+  if (!me) return fail(t('studioProjects:Errors.signInFollow'));
   const st = projectsDirState();
   const now = st.follows[projectId] ?? [];
   const on = !now.includes(me);
@@ -144,7 +145,7 @@ export function toggleProjectInterest(claimed: Viewer, projectId: string): Promi
 
 export function toggleProjectBookmark(claimed: Viewer, projectId: string): Promise<WriteResult<boolean>> {
   const me = trusted(claimed).member?.id;
-  if (!me) return fail('Sign in to save a project.');
+  if (!me) return fail(t('studioProjects:Errors.signInSave'));
   const st = projectsDirState();
   const mine = st.saved[me] ?? [];
   const on = !mine.includes(projectId);
@@ -154,9 +155,9 @@ export function toggleProjectBookmark(claimed: Viewer, projectId: string): Promi
 
 export function saveFeaturedProjects(claimed: Viewer, projectIds: string[]): Promise<WriteResult<void>> {
   const v = trusted(claimed);
-  if (!canModerate(v)) return fail('Only the team can pick featured projects.');
+  if (!canModerate(v)) return fail(t('studioProjects:Errors.teamFeatures'));
   const picked = [...new Set(projectIds)];
-  if (picked.length > FEATURED_PROJECT_LIMIT) return fail('Feature up to 8 projects.');
+  if (picked.length > FEATURED_PROJECT_LIMIT) return fail(t('studioProjects:Errors.featureMax', { n: FEATURED_PROJECT_LIMIT }));
   saveProjectsDirState({ featured: picked });
   adminStore.log({ actorId: v.member!.id, area: 'project', summary: 'Changed featured projects', detail: `${picked.length} featured` });
   return ok(undefined);
@@ -174,16 +175,16 @@ function notifyLink(memberId: string, kind: 'report_outcome', link: string, deta
 export function reportProject(claimed: Viewer, projectId: string, reason: string, note = ''): Promise<WriteResult<true>> {
   const v = trusted(claimed);
   const me = v.member?.id;
-  if (!me) return fail('Join the Collective to report something.');
+  if (!me) return fail(t('studioProjects:Errors.joinToReport'));
   const p = projectStore.byId(projectId);
-  if (!p || p.kind !== 'Project' || !projectShownTo(p, me, canModerate(v))) return fail('That project isn’t here.');
-  if (p.ownerId === me) return fail('You can’t report your own project.');
+  if (!p || p.kind !== 'Project' || !projectShownTo(p, me, canModerate(v))) return fail(t('studioProjects:Errors.notHere'));
+  if (p.ownerId === me) return fail(t('studioProjects:Errors.ownProject'));
   const clean = note.trim();
   const problems = reportProblems(reason, clean);
   if (problems.length) return delay({ ok: false, errors: problems });
   const st = projectsDirState();
-  if (st.reports.some((r) => r.projectId === p.id && r.reporterId === me && r.status === 'open')) return fail('You’ve already reported this project. A moderator will look at it.');
-  if (st.reports.filter((r) => r.reporterId === me && Date.now() - new Date(r.createdAt).getTime() < DAY).length >= 10) return fail('You’ve reported 10 projects today. If something else needs a look, tell a moderator.');
+  if (st.reports.some((r) => r.projectId === p.id && r.reporterId === me && r.status === 'open')) return fail(t('studioProjects:Errors.alreadyReported'));
+  if (st.reports.filter((r) => r.reporterId === me && Date.now() - new Date(r.createdAt).getTime() < DAY).length >= 10) return fail(t('studioProjects:Errors.reportLimit', { n: 10 }));
   saveProjectsDirState({ reports: [...st.reports, { id: `prr-${Date.now().toString(36)}-${st.reports.length}`, projectId: p.id, reporterId: me, reason, note: clean, status: 'open', createdAt: new Date().toISOString() }] });
   adminStore.log({ actorId: me, area: 'project', summary: `Reported ${ownerName(p.ownerId)}'s project ${p.title.slice(0, 60)}`, detail: `${reportReasonLabel(reason)}. Hidden until a moderator looks at it.` });
   return ok(true);
@@ -210,14 +211,14 @@ export function getProjectReportQueue(claimed: Viewer): Promise<ProjectReportIte
 /** A moderator's answer to every open report on a project: dismiss (it shows again) or hide (it stays hidden). */
 export function resolveProjectReport(claimed: Viewer, projectId: string, action: 'dismiss' | 'hide', note = ''): Promise<WriteResult<number>> {
   const v = trusted(claimed);
-  if (!v.member || !canModerate(v)) return fail('Only moderators handle reports.');
+  if (!v.member || !canModerate(v)) return fail(t('studioProjects:Errors.modsHandleReports'));
   const clean = note.trim();
-  if (clean.length > 500) return fail('Keep the note under 500 characters.');
+  if (clean.length > 500) return fail(t('studioProjects:Errors.noteTooLong', { n: 500 }));
   const p = projectStore.byId(projectId);
-  if (!p) return fail('That project isn’t here.');
+  if (!p) return fail(t('studioProjects:Errors.notHere'));
   const st = projectsDirState();
   const open = st.reports.filter((r) => r.projectId === p.id && r.status === 'open');
-  if (!open.length) return fail('These reports were already handled.');
+  if (!open.length) return fail(t('studioProjects:Errors.alreadyHandled'));
   const now = new Date().toISOString();
   saveProjectsDirState({
     reports: st.reports.map((r) => (r.projectId === p.id && r.status === 'open' ? { ...r, status: action === 'hide' ? 'actioned' : 'dismissed', resolvedAt: now, resolvedBy: v.member!.id } : r)),
@@ -235,9 +236,9 @@ export function resolveProjectReport(claimed: Viewer, projectId: string, action:
 /** A moderator shows a hidden project again, or hides one. */
 export function setProjectHidden(claimed: Viewer, projectId: string, hidden: boolean): Promise<WriteResult<void>> {
   const v = trusted(claimed);
-  if (!v.member || !canModerate(v)) return fail('Only moderators can hide or show a project.');
+  if (!v.member || !canModerate(v)) return fail(t('studioProjects:Errors.modsHide'));
   const p = projectStore.byId(projectId);
-  if (!p) return fail('That project isn’t here.');
+  if (!p) return fail(t('studioProjects:Errors.notHere'));
   const st = projectsDirState();
   if (hidden === Boolean(st.hidden[p.id])) return ok(undefined);
   const { [p.id]: _gone, ...rest } = st.hidden;
