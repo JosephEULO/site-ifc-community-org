@@ -5,7 +5,7 @@
  */
 import clsx from 'clsx';
 import type { Member } from '@/core/types';
-import { LiveBadge, LiveNote, UploadedPicture, useLiveAvatar } from '@/design-system';
+import { LiveBadge, LiveNote, PhotoLink, UploadedPicture, useLiveAvatar } from '@/design-system';
 
 const MINI = {
   pin: 'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11ZM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
@@ -32,13 +32,13 @@ export function MiniIcon({ name, className = 'size-4' }: { name: MiniIconName; c
  * Never a face from the mockups. Decorative: the member's name is always written next to it. Shows LIVE while the
  * member is live (Joey, 2026-11-15); `liveInside` keeps the outline and badge inside the tile, for tiles in clipped cards.
  */
-export function MemberPhoto({ member, className, initialsClass = 'text-4xl', liveInside = false }: {
-  member: Pick<Member, 'displayName' | 'avatar'> & { id?: string }; className?: string; initialsClass?: string; liveInside?: boolean;
+export function MemberPhoto({ member, className, initialsClass = 'text-4xl', liveInside = false, to }: {
+  member: Pick<Member, 'displayName' | 'avatar'> & { id?: string }; className?: string; initialsClass?: string; liveInside?: boolean; to?: string;
 }) {
   const initials = member.displayName.split(' ').map((p) => p[0]).slice(0, 2).join('');
   const live = useLiveAvatar(member.id ? { type: 'member', id: member.id } : null, true);
   return (
-    <>
+    <PhotoLink to={to}>
       <span aria-hidden {...live.frame} {...(live.live && liveInside ? { 'data-live-inside': '' } : {})} className={clsx('relative grid place-items-center font-display font-semibold', className, live.frame.className)}>
         <span className="absolute inset-0 grid place-items-center overflow-hidden" style={{ borderRadius: 'inherit', background: `linear-gradient(140deg, ${member.avatar.from}, ${member.avatar.to})` }}>
           <span className={clsx('text-white drop-shadow', initialsClass)}>{initials}</span>
@@ -47,7 +47,7 @@ export function MemberPhoto({ member, className, initialsClass = 'text-4xl', liv
         {live.live && <LiveBadge size="md" />}
       </span>
       {live.live && <LiveNote title={live.title} />}
-    </>
+    </PhotoLink>
   );
 }
 

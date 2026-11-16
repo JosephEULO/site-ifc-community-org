@@ -1,4 +1,5 @@
 import clsx from 'clsx';
+import { Link } from 'react-router';
 import type { Member } from '@/core/types';
 import type { LiveTarget } from '@/core/live/status';
 import { UploadedPicture } from './Still';
@@ -23,13 +24,22 @@ function liveTargetOf(member: AvatarSubject, liveAs: LiveTarget | null | undefin
  * While the member or Space is live it gets the red outline and the LIVE badge, and a click opens the session
  * (Joey, 2026-11-15: "Global LIVE Avatar System"). liveAs={null} turns that off.
  */
-export function Avatar({ member, size = 'md', shape = 'round', className, liveAs }: {
-  member: AvatarSubject; size?: keyof typeof sizes; shape?: 'round' | 'square'; className?: string; liveAs?: LiveTarget | null;
+/**
+ * A picture that opens a profile when clicked (Joey, 2026-11-16: "make the avatar image clickable"). The name or
+ * View profile link next to it stays the one keyboard and screen readers use, so this copy is skipped by both.
+ */
+export function PhotoLink({ to, children }: { to?: string; children: React.ReactNode }) {
+  if (!to) return <>{children}</>;
+  return <Link to={to} tabIndex={-1} aria-hidden="true" className="contents" onClick={(e) => e.stopPropagation()}>{children}</Link>;
+}
+
+export function Avatar({ member, size = 'md', shape = 'round', className, liveAs, to }: {
+  member: AvatarSubject; size?: keyof typeof sizes; shape?: 'round' | 'square'; className?: string; liveAs?: LiveTarget | null; to?: string;
 }) {
   const initials = member.displayName.split(' ').map((p) => p[0]).slice(0, 2).join('');
   const live = useLiveAvatar(liveTargetOf(member, liveAs), size === 'xl');
   return (
-    <>
+    <PhotoLink to={to}>
       <span
         aria-hidden
         {...live.frame}
@@ -42,6 +52,6 @@ export function Avatar({ member, size = 'md', shape = 'round', className, liveAs
         {live.live && <LiveBadge size={badgeSizes[size]} />}
       </span>
       {live.live && <LiveNote title={live.title} />}
-    </>
+    </PhotoLink>
   );
 }

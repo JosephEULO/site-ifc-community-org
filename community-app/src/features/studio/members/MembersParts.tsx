@@ -184,7 +184,7 @@ export function MemberCard({ member, saved, inSpotlight, layout }: { member: Mem
   if (layout === 'list') {
     return (
       <li className="flex flex-wrap items-center gap-4 rounded-xl border border-line bg-surface p-3 sm:flex-nowrap">
-        <MemberPhoto member={member} className="size-16 shrink-0 rounded-[22%]" initialsClass="text-xl" />
+        <MemberPhoto member={member} to={`/members/${member.handle}`} className="size-16 shrink-0 rounded-[22%]" initialsClass="text-xl" />
         <div className="min-w-0 flex-1">
           <h3 className="flex items-center gap-1.5 text-lg font-medium leading-tight"><span className="truncate">{member.displayName}</span>{member.verified && <VerifiedCheck />}</h3>
           {line && <p className="break-words text-sm text-text/85">{line}</p>}
@@ -199,7 +199,7 @@ export function MemberCard({ member, saved, inSpotlight, layout }: { member: Mem
   return (
     <li className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface">
       <div className="relative">
-        <MemberPhoto member={member} className="aspect-[4/3] w-full" liveInside />
+        <MemberPhoto member={member} to={`/members/${member.handle}`} className="aspect-[4/3] w-full" liveInside />
         <span className="absolute bottom-2 left-2"><OnlinePill id={member.id} /></span>
         <span className="absolute right-2 top-2"><SaveButton member={member} saved={saved} /></span>
       </div>
@@ -258,7 +258,7 @@ export function MemberSpotlight({ picks, members }: { picks: SpotlightPick[]; me
         Member Spotlight
       </h2>
       <div className="flex gap-4" aria-live="polite">
-        <MemberPhoto member={m} className="aspect-[4/5] w-28 shrink-0 rounded-lg" initialsClass="text-3xl" />
+        <MemberPhoto member={m} to={`/members/${m.handle}`} className="aspect-[4/5] w-28 shrink-0 rounded-lg" initialsClass="text-3xl" />
         <div className="flex min-w-0 flex-col gap-1">
           <h3 className="flex items-center gap-1.5 text-lg font-medium leading-tight"><span className="truncate">{m.displayName}</span>{m.verified && <VerifiedCheck />}</h3>
           {primaryRole(m) && <p className="text-sm text-text/85">{primaryRole(m)}</p>}

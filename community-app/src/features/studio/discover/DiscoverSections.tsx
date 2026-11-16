@@ -38,7 +38,7 @@ export function FeaturedFilmmaker({ member, title = 'Featured filmmaker', classN
     <StudioCard aria-labelledby="discover-featured" className={clsx('flex flex-col gap-4 p-5', className)}>
       <EyebrowTitle id="discover-featured" to="/members">{title}</EyebrowTitle>
       <div className="grid gap-5 sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)]">
-        <MemberPhoto member={member} className="aspect-[4/5] w-full max-w-[11rem] rounded-lg" initialsClass="text-5xl" />
+        <MemberPhoto member={member} to={`/members/${member.handle}`} className="aspect-[4/5] w-full max-w-[11rem] rounded-lg" initialsClass="text-5xl" />
         <div className="flex min-w-0 flex-col gap-2">
           <h3 className="font-display text-3xl leading-tight">{member.displayName}</h3>
           {member.roles.length > 0 && <p className="text-sm text-text/85">{rolesLine(member.roles)}</p>}
@@ -92,7 +92,7 @@ export function Collaborators({ members, title, className }: { members: (Member 
           const primary = rankedRoleLabels(m.roles)[0]?.label;
           return (
             <li key={m.id} className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface-2">
-              <MemberPhoto member={m} className="aspect-[4/3] w-full" liveInside />
+              <MemberPhoto member={m} to={`/members/${m.handle}`} className="aspect-[4/3] w-full" liveInside />
               <div className="flex flex-1 flex-col gap-0.5 p-3">
                 <h3 className="truncate font-medium">{m.displayName}</h3>
                 {primary && <p className="break-words text-xs text-text/85">{primary}</p>}

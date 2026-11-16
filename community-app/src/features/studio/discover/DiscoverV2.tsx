@@ -200,7 +200,7 @@ export function PeopleToConnect({ members, title, className }: { members: (Membe
           const primary = rankedRoleLabels(m.roles)[0]?.label;
           return (
             <li key={m.id} className="flex flex-col items-center gap-1 text-center">
-              <MemberPhoto member={m} className="aspect-square w-full max-w-[6rem] rounded-[22%]" initialsClass="text-2xl" />
+              <MemberPhoto member={m} to={`/members/${m.handle}`} className="aspect-square w-full max-w-[6rem] rounded-[22%]" initialsClass="text-2xl" />
               <h3 className="mt-1 w-full truncate text-sm font-medium">{m.displayName}</h3>
               {primary && <p className="w-full break-words text-xs text-text/85">{primary}</p>}
               {/* Connect arrives with Connections (Joey, 2026-11-16); until then the honest action is their profile. */}

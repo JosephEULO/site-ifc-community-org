@@ -8,6 +8,7 @@ import { useSession } from '@/core/auth/session';
 import { eventDate } from '@/core/format';
 import { Avatar, ButtonLink, DateTile, EmptyState, Icon, PageHeader, Reveal, Skeleton } from '@/design-system';
 import { PostCard } from '../feed/PostCard';
+import { SavedMemberRows, useSavedMembers } from '../studio/members/SavedMembers';
 
 function Section({ title, count, children }: { title: string; count: number; children: React.ReactNode }) {
   if (!count) return null;
@@ -104,15 +105,26 @@ export function SavedPage() {
   const { viewer, account } = useViewer();
   const { data: ids, isLoading } = useQuery({ queryKey: ['saved', viewer.member?.id], queryFn: () => savedPostIds(viewer), enabled: Boolean(viewer.member) });
   const { data: feed } = useQuery({ queryKey: ['feed', 'all', account.id], queryFn: () => getFeed(viewer) });
-  if (!viewer.member) return <EmptyState page title="Sign in to see saved posts" action={<ButtonLink to="/sign-in" variant="secondary">Sign in</ButtonLink>} />;
+  const savedMembers = useSavedMembers();
+  if (!viewer.member) return <EmptyState page title="Sign in to see what you saved" action={<ButtonLink to="/sign-in" variant="secondary">Sign in</ButtonLink>} />;
   const byId = new Map((feed ?? []).map((f) => [f.post.id, f]));
   const items = (ids ?? []).map((id) => byId.get(id)).filter((x): x is NonNullable<typeof x> => Boolean(x));
   return (
     <div>
-      <PageHeader eyebrow="For later" title="Saved posts">Only you can see what you saved. Use Save under any post to add it here.</PageHeader>
-      {isLoading || !feed ? <Skeleton className="h-40" /> : items.length === 0
-        ? <EmptyState level="h2" title="Nothing saved yet">Tap Save under a post you want to come back to.</EmptyState>
-        : <ul className="flex flex-col gap-4">{items.map((item, i) => <li key={item.post.id}><Reveal index={i}><PostCard item={item} /></Reveal></li>)}</ul>}
+      <PageHeader eyebrow="For later" title="Saved items">Only you can see what you saved. Use Save under any post, or the bookmark on a member, to add it here.</PageHeader>
+      {/* Saved members sit beside saved posts (Joey, 2026-11-16: "it needs to show up in the saved panel too"). */}
+      {savedMembers.members.length > 0 && (
+        <section aria-labelledby="saved-members" className="mb-8 rounded-xl border border-line bg-surface p-5">
+          <h2 id="saved-members" className="label-caps mb-4 text-muted">Saved members <span className="tabular-nums">({savedMembers.members.length})</span></h2>
+          <SavedMemberRows members={savedMembers.members} size="row" />
+        </section>
+      )}
+      <section aria-labelledby="saved-posts">
+        <h2 id="saved-posts" className="label-caps mb-3 text-muted">Saved posts</h2>
+        {isLoading || !feed ? <Skeleton className="h-40" /> : items.length === 0
+          ? <EmptyState title="No saved posts yet">Tap Save under a post you want to come back to.</EmptyState>
+          : <ul className="flex flex-col gap-4">{items.map((item, i) => <li key={item.post.id}><Reveal index={i}><PostCard item={item} /></Reveal></li>)}</ul>}
+      </section>
     </div>
   );
 }

@@ -78,7 +78,7 @@ function Faces({ project }: { project: DirProject }) {
   const others = Math.max(0, project.dir.teamSize - project.dir.faces.length);
   return (
     <p className="flex items-center gap-2 text-sm text-text/85">
-      <span className="flex -space-x-2" aria-hidden>{project.dir.faces.map((f) => <Avatar key={f.id} member={f} size="sm" className="size-7 ring-2 ring-surface" />)}</span>
+      <span className="flex -space-x-2" aria-hidden>{project.dir.faces.map((f) => <Avatar key={f.id} member={f} to={f.handle ? `/members/${f.handle}` : undefined} size="sm" className="size-7 ring-2 ring-surface" />)}</span>
       {others > 0 ? `+${others} collaborators` : project.dir.teamSize === 1 ? '1 collaborator' : `${project.dir.teamSize} collaborators`}
     </p>
   );

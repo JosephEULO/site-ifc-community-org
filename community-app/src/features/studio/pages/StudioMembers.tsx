@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import { useDeferredValue, useId, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { getCommunityStats, getMembers } from '@/core/api';
+import { SavedMemberRows } from '../members/SavedMembers';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { membersNear } from '@/core/community';
@@ -283,11 +284,8 @@ export function StudioMembers() {
             {saved.length > 0 && (
               <StudioCard aria-labelledby="members-saved" className="flex flex-col gap-3 p-5">
                 <SectionTitle id="members-saved">Saved members</SectionTitle>
-                <ul className="flex flex-col gap-1 text-sm">
-                  {saved.map((id) => everyone.find((m) => m.id === id)).filter((m): m is Member => Boolean(m)).slice(0, 8).map((m) => (
-                    <li key={m.id}><Link to={`/members/${m.handle}`} className="hover:text-tungsten">{m.displayName}</Link></li>
-                  ))}
-                </ul>
+                <SavedMemberRows members={saved.map((id) => everyone.find((m) => m.id === id)).filter((m): m is Member => Boolean(m)).slice(0, 8)} />
+                {saved.length > 8 && <Link to="/saved" className="text-sm text-tungsten hover:underline">See all {saved.length} in Saved items</Link>}
               </StudioCard>
             )}
           </aside>

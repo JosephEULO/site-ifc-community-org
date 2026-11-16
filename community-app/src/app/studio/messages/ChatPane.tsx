@@ -114,7 +114,7 @@ export function ChatPane({ id, onBack, onClosed, onCall }: { id: string; onBack?
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
         <ol aria-label={`Messages with ${them.displayName}`} className="flex flex-col gap-4">
-          {messages.map((m) => <Bubble key={m.id} message={m} mine={m.senderId === me?.id} them={them} onReport={() => setReporting(m.id)} />)}
+          {messages.map((m) => <Bubble key={m.id} message={m} mine={m.senderId === me?.id} them={them} profile={profile} onReport={() => setReporting(m.id)} />)}
         </ol>
         <div ref={endRef} />
       </div>
@@ -146,12 +146,12 @@ export function ChatPane({ id, onBack, onClosed, onCall }: { id: string; onBack?
   );
 }
 
-function Bubble({ message: m, mine, them, onReport }: { message: DirectMessage; mine: boolean; them: { displayName: string; avatar: Parameters<typeof Avatar>[0]['member']['avatar'] }; onReport: () => void }) {
+function Bubble({ message: m, mine, them, profile, onReport }: { message: DirectMessage; mine: boolean; them: { displayName: string; avatar: Parameters<typeof Avatar>[0]['member']['avatar'] }; profile?: string; onReport: () => void }) {
   const { viewer } = useViewer();
   const meeting = meetingIn(m.body);
   return (
     <li className={clsx('flex items-end gap-2.5', mine && 'flex-row-reverse')}>
-      {mine ? viewer.member && <Avatar member={viewer.member} size="sm" /> : <Avatar member={them} size="sm" />}
+      {mine ? viewer.member && <Avatar member={viewer.member} size="sm" /> : <Avatar member={them} to={profile} size="sm" />}
       <div className={clsx('flex max-w-[78%] flex-col gap-1', mine ? 'items-end' : 'items-start')}>
         <div className={clsx('rounded-2xl px-4 py-2.5 text-sm', mine ? 'rounded-br-md bg-tungsten text-ink [&_.mention]:text-ink [&_strong]:text-ink [&_a]:text-ink [&_a]:underline' : 'rounded-bl-md border border-line bg-surface-2 text-text')}>
           <span className="sr-only">{mine ? 'You' : them.displayName}: </span>

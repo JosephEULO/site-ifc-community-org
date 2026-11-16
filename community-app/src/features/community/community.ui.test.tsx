@@ -7,6 +7,7 @@ import { routes } from '@/app/router';
 import { useSession } from '@/core/auth/session';
 import { savedPostIds } from '@/core/community/mockCommunity';
 import { buildViewer } from '@/core/api/mockApi';
+import { toggleSavedMember } from '@/core/directory/mockDirectory';
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 
@@ -72,6 +73,18 @@ describe('events, search and saved posts', () => {
     await user.click(await screen.findByRole('button', { name: 'Save post' }));
     await screen.findByRole('button', { name: 'Saved post' });
     expect(await savedPostIds(buildViewer('m-maya'))).toEqual(['p5']);
+  });
+  it('Saved items lists saved members with photo, roles and city; the photo opens the profile', async () => {
+    useSession.setState({ accountId: 'member' });
+    await toggleSavedMember(buildViewer('m-maya'), 'm-theo');
+    const user = userEvent.setup();
+    const router = renderAt('/saved');
+    const section = await screen.findByRole('region', { name: /Saved members/ }, { timeout: 5000 });
+    expect(within(section).getByRole('link', { name: 'Theo Marsh' })).toHaveAttribute('href', '/members/theo-marsh');
+    expect(within(section).getByText(/Philadelphia, PA/)).toBeInTheDocument();
+    expect(within(section).getByText(/Actor/)).toBeInTheDocument();
+    await user.click(section.querySelector('a[aria-hidden="true"]')!);
+    expect(router.state.location.pathname).toBe('/members/theo-marsh');
   });
 });
 
