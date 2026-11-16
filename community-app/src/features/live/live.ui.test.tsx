@@ -34,6 +34,10 @@ describe('Live', () => {
     const watch = await screen.findByRole('link', { name: /Watch replay: Replay: Friday Q&A: budgets and permits/ }, W);
     await user.click(watch);
     expect(await screen.findByRole('heading', { level: 1, name: 'Friday Q&A: budgets and permits' }, W)).toBeInTheDocument();
+    // The replay plays here in YouTube's privacy-enhanced player, with a link out.
+    const replay = await screen.findByRole('region', { name: 'Replay' }, W);
+    expect(replay.querySelector('iframe')?.getAttribute('src')).toMatch(/^https:\/\/www\.youtube-nocookie\.com\/embed\//);
+    expect(within(replay).getByRole('link', { name: /Watch on YouTube/ })).toBeInTheDocument();
     // The chat and questions stay, read-only.
     expect(await screen.findByText('Hi from Brooklyn!', undefined, W)).toBeInTheDocument();
     expect(screen.queryByLabelText('Message the chat')).not.toBeInTheDocument();

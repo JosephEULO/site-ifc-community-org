@@ -102,7 +102,13 @@ function Stage({ session, isHost }: { session: LiveSession; isHost: boolean }) {
   if (!url) return <Card className="p-6 text-sm text-muted">{session.status === 'ended' ? 'Replay not available: this session wasn’t recorded. Its chat and questions are kept here.' : 'This live session has ended.'}</Card>;
   if (session.provider === 'hls' || session.provider === 'video') return <LinkVideo url={url} hls={session.provider === 'hls'} title={session.title} />;
   const info = liveEmbedFromUrl(url);
-  if (info && info.player !== 'join') return <MediaEmbed info={info} className="my-0" />;
+  // A replay plays here in the platform's own player (YouTube's privacy-enhanced one), with a link out if it won't load
+  // (Joey, 2026-11-16: "allow the video on those platforms to be embedded").
+  if (info && info.player !== 'join') {
+    return session.status === 'ended'
+      ? <section aria-label="Replay"><MediaEmbed info={info} className="my-0" linkVerb="Watch" /></section>
+      : <MediaEmbed info={info} className="my-0" />;
+  }
   const site = info?.site ?? hostOf(url);
   return (
     <Card className="flex flex-col items-start gap-3 p-6">

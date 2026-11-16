@@ -8,7 +8,7 @@ import { Icon } from '@/design-system';
  * rebuilds the address from a recognised id on a fixed host; nothing autoplays, and every
  * player has a plain link underneath in case the site can't load inside this page.
  */
-export function MediaEmbed({ url, info: given, className }: { url?: string; info?: EmbedInfo | null; className?: string }) {
+export function MediaEmbed({ url, info: given, className, linkVerb = 'Open' }: { url?: string; info?: EmbedInfo | null; className?: string; linkVerb?: 'Open' | 'Watch' }) {
   const info = given ?? (url ? embedFromUrl(url) : null);
   if (!info || info.player === 'join') return null;
   return (
@@ -17,7 +17,7 @@ export function MediaEmbed({ url, info: given, className }: { url?: string; info
       <figcaption className="flex items-center justify-between gap-3 px-3 py-2 text-xs text-muted">
         <span className="inline-flex items-center gap-1.5"><Icon name={info.media === 'video' ? 'film' : 'mic'} className="size-3.5" />{label(info)}</span>
         <a href={info.href} target="_blank" rel="noopener noreferrer nofollow ugc" className="truncate text-tungsten hover:underline">
-          Open on {info.provider === 'file' ? 'its site' : info.site}<span className="sr-only"> (opens in a new tab)</span>
+          {linkVerb} on {info.provider === 'file' ? 'its site' : info.site}<span className="sr-only"> (opens in a new tab)</span>
         </a>
       </figcaption>
     </figure>
