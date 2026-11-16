@@ -1,4 +1,5 @@
 import type { FeatureModule } from '@/core/modules/registry';
+import { groupPath, MEMBER_GROUPS } from '@/core/taxonomy/groups';
 
 /**
  * The Studio side menu, one order on every page (Joey's mockups, 2026-11-15). Labels follow the mockups.
@@ -6,8 +7,10 @@ import type { FeatureModule } from '@/core/modules/registry';
  * of the second group, so switching a new module on never hides it. Search lives in the top bar instead.
  */
 export const STUDIO_MENU: { id: string; moduleIds: string[] }[] = [
-  { id: 'main', moduleIds: ['feed', 'lounge', 'discover', 'members', 'spaces', 'projects', 'events', 'rough-cuts', 'lab'] },
-  { id: 'work', moduleIds: ['challenges', 'casting', 'jobs', 'screening', 'talent', 'resources', 'fiscal'] },
+  // Joey's Discover mockup (2026-11-16): Connections joins this group once it is built.
+  { id: 'main', moduleIds: ['feed', 'lounge', 'discover', 'members'] },
+  { id: 'browse', moduleIds: ['actors', 'above-the-line', 'below-the-line', 'spaces', 'projects', 'events', 'rough-cuts', 'lab'] },
+  { id: 'work', moduleIds: ['challenges', 'casting', 'jobs', 'screening', 'resources', 'talent', 'fiscal'] },
   { id: 'you', moduleIds: ['messages', 'notifications', 'saved', 'help'] },
   { id: 'staff', moduleIds: ['moderation', 'support', 'admin'] },
 ];
@@ -22,10 +25,27 @@ export const NOTIFICATIONS_ITEM: FeatureModule = {
   id: 'notifications', label: 'Notifications', path: '/notifications', icon: 'help', enabled: true, status: 'live-demo',
 };
 
+/**
+ * Actors, Above-the-Line and Below-the-Line (Joey's Discover mockup, 2026-11-16): not modules of their own but the
+ * member directory filtered to a people group, so they show whenever the directory does.
+ */
+const GROUP_ICONS = { actors: 'masks', 'above-the-line': 'chair', 'below-the-line': 'gear' } as const;
+export const GROUP_ITEMS: FeatureModule[] = MEMBER_GROUPS.map((g) => ({
+  id: g.id, label: g.label, path: groupPath(g.id), icon: GROUP_ICONS[g.id], enabled: true, status: 'live-demo',
+}));
+
+/** The menu item to mark for the page: a people group's item on the directory filtered to that group. */
+export function studioActiveId(activeId: string | undefined, pathname: string, search: string): string | undefined {
+  if (activeId !== 'members' || pathname !== '/members') return activeId;
+  const group = new URLSearchParams(search).get('group');
+  return GROUP_ITEMS.some((g) => g.id === group) ? group! : activeId;
+}
+
 const TOP_BAR_ONLY = ['search'];
 
 export function studioMenuGroups(modules: FeatureModule[], signedIn: boolean): { id: string; items: FeatureModule[] }[] {
-  const all = signedIn ? [...modules, NOTIFICATIONS_ITEM] : modules;
+  const withGroups = modules.some((m) => m.id === 'members') ? [...modules, ...GROUP_ITEMS] : modules;
+  const all = signedIn ? [...withGroups, NOTIFICATIONS_ITEM] : withGroups;
   const listed = new Set(STUDIO_MENU.flatMap((g) => g.moduleIds).concat(TOP_BAR_ONLY));
   const extra = all.filter((m) => !listed.has(m.id));
   return STUDIO_MENU.map((g) => ({

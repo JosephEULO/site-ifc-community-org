@@ -19,16 +19,24 @@ const W = { timeout: 5000 };
 describe('Studio layout shell (Joey’s mockups, 2026-11-15)', () => {
   beforeEach(() => useLayoutStore.setState({ choice: 'studio', openGroups: {} }));
 
-  it('lists the side menu in Joey’s order, with The Lounge and Help & Support named as in the mockups', async () => {
+  it('lists the side menu in Joey’s order (Discover mockup, 2026-11-16), with The Lounge and Help & Support named as in the mockups', async () => {
     useSession.setState({ accountId: 'member' });
     renderAt('/');
     const menu = await screen.findByRole('navigation', { name: 'Main' }, W);
     const names = within(menu).getAllByRole('link').map((a) => a.textContent?.replace(/\s*\d+\s*unread$/, '').trim());
-    expect(names.slice(0, 9)).toEqual(['Home', 'The Lounge', 'Discover', 'Members', 'Spaces', 'Projects', 'Events', 'Rough Cuts', 'Indie Film Lab']);
+    expect(names.slice(0, 12)).toEqual(['Home', 'The Lounge', 'Discover', 'Members', 'Actors', 'Above-the-Line', 'Below-the-Line', 'Spaces', 'Projects', 'Events', 'Rough Cuts', 'Indie Film Lab']);
     expect(names).toContain('Help & Support');
     expect(names).toContain('Notifications');
     expect(names).not.toContain('Admin');
     expect(names).not.toContain('Search');
+  });
+
+  it('marks a people group in the menu on the directory filtered to it', async () => {
+    useSession.setState({ accountId: 'member' });
+    renderAt('/members?group=above-the-line');
+    const menu = await screen.findByRole('navigation', { name: 'Main' }, W);
+    expect(within(menu).getByRole('link', { name: 'Above-the-Line' })).toHaveAttribute('aria-current', 'page');
+    expect(within(menu).getByRole('link', { name: 'Members' })).not.toHaveAttribute('aria-current');
   });
 
   it('every module has a place in the Studio menu or the top bar', () => {

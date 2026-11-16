@@ -710,7 +710,13 @@ export const getMembers: typeof Mock.getMembers = async (filters = {}) => {
     ...(filters.skill?.trim() ? { skill: filters.skill.trim() } : {}),
   });
   if (error) throw new Error(friendly(error));
-  return ((data ?? []) as CardJson[]).map(toMember);
+  const members = ((data ?? []) as CardJson[]).map(toMember);
+  // A people group (Above-the-Line and so on) is a set of roles; find_members takes one, so the set is applied here.
+  const wanted = filters.roleIds?.length ? new Set(filters.roleIds) : null;
+  if (!wanted) return members;
+  const considered = (m: Member) => (filters.primaryOnly ? m.roles.filter((r) => r.rank === 1) : m.roles);
+  const inGroup = members.filter((m) => considered(m).some((r) => wanted.has(r.roleId)));
+  return [...inGroup.filter((m) => wanted.has(m.roles.find((r) => r.rank === 1)?.roleId ?? '')), ...inGroup.filter((m) => !wanted.has(m.roles.find((r) => r.rank === 1)?.roleId ?? ''))];
 };
 
 /** A Space's members, or null when its list is private to the viewer (or switched off). */

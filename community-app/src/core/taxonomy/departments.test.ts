@@ -6,7 +6,8 @@ import { members } from '../api/seed';
 /** Joey's department list (2026-11-11), plus the art, costume and makeup roles that go under Artist. */
 const JOEY: Record<string, string[]> = {
   directing: ['Director', 'Assistant Director', 'Casting Director', 'Script Supervisor'],
-  producing: ['Producer', 'Executive Producer', 'Line Producer', 'Location Manager', 'Production Manager', 'Production Coordinator', 'Production Assistant'],
+  producing: ['Producer', 'Executive Producer', 'Line Producer', 'Location Manager', 'Production Manager', 'Production Coordinator', 'Production Assistant',
+    'Creator / Showrunner', 'Development'], // Above-the-Line on Discover, 2026-11-16
   writing: ['Screenwriter', 'Writer', 'Story Editor'], // Writer moved in, 2026-11-12
   camera: ['Cinematographer', 'DoP', 'Camera Operator', '1st AC', '2nd AC', 'DIT', 'Drone Operator', 'Steadicam Operator', 'BTS Photographer'],
   'lighting-grip': ['Gaffer', 'Best Boy', 'Key Grip', 'Grip'],

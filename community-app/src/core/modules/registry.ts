@@ -8,7 +8,7 @@ import { canAccessAdmin, canModerate, isSuperAdmin } from '../permissions';
 import { adminStore, type CommunityModuleId } from '../api/adminStore';
 import { canReviewReports } from '../api/mockApi';
 
-export type IconName = 'home' | 'spaces' | 'lounge' | 'lab' | 'members' | 'projects' | 'events' | 'talent' | 'messages' | 'moderation' | 'admin' | 'help' | 'support' | 'search' | 'saved' | 'discover' | 'resources' | 'casting' | 'jobs' | 'screening' | 'challenges' | 'roughcuts' | 'heart';
+export type IconName = 'home' | 'spaces' | 'lounge' | 'lab' | 'members' | 'projects' | 'events' | 'talent' | 'messages' | 'moderation' | 'admin' | 'help' | 'support' | 'search' | 'saved' | 'discover' | 'resources' | 'casting' | 'jobs' | 'screening' | 'challenges' | 'roughcuts' | 'heart' | 'masks' | 'chair' | 'gear';
 
 export interface FeatureModule {
   id: string;

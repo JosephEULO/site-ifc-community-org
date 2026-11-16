@@ -1,0 +1,264 @@
+/**
+ * Discover v2 (Joey's mockup, 2026-11-16): the Featured Right Now carousel, Browse by Category with its explainer
+ * panel, and the bottom row (People to Connect With, Active Projects, Upcoming Events). Everything shown is real data
+ * handed in by the page; a member's picture is always their own, never a face from the mockup.
+ */
+import clsx from 'clsx';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Link } from 'react-router';
+import type { NearbyMember } from '@/core/community';
+import { rankedRoleLabels } from '@/core/taxonomy';
+import type { CommunityEvent, Member, MockStill, ProjectPreview } from '@/core/types';
+import { Icon } from '@/design-system';
+import { DateChip, PhotoImg, photoOr, Pill, SectionTitle, smallOutline, StudioCard, StudioPhotoEdit, toneFor, useStudioPhoto, whenLabel } from '../kit';
+import { poolPhoto, type StudioPhotoId } from '../photos';
+import { MemberPhoto, MiniIcon } from './bits';
+
+type IconName = Parameters<typeof Icon>[0]['name'];
+
+// Featured Right Now -------------------------------------------------------------------------------------------
+
+export type FeaturedKind = 'project' | 'event' | 'space' | 'casting';
+const KIND_LABEL: Record<FeaturedKind, string> = { project: 'Project', event: 'Event', space: 'Space', casting: 'Casting call' };
+const KIND_POOL = { project: 'project', event: 'event', space: 'space', casting: 'casting' } as const;
+
+export interface FeaturedItem {
+  kind: FeaturedKind;
+  id: string;
+  title: string;
+  line: string;
+  to: string;
+  /** The thing's own picture, when it has one. */
+  still?: MockStill;
+  /** Where it sits among the items of its kind: the first of each kind gets that kind's photo from the mockup. */
+  order: number;
+}
+
+function FeaturedCard({ item }: { item: FeaturedItem }) {
+  const photoId: StudioPhotoId = item.order === 0 ? `featured-${item.kind}` : poolPhoto(KIND_POOL[item.kind], item.id);
+  const photo = photoOr(item.still, useStudioPhoto(photoId));
+  return (
+    <li className="relative isolate flex h-40 w-[16.5rem] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-lg border border-line sm:w-[18.5rem]">
+      <div className="absolute inset-0 -z-10"><PhotoImg photo={photo} /></div>
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/70 to-transparent" />
+      <div className="flex items-end gap-3 p-4">
+        <div className="min-w-0 flex-1">
+          <p className="studio-eyebrow text-[11px]">{KIND_LABEL[item.kind]}</p>
+          <h3 className="truncate text-lg font-medium leading-snug">
+            <Link to={item.to} className="after:absolute after:inset-0 hover:text-tungsten">{item.title}</Link>
+          </h3>
+          {item.line && <p className="truncate text-xs text-text/85">{item.line}</p>}
+        </div>
+        <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-tungsten text-ink"><Icon name="arrow" className="size-4" /></span>
+      </div>
+    </li>
+  );
+}
+
+export function FeaturedNow({ items, className }: { items: FeaturedItem[]; className?: string }) {
+  const list = useRef<HTMLUListElement>(null);
+  const [edges, setEdges] = useState({ start: true, end: true });
+  useEffect(() => {
+    const el = list.current;
+    if (!el) return;
+    const measure = () => setEdges({ start: el.scrollLeft <= 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 });
+    measure();
+    el.addEventListener('scroll', measure, { passive: true });
+    window.addEventListener('resize', measure);
+    return () => { el.removeEventListener('scroll', measure); window.removeEventListener('resize', measure); };
+  }, [items.length]);
+  const move = (dir: 1 | -1) => list.current?.scrollBy({ left: dir * Math.max(240, list.current.clientWidth * 0.8), behavior: 'smooth' });
+  const arrow = 'absolute top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-full border transition disabled:pointer-events-none disabled:opacity-0';
+  return (
+    <StudioCard aria-labelledby="discover-featured-now" className={clsx('flex flex-col gap-4 p-5', className)}>
+      <SectionTitle id="discover-featured-now">Featured Right Now</SectionTitle>
+      <div className="relative">
+        <button type="button" aria-label="Show earlier featured" disabled={edges.start} onClick={() => move(-1)} className={clsx(arrow, '-left-2 border-line bg-ink text-text hover:border-tungsten')}>
+          <MiniIcon name="chevronLeft" className="size-4" />
+        </button>
+        <ul ref={list} className="no-scrollbar flex snap-x gap-4 overflow-x-auto scroll-smooth">
+          {items.map((i) => <FeaturedCard key={`${i.kind}-${i.id}`} item={i} />)}
+        </ul>
+        <button type="button" aria-label="Show more featured" disabled={edges.end} onClick={() => move(1)} className={clsx(arrow, '-right-2 border-tungsten bg-tungsten text-ink hover:brightness-110')}>
+          <MiniIcon name="chevronRight" className="size-4" />
+        </button>
+      </div>
+    </StudioCard>
+  );
+}
+
+// Browse by Category -------------------------------------------------------------------------------------------
+
+export interface CategoryInclude { label: string; note?: string; to: string; icon?: IconName }
+export interface CategoryTile {
+  id: string;
+  label: string;
+  tagline: string;
+  icon: IconName;
+  description: string;
+  photoId: StudioPhotoId;
+  to: string;
+  browseLabel: string;
+  includes: CategoryInclude[];
+}
+
+function CategoryPanel({ tile, id, onClose }: { tile: CategoryTile; id: string; onClose: () => void }) {
+  const photo = useStudioPhoto(tile.photoId);
+  const close = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  return (
+    <div id={id} role="region" aria-label={tile.label} className="relative grid gap-5 rounded-xl border-2 border-tungsten bg-surface p-4 pr-12 sm:p-5 sm:pr-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.6fr)]">
+      <div className="flex gap-4">
+        <div className="relative hidden h-28 w-40 shrink-0 overflow-hidden rounded-lg sm:block">
+          <PhotoImg photo={photo} />
+          <StudioPhotoEdit id={tile.photoId} label={`${tile.label} panel photo`} className="absolute left-1 top-1" />
+        </div>
+        <div className="flex min-w-0 flex-col gap-2 sm:border-r sm:border-line sm:pr-5">
+          <h3 className="font-display text-3xl leading-tight">{tile.label}</h3>
+          <p className="text-sm leading-relaxed text-text/85">{tile.description}</p>
+          <Link to={tile.to} className="mt-auto inline-flex items-center gap-1 self-start text-sm font-medium text-tungsten hover:underline">
+            {tile.browseLabel} <Icon name="arrow" className="size-4" />
+          </Link>
+        </div>
+      </div>
+      {tile.includes.length > 0 && (
+        <div className="flex min-w-0 flex-col gap-3">
+          <p className="text-sm font-semibold text-tungsten">Includes:</p>
+          <ul className="grid grid-cols-2 gap-x-3 gap-y-3 sm:grid-cols-3 xl:grid-cols-6">
+            {tile.includes.map((inc) => (
+              <li key={inc.label}>
+                <Link to={inc.to} className="group flex flex-col items-center gap-1.5 rounded-lg p-1 text-center hover:text-tungsten">
+                  <Icon name={inc.icon ?? tile.icon} className="size-7 text-text group-hover:text-tungsten" />
+                  <span className="text-sm font-medium leading-tight">{inc.label}</span>
+                  {inc.note && <span className="text-xs leading-tight text-text/85">({inc.note})</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <button ref={close} type="button" aria-label={`Close ${tile.label}`} onClick={onClose} className="absolute right-3 top-3 grid size-8 place-items-center rounded-md text-text hover:bg-surface-2">
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+  );
+}
+
+export function BrowseByCategory({ tiles, className }: { tiles: CategoryTile[]; className?: string }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const base = useId();
+  const current = tiles.find((t) => t.id === open);
+  const panelId = `${base}-panel`;
+  const tileRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const closePanel = () => {
+    const was = open;
+    setOpen(null);
+    if (was) tileRefs.current[was]?.focus();
+  };
+  return (
+    <section aria-labelledby={`${base}-title`} className={clsx('flex flex-col gap-3', className)}>
+      <h2 id={`${base}-title`} className="font-display text-[1.6rem] leading-tight">Browse by Category</h2>
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 2xl:grid-cols-8">
+        {tiles.map((t) => {
+          const on = t.id === open;
+          return (
+            <li key={t.id}>
+              <button
+                ref={(el) => { tileRefs.current[t.id] = el; }}
+                type="button"
+                aria-expanded={on}
+                aria-controls={on ? panelId : undefined}
+                onClick={() => setOpen(on ? null : t.id)}
+                className={clsx('flex h-full w-full flex-col items-center gap-1 rounded-xl border bg-surface px-2 py-4 text-center transition',
+                  on ? 'border-2 border-tungsten' : 'border-line hover:border-tungsten/60')}
+              >
+                <Icon name={t.icon} className="size-8 text-tungsten [stroke-width:1.45]" />
+                <span className="mt-1 font-medium">{t.label}</span>
+                <span className="text-xs text-text/85">{t.tagline}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {current && <CategoryPanel key={current.id} tile={current} id={panelId} onClose={closePanel} />}
+    </section>
+  );
+}
+
+// The bottom row -----------------------------------------------------------------------------------------------
+
+export function PeopleToConnect({ members, title, className }: { members: (Member | NearbyMember)[]; title: string; className?: string }) {
+  return (
+    <StudioCard aria-labelledby="discover-connect" className={clsx('flex flex-col gap-4 p-5', className)}>
+      <SectionTitle id="discover-connect" to="/members">{title}</SectionTitle>
+      <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        {members.map((m) => {
+          const primary = rankedRoleLabels(m.roles)[0]?.label;
+          return (
+            <li key={m.id} className="flex flex-col items-center gap-1 text-center">
+              <MemberPhoto member={m} className="aspect-square w-full max-w-[6rem] rounded-[22%]" initialsClass="text-2xl" />
+              <h3 className="mt-1 w-full truncate text-sm font-medium">{m.displayName}</h3>
+              {primary && <p className="w-full truncate text-xs text-text/85">{primary}</p>}
+              {/* Connect arrives with Connections (Joey, 2026-11-16); until then the honest action is their profile. */}
+              <Link to={`/members/${m.handle}`} className={clsx(smallOutline, 'mt-1')}>View profile<span className="sr-only">: {m.displayName}</span></Link>
+            </li>
+          );
+        })}
+      </ul>
+    </StudioCard>
+  );
+}
+
+function ProjectRow({ project }: { project: ProjectPreview }) {
+  const photo = photoOr(project.still, useStudioPhoto(poolPhoto('activeProject', project.id)));
+  const to = `/${project.kind === 'Challenge' ? 'challenges' : 'projects'}/${project.id}`;
+  const needs = project.lookingFor.length ? `Seeking ${project.lookingFor.slice(0, 2).join(', ')}` : '';
+  return (
+    <li className="relative flex items-center gap-3 border-t border-line pt-3 first:border-t-0 first:pt-0">
+      <div className="h-14 w-24 shrink-0 overflow-hidden rounded-md"><PhotoImg photo={photo} /></div>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="min-w-0 truncate text-sm font-medium"><Link to={to} className="after:absolute after:inset-0 hover:text-tungsten">{project.title}</Link></h3>
+          {project.stage && <Pill tone={toneFor(project.stage)}>{project.stage}</Pill>}
+        </div>
+        <p className="truncate text-xs text-text/85">{[project.kind === 'Challenge' ? 'Challenge' : '', needs].filter(Boolean).join(' • ') || 'Open project'}</p>
+      </div>
+      <MiniIcon name="chevronRight" className="size-4 shrink-0 text-tungsten" />
+    </li>
+  );
+}
+
+export function ActiveProjects({ projects, className }: { projects: ProjectPreview[]; className?: string }) {
+  return (
+    <StudioCard aria-labelledby="discover-active-projects" className={clsx('flex flex-col gap-4 p-5', className)}>
+      <SectionTitle id="discover-active-projects" to="/projects">Active Projects</SectionTitle>
+      <ul className="flex flex-col gap-3">{projects.map((p) => <ProjectRow key={p.id} project={p} />)}</ul>
+    </StudioCard>
+  );
+}
+
+function EventLine({ event }: { event: CommunityEvent }) {
+  return (
+    <li className="relative flex items-center gap-3 border-t border-line pt-3 first:border-t-0 first:pt-0">
+      <DateChip iso={event.startsAt} eventId={event.id} />
+      <div className="min-w-0 flex-1">
+        <h3 className="truncate text-sm font-medium"><Link to={`/events/${event.id}`} className="after:absolute after:inset-0 hover:text-tungsten">{event.title}</Link></h3>
+        <p className="truncate text-xs text-text/85">{[event.location, whenLabel(event.startsAt)].filter(Boolean).join(' • ')}</p>
+      </div>
+      <MiniIcon name="chevronRight" className="size-4 shrink-0 text-tungsten" />
+    </li>
+  );
+}
+
+export function EventsSoon({ events, title, className }: { events: CommunityEvent[]; title: string; className?: string }) {
+  return (
+    <StudioCard aria-labelledby="discover-events-soon" className={clsx('flex flex-col gap-4 p-5', className)}>
+      <SectionTitle id="discover-events-soon" to="/events">{title}</SectionTitle>
+      <ul className="flex flex-col gap-3">{events.map((e) => <EventLine key={e.id} event={e} />)}</ul>
+    </StudioCard>
+  );
+}

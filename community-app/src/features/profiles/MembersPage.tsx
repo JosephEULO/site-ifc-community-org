@@ -7,6 +7,7 @@ import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { SKILL_GROUPS } from '@/core/profile/skills';
 import { categories, departments, roles } from '@/core/taxonomy';
+import { groupRoleIds, MEMBER_GROUPS, memberGroup } from '@/core/taxonomy/groups';
 import { EmptyState, Icon, PageHeader, Reveal, Skeleton } from '@/design-system';
 import { ProfileCard } from './ProfileCard';
 
@@ -19,8 +20,20 @@ export function MembersPage() {
   const [primaryOnly, setPrimaryOnly] = useState(false);
   const [skill, setSkill] = useState('');
   // A role link ("Director" under someone's name) opens the directory filtered to that role.
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const roleParam = params.get('role');
+  // A people group from Discover or the menu (Joey, 2026-11-16): ?group=above-the-line, and &part=writers for one part.
+  const group = memberGroup(params.get('group'));
+  const partId = group?.parts.find((p) => p.id === params.get('part'))?.id ?? null;
+  const groupRoles = group ? groupRoleIds(group.id, partId) : null;
+  const chooseGroup = (id: string | null, part?: string | null) => {
+    const next = new URLSearchParams(params);
+    next.delete('role');
+    if (id) next.set('group', id); else next.delete('group');
+    if (id && part) next.set('part', part); else next.delete('part');
+    setCategoryId(null); setDepartmentId(null); setRoleId(null);
+    setParams(next, { replace: true });
+  };
   // A skill on someone's profile opens the directory filtered to that skill (Joey, 2026-11-15).
   const skillParam = params.get('skill');
   useEffect(() => { if (skillParam) setSkill(skillParam); }, [skillParam]);
@@ -39,7 +52,7 @@ export function MembersPage() {
   const version = useSession((s) => s.storeVersion);
   const roleSelectId = useId();
   const departmentSelectId = useId();
-  const filters = { query: deferred, categoryId, departmentId, roleId, primaryOnly, skill: deferredSkill.trim() || null };
+  const filters = { query: deferred, categoryId, departmentId, roleId, primaryOnly, skill: deferredSkill.trim() || null, roleIds: groupRoles };
   const { data, isLoading } = useQuery({ queryKey: ['members', filters, version, account.id], queryFn: () => getMembers(filters, viewer) });
   const inCategory = roles.filter((r) => r.active && (!categoryId || r.categoryId === categoryId));
   const departmentOptions = departments.filter((d) => inCategory.some((r) => r.department === d.id));
@@ -51,6 +64,35 @@ export function MembersPage() {
       <PageHeader eyebrow="Community" title="Members">
         Actors, artists and filmmakers of the Collective. Search by name, place, any of the roles someone has chosen, or their skills.
       </PageHeader>
+
+      <div role="group" aria-label="People groups" className="mb-3 flex flex-wrap gap-2">
+        {[{ id: null, label: 'All members' }, ...MEMBER_GROUPS.map((g) => ({ id: g.id, label: g.label }))].map((g) => (
+          <button
+            key={g.label}
+            type="button"
+            aria-pressed={(group?.id ?? null) === g.id}
+            onClick={() => chooseGroup(g.id)}
+            className={clsx('rounded-full border px-4 py-2 text-sm transition', (group?.id ?? null) === g.id ? 'border-tungsten bg-tungsten font-semibold text-ink' : 'border-line text-muted hover:text-text')}
+          >
+            {g.label}
+          </button>
+        ))}
+      </div>
+      {group && (
+        <div role="group" aria-label={`Parts of ${group.label}`} className="mb-4 flex flex-wrap gap-2">
+          {[{ id: null as string | null, label: `All ${group.label}` }, ...group.parts.map((p) => ({ id: p.id as string | null, label: p.label }))].map((p) => (
+            <button
+              key={p.label}
+              type="button"
+              aria-pressed={partId === p.id}
+              onClick={() => chooseGroup(group.id, p.id)}
+              className={clsx('label-caps border px-3 py-2 transition', partId === p.id ? 'border-tungsten bg-tungsten-soft text-tungsten' : 'border-line text-muted hover:text-text')}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center">
         <label className="relative flex-1">
@@ -125,7 +167,7 @@ export function MembersPage() {
 
       <p className="mb-4 text-xs text-muted" aria-live="polite">
         {isLoading ? 'Searching…' : `${results.length} ${results.length === 1 ? 'member' : 'members'}`}
-        {!primaryOnly && (categoryId || departmentId || roleId || query) ? ' · matching any of their roles, primary matches first' : ''}
+        {!primaryOnly && (categoryId || departmentId || roleId || query || group) ? ' · matching any of their roles, primary matches first' : ''}
       </p>
 
       <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">

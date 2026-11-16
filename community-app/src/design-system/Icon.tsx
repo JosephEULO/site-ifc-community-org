@@ -50,6 +50,9 @@ const paths: Record<Name, string> = {
   jobs: 'M3 8h18v12H3zM8 8V5h8v3M3 13h18',
   screening: 'M3 5h18v14H3zM7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4',
   challenges: 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H4a3 3 0 0 0 4 4M16 6h4a3 3 0 0 1-4 4M12 13v4M8 21h8M9 17h6',
+  // Actors and Above-the-Line in the Studio menu and on Discover (Joey's mockup, 2026-11-16).
+  masks: 'M3.5 4h9v6a4.5 4.5 0 0 1-9 0zM12.5 8.5h8v6a4.5 4.5 0 0 1-8.6 1.9M6 7.5h.01M10 7.5h.01M6 11c.6.7 1.3 1 2 1s1.4-.3 2-1M14.8 12h.01M18.2 12h.01M14.6 16c.7-.6 1.3-.8 1.9-.8s1.2.2 1.9.8',
+  chair: 'M6.5 3.5v9M17.5 3.5v9M6.5 5.5h11M6.5 9h11M4.5 12.5h15M7 12.5l10 8M17 12.5l-10 8',
   roughcuts: 'M6 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM6 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM8 8.5 20 18M8 15.5 20 6',
 };
 

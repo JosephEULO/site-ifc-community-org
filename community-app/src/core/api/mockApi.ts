@@ -127,6 +127,8 @@ export interface MemberFilters {
   primaryOnly?: boolean;
   /** Members who list this skill (any part of a skill's name, ignoring case). */
   skill?: string | null;
+  /** Members with any of these roles: a people group such as Above-the-Line (Joey, 2026-11-16). */
+  roleIds?: string[] | null;
 }
 
 /**
@@ -148,6 +150,7 @@ export function getMembers(filters: MemberFilters = {}, claimed?: Viewer): Promi
       if (filters.roleId && !considered.some((r) => r.id === filters.roleId)) return null;
       if (filters.categoryId && !considered.some((r) => r.categoryId === filters.categoryId)) return null;
       if (filters.departmentId && !considered.some((r) => r.department === filters.departmentId)) return null;
+      if (filters.roleIds?.length && !considered.some((r) => filters.roleIds!.includes(r.id))) return null;
       if (q) {
         const textHit = [m.displayName, m.handle, m.location].some((t) => t.toLowerCase().includes(q));
         const roleHit = roleSearchTerms(filters.primaryOnly ? m.roles.filter((r) => r.rank === 1) : m.roles).some((t) => t.toLowerCase().includes(q));
@@ -161,6 +164,7 @@ export function getMembers(filters: MemberFilters = {}, claimed?: Viewer): Promi
         (filters.roleId ? primary?.id === filters.roleId : false) ||
         (filters.categoryId ? primary?.categoryId === filters.categoryId : false) ||
         (filters.departmentId ? primary?.department === filters.departmentId : false) ||
+        (filters.roleIds?.length ? filters.roleIds.includes(primary?.id ?? '') : false) ||
         (q ? roleSearchTerms(m.roles.filter((r) => r.rank === 1)).some((t) => t.toLowerCase().includes(q)) : false);
       return { m, score: primaryHit ? 1 : 0 };
     })

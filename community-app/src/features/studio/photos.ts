@@ -5,6 +5,7 @@
  */
 import casting_1 from '@/assets/studio/casting-1.webp';
 import casting_2 from '@/assets/studio/casting-2.webp';
+import category_chair from '@/assets/studio/category-chair.webp';
 import discover_header from '@/assets/studio/discover-header.webp';
 import event_1 from '@/assets/studio/event-1.webp';
 import event_2 from '@/assets/studio/event-2.webp';
@@ -13,6 +14,10 @@ import event_4 from '@/assets/studio/event-4.webp';
 import event_5 from '@/assets/studio/event-5.webp';
 import event_6 from '@/assets/studio/event-6.webp';
 import event_feature from '@/assets/studio/event-feature.webp';
+import featured_casting from '@/assets/studio/featured-casting.webp';
+import featured_event from '@/assets/studio/featured-event.webp';
+import featured_project from '@/assets/studio/featured-project.webp';
+import featured_space from '@/assets/studio/featured-space.webp';
 import events_header from '@/assets/studio/events-header.webp';
 import home_hero from '@/assets/studio/home-hero.webp';
 import host_card from '@/assets/studio/host-card.webp';
@@ -27,6 +32,8 @@ import project_b from '@/assets/studio/project-b.webp';
 import project_c from '@/assets/studio/project-c.webp';
 import project_d from '@/assets/studio/project-d.webp';
 import project_e from '@/assets/studio/project-e.webp';
+import project_f from '@/assets/studio/project-f.webp';
+import project_g from '@/assets/studio/project-g.webp';
 import project_feature from '@/assets/studio/project-feature.webp';
 import space_lounge from '@/assets/studio/space-lounge.webp';
 import space_post from '@/assets/studio/space-post.webp';
@@ -40,7 +47,20 @@ import tile_roughcuts from '@/assets/studio/tile-roughcuts.webp';
 export const STUDIO_PHOTOS = {
   'casting-1': { src: casting_1, alt: 'A woman in silhouette by the sea at sunset' },
   'casting-2': { src: casting_2, alt: 'A man in a misty blue light' },
-  'discover-header': { src: discover_header, alt: 'A clapperboard and a cinema camera', focusX: 100 },
+  'discover-header': { src: discover_header, alt: 'A cinema camera lens in warm light', focusX: 100 },
+  // Discover v2 (Joey's mockup, 2026-11-16): the Featured Right Now cards and the Browse by Category panels.
+  'featured-project': { src: featured_project, alt: 'A man in silhouette on a foggy street at night' },
+  'featured-event': { src: featured_event, alt: 'A cinema lens glowing in warm light' },
+  'featured-space': { src: featured_space, alt: 'Typewriter keys lit in gold' },
+  'featured-casting': { src: featured_casting, alt: 'A figure on a pier at sunset' },
+  'category-actors': { src: casting_2, alt: 'A man in a misty blue light' },
+  'category-above-the-line': { src: category_chair, alt: 'A director’s chair under a spotlight' },
+  'category-below-the-line': { src: space_lounge, alt: 'A cinema camera in warm light' },
+  'category-spaces': { src: space_writers, alt: 'Typewriter keys in warm light' },
+  'category-projects': { src: tile_projects, alt: 'A small crew around a camera on set' },
+  'category-events': { src: tile_events, alt: 'A crowd at an evening screening under string lights' },
+  'category-casting': { src: casting_1, alt: 'A woman in silhouette by the sea at sunset' },
+  'category-jobs': { src: project_b, alt: 'An editor in headphones in front of glowing monitors' },
   'event-1': { src: event_1, alt: 'A city skyline at dusk' },
   'event-2': { src: event_2, alt: 'An empty screening room with red seats' },
   'event-3': { src: event_3, alt: 'A close view of a camera lens' },
@@ -62,6 +82,8 @@ export const STUDIO_PHOTOS = {
   'project-c': { src: project_c, alt: 'Two figures in silhouette at sunset' },
   'project-d': { src: project_d, alt: 'A figure in a misty forest at night' },
   'project-e': { src: project_e, alt: 'A woman in headphones on a subway train' },
+  'project-f': { src: project_f, alt: 'Figures in silhouette against a city skyline at dusk' },
+  'project-g': { src: project_g, alt: 'Two people talking at sunset' },
   'project-feature': { src: project_feature, alt: 'A filmmaker looking out over a city at sunset' },
   'space-lounge': { src: space_lounge, alt: 'A cinema camera in warm light' },
   'space-post': { src: space_post, alt: 'Colour-grading monitors' },
@@ -82,6 +104,8 @@ export const PHOTO_POOLS = {
   space: ['space-lounge', 'space-writers', 'space-post', 'tile-projects', 'tile-events'],
   casting: ['casting-1', 'casting-2'],
   learning: ['learning-1', 'learning-2', 'tile-lab'],
+  // Discover's Active Projects rows (Joey's mockup, 2026-11-16).
+  activeProject: ['project-f', 'project-g', 'project-a', 'project-c', 'project-d', 'project-e'],
 } as const satisfies Record<string, readonly StudioPhotoId[]>;
 
 export function poolPhoto(pool: keyof typeof PHOTO_POOLS, id: string): StudioPhotoId {

@@ -109,6 +109,9 @@ export const roles: ProfessionalRole[] = [
   crew('producing', 'production-manager', 'Production Manager', ['production-credits'], ['upm', 'pm']),
   crew('producing', 'production-coordinator', 'Production Coordinator', ['production-credits'], ['poc', 'coordinator']),
   crew('producing', 'production-assistant', 'Production Assistant', ['production-credits'], ['pa', 'set pa']),
+  // Above-the-Line roles from Joey's Discover mockup (2026-11-16).
+  crew('producing', 'showrunner', 'Creator / Showrunner', ['filmography', 'production-credits'], ['creator', 'showrunner', 'series creator']),
+  crew('producing', 'development', 'Development', ['production-credits', 'writing-samples'], ['development producer', 'development executive', 'script development', 'story development', 'packaging']),
   // Writing
   crew('writing', 'story-editor', 'Story Editor', ['writing-samples', 'production-credits'], ['script editor']),
   // Camera

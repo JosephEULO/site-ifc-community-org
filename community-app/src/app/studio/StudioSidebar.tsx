@@ -1,13 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { unreadMessageCount } from '@/core/collab';
 import { getUnreadNotificationCount } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { useSession } from '@/core/auth/session';
 import type { FeatureModule } from '@/core/modules/registry';
 import { Icon } from '@/design-system';
-import { STUDIO_LABELS, studioMenuGroups } from './studioMenu';
+import { STUDIO_LABELS, studioActiveId, studioMenuGroups } from './studioMenu';
 
 function useCounts() {
   const { viewer, account } = useViewer();
@@ -58,6 +58,8 @@ export function StudioNav({ modules, activeId, label = 'Main', onNavigate }: { m
   const { viewer } = useViewer();
   const counts = useCounts();
   const groups = studioMenuGroups(modules, Boolean(viewer.member));
+  const location = useLocation();
+  const current = studioActiveId(activeId, location.pathname, location.search);
   return (
     <nav aria-label={label} className="flex flex-col">
       {groups.map((g, i) => (
@@ -66,7 +68,7 @@ export function StudioNav({ modules, activeId, label = 'Main', onNavigate }: { m
             <li key={m.id}>
               <StudioItem
                 module={m}
-                active={m.id === activeId}
+                active={m.id === current}
                 badge={m.id === 'messages' ? counts.messages : undefined}
                 dot={m.id === 'notifications' && counts.notifications > 0}
                 onNavigate={onNavigate}

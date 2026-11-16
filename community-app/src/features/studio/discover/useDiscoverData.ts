@@ -45,6 +45,11 @@ export interface DiscoverData {
   allCalls: CastingCall[];
   learning: LearningItem[];
   opportunities: LearningItem[];
+  /** Discover v2 (Joey, 2026-11-16): fuller lists for the tabs and the category panels. */
+  moreProjects: ProjectPreview[];
+  moreEvents: CommunityEvent[];
+  moreSpaces: Space[];
+  jobs: Job[];
 }
 
 const upcoming = (events: CommunityEvent[]) => events
@@ -84,15 +89,16 @@ export function useDiscoverData(): DiscoverData {
   }
 
   const allProjects = projectsQ.data ?? [];
-  const projects = on.projects
-    ? allProjects.filter((p) => p.status !== 'closed').sort((a, b) => Number(b.kind === 'Project') - Number(a.kind === 'Project')).slice(0, 2)
+  const openProjects = on.projects
+    ? allProjects.filter((p) => p.status !== 'closed').sort((a, b) => Number(b.kind === 'Project') - Number(a.kind === 'Project'))
     : [];
+  const projects = openProjects.slice(0, 2);
 
   // Active Spaces: the busiest ones the viewer could open or join (never a private Space they're not in).
-  const spaces = (spacesQ.data ?? [])
+  const openSpaces = (spacesQ.data ?? [])
     .filter((s) => s.visibility !== 'private' || joinState(viewer, s) === 'joined')
-    .sort((a, b) => spaceMemberCount(b) - spaceMemberCount(a))
-    .slice(0, 3);
+    .sort((a, b) => spaceMemberCount(b) - spaceMemberCount(a));
+  const spaces = openSpaces.slice(0, 3);
 
   const next = on.events ? upcoming(eventsQ.data ?? []) : [];
   const events = next.slice(0, 2);
@@ -103,7 +109,12 @@ export function useDiscoverData(): DiscoverData {
     ...next.filter((e) => e.kind === 'Workshop' && !shown.has(e.id)).slice(0, 2).map((event): LearningItem => ({ kind: 'workshop', id: `w-${event.id}`, event })),
     ...(on.resources ? resourcesQ.data ?? [] : []).slice(0, 2).map((resource): LearningItem => ({ kind: 'resource', id: `r-${resource.id}`, resource })),
   ];
-  const opportunities: LearningItem[] = (on.jobs ? jobsQ.data ?? [] : []).slice(0, 3).map((job): LearningItem => ({ kind: 'job', id: `j-${job.id}`, job }));
+  const jobs = (on.jobs ? jobsQ.data ?? [] : []).filter((j) => j.status === 'open');
+  const opportunities: LearningItem[] = jobs.slice(0, 3).map((job): LearningItem => ({ kind: 'job', id: `j-${job.id}`, job }));
+  const openCalls = allCalls.filter((c) => c.status === 'open');
 
-  return { loading, settings, featured, collaborators, projects, allProjects, spaces, events, calls: allCalls.slice(0, 2), allCalls, learning, opportunities };
+  return {
+    loading, settings, featured, collaborators, projects, allProjects, spaces, events, calls: openCalls.slice(0, 2), allCalls, learning, opportunities,
+    moreProjects: openProjects.slice(0, 6), moreEvents: next.slice(0, 6), moreSpaces: openSpaces.slice(0, 6), jobs: jobs.slice(0, 6),
+  };
 }
