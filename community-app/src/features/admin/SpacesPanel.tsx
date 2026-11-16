@@ -14,6 +14,8 @@ import { useAdminMutation } from './useAdminMutation';
 import { CreateSpaceDialog } from './CreateSpaceDialog';
 import { keepEscapeInEditor, RichTextField } from '@/features/richtext';
 import { MoveToTrash } from './MoveToTrash';
+import { SpaceRequestsSection } from './SpaceRequestsSection';
+import { isSuperAdmin } from '@/core/permissions';
 
 const inputClass = 'w-full border border-line bg-surface-2 px-3 py-2.5 text-sm text-text focus:border-tungsten focus:outline-none';
 const labelClass = 'flex flex-col gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted';
@@ -129,6 +131,7 @@ export function SpacesPanel() {
         </div>
         <Button type="button" onClick={() => setCreating(true)} disabled={!members}>Create a Space</Button>
       </div>
+      {isSuperAdmin(viewer) && <SpaceRequestsSection />}
       <ul className="grid gap-4 lg:grid-cols-2">
         {data.spaces.map((r) => {
           const vis = visibilityLabel[r.space.visibility];

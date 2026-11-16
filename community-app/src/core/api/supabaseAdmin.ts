@@ -185,3 +185,15 @@ export const changeMemberSignIn: typeof Mock.changeMemberSignIn = async (_claime
   }
   return { ok: true, value: true };
 };
+
+/** The Super Admin makes a Space directly (create_space; members request one instead, Joey's mockup 07, 2026-11-16). */
+export const createSpace: typeof Mock.createSpace = async (claimed, input) => {
+  const { data, error } = await supabase().rpc('create_space', { name: input.name, tagline: input.tagline, description: input.description,
+    visibility: input.visibility, moderators: input.moderatorIds, topics: [] });
+  if (error) return fail(error);
+  const made = data as { id: string; slug: string };
+  for (const m of SPACE_MODULES) if (input.modules[m.id] === false) await setSpaceModule(claimed, made.id, m.id, false);
+  const { data: row } = await supabase().from('spaces').select('*, space_moderators(profile_id), space_modules(module_id, enabled), space_members(count)')
+    .eq('id', made.id).single<SpaceRow>();
+  return row ? { ok: true, value: toSpace(row) } : fail('The Space was made. Refresh the page to see it.');
+};

@@ -1,5 +1,5 @@
 import { lazy } from 'react';
-import { createBrowserRouter, createMemoryRouter, type RouteObject } from 'react-router';
+import { createBrowserRouter, createMemoryRouter, Navigate, type RouteObject } from 'react-router';
 import { AppShell } from './AppShell';
 import { HomePage } from '@/features/feed/HomePage';
 import { SpacesPage } from '@/features/spaces/SpacesPage';
@@ -14,6 +14,7 @@ import { ByLayout } from './studio/ByLayout';
 const StudioHome = lazy(() => import('@/features/studio/pages/StudioHome').then((m) => ({ default: m.StudioHome })));
 const StudioLounge = lazy(() => import('@/features/studio/pages/StudioLounge').then((m) => ({ default: m.StudioLounge })));
 const StudioMembers = lazy(() => import('@/features/studio/pages/StudioMembers').then((m) => ({ default: m.StudioMembers })));
+const StudioSpaces = lazy(() => import('@/features/studio/pages/StudioSpaces').then((m) => ({ default: m.StudioSpaces })));
 const StudioDiscover = lazy(() => import('@/features/studio/pages/StudioDiscover').then((m) => ({ default: m.StudioDiscover })));
 const StudioProfile = lazy(() => import('@/features/studio/pages/StudioProfile').then((m) => ({ default: m.StudioProfile })));
 const StudioEvents = lazy(() => import('@/features/studio/pages/StudioEvents').then((m) => ({ default: m.StudioEvents })));
@@ -71,7 +72,10 @@ export const routes: RouteObject[] = [
     errorElement: <RouteError />,
     children: [{ errorElement: <RouteError />, children: [
       { index: true, element: <ByLayout studio={<StudioHome />}><HomePage /></ByLayout> },
-      { path: 'spaces', element: <SpacesPage /> },
+      { path: 'spaces', element: <ByLayout studio={<StudioSpaces />}><SpacesPage /></ByLayout> },
+      // Links in notifications can't carry ?tab= (the database keeps them to plain paths).
+      { path: 'spaces/invites', element: <Navigate to="/spaces?tab=invites" replace /> },
+      { path: 'spaces/requests', element: <Navigate to="/spaces?tab=requests" replace /> },
       { path: 'spaces/:slug', element: <ByLayout studio={<StudioLounge />}><SpacePage /></ByLayout> },
       { path: 'lab', element: <LabPage /> },
       { path: 'lab/apply', element: <ApplyPage /> },
@@ -115,6 +119,7 @@ export const routes: RouteObject[] = [
       { path: 'ambassador', element: <AmbassadorPage /> },
       { path: 'posts/:id', element: <PostPage /> },
       { path: 'admin', element: <AdminPage /> },
+      { path: 'admin/spaces', element: <Navigate to="/admin?tab=spaces" replace /> },
       { path: 'help', element: <HelpPage /> },
       { path: 'support', element: <SupportTeamPage /> },
       { path: 'accept-invite', element: <AcceptInvitePage /> },

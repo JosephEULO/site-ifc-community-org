@@ -1,6 +1,6 @@
 /**
  * DEMO SEED DATA. Every person below except the founder is fictional.
- * Media are generated gradient "stills", not real photos or clips.
+ * Media are generated gradient "stills" or Joey's sample headshots, not real photos of these people.
  */
 import type { CommunityEvent, LabApplication, Member, MockStill, PortfolioEntry, Post, ProjectPreview, Space } from '../types';
 
@@ -161,7 +161,18 @@ const portfolios: Record<string, Member['portfolio']> = {
   },
 };
 
-export const members: Member[] = baseMembers.map((m) => ({ ...m, portfolio: portfolios[m.id] ?? {} }));
+/** Headshots Joey sent for the sample members (2026-11-16, "Use these for members avatars"). */
+const faces = import.meta.glob('../../assets/members/*.webp', { eager: true, import: 'default' }) as Record<string, string>;
+const faceFiles: Record<string, string> = {
+  'm-maya': 'maya-okafor', 'm-theo': 'theo-marsh', 'm-rosa': 'rosa-delgado', 'm-sam': 'sam-whitlock', 'm-amara': 'amara-lin',
+  'm-dev': 'dev-patel-rios', 'm-june': 'june-park', 'm-luis': 'luis-ferreira', 'm-nia': 'nia-brooks',
+};
+const withFace = (m: Omit<Member, 'portfolio'>): Omit<Member, 'portfolio'> => {
+  const src = faceFiles[m.id] && faces[`../../assets/members/${faceFiles[m.id]}.webp`];
+  return src ? { ...m, avatar: { ...m.avatar, src, alt: `${m.displayName}'s headshot` } } : m;
+};
+
+export const members: Member[] = baseMembers.map(withFace).map((m) => ({ ...m, portfolio: portfolios[m.id] ?? {} }));
 
 export const spaces: Space[] = [
   {

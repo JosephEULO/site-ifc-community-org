@@ -4,6 +4,7 @@ import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import { getRole } from '@/core/taxonomy';
 import { canManageInvites, getMemberById, getSpace, getSpaceEvents, getSpaceMembers, isModuleOn, setPageAbout, setPageShowAvatar, setSpaceBannerShade, setSpacePicture, DEFAULT_BANNER_SHADE, spaceMemberCount, spaceIcon, spaceModuleOn } from '@/core/api';
 import { SpaceInvitesPanel } from './SpaceInvites';
+import { InviteMemberCard, SpaceTopics, useMarkSpaceRead } from './SpaceExtras';
 import { canEditSpaceAbout } from '@/core/permissions';
 import { HeroBanner } from '../hero/HeroBanner';
 import { EditableAbout } from '../admin/EditableAbout';
@@ -43,6 +44,7 @@ export function SpacePage() {
   const spaceId = data?.space.id;
   const { data: members } = useQuery({ queryKey: ['space-members', spaceId, account.id, version], queryFn: () => getSpaceMembers(viewer, spaceId!), enabled: Boolean(spaceId) });
   const { data: events } = useQuery({ queryKey: ['space-events', spaceId, version], queryFn: () => getSpaceEvents(spaceId!), enabled: Boolean(spaceId) });
+  useMarkSpaceRead(data?.space);
 
   if (slug === 'lab') return <Navigate to="/lab" replace />;
   if (isLoading) return <Skeleton className="h-80" />;
@@ -129,6 +131,7 @@ export function SpacePage() {
                 <p className="label-caps text-tungsten">Who can join</p>
                 <p className="mt-1 text-text/85">{visibilityExplainer[space.visibility]}</p>
               </div>
+              {space.visibility !== 'application' && <SpaceTopics space={space} canEdit={canAdmin} />}
               {moderators.length > 0 && (
                 <div>
                   <p className="label-caps text-tungsten">Moderators</p>
@@ -174,7 +177,12 @@ export function SpacePage() {
           )
         )}
 
-        {current === 'Invites' && <SpaceInvitesPanel space={space} />}
+        {current === 'Invites' && (
+          <div className="flex flex-col gap-5">
+            {space.visibility !== 'application' && <InviteMemberCard space={space} />}
+            <SpaceInvitesPanel space={space} />
+          </div>
+        )}
 
         {current === 'Admin' && (
           <PageAdminPanel

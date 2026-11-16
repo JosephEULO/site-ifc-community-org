@@ -17,7 +17,7 @@ const roles = (...ids: string[]): RoleSelection[] => ids.map((roleId, i) => ({ r
 
 interface PersonSeed { slug: string; name: string; roles: string[]; city: string; skills: string[]; bio: string; persona: string; verified?: boolean; available?: Member['availability']; active: number }
 interface ProjectSeed { slug: string; title: string; stage: string; summary: string; seeking: string[]; owner: string }
-interface SpaceSeed { slug: string; name: string; tagline: string; members: number }
+interface SpaceSeed { slug: string; name: string; tagline: string; members: number; topics: string[] }
 interface EventSeed { slug: string; title: string; kind: CommunityEvent['kind']; startsAt: string; location: string; summary: string; picture: string }
 interface CallSeed { slug: string; project: string | null; title: string; roleName: string; description: string; paid: boolean; pay: string; shootDates: string; location: string; owner: string; createdAt: string }
 
@@ -54,6 +54,13 @@ export const DEMO_CASTING_CALLS: CastingCall[] = (seed.castingCalls as CallSeed[
   paid: c.paid, pay: c.pay, shootDates: c.shootDates, location: c.location, remote: false, applyBy: null, status: 'open',
   postedBy: card(c.owner), createdAt: c.createdAt, isDemo: true,
 }));
+
+/** The demo Spaces' topics and the mockup's Featured Spaces, for the Spaces page. */
+export const DEMO_SPACE_TOPICS: Record<string, string[]> = Object.fromEntries((seed.spaces as SpaceSeed[]).map((s) => [`demo-${s.slug}`, s.topics]));
+export const DEMO_FEATURED_SPACES: string[] = (seed.featuredSpaces as string[]).map((slug) => `demo-${slug}`);
+/** A few demo people in each demo Space, for the faces on its card. */
+export const DEMO_SPACE_FACES: Record<string, string[]> = Object.fromEntries((seed.spaces as SpaceSeed[]).map((s, i) => [`demo-${s.slug}`,
+  [0, 1, 2].map((k) => DEMO_MEMBERS[(i * 3 + k) % DEMO_MEMBERS.length]!.id)]));
 
 /** The Member Spotlight's demo pick, as in the mockup. */
 export const DEMO_SPOTLIGHT = [{ memberId: `demo-${seed.spotlight.member}`, blurb: seed.spotlight.blurb }];

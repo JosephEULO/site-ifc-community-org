@@ -22,7 +22,7 @@ export function notificationText(n: AppNotification): string {
     case 'report_outcome': return n.outcome === 'hidden'
       ? `Moderators hid the ${n.commentId ? 'comment' : 'post'} you reported. Thank you.`
       : `Moderators looked at the ${n.commentId ? 'comment' : 'post'} you reported and left it up.`;
-    case 'invite_accepted': return `${who} joined ${n.space?.name ?? 'your Space'} through your invite link`;
+    case 'invite_accepted': return n.space ? `${who} joined ${n.space.name} through your invite link` : `${who} accepted your invite to ${n.detail ?? 'your Space'}`;
     case 'message': return `${who} sent you a message`;
     case 'application': return `${who} applied to your ${n.link?.startsWith('/jobs/') ? 'job' : 'casting call'}`;
     case 'application_update': return `Your application was ${n.detail === 'shortlisted' ? 'shortlisted' : n.detail === 'hired' ? 'chosen: you’re hired' : 'not taken this time'}`;
@@ -32,6 +32,9 @@ export function notificationText(n: AppNotification): string {
     case 'film_review': return n.detail === 'listed' ? 'Your film is now showing in the Screening room' : 'Moderators didn’t list your film in the Screening room this time';
     case 'film_award': return 'Your film won an award';
     case 'everyone': return `${who} mentioned @everyone in ${onWhat}`;
+    case 'space_invite': return `${who} invited you to join ${n.detail ?? 'a Space'}`;
+    case 'space_request': return `${who} asked for a new Space${n.detail ? `: ${n.detail}` : ''}`;
+    case 'space_request_answer': return n.detail === 'approved' ? 'Your Space request was approved. Your new Space is ready.' : 'Your Space request wasn’t approved this time';
     case 'live_now': return `${who} is live${n.space ? ` in ${n.space.name}` : ''}`;
     default: return 'Something new for you';
   }

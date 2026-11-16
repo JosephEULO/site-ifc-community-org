@@ -462,73 +462,122 @@
    "slug": "indie-filmmakers",
    "name": "Indie Filmmakers",
    "tagline": "A community for independent filmmakers at any stage.",
-   "members": 4892
+   "members": 4892,
+   "topics": [
+    "Community",
+    "Indie"
+   ]
   },
   {
    "slug": "actors-network",
    "name": "Actors Network",
    "tagline": "Acting, casting, and performance for film, TV, and new media.",
-   "members": 3127
+   "members": 3127,
+   "topics": [
+    "Acting",
+    "Casting"
+   ]
   },
   {
    "slug": "writers-room",
    "name": "Writers Room",
    "tagline": "Develop ideas, share scripts, and get creative feedback.",
-   "members": 2046
+   "members": 2046,
+   "topics": [
+    "Screenwriting",
+    "Feedback"
+   ]
   },
   {
    "slug": "post-production",
    "name": "Post Production",
    "tagline": "Editing, color, sound, VFX, and finishing.",
-   "members": 1803
+   "members": 1803,
+   "topics": [
+    "Editing",
+    "Color",
+    "Sound"
+   ]
   },
   {
    "slug": "directors-circle",
    "name": "Directors Circle",
    "tagline": "Craft, leadership, and the director’s process.",
-   "members": 1452
+   "members": 1452,
+   "topics": [
+    "Directing",
+    "Craft"
+   ]
   },
   {
    "slug": "cinematography",
    "name": "Cinematography",
    "tagline": "Camera, lighting, and cinematic storytelling.",
-   "members": 2381
+   "members": 2381,
+   "topics": [
+    "Camera",
+    "Lighting"
+   ]
   },
   {
    "slug": "producers-exchange",
    "name": "Producers Exchange",
    "tagline": "Development, financing, and getting it made.",
-   "members": 1097
+   "members": 1097,
+   "topics": [
+    "Producing",
+    "Financing"
+   ]
   },
   {
    "slug": "sound-music",
    "name": "Sound & Music",
    "tagline": "Location sound, post sound, and music for film.",
-   "members": 876
+   "members": 876,
+   "topics": [
+    "Sound",
+    "Music"
+   ]
   },
   {
    "slug": "film-editing",
    "name": "Film Editing",
    "tagline": "Workflow, tools, and the art of the cut.",
-   "members": 1214
+   "members": 1214,
+   "topics": [
+    "Editing",
+    "Workflow"
+   ]
   },
   {
    "slug": "vfx-motion",
    "name": "VFX & Motion",
    "tagline": "Visual effects, motion graphics, and virtual production.",
-   "members": 682
+   "members": 682,
+   "topics": [
+    "VFX",
+    "Motion"
+   ]
   },
   {
    "slug": "production-design",
    "name": "Production Design",
    "tagline": "Art, sets, props, locations, and world building.",
-   "members": 591
+   "members": 591,
+   "topics": [
+    "Art Department",
+    "Locations"
+   ]
   },
   {
    "slug": "film-challenges",
    "name": "Film Challenges",
    "tagline": "Creative prompts, short film challenges, and collaborations.",
-   "members": 4320
+   "members": 4320,
+   "topics": [
+    "Challenges",
+    "Collaboration"
+   ]
   }
  ],
  "events": [
@@ -627,5 +676,11 @@
  "spotlight": {
   "member": "marcus-reed",
   "blurb": "Indie DP focused on character-driven stories, docs, and series."
- }
+ },
+ "featuredSpaces": [
+  "indie-filmmakers",
+  "actors-network",
+  "writers-room",
+  "post-production"
+ ]
 }

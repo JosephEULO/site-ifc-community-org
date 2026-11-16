@@ -105,6 +105,7 @@ export const setSpacePicture = pick('setSpacePicture');
 export const getAdminSettings = pick('getAdminSettings');
 export const setCommunityModule = pick('setCommunityModule');
 export const setSpaceModule = pick('setSpaceModule');
+export const createSpace = pick('createSpace');
 export const updateSpaceSettings = pick('updateSpaceSettings');
 export const getAuditLog = pick('getAuditLog');
 export const addRole = pick('addRole');

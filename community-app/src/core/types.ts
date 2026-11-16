@@ -275,7 +275,9 @@ export type NotificationKind = 'mention' | 'reply' | 'reaction' | 'report_outcom
   // Milestone 9b: someone went live in one of your Spaces.
   | 'live_now'
   // An admin or moderator wrote @everyone (Joey, 2026-11-14).
-  | 'everyone';
+  | 'everyone'
+  // The Spaces page (Joey's mockup 07, 2026-11-16): a personal invite, a Space request, and the answer to one.
+  | 'space_invite' | 'space_request' | 'space_request_answer';
 
 export interface AppNotification {
   id: string;

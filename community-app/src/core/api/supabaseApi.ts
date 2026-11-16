@@ -989,7 +989,7 @@ export const setSpacePicture: typeof Mock.setSpacePicture = async (_claimed, spa
 };
 
 // Milestone 7: the Super Admin's settings on the real backend (./supabaseAdmin.ts).
-export { addMember, changeMemberSignIn, addRole, editRole, getAdminSettings, getAuditLog, renameRoleGroup, setCommunityModule, setRoleRetired, setSpaceModule, updateSpaceSettings } from './supabaseAdmin';
+export { addMember, changeMemberSignIn, addRole, createSpace, editRole, getAdminSettings, getAuditLog, renameRoleGroup, setCommunityModule, setRoleRetired, setSpaceModule, updateSpaceSettings } from './supabaseAdmin';
 
 /** Community at a Glance: live counts from public.community_stats() (20261115170000). Null when they can't be read. */
 export const getCommunityStats = async (): Promise<Mock.CommunityStats | null> => {
