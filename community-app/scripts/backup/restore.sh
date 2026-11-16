@@ -42,7 +42,7 @@ echo "3. Loading the data"
   # The API keys change adds the AI provider's settings row, which a backup made after it holds too.
   echo "do \$\$ begin if to_regclass('public.ai_settings') is not null then delete from public.ai_settings; end if; end \$\$;"
   # The media migration adds the storage buckets, which the backup holds too (with their files' rows).
-  echo "do \$\$ begin if to_regclass('storage.buckets') is not null then perform set_config('storage.allow_delete_query', 'true', true); delete from storage.buckets where id in ('incoming', 'post-images', 'portfolio', 'pictures', 'originals', 'resources'); end if; end \$\$;"
+  echo "do \$\$ begin if to_regclass('storage.buckets') is not null then perform set_config('storage.allow_delete_query', 'true', true); delete from storage.buckets where id in ('incoming', 'post-images', 'portfolio', 'pictures', 'originals', 'resources', 'challenge-scripts'); end if; end \$\$;"
   # A newer pg_dump (17 and up) writes "SET transaction_timeout", which an older server rejects; it only resets a
   # session setting, so leaving it out is safe.
   gunzip -c "$backup/data.sql.gz" | sed '/^SET transaction_timeout = /d'

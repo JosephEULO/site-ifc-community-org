@@ -37,7 +37,8 @@ export const featureModules: FeatureModule[] = [
   { id: 'lab', label: 'Indie Film Lab', shortLabel: 'Lab', path: '/lab', icon: 'lab', enabled: true, mobileTab: true, status: 'live-demo' },
   { id: 'members', switchId: 'members', label: 'Members', path: '/members', icon: 'members', enabled: true, mobileTab: true, status: 'live-demo' },
   { id: 'projects', switchId: 'projects', label: 'Projects', path: '/projects', icon: 'projects', enabled: true, status: 'live-demo' },
-  { id: 'challenges', switchId: 'projects', label: 'Challenges', path: '/challenges', icon: 'challenges', enabled: true, status: 'live-demo' },
+  // Its own module since Builder 3's Challenges (2026-11-16); the Super Admin also sees it while it's off, to set it up.
+  { id: 'challenges', switchId: 'challenges', label: 'Challenges', path: '/challenges', icon: 'challenges', enabled: true, status: 'live-demo', previewWhenOff: isSuperAdmin },
   { id: 'casting', switchId: 'casting', label: 'Casting calls', path: '/casting', icon: 'casting', enabled: true, status: 'live-demo', visibleTo: (v) => Boolean(v.member) },
   { id: 'jobs', switchId: 'jobs', label: 'Job board', path: '/jobs', icon: 'jobs', enabled: true, status: 'live-demo', visibleTo: (v) => Boolean(v.member) },
   { id: 'screening', switchId: 'screening', label: 'Screening room', path: '/screening', icon: 'screening', enabled: true, status: 'live-demo' },

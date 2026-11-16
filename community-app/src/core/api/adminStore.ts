@@ -16,7 +16,7 @@ export const COMMUNITY_MODULES = [
   { id: 'lab_applications', label: 'Lab applications', description: 'New applications to Indie Film Lab. Turning this off pauses new applications; pending ones stay in your queue.' },
   { id: 'members', label: 'Member directory', description: 'The searchable Members page. Profiles stay reachable from posts and links.' },
   { id: 'events', label: 'Events', description: 'Workshops, screenings and meetups across the community.' },
-  { id: 'projects', label: 'Projects & Challenges', description: 'Project and challenge previews.' },
+  { id: 'projects', label: 'Projects', description: 'Project previews and teams. (Challenges have their own switch.)' },
   { id: 'talent', label: 'Actors & Crew', description: 'Listings for actors and crew, with Actors and Crew tabs. Talent tier and up can be listed; Filmmaker and up can search and get in touch.' },
   { id: 'discovery', label: 'Discover', description: 'The Discover page: upcoming events, members near you, open calls and top posts.' },
   { id: 'polls', label: 'Polls and questions', description: 'Members can add a poll to a post, or ask a question and pick the best answer.' },
@@ -31,6 +31,7 @@ export const COMMUNITY_MODULES = [
   { id: 'demo_content', label: 'Demo content', description: 'Sample people, projects, Spaces, events and casting calls from your mockups, with their pictures, so the site looks lived-in while it grows. Members can message demo people, and an AI replies as them. Turning it off hides every demo item at once; real members and their content are never touched.' },
   { id: 'fiscal_sponsorship', label: 'Fiscal Sponsorship', description: 'Members apply to have the Collective fiscally sponsor a film project; the team reviews each one, and approved projects get a page with a donate button. Starts off: switch it on once the nonprofit status is approved. Donations stay closed until you open them.' },
   { id: 'distributor_report_card', label: 'Distributor report card', description: 'In the Resource Library: members rate the distributors, festivals, sales agents and aggregators they have worked with, next to a distribution guide the team edits. Members only; moderators can hide reviews.' },
+  { id: 'challenges', label: 'Challenges', description: 'Film challenges (weekly, monthly, festival) and the yearly Script to Screen. Each has a kickoff, a production period, a deadline and a screening, which show in Events. Members enter with a film link (or a script PDF); entries show in a gallery after the deadline, and the team picks the winners.' },
   { id: 'member_perks', label: 'Member perks', description: 'Discounts from local businesses and gear houses, members-only screenings and other perks the team lists, each with a code or link. Members only.' },
 ] as const;
 /** Modules that start switched off until the Super Admin turns them on. */
