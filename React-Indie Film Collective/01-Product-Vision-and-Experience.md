@@ -36,3 +36,9 @@ Visual storytelling should be front and center. Feature clips and stills elegant
 
 ## Non-goals for the first prototype
 Do not build a full native mobile app, elaborate course marketplace, complicated gamification, or advanced video editor before proving the basic community and media-sharing experience.
+
+## Approved community philosophy
+
+The Collective connects a real-world filmmaking community through **Connect · Create · Share · Grow**. One global online community sustains relationships between face-to-face experiences and supports ongoing learning, mentorship, and creative growth. Local Chapters bring members together; independent Crews create across locations and may receive support from multiple Chapters. Indie Film Lab provides structured practice and experimentation within the shared community.
+
+See [Philosophy and Community Model](06-Philosophy-and-Community-Model.md) for the approved wording and relationships.

@@ -58,3 +58,11 @@ During onboarding and later profile editing, a member chooses:
 **Maximum: three distinct professional roles total.** No fourth role, no duplicate role, and no requirement to fill optional slots. Roles may span the Actor, Artist, and Filmmaker categories. Examples: Director (primary), Producer (secondary), Writer (third); or Actor (primary), Director (secondary).
 
 The primary role receives the most prominent placement on profile cards and search results. All selected roles are indexed and filterable in the member/talent directory, and members can reorder or replace them without creating duplicate profiles. Each selected role can expose relevant optional portfolio fields (e.g., headshots and reels for actors, filmography for directors, writing samples for writers). Keep category and role taxonomies administrator-configurable, with role selection validation enforced by the backend as well as the interface.
+
+## Chapters and Crews within one community
+
+Chapters are local gathering points; Crews are independent, member-led creative groups. Both use Spaces within the single global community and the same member identity. Joining a Chapter or Crew is not required for Collective membership.
+
+A Crew may operate without Chapter affiliation or receive support from one or more Chapters. Support does not confer ownership, creative control, or automatic administrative permissions over a Crew. Existing Space visibility, moderation, and Lab approval requirements continue to apply.
+
+See [Philosophy and Community Model](06-Philosophy-and-Community-Model.md).

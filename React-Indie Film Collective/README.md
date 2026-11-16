@@ -7,3 +7,7 @@ Indie Film Lab will be a Space inside the Indie Film Collective, visible in prev
 Design goals: an engaging, cinematic, accessible experience with restrained motion, intuitive navigation, and easy sharing of video clips and creative work.
 
 This is a planning placeholder. No application has been deployed.
+
+## Community philosophy and model
+
+[Connect · Create · Share · Grow](06-Philosophy-and-Community-Model.md) documents the approved philosophy: one global online community, local Chapters, independent Crews supported by Chapters, experiential knowledge exchange, and Indie Film Lab's role in creative development.
