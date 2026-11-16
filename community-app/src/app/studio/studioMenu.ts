@@ -11,7 +11,7 @@ export const STUDIO_MENU: { id: string; moduleIds: string[] }[] = [
   { id: 'main', moduleIds: ['feed', 'lounge', 'discover', 'members'] },
   { id: 'browse', moduleIds: ['actors', 'above-the-line', 'below-the-line', 'spaces', 'projects', 'events', 'rough-cuts', 'lab'] },
   { id: 'work', moduleIds: ['challenges', 'casting', 'jobs', 'screening', 'resources', 'talent', 'fiscal'] },
-  { id: 'you', moduleIds: ['messages', 'notifications', 'saved', 'help'] },
+  { id: 'you', moduleIds: ['messages', 'notifications', 'saved', 'perks', 'help'] },
   { id: 'staff', moduleIds: ['moderation', 'support', 'admin'] },
 ];
 

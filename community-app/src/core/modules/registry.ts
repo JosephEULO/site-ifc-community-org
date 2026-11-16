@@ -8,7 +8,7 @@ import { canAccessAdmin, canModerate, isSuperAdmin } from '../permissions';
 import { adminStore, type CommunityModuleId } from '../api/adminStore';
 import { canReviewReports } from '../api/mockApi';
 
-export type IconName = 'home' | 'spaces' | 'lounge' | 'lab' | 'members' | 'projects' | 'events' | 'talent' | 'messages' | 'moderation' | 'admin' | 'help' | 'support' | 'search' | 'saved' | 'discover' | 'resources' | 'casting' | 'jobs' | 'screening' | 'challenges' | 'roughcuts' | 'heart' | 'masks' | 'chair' | 'gear';
+export type IconName = 'home' | 'spaces' | 'lounge' | 'lab' | 'members' | 'projects' | 'events' | 'talent' | 'messages' | 'moderation' | 'admin' | 'help' | 'support' | 'search' | 'saved' | 'discover' | 'resources' | 'casting' | 'jobs' | 'screening' | 'challenges' | 'roughcuts' | 'heart' | 'masks' | 'chair' | 'gear' | 'spark';
 
 export interface FeatureModule {
   id: string;
@@ -48,6 +48,8 @@ export const featureModules: FeatureModule[] = [
   { id: 'resources', switchId: 'resources', label: 'Resources', path: '/resources', icon: 'resources', enabled: true, status: 'live-demo' },
   // Starts switched off until the nonprofit status is approved; the Super Admin sees it to set it up (Joey, 2026-11-16).
   { id: 'fiscal', switchId: 'fiscal_sponsorship', label: 'Fiscal Sponsorship', path: '/fiscal-sponsorship', icon: 'heart', enabled: true, status: 'live-demo', previewWhenOff: isSuperAdmin },
+  // Member perks (Builder 3, 2026-11-16): members only; the Super Admin also sees it while it's off, to set it up.
+  { id: 'perks', switchId: 'member_perks', label: 'Member perks', path: '/perks', icon: 'spark', enabled: true, status: 'live-demo', visibleTo: (v) => Boolean(v.member), previewWhenOff: isSuperAdmin },
   { id: 'messages', switchId: 'messages', label: 'Messages', path: '/messages', icon: 'messages', enabled: true, status: 'live-demo', visibleTo: (v) => Boolean(v.member) },
   // Community moderators, Space moderators and Super Admins (milestone 3).
   { id: 'moderation', label: 'Moderation', path: '/moderation', icon: 'moderation', enabled: true, status: 'live-demo', visibleTo: canReviewReports },

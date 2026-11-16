@@ -67,6 +67,7 @@ const FiscalPage = lazy(() => import('@/features/fiscal/FiscalPage').then((m) =>
 const FiscalApplyPage = lazy(() => import('@/features/fiscal/FiscalApplyPage').then((m) => ({ default: m.FiscalApplyPage })));
 const FiscalProjectPage = lazy(() => import('@/features/fiscal/FiscalProjectPage').then((m) => ({ default: m.FiscalProjectPage })));
 const ReportCardPage = lazy(() => import('@/features/reportCard/ReportCardPage').then((m) => ({ default: m.ReportCardPage })));
+const PerksPage = lazy(() => import('@/features/perks/PerksPage').then((m) => ({ default: m.PerksPage })));
 const ReportCardCompanyPage = lazy(() => import('@/features/reportCard/ReportCardCompanyPage').then((m) => ({ default: m.ReportCardCompanyPage })));
 const AdminPage = lazy(() => import('@/features/admin/AdminPage').then((m) => ({ default: m.AdminPage })));
 
@@ -115,6 +116,8 @@ export const routes: RouteObject[] = [
       { path: 'resources', element: <ModuleGate id="resources" label="the resource library"><ResourcesPage /></ModuleGate> },
       // Distributor report card (Builder 3, 2026-11-16): inside the Resource Library; it gates itself like Fiscal Sponsorship.
       { path: 'resources/report-card', element: <ModuleGate id="resources" label="the resource library"><ReportCardPage /></ModuleGate> },
+      // Member perks (Builder 3, 2026-11-16): gates itself so the Super Admin can set it up while it's off.
+      { path: 'perks', element: <PerksPage /> },
       { path: 'resources/report-card/:slug', element: <ModuleGate id="resources" label="the resource library"><ReportCardCompanyPage /></ModuleGate> },
       { path: 'discover', element: <ModuleGate id="discovery" label="Discover"><ByLayout studio={<StudioDiscover />}><DiscoverPage /></ByLayout></ModuleGate> },
       { path: 'search', element: <SearchPage /> },
