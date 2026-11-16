@@ -86,7 +86,7 @@ export function AdminPage() {
       <PageHeader eyebrow="Super-admin" title="Community Dashboard">
         Lab approvals, members, billing, Spaces, events, module switches, the role list, the trash, site health, support, the AI guides, Live, the newsletter and API keys. Every change is logged, and switching something off never deletes it.
       </PageHeader>
-      <nav aria-label="Admin sections" className="-mt-2 flex gap-1 overflow-x-auto border-b border-line">
+      <nav aria-label="Admin sections" className="no-scrollbar -mt-2 flex gap-x-1 overflow-x-auto border-b border-line sm:flex-wrap sm:overflow-visible">
         {sections.map((s) => (
           <button key={s.id} type="button" aria-current={current === s.id ? 'page' : undefined}
             onClick={() => setParams(s.id === 'overview' ? {} : { tab: s.id })}
