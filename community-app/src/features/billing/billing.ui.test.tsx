@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -65,7 +65,8 @@ describe('Admin, Billing', () => {
     expect(await within(status).findByText('Saved, ending …QRST')).toBeInTheDocument();
     expect(within(status).getByText('Test mode: no real charges')).toBeInTheDocument();
     expect(document.body.textContent).not.toContain(sk);
-    expect(screen.getByLabelText(/^Secret key/)).toHaveValue('');
+    // The box clears in the save's onSuccess, which can land a tick after the status shows the new key (flaky in CI on 17:07 UTC Nov 16).
+    await waitFor(() => expect(screen.getByLabelText(/^Secret key/)).toHaveValue(''));
     view.unmount();
 
     useSession.setState({ accountId: 'member' });
