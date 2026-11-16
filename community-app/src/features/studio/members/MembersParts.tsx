@@ -187,7 +187,7 @@ export function MemberCard({ member, saved, inSpotlight, layout }: { member: Mem
         <MemberPhoto member={member} className="size-16 shrink-0 rounded-[22%]" initialsClass="text-xl" />
         <div className="min-w-0 flex-1">
           <h3 className="flex items-center gap-1.5 text-lg font-medium leading-tight"><span className="truncate">{member.displayName}</span>{member.verified && <VerifiedCheck />}</h3>
-          {line && <p className="truncate text-sm text-text/85">{line}</p>}
+          {line && <p className="break-words text-sm text-text/85">{line}</p>}
           <div className="mt-1 flex flex-wrap items-center gap-2"><OnlinePill id={member.id} />{member.availability && <span className="text-xs text-success">{AVAILABILITY_LABELS[member.availability]}</span>}</div>
         </div>
         <div className="hidden max-w-xs md:block"><SkillPills member={member} /></div>
@@ -205,7 +205,7 @@ export function MemberCard({ member, saved, inSpotlight, layout }: { member: Mem
       </div>
       <div className="flex flex-1 flex-col items-center gap-1.5 p-3 text-center">
         <h3 className="flex max-w-full items-center gap-1.5 text-lg font-medium leading-tight"><span className="truncate">{member.displayName}</span>{member.verified && <VerifiedCheck />}</h3>
-        {line && <p className="max-w-full truncate text-sm text-text/85">{line}</p>}
+        {line && <p className="max-w-full break-words text-sm text-text/85">{line}</p>}
         {member.availability && <p className="text-xs text-success">{AVAILABILITY_LABELS[member.availability]}</p>}
         <SkillPills member={member} />
         <div className="mt-auto pt-2">{profile}</div>
@@ -231,7 +231,7 @@ export function PeopleNearYou({ people, myCity }: { people: NearbyMember[]; myCi
                 <MemberPhoto member={m} className="aspect-square w-full rounded-[22%]" initialsClass="text-lg" />
                 <span className="w-full truncate text-xs font-medium">{m.displayName}</span>
               </Link>
-              <span className="inline-flex max-w-full items-center gap-1 truncate rounded-md border border-tungsten/70 px-1.5 py-0.5 text-[11px] text-tungsten">
+              <span className="inline-flex max-w-full items-center gap-1 break-words rounded-md border border-tungsten/70 px-1.5 py-0.5 text-[11px] text-tungsten">
                 <MiniIcon name="pin" className="size-3" />{same ? 'Same city' : m.location.split(',')[0]}
               </span>
             </li>
@@ -262,7 +262,7 @@ export function MemberSpotlight({ picks, members }: { picks: SpotlightPick[]; me
         <div className="flex min-w-0 flex-col gap-1">
           <h3 className="flex items-center gap-1.5 text-lg font-medium leading-tight"><span className="truncate">{m.displayName}</span>{m.verified && <VerifiedCheck />}</h3>
           {primaryRole(m) && <p className="text-sm text-text/85">{primaryRole(m)}</p>}
-          {line && <p className="line-clamp-3 text-sm text-text/85">{line}</p>}
+          {line && <p className="break-words text-sm text-text/85">{line}</p>}
           <Link to={`/members/${m.handle}`} className={clsx(outlineButton, 'mt-auto self-start px-4 py-1.5')}>View profile <Icon name="arrow" className="size-4" /><span className="sr-only">: {m.displayName}</span></Link>
         </div>
       </div>

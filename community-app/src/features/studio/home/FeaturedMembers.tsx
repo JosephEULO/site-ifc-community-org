@@ -57,7 +57,7 @@ export function FeaturedMembers() {
                 <Avatar member={m} size="lg" shape="square" />
                 <span className="w-full truncate text-sm font-medium group-hover:text-tungsten">{m.displayName}</span>
               </Link>
-              {primaryRole(m) && <span className="block truncate text-xs text-muted">{primaryRole(m)}</span>}
+              {primaryRole(m) && <span className="block break-words text-xs text-muted">{primaryRole(m)}</span>}
             </li>
           ))}
         </ul>

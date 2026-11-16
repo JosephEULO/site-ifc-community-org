@@ -35,7 +35,7 @@ export function RoleLine({ roles, size = 'md', spaceSlug, linked = true, classNa
   const all = ranked.map((r) => r.label).join(' / ');
   const href = (roleId: string) => (spaceSlug ? `/spaces/${spaceSlug}?tab=members&role=${roleId}` : `/members?role=${roleId}`);
   return (
-    <p className={clsx('block min-w-0 truncate', textSize, className)} title={all}>
+    <p className={clsx('block min-w-0 break-words', textSize, className)} title={all}>
       <span className="sr-only">Roles: </span>
       {ranked.map(({ role, label }, i) => {
         const primary = i === 0;

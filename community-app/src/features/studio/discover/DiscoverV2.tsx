@@ -47,7 +47,7 @@ function FeaturedCard({ item }: { item: FeaturedItem }) {
           <h3 className="truncate text-lg font-medium leading-snug">
             <Link to={item.to} className="after:absolute after:inset-0 hover:text-tungsten">{item.title}</Link>
           </h3>
-          {item.line && <p className="truncate text-xs text-text/85">{item.line}</p>}
+          {item.line && <p className="break-words text-xs text-text/85">{item.line}</p>}
         </div>
         <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-tungsten text-ink"><Icon name="arrow" className="size-4" /></span>
       </div>
@@ -202,7 +202,7 @@ export function PeopleToConnect({ members, title, className }: { members: (Membe
             <li key={m.id} className="flex flex-col items-center gap-1 text-center">
               <MemberPhoto member={m} className="aspect-square w-full max-w-[6rem] rounded-[22%]" initialsClass="text-2xl" />
               <h3 className="mt-1 w-full truncate text-sm font-medium">{m.displayName}</h3>
-              {primary && <p className="w-full truncate text-xs text-text/85">{primary}</p>}
+              {primary && <p className="w-full break-words text-xs text-text/85">{primary}</p>}
               {/* Connect arrives with Connections (Joey, 2026-11-16); until then the honest action is their profile. */}
               <Link to={`/members/${m.handle}`} className={clsx(smallOutline, 'mt-1')}>View profile<span className="sr-only">: {m.displayName}</span></Link>
             </li>
@@ -225,7 +225,7 @@ function ProjectRow({ project }: { project: ProjectPreview }) {
           <h3 className="min-w-0 truncate text-sm font-medium"><Link to={to} className="after:absolute after:inset-0 hover:text-tungsten">{project.title}</Link></h3>
           {project.stage && <Pill tone={toneFor(project.stage)}>{project.stage}</Pill>}
         </div>
-        <p className="truncate text-xs text-text/85">{[project.kind === 'Challenge' ? 'Challenge' : '', needs].filter(Boolean).join(' • ') || 'Open project'}</p>
+        <p className="break-words text-xs text-text/85">{[project.kind === 'Challenge' ? 'Challenge' : '', needs].filter(Boolean).join(' • ') || 'Open project'}</p>
       </div>
       <MiniIcon name="chevronRight" className="size-4 shrink-0 text-tungsten" />
     </li>
@@ -247,7 +247,7 @@ function EventLine({ event }: { event: CommunityEvent }) {
       <DateChip iso={event.startsAt} eventId={event.id} />
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-sm font-medium"><Link to={`/events/${event.id}`} className="after:absolute after:inset-0 hover:text-tungsten">{event.title}</Link></h3>
-        <p className="truncate text-xs text-text/85">{[event.location, whenLabel(event.startsAt)].filter(Boolean).join(' • ')}</p>
+        <p className="break-words text-xs text-text/85">{[event.location, whenLabel(event.startsAt)].filter(Boolean).join(' • ')}</p>
       </div>
       <MiniIcon name="chevronRight" className="size-4 shrink-0 text-tungsten" />
     </li>

@@ -205,7 +205,7 @@ function CalmComingUp() {
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate text-sm group-hover:text-tungsten">{e.title}</span>
-                  <span className="block truncate text-xs text-muted">{e.kind} · {e.location}</span>
+                  <span className="block break-words text-xs text-muted">{e.kind} · {e.location}</span>
                 </span>
               </Link>
             </li>

@@ -107,7 +107,7 @@ export function ProjectTile({ item }: { item: MemberProject }) {
         {project.stage && <Pill tone={toneFor(project.stage)}>{project.stage}</Pill>}
         {project.status === 'closed' && <Pill tone="neutral">Closed</Pill>}
       </div>
-      <p className="truncate text-xs text-text/85">{role}</p>
+      <p className="break-words text-xs text-text/85">{role}</p>
     </li>
   );
 }

@@ -55,7 +55,7 @@ export function JobCard({ job: j, saved, layout = 'list' }: { job: Job; saved: b
           <DeptTile department={j.department} className="size-14" />
           <div className="min-w-0 flex-1">
             <h3 className="line-clamp-2 text-lg font-medium leading-tight"><Link to={`/jobs/${j.id}`} className="after:absolute after:inset-0 hover:text-tungsten">{j.title}</Link></h3>
-            <p className="truncate text-sm text-text/85">{jobLine(j)}</p>
+            <p className="break-words text-sm text-text/85">{jobLine(j)}</p>
           </div>
           <span className="relative z-10"><SaveListingButton target={{ jobId: j.id }} saved={saved} title={j.title} /></span>
         </div>
@@ -69,7 +69,7 @@ export function JobCard({ job: j, saved, layout = 'list' }: { job: Job; saved: b
       <DeptTile department={j.department} className="size-16" />
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-lg font-medium leading-tight"><Link to={`/jobs/${j.id}`} className="hover:text-tungsten">{j.title}</Link></h3>
-        <p className="truncate text-sm text-text/85">{jobLine(j)}{j.dates ? ` • ${j.dates}` : ''}</p>
+        <p className="break-words text-sm text-text/85">{jobLine(j)}{j.dates ? ` • ${j.dates}` : ''}</p>
         <div className="mt-1.5"><JobPills job={j} /></div>
       </div>
       <p className="w-full font-semibold text-tungsten sm:w-auto sm:text-right">{rateLine(j)}</p>

@@ -65,7 +65,7 @@ function ProjectTile({ project }: { project: ProjectPreview }) {
         <p className="text-xs text-text/85">{[project.kind, project.stage].filter(Boolean).join(' • ')}</p>
         <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
           {project.lookingFor.length > 0
-            ? <Pill tone="violet" className="max-w-full truncate">Seeking {project.lookingFor.slice(0, 2).join(', ')}</Pill>
+            ? <Pill tone="violet" className="max-w-full break-words">Seeking {project.lookingFor.slice(0, 2).join(', ')}</Pill>
             : <span />}
           <Link to={to} className={arrowLink}>View {project.kind === 'Challenge' ? 'challenge' : 'project'} <Icon name="arrow" className="size-3.5" /><span className="sr-only">: {project.title}</span></Link>
         </div>
@@ -95,8 +95,8 @@ export function Collaborators({ members, title, className }: { members: (Member 
               <MemberPhoto member={m} className="aspect-[4/3] w-full" liveInside />
               <div className="flex flex-1 flex-col gap-0.5 p-3">
                 <h3 className="truncate font-medium">{m.displayName}</h3>
-                {primary && <p className="truncate text-xs text-text/85">{primary}</p>}
-                {m.location && <p className="flex items-center gap-1 truncate text-xs text-text/85"><MiniIcon name="pin" className="size-3.5" />{m.location}</p>}
+                {primary && <p className="break-words text-xs text-text/85">{primary}</p>}
+                {m.location && <p className="flex items-center gap-1 break-words text-xs text-text/85"><MiniIcon name="pin" className="size-3.5 shrink-0" />{m.location}</p>}
                 {/* The app has no connections or follows yet, so the action is the honest one: see their profile. */}
                 <Link to={`/members/${m.handle}`} className={clsx(smallOutline, 'mt-2 self-center')}>
                   <MiniIcon name="person" className="size-3.5" />View profile<span className="sr-only">: {m.displayName}</span>
@@ -218,7 +218,7 @@ function EventRow({ event }: { event: CommunityEvent }) {
       <DateChip iso={event.startsAt} eventId={event.id} />
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-sm font-medium"><Link to={`/events/${event.id}`} className="hover:text-tungsten">{event.title}</Link></h3>
-        <p className="flex items-center gap-1 truncate text-xs text-text/85"><MiniIcon name="pin" className="size-3.5" />{event.location}</p>
+        <p className="flex items-center gap-1 break-words text-xs text-text/85"><MiniIcon name="pin" className="size-3.5 shrink-0" />{event.location}</p>
         <p className="flex items-center gap-1 truncate text-xs text-text/85"><MiniIcon name="calendar" className="size-3.5" />{whenLabel(event.startsAt)}</p>
       </div>
       <RsvpControl event={event} />
@@ -243,8 +243,8 @@ function CallRow({ call, project, roles }: { call: CastingCall; project?: Projec
       <div className="h-16 w-24 shrink-0 overflow-hidden rounded-md"><PhotoImg photo={photo} /></div>
       <div className="min-w-0 flex-1">
         <h3 className="flex items-center gap-1.5 truncate text-sm font-medium"><Icon name="casting" className="size-4 shrink-0 text-tungsten" />{call.title}</h3>
-        <p className="truncate text-xs text-text/85">{call.roleName}{roles > 1 ? ` • ${roles} roles open` : ''}</p>
-        <p className="truncate text-xs text-text/85">{[call.paid ? call.pay || 'Paid' : 'Unpaid', where].filter(Boolean).join(' • ')}</p>
+        <p className="break-words text-xs text-text/85">{call.roleName}{roles > 1 ? ` • ${roles} roles open` : ''}</p>
+        <p className="break-words text-xs text-text/85">{[call.paid ? call.pay || 'Paid' : 'Unpaid', where].filter(Boolean).join(' • ')}</p>
       </div>
       <Link to={`/casting/${call.id}`} className={clsx(arrowLink, 'shrink-0')}>View details <Icon name="arrow" className="size-3.5" /><span className="sr-only">: {call.roleName}, {call.title}</span></Link>
     </li>
@@ -294,7 +294,7 @@ function Row({ photo, lead, title, line, detail, to, action }: { photo: ReturnTy
       {lead ?? <div className="h-16 w-24 shrink-0 overflow-hidden rounded-md"><PhotoImg photo={photo} /></div>}
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-sm font-medium">{title}</h3>
-        <p className="truncate text-xs text-text/85">{line}</p>
+        <p className="break-words text-xs text-text/85">{line}</p>
         {detail && <p className="flex items-center gap-1 truncate text-xs text-text/85">{detail}</p>}
       </div>
       <Link to={to} className={clsx(arrowLink, 'shrink-0')}>{action} <Icon name="arrow" className="size-3.5" /><span className="sr-only">: {title}</span></Link>

@@ -156,11 +156,11 @@ export function ProjectItem({ project: p, layout, featuredIds, onEdit }: { proje
         <Still still={p.still} className="aspect-[16/9] w-full rounded-md sm:w-32" decorative />
         <div className="min-w-0">
           <h3 className="truncate font-display text-lg leading-tight">{p.title}</h3>
-          {projectLine(p) && <p className="truncate text-xs text-text/85">{projectLine(p)}</p>}
+          {projectLine(p) && <p className="break-words text-xs text-text/85">{projectLine(p)}</p>}
         </div>
         <div><Pill tone={STAGE_TONE[p.dir.stageKey]}>{stageLabel(p.dir.stageKey)}</Pill></div>
         <div className="min-w-0 text-sm">
-          {seeking ? <><p className="text-text/85">Seeking</p><p className="truncate">{seeking}</p></> : <p className="text-text/85">Not seeking anyone</p>}
+          {seeking ? <><p className="text-text/85">Seeking</p><p className="break-words">{seeking}</p></> : <p className="text-text/85">Not seeking anyone</p>}
           <InterestedButton project={p} />
         </div>
         {actions}

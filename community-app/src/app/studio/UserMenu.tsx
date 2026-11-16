@@ -61,7 +61,7 @@ export function UserMenu() {
             <Avatar member={me} size="lg" className="ring-2 ring-tungsten" />
             <div className="min-w-0">
               <Dropdown.Label className="truncate font-display text-[1.7rem] leading-tight">{me.displayName}</Dropdown.Label>
-              {roles.length > 0 && <p className="truncate text-sm text-muted">{roles.join(' • ')}</p>}
+              {roles.length > 0 && <p className="break-words text-sm text-muted">{roles.join(' • ')}</p>}
               <Dropdown.Item asChild>
                 <Link to={`/members/${me.handle}`} className="mt-1 inline-flex items-center gap-1.5 rounded text-sm font-medium text-tungsten outline-none data-[highlighted]:underline">
                   View My Profile <span aria-hidden>→</span>

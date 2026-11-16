@@ -48,7 +48,7 @@ export function CastingCard({ call: c, project, saved, layout = 'grid' }: { call
         <Link to={`/casting/${c.id}`} className="block h-20 w-32 shrink-0 overflow-hidden rounded-lg" tabIndex={-1} aria-hidden><CallPhoto call={c} project={project} /></Link>
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-lg font-medium leading-tight"><Link to={`/casting/${c.id}`} className="hover:text-tungsten">{c.title}</Link></h3>
-          <p className="truncate text-sm text-text/85">{castingLine(c)}</p>
+          <p className="break-words text-sm text-text/85">{castingLine(c)}</p>
           {pay}
         </div>
         <div className="hidden md:block">{pills}</div>

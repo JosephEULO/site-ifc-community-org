@@ -51,7 +51,7 @@ function Near() {
             <span className="min-w-0">
               <span className="block truncate font-medium">{m.displayName}</span>
               <RoleLine roles={m.roles} size="sm" linked={false} />
-              {m.location && <span className="block truncate text-xs text-muted">{m.location}</span>}
+              {m.location && <span className="block break-words text-xs text-muted">{m.location}</span>}
             </span>
           </Link>
         </li>

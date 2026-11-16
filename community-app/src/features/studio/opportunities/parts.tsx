@@ -136,7 +136,7 @@ export function MyApplicationsCard({ kind, title }: { kind: 'casting' | 'job'; t
           <li key={a.id} className="flex items-center justify-between gap-3 py-2.5">
             <Link to={`${base}${a.listingId}`} className="min-w-0 hover:text-tungsten">
               <span className="block truncate text-sm font-medium">{a.title}</span>
-              <span className="block truncate text-xs text-text/85">{a.roleName ? `${a.roleName} · ` : ''}Applied {shortDate(a.createdAt)}</span>
+              <span className="block break-words text-xs text-text/85">{a.roleName ? `${a.roleName} · ` : ''}Applied {shortDate(a.createdAt)}</span>
             </Link>
             <Pill tone={STATUS_TONE[a.status]}>{APPLICATION_LABELS[a.status]}</Pill>
           </li>

@@ -12,7 +12,7 @@ import { useAdminMutation } from '../admin/useAdminMutation';
 import { MediaEmbed } from '../richtext/MediaEmbed';
 
 export function MemberChip({ member, note, size = 'sm' }: { member: MemberCard; note?: string; size?: 'sm' | 'md' }) {
-  const inner = <><Avatar member={member} size={size} /><span className="min-w-0"><span className="block truncate font-medium">{member.displayName}</span>{note && <span className="block truncate text-xs text-muted">{note}</span>}</span></>;
+  const inner = <><Avatar member={member} size={size} /><span className="min-w-0"><span className="block truncate font-medium">{member.displayName}</span>{note && <span className="block break-words text-xs text-muted">{note}</span>}</span></>;
   return member.handle ? <Link to={`/members/${member.handle}`} className="flex min-w-0 items-center gap-2 hover:text-tungsten">{inner}</Link> : <span className="flex min-w-0 items-center gap-2">{inner}</span>;
 }
 
