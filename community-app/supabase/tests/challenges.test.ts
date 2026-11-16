@@ -79,7 +79,7 @@ describe('challenges', () => {
     await db.as(ai.id);
     expect(await db.fails('select public.submit_challenge_entry($1, $2)', [id, entry])).toMatch(/Sign in/);
     await db.as(theo.id);
-    await db.query('select public.submit_challenge_entry($1, $2)', [id, { ...entry, title: 'Porch Light', credits: 'Theo Marsh' }]);
+    const theirs = (await db.one<{ id: string }>('select public.submit_challenge_entry($1, $2) id', [id, { ...entry, title: 'Porch Light', credits: 'Theo Marsh' }])).id;
     // Before the deadline, members see only their own entry; no winners can be picked yet.
     expect((await db.rows<{ title: string }>('select title from public.challenge_entries_for($1)', [id])).map((r) => r.title)).toEqual(['Porch Light']);
     expect(await db.one('select entry_count, my_entry from public.challenges_list() where id = $1', [id])).toEqual({ entry_count: 2, my_entry: true });
@@ -95,14 +95,24 @@ describe('challenges', () => {
     await db.as(null);
     expect(await db.rows('select id from public.challenge_entries_for($1)', [id])).toHaveLength(0);
     await db.as(mod.id);
-    await db.query("select public.set_challenge_entry_award($1, 'Winner', 1)", [mine]);
+    await db.query("select public.set_challenge_entry_award($1, 'Runner-up', 2)", [mine]);
+    await db.query("select public.set_challenge_entry_award($1, 'Winner', 1)", [theirs]);
     await db.as(theo.id);
     expect(await db.one('select award from public.challenge_entries_for($1) where id = $2', [id, mine])).toEqual({ award: '' });
+    // Before results are published the gallery keeps its entry order, so it can't give the winners away.
+    expect((await db.rows<{ title: string }>('select title from public.challenge_entries_for($1)', [id])).map((r) => r.title)).toEqual(['Bulb (final cut)', 'Porch Light']);
     expect(await db.fails('select public.publish_challenge_results($1, true)', [id])).toMatch(/Only the team/);
     await db.as(mod.id);
     await db.query('select public.publish_challenge_results($1, true)', [id]);
     await db.as(theo.id);
-    expect(await db.one('select award, placement from public.challenge_entries_for($1) where id = $2', [id, mine])).toEqual({ award: 'Winner', placement: 1 });
+    expect(await db.one('select award, placement from public.challenge_entries_for($1) where id = $2', [id, mine])).toEqual({ award: 'Runner-up', placement: 2 });
+    expect((await db.rows<{ title: string }>('select title from public.challenge_entries_for($1)', [id])).map((r) => r.title)).toEqual(['Porch Light', 'Bulb (final cut)']);
+    // Once results are published, the winners show to signed-out visitors too, without script files.
+    await db.as(null);
+    expect(await db.rows('select title, award, script_path from public.challenge_entries_for($1)', [id])).toEqual([
+      { title: 'Porch Light', award: 'Winner', script_path: '' }, { title: 'Bulb (final cut)', award: 'Runner-up', script_path: '' },
+    ]);
+    await db.as(theo.id);
     expect(await db.fails('select * from public.challenge_entries')).toMatch(/permission denied/);
   }));
 

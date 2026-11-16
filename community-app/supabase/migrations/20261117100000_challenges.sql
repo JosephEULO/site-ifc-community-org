@@ -32,16 +32,16 @@ begin
   execute format('alter table public.audit_log add constraint audit_log_target_kind_check check (target_kind = any (%L::text[]))', kinds);
 end $$;
 
-create function private.challenges_on() returns boolean
+create or replace function private.challenges_on() returns boolean
 language sql stable security definer set search_path = '' as $$
   select coalesce((select m.enabled from public.community_modules m where m.id = 'challenges'), false)
 $$;
-create function private.challenges_staff() returns boolean
+create or replace function private.challenges_staff() returns boolean
 language sql stable security definer set search_path = '' as $$
   select private.is_super_admin() or (private.challenges_on() and private.can_moderate())
 $$;
 
-create table public.challenges (
+create table if not exists public.challenges (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and char_length(slug) <= 90),
   title text not null check (char_length(btrim(title)) between 3 and 90),
@@ -68,17 +68,20 @@ create table public.challenges (
   check (kickoff_at <= production_starts_at and production_starts_at < production_ends_at and production_ends_at <= deadline_at),
   check (screening_at is null or screening_at >= deadline_at)
 );
-create index challenges_by_deadline on public.challenges (deadline_at desc);
+create index if not exists challenges_by_deadline on public.challenges (deadline_at desc);
 alter table public.challenges enable row level security;
+drop policy if exists "published challenges follow the module" on public.challenges;
 create policy "published challenges follow the module" on public.challenges for select
   using (private.is_super_admin() or (private.challenges_on() and (published or private.challenges_staff())));
+drop policy if exists "demo rows only while demo content is on" on public.challenges;
 create policy "demo rows only while demo content is on" on public.challenges as restrictive for select using (not is_demo or private.demo_on());
+drop trigger if exists keep_demo_flag on public.challenges;
 create trigger keep_demo_flag before insert or update on public.challenges for each row execute function private.keep_demo_flag();
 grant select on public.challenges to anon, authenticated;
 grant select, insert, update, delete on public.challenges to service_role;
 
 -- Entries are read through challenge_entries_for(), which keeps scripts and unpublished awards private.
-create table public.challenge_entries (
+create table if not exists public.challenge_entries (
   id uuid primary key default gen_random_uuid(),
   challenge_id uuid not null references public.challenges (id) on delete cascade,
   entrant_id uuid not null references public.profiles (id) on delete cascade,
@@ -98,38 +101,40 @@ create table public.challenge_entries (
   check (film_url <> '' or script_path <> ''),
   unique (challenge_id, entrant_id)
 );
-create index challenge_entries_by_challenge on public.challenge_entries (challenge_id, created_at);
-create index challenge_entries_by_entrant on public.challenge_entries (entrant_id);
+create index if not exists challenge_entries_by_challenge on public.challenge_entries (challenge_id, created_at);
+create index if not exists challenge_entries_by_entrant on public.challenge_entries (entrant_id);
 alter table public.challenge_entries enable row level security;
 grant select, insert, update, delete on public.challenge_entries to service_role;
 
 -- Scripts for Script to Screen: private PDFs at <challenge id>/<member id>/<file>.pdf.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
   values ('challenge-scripts', 'challenge-scripts', false, 10485760, array['application/pdf']) on conflict (id) do nothing;
-create function private.can_upload_challenge_script(path text) returns boolean
+create or replace function private.can_upload_challenge_script(path text) returns boolean
 language sql stable security definer set search_path = '' as $$
   select auth.uid() is not null and private.is_active_member(auth.uid()) and not private.is_ai_account(auth.uid())
     and split_part(path, '/', 2) = auth.uid()::text
     and exists (select 1 from public.challenges c where c.id::text = split_part(path, '/', 1) and c.kind = 'script_to_screen'
       and c.published and private.challenges_on() and now() between c.kickoff_at and c.deadline_at)
 $$;
-create function private.can_read_challenge_script(path text) returns boolean
+create or replace function private.can_read_challenge_script(path text) returns boolean
 language sql stable security definer set search_path = '' as $$
   select split_part(path, '/', 2) = auth.uid()::text or private.challenges_staff()
 $$;
+drop policy if exists "members upload their own challenge script" on storage.objects;
 create policy "members upload their own challenge script" on storage.objects for insert to authenticated
   with check (bucket_id = 'challenge-scripts' and private.can_upload_challenge_script(name));
+drop policy if exists "writers and the team read challenge scripts" on storage.objects;
 create policy "writers and the team read challenge scripts" on storage.objects for select to authenticated
   using (bucket_id = 'challenge-scripts' and private.can_read_challenge_script(name));
 
 -- The Collective's Film Challenges Space, if there is a real one, holds the linked events.
-create function private.challenges_space() returns uuid
+create or replace function private.challenges_space() returns uuid
 language sql stable security definer set search_path = '' as $$
   select s.id from public.spaces s where s.slug = 'film-challenges' and not s.is_demo limit 1
 $$;
 
 -- Keeps a challenge's kickoff and screening in Events in step with it: there while it's published, gone when it isn't.
-create function private.sync_challenge_events(challenge uuid) returns void
+create or replace function private.sync_challenge_events(challenge uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 declare c public.challenges; script boolean; k uuid; s uuid; t text;
 begin
@@ -176,7 +181,7 @@ revoke execute on function private.sync_challenge_events(uuid) from public, anon
 
 -- Creates (challenge is null) or edits a challenge. d holds title, kind, summary, brief, rules, prize, kickoffAt,
 -- productionStartsAt, productionEndsAt, deadlineAt, screeningAt, kickoffLocation, screeningLocation and published.
-create function public.save_challenge(challenge uuid, d jsonb) returns uuid
+create or replace function public.save_challenge(challenge uuid, d jsonb) returns uuid
 language plpgsql security definer set search_path = '' as $$
 declare id_out uuid; base text; candidate text; n int := 1; problems text[] := '{}';
   t text := btrim(coalesce(d->>'title', '')); k text := coalesce(d->>'kind', ''); su text := btrim(coalesce(d->>'summary', ''));
@@ -221,7 +226,7 @@ begin
 end $$;
 
 -- Removes a challenge with its entries and its two events.
-create function public.delete_challenge(challenge uuid) returns void
+create or replace function public.delete_challenge(challenge uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 declare c public.challenges;
 begin
@@ -235,7 +240,7 @@ end $$;
 
 -- A member enters, or changes their entry, between the kickoff and the deadline. d holds title, logline, credits,
 -- filmUrl (film challenges), scriptPath and scriptName (Script to Screen), and rightsConfirmed.
-create function public.submit_challenge_entry(challenge uuid, d jsonb) returns uuid
+create or replace function public.submit_challenge_entry(challenge uuid, d jsonb) returns uuid
 language plpgsql security definer set search_path = '' as $$
 declare c public.challenges; id_out uuid; t text := btrim(coalesce(d->>'title', '')); url text := btrim(coalesce(d->>'filmUrl', ''));
   path text := btrim(coalesce(d->>'scriptPath', ''));
@@ -266,7 +271,7 @@ begin
   return id_out;
 end $$;
 
-create function public.withdraw_challenge_entry(entry uuid) returns void
+create or replace function public.withdraw_challenge_entry(entry uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   delete from public.challenge_entries e using public.challenges c
@@ -275,7 +280,7 @@ begin
 end $$;
 
 -- The team marks winners after the deadline: an award ("Winner", "Runner-up", "Best sound") and an optional place.
-create function public.set_challenge_entry_award(entry uuid, award text, placement int default null) returns void
+create or replace function public.set_challenge_entry_award(entry uuid, award text, placement int default null) returns void
 language plpgsql security definer set search_path = '' as $$
 declare e public.challenge_entries; c public.challenges;
 begin
@@ -294,7 +299,7 @@ begin
 end $$;
 
 -- The team hides an entry from the gallery (the entrant sees the reason), or shows it again.
-create function public.set_challenge_entry_hidden(entry uuid, hidden boolean, reason text default '') returns void
+create or replace function public.set_challenge_entry_hidden(entry uuid, hidden boolean, reason text default '') returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   if not private.challenges_staff() then raise exception 'Only the team can hide entries.'; end if;
@@ -306,7 +311,7 @@ begin
     'challenge_entry', entry::text, null, null, nullif(left(btrim(coalesce(reason, '')), 300), ''));
 end $$;
 
-create function public.publish_challenge_results(challenge uuid, published boolean) returns void
+create or replace function public.publish_challenge_results(challenge uuid, published boolean) returns void
 language plpgsql security definer set search_path = '' as $$
 declare c public.challenges;
 begin
@@ -319,17 +324,17 @@ begin
     'challenge', c.id::text);
 end $$;
 
-create function private.challenge_entry_count(challenge uuid) returns int
+create or replace function private.challenge_entry_count(challenge uuid) returns int
 language sql stable security definer set search_path = '' as $$
   select count(*)::int from public.challenge_entries e where e.challenge_id = challenge and not e.hidden
 $$;
-create function private.has_challenge_entry(challenge uuid) returns boolean
+create or replace function private.has_challenge_entry(challenge uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.challenge_entries e where e.challenge_id = challenge and e.entrant_id = auth.uid())
 $$;
 
 -- Every challenge this viewer may see, with how many entries it has and whether they've entered.
-create function public.challenges_list()
+create or replace function public.challenges_list()
 returns table (id uuid, slug text, title text, kind text, summary text, brief text, rules text, prize text, kickoff_at timestamptz,
   production_starts_at timestamptz, production_ends_at timestamptz, deadline_at timestamptz, screening_at timestamptz, kickoff_location text,
   screening_location text, kickoff_event_id uuid, screening_event_id uuid, published boolean, results_published boolean, is_demo boolean,
@@ -343,9 +348,9 @@ language sql stable security invoker set search_path = '' as $$
 $$;
 
 -- One challenge's entries as this viewer may see them: their own always; everyone's (signed-in members) after the
--- deadline; the team's view any time. Awards show once results are published (to the team always). Script files show
+-- deadline; the winners to everyone once results are published; the team's view any time. Awards show once results are published (to the team always). Script files show
 -- only to their writer and the team.
-create function public.challenge_entries_for(challenge uuid)
+create or replace function public.challenge_entries_for(challenge uuid)
 returns table (id uuid, title text, logline text, credits text, film_url text, script_name text, script_path text, award text, placement int,
   hidden boolean, hidden_reason text, created_at timestamptz, updated_at timestamptz, mine boolean, entrant_id uuid, entrant_handle text,
   entrant_name text, entrant_avatar jsonb)
@@ -364,8 +369,11 @@ language sql stable security definer set search_path = '' as $$
     and (private.is_super_admin() or (private.challenges_on() and (c.published or private.challenges_staff())))
     and (not c.is_demo or private.demo_on())
     and (e.entrant_id = auth.uid() or private.challenges_staff()
-      or (auth.uid() is not null and private.is_active_member(auth.uid()) and now() > c.deadline_at and not e.hidden))
-  order by e.placement nulls last, e.created_at
+      or (auth.uid() is not null and private.is_active_member(auth.uid()) and now() > c.deadline_at and not e.hidden)
+      -- Winners show to everyone, visitors included, once results are published.
+      or (c.results_published and e.award <> '' and not e.hidden))
+  -- Sorted by placement only once results are published (or for the team), so the order can't give the winners away.
+  order by case when c.results_published or private.challenges_staff() then e.placement end nulls last, e.created_at
 $$;
 
 -- Demo challenges go with the rest of the demo content.
