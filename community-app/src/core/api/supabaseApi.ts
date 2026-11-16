@@ -38,7 +38,7 @@ import { RESEND_NOT_CONNECTED } from '../email/labEmails';
 
 // Row shapes, as the database returns them ---------------------------------------------------------
 
-interface PictureJson { path?: string; url?: string; focusX?: number; focusY?: number; zoom?: number }
+export interface PictureJson { path?: string; url?: string; focusX?: number; focusY?: number; zoom?: number }
 export interface ProfileRow {
   id: string; handle: string; display_name: string; pronouns: string | null; location: string; bio: string;
   avatar: PictureJson | null; banner: PictureJson | null; platform_role: PlatformRole; open_to_collaborate: boolean;
@@ -96,7 +96,7 @@ export function pictureSrc(pic: PictureJson | null | undefined): string | undefi
   return pic?.path ? pictureUrl(mediaConfig(), pic.path) || undefined : undefined;
 }
 
-function still(pic: PictureJson | null, alt: string, from = '#2a2118', to = '#0b0b0d'): MockStill {
+export function still(pic: PictureJson | null, alt: string, from = '#2a2118', to = '#0b0b0d'): MockStill {
   return { from, to, alt, src: pictureSrc(pic), focusX: pic?.focusX, focusY: pic?.focusY, zoom: pic?.zoom };
 }
 

@@ -71,6 +71,7 @@ const FiscalApplyPage = lazy(() => import('@/features/fiscal/FiscalApplyPage').t
 const FiscalProjectPage = lazy(() => import('@/features/fiscal/FiscalProjectPage').then((m) => ({ default: m.FiscalProjectPage })));
 const ReportCardPage = lazy(() => import('@/features/reportCard/ReportCardPage').then((m) => ({ default: m.ReportCardPage })));
 const PerksPage = lazy(() => import('@/features/perks/PerksPage').then((m) => ({ default: m.PerksPage })));
+const ConnectionsPage = lazy(() => import('@/features/connections/ConnectionsPage').then((m) => ({ default: m.ConnectionsPage })));
 const ReportCardCompanyPage = lazy(() => import('@/features/reportCard/ReportCardCompanyPage').then((m) => ({ default: m.ReportCardCompanyPage })));
 const AdminPage = lazy(() => import('@/features/admin/AdminPage').then((m) => ({ default: m.AdminPage })));
 
@@ -123,6 +124,10 @@ export const routes: RouteObject[] = [
       { path: 'resources/report-card', element: <ModuleGate id="resources" label="the resource library"><ReportCardPage /></ModuleGate> },
       // Member perks (Builder 3, 2026-11-16): gates itself so the Super Admin can set it up while it's off.
       { path: 'perks', element: <PerksPage /> },
+      // Connections (Builder 2, 2026-11-16): your connections, requests received, and requests sent.
+      { path: 'connections', element: <ModuleGate id="connections" label="Connections"><ConnectionsPage view="connections" /></ModuleGate> },
+      { path: 'connections/received', element: <ModuleGate id="connections" label="Connections"><ConnectionsPage view="received" /></ModuleGate> },
+      { path: 'connections/sent', element: <ModuleGate id="connections" label="Connections"><ConnectionsPage view="sent" /></ModuleGate> },
       { path: 'resources/report-card/:slug', element: <ModuleGate id="resources" label="the resource library"><ReportCardCompanyPage /></ModuleGate> },
       { path: 'discover', element: <ModuleGate id="discovery" label="Discover"><ByLayout studio={<StudioDiscover />}><DiscoverPage /></ByLayout></ModuleGate> },
       { path: 'search', element: <SearchPage /> },

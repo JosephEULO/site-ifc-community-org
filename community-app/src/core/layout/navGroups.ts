@@ -9,7 +9,7 @@ export interface NavGroupDef { id: string; label: string | null; moduleIds: stri
 
 export const NAV_GROUPS: NavGroupDef[] = [
   { id: 'main', label: null, moduleIds: ['feed', 'discover', 'messages', 'saved'] },
-  { id: 'community', label: 'Community', moduleIds: ['spaces', 'lounge', 'members', 'talent', 'events', 'perks'] },
+  { id: 'community', label: 'Community', moduleIds: ['spaces', 'lounge', 'members', 'connections', 'talent', 'events', 'perks'] },
   { id: 'create', label: 'Make and work', moduleIds: ['projects', 'challenges', 'casting', 'jobs', 'screening', 'rough-cuts', 'fiscal'] },
   { id: 'learn', label: 'Learn', moduleIds: ['lab', 'resources', 'help'] },
   { id: 'staff', label: 'Staff', moduleIds: ['moderation', 'support', 'admin'] },

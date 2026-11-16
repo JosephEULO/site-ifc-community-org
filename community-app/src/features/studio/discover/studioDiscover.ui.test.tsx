@@ -71,18 +71,29 @@ describe('Studio Discover v2 (Joey’s mockup, 2026-11-16)', () => {
     }
   });
 
-  it('shows real people, projects and events in the bottom row, with View profile until Connections exists', async () => {
+  it('shows real people with Connect, and projects and events, in the bottom row', async () => {
     renderAt('/discover');
     await featuredNow();
     const people = section('People to Connect With');
-    const links = within(people).getAllByRole('link', { name: /View profile/ });
-    expect(links.length).toBeGreaterThan(0);
-    expect(links[0]).toHaveAttribute('href', expect.stringMatching(/^\/members\//));
-    expect(within(people).queryByRole('button', { name: /Connect/ })).not.toBeInTheDocument();
+    expect((await within(people).findAllByRole('button', { name: /^Connect with / }, W)).length).toBeGreaterThan(0);
+    expect(within(people).queryByRole('link', { name: /View profile/ })).not.toBeInTheDocument();
     expect(within(people).queryByText('Maya Okafor')).not.toBeInTheDocument();
     expect(within(section('Active Projects')).getByRole('link', { name: 'Graveyard Shift' })).toBeInTheDocument();
     const next = (await getEvents()).filter((e) => Date.parse(e.startsAt) > Date.now() && e.status !== 'cancelled').sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
     if (next) expect(within(section('Upcoming Events')).getByRole('link', { name: next.title })).toBeInTheDocument();
+  });
+
+  it('goes back to View profile when Connections is switched off', async () => {
+    adminStore.setModule('connections', false);
+    try {
+      renderAt('/discover');
+      await featuredNow();
+      const links = within(section('People to Connect With')).getAllByRole('link', { name: /View profile/ });
+      expect(links[0]).toHaveAttribute('href', expect.stringMatching(/^\/members\//));
+      expect(within(section('People to Connect With')).queryByRole('button', { name: /^Connect with / })).not.toBeInTheDocument();
+    } finally {
+      adminStore.setModule('connections', true);
+    }
   });
 
   it('filters the page with the tabs', async () => {

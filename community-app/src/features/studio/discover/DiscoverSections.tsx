@@ -2,6 +2,7 @@
  * The sections of the Studio Discover page (Joey's mockup, 2026-11-15), each drawn from real data handed in by
  * useDiscoverData. A section with nothing to show is never drawn (the page decides that), so these assume data.
  */
+import { ConnectButton } from '@/features/connections/ConnectButton';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useState } from 'react';
@@ -44,9 +45,13 @@ export function FeaturedFilmmaker({ member, title = 'Featured filmmaker', classN
           {member.roles.length > 0 && <p className="text-sm text-text/85">{rolesLine(member.roles)}</p>}
           {member.location && <p className="flex items-center gap-1.5 text-sm text-text/85"><MiniIcon name="pin" className="size-4 text-tungsten" />{member.location}</p>}
           {bio && <p className="line-clamp-3 text-sm leading-relaxed text-text/85">{bio}</p>}
-          <Link to={`/members/${member.handle}`} className={clsx(outlineButton, 'mt-auto self-start py-2')}>
-            View profile <Icon name="arrow" className="size-4" /><span className="sr-only">: {member.displayName}</span>
-          </Link>
+          <div className="mt-auto flex flex-col items-start gap-1">
+            <ConnectButton member={member} className={clsx(outlineButton, 'py-2')} fallback={(
+              <Link to={`/members/${member.handle}`} className={clsx(outlineButton, 'py-2')}>
+                View profile <Icon name="arrow" className="size-4" /><span className="sr-only">: {member.displayName}</span>
+              </Link>
+            )} />
+          </div>
         </div>
       </div>
     </StudioCard>
@@ -97,10 +102,14 @@ export function Collaborators({ members, title, className }: { members: (Member 
                 <h3 className="truncate font-medium">{m.displayName}</h3>
                 {primary && <p className="break-words text-xs text-text/85">{primary}</p>}
                 {m.location && <p className="flex items-center gap-1 break-words text-xs text-text/85"><MiniIcon name="pin" className="size-3.5 shrink-0" />{m.location}</p>}
-                {/* The app has no connections or follows yet, so the action is the honest one: see their profile. */}
-                <Link to={`/members/${m.handle}`} className={clsx(smallOutline, 'mt-2 self-center')}>
-                  <MiniIcon name="person" className="size-3.5" />View profile<span className="sr-only">: {m.displayName}</span>
-                </Link>
+                {/* Connect while Connections is on (Builder 2, 2026-11-16); otherwise their profile. */}
+                <div className="mt-2 flex flex-col items-center gap-1">
+                  <ConnectButton member={m} className={smallOutline} fallback={(
+                    <Link to={`/members/${m.handle}`} className={smallOutline}>
+                      <MiniIcon name="person" className="size-3.5" />View profile<span className="sr-only">: {m.displayName}</span>
+                    </Link>
+                  )} />
+                </div>
               </div>
             </li>
           );

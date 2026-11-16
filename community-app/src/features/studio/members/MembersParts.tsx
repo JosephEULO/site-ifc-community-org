@@ -2,6 +2,7 @@
  * Pieces of the Studio Members page (Joey's mockup, 2026-11-16): the stats row, member cards (grid and list),
  * People Near You and the Member Spotlight. Real members only: a picture is always the member's own.
  */
+import { ConnectButton } from '@/features/connections/ConnectButton';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useState } from 'react';
@@ -176,10 +177,13 @@ function OnlinePill({ id }: { id: string }) {
 export function MemberCard({ member, saved, inSpotlight, layout }: { member: Member; saved: boolean; inSpotlight: boolean; layout: 'grid' | 'list' }) {
   const role = primaryRole(member);
   const line = [role, city(member.location)].filter(Boolean).join(' • ');
+  // Connect replaces View profile while Connections is on (Builder 2, 2026-11-16).
   const profile = (
-    <Link to={`/members/${member.handle}`} className={clsx(smallOutline, 'px-4')}>
-      View profile<span className="sr-only">: {member.displayName}</span>
-    </Link>
+    <ConnectButton member={member} className={clsx(smallOutline, 'px-4')} fallback={(
+      <Link to={`/members/${member.handle}`} className={clsx(smallOutline, 'px-4')}>
+        View profile<span className="sr-only">: {member.displayName}</span>
+      </Link>
+    )} />
   );
   if (layout === 'list') {
     return (
@@ -268,7 +272,11 @@ export function MemberSpotlight({ picks, members }: { picks: SpotlightPick[]; me
           {primaryRole(m) && <p className="text-sm text-text/85">{primaryRole(m)}</p>}
           {/* About 4 lines; View profile has the rest (Joey, 2026-11-16: the long bios stretched this card). */}
           {line && <p className="line-clamp-4 break-words text-sm text-text/85">{line}</p>}
-          <Link to={`/members/${m.handle}`} className={clsx(outlineButton, 'mt-2 self-start px-4 py-1.5')}>View profile <Icon name="arrow" className="size-4" /><span className="sr-only">: {m.displayName}</span></Link>
+          {/* View profile stays here because the bio is cut short; Connect sits beside it (Builder 2). */}
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <Link to={`/members/${m.handle}`} className={clsx(outlineButton, 'px-4 py-1.5')}>View profile <Icon name="arrow" className="size-4" /><span className="sr-only">: {m.displayName}</span></Link>
+            <ConnectButton member={m} className={clsx(outlineButton, 'px-4 py-1.5')} fallback={null} />
+          </div>
         </div>
       </div>
       {shown.length > 1 && (

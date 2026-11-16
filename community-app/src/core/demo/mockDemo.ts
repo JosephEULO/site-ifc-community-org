@@ -2,6 +2,7 @@
 import { adminStore } from '../api/adminStore';
 import { buildViewer } from '../api/mockApi';
 import { forgetConversationsWith } from '../collab/mockCollab';
+import { forgetConnectionsWith } from '../connections/mockConnections';
 import { isSuperAdmin } from '../permissions';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
@@ -13,6 +14,7 @@ export function removeDemoContent(claimed: Viewer): Promise<WriteResult<DemoRemo
   const v = buildViewer(claimed.member?.id ?? null);
   if (!isSuperAdmin(v)) return Promise.resolve({ ok: false, errors: ['Only the Super Admin can remove demo content.'] });
   forgetConversationsWith(DEMO_MEMBERS.map((m) => m.id));
+  forgetConnectionsWith(DEMO_MEMBERS.map((m) => m.id));
   adminStore.setModule('demo_content', false);
   adminStore.log({ actorId: v.member!.id, area: 'module', summary: 'Removed demo content' });
   return Promise.resolve({ ok: true, value: {
