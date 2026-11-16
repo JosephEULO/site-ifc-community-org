@@ -116,5 +116,7 @@ describe('Studio Lounge (Joey’s Lounge mockup)', () => {
     expect(replay.querySelector('.live-badge')).toBeNull();
     expect(replay.querySelector('.live-avatar')).toBeNull();
     expect(within(replay).getByText(/^Ended /)).toBeInTheDocument();
+    // The host's name opens their profile, above the card's stream link (Governor report 21).
+    expect(within(live).getByRole('link', { name: 'Maya Okafor' })).toHaveAttribute('href', expect.stringMatching(/^\/members\//));
   });
 });

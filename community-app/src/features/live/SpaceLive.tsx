@@ -6,7 +6,7 @@ import { isModuleOn } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { useT } from '@/core/i18n';
-import { Button, Card, UploadedPicture } from '@/design-system';
+import { Button, Card, memberHref, UploadedPicture } from '@/design-system';
 import type { LiveSession } from '@/core/live';
 import { GoLiveDialog } from './GoLiveDialog';
 import { LiveDot, sessionWhen } from './LiveParts';
@@ -68,7 +68,10 @@ function SessionCard({ session: s }: { session: LiveSession }) {
       <div className="flex flex-1 flex-col gap-1 p-3">
         <Link to={`/live/${s.id}`} className="line-clamp-2 text-sm font-medium leading-snug after:absolute after:inset-0 hover:text-tungsten">{s.title}</Link>
         <span className="text-xs text-muted">{isLive ? <span className="inline-flex items-center gap-1.5"><LiveDot />{sessionWhen(s)}</span> : sessionWhen(s)}</span>
-        {host && <span className="break-words text-xs text-muted">{host.displayName}</span>}
+        {/* The host's name opens their profile (Joey: member photos and names lead to the profile), above the card's stream link. */}
+        {host && (memberHref(host)
+          ? <Link to={memberHref(host)!} className="relative z-[1] self-start break-words text-xs text-muted hover:text-tungsten hover:underline">{host.displayName}</Link>
+          : <span className="break-words text-xs text-muted">{host.displayName}</span>)}
       </div>
     </li>
   );
