@@ -133,7 +133,7 @@ describe('demo content', () => {
     expect(await db.fails('select public.remove_demo_content()')).toMatch(/Only the Super Admin/);
     await db.as(boss.id);
     const gone = (await db.one<{ r: Record<string, number> }>('select public.remove_demo_content() r')).r;
-    expect(gone).toEqual({ people: 29, projects: 9, spaces: 12, events: 7, castingCalls: 2 });
+    expect(gone).toEqual({ people: 29, projects: 9, spaces: 12, events: 7, castingCalls: 2, challenges: 0 });
     await db.asOwner();
     for (const t of ['profiles', 'spaces', 'projects', 'events', 'casting_calls']) {
       expect(await db.rows(`select id from public.${t} where is_demo`)).toHaveLength(0);

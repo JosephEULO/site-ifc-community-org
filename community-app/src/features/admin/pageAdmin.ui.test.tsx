@@ -226,15 +226,16 @@ describe('project and challenge banner slides (Joey, 2026-11-12)', () => {
     await screen.findByRole('heading', { name: 'Graveyard Shift' });
     expect(screen.queryByRole('button', { name: /Edit slides/ })).toBeNull();
     cleanup();
-    open('/challenges', 'moderator');
+    // Challenges have their own module and page now (Builder 3, 2026-11-16); projects keep the Admin section.
+    open('/projects', 'moderator');
     expect(screen.queryByRole('button', { name: /Edit slides/ })).toBeNull();
-    await user.click(await screen.findByRole('button', { name: 'Admin: One Location, One Light' }));
+    await user.click(await screen.findByRole('button', { name: 'Admin: Graveyard Shift' }));
     await user.click(screen.getByRole('button', { name: /^Edit slides/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Banner slides' });
     expect(within(dialog).queryByText(/Slider Revolution Anywhere/)).toBeNull();
     await user.click(within(dialog).getByRole('button', { name: 'Use the banner picture as the first slide' }));
     await within(dialog).findByText('Slide 1: Picture');
-    expect(adminStore.audit().at(-1)).toMatchObject({ area: 'project', summary: 'Added a slide to the banner of One Location, One Light' });
+    expect(adminStore.audit().at(-1)).toMatchObject({ area: 'project', summary: 'Added a slide to the banner of Graveyard Shift' });
   });
 
   it('the project banner shows its slides, and stays the plain picture without them', async () => {

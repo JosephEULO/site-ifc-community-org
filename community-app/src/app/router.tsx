@@ -53,6 +53,8 @@ const HelpPage = lazy(() => import('@/features/support/HelpPage').then((m) => ({
 const SupportTeamPage = lazy(() => import('@/features/support/SupportInbox').then((m) => ({ default: m.SupportTeamPage })));
 const GuideProfilePage = lazy(() => import('@/features/profiles/GuideProfilePage').then((m) => ({ default: m.GuideProfilePage })));
 const MessagesPage = lazy(() => import('@/features/collab/MessagesPage').then((m) => ({ default: m.MessagesPage })));
+const ChallengesPage = lazy(() => import('@/features/challenges/ChallengesPage').then((m) => ({ default: m.ChallengesPage })));
+const ChallengePage = lazy(() => import('@/features/challenges/ChallengePage').then((m) => ({ default: m.ChallengePage })));
 const ProjectPage = lazy(() => import('@/features/collab/ProjectPage').then((m) => ({ default: m.ProjectPage })));
 const CastingPage = lazy(() => import('@/features/collab/CastingPage').then((m) => ({ default: m.CastingPage })));
 const CastingCallPage = lazy(() => import('@/features/collab/CastingPage').then((m) => ({ default: m.CastingCallPage })));
@@ -103,8 +105,10 @@ export const routes: RouteObject[] = [
       { path: 'events/:id', element: <ModuleGate id="events" label="Events"><EventPage /></ModuleGate> },
       { path: 'projects', element: <ModuleGate id="projects" label="Projects"><ByLayout studio={<StudioProjects />}><ProjectsPage kind="Project" /></ByLayout></ModuleGate> },
       { path: 'projects/:id', element: <ModuleGate id="projects" label="Projects"><ProjectPage kind="Project" /></ModuleGate> },
-      { path: 'challenges', element: <ModuleGate id="projects" label="Challenges"><ProjectsPage kind="Challenge" /></ModuleGate> },
-      { path: 'challenges/:id', element: <ModuleGate id="projects" label="Challenges"><ProjectPage kind="Challenge" /></ModuleGate> },
+      // Challenges (Builder 3, 2026-11-16): its own module, gating itself so the Super Admin can set it up while it's off.
+      // Older challenges (Projects marked "Challenge") still open at /challenges/<their id>.
+      { path: 'challenges', element: <ChallengesPage /> },
+      { path: 'challenges/:id', element: <ChallengePage /> },
       { path: 'casting', element: <ModuleGate id="casting" label="Casting calls"><ByLayout studio={<StudioCasting />}><CastingPage /></ByLayout></ModuleGate> },
       { path: 'casting/:id', element: <ModuleGate id="casting" label="Casting calls"><ByLayout studio={<StudioCastingCall />}><CastingCallPage /></ByLayout></ModuleGate> },
       { path: 'jobs', element: <ModuleGate id="jobs" label="The Job board"><ByLayout studio={<StudioJobs />}><JobsPage /></ByLayout></ModuleGate> },
