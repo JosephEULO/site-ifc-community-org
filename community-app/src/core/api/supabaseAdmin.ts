@@ -29,13 +29,28 @@ export function toRole(r: RoleRow): ProfessionalRole {
   } as ProfessionalRole;
 }
 
+/**
+ * How many members hold each role, counted by the database (code check M8). Downloading every assignment hit the API's
+ * 1,000-row cap. Until file 47 has been run, the assignments are counted here as before.
+ */
+async function roleHolderCounts(): Promise<Map<string, number>> {
+  const counted = await supabase().rpc('role_holder_counts');
+  if (!counted.error && Array.isArray(counted.data)) {
+    return new Map((counted.data as { role_id: string; holders: number | string }[]).map((r) => [r.role_id, Number(r.holders)]));
+  }
+  const { data } = await supabase().from('profile_roles').select('role_id');
+  const counts = new Map<string, number>();
+  for (const h of data ?? []) counts.set(h.role_id as string, (counts.get(h.role_id as string) ?? 0) + 1);
+  return counts;
+}
+
 export const getAdminSettings: typeof Mock.getAdminSettings = async () => {
   const db = supabase();
   const [mods, spaces, roles, holders] = await Promise.all([
     db.from('community_modules').select('id, enabled'),
     db.from('spaces').select(ADMIN_SPACE_SELECT).order('name'),
     db.from('roles').select('*').order('label'),
-    db.from('profile_roles').select('role_id'),
+    roleHolderCounts(),
   ]);
   if (mods.error || spaces.error || roles.error) return null;
   const on = new Map((mods.data ?? []).map((m) => [m.id as string, m.enabled as boolean]));
@@ -46,7 +61,7 @@ export const getAdminSettings: typeof Mock.getAdminSettings = async () => {
     : { data: [] };
   const people = new Map((await withLocations((modProfiles ?? []) as { id: string }[])).map((p) => [p.id, toMember(p as never)]));
   const counts = new Map<string, number>();
-  for (const h of holders.data ?? []) counts.set(h.role_id as string, (counts.get(h.role_id as string) ?? 0) + 1);
+  for (const [roleId, n] of holders) counts.set(roleId, n);
   return {
     modules: COMMUNITY_MODULES.map((m) => ({ ...m, on: on.get(m.id) ?? !MODULES_OFF_BY_DEFAULT.has(m.id) })),
     spaces: spaceRows.map((row) => {

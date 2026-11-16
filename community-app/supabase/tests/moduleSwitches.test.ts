@@ -82,4 +82,32 @@ describe('module switches in the database', () => {
     await db.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: ben.id, role: 'authenticated' })]);
     expect(await db.fails('insert into public.poll_votes (post_id, profile_id, idx) values (gen_random_uuid(), $1, 0)', [ben.id])).toMatch(/Polls and questions are switched off/);
   }));
+
+  it('lets moderators still post in Lounge chat while it is off, through the same function members use (file 47)', () => withDb(async (db) => {
+    const ben = await person(db, 'Ben Boom');
+    const mod = await person(db, 'Mo Dee', { role: 'moderator' });
+    await setModule(db, 'lounge_chat', false);
+    await db.as(ben.id);
+    expect(await db.fails("select public.post_lounge_message('Anyone around?')")).toMatch(/Lounge chat is switched off/);
+    await db.as(mod.id);
+    await db.query("select public.post_lounge_message('Back on soon, everyone.')");
+  }));
+
+  it('counts role holders in the database, leaving out trashed accounts (file 47, code check M8)', () => withDb(async (db) => {
+    const ana = await person(db, 'Ana Lens');
+    const ben = await person(db, 'Ben Boom');
+    await db.asOwner();
+    const role = (await db.one<{ id: string }>('select id from public.roles order by id limit 1')).id;
+    await db.query('delete from public.profile_roles where profile_id = any($1)', [[ana.id, ben.id]]);
+    await db.query('insert into public.profile_roles (profile_id, role_id, rank) values ($1, $3, 1), ($2, $3, 1)', [ana.id, ben.id, role]);
+    const count = async () => Number((await db.rows<{ holders: string }>('select holders from public.role_holder_counts() where role_id = $1', [role]))[0]?.holders ?? 0);
+    await db.as(ben.id);
+    const before = await count();
+    await db.asOwner();
+    await db.query('update public.profiles set trashed_at = now() where id = $1', [ana.id]);
+    await db.as(ben.id);
+    expect(await count()).toBe(before - 1);
+    await db.as(null);
+    expect(await db.fails('select * from public.role_holder_counts()')).toMatch(/permission denied/);
+  }));
 });
