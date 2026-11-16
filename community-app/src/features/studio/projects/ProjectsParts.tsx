@@ -152,18 +152,20 @@ export function ProjectItem({ project: p, layout, featuredIds, onEdit }: { proje
   }
   return (
     <li>
-      <StudioCard as="article" className="grid items-center gap-3 p-2 sm:grid-cols-[8rem_minmax(0,1.3fr)_auto_minmax(0,1fr)_auto] sm:gap-4">
-        <Still still={p.still} className="aspect-[16/9] w-full rounded-md sm:w-32" decorative />
-        <div className="min-w-0">
+      {/* Wraps instead of squeezing: the title and "Seeking" columns keep a minimum width (a fixed grid used to
+          leave "Seeking" about 65px wide, three lines for "Writers, Producers"). */}
+      <StudioCard as="article" className="flex flex-wrap items-center gap-x-4 gap-y-3 p-2">
+        <Still still={p.still} className="aspect-[16/9] w-full shrink-0 rounded-md sm:w-32" decorative />
+        <div className="min-w-[12rem] flex-1 basis-56">
           <h3 className="truncate font-display text-lg leading-tight">{p.title}</h3>
           {projectLine(p) && <p className="break-words text-xs text-text/85">{projectLine(p)}</p>}
         </div>
-        <div><Pill tone={STAGE_TONE[p.dir.stageKey]}>{stageLabel(p.dir.stageKey)}</Pill></div>
-        <div className="min-w-0 text-sm">
+        <div className="shrink-0"><Pill tone={STAGE_TONE[p.dir.stageKey]}>{stageLabel(p.dir.stageKey)}</Pill></div>
+        <div className="min-w-[9rem] flex-1 basis-40 text-sm">
           {seeking ? <><p className="text-text/85">Seeking</p><p className="break-words">{seeking}</p></> : <p className="text-text/85">Not seeking anyone</p>}
           <InterestedButton project={p} />
         </div>
-        {actions}
+        <div className="ml-auto shrink-0">{actions}</div>
       </StudioCard>
     </li>
   );

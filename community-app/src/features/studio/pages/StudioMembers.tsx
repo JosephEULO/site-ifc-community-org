@@ -190,7 +190,7 @@ export function StudioMembers() {
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="flex min-w-0 flex-col gap-5">
-          <div role="group" aria-label="Member groups" className="no-scrollbar flex gap-1 overflow-x-auto rounded-xl border border-line bg-surface p-1.5">
+          <div role="group" aria-label="Member groups" className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1.5">
             {tabs.map((t) => {
               const on = t.id === currentTab;
               return (

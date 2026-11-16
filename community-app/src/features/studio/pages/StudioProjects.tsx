@@ -102,7 +102,7 @@ export function StudioProjects() {
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="flex min-w-0 flex-col gap-5">
-          <div role="group" aria-label="Project stages" className="no-scrollbar flex gap-1 overflow-x-auto rounded-xl border border-line bg-surface p-1.5">
+          <div role="group" aria-label="Project stages" className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1.5">
             {tabs.map((t) => (
               <button key={t.id} type="button" aria-pressed={t.id === tab} onClick={() => chooseTab(t.id)}
                 className={clsx('inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2.5 text-[15px] transition',
@@ -112,8 +112,8 @@ export function StudioProjects() {
             ))}
           </div>
 
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-            <label className="relative flex-1">
+          <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
+            <label className="relative min-w-[14rem] flex-1 basis-64">
               <span className="sr-only">Search projects</span>
               <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-text/85" />
               <input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setShown(PAGE); }} placeholder="Search projects by title, genre, role, or keyword…"
