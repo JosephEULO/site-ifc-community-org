@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import type { CommunityStats } from '@/core/api/mockApi';
 import { useViewer } from '@/core/auth/useViewer';
+import { useLiveFor } from '@/core/live/status';
 import type { NearbyMember } from '@/core/community';
 import { removeSpotlight, saveSpotlight, saveStatsMin, setVerified, toggleSavedMember, type SpotlightPick } from '@/core/directory';
 import { canModerate, isSuperAdmin } from '@/core/permissions';
@@ -195,7 +196,28 @@ export function MemberCard(props: MemberCardProps) {
   return <QuietBoundary name="MemberCard"><MemberCardInner {...props} /></QuietBoundary>;
 }
 
+/**
+ * A live member's LIVE badge, bigger on the Members cards (Joey, Nov 16: "make the Live Badge bigger"), and a link to
+ * their stream (Joey: "Yes, add that"): a tap on it opens the stream, with a tap area 44px high, and the keyboard and
+ * screen readers reach it too. The photo keeps the red outline and leaves the badge to this.
+ */
+function WatchLiveBadge({ member, sessionId, title, className }: { member: Member; sessionId: string; title: string; className: string }) {
+  const { t } = useT('studioMembers');
+  return (
+    <Link to={`/live/${sessionId}`} className={clsx('absolute z-[3] inline-flex h-11 items-center rounded-lg px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white', className)}>
+      <span aria-hidden className="live-badge" style={{ position: 'static', transform: 'none', fontSize: '15px', padding: '0.32em 0.65em' }}>
+        <span className="live-badge-dot" />{t('ui:LiveBadge.live')}
+      </span>
+      <span className="sr-only">{t('WatchLiveBadge.watch', { name: member.displayName, title })}</span>
+    </Link>
+  );
+}
+
 function MemberCardInner({ member, saved, inSpotlight, layout }: MemberCardProps) {
+  // While the member is live their card gets the LIVE red outline (Joey, Nov 16: "Members cards ... that are live
+  // should get a red outline").
+  const live = useLiveFor({ type: 'member', id: member.id });
+  const liveRing = live ? 'border-[var(--live-red)] ring-1 ring-[var(--live-red)]' : 'border-line';
   const role = primaryRole(member);
   const { t } = useT('studioMembers');
   const line = [role, city(member.location)].filter(Boolean).join(' • ');
@@ -211,9 +233,12 @@ function MemberCardInner({ member, saved, inSpotlight, layout }: MemberCardProps
     return (
       // The row wraps instead of squeezing: the text column keeps at least 12rem (it used to collapse to one
       // letter wide when the staff menu took the full row), and the staff menu sits on its own line below.
-      <li className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-3" data-testid="member-list-row">
+      <li className={clsx('flex flex-col gap-2 rounded-xl border bg-surface p-3', liveRing)} data-testid="member-list-row" data-live={live ? '' : undefined}>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <MemberPhoto member={member} to={`/members/${member.handle}`} className="size-16 shrink-0 rounded-[22%]" initialsClass="text-xl" />
+          <span className="relative shrink-0">
+            <MemberPhoto member={member} to={`/members/${member.handle}`} className="size-16 shrink-0 rounded-[22%]" initialsClass="text-xl" ownBadge />
+            {live && <WatchLiveBadge member={member} sessionId={live.id} title={live.title} className="-bottom-5 left-1/2 -translate-x-1/2" />}
+          </span>
           <div className="min-w-[12rem] flex-1 basis-56" data-testid="member-list-text">
             <h3 className="flex items-center gap-1.5 text-lg font-medium leading-tight"><span className="truncate">{member.displayName}</span>{member.verified && <VerifiedCheck />}</h3>
             {line && <p className="break-words text-sm text-text/85">{line}</p>}
@@ -227,9 +252,10 @@ function MemberCardInner({ member, saved, inSpotlight, layout }: MemberCardProps
     );
   }
   return (
-    <li className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface">
+    <li className={clsx('flex flex-col overflow-hidden rounded-xl border bg-surface', liveRing)} data-live={live ? '' : undefined}>
       <div className="relative">
-        <MemberPhoto member={member} to={`/members/${member.handle}`} className="aspect-[4/3] w-full" liveInside />
+        <MemberPhoto member={member} to={`/members/${member.handle}`} className="aspect-[4/3] w-full" liveInside ownBadge />
+        {live && <WatchLiveBadge member={member} sessionId={live.id} title={live.title} className="bottom-0 end-1.5" />}
         <span className="absolute bottom-2 start-2"><OnlinePill id={member.id} /></span>
         <span className="absolute end-2 top-2"><SaveButton member={member} saved={saved} /></span>
       </div>

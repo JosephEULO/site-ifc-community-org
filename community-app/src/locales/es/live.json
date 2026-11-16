@@ -154,7 +154,9 @@
   "SpaceLive": {
     "heading": "En vivo",
     "nobody": "Ahora mismo no hay nadie en vivo aquí.",
-    "replay": "Repetición · {{when}}"
+    "replay": "Repetición · {{when}}",
+    "replayTag": "Repetición",
+    "listLabel": "En vivo y repeticiones en {{space}}"
   },
   "UnsubscribePage": {
     "working": "Cancelando la suscripción",

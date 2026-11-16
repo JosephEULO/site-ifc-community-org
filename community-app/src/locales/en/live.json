@@ -154,7 +154,9 @@
   "SpaceLive": {
     "heading": "Live",
     "nobody": "Nobody is live here right now.",
-    "replay": "Replay · {{when}}"
+    "replay": "Replay · {{when}}",
+    "replayTag": "Replay",
+    "listLabel": "Live and replays in {{space}}"
   },
   "UnsubscribePage": {
     "working": "Unsubscribing",

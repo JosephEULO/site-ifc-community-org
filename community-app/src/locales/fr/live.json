@@ -154,7 +154,9 @@
   "SpaceLive": {
     "heading": "Direct",
     "nobody": "Personne n’est en direct ici pour le moment.",
-    "replay": "Rediffusion · {{when}}"
+    "replay": "Rediffusion · {{when}}",
+    "replayTag": "Rediffusion",
+    "listLabel": "Direct et rediffusions dans {{space}}"
   },
   "UnsubscribePage": {
     "working": "Désabonnement en cours",

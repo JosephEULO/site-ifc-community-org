@@ -119,5 +119,8 @@
     "find": "Trouver des membres",
     "saved": "Membres enregistrés",
     "seeAllSaved": "Voir les {{count}} dans Éléments enregistrés"
+  },
+  "WatchLiveBadge": {
+    "watch": "Regarder {{name}} en direct : {{title}}"
   }
 }
