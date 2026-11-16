@@ -7,7 +7,7 @@ import type { FeatureModule } from '@/core/modules/registry';
  */
 export const STUDIO_MENU: { id: string; moduleIds: string[] }[] = [
   { id: 'main', moduleIds: ['feed', 'lounge', 'discover', 'members', 'spaces', 'projects', 'events', 'rough-cuts', 'lab'] },
-  { id: 'work', moduleIds: ['challenges', 'casting', 'jobs', 'screening', 'talent', 'resources'] },
+  { id: 'work', moduleIds: ['challenges', 'casting', 'jobs', 'screening', 'talent', 'resources', 'fiscal'] },
   { id: 'you', moduleIds: ['messages', 'notifications', 'saved', 'help'] },
   { id: 'staff', moduleIds: ['moderation', 'support', 'admin'] },
 ];

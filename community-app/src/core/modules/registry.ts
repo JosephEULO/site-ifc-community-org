@@ -4,11 +4,11 @@
  * that hides them without deleting their data. Home, Spaces, the Lab and Admin are always on.
  */
 import type { Viewer } from '../types';
-import { canAccessAdmin, canModerate } from '../permissions';
+import { canAccessAdmin, canModerate, isSuperAdmin } from '../permissions';
 import { adminStore, type CommunityModuleId } from '../api/adminStore';
 import { canReviewReports } from '../api/mockApi';
 
-export type IconName = 'home' | 'spaces' | 'lounge' | 'lab' | 'members' | 'projects' | 'events' | 'talent' | 'messages' | 'moderation' | 'admin' | 'help' | 'support' | 'search' | 'saved' | 'discover' | 'resources' | 'casting' | 'jobs' | 'screening' | 'challenges' | 'roughcuts';
+export type IconName = 'home' | 'spaces' | 'lounge' | 'lab' | 'members' | 'projects' | 'events' | 'talent' | 'messages' | 'moderation' | 'admin' | 'help' | 'support' | 'search' | 'saved' | 'discover' | 'resources' | 'casting' | 'jobs' | 'screening' | 'challenges' | 'roughcuts' | 'heart';
 
 export interface FeatureModule {
   id: string;
@@ -24,6 +24,8 @@ export interface FeatureModule {
   visibleTo?: (viewer: Viewer) => boolean;
   /** The super-admin switch that controls this module, if any. */
   switchId?: CommunityModuleId;
+  /** Who still sees it while switched off, to set it up (the Super Admin for modules that start off). */
+  previewWhenOff?: (viewer: Viewer) => boolean;
 }
 
 export const featureModules: FeatureModule[] = [
@@ -44,6 +46,8 @@ export const featureModules: FeatureModule[] = [
   // One page with Actors and Crew tabs (Joey, 2026-11-13: "cast" means people already picked for roles).
   { id: 'talent', switchId: 'talent', label: 'Actors & Crew', path: '/talent', icon: 'talent', enabled: true, status: 'live-demo' },
   { id: 'resources', switchId: 'resources', label: 'Resources', path: '/resources', icon: 'resources', enabled: true, status: 'live-demo' },
+  // Starts switched off until the nonprofit status is approved; the Super Admin sees it to set it up (Joey, 2026-11-16).
+  { id: 'fiscal', switchId: 'fiscal_sponsorship', label: 'Fiscal Sponsorship', path: '/fiscal-sponsorship', icon: 'heart', enabled: true, status: 'live-demo', previewWhenOff: isSuperAdmin },
   { id: 'messages', switchId: 'messages', label: 'Messages', path: '/messages', icon: 'messages', enabled: true, status: 'live-demo', visibleTo: (v) => Boolean(v.member) },
   // Community moderators, Space moderators and Super Admins (milestone 3).
   { id: 'moderation', label: 'Moderation', path: '/moderation', icon: 'moderation', enabled: true, status: 'live-demo', visibleTo: canReviewReports },
@@ -61,5 +65,5 @@ export function activeModuleId(pathname: string, modules: FeatureModule[]): stri
 }
 
 export function visibleModules(viewer: Viewer): FeatureModule[] {
-  return featureModules.filter((m) => m.enabled && (!m.switchId || adminStore.isModuleOn(m.switchId)) && (m.visibleTo ? m.visibleTo(viewer) : true));
+  return featureModules.filter((m) => m.enabled && (!m.switchId || adminStore.isModuleOn(m.switchId) || Boolean(m.previewWhenOff?.(viewer))) && (m.visibleTo ? m.visibleTo(viewer) : true));
 }

@@ -8,7 +8,7 @@ import type { PostgrestError } from '@supabase/supabase-js';
 import type { WriteResult } from '../profile/schema';
 import type { Member, Space } from '../types';
 import type { ProfessionalRole } from '../taxonomy';
-import { COMMUNITY_MODULES, SPACE_MODULES, type CommunityModuleId, type SpaceModuleId, type SpaceSettings } from './adminStore';
+import { COMMUNITY_MODULES, MODULES_OFF_BY_DEFAULT, SPACE_MODULES, type CommunityModuleId, type SpaceModuleId, type SpaceSettings } from './adminStore';
 import type * as Mock from './mockApi';
 import { supabase } from './supabaseClient';
 import { toMember, toSpace, type SpaceRow } from './supabaseApi';
@@ -48,7 +48,7 @@ export const getAdminSettings: typeof Mock.getAdminSettings = async () => {
   const counts = new Map<string, number>();
   for (const h of holders.data ?? []) counts.set(h.role_id as string, (counts.get(h.role_id as string) ?? 0) + 1);
   return {
-    modules: COMMUNITY_MODULES.map((m) => ({ ...m, on: on.get(m.id) ?? true })),
+    modules: COMMUNITY_MODULES.map((m) => ({ ...m, on: on.get(m.id) ?? !MODULES_OFF_BY_DEFAULT.has(m.id) })),
     spaces: spaceRows.map((row) => {
       const space = toSpace(row);
       const switches = new Map((row.space_modules ?? []).map((m) => [m.module_id, m.enabled]));

@@ -26,7 +26,10 @@ export const COMMUNITY_MODULES = [
   { id: 'rough_cuts', label: 'Rough Cuts', description: 'Works in progress shared for feedback by embedded link. Filmmaker tier and up share them.' },
   { id: 'screening', label: 'Screening room', description: 'Finished films by embedded link, listed by a moderator, with feedback, votes and awards.' },
   { id: 'live', label: 'Live', description: 'Live sessions in Spaces: a pasted stream link or a join link, with a chat and questions. The Super Admin, community moderators and a Space’s moderators go live.' },
+  { id: 'fiscal_sponsorship', label: 'Fiscal Sponsorship', description: 'Members apply to have the Collective fiscally sponsor a film project; the team reviews each one, and approved projects get a page with a donate button. Starts off: switch it on once the nonprofit status is approved. Donations stay closed until you open them.' },
 ] as const;
+/** Modules that start switched off until the Super Admin turns them on. */
+export const MODULES_OFF_BY_DEFAULT: ReadonlySet<string> = new Set(['fiscal_sponsorship']);
 export type CommunityModuleId = (typeof COMMUNITY_MODULES)[number]['id'];
 
 /** Switches each Space has. */
@@ -108,7 +111,12 @@ let seq = 0;
 
 export const adminStore = {
   isModuleOn(id: CommunityModuleId): boolean {
-    return state.modules[id] ?? true;
+    return state.modules[id] ?? !MODULES_OFF_BY_DEFAULT.has(id);
+  },
+  /** The live site's switches, as the database has them (src/features/account/ModuleSync.tsx). */
+  replaceModules(switches: Partial<Record<CommunityModuleId, boolean>>) {
+    state = { ...state, modules: { ...switches } };
+    save();
   },
   setModule(id: CommunityModuleId, on: boolean) {
     state = { ...state, modules: { ...state.modules, [id]: on } };

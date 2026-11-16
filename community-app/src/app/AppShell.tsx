@@ -20,6 +20,7 @@ import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { LiveNowBar } from '@/features/live/LiveParts';
 import { LiveStatusSync } from '@/features/live/LiveStatusSync';
 import { BuildInfo } from './BuildInfo';
+import { ModuleSync } from '@/features/account/ModuleSync';
 
 const SITE_NAME = 'Indie Film Collective';
 
@@ -140,6 +141,7 @@ export function AppShell() {
       <LayoutController />
       <SessionSync />
       <LiveStatusSync />
+      <ModuleSync />
       <a href="#main" className="sr-only z-[70] rounded-[var(--radius-card)] bg-tungsten px-4 py-2 text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content
       </a>

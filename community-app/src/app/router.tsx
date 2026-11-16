@@ -56,6 +56,9 @@ const AcceptInvitePage = lazy(() => import('@/features/account/AcceptInvitePage'
 const LivePage = lazy(() => import('@/features/live/LivePage').then((m) => ({ default: m.LivePage })));
 const MeetingPage = lazy(() => import('@/features/live/MeetingPage').then((m) => ({ default: m.MeetingPage })));
 const UnsubscribePage = lazy(() => import('@/features/live/UnsubscribePage').then((m) => ({ default: m.UnsubscribePage })));
+const FiscalPage = lazy(() => import('@/features/fiscal/FiscalPage').then((m) => ({ default: m.FiscalPage })));
+const FiscalApplyPage = lazy(() => import('@/features/fiscal/FiscalApplyPage').then((m) => ({ default: m.FiscalApplyPage })));
+const FiscalProjectPage = lazy(() => import('@/features/fiscal/FiscalProjectPage').then((m) => ({ default: m.FiscalProjectPage })));
 const AdminPage = lazy(() => import('@/features/admin/AdminPage').then((m) => ({ default: m.AdminPage })));
 
 export const routes: RouteObject[] = [
@@ -117,6 +120,10 @@ export const routes: RouteObject[] = [
       { path: 'live/:id', element: <ModuleGate id="live" label="Live"><LivePage /></ModuleGate> },
       { path: 'meetings/:id', element: <ModuleGate id="live" label="Live"><MeetingPage /></ModuleGate> },
       { path: 'unsubscribe', element: <UnsubscribePage /> },
+      // Fiscal Sponsorship gates itself: hidden while off, except to the Super Admin (Joey, 2026-11-16).
+      { path: 'fiscal-sponsorship', element: <FiscalPage /> },
+      { path: 'fiscal-sponsorship/apply', element: <FiscalApplyPage /> },
+      { path: 'fiscal-sponsorship/:slug', element: <FiscalProjectPage /> },
       { path: '*', element: <NotFound /> },
     ] }],
   },
