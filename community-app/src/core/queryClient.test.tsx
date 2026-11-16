@@ -1,6 +1,6 @@
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { act, render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { useSession } from './auth/session';
 import { createAppQueryClient, withoutStoreVersion } from './queryClient';
 
@@ -27,5 +27,19 @@ describe('the app query client (code check H1: the blink)', () => {
     act(() => useSession.getState().bumpStore());
     await waitFor(() => expect(screen.getByText('load 2')).toBeInTheDocument());
     expect(seen).not.toContain('skeleton');
+  });
+});
+
+describe('refreshAfterWrite (code check D2/M6)', () => {
+  it('refreshes once after a write, and leaves out what the screen is still editing', async () => {
+    const { refreshAfterWrite, createAppQueryClient } = await import('./queryClient');
+    const client = createAppQueryClient();
+    const spy = vi.spyOn(client, 'invalidateQueries');
+    client.setQueryData(['my-settings'], { theme: 'dark' });
+    client.setQueryData(['feed'], []);
+    await refreshAfterWrite(client, (key) => key[0] === 'my-settings');
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(client.getQueryState(['my-settings'])?.isInvalidated).toBe(false);
+    expect(client.getQueryState(['feed'])?.isInvalidated).toBe(true);
   });
 });

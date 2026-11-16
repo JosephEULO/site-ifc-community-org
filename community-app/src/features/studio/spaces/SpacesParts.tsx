@@ -275,8 +275,7 @@ export function MySpacesCard({ spaces, onViewAll }: { spaces: DirSpace[]; onView
 
 /** Upcoming events in your Spaces (or in any Space, before you've joined one). */
 export function UpcomingSpaceEvents({ spaces, mine }: { spaces: Space[]; mine: Set<string> }) {
-  const version = useSession((s) => s.storeVersion);
-  const { data: events = [] } = useQuery({ queryKey: ['events', version], placeholderData: keepAcrossVersions(['events', version]), queryFn: () => getEvents() });
+  const { data: events = [] } = useQuery({ queryKey: ['events'], queryFn: () => getEvents() });
   const now = new Date().toISOString();
   const named = new Map(spaces.map((s) => [s.id, s.name]));
   const inSpaces = events.filter((e) => e.spaceId && named.has(e.spaceId) && e.startsAt >= now && e.status !== 'cancelled');

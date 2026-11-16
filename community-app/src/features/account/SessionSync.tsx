@@ -4,10 +4,10 @@ import { useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { BACKEND, getMySettings, getSessionViewer, onAccountSessionChange, signOut } from '@/core/api';
 import { useLiveSession } from '@/core/auth/liveSession';
-import { useSession } from '@/core/auth/session';
 import { useSettingsStore } from '@/core/settings/settingsStore';
 import { useViewer } from '@/core/auth/useViewer';
 import { Avatar, Icon } from '@/design-system';
+import { useAfterWrite } from '@/core/useAfterWrite';
 
 /**
  * On the live backend: loads who is signed in, and again whenever someone signs in or out (in this
@@ -48,14 +48,12 @@ export function SessionSync() {
  * screens. The preview re-reads its demo store; the live site asks Supabase again.
  */
 export function useRefreshSession() {
-  const bumpStore = useSession((s) => s.bumpStore);
   const setViewer = useLiveSession((s) => s.setViewer);
-  const queryClient = useQueryClient();
+  const afterWrite = useAfterWrite();
   return async (keep?: (queryKey: readonly unknown[]) => boolean) => {
-    bumpStore();
     // A failed reload of who you are mustn't turn a change that worked into an error: the screens still refresh.
     if (BACKEND === 'supabase') { try { setViewer(await getSessionViewer()); } catch { /* keep the viewer we have */ } }
-    await queryClient.invalidateQueries(keep ? { predicate: (q) => !keep(q.queryKey) } : undefined);
+    await afterWrite(keep);
   };
 }
 

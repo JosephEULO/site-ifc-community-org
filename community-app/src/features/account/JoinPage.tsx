@@ -1,4 +1,3 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { BACKEND, buildViewer, createDemoAccount, signUp } from '@/core/api';
@@ -11,6 +10,7 @@ import { Button, ButtonLink, ErrorList, MockBadge, TextField } from '@/design-sy
 import { useRefreshSession } from './SessionSync';
 import { AuthLayout, OAuthButtons, OrDivider, PasswordField, isDemoAnswer } from './AuthParts';
 import { HumanCheck } from '@/features/services/HumanCheck';
+import { useAfterWrite } from '@/core/useAfterWrite';
 
 type FieldKey = keyof SignUpInput;
 const ORDER: FieldKey[] = ['firstName', 'lastName', 'email', 'password'];
@@ -32,9 +32,8 @@ function fieldErrors(input: SignUpInput): Partial<Record<FieldKey, string>> {
 export function JoinPage() {
   const { viewer } = useViewer();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const signInAsJoined = useSession((s) => s.signInAsJoined);
-  const bumpStore = useSession((s) => s.bumpStore);
+  const afterWrite = useAfterWrite();
   const refreshSession = useRefreshSession();
   const [input, setInput] = useState<SignUpInput>({ firstName: '', lastName: '', email: '', password: '' });
   const [showErrors, setShowErrors] = useState(false);
@@ -97,8 +96,7 @@ export function JoinPage() {
     if (!demo.ok) return setErrors(demo.errors);
     signInAsJoined(demo.value.id);
     await claimPendingReferral(buildViewer(demo.value.id));
-    bumpStore();
-    await queryClient.invalidateQueries();
+    await afterWrite();
     navigate('/welcome');
   }
 

@@ -315,6 +315,8 @@ export default function RichTextEditor(props: RichTextFieldProps) {
       <div className={clsx('flex items-start justify-between gap-3 text-[11px] text-muted', bare ? 'pt-1' : 'border-t border-line px-3 py-1.5')}>
         <p id={hintId}>{notice ?? (embeds ? 'Type @ to tag someone. Paste a video or audio link on its own line to add a player.' : 'Type @ to tag someone.')}</p>
         {maxLength ? <span className="shrink-0 tabular-nums" aria-hidden>{count} / {maxLength}</span> : null}
+        {/* Screen readers hear the count only near the limit, so it doesn't speak on every key (code check L1). */}
+        {maxLength ? <span className="sr-only" aria-live="polite">{count > maxLength - 100 ? `${Math.max(maxLength - count, 0).toLocaleString('en-US')} characters left` : ''}</span> : null}
       </div>
       <p className="sr-only" aria-live="polite" aria-atomic="true">{announce}</p>
     </div>

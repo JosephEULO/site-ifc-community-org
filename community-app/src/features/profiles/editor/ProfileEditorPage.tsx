@@ -1,10 +1,9 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { getProfilePage, saveProfileSkills, updateProfile } from '@/core/api';
 import { sameSkills } from '@/core/profile/skills';
 import { canEditMemberProfile, canManageSignIn } from '@/core/permissions';
-import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { portfolioSections, portfolioSectionsFor } from '@/core/taxonomy';
 import type { Member } from '@/core/types';
@@ -17,6 +16,7 @@ import { LinksFields } from './LinksFields';
 import { SkillsField } from './SkillsField';
 import { ImportCredits } from './ImportCredits';
 import { basicsFrom, useProfileDraft } from './useProfileDraft';
+import { useAfterWrite } from '@/core/useAfterWrite';
 
 export function ProfileEditorPage() {
   const { handle } = useParams();
@@ -51,8 +51,7 @@ function Editor({ member }: { member: Member }) {
   const [skills, setSkills] = useState<string[]>(member.skills ?? []);
   const [submitErrors, setSubmitErrors] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
-  const bumpStore = useSession((s) => s.bumpStore);
-  const queryClient = useQueryClient();
+  const afterWrite = useAfterWrite();
   const navigate = useNavigate();
   const isOwn = viewer.member?.id === member.id;
   // "Edit" on a profile card opens the editor at its section (#skills-h, #roles-h).
@@ -85,8 +84,7 @@ function Editor({ member }: { member: Member }) {
       }
     }
     setSaving(false);
-    bumpStore();
-    await queryClient.invalidateQueries();
+    await afterWrite();
     navigate(`/members/${result.value.handle}`);
   }
 

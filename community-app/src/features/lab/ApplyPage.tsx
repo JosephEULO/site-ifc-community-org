@@ -1,15 +1,15 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { RichText } from '@/features/richtext';
 import { useState } from 'react';
 import clsx from 'clsx';
 import { useSearchParams } from 'react-router';
 import { getApplyState, getMyApplication, previewSpaceInvite, submitApplication } from '@/core/api';
-import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { timeAgo } from '@/core/format';
 import type { LabAnswers, LabApplication } from '@/core/types';
 import { ButtonLink, Card, Icon, PageHeader, Skeleton } from '@/design-system';
 import { ApplicationForm } from './ApplicationForm';
+import { useAfterWrite } from '@/core/useAfterWrite';
 
 const steps = [
   { key: 'sent', label: 'Application sent' },
@@ -117,8 +117,7 @@ export function AnswerList({ answers }: { answers: LabAnswers }) {
 
 export function ApplyPage() {
   const { viewer, account } = useViewer();
-  const bumpStore = useSession((s) => s.bumpStore);
-  const queryClient = useQueryClient();
+  const afterWrite = useAfterWrite();
   const [serverErrors, setServerErrors] = useState<string[]>([]);
   const [params] = useSearchParams();
   const inviteToken = params.get('invite') ?? '';
@@ -134,8 +133,7 @@ export function ApplyPage() {
     onSuccess: async (result) => {
       if (!result.ok) return setServerErrors(result.errors);
       setServerErrors([]);
-      bumpStore();
-      await queryClient.invalidateQueries();
+      await afterWrite();
       window.scrollTo({ top: 0 });
     },
   });

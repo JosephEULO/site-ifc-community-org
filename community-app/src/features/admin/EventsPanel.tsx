@@ -1,7 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { getEvents } from '@/core/api';
-import { useSession } from '@/core/auth/session';
 import { eventDate } from '@/core/format';
 import type { CommunityEvent } from '@/core/types';
 import { Button, Card, Pill, Skeleton } from '@/design-system';
@@ -10,8 +9,7 @@ import { MoveToTrash } from './MoveToTrash';
 
 /** Events: create new ones; pictures are changed on the Events page. */
 export function EventsPanel() {
-  const version = useSession((s) => s.storeVersion);
-  const { data } = useQuery({ queryKey: ['events', version], queryFn: getEvents, placeholderData: keepPreviousData });
+  const { data } = useQuery({ queryKey: ['events'], queryFn: getEvents, placeholderData: keepPreviousData });
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<CommunityEvent | null>(null);
   return (

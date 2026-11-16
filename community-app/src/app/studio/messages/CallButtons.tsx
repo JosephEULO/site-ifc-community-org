@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { sendMessage, type Conversation } from '@/core/collab';
@@ -7,6 +7,7 @@ import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { siteUrl } from '@/core/email/labEmails';
 import { StudioIcon } from './icons';
+import { useAfterWrite } from '@/core/useAfterWrite';
 
 const roundButton = 'grid size-10 place-items-center rounded-full border border-line bg-surface-2 text-text transition hover:border-tungsten/70 hover:text-tungsten disabled:cursor-not-allowed';
 
@@ -22,8 +23,7 @@ export const callInvite = (name: string, meetingId: string) => `${name} started 
 export function CallButtons({ conversation, onStarted }: { conversation: Conversation; onStarted: (meetingId: string) => void }) {
   const { viewer, account } = useViewer();
   const version = useSession((s) => s.storeVersion);
-  const bumpStore = useSession((s) => s.bumpStore);
-  const qc = useQueryClient();
+  const afterWrite = useAfterWrite();
   const { data: access } = useQuery({ queryKey: ['call-access', account.id, version], queryFn: () => callAccess(viewer), enabled: Boolean(viewer.member) });
   const [note, setNote] = useState<{ text: string; tier?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -48,8 +48,7 @@ export function CallButtons({ conversation, onStarted }: { conversation: Convers
         setNote({ text: sent.errors[0] ?? 'The invite couldn’t be sent, so the call was closed.' });
         return;
       }
-      bumpStore();
-      await qc.invalidateQueries();
+      await afterWrite();
       onStarted(started.value);
     } finally {
       setBusy(false);

@@ -1,7 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { keepEscapeInEditor, RichTextField } from '@/features/richtext';
 import { richTextLength, richTextPlain } from '@/core/richtext';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import clsx from 'clsx';
 import { Link } from 'react-router';
@@ -15,6 +15,7 @@ import type { ApplicationAction, LabApplication } from '@/core/types';
 import { Avatar, Button, Card, EmptyState, Icon, MockBadge, Pill, RoleLine } from '@/design-system';
 import { AnswerList } from '../lab/ApplyPage';
 import { useMembersById } from '@/core/members/useMembersById';
+import { useAfterWrite } from '@/core/useAfterWrite';
 
 const filters: { status: LabApplication['status']; label: string }[] = [
   { status: 'pending', label: 'Pending' },
@@ -76,8 +77,7 @@ function bodyFor(decision: ReviewDecision, status: LabApplication['status'], nam
 
 function DecisionDialog({ row, decision, onClose }: { row: ApplicationWithMember; decision: ReviewDecision; onClose: () => void }) {
   const { viewer } = useViewer();
-  const bumpStore = useSession((s) => s.bumpStore);
-  const queryClient = useQueryClient();
+  const afterWrite = useAfterWrite();
   const [message, setMessage] = useState('');
   const [internal, setInternal] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -86,8 +86,7 @@ function DecisionDialog({ row, decision, onClose }: { row: ApplicationWithMember
     mutationFn: () => reviewApplication(viewer, row.application.id, decision, copy.messageLabel ? message : '', internal),
     onSuccess: async (result) => {
       if (!result.ok) return setError(result.errors[0] ?? 'Something went wrong.');
-      bumpStore();
-      await queryClient.invalidateQueries();
+      await afterWrite();
       onClose();
     },
   });

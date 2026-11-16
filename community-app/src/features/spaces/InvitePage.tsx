@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { acceptSpaceInvite, previewSpaceInvite } from '@/core/api';
@@ -8,6 +8,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { INVITE_STATUS_MESSAGE } from '@/core/moderation/reports';
 import { Button, ButtonLink, Card, EmptyState, Skeleton } from '@/design-system';
 import { visibilityLabel } from './SpacesPage';
+import { useAfterWrite } from '@/core/useAfterWrite';
 
 /**
  * Where an invite link lands (/invite/:token): what it's for, then Join. Someone signed out joins the
@@ -17,9 +18,8 @@ export function InvitePage() {
   const { token = '' } = useParams();
   const { viewer, account } = useViewer();
   const version = useSession((s) => s.storeVersion);
-  const bump = useSession((s) => s.bumpStore);
+  const afterWrite = useAfterWrite();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const [errors, setErrors] = useState<string[]>([]);
   const [joining, setJoining] = useState(false);
   const { data, isLoading } = useQuery({ queryKey: ['invite', token, account.id, version], queryFn: () => previewSpaceInvite(viewer, token) });
@@ -91,8 +91,7 @@ export function InvitePage() {
           const result = await acceptSpaceInvite(viewer, token);
           setJoining(false);
           if (!result.ok) return setErrors(result.errors);
-          bump();
-          queryClient.invalidateQueries();
+          void afterWrite();
           navigate(`/spaces/${result.value.slug}`);
         }}>{joining ? 'Joining…' : `Join ${space.name}`}</Button>
       )}

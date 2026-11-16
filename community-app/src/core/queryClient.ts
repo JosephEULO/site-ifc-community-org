@@ -22,8 +22,22 @@ export function createAppQueryClient(): QueryClient {
     },
   });
   // A store bump means "something changed": refresh what's on screen, keeping what's there until the new data lands.
+  // refreshAfterWrite() bumps and refreshes in one go, so it asks this not to refresh a second time.
   useSession.subscribe((state, prev) => {
-    if (state.storeVersion !== prev.storeVersion) void client.invalidateQueries();
+    if (state.storeVersion !== prev.storeVersion && !refreshing) void client.invalidateQueries();
   });
   return client;
+}
+
+let refreshing = false;
+
+/**
+ * After a write: bump the store and refresh what's on screen once, waiting for it (code check D2/M6). `keep` leaves
+ * out queries the screen is still editing, such as a settings form. The four copies of "bump, then refetch
+ * everything" each refreshed twice, and the one with `keep` didn't keep anything.
+ */
+export async function refreshAfterWrite(client: QueryClient, keep?: (key: QueryKey) => boolean): Promise<void> {
+  refreshing = true;
+  try { useSession.getState().bumpStore(); } finally { refreshing = false; }
+  await client.invalidateQueries(keep ? { predicate: (q) => !keep(q.queryKey) } : undefined);
 }
