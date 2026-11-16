@@ -13,7 +13,7 @@ import { TrashConfirm } from '@/features/admin/MoveToTrash';
 import { timeAgo } from '@/core/format';
 import { MAX_COMMENT_CHARS, MAX_POST_CHARS } from '@/core/profile/postSchema';
 import type { Comment, Post, ReactionKey } from '@/core/types';
-import { AiBadge, showsAiTag, Avatar, Button, Card, Icon, MockBadge, RoleLine } from '@/design-system';
+import { AiBadge, showsAiTag, Avatar, Button, Card, Icon, MockBadge, QuietBoundary, RoleLine } from '@/design-system';
 import { PostMediaView } from './PostMedia';
 import { DeleteVideoDialog, ReplaceVideoDialog } from './VideoDialogs';
 import { RichText, RichTextField } from '@/features/richtext';
@@ -84,7 +84,18 @@ function WritingMenu({ label, items }: { label: string; items: { key: string; la
   );
 }
 
-export function PostCard({ item, spaceSlug, openComments = false }: { item: FeedItem; spaceSlug?: string; openComments?: boolean }) {
+type PostCardProps = { item: FeedItem; spaceSlug?: string; openComments?: boolean };
+
+/** One post. A crash inside one post shows a small note in its place instead of blanking the feed (code check H2). */
+export function PostCard(props: PostCardProps) {
+  return (
+    <QuietBoundary name="PostCard" fallback={<Card className="p-4 text-sm text-muted">This post couldn’t be shown.</Card>}>
+      <PostCardInner {...props} />
+    </QuietBoundary>
+  );
+}
+
+function PostCardInner({ item, spaceSlug, openComments = false }: PostCardProps) {
   const { author, space } = item;
   const { viewer } = useViewer();
   const layoutName = useLayout();

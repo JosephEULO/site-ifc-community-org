@@ -13,7 +13,7 @@ import { removeSpotlight, saveSpotlight, saveStatsMin, setVerified, toggleSavedM
 import { canModerate, isSuperAdmin } from '@/core/permissions';
 import { rankedRoleLabels } from '@/core/taxonomy';
 import { AVAILABILITY_LABELS, type Member } from '@/core/types';
-import { Icon, inputClass } from '@/design-system';
+import { Icon, inputClass, QuietBoundary } from '@/design-system';
 import { useOnline } from '@/features/community/OnlinePresence';
 import { MemberPhoto, MiniIcon, plainText } from '../discover/bits';
 import { outlineButton, SectionTitle, smallOutline, StudioCard } from '../kit';
@@ -176,7 +176,14 @@ function OnlinePill({ id }: { id: string }) {
   return <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/75 px-2 py-0.5 text-xs font-medium text-text"><span aria-hidden className="size-2 rounded-full bg-success" />Online</span>;
 }
 
-export function MemberCard({ member, saved, inSpotlight, layout }: { member: Member; saved: boolean; inSpotlight: boolean; layout: 'grid' | 'list' }) {
+type MemberCardProps = { member: Member; saved: boolean; inSpotlight: boolean; layout: 'grid' | 'list' };
+
+/** One member card; a crash in one card leaves the rest of the directory working (code check H2). */
+export function MemberCard(props: MemberCardProps) {
+  return <QuietBoundary name="MemberCard"><MemberCardInner {...props} /></QuietBoundary>;
+}
+
+function MemberCardInner({ member, saved, inSpotlight, layout }: MemberCardProps) {
   const role = primaryRole(member);
   const line = [role, city(member.location)].filter(Boolean).join(' • ');
   const profile = (

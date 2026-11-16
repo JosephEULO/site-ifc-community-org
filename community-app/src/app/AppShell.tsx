@@ -5,7 +5,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import { useViewer } from '@/core/auth/useViewer';
 import { activeModuleId, visibleModules, type FeatureModule } from '@/core/modules/registry';
-import { ButtonLink, Icon, IfcLogo, Skeleton } from '@/design-system';
+import { ButtonLink, Icon, IfcLogo, QuietBoundary, Skeleton } from '@/design-system';
 import { BACKEND } from '@/core/api/backend';
 import { AccountMenu, SessionSync } from '@/features/account/SessionSync';
 import { AccountSwitcher } from './AccountSwitcher';
@@ -139,9 +139,9 @@ export function AppShell() {
     <div className="min-h-dvh bg-ink text-text">
       <ThemeController />
       <LayoutController />
-      <SessionSync />
-      <LiveStatusSync />
-      <ModuleSync />
+      <QuietBoundary name="SessionSync"><SessionSync /></QuietBoundary>
+      <QuietBoundary name="LiveStatusSync"><LiveStatusSync /></QuietBoundary>
+      <QuietBoundary name="ModuleSync"><ModuleSync /></QuietBoundary>
       <a href="#main" className="sr-only z-[70] rounded-[var(--radius-card)] bg-tungsten px-4 py-2 text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content
       </a>
@@ -174,7 +174,7 @@ export function AppShell() {
         )}
 
         <div className="min-w-0 flex-1">
-          {studio ? <StudioTopBar logo={<Wordmark size="header" />} /> : (
+          {studio ? <QuietBoundary name="StudioTopBar"><StudioTopBar logo={<Wordmark size="header" />} /></QuietBoundary> : (
           <header className={clsx('sticky top-0 z-40 flex items-center justify-between gap-4 bg-ink/85 px-4 backdrop-blur-md sm:px-6', calm ? 'border-b border-line/60 py-2' : 'border-b border-line py-3')}>
             <div className="lg:hidden"><Wordmark size="header" /></div>
             <div className="hidden lg:block" />
@@ -185,7 +185,7 @@ export function AppShell() {
                 <Link to={`/members/${viewer.member.handle}`} className="label-caps hidden text-muted hover:text-tungsten md:inline">My profile</Link>
               )}
               <Link to="/search" className="grid size-10 place-items-center text-muted hover:text-tungsten" aria-label="Search the community"><Icon name="search" className="size-5" /></Link>
-              <NotificationBell />
+              <QuietBoundary name="NotificationBell"><NotificationBell /></QuietBoundary>
               {BACKEND === 'mock' ? <AccountSwitcher /> : <AccountMenu />}
             </div>
           </header>
@@ -198,7 +198,7 @@ export function AppShell() {
               animate={{ opacity: 1 }}
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             >
-              <LiveNowBar />
+              <QuietBoundary name="LiveNowBar"><LiveNowBar /></QuietBoundary>
               <Suspense fallback={<PageLoading />}>
                 <Outlet />
               </Suspense>
@@ -207,8 +207,8 @@ export function AppShell() {
         </div>
       </div>
 
-      <ChatDock />
-      <OnlinePresence />
+      <QuietBoundary name="ChatDock"><ChatDock /></QuietBoundary>
+      <QuietBoundary name="OnlinePresence"><OnlinePresence /></QuietBoundary>
 
       {/* Mobile tab bar */}
       <nav aria-label="Main tabs" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
