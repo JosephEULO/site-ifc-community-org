@@ -95,3 +95,16 @@ export function saveStatsMin(claimed: Viewer, statsMin: number): Promise<WriteRe
   saveDirectoryState({ ...directoryState(), statsMin });
   return ok(undefined);
 }
+
+/**
+ * People per group part on Discover's category panels (file 64's role_group_counts): each person once per part, people
+ * only (no AI guides, nobody deleted or in the trash; demo people count, as in the preview's community stats).
+ */
+export function getRoleGroupCounts(claimed: Viewer, groups: Record<string, string[]>): Promise<Record<string, number> | null> {
+  if (!trusted(claimed).member) return delay(null);
+  const people = store.all().filter((m) => !m.deletedAt && (!m.isAi || m.isDemo)); // store.all() already leaves out the trash
+  return delay(Object.fromEntries(Object.entries(groups).map(([k, ids]) => {
+    const want = new Set(ids);
+    return [k, people.filter((m) => m.roles.some((r) => want.has(r.roleId))).length];
+  })));
+}

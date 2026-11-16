@@ -17,4 +17,5 @@ export const setVerified = api.setVerified;
 export const saveMyAvailability = api.saveMyAvailability;
 export const getMyAvailability = api.getMyAvailability;
 export const saveStatsMin = api.saveStatsMin;
+export const getRoleGroupCounts = api.getRoleGroupCounts;
 export { resetDemoDirectory } from './mockDirectoryStore';

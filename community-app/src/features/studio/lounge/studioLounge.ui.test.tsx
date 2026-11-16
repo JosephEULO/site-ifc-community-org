@@ -100,4 +100,23 @@ describe('Studio Lounge (Joey’s Lounge mockup)', () => {
       expect(result.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
     }, 15000);
   }
+
+  it('shows Live as cards in one row: live sessions with a LIVE badge, replays with a Replay tag and no LIVE (Joey, Nov 16)', async () => {
+    useSession.setState({ accountId: 'member' });
+    renderAt('/spaces/lounge');
+    const row = await screen.findByRole('list', { name: /^Live and replays in / }, W);
+    expect(row.className).toContain('overflow-x-auto');
+    expect(row.className).toContain('sm:grid');
+    const cards = within(row).getAllByRole('listitem');
+    expect(cards.length).toBeGreaterThanOrEqual(2);
+    const live = cards.find((c) => within(c).queryByText(/^Live since /))!;
+    expect(live.querySelector('.live-badge')).not.toBeNull();
+    const replay = cards.find((c) => within(c).queryByText('Replay'))!;
+    expect(within(replay).getByRole('link', { name: 'Lighting on a budget' })).toBeInTheDocument();
+    expect(replay.querySelector('.live-badge')).toBeNull();
+    expect(replay.querySelector('.live-avatar')).toBeNull();
+    expect(within(replay).getByText(/^Ended /)).toBeInTheDocument();
+    // The host's name opens their profile, above the card's stream link (Governor report 21).
+    expect(within(live).getByRole('link', { name: 'Maya Okafor' })).toHaveAttribute('href', expect.stringMatching(/^\/members\//));
+  });
 });

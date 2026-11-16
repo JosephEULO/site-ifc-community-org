@@ -33,8 +33,10 @@ export function MiniIcon({ name, className = 'size-4' }: { name: MiniIconName; c
  * Never a face from the mockups. Decorative: the member's name is always written next to it. Shows LIVE while the
  * member is live (Joey, 2026-11-15); `liveInside` keeps the outline and badge inside the tile, for tiles in clipped cards.
  */
-export function MemberPhoto({ member, className, initialsClass = 'text-4xl', liveInside = false, to }: {
+export function MemberPhoto({ member, className, initialsClass = 'text-4xl', liveInside = false, to, ownBadge = false }: {
   member: Pick<Member, 'displayName' | 'avatar'> & { id?: string }; className?: string; initialsClass?: string; liveInside?: boolean; to?: string;
+  /** The card draws its own (bigger, tappable) LIVE badge, so the photo keeps only the red outline. */
+  ownBadge?: boolean;
 }) {
   const initials = member.displayName.split(' ').map((p) => p[0]).slice(0, 2).join('');
   const live = useLiveAvatar(member.id ? { type: 'member', id: member.id } : null, true);
@@ -45,7 +47,7 @@ export function MemberPhoto({ member, className, initialsClass = 'text-4xl', liv
           <span className={clsx('text-white drop-shadow', initialsClass)}>{initials}</span>
           {member.avatar.src && <UploadedPicture still={member.avatar} />}
         </span>
-        {live.live && <LiveBadge size="md" />}
+        {live.live && !ownBadge && <LiveBadge size="md" />}
       </span>
       {live.live && <LiveNote title={live.title} />}
     </PhotoLink>

@@ -50,6 +50,8 @@ export interface DiscoverData {
   moreEvents: CommunityEvent[];
   moreSpaces: Space[];
   jobs: Job[];
+  /** How many there are in all, for the category panels' counts and "+N more" (Joey, Nov 16). */
+  totals: { projects: number; events: number; spaces: number; jobs: number };
 }
 
 const upcoming = (events: CommunityEvent[]) => events
@@ -116,5 +118,6 @@ export function useDiscoverData(): DiscoverData {
   return {
     loading, settings, featured, collaborators, projects, allProjects, spaces, events, calls: openCalls.slice(0, 2), allCalls, learning, opportunities,
     moreProjects: openProjects.slice(0, 6), moreEvents: next.slice(0, 6), moreSpaces: openSpaces.slice(0, 6), jobs: jobs.slice(0, 6),
+    totals: { projects: openProjects.length, events: next.length, spaces: openSpaces.length, jobs: jobs.length },
   };
 }

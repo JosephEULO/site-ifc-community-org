@@ -5,13 +5,13 @@
  */
 import { ConnectButton } from '@/features/connections/ConnectButton';
 import clsx from 'clsx';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { Link } from 'react-router';
 import type { NearbyMember } from '@/core/community';
 import { rankedRoleLabels } from '@/core/taxonomy';
 import type { CommunityEvent, Member, MockStill, ProjectPreview } from '@/core/types';
-import { Icon } from '@/design-system';
-import { DateChip, PhotoImg, photoOr, Pill, SectionTitle, smallOutline, StudioCard, StudioPhotoEdit, toneFor, useStudioPhoto, whenLabel } from '../kit';
+import { DateTile, Icon } from '@/design-system';
+import { DateChip, PhotoImg, photoOr, Pill, SectionTitle, smallOutline, StudioCard, StudioPhotoEdit, toneFor, useStudioPhoto, whenLabel, type StudioPhoto } from '../kit';
 import { poolPhoto, type StudioPhotoId } from '../photos';
 import { MemberPhoto, MiniIcon } from './bits';
 import { stageText } from '../terms';
@@ -93,7 +93,22 @@ export function FeaturedNow({ items, className }: { items: FeaturedItem[]; class
 
 // Browse by Category -------------------------------------------------------------------------------------------
 
-export interface CategoryInclude { label: string; note?: string; to: string; icon?: IconName }
+/** How an item's tile leads: an icon, the event's red date tile, a project's poster or a Space's cover. */
+export type CategoryLead =
+  | { kind: 'icon'; icon: IconName }
+  | { kind: 'date'; iso: string; eventId: string }
+  | { kind: 'poster'; photo: StudioPhoto }
+  | { kind: 'cover'; photo: StudioPhoto };
+export interface CategoryItem {
+  key: string;
+  label: string;
+  /** One short line under the label: the project, the length, "Workshop · Online", "42 members". */
+  sub?: string;
+  /** A pay badge (green when it's paid). */
+  badge?: { text: string; paid: boolean };
+  lead: CategoryLead;
+  to: string;
+}
 export interface CategoryTile {
   id: string;
   label: string;
@@ -103,21 +118,89 @@ export interface CategoryTile {
   photoId: StudioPhotoId;
   to: string;
   browseLabel: string;
-  includes: CategoryInclude[];
+  /** What the tiles are ("Open gigs", "Coming up", "Departments"), instead of a bare "Includes:". */
+  heading: string;
+  /** The count beside it ("23 open", "11 events"), or nothing while it's unknown. */
+  count?: string;
+  items: CategoryItem[];
+  /** How many there are in all, for "+N more" when it's more than the panel shows. */
+  total: number;
 }
 
+/** At most 6 tiles: 5 and a "+N more" tile when there are more than 6. Fewer when the panel has no room for them. */
+const PANEL_CAP = 6;
+
+function ItemLead({ lead }: { lead: CategoryLead }) {
+  switch (lead.kind) {
+    case 'date': return <DateTile iso={lead.iso} size="sm" eventId={lead.eventId} />;
+    case 'poster': return <span className="relative block h-10 w-7 shrink-0 overflow-hidden rounded-[4px]"><PhotoImg photo={lead.photo} /></span>;
+    case 'cover': return <span className="relative block h-8 w-10 shrink-0 overflow-hidden rounded-md"><PhotoImg photo={lead.photo} /></span>;
+    default: return <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-tungsten/15"><Icon name={lead.icon} className="size-[18px] text-tungsten" /></span>;
+  }
+}
+
+const tileClass = 'flex h-full min-h-[3.25rem] items-center gap-2 rounded-[10px] border border-line bg-surface-2 px-2.5 py-1.5 transition hover:border-tungsten focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tungsten motion-reduce:transition-none';
+
+/**
+ * How many tiles fit, "+N more" included (Joey, Nov 16: the panels keep the height and width they had before). Side by
+ * side, the left column sets the panel's height as it always did and the tiles take only the rows that fit beside it;
+ * stacked, the list gets the room the old icon row took. Either way a tile that would spill over is left to "+N more".
+ */
+function useTileFit(left: RefObject<HTMLElement | null>, list: RefObject<HTMLUListElement | null>, max: number, count: number) {
+  const [fit, setFit] = useState(max);
+  const least = useRef(2);
+  const seen = useRef({ count, width: -1, height: -1 });
+  // Start again from all of them only when the room or the number of tiles really changes; a reset to the same
+  // number is skipped by React and would leave the trimming below stuck.
+  useEffect(() => {
+    const el = left.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([entry]) => {
+      if (!entry) return;
+      const { width, height } = entry.contentRect;
+      const ul = list.current;
+      if (ul) least.current = Math.max(2, getComputedStyle(ul).gridTemplateColumns.split(' ').filter(Boolean).length);
+      const was = seen.current;
+      seen.current = { ...was, width, height };
+      if (was.width >= 0 && (Math.abs(was.width - width) > 0.5 || Math.abs(was.height - height) > 0.5)) setFit(max);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [left, list, max]);
+  useLayoutEffect(() => {
+    if (seen.current.count !== count) { seen.current = { ...seen.current, count }; setFit(max); return; }
+    const ul = list.current;
+    if (!ul || fit <= least.current) return;
+    if (ul.scrollHeight > ul.clientHeight + 1) setFit(fit - 1);
+  });
+  return fit;
+}
+
+/**
+ * The open category's panel (Joey, Nov 16, the before-and-after he approved, at the size it was before): the photo
+ * beside the name, description and Browse; on the right a specific heading with the count, and bordered tiles of real
+ * content (an event's date tile, a project's poster, a Space's cover and members, a gig's role icon, pay and length, a
+ * role and its project, a department and how many people are in it), with "+N more" for the rest.
+ */
 function CategoryPanel({ tile, id, onClose }: { tile: CategoryTile; id: string; onClose: () => void }) {
   const photo = useStudioPhoto(tile.photoId);
   const close = useRef<HTMLButtonElement>(null);
+  const left = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const headingId = useId();
   const { t } = useT('studioDiscover');
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
+  const total = Math.max(tile.total, tile.items.length);
+  const fit = useTileFit(left, list, PANEL_CAP, tile.items.length);
+  const over = total > fit;
+  const shown = over ? tile.items.slice(0, Math.max(0, fit - 1)) : tile.items.slice(0, fit);
   return (
     <div id={id} role="region" aria-label={tile.label} className="relative grid gap-5 rounded-xl border-2 border-tungsten bg-surface p-4 pe-12 sm:p-5 sm:pe-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.6fr)]">
-      <div className="flex gap-4">
+      <div ref={left} className="flex gap-4">
         <div className="relative hidden h-28 w-40 shrink-0 overflow-hidden rounded-lg sm:block">
           <PhotoImg photo={photo} />
           <StudioPhotoEdit id={tile.photoId} label={t('V2.panelPhoto', { label: tile.label })} className="absolute start-1 top-1" />
@@ -130,20 +213,42 @@ function CategoryPanel({ tile, id, onClose }: { tile: CategoryTile; id: string; 
           </Link>
         </div>
       </div>
-      {tile.includes.length > 0 && (
-        <div className="flex min-w-0 flex-col gap-3">
-          <p className="text-sm font-semibold text-tungsten">{t('V2.includes')}</p>
-          <ul className="grid grid-cols-2 gap-x-3 gap-y-3 sm:grid-cols-3 xl:grid-cols-6">
-            {tile.includes.map((inc) => (
-              <li key={inc.label}>
-                <Link to={inc.to} className="group flex flex-col items-center gap-1.5 rounded-lg p-1 text-center hover:text-tungsten">
-                  <Icon name={inc.icon ?? tile.icon} className="size-7 text-text group-hover:text-tungsten" />
-                  <span className="text-sm font-medium leading-tight">{inc.label}</span>
-                  {inc.note && <span className="text-xs leading-tight text-text/85">({inc.note})</span>}
-                </Link>
-              </li>
-            ))}
-          </ul>
+      {tile.items.length > 0 && (
+        <div className="relative min-w-0 lg:min-h-[6.5rem]">
+          <div className="flex min-w-0 flex-col gap-2.5 lg:absolute lg:inset-0">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <p id={headingId} className="text-sm font-semibold text-tungsten">{tile.heading}</p>
+              {tile.count && <span className="text-xs text-muted">{tile.count}</span>}
+            </div>
+            <ul ref={list} aria-labelledby={headingId} className="grid max-h-[12rem] min-h-0 flex-1 auto-rows-max content-start grid-cols-1 gap-2 overflow-hidden min-[480px]:max-h-[7.5rem] min-[480px]:grid-cols-2 sm:grid-cols-3 lg:max-h-none lg:grid-cols-2 xl:grid-cols-3">
+              {shown.map((it) => (
+                <li key={it.key} className="min-w-0">
+                  <Link to={it.to} className={tileClass}>
+                    <ItemLead lead={it.lead} />
+                    <span className="flex min-w-0 flex-col gap-0.5">
+                      <span className="line-clamp-2 text-[13px] font-semibold leading-tight">{it.label}</span>
+                      {(it.sub || it.badge) && (
+                        <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs leading-tight text-text/75">
+                          {/* The separators keep the label, line and badge apart for screen readers. */}
+                          {it.sub && <span className="break-words"><span className="sr-only">,</span> {it.sub}</span>}
+                          {it.badge && (
+                            <span className={clsx('break-words rounded-full px-1.5 text-[11px] font-semibold', it.badge.paid ? 'bg-success/15 text-success' : 'bg-surface text-text/75')}><span className="sr-only">,</span> {it.badge.text}</span>
+                          )}
+                        </span>
+                      )}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+              {over && (
+                <li className="min-w-0">
+                  <Link to={tile.to} className={clsx(tileClass, 'justify-center border-dashed text-sm font-semibold text-tungsten')}>
+                    {t('V2.moreTile', { count: total - shown.length })} <span className="sr-only">{t('V2.moreIn', { label: tile.label })}</span>
+                  </Link>
+                </li>
+              )}
+            </ul>
+          </div>
         </div>
       )}
       <button ref={close} type="button" aria-label={t('V2.close', { label: tile.label })} onClick={onClose} className="absolute end-3 top-3 grid size-8 place-items-center rounded-md text-text hover:bg-surface-2">

@@ -22,7 +22,7 @@ export const jobKindText = (k: 'gig' | 'crew_call') => t(`${NS}.jobKind.${k}`);
 
 const DEPT_KEYS: Record<string, string> = {
   Directing: 'directing', Producing: 'producing', Writing: 'writing', Production: 'production', Camera: 'camera', 'Lighting & Grip': 'lightingGrip',
-  Sound: 'sound', 'Art Department': 'art', 'Hair, Makeup & Wardrobe': 'hmw', 'Post-production': 'post', 'VFX & Animation': 'vfx', Acting: 'acting', Other: 'other',
+  Sound: 'sound', 'Art Department': 'art', 'Hair & Makeup': 'hairMakeup', Wardrobe: 'wardrobe', 'Hair, Makeup & Wardrobe': 'hmw', 'Post-production': 'post', 'VFX & Animation': 'vfx', Acting: 'acting', Other: 'other',
 };
 
 /** A job's department in the language on screen; one a member typed that isn't on the list stays as written. */

@@ -47,7 +47,10 @@ export const departments: Department[] = [
   { id: 'sound', label: 'Sound', order: 6 },
   { id: 'post', label: 'Post', order: 7 },
   // Joey: art, costume and makeup roles "go under artists" (2026-11-11). They stay in the Artist category.
-  { id: 'art', label: 'Art, costume and makeup', order: 8 },
+  { id: 'art', label: 'Art Department', order: 8 },
+  // Joey, Nov 16: Hair & Makeup and Wardrobe are separate departments, each with its own icon.
+  { id: 'hair-makeup', label: 'Hair & Makeup', order: 9 },
+  { id: 'wardrobe', label: 'Wardrobe', order: 10 },
 ];
 
 export const categories: ProfileCategory[] = [
@@ -85,16 +88,16 @@ export const roles: ProfessionalRole[] = [
   r('photographer', 'Photographer', 'artist', ['gallery', 'equipment'], ['stills', 'photography']),
   r('illustrator', 'Illustrator or Storyboard Artist', 'artist', ['gallery'], ['storyboards']),
   r('animator', 'Animator', 'artist', ['demo-reel', 'gallery'], ['animation']),
-  // Art, costume and makeup (Joey, 2026-11-11): Artist category, grouped as one department.
+  // Art, costume and makeup (Joey, 2026-11-11): Artist category. Since Nov 16, three departments: Art, Wardrobe, Hair & Makeup.
   { ...r('production-designer', 'Production Designer', 'artist', ['gallery', 'production-credits'], ['set design']), department: 'art' },
   { ...r('art-director', 'Art Director', 'artist', ['gallery', 'production-credits'], ['art department']), department: 'art' },
   { ...r('set-decorator', 'Set Decorator', 'artist', ['gallery', 'production-credits'], ['set dresser', 'set dec']), department: 'art' },
   { ...r('props', 'Props', 'artist', ['gallery', 'production-credits'], ['prop master', 'props master', 'props maker']), department: 'art' },
-  { ...r('costume-designer', 'Costume Designer', 'artist', ['gallery', 'production-credits']), department: 'art' },
-  { ...r('wardrobe', 'Wardrobe', 'artist', ['gallery', 'production-credits'], ['wardrobe supervisor', 'costumer', 'dresser']), department: 'art' },
+  { ...r('costume-designer', 'Costume Designer', 'artist', ['gallery', 'production-credits']), department: 'wardrobe' },
+  { ...r('wardrobe', 'Wardrobe', 'artist', ['gallery', 'production-credits'], ['wardrobe supervisor', 'costumer', 'dresser']), department: 'wardrobe' },
   // Keeps the old "Makeup Artist" id so current profiles still match.
-  { ...r('makeup-artist', 'Hair & Makeup', 'artist', ['gallery', 'production-credits'], ['hair and makeup', 'makeup artist', 'mua', 'hair stylist', 'hmu']), department: 'art' },
-  { ...r('sfx-makeup', 'SFX Makeup', 'artist', ['gallery', 'production-credits'], ['special effects makeup', 'prosthetics']), department: 'art' },
+  { ...r('makeup-artist', 'Hair & Makeup', 'artist', ['gallery', 'production-credits'], ['hair and makeup', 'makeup artist', 'mua', 'hair stylist', 'hmu']), department: 'hair-makeup' },
+  { ...r('sfx-makeup', 'SFX Makeup', 'artist', ['gallery', 'production-credits'], ['special effects makeup', 'prosthetics']), department: 'hair-makeup' },
   // Filmmaker, by department (Joey, 2026-11-11). Existing ids are kept so current profiles still match.
   // Directing
   crew('directing', 'director', 'Director', ['filmography', 'demo-reel'], ['filmmaker']),

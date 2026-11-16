@@ -42,7 +42,10 @@
     "seeking": "Recherche {{roles}}",
     "challenge": "Défi",
     "openProject": "Ouvrir le projet",
-    "activeProjects": "Projets en cours"
+    "activeProjects": "Projets en cours",
+    "moreTile_one": "+{{count}} de plus",
+    "moreTile_other": "+{{count}} de plus",
+    "moreIn": "dans {{label}}"
   },
   "Sections": {
     "viewAll": "Tout voir",
@@ -171,6 +174,34 @@
     "nothing": "Rien à découvrir pour l’instant",
     "nothingBody": "Les nouveaux membres, projets et événements apparaîtront ici dès leur arrivée.",
     "jobBoard": "Offres d’emploi",
-    "learning": "Apprentissage et ressources"
+    "learning": "Apprentissage et ressources",
+    "panel": {
+      "heading": {
+        "actors": "Interprètes",
+        "above-the-line": "Postes",
+        "below-the-line": "Départements",
+        "spaces": "Espaces populaires",
+        "projects": "Projets en cours",
+        "events": "À venir",
+        "casting": "Rôles ouverts",
+        "jobs": "Missions ouvertes"
+      },
+      "members_one": "{{count}} membre",
+      "members_other": "{{count}} membres",
+      "roles_one": "{{count}} poste",
+      "roles_other": "{{count}} postes",
+      "departments_one": "{{count}} département",
+      "departments_other": "{{count}} départements",
+      "spaces_one": "{{count}} espace",
+      "spaces_other": "{{count}} espaces",
+      "projects_one": "{{count}} projet",
+      "projects_other": "{{count}} projets",
+      "events_one": "{{count}} événement",
+      "events_other": "{{count}} événements",
+      "open_one": "{{count}} ouvert",
+      "open_other": "{{count}} ouverts",
+      "paid": "Rémunéré",
+      "unpaid": "Non rémunéré"
+    }
   }
 }

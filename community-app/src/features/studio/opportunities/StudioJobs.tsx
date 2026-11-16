@@ -22,8 +22,9 @@ export const kindLabel = (kind: Job['kind']) => jobKindText(kind);
 
 /** An icon for each department, so a job card has a picture without a photo. */
 const DEPT_ICON: Record<string, IconName> = {
-  Directing: 'chair', Producing: 'projects', Writing: 'quote', Production: 'members', Camera: 'film', 'Lighting & Grip': 'sun', Sound: 'mic',
-  'Art Department': 'image', 'Hair, Makeup & Wardrobe': 'masks', 'Post-production': 'monitor', 'VFX & Animation': 'spark', Acting: 'masks',
+  Directing: 'chair', Producing: 'clipboard', Writing: 'pen', Production: 'walkie', Camera: 'camera', 'Lighting & Grip': 'bulb', Sound: 'mic',
+  'Art Department': 'palette', 'Hair & Makeup': 'brush', Wardrobe: 'hanger', 'Hair, Makeup & Wardrobe': 'brush', 'Post-production': 'scissors',
+  'VFX & Animation': 'cube', Acting: 'masks',
 };
 export function DeptTile({ department, className }: { department: string; className?: string }) {
   return (

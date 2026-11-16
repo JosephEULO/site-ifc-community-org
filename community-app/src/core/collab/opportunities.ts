@@ -145,7 +145,7 @@ export function filterJobs(jobs: Job[], tab: JobTab, f: JobFilters, saved: Set<s
     if (tab === 'mine' && j.postedBy?.id !== myId) return false;
     if ((tab === 'gig' || tab === 'crew_call') && j.kind !== tab) return false;
     if (tab === 'remote' && !j.remote) return false;
-    if (f.department && j.department !== f.department) return false;
+    if (f.department && !inDepartment(j.department, f.department)) return false;
     if (f.experience && j.experience && j.experience !== 'any' && j.experience !== f.experience) return false;
     if (f.union && !unionMatches(j.unionStatus, f.union)) return false;
     if (f.location.trim() && !(j.remote || j.location.toLowerCase().includes(f.location.trim().toLowerCase()))) return false;
@@ -168,6 +168,11 @@ export function sortListings<T extends { createdAt: string; applyBy: string | nu
  * above-the-line ones first. Jobs saved under an older name keep it.
  */
 export const JOB_DEPARTMENTS = [
-  'Directing', 'Producing', 'Writing', 'Production', 'Camera', 'Lighting & Grip', 'Sound', 'Art Department', 'Hair, Makeup & Wardrobe',
+  'Directing', 'Producing', 'Writing', 'Production', 'Camera', 'Lighting & Grip', 'Sound', 'Art Department', 'Hair & Makeup', 'Wardrobe',
   'Post-production', 'VFX & Animation', 'Acting', 'Other',
 ] as const;
+
+/** Departments that were later split (Joey, Nov 16): a job saved under the old name shows under each new one too. */
+const SPLIT_DEPARTMENTS: Record<string, readonly string[]> = { 'Hair, Makeup & Wardrobe': ['Hair & Makeup', 'Wardrobe'] };
+export const inDepartment = (jobDepartment: string, department: string) =>
+  jobDepartment === department || Boolean(SPLIT_DEPARTMENTS[jobDepartment]?.includes(department));

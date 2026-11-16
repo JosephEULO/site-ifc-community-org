@@ -1,6 +1,6 @@
 import type { IconName } from '@/core/modules/registry';
 
-type Name = IconName | 'play' | 'chevron' | 'search' | 'plus' | 'lock' | 'globe' | 'users' | 'spark' | 'comment' | 'applause' | 'heart' | 'insight' | 'cc' | 'arrow' | 'gear' | 'sun' | 'moon' | 'monitor' | 'film' | 'mic' | 'link' | 'list' | 'listOrdered' | 'quote' | 'image' | 'bell' | 'more' | 'pin' | 'clapper' | 'calendar';
+type Name = IconName | 'play' | 'chevron' | 'search' | 'plus' | 'lock' | 'globe' | 'users' | 'spark' | 'comment' | 'applause' | 'heart' | 'insight' | 'cc' | 'arrow' | 'gear' | 'sun' | 'moon' | 'monitor' | 'film' | 'mic' | 'speaker' | 'link' | 'list' | 'listOrdered' | 'quote' | 'image' | 'bell' | 'more' | 'pin' | 'clapper' | 'calendar' | 'camera' | 'bulb' | 'scissors' | 'palette' | 'stunt' | 'dance' | 'walkie' | 'brush' | 'hanger' | 'clipboard' | 'pen' | 'creator' | 'dollar' | 'script' | 'podium' | 'cube';
 
 const paths: Record<Name, string> = {
   home: 'M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5',
@@ -41,8 +41,26 @@ const paths: Record<Name, string> = {
   monitor: 'M3 4h18v12H3zM8 20h8M12 16v4',
   film: 'M3 5h18v14H3zM7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4',
   pin: 'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11ZM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
+  camera: 'M3 7.5h11.5v9H3zM14.5 10.5 21 7v10l-6.5-3.5M6 10.5h2',
+  bulb: 'M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.7 10.7c.8.7 1.2 1.5 1.2 2.4v.9h5v-.9c0-.9.4-1.7 1.2-2.4A6 6 0 0 0 12 3Z',
+  scissors: 'M6 9.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 20.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM8.4 8 20 18M8.4 16 20 6',
+  palette: 'M12 3a9 9 0 1 0 0 18c1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.6 17 3 12 3ZM7.5 12h.01M9 7.8h.01M13.5 6.5h.01M17 9.5h.01',
+  stunt: 'M21 6.5a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM16.8 8.6 10 11M15.4 9.1l4.8 3.2M10 11 5 7.8M10 11l-4.5 2.2M3 16.5h6M6.5 19.5h7',
+  dance: 'M14.5 3.5a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM12.5 6.5l-1.5 7M12.3 8l5.7-4.5M12 8.5l-6.5 2M11 13.5l5 3-1 5M11 13.5l-3.5 5-3.5 1',
+  walkie: 'M9 8h6a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1ZM10 8V2.5M10.5 11h3M10.5 13.5h3M10.5 16h3',
+  brush: 'M14 10l6.5-6.5M12.5 8.5l3 3M12.5 8.5c-2 0-4 1-5.5 2.5C5 13 4 16.5 3.5 20.5c4-.5 7.5-1.5 9.5-3.5 1.5-1.5 2.5-3.5 2.5-5.5',
+  hanger: 'M12 7.5a2 2 0 1 1 2-2c0 1-1 1.5-2 2.2V9M12 9l-9 7.5h18L12 9Z',
+  clipboard: 'M8 4.5H6a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5.5a1 1 0 0 0-1-1h-2M9 3h6v3H9zM8.5 11h7M8.5 14.5h7M8.5 18h4',
+  pen: 'M4 20l3.5-1L18 8.5 15.5 6 5 16.5zM13.5 8l2.5 2.5M15.5 6l1.8-1.8a1.4 1.4 0 0 1 2 0l.5.5a1.4 1.4 0 0 1 0 2L18 8.5',
+  creator: 'M8 2.5h8a1 1 0 0 1 1 1v17a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1ZM11 9.5v5l4-2.5zM11 18.5h2',
+  dollar: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM14.8 8.8c-.5-.9-1.6-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2.1 0 3 5.8 1.6 5.8 4.6 0 1.3-1.3 2.2-3 2.2-1.3 0-2.5-.6-3-1.6M12 5.8v1.6M12 16.4V18',
+  script: 'M7 3h7l4 4v14H7zM14 3v4h4M9.5 11h6M9.5 14h6M9.5 17h4',
+  podium: 'M5.5 10.5h13l-1.2 3H6.7zM9.5 13.5l1 7.5h3l1-7.5M8 21h8M13.5 10.5V7.8l2.2-2.2M15 4.2l1.8 1.8',
+  cube: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12 4 7.5',
   clapper: 'M4 10h16v10H4zM4 10l1.4-4.6 14.3-2.2.9 3.8L4 10ZM8.6 4.9 10.4 9M13.6 4.1l1.8 4.3M4 14h16',
   calendar: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17h.01M12 17h.01',
+  /** A host's loudspeaker, so Hosts no longer shares Voice's mic (Joey, Nov 16). */
+  speaker: 'M4 9.5v5h3.5l5 4v-13l-5 4H4ZM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11',
   mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6',
   link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',

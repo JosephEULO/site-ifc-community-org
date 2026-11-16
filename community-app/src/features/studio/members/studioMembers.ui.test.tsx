@@ -115,3 +115,24 @@ describe('Studio Members (Joey’s mockup, 2026-11-16)', () => {
     expect(screen.queryByRole('region', { name: 'All members' })).not.toBeInTheDocument();
   });
 });
+
+describe('live members on the Members cards (Joey, Nov 16)', () => {
+  it('outlines a live member’s card in red, with a bigger LIVE badge that opens their stream', async () => {
+    useLayoutStore.setState({ choice: 'studio', openGroups: {} });
+    useSession.setState({ accountId: 'member' });
+    const router = renderAt('/members');
+    const watch = await screen.findByRole('link', { name: /^Watch Maya Okafor live: / }, { timeout: 5000 });
+    const card = watch.closest('li')!;
+    expect(card).toHaveAttribute('data-live');
+    expect(card.className).toContain('border-[var(--live-red)]');
+    // One badge per live card: the photo leaves it to the link, which is 44px high.
+    expect(card.querySelectorAll('.live-badge')).toHaveLength(1);
+    expect(watch).toHaveClass('h-11');
+    // A member who isn't live keeps the usual border and has no LIVE link.
+    const luis = screen.getAllByRole('heading', { level: 3, name: 'Luis Ferreira' })[0]!.closest('li')!;
+    expect(luis).not.toHaveAttribute('data-live');
+    expect(within(luis).queryByRole('link', { name: /^Watch / })).toBeNull();
+    await userEvent.click(watch);
+    expect(router.state.location.pathname).toMatch(/^\/live\//);
+  });
+});

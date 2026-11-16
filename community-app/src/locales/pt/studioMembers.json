@@ -26,7 +26,8 @@
       "lighting-grip": "Iluminação e maquinária",
       "sound": "Som",
       "art": "Direção de arte",
-      "hmw": "Cabelo, maquiagem e figurino",
+      "hair-makeup": "Cabelo e maquiagem",
+      "wardrobe": "Figurino",
       "post": "Pós-produção",
       "production": "Produção"
     }
@@ -119,5 +120,8 @@
     "find": "Encontrar membros",
     "saved": "Membros salvos",
     "seeAllSaved": "Ver todos os {{count}} em Itens salvos"
+  },
+  "WatchLiveBadge": {
+    "watch": "Assistir {{name}} ao vivo: {{title}}"
   }
 }

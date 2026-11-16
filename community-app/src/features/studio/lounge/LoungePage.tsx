@@ -136,7 +136,7 @@ export function LoungePage({ slug }: { slug: string }) {
   );
 
   return (
-    <div className="studio-lounge grid gap-6 xl:grid-cols-[minmax(0,1fr)_23rem]">
+    <div className="studio-lounge grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_23rem]">
       <div className="flex min-w-0 flex-col gap-5">
         <LoungeHeader space={space} />
 

@@ -63,12 +63,51 @@ describe('Studio Discover v2 (Joey’s mockup, 2026-11-16)', () => {
     expect(screen.queryByRole('region', { name: 'Above-the-Line' })).not.toBeInTheDocument();
     expect(tile).toHaveFocus();
 
-    // Below-the-Line lists Joey's departments.
+    // Below-the-Line lists Joey's departments: five tiles and "+3 more", under a "Departments" heading with the count;
+    // Hair & Makeup and Wardrobe are two departments (Joey, Nov 16).
     await userEvent.click(screen.getByRole('button', { name: /Below-the-Line/ }));
     const btl = section('Below-the-Line');
-    for (const part of ['Camera', 'Lighting & Grip', 'Sound', 'Art Department', 'Hair, Makeup & Wardrobe', 'Post-production']) {
-      expect(within(btl).getByRole('link', { name: part })).toBeInTheDocument();
+    expect(within(btl).getByText('Departments')).toBeInTheDocument();
+    expect(within(btl).getByText('8 departments')).toBeInTheDocument();
+    for (const part of ['Camera', 'Lighting & Grip', 'Sound', 'Art Department', 'Hair & Makeup']) {
+      expect(within(btl).getByRole('link', { name: new RegExp(`^${part.replace(/[&,]/g, '.')}`) })).toBeInTheDocument();
     }
+    expect(within(btl).getByRole('link', { name: '+3 more in Below-the-Line' })).toHaveAttribute('href', '/members?group=below-the-line');
+    expect(within(btl).queryByText('Includes:')).toBeNull();
+  });
+
+  it('shows each panel’s real content: date tiles, people counts, pay badges and a Hosts icon of its own (Joey, Nov 16)', { timeout: 15000 }, async () => {
+    renderAt('/discover');
+    await featuredNow();
+    const category = (name: RegExp) => screen.getAllByRole('button', { name }).find((b) => b.hasAttribute('aria-expanded'))!;
+    // Actors: "Performers" with how many members, each part with its own count; Hosts no longer uses Voice's mic.
+    await userEvent.click(category(/^Actors/));
+    const actors = section('Actors');
+    expect(within(actors).getByText('Performers')).toBeInTheDocument();
+    expect((await within(actors).findAllByText(/^\d+ members?$/, {}, { timeout: 3000 })).length).toBeGreaterThan(0);
+    const hosts = within(actors).getByRole('link', { name: /^Hosts/ });
+    expect(hosts).toHaveTextContent(/\d+ members?/);
+    const iconOf = (a: HTMLElement) => a.querySelector('svg path')?.getAttribute('d');
+    expect(iconOf(hosts)).not.toBe(iconOf(within(actors).getByRole('link', { name: /^Voice/ })));
+    // Events: the red date tile on each, "Coming up" and the count.
+    await userEvent.click(category(/^Events/));
+    const events = section('Events');
+    expect(within(events).getByText('Coming up')).toBeInTheDocument();
+    expect(within(events).getByText(/^\d+ events?$/)).toBeInTheDocument();
+    const eventLinks = within(events).getAllByRole('link').filter((a) => a.getAttribute('href')?.startsWith('/events/'));
+    expect(eventLinks.length).toBeGreaterThan(0);
+    for (const a of eventLinks) expect(a.querySelector('.event-date-tile')).not.toBeNull();
+    // Job Board: "Open gigs", each with its pay and dates.
+    await userEvent.click(category(/^Job Board/));
+    const jobs = section('Job Board');
+    expect(within(jobs).getByText('Open gigs')).toBeInTheDocument();
+    expect(within(jobs).getByText(/^\d+ open$/)).toBeInTheDocument();
+    expect(within(jobs).getByRole('link', { name: /Gaffer for a 3-day short.*Dec 5 to 7.*\$400\/day/ })).toBeInTheDocument();
+    // Spaces: covers and member counts.
+    await userEvent.click(category(/^Spaces/));
+    const spaces = section('Spaces');
+    expect(within(spaces).getByText('Popular Spaces')).toBeInTheDocument();
+    expect(within(spaces).getAllByRole('link', { name: /\d+ members?$/ }).length).toBeGreaterThan(0);
   });
 
   it('shows real people with Connect, and projects and events, in the bottom row', async () => {
