@@ -117,6 +117,8 @@ export async function getSpace(claimed: Viewer, slug: string): Promise<SpaceDeta
   return { space, canParticipate, posts };
 }
 
+import { directoryStatsMin, locationPlace, withDirectory } from '../directory/mockDirectoryStore';
+
 export interface MemberFilters {
   query?: string;
   categoryId?: string | null;
@@ -171,7 +173,12 @@ export function getMembers(filters: MemberFilters = {}, claimed?: Viewer): Promi
     .filter((x): x is { m: Member; score: number } => x !== null)
     // A to Z by first name (Joey, 2026-11-12).
     .sort((a, b) => a.m.displayName.localeCompare(b.m.displayName));
-  return delay(scored.map((x) => x.m));
+  // "Most active" on the Members page (Joey, 2026-11-16): posts and comments in the last 30 days.
+  const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
+  const active = new Map<string, number>();
+  const bump = (id: string, at: string) => { if (at >= since) active.set(id, (active.get(id) ?? 0) + 1); };
+  for (const p of postStore.all()) { bump(p.authorId, p.createdAt); for (const c of p.comments) bump(c.authorId, c.createdAt); }
+  return delay(scored.map((x) => withDirectory(x.m.cardOnly ? x.m : { ...x.m, activeScore: active.get(x.m.id) ?? 0 })));
 }
 
 export function getMember(handle: string): Promise<Member | null> {
@@ -459,13 +466,25 @@ export function getEvents(): Promise<CommunityEvent[]> {
 }
 
 /** Community at a Glance (Joey, 2026-11-15): members, projects and upcoming events, counted from the data itself. */
-export interface CommunityStats { members: number; projects: number; upcomingEvents: number }
+export interface CommunityStats {
+  members: number; projects: number; upcomingEvents: number;
+  /** The Members page's stats row (Joey, 2026-11-16): all events, and the states and countries members live in. */
+  events?: number; states?: number; countries?: number;
+  /** Counts below this stay hidden, so a small launch doesn't look empty. Set by the Super Admin; 50 to start. */
+  statsMin?: number;
+}
 export function getCommunityStats(): Promise<CommunityStats | null> {
   const now = new Date().toISOString();
+  const people = store.all().filter((m) => !m.deletedAt && !m.isAi);
+  const places = people.map((m) => locationPlace(m.location));
   return delay({
-    members: store.all().filter((m) => !m.deletedAt && !m.isAi).length,
+    members: people.length,
     projects: projectStore.all().length,
     upcomingEvents: eventStore.all().filter((e) => (e.status ?? 'scheduled') === 'scheduled' && e.startsAt >= now).length,
+    events: eventStore.all().filter((e) => e.status !== 'cancelled').length,
+    states: new Set(places.map((p) => p.state).filter(Boolean)).size,
+    countries: new Set(places.map((p) => p.country).filter(Boolean)).size,
+    statsMin: directoryStatsMin(),
   });
 }
 

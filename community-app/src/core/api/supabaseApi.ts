@@ -19,6 +19,7 @@ import { DEFAULT_SETTINGS, settingsProblems, type MemberSettings } from '../sett
 import { normalizeRichText, richTextLength } from '../richtext';
 import { validatePostContent, MAX_COMMENT_CHARS } from '../profile/postSchema';
 import type { WriteResult } from '../profile/schema';
+import type { MemberAvailability } from '../types';
 import type { AppNotification, ApplicationAction, Comment, InvitePreview, LabAnswers, LabEmail, LabApplication, Member, MockStill, ModerationItem, NotificationKind, PlatformRole, Post, PostTag, PostVisibility, ReactionKey, RoleSelection, Space, SpaceInvite, Viewer } from '../types';
 import { canParticipateInSpace } from '../permissions';
 import { inviteProblems, reportProblems } from '../moderation/reports';
@@ -45,6 +46,7 @@ export interface ProfileRow {
   links?: ProfileLink[];
   layout?: unknown;
   skills?: unknown;
+  verified?: boolean; availability?: MemberAvailability | null; active_score?: number;
   portfolio?: Record<string, { id: string; values: Record<string, string> }[]>;
   profile_roles?: { role_id: string; rank: 1 | 2 | 3; display_label: string | null }[];
 }
@@ -113,6 +115,9 @@ export function toMember(r: ProfileRow | ProfileCardRow): Member {
     ...(r.layout && typeof r.layout === 'object' && Object.keys(r.layout).length ? { layout: normalizeLayout(r.layout) } : {}),
     ...(Array.isArray(r.skills) && r.skills.length ? { skills: normalizeSkills(r.skills) } : {}),
     ...(r.is_ai ? { isAi: true, ...(r.ai_tag === false ? { aiTagOff: true } : {}) } : {}),
+    ...(r.verified ? { verified: true } : {}),
+    ...(r.availability ? { availability: r.availability } : {}),
+    ...(typeof r.active_score === 'number' ? { activeScore: r.active_score } : {}),
   };
 }
 
@@ -990,5 +995,9 @@ export const getCommunityStats = async (): Promise<Mock.CommunityStats | null> =
   const { data, error } = await supabase().rpc('community_stats');
   if (error || !data) return null;
   const d = data as Partial<Mock.CommunityStats>;
-  return { members: Number(d.members ?? 0), projects: Number(d.projects ?? 0), upcomingEvents: Number(d.upcomingEvents ?? 0) };
+  return {
+    members: Number(d.members ?? 0), projects: Number(d.projects ?? 0), upcomingEvents: Number(d.upcomingEvents ?? 0),
+    // From the Members page file (20261116140000); unset until that file has been run.
+    ...(d.events != null ? { events: Number(d.events), states: Number(d.states ?? 0), countries: Number(d.countries ?? 0), statsMin: Number(d.statsMin ?? 50) } : {}),
+  };
 };

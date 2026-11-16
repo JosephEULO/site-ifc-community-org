@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom/vitest';
+import { resetDemoDirectory } from '@/core/directory/mockDirectoryStore';
 import { beforeEach } from 'vitest';
 import { store } from '@/core/api/store';
 import { postStore } from '@/core/api/postStore';
@@ -47,6 +48,7 @@ beforeEach(() => {
   // Most tests were written against the classic layout; calm-layout tests switch it on themselves.
   useLayoutStore.setState({ choice: 'classic', openGroups: {} });
   resetDemoOnboarding();
+  resetDemoDirectory();
   delete document.documentElement.dataset.theme;
   postStore.reset();
   eventStore.reset();

@@ -1,0 +1,298 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import clsx from 'clsx';
+import { useDeferredValue, useId, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
+import { getCommunityStats, getMembers } from '@/core/api';
+import { useSession } from '@/core/auth/session';
+import { useViewer } from '@/core/auth/useViewer';
+import { membersNear } from '@/core/community';
+import { getMyAvailability, getSavedMembers, getSpotlight, saveMyAvailability } from '@/core/directory';
+import { SKILL_GROUPS } from '@/core/profile/skills';
+import { categories, departments, roles } from '@/core/taxonomy';
+import { groupRoleIds, MEMBER_GROUPS, memberGroup } from '@/core/taxonomy/groups';
+import { AVAILABILITY_LABELS, type Member, type MemberAvailability } from '@/core/types';
+import { EmptyState, Icon, inputClass, Skeleton } from '@/design-system';
+import { goldButton, outlineButton, PhotoHeader, SectionTitle, StudioCard } from '../kit';
+import { MemberCard, MemberSpotlight, PeopleNearYou, StatsRow } from '../members/MembersParts';
+
+const PAGE = 12;
+type Sort = 'active' | 'newest' | 'name';
+type IconName = Parameters<typeof Icon>[0]['name'];
+const TAB_ICONS: Record<string, IconName> = { all: 'members', actors: 'masks', 'above-the-line': 'chair', 'below-the-line': 'gear', location: 'globe' };
+const cityOf = (location: string) => location.split(',')[0]?.trim() ?? '';
+
+interface Filters { scope: string; location: string; skill: string; availability: '' | MemberAvailability }
+const EMPTY: Filters = { scope: '', location: '', skill: '', availability: '' };
+
+/** Members can say whether they're looking for work (Joey, 2026-11-16); it shows on their card. */
+function MyAvailability() {
+  const { viewer, account } = useViewer();
+  const qc = useQueryClient();
+  const id = useId();
+  const { data: mine } = useQuery({ queryKey: ['my-availability', account.id], queryFn: () => getMyAvailability(viewer), enabled: Boolean(viewer.member) });
+  const [error, setError] = useState<string | null>(null);
+  const save = useMutation({
+    mutationFn: (v: MemberAvailability | null) => saveMyAvailability(viewer, v),
+    onSuccess: async (r) => {
+      if (!r.ok) return setError(r.errors[0] ?? 'That didn’t work.');
+      setError(null);
+      await qc.invalidateQueries();
+    },
+  });
+  if (!viewer.member || viewer.member.isAi) return null;
+  return (
+    <StudioCard as="div" className="flex flex-col gap-2 p-4">
+      <label htmlFor={id} className="text-sm font-medium">Your availability</label>
+      <select id={id} value={mine ?? ''} disabled={save.isPending} onChange={(e) => save.mutate((e.target.value || null) as MemberAvailability | null)} className={inputClass}>
+        <option value="">Not shown</option>
+        {Object.entries(AVAILABILITY_LABELS).map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+      </select>
+      {error && <p role="alert" className="text-xs text-danger">{error}</p>}
+    </StudioCard>
+  );
+}
+
+function FilterPanel({ value, onApply, onReset, cities }: { value: Filters; onApply: (f: Filters) => void; onReset: () => void; cities: string[] }) {
+  const [draft, setDraft] = useState<Filters>(value);
+  const ids = { scope: useId(), location: useId(), skill: useId(), availability: useId() };
+  const set = <K extends keyof Filters>(k: K, v: Filters[K]) => setDraft((d) => ({ ...d, [k]: v }));
+  const row = 'flex flex-col gap-1.5 border-b border-line pb-3';
+  const label = 'flex items-center gap-2 text-sm font-medium';
+  return (
+    <form
+      aria-labelledby="members-filter-title"
+      className="studio-card flex flex-col gap-3 rounded-xl border border-line bg-surface p-5"
+      onSubmit={(e) => { e.preventDefault(); onApply(draft); }}
+    >
+      <div className="flex items-baseline justify-between">
+        <h2 id="members-filter-title" className="font-display text-[1.6rem] leading-tight">Filter Members</h2>
+        <button type="button" className="text-sm font-medium text-tungsten hover:underline" onClick={() => { setDraft(EMPTY); onReset(); }}>Reset</button>
+      </div>
+      <div className={row}>
+        <label htmlFor={ids.scope} className={label}><Icon name="members" className="size-5 text-tungsten" />Role / Department</label>
+        <select id={ids.scope} value={draft.scope} onChange={(e) => set('scope', e.target.value)} className={inputClass}>
+          <option value="">Any role or department</option>
+          <optgroup label="Departments">{departments.map((d) => <option key={d.id} value={`dept:${d.id}`}>{d.label}</option>)}</optgroup>
+          {categories.map((c) => (
+            <optgroup key={c.id} label={`${c.label} roles`}>
+              {roles.filter((r) => r.active && r.categoryId === c.id).map((r) => <option key={r.id} value={`role:${r.id}`}>{r.label}</option>)}
+            </optgroup>
+          ))}
+        </select>
+      </div>
+      <div className={row}>
+        <label htmlFor={ids.location} className={label}><Icon name="globe" className="size-5 text-tungsten" />Location (City, State, Country)</label>
+        <input id={ids.location} list={`${ids.location}-list`} value={draft.location} onChange={(e) => set('location', e.target.value)} placeholder="Any location" className={inputClass} />
+        <datalist id={`${ids.location}-list`}>{cities.map((c) => <option key={c} value={c} />)}</datalist>
+      </div>
+      <div className={row}>
+        <label htmlFor={ids.skill} className={label}><Icon name="spaces" className="size-5 text-tungsten" />Skills &amp; Expertise</label>
+        <input id={ids.skill} list={`${ids.skill}-list`} value={draft.skill} onChange={(e) => set('skill', e.target.value)} placeholder="Any skill" className={inputClass} />
+        <datalist id={`${ids.skill}-list`}>{SKILL_GROUPS.flatMap((g) => g.skills).map((s) => <option key={s} value={s} />)}</datalist>
+      </div>
+      <div className={row}>
+        <label htmlFor={ids.availability} className={label}><Icon name="saved" className="size-5 text-tungsten" />Availability</label>
+        <select id={ids.availability} value={draft.availability} onChange={(e) => set('availability', e.target.value as Filters['availability'])} className={inputClass}>
+          <option value="">Anyone</option>
+          {Object.entries(AVAILABILITY_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        </select>
+      </div>
+      <button type="submit" className={clsx(outlineButton, 'w-full')}>Apply Filters</button>
+    </form>
+  );
+}
+
+/**
+ * Members in the Studio layout (Joey's mockup, 2026-11-16, with his yes to every default): a photo header, people
+ * group tabs, live stats (small counts hidden), search, sort, grid or list, Load more, and a right column with
+ * filters, People Near You and the staff-picked Member Spotlight. Connect arrives with Connections; until then each
+ * card offers View profile. The directory is for members.
+ */
+export function StudioMembers() {
+  const { viewer, account } = useViewer();
+  const version = useSession((s) => s.storeVersion);
+  const [params, setParams] = useSearchParams();
+  const group = memberGroup(params.get('group'));
+  const partId = group?.parts.find((p) => p.id === params.get('part'))?.id ?? null;
+  const byLocation = params.get('tab') === 'location';
+  const [query, setQuery] = useState(params.get('q') ?? '');
+  const [sort, setSort] = useState<Sort>('active');
+  const [layout, setLayout] = useState<'grid' | 'list'>('grid');
+  const [filters, setFilters] = useState<Filters>({ ...EMPTY, skill: params.get('skill') ?? '' });
+  const [shown, setShown] = useState(PAGE);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const sortId = useId();
+  const deferred = useDeferredValue(query);
+  const signedIn = Boolean(viewer.member);
+
+  const roleParam = roles.find((r) => r.id === params.get('role'))?.id;
+  const scopeRole = filters.scope.startsWith('role:') ? filters.scope.slice(5) : roleParam ?? null;
+  const scopeDept = filters.scope.startsWith('dept:') ? filters.scope.slice(5) : null;
+  const apiFilters = {
+    query: deferred, roleId: scopeRole, departmentId: scopeDept, skill: filters.skill.trim() || null,
+    roleIds: group ? groupRoleIds(group.id, partId) : null,
+  };
+  const { data, isLoading } = useQuery({ queryKey: ['studio-members', apiFilters, version, account.id], queryFn: () => getMembers(apiFilters, viewer), enabled: signedIn });
+  const { data: stats } = useQuery({ queryKey: ['community-stats', version], queryFn: () => getCommunityStats() });
+  const { data: saved = [] } = useQuery({ queryKey: ['saved-members', account.id, version], queryFn: () => getSavedMembers(viewer), enabled: signedIn });
+  const { data: spotlight = [] } = useQuery({ queryKey: ['member-spotlight', account.id, version], queryFn: () => getSpotlight(viewer), enabled: signedIn });
+  const { data: near = [] } = useQuery({ queryKey: ['near', account.id], queryFn: () => membersNear(viewer), enabled: signedIn });
+  const { data: everyone = [] } = useQuery({ queryKey: ['studio-members', 'all', version, account.id], queryFn: () => getMembers({}, viewer), enabled: signedIn });
+
+  const all = data ?? [];
+  const loc = filters.location.trim().toLowerCase();
+  const results = useMemo(() => {
+    const list = all.filter((m) => !m.isAi
+      && (!loc || m.location.toLowerCase().includes(loc))
+      && (!filters.availability || m.availability === filters.availability));
+    const by: Record<Sort, (a: Member, b: Member) => number> = {
+      active: (a, b) => (b.activeScore ?? 0) - (a.activeScore ?? 0) || a.displayName.localeCompare(b.displayName),
+      newest: (a, b) => b.joinedYear - a.joinedYear || a.displayName.localeCompare(b.displayName),
+      name: (a, b) => a.displayName.localeCompare(b.displayName),
+    };
+    return [...list].sort(by[sort]);
+  }, [all, loc, filters.availability, sort]);
+  const cities = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const m of everyone) { const c = cityOf(m.location); if (c) counts.set(c, (counts.get(c) ?? 0) + 1); }
+    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }, [everyone]);
+  const savedSet = new Set(saved);
+  const spotSet = new Set(spotlight.map((p) => p.memberId));
+
+  const chooseTab = (id: string) => {
+    const next = new URLSearchParams();
+    if (id === 'location') next.set('tab', 'location');
+    else if (id !== 'all') next.set('group', id);
+    setParams(next, { replace: true });
+    setShown(PAGE);
+  };
+  const choosePart = (id: string | null) => {
+    const next = new URLSearchParams(params);
+    if (id) next.set('part', id); else next.delete('part');
+    setParams(next, { replace: true });
+    setShown(PAGE);
+  };
+  const currentTab = byLocation ? 'location' : group?.id ?? 'all';
+  const tabs = [{ id: 'all', label: 'All Members' }, ...MEMBER_GROUPS.map((g) => ({ id: g.id, label: g.label })), { id: 'location', label: 'By Location' }];
+
+  return (
+    <div className="flex flex-col gap-5">
+      <PhotoHeader photoId="members-header" photoLabel="Members header" eyebrow="Members" title="Members"
+        actions={!signedIn ? <Link to="/join" className={goldButton}>Join free</Link> : undefined}>
+        Meet the filmmakers, actors, and creative professionals in the Indie Film Collective.
+      </PhotoHeader>
+
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="flex min-w-0 flex-col gap-5">
+          <div role="group" aria-label="Member groups" className="no-scrollbar flex gap-1 overflow-x-auto rounded-xl border border-line bg-surface p-1.5">
+            {tabs.map((t) => {
+              const on = t.id === currentTab;
+              return (
+                <button key={t.id} type="button" aria-pressed={on} onClick={() => chooseTab(t.id)}
+                  className={clsx('inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2.5 text-[15px] transition',
+                    on ? 'bg-gradient-to-b from-[#e8b94f] to-[#c9952f] font-semibold text-ink' : 'text-text hover:bg-surface-2')}>
+                  <Icon name={TAB_ICONS[t.id] ?? 'members'} className="size-5 [stroke-width:1.45]" />{t.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {stats && <StatsRow stats={stats} />}
+
+          {!signedIn ? (
+            <EmptyState title="The member directory is for members">Join free to find actors, crew and collaborators across the Collective.</EmptyState>
+          ) : (
+            <section aria-labelledby="members-list-title" className="flex flex-col gap-4">
+              <h2 id="members-list-title" className="sr-only">{group ? group.label : byLocation ? 'Members by location' : 'All members'}</h2>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <label className="relative flex-1">
+                  <span className="sr-only">Search members</span>
+                  <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-text/85" />
+                  <input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setShown(PAGE); }}
+                    placeholder="Search members by name, role, skills, or location…"
+                    className="w-full rounded-full border border-line bg-surface py-2.5 pl-11 pr-4 text-sm placeholder:text-text/85 focus:border-tungsten focus:outline-none" />
+                </label>
+                <div className="flex items-center gap-2">
+                  <label htmlFor={sortId} className="text-sm text-text/85">Sort by</label>
+                  <select id={sortId} value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="rounded-lg border border-line bg-surface px-3 py-2 text-sm focus:border-tungsten focus:outline-none">
+                    <option value="active">Most active</option>
+                    <option value="newest">Newest</option>
+                    <option value="name">Name A to Z</option>
+                  </select>
+                  <div role="group" aria-label="Layout" className="flex rounded-lg border border-line bg-surface p-0.5">
+                    {(['grid', 'list'] as const).map((l) => (
+                      <button key={l} type="button" aria-pressed={layout === l} aria-label={l === 'grid' ? 'Grid' : 'List'} onClick={() => setLayout(l)}
+                        className={clsx('grid size-8 place-items-center rounded-md', layout === l ? 'bg-tungsten text-ink' : 'text-text hover:bg-surface-2')}>
+                        <Icon name={l === 'grid' ? 'spaces' : 'list'} className="size-4" />
+                      </button>
+                    ))}
+                  </div>
+                  <button type="button" className="rounded-lg border border-line bg-surface px-3 py-2 text-sm xl:hidden" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((o) => !o)}>Filters</button>
+                </div>
+              </div>
+
+              {group && (
+                <div role="group" aria-label={`Parts of ${group.label}`} className="flex flex-wrap gap-2">
+                  {[{ id: null as string | null, label: `All ${group.label}` }, ...group.parts.map((p) => ({ id: p.id as string | null, label: p.label }))].map((p) => (
+                    <button key={p.label} type="button" aria-pressed={partId === p.id} onClick={() => choosePart(p.id)}
+                      className={clsx('rounded-full border px-3 py-1.5 text-sm transition', partId === p.id ? 'border-tungsten bg-tungsten/15 text-tungsten' : 'border-line text-text hover:border-tungsten/60')}>
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {byLocation && cities.length > 0 && (
+                <div role="group" aria-label="Cities" className="flex flex-wrap gap-2">
+                  {cities.slice(0, 24).map(([c, n]) => {
+                    const on = loc === c.toLowerCase();
+                    return (
+                      <button key={c} type="button" aria-pressed={on} onClick={() => { setFilters((f) => ({ ...f, location: on ? '' : c })); setShown(PAGE); }}
+                        className={clsx('rounded-full border px-3 py-1.5 text-sm transition', on ? 'border-tungsten bg-tungsten/15 text-tungsten' : 'border-line text-text hover:border-tungsten/60')}>
+                        {c} <span className="text-text/85">({n})</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {isLoading ? <Skeleton className="h-96" /> : results.length === 0 ? (
+                <EmptyState level="h3" title="No members match yet">Try another role, place or skill, or reset the filters.</EmptyState>
+              ) : (
+                <>
+                  <ul className={layout === 'grid' ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4' : 'flex flex-col gap-3'}>
+                    {results.slice(0, shown).map((m) => <MemberCard key={m.id} member={m} saved={savedSet.has(m.id)} inSpotlight={spotSet.has(m.id)} layout={layout} />)}
+                  </ul>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <p role="status" className="text-sm text-text/85">Showing {Math.min(shown, results.length)} of {results.length} {results.length === 1 ? 'member' : 'members'}</p>
+                    {shown < results.length && <button type="button" className={outlineButton} onClick={() => setShown((n) => n + PAGE)}>Load more</button>}
+                  </div>
+                </>
+              )}
+            </section>
+          )}
+        </div>
+
+        {signedIn && (
+          <aside aria-label="Find members" className={clsx('flex-col gap-5', filtersOpen ? 'flex' : 'hidden xl:flex')}>
+            <FilterPanel value={filters} cities={cities.map(([c]) => c)} onApply={(f) => { setFilters(f); setShown(PAGE); }} onReset={() => { setFilters(EMPTY); setShown(PAGE); }} />
+            <MyAvailability />
+            {near.length > 0 && <PeopleNearYou people={near} myCity={viewer.member?.location ?? ''} />}
+            <MemberSpotlight picks={spotlight} members={everyone} />
+            {saved.length > 0 && (
+              <StudioCard aria-labelledby="members-saved" className="flex flex-col gap-3 p-5">
+                <SectionTitle id="members-saved">Saved members</SectionTitle>
+                <ul className="flex flex-col gap-1 text-sm">
+                  {saved.map((id) => everyone.find((m) => m.id === id)).filter((m): m is Member => Boolean(m)).slice(0, 8).map((m) => (
+                    <li key={m.id}><Link to={`/members/${m.handle}`} className="hover:text-tungsten">{m.displayName}</Link></li>
+                  ))}
+                </ul>
+              </StudioCard>
+            )}
+          </aside>
+        )}
+      </div>
+    </div>
+  );
+}

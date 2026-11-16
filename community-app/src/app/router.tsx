@@ -13,6 +13,7 @@ import { ModuleGate } from '@/features/misc/ModuleGate';
 import { ByLayout } from './studio/ByLayout';
 const StudioHome = lazy(() => import('@/features/studio/pages/StudioHome').then((m) => ({ default: m.StudioHome })));
 const StudioLounge = lazy(() => import('@/features/studio/pages/StudioLounge').then((m) => ({ default: m.StudioLounge })));
+const StudioMembers = lazy(() => import('@/features/studio/pages/StudioMembers').then((m) => ({ default: m.StudioMembers })));
 const StudioDiscover = lazy(() => import('@/features/studio/pages/StudioDiscover').then((m) => ({ default: m.StudioDiscover })));
 const StudioProfile = lazy(() => import('@/features/studio/pages/StudioProfile').then((m) => ({ default: m.StudioProfile })));
 const StudioEvents = lazy(() => import('@/features/studio/pages/StudioEvents').then((m) => ({ default: m.StudioEvents })));
@@ -74,7 +75,7 @@ export const routes: RouteObject[] = [
       { path: 'spaces/:slug', element: <ByLayout studio={<StudioLounge />}><SpacePage /></ByLayout> },
       { path: 'lab', element: <LabPage /> },
       { path: 'lab/apply', element: <ApplyPage /> },
-      { path: 'members', element: <ModuleGate id="members" label="The member directory"><MembersPage /></ModuleGate> },
+      { path: 'members', element: <ModuleGate id="members" label="The member directory"><ByLayout studio={<StudioMembers />}><MembersPage /></ByLayout></ModuleGate> },
       { path: 'members/:handle', element: <ByLayout studio={<StudioProfile />}><ProfilePage /></ByLayout> },
       { path: 'guides/:handle', element: <GuideProfilePage /> },
       { path: 'me/edit', element: <ProfileEditorPage /> },

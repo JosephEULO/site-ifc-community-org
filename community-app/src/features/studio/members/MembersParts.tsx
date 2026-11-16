@@ -1,0 +1,280 @@
+/**
+ * Pieces of the Studio Members page (Joey's mockup, 2026-11-16): the stats row, member cards (grid and list),
+ * People Near You and the Member Spotlight. Real members only: a picture is always the member's own.
+ */
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import clsx from 'clsx';
+import { useState } from 'react';
+import { Link } from 'react-router';
+import type { CommunityStats } from '@/core/api/mockApi';
+import { useViewer } from '@/core/auth/useViewer';
+import type { NearbyMember } from '@/core/community';
+import { removeSpotlight, saveSpotlight, saveStatsMin, setVerified, toggleSavedMember, type SpotlightPick } from '@/core/directory';
+import { canModerate, isSuperAdmin } from '@/core/permissions';
+import { rankedRoleLabels } from '@/core/taxonomy';
+import { AVAILABILITY_LABELS, type Member } from '@/core/types';
+import { Icon, inputClass } from '@/design-system';
+import { useOnline } from '@/features/community/OnlinePresence';
+import { compactCount, MemberPhoto, MiniIcon, plainText } from '../discover/bits';
+import { outlineButton, SectionTitle, smallOutline, StudioCard } from '../kit';
+
+type IconName = Parameters<typeof Icon>[0]['name'];
+const primaryRole = (m: Pick<Member, 'roles'>) => rankedRoleLabels(m.roles)[0]?.label;
+const city = (location: string | undefined) => (location ?? '').trim();
+
+/** The gold check beside a verified member's name. */
+export function VerifiedCheck({ className = 'size-4' }: { className?: string }) {
+  return (
+    <span className="inline-flex shrink-0 text-tungsten" title="Verified">
+      <svg viewBox="0 0 24 24" aria-hidden="true" className={className}><path fill="currentColor" d="M12 2l2.4 1.8 3-.2 1 2.8 2.5 1.7-.8 2.9.8 2.9-2.5 1.7-1 2.8-3-.2L12 22l-2.4-1.8-3 .2-1-2.8L3.1 15.9l.8-2.9-.8-2.9 2.5-1.7 1-2.8 3 .2z" /><path d="M8 12.2l2.6 2.6L16 9.4" fill="none" stroke="#0b0b0d" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <span className="sr-only">Verified</span>
+    </span>
+  );
+}
+
+// Stats row ----------------------------------------------------------------------------------------------------
+
+const STATS: { key: keyof CommunityStats; label: string; icon: IconName }[] = [
+  { key: 'members', label: 'Members', icon: 'members' },
+  { key: 'states', label: 'States', icon: 'events' },
+  { key: 'countries', label: 'Countries', icon: 'globe' },
+  { key: 'projects', label: 'Projects', icon: 'projects' },
+  { key: 'events', label: 'Events', icon: 'events' },
+];
+
+/**
+ * Live counts. A count below the Super Admin's number stays hidden (Joey, 2026-11-16: so a small launch doesn't look
+ * empty); the Super Admin sees every count, the hidden ones marked, and can change the number here.
+ */
+export function StatsRow({ stats }: { stats: CommunityStats }) {
+  const { viewer } = useViewer();
+  const admin = isSuperAdmin(viewer);
+  const min = stats.statsMin ?? 50;
+  const shown = STATS.filter((s) => typeof stats[s.key] === 'number' && (admin || (stats[s.key] as number) >= min));
+  const [editing, setEditing] = useState(false);
+  if (!shown.length) return null;
+  return (
+    <StudioCard as="div" className="flex flex-col gap-3 px-4 py-4 sm:px-6">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
+        {shown.map((s) => {
+          const n = stats[s.key] as number;
+          const hidden = n < min;
+          return (
+            <div key={s.key} className="flex items-center gap-3">
+              <Icon name={s.icon} className="size-8 shrink-0 text-tungsten [stroke-width:1.4]" />
+              <div className="min-w-0">
+                <dd className="font-display text-2xl leading-none">{compactCount(n)}</dd>
+                <dt className="text-sm text-text/85">{s.label}{admin && hidden && <span className="block text-xs text-text/85">Hidden from members</span>}</dt>
+              </div>
+            </div>
+          );
+        })}
+      </dl>
+      {admin && (editing ? <StatsMinForm current={min} onDone={() => setEditing(false)} /> : (
+        <button type="button" onClick={() => setEditing(true)} className="self-start text-xs font-medium text-tungsten hover:underline">
+          Counts under {min} are hidden from members · Change
+        </button>
+      ))}
+    </StudioCard>
+  );
+}
+
+function StatsMinForm({ current, onDone }: { current: number; onDone: () => void }) {
+  const { viewer } = useViewer();
+  const qc = useQueryClient();
+  const [value, setValue] = useState(String(current));
+  const [error, setError] = useState<string | null>(null);
+  const save = useMutation({
+    mutationFn: () => saveStatsMin(viewer, Number(value)),
+    onSuccess: async (r) => {
+      if (!r.ok) return setError(r.errors[0] ?? 'That didn’t work.');
+      await qc.invalidateQueries({ queryKey: ['community-stats'] });
+      onDone();
+    },
+  });
+  return (
+    <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+      <label className="flex flex-col gap-1 text-xs text-text/85">Hide counts under
+        <input type="number" min={0} value={value} onChange={(e) => setValue(e.target.value)} className={clsx(inputClass, 'w-28 py-1.5')} />
+      </label>
+      <button type="submit" className={smallOutline} disabled={save.isPending}>Save</button>
+      <button type="button" className="text-xs text-text/85 hover:underline" onClick={onDone}>Cancel</button>
+      {error && <p role="alert" className="w-full text-xs text-danger">{error}</p>}
+    </form>
+  );
+}
+
+// Member cards -------------------------------------------------------------------------------------------------
+
+function SaveButton({ member, saved }: { member: Member; saved: boolean }) {
+  const { viewer } = useViewer();
+  const qc = useQueryClient();
+  const toggle = useMutation({
+    mutationFn: () => toggleSavedMember(viewer, member.id),
+    onSuccess: (r) => { if (r.ok) void qc.invalidateQueries({ queryKey: ['saved-members'] }); },
+  });
+  if (!viewer.member || viewer.member.id === member.id) return null;
+  return (
+    <button
+      type="button"
+      aria-pressed={saved}
+      aria-label={`Save ${member.displayName}`}
+      disabled={toggle.isPending}
+      onClick={() => toggle.mutate()}
+      className="grid size-8 place-items-center rounded-md bg-ink/70 text-tungsten transition hover:bg-ink"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5" fill={saved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={1.7} strokeLinejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z" /></svg>
+    </button>
+  );
+}
+
+/** Staff only: give or take the verified check, and put a member in the spotlight. */
+function StaffMenu({ member, inSpotlight }: { member: Member; inSpotlight: boolean }) {
+  const { viewer } = useViewer();
+  const qc = useQueryClient();
+  const [error, setError] = useState<string | null>(null);
+  const after = async (r: { ok: boolean; errors?: string[] }) => {
+    if (!r.ok) return setError(r.errors?.[0] ?? 'That didn’t work.');
+    setError(null);
+    await qc.invalidateQueries();
+  };
+  const verify = useMutation({ mutationFn: () => setVerified(viewer, member.id, !member.verified), onSuccess: after });
+  const spot = useMutation({ mutationFn: () => (inSpotlight ? removeSpotlight(viewer, member.id) : saveSpotlight(viewer, member.id, '')), onSuccess: after });
+  if (!canModerate(viewer) || member.isAi) return null;
+  return (
+    <details className="w-full text-xs">
+      <summary className="cursor-pointer text-text/85 hover:text-text">Staff<span className="sr-only">: {member.displayName}</span></summary>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <button type="button" className={smallOutline} disabled={verify.isPending} onClick={() => verify.mutate()}>
+          {member.verified ? 'Remove check' : 'Verify'}<span className="sr-only">: {member.displayName}</span>
+        </button>
+        <button type="button" className={smallOutline} disabled={spot.isPending} onClick={() => spot.mutate()}>
+          {inSpotlight ? 'Take out of spotlight' : 'Add to spotlight'}<span className="sr-only">: {member.displayName}</span>
+        </button>
+      </div>
+      {error && <p role="alert" className="mt-1 text-danger">{error}</p>}
+    </details>
+  );
+}
+
+function SkillPills({ member }: { member: Member }) {
+  const pills = (member.skills?.length ? member.skills : rankedRoleLabels(member.roles).slice(1).map((r) => r.label)).slice(0, 3);
+  if (!pills.length) return null;
+  return (
+    <ul className="flex flex-wrap justify-center gap-1.5" aria-label={`Skills of ${member.displayName}`}>
+      {pills.map((p) => <li key={p} className="rounded-md border border-line bg-surface-2 px-2 py-0.5 text-xs">{p}</li>)}
+    </ul>
+  );
+}
+
+function OnlinePill({ id }: { id: string }) {
+  const online = useOnline((s) => s.ids.has(id));
+  if (!online) return null;
+  return <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/75 px-2 py-0.5 text-xs font-medium text-text"><span aria-hidden className="size-2 rounded-full bg-success" />Online</span>;
+}
+
+export function MemberCard({ member, saved, inSpotlight, layout }: { member: Member; saved: boolean; inSpotlight: boolean; layout: 'grid' | 'list' }) {
+  const role = primaryRole(member);
+  const line = [role, city(member.location)].filter(Boolean).join(' • ');
+  const profile = (
+    <Link to={`/members/${member.handle}`} className={clsx(smallOutline, 'px-4')}>
+      View profile<span className="sr-only">: {member.displayName}</span>
+    </Link>
+  );
+  if (layout === 'list') {
+    return (
+      <li className="flex flex-wrap items-center gap-4 rounded-xl border border-line bg-surface p-3 sm:flex-nowrap">
+        <MemberPhoto member={member} className="size-16 shrink-0 rounded-[22%]" initialsClass="text-xl" />
+        <div className="min-w-0 flex-1">
+          <h3 className="flex items-center gap-1.5 text-lg font-medium leading-tight"><span className="truncate">{member.displayName}</span>{member.verified && <VerifiedCheck />}</h3>
+          {line && <p className="truncate text-sm text-text/85">{line}</p>}
+          <div className="mt-1 flex flex-wrap items-center gap-2"><OnlinePill id={member.id} />{member.availability && <span className="text-xs text-success">{AVAILABILITY_LABELS[member.availability]}</span>}</div>
+        </div>
+        <div className="hidden max-w-xs md:block"><SkillPills member={member} /></div>
+        <div className="flex items-center gap-2">{profile}<SaveButton member={member} saved={saved} /></div>
+        <StaffMenu member={member} inSpotlight={inSpotlight} />
+      </li>
+    );
+  }
+  return (
+    <li className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface">
+      <div className="relative">
+        <MemberPhoto member={member} className="aspect-[4/3] w-full" liveInside />
+        <span className="absolute bottom-2 left-2"><OnlinePill id={member.id} /></span>
+        <span className="absolute right-2 top-2"><SaveButton member={member} saved={saved} /></span>
+      </div>
+      <div className="flex flex-1 flex-col items-center gap-1.5 p-3 text-center">
+        <h3 className="flex max-w-full items-center gap-1.5 text-lg font-medium leading-tight"><span className="truncate">{member.displayName}</span>{member.verified && <VerifiedCheck />}</h3>
+        {line && <p className="max-w-full truncate text-sm text-text/85">{line}</p>}
+        {member.availability && <p className="text-xs text-success">{AVAILABILITY_LABELS[member.availability]}</p>}
+        <SkillPills member={member} />
+        <div className="mt-auto pt-2">{profile}</div>
+        <StaffMenu member={member} inSpotlight={inSpotlight} />
+      </div>
+    </li>
+  );
+}
+
+// People Near You ----------------------------------------------------------------------------------------------
+
+export function PeopleNearYou({ people, myCity }: { people: NearbyMember[]; myCity: string }) {
+  const mine = myCity.split(',')[0]?.trim().toLowerCase();
+  return (
+    <StudioCard aria-labelledby="members-near" className="flex flex-col gap-4 p-5">
+      <SectionTitle id="members-near">People Near You</SectionTitle>
+      <ul className="grid grid-cols-4 gap-3">
+        {people.slice(0, 4).map((m) => {
+          const same = m.location.split(',')[0]?.trim().toLowerCase() === mine;
+          return (
+            <li key={m.id} className="flex flex-col items-center gap-1 text-center">
+              <Link to={`/members/${m.handle}`} className="flex w-full flex-col items-center gap-1 hover:text-tungsten">
+                <MemberPhoto member={m} className="aspect-square w-full rounded-[22%]" initialsClass="text-lg" />
+                <span className="w-full truncate text-xs font-medium">{m.displayName}</span>
+              </Link>
+              <span className="inline-flex max-w-full items-center gap-1 truncate rounded-md border border-tungsten/70 px-1.5 py-0.5 text-[11px] text-tungsten">
+                <MiniIcon name="pin" className="size-3" />{same ? 'Same city' : m.location.split(',')[0]}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </StudioCard>
+  );
+}
+
+// Member Spotlight ---------------------------------------------------------------------------------------------
+
+export function MemberSpotlight({ picks, members }: { picks: SpotlightPick[]; members: Member[] }) {
+  const shown = picks.map((p) => ({ pick: p, member: members.find((m) => m.id === p.memberId) })).filter((x): x is { pick: SpotlightPick; member: Member } => Boolean(x.member));
+  const [index, setIndex] = useState(0);
+  if (!shown.length) return null;
+  const current = shown[index % shown.length]!;
+  const m = current.member;
+  const line = current.pick.blurb || plainText(m.bio);
+  return (
+    <StudioCard aria-labelledby="members-spotlight" className="flex flex-col gap-4 p-5">
+      <h2 id="members-spotlight" className="flex items-center gap-2 font-display text-[1.6rem] leading-tight">
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6 text-tungsten" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" /></svg>
+        Member Spotlight
+      </h2>
+      <div className="flex gap-4" aria-live="polite">
+        <MemberPhoto member={m} className="aspect-[4/5] w-28 shrink-0 rounded-lg" initialsClass="text-3xl" />
+        <div className="flex min-w-0 flex-col gap-1">
+          <h3 className="flex items-center gap-1.5 text-lg font-medium leading-tight"><span className="truncate">{m.displayName}</span>{m.verified && <VerifiedCheck />}</h3>
+          {primaryRole(m) && <p className="text-sm text-text/85">{primaryRole(m)}</p>}
+          {line && <p className="line-clamp-3 text-sm text-text/85">{line}</p>}
+          <Link to={`/members/${m.handle}`} className={clsx(outlineButton, 'mt-auto self-start px-4 py-1.5')}>View profile <Icon name="arrow" className="size-4" /><span className="sr-only">: {m.displayName}</span></Link>
+        </div>
+      </div>
+      {shown.length > 1 && (
+        <div role="group" aria-label="Spotlight members" className="flex justify-center gap-2">
+          {shown.map((s, i) => (
+            <button key={s.member.id} type="button" aria-pressed={i === index % shown.length} aria-label={`Show ${s.member.displayName}`} onClick={() => setIndex(i)}
+              className={clsx('size-2.5 rounded-full transition', i === index % shown.length ? 'bg-tungsten' : 'bg-line hover:bg-text/60')} />
+          ))}
+        </div>
+      )}
+    </StudioCard>
+  );
+}
+

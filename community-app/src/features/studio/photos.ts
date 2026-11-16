@@ -26,6 +26,7 @@ import lab_card_wide from '@/assets/studio/lab-card-wide.webp';
 import learning_1 from '@/assets/studio/learning-1.webp';
 import learning_2 from '@/assets/studio/learning-2.webp';
 import lounge_header from '@/assets/studio/lounge-header.webp';
+import members_header from '@/assets/studio/members-header.webp';
 import profile_cover from '@/assets/studio/profile-cover.webp';
 import project_a from '@/assets/studio/project-a.webp';
 import project_b from '@/assets/studio/project-b.webp';
@@ -75,6 +76,7 @@ export const STUDIO_PHOTOS = {
   'lab-card-wide': { src: lab_card_wide, alt: 'A film light glowing in a dark studio' },
   'learning-1': { src: learning_1, alt: 'A clapperboard close up' },
   'learning-2': { src: learning_2, alt: 'An editing timeline' },
+  'members-header': { src: members_header, alt: 'A camera operator in silhouette on a warm-lit set', focusX: 100 },
   'lounge-header': { src: lounge_header, alt: 'A camera monitor and a director’s chair on a warm-lit set', focusX: 100 },
   'profile-cover': { src: profile_cover, alt: 'A film crew at work in a field at sunset' },
   'project-a': { src: project_a, alt: 'A figure under an elevated train at night' },

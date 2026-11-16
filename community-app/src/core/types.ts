@@ -134,7 +134,16 @@ export interface Member {
   skills?: string[];
   /** An AI account whose "AI" tag is switched off in Admin, Guides (Joey, 2026-11-14). Still an AI account. */
   aiTagOff?: boolean;
+  /** The Members page (Joey, 2026-11-16): a check only staff give. */
+  verified?: boolean;
+  /** Whether they're looking for work, set by the member themselves. Unset until they choose. */
+  availability?: MemberAvailability;
+  /** Posts and comments in the last 30 days, for "Most active" on the Members page. */
+  activeScore?: number;
 }
+
+export type MemberAvailability = 'available' | 'open' | 'unavailable';
+export const AVAILABILITY_LABELS: Record<MemberAvailability, string> = { available: 'Available for work', open: 'Open to collaborate', unavailable: 'Not available' };
 
 export type SpaceVisibility = 'public' | 'members' | 'private' | 'application';
 
