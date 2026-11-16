@@ -5,7 +5,8 @@
 import { supabase } from '../api/supabaseClient';
 import type { WriteResult } from '../profile/schema';
 import type * as Mock from './mockOutreach';
-import type { MyNewsletter, NewsletterStatus, PushAdminStatus, PushConfig, ServiceSettings } from './types';
+import { SIGNUP_DONE, type MyNewsletter, type NewsletterSignupConfig, type NewsletterStatus, type NewsletterVisitor, type PushAdminStatus, type PushConfig, type ServiceSettings } from './types';
+import { takeHumanToken } from '../services/turnstile';
 
 const db = () => supabase();
 const fail = <T,>(message?: string): WriteResult<T> => ({ ok: false, errors: [message ?? 'That didn’t work. Try again.'] });
@@ -34,6 +35,33 @@ export const unsubscribeNewsletter: typeof Mock.unsubscribeNewsletter = async (t
   const { data, error } = await db().rpc('unsubscribe_newsletter', { token });
   return !error && data === true;
 };
+
+// Visitors' sign-up (supabase/migrations/20261117530000_newsletter_public_signup.sql and the newsletter-signup function).
+export const newsletterSignupConfig: typeof Mock.newsletterSignupConfig = async () => {
+  const { data } = await db().rpc('newsletter_signup_config');
+  return (data as NewsletterSignupConfig | null) ?? { available: false, humanCheck: false };
+};
+export const signUpForNewsletter: typeof Mock.signUpForNewsletter = async (email) => {
+  const { data, error } = await db().functions.invoke('newsletter-signup', { body: { email: email.trim(), token: takeHumanToken('newsletter') } });
+  if (error) {
+    let message = 'That didn’t work. Try again.';
+    try {
+      const ctx = (error as { context?: Response }).context;
+      if (ctx && typeof ctx.json === 'function') message = ((await ctx.json()) as { error?: string }).error ?? message;
+    } catch { /* keep the plain message */ }
+    return fail(message);
+  }
+  return { ok: true, value: (data as { message?: string } | null)?.message ?? SIGNUP_DONE };
+};
+export const confirmNewsletterSignup: typeof Mock.confirmNewsletterSignup = async (token) => {
+  const { data, error } = await db().rpc('confirm_newsletter_signup', { token });
+  return !error && data === true;
+};
+export const newsletterVisitors: typeof Mock.newsletterVisitors = async (_c, search = '') => {
+  const { data, error } = await db().rpc('newsletter_visitors', { search: search.trim() || null });
+  return error ? null : ((data as NewsletterVisitor[] | null) ?? []);
+};
+export const removeNewsletterVisitor: typeof Mock.removeNewsletterVisitor = (_c, id) => write('remove_newsletter_visitor', { visitor: id });
 
 export const serviceSettings: typeof Mock.serviceSettings = async () => {
   const { data, error } = await db().rpc('service_settings');

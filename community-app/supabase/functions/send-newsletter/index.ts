@@ -9,7 +9,7 @@ import { json } from '../_shared/http.ts';
 import { keyReader } from '../_shared/keys.ts';
 import { BREVO_KEY_NAMES, MAX_FAILURES_IN_A_ROW, readBrevoConfig, renderNewsletter, sendBrevoEmail } from '../_shared/brevo.ts';
 
-interface Claimed { id: number; profileId: string; isTest: boolean; subject: string; body: string; name: string | null; unsubscribeToken: string }
+interface Claimed { id: number; profileId: string | null; kind?: 'member' | 'visitor'; email?: string | null; intro?: boolean; isTest: boolean; subject: string; body: string; name: string | null; unsubscribeToken: string }
 
 Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') return json({ error: 'Use POST.' }, 405, {});
@@ -32,13 +32,14 @@ Deno.serve(async (req: Request) => {
   let sent = 0; let failed = 0; let inARow = 0; let stopped: string | null = null;
   for (const row of rows) {
     if (stopped) { await db.rpc('newsletter_mark', { delivery: row.id, outcome: 'retry', error: stopped }); continue; }
-    const { data: user } = await db.auth.admin.getUserById(row.profileId);
-    const email = user.user?.email;
+    // A visitor's email comes with the row (file 56); a member's from their sign-in.
+    let email: string | null | undefined = row.kind === 'visitor' ? row.email : null;
+    if (row.kind !== 'visitor' && row.profileId) email = (await db.auth.admin.getUserById(row.profileId)).data.user?.email;
     if (!email) { await db.rpc('newsletter_mark', { delivery: row.id, outcome: 'failed', error: 'No email address on the account' }); failed++; continue; }
     const unsubscribeUrl = `${site}/newsletter/unsubscribe?token=${encodeURIComponent(row.unsubscribeToken)}`;
-    const message = renderNewsletter({ subject: row.subject, body: row.body, name: row.name, unsubscribeUrl, isTest: row.isTest });
+    const message = renderNewsletter({ subject: row.subject, body: row.body, name: row.name, unsubscribeUrl, isTest: row.isTest, kind: row.kind === 'visitor' ? 'visitor' : 'member', intro: Boolean(row.intro) });
     const oneClickUrl = oneClick ? `${oneClick}?token=${encodeURIComponent(row.unsubscribeToken)}` : null;
-    const r = await sendBrevoEmail(fetch, cfg, { email, name: row.name }, message, unsubscribeUrl, oneClickUrl);
+    const r = await sendBrevoEmail(fetch, cfg, { email, name: row.kind === 'visitor' ? null : row.name }, message, unsubscribeUrl, oneClickUrl);
     if (r.outcome === 'sent') { await db.rpc('newsletter_mark', { delivery: row.id, outcome: 'sent', message_id: r.messageId }); sent++; inARow = 0; }
     else {
       await db.rpc('newsletter_mark', { delivery: row.id, outcome: r.outcome, error: r.error });

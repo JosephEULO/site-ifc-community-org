@@ -40,24 +40,59 @@ export function newsletterParagraphs(body: string): string[] {
 
 export interface NewsletterEmail { subject: string; html: string; text: string }
 
-export function renderNewsletter(input: { subject: string; body: string; name?: string | null; unsubscribeUrl: string; isTest?: boolean }): NewsletterEmail {
+/**
+ * Who it goes to: a member (the footer names Settings) or a visitor who signed up on the site (file 56; no Settings).
+ * intro: a member's first newsletter opens with a line saying why they get it and how to stop (Code Checker M1).
+ */
+export type NewsletterAudience = 'member' | 'visitor';
+export const MEMBER_FOOTER = 'You get this as a member of the Indie Film Collective.';
+export const VISITOR_FOOTER = 'You get this because you signed up for the Indie Film Collective newsletter.';
+export const MEMBER_INTRO = 'You’re getting this because you’re a member of the Indie Film Collective. It comes now and then, and you can turn it off any time.';
+
+export function renderNewsletter(input: { subject: string; body: string; name?: string | null; unsubscribeUrl: string; isTest?: boolean; kind?: NewsletterAudience; intro?: boolean }): NewsletterEmail {
   const paras = newsletterParagraphs(input.body);
+  const visitor = input.kind === 'visitor';
+  const intro = !visitor && Boolean(input.intro);
+  const unsubscribe = escapeHtml(input.unsubscribeUrl);
   const subject = (input.isTest ? '[Test] ' : '') + input.subject.replace(/[\r\n]+/g, ' ').trim();
   const html = [
     '<!doctype html><html><body style="margin:0;padding:24px;background:#f6f4ef;font-family:Georgia,serif;color:#1d1b18">',
     '<div style="max-width:600px;margin:0 auto;background:#ffffff;padding:32px;border-radius:8px">',
     input.isTest ? '<p style="font-family:Arial,sans-serif;font-size:13px;color:#8a6d1f">Test copy: only you got this one.</p>' : '',
+    intro ? `<p style="font-family:Arial,sans-serif;font-size:13px;line-height:1.5;color:#6b665c;margin:0 0 20px;padding:10px 12px;background:#f6f4ef;border-radius:6px">${escapeHtml(MEMBER_INTRO)} <a href="${unsubscribe}" style="color:#6b665c">Unsubscribe</a> in one click, or in your settings.</p>` : '',
     `<h1 style="font-size:24px;line-height:1.3;margin:0 0 20px">${escapeHtml(subject.replace(/^\[Test\] /, ''))}</h1>`,
     ...paras.map((p) => `<p style="font-size:16px;line-height:1.6;margin:0 0 16px">${p.split('\n').map(linkify).join('<br>')}</p>`),
     '<hr style="border:none;border-top:1px solid #e6e1d6;margin:28px 0 16px">',
     '<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#6b665c">',
-    'You get this as a member of the Indie Film Collective. ',
-    `<a href="${escapeHtml(input.unsubscribeUrl)}" style="color:#6b665c">Unsubscribe</a> in one click, or turn it off any time in your settings.</p>`,
+    visitor
+      ? `${VISITOR_FOOTER} <a href="${unsubscribe}" style="color:#6b665c">Unsubscribe</a> in one click.</p>`
+      : `${MEMBER_FOOTER} <a href="${unsubscribe}" style="color:#6b665c">Unsubscribe</a> in one click, or turn it off any time in your settings.</p>`,
     '</div></body></html>',
   ].join('');
-  const text = [input.isTest ? 'Test copy: only you got this one.\n' : '', paras.join('\n\n'), '\n\n--\n',
-    'You get this as a member of the Indie Film Collective. Turn it off any time in your settings, or unsubscribe in one click:\n',
+  const text = [input.isTest ? 'Test copy: only you got this one.\n' : '',
+    intro ? `${MEMBER_INTRO} Unsubscribe in one click: ${input.unsubscribeUrl}\n\n` : '',
+    paras.join('\n\n'), '\n\n--\n',
+    visitor ? `${VISITOR_FOOTER} Unsubscribe in one click:\n` : `${MEMBER_FOOTER} Turn it off any time in your settings, or unsubscribe in one click:\n`,
     `Unsubscribe: ${input.unsubscribeUrl}`].join('');
+  return { subject, html, text };
+}
+
+/** The double opt-in email for a visitor's sign-up (file 56). The link opens the site's confirm page, which has a button,
+ * so a mail scanner opening links can't confirm for them. */
+export function renderConfirmEmail(confirmUrl: string): NewsletterEmail {
+  const url = escapeHtml(confirmUrl);
+  const subject = 'Confirm your sign-up for the Indie Film Collective newsletter';
+  const html = [
+    '<!doctype html><html><body style="margin:0;padding:24px;background:#f6f4ef;font-family:Georgia,serif;color:#1d1b18">',
+    '<div style="max-width:600px;margin:0 auto;background:#ffffff;padding:32px;border-radius:8px">',
+    '<h1 style="font-size:22px;line-height:1.3;margin:0 0 16px">One step left</h1>',
+    '<p style="font-size:16px;line-height:1.6;margin:0 0 20px">Someone, hopefully you, asked for the Indie Film Collective newsletter at this address. Confirm to start getting it.</p>',
+    `<p style="margin:0 0 24px"><a href="${url}" style="display:inline-block;background:#1d1b18;color:#ffffff;font-family:Arial,sans-serif;font-size:15px;text-decoration:none;padding:12px 20px;border-radius:6px">Confirm my sign-up</a></p>`,
+    '<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#6b665c">The link works for 3 days. If it wasn’t you, ignore this email: nothing is sent without a confirmation.</p>',
+    '</div></body></html>',
+  ].join('');
+  const text = 'Someone, hopefully you, asked for the Indie Film Collective newsletter at this address. Confirm to start getting it:\n'
+    + `${confirmUrl}\n\nThe link works for 3 days. If it wasn’t you, ignore this email: nothing is sent without a confirmation.`;
   return { subject, html, text };
 }
 
@@ -77,7 +112,8 @@ export function unsubscribeHeaders(pageUrl: string, oneClickUrl?: string | null)
     : { 'List-Unsubscribe': `<${pageUrl}>` };
 }
 
-export async function sendBrevoEmail(fetchFn: typeof fetch, cfg: BrevoConfig, to: { email: string; name?: string | null }, email: NewsletterEmail, unsubscribeUrl: string, oneClickUrl?: string | null): Promise<SendOutcome> {
+/** unsubscribeUrl null: a confirm email, with no unsubscribe headers. */
+export async function sendBrevoEmail(fetchFn: typeof fetch, cfg: BrevoConfig, to: { email: string; name?: string | null }, email: NewsletterEmail, unsubscribeUrl: string | null, oneClickUrl?: string | null): Promise<SendOutcome> {
   let res: Response;
   try {
     res = await fetchFn(BREVO_ENDPOINT, {
@@ -89,8 +125,8 @@ export async function sendBrevoEmail(fetchFn: typeof fetch, cfg: BrevoConfig, to
         subject: email.subject,
         htmlContent: email.html,
         textContent: email.text,
-        headers: unsubscribeHeaders(unsubscribeUrl, oneClickUrl),
-        tags: ['newsletter'],
+        ...(unsubscribeUrl ? { headers: unsubscribeHeaders(unsubscribeUrl, oneClickUrl) } : {}),
+        tags: [unsubscribeUrl ? 'newsletter' : 'newsletter-confirm'],
       }),
     });
   } catch (e) {

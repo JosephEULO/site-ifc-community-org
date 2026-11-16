@@ -33,7 +33,9 @@ export interface SiteverifyOutcome { ok: boolean; message: string }
  * What Cloudflare's answer means. The token must be for this action and, when the app's own address is known, one of
  * its host names (a token made on another site is refused).
  */
-export function readSiteverify(status: number, body: unknown, expected: { action: HumanAction; hostnames?: string[] }): SiteverifyOutcome {
+/** The visitors' newsletter sign-up box (file 56). Not a HumanAction: it never gives a posting pass. */
+export const NEWSLETTER_ACTION = 'newsletter';
+export function readSiteverify(status: number, body: unknown, expected: { action: HumanAction | typeof NEWSLETTER_ACTION; hostnames?: string[] }): SiteverifyOutcome {
   const b = (body ?? {}) as { success?: unknown; action?: unknown; hostname?: unknown; 'error-codes'?: unknown };
   const codes = Array.isArray(b['error-codes']) ? (b['error-codes'] as unknown[]).map(String) : [];
   if (status !== 200) return { ok: false, message: 'The check couldn’t be confirmed just now. Try again.' };

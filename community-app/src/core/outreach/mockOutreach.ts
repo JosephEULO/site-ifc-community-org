@@ -9,7 +9,7 @@ import { store } from '../api/store';
 import { isSuperAdmin } from '../permissions';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
-import { draftProblems, STATUS_PAGE_PATTERN, type MyNewsletter, type NewsletterIssue, type NewsletterStatus, type PushAdminStatus, type PushConfig, type ServiceSettings } from './types';
+import { draftProblems, looksLikeEmail, SIGNUP_DONE, STATUS_PAGE_PATTERN, type MyNewsletter, type NewsletterIssue, type NewsletterSignupConfig, type NewsletterStatus, type NewsletterVisitor, type PushAdminStatus, type PushConfig, type ServiceSettings } from './types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 100;
 const delay = <T,>(v: T): Promise<T> => new Promise((r) => setTimeout(() => r(v), LATENCY_MS));
@@ -17,8 +17,9 @@ const fail = <T,>(...errors: string[]): Promise<WriteResult<T>> => delay({ ok: f
 const ok = <T,>(value: T): Promise<WriteResult<T>> => delay({ ok: true, value });
 const trusted = (claimed: Viewer): Viewer => buildViewer(claimed.member?.id ?? null);
 
-interface State { issues: NewsletterIssue[]; optIn: Record<string, boolean>; push: Record<string, boolean>; uptimeStatusUrl: string | null; dailyCap: number; keys: { brevo: boolean; onesignal: boolean } }
-const sample = (): State => ({ issues: [], optIn: {}, push: {}, uptimeStatusUrl: null, dailyCap: 280, keys: { brevo: false, onesignal: false } });
+type DemoVisitor = NewsletterVisitor & { token: string | null };
+interface State { issues: NewsletterIssue[]; optIn: Record<string, boolean>; push: Record<string, boolean>; uptimeStatusUrl: string | null; dailyCap: number; keys: { brevo: boolean; onesignal: boolean }; visitors: DemoVisitor[] }
+const sample = (): State => ({ issues: [], optIn: {}, push: {}, uptimeStatusUrl: null, dailyCap: 280, keys: { brevo: false, onesignal: false }, visitors: [] });
 const KEY = 'ifc-demo-outreach-v1';
 function load(): State { try { const raw = window.localStorage.getItem(KEY); if (raw) return { ...sample(), ...(JSON.parse(raw) as Partial<State>) }; } catch { /* fall through */ } return sample(); }
 let state: State = load();
@@ -34,9 +35,14 @@ const ONLY_ADMIN = 'Only the Super Admin writes and sends the newsletter.';
 // On by default (Joey 2026-11-16): every real member gets it unless they turned it off. Never AI accounts or demo people.
 const getsNewsletter = (m: { id: string; isAi?: boolean; isDemo?: boolean; deletedAt?: string } | null | undefined) =>
   Boolean(m && !m.deletedAt && !m.isAi && !m.isDemo && state.optIn[m.id] !== false);
-const subscribers = () => store.all().filter(getsNewsletter).length;
+const memberSubscribers = () => store.all().filter(getsNewsletter).length;
+const visitorSubscribers = () => state.visitors.filter((v) => v.confirmedAt).length;
+const subscribers = () => memberSubscribers() + visitorSubscribers();
+const signupOn = () => adminStore.isModuleOn('newsletter') && adminStore.isModuleOn('newsletter_signup');
 function status(): NewsletterStatus {
-  return { moduleOn: adminStore.isModuleOn('newsletter'), keysSaved: brevoKeys(), subscribers: subscribers(), dailyCap: state.dailyCap, sentToday: 0,
+  return { moduleOn: adminStore.isModuleOn('newsletter'), keysSaved: brevoKeys(), subscribers: subscribers(), signupOn: signupOn(),
+    memberSubscribers: memberSubscribers(), visitorSubscribers: visitorSubscribers(), visitorsWaiting: state.visitors.filter((v) => !v.confirmedAt).length,
+    dailyCap: state.dailyCap, sentToday: 0,
     waiting: state.issues.reduce((n, i) => n + i.waiting, 0), issues: [...state.issues].sort((a, b) => b.createdAt.localeCompare(a.createdAt)) };
 }
 
@@ -85,7 +91,7 @@ export function sendNewsletter(claimed: Viewer, id: string): Promise<WriteResult
   if (!cur || cur.status !== 'draft') return fail('That newsletter has already been sent.');
   if (!cur.testSent) return fail('Send yourself a test copy first, and send this once it has arrived.');
   const n = subscribers();
-  if (!n) return fail('Every member has turned the newsletter off, so there is no one to send it to.');
+  if (!n) return fail('No one gets the newsletter right now, so there is no one to send it to.');
   // The preview sends nothing: the issue shows as sending, with every copy waiting.
   set({ issues: state.issues.map((i) => (i.id === id ? { ...i, status: 'sending', body: null, recipients: n, waiting: n, queuedAt: new Date().toISOString() } : i)) });
   return ok(status());
@@ -111,6 +117,45 @@ export function setNewsletterOptIn(claimed: Viewer, optIn: boolean): Promise<Wri
 }
 
 export function unsubscribeNewsletter(token: string): Promise<boolean> { return delay(token.length >= 32); }
+
+// Visitors' sign-up (file 56). The preview sends no email: the confirm link it would send is kept for the demo.
+export function newsletterSignupConfig(): Promise<NewsletterSignupConfig> {
+  return delay({ available: signupOn(), humanCheck: false });
+}
+const demoToken = () => Array.from({ length: 64 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
+let lastToken: string | null = null;
+/** The token the preview's last sign-up would have emailed (tests and the demo use it). */
+export const lastDemoConfirmToken = () => lastToken;
+export function signUpForNewsletter(email: string): Promise<WriteResult<string>> {
+  if (!signupOn()) return fail('Newsletter sign-up isn’t open right now.');
+  if (!looksLikeEmail(email)) return fail('Enter a valid email address.');
+  const e = email.trim().toLowerCase();
+  const cur = state.visitors.find((v) => v.email === e);
+  // Already confirmed: the same answer, and nothing new (the preview has no members' emails to match).
+  if (!cur?.confirmedAt) {
+    lastToken = demoToken();
+    const now = new Date().toISOString();
+    set({ visitors: cur ? state.visitors.map((v) => (v.email === e ? { ...v, consentedAt: now, token: lastToken } : v)) : [...state.visitors, { id: `nv-${Date.now().toString(36)}`, email: e, consentedAt: now, confirmedAt: null, token: lastToken }] });
+  }
+  return ok(SIGNUP_DONE);
+}
+export function confirmNewsletterSignup(token: string): Promise<boolean> {
+  const v = /^[0-9a-f]{64}$/.test(token) ? state.visitors.find((x) => x.token === token) : undefined;
+  if (!v) return delay(false);
+  set({ visitors: state.visitors.map((x) => (x.id === v.id ? { ...x, confirmedAt: x.confirmedAt ?? new Date().toISOString(), token: null } : x)) });
+  return delay(true);
+}
+export function newsletterVisitors(claimed: Viewer, search = ''): Promise<NewsletterVisitor[] | null> {
+  if (!isSuperAdmin(trusted(claimed))) return delay(null);
+  const q = search.trim().toLowerCase();
+  return delay(state.visitors.filter((v) => !q || v.email.includes(q)).sort((a, b) => b.consentedAt.localeCompare(a.consentedAt)).slice(0, 50)
+    .map(({ token: _token, ...v }) => v));
+}
+export function removeNewsletterVisitor(claimed: Viewer, id: string): Promise<WriteResult<NewsletterStatus>> {
+  if (!isSuperAdmin(trusted(claimed))) return fail(ONLY_ADMIN);
+  set({ visitors: state.visitors.filter((v) => v.id !== id) });
+  return ok(status());
+}
 
 export function serviceSettings(claimed: Viewer): Promise<ServiceSettings | null> {
   if (!isSuperAdmin(trusted(claimed))) return delay(null);

@@ -7,7 +7,7 @@
 
 export const TURNSTILE_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 
-export type HumanAction = 'signup' | 'signin' | 'reset' | 'post' | 'comment';
+export type HumanAction = 'signup' | 'signin' | 'reset' | 'post' | 'comment' | 'newsletter';
 
 interface TurnstileApi {
   render(el: HTMLElement, options: Record<string, unknown>): string;

@@ -66,6 +66,8 @@ const AcceptInvitePage = lazy(() => import('@/features/account/AcceptInvitePage'
 const LivePage = lazy(() => import('@/features/live/LivePage').then((m) => ({ default: m.LivePage })));
 const MeetingPage = lazy(() => import('@/features/live/MeetingPage').then((m) => ({ default: m.MeetingPage })));
 const NewsletterUnsubscribePage = lazy(() => import('@/features/outreach/NewsletterUnsubscribePage').then((m) => ({ default: m.NewsletterUnsubscribePage })));
+const NewsletterPage = lazy(() => import('@/features/outreach/NewsletterPage').then((m) => ({ default: m.NewsletterPage })));
+const NewsletterConfirmPage = lazy(() => import('@/features/outreach/NewsletterConfirmPage').then((m) => ({ default: m.NewsletterConfirmPage })));
 const UnsubscribePage = lazy(() => import('@/features/live/UnsubscribePage').then((m) => ({ default: m.UnsubscribePage })));
 const FiscalPage = lazy(() => import('@/features/fiscal/FiscalPage').then((m) => ({ default: m.FiscalPage })));
 const FiscalApplyPage = lazy(() => import('@/features/fiscal/FiscalApplyPage').then((m) => ({ default: m.FiscalApplyPage })));
@@ -151,6 +153,8 @@ export const routes: RouteObject[] = [
       { path: 'meetings/:id', element: <ModuleGate id="live" label="Live"><MeetingPage /></ModuleGate> },
       { path: 'unsubscribe', element: <UnsubscribePage /> },
       { path: 'newsletter/unsubscribe', element: <NewsletterUnsubscribePage /> },
+      { path: 'newsletter/confirm', element: <NewsletterConfirmPage /> },
+      { path: 'newsletter', element: <NewsletterPage /> },
       // Fiscal Sponsorship gates itself: hidden while off, except to the Super Admin (Joey, 2026-11-16).
       { path: 'fiscal-sponsorship', element: <FiscalPage /> },
       { path: 'fiscal-sponsorship/apply', element: <FiscalApplyPage /> },

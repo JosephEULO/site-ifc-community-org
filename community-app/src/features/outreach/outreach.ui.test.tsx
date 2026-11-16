@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -9,7 +9,8 @@ import { resetDemoApiKeys, saveApiKey } from '@/core/apiKeys';
 import { buildViewer, setCommunityModule } from '@/core/api/mockApi';
 import { adminStore } from '@/core/api/adminStore';
 import { store } from '@/core/api/store';
-import { newsletterAdminStatus, resetDemoOutreach, setNewsletterOptIn } from '@/core/outreach';
+import { lastDemoConfirmToken, newsletterAdminStatus, resetDemoOutreach, setNewsletterOptIn } from '@/core/outreach';
+import { NewsletterOnboardingCard } from './NewsletterOnboardingCard';
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 
@@ -35,6 +36,7 @@ beforeEach(() => {
   resetDemoOutreach();
   adminStore.setModule('newsletter', false);
   adminStore.setModule('push_notifications', false);
+  adminStore.setModule('newsletter_signup', true);
 });
 
 describe('newsletter and push modules', () => {
@@ -59,7 +61,7 @@ describe('newsletter and push modules', () => {
     expect((await newsletterAdminStatus(admin()))!.subscribers).toBe(real);
     await setNewsletterOptIn(buildViewer('m-maya'), false);
     const n = real - 1;
-    const label = `Send to ${n} ${n === 1 ? 'member' : 'members'}`;
+    const label = `Send to ${n} ${n === 1 ? 'person' : 'people'}`;
     const user = userEvent.setup();
     renderAt('/admin?tab=outreach');
     await screen.findByRole('heading', { name: 'Newsletter' }, W);
@@ -108,5 +110,79 @@ describe('newsletter and push modules', () => {
     await screen.findByRole('heading', { name: 'Unsubscribe from the newsletter?' }, W);
     await user.click(screen.getByRole('button', { name: 'Unsubscribe' }));
     expect(await screen.findByRole('heading', { name: 'You’re unsubscribed' }, W)).toBeInTheDocument();
+  });
+
+  it('lets a visitor sign up on the newsletter page and confirm from the email link, and Admin counts and removes them', { timeout: 30000 }, async () => {
+    // Closed while the Newsletter is off.
+    const user = userEvent.setup();
+    renderAt('/newsletter', 'visitor');
+    expect(await screen.findByRole('heading', { name: 'The newsletter isn’t open for sign-ups' }, W)).toBeInTheDocument();
+    cleanup();
+    await brevoOn();
+    renderAt('/newsletter', 'visitor');
+    await screen.findByRole('heading', { name: 'The newsletter' }, W);
+    const form = screen.getByRole('form', { name: 'Get the newsletter' });
+    await user.type(within(form).getByLabelText('Email'), 'not-an-email');
+    await user.click(within(form).getByRole('button', { name: 'Sign up' }));
+    expect(await within(form).findByText('Enter a valid email address.', undefined, W)).toBeInTheDocument();
+    await user.clear(within(form).getByLabelText('Email'));
+    await user.type(within(form).getByLabelText('Email'), 'Viv@Example.org');
+    await user.click(within(form).getByRole('button', { name: 'Sign up' }));
+    expect(await within(form).findByRole('status', undefined, W)).toHaveTextContent('Check your inbox for a link to confirm');
+    cleanup();
+    // Not counted until they confirm.
+    expect((await newsletterAdminStatus(admin()))).toMatchObject({ visitorSubscribers: 0, visitorsWaiting: 1 });
+    renderAt(`/newsletter/confirm?token=${lastDemoConfirmToken()}`, 'visitor');
+    await user.click(await screen.findByRole('button', { name: 'Confirm my sign-up' }, W));
+    expect(await screen.findByRole('heading', { name: 'You’re signed up' }, W)).toBeInTheDocument();
+    cleanup();
+    renderAt('/newsletter/confirm?token=' + 'f'.repeat(64), 'visitor');
+    await user.click(await screen.findByRole('button', { name: 'Confirm my sign-up' }, W));
+    expect(await screen.findByRole('heading', { name: 'That link didn’t work' }, W)).toBeInTheDocument();
+    cleanup();
+
+    renderAt('/admin?tab=outreach');
+    const section = (await screen.findByRole('heading', { name: 'People who signed up on the site' }, W)).closest('section')!;
+    expect(await within(section).findByText('viv@example.org', undefined, W)).toBeInTheDocument();
+    expect(screen.getByText('Others signed up').closest('li')).toHaveTextContent('1');
+    await user.click(within(section).getByRole('button', { name: 'Remove viv@example.org' }));
+    await user.click(within(section).getByRole('button', { name: 'Yes, remove' }));
+    // The panel reloads after the change, so look the section up again.
+    expect(await screen.findByText('No one yet.', undefined, W)).toBeInTheDocument();
+  });
+
+  it('shows the sign-up box at the foot of pages for visitors only, while sign-up is open', { timeout: 20000 }, async () => {
+    await brevoOn();
+    renderAt('/spaces', 'visitor');
+    const footer = await screen.findByRole('contentinfo', { name: 'Newsletter' }, W);
+    expect(await within(footer).findByRole('button', { name: 'Sign up' }, W)).toBeInTheDocument();
+    cleanup();
+    adminStore.setModule('newsletter_signup', false);
+    renderAt('/spaces', 'visitor');
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByRole('button', { name: 'Sign up' })).not.toBeInTheDocument();
+    cleanup();
+    adminStore.setModule('newsletter_signup', true);
+    renderAt('/spaces', 'member');
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByRole('contentinfo', { name: 'Newsletter' })).not.toBeInTheDocument();
+  });
+
+  it('puts the newsletter in a new member\'s setup with the switch already on, and turning it off saves like Settings', { timeout: 20000 }, async () => {
+    useSession.setState({ accountId: 'member' });
+    const qc = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { unmount } = render(<QueryClientProvider client={qc()}><NewsletterOnboardingCard /></QueryClientProvider>);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByRole('heading', { name: 'The community newsletter' })).not.toBeInTheDocument();
+    unmount();
+    await brevoOn();
+    const user = userEvent.setup();
+    render(<QueryClientProvider client={qc()}><NewsletterOnboardingCard /></QueryClientProvider>);
+    await screen.findByRole('heading', { name: 'The community newsletter' }, W);
+    const sw = screen.getByRole('switch', { name: 'Community newsletter' });
+    expect(sw).toHaveAttribute('aria-checked', 'true');
+    await user.click(sw);
+    expect(await screen.findByRole('switch', { name: 'Community newsletter', checked: false }, W)).toBeInTheDocument();
+    expect((await newsletterAdminStatus(admin()))!.memberSubscribers).toBe(store.all().filter((m) => !m.deletedAt && !m.isAi && !m.isDemo).length - 1);
   });
 });

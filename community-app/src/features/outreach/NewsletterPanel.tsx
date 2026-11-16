@@ -3,8 +3,8 @@ import { useId, useState } from 'react';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import {
-  BODY_MAX, cancelNewsletter, daysToSend, deleteNewsletterDraft, newsletterAdminStatus, OUTREACH_IS_DEMO, pushAdminStatus, saveNewsletterDraft,
-  saveServiceSettings, sendNewsletter, sendNewsletterTest, serviceSettings, SUBJECT_MAX, type NewsletterIssue,
+  BODY_MAX, cancelNewsletter, daysToSend, deleteNewsletterDraft, newsletterAdminStatus, newsletterVisitors, OUTREACH_IS_DEMO, pushAdminStatus, removeNewsletterVisitor,
+  saveNewsletterDraft, saveServiceSettings, sendNewsletter, sendNewsletterTest, serviceSettings, SUBJECT_MAX, type NewsletterIssue, type NewsletterStatus,
 } from '@/core/outreach';
 import { Button, Card, MockBadge, Notice, Skeleton } from '@/design-system';
 import { Errors, inputClass, labelClass } from '@/features/admin/AdminDialog';
@@ -12,6 +12,7 @@ import { useAdminMutation } from '@/features/admin/useAdminMutation';
 
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');
 const STATUS_LABEL: Record<NewsletterIssue['status'], string> = { draft: 'Draft', sending: 'Sending', sent: 'Sent', cancelled: 'Stopped' };
+const people = (n: number) => `${n} ${n === 1 ? 'person' : 'people'}`;
 
 /**
  * Admin, Newsletter & push (Super Admin; Services builder, Joey 2026-11-16). Write the newsletter, send a test copy to
@@ -57,7 +58,7 @@ export function NewsletterPanel() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 id={headingId} className="font-display text-3xl">Newsletter</h2>
-            <p className="mt-1 max-w-2xl text-sm text-muted">Goes by email, through Brevo, to every member unless they turned it off in Settings. Never to AI accounts or demo people. Every email has a one-click unsubscribe link. The site’s own emails (sign-in, notifications) still go through Resend.</p>
+            <p className="mt-1 max-w-2xl text-sm text-muted">Goes by email, through Brevo, to every member unless they turned it off in Settings, and to people who signed up on the site and confirmed their email. Never to AI accounts or demo people. Every email has a one-click unsubscribe link. The site’s own emails (sign-in, notifications) still go through Resend.</p>
           </div>
           {OUTREACH_IS_DEMO && <MockBadge>Preview: nothing is sent</MockBadge>}
         </div>
@@ -66,8 +67,8 @@ export function NewsletterPanel() {
         ) : !s.moduleOn ? (
           <Notice>The Brevo keys are saved. Switch the Newsletter on in Admin, Modules to send, and to show members the switch in Settings that turns it off.</Notice>
         ) : null}
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {([['Members getting it', s.subscribers], ['Sent today', `${s.sentToday} of ${s.dailyCap}`], ['Waiting to send', s.waiting], ['Daily limit', s.dailyCap]] as const).map(([label, value]) => (
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+          {([['Members getting it', s.memberSubscribers], ['Others signed up', s.visitorSubscribers], ['Sent today', `${s.sentToday} of ${s.dailyCap}`], ['Waiting to send', s.waiting], ['Daily limit', s.dailyCap]] as const).map(([label, value]) => (
             <li key={label}><Card className="p-4"><p className="text-xs uppercase tracking-wider text-muted">{label}</p><p className="mt-1 font-display text-2xl tabular-nums">{value}</p></Card></li>
           ))}
         </ul>
@@ -127,7 +128,7 @@ export function NewsletterPanel() {
                   {i.status === 'draft' && (
                     confirming === i.id ? (
                       <div className="flex flex-wrap items-center gap-3 border border-tungsten/40 p-3 text-sm">
-                        <span>Send “{i.subject}” to {s.subscribers} {s.subscribers === 1 ? 'member' : 'members'}? It takes about {daysToSend(s.subscribers, s.dailyCap)} {daysToSend(s.subscribers, s.dailyCap) === 1 ? 'day' : 'days'}, and can’t be changed once it starts.</span>
+                        <span>Send “{i.subject}” to {people(s.subscribers)}? It takes about {daysToSend(s.subscribers, s.dailyCap)} {daysToSend(s.subscribers, s.dailyCap) === 1 ? 'day' : 'days'}, and can’t be changed once it starts.</span>
                         <Button onClick={() => act.run({ kind: 'send', id: i.id })} disabled={act.pending}>Yes, send it</Button>
                         <Button variant="ghost" onClick={() => setConfirming(null)}>Cancel</Button>
                       </div>
@@ -135,7 +136,7 @@ export function NewsletterPanel() {
                       <div className="flex flex-wrap gap-2">
                         <Button variant="secondary" onClick={() => open(i)} disabled={editing !== null}>Edit</Button>
                         <Button variant="secondary" onClick={() => { act.run({ kind: 'test', id: i.id }); setNote('A test copy is on its way to your email.'); }} disabled={!ready || act.pending}>Send me a test</Button>
-                        <Button onClick={() => setConfirming(i.id)} disabled={!ready || !s.subscribers || !i.testSent}>Send to {s.subscribers} {s.subscribers === 1 ? 'member' : 'members'}</Button>
+                        <Button onClick={() => setConfirming(i.id)} disabled={!ready || !s.subscribers || !i.testSent}>Send to {people(s.subscribers)}</Button>
                         <Button variant="ghost" onClick={() => act.run({ kind: 'delete', id: i.id })} disabled={act.pending}>Delete</Button>
                       </div>
                     )
@@ -149,6 +150,8 @@ export function NewsletterPanel() {
           </ul>
         )}
       </section>
+
+      <VisitorsSection status={s} />
 
       <section className="flex flex-col gap-3">
         <h3 className="font-display text-2xl">Phone and browser notifications</h3>
@@ -166,5 +169,55 @@ export function NewsletterPanel() {
         )}
       </section>
     </div>
+  );
+}
+
+/**
+ * People who signed up on the site without an account (file 56): how many, who, and a way to remove an address. Only
+ * the email and the sign-up and confirm times are kept.
+ */
+function VisitorsSection({ status }: { status: NewsletterStatus }) {
+  const { viewer } = useViewer();
+  const version = useSession((st) => st.storeVersion);
+  const [search, setSearch] = useState('');
+  const [removing, setRemoving] = useState<string | null>(null);
+  const { data: visitors } = useQuery({ queryKey: ['newsletter-visitors', version, search], queryFn: () => newsletterVisitors(viewer, search) });
+  const remove = useAdminMutation((id: string) => removeNewsletterVisitor(viewer, id), () => setRemoving(null));
+  const searchId = useId();
+  return (
+    <section aria-labelledby={`${searchId}-h`} className="flex flex-col gap-3">
+      <h3 id={`${searchId}-h`} className="font-display text-2xl">People who signed up on the site</h3>
+      <p className="max-w-2xl text-sm text-muted">
+        {status.signupOn
+          ? 'Visitors sign up with an email in the site footer or on the newsletter page, then confirm by email. Only confirmed addresses get the newsletter. '
+          : 'Sign-up for visitors is closed: it opens while the Newsletter and Newsletter sign-up for visitors are both on in Admin, Modules. People already on the list still get it. '}
+        {status.visitorsWaiting > 0 && `${people(status.visitorsWaiting)} haven’t confirmed yet; unconfirmed sign-ups go after 7 days.`}
+      </p>
+      <label className={`${labelClass} max-w-sm`} htmlFor={searchId}>Find an address
+        <input id={searchId} className={inputClass} type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+      </label>
+      <Errors errors={remove.errors} />
+      {!visitors ? <Skeleton className="h-16" /> : !visitors.length ? <p className="text-sm text-muted">{search ? 'No address matches.' : 'No one yet.'}</p> : (
+        <ul className="flex flex-col divide-y divide-line border-y border-line">
+          {visitors.map((v) => (
+            <li key={v.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+              <div className="min-w-0">
+                <p className="break-all">{v.email}</p>
+                <p className="text-xs text-muted">{v.confirmedAt ? `Confirmed ${when(v.confirmedAt)}` : `Waiting to confirm since ${when(v.consentedAt)}`}</p>
+              </div>
+              {removing === v.id ? (
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <span>Remove this address?</span>
+                  <Button variant="secondary" onClick={() => remove.run(v.id)} disabled={remove.pending}>Yes, remove</Button>
+                  <Button variant="ghost" onClick={() => setRemoving(null)}>Cancel</Button>
+                </div>
+              ) : (
+                <Button variant="ghost" onClick={() => setRemoving(v.id)} aria-label={`Remove ${v.email}`}>Remove</Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

@@ -114,7 +114,7 @@ describe('newsletter', () => {
     await db.as(admin.id);
     const issue = (await db.one<{ s: { issues: { id: string }[] } }>("select public.save_newsletter_draft(null, 'Hi', 'Hello') s")).s.issues[0]!.id;
     await deliverTest(db, admin.id, issue);
-    expect(await db.fails('select public.send_newsletter($1)', [issue])).toMatch(/Every member has turned the newsletter off/);
+    expect(await db.fails('select public.send_newsletter($1)', [issue])).toMatch(/No one gets the newsletter right now/);
     // Changing the draft needs a new test copy.
     await db.query("select public.save_newsletter_draft($1, 'Hi', 'Hello again')", [issue]);
     expect(await db.fails('select public.send_newsletter($1)', [issue])).toMatch(/test copy first/);

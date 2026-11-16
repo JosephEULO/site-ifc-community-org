@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { BACKEND, buildViewer, createDemoAccount, signUp } from '@/core/api';
+import { BACKEND, buildViewer, createDemoAccount, isModuleOn, signUp } from '@/core/api';
 import { claimReferral, forgetReferral, pendingReferral } from '@/core/billing';
 import type { Viewer } from '@/core/types';
 import { signUpSchema, type SignUpInput } from '@/core/auth/account';
@@ -126,9 +126,9 @@ export function JoinPage() {
           {BACKEND === 'mock' ? <MockBadge>Preview: makes a demo profile in this browser</MockBadge> : <span />}
           <Button type="submit" disabled={pending}>{pending ? 'Creating…' : 'Create my account'}</Button>
         </div>
-        {/* The newsletter is on by default (Joey 2026-11-16); say so before they join. */}
-        <p className="text-xs text-muted sm:text-right">You'll get our newsletter. You can turn it off anytime in Settings.</p>
       </form>
+      {/* The newsletter is on by default (Joey 2026-11-16): say so before they join, whichever way they join. */}
+      {isModuleOn('newsletter') && <p className="text-xs text-muted">You'll get our newsletter. You can turn it off anytime in Settings.</p>}
     </AuthLayout>
   );
 }

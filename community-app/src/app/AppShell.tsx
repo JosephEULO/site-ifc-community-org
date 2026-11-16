@@ -23,6 +23,7 @@ import { BuildInfo } from './BuildInfo';
 import { ModuleSync } from '@/features/account/ModuleSync';
 import { ServiceSync } from '@/features/services/ServiceSync';
 import { OutreachSync } from '@/features/outreach/OutreachSync';
+import { SiteFooter } from '@/features/outreach/SiteFooter';
 
 const SITE_NAME = 'Indie Film Collective';
 
@@ -206,6 +207,7 @@ export function AppShell() {
               <Suspense fallback={<PageLoading />}>
                 <Outlet />
               </Suspense>
+              <QuietBoundary name="SiteFooter"><SiteFooter /></QuietBoundary>
             </m.div>
           </main>
         </div>

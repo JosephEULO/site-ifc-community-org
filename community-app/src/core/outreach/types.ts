@@ -27,7 +27,14 @@ export interface NewsletterIssue {
 export interface NewsletterStatus {
   moduleOn: boolean;
   keysSaved: boolean;
+  /** Everyone it would go to now: members plus confirmed visitors. */
   subscribers: number;
+  /** Visitors' sign-up (file 56): open while the Newsletter and its sign-up switch are on. */
+  signupOn: boolean;
+  memberSubscribers: number;
+  visitorSubscribers: number;
+  /** Visitors who signed up and haven't confirmed yet. */
+  visitorsWaiting: number;
   dailyCap: number;
   sentToday: number;
   waiting: number;
@@ -35,6 +42,13 @@ export interface NewsletterStatus {
 }
 
 export interface MyNewsletter { optIn: boolean; available: boolean }
+
+/** A visitor's address, as Admin, Newsletter lists it. */
+export interface NewsletterVisitor { id: string; email: string; consentedAt: string; confirmedAt: string | null }
+/** What the sign-up box needs to know (anyone may ask). */
+export interface NewsletterSignupConfig { available: boolean; humanCheck: boolean }
+export const SIGNUP_DONE = 'Check your inbox for a link to confirm. If it doesn’t come in a few minutes, look in your spam folder.';
+export const looksLikeEmail = (v: string) => v.trim().length >= 6 && v.trim().length <= 254 && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(v.trim());
 
 export interface ServiceSettings { uptimeStatusUrl: string | null; newsletterDailyCap: number; brevoKeysSaved: boolean; oneSignalKeysSaved: boolean }
 

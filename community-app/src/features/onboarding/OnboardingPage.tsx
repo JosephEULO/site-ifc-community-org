@@ -13,6 +13,7 @@ import { useRefreshSession } from '../account/SessionSync';
 import { PictureEditButton } from '../media/PictureEditor';
 import { RoleSlotPicker } from '../profiles/roles/RoleSlotPicker';
 import { RichTextField } from '../richtext';
+import { NewsletterOnboardingCard } from '../outreach/NewsletterOnboardingCard';
 import { SetupBar, SetupSteps } from './SetupProgress';
 import { STEP_TEXT, previousStep } from './steps';
 
@@ -214,6 +215,7 @@ function Finished({ member, progress, onResume }: { member: Member; progress: On
       ) : (
         <p className="max-w-xl text-muted">Your profile is ready. Say hello in The Lounge: every member is there.</p>
       )}
+      <NewsletterOnboardingCard />
       <div className="flex flex-wrap gap-3">
         <ButtonLink to="/spaces/lounge">Go to The Lounge</ButtonLink>
         <ButtonLink to={`/members/${member.handle}`} variant="secondary">See your profile</ButtonLink>

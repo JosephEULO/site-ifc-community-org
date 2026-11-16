@@ -1,10 +1,11 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { routes } from '@/app/router';
 import { DEMO_AUTH_MESSAGE } from '@/core/api/mockApi';
+import { adminStore } from '@/core/api/adminStore';
 import { enabledOAuthProviders, oauthComingSoon } from '@/core/auth/account';
 import { useSession } from '@/core/auth/session';
 import { passwordRules } from './AuthParts';
@@ -114,11 +115,20 @@ describe('password reset', () => {
 });
 
 describe('join', () => {
-  it('says the newsletter comes by default and can be turned off in Settings', async () => {
+  it('says the newsletter comes by default, below the whole form, only while the Newsletter is on', async () => {
     useSession.setState({ accountId: 'visitor' });
+    adminStore.setModule('newsletter', false);
     renderAt('/join');
     await screen.findByRole('button', { name: 'Create my account' });
-    expect(screen.getByText("You'll get our newsletter. You can turn it off anytime in Settings.")).toBeInTheDocument();
+    expect(screen.queryByText(/You'll get our newsletter/)).not.toBeInTheDocument();
+    cleanup();
+    adminStore.setModule('newsletter', true);
+    renderAt('/join');
+    await screen.findByRole('button', { name: 'Create my account' });
+    const line = screen.getByText("You'll get our newsletter. You can turn it off anytime in Settings.");
+    // After the form, so people joining with Google or Facebook see it too.
+    expect(line.closest('form')).toBeNull();
     expect(screen.queryByRole('checkbox', { name: /newsletter/i })).not.toBeInTheDocument();
+    adminStore.setModule('newsletter', false);
   });
 });
