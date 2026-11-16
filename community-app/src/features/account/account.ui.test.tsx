@@ -112,3 +112,13 @@ describe('password reset', () => {
     expect(passwordRules('abcdefghi1').map((r) => r.met)).toEqual([true, true]);
   });
 });
+
+describe('join', () => {
+  it('says the newsletter comes by default and can be turned off in Settings', async () => {
+    useSession.setState({ accountId: 'visitor' });
+    renderAt('/join');
+    await screen.findByRole('button', { name: 'Create my account' });
+    expect(screen.getByText("You'll get our newsletter. You can turn it off anytime in Settings.")).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: /newsletter/i })).not.toBeInTheDocument();
+  });
+});

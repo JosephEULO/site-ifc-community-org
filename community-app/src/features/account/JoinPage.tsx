@@ -126,6 +126,8 @@ export function JoinPage() {
           {BACKEND === 'mock' ? <MockBadge>Preview: makes a demo profile in this browser</MockBadge> : <span />}
           <Button type="submit" disabled={pending}>{pending ? 'Creating…' : 'Create my account'}</Button>
         </div>
+        {/* The newsletter is on by default (Joey 2026-11-16); say so before they join. */}
+        <p className="text-xs text-muted sm:text-right">You'll get our newsletter. You can turn it off anytime in Settings.</p>
       </form>
     </AuthLayout>
   );
