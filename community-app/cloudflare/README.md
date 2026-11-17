@@ -7,7 +7,9 @@ move (and move back) on its own. Plan: `/mnt/project-files/ifc-phase2/cloudflare
 |---|---|---|---|
 | Media: images and files | `VITE_MEDIA_BACKEND=supabase\|r2`, `VITE_MEDIA_URL` | Storage + `optimise-image` | `cloudflare/media` Worker + R2 |
 | Server functions | `VITE_FUNCTIONS_BACKEND=supabase\|cloudflare`, `VITE_FUNCTIONS_URL`, optional `VITE_FUNCTIONS_ON_CLOUDFLARE` | Edge Functions | `cloudflare/functions` Worker |
-| Live presence | (later) | Realtime | Durable Object |
+| Who's online | `VITE_PRESENCE_BACKEND=supabase\|cloudflare`, optional `VITE_PRESENCE_URL` | Realtime presence channel | `PresenceRoom` Durable Object on the functions Worker |
+| Stripe webhook | The endpoint address in Stripe; Admin > Billing shows it from `VITE_STRIPE_WEBHOOK_BACKEND=supabase\|cloudflare` | `stripe-webhook` Edge Function | functions Worker `/stripe-webhook` |
+| Daily upkeep | `DAILY_UPKEEP=cloudflare\|supabase\|off` (scheduler Worker setting) | `daily-upkeep` Edge Function | scheduler cron `0 9 * * *` calls the functions Worker |
 | Database, sign-in | (later) | Postgres, Auth | to be decided |
 
 ## Media (`cloudflare/media`)
@@ -32,12 +34,44 @@ Pages project and redeploy. To switch back, set `VITE_MEDIA_BACKEND=supabase`.
   only ever one copy of each function. Same code, same database, same keys: only where it runs changes.
 - App side: `src/core/api/functionsRouter.ts`. It changes the address of `supabase.functions.invoke` calls, so no
   call site changes. `VITE_FUNCTIONS_ON_CLOUDFLARE=guide-chat,tmdb-credits` moves just those.
-- Not moved by the switch: `stripe-webhook` (Stripe calls it; its address in Stripe would change) and the daily
-  upkeep schedule (not scheduled anywhere yet). Both run on the Worker too, whenever Joey points them there.
+- Not moved by the switch: `stripe-webhook` and daily upkeep. Each has its own switch (below).
 - Needs the Supabase service role key as a Worker secret, copied from the GitHub secrets
   `SUPABASE_SERVICE_ROLE_KEY_STAGING` / `_DEV` by `.github/workflows/cloudflare-functions.yml`.
 - On the free Workers plan each request gets 10 ms of CPU. The functions mostly wait on the network (database, Claude,
   Stripe), which doesn't count, but if one hits the limit it moves back with the list switch.
+
+## Who's online (`cloudflare/functions/src/presence.ts`)
+
+- One Durable Object ("online") on the functions Worker holds every open page's WebSocket with the hibernation API,
+  so it sleeps (and costs nothing) between joins, leaves and switch flips. Pings are answered without waking it.
+- The page offers its Supabase sign-in as the second WebSocket subprotocol (`ifc-presence, <token>`); the Worker
+  checks it with Supabase Auth and tells the Object who it is. Visitors see the list but are never on it, and members
+  are listed only while "Show when I'm online" is on, as with the Supabase channel. Only the app's own addresses
+  (`APP_ORIGIN`) may connect.
+- App side: `src/core/community/presenceSocket.ts`. If the Object can't be reached (not deployed, the free plan's daily
+  limit, a network that blocks WebSockets) the page falls back to the Supabase channel by itself.
+- Free plan: SQLite-backed Durable Objects only (this stores nothing), 100,000 requests and 13,000 GB-s a day; past
+  them, calls fail rather than bill, and pages fall back to Supabase.
+- To switch: set `VITE_PRESENCE_BACKEND=cloudflare` in the Pages project (it uses `VITE_FUNCTIONS_URL`) and redeploy.
+  To switch back, set it to `supabase` (or remove it) and redeploy.
+
+## Stripe webhook
+
+- The same `stripe-webhook` code runs on the functions Worker at `/stripe-webhook`. Both copies read the signing
+  secret saved in Admin > Billing, and editing an endpoint's address in Stripe keeps its signing secret, so moving is
+  one edit in Stripe (Developers > Webhooks > the endpoint > Update details). Each event is applied once, even if both
+  copies ever receive it.
+- `VITE_STRIPE_WEBHOOK_BACKEND=cloudflare` makes Admin > Billing show the Worker address (and the Supabase one to
+  switch back to). Signature checks use Web Crypto, well inside the free 10 ms of CPU.
+
+## Daily upkeep
+
+- The scheduler Worker's third cron (`0 9 * * *`, 4 or 5 a.m. in New York) runs `daily-upkeep`: old trash under the
+  retention rules, tiers whose trial or grace ended, the health alert, and on Mondays the weekly summaries.
+- `DAILY_UPKEEP` in `cloudflare/scheduler/wrangler.jsonc` picks where it runs: `cloudflare` (the functions Worker,
+  through the service binding), `supabase` (the Edge Function) or `off`. Change it in the Worker's settings in
+  Cloudflare for a one-minute switch (the next deploy puts back the value in the file, so change it there too). The
+  dev copy has no crons.
 
 ### Supabase key types (note for early 2027)
 

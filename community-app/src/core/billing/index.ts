@@ -51,10 +51,26 @@ export const setSpaceMinTier = api.setSpaceMinTier;
 export const refreshDemoTiers = api.refreshDemoTiers;
 export const resetDemoBilling = api.resetDemoBilling;
 
-/** The webhook address to paste into Stripe (live site), from the Supabase project's address. */
+/**
+ * The webhook address to paste into Stripe, and the other one to switch back to. Its own switch, like the other
+ * Cloudflare modules (Joey, 2026-11-17): VITE_STRIPE_WEBHOOK_BACKEND=cloudflare points Stripe at the functions Worker
+ * (VITE_FUNCTIONS_URL); otherwise the Supabase Edge Function. Both run the same code and read the same signing secret
+ * from Admin, Billing, and editing an endpoint's address in Stripe keeps its signing secret, so switching is one edit in
+ * Stripe. Each event is applied once, even if both ever receive it.
+ */
+export function stripeWebhookUrls(env: Record<string, unknown> = import.meta.env): { active: string; fallback: string | null; onCloudflare: boolean } {
+  const str = (k: string) => (typeof env[k] === 'string' ? (env[k] as string).trim().replace(/\/+$/, '') : '');
+  const base = str('VITE_SUPABASE_URL');
+  const supabaseUrl = base ? `${base}/functions/v1/stripe-webhook` : 'https://<your-project>.supabase.co/functions/v1/stripe-webhook';
+  const worker = str('VITE_FUNCTIONS_URL');
+  const workerUrl = /^https:\/\//.test(worker) ? `${worker}/stripe-webhook` : null;
+  if (str('VITE_STRIPE_WEBHOOK_BACKEND') === 'cloudflare' && workerUrl) return { active: workerUrl, fallback: supabaseUrl, onCloudflare: true };
+  return { active: supabaseUrl, fallback: workerUrl, onCloudflare: false };
+}
+
+/** The webhook address to paste into Stripe now. */
 export function stripeWebhookUrl(): string {
-  const base = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.replace(/\/+$/, '');
-  return base ? `${base}/functions/v1/stripe-webhook` : 'https://<your-project>.supabase.co/functions/v1/stripe-webhook';
+  return stripeWebhookUrls().active;
 }
 
 /** Where a referral link points. */

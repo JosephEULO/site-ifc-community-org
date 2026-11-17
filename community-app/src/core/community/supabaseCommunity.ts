@@ -10,6 +10,7 @@ import { supabase } from '../api/supabaseClient';
 import { mediaSession, pictureSrc, toMember, toPictureJson } from '../api/supabaseApi';
 import { mediaConfig, signWithWorker } from '../media/provider';
 import type * as Mock from './mockCommunity';
+import { presenceConfig, watchOnlineCloudflare } from './presenceSocket';
 import { discussionProblems, listingProblems, pollProblems, resourceEditProblems, tagsIn } from './mockCommunity';
 import type {
   Attendance, DiscoverySection, DiscussionCategory, DiscussionThread, NearbyMember, Poll, PostKind, QuestionState, Resource,
@@ -363,9 +364,19 @@ export const membersNear: typeof Mock.membersNear = async (_claimed, roleId) => 
   return rows.map((m): NearbyMember => ({ ...toCard(m), location: m.location, roles: rolesFor(m.id) }));
 };
 
-// Who's online: Supabase Realtime presence. Only people with "Show when I'm online" on announce themselves.
+// Who's online. Only people with "Show when I'm online" on announce themselves. The presence switch picks Cloudflare's
+// Durable Object (presenceSocket.ts) or the Supabase Realtime channel; the channel is also the automatic fallback.
 
 export const watchOnline: typeof Mock.watchOnline = (viewerId, showOnline, onChange) => {
+  const cfg = presenceConfig();
+  if (cfg.backend !== 'cloudflare') return watchOnlineSupabase(viewerId, showOnline, onChange);
+  return watchOnlineCloudflare(cfg.url, viewerId, showOnline, onChange, {
+    token: async () => (await db().auth.getSession()).data.session?.access_token ?? null,
+    fallback: () => watchOnlineSupabase(viewerId, showOnline, onChange),
+  });
+};
+
+const watchOnlineSupabase: typeof Mock.watchOnline = (viewerId, showOnline, onChange) => {
   const channel = db().channel('online-now', { config: { presence: { key: viewerId ?? 'visitor' } } });
   channel.on('presence', { event: 'sync' }, () => {
     const ids = new Set(Object.keys(channel.presenceState()).filter((k) => k !== 'visitor'));

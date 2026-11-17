@@ -1518,7 +1518,9 @@
     "disconnectBody": "Isto remove as chaves salvas. Novos pagamentos e o portal de cobrança param até as chaves serem salvas de novo. As assinaturas existentes no Stripe não são afetadas.",
     "disconnect": "Desconectar",
     "webhook": "Webhook",
-    "webhookHow": "No Stripe: Developers, Webhooks, Add endpoint. Use este endereço, escolha estes eventos e cole acima o segredo de assinatura do endpoint."
+    "webhookHow": "No Stripe: Developers, Webhooks, Add endpoint. Use este endereço, escolha estes eventos e cole acima o segredo de assinatura do endpoint.",
+    "webhookFallbackSupabase": "Se o Cloudflare tiver algum problema, troque o endereço do endpoint no Stripe por este. O segredo de assinatura continua o mesmo.",
+    "webhookFallbackCloudflare": "Cópia no Cloudflare (quando for ativada, troque o endereço do endpoint no Stripe por este; o segredo de assinatura continua o mesmo):"
   },
   "PlanRow": {
     "perMonth": "{{price}}/mês",

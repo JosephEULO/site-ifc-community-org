@@ -55,7 +55,7 @@ export function generate() {
     "import '../src/registry';",
     ...names.map((n) => `import './functions/${n}/index.ts';`),
     `export const FUNCTION_NAMES = ${JSON.stringify(names)};`,
-    "export { default } from '../src/index';",
+    "export { default, PresenceRoom } from '../src/index';",
     '',
   ].join('\n');
   writeFileSync(join(out, 'worker.ts'), entry);
