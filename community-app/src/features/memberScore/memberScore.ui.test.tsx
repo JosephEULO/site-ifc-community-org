@@ -29,6 +29,13 @@ describe('the private member score (Joey, Nov 17)', () => {
     expect(nextSteps(s).map((p) => p.key)).toEqual(['projects_started', 'projects_joined']);
   });
 
+  it('leaves out parts whose feature is switched off and scales the rest to 100 (Code check M1)', () => {
+    const s = scoreFromCounts({ photo: 1, bio: 1, posts: 40, answered: 1, comments: 3 }, new Set(['connections', 'projects_started', 'projects_joined', 'challenge_entries', 'challenge_votes', 'events']));
+    expect(s.parts.map((p) => p.key)).toEqual(['photo', 'bio', 'role', 'place', 'posts', 'answered', 'comments']);
+    expect(s.score).toBe(Math.round((22 * 100) / 45));
+    expect(nextSteps(s).map((p) => p.key)).not.toContain('events');
+  });
+
   it('is off until the Super Admin switches it on', { timeout: 20000 }, async () => {
     renderAt('/members/maya-okafor', 'member');
     expect(await screen.findByRole('heading', { level: 1, name: 'Maya Okafor' }, W)).toBeInTheDocument();

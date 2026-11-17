@@ -6,7 +6,7 @@ import { adminStore } from '../api/adminStore';
 import { buildViewer, getFeed, getMemberById, getProjects } from '../api/mockApi';
 import { getMyConnections } from '../connections/mockConnections';
 import type { Viewer } from '../types';
-import { scoreFromCounts, type MemberScore } from './types';
+import { scoreFromCounts, type MemberScore, type ScorePartKey } from './types';
 
 const DAY = 86_400_000;
 
@@ -22,6 +22,15 @@ export async function getMyMemberScore(claimed: Viewer): Promise<MemberScore | n
   const others = recent.filter((p) => p.authorId !== me.id);
   const { connections } = await getMyConnections(viewer);
   const projects = (await getProjects()).filter((p) => !p.isDemo);
+  // Parts whose feature is switched off are left out (Code check M1).
+  const on = (id: Parameters<typeof adminStore.isModuleOn>[0]) => adminStore.isModuleOn(id);
+  const off = new Set<ScorePartKey>([
+    ...(on('connections') ? [] : ['connections' as const]),
+    ...(on('projects') && on('member_projects') ? [] : ['projects_started' as const]),
+    ...(on('projects') ? [] : ['projects_joined' as const]),
+    ...(on('challenges') ? [] : ['challenge_entries' as const, 'challenge_votes' as const]),
+    ...(on('events') ? [] : ['events' as const]),
+  ]);
   return scoreFromCounts({
     photo: me.avatar?.src ? 1 : 0,
     bio: me.bio.trim() ? 1 : 0,
@@ -29,8 +38,8 @@ export async function getMyMemberScore(claimed: Viewer): Promise<MemberScore | n
     place: me.location.trim() ? 1 : 0,
     posts: mine.length,
     answered: mine.filter((p) => p.comments.some((c) => c.authorId !== me.id && !c.hiddenAt && counts(c.authorId))).length,
-    comments: others.reduce((n, p) => n + p.comments.filter((c) => c.authorId === me.id && !c.hiddenAt && Date.parse(c.createdAt) >= since).length, 0),
+    comments: others.filter((p) => counts(p.authorId)).reduce((n, p) => n + p.comments.filter((c) => c.authorId === me.id && !c.hiddenAt && Date.parse(c.createdAt) >= since).length, 0),
     connections: connections.filter((c) => counts(c.member.id)).length,
     projects_started: projects.filter((p) => p.ownerId === me.id && p.kind !== 'Challenge').length,
-  });
+  }, off);
 }

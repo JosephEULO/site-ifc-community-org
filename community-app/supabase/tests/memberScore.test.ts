@@ -38,6 +38,9 @@ describe('member score', () => {
     // Ann comments on Ben's post twelve times; ten count. Her comments on her own posts don't count.
     for (let i = 0; i < 12; i++) await db.query("insert into public.comments (post_id, author_id, body) values ($1, $2, 'Reply ' || $3)", [bPost, a.id, i]);
     await db.query("insert into public.comments (post_id, author_id, body) values ($1, $2, 'Self')", [posts[3], a.id]);
+    // Comments on a demo person's post don't count either (Code check L1).
+    const demoPost = (await db.one<{ id: string }>("insert into public.posts (author_id, visibility, body) values ($1, 'public', 'Demo post') returning id", [demo.id])).id;
+    await db.query("insert into public.comments (post_id, author_id, body) values ($1, $2, 'To the demo')", [demoPost, a.id]);
     // A connection with Ben counts; one with the AI account doesn't.
     await db.query("insert into public.connections (requester_id, addressee_id, status) values ($1, $2, 'accepted'), ($1, $3, 'accepted')", [a.id, b.id, bot.id]);
 
@@ -63,6 +66,24 @@ describe('member score', () => {
     expect(await score(db)).toBeNull();
     await db.as(bot.id);
     expect(await score(db)).toBeNull();
+    // With Connections, Projects, Challenges and Events switched off, their parts are left out and the score is
+    // scaled to what's left (Code check M1): 29 of the 45 points still on offer is 64.
+    await db.asOwner();
+    await db.query(`insert into public.community_modules (id, enabled) values ('connections', false), ('projects', false), ('challenges', false), ('events', false)
+      on conflict (id) do update set enabled = false`);
+    await db.as(a.id);
+    const fewer = await score(db);
+    expect(fewer?.parts.map((p) => p.key)).toEqual(['photo', 'bio', 'role', 'place', 'posts', 'answered', 'comments']);
+    expect(fewer?.parts.reduce((n, p) => n + p.max, 0)).toBe(45);
+    expect(fewer?.score).toBe(64);
+    // Member projects off alone leaves out projects started but keeps projects joined.
+    await db.asOwner();
+    await db.query("update public.community_modules set enabled = true where id in ('connections', 'projects', 'challenges', 'events')");
+    await db.query("insert into public.community_modules (id, enabled) values ('member_projects', false) on conflict (id) do update set enabled = false");
+    await db.as(a.id);
+    const keys = (await score(db))?.parts.map((p) => p.key) ?? [];
+    expect(keys).toContain('projects_joined');
+    expect(keys).not.toContain('projects_started');
     // There is no way to ask about someone else: the only score function takes no member.
     await db.asOwner();
     expect(await db.one("select count(*)::int n from pg_proc where proname = 'my_member_score' and pronargs > 0")).toEqual({ n: 0 });

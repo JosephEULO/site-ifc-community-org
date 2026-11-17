@@ -47,13 +47,18 @@ export const SCORE_GROUPS: { id: string; parts: ScorePartKey[] }[] = [
   { id: 'events', parts: ['events'] },
 ];
 
-/** Points for each part from its count, with its cap. */
-export function scoreFromCounts(counts: Partial<Record<ScorePartKey, number>>): MemberScore {
-  const parts = SCORE_PARTS.map((p) => {
+/**
+ * Points for each part from its count, with its cap. Parts whose feature is switched off are left out, and the score is
+ * the points out of what's left, scaled to 100 (as the database does).
+ */
+export function scoreFromCounts(counts: Partial<Record<ScorePartKey, number>>, off: ReadonlySet<ScorePartKey> = new Set()): MemberScore {
+  const parts = SCORE_PARTS.filter((p) => !off.has(p.key)).map((p) => {
     const count = Math.max(0, counts[p.key] ?? 0);
     return { key: p.key, count, points: Math.min(count, p.cap) * p.each, max: p.cap * p.each };
   });
-  return { score: Math.min(100, parts.reduce((n, p) => n + p.points, 0)), parts };
+  const total = parts.reduce((n, p) => n + p.points, 0);
+  const available = parts.reduce((n, p) => n + p.max, 0);
+  return { score: available ? Math.round((total * 100) / available) : 0, parts };
 }
 
 /** The two parts with the most room left, cheapest to grow first: what the tips suggest. */

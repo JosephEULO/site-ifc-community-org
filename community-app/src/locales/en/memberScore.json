@@ -5,7 +5,7 @@
   "breakdown": "How it adds up",
   "points": "{{points}} of {{max}}",
   "tipsTitle": "To raise your {{name}}",
-  "how": "Counts your posts, comments and events from the last 90 days, plus your profile, connections, projects and Challenges. Posting more than a few times doesn’t add more; replies from other members do.",
+  "how": "Counts what you’ve done here lately and how complete your profile is. Each part has a limit, so posting more than a few times doesn’t add more; replies from other members do.",
   "groups": {
     "profile": "Profile",
     "posts": "Posts",
