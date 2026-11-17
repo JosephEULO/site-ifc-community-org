@@ -5,11 +5,11 @@
  */
 
 /**
- * The score's name on screen. Joey is still choosing it (Buzz Score, Momentum, Pulse, Spotlight or Spark), so this is
- * the one place to change it; every sentence that names it takes it from here. A language can give it its own
- * translation under memberScore:name.
+ * The score's name on screen (Joey, Nov 17: "SparkScore"; it was Buzz Score). It is a name, so it stays the same in
+ * every language. This is the one place to change it; every sentence that names it takes it from here, and a language
+ * can still give it its own form under memberScore:name. The code and the database keep calling it member_score.
  */
-export const MEMBER_SCORE_NAME = 'Buzz Score';
+export const MEMBER_SCORE_NAME = 'SparkScore';
 
 /** The parts of the score, in the order the card lists them, with what each is worth and how many count. */
 export const SCORE_PARTS = [
