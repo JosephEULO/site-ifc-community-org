@@ -40,6 +40,14 @@ export async function sendOnboardingInvite(viewer: Viewer, id: string, _again: b
   return { ok: true, value: null };
 }
 
+/** Removes a card for good (Code check L1). */
+export async function removeOnboardingSignup(viewer: Viewer, id: string): Promise<WriteResult<null>> {
+  if (viewer.member?.platformRole !== 'super_admin') return { ok: false, errors: ['Only the Super Admin can do that.'] };
+  cards = cards.filter((c) => c.id !== id);
+  tokens.delete(id);
+  return { ok: true, value: null };
+}
+
 export async function onboardingInvitePreview(token: string): Promise<InvitePreview | null> {
   const id = [...tokens.entries()].find(([, t]) => t === token)?.[0];
   const c = cards.find((x) => x.id === id && x.status !== 'joined');

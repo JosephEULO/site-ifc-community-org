@@ -1626,6 +1626,11 @@
     "inviteLabel": "Convidar {{name}}",
     "inviteAgainLabel": "Convidar {{name}} de novo",
     "copy": "Copiar link de convite",
-    "copyLabel": "Copiar o link de convite para {{name}}"
+    "copyLabel": "Copiar o link de convite para {{name}}",
+    "remove": "Remover",
+    "removeLabel": "Remover a inscrição de {{name}}",
+    "removeAsk": "Remover de vez a inscrição de {{name}}? As respostas são apagadas e o link de convite deixa de funcionar.",
+    "removeYes": "Sim, remover",
+    "removeKeep": "Manter"
   }
 }

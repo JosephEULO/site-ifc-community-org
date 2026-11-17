@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { isModuleOn } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { useSession } from '@/core/auth/session';
-import { listOnboardingSignups, ONBOARDING_IS_DEMO, onboardingInviteLink, sendOnboardingInvite, type OnboardingSignup } from '@/core/onboardingSignups';
+import { listOnboardingSignups, ONBOARDING_IS_DEMO, onboardingInviteLink, removeOnboardingSignup, sendOnboardingInvite, type OnboardingSignup } from '@/core/onboardingSignups';
 import { Button, Card, MockBadge, Pill } from '@/design-system';
 import { fmtDate, useT } from '@/core/i18n';
 import { Errors, inputClass } from './AdminDialog';
@@ -66,6 +66,7 @@ function SignupCard({ card: c }: { card: OnboardingSignup }) {
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const name = `${c.firstName} ${c.lastName}`;
   const place = [c.city, c.state, c.country].filter(Boolean).join(', ');
   const role = c.role === 'other' ? t('Onboarding.somethingElse', { role: c.roleOther ?? '' }) : c.role;
@@ -83,6 +84,15 @@ function SignupCard({ card: c }: { card: OnboardingSignup }) {
     const res = await sendOnboardingInvite(viewer, c.id, c.status === 'invited');
     setBusy(false);
     if (!res.ok) return setErrors(res.errors);
+    await queryClient.invalidateQueries({ queryKey: ['onboarding-signups'] });
+  };
+  const remove = async () => {
+    setErrors([]);
+    setBusy(true);
+    const res = await removeOnboardingSignup(viewer, c.id);
+    setBusy(false);
+    if (!res.ok) return setErrors(res.errors);
+    setConfirmRemove(false);
     await queryClient.invalidateQueries({ queryKey: ['onboarding-signups'] });
   };
 
@@ -112,12 +122,23 @@ function SignupCard({ card: c }: { card: OnboardingSignup }) {
         </label>
       )}
       <Errors errors={errors} />
-      {c.status !== 'joined' && (
+      {confirmRemove ? (
+        <div role="group" aria-label={t('Onboarding.removeLabel', { name })} className="mt-auto flex flex-col gap-2 border-t border-line pt-3">
+          <p className="text-sm">{t('Onboarding.removeAsk', { name })}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="danger" disabled={busy} className="px-4 py-2" onClick={remove}>{t('Onboarding.removeYes')}</Button>
+            <Button type="button" variant="secondary" disabled={busy} className="px-4 py-2" onClick={() => setConfirmRemove(false)}>{t('Onboarding.removeKeep')}</Button>
+          </div>
+        </div>
+      ) : (
         <div className="mt-auto flex flex-wrap gap-2 pt-1">
-          <Button type="button" disabled={busy} className="px-4 py-2" onClick={invite} aria-label={t(c.status === 'invited' ? 'Onboarding.inviteAgainLabel' : 'Onboarding.inviteLabel', { name })}>
-            {c.status === 'invited' ? t('Onboarding.inviteAgain') : t('Onboarding.invite')}
-          </Button>
-          <Button type="button" variant="secondary" className="px-4 py-2" onClick={copy} aria-label={t('Onboarding.copyLabel', { name })}>{t('Onboarding.copy')}</Button>
+          {c.status !== 'joined' && (<>
+            <Button type="button" disabled={busy} className="px-4 py-2" onClick={invite} aria-label={t(c.status === 'invited' ? 'Onboarding.inviteAgainLabel' : 'Onboarding.inviteLabel', { name })}>
+              {c.status === 'invited' ? t('Onboarding.inviteAgain') : t('Onboarding.invite')}
+            </Button>
+            <Button type="button" variant="secondary" className="px-4 py-2" onClick={copy} aria-label={t('Onboarding.copyLabel', { name })}>{t('Onboarding.copy')}</Button>
+          </>)}
+          <Button type="button" variant="ghost" className="px-3 py-2" onClick={() => { setErrors([]); setConfirmRemove(true); }} aria-label={t('Onboarding.removeLabel', { name })}>{t('Onboarding.remove')}</Button>
         </div>
       )}
     </Card>

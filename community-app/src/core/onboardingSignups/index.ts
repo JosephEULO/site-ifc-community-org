@@ -9,6 +9,7 @@ const api = (BACKEND === 'supabase' ? live : mock) as unknown as typeof mock;
 export const listOnboardingSignups = api.listOnboardingSignups;
 export const onboardingInviteLink = api.onboardingInviteLink;
 export const sendOnboardingInvite = api.sendOnboardingInvite;
+export const removeOnboardingSignup = api.removeOnboardingSignup;
 export const onboardingInvitePreview = api.onboardingInvitePreview;
 export const claimMyOnboardingSignup = api.claimMyOnboardingSignup;
 export const resetDemoOnboarding = api.resetDemoOnboarding;

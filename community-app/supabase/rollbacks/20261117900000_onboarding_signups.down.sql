@@ -1,5 +1,9 @@
 -- Undo 20261117900000_onboarding_signups: the sign-up cards, their limits and the Onboarding switch go away, and
 -- Brevo's day goes back to newsletters and confirm emails only. The cards are deleted with the table.
+drop trigger if exists forget_onboarding_card on public.profiles;
+drop trigger if exists forget_onboarding_card_on_delete on public.profiles;
+drop function if exists private.forget_onboarding_card();
+drop function if exists public.remove_onboarding_signup(uuid);
 drop function if exists public.claim_my_onboarding_signup();
 drop function if exists private.onboarding_country_code(text);
 drop function if exists public.onboarding_invite_preview(text);

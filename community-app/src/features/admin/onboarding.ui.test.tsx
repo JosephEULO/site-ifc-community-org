@@ -55,6 +55,24 @@ describe('Onboarding sign-ups in Admin, Members', () => {
     expect(screen.getByLabelText('Email')).toHaveValue('nia.reyes@example.test');
   });
 
+  it('removes a sign-up only after asking', { timeout: 20000 }, async () => {
+    adminStore.replaceModules({ onboarding: true });
+    useSession.setState({ accountId: 'admin' });
+    const user = userEvent.setup();
+    renderAt('/admin?tab=members');
+    const section = await screen.findByRole('region', { name: /^Onboarding/ }, W);
+    await within(section).findByRole('heading', { name: 'Nia Reyes' }, W);
+    await user.click(within(section).getByRole('button', { name: 'Remove Nia Reyes’s sign-up' }));
+    const ask = within(section).getByRole('group', { name: 'Remove Nia Reyes’s sign-up' });
+    expect(within(ask).getByText(/for good\?/)).toBeInTheDocument();
+    await user.click(within(ask).getByRole('button', { name: 'Keep it' }));
+    expect(within(section).getByRole('heading', { name: 'Nia Reyes' })).toBeInTheDocument();
+    await user.click(within(section).getByRole('button', { name: 'Remove Nia Reyes’s sign-up' }));
+    await user.click(within(section).getByRole('button', { name: 'Yes, remove' }));
+    await waitFor(() => expect(within(section).queryByRole('heading', { name: 'Nia Reyes' })).not.toBeInTheDocument(), W);
+    expect(within(section).getByRole('heading', { name: 'Tomás Oliveira dos Santos Pereira' })).toBeInTheDocument();
+  });
+
   it('is only for the Super Admin', { timeout: 20000 }, async () => {
     adminStore.replaceModules({ onboarding: true });
     useSession.setState({ accountId: 'moderator' });

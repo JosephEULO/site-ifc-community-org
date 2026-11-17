@@ -6,6 +6,15 @@
 -- the onboarding-invite server function, with a join link that only fills in the join form. When that person later
 -- signs in with the same email, their card fills the empty parts of their profile and turns "joined".
 -- A module ('onboarding'), off to start: while it's off the card is refused and nothing is stored.
+-- Needs file 56 (newsletter sign-up for visitors). If file 56 is ever run again, run this file again after it: 56
+-- redefines Brevo's daily room without the invite emails counted here.
+
+do $$
+begin
+  if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'newsletter_daily' and column_name = 'confirms') then
+    raise exception 'Run file 56 (newsletter sign-up for visitors) first.';
+  end if;
+end $$;
 
 insert into public.community_modules (id, enabled) values ('onboarding', false) on conflict (id) do nothing;
 
@@ -32,13 +41,14 @@ create table if not exists public.onboarding_signups (
   invite_count integer not null default 0 check (invite_count >= 0),
   joined_at timestamptz,
   profile_id uuid references public.profiles (id) on delete set null,
-  ip_hash bytea,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint onboarding_signups_other_needs_words check (role <> 'other' or role_other is not null)
 );
 create unique index if not exists onboarding_signups_email on public.onboarding_signups (email);
 create index if not exists onboarding_signups_newest on public.onboarding_signups (created_at desc);
+-- An earlier draft kept the connection hash on the card; it lives only with the attempts now.
+alter table public.onboarding_signups drop column if exists ip_hash;
 
 -- Attempts, for the limits (kept a day; no email, only hashes).
 create table if not exists public.onboarding_signup_attempts (
@@ -69,7 +79,8 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- 2. The card (anyone, with the anon key) ------------------------------------------------------------------------------
--- The connection the request came from, as the platform's gateway reports it, hashed. Null when there's none.
+-- The connection the request came from, hashed. Only Cloudflare's own header is used: a sender can write any
+-- x-forwarded-for they like. Null when there's none (those share one limited bucket).
 create or replace function private.onboarding_ip_hash() returns bytea
 language plpgsql stable set search_path = '' as $$
 declare h json; ip text;
@@ -79,7 +90,7 @@ begin
   exception when others then
     return null;
   end;
-  ip := btrim(coalesce(h ->> 'cf-connecting-ip', split_part(coalesce(h ->> 'x-forwarded-for', ''), ',', 1), ''));
+  ip := btrim(coalesce(h ->> 'cf-connecting-ip', ''));
   if ip = '' then return null; end if;
   return sha256(convert_to('ifc-onboarding-ip:' || ip, 'UTF8'));
 end $$;
@@ -131,27 +142,29 @@ begin
        'find_paid_work', 'come_to_events']::text[] then
     return jsonb_build_object('result', 'invalid', 'field', 'why_joining'); end if;
 
-  -- Limits: 5 an hour from one connection, 300 a day in all. Old attempts go.
+  -- Limits: 5 an hour from one connection; requests with no connection address share one bucket of 30 an hour;
+  -- 300 a day in all. Old attempts go.
   delete from public.onboarding_signup_attempts a where a.created_at < now() - interval '1 day';
-  if ih is not null and (select count(*) from public.onboarding_signup_attempts a
-                         where a.ip_hash = ih and a.created_at > now() - interval '1 hour') >= 5 then
+  if (select count(*) from public.onboarding_signup_attempts a
+      where a.ip_hash = coalesce(ih, sha256(convert_to('ifc-onboarding-ip:none', 'UTF8'))) and a.created_at > now() - interval '1 hour')
+     >= (case when ih is null then 30 else 5 end) then
     return jsonb_build_object('result', 'slow_down');
   end if;
   if (select count(*) from public.onboarding_signup_attempts) >= 300 then return jsonb_build_object('result', 'busy'); end if;
-  insert into public.onboarding_signup_attempts (ip_hash) values (ih);
+  insert into public.onboarding_signup_attempts (ip_hash) values (coalesce(ih, sha256(convert_to('ifc-onboarding-ip:none', 'UTF8'))));
 
   -- One card per email: a card not yet invited takes the newer answers; otherwise it stays as it is.
   select * into existing from public.onboarding_signups s where s.email = e for update;
   if found then
     if existing.status = 'new' then
       update public.onboarding_signups s set first_name = fn, last_name = ln, role = r, role_other = ro, country = co,
-        state = st, city = ci, work_link = wl, why_joining = why, ip_hash = coalesce(ih, s.ip_hash), updated_at = now()
+        state = st, city = ci, work_link = wl, why_joining = why, updated_at = now()
       where s.id = existing.id;
     end if;
     return jsonb_build_object('result', 'ok');
   end if;
-  insert into public.onboarding_signups (email, first_name, last_name, role, role_other, country, state, city, work_link, why_joining, ip_hash)
-  values (e, fn, ln, r, ro, co, st, ci, wl, why, ih);
+  insert into public.onboarding_signups (email, first_name, last_name, role, role_other, country, state, city, work_link, why_joining)
+  values (e, fn, ln, r, ro, co, st, ci, wl, why);
   return jsonb_build_object('result', 'ok');
 end $$;
 revoke execute on function public.onboarding_signup(text, text, text, text, text, text, text, text, text, text[]) from public;
@@ -269,5 +282,38 @@ begin
 end $$;
 revoke execute on function public.claim_my_onboarding_signup() from public, anon;
 grant execute on function public.claim_my_onboarding_signup() to authenticated;
+
+-- 5. Removing --------------------------------------------------------------------------------------------------------------
+-- The Super Admin removes a card (spam, a mistake, a request to forget them).
+create or replace function public.remove_onboarding_signup(signup uuid) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not private.is_super_admin() then raise exception 'permission denied for function remove_onboarding_signup'; end if;
+  delete from public.onboarding_signups s where s.id = signup;
+  return found;
+end $$;
+revoke execute on function public.remove_onboarding_signup(uuid) from public, anon;
+grant execute on function public.remove_onboarding_signup(uuid) to authenticated;
+
+-- A member's account deleted (or removed outright): the card they joined from goes too.
+create or replace function private.forget_onboarding_card() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if tg_op = 'DELETE' then
+    delete from public.onboarding_signups s where s.profile_id = old.id;
+    return old;
+  end if;
+  if new.deleted_at is not null and old.deleted_at is null then
+    delete from public.onboarding_signups s where s.profile_id = new.id;
+  end if;
+  return new;
+end $$;
+revoke execute on function private.forget_onboarding_card() from public, anon, authenticated;
+drop trigger if exists forget_onboarding_card on public.profiles;
+create trigger forget_onboarding_card after update of deleted_at on public.profiles
+  for each row execute function private.forget_onboarding_card();
+drop trigger if exists forget_onboarding_card_on_delete on public.profiles;
+create trigger forget_onboarding_card_on_delete before delete on public.profiles
+  for each row execute function private.forget_onboarding_card();
 
 revoke execute on function private.onboarding_ip_hash(), private.onboarding_text(text), private.onboarding_country_code(text) from public, anon, authenticated;

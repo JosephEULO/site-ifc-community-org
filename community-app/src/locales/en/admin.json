@@ -1626,6 +1626,11 @@
     "inviteLabel": "Invite {{name}}",
     "inviteAgainLabel": "Invite {{name}} again",
     "copy": "Copy invite link",
-    "copyLabel": "Copy the invite link for {{name}}"
+    "copyLabel": "Copy the invite link for {{name}}",
+    "remove": "Remove",
+    "removeLabel": "Remove {{name}}’s sign-up",
+    "removeAsk": "Remove {{name}}’s sign-up for good? Their answers are deleted and any invite link stops working.",
+    "removeYes": "Yes, remove",
+    "removeKeep": "Keep it"
   }
 }

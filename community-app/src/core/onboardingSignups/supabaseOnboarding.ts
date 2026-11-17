@@ -39,6 +39,12 @@ export async function sendOnboardingInvite(_claimed: Viewer, id: string, again: 
   return { ok: false, errors: [message] };
 }
 
+/** Removes a card for good; the database lets only the Super Admin do it. */
+export async function removeOnboardingSignup(_claimed: Viewer, id: string): Promise<WriteResult<null>> {
+  const { error } = await supabase().rpc('remove_onboarding_signup', { signup: id });
+  return error ? { ok: false, errors: [error.message || 'The sign-up couldn’t be removed.'] } : { ok: true, value: null };
+}
+
 export async function onboardingInvitePreview(token: string): Promise<InvitePreview | null> {
   const { data, error } = await supabase().rpc('onboarding_invite_preview', { token });
   return error || !data ? null : (data as InvitePreview);

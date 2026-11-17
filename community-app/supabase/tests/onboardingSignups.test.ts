@@ -17,7 +17,9 @@ const send = async (db: Db, c: Card = card) =>
     'select public.onboarding_signup($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::text[]) r',
     [c.email, c.first_name, c.last_name, c.role, c.role_other, c.country, c.state, c.city, c.work_link, c.why_joining],
   )).r;
-const fromIp = (db: Db, ip: string) => db.query("select set_config('request.headers', $1, true)", [JSON.stringify({ 'x-forwarded-for': `${ip}, 10.0.0.1` })]);
+const fromIp = (db: Db, ip: string) => db.query("select set_config('request.headers', $1, true)", [JSON.stringify({ 'cf-connecting-ip': ip, 'x-forwarded-for': `${ip}, 10.0.0.1` })]);
+const forged = (db: Db, ip: string) => db.query("select set_config('request.headers', $1, true)", [JSON.stringify({ 'x-forwarded-for': ip })]);
+const noHeaders = (db: Db) => db.query("select set_config('request.headers', '', true)");
 const switchOn = async (db: Db) => { await db.asOwner(); await db.query("update public.community_modules set enabled = true where id = 'onboarding'"); };
 
 describe('onboarding sign-ups', () => {
@@ -38,7 +40,8 @@ describe('onboarding sign-ups', () => {
     await db.asOwner();
     const row = await db.one<Record<string, unknown>>('select * from public.onboarding_signups');
     expect(row).toMatchObject({ email: 'new.person@example.test', first_name: 'Nia', role: 'Cinematographer', status: 'new', state: 'New Jersey', why_joining: ['find_collaborators', 'learn_and_grow'] });
-    expect(row.ip_hash).not.toBeNull();
+    // The connection is kept only with the attempts (Code check L2).
+    expect(row).not.toHaveProperty('ip_hash');
 
     // A plain member can't read cards either; the Super Admin can.
     const member = await person(db, 'Plain Member');
@@ -106,6 +109,48 @@ describe('onboarding sign-ups', () => {
     await db.as(null);
     await fromIp(db, '192.0.2.99');
     expect(await send(db, { ...card, email: 'late@example.test' })).toEqual({ result: 'busy' });
+  }));
+
+  it('ignores a made-up x-forwarded-for, and puts cards with no address in one shared bucket (Code check M1)', () => withDb(async (db) => {
+    await switchOn(db);
+    await db.as(null);
+    // A different forged address each time doesn't get past: they all count as "no address", 30 an hour together.
+    for (let i = 0; i < 30; i++) {
+      if (i % 2) await forged(db, `203.0.113.${i}`); else await noHeaders(db);
+      expect(await send(db, { ...card, email: `spam${i}@example.test` })).toEqual({ result: 'ok' });
+    }
+    await forged(db, '203.0.113.200');
+    expect(await send(db, { ...card, email: 'spam-more@example.test' })).toEqual({ result: 'slow_down' });
+    await noHeaders(db);
+    expect(await send(db, { ...card, email: 'spam-more@example.test' })).toEqual({ result: 'slow_down' });
+    // A real Cloudflare address has its own five.
+    await fromIp(db, '198.51.100.9');
+    expect(await send(db, { ...card, email: 'real@example.test' })).toEqual({ result: 'ok' });
+  }));
+
+  it("forgets a joined member's card when their account is deleted, and lets the Super Admin remove one (Code check M2, L1)", () => withDb(async (db) => {
+    await switchOn(db);
+    await db.as(null);
+    await send(db);
+    await send(db, { ...card, email: 'spam@example.test' });
+    await db.asOwner();
+    const nia = await person(db, 'Nia Reyes');
+    await db.query("update auth.users set email = 'new.person@example.test', email_confirmed_at = now() where id = $1", [nia.id]);
+    await db.as(nia.id);
+    await db.query('select public.claim_my_onboarding_signup()');
+    await db.asOwner();
+    await db.query('update public.profiles set deleted_at = now() where id = $1', [nia.id]);
+    expect(await db.rows('select email from public.onboarding_signups order by email')).toEqual([{ email: 'spam@example.test' }]);
+
+    const spam = (await db.one<{ id: string }>('select id from public.onboarding_signups')).id;
+    const mod = await person(db, 'Mod Person', { role: 'moderator' });
+    const admin = await person(db, 'Super Admin', { role: 'super_admin' });
+    await db.as(mod.id);
+    expect(await db.fails('select public.remove_onboarding_signup($1)', [spam])).toMatch(/permission denied/);
+    await db.as(admin.id);
+    expect((await db.one<{ r: boolean }>('select public.remove_onboarding_signup($1) r', [spam])).r).toBe(true);
+    await db.asOwner();
+    expect(await db.rows('select id from public.onboarding_signups')).toEqual([]);
   }));
 
   it('lets only the Super Admin make invite links and mark invites, and counts them toward Brevo', () => withDb(async (db) => {

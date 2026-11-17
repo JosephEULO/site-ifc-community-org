@@ -1626,6 +1626,11 @@
     "inviteLabel": "Invitar a {{name}}",
     "inviteAgainLabel": "Invitar de nuevo a {{name}}",
     "copy": "Copiar enlace de invitación",
-    "copyLabel": "Copiar el enlace de invitación para {{name}}"
+    "copyLabel": "Copiar el enlace de invitación para {{name}}",
+    "remove": "Eliminar",
+    "removeLabel": "Eliminar el registro de {{name}}",
+    "removeAsk": "¿Eliminar para siempre el registro de {{name}}? Se borran sus respuestas y el enlace de invitación deja de funcionar.",
+    "removeYes": "Sí, eliminar",
+    "removeKeep": "Conservarlo"
   }
 }
