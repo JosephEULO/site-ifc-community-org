@@ -5,6 +5,7 @@ import { resetDemoProjectsDir } from '@/core/projectsDir/mockStore';
 import { resetDemoPlaces } from '@/core/location/mockLocation';
 import { resetDemoEventsDir } from '@/core/eventsDir/mockStore';
 import { resetDemoOnboarding as resetDemoSignups } from '@/core/onboardingSignups/mockOnboarding';
+import { resetDemoBadges } from '@/core/badges/mockBadges';
 import { beforeEach } from 'vitest';
 import { store } from '@/core/api/store';
 import { postStore } from '@/core/api/postStore';
@@ -64,6 +65,7 @@ beforeEach(async () => {
   resetDemoPlaces();
   resetDemoEventsDir();
   resetDemoSignups();
+  resetDemoBadges();
   delete document.documentElement.dataset.theme;
   postStore.reset();
   eventStore.reset();

@@ -324,6 +324,10 @@
     "onboarding": {
       "label": "Cadastros de boas-vindas",
       "description": "O cartão de cadastro do site público guarda cada resposta aqui, em Admin, Membros, Boas-vindas, com um link de convite e um botão Convidar para cada pessoa. Enquanto estiver desligado, o cartão é recusado e nada é guardado. Começa desligado."
+    },
+    "badges": {
+      "label": "Selos",
+      "description": "Selos que os membros ganham pelo que fazem: uma primeira publicação, dez comentários no trabalho de outros, um primeiro projeto, entrar numa equipe, uma primeira inscrição num Desafio, um primeiro evento e mais. Cada selo é privado até o membro fixá-lo no perfil. Pessoas de demonstração e contas de IA nunca ganham selos. Começa desligado."
     }
   },
   "spaceModules": {

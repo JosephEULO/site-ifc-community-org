@@ -324,6 +324,10 @@
     "onboarding": {
       "label": "Inscriptions d’accueil",
       "description": "La carte d’inscription du site public enregistre chaque réponse ici, dans Admin, Membres, Accueil, avec un lien d’invitation et un bouton Inviter pour chaque personne. Tant que c’est désactivé, la carte est refusée et rien n’est enregistré. Désactivé au départ."
+    },
+    "badges": {
+      "label": "Badges",
+      "description": "Des badges que les membres gagnent pour ce qu’ils font : une première publication, dix commentaires sur le travail des autres, un premier projet, rejoindre une équipe, une première participation à un Défi, un premier événement et plus. Chaque badge reste privé jusqu’à ce que son membre l’épingle sur son profil. Les personnes de démonstration et les comptes IA n’en gagnent jamais. Désactivé au départ."
     }
   },
   "spaceModules": {

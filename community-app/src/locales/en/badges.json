@@ -1,0 +1,33 @@
+{
+  "title": "Your badges",
+  "private": "Only you see your badges. Pin the ones you want on your profile.",
+  "count": "{{earned}} of {{total}} earned",
+  "earnedOn": "Earned {{date}}",
+  "notYet": "Not earned yet",
+  "pin": "Pin to profile",
+  "unpin": "Unpin",
+  "pinLabel": "Pin {{badge}} to your profile",
+  "unpinLabel": "Take {{badge}} off your profile",
+  "onProfile": "On your profile",
+  "profileHeading": "Badges",
+  "names": {
+    "profile_ready": "Ready for Close-Up",
+    "first_post": "First Take",
+    "ten_comments": "Good Notes",
+    "first_connection": "First Connection",
+    "first_project": "Greenlit",
+    "joined_crew": "Crew Member",
+    "first_challenge_entry": "In the Running",
+    "first_event": "Front Row"
+  },
+  "how": {
+    "profile_ready": "Add a photo, a bio, a role and where you’re based.",
+    "first_post": "Write your first post.",
+    "ten_comments": "Comment on other members’ posts 10 times.",
+    "first_connection": "Make your first connection.",
+    "first_project": "Start your first project.",
+    "joined_crew": "Join someone else’s project team.",
+    "first_challenge_entry": "Enter your first Challenge.",
+    "first_event": "Go to your first event."
+  }
+}

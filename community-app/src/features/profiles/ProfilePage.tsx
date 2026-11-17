@@ -1,5 +1,7 @@
 import { ConnectButton } from '@/features/connections/ConnectButton';
 import { useQuery } from '@tanstack/react-query';
+import { MyBadgesCard } from '../badges/MyBadgesCard';
+import { PinnedBadges } from '../badges/PinnedBadges';
 import { MemberScoreCard } from '../memberScore/MemberScoreCard';
 import clsx from 'clsx';
 import { useState } from 'react';
@@ -86,6 +88,9 @@ export function ProfilePage() {
 
       {/* The member's own private score (Joey, Nov 17); never on anyone else's profile. */}
       {isOwner && <MemberScoreCard />}
+      {/* Badges (Nov 17): pinned ones for everyone; the member's own full set, private, only to them. */}
+      <PinnedBadges memberId={member.id} />
+      {isOwner && <MyBadgesCard />}
 
       {canEditPictures && <TabList tabs={profileTabs.map((x) => tabLabel[x])} current={tabLabel[current]} onChange={(label) => setTab(profileTabs.find((x) => tabLabel[x] === label) ?? 'Profile')} label={t('ProfilePage.sectionsLabel', { name: member.displayName })} />}
 

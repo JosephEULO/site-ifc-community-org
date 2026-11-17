@@ -324,6 +324,10 @@
     "onboarding": {
       "label": "Registros de bienvenida",
       "description": "La tarjeta de registro del sitio público guarda cada respuesta aquí, en Administración, Miembros, Bienvenida, con un enlace de invitación y un botón Invitar para cada persona. Mientras está apagado, la tarjeta se rechaza y no se guarda nada. Empieza apagado."
+    },
+    "badges": {
+      "label": "Insignias",
+      "description": "Insignias que los miembros ganan por lo que hacen: una primera publicación, diez comentarios en el trabajo de otros, un primer proyecto, unirse a un equipo, una primera participación en un Desafío, un primer evento y más. Cada insignia es privada hasta que su miembro la fija en su perfil. Las personas de demostración y las cuentas de IA nunca las ganan. Empieza desactivado."
     }
   },
   "spaceModules": {

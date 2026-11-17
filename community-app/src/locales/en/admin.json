@@ -324,6 +324,10 @@
     "onboarding": {
       "label": "Onboarding sign-ups",
       "description": "The sign-up card on the public front site saves each answer here, in Admin, Members, Onboarding, with an invite link and an Invite button for each person. While it’s off the card is refused and nothing is stored. Starts off."
+    },
+    "badges": {
+      "label": "Badges",
+      "description": "Badges members earn for things they do: a first post, ten comments on others’ work, a first project, joining a crew, a first Challenge entry, a first event and more. Each badge is private to its member until they pin it to their profile. Demo people and AI accounts never earn them. Starts off."
     }
   },
   "spaceModules": {
