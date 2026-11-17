@@ -1,20 +1,18 @@
 import { useState } from 'react';
-import logoColor from '@/assets/brand/ifc-logo-color.webp';
+import logoClapper from '@/assets/brand/ifc-logo-clapper.svg';
 import logoLight from '@/assets/brand/ifc-logo-light.webp';
 import logoMonoSvg from '@/assets/brand/ifc-logo.svg?raw';
 
 /**
- * Indie Film Collective logo: Joey's full-colour artwork, flat version (white "indie film",
- * red dot, gold "COLLECTIVE", gold viewfinder corners, tagline). Earlier versions are kept as
- * ifc-logo-color-gradient* and ifc-logo-color-flat-v1*. The bundled file is a cleaned,
- * resized copy of his PNG (480px wide: twice the largest size it is shown at); the cleaned full-size master is src/assets/brand/ifc-logo-color-master.png.
- * The preview build inlines it into the page. If an image can't load in some host page,
- * the plain one-colour vector logo (traced from his black version) takes its place.
- * On the light theme, his light-background version is used (black "indie film", red dot, gold
- * "COLLECTIVE" and corners): his file with its white background made transparent, cropped and
- * resized to 480px. Full-size master: src/assets/brand/ifc-logo-light-master.png.
+ * Indie Film Collective logo: Joey's clapper artwork (Nov 17: "Replace the logo with this"), a yellow clapper over
+ * white "indie film" and yellow "COLLECTIVE". The bundled file is a vector traced from his PNG, which is kept as
+ * src/assets/brand/ifc-logo-clapper-original.png; the trace drops the rough cut-out (the yellow halo, the specks in
+ * the white letters and around the top) and keeps his two colours and shapes. Its white words need a dark
+ * background, so on the light theme his earlier light-background logo is still used until there is a light version
+ * of this one. The earlier dark logo files (ifc-logo-color*) are kept for going back.
+ * If an image can't load in some host page, the plain one-colour vector logo takes its place.
  */
-export const IFC_LOGO_RATIO = 1934 / 657;
+export const IFC_LOGO_RATIO = 950 / 1164;
 const LIGHT_LOGO_RATIO = 1930 / 631;
 
 export function IfcLogo({ className, title = 'Indie Film Collective', onLight = false }: { className?: string; title?: string; /** Use the light-background logo. */ onLight?: boolean }) {
@@ -24,10 +22,10 @@ export function IfcLogo({ className, title = 'Indie Film Collective', onLight = 
   }
   return (
     <img
-      src={onLight ? logoLight : logoColor}
+      src={onLight ? logoLight : logoClapper}
       alt={title}
-      width={480}
-      height={onLight ? 157 : 163}
+      width={onLight ? 480 : 950}
+      height={onLight ? 157 : 1164}
       decoding="async"
       onError={() => setFailed(true)}
       className={className}

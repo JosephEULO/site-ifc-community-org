@@ -71,17 +71,24 @@ function PageLoading() {
   );
 }
 
-/** The Indie Film Collective logo (Joey's own artwork), linking home. Its tagline is part of the artwork. */
-function Wordmark({ size = 'sidebar', small = false }: { size?: 'sidebar' | 'header'; small?: boolean }) {
+/**
+ * The Indie Film Collective logo (Joey's clapper artwork), linking home. It is a tall, stacked logo, so it is sized by
+ * height. Its white words need a dark background: the Studio side menu is always dark, so it shows there on either
+ * theme; elsewhere the light theme keeps his light-background logo, which is wide and sized by width.
+ */
+function Wordmark({ size = 'sidebar', small = false, alwaysDark = false }: { size?: 'sidebar' | 'header'; small?: boolean; alwaysDark?: boolean }) {
   const { theme } = useTheme();
   const { t } = useT('app');
+  const onLight = theme === 'light' && !alwaysDark;
   return (
-    <Link to="/" aria-label={t('Wordmark.home')} className="group block">
+    <Link to="/" aria-label={t('Wordmark.home')} className={clsx('group block', size === 'sidebar' && !onLight && 'w-fit')}>
       <IfcLogo
-        onLight={theme === 'light'}
+        onLight={onLight}
         className={clsx(
-          'block h-auto transition-opacity duration-200 group-hover:opacity-90',
-          size === 'sidebar' ? (small ? 'w-full max-w-[176px]' : 'w-full max-w-[224px]') : 'w-[160px] sm:w-[176px]',
+          'block max-w-full transition-opacity duration-200 group-hover:opacity-90',
+          onLight
+            ? (size === 'sidebar' ? (small ? 'h-auto w-full max-w-[176px]' : 'h-auto w-full max-w-[224px]') : 'h-auto w-[160px] sm:w-[176px]')
+            : (size === 'sidebar' ? (small ? 'h-28 w-auto' : 'h-32 w-auto') : 'h-12 w-auto'),
         )}
       />
     </Link>
@@ -167,7 +174,7 @@ export function AppShell() {
         {/* Desktop sidebar */}
         {studio ? (
           <aside aria-label={t('AppShell.siteNavigation')} className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 overflow-y-auto overscroll-contain border-r border-line bg-[#0b0b0c] px-4 pb-6 pt-5 lg:flex">
-            <div className="px-1"><Wordmark /></div>
+            <div className="px-1"><Wordmark alwaysDark /></div>
             <StudioNav modules={modules} activeId={activeId} />
             <BuildInfo className="mt-auto" />
           </aside>
