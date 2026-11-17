@@ -72,7 +72,8 @@
     "demoBadge": "Preview: makes a demo profile in this browser",
     "creating": "Creating…",
     "create": "Create my account",
-    "newsletterNote": "You'll get our newsletter. You can turn it off anytime in Settings."
+    "newsletterNote": "You'll get our newsletter. You can turn it off anytime in Settings.",
+    "inviteFilled": "Welcome, {{name}}. We filled this in from your sign-up. Choose a password to finish."
   },
   "ForgotPasswordPage": {
     "intro": "Enter the email you joined with and we'll send a link to set a new password.",

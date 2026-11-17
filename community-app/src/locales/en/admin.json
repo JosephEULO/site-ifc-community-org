@@ -320,6 +320,10 @@
     "languages": {
       "label": "Languages",
       "description": "The site in English, Spanish, French and Portuguese: members pick their language in Settings, the footer or when they join, and the site’s own words, emails and notifications follow it. Also translates what members write into each reader’s language, with “See original” on every translation (free Cloudflare Workers AI allowance; the original shows with a Translate button when it runs out). Choose the languages and the translation switch just below this switch. Off: English only."
+    },
+    "onboarding": {
+      "label": "Onboarding sign-ups",
+      "description": "The sign-up card on the public front site saves each answer here, in Admin, Members, Onboarding, with an invite link and an Invite button for each person. While it’s off the card is refused and nothing is stored. Starts off."
     }
   },
   "spaceModules": {
@@ -1581,5 +1585,47 @@
     "none": "No Ambassadors yet.",
     "hostsSpace": "hosts {{space}}",
     "removeLabel": "Remove {{name}} from the Ambassador program"
+  },
+  "Onboarding": {
+    "title": "Onboarding",
+    "intro": "Sign-up cards from the public website, newest first. Invite emails the person a link to join that fills in their name and email; when they sign in with that email, their card fills the rest of their profile and turns Joined.",
+    "off": "Onboarding sign-ups are off, so the website’s sign-up card isn’t saved yet.",
+    "openModules": "Turn it on in Modules",
+    "none": "No sign-ups yet.",
+    "allJoined": "Everyone who signed up has joined.",
+    "joined_one": "Joined ({{count}})",
+    "joined_other": "Joined ({{count}})",
+    "status": {
+      "new": "New",
+      "invited": "Invited",
+      "joined": "Joined"
+    },
+    "email": "Email",
+    "role": "Role",
+    "place": "Location",
+    "work": "Work",
+    "why": "Joining to",
+    "somethingElse": "Something else: {{role}}",
+    "reasons": {
+      "find_collaborators": "Find collaborators",
+      "cast_or_crew": "Cast or crew a project",
+      "learn_and_grow": "Learn and grow",
+      "get_work_seen": "Get my work seen",
+      "find_paid_work": "Find paid work",
+      "come_to_events": "Come to events"
+    },
+    "signedUp": "Signed up {{date}}",
+    "invitedOn_one": "Invited {{date}}",
+    "invitedOn_other": "Invited {{date}} ({{count}} times)",
+    "joinedOn": "Joined {{date}}",
+    "linkLabel": "Invite link (works for 30 days)",
+    "copied": "Copied. Paste it anywhere to send it yourself.",
+    "linkFor": "Invite link for {{name}}",
+    "invite": "Invite",
+    "inviteAgain": "Invite again",
+    "inviteLabel": "Invite {{name}}",
+    "inviteAgainLabel": "Invite {{name}} again",
+    "copy": "Copy invite link",
+    "copyLabel": "Copy the invite link for {{name}}"
   }
 }

@@ -72,7 +72,8 @@
     "demoBadge": "Prévia: cria um perfil de demonstração neste navegador",
     "creating": "Criando…",
     "create": "Criar minha conta",
-    "newsletterNote": "Você vai receber nossa newsletter. Pode desativá-la quando quiser em Configurações."
+    "newsletterNote": "Você vai receber nossa newsletter. Pode desativá-la quando quiser em Configurações.",
+    "inviteFilled": "Boas-vindas, {{name}}. Preenchemos isto com o seu cadastro. Escolha uma senha para terminar."
   },
   "ForgotPasswordPage": {
     "intro": "Digite o e-mail com que você se cadastrou e enviaremos um link para criar uma nova senha.",

@@ -320,6 +320,10 @@
     "languages": {
       "label": "Langues",
       "description": "Le site en anglais, espagnol, français et portugais : les membres choisissent leur langue dans Paramètres, le pied de page ou à l’inscription, et les textes du site, les e-mails et les notifications suivent. Traduit aussi ce que les membres écrivent dans la langue de chaque lecteur, avec « Voir l’original » sur chaque traduction (quota gratuit de Cloudflare Workers AI ; quand il est épuisé, l’original s’affiche avec un bouton Traduire). Choisissez les langues et l’interrupteur de traduction juste sous cet interrupteur. Désactivé : anglais uniquement."
+    },
+    "onboarding": {
+      "label": "Inscriptions d’accueil",
+      "description": "La carte d’inscription du site public enregistre chaque réponse ici, dans Admin, Membres, Accueil, avec un lien d’invitation et un bouton Inviter pour chaque personne. Tant que c’est désactivé, la carte est refusée et rien n’est enregistré. Désactivé au départ."
     }
   },
   "spaceModules": {
@@ -1581,5 +1585,47 @@
     "none": "Pas encore d’ambassadeurs.",
     "hostsSpace": "anime {{space}}",
     "removeLabel": "Retirer {{name}} du programme des ambassadeurs"
+  },
+  "Onboarding": {
+    "title": "Accueil",
+    "intro": "Cartes d’inscription du site public, de la plus récente à la plus ancienne. Inviter envoie à la personne un lien pour rejoindre qui remplit son nom et son e-mail ; quand elle se connecte avec cet e-mail, sa carte complète le reste de son profil et passe à Inscrit.",
+    "off": "Les inscriptions d’accueil sont désactivées : la carte du site n’est pas encore enregistrée.",
+    "openModules": "Activez-les dans Modules",
+    "none": "Aucune inscription pour l’instant.",
+    "allJoined": "Toutes les personnes inscrites ont rejoint.",
+    "joined_one": "Inscrits ({{count}})",
+    "joined_other": "Inscrits ({{count}})",
+    "status": {
+      "new": "Nouveau",
+      "invited": "Invité",
+      "joined": "Inscrit"
+    },
+    "email": "E-mail",
+    "role": "Rôle",
+    "place": "Lieu",
+    "work": "Travail",
+    "why": "Rejoint pour",
+    "somethingElse": "Autre chose : {{role}}",
+    "reasons": {
+      "find_collaborators": "Trouver des collaborateurs",
+      "cast_or_crew": "Trouver acteurs ou équipe",
+      "learn_and_grow": "Apprendre et progresser",
+      "get_work_seen": "Faire voir mon travail",
+      "find_paid_work": "Trouver du travail payé",
+      "come_to_events": "Venir aux événements"
+    },
+    "signedUp": "Inscrit le {{date}}",
+    "invitedOn_one": "Invité le {{date}}",
+    "invitedOn_other": "Invité le {{date}} ({{count}} fois)",
+    "joinedOn": "A rejoint le {{date}}",
+    "linkLabel": "Lien d’invitation (valable 30 jours)",
+    "copied": "Copié. Collez-le où vous voulez pour l’envoyer vous-même.",
+    "linkFor": "Lien d’invitation pour {{name}}",
+    "invite": "Inviter",
+    "inviteAgain": "Inviter à nouveau",
+    "inviteLabel": "Inviter {{name}}",
+    "inviteAgainLabel": "Inviter à nouveau {{name}}",
+    "copy": "Copier le lien d’invitation",
+    "copyLabel": "Copier le lien d’invitation pour {{name}}"
   }
 }

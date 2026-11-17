@@ -42,6 +42,7 @@ export const COMMUNITY_MODULES = [
   { id: 'languages', label: 'Languages', description: 'The site in English, Spanish, French and Portuguese: members pick their language in Settings, the footer or when they join, and the site’s own words, emails and notifications follow it. Also translates what members write into each reader’s language, with “See original” on every translation (free Cloudflare Workers AI allowance; the original shows with a Translate button when it runs out). Choose the languages and the translation switch just below this switch. Off: English only.' },
   { id: 'member_perks', label: 'Member perks', description: 'Discounts from local businesses and gear houses, members-only screenings and other perks the team lists, each with a code or link. Members only.' },
   { id: 'member_score', label: MEMBER_SCORE_NAME, description: 'A private activity score for each member, on their own profile and home page, with a breakdown and tips to raise it. Only the member sees their own: no one else, no rankings. Demo people and AI accounts never count. Starts off.' },
+  { id: 'onboarding', label: 'Onboarding sign-ups', description: 'The sign-up card on the public front site saves each answer here, in Admin, Members, Onboarding, with an invite link and an Invite button for each person. While it’s off the card is refused and nothing is stored. Starts off.' },
   // Free services (Joey, 2026-11-16). Each starts off and can only be switched on once its keys are saved in Admin, API keys.
   { id: 'turnstile', label: 'Cloudflare Turnstile', description: 'A quiet “I’m human” check on sign-up, sign-in, password reset, new posts and comments, against spam accounts and spam posts. Most people never see a puzzle. Messages, Lounge chat, applications and event submissions don’t ask. After one check a member can post for 30 minutes; the team doesn’t need it. Needs its keys in Admin, API keys; for sign-in, also switch on CAPTCHA protection in Supabase after this.' },
   { id: 'posthog', label: 'PostHog analytics', description: 'Which pages members use and where they drop off, and errors as they happen, in PostHog. No session recordings; typing and page text are never sent; members are counted by an id only, and browsers asking not to be tracked aren’t. Needs its project token in Admin, API keys.' },
@@ -50,7 +51,7 @@ export const COMMUNITY_MODULES = [
 ] as const;
 /** Modules that start switched off until the Super Admin turns them on. */
 // Demo content starts on in the preview only (not in tests, which switch it on themselves); off on the live site.
-export const MODULES_OFF_BY_DEFAULT: ReadonlySet<string> = new Set(['fiscal_sponsorship', 'member_score', 'turnstile', 'posthog', 'realtime_video', 'web_analytics', 'newsletter', 'push_notifications', ...(BACKEND !== 'supabase' && import.meta.env.MODE !== 'test' ? [] : ['demo_content'])]);
+export const MODULES_OFF_BY_DEFAULT: ReadonlySet<string> = new Set(['fiscal_sponsorship', 'member_score', 'onboarding', 'turnstile', 'posthog', 'realtime_video', 'web_analytics', 'newsletter', 'push_notifications', ...(BACKEND !== 'supabase' && import.meta.env.MODE !== 'test' ? [] : ['demo_content'])]);
 export type CommunityModuleId = (typeof COMMUNITY_MODULES)[number]['id'];
 
 /** Switches each Space has. */

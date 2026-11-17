@@ -14,6 +14,7 @@ import { Avatar, Button, Card, MockBadge, Pill, RoleLine, Skeleton } from '@/des
 import { AdminDialog, Errors, inputClass, labelClass } from './AdminDialog';
 import { useAdminMutation } from './useAdminMutation';
 import { MoveToTrash } from './MoveToTrash';
+import { OnboardingSection } from './OnboardingSection';
 import { cancelMemberInvite, listMemberInvites, OPERATIONS_ARE_DEMO, resendMemberInvite, type MemberInviteRow } from '@/core/operations';
 import { longDate, tierLabel } from './adminFormat';
 import { Trans, useT } from '@/core/i18n';
@@ -156,6 +157,7 @@ export function MembersPanel() {
         </div>
         <Button type="button" onClick={() => setAdding(true)}>{t('MembersPanel.add')}</Button>
       </div>
+      {viewer.member?.platformRole === 'super_admin' && <OnboardingSection />}
       {moderate.errors.length > 0 && <p role="alert" className="text-sm text-danger">{moderate.errors[0]}</p>}
       {!data ? <Skeleton className="h-40" /> : (
         <ul className="grid gap-3 lg:grid-cols-2">

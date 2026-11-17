@@ -320,6 +320,10 @@
     "languages": {
       "label": "Idiomas",
       "description": "El sitio en inglés, español, francés y portugués: los miembros eligen su idioma en Configuración, en el pie de página o al unirse, y los textos propios del sitio, los correos y las notificaciones lo siguen. También traduce lo que escriben los miembros al idioma de cada lector, con «Ver original» en cada traducción (cuota gratuita de Cloudflare Workers AI; cuando se agota, se muestra el original con un botón Traducir). Elige los idiomas y el interruptor de traducción justo debajo de este interruptor. Desactivado: solo inglés."
+    },
+    "onboarding": {
+      "label": "Registros de bienvenida",
+      "description": "La tarjeta de registro del sitio público guarda cada respuesta aquí, en Administración, Miembros, Bienvenida, con un enlace de invitación y un botón Invitar para cada persona. Mientras está apagado, la tarjeta se rechaza y no se guarda nada. Empieza apagado."
     }
   },
   "spaceModules": {
@@ -1581,5 +1585,47 @@
     "none": "Aún no hay embajadores.",
     "hostsSpace": "a cargo de {{space}}",
     "removeLabel": "Quitar a {{name}} del programa de embajadores"
+  },
+  "Onboarding": {
+    "title": "Bienvenida",
+    "intro": "Tarjetas de registro del sitio web público, de la más reciente a la más antigua. Invitar envía a la persona un enlace para unirse que rellena su nombre y correo; cuando inicia sesión con ese correo, su tarjeta completa el resto del perfil y pasa a Se unió.",
+    "off": "Los registros de bienvenida están apagados, así que la tarjeta del sitio web todavía no se guarda.",
+    "openModules": "Actívalo en Módulos",
+    "none": "Todavía no hay registros.",
+    "allJoined": "Todas las personas registradas ya se unieron.",
+    "joined_one": "Se unieron ({{count}})",
+    "joined_other": "Se unieron ({{count}})",
+    "status": {
+      "new": "Nuevo",
+      "invited": "Invitado",
+      "joined": "Se unió"
+    },
+    "email": "Correo",
+    "role": "Rol",
+    "place": "Ubicación",
+    "work": "Trabajo",
+    "why": "Se une para",
+    "somethingElse": "Otra cosa: {{role}}",
+    "reasons": {
+      "find_collaborators": "Encontrar colaboradores",
+      "cast_or_crew": "Buscar elenco o equipo",
+      "learn_and_grow": "Aprender y crecer",
+      "get_work_seen": "Mostrar mi trabajo",
+      "find_paid_work": "Encontrar trabajo pagado",
+      "come_to_events": "Ir a eventos"
+    },
+    "signedUp": "Se registró el {{date}}",
+    "invitedOn_one": "Invitado el {{date}}",
+    "invitedOn_other": "Invitado el {{date}} ({{count}} veces)",
+    "joinedOn": "Se unió el {{date}}",
+    "linkLabel": "Enlace de invitación (válido 30 días)",
+    "copied": "Copiado. Pégalo donde quieras para enviarlo tú.",
+    "linkFor": "Enlace de invitación para {{name}}",
+    "invite": "Invitar",
+    "inviteAgain": "Invitar de nuevo",
+    "inviteLabel": "Invitar a {{name}}",
+    "inviteAgainLabel": "Invitar de nuevo a {{name}}",
+    "copy": "Copiar enlace de invitación",
+    "copyLabel": "Copiar el enlace de invitación para {{name}}"
   }
 }

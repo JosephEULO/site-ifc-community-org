@@ -320,6 +320,10 @@
     "languages": {
       "label": "Idiomas",
       "description": "O site em inglês, espanhol, francês e português: os membros escolhem o idioma em Configurações, no rodapé ou ao entrar, e os textos do próprio site, os e-mails e as notificações seguem essa escolha. Também traduz o que os membros escrevem para o idioma de cada leitor, com “Ver original” em cada tradução (cota gratuita do Cloudflare Workers AI; quando acaba, o original aparece com um botão Traduzir). Escolha os idiomas e a chave de tradução logo abaixo desta chave. Desativado: só inglês."
+    },
+    "onboarding": {
+      "label": "Cadastros de boas-vindas",
+      "description": "O cartão de cadastro do site público guarda cada resposta aqui, em Admin, Membros, Boas-vindas, com um link de convite e um botão Convidar para cada pessoa. Enquanto estiver desligado, o cartão é recusado e nada é guardado. Começa desligado."
     }
   },
   "spaceModules": {
@@ -1581,5 +1585,47 @@
     "none": "Ainda não há embaixadores.",
     "hostsSpace": "cuida de {{space}}",
     "removeLabel": "Remover {{name}} do programa de embaixadores"
+  },
+  "Onboarding": {
+    "title": "Boas-vindas",
+    "intro": "Cartões de cadastro do site público, do mais recente ao mais antigo. Convidar envia à pessoa um link para entrar que preenche o nome e o e-mail; quando ela entra com esse e-mail, o cartão completa o resto do perfil e passa para Entrou.",
+    "off": "Os cadastros de boas-vindas estão desligados, então o cartão do site ainda não é guardado.",
+    "openModules": "Ligue em Módulos",
+    "none": "Nenhum cadastro ainda.",
+    "allJoined": "Todos que se cadastraram já entraram.",
+    "joined_one": "Entraram ({{count}})",
+    "joined_other": "Entraram ({{count}})",
+    "status": {
+      "new": "Novo",
+      "invited": "Convidado",
+      "joined": "Entrou"
+    },
+    "email": "E-mail",
+    "role": "Função",
+    "place": "Local",
+    "work": "Trabalho",
+    "why": "Entrando para",
+    "somethingElse": "Outra coisa: {{role}}",
+    "reasons": {
+      "find_collaborators": "Encontrar colaboradores",
+      "cast_or_crew": "Montar elenco ou equipe",
+      "learn_and_grow": "Aprender e crescer",
+      "get_work_seen": "Mostrar meu trabalho",
+      "find_paid_work": "Encontrar trabalho pago",
+      "come_to_events": "Ir a eventos"
+    },
+    "signedUp": "Cadastrou-se em {{date}}",
+    "invitedOn_one": "Convidado em {{date}}",
+    "invitedOn_other": "Convidado em {{date}} ({{count}} vezes)",
+    "joinedOn": "Entrou em {{date}}",
+    "linkLabel": "Link de convite (vale 30 dias)",
+    "copied": "Copiado. Cole onde quiser para enviar você mesmo.",
+    "linkFor": "Link de convite para {{name}}",
+    "invite": "Convidar",
+    "inviteAgain": "Convidar de novo",
+    "inviteLabel": "Convidar {{name}}",
+    "inviteAgainLabel": "Convidar {{name}} de novo",
+    "copy": "Copiar link de convite",
+    "copyLabel": "Copiar o link de convite para {{name}}"
   }
 }

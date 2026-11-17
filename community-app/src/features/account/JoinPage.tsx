@@ -1,5 +1,7 @@
-import { useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router';
+import { useQuery } from '@tanstack/react-query';
+import { isInviteToken, onboardingInvitePreview } from '@/core/onboardingSignups';
 import { BACKEND, buildViewer, createDemoAccount, isModuleOn, signUp } from '@/core/api';
 import { claimReferral, forgetReferral, pendingReferral } from '@/core/billing';
 import type { Viewer } from '@/core/types';
@@ -43,6 +45,17 @@ export function JoinPage() {
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  // An invite link from Admin, Members, Onboarding (file 67): fill in the form from the person's sign-up card, once.
+  const [params] = useSearchParams();
+  const inviteToken = params.get('invite');
+  const { data: invite } = useQuery({
+    queryKey: ['onboarding-invite', inviteToken], queryFn: () => onboardingInvitePreview(inviteToken!),
+    enabled: isInviteToken(inviteToken) && isModuleOn('onboarding'), staleTime: Infinity,
+  });
+  useEffect(() => {
+    if (!invite) return;
+    setInput((v) => ({ ...v, firstName: v.firstName || invite.firstName, lastName: v.lastName || invite.lastName, email: v.email || invite.email }));
+  }, [invite]);
 
   if (sentTo) {
     return (
@@ -109,6 +122,7 @@ export function JoinPage() {
       intro={t('JoinPage.intro')}
       footer={<>{t('JoinPage.alreadyAsk')} <Link to="/sign-in" className="text-tungsten hover:underline">{t('SignInPage.title')}</Link></>}
     >
+      {invite && <p role="status" className="text-sm text-tungsten">{t('JoinPage.inviteFilled', { name: invite.firstName })}</p>}
       <OAuthButtons />
       <OrDivider />
       <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-4">

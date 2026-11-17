@@ -24,6 +24,7 @@ import { BuildInfo } from './BuildInfo';
 import { LanguageSync } from '@/features/languages/LanguageSync';
 import { LanguagePicker } from '@/features/languages/LanguagePicker';
 import { ModuleSync } from '@/features/account/ModuleSync';
+import { OnboardingClaim } from '@/features/account/OnboardingClaim';
 import { ServiceSync } from '@/features/services/ServiceSync';
 import { OutreachSync } from '@/features/outreach/OutreachSync';
 import { SiteFooter } from '@/features/outreach/SiteFooter';
@@ -165,6 +166,7 @@ export function AppShell() {
       <QuietBoundary name="SessionSync"><SessionSync /></QuietBoundary>
       <QuietBoundary name="LiveStatusSync"><LiveStatusSync /></QuietBoundary>
       <QuietBoundary name="ModuleSync"><ModuleSync /></QuietBoundary>
+      <QuietBoundary name="OnboardingClaim"><OnboardingClaim /></QuietBoundary>
       <QuietBoundary name="LanguageSync"><LanguageSync /></QuietBoundary>
       <QuietBoundary name="ServiceSync"><ServiceSync /></QuietBoundary>
       <QuietBoundary name="OutreachSync"><OutreachSync /></QuietBoundary>

@@ -72,7 +72,8 @@
     "demoBadge": "Aperçu : crée un profil de démo dans ce navigateur",
     "creating": "Création…",
     "create": "Créer mon compte",
-    "newsletterNote": "Vous recevrez notre newsletter. Vous pouvez la désactiver à tout moment dans les Paramètres."
+    "newsletterNote": "Vous recevrez notre newsletter. Vous pouvez la désactiver à tout moment dans les Paramètres.",
+    "inviteFilled": "Bienvenue, {{name}}. Nous avons rempli ceci d’après votre inscription. Choisissez un mot de passe pour terminer."
   },
   "ForgotPasswordPage": {
     "intro": "Saisissez l’e-mail avec lequel vous avez rejoint et nous vous enverrons un lien pour choisir un nouveau mot de passe.",
