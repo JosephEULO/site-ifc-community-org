@@ -1,10 +1,9 @@
 {
   "title": "Seu {{name}}",
   "private": "Só você pode ver isto. Não aparece para mais ninguém, e não há rankings.",
-  "meter": "Seu {{name}}, de 100",
+  "meter": "Seu {{name}}: {{score}} de 100",
   "breakdown": "Como soma",
   "points": "{{points}} de {{max}}",
-  "tipsTitle": "Para aumentar seu {{name}}",
   "how": "Conta o que você fez aqui recentemente e quão completo está seu perfil. Cada parte tem um limite, então publicar mais do que algumas vezes não soma mais; as respostas de outros membros, sim.",
   "groups": {
     "profile": "Perfil",
@@ -29,5 +28,8 @@
     "challenge_entries": "Participe de um Challenge.",
     "challenge_votes": "Vote em um Challenge.",
     "events": "Diga que vai a um evento."
-  }
+  },
+  "nudgeLead": "Para aumentar seu {{name}}:",
+  "nudgeGain_one": "Até {{count}} ponto a mais.",
+  "nudgeGain_other": "Até {{count}} pontos a mais."
 }

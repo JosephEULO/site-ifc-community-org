@@ -1,10 +1,9 @@
 {
   "title": "Your {{name}}",
   "private": "Only you can see this. It isn’t shown to anyone else, and there are no rankings.",
-  "meter": "Your {{name}}, out of 100",
+  "meter": "Your {{name}}: {{score}} out of 100",
   "breakdown": "How it adds up",
   "points": "{{points}} of {{max}}",
-  "tipsTitle": "To raise your {{name}}",
   "how": "Counts what you’ve done here lately and how complete your profile is. Each part has a limit, so posting more than a few times doesn’t add more; replies from other members do.",
   "groups": {
     "profile": "Profile",
@@ -29,5 +28,8 @@
     "challenge_entries": "Enter a Challenge.",
     "challenge_votes": "Vote in a Challenge.",
     "events": "Say you’re going to an event."
-  }
+  },
+  "nudgeLead": "To raise your {{name}}:",
+  "nudgeGain_one": "Up to {{count}} more point.",
+  "nudgeGain_other": "Up to {{count}} more points."
 }

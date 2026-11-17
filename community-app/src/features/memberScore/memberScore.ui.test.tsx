@@ -47,9 +47,10 @@ describe('the private member score (Joey, Nov 17)', () => {
     renderAt('/members/maya-okafor', 'member');
     expect(await screen.findByRole('heading', { name: title }, W)).toBeInTheDocument();
     expect(screen.getByText(/Only you can see this/)).toBeInTheDocument();
-    expect(screen.getByRole('progressbar', { name: `${title}, out of 100` })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: new RegExp(`^${title}: \\d+ out of 100$`) })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'How it adds up' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: `To raise your ${MEMBER_SCORE_NAME}` })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: new RegExp(`^To raise your ${MEMBER_SCORE_NAME}:`) })).toBeInTheDocument();
+    expect(screen.getByText(/^Up to \d+ more points?\.$/)).toBeInTheDocument();
   });
 
   it('never shows on someone else’s profile, even to the Super Admin', { timeout: 20000 }, async () => {
