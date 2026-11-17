@@ -16,7 +16,7 @@
 -- badges, and nothing they do counts toward anyone's (their posts, connections, projects or events). Hidden or trashed
 -- posts, comments, projects and Challenge entries don't earn a badge; a badge already earned stays if they go later.
 -- Deleting an account forgets its badges.
--- Needs file 66 (private.counts_as_person); it stops with a message if 66 is missing. Undo: supabase/rollbacks/20261118000000_member_badges.down.sql
+-- Needs file 66 (private.counts_as_person); it stops with a message if 66 is missing. To undo both, undo 68 before 66. Undo: supabase/rollbacks/20261118000000_member_badges.down.sql
 
 do $$ begin
   if to_regprocedure('private.counts_as_person(uuid)') is null then
