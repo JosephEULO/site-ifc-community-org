@@ -175,19 +175,19 @@ export function AppShell() {
       <div className={clsx('mx-auto flex', studio ? 'max-w-[1600px]' : 'max-w-[1400px]')}>
         {/* Desktop sidebar */}
         {studio ? (
-          <aside aria-label={t('AppShell.siteNavigation')} className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 overflow-y-auto overscroll-contain border-r border-line bg-[#0b0b0c] px-4 pb-6 pt-5 lg:flex">
+          <aside aria-label={t('AppShell.siteNavigation')} className="sticky top-0 hidden h-dvh w-[216px] shrink-0 flex-col gap-6 overflow-y-auto overscroll-contain border-r border-line bg-[#0b0b0c] px-3 pb-6 pt-5 lg:flex">
             <div className="px-1"><Wordmark alwaysDark /></div>
             <StudioNav modules={modules} activeId={activeId} />
             <BuildInfo className="mt-auto" />
           </aside>
         ) : calm ? (
-          <aside aria-label={t('AppShell.siteNavigation')} className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-7 overflow-y-auto overscroll-contain border-r border-line/60 bg-ink px-3 py-6 lg:flex">
+          <aside aria-label={t('AppShell.siteNavigation')} className="sticky top-0 hidden h-dvh w-[200px] shrink-0 flex-col gap-7 overflow-y-auto overscroll-contain border-r border-line/60 bg-ink px-3 py-6 lg:flex">
             <div className="px-3"><Wordmark small /></div>
             <CalmNav modules={modules} activeId={activeId} />
             <BuildInfo className="mt-auto" />
           </aside>
         ) : (
-          <aside aria-label={t('AppShell.siteNavigation')} className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 border-r border-line bg-ink px-4 py-6 lg:flex">
+          <aside aria-label={t('AppShell.siteNavigation')} className="sticky top-0 hidden h-dvh w-52 shrink-0 flex-col gap-8 border-r border-line bg-ink px-4 py-6 lg:flex">
             <Wordmark />
             <nav aria-label={t('AppShell.main')} className="flex flex-col gap-0.5">
               {modules.map((m) => <NavItem key={m.id} module={m} active={m.id === activeId} />)}
