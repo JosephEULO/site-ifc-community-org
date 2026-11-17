@@ -81,11 +81,13 @@ function Wordmark({ size = 'sidebar', small = false, alwaysDark = false }: { siz
   const { t } = useT('app');
   const onLight = theme === 'light' && !alwaysDark;
   return (
-    <Link to="/" aria-label={t('Wordmark.home')} className={clsx('group block', size === 'sidebar' && !onLight && 'w-fit')}>
+    <Link to="/" aria-label={t('Wordmark.home')} className="group block">
       <IfcLogo
         onLight={onLight}
         className={clsx(
           'block max-w-full transition-opacity duration-200 group-hover:opacity-90',
+          // Centred over the side menu (Joey, Nov 17: "Center the logo over the Menu Column").
+          size === 'sidebar' && 'mx-auto',
           onLight
             ? (size === 'sidebar' ? (small ? 'h-auto w-full max-w-[176px]' : 'h-auto w-full max-w-[224px]') : 'h-auto w-[160px] sm:w-[176px]')
             : (size === 'sidebar' ? (small ? 'h-28 w-auto' : 'h-32 w-auto') : 'h-12 w-auto'),
