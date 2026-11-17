@@ -269,7 +269,7 @@ export function HomePage() {
       <div className="flex flex-col gap-10">
         <CalmWelcome />
         <HomeAdmin />
-        <div className="grid gap-12 xl:grid-cols-[minmax(0,640px)_240px] xl:justify-between">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-12 xl:grid-cols-[minmax(0,640px)_240px] xl:justify-between">
           <section aria-labelledby="feed-heading" className="flex min-w-0 flex-col gap-6">
             <h2 id="feed-heading" className="sr-only">{t('HomePage.feed')}</h2>
             {!viewer.member && <p className="text-xs text-muted">{t('HomePage.publicOnly')}</p>}
