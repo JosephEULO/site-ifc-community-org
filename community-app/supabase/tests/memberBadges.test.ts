@@ -101,6 +101,15 @@ describe('badges', () => {
     expect((await db.one<{ r: boolean }>("select public.pin_my_badge('first_project', true) r")).r).toBe(false);
     expect((await db.one<{ r: boolean }>("select public.pin_my_badge('first_post', true) r")).r).toBe(true);
     expect((await mine(db))!.find((b) => b.id === 'first_post')!.pinned).toBe(true);
+    // Another member sees the pinned badge; a visitor only once Ann's profile is open to everyone (Code check M1).
+    await db.asOwner();
+    const ben = await person(db, 'Ben Buddy');
+    await db.as(ben.id);
+    expect(await pinned(db, ann.id)).toEqual(['first_post']);
+    await db.as(null);
+    expect(await pinned(db, ann.id)).toEqual([]);
+    await db.asOwner();
+    await db.query("insert into public.account_settings (profile_id, profile_visible_to) values ($1, 'everyone') on conflict (profile_id) do update set profile_visible_to = 'everyone'", [ann.id]);
     await db.as(null);
     expect(await pinned(db, ann.id)).toEqual(['first_post']);
     expect(await db.fails("select public.pin_my_badge('first_post', false)")).toMatch(/permission denied/);

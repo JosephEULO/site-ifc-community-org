@@ -16,7 +16,13 @@
 -- badges, and nothing they do counts toward anyone's (their posts, connections, projects or events). Hidden or trashed
 -- posts, comments, projects and Challenge entries don't earn a badge; a badge already earned stays if they go later.
 -- Deleting an account forgets its badges.
--- Needs file 66 (private.counts_as_person). Undo: supabase/rollbacks/20261118000000_member_badges.down.sql
+-- Needs file 66 (private.counts_as_person); it stops with a message if 66 is missing. Undo: supabase/rollbacks/20261118000000_member_badges.down.sql
+
+do $$ begin
+  if to_regprocedure('private.counts_as_person(uuid)') is null then
+    raise exception 'Run file 66 (the member score) first.';
+  end if;
+end $$;
 
 insert into public.community_modules (id, enabled) values ('badges', false) on conflict (id) do nothing;
 
@@ -119,14 +125,16 @@ begin
   return found;
 end $$;
 
--- The badges a member has pinned, for their public profile: anyone can ask. Empty while the module is off.
+-- The badges a member has pinned, for their profile. They're part of the full profile, so they follow the member's "Who
+-- can see my profile" setting: signed-in members see them, visitors only when the profile is public (Code check M1).
+-- Empty while the module is off.
 create or replace function public.member_pinned_badges(member uuid) returns jsonb
 language sql stable security definer set search_path = '' as $$
   select coalesce(jsonb_agg(jsonb_build_object('id', b.badge, 'earnedAt', b.earned_at) order by array_position(array['profile_ready',
       'first_post', 'ten_comments', 'first_connection', 'first_project', 'joined_crew', 'first_challenge_entry', 'first_event'], b.badge)), '[]'::jsonb)
   from public.member_badges b
   where b.profile_id = member and b.pinned and private.module_on('badges') and private.counts_as_person(member)
-    and private.badge_shown(b.badge)
+    and private.sees_full_profile(member) and private.profile_shown(member) and private.badge_shown(b.badge)
 $$;
 
 -- Deleting an account forgets its badges, as every module with personal data does.
