@@ -32,3 +32,9 @@ export interface InvitePreview { email: string; firstName: string; lastName: str
 /** Where the join page keeps an invite link's token until it has been used. */
 export const INVITE_TOKEN_KEY = 'ifc-onboarding-invite';
 export const isInviteToken = (t: unknown): t is string => typeof t === 'string' && /^[0-9a-f]{64}$/.test(t);
+
+/** Where the join page keeps an invite link's token until the person has joined and confirmed their email (Governor M1). */
+export const INVITE_KEY = 'ifc-onboarding-invite';
+export function rememberInvite(token: string) { try { localStorage.setItem(INVITE_KEY, token); } catch { /* the profile just won't be filled */ } }
+export function rememberedInvite(): string | null { try { const t = localStorage.getItem(INVITE_KEY); return isInviteToken(t) ? t : null; } catch { return null; } }
+export function forgetInvite() { try { localStorage.removeItem(INVITE_KEY); } catch { /* nothing kept */ } }

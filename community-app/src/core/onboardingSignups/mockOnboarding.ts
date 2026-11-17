@@ -54,4 +54,4 @@ export async function onboardingInvitePreview(token: string): Promise<InvitePrev
   return c ? { email: c.email, firstName: c.firstName, lastName: c.lastName } : null;
 }
 
-export async function claimMyOnboardingSignup(_viewer: Viewer): Promise<boolean> { return false; }
+export async function claimMyOnboardingSignup(_viewer: Viewer, _invite: string): Promise<boolean> { return false; }

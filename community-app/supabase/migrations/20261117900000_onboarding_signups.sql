@@ -1,10 +1,12 @@
 -- File 67: Onboarding sign-ups (Joey, Nov 17: "cards answered should be saved to the community database, to an
 -- Onboarding Section in the admin's Member dashboard. With an Invite link and a INVITE button").
--- The public front site's sign-up card calls public.onboarding_signup with the anon key. Visitors can only add a card
--- through it: no table access, and the answer is the same whether or not the email is already there. The Super Admin
--- reads the cards in Admin, Members, Onboarding and invites each person; the invite email goes out through Brevo from
--- the onboarding-invite server function, with a join link that only fills in the join form. When that person later
--- signs in with the same email, their card fills the empty parts of their profile and turns "joined".
+-- The public front site's sign-up card calls public.onboarding_signup with the anon key, or, while Turnstile (the "I'm
+-- human" check) is on, the onboarding-signup server function, which checks the token first. Visitors can only add a
+-- card that way: no table access, and the answer is the same whether or not the email is already there. The Super
+-- Admin reads the cards in Admin, Members, Onboarding and invites each person; the invite email goes out through Brevo
+-- from the onboarding-invite server function, with a join link that fills in the join form. Only someone who joins
+-- through that link, with the card's email confirmed, has their card fill the empty parts of their profile; the card
+-- then turns "joined".
 -- A module ('onboarding'), off to start: while it's off the card is refused and nothing is stored.
 -- Needs file 56 (newsletter sign-up for visitors). If file 56 is ever run again, run this file again after it: 56
 -- redefines Brevo's daily room without the invite emails counted here.
@@ -99,24 +101,23 @@ end $$;
 create or replace function private.onboarding_text(v text) returns text
 language sql immutable set search_path = '' as $$ select nullif(btrim(coalesce(v, '')), '') $$;
 
-create or replace function public.onboarding_signup(
-  email text, first_name text, last_name text, role text, role_other text default null,
-  country text default null, state text default null, city text default null, work_link text default null,
-  why_joining text[] default '{}'
+create or replace function private.onboarding_take_card(
+  email text, first_name text, last_name text, role text, role_other text,
+  country text, state text, city text, work_link text, why_joining text[], conn bytea
 ) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
-  e text := lower(btrim(coalesce(onboarding_signup.email, '')));
-  fn text := private.onboarding_text(onboarding_signup.first_name);
-  ln text := private.onboarding_text(onboarding_signup.last_name);
-  r text := private.onboarding_text(onboarding_signup.role);
-  ro text := private.onboarding_text(onboarding_signup.role_other);
-  co text := private.onboarding_text(onboarding_signup.country);
-  st text := private.onboarding_text(onboarding_signup.state);
-  ci text := private.onboarding_text(onboarding_signup.city);
-  wl text := private.onboarding_text(onboarding_signup.work_link);
+  e text := lower(btrim(coalesce(onboarding_take_card.email, '')));
+  fn text := private.onboarding_text(onboarding_take_card.first_name);
+  ln text := private.onboarding_text(onboarding_take_card.last_name);
+  r text := private.onboarding_text(onboarding_take_card.role);
+  ro text := private.onboarding_text(onboarding_take_card.role_other);
+  co text := private.onboarding_text(onboarding_take_card.country);
+  st text := private.onboarding_text(onboarding_take_card.state);
+  ci text := private.onboarding_text(onboarding_take_card.city);
+  wl text := private.onboarding_text(onboarding_take_card.work_link);
   why text[];
-  ih bytea := private.onboarding_ip_hash();
+  ih bytea := onboarding_take_card.conn;
   existing public.onboarding_signups;
 begin
   if not private.module_on('onboarding') then return jsonb_build_object('result', 'off'); end if;
@@ -137,7 +138,7 @@ begin
   if ci is null or char_length(ci) > 80 then return jsonb_build_object('result', 'invalid', 'field', 'city'); end if;
   if wl is not null and (char_length(wl) > 300 or wl !~* '^https?://[^\s]+$') then
     return jsonb_build_object('result', 'invalid', 'field', 'work_link'); end if;
-  select coalesce(array_agg(distinct w order by w), '{}') into why from unnest(coalesce(onboarding_signup.why_joining, '{}')) w;
+  select coalesce(array_agg(distinct w order by w), '{}') into why from unnest(coalesce(onboarding_take_card.why_joining, '{}')) w;
   if cardinality(why) > 6 or not why <@ array['find_collaborators', 'cast_or_crew', 'learn_and_grow', 'get_work_seen',
        'find_paid_work', 'come_to_events']::text[] then
     return jsonb_build_object('result', 'invalid', 'field', 'why_joining'); end if;
@@ -167,8 +168,47 @@ begin
   values (e, fn, ln, r, ro, co, st, ci, wl, why);
   return jsonb_build_object('result', 'ok');
 end $$;
+revoke execute on function private.onboarding_take_card(text, text, text, text, text, text, text, text, text, text[], bytea) from public, anon, authenticated;
+
+-- The front site's card, called with the anon key. While Turnstile (the "I'm human" check) is on, this way in is closed
+-- and the card goes through the onboarding-signup server function instead, which checks the token first (Governor M2).
+create or replace function public.onboarding_signup(
+  email text, first_name text, last_name text, role text, role_other text default null,
+  country text default null, state text default null, city text default null, work_link text default null,
+  why_joining text[] default '{}'
+) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not private.module_on('onboarding') then return jsonb_build_object('result', 'off'); end if;
+  if private.service_module_on('turnstile') then return jsonb_build_object('result', 'human_check'); end if;
+  return private.onboarding_take_card(email, first_name, last_name, role, role_other, country, state, city, work_link,
+    why_joining, private.onboarding_ip_hash());
+end $$;
 revoke execute on function public.onboarding_signup(text, text, text, text, text, text, text, text, text, text[]) from public;
 grant execute on function public.onboarding_signup(text, text, text, text, text, text, text, text, text, text[]) to anon, authenticated;
+
+-- The onboarding-signup server function's way in (service role only), after its Turnstile check. ip is the
+-- CF-Connecting-IP the function saw (Cloudflare sets it; a visitor can't).
+create or replace function public.onboarding_signup_checked(
+  email text, first_name text, last_name text, role text, role_other text,
+  country text, state text, city text, work_link text, why_joining text[], ip text
+) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+begin
+  return private.onboarding_take_card(email, first_name, last_name, role, role_other, country, state, city, work_link,
+    why_joining, case when nullif(btrim(coalesce(ip, '')), '') is null then null else sha256(convert_to('ifc-onboarding-ip:' || btrim(ip), 'UTF8')) end);
+end $$;
+revoke execute on function public.onboarding_signup_checked(text, text, text, text, text, text, text, text, text, text[], text) from public, anon, authenticated;
+grant execute on function public.onboarding_signup_checked(text, text, text, text, text, text, text, text, text, text[], text) to service_role;
+
+-- What the front site needs to know before showing the card (anyone may ask): whether it's open, and whether to show
+-- the "I'm human" check and send the card to the onboarding-signup server function.
+create or replace function public.onboarding_signup_config() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('available', private.module_on('onboarding'), 'humanCheck', private.service_module_on('turnstile'))
+$$;
+revoke execute on function public.onboarding_signup_config() from public;
+grant execute on function public.onboarding_signup_config() to anon, authenticated, service_role;
 
 -- 3. Invites (the Super Admin) -------------------------------------------------------------------------------------------
 -- The join link's token for a card: a new one when asked, when there's none, or when it has run out (30 days).
@@ -244,7 +284,11 @@ $$;
 
 -- A member signed in with the email of a card: the card fills what their profile doesn't have yet (place, first role)
 -- and turns "joined". Signing in proves the email, so no link is needed for this. Returns whether a card was used.
-create or replace function public.claim_my_onboarding_signup() returns boolean
+-- Only a card the Super Admin invited (an invite link exists only once they've sent it or copied it), only through
+-- that invite's link (its token, still live), and only for the account with that confirmed email; nothing while the
+-- switch is off (Governor M1).
+drop function if exists public.claim_my_onboarding_signup();
+create or replace function public.claim_my_onboarding_signup(invite text) returns boolean
 language plpgsql security definer set search_path = '' as $$
 declare
   me uuid := auth.uid();
@@ -254,9 +298,14 @@ declare
   rid text;
 begin
   if me is null then raise exception 'Sign in first.'; end if;
+  if not private.module_on('onboarding') then return false; end if;
+  if coalesce(invite, '') !~ '^[0-9a-f]{64}$' then return false; end if;
   select lower(u.email) into mail from auth.users u where u.id = me and u.email_confirmed_at is not null;
   if mail is null then return false; end if;
-  select * into c from public.onboarding_signups s where s.email = mail and s.status <> 'joined' for update;
+  select * into c from public.onboarding_signups s
+    where s.invite_token = claim_my_onboarding_signup.invite and s.status <> 'joined' and s.invite_expires_at > now()
+      and s.email = mail
+    for update;
   if not found then return false; end if;
   if not exists (select 1 from public.profiles p where p.id = me and p.deleted_at is null) then return false; end if;
 
@@ -280,8 +329,8 @@ begin
     invite_expires_at = null, updated_at = now() where s.id = c.id;
   return true;
 end $$;
-revoke execute on function public.claim_my_onboarding_signup() from public, anon;
-grant execute on function public.claim_my_onboarding_signup() to authenticated;
+revoke execute on function public.claim_my_onboarding_signup(text) from public, anon;
+grant execute on function public.claim_my_onboarding_signup(text) to authenticated;
 
 -- 5. Removing --------------------------------------------------------------------------------------------------------------
 -- The Super Admin removes a card (spam, a mistake, a request to forget them).

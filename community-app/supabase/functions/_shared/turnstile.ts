@@ -35,7 +35,9 @@ export interface SiteverifyOutcome { ok: boolean; message: string }
  */
 /** The visitors' newsletter sign-up box (file 56). Not a HumanAction: it never gives a posting pass. */
 export const NEWSLETTER_ACTION = 'newsletter';
-export function readSiteverify(status: number, body: unknown, expected: { action: HumanAction | typeof NEWSLETTER_ACTION; hostnames?: string[] }): SiteverifyOutcome {
+/** The public front site's sign-up card (file 67). Not a HumanAction either. */
+export const ONBOARDING_ACTION = 'onboarding';
+export function readSiteverify(status: number, body: unknown, expected: { action: HumanAction | typeof NEWSLETTER_ACTION | typeof ONBOARDING_ACTION; hostnames?: string[] }): SiteverifyOutcome {
   const b = (body ?? {}) as { success?: unknown; action?: unknown; hostname?: unknown; 'error-codes'?: unknown };
   const codes = Array.isArray(b['error-codes']) ? (b['error-codes'] as unknown[]).map(String) : [];
   if (status !== 200) return { ok: false, message: 'The check couldn’t be confirmed just now. Try again.' };

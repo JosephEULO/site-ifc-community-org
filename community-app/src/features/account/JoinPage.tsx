@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { isInviteToken, onboardingInvitePreview } from '@/core/onboardingSignups';
+import { isInviteToken, onboardingInvitePreview, rememberInvite } from '@/core/onboardingSignups';
 import { BACKEND, buildViewer, createDemoAccount, isModuleOn, signUp } from '@/core/api';
 import { claimReferral, forgetReferral, pendingReferral } from '@/core/billing';
 import type { Viewer } from '@/core/types';
@@ -54,8 +54,9 @@ export function JoinPage() {
   });
   useEffect(() => {
     if (!invite) return;
+    rememberInvite(inviteToken!);
     setInput((v) => ({ ...v, firstName: v.firstName || invite.firstName, lastName: v.lastName || invite.lastName, email: v.email || invite.email }));
-  }, [invite]);
+  }, [invite, inviteToken]);
 
   if (sentTo) {
     return (

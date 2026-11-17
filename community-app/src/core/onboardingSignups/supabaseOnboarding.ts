@@ -50,8 +50,8 @@ export async function onboardingInvitePreview(token: string): Promise<InvitePrev
   return error || !data ? null : (data as InvitePreview);
 }
 
-/** After signing in: a card with this email fills the empty parts of the profile. True when one was used. */
-export async function claimMyOnboardingSignup(_claimed: Viewer): Promise<boolean> {
-  const { data, error } = await supabase().rpc('claim_my_onboarding_signup');
+/** After joining through an invite link: that card fills the empty parts of the profile. True when it was used. */
+export async function claimMyOnboardingSignup(_claimed: Viewer, invite: string): Promise<boolean> {
+  const { data, error } = await supabase().rpc('claim_my_onboarding_signup', { invite });
   return !error && data === true;
 }

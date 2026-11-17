@@ -53,6 +53,8 @@ describe('Onboarding sign-ups in Admin, Members', () => {
     expect(screen.getByLabelText('First name')).toHaveValue('Nia');
     expect(screen.getByLabelText('Last name')).toHaveValue('Reyes');
     expect(screen.getByLabelText('Email')).toHaveValue('nia.reyes@example.test');
+    // The link's token is kept so the card can fill their profile once they've joined and confirmed (Governor M1).
+    expect(localStorage.getItem('ifc-onboarding-invite')).toBe((link as HTMLInputElement).value.split('invite=')[1]);
   });
 
   it('removes a sign-up only after asking', { timeout: 20000 }, async () => {

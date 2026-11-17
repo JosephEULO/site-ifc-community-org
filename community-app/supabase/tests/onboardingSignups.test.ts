@@ -20,6 +20,17 @@ const send = async (db: Db, c: Card = card) =>
 const fromIp = (db: Db, ip: string) => db.query("select set_config('request.headers', $1, true)", [JSON.stringify({ 'cf-connecting-ip': ip, 'x-forwarded-for': `${ip}, 10.0.0.1` })]);
 const forged = (db: Db, ip: string) => db.query("select set_config('request.headers', $1, true)", [JSON.stringify({ 'x-forwarded-for': ip })]);
 const noHeaders = (db: Db) => db.query("select set_config('request.headers', '', true)");
+/** The Super Admin makes the card's invite link (as the Invite button or Copy invite link does); returns its token. */
+const inviteToken = async (db: Db, email: string) => {
+  await db.asOwner();
+  const admin = await person(db, `Admin ${email}`, { role: 'super_admin' });
+  const id = (await db.one<{ id: string }>('select id from public.onboarding_signups where email = $1', [email])).id;
+  await db.as(admin.id);
+  const token = (await db.one<{ l: { token: string } }>('select public.onboarding_invite_link($1) l', [id])).l.token;
+  await db.asOwner();
+  return token;
+};
+const claim = async (db: Db, token: string | null) => (await db.one<{ c: boolean }>('select public.claim_my_onboarding_signup($1) c', [token])).c;
 const switchOn = async (db: Db) => { await db.asOwner(); await db.query("update public.community_modules set enabled = true where id = 'onboarding'"); };
 
 describe('onboarding sign-ups', () => {
@@ -136,8 +147,9 @@ describe('onboarding sign-ups', () => {
     await db.asOwner();
     const nia = await person(db, 'Nia Reyes');
     await db.query("update auth.users set email = 'new.person@example.test', email_confirmed_at = now() where id = $1", [nia.id]);
+    const niaToken = await inviteToken(db, 'new.person@example.test');
     await db.as(nia.id);
-    await db.query('select public.claim_my_onboarding_signup()');
+    expect(await claim(db, niaToken)).toBe(true);
     await db.asOwner();
     await db.query('update public.profiles set deleted_at = now() where id = $1', [nia.id]);
     expect(await db.rows('select email from public.onboarding_signups order by email')).toEqual([{ email: 'spam@example.test' }]);
@@ -189,7 +201,7 @@ describe('onboarding sign-ups', () => {
     expect((await db.one<{ p: unknown }>("select public.onboarding_invite_preview('nope') p")).p).toBeNull();
   }));
 
-  it('fills the empty parts of the profile when someone signs in with the card email, then marks it joined', () => withDb(async (db) => {
+  it('fills the empty parts of the profile only for someone who joins through their invite link, then marks it joined (Governor M1)', () => withDb(async (db) => {
     await switchOn(db);
     await db.as(null);
     await send(db);
@@ -201,29 +213,78 @@ describe('onboarding sign-ups', () => {
     const roleLabel = (await db.one<{ label: string }>('select label from public.roles where id = $1', [roleId])).label;
     await db.query('update public.onboarding_signups set role = $1 where email = $2', [roleLabel.toUpperCase(), 'new.person@example.test']);
 
-    // Not until the email is confirmed.
-    await db.as(nia.id);
-    expect((await db.one<{ c: boolean }>('select public.claim_my_onboarding_signup() c')).c).toBe(false);
-    await db.asOwner();
+    // Not invited yet: no link, nothing to claim, even with the card's email confirmed.
     await db.query('update auth.users set email_confirmed_at = now() where id = $1', [nia.id]);
     await db.as(nia.id);
-    expect((await db.one<{ c: boolean }>('select public.claim_my_onboarding_signup() c')).c).toBe(true);
+    expect(await claim(db, null)).toBe(false);
+    expect(await claim(db, 'f'.repeat(64))).toBe(false);
+    const token = await inviteToken(db, 'new.person@example.test');
+    // Not until the email is confirmed.
+    await db.query('update auth.users set email_confirmed_at = null where id = $1', [nia.id]);
+    await db.as(nia.id);
+    expect(await claim(db, token)).toBe(false);
+    await db.asOwner();
+    await db.query('update auth.users set email_confirmed_at = now() where id = $1', [nia.id]);
+    // Not while the switch is off.
+    await db.query("update public.community_modules set enabled = false where id = 'onboarding'");
+    await db.as(nia.id);
+    expect(await claim(db, token)).toBe(false);
+    await switchOn(db);
+    // Not for an expired link.
+    await db.query("update public.onboarding_signups set invite_expires_at = now() - interval '1 minute' where email = 'new.person@example.test'");
+    await db.as(nia.id);
+    expect(await claim(db, token)).toBe(false);
+    await db.asOwner();
+    await db.query("update public.onboarding_signups set invite_expires_at = now() + interval '1 day' where email = 'new.person@example.test'");
+    // Someone else's link doesn't work for this account either.
+    const otherToken = await inviteToken(db, 'other@example.test');
+    await db.as(nia.id);
+    expect(await claim(db, otherToken)).toBe(false);
+
+    expect(await claim(db, token)).toBe(true);
     await db.asOwner();
     expect(await db.one('select status, profile_id, invite_token from public.onboarding_signups where email = $1', ['new.person@example.test'])).toEqual({ status: 'joined', profile_id: nia.id, invite_token: null });
     expect(await db.one('select country_code, region, city from public.member_places where profile_id = $1', [nia.id])).toEqual({ country_code: 'US', region: 'New Jersey', city: 'Newark' });
     expect(await db.rows('select role_id, rank from public.profile_roles where profile_id = $1', [nia.id])).toEqual([{ role_id: roleId, rank: 1 }]);
     // Only once.
     await db.as(nia.id);
-    expect((await db.one<{ c: boolean }>('select public.claim_my_onboarding_signup() c')).c).toBe(false);
+    expect(await claim(db, token)).toBe(false);
 
-    // A country given by name works too; "Something else" adds no role; a place they already have is kept.
+    // A country given by name works too; "Something else" adds no role.
     await db.asOwner();
     const ola = await person(db, 'Ola Other');
     await db.query("update auth.users set email = 'other@example.test', email_confirmed_at = now() where id = $1", [ola.id]);
     await db.as(ola.id);
-    expect((await db.one<{ c: boolean }>('select public.claim_my_onboarding_signup() c')).c).toBe(true);
+    expect(await claim(db, otherToken)).toBe(true);
     await db.asOwner();
     expect(await db.one('select country_code from public.member_places where profile_id = $1', [ola.id])).toEqual({ country_code: 'FR' });
     expect(await db.rows('select role_id from public.profile_roles where profile_id = $1', [ola.id])).toEqual([]);
+  }));
+
+  it('closes the anon way in while Turnstile is on, so cards go through the server function that checks it (Governor M2)', () => withDb(async (db) => {
+    await switchOn(db);
+    const admin = await person(db, 'Super Admin', { role: 'super_admin' });
+    await db.as(admin.id);
+    await db.query("select public.save_api_key('TURNSTILE_SITE_KEY', $1)", ['0x4AAAAAAAB' + 'c'.repeat(12)]);
+    await db.query("select public.save_api_key('TURNSTILE_SECRET_KEY', $1)", ['0x4AAAAAAAB' + 's'.repeat(24)]);
+    await db.query("update public.community_modules set enabled = true where id = 'turnstile'");
+    await db.as(null);
+    expect((await db.one<{ c: unknown }>('select public.onboarding_signup_config() c')).c).toEqual({ available: true, humanCheck: true });
+    expect(await send(db)).toEqual({ result: 'human_check' });
+    // Only the server function (service role) may call the checked way in.
+    expect(await db.fails("select public.onboarding_signup_checked('a@b.test', 'A', 'B', 'Actor', null, 'US', null, 'Newark', null, '{}', '1.2.3.4')")).toMatch(/permission denied/);
+    await db.asService();
+    const args = [card.email, card.first_name, card.last_name, card.role, card.role_other, card.country, card.state, card.city, card.work_link, card.why_joining];
+    const checked = (ip: string) => db.one<{ r: { result: string } }>('select public.onboarding_signup_checked($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::text[], $11) r', [...args, ip]);
+    expect((await checked('198.51.100.7')).r).toEqual({ result: 'ok' });
+    for (let i = 0; i < 4; i++) await checked('198.51.100.7');
+    expect((await checked('198.51.100.7')).r).toEqual({ result: 'slow_down' });
+    await db.asOwner();
+    expect(await db.rows('select email from public.onboarding_signups')).toEqual([{ email: 'new.person@example.test' }]);
+    // Turnstile off: the anon way in opens again.
+    await db.query("update public.community_modules set enabled = false where id = 'turnstile'");
+    await db.as(null);
+    expect((await db.one<{ c: unknown }>('select public.onboarding_signup_config() c')).c).toEqual({ available: true, humanCheck: false });
+    expect(await send(db, { ...card, email: 'second@example.test' })).toEqual({ result: 'ok' });
   }));
 });

@@ -12,7 +12,10 @@
   "vars": {
     "SUPABASE_URL": "https://puajnxvcjwaptzwfbabx.supabase.co",
     "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB1YWpueHZjandhcHR6d2ZiYWJ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ0NjE2ODgsImV4cCI6MjExMDAzNzY4OH0.uM0L7N8XuHA25ioWv6SC6Sh-RsnilDulEhjNt_QgoxQ",
-    "APP_ORIGIN": "https://ifc-staging.pages.dev,http://localhost:5173"
+    "APP_ORIGIN": "https://ifc-staging.pages.dev,http://localhost:5173",
+    // The public front site's address (comma-separated if several), so its sign-up card can post to onboarding-signup.
+    // Empty until that site's address is settled; until then only the app's own pages can post.
+    "FRONT_SITE_ORIGIN": ""
   },
   "env": {
     "dev": {
