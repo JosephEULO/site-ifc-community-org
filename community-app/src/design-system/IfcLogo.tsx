@@ -7,7 +7,9 @@ import logoMonoSvg from '@/assets/brand/ifc-logo.svg?raw';
  * Indie Film Collective logo: Joey's clapper artwork (Nov 17: "Replace the logo with this"), a yellow clapper over
  * white "indie film" and yellow "COLLECTIVE". The bundled file is a vector traced from his PNG, which is kept as
  * src/assets/brand/ifc-logo-clapper-original.png; the trace drops the rough cut-out (the yellow halo, the specks in
- * the white letters and around the top) and keeps his two colours and shapes. Its white words need a dark
+ * the white letters and around the top) and keeps his shapes. Its gold is the active side-menu button's gold, the same
+ * top-to-bottom gradient (#e8b94f to #c9952f, StudioSidebar), once over the clapper and once over "COLLECTIVE" (Joey, Nov 17:
+ * "make the logo match the button"); the trace in his own yellow is kept as ifc-logo-clapper-original-gold.svg. Its white words need a dark
  * background, so on the light theme his earlier light-background logo is still used until there is a light version
  * of this one. The earlier dark logo files (ifc-logo-color*) are kept for going back.
  * If an image can't load in some host page, the plain one-colour vector logo takes its place.
