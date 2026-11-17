@@ -297,6 +297,10 @@
       "label": "Avantages membres",
       "description": "Réductions auprès de commerces locaux et de loueurs de matériel, projections réservées aux membres et autres avantages proposés par l’équipe, chacun avec un code ou un lien. Réservé aux membres."
     },
+    "member_score": {
+      "label": "{{name}}",
+      "description": "Un score d’activité privé pour chaque membre, sur son propre profil et sa page d’accueil, avec le détail et des conseils pour l’augmenter. Seul le membre voit le sien : personne d’autre, et aucun classement. Les personnes de démonstration et les comptes IA ne comptent jamais. Désactivé au départ."
+    },
     "turnstile": {
       "label": "Cloudflare Turnstile",
       "description": "Une vérification discrète « Je suis humain » à l’inscription, à la connexion, à la réinitialisation du mot de passe et sur les nouvelles publications et commentaires, contre les comptes et publications indésirables. La plupart des gens ne voient jamais d’énigme. Les messages, la discussion du Lounge, les candidatures et les propositions d’événements ne la demandent pas. Après une vérification, un membre peut publier pendant 30 minutes ; l’équipe n’en a pas besoin. Nécessite ses clés dans Administration, Clés API ; pour la connexion, activez aussi ensuite la protection CAPTCHA dans Supabase."

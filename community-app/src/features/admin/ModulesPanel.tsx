@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { MEMBER_SCORE_NAME } from '@/core/memberScore';
 import { getAdminSettings, getModuleAccessRule, setCommunityModule, setModuleAccess, setSpaceModule } from '@/core/api';
 import { ACTION_TIERS, ADMINS_ONLY_MODULES, adminsOnly, isAdminsOnly, isTieredModule, type AccessRule, type TieredModuleId } from '@/core/membership/moduleAccess';
 import { TIERS } from '@/core/membership/tiers';
@@ -33,12 +34,12 @@ export function ModulesPanel() {
         <p className="mt-1 text-sm text-muted">{t('ModulesPanel.communityIntro')}</p>
         <ul className="mt-4 divide-y divide-line">
           {data.modules.map((m) => {
-            const label = t(`modules.${m.id}.label`, { defaultValue: m.label });
+            const label = t(`modules.${m.id}.label`, { defaultValue: m.label, name: MEMBER_SCORE_NAME });
             return (
               <li key={m.id} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 py-4">
                 <div className="min-w-0 flex-1 break-words">
                   <p className="font-medium">{label}</p>
-                  <p id={`mod-${m.id}`} className="mt-0.5 text-sm text-muted">{t(`modules.${m.id}.description`, { defaultValue: m.description })}</p>
+                  <p id={`mod-${m.id}`} className="mt-0.5 text-sm text-muted">{t(`modules.${m.id}.description`, { defaultValue: m.description, name: MEMBER_SCORE_NAME })}</p>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-2">
                   <Switch checked={m.on} label={label} describedBy={`mod-${m.id}`} disabled={community.pending} onChange={(on) => community.run({ id: m.id, on })} />

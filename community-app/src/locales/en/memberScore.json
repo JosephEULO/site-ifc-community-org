@@ -1,0 +1,33 @@
+{
+  "title": "Your {{name}}",
+  "private": "Only you can see this. It isn’t shown to anyone else, and there are no rankings.",
+  "meter": "Your {{name}}, out of 100",
+  "breakdown": "How it adds up",
+  "points": "{{points}} of {{max}}",
+  "tipsTitle": "To raise your {{name}}",
+  "how": "Counts your posts, comments and events from the last 90 days, plus your profile, connections, projects and Challenges. Posting more than a few times doesn’t add more; replies from other members do.",
+  "groups": {
+    "profile": "Profile",
+    "posts": "Posts",
+    "comments": "Comments on other members’ posts",
+    "connections": "Connections",
+    "projects": "Projects",
+    "challenges": "Challenges",
+    "events": "Events"
+  },
+  "tips": {
+    "photo": "Add a profile photo.",
+    "bio": "Write a short bio.",
+    "role": "Pick your roles.",
+    "place": "Add where you’re based.",
+    "posts": "Share an update, like a still from your shoot or a question.",
+    "answered": "Post something that invites replies, like a question for other members.",
+    "comments": "Reply to other members’ posts.",
+    "connections": "Connect with members you’ve worked with or want to.",
+    "projects_started": "Start a project and say who you’re looking for.",
+    "projects_joined": "Join a project’s team.",
+    "challenge_entries": "Enter a Challenge.",
+    "challenge_votes": "Vote in a Challenge.",
+    "events": "Say you’re going to an event."
+  }
+}

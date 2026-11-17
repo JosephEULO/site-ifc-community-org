@@ -1,0 +1,33 @@
+{
+  "title": "Votre {{name}}",
+  "private": "Vous seul pouvez voir ceci. Ce n’est montré à personne d’autre, et il n’y a aucun classement.",
+  "meter": "Votre {{name}}, sur 100",
+  "breakdown": "Le détail",
+  "points": "{{points}} sur {{max}}",
+  "tipsTitle": "Pour augmenter votre {{name}}",
+  "how": "Compte vos publications, commentaires et événements des 90 derniers jours, ainsi que votre profil, vos connexions, vos projets et vos Challenges. Publier plus que quelques fois n’ajoute rien ; les réponses des autres membres, si.",
+  "groups": {
+    "profile": "Profil",
+    "posts": "Publications",
+    "comments": "Commentaires sur les publications des autres membres",
+    "connections": "Connexions",
+    "projects": "Projets",
+    "challenges": "Challenges",
+    "events": "Événements"
+  },
+  "tips": {
+    "photo": "Ajoutez une photo de profil.",
+    "bio": "Écrivez une courte bio.",
+    "role": "Choisissez vos rôles.",
+    "place": "Indiquez où vous êtes basé.",
+    "posts": "Partagez une nouvelle, comme une image de tournage ou une question.",
+    "answered": "Publiez quelque chose qui appelle des réponses, comme une question aux autres membres.",
+    "comments": "Répondez aux publications des autres membres.",
+    "connections": "Connectez-vous avec des membres avec qui vous avez travaillé ou voulez travailler.",
+    "projects_started": "Lancez un projet et dites qui vous cherchez.",
+    "projects_joined": "Rejoignez l’équipe d’un projet.",
+    "challenge_entries": "Participez à un Challenge.",
+    "challenge_votes": "Votez dans un Challenge.",
+    "events": "Indiquez que vous allez à un événement."
+  }
+}

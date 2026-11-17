@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useLayout } from '@/core/layout';
+import { MemberScoreCard } from '../memberScore/MemberScoreCard';
 import { Link } from 'react-router';
 import { bannerShade, getEvents, getFeed, getSpaces, setHomeImage, setHomeImageShade, spaceIcon } from '@/core/api';
 import { useSession } from '@/core/auth/session';
@@ -281,6 +282,7 @@ export function HomePage() {
             {data && <OlderPosts key={data?.at(-1)?.post.id ?? 'none'} firstPage={data} />}
           </section>
           <aside className="flex flex-col gap-8 xl:sticky xl:top-20 xl:self-start" aria-label={t('HomePage.highlights')}>
+            <MemberScoreCard />
             <CalmComingUp />
             <CalmYourSpaces />
           </aside>
@@ -308,6 +310,7 @@ export function HomePage() {
           {data && <OlderPosts key={data?.at(-1)?.post.id ?? 'none'} firstPage={data} />}
         </section>
         <aside className="flex flex-col gap-5" aria-label={t('HomePage.highlights')}>
+          <MemberScoreCard />
           <YourSpaces />
           <LabTeaser />
           <UpcomingEvents />

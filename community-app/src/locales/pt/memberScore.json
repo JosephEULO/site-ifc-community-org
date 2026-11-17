@@ -1,0 +1,33 @@
+{
+  "title": "Seu {{name}}",
+  "private": "Só você pode ver isto. Não aparece para mais ninguém, e não há rankings.",
+  "meter": "Seu {{name}}, de 100",
+  "breakdown": "Como soma",
+  "points": "{{points}} de {{max}}",
+  "tipsTitle": "Para aumentar seu {{name}}",
+  "how": "Conta suas publicações, comentários e eventos dos últimos 90 dias, além do seu perfil, conexões, projetos e Challenges. Publicar mais do que algumas vezes não soma mais; as respostas de outros membros, sim.",
+  "groups": {
+    "profile": "Perfil",
+    "posts": "Publicações",
+    "comments": "Comentários em publicações de outros membros",
+    "connections": "Conexões",
+    "projects": "Projetos",
+    "challenges": "Challenges",
+    "events": "Eventos"
+  },
+  "tips": {
+    "photo": "Adicione uma foto de perfil.",
+    "bio": "Escreva uma bio curta.",
+    "role": "Escolha seus papéis.",
+    "place": "Adicione onde você mora.",
+    "posts": "Compartilhe uma novidade, como uma foto da sua filmagem ou uma pergunta.",
+    "answered": "Publique algo que convide respostas, como uma pergunta para outros membros.",
+    "comments": "Responda às publicações de outros membros.",
+    "connections": "Conecte-se com membros com quem você trabalhou ou quer trabalhar.",
+    "projects_started": "Comece um projeto e diga quem você procura.",
+    "projects_joined": "Entre na equipe de um projeto.",
+    "challenge_entries": "Participe de um Challenge.",
+    "challenge_votes": "Vote em um Challenge.",
+    "events": "Diga que vai a um evento."
+  }
+}

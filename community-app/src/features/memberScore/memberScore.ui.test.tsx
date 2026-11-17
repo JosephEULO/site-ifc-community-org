@@ -1,0 +1,67 @@
+import { render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { routes } from '@/app/router';
+import { useSession } from '@/core/auth/session';
+import { adminStore } from '@/core/api/adminStore';
+import { useLayoutStore } from '@/core/layout';
+import { MEMBER_SCORE_NAME, nextSteps, scoreFromCounts } from '@/core/memberScore';
+
+globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
+const W = { timeout: 8000 };
+function renderAt(path: string, accountId: string) {
+  useSession.setState({ accountId });
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><RouterProvider router={router} /></QueryClientProvider>);
+  return router;
+}
+const title = `Your ${MEMBER_SCORE_NAME}`;
+beforeEach(() => { adminStore.replaceModules({}); useLayoutStore.setState({ choice: 'studio', openGroups: {} }); });
+
+describe('the private member score (Joey, Nov 17)', () => {
+  it('weights contributing over volume: caps stop extra posts from adding more, and the parts add up to 100', () => {
+    const s = scoreFromCounts({ photo: 1, bio: 1, posts: 40, answered: 1, comments: 3 });
+    expect(s.parts.reduce((n, p) => n + p.max, 0)).toBe(100);
+    expect(s.parts.find((p) => p.key === 'posts')).toMatchObject({ count: 40, points: 10, max: 10 });
+    expect(s.score).toBe(3 + 3 + 10 + 3 + 3);
+    // Tips point at the parts worth the most that still have room.
+    expect(nextSteps(s).map((p) => p.key)).toEqual(['projects_started', 'projects_joined']);
+  });
+
+  it('is off until the Super Admin switches it on', { timeout: 20000 }, async () => {
+    renderAt('/members/maya-okafor', 'member');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Maya Okafor' }, W)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: title })).not.toBeInTheDocument();
+  });
+
+  it('shows on the member’s own profile, marked private, with a breakdown and tips', { timeout: 20000 }, async () => {
+    adminStore.replaceModules({ member_score: true });
+    renderAt('/members/maya-okafor', 'member');
+    expect(await screen.findByRole('heading', { name: title }, W)).toBeInTheDocument();
+    expect(screen.getByText(/Only you can see this/)).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: `${title}, out of 100` })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'How it adds up' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: `To raise your ${MEMBER_SCORE_NAME}` })).toBeInTheDocument();
+  });
+
+  it('never shows on someone else’s profile, even to the Super Admin', { timeout: 20000 }, async () => {
+    adminStore.replaceModules({ member_score: true });
+    renderAt('/members/maya-okafor', 'admin');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Maya Okafor' }, W)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: title })).not.toBeInTheDocument();
+  });
+
+  it('shows on the member’s home page', { timeout: 20000 }, async () => {
+    adminStore.replaceModules({ member_score: true });
+    renderAt('/', 'member');
+    expect(await screen.findByRole('heading', { name: title }, W)).toBeInTheDocument();
+  });
+
+  it('shows on the member’s own profile in the Classic layout too', { timeout: 20000 }, async () => {
+    adminStore.replaceModules({ member_score: true });
+    useLayoutStore.setState({ choice: 'classic', openGroups: {} });
+    renderAt('/members/maya-okafor', 'member');
+    expect(await screen.findByRole('heading', { name: title }, W)).toBeInTheDocument();
+  });
+});

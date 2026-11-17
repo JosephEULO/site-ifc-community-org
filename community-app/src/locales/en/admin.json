@@ -297,6 +297,10 @@
       "label": "Member perks",
       "description": "Discounts from local businesses and gear houses, members-only screenings and other perks the team lists, each with a code or link. Members only."
     },
+    "member_score": {
+      "label": "{{name}}",
+      "description": "A private activity score for each member, on their own profile and home page, with a breakdown and tips to raise it. Only the member sees their own: no one else, and no rankings. Demo people and AI accounts never count. Starts off."
+    },
     "turnstile": {
       "label": "Cloudflare Turnstile",
       "description": "A quiet “I’m human” check on sign-up, sign-in, password reset, new posts and comments, against spam accounts and spam posts. Most people never see a puzzle. Messages, Lounge chat, applications and event submissions don’t ask. After one check a member can post for 30 minutes; the team doesn’t need it. Needs its keys in Admin, API keys; for sign-in, also switch on CAPTCHA protection in Supabase after this."

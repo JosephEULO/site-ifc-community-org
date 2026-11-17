@@ -1,5 +1,6 @@
 import { ConnectButton } from '@/features/connections/ConnectButton';
 import { useQuery } from '@tanstack/react-query';
+import { MemberScoreCard } from '../memberScore/MemberScoreCard';
 import clsx from 'clsx';
 import { useState } from 'react';
 import { Navigate, useParams, useSearchParams } from 'react-router';
@@ -82,6 +83,9 @@ export function ProfilePage() {
           </div>
         </div>
       </Card>
+
+      {/* The member's own private score (Joey, Nov 17); never on anyone else's profile. */}
+      {isOwner && <MemberScoreCard />}
 
       {canEditPictures && <TabList tabs={profileTabs.map((x) => tabLabel[x])} current={tabLabel[current]} onChange={(label) => setTab(profileTabs.find((x) => tabLabel[x] === label) ?? 'Profile')} label={t('ProfilePage.sectionsLabel', { name: member.displayName })} />}
 

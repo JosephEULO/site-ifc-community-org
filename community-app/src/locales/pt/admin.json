@@ -297,6 +297,10 @@
       "label": "Benefícios para membros",
       "description": "Descontos de negócios locais e locadoras de equipamento, exibições só para membros e outros benefícios que a equipe lista, cada um com um código ou link. Só para membros."
     },
+    "member_score": {
+      "label": "{{name}}",
+      "description": "Uma pontuação de atividade privada para cada membro, no próprio perfil e na página inicial, com o detalhamento e dicas para aumentá-la. Só o membro vê a sua: mais ninguém, e sem rankings. Pessoas de demonstração e contas de IA nunca contam. Começa desligado."
+    },
     "turnstile": {
       "label": "Cloudflare Turnstile",
       "description": "Uma verificação discreta de “sou humano” no cadastro, no login, na redefinição de senha e em novas publicações e comentários, contra contas e publicações de spam. A maioria das pessoas nunca vê um quebra-cabeça. Mensagens, chat do Lounge, inscrições e envios de eventos não pedem. Depois de uma verificação, o membro pode publicar por 30 minutos; a equipe não precisa dela. Precisa das chaves em Administração, Chaves de API; para o login, ative também a proteção CAPTCHA no Supabase depois."

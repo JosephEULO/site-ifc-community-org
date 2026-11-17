@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CardArranger } from '@/features/cardLayout/CardArranger';
+import { MemberScoreCard } from '../../memberScore/MemberScoreCard';
 import { ComposerDialog } from '@/features/media/Composer';
 import { FeaturedMembers, YourSpaces } from '../home/FeaturedMembers';
 import { CommunityGlance } from '../home/CommunityGlance';
@@ -51,6 +52,8 @@ export function StudioHome() {
               {columns.middle}
             </div>
             <aside aria-label={t('Home.happening')} className="flex flex-col gap-5 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:self-start">
+              {/* The member's own private score (Joey, Nov 17), outside the arranged cards so it never lands in a shared layout. */}
+              <MemberScoreCard />
               {columns.right}
             </aside>
           </div>
