@@ -44,7 +44,7 @@ describe('front site header', () => {
     expect(await read(db)).toEqual(HERO);
     await db.as(admin.id);
     await save(db, { ...HERO, settings: { ...SETTINGS, mode: 'slider_revolution', sliderRevolutionKey: 'abcd_1234' } });
-    await save(db, { banner: { ...PIC, shade: 50 } });
+    await save(db, { banner: { ...PIC, shade: 50 }, settings: SETTINGS });
     await save(db, {});
     await db.asOwner();
     const log = await db.rows<{ summary: string; detail: string; actor_id: string }>(
@@ -53,7 +53,7 @@ describe('front site header', () => {
       'Header picture changed. Slides changed. Slide settings changed. Shows 3 slides',
       'Slide settings changed. Shows a Slider Revolution module',
       'Header picture changed. Slides changed. Slide settings changed. Shows a header picture',
-      'Header picture changed. Shows the front site\'s own header',
+      'Header picture changed. Slide settings changed. Shows the front site\'s own header',
     ]);
     expect(new Set(log.map((l) => l.actor_id))).toEqual(new Set([admin.id]));
     // Changing the sections still logs only the sections.
@@ -70,7 +70,7 @@ describe('front site header', () => {
     const bad: [unknown, RegExp][] = [
       [{ ...HERO, extra: 1 }, /Unknown header detail: extra/],
       [{ slides: Array.from({ length: 9 }, (_, i) => ({ ...slide, id: `s${i}` })) }, /up to 8 slides/],
-      [{ banner: { ...PIC, src: 'http://insecure.example.org/a.jpg' } }, /picture can.t be used/],
+      [{ banner: { ...PIC, src: 'http://insecure.example.org/a.jpg' }, settings: SETTINGS }, /picture can.t be used/],
       [{ banner: { ...PIC, src: 'javascript:alert(1)' } }, /picture can.t be used/],
       [{ banner: { ...PIC, onload: 'x' } }, /Unknown picture detail: onload/],
       [{ banner: { ...PIC, zoom: 4 } }, /position can.t be used/],
@@ -94,6 +94,8 @@ describe('front site header', () => {
       [{ settings: { ...SETTINGS, mode: 'slider_revolution' } }, /embed line first/],
       [{ settings: { ...SETTINGS, mode: 'slider_revolution', sliderRevolutionKey: '"><script>' } }, /key can.t be used/],
       [{ settings: { ...SETTINGS, script: 'x' } }, /Unknown slide setting: script/],
+      [{ slides: [slide] }, /slide settings are missing/],
+      [{ banner: PIC }, /slide settings are missing/],
     ];
     for (const [hero, message] of bad) expect(await db.fails("update public.front_site_settings set hero = $1::jsonb where key = 'front-site'", [JSON.stringify(hero)])).toMatch(message);
     expect(await db.fails(`update public.front_site_settings set hero = '[]' where key = 'front-site'`)).toMatch(/front_site_hero_is_an_object|described/);

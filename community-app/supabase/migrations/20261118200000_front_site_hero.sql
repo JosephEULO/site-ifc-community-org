@@ -12,7 +12,7 @@
 -- The front site reads it without signing in; only the Super Admin changes it. The same rules as the community's
 -- slides are checked here, and every change goes in the audit log.
 -- Also lets the Super Admin upload the header picture (site picture slot 'front_banner').
--- Needs file 70. Undo: supabase/rollbacks/20261118200000_front_site_hero.down.sql
+-- Needs file 70. To undo both, undo 71 before 70 (Code check L2). Undo: supabase/rollbacks/20261118200000_front_site_hero.down.sql
 
 do $$ begin
   if to_regclass('public.front_site_settings') is null then raise exception 'Run file 70 (the front site sections) first.'; end if;
@@ -154,6 +154,8 @@ begin
     end if;
     if (st ->> 'mode') = 'slider_revolution' and not st ? 'sliderRevolutionKey' then return 'Paste the Slider Revolution embed line first.'; end if;
   end if;
+  -- Anything but the front site's own header ({}) says how its slides move (Code check L1).
+  if h <> '{}'::jsonb and not h ? 'settings' then return 'The slide settings are missing.'; end if;
   return null;
 end $$;
 
