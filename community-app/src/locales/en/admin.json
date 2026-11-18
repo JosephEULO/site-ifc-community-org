@@ -1647,7 +1647,6 @@
   "FrontSite": {
     "title": "Front site sections",
     "intro": "Show or hide each section of the public front site, www.theindiefilmcollective.org. Changes show there on its next page load.",
-    "superAdminOnly": "Only the Super Admin can change these.",
     "always": "The top banner and the footer are always shown.",
     "off": "The Front site panel is off.",
     "openModules": "Turn it on in Modules",

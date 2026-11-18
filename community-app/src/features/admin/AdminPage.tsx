@@ -5,7 +5,7 @@ import { useSearchParams } from 'react-router';
 import { getAdminSummary } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
-import { canAccessAdmin } from '@/core/permissions';
+import { canAccessAdmin, isSuperAdmin } from '@/core/permissions';
 import { Card, EmptyState, PageHeader } from '@/design-system';
 import { AuditPanel } from './AuditPanel';
 import { ModulesPanel } from './ModulesPanel';
@@ -42,7 +42,8 @@ const sections = [
   { id: 'guides' },
   { id: 'live' },
   { id: 'outreach' },
-  { id: 'frontsite' },
+  // Super Admin only even if Admin is ever opened to Moderators (Joey: "Admin panel should only be available to super Admins").
+  { id: 'frontsite', superAdminOnly: true },
   { id: 'keys' },
 ] as const;
 type SectionId = (typeof sections)[number]['id'];
@@ -82,7 +83,8 @@ export function AdminPage() {
   const { viewer } = useViewer();
   const [params, setParams] = useSearchParams();
   const requested = params.get('tab');
-  const current: SectionId = sections.some((s) => s.id === requested) ? (requested as SectionId) : 'overview';
+  const shown = sections.filter((s) => !('superAdminOnly' in s) || isSuperAdmin(viewer));
+  const current: SectionId = shown.some((s) => s.id === requested) ? (requested as SectionId) : 'overview';
 
   if (!canAccessAdmin(viewer)) {
     return <EmptyState page title={t('AdminPage.adminsOnly')}>{t('AdminPage.adminsOnlyBody')}</EmptyState>;
@@ -94,7 +96,7 @@ export function AdminPage() {
         {t('AdminPage.intro')}
       </PageHeader>
       <nav aria-label={t('AdminPage.sectionsNav')} className="no-scrollbar -mt-2 flex gap-x-1 overflow-x-auto border-b border-line sm:flex-wrap sm:overflow-visible">
-        {sections.map((s) => (
+        {shown.map((s) => (
           <button key={s.id} type="button" aria-current={current === s.id ? 'page' : undefined}
             onClick={() => setParams(s.id === 'overview' ? {} : { tab: s.id })}
             className={clsx('label-caps -mb-px shrink-0 border-b-2 px-4 py-3 transition', current === s.id ? 'border-tungsten text-tungsten' : 'border-transparent text-muted hover:text-text')}>

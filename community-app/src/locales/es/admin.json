@@ -1647,7 +1647,6 @@
   "FrontSite": {
     "title": "Secciones del sitio público",
     "intro": "Muestra u oculta cada sección del sitio público, www.theindiefilmcollective.org. Los cambios aparecen allí la próxima vez que se cargue la página.",
-    "superAdminOnly": "Solo el Superadministrador puede cambiar esto.",
     "always": "El banner superior y el pie de página siempre se muestran.",
     "off": "El panel del sitio público está apagado.",
     "openModules": "Actívalo en Módulos",
