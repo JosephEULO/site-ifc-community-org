@@ -23,13 +23,19 @@ on conflict (key) do nothing;
 
 alter table public.front_site_settings enable row level security;
 revoke all on public.front_site_settings from public, anon, authenticated;
-grant select on public.front_site_settings to anon, authenticated;
+-- Visitors read the sections, not who last changed them (Code check L1).
+grant select (key, sections, updated_at) on public.front_site_settings to anon;
+grant select on public.front_site_settings to authenticated;
 grant update (sections, updated_at, updated_by) on public.front_site_settings to authenticated;
 grant all on public.front_site_settings to service_role;
 
-drop policy if exists "anyone reads the front site sections" on public.front_site_settings;
+-- Only the two rules below apply, even if the table was made before this file with others (Code check M1).
+do $$ declare p record; begin
+  for p in select policyname from pg_policies where schemaname = 'public' and tablename = 'front_site_settings' loop
+    execute format('drop policy %I on public.front_site_settings', p.policyname);
+  end loop;
+end $$;
 create policy "anyone reads the front site sections" on public.front_site_settings for select to anon, authenticated using (true);
-drop policy if exists "the Super Admin changes the front site sections" on public.front_site_settings;
 create policy "the Super Admin changes the front site sections" on public.front_site_settings for update to authenticated
   using (private.is_super_admin()) with check (private.is_super_admin());
 

@@ -19,6 +19,8 @@ describe('front site sections', () => {
     expect(await db.fails("insert into public.front_site_settings (key) values ('other')")).toMatch(/permission denied/);
     expect(await db.fails('delete from public.front_site_settings')).toMatch(/permission denied/);
     expect(await read(db)).toEqual(ALL_ON);
+    // They read the sections, not who changed them last (Code check L1).
+    expect(await db.fails("select updated_by from public.front_site_settings")).toMatch(/permission denied/);
   }));
 
   it('lets only the Super Admin change it, stamps who and when, and logs it', () => withDb(async (db) => {
