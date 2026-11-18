@@ -89,7 +89,10 @@ export const setBlocked: typeof Mock.setBlocked = async (_claimed, memberId, blo
 export const listLounge: typeof Mock.listLounge = async (claimed) => {
   if (!uid(claimed)) return [];
   const { data } = await db().from('lounge_messages').select(`id, body, created_at, hidden_at, author:profiles!lounge_messages_author_id_fkey(${CARD})`).order('created_at', { ascending: false }).limit(100);
+  // A message whose author can't be read is a demo person's while Demo content is off (deleted accounts take their
+  // messages with them), so it isn't shown, as in the feed.
   return ((data ?? []) as unknown as { id: string; body: string; created_at: string; hidden_at: string | null; author: CardRow | null }[]).reverse()
+    .filter((m) => m.author)
     .map((m): LoungeMessage => ({ id: m.id, author: toCard(m.author) ?? DELETED, body: m.body, createdAt: m.created_at, hidden: Boolean(m.hidden_at) }));
 };
 export const postLounge: typeof Mock.postLounge = (_claimed, body) => rpc<string>('post_lounge_message', { body });
