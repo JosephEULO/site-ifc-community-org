@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { routes } from '@/app/router';
 import { adminStore } from '@/core/api/adminStore';
 import { useSession } from '@/core/auth/session';
-import { getFrontSiteSections, readSections } from '@/core/frontSite';
+import { getFrontSiteHero, getFrontSiteSections, readSections } from '@/core/frontSite';
 import { FrontSitePanel } from './FrontSitePanel';
 
 const W = { timeout: 8000 };
@@ -65,5 +65,40 @@ describe('front site sections in Admin', () => {
     useSession.setState({ accountId: 'admin' });
     renderAt('/admin');
     expect(await screen.findByRole('button', { name: 'Front site' }, W)).toBeInTheDocument();
+  });
+
+  // Joey, Nov 18: the community's header options (picture, slides, video, Slider Revolution) for the front page.
+  it('edits the front page header with the community’s slide editor, logged, and goes back to the own header', { timeout: 30000 }, async () => {
+    useSession.setState({ accountId: 'admin' });
+    const user = userEvent.setup();
+    renderAt('/admin?tab=frontsite');
+    const header = await screen.findByRole('region', { name: 'Front page header' }, W);
+    expect(within(header).getByText('Showing: the front site’s own header.')).toBeInTheDocument();
+    expect(within(header).getByRole('button', { name: /Change header picture/ })).toBeInTheDocument();
+    expect(within(header).queryByRole('button', { name: 'Use the front site’s own header' })).toBeNull();
+
+    await user.click(within(header).getByRole('button', { name: /Edit slides/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Banner slides' });
+    // The panel is the Super Admin's, so Slider Revolution is offered, as on the community's own site banners.
+    expect(within(dialog).getAllByText(/Slider Revolution/).length).toBeGreaterThan(0);
+    await user.click(within(dialog).getByRole('button', { name: 'Add slide' }));
+    const form = await screen.findByRole('dialog', { name: 'Add a slide' });
+    await user.click(within(form).getByLabelText('A video'));
+    expect(within(form).queryByLabelText(/upload a video file/i)).toBeNull();
+    await user.type(within(form).getByLabelText('YouTube or Vimeo link'), 'https://youtu.be/dQw4w9WgXcQ');
+    await user.click(within(form).getByRole('button', { name: 'Add slide' }));
+    await within(dialog).findByText('Slide 1: YouTube video', undefined, W);
+    await user.click(within(dialog).getByRole('button', { name: 'Done' }));
+
+    await within(header).findByText('Showing: 1 slide.', undefined, W);
+    const saved = await getFrontSiteHero();
+    expect(saved.slides).toHaveLength(1);
+    expect(saved.slides[0]).toMatchObject({ kind: 'video', videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' });
+    expect(adminStore.audit()[0]).toMatchObject({ area: 'site', summary: 'Changed the front site header', detail: 'Slides changed. Slide settings changed. Shows 1 slide' });
+
+    await user.click(within(header).getByRole('button', { name: 'Use the front site’s own header' }));
+    await user.click(within(header).getByRole('button', { name: 'Yes, go back' }));
+    await within(header).findByText('Showing: the front site’s own header.', undefined, W);
+    expect((await getFrontSiteHero()).slides).toHaveLength(0);
   });
 });

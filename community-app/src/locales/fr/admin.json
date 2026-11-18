@@ -1679,6 +1679,27 @@
         "label": "Rejoindre",
         "description": "La carte d’inscription."
       }
+    },
+    "header": {
+      "title": "En-tête de la page d’accueil",
+      "intro": "Le grand en-tête en haut de la page d’accueil, avec les mêmes outils que les bannières de la communauté : une image d’en-tête, des diapositives (images ou vidéos YouTube et Vimeo) ou un module Slider Revolution.",
+      "previewLabel": "Aperçu de l’en-tête de la page d’accueil",
+      "ownerLabel": "de la page d’accueil",
+      "changePicture": "Changer l’image d’en-tête",
+      "saved": "Enregistré. Visible au prochain chargement de la page d’accueil.",
+      "reset": "Utiliser l’en-tête d’origine du site",
+      "resetConfirm": "Revenir à l’en-tête d’origine du site ? L’image d’en-tête, les diapositives et le module Slider Revolution définis ici sont effacés.",
+      "resetYes": "Oui, revenir",
+      "resetDone": "La page d’accueil affiche de nouveau son propre en-tête.",
+      "onTop": "Votre logo, votre devise et l’inscription restent par-dessus ce qu’affiche l’en-tête.",
+      "shows": {
+        "own": "Affiché : l’en-tête d’origine du site.",
+        "picture": "Affiché : votre image d’en-tête.",
+        "slides_one": "Affiché : {{n}} diapositive.",
+        "slides_other": "Affichées : {{n}} diapositives.",
+        "slider_revolution": "Affiché : votre module Slider Revolution."
+      },
+      "ownPreview": "Pas encore d’en-tête personnalisé : le site affiche le sien."
     }
   }
 }

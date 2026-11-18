@@ -1,7 +1,7 @@
 /**
  * Admin, Front site (Joey, Nov 18: "an admin control panel for this, add toggles for each section"): one switch for
  * each section of the public front site, www.theindiefilmcollective.org. The front site reads these without signing
- * in (file 70). Super Admin only (Joey: "Admin panel should only be available to super Admins"): Admin itself is the
+ * in (file 70). Above them, the front page's header (FrontSiteHeader, file 71). Super Admin only (Joey: "Admin panel should only be available to super Admins"): Admin itself is the
  * Super Admin's, and this panel shows nothing to anyone else; the database also takes changes from the Super Admin
  * only. The hero and the footer are always shown.
  */
@@ -15,6 +15,7 @@ import { FRONT_SITE_SECTIONS, getFrontSiteSections, saveFrontSiteSections, type 
 import { useT } from '@/core/i18n';
 import { Card, Skeleton, Switch } from '@/design-system';
 import { Errors } from './AdminDialog';
+import { FrontSiteHeader } from './FrontSiteHeader';
 
 export function FrontSitePanel() {
   const { t } = useT('admin');
@@ -42,6 +43,8 @@ export function FrontSitePanel() {
   };
 
   return (
+    <div className="flex flex-col gap-6">
+    <FrontSiteHeader />
     <Card as="section" aria-labelledby="front-site-h" className="p-6">
       <h2 id="front-site-h" className="font-display text-3xl">{t('FrontSite.title')}</h2>
       <p className="mt-1 max-w-2xl text-sm text-muted">{t('FrontSite.intro')}</p>
@@ -59,5 +62,6 @@ export function FrontSitePanel() {
       <p className="mt-2 text-xs text-muted">{t('FrontSite.always')}</p>
       <Errors errors={errors} />
     </Card>
+    </div>
   );
 }

@@ -1679,6 +1679,27 @@
         "label": "Join",
         "description": "The sign-up card."
       }
+    },
+    "header": {
+      "title": "Front page header",
+      "intro": "The big header at the top of the front page, with the same tools as the community's banners: a header picture, slides (pictures, or YouTube and Vimeo videos) or a Slider Revolution module.",
+      "previewLabel": "Front page header preview",
+      "ownerLabel": "the front page’s",
+      "changePicture": "Change header picture",
+      "saved": "Saved. It shows on the front site's next page load.",
+      "reset": "Use the front site’s own header",
+      "resetConfirm": "Go back to the front site's own header? The header picture, slides and Slider Revolution module here are cleared.",
+      "resetYes": "Yes, go back",
+      "resetDone": "The front site shows its own header again.",
+      "onTop": "Your logo, motto and sign-up stay on top of whatever the header shows.",
+      "shows": {
+        "own": "Showing: the front site’s own header.",
+        "picture": "Showing: your header picture.",
+        "slides_one": "Showing: {{n}} slide.",
+        "slides_other": "Showing: {{n}} slides.",
+        "slider_revolution": "Showing: your Slider Revolution module."
+      },
+      "ownPreview": "No custom header yet: the front site shows its own."
     }
   }
 }

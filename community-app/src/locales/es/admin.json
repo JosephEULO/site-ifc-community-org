@@ -1679,6 +1679,27 @@
         "label": "Únete",
         "description": "La tarjeta de registro."
       }
+    },
+    "header": {
+      "title": "Cabecera de la portada",
+      "intro": "La cabecera grande en lo alto de la portada, con las mismas herramientas que los banners de la comunidad: una imagen de cabecera, diapositivas (imágenes o videos de YouTube y Vimeo) o un módulo de Slider Revolution.",
+      "previewLabel": "Vista previa de la cabecera de la portada",
+      "ownerLabel": "de la portada",
+      "changePicture": "Cambiar imagen de cabecera",
+      "saved": "Guardado. Se verá en la próxima carga de la portada.",
+      "reset": "Usar la cabecera propia del sitio",
+      "resetConfirm": "¿Volver a la cabecera propia del sitio? Se borran aquí la imagen de cabecera, las diapositivas y el módulo de Slider Revolution.",
+      "resetYes": "Sí, volver",
+      "resetDone": "La portada vuelve a mostrar su propia cabecera.",
+      "onTop": "Tu logo, tu lema y el registro quedan encima de lo que muestre la cabecera.",
+      "shows": {
+        "own": "Se muestra: la cabecera propia del sitio.",
+        "picture": "Se muestra: tu imagen de cabecera.",
+        "slides_one": "Se muestra: {{n}} diapositiva.",
+        "slides_other": "Se muestran: {{n}} diapositivas.",
+        "slider_revolution": "Se muestra: tu módulo de Slider Revolution."
+      },
+      "ownPreview": "Aún no hay cabecera propia: el sitio muestra la suya."
     }
   }
 }

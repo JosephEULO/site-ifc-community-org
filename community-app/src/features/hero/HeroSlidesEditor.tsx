@@ -18,17 +18,50 @@ import {
   DEFAULT_SLIDE_SHADE, HERO_INTERVAL, HERO_LIMITS, MAX_HERO_SLIDES, MAX_SLIDE_SHADE, heroVideoLink, parseSliderRevolutionEmbed,
   type HeroSlideInput,
 } from '@/core/hero';
-import type { HeroSettings, HeroSlide, HeroSlider, MockStill } from '@/core/types';
+import type { HeroSettings, HeroSlide, HeroSlider, MockStill, Viewer } from '@/core/types';
 import { Button, Icon, MockBadge, Switch } from '@/design-system';
 import { AdminDialog, Errors, inputClass, labelClass } from '@/features/admin/AdminDialog';
-import { PictureEditorDialog } from '@/features/media/PictureEditor';
+import { PictureEditorDialog, type PictureOwner } from '@/features/media/PictureEditor';
 import { createMockUploadAdapter, formatBytes, isVideoFile, validateFile } from '@/features/media/uploadAdapter';
 import { SlidePreview } from './HeroBanner';
 
 const videoAdapter = createMockUploadAdapter({ tickMs: 40, steps: 8 });
 
+/**
+ * Where a banner's slides are read and saved. Most banners use the community's own (heroApiFor); the front site's
+ * header brings its own (Admin, Front site), so the same editor serves both.
+ */
+export interface HeroSlidesApi {
+  get: () => HeroSlider;
+  canEdit: (viewer: Viewer) => boolean;
+  add: (viewer: Viewer, input: HeroSlideInput) => Promise<WriteResult<HeroSlider>>;
+  update: (viewer: Viewer, slideId: string, input: HeroSlideInput) => Promise<WriteResult<HeroSlider>>;
+  remove: (viewer: Viewer, slideId: string) => Promise<WriteResult<HeroSlider>>;
+  move: (viewer: Viewer, slideId: string, direction: 'up' | 'down') => Promise<WriteResult<HeroSlider>>;
+  setSettings: (viewer: Viewer, settings: HeroSettings) => Promise<WriteResult<HeroSlider>>;
+}
+
+export function heroApiFor(owner: HeroOwner): HeroSlidesApi {
+  return {
+    get: () => getHero(owner),
+    canEdit: (viewer) => canEditHero(viewer, owner),
+    add: (viewer, input) => addHeroSlide(viewer, owner, input),
+    update: (viewer, id, input) => updateHeroSlide(viewer, owner, id, input),
+    remove: (viewer, id) => removeHeroSlide(viewer, owner, id),
+    move: (viewer, id, direction) => moveHeroSlide(viewer, owner, id, direction),
+    setSettings: (viewer, settings) => setHeroSettings(viewer, owner, settings),
+  };
+}
+
 export interface HeroSlidesButtonProps {
-  owner: HeroOwner;
+  /** A community banner. Give this or `api`. */
+  owner?: HeroOwner;
+  /** Somewhere else to keep the slides (the front site's header). */
+  api?: HeroSlidesApi;
+  /** Where slide pictures upload to. Without it they stay in this browser (as on community banners for now). */
+  pictureOwner?: PictureOwner;
+  /** False hides "Upload a video file" (the front site: uploaded videos wait for the video service). */
+  allowVideoUpload?: boolean;
   /** For labels: "Crew Call’s", "the Home page’s". */
   ownerLabel: string;
   /** The banner picture today (the starting point for the first slide). */
@@ -48,7 +81,8 @@ export function HeroSlidesButton(props: HeroSlidesButtonProps) {
   const { t } = useT('hero');
   const { viewer } = useViewer();
   const [open, setOpen] = useState(false);
-  if (!canEditHero(viewer, props.owner)) return null;
+  const api = props.api ?? (props.owner ? heroApiFor(props.owner) : null);
+  if (!api || !api.canEdit(viewer)) return null;
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-label={t('HeroSlidesButton.label', { owner: props.ownerLabel })}
@@ -63,11 +97,12 @@ export function HeroSlidesButton(props: HeroSlidesButtonProps) {
 
 type View = { kind: 'list' } | { kind: 'add' } | { kind: 'edit'; slide: HeroSlide; position: number };
 
-export function HeroSlidesDialog({ owner, ownerLabel, banner, bannerShade, pageHasTitle, onChanged, onClose }: HeroSlidesButtonProps & { onClose: () => void }) {
+export function HeroSlidesDialog({ owner, api: given, pictureOwner, allowVideoUpload, ownerLabel, banner, bannerShade, pageHasTitle, onChanged, onClose }: HeroSlidesButtonProps & { onClose: () => void }) {
+  const [api] = useState<HeroSlidesApi>(() => given ?? heroApiFor(owner!));
   const { t } = useT('hero');
   const { viewer } = useViewer();
   const superAdmin = isSuperAdmin(viewer);
-  const [hero, setHero] = useState<HeroSlider>(() => getHero(owner));
+  const [hero, setHero] = useState<HeroSlider>(() => api.get());
   const [view, setView] = useState<View>({ kind: 'list' });
   const [errors, setErrors] = useState<string[]>([]);
   const [status, setStatus] = useState<string>('');
@@ -88,7 +123,7 @@ export function HeroSlidesDialog({ owner, ownerLabel, banner, bannerShade, pageH
 
   const firstFromBanner = () => {
     const { shade: _shade, ...picture } = banner;
-    return run(() => addHeroSlide(viewer, owner, { kind: 'picture', picture, shade: bannerShade ?? DEFAULT_SLIDE_SHADE }), t('HeroSlidesDialog.addedBanner'));
+    return run(() => api.add(viewer, { kind: 'picture', picture, shade: bannerShade ?? DEFAULT_SLIDE_SHADE }), t('HeroSlidesDialog.addedBanner'));
   };
 
   return (
@@ -126,18 +161,18 @@ export function HeroSlidesDialog({ owner, ownerLabel, banner, bannerShade, pageH
                     </span>
                     <span className="flex flex-wrap gap-1">
                       <Button type="button" variant="ghost" className="px-2 py-1.5" disabled={busy || i === 0} aria-label={t('HeroSlidesDialog.moveUp', { n: i + 1 })}
-                        onClick={() => void run(() => moveHeroSlide(viewer, owner, slide.id, 'up'), t('HeroSlidesDialog.movedUp', { n: i + 1, to: i }))}>
+                        onClick={() => void run(() => api.move(viewer, slide.id, 'up'), t('HeroSlidesDialog.movedUp', { n: i + 1, to: i }))}>
                         <Icon name="chevron" className="size-4 rotate-180" />
                       </Button>
                       <Button type="button" variant="ghost" className="px-2 py-1.5" disabled={busy || i === slides.length - 1} aria-label={t('HeroSlidesDialog.moveDown', { n: i + 1 })}
-                        onClick={() => void run(() => moveHeroSlide(viewer, owner, slide.id, 'down'), t('HeroSlidesDialog.movedDown', { n: i + 1, to: i + 2 }))}>
+                        onClick={() => void run(() => api.move(viewer, slide.id, 'down'), t('HeroSlidesDialog.movedDown', { n: i + 1, to: i + 2 }))}>
                         <Icon name="chevron" className="size-4" />
                       </Button>
                       <Button type="button" variant="ghost" className="px-2 py-1.5" disabled={busy} aria-label={t('HeroSlidesDialog.editTitle', { n: i + 1 })} onClick={() => { setErrors([]); setView({ kind: 'edit', slide, position: i + 1 }); }}>
                         {t('common:edit')}
                       </Button>
                       <Button type="button" variant="ghost" className="px-2 py-1.5 text-danger" disabled={busy} aria-label={t('HeroSlidesDialog.removeSlide', { n: i + 1 })}
-                        onClick={() => void run(() => removeHeroSlide(viewer, owner, slide.id), t('HeroSlidesDialog.removed', { n: i + 1 }))}>
+                        onClick={() => void run(() => api.remove(viewer, slide.id), t('HeroSlidesDialog.removed', { n: i + 1 }))}>
                         {t('common:remove')}
                       </Button>
                     </span>
@@ -148,10 +183,10 @@ export function HeroSlidesDialog({ owner, ownerLabel, banner, bannerShade, pageH
           </section>
           <Errors errors={errors} />
           <SettingsForm settings={hero.settings} pageHasTitle={pageHasTitle} busy={busy}
-            onSave={(next) => run(() => setHeroSettings(viewer, owner, next), t('HeroSlidesDialog.savedSettings'))} />
+            onSave={(next) => run(() => api.setSettings(viewer, next), t('HeroSlidesDialog.savedSettings'))} />
           {superAdmin && (
             <SliderRevolutionForm settings={hero.settings} busy={busy}
-              onSave={(next) => run(() => setHeroSettings(viewer, owner, next), next.mode === 'slider_revolution' ? t('HeroSlidesDialog.srNowShows') : t('HeroSlidesDialog.saved'))} />
+              onSave={(next) => run(() => api.setSettings(viewer, next), next.mode === 'slider_revolution' ? t('HeroSlidesDialog.srNowShows') : t('HeroSlidesDialog.saved'))} />
           )}
           <div className="flex justify-end"><Button type="button" variant="ghost" onClick={onClose}>{t('common:done')}</Button></div>
         </div>
@@ -160,14 +195,15 @@ export function HeroSlidesDialog({ owner, ownerLabel, banner, bannerShade, pageH
           initial={view.kind === 'edit' ? view.slide : undefined}
           banner={banner}
           showText={hero.settings.showText}
-          canUploadVideo={superAdmin}
+          canUploadVideo={superAdmin && allowVideoUpload !== false}
+          pictureOwner={pictureOwner}
           busy={busy}
           errors={errors}
           onCancel={() => { setErrors([]); setView({ kind: 'list' }); }}
           onSubmit={async (input) => {
             const ok = view.kind === 'edit'
-              ? await run(() => updateHeroSlide(viewer, owner, view.slide.id, input), t('HeroSlidesDialog.savedSlide', { n: view.position }))
-              : await run(() => addHeroSlide(viewer, owner, input), t('HeroSlidesDialog.addedSlide'));
+              ? await run(() => api.update(viewer, view.slide.id, input), t('HeroSlidesDialog.savedSlide', { n: view.position }))
+              : await run(() => api.add(viewer, input), t('HeroSlidesDialog.addedSlide'));
             if (ok) setView({ kind: 'list' });
           }}
         />
@@ -252,8 +288,8 @@ function SliderRevolutionForm({ settings, busy, onSave }: { settings: HeroSettin
   );
 }
 
-function SlideForm({ initial, banner, showText, canUploadVideo, busy, errors, onCancel, onSubmit }: {
-  initial?: HeroSlide; banner: MockStill; showText: boolean; canUploadVideo: boolean; busy: boolean; errors: string[];
+function SlideForm({ initial, banner, showText, canUploadVideo, pictureOwner, busy, errors, onCancel, onSubmit }: {
+  initial?: HeroSlide; banner: MockStill; showText: boolean; canUploadVideo: boolean; pictureOwner?: PictureOwner; busy: boolean; errors: string[];
   onCancel: () => void; onSubmit: (input: HeroSlideInput) => Promise<void>;
 }) {
   const { t } = useT('hero');
@@ -370,7 +406,7 @@ function SlideForm({ initial, banner, showText, canUploadVideo, busy, errors, on
         {picture && <Button type="button" variant="ghost" className="px-2 py-1" onClick={() => setPicture(undefined)}>{t('SlideForm.removePicture')}</Button>}
       </div>
       {choosing && (
-        <PictureEditorDialog slot="banner" heading={t('SlideForm.pictureHeading')} ownerLabel={t('SlideForm.pictureOwner')} current={picture ?? base}
+        <PictureEditorDialog slot="banner" heading={t('SlideForm.pictureHeading')} ownerLabel={t('SlideForm.pictureOwner')} current={picture ?? base} owner={pictureOwner}
           onClose={() => setChoosing(false)}
           onSave={async (choice) => {
             setPicture(choice ? { ...base, src: choice.src, focusX: Math.round(choice.focusX), focusY: Math.round(choice.focusY), zoom: Math.round(choice.zoom * 100) / 100 } : undefined);

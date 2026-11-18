@@ -1679,6 +1679,27 @@
         "label": "Participe",
         "description": "O cartão de inscrição."
       }
+    },
+    "header": {
+      "title": "Cabeçalho da página inicial",
+      "intro": "O cabeçalho grande no topo da página inicial, com as mesmas ferramentas dos banners da comunidade: uma imagem de cabeçalho, slides (imagens ou vídeos do YouTube e do Vimeo) ou um módulo do Slider Revolution.",
+      "previewLabel": "Prévia do cabeçalho da página inicial",
+      "ownerLabel": "da página inicial",
+      "changePicture": "Trocar imagem do cabeçalho",
+      "saved": "Salvo. Aparece no próximo carregamento da página inicial.",
+      "reset": "Usar o cabeçalho próprio do site",
+      "resetConfirm": "Voltar ao cabeçalho próprio do site? A imagem de cabeçalho, os slides e o módulo do Slider Revolution definidos aqui são apagados.",
+      "resetYes": "Sim, voltar",
+      "resetDone": "A página inicial volta a mostrar seu próprio cabeçalho.",
+      "onTop": "Seu logo, seu lema e o cadastro ficam por cima do que o cabeçalho mostrar.",
+      "shows": {
+        "own": "Mostrando: o cabeçalho próprio do site.",
+        "picture": "Mostrando: sua imagem de cabeçalho.",
+        "slides_one": "Mostrando: {{n}} slide.",
+        "slides_other": "Mostrando: {{n}} slides.",
+        "slider_revolution": "Mostrando: seu módulo do Slider Revolution."
+      },
+      "ownPreview": "Ainda sem cabeçalho personalizado: o site mostra o seu."
     }
   }
 }
