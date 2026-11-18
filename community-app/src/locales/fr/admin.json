@@ -1526,7 +1526,9 @@
     "disconnectBody": "Cela retire les clés enregistrées. Les nouveaux paiements et le portail de facturation s’arrêtent jusqu’à ce que des clés soient de nouveau enregistrées. Les abonnements existants dans Stripe ne sont pas touchés.",
     "disconnect": "Déconnecter",
     "webhook": "Webhook",
-    "webhookHow": "Dans Stripe : Developers, Webhooks, Add endpoint. Utilisez cette adresse, choisissez ces événements, puis collez ci-dessus le secret de signature du point de terminaison."
+    "webhookHow": "Dans Stripe : Developers, Webhooks, Add endpoint. Utilisez cette adresse, choisissez ces événements, puis collez ci-dessus le secret de signature du point de terminaison.",
+    "webhookFallbackSupabase": "Si Cloudflare a un jour un problème, remplacez l’adresse du point de terminaison dans Stripe par celle-ci. Le secret de signature reste le même.",
+    "webhookFallbackCloudflare": "Copie sur Cloudflare (une fois activée, remplacez l’adresse du point de terminaison dans Stripe par celle-ci ; le secret de signature reste le même) :"
   },
   "PlanRow": {
     "perMonth": "{{price}}/mois",

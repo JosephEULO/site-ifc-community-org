@@ -1,6 +1,15 @@
 /**
  * The scheduler Worker: cron triggers that run server functions, and a health check for UptimeRobot.
- * The dev copy has no crons (two crons are kept for staging; the free plan allows five per account).
+ * The dev copy has no crons (three crons are kept for staging; the free plan allows five per account).
+ *
+ * Daily upkeep (Joey, 2026-11-17: "Move all three") runs at 09:00 UTC (4 or 5 a.m. in New York) with its own switch,
+ * DAILY_UPKEEP (a Worker setting):
+ *   off          not run at all (the default: Joey, 2026-11-18, "Start it off", because its first run permanently
+ *                removes old trash, notifications and records);
+ *   cloudflare   the functions Worker's copy, through the service binding;
+ *   supabase     the Supabase Edge Function's copy, at {SUPABASE_URL}/functions/v1/daily-upkeep (the fallback).
+ * Both copies are the same code (removes old trash under the retention rules, refreshes tiers, the health alert, and
+ * on Mondays queues the weekly summaries). Each step only waits on the database, well inside the free 10 ms of CPU.
  */
 export interface Fetcher { fetch(input: string, init?: RequestInit): Promise<Response> }
 export interface Env {
@@ -12,6 +21,8 @@ export interface Env {
   PUBLIC_URL?: string;
   /** The site, where a plain visit to the unsubscribe link is sent to confirm. */
   SITE_URL?: string;
+  /** Where daily upkeep runs: off (default), cloudflare or supabase. */
+  DAILY_UPKEEP?: string;
 }
 interface ScheduledEvent { cron: string; scheduledTime: number }
 interface Ctx { waitUntil(p: Promise<unknown>): void }
@@ -20,16 +31,25 @@ interface Ctx { waitUntil(p: Promise<unknown>): void }
 export const JOBS: Record<string, string[]> = {
   '* * * * *': ['send-push'],
   '*/10 * * * *': ['send-newsletter'],
+  '0 9 * * *': ['daily-upkeep'],
 };
 
-export async function runJobs(cron: string, env: Env): Promise<{ job: string; status: number }[]> {
+export type UpkeepTarget = 'cloudflare' | 'supabase' | 'off';
+export const upkeepTarget = (env: Env): UpkeepTarget => (env.DAILY_UPKEEP === 'cloudflare' || env.DAILY_UPKEEP === 'supabase' ? env.DAILY_UPKEEP : 'off');
+
+export async function runJobs(cron: string, env: Env, fetchFn: typeof fetch = fetch): Promise<{ job: string; status: number }[]> {
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) return [];
   const out: { job: string; status: number }[] = [];
   for (const job of JOBS[cron] ?? []) {
+    const onSupabase = job === 'daily-upkeep' && upkeepTarget(env) === 'supabase';
+    if (job === 'daily-upkeep' && upkeepTarget(env) === 'off') continue;
     try {
       const body = job === 'send-newsletter' && env.PUBLIC_URL ? { unsubscribeEndpoint: `${env.PUBLIC_URL.replace(/\/+$/, '')}/newsletter/unsubscribe` } : {};
-      const res = await env.FUNCTIONS.fetch(`https://functions/${job}`, { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const init = { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+      const res = onSupabase
+        ? await fetchFn(`${env.SUPABASE_URL.replace(/\/+$/, '')}/functions/v1/${job}`, init)
+        : await env.FUNCTIONS.fetch(`https://functions/${job}`, init);
       out.push({ job, status: res.status });
       // A 503 means the module's keys aren't saved yet: nothing to do, not an error.
       if (!res.ok && res.status !== 503) console.error(`${job} answered ${res.status}`);

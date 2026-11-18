@@ -1526,7 +1526,9 @@
     "disconnectBody": "This removes the saved keys. New checkouts and the billing portal stop until keys are saved again. Existing memberships in Stripe aren’t touched.",
     "disconnect": "Disconnect",
     "webhook": "Webhook",
-    "webhookHow": "In Stripe: Developers, Webhooks, Add endpoint. Use this address, choose these events, then paste the endpoint’s signing secret above."
+    "webhookHow": "In Stripe: Developers, Webhooks, Add endpoint. Use this address, choose these events, then paste the endpoint’s signing secret above.",
+    "webhookFallbackSupabase": "If Cloudflare ever has trouble, change the endpoint’s address in Stripe to this one. The signing secret stays the same.",
+    "webhookFallbackCloudflare": "Cloudflare copy (when it’s switched on, change the endpoint’s address in Stripe to this one; the signing secret stays the same):"
   },
   "PlanRow": {
     "perMonth": "{{price}}/mo",

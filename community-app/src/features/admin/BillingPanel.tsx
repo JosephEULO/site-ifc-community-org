@@ -6,7 +6,7 @@ import { getSpaces, isDefaultSpace, listAllMembers } from '@/core/api';
 import {
   BILLING_IS_DEMO, checkStripeConnection, createDiscountCode, discountWords, getBillingSettings, getStripeStatus, getTierPlans, listAmbassadors,
   listDiscountCodes, removeStripeKeys, saveBillingSettings, saveStripeKeys, saveTierPlan, setAmbassador, setDiscountCodeActive,
-  stripeWebhookUrl, TRIAL_CHOICES, type BillingSettings, type NewDiscountCode, type StripeKeysInput, type TierPlan, type TrialDays,
+  stripeWebhookUrls, TRIAL_CHOICES, type BillingSettings, type NewDiscountCode, type StripeKeysInput, type TierPlan, type TrialDays,
 } from '@/core/billing';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
@@ -44,6 +44,7 @@ function PanelHeading({ id, title, children, badge }: { id: string; title: strin
 }
 
 function StripeConnection() {
+  const hooks = stripeWebhookUrls();
   const { t } = useT('admin');
   const { viewer } = useViewer();
   const version = useSession((s) => s.storeVersion);
@@ -110,7 +111,13 @@ function StripeConnection() {
         <div className="flex flex-col gap-2 border-t border-line pt-4 text-sm">
           <p className="font-medium">{t('StripeConnection.webhook')}</p>
           <p className="text-xs text-muted">{t('StripeConnection.webhookHow')}</p>
-          <code className="break-all bg-surface-2 px-3 py-2 text-xs">{stripeWebhookUrl()}</code>
+          <code className="break-all bg-surface-2 px-3 py-2 text-xs">{hooks.active}</code>
+          {hooks.fallback && (
+            <>
+              <p className="text-xs text-muted">{t(hooks.onCloudflare ? 'StripeConnection.webhookFallbackSupabase' : 'StripeConnection.webhookFallbackCloudflare')}</p>
+              <code className="break-all bg-surface-2 px-3 py-2 text-xs text-muted">{hooks.fallback}</code>
+            </>
+          )}
           <p className="text-xs text-muted">{STRIPE_EVENTS.join(', ')}</p>
         </div>
       </Card>

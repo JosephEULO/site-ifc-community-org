@@ -1526,7 +1526,9 @@
     "disconnectBody": "Esto quita las claves guardadas. Los nuevos pagos y el portal de facturación se detienen hasta que se vuelvan a guardar claves. Las membresías existentes en Stripe no se tocan.",
     "disconnect": "Desconectar",
     "webhook": "Webhook",
-    "webhookHow": "En Stripe: Developers, Webhooks, Add endpoint. Usa esta dirección, elige estos eventos y luego pega arriba el secreto de firma del endpoint."
+    "webhookHow": "En Stripe: Developers, Webhooks, Add endpoint. Usa esta dirección, elige estos eventos y luego pega arriba el secreto de firma del endpoint.",
+    "webhookFallbackSupabase": "Si Cloudflare alguna vez falla, cambia la dirección del endpoint en Stripe por esta. El secreto de firma sigue siendo el mismo.",
+    "webhookFallbackCloudflare": "Copia en Cloudflare (cuando se active, cambia la dirección del endpoint en Stripe por esta; el secreto de firma sigue siendo el mismo):"
   },
   "PlanRow": {
     "perMonth": "{{price}}/mes",
