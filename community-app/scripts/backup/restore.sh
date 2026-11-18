@@ -39,6 +39,8 @@ echo "3. Loading the data"
   echo "truncate public.space_modules, public.spaces, public.module_access, public.community_modules, public.roles, public.departments, public.role_categories, public.site_images, public.billing_settings, public.tier_plans, public.retention_settings, public.support_settings, public.discovery_settings, public.resource_categories, public.live_settings, public.fiscal_settings, public.directory_settings, public.demo_settings cascade;"
   # The distributor report card adds its distribution guide row, which a backup made after it holds too.
   echo "do \$\$ begin if to_regclass('public.report_card_guide') is not null then delete from public.report_card_guide; end if; end \$\$;"
+  # The front site sections (file 70) add their one settings row, which a backup made after it holds too.
+  echo "do \$\$ begin if to_regclass('public.front_site_settings') is not null then delete from public.front_site_settings; end if; end \$\$;"
   # The API keys change adds the AI provider's settings row, which a backup made after it holds too.
   echo "do \$\$ begin if to_regclass('public.ai_settings') is not null then delete from public.ai_settings; end if; end \$\$;"
   # The media migration adds the storage buckets, which the backup holds too (with their files' rows).

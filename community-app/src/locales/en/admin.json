@@ -16,7 +16,8 @@
       "guides": "Guides",
       "live": "Live",
       "outreach": "Newsletter & push",
-      "keys": "API keys"
+      "keys": "API keys",
+      "frontsite": "Front site"
     },
     "adminsOnly": "Admins only",
     "adminsOnlyBody": "This area is for the community super-admin.",
@@ -328,6 +329,10 @@
     "badges": {
       "label": "Badges",
       "description": "Badges members earn for things they do: a first post, ten comments on others’ work, a first project, joining a crew, a first Challenge entry, a first event and more. Each badge is private to its member until they pin it to their profile. Demo people and AI accounts never earn them. Starts off."
+    },
+    "front_site": {
+      "label": "Front site panel",
+      "description": "Admin, Front site: a switch for each section of the public front site (www.theindiefilmcollective.org), from Our purpose to Join. Turning this off only hides the panel; the front site keeps the last saved choices. Starts on."
     }
   },
   "spaceModules": {
@@ -1638,5 +1643,43 @@
     "removeAsk": "Remove {{name}}’s sign-up for good? Their answers are deleted and any invite link stops working.",
     "removeYes": "Yes, remove",
     "removeKeep": "Keep it"
+  },
+  "FrontSite": {
+    "title": "Front site sections",
+    "intro": "Show or hide each section of the public front site, www.theindiefilmcollective.org. Changes show there on its next page load.",
+    "superAdminOnly": "Only the Super Admin can change these.",
+    "always": "The top banner and the footer are always shown.",
+    "off": "The Front site panel is off.",
+    "openModules": "Turn it on in Modules",
+    "sections": {
+      "about": {
+        "label": "Our purpose",
+        "description": "Who the Collective is and why it exists."
+      },
+      "how": {
+        "label": "How it works",
+        "description": "The steps from joining to making films together."
+      },
+      "lab": {
+        "label": "Indie Film Lab",
+        "description": "The Lab and how to apply."
+      },
+      "events": {
+        "label": "Events",
+        "description": "Upcoming events from the community."
+      },
+      "community": {
+        "label": "A Space for Every One",
+        "description": "The community's Spaces."
+      },
+      "preview": {
+        "label": "A look inside",
+        "description": "A preview of the community site."
+      },
+      "join": {
+        "label": "Join",
+        "description": "The sign-up card."
+      }
+    }
   }
 }

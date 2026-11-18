@@ -16,7 +16,8 @@
       "guides": "Guias",
       "live": "Ao vivo",
       "outreach": "Newsletter e notificações push",
-      "keys": "Chaves de API"
+      "keys": "Chaves de API",
+      "frontsite": "Site público"
     },
     "adminsOnly": "Somente administradores",
     "adminsOnlyBody": "Esta área é para o superadministrador da comunidade.",
@@ -328,6 +329,10 @@
     "badges": {
       "label": "Selos",
       "description": "Selos que os membros ganham pelo que fazem: uma primeira publicação, dez comentários no trabalho de outros, um primeiro projeto, entrar numa equipe, uma primeira inscrição num Desafio, um primeiro evento e mais. Cada selo é privado até o membro fixá-lo no perfil. Pessoas de demonstração e contas de IA nunca ganham selos. Começa desligado."
+    },
+    "front_site": {
+      "label": "Painel do site público",
+      "description": "Administração, Site público: um interruptor para cada seção do site público (www.theindiefilmcollective.org), de Nosso propósito a Participe. Desligar só esconde o painel; o site público mantém as últimas escolhas salvas. Começa ligado."
     }
   },
   "spaceModules": {
@@ -1638,5 +1643,43 @@
     "removeAsk": "Remover de vez a inscrição de {{name}}? As respostas são apagadas e o link de convite deixa de funcionar.",
     "removeYes": "Sim, remover",
     "removeKeep": "Manter"
+  },
+  "FrontSite": {
+    "title": "Seções do site público",
+    "intro": "Mostre ou esconda cada seção do site público, www.theindiefilmcollective.org. As mudanças aparecem lá no próximo carregamento da página.",
+    "superAdminOnly": "Só o Superadministrador pode mudar isto.",
+    "always": "O banner do topo e o rodapé sempre aparecem.",
+    "off": "O painel do site público está desligado.",
+    "openModules": "Ligue em Módulos",
+    "sections": {
+      "about": {
+        "label": "Nosso propósito",
+        "description": "Quem é o Coletivo e por que ele existe."
+      },
+      "how": {
+        "label": "Como funciona",
+        "description": "Os passos de entrar até fazer filmes juntos."
+      },
+      "lab": {
+        "label": "Indie Film Lab",
+        "description": "O Lab e como se inscrever."
+      },
+      "events": {
+        "label": "Eventos",
+        "description": "Os próximos eventos da comunidade."
+      },
+      "community": {
+        "label": "Um espaço para cada um",
+        "description": "Os Espaços da comunidade."
+      },
+      "preview": {
+        "label": "Uma olhada por dentro",
+        "description": "Uma prévia do site da comunidade."
+      },
+      "join": {
+        "label": "Participe",
+        "description": "O cartão de inscrição."
+      }
+    }
   }
 }

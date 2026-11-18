@@ -16,7 +16,8 @@
       "guides": "Guides",
       "live": "En direct",
       "outreach": "Newsletter et notifications push",
-      "keys": "Clés API"
+      "keys": "Clés API",
+      "frontsite": "Site public"
     },
     "adminsOnly": "Réservé aux administrateurs",
     "adminsOnlyBody": "Cet espace est réservé au super-administrateur de la communauté.",
@@ -328,6 +329,10 @@
     "badges": {
       "label": "Badges",
       "description": "Des badges que les membres gagnent pour ce qu’ils font : une première publication, dix commentaires sur le travail des autres, un premier projet, rejoindre une équipe, une première participation à un Défi, un premier événement et plus. Chaque badge reste privé jusqu’à ce que son membre l’épingle sur son profil. Les personnes de démonstration et les comptes IA n’en gagnent jamais. Désactivé au départ."
+    },
+    "front_site": {
+      "label": "Panneau du site public",
+      "description": "Administration, Site public : un interrupteur pour chaque section du site public (www.theindiefilmcollective.org), de Notre raison d’être à Rejoindre. L’éteindre masque seulement le panneau ; le site public garde les derniers choix enregistrés. Activé au départ."
     }
   },
   "spaceModules": {
@@ -1638,5 +1643,43 @@
     "removeAsk": "Supprimer définitivement l’inscription de {{name}} ? Ses réponses sont effacées et le lien d’invitation ne fonctionne plus.",
     "removeYes": "Oui, supprimer",
     "removeKeep": "La garder"
+  },
+  "FrontSite": {
+    "title": "Sections du site public",
+    "intro": "Affichez ou masquez chaque section du site public, www.theindiefilmcollective.org. Les changements y apparaissent au prochain chargement de la page.",
+    "superAdminOnly": "Seul le Super administrateur peut modifier ceci.",
+    "always": "La bannière du haut et le pied de page sont toujours affichés.",
+    "off": "Le panneau du site public est désactivé.",
+    "openModules": "Activez-le dans Modules",
+    "sections": {
+      "about": {
+        "label": "Notre raison d’être",
+        "description": "Qui est le Collectif et pourquoi il existe."
+      },
+      "how": {
+        "label": "Comment ça marche",
+        "description": "Les étapes, de l’inscription aux films faits ensemble."
+      },
+      "lab": {
+        "label": "Indie Film Lab",
+        "description": "Le Lab et comment postuler."
+      },
+      "events": {
+        "label": "Événements",
+        "description": "Les prochains événements de la communauté."
+      },
+      "community": {
+        "label": "Un espace pour chacun",
+        "description": "Les Espaces de la communauté."
+      },
+      "preview": {
+        "label": "Un aperçu de l’intérieur",
+        "description": "Un aperçu du site de la communauté."
+      },
+      "join": {
+        "label": "Rejoindre",
+        "description": "La carte d’inscription."
+      }
+    }
   }
 }

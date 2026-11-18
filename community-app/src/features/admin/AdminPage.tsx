@@ -22,6 +22,7 @@ import { GuidePanel } from './GuidePanel';
 import { GuidesPanel } from './GuidesPanel';
 import { LivePanel } from './LivePanel';
 import { ApiKeysPanel } from './ApiKeysPanel';
+import { FrontSitePanel } from './FrontSitePanel';
 import { NewsletterPanel } from '@/features/outreach/NewsletterPanel';
 import { useT } from '@/core/i18n';
 
@@ -41,6 +42,7 @@ const sections = [
   { id: 'guides' },
   { id: 'live' },
   { id: 'outreach' },
+  { id: 'frontsite' },
   { id: 'keys' },
 ] as const;
 type SectionId = (typeof sections)[number]['id'];
@@ -115,6 +117,7 @@ export function AdminPage() {
       {current === 'guides' && <GuidesPanel />}
       {current === 'live' && <LivePanel />}
       {current === 'outreach' && <NewsletterPanel />}
+      {current === 'frontsite' && <FrontSitePanel />}
       {current === 'keys' && <ApiKeysPanel />}
     </div>
   );
