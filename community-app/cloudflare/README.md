@@ -9,7 +9,7 @@ move (and move back) on its own. Plan: `/mnt/project-files/ifc-phase2/cloudflare
 | Server functions | `VITE_FUNCTIONS_BACKEND=supabase\|cloudflare`, `VITE_FUNCTIONS_URL`, optional `VITE_FUNCTIONS_ON_CLOUDFLARE` | Edge Functions | `cloudflare/functions` Worker |
 | Who's online | `VITE_PRESENCE_BACKEND=supabase\|cloudflare`, optional `VITE_PRESENCE_URL` | Realtime presence channel | `PresenceRoom` Durable Object on the functions Worker |
 | Stripe webhook | The endpoint address in Stripe; Admin > Billing shows it from `VITE_STRIPE_WEBHOOK_BACKEND=supabase\|cloudflare` | `stripe-webhook` Edge Function | functions Worker `/stripe-webhook` |
-| Daily upkeep | `DAILY_UPKEEP=cloudflare\|supabase\|off` (scheduler Worker setting) | `daily-upkeep` Edge Function | scheduler cron `0 9 * * *` calls the functions Worker |
+| Daily upkeep | `DAILY_UPKEEP=off\|cloudflare\|supabase` (scheduler Worker setting, off by default) | `daily-upkeep` Edge Function | scheduler cron `0 9 * * *` calls the functions Worker |
 | Database, sign-in | (later) | Postgres, Auth | to be decided |
 
 ## Media (`cloudflare/media`)
@@ -68,8 +68,9 @@ Pages project and redeploy. To switch back, set `VITE_MEDIA_BACKEND=supabase`.
 
 - The scheduler Worker's third cron (`0 9 * * *`, 4 or 5 a.m. in New York) runs `daily-upkeep`: old trash under the
   retention rules, tiers whose trial or grace ended, the health alert, and on Mondays the weekly summaries.
-- `DAILY_UPKEEP` in `cloudflare/scheduler/wrangler.jsonc` picks where it runs: `cloudflare` (the functions Worker,
-  through the service binding), `supabase` (the Edge Function) or `off`. Change it in the Worker's settings in
+- `DAILY_UPKEEP` in `cloudflare/scheduler/wrangler.jsonc` picks where it runs: `off` (the default, Joey 2026-11-18:
+  its first run permanently removes old trash, notifications and records), `cloudflare` (the functions Worker,
+  through the service binding) or `supabase` (the Edge Function). Change it in the Worker's settings in
   Cloudflare for a one-minute switch (the next deploy puts back the value in the file, so change it there too). The
   dev copy has no crons.
 

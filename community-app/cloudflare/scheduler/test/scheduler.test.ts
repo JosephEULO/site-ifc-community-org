@@ -18,9 +18,14 @@ describe('scheduler', () => {
     expect(calls.map((c) => c.url)).toEqual(['https://functions/send-push', 'https://functions/send-newsletter']);
     expect((calls[0]!.init!.headers as Record<string, string>).Authorization).toBe('Bearer service');
   });
-  it('runs daily upkeep at 09:00 UTC where its switch says', async () => {
+  it('runs daily upkeep at 09:00 UTC only where its switch says, and never by default', async () => {
     const supa = vi.fn(async () => new Response('{}', { status: 200 })) as unknown as typeof fetch;
     let { e, calls } = env();
+    expect(await runJobs('0 9 * * *', e, supa)).toEqual([]);
+    ({ e, calls } = env({ DAILY_UPKEEP: 'nonsense' }));
+    expect(await runJobs('0 9 * * *', e, supa)).toEqual([]);
+    expect(calls).toHaveLength(0);
+    ({ e, calls } = env({ DAILY_UPKEEP: 'cloudflare' }));
     expect(await runJobs('0 9 * * *', e, supa)).toEqual([{ job: 'daily-upkeep', status: 200 }]);
     expect(calls.map((c) => c.url)).toEqual(['https://functions/daily-upkeep']);
     ({ e, calls } = env({ DAILY_UPKEEP: 'supabase' }));

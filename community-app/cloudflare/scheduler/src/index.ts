@@ -4,9 +4,10 @@
  *
  * Daily upkeep (Joey, 2026-11-17: "Move all three") runs at 09:00 UTC (4 or 5 a.m. in New York) with its own switch,
  * DAILY_UPKEEP (a Worker setting):
- *   cloudflare   the functions Worker's copy, through the service binding (the default);
- *   supabase     the Supabase Edge Function's copy, at {SUPABASE_URL}/functions/v1/daily-upkeep (the fallback);
- *   off          not run at all.
+ *   off          not run at all (the default: Joey, 2026-11-18, "Start it off", because its first run permanently
+ *                removes old trash, notifications and records);
+ *   cloudflare   the functions Worker's copy, through the service binding;
+ *   supabase     the Supabase Edge Function's copy, at {SUPABASE_URL}/functions/v1/daily-upkeep (the fallback).
  * Both copies are the same code (removes old trash under the retention rules, refreshes tiers, the health alert, and
  * on Mondays queues the weekly summaries). Each step only waits on the database, well inside the free 10 ms of CPU.
  */
@@ -20,7 +21,7 @@ export interface Env {
   PUBLIC_URL?: string;
   /** The site, where a plain visit to the unsubscribe link is sent to confirm. */
   SITE_URL?: string;
-  /** Where daily upkeep runs: cloudflare (default), supabase or off. */
+  /** Where daily upkeep runs: off (default), cloudflare or supabase. */
   DAILY_UPKEEP?: string;
 }
 interface ScheduledEvent { cron: string; scheduledTime: number }
@@ -34,7 +35,7 @@ export const JOBS: Record<string, string[]> = {
 };
 
 export type UpkeepTarget = 'cloudflare' | 'supabase' | 'off';
-export const upkeepTarget = (env: Env): UpkeepTarget => (env.DAILY_UPKEEP === 'supabase' || env.DAILY_UPKEEP === 'off' ? env.DAILY_UPKEEP : 'cloudflare');
+export const upkeepTarget = (env: Env): UpkeepTarget => (env.DAILY_UPKEEP === 'cloudflare' || env.DAILY_UPKEEP === 'supabase' ? env.DAILY_UPKEEP : 'off');
 
 export async function runJobs(cron: string, env: Env, fetchFn: typeof fetch = fetch): Promise<{ job: string; status: number }[]> {
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
