@@ -1,0 +1,38 @@
+// The community data Worker. Top level = dev (ifc-data-dev); `--env staging` = staging (not deployed yet).
+// D1 database ids are not secrets. Secrets (AUTH_SECRET, GOOGLE_CLIENT_SECRET, BREVO_API_KEY) are set in Cloudflare, never here.
+{
+  "name": "ifc-data-dev",
+  "main": "src/index.js",
+  "compatibility_date": "2026-08-01",
+  "d1_databases": [
+    { "binding": "DB", "database_name": "ifc-community-dev", "database_id": "a252e3f2-cb2d-4e0e-b4aa-6ca7eae50f90", "migrations_dir": "migrations" }
+  ],
+  // Joey's yes, Nov 18: the data service lives on his own domain. On the first deploy, Cloudflare makes only the
+  // record for this exact name; it touches no other DNS record (www and email stay as they are), and it refuses
+  // if a record with this name already exists.
+  "routes": [{ "pattern": "api-dev.theindiefilmcollective.org", "custom_domain": true }],
+  // Settings Joey adds in the Cloudflare dashboard (GOOGLE_CLIENT_ID, BREVO_SENDER_EMAIL) survive every deploy.
+  "keep_vars": true,
+  "vars": {
+    "ALLOWED_ORIGINS": "https://api-dev.theindiefilmcollective.org,http://localhost:5173",
+    "AUTH_CALLBACK_URL": "https://api-dev.theindiefilmcollective.org/auth/google/callback",
+    "EMAIL_CODES_PER_DAY": "200",
+    "SIGNIN_TEST_PAGE": "on"
+  },
+  "env": {
+    "staging": {
+      "name": "ifc-data-staging",
+      "d1_databases": [
+        { "binding": "DB", "database_name": "ifc-community-staging", "database_id": "a583391c-4574-4c92-834f-be8beb5f3f9b", "migrations_dir": "migrations" }
+      ],
+      "routes": [{ "pattern": "api-staging.theindiefilmcollective.org", "custom_domain": true }],
+      "keep_vars": true,
+      "vars": {
+        "ALLOWED_ORIGINS": "https://ifc-staging.pages.dev",
+        "AUTH_CALLBACK_URL": "https://api-staging.theindiefilmcollective.org/auth/google/callback",
+        "EMAIL_CODES_PER_DAY": "200",
+        "SIGNIN_TEST_PAGE": "off"
+      }
+    }
+  }
+}

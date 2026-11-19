@@ -1,0 +1,31 @@
+// The community data Worker: the only thing that can reach the D1 database. Phase 0 skeleton.
+import { createRouter } from './router.js';
+import { resolveActor } from './actor.js';
+import { json, corsHeaders, HttpError } from './http.js';
+import { coreRoutes } from './modules/core.js';
+import { onboardingRoutes } from './modules/onboarding.js';
+import { frontSiteRoutes } from './modules/frontSite.js';
+import { authRoutes } from './modules/auth.js';
+import { tryPageRoutes } from './modules/tryPage.js';
+
+export const router = createRouter([...coreRoutes, ...authRoutes, ...tryPageRoutes, ...onboardingRoutes, ...frontSiteRoutes]);
+
+export default {
+  async fetch(request, env) {
+    const cors = corsHeaders(request, env);
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+    const url = new URL(request.url);
+    const { route, params, pathFound } = router.match(request.method, url.pathname);
+    const send = (res) => { for (const [k, v] of Object.entries(cors)) res.headers.set(k, v); return res; };
+    if (!route) return send(json({ error: pathFound ? 'method_not_allowed' : 'not_found' }, pathFound ? 405 : 404));
+    try {
+      const actor = await resolveActor(request, env);
+      if (!route.allow(actor)) return send(json({ error: actor.signedIn ? 'forbidden' : 'sign_in_needed' }, actor.signedIn ? 403 : 401));
+      return send(await route.handler({ request, env, url, params, actor }));
+    } catch (e) {
+      if (e instanceof HttpError) return send(json({ error: e.code }, e.status));
+      console.error(e);
+      return send(json({ error: 'server_error' }, 500));
+    }
+  },
+};
