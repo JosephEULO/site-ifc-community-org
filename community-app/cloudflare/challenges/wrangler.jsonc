@@ -1,0 +1,19 @@
+// IFC Challenges API, DEV ONLY (ifc-challenges-api-dev). Joey's yes, Nov 19, 2026: build, push and deploy dev.
+// Sign-in comes from the community sign-in service (ifc-data-dev) over a private service binding:
+// Challenges never sees passwords or email codes, it only asks the community "who is this token?".
+// D1 ids are not secrets. No secrets are needed by this Worker.
+{
+  "name": "ifc-challenges-api-dev",
+  "main": "src/index.js",
+  "compatibility_date": "2026-08-01",
+  "d1_databases": [
+    { "binding": "DB", "database_name": "ifc-challenges-dev", "database_id": "9d0fd678-2acc-43d6-8cbb-9822d943c6c1" }
+  ],
+  "services": [
+    { "binding": "COMMUNITY", "service": "ifc-data-dev" }
+  ],
+  "keep_vars": true,
+  "vars": {
+    "ALLOWED_ORIGINS": "https://api-dev.theindiefilmcollective.org,http://localhost:5173"
+  }
+}
