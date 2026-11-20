@@ -5,7 +5,7 @@ Effective date: [To be established]
 Last updated: November 20, 2026
 Operator: Indie Film Collective, a New Jersey nonprofit corporation
 Website: theindiefilmcollective.org and its subdomains, including community.theindiefilmcollective.org
-Contact: [Official support/legal email and mailing address]
+Contact: support@theindiefilmcollective.org, [Mailing address]
 
 > **Review note:** This is a proposed operational and legal policy, not a statement that every described feature is currently implemented. Confirm the site’s actual functionality, fees, eligibility rules, and data flows, then obtain qualified legal review before publication.
 
@@ -73,7 +73,7 @@ New Jersey law is intended to govern these Terms, subject to mandatory laws that
 
 The Collective may revise these Terms prospectively. Material changes will be communicated with reasonable notice where required. The posted version will show its effective date and revision history.
 
-For questions or complaints: [Official email], [Mailing address].
+For questions or complaints: support@theindiefilmcollective.org, [Mailing address].
 
 ────────
 
