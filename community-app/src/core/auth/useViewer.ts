@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { BACKEND } from '../api/backend';
+import { IS_LIVE } from '../api/backend';
 import { useSession, currentAccount } from './session';
 import { liveAccount, useLiveSession } from './liveSession';
 import { buildViewer } from '../api/mockApi';
@@ -12,7 +12,7 @@ export function useViewer() {
   const live = useLiveSession((s) => s.viewer);
   const account = currentAccount(accountId, joinedMemberId);
   const demo = useMemo(() => buildViewer(account.memberId), [account.memberId, version]);
-  // On the live backend, who you are comes from Supabase Auth, not the demo switcher.
-  if (BACKEND === 'supabase') return { viewer: live, account: liveAccount(live) };
+  // On a live backend (Supabase or Cloudflare), who you are comes from sign-in, not the demo switcher.
+  if (IS_LIVE) return { viewer: live, account: liveAccount(live) };
   return { viewer: demo, account };
 }

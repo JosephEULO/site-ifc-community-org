@@ -2,7 +2,7 @@ import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { BACKEND, getMySettings, getSessionViewer, onAccountSessionChange, signOut } from '@/core/api';
+import { IS_LIVE, getMySettings, getSessionViewer, onAccountSessionChange, signOut } from '@/core/api';
 import { useLiveSession } from '@/core/auth/liveSession';
 import { useSettingsStore } from '@/core/settings/settingsStore';
 import { useViewer } from '@/core/auth/useViewer';
@@ -25,7 +25,7 @@ export function SessionSync() {
   const queryClient = useQueryClient();
   const lastPerson = useRef<string | null | undefined>(undefined);
   useEffect(() => {
-    if (BACKEND !== 'supabase') return;
+    if (!IS_LIVE) return;
     let cancelled = false;
     const refresh = async () => {
       const viewer = await getSessionViewer();
@@ -66,7 +66,7 @@ export function useRefreshSession() {
   const afterWrite = useAfterWrite();
   return async (keep?: (queryKey: readonly unknown[]) => boolean) => {
     // A failed reload of who you are mustn't turn a change that worked into an error: the screens still refresh.
-    if (BACKEND === 'supabase') { try { setViewer(await getSessionViewer()); } catch { /* keep the viewer we have */ } }
+    if (IS_LIVE) { try { setViewer(await getSessionViewer()); } catch { /* keep the viewer we have */ } }
     await afterWrite(keep);
   };
 }

@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { BACKEND, getOnboarding, getSessionViewer, signIn, signOut } from '@/core/api';
+import { BACKEND, IS_LIVE, getOnboarding, getSessionViewer, signIn, signOut, startEmailCode } from '@/core/api';
 import { demoAccounts } from '@/core/auth/demoAccounts';
 import { useLiveSession } from '@/core/auth/liveSession';
 import { useSession } from '@/core/auth/session';
@@ -10,6 +10,7 @@ import { Button, ButtonLink, ErrorList, Notice, TextField } from '@/design-syste
 import { useT } from '@/core/i18n';
 import { AuthLayout, OAuthButtons, OrDivider, PasswordField, isDemoAnswer } from './AuthParts';
 import { HumanCheck } from '@/features/services/HumanCheck';
+import { EmailCodeStep } from './EmailCode';
 
 /** In the preview: the demo accounts, one tap each (the same ones as the switcher at the top right). */
 function DemoAccountPicker() {
@@ -49,6 +50,9 @@ export function SignInPage() {
   const [errors, setErrors] = useState<string[]>([]);
   const [demo, setDemo] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  // Cloudflare: no passwords. The address gets a 6-digit code, and the code signs you in.
+  const byCode = BACKEND === 'cloudflare';
+  const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
 
   if (viewer.member) {
     return (
@@ -59,6 +63,29 @@ export function SignInPage() {
         </div>
       </AuthLayout>
     );
+  }
+
+  // Load who signed in before moving on, so the next page already knows them.
+  async function afterSignIn() {
+    const signedIn = await getSessionViewer();
+    if (IS_LIVE) setLiveViewer(signedIn);
+    await queryClient.invalidateQueries();
+    const setup = await getOnboarding(signedIn);
+    navigate(setup?.next ? '/welcome' : '/');
+  }
+
+  if (byCode && codeSentTo) {
+    return <EmailCodeStep email={codeSentTo} onSignedIn={afterSignIn} onChangeEmail={() => setCodeSentTo(null)} />;
+  }
+
+  async function sendCode(e: React.FormEvent) {
+    e.preventDefault();
+    setErrors([]);
+    setPending(true);
+    const result = await startEmailCode(email);
+    setPending(false);
+    if (!result.ok) return setErrors(result.errors);
+    setCodeSentTo(email.trim().toLowerCase());
   }
 
   async function submit(e: React.FormEvent) {
@@ -72,23 +99,25 @@ export function SignInPage() {
       if (isDemoAnswer(result.errors)) return setDemo(result.errors[0]!);
       return setErrors(result.errors);
     }
-    // Load who signed in before moving on, so the next page already knows them.
-    const signedIn = await getSessionViewer();
-    if (BACKEND === 'supabase') setLiveViewer(signedIn);
-    await queryClient.invalidateQueries();
-    const setup = await getOnboarding(signedIn);
-    navigate(setup?.next ? '/welcome' : '/');
+    await afterSignIn();
   }
 
   return (
     <AuthLayout
       eyebrow={t('SignInPage.eyebrow')}
       title={t('SignInPage.title')}
-      intro={t('SignInPage.intro')}
+      intro={byCode ? t('SignInPage.codeIntro') : t('SignInPage.intro')}
       footer={<>{t('SignInPage.newHere')} <Link to="/join" className="text-tungsten hover:underline">{t('SignInPage.join')}</Link></>}
     >
       <OAuthButtons />
       <OrDivider />
+      {byCode ? (
+        <form onSubmit={sendCode} noValidate className="flex flex-col gap-4">
+          <TextField label={t('SignInPage.email')} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <div className="flex justify-end"><Button type="submit" disabled={pending}>{pending ? t('SignInPage.sending') : t('SignInPage.sendCode')}</Button></div>
+          <ErrorList errors={errors} />
+        </form>
+      ) : (
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <TextField label={t('SignInPage.email')} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <PasswordField label={t('ChoosePassword.password')} autoComplete="current-password" value={password} onChange={setPassword} />
@@ -99,6 +128,7 @@ export function SignInPage() {
         </div>
         <ErrorList errors={errors} />
       </form>
+      )}
       {demo && (
         <Notice>
           <p>{demo}</p>

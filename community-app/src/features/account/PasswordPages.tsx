@@ -6,6 +6,7 @@ import { RESET_PASSWORD_PATH, passwordProblems } from '@/core/auth/account';
 import { useLiveSession } from '@/core/auth/liveSession';
 import { Button, ButtonLink, ErrorList, Notice, Skeleton, TextField } from '@/design-system';
 import { Trans, useT } from '@/core/i18n';
+import { handoffError, plainError } from '@/core/api/cloudflareClient';
 import { AuthLayout, PasswordField, callbackUrl, isDemoAnswer } from './AuthParts';
 import { HumanCheck } from '@/features/services/HumanCheck';
 
@@ -118,6 +119,9 @@ export function AuthCallbackPage() {
     const params = new URLSearchParams(window.location.hash.slice(1) || window.location.search);
     const error = params.get('error_description');
     if (error) return setProblem(error);
+    // Cloudflare: Google or Facebook came back refused (joining closed, or a paused account).
+    const refused = handoffError();
+    if (refused) return setProblem(plainError(refused));
     let cancelled = false;
     void (async () => {
       const session = await getAccountSession();

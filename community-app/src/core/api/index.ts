@@ -7,13 +7,28 @@
 import { BACKEND } from './backend';
 import * as mock from './mockApi';
 import * as live from './supabaseApi';
+import * as cf from './cloudflareApi';
 import * as liveEvents from '../eventsDir/supabaseEventsDir';
 
 export * from './mockApi';
-export { BACKEND } from './backend';
+export { BACKEND, IS_LIVE } from './backend';
 
-const pick = <K extends keyof typeof live & keyof typeof mock>(name: K): (typeof mock)[K] =>
-  (BACKEND === 'supabase' ? live[name] : mock[name]) as (typeof mock)[K];
+/** With VITE_BACKEND=cloudflare, a function that hasn't moved yet says so, instead of quietly reaching Supabase. */
+export class NotOnCloudflareYet extends Error {
+  constructor(readonly fn: string) { super(`This part of the Collective hasn’t moved to the new data service yet (${fn}).`); }
+}
+/** The functions that answer from Cloudflare, for the coverage check (cloudflareCoverage.test.ts). */
+export const MOVED_TO_CLOUDFLARE = new Set(Object.keys(cf));
+const notMoved = (name: string) => ((..._args: unknown[]) => Promise.reject(new NotOnCloudflareYet(name))) as never;
+
+const pick = <K extends keyof typeof live & keyof typeof mock>(name: K): (typeof mock)[K] => {
+  if (BACKEND === 'cloudflare') return (name in cf ? (cf as Record<string, unknown>)[name] : notMoved(name)) as (typeof mock)[K];
+  return (BACKEND === 'supabase' ? live[name] : mock[name]) as (typeof mock)[K];
+};
+
+// Sign-in by emailed code (Cloudflare only; Supabase signs in with a password).
+export const startEmailCode = cf.startEmailCode;
+export const verifyEmailCode = cf.verifyEmailCode;
 
 export const getFeed = pick('getFeed');
 export const createPost = pick('createPost');
@@ -92,7 +107,7 @@ export const acceptSpaceInvite = pick('acceptSpaceInvite');
 
 // Events in the database (Joey's Events redesign, 2026-11-16): until then they lived only in the browser.
 const pickEvents = <K extends keyof typeof liveEvents & keyof typeof mock>(name: K): (typeof mock)[K] =>
-  (BACKEND === 'supabase' ? liveEvents[name] : mock[name]) as (typeof mock)[K];
+  (BACKEND === 'cloudflare' ? notMoved(name) : BACKEND === 'supabase' ? liveEvents[name] : mock[name]) as (typeof mock)[K];
 export const getEvents = pickEvents('getEvents');
 export const getSpaceEvents = pickEvents('getSpaceEvents');
 export const createEvent = pickEvents('createEvent');

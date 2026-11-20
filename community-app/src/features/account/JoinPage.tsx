@@ -16,13 +16,17 @@ import { HumanCheck } from '@/features/services/HumanCheck';
 import { useAfterWrite } from '@/core/useAfterWrite';
 import { acceptancesFor, recordPolicyAcceptances, rememberPendingAcceptance } from '@/core/legal';
 import { TermsConsent, termsRequired } from '@/features/legal/LegalLinks';
+import { EmailCodeStep } from './EmailCode';
 
 type FieldKey = keyof SignUpInput;
 const ORDER: FieldKey[] = ['firstName', 'lastName', 'email', 'password'];
 
+/** Cloudflare: no passwords (Joey, 2026-11-18). A code to the address confirms it and signs the person in. */
+const BY_CODE = BACKEND === 'cloudflare';
+
 /** Each field's first problem, worded as the shared sign-up rules word it. */
 function fieldErrors(input: SignUpInput): Partial<Record<FieldKey, string>> {
-  const parsed = signUpSchema.safeParse(input);
+  const parsed = (BY_CODE ? signUpSchema.omit({ password: true }) : signUpSchema).safeParse(input);
   const out: Partial<Record<FieldKey, string>> = {};
   if (!parsed.success) for (const issue of parsed.error.issues) out[issue.path[0] as FieldKey] ??= issue.message;
   return out;
@@ -62,6 +66,13 @@ export function JoinPage() {
     rememberInvite(inviteToken!);
     setInput((v) => ({ ...v, firstName: v.firstName || invite.firstName, lastName: v.lastName || invite.lastName, email: v.email || invite.email }));
   }, [invite, inviteToken]);
+
+  if (sentTo && BY_CODE) {
+    return (
+      <EmailCodeStep email={sentTo} name={`${input.firstName} ${input.lastName}`.trim()} onChangeEmail={() => setSentTo(null)}
+        onSignedIn={async () => { await refreshSession(); await claimPendingReferral(buildViewer(null)); navigate('/welcome'); }} />
+    );
+  }
 
   if (sentTo) {
     return (
@@ -114,7 +125,7 @@ export function JoinPage() {
       setPending(false);
       // Recorded once they're signed in (after the email confirmation); the account's sign-up record carries it too.
       if (needsTerms) rememberPendingAcceptance('join');
-      if (result.value.needsEmailConfirmation) return setSentTo(input.email.trim());
+      if (result.value.needsEmailConfirmation) return setSentTo(BY_CODE ? input.email.trim().toLowerCase() : input.email.trim());
       await refreshSession();
       await claimPendingReferral(buildViewer(null));
       return navigate('/welcome');
@@ -141,7 +152,7 @@ export function JoinPage() {
       intro={t('JoinPage.intro')}
       footer={<>{t('JoinPage.alreadyAsk')} <Link to="/sign-in" className="text-tungsten hover:underline">{t('SignInPage.title')}</Link></>}
     >
-      {invite && <p role="status" className="text-sm text-tungsten">{t('JoinPage.inviteFilled', { name: invite.firstName })}</p>}
+      {invite && <p role="status" className="text-sm text-tungsten">{t(BY_CODE ? 'JoinPage.inviteFilledCode' : 'JoinPage.inviteFilled', { name: invite.firstName })}</p>}
       {needsTerms && (
         <TermsConsent id="join-accept-terms" checked={acceptedTerms} error={termsError}
           onChange={(v) => { setAcceptedTerms(v); if (v) setTermsError(undefined); }} />
@@ -157,10 +168,12 @@ export function JoinPage() {
           <TextField label={t('JoinPage.lastName')} name="lastName" autoComplete="family-name" value={input.lastName} onChange={set('lastName')} error={shown.lastName} />
         </div>
         <TextField label={t('SignInPage.email')} name="email" type="email" autoComplete="email" value={input.email} onChange={set('email')} error={shown.email}
-          hint={t('JoinPage.emailHint')} />
-        <div>
-          <PasswordField label={t('ChoosePassword.password')} name="password" autoComplete="new-password" value={input.password} onChange={(password) => setInput((v) => ({ ...v, password }))} error={shown.password} showRules />
-        </div>
+          hint={BY_CODE ? t('JoinPage.emailHintCode') : t('JoinPage.emailHint')} />
+        {!BY_CODE && (
+          <div>
+            <PasswordField label={t('ChoosePassword.password')} name="password" autoComplete="new-password" value={input.password} onChange={(password) => setInput((v) => ({ ...v, password }))} error={shown.password} showRules />
+          </div>
+        )}
         <p className="text-xs text-muted">{t('JoinPage.handleNote')}</p>
         <HumanCheck action="signup" />
         <ErrorList errors={errors} title={t('JoinPage.couldntCreate')} />

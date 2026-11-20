@@ -4,7 +4,7 @@
  */
 import clsx from 'clsx';
 import { useId, useState } from 'react';
-import { BACKEND, demoAuthMessage, startOAuth } from '@/core/api';
+import { IS_LIVE, demoAuthMessage, startOAuth } from '@/core/api';
 import { MIN_PASSWORD_LENGTH, OAUTH_PROVIDERS, enabledOAuthProviders, oauthComingSoon, type OAuthProvider } from '@/core/auth/account';
 import { t as translate, useT } from '@/core/i18n';
 import { Card, Field, inputClass } from '@/design-system';
@@ -100,7 +100,7 @@ export function OAuthButtons({ verb, beforeStart, onStarted }: { verb?: string; 
   async function go(id: OAuthProvider, label: string) {
     setMessage(null);
     if (beforeStart && !beforeStart(id)) return;
-    if (BACKEND === 'supabase' && !enabled.includes(id)) return setMessage(oauthComingSoon(label));
+    if (IS_LIVE && !enabled.includes(id)) return setMessage(oauthComingSoon(label));
     setBusy(id);
     const result = await startOAuth(id, callbackUrl());
     setBusy(null);

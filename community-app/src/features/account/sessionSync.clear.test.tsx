@@ -6,6 +6,7 @@ const state = vi.hoisted(() => ({ member: { id: 'a' } as { id: string } | null, 
 
 vi.mock('@/core/api', () => ({
   BACKEND: 'supabase',
+  IS_LIVE: true,
   getSessionViewer: async () => ({ member: state.member, role: state.member ? 'member' : 'guest' }),
   getMySettings: async () => ({ theme: 'dark' }),
   onAccountSessionChange: (fn: () => void) => { state.listener = fn; return () => { state.listener = null; }; },

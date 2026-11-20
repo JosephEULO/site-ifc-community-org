@@ -10,7 +10,7 @@ move (and move back) on its own. Plan: `/mnt/project-files/ifc-phase2/cloudflare
 | Who's online | `VITE_PRESENCE_BACKEND=supabase\|cloudflare`, optional `VITE_PRESENCE_URL` | Realtime presence channel | `PresenceRoom` Durable Object on the functions Worker |
 | Stripe webhook | The endpoint address in Stripe; Admin > Billing shows it from `VITE_STRIPE_WEBHOOK_BACKEND=supabase\|cloudflare` | `stripe-webhook` Edge Function | functions Worker `/stripe-webhook` |
 | Daily upkeep | `DAILY_UPKEEP=off\|cloudflare\|supabase` (scheduler Worker setting, off by default) | `daily-upkeep` Edge Function | scheduler cron `0 9 * * *` calls the functions Worker |
-| Database, sign-in | (later) | Postgres, Auth | to be decided |
+| Database, sign-in | `VITE_BACKEND=supabase\|cloudflare`, `VITE_DATA_URL` (moving piece by piece; staging stays on `supabase` until every piece is done) | Postgres, Auth | `cloudflare/data` Worker + D1 (`ifc-community-staging`), sign-in by emailed code, Google or Facebook |
 
 ## Media (`cloudflare/media`)
 

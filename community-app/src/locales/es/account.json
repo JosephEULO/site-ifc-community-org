@@ -48,7 +48,10 @@
     "join": "Únete al Collective, gratis",
     "email": "Correo electrónico",
     "forgot": "¿Olvidaste tu contraseña?",
-    "signingIn": "Iniciando sesión…"
+    "signingIn": "Iniciando sesión…",
+    "codeIntro": "Escribe tu correo y te enviaremos un código para entrar. No necesitas contraseña.",
+    "sendCode": "Envíame un código",
+    "sending": "Enviando…"
   },
   "JoinPage": {
     "almostThere": "Ya casi",
@@ -73,7 +76,9 @@
     "creating": "Creando…",
     "create": "Crear mi cuenta",
     "newsletterNote": "Recibirás nuestro boletín. Puedes desactivarlo cuando quieras en Configuración.",
-    "inviteFilled": "Te damos la bienvenida, {{name}}. Rellenamos esto con tu registro. Elige una contraseña para terminar."
+    "inviteFilled": "Te damos la bienvenida, {{name}}. Rellenamos esto con tu registro. Elige una contraseña para terminar.",
+    "emailHintCode": "Te enviaremos un código para confirmarlo. Los miembros nunca ven tu correo.",
+    "inviteFilledCode": "Hola, {{name}}. Rellenamos esto con tu inscripción. Revísalo y te enviaremos un código para terminar."
   },
   "ForgotPasswordPage": {
     "intro": "Escribe el correo con el que te uniste y te enviaremos un enlace para crear una contraseña nueva.",
@@ -100,5 +105,16 @@
   "AccountMenu": {
     "label": "Menú de la cuenta",
     "profile": "Tu perfil"
+  },
+  "EmailCode": {
+    "title": "Revisa tu correo",
+    "sentTo": "Enviamos un código de 6 dígitos a <b>{{email}}</b>. Sirve durante 10 minutos.",
+    "code": "Código",
+    "verify": "Continuar",
+    "verifying": "Comprobando…",
+    "resend": "Enviar otro código",
+    "resent": "Un código nuevo va en camino.",
+    "changeEmail": "Usar otro correo",
+    "spam": "¿No llega nada en unos minutos? Revisa la carpeta de spam."
   }
 }

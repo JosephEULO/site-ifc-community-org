@@ -48,7 +48,10 @@
     "join": "Join the Collective, free",
     "email": "Email",
     "forgot": "Forgot your password?",
-    "signingIn": "Signing in…"
+    "signingIn": "Signing in…",
+    "codeIntro": "Enter your email and we'll send you a code to sign in. No password needed.",
+    "sendCode": "Email me a code",
+    "sending": "Sending…"
   },
   "JoinPage": {
     "almostThere": "Almost there",
@@ -73,7 +76,9 @@
     "creating": "Creating…",
     "create": "Create my account",
     "newsletterNote": "You'll get our newsletter. You can turn it off anytime in Settings.",
-    "inviteFilled": "Welcome, {{name}}. We filled this in from your sign-up. Choose a password to finish."
+    "inviteFilled": "Welcome, {{name}}. We filled this in from your sign-up. Choose a password to finish.",
+    "emailHintCode": "We'll email you a code to confirm it. Members never see your email.",
+    "inviteFilledCode": "Welcome, {{name}}. We filled this in from your sign-up. Check it, and we'll email you a code to finish."
   },
   "ForgotPasswordPage": {
     "intro": "Enter the email you joined with and we'll send a link to set a new password.",
@@ -100,5 +105,16 @@
   "AccountMenu": {
     "label": "Account menu",
     "profile": "Your profile"
+  },
+  "EmailCode": {
+    "title": "Check your email",
+    "sentTo": "We sent a 6-digit code to <b>{{email}}</b>. It works for 10 minutes.",
+    "code": "Code",
+    "verify": "Continue",
+    "verifying": "Checking…",
+    "resend": "Send a new code",
+    "resent": "A new code is on its way.",
+    "changeEmail": "Use a different email",
+    "spam": "Nothing after a few minutes? Check your spam folder."
   }
 }

@@ -1,0 +1,106 @@
+/**
+ * The app's connection to the Cloudflare data service (VITE_BACKEND=cloudflare, address in VITE_DATA_URL).
+ * Sign-in leaves a session token in this browser; every call sends it, and the data service decides what the
+ * person may read and change. Google and Facebook come back with a one-time code in the address
+ * (#ifc_handoff=...), swapped here for a session and then wiped from the address bar.
+ */
+const TOKEN_KEY = 'ifc.dataSession';
+
+export interface DataError { status: number; error: string; errors: string[] }
+
+type Listener = () => void;
+const listeners = new Set<Listener>();
+let handoff: Promise<void> | null = null;
+
+export const dataUrl = () => String(import.meta.env.VITE_DATA_URL ?? '').replace(/\/+$/, '');
+
+function storage(): Storage | null {
+  try { return typeof window === 'undefined' ? null : window.localStorage; } catch { return null; }
+}
+
+export function sessionToken(): string | null {
+  return storage()?.getItem(TOKEN_KEY) ?? null;
+}
+
+export function setSessionToken(token: string | null) {
+  const s = storage();
+  if (token) s?.setItem(TOKEN_KEY, token); else s?.removeItem(TOKEN_KEY);
+  for (const l of listeners) l();
+}
+
+/** Someone signed in or out, in this tab or another. */
+export function onSessionChange(listener: Listener): () => void {
+  listeners.add(listener);
+  const fromOtherTab = (e: StorageEvent) => { if (e.key === TOKEN_KEY) listener(); };
+  if (typeof window !== 'undefined') window.addEventListener('storage', fromOtherTab);
+  return () => { listeners.delete(listener); if (typeof window !== 'undefined') window.removeEventListener('storage', fromOtherTab); };
+}
+
+/** The sign-in error Google or Facebook came back with, if any (#ifc_error=...). */
+export function handoffError(): string | null {
+  if (typeof window === 'undefined') return null;
+  return new URLSearchParams(window.location.hash.slice(1)).get('ifc_error');
+}
+
+/** Swaps a Google or Facebook hand-off code in the address for a session, once. */
+export function completeHandoff(): Promise<void> {
+  const code = typeof window === 'undefined' ? null : new URLSearchParams(window.location.hash.slice(1)).get('ifc_handoff');
+  if (!code) return handoff ?? Promise.resolve();
+  handoff = (async () => {
+    // The code works once and only for two minutes; it leaves the address bar either way.
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    const res = await fetch(`${dataUrl()}/auth/exchange`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
+    const body = await res.json().catch(() => ({}));
+    if (res.ok && typeof body.token === 'string') setSessionToken(body.token);
+  })();
+  return handoff;
+}
+
+/** One call to the data service. Refusals come back as { ok: false } with the service's own words. */
+export async function call<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<{ ok: true; value: T } | { ok: false; error: DataError }> {
+  await completeHandoff();
+  const headers: Record<string, string> = {};
+  const token = sessionToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (init.body !== undefined) headers['Content-Type'] = 'application/json';
+  let res: Response;
+  try {
+    res = await fetch(`${dataUrl()}${path}`, { method: init.method ?? (init.body === undefined ? 'GET' : 'POST'), headers, body: init.body === undefined ? undefined : JSON.stringify(init.body) });
+  } catch {
+    return { ok: false, error: { status: 0, error: 'offline', errors: ['The Collective couldn’t be reached. Check your connection and try again.'] } };
+  }
+  const body = await res.json().catch(() => null);
+  if (res.ok) return { ok: true, value: body as T };
+  // A session that has ended is dropped, so the app shows the visitor view instead of failing over and over.
+  if (res.status === 401 && token) setSessionToken(null);
+  const error = String(body?.error ?? body?.result ?? 'server_error');
+  const errors = Array.isArray(body?.errors) ? body.errors.map(String) : [plainError(error)];
+  return { ok: false, error: { status: res.status, error, errors } };
+}
+
+/** Throws on a refusal, for reads that the screens expect to throw. */
+export async function read<T>(path: string, body?: unknown): Promise<T> {
+  const r = await call<T>(path, body === undefined ? {} : { body });
+  if (!r.ok) throw new Error(r.error.errors[0]);
+  return r.value;
+}
+
+const PLAIN: Record<string, string> = {
+  sign_in_needed: 'Sign in first.',
+  forbidden: "You can't do that here.",
+  not_found: 'Not found.',
+  join_closed: 'Joining is closed right now. Members can still sign in.',
+  account_paused: 'This account is paused. Contact support if you think that’s a mistake.',
+  slow_down: 'Too many tries. Wait a few minutes and try again.',
+  busy: 'Sign-in codes are busy right now. Try again in a little while.',
+  not_on_cloudflare_yet: 'This part of the Collective hasn’t moved yet.',
+  google_not_set_up: 'Google sign-in isn’t set up yet.',
+  facebook_not_set_up: 'Facebook sign-in isn’t set up yet.',
+  sign_in_not_set_up: 'Sign-in isn’t set up yet.',
+  email_not_set_up: 'Sign-in emails aren’t set up yet.',
+  email_failed: 'The sign-in email couldn’t be sent. Try again in a minute.',
+  invalid: 'Check the email address and the code.',
+  expired: 'That code has expired. Ask for a new one.',
+  wrong_code: 'That code isn’t right. Check the email and try again.',
+};
+export const plainError = (code: string) => PLAIN[code] ?? 'Something went wrong. Try again.';

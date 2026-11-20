@@ -48,7 +48,10 @@
     "join": "Rejoindre le Collective, gratuitement",
     "email": "E-mail",
     "forgot": "Mot de passe oublié ?",
-    "signingIn": "Connexion…"
+    "signingIn": "Connexion…",
+    "codeIntro": "Indiquez votre e-mail et nous vous enverrons un code pour vous connecter. Pas de mot de passe.",
+    "sendCode": "M’envoyer un code",
+    "sending": "Envoi…"
   },
   "JoinPage": {
     "almostThere": "Presque fini",
@@ -73,7 +76,9 @@
     "creating": "Création…",
     "create": "Créer mon compte",
     "newsletterNote": "Vous recevrez notre newsletter. Vous pouvez la désactiver à tout moment dans les Paramètres.",
-    "inviteFilled": "Bienvenue, {{name}}. Nous avons rempli ceci d’après votre inscription. Choisissez un mot de passe pour terminer."
+    "inviteFilled": "Bienvenue, {{name}}. Nous avons rempli ceci d’après votre inscription. Choisissez un mot de passe pour terminer.",
+    "emailHintCode": "Nous vous enverrons un code pour le confirmer. Les membres ne voient jamais votre e-mail.",
+    "inviteFilledCode": "Bienvenue, {{name}}. Nous avons rempli ceci à partir de votre inscription. Vérifiez-le, et nous vous enverrons un code pour terminer."
   },
   "ForgotPasswordPage": {
     "intro": "Saisissez l’e-mail avec lequel vous avez rejoint et nous vous enverrons un lien pour choisir un nouveau mot de passe.",
@@ -100,5 +105,16 @@
   "AccountMenu": {
     "label": "Menu du compte",
     "profile": "Votre profil"
+  },
+  "EmailCode": {
+    "title": "Consultez vos e-mails",
+    "sentTo": "Nous avons envoyé un code à 6 chiffres à <b>{{email}}</b>. Il est valable 10 minutes.",
+    "code": "Code",
+    "verify": "Continuer",
+    "verifying": "Vérification…",
+    "resend": "Envoyer un nouveau code",
+    "resent": "Un nouveau code arrive.",
+    "changeEmail": "Utiliser une autre adresse",
+    "spam": "Rien après quelques minutes ? Regardez dans vos spams."
   }
 }

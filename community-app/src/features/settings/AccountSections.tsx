@@ -7,7 +7,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { BACKEND, changeEmail, connectSignInMethod, deleteMyAccount, exportMyData, getAccountSession, setNewPassword } from '@/core/api';
+import { BACKEND, IS_LIVE, changeEmail, connectSignInMethod, deleteMyAccount, exportMyData, getAccountSession, setNewPassword } from '@/core/api';
 import { OAUTH_PROVIDERS, enabledOAuthProviders, oauthComingSoon, passwordProblems, type OAuthProvider } from '@/core/auth/account';
 import { useViewer } from '@/core/auth/useViewer';
 import { isSuperAdmin } from '@/core/permissions';
@@ -85,7 +85,7 @@ function SignInMethods({ methods }: { methods: string[] }) {
   const [message, setMessage] = useState<string | null>(null);
   async function connect(id: OAuthProvider, label: string) {
     setMessage(null);
-    if (BACKEND === 'supabase' && !enabled.includes(id)) return setMessage(oauthComingSoon(label));
+    if (IS_LIVE && !enabled.includes(id)) return setMessage(oauthComingSoon(label));
     const result = await connectSignInMethod(id, callbackUrl('/settings'));
     if (!result.ok) return setMessage(result.errors[0] ?? oauthComingSoon(label));
     window.location.assign(result.value.url);
@@ -115,7 +115,8 @@ export function SignInSection() {
   return (
     <Section anchor="sign-in" title={t('SignInSection.title')} description={t('SignInSection.description')} badge={BACKEND === 'mock' ? <MockBadge>{t('SignInSection.previewBadge')}</MockBadge> : undefined}>
       <EmailForm current={session?.email ?? null} />
-      <div className="border-t border-line pt-4"><PasswordForm /></div>
+      {/* Cloudflare sign-in has no passwords (Joey, 2026-11-18): a code is emailed each time. */}
+      {BACKEND !== 'cloudflare' && <div className="border-t border-line pt-4"><PasswordForm /></div>}
       <div className="border-t border-line pt-4"><SignInMethods methods={session?.methods ?? ['email']} /></div>
     </Section>
   );
