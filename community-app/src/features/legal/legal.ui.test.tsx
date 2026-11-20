@@ -130,6 +130,6 @@ describe('policy files', () => {
       expect(readFileSync(join(process.cwd(), 'src/legal', page!), 'utf8')).toBe(readFileSync(join(process.cwd(), '../docs/legal', doc!), 'utf8'));
     }
     expect(POLICIES.terms.version).toBe('0.1');
-    expect(POLICIES.terms.draft).toBe(true);
+    expect(POLICIES.terms.draft).toBe(false); // Joey removed the draft status lines (Nov 20)
   });
 });

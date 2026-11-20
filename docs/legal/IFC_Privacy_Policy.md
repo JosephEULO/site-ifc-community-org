@@ -1,6 +1,5 @@
 # Indie Film Collective — Privacy Policy
 
-Status: Draft for review — not approved for publication
 Version: 0.1
 Effective date: [To be established]
 Last updated: November 20, 2026
