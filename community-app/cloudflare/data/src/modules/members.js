@@ -433,7 +433,8 @@ async function deleteAccount({ env, request, actor }) {
 }
 
 async function creditImportOn({ env }) {
-  return json(Boolean(await env.DB.prepare("select 1 from api_keys where name = 'TMDB_API_KEY'").first()));
+  // On Cloudflare the TMDB key is the data service's own secret, set in the Cloudflare dashboard.
+  return json(Boolean(env.TMDB_API_KEY));
 }
 
 export const memberRoutes = [

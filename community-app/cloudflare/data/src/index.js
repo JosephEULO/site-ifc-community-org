@@ -14,11 +14,14 @@ import { spaceRoutes } from './modules/spaces.js';
 import { peopleRoutes } from './modules/people.js';
 import { chatRoutes } from './modules/chat.js';
 import { supportRoutes } from './modules/support.js';
+import { adminRoutes } from './modules/admin.js';
+import { operationsRoutes } from './modules/operations.js';
+import { servicesRoutes } from './modules/services.js';
 import { handlePresence, PresenceRoom } from './presence.js';
 
 export { PresenceRoom };
 
-export const router = createRouter([...coreRoutes, ...authRoutes, ...tryPageRoutes, ...onboardingRoutes, ...frontSiteRoutes, ...memberRoutes, ...contentRoutes, ...labRoutes, ...spaceRoutes, ...peopleRoutes, ...chatRoutes, ...supportRoutes]);
+export const router = createRouter([...coreRoutes, ...authRoutes, ...tryPageRoutes, ...onboardingRoutes, ...frontSiteRoutes, ...memberRoutes, ...contentRoutes, ...labRoutes, ...spaceRoutes, ...peopleRoutes, ...chatRoutes, ...supportRoutes, ...adminRoutes, ...operationsRoutes, ...servicesRoutes]);
 
 export default {
   async fetch(request, env) {
