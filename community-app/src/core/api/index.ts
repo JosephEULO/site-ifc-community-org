@@ -8,18 +8,15 @@ import { BACKEND } from './backend';
 import * as mock from './mockApi';
 import * as live from './supabaseApi';
 import * as cf from './cloudflareApi';
+import { notMoved } from './chooseBackend';
 import * as liveEvents from '../eventsDir/supabaseEventsDir';
 
 export * from './mockApi';
 export { BACKEND, IS_LIVE } from './backend';
 
-/** With VITE_BACKEND=cloudflare, a function that hasn't moved yet says so, instead of quietly reaching Supabase. */
-export class NotOnCloudflareYet extends Error {
-  constructor(readonly fn: string) { super(`This part of the Collective hasn’t moved to the new data service yet (${fn}).`); }
-}
+export { NotOnCloudflareYet } from './chooseBackend';
 /** The functions that answer from Cloudflare, for the coverage check (cloudflareCoverage.test.ts). */
 export const MOVED_TO_CLOUDFLARE = new Set(Object.keys(cf));
-const notMoved = (name: string) => ((..._args: unknown[]) => Promise.reject(new NotOnCloudflareYet(name))) as never;
 
 const pick = <K extends keyof typeof live & keyof typeof mock>(name: K): (typeof mock)[K] => {
   if (BACKEND === 'cloudflare') return (name in cf ? (cf as Record<string, unknown>)[name] : notMoved(name)) as (typeof mock)[K];

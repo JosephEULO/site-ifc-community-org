@@ -15,17 +15,21 @@ const PIECE_2 = [
   'setCommentHidden', 'findMentionCandidates', 'removeMyTag', 'reportContent', 'getModerationQueue', 'resolveReport', 'getMyApplication',
   'getApplyState', 'submitApplication', 'reviewApplication', 'listApplications', 'getDecisionLog', 'getEmailDelivery', 'getLabEmails', 'setModerator',
 ];
+const PIECE_3 = [
+  'getSpaces', 'getSpace', 'joinSpace', 'leaveSpace', 'getSpaceMembers', 'getSpaceInvites', 'createSpaceInvite', 'revokeSpaceInvite', 'previewSpaceInvite',
+  'acceptSpaceInvite', 'setPageAbout', 'setPageShowAvatar', 'setMemberShowAvatar', 'getNotifications', 'getUnreadNotificationCount', 'markNotificationsRead',
+];
 
 afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
 
 describe('VITE_BACKEND=cloudflare', () => {
-  it('pieces 1 and 2 have moved: sign-in, accounts, profiles, settings, member lists, the feed, moderation and the Lab', async () => {
+  it('pieces 1 to 3 have moved: accounts, profiles, the feed, moderation, the Lab, Spaces, invite links and notifications', async () => {
     vi.stubEnv('VITE_BACKEND', 'cloudflare');
     vi.resetModules();
     const api = await import('./index');
     expect(api.BACKEND).toBe('cloudflare');
     expect(api.IS_LIVE).toBe(true);
-    for (const name of [...PIECE_1, ...PIECE_2]) expect(api.MOVED_TO_CLOUDFLARE.has(name), name).toBe(true);
+    for (const name of [...PIECE_1, ...PIECE_2, ...PIECE_3]) expect(api.MOVED_TO_CLOUDFLARE.has(name), name).toBe(true);
     const cf = await import('./cloudflareApi');
     expect(api.getSessionViewer).toBe(cf.getSessionViewer);
   });
@@ -34,7 +38,7 @@ describe('VITE_BACKEND=cloudflare', () => {
     vi.stubEnv('VITE_BACKEND', 'cloudflare');
     vi.resetModules();
     const api = await import('./index');
-    await expect(api.getSpaces({ member: null, spaceIds: [], labApplication: 'not_applied' })).rejects.toBeInstanceOf(api.NotOnCloudflareYet);
+    await expect(api.getEvents()).rejects.toBeInstanceOf(api.NotOnCloudflareYet);
     await expect(api.getEvents()).rejects.toThrow(/hasn’t moved/);
   });
 

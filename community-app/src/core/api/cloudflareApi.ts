@@ -2,7 +2,8 @@
  * The Cloudflare backend (VITE_BACKEND=cloudflare), behind the same function signatures as mockApi.ts. Piece 1 of the
  * move (App-Switch-Map.md): sign-in by emailed code, Google or Facebook, the account, profiles and handles, guided
  * setup, settings, the member list, your data and account deletion. Piece 2: the feed, posts, comments, reactions,
- * editing and moderation, tags, reports and the moderation queue, Lab applications and moderator changes. The data
+ * editing and moderation, tags, reports and the moderation queue, Lab applications and moderator changes. Piece 3:
+ * Spaces, joining and leaving, a Space's members, invite links, About and banner pictures, and notifications. The data
  * service answers in the same row shapes
  * Supabase did, so the mapping to the app's types (toMember, toSettings...) is shared with supabaseApi.ts.
  * Functions not moved yet aren't here: with this backend they refuse plainly (see ./index.ts).
@@ -15,14 +16,16 @@ import { emailSchema, issues, onboardingProgress, signUpSchema, type AccountSess
 import { DEFAULT_SETTINGS, settingsProblems } from '../settings/settingsStore';
 import { normalizeRichText } from '../richtext';
 import type { WriteResult } from '../profile/schema';
-import type { Member, Viewer, LabApplication, LabEmail, Post, Comment } from '../types';
+import type { Member, Viewer, LabApplication, LabEmail, Post, Comment, InvitePreview, Space } from '../types';
 import {
-  toMember, toSettings, toSettingsRow, toStepData, toPost, toSpace, toComment, toApplication, toModerationItem,
-  type ProfileRow, type ProfileCardRow, type SettingsRow, type PostRow, type CommentRow,
+  toMember, toSettings, toSettingsRow, toStepData, toPost, toSpace, toComment, toApplication, toModerationItem, toNotification, toInvite,
+  type ProfileRow, type ProfileCardRow, type SettingsRow, type PostRow, type CommentRow, type SpaceRow,
 } from './supabaseApi';
+import { canParticipateInSpace } from '../permissions';
+import { checkAbout, HAS_PICTURE_OVER_BANNER } from '../about';
 import { validatePostContent, MAX_COMMENT_CHARS } from '../profile/postSchema';
 import { richTextLength } from '../richtext';
-import { reportProblems } from '../moderation/reports';
+import { inviteProblems, reportProblems } from '../moderation/reports';
 import { RESEND_NOT_CONNECTED } from '../email/labEmails';
 import * as mockApi from './mockApi';
 import { call, read, dataUrl, setSessionToken, onSessionChange, type DataError } from './cloudflareClient';
@@ -376,4 +379,105 @@ export const getLabEmails: typeof Mock.getLabEmails = async (claimed, applicatio
 export const setModerator: typeof Mock.setModerator = async (_claimed, memberId, on) => {
   const r = await call<ProfileRow>(`/members/${encodeURIComponent(memberId)}/moderator`, { body: { make: on } });
   return r.ok ? { ok: true, value: toMember({ ...r.value, profile_roles: [] }) } : fail(r.error);
+};
+
+// Piece 3: Spaces, invite links, pictures and notifications ---------------------------------------------------
+
+type InviteRow = Parameters<typeof toInvite>[0];
+type NotificationRow = Parameters<typeof toNotification>[0];
+
+export const getSpaces: typeof Mock.getSpaces = async () => (await read<SpaceRow[]>('/spaces')).map(toSpace);
+
+/** A Space by its address. Who may take part is worked out for the screen; the data service decides again on every write. */
+export const getSpace: typeof Mock.getSpace = async (claimed, slug) => {
+  const row = await read<SpaceRow | null>(`/spaces/by-slug/${encodeURIComponent(slug)}`);
+  if (!row) return null;
+  const space = toSpace(row);
+  const activityOn = space.modules?.activity ?? true;
+  const posts = await getFeed(claimed, space.id);
+  return { space, canParticipate: canParticipateInSpace(claimed, space) && activityOn, posts };
+};
+
+const asSpace = (r: { ok: true; value: SpaceRow | null } | { ok: false; error: DataError }): WriteResult<Space> =>
+  !r.ok ? fail(r.error) : r.value ? { ok: true, value: toSpace(r.value) } : fail('Space not found.');
+
+export const joinSpace: typeof Mock.joinSpace = async (claimed, spaceId) => {
+  if (!claimed.member) return fail('Join the Collective first. It is free.');
+  return asSpace(await call<SpaceRow | null>(`/spaces/${encodeURIComponent(spaceId)}/join`, { body: {} }));
+};
+
+export const leaveSpace: typeof Mock.leaveSpace = async (_claimed, spaceId) =>
+  asSpace(await call<SpaceRow | null>(`/spaces/${encodeURIComponent(spaceId)}/leave`, { body: {} }));
+
+export const getSpaceMembers: typeof Mock.getSpaceMembers = async (_claimed, spaceId) => {
+  const data = await read<ProfileCardRow[] | null>(`/spaces/${encodeURIComponent(spaceId)}/members`);
+  return data === null ? null : data.map(toMember);
+};
+
+export const getSpaceInvites: typeof Mock.getSpaceInvites = async (_claimed, spaceId) => {
+  const data = await read<InviteRow[] | null>(`/spaces/${encodeURIComponent(spaceId)}/invites`);
+  return data === null ? null : data.map(toInvite);
+};
+
+export const createSpaceInvite: typeof Mock.createSpaceInvite = async (_claimed, spaceId, limits) => {
+  const problems = inviteProblems(limits.days, limits.maxUses);
+  if (problems.length) return { ok: false, errors: problems };
+  const r = await call<{ invite: InviteRow; token: string }>(`/spaces/${encodeURIComponent(spaceId)}/invites`, { body: { days: limits.days, maxUses: limits.maxUses } });
+  return r.ok ? { ok: true, value: { invite: toInvite(r.value.invite), token: r.value.token } } : fail(r.error);
+};
+
+export const revokeSpaceInvite: typeof Mock.revokeSpaceInvite = async (_claimed, inviteId) => {
+  const r = await call<InviteRow>(`/invites/${encodeURIComponent(inviteId)}/revoke`, { body: {} });
+  return r.ok ? { ok: true, value: toInvite(r.value) } : fail(r.error);
+};
+
+export const previewSpaceInvite: typeof Mock.previewSpaceInvite = async (_claimed, token) => {
+  const r = await call<{ status: InvitePreview['status']; spaceId?: string; slug?: string; name?: string; tagline?: string; visibility?: Space['visibility']; alreadyMember?: boolean; kind?: string; invitedBy?: string | null }>('/invites/preview', { body: { token } });
+  if (!r.ok) return { status: 'invalid' } as InvitePreview;
+  const p = r.value;
+  if (p.status !== 'active') return { status: p.status } as InvitePreview;
+  return {
+    status: 'active', space: { id: p.spaceId!, slug: p.slug!, name: p.name!, tagline: p.tagline ?? '', visibility: p.visibility! }, alreadyMember: Boolean(p.alreadyMember),
+    ...(p.kind === 'lab' ? { lab: { invitedBy: p.invitedBy ?? 'a member' } } : {}),
+  };
+};
+
+export const acceptSpaceInvite: typeof Mock.acceptSpaceInvite = async (_claimed, token) => {
+  const r = await call<{ spaceId: string; slug: string; name: string; alreadyMember: boolean }>('/invites/accept', { body: { token } });
+  return r.ok ? { ok: true, value: r.value } : fail(r.error);
+};
+
+/** Events and projects pages move with their piece (6); a Space's page moves here. */
+const PAGE_NOT_MOVED = 'This part of the Collective hasn’t moved yet.';
+
+export const setPageAbout: typeof Mock.setPageAbout = async (_claimed, owner, text) => {
+  const checked = checkAbout(owner.kind, text);
+  if (!checked.ok) return checked;
+  if (owner.kind !== 'space') return fail(PAGE_NOT_MOVED);
+  const r = await call<{ description: string }>(`/spaces/${encodeURIComponent(owner.id)}/about`, { body: { text: checked.value } });
+  return r.ok ? { ok: true, value: r.value.description } : fail(r.error);
+};
+
+export const setPageShowAvatar: typeof Mock.setPageShowAvatar = async (_claimed, owner, on) => {
+  if (!HAS_PICTURE_OVER_BANNER[owner.kind]) return fail('This page has no picture over its banner.');
+  if (owner.kind !== 'space') return fail(PAGE_NOT_MOVED);
+  const r = await call<{ show_avatar: boolean }>(`/spaces/${encodeURIComponent(owner.id)}/show-avatar`, { body: { on } });
+  return r.ok ? { ok: true, value: r.value.show_avatar } : fail(r.error);
+};
+
+export const setMemberShowAvatar: typeof Mock.setMemberShowAvatar = async (_claimed, memberId, on) => {
+  const r = await call<{ show_avatar: boolean }>(`/members/${encodeURIComponent(memberId)}/show-avatar`, { body: { on } });
+  return r.ok ? { ok: true, value: r.value.show_avatar } : fail(r.error);
+};
+
+export const getNotifications: typeof Mock.getNotifications = async () => (await read<NotificationRow[]>('/notifications')).map(toNotification);
+
+export const getUnreadNotificationCount: typeof Mock.getUnreadNotificationCount = async () => {
+  const r = await call<{ count: number }>('/notifications/unread');
+  return r.ok ? r.value.count : 0;
+};
+
+export const markNotificationsRead: typeof Mock.markNotificationsRead = async (_claimed, ids) => {
+  const r = await call<{ count: number }>('/notifications/read', { body: { ids: ids ?? null } });
+  return r.ok ? { ok: true, value: r.value.count } : fail(r.error);
 };

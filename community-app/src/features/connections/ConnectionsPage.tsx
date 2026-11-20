@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { Link, NavLink } from 'react-router';
 import { CONNECTIONS_VIEWS, getMyConnections, NO_CONNECTIONS, type ConnectionEntry, type ConnectionsView } from '@/core/connections';
-import { BACKEND } from '@/core/api/backend';
+import { IS_LIVE } from '@/core/api/backend';
 import { useViewer } from '@/core/auth/useViewer';
 import { timeAgo } from '@/core/format';
 import { rankedRoleLabels } from '@/core/taxonomy';
@@ -28,7 +28,7 @@ export function ConnectionsPage({ view }: { view: ConnectionsView }) {
   const counts: Record<ConnectionsView, number> = { connections: data.connections.length, received: data.received.length, sent: data.sent.length };
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader eyebrow={t('ConnectionsPage.eyebrow')} title={t('ConnectionsPage.title')} actions={BACKEND !== 'supabase' ? <MockBadge>{t('ConnectionsPage.sample')}</MockBadge> : undefined}>
+      <PageHeader eyebrow={t('ConnectionsPage.eyebrow')} title={t('ConnectionsPage.title')} actions={!IS_LIVE ? <MockBadge>{t('ConnectionsPage.sample')}</MockBadge> : undefined}>
         <Trans t={t} i18nKey="ConnectionsPage.intro" components={{ a: <Link to="/members" className="text-tungsten hover:underline" /> }} />
       </PageHeader>
       <nav aria-label={t('ConnectionsPage.title')} className="flex flex-wrap gap-2">

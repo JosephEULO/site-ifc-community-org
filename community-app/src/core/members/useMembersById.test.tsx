@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 const asked = vi.hoisted(() => [] as string[][]);
 vi.mock('@/core/api', () => ({
   BACKEND: 'supabase',
+  IS_LIVE: true,
   getMemberById: () => undefined, // the preview's demo store knows nobody on the live site
   getMembersByIds: async (ids: string[]) => { asked.push(ids); return ids.map((id) => ({ id, displayName: `Person ${id}`, handle: id })); },
 }));

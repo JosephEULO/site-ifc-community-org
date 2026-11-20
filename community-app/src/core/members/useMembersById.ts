@@ -5,14 +5,14 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { BACKEND, getMemberById, getMembersByIds } from '@/core/api';
+import { IS_LIVE, getMemberById, getMembersByIds } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import type { Member } from '@/core/types';
 
 export function useMembersById(ids: readonly (string | null | undefined)[]): Map<string, Member> {
   const wanted = [...new Set(ids.filter((id): id is string => Boolean(id)))].sort();
   const key = wanted.join(',');
-  const live = BACKEND === 'supabase';
+  const live = IS_LIVE;
   const version = useSession((s) => s.storeVersion);
   const { data } = useQuery({
     queryKey: ['members-by-id', key],

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { BACKEND } from '@/core/api/backend';
+import { IS_LIVE } from '@/core/api/backend';
 import { getUnreadNotificationCount } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
@@ -17,7 +17,7 @@ export function NotificationBell() {
     queryFn: () => getUnreadNotificationCount(viewer),
     enabled: Boolean(viewer.member),
     // The live backend checks again every minute; the demo updates as you act.
-    refetchInterval: BACKEND === 'supabase' ? 60_000 : false,
+    refetchInterval: IS_LIVE ? 60_000 : false,
   });
   if (!viewer.member) return null;
   const label = unread ? t('NotificationBell.unread', { count: unread }) : t('NotificationBell.label');
