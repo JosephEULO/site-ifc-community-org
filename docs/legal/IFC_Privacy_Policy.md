@@ -4,7 +4,7 @@ Version: 0.1
 Effective date: [To be established]
 Last updated: November 20, 2026
 Operator: Indie Film Collective, a New Jersey nonprofit corporation
-Community website: [Confirm URL]
+Community website: theindiefilmcollective.org and its subdomains, including community.theindiefilmcollective.org
 Privacy contact: [Email and mailing address]
 
 > **Accuracy requirement:** The statements below describe **proposed practices**, not verified implementation. Confirm the actual site stack, vendors, cookies, data collection, retention, access controls, and international audience before publication. Replace brackets and conditional statements with verified facts.
