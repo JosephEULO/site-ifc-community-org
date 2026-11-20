@@ -11,6 +11,7 @@ import { ButtonLink, Card, Icon, PageHeader, Skeleton } from '@/design-system';
 import { ApplicationForm, interestLabel } from './ApplicationForm';
 import { useT } from '@/core/i18n';
 import { useAfterWrite } from '@/core/useAfterWrite';
+import { acceptancesFor, recordPolicyAcceptances } from '@/core/legal';
 
 /** The three stages, worded in lab.json (ApplicationStatus.steps.<key>). */
 const steps = ['sent', 'review', 'decision'] as const;
@@ -115,10 +116,12 @@ export function ApplyPage() {
   const invitedBy = invite?.status === 'active' ? invite.lab?.invitedBy : undefined;
 
   const mutation = useMutation({
-    mutationFn: (answers: LabAnswers) => submitApplication(viewer, answers, invitedBy ? inviteToken : undefined),
-    onSuccess: async (result) => {
+    mutationFn: ({ answers }: { answers: LabAnswers; acceptedTerms: boolean }) => submitApplication(viewer, answers, invitedBy ? inviteToken : undefined),
+    onSuccess: async (result, { acceptedTerms }) => {
       if (!result.ok) return setServerErrors(result.errors);
       setServerErrors([]);
+      // Record the Terms acceptance only once the application went through (Code check, Nov 20, Low 2).
+      if (acceptedTerms) void recordPolicyAcceptances(viewer, acceptancesFor('lab_application'));
       await afterWrite();
       window.scrollTo({ top: 0 });
     },
@@ -189,13 +192,13 @@ export function ApplyPage() {
         )}
         {state === 'can-apply' && (
           <Card className="p-6">
-            <ApplicationForm submitLabel={t('ApplyPage.send')} pending={mutation.isPending} serverErrors={serverErrors} onSubmit={(a) => mutation.mutate(a)} />
+            <ApplicationForm submitLabel={t('ApplyPage.send')} pending={mutation.isPending} serverErrors={serverErrors} onSubmit={(answers, acceptedTerms) => mutation.mutate({ answers, acceptedTerms })} />
           </Card>
         )}
         {state === 'can-resubmit' && app && (
           <Card className="p-6">
             <h2 className="mb-5 font-display text-3xl">{t('ApplyPage.updateTitle')}</h2>
-            <ApplicationForm initial={app.answers} submitLabel={t('ApplyPage.sendAgain')} pending={mutation.isPending} serverErrors={serverErrors} onSubmit={(a) => mutation.mutate(a)} />
+            <ApplicationForm initial={app.answers} submitLabel={t('ApplyPage.sendAgain')} pending={mutation.isPending} serverErrors={serverErrors} onSubmit={(answers, acceptedTerms) => mutation.mutate({ answers, acceptedTerms })} />
           </Card>
         )}
         {app && state !== 'can-resubmit' && <Answers app={app} />}

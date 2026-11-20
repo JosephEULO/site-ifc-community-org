@@ -9,7 +9,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { Avatar, Icon } from '@/design-system';
 import { useAfterWrite } from '@/core/useAfterWrite';
 import { useT } from '@/core/i18n';
-import { recordPolicyAcceptances, takePendingAcceptance } from '@/core/legal';
+import { clearPendingAcceptance, pendingAcceptance, recordPolicyAcceptances } from '@/core/legal';
 
 /**
  * On the live backend: loads who is signed in, and again whenever someone signs in or out (in this
@@ -34,8 +34,9 @@ export function SessionSync() {
       // Your theme follows you from device to device: copy the account's choice into this browser.
       if (viewer.member) {
         // Terms ticked on the Join page before the account existed (email confirmation, Google, Facebook): record it now.
-        const pending = takePendingAcceptance();
-        if (pending?.length) void recordPolicyAcceptances(viewer, pending);
+        // It's cleared only once recorded, so a failed call tries again at the next sign-in.
+        const pending = pendingAcceptance();
+        if (pending?.length) void recordPolicyAcceptances(viewer, pending).then((r) => { if (r.ok) clearPendingAcceptance(); });
         const { theme } = await getMySettings(viewer);
         useSettingsStore.getState().update(viewer.member.id, (s) => ({ ...s, theme }));
       }

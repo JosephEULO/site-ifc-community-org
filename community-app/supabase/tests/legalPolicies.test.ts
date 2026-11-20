@@ -1,6 +1,7 @@
 /**
  * Legal policies (Joey, 2026-11-20, file 73): starts off; once on, a signed-in member records which Terms and Privacy
- * versions they accepted; they see only their own; the Super Admin sees all; nobody edits or deletes them.
+ * versions they accepted; they see only their own; the Super Admin sees all; nobody edits or deletes them. File 74: the
+ * record outlives a deleted sign-in, with its profile_id emptied.
  */
 import { describe, expect, it } from 'vitest';
 import { person, withDb } from './db';
@@ -37,5 +38,18 @@ describe('legal policies', () => {
     await db.query("insert into public.policy_acceptances (profile_id, policy, policy_version, source) values ($1, 'terms', '0.1', 'join')", [ben.id]);
     expect(await db.fails("update public.policy_acceptances set policy_version = '9'")).toMatch(/permission denied/);
     expect(await db.fails('delete from public.policy_acceptances')).toMatch(/permission denied/);
+  }));
+
+  it('keeps the record but lets the sign-in be deleted (file 74)', () => withDb(async (db) => {
+    const cy = await person(db, 'Cy Closes');
+    await db.asOwner();
+    await db.query("update public.community_modules set enabled = true where id = 'legal_policies'");
+    await db.as(cy.id);
+    await db.query("select public.record_policy_acceptance('terms', '0.1', now(), 'join')");
+
+    await db.asOwner();
+    await db.query('delete from auth.users where id = $1', [cy.id]);
+    expect(await db.rows("select profile_id, policy from public.policy_acceptances where policy_version = '0.1'"))
+      .toEqual([{ profile_id: null, policy: 'terms' }]);
   }));
 });

@@ -89,9 +89,9 @@ export function PasswordField({ label, name, value, onChange, error, autoComplet
  */
 /**
  * `beforeStart` runs first and can stop the sign-in (the Join page uses it to ask for the Terms before leaving for
- * Google or Facebook).
+ * Google or Facebook). `onStarted` runs only once the provider's sign-in has really begun, just before the redirect.
  */
-export function OAuthButtons({ verb, beforeStart }: { verb?: string; beforeStart?: (provider: OAuthProvider) => boolean }) {
+export function OAuthButtons({ verb, beforeStart, onStarted }: { verb?: string; beforeStart?: (provider: OAuthProvider) => boolean; onStarted?: (provider: OAuthProvider) => void }) {
   const { t } = useT('account');
   const enabled = enabledOAuthProviders();
   const [message, setMessage] = useState<string | null>(null);
@@ -105,6 +105,7 @@ export function OAuthButtons({ verb, beforeStart }: { verb?: string; beforeStart
     const result = await startOAuth(id, callbackUrl());
     setBusy(null);
     if (!result.ok) return setMessage(result.errors[0] ?? oauthComingSoon(label));
+    onStarted?.(id);
     window.location.assign(result.value.url);
   }
 

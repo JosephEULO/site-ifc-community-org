@@ -5,9 +5,10 @@
  * and no one is asked to accept anything until the Super Admin switches it on. While it's off, the Super Admin still
  * sees the pages, to read them over.
  *
- * The texts live in docs/legal/IFC_*.md at the top of the repository; src/legal/*.md are exact copies the pages read
- * (a test keeps them identical). Each file's "**Version:**" line is the version every acceptance records, so change
- * it whenever the wording changes.
+ * The texts live in docs/legal/IFC_*.md at the top of the repository, Team notes and checklists included. The pages read
+ * src/legal/*.md, which hold only the public text (see publicText.ts), so the notes never ship in the app bundle; a
+ * test keeps the two in step. Each file's "Version:" line is the version every acceptance records, so change it
+ * whenever the wording changes.
  */
 import termsSource from '@/legal/terms-of-service.md?raw';
 import privacySource from '@/legal/privacy-policy.md?raw';
@@ -87,20 +88,33 @@ const PENDING_KEY = 'ifc.pendingPolicyAcceptance';
 
 /**
  * Someone ticked the box on the Join page but has no account yet (they still have to confirm their email, or they
- * went to Google or Facebook). Keep the acceptance in this browser until they're signed in, then record it.
+ * went to Google or Facebook). Keep the acceptance in this browser until they're signed in, then record it. It
+ * expires (an hour for Google and Facebook, a day for an email sign-up waiting on its confirmation), so it can't
+ * attach to someone else who signs in on this browser later (Code check, Nov 20, Low 3).
  */
+const PENDING_MAX_AGE_MS: Record<AcceptanceSource, number> = { join: 24 * 3600_000, join_google: 3600_000, join_facebook: 3600_000, lab_application: 3600_000 };
+
 export function rememberPendingAcceptance(source: AcceptanceSource) {
-  try { localStorage.setItem(PENDING_KEY, JSON.stringify(acceptancesFor(source))); } catch { /* private window: the sign-up metadata still carries it */ }
+  try { localStorage.setItem(PENDING_KEY, JSON.stringify({ savedAt: Date.now(), source, acceptances: acceptancesFor(source) })); } catch { /* private window: the sign-up metadata still carries it */ }
 }
 
-export function takePendingAcceptance(): PolicyAcceptance[] | null {
+/** The acceptance waiting in this browser, if it's still fresh. It stays until clearPendingAcceptance(). */
+export function pendingAcceptance(now = Date.now()): PolicyAcceptance[] | null {
   try {
     const raw = localStorage.getItem(PENDING_KEY);
     if (!raw) return null;
-    localStorage.removeItem(PENDING_KEY);
-    const parsed = JSON.parse(raw) as PolicyAcceptance[];
-    return Array.isArray(parsed) ? parsed.filter((a) => a && (a.policy === 'terms' || a.policy === 'privacy')) : null;
+    const parsed = JSON.parse(raw) as { savedAt?: number; source?: AcceptanceSource; acceptances?: PolicyAcceptance[] };
+    const maxAge = parsed.source ? PENDING_MAX_AGE_MS[parsed.source] : undefined;
+    if (typeof parsed.savedAt !== 'number' || !maxAge || now - parsed.savedAt > maxAge || !Array.isArray(parsed.acceptances)) {
+      localStorage.removeItem(PENDING_KEY);
+      return null;
+    }
+    return parsed.acceptances.filter((a) => a && (a.policy === 'terms' || a.policy === 'privacy'));
   } catch { return null; }
+}
+
+export function clearPendingAcceptance() {
+  try { localStorage.removeItem(PENDING_KEY); } catch { /* ignore */ }
 }
 
 /** What goes on a new account's sign-up record, so the acceptance survives even if this browser forgets it. */

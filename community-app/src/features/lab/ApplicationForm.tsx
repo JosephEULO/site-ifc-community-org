@@ -8,8 +8,6 @@ import {
 import type { LabAnswers } from '@/core/types';
 import { Button, MockBadge } from '@/design-system';
 import { t as translate, useT } from '@/core/i18n';
-import { useViewer } from '@/core/auth/useViewer';
-import { acceptancesFor, recordPolicyAcceptances } from '@/core/legal';
 import { TermsConsent, termsRequired } from '@/features/legal/LegalLinks';
 
 /** The Lab's interest options (stored in English, as written in applicationSchema.ts), in the language on screen. */
@@ -110,9 +108,9 @@ export function ApplicationForm({ initial, submitLabel, pending, serverErrors, o
   submitLabel: string;
   pending: boolean;
   serverErrors: string[];
-  onSubmit: (answers: LabAnswers) => void;
+  /** acceptedTerms is true when the Terms box was ticked; the page records the acceptance once the application is accepted. */
+  onSubmit: (answers: LabAnswers, acceptedTerms: boolean) => void;
 }) {
-  const { viewer } = useViewer();
   const [answers, setAnswers] = useState<LabAnswers>(() => initial ?? emptyLabAnswers());
   const [showErrors, setShowErrors] = useState(false);
   const errors = validateLabAnswers(answers);
@@ -134,8 +132,7 @@ export function ApplicationForm({ initial, submitLabel, pending, serverErrors, o
           if (termsMissing && !Object.keys(errors).length) requestAnimationFrame(() => document.getElementById('lab-accept-terms')?.focus());
           return;
         }
-        if (needsTerms) void recordPolicyAcceptances(viewer, acceptancesFor('lab_application'));
-        onSubmit(answers);
+        onSubmit(answers, needsTerms && acceptedTerms);
       }}
     >
       {LAB_QUESTIONS_ARE_DRAFT && (

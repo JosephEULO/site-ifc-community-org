@@ -146,10 +146,9 @@ export function JoinPage() {
         <TermsConsent id="join-accept-terms" checked={acceptedTerms} error={termsError}
           onChange={(v) => { setAcceptedTerms(v); if (v) setTermsError(undefined); }} />
       )}
-      <OAuthButtons beforeStart={(provider) => {
-        if (!termsOk()) return false;
+      <OAuthButtons beforeStart={() => termsOk()} onStarted={(provider) => {
+        // Only once Google or Facebook has really started, never for a "coming soon" button (Code check, Nov 20, Low 3).
         if (needsTerms) rememberPendingAcceptance(provider === 'google' ? 'join_google' : 'join_facebook');
-        return true;
       }} />
       <OrDivider />
       <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-4">

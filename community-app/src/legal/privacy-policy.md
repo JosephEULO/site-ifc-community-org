@@ -7,8 +7,6 @@ Operator: Indie Film Collective, a New Jersey nonprofit corporation
 Community website: theindiefilmcollective.org and its subdomains, including community.theindiefilmcollective.org
 Privacy contact: privacy@theindiefilmcollective.org, 333 Park Ave S., New York, NY 10010
 
-<!-- Team note, hidden from the public page: > **Accuracy requirement:** The statements below describe **proposed practices**, not verified implementation. Confirm the actual site stack, vendors, cookies, data collection, retention, access controls, and international audience before publication. Replace brackets and conditional statements with verified facts. -->
-
 ## 1. Overview and scope
 
 This Policy explains how Indie Film Collective (the Collective, we, us) may collect, use, share, protect, and retain personal information through its community website, events, membership applications, adult Indie Film Lab, and related services. Separate program-specific notices may apply where additional information is collected.
@@ -35,19 +33,19 @@ Where privacy laws require a legal basis for processing, the Collective will dis
 
 ## 4. Profile privacy and member visibility
 
-Private by default is the intended design standard. New accounts should expose no more information publicly than necessary, and optional profile visibility should be controlled by the member where supported. <!-- Team note, hidden from the public page: Before launch, administrators must verify which profile fields, usernames, avatars, posts, groups, and directory listings can actually be viewed by (a) the public, (b) logged-in members, (c) group participants, (d) moderators, and (e) authorized administrators. -->
+Private by default is the intended design standard. New accounts should expose no more information publicly than necessary, and optional profile visibility should be controlled by the member where supported.
 
-A private profile does not make all posts or group activity private. Members should be shown the audience of each post or group before sharing. <!-- Team note, hidden from the public page: Do not publish the sentence “all profiles are private by default” as an unqualified assertion until it has been tested. -->
+A private profile does not make all posts or group activity private. Members should be shown the audience of each post or group before sharing.
 
 ## 5. Sharing and disclosure
 
 Information may be shared with authorized staff and moderators, other users according to visibility settings, service providers under appropriate agreements, and authorities or other persons where legally required or reasonably necessary to protect safety or rights. We will not characterize any data-sharing or advertising practice as absent until the live site and vendors have been audited. The Collective does not automatically share member works for external commercial use without suitable permission.
 
-<!-- Team note, hidden from the public page (original lead-in, reworded with Joey's yes on Nov 20): Vendors to identify before publication: -->We use these service providers: Cloudflare and Supabase (hosting), Supabase, Google and Facebook (sign-in), Brevo (email), Stripe (payments), no analytics provider at present, embedded video players, Zoom, Agora and Cloudflare (video and live sessions), our own team (moderation and support), and any additional integrated services. <!-- Team note, hidden from the public page: Describe the relevant categories of information each receives. -->
+We use these service providers: Cloudflare and Supabase (hosting), Supabase, Google and Facebook (sign-in), Brevo (email), Stripe (payments), no analytics provider at present, embedded video players, Zoom, Agora and Cloudflare (video and live sessions), our own team (moderation and support), and any additional integrated services.
 
 ## 6. Cookies, analytics, and tracking
 
-The website may use essential cookies for security and login and other technologies for preferences, metrics, or embedded content. <!-- Team note, hidden from the public page: Publish a current cookie/vendor inventory and implement any legally required notice, consent, or opt-out controls. Do not assert that the site uses only essential cookies until tested. Explain if embedded media can set third-party cookies. -->
+The website may use essential cookies for security and login and other technologies for preferences, metrics, or embedded content.
 
 ## 7. Data security
 
@@ -67,21 +65,8 @@ The general community and adult Indie Film Lab are intended for people 18 and ol
 
 ## 11. International visitors and transfers
 
-Because members may be located in different countries, applicable privacy obligations, cross-border transfers, and user rights must be evaluated before making the Services available broadly. <!-- Team note, hidden from the public page: Disclose international transfer arrangements where required. No claim of global compliance is made by this draft. -->
+Because members may be located in different countries, applicable privacy obligations, cross-border transfers, and user rights must be evaluated before making the Services available broadly.
 
 ## 12. Changes and contact
 
 Material changes will be communicated as required, and the website will identify the current effective date. Privacy questions and requests: privacy@theindiefilmcollective.org, 333 Park Ave S., New York, NY 10010.
-
-────────
-
-## Technical and legal verification checklist — remove from public version
-
-☐ Confirm the site’s actual technology, domains, cookies, analytics, third-party integrations, and data flows; do not assume WordPress or any particular CMS.
-☐ Test public, registered-member, group-member, moderator, and admin visibility for every profile field, avatar, post, and directory.
-☐ Confirm storage location, encryption controls, retention/deletion mechanisms, and backup lifetimes.
-☐ List all processors, payment/donation providers, and embedded content services.
-☐ Confirm privacy request contact, workflow, deadlines, rights, and jurisdiction coverage.
-☐ Determine whether state privacy statutes, GDPR/UK GDPR, COPPA or other youth rules apply to specific operations; obtain qualified counsel’s review.
-☐ Confirm no minors can register through the adult community.
-☐ Approve before publication; publish a privacy contact and effective date.

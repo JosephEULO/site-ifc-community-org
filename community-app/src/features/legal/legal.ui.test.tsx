@@ -7,7 +7,8 @@ import { routes } from '@/app/router';
 import { useSession } from '@/core/auth/session';
 import { adminStore } from '@/core/api/adminStore';
 import { parseMarkdown, safeHref } from '@/core/legal/markdown';
-import { acceptancesFor, POLICIES, takePendingAcceptance } from '@/core/legal';
+import { acceptancesFor, pendingAcceptance, POLICIES, rememberPendingAcceptance } from '@/core/legal';
+import { publicText } from '@/core/legal/publicText';
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 const W = { timeout: 5000 };
@@ -28,6 +29,16 @@ describe('policy text reader', () => {
     expect(safeHref('//evil.example')).toBeNull();
     expect(safeHref('https://theindiefilmcollective.org')).toBe('https://theindiefilmcollective.org');
     expect(safeHref('/privacy-policy')).toBe('/privacy-policy');
+  });
+
+  it('a pending acceptance from Google or Facebook expires after an hour and stays until it is cleared', () => {
+    rememberPendingAcceptance('join_google');
+    expect(pendingAcceptance()).toHaveLength(2);
+    expect(pendingAcceptance()).toHaveLength(2); // reading it doesn't remove it
+    expect(pendingAcceptance(Date.now() + 61 * 60_000)).toBeNull();
+    expect(pendingAcceptance()).toBeNull(); // the stale one was dropped
+    rememberPendingAcceptance('join');
+    expect(pendingAcceptance(Date.now() + 23 * 3600_000)).toHaveLength(2); // an email sign-up waits up to a day
   });
 
   it('accepting the Terms at sign-up also records the Privacy Policy, each with its version', () => {
@@ -88,7 +99,7 @@ describe('Legal policies module (built switched off, 2026-11-20)', () => {
     expect(screen.queryByText('Tick the box to accept the Terms of Service before you continue.')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Create/ }));
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/welcome'), W);
-    expect(takePendingAcceptance()).toBeNull(); // the preview records it straight away
+    expect(pendingAcceptance()).toBeNull(); // the preview records it straight away
   });
 
   it('the Terms page shows Joey’s draft but never its publication checklist', { timeout: 20000 }, async () => {
@@ -124,12 +135,14 @@ describe('Legal policies module (built switched off, 2026-11-20)', () => {
 });
 
 describe('policy files', () => {
-  it('the pages show the files in docs/legal word for word, and each acceptance records the file’s version', async () => {
+  it('the pages carry the public text of docs/legal, with no Team notes or checklists in the app bundle', async () => {
     const { readFileSync } = await import('node:fs');
     const { join } = await import('node:path');
     const pairs = [['terms-of-service.md', 'IFC_Terms_of_Service.md'], ['privacy-policy.md', 'IFC_Privacy_Policy.md'], ['account-deletion.md', 'IFC_Account_Deactivation_and_Deletion.md']];
     for (const [page, doc] of pairs) {
-      expect(readFileSync(join(process.cwd(), 'src/legal', page!), 'utf8')).toBe(readFileSync(join(process.cwd(), '../docs/legal', doc!), 'utf8'));
+      const shipped = readFileSync(join(process.cwd(), 'src/legal', page!), 'utf8');
+      expect(shipped).toBe(publicText(readFileSync(join(process.cwd(), '../docs/legal', doc!), 'utf8')));
+      expect(shipped).not.toMatch(/<!--|─{4,}|☐|checklist|Team note/i);
     }
     expect(POLICIES.terms.version).toBe('0.1');
     expect(POLICIES.terms.draft).toBe(false); // Joey removed the draft status lines (Nov 20)

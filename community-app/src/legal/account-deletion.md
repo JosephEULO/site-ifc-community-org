@@ -6,8 +6,6 @@ Last updated: November 20, 2026
 Operator: Indie Film Collective
 Contact: privacy@theindiefilmcollective.org, 333 Park Ave S., New York, NY 10010
 
-<!-- Team note, hidden from the public page: > **Implementation note:** The 30-day reconsideration period below is a **proposed member-experience feature**, not permission to disregard applicable deletion deadlines or rights. Verify technical capabilities and review the procedure under relevant privacy laws before activation. -->
-
 ## 1. Our principle
 
 Membership in the Indie Film Collective is voluntary. We want members to feel welcomed when they join and respected when they leave. Members should not face pressure, retaliation, or unnecessary obstacles when they deactivate an account or request deletion of personal information.
@@ -17,11 +15,9 @@ Membership in the Indie Film Collective is voluntary. We want members to feel we
 • Deactivation is intended to stop normal account participation and restrict profile visibility without immediately erasing all associated information. Some account data may remain to permit reactivation, subject to applicable law and the member’s choices.
 • Deletion is a request to permanently remove or anonymize personal information that no longer needs to be retained for lawful reasons. It may not be reversible once completed.
 
-<!-- Team note, hidden from the public page: The member-facing interface must explain these options clearly and not mislabel a mere suspension or hidden profile as completed deletion. -->
-
 ## 3. How to request
 
-Members should be able to start a request through Settings, Your data on the community site or privacy@theindiefilmcollective.org. <!-- Team note, hidden from the public page: The exact on-site labels and location must be verified before publication. --> The Collective may use a reasonable identity-verification process to protect against unauthorized deletion requests, without asking for excessive personal information.
+Members should be able to start a request through Settings, Your data on the community site or privacy@theindiefilmcollective.org. The Collective may use a reasonable identity-verification process to protect against unauthorized deletion requests, without asking for excessive personal information.
 
 A request should generate an acknowledgement and a record for designated administrators. Staff will inform the member of the process, relevant deadlines, and where to ask questions. Members who cannot log in or whose accounts are suspended must have an alternative request route.
 
@@ -37,7 +33,7 @@ Subject to law and technical feasibility, deletion or anonymization may encompas
 
 Direct messages may exist in recipients’ inboxes or retained safety records. Records associated with payments, donations, grants, disputes, fraud prevention, legally required accounting, security incidents, or safeguarding concerns may need to be retained for a limited lawful period. The Collective will explain relevant exceptions rather than promising universal immediate destruction.
 
-Copies in scheduled backups may remain until normal backup rotation ends<!-- Team note, hidden from the public page: ; the retention period must be confirmed and disclosed -->. Deleted information should not be restored into ordinary active use without a lawful reason.
+Copies in scheduled backups may remain until normal backup rotation ends. Deleted information should not be restored into ordinary active use without a lawful reason.
 
 ## 6. Paid memberships and payments
 
@@ -58,17 +54,3 @@ See the Privacy Policy for categories of collected information, user privacy rig
 ## 10. Contact and updates
 
 For requests or questions, contact privacy@theindiefilmcollective.org, 333 Park Ave S., New York, NY 10010. The posted policy will display a current effective date and note material changes where required.
-
-────────
-
-## Implementation checklist — remove from public version
-
-☐ Confirm real account-settings workflow and a non-login request route.
-☐ Distinguish deactivation from deletion in the database, UI, and administrator workflow.
-☐ Verify restrictions on profile visibility during any pending closure period.
-☐ Document applicable deletion-response deadlines before enabling a 30-day window.
-☐ Map all stored data: profile, posts, files, messages, groups, billing, backups, and audit logs.
-☐ Define anonymization and deletion behavior for each record type, and retention exceptions.
-☐ Verify cancellation of recurring payments independent of account closure.
-☐ Provide confirmation, accessibility, and a route for former or suspended members.
-☐ Obtain legal and technical review and approval before publishing.
