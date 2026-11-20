@@ -1,8 +1,8 @@
 /**
  * Direct messages, blocking, the Lounge chat and chat reports on the Cloudflare data service (piece 4 of
  * App-Switch-Map.md). The data service follows the rules in supabase/migrations/20261113130000_community_features_two.sql
- * and later changes; these only shape rows, as supabaseCollab.ts does. Projects, casting calls, jobs and films move in
- * later pieces, so collab/index.ts answers those with NotOnCloudflareYet for now.
+ * and later changes; these only shape rows, as supabaseCollab.ts does. Projects, casting calls, jobs and films (piece 6)
+ * come from ./cloudflareListings.ts and ./cloudflareFilms.ts.
  */
 import type { Viewer } from '../types';
 import type { WriteResult } from '../profile/schema';
@@ -97,8 +97,15 @@ export const chatReportQueue: typeof Mock.chatReportQueue = async () =>
 export const resolveChatReport: typeof Mock.resolveChatReport = async (_claimed, item, action) =>
   value(await call<number>('/chat-reports/resolve', { body: { lounge: item.loungeMessageId, direct: item.directMessageId, action } }));
 
+// Projects, casting calls, jobs, applications and films (piece 6) -------------------------------------------------
+
+export {
+  getProjectDetail, requestToJoin, answerJoinRequest, withdrawJoinRequest, leaveProject, postingAccess, listCastingCalls, getCastingCall,
+  saveCastingCall, listJobs, getJob, saveJob, apply, listApplications, setApplicationStatus, setListingFeatured, listSavedListings,
+  toggleSavedListing, listMyApplications, listMyPostings,
+} from './cloudflareListings';
+export * from './cloudflareFilms';
+
 // Calls the screens make without waiting: these must answer, never refuse --------------------------------------------
 
 export const resetDemoCollab: typeof Mock.resetDemoCollab = () => {};
-/** Casting calls, jobs, Rough Cuts and the Screening room haven't moved yet, so nobody is offered posting there. */
-export const postingAccess: typeof Mock.postingAccess = () => ({ canPostCasting: false, canApplyCasting: false, canPostJob: false, canApplyJob: false, canShareRoughCut: false, canSubmitScreening: false });

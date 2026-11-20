@@ -10,6 +10,7 @@ import * as live from './supabaseApi';
 import * as cf from './cloudflareApi';
 import { notMoved } from './chooseBackend';
 import * as liveEvents from '../eventsDir/supabaseEventsDir';
+import * as cfEvents from '../eventsDir/cloudflareEventsDir';
 
 export * from './mockApi';
 export { BACKEND, IS_LIVE } from './backend';
@@ -104,7 +105,7 @@ export const acceptSpaceInvite = pick('acceptSpaceInvite');
 
 // Events in the database (Joey's Events redesign, 2026-11-16): until then they lived only in the browser.
 const pickEvents = <K extends keyof typeof liveEvents & keyof typeof mock>(name: K): (typeof mock)[K] =>
-  (BACKEND === 'cloudflare' ? notMoved(name) : BACKEND === 'supabase' ? liveEvents[name] : mock[name]) as (typeof mock)[K];
+  (BACKEND === 'cloudflare' ? ((cfEvents as Record<string, unknown>)[name] ?? notMoved(name)) : BACKEND === 'supabase' ? liveEvents[name] : mock[name]) as (typeof mock)[K];
 export const getEvents = pickEvents('getEvents');
 export const getSpaceEvents = pickEvents('getSpaceEvents');
 export const createEvent = pickEvents('createEvent');

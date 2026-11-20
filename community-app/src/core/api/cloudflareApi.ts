@@ -28,6 +28,8 @@ import { richTextLength } from '../richtext';
 import { inviteProblems, reportProblems } from '../moderation/reports';
 import { RESEND_NOT_CONNECTED } from '../email/labEmails';
 import * as mockApi from './mockApi';
+import { setEventAbout, setEventShowAvatar } from '../eventsDir/cloudflareEventsDir';
+import { setProjectAbout, setProjectShowAvatar } from '../collab/cloudflareListings';
 import { call, read, dataUrl, setSessionToken, onSessionChange, type DataError } from './cloudflareClient';
 import type * as Mock from './mockApi';
 
@@ -447,12 +449,14 @@ export const acceptSpaceInvite: typeof Mock.acceptSpaceInvite = async (_claimed,
   return r.ok ? { ok: true, value: r.value } : fail(r.error);
 };
 
-/** Events and projects pages move with their piece (6); a Space's page moves here. */
+/** A Space's page moved in piece 3; events' and projects' pages in piece 6. */
 const PAGE_NOT_MOVED = 'This part of the Collective hasn’t moved yet.';
 
 export const setPageAbout: typeof Mock.setPageAbout = async (_claimed, owner, text) => {
   const checked = checkAbout(owner.kind, text);
   if (!checked.ok) return checked;
+  if (owner.kind === 'event') return setEventAbout(owner.id, checked.value);
+  if (owner.kind === 'project') return setProjectAbout(owner.id, checked.value);
   if (owner.kind !== 'space') return fail(PAGE_NOT_MOVED);
   const r = await call<{ description: string }>(`/spaces/${encodeURIComponent(owner.id)}/about`, { body: { text: checked.value } });
   return r.ok ? { ok: true, value: r.value.description } : fail(r.error);
@@ -460,6 +464,8 @@ export const setPageAbout: typeof Mock.setPageAbout = async (_claimed, owner, te
 
 export const setPageShowAvatar: typeof Mock.setPageShowAvatar = async (_claimed, owner, on) => {
   if (!HAS_PICTURE_OVER_BANNER[owner.kind]) return fail('This page has no picture over its banner.');
+  if (owner.kind === 'event') return setEventShowAvatar(owner.id, on);
+  if (owner.kind === 'project') return setProjectShowAvatar(owner.id, on);
   if (owner.kind !== 'space') return fail(PAGE_NOT_MOVED);
   const r = await call<{ show_avatar: boolean }>(`/spaces/${encodeURIComponent(owner.id)}/show-avatar`, { body: { on } });
   return r.ok ? { ok: true, value: r.value.show_avatar } : fail(r.error);

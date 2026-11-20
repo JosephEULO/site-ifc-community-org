@@ -107,8 +107,9 @@ describe('the Lounge chat and chat reports', () => {
     expect(calls.at(-1)!.body).toEqual({ lounge: 'l1', direct: null, action: 'hide' });
   });
 
-  it('never offers posting in parts that haven’t moved', () => {
-    expect(Object.values(cf.postingAccess(me)).every((x) => x === false)).toBe(true);
+  it('offers posting to members and not to visitors (casting, jobs and films moved in piece 6; the data service checks tiers)', () => {
+    expect(Object.values(cf.postingAccess(me)).every((x) => x === true)).toBe(true);
+    expect(Object.values(cf.postingAccess(visitor)).every((x) => x === false)).toBe(true);
   });
 });
 

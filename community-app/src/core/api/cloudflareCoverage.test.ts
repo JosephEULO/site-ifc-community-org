@@ -26,6 +26,27 @@ const PIECE_5 = [
 
 afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
 
+describe('piece 6 with VITE_BACKEND=cloudflare', () => {
+  it('events, projects, the community module and RSVPs answer from the data service', async () => {
+    vi.stubEnv('VITE_BACKEND', 'cloudflare');
+    vi.resetModules();
+    const api = await import('./index');
+    const cfEventsDir = await import('../eventsDir/cloudflareEventsDir');
+    for (const name of ['getEvents', 'getSpaceEvents', 'createEvent', 'updateEvent', 'setEventPicture'] as const) expect(api[name], name).toBe(cfEventsDir[name]);
+    const eventsDir = await import('../eventsDir/index');
+    expect(eventsDir.getEventDirectory).toBe(cfEventsDir.getEventDirectory);
+    const projectsDir = await import('../projectsDir/index');
+    expect(projectsDir.getProjectDirectory).toBe((await import('../projectsDir/cloudflareProjectsDir')).getProjectDirectory);
+    const community = await import('../community/index');
+    const cfCommunity = await import('../community/cloudflareCommunity');
+    const cfRsvp = await import('../community/cloudflareEvents');
+    expect(community.search).toBe(cfCommunity.search);
+    expect(community.listResources).toBe(cfCommunity.listResources);
+    expect(community.setRsvp).toBe(cfRsvp.setRsvp);
+    expect(community.COMMUNITY_IS_DEMO).toBe(false);
+  });
+});
+
 describe('VITE_BACKEND=cloudflare', () => {
   it('pieces 1 to 3 have moved: accounts, profiles, the feed, moderation, the Lab, Spaces, invite links and notifications', async () => {
     vi.stubEnv('VITE_BACKEND', 'cloudflare');
@@ -48,7 +69,8 @@ describe('VITE_BACKEND=cloudflare', () => {
       expect(collab[name], name).toBe(cfCollab[name]);
     }
     expect(collab.COLLAB_IS_DEMO).toBe(false);
-    await expect(collab.listJobs({ member: null, spaceIds: [], labApplication: 'not_applied' } as never)).rejects.toBeInstanceOf((await import('./chooseBackend')).NotOnCloudflareYet);
+    // Piece 6 moved the rest of collab: projects, casting calls, jobs, applications and films.
+    for (const name of ['listJobs', 'listCastingCalls', 'getProjectDetail', 'listFilms', 'getInsightFilm'] as const) expect(collab[name], name).toBe(cfCollab[name]);
     expect(() => collab.resetDemoCollab()).not.toThrow();
     const ops = await import('../operations/index');
     const cfOps = await import('../operations/cloudflareOperations');
@@ -65,8 +87,8 @@ describe('VITE_BACKEND=cloudflare', () => {
     vi.stubEnv('VITE_BACKEND', 'cloudflare');
     vi.resetModules();
     const api = await import('./index');
-    await expect(api.getEvents()).rejects.toBeInstanceOf(api.NotOnCloudflareYet);
-    await expect(api.getEvents()).rejects.toThrow(/hasn’t moved/);
+    await expect(api.getCommunityStats()).rejects.toBeInstanceOf(api.NotOnCloudflareYet);
+    await expect(api.getCommunityStats()).rejects.toThrow(/hasn’t moved/);
   });
 
   it('the default stays the preview, and supabase stays supabase', async () => {

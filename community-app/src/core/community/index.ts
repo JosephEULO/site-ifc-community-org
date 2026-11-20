@@ -6,15 +6,20 @@ import { BACKEND } from '../api/backend';
 import * as mock from './mockCommunity';
 import * as live from './supabaseCommunity';
 import { watchOnlineOnDataService } from './cloudflarePresence';
+import { chooseBackend } from '../api/chooseBackend';
+import * as cfCommunity from './cloudflareCommunity';
+import * as cfEvents from './cloudflareEvents';
 
 export * from './types';
 export { googleCalendarUrl, icsFor, icsHref } from './calendar';
 export { discussionProblems, listingProblems, pollProblems, tagsIn } from './mockCommunity';
 
-const api = (BACKEND === 'supabase' ? live : mock) as unknown as typeof mock;
+// With VITE_BACKEND=cloudflare the data service answers: who's online (piece 4), RSVPs and the rest (piece 6).
+const api = chooseBackend(mock as typeof mock, live as unknown as typeof mock,
+  { ...cfCommunity, ...cfEvents, watchOnline: watchOnlineOnDataService() } as Partial<typeof mock>);
 
 /** True in the claude.ai preview, where listings, resources and online dots are sample data. */
-export const COMMUNITY_IS_DEMO = BACKEND !== 'supabase';
+export const COMMUNITY_IS_DEMO = BACKEND !== 'supabase' && BACKEND !== 'cloudflare';
 
 export const search = api.search;
 export const popularTags = api.popularTags;
@@ -54,6 +59,5 @@ export const markDiscussion = api.markDiscussion;
 export const getDiscoverySettings = api.getDiscoverySettings;
 export const saveDiscoverySettings = api.saveDiscoverySettings;
 export const membersNear = api.membersNear;
-// Who's online moved to the data service in piece 4; the rest of this module follows in a later piece.
-export const watchOnline = BACKEND === 'cloudflare' ? watchOnlineOnDataService() : api.watchOnline;
+export const watchOnline = api.watchOnline;
 export const resetDemoCommunity = api.resetDemoCommunity;

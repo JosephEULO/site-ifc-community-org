@@ -3,12 +3,14 @@
  * saved projects, Featured picks and Create a Project. The preview uses ./mockProjectsDir.ts; with VITE_BACKEND=supabase
  * the database answers.
  */
-import { BACKEND } from '../api/backend';
 import * as mock from './mockProjectsDir';
+import { chooseBackend } from '../api/chooseBackend';
+import * as cf from './cloudflareProjectsDir';
 import * as live from './supabaseProjectsDir';
 
 export * from './types';
-const api = (BACKEND === 'supabase' ? live : mock) as typeof mock;
+// With VITE_BACKEND=cloudflare the data service answers (piece 6).
+const api = chooseBackend(mock as typeof mock, live as unknown as typeof mock, cf as Partial<typeof mock>);
 export const getProjectDirectory = api.getProjectDirectory;
 export const canCreateProjects = api.canCreateProjects;
 export const createProjectFull = api.createProjectFull;
