@@ -11,6 +11,9 @@ import { useAfterWrite } from '@/core/useAfterWrite';
 import { useT } from '@/core/i18n';
 import { clearPendingAcceptance, pendingAcceptance, recordPolicyAcceptances } from '@/core/legal';
 
+/** True while a pending Terms acceptance is being recorded. */
+let recordingPending = false;
+
 /**
  * On the live backend: loads who is signed in, and again whenever someone signs in or out (in this
  * tab or another), then refreshes every screen's data. When the person changes (signed out, or someone else
@@ -35,8 +38,13 @@ export function SessionSync() {
       if (viewer.member) {
         // Terms ticked on the Join page before the account existed (email confirmation, Google, Facebook): record it now.
         // It's cleared only once recorded, so a failed call tries again at the next sign-in.
-        const pending = pendingAcceptance();
-        if (pending?.length) void recordPolicyAcceptances(viewer, pending).then((r) => { if (r.ok) clearPendingAcceptance(); });
+        const pending = recordingPending ? null : pendingAcceptance();
+        if (pending?.length) {
+          recordingPending = true; // a second session load mustn't record it twice (Code check re-check, Low 6)
+          void recordPolicyAcceptances(viewer, pending)
+            .then((r) => { if (r.ok) clearPendingAcceptance(); })
+            .finally(() => { recordingPending = false; });
+        }
         const { theme } = await getMySettings(viewer);
         useSettingsStore.getState().update(viewer.member.id, (s) => ({ ...s, theme }));
       }
