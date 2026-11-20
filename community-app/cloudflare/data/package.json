@@ -4,7 +4,7 @@
   "type": "module",
   "description": "The Indie Film Collective community data Worker (Cloudflare D1).",
   "scripts": {
-    "test": "node --test test/auth.test.mjs test/worker.test.mjs test/move-data.test.mjs test/members.test.mjs test/content.test.mjs test/spaces.test.mjs test/people.test.mjs test/chat.test.mjs test/support.test.mjs test/presence.test.mjs test/admin.test.mjs test/operations.test.mjs test/services.test.mjs test/events.test.mjs test/community.test.mjs test/resources.test.mjs test/projects.test.mjs test/listings.test.mjs test/films.test.mjs test/challenges.test.mjs test/live.test.mjs",
+    "test": "node --test test/auth.test.mjs test/worker.test.mjs test/move-data.test.mjs test/members.test.mjs test/content.test.mjs test/spaces.test.mjs test/people.test.mjs test/chat.test.mjs test/support.test.mjs test/presence.test.mjs test/admin.test.mjs test/operations.test.mjs test/services.test.mjs test/events.test.mjs test/community.test.mjs test/resources.test.mjs test/projects.test.mjs test/listings.test.mjs test/films.test.mjs test/challenges.test.mjs test/live.test.mjs test/outreach.test.mjs test/extras.test.mjs",
     "deploy:dev": "wrangler deploy",
     "migrate:dev": "wrangler d1 migrations apply ifc-community-dev --remote"
   },
