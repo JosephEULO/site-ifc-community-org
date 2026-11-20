@@ -1,0 +1,179 @@
+{
+  "Ring": {
+    "noRole": "Aún sin rol principal"
+  },
+  "groups": {
+    "directors": {
+      "label": "Directores",
+      "glow": "Azul"
+    },
+    "producers": {
+      "label": "Productores",
+      "glow": "Verde"
+    },
+    "actors": {
+      "label": "Actores",
+      "glow": "Amarillo"
+    },
+    "camera": {
+      "label": "Dirección de fotografía / Cámara",
+      "glow": "Rojo"
+    },
+    "writers": {
+      "label": "Escritores / Guionistas",
+      "glow": "Morado"
+    },
+    "post": {
+      "label": "Montaje / Posproducción",
+      "glow": "Naranja"
+    },
+    "hmw": {
+      "label": "Maquillaje / Peluquería / Vestuario",
+      "glow": "Rosa"
+    },
+    "sound": {
+      "label": "Sonido / Audio",
+      "glow": "Blanco"
+    },
+    "art": {
+      "label": "Diseño de producción / Arte",
+      "glow": "Turquesa"
+    },
+    "lighting": {
+      "label": "Iluminación / Maquinistas",
+      "glow": "Verde lima"
+    }
+  },
+  "patterns": {
+    "solid": "Liso",
+    "dots": "Puntos",
+    "stars": "Estrellas",
+    "bars": "Barras",
+    "stripes": "Rayas diagonales",
+    "checks": "Cuadros",
+    "waves": "Ondas",
+    "sound": "Barras de sonido",
+    "triangles": "Triángulos",
+    "zigzag": "Zigzag"
+  },
+  "Pass": {
+    "kicker": "Pase backstage",
+    "also": "También: {{roles}}",
+    "noRole": "Cineasta",
+    "necklace": "Collar {{color}}",
+    "scanToConnect": "Escanea para conectar",
+    "qrProfile": "Código QR del perfil de {{name}}",
+    "qrEvent": "Código QR de {{event}}",
+    "backTitle": "Sigue la conversación",
+    "backBody": "Escanea para encontrar a la gente que conociste en {{event}}, conectar y compartir tus proyectos.",
+    "tagline": "Luces. Cámara. Comunidad."
+  },
+  "Glow": {
+    "title": "Tarjeta de prueba de collares luminosos",
+    "howTo": "En una sala a oscuras, pon cada collar luminoso junto a su recuadro. Míralo a un brazo de distancia y desde el otro lado de la sala, con varias personas (incluida alguna con daltonismo). Anota qué pares se confunden.",
+    "footer": "Cada pase muestra también el nombre del rol, su código y su patrón, así el color nunca es la única forma de distinguir los roles."
+  },
+  "RoleColors": {
+    "title": "Colores de rol",
+    "intro": "Un color, un código corto y un patrón para cada grupo de roles. Rodean los avatares de los miembros y dan color a los pases backstage. El código y el patrón siempre acompañan al color, para que nadie tenga que distinguir colores en una sala oscura.",
+    "off": "Colores de rol está desactivado, así que los avatares aún no tienen contorno. Puedes preparar los colores aquí primero.",
+    "openModules": "Abrir Módulos",
+    "liveReadOnly": "Estos son los colores iniciales. Guardar cambios para todos llega con el paso a Cloudflare; hasta entonces se pueden cambiar en la vista previa.",
+    "closeTitle": "Algunos colores se confunden fácilmente en un lugar oscuro",
+    "closePair": "{{a}} y {{b}} se parecen (diferencia {{d}}; por debajo de 12 es arriesgado). Ayuda otro color, código o patrón.",
+    "name": "Nombre",
+    "namePlaceholder": "Nombre del grupo",
+    "code": "Código",
+    "color": "Color",
+    "pickColor": "Elige un color para {{group}}",
+    "hex": "Código de color de {{group}}",
+    "glow": "Color del collar",
+    "pattern": "Patrón",
+    "retire": "Retirar",
+    "bringBack": "Recuperar",
+    "addGroup": "Añadir un grupo",
+    "rolesTitle": "A qué grupo pertenece cada rol",
+    "rolesIntro": "Cada rol toma su grupo de su departamento, o de su categoría si no tiene departamento. Elige aquí un grupo para colocar un rol por separado.",
+    "source": {
+      "role": "{{group}}, elegido para este rol",
+      "department": "{{group}}, por su departamento",
+      "category": "{{group}}, por su categoría",
+      "none": "{{group}}"
+    },
+    "noColorYet": "Aún sin color",
+    "roleGroup": "Grupo de {{role}}",
+    "followGroup": "Seguir su departamento o categoría",
+    "save": "Guardar cambios",
+    "discard": "Descartar cambios",
+    "reset": "Volver a los diez iniciales",
+    "resetConfirm": "¿Volver a los diez grupos y colores iniciales?",
+    "resetYes": "Volver a ellos",
+    "saved": "Guardado.",
+    "errColor": "{{group}} necesita un color escrito así: #2F6BFF.",
+    "errCode": "{{group}} necesita un código de 1 a 4 letras mayúsculas o números.",
+    "errName": "Un grupo nuevo necesita un nombre.",
+    "errSameCode": "Dos grupos tienen el mismo código. Dale a cada uno el suyo."
+  },
+  "Printer": {
+    "off": "Event Networking está desactivado. Puedes preparar e imprimir pases aquí; los miembros no verán nada hasta que lo actives.",
+    "title": "Pases backstage",
+    "intro": "Imprime pases para un evento presencial. Cada pase muestra el rol principal de la persona en su color de rol, con su código y patrón, sus otros roles y un código QR a su perfil.",
+    "untitledEvent": "Evento de Indie Film Collective",
+    "eventName": "Nombre del evento",
+    "eventNamePlaceholder": "Encuentro en la azotea",
+    "when": "Fecha y hora",
+    "whenPlaceholder": "Jue, 4 dic, 19:00",
+    "chapter": "Capítulo (opcional)",
+    "chapterPlaceholder": "Nueva York",
+    "prefix": "El número de pase empieza por",
+    "link": "Enlace del evento para el reverso del pase (opcional)",
+    "linkPlaceholder": "https://",
+    "peopleTitle": "Quién recibe un pase",
+    "source": {
+      "members": "Miembros",
+      "sheet": "Hoja de cálculo"
+    },
+    "search": "Buscar un miembro",
+    "selectShown": "Seleccionar a todos los mostrados",
+    "clear": "Borrar",
+    "picked_one": "{{count}} miembro elegido",
+    "picked_other": "{{count}} miembros elegidos",
+    "sheetHelp": "Un archivo CSV con fila de encabezado: name, primary role, secondary role, third role, chapter y profile link (solo name es obligatorio). Los roles se buscan en la lista de la comunidad; un rol que no coincide se imprime igual, en gris.",
+    "chooseFile": "Elegir un archivo CSV",
+    "sample": "Descargar un ejemplo",
+    "loaded_one": "{{name}}: {{count}} persona",
+    "loaded_other": "{{name}}: {{count}} personas",
+    "unmatched": "No están en la lista de roles, se imprimen en gris: {{roles}}",
+    "optionsTitle": "Pase y papel",
+    "size": "Tamaño del pase",
+    "sizes": {
+      "s43": "4 × 3 in, horizontal",
+      "s34": "3 × 4 in, vertical",
+      "s46": "4 × 6 in, vertical"
+    },
+    "paper": "Papel",
+    "letter": "Carta",
+    "a4": "A4",
+    "order": "Orden",
+    "byColor": "Por color y luego nombre",
+    "byName": "Por nombre",
+    "sides": "Caras",
+    "frontAndBack": "Anverso y reverso",
+    "frontOnly": "Solo anverso",
+    "inkSaver": "Ahorro de tinta (fondo blanco)",
+    "showMore": "Mostrar otros roles",
+    "showChapter": "Mostrar capítulo",
+    "showNumber": "Mostrar número de pase",
+    "previewTitle": "Vista previa",
+    "glowCard": "Imprimir tarjeta de prueba",
+    "print_one": "Imprimir {{count}} pase",
+    "print_other": "Imprimir {{count}} pases",
+    "printHelp": "Imprime {{perSheet}} por hoja a tamaño real (escala al 100 %), con líneas de corte. Elige «Guardar como PDF» en la ventana de impresión para un PDF. Para los reversos, imprime a doble cara y {{flip}}.",
+    "flipLong": "voltea por el borde largo",
+    "flipShort": "voltea por el borde corto",
+    "empty": "Elige miembros o carga una hoja de cálculo para ver los pases.",
+    "showing": "Se muestran {{shown}} de {{count}}. Se imprimen todos.",
+    "phaseNote": "Por ahora el código QR del anverso abre el perfil del miembro. Las páginas de eventos, el registro de entrada por tu equipo de puerta y el Espacio de networking del evento llegan en las próximas fases.",
+    "sheetNote": "{{event}} · hoja {{n}} de {{total}}"
+  }
+}

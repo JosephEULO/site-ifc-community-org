@@ -17,7 +17,9 @@
       "live": "En direct",
       "outreach": "Newsletter et notifications push",
       "keys": "Clés API",
-      "frontsite": "Site public"
+      "frontsite": "Site public",
+      "rolecolors": "Couleurs des rôles",
+      "networking": "Event Networking"
     },
     "adminsOnly": "Réservé aux administrateurs",
     "adminsOnlyBody": "Cet espace est réservé au super-administrateur de la communauté.",
@@ -333,6 +335,14 @@
     "front_site": {
       "label": "Panneau du site public",
       "description": "Administration, Site public : un interrupteur pour chaque section du site public (www.theindiefilmcollective.org), de Notre raison d’être à Rejoindre. L’éteindre masque seulement le panneau ; le site public garde les derniers choix enregistrés. Activé au départ."
+    },
+    "role_colors": {
+      "label": "Couleurs des rôles",
+      "description": "Une couleur, un code court et un motif pour chaque groupe de rôles du cinéma (Réalisateurs en bleu, Producteurs en vert, Acteurs en jaune, etc.), modifiés dans Admin, Couleurs des rôles. Tant qu’il est activé, l’avatar de chaque membre reçoit un contour de la couleur de son rôle principal, gris pour les membres sans rôle. Désactivé au départ."
+    },
+    "event_networking": {
+      "label": "Event Networking",
+      "description": "Des pass backstage pour les événements en personne : Admin, Event Networking les imprime par lots (4 × 3, 3 × 4 ou 4 × 6 pouces) à partir des profils ou d’un tableur, avec la couleur, le code et le motif du rôle de chacun, et un code QR vers son profil. Imprime aussi une carte test des colliers lumineux. Désactivé au départ."
     }
   },
   "spaceModules": {

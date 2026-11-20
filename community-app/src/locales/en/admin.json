@@ -17,7 +17,9 @@
       "live": "Live",
       "outreach": "Newsletter & push",
       "keys": "API keys",
-      "frontsite": "Front site"
+      "frontsite": "Front site",
+      "rolecolors": "Role colors",
+      "networking": "Event Networking"
     },
     "adminsOnly": "Admins only",
     "adminsOnlyBody": "This area is for the community super-admin.",
@@ -333,6 +335,14 @@
     "front_site": {
       "label": "Front site panel",
       "description": "Admin, Front site: a switch for each section of the public front site (www.theindiefilmcollective.org), from Our purpose to Join. Turning this off only hides the panel; the front site keeps the last saved choices. Starts on."
+    },
+    "role_colors": {
+      "label": "Role colors",
+      "description": "A color, short code and pattern for each group of filmmaking roles (Directors blue, Producers green, Actors yellow and so on), edited in Admin, Role colors. While it’s on, every member’s avatar gets an outline in their primary role’s color, gray for members with no role. Starts off."
+    },
+    "event_networking": {
+      "label": "Event Networking",
+      "description": "Backstage passes for in-person events: Admin, Event Networking prints them in batches (4 × 3, 3 × 4 or 4 × 6 inches) from member profiles or a spreadsheet, with each person’s role color, code and pattern, and a QR code to their profile. Also prints a glow-necklace test card. Starts off."
     }
   },
   "spaceModules": {
