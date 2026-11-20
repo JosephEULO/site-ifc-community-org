@@ -1,0 +1,388 @@
+// Direct messages, blocking, the Lounge chat and chat reports: piece 4 of moving the app to Cloudflare. Each route
+// stands in for the Supabase function or row rule named next to it (20261113130000_community_features_two.sql and
+// later changes), with the same refusal words. Guide chats (talking to an AI guide) stay with the guide jobs, piece 9.
+import { member } from '../policies.js';
+import { json, readJson, nowIso } from '../http.js';
+import { auditStatement } from '../audit.js';
+import { notifyStatement } from '../notify.js';
+import { Problems, btrim, chars } from '../rules/profile.js';
+import { detectLang } from '../rules/content.js';
+import { viewerOf, byIds } from '../posts.js';
+import { moduleOn } from '../modules.js';
+
+const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
+const run = async (fn) => {
+  try { return await fn(); } catch (e) { if (e instanceof Problems) return fail(e.message); throw e; }
+};
+const refuse = (message) => { throw new Problems([message]); };
+const isId = (s) => typeof s === 'string' && /^[0-9a-f-]{36}$/i.test(s);
+const parse = (s) => { if (s == null) return null; try { return JSON.parse(s); } catch { return null; } };
+const ago = (ms) => new Date(Date.now() - ms).toISOString();
+const pairKey = (a, b) => (a < b ? `${a}:${b}` : `${b}:${a}`);
+
+// The rules behind the functions ------------------------------------------------------------------------------
+
+const TIERS = ['community', 'storyteller', 'talent', 'filmmaker', 'studio'];
+const canModerate = (v) => v.signedIn && (v.role === 'moderator' || v.role === 'super_admin');
+
+/** private.effective_tier, without paid plans (none for a year): an active grant, else the profile's tier. */
+async function effectiveTier(env, v) {
+  if (!v.signedIn) return 'community';
+  const g = await env.DB.prepare('select tier, ends_at from tier_grants where profile_id = ?1').bind(v.id).first();
+  if (g && (!g.ends_at || g.ends_at > nowIso())) return g.tier;
+  return v.tier ?? 'community';
+}
+
+/** private.module_access_for: 'full', 'view' or 'locked' for a module, by the rule in module_access. */
+async function moduleAccessFor(env, v, module) {
+  if (v.signedIn && v.role === 'super_admin') return 'full';
+  const rule = parse((await env.DB.prepare('select rule from module_access where module_id = ?1').bind(module).first())?.rule);
+  if (!rule) return 'full';
+  const tier = await effectiveTier(env, v);
+  const allowed = rule.kind === 'min' ? TIERS.indexOf(tier) >= TIERS.indexOf(rule.tier) : (Array.isArray(rule.tiers) ? rule.tiers : []).includes(tier);
+  if (allowed) return 'full';
+  return rule.below === 'view' ? 'view' : 'locked';
+}
+
+const MODULE_OFF = { messages: 'Messages are switched off right now.', lounge_chat: 'Lounge chat is switched off right now.' };
+/** private.module_insert_guard on conversations, conversation_members, direct_messages and lounge_messages: the
+ *  module's switch is on, or the person is a moderator (private.module_open), else the switch's words. */
+async function guardModule(env, v, module) {
+  if (!(await moduleOn(env, module)) && !canModerate(v)) refuse(MODULE_OFF[module]);
+}
+
+/** private.is_active_member */
+const isActive = async (env, id) => Boolean(id && (await env.DB.prepare('select 1 from profiles where id = ?1 and deleted_at is null and trashed_at is null').bind(id).first()));
+
+/** private.blocked_between */
+const blockedBetween = async (env, a, b) => Boolean(await env.DB.prepare(
+  'select 1 from member_blocks where (blocker_id = ?1 and blocked_id = ?2) or (blocker_id = ?2 and blocked_id = ?1)').bind(a, b).first());
+
+/** private.connections_on: off unless its row says on. */
+const connectionsOn = async (env) => ((await env.DB.prepare("select enabled from community_modules where id = 'connections'").first())?.enabled ?? 0) === 1;
+
+/** private.can_message: who may start or carry on a conversation with whom. */
+async function canMessage(env, actor, target) {
+  if (!actor || !target || actor === target) return false;
+  if (!(await isActive(env, actor)) || !(await isActive(env, target))) return false;
+  const t = await env.DB.prepare('select is_ai from profiles where id = ?1').bind(target).first();
+  if ((t?.is_ai ?? 0) === 1 || (await blockedBetween(env, actor, target))) return false;
+  const key = pairKey(actor, target);
+  if (await env.DB.prepare('select 1 from conversations c join direct_messages d on d.conversation_id = c.id where c.pair_key = ?1 and d.sender_id = ?2 limit 1').bind(key, target).first()) return true;
+  const who = (await env.DB.prepare('select who_can_message from account_settings where profile_id = ?1').bind(target).first())?.who_can_message ?? 'shared';
+  if (who === 'everyone') return true;
+  if (who === 'nobody') return false;
+  const shared = await env.DB.prepare(`select 1 from space_members a join space_members b on b.space_id = a.space_id join spaces sp on sp.id = a.space_id
+    where a.profile_id = ?1 and b.profile_id = ?2 and sp.kind <> 'lounge' limit 1`).bind(actor, target).first();
+  if (shared) return true;
+  return (await connectionsOn(env)) && Boolean(await env.DB.prepare("select 1 from connections where pair_key = ?1 and status = 'accepted'").bind(key).first());
+}
+
+/** private.guide_chat_open: the guide takes chats, and it's live (or it's a demo guide while Demo content is on). */
+async function guideChatOpen(env, v, guideProfile) {
+  const g = await env.DB.prepare('select g.id, g.scope, g.guide_on, g.chat_on, p.is_demo from guides g join profiles p on p.id = g.profile_id where g.profile_id = ?1').bind(guideProfile).first();
+  if (!g || g.chat_on !== 1) return false;
+  const settingsOn = ((await env.DB.prepare('select guide_on from guide_settings limit 1').first())?.guide_on ?? 0) === 1;
+  return (settingsOn && g.guide_on === 1 && g.scope !== 'draft') || (v.demo && g.is_demo === 1);
+}
+
+const inConversation = async (env, v, conv) => v.signedIn && isId(conv)
+  && Boolean(await env.DB.prepare('select 1 from conversation_members where conversation_id = ?1 and profile_id = ?2').bind(conv, v.id).first());
+
+// Direct messages -------------------------------------------------------------------------------------------------
+
+/** public.can_message_member */
+async function canMessageMember(env, actor, params) {
+  const v = await viewerOf(env, actor);
+  if (!v.signedIn || !isId(params.id)) return json(false);
+  return json((await moduleAccessFor(env, v, 'messages')) === 'full' && (await canMessage(env, v.id, params.id)));
+}
+
+/** public.my_conversations: the member's conversations, newest first, with the last message, unread count and whether
+ *  they can still reply. Conversations with a trashed, blocked or hidden demo person are left out. */
+async function myConversations(env, actor, _p, url) {
+  const v = await viewerOf(env, actor);
+  if (!v.signedIn) return json([]);
+  const includeArchived = url.searchParams.get('archived') === '1';
+  const { results } = await env.DB.prepare(`select c.id as conversation_id, c.last_message_at, mine.last_read_at, mine.hidden_at,
+      p.id, p.handle, p.display_name, p.avatar, p.is_ai, p.ai_tag, p.is_demo,
+      (select d.body from direct_messages d where d.conversation_id = c.id and d.hidden_at is null order by d.created_at desc limit 1) as last_body,
+      (select d.sender_id from direct_messages d where d.conversation_id = c.id and d.hidden_at is null order by d.created_at desc limit 1) as last_sender,
+      (select count(*) from direct_messages d where d.conversation_id = c.id and d.hidden_at is null and d.sender_id is not ?1
+         and (mine.last_read_at is null or d.created_at > mine.last_read_at)) as unread
+    from conversation_members mine
+    join conversations c on c.id = mine.conversation_id
+    join conversation_members other on other.conversation_id = c.id and other.profile_id <> mine.profile_id
+    join profiles p on p.id = other.profile_id
+    where mine.profile_id = ?1 and (?2 = 1 or mine.hidden_at is null)
+      and p.trashed_at is null and (coalesce(p.is_demo, 0) = 0 or ?3 = 1)
+      and not exists (select 1 from member_blocks x where (x.blocker_id = ?1 and x.blocked_id = p.id) or (x.blocker_id = p.id and x.blocked_id = ?1))
+    order by c.last_message_at desc limit 200`).bind(v.id, includeArchived ? 1 : 0, v.demo ? 1 : 0).all();
+  const out = [];
+  for (const r of results) {
+    const isAi = r.is_ai === 1;
+    out.push({
+      conversation_id: r.conversation_id,
+      member: { id: r.id, handle: r.handle, displayName: r.display_name, avatar: parse(r.avatar), isAi, aiTag: r.ai_tag === 1, isDemo: r.is_demo === 1 },
+      last_body: r.last_body, last_sender: r.last_sender, last_message_at: r.last_message_at, unread: Number(r.unread), archived: r.hidden_at != null,
+      // A guide's conversation stays open while the guide takes chats; blocking was ruled out above.
+      can_reply: isAi ? await guideChatOpen(env, v, r.id) : await canMessage(env, v.id, r.id),
+    });
+  }
+  return json(out);
+}
+
+/** The "read your conversations" row rule on direct_messages: only your own conversations, hidden messages left out. */
+async function conversationMessages(env, actor, params) {
+  const v = await viewerOf(env, actor);
+  if (!(await inConversation(env, v, params.id))) return json([]);
+  const { results } = await env.DB.prepare(`select id, sender_id, body, created_at from direct_messages
+    where conversation_id = ?1 and hidden_at is null order by created_at limit 500`).bind(params.id).all();
+  return json(results);
+}
+
+/** public.send_direct_message: the conversation's id. */
+async function sendDirectMessage(env, actor, request) {
+  const v = await viewerOf(env, actor);
+  const d = await readJson(request);
+  const to = d.member;
+  const words = btrim(d.body ?? '');
+  if (!v.signedIn) refuse('Sign in to send messages.');
+  if ((await moduleAccessFor(env, v, 'messages')) !== 'full') refuse("Messages aren't part of your membership.");
+  if (to === v.id) refuse("You can't message yourself.");
+  if (chars(words) === 0) refuse('Write a message first.');
+  if (chars(words) > 2000) refuse('Keep a message to 2,000 characters.');
+  if (!isId(to) || !(await canMessage(env, v.id, to))) refuse("This member isn't taking messages from you.");
+  const recent = await env.DB.prepare('select count(*) as n from direct_messages where sender_id = ?1 and created_at > ?2').bind(v.id, ago(10 * 60e3)).first();
+  if (recent.n >= 30) refuse("You're sending messages very fast. Wait a few minutes and try again.");
+  const key = pairKey(v.id, to);
+  let conv = (await env.DB.prepare('select id from conversations where pair_key = ?1').bind(key).first())?.id ?? null;
+  const now = nowIso();
+  const out = [];
+  let isNew = false;
+  if (!conv) {
+    const started = await env.DB.prepare(`select count(*) as n from conversations c join conversation_members m on m.conversation_id = c.id and m.profile_id = ?1
+      where c.created_at > ?2 and (select d.sender_id from direct_messages d where d.conversation_id = c.id order by d.created_at limit 1) = ?1`).bind(v.id, ago(86400e3)).first();
+    if (started.n >= 20) refuse("You've started 20 conversations today. Try again tomorrow.");
+    await guardModule(env, v, 'messages');
+    conv = crypto.randomUUID();
+    isNew = true;
+    out.push(
+      env.DB.prepare('insert into conversations (id, pair_key, created_at, last_message_at) values (?1, ?2, ?3, ?3)').bind(conv, key, now),
+      env.DB.prepare('insert into conversation_members (conversation_id, profile_id, last_read_at) values (?1, ?2, ?3), (?1, ?4, null)').bind(conv, v.id, now, to),
+    );
+  } else {
+    await guardModule(env, v, 'messages');
+  }
+  // One notification per unread stretch, not one per message.
+  const earlierUnread = !isNew && Boolean(await env.DB.prepare(`select 1 from direct_messages d join conversation_members m on m.conversation_id = d.conversation_id and m.profile_id = ?2
+    where d.conversation_id = ?1 and d.sender_id = ?3 and d.hidden_at is null and (m.last_read_at is null or d.created_at > m.last_read_at) limit 1`).bind(conv, to, v.id).first());
+  out.push(
+    env.DB.prepare('insert into direct_messages (id, conversation_id, sender_id, body, lang, created_at) values (?1, ?2, ?3, ?4, ?5, ?6)')
+      .bind(crypto.randomUUID(), conv, v.id, words, detectLang(words), now),
+    env.DB.prepare('update conversations set last_message_at = ?2 where id = ?1').bind(conv, now),
+    env.DB.prepare('update conversation_members set hidden_at = null where conversation_id = ?1').bind(conv),
+    env.DB.prepare('update conversation_members set last_read_at = ?3 where conversation_id = ?1 and profile_id = ?2').bind(conv, v.id, now),
+  );
+  if (isNew || !earlierUnread) out.push(notifyStatement(env, to, 'message', v.id, { link: `/messages/${conv}` }));
+  await env.DB.batch(out);
+  return json(conv);
+}
+
+/** public.mark_conversation_read: your read mark, and the message notifications for it. */
+async function markConversationRead(env, actor, params) {
+  const v = await viewerOf(env, actor);
+  if (!v.signedIn || !isId(params.id)) return json(true);
+  const now = nowIso();
+  await env.DB.batch([
+    env.DB.prepare('update conversation_members set last_read_at = ?3 where conversation_id = ?1 and profile_id = ?2').bind(params.id, v.id, now),
+    env.DB.prepare("update notifications set read_at = ?3 where profile_id = ?1 and kind = 'message' and read_at is null and link = ?2").bind(v.id, `/messages/${params.id}`, now),
+  ]);
+  return json(true);
+}
+
+/** public.archive_conversation */
+async function archiveConversation(env, actor, params, request) {
+  const v = await viewerOf(env, actor);
+  const d = await readJson(request);
+  if (!(await inConversation(env, v, params.id))) refuse("That conversation isn't yours.");
+  await env.DB.prepare('update conversation_members set hidden_at = ?3 where conversation_id = ?1 and profile_id = ?2')
+    .bind(params.id, v.id, d.archived ? nowIso() : null).run();
+  return json(true);
+}
+
+// Blocking -----------------------------------------------------------------------------------------------------------
+
+/** The "see who you blocked" row rule, with each blocked member's card (hidden demo people left out, as on Supabase). */
+async function blockedList(env, actor) {
+  const v = await viewerOf(env, actor);
+  if (!v.signedIn) return json([]);
+  const { results } = await env.DB.prepare(`select p.id, p.handle, p.display_name, p.avatar, p.is_demo, p.trashed_at from member_blocks b join profiles p on p.id = b.blocked_id
+    where b.blocker_id = ?1 order by b.created_at`).bind(v.id).all();
+  return json(results.filter((p) => !p.trashed_at && (p.is_demo !== 1 || v.demo)).map((p) => ({ id: p.id, handle: p.handle, display_name: p.display_name, avatar: parse(p.avatar) })));
+}
+
+/** public.block_member */
+async function blockMember(env, actor, request) {
+  const v = await viewerOf(env, actor);
+  const d = await readJson(request);
+  if (!v.signedIn) refuse('Sign in first.');
+  if (d.member === v.id) refuse("You can't block yourself.");
+  if (d.blocked) {
+    if (!isId(d.member) || !(await env.DB.prepare('select 1 from profiles where id = ?1').bind(d.member).first())) refuse("That member isn't here.");
+    await env.DB.prepare('insert into member_blocks (blocker_id, blocked_id, created_at) values (?1, ?2, ?3) on conflict do nothing').bind(v.id, d.member, nowIso()).run();
+  } else {
+    await env.DB.prepare('delete from member_blocks where blocker_id = ?1 and blocked_id = ?2').bind(v.id, d.member ?? null).run();
+  }
+  return json(true);
+}
+
+// The Lounge chat ----------------------------------------------------------------------------------------------------
+
+/** The Lounge row rules: signed in; hidden messages only for moderators; trashed members' messages never. The newest
+ *  100, oldest first. A demo person's card comes back empty while Demo content is off, as their profile row did. */
+async function loungeList(env, actor) {
+  const v = await viewerOf(env, actor);
+  if (!v.signedIn) return json([]);
+  const { results } = await env.DB.prepare(`select m.id, m.body, m.created_at, m.hidden_at, m.author_id from lounge_messages m
+    left join profiles p on p.id = m.author_id
+    where (m.hidden_at is null or ?1 = 1) and (p.id is null or p.trashed_at is null)
+    order by m.created_at desc limit 100`).bind(canModerate(v) ? 1 : 0).all();
+  const ids = [...new Set(results.map((r) => r.author_id).filter(Boolean))];
+  const people = await byIds(env, 'select id, handle, display_name, avatar, is_demo from profiles where id in ({ids})', ids);
+  const card = new Map(people.filter((p) => p.is_demo !== 1 || v.demo).map((p) => [p.id, { id: p.id, handle: p.handle, display_name: p.display_name, avatar: parse(p.avatar) }]));
+  return json(results.reverse().map((r) => ({ id: r.id, body: r.body, created_at: r.created_at, hidden_at: r.hidden_at, author: card.get(r.author_id) ?? null })));
+}
+
+/** public.post_lounge_message: the new message's id. */
+async function postLoungeMessage(env, actor, request) {
+  const v = await viewerOf(env, actor);
+  const d = await readJson(request);
+  const words = btrim(d.body ?? '');
+  if (!v.signedIn) refuse('Sign in to chat in the Lounge.');
+  if (!(await isActive(env, v.id))) refuse("Your account can't chat right now.");
+  if (chars(words) === 0) refuse('Write a message first.');
+  if (chars(words) > 1000) refuse('Keep a Lounge message to 1,000 characters.');
+  const recent = await env.DB.prepare('select count(*) as n from lounge_messages where author_id = ?1 and created_at > ?2').bind(v.id, ago(60e3)).first();
+  if (recent.n >= 10) refuse('Slow down a little: 10 Lounge messages a minute at most.');
+  await guardModule(env, v, 'lounge_chat');
+  const id = crypto.randomUUID();
+  await env.DB.prepare('insert into lounge_messages (id, author_id, body, lang, created_at) values (?1, ?2, ?3, ?4, ?5)').bind(id, v.id, words, detectLang(words), nowIso()).run();
+  return json(id);
+}
+
+/** public.hide_lounge_message */
+async function hideLoungeMessage(env, actor, params, request) {
+  const v = await viewerOf(env, actor);
+  const d = await readJson(request);
+  if (!canModerate(v)) refuse('Only community moderators can hide Lounge messages.');
+  const hidden = Boolean(d.hidden);
+  if (!isId(params.id) || !(await env.DB.prepare('select 1 from lounge_messages where id = ?1').bind(params.id).first())) refuse("That message isn't here.");
+  await env.DB.batch([
+    env.DB.prepare('update lounge_messages set hidden_at = ?2, hidden_by = ?3 where id = ?1').bind(params.id, hidden ? nowIso() : null, hidden ? v.id : null),
+    auditStatement(env, v.id, 'content', hidden ? 'Hid a Lounge chat message' : 'Restored a Lounge chat message'),
+  ]);
+  return json(true);
+}
+
+// Chat reports -------------------------------------------------------------------------------------------------------
+
+const REASONS = ['spam', 'harassment', 'hate', 'sexual', 'violence', 'privacy', 'copyright', 'other'];
+
+/** public.report_message: the report's id. */
+async function reportMessage(env, actor, request) {
+  const v = await viewerOf(env, actor);
+  const d = await readJson(request);
+  const lounge = d.lounge ?? null;
+  const direct = d.direct ?? null;
+  if (!v.signedIn) refuse('Sign in to report a message.');
+  if ((lounge == null) === (direct == null)) refuse('Report one message at a time.');
+  let found = null;
+  if (lounge != null) {
+    found = isId(lounge) ? await env.DB.prepare('select body, author_id as author from lounge_messages where id = ?1 and hidden_at is null').bind(lounge).first() : null;
+  } else {
+    found = isId(direct) ? await env.DB.prepare(`select d.body, d.sender_id as author from direct_messages d where d.id = ?1 and d.hidden_at is null
+      and exists (select 1 from conversation_members m where m.conversation_id = d.conversation_id and m.profile_id = ?2)`).bind(direct, v.id).first() : null;
+  }
+  if (!found) refuse("That message isn't here.");
+  if (found.author === v.id) refuse("That's your own message.");
+  if (!REASONS.includes(d.reason)) refuse('Choose a reason.');
+  const note = btrim(d.note ?? '');
+  if (d.reason === 'other' && chars(note) === 0) refuse("Say a few words about what's wrong.");
+  const dup = await env.DB.prepare(`select 1 from message_reports where reporter_id = ?1 and status = 'open'
+    and lounge_message_id is ?2 and direct_message_id is ?3`).bind(v.id, lounge, direct).first();
+  if (dup) refuse('You already reported this message. Moderators will look at it.');
+  const id = crypto.randomUUID();
+  await env.DB.prepare(`insert into message_reports (id, lounge_message_id, direct_message_id, reporter_id, author_id, body, reason, note, created_at)
+    values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`).bind(id, lounge, direct, v.id, found.author ?? null, found.body, d.reason, [...note].slice(0, 500).join(''), nowIso()).run();
+  return json(id);
+}
+
+/** public.chat_report_queue: open reports grouped by message, oldest first. */
+async function chatReportQueue(env, actor) {
+  const v = await viewerOf(env, actor);
+  if (!canModerate(v)) refuse('Only community moderators can see chat reports.');
+  const { results } = await env.DB.prepare("select * from message_reports where status = 'open' order by created_at").all();
+  const groups = new Map();
+  for (const r of results) {
+    const k = `${r.lounge_message_id ?? ''}|${r.direct_message_id ?? ''}`;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(r);
+  }
+  const authorIds = [...new Set(results.map((r) => r.author_id).filter(Boolean))];
+  const people = new Map((await byIds(env, 'select id, handle, display_name, avatar from profiles where id in ({ids})', authorIds))
+    .map((p) => [p.id, { id: p.id, handle: p.handle, displayName: p.display_name, avatar: parse(p.avatar) }]));
+  const items = [...groups.values()].map((rs) => {
+    const authors = rs.map((r) => r.author_id).filter(Boolean).sort();
+    const bodies = rs.map((r) => r.body).sort();
+    return {
+      loungeMessageId: rs[0].lounge_message_id, directMessageId: rs[0].direct_message_id,
+      where: rs[0].lounge_message_id == null ? 'direct' : 'lounge',
+      author: authors.length ? people.get(authors[0]) ?? null : null,
+      body: bodies[0],
+      reports: rs.map((r) => ({ id: r.id, reason: r.reason, note: r.note, createdAt: r.created_at })),
+      first: rs[0].created_at,
+    };
+  }).sort((a, b) => (a.first < b.first ? -1 : a.first > b.first ? 1 : 0));
+  return json(items.map(({ first, ...i }) => i));
+}
+
+/** public.resolve_chat_report: how many reports were closed. */
+async function resolveChatReport(env, actor, request) {
+  const v = await viewerOf(env, actor);
+  const d = await readJson(request);
+  if (!canModerate(v)) refuse('Only community moderators can resolve chat reports.');
+  if (d.action !== 'hide' && d.action !== 'dismiss') refuse('Choose hide or leave up.');
+  const lounge = d.lounge ?? null;
+  const direct = d.direct ?? null;
+  const now = nowIso();
+  const out = [];
+  if (d.action === 'hide') {
+    if (lounge != null) out.push(env.DB.prepare('update lounge_messages set hidden_at = ?2, hidden_by = ?3 where id = ?1').bind(lounge, now, v.id));
+    else out.push(env.DB.prepare('update direct_messages set hidden_at = ?2 where id = ?1').bind(direct, now));
+  }
+  const close = env.DB.prepare(`update message_reports set status = ?3, resolved_at = ?4, resolved_by = ?5
+    where status = 'open' and lounge_message_id is ?1 and direct_message_id is ?2`).bind(lounge, direct, d.action === 'hide' ? 'actioned' : 'dismissed', now, v.id);
+  out.push(close, auditStatement(env, v.id, 'content', d.action === 'hide' ? 'Hid a reported chat message' : 'Left a reported chat message up'));
+  const res = await env.DB.batch(out);
+  return json(res[out.indexOf(close)].meta.changes ?? 0);
+}
+
+// Routes ---------------------------------------------------------------------------------------------------------------
+
+export const chatRoutes = [
+  { method: 'GET', path: '/messages/can/:id', module: 'messages', allow: member, handler: ({ env, actor, params }) => canMessageMember(env, actor, params) },
+  { method: 'GET', path: '/conversations', module: 'messages', allow: member, handler: ({ env, actor, params, url }) => myConversations(env, actor, params, url) },
+  { method: 'GET', path: '/conversations/:id/messages', module: 'messages', allow: member, handler: ({ env, actor, params }) => conversationMessages(env, actor, params) },
+  { method: 'POST', path: '/messages/send', module: 'messages', allow: member, handler: ({ env, actor, request }) => run(() => sendDirectMessage(env, actor, request)) },
+  { method: 'POST', path: '/conversations/:id/read', module: 'messages', allow: member, handler: ({ env, actor, params }) => markConversationRead(env, actor, params) },
+  { method: 'POST', path: '/conversations/:id/archive', module: 'messages', allow: member, handler: ({ env, actor, params, request }) => run(() => archiveConversation(env, actor, params, request)) },
+  { method: 'GET', path: '/blocks', module: 'messages', allow: member, handler: ({ env, actor }) => blockedList(env, actor) },
+  { method: 'POST', path: '/blocks', module: 'messages', allow: member, handler: ({ env, actor, request }) => run(() => blockMember(env, actor, request)) },
+  { method: 'GET', path: '/lounge', module: 'lounge_chat', allow: member, handler: ({ env, actor }) => loungeList(env, actor) },
+  { method: 'POST', path: '/lounge', module: 'lounge_chat', allow: member, handler: ({ env, actor, request }) => run(() => postLoungeMessage(env, actor, request)) },
+  { method: 'POST', path: '/lounge/:id/hide', module: 'lounge_chat', allow: member, handler: ({ env, actor, params, request }) => run(() => hideLoungeMessage(env, actor, params, request)) },
+  { method: 'POST', path: '/chat-reports', module: 'messages', allow: member, handler: ({ env, actor, request }) => run(() => reportMessage(env, actor, request)) },
+  { method: 'GET', path: '/chat-reports', module: 'messages', allow: member, handler: ({ env, actor }) => run(() => chatReportQueue(env, actor)) },
+  { method: 'POST', path: '/chat-reports/resolve', module: 'messages', allow: member, handler: ({ env, actor, request }) => run(() => resolveChatReport(env, actor, request)) },
+];

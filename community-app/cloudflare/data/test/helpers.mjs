@@ -18,13 +18,14 @@ export function splitSql(sql) {
   return stmts;
 }
 
-export async function startWorker({ bindings = {}, outbound } = {}) {
+export async function startWorker({ bindings = {}, outbound, durableObjects } = {}) {
   const mf = new Miniflare({
     modules: true, scriptPath: root + 'src/index.js', modulesRoot: root,
     modulesRules: [{ type: 'ESModule', include: ['**/*.js'] }],
     compatibilityDate: '2026-08-01', d1Databases: { DB: 'test-db-' + Math.random() },
     bindings: { ALLOWED_ORIGINS: 'https://ifc-staging.pages.dev', ...bindings },
     outboundService: outbound,
+    ...(durableObjects ? { durableObjects } : {}),
   });
   const db = await mf.getD1Database('DB');
   for (const f of readdirSync(root + 'migrations').sort()) {

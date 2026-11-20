@@ -12,14 +12,21 @@ import { contentRoutes } from './modules/content.js';
 import { labRoutes } from './modules/lab.js';
 import { spaceRoutes } from './modules/spaces.js';
 import { peopleRoutes } from './modules/people.js';
+import { chatRoutes } from './modules/chat.js';
+import { supportRoutes } from './modules/support.js';
+import { handlePresence, PresenceRoom } from './presence.js';
 
-export const router = createRouter([...coreRoutes, ...authRoutes, ...tryPageRoutes, ...onboardingRoutes, ...frontSiteRoutes, ...memberRoutes, ...contentRoutes, ...labRoutes, ...spaceRoutes, ...peopleRoutes]);
+export { PresenceRoom };
+
+export const router = createRouter([...coreRoutes, ...authRoutes, ...tryPageRoutes, ...onboardingRoutes, ...frontSiteRoutes, ...memberRoutes, ...contentRoutes, ...labRoutes, ...spaceRoutes, ...peopleRoutes, ...chatRoutes, ...supportRoutes]);
 
 export default {
   async fetch(request, env) {
     const cors = corsHeaders(request, env);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const url = new URL(request.url);
+    // Who's online is a WebSocket handed to the presence Durable Object; it isn't a JSON route.
+    if (url.pathname === '/presence' && request.method === 'GET') return handlePresence(request, env);
     const { route, params, pathFound } = router.match(request.method, url.pathname);
     const send = (res) => { for (const [k, v] of Object.entries(cors)) res.headers.set(k, v); return res; };
     if (!route) return send(json({ error: pathFound ? 'method_not_allowed' : 'not_found' }, pathFound ? 405 : 404));

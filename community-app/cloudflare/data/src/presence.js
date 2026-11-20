@@ -1,0 +1,121 @@
+// Who's online, on the data service: piece 4 of moving the app to Cloudflare. The same Durable Object as the functions
+// Worker's (community-app/cloudflare/functions/src/presence.ts), with one change: the sign-in it checks is the data
+// service's own session (the D1 sessions table), not a Supabase sign-in.
+//
+//   - One Durable Object ("online") holds every open page's WebSocket, using the hibernation API: while nobody joins,
+//     leaves or flips their switch, it sleeps and costs nothing. Pings are answered without waking it.
+//   - The Worker checks the session before the page reaches the Object, and tells it who the member is. A visitor or
+//     a page without a session can see the list but is never on it.
+//   - Members are listed only while "Show when I'm online" is on (the page sends {"type":"show","on":true}).
+// Free plan: SQLite-backed Durable Objects only (no storage is used here), 100,000 requests a day and 13,000 GB-s a
+// day of awake time; past either, new connections fail and the app falls back by itself (presenceSocket.ts).
+import { sha256Hex } from './actor.js';
+
+export const PRESENCE_PROTOCOL = 'ifc-presence';
+/** Who the Worker says this is. Set only by the Worker, after it checked the session; a client's copy is dropped. */
+export const MEMBER_HEADER = 'X-Presence-Member';
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const MAX_IDS = 5000;
+
+const attachmentOf = (ws) => {
+  const a = ws.deserializeAttachment() ?? {};
+  return { id: typeof a.id === 'string' && UUID.test(a.id) ? a.id : null, show: a.show === true };
+};
+
+/** Everyone who's here and has their switch on. */
+export function onlineIds(sockets, except) {
+  const ids = new Set();
+  for (const ws of sockets) {
+    if (ws === except) continue;
+    const a = attachmentOf(ws);
+    if (a.id && a.show) ids.add(a.id);
+    if (ids.size >= MAX_IDS) break;
+  }
+  return [...ids].sort();
+}
+
+export class PresenceRoom {
+  constructor(state) {
+    this.state = state;
+    this.last = '';
+    if (globalThis.WebSocketRequestResponsePair && state.setWebSocketAutoResponse) {
+      state.setWebSocketAutoResponse(new globalThis.WebSocketRequestResponsePair('ping', 'pong'));
+    }
+  }
+
+  async fetch(req) {
+    if (req.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return new Response('Use a WebSocket.', { status: 426 });
+    const claimed = req.headers.get(MEMBER_HEADER) ?? '';
+    const pair = new WebSocketPair();
+    const [client, server] = [pair[0], pair[1]];
+    this.state.acceptWebSocket(server);
+    server.serializeAttachment({ id: UUID.test(claimed) ? claimed : null, show: false });
+    server.send(JSON.stringify({ type: 'online', ids: onlineIds(this.state.getWebSockets()) }));
+    // Name the subprotocol back only when the page offered it (a page that offered none must get none).
+    const offered = (req.headers.get('Sec-WebSocket-Protocol') ?? '').split(',').map((s) => s.trim()).includes(PRESENCE_PROTOCOL);
+    return new Response(null, { status: 101, webSocket: client, headers: offered ? { 'Sec-WebSocket-Protocol': PRESENCE_PROTOCOL } : {} });
+  }
+
+  async webSocketMessage(ws, message) {
+    if (typeof message !== 'string' || message.length > 200) return;
+    if (message === 'ping') { ws.send('pong'); return; }
+    let m;
+    try { m = JSON.parse(message); } catch { return; }
+    if (m?.type !== 'show' || typeof m.on !== 'boolean') return;
+    const a = attachmentOf(ws);
+    if (!a.id || a.show === m.on) return;
+    ws.serializeAttachment({ ...a, show: m.on });
+    this.broadcast();
+  }
+
+  async webSocketClose(ws) {
+    try { ws.close(1000, 'bye'); } catch { /* already closed */ }
+    this.broadcast(ws);
+  }
+
+  async webSocketError(ws) {
+    this.broadcast(ws);
+  }
+
+  /** Sends the list to every open page when it changed. */
+  broadcast(leaving) {
+    const sockets = this.state.getWebSockets().filter((s) => s !== leaving);
+    const message = JSON.stringify({ type: 'online', ids: onlineIds(sockets) });
+    if (message === this.last) return;
+    this.last = message;
+    for (const s of sockets) {
+      try { s.send(message); } catch { /* a page that just went away */ }
+    }
+  }
+}
+
+/** The session a page offers: the second WebSocket subprotocol after ifc-presence (a browser can't send headers). */
+export function offeredToken(req) {
+  const protocols = (req.headers.get('Sec-WebSocket-Protocol') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (protocols[0] !== PRESENCE_PROTOCOL) return null;
+  const token = protocols[1];
+  return token && /^[A-Za-z0-9_\-.]{32,512}$/.test(token) ? token : null;
+}
+
+/** The member a data service session belongs to; null for a visitor or a session that has ended. */
+export async function memberFor(env, token) {
+  if (!token) return null;
+  const row = await env.DB.prepare(`select s.profile_id from sessions s join profiles p on p.id = s.profile_id
+    where s.token_hash = ?1 and s.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now') and p.deleted_at is null`).bind(await sha256Hex(token)).first();
+  return row?.profile_id ?? null;
+}
+
+/** GET /presence: only pages from the app's own addresses, session checked, then on to the one Object. */
+export async function handlePresence(req, env) {
+  if (!env.PRESENCE) return Response.json({ error: 'presence_not_set_up' }, { status: 503 });
+  if (req.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return Response.json({ error: 'use_websocket' }, { status: 426 });
+  const origin = req.headers.get('Origin') ?? '';
+  const allowed = String(env.ALLOWED_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean);
+  if (!allowed.includes(origin)) return Response.json({ error: 'forbidden' }, { status: 403 });
+  const member = await memberFor(env, offeredToken(req));
+  const headers = new Headers(req.headers);
+  headers.delete(MEMBER_HEADER);
+  if (member) headers.set(MEMBER_HEADER, member);
+  const stub = env.PRESENCE.get(env.PRESENCE.idFromName('online'));
+  return stub.fetch(new Request(req.url, { method: 'GET', headers }));
+}
