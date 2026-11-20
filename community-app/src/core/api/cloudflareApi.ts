@@ -478,7 +478,9 @@ export const setMemberShowAvatar: typeof Mock.setMemberShowAvatar = async (_clai
   return r.ok ? { ok: true, value: r.value.show_avatar } : fail(r.error);
 };
 
-export const getNotifications: typeof Mock.getNotifications = async () => (await read<NotificationRow[]>('/notifications')).map(toNotification);
+// A visitor has no notifications: an empty list, as Supabase's row rules gave, rather than "Sign in first."
+export const getNotifications: typeof Mock.getNotifications = async (claimed) =>
+  claimed?.member ? (await read<NotificationRow[]>('/notifications')).map(toNotification) : [];
 
 export const getUnreadNotificationCount: typeof Mock.getUnreadNotificationCount = async () => {
   const r = await call<{ count: number }>('/notifications/unread');
