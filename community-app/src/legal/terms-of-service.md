@@ -67,7 +67,7 @@ The Services are offered subject to applicable law and any nonwaivable consumer 
 
 ## 12. Governing law and disputes
 
-New Jersey law is intended to govern these Terms, subject to mandatory laws that apply to members in other jurisdictions. Members should first contact [designated contact] to raise a concern. Do not add mandatory arbitration, class-action waivers, venue restrictions, or other rights-limiting provisions without specific legal review.
+New Jersey law is intended to govern these Terms, subject to mandatory laws that apply to members in other jurisdictions. Members should first contact support@theindiefilmcollective.org to raise a concern. Do not add mandatory arbitration, class-action waivers, venue restrictions, or other rights-limiting provisions without specific legal review.
 
 ## 13. Updates and contact
 
