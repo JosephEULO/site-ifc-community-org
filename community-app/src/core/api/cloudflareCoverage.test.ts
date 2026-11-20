@@ -1,6 +1,6 @@
 /**
  * The backend switch with VITE_BACKEND=cloudflare: moved functions answer from the data service, and the rest refuse
- * plainly instead of reaching Supabase. The list below is piece 1 of App-Switch-Map.md; each later piece adds its own.
+ * plainly instead of reaching Supabase. The lists below are pieces 1 and 2 of App-Switch-Map.md; each later piece adds its own.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -10,17 +10,22 @@ const PIECE_1 = [
   'exportMyData', 'deleteMyAccount', 'updateProfile', 'changeHandle', 'saveProfileSkills', 'saveProfileCardOrder', 'saveProfileLayout',
   'creditImportOn', 'getProfilePage', 'getMembersByIds', 'getMembers', 'startEmailCode', 'verifyEmailCode',
 ];
+const PIECE_2 = [
+  'getFeed', 'getOlderPosts', 'getPost', 'createPost', 'addComment', 'toggleReaction', 'editPost', 'editComment', 'setPostHidden', 'setPostPinned',
+  'setCommentHidden', 'findMentionCandidates', 'removeMyTag', 'reportContent', 'getModerationQueue', 'resolveReport', 'getMyApplication',
+  'getApplyState', 'submitApplication', 'reviewApplication', 'listApplications', 'getDecisionLog', 'getEmailDelivery', 'getLabEmails', 'setModerator',
+];
 
 afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
 
 describe('VITE_BACKEND=cloudflare', () => {
-  it('piece 1 has moved: sign-in, accounts, profiles, setup, settings and the member list', async () => {
+  it('pieces 1 and 2 have moved: sign-in, accounts, profiles, settings, member lists, the feed, moderation and the Lab', async () => {
     vi.stubEnv('VITE_BACKEND', 'cloudflare');
     vi.resetModules();
     const api = await import('./index');
     expect(api.BACKEND).toBe('cloudflare');
     expect(api.IS_LIVE).toBe(true);
-    for (const name of PIECE_1) expect(api.MOVED_TO_CLOUDFLARE.has(name), name).toBe(true);
+    for (const name of [...PIECE_1, ...PIECE_2]) expect(api.MOVED_TO_CLOUDFLARE.has(name), name).toBe(true);
     const cf = await import('./cloudflareApi');
     expect(api.getSessionViewer).toBe(cf.getSessionViewer);
   });
@@ -29,7 +34,7 @@ describe('VITE_BACKEND=cloudflare', () => {
     vi.stubEnv('VITE_BACKEND', 'cloudflare');
     vi.resetModules();
     const api = await import('./index');
-    await expect(api.getFeed({ member: null, spaceIds: [], labApplication: 'not_applied' })).rejects.toBeInstanceOf(api.NotOnCloudflareYet);
+    await expect(api.getSpaces({ member: null, spaceIds: [], labApplication: 'not_applied' })).rejects.toBeInstanceOf(api.NotOnCloudflareYet);
     await expect(api.getEvents()).rejects.toThrow(/hasn’t moved/);
   });
 

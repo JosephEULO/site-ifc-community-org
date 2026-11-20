@@ -1,7 +1,9 @@
 /**
  * The Cloudflare backend (VITE_BACKEND=cloudflare), behind the same function signatures as mockApi.ts. Piece 1 of the
  * move (App-Switch-Map.md): sign-in by emailed code, Google or Facebook, the account, profiles and handles, guided
- * setup, settings, the member list, your data and account deletion. The data service answers in the same row shapes
+ * setup, settings, the member list, your data and account deletion. Piece 2: the feed, posts, comments, reactions,
+ * editing and moderation, tags, reports and the moderation queue, Lab applications and moderator changes. The data
+ * service answers in the same row shapes
  * Supabase did, so the mapping to the app's types (toMember, toSettings...) is shared with supabaseApi.ts.
  * Functions not moved yet aren't here: with this backend they refuse plainly (see ./index.ts).
  */
@@ -13,8 +15,16 @@ import { emailSchema, issues, onboardingProgress, signUpSchema, type AccountSess
 import { DEFAULT_SETTINGS, settingsProblems } from '../settings/settingsStore';
 import { normalizeRichText } from '../richtext';
 import type { WriteResult } from '../profile/schema';
-import type { Member, Viewer, LabApplication } from '../types';
-import { toMember, toSettings, toSettingsRow, toStepData, type ProfileRow, type ProfileCardRow, type SettingsRow } from './supabaseApi';
+import type { Member, Viewer, LabApplication, LabEmail, Post, Comment } from '../types';
+import {
+  toMember, toSettings, toSettingsRow, toStepData, toPost, toSpace, toComment, toApplication, toModerationItem,
+  type ProfileRow, type ProfileCardRow, type SettingsRow, type PostRow, type CommentRow,
+} from './supabaseApi';
+import { validatePostContent, MAX_COMMENT_CHARS } from '../profile/postSchema';
+import { richTextLength } from '../richtext';
+import { reportProblems } from '../moderation/reports';
+import { RESEND_NOT_CONNECTED } from '../email/labEmails';
+import * as mockApi from './mockApi';
 import { call, read, dataUrl, setSessionToken, onSessionChange, type DataError } from './cloudflareClient';
 import type * as Mock from './mockApi';
 
@@ -219,4 +229,151 @@ export const deleteMyAccount: typeof Mock.deleteMyAccount = async (_claimed, con
   if (!r.ok) return fail(r.error);
   setSessionToken(null);
   return { ok: true, value: true };
+};
+
+// Piece 2: the feed and posts --------------------------------------------------------------------------
+
+type ApplicationRow = Parameters<typeof toApplication>[0];
+type QueueJson = Parameters<typeof toModerationItem>[0];
+
+/** A post the database sent with no author (someone the reader can't see) is left out, but still counted. */
+const toFeedItems = (rows: PostRow[]): Mock.FeedItem[] =>
+  rows.filter((r) => r.author).map((r) => ({ post: toPost(r), author: toMember(r.author!), space: r.space ? toSpace(r.space) : undefined }));
+const asPost = (r: { ok: true; value: PostRow } | { ok: false; error: DataError }): WriteResult<Post> => (r.ok ? { ok: true, value: toPost(r.value) } : fail(r.error));
+
+export const getFeed: typeof Mock.getFeed = async (_claimed, spaceId) => {
+  const { rows } = await read<{ rows: PostRow[] }>(`/feed${spaceId ? `?space=${encodeURIComponent(spaceId)}` : ''}`);
+  return mockApi.withRowCount(toFeedItems(rows), rows.length);
+};
+
+export const getOlderPosts: typeof Mock.getOlderPosts = async (_claimed, spaceId, cursor) => {
+  const q = new URLSearchParams({ at: cursor.at, id: cursor.id, ...(spaceId ? { space: spaceId } : {}) });
+  const page = await read<{ rows: PostRow[]; more: boolean; next: Mock.FeedCursor | null }>(`/feed/older?${q}`);
+  return { items: toFeedItems(page.rows), more: page.more, next: page.next };
+};
+
+export const getPost: typeof Mock.getPost = async (_claimed, postId) => {
+  const { post } = await read<{ post: PostRow | null }>(`/posts/${encodeURIComponent(postId)}`);
+  return post?.author ? toFeedItems([post])[0]! : null;
+};
+
+export const createPost: typeof Mock.createPost = async (_claimed, input) => {
+  const body = normalizeRichText(input.body);
+  const problems = validatePostContent(body, input.media);
+  if (problems.length) return { ok: false, errors: problems };
+  return asPost(await call<PostRow>('/posts', { body: { body, audience: input.audience, media: input.media ?? null } }));
+};
+
+export const addComment: typeof Mock.addComment = async (_claimed, postId, body) => {
+  const text = normalizeRichText(body);
+  if (!richTextLength(text)) return fail('Write a comment first.');
+  if (richTextLength(text) > MAX_COMMENT_CHARS) return fail(`Comments can be up to ${MAX_COMMENT_CHARS} characters.`);
+  const r = await call<CommentRow>(`/posts/${encodeURIComponent(postId)}/comments`, { body: { body: text } });
+  return r.ok ? { ok: true, value: toComment(r.value) } : fail(r.error);
+};
+
+export const toggleReaction: typeof Mock.toggleReaction = async (_claimed, postId, key) =>
+  asPost(await call<PostRow>(`/posts/${encodeURIComponent(postId)}/react`, { body: { kind: key } }));
+
+const changePost = async (postId: string, change: Record<string, unknown>) => asPost(await call<PostRow>(`/posts/${encodeURIComponent(postId)}/edit`, { body: change }));
+const changeComment = async (commentId: string, change: Record<string, unknown>): Promise<WriteResult<Comment>> => {
+  const r = await call<CommentRow>(`/comments/${encodeURIComponent(commentId)}/edit`, { body: change });
+  return r.ok ? { ok: true, value: toComment(r.value) } : fail(r.error);
+};
+
+export const editPost: typeof Mock.editPost = async (_claimed, postId, body) => changePost(postId, { body: normalizeRichText(body) });
+export const setPostHidden: typeof Mock.setPostHidden = async (_claimed, postId, hidden) => changePost(postId, { hidden });
+export const setPostPinned: typeof Mock.setPostPinned = async (_claimed, postId, pinned) => changePost(postId, { pinned });
+export const editComment: typeof Mock.editComment = async (_claimed, _postId, commentId, body) => changeComment(commentId, { body: normalizeRichText(body) });
+export const setCommentHidden: typeof Mock.setCommentHidden = async (_claimed, _postId, commentId, hidden) => changeComment(commentId, { hidden });
+
+// Tags, reports and the moderation queue -------------------------------------------------------------------
+
+export const findMentionCandidates: typeof Mock.findMentionCandidates = async (_claimed, query) => {
+  const r = await call<ProfileCardRow[]>(`/mentions/suggest?q=${encodeURIComponent(query)}`);
+  return r.ok ? r.value.map(toMember) : [];
+};
+
+export const removeMyTag: typeof Mock.removeMyTag = async (_claimed, postId, commentId) =>
+  asPost(await call<PostRow>(`/posts/${encodeURIComponent(postId)}/untag`, { body: { comment: commentId ?? null } }));
+
+export const reportContent: typeof Mock.reportContent = async (_claimed, input) => {
+  const problems = reportProblems(input.reason, input.note ?? '');
+  if (problems.length) return { ok: false, errors: problems };
+  const r = await call('/reports', { body: { post: input.postId, reason: input.reason, note: (input.note ?? '').trim(), comment: input.commentId ?? null } });
+  return r.ok ? { ok: true, value: true } : fail(r.error);
+};
+
+export const getModerationQueue: typeof Mock.getModerationQueue = async () => {
+  const data = await read<QueueJson[] | null>('/moderation/queue');
+  return data === null ? null : data.map(toModerationItem);
+};
+
+export const resolveReport: typeof Mock.resolveReport = async (_claimed, reportId, action, note = '') => {
+  const r = await call<{ resolved: number }>(`/reports/${encodeURIComponent(reportId)}/resolve`, { body: { action, note } });
+  return r.ok ? { ok: true, value: r.value.resolved } : fail(r.error);
+};
+
+// Indie Film Lab and moderators ------------------------------------------------------------------------------
+
+export const getMyApplication: typeof Mock.getMyApplication = async (claimed) => {
+  if (!claimed.member) return null;
+  const r = await call<ApplicationRow | null>('/lab/mine');
+  return r.ok && r.value ? toApplication(r.value) : null;
+};
+
+export const getApplyState: typeof Mock.getApplyState = async (claimed) => {
+  if (!claimed.member) return 'sign-in';
+  const r = await call<{ status: LabApplication['status'] | null; open: boolean }>('/lab/apply-state');
+  return mockApi.applyStateFor(claimed, r.ok ? r.value.status : null, r.ok ? r.value.open : true);
+};
+
+export const submitApplication: typeof Mock.submitApplication = async (_claimed, answers, invite) => {
+  const r = await call<ApplicationRow>('/lab/apply', { body: { answers, ...(invite ? { invite } : {}) } });
+  return r.ok ? { ok: true, value: toApplication(r.value) } : fail(r.error);
+};
+
+/** Only the Super Admin's explicit decision changes an application; the data service refuses anyone else. */
+export const reviewApplication: typeof Mock.reviewApplication = async (_claimed, applicationId, decision, note = '', internalNote = '') => {
+  const r = await call<ApplicationRow>(`/lab/applications/${encodeURIComponent(applicationId)}/review`, { body: { decision, note, internalNote } });
+  return r.ok ? { ok: true, value: toApplication(r.value) } : fail(r.error);
+};
+
+export const listApplications: typeof Mock.listApplications = async (claimed, status) => {
+  if (claimed.member?.platformRole !== 'super_admin') return null;
+  const r = await call<(ApplicationRow & { applicant: ProfileRow })[]>(`/lab/applications${status ? `?status=${encodeURIComponent(status)}` : ''}`);
+  return r.ok ? r.value.map((row) => ({ application: toApplication(row), member: toMember(row.applicant) })) : null;
+};
+
+export const getDecisionLog: typeof Mock.getDecisionLog = async (claimed) => {
+  const rows = await listApplications(claimed);
+  if (!rows) return null;
+  return rows.flatMap(({ application, member }) => application.history.map((ev) => ({
+    applicationId: application.id, applicant: member, actor: undefined, action: ev.action, at: ev.at, note: ev.note,
+    internalNote: ev.internalNote, fromStatus: ev.fromStatus, toStatus: ev.toStatus,
+  }))).sort((a, b) => b.at.localeCompare(a.at));
+};
+
+/** No email service is connected yet: every Lab email waits in the outbox. */
+export const getEmailDelivery: typeof Mock.getEmailDelivery = () => ({ connected: false, label: `${RESEND_NOT_CONNECTED}. These emails wait in the outbox; nothing has been sent.` });
+
+interface EmailRow {
+  id: number; template: LabEmail['template']; application_id: string | null; data: LabEmail['data']; status: LabEmail['status'];
+  created_at: string; sent_at: string | null; recipient: { id: string; display_name: string } | null;
+}
+
+export const getLabEmails: typeof Mock.getLabEmails = async (claimed, applicationId) => {
+  if (claimed.member?.platformRole !== 'super_admin') return null;
+  const r = await call<EmailRow[]>(`/lab/emails${applicationId ? `?application=${encodeURIComponent(applicationId)}` : ''}`);
+  if (!r.ok) return null;
+  return r.value.map((e) => ({
+    id: String(e.id), template: e.template, applicationId: e.application_id, data: e.data ?? {}, status: e.status, createdAt: e.created_at,
+    ...(e.sent_at ? { sentAt: e.sent_at } : {}),
+    recipient: { id: e.recipient?.id ?? '', displayName: e.recipient?.display_name ?? 'Deleted member' },
+  }));
+};
+
+export const setModerator: typeof Mock.setModerator = async (_claimed, memberId, on) => {
+  const r = await call<ProfileRow>(`/members/${encodeURIComponent(memberId)}/moderator`, { body: { make: on } });
+  return r.ok ? { ok: true, value: toMember({ ...r.value, profile_roles: [] }) } : fail(r.error);
 };
