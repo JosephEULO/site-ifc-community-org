@@ -5,7 +5,7 @@ Effective date: [To be established]
 Last updated: November 20, 2026
 Operator: Indie Film Collective, a New Jersey nonprofit corporation
 Community website: theindiefilmcollective.org and its subdomains, including community.theindiefilmcollective.org
-Privacy contact: privacy@theindiefilmcollective.org, [Mailing address]
+Privacy contact: privacy@theindiefilmcollective.org, 333 Park Ave S., New York, NY 10010
 
 > **Accuracy requirement:** The statements below describe **proposed practices**, not verified implementation. Confirm the actual site stack, vendors, cookies, data collection, retention, access controls, and international audience before publication. Replace brackets and conditional statements with verified facts.
 
@@ -71,7 +71,7 @@ Because members may be located in different countries, applicable privacy obliga
 
 ## 12. Changes and contact
 
-Material changes will be communicated as required, and the website will identify the current effective date. Privacy questions and requests: privacy@theindiefilmcollective.org, [Mailing address].
+Material changes will be communicated as required, and the website will identify the current effective date. Privacy questions and requests: privacy@theindiefilmcollective.org, 333 Park Ave S., New York, NY 10010.
 
 ────────
 

@@ -4,7 +4,7 @@ Version: 0.1
 Effective date: [To be established]
 Last updated: November 20, 2026
 Operator: Indie Film Collective
-Contact: privacy@theindiefilmcollective.org, [Mailing address]
+Contact: privacy@theindiefilmcollective.org, 333 Park Ave S., New York, NY 10010
 
 > **Implementation note:** The 30-day reconsideration period below is a **proposed member-experience feature**, not permission to disregard applicable deletion deadlines or rights. Verify technical capabilities and review the procedure under relevant privacy laws before activation.
 
@@ -57,7 +57,7 @@ See the Privacy Policy for categories of collected information, user privacy rig
 
 ## 10. Contact and updates
 
-For requests or questions, contact privacy@theindiefilmcollective.org, [Mailing address]. The posted policy will display a current effective date and note material changes where required.
+For requests or questions, contact privacy@theindiefilmcollective.org, 333 Park Ave S., New York, NY 10010. The posted policy will display a current effective date and note material changes where required.
 
 ────────
 
