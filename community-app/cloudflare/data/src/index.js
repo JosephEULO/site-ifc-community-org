@@ -17,11 +17,17 @@ import { supportRoutes } from './modules/support.js';
 import { adminRoutes } from './modules/admin.js';
 import { operationsRoutes } from './modules/operations.js';
 import { servicesRoutes } from './modules/services.js';
+import { eventRoutes } from './modules/events.js';
+import { communityRoutes } from './modules/community.js';
+import { resourceRoutes } from './modules/resources.js';
+import { projectRoutes } from './modules/projects.js';
+import { listingRoutes } from './modules/listings.js';
+import { filmRoutes } from './modules/films.js';
 import { handlePresence, PresenceRoom } from './presence.js';
 
 export { PresenceRoom };
 
-export const router = createRouter([...coreRoutes, ...authRoutes, ...tryPageRoutes, ...onboardingRoutes, ...frontSiteRoutes, ...memberRoutes, ...contentRoutes, ...labRoutes, ...spaceRoutes, ...peopleRoutes, ...chatRoutes, ...supportRoutes, ...adminRoutes, ...operationsRoutes, ...servicesRoutes]);
+export const router = createRouter([...coreRoutes, ...authRoutes, ...tryPageRoutes, ...onboardingRoutes, ...frontSiteRoutes, ...memberRoutes, ...contentRoutes, ...labRoutes, ...spaceRoutes, ...peopleRoutes, ...chatRoutes, ...supportRoutes, ...adminRoutes, ...operationsRoutes, ...servicesRoutes, ...eventRoutes, ...communityRoutes, ...resourceRoutes, ...projectRoutes, ...listingRoutes, ...filmRoutes]);
 
 export default {
   async fetch(request, env) {
