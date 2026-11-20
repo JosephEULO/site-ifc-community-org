@@ -3,16 +3,20 @@
  * sample messages, calls, jobs and films, saved in this browser); with VITE_BACKEND=supabase the database answers.
  */
 import { BACKEND } from '../api/backend';
+import { chooseBackend } from '../api/chooseBackend';
 import * as mock from './mockCollab';
 import * as live from './supabaseCollab';
+import * as cf from './cloudflareCollab';
 
 export * from './types';
 export { applicationProblems, castingProblems, cleanInsightConfig, customCategoryKey, filmProblems, insightProblems, jobProblems, type PostingAccess } from './mockCollab';
 
-const api = (BACKEND === 'supabase' ? live : mock) as unknown as typeof mock;
+// With VITE_BACKEND=cloudflare, messages, blocking, the Lounge chat and chat reports come from the data service (piece 4);
+// projects, casting calls, jobs and films refuse plainly until their piece moves.
+const api = chooseBackend(mock as typeof mock, live as unknown as typeof mock, cf as Partial<typeof mock>);
 
 /** True in the claude.ai preview, where messages, calls, jobs and films are sample data. */
-export const COLLAB_IS_DEMO = BACKEND !== 'supabase';
+export const COLLAB_IS_DEMO = BACKEND !== 'supabase' && BACKEND !== 'cloudflare';
 
 export const messageAccess = api.messageAccess;
 export const canMessage = api.canMessage;

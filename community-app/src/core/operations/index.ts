@@ -4,16 +4,21 @@
  * Functions answer instead.
  */
 import { BACKEND } from '../api/backend';
+import { chooseBackend } from '../api/chooseBackend';
 import * as mock from './mockOperations';
 import * as live from './supabaseOperations';
+import * as cf from './cloudflareOperations';
 
 export * from './types';
 export { DRAFT_HELP_TEXT, draftHelpText } from './helpText';
 
-const api = (BACKEND === 'supabase' ? live : mock) as unknown as typeof mock;
+// With VITE_BACKEND=cloudflare, the support chat, inbox, settings, Help page and bug reports come from the data service
+// (piece 4). The rest of Admin refuses plainly until its piece moves; page errors are dropped quietly until then, so a
+// refusal can never set off another error report.
+const api = chooseBackend(mock as typeof mock, live as unknown as typeof mock, { ...cf, reportClientError: async () => {}, resetDemoOperations: () => {} } as Partial<typeof mock>);
 
 /** True in the claude.ai preview, where the Support helper is a scripted demo and no email is sent. */
-export const OPERATIONS_ARE_DEMO = BACKEND !== 'supabase';
+export const OPERATIONS_ARE_DEMO = BACKEND !== 'supabase' && BACKEND !== 'cloudflare';
 export const DEMO_HELPER_LABEL = mock.DEMO_HELPER_LABEL;
 export const demoHelperLabel = mock.demoHelperLabel;
 

@@ -5,6 +5,7 @@
 import { BACKEND } from '../api/backend';
 import * as mock from './mockCommunity';
 import * as live from './supabaseCommunity';
+import { watchOnlineOnDataService } from './cloudflarePresence';
 
 export * from './types';
 export { googleCalendarUrl, icsFor, icsHref } from './calendar';
@@ -53,5 +54,6 @@ export const markDiscussion = api.markDiscussion;
 export const getDiscoverySettings = api.getDiscoverySettings;
 export const saveDiscoverySettings = api.saveDiscoverySettings;
 export const membersNear = api.membersNear;
-export const watchOnline = api.watchOnline;
+// Who's online moved to the data service in piece 4; the rest of this module follows in a later piece.
+export const watchOnline = BACKEND === 'cloudflare' ? watchOnlineOnDataService() : api.watchOnline;
 export const resetDemoCommunity = api.resetDemoCommunity;

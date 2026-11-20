@@ -34,6 +34,28 @@ describe('VITE_BACKEND=cloudflare', () => {
     expect(api.getSessionViewer).toBe(cf.getSessionViewer);
   });
 
+  it('piece 4: messages, the Lounge chat, chat reports and support answer from the data service; the rest refuses plainly', async () => {
+    vi.stubEnv('VITE_BACKEND', 'cloudflare');
+    vi.resetModules();
+    const collab = await import('../collab/index');
+    const cfCollab = await import('../collab/cloudflareCollab');
+    for (const name of ['canMessage', 'listConversations', 'getConversation', 'sendMessage', 'markConversationRead', 'archiveConversation', 'blockedMembers',
+      'setBlocked', 'listLounge', 'postLounge', 'hideLounge', 'reportMessage', 'chatReportQueue', 'resolveChatReport'] as const) {
+      expect(collab[name], name).toBe(cfCollab[name]);
+    }
+    expect(collab.COLLAB_IS_DEMO).toBe(false);
+    await expect(collab.listJobs({ member: null, spaceIds: [], labApplication: 'not_applied' } as never)).rejects.toBeInstanceOf((await import('./chooseBackend')).NotOnCloudflareYet);
+    expect(() => collab.resetDemoCollab()).not.toThrow();
+    const ops = await import('../operations/index');
+    const cfOps = await import('../operations/cloudflareOperations');
+    for (const name of ['getHelpPage', 'listMySupportChats', 'getSupportChat', 'startSupportChat', 'sendSupportMessage', 'supportInbox', 'fileBugReport',
+      'listBugReports', 'setBugReportStatus', 'getSupportSettings', 'saveSupportSettings'] as const) {
+      expect(ops[name], name).toBe(cfOps[name]);
+    }
+    await expect(ops.reportClientError({ message: 'boom' } as never)).resolves.toBeUndefined();
+    await expect(ops.listTrash({ member: null, spaceIds: [], labApplication: 'not_applied' } as never)).rejects.toThrow(/hasn’t moved/);
+  });
+
   it('anything not moved yet refuses with a clear message, never quietly reaching Supabase or the demo data', async () => {
     vi.stubEnv('VITE_BACKEND', 'cloudflare');
     vi.resetModules();
