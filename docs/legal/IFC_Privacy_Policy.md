@@ -43,7 +43,7 @@ A private profile does not make all posts or group activity private. Members sho
 
 Information may be shared with authorized staff and moderators, other users according to visibility settings, service providers under appropriate agreements, and authorities or other persons where legally required or reasonably necessary to protect safety or rights. We will not characterize any data-sharing or advertising practice as absent until the live site and vendors have been audited. The Collective does not automatically share member works for external commercial use without suitable permission.
 
-Vendors to identify before publication: Cloudflare and Supabase (hosting), Supabase, Google and Facebook (sign-in), Brevo (email), Stripe (payments), no analytics provider at present, embedded video players, Zoom, Agora and Cloudflare (video and live sessions), our own team (moderation and support), and any additional integrated services. <!-- Team note, hidden from the public page: Describe the relevant categories of information each receives. -->
+<!-- Team note, hidden from the public page (original lead-in, reworded with Joey's yes on Nov 20): Vendors to identify before publication: -->We use these service providers: Cloudflare and Supabase (hosting), Supabase, Google and Facebook (sign-in), Brevo (email), Stripe (payments), no analytics provider at present, embedded video players, Zoom, Agora and Cloudflare (video and live sessions), our own team (moderation and support), and any additional integrated services. <!-- Team note, hidden from the public page: Describe the relevant categories of information each receives. -->
 
 ## 6. Cookies, analytics, and tracking
 
