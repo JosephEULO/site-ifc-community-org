@@ -29,6 +29,8 @@ let admin; let mod; let ana; let ben; let bot; let gone;
 
 before(async () => {
   w = await startWorker({ bindings: { AUTH_SECRET: 'test-secret-that-is-long-enough-0123456789' } });
+  // These tests start from switches with no row (0007_module_rows.sql now seeds them), as the private.*_on rules read it.
+  await w.db.prepare("delete from community_modules where id in ('distributor_report_card', 'member_perks')").run();
   admin = await person(w, { name: 'Joey Admin', role: 'super_admin' });
   mod = await person(w, { name: 'Mo Moderator', role: 'moderator' });
   ana = await person(w, { name: 'Ana Reyes', extra: { avatar: JSON.stringify({ url: 'https://img.test/a.webp' }) } });

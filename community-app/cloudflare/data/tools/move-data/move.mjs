@@ -150,6 +150,10 @@ async function loadRemote() {
   // Refuse to load twice: the move only goes into an empty community.
   const existing = q('select count(*) as n from profiles')[0].n;
   if (existing > 0 && !args.includes('--allow-nonempty')) throw new Error(`${database} already has ${existing} members; refusing to load on top`);
+  // A dev database seeded by tools/seed-reference already holds the role list and the Lounge; the move's plain inserts
+  // would clash with them, so it needs a database with migrations only.
+  const seeded = q('select (select count(*) from roles) + (select count(*) from spaces) as n')[0].n;
+  if (seeded > 0 && !args.includes('--allow-nonempty')) throw new Error(`${database} already has roles or Spaces (seeded by tools/seed-reference?); the move needs a database with migrations only`);
   // A restore point first: D1 can go back to this moment (7 days on the free plan).
   const before = wrangler(['d1', 'time-travel', 'info', database, '--json', ...envArgs]);
   writeFileSync(join(out, 'restore-point.json'), before);

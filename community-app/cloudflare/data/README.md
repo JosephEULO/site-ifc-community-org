@@ -5,7 +5,7 @@ The only thing that will ever reach the community's D1 database. Not deployed ye
 - `src/router.js`: route table, closed by default. A route without a module and an access rule stops the Worker from starting.
 - `src/policies.js`: the shared rules (anyone, member, moderator, Super Admin, owner-or).
 - `src/actor.js`: who is asking. Session token in `Authorization: Bearer`; only its SHA-256 is stored. The sign-in library plugs in here.
-- `src/modules/*`: one file per module: `core`, `auth` (emailed code, Google, Facebook), `tryPage` (dev-only sign-in test page), `onboarding` (file 67), `frontSite` (files 70 and 71) and `members` (piece 1 of the app's move: the account, profiles, handles, guided setup, settings, the member list, your data and account deletion).
+- `src/modules/*`: one file per module: `core`, `auth` (emailed code, Google, Facebook), `tryPage` (dev-only sign-in test page), `onboarding` (file 67), `frontSite` (files 70 and 71) `members` (piece 1 of the app's move: the account, profiles, handles, guided setup, settings, the member list, your data and account deletion), `content` (piece 2: the feed, posts, comments, reactions, editing, hiding and pinning, tags and @everyone, reports and the moderation queue) and `lab` (piece 2: Indie Film Lab applications, the Super Admin's decisions, the email outbox and moderator changes). `src/posts.js` holds the post read rules; `src/rules/content.js` the ported text, tag and attachment checks.
 - `src/rules/profile.js`: the profile rules ported one for one from the Supabase functions (same words members see today). `src/profiles.js`: reading profiles with Supabase's visibility rules.
 - `migrations/`: SQLite versions of the tables. 0001-0004 applied by hand to `ifc-community-dev` on Nov 18, 2026; the deploy workflow applies the rest. Not on staging.
 - `test/worker.test.mjs`: runs the Worker in a local copy of Cloudflare's runtime with a local D1 and checks every rule as a visitor, member, moderator and Super Admin, and every sign-in path. 25 of 25 pass.
@@ -23,3 +23,6 @@ Addresses the front site will use (same JSON as today):
 - `tools/move-data/synthetic.mjs`: made-up rows for every table, for rehearsals without member data.
 - `.github/workflows/cloudflare-data-staging.yml`: staging steps, each run only by pushing this commit to its own `run/` branch (see the file's header).
 - `npm test` runs all of it, 30 tests.
+
+- `tools/seed-reference/`: loads Supabase's built-in rows (role categories, departments, roles, the Lounge and the Lab, tiers, resource categories) into a fresh dev database only; a database that gets a data move must not be seeded. Module switches come from migration 0007.
+- `rehearsal/`: the switch rehearsal. `rehearsal/run-rehearsal.sh path/to/community-app` runs the real data service locally with a small seeded community and walks the app's main journeys against it (the app side is `community-app/src/rehearsal/`).

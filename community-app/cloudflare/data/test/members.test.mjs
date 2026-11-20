@@ -203,10 +203,10 @@ test('member list: filters, search and demo people only while demo content is on
   assert.equal(signedIn.body[0].location, 'Brooklyn, NY');
   assert.equal(signedIn.body[0].active_score, 0);
   assert.ok(!(await w.call('/members/find', { method: 'POST', body: {} })).body.some((c) => c.id === demo.id));
-  await w.db.prepare("insert into community_modules (id, enabled) values ('demo_content', 1)").run();
+  await w.db.prepare("insert or replace into community_modules (id, enabled) values ('demo_content', 1)").run();
   assert.ok((await w.call('/members/find', { method: 'POST', body: {} })).body.some((c) => c.id === demo.id));
   await w.db.prepare("update community_modules set enabled = 0 where id = 'demo_content'").run();
-  await w.db.prepare("insert into community_modules (id, enabled) values ('members', 0)").run();
+  await w.db.prepare("insert or replace into community_modules (id, enabled) values ('members', 0)").run();
   assert.deepEqual((await w.call('/members/find', { method: 'POST', body: {} })).body, []);
   await w.db.prepare("update community_modules set enabled = 1 where id = 'members'").run();
   const cards = await w.call('/members/by-ids', { method: 'POST', body: { ids: [d.id, demo.id] } });

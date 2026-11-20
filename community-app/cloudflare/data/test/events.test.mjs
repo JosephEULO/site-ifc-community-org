@@ -51,6 +51,8 @@ let admin; let mod; let spaceMod; let filmmaker; let ana; let ben; let labber;
 
 before(async () => {
   w = await startWorker({ bindings: { AUTH_SECRET: 'test-secret-that-is-long-enough-0123456789' } });
+  // These tests start from switches with no row (0007_module_rows.sql now seeds them), as the private.*_on rules read it.
+  await w.db.prepare("delete from community_modules where id in ('challenges')").run();
   await w.db.batch([
     w.db.prepare("insert into spaces (id, slug, name, visibility, kind) values (?1, 'lounge', 'The Lounge', 'members', 'lounge')").bind(LOUNGE),
     w.db.prepare("insert into spaces (id, slug, name, visibility, kind) values (?1, 'editors', 'Editors Room', 'public', 'group')").bind(OPEN),
