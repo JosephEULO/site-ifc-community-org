@@ -5,7 +5,7 @@ Effective date: [To be established]
 Last updated: November 20, 2026
 Operator: Indie Film Collective, a New Jersey nonprofit corporation
 Community website: theindiefilmcollective.org and its subdomains, including community.theindiefilmcollective.org
-Privacy contact: [Email and mailing address]
+Privacy contact: privacy@theindiefilmcollective.org, [Mailing address]
 
 > **Accuracy requirement:** The statements below describe **proposed practices**, not verified implementation. Confirm the actual site stack, vendors, cookies, data collection, retention, access controls, and international audience before publication. Replace brackets and conditional statements with verified facts.
 
@@ -59,7 +59,7 @@ We intend to keep information only as long as reasonably necessary for its state
 
 ## 9. Privacy choices and requests
 
-Subject to applicable law, members may request access, correction, export, limitation, or deletion of personal information, or adjust available visibility controls. Requests may be submitted through [verified account/privacy interface] or [privacy email]. Identity verification may be required. Applicable request deadlines and appeal rights will be communicated based on governing law. We will not require unnecessary hurdles or prolong requests merely because an account has a 30-day reconsideration window.
+Subject to applicable law, members may request access, correction, export, limitation, or deletion of personal information, or adjust available visibility controls. Requests may be submitted through [verified account/privacy interface] or privacy@theindiefilmcollective.org. Identity verification may be required. Applicable request deadlines and appeal rights will be communicated based on governing law. We will not require unnecessary hurdles or prolong requests merely because an account has a 30-day reconsideration window.
 
 ## 10. Children’s privacy
 
@@ -71,7 +71,7 @@ Because members may be located in different countries, applicable privacy obliga
 
 ## 12. Changes and contact
 
-Material changes will be communicated as required, and the website will identify the current effective date. Privacy questions and requests: [Privacy email], [Mailing address].
+Material changes will be communicated as required, and the website will identify the current effective date. Privacy questions and requests: privacy@theindiefilmcollective.org, [Mailing address].
 
 ────────
 

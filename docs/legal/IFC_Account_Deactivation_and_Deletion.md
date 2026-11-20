@@ -4,7 +4,7 @@ Version: 0.1
 Effective date: [To be established]
 Last updated: November 20, 2026
 Operator: Indie Film Collective
-Contact: [Privacy/support email and mailing address]
+Contact: privacy@theindiefilmcollective.org, [Mailing address]
 
 > **Implementation note:** The 30-day reconsideration period below is a **proposed member-experience feature**, not permission to disregard applicable deletion deadlines or rights. Verify technical capabilities and review the procedure under relevant privacy laws before activation.
 
@@ -21,7 +21,7 @@ The member-facing interface must explain these options clearly and not mislabel 
 
 ## 3. How to request
 
-Members should be able to start a request through [verified account settings pathway] or [privacy contact email]. The exact on-site labels and location must be verified before publication. The Collective may use a reasonable identity-verification process to protect against unauthorized deletion requests, without asking for excessive personal information.
+Members should be able to start a request through [verified account settings pathway] or privacy@theindiefilmcollective.org. The exact on-site labels and location must be verified before publication. The Collective may use a reasonable identity-verification process to protect against unauthorized deletion requests, without asking for excessive personal information.
 
 A request should generate an acknowledgement and a record for designated administrators. Staff will inform the member of the process, relevant deadlines, and where to ask questions. Members who cannot log in or whose accounts are suspended must have an alternative request route.
 
@@ -57,7 +57,7 @@ See the Privacy Policy for categories of collected information, user privacy rig
 
 ## 10. Contact and updates
 
-For requests or questions, contact [Privacy email], [Mailing address]. The posted policy will display a current effective date and note material changes where required.
+For requests or questions, contact privacy@theindiefilmcollective.org, [Mailing address]. The posted policy will display a current effective date and note material changes where required.
 
 ────────
 
