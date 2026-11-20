@@ -1,7 +1,7 @@
 # Indie Film Collective — Privacy Policy
 
 Version: 0.1
-Effective date: [To be established]
+Effective date: November 20, 2026
 Last updated: November 20, 2026
 Operator: Indie Film Collective, a New Jersey nonprofit corporation
 Community website: theindiefilmcollective.org and its subdomains, including community.theindiefilmcollective.org

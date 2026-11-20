@@ -1,7 +1,7 @@
 # Indie Film Collective — Account Deactivation and Deletion Policy
 
 Version: 0.1
-Effective date: [To be established]
+Effective date: November 20, 2026
 Last updated: November 20, 2026
 Operator: Indie Film Collective
 Contact: privacy@theindiefilmcollective.org, 333 Park Ave S., New York, NY 10010
