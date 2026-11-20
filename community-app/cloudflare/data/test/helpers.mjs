@@ -12,7 +12,7 @@ export function splitSql(sql) {
     if (/^\s*--/.test(line)) continue;
     cur += line.replace(/\s--\s.*$/, '') + '\n';
     const t = cur.trim();
-    const inTrigger = /\bbegin\s*$/im.test(t) || (/\bbegin\b/i.test(t) && !/\bend;\s*$/i.test(t));
+    const inTrigger = /\bbegin\b/i.test(t) && !/\bend;\s*$/i.test(t);
     if (/;\s*$/.test(t) && !inTrigger) { stmts.push(t); cur = ''; }
   }
   return stmts;
