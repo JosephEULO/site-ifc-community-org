@@ -174,7 +174,7 @@ async function eraseStatements(env, target) {
     translationsOf(env, 'post', 'select id from posts where author_id = ?1', target),
     translationsOf(env, 'comment', 'select id from comments where author_id = ?1', target),
     del('posts', 'author_id'), del('comments', 'author_id'), del('reactions'), del('profile_reels'), del('profile_roles'), del('space_moderators'),
-    del('space_members'), del('account_settings'), del('member_invites'), del('support_conversations', 'member_id'), del('member_places'),
+    del('space_members'), del('account_settings'), del('member_invites'), del('support_conversations', 'member_id'), del('member_places'), del('onboarding_signups'),
     ...forgetFilmStatements(env, target),
     ...forgetLiveStatements(env, target),
     ...forgetGuideChatsStatements(env, target),

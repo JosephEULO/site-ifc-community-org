@@ -1,0 +1,106 @@
+// The rest of the onboarding cards (SQL file 67, 20261117900000_onboarding_signups.sql) on the data service: the Super
+// Admin's Remove, the join page's look at an invite link, and the claim that fills a new member's profile from their card.
+// onboarding.js takes the cards and lists them; senders.js makes the join link and sends the invite. Each route names the
+// Supabase function it stands in for and keeps its refusal words and its answer.
+import { anyone } from '../policies.js';
+import { json, readJson, nowIso } from '../http.js';
+import { moduleOn } from '../modules.js';
+import { countryName, leftChars } from '../rules/places.js';
+import { btrim } from '../rules/profile.js';
+
+const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const TOKEN = /^[0-9a-f]{64}$/;
+const isSuperAdmin = (actor) => actor.signedIn && actor.role === 'super_admin';
+const parse = (s) => { try { return JSON.parse(s); } catch { return []; } };
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+/** private.onboarding_country_code: a two-letter code the city list knows, or the first code (AA..ZZ) whose name it is. */
+export function onboardingCountryCode(country) {
+  const t = btrim(country);
+  if (/^[a-z]{2}$/i.test(t) && countryName(t.toUpperCase()) !== null) return t.toUpperCase();
+  const want = t.toLowerCase();
+  for (const a of LETTERS) for (const b of LETTERS) {
+    const name = countryName(a + b);
+    if (name !== null && name.toLowerCase() === want) return a + b;
+  }
+  return null;
+}
+
+/** public.remove_onboarding_signup: the Super Admin removes a card for good. Answers whether one was there. */
+async function removeCard({ env, actor, request }) {
+  const { signup = null } = await readJson(request);
+  if (!isSuperAdmin(actor)) return fail('permission denied for function remove_onboarding_signup');
+  if (typeof signup !== 'string' || !UUID.test(signup)) return fail(`invalid input syntax for type uuid: "${signup ?? ''}"`);
+  const r = await env.DB.prepare('delete from onboarding_signups where id = ?1').bind(signup).run();
+  return json(r.meta.changes > 0);
+}
+
+/** public.onboarding_invite_preview: what the join page fills in from a live invite link, or null. */
+async function invitePreview({ env, request }) {
+  const { token = null } = await readJson(request);
+  if (!(await moduleOn(env, 'onboarding')) || typeof token !== 'string' || !TOKEN.test(token)) return json(null);
+  const c = await env.DB.prepare(`select email, first_name, last_name from onboarding_signups
+    where invite_token = ?1 and status <> 'joined' and invite_expires_at > ?2`).bind(token, nowIso()).first();
+  return json(c ? { email: c.email, firstName: c.first_name, lastName: c.last_name } : null);
+}
+
+/**
+ * public.claim_my_onboarding_signup: after joining through an invite link, the card (for this member's own email) fills
+ * the place and the first role their profile doesn't have yet, and turns Joined. Answers true when the card was used.
+ * Supabase also asked for a confirmed email; every D1 sign-in (an emailed code, Google, Facebook) proves the email, so
+ * the profile's email is the confirmed one.
+ */
+async function claimCard({ env, actor, request }) {
+  const { invite = null } = await readJson(request);
+  if (!actor.signedIn) return fail('permission denied for function claim_my_onboarding_signup');
+  const me = actor.id;
+  if (!(await moduleOn(env, 'onboarding'))) return json(false);
+  if (typeof invite !== 'string' || !TOKEN.test(invite)) return json(false);
+  const now = nowIso();
+  const who = await env.DB.prepare('select lower(email) as mail, deleted_at from profiles where id = ?1').bind(me).first();
+  if (!who || !who.mail) return json(false);
+  const c = await env.DB.prepare(`select * from onboarding_signups
+    where invite_token = ?1 and status <> 'joined' and invite_expires_at > ?2 and email = ?3`).bind(invite, now, who.mail).first();
+  if (!c) return json(false);
+  if (who.deleted_at !== null) return json(false);
+
+  // The card turns Joined first; everything after it only acts when this very call claimed it (one all-or-nothing batch).
+  const claimed = `exists (select 1 from onboarding_signups where id = ?1 and profile_id = ?2 and status = 'joined' and joined_at = ?3)`;
+  const out = [
+    env.DB.prepare(`update onboarding_signups set status = 'joined', joined_at = ?3, profile_id = ?2, invite_token = null,
+      invite_expires_at = null, updated_at = ?3 where id = ?1 and invite_token = ?4 and status <> 'joined'`).bind(c.id, me, now, invite),
+  ];
+  // Place: only when they have none yet, and only a country the city list knows. The location line first, while the place
+  // is still missing.
+  const code = onboardingCountryCode(c.country);
+  if (code !== null) {
+    const line = leftChars(`${c.city}, ${c.state ? c.state : countryName(code)}`, 80);
+    out.push(
+      env.DB.prepare(`update profiles set location = ?4 where id = ?2 and location = '' and ${claimed}
+        and not exists (select 1 from member_places m where m.profile_id = ?2)`).bind(c.id, me, now, line),
+      env.DB.prepare(`insert into member_places (profile_id, country_code, region, city, from_list, updated_at, updated_by)
+        select ?2, ?4, ?5, ?6, 0, ?3, ?2 where ${claimed} and not exists (select 1 from member_places m where m.profile_id = ?2)`)
+        .bind(c.id, me, now, code, c.state ?? '', c.city),
+    );
+  }
+  // First role: only when they have none, and the card's role is one on offer (by its name or another name for it).
+  if (c.role !== 'other') {
+    const want = c.role.toLowerCase();
+    const rid = (await env.DB.prepare('select id, label, aliases from roles where active = 1 and custom = 0').all()).results
+      .filter((r) => r.label.toLowerCase() === want || parse(r.aliases).some((x) => String(x).toLowerCase() === want))
+      .sort((a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : 0))[0]?.id;
+    if (rid) {
+      out.push(env.DB.prepare(`insert into profile_roles (profile_id, role_id, rank) select ?2, ?4, 1
+        where ${claimed} and not exists (select 1 from profile_roles r where r.profile_id = ?2)`).bind(c.id, me, now, rid));
+    }
+  }
+  const [marked] = await env.DB.batch(out);
+  return json(marked.meta.changes === 1);
+}
+
+export const onboardingCardRoutes = [
+  { method: 'POST', path: '/admin/onboarding/remove', module: 'onboarding', allow: anyone, handler: removeCard },
+  { method: 'POST', path: '/onboarding/invite-preview', module: 'onboarding', allow: anyone, handler: invitePreview },
+  { method: 'POST', path: '/onboarding/claim', module: 'onboarding', allow: anyone, handler: claimCard },
+];
