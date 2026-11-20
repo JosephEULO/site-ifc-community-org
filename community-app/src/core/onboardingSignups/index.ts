@@ -1,10 +1,12 @@
-/** Onboarding sign-ups (file 67): the preview's sample cards, or the database with VITE_BACKEND=supabase. */
+/** Onboarding sign-ups (file 67): the preview's sample cards, the database with VITE_BACKEND=supabase, or the data service with VITE_BACKEND=cloudflare. */
 import { BACKEND } from '../api/backend';
+import { chooseBackend } from '../api/chooseBackend';
 import * as mock from './mockOnboarding';
+import * as cf from './cloudflareOnboarding';
 import * as live from './supabaseOnboarding';
 
 export * from './types';
-const api = (BACKEND === 'supabase' ? live : mock) as unknown as typeof mock;
+const api = chooseBackend(mock as typeof mock, live as unknown as typeof mock, cf as Partial<typeof mock>);
 
 export const listOnboardingSignups = api.listOnboardingSignups;
 export const onboardingInviteLink = api.onboardingInviteLink;
@@ -14,4 +16,4 @@ export const onboardingInvitePreview = api.onboardingInvitePreview;
 export const claimMyOnboardingSignup = api.claimMyOnboardingSignup;
 export const resetDemoOnboarding = api.resetDemoOnboarding;
 /** True in the preview, where inviting sends nothing. */
-export const ONBOARDING_IS_DEMO = BACKEND !== 'supabase';
+export const ONBOARDING_IS_DEMO = BACKEND === 'mock';

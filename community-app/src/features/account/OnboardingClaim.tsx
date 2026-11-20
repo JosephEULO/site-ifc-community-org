@@ -20,7 +20,7 @@ export function OnboardingClaim() {
   const queryClient = useQueryClient();
   useEffect(() => {
     const invite = rememberedInvite();
-    if (BACKEND !== 'supabase' || !id || !invite || !isModuleOn('onboarding')) return;
+    if (BACKEND === 'mock' || !id || !invite || !isModuleOn('onboarding')) return;
     try { if (sessionStorage.getItem(askedKey(id))) return; sessionStorage.setItem(askedKey(id), '1'); } catch { /* ask anyway */ }
     void claimMyOnboardingSignup(viewer, invite).then((used) => {
       if (used) { forgetInvite(); useSession.getState().bumpStore(); void queryClient.invalidateQueries(); }

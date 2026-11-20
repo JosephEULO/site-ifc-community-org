@@ -1,0 +1,69 @@
+/**
+ * Onboarding sign-ups (file 67) on the Cloudflare data service (VITE_BACKEND=cloudflare). The data service follows
+ * 20261117900000_onboarding_signups.sql and the onboarding-invite function and decides who may read, invite and remove;
+ * these only shape its answers the way supabaseOnboarding.ts shapes the Supabase rows, so Admin, Members, Onboarding and
+ * the join page get the same objects.
+ */
+import { call } from '../api/cloudflareClient';
+import type * as Mock from './mockOnboarding';
+import type { InvitePreview, OnboardingSignup, SignupStatus, WhyJoining } from './types';
+
+interface Row {
+  id: string; email: string; first_name: string; last_name: string; role: string; role_other: string | null; country: string;
+  state: string | null; city: string; work_link: string | null; why_joining: string[]; status: SignupStatus; invited_at: string | null;
+  invite_count: number; joined_at: string | null; created_at: string;
+}
+/** The same shaping as supabaseOnboarding.ts's toSignup (the data service also sends columns the screens never see). */
+const toSignup = (r: Row): OnboardingSignup => ({
+  id: r.id, email: r.email, firstName: r.first_name, lastName: r.last_name, role: r.role, roleOther: r.role_other, country: r.country,
+  state: r.state, city: r.city, workLink: r.work_link, whyJoining: (r.why_joining ?? []) as WhyJoining[], status: r.status,
+  invitedAt: r.invited_at, inviteCount: r.invite_count, joinedAt: r.joined_at, createdAt: r.created_at,
+});
+
+export const resetDemoOnboarding: typeof Mock.resetDemoOnboarding = () => { /* nothing to reset on the live site */ };
+
+/** GET /admin/onboarding: the newest cards first. Like the database's row rule, someone other than the Super Admin sees none. */
+export const listOnboardingSignups: typeof Mock.listOnboardingSignups = async () => {
+  const r = await call<{ cards: Row[] }>('/admin/onboarding');
+  if (r.ok) return (r.value?.cards ?? []).map(toSignup);
+  return r.error.status === 403 ? [] : null;
+};
+
+/** The card's join link (the same one the invite email carries), from POST /admin/onboarding/link (onboarding_invite_link). */
+export const onboardingInviteLink: typeof Mock.onboardingInviteLink = async (_claimed, id, origin) => {
+  const r = await call<{ token?: string }>('/admin/onboarding/link', { body: { signup: id, fresh: false } });
+  const token = r.ok ? r.value?.token : undefined;
+  if (!token) return { ok: false, errors: [(!r.ok && r.error.errors[0]) || 'The link couldn’t be made.'] };
+  return { ok: true, value: `${origin}/join?invite=${token}` };
+};
+
+/** The onboarding-invite function (POST /admin/onboarding/invite); its own words come back as { error }. */
+export const sendOnboardingInvite: typeof Mock.sendOnboardingInvite = async (_claimed, id, again) => {
+  const r = await call('/admin/onboarding/invite', { body: { signupId: id, fresh: again } });
+  if (r.ok) return { ok: true, value: null };
+  // The function answers with a sentence; a bare code (offline, server_error, ...) gets the plain message instead.
+  const words = r.error.error;
+  return { ok: false, errors: [words && !/^[a-z_]+$/.test(words) ? words : 'The invite couldn’t be sent. Try again, or copy the invite link.'] };
+};
+
+/** Removes a card for good (remove_onboarding_signup); the data service lets only the Super Admin do it. */
+export const removeOnboardingSignup: typeof Mock.removeOnboardingSignup = async (_claimed, id) => {
+  const r = await call<boolean>('/admin/onboarding/remove', { body: { signup: id } });
+  return r.ok ? { ok: true, value: null } : { ok: false, errors: [r.error.errors[0] || 'The sign-up couldn’t be removed.'] };
+};
+
+/** What the join page fills in from an invite link (onboarding_invite_preview); null when the link isn't live. */
+export const onboardingInvitePreview: typeof Mock.onboardingInvitePreview = async (token) => {
+  const r = await call<InvitePreview | null>('/onboarding/invite-preview', { body: { token } });
+  return r.ok && r.value ? r.value : null;
+};
+
+/** After joining through an invite link: that card fills the empty parts of the profile (claim_my_onboarding_signup). Never rejects. */
+export const claimMyOnboardingSignup: typeof Mock.claimMyOnboardingSignup = async (_claimed, invite) => {
+  try {
+    const r = await call<boolean>('/onboarding/claim', { body: { invite } });
+    return r.ok && r.value === true;
+  } catch {
+    return false;
+  }
+};
