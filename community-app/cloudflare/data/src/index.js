@@ -10,8 +10,10 @@ import { tryPageRoutes } from './modules/tryPage.js';
 import { memberRoutes } from './modules/members.js';
 import { contentRoutes } from './modules/content.js';
 import { labRoutes } from './modules/lab.js';
+import { spaceRoutes } from './modules/spaces.js';
+import { peopleRoutes } from './modules/people.js';
 
-export const router = createRouter([...coreRoutes, ...authRoutes, ...tryPageRoutes, ...onboardingRoutes, ...frontSiteRoutes, ...memberRoutes, ...contentRoutes, ...labRoutes]);
+export const router = createRouter([...coreRoutes, ...authRoutes, ...tryPageRoutes, ...onboardingRoutes, ...frontSiteRoutes, ...memberRoutes, ...contentRoutes, ...labRoutes, ...spaceRoutes, ...peopleRoutes]);
 
 export default {
   async fetch(request, env) {

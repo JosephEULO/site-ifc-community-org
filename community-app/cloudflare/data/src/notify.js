@@ -5,13 +5,13 @@ const SETTING = {
   event_update: 'notify_events', waitlist_spot: 'notify_events', space_post: 'notify_space_activity', message: 'notify_messages', live_now: 'notify_live',
 };
 
-export function notifyStatement(env, recipient, kind, actorId, { post = null, comment = null, space = null, reaction = null, detail = null } = {}) {
+export function notifyStatement(env, recipient, kind, actorId, { post = null, comment = null, space = null, reaction = null, detail = null, link = null } = {}) {
   const col = SETTING[kind];
   const wants = col ? `and coalesce((select s.${col} from account_settings s where s.profile_id = ?1), 1) = 1` : '';
-  return env.DB.prepare(`insert into notifications (profile_id, kind, actor_id, post_id, comment_id, space_id, reaction, detail, created_at)
-    select ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9 where ?1 is not null and ?1 is not ?3
+  return env.DB.prepare(`insert into notifications (profile_id, kind, actor_id, post_id, comment_id, space_id, reaction, detail, created_at, link)
+    select ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10 where ?1 is not null and ?1 is not ?3
       and exists (select 1 from profiles p where p.id = ?1 and p.deleted_at is null) ${wants}`)
-    .bind(recipient ?? null, kind, actorId ?? null, post, comment, space, reaction, detail, new Date().toISOString());
+    .bind(recipient ?? null, kind, actorId ?? null, post, comment, space, reaction, detail, new Date().toISOString(), link);
 }
 
 /** private.wants: a yes/no column of account_settings, yes when the member has no settings row. */

@@ -23,7 +23,7 @@ async function profileFor(env, id) {
 }
 
 /** private.can_edit_profile */
-async function canEditProfile(env, actor, target) {
+export async function canEditProfile(env, actor, target) {
   if (!actor.signedIn) return false;
   if (target === actor.id) return true;
   const p = await env.DB.prepare('select platform_role, deleted_at, is_ai from profiles where id = ?1').bind(target).first();
@@ -416,7 +416,7 @@ async function deleteAccount({ env, request, actor }) {
   const now = nowIso();
   await env.DB.batch([
     del('posts', 'author_id'), del('comments', 'author_id'), del('reactions'), del('profile_reels'), del('profile_roles'), del('space_moderators'),
-    del('space_members'), del('account_settings'), del('member_invites'), del('support_conversations', 'member_id'),
+    del('space_members'), del('account_settings'), del('member_invites'), del('support_conversations', 'member_id'), del('member_places'),
     env.DB.prepare(`update lab_applications set answers = '{"removed": "Deleted with the account"}', reviewer_message = null where profile_id = ?1`).bind(me),
     env.DB.prepare('update lab_application_events set note = null where application_id in (select id from lab_applications where profile_id = ?1)').bind(me),
     del('private_handle_holds'),
