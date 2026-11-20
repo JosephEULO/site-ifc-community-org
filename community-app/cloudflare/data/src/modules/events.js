@@ -12,6 +12,7 @@ import { Problems, raiseProblems, btrim, chars, pictureProblem } from '../rules/
 import { cleanRichText, richTextProblems, detectLang } from '../rules/content.js';
 import { viewerOf, canModerateSpace, byIds } from '../posts.js';
 import { moduleOn } from '../modules.js';
+import { pushForNotificationStatements } from '../push.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -193,13 +194,15 @@ function checkEventSpace(ctx, spaceId, mode) {
 const guardModule = (ctx) => { if (!ctx.eventsOn && !ctx.v.staff) refuse('Events are switched off right now.'); };
 
 /** private.notify_event (with private.wants_notice): never to the actor, never to a deleted account, only when wanted. */
-function noticeStatement(env, recipient, kind, actorId, eventId, detail = null) {
+function noticeInsert(env, recipient, kind, actorId, eventId, detail = null) {
   return env.DB.prepare(`insert into notifications (profile_id, kind, actor_id, event_id, detail, created_at)
     select ?1, ?2, ?3, ?4, ?5, ?6 where ?1 is not null and ?1 is not ?3
       and exists (select 1 from profiles p where p.id = ?1 and p.deleted_at is null)
       and coalesce((select s.notify_events from account_settings s where s.profile_id = ?1), 1) = 1`)
     .bind(recipient, kind, actorId ?? null, eventId, detail, nowIso());
 }
+/** The notice and its push (push.js), right after it in the batch. */
+const noticeStatement = (env, ...args) => [noticeInsert(env, ...args), ...pushForNotificationStatements(env)];
 
 /** clock_timestamp(): each place in line gets its own moment, in order. */
 function clock() {
@@ -226,7 +229,7 @@ function promotion(env, e, rsvps, stamp) {
     r.status = 'going';
     r.created_at = stamp();
     out.push(env.DB.prepare("update event_rsvps set status = 'going', created_at = ?3, updated_at = ?3 where event_id = ?1 and profile_id = ?2").bind(e.id, r.profile_id, r.created_at));
-    out.push(noticeStatement(env, r.profile_id, 'waitlist_spot', null, e.id));
+    out.push(...noticeStatement(env, r.profile_id, 'waitlist_spot', null, e.id));
     going += 1;
   }
   return out;
@@ -291,7 +294,7 @@ async function updateStatements(env, ctx, old, set, { direct }) {
     const what = differs(next.status, old.status) ? `status:${next.status}` : differs(next.starts_at, old.starts_at) ? 'moved' : differs(next.location, old.location) ? 'place' : null;
     if (what && !next.trashed_at) {
       rsvps ??= await loadRsvps(env, old.id);
-      for (const r of rsvps.filter((x) => x.status === 'going' || x.status === 'waitlist')) out.push(noticeStatement(env, r.profile_id, 'event_update', v.id, old.id, what.slice(0, 40)));
+      for (const r of rsvps.filter((x) => x.status === 'going' || x.status === 'waitlist')) out.push(...noticeStatement(env, r.profile_id, 'event_update', v.id, old.id, what.slice(0, 40)));
     }
   }
   out.push(...auditStatements(env, v.id, old, next));

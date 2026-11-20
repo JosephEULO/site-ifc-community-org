@@ -5,7 +5,7 @@
 import { anyone, member } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
-import { notifyStatement } from '../notify.js';
+import { notifyStatements } from '../notify.js';
 import { moduleOn } from '../modules.js';
 import { rolesOf } from '../profiles.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
@@ -457,7 +457,7 @@ async function contactListing({ env, actor, request }) {
     await env.DB.batch([
       env.DB.prepare('insert into talent_contacts (id, from_id, to_id, project, message, created_at) values (?1, ?2, ?3, ?4, ?5, ?6)')
         .bind(id, v.id, to, left(btrim(d.project ?? ''), 120), left(message, 1500), nowIso()),
-      notifyStatement(env, to, 'listing_contact', v.id),
+      ...notifyStatements(env, to, 'listing_contact', v.id),
     ]);
     return json(id);
   });
@@ -613,7 +613,7 @@ async function chooseBestAnswer({ env, actor, params, request }) {
     }
     await env.DB.batch([
       env.DB.prepare('update posts set best_answer_id = ?2 where id = ?1').bind(p.id, answer),
-      ...(answer !== null ? [notifyStatement(env, who, 'best_answer', v.id, { post: p.id, comment: answer })] : []),
+      ...(answer !== null ? [...notifyStatements(env, who, 'best_answer', v.id, { post: p.id, comment: answer })] : []),
     ]);
     return json(null);
   });

@@ -8,7 +8,7 @@ import { anyone, member } from '../policies.js';
 import { guideJobStatements } from './guides.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
-import { notifyStatement } from '../notify.js';
+import { notifyStatements } from '../notify.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
 import { viewerOf, byIds } from '../posts.js';
 import { moduleOn } from '../modules.js';
@@ -255,7 +255,7 @@ async function reviewFilm(env, actor, params, request) {
   await env.DB.batch([
     env.DB.prepare(`update films set status = ?2, review_note = ?3, reviewed_by = ?4,
       listed_at = case when ?2 = 'listed' then coalesce(listed_at, ?5) else null end where id = ?1`).bind(f.id, d.decision, note || null, v.id, now),
-    notifyStatement(env, f.owner_id, 'film_review', v.id, { link: '/screening/' + f.id, detail: d.decision }),
+    ...notifyStatements(env, f.owner_id, 'film_review', v.id, { link: '/screening/' + f.id, detail: d.decision }),
     auditStatement(env, v.id, 'content', d.decision === 'listed' ? 'Listed a film in the Screening room' : 'Declined a Screening room film'),
     ...(await guideJobStatements(env, 'film', { old: f, next: { status: d.decision } })),
   ]);
@@ -364,7 +364,7 @@ async function addFeedback(env, actor, params, request) {
   const id = crypto.randomUUID();
   await env.DB.batch([
     env.DB.prepare('insert into film_feedback (id, film_id, author_id, body, at_seconds, created_at) values (?1, ?2, ?3, ?4, ?5, ?6)').bind(id, f.id, v.id, words, at, nowIso()),
-    notifyStatement(env, f.owner_id, 'film_feedback', v.id, { link: filmPath(f.kind, f.id) }),
+    ...notifyStatements(env, f.owner_id, 'film_feedback', v.id, { link: filmPath(f.kind, f.id) }),
   ]);
   return json(id);
 }
@@ -411,7 +411,7 @@ async function giveAward(env, actor, params, request) {
   const id = crypto.randomUUID();
   await env.DB.batch([
     env.DB.prepare('insert into film_awards (id, film_id, title, given_by, created_at) values (?1, ?2, ?3, ?4, ?5)').bind(id, f.id, title, v.id, nowIso()),
-    notifyStatement(env, f.owner_id, 'film_award', v.id, { link: filmPath(f.kind, f.id) }),
+    ...notifyStatements(env, f.owner_id, 'film_award', v.id, { link: filmPath(f.kind, f.id) }),
     auditStatement(env, v.id, 'content', 'Gave a film award', { detail: title }),
   ]);
   return json(id);
@@ -627,7 +627,7 @@ async function saveInsightNote(env, actor, params, request) {
   // One notice per viewer per version, with no words in it.
   if (firstNote) {
     const owner = (await env.DB.prepare('select owner_id from films where id = ?1').bind(film).first())?.owner_id ?? null;
-    out.push(notifyStatement(env, owner, 'film_feedback', v.id, { link: '/rough-cuts/' + film }));
+    out.push(...notifyStatements(env, owner, 'film_feedback', v.id, { link: '/rough-cuts/' + film }));
   }
   await env.DB.batch(out);
   return json(id);

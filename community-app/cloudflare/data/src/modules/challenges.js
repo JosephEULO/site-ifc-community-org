@@ -29,6 +29,7 @@ import { auditStatement } from '../audit.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
 import { detectLang } from '../rules/content.js';
 import { viewerOf, byIds } from '../posts.js';
+import { pushForNotificationStatements } from '../push.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -98,13 +99,15 @@ const loadChallenge = (env, id) => (isId(id) ? env.DB.prepare('select * from cha
 const loadEntry = (env, id) => (isId(id) ? env.DB.prepare('select * from challenge_entries where id = ?1').bind(id).first() : null);
 
 /** private.notify_event with private.wants_notice: never to the actor, never to a deleted account, only when wanted. */
-function noticeStatement(env, recipient, actorId, eventId, detail) {
+function noticeInsert(env, recipient, actorId, eventId, detail) {
   return env.DB.prepare(`insert into notifications (profile_id, kind, actor_id, event_id, detail, created_at)
     select ?1, 'event_update', ?2, ?3, ?4, ?5 where ?1 is not null and ?1 is not ?2
       and exists (select 1 from profiles p where p.id = ?1 and p.deleted_at is null)
       and coalesce((select s.notify_events from account_settings s where s.profile_id = ?1), 1) = 1`)
     .bind(recipient, actorId ?? null, eventId, detail, nowIso());
 }
+/** The notice and its push (push.js), right after it in the batch. */
+const noticeStatement = (env, ...args) => [noticeInsert(env, ...args), ...pushForNotificationStatements(env)];
 
 /** Deleting events, with clear_translations_on_delete (their RSVPs, picks and the rest go by the foreign keys). */
 const dropEvents = (env, ids) => ids.filter(Boolean).flatMap((id) => [
@@ -139,7 +142,7 @@ async function syncStatements(env, actorId, c) {
       .bind(old.id, next.title, next.starts_at, next.location, next.summary, lang, now));
     const what = old.starts_at !== next.starts_at ? 'moved' : old.location !== next.location ? 'place' : null;
     if (what && !old.trashed_at) {
-      for (const r of rsvps.filter((x) => x.event_id === old.id)) out.push(noticeStatement(env, r.profile_id, actorId, old.id, what));
+      for (const r of rsvps.filter((x) => x.event_id === old.id)) out.push(...noticeStatement(env, r.profile_id, actorId, old.id, what));
     }
     if (lang !== old.lang || next.summary !== old.summary) out.push(env.DB.prepare("delete from content_translations where kind = 'event' and item_id = ?1").bind(old.id));
     return old.id;

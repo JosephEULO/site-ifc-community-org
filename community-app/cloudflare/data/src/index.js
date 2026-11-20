@@ -29,13 +29,21 @@ import { outreachRoutes } from './modules/outreach.js';
 import { extrasRoutes } from './modules/extras.js';
 import { guideRoutes } from './modules/guides.js';
 import { translateRoutes } from './modules/translate.js';
+import { mediaRoutes } from './modules/media.js';
+import { tmdbRoutes } from './modules/tmdb.js';
+import { billingRoutes } from './modules/billing.js';
+import { statsRoutes } from './modules/stats.js';
+import { senderRoutes, runScheduled } from './modules/senders.js';
 import { handlePresence, PresenceRoom } from './presence.js';
 
 export { PresenceRoom };
 
-export const router = createRouter([...coreRoutes, ...authRoutes, ...tryPageRoutes, ...onboardingRoutes, ...frontSiteRoutes, ...memberRoutes, ...contentRoutes, ...labRoutes, ...spaceRoutes, ...peopleRoutes, ...chatRoutes, ...supportRoutes, ...adminRoutes, ...operationsRoutes, ...servicesRoutes, ...eventRoutes, ...communityRoutes, ...resourceRoutes, ...projectRoutes, ...listingRoutes, ...filmRoutes, ...challengeRoutes, ...liveRoutes, ...outreachRoutes, ...extrasRoutes, ...guideRoutes, ...translateRoutes]);
+export const router = createRouter([...coreRoutes, ...authRoutes, ...tryPageRoutes, ...onboardingRoutes, ...frontSiteRoutes, ...memberRoutes, ...contentRoutes, ...labRoutes, ...spaceRoutes, ...peopleRoutes, ...chatRoutes, ...supportRoutes, ...adminRoutes, ...operationsRoutes, ...servicesRoutes, ...eventRoutes, ...communityRoutes, ...resourceRoutes, ...projectRoutes, ...listingRoutes, ...filmRoutes, ...challengeRoutes, ...liveRoutes, ...outreachRoutes, ...extrasRoutes, ...guideRoutes, ...translateRoutes, ...mediaRoutes, ...tmdbRoutes, ...billingRoutes, ...statsRoutes, ...senderRoutes]);
 
 export default {
+  // The scheduled jobs (piece 11): emails, the newsletter and pushes every minute, guide jobs every 10 minutes, the daily
+  // upkeep once a day. Each run is one of wrangler.jsonc's crons.
+  async scheduled(event, env, ctx) { ctx.waitUntil(runScheduled(env, event.cron)); },
   async fetch(request, env) {
     const cors = corsHeaders(request, env);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });

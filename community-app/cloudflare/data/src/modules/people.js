@@ -11,7 +11,7 @@ import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { moduleOn } from '../modules.js';
 import { demoOn, locationFor } from '../profiles.js';
-import { notifyStatement } from '../notify.js';
+import { notifyStatements } from '../notify.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
 import { placeDisplay, placeProblem, leftChars } from '../rules/places.js';
 
@@ -213,8 +213,8 @@ const blockedBetween = async (env, a, b) => Boolean(await env.DB.prepare(
 
 const pairKey = (a, b) => (a < b ? `${a}:${b}` : `${b}:${a}`);
 
-/** private.notify_link, through notifyStatement (never to yourself, never to a deleted account). */
-const notifyLink = (env, recipient, kind, actorId, link) => [notifyStatement(env, recipient, kind, actorId, { link })];
+/** private.notify_link, through notifyStatements (never to yourself, never to a deleted account). */
+const notifyLink = (env, recipient, kind, actorId, link) => [...notifyStatements(env, recipient, kind, actorId, { link })];
 
 /** Whether the connections module is on, for the app's module switch (adminStore). */
 async function connectionsModule({ env }) {

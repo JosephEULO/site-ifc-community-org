@@ -7,7 +7,7 @@
 import { anyone } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
-import { notifyStatement } from '../notify.js';
+import { notifyStatements } from '../notify.js';
 import { Problems, btrim, chars, raiseProblems } from '../rules/profile.js';
 import { cleanRichText, richTextProblems, detectLang, REASON_LABELS } from '../rules/content.js';
 import { viewerOf, byIds } from '../posts.js';
@@ -383,12 +383,12 @@ async function resolveReport({ env, actor, params, request }) {
   if (action === 'hide') {
     out.push(
       env.DB.prepare('update projects set hidden_at = coalesce(hidden_at, ?2), hidden_by = coalesce(hidden_by, ?3) where id = ?1').bind(p.id, now, v.id),
-      notifyStatement(env, p.owner_id, 'report_outcome', null, { link, detail: 'project_hidden' }),
+      ...notifyStatements(env, p.owner_id, 'report_outcome', null, { link, detail: 'project_hidden' }),
     );
   }
   out.push(env.DB.prepare(`update project_reports set status = ?2, resolved_at = ?3, resolved_by = ?4, resolution_note = ?5 where project_id = ?1 and status = 'open'`)
     .bind(p.id, action === 'hide' ? 'actioned' : 'dismissed', now, v.id, clean));
-  for (const r of open) out.push(notifyStatement(env, r.reporter_id, 'report_outcome', null, { link, detail: action === 'hide' ? 'hidden' : 'dismissed' }));
+  for (const r of open) out.push(...notifyStatements(env, r.reporter_id, 'report_outcome', null, { link, detail: action === 'hide' ? 'hidden' : 'dismissed' }));
   const n = open.length;
   const owner = await nameOf(env, p.owner_id);
   out.push(auditStatement(env, v.id, 'project',
@@ -482,7 +482,7 @@ async function requestToJoin({ env, actor, params, request }) {
   await env.DB.batch([
     env.DB.prepare('insert into project_requests (id, project_id, requester_id, role, message, created_at) values (?1, ?2, ?3, ?4, ?5, ?6)')
       .bind(id, p.id, v.id, left(btrim(str(role)), 80), left(btrim(str(message)), 1000), nowIso()),
-    notifyStatement(env, p.owner_id, 'join_request', v.id, { link: `/projects/${p.id}` }),
+    ...notifyStatements(env, p.owner_id, 'join_request', v.id, { link: `/projects/${p.id}` }),
   ]);
   return json(id);
 }
@@ -501,7 +501,7 @@ async function answerJoinRequest({ env, actor, params, request }) {
     if (p?.kind === 'project') await guardModule(env, v, 'projects');
     out.push(env.DB.prepare('insert or ignore into project_members (project_id, profile_id, role, joined_at) values (?1, ?2, ?3, ?4)').bind(r.project_id, r.requester_id, r.role, now));
   }
-  out.push(notifyStatement(env, r.requester_id, 'join_answer', v.id, { link: `/projects/${r.project_id}`, detail: accept ? 'accepted' : 'declined' }));
+  out.push(...notifyStatements(env, r.requester_id, 'join_answer', v.id, { link: `/projects/${r.project_id}`, detail: accept ? 'accepted' : 'declined' }));
   await env.DB.batch(out);
   return json(true);
 }

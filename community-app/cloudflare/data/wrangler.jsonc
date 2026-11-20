@@ -15,6 +15,8 @@
   "migrations": [{ "tag": "v1-presence", "new_sqlite_classes": ["PresenceRoom"] }],
   "routes": [{ "pattern": "api-dev.theindiefilmcollective.org", "custom_domain": true }],
   // Settings Joey adds in the Cloudflare dashboard (GOOGLE_CLIENT_ID, FACEBOOK_APP_ID, BREVO_SENDER_EMAIL) survive every deploy.
+  // Scheduled jobs (piece 11): none on dev; run them by hand with POST /senders/run.
+  "triggers": { "crons": [] },
   "keep_vars": true,
   "vars": {
     "ALLOWED_ORIGINS": "https://api-dev.theindiefilmcollective.org,http://localhost:5173",
@@ -32,13 +34,19 @@
       "durable_objects": { "bindings": [{ "name": "PRESENCE", "class_name": "PresenceRoom" }] },
       "migrations": [{ "tag": "v1-presence", "new_sqlite_classes": ["PresenceRoom"] }],
       "routes": [{ "pattern": "api-staging.theindiefilmcollective.org", "custom_domain": true }],
+      // Emails, newsletter and pushes every minute; guide jobs every 10 minutes; the daily upkeep at 9:00 UTC (only while
+      // DAILY_UPKEEP is "on"). The free plan allows 5 crons per account, so the old scheduler Worker's 3 crons are
+      // removed at the switch.
+      "triggers": { "crons": ["* * * * *", "*/10 * * * *", "0 9 * * *"] },
       "keep_vars": true,
       "vars": {
         "ALLOWED_ORIGINS": "https://ifc-staging.pages.dev",
         "AUTH_CALLBACK_URL": "https://api-staging.theindiefilmcollective.org/auth/google/callback",
         "FACEBOOK_CALLBACK_URL": "https://api-staging.theindiefilmcollective.org/auth/facebook/callback",
         "EMAIL_CODES_PER_DAY": "200",
-        "SIGNIN_TEST_PAGE": "off"
+        "SIGNIN_TEST_PAGE": "off",
+        "APP_ORIGIN": "https://ifc-staging.pages.dev",
+        "DAILY_UPKEEP": "off"
       }
     }
   }

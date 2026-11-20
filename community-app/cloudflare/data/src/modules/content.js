@@ -7,12 +7,13 @@ import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { moduleOn } from '../modules.js';
 import { memberCard } from '../profiles.js';
-import { notifyStatement } from '../notify.js';
+import { notifyStatements } from '../notify.js';
 import { Problems, raiseProblems, chars } from '../rules/profile.js';
 import {
   cleanRichText, richTextProblems, postMediaProblems, postMediaPaths, mentionedHandles, tagsIn, clip, detectLang, POST_MAX, COMMENT_MAX, REASON_LABELS,
 } from '../rules/content.js';
 import { viewerOf, canModerateSpace, readablePosts, seePost, hydratePosts, loadPost, authorCards, commentRow, byIds } from '../posts.js';
+import { pushForNotificationStatements } from '../push.js';
 
 export const FEED_PAGE = 50;
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
@@ -73,7 +74,7 @@ async function mentionStatements(env, post, commentId, authorId, body) {
   const had = new Set(existing.map((m) => m.profile_id));
   for (const target of wanted.filter((t) => !had.has(t))) {
     out.push(env.DB.prepare('insert into mentions (post_id, comment_id, profile_id, author_id, created_at) values (?1, ?2, ?3, ?4, ?5)').bind(post.id, commentId, target, authorId, nowIso()));
-    out.push(notifyStatement(env, target, 'mention', authorId, { post: post.id, comment: commentId }));
+    out.push(...notifyStatements(env, target, 'mention', authorId, { post: post.id, comment: commentId }));
   }
   return out;
 }
@@ -93,6 +94,7 @@ async function everyoneStatements(env, post, commentId, authorId, body) {
         and (?4 <> 'space' or exists (select 1 from space_members m where m.space_id = ?5 and m.profile_id = p.id))
         and coalesce((select s.notify_mentions from account_settings s where s.profile_id = p.id), 1) = 1`)
       .bind(authorId, post.id, commentId, post.visibility, post.space_id, nowIso()),
+    ...pushForNotificationStatements(env),
   ];
 }
 
@@ -219,7 +221,7 @@ async function addComment({ env, actor, request, params }) {
       env.DB.prepare('insert into comments (id, post_id, author_id, body, lang, created_at) values (?1, ?2, ?3, ?4, ?5, ?6)').bind(id, post.id, v.id, body, detectLang(body), now),
       ...(await everyoneStatements(env, post, id, v.id, body)),
       ...(await mentionStatements(env, post, id, v.id, body)),
-      ...(asker ? [notifyStatement(env, asker, 'answer', v.id, { post: post.id, comment: id })] : []),
+      ...(asker ? [...notifyStatements(env, asker, 'answer', v.id, { post: post.id, comment: id })] : []),
       ...(await guideJobStatements(env, 'comment', { id, post_id: post.id, author_id: v.id, body })),
       // private.notify_reply: the post's author hears of the reply, unless they were tagged in it. On a question the
       // answer notice stands instead (private.skip_reply_on_questions).
@@ -228,7 +230,7 @@ async function addComment({ env, actor, request, params }) {
           and exists (select 1 from profiles p where p.id = ?1 and p.deleted_at is null)
           and coalesce((select s.notify_comments from account_settings s where s.profile_id = ?1), 1) = 1
           and not exists (select 1 from notifications n where n.comment_id = ?4 and n.profile_id = ?1 and n.kind = 'mention')`)
-        .bind(post.author_id, v.id, post.id, id, now)]),
+        .bind(post.author_id, v.id, post.id, id, now), ...pushForNotificationStatements(env)]),
     ]);
     const c = await env.DB.prepare('select * from comments where id = ?1').bind(id).first();
     return json(commentRow(c, await authorCards(env, v, [v.id])));
@@ -254,7 +256,7 @@ async function toggleReaction({ env, actor, request, params }) {
       if (v.gone) refuse('This account was deleted.');
       await env.DB.batch([
         env.DB.prepare('insert into reactions (post_id, profile_id, kind, created_at) values (?1, ?2, ?3, ?4)').bind(post.id, v.id, kind, nowIso()),
-        notifyStatement(env, post.author_id, 'reaction', v.id, { post: post.id, reaction: kind }),
+        ...notifyStatements(env, post.author_id, 'reaction', v.id, { post: post.id, reaction: kind }),
       ]);
     }
     const out = await loadPost(env, v, params.id);
@@ -510,7 +512,7 @@ async function resolveReport({ env, actor, request, params }) {
     const open = (await env.DB.prepare(`select reporter_id from reports where post_id = ?1 and comment_id is ?2 and status = 'open'`).bind(r.post_id, r.comment_id).all()).results;
     out.push(env.DB.prepare(`update reports set status = ?3, resolved_at = ?4, resolved_by = ?5, resolution_note = ?6 where post_id = ?1 and comment_id is ?2 and status = 'open'`)
       .bind(r.post_id, r.comment_id, action === 'hide' ? 'actioned' : 'dismissed', now, v.id, clean));
-    for (const x of open) out.push(notifyStatement(env, x.reporter_id, 'report_outcome', null, { post: r.post_id, comment: r.comment_id, space: r.space_id, detail: action === 'hide' ? 'hidden' : 'dismissed' }));
+    for (const x of open) out.push(...notifyStatements(env, x.reporter_id, 'report_outcome', null, { post: r.post_id, comment: r.comment_id, space: r.space_id, detail: action === 'hide' ? 'hidden' : 'dismissed' }));
     out.push(auditStatement(env, v.id, 'content', action === 'hide' ? `Hid ${who}'s ${what} after a report` : `Dismissed a report on ${who}'s ${what}`,
       { detail: `"${clip(c?.body ?? p.body)}"${clean ? `. Note: "${clean}"` : ''}` }));
     await env.DB.batch(out);

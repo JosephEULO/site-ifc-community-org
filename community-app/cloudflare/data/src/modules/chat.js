@@ -4,7 +4,7 @@
 import { member } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
-import { notifyStatement } from '../notify.js';
+import { notifyStatements } from '../notify.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
 import { detectLang } from '../rules/content.js';
 import { viewerOf, byIds } from '../posts.js';
@@ -184,7 +184,7 @@ async function sendDirectMessage(env, actor, request) {
     env.DB.prepare('update conversation_members set hidden_at = null where conversation_id = ?1').bind(conv),
     env.DB.prepare('update conversation_members set last_read_at = ?3 where conversation_id = ?1 and profile_id = ?2').bind(conv, v.id, now),
   );
-  if (isNew || !earlierUnread) out.push(notifyStatement(env, to, 'message', v.id, { link: `/messages/${conv}` }));
+  if (isNew || !earlierUnread) out.push(...notifyStatements(env, to, 'message', v.id, { link: `/messages/${conv}` }));
   await env.DB.batch(out);
   return json(conv);
 }

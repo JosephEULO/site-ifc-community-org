@@ -23,7 +23,7 @@
 import { anyone, member, superAdmin } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
-import { notifyStatement } from '../notify.js';
+import { notifyStatements } from '../notify.js';
 import { moduleOn } from '../modules.js';
 import { demoOn } from '../profiles.js';
 import { sha256Hex } from '../actor.js';
@@ -31,6 +31,7 @@ import { Problems, btrim, chars, pictureProblem, handleFromName, nextFreeHandle,
 import { cleanRichText, richTextProblems, mentionedHandles, tagsIn, detectLang } from '../rules/content.js';
 import { viewerOf, byIds } from '../posts.js';
 import { moduleAccessFor } from './community.js';
+import { pushForNotificationStatements } from '../push.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -1027,7 +1028,7 @@ async function mentionStatements(env, post, commentId, authorId, body) {
     if (!reads) continue;
     seen.push(target);
     out.push(env.DB.prepare('insert into mentions (post_id, comment_id, profile_id, author_id, created_at) values (?1, ?2, ?3, ?4, ?5)').bind(post.id, commentId, target, authorId, nowIso()));
-    out.push(notifyStatement(env, target, 'mention', authorId, { post: post.id, comment: commentId }));
+    out.push(...notifyStatements(env, target, 'mention', authorId, { post: post.id, comment: commentId }));
   }
   return out;
 }
@@ -1050,7 +1051,7 @@ async function guideDmStatements(env, guideProfile, target, words) {
     env.DB.prepare('update conversations set last_message_at = ?2 where id = ?1').bind(conv, now),
     env.DB.prepare('update conversation_members set hidden_at = null where conversation_id = ?1').bind(conv),
     env.DB.prepare('update conversation_members set last_read_at = ?3 where conversation_id = ?1 and profile_id = ?2').bind(conv, guideProfile, now),
-    notifyStatement(env, target, 'message', guideProfile, { link: `/messages/${conv}` }),
+    ...notifyStatements(env, target, 'message', guideProfile, { link: `/messages/${conv}` }),
   );
   return out;
 }
@@ -1119,10 +1120,10 @@ async function storeOutput(env, jobId, body, inputTokens = 0, outputTokens = 0) 
       env.DB.prepare('insert into comments (id, post_id, author_id, body, lang, created_at) values (?1, ?2, ?3, ?4, ?5, ?6)').bind(commentId, post.id, g.profile_id, words, detectLang(words), now),
       ...(await mentionStatements(env, post, commentId, g.profile_id, words)),
       // private.notify_question_answer and private.notify_reply, as content.js addComment does them.
-      ...(asker ? [notifyStatement(env, asker, 'answer', g.profile_id, { post: post.id, comment: commentId })] : [env.DB.prepare(`insert into notifications (profile_id, kind, actor_id, post_id, comment_id, created_at)
+      ...(asker ? [...notifyStatements(env, asker, 'answer', g.profile_id, { post: post.id, comment: commentId })] : [env.DB.prepare(`insert into notifications (profile_id, kind, actor_id, post_id, comment_id, created_at)
         select ?1, 'reply', ?2, ?3, ?4, ?5 where ?1 is not ?2 and exists (select 1 from profiles p where p.id = ?1 and p.deleted_at is null)
           and coalesce((select s.notify_comments from account_settings s where s.profile_id = ?1), 1) = 1
-          and not exists (select 1 from notifications n where n.comment_id = ?4 and n.profile_id = ?1 and n.kind = 'mention')`).bind(post.author_id, g.profile_id, post.id, commentId, now)]),
+          and not exists (select 1 from notifications n where n.comment_id = ?4 and n.profile_id = ?1 and n.kind = 'mention')`).bind(post.author_id, g.profile_id, post.id, commentId, now), ...pushForNotificationStatements(env)]),
       log('comment', j.target_profile_id),
     );
   } else if (j.kind === 'introduction') {

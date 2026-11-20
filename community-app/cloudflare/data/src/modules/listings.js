@@ -6,7 +6,7 @@
 import { anyone } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
-import { notifyStatement } from '../notify.js';
+import { notifyStatements } from '../notify.js';
 import { btrim, chars, raiseProblems } from '../rules/profile.js';
 import { viewerOf, byIds } from '../posts.js';
 import {
@@ -394,7 +394,7 @@ async function apply({ env, actor, request }) {
   await env.DB.batch([
     env.DB.prepare('insert into applications (id, casting_call_id, job_id, applicant_id, message, link, role_key, created_at, updated_at) values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8)')
       .bind(id, call, job, v.id, words, url, picked, now),
-    notifyStatement(env, listing.poster, 'application', v.id, { link: call !== null ? `/casting/${call}` : `/jobs/${job}` }),
+    ...notifyStatements(env, listing.poster, 'application', v.id, { link: call !== null ? `/casting/${call}` : `/jobs/${job}` }),
   ]);
   return json(id);
 }
@@ -458,7 +458,7 @@ async function setApplicationStatus({ env, actor, params, request }) {
   if (a.status === 'withdrawn') refuse('That application was withdrawn.');
   const out = [env.DB.prepare('update applications set status = ?2, updated_at = ?3 where id = ?1').bind(a.id, status, nowIso())];
   if (['shortlisted', 'declined', 'hired'].includes(status) && status !== a.status) {
-    out.push(notifyStatement(env, a.applicant_id, 'application_update', v.id,
+    out.push(...notifyStatements(env, a.applicant_id, 'application_update', v.id,
       { link: a.casting_call_id !== null ? `/casting/${a.casting_call_id}` : `/jobs/${a.job_id}`, detail: status }));
   }
   await env.DB.batch(out);

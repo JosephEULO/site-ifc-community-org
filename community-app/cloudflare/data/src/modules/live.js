@@ -15,13 +15,14 @@
 import { anyone } from '../policies.js';
 import { json, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
-import { notifyStatement } from '../notify.js';
+import { notifyStatements } from '../notify.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
 import { viewerOf, byIds, authorCards, canModerateSpace, readablePosts } from '../posts.js';
 import { moduleOn } from '../modules.js';
 import { seesFullProfile, demoOn } from '../profiles.js';
 import { moduleAccessFor, moduleOpen } from './community.js';
 import { serviceModuleReady } from './services.js';
+import { pushForNotificationStatements } from '../push.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -680,6 +681,7 @@ async function startSession({ env, actor, request }) {
       select m.profile_id, 'live_now', ?2, ?1, ?3, ?4 from space_members m join profiles p on p.id = m.profile_id
       where m.space_id = ?1 and m.profile_id <> ?2 and p.deleted_at is null and p.trashed_at is null and coalesce(p.is_ai, 0) = 0
         and coalesce((select s.notify_live from account_settings s where s.profile_id = m.profile_id), 1) = 1`).bind(space, v.id, `/live/${id}`, now),
+    ...pushForNotificationStatements(env),
     auditStatement(env, v.id, 'live', `Went live: ${t}`, { kind: 'space', target: space, after: { session: id, kind: mode } }),
   ]);
   return json(id);
@@ -1068,7 +1070,7 @@ async function realtimeSettle(env, meetingId, who) {
   if ((u || feed > 0) && !u?.warned_at && gb >= l.realtime_monthly_gb_cap * l.realtime_warn_percent / 100) {
     stmts.push(env.DB.prepare('update realtime_usage set warned_at = ?2 where month = ?1').bind(month, now));
     const admins = (await env.DB.prepare("select id from profiles where platform_role = 'super_admin' and deleted_at is null").all()).results;
-    for (const a of admins) stmts.push(notifyStatement(env, a.id, 'usage_alert', null, { link: '/admin', detail: left(`Video at ${Math.round(gb)} of ${Math.round(l.realtime_monthly_gb_cap)} GB this month`, 40) }));
+    for (const a of admins) stmts.push(...notifyStatements(env, a.id, 'usage_alert', null, { link: '/admin', detail: left(`Video at ${Math.round(gb)} of ${Math.round(l.realtime_monthly_gb_cap)} GB this month`, 40) }));
     // realtime_settle ran as the server (no signed-in person), so the line and the notices have no actor.
     stmts.push(auditStatement(env, null, 'live', `Video calls reached ${l.realtime_warn_percent}% of this month's cap`,
       { detail: `About ${Math.round(gb)} GB of ${Math.round(l.realtime_monthly_gb_cap)} GB (an estimate; Cloudflare's bill is the final word).` }));

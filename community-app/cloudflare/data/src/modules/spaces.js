@@ -6,11 +6,12 @@ import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { sha256Hex } from '../actor.js';
 import { memberCard } from '../profiles.js';
-import { notifyStatement } from '../notify.js';
+import { notifyStatements } from '../notify.js';
 import { Problems, raiseProblems, btrim, chars } from '../rules/profile.js';
 import { cleanRichText, richTextProblems } from '../rules/content.js';
 import { viewerOf, spaceRows, authorCards, byIds } from '../posts.js';
 import { canEditProfile } from './members.js';
+import { pushForNotificationStatements } from '../push.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -228,7 +229,7 @@ async function acceptInvite({ env, actor, request }) {
       env.DB.prepare('update space_invites set use_count = use_count + 1 where id = ?1').bind(i.id),
       env.DB.prepare('insert or ignore into space_invite_uses (invite_id, profile_id, joined_at) values (?1, ?2, ?3)').bind(i.id, v.id, now),
       auditStatement(env, v.id, 'invite', `${await nameOf(env, v.id)} joined ${s.name} through an invite link`, { detail: `Link ending in …${i.token_hint}, made by ${await nameOf(env, i.created_by)}.` }),
-      notifyStatement(env, i.created_by, 'invite_accepted', v.id, { space: s.id }),
+      ...notifyStatements(env, i.created_by, 'invite_accepted', v.id, { space: s.id }),
     ]);
     return json({ spaceId: s.id, slug: s.slug, name: s.name, alreadyMember: false });
   });
@@ -366,9 +367,10 @@ async function saveFeatured({ env, actor, request }) {
 }
 
 /** private.notify_link: a notice that points to a page. */
-const notifyLink = (env, recipient, kind, actorId, link, detail) => env.DB.prepare(`insert into notifications (profile_id, kind, actor_id, link, detail, created_at)
+const notifyLinkInsert = (env, recipient, kind, actorId, link, detail) => env.DB.prepare(`insert into notifications (profile_id, kind, actor_id, link, detail, created_at)
   select ?1, ?2, ?3, ?4, ?5, ?6 where ?1 is not null and ?1 is not ?3 and exists (select 1 from profiles p where p.id = ?1 and p.deleted_at is null)`)
   .bind(recipient, kind, actorId, link, detail, nowIso());
+const notifyLink = (env, ...args) => [notifyLinkInsert(env, ...args), ...pushForNotificationStatements(env)];
 
 /** public.request_space */
 async function requestSpace({ env, actor, request }) {
@@ -391,7 +393,7 @@ async function requestSpace({ env, actor, request }) {
     await env.DB.batch([
       env.DB.prepare('insert into space_requests (id, requested_by, name, tagline, description, visibility, topics, reason, created_at) values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)')
         .bind(id, v.id, name, tagline, description, b.visibility, JSON.stringify(cleanTopics(b.topics)), btrim(String(b.reason ?? '')), nowIso()),
-      ...admins.map((a) => notifyLink(env, a.id, 'space_request', v.id, '/admin/spaces', name)),
+      ...admins.flatMap((a) => notifyLink(env, a.id, 'space_request', v.id, '/admin/spaces', name)),
     ]);
     return json(id);
   });
@@ -433,7 +435,7 @@ async function reviewRequest({ env, actor, request, params }) {
     if (!approve) {
       await env.DB.batch([
         env.DB.prepare("update space_requests set status = 'declined', note = ?2, reviewed_by = ?3, reviewed_at = ?4 where id = ?1").bind(r.id, clean, actor.id, now),
-        notifyLink(env, r.requested_by, 'space_request_answer', actor.id, '/spaces/requests', 'declined'),
+        ...notifyLink(env, r.requested_by, 'space_request_answer', actor.id, '/spaces/requests', 'declined'),
         auditStatement(env, actor.id, 'space', 'Declined a Space request', { detail: r.name }),
       ]);
       return json({ status: 'declined' });
@@ -449,7 +451,7 @@ async function reviewRequest({ env, actor, request, params }) {
       env.DB.prepare('insert or ignore into space_members (space_id, profile_id, joined_at) values (?1, ?2, ?3)').bind(id, r.requested_by, now),
       env.DB.prepare('insert or ignore into space_moderators (space_id, profile_id) values (?1, ?2)').bind(id, r.requested_by),
       env.DB.prepare("update space_requests set status = 'approved', note = ?2, reviewed_by = ?3, reviewed_at = ?4, space_id = ?5 where id = ?1").bind(r.id, clean, actor.id, now, id),
-      notifyLink(env, r.requested_by, 'space_request_answer', actor.id, `/spaces/${slug}`, 'approved'),
+      ...notifyLink(env, r.requested_by, 'space_request_answer', actor.id, `/spaces/${slug}`, 'approved'),
       auditStatement(env, actor.id, 'space', 'Approved a Space request', { kind: 'space', target: id, after: { name: btrim(r.name) } }),
     ]);
     return json({ status: 'approved', spaceId: id, slug });
@@ -475,7 +477,7 @@ async function inviteMember({ env, actor, request, params }) {
     const id = crypto.randomUUID();
     await env.DB.batch([
       env.DB.prepare('insert into space_member_invites (id, space_id, invitee_id, invited_by, note, created_at) values (?1, ?2, ?3, ?4, ?5, ?6)').bind(id, s.id, target, v.id, btrim(String(note ?? '')), nowIso()),
-      notifyLink(env, target, 'space_invite', v.id, '/spaces/invites', s.name),
+      ...notifyLink(env, target, 'space_invite', v.id, '/spaces/invites', s.name),
     ]);
     return json(id);
   });
@@ -522,7 +524,7 @@ async function respondInvite({ env, actor, request, params }) {
       env.DB.prepare('update space_member_invites set status = ?2, responded_at = ?3 where id = ?1').bind(i.id, accept ? 'accepted' : 'declined', now),
       ...(accept ? [
         env.DB.prepare('insert or ignore into space_members (space_id, profile_id, joined_at) values (?1, ?2, ?3)').bind(s.id, actor.id, now),
-        notifyLink(env, i.invited_by, 'invite_accepted', actor.id, `/spaces/${s.slug}`, s.name),
+        ...notifyLink(env, i.invited_by, 'invite_accepted', actor.id, `/spaces/${s.slug}`, s.name),
       ] : []),
     ]);
     return json({ status: accept ? 'accepted' : 'declined', slug: s.slug });
