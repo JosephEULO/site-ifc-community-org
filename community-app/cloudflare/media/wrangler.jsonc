@@ -10,8 +10,15 @@
     "SUPABASE_URL": "https://puajnxvcjwaptzwfbabx.supabase.co",
     // The public (anon) key, the same one the app ships to every browser. Not a secret.
     "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB1YWpueHZjandhcHR6d2ZiYWJ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ0NjE2ODgsImV4cCI6MjExMDAzNzY4OH0.uM0L7N8XuHA25ioWv6SC6Sh-RsnilDulEhjNt_QgoxQ",
-    "APP_ORIGINS": "https://ifc-staging.pages.dev,http://localhost:5173"
+    "APP_ORIGINS": "https://ifc-staging.pages.dev,http://localhost:5173",
+    // Who checks sign-ins and permissions: "supabase" (Supabase Auth and can_upload_media / can_read_media) or "data"
+    // (the Cloudflare data service, for the app on VITE_BACKEND=cloudflare). See src/checks.ts.
+    "MEDIA_AUTH": "supabase"
   },
+  // For MEDIA_AUTH=data: the data service as a service binding (free plan, stays inside Cloudflare). Added with the
+  // deploy that switches this Worker over, once the data Worker it names is deployed (a binding to a Worker that
+  // doesn't exist stops the deploy). Without it, set DATA_URL to the data service's address instead.
+  // "services": [{ "binding": "DATA", "service": "ifc-data-staging" }],
   "env": {
     "dev": {
       "name": "ifc-media-dev",
@@ -20,8 +27,10 @@
       "vars": {
         "SUPABASE_URL": "https://ldkxsnszhotbrpmqwtvt.supabase.co",
         "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxka3hzbnN6aG90YnJwbXF3dHZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ0NTgyNDAsImV4cCI6MjExMDAzNDI0MH0.VVS-c-g0GWe2aHxJwMHcY_0bj7FAmRhCfBKQrOe6NO8",
-        "APP_ORIGINS": "http://localhost:5173"
+        "APP_ORIGINS": "http://localhost:5173",
+        "MEDIA_AUTH": "supabase"
       }
+      // For MEDIA_AUTH=data, after a comma: "services": [{ "binding": "DATA", "service": "ifc-data-dev" }]
     }
   }
   // MEDIA_SIGNING_KEY is a Worker secret, made once by the deploy workflow.

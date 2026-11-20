@@ -8,8 +8,8 @@
 import type { Member, Post, Viewer } from '../types';
 import type { WriteResult } from '../profile/schema';
 import { pictureSrc, toMember, toPictureJson, toPost, type PostRow } from '../api/supabaseApi';
-import { call, sessionToken, type DataError } from '../api/cloudflareClient';
-import { mediaConfig, signWithWorker } from '../media/provider';
+import { resourceFileLink } from '../api/cloudflareMedia';
+import { call, type DataError } from '../api/cloudflareClient';
 import type * as Mock from './mockCommunity';
 import { discussionProblems, listingProblems, pollProblems, resourceEditProblems, tagsIn } from './mockCommunity';
 import { toListing } from './supabaseCommunity';
@@ -210,9 +210,7 @@ export const addResourceVersion: typeof Mock.addResourceVersion = async (_claime
 export const resourceDownload: typeof Mock.resourceDownload = async (_claimed, _resourceId, version) => {
   if (version.linkUrl) return version.linkUrl;
   if (!version.filePath) return null;
-  const cfg = mediaConfig();
-  if (cfg.backend !== 'r2') return null;
-  try { return (await signWithWorker(cfg, sessionToken(), 'resources', version.filePath, 300, version.fileName)).url; } catch { return null; }
+  return resourceFileLink(version.filePath, version.fileName);
 };
 
 // Discussions -------------------------------------------------------------------------------------------------

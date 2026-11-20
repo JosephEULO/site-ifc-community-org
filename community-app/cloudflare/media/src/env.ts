@@ -41,4 +41,15 @@ export interface Env {
   APP_ORIGINS: string;
   /** Signs private file links. A Worker secret the deploy workflow makes once; nobody types it. */
   MEDIA_SIGNING_KEY: string;
+  /**
+   * Who answers "who is this?" and "may they?": "supabase" (the default, also when unset) asks Supabase Auth and
+   * public.can_upload_media / public.can_read_media with the member's Supabase sign-in; "data" asks the Cloudflare
+   * data service (/media/can-upload, /media/can-read) with the member's data-service session. Switching back is
+   * this one setting.
+   */
+  MEDIA_AUTH?: string;
+  /** The data service as a service binding (preferred: stays inside Cloudflare, no public round trip). */
+  DATA?: { fetch(request: Request): Promise<Response> };
+  /** The data service's address, used in "data" mode when there is no DATA binding (local runs, another account). */
+  DATA_URL?: string;
 }

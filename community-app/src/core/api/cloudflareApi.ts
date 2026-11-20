@@ -500,3 +500,6 @@ export const getStreamAdapter: typeof Mock.getStreamAdapter = () => {
   stream ??= import.meta.env.VITE_STREAM === 'cloudflare' ? createCloudflareStreamAdapter(dataServiceFunctions) : mockApi.getStreamAdapter();
   return stream;
 };
+
+// Piece 11: media.
+export { uploadAdapterFor, getSignedUrlCache, checkVideoLink, setMemberPicture, setSpacePicture } from './cloudflareMedia';

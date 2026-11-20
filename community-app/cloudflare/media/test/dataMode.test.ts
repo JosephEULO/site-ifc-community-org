@@ -1,0 +1,200 @@
+/**
+ * The media Worker with MEDIA_AUTH=data: the member's data-service session goes to the data service's
+ * /media/can-upload and /media/can-read (through the DATA binding, or DATA_URL), nothing is asked of Supabase and
+ * nothing is copied from it, and Script to Screen scripts can be uploaded and signed.
+ */
+import { describe, expect, it } from 'vitest';
+import { handle, type Deps } from '../src/index';
+import type { Env, R2Bucket } from '../src/env';
+
+const USER = '11111111-2222-4333-8444-555555555555';
+const OTHER = '99999999-2222-4333-8444-555555555555';
+const PROFILE = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+const CHALLENGE = 'cccccccc-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+const TOKEN = 'data-session-token-0123456789abcdefghijklmnop';
+
+function png(width: number, height: number): Uint8Array {
+  const b = new Uint8Array(64);
+  b.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]);
+  new DataView(b.buffer).setUint32(16, width);
+  new DataView(b.buffer).setUint32(20, height);
+  return b;
+}
+const pdf = () => new TextEncoder().encode('%PDF-1.7\n% a script\n');
+
+function fakeR2() {
+  const files = new Map<string, { bytes: Uint8Array; contentType?: string }>();
+  const bucket: R2Bucket = {
+    async get(key) {
+      const f = files.get(key);
+      return f ? { body: new Blob([f.bytes as Uint8Array<ArrayBuffer>]).stream(), httpEtag: '"e"', size: f.bytes.length, httpMetadata: { contentType: f.contentType } } : null;
+    },
+    async head(key) { const f = files.get(key); return f ? { size: f.bytes.length } : null; },
+    async put(key, value, options) { files.set(key, { bytes: value instanceof Uint8Array ? value : new Uint8Array(value as ArrayBuffer), contentType: options?.httpMetadata?.contentType }); },
+    async delete() {},
+  };
+  return { files, bucket };
+}
+
+interface Answer { allowed: boolean; user_id: string | null }
+type Asked = { url: string; auth: string | null; body: Record<string, string> };
+
+function setup(opts: { binding?: boolean; dataUrl?: string; mode?: string; upload?: Answer; read?: boolean; status?: number; down?: boolean } = {}) {
+  const r2 = fakeR2();
+  const asked: Asked[] = [];
+  const outside: string[] = [];
+  const answer = async (req: Request): Promise<Response> => {
+    if (opts.down) throw new Error('unreachable');
+    const body = (await req.json()) as Record<string, string>;
+    asked.push({ url: req.url, auth: req.headers.get('Authorization'), body });
+    if (opts.status) return new Response('{}', { status: opts.status });
+    if (req.url.endsWith('/media/can-upload')) return Response.json(opts.upload ?? { allowed: true, user_id: USER });
+    if (req.url.endsWith('/media/can-read')) return Response.json({ allowed: opts.read ?? true, user_id: USER });
+    return new Response('?', { status: 404 });
+  };
+  const env: Env = {
+    MEDIA: r2.bucket,
+    IMAGES: {
+      input() {
+        const t = {
+          transform() { return t; },
+          async output() { return { response: () => new Response(new Uint8Array([1, 2, 3])) }; },
+        };
+        return t;
+      },
+    },
+    SUPABASE_URL: 'https://proj.supabase.co',
+    SUPABASE_ANON_KEY: 'anon',
+    APP_ORIGINS: 'https://ifc-staging.pages.dev',
+    MEDIA_SIGNING_KEY: 'test-key',
+    MEDIA_AUTH: opts.mode ?? 'data',
+    ...(opts.binding === false ? {} : { DATA: { fetch: answer } }),
+    ...(opts.dataUrl ? { DATA_URL: opts.dataUrl } : {}),
+  };
+  const fetchFake = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const req = input instanceof Request ? input : new Request(String(input), init);
+    if (opts.dataUrl && req.url.startsWith(opts.dataUrl)) return answer(req);
+    outside.push(req.url);
+    return new Response('?', { status: 500 });
+  }) as typeof fetch;
+  const deps: Deps = { fetch: fetchFake, now: () => 1_800_000_000_000 };
+  return { env, deps, r2, asked, outside };
+}
+
+const uploadReq = (path: string, bytes: Uint8Array, token: string | null = TOKEN) =>
+  new Request('https://media.example/upload', { method: 'POST', headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), 'X-Upload-Path': path }, body: bytes as Uint8Array<ArrayBuffer> });
+const fileReq = (path: string, bytes: Uint8Array, bucket = 'challenge-scripts', token: string | null = TOKEN) =>
+  new Request('https://media.example/file', { method: 'POST', headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), 'X-Upload-Bucket': bucket, 'X-Upload-Path': path, Origin: 'https://ifc-staging.pages.dev' }, body: bytes as Uint8Array<ArrayBuffer> });
+const signReq = (bucket: string, path: string, token: string | null = TOKEN) =>
+  new Request('https://media.example/sign', { method: 'POST', headers: token ? { Authorization: `Bearer ${token}` } : {}, body: JSON.stringify({ bucket, path }) });
+
+describe('media Worker, data mode: uploads', () => {
+  it('asks the data service once, with the member’s own session, and files the picture under the id it gives', async () => {
+    const { env, deps, r2, asked, outside } = setup();
+    const path = `${USER}/picture/profile/${PROFILE}/avatar/abcdefgh12.png`;
+    const res = await handle(uploadReq(path, png(1000, 1000)), env, deps);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ bucket: 'pictures', path: `profile/${PROFILE}/avatar/800/abcdefgh12.webp` });
+    expect(asked).toEqual([{ url: 'https://data.internal/media/can-upload', auth: `Bearer ${TOKEN}`, body: { path } }]);
+    expect(outside).toEqual([]);
+    expect(r2.files.has(`originals/pictures/profile/${PROFILE}/avatar/abcdefgh12.png`)).toBe(true);
+  });
+
+  it('refuses visitors without asking, and says no when the data service does', async () => {
+    let s = setup();
+    expect((await handle(uploadReq(`${USER}/post/postpic0001.png`, png(10, 10), null), s.env, s.deps)).status).toBe(401);
+    expect(s.asked).toEqual([]);
+    s = setup({ upload: { allowed: false, user_id: null } });
+    expect((await handle(uploadReq(`${USER}/post/postpic0001.png`, png(10, 10)), s.env, s.deps)).status).toBe(401);
+    s = setup({ upload: { allowed: false, user_id: USER } });
+    const no = await handle(uploadReq(`${USER}/post/postpic0001.png`, png(10, 10)), s.env, s.deps);
+    expect(no.status).toBe(403);
+    expect(await no.json()).toEqual({ error: 'You can’t upload that here.' });
+    s = setup({ status: 401 });
+    expect((await handle(uploadReq(`${USER}/post/postpic0001.png`, png(10, 10)), s.env, s.deps)).status).toBe(401);
+    s = setup({ upload: { allowed: true, user_id: OTHER } });
+    expect((await handle(uploadReq(`${USER}/post/postpic0001.png`, png(10, 10)), s.env, s.deps)).status).toBe(400);
+    expect(s.r2.files.size).toBe(0);
+  });
+
+  it('uses DATA_URL when there is no binding', async () => {
+    const { env, deps, asked } = setup({ binding: false, dataUrl: 'https://api-dev.example.org/' });
+    const res = await handle(uploadReq(`${USER}/post/postpic0001.png`, png(100, 100)), env, deps);
+    expect(res.status).toBe(200);
+    expect(asked[0]!.url).toBe('https://api-dev.example.org/media/can-upload');
+  });
+
+  it('answers 503, not no, when the data service can’t be reached or isn’t set up', async () => {
+    for (const s of [setup({ down: true }), setup({ status: 500 }), setup({ binding: false })]) {
+      const res = await handle(uploadReq(`${USER}/post/postpic0001.png`, png(10, 10)), s.env, s.deps);
+      expect(res.status).toBe(503);
+      expect(await res.json()).toEqual({ error: 'Files can’t be checked right now. Try again in a minute.' });
+    }
+  });
+
+  it('MEDIA_AUTH picks the mode: "data" in any case, Supabase otherwise', async () => {
+    const upper = setup({ mode: 'DATA' });
+    expect((await handle(new Request('https://media.example/'), upper.env, upper.deps)).headers.get('Content-Type')).toBe('application/json');
+    expect(await (await handle(new Request('https://media.example/'), upper.env, upper.deps)).json()).toMatchObject({ auth: 'data' });
+    const other = setup({ mode: 'r2' });
+    expect(await (await handle(new Request('https://media.example/'), other.env, other.deps)).json()).toMatchObject({ auth: 'supabase' });
+  });
+});
+
+describe('media Worker, data mode: reading', () => {
+  it('asks can-read with the member’s session (none for a visitor), and copies nothing from Supabase', async () => {
+    const { env, deps, r2, asked, outside } = setup();
+    r2.files.set(`post-images/${USER}/postpic0001.webp`, { bytes: new Uint8Array([7]), contentType: 'image/webp' });
+    const ok = await handle(signReq('post-images', `${USER}/postpic0001.webp`), env, deps);
+    expect(ok.status).toBe(200);
+    const { url } = (await ok.json()) as { url: string };
+    expect((await handle(new Request(url), env, deps)).status).toBe(200);
+    expect(asked.at(-1)).toEqual({ url: 'https://data.internal/media/can-read', auth: `Bearer ${TOKEN}`, body: { bucket: 'post-images', path: `${USER}/postpic0001.webp` } });
+    await handle(signReq('portfolio', `${USER}/a.webp`, null), env, deps);
+    expect(asked.at(-1)!.auth).toBeNull();
+    expect((await handle(signReq('portfolio', `${USER}/old.webp`), env, deps)).status).toBe(404);
+    expect((await handle(new Request('https://media.example/pictures/old/avatar/400/a.webp'), env, deps)).status).toBe(404);
+    expect(outside).toEqual([]);
+  });
+
+  it('says no when the data service does', async () => {
+    const { env, deps } = setup({ read: false });
+    expect((await handle(signReq('resources', 'r1/v2/guide.pdf'), env, deps)).status).toBe(403);
+  });
+});
+
+describe('media Worker, data mode: Script to Screen scripts', () => {
+  const path = `${CHALLENGE}/${USER}/Abcdefgh1234.pdf`;
+
+  it('stores their own PDF and signs links to it', async () => {
+    const { env, deps, r2, asked } = setup();
+    const res = await handle(fileReq(path, pdf()), env, deps);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('https://ifc-staging.pages.dev');
+    expect(await res.json()).toEqual({ bucket: 'challenge-scripts', path, size: pdf().length });
+    expect(asked[0]!.body).toEqual({ path, bucket: 'challenge-scripts' });
+    expect(r2.files.get(`challenge-scripts/${path}`)?.contentType).toBe('application/pdf');
+    expect((await handle(fileReq(path, pdf()), env, deps)).status).toBe(409);
+    const signed = await handle(signReq('challenge-scripts', path), env, deps);
+    expect(signed.status).toBe(200);
+    expect((await handle(new Request(((await signed.json()) as { url: string }).url), env, deps)).status).toBe(200);
+  });
+
+  it('refuses what isn’t theirs, isn’t a PDF, or isn’t allowed', async () => {
+    let s = setup();
+    expect((await handle(fileReq(path, new TextEncoder().encode('<html>')), s.env, s.deps)).status).toBe(415);
+    expect((await handle(fileReq(`${CHALLENGE}/${OTHER}/Abcdefgh1234.pdf`, pdf()), s.env, s.deps)).status).toBe(400);
+    expect((await handle(fileReq(`${CHALLENGE}/${USER}/short.pdf`, pdf()), s.env, s.deps)).status).toBe(400);
+    expect((await handle(fileReq(path, pdf(), 'resources'), s.env, s.deps)).status).toBe(403);
+    expect((await handle(fileReq(path, pdf(), 'challenge-scripts', null), s.env, s.deps)).status).toBe(401);
+    expect(s.r2.files.size).toBe(0);
+    s = setup({ upload: { allowed: false, user_id: USER } });
+    expect((await handle(fileReq(path, pdf()), s.env, s.deps)).status).toBe(403);
+  });
+
+  it('in Supabase mode there is no script upload and no scripts bucket', async () => {
+    const s = setup({ mode: 'supabase' });
+    expect((await handle(fileReq(path, pdf()), s.env, s.deps)).status).toBe(404);
+    expect((await handle(signReq('challenge-scripts', path), s.env, s.deps)).status).toBe(400);
+  });
+});

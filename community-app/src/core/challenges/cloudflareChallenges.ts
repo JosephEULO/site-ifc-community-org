@@ -9,7 +9,7 @@
 import { adminStore } from '../api/adminStore';
 import { pictureSrc } from '../api/supabaseApi';
 import { call, type DataError } from '../api/cloudflareClient';
-import { NotOnCloudflareYet } from '../api/chooseBackend';
+import { challengeScriptLink, uploadChallengeScript } from '../api/cloudflareMedia';
 import type { WriteResult } from '../profile/schema';
 import type * as Mock from './mockChallenges';
 import { challengeProblems, entryProblems, isScript, type Challenge, type ChallengeEntry, type ChallengeKind } from './types';
@@ -95,12 +95,18 @@ export const submitChallengeEntry: typeof Mock.submitChallengeEntry = async (cla
   const existing = script ? (await listChallengeEntries(claimed, challengeId)).find((e) => e.mine) : undefined;
   const problems = entryProblems(d, script, Boolean(existing?.scriptPath));
   if (problems.length) return { ok: false, errors: problems };
-  // A new script needs a private file store, which hasn't moved yet; the script already entered stays.
-  if (script && d.scriptFile) return fail(new NotOnCloudflareYet('script uploads').message);
+  let scriptPath = existing?.scriptPath ?? '';
+  let scriptName = existing?.scriptName ?? '';
+  if (script && d.scriptFile) {
+    const up = await uploadChallengeScript(challengeId, d.scriptFile);
+    if (!up.ok) return up;
+    scriptPath = up.value.path;
+    scriptName = up.value.name;
+  }
   const r = await call<string>(`/challenges/${id(challengeId)}/entry`, {
     body: {
       title: d.title, logline: d.logline, credits: d.credits, filmUrl: script ? '' : d.filmUrl,
-      scriptPath: script ? existing?.scriptPath ?? '' : '', scriptName: script ? existing?.scriptName ?? '' : '', rightsConfirmed: d.rightsConfirmed,
+      scriptPath: script ? scriptPath : '', scriptName: script ? scriptName : '', rightsConfirmed: d.rightsConfirmed,
     },
   });
   return r.ok ? { ok: true, value: r.value } : fail(r.error);
@@ -125,4 +131,4 @@ export const clearChallengeVote: typeof Mock.clearChallengeVote = async (_claime
   done(await call(`/challenges/${id(challengeId)}/vote/clear`, { body: {} }));
 
 /** No link yet: scripts aren't stored on the data service (the screen says the script can't be opened here). */
-export const challengeScriptUrl: typeof Mock.challengeScriptUrl = async () => null;
+export const challengeScriptUrl: typeof Mock.challengeScriptUrl = async (_claimed, path) => (path ? challengeScriptLink(path) : null);

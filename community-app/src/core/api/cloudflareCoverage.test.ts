@@ -19,6 +19,7 @@ const PIECE_3 = [
   'getSpaces', 'getSpace', 'joinSpace', 'leaveSpace', 'getSpaceMembers', 'getSpaceInvites', 'createSpaceInvite', 'revokeSpaceInvite', 'previewSpaceInvite',
   'acceptSpaceInvite', 'setPageAbout', 'setPageShowAvatar', 'setMemberShowAvatar', 'getNotifications', 'getUnreadNotificationCount', 'markNotificationsRead',
 ];
+const PIECE_11_MEDIA = ['uploadAdapterFor', 'getSignedUrlCache', 'checkVideoLink', 'setMemberPicture', 'setSpacePicture'];
 const PIECE_5 = [
   'getAdminSettings', 'setCommunityModule', 'setSpaceModule', 'updateSpaceSettings', 'getAuditLog', 'addRole', 'setRoleRetired', 'editRole',
   'renameRoleGroup', 'addMember', 'changeMemberSignIn', 'createSpace',
@@ -96,7 +97,7 @@ describe('VITE_BACKEND=cloudflare', () => {
     const api = await import('./index');
     expect(api.BACKEND).toBe('cloudflare');
     expect(api.IS_LIVE).toBe(true);
-    for (const name of [...PIECE_1, ...PIECE_2, ...PIECE_3, ...PIECE_5]) expect(api.MOVED_TO_CLOUDFLARE.has(name), name).toBe(true);
+    for (const name of [...PIECE_1, ...PIECE_2, ...PIECE_3, ...PIECE_5, ...PIECE_11_MEDIA]) expect(api.MOVED_TO_CLOUDFLARE.has(name), name).toBe(true);
     const cf = await import('./cloudflareApi');
     expect(api.getSessionViewer).toBe(cf.getSessionViewer);
   });
