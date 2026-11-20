@@ -27,9 +27,11 @@ import { validatePostContent, MAX_COMMENT_CHARS } from '../profile/postSchema';
 import { richTextLength } from '../richtext';
 import { inviteProblems, reportProblems } from '../moderation/reports';
 import { RESEND_NOT_CONNECTED } from '../email/labEmails';
-import * as mockApi from './mockApi';
 import { setEventAbout, setEventShowAvatar } from '../eventsDir/cloudflareEventsDir';
 import { setProjectAbout, setProjectShowAvatar } from '../collab/cloudflareListings';
+import { createCloudflareStreamAdapter, type StreamAdapter } from '../media/stream';
+import { dataServiceFunctions } from '../live/cloudflareLive';
+import * as mockApi from './mockApi';
 import { call, read, dataUrl, setSessionToken, onSessionChange, type DataError } from './cloudflareClient';
 import type * as Mock from './mockApi';
 
@@ -490,3 +492,11 @@ export const markNotificationsRead: typeof Mock.markNotificationsRead = async (_
 
 // Piece 5: the Super Admin's settings (module switches, Space settings, roles, the audit log, adding members).
 export { addMember, changeMemberSignIn, addRole, createSpace, editRole, getAdminSettings, getAuditLog, renameRoleGroup, setCommunityModule, setRoleRetired, setSpaceModule, updateSpaceSettings } from './cloudflareAdmin';
+
+// Piece 8: Cloudflare Stream videos play through the data service's stream-video step instead of Supabase's function.
+// Uploads, pictures and signed links move with the media piece (11).
+let stream: StreamAdapter | null = null;
+export const getStreamAdapter: typeof Mock.getStreamAdapter = () => {
+  stream ??= import.meta.env.VITE_STREAM === 'cloudflare' ? createCloudflareStreamAdapter(dataServiceFunctions) : mockApi.getStreamAdapter();
+  return stream;
+};

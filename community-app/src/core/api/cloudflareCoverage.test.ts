@@ -54,6 +54,15 @@ describe('piece 6 with VITE_BACKEND=cloudflare', () => {
     for (const name of ['listChallenges', 'getChallenge', 'listChallengeEntries', 'saveChallenge', 'submitChallengeEntry'] as const) expect(challenges[name], name).toBe(cf[name]);
     expect(challenges.CHALLENGES_ARE_DEMO).toBe(false);
   });
+
+  it('piece 8: Live sessions and Meetings answer from the data service', async () => {
+    vi.stubEnv('VITE_BACKEND', 'cloudflare');
+    vi.resetModules();
+    const live = await import('../live/index');
+    const cf = await import('../live/cloudflareLive');
+    for (const name of ['liveAccess', 'liveNow', 'startSession', 'endSession', 'postLiveMessage', 'scheduleMeeting', 'startMeeting'] as const) expect(live[name], name).toBe(cf[name]);
+    expect(live.LIVE_IS_DEMO).toBe(false);
+  });
 });
 
 describe('VITE_BACKEND=cloudflare', () => {
