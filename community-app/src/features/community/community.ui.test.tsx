@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { routes } from '@/app/router';
 import { useSession } from '@/core/auth/session';
 import { savedPostIds } from '@/core/community/mockCommunity';
@@ -45,7 +45,12 @@ describe('Actors & Crew', () => {
 });
 
 describe('events, search and saved posts', () => {
+  // The sample events are fixed dates, so this test pins the clock (only Date, so timers and typing still run) to a day
+  // when the first sample event is still open for RSVPs. Without it the test starts failing once that event passes.
+  afterEach(() => { vi.useRealTimers(); });
+
   it('RSVP to an event, see it counted, and cancel', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-20T09:00:00Z') });
     useSession.setState({ accountId: 'member' });
     const user = userEvent.setup();
     renderAt('/events');
