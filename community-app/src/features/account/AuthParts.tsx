@@ -87,7 +87,11 @@ export function PasswordField({ label, name, value, onChange, error, autoComplet
  * "Continue with Google / Facebook". While a provider is off (no sign-in app yet) the button says
  * it's coming soon; in the preview it explains the demo accounts, as the mock's startOAuth() does.
  */
-export function OAuthButtons({ verb }: { verb?: string }) {
+/**
+ * `beforeStart` runs first and can stop the sign-in (the Join page uses it to ask for the Terms before leaving for
+ * Google or Facebook).
+ */
+export function OAuthButtons({ verb, beforeStart }: { verb?: string; beforeStart?: (provider: OAuthProvider) => boolean }) {
   const { t } = useT('account');
   const enabled = enabledOAuthProviders();
   const [message, setMessage] = useState<string | null>(null);
@@ -95,6 +99,7 @@ export function OAuthButtons({ verb }: { verb?: string }) {
 
   async function go(id: OAuthProvider, label: string) {
     setMessage(null);
+    if (beforeStart && !beforeStart(id)) return;
     if (BACKEND === 'supabase' && !enabled.includes(id)) return setMessage(oauthComingSoon(label));
     setBusy(id);
     const result = await startOAuth(id, callbackUrl());

@@ -1,0 +1,31 @@
+{
+  "names": {
+    "terms": "Termos de serviço",
+    "privacy": "Política de privacidade",
+    "deletion": "Desativação e exclusão de conta"
+  },
+  "Footer": {
+    "label": "Políticas"
+  },
+  "LegalPage": {
+    "eyebrow": "Políticas da Indie Film Collective",
+    "draftNote": "Ainda não publicada. Só você vê esta página até ativar Políticas legais em Admin, Módulos.",
+    "draftTextNote": "Rascunho de trabalho para revisão jurídica. Este texto não é definitivo e deve ser revisado por um advogado antes de ser publicado.",
+    "notYetTitle": "Esta página ainda não está disponível",
+    "notYetBody": "As políticas do Collective serão publicadas aqui em breve.",
+    "backHome": "Voltar ao início",
+    "deleteAside": "Excluir sua conta",
+    "deleteCta": "Exclua sua conta em Configurações",
+    "deleteSignedOut": "Para excluir sua conta, entre e abra Configurações, Seus dados.",
+    "signIn": "Entrar",
+    "otherPolicies": "Outras políticas"
+  },
+  "Consent": {
+    "label": "Concordo com os <terms>Termos de serviço</terms> e li a <privacy>Política de privacidade</privacy>.",
+    "newTab": "(as políticas abrem em uma nova aba)",
+    "required": "Marque a caixa para aceitar os Termos de serviço antes de continuar."
+  },
+  "Settings": {
+    "policyHint": "o que a exclusão da conta remove e o que fica"
+  }
+}

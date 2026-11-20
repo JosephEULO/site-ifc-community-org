@@ -322,6 +322,10 @@
       "label": "Languages",
       "description": "The site in English, Spanish, French and Portuguese: members pick their language in Settings, the footer or when they join, and the site’s own words, emails and notifications follow it. Also translates what members write into each reader’s language, with “See original” on every translation (free Cloudflare Workers AI allowance; the original shows with a Translate button when it runs out). Choose the languages and the translation switch just below this switch. Off: English only."
     },
+    "legal_policies": {
+      "label": "Legal policies",
+      "description": "The Terms of Service, Privacy Policy and Account Deactivation & Deletion pages, open to everyone without signing in, with links in the footer. New members tick a box to accept the Terms (and see the Privacy Policy) when they join or apply to Indie Film Lab, and each acceptance is kept with its date and policy version. Starts off: while it’s off only you see the pages, so you can read them over, and nobody is asked to accept anything."
+    },
     "onboarding": {
       "label": "Onboarding sign-ups",
       "description": "The sign-up card on the public front site saves each answer here, in Admin, Members, Onboarding, with an invite link and an Invite button for each person. While it’s off the card is refused and nothing is stored. Starts off."

@@ -2405,7 +2405,8 @@ function demoSession(): AccountSession | null {
 }
 
 /** Create an account with email and password. The live site then sends a confirmation email. */
-export function signUp(input: SignUpInput): Promise<WriteResult<{ needsEmailConfirmation: boolean }>> {
+/** `acceptedTerms`: they ticked the Terms box (Legal policies module); the live site keeps it on the new account. */
+export function signUp(input: SignUpInput & { acceptedTerms?: boolean }): Promise<WriteResult<{ needsEmailConfirmation: boolean }>> {
   const problems = issues(signUpSchema.safeParse(input));
   return delay(problems.length ? { ok: false, errors: problems } : { ok: false, errors: [demoAuthMessage()] });
 }

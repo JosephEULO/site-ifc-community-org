@@ -28,6 +28,7 @@ import { OnboardingClaim } from '@/features/account/OnboardingClaim';
 import { ServiceSync } from '@/features/services/ServiceSync';
 import { OutreachSync } from '@/features/outreach/OutreachSync';
 import { SiteFooter } from '@/features/outreach/SiteFooter';
+import { FooterPolicyLinks } from '@/features/legal/LegalLinks';
 import { useT } from '@/core/i18n';
 import { useNavLabels } from './navLabels';
 
@@ -233,9 +234,10 @@ export function AppShell() {
               </Suspense>
               <QuietBoundary name="SiteFooter"><SiteFooter /></QuietBoundary>
             </m.div>
-            {/* The site footer: the language picker (Languages module), on every page. */}
+            {/* The site footer, on every page: the language picker (Languages module) and the policy links (Legal policies module). */}
             <footer aria-label={t('AppShell.footer')} className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line/60 pt-4">
               <QuietBoundary name="LanguagePicker"><LanguagePicker variant="compact" /></QuietBoundary>
+              <QuietBoundary name="FooterPolicyLinks"><FooterPolicyLinks /></QuietBoundary>
             </footer>
           </main>
         </div>

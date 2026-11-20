@@ -14,6 +14,8 @@ import { useRefreshSession } from './SessionSync';
 import { AuthLayout, OAuthButtons, OrDivider, PasswordField, isDemoAnswer } from './AuthParts';
 import { HumanCheck } from '@/features/services/HumanCheck';
 import { useAfterWrite } from '@/core/useAfterWrite';
+import { acceptancesFor, recordPolicyAcceptances, rememberPendingAcceptance } from '@/core/legal';
+import { TermsConsent, termsRequired } from '@/features/legal/LegalLinks';
 
 type FieldKey = keyof SignUpInput;
 const ORDER: FieldKey[] = ['firstName', 'lastName', 'email', 'password'];
@@ -44,6 +46,9 @@ export function JoinPage() {
   const [errors, setErrors] = useState<string[]>([]);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  // The Terms box (Legal policies module): unticked to start, required before joining by email, Google or Facebook.
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [termsError, setTermsError] = useState<string | undefined>();
   const formRef = useRef<HTMLFormElement>(null);
   // An invite link from Admin, Members, Onboarding (file 67): fill in the form from the person's sign-up card, once.
   const [params] = useSearchParams();
@@ -81,11 +86,20 @@ export function JoinPage() {
 
   const problems = fieldErrors(input);
   const shown = showErrors ? problems : {};
+  const needsTerms = termsRequired();
+  /** False (and points at the box) when the Terms still need ticking. */
+  function termsOk(): boolean {
+    if (!needsTerms || acceptedTerms) return true;
+    setTermsError(t('legal:Consent.required'));
+    requestAnimationFrame(() => document.getElementById('join-accept-terms')?.focus());
+    return false;
+  }
   const set = (key: FieldKey) => (e: React.ChangeEvent<HTMLInputElement>) => setInput((v) => ({ ...v, [key]: e.target.value }));
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setErrors([]);
+    const termsFine = termsOk();
     if (Object.keys(problems).length) {
       setShowErrors(true);
       // Move to the first field that needs fixing.
@@ -93,10 +107,13 @@ export function JoinPage() {
       requestAnimationFrame(() => formRef.current?.querySelector<HTMLInputElement>(`[name="${first}"]`)?.focus());
       return;
     }
+    if (!termsFine) return;
     setPending(true);
-    const result = await signUp(input);
+    const result = await signUp({ ...input, acceptedTerms: needsTerms && acceptedTerms });
     if (result.ok) {
       setPending(false);
+      // Recorded once they're signed in (after the email confirmation); the account's sign-up record carries it too.
+      if (needsTerms) rememberPendingAcceptance('join');
       if (result.value.needsEmailConfirmation) return setSentTo(input.email.trim());
       await refreshSession();
       await claimPendingReferral(buildViewer(null));
@@ -111,6 +128,7 @@ export function JoinPage() {
     setPending(false);
     if (!demo.ok) return setErrors(demo.errors);
     signInAsJoined(demo.value.id);
+    if (needsTerms) await recordPolicyAcceptances(buildViewer(demo.value.id), acceptancesFor('join'));
     await claimPendingReferral(buildViewer(demo.value.id));
     await afterWrite();
     navigate('/welcome');
@@ -124,7 +142,15 @@ export function JoinPage() {
       footer={<>{t('JoinPage.alreadyAsk')} <Link to="/sign-in" className="text-tungsten hover:underline">{t('SignInPage.title')}</Link></>}
     >
       {invite && <p role="status" className="text-sm text-tungsten">{t('JoinPage.inviteFilled', { name: invite.firstName })}</p>}
-      <OAuthButtons />
+      {needsTerms && (
+        <TermsConsent id="join-accept-terms" checked={acceptedTerms} error={termsError}
+          onChange={(v) => { setAcceptedTerms(v); if (v) setTermsError(undefined); }} />
+      )}
+      <OAuthButtons beforeStart={(provider) => {
+        if (!termsOk()) return false;
+        if (needsTerms) rememberPendingAcceptance(provider === 'google' ? 'join_google' : 'join_facebook');
+        return true;
+      }} />
       <OrDivider />
       <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-4">
         <div className="grid gap-4 sm:grid-cols-2">

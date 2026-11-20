@@ -8,6 +8,9 @@ import {
 import type { LabAnswers } from '@/core/types';
 import { Button, MockBadge } from '@/design-system';
 import { t as translate, useT } from '@/core/i18n';
+import { useViewer } from '@/core/auth/useViewer';
+import { acceptancesFor, recordPolicyAcceptances } from '@/core/legal';
+import { TermsConsent, termsRequired } from '@/features/legal/LegalLinks';
 
 /** The Lab's interest options (stored in English, as written in applicationSchema.ts), in the language on screen. */
 const INTEREST_KEYS: Record<string, string> = {
@@ -109,11 +112,16 @@ export function ApplicationForm({ initial, submitLabel, pending, serverErrors, o
   serverErrors: string[];
   onSubmit: (answers: LabAnswers) => void;
 }) {
+  const { viewer } = useViewer();
   const [answers, setAnswers] = useState<LabAnswers>(() => initial ?? emptyLabAnswers());
   const [showErrors, setShowErrors] = useState(false);
   const errors = validateLabAnswers(answers);
   const set = <K extends keyof LabAnswers>(key: K, v: LabAnswers[K]) => setAnswers((a) => ({ ...a, [key]: v }));
   const { t } = useT('lab');
+  // The Terms box (Legal policies module): every application, a resubmission included, asks again.
+  const needsTerms = termsRequired();
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const termsMissing = needsTerms && !acceptedTerms;
 
   return (
     <form
@@ -121,10 +129,12 @@ export function ApplicationForm({ initial, submitLabel, pending, serverErrors, o
       className="flex flex-col gap-7"
       onSubmit={(e) => {
         e.preventDefault();
-        if (Object.keys(errors).length) {
+        if (Object.keys(errors).length || termsMissing) {
           setShowErrors(true);
+          if (termsMissing && !Object.keys(errors).length) requestAnimationFrame(() => document.getElementById('lab-accept-terms')?.focus());
           return;
         }
+        if (needsTerms) void recordPolicyAcceptances(viewer, acceptancesFor('lab_application'));
         onSubmit(answers);
       }}
     >
@@ -135,6 +145,10 @@ export function ApplicationForm({ initial, submitLabel, pending, serverErrors, o
         </div>
       )}
       {labQuestions.map((q) => <Question key={q.id} q={q} answers={answers} set={set} error={errors[q.id]} showErrors={showErrors} />)}
+      {needsTerms && (
+        <TermsConsent id="lab-accept-terms" checked={acceptedTerms} onChange={setAcceptedTerms}
+          error={showErrors && termsMissing ? t('legal:Consent.required') : undefined} />
+      )}
       {showErrors && Object.keys(errors).length > 0 && (
         <p role="alert" className="text-sm text-danger">{t('ApplicationForm.checkAnswers')}</p>
       )}
