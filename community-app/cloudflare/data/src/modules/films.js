@@ -5,6 +5,7 @@
 // Not here, on purpose: the AI guide's milestone job when a film is listed (private.guide_watch_films, piece 9, guides),
 // and push notifications (off). Video links are checked with private.is_reel_link only; nothing calls YouTube or Vimeo.
 import { anyone, member } from '../policies.js';
+import { guideJobStatements } from './guides.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { notifyStatement } from '../notify.js';
@@ -256,6 +257,7 @@ async function reviewFilm(env, actor, params, request) {
       listed_at = case when ?2 = 'listed' then coalesce(listed_at, ?5) else null end where id = ?1`).bind(f.id, d.decision, note || null, v.id, now),
     notifyStatement(env, f.owner_id, 'film_review', v.id, { link: '/screening/' + f.id, detail: d.decision }),
     auditStatement(env, v.id, 'content', d.decision === 'listed' ? 'Listed a film in the Screening room' : 'Declined a Screening room film'),
+    ...(await guideJobStatements(env, 'film', { old: f, next: { status: d.decision } })),
   ]);
   return json(true);
 }

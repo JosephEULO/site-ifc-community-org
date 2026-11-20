@@ -2,6 +2,7 @@
 // Cloudflare. Each route stands in for the Supabase table read, trigger or function named next to it, with the
 // same rules and the same words members see today.
 import { anyone, member } from '../policies.js';
+import { guideJobStatements } from './guides.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { moduleOn } from '../modules.js';
@@ -193,6 +194,8 @@ async function createPost({ env, actor, request }) {
       ...(await mentionStatements(env, post, null, v.id, body)),
       ...postFileStatements(env, id, media),
       ...postTagStatements(env, id, body),
+      // The guide's work this post starts (Supabase's guide triggers on posts), after the post's own insert.
+      ...(await guideJobStatements(env, 'post', { id, author_id: v.id, space_id: spaceId, body })),
     ]);
     return json(await loadPost(env, v, id));
   });
@@ -217,6 +220,7 @@ async function addComment({ env, actor, request, params }) {
       ...(await everyoneStatements(env, post, id, v.id, body)),
       ...(await mentionStatements(env, post, id, v.id, body)),
       ...(asker ? [notifyStatement(env, asker, 'answer', v.id, { post: post.id, comment: id })] : []),
+      ...(await guideJobStatements(env, 'comment', { id, post_id: post.id, author_id: v.id, body })),
       // private.notify_reply: the post's author hears of the reply, unless they were tagged in it. On a question the
       // answer notice stands instead (private.skip_reply_on_questions).
       ...(asker ? [] : [env.DB.prepare(`insert into notifications (profile_id, kind, actor_id, post_id, comment_id, created_at)
