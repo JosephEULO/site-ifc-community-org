@@ -14,18 +14,6 @@
     "art": { "label": "Production Design / Art Department", "glow": "Teal" },
     "lighting": { "label": "Lighting / Grip", "glow": "Lime Green" }
   },
-  "patterns": {
-    "solid": "Solid",
-    "dots": "Dots",
-    "stars": "Stars",
-    "bars": "Bars",
-    "stripes": "Diagonal stripes",
-    "checks": "Checks",
-    "waves": "Waves",
-    "sound": "Sound bars",
-    "triangles": "Triangles",
-    "zigzag": "Zigzag"
-  },
   "Pass": {
     "kicker": "Backstage pass",
     "also": "Also: {{roles}}",
@@ -41,16 +29,16 @@
   "Glow": {
     "title": "Glow necklace test card",
     "howTo": "In a dark room, hold each glow necklace next to its tile. Check from arm’s length and from across the room, with a few people (including anyone color blind). Note which pairs get mixed up.",
-    "footer": "Every pass also shows the role name, code and pattern, so color is never the only way to tell roles apart."
+    "footer": "Every pass also shows the role name, code and necklace color, so color is never the only way to tell roles apart."
   },
   "RoleColors": {
     "title": "Role colors",
-    "intro": "A color, a short code and a pattern for each group of roles. They outline members’ avatars and color the backstage passes. The code and pattern always ride with the color, so nobody has to tell colors apart in a dark room.",
+    "intro": "A solid color and a short code for each group of roles. They outline members’ avatars and color the backstage passes. The role name and code always ride with the color, so nobody has to tell colors apart in a dark room.",
     "off": "Role colors is off, so avatars have no outline yet. You can set the colors up here first.",
     "openModules": "Open Modules",
     "liveReadOnly": "These are the starting colors. Saving changes for everyone arrives with the move to Cloudflare; until then they can be changed in the preview.",
     "closeTitle": "Some colors are easy to mix up at a dark venue",
-    "closePair": "{{a}} and {{b}} look alike (difference {{d}}; under 12 is risky). A different color, code or pattern helps.",
+    "closePair": "{{a}} and {{b}} look alike (difference {{d}}; under 12 is risky). A different color or code helps.",
     "name": "Name",
     "namePlaceholder": "Group name",
     "code": "Code",
@@ -58,7 +46,6 @@
     "pickColor": "Pick a color for {{group}}",
     "hex": "Color code for {{group}}",
     "glow": "Necklace color",
-    "pattern": "Pattern",
     "retire": "Retire",
     "bringBack": "Bring back",
     "addGroup": "Add a group",
@@ -87,7 +74,7 @@
   "Printer": {
     "off": "Event Networking is off. You can set up and print passes here; members won’t see anything of it until it’s on.",
     "title": "Backstage passes",
-    "intro": "Print passes for an in-person event. Each pass shows the person’s primary role in their role color, with its code and pattern, their other roles, and a QR code to their profile.",
+    "intro": "Print passes for an in-person event. Each pass shows the person’s primary role on a band in their role color, with its code and necklace color, their other roles, and a QR code to their profile.",
     "untitledEvent": "Indie Film Collective event",
     "eventName": "Event name",
     "eventNamePlaceholder": "Rooftop Mixer",

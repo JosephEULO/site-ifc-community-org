@@ -2,19 +2,19 @@ import type { RoleColorGroup, RoleColorRule, RoleColorSettings } from './types';
 
 /**
  * Joey's ten event colors (Nov 20 spec), with shades picked to pull the risky pairs apart in low light:
- * a royal blue against a red-violet purple, an aqua teal against the green. Codes and patterns ride with every color.
+ * a royal blue against a red-violet purple, an aqua teal against the green. Codes and labels ride with every color; colors are solid, no patterns (Joey, Nov 20).
  */
 export const DEFAULT_GROUPS: RoleColorGroup[] = [
-  { id: 'directors', color: '#2F6BFF', code: 'DIR', pattern: 'solid' },
-  { id: 'producers', color: '#16A34A', code: 'PRO', pattern: 'dots' },
-  { id: 'actors', color: '#FFE14D', code: 'ACT', pattern: 'stars' },
-  { id: 'camera', color: '#D92D27', code: 'CAM', pattern: 'bars' },
-  { id: 'writers', color: '#A43FE0', code: 'WRI', pattern: 'stripes' },
-  { id: 'post', color: '#FF7A1A', code: 'PST', pattern: 'checks' },
-  { id: 'hmw', color: '#FF4FA3', code: 'HMW', pattern: 'waves' },
-  { id: 'sound', color: '#F4F4F4', code: 'SND', pattern: 'sound' },
-  { id: 'art', color: '#14B8A6', code: 'ART', pattern: 'triangles' },
-  { id: 'lighting', color: '#A3E635', code: 'LG', pattern: 'zigzag' },
+  { id: 'directors', color: '#2F6BFF', code: 'DIR' },
+  { id: 'producers', color: '#16A34A', code: 'PRO' },
+  { id: 'actors', color: '#FFE14D', code: 'ACT' },
+  { id: 'camera', color: '#D92D27', code: 'CAM' },
+  { id: 'writers', color: '#A43FE0', code: 'WRI' },
+  { id: 'post', color: '#FF7A1A', code: 'PST' },
+  { id: 'hmw', color: '#FF4FA3', code: 'HMW' },
+  { id: 'sound', color: '#F4F4F4', code: 'SND' },
+  { id: 'art', color: '#14B8A6', code: 'ART' },
+  { id: 'lighting', color: '#A3E635', code: 'LG' },
 ];
 
 /** Departments map one to one; Actors by category; the four roles with no department by hand. */

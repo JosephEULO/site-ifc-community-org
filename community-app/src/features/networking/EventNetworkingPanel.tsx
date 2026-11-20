@@ -1,6 +1,6 @@
 /**
  * Admin, Event Networking: the backstage pass printer (Event Networking plan, phase 1; Joey, Nov 20). Passes come from
- * member profiles or a spreadsheet, take each person's role color, code and pattern, and print in batches. Phase 1
+ * member profiles or a spreadsheet, take each person's role color and code, and print in batches. Phase 1
  * QR codes open the member's profile; event pages, check-in and the networking Space come in later phases.
  */
 import { useQuery } from '@tanstack/react-query';

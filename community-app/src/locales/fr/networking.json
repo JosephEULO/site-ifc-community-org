@@ -44,18 +44,6 @@
       "glow": "Vert citron"
     }
   },
-  "patterns": {
-    "solid": "Uni",
-    "dots": "Points",
-    "stars": "Étoiles",
-    "bars": "Barres",
-    "stripes": "Rayures diagonales",
-    "checks": "Damier",
-    "waves": "Vagues",
-    "sound": "Barres de son",
-    "triangles": "Triangles",
-    "zigzag": "Zigzag"
-  },
   "Pass": {
     "kicker": "Pass backstage",
     "also": "Aussi : {{roles}}",
@@ -71,16 +59,16 @@
   "Glow": {
     "title": "Carte test des colliers lumineux",
     "howTo": "Dans une pièce sombre, tenez chaque collier lumineux à côté de sa case. Regardez à bout de bras et depuis l’autre bout de la pièce, avec plusieurs personnes (dont une personne daltonienne si possible). Notez les paires que l’on confond.",
-    "footer": "Chaque pass affiche aussi le nom du rôle, son code et son motif : la couleur n’est jamais le seul moyen de distinguer les rôles."
+    "footer": "Chaque pass affiche aussi le nom du rôle, son code et la couleur du collier : la couleur n’est jamais le seul moyen de distinguer les rôles."
   },
   "RoleColors": {
     "title": "Couleurs des rôles",
-    "intro": "Une couleur, un code court et un motif pour chaque groupe de rôles. Ils entourent les avatars des membres et colorent les pass backstage. Le code et le motif accompagnent toujours la couleur, pour que personne n’ait à distinguer des couleurs dans une salle sombre.",
+    "intro": "Une couleur unie et un code court pour chaque groupe de rôles. Ils entourent les avatars des membres et colorent les pass backstage. Le nom du rôle et le code accompagnent toujours la couleur, pour que personne n’ait à distinguer des couleurs dans une salle sombre.",
     "off": "Couleurs des rôles est désactivé : les avatars n’ont pas encore de contour. Vous pouvez d’abord préparer les couleurs ici.",
     "openModules": "Ouvrir Modules",
     "liveReadOnly": "Voici les couleurs de départ. L’enregistrement pour tout le monde arrive avec le passage à Cloudflare ; d’ici là, on peut les modifier dans l’aperçu.",
     "closeTitle": "Certaines couleurs se confondent facilement dans un lieu sombre",
-    "closePair": "{{a}} et {{b}} se ressemblent (écart {{d}} ; en dessous de 12, c’est risqué). Une autre couleur, un autre code ou un autre motif aide.",
+    "closePair": "{{a}} et {{b}} se ressemblent (écart {{d}} ; en dessous de 12, c’est risqué). Une autre couleur ou un autre code aide.",
     "name": "Nom",
     "namePlaceholder": "Nom du groupe",
     "code": "Code",
@@ -88,7 +76,6 @@
     "pickColor": "Choisir une couleur pour {{group}}",
     "hex": "Code couleur de {{group}}",
     "glow": "Couleur du collier",
-    "pattern": "Motif",
     "retire": "Retirer",
     "bringBack": "Rétablir",
     "addGroup": "Ajouter un groupe",
@@ -117,7 +104,7 @@
   "Printer": {
     "off": "Event Networking est désactivé. Vous pouvez préparer et imprimer des pass ici ; les membres n’en verront rien tant qu’il n’est pas activé.",
     "title": "Pass backstage",
-    "intro": "Imprimez des pass pour un événement en personne. Chaque pass affiche le rôle principal de la personne dans sa couleur, avec son code et son motif, ses autres rôles et un code QR vers son profil.",
+    "intro": "Imprimez des pass pour un événement en personne. Chaque pass affiche le rôle principal de la personne sur un bandeau de sa couleur, avec son code et la couleur du collier, ses autres rôles et un code QR vers son profil.",
     "untitledEvent": "Événement Indie Film Collective",
     "eventName": "Nom de l’événement",
     "eventNamePlaceholder": "Soirée sur le toit",

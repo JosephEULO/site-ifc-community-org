@@ -3,7 +3,7 @@ import { glowLabel, groupLabel, type RoleColorSettings } from '@/core/roleColors
 import { bandStyle } from './BackstagePass';
 
 /**
- * A printable card for the dark-room test (plan, section 12): one tile per group with its color, pattern, code and
+ * A printable card for the dark-room test (plan, section 12): one tile per group with its solid color, code and
  * necklace name, to hold beside each glow necklace and check which pairs people mix up.
  */
 export function GlowTestCard({ settings, paper }: { settings: RoleColorSettings; paper: 'letter' | 'a4' }) {

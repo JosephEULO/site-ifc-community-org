@@ -1,5 +1,5 @@
 /**
- * Admin, Role colors (Event Networking plan, phase 1; Joey, Nov 20): a color, code and pattern for each group of
+ * Admin, Role colors (Event Networking plan, phase 1; Joey, Nov 20): a solid color and code for each group of
  * roles, and which group each role belongs to. Used by the avatar outlines and the backstage passes. Super Admin only.
  */
 import { useMemo, useState } from 'react';
@@ -11,7 +11,7 @@ import { isSuperAdmin } from '@/core/permissions';
 import { useT } from '@/core/i18n';
 import { categories, departments, departmentText, categoryText, roles, roleText } from '@/core/taxonomy';
 import {
-  colorDistance, DEFAULT_SETTINGS, groupForRole, groupLabel, HEX, PATTERN_IDS, patternLabel, roleColorStore, ROLE_COLORS_EDITABLE,
+  colorDistance, DEFAULT_SETTINGS, groupForRole, groupLabel, HEX, roleColorStore, ROLE_COLORS_EDITABLE,
   ruleSource, TOO_CLOSE, useRoleColorSettings, useRoleColorsOn, type RoleColorGroup, type RoleColorSettings,
 } from '@/core/roleColors';
 import { Button, Card, ErrorList, Notice } from '@/design-system';
@@ -66,7 +66,7 @@ export function RoleColorsPanel() {
   };
   const addGroup = () => {
     setDone(false);
-    setDraft((d) => ({ ...d, groups: [...d.groups, { id: `custom-${Date.now().toString(36)}`, color: '#8A8A8A', code: '', pattern: 'dots', label: '', custom: true }] }));
+    setDraft((d) => ({ ...d, groups: [...d.groups, { id: `custom-${Date.now().toString(36)}`, color: '#8A8A8A', code: '', label: '', custom: true }] }));
   };
   const setRoleGroup = (roleId: string, groupId: string) => {
     setDone(false);
@@ -131,11 +131,6 @@ export function RoleColorsPanel() {
                 </label>
                 <label className={`${labelClass} min-w-[8rem]`}>{t('RoleColors.glow')}
                   <input id={`rc-glow-${g.id}`} value={g.glow ?? ''} placeholder={g.custom ? '' : t(`groups.${g.id}.glow`)} disabled={!editable || g.retired} onChange={(e) => setGroup(g.id, { glow: e.target.value })} className={inputClass} />
-                </label>
-                <label className={`${labelClass} min-w-[8rem]`}>{t('RoleColors.pattern')}
-                  <select id={`rc-pattern-${g.id}`} value={g.pattern} disabled={!editable || g.retired} onChange={(e) => setGroup(g.id, { pattern: e.target.value as RoleColorGroup['pattern'] })} className={inputClass}>
-                    {PATTERN_IDS.map((p) => <option key={p} value={p}>{patternLabel(p)}</option>)}
-                  </select>
                 </label>
                 {editable && (
                   <Button type="button" variant="ghost" className="px-3 py-2" onClick={() => setGroup(g.id, { retired: !g.retired })}>

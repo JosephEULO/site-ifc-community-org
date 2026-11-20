@@ -44,18 +44,6 @@
       "glow": "Verde lima"
     }
   },
-  "patterns": {
-    "solid": "Liso",
-    "dots": "Puntos",
-    "stars": "Estrellas",
-    "bars": "Barras",
-    "stripes": "Rayas diagonales",
-    "checks": "Cuadros",
-    "waves": "Ondas",
-    "sound": "Barras de sonido",
-    "triangles": "Triángulos",
-    "zigzag": "Zigzag"
-  },
   "Pass": {
     "kicker": "Pase backstage",
     "also": "También: {{roles}}",
@@ -71,16 +59,16 @@
   "Glow": {
     "title": "Tarjeta de prueba de collares luminosos",
     "howTo": "En una sala a oscuras, pon cada collar luminoso junto a su recuadro. Míralo a un brazo de distancia y desde el otro lado de la sala, con varias personas (incluida alguna con daltonismo). Anota qué pares se confunden.",
-    "footer": "Cada pase muestra también el nombre del rol, su código y su patrón, así el color nunca es la única forma de distinguir los roles."
+    "footer": "Cada pase muestra también el nombre del rol, su código y el color del collar, así el color nunca es la única forma de distinguir los roles."
   },
   "RoleColors": {
     "title": "Colores de rol",
-    "intro": "Un color, un código corto y un patrón para cada grupo de roles. Rodean los avatares de los miembros y dan color a los pases backstage. El código y el patrón siempre acompañan al color, para que nadie tenga que distinguir colores en una sala oscura.",
+    "intro": "Un color sólido y un código corto para cada grupo de roles. Rodean los avatares de los miembros y dan color a los pases backstage. El nombre del rol y el código siempre acompañan al color, para que nadie tenga que distinguir colores en una sala oscura.",
     "off": "Colores de rol está desactivado, así que los avatares aún no tienen contorno. Puedes preparar los colores aquí primero.",
     "openModules": "Abrir Módulos",
     "liveReadOnly": "Estos son los colores iniciales. Guardar cambios para todos llega con el paso a Cloudflare; hasta entonces se pueden cambiar en la vista previa.",
     "closeTitle": "Algunos colores se confunden fácilmente en un lugar oscuro",
-    "closePair": "{{a}} y {{b}} se parecen (diferencia {{d}}; por debajo de 12 es arriesgado). Ayuda otro color, código o patrón.",
+    "closePair": "{{a}} y {{b}} se parecen (diferencia {{d}}; por debajo de 12 es arriesgado). Ayuda otro color u otro código.",
     "name": "Nombre",
     "namePlaceholder": "Nombre del grupo",
     "code": "Código",
@@ -88,7 +76,6 @@
     "pickColor": "Elige un color para {{group}}",
     "hex": "Código de color de {{group}}",
     "glow": "Color del collar",
-    "pattern": "Patrón",
     "retire": "Retirar",
     "bringBack": "Recuperar",
     "addGroup": "Añadir un grupo",
@@ -117,7 +104,7 @@
   "Printer": {
     "off": "Event Networking está desactivado. Puedes preparar e imprimir pases aquí; los miembros no verán nada hasta que lo actives.",
     "title": "Pases backstage",
-    "intro": "Imprime pases para un evento presencial. Cada pase muestra el rol principal de la persona en su color de rol, con su código y patrón, sus otros roles y un código QR a su perfil.",
+    "intro": "Imprime pases para un evento presencial. Cada pase muestra el rol principal de la persona en una banda de su color de rol, con su código y el color del collar, sus otros roles y un código QR a su perfil.",
     "untitledEvent": "Evento de Indie Film Collective",
     "eventName": "Nombre del evento",
     "eventNamePlaceholder": "Encuentro en la azotea",

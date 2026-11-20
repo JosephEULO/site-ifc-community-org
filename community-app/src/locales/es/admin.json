@@ -338,11 +338,11 @@
     },
     "role_colors": {
       "label": "Colores de rol",
-      "description": "Un color, un código corto y un patrón para cada grupo de roles de cine (Directores azul, Productores verde, Actores amarillo, etc.), que se editan en Admin, Colores de rol. Mientras está activado, el avatar de cada miembro lleva un contorno del color de su rol principal, gris para quien no tiene rol. Empieza desactivado."
+      "description": "Un color sólido y un código corto para cada grupo de roles de cine (Directores azul, Productores verde, Actores amarillo, etc.), que se editan en Admin, Colores de rol. Mientras está activado, el avatar de cada miembro lleva un contorno del color de su rol principal, gris para quien no tiene rol. Empieza desactivado."
     },
     "event_networking": {
       "label": "Event Networking",
-      "description": "Pases backstage para eventos presenciales: Admin, Event Networking los imprime por lotes (4 × 3, 3 × 4 o 4 × 6 pulgadas) a partir de los perfiles o de una hoja de cálculo, con el color, el código y el patrón del rol de cada persona y un código QR a su perfil. También imprime una tarjeta de prueba de collares luminosos. Empieza desactivado."
+      "description": "Pases backstage para eventos presenciales: Admin, Event Networking los imprime por lotes (4 × 3, 3 × 4 o 4 × 6 pulgadas) a partir de los perfiles o de una hoja de cálculo, con el color, el código y el color del collar del rol de cada persona y un código QR a su perfil. También imprime una tarjeta de prueba de collares luminosos. Empieza desactivado."
     }
   },
   "spaceModules": {

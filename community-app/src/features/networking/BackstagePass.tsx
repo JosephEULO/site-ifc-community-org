@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import type { CSSProperties } from 'react';
 import { useT } from '@/core/i18n';
-import { glowLabel, inkOn, PATTERNS, type RoleColorGroup } from '@/core/roleColors';
+import { glowLabel, inkOn, type RoleColorGroup } from '@/core/roleColors';
 import { IfcLogo } from '@/design-system';
 import { QrCode } from './qr';
 import type { PassPerson } from './people';
@@ -40,11 +40,10 @@ export function bandStyle(group: RoleColorGroup | null): CSSProperties {
     '--band-ink': inkOn(color),
     // The plate behind the words matches the text: light behind dark text, dark behind light text.
     '--plate': inkOn(color) === '#111111' ? 'rgb(255 255 255 / 0.72)' : 'rgb(0 0 0 / 0.5)',
-    '--pattern': group ? PATTERNS[group.pattern] : 'none',
   } as CSSProperties;
 }
 
-/** The front of a backstage pass (Joey's spec, Nov 20): logo, event, name, role band with code and pattern, QR. */
+/** The front of a backstage pass (Joey's spec, Nov 20): logo, event, name, solid role band with code and necklace color, QR. */
 export function PassFront({ person, group, event, options, number, rounded }: {
   person: PassPerson; group: RoleColorGroup | null; event: PassEvent; options: PassOptions; number: string; rounded?: boolean;
 }) {

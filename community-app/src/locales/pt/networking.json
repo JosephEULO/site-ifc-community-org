@@ -44,18 +44,6 @@
       "glow": "Verde-limão"
     }
   },
-  "patterns": {
-    "solid": "Liso",
-    "dots": "Bolinhas",
-    "stars": "Estrelas",
-    "bars": "Barras",
-    "stripes": "Listras diagonais",
-    "checks": "Xadrez",
-    "waves": "Ondas",
-    "sound": "Barras de som",
-    "triangles": "Triângulos",
-    "zigzag": "Zigue-zague"
-  },
   "Pass": {
     "kicker": "Passe backstage",
     "also": "Também: {{roles}}",
@@ -71,16 +59,16 @@
   "Glow": {
     "title": "Cartão de teste dos colares luminosos",
     "howTo": "Numa sala escura, segure cada colar luminoso ao lado do seu quadrado. Olhe à distância de um braço e do outro lado da sala, com algumas pessoas (incluindo alguém daltônico). Anote quais pares se confundem.",
-    "footer": "Cada passe também mostra o nome da função, o código e o padrão, então a cor nunca é a única forma de distinguir as funções."
+    "footer": "Cada passe também mostra o nome da função, o código e a cor do colar, então a cor nunca é a única forma de distinguir as funções."
   },
   "RoleColors": {
     "title": "Cores das funções",
-    "intro": "Uma cor, um código curto e um padrão para cada grupo de funções. Eles contornam os avatares dos membros e colorem os passes backstage. O código e o padrão sempre acompanham a cor, para ninguém precisar distinguir cores numa sala escura.",
+    "intro": "Uma cor sólida e um código curto para cada grupo de funções. Eles contornam os avatares dos membros e colorem os passes backstage. O nome da função e o código sempre acompanham a cor, para ninguém precisar distinguir cores numa sala escura.",
     "off": "Cores das funções está desligado, então os avatares ainda não têm contorno. Você pode preparar as cores aqui antes.",
     "openModules": "Abrir Módulos",
     "liveReadOnly": "Estas são as cores iniciais. Salvar para todos chega com a mudança para o Cloudflare; até lá, dá para alterá-las na prévia.",
     "closeTitle": "Algumas cores se confundem facilmente num lugar escuro",
-    "closePair": "{{a}} e {{b}} se parecem (diferença {{d}}; abaixo de 12 é arriscado). Outra cor, outro código ou outro padrão ajuda.",
+    "closePair": "{{a}} e {{b}} se parecem (diferença {{d}}; abaixo de 12 é arriscado). Outra cor ou outro código ajuda.",
     "name": "Nome",
     "namePlaceholder": "Nome do grupo",
     "code": "Código",
@@ -88,7 +76,6 @@
     "pickColor": "Escolher uma cor para {{group}}",
     "hex": "Código de cor de {{group}}",
     "glow": "Cor do colar",
-    "pattern": "Padrão",
     "retire": "Retirar",
     "bringBack": "Trazer de volta",
     "addGroup": "Adicionar um grupo",
@@ -117,7 +104,7 @@
   "Printer": {
     "off": "Event Networking está desligado. Você pode preparar e imprimir passes aqui; os membros não verão nada até que esteja ligado.",
     "title": "Passes backstage",
-    "intro": "Imprima passes para um evento presencial. Cada passe mostra a função principal da pessoa na cor da função, com código e padrão, as outras funções e um código QR para o perfil.",
+    "intro": "Imprima passes para um evento presencial. Cada passe mostra a função principal da pessoa numa faixa na cor da função, com código e cor do colar, as outras funções e um código QR para o perfil.",
     "untitledEvent": "Evento do Indie Film Collective",
     "eventName": "Nome do evento",
     "eventNamePlaceholder": "Encontro no terraço",

@@ -23,7 +23,6 @@
 .ifc-pass .name { font-weight: 900; line-height: 0.95; text-transform: uppercase; letter-spacing: -0.01em; overflow-wrap: break-word; }
 .ifc-pass .band { position: relative; display: flex; align-items: center; gap: 2.2cqw; color: var(--band-ink); }
 .ifc-pass .band::before { content: ''; position: absolute; inset: 0; background: var(--band); }
-.ifc-pass .band::after { content: ''; position: absolute; inset: 0; background-image: var(--pattern); background-size: var(--psize, 6cqw); }
 .ifc-pass .band > * { position: relative; z-index: 1; }
 .ifc-pass .code { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; background: rgb(0 0 0 / 0.85); color: #fff;
   border-radius: 1cqw; padding: 0.6cqw 1.4cqw; letter-spacing: 0.06em; }
@@ -92,7 +91,6 @@
 .ifc-glow-tile { position: relative; overflow: hidden; display: flex; align-items: flex-end; padding: 0.12in; color: var(--band-ink);
   -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .ifc-glow-tile::before { content: ''; position: absolute; inset: 0; background: var(--band); }
-.ifc-glow-tile::after { content: ''; position: absolute; inset: 0; background-image: var(--pattern); background-size: 16px; }
 .ifc-glow-tile > * { position: relative; z-index: 1; background: var(--plate); padding: 0.04in 0.08in; border-radius: 4px; }
 
 /* Printing: only the sheets print, edge to edge. */
