@@ -5,10 +5,13 @@
 import { BACKEND } from '../api/backend';
 import * as mock from './mockPerks';
 import * as live from './supabasePerks';
+import { chooseBackend } from '../api/chooseBackend';
+import * as cf from './cloudflarePerks';
 
 export * from './types';
-const api = (BACKEND === 'supabase' ? live : mock) as typeof mock;
-export const PERKS_ARE_DEMO = BACKEND !== 'supabase';
+// With VITE_BACKEND=cloudflare the data service answers (pieces 9 and 10).
+const api = chooseBackend(mock as typeof mock, live as unknown as typeof mock, cf as unknown as Partial<typeof mock>);
+export const PERKS_ARE_DEMO = BACKEND !== 'supabase' && BACKEND !== 'cloudflare';
 export const perksAccess = api.perksAccess;
 export const listPerks = api.listPerks;
 export const savePerk = api.savePerk;

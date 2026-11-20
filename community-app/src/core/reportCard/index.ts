@@ -5,10 +5,13 @@
 import { BACKEND } from '../api/backend';
 import * as mock from './mockReportCard';
 import * as live from './supabaseReportCard';
+import { chooseBackend } from '../api/chooseBackend';
+import * as cf from './cloudflareReportCard';
 
 export * from './types';
-const api = (BACKEND === 'supabase' ? live : mock) as typeof mock;
-export const REPORT_CARD_IS_DEMO = BACKEND !== 'supabase';
+// With VITE_BACKEND=cloudflare the data service answers (pieces 9 and 10).
+const api = chooseBackend(mock as typeof mock, live as unknown as typeof mock, cf as unknown as Partial<typeof mock>);
+export const REPORT_CARD_IS_DEMO = BACKEND !== 'supabase' && BACKEND !== 'cloudflare';
 export const reportCardAccess = api.reportCardAccess;
 export const getReportCardGuide = api.getReportCardGuide;
 export const listReportCardCompanies = api.listReportCardCompanies;

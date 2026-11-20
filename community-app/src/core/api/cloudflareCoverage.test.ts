@@ -63,6 +63,19 @@ describe('piece 6 with VITE_BACKEND=cloudflare', () => {
     for (const name of ['liveAccess', 'liveNow', 'startSession', 'endSession', 'postLiveMessage', 'scheduleMeeting', 'startMeeting'] as const) expect(live[name], name).toBe(cf[name]);
     expect(live.LIVE_IS_DEMO).toBe(false);
   });
+
+  it('pieces 9 and 10: outreach, the report card, SparkScore, perks and demo clean-up answer from the data service', async () => {
+    vi.stubEnv('VITE_BACKEND', 'cloudflare');
+    vi.resetModules();
+    const outreach = await import('../outreach/index');
+    expect(outreach.newsletterAdminStatus).toBe((await import('../outreach/cloudflareOutreach')).newsletterAdminStatus);
+    expect(outreach.OUTREACH_IS_DEMO).toBe(false);
+    const reportCard = await import('../reportCard/index');
+    expect(reportCard.listReportCardCompanies).toBe((await import('../reportCard/cloudflareReportCard')).listReportCardCompanies);
+    expect((await import('../memberScore/index')).getMyMemberScore).toBe((await import('../memberScore/cloudflareMemberScore')).getMyMemberScore);
+    expect((await import('../perks/index')).listPerks).toBe((await import('../perks/cloudflarePerks')).listPerks);
+    expect((await import('../demo/index')).removeDemoContent).toBe((await import('../demo/cloudflareDemo')).removeDemoContent);
+  });
 });
 
 describe('VITE_BACKEND=cloudflare', () => {
