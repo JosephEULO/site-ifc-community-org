@@ -18,6 +18,8 @@ async function startEmail({ env, request }) {
   const secret = authSecret(env);
   const email = String((await readJson(request)).email ?? '').trim().toLowerCase();
   if (email.length > 254 || !EMAIL.test(email)) return json({ result: 'invalid', field: 'email' }, 400);
+  // Demo and AI accounts moved from Supabase have addresses ending in .invalid: nobody can sign in as them.
+  if (email.endsWith('.invalid')) return json({ result: 'sent' });
   await tidy(env);
   const ip = await keyedHash(secret, 'ip', clientIp(request));
   if (!(await takeRequest(env, 'code_ip', ip, LIMITS.codesPerIpHour))) return json({ result: 'slow_down' }, 429);
@@ -43,6 +45,7 @@ async function verifyEmail({ env, request }) {
   const email = String(b.email ?? '').trim().toLowerCase();
   const code = String(b.code ?? '').replace(/\s+/g, '');
   if (!EMAIL.test(email) || !/^\d{6}$/.test(code)) return json({ result: 'invalid' }, 400);
+  if (email.endsWith('.invalid')) return json({ result: 'expired' }, 400);
   if (!(await takeRequest(env, 'verify_ip', await keyedHash(secret, 'ip', clientIp(request)), LIMITS.verifiesPerIpHour))) return json({ result: 'slow_down' }, 429);
 
   // One atomic statement: counts the try on the newest live code and uses it only if it matches.

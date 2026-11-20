@@ -14,3 +14,11 @@ Run the tests: `npm i -D miniflare` then `node --test test/worker.test.mjs`.
 Addresses the front site will use (same JSON as today):
 - `POST /onboarding-signup` (body: the ten card fields; answers `{"result": "ok" | "off" | "invalid" | "slow_down" | "busy"}`)
 - `GET /front-site-settings` (answers `{"sections": {...}, "hero": {...}}`, cached for a minute)
+
+## The data move from Supabase (tools/move-data)
+
+- `migrations/0006_full_schema.sql`: every Supabase table in D1 (153 new, plus missing columns on the 5 above).
+- `tools/move-data/move.mjs`: `export` (reads Supabase with the service key from the environment, read only), `build` (D1 statements), `load-local` (dry run into a throwaway local D1: counts and links), `load-remote` (named database only, `--confirm` with the same name, restore point first, refuses a database that already has members). Reports hold counts only.
+- `tools/move-data/synthetic.mjs`: made-up rows for every table, for rehearsals without member data.
+- `.github/workflows/cloudflare-data-staging.yml`: staging steps, each run only by pushing this commit to its own `run/` branch (see the file's header).
+- `npm test` runs all of it, 30 tests.

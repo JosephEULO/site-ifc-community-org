@@ -36,6 +36,23 @@ export async function tidy(env) {
   ]);
 }
 
+// Handles follow the community's rule: 3 to 30 characters, lowercase letters and digits joined by single hyphens.
+export function handleBase(name) {
+  const h = String(name || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24).replace(/-+$/, '');
+  return h.length >= 3 ? h : (h + '-member').replace(/^-/, '');
+}
+
+async function freeHandle(env, name) {
+  const base = handleBase(name);
+  for (let i = 0; i < 6; i++) {
+    const h = i === 0 ? base : `${base}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const taken = await env.DB.prepare('select 1 from profiles where handle = ?1').bind(h).first();
+    if (!taken) return h;
+  }
+  return `${base}-${crypto.randomUUID().slice(0, 4)}`;
+}
+
 const nameFromEmail = (email) => email.split('@')[0].replace(/[._+-]+/g, ' ').trim().slice(0, 80) || 'New member';
 
 // Finds the member for a proven email (a correct code, or Google saying the email is verified), or makes one.
@@ -52,8 +69,9 @@ export async function signInProven(env, { provider, subject, email, name }) {
       if (!(await moduleOn(env, 'open_join'))) throw new HttpError(403, 'join_closed');
       profileId = crypto.randomUUID();
       isNew = true;
-      await env.DB.prepare('insert into profiles (id, email, display_name) values (?1, ?2, ?3)')
-        .bind(profileId, email, (name || '').trim().slice(0, 80) || nameFromEmail(email)).run();
+      const displayName = (name || '').trim().slice(0, 80) || nameFromEmail(email);
+      await env.DB.prepare('insert into profiles (id, email, display_name, handle) values (?1, ?2, ?3, ?4)')
+        .bind(profileId, email, displayName, await freeHandle(env, displayName)).run();
     }
     await env.DB.prepare('insert or ignore into auth_identities (provider, subject, profile_id, email) values (?1, ?2, ?3, ?4)')
       .bind(provider, subject, profileId, email).run();

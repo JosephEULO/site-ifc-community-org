@@ -1,0 +1,144 @@
+// The Supabase -> D1 data move: shared pieces (schema, row translation, load order, SQL writing, counts).
+// Nothing here talks to a network; move.mjs does the reading and loading.
+import { readFileSync } from 'node:fs';
+
+export const schema = JSON.parse(readFileSync(new URL('./schema.json', import.meta.url), 'utf8'));
+
+// Short-lived Supabase-only tables that are not moved (they rebuild themselves).
+export const SKIP = new Set(['private_handle_holds', 'private_human_passes']);
+// Tables the D1 migrations already seed: Supabase's rows replace the seeded ones.
+export const REPLACE = new Set(['community_modules', 'front_site_settings']);
+
+export const tablesToMove = () => schema.tables.filter((t) => !SKIP.has(t.name));
+
+// Parents before children, so every link already exists when a row arrives. Cycles fall back to
+// "defer foreign keys", which D1 checks at the end of each file.
+export function loadOrder(tables = tablesToMove()) {
+  const byName = new Map(tables.map((t) => [t.name, t]));
+  const done = new Set(), order = [], visiting = new Set();
+  const visit = (t) => {
+    if (done.has(t.name) || visiting.has(t.name)) return;
+    visiting.add(t.name);
+    for (const f of t.fks) if (f.ref !== t.name && byName.has(f.ref)) visit(byName.get(f.ref));
+    visiting.delete(t.name);
+    done.add(t.name);
+    order.push(t);
+  };
+  for (const t of [...tables].sort((a, b) => a.name.localeCompare(b.name))) visit(t);
+  return order;
+}
+
+const isoOrNull = (v) => {
+  if (v === null || v === undefined) return null;
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? String(v) : d.toISOString();
+};
+
+// One Supabase value (as PostgREST / row_to_json gives it) -> the D1 value.
+export function translateValue(type, v, enums = schema.enums) {
+  if (v === null || v === undefined) return null;
+  if (type === 'bool') return v === true || v === 't' || v === 'true' ? 1 : 0;
+  if (type === 'jsonb' || type === 'json') return typeof v === 'string' ? (isJson(v) ? v : JSON.stringify(v)) : JSON.stringify(v);
+  if (type.startsWith('_')) return JSON.stringify(Array.isArray(v) ? v : pgArray(v));
+  if (type === 'timestamptz' || type === 'timestamp') return isoOrNull(v);
+  if (type === 'bytea') return { blobHex: String(v).replace(/^\\x/, '') };
+  if (['int2', 'int4', 'int8', 'numeric', 'float4', 'float8'].includes(type)) return typeof v === 'number' ? v : Number(v);
+  if (enums[type] && !enums[type].includes(v)) throw new Error(`value "${v}" is not allowed for ${type}`);
+  return v;
+}
+
+function isJson(s) { try { JSON.parse(s); return true; } catch { return false; } }
+// Postgres text form of a list ({a,"b c"}) in case a list arrives as text.
+function pgArray(s) {
+  const inner = String(s).replace(/^\{|\}$/g, '');
+  if (!inner) return [];
+  return inner.match(/("([^"\\]|\\.)*"|[^,]+)/g).map((x) => x.startsWith('"') ? JSON.parse(x) : x);
+}
+
+// Rows that need more than a type change.
+export function translateRow(table, row, ctx) {
+  const out = {};
+  // A column missing from the export is left out, so D1's default fills it.
+  for (const [name, type] of table.cols) if (row[name] !== undefined) out[name] = translateValue(type, row[name]);
+  if (table.name === 'profiles') {
+    const isDemo = row.is_demo === true || row.is_ai === true;
+    const email = ctx.emails.get(row.id);
+    // Demo and AI accounts get an address that can never receive mail, so nobody can sign in as them.
+    out.email = isDemo || !email ? `${row.id}@demo.invalid` : String(email).toLowerCase();
+    if (out.created_at) out.updated_at = out.created_at;
+  }
+  if (table.name === 'audit_log') {
+    out.action = 'moved_from_supabase';
+    if (out.at) out.created_at = out.at;
+    // D1 keeps "detail" as JSON; plain words become a JSON string.
+    if (out.detail !== null && !isJson(out.detail)) out.detail = JSON.stringify(out.detail);
+    if (out.detail === null) out.detail = '{}';
+  }
+  return out;
+}
+
+const q = (n) => '"' + n.replace(/"/g, '""') + '"';
+export function sqlLiteral(v) {
+  if (v === null || v === undefined) return 'null';
+  if (typeof v === 'object' && v.blobHex !== undefined) return `X'${v.blobHex}'`;
+  if (typeof v === 'number') return Number.isFinite(v) ? String(v) : 'null';
+  return "'" + String(v).replace(/'/g, "''") + "'";
+}
+
+// SQL statements for one table, a few rows per statement, each statement under D1's 100 KB limit.
+export function insertStatements(table, rows, maxBytes = 90_000) {
+  // Rows with the same columns share statements (a real export gives every row the same columns).
+  const groups = new Map();
+  for (const r of rows) {
+    const key = Object.keys(r).join('\u0000');
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(r);
+  }
+  return [...groups.values()].flatMap((g) => insertGroup(table, g, maxBytes));
+}
+
+function insertGroup(table, rows, maxBytes) {
+  const cols = Object.keys(rows[0]);
+  const verb = REPLACE.has(table.name) ? 'insert or replace' : 'insert';
+  const head = `${verb} into ${q(table.name)} (${cols.map(q).join(', ')}) values `;
+  const stmts = [];
+  let cur = [];
+  let size = head.length;
+  for (const r of rows) {
+    const tuple = '(' + cols.map((c) => sqlLiteral(r[c])).join(', ') + ')';
+    if (cur.length && size + tuple.length + 2 > maxBytes) { stmts.push(head + cur.join(', ') + ';'); cur = []; size = head.length; }
+    cur.push(tuple);
+    size += tuple.length + 2;
+  }
+  if (cur.length) stmts.push(head + cur.join(', ') + ';');
+  return stmts;
+}
+
+// Splits the whole move into files that D1 runs one at a time.
+export function buildFiles(order, rowsByTable, maxFileBytes = 900_000) {
+  const files = [];
+  let cur = ['PRAGMA defer_foreign_keys = true;'];
+  let size = 0;
+  for (const t of order) {
+    for (const s of insertStatements(t, rowsByTable.get(t.name) || [])) {
+      if (size + s.length > maxFileBytes && cur.length > 1) { files.push(cur.join('\n') + '\n'); cur = ['PRAGMA defer_foreign_keys = true;']; size = 0; }
+      cur.push(s);
+      size += s.length;
+    }
+  }
+  if (cur.length > 1) files.push(cur.join('\n') + '\n');
+  return files;
+}
+
+// Source counts vs D1 counts. Seeded tables may hold a few extra Worker-only rows.
+export function compareCounts(source, target) {
+  const rows = [];
+  let ok = true;
+  for (const [name, n] of Object.entries(source)) {
+    const got = target[name] ?? 0;
+    const good = REPLACE.has(name) ? got >= n : got === n;
+    if (!good) ok = false;
+    rows.push({ table: name, supabase: n, d1: got, ok: good });
+  }
+  return { ok, rows };
+}
