@@ -17,10 +17,13 @@ export interface PassEvent {
 }
 
 /** Long names and roles shrink to fit instead of breaking mid-word ("Cinematographer" stays one word). */
-export function fitScale(text: string, fits: number, floor = 0.55): number {
+export function fitScale(text: string, fits: number, floor = 0.55, lines = 2.2): number {
   const longest = Math.max(1, ...text.split(/\s+/).map((w) => w.length));
-  return Math.max(floor, Math.min(1, fits / longest, (fits * 2.2) / Math.max(1, text.length)));
+  return Math.max(floor, Math.min(1, fits / longest, (fits * lines) / Math.max(1, text.length)));
 }
+
+/** On a 4 x 3 pass the role keeps to one line where it can, so the band stays short and the name keeps its room. */
+const ROLE_LINES: Record<PassSize, number> = { s43: 1.3, s34: 2.2, s46: 2.2 };
 
 /** Names may shrink further than roles, so a long single-word surname stays whole on a 4 x 3 pass (code check, Low 3). */
 export const NAME_FLOOR = 0.42;
@@ -54,7 +57,15 @@ export function PassFront({ person, group, event, options, number, rounded }: {
   const [primary, ...more] = person.roles;
   const glow = group ? glowLabel(group) : '';
   const moreLine = options.showMore && more.length ? t('Pass.also', { roles: more.map((r) => r.text).join(' · ') }) : '';
-  const metaParts = [options.showChapter ? person.chapter : '', options.showNumber ? number : ''].filter(Boolean);
+  const chapter = options.showChapter ? person.chapter : '';
+  const passNo = options.showNumber ? number : '';
+  const meta = (
+    <div className="meta">
+      {chapter}
+      {chapter && passNo ? ' · ' : null}
+      {passNo && <span className="num">{passNo}</span>}
+    </div>
+  );
   const qr = person.qrUrl ? (
     <div className="qrbox">
       <div className="qr"><QrCode value={person.qrUrl} label={t('Pass.qrProfile', { name: person.name })} /></div>
@@ -64,7 +75,7 @@ export function PassFront({ person, group, event, options, number, rounded }: {
   const band = (
     <div className="band" style={bandStyle(group)}>
       <span className="code">{group?.code ?? '—'}</span>
-      <span className="role" style={{ '--fit': fitScale(primary?.text ?? t('Pass.noRole'), ROLE_FITS[options.size]) } as CSSProperties}>{primary?.text ?? t('Pass.noRole')}</span>
+      <span className="role" style={{ '--fit': fitScale(primary?.text ?? t('Pass.noRole'), ROLE_FITS[options.size], 0.55, ROLE_LINES[options.size]) } as CSSProperties}>{primary?.text ?? t('Pass.noRole')}</span>
       {glow && <span className="glow">{t('Pass.necklace', { color: glow })}</span>}
     </div>
   );
@@ -81,13 +92,18 @@ export function PassFront({ person, group, event, options, number, rounded }: {
       {options.size === 's43' ? (
         <div className="inner">
           {head}
-          <div className="evt">{[event.name, event.when].filter(Boolean).join(' · ')}</div>
-          <div className="name" style={{ '--fit': fitScale(person.name, NAME_FITS[options.size], NAME_FLOOR) } as CSSProperties}>{person.name}</div>
-          {qr}
+          {/* The QR shrinks to the room above the band rather than sliding under it (Governor, report 42). */}
+          <div className="top">
+            <div className="who">
+              <div className="evt">{[event.name, event.when].filter(Boolean).join(' · ')}</div>
+              <div className="name" style={{ '--fit': fitScale(person.name, NAME_FITS[options.size], NAME_FLOOR) } as CSSProperties}>{person.name}</div>
+            </div>
+            {qr}
+          </div>
           {band}
           <div className="bottom">
             <div className="more">{moreLine}</div>
-            <div className="meta">{metaParts.join(' · ')}</div>
+            {meta}
           </div>
         </div>
       ) : (
@@ -99,7 +115,7 @@ export function PassFront({ person, group, event, options, number, rounded }: {
           <div className="lower">
             <div>
               {moreLine && <div className="more">{moreLine}</div>}
-              <div className="meta">{metaParts.join(' · ')}</div>
+              {meta}
             </div>
             {qr}
           </div>

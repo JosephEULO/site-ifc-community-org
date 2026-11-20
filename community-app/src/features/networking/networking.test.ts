@@ -85,3 +85,17 @@ describe('code check Lows (Nov 20)', () => {
     expect(peopleFromCsv(`name,profile link\nAna,${long}\n`)[0]!.qrUrl).toBeUndefined();
   });
 });
+
+describe('Governor report 42 (Nov 20)', () => {
+  it('passes from profiles use the title the member chose to show (Show as)', () => {
+    const p = personFromMember({ id: 'm1', handle: 'maya', displayName: 'Maya', roles: [{ roleId: 'writer', rank: 2 }, { roleId: 'actor', rank: 1, displayLabel: 'Actress' }] } as never, COMMUNITY_ORIGIN);
+    expect(p.roles.map((r) => [r.roleId, r.text])).toEqual([['actor', 'Actress'], ['writer', 'Writer']]);
+  });
+
+  it('a 4 x 3 role keeps to one line where it can', async () => {
+    const { fitScale } = await import('./BackstagePass');
+    expect(fitScale('Production Designer', 11, 0.55, 1.3)).toBeCloseTo((11 * 1.3) / 19);
+    expect(fitScale('Production Designer', 11)).toBe(1);
+  });
+});
+

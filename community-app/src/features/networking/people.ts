@@ -1,6 +1,6 @@
 /** Who gets a pass: members picked in Admin, or rows from a spreadsheet (names and roles typed by the team). */
-import { getRole, roles, roleText } from '@/core/taxonomy';
-import { groupForRole, rankedRoleIds, type RoleColorGroup, type RoleColorSettings } from '@/core/roleColors';
+import { getRole, roles, roleText, roleTitleText } from '@/core/taxonomy';
+import { groupForRole, type RoleColorGroup, type RoleColorSettings } from '@/core/roleColors';
 import type { Member } from '@/core/types';
 
 export interface PassRole {
@@ -25,10 +25,11 @@ export function personFromMember(m: Member, origin: string): PassPerson {
   return {
     key: m.id,
     name: m.displayName,
-    roles: rankedRoleIds(m.roles).slice(0, 3).map((id) => {
-      const role = getRole(id);
-      return { roleId: id, text: role ? roleText(role) : id };
-    }),
+    // The title each role shows on the member's profile ("Show as", e.g. Actress), translated (Governor, report 42).
+    roles: [...(m.roles ?? [])].sort((a, b) => a.rank - b.rank).slice(0, 3).map((s) => ({
+      roleId: s.roleId,
+      text: getRole(s.roleId) ? roleTitleText(s) : s.roleId,
+    })),
     qrUrl: m.handle ? `${origin}/members/${m.handle}` : undefined,
   };
 }
