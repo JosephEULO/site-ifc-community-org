@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { matchRole, parseCsv, peopleFromCsv } from './people';
+import { COMMUNITY_ORIGIN } from '@/core/legal';
+import { MAX_LINK, matchRole, parseCsv, peopleFromCsv, personFromMember, safeLink } from './people';
 import { mirrorRows } from './PrintSheets';
-import { passNumber } from './EventNetworkingPanel';
+import { passNumber, pickableMembers } from './EventNetworkingPanel';
 
 describe('backstage pass printer', () => {
   it('reads CSV with quotes, doubled quotes, semicolons and CRLF', () => {
@@ -50,5 +51,37 @@ describe('long names and roles on a pass', () => {
     expect(fitScale('Producer', 11)).toBe(1);
     expect(fitScale('Cinematographer', 11)).toBeCloseTo(11 / 15);
     expect(fitScale('Supercalifragilisticexpialidocious', 10)).toBe(0.55);
+  });
+});
+
+describe('code check Lows (Nov 20)', () => {
+  it('Low 1: pass QR codes point at the community address', () => {
+    const p = personFromMember({ id: 'm1', handle: 'ana', displayName: 'Ana', roles: [] } as never, COMMUNITY_ORIGIN);
+    expect(p.qrUrl).toBe('https://community.theindiefilmcollective.org/members/ana');
+  });
+
+  it('Low 2: demo people and AI accounts are never offered for passes', () => {
+    const members = [
+      { id: 'a', displayName: 'Ana Real' },
+      { id: 'b', displayName: 'Ben Demo', isDemo: true },
+      { id: 'c', displayName: 'Cy Bot', isAi: true },
+    ];
+    expect(pickableMembers(members, '').map((m) => m.id)).toEqual(['a']);
+    expect(pickableMembers(members, 'ben')).toEqual([]);
+  });
+
+  it('Low 3: a long single-word name shrinks further than a role and stays whole', async () => {
+    const { fitScale, NAME_FLOOR } = await import('./BackstagePass');
+    const surname = 'Wolfeschlegelsteinhaus';
+    expect(fitScale(surname, 10, NAME_FLOOR)).toBeCloseTo(10 / surname.length);
+    expect(fitScale(surname, 10)).toBe(0.55);
+  });
+
+  it('Low 4: overlong links are left off passes', () => {
+    const long = `https://example.com/?${'x'.repeat(MAX_LINK)}`;
+    expect(safeLink(long)).toBeUndefined();
+    expect(safeLink(' https://example.com/reel ')).toBe('https://example.com/reel');
+    expect(safeLink('javascript:alert(1)')).toBeUndefined();
+    expect(peopleFromCsv(`name,profile link\nAna,${long}\n`)[0]!.qrUrl).toBeUndefined();
   });
 });

@@ -17,10 +17,13 @@ export interface PassEvent {
 }
 
 /** Long names and roles shrink to fit instead of breaking mid-word ("Cinematographer" stays one word). */
-export function fitScale(text: string, fits: number): number {
+export function fitScale(text: string, fits: number, floor = 0.55): number {
   const longest = Math.max(1, ...text.split(/\s+/).map((w) => w.length));
-  return Math.max(0.55, Math.min(1, fits / longest, (fits * 2.2) / Math.max(1, text.length)));
+  return Math.max(floor, Math.min(1, fits / longest, (fits * 2.2) / Math.max(1, text.length)));
 }
+
+/** Names may shrink further than roles, so a long single-word surname stays whole on a 4 x 3 pass (code check, Low 3). */
+export const NAME_FLOOR = 0.42;
 const NAME_FITS: Record<PassSize, number> = { s43: 10, s34: 12, s46: 11 };
 const ROLE_FITS: Record<PassSize, number> = { s43: 11, s34: 11, s46: 11 };
 
@@ -79,7 +82,7 @@ export function PassFront({ person, group, event, options, number, rounded }: {
         <div className="inner">
           {head}
           <div className="evt">{[event.name, event.when].filter(Boolean).join(' · ')}</div>
-          <div className="name" style={{ '--fit': fitScale(person.name, NAME_FITS[options.size]) } as CSSProperties}>{person.name}</div>
+          <div className="name" style={{ '--fit': fitScale(person.name, NAME_FITS[options.size], NAME_FLOOR) } as CSSProperties}>{person.name}</div>
           {qr}
           {band}
           <div className="bottom">
@@ -91,7 +94,7 @@ export function PassFront({ person, group, event, options, number, rounded }: {
         <div className="inner">
           {head}
           <div className="evt">{event.name}{event.when ? <><br />{event.when}</> : null}</div>
-          <div className="name" style={{ '--fit': fitScale(person.name, NAME_FITS[options.size]) } as CSSProperties}>{person.name}</div>
+          <div className="name" style={{ '--fit': fitScale(person.name, NAME_FITS[options.size], NAME_FLOOR) } as CSSProperties}>{person.name}</div>
           {band}
           <div className="lower">
             <div>

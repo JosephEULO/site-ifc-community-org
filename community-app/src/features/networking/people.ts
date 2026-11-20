@@ -82,6 +82,15 @@ const COLUMNS = {
   number: ['pass number', 'number', 'pass', 'id', 'número', 'numéro'],
 } as const;
 
+/** Links longer than this are left off passes: a QR code can't hold them and they're usually tracking links (code check, Low 4). */
+export const MAX_LINK = 1000;
+
+/** A link a pass can use: http or https, and short enough for a QR code. */
+export function safeLink(link: string | undefined): string | undefined {
+  const v = (link ?? '').trim();
+  return /^https?:\/\//i.test(v) && v.length <= MAX_LINK ? v : undefined;
+}
+
 export const SAMPLE_CSV = 'name,primary role,secondary role,third role,chapter,profile link\n'
   + 'Jordan Ellis,Cinematographer,Director,Producer,New York City,\n'
   + 'Dana Morales,Actor,Writer,,New York City,\n';
@@ -111,7 +120,7 @@ export function peopleFromCsv(text: string): PassPerson[] {
         return { roleId, text: role ? roleText(role) : text };
       }),
       chapter: at(r, idx.chapter) || undefined,
-      qrUrl: /^https?:\/\//i.test(link) ? link : undefined,
+      qrUrl: safeLink(link),
       number: at(r, idx.number) || undefined,
     }];
   });
