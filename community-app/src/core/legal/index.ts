@@ -16,6 +16,7 @@ import deletionSource from '@/legal/account-deletion.md?raw';
 import { adminStore } from '../api/adminStore';
 import { BACKEND } from '../api/backend';
 import { supabase } from '../api/supabaseClient';
+import { recordPolicyAcceptances as recordOnDataService } from './cloudflareLegal';
 import type { Viewer } from '../types';
 
 export type PolicyId = 'terms' | 'privacy' | 'deletion';
@@ -122,7 +123,8 @@ export function signUpAcceptanceMetadata(at = new Date().toISOString()) {
   return { terms_version: POLICIES.terms.version, privacy_version: POLICIES.privacy.version, terms_accepted_at: at };
 }
 
-// The preview keeps acceptances in this browser; the live site calls record_policy_acceptance (file 73).
+// The preview keeps acceptances in this browser; the live site calls record_policy_acceptance (file 73) on Supabase, or
+// the data service's POST /legal/acceptances on Cloudflare (cloudflareLegal.ts).
 const MOCK_KEY = 'ifc.demo.policyAcceptances';
 function mockAll(): Record<string, PolicyAcceptance[]> {
   try { return JSON.parse(localStorage.getItem(MOCK_KEY) ?? '{}') as Record<string, PolicyAcceptance[]>; } catch { return {}; }
@@ -130,6 +132,7 @@ function mockAll(): Record<string, PolicyAcceptance[]> {
 
 export async function recordPolicyAcceptances(viewer: Viewer, acceptances: PolicyAcceptance[]): Promise<{ ok: boolean }> {
   if (!viewer.member || !acceptances.length) return { ok: false };
+  if (BACKEND === 'cloudflare') return recordOnDataService(viewer, acceptances);
   if (BACKEND !== 'supabase') {
     const all = mockAll();
     all[viewer.member.id] = [...(all[viewer.member.id] ?? []), ...acceptances];
