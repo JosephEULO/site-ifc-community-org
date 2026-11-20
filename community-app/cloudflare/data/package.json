@@ -4,12 +4,12 @@
   "type": "module",
   "description": "The Indie Film Collective community data Worker (Cloudflare D1).",
   "scripts": {
-    "test": "node --test test/auth.test.mjs test/worker.test.mjs test/move-data.test.mjs test/members.test.mjs",
+    "test": "node --test test/auth.test.mjs test/worker.test.mjs test/move-data.test.mjs test/members.test.mjs test/content.test.mjs",
     "deploy:dev": "wrangler deploy",
     "migrate:dev": "wrangler d1 migrations apply ifc-community-dev --remote"
   },
   "devDependencies": {
     "miniflare": "4.20260730.0",
-    "wrangler": "4.165.0"
+    "wrangler": "4.45.0"
   }
 }

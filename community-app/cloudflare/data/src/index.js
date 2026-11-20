@@ -8,8 +8,10 @@ import { frontSiteRoutes } from './modules/frontSite.js';
 import { authRoutes } from './modules/auth.js';
 import { tryPageRoutes } from './modules/tryPage.js';
 import { memberRoutes } from './modules/members.js';
+import { contentRoutes } from './modules/content.js';
+import { labRoutes } from './modules/lab.js';
 
-export const router = createRouter([...coreRoutes, ...authRoutes, ...tryPageRoutes, ...onboardingRoutes, ...frontSiteRoutes, ...memberRoutes]);
+export const router = createRouter([...coreRoutes, ...authRoutes, ...tryPageRoutes, ...onboardingRoutes, ...frontSiteRoutes, ...memberRoutes, ...contentRoutes, ...labRoutes]);
 
 export default {
   async fetch(request, env) {
