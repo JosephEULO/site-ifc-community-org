@@ -19,7 +19,12 @@ export function createRouter(routes) {
         if (!m) continue;
         pathFound = true;
         if (r.method !== method) continue;
-        const params = Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
+        let params;
+        try {
+          params = Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
+        } catch {
+          return { route: null, pathFound: true, badPath: true }; // a malformed %-escape: 400, never a thrown error
+        }
         return { route: r, params };
       }
       return { route: null, pathFound };

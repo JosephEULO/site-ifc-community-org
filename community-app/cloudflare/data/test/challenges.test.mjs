@@ -202,7 +202,8 @@ test('entering, changing and withdrawing (submit_challenge_entry, withdraw_chall
   const closed = await seed({ title: 'Closed one' });
   const d = (over = {}) => ({ title: 'Porch Light', logline: ' Two sisters wait up. ', credits: 'Ana', filmUrl: ' https://vimeo.com/76979871 ', rightsConfirmed: true, ...over });
   assert.equal((await post(null, `/challenges/${film}/entry`, d())).status, 401);
-  assert.deepEqual((await post(bot, `/challenges/${film}/entry`, d())).body.errors, ['Sign in to enter.']);
+// An AI account's session counts as signed out (AI and demo accounts never sign in).
+  assert.equal((await post(bot, `/challenges/${film}/entry`, d())).status, 401);
   assert.deepEqual((await post(ana, `/challenges/${crypto.randomUUID()}/entry`, d())).body.errors, ["That challenge isn't here."]);
   assert.deepEqual((await post(ana, `/challenges/${later}/entry`, d())).body.errors, ['Entries open at the kickoff.']);
   assert.deepEqual((await post(ana, `/challenges/${closed}/entry`, d())).body.errors, ['The deadline has passed.']);
@@ -344,7 +345,8 @@ test('the members\' vote: when, who, one each, and the Members\' choice (cast_ch
   const early = await entry(open, ana);
   const sc = await entry(script, ana, { film_url: '', script_path: `${script}/${ana.id}/s.pdf` });
   assert.equal((await post(null, `/challenges/entries/${a}/vote`)).status, 401);
-  assert.deepEqual((await post(bot, `/challenges/entries/${a}/vote`)).body.errors, ['Sign in to vote.']);
+// An AI account's session counts as signed out (AI and demo accounts never sign in).
+  assert.equal((await post(bot, `/challenges/entries/${a}/vote`)).status, 401);
   assert.deepEqual((await post(ben, `/challenges/entries/${hiddenOne}/vote`)).body.errors, ["That entry isn't here."]);
   assert.deepEqual((await post(ben, `/challenges/entries/${early}/vote`)).body.errors, ["Voting isn't open for this challenge."]);
   assert.deepEqual((await post(ben, `/challenges/entries/${sc}/vote`)).body.errors, ["Voting isn't open for this challenge."]);

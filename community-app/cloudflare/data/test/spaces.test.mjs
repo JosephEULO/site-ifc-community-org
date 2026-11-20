@@ -77,7 +77,8 @@ test('joining and leaving: open Spaces only, tiers count, never the Lounge or th
   assert.deepEqual((await post(ana, `/spaces/${LOUNGE}/leave`)).body.errors, ['Everyone in the Collective is part of the Lounge.']);
   assert.equal((await post(ana, `/spaces/${OPEN}/leave`)).status, 200);
   const bot = await person({ name: 'Bot', extra: { is_ai: 1 } });
-  assert.deepEqual((await post(bot, `/spaces/${OPEN}/join`)).body.errors, ["AI accounts don't join or moderate Spaces."]);
+// An AI account's session counts as signed out (AI and demo accounts never sign in).
+  assert.equal((await post(bot, `/spaces/${OPEN}/join`)).status, 401);
 });
 
 test('a Space\'s member list follows its switch and who can see it (find_members with a Space)', async () => {

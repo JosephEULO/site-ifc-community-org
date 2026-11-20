@@ -14,9 +14,9 @@ export async function resolveActor(request, env) {
   const hash = await sha256Hex(m[1]);
   const row = await env.DB.prepare(
     `select p.id, p.platform_role as role, s.expires_at from sessions s join profiles p on p.id = s.profile_id
-     where s.token_hash = ?1 and s.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`
+     where s.token_hash = ?1 and s.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now') and p.is_ai = 0 and p.is_demo = 0`
   ).bind(hash).first();
-  if (!row) return VISITOR;
+  if (!row) return VISITOR; // no session, an ended one, or a demo person's or AI guide's (they never sign in)
   // Rolling 30-day sessions: extended at most about twice a month, so reads rarely cost a write.
   if (row.expires_at < new Date(Date.now() + 15 * 86400e3).toISOString()) {
     await env.DB.prepare('update sessions set expires_at = ?2 where token_hash = ?1')

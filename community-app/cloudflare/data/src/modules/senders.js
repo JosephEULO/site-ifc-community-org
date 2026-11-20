@@ -49,7 +49,7 @@ import { btrim, chars } from '../rules/profile.js';
 import { serviceModuleReady } from './services.js';
 import { runUpkeep, issueMemberInviteToken } from './operations.js';
 import { runGuideJobs, issueGuideUnsubscribe } from './guides.js';
-import { onboardingRoutes } from './onboarding.js';
+import { intakeCard } from './onboarding.js';
 import { outreachRoutes } from './outreach.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
@@ -1701,8 +1701,6 @@ function readSiteverify(status, body, action, hostnames) {
   return { ok: true, message: 'Human.' };
 }
 
-/** onboarding.js's card intake (POST /onboarding-signup), handed the card as posted, without the Turnstile token. */
-const takeCard = onboardingRoutes.find((r) => r.method === 'POST' && r.path === '/onboarding-signup').handler;
 
 /**
  * The onboarding-signup function, POST /onboarding-signup/checked: the front site's sign-up card when Turnstile is on.
@@ -1732,8 +1730,9 @@ async function onboardingSignupChecked({ env, request }) {
       return json({ error: 'The check couldn’t be confirmed just now. Try again.' }, 502);
     }
   }
+  // onboarding.js's card intake, handed the card as posted, without the Turnstile token.
   const { token: _token, ...card } = body;
-  return takeCard({ env, request: new Request(request.url, { method: 'POST', headers: request.headers, body: JSON.stringify(card) }) });
+  return intakeCard(env, request, card);
 }
 
 // The newsletter's one-click unsubscribe ----------------------------------------------------------------------------------

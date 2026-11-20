@@ -5,6 +5,7 @@ import { anyone, superAdmin } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { moduleOn } from '../modules.js';
 import { sha256Hex } from '../actor.js';
+import { serviceModuleOn } from './services.js';
 
 const WHY = ['find_collaborators', 'cast_or_crew', 'learn_and_grow', 'get_work_seen', 'find_paid_work', 'come_to_events'];
 const EMAIL = /^[a-z0-9._%+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
@@ -32,9 +33,12 @@ export function checkCard(b) {
   return { card: c };
 }
 
-async function takeCard({ env, request }) {
+/**
+ * The card intake, with its checks and limits. Not a route of its own: POST /onboarding-signup (below, while the
+ * "I'm human" check is off) and POST /onboarding-signup/checked (senders.js, after the check) hand it the card.
+ */
+export async function intakeCard(env, request, body) {
   if (!(await moduleOn(env, 'onboarding'))) return json({ result: 'off' });
-  const body = await readJson(request);
   const { card, field } = checkCard(body);
   if (!card) return json({ result: 'invalid', field });
 
@@ -68,6 +72,16 @@ async function takeCard({ env, request }) {
   if (attempt.meta.changes === 1) return json({ result: 'ok' }); // never reveals whether the email was already there
   const day = await env.DB.prepare('select count(*) as n from onboarding_signup_attempts').first();
   return json({ result: day.n >= PER_DAY ? 'busy' : 'slow_down' });
+}
+
+/**
+ * POST /onboarding-signup: the card without a Turnstile token. While Turnstile is on, the card must go through
+ * POST /onboarding-signup/checked, so this refuses with that route's words for a missing token (a bot can't skip the check).
+ */
+async function takeCard({ env, request }) {
+  if (!(await moduleOn(env, 'onboarding'))) return json({ result: 'off' });
+  if (await serviceModuleOn(env, 'turnstile')) return json({ error: 'Finish the quick “I’m human” check first.' }, 400);
+  return intakeCard(env, request, await readJson(request));
 }
 
 async function listCards({ env, url }) {

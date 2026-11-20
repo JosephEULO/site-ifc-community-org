@@ -480,7 +480,10 @@ const NO_RESET_LINK = 'Members sign in with a code we email them, so there’s n
 
 /** changeMemberSignIn: the manage-sign-in Edge Function with public.check_sign_in_change and public.note_sign_in_change.
  *  A new sign-in email takes effect at once (the Super Admin vouches for it): the member's emailed-code sign-in moves to
- *  it and the old address stops working; Google and Facebook stay linked. No email goes to the old address. */
+ *  it and the old address stops working. Stricter than Supabase, so the change can lock out whoever took over the
+ *  account: every session of the member ends and their Google and Facebook sign-ins are unlinked (they link again by
+ *  signing in with Google or Facebook on the new address). Demo people (like AI guides) are refused, and so is another
+ *  Super Admin's sign-in. No email goes to the old address. */
 async function changeMemberSignIn({ env, actor, params, request }) {
   return run(async () => {
     const body = await readJson(request);
@@ -488,8 +491,9 @@ async function changeMemberSignIn({ env, actor, params, request }) {
     if (!isId(member)) refuse('Profile not found.');
     if (body.kind !== 'email' && body.kind !== 'reset_link') refuse('Choose a new sign-in email or a reset link.');
     if (member === actor.id) refuse('Change your own sign-in in Settings.');
-    const p = await env.DB.prepare('select id, email, display_name from profiles where id = ?1 and deleted_at is null and is_ai = 0').bind(member).first();
+    const p = await env.DB.prepare('select id, email, display_name, platform_role from profiles where id = ?1 and deleted_at is null and is_ai = 0 and is_demo = 0').bind(member).first();
     if (!p) refuse('Profile not found.');
+    if (p.platform_role === 'super_admin') refuse('Another Super Admin changes their own sign-in in Settings.');
     if (body.kind === 'reset_link') refuse(NO_RESET_LINK);
     const email = String(body.email ?? '').trim().toLowerCase();
     if (!goodEmail(email)) refuse('Add a valid email address.');
@@ -498,9 +502,12 @@ async function changeMemberSignIn({ env, actor, params, request }) {
     if (await emailInUse(env, email, member)) return fail('Someone else already signs in with that email address.', 409);
     await env.DB.batch([
       env.DB.prepare('update profiles set email = ?2 where id = ?1').bind(member, email),
-      env.DB.prepare("delete from auth_identities where provider = 'email' and profile_id = ?1").bind(member),
+      env.DB.prepare('delete from auth_identities where profile_id = ?1').bind(member),
+      env.DB.prepare('delete from sessions where profile_id = ?1').bind(member),
+      env.DB.prepare('delete from auth_handoffs where profile_id = ?1').bind(member),
       auditStatement(env, actor.id, 'member', `Changed ${p.display_name}'s sign-in email`, {
-        kind: 'member', target: member, before: { email: old }, after: { email }, detail: 'No email was sent to the old address.',
+        kind: 'member', target: member, before: { email: old }, after: { email },
+        detail: 'Signed them out everywhere and unlinked Google and Facebook. No email was sent to the old address.',
       }),
     ]);
     return json({ ok: true });

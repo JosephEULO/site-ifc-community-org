@@ -12,6 +12,8 @@ let w;
 
 const b64url = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 const ip = (n) => ({ 'cf-connecting-ip': '203.0.113.' + n });
+// The browser cookie /start sets (login CSRF guard), sent back as a browser would at /callback.
+const cookieOf = (res) => ({ Cookie: res.headers.get('set-cookie').split(';')[0] });
 
 before(async () => {
   w = await startWorker({
@@ -93,10 +95,10 @@ test('emailed code: 5 an hour per address, 10 per connection, and the daily cap'
   let r;
   for (let i = 0; i < 11; i++) r = await w.call('/auth/email/start', { method: 'POST', body: { email: `d${i}@example.test` }, headers: ip(5) });
   assert.equal(r.body.result, 'slow_down');
-  // Daily cap (60 in this test): fill it, then a fresh address on a fresh connection gets "busy".
-  const today = (await w.db.prepare('select count(*) as n from email_codes').first()).n;
+  // Daily cap (60 in this test, codes to addresses that aren't members' yet): fill it, then a fresh address on a fresh
+  // connection gets "busy".
   const now = new Date().toISOString();
-  for (let i = today; i < 60; i++) await w.db.prepare("insert into email_codes (email, code_hash, expires_at, created_at) values ('fill@example.test', 'x', ?1, ?1)").bind(now).run();
+  for (let i = 0; i < 60; i++) await w.db.prepare("insert into email_codes (email, code_hash, expires_at, created_at) values ('fill@example.test', 'x', ?1, ?1)").bind(now).run();
   assert.equal((await w.call('/auth/email/start', { method: 'POST', body: { email: 'late@example.test' }, headers: ip(6) })).body.result, 'busy');
   await w.db.prepare("delete from email_codes where email = 'fill@example.test'").run();
 });
@@ -117,7 +119,7 @@ test('Google: state, PKCE and nonce; a verified Google email links to the same m
 
   googleClaims = { iss: 'https://accounts.google.com', aud: 'client-123.apps.googleusercontent.com', exp: Math.floor(Date.now() / 1000) + 600,
     nonce, sub: 'g-1', email: 'ana@example.test', email_verified: true, name: 'Ana Diaz' };
-  const cb = await w.call(`/auth/google/callback?state=${state}&code=abc`);
+  const cb = await w.call(`/auth/google/callback?state=${state}&code=abc`, { headers: cookieOf(start) });
   assert.equal(cb.status, 302);
   const back = new URL(cb.headers.get('location'));
   assert.equal(back.origin + back.pathname, 'https://ifc-staging.pages.dev/auth/callback');
@@ -130,7 +132,7 @@ test('Google: state, PKCE and nonce; a verified Google email links to the same m
   assert.equal(ex.body.isNew, false, 'same member as the emailed-code sign-in');
   assert.equal((await w.call('/auth/exchange', { method: 'POST', body: { code: handoff } })).body.result, 'expired', 'hand-off works once');
   // The state is single use.
-  assert.equal((await w.call(`/auth/google/callback?state=${state}&code=abc`)).status, 400);
+  assert.equal((await w.call(`/auth/google/callback?state=${state}&code=abc`, { headers: cookieOf(start) })).status, 400);
 });
 
 test('Google: refused for unverified email, wrong audience, wrong nonce, and redirects off our sites', async () => {
@@ -140,7 +142,7 @@ test('Google: refused for unverified email, wrong audience, wrong nonce, and red
     const g = new URL(s.headers.get('location'));
     googleClaims = { iss: 'https://accounts.google.com', aud: 'client-123.apps.googleusercontent.com', exp: Math.floor(Date.now() / 1000) + 600,
       nonce: g.searchParams.get('nonce'), sub: 'g-x', email: 'x@example.test', email_verified: true, ...change };
-    const cb = await w.call(`/auth/google/callback?state=${g.searchParams.get('state')}&code=abc`);
+    const cb = await w.call(`/auth/google/callback?state=${g.searchParams.get('state')}&code=abc`, { headers: cookieOf(s) });
     assert.match(cb.headers.get('location'), /ifc_error=google_unverified/, JSON.stringify(change));
   }
   assert.equal((await w.db.prepare("select count(*) as n from profiles where email = 'x@example.test'").first()).n, 0);
@@ -195,12 +197,12 @@ async function facebookRound(me, redirect = 'https://ifc-staging.pages.dev/auth/
   assert.equal(s.status, 302);
   const f = new URL(s.headers.get('location'));
   fbMe = me;
-  const cb = await w.call(`/auth/facebook/callback?state=${f.searchParams.get('state')}&code=fbcode`);
-  return { f, cb, frag: new URLSearchParams(new URL(cb.headers.get('location') || 'https://x/').hash.slice(1)) };
+  const cb = await w.call(`/auth/facebook/callback?state=${f.searchParams.get('state')}&code=fbcode`, { headers: cookieOf(s) });
+  return { f, cb, s, frag: new URLSearchParams(new URL(cb.headers.get('location') || 'https://x/').hash.slice(1)) };
 }
 
 test('Facebook: dialog with state and PKCE, same member for the same email, handoff once', async () => {
-  const { f, cb, frag } = await facebookRound({ id: 'fb-1', name: 'Ana D', email: 'ana@example.test' });
+  const { f, cb, frag, s } = await facebookRound({ id: 'fb-1', name: 'Ana D', email: 'ana@example.test' });
   assert.equal(f.hostname, 'www.facebook.com');
   assert.equal(f.pathname, '/dialog/oauth');
   assert.equal(f.searchParams.get('scope'), 'email,public_profile');
@@ -216,7 +218,7 @@ test('Facebook: dialog with state and PKCE, same member for the same email, hand
   assert.equal(ex.body.isNew, false, 'same account as the earlier code and Google sign-ins');
   assert.equal((await w.call('/auth/exchange', { method: 'POST', body: { code: frag.get('ifc_handoff') } })).body.result, 'expired');
   // The state was single use.
-  assert.equal((await w.call(`/auth/facebook/callback?state=${f.searchParams.get('state')}&code=fbcode`)).status, 400);
+  assert.equal((await w.call(`/auth/facebook/callback?state=${f.searchParams.get('state')}&code=fbcode`, { headers: cookieOf(s) })).status, 400);
   const ids = await w.db.prepare("select provider from auth_identities where email = 'ana@example.test' order by provider").all();
   assert.deepEqual(ids.results.map((r) => r.provider), ['email', 'facebook', 'google']);
 });
@@ -237,13 +239,13 @@ test('Facebook: no email, a Google state, or missing settings are all refused', 
   // A state made for Google can't finish a Facebook sign-in.
   const g = await w.call('/auth/google/start?redirect_to=' + encodeURIComponent('https://ifc-staging.pages.dev/auth/callback'), { headers: ip(21) });
   const gState = new URL(g.headers.get('location')).searchParams.get('state');
-  assert.equal((await w.call(`/auth/facebook/callback?state=${gState}&code=x`)).status, 400);
+  assert.equal((await w.call(`/auth/facebook/callback?state=${gState}&code=x`, { headers: cookieOf(g) })).status, 400);
   // Off our sites: refused.
   assert.equal((await w.call('/auth/facebook/start?redirect_to=' + encodeURIComponent('https://evil.example/'))).status, 400);
   // Cancelled on Facebook's screen.
   const s = await w.call('/auth/facebook/start?redirect_to=' + encodeURIComponent('https://ifc-staging.pages.dev/auth/callback'), { headers: ip(22) });
   const st = new URL(s.headers.get('location')).searchParams.get('state');
-  assert.match((await w.call(`/auth/facebook/callback?state=${st}&error=access_denied`)).headers.get('location'), /ifc_error=facebook_cancelled/);
+  assert.match((await w.call(`/auth/facebook/callback?state=${st}&error=access_denied`, { headers: cookieOf(s) })).headers.get('location'), /ifc_error=facebook_cancelled/);
   const bare = await startWorker({ bindings: { AUTH_SECRET: 'test-secret-that-is-long-enough-0123456789' } });
   assert.equal((await bare.call('/auth/facebook/start?redirect_to=x')).body.error, 'facebook_not_set_up');
   await bare.mf.dispose();

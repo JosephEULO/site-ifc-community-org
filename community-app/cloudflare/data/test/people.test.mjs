@@ -333,7 +333,8 @@ test('saving a place: checks in save_member_place\'s order, the profile line, an
   refused(await post(`/places/${crypto.randomUUID()}`, ana, { country: 'US', region: '', city: 'Newark' }), 'Profile not found.');
   refused(await post(`/places/${ben.id}`, ana, { country: 'US', region: '', city: 'Newark' }), 'You can only change your own location.');
   refused(await post(`/places/${admin.id}`, mod, { country: 'US', region: '', city: 'Newark' }), 'You can only change your own location.');
-  refused(await post(`/places/${guide.id}`, guide, { country: 'US', region: '', city: 'Newark' }), 'AI guides don\'t have a location.');
+// An AI account's session counts as signed out (AI and demo accounts never sign in).
+  refused(await post(`/places/${guide.id}`, guide, { country: 'US', region: '', city: 'Newark' }), 'Sign in first.');
   refused(await post(`/places/${ben.id}`, ben, { country: 'XX', region: '', city: 'Newark' }), 'Choose a country.');
   refused(await post(`/places/${ben.id}`, ben, { country: 'US', region: '', city: '  ' }), 'Add your city or town.');
   refused(await post(`/places/${ben.id}`, ben, { country: 'US', region: '', city: 'x'.repeat(81) }), 'Keep the city to 80 characters.');

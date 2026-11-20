@@ -241,12 +241,16 @@ async function findMembers({ env, request, actor }) {
   for (const r of roleRows) { if (!byPerson.has(r.profile_id)) byPerson.set(r.profile_id, []); byPerson.get(r.profile_id).push(r); }
   const publicIds = new Set((await env.DB.prepare("select profile_id from account_settings where profile_visible_to = 'everyone'").all()).results.map((r) => r.profile_id));
   const full = (id) => actor.signedIn || publicIds.has(id);
+  // The location is matched only where this viewer would see it (locationFor): signed in, and their own, staff, or a
+  // member who hasn't hidden it. Stricter than find_members, which matched hidden locations too.
+  const hiddenLocation = new Set((await env.DB.prepare('select profile_id from account_settings where show_location = 0').all()).results.map((r) => r.profile_id));
+  const showsLocation = (id) => actor.signedIn && (staff(actor) || id === actor.id || !hiddenLocation.has(id));
   const has = (s) => String(s ?? '').toLowerCase().includes(q);
   const wanted = people.filter((p) => {
     const roles = (byPerson.get(p.id) ?? []).filter((r) => !b.primary_only || r.rank === 1);
     if ((b.role || b.category || b.department) && !roles.some((r) => (!b.role || r.id === b.role) && (!b.category || r.category_id === b.category) && (!b.department || r.department_id === b.department))) return false;
     const skills = JSON.parse(p.skills || '[]');
-    if (q && !(has(p.display_name) || has(p.handle) || (full(p.id) && has(p.location)) || (full(p.id) && skills.some(has))
+    if (q && !(has(p.display_name) || has(p.handle) || (showsLocation(p.id) && has(p.location)) || (full(p.id) && skills.some(has))
       || roles.some((r) => has(r.label) || has(r.category_label) || has(r.display_label) || [...JSON.parse(r.aliases || '[]'), ...JSON.parse(r.display_labels || '[]')].some(has)))) return false;
     if (sk && !(full(p.id) && skills.some((s) => s.toLowerCase().includes(sk)))) return false;
     return true;

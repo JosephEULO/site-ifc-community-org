@@ -17,13 +17,24 @@ export function clientIp(request) {
   return request.headers.get('cf-connecting-ip') || 'none'; // Cloudflare's own header; x-forwarded-for can be made up
 }
 
-// Records one request and answers whether it was still inside the hourly limit. Atomic: one statement.
-export async function takeRequest(env, kind, keyHash, perHour) {
+// Records one request and answers whether it was still inside the hourly limit (and the daily one, when given; rows are
+// kept for a day). Atomic: one statement.
+export async function takeRequest(env, kind, keyHash, perHour, perDay = null) {
   const r = await env.DB.prepare(
     `insert into auth_requests (kind, key_hash, created_at)
-     select ?1, ?2, ?3 where (select count(*) from auth_requests where kind = ?1 and key_hash = ?2 and created_at > ?4) < ?5`
-  ).bind(kind, keyHash, iso(), iso(-3600e3), perHour).run();
+     select ?1, ?2, ?3 where (select count(*) from auth_requests where kind = ?1 and key_hash = ?2 and created_at > ?4) < ?5
+       and (?6 is null or (select count(*) from auth_requests where kind = ?1 and key_hash = ?2 and created_at > ?7) < ?6)`
+  ).bind(kind, keyHash, iso(), iso(-3600e3), perHour, perDay, iso(-86400e3)).run();
   return r.meta.changes === 1;
+}
+
+// An address that already belongs to a member who can sign in with it: their profile's email, or the address of an
+// emailed-code sign-in linked to them. Demo and AI accounts never count (they can't sign in).
+export const MEMBER_EMAIL_SQL = (col) => `(exists (select 1 from profiles p where p.email = ${col} and p.deleted_at is null and p.is_ai = 0 and p.is_demo = 0)
+  or exists (select 1 from auth_identities i join profiles p on p.id = i.profile_id where i.provider = 'email' and i.subject = ${col}
+             and p.deleted_at is null and p.is_ai = 0 and p.is_demo = 0))`;
+export async function isMemberEmail(env, email) {
+  return Boolean(await env.DB.prepare(`select ${MEMBER_EMAIL_SQL('?1')} as yes`).bind(email).first('yes'));
 }
 
 export async function tidy(env) {
@@ -68,18 +79,25 @@ export async function signInProven(env, { provider, subject, email, name }) {
       isNew = true;
       await env.DB.batch(await newAccountStatements(env, profileId, email, name));
     }
+    // Demo people and AI guides never sign in, whatever address they were given (checked before any link is made).
+    await refuseDemoOrAi(env, profileId);
     await env.DB.prepare('insert or ignore into auth_identities (provider, subject, profile_id, email) values (?1, ?2, ?3, ?4)')
       .bind(provider, subject, profileId, email).run();
   }
   // A member the Super Admin put in the trash can't sign in until they're restored.
-  const state = await env.DB.prepare('select trashed_at from profiles where id = ?1').bind(profileId).first();
-  if (state?.trashed_at) throw new HttpError(403, 'account_paused');
+  const state = await env.DB.prepare('select trashed_at, is_ai, is_demo from profiles where id = ?1').bind(profileId).first();
+  if (state?.trashed_at || state?.is_ai === 1 || state?.is_demo === 1) throw new HttpError(403, 'account_paused');
   await env.DB.batch([
     env.DB.prepare('update auth_identities set last_used_at = ?3 where provider = ?1 and subject = ?2').bind(provider, subject, iso()),
     env.DB.prepare(`insert into audit_log (actor_id, area, action, detail) values (?1, 'auth', ?2, ?3)`)
       .bind(profileId, isNew ? 'join' : 'sign_in', JSON.stringify({ provider })),
   ]);
   return { profileId, isNew };
+}
+
+async function refuseDemoOrAi(env, profileId) {
+  const p = await env.DB.prepare('select is_ai, is_demo from profiles where id = ?1').bind(profileId).first();
+  if (p && (p.is_ai === 1 || p.is_demo === 1)) throw new HttpError(403, 'account_paused');
 }
 
 export async function createSession(env, profileId) {

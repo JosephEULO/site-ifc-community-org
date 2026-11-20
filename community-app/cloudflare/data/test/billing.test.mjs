@@ -201,7 +201,8 @@ test('discount codes: made, listed, checked and switched (create_discount_code, 
   assert.deepEqual([plan.body.codeId, plan.body.promotionCodeId, plan.body.trialDays, plan.body.code.valid], [c.body.id, 'promo_Fest2026', 0, true]);
   assert.deepEqual((await post(off, ana, '/billing/checkout-plan', { tier: 'talent', code: 'nope' })).body.errors, ['That code isn\'t valid.']);
   assert.deepEqual((await post(off, ana, '/billing/checkout-plan', { tier: 'community' })).body.errors, ['Community Member is free: there\'s nothing to pay.']);
-  assert.deepEqual((await post(off, bot, '/billing/checkout-plan', { tier: 'talent' })).body.errors, ['AI accounts don\'t have memberships.']);
+// An AI account's session counts as signed out (AI and demo accounts never sign in).
+  assert.equal((await post(off, bot, '/billing/checkout-plan', { tier: 'talent' })).status, 401);
 
   assert.deepEqual((await post(off, ana, `/billing/codes/${c.body.id}/active`, { active: false })).body.errors, ['Only the Super Admin manages discount codes.']);
   assert.deepEqual((await post(off, admin, `/billing/codes/${crypto.randomUUID()}/active`, { active: false })).body.errors, ['Code not found.']);
@@ -246,7 +247,8 @@ test('Ambassadors and referral links: hosting a Space, the link shown once, clic
   assert.deepEqual((await post(off, null, '/billing/referral-click', { token: made.token })).body, { valid: true, referrer: 'Ana Reyes' });
   assert.deepEqual((await post(off, ana, '/billing/referral-claim', { token: made.token })).body.errors, ['You can\'t refer yourself.']);
   assert.deepEqual((await post(off, ben, '/billing/referral-claim', { token: 'nope' })).body.errors, ['That referral link isn\'t working any more.']);
-  assert.deepEqual((await post(off, bot, '/billing/referral-claim', { token: made.token })).body.errors, ['AI accounts can\'t be referred.']);
+// An AI account's session counts as signed out (AI and demo accounts never sign in).
+  assert.equal((await post(off, bot, '/billing/referral-claim', { token: made.token })).status, 401);
   await off.db.prepare("update profiles set created_at = '2020-01-01T00:00:00.000Z' where id = ?1").bind(admin.id).run();
   assert.deepEqual((await post(off, admin, '/billing/referral-claim', { token: made.token })).body.errors, ['Referral links count for new members only.']);
   assert.deepEqual((await post(off, ben, '/billing/referral-claim', { token: made.token })).body, { referrer: 'Ana Reyes' });

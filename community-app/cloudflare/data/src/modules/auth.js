@@ -4,28 +4,51 @@
 import { anyone, member } from '../policies.js';
 import { json, readJson, HttpError } from '../http.js';
 import { keyedHash, randomToken, sixDigitCode, pkceChallenge } from '../auth/crypto.js';
-import { authSecret, clientIp, takeRequest, tidy, signInProven, createSession, createHandoff, allowedRedirect, sendCodeEmail } from '../auth/accounts.js';
+import { authSecret, clientIp, takeRequest, tidy, signInProven, createSession, createHandoff, allowedRedirect, sendCodeEmail, isMemberEmail, MEMBER_EMAIL_SQL } from '../auth/accounts.js';
+import { verifyHuman } from '../auth/turnstile.js';
+import { serviceModuleOn } from './services.js';
 import { sha256Hex } from '../actor.js';
 
 const EMAIL = /^[a-z0-9._%+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
 const CODE_MINUTES = 10, CODE_TRIES = 5;
-const LIMITS = { codesPerEmailHour: 5, codesPerIpHour: 10, verifiesPerIpHour: 30, oauthPerIpHour: 30 };
+const LIMITS = { codesPerEmailHour: 5, codesPerEmailDay: 10, codesPerIpHour: 10, verifiesPerIpHour: 30, wrongTriesPerEmailDay: 20, oauthPerIpHour: 30 };
 const iso = (ms = 0) => new Date(Date.now() + ms).toISOString();
 
-function dailyCodeCap(env) { return Number(env.EMAIL_CODES_PER_DAY || 200); } // leaves room in Brevo's free 300 a day
+// The site-wide daily cap on codes to addresses that aren't members yet. Leaves room in Brevo's free 300 a day; codes to
+// members' own addresses don't count against it and are never refused by it (each address has its own daily cap).
+function dailyCodeCap(env) { return Number(env.EMAIL_CODES_PER_DAY || 200); }
 
 async function startEmail({ env, request }) {
   const secret = authSecret(env);
-  const email = String((await readJson(request)).email ?? '').trim().toLowerCase();
+  const body = await readJson(request);
+  const email = String(body.email ?? '').trim().toLowerCase();
   if (email.length > 254 || !EMAIL.test(email)) return json({ result: 'invalid', field: 'email' }, 400);
   // Demo and AI accounts moved from Supabase have addresses ending in .invalid: nobody can sign in as them.
   if (email.endsWith('.invalid')) return json({ result: 'sent' });
   await tidy(env);
   const ip = await keyedHash(secret, 'ip', clientIp(request));
   if (!(await takeRequest(env, 'code_ip', ip, LIMITS.codesPerIpHour))) return json({ result: 'slow_down' }, 429);
-  if (!(await takeRequest(env, 'code_email', await keyedHash(secret, 'email', email), LIMITS.codesPerEmailHour))) return json({ result: 'slow_down' }, 429);
-  const today = await env.DB.prepare('select count(*) as n from email_codes where created_at > ?1').bind(iso(-86400e3)).first();
-  if (today.n >= dailyCodeCap(env)) return json({ result: 'busy' }, 503);
+  const member = await isMemberEmail(env, email);
+
+  // While the "I'm human" check (Turnstile) is on, an address that isn't a member's yet needs a passed check (the app's
+  // sign-in and join screens make the token with action "signin" or "signup"). A member's address still gets its code
+  // without one, but the answer is the same refusal, so the answer never says whether an address is a member's.
+  let human = { ok: true };
+  if (await serviceModuleOn(env, 'turnstile')) {
+    human = await verifyHuman(env, body.token, request.headers.get('cf-connecting-ip'), ['signin', 'signup']);
+  }
+  const notHuman = () => json({ result: 'human_check', error: human.message }, human.status);
+  if (!human.ok && !member) return notHuman();
+
+  // Each address: 5 codes an hour and 10 a day, from any connection.
+  if (!(await takeRequest(env, 'code_email', await keyedHash(secret, 'email', email), LIMITS.codesPerEmailHour, LIMITS.codesPerEmailDay))) {
+    return human.ok ? json({ result: 'slow_down' }, 429) : notHuman();
+  }
+  if (!member) {
+    const today = await env.DB.prepare(`select count(*) as n from email_codes c where c.created_at > ?1 and not ${MEMBER_EMAIL_SQL('c.email')}`)
+      .bind(iso(-86400e3)).first();
+    if (today.n >= dailyCodeCap(env)) return json({ result: 'busy' }, 503);
+  }
 
   const code = sixDigitCode();
   await env.DB.batch([
@@ -36,7 +59,7 @@ async function startEmail({ env, request }) {
   ]);
   await sendCodeEmail(env, email, code);
   // Same answer whether or not the address belongs to a member.
-  return json({ result: 'sent' });
+  return human.ok ? json({ result: 'sent' }) : notHuman();
 }
 
 async function verifyEmail({ env, request }) {
@@ -48,15 +71,22 @@ async function verifyEmail({ env, request }) {
   if (email.endsWith('.invalid')) return json({ result: 'expired' }, 400);
   if (!(await takeRequest(env, 'verify_ip', await keyedHash(secret, 'ip', clientIp(request)), LIMITS.verifiesPerIpHour))) return json({ result: 'slow_down' }, 429);
 
-  // One atomic statement: counts the try on the newest live code and uses it only if it matches.
+  // Each address: 20 wrong tries a day across all its codes, from any connection (codes are kept for a day).
+  const dayAgo = iso(-86400e3);
+  const wrongToday = `(select coalesce(sum(attempts), 0) - count(used_at) from email_codes where email = ?1 and created_at > ?5)`;
+  const wrong = await env.DB.prepare(`select ${wrongToday} as n`).bind(email, null, null, null, dayAgo).first('n');
+  if (wrong >= LIMITS.wrongTriesPerEmailDay) return json({ result: 'slow_down' }, 429);
+
+  // One atomic statement: counts the try on the newest live code and uses it only if it matches (and only while the
+  // address is still under its daily wrong tries).
   const now = iso();
   const row = await env.DB.prepare(
     `update email_codes set attempts = attempts + 1,
        used_at = case when code_hash = ?2 then ?3 else null end
      where id = (select id from email_codes where email = ?1 and used_at is null and expires_at > ?3 and attempts < ?4
-                 order by id desc limit 1)
+                 and ${wrongToday} < ?6 order by id desc limit 1)
      returning used_at, attempts`
-  ).bind(email, await keyedHash(secret, 'code', email, code), now, CODE_TRIES).first();
+  ).bind(email, await keyedHash(secret, 'code', email, code), now, CODE_TRIES, dayAgo, LIMITS.wrongTriesPerEmailDay).first();
   if (!row) return json({ result: 'expired' }, 400); // no live code: ask for a new one
   if (!row.used_at) return json({ result: 'wrong_code', triesLeft: Math.max(0, CODE_TRIES - row.attempts) }, 400);
 
@@ -67,22 +97,40 @@ async function verifyEmail({ env, request }) {
   return json({ result: 'ok', ...session, isNew });
 }
 
+// Login CSRF guard: /start gives the browser a short-lived cookie holding a random value, and the state is stored under a
+// keyed hash of the state together with that value. /callback finds the state only with the same cookie, so a callback
+// link opened in any other browser (say, one an attacker sends) finds nothing. The cookie is cleared at /callback.
+const BROWSER_COOKIE = (provider) => `__Host-ifc_oauth_${provider}`;
+const STATE_MINUTES = 10;
+const cookieLine = (provider, value, maxAge) =>
+  `${BROWSER_COOKIE(provider)}=${value}; Max-Age=${maxAge}; Path=/; HttpOnly; Secure; SameSite=Lax`;
+function browserValue(request, provider) {
+  const name = BROWSER_COOKIE(provider);
+  for (const part of (request.headers.get('Cookie') || '').split(';')) {
+    const [k, ...v] = part.trim().split('=');
+    if (k === name) { const val = v.join('='); return /^[A-Za-z0-9_-]{40,64}$/.test(val) ? val : null; }
+  }
+  return null;
+}
+const redirectSetting = (location, cookie) => new Response(null, { status: 302, headers: { Location: location, 'Set-Cookie': cookie, 'Cache-Control': 'no-store' } });
+const stateHash = (secret, provider, state, browser) => keyedHash(secret, 'state', provider, state, browser);
+
 async function startGoogle({ env, request, url }) {
   const secret = authSecret(env);
   if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !env.AUTH_CALLBACK_URL) throw new HttpError(503, 'google_not_set_up');
   const redirectTo = allowedRedirect(env, url.searchParams.get('redirect_to') || '');
   if (!redirectTo) return json({ error: 'bad_redirect' }, 400);
   if (!(await takeRequest(env, 'google_ip', await keyedHash(secret, 'ip', clientIp(request)), LIMITS.oauthPerIpHour))) return json({ result: 'slow_down' }, 429);
-  const state = randomToken(24), verifier = randomToken(48), nonce = randomToken(24);
+  const state = randomToken(24), verifier = randomToken(48), nonce = randomToken(24), browser = randomToken(32);
   await env.DB.prepare('insert into oauth_states (state_hash, verifier, nonce, redirect_to, expires_at) values (?1, ?2, ?3, ?4, ?5)')
-    .bind(await keyedHash(secret, 'state', 'google', state), verifier, nonce, redirectTo, iso(10 * 60e3)).run();
+    .bind(await stateHash(secret, 'google', state, browser), verifier, nonce, redirectTo, iso(STATE_MINUTES * 60e3)).run();
   const g = new URL('https://accounts.google.com/o/oauth2/v2/auth');
   g.search = new URLSearchParams({
     client_id: env.GOOGLE_CLIENT_ID, redirect_uri: env.AUTH_CALLBACK_URL, response_type: 'code',
     scope: 'openid email profile', state, nonce, code_challenge: await pkceChallenge(verifier),
     code_challenge_method: 'S256', prompt: 'select_account',
   }).toString();
-  return Response.redirect(g.toString(), 302);
+  return redirectSetting(g.toString(), cookieLine('google', browser, STATE_MINUTES * 60));
 }
 
 function decodeJwtPayload(jwt) {
@@ -91,13 +139,18 @@ function decodeJwtPayload(jwt) {
   return JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/')));
 }
 
-const expiredPage = () => new Response('This sign-in link has expired. Please go back and try again.', { status: 400, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+const expiredPage = (provider) => new Response('This sign-in link has expired. Please go back and try again.',
+  { status: 400, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Set-Cookie': cookieLine(provider, '', 0), 'Cache-Control': 'no-store' } });
 
-// Single use: the row is deleted as it is read. The state only works for the provider that made it.
-async function takeState(env, secret, provider, state) {
+// Single use: the row is deleted as it is read. The state only works for the provider that made it, and only in the
+// browser that started it (its cookie).
+async function takeState(env, secret, provider, state, request) {
+  const browser = browserValue(request, provider);
+  if (!browser) return null;
   return env.DB.prepare('delete from oauth_states where state_hash = ?1 and expires_at > ?2 returning verifier, nonce, redirect_to')
-    .bind(await keyedHash(secret, 'state', provider, state), iso()).first();
+    .bind(await stateHash(secret, provider, state, browser), iso()).first();
 }
+const backTo = (provider, st) => (frag) => redirectSetting(st.redirect_to + '#' + frag, cookieLine(provider, '', 0));
 
 async function finishOAuth(env, back, provider, who) {
   try {
@@ -109,11 +162,11 @@ async function finishOAuth(env, back, provider, who) {
   }
 }
 
-async function googleCallback({ env, url }) {
+async function googleCallback({ env, url, request }) {
   const secret = authSecret(env);
-  const st = await takeState(env, secret, 'google', url.searchParams.get('state') || '');
-  if (!st) return expiredPage();
-  const back = (frag) => Response.redirect(st.redirect_to + '#' + frag, 302);
+  const st = await takeState(env, secret, 'google', url.searchParams.get('state') || '', request);
+  if (!st) return expiredPage('google');
+  const back = backTo('google', st);
   const code = url.searchParams.get('code');
   if (!code) return back('ifc_error=google_cancelled');
 
@@ -150,22 +203,22 @@ async function startFacebook({ env, request, url }) {
   const redirectTo = allowedRedirect(env, url.searchParams.get('redirect_to') || '');
   if (!redirectTo) return json({ error: 'bad_redirect' }, 400);
   if (!(await takeRequest(env, 'facebook_ip', await keyedHash(secret, 'ip', clientIp(request)), LIMITS.oauthPerIpHour))) return json({ result: 'slow_down' }, 429);
-  const state = randomToken(24), verifier = randomToken(48);
+  const state = randomToken(24), verifier = randomToken(48), browser = randomToken(32);
   await env.DB.prepare('insert into oauth_states (state_hash, verifier, nonce, redirect_to, expires_at) values (?1, ?2, ?3, ?4, ?5)')
-    .bind(await keyedHash(secret, 'state', 'facebook', state), verifier, '-', redirectTo, iso(10 * 60e3)).run();
+    .bind(await stateHash(secret, 'facebook', state, browser), verifier, '-', redirectTo, iso(STATE_MINUTES * 60e3)).run();
   const f = new URL(fbBase(env, 'www.facebook.com') + '/dialog/oauth');
   f.search = new URLSearchParams({
     client_id: env.FACEBOOK_APP_ID, redirect_uri: fbCallbackUrl(env), response_type: 'code', scope: 'email,public_profile',
     state, code_challenge: await pkceChallenge(verifier), code_challenge_method: 'S256',
   }).toString();
-  return Response.redirect(f.toString(), 302);
+  return redirectSetting(f.toString(), cookieLine('facebook', browser, STATE_MINUTES * 60));
 }
 
-async function facebookCallback({ env, url }) {
+async function facebookCallback({ env, url, request }) {
   const secret = authSecret(env);
-  const st = await takeState(env, secret, 'facebook', url.searchParams.get('state') || '');
-  if (!st) return expiredPage();
-  const back = (frag) => Response.redirect(st.redirect_to + '#' + frag, 302);
+  const st = await takeState(env, secret, 'facebook', url.searchParams.get('state') || '', request);
+  if (!st) return expiredPage('facebook');
+  const back = backTo('facebook', st);
   const code = url.searchParams.get('code');
   if (!code) return back('ifc_error=facebook_cancelled');
 

@@ -300,9 +300,9 @@ test('changing a member’s sign-in email; a reset link is refused plainly, as t
   await w.db.prepare("insert into auth_identities (provider, subject, profile_id, email) values ('email', 'anareyes@example.test', ?1, 'anareyes@example.test'), ('google', 'g-123', ?1, 'anareyes@example.test')").bind(ana.id).run();
   assert.deepEqual((await change(admin, ana.id, { kind: 'email', email: ' Ana.New@Example.com ' })).body, { ok: true });
   assert.equal((await w.db.prepare('select email from profiles where id = ?1').bind(ana.id).first()).email, 'ana.new@example.com');
-  assert.deepEqual((await lines('select provider from auth_identities where profile_id = ?1', ana.id)).map((i) => i.provider), ['google'], 'the old address stops signing in; Google stays linked');
+  assert.deepEqual((await lines('select provider from auth_identities where profile_id = ?1', ana.id)).map((i) => i.provider), [], 'the old address stops signing in; Google and Facebook are unlinked too');
   const line = await w.db.prepare("select summary, detail, target_kind, target_id, before, after from audit_log where summary like 'Changed Ana Reyes%'").first();
-  assert.deepEqual([line.summary, JSON.parse(line.detail), line.target_kind, line.target_id], ["Changed Ana Reyes's sign-in email", 'No email was sent to the old address.', 'member', ana.id]);
+  assert.deepEqual([line.summary, JSON.parse(line.detail), line.target_kind, line.target_id], ["Changed Ana Reyes's sign-in email", 'Signed them out everywhere and unlinked Google and Facebook. No email was sent to the old address.', 'member', ana.id]);
   assert.deepEqual([JSON.parse(line.before), JSON.parse(line.after)], [{ email: 'anareyes@example.test' }, { email: 'ana.new@example.com' }]);
 });
 
@@ -319,7 +319,7 @@ test('the audit log: newest first, with who did each, before and after, sign-in 
   assert.deepEqual(log.map((r) => r.id), sorted.map((r) => r.id));
   const changed = log.find((r) => r.summary === "Changed Ana Reyes's sign-in email");
   assert.deepEqual(changed.before, { email: 'anareyes@example.test' });
-  assert.equal(changed.detail, 'No email was sent to the old address.');
+  assert.equal(changed.detail, 'Signed them out everywhere and unlinked Google and Facebook. No email was sent to the old address.');
   assert.equal(changed.actor.handle, 'joeadmin');
   assert.equal(changed.actor.platform_role, 'super_admin');
   assert.deepEqual(changed.actor.profile_roles, []);

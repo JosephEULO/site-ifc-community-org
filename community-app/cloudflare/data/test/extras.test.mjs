@@ -47,7 +47,8 @@ test('report card access and the guide follow the switch; the Super Admin always
   await setModule('distributor_report_card', true);
   assert.deepEqual((await get(ana, '/report-card/access')).body, { on: true, visible: true, canReview: true, staff: false, superAdmin: false });
   assert.deepEqual((await get(mod, '/report-card/access')).body, { on: true, visible: true, canReview: true, staff: true, superAdmin: false });
-  assert.deepEqual((await get(bot, '/report-card/access')).body, { on: true, visible: true, canReview: false, staff: false, superAdmin: false });
+// An AI account's session counts as signed out (AI and demo accounts never sign in).
+  assert.deepEqual((await get(bot, '/report-card/access')).body, { on: true, visible: false, canReview: false, staff: false, superAdmin: false });
   assert.deepEqual((await get(null, '/report-card/access')).body, { on: true, visible: false, canReview: false, staff: false, superAdmin: false });
   assert.equal((await get(null, '/report-card/guide')).body, null);
   assert.equal((await get(gone, '/report-card/guide')).body, null, 'a trashed member is not an active member');
@@ -146,7 +147,7 @@ test('SparkScore: only for yourself, the parts whose feature is on, out of 100',
   await setModule('member_score', false);
   assert.equal((await get(ana, '/member-score')).body, null, 'off: nothing');
   await setModule('member_score', true);
-  assert.equal((await get(bot, '/member-score')).body, null, 'AI accounts have no score');
+  assert.deepEqual(errors(await get(bot, '/member-score')), ['permission denied for function my_member_score'], 'AI accounts have no score (their session counts as signed out)');
   // Ana: a photo, a bio, two posts (one answered by Ben, one with a reaction from a bot only), one comment on Ben's post,
   // one accepted connection, and a demo person's comment that doesn't count.
   const p1 = crypto.randomUUID(); const p2 = crypto.randomUUID(); const pb = crypto.randomUUID();

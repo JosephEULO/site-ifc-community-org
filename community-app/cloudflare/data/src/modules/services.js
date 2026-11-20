@@ -94,7 +94,7 @@ export const SERVICE_MODULE_KEYS = {
 /** private.service_module_ready: every key the module needs is set. */
 export const serviceModuleReady = (env, module) => Boolean(SERVICE_MODULE_KEYS[module]) && SERVICE_MODULE_KEYS[module].every((n) => keySet(env, n));
 /** private.service_module_on: its switch is on (a missing row is off, as on Supabase) and its keys are set. */
-async function serviceModuleOn(env, module) {
+export async function serviceModuleOn(env, module) {
   const row = await env.DB.prepare('select enabled from community_modules where id = ?1').bind(module).first();
   return (row?.enabled ?? 0) === 1 && serviceModuleReady(env, module);
 }

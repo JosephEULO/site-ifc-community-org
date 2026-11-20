@@ -78,7 +78,8 @@ test('service_config: a module is on when its switch is on and its keys are set;
 
 test('API key status: the Super Admin sees which keys are set, by name only (api_keys_status)', async () => {
   assert.deepEqual(errors(await get(mod, '/api-keys')), ['Only the Super Admin can see API keys.']);
-  assert.deepEqual(errors(await get(aiAdmin, '/api-keys')), ['Only the Super Admin can see API keys.'], 'not an AI account');
+// An AI account's session counts as signed out (AI and demo accounts never sign in).
+  assert.equal((await get(aiAdmin, '/api-keys')).status, 401, 'not an AI account');
   assert.equal((await get(null, '/api-keys')).status, 401);
   const r = await get(admin, '/api-keys');
   assert.equal(r.status, 200);

@@ -364,10 +364,11 @@ async function acceptInvite({ env, request }) {
     if (i.cancelled_at) refuse('This invite was cancelled.');
     if (i.accepted_at) refuse('This invite was already used. Sign in instead.');
     if (i.expires_at && i.expires_at < nowIso()) refuse('This invite link has expired. Ask for a new one.');
-    const p = await env.DB.prepare('select trashed_at, deleted_at from profiles where id = ?1').bind(i.profile_id).first();
+    const p = await env.DB.prepare('select trashed_at, deleted_at, is_ai, is_demo from profiles where id = ?1').bind(i.profile_id).first();
     if (p?.trashed_at) refuse('This invite was cancelled.');
-    // accept-invite: an account with no email to sign in with (here: a deleted account) can't take the invite.
-    if (!p || p.deleted_at) return fail('This invite can’t be used any more. Ask for a new one.', 410);
+    // accept-invite: an account with no email to sign in with (here: a deleted account, a demo person or an AI guide,
+    // who never sign in) can't take the invite.
+    if (!p || p.deleted_at || p.is_ai === 1 || p.is_demo === 1) return fail('This invite can’t be used any more. Ask for a new one.', 410);
     const token = randomToken(32);
     const expiresAt = later(SESSION_DAYS * DAY);
     await env.DB.batch([

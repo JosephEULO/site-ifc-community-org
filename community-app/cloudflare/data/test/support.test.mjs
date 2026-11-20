@@ -264,8 +264,10 @@ test('support settings: the team reads them, only the Super Admin saves, within 
 });
 
 test('demo people are named only while demo content is on ("demo rows only while demo content is on")', async () => {
-  const demo = await person({ name: 'Demo Dana', extra: { is_demo: 1 } });
+  // Demo people never sign in, so the chat is started first and the member marked as a demo person after.
+  const demo = await person({ name: 'Demo Dana' });
   const id = await start(demo, 'A demo question');
+  await w.db.prepare('update profiles set is_demo = 1 where id = ?1').bind(demo.id).run();
   assert.equal((await get(mod, '/support/inbox')).body.find((c) => c.id === id).member, null);
   await w.db.prepare("insert into community_modules (id, enabled) values ('demo_content', 1) on conflict (id) do update set enabled = 1").run();
   assert.deepEqual((await get(mod, '/support/inbox')).body.find((c) => c.id === id).member, { display_name: 'Demo Dana' });

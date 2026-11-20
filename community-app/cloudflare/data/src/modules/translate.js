@@ -21,6 +21,7 @@ import { detectLang } from '../rules/content.js';
 import { viewerOf, seePost, canModerateSpace } from '../posts.js';
 import { projectCtx, projectSql } from './projects.js';
 import { moduleAccessFor } from './community.js';
+import { profileIsPublic } from '../profiles.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -328,6 +329,8 @@ async function readItem(env, v, kind, id, field) {
   if (kind === 'profile') {
     const p = await env.DB.prepare('select id, bio, lang, trashed_at, is_demo from profiles where id = ?1').bind(id).first();
     if (!p || (p.trashed_at && p.id !== v.id) || (p.is_demo === 1 && !v.demo)) return null;
+    // The bio is part of the full profile: a visitor reads it only when the member made the profile public.
+    if (!v.signedIn && !(await profileIsPublic(env, p.id))) return null;
     return { text: p.bio, lang: p.lang, author: p.id };
   }
   if (kind === 'listing') {

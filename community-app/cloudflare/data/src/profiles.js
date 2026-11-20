@@ -45,7 +45,18 @@ export async function locationFor(env, actor, p) {
   return p.location ?? '';
 }
 
-/** A whole profile row with its roles, or null when the asker may not see it. */
+// The card a visitor may read of any profile (Supabase's column grant to anon: id, handle, display_name, avatar,
+// platform_role, is_ai, ai_tag, is_demo), with its roles.
+const CARD_FIELDS = ['id', 'handle', 'display_name', 'avatar', 'platform_role', 'is_ai', 'ai_tag', 'is_demo', 'profile_roles'];
+// Only the member and staff see these: the account's own bookkeeping, never part of the profile page.
+const OWN_FIELDS = ['tier', 'onboarding_done', 'onboarding_skipped', 'onboarding_finished_at', 'deleted_at', 'trashed_at', 'trashed_by'];
+
+/**
+ * A whole profile row with its roles, or null when the asker may not see it. The member and staff get every column;
+ * other members get the profile without the account's own bookkeeping (tier, onboarding progress, deletion and trash
+ * marks); a visitor gets only the card unless the member made the profile public ("Everyone, including visitors"), as
+ * profile_page and Supabase's visitor column grant do.
+ */
 export async function loadProfileRow(env, actor, id) {
   const r = await env.DB.prepare(`select ${PROFILE_COLUMNS.join(', ')} from profiles where id = ?1`).bind(id).first();
   if (!r) return null;
@@ -54,6 +65,11 @@ export async function loadProfileRow(env, actor, id) {
   const row = fromRow(r);
   row.location = await locationFor(env, actor, r);
   row.profile_roles = (await rolesOf(env, [id])).get(id);
+  const self = actor.signedIn && actor.id === r.id;
+  const staff = actor.role === 'moderator' || actor.role === 'super_admin';
+  if (self || (actor.signedIn && staff)) return row;
+  if (!(await seesFullProfile(env, actor, r.id))) return Object.fromEntries(CARD_FIELDS.map((k) => [k, row[k]]));
+  for (const k of OWN_FIELDS) delete row[k];
   return row;
 }
 

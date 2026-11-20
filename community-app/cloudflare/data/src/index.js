@@ -51,8 +51,9 @@ export default {
     const url = new URL(request.url);
     // Who's online is a WebSocket handed to the presence Durable Object; it isn't a JSON route.
     if (url.pathname === '/presence' && request.method === 'GET') return handlePresence(request, env);
-    const { route, params, pathFound } = router.match(request.method, url.pathname);
+    const { route, params, pathFound, badPath } = router.match(request.method, url.pathname);
     const send = (res) => { for (const [k, v] of Object.entries(cors)) res.headers.set(k, v); return res; };
+    if (badPath) return send(json({ error: 'bad_path' }, 400));
     if (!route) return send(json({ error: pathFound ? 'method_not_allowed' : 'not_found' }, pathFound ? 405 : 404));
     try {
       const actor = await resolveActor(request, env);

@@ -101,7 +101,7 @@ export function offeredToken(req) {
 export async function memberFor(env, token) {
   if (!token) return null;
   const row = await env.DB.prepare(`select s.profile_id from sessions s join profiles p on p.id = s.profile_id
-    where s.token_hash = ?1 and s.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now') and p.deleted_at is null`).bind(await sha256Hex(token)).first();
+    where s.token_hash = ?1 and s.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now') and p.deleted_at is null and p.is_ai = 0 and p.is_demo = 0`).bind(await sha256Hex(token)).first();
   return row?.profile_id ?? null;
 }
 

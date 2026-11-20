@@ -104,8 +104,10 @@ test('who sees what: public, members, a private Space, hidden, trashed and demo 
   assert.ok((await feedIds(mod)).includes(mem));
   await w.db.prepare('update posts set trashed_at = ?2 where id = ?1').bind(pub, new Date().toISOString()).run();
   assert.ok(!(await feedIds(admin)).includes(pub));
-  const demo = await person({ name: 'Demo Dana', extra: { is_demo: 1 } });
+  // Demo people never sign in, so the post is written first and the author marked as a demo person after.
+  const demo = await person({ name: 'Demo Dana' });
   await post(demo, 'demo post');
+  await w.db.prepare('update profiles set is_demo = 1 where id = ?1').bind(demo.id).run();
   const d = (await w.db.prepare("select id from posts where body = 'demo post'").first()).id;
   assert.ok(!(await feedIds(ben)).includes(d));
   assert.equal((await w.call('/feed', { token: ben.token })).body.rows.find((r) => r.id === d).author, null, 'the row still counts, with no author');

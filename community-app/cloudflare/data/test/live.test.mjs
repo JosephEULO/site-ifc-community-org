@@ -166,7 +166,8 @@ test('going live: the checks, the link, "Live now" and the audit line (start_liv
   assert.deepEqual(errs(await start(null)), ['Sign in to go live.']);
   assert.deepEqual(errs(await start(host, { kind: 'stream' })), ['Choose a link or the camera.']);
   assert.deepEqual(errs(await start(ana)), ['Only the Super Admin, community moderators and this Space\'s moderators can go live here.']);
-  assert.deepEqual(errs(await start(guide)), ['Only the Super Admin, community moderators and this Space\'s moderators can go live here.']);
+// An AI account's session counts as signed out (AI and demo accounts never sign in).
+  assert.deepEqual(errs(await start(guide)), ['Sign in to go live.']);
   assert.deepEqual(errs(await start(host, { title: 'ab' })), ['Give the session a title of 3 to 120 characters.']);
   assert.deepEqual(errs(await start(host, { link: 'https://example.org/stream' })), ['Paste a YouTube, Facebook, Twitch, Vimeo or StreamYard link, or a Zoom, Riverside or Google Meet link.']);
   assert.deepEqual(errs(await start(host, { kind: 'camera' })), ['Live from the camera isn\'t connected yet.']);
@@ -198,7 +199,7 @@ test('reading sessions: members see them, watchers get the link, private Spaces 
   assert.equal(s.host.is_ai, false);
   assert.deepEqual(s.links, { url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', replay_url: null });
   assert.equal((await get(low, '/live/now')).body[0].links, null, 'below Live’s tier: no link');
-  assert.equal((await get(guide, '/live/now')).body[0].links, null, 'never an AI account');
+  assert.deepEqual((await get(guide, '/live/now')).body, [], 'never an AI account (its session counts as signed out)');
   assert.equal((await get(ana, `/live/sessions/${session}`)).body.title, 'Table read');
   assert.equal((await get(ana, `/live/spaces/${CREW}/sessions`)).body.length, 1);
   assert.equal((await get(ana, `/live/sessions/${crypto.randomUUID()}`)).body, null);
@@ -218,7 +219,8 @@ test('reading sessions: members see them, watchers get the link, private Spaces 
 test('the chat and questions: who takes part, hidden messages, moderation (post_live_message, moderate_live_message, the live_messages rule)', async () => {
   const say = (who, body, kind = 'chat') => post(who, `/live/sessions/${session}/messages`, { kind, body });
   assert.deepEqual(errs(await say(null, 'hi')), ['Sign in to chat.']);
-  assert.deepEqual(errs(await say(guide, 'hi')), ['AI accounts don\'t chat in Live sessions.']);
+// An AI account's session counts as signed out (AI and demo accounts never sign in).
+  assert.deepEqual(errs(await say(guide, 'hi')), ['Sign in to chat.']);
   assert.deepEqual(errs(await say(ana, 'hi', 'shout')), ['Choose chat or a question.']);
   assert.deepEqual(errs(await say(low, 'hi')), ['You can\'t take part in this session.']);
   assert.deepEqual(errs(await say(ana, '   ')), ['Write something first.']);
