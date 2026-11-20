@@ -59,7 +59,7 @@ We intend to keep information only as long as reasonably necessary for its state
 
 ## 9. Privacy choices and requests
 
-Subject to applicable law, members may request access, correction, export, limitation, or deletion of personal information, or adjust available visibility controls. Requests may be submitted through [verified account/privacy interface] or privacy@theindiefilmcollective.org. Identity verification may be required. Applicable request deadlines and appeal rights will be communicated based on governing law. We will not require unnecessary hurdles or prolong requests merely because an account has a 30-day reconsideration window.
+Subject to applicable law, members may request access, correction, export, limitation, or deletion of personal information, or adjust available visibility controls. Requests may be submitted through Settings, Your data on the community site or privacy@theindiefilmcollective.org. Identity verification may be required. Applicable request deadlines and appeal rights will be communicated based on governing law. We will not require unnecessary hurdles or prolong requests merely because an account has a 30-day reconsideration window.
 
 ## 10. Children’s privacy
 

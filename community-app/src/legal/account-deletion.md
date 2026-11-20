@@ -21,7 +21,7 @@ The member-facing interface must explain these options clearly and not mislabel 
 
 ## 3. How to request
 
-Members should be able to start a request through [verified account settings pathway] or privacy@theindiefilmcollective.org. The exact on-site labels and location must be verified before publication. The Collective may use a reasonable identity-verification process to protect against unauthorized deletion requests, without asking for excessive personal information.
+Members should be able to start a request through Settings, Your data on the community site or privacy@theindiefilmcollective.org. The exact on-site labels and location must be verified before publication. The Collective may use a reasonable identity-verification process to protect against unauthorized deletion requests, without asking for excessive personal information.
 
 A request should generate an acknowledgement and a record for designated administrators. Staff will inform the member of the process, relevant deadlines, and where to ask questions. Members who cannot log in or whose accounts are suspended must have an alternative request route.
 
