@@ -1,19 +1,32 @@
 import { useEffect } from 'react';
 import { BACKEND } from '@/core/api/backend';
 import { supabase } from '@/core/api/supabaseClient';
+import { loadModuleSwitches } from '@/core/api/cloudflareAdmin';
 import { adminStore, COMMUNITY_MODULES, type CommunityModuleId } from '@/core/api/adminStore';
 import { useSession } from '@/core/auth/session';
 
 /**
- * On the live site, the menu follows the database's module switches (what the Super Admin set in Admin, Modules), not
+ * On the live site (Supabase or Cloudflare), the menu follows the database's module switches (what the Super Admin set in Admin, Modules), not
  * what this browser last saw. Read once per sign-in and when the tab comes back. The preview keeps its own switches.
  */
 export function ModuleSync() {
   const accountId = useSession((s) => s.accountId);
   useEffect(() => {
-    if (BACKEND !== 'supabase') return;
+    if (BACKEND !== 'supabase' && BACKEND !== 'cloudflare') return;
     let alive = true;
     const load = async () => {
+      if (BACKEND === 'cloudflare') {
+        // The data service's switches (piece 5); only modules the app knows come back.
+        const switches = await loadModuleSwitches();
+        if (!alive) return;
+        if (!switches) {
+          if (!adminStore.modulesReady()) { adminStore.useLastKnownModules(); useSession.getState().bumpStore(); }
+          return;
+        }
+        adminStore.replaceModules(switches as Partial<Record<CommunityModuleId, boolean>>);
+        useSession.getState().bumpStore();
+        return;
+      }
       const { data, error } = await supabase().from('community_modules').select('id, enabled');
       if (!alive) return;
       if (error || !data) {

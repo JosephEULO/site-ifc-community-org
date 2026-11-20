@@ -1,11 +1,14 @@
 /**
- * The Cloudflare twin of support chats, the inbox and settings, the Help page and bug reports, against a stand-in data
- * service. It sends what the data service needs (data-worker/src/modules/support.js), maps its answers exactly as
- * ./supabaseOperations.ts maps the functions and table reads they replace, and never asks the AI helper.
+ * The Cloudflare twin of Admin operations against a stand-in data service: support chats, the inbox and settings, the
+ * Help page and bug reports (data-worker/src/modules/support.js), and the trash, member invites, page errors, site
+ * health, retention and the upkeep (data-worker/src/modules/operations.js). It sends what the data service needs, maps
+ * its answers exactly as ./supabaseOperations.ts maps the functions and table reads they replace, and never asks the
+ * AI helper.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as cf from './cloudflareOperations';
-import { setSessionToken } from '../api/cloudflareClient';
+import { sessionToken, setSessionToken } from '../api/cloudflareClient';
+import { DEFAULT_RETENTION } from './types';
 import type { Viewer } from '../types';
 
 type Answer = { status?: number; body: unknown };
@@ -47,10 +50,12 @@ const messages = [
 ];
 const withChat = () => { script[`GET /support/chats/${CHAT_ID}`] = { body: { chat: chatRow(), messages: messageRows } }; };
 
-it('exports only the support and bug report functions, never touching Supabase', () => {
+it('has a twin for every function of the operations door, and nothing that touches Supabase', () => {
   expect(Object.keys(cf).sort()).toEqual([
-    'askForPerson', 'closeSupportChat', 'fileBugReport', 'getHelpPage', 'getSupportChat', 'getSupportSettings', 'handBackToHelper', 'listBugReports',
-    'listMySupportChats', 'saveSupportSettings', 'sendSupportMessage', 'setBugReportStatus', 'startSupportChat', 'supportInbox',
+    'acceptMemberInvite', 'askForPerson', 'cancelMemberInvite', 'closeSupportChat', 'fileBugReport', 'getHelpPage', 'getSiteHealth', 'getSupportChat',
+    'getSupportSettings', 'handBackToHelper', 'listBugReports', 'listMemberInvites', 'listMySupportChats', 'listTrash', 'purgeItem', 'reportClientError',
+    'resendMemberInvite', 'resetDemoOperations', 'restoreItem', 'runUpkeepNow', 'saveRetentionSettings', 'saveSupportSettings', 'sendSupportMessage',
+    'setBugReportStatus', 'startSupportChat', 'supportInbox', 'trashItem',
   ]);
 });
 
@@ -156,5 +161,124 @@ describe('bug reports and settings', () => {
     expect(calls.find((c) => c.method === 'POST')!.body).toEqual({ settings: { helpText: 'Help' } });
     script['POST /support/settings'] = refusal('Only the Super Admin changes support settings.');
     expect(await cf.saveSupportSettings(me, { helperOn: false })).toEqual({ ok: false, errors: ['Only the Super Admin changes support settings.'] });
+  });
+});
+
+describe('the trash', () => {
+  const ENTRY = '33333333-3333-4333-8333-333333333333';
+  const row = { id: ENTRY, kind: 'post', item_id: 'post-1', label: 'Post by Ana Reyes: Hello', note: 'spam', trashed_at: '2026-11-20T12:00:00.000Z',
+    purge_after: '2026-12-20T12:00:00.000Z', trasher: { display_name: 'Joey Admin' } };
+  const entry = { id: ENTRY, kind: 'post', itemId: 'post-1', label: 'Post by Ana Reyes: Hello', note: 'spam', trashedAt: '2026-11-20T12:00:00.000Z',
+    purgeAfter: '2026-12-20T12:00:00.000Z', trashedByName: 'Joey Admin' };
+
+  it('lists the trash mapped like TRASH_SELECT, and answers null when refused', async () => {
+    script['GET /trash'] = { body: [row, { ...row, id: 'e2', trasher: null }] };
+    expect(await cf.listTrash(me)).toEqual([entry, { ...entry, id: 'e2', trashedByName: null }]);
+    script['GET /trash'] = { status: 401, body: { error: 'sign_in_needed' } };
+    expect(await cf.listTrash(me)).toBeNull();
+  });
+
+  it('moves an item to the trash with trash_item’s argument names, then reads the entry back', async () => {
+    script['POST /trash'] = { body: ENTRY };
+    script[`GET /trash/${ENTRY}`] = { body: row };
+    expect(await cf.trashItem(me, 'post', 'post-1', '  spam  ')).toEqual({ ok: true, value: entry });
+    expect(calls[0]!.body).toEqual({ kind: 'post', item: 'post-1', note: 'spam' });
+    await cf.trashItem(me, 'post', 'post-1', '   ');
+    expect(calls[2]!.body).toEqual({ kind: 'post', item: 'post-1', note: null });
+    script['POST /trash'] = refusal('Only the Super Admin can move things to the trash.');
+    expect(await cf.trashItem(me, 'post', 'post-1')).toEqual({ ok: false, errors: ['Only the Super Admin can move things to the trash.'] });
+  });
+
+  it('restores and deletes for good through their routes', async () => {
+    script[`POST /trash/${ENTRY}/restore`] = { body: null };
+    script[`POST /trash/${ENTRY}/purge`] = refusal('That isn\'t in the trash any more.');
+    expect(await cf.restoreItem(me, ENTRY)).toEqual({ ok: true, value: null });
+    expect(await cf.purgeItem(me, ENTRY)).toEqual({ ok: false, errors: ['That isn\'t in the trash any more.'] });
+    expect(calls.map((c) => `${c.method} ${c.url}`)).toEqual([`POST /trash/${ENTRY}/restore`, `POST /trash/${ENTRY}/purge`]);
+  });
+});
+
+describe('member invites', () => {
+  const inviteRow = (over: Record<string, unknown> = {}) => ({
+    profile_id: 'm1', created_at: '2026-11-20T10:00:00.000Z', expires_at: '2999-01-01T00:00:00.000Z', send_count: 0, accepted_at: null, cancelled_at: null,
+    member: { display_name: 'Ivy Invited', handle: 'ivyinv' }, ...over,
+  });
+
+  it('lists invites with each one’s status, like inviteStatusOf', async () => {
+    script['GET /member-invites'] = { body: [
+      inviteRow(), inviteRow({ profile_id: 'm2', send_count: 1 }), inviteRow({ profile_id: 'm3', send_count: 1, expires_at: '2020-01-01T00:00:00.000Z' }),
+      inviteRow({ profile_id: 'm4', cancelled_at: '2026-11-20T11:00:00.000Z', member: null }), inviteRow({ profile_id: 'm5', accepted_at: '2026-11-20T11:00:00.000Z' }),
+    ] };
+    const rows = (await cf.listMemberInvites(me))!;
+    expect(rows.map((r) => r.status)).toEqual(['waiting', 'sent', 'expired', 'cancelled', 'accepted']);
+    expect(rows[0]).toEqual({ memberId: 'm1', name: 'Ivy Invited', handle: 'ivyinv', status: 'waiting', sentCount: 0, createdAt: '2026-11-20T10:00:00.000Z', expiresAt: '2999-01-01T00:00:00.000Z' });
+    expect(rows[3]).toMatchObject({ name: 'Member (in the trash)', handle: '' });
+    script['GET /member-invites'] = { status: 401, body: { error: 'sign_in_needed' } };
+    expect(await cf.listMemberInvites(me)).toBeNull();
+  });
+
+  it('sends again and cancels through their routes', async () => {
+    script['POST /member-invites/m1/resend'] = { body: null };
+    script['POST /member-invites/m1/cancel'] = refusal('There\'s no invite waiting for this member.');
+    expect(await cf.resendMemberInvite(me, 'm1')).toEqual({ ok: true, value: null });
+    expect(await cf.cancelMemberInvite(me, 'm1')).toEqual({ ok: false, errors: ['There\'s no invite waiting for this member.'] });
+  });
+
+  it('opening an invite link keeps the session the data service answers, and says why when it can’t', async () => {
+    setSessionToken(null);
+    script['POST /member-invites/accept'] = { body: { result: 'ok', token: 'B'.repeat(43), expiresAt: '2026-12-20T00:00:00.000Z' } };
+    expect(await cf.acceptMemberInvite('C'.repeat(43))).toEqual({ ok: true, value: null });
+    expect(calls[0]!.body).toEqual({ code: 'C'.repeat(43) });
+    expect(sessionToken()).toBe('B'.repeat(43));
+    script['POST /member-invites/accept'] = refusal('This invite was already used. Sign in instead.');
+    expect(await cf.acceptMemberInvite('C'.repeat(43))).toEqual({ ok: false, errors: ['This invite was already used. Sign in instead.'] });
+    script['POST /member-invites/accept'] = { body: { result: 'ok' } };
+    expect(await cf.acceptMemberInvite('C'.repeat(43))).toEqual({ ok: false, errors: ['You couldn’t be signed in just now. Try the link again in a minute.'] });
+  });
+});
+
+describe('page errors, site health, retention and the upkeep', () => {
+  it('sends a page error with report_client_error’s argument names and never throws', async () => {
+    script['POST /client-errors'] = { body: null };
+    await expect(cf.reportClientError({ message: 'Boom', page: '/feed', appVersion: '1.2.3' })).resolves.toBeUndefined();
+    expect(calls[0]!.body).toEqual({ message: 'Boom', stack: null, page: '/feed', browser: null, app_version: '1.2.3' });
+    script['POST /client-errors'] = { status: 500, body: { error: 'server_error' } };
+    await expect(cf.reportClientError({ message: 'Boom' })).resolves.toBeUndefined();
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
+    await expect(cf.reportClientError({ message: 'Boom' })).resolves.toBeUndefined();
+  });
+
+  it('reads site health like toSiteHealth, and null when refused', async () => {
+    script['GET /site-health'] = { body: {
+      errors24h: 60, emailsWaiting: 2, emailsFailed7d: 1, lastBackupAt: null, lastUpkeepAt: '2026-11-20T03:00:00.000Z', labWaiting: 1, reportsOpen: 0, bugsOpen: 3,
+      supportWaiting: 1, trashItems: 4, stripeConnected: false, helperOn: true, alerts: ['60 errors reported in the last day.'],
+      retention: { notifications_read_days: 30, notifications_unread_days: 365, emails_days: 90, support_days: 365, bug_reports_days: 365, client_errors_days: 30, stripe_events_days: 400, audit_days: null, updated_at: 'x' },
+      recentErrors: [{ id: 7, message: 'Boom', page: '/x', times: 60, firstAt: 'a', lastAt: 'b', appVersion: null }],
+      upkeepRuns: [{ at: 'c', byHand: true, removed: { trash: 1 } }], aiUsage: [{ day: '2026-11-19', calls: 3, inputTokens: 100, outputTokens: 50 }],
+    } };
+    const h = (await cf.getSiteHealth(me))!;
+    expect(h.errors24h).toBe(60);
+    expect(h.retention).toEqual({ ...DEFAULT_RETENTION, notificationsReadDays: 30 });
+    expect(h.recentErrors).toEqual([{ id: '7', message: 'Boom', page: '/x', times: 60, firstAt: 'a', lastAt: 'b', appVersion: null }]);
+    expect(h.upkeepRuns).toEqual([{ at: 'c', byHand: true, removed: { trash: 1 } }]);
+    expect(h.helperOn).toBe(true);
+    script['GET /site-health'] = refusal('Only the Super Admin sees site health.');
+    expect(await cf.getSiteHealth(me)).toBeNull();
+  });
+
+  it('saves the retention settings and reads them back', async () => {
+    script['POST /retention'] = { body: null };
+    script['GET /retention'] = { body: { id: 1, notifications_read_days: 90, notifications_unread_days: 365, emails_days: 30, support_days: 365, bug_reports_days: 365, client_errors_days: 30, stripe_events_days: 400, audit_days: 400 } };
+    expect(await cf.saveRetentionSettings(me, { emailsDays: 30, auditDays: 400 })).toEqual({ ok: true, value: { ...DEFAULT_RETENTION, emailsDays: 30, auditDays: 400 } });
+    expect(calls[0]!.body).toEqual({ settings: { emailsDays: 30, auditDays: 400 } });
+    script['POST /retention'] = refusal('One of those numbers is outside what\'s allowed.');
+    expect(await cf.saveRetentionSettings(me, { emailsDays: 1 })).toEqual({ ok: false, errors: ['One of those numbers is outside what\'s allowed.'] });
+  });
+
+  it('runs the upkeep and answers what it removed', async () => {
+    script['POST /upkeep/run'] = { body: { trash: 1, emails: 2 } };
+    expect(await cf.runUpkeepNow(me)).toEqual({ ok: true, value: { trash: 1, emails: 2 } });
+    script['POST /upkeep/run'] = refusal('Only the Super Admin runs the upkeep.');
+    expect(await cf.runUpkeepNow(me)).toEqual({ ok: false, errors: ['Only the Super Admin runs the upkeep.'] });
   });
 });

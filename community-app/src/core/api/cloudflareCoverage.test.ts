@@ -19,6 +19,10 @@ const PIECE_3 = [
   'getSpaces', 'getSpace', 'joinSpace', 'leaveSpace', 'getSpaceMembers', 'getSpaceInvites', 'createSpaceInvite', 'revokeSpaceInvite', 'previewSpaceInvite',
   'acceptSpaceInvite', 'setPageAbout', 'setPageShowAvatar', 'setMemberShowAvatar', 'getNotifications', 'getUnreadNotificationCount', 'markNotificationsRead',
 ];
+const PIECE_5 = [
+  'getAdminSettings', 'setCommunityModule', 'setSpaceModule', 'updateSpaceSettings', 'getAuditLog', 'addRole', 'setRoleRetired', 'editRole',
+  'renameRoleGroup', 'addMember', 'changeMemberSignIn', 'createSpace',
+];
 
 afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
 
@@ -29,7 +33,7 @@ describe('VITE_BACKEND=cloudflare', () => {
     const api = await import('./index');
     expect(api.BACKEND).toBe('cloudflare');
     expect(api.IS_LIVE).toBe(true);
-    for (const name of [...PIECE_1, ...PIECE_2, ...PIECE_3]) expect(api.MOVED_TO_CLOUDFLARE.has(name), name).toBe(true);
+    for (const name of [...PIECE_1, ...PIECE_2, ...PIECE_3, ...PIECE_5]) expect(api.MOVED_TO_CLOUDFLARE.has(name), name).toBe(true);
     const cf = await import('./cloudflareApi');
     expect(api.getSessionViewer).toBe(cf.getSessionViewer);
   });
@@ -52,8 +56,9 @@ describe('VITE_BACKEND=cloudflare', () => {
       'listBugReports', 'setBugReportStatus', 'getSupportSettings', 'saveSupportSettings'] as const) {
       expect(ops[name], name).toBe(cfOps[name]);
     }
-    await expect(ops.reportClientError({ message: 'boom' } as never)).resolves.toBeUndefined();
-    await expect(ops.listTrash({ member: null, spaceIds: [], labApplication: 'not_applied' } as never)).rejects.toThrow(/hasn’t moved/);
+    for (const name of ['listTrash', 'trashItem', 'restoreItem', 'purgeItem', 'listMemberInvites', 'reportClientError', 'getSiteHealth', 'saveRetentionSettings', 'runUpkeepNow'] as const) {
+      expect(ops[name], name).toBe(cfOps[name]);
+    }
   });
 
   it('anything not moved yet refuses with a clear message, never quietly reaching Supabase or the demo data', async () => {

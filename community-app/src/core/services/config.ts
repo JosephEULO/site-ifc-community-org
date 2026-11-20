@@ -6,6 +6,7 @@
 import { BACKEND } from '../api/backend';
 import { adminStore } from '../api/adminStore';
 import { supabase } from '../api/supabaseClient';
+import { serviceConfigFromDataService } from './cloudflareConfig';
 import { demoSavedKeyNames } from '../apiKeys/demoSaved';
 import { SERVICE_MODULE_KEYS, type ServiceModuleId } from '../apiKeys/types';
 
@@ -50,12 +51,14 @@ let cached: ServiceConfig = SERVICES_OFF;
 export const currentServiceConfig = (): ServiceConfig => cached;
 
 export async function loadServiceConfig(): Promise<ServiceConfig> {
-  if (BACKEND !== 'supabase') {
+  if (BACKEND !== 'supabase' && BACKEND !== 'cloudflare') {
     // The preview never loads PostHog (it has no real token) and its Realtime is a demo.
     cached = { turnstile: { on: demoReady('turnstile'), siteKey: demoReady('turnstile') ? TURNSTILE_TEST_SITE_KEY : null }, posthog: { on: false, token: null, region: 'us' }, realtime: { on: demoReady('realtime_video') }, webAnalytics: { on: false, token: null } };
     return cached;
   }
-  const { data, error } = await supabase().rpc('service_config');
+  const { data, error } = BACKEND === 'cloudflare' ? await serviceConfigFromDataService() : await supabase().rpc('service_config');
   cached = error ? SERVICES_OFF : toServiceConfig(data);
+  // The data service doesn't check the "I'm human" answer yet, so on Cloudflare the check stays off until it moves.
+  if (BACKEND === 'cloudflare') cached = { ...cached, turnstile: { on: false, siteKey: null } };
   return cached;
 }

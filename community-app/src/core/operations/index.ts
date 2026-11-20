@@ -12,10 +12,9 @@ import * as cf from './cloudflareOperations';
 export * from './types';
 export { DRAFT_HELP_TEXT, draftHelpText } from './helpText';
 
-// With VITE_BACKEND=cloudflare, the support chat, inbox, settings, Help page and bug reports come from the data service
-// (piece 4). The rest of Admin refuses plainly until its piece moves; page errors are dropped quietly until then, so a
-// refusal can never set off another error report.
-const api = chooseBackend(mock as typeof mock, live as unknown as typeof mock, { ...cf, reportClientError: async () => {}, resetDemoOperations: () => {} } as Partial<typeof mock>);
+// With VITE_BACKEND=cloudflare, operations come from the data service: the support chat, inbox, settings, Help page and
+// bug reports (piece 4), and the trash, member invites, page error reports, site health, retention and upkeep (piece 5).
+const api = chooseBackend(mock as typeof mock, live as unknown as typeof mock, cf as Partial<typeof mock>);
 
 /** True in the claude.ai preview, where the Support helper is a scripted demo and no email is sent. */
 export const OPERATIONS_ARE_DEMO = BACKEND !== 'supabase' && BACKEND !== 'cloudflare';

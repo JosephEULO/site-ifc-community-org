@@ -140,7 +140,7 @@ let seq = 0;
  * off until then (code check M3): a switched-off feature never flashes into the menu, from defaults or from what this
  * browser saw last time. The preview's own switches are known at once.
  */
-let modulesKnown = BACKEND !== 'supabase';
+let modulesKnown = BACKEND !== 'supabase' && BACKEND !== 'cloudflare';
 
 export const adminStore = {
   isModuleOn(id: CommunityModuleId): boolean {
