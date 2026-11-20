@@ -1,0 +1,166 @@
+{
+  "Ring": {
+    "noRole": "Pas encore de rôle principal"
+  },
+  "groups": {
+    "directors": {
+      "label": "Réalisateurs",
+      "glow": "Bleu"
+    },
+    "producers": {
+      "label": "Producteurs",
+      "glow": "Vert"
+    },
+    "actors": {
+      "label": "Acteurs",
+      "glow": "Jaune"
+    },
+    "camera": {
+      "label": "Chefs opérateurs / Caméra",
+      "glow": "Rouge"
+    },
+    "writers": {
+      "label": "Auteurs / Scénaristes",
+      "glow": "Violet"
+    },
+    "post": {
+      "label": "Montage / Postproduction",
+      "glow": "Orange"
+    },
+    "hmw": {
+      "label": "Maquillage / Coiffure / Costumes",
+      "glow": "Rose"
+    },
+    "sound": {
+      "label": "Son / Audio",
+      "glow": "Blanc"
+    },
+    "art": {
+      "label": "Décors / Direction artistique",
+      "glow": "Turquoise"
+    },
+    "lighting": {
+      "label": "Lumière / Machinerie",
+      "glow": "Vert citron"
+    }
+  },
+  "Pass": {
+    "kicker": "Pass backstage",
+    "also": "Aussi : {{roles}}",
+    "noRole": "Cinéaste",
+    "necklace": "Collier {{color}}",
+    "scanToConnect": "Scannez pour vous connecter",
+    "qrProfile": "Code QR du profil de {{name}}",
+    "qrEvent": "Code QR de {{event}}",
+    "backTitle": "Poursuivez la conversation",
+    "backBody": "Scannez pour retrouver les personnes rencontrées à {{event}}, vous connecter et partager vos projets.",
+    "tagline": "Lumière. Caméra. Communauté."
+  },
+  "Glow": {
+    "title": "Carte test des colliers lumineux",
+    "howTo": "Dans une pièce sombre, tenez chaque collier lumineux à côté de sa case. Regardez à bout de bras et depuis l’autre bout de la pièce, avec plusieurs personnes (dont une personne daltonienne si possible). Notez les paires que l’on confond.",
+    "footer": "Chaque pass affiche aussi le nom du rôle, son code et la couleur du collier : la couleur n’est jamais le seul moyen de distinguer les rôles."
+  },
+  "RoleColors": {
+    "title": "Couleurs des rôles",
+    "intro": "Une couleur unie et un code court pour chaque groupe de rôles. Ils entourent les avatars des membres et colorent les pass backstage. Le nom du rôle et le code accompagnent toujours la couleur, pour que personne n’ait à distinguer des couleurs dans une salle sombre.",
+    "off": "Couleurs des rôles est désactivé : les avatars n’ont pas encore de contour. Vous pouvez d’abord préparer les couleurs ici.",
+    "openModules": "Ouvrir Modules",
+    "liveReadOnly": "Voici les couleurs de départ. L’enregistrement pour tout le monde arrive avec le passage à Cloudflare ; d’ici là, on peut les modifier dans l’aperçu.",
+    "closeTitle": "Certaines couleurs se confondent facilement dans un lieu sombre",
+    "closePair": "{{a}} et {{b}} se ressemblent (écart {{d}} ; en dessous de 12, c’est risqué). Une autre couleur ou un autre code aide.",
+    "name": "Nom",
+    "namePlaceholder": "Nom du groupe",
+    "code": "Code",
+    "color": "Couleur",
+    "pickColor": "Choisir une couleur pour {{group}}",
+    "hex": "Code couleur de {{group}}",
+    "glow": "Couleur du collier",
+    "retire": "Retirer",
+    "bringBack": "Rétablir",
+    "addGroup": "Ajouter un groupe",
+    "rolesTitle": "À quel groupe appartient chaque rôle",
+    "rolesIntro": "Chaque rôle prend le groupe de son département, ou de sa catégorie s’il n’a pas de département. Choisissez un groupe ici pour placer un rôle à part.",
+    "source": {
+      "role": "{{group}}, choisi pour ce rôle",
+      "department": "{{group}}, d’après son département",
+      "category": "{{group}}, d’après sa catégorie",
+      "none": "{{group}}"
+    },
+    "noColorYet": "Pas encore de couleur",
+    "roleGroup": "Groupe de {{role}}",
+    "followGroup": "Suivre son département ou sa catégorie",
+    "save": "Enregistrer",
+    "discard": "Annuler les modifications",
+    "reset": "Revenir aux dix de départ",
+    "resetConfirm": "Remettre les dix groupes et couleurs de départ ?",
+    "resetYes": "Les remettre",
+    "saved": "Enregistré.",
+    "errColor": "{{group}} a besoin d’une couleur écrite ainsi : #2F6BFF.",
+    "errCode": "{{group}} a besoin d’un code de 1 à 4 majuscules ou chiffres.",
+    "errName": "Un nouveau groupe a besoin d’un nom.",
+    "errSameCode": "Deux groupes ont le même code. Donnez-en un à chacun."
+  },
+  "Printer": {
+    "off": "Event Networking est désactivé. Vous pouvez préparer et imprimer des pass ici ; les membres n’en verront rien tant qu’il n’est pas activé.",
+    "title": "Pass backstage",
+    "intro": "Imprimez des pass pour un événement en personne. Chaque pass affiche le rôle principal de la personne sur un bandeau de sa couleur, avec son code et la couleur du collier, ses autres rôles et un code QR vers son profil.",
+    "untitledEvent": "Événement Indie Film Collective",
+    "eventName": "Nom de l’événement",
+    "eventNamePlaceholder": "Soirée sur le toit",
+    "when": "Date et heure",
+    "whenPlaceholder": "Jeu. 4 déc., 19 h",
+    "chapter": "Antenne (facultatif)",
+    "chapterPlaceholder": "New York",
+    "prefix": "Le numéro de pass commence par",
+    "link": "Lien de l’événement pour le verso du pass (facultatif)",
+    "linkPlaceholder": "https://",
+    "peopleTitle": "Qui reçoit un pass",
+    "source": {
+      "members": "Membres",
+      "sheet": "Tableur"
+    },
+    "search": "Trouver un membre",
+    "selectShown": "Sélectionner tous les membres affichés",
+    "clear": "Effacer",
+    "picked_one": "{{count}} membre choisi",
+    "picked_other": "{{count}} membres choisis",
+    "sheetHelp": "Un fichier CSV avec une ligne d’en-tête : name, primary role, secondary role, third role, chapter et profile link (seul name est obligatoire). Les rôles sont cherchés dans la liste de la communauté ; un rôle qui ne correspond pas s’imprime quand même, en gris.",
+    "chooseFile": "Choisir un fichier CSV",
+    "sample": "Télécharger un exemple",
+    "loaded_one": "{{name}} : {{count}} personne",
+    "loaded_other": "{{name}} : {{count}} personnes",
+    "unmatched": "Hors de la liste des rôles, imprimés en gris : {{roles}}",
+    "optionsTitle": "Pass et papier",
+    "size": "Taille du pass",
+    "sizes": {
+      "s43": "4 × 3 po, paysage",
+      "s34": "3 × 4 po, portrait",
+      "s46": "4 × 6 po, portrait"
+    },
+    "paper": "Papier",
+    "letter": "Lettre US",
+    "a4": "A4",
+    "order": "Ordre",
+    "byColor": "Par couleur, puis par nom",
+    "byName": "Par nom",
+    "sides": "Faces",
+    "frontAndBack": "Recto et verso",
+    "frontOnly": "Recto seulement",
+    "inkSaver": "Économie d’encre (fond blanc)",
+    "showMore": "Afficher les autres rôles",
+    "showChapter": "Afficher l’antenne",
+    "showNumber": "Afficher le numéro de pass",
+    "previewTitle": "Aperçu",
+    "glowCard": "Imprimer la carte test",
+    "print_one": "Imprimer {{count}} pass",
+    "print_other": "Imprimer {{count}} pass",
+    "printHelp": "Imprime {{perSheet}} par feuille en taille réelle (échelle à 100 %), avec des traits de coupe. Choisissez « Enregistrer au format PDF » dans la fenêtre d’impression pour un PDF. Pour les versos, imprimez en recto verso et {{flip}}.",
+    "flipLong": "retournez sur le bord long",
+    "flipShort": "retournez sur le bord court",
+    "empty": "Choisissez des membres ou chargez un tableur pour voir les pass.",
+    "showing": "{{shown}} affichés sur {{count}}. Tous s’impriment.",
+    "phaseNote": "Pour l’instant, le code QR du recto ouvre le profil du membre. Les pages d’événement, l’accueil par votre équipe d’entrée et l’Espace networking de l’événement arrivent dans les prochaines phases.",
+    "sheetNote": "{{event}} · feuille {{n}} sur {{total}}"
+  }
+}
