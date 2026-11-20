@@ -6,16 +6,18 @@
 import { BACKEND } from '../api/backend';
 import * as mock from './mockBilling';
 import * as live from './supabaseBilling';
+import * as cf from './cloudflareBilling';
+import { chooseBackend } from '../api/chooseBackend';
 
 export * from './types';
 export * from './format';
 export { PREVIEW_STRIPE_LABEL, previewStripeLabel, ADMIN_ONLY, type DemoPortalAction } from './mockBilling';
 export { meetsSpaceTier } from './spaceTiers';
 
-const api = (BACKEND === 'supabase' ? live : mock) as unknown as typeof mock;
+const api = chooseBackend(mock as unknown as typeof mock, live as unknown as typeof mock, cf as unknown as Partial<typeof mock>);
 
 /** True in the claude.ai preview, where checkout and the portal are demos and nothing is charged. */
-export const BILLING_IS_DEMO = BACKEND !== 'supabase';
+export const BILLING_IS_DEMO = BACKEND === 'mock';
 
 export const getBillingSummary = api.getBillingSummary;
 export const getTierPlans = api.getTierPlans;
@@ -59,6 +61,8 @@ export const resetDemoBilling = api.resetDemoBilling;
  * Stripe. Each event is applied once, even if both ever receive it.
  */
 export function stripeWebhookUrls(env: Record<string, unknown> = import.meta.env): { active: string; fallback: string | null; onCloudflare: boolean } {
+  const onDataService = cf.dataServiceWebhookUrls(env);
+  if (onDataService) return onDataService;
   const str = (k: string) => (typeof env[k] === 'string' ? (env[k] as string).trim().replace(/\/+$/, '') : '');
   const base = str('VITE_SUPABASE_URL');
   const supabaseUrl = base ? `${base}/functions/v1/stripe-webhook` : 'https://<your-project>.supabase.co/functions/v1/stripe-webhook';

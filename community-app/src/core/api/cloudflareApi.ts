@@ -503,3 +503,4 @@ export const getStreamAdapter: typeof Mock.getStreamAdapter = () => {
 
 // Piece 11: media.
 export { uploadAdapterFor, getSignedUrlCache, checkVideoLink, setMemberPicture, setSpacePicture } from './cloudflareMedia';
+export { findCredits, getCommunityStats, listAllMembers } from './cloudflareExtras';

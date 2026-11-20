@@ -19,6 +19,7 @@ const PIECE_3 = [
   'getSpaces', 'getSpace', 'joinSpace', 'leaveSpace', 'getSpaceMembers', 'getSpaceInvites', 'createSpaceInvite', 'revokeSpaceInvite', 'previewSpaceInvite',
   'acceptSpaceInvite', 'setPageAbout', 'setPageShowAvatar', 'setMemberShowAvatar', 'getNotifications', 'getUnreadNotificationCount', 'markNotificationsRead',
 ];
+const PIECE_11_EXTRAS = ['findCredits', 'getCommunityStats', 'listAllMembers'];
 const PIECE_11_MEDIA = ['uploadAdapterFor', 'getSignedUrlCache', 'checkVideoLink', 'setMemberPicture', 'setSpacePicture'];
 const PIECE_5 = [
   'getAdminSettings', 'setCommunityModule', 'setSpaceModule', 'updateSpaceSettings', 'getAuditLog', 'addRole', 'setRoleRetired', 'editRole',
@@ -97,7 +98,7 @@ describe('VITE_BACKEND=cloudflare', () => {
     const api = await import('./index');
     expect(api.BACKEND).toBe('cloudflare');
     expect(api.IS_LIVE).toBe(true);
-    for (const name of [...PIECE_1, ...PIECE_2, ...PIECE_3, ...PIECE_5, ...PIECE_11_MEDIA]) expect(api.MOVED_TO_CLOUDFLARE.has(name), name).toBe(true);
+    for (const name of [...PIECE_1, ...PIECE_2, ...PIECE_3, ...PIECE_5, ...PIECE_11_MEDIA, ...PIECE_11_EXTRAS]) expect(api.MOVED_TO_CLOUDFLARE.has(name), name).toBe(true);
     const cf = await import('./cloudflareApi');
     expect(api.getSessionViewer).toBe(cf.getSessionViewer);
   });
@@ -129,9 +130,14 @@ describe('VITE_BACKEND=cloudflare', () => {
   it('anything not moved yet refuses with a clear message, never quietly reaching Supabase or the demo data', async () => {
     vi.stubEnv('VITE_BACKEND', 'cloudflare');
     vi.resetModules();
+    // Every api function has moved now (piece 11), so this checks the gap rule itself on a stand-in module.
+    const { chooseBackend, NotOnCloudflareYet } = await import('./chooseBackend');
+    const picked = chooseBackend({ notYet: async () => 'demo', label: 'x' }, { notYet: async () => 'supabase', label: 'x' }, {});
+    await expect(picked.notYet()).rejects.toBeInstanceOf(NotOnCloudflareYet);
+    await expect(picked.notYet()).rejects.toThrow(/hasn’t moved/);
+    expect(picked.label).toBe('x');
     const api = await import('./index');
-    await expect(api.getCommunityStats()).rejects.toBeInstanceOf(api.NotOnCloudflareYet);
-    await expect(api.getCommunityStats()).rejects.toThrow(/hasn’t moved/);
+    expect(api.MOVED_TO_CLOUDFLARE.has('getCommunityStats')).toBe(true);
   });
 
   it('the default stays the preview, and supabase stays supabase', async () => {
