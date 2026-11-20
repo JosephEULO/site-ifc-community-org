@@ -60,7 +60,9 @@ async function verifyEmail({ env, request }) {
   if (!row) return json({ result: 'expired' }, 400); // no live code: ask for a new one
   if (!row.used_at) return json({ result: 'wrong_code', triesLeft: Math.max(0, CODE_TRIES - row.attempts) }, 400);
 
-  const { profileId, isNew } = await signInProven(env, { provider: 'email', subject: email, email });
+  // A name typed on Join is used only when this code makes a new account.
+  const name = typeof b.name === 'string' ? b.name.trim().slice(0, 80) : undefined;
+  const { profileId, isNew } = await signInProven(env, { provider: 'email', subject: email, email, name });
   const session = await createSession(env, profileId);
   return json({ result: 'ok', ...session, isNew });
 }
@@ -102,7 +104,7 @@ async function finishOAuth(env, back, provider, who) {
     const { profileId, isNew } = await signInProven(env, { provider, ...who });
     return back('ifc_handoff=' + (await createHandoff(env, profileId, isNew)));
   } catch (e) {
-    if (e instanceof HttpError && e.code === 'join_closed') return back('ifc_error=join_closed');
+    if (e instanceof HttpError && (e.code === 'join_closed' || e.code === 'account_paused')) return back('ifc_error=' + e.code);
     throw e;
   }
 }

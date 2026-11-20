@@ -7,8 +7,9 @@ import { onboardingRoutes } from './modules/onboarding.js';
 import { frontSiteRoutes } from './modules/frontSite.js';
 import { authRoutes } from './modules/auth.js';
 import { tryPageRoutes } from './modules/tryPage.js';
+import { memberRoutes } from './modules/members.js';
 
-export const router = createRouter([...coreRoutes, ...authRoutes, ...tryPageRoutes, ...onboardingRoutes, ...frontSiteRoutes]);
+export const router = createRouter([...coreRoutes, ...authRoutes, ...tryPageRoutes, ...onboardingRoutes, ...frontSiteRoutes, ...memberRoutes]);
 
 export default {
   async fetch(request, env) {

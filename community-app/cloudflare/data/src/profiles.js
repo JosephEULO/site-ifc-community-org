@@ -1,0 +1,79 @@
+// Reading profiles in the shapes the app already knows (supabaseApi.ts ProfileRow and member cards), with the same
+// rules as Supabase: profiles are public, demo people only while demo content is on, trashed members hidden from
+// everyone but themselves, and a location only for signed-in people the member lets see it (profile_locations).
+
+const BOOL = ['open_to_collaborate', 'show_avatar', 'is_ai', 'ai_tag', 'is_demo'];
+const JSONS = ['avatar', 'banner', 'onboarding_done', 'onboarding_skipped', 'links', 'portfolio', 'layout', 'skills', 'card_order'];
+export const PROFILE_COLUMNS = ['id', 'handle', 'display_name', 'pronouns', 'location', 'bio', 'avatar', 'banner', 'platform_role', 'tier', 'open_to_collaborate',
+  'handle_changed_at', 'created_at', 'onboarding_done', 'onboarding_skipped', 'onboarding_finished_at', 'deleted_at', 'show_avatar', 'is_ai',
+  'trashed_at', 'trashed_by', 'ai_tag', 'links', 'portfolio', 'layout', 'skills', 'availability', 'is_demo', 'card_order'];
+
+/** private.demo_on(): off unless its row says on (a missing row means off here, unlike other modules). */
+export async function demoOn(env) {
+  const row = await env.DB.prepare("select enabled from community_modules where id = 'demo_content'").first();
+  return row ? row.enabled === 1 : false;
+}
+
+export function fromRow(r) {
+  if (!r) return r;
+  const out = { ...r };
+  for (const k of BOOL) if (k in out) out[k] = out[k] === 1;
+  for (const k of JSONS) if (k in out && typeof out[k] === 'string') out[k] = JSON.parse(out[k]);
+  return out;
+}
+
+export async function rolesOf(env, ids) {
+  const map = new Map(ids.map((id) => [id, []]));
+  for (let i = 0; i < ids.length; i += 90) {
+    const chunk = ids.slice(i, i + 90);
+    const rows = await env.DB.prepare(`select profile_id, role_id, rank, display_label from profile_roles where profile_id in (${chunk.map((_, k) => '?' + (k + 1)).join(',')}) order by rank`)
+      .bind(...chunk).all();
+    for (const r of rows.results) map.get(r.profile_id)?.push({ role_id: r.role_id, rank: r.rank, display_label: r.display_label });
+  }
+  return map;
+}
+
+/** private.shows_location and profile_locations: '' unless the asker may see it. */
+export async function locationFor(env, actor, p) {
+  if (!actor.signedIn) return '';
+  const staff = actor.role === 'moderator' || actor.role === 'super_admin';
+  if (p.id !== actor.id && !staff) {
+    if (p.deleted_at || p.trashed_at) return '';
+    const s = await env.DB.prepare('select show_location from account_settings where profile_id = ?1').bind(p.id).first();
+    if (s && s.show_location === 0) return '';
+  }
+  return p.location ?? '';
+}
+
+/** A whole profile row with its roles, or null when the asker may not see it. */
+export async function loadProfileRow(env, actor, id) {
+  const r = await env.DB.prepare(`select ${PROFILE_COLUMNS.join(', ')} from profiles where id = ?1`).bind(id).first();
+  if (!r) return null;
+  if (r.trashed_at && r.id !== actor.id) return null;
+  if (r.is_demo === 1 && !(await demoOn(env))) return null;
+  const row = fromRow(r);
+  row.location = await locationFor(env, actor, r);
+  row.profile_roles = (await rolesOf(env, [id])).get(id);
+  return row;
+}
+
+/** private.profile_is_public */
+export async function profileIsPublic(env, id) {
+  const r = await env.DB.prepare('select s.profile_visible_to as v from account_settings s join profiles p on p.id = s.profile_id where s.profile_id = ?1 and p.deleted_at is null').bind(id).first();
+  return r?.v === 'everyone';
+}
+export const seesFullProfile = async (env, actor, id) => actor.signedIn || profileIsPublic(env, id);
+
+/** private.member_card */
+export async function memberCard(env, actor, p, roles) {
+  const verified = Boolean(await env.DB.prepare('select 1 from member_verifications where member_id = ?1').bind(p.id).first());
+  const card = { id: p.id, handle: p.handle, display_name: p.display_name, avatar: p.avatar ? JSON.parse(p.avatar) : null, platform_role: p.platform_role,
+    is_ai: p.is_ai === 1, ai_tag: p.ai_tag === 1, is_demo: p.is_demo === 1, verified, profile_roles: roles };
+  if (!(await seesFullProfile(env, actor, p.id))) return card;
+  const since = new Date(Date.now() - 30 * 86400e3).toISOString();
+  const score = await env.DB.prepare('select (select count(*) from posts where author_id = ?1 and created_at > ?2) + (select count(*) from comments where author_id = ?1 and created_at > ?2) as n')
+    .bind(p.id, since).first();
+  // Stricter than Supabase's member_card, which showed the location even when its owner had hidden it.
+  return { ...card, location: await locationFor(env, actor, p), pronouns: p.pronouns, open_to_collaborate: p.open_to_collaborate === 1, created_at: p.created_at,
+    availability: p.availability, skills: JSON.parse(p.skills || '[]'), active_score: score?.n ?? 0 };
+}

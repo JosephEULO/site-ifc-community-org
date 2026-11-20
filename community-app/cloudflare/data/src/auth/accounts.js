@@ -3,6 +3,7 @@ import { sha256Hex } from '../actor.js';
 import { randomToken, keyedHash } from './crypto.js';
 import { moduleOn } from '../modules.js';
 import { HttpError } from '../http.js';
+import { handleFromName, nextFreeHandle } from '../rules/profile.js';
 
 export const SESSION_DAYS = 30;
 const iso = (msFromNow = 0) => new Date(Date.now() + msFromNow).toISOString();
@@ -36,24 +37,20 @@ export async function tidy(env) {
   ]);
 }
 
-// Handles follow the community's rule: 3 to 30 characters, lowercase letters and digits joined by single hyphens.
-export function handleBase(name) {
-  const h = String(name || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24).replace(/-+$/, '');
-  return h.length >= 3 ? h : (h + '-member').replace(/^-/, '');
+/** private.handle_new_user: the name (or the first part of the email), a handle made from it, settings, and the Lounge. */
+export async function newAccountStatements(env, profileId, email, name) {
+  const displayName = ((name || '').trim() || email.split('@')[0] || 'Member').slice(0, 80);
+  const words = displayName.replace(/\s+/g, ' ');
+  const first = words.split(' ')[0];
+  const last = words.slice(first.length + 1);
+  const handle = await nextFreeHandle(env, handleFromName(first, last));
+  return [
+    env.DB.prepare('insert into profiles (id, email, display_name, handle) values (?1, ?2, ?3, ?4)').bind(profileId, email, displayName, handle),
+    env.DB.prepare('insert into account_settings (profile_id) values (?1)').bind(profileId),
+    // Everyone is in the Lounge (Joey, 2026-11-11), in the same step as the account itself.
+    env.DB.prepare("insert or ignore into space_members (space_id, profile_id) select id, ?1 from spaces where kind = 'lounge'").bind(profileId),
+  ];
 }
-
-async function freeHandle(env, name) {
-  const base = handleBase(name);
-  for (let i = 0; i < 6; i++) {
-    const h = i === 0 ? base : `${base}-${Math.floor(1000 + Math.random() * 9000)}`;
-    const taken = await env.DB.prepare('select 1 from profiles where handle = ?1').bind(h).first();
-    if (!taken) return h;
-  }
-  return `${base}-${crypto.randomUUID().slice(0, 4)}`;
-}
-
-const nameFromEmail = (email) => email.split('@')[0].replace(/[._+-]+/g, ' ').trim().slice(0, 80) || 'New member';
 
 // Finds the member for a proven email (a correct code, or Google saying the email is verified), or makes one.
 // Linking by email is safe only because both ways prove the person owns that address.
@@ -69,13 +66,14 @@ export async function signInProven(env, { provider, subject, email, name }) {
       if (!(await moduleOn(env, 'open_join'))) throw new HttpError(403, 'join_closed');
       profileId = crypto.randomUUID();
       isNew = true;
-      const displayName = (name || '').trim().slice(0, 80) || nameFromEmail(email);
-      await env.DB.prepare('insert into profiles (id, email, display_name, handle) values (?1, ?2, ?3, ?4)')
-        .bind(profileId, email, displayName, await freeHandle(env, displayName)).run();
+      await env.DB.batch(await newAccountStatements(env, profileId, email, name));
     }
     await env.DB.prepare('insert or ignore into auth_identities (provider, subject, profile_id, email) values (?1, ?2, ?3, ?4)')
       .bind(provider, subject, profileId, email).run();
   }
+  // A member the Super Admin put in the trash can't sign in until they're restored.
+  const state = await env.DB.prepare('select trashed_at from profiles where id = ?1').bind(profileId).first();
+  if (state?.trashed_at) throw new HttpError(403, 'account_paused');
   await env.DB.batch([
     env.DB.prepare('update auth_identities set last_used_at = ?3 where provider = ?1 and subject = ?2').bind(provider, subject, iso()),
     env.DB.prepare(`insert into audit_log (actor_id, area, action, detail) values (?1, 'auth', ?2, ?3)`)
