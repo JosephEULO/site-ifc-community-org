@@ -8,7 +8,7 @@ input,button{font:inherit;padding:10px;margin:6px 0;width:100%;box-sizing:border
 <body><h1>Sign-in test (dev)</h1><p>Indie Film Collective, dev database only.</p>
 <input id="email" type="email" placeholder="you@example.com" autocomplete="email"><button id="send">Email me a code</button>
 <input id="code" inputmode="numeric" maxlength="6" placeholder="6-digit code"><button id="verify">Sign in with code</button>
-<button id="google">Continue with Google</button><button id="me">Who am I?</button><button id="out-btn">Sign out</button>
+<button id="google">Continue with Google</button><button id="facebook">Continue with Facebook</button><button id="me">Who am I?</button><button id="out-btn">Sign out</button>
 <div id="out">Not signed in.</div>
 <script>
 const out = (t) => { document.getElementById('out').textContent = t; };
@@ -24,12 +24,13 @@ document.getElementById('verify').onclick = async () => {
   if (r.token) { sessionStorage.setItem('ifc_try_token', r.token); showMe(); } else out(JSON.stringify(r));
 };
 document.getElementById('google').onclick = () => { location.href = '/auth/google/start?redirect_to=' + encodeURIComponent(location.origin + '/auth/try'); };
+document.getElementById('facebook').onclick = () => { location.href = '/auth/facebook/start?redirect_to=' + encodeURIComponent(location.origin + '/auth/try'); };
 document.getElementById('me').onclick = showMe;
 document.getElementById('out-btn').onclick = async () => { await api('/auth/sign-out', {}); sessionStorage.removeItem('ifc_try_token'); out('Signed out.'); };
 (async () => {
   const h = new URLSearchParams(location.hash.slice(1)); history.replaceState(null, '', location.pathname);
   if (h.get('ifc_handoff')) { const r = await api('/auth/exchange', { code: h.get('ifc_handoff') }); if (r.token) { sessionStorage.setItem('ifc_try_token', r.token); return showMe(); } out(JSON.stringify(r)); }
-  else if (h.get('ifc_error')) out('Google sign-in stopped: ' + h.get('ifc_error'));
+  else if (h.get('ifc_error')) out('Sign-in stopped: ' + h.get('ifc_error'));
   else if (tok()) showMe();
 })();
 </script></body></html>`;

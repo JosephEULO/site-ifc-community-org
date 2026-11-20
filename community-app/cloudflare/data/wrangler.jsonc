@@ -11,11 +11,12 @@
   // record for this exact name; it touches no other DNS record (www and email stay as they are), and it refuses
   // if a record with this name already exists.
   "routes": [{ "pattern": "api-dev.theindiefilmcollective.org", "custom_domain": true }],
-  // Settings Joey adds in the Cloudflare dashboard (GOOGLE_CLIENT_ID, BREVO_SENDER_EMAIL) survive every deploy.
+  // Settings Joey adds in the Cloudflare dashboard (GOOGLE_CLIENT_ID, FACEBOOK_APP_ID, BREVO_SENDER_EMAIL) survive every deploy.
   "keep_vars": true,
   "vars": {
     "ALLOWED_ORIGINS": "https://api-dev.theindiefilmcollective.org,http://localhost:5173",
     "AUTH_CALLBACK_URL": "https://api-dev.theindiefilmcollective.org/auth/google/callback",
+    "FACEBOOK_CALLBACK_URL": "https://api-dev.theindiefilmcollective.org/auth/facebook/callback",
     "EMAIL_CODES_PER_DAY": "200",
     "SIGNIN_TEST_PAGE": "on"
   },
@@ -30,6 +31,7 @@
       "vars": {
         "ALLOWED_ORIGINS": "https://ifc-staging.pages.dev",
         "AUTH_CALLBACK_URL": "https://api-staging.theindiefilmcollective.org/auth/google/callback",
+        "FACEBOOK_CALLBACK_URL": "https://api-staging.theindiefilmcollective.org/auth/facebook/callback",
         "EMAIL_CODES_PER_DAY": "200",
         "SIGNIN_TEST_PAGE": "off"
       }

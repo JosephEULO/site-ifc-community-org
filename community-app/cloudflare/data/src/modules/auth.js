@@ -1,4 +1,6 @@
-// Sign-in: an emailed six-digit code, or Google. No passwords.
+// Sign-in and registration: an emailed six-digit code, Google or Facebook. No passwords.
+// A first sign-in makes a plain member account (if the open_join switch is on); every other level or approval
+// (Lab, moderator, Super Admin) stays exactly as before: only an admin grants it.
 import { anyone, member } from '../policies.js';
 import { json, readJson, HttpError } from '../http.js';
 import { keyedHash, randomToken, sixDigitCode, pkceChallenge } from '../auth/crypto.js';
@@ -7,7 +9,7 @@ import { sha256Hex } from '../actor.js';
 
 const EMAIL = /^[a-z0-9._%+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
 const CODE_MINUTES = 10, CODE_TRIES = 5;
-const LIMITS = { codesPerEmailHour: 5, codesPerIpHour: 10, verifiesPerIpHour: 30, googlePerIpHour: 30 };
+const LIMITS = { codesPerEmailHour: 5, codesPerIpHour: 10, verifiesPerIpHour: 30, oauthPerIpHour: 30 };
 const iso = (ms = 0) => new Date(Date.now() + ms).toISOString();
 
 function dailyCodeCap(env) { return Number(env.EMAIL_CODES_PER_DAY || 200); } // leaves room in Brevo's free 300 a day
@@ -65,10 +67,10 @@ async function startGoogle({ env, request, url }) {
   if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !env.AUTH_CALLBACK_URL) throw new HttpError(503, 'google_not_set_up');
   const redirectTo = allowedRedirect(env, url.searchParams.get('redirect_to') || '');
   if (!redirectTo) return json({ error: 'bad_redirect' }, 400);
-  if (!(await takeRequest(env, 'google_ip', await keyedHash(secret, 'ip', clientIp(request)), LIMITS.googlePerIpHour))) return json({ result: 'slow_down' }, 429);
+  if (!(await takeRequest(env, 'google_ip', await keyedHash(secret, 'ip', clientIp(request)), LIMITS.oauthPerIpHour))) return json({ result: 'slow_down' }, 429);
   const state = randomToken(24), verifier = randomToken(48), nonce = randomToken(24);
   await env.DB.prepare('insert into oauth_states (state_hash, verifier, nonce, redirect_to, expires_at) values (?1, ?2, ?3, ?4, ?5)')
-    .bind(await keyedHash(secret, 'state', state), verifier, nonce, redirectTo, iso(10 * 60e3)).run();
+    .bind(await keyedHash(secret, 'state', 'google', state), verifier, nonce, redirectTo, iso(10 * 60e3)).run();
   const g = new URL('https://accounts.google.com/o/oauth2/v2/auth');
   g.search = new URLSearchParams({
     client_id: env.GOOGLE_CLIENT_ID, redirect_uri: env.AUTH_CALLBACK_URL, response_type: 'code',
@@ -84,13 +86,28 @@ function decodeJwtPayload(jwt) {
   return JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/')));
 }
 
+const expiredPage = () => new Response('This sign-in link has expired. Please go back and try again.', { status: 400, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+
+// Single use: the row is deleted as it is read. The state only works for the provider that made it.
+async function takeState(env, secret, provider, state) {
+  return env.DB.prepare('delete from oauth_states where state_hash = ?1 and expires_at > ?2 returning verifier, nonce, redirect_to')
+    .bind(await keyedHash(secret, 'state', provider, state), iso()).first();
+}
+
+async function finishOAuth(env, back, provider, who) {
+  try {
+    const { profileId, isNew } = await signInProven(env, { provider, ...who });
+    return back('ifc_handoff=' + (await createHandoff(env, profileId, isNew)));
+  } catch (e) {
+    if (e instanceof HttpError && e.code === 'join_closed') return back('ifc_error=join_closed');
+    throw e;
+  }
+}
+
 async function googleCallback({ env, url }) {
   const secret = authSecret(env);
-  const state = url.searchParams.get('state') || '';
-  // Single use: the row is deleted as it is read.
-  const st = await env.DB.prepare('delete from oauth_states where state_hash = ?1 and expires_at > ?2 returning verifier, nonce, redirect_to')
-    .bind(await keyedHash(secret, 'state', state), iso()).first();
-  if (!st) return new Response('This sign-in link has expired. Please go back and try again.', { status: 400, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  const st = await takeState(env, secret, 'google', url.searchParams.get('state') || '');
+  if (!st) return expiredPage();
   const back = (frag) => Response.redirect(st.redirect_to + '#' + frag, 302);
   const code = url.searchParams.get('code');
   if (!code) return back('ifc_error=google_cancelled');
@@ -111,13 +128,62 @@ async function googleCallback({ env, url }) {
       || !claims.sub || !claims.email || claims.email_verified !== true) {
     return back('ifc_error=google_unverified');
   }
-  try {
-    const { profileId, isNew } = await signInProven(env, { provider: 'google', subject: String(claims.sub), email: String(claims.email), name: claims.name });
-    return back('ifc_handoff=' + (await createHandoff(env, profileId, isNew)));
-  } catch (e) {
-    if (e instanceof HttpError && e.code === 'join_closed') return back('ifc_error=join_closed');
-    throw e;
-  }
+  return finishOAuth(env, back, 'google', { subject: String(claims.sub), email: String(claims.email), name: claims.name });
+}
+
+// Facebook Login (manual web flow with PKCE). Graph API calls use the app's default version unless
+// FACEBOOK_GRAPH_VERSION (for example "v24.0") is set, so nothing breaks when Facebook retires an old version.
+function fbBase(env, host) {
+  const v = /^v\d+\.\d+$/.test(env.FACEBOOK_GRAPH_VERSION || '') ? '/' + env.FACEBOOK_GRAPH_VERSION : '';
+  return `https://${host}${v}`;
+}
+const fbCallbackUrl = (env) => env.FACEBOOK_CALLBACK_URL || String(env.AUTH_CALLBACK_URL || '').replace(/\/auth\/google\/callback$/, '/auth/facebook/callback');
+
+async function startFacebook({ env, request, url }) {
+  const secret = authSecret(env);
+  if (!env.FACEBOOK_APP_ID || !env.FACEBOOK_APP_SECRET || !fbCallbackUrl(env)) throw new HttpError(503, 'facebook_not_set_up');
+  const redirectTo = allowedRedirect(env, url.searchParams.get('redirect_to') || '');
+  if (!redirectTo) return json({ error: 'bad_redirect' }, 400);
+  if (!(await takeRequest(env, 'facebook_ip', await keyedHash(secret, 'ip', clientIp(request)), LIMITS.oauthPerIpHour))) return json({ result: 'slow_down' }, 429);
+  const state = randomToken(24), verifier = randomToken(48);
+  await env.DB.prepare('insert into oauth_states (state_hash, verifier, nonce, redirect_to, expires_at) values (?1, ?2, ?3, ?4, ?5)')
+    .bind(await keyedHash(secret, 'state', 'facebook', state), verifier, '-', redirectTo, iso(10 * 60e3)).run();
+  const f = new URL(fbBase(env, 'www.facebook.com') + '/dialog/oauth');
+  f.search = new URLSearchParams({
+    client_id: env.FACEBOOK_APP_ID, redirect_uri: fbCallbackUrl(env), response_type: 'code', scope: 'email,public_profile',
+    state, code_challenge: await pkceChallenge(verifier), code_challenge_method: 'S256',
+  }).toString();
+  return Response.redirect(f.toString(), 302);
+}
+
+async function facebookCallback({ env, url }) {
+  const secret = authSecret(env);
+  const st = await takeState(env, secret, 'facebook', url.searchParams.get('state') || '');
+  if (!st) return expiredPage();
+  const back = (frag) => Response.redirect(st.redirect_to + '#' + frag, 302);
+  const code = url.searchParams.get('code');
+  if (!code) return back('ifc_error=facebook_cancelled');
+
+  const tokenUrl = new URL(fbBase(env, 'graph.facebook.com') + '/oauth/access_token');
+  tokenUrl.search = new URLSearchParams({ client_id: env.FACEBOOK_APP_ID, client_secret: env.FACEBOOK_APP_SECRET,
+    redirect_uri: fbCallbackUrl(env), code, code_verifier: st.verifier }).toString();
+  const tr = await fetch(tokenUrl.toString());
+  if (!tr.ok) return back('ifc_error=facebook_failed');
+  const accessToken = (await tr.json().catch(() => ({}))).access_token;
+  if (!accessToken) return back('ifc_error=facebook_failed');
+
+  // appsecret_proof proves the call comes from this app's server (Facebook's recommended setting).
+  const meUrl = new URL(fbBase(env, 'graph.facebook.com') + '/me');
+  meUrl.search = new URLSearchParams({ fields: 'id,name,email', access_token: accessToken,
+    appsecret_proof: await keyedHash(env.FACEBOOK_APP_SECRET, accessToken) }).toString();
+  const mr = await fetch(meUrl.toString());
+  if (!mr.ok) return back('ifc_error=facebook_failed');
+  const me = await mr.json().catch(() => ({}));
+  if (!me.id) return back('ifc_error=facebook_failed');
+  // Facebook only gives a confirmed email, and none at all if the person declined it or has none.
+  // An account needs one (sign-in codes, invites, matching the same person across ways in).
+  if (!me.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(me.email)) return back('ifc_error=facebook_no_email');
+  return finishOAuth(env, back, 'facebook', { subject: String(me.id), email: String(me.email), name: me.name });
 }
 
 async function exchange({ env, request }) {
@@ -146,6 +212,8 @@ export const authRoutes = [
   { method: 'POST', path: '/auth/email/verify', module: 'auth', allow: anyone, handler: verifyEmail },
   { method: 'GET', path: '/auth/google/start', module: 'auth', allow: anyone, handler: startGoogle },
   { method: 'GET', path: '/auth/google/callback', module: 'auth', allow: anyone, handler: googleCallback },
+  { method: 'GET', path: '/auth/facebook/start', module: 'auth', allow: anyone, handler: startFacebook },
+  { method: 'GET', path: '/auth/facebook/callback', module: 'auth', allow: anyone, handler: facebookCallback },
   { method: 'POST', path: '/auth/exchange', module: 'auth', allow: anyone, handler: exchange },
   { method: 'POST', path: '/auth/sign-out', module: 'auth', allow: member, handler: signOut },
   { method: 'POST', path: '/auth/sign-out-everywhere', module: 'auth', allow: member, handler: signOutEverywhere },

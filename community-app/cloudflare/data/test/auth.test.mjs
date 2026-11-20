@@ -6,6 +6,8 @@ import { startWorker } from './helpers.mjs';
 const sent = [];          // emails Brevo would have sent
 let googleClaims = null;  // what the fake Google token endpoint puts in the ID token
 let googleTokenCalls = [];
+let fbMe = null;          // what the fake Facebook /me answers
+const fbCalls = [];
 let w;
 
 const b64url = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
@@ -16,7 +18,7 @@ before(async () => {
     bindings: {
       AUTH_SECRET: 'test-secret-that-is-long-enough-0123456789', BREVO_API_KEY: 'fake', BREVO_SENDER_EMAIL: 'hello@example.test',
       GOOGLE_CLIENT_ID: 'client-123.apps.googleusercontent.com', GOOGLE_CLIENT_SECRET: 'fake', AUTH_CALLBACK_URL: 'https://data.local/auth/google/callback',
-      EMAIL_CODES_PER_DAY: '60',
+      EMAIL_CODES_PER_DAY: '60', FACEBOOK_APP_ID: 'fb-app-1', FACEBOOK_APP_SECRET: 'fb-secret',
     },
     outbound: async (req) => {
       const u = new URL(req.url);
@@ -24,6 +26,11 @@ before(async () => {
       if (u.hostname === 'oauth2.googleapis.com') {
         googleTokenCalls.push(Object.fromEntries(new URLSearchParams(await req.text())));
         return Response.json({ id_token: 'x.' + b64url(googleClaims) + '.sig', access_token: 'a' });
+      }
+      if (u.hostname === 'graph.facebook.com') {
+        fbCalls.push(u);
+        if (u.pathname.endsWith('/oauth/access_token')) return Response.json({ access_token: 'fb-token', token_type: 'bearer' });
+        if (u.pathname.endsWith('/me')) return Response.json(fbMe);
       }
       return new Response('blocked in tests', { status: 599 });
     },
@@ -180,4 +187,97 @@ test('dev sign-in test page: only while SIGNIN_TEST_PAGE is on', async () => {
   assert.match(r.text, /Sign-in test \(dev\)/);
   assert.match(r.headers.get('content-security-policy'), /frame-ancestors 'none'/);
   await on.mf.dispose();
+});
+
+
+async function facebookRound(me, redirect = 'https://ifc-staging.pages.dev/auth/callback') {
+  const s = await w.call('/auth/facebook/start?redirect_to=' + encodeURIComponent(redirect), { headers: ip(20) });
+  assert.equal(s.status, 302);
+  const f = new URL(s.headers.get('location'));
+  fbMe = me;
+  const cb = await w.call(`/auth/facebook/callback?state=${f.searchParams.get('state')}&code=fbcode`);
+  return { f, cb, frag: new URLSearchParams(new URL(cb.headers.get('location') || 'https://x/').hash.slice(1)) };
+}
+
+test('Facebook: dialog with state and PKCE, same member for the same email, handoff once', async () => {
+  const { f, cb, frag } = await facebookRound({ id: 'fb-1', name: 'Ana D', email: 'ana@example.test' });
+  assert.equal(f.hostname, 'www.facebook.com');
+  assert.equal(f.pathname, '/dialog/oauth');
+  assert.equal(f.searchParams.get('scope'), 'email,public_profile');
+  assert.equal(f.searchParams.get('code_challenge_method'), 'S256');
+  assert.equal(f.searchParams.get('redirect_uri'), 'https://data.local/auth/facebook/callback');
+  assert.equal(cb.status, 302);
+  const tokenCall = fbCalls.find((u) => u.pathname.endsWith('/oauth/access_token'));
+  assert.ok(tokenCall.searchParams.get('code_verifier'), 'PKCE verifier sent');
+  const meCall = fbCalls.findLast((u) => u.pathname.endsWith('/me'));
+  assert.match(meCall.searchParams.get('appsecret_proof'), /^[0-9a-f]{64}$/);
+  const ex = await w.call('/auth/exchange', { method: 'POST', body: { code: frag.get('ifc_handoff') } });
+  assert.equal(ex.body.result, 'ok');
+  assert.equal(ex.body.isNew, false, 'same account as the earlier code and Google sign-ins');
+  assert.equal((await w.call('/auth/exchange', { method: 'POST', body: { code: frag.get('ifc_handoff') } })).body.result, 'expired');
+  // The state was single use.
+  assert.equal((await w.call(`/auth/facebook/callback?state=${f.searchParams.get('state')}&code=fbcode`)).status, 400);
+  const ids = await w.db.prepare("select provider from auth_identities where email = 'ana@example.test' order by provider").all();
+  assert.deepEqual(ids.results.map((r) => r.provider), ['email', 'facebook', 'google']);
+});
+
+test('Facebook registration: a new person becomes a plain member, nothing more', async () => {
+  const { frag } = await facebookRound({ id: 'fb-2', name: 'Femi Ade', email: 'femi@example.test' });
+  const ex = await w.call('/auth/exchange', { method: 'POST', body: { code: frag.get('ifc_handoff') } });
+  assert.equal(ex.body.isNew, true);
+  const me = await w.call('/me', { token: ex.body.token });
+  assert.equal(me.body.me.platform_role, 'member');
+  assert.equal(me.body.me.display_name, 'Femi Ade');
+});
+
+test('Facebook: no email, a Google state, or missing settings are all refused', async () => {
+  const { cb } = await facebookRound({ id: 'fb-3', name: 'No Email' });
+  assert.match(cb.headers.get('location'), /ifc_error=facebook_no_email/);
+  assert.equal((await w.db.prepare("select count(*) as n from auth_identities where subject = 'fb-3'").first()).n, 0);
+  // A state made for Google can't finish a Facebook sign-in.
+  const g = await w.call('/auth/google/start?redirect_to=' + encodeURIComponent('https://ifc-staging.pages.dev/auth/callback'), { headers: ip(21) });
+  const gState = new URL(g.headers.get('location')).searchParams.get('state');
+  assert.equal((await w.call(`/auth/facebook/callback?state=${gState}&code=x`)).status, 400);
+  // Off our sites: refused.
+  assert.equal((await w.call('/auth/facebook/start?redirect_to=' + encodeURIComponent('https://evil.example/'))).status, 400);
+  // Cancelled on Facebook's screen.
+  const s = await w.call('/auth/facebook/start?redirect_to=' + encodeURIComponent('https://ifc-staging.pages.dev/auth/callback'), { headers: ip(22) });
+  const st = new URL(s.headers.get('location')).searchParams.get('state');
+  assert.match((await w.call(`/auth/facebook/callback?state=${st}&error=access_denied`)).headers.get('location'), /ifc_error=facebook_cancelled/);
+  const bare = await startWorker({ bindings: { AUTH_SECRET: 'test-secret-that-is-long-enough-0123456789' } });
+  assert.equal((await bare.call('/auth/facebook/start?redirect_to=x')).body.error, 'facebook_not_set_up');
+  await bare.mf.dispose();
+});
+
+test('Facebook with the join switch off: existing members get in, new people are turned away', async () => {
+  await w.db.prepare("update community_modules set enabled = 0 where id = 'open_join'").run();
+  const no = await facebookRound({ id: 'fb-4', name: 'Late', email: 'late-fb@example.test' });
+  assert.match(no.cb.headers.get('location'), /ifc_error=join_closed/);
+  const yes = await facebookRound({ id: 'fb-2', name: 'Femi Ade', email: 'femi@example.test' });
+  assert.ok(yes.frag.get('ifc_handoff'));
+  await w.db.prepare("update community_modules set enabled = 1 where id = 'open_join'").run();
+});
+
+test('dev test page offers all three ways in', async () => {
+  const on = await startWorker({ bindings: { SIGNIN_TEST_PAGE: 'on' } });
+  const r = await on.call('/auth/try');
+  for (const t of ['Email me a code', 'Continue with Google', 'Continue with Facebook']) assert.ok(r.text.includes(t), t);
+  await on.mf.dispose();
+});
+
+test('migration 0005 keeps existing sign-in links', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const { Miniflare } = await import('miniflare');
+  const { splitSql, root } = await import('./helpers.mjs');
+  const mf = new Miniflare({ modules: true, script: 'export default { fetch() { return new Response("") } }', compatibilityDate: '2026-08-01', d1Databases: { DB: 'm5' } });
+  const db = await mf.getD1Database('DB');
+  const files = readdirSync(root + 'migrations').sort();
+  const run = async (f) => { for (const s of splitSql(readFileSync(root + 'migrations/' + f, 'utf8'))) await db.prepare(s).run(); };
+  for (const f of files.filter((f) => f < '0005')) await run(f);
+  await db.prepare("insert into profiles (id, email, display_name) values ('p1', 'keep@example.test', 'Keep')").run();
+  await db.prepare("insert into auth_identities (provider, subject, profile_id, email) values ('google', 'g-keep', 'p1', 'keep@example.test')").run();
+  await run('0005_facebook.sql');
+  assert.equal((await db.prepare("select count(*) as n from auth_identities where subject = 'g-keep'").first()).n, 1);
+  await db.prepare("insert into auth_identities (provider, subject, profile_id, email) values ('facebook', 'f-keep', 'p1', 'keep@example.test')").run();
+  await mf.dispose();
 });
