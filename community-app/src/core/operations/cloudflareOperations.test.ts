@@ -77,21 +77,24 @@ describe('the Help page and chats', () => {
     expect(await cf.getSupportChat(me, CHAT_ID)).toBeNull();
   });
 
-  it('starts a chat and reloads it, without asking the AI helper', async () => {
+  it('starts a chat, asks the AI helper to answer, and reloads it', async () => {
     script['POST /support/chats'] = { body: CHAT_ID };
+    script[`POST /support/chats/${CHAT_ID}/helper`] = { body: { ok: true } };
     withChat();
     expect(await cf.startSupportChat(me, 'It spins forever')).toEqual({ ok: true, value: { ...chat, messages } });
-    expect(calls.map((c) => `${c.method} ${c.url}`)).toEqual(['POST /support/chats', `GET /support/chats/${CHAT_ID}`]);
+    expect(calls.map((c) => `${c.method} ${c.url}`)).toEqual(['POST /support/chats', `POST /support/chats/${CHAT_ID}/helper`, `GET /support/chats/${CHAT_ID}`]);
     expect(calls[0]!.body).toEqual({ first_message: 'It spins forever', subject: '' });
     script['POST /support/chats'] = refusal('Write a message first.');
     expect(await cf.startSupportChat(me, ' ')).toEqual({ ok: false, errors: ['Write a message first.'] });
   });
 
-  it('sends a message and reloads, even when the helper may reply (it hasn’t moved yet)', async () => {
+  it('sends a message, asks the helper when it may reply, and reloads', async () => {
     script[`POST /support/chats/${CHAT_ID}/messages`] = { body: { helperMayReply: true } };
+    script[`POST /support/chats/${CHAT_ID}/helper`] = { status: 503, body: { error: 'Not connected yet.' } };
     withChat();
     expect(await cf.sendSupportMessage(me, CHAT_ID, 'Still stuck')).toEqual({ ok: true, value: { ...chat, messages } });
     expect(calls[0]!.body).toEqual({ body: 'Still stuck' });
+    expect(calls.some((c) => c.url === `/support/chats/${CHAT_ID}/helper`)).toBe(true);
     expect(calls.map((c) => c.url).some((u) => /functions|supabase/.test(u))).toBe(false);
     script[`POST /support/chats/${CHAT_ID}/messages`] = refusal('Chat not found.');
     expect(await cf.sendSupportMessage(me, CHAT_ID, 'x')).toEqual({ ok: false, errors: ['Chat not found.'] });

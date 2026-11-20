@@ -2,14 +2,16 @@
  * Automatic translation of what members write (Languages module). Screens ask for one item at a time; requests made
  * close together go to the server as one call of up to 20 items. Answers are kept for the visit (react-query).
  */
-import { BACKEND } from '../api/backend';
 import * as mock from './mockTranslate';
 import * as live from './supabaseTranslate';
+import { chooseBackend } from '../api/chooseBackend';
+import * as cf from './cloudflareTranslate';
 import type { TranslateAnswer, TranslateItem } from './types';
 
 export * from './types';
 export { detectLanguage } from '../../../supabase/functions/_shared/translate';
-const api = (BACKEND === 'supabase' ? live : mock) as typeof mock;
+// With VITE_BACKEND=cloudflare the data service answers (piece 9).
+const api = chooseBackend(mock as typeof mock, live as unknown as typeof mock, cf as unknown as Partial<typeof mock>);
 export const rememberText = api.rememberText;
 
 type Waiting = { item: TranslateItem; resolve: (a: TranslateAnswer) => void };

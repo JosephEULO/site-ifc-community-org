@@ -76,6 +76,17 @@ describe('piece 6 with VITE_BACKEND=cloudflare', () => {
     expect((await import('../perks/index')).listPerks).toBe((await import('../perks/cloudflarePerks')).listPerks);
     expect((await import('../demo/index')).removeDemoContent).toBe((await import('../demo/cloudflareDemo')).removeDemoContent);
   });
+
+  it('piece 9: the AI guides, languages and translation answer from the data service', async () => {
+    vi.stubEnv('VITE_BACKEND', 'cloudflare');
+    vi.resetModules();
+    const guide = await import('../guide/index');
+    const cf = await import('../guide/cloudflareGuide');
+    for (const name of ['guideOverview', 'saveGuide', 'chatWithGuide', 'guideProfile'] as const) expect(guide[name], name).toBe(cf[name]);
+    expect(guide.GUIDE_IS_DEMO).toBe(false);
+    expect((await import('../languages/index')).getLanguageConfig).toBe((await import('../languages/cloudflareLanguages')).getLanguageConfig);
+    expect((await import('../translate/index')).rememberText).toBe((await import('../translate/cloudflareTranslate')).rememberText);
+  });
 });
 
 describe('VITE_BACKEND=cloudflare', () => {

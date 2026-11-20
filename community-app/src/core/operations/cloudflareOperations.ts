@@ -8,11 +8,11 @@
  * What differs from the Supabase twin:
  * - Opening a member invite link signs the member in with a data-service session (no password, no magic-link token);
  *   they sign in later by emailed code, Google or Facebook.
- * - The AI support helper (the support-helper Edge Function) hasn't moved to Cloudflare yet. The Supabase twin asks it
- *   to answer after a member writes; this twin skips that step and never calls Supabase, so a member's message waits
- *   for the support team.
+ * - The AI support helper answers after a member writes, through the data service's helper step (piece 9), as the
+ *   support-helper Edge Function did; with no AI key set, the message waits for the support team.
  * - Page errors are sent with no sign-in needed and never throw or show anything, whatever the data service answers.
  */
+import { askSupportHelper } from '../guide/cloudflareGuideChat';
 import { call, setSessionToken, type DataError } from '../api/cloudflareClient';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
@@ -184,14 +184,15 @@ async function reload(chatId: string): Promise<WriteResult<SupportChatWithMessag
 export const startSupportChat: typeof Mock.startSupportChat = async (_claimed, text) => {
   const r = await call<string>('/support/chats', { body: { first_message: text, subject: '' } });
   if (!r.ok) return fail(r.error);
-  // On Supabase the support-helper Edge Function is asked to answer here. It hasn't moved to Cloudflare yet: skipped.
+  // The AI support helper answers first, as the support-helper Edge Function did (piece 9); it never throws.
+  await askSupportHelper(r.value);
   return reload(r.value);
 };
 
 export const sendSupportMessage: typeof Mock.sendSupportMessage = async (_claimed, chatId, text) => {
   const r = await call<{ helperMayReply?: boolean }>(`/support/chats/${id(chatId)}/messages`, { body: { body: text } });
   if (!r.ok) return fail(r.error);
-  // On Supabase the helper is asked to answer when helperMayReply is true. It hasn't moved to Cloudflare yet: skipped.
+  if (r.value?.helperMayReply) await askSupportHelper(chatId);
   return reload(chatId);
 };
 

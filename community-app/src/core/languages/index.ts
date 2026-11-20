@@ -1,12 +1,14 @@
 /** Languages module: what the site offers, each member's language, and the one place that decides what's shown. */
-import { BACKEND } from '../api/backend';
 import * as mock from './mockLanguages';
 import * as live from './supabaseLanguages';
+import { chooseBackend } from '../api/chooseBackend';
+import * as cf from './cloudflareLanguages';
 
 export * from './types';
 export * from './choose';
 export { readVisitorLanguage, saveVisitorLanguage } from './visitorChoice';
-const api = (BACKEND === 'supabase' ? live : mock) as typeof mock;
+// With VITE_BACKEND=cloudflare the data service answers (piece 9).
+const api = chooseBackend(mock as typeof mock, live as unknown as typeof mock, cf as unknown as Partial<typeof mock>);
 export const getLanguageConfig = api.getLanguageConfig;
 export const setLanguageSettings = api.setLanguageSettings;
 export const getMyLanguage = api.getMyLanguage;

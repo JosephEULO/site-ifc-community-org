@@ -5,13 +5,16 @@
 import { BACKEND } from '../api/backend';
 import * as mock from './mockGuide';
 import * as live from './supabaseGuide';
+import { chooseBackend } from '../api/chooseBackend';
+import * as cf from './cloudflareGuide';
 
 export * from './types';
 
-const api = (BACKEND === 'supabase' ? live : mock) as unknown as typeof mock;
+// With VITE_BACKEND=cloudflare the data service answers (piece 9).
+const api = chooseBackend(mock as typeof mock, live as unknown as typeof mock, cf as unknown as Partial<typeof mock>);
 
 /** True in the claude.ai preview, where the guide's log is sample data. */
-export const GUIDE_IS_DEMO = BACKEND !== 'supabase';
+export const GUIDE_IS_DEMO = BACKEND !== 'supabase' && BACKEND !== 'cloudflare';
 
 export const guideOverview = api.guideOverview;
 export const saveGuideSettings = api.saveGuideSettings;
