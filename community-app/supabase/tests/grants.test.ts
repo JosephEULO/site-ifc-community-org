@@ -32,6 +32,9 @@ describe('table grants', () => {
            -- Six milestone 1 to 3 tables that got the server role's grants only from the hosted project's defaults
            -- (known since milestone 6; server jobs don't touch them).
            and c.relname not in ('events', 'hero_sliders', 'hero_slides', 'profile_reels', 'projects', 'site_images')
+           -- Policy acceptances (file 73) are the legal record of what each member agreed to: append-only, so even the
+           -- server role reads and adds them but never updates or deletes one.
+           and not (c.relname = 'policy_acceptances' and p.priv in ('UPDATE', 'DELETE'))
          order by 1`);
       expect(missing.map((r) => r.t)).toEqual([]);
     });

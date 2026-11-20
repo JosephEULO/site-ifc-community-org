@@ -44,7 +44,8 @@
       "connections": "Connections",
       "discovery": "Discover",
       "messages": "Messages",
-      "live": "Live"
+      "live": "Live",
+      "legal_policies": "Legal policies"
     }
   }
 }

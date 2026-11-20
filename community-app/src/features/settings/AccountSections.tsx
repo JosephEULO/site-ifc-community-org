@@ -6,10 +6,12 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { BACKEND, changeEmail, connectSignInMethod, deleteMyAccount, exportMyData, getAccountSession, setNewPassword } from '@/core/api';
 import { OAUTH_PROVIDERS, enabledOAuthProviders, oauthComingSoon, passwordProblems, type OAuthProvider } from '@/core/auth/account';
 import { useViewer } from '@/core/auth/useViewer';
 import { isSuperAdmin } from '@/core/permissions';
+import { POLICIES, policiesLive } from '@/core/legal';
 import type { Member } from '@/core/types';
 import { Button, ErrorList, MockBadge, Notice, TextField } from '@/design-system';
 import { PasswordField, callbackUrl, isDemoAnswer } from '../account/AuthParts';
@@ -162,6 +164,7 @@ export function DataSection({ member, onDeleted }: { member: Member; onDeleted: 
           {t('DataSection.delete')}
         </Button>
       </Row>
+      <PolicyLink />
       {superAdmin && (
         <p id="super-admin-delete" className="text-sm text-muted">
           {t('DataSection.superAdminNote')}
@@ -169,6 +172,19 @@ export function DataSection({ member, onDeleted }: { member: Member; onDeleted: 
       )}
       {confirming && <DeleteAccountDialog member={member} onClose={() => setConfirming(false)} onDeleted={onDeleted} />}
     </Section>
+  );
+}
+
+/** Settings, Your data: the Account Deactivation & Deletion policy (Legal policies module), beside Delete my account. */
+function PolicyLink() {
+  const { t } = useT('legal');
+  const { viewer } = useViewer();
+  if (!policiesLive() && !isSuperAdmin(viewer)) return null;
+  return (
+    <p className="text-sm">
+      <Link to={POLICIES.deletion.path} className="text-tungsten underline underline-offset-2 hover:no-underline">{t('names.deletion')}</Link>
+      <span className="text-muted"> · {t('Settings.policyHint')}</span>
+    </p>
   );
 }
 

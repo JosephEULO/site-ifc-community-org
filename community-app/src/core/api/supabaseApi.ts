@@ -36,6 +36,7 @@ import { createSupabaseUploadAdapter, type StorageClient } from '../media/supaba
 import * as mockApi from './mockApi';
 import type * as Mock from './mockApi';
 const { FEED_PAGE } = mockApi;
+import { signUpAcceptanceMetadata } from '../legal';
 import { supabase } from './supabaseClient';
 import { RESEND_NOT_CONNECTED } from '../email/labEmails';
 import { currentServiceConfig, ensureHumanPass, HUMAN_CHECK_FIRST, isHumanCheckError, setHumanPass, takeHumanToken } from '../services';
@@ -529,7 +530,8 @@ export const signUp: typeof Mock.signUp = async (input) => {
   const { data, error } = await supabase().auth.signUp({
     email, password,
     // The database makes the handle from these (@josepheulo) when the account is created.
-    options: { data: { first_name: firstName, last_name: lastName, display_name: `${firstName} ${lastName}`.trim() }, emailRedirectTo: callbackUrl(), ...captcha },
+    // With the Legal policies module on, the Terms and Privacy versions they accepted, and when, ride along too.
+    options: { data: { first_name: firstName, last_name: lastName, display_name: `${firstName} ${lastName}`.trim(), ...(input.acceptedTerms ? signUpAcceptanceMetadata() : {}) }, emailRedirectTo: callbackUrl(), ...captcha },
   });
   return error ? authFail(error) : { ok: true, value: { needsEmailConfirmation: !data.session } };
 };

@@ -322,6 +322,10 @@
       "label": "Idiomas",
       "description": "El sitio en inglés, español, francés y portugués: los miembros eligen su idioma en Configuración, en el pie de página o al unirse, y los textos propios del sitio, los correos y las notificaciones lo siguen. También traduce lo que escriben los miembros al idioma de cada lector, con «Ver original» en cada traducción (cuota gratuita de Cloudflare Workers AI; cuando se agota, se muestra el original con un botón Traducir). Elige los idiomas y el interruptor de traducción justo debajo de este interruptor. Desactivado: solo inglés."
     },
+    "legal_policies": {
+      "label": "Políticas legales",
+      "description": "Las páginas de Términos del servicio, Política de privacidad y Desactivación y eliminación de cuenta, abiertas a todos sin iniciar sesión, con enlaces en el pie de página. Los nuevos miembros marcan una casilla para aceptar los Términos (y ven la Política de privacidad) al unirse o al solicitar Indie Film Lab, y cada aceptación se guarda con su fecha y la versión de la política. Empieza desactivado: mientras lo esté, solo tú ves las páginas para revisarlas, y no se pide a nadie que acepte nada."
+    },
     "onboarding": {
       "label": "Registros de bienvenida",
       "description": "La tarjeta de registro del sitio público guarda cada respuesta aquí, en Administración, Miembros, Bienvenida, con un enlace de invitación y un botón Invitar para cada persona. Mientras está apagado, la tarjeta se rechaza y no se guarda nada. Empieza apagado."

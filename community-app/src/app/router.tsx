@@ -76,6 +76,10 @@ const ReportCardPage = lazy(() => import('@/features/reportCard/ReportCardPage')
 const PerksPage = lazy(() => import('@/features/perks/PerksPage').then((m) => ({ default: m.PerksPage })));
 const ConnectionsPage = lazy(() => import('@/features/connections/ConnectionsPage').then((m) => ({ default: m.ConnectionsPage })));
 const ReportCardCompanyPage = lazy(() => import('@/features/reportCard/ReportCardCompanyPage').then((m) => ({ default: m.ReportCardCompanyPage })));
+// Legal policies (2026-11-20): public pages, no sign-in; the module switch decides who sees them.
+const TermsOfServicePage = lazy(() => import('@/features/legal/LegalPage').then((m) => ({ default: m.TermsOfServicePage })));
+const PrivacyPolicyPage = lazy(() => import('@/features/legal/LegalPage').then((m) => ({ default: m.PrivacyPolicyPage })));
+const AccountDeletionPage = lazy(() => import('@/features/legal/LegalPage').then((m) => ({ default: m.AccountDeletionPage })));
 const AdminPage = lazy(() => import('@/features/admin/AdminPage').then((m) => ({ default: m.AdminPage })));
 
 export const routes: RouteObject[] = [
@@ -147,6 +151,9 @@ export const routes: RouteObject[] = [
       { path: 'admin', element: <AdminPage /> },
       { path: 'admin/spaces', element: <Navigate to="/admin?tab=spaces" replace /> },
       { path: 'help', element: <HelpPage /> },
+      { path: 'terms-of-service', element: <TermsOfServicePage /> },
+      { path: 'privacy-policy', element: <PrivacyPolicyPage /> },
+      { path: 'account-deletion', element: <AccountDeletionPage /> },
       { path: 'support', element: <SupportTeamPage /> },
       { path: 'accept-invite', element: <AcceptInvitePage /> },
       { path: 'live/:id', element: <ModuleGate id="live"><LivePage /></ModuleGate> },

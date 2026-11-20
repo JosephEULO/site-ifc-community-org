@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import axe from 'axe-core';
+import { adminStore } from '@/core/api/adminStore';
 import { describe, expect, it } from 'vitest';
 import { routes } from '@/app/router';
 import { useSession } from '@/core/auth/session';
@@ -50,6 +51,8 @@ const SCREENS: [string, string][] = [
   ['/live/live-lounge', 'moderator'], ['/spaces/lounge', 'lab'], ['/unsubscribe?token=0123456789abcdef', 'visitor'],
   // Custom guides: Admin, Guides, a guide's profile (members only).
   ['/admin?tab=guides', 'admin'], ['/guides/guide', 'member'], ['/guides/engagement-guide', 'member'], ['/guides/guide', 'visitor'],
+  // Legal policies (2026-11-20): switched off (the Super Admin's review copy, and the visitor's "not yet" page).
+  ['/terms-of-service', 'admin'], ['/privacy-policy', 'visitor'], ['/account-deletion', 'admin'],
 ];
 
 /** Screens checked again in the light theme. */
@@ -96,6 +99,14 @@ describe('accessibility (axe-core)', () => {
     it(`${path} as ${account} in the calm layout has no violations`, async () => {
       useLayoutStore.setState({ choice: 'calm', openGroups: { community: true, create: true, learn: true, staff: true } });
       expect(await violations(path, account)).toEqual([]);
+    }, 15000);
+  }
+
+  // Legal policies switched on: the public pages, and the Terms box on Join and on the Lab application.
+  for (const [path, account] of [['/terms-of-service', 'visitor'], ['/account-deletion', 'member'], ['/join', 'visitor'], ['/lab/apply', 'member']] as const) {
+    it(`${path} as ${account} with Legal policies on has no violations`, async () => {
+      adminStore.setModule('legal_policies', true);
+      try { expect(await violations(path, account)).toEqual([]); } finally { adminStore.setModule('legal_policies', false); }
     }, 15000);
   }
 
