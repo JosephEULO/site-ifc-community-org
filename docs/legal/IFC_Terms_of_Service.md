@@ -7,7 +7,7 @@ Operator: Indie Film Collective, a New Jersey nonprofit corporation
 Website: theindiefilmcollective.org and its subdomains, including community.theindiefilmcollective.org
 Contact: support@theindiefilmcollective.org, 333 Park Ave S., New York, NY 10010
 
-> **Review note:** This is a proposed operational and legal policy, not a statement that every described feature is currently implemented. Confirm the site’s actual functionality, fees, eligibility rules, and data flows, then obtain qualified legal review before publication.
+<!-- Team note, hidden from the public page: > **Review note:** This is a proposed operational and legal policy, not a statement that every described feature is currently implemented. Confirm the site’s actual functionality, fees, eligibility rules, and data flows, then obtain qualified legal review before publication. -->
 
 ## 1. Scope and acceptance
 
@@ -63,11 +63,11 @@ Some features may use external hosting, authentication, payment, streaming, or c
 
 ## 11. Disclaimers and liability
 
-The Services are offered subject to applicable law and any nonwaivable consumer protections. To the extent permitted by law, the Collective disclaims warranties not expressly provided and is not responsible for independent arrangements between members. Nothing here excludes liability that cannot legally be excluded, including liability arising from misconduct or violations of law. Attorney to review and finalize any liability cap, indemnification, and dispute-resolution language appropriate to the Collective’s actual operations.
+The Services are offered subject to applicable law and any nonwaivable consumer protections. To the extent permitted by law, the Collective disclaims warranties not expressly provided and is not responsible for independent arrangements between members. Nothing here excludes liability that cannot legally be excluded, including liability arising from misconduct or violations of law. <!-- Team note, hidden from the public page: Attorney to review and finalize any liability cap, indemnification, and dispute-resolution language appropriate to the Collective’s actual operations. -->
 
 ## 12. Governing law and disputes
 
-New Jersey law is intended to govern these Terms, subject to mandatory laws that apply to members in other jurisdictions. Members should first contact support@theindiefilmcollective.org to raise a concern. Do not add mandatory arbitration, class-action waivers, venue restrictions, or other rights-limiting provisions without specific legal review.
+New Jersey law is intended to govern these Terms, subject to mandatory laws that apply to members in other jurisdictions. Members should first contact support@theindiefilmcollective.org to raise a concern. <!-- Team note, hidden from the public page: Do not add mandatory arbitration, class-action waivers, venue restrictions, or other rights-limiting provisions without specific legal review. -->
 
 ## 13. Updates and contact
 

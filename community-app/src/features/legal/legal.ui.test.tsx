@@ -98,6 +98,7 @@ describe('Legal policies module (built switched off, 2026-11-20)', () => {
     expect(screen.getByRole('heading', { name: '13. Updates and contact' })).toBeInTheDocument();
     expect(screen.queryByText(/Publication checklist/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Confirm age-gating is actually enforced/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Review note|Attorney to review|Do not add mandatory arbitration/)).not.toBeInTheDocument(); // team notes stay in the file only
   });
 
   it('the Privacy and Deletion pages hide their checklists too, and show the • lines as lists', { timeout: 20000 }, async () => {
@@ -105,6 +106,7 @@ describe('Legal policies module (built switched off, 2026-11-20)', () => {
     renderAt('/privacy-policy', 'visitor');
     expect(await screen.findByRole('heading', { level: 2, name: '12. Changes and contact' }, W)).toBeInTheDocument();
     expect(screen.queryByText(/verification checklist/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Accuracy requirement|Do not publish the sentence|Publish a current cookie/)).not.toBeInTheDocument();
     const list = screen.getByText(/^Account and application data:/).closest('ul');
     expect(list).not.toBeNull();
     expect(within(list!).getAllByRole('listitem')).toHaveLength(7);

@@ -7,7 +7,7 @@ Operator: Indie Film Collective, a New Jersey nonprofit corporation
 Community website: theindiefilmcollective.org and its subdomains, including community.theindiefilmcollective.org
 Privacy contact: privacy@theindiefilmcollective.org, 333 Park Ave S., New York, NY 10010
 
-> **Accuracy requirement:** The statements below describe **proposed practices**, not verified implementation. Confirm the actual site stack, vendors, cookies, data collection, retention, access controls, and international audience before publication. Replace brackets and conditional statements with verified facts.
+<!-- Team note, hidden from the public page: > **Accuracy requirement:** The statements below describe **proposed practices**, not verified implementation. Confirm the actual site stack, vendors, cookies, data collection, retention, access controls, and international audience before publication. Replace brackets and conditional statements with verified facts. -->
 
 ## 1. Overview and scope
 
@@ -35,19 +35,19 @@ Where privacy laws require a legal basis for processing, the Collective will dis
 
 ## 4. Profile privacy and member visibility
 
-Private by default is the intended design standard. New accounts should expose no more information publicly than necessary, and optional profile visibility should be controlled by the member where supported. Before launch, administrators must verify which profile fields, usernames, avatars, posts, groups, and directory listings can actually be viewed by (a) the public, (b) logged-in members, (c) group participants, (d) moderators, and (e) authorized administrators.
+Private by default is the intended design standard. New accounts should expose no more information publicly than necessary, and optional profile visibility should be controlled by the member where supported. <!-- Team note, hidden from the public page: Before launch, administrators must verify which profile fields, usernames, avatars, posts, groups, and directory listings can actually be viewed by (a) the public, (b) logged-in members, (c) group participants, (d) moderators, and (e) authorized administrators. -->
 
-A private profile does not make all posts or group activity private. Members should be shown the audience of each post or group before sharing. Do not publish the sentence “all profiles are private by default” as an unqualified assertion until it has been tested.
+A private profile does not make all posts or group activity private. Members should be shown the audience of each post or group before sharing. <!-- Team note, hidden from the public page: Do not publish the sentence “all profiles are private by default” as an unqualified assertion until it has been tested. -->
 
 ## 5. Sharing and disclosure
 
 Information may be shared with authorized staff and moderators, other users according to visibility settings, service providers under appropriate agreements, and authorities or other persons where legally required or reasonably necessary to protect safety or rights. We will not characterize any data-sharing or advertising practice as absent until the live site and vendors have been audited. The Collective does not automatically share member works for external commercial use without suitable permission.
 
-Vendors to identify before publication: Cloudflare and Supabase (hosting), Supabase, Google and Facebook (sign-in), Brevo (email), Stripe (payments), no analytics provider at present, embedded video players, Zoom, Agora and Cloudflare (video and live sessions), our own team (moderation and support), and any additional integrated services. Describe the relevant categories of information each receives.
+Vendors to identify before publication: Cloudflare and Supabase (hosting), Supabase, Google and Facebook (sign-in), Brevo (email), Stripe (payments), no analytics provider at present, embedded video players, Zoom, Agora and Cloudflare (video and live sessions), our own team (moderation and support), and any additional integrated services. <!-- Team note, hidden from the public page: Describe the relevant categories of information each receives. -->
 
 ## 6. Cookies, analytics, and tracking
 
-The website may use essential cookies for security and login and other technologies for preferences, metrics, or embedded content. Publish a current cookie/vendor inventory and implement any legally required notice, consent, or opt-out controls. Do not assert that the site uses only essential cookies until tested. Explain if embedded media can set third-party cookies.
+The website may use essential cookies for security and login and other technologies for preferences, metrics, or embedded content. <!-- Team note, hidden from the public page: Publish a current cookie/vendor inventory and implement any legally required notice, consent, or opt-out controls. Do not assert that the site uses only essential cookies until tested. Explain if embedded media can set third-party cookies. -->
 
 ## 7. Data security
 
@@ -67,7 +67,7 @@ The general community and adult Indie Film Lab are intended for people 18 and ol
 
 ## 11. International visitors and transfers
 
-Because members may be located in different countries, applicable privacy obligations, cross-border transfers, and user rights must be evaluated before making the Services available broadly. Disclose international transfer arrangements where required. No claim of global compliance is made by this draft.
+Because members may be located in different countries, applicable privacy obligations, cross-border transfers, and user rights must be evaluated before making the Services available broadly. <!-- Team note, hidden from the public page: Disclose international transfer arrangements where required. No claim of global compliance is made by this draft. -->
 
 ## 12. Changes and contact
 
