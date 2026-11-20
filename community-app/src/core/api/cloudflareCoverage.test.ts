@@ -45,6 +45,15 @@ describe('piece 6 with VITE_BACKEND=cloudflare', () => {
     expect(community.setRsvp).toBe(cfRsvp.setRsvp);
     expect(community.COMMUNITY_IS_DEMO).toBe(false);
   });
+
+  it('piece 7: Challenges answer from the data service', async () => {
+    vi.stubEnv('VITE_BACKEND', 'cloudflare');
+    vi.resetModules();
+    const challenges = await import('../challenges/index');
+    const cf = await import('../challenges/cloudflareChallenges');
+    for (const name of ['listChallenges', 'getChallenge', 'listChallengeEntries', 'saveChallenge', 'submitChallengeEntry'] as const) expect(challenges[name], name).toBe(cf[name]);
+    expect(challenges.CHALLENGES_ARE_DEMO).toBe(false);
+  });
 });
 
 describe('VITE_BACKEND=cloudflare', () => {
