@@ -84,3 +84,48 @@ Offer **Have the Collective Fix It** from the report:
 - Whether film listings may remain publicly visible while particular individuals opt out.
 - Approved Filmmaker Path terms and exact service prices.
 - Approved IMDb data licensing/integration method and permitted correction workflow.
+
+
+## AI Credit Assistant and IMDb-to-indieMDb member import
+
+### Product goal
+A member with an established IMDb filmography should not have to re-enter every credit manually. Offer **Import / Compare My IMDb Credits** from the member's IFC-linked indieMDb dashboard. Import is member-initiated, reviewable, source-labeled, and never treated as proof of identity or work by itself.
+
+### Initial import UX
+1. Member supplies an IMDb **name-page URL or nconst** (not just a name search, because names collide).
+2. Confirm the member controls the intended IFC account and ask them to attest that the IMDb page identifies their own work. If multiple IMDb name pages are relevant, allow review of each; never auto-merge.
+3. Check for a licensed IMDb data access route. For a pre-license MVP, permit **member-provided credit lists or files**, with clearly stated source/provenance. Merely supplying a URL does **not** authorize scraping.
+4. Present candidate IMDb credits in a **review-before-import table** with title, year, role/department, character if applicable, IMDb title ID (tt...), IMDb person ID (nm...), existing indieMDb match, and source. Only populate fields actually available from the authorized source.
+5. Match by IMDb title ID when possible, then validated title/year/type and other identifiers; show ambiguous matches for manual selection. Avoid creating duplicate films, people, or credits.
+6. Member selects which entries to import and confirms accuracy. Import creates/updates provisional indieMDb film and credit records with **source: IMDb import/member-provided** and **status: not independently verified**. Do not silently upgrade to IFC-verified.
+7. Preserve the IMDb identifiers and direct links for future matching and comparison. Store import timestamp, source/license basis, any required attribution and refresh policy.
+8. Offer a free report of credits present only on indieMDb, only on IMDb, and on both with mismatched role/name/details; clearly flag uncertainty and incomplete data.
+9. AI drafts personalized correction guidance and supports optional paid, authorized human-assisted requests. Members approve any outward submission.
+
+### AI implementation stages
+- **Stage A / MVP:** member-supplied IMDb profile link and self-provided records, matching suggestions, import preview, deduplication, free discrepancy report, tailored correction guide.
+- **Stage B:** AI extracts and organizes permitted evidence from authorized internal production artifacts (approved final credits, screening records, call sheets as *provisional* evidence), proposes likely matches, creates a correction packet, with human review of sensitive or uncertain claims.
+- **Stage C:** optional paid case management: review, scope, consent, submit via IMDb's authorized contribution channels, record request/reference, track manually entered or authorized status updates.
+- **Stage D / contingent:** license IMDb data products/GraphQL access through AWS Data Exchange if financially and legally appropriate, then support authorized direct lookups, refresh and source-aware synchronization. Assess coverage, contract terms, caching, redistribution, attribution, pricing and permitted uses before any build.
+- No automatic IMDb credit submissions absent documented authorization; no invented credits or unconsented profile publication.
+
+### IMDb source and rights constraints
+- IMDb's official GraphQL API is delivered through AWS Data Exchange and subject to licensing; access is not assumed.
+- IMDb's public downloadable datasets are designated for **non-commercial** uses and are not a default data source for this public-facing membership/service product.
+- IMDb's site Conditions of Use restrict automated screen scraping and reuse without permission. Do not implement automated crawling of IMDb profile pages as a shortcut.
+- Use official licensed access, legally reviewed member-provided materials, or distinct user-authored credit records; maintain source attribution and data lineage.
+- Importing historical third-party credits into indieMDb is distinct from independently verifying them; communicate that explicitly.
+
+### Additional data elements
+- PersonExternalIdentity: member ID, source platform, verified external person ID, supplied URL, consent state.
+- ExternalCreditImportBatch: requester, lawful source, timestamp, approval, status.
+- ImportedCreditSource: external title ID, external person ID, original text, provenance, confidence, refresh/legal usage rules.
+- MatchCandidate: local record, external record, evidence and resolution status.
+- DiscrepancyReport: compared dataset versions, missing/mismatched/uncertain records, user acknowledgment.
+
+### Additional acceptance criteria
+- Existing IFC member can link the correct IMDb name page, inspect a preview, choose records, and import without manually recreating every film credit.
+- Matching never merges two people solely because of the same name; ambiguous film matches are held for confirmation.
+- Imported credits remain source-labeled and do not masquerade as independently verified IFC credits.
+- Imports do not publish sensitive information or bypass member profile privacy settings.
+- Comparison gracefully reports when IMDb data access is not authorized or complete.
