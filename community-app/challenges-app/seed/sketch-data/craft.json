@@ -1,0 +1,1440 @@
+{
+ "CK": [
+  {
+   "key": "one-shot",
+   "name": "One Shot",
+   "t1": "One",
+   "t2": "Shot",
+   "craft": "Cinematography",
+   "group": "camera",
+   "open": true,
+   "c": "#FFB86B",
+   "bf": "\"Archivo Black\", Impact, sans-serif",
+   "bw": 400,
+   "bl": "-.01em",
+   "fest": "ONE SHOT",
+   "year": "2026",
+   "art": "repeating-linear-gradient(100deg,rgba(255,184,107,.16) 0 2px,transparent 2px 34px),radial-gradient(70% 90% at 80% 20%,#5a3210,transparent 70%),linear-gradient(160deg,#2a1606,#0e0803)",
+   "card": "Tell a whole story in one unbroken take. One to three minutes, no hidden cuts.",
+   "lede": "Tell a whole story in one unbroken take. One to three minutes, no hidden cuts, no stitching. The theme drops at kickoff.",
+   "stats": [
+    [
+     "1 to 3 min",
+     "Length"
+    ],
+    [
+     "9 days",
+     "To shoot"
+    ],
+    [
+     "Solo or crew",
+     "Team"
+    ]
+   ],
+   "stages": [
+    {
+     "n": "Sign up",
+     "d": "Now to Dec 11",
+     "at": "2026-11-18T00:00:00-05:00"
+    },
+    {
+     "n": "Theme drops",
+     "d": "Fri Dec 11",
+     "at": "2026-12-11T19:00:00-05:00"
+    },
+    {
+     "n": "Shoot",
+     "d": "Dec 11 to 20",
+     "at": "2026-12-12T00:00:00-05:00"
+    },
+    {
+     "n": "Upload",
+     "d": "Sun Dec 20",
+     "at": "2026-12-20T23:59:00-05:00"
+    },
+    {
+     "n": "Screening",
+     "d": "Sat Jan 9",
+     "at": "2027-01-09T19:00:00-05:00"
+    },
+    {
+     "n": "Winners",
+     "d": "Fri Jan 15",
+     "at": "2027-01-15T20:00:00-05:00"
+    }
+   ],
+   "tl": [
+    "Sign up and Crew Up open",
+    "Theme revealed live, 7:00 PM",
+    "Nine days to plan, rehearse and shoot",
+    "Uploads close 11:59 PM, 30 min grace",
+    "Screening in the Theater, 7:00 PM",
+    "Winners announced, 8:00 PM"
+   ],
+   "seal": [
+    {
+     "k": "Theme",
+     "v": "Crossing",
+     "at": 1
+    },
+    {
+     "k": "Takes",
+     "v": "One, start to end",
+     "at": -1
+    },
+    {
+     "k": "Length",
+     "v": "1:00 to 3:00",
+     "at": -1
+    }
+   ],
+   "note": "The theme stays sealed until kickoff. Plan your location and blocking now, then fit the theme to it.",
+   "brief": "One continuous take tells the whole story. The camera move is the edit.",
+   "el": [
+    [
+     "Theme",
+     "Crossing",
+     "Sealed until Fri Dec 11, 7 PM",
+     1
+    ],
+    [
+     "Rule",
+     "One take, no cuts",
+     "First frame to last frame"
+    ],
+    [
+     "Length",
+     "1:00 to 3:00",
+     "Titles count toward the time"
+    ]
+   ],
+   "rules": [
+    [
+     "Take",
+     "One continuous take from first frame to last. No hidden cuts, whip-pan stitches or digital joins."
+    ],
+    [
+     "After the take",
+     "Color grade, head and tail titles and a sound mix are fine. No speed ramps or reframing cuts."
+    ],
+    [
+     "Gear",
+     "Anything: phone, gimbal, handheld, Steadicam, drone."
+    ],
+    [
+     "Proof",
+     "Upload the camera original of the take too, so judges can check it is one take."
+    ],
+    [
+     "Crew",
+     "Solo or a team. Crew Up on Film Challenges works for this one too."
+    ],
+    [
+     "Late",
+     "30 minute grace. Late entries can still screen but are not eligible for jury awards."
+    ]
+   ],
+   "spec": [
+    [
+     "Film",
+     "H.264 or ProRes, 1080p or larger, 1:00 to 3:00"
+    ],
+    [
+     "Camera original",
+     "The unedited file of the take"
+    ],
+    [
+     "Still",
+     "One frame grab for the gallery"
+    ],
+    [
+     "Credits",
+     "On the form; tail card allowed"
+    ]
+   ],
+   "mat": null,
+   "up": {
+    "l1": "Drop your film",
+    "h1": "MP4 or MOV · 1:00 to 3:00",
+    "l2": "Camera original",
+    "h2": "The unedited take, for proof"
+   },
+   "checks": [
+    "This is one continuous take with no hidden cuts or joins."
+   ],
+   "crit": [
+    [
+     "Visual storytelling",
+     30
+    ],
+    [
+     "Camera movement and blocking",
+     25
+    ],
+    [
+     "Light",
+     20
+    ],
+    [
+     "Composition",
+     15
+    ],
+    [
+     "Execution",
+     10
+    ]
+   ],
+   "top": "Best One Shot",
+   "fb": true,
+   "watch": "Watch"
+  },
+  {
+   "key": "key-art",
+   "name": "Key Art",
+   "t1": "Key",
+   "t2": "Art",
+   "craft": "Poster and key art",
+   "group": "design",
+   "open": true,
+   "c": "#FF7AC6",
+   "bf": "\"DM Serif Display\", Georgia, serif",
+   "bw": 400,
+   "bl": "0",
+   "fest": "KEY ART",
+   "year": "2027",
+   "art": "radial-gradient(40% 60% at 30% 40%,rgba(255,122,198,.5),transparent 70%),repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 12px),linear-gradient(160deg,#2a0a1c,#0d0408)",
+   "card": "Design the poster and key art for a member film or a Script Challenge logline.",
+   "lede": "Design the poster and key art for a member film or a Script Challenge logline. One poster, two crops, one idea that sells the film.",
+   "stats": [
+    [
+     "Poster + 2 crops",
+     "Deliverable"
+    ],
+    [
+     "13 days",
+     "To design"
+    ],
+    [
+     "Solo or duo",
+     "Team"
+    ]
+   ],
+   "stages": [
+    {
+     "n": "Sign up",
+     "d": "Now to Jan 4",
+     "at": "2026-11-18T00:00:00-05:00"
+    },
+    {
+     "n": "Brief out",
+     "d": "Mon Jan 4",
+     "at": "2027-01-04T19:00:00-05:00"
+    },
+    {
+     "n": "Design",
+     "d": "Jan 4 to 17",
+     "at": "2027-01-05T00:00:00-05:00"
+    },
+    {
+     "n": "Upload",
+     "d": "Sun Jan 17",
+     "at": "2027-01-17T23:59:00-05:00"
+    },
+    {
+     "n": "Gallery",
+     "d": "Sat Jan 23",
+     "at": "2027-01-23T19:00:00-05:00"
+    },
+    {
+     "n": "Winners",
+     "d": "Fri Jan 29",
+     "at": "2027-01-29T20:00:00-05:00"
+    }
+   ],
+   "tl": [
+    "Sign up open",
+    "Brief and stills pack released, 7:00 PM",
+    "Two weeks to design",
+    "Uploads close 11:59 PM",
+    "Online gallery opens, 7:00 PM",
+    "Winners announced, 8:00 PM"
+   ],
+   "seal": [
+    {
+     "k": "Pick",
+     "v": "Map Room or a logline",
+     "at": -1
+    },
+    {
+     "k": "Sizes",
+     "v": "2:3, 16:9, 1:1",
+     "at": -1
+    },
+    {
+     "k": "Stills pack",
+     "v": "64 stills",
+     "at": 1
+    }
+   ],
+   "note": "The stills pack and logline list open with the brief. Writers and filmmakers can use winning art with credit.",
+   "brief": "Sell a film in one image. Pick a member film or a logline and make the art that gets people to press play.",
+   "el": [
+    [
+     "Source",
+     "Map Room or a logline",
+     "Stills pack or Ten Page Night loglines"
+    ],
+    [
+     "Must have",
+     "Title, credit block, IFC tag",
+     "Credit block is in the pack"
+    ],
+    [
+     "Sizes",
+     "2:3, 16:9, 1:1",
+     "One idea across all three"
+    ]
+   ],
+   "rules": [
+    [
+     "Pick",
+     "Choose Map Room (stills pack) or one logline from a Script Challenge."
+    ],
+    [
+     "Original",
+     "Your own photos, illustration or type. Licensed fonts and stock are fine with proof of license."
+    ],
+    [
+     "AI tools",
+     "Allowed if you say so on the form. Judges see what you disclosed."
+    ],
+    [
+     "Credit block",
+     "Use the sample credit block from the pack."
+    ],
+    [
+     "Rights",
+     "You keep your art. The filmmaker or writer may use winning art with credit."
+    ]
+   ],
+   "spec": [
+    [
+     "Poster",
+     "2025 x 3000 px or larger, PNG or PDF"
+    ],
+    [
+     "Wide",
+     "1920 x 1080 PNG"
+    ],
+    [
+     "Square",
+     "1080 x 1080 PNG"
+    ],
+    [
+     "Layered file",
+     "Optional .psd or .ai, judges only"
+    ]
+   ],
+   "mat": {
+    "small": "Stills pack + loglines",
+    "h": "Map Room",
+    "p": "64 production stills from Map Room by Paper Lantern Films, plus every logline from Ten Page Night.",
+    "items": [
+     [
+      "Stills",
+      "64 JPGs, full res"
+     ],
+     [
+      "Loglines",
+      "Ten Page Night, 2027"
+     ],
+     [
+      "Credit block",
+      "Sample text + IFC tag"
+     ],
+     [
+      "Fonts",
+      "Use your own or licensed"
+     ]
+    ],
+    "ok": "Paper Lantern Films shares the stills for this challenge. The writers opt in to share their loglines.",
+    "opens": 1
+   },
+   "up": {
+    "l1": "Drop your poster",
+    "h1": "PNG or PDF · 2025 x 3000 or larger",
+    "l2": "Wide + square",
+    "h2": "Drop both crops"
+   },
+   "checks": [
+    "The art is mine, and any fonts or stock I used are licensed."
+   ],
+   "extra": {
+    "label": "AI tools used",
+    "opts": [
+     "None",
+     "Some (described in notes)",
+     "Most of the image"
+    ]
+   },
+   "crit": [
+    [
+     "Concept",
+     30
+    ],
+    [
+     "Typography",
+     25
+    ],
+    [
+     "Composition",
+     20
+    ],
+    [
+     "Fit to the film",
+     15
+    ],
+    [
+     "Works at every size",
+     10
+    ]
+   ],
+   "top": "Best Key Art",
+   "fb": true,
+   "watch": "See art"
+  },
+  {
+   "key": "same-footage",
+   "name": "Same Footage",
+   "t1": "Same",
+   "t2": "Footage",
+   "craft": "Editing",
+   "group": "edit",
+   "open": true,
+   "c": "#7FE3D0",
+   "bf": "\"Big Shoulders Display\", Impact, sans-serif",
+   "bw": 900,
+   "bl": ".01em",
+   "fest": "SAME FOOTAGE",
+   "year": "2027",
+   "art": "repeating-linear-gradient(90deg,rgba(127,227,208,.22) 0 26px,transparent 26px 30px),linear-gradient(180deg,transparent 42%,rgba(0,0,0,.6) 42% 58%,transparent 58%),linear-gradient(160deg,#06231e,#030c0a)",
+   "card": "Every editor cuts the same raw footage. Same takes, very different films.",
+   "lede": "Every editor gets the same raw footage. Same takes, same coverage, very different films. Cut it your way in under five minutes.",
+   "stats": [
+    [
+     "Under 5:00",
+     "Length"
+    ],
+    [
+     "9 days",
+     "To cut"
+    ],
+    [
+     "Solo editors",
+     "Team"
+    ]
+   ],
+   "stages": [
+    {
+     "n": "Sign up",
+     "d": "Now to Jan 15",
+     "at": "2026-11-18T00:00:00-05:00"
+    },
+    {
+     "n": "Footage drops",
+     "d": "Fri Jan 15",
+     "at": "2027-01-15T19:00:00-05:00"
+    },
+    {
+     "n": "Cut",
+     "d": "Jan 15 to 24",
+     "at": "2027-01-16T00:00:00-05:00"
+    },
+    {
+     "n": "Upload",
+     "d": "Sun Jan 24",
+     "at": "2027-01-24T23:59:00-05:00"
+    },
+    {
+     "n": "Side by side",
+     "d": "Sat Feb 6",
+     "at": "2027-02-06T19:00:00-05:00"
+    },
+    {
+     "n": "Winners",
+     "d": "Fri Feb 12",
+     "at": "2027-02-12T20:00:00-05:00"
+    }
+   ],
+   "tl": [
+    "Sign up open",
+    "Footage pack released, 7:00 PM",
+    "Nine days to cut",
+    "Uploads close 11:59 PM",
+    "Side-by-side screening: every cut of the same scene, 7:00 PM",
+    "Winners announced, 8:00 PM"
+   ],
+   "seal": [
+    {
+     "k": "Footage",
+     "v": "Map Room raw",
+     "at": -1
+    },
+    {
+     "k": "Coverage",
+     "v": "3 scenes, 41 takes",
+     "at": 1
+    },
+    {
+     "k": "Length",
+     "v": "Under 5:00",
+     "at": -1
+    }
+   ],
+   "note": "The footage pack unlocks at kickoff. It is watermarked and for this challenge only.",
+   "brief": "Same footage, your story. Reorder it, drop scenes, change the ending. Just no new picture.",
+   "el": [
+    [
+     "Footage",
+     "Map Room raw",
+     "2 h 14 min, watermarked"
+    ],
+    [
+     "Coverage",
+     "3 scenes, 41 takes",
+     "Sound and a music library included"
+    ],
+    [
+     "Length",
+     "Under 5:00",
+     "Titles count toward the time"
+    ]
+   ],
+   "rules": [
+    [
+     "Footage",
+     "Only the provided footage, sound and music library."
+    ],
+    [
+     "Story",
+     "Reorder, drop scenes, change the ending. It is your cut."
+    ],
+    [
+     "Add",
+     "Titles, temp color and your own sound design are fine. No new picture."
+    ],
+    [
+     "Use",
+     "Paper Lantern Films shares the footage for this challenge only. Delete it after winners."
+    ],
+    [
+     "Watermark",
+     "Leave the pack watermark in. The screening copy is cleaned for you."
+    ]
+   ],
+   "spec": [
+    [
+     "Cut",
+     "H.264, 1080p, under 5:00"
+    ],
+    [
+     "Project file",
+     "Optional EDL or XML, judges only"
+    ],
+    [
+     "Notes",
+     "Up to 100 words on your approach"
+    ]
+   ],
+   "mat": {
+    "small": "Raw footage pack",
+    "h": "Map Room",
+    "p": "Raw camera files from Map Room by Paper Lantern Films, a Cold Open 72 team film. Every take, including the ones that did not make their cut.",
+    "items": [
+     [
+      "Picture",
+      "2 h 14 min, 1080p proxies"
+     ],
+     [
+      "Sound",
+      "Boom and lav per take"
+     ],
+     [
+      "Script",
+      "Lined script + camera reports"
+     ],
+     [
+      "Music",
+      "12 cleared tracks"
+     ]
+    ],
+    "ok": "Paper Lantern Films shares this footage with their OK, for this challenge only.",
+    "opens": 1
+   },
+   "up": {
+    "l1": "Drop your cut",
+    "h1": "MP4 · 1080p · under 5:00",
+    "l2": "Project file",
+    "h2": "Optional EDL or XML"
+   },
+   "checks": [
+    "I only used the provided footage, sound and music.",
+    "I will delete the footage pack after winners are announced."
+   ],
+   "crit": [
+    [
+     "Story and structure",
+     30
+    ],
+    [
+     "Pacing and rhythm",
+     25
+    ],
+    [
+     "Performance selection",
+     20
+    ],
+    [
+     "Sound and music edit",
+     15
+    ],
+    [
+     "Polish",
+     10
+    ]
+   ],
+   "top": "Best Cut",
+   "fb": true,
+   "watch": "Watch cut"
+  },
+  {
+   "key": "score-it",
+   "name": "Score It",
+   "t1": "Score",
+   "t2": "It",
+   "craft": "Composing",
+   "group": "sound",
+   "open": true,
+   "c": "#B79CFF",
+   "bf": "Cinzel, Georgia, serif",
+   "bw": 700,
+   "bl": ".02em",
+   "fest": "SCORE IT",
+   "year": "2027",
+   "art": "repeating-linear-gradient(180deg,transparent 0 18px,rgba(183,156,255,.3) 18px 19px),radial-gradient(60% 70% at 70% 30%,rgba(183,156,255,.35),transparent 70%),linear-gradient(160deg,#150a2a,#07040d)",
+   "card": "Composers score the same silent locked cut. Same picture, your music.",
+   "lede": "Composers score the same silent locked cut. Same picture, same timing, your music. Hear how a score changes a film.",
+   "stats": [
+    [
+     "3:40 cut",
+     "Picture"
+    ],
+    [
+     "13 days",
+     "To compose"
+    ],
+    [
+     "Solo or duo",
+     "Team"
+    ]
+   ],
+   "stages": [
+    {
+     "n": "Sign up",
+     "d": "Now to Feb 1",
+     "at": "2026-11-18T00:00:00-05:00"
+    },
+    {
+     "n": "Cut released",
+     "d": "Mon Feb 1",
+     "at": "2027-02-01T19:00:00-05:00"
+    },
+    {
+     "n": "Compose",
+     "d": "Feb 1 to 14",
+     "at": "2027-02-02T00:00:00-05:00"
+    },
+    {
+     "n": "Upload",
+     "d": "Sun Feb 14",
+     "at": "2027-02-14T23:59:00-05:00"
+    },
+    {
+     "n": "Listening party",
+     "d": "Sat Feb 27",
+     "at": "2027-02-27T19:00:00-05:00"
+    },
+    {
+     "n": "Winners",
+     "d": "Fri Mar 5",
+     "at": "2027-03-05T20:00:00-05:00"
+    }
+   ],
+   "tl": [
+    "Sign up open",
+    "Locked cut and spotting notes released, 7:00 PM",
+    "Two weeks to compose",
+    "Uploads close 11:59 PM",
+    "Listening party: same cut, every score, 7:00 PM",
+    "Winners announced, 8:00 PM"
+   ],
+   "seal": [
+    {
+     "k": "Picture",
+     "v": "3:40 locked cut",
+     "at": -1
+    },
+    {
+     "k": "Spotting",
+     "v": "6 cues marked",
+     "at": 1
+    },
+    {
+     "k": "Stem",
+     "v": "Dialogue only",
+     "at": -1
+    }
+   ],
+   "note": "The locked cut and spotting notes open on Feb 1. No picture changes.",
+   "brief": "Same picture, your score. Write music that changes how the scene feels.",
+   "el": [
+    [
+     "Picture",
+     "3:40 locked cut",
+     "No music, dialogue stem included"
+    ],
+    [
+     "Spotting",
+     "6 cues marked",
+     "Use them or ignore them"
+    ],
+    [
+     "Music",
+     "Original only",
+     "Virtual instruments are fine"
+    ]
+   ],
+   "rules": [
+    [
+     "Original",
+     "All music written and played or programmed by you. No library loops as a main element."
+    ],
+    [
+     "Instruments",
+     "Sample libraries and virtual instruments are fine."
+    ],
+    [
+     "Sync",
+     "Keep to the locked cut. No picture changes."
+    ],
+    [
+     "Dialogue",
+     "Mix your score under the dialogue stem in the pack."
+    ],
+    [
+     "Rights",
+     "You keep your music. IFC can play it at the listening party and on this page."
+    ]
+   ],
+   "spec": [
+    [
+     "Score",
+     "Stereo WAV, 48 kHz, 24-bit, full length"
+    ],
+    [
+     "Reference",
+     "MP4 of the cut with your mix"
+    ],
+    [
+     "Cue sheet",
+     "Optional, judges only"
+    ]
+   ],
+   "mat": {
+    "small": "Locked cut",
+    "h": "Silent cut",
+    "p": "A 3:40 scene from a past Film Challenge team, locked, with the music stripped out and the dialogue kept.",
+    "items": [
+     [
+      "Picture",
+      "3:40, 1080p, burned timecode"
+     ],
+     [
+      "Dialogue stem",
+      "WAV, 48 kHz"
+     ],
+     [
+      "Spotting notes",
+      "6 cues, PDF"
+     ],
+     [
+      "Tempo map",
+      "Optional MIDI"
+     ]
+    ],
+    "ok": "The team that made the film shares it with their OK, for this challenge only.",
+    "opens": 1
+   },
+   "up": {
+    "l1": "Drop your score",
+    "h1": "WAV · 48 kHz · 24-bit",
+    "l2": "Reference MP4",
+    "h2": "The cut with your mix"
+   },
+   "checks": [
+    "All music in this entry is original and mine."
+   ],
+   "crit": [
+    [
+     "Emotional fit",
+     30
+    ],
+    [
+     "Originality",
+     25
+    ],
+    [
+     "Sync and spotting",
+     20
+    ],
+    [
+     "Production quality",
+     15
+    ],
+    [
+     "Theme development",
+     10
+    ]
+   ],
+   "top": "Best Score",
+   "fb": true,
+   "watch": "Listen"
+  },
+  {
+   "key": "sound-swap",
+   "name": "Sound Swap",
+   "t1": "Sound",
+   "t2": "Swap",
+   "craft": "Sound design",
+   "group": "sound",
+   "open": false,
+   "c": "#9BF27A",
+   "bf": "\"Rubik Mono One\", monospace",
+   "bw": 400,
+   "bl": "0",
+   "fest": "SOUND SWAP",
+   "year": "2027",
+   "art": "repeating-linear-gradient(90deg,rgba(155,242,122,.35) 0 2px,transparent 2px 7px),radial-gradient(50% 30% at 50% 50%,rgba(155,242,122,.25),transparent 70%),linear-gradient(160deg,#0b2006,#040a02)",
+   "card": "You get picture with no audio. Build the whole track and the mix.",
+   "lede": "You get picture with no sound at all. Build the whole track: dialogue, foley, ambience, effects, music and the final mix.",
+   "stats": [
+    [
+     "2:30",
+     "Picture"
+    ],
+    [
+     "13 days",
+     "To build"
+    ],
+    [
+     "Solo or duo",
+     "Team"
+    ]
+   ],
+   "stages": [
+    {
+     "n": "Sign up",
+     "d": "Feb 1 to Mar 1",
+     "at": "2027-02-01T00:00:00-05:00"
+    },
+    {
+     "n": "Picture out",
+     "d": "Mon Mar 1",
+     "at": "2027-03-01T19:00:00-05:00"
+    },
+    {
+     "n": "Build",
+     "d": "Mar 1 to 14",
+     "at": "2027-03-02T00:00:00-05:00"
+    },
+    {
+     "n": "Upload",
+     "d": "Sun Mar 14",
+     "at": "2027-03-14T23:59:00-04:00"
+    },
+    {
+     "n": "Screening",
+     "d": "Sat Mar 27",
+     "at": "2027-03-27T19:00:00-04:00"
+    },
+    {
+     "n": "Winners",
+     "d": "Fri Apr 2",
+     "at": "2027-04-02T20:00:00-04:00"
+    }
+   ],
+   "tl": [
+    "Sign up opens Mon Feb 1",
+    "Silent picture and script released, 7:00 PM",
+    "Two weeks to record and mix",
+    "Uploads close 11:59 PM",
+    "Screening in the Theater, loud, 7:00 PM",
+    "Winners announced, 8:00 PM"
+   ],
+   "seal": [
+    {
+     "k": "Picture",
+     "v": "2:30, no audio",
+     "at": -1
+    },
+    {
+     "k": "Script",
+     "v": "Lined, 9 lines",
+     "at": 1
+    },
+    {
+     "k": "Mix",
+     "v": "Stereo + stems",
+     "at": -1
+    }
+   ],
+   "note": "Sign up opens Feb 1. Actor Challenges members can voice the lines.",
+   "brief": "Silence in, a full track out. Every sound you hear is one you made, recorded or licensed.",
+   "el": [
+    [
+     "Picture",
+     "2:30, no audio",
+     "Lined script included"
+    ],
+    [
+     "Must include",
+     "Dialogue, foley, ambience",
+     "Music is optional"
+    ],
+    [
+     "Mix",
+     "Stereo + stems",
+     "Around -16 LUFS"
+    ]
+   ],
+   "rules": [
+    [
+     "Everything",
+     "Every sound is yours: recorded, performed or licensed."
+    ],
+    [
+     "Dialogue",
+     "Re-record the lines from the script. Use actors or your own voice. The Actor Challenges casting pool is a good place to look."
+    ],
+    [
+     "Music",
+     "Optional. Original or licensed with proof."
+    ],
+    [
+     "Loudness",
+     "Around -16 LUFS integrated, peaks under -1 dBTP."
+    ],
+    [
+     "Rights",
+     "Show license proof for any library sounds on the form."
+    ]
+   ],
+   "spec": [
+    [
+     "Full mix",
+     "Stereo WAV, 48 kHz, 24-bit"
+    ],
+    [
+     "Stems",
+     "Dialogue, effects, ambience, music"
+    ],
+    [
+     "Reference",
+     "MP4 of the picture with your mix"
+    ]
+   ],
+   "mat": {
+    "small": "Picture only",
+    "h": "No sound",
+    "p": "A 2:30 scene with every bit of audio removed, plus the script and a lined dialogue list.",
+    "items": [
+     [
+      "Picture",
+      "2:30, 1080p, timecode"
+     ],
+     [
+      "Script",
+      "Lined, 9 lines of dialogue"
+     ],
+     [
+      "Sync pops",
+      "Head and tail 2-pop"
+     ],
+     [
+      "Notes",
+      "Director notes on mood"
+     ]
+    ],
+    "ok": "The team that made the film shares the picture with their OK, for this challenge only.",
+    "opens": 1
+   },
+   "up": {
+    "l1": "Drop your full mix",
+    "h1": "WAV · 48 kHz · 24-bit",
+    "l2": "Stems",
+    "h2": "Zip of the four stems"
+   },
+   "checks": [
+    "Every sound is mine or licensed, with proof in my notes."
+   ],
+   "crit": [
+    [
+     "Realism",
+     25
+    ],
+    [
+     "Creative design",
+     25
+    ],
+    [
+     "Mix balance",
+     20
+    ],
+    [
+     "Sync",
+     15
+    ],
+    [
+     "Dialogue clarity",
+     15
+    ]
+   ],
+   "top": "Best Sound Design",
+   "fb": true,
+   "watch": "Listen"
+  },
+  {
+   "key": "micro-doc",
+   "name": "Micro Doc",
+   "t1": "Micro",
+   "t2": "Doc",
+   "craft": "Documentary",
+   "group": "camera",
+   "open": false,
+   "c": "#E8C9A0",
+   "bf": "\"Courier Prime\", \"Courier New\", monospace",
+   "bw": 700,
+   "bl": "-.02em",
+   "fest": "MICRO DOC",
+   "year": "2027",
+   "art": "radial-gradient(60% 70% at 35% 40%,rgba(232,201,160,.32),transparent 70%),repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 4px),linear-gradient(160deg,#241a0e,#0b0805)",
+   "card": "A true story in under five minutes on a set theme.",
+   "lede": "A true story in under five minutes on a set theme. Find a real person, a real place, a real moment, and get it on camera.",
+   "stats": [
+    [
+     "2 to 5 min",
+     "Length"
+    ],
+    [
+     "20 days",
+     "To make"
+    ],
+    [
+     "Solo or crew",
+     "Team"
+    ]
+   ],
+   "stages": [
+    {
+     "n": "Sign up",
+     "d": "Feb 15 to Mar 15",
+     "at": "2027-02-15T00:00:00-05:00"
+    },
+    {
+     "n": "Theme drops",
+     "d": "Mon Mar 15",
+     "at": "2027-03-15T19:00:00-04:00"
+    },
+    {
+     "n": "Shoot and cut",
+     "d": "Mar 15 to Apr 4",
+     "at": "2027-03-16T00:00:00-04:00"
+    },
+    {
+     "n": "Upload",
+     "d": "Sun Apr 4",
+     "at": "2027-04-04T23:59:00-04:00"
+    },
+    {
+     "n": "Screening",
+     "d": "Sat Apr 17",
+     "at": "2027-04-17T19:00:00-04:00"
+    },
+    {
+     "n": "Winners",
+     "d": "Fri Apr 23",
+     "at": "2027-04-23T20:00:00-04:00"
+    }
+   ],
+   "tl": [
+    "Sign up opens Mon Feb 15",
+    "Theme revealed live, 7:00 PM",
+    "Three weeks to find, shoot and cut",
+    "Uploads close 11:59 PM",
+    "Screening and Q&A with subjects invited, 7:00 PM",
+    "Winners announced, 8:00 PM"
+   ],
+   "seal": [
+    {
+     "k": "Theme",
+     "v": "Hands",
+     "at": 1
+    },
+    {
+     "k": "Length",
+     "v": "2:00 to 5:00",
+     "at": -1
+    },
+    {
+     "k": "Releases",
+     "v": "Every subject",
+     "at": -1
+    }
+   ],
+   "note": "The theme stays sealed until Mar 15. Start looking for people with a story now.",
+   "brief": "Nonfiction, short, on theme. A real person and a real moment, told with care.",
+   "el": [
+    [
+     "Theme",
+     "Hands",
+     "Sealed until Mon Mar 15, 7 PM",
+     1
+    ],
+    [
+     "Length",
+     "2:00 to 5:00",
+     "Titles count toward the time"
+    ],
+    [
+     "Must have",
+     "A release for every subject",
+     "Templates in the pack"
+    ]
+   ],
+   "rules": [
+    [
+     "True",
+     "Nonfiction only. Label any recreation on screen."
+    ],
+    [
+     "Releases",
+     "A signed release for every person who can be identified. Upload them with the film; only staff and judges see them."
+    ],
+    [
+     "Minors",
+     "A parent or guardian signs for anyone under 18."
+    ],
+    [
+     "Archive",
+     "Archival footage or photos need permission. List your sources."
+    ],
+    [
+     "Care",
+     "Film only people who agreed to it, and never on private property without permission."
+    ]
+   ],
+   "spec": [
+    [
+     "Film",
+     "H.264, 1080p, 2:00 to 5:00"
+    ],
+    [
+     "Releases",
+     "PDF, one per subject"
+    ],
+    [
+     "Captions",
+     "SRT file, required"
+    ]
+   ],
+   "mat": {
+    "small": "Starter pack",
+    "h": "Find your story",
+    "p": "No footage to share. The pack has release templates, interview tips and a short guide to filming people with care.",
+    "items": [
+     [
+      "Release forms",
+      "Adult and minor, PDF"
+     ],
+     [
+      "Location release",
+      "PDF"
+     ],
+     [
+      "Interview guide",
+      "2 pages"
+     ],
+     [
+      "Caption template",
+      "SRT"
+     ]
+    ],
+    "ok": "Releases stay private: only staff and judges can open them.",
+    "opens": -1
+   },
+   "up": {
+    "l1": "Drop your film",
+    "h1": "MP4 · 1080p · 2:00 to 5:00",
+    "l2": "Releases + captions",
+    "h2": "PDFs and one SRT"
+   },
+   "checks": [
+    "I have a signed release for every identifiable person in the film.",
+    "Everything in the film is true, and any recreation is labeled."
+   ],
+   "crit": [
+    [
+     "Story",
+     30
+    ],
+    [
+     "Access",
+     25
+    ],
+    [
+     "Craft",
+     20
+    ],
+    [
+     "Sound",
+     15
+    ],
+    [
+     "Theme",
+     10
+    ]
+   ],
+   "top": "Best Micro Doc",
+   "fb": true,
+   "watch": "Watch"
+  },
+  {
+   "key": "trailer-cut",
+   "name": "Trailer Cut",
+   "t1": "Trailer",
+   "t2": "Cut",
+   "craft": "Editing",
+   "group": "edit",
+   "open": false,
+   "c": "#FF6B5A",
+   "bf": "\"Saira Stencil One\", Impact, sans-serif",
+   "bw": 400,
+   "bl": ".01em",
+   "fest": "TRAILER CUT",
+   "year": "2027",
+   "art": "repeating-linear-gradient(120deg,rgba(255,107,90,.18) 0 14px,transparent 14px 28px),radial-gradient(60% 70% at 70% 60%,rgba(255,107,90,.35),transparent 70%),linear-gradient(160deg,#2a0c08,#0c0403)",
+   "card": "Cut a trailer from a finished member film. Hook us, spoil nothing.",
+   "lede": "Cut a trailer from a finished member film. Hook us in the first five seconds, sell the story, spoil nothing.",
+   "stats": [
+    [
+     "60 to 150 s",
+     "Length"
+    ],
+    [
+     "13 days",
+     "To cut"
+    ],
+    [
+     "Solo editors",
+     "Team"
+    ]
+   ],
+   "stages": [
+    {
+     "n": "Sign up",
+     "d": "Mar 15 to Apr 5",
+     "at": "2027-03-15T00:00:00-04:00"
+    },
+    {
+     "n": "Footage out",
+     "d": "Mon Apr 5",
+     "at": "2027-04-05T19:00:00-04:00"
+    },
+    {
+     "n": "Cut",
+     "d": "Apr 5 to 18",
+     "at": "2027-04-06T00:00:00-04:00"
+    },
+    {
+     "n": "Upload",
+     "d": "Sun Apr 18",
+     "at": "2027-04-18T23:59:00-04:00"
+    },
+    {
+     "n": "Trailer night",
+     "d": "Sat May 1",
+     "at": "2027-05-01T19:00:00-04:00"
+    },
+    {
+     "n": "Winners",
+     "d": "Fri May 7",
+     "at": "2027-05-07T20:00:00-04:00"
+    }
+   ],
+   "tl": [
+    "Sign up opens Mon Mar 15",
+    "Film and music released, 7:00 PM",
+    "Two weeks to cut",
+    "Uploads close 11:59 PM",
+    "Trailer night with the filmmaker, 7:00 PM",
+    "Winners and Filmmaker's Choice, 8:00 PM"
+   ],
+   "seal": [
+    {
+     "k": "Film",
+     "v": "Spurs at Midnight",
+     "at": -1
+    },
+    {
+     "k": "Length",
+     "v": "1:00 to 2:30",
+     "at": -1
+    },
+    {
+     "k": "Music",
+     "v": "8 cleared tracks",
+     "at": 1
+    }
+   ],
+   "note": "The filmmaker picks one trailer as the official trailer, with credit to the editor.",
+   "brief": "Sell a finished film in under two and a half minutes without giving away the ending.",
+   "el": [
+    [
+     "Film",
+     "Spurs at Midnight",
+     "22 min, member film"
+    ],
+    [
+     "Length",
+     "1:00 to 2:30",
+     "Optional vertical cut"
+    ],
+    [
+     "Rule",
+     "No spoilers",
+     "Nothing from the last third"
+    ]
+   ],
+   "rules": [
+    [
+     "Footage",
+     "Only the film's picture and sound, plus the provided music."
+    ],
+    [
+     "Titles",
+     "Card text is yours. Use the credit block in the pack."
+    ],
+    [
+     "Spoilers",
+     "Nothing from the last third of the film."
+    ],
+    [
+     "Filmmaker's Choice",
+     "The filmmaker picks one trailer to use as the official trailer, with credit."
+    ],
+    [
+     "Use",
+     "Footage shared with the filmmaker's OK, for this challenge only. Delete it after winners."
+    ]
+   ],
+   "spec": [
+    [
+     "Trailer",
+     "H.264, 1080p, 1:00 to 2:30"
+    ],
+    [
+     "Vertical",
+     "Optional 9:16 cut, under 60 s"
+    ],
+    [
+     "Music cue list",
+     "Which tracks, with timecodes"
+    ]
+   ],
+   "mat": {
+    "small": "Finished film",
+    "h": "Spurs at Midnight",
+    "p": "A 22-minute western from a member filmmaker, with picture, split sound stems and a cleared music library.",
+    "items": [
+     [
+      "Film",
+      "22 min, 1080p ProRes proxy"
+     ],
+     [
+      "Stems",
+      "Dialogue, effects, music"
+     ],
+     [
+      "Music",
+      "8 cleared trailer tracks"
+     ],
+     [
+      "Credit block",
+      "Sample text"
+     ]
+    ],
+    "ok": "The filmmaker shares this film with their OK, for this challenge only.",
+    "opens": 1
+   },
+   "up": {
+    "l1": "Drop your trailer",
+    "h1": "MP4 · 1080p · 1:00 to 2:30",
+    "l2": "Vertical cut",
+    "h2": "Optional 9:16, under 60 s"
+   },
+   "checks": [
+    "I only used the film's footage and the provided music.",
+    "There is nothing from the last third of the film."
+   ],
+   "crit": [
+    [
+     "Hook",
+     25
+    ],
+    [
+     "Story without spoilers",
+     25
+    ],
+    [
+     "Rhythm and music",
+     25
+    ],
+    [
+     "Titles",
+     15
+    ],
+    [
+     "Would you watch it",
+     10
+    ]
+   ],
+   "top": "Best Trailer",
+   "fb": false,
+   "watch": "Watch",
+   "extraAward": {
+    "o": {
+     "lines": [
+      "FILMMAKER'S",
+      "CHOICE"
+     ],
+     "metal": "gold"
+    },
+    "tier": "Winner",
+    "tc": "#FCC11A",
+    "film": "Sample trailer B",
+    "team": "Picked by the filmmaker"
+   }
+  }
+ ],
+ "BY": {}
+}

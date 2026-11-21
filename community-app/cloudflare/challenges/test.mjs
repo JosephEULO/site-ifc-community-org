@@ -1,13 +1,9 @@
 // Offline tests for the Challenges sign-in check. Run: node test.mjs (Node 22+, no network).
 import { handle } from './src/index.js';
-import { DatabaseSync } from 'node:sqlite';
-import { readFileSync } from 'node:fs';
+import { makeD1 } from './test/d1-node.mjs';
 import assert from 'node:assert/strict';
 
-const db = new DatabaseSync(':memory:');
-db.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
-const DB = { prepare(sql) { let args = []; const st = db.prepare(sql.replace(/\?(\d+)/g, '?'));
-  const o = { bind(...a) { args = a; return o; }, async first() { return st.get(...args); }, async all() { return { results: st.all(...args) }; }, async run() { st.run(...args); return { success: true }; } }; return o; } };
+const { db, D1: DB } = makeD1(new URL('./schema.sql', import.meta.url), new URL('./migrations/0002_app.sql', import.meta.url));
 
 // Fake community sign-in service: two valid sessions.
 const SESSIONS = { ['a'.repeat(43)]: { id: 'prof_1', display_name: 'Test Member', platform_role: 'member' }, ['b'.repeat(43)]: { id: 'prof_2', display_name: 'Mod Person', platform_role: 'moderator' } };
@@ -19,7 +15,7 @@ const env = { DB, COMMUNITY, ALLOWED_ORIGINS: 'http://localhost:5173' };
 const req = (path, token, origin) => new Request('https://w.example' + path, { headers: { ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(origin ? { Origin: origin } : {}) } });
 let n = 0; const t = async (name, fn) => { await fn(); n++; console.log('ok  ', name); };
 
-await t('health sees all 14 tables and the community link', async () => { const b = await (await handle(req('/health'), env)).json(); assert.equal(b.tables, 14); assert.equal(b.community_linked, true); });
+await t('health sees all 17 tables and the community link', async () => { const b = await (await handle(req('/health'), env)).json(); assert.equal(b.tables, 17); assert.equal(b.community_linked, true); });
 await t('public challenge list needs no sign-in', async () => { const r = await handle(req('/challenges'), env); assert.equal(r.status, 200); assert.deepEqual((await r.json()).challenges, []); });
 await t('/me without a token is 401', async () => { const r = await handle(req('/me'), env); assert.equal(r.status, 401); assert.equal((await r.json()).reason, 'no_token'); });
 await t('/me with a community session saves the member', async () => {

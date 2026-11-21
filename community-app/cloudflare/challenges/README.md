@@ -1,5 +1,7 @@
 # IFC Challenges API (dev)
 
+**Nov 20, 2026:** grew from the sign-in check into the full Challenges API (sign up, Crew Up, teams, entries, uploads to R2, judging, feedback, votes, awards, organizer tools, module switches). Needs `migrations/0002_app.sql` run first. Rules tests: `node test-api.mjs`.
+
 The sign-in check for IFC Challenges, `ifc-challenges-api-dev`. Dev only. Staging and production aren't set up.
 
 - **Database:** `ifc-challenges-dev` (Cloudflare D1, free plan). Its tables already exist (made Nov 19, 2026), so this Worker changes no tables.

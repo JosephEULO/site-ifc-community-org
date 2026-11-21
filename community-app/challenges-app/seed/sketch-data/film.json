@@ -1,0 +1,2327 @@
+{
+ "T": {
+  "film": {
+   "name": "Cold Open 72",
+   "fest": "COLD OPEN 72",
+   "year": "2026",
+   "drew": "Heist",
+   "upCd": "2026-12-07T19:00:00-05:00",
+   "landCd": "2026-12-04T19:00:00-05:00",
+   "t": {
+    "landTitle1": "IFC Film",
+    "landLine": "One prompt, a running clock, and a screening at the end. Find a crew, make a film in a weekend, and watch it with everyone who made one too.",
+    "landCrew": "Crew up",
+    "landNext": "Next kickoff<b>Cold Open 72 · Fri Dec 4, 7:00 PM ET</b>",
+    "landAlso": "Also open: One-Location December.",
+    "landDown": "Now: Cold Open 72 · Crew Up open",
+    "promptTag": "Roll 01 · Take 01",
+    "promptSealedNote": "Revealed live at kickoff, Fri Dec 4 at 7:00 PM ET. Your genre is drawn at the same time.",
+    "promptOpenNote": "Your team drew <b style=\"color:var(--acc)\">Heist</b>. Every team shares the prop, line and rule.",
+    "secCrew": "Crew Up",
+    "secScreen": "Screening",
+    "briefSub": "What every team gets at kickoff, what has to be in the film, and how it gets screened.",
+    "hatSub": "Each team draws one genre from twelve at kickoff. Two teams can draw the same genre.",
+    "crewEyebrow": "Find people, form a team",
+    "crewSub": "Teams post the roles they still need. Anyone can list their role, gear and where they can shoot. Ask to join a team, or invite people to yours. You can crew on more than one team. Need cast? Search opted-in tapes from <a href=\"https://claude.ai/artifact/N4s4SBqoDmNJn1acsnEJzb\" target=\"_blank\" rel=\"noopener\" style=\"color:var(--acc)\">Actor Challenges</a>.",
+    "crewPost": "Post a team",
+    "tabTeams": "Teams looking for crew",
+    "tabPeople": "People available",
+    "want": "<span>Most wanted:</span><b>Sound</b><b>DP</b><b>Editor</b>",
+    "togExtra": "Brings gear",
+    "togFull": "Free all 72 hours",
+    "teamSub": "Your roster, what's left before the deadline, and where you upload the film.",
+    "teamName": "Paper Lantern Films",
+    "teamMeta": "Brooklyn · captain: you · team page is public",
+    "upTitle": "Upload your film",
+    "upWhen": "Mon Dec 7, 7:00 PM ET",
+    "rights": "We confirm all picture and sound was recorded during the 72 hours, we own or have licensed all music, footage and artwork, and everyone on screen signed a release. IFC may screen the film during this challenge and keep it in the challenge archive. We keep all other rights.",
+    "scrSub": "Every finished film screens at the watch party, block by block, with the teams in the chat. After that, films stay on demand until voting closes.",
+    "chatSub": "Open during the watch party. Team members get a team tag.",
+    "qaSub": "Vote questions up. The host asks the top ones after each block.",
+    "judgeSub": "Jurors score entries on a form set for this challenge, like FilmFreeway judging. The audience votes separately for the Audience Award.",
+    "entryLine": "Preview of what a juror sees · Entry 14 · <b style=\"color:var(--fg)\">Map Room</b> · Heist · 4:41",
+    "fbLabel": "Feedback to the team",
+    "fbSetting": "Share written feedback with teams after winners are announced",
+    "voteSub": "Signed-in members pick up to 3 favorites. Voting opens at the watch party and closes Mon Dec 14, 11:59 PM ET.",
+    "seeAll": "See all 19 films"
+   },
+   "stages": [
+    {
+     "id": "signup",
+     "name": "Sign up",
+     "dates": "Nov 2 – Dec 3",
+     "cdLabel": "Sign up closes in",
+     "cd": "2026-12-03T23:59:00-05:00",
+     "when": "Thu Dec 3, 11:59 PM ET",
+     "prompt": "Prompt sealed",
+     "ctas": [
+      [
+       "Sign up your team",
+       "acc",
+       "Submissions · challenge sign up",
+       "the team sign up and fee checkout"
+      ],
+      [
+       "Read the rules",
+       "ghost",
+       "#brief"
+      ]
+     ],
+     "live": [
+      "brief",
+      "timeline"
+     ]
+    },
+    {
+     "id": "crewup",
+     "name": "Crew up",
+     "dates": "Nov 9 – Dec 3",
+     "cdLabel": "Sign up and Crew Up close in",
+     "cd": "2026-12-03T23:59:00-05:00",
+     "when": "Thu Dec 3, 11:59 PM ET",
+     "prompt": "Prompt sealed",
+     "ctas": [
+      [
+       "Sign up your team",
+       "acc",
+       "Submissions · challenge sign up",
+       "the team sign up and fee checkout"
+      ],
+      [
+       "Find a crew",
+       "ghost",
+       "#crew"
+      ]
+     ],
+     "live": [
+      "crew",
+      "team"
+     ]
+    },
+    {
+     "id": "shoot",
+     "name": "Shoot",
+     "dates": "Dec 4 – 7",
+     "cdLabel": "Shooting now · upload closes in",
+     "cd": "2026-12-07T19:00:00-05:00",
+     "when": "Mon Dec 7, 7:00 PM ET",
+     "prompt": "Prompt revealed",
+     "ctas": [
+      [
+       "Open my team",
+       "acc",
+       "#team"
+      ],
+      [
+       "Re-read the brief",
+       "ghost",
+       "#brief"
+      ]
+     ],
+     "live": [
+      "team",
+      "brief"
+     ]
+    },
+    {
+     "id": "submit",
+     "name": "Submit",
+     "dates": "Dec 7, 7 PM",
+     "cdLabel": "Upload closes in",
+     "cd": "2026-12-07T19:00:00-05:00",
+     "when": "Mon Dec 7, 7:00 PM ET · 30 min grace",
+     "prompt": "Prompt revealed",
+     "ctas": [
+      [
+       "Upload your film",
+       "acc",
+       "#team"
+      ],
+      [
+       "Upload help",
+       "ghost",
+       "Film Challenges",
+       "upload specs and help"
+      ]
+     ],
+     "live": [
+      "team"
+     ]
+    },
+    {
+     "id": "screen",
+     "name": "Screen",
+     "dates": "Dec 12",
+     "cdLabel": "Watch party starts in",
+     "cd": "2026-12-12T20:00:00-05:00",
+     "when": "Sat Dec 12, 8:00 PM ET in the Theater",
+     "prompt": "Now screening",
+     "ctas": [
+      [
+       "Open the Theater",
+       "acc",
+       "Theater",
+       "the Cold Open 72 screening room"
+      ],
+      [
+       "Vote for the Audience Award",
+       "ghost",
+       "#judging"
+      ]
+     ],
+     "live": [
+      "screening",
+      "judging"
+     ]
+    },
+    {
+     "id": "winners",
+     "name": "Winners",
+     "dates": "Dec 17",
+     "cdLabel": "Winners announced",
+     "cd": null,
+     "when": "Thu Dec 17, 8:00 PM ET",
+     "prompt": "Wrapped",
+     "done": "Dec 17 · 8:00 PM",
+     "ctas": [
+      [
+       "See the winners",
+       "acc",
+       "#winners"
+      ],
+      [
+       "Watch all films",
+       "ghost",
+       "Theater",
+       "all Cold Open 72 films on demand"
+      ]
+     ],
+     "live": [
+      "winners"
+     ]
+    }
+   ],
+   "onair": [
+    "Watch party · Sat Dec 12",
+    "Live now · block 1",
+    "On demand until Dec 19"
+   ],
+   "tl": [
+    {
+     "s": 0,
+     "when": "Mon Nov 2",
+     "what": "Sign up opens",
+     "note": "Teams and solo filmmakers."
+    },
+    {
+     "s": 0,
+     "when": "Fri Nov 13",
+     "what": "Early fee ends",
+     "note": "$20 per team until then."
+    },
+    {
+     "s": 1,
+     "when": "Mon Nov 9",
+     "what": "Crew Up opens",
+     "note": "Post a team or list yourself."
+    },
+    {
+     "s": 1,
+     "when": "Thu Dec 3, 11:59 PM",
+     "what": "Sign up and Crew Up close",
+     "note": "Rosters can still change until kickoff."
+    },
+    {
+     "s": 2,
+     "when": "Fri Dec 4, 7:00 PM",
+     "what": "Kickoff and genre draw",
+     "note": "Live on this page. Prompt revealed."
+    },
+    {
+     "s": 3,
+     "when": "Mon Dec 7, 7:00 PM",
+     "what": "Upload deadline",
+     "note": "Grace window until 7:30 PM, late films marked."
+    },
+    {
+     "s": 3,
+     "when": "Dec 8 – 11",
+     "what": "Jury scoring",
+     "note": "Assigned jurors score every on-time film."
+    },
+    {
+     "s": 4,
+     "when": "Sat Dec 12, 8:00 PM",
+     "what": "Watch party in the Theater",
+     "note": "Live chat and Q&A with teams."
+    },
+    {
+     "s": 4,
+     "when": "Dec 12 – 14",
+     "what": "Audience voting",
+     "note": "Up to 3 favorites per member."
+    },
+    {
+     "s": 5,
+     "when": "Thu Dec 17, 8:00 PM",
+     "what": "Winners and laurels",
+     "note": "Feedback goes out to teams."
+    }
+   ],
+   "roles": [
+    "DP",
+    "Sound",
+    "Editor",
+    "Actor",
+    "Gaffer",
+    "Composer",
+    "Producer",
+    "Writer",
+    "Colorist"
+   ],
+   "teams": [
+    {
+     "id": "nightbloom",
+     "m": "NB",
+     "name": "Night Bloom Pictures",
+     "loc": "Brooklyn",
+     "size": 4,
+     "lead": "Sample member J, director",
+     "need": [
+      "DP",
+      "Sound"
+     ],
+     "extra": "Camera package, 2 lav kits",
+     "full": true,
+     "films": 2
+    },
+    {
+     "id": "kettles",
+     "m": "TK",
+     "name": "Two Kettles",
+     "loc": "Remote",
+     "size": 3,
+     "lead": "Sample member K, writer and director",
+     "need": [
+      "Editor",
+      "Composer"
+     ],
+     "extra": "",
+     "full": false,
+     "films": 0
+    },
+    {
+     "id": "rooftop",
+     "m": "RS",
+     "name": "Rooftop Society",
+     "loc": "Jersey City",
+     "size": 2,
+     "lead": "Sample member L, producer",
+     "need": [
+      "Actor",
+      "DP",
+      "Sound"
+     ],
+     "extra": "Lights, apartment location",
+     "full": true,
+     "films": 1
+    },
+    {
+     "id": "lastcall",
+     "m": "LC",
+     "name": "Last Call Collective",
+     "loc": "Queens",
+     "size": 5,
+     "lead": "Sample member M, director and DP",
+     "need": [
+      "Gaffer"
+     ],
+     "extra": "Grip truck, cinema camera",
+     "full": true,
+     "films": 4
+    },
+    {
+     "id": "paper",
+     "m": "PL",
+     "name": "Paper Lantern Films",
+     "loc": "Brooklyn",
+     "size": 4,
+     "lead": "You, director",
+     "need": [
+      "Composer"
+     ],
+     "extra": "Camera, sound kit",
+     "full": true,
+     "films": 1
+    }
+   ],
+   "people": [
+    {
+     "m": "SN",
+     "name": "Sample member N",
+     "role": "Sound",
+     "also": "Boom op, mixer",
+     "loc": "Brooklyn",
+     "extra": "Zoom F6, 2 wireless lavs, boom",
+     "full": true,
+     "past": 3
+    },
+    {
+     "m": "SO",
+     "name": "Sample member O",
+     "role": "DP",
+     "also": "Camera op",
+     "loc": "Manhattan",
+     "extra": "Sony FX3, 3-light kit",
+     "full": false,
+     "past": 5
+    },
+    {
+     "m": "SP",
+     "name": "Sample member P",
+     "role": "Editor",
+     "also": "Colorist",
+     "loc": "Remote",
+     "extra": "Resolve suite, can cut overnight",
+     "full": true,
+     "past": 2
+    },
+    {
+     "m": "SQ",
+     "name": "Sample member Q",
+     "role": "Actor",
+     "also": "Stunts",
+     "loc": "Newark",
+     "extra": "",
+     "full": true,
+     "past": 1
+    },
+    {
+     "m": "SR",
+     "name": "Sample member R",
+     "role": "Composer",
+     "also": "Sound design",
+     "loc": "Remote",
+     "extra": "Home studio",
+     "full": true,
+     "past": 0
+    },
+    {
+     "m": "SS",
+     "name": "Sample member S",
+     "role": "Gaffer",
+     "also": "Grip",
+     "loc": "Queens",
+     "extra": "LED panels, C-stands",
+     "full": false,
+     "past": 4
+    }
+   ],
+   "fullTxt": [
+    "free all 72 hours",
+    "weekend days only"
+   ],
+   "noExtra": "No gear listed",
+   "invites": {
+    "from": "NB",
+    "team": "Night Bloom Pictures",
+    "role": "Sound",
+    "who": "Sample member J",
+    "tags": [
+     "Brooklyn",
+     "Shooting Sat and Sun"
+    ],
+    "out": "RS",
+    "outTeam": "Rooftop Society",
+    "outRole": "DP"
+   },
+   "askMsg": "I have a sound kit and I am free all weekend. My reel is on my filmmaker profile.",
+   "roster": [
+    [
+     "YO",
+     "You",
+     "Director, captain",
+     "ok",
+     "Confirmed"
+    ],
+    [
+     "SB",
+     "Sample member B",
+     "DP",
+     "ok",
+     "Confirmed"
+    ],
+    [
+     "SC",
+     "Sample member C",
+     "Sound",
+     "ok",
+     "Confirmed"
+    ],
+    [
+     "SD",
+     "Sample member D",
+     "Lead actor",
+     "wait",
+     "Invited"
+    ],
+    [
+     "+",
+     "Composer",
+     "Open role, posted in Crew Up",
+     "",
+     "Open"
+    ]
+   ],
+   "check": [
+    {
+     "t": "Team signed up and fee paid",
+     "due": "Done",
+     "from": 0
+    },
+    {
+     "t": "Roster set: at least the captain confirmed",
+     "due": "Dec 3",
+     "from": 1
+    },
+    {
+     "t": "Genre drawn: Heist",
+     "due": "Dec 4",
+     "from": 2
+    },
+    {
+     "t": "Releases uploaded for everyone on screen",
+     "due": "Dec 7",
+     "from": 3
+    },
+    {
+     "t": "Music cleared or original",
+     "due": "Dec 7",
+     "from": 3
+    },
+    {
+     "t": "Film file uploaded",
+     "due": "Dec 7",
+     "from": 4
+    },
+    {
+     "t": "Poster and credits added",
+     "due": "Dec 7",
+     "from": 4
+    },
+    {
+     "t": "Rights confirmed and entry submitted",
+     "due": "Dec 7",
+     "from": 4
+    }
+   ],
+   "main": "fileFilm",
+   "submitOk": "Entry submitted. <b>Map Room</b> goes to the jury and screens Dec 12.",
+   "hints": [
+    "Add the film file and tick the rights box to submit.",
+    "Add the film file to submit."
+   ],
+   "chat": [
+    [
+     "SM",
+     "Sample member G",
+     "",
+     "That map reveal at the end. Did not see it coming."
+    ],
+    [
+     "PL",
+     "Sample member A",
+     "Paper Lantern",
+     "Thank you! We redrew that map four times on Saturday night."
+    ],
+    [
+     "SM",
+     "Sample member H",
+     "",
+     "How did you light the hallway with no exteriors allowed?"
+    ]
+   ],
+   "qa": [
+    [
+     24,
+     "How did you get a heist to read with only one room?"
+    ],
+    [
+     17,
+     "Who drew the map? It looked hand made."
+    ],
+    [
+     9,
+     "What would you change with one more day?"
+    ]
+   ],
+   "crit": [
+    [
+     "Story",
+     "25%",
+     25,
+     8
+    ],
+    [
+     "Craft: camera, sound, edit",
+     "25%",
+     25,
+     7
+    ],
+    [
+     "Use of required elements",
+     "20%",
+     20,
+     9
+    ],
+    [
+     "Performance",
+     "15%",
+     15,
+     7
+    ],
+    [
+     "Genre commitment",
+     "15%",
+     15,
+     8
+    ]
+   ],
+   "priv": "Prop is clear at 0:38. Line lands at 3:52. Check the music license, credits list a library track.",
+   "fb": "The single-room blocking makes the heist feel bigger than the space. The last minute rushes the reveal; ten more seconds on the map would help.",
+   "films": [
+    {
+     "t": "Map Room",
+     "team": "Paper Lantern Films · Heist",
+     "th": "linear-gradient(135deg,#0e2a38,#04131c 60%),#04131c"
+    },
+    {
+     "t": "Spurs at Midnight",
+     "team": "Last Call Collective · Western",
+     "th": "linear-gradient(135deg,#3a2410,#120a04)"
+    },
+    {
+     "t": "The Understudy Sings",
+     "team": "Two Kettles · Musical",
+     "th": "linear-gradient(135deg,#2c1036,#0f0414)"
+    },
+    {
+     "t": "Static on Line Two",
+     "team": "Night Bloom Pictures · Sci-fi",
+     "th": "linear-gradient(135deg,#0f2e1f,#04120b)"
+    }
+   ],
+   "awards": [
+    {
+     "o": {
+      "lines": [
+       "BEST FILM"
+      ],
+      "kicker": "WINNER",
+      "style": "crest",
+      "metal": "gold"
+     },
+     "tier": "Winner",
+     "tc": "#FCC11A",
+     "top": true,
+     "film": "Map Room",
+     "team": "Paper Lantern Films"
+    },
+    {
+     "o": {
+      "lines": [
+       "RUNNER-UP"
+      ],
+      "kicker": "BEST FILM",
+      "metal": "silver"
+     },
+     "tier": "Runner-up",
+     "tc": "#C9CDD2",
+     "film": "Late Checkout",
+     "team": "Rooftop Society"
+    },
+    {
+     "o": {
+      "lines": [
+       "HONORABLE",
+       "MENTION"
+      ],
+      "metal": "bronze"
+     },
+     "tier": "Honorable Mention",
+     "tc": "#D99A62",
+     "film": "Paper Crowns",
+     "team": "Sample team T"
+    },
+    {
+     "o": {
+      "lines": [
+       "BEST",
+       "DIRECTING"
+      ],
+      "metal": "gold"
+     },
+     "tier": "Winner",
+     "tc": "#FCC11A",
+     "film": "Spurs at Midnight",
+     "team": "Last Call Collective"
+    },
+    {
+     "o": {
+      "lines": [
+       "BEST USE OF",
+       "ELEMENTS"
+      ],
+      "metal": "gold"
+     },
+     "tier": "Winner",
+     "tc": "#FCC11A",
+     "film": "Static on Line Two",
+     "team": "Night Bloom Pictures"
+    },
+    {
+     "o": {
+      "lines": [
+       "AUDIENCE",
+       "AWARD"
+      ],
+      "metal": "gold"
+     },
+     "tier": "Winner",
+     "tc": "#FCC11A",
+     "film": "The Understudy Sings",
+     "team": "Two Kettles"
+    }
+   ],
+   "winWhen": "Thu Dec 17 at 8:00 PM ET",
+   "topName": "Best Film",
+   "watch": "Watch",
+   "avail": [
+    "All 72 hours",
+    "Weekend days only",
+    "Remote only"
+   ],
+   "sheetWork": "films",
+   "sheetAbout": "Gear and location",
+   "winMod": "Theater",
+   "winWhat": " on demand"
+  },
+  "script": {
+   "name": "Ten Page Night",
+   "fest": "TEN PAGE NIGHT",
+   "year": "2027",
+   "drew": "Noir",
+   "upCd": "2027-01-10T19:00:00-05:00",
+   "landCd": "2027-01-08T19:00:00-05:00",
+   "t": {
+    "landTitle1": "IFC Script",
+    "landLine": "One prompt, a running clock, and a live table read at the end. Find a co-writer, write a short script in a weekend, and hear actors read it.",
+    "landCrew": "Find a co-writer",
+    "landNext": "Next kickoff<b>Ten Page Night · Fri Jan 8, 7:00 PM ET</b>",
+    "landAlso": "Coming in March: Logline Lightning.",
+    "landDown": "Now: Ten Page Night · Pair Up open",
+    "promptTag": "Page 1 · Fade in",
+    "promptSealedNote": "Revealed live at kickoff, Fri Jan 8 at 7:00 PM ET. Your genre is drawn at the same time.",
+    "promptOpenNote": "Your team drew <b style=\"color:var(--acc)\">Noir</b>. Every writer shares the opening image, line and location.",
+    "secCrew": "Pair Up",
+    "secScreen": "Table read",
+    "briefSub": "What every writer gets at kickoff, what has to be on the page, and how scripts are read.",
+    "hatSub": "Each writing team draws one genre from twelve at kickoff. Two teams can draw the same genre.",
+    "crewEyebrow": "Find a co-writer",
+    "crewSub": "Writing teams post the help they want. Writers list what they bring: co-writing, punch-up, structure or a fresh read. Ask to join a team, or invite a writer to yours. You can co-write on more than one team.",
+    "crewPost": "Post a writing team",
+    "tabTeams": "Writing teams looking",
+    "tabPeople": "Writers available",
+    "want": "<span>Most wanted:</span><b>Co-writer</b><b>Punch-up</b><b>Script editor</b>",
+    "togExtra": "Has a sample script",
+    "togFull": "Free all weekend",
+    "teamSub": "Your writers, what's left before the deadline, and where you upload the script.",
+    "teamName": "Paper Lantern Writers' Room",
+    "teamMeta": "Remote · captain: you · team page is public",
+    "upTitle": "Upload your script",
+    "upWhen": "Sun Jan 10, 7:00 PM ET",
+    "rights": "We confirm every page was written during the 48 hours by the writers listed, the script is our original work, and the title page has no names on it. IFC may stage a table read if we are finalists and keep the logline in the archive. We keep all rights.",
+    "scrSub": "The six highest-scoring scripts are read live by community actors, with the writers in the chat and a talkback after each set. Every other entry gets a spot on the logline wall. Readers are cast from <a href=\"https://claude.ai/artifact/N4s4SBqoDmNJn1acsnEJzb\" target=\"_blank\" rel=\"noopener\" style=\"color:var(--acc)\">Actor Challenges</a> entrants who opt in.",
+    "chatSub": "Open during the table read. Writers get a team tag.",
+    "qaSub": "Vote questions up. The host asks the top ones in each talkback.",
+    "judgeSub": "Jurors read blind and score on a form built for scripts, like FilmFreeway judging. The audience votes on the finalist readings for the Audience Award.",
+    "entryLine": "Preview of what a juror sees · Entry 9 · <b style=\"color:var(--fg)\">Last Call at the Starlite</b> · Noir · 9 pages",
+    "fbLabel": "Feedback to the writers",
+    "fbSetting": "Share written feedback with writers after winners are announced",
+    "voteSub": "Signed-in members pick up to 3 favorite readings. Voting opens at the table read and closes Mon Jan 25, 11:59 PM ET.",
+    "seeAll": "Read all 21 loglines"
+   },
+   "stages": [
+    {
+     "id": "signup",
+     "name": "Sign up",
+     "dates": "Nov 17 – Jan 7",
+     "cdLabel": "Sign up closes in",
+     "cd": "2027-01-07T23:59:00-05:00",
+     "when": "Thu Jan 7, 11:59 PM ET",
+     "prompt": "Prompt sealed",
+     "ctas": [
+      [
+       "Sign up to write",
+       "acc",
+       "Submissions · challenge sign up",
+       "the writer sign up and fee checkout"
+      ],
+      [
+       "Read the rules",
+       "ghost",
+       "#brief"
+      ]
+     ],
+     "live": [
+      "brief",
+      "timeline"
+     ]
+    },
+    {
+     "id": "crewup",
+     "name": "Pair up",
+     "dates": "Nov 17 – Jan 7",
+     "cdLabel": "Sign up and Pair Up close in",
+     "cd": "2027-01-07T23:59:00-05:00",
+     "when": "Thu Jan 7, 11:59 PM ET",
+     "prompt": "Prompt sealed",
+     "ctas": [
+      [
+       "Sign up to write",
+       "acc",
+       "Submissions · challenge sign up",
+       "the writer sign up and fee checkout"
+      ],
+      [
+       "Find a co-writer",
+       "ghost",
+       "#crew"
+      ]
+     ],
+     "live": [
+      "crew",
+      "team"
+     ]
+    },
+    {
+     "id": "shoot",
+     "name": "Write",
+     "dates": "Jan 8 – 10",
+     "cdLabel": "Writing now · upload closes in",
+     "cd": "2027-01-10T19:00:00-05:00",
+     "when": "Sun Jan 10, 7:00 PM ET",
+     "prompt": "Prompt revealed",
+     "ctas": [
+      [
+       "Open my team",
+       "acc",
+       "#team"
+      ],
+      [
+       "Re-read the brief",
+       "ghost",
+       "#brief"
+      ]
+     ],
+     "live": [
+      "team",
+      "brief"
+     ]
+    },
+    {
+     "id": "submit",
+     "name": "Submit",
+     "dates": "Jan 10, 7 PM",
+     "cdLabel": "Upload closes in",
+     "cd": "2027-01-10T19:00:00-05:00",
+     "when": "Sun Jan 10, 7:00 PM ET · 30 min grace",
+     "prompt": "Prompt revealed",
+     "ctas": [
+      [
+       "Upload your script",
+       "acc",
+       "#team"
+      ],
+      [
+       "Format help",
+       "ghost",
+       "Film Challenges",
+       "screenplay format help and a free template"
+      ]
+     ],
+     "live": [
+      "team"
+     ]
+    },
+    {
+     "id": "screen",
+     "name": "Table read",
+     "dates": "Jan 23",
+     "cdLabel": "Table read starts in",
+     "cd": "2027-01-23T20:00:00-05:00",
+     "when": "Sat Jan 23, 8:00 PM ET in the Theater",
+     "prompt": "Table read",
+     "ctas": [
+      [
+       "Open the Theater",
+       "acc",
+       "Theater",
+       "the Ten Page Night table read room"
+      ],
+      [
+       "Vote for the Audience Award",
+       "ghost",
+       "#judging"
+      ]
+     ],
+     "live": [
+      "screening",
+      "judging"
+     ]
+    },
+    {
+     "id": "winners",
+     "name": "Winners",
+     "dates": "Jan 29",
+     "cdLabel": "Winners announced",
+     "cd": null,
+     "when": "Fri Jan 29, 8:00 PM ET",
+     "prompt": "Wrapped",
+     "done": "Jan 29 · 8:00 PM",
+     "ctas": [
+      [
+       "See the winners",
+       "acc",
+       "#winners"
+      ],
+      [
+       "Read the loglines",
+       "ghost",
+       "Film Challenges",
+       "all Ten Page Night loglines and finalist readings"
+      ]
+     ],
+     "live": [
+      "winners"
+     ]
+    }
+   ],
+   "onair": [
+    "Table read · Sat Jan 23",
+    "Live now · finalist 1",
+    "Recording on demand until Jan 31"
+   ],
+   "tl": [
+    {
+     "s": 0,
+     "when": "Tue Nov 17",
+     "what": "Sign up opens",
+     "note": "Solo writers and writing teams."
+    },
+    {
+     "s": 0,
+     "when": "Thu Dec 31",
+     "what": "Early fee ends",
+     "note": "$10 per team until then."
+    },
+    {
+     "s": 1,
+     "when": "Tue Nov 17",
+     "what": "Pair Up opens",
+     "note": "Post a writing team or list yourself."
+    },
+    {
+     "s": 1,
+     "when": "Thu Jan 7, 11:59 PM",
+     "what": "Sign up and Pair Up close",
+     "note": "Co-writers can still change until kickoff."
+    },
+    {
+     "s": 2,
+     "when": "Fri Jan 8, 7:00 PM",
+     "what": "Kickoff and genre draw",
+     "note": "Live on this page. Prompt revealed."
+    },
+    {
+     "s": 3,
+     "when": "Sun Jan 10, 7:00 PM",
+     "what": "Upload deadline",
+     "note": "Grace window until 7:30 PM, late scripts marked."
+    },
+    {
+     "s": 3,
+     "when": "Jan 11 – 20",
+     "what": "Blind jury read",
+     "note": "Each script read by two jurors, names hidden."
+    },
+    {
+     "s": 4,
+     "when": "Sat Jan 23, 8:00 PM",
+     "what": "Finalist table read",
+     "note": "Six scripts read live by community actors."
+    },
+    {
+     "s": 4,
+     "when": "Jan 23 – 25",
+     "what": "Audience voting",
+     "note": "Up to 3 favorite readings per member."
+    },
+    {
+     "s": 5,
+     "when": "Fri Jan 29, 8:00 PM",
+     "what": "Winners and laurels",
+     "note": "Juror notes go out to every writer."
+    }
+   ],
+   "roles": [
+    "Co-writer",
+    "Punch-up",
+    "Script editor",
+    "Dialogue",
+    "Structure"
+   ],
+   "teams": [
+    {
+     "id": "blankpage",
+     "m": "BP",
+     "name": "Blank Page Society",
+     "loc": "Remote",
+     "size": 2,
+     "lead": "Sample member J2, writer",
+     "need": [
+      "Co-writer",
+      "Punch-up"
+     ],
+     "extra": "Two produced shorts",
+     "full": true,
+     "films": 3
+    },
+    {
+     "id": "smoke",
+     "m": "SM",
+     "name": "Smoke and Mirrors Writers' Room",
+     "loc": "Brooklyn",
+     "size": 3,
+     "lead": "Sample member K2, writer",
+     "need": [
+      "Script editor"
+     ],
+     "extra": "Meets in person in Brooklyn",
+     "full": false,
+     "films": 1
+    },
+    {
+     "id": "nightshift",
+     "m": "NS",
+     "name": "Night Shift Pages",
+     "loc": "Remote",
+     "size": 1,
+     "lead": "Sample member L2, writer",
+     "need": [
+      "Co-writer"
+     ],
+     "extra": "",
+     "full": true,
+     "films": 0
+    },
+    {
+     "id": "secondact",
+     "m": "2A",
+     "name": "The Second Act",
+     "loc": "Manhattan",
+     "size": 2,
+     "lead": "Sample member M2, writer and actor",
+     "need": [
+      "Dialogue",
+      "Structure"
+     ],
+     "extra": "Sample comedy script",
+     "full": true,
+     "films": 2
+    },
+    {
+     "id": "paper",
+     "m": "PL",
+     "name": "Paper Lantern Writers' Room",
+     "loc": "Remote",
+     "size": 3,
+     "lead": "You, writer",
+     "need": [
+      "Punch-up"
+     ],
+     "extra": "Final Draft licenses",
+     "full": true,
+     "films": 1
+    }
+   ],
+   "people": [
+    {
+     "m": "SN",
+     "name": "Sample member N2",
+     "role": "Co-writer",
+     "also": "Structure",
+     "loc": "Remote",
+     "extra": "Sample script: 12-page thriller",
+     "full": true,
+     "past": 4
+    },
+    {
+     "m": "SO",
+     "name": "Sample member O2",
+     "role": "Punch-up",
+     "also": "Dialogue",
+     "loc": "Brooklyn",
+     "extra": "Sample script: sitcom spec",
+     "full": false,
+     "past": 2
+    },
+    {
+     "m": "SP",
+     "name": "Sample member P2",
+     "role": "Script editor",
+     "also": "Formatting",
+     "loc": "Remote",
+     "extra": "",
+     "full": true,
+     "past": 6
+    },
+    {
+     "m": "SQ",
+     "name": "Sample member Q2",
+     "role": "Dialogue",
+     "also": "Actor for table reads",
+     "loc": "Queens",
+     "extra": "Sample script: stage play",
+     "full": true,
+     "past": 1
+    },
+    {
+     "m": "SR",
+     "name": "Sample member R2",
+     "role": "Structure",
+     "also": "Story outlines",
+     "loc": "Jersey City",
+     "extra": "",
+     "full": false,
+     "past": 0
+    }
+   ],
+   "fullTxt": [
+    "free all weekend",
+    "Saturday only"
+   ],
+   "noExtra": "No sample script yet",
+   "invites": {
+    "from": "BP",
+    "team": "Blank Page Society",
+    "role": "Co-writer",
+    "who": "Sample member J2",
+    "tags": [
+     "Remote",
+     "Writes Sat night and Sun"
+    ],
+    "out": "2A",
+    "outTeam": "The Second Act",
+    "outRole": "Dialogue"
+   },
+   "askMsg": "I write fast dialogue and I am free all weekend. My sample script is on my filmmaker profile.",
+   "roster": [
+    [
+     "YO",
+     "You",
+     "Writer, captain",
+     "ok",
+     "Confirmed"
+    ],
+    [
+     "SB",
+     "Sample member B2",
+     "Co-writer",
+     "ok",
+     "Confirmed"
+    ],
+    [
+     "SC",
+     "Sample member C2",
+     "Script editor",
+     "wait",
+     "Invited"
+    ],
+    [
+     "+",
+     "Punch-up",
+     "Open role, posted in Pair Up",
+     "",
+     "Open"
+    ]
+   ],
+   "check": [
+    {
+     "t": "Team signed up and fee paid",
+     "due": "Done",
+     "from": 0
+    },
+    {
+     "t": "Writers set: at least the captain confirmed",
+     "due": "Jan 7",
+     "from": 1
+    },
+    {
+     "t": "Genre drawn: Noir",
+     "due": "Jan 8",
+     "from": 2
+    },
+    {
+     "t": "Script between 5 and 10 pages",
+     "due": "Jan 10",
+     "from": 3
+    },
+    {
+     "t": "No names on the title page",
+     "due": "Jan 10",
+     "from": 3
+    },
+    {
+     "t": "Script PDF uploaded",
+     "due": "Jan 10",
+     "from": 4
+    },
+    {
+     "t": "Logline and page markers added",
+     "due": "Jan 10",
+     "from": 4
+    },
+    {
+     "t": "Rights confirmed and entry submitted",
+     "due": "Jan 10",
+     "from": 4
+    }
+   ],
+   "main": "fileScript",
+   "submitOk": "Script submitted. <b>Last Call at the Starlite</b> goes to the blind jury read.",
+   "hints": [
+    "Add the script PDF and tick the rights box to submit.",
+    "Add the script PDF to submit."
+   ],
+   "chat": [
+    [
+     "SM",
+     "Sample member G2",
+     "",
+     "That phone ringing on page one. Chills."
+    ],
+    [
+     "PL",
+     "You",
+     "Paper Lantern",
+     "Thank you! We rewrote that first page eleven times on Saturday."
+    ],
+    [
+     "SM",
+     "Sample member H2",
+     "",
+     "Whoever read the cook was perfect casting."
+    ]
+   ],
+   "qa": [
+    [
+     21,
+     "Did you outline before kickoff or go straight to pages?"
+    ],
+    [
+     15,
+     "How did you split scenes between co-writers?"
+    ],
+    [
+     8,
+     "Would you shoot this as a short?"
+    ]
+   ],
+   "crit": [
+    [
+     "Story",
+     "20%",
+     20,
+     8
+    ],
+    [
+     "Structure",
+     "20%",
+     20,
+     7
+    ],
+    [
+     "Character",
+     "20%",
+     20,
+     8
+    ],
+    [
+     "Dialogue",
+     "20%",
+     20,
+     9
+    ],
+    [
+     "Use of required elements",
+     "10%",
+     10,
+     9
+    ],
+    [
+     "Formatting",
+     "10%",
+     10,
+     6
+    ]
+   ],
+   "priv": "Opening image is on page 1 as required. Line lands on page 7. Two scene headings are missing INT or EXT.",
+   "fb": "The diner feels alive and the cook's reveal works. Page 8 explains what page 6 already showed; trim it and the ending lands harder.",
+   "films": [
+    {
+     "t": "Last Call at the Starlite",
+     "team": "Paper Lantern Writers' Room · Noir",
+     "th": "repeating-linear-gradient(180deg,rgba(242,223,167,.12) 0 1px,transparent 1px 9px),linear-gradient(135deg,#2a2210,#0f0c05)"
+    },
+    {
+     "t": "Ninety Seconds to Curtain",
+     "team": "The Second Act · Comedy",
+     "th": "repeating-linear-gradient(180deg,rgba(242,223,167,.12) 0 1px,transparent 1px 9px),linear-gradient(135deg,#381410,#120504)"
+    },
+    {
+     "t": "What the Lake Keeps",
+     "team": "Blank Page Society · Horror",
+     "th": "repeating-linear-gradient(180deg,rgba(242,223,167,.12) 0 1px,transparent 1px 9px),linear-gradient(135deg,#0f2226,#040c0e)"
+    },
+    {
+     "t": "Exit Interview",
+     "team": "Night Shift Pages · Thriller",
+     "th": "repeating-linear-gradient(180deg,rgba(242,223,167,.12) 0 1px,transparent 1px 9px),linear-gradient(135deg,#1e1e2c,#08080f)"
+    }
+   ],
+   "awards": [
+    {
+     "o": {
+      "lines": [
+       "BEST SCRIPT"
+      ],
+      "kicker": "WINNER",
+      "style": "crest",
+      "metal": "gold"
+     },
+     "tier": "Winner",
+     "tc": "#FCC11A",
+     "top": true,
+     "film": "Last Call at the Starlite",
+     "team": "Paper Lantern Writers' Room"
+    },
+    {
+     "o": {
+      "lines": [
+       "RUNNER-UP"
+      ],
+      "kicker": "BEST SCRIPT",
+      "metal": "silver"
+     },
+     "tier": "Runner-up",
+     "tc": "#C9CDD2",
+     "film": "Ninety Seconds to Curtain",
+     "team": "The Second Act"
+    },
+    {
+     "o": {
+      "lines": [
+       "HONORABLE",
+       "MENTION"
+      ],
+      "metal": "bronze"
+     },
+     "tier": "Honorable Mention",
+     "tc": "#D99A62",
+     "film": "What the Lake Keeps",
+     "team": "Blank Page Society"
+    },
+    {
+     "o": {
+      "lines": [
+       "BEST",
+       "DIALOGUE"
+      ],
+      "metal": "gold"
+     },
+     "tier": "Winner",
+     "tc": "#FCC11A",
+     "film": "Exit Interview",
+     "team": "Night Shift Pages"
+    },
+    {
+     "o": {
+      "lines": [
+       "BEST USE OF",
+       "ELEMENTS"
+      ],
+      "metal": "gold"
+     },
+     "tier": "Winner",
+     "tc": "#FCC11A",
+     "film": "Closing Shift",
+     "team": "Smoke and Mirrors Writers' Room"
+    },
+    {
+     "o": {
+      "lines": [
+       "AUDIENCE",
+       "AWARD"
+      ],
+      "metal": "gold"
+     },
+     "tier": "Winner",
+     "tc": "#FCC11A",
+     "film": "Ninety Seconds to Curtain",
+     "team": "The Second Act"
+    }
+   ],
+   "winWhen": "Fri Jan 29 at 8:00 PM ET",
+   "topName": "Best Script",
+   "watch": "Read logline",
+   "avail": [
+    "All weekend",
+    "Saturday only",
+    "Remote only"
+   ],
+   "sheetWork": "scripts",
+   "sheetAbout": "About the room",
+   "winMod": "Film Challenges",
+   "winWhat": ", its logline and table read recording"
+  },
+  "actor": {
+   "name": "Same Sides: Last Train",
+   "fest": "SAME SIDES",
+   "year": "2027",
+   "drew": "You just lied",
+   "upCd": "2027-02-07T19:00:00-05:00",
+   "landCd": "2027-02-05T19:00:00-05:00",
+   "genres": [
+    "You just lied",
+    "It is your last day",
+    "You are hiding an injury",
+    "You love them",
+    "You just got good news",
+    "You are late",
+    "You cannot stay long",
+    "You have met before",
+    "You are afraid of them",
+    "You are celebrating",
+    "You owe them money",
+    "You are testing them"
+   ],
+   "t": {
+    "landTitle1": "IFC Actor",
+    "landLine": "Same sides, a running clock, and a showcase at the end. Tape your take, see how other actors played the same scene, and get found by teams casting their next film.",
+    "landCrew": "Find a reader",
+    "landNext": "Next kickoff<b>Same Sides: Last Train · Fri Feb 5, 7:00 PM ET</b>",
+    "landAlso": "Also open: Silent Scene 60.",
+    "landDown": "Now: Same Sides · reader board open",
+    "promptTag": "Slate · Take 1",
+    "promptSealedNote": "Revealed live at kickoff, Fri Feb 5 at 7:00 PM ET. Your circumstance is drawn at the same time.",
+    "promptOpenNote": "You drew <b style=\"color:var(--acc)\">You just lied</b>. Only you and the jury know it until winners.",
+    "secCrew": "Reader board",
+    "secScreen": "Showcase",
+    "briefSub": "What every actor gets at kickoff, what has to be in the tape, and how tapes are compared.",
+    "hatTitle": "The circumstance draw",
+    "hatSub": "Each actor draws one secret circumstance from twelve. The same scene played twelve ways is the point.",
+    "crewEyebrow": "Find a reader or scene partner",
+    "crewSub": "Actors post when they need someone to read off camera. Readers list when they are free, in person or on a call. Readers don't enter, and anyone can read for more than one actor. Scene Partners challenges use this board to pair two actors.",
+    "crewPost": "Ask for a reader",
+    "tabTeams": "Actors looking for a reader",
+    "tabPeople": "Readers available",
+    "want": "<span>Most wanted:</span><b>Reader</b><b>Scene partner</b><b>Camera help</b>",
+    "togExtra": "Has a taping space",
+    "togFull": "Free all weekend",
+    "teamH": "My tape",
+    "teamSub": "Your reader, what is left before the deadline, and where you upload your tape. Every tape you send also shows on your Filmmaker Portal profile.",
+    "teamName": "Your tape",
+    "teamMeta": "Astoria · reader confirmed · profile is public",
+    "upTitle": "Upload your self-tape",
+    "upWhen": "Sun Feb 7, 7:00 PM ET",
+    "rights": "I confirm the tape was recorded during the 48 hours, the performance is mine, and my reader agreed to be heard off camera. IFC may screen it at the showcase if it is selected and keep it in the challenge archive. I keep all rights.",
+    "scrSub": "The ten highest-scoring tapes screen back to back, so the room sees ten takes on the same scene. Circumstances are revealed at the end.",
+    "chatSub": "Open during the showcase. Actors get an entrant tag.",
+    "qaSub": "Vote questions up. The host asks the top ones in the casting Q&A.",
+    "judgeSub": "Jurors score each tape on a form built for performance, like FilmFreeway judging. They know the circumstance, the audience does not. The audience votes separately for the Audience Award.",
+    "entryLine": "Preview of what a juror sees · Entry 22 · <b style=\"color:var(--fg)\">Mara</b> · circumstance: You just lied · 2:14",
+    "fbLabel": "Feedback to the actor",
+    "fbSetting": "Share written feedback with actors after winners are announced",
+    "voteSub": "Signed-in members pick up to 3 favorite tapes. Voting opens at the showcase and closes Mon Feb 22, 11:59 PM ET.",
+    "seeAll": "Watch all 112 tapes"
+   },
+   "stages": [
+    {
+     "id": "signup",
+     "name": "Sign up",
+     "dates": "Nov 18 – Feb 4",
+     "cdLabel": "Sign up closes in",
+     "cd": "2027-02-04T23:59:00-05:00",
+     "when": "Thu Feb 4, 11:59 PM ET",
+     "prompt": "Sides sealed",
+     "ctas": [
+      [
+       "Sign up to tape",
+       "acc",
+       "Submissions · challenge sign up",
+       "the actor sign up and fee checkout"
+      ],
+      [
+       "Read the rules",
+       "ghost",
+       "#brief"
+      ]
+     ],
+     "live": [
+      "brief",
+      "timeline"
+     ]
+    },
+    {
+     "id": "crewup",
+     "name": "Find a reader",
+     "dates": "Nov 18 – Feb 4",
+     "cdLabel": "Sign up closes in",
+     "cd": "2027-02-04T23:59:00-05:00",
+     "when": "Thu Feb 4, 11:59 PM ET",
+     "prompt": "Sides sealed",
+     "ctas": [
+      [
+       "Sign up to tape",
+       "acc",
+       "Submissions · challenge sign up",
+       "the actor sign up and fee checkout"
+      ],
+      [
+       "Find a reader",
+       "ghost",
+       "#crew"
+      ]
+     ],
+     "live": [
+      "crew",
+      "team"
+     ]
+    },
+    {
+     "id": "shoot",
+     "name": "Tape",
+     "dates": "Feb 5 – 7",
+     "cdLabel": "Taping now · upload closes in",
+     "cd": "2027-02-07T19:00:00-05:00",
+     "when": "Sun Feb 7, 7:00 PM ET",
+     "prompt": "Sides released",
+     "ctas": [
+      [
+       "Open my tape",
+       "acc",
+       "#team"
+      ],
+      [
+       "Re-read the brief",
+       "ghost",
+       "#brief"
+      ]
+     ],
+     "live": [
+      "team",
+      "brief"
+     ]
+    },
+    {
+     "id": "submit",
+     "name": "Submit",
+     "dates": "Feb 7, 7 PM",
+     "cdLabel": "Upload closes in",
+     "cd": "2027-02-07T19:00:00-05:00",
+     "when": "Sun Feb 7, 7:00 PM ET · 30 min grace",
+     "prompt": "Sides released",
+     "ctas": [
+      [
+       "Upload your tape",
+       "acc",
+       "#team"
+      ],
+      [
+       "Self-tape tips",
+       "ghost",
+       "Film Challenges",
+       "self-tape setup tips: framing, light and sound"
+      ]
+     ],
+     "live": [
+      "team"
+     ]
+    },
+    {
+     "id": "screen",
+     "name": "Showcase",
+     "dates": "Feb 20",
+     "cdLabel": "Showcase starts in",
+     "cd": "2027-02-20T20:00:00-05:00",
+     "when": "Sat Feb 20, 8:00 PM ET in the Theater",
+     "prompt": "Showcase",
+     "ctas": [
+      [
+       "Open the Theater",
+       "acc",
+       "Theater",
+       "the Same Sides showcase room"
+      ],
+      [
+       "Vote for the Audience Award",
+       "ghost",
+       "#judging"
+      ]
+     ],
+     "live": [
+      "screening",
+      "judging"
+     ]
+    },
+    {
+     "id": "winners",
+     "name": "Winners",
+     "dates": "Feb 26",
+     "cdLabel": "Winners announced",
+     "cd": null,
+     "when": "Fri Feb 26, 8:00 PM ET",
+     "prompt": "Wrapped",
+     "done": "Feb 26 · 8:00 PM",
+     "ctas": [
+      [
+       "See the winners",
+       "acc",
+       "#winners"
+      ],
+      [
+       "Watch all tapes",
+       "ghost",
+       "Theater",
+       "all Same Sides tapes on demand"
+      ]
+     ],
+     "live": [
+      "winners"
+     ]
+    }
+   ],
+   "onair": [
+    "Showcase · Sat Feb 20",
+    "Live now · tape 1 of 10",
+    "On demand until Feb 22"
+   ],
+   "tl": [
+    {
+     "s": 0,
+     "when": "Wed Nov 18",
+     "what": "Sign up opens",
+     "note": "Actors 18 and over."
+    },
+    {
+     "s": 0,
+     "when": "Thu Jan 14",
+     "what": "Early fee ends",
+     "note": "$10 until then."
+    },
+    {
+     "s": 1,
+     "when": "Wed Nov 18",
+     "what": "Reader board opens",
+     "note": "Ask for a reader or offer to read."
+    },
+    {
+     "s": 1,
+     "when": "Thu Feb 4, 11:59 PM",
+     "what": "Sign up closes",
+     "note": "Readers can still be swapped any time."
+    },
+    {
+     "s": 2,
+     "when": "Fri Feb 5, 7:00 PM",
+     "what": "Sides released and circumstance draw",
+     "note": "Live on this page."
+    },
+    {
+     "s": 3,
+     "when": "Sun Feb 7, 7:00 PM",
+     "what": "Upload deadline",
+     "note": "Grace window until 7:30 PM, late tapes marked."
+    },
+    {
+     "s": 3,
+     "when": "Feb 8 – 17",
+     "what": "Jury scoring",
+     "note": "Each tape scored by two jurors."
+    },
+    {
+     "s": 4,
+     "when": "Sat Feb 20, 8:00 PM",
+     "what": "Showcase in the Theater",
+     "note": "Top 10 tapes and a casting Q&A."
+    },
+    {
+     "s": 4,
+     "when": "Feb 20 – 22",
+     "what": "Audience voting",
+     "note": "Up to 3 favorite tapes per member."
+    },
+    {
+     "s": 5,
+     "when": "Fri Feb 26, 8:00 PM",
+     "what": "Winners and laurels",
+     "note": "Juror notes go out to every actor."
+    }
+   ],
+   "roles": [
+    "Reader",
+    "Scene partner",
+    "Camera help",
+    "Coach"
+   ],
+   "teams": [
+    {
+     "id": "j3",
+     "m": "J3",
+     "name": "Sample actor J3",
+     "meta": "Manhattan · taping Sat afternoon · reading Theo",
+     "loc": "Manhattan",
+     "size": 1,
+     "lead": "Sample actor J3",
+     "need": [
+      "Reader"
+     ],
+     "extra": "Taping space with lights",
+     "full": false,
+     "films": 3
+    },
+    {
+     "id": "k3",
+     "m": "K3",
+     "name": "Sample actor K3",
+     "meta": "Remote · on a call any time Sat · reading Mara",
+     "loc": "Remote",
+     "size": 1,
+     "lead": "Sample actor K3",
+     "need": [
+      "Reader",
+      "Coach"
+     ],
+     "extra": "",
+     "full": true,
+     "films": 0
+    },
+    {
+     "id": "l3",
+     "m": "L3",
+     "name": "Sample actor L3",
+     "meta": "Jersey City · Sun morning · reading Theo",
+     "loc": "Jersey City",
+     "size": 1,
+     "lead": "Sample actor L3",
+     "need": [
+      "Reader",
+      "Camera help"
+     ],
+     "extra": "",
+     "full": false,
+     "films": 1
+    },
+    {
+     "id": "m3",
+     "m": "M3",
+     "name": "Sample actor M3",
+     "meta": "Queens · all weekend · reading Mara",
+     "loc": "Queens",
+     "size": 1,
+     "lead": "Sample actor M3",
+     "need": [
+      "Scene partner"
+     ],
+     "extra": "Home studio, backdrop",
+     "full": true,
+     "films": 5
+    },
+    {
+     "id": "paper",
+     "m": "YO",
+     "name": "Your tape",
+     "meta": "Astoria · reader confirmed",
+     "loc": "Queens",
+     "size": 2,
+     "lead": "You, actor",
+     "need": [],
+     "extra": "Phone, ring light, grey backdrop",
+     "full": true,
+     "films": 2
+    }
+   ],
+   "people": [
+    {
+     "m": "N3",
+     "name": "Sample member N3",
+     "role": "Reader",
+     "also": "Actor",
+     "loc": "Brooklyn",
+     "extra": "Can host: quiet room, backdrop",
+     "full": true,
+     "past": 9
+    },
+    {
+     "m": "O3",
+     "name": "Sample member O3",
+     "role": "Reader",
+     "also": "Acting coach",
+     "loc": "Remote",
+     "extra": "",
+     "full": true,
+     "past": 14
+    },
+    {
+     "m": "P3",
+     "name": "Sample member P3",
+     "role": "Camera help",
+     "also": "Reader",
+     "loc": "Manhattan",
+     "extra": "Can host: lights, mic",
+     "full": false,
+     "past": 4
+    },
+    {
+     "m": "Q3",
+     "name": "Sample member Q3",
+     "role": "Scene partner",
+     "also": "Reader",
+     "loc": "Queens",
+     "extra": "",
+     "full": true,
+     "past": 2
+    },
+    {
+     "m": "R3",
+     "name": "Sample member R3",
+     "role": "Coach",
+     "also": "Reader",
+     "loc": "Remote",
+     "extra": "",
+     "full": false,
+     "past": 21
+    }
+   ],
+   "fullTxt": [
+    "free all weekend",
+    "Saturday only"
+   ],
+   "noExtra": "Reads on a call",
+   "invites": {
+    "title": "Sample actor J3 asked you to read Theo",
+    "team": "",
+    "role": "Reader",
+    "who": "Sample actor J3",
+    "tags": [
+     "Manhattan",
+     "Sat 2 to 4 PM"
+    ],
+    "out": "N3",
+    "outTitle": "You asked Sample member N3 to read for you",
+    "outRole": "Reader"
+   },
+   "askBtn": "Offer to read",
+   "inviteBtn": "Ask to read for me",
+   "askVerb": "Read for",
+   "askNote": "They see your profile and this message. You can read for as many actors as you like.",
+   "askMsg": "I can read Theo on a call Saturday afternoon. I have read for self-tapes before.",
+   "roster": [
+    [
+     "YO",
+     "You",
+     "Actor, reading Mara",
+     "ok",
+     "Confirmed"
+    ],
+    [
+     "B3",
+     "Sample member B3",
+     "Reader, off camera",
+     "ok",
+     "Confirmed"
+    ],
+    [
+     "+",
+     "Camera help",
+     "Optional, posted on the board",
+     "",
+     "Open"
+    ]
+   ],
+   "check": [
+    {
+     "t": "Signed up and fee paid",
+     "due": "Done",
+     "from": 0
+    },
+    {
+     "t": "Reader lined up",
+     "due": "Feb 4",
+     "from": 1
+    },
+    {
+     "t": "Circumstance drawn: You just lied",
+     "due": "Feb 5",
+     "from": 2
+    },
+    {
+     "t": "Frame and sound checked",
+     "due": "Feb 7",
+     "from": 3
+    },
+    {
+     "t": "One take, under 3:00 with slate",
+     "due": "Feb 7",
+     "from": 3
+    },
+    {
+     "t": "Self-tape uploaded",
+     "due": "Feb 7",
+     "from": 4
+    },
+    {
+     "t": "Role and casting pool choice set",
+     "due": "Feb 7",
+     "from": 4
+    },
+    {
+     "t": "Rights confirmed and entry submitted",
+     "due": "Feb 7",
+     "from": 4
+    }
+   ],
+   "main": "fileTape",
+   "submitOk": "Tape submitted. It goes to the jury and shows on your Filmmaker Portal profile.",
+   "hints": [
+    "Add your self-tape and tick the rights box to submit.",
+    "Add your self-tape to submit."
+   ],
+   "chat": [
+    [
+     "SM",
+     "Sample member G3",
+     "",
+     "Tape 4 played the lie as relief. Totally different scene."
+    ],
+    [
+     "YO",
+     "You",
+     "Entrant",
+     "That was mine! I didn't know if it would read."
+    ],
+    [
+     "SM",
+     "Sample member H3",
+     "",
+     "Love seeing the same line land ten ways."
+    ]
+   ],
+   "qa": [
+    [
+     26,
+     "What makes you stop a self-tape in the first ten seconds?"
+    ],
+    [
+     18,
+     "Slate before or after the scene?"
+    ],
+    [
+     11,
+     "How much should a reader act?"
+    ]
+   ],
+   "crit": [
+    [
+     "Truth and believability",
+     "25%",
+     25,
+     8
+    ],
+    [
+     "Choices and range",
+     "25%",
+     25,
+     9
+    ],
+    [
+     "Listening and reaction",
+     "20%",
+     20,
+     8
+    ],
+    [
+     "Use of the circumstance",
+     "15%",
+     15,
+     9
+    ],
+    [
+     "Self-tape craft: frame, sound, slate",
+     "15%",
+     15,
+     6
+    ]
+   ],
+   "priv": "Clear listening on every reader line. Slate runs 14 seconds, over the 10-second limit. Circumstance is readable without being played on the nose.",
+   "fb": "Your stillness before the last line is the best moment in the tape. The first half shows the lie too early; let the reader discover it with you.",
+   "films": [
+    {
+     "t": "Sample actor A",
+     "team": "Mara · You just lied",
+     "th": "radial-gradient(60% 70% at 50% 40%,rgba(255,154,143,.25),transparent 70%),#140809"
+    },
+    {
+     "t": "Sample actor B",
+     "team": "Theo · It is your last day",
+     "th": "radial-gradient(60% 70% at 50% 40%,rgba(252,193,26,.22),transparent 70%),#120d05"
+    },
+    {
+     "t": "Sample actor C",
+     "team": "Mara · You are afraid of them",
+     "th": "radial-gradient(60% 70% at 50% 40%,rgba(143,216,255,.2),transparent 70%),#05090b"
+    },
+    {
+     "t": "Sample actor D",
+     "team": "Theo · You owe them money",
+     "th": "radial-gradient(60% 70% at 50% 40%,rgba(155,209,90,.2),transparent 70%),#081005"
+    }
+   ],
+   "awards": [
+    {
+     "o": {
+      "lines": [
+       "BEST PERFORMANCE"
+      ],
+      "kicker": "WINNER",
+      "style": "crest",
+      "metal": "gold"
+     },
+     "tier": "Winner",
+     "tc": "#FCC11A",
+     "top": true,
+     "film": "Sample actor A",
+     "team": "Mara · You just lied"
+    },
+    {
+     "o": {
+      "lines": [
+       "RUNNER-UP"
+      ],
+      "kicker": "BEST PERFORMANCE",
+      "metal": "silver"
+     },
+     "tier": "Runner-up",
+     "tc": "#C9CDD2",
+     "film": "Sample actor C",
+     "team": "Mara · You are afraid of them"
+    },
+    {
+     "o": {
+      "lines": [
+       "HONORABLE",
+       "MENTION"
+      ],
+      "metal": "bronze"
+     },
+     "tier": "Honorable Mention",
+     "tc": "#D99A62",
+     "film": "Sample actor E",
+     "team": "Theo · You are late"
+    },
+    {
+     "o": {
+      "lines": [
+       "BOLDEST",
+       "CHOICE"
+      ],
+      "metal": "gold"
+     },
+     "tier": "Winner",
+     "tc": "#FCC11A",
+     "film": "Sample actor B",
+     "team": "Theo · It is your last day"
+    },
+    {
+     "o": {
+      "lines": [
+       "BEST",
+       "LISTENING"
+      ],
+      "metal": "gold"
+     },
+     "tier": "Winner",
+     "tc": "#FCC11A",
+     "film": "Sample actor F",
+     "team": "Mara · You have met before"
+    },
+    {
+     "o": {
+      "lines": [
+       "AUDIENCE",
+       "AWARD"
+      ],
+      "metal": "gold"
+     },
+     "tier": "Winner",
+     "tc": "#FCC11A",
+     "film": "Sample actor D",
+     "team": "Theo · You owe them money"
+    }
+   ],
+   "winWhen": "Fri Feb 26 at 8:00 PM ET",
+   "topName": "Best Performance",
+   "watch": "Watch tape",
+   "avail": [
+    "All weekend",
+    "Saturday only",
+    "On a call only"
+   ],
+   "sheetWork": "tapes",
+   "sheetAbout": "About this tape",
+   "winMod": "Theater",
+   "winWhat": "'s tape on demand"
+  }
+ },
+ "ROWS": [
+  {
+   "m": "CO72",
+   "c": "#8FD8FF",
+   "name": "Cold Open 72",
+   "sub": "72 hours · genre draw · under 5 min",
+   "state": "Crew Up open",
+   "type": "film",
+   "open": true,
+   "next": "Kickoff Fri Dec 4, 7 PM",
+   "key": "film"
+  },
+  {
+   "m": "10P",
+   "c": "#F2DFA7",
+   "name": "Ten Page Night",
+   "sub": "48 hours · 5 to 10 page script · table read",
+   "state": "Sign up open",
+   "type": "script",
+   "open": true,
+   "next": "Kickoff Fri Jan 8, 7 PM",
+   "key": "script"
+  },
+  {
+   "m": "1L",
+   "c": "#2EC4B6",
+   "name": "One-Location December",
+   "sub": "1 location · under 5 min · all month",
+   "state": "Sign up open",
+   "type": "film",
+   "open": true,
+   "next": "Theme drops Dec 1"
+  },
+  {
+   "m": "48",
+   "c": "#FF7A3D",
+   "name": "48-Hour Shoot-Out",
+   "sub": "31 teams finished · genre + prop + line",
+   "state": "Judging",
+   "type": "film",
+   "next": "Screening and winners Dec 6"
+  },
+  {
+   "m": "PH",
+   "c": "#9BD15A",
+   "name": "Phone-Only Film Challenge",
+   "sub": "Shot on a phone · under 3 min",
+   "state": "Coming soon",
+   "type": "film",
+   "next": "Sign up opens Jan 15"
+  },
+  {
+   "m": "LL",
+   "c": "#E9A8FF",
+   "name": "Logline Lightning",
+   "sub": "One hour · write a logline and a one-page scene",
+   "state": "Coming soon",
+   "type": "script",
+   "next": "March 2027"
+  },
+  {
+   "m": "SS",
+   "c": "#FF9A8F",
+   "name": "Same Sides: Last Train",
+   "sub": "48 hours · same scene · circumstance draw",
+   "state": "Sign up open",
+   "type": "actor",
+   "open": true,
+   "next": "Sides drop Fri Feb 5, 7 PM",
+   "key": "actor"
+  },
+  {
+   "m": "60",
+   "c": "#B9A8FF",
+   "name": "Silent Scene 60",
+   "sub": "60 seconds · no dialogue · reaction only",
+   "state": "Sign up open",
+   "type": "actor",
+   "open": true,
+   "next": "Tape window Jan 15 – 17"
+  },
+  {
+   "m": "MN",
+   "c": "#FCC11A",
+   "name": "Monologue Night",
+   "sub": "Original or public domain · top tapes screened live",
+   "state": "Screening",
+   "type": "actor",
+   "next": "Live Thu Dec 10, 8 PM"
+  },
+  {
+   "m": "CR",
+   "c": "#7FD3C4",
+   "name": "Cold Read 24",
+   "sub": "Sides at a set hour · 24 hours to tape",
+   "state": "Coming soon",
+   "type": "actor",
+   "next": "March 2027"
+  },
+  {
+   "m": "SP",
+   "c": "#F2DFA7",
+   "name": "Scene Partners",
+   "sub": "Two actors, one two-hander, paired on the board",
+   "state": "Coming soon",
+   "type": "actor",
+   "next": "April 2027"
+  }
+ ],
+ "ARC": [
+  {
+   "y": "2026",
+   "type": "film",
+   "name": "48-Hour Shoot-Out",
+   "meta": "Nov 2026 · 31 films · winners Dec 6",
+   "win": "Judging now",
+   "live": true,
+   "art": "repeating-radial-gradient(circle at 75% 45%,#FF7A3D 0 3px,transparent 3px 22px),linear-gradient(160deg,#2a1206,#120804)",
+   "bf": "\"Rubik Mono One\", monospace"
+  },
+  {
+   "y": "2026",
+   "type": "script",
+   "name": "Logline Lightning",
+   "meta": "Sep 2026 · 140 loglines · 1 hour",
+   "win": "Best Logline: Sample logline Z",
+   "art": "repeating-linear-gradient(180deg,rgba(233,168,255,.14) 0 1px,transparent 1px 12px),linear-gradient(160deg,#2a1036,#0e0414)",
+   "bf": "\"Courier Prime\", monospace"
+  },
+  {
+   "y": "2026",
+   "type": "film",
+   "name": "Summer Heat 48",
+   "meta": "Aug 2026 · 27 films",
+   "win": "Best Film: Sample film U",
+   "art": "linear-gradient(160deg,#3a1a06,#1a0802)",
+   "bf": "\"Archivo Black\", sans-serif"
+  },
+  {
+   "y": "2026",
+   "type": "film",
+   "name": "Silent Sprint",
+   "meta": "May 2026 · 22 films · no dialogue",
+   "win": "Best Film: Sample film V",
+   "art": "linear-gradient(160deg,#2a2a2a,#0a0a0a)",
+   "bf": "\"Cinzel\", serif"
+  },
+  {
+   "y": "2025",
+   "type": "script",
+   "name": "Five Page Fright",
+   "meta": "Oct 2025 · 33 scripts · horror",
+   "win": "Best Script: Sample script W",
+   "art": "repeating-linear-gradient(180deg,rgba(242,223,167,.12) 0 1px,transparent 1px 12px),linear-gradient(160deg,#2a0a0a,#0c0303)",
+   "bf": "\"Courier Prime\", monospace"
+  },
+  {
+   "y": "2026",
+   "type": "actor",
+   "name": "Same Sides: Diner",
+   "meta": "Sep 2026 · 84 tapes",
+   "win": "Best Performance: Sample actor X",
+   "art": "radial-gradient(60% 70% at 50% 40%,rgba(255,154,143,.3),transparent 70%),linear-gradient(160deg,#2a0d0d,#0c0404)",
+   "bf": "\"DM Serif Display\", serif"
+  },
+  {
+   "y": "2026",
+   "type": "actor",
+   "name": "Monologue Night: Spring",
+   "meta": "May 2026 · 61 tapes",
+   "win": "Best Performance: Sample actor Y",
+   "art": "radial-gradient(60% 70% at 50% 40%,rgba(252,193,26,.25),transparent 70%),linear-gradient(160deg,#241a06,#0c0802)",
+   "bf": "\"DM Serif Display\", serif"
+  },
+  {
+   "y": "2025",
+   "type": "actor",
+   "name": "Silent Scene 60",
+   "meta": "Nov 2025 · 47 tapes · no dialogue",
+   "win": "Best Performance: Sample actor Z",
+   "art": "linear-gradient(160deg,#1c1530,#08060f)",
+   "bf": "\"DM Serif Display\", serif"
+  },
+  {
+   "y": "2025",
+   "type": "film",
+   "name": "One-Take Weekend",
+   "meta": "Oct 2025 · 18 films · single shot",
+   "win": "Best Film: Sample film X",
+   "art": "linear-gradient(160deg,#10223a,#050b14)",
+   "bf": "\"Saira Stencil One\", sans-serif"
+  }
+ ],
+ "GENRES": [
+  "Heist",
+  "Western",
+  "Romance",
+  "Horror",
+  "Musical",
+  "Sci-fi",
+  "Noir",
+  "Comedy",
+  "Sports",
+  "Thriller",
+  "Fairy tale",
+  "Mockumentary"
+ ],
+ "METALS": {
+  "gold": [
+   "#FFE59A",
+   "#FCC11A",
+   "#B07D0A",
+   "#FCC11A",
+   "#E0A812"
+  ],
+  "silver": [
+   "#FFFFFF",
+   "#C9CDD2",
+   "#7D838A",
+   "#D5D9DE",
+   "#AEB3B9"
+  ],
+  "bronze": [
+   "#F6CDA5",
+   "#C98549",
+   "#7A4520",
+   "#D99A62",
+   "#B5743A"
+  ]
+ }
+}
