@@ -23,7 +23,14 @@
     "AUTH_CALLBACK_URL": "https://api-dev.theindiefilmcollective.org/auth/google/callback",
     "FACEBOOK_CALLBACK_URL": "https://api-dev.theindiefilmcollective.org/auth/facebook/callback",
     "EMAIL_CODES_PER_DAY": "200",
-    "SIGNIN_TEST_PAGE": "on"
+    "SIGNIN_TEST_PAGE": "on",
+    // Google's client id is public (it appears in every sign-in link), so it lives here too and the code matches the
+    // dashboard. The client secret stays a secret Joey sets in Cloudflare. keep_vars above also keeps dashboard-only vars.
+    "GOOGLE_CLIENT_ID": "651998286044-hd9u5kfis8pmfk76o11nvgba4fg1pj4a.apps.googleusercontent.com",
+    // The address sign-in codes come from (verified in Brevo). BREVO_API_KEY is a secret set only in Cloudflare.
+    "BREVO_SENDER_EMAIL": "support@theindiefilmcollective.org",
+    // The Facebook app's id is public (it appears in every Facebook sign-in link). FACEBOOK_APP_SECRET stays a secret.
+    "FACEBOOK_APP_ID": "1857742182313586"
   },
   "env": {
     "staging": {
