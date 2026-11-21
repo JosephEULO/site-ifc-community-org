@@ -3,6 +3,9 @@
 {
   "name": "ifc-data-dev",
   "main": "src/index.js",
+  // Workers Logs (free plan): keeps the data service's log lines, such as why a Facebook sign-in stopped, readable in the
+  // dashboard under Observability. Lines never hold tokens, codes or email addresses.
+  "observability": { "enabled": true },
   "compatibility_date": "2026-08-01",
   "d1_databases": [
     { "binding": "DB", "database_name": "ifc-community-dev", "database_id": "a252e3f2-cb2d-4e0e-b4aa-6ca7eae50f90", "migrations_dir": "migrations" }

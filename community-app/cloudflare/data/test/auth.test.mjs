@@ -7,6 +7,7 @@ const sent = [];          // emails Brevo would have sent
 let googleClaims = null;  // what the fake Google token endpoint puts in the ID token
 let googleTokenCalls = [];
 let fbMe = null;          // what the fake Facebook /me answers
+let fbPerms = { data: [{ permission: 'email', status: 'granted' }, { permission: 'public_profile', status: 'granted' }] };
 const fbCalls = [];
 let w;
 
@@ -32,6 +33,7 @@ before(async () => {
       if (u.hostname === 'graph.facebook.com') {
         fbCalls.push(u);
         if (u.pathname.endsWith('/oauth/access_token')) return Response.json({ access_token: 'fb-token', token_type: 'bearer' });
+        if (u.pathname.endsWith('/me/permissions')) return Response.json(fbPerms);
         if (u.pathname.endsWith('/me')) return Response.json(fbMe);
       }
       return new Response('blocked in tests', { status: 599 });
@@ -206,6 +208,7 @@ test('Facebook: dialog with state and PKCE, same member for the same email, hand
   assert.equal(f.hostname, 'www.facebook.com');
   assert.equal(f.pathname, '/dialog/oauth');
   assert.equal(f.searchParams.get('scope'), 'email,public_profile');
+  assert.equal(f.searchParams.get('auth_type'), 'rerequest');
   assert.equal(f.searchParams.get('code_challenge_method'), 'S256');
   assert.equal(f.searchParams.get('redirect_uri'), 'https://data.local/auth/facebook/callback');
   assert.equal(cb.status, 302);
@@ -213,6 +216,8 @@ test('Facebook: dialog with state and PKCE, same member for the same email, hand
   assert.ok(tokenCall.searchParams.get('code_verifier'), 'PKCE verifier sent');
   const meCall = fbCalls.findLast((u) => u.pathname.endsWith('/me'));
   assert.match(meCall.searchParams.get('appsecret_proof'), /^[0-9a-f]{64}$/);
+  assert.match(meCall.search, /fields=id,name,email&/, 'plain commas in the field list');
+  assert.equal(meCall.searchParams.get('access_token'), 'fb-token');
   const ex = await w.call('/auth/exchange', { method: 'POST', body: { code: frag.get('ifc_handoff') } });
   assert.equal(ex.body.result, 'ok');
   assert.equal(ex.body.isNew, false, 'same account as the earlier code and Google sign-ins');
@@ -234,8 +239,13 @@ test('Facebook registration: a new person becomes a plain member, nothing more',
 
 test('Facebook: no email, a Google state, or missing settings are all refused', async () => {
   const { cb } = await facebookRound({ id: 'fb-3', name: 'No Email' });
-  assert.match(cb.headers.get('location'), /ifc_error=facebook_no_email/);
+  assert.match(cb.headers.get('location'), /ifc_error=facebook_email_not_shared/);
   assert.equal((await w.db.prepare("select count(*) as n from auth_identities where subject = 'fb-3'").first()).n, 0);
+  // The email permission turned off: a clearer reason.
+  fbPerms = { data: [{ permission: 'email', status: 'declined' }, { permission: 'public_profile', status: 'granted' }] };
+  const declined = await facebookRound({ id: 'fb-3b', name: 'Declined Email' });
+  assert.match(declined.cb.headers.get('location'), /ifc_error=facebook_email_declined/);
+  fbPerms = { data: [{ permission: 'email', status: 'granted' }, { permission: 'public_profile', status: 'granted' }] };
   // A state made for Google can't finish a Facebook sign-in.
   const g = await w.call('/auth/google/start?redirect_to=' + encodeURIComponent('https://ifc-staging.pages.dev/auth/callback'), { headers: ip(21) });
   const gState = new URL(g.headers.get('location')).searchParams.get('state');

@@ -197,6 +197,11 @@ function fbBase(env, host) {
 }
 const fbCallbackUrl = (env) => env.FACEBOOK_CALLBACK_URL || String(env.AUTH_CALLBACK_URL || '').replace(/\/auth\/google\/callback$/, '/auth/facebook/callback');
 
+/** One line in the Workers logs about a Facebook sign-in that stopped: no tokens, ids or email addresses. */
+const fbLog = (step, detail) => console.log(JSON.stringify({ where: 'facebook_signin', step, ...detail }));
+/** Facebook's own error words (type, code, message), never a token. */
+const fbError = (body) => (body && typeof body.error === 'object' ? { type: body.error.type, code: body.error.code, message: String(body.error.message || '').slice(0, 200) } : null);
+
 async function startFacebook({ env, request, url }) {
   const secret = authSecret(env);
   if (!env.FACEBOOK_APP_ID || !env.FACEBOOK_APP_SECRET || !fbCallbackUrl(env)) throw new HttpError(503, 'facebook_not_set_up');
@@ -209,7 +214,8 @@ async function startFacebook({ env, request, url }) {
   const f = new URL(fbBase(env, 'www.facebook.com') + '/dialog/oauth');
   f.search = new URLSearchParams({
     client_id: env.FACEBOOK_APP_ID, redirect_uri: fbCallbackUrl(env), response_type: 'code', scope: 'email,public_profile',
-    state, code_challenge: await pkceChallenge(verifier), code_challenge_method: 'S256',
+    // rerequest: if the email was turned off for this app before, Facebook asks for it again instead of skipping it.
+    auth_type: 'rerequest', state, code_challenge: await pkceChallenge(verifier), code_challenge_method: 'S256',
   }).toString();
   return redirectSetting(f.toString(), cookieLine('facebook', browser, STATE_MINUTES * 60));
 }
@@ -226,21 +232,29 @@ async function facebookCallback({ env, url, request }) {
   tokenUrl.search = new URLSearchParams({ client_id: env.FACEBOOK_APP_ID, client_secret: env.FACEBOOK_APP_SECRET,
     redirect_uri: fbCallbackUrl(env), code, code_verifier: st.verifier }).toString();
   const tr = await fetch(tokenUrl.toString());
-  if (!tr.ok) return back('ifc_error=facebook_failed');
-  const accessToken = (await tr.json().catch(() => ({}))).access_token;
-  if (!accessToken) return back('ifc_error=facebook_failed');
+  const tj = await tr.json().catch(() => ({}));
+  if (!tr.ok || !tj.access_token) { fbLog('token_failed', { status: tr.status, error: fbError(tj) }); return back('ifc_error=facebook_failed'); }
+  const accessToken = tj.access_token;
+  const proof = await keyedHash(env.FACEBOOK_APP_SECRET, accessToken);
+  // The token and proof go in the query as Facebook expects; the field list is written with plain commas.
+  const graph = (path, extra = '') => fetch(`${fbBase(env, 'graph.facebook.com')}${path}?${extra}access_token=${encodeURIComponent(accessToken)}&appsecret_proof=${proof}`);
 
   // appsecret_proof proves the call comes from this app's server (Facebook's recommended setting).
-  const meUrl = new URL(fbBase(env, 'graph.facebook.com') + '/me');
-  meUrl.search = new URLSearchParams({ fields: 'id,name,email', access_token: accessToken,
-    appsecret_proof: await keyedHash(env.FACEBOOK_APP_SECRET, accessToken) }).toString();
-  const mr = await fetch(meUrl.toString());
-  if (!mr.ok) return back('ifc_error=facebook_failed');
+  const mr = await graph('/me', 'fields=id,name,email&');
   const me = await mr.json().catch(() => ({}));
-  if (!me.id) return back('ifc_error=facebook_failed');
+  if (!mr.ok || !me.id) { fbLog('profile_failed', { status: mr.status, error: fbError(me) }); return back('ifc_error=facebook_failed'); }
   // Facebook only gives a confirmed email, and none at all if the person declined it or has none.
   // An account needs one (sign-in codes, invites, matching the same person across ways in).
-  if (!me.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(me.email)) return back('ifc_error=facebook_no_email');
+  if (!me.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(me.email)) {
+    // Say which: the email permission was turned off, or Facebook didn't share an email for this account.
+    const pr = await graph('/me/permissions');
+    const perms = await pr.json().catch(() => ({}));
+    const email = (Array.isArray(perms.data) ? perms.data : []).find((x) => x?.permission === 'email');
+    // Names of what came back and the permission's status only, never the values (Workers logs).
+    fbLog('no_email', { fields: Object.keys(me).filter((k) => k !== 'id').sort(), emailPermission: email?.status ?? (pr.ok ? 'not_listed' : 'unknown'),
+      graphVersion: env.FACEBOOK_GRAPH_VERSION || 'app default' });
+    return back(email && email.status !== 'granted' ? 'ifc_error=facebook_email_declined' : 'ifc_error=facebook_email_not_shared');
+  }
   return finishOAuth(env, back, 'facebook', { subject: String(me.id), email: String(me.email), name: me.name });
 }
 
