@@ -82,7 +82,12 @@ export function sqlLiteral(v) {
   if (v === null || v === undefined) return 'null';
   if (typeof v === 'object' && v.blobHex !== undefined) return `X'${v.blobHex}'`;
   if (typeof v === 'number') return Number.isFinite(v) ? String(v) : 'null';
-  return "'" + String(v).replace(/'/g, "''") + "'";
+  const text = String(v);
+  // Text with a line break goes in as its UTF-8 bytes in hex, so every statement stays on one line: the dry run reads
+  // one statement per line, and a bio or caption with a line break would otherwise be cut in the middle of its text.
+  // (One cast, not a chain of char(10) joins, so even text with thousands of line breaks stays one small expression.)
+  if (/[\r\n]/.test(text)) return `cast(X'${Buffer.from(text, 'utf8').toString('hex')}' as text)`;
+  return "'" + text.replace(/'/g, "''") + "'";
 }
 
 // SQL statements for one table, a few rows per statement, each statement under D1's 100 KB limit.
