@@ -11,7 +11,7 @@
 import { mkdirSync, readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
-import { schema, tablesToMove, loadOrder, translateRow, buildFiles, compareCounts, SKIP } from './lib.mjs';
+import { schema, tablesToMove, loadOrder, translateRow, buildFiles, compareCounts, SKIP, readAuthEmails, emailGaps } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const cmd = args[0];
@@ -46,15 +46,14 @@ async function exportFromSupabase() {
     counts[t.name] = total;
     writeFileSync(join(out, 'raw', t.name + '.json'), JSON.stringify(rows));
   }
-  // Email addresses live in Supabase's own user list, not in profiles. Only id and email are kept.
-  const emails = {};
-  for (let page = 1; ; page++) {
-    const res = await fetch(`${url}/auth/v1/admin/users?page=${page}&per_page=1000`, { headers: h });
-    if (!res.ok) throw new Error(`reading user emails: ${res.status}`);
-    const users = (await res.json()).users || [];
-    for (const u of users) emails[u.id] = u.email || null;
-    if (users.length < 1000) break;
-  }
+  // Email addresses live in Supabase Auth, not in profiles. Only id and email are kept, member by member (readAuthEmails).
+  const profiles = readJson(join(out, 'raw', 'profiles.json'));
+  const { emails, report: authReport } = await readAuthEmails({ url, key, profiles });
+  writeFileSync(join(out, 'raw', '_auth_report.json'), JSON.stringify(authReport, null, 1));
+  console.log(`user emails: read ${authReport.read} of ${authReport.asked} members (${authReport.skippedDemoOrAi} demo or AI skipped); ` +
+    `failed ${authReport.failed.length}, missing dates ${authReport.missingDates.length}, no email ${authReport.noEmail.length}`);
+  for (const f of authReport.failed) console.log(`  could not read Auth record ${f.id} (${f.status})`);
+  for (const id of authReport.missingDates) console.log(`  Auth record ${id} has no created_at`);
   writeFileSync(join(out, 'raw', '_auth_emails.json'), JSON.stringify(emails));
   writeFileSync(join(out, 'raw', '_counts.json'), JSON.stringify(counts, null, 1));
   const totalRows = Object.values(counts).reduce((a, b) => a + b, 0);
@@ -75,6 +74,10 @@ function build() {
     }
     rowsByTable.set(t.name, rows);
   }
+  // Real members who would arrive without an email could not sign in: named in the report, and load-remote refuses.
+  const gaps = existsSync(join(raw, 'profiles.json')) ? emailGaps(readJson(join(raw, 'profiles.json')), emails) : [];
+  writeFileSync(join(raw, '_email_gaps.json'), JSON.stringify(gaps));
+  if (gaps.length) console.log(`members without an email (could not sign in after the move): ${gaps.length}: ${gaps.join(', ')}`);
   if (problems.length) throw new Error('rows that could not be translated:\n' + problems.slice(0, 20).join('\n'));
   const files = buildFiles(loadOrder(), rowsByTable);
   mkdirSync(join(out, 'sql'), { recursive: true });
@@ -99,7 +102,22 @@ function countSql(names) {
   return 'select ' + names.map((n) => `(select count(*) from "${n}") as "${n}"`).join(', ');
 }
 
+/** What the report says about Auth emails: counts, and ids of records that could not be read, lack dates or lack an email. */
+function emailLines() {
+  const lines = [];
+  const ar = join(out, 'raw', '_auth_report.json'), eg = join(out, 'raw', '_email_gaps.json');
+  if (existsSync(ar)) {
+    const a = readJson(ar);
+    lines.push(`Member emails: read ${a.read} of ${a.asked} (demo or AI skipped: ${a.skippedDemoOrAi})`);
+    lines.push(`Auth records that could not be read: ${a.failed.length ? a.failed.map((f) => `${f.id} (${f.status})`).join(', ') : 'none'}`);
+    lines.push(`Auth records with no created_at: ${a.missingDates.length ? a.missingDates.join(', ') : 'none'}`);
+  }
+  if (existsSync(eg)) { const g = readJson(eg); lines.push(`Members who would arrive without an email: ${g.length ? g.join(', ') : 'none'}`); }
+  return lines;
+}
+
 function report(result, extra) {
+  extra = [...extra, ...emailLines()];
   const lines = ['# Data move check', '', `When: ${new Date().toISOString()}`, `Result: ${result.ok ? 'all counts match' : 'COUNTS DO NOT MATCH'}`, ...extra, '',
     '| Table | Supabase | D1 | OK |', '|---|---|---|---|',
     ...result.rows.filter((r) => r.supabase || r.d1).map((r) => `| ${r.table} | ${r.supabase} | ${r.d1} | ${r.ok ? 'yes' : 'NO'} |`),
@@ -154,6 +172,9 @@ async function loadRemote() {
   // would clash with them, so it needs a database with migrations only.
   const seeded = q('select (select count(*) from roles) + (select count(*) from spaces) as n')[0].n;
   if (seeded > 0 && !args.includes('--allow-nonempty')) throw new Error(`${database} already has roles or Spaces (seeded by tools/seed-reference?); the move needs a database with migrations only`);
+  const gapsFile = join(out, 'raw', '_email_gaps.json');
+  const gaps = existsSync(gapsFile) ? readJson(gapsFile) : [];
+  if (gaps.length && !args.includes('--allow-missing-emails')) throw new Error(`${gaps.length} member(s) have no email and could not sign in after the move: ${gaps.join(', ')} (fix in Supabase first, or pass --allow-missing-emails)`);
   // A restore point first: D1 can go back to this moment (7 days on the free plan).
   const before = wrangler(['d1', 'time-travel', 'info', database, '--json', ...envArgs]);
   writeFileSync(join(out, 'restore-point.json'), before);

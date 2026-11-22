@@ -142,3 +142,37 @@ export function compareCounts(source, target) {
   }
   return { ok, rows };
 }
+
+/**
+ * Email addresses for the members being moved, read from Supabase Auth with the service key (read only).
+ * Supabase's paged user list can fail as a whole when one Auth record is broken (for example a missing created_at), so
+ * each member is read on their own: a broken record stops only that one read, and the report names it (ids only).
+ * Demo and AI profiles are skipped: they get a never-deliverable address anyway (translateRow).
+ */
+export async function readAuthEmails({ url, key, profiles, fetchImpl = fetch, concurrency = 8 }) {
+  const h = { apikey: key, Authorization: `Bearer ${key}` };
+  const wanted = profiles.filter((p) => !(p.is_demo === true || p.is_ai === true)).map((p) => p.id);
+  const emails = {};
+  const failed = [], missingDates = [], noEmail = [];
+  let next = 0;
+  async function worker() {
+    while (next < wanted.length) {
+      const id = wanted[next++];
+      let res;
+      try { res = await fetchImpl(`${url}/auth/v1/admin/users/${encodeURIComponent(id)}`, { headers: h }); } catch { failed.push({ id, status: 'network' }); continue; }
+      if (!res.ok) { failed.push({ id, status: res.status }); continue; }
+      const u = await res.json().catch(() => null);
+      if (!u || u.id !== id) { failed.push({ id, status: 'unreadable' }); continue; }
+      if (!u.created_at) missingDates.push(id);
+      if (u.email) emails[id] = u.email; else noEmail.push(id);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(concurrency, wanted.length)) }, worker));
+  const sort = (a) => a.sort((x, y) => String(x.id ?? x).localeCompare(String(y.id ?? y)));
+  return { emails, report: { asked: wanted.length, read: Object.keys(emails).length, failed: sort(failed), missingDates: sort(missingDates), noEmail: sort(noEmail), skippedDemoOrAi: profiles.length - wanted.length } };
+}
+
+/** Real members (not demo or AI) who would arrive without an email, so they could not sign in. Ids only. */
+export function emailGaps(profiles, emails) {
+  return profiles.filter((p) => !(p.is_demo === true || p.is_ai === true) && !emails.get(p.id)).map((p) => p.id).sort();
+}
