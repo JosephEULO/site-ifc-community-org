@@ -9,7 +9,10 @@
   "name": "ifc-scheduler-staging",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
-  "triggers": { "crons": ["* * * * *", "*/10 * * * *", "0 9 * * *"] },
+  // Cloudflare move (Nov 25): staging's clock jobs now run in the data service (ifc-data-staging, same three times),
+  // so this Worker's crons are off; the free plan's five cron triggers can't hold both. /health and the newsletter
+  // unsubscribe link still answer. To go back to Supabase, put the three crons back here.
+  "triggers": { "crons": [] },
   "services": [{ "binding": "FUNCTIONS", "service": "ifc-functions-staging" }],
   "vars": {
     "PUBLIC_URL": "https://ifc-scheduler-staging.josepheulo72.workers.dev",
