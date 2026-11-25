@@ -24,6 +24,8 @@ import { LivePanel } from './LivePanel';
 import { ApiKeysPanel } from './ApiKeysPanel';
 import { FrontSitePanel } from './FrontSitePanel';
 import { NewsletterPanel } from '@/features/outreach/NewsletterPanel';
+import { RoleColorsPanel } from '@/features/networking/RoleColorsPanel';
+import { EventNetworkingPanel } from '@/features/networking/EventNetworkingPanel';
 import { useT } from '@/core/i18n';
 
 const sections = [
@@ -44,6 +46,9 @@ const sections = [
   { id: 'outreach' },
   // Super Admin only even if Admin is ever opened to Moderators (Joey: "Admin panel should only be available to super Admins").
   { id: 'frontsite', superAdminOnly: true },
+  // Event Networking plan, phase 1 (Joey, Nov 20): role colors and the backstage pass printer.
+  { id: 'rolecolors', superAdminOnly: true },
+  { id: 'networking', superAdminOnly: true },
   { id: 'keys' },
 ] as const;
 type SectionId = (typeof sections)[number]['id'];
@@ -120,6 +125,8 @@ export function AdminPage() {
       {current === 'live' && <LivePanel />}
       {current === 'outreach' && <NewsletterPanel />}
       {current === 'frontsite' && <FrontSitePanel />}
+      {current === 'rolecolors' && <RoleColorsPanel />}
+      {current === 'networking' && <EventNetworkingPanel />}
       {current === 'keys' && <ApiKeysPanel />}
     </div>
   );

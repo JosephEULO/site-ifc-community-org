@@ -17,7 +17,9 @@
       "live": "Ao vivo",
       "outreach": "Newsletter e notificações push",
       "keys": "Chaves de API",
-      "frontsite": "Site público"
+      "frontsite": "Site público",
+      "rolecolors": "Cores das funções",
+      "networking": "Event Networking"
     },
     "adminsOnly": "Somente administradores",
     "adminsOnlyBody": "Esta área é para o superadministrador da comunidade.",
@@ -337,6 +339,14 @@
     "front_site": {
       "label": "Painel do site público",
       "description": "Administração, Site público: um interruptor para cada seção do site público (www.theindiefilmcollective.org), de Nosso propósito a Participe. Desligar só esconde o painel; o site público mantém as últimas escolhas salvas. Começa ligado."
+    },
+    "role_colors": {
+      "label": "Cores das funções",
+      "description": "Uma cor sólida e um código curto para cada grupo de funções do cinema (Diretores azul, Produtores verde, Atores amarelo e assim por diante), editados em Admin, Cores das funções. Enquanto está ligado, o avatar de cada membro ganha um contorno na cor da sua função principal, cinza para quem não tem função. Começa desligado."
+    },
+    "event_networking": {
+      "label": "Event Networking",
+      "description": "Passes backstage para eventos presenciais: Admin, Event Networking imprime em lotes (4 × 3, 3 × 4 ou 4 × 6 polegadas) a partir dos perfis ou de uma planilha, com a cor, o código e a cor do colar da função de cada pessoa e um código QR para o perfil. Também imprime um cartão de teste dos colares luminosos. Começa desligado."
     }
   },
   "spaceModules": {

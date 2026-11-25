@@ -1,0 +1,166 @@
+{
+  "Ring": {
+    "noRole": "Ainda sem função principal"
+  },
+  "groups": {
+    "directors": {
+      "label": "Diretores",
+      "glow": "Azul"
+    },
+    "producers": {
+      "label": "Produtores",
+      "glow": "Verde"
+    },
+    "actors": {
+      "label": "Atores",
+      "glow": "Amarelo"
+    },
+    "camera": {
+      "label": "Diretores de fotografia / Câmera",
+      "glow": "Vermelho"
+    },
+    "writers": {
+      "label": "Escritores / Roteiristas",
+      "glow": "Roxo"
+    },
+    "post": {
+      "label": "Montagem / Pós-produção",
+      "glow": "Laranja"
+    },
+    "hmw": {
+      "label": "Maquiagem / Cabelo / Figurino",
+      "glow": "Rosa"
+    },
+    "sound": {
+      "label": "Som / Áudio",
+      "glow": "Branco"
+    },
+    "art": {
+      "label": "Direção de arte / Cenografia",
+      "glow": "Turquesa"
+    },
+    "lighting": {
+      "label": "Iluminação / Maquinaria",
+      "glow": "Verde-limão"
+    }
+  },
+  "Pass": {
+    "kicker": "Passe backstage",
+    "also": "Também: {{roles}}",
+    "noRole": "Cineasta",
+    "necklace": "Colar {{color}}",
+    "scanToConnect": "Escaneie para se conectar",
+    "qrProfile": "Código QR do perfil de {{name}}",
+    "qrEvent": "Código QR de {{event}}",
+    "backTitle": "Continue a conversa",
+    "backBody": "Escaneie para encontrar as pessoas que você conheceu em {{event}}, se conectar e compartilhar seus projetos.",
+    "tagline": "Luz. Câmera. Comunidade."
+  },
+  "Glow": {
+    "title": "Cartão de teste dos colares luminosos",
+    "howTo": "Numa sala escura, segure cada colar luminoso ao lado do seu quadrado. Olhe à distância de um braço e do outro lado da sala, com algumas pessoas (incluindo alguém daltônico). Anote quais pares se confundem.",
+    "footer": "Cada passe também mostra o nome da função, o código e a cor do colar, então a cor nunca é a única forma de distinguir as funções."
+  },
+  "RoleColors": {
+    "title": "Cores das funções",
+    "intro": "Uma cor sólida e um código curto para cada grupo de funções. Eles contornam os avatares dos membros e colorem os passes backstage. O nome da função e o código sempre acompanham a cor, para ninguém precisar distinguir cores numa sala escura.",
+    "off": "Cores das funções está desligado, então os avatares ainda não têm contorno. Você pode preparar as cores aqui antes.",
+    "openModules": "Abrir Módulos",
+    "liveReadOnly": "Estas são as cores iniciais. Salvar para todos chega com a mudança para o Cloudflare; até lá, dá para alterá-las na prévia.",
+    "closeTitle": "Algumas cores se confundem facilmente num lugar escuro",
+    "closePair": "{{a}} e {{b}} se parecem (diferença {{d}}; abaixo de 12 é arriscado). Outra cor ou outro código ajuda.",
+    "name": "Nome",
+    "namePlaceholder": "Nome do grupo",
+    "code": "Código",
+    "color": "Cor",
+    "pickColor": "Escolher uma cor para {{group}}",
+    "hex": "Código de cor de {{group}}",
+    "glow": "Cor do colar",
+    "retire": "Retirar",
+    "bringBack": "Trazer de volta",
+    "addGroup": "Adicionar um grupo",
+    "rolesTitle": "A que grupo pertence cada função",
+    "rolesIntro": "Cada função pega o grupo do seu departamento, ou da sua categoria quando não tem departamento. Escolha um grupo aqui para colocar uma função à parte.",
+    "source": {
+      "role": "{{group}}, escolhido para esta função",
+      "department": "{{group}}, pelo departamento",
+      "category": "{{group}}, pela categoria",
+      "none": "{{group}}"
+    },
+    "noColorYet": "Ainda sem cor",
+    "roleGroup": "Grupo de {{role}}",
+    "followGroup": "Seguir o departamento ou a categoria",
+    "save": "Salvar alterações",
+    "discard": "Descartar alterações",
+    "reset": "Voltar aos dez iniciais",
+    "resetConfirm": "Voltar aos dez grupos e cores iniciais?",
+    "resetYes": "Voltar",
+    "saved": "Salvo.",
+    "errColor": "{{group}} precisa de uma cor escrita assim: #2F6BFF.",
+    "errCode": "{{group}} precisa de um código de 1 a 4 letras maiúsculas ou números.",
+    "errName": "Um grupo novo precisa de um nome.",
+    "errSameCode": "Dois grupos têm o mesmo código. Dê um para cada."
+  },
+  "Printer": {
+    "off": "Event Networking está desligado. Você pode preparar e imprimir passes aqui; os membros não verão nada até que esteja ligado.",
+    "title": "Passes backstage",
+    "intro": "Imprima passes para um evento presencial. Cada passe mostra a função principal da pessoa numa faixa na cor da função, com código e cor do colar, as outras funções e um código QR para o perfil.",
+    "untitledEvent": "Evento do Indie Film Collective",
+    "eventName": "Nome do evento",
+    "eventNamePlaceholder": "Encontro no terraço",
+    "when": "Data e hora",
+    "whenPlaceholder": "Qui, 4 dez, 19h",
+    "chapter": "Capítulo (opcional)",
+    "chapterPlaceholder": "Nova York",
+    "prefix": "O número do passe começa com",
+    "link": "Link do evento para o verso do passe (opcional)",
+    "linkPlaceholder": "https://",
+    "peopleTitle": "Quem recebe um passe",
+    "source": {
+      "members": "Membros",
+      "sheet": "Planilha"
+    },
+    "search": "Encontrar um membro",
+    "selectShown": "Selecionar todos os mostrados",
+    "clear": "Limpar",
+    "picked_one": "{{count}} membro escolhido",
+    "picked_other": "{{count}} membros escolhidos",
+    "sheetHelp": "Um arquivo CSV com linha de cabeçalho: name, primary role, secondary role, third role, chapter e profile link (só name é obrigatório). As funções são buscadas na lista da comunidade; uma função que não corresponde é impressa mesmo assim, em cinza.",
+    "chooseFile": "Escolher um arquivo CSV",
+    "sample": "Baixar um exemplo",
+    "loaded_one": "{{name}}: {{count}} pessoa",
+    "loaded_other": "{{name}}: {{count}} pessoas",
+    "unmatched": "Fora da lista de funções, impressas em cinza: {{roles}}",
+    "optionsTitle": "Passe e papel",
+    "size": "Tamanho do passe",
+    "sizes": {
+      "s43": "4 × 3 pol, paisagem",
+      "s34": "3 × 4 pol, retrato",
+      "s46": "4 × 6 pol, retrato"
+    },
+    "paper": "Papel",
+    "letter": "Carta",
+    "a4": "A4",
+    "order": "Ordem",
+    "byColor": "Por cor e depois nome",
+    "byName": "Por nome",
+    "sides": "Lados",
+    "frontAndBack": "Frente e verso",
+    "frontOnly": "Só a frente",
+    "inkSaver": "Economia de tinta (fundo branco)",
+    "showMore": "Mostrar outras funções",
+    "showChapter": "Mostrar capítulo",
+    "showNumber": "Mostrar número do passe",
+    "previewTitle": "Prévia",
+    "glowCard": "Imprimir cartão de teste",
+    "print_one": "Imprimir {{count}} passe",
+    "print_other": "Imprimir {{count}} passes",
+    "printHelp": "Imprime {{perSheet}} por folha em tamanho real (escala em 100%), com linhas de corte. Escolha “Salvar como PDF” na janela de impressão para um PDF. Para os versos, imprima frente e verso e {{flip}}.",
+    "flipLong": "vire pela borda longa",
+    "flipShort": "vire pela borda curta",
+    "empty": "Escolha membros ou carregue uma planilha para ver os passes.",
+    "showing": "Mostrando {{shown}} de {{count}}. Todos são impressos.",
+    "phaseNote": "Por enquanto o código QR da frente abre o perfil do membro. Páginas de eventos, check-in pela sua equipe de portaria e o Espaço de networking do evento chegam nas próximas fases.",
+    "sheetNote": "{{event}} · folha {{n}} de {{total}}"
+  }
+}

@@ -43,6 +43,9 @@ export const COMMUNITY_MODULES = [
   { id: 'member_perks', label: 'Member perks', description: 'Discounts from local businesses and gear houses, members-only screenings and other perks the team lists, each with a code or link. Members only.' },
   { id: 'member_score', label: MEMBER_SCORE_NAME, description: 'A private activity score for each member, on their own profile and home page, with a breakdown and tips to raise it. Only the member sees their own: no one else, no rankings. Demo people and AI accounts never count. Starts off.' },
   { id: 'badges', label: 'Badges', description: 'Badges members earn for things they do: a first post, ten comments on others’ work, a first project, joining a crew, a first Challenge entry, a first event and more. Each badge is private to its member until they pin it to their profile. Demo people and AI accounts never earn them. Starts off.' },
+  // Event Networking plan, phase 1 (Joey, Nov 20). Both start off.
+  { id: 'role_colors', label: 'Role colors', description: 'A solid color and short code for each group of filmmaking roles (Directors blue, Producers green, Actors yellow and so on), edited in Admin, Role colors. While it’s on, every member’s avatar gets an outline in their primary role’s color, gray for members with no role. Starts off.' },
+  { id: 'event_networking', label: 'Event Networking', description: 'Backstage passes for in-person events: Admin, Event Networking prints them in batches (4 × 3, 3 × 4 or 4 × 6 inches) from member profiles or a spreadsheet, with each person’s solid role color, code and necklace color, and a QR code to their profile. Also prints a glow-necklace test card. Starts off.' },
   { id: 'front_site', label: 'Front site panel', description: 'Admin, Front site: a switch for each section of the public front site (www.theindiefilmcollective.org), from Our purpose to Join. Turning this off only hides the panel; the front site keeps the last saved choices. Starts on.' },
   // Legal policies (Joey, 2026-11-20). Starts off: nothing is published until Joey approves the texts.
   { id: 'legal_policies', label: 'Legal policies', description: 'The Terms of Service, Privacy Policy and Account Deactivation & Deletion pages, open to everyone without signing in, with links in the footer. New members tick a box to accept the Terms (and see the Privacy Policy) when they join or apply to Indie Film Lab, and each acceptance is kept with its date and policy version. Starts off: while it’s off only you see the pages, so you can read them over, and nobody is asked to accept anything.' },
@@ -55,7 +58,7 @@ export const COMMUNITY_MODULES = [
 ] as const;
 /** Modules that start switched off until the Super Admin turns them on. */
 // Demo content starts on in the preview only (not in tests, which switch it on themselves); off on the live site.
-export const MODULES_OFF_BY_DEFAULT: ReadonlySet<string> = new Set(['fiscal_sponsorship', 'legal_policies', 'member_score', 'badges', 'onboarding', 'turnstile', 'posthog', 'realtime_video', 'web_analytics', 'newsletter', 'push_notifications', ...(BACKEND !== 'supabase' && import.meta.env.MODE !== 'test' ? [] : ['demo_content'])]);
+export const MODULES_OFF_BY_DEFAULT: ReadonlySet<string> = new Set(['fiscal_sponsorship', 'legal_policies', 'member_score', 'badges', 'role_colors', 'event_networking', 'onboarding', 'turnstile', 'posthog', 'realtime_video', 'web_analytics', 'newsletter', 'push_notifications', ...(BACKEND !== 'supabase' && import.meta.env.MODE !== 'test' ? [] : ['demo_content'])]);
 export type CommunityModuleId = (typeof COMMUNITY_MODULES)[number]['id'];
 
 /** Switches each Space has. */

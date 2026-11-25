@@ -17,7 +17,9 @@
       "live": "En vivo",
       "outreach": "Boletín y notificaciones push",
       "keys": "Claves de API",
-      "frontsite": "Sitio público"
+      "frontsite": "Sitio público",
+      "rolecolors": "Colores de rol",
+      "networking": "Event Networking"
     },
     "adminsOnly": "Solo para administradores",
     "adminsOnlyBody": "Esta área es para el superadministrador de la comunidad.",
@@ -337,6 +339,14 @@
     "front_site": {
       "label": "Panel del sitio público",
       "description": "Administración, Sitio público: un interruptor para cada sección del sitio público (www.theindiefilmcollective.org), desde Nuestro propósito hasta Únete. Apagarlo solo oculta el panel; el sitio público conserva las últimas opciones guardadas. Empieza encendido."
+    },
+    "role_colors": {
+      "label": "Colores de rol",
+      "description": "Un color sólido y un código corto para cada grupo de roles de cine (Directores azul, Productores verde, Actores amarillo, etc.), que se editan en Admin, Colores de rol. Mientras está activado, el avatar de cada miembro lleva un contorno del color de su rol principal, gris para quien no tiene rol. Empieza desactivado."
+    },
+    "event_networking": {
+      "label": "Event Networking",
+      "description": "Pases backstage para eventos presenciales: Admin, Event Networking los imprime por lotes (4 × 3, 3 × 4 o 4 × 6 pulgadas) a partir de los perfiles o de una hoja de cálculo, con el color, el código y el color del collar del rol de cada persona y un código QR a su perfil. También imprime una tarjeta de prueba de collares luminosos. Empieza desactivado."
     }
   },
   "spaceModules": {
