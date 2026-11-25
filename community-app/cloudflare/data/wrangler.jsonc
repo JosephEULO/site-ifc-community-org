@@ -50,12 +50,14 @@
       "triggers": { "crons": ["* * * * *", "*/10 * * * *", "0 9 * * *"] },
       "keep_vars": true,
       "vars": {
-        "ALLOWED_ORIGINS": "https://ifc-staging.pages.dev",
+        // The community address (points at the staging site), the Pages address, and the front site (its sign-up card).
+        "ALLOWED_ORIGINS": "https://community.theindiefilmcollective.org,https://ifc-staging.pages.dev,https://www.theindiefilmcollective.org,https://theindiefilmcollective.org",
         "AUTH_CALLBACK_URL": "https://api-staging.theindiefilmcollective.org/auth/google/callback",
         "FACEBOOK_CALLBACK_URL": "https://api-staging.theindiefilmcollective.org/auth/facebook/callback",
         "EMAIL_CODES_PER_DAY": "200",
         "SIGNIN_TEST_PAGE": "off",
-        "APP_ORIGIN": "https://ifc-staging.pages.dev",
+        "APP_ORIGIN": "https://community.theindiefilmcollective.org",
+        "FRONT_SITE_ORIGIN": "https://www.theindiefilmcollective.org,https://theindiefilmcollective.org",
         "DAILY_UPKEEP": "off"
       }
     }
