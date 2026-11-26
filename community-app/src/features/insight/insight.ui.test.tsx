@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -136,6 +136,7 @@ describe('Rough Cuts Insight (Joey, 2026-11-14)', () => {
     await user.click(within(dialog).getByLabelText(/I made this film/));
     await user.click(within(dialog).getByLabelText(/Everyone on screen/));
     await user.click(within(dialog).getByRole('button', { name: 'Share rough cut' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     await user.click(await screen.findByText('Blink'));
     expect(await screen.findByText(/Mara shoots weddings\.\s+Every blink costs her a second\./)).toBeInTheDocument();
   });
