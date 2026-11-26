@@ -351,6 +351,10 @@
     "lab_page_look": {
       "label": "Page Indie Film Lab : nouveau look",
       "description": "La page cinématographique d’Indie Film Lab de ta maquette : une grande bannière photo, des cartes illustrées pour les aperçus, des citations de membres sur photo et un bandeau de discussions verrouillé, toujours en sombre. Même candidature, mêmes liens d’invitation et discussions réservées aux membres. Désactivé : la mise en page actuelle. Désactivé au départ ; tu peux l’essayer d’abord sur /lab?look=new."
+    },
+    "reel_popup": {
+      "label": "Bandes démo dans une fenêtre",
+      "description": "Les bandes démo et bandes de jeu des profils, de Travaux à la une, des fiches Acteurs et équipe et des candidatures aux castings s’ouvrent dans une fenêtre au-dessus de la page et s’y lisent ; le X, Échap ou un clic à côté la ferment. Fonctionne avec YouTube, Vimeo et les fichiers vidéo ; tout autre lien s’ouvre toujours sur son site, dans un nouvel onglet. Désactivé : les bandes démo se lisent dans la page, comme aujourd’hui. Désactivé au départ."
     }
   },
   "spaceModules": {

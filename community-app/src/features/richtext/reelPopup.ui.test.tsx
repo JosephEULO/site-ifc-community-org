@@ -1,0 +1,87 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it } from 'vitest';
+import { adminStore } from '@/core/api/adminStore';
+import { portfolioSections } from '@/core/taxonomy';
+import type { PortfolioEntry } from '@/core/types';
+import { sectionRenderers } from '@/features/profiles/portfolio/renderers';
+import { ReelLink, reelPlayable } from './ReelPopup';
+
+const YT = 'https://youtu.be/dQw4w9WgXcQ';
+const demoReel = portfolioSections.find((s) => s.id === 'demo-reel')!;
+const entries: PortfolioEntry[] = [
+  { id: 'r1', values: { video: YT, title: 'Director reel', length: '2:10' } } as PortfolioEntry,
+  { id: 'r2', values: { video: 'https://vimeo.com/76979871', title: 'Color reel' } } as PortfolioEntry,
+];
+const Reel = sectionRenderers.reel;
+
+describe('demo reels in a pop-up card (Joey, 2026-11-26)', () => {
+  afterEach(() => adminStore.setModule('reel_popup', false));
+
+  it('starts off: reels play in place on the page, as before', () => {
+    expect(adminStore.isModuleOn('reel_popup')).toBe(false);
+    render(<Reel section={demoReel} entries={entries} />);
+    expect(screen.getAllByTitle(/video player/)).toHaveLength(2);
+    expect(screen.queryByRole('button', { name: /Play the reel/ })).not.toBeInTheDocument();
+  });
+
+  it('switched on: a reel is a picture; a click opens the card, which plays it, and Escape closes it', async () => {
+    adminStore.setModule('reel_popup', true);
+    const user = userEvent.setup();
+    render(<Reel section={demoReel} entries={entries} />);
+    expect(screen.queryByTitle(/video player/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Play the reel: Director reel' }));
+    const card = await screen.findByRole('dialog', { name: 'Director reel' });
+    const player = within(card).getByTitle('YouTube video player');
+    expect(player).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1');
+    expect(player.getAttribute('allow')).toContain('autoplay');
+    expect(within(card).getByRole('link', { name: /Watch on YouTube/ })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    // Focus goes back to the reel they opened.
+    expect(screen.getByRole('button', { name: 'Play the reel: Director reel' })).toHaveFocus();
+  });
+
+  it('closes with the X button and with a click outside the card', async () => {
+    adminStore.setModule('reel_popup', true);
+    const user = userEvent.setup();
+    render(<Reel section={demoReel} entries={entries} />);
+    await user.click(screen.getByRole('button', { name: 'Play the reel: Color reel' }));
+    expect(within(await screen.findByRole('dialog', { name: 'Color reel' })).getByTitle('Vimeo video player'))
+      .toHaveAttribute('src', 'https://player.vimeo.com/video/76979871?autoplay=1');
+    await user.click(screen.getByRole('button', { name: 'Close the reel' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Play the reel: Color reel' }));
+    await screen.findByRole('dialog');
+    await user.click(screen.getByTestId('reel-popup-overlay'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('a reel link on a card opens the card; a link it cannot play still opens its site in a new tab', async () => {
+    adminStore.setModule('reel_popup', true);
+    const user = userEvent.setup();
+    const { unmount } = render(<ReelLink url={YT} title="Rosa’s reel">Reel</ReelLink>);
+    await user.click(screen.getByRole('button', { name: 'Reel' }));
+    expect(await screen.findByRole('dialog', { name: 'Rosa’s reel' })).toBeInTheDocument();
+    unmount();
+    render(<ReelLink url="https://www.dropbox.com/s/abc/reel.mov?dl=0" title="Theo’s reel">Reel</ReelLink>);
+    const link = screen.getByRole('link', { name: 'Reel' });
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('href', 'https://www.dropbox.com/s/abc/reel.mov?dl=0');
+  });
+
+  it('switched off, a reel link stays the plain new-tab link', () => {
+    render(<ReelLink url={YT} title="Rosa’s reel">Reel</ReelLink>);
+    expect(screen.getByRole('link', { name: 'Reel' })).toHaveAttribute('target', '_blank');
+  });
+
+  it('plays only YouTube, Vimeo, video files and a Super Admin’s upload', () => {
+    expect(reelPlayable(YT)?.provider).toBe('youtube');
+    expect(reelPlayable('https://cdn.example.com/reel.mp4')?.player).toBe('video');
+    expect(reelPlayable('blob:https://app/123')?.player).toBe('video');
+    expect(reelPlayable('https://soundcloud.com/a/b')).toBeNull();
+    expect(reelPlayable('https://example.com/my-reel')).toBeNull();
+    expect(reelPlayable('javascript:alert(1)')).toBeNull();
+    expect(reelPlayable('')).toBeNull();
+  });
+});

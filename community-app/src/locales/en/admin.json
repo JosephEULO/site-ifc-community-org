@@ -351,6 +351,10 @@
     "lab_page_look": {
       "label": "Indie Film Lab page: new look",
       "description": "The cinematic Indie Film Lab page from your mockup: a big photo banner, picture cards for the previews, photo-backed member quotes and a locked discussions band, always dark. Same apply flow, invite links and members-only discussions. Off: the current layout. Starts off; you can try it first at /lab?look=new."
+    },
+    "reel_popup": {
+      "label": "Demo reels in a pop-up card",
+      "description": "Demo and acting reels on profiles, Featured Work, Actors & Crew cards and casting applications open in a card over the page and play there; X, Escape or a click outside closes it. Works with YouTube, Vimeo and video files; any other link still opens on its own site in a new tab. Off: reels play in place on the page, as now. Starts off."
     }
   },
   "spaceModules": {

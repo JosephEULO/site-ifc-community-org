@@ -70,5 +70,10 @@
   "MentionList": {
     "label": "Pessoas para marcar",
     "everyoneHint": "Avisa todos os membros que podem ver isto"
+  },
+  "ReelPopup": {
+    "close": "Fechar o reel",
+    "play": "Reproduzir o reel: {{title}}",
+    "reelOf": "Reel de {{name}}"
   }
 }

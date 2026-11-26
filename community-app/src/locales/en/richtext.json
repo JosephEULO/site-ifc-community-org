@@ -70,5 +70,10 @@
   "MentionList": {
     "label": "People to tag",
     "everyoneHint": "Notifies every member who can see this"
+  },
+  "ReelPopup": {
+    "close": "Close the reel",
+    "play": "Play the reel: {{title}}",
+    "reelOf": "{{name}}’s reel"
   }
 }

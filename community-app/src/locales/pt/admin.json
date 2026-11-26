@@ -351,6 +351,10 @@
     "lab_page_look": {
       "label": "Página do Indie Film Lab: novo visual",
       "description": "A página cinematográfica do Indie Film Lab do seu mockup: um grande banner com foto, cartões com imagem para as prévias, citações de membros sobre fotos e uma faixa de discussões bloqueada, sempre escura. O mesmo fluxo de candidatura, links de convite e discussões só para membros. Desligado: o layout atual. Começa desligado; você pode testar antes em /lab?look=new."
+    },
+    "reel_popup": {
+      "label": "Reels num cartão pop-up",
+      "description": "Os reels de demonstração e de atuação nos perfis, Trabalhos em destaque, nos cartões de Atores e equipe e nas candidaturas a castings abrem num cartão sobre a página e tocam ali; o X, Esc ou um clique fora fecham-no. Funciona com YouTube, Vimeo e arquivos de vídeo; qualquer outro link continua abrindo no próprio site, numa nova aba. Desligado: os reels tocam na própria página, como agora. Começa desligado."
     }
   },
   "spaceModules": {

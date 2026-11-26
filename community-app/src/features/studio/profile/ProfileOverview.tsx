@@ -11,7 +11,7 @@ import { embedFromUrl } from '@/core/richtext';
 import { linkLabel, type ProfileLink } from '@/core/profile/links';
 import type { Member } from '@/core/types';
 import { Icon, Still } from '@/design-system';
-import { MediaEmbed } from '@/features/richtext';
+import { MediaEmbed, ReelPopupTile, reelPlayable, useReelPopupOn } from '@/features/richtext';
 import { iconKindFor, SocialIcon } from '@/features/profiles/SocialIcon';
 import { PhotoImg, photoOr, Pill, StudioCard, toneFor, useStudioPhoto } from '../kit';
 import { poolPhoto } from '../photos';
@@ -43,10 +43,15 @@ function TabJump({ label, onClick }: { label: string; onClick: () => void }) {
   return <button type="button" className={actionClass} onClick={onClick}>{label} <Icon name="arrow" className="size-3.5" /></button>;
 }
 
-/** One reel: a real player when the link is YouTube, Vimeo or a video file, otherwise its still (as the classic page does). */
+/**
+ * One reel: a real player when the link is YouTube, Vimeo or a video file, otherwise its still (as the classic page does).
+ * With the reel_popup switch on (Joey, 2026-11-26), a playable reel is a picture that opens in a pop-up card.
+ */
 function ReelPlayer({ item }: { item: ReelItem }) {
   const video = item.entry.values.video?.trim();
   const embed = video ? embedFromUrl(video) : null;
+  const playable = useReelPopupOn() ? reelPlayable(video) : null;
+  if (playable) return <ReelPopupTile info={playable} title={item.entry.values.title || tr('studioProfile:Overview.reel')} length={item.entry.values.length} still={item.entry.still} className="rounded-lg" />;
   if (video && embed?.player === 'iframe') return <MediaEmbed url={video} className="my-0 rounded-lg" />;
   if (video && (video.startsWith('blob:') || embed?.player === 'video')) {
     return <video src={video} controls preload="metadata" className="block aspect-video w-full rounded-lg border border-line bg-black" aria-label={item.entry.values.title || tr('studioProfile:Overview.reel')} />;

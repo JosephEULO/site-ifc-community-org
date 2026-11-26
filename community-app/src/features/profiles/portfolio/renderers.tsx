@@ -5,7 +5,7 @@
 import { fieldText, optionText, sectionText, type PortfolioSectionDef, type SectionLayout } from '@/core/taxonomy';
 import { useT } from '@/core/i18n';
 import { embedFromUrl } from '@/core/richtext';
-import { MediaEmbed, RichText } from '@/features/richtext';
+import { MediaEmbed, ReelPopupTile, reelPlayable, RichText, useReelPopupOn } from '@/features/richtext';
 import type { PortfolioEntry } from '@/core/types';
 import { Icon, Still } from '@/design-system';
 
@@ -28,13 +28,26 @@ function MediaGrid({ section, entries }: RendererProps) {
   );
 }
 
-/** Reels side by side (Joey, 2026-11-12): a player for each YouTube or Vimeo link, or an uploaded file. */
+/**
+ * Reels side by side (Joey, 2026-11-12): a player for each YouTube or Vimeo link, or an uploaded file. With the
+ * reel_popup switch on (Joey, 2026-11-26), each playable reel is a picture that opens and plays in a pop-up card.
+ */
 function Reel({ entries }: RendererProps) {
   const { t } = useT('profiles');
+  const popup = useReelPopupOn();
   return (
     <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {entries.map((e) => {
         const video = e.values.video?.trim();
+        const playable = popup ? reelPlayable(video) : null;
+        if (playable) {
+          return (
+            <li key={e.id} className="min-w-0">
+              <ReelPopupTile info={playable} title={e.values.title || t('Reel.reel')} length={e.values.length} still={e.still} />
+              <p className="mt-2 text-sm">{e.values.title}{e.values.length && <span className="ms-2 text-xs tabular-nums text-muted">{e.values.length}</span>}</p>
+            </li>
+          );
+        }
         if (video && embedFromUrl(video)?.player === 'iframe') {
           return (
             <li key={e.id} className="min-w-0">

@@ -70,5 +70,10 @@
   "MentionList": {
     "label": "Personnes à identifier",
     "everyoneHint": "Avertit tous les membres qui peuvent voir ceci"
+  },
+  "ReelPopup": {
+    "close": "Fermer la bande démo",
+    "play": "Lire la bande démo : {{title}}",
+    "reelOf": "Bande démo de {{name}}"
   }
 }

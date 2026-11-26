@@ -9,6 +9,8 @@ import { AdminDialog, Errors, inputClass, labelClass } from '../admin/AdminDialo
 import { useAdminMutation } from '../admin/useAdminMutation';
 import { MemberChip, shortDate } from './shared';
 import { useCollabLabels } from './labels';
+import { ReelLink } from '@/features/richtext';
+import { t as tr } from '@/core/i18n';
 
 type Target = { castingCallId: string } | { jobId: string };
 
@@ -79,7 +81,8 @@ export function ApplicationsPanel({ target, isPoster, roles = [] }: { target: Ta
             <li key={a.id} className="border border-line p-4">
               <div className="flex flex-wrap items-center justify-between gap-2"><MemberChip member={a.applicant} note={roleName(a) ? t('ApplicationsPanel.appliedFor', { role: roleName(a), date: shortDate(a.createdAt) }) : t('ApplicationsPanel.applied', { date: shortDate(a.createdAt) })} /><Pill tone={tone(a.status)}>{L.application(a.status)}</Pill></div>
               <p className="mt-2 whitespace-pre-line text-sm">{a.message}</p>
-              {a.link && <a href={a.link} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm text-tungsten hover:underline">{casting ? t('ApplicationsPanel.watchReel') : t('ApplicationsPanel.seeWork')}{' '}<span className="sr-only">({a.applicant.displayName})</span></a>}
+              {a.link && casting && <ReelLink url={a.link} title={tr('richtext:ReelPopup.reelOf', { name: a.applicant.displayName })} className="mt-1 inline-block text-sm text-tungsten hover:underline">{t('ApplicationsPanel.watchReel')}{' '}<span className="sr-only">({a.applicant.displayName})</span></ReelLink>}
+              {a.link && !casting && <a href={a.link} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm text-tungsten hover:underline">{t('ApplicationsPanel.seeWork')}{' '}<span className="sr-only">({a.applicant.displayName})</span></a>}
               {a.status !== 'withdrawn' && (
                 <div className="mt-3 flex flex-wrap gap-2">
                   {(['shortlisted', ...(casting ? [] : ['hired'] as const), 'declined'] as ApplicationStatus[]).filter((s) => s !== a.status).map((s) => (

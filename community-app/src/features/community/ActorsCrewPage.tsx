@@ -8,12 +8,13 @@ import {
 } from '@/core/community';
 import { useViewer } from '@/core/auth/useViewer';
 import { roles, roleText } from '@/core/taxonomy';
-import { fmtDate, useT } from '@/core/i18n';
+import { fmtDate, t as tr, useT } from '@/core/i18n';
 import { availabilityText, experienceText, travelText, unionText } from './labels';
 import { Avatar, Button, ButtonLink, Card, EmptyState, ErrorList, fieldLabelClass, Icon, inputClass, MockBadge, Notice, PageHeader, panelId, Reveal, RoleLine, Skeleton, Switch, TabList, tabId, memberHref } from '@/design-system';
 import { AdminDialog } from '../admin/AdminDialog';
 import { OnlineDot } from './OnlinePresence';
 import { TranslatedText } from '@/features/languages/Translated';
+import { ReelLink } from '@/features/richtext';
 
 const TABS = ['Actors', 'Crew'] as const;
 type Tab = (typeof TABS)[number];
@@ -47,7 +48,7 @@ function ListingCard({ result, side, onContact }: { result: TalentResult; side: 
       </dl>
       <div className="mt-auto flex flex-wrap gap-2 pt-1">
         <Button type="button" className="px-4 py-2" onClick={onContact}>{t('ListingCard.getInTouch')}{" "}<span className="sr-only">{t('ListingCard.srWith', { name: m.displayName })}</span></Button>
-        {l.reelUrl && <a href={l.reelUrl} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1.5 px-3 py-2 text-sm text-muted hover:text-text"><Icon name="play" className="size-3.5" />{t('ListingCard.reel')}{" "}<span className="sr-only">{t('ListingCard.srReelFor', { name: m.displayName })}</span></a>}
+        {l.reelUrl && <ReelLink url={l.reelUrl} title={tr('richtext:ReelPopup.reelOf', { name: m.displayName })} className="inline-flex items-center gap-1.5 px-3 py-2 text-sm text-muted hover:text-text"><Icon name="play" className="size-3.5" />{t('ListingCard.reel')}{" "}<span className="sr-only">{t('ListingCard.srReelFor', { name: m.displayName })}</span></ReelLink>}
       </div>
     </Card>
   );
