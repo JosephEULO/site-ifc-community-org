@@ -70,7 +70,6 @@
       }
     },
     "fromMembers": "De los miembros",
-    "sampleQuotes": "Citas de ejemplo",
     "testimonials": {
       "editor": {
         "quote": "“Los comentarios de Rough Cuts cambiaron mi final. Por fin confié en la escena tranquila.”",
@@ -87,7 +86,6 @@
   },
   "LabLook": {
     "apply": "Solicita unirte al Lab",
-    "samplePhoto": "Foto de muestra",
     "adminContext": "la página de Indie Film Lab",
     "inviteLinks": "Enlaces de invitación",
     "inviteNote": "Solo los moderadores de este Espacio y los Super Admins pueden crear enlaces de invitación.",

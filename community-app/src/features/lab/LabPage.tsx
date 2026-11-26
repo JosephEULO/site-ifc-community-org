@@ -11,7 +11,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { useSearchParams } from 'react-router';
 import { adminStore } from '@/core/api/adminStore';
 import { useSession } from '@/core/auth/session';
-import { Card, Icon, MockBadge, Reveal } from '@/design-system';
+import { Card, Icon, Reveal } from '@/design-system';
 import { PostCard } from '../feed/PostCard';
 import { SharePrompt } from '../media/SharePrompt';
 import { useT } from '@/core/i18n';
@@ -130,7 +130,7 @@ function LabPageClassic() {
           </ol>
         </div>
         <div>
-          <div className="flex flex-wrap items-center gap-2"><h2 className="font-display text-3xl">{t('LabPage.fromMembers')}</h2><MockBadge>{t('LabPage.sampleQuotes')}</MockBadge></div>
+          <div className="flex flex-wrap items-center gap-2"><h2 className="font-display text-3xl">{t('LabPage.fromMembers')}</h2></div>
           <ul className="mt-5 flex flex-col gap-4">
             {testimonials.map((q) => (
               <li key={q}>

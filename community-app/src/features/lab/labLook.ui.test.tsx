@@ -49,10 +49,9 @@ describe('Indie Film Lab page: new look switch (Joey, 2026-11-26)', () => {
     expect(screen.getByText(/are for approved members only/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Go to Discussions' })).toHaveAttribute('href', '/lab/apply');
     expect(screen.queryByText(/Free Collective membership comes first/)).not.toBeInTheDocument();
-    // No Admin bar, no invite links, no "Sample photo" labels for visitors.
+    // No Admin bar and no invite links for visitors.
     expect(screen.queryByRole('button', { name: /^Admin/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Invite links/ })).not.toBeInTheDocument();
-    expect(screen.queryByText('Sample photo')).not.toBeInTheDocument();
   });
 
   it('switched on: a pending applicant sees their status in the banner; the closed band leads to their application', async () => {
@@ -80,7 +79,8 @@ describe('Indie Film Lab page: new look switch (Joey, 2026-11-26)', () => {
     const user = userEvent.setup();
     renderAt('/lab');
     const invites = await screen.findByRole('button', { name: /Invite links/ });
-    expect(screen.getAllByText('Sample photo').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Sample photo')).not.toBeInTheDocument();
+    expect(screen.queryByText('Sample quotes')).not.toBeInTheDocument();
     expect(invites).toHaveAttribute('aria-expanded', 'false');
     await user.click(invites);
     expect(invites).toHaveAttribute('aria-expanded', 'true');

@@ -70,7 +70,6 @@
       }
     },
     "fromMembers": "From members",
-    "sampleQuotes": "Sample quotes",
     "testimonials": {
       "editor": {
         "quote": "“The Rough Cuts notes changed my ending. I finally trusted the quiet scene.”",
@@ -87,7 +86,6 @@
   },
   "LabLook": {
     "apply": "Apply to Join the Lab",
-    "samplePhoto": "Sample photo",
     "adminContext": "the Indie Film Lab page",
     "inviteLinks": "Invite links",
     "inviteNote": "Only this Space’s moderators and Super Admins can make invite links.",

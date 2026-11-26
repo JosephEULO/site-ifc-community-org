@@ -8,7 +8,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { isSuperAdmin } from '@/core/permissions';
 import { useT } from '@/core/i18n';
 import type { MockStill } from '@/core/types';
-import { Icon, MockBadge, Reveal } from '@/design-system';
+import { Icon, Reveal } from '@/design-system';
 import { PageAdminPanel } from '../admin/PageAdminPanel';
 import { PostCard } from '../feed/PostCard';
 import { HeroBanner } from '../hero/HeroBanner';
@@ -61,11 +61,6 @@ function SectionTitle({ id, children }: { id?: string; children: ReactNode }) {
 }
 
 /** "Sample photo", only for Super Admins: these pictures are stand-ins until real Lab photos replace them. */
-function SampleNote({ show }: { show: boolean }) {
-  const { t } = useT('lab');
-  if (!show) return null;
-  return <span className="absolute bottom-2 end-2 z-10 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-white/80">{t('LabLook.samplePhoto')}</span>;
-}
 
 /** One button in the Admin bar that opens its panel under the bar. */
 function BarToggle({ icon, label, srContext, open, controls, onClick }: { icon: IconName; label: string; srContext?: string; open: boolean; controls: string; onClick: () => void }) {
@@ -191,7 +186,6 @@ export function LabPageCinematic() {
                   <img src={previewPictures[p]} alt="" decoding="async" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
                   <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20" />
                   <span className="absolute start-3 top-3 rounded border border-tungsten/60 bg-black/70 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-tungsten">{t(`LabPage.previews.${p}.kind`)}</span>
-                  <SampleNote show={superAdmin} />
                 </div>
                 <div className="flex flex-1 items-end gap-3 px-4 pb-4 pt-3">
                   <div className="min-w-0 flex-1">
@@ -225,14 +219,12 @@ export function LabPageCinematic() {
         <div className="lg:border-s lg:border-line lg:ps-10">
           <div className="flex flex-wrap items-center gap-3">
             <h2 id="lab-quotes" className="font-display title-serif text-3xl sm:text-[2.15rem]">{t('LabPage.fromMembers')}</h2>
-            <MockBadge className="rounded">{t('LabPage.sampleQuotes')}</MockBadge>
           </div>
           <ul aria-labelledby="lab-quotes" className="mt-6 flex flex-col gap-4">
             {testimonials.map((q) => (
               <li key={q} className="relative overflow-hidden rounded-xl border border-line bg-surface">
                 <img src={quotePictures[q]} alt="" decoding="async" loading="lazy" className="absolute inset-y-0 end-0 hidden h-full w-1/2 object-cover opacity-70 sm:block" />
                 <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-surface via-surface/85 to-surface/10 rtl:bg-gradient-to-l" />
-                <SampleNote show={superAdmin} />
                 <figure className="relative p-5 sm:pe-28">
                   <blockquote className="font-display title-serif text-xl italic leading-snug sm:text-[1.4rem]">{t(`LabPage.testimonials.${q}.quote`)}</blockquote>
                   <figcaption className="mt-3 text-[11px] font-medium uppercase tracking-[0.2em] text-muted">{t(`LabPage.testimonials.${q}.who`)}</figcaption>
@@ -253,7 +245,6 @@ export function LabPageCinematic() {
         <section aria-labelledby="lab-feed" className="relative overflow-hidden rounded-xl border border-tungsten/40 bg-surface">
           <img src={BAND_PICTURE} alt="" decoding="async" loading="lazy" className="absolute inset-y-0 end-0 hidden h-full w-1/2 object-cover opacity-60 md:block" />
           <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-surface via-surface/90 to-surface/20 rtl:bg-gradient-to-l" />
-          <SampleNote show={superAdmin} />
           <div className="relative flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:gap-6 sm:p-8">
             <span className="grid size-12 shrink-0 place-items-center rounded-lg border border-tungsten/30 bg-tungsten-soft text-tungsten"><Icon name="lock" /></span>
             <span aria-hidden className="hidden h-12 w-px bg-tungsten/40 sm:block" />
