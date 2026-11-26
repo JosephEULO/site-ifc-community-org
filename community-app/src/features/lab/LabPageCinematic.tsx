@@ -31,7 +31,7 @@ type IconName = ComponentProps<typeof Icon>['name'];
 
 // The photo from Joey's mockup, shown on the right of the banner (as in the mockup) until a Super Admin sets a banner
 // picture or slides in Admin. Cropped from his mockup image, so it carries no third-party rights.
-const MOCKUP_HERO = '/lab/lab-hero.webp';
+const LAB_HERO = '/lab/lab-hero.webp';
 
 const inside: { id: string; icon: IconName }[] = [
   { id: 'workshops', icon: 'clapper' },
@@ -41,9 +41,9 @@ const inside: { id: string; icon: IconName }[] = [
 ];
 
 const previewPictures: Record<(typeof previews)[number], string> = {
-  challenge: '/demo/event-meetup.webp',
-  workshop: '/demo/space-cinematography.webp',
-  screening: '/demo/event-shorts.webp',
+  challenge: '/lab/card-one-location.webp',
+  workshop: '/lab/card-shoot-with-what-you-got.webp',
+  screening: '/lab/card-rough-cuts.webp',
 };
 const quotePictures: Record<(typeof testimonials)[number], string> = {
   editor: '/demo/event-rough-cuts.webp',
@@ -102,7 +102,7 @@ export function LabPageCinematic() {
       <HeroBanner banner={shownBanner} shade={bannerShade(banner)} hero={hero} label="Indie Film Lab" showAdminNotes={superAdmin}
         className="w-full">
         {useMockupPhoto && (
-          <img src={MOCKUP_HERO} alt="" decoding="async" className="absolute inset-y-0 end-0 h-full w-full object-cover object-[70%_center] opacity-60 sm:w-[62%] sm:opacity-100" />
+          <img src={LAB_HERO} alt="" decoding="async" className="absolute inset-y-0 end-0 h-full w-full object-cover object-[70%_center] opacity-60 sm:w-[62%] sm:opacity-100" />
         )}
         {useMockupPhoto
           ? <div aria-hidden className="lab-hero-fade pointer-events-none absolute inset-0" />
