@@ -94,7 +94,8 @@
     "insideTitle": "What happens in the Lab",
     "previewsTitle": "Coming up in the Lab",
     "howTitle": "How membership works",
-    "bandButton": "Apply to join"
+    "bandButton": "Apply to join",
+    "bannerAlt": "Filmmakers gathered around a camera on a dimly lit set"
   },
   "ApplicationForm": {
     "optional": "optional",

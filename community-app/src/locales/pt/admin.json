@@ -347,6 +347,10 @@
     "event_networking": {
       "label": "Event Networking",
       "description": "Passes backstage para eventos presenciais: Admin, Event Networking imprime em lotes (4 × 3, 3 × 4 ou 4 × 6 polegadas) a partir dos perfis ou de uma planilha, com a cor, o código e a cor do colar da função de cada pessoa e um código QR para o perfil. Também imprime um cartão de teste dos colares luminosos. Começa desligado."
+    },
+    "lab_page_look": {
+      "label": "Página do Indie Film Lab: novo visual",
+      "description": "A página cinematográfica do Indie Film Lab do seu mockup: um grande banner com foto, cartões com imagem para as prévias, citações de membros sobre fotos e uma faixa de discussões bloqueada, sempre escura. O mesmo fluxo de candidatura, links de convite e discussões só para membros. Desligado: o layout atual. Começa desligado; você pode testar antes em /lab?look=new."
     }
   },
   "spaceModules": {

@@ -94,7 +94,8 @@
     "insideTitle": "O que acontece no Lab",
     "previewsTitle": "Em breve no Lab",
     "howTitle": "Como funciona a adesão",
-    "bandButton": "Candidatar-se"
+    "bandButton": "Candidatar-se",
+    "bannerAlt": "Cineastas reunidos em volta de uma câmera num set à meia-luz"
   },
   "ApplicationForm": {
     "optional": "opcional",

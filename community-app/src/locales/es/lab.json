@@ -94,7 +94,8 @@
     "insideTitle": "Qué pasa en el Lab",
     "previewsTitle": "Próximamente en el Lab",
     "howTitle": "Cómo funciona la membresía",
-    "bandButton": "Solicitar unirte"
+    "bandButton": "Solicitar unirte",
+    "bannerAlt": "Cineastas reunidos alrededor de una cámara en un set con poca luz"
   },
   "ApplicationForm": {
     "optional": "opcional",

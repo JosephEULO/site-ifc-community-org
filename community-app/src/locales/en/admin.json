@@ -347,6 +347,10 @@
     "event_networking": {
       "label": "Event Networking",
       "description": "Backstage passes for in-person events: Admin, Event Networking prints them in batches (4 × 3, 3 × 4 or 4 × 6 inches) from member profiles or a spreadsheet, with each person’s role color, code and necklace color, and a QR code to their profile. Also prints a glow-necklace test card. Starts off."
+    },
+    "lab_page_look": {
+      "label": "Indie Film Lab page: new look",
+      "description": "The cinematic Indie Film Lab page from your mockup: a big photo banner, picture cards for the previews, photo-backed member quotes and a locked discussions band, always dark. Same apply flow, invite links and members-only discussions. Off: the current layout. Starts off; you can try it first at /lab?look=new."
     }
   },
   "spaceModules": {

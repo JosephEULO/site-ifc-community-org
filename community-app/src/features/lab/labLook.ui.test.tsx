@@ -54,6 +54,15 @@ describe('Indie Film Lab page: new look switch (Joey, 2026-11-26)', () => {
     expect(screen.queryByText('Sample photo')).not.toBeInTheDocument();
   });
 
+  it('switched on: a pending applicant sees their status in the banner and no apply button in the closed band', async () => {
+    adminStore.setModule('lab_page_look', true);
+    useSession.setState({ accountId: 'applicant' }); // Theo, pending
+    renderAt('/lab');
+    expect(await screen.findByText('Application pending review')).toBeInTheDocument();
+    expect(screen.getByText(/are for approved members only/)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Apply to join' })).not.toBeInTheDocument();
+  });
+
   it('switched on: an approved Lab member sees the discussions, not the closed band', async () => {
     adminStore.setModule('lab_page_look', true);
     useSession.setState({ accountId: 'lab' });

@@ -96,21 +96,23 @@ export function LabPageCinematic() {
   const adminId = useId();
   const invitesId = useId();
   const toggle = (p: 'admin' | 'invites') => setPanel((cur) => (cur === p ? null : p));
-  const shownBanner: MockStill = banner.src ? banner : { ...banner, src: BANNER_FALLBACK, focusX: 60, focusY: 45 };
+  // The band's button is for people who can still apply; applicants see their status in the banner.
+  const canApply = !viewer.member || viewer.labApplication === 'not_applied';
+  const shownBanner: MockStill = banner.src ? banner : { ...banner, src: BANNER_FALLBACK, alt: t('LabLook.bannerAlt'), focusX: 60, focusY: 45 };
 
   return (
     <div data-theme="dark" className="flex flex-col gap-14 bg-ink text-text">
       {/* i18n-ignore: "Indie Film Lab" is a name, the same in every language */}
       <HeroBanner banner={shownBanner} shade={bannerShade(banner)} hero={hero} label="Indie Film Lab" showAdminNotes={superAdmin}
-        className="min-h-[520px] w-full rounded-xl border border-line sm:min-h-[560px]">
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-black/5" />
+        className="w-full rounded-xl border border-line">
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-black/5 rtl:bg-gradient-to-l" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/80 to-transparent" />
-        <div className="absolute inset-0 flex flex-col justify-center gap-5 p-6 sm:p-12 lg:p-16">
+        <div className="relative z-10 flex min-h-[520px] flex-col justify-center gap-5 p-6 sm:min-h-[560px] sm:p-12 lg:p-16">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-tungsten">
             {t('LabPage.eyebrow')}<span aria-hidden className="ms-4 inline-block h-px w-12 bg-tungsten/70 align-middle" />
           </p>
           {/* i18n-ignore: the Lab's name */}
-          <h1 className="font-display title-serif text-6xl font-medium leading-[0.95] sm:text-8xl">Indie Film <em className="text-tungsten">Lab</em></h1>
+          <h1 className="font-display title-serif text-6xl leading-[0.95] sm:text-8xl">Indie Film <em className="text-tungsten">Lab</em></h1>
           <p className="max-w-xl font-display title-serif text-xl leading-snug text-text/90 sm:text-2xl">{t('LabPage.intro')}</p>
           <div className="mt-2 flex flex-col">
             <StatusPanel status={viewer.labApplication} signedIn={Boolean(viewer.member)} look="cinematic" />
@@ -220,7 +222,7 @@ export function LabPageCinematic() {
           <ul aria-labelledby="lab-quotes" className="mt-6 flex flex-col gap-4">
             {testimonials.map((q) => (
               <li key={q} className="relative overflow-hidden rounded-xl border border-line bg-surface">
-                <img src={quotePictures[q]} alt="" decoding="async" loading="lazy" className="absolute inset-y-0 end-0 h-full w-1/2 object-cover opacity-70" />
+                <img src={quotePictures[q]} alt="" decoding="async" loading="lazy" className="absolute inset-y-0 end-0 hidden h-full w-1/2 object-cover opacity-70 sm:block" />
                 <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-surface via-surface/85 to-surface/10 rtl:bg-gradient-to-l" />
                 <SampleNote show={superAdmin} />
                 <figure className="relative p-5 sm:pe-28">
@@ -252,9 +254,11 @@ export function LabPageCinematic() {
               <p className="mt-1 text-sm text-text/80">{t('LabPage.closed')}</p>
             </div>
             {/* The mockup's "Go to Discussions": only people outside the Lab see this band, so it leads to the application. */}
-            <Link to="/lab/apply" className="inline-flex items-center gap-2 self-start rounded-lg border border-tungsten px-4 py-2.5 text-sm font-semibold text-tungsten transition hover:bg-tungsten hover:text-ink motion-reduce:transition-none sm:self-center">
-              {t('LabLook.bandButton')}<Icon name="arrow" className="size-4" />
-            </Link>
+            {canApply && (
+              <Link to="/lab/apply" className="inline-flex items-center gap-2 self-start rounded-lg border border-tungsten px-4 py-2.5 text-sm font-semibold text-tungsten transition hover:bg-tungsten hover:text-ink motion-reduce:transition-none sm:self-center">
+                {t('LabLook.bandButton')}<Icon name="arrow" className="size-4" />
+              </Link>
+            )}
           </div>
         </section>
       )}
