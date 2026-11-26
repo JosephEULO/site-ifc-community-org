@@ -114,6 +114,14 @@
     "consentPeople": "Toutes les personnes à l’écran ont accepté d’être montrées aux membres de la communauté.",
     "submit": "Partager le premier montage"
   },
+  "LoglineSynopsis": {
+    "logline": "Logline",
+    "loglinePlaceholder": "Une ou deux phrases : qui, ce qu’il veut, ce qui l’en empêche.",
+    "loglineHelp": "Visible sur la page Rough Cuts et en haut de la page de votre film.",
+    "synopsis": "Synopsis (facultatif)",
+    "synopsisHelp": "L’histoire complète : jusqu’à 4 000 caractères. Visible sur la page de votre film.",
+    "count": "{{n}} / {{max}}"
+  },
   "InsightPanel": {
     "cantSeek": "Le lecteur ne peut pas être déplacé d’ici. Allez à {{time}} dans le lecteur.",
     "version": "Version",

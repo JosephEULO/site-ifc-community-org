@@ -432,6 +432,7 @@
     "link": "Ajoutez un lien qui commence par https://, ou laissez vide.",
     "filmTitle": "Donnez un titre au film (2 à 100 caractères).",
     "logline": "Écrivez un pitch de 10 à 300 caractères.",
+    "synopsis": "Le synopsis ne doit pas dépasser 4 000 caractères.",
     "filmLink": "Ajoutez un lien YouTube ou Vimeo. Les films sont diffusés depuis ces sites, jamais téléversés ici.",
     "runtime": "La durée va de 1 à 300 minutes.",
     "rights": "Confirmez que vous avez les droits pour partager ce film.",

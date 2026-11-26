@@ -17,6 +17,12 @@ const api = chooseBackend(mock as typeof mock, live as unknown as typeof mock, c
 
 /** True in the claude.ai preview, where messages, calls, jobs and films are sample data. */
 export const COLLAB_IS_DEMO = BACKEND !== 'supabase' && BACKEND !== 'cloudflare';
+/**
+ * Films have a separate logline and a 4,000-character synopsis (Joey, 2026-11-26) on the Cloudflare data service and in the
+ * preview. Supabase has no synopsis column (no new Supabase changes while the community moves to Cloudflare), so there the
+ * Rough Cut form keeps its one 300-character box until the switch.
+ */
+export const FILM_SYNOPSIS = BACKEND !== 'supabase';
 
 export const messageAccess = api.messageAccess;
 export const canMessage = api.canMessage;

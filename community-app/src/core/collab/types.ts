@@ -147,7 +147,12 @@ export interface Film {
   createdAt: string; listedAt: string | null; votes: number; votedByMe: boolean; awards: { id: string; title: string }[];
   /** Rough Cuts Insight: private, categorised notes instead of the public ones. */
   insight?: boolean;
+  /** The longer synopsis, up to SYNOPSIS_MAX characters (Joey, 2026-11-26). Empty or missing when none was written. */
+  synopsis?: string;
 }
+/** Logline and synopsis limits, the same in the form, the checks and the data service (Joey, 2026-11-26: synopsis 4,000). */
+export const LOGLINE_MAX = 300;
+export const SYNOPSIS_MAX = 4000;
 export interface NewFilm {
   kind: FilmKind; title: string; logline: string; videoUrl: string; runtimeMinutes: number | null; credits: string; feedbackWanted: string;
   audience: FilmAudience; challengeId: string | null; consentRights: boolean; consentPeople: boolean;
@@ -159,6 +164,8 @@ export interface NewFilm {
 export interface FilmEdit {
   title: string; logline: string; runtimeMinutes: number | null; credits: string; feedbackWanted: string;
   genre?: string; format?: string; stage?: string; director?: string; statement?: string;
+  /** Left out: the synopsis stays as it is. */
+  synopsis?: string;
 }
 export interface FilmFeedback { id: string; author: MemberCard; body: string; atSeconds: number | null; createdAt: string; hidden: boolean }
 
@@ -244,6 +251,8 @@ export interface NewInsightFilm {
   title: string; logline: string; videoUrl: string; runtimeMinutes: number | null; credits: string; audience: FilmAudience;
   consentRights: boolean; consentPeople: boolean;
   genre: string; format: string; stage: string; director: string; statement: string; versionLabel: string;
+  /** Optional, up to SYNOPSIS_MAX characters. */
+  synopsis?: string;
   opensAt: string | null; closesAt: string | null;
   categories: { key: string; label?: string; custom?: boolean; rating: boolean; timecode?: boolean }[];
   questions: { categoryKey: string | null; text: string }[];

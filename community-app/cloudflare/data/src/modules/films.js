@@ -154,7 +154,7 @@ async function filmRows(env, c, films) {
   ]);
   const byFilm = new Map(votes.map((x) => [x.film_id, x]));
   return films.map((f) => ({
-    id: f.id, kind: f.kind, title: f.title, logline: f.logline, video_url: f.video_url, runtime_minutes: f.runtime_minutes, credits: f.credits,
+    id: f.id, kind: f.kind, title: f.title, logline: f.logline, synopsis: f.synopsis ?? '', video_url: f.video_url, runtime_minutes: f.runtime_minutes, credits: f.credits,
     feedback_wanted: f.feedback_wanted, audience: f.audience, challenge_id: f.challenge_id, status: f.status, review_note: f.review_note,
     created_at: f.created_at, listed_at: f.listed_at, insight: f.insight === 1, owner: owners.get(f.owner_id) ?? null,
     awards: awards.filter((a) => a.film_id === f.id).map((a) => ({ id: a.id, title: a.title })),
@@ -190,6 +190,9 @@ async function challengeEntries(env, actor, params) {
 
 // Sharing a film ---------------------------------------------------------------------------------------------------
 
+/** Joey, 2026-11-26: a film's synopsis is up to 4,000 characters (the logline stays 10 to 300). */
+const SYNOPSIS_MAX = 4000;
+
 /** public.submit_film's checks; the film's id and the insert, for the caller's batch. */
 async function newFilm(env, v, c, d) {
   const kind = txt(d.kind);
@@ -204,6 +207,7 @@ async function newFilm(env, v, c, d) {
   const problems = [];
   if (t < 2 || t > 100) problems.push('Give the film a title (2 to 100 characters).');
   if (l < 10 || l > 300) problems.push('Write a logline of 10 to 300 characters.');
+  if (chars(btrim(txt(d.synopsis) ?? '')) > SYNOPSIS_MAX) problems.push('Keep the synopsis to 4,000 characters.');
   if (!isReelLink(url)) problems.push('Add a YouTube or Vimeo link. Films are shown from those sites, never uploaded here.');
   const rt = txt(d.runtimeMinutes);
   if (rt !== null && (!/^\d{1,3}$/.test(rt) || Number(rt) < 1 || Number(rt) > 300)) problems.push('Runtime is 1 to 300 minutes.');
@@ -225,11 +229,13 @@ async function newFilm(env, v, c, d) {
   return {
     id, kind, url, runtime: rt === null ? null : Number(rt),
     insert: (extra = {}) => env.DB.prepare(`insert into films (id, kind, owner_id, title, logline, video_url, runtime_minutes, credits, feedback_wanted, audience,
-        challenge_id, consent_rights, consent_people, status, created_at, listed_at, insight, genre, film_format, stage, director, statement, feedback_opens_at, feedback_closes_at)
-      values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 1, 1, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22)`)
+        challenge_id, consent_rights, consent_people, status, created_at, listed_at, insight, genre, film_format, stage, director, statement, feedback_opens_at, feedback_closes_at,
+        synopsis)
+      values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 1, 1, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22, ?23)`)
       .bind(id, kind, v.id, btrim(txt(d.title)), btrim(txt(d.logline)), url, rt === null ? null : Number(rt), left(btrim(txt(d.credits) ?? ''), 1500),
         left(btrim(txt(d.feedbackWanted) ?? ''), 500), audience, challenge, listed ? 'listed' : 'pending', now, listed ? now : null,
-        extra.insight ? 1 : 0, extra.genre ?? '', extra.format ?? '', extra.stage ?? '', extra.director ?? '', extra.statement ?? '', extra.opens ?? null, extra.closes ?? null),
+        extra.insight ? 1 : 0, extra.genre ?? '', extra.format ?? '', extra.stage ?? '', extra.director ?? '', extra.statement ?? '', extra.opens ?? null, extra.closes ?? null,
+        btrim(txt(d.synopsis) ?? '')),
   };
 }
 
@@ -272,7 +278,7 @@ async function withdrawFilm(env, actor, params) {
 }
 
 /** The columns update_film can change, as to_jsonb shows them; private.log_staff_edit compares these. */
-const EDITABLE = ['title', 'logline', 'runtime_minutes', 'credits', 'feedback_wanted', 'genre', 'film_format', 'stage', 'director', 'statement'];
+const EDITABLE = ['title', 'logline', 'runtime_minutes', 'credits', 'feedback_wanted', 'genre', 'film_format', 'stage', 'director', 'statement', 'synopsis'];
 /** jsonb keeps an object's keys shortest first, then in byte order; "Changed the ..." lists them that way. */
 const jsonbOrder = (a, b) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0);
 
@@ -299,6 +305,7 @@ async function updateFilm(env, actor, params, request) {
   if (len('stage') > 40) problems.push('Stage is up to 40 characters.');
   if (len('director') > 100) problems.push('Director is up to 100 characters.');
   if (len('statement') > 1500) problems.push("The filmmaker's statement is up to 1,500 characters.");
+  if (len('synopsis') > SYNOPSIS_MAX) problems.push('Keep the synopsis to 4,000 characters.');
   if (problems.length) throw new Problems(problems);
   const insight = f.insight === 1;
   const given = (k) => Object.prototype.hasOwnProperty.call(d, k);
@@ -310,9 +317,11 @@ async function updateFilm(env, actor, params, request) {
     stage: insight && given('stage') ? btrim(txt(d.stage) ?? '') : f.stage,
     director: insight && given('director') ? btrim(txt(d.director) ?? '') : f.director,
     statement: insight && given('statement') ? btrim(txt(d.statement) ?? '') : f.statement,
+    // Left out of the request: kept as it is (the Screening room's edit form has no synopsis box).
+    synopsis: given('synopsis') ? btrim(txt(d.synopsis) ?? '') : f.synopsis,
   };
   const out = [env.DB.prepare(`update films set title = ?2, logline = ?3, runtime_minutes = ?4, credits = ?5, feedback_wanted = ?6, genre = ?7, film_format = ?8,
-    stage = ?9, director = ?10, statement = ?11 where id = ?1`).bind(f.id, ...EDITABLE.map((k) => n[k]))];
+    stage = ?9, director = ?10, statement = ?11, synopsis = ?12 where id = ?1`).bind(f.id, ...EDITABLE.map((k) => n[k]))];
   if (f.owner_id !== v.id) {
     // private.log_staff_edit: only what changed, nothing when nothing did.
     const changed = EDITABLE.filter((k) => f[k] !== n[k]).sort(jsonbOrder);
@@ -487,7 +496,7 @@ async function submitInsightFilm(env, actor, request) {
   if (closes !== null && closes <= (opens ?? nowIso())) refuse('Feedback has to close after it opens.');
   // The usual checks for a Rough Cut (tier, title, logline, link, consent, five a day) are submit_film's.
   const f = await newFilm(env, v, await watcher(env, v), {
-    kind: 'rough_cut', title: d.title, logline: d.logline, videoUrl: d.videoUrl, runtimeMinutes: d.runtimeMinutes, credits: d.credits,
+    kind: 'rough_cut', title: d.title, logline: d.logline, synopsis: d.synopsis, videoUrl: d.videoUrl, runtimeMinutes: d.runtimeMinutes, credits: d.credits,
     feedbackWanted: '', audience: d.audience ?? 'members', consentRights: d.consentRights, consentPeople: d.consentPeople,
   });
   const now = nowIso();

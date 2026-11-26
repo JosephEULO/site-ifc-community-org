@@ -38,13 +38,14 @@ const DELETED: MemberCard = { id: '', handle: '', displayName: 'Deleted member',
 interface FilmRow {
   id: string; kind: Film['kind']; title: string; logline: string; video_url: string; runtime_minutes: number | null; credits: string; feedback_wanted: string;
   audience: Film['audience']; challenge_id: string | null; status: Film['status']; review_note: string | null; created_at: string; listed_at: string | null;
-  owner: CardRow | null; awards: { id: string; title: string }[]; insight?: boolean; votes: number; mine: boolean;
+  owner: CardRow | null; awards: { id: string; title: string }[]; insight?: boolean; votes: number; mine: boolean; synopsis?: string;
 }
 const toFilm = (r: FilmRow): Film => ({
   id: r.id, kind: r.kind, owner: toCard(r.owner) ?? DELETED, title: r.title, logline: r.logline, videoUrl: r.video_url, runtimeMinutes: r.runtime_minutes, credits: r.credits,
   feedbackWanted: r.feedback_wanted, audience: r.audience, challengeId: r.challenge_id, status: r.status, reviewNote: r.review_note, createdAt: r.created_at, listedAt: r.listed_at,
   votes: Number(r.votes ?? 0), votedByMe: Boolean(r.mine), awards: r.awards ?? [],
   ...(r.insight ? { insight: true } : {}),
+  synopsis: r.synopsis ?? '',
 });
 
 export const listFilms: typeof Mock.listFilms = async (_claimed, kind) => (await quiet<FilmRow[]>(`/films?kind=${id(kind)}`, [])).map(toFilm);

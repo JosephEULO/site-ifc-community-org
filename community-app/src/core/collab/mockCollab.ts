@@ -29,7 +29,7 @@ import { callRoles, castingRoleProblems, cleanRoles, isAudition, isClosed, isExp
 import type { WriteResult } from '../profile/schema';
 import type { Member, NotificationKind, Viewer } from '../types';
 import {
-  MESSAGE_LIMITS, type Application, type ApplicationStatus, type CastingCall, type ChatReportItem, type Conversation, type DirectMessage,
+  MESSAGE_LIMITS, LOGLINE_MAX, SYNOPSIS_MAX, type Application, type ApplicationStatus, type CastingCall, type ChatReportItem, type Conversation, type DirectMessage,
   type Film, type FilmEdit, type FilmFeedback, type FilmKind, type Job, type JoinRequest, type LoungeMessage, type MemberCard, type NewCastingCall, type NewFilm,
   type NewJob, type MyApplication, type MyPostings, type ListingRef, listingKey, CASTING_ROLE_LIMITS, type ProjectDetail, type TeamMember, INSIGHT_CATEGORIES, type FilmVersion, type InsightCategory, type InsightConfig,
   type InsightFilm, type InsightNote, type InsightQuestion, type InsightViewCounts, type NewInsightFilm, type NoteInput,
@@ -191,7 +191,7 @@ function insightState(): Pick<State, 'insight' | 'versions' | 'configs' | 'notes
  */
 function sampleInsight(): Pick<State, 'insight' | 'versions' | 'configs' | 'notes' | 'views'> & { film: StoredFilm } {
   const filmId = 'film-tollbooth';
-  const film: StoredFilm = { id: filmId, kind: 'rough_cut', ownerId: 'm-joseph', title: 'Tollbooth (rough cut, sample)', logline: 'A night-shift toll collector notices the same car three nights running, and starts to wonder who is watching whom.', videoUrl: REEL, runtimeMinutes: 10, credits: 'Sample entry for Rough Cuts Insight. Placeholder video: Big Buck Bunny (Blender Foundation, CC BY 3.0).', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(3 * DAY), listedAt: ago(3 * DAY), insight: true };
+  const film: StoredFilm = { id: filmId, kind: 'rough_cut', ownerId: 'm-joseph', title: 'Tollbooth (rough cut, sample)', logline: 'A night-shift toll collector notices the same car three nights running, and starts to wonder who is watching whom.', synopsis: 'Walt has worked the overnight booth on Route 9 for eleven years. On Monday a grey sedan pays in exact change at 3:12 a.m. On Tuesday it comes back at 3:12. By Wednesday Walt is writing down the plate, and the driver has started writing something down too.', videoUrl: REEL, runtimeMinutes: 10, credits: 'Sample entry for Rough Cuts Insight. Placeholder video: Big Buck Bunny (Blender Foundation, CC BY 3.0).', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(3 * DAY), listedAt: ago(3 * DAY), insight: true };
   const v1: StoredVersion = { id: 'ver-tollbooth-1', filmId, label: 'V1', videoUrl: REEL, runtimeSeconds: 596, current: true, createdAt: ago(3 * DAY) };
   const cfg: StoredConfig = {
     id: 'cfg-tollbooth-1', filmId, revision: 1, createdAt: ago(3 * DAY),
@@ -890,7 +890,7 @@ export function setApplicationStatus(claimed: Viewer, applicationId: string, sta
 export function filmProblems(f: NewFilm): string[] {
   const e: string[] = [];
   if (f.title.trim().length < 2 || f.title.trim().length > 100) e.push(t('core:Collab.filmTitle'));
-  if (f.logline.trim().length < 10 || f.logline.trim().length > 300) e.push(t('core:Collab.logline'));
+  if (f.logline.trim().length < 10 || f.logline.trim().length > LOGLINE_MAX) e.push(t('core:Collab.logline'));
   if (!isReel(f.videoUrl.trim())) e.push(t('core:Collab.filmLink'));
   if (f.runtimeMinutes !== null && (!Number.isInteger(f.runtimeMinutes) || f.runtimeMinutes < 1 || f.runtimeMinutes > 300)) e.push(t('core:Collab.runtime'));
   if (!f.consentRights) e.push(t('core:Collab.rights'));
@@ -959,7 +959,8 @@ export function reviewFilm(claimed: Viewer, id: string, decision: 'listed' | 'de
 export function filmEditProblems(f: FilmEdit): string[] {
   const e: string[] = [];
   if (f.title.trim().length < 2 || f.title.trim().length > 100) e.push(t('core:Collab.filmTitle'));
-  if (f.logline.trim().length < 10 || f.logline.trim().length > 300) e.push(t('core:Collab.logline'));
+  if (f.logline.trim().length < 10 || f.logline.trim().length > LOGLINE_MAX) e.push(t('core:Collab.logline'));
+  if ((f.synopsis ?? '').trim().length > SYNOPSIS_MAX) e.push(t('core:Collab.synopsis'));
   if (f.runtimeMinutes !== null && (!Number.isInteger(f.runtimeMinutes) || f.runtimeMinutes < 1 || f.runtimeMinutes > 300)) e.push(t('core:Collab.runtime'));
   if (f.credits.trim().length > 1500) e.push(t('core:Collab.credits'));
   if (f.feedbackWanted.trim().length > 500) e.push(t('core:Collab.feedbackWanted'));
@@ -979,12 +980,12 @@ export function updateFilm(claimed: Viewer, id: string, input: FilmEdit): Promis
   if (staff && !canModerate(v)) return fail('Only the filmmaker, moderators and the Super Admin can edit this film.');
   const e = filmEditProblems(input);
   if (e.length) return fail(...e);
-  const next = { ...f, title: input.title.trim(), logline: input.logline.trim(), runtimeMinutes: input.runtimeMinutes, credits: input.credits.trim(), feedbackWanted: f.insight ? f.feedbackWanted : input.feedbackWanted.trim() };
+  const next = { ...f, title: input.title.trim(), logline: input.logline.trim(), synopsis: input.synopsis === undefined ? (f.synopsis ?? '') : input.synopsis.trim(), runtimeMinutes: input.runtimeMinutes, credits: input.credits.trim(), feedbackWanted: f.insight ? f.feedbackWanted : input.feedbackWanted.trim() };
   const i = insightOf(id);
   const nextInsight = i && f.insight ? { ...i, genre: (input.genre ?? i.genre).trim(), format: (input.format ?? i.format).trim(), stage: (input.stage ?? i.stage).trim(), director: (input.director ?? i.director).trim(), statement: (input.statement ?? i.statement).trim() } : i;
   set({ films: state.films.map((x) => (x.id === id ? next : x)), insight: state.insight.map((x) => (x.filmId === id && nextInsight ? nextInsight : x)) });
   if (staff) {
-    const words = (x: typeof f, y?: StoredInsight) => ({ title: x.title, logline: x.logline, runtimeMinutes: x.runtimeMinutes, credits: x.credits, feedbackWanted: x.feedbackWanted, ...(y ? { genre: y.genre, format: y.format, stage: y.stage, director: y.director, statement: y.statement } : {}) });
+    const words = (x: typeof f, y?: StoredInsight) => ({ title: x.title, logline: x.logline, synopsis: x.synopsis ?? '', runtimeMinutes: x.runtimeMinutes, credits: x.credits, feedbackWanted: x.feedbackWanted, ...(y ? { genre: y.genre, format: y.format, stage: y.stage, director: y.director, statement: y.statement } : {}) });
     const diff = auditDiff(words(f, i), words(next, nextInsight));
     if (Object.keys(diff.after).length) adminStore.log({ actorId: me, area: 'content', summary: `Edited the film ${f.title}`, detail: `Changed the ${Object.keys(diff.after).join(', ')}`, ...diff });
   }
@@ -1101,6 +1102,7 @@ export const customCategoryKey = (label: string) => `custom-${label.toLowerCase(
 
 export function insightProblems(input: NewInsightFilm): string[] {
   const e = filmProblems({ ...input, kind: 'rough_cut', feedbackWanted: '', challengeId: null });
+  if ((input.synopsis ?? '').trim().length > SYNOPSIS_MAX) e.push(t('core:Collab.synopsis'));
   const cfg = cleanInsightConfig(input.categories, input.questions);
   if (!cfg.ok) e.push(...cfg.errors);
   const label = input.versionLabel.trim();
@@ -1126,7 +1128,7 @@ export function submitInsightFilm(claimed: Viewer, input: NewInsightFilm): Promi
   const id = newId('film');
   const url = input.videoUrl.trim();
   set({
-    films: [...state.films, { id, kind: 'rough_cut', ownerId: me, title: input.title.trim(), logline: input.logline.trim(), videoUrl: url, runtimeMinutes: input.runtimeMinutes, credits: input.credits.trim().slice(0, 1500), feedbackWanted: '', audience: input.audience, challengeId: null, status: 'listed', reviewNote: null, createdAt: now(), listedAt: now(), insight: true }],
+    films: [...state.films, { id, kind: 'rough_cut', ownerId: me, title: input.title.trim(), logline: input.logline.trim(), synopsis: (input.synopsis ?? '').trim().slice(0, SYNOPSIS_MAX), videoUrl: url, runtimeMinutes: input.runtimeMinutes, credits: input.credits.trim().slice(0, 1500), feedbackWanted: '', audience: input.audience, challengeId: null, status: 'listed', reviewNote: null, createdAt: now(), listedAt: now(), insight: true }],
     insight: [...state.insight, { filmId: id, genre: input.genre.trim().slice(0, 40), format: input.format.trim().slice(0, 40), stage: input.stage.trim().slice(0, 40), director: input.director.trim().slice(0, 100), statement: input.statement.trim().slice(0, 1500), opensAt: input.opensAt, closesAt: input.closesAt }],
     versions: [...state.versions, { id: newId('ver'), filmId: id, label: input.versionLabel.trim(), videoUrl: url, runtimeSeconds: input.runtimeMinutes ? input.runtimeMinutes * 60 : null, current: true, createdAt: now() }],
     configs: [...state.configs, { id: newId('cfg'), filmId: id, revision: 1, categories: cfg.categories, questions: cfg.questions, createdAt: now() }],

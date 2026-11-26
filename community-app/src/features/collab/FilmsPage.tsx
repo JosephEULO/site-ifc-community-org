@@ -224,6 +224,7 @@ export function FilmPage({ kind }: { kind: FilmKind }) {
       </div>
       <h1 className="mt-3 font-display text-4xl">{film.title}</h1>
       <p className="mt-2 text-lg">{film.logline}</p>
+      {film.synopsis && <p className="mt-3 max-w-prose whitespace-pre-line text-sm leading-relaxed text-muted">{film.synopsis}</p>}
       <div className="mt-3 text-sm"><MemberChip member={film.owner} note={`${film.runtimeMinutes ? `${t('FilmCard.minutes', { n: film.runtimeMinutes })} · ` : ''}${shortDate(film.listedAt ?? film.createdAt)}`} /></div>
       {film.credits && <p className="mt-4 whitespace-pre-line text-sm text-muted">{film.credits}</p>}
       {mine && film.reviewNote && <p className="mt-4 border-s-2 border-tungsten ps-3 text-sm">{t('FilmPage.moderatorNote', { note: film.reviewNote })}</p>}

@@ -114,6 +114,14 @@
     "consentPeople": "Todas as pessoas que aparecem na tela concordaram em ser mostradas aos membros da comunidade.",
     "submit": "Compartilhar primeiro corte"
   },
+  "LoglineSynopsis": {
+    "logline": "Logline",
+    "loglinePlaceholder": "Uma ou duas frases: quem, o que quer e o que está no caminho.",
+    "loglineHelp": "Aparece na página Rough Cuts e no topo do seu filme.",
+    "synopsis": "Sinopse (opcional)",
+    "synopsisHelp": "A história completa: até 4.000 caracteres. Aparece na página do seu filme.",
+    "count": "{{n}} / {{max}}"
+  },
   "InsightPanel": {
     "cantSeek": "Não dá para mover o player daqui. Vá até {{time}} no player.",
     "version": "Versão",

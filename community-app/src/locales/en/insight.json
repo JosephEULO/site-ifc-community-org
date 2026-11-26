@@ -114,6 +114,14 @@
     "consentPeople": "Everyone on screen agreed to be shown to community members.",
     "submit": "Share rough cut"
   },
+  "LoglineSynopsis": {
+    "logline": "Logline",
+    "loglinePlaceholder": "One or two sentences: who, what they want, what stands in the way.",
+    "loglineHelp": "Shows on the Rough Cuts page and at the top of your film.",
+    "synopsis": "Synopsis (optional)",
+    "synopsisHelp": "The fuller story: up to 4,000 characters. Shows on your film’s page.",
+    "count": "{{n}} / {{max}}"
+  },
   "InsightPanel": {
     "cantSeek": "The player can’t be moved from here. Skip to {{time}} in the player.",
     "version": "Version",

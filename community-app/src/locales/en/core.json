@@ -432,6 +432,7 @@
     "link": "Add a link that starts with https://, or leave it empty.",
     "filmTitle": "Give the film a title (2 to 100 characters).",
     "logline": "Write a logline of 10 to 300 characters.",
+    "synopsis": "Keep the synopsis to 4,000 characters.",
     "filmLink": "Add a YouTube or Vimeo link. Films are shown from those sites, never uploaded here.",
     "runtime": "Runtime is 1 to 300 minutes.",
     "rights": "Confirm you have the rights to share this film.",
