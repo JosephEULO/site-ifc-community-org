@@ -165,10 +165,12 @@ export function LabPageCinematic() {
           {inside.map((x, i) => (
             <li key={x.id}>
               <Reveal index={i} className="h-full">
-                <div className="h-full rounded-xl border border-line bg-surface/80 p-4 transition hover:border-tungsten/40 motion-reduce:transition-none">
-                  <span className="grid size-11 place-items-center rounded-lg border border-tungsten/25 bg-tungsten-soft text-tungsten"><Icon name={x.icon} /></span>
-                  <h3 className="mt-3 font-display title-serif text-xl font-semibold leading-tight">{t(`LabPage.inside.${x.id}.title`)}</h3>
-                  <p className="mt-1.5 text-sm text-text/75">{t(`LabPage.inside.${x.id}.body`)}</p>
+                <div className="flex h-full items-start gap-3 rounded-xl border border-line bg-surface/80 p-4 transition hover:border-tungsten/40 motion-reduce:transition-none">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-lg border border-tungsten/25 bg-tungsten-soft text-tungsten"><Icon name={x.icon} /></span>
+                  <div className="min-w-0">
+                    <h3 className="font-display title-serif text-xl font-semibold leading-tight">{t(`LabPage.inside.${x.id}.title`)}</h3>
+                    <p className="mt-1 text-sm text-text/75">{t(`LabPage.inside.${x.id}.body`)}</p>
+                  </div>
                 </div>
               </Reveal>
             </li>
