@@ -1,7 +1,5 @@
 import clsx from 'clsx';
 import { useState } from 'react';
-import { useViewer } from '@/core/auth/useViewer';
-import { canModerate } from '@/core/permissions';
 import { fmtDateTime, t as translate, useT } from '@/core/i18n';
 
 /** Which site this is, in the language on screen (app:BuildInfo.env.*). */
@@ -15,15 +13,13 @@ export function buildLabel(info = __BUILD_INFO__): string {
 }
 
 /**
- * The build indicator at the bottom of the menu (Joey, 2026-11-15): which site this is, the version, the commit and
- * when it was built. Everyone sees it on the preview and staging; on the live site only moderators and the Super Admin.
- * A tap copies it, for bug reports.
+ * The build indicator: which site this is, the version, the commit and when it was built. A tap copies it, for bug
+ * reports. Joey asked for it off the member menu (2026-11-26), so it now shows only in Admin > Health, which only the
+ * Super Admin can open.
  */
 export function BuildInfo({ className }: { className?: string }) {
   const { t } = useT('app');
-  const { viewer } = useViewer();
   const [copied, setCopied] = useState(false);
-  if (__BUILD_INFO__.env === 'live' && !canModerate(viewer)) return null;
   const label = buildLabel();
   const copy = async () => {
     try { await navigator.clipboard.writeText(label); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* the label is still on screen to read */ }

@@ -20,7 +20,6 @@ import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { LiveNowBar } from '@/features/live/LiveParts';
 import { LocationPrompt } from '@/features/location/LocationPrompt';
 import { LiveStatusSync } from '@/features/live/LiveStatusSync';
-import { BuildInfo } from './BuildInfo';
 import { LanguageSync } from '@/features/languages/LanguageSync';
 import { LanguagePicker } from '@/features/languages/LanguagePicker';
 import { ModuleSync } from '@/features/account/ModuleSync';
@@ -181,13 +180,11 @@ export function AppShell() {
           <aside aria-label={t('AppShell.siteNavigation')} className="sticky top-0 hidden h-dvh w-[216px] shrink-0 flex-col gap-6 overflow-y-auto overscroll-contain border-r border-line bg-[#0b0b0c] px-3 pb-6 pt-5 lg:flex">
             <div className="px-1"><Wordmark alwaysDark /></div>
             <StudioNav modules={modules} activeId={activeId} />
-            <BuildInfo className="mt-auto" />
           </aside>
         ) : calm ? (
           <aside aria-label={t('AppShell.siteNavigation')} className="sticky top-0 hidden h-dvh w-[200px] shrink-0 flex-col gap-7 overflow-y-auto overscroll-contain border-r border-line/60 bg-ink px-3 py-6 lg:flex">
             <div className="px-3"><Wordmark small /></div>
             <CalmNav modules={modules} activeId={activeId} />
-            <BuildInfo className="mt-auto" />
           </aside>
         ) : (
           <aside aria-label={t('AppShell.siteNavigation')} className="sticky top-0 hidden h-dvh w-52 shrink-0 flex-col gap-8 border-r border-line bg-ink px-4 py-6 lg:flex">
@@ -198,7 +195,6 @@ export function AppShell() {
             <p className="mt-auto px-3 text-xs leading-relaxed text-muted">
               {t('AppShell.tagline')}
             </p>
-            <BuildInfo className="-mt-6" />
           </aside>
         )}
 
@@ -274,7 +270,6 @@ export function AppShell() {
                     {overflow.map((m) => <NavItem key={m.id} module={m} active={m.id === activeId} dense onNavigate={() => setMoreOpen(false)} />)}
                   </nav>
                 )}
-                <BuildInfo className="mt-1 shrink-0 border-t border-line/60 pt-2" />
               </Dialog.Content>
             </Dialog.Portal>
           </Dialog.Root>
