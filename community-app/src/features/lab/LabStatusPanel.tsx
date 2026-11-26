@@ -4,7 +4,7 @@ import { ButtonLink, Icon, Pill } from '@/design-system';
 import { useT } from '@/core/i18n';
 
 /** The new Lab look's main button (Joey's mockup, 2026-11-26): a rounded gold button with an arrow. */
-export const cineButton = 'inline-flex items-center justify-center gap-3 rounded-lg bg-projector px-6 py-3.5 font-sans text-base font-semibold text-ink shadow-[0_8px_30px_-12px_rgba(224,196,126,0.6)] transition hover:brightness-110 motion-reduce:transition-none';
+export const cineButton = 'inline-flex items-center justify-center gap-3 rounded-lg bg-projector px-6 py-3.5 font-sans text-base font-semibold text-ink shadow-[0_8px_30px_-12px_color-mix(in_srgb,var(--color-projector)_60%,transparent)] transition hover:brightness-110 motion-reduce:transition-none';
 
 /** Where the visitor stands with their Lab application, under the Lab page's title. "cinematic" is the new look. */
 export function StatusPanel({ status, signedIn, look = 'classic' }: { status: ApplicationStatus; signedIn: boolean; look?: 'classic' | 'cinematic' }) {

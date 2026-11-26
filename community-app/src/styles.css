@@ -18,9 +18,13 @@
   --color-line: #2a2a30;         /* hairlines */
   --color-text: #f2f1ee;         /* headings and primary text */
   --color-muted: #b0b0b4;        /* secondary text, nav labels (site nav is #b5b5b5) */
-  --color-tungsten: #c8a14a;     /* brand gold, sampled from the site's buttons and italics */
+  /* The brand gold: the yellow of Joey's logo, sampled from his file (Nov 26: "make all the gold colors match").
+     Every gold in the app comes from here. --color-gold-ink is the same hue, darkened so it reads on white. */
+  --color-gold: #fcc01a;
+  --color-gold-ink: #836102;
+  --color-tungsten: #fcc01a;     /* brand gold (= --color-gold) */
   --color-tungsten-soft: #2a2416;
-  --color-projector: #e0c47e;    /* Indie Film Lab accent: a lighter gold */
+  --color-projector: #fcc01a;    /* Indie Film Lab accent (= --color-gold) */
   --color-projector-soft: #262014;
   --color-danger: #f08a7e;
   --color-success: #9fcf9a;
@@ -28,7 +32,7 @@
   /* Profile category accents (also referenced by the taxonomy config) */
   --color-cat-actor: #df9a7f;
   --color-cat-artist: #b7aee3;
-  --color-cat-filmmaker: #c8a14a;
+  --color-cat-filmmaker: #fcc01a;
 
   --radius-card: 2px;
   --ease-cine: cubic-bezier(0.22, 1, 0.36, 1);
@@ -47,15 +51,15 @@
   --color-line: #d9d3c8;
   --color-text: #17161b;
   --color-muted: #57555c;
-  --color-tungsten: #7f5d12;     /* darker gold, readable on white */
+  --color-tungsten: #836102;     /* the logo's gold darkened (= --color-gold-ink), readable on white */
   --color-tungsten-soft: #f3e9d0;
-  --color-projector: #755510;
+  --color-projector: #836102;
   --color-projector-soft: #f1ead8;
   --color-danger: #b3261e;
   --color-success: #2e6b30;
   --color-cat-actor: #9c3f22;
   --color-cat-artist: #5a4ba3;
-  --color-cat-filmmaker: #7f5d12;
+  --color-cat-filmmaker: #836102;
 }
 
 [data-theme='dark'] {
@@ -66,15 +70,15 @@
   --color-line: #2a2a30;
   --color-text: #f2f1ee;
   --color-muted: #b0b0b4;
-  --color-tungsten: #c8a14a;
+  --color-tungsten: #fcc01a;
   --color-tungsten-soft: #2a2416;
-  --color-projector: #e0c47e;
+  --color-projector: #fcc01a;
   --color-projector-soft: #262014;
   --color-danger: #f08a7e;
   --color-success: #9fcf9a;
   --color-cat-actor: #df9a7f;
   --color-cat-artist: #b7aee3;
-  --color-cat-filmmaker: #c8a14a;
+  --color-cat-filmmaker: #fcc01a;
 }
 
 /*
@@ -178,7 +182,7 @@ body {
   --color-line: #2b2b30;
   --color-text: #f3f1ec;
   --color-muted: #aeadb2;
-  --color-tungsten: #e0ae45;
+  --color-tungsten: #fcc01a;
   --color-tungsten-soft: #2e2512;
 }
 [data-layout='studio'] .label-caps {

@@ -41,7 +41,7 @@ function StudioItem({ module, active, badge, badgeLabel, dot, onNavigate }: { mo
       aria-current={active ? 'page' : undefined}
       className={clsx(
         'studio-nav-item relative flex h-10 items-center gap-3 rounded-lg px-3 text-[15px] transition-colors duration-150',
-        active ? 'bg-gradient-to-b from-[#e8b94f] to-[#c9952f] font-semibold text-ink shadow-[0_2px_12px_-4px_rgba(224,174,69,0.6)]' : 'text-text/90 hover:bg-surface hover:text-text',
+        active ? 'bg-gold font-semibold text-ink shadow-[0_2px_12px_-4px_color-mix(in_srgb,var(--color-gold)_60%,transparent)]' : 'text-text/90 hover:bg-surface hover:text-text',
       )}
     >
       <span className="relative shrink-0">

@@ -110,7 +110,7 @@ export function StudioProjects() {
             {tabs.map((x) => (
               <button key={x.id} type="button" aria-pressed={x.id === tab} onClick={() => chooseTab(x.id)}
                 className={clsx('inline-flex min-w-0 items-center gap-2 rounded-lg px-4 py-2.5 text-start text-[15px] transition',
-                  x.id === tab ? 'bg-gradient-to-b from-[#e8b94f] to-[#c9952f] font-semibold text-ink' : 'text-text hover:bg-surface-2')}>
+                  x.id === tab ? 'bg-gold font-semibold text-ink' : 'text-text hover:bg-surface-2')}>
                 <Icon name={x.icon} className="size-5 shrink-0 [stroke-width:1.45]" /><span className="min-w-0 break-words">{t(`Page.tabs.${x.id}`)}</span>
               </button>
             ))}

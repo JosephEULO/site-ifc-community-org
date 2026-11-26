@@ -74,3 +74,25 @@ describe('no faded text below the checked levels', () => {
     expect(hits).toBe('');
   });
 });
+
+describe('one brand gold, the logo’s yellow (Joey, Nov 26: "make all the gold colors match")', () => {
+  const gold = css.match(/@theme \{[\s\S]*?--color-gold:\s*(#[0-9a-f]{6})/i)?.[1];
+  const goldInk = css.match(/@theme \{[\s\S]*?--color-gold-ink:\s*(#[0-9a-f]{6})/i)?.[1];
+
+  it('is the yellow sampled from Joey’s logo file', () => {
+    expect(gold).toBe('#fcc01a');
+  });
+
+  it('every gold token on a dark ground is that yellow, and on the light theme the same hue darkened to read on white', () => {
+    for (const name of ['tungsten', 'projector', 'cat-filmmaker']) {
+      expect(token('dark', name), name).toBe(gold);
+      expect(token('light', name), name).toBe(goldInk);
+    }
+    expect(block(/\[data-layout='studio'\]\[data-theme='dark'\][^{]*\{[^}]*\}/)).toContain(`--color-tungsten: ${gold}`);
+  });
+
+  it('no component paints its own gold: the old gradient and stray gold hex codes are gone', () => {
+    const hits = execSync(`grep -rniE "#(e8b94f|c9952f|e0ae45|c8a14a|e0c47e|fcc11a)\\b|rgba\\((224, ?174, ?69|224, ?196, ?126)" src --include=*.tsx --include=*.ts --include=*.css || true`, { cwd: process.cwd() }).toString().trim();
+    expect(hits).toBe('');
+  });
+});
