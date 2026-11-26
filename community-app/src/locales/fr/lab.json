@@ -85,6 +85,17 @@
     "share": "Partager avec les membres du Lab…",
     "closed": "Les discussions du Lab, les enregistrements des ateliers et les films des défis sont réservés aux membres acceptés."
   },
+  "LabLook": {
+    "apply": "Postuler pour rejoindre le Lab",
+    "samplePhoto": "Photo d’exemple",
+    "adminContext": "la page d’Indie Film Lab",
+    "inviteLinks": "Liens d’invitation",
+    "inviteNote": "Seuls les modérateurs de cet Espace et les Super Admins peuvent créer des liens d’invitation.",
+    "insideTitle": "Ce qui se passe au Lab",
+    "previewsTitle": "Bientôt au Lab",
+    "howTitle": "Comment fonctionne l’adhésion",
+    "bandButton": "Postuler"
+  },
   "ApplicationForm": {
     "optional": "facultatif",
     "draftBadge": "Questions provisoires",

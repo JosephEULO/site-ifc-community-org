@@ -49,6 +49,8 @@ export const COMMUNITY_MODULES = [
   { id: 'front_site', label: 'Front site panel', description: 'Admin, Front site: a switch for each section of the public front site (www.theindiefilmcollective.org), from Our purpose to Join. Turning this off only hides the panel; the front site keeps the last saved choices. Starts on.' },
   // Legal policies (Joey, 2026-11-20). Starts off: nothing is published until Joey approves the texts.
   { id: 'legal_policies', label: 'Legal policies', description: 'The Terms of Service, Privacy Policy and Account Deactivation & Deletion pages, open to everyone without signing in, with links in the footer. New members tick a box to accept the Terms (and see the Privacy Policy) when they join or apply to Indie Film Lab, and each acceptance is kept with its date and policy version. Starts off: while it’s off only you see the pages, so you can read them over, and nobody is asked to accept anything.' },
+  // Indie Film Lab page look (Joey, 2026-11-26). Starts off; a Super Admin can try it first at /lab?look=new.
+  { id: 'lab_page_look', label: 'Indie Film Lab page: new look', description: 'The cinematic Indie Film Lab page from your mockup: a big photo banner, picture cards for the previews, photo-backed member quotes and a locked discussions band, always dark. Same apply flow, invite links and members-only discussions. Off: the current layout. Starts off; you can try it first at /lab?look=new.' },
   { id: 'onboarding', label: 'Onboarding sign-ups', description: 'The sign-up card on the public front site saves each answer here, in Admin, Members, Onboarding, with an invite link and an Invite button for each person. While it’s off the card is refused and nothing is stored. Starts off.' },
   // Free services (Joey, 2026-11-16). Each starts off and can only be switched on once its keys are saved in Admin, API keys.
   { id: 'turnstile', label: 'Cloudflare Turnstile', description: 'A quiet “I’m human” check on sign-up, sign-in, password reset, new posts and comments, against spam accounts and spam posts. Most people never see a puzzle. Messages, Lounge chat, applications and event submissions don’t ask. After one check a member can post for 30 minutes; the team doesn’t need it. Needs its keys in Admin, API keys; for sign-in, also switch on CAPTCHA protection in Supabase after this.' },
@@ -58,7 +60,7 @@ export const COMMUNITY_MODULES = [
 ] as const;
 /** Modules that start switched off until the Super Admin turns them on. */
 // Demo content starts on in the preview only (not in tests, which switch it on themselves); off on the live site.
-export const MODULES_OFF_BY_DEFAULT: ReadonlySet<string> = new Set(['fiscal_sponsorship', 'legal_policies', 'member_score', 'badges', 'role_colors', 'event_networking', 'onboarding', 'turnstile', 'posthog', 'realtime_video', 'web_analytics', 'newsletter', 'push_notifications', ...(BACKEND !== 'supabase' && import.meta.env.MODE !== 'test' ? [] : ['demo_content'])]);
+export const MODULES_OFF_BY_DEFAULT: ReadonlySet<string> = new Set(['fiscal_sponsorship', 'legal_policies', 'lab_page_look', 'member_score', 'badges', 'role_colors', 'event_networking', 'onboarding', 'turnstile', 'posthog', 'realtime_video', 'web_analytics', 'newsletter', 'push_notifications', ...(BACKEND !== 'supabase' && import.meta.env.MODE !== 'test' ? [] : ['demo_content'])]);
 export type CommunityModuleId = (typeof COMMUNITY_MODULES)[number]['id'];
 
 /** Switches each Space has. */

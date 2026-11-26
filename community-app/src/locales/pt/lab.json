@@ -85,6 +85,17 @@
     "share": "Compartilhe com os membros do Lab…",
     "closed": "As discussões do Lab, as gravações das oficinas e as entregas dos desafios são só para membros aprovados."
   },
+  "LabLook": {
+    "apply": "Candidate-se ao Lab",
+    "samplePhoto": "Foto de exemplo",
+    "adminContext": "a página do Indie Film Lab",
+    "inviteLinks": "Links de convite",
+    "inviteNote": "Só os moderadores deste Espaço e os Super Admins podem criar links de convite.",
+    "insideTitle": "O que acontece no Lab",
+    "previewsTitle": "Em breve no Lab",
+    "howTitle": "Como funciona a adesão",
+    "bandButton": "Candidatar-se"
+  },
   "ApplicationForm": {
     "optional": "opcional",
     "draftBadge": "Perguntas provisórias",

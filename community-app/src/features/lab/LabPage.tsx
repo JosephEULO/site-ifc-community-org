@@ -8,11 +8,16 @@ import { useRefreshAfterPicture } from '../media/usePictureSaver';
 import { useSiteHeroes, useSiteImages } from '../media/useSiteImages';
 import { LAB_SPACE_ID } from '@/core/api/seed';
 import { useViewer } from '@/core/auth/useViewer';
-import type { ApplicationStatus } from '@/core/types';
-import { ButtonLink, Card, Icon, MockBadge, Pill, Reveal } from '@/design-system';
+import { useSearchParams } from 'react-router';
+import { adminStore } from '@/core/api/adminStore';
+import { useSession } from '@/core/auth/session';
+import { Card, Icon, MockBadge, Reveal } from '@/design-system';
 import { PostCard } from '../feed/PostCard';
 import { SharePrompt } from '../media/SharePrompt';
 import { useT } from '@/core/i18n';
+import { StatusPanel } from './LabStatusPanel';
+import { LabPageCinematic } from './LabPageCinematic';
+import { howSteps, previews, testimonials } from './labContent';
 
 // Words for these live in lab.json (LabPage.inside.<id>, LabPage.previews.<id>, LabPage.testimonials.<id>, LabPage.how.<id>).
 const inside = [
@@ -21,52 +26,18 @@ const inside = [
   { id: 'roughCuts', icon: 'play' as const },
   { id: 'resources', icon: 'projects' as const },
 ];
-const previews = ['challenge', 'workshop', 'screening'] as const;
-const testimonials = ['editor', 'director'] as const;
-const howSteps = ['apply', 'review', 'decision'] as const;
 
-function StatusPanel({ status, signedIn }: { status: ApplicationStatus; signedIn: boolean }) {
-  const { t } = useT('lab');
-  if (!signedIn) {
-    return (
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <ButtonLink to="/lab/apply" variant="lab">{t('StatusPanel.apply')}</ButtonLink>
-        <p className="text-sm text-text/70">{t('StatusPanel.freeFirst')}</p>
-      </div>
-    );
-  }
-  switch (status) {
-    case 'approved':
-      return <Pill tone="lab" className="self-start text-sm"><Icon name="admin" className="size-4" />{t('StatusPanel.member')}</Pill>;
-    case 'pending':
-      return (
-        <div className="max-w-xl rounded-[var(--radius-card)] border border-projector/30 bg-projector-soft/70 p-4">
-          <p className="font-medium text-projector">{t('StatusPanel.pendingTitle')}</p>
-          <p className="mt-1 text-sm text-text/80">{t('StatusPanel.pendingBody')}</p>
-          <ButtonLink to="/lab/apply" variant="secondary" className="mt-3 px-4 py-2.5">{t('StatusPanel.view')}</ButtonLink>
-        </div>
-      );
-    case 'more_information_requested':
-      return (
-        <div className="max-w-xl rounded-[var(--radius-card)] border border-tungsten/40 bg-ink/70 p-4">
-          <p className="font-medium text-tungsten">{t('StatusPanel.infoTitle')}</p>
-          <p className="mt-1 text-sm text-text/80">{t('StatusPanel.infoBody')}</p>
-          <ButtonLink to="/lab/apply" variant="lab" className="mt-3 px-4 py-2.5">{t('StatusPanel.update')}</ButtonLink>
-        </div>
-      );
-    case 'declined':
-      return (
-        <div className="max-w-xl rounded-[var(--radius-card)] border border-line bg-ink/70 p-4">
-          <p className="font-medium">{t('StatusPanel.declinedTitle')}</p>
-          <ButtonLink to="/lab/apply" variant="secondary" className="mt-3 px-4 py-2.5">{t('StatusPanel.details')}</ButtonLink>
-        </div>
-      );
-    case 'not_applied':
-      return <ButtonLink to="/lab/apply" variant="lab" className="self-start">{t('StatusPanel.apply')}</ButtonLink>;
-  }
+/** The Lab page (Joey, 2026-11-26): the cinematic look from his mockup while the lab_page_look switch is on (or for a
+ *  Super Admin who opens /lab?look=new to try it), otherwise the layout below. */
+export function LabPage() {
+  const { viewer } = useViewer();
+  useSession((s) => s.storeVersion); // re-read the switch when Admin changes it
+  const [params] = useSearchParams();
+  const tryingIt = params.get('look') === 'new' && isSuperAdmin(viewer);
+  return adminStore.isModuleOn('lab_page_look') || tryingIt ? <LabPageCinematic /> : <LabPageClassic />;
 }
 
-export function LabPage() {
+function LabPageClassic() {
   const { t } = useT('lab');
   const { viewer, account } = useViewer();
   const isLabMember = viewer.spaceIds.includes(LAB_SPACE_ID);
