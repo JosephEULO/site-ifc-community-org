@@ -11,7 +11,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { useSearchParams } from 'react-router';
 import { adminStore } from '@/core/api/adminStore';
 import { useSession } from '@/core/auth/session';
-import { Card, Icon, Reveal } from '@/design-system';
+import { Card, Icon, Reveal, Skeleton } from '@/design-system';
 import { PostCard } from '../feed/PostCard';
 import { SharePrompt } from '../media/SharePrompt';
 import { useT } from '@/core/i18n';
@@ -34,6 +34,9 @@ export function LabPage() {
   useSession((s) => s.storeVersion); // re-read the switch when Admin changes it
   const [params] = useSearchParams();
   const tryingIt = params.get('look') === 'new' && isSuperAdmin(viewer);
+  const { t: tm } = useT('misc');
+  // On the live site the switches load a moment after the page; wait for them so nobody sees the old look flash first.
+  if (!tryingIt && !adminStore.modulesReady()) return <Skeleton className="h-80" aria-label={tm('ModuleGate.loading', { label: 'Indie Film Lab' })} />;
   return adminStore.isModuleOn('lab_page_look') || tryingIt ? <LabPageCinematic /> : <LabPageClassic />;
 }
 
