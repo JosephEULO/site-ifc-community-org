@@ -3,13 +3,13 @@
     "steps": {
       "profile": "Finish your profile",
       "profileBody": "Add your roles, a picture and your work.",
-      "space": "Join a Space",
+      "space": "Join a Room",
       "spaceBody": "Writers, sound, producers and more.",
       "event": "Come to an event",
       "eventBody": "Workshops, screenings and meetups.",
       "join": "Join free",
       "joinBody": "Community membership is free forever.",
-      "look": "Look around the Spaces",
+      "look": "Look around the Rooms",
       "lookBody": "See what members talk about.",
       "see": "See upcoming events"
     },
@@ -28,7 +28,7 @@
     "kinds": {
       "project": "Project",
       "event": "Event",
-      "space": "Space",
+      "space": "Room",
       "casting": "Casting call"
     },
     "featuredNow": "Featured Right Now",
@@ -61,7 +61,7 @@
     "open": "Open",
     "joinSpaceLabel": "Join {{name}}",
     "joining": "Joining…",
-    "joinSpace": "Join Space",
+    "joinSpace": "Join Room",
     "applyLabel": "Apply to join {{name}}",
     "apply": "Apply to join",
     "inviteOnly": "Invite only",
@@ -99,7 +99,7 @@
       "all": "All",
       "people": "People",
       "projects": "Projects",
-      "spaces": "Spaces",
+      "spaces": "Rooms",
       "events": "Events",
       "opportunities": "Opportunities",
       "resources": "Resources"
@@ -107,7 +107,7 @@
     "seekingOne": "Seeking {{role}}",
     "titles": {
       "near": "People to Connect With",
-      "spaces": "Active Spaces",
+      "spaces": "Active Rooms",
       "events": "Upcoming Events",
       "calls": "Casting Calls",
       "welcome": "Getting started",
@@ -135,9 +135,9 @@
     "browseGroup": "Browse {{group}}",
     "tiles": {
       "spaces": {
-        "label": "Spaces",
+        "label": "Rooms",
         "tagline": "Join a Community",
-        "browse": "Browse Spaces",
+        "browse": "Browse Rooms",
         "description": "Communities inside the Collective for a craft, a place or a project. Join one to post, chat and meet people."
       },
       "projects": {
@@ -180,7 +180,7 @@
         "actors": "Performers",
         "above-the-line": "Roles",
         "below-the-line": "Departments",
-        "spaces": "Popular Spaces",
+        "spaces": "Popular Rooms",
         "projects": "Active projects",
         "events": "Coming up",
         "casting": "Open roles",
@@ -192,8 +192,8 @@
       "roles_other": "{{count}} roles",
       "departments_one": "{{count}} department",
       "departments_other": "{{count}} departments",
-      "spaces_one": "{{count}} Space",
-      "spaces_other": "{{count}} Spaces",
+      "spaces_one": "{{count}} Room",
+      "spaces_other": "{{count}} Rooms",
       "projects_one": "{{count}} project",
       "projects_other": "{{count}} projects",
       "events_one": "{{count}} event",

@@ -40,7 +40,7 @@ const toSession = (r: SessionRow): LiveSession => {
   const link = Array.isArray(r.links) ? r.links[0] : r.links;
   return {
     id: r.id, kind: r.kind, provider: r.provider, title: r.title, description: r.description, status: r.status, startedAt: r.started_at, endedAt: r.ended_at,
-    eventId: r.event_id ?? null, resourceId: r.resource_id, space: r.space ?? { id: '', name: 'A Space', slug: '' }, host: toCard(r.host), url: link?.url ?? null, replayUrl: link?.replay_url ?? null,
+    eventId: r.event_id ?? null, resourceId: r.resource_id, space: r.space ?? { id: '', name: 'A Room', slug: '' }, host: toCard(r.host), url: link?.url ?? null, replayUrl: link?.replay_url ?? null,
   };
 };
 const sessions = async (path: string): Promise<LiveSession[]> => {
@@ -131,7 +131,7 @@ interface MeetingRow {
 }
 const toMeeting = (r: MeetingRow, counts: Record<string, number> = {}): Meeting => ({
   id: r.id, title: r.title, description: r.description, startsAt: r.starts_at, status: r.status, startedAt: r.started_at, endedAt: r.ended_at,
-  space: r.space ?? { id: '', name: 'A Space', slug: '' }, host: toCard(r.host), inCall: Number(counts[r.id] ?? 0),
+  space: r.space ?? { id: '', name: 'A Room', slug: '' }, host: toCard(r.host), inCall: Number(counts[r.id] ?? 0),
 });
 const counts = async (spaceId: string) => {
   const r = await call<Record<string, number>>(`/meetings/counts/${id(spaceId)}`);

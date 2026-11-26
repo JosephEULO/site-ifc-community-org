@@ -253,7 +253,7 @@ export const createPost: typeof Mock.createPost = async (_claimed, input) => {
   let visibility: PostRow['visibility'] = input.audience === 'public' ? 'public' : 'members';
   if (input.audience !== 'public' && input.audience !== 'members') {
     const { data: space } = await supabase().from('spaces').select('id, visibility').eq('id', input.audience).single<{ id: string; visibility: Space['visibility'] }>();
-    if (!space) return fail("You can't post in that Space.");
+    if (!space) return fail("You can't post in that Room.");
     spaceId = space.id;
     visibility = space.visibility === 'public' ? 'public' : space.visibility === 'members' ? 'members' : 'space';
   }
@@ -809,19 +809,19 @@ export const joinSpace: typeof Mock.joinSpace = async (_claimed, spaceId) => {
   const { error } = await supabase().from('space_members').insert({ space_id: spaceId, profile_id: auth.user.id });
   // Joining twice is fine (staging, 2026-11-16): a second click, or a button that hadn't caught up yet, used to fail on
   // space_members_pkey. Already a member (23505) counts as joined.
-  if (error && error.code !== '23505') return fail(/row-level security/i.test(error.message) ? 'This Space is invite only.' : friendly(error));
+  if (error && error.code !== '23505') return fail(/row-level security/i.test(error.message) ? 'This Room is invite only.' : friendly(error));
   const { data } = await supabase().from('spaces').select(SPACE_SELECT).eq('id', spaceId).single<SpaceRow>();
-  return data ? { ok: true, value: toSpace(data) } : fail('Space not found.');
+  return data ? { ok: true, value: toSpace(data) } : fail('Room not found.');
 };
 
 export const leaveSpace: typeof Mock.leaveSpace = async (_claimed, spaceId) => {
   const { data: auth } = await supabase().auth.getUser();
-  if (!auth.user) return fail('Space not found.');
+  if (!auth.user) return fail('Room not found.');
   const { data, error } = await supabase().from('space_members').delete().match({ space_id: spaceId, profile_id: auth.user.id }).select('space_id');
   if (error) return fail(error);
   if (!data?.length) return fail('Everyone in the Collective is part of the Lounge.');
   const { data: space } = await supabase().from('spaces').select(SPACE_SELECT).eq('id', spaceId).single<SpaceRow>();
-  return space ? { ok: true, value: toSpace(space) } : fail('Space not found.');
+  return space ? { ok: true, value: toSpace(space) } : fail('Room not found.');
 };
 
 /** Member cards by id (code check M4): the same card columns a post's author carries, so visitors can read them too. */
@@ -1127,7 +1127,7 @@ export const setSpacePicture: typeof Mock.setSpacePicture = async (_claimed, spa
   if (slot === 'banner' && picture?.shade !== undefined) changes.banner_shade = Math.round(picture.shade);
   const { data, error } = await supabase().from('spaces').update(changes).eq('id', spaceId).select(SPACE_SELECT).returns<SpaceRow[]>();
   if (error) return fail(error);
-  if (!data?.length) return fail('Only moderators and the super-admin can change this Space’s pictures.');
+  if (!data?.length) return fail('Only moderators and the super-admin can change this Room’s pictures.');
   return { ok: true, value: toSpace(data[0]!) };
 };
 

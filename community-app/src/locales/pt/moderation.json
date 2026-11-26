@@ -35,11 +35,11 @@
   },
   "ModerationPage": {
     "modsOnly": "Só para a moderação",
-    "modsOnlyHelp": "A fila de moderação é para moderadores da comunidade, moderadores de Espaços e Super Admins.",
+    "modsOnlyHelp": "A fila de moderação é para moderadores da comunidade, moderadores de Salas e Super Admins.",
     "eyebrow": "Cuidado da comunidade",
     "title": "Fila de moderação",
     "intro": "Publicações e comentários denunciados, os mais antigos primeiro. Quem denunciou não é identificado. Cada decisão vai para o log de auditoria.",
-    "introSpaces": "Publicações e comentários denunciados nos Espaços que você modera, os mais antigos primeiro. Quem denunciou não é identificado. Cada decisão vai para o log de auditoria.",
+    "introSpaces": "Publicações e comentários denunciados nas Salas que você modera, os mais antigos primeiro. Quem denunciou não é identificado. Cada decisão vai para o log de auditoria.",
     "open": "Denúncias abertas",
     "nothing": "Nada para revisar",
     "nothingHelp": "Nenhuma denúncia aberta agora."

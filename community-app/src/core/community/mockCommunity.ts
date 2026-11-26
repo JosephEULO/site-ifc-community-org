@@ -430,7 +430,7 @@ export function voteInPoll(claimed: Viewer, postId: string, choice: number): Pro
   if (!poll || !p || !visiblePost(viewer, p)) return fail('This poll isn’t available.');
   if (p.spaceId) {
     const space = spaceStore.byId(p.spaceId);
-    if (space && !canParticipateInSpace(viewer, space)) return fail('Join the Space to vote.');
+    if (space && !canParticipateInSpace(viewer, space)) return fail('Join the Room to vote.');
   }
   if (poll.closesAt && Date.parse(poll.closesAt) < Date.now()) return fail('This poll has closed.');
   if (!Number.isInteger(choice) || choice < 0 || choice >= poll.options.length) return fail('That isn’t one of the choices.');
@@ -605,7 +605,7 @@ export function listDiscussionCategories(spaceId: string): Promise<DiscussionCat
 
 export function addDiscussionCategory(claimed: Viewer, spaceId: string, name: string, description = ''): Promise<WriteResult<DiscussionCategory>> {
   const viewer = trusted(claimed);
-  if (!canModerateInSpace(viewer, spaceStore.byId(spaceId))) return fail('Only this Space’s moderators can add categories.');
+  if (!canModerateInSpace(viewer, spaceStore.byId(spaceId))) return fail('Only this Room’s moderators can add categories.');
   const clean = name.trim();
   if (clean.length < 2 || clean.length > 40) return fail('Category names need 2 to 40 characters.');
   if (state.categories.some((c) => c.spaceId === spaceId && c.name.toLowerCase() === clean.toLowerCase())) return fail('There’s already a category with that name.');
@@ -633,10 +633,10 @@ export function markDiscussion(claimed: Viewer, postId: string, input: NewDiscus
   const viewer = trusted(claimed);
   const p = postStore.byId(postId);
   if (!p || p.authorId !== viewer.member?.id) return fail('Only the author can do that.');
-  if (!p.spaceId) return fail('Discussions live inside a Space.');
+  if (!p.spaceId) return fail('Discussions live inside a Room.');
   const title = input.title.trim();
   if (title.length < 3 || title.length > 140) return fail('A discussion needs a title (3 to 140 characters).');
-  if (input.categoryId && !state.categories.some((c) => c.id === input.categoryId && c.spaceId === p.spaceId)) return fail('That category belongs to another Space.');
+  if (input.categoryId && !state.categories.some((c) => c.id === input.categoryId && c.spaceId === p.spaceId)) return fail('That category belongs to another Room.');
   markPost(postId, { kind: 'discussion', title, categoryId: input.categoryId });
   return ok(true);
 }

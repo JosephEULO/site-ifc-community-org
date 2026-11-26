@@ -67,7 +67,7 @@
     "audience": "Qui peut voir ceci",
     "audiencePublic": "Aperçu public (tout le monde)",
     "audienceMembers": "Membres du Collectif",
-    "audienceSpaces": "Un Espace dont vous faites partie",
+    "audienceSpaces": "Un Salon dont vous faites partie",
     "simulateFailure": "Démo : faire échouer le prochain envoi",
     "uploadingNote": "Envoi en cours… vous pouvez continuer à écrire.",
     "privacyNote": "Seuls vous et les personnes choisies le verront.",
@@ -134,7 +134,7 @@
     "topBottom": "De haut en bas",
     "zoom": "Zoom",
     "gradient": "Dégradé",
-    "gradientHint": "Assombrit le bas de la bannière pour que le nom de l’Espace reste lisible.",
+    "gradientHint": "Assombrit le bas de la bannière pour que le nom du Salon reste lisible.",
     "saveGradient": "Enregistrer le dégradé"
   },
   "StreamVideo": {

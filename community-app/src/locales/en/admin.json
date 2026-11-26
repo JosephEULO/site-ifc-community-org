@@ -5,7 +5,7 @@
       "modules": "Modules",
       "members": "Members",
       "billing": "Billing",
-      "spaces": "Spaces",
+      "spaces": "Rooms",
       "events": "Events",
       "roles": "Roles",
       "audit": "Audit Log",
@@ -25,14 +25,14 @@
     "adminsOnlyBody": "This area is for the community super-admin.",
     "eyebrow": "Super-admin",
     "title": "Community Dashboard",
-    "intro": "Lab approvals, members, billing, Spaces, events, module switches, the role list, the trash, site health, support, the AI guides, Live, the newsletter and API keys. Every change is logged, and switching something off never deletes it.",
+    "intro": "Lab approvals, members, billing, Rooms, events, module switches, the role list, the trash, site health, support, the AI guides, Live, the newsletter and API keys. Every change is logged, and switching something off never deletes it.",
     "sectionsNav": "Admin sections"
   },
   "Overview": {
     "pendingApplications": "Pending Lab applications",
     "labMembers": "Lab members",
     "members": "Members",
-    "spaces": "Spaces"
+    "spaces": "Rooms"
   },
   "keepIt": "Keep it",
   "EventsPanel": {
@@ -52,7 +52,7 @@
     }
   },
   "trashKinds": {
-    "space": "Space",
+    "space": "Room",
     "event": "Event",
     "project": "Project",
     "post": "Post",
@@ -65,7 +65,7 @@
   },
   "TrashConfirm": {
     "body": {
-      "space": "This space disappears for everyone now. You can restore it from Admin, Trash for 30 days.",
+      "space": "This room disappears for everyone now. You can restore it from Admin, Trash for 30 days.",
       "event": "This event disappears for everyone now. You can restore it from Admin, Trash for 30 days.",
       "project": "This project disappears for everyone now. You can restore it from Admin, Trash for 30 days.",
       "post": "This post disappears for everyone now. You can restore it from Admin, Trash for 30 days.",
@@ -78,7 +78,7 @@
     "title": "Trash",
     "intro": "Anything moved to the trash disappears for everyone at once. It can be restored for 30 days, then it’s removed for good by the daily upkeep. Indie Film Lab, The Lounge and super-admin accounts can’t be trashed.",
     "emptyTitle": "The trash is empty",
-    "emptyBody": "Use “Move to trash” on a post, comment, event, project, Space or member to remove it.",
+    "emptyBody": "Use “Move to trash” on a post, comment, event, project, Room or member to remove it.",
     "listLabel": "In the trash",
     "moved": "Moved {{date}}.",
     "movedBy": "Moved {{date}} by {{name}}.",
@@ -95,7 +95,7 @@
       "all": "Everything",
       "lab": "Lab applications",
       "module": "Modules",
-      "space": "Spaces",
+      "space": "Rooms",
       "role": "Roles",
       "event": "Events",
       "project": "Projects & Challenges",
@@ -119,7 +119,7 @@
     "none": "none",
     "fields": {
       "startsAt": "date and time",
-      "spaceId": "Space",
+      "spaceId": "Room",
       "moderatorIds": "moderators",
       "lookingFor": "looking for",
       "displayName": "name",
@@ -136,11 +136,11 @@
   },
   "ModulesPanel": {
     "communityTitle": "Community modules",
-    "communityIntro": "Switching a module off hides it for everyone and keeps all of its content. Home, Spaces, the Lab preview and Admin are always on. \"Who can use it\" sets which tiers get each module; you always have full use.",
+    "communityIntro": "Switching a module off hides it for everyone and keeps all of its content. Home, Rooms, the Lab preview and Admin are always on. \"Who can use it\" sets which tiers get each module; you always have full use.",
     "labApproval": "Who can use it: approval only. Lab access always comes from your approval, whatever someone's tier.",
-    "perSpaceTitle": "Per Space",
-    "perSpaceIntro": "Turn parts of a single Space off without touching the rest of the community.",
-    "space": "Space",
+    "perSpaceTitle": "Per Room",
+    "perSpaceIntro": "Turn parts of a single Room off without touching the rest of the community.",
+    "space": "Room",
     "inSpace": "{{module}} in {{space}}",
     "actions": {
       "projects": {
@@ -166,8 +166,8 @@
       "people_other": "{{n}} people",
       "projects_one": "{{n}} project",
       "projects_other": "{{n}} projects",
-      "spaces_one": "{{n}} Space",
-      "spaces_other": "{{n}} Spaces",
+      "spaces_one": "{{n}} Room",
+      "spaces_other": "{{n}} Rooms",
       "events_one": "{{n}} event",
       "events_other": "{{n}} events",
       "castingCalls_one": "{{n}} casting call",
@@ -186,7 +186,7 @@
     "removed": "Removed {{people}}, {{projects}}, {{spaces}}, {{events}} and {{castingCalls}}.",
     "kept": "Kept members' {{posts}}, {{resources}} and {{castingCalls}}.",
     "removedWith": "Removed with the demo: {{chats}}, {{rsvps}} and {{applications}}.",
-    "intro": "Done with the demo? Removing it deletes every demo person, project, Space, event and casting call. Members’ own posts and resources in demo Spaces, and their casting calls on demo projects, are kept and moved out first. Their chats with demo people (their own messages in those chats included), RSVPs to demo events, applications to demo casting calls, saved demo items, and live rooms and meetings held in demo Spaces are deleted with the demo.",
+    "intro": "Done with the demo? Removing it deletes every demo person, project, Room, event and casting call. Members’ own posts and resources in demo Rooms, and their casting calls on demo projects, are kept and moved out first. Their chats with demo people (their own messages in those chats included), RSVPs to demo events, applications to demo casting calls, saved demo items, and live sessions and meetings held in demo Rooms are deleted with the demo.",
     "confirm": "Remove all demo content for good? Members’ chats with demo people (their own messages too), and their RSVPs and applications to demo items, are deleted with it. This can’t be undone.",
     "button": "Remove demo content"
   },
@@ -266,11 +266,11 @@
     },
     "live": {
       "label": "Live",
-      "description": "Live sessions in Spaces: a pasted stream link or a join link, with a chat and questions. The Super Admin, community moderators and a Space’s moderators go live."
+      "description": "Live sessions in Rooms: a pasted stream link or a join link, with a chat and questions. The Super Admin, community moderators and a Room’s moderators go live."
     },
     "demo_content": {
       "label": "Demo content",
-      "description": "Sample people, projects, Spaces, events and casting calls from your mockups, with their pictures, so the site looks lived-in while it grows. Members can message demo people, and an AI replies as them. Turning it off hides every demo item at once; real members and their content are never touched."
+      "description": "Sample people, projects, Rooms, events and casting calls from your mockups, with their pictures, so the site looks lived-in while it grows. Members can message demo people, and an AI replies as them. Turning it off hides every demo item at once; real members and their content are never touched."
     },
     "fiscal_sponsorship": {
       "label": "Fiscal Sponsorship",
@@ -356,15 +356,15 @@
   "spaceModules": {
     "activity": {
       "label": "Activity",
-      "description": "Posts and sharing in this Space."
+      "description": "Posts and sharing in this Room."
     },
     "events": {
       "label": "Events",
-      "description": "This Space's events."
+      "description": "This Room's events."
     },
     "members_list": {
       "label": "Member list",
-      "description": "Who belongs to this Space, for people allowed to see it."
+      "description": "Who belongs to this Room, for people allowed to see it."
     },
     "discussions": {
       "label": "Discussions",
@@ -380,7 +380,7 @@
   "visibilityExplainer": {
     "public": "Anyone can read along. Collective members can join and post.",
     "members": "Any Collective member can join. Posts are visible to signed-in members only.",
-    "private": "Invite only. The Space and its posts are visible to its members alone.",
+    "private": "Invite only. The Room and its posts are visible to its members alone.",
     "application": "Visible to everyone as a preview. Joining requires an application, reviewed and approved by hand."
   },
   "SpaceForm": {
@@ -391,14 +391,14 @@
     "moderators": "Moderators"
   },
   "CreateSpaceDialog": {
-    "title": "Create a Space",
-    "description": "It appears in Spaces straight away. Every member is still in the Lounge; this adds a new place to gather.",
+    "title": "Create a Room",
+    "description": "It appears in Rooms straight away. Every member is still in the Lounge; this adds a new place to gather.",
     "taglinePlaceholder": "One line on what it's for",
-    "noApplication": "Application-only Spaces aren't offered: Indie Film Lab is the only one.",
+    "noApplication": "Application-only Rooms aren't offered: Indie Film Lab is the only one.",
     "switches": "Switches",
-    "moderatorsJoin": "Moderators join the Space automatically.",
+    "moderatorsJoin": "Moderators join the Room automatically.",
     "creating": "Creating…",
-    "submit": "Create Space"
+    "submit": "Create Room"
   },
   "SpaceEditor": {
     "title": "Edit {{name}}",
@@ -406,15 +406,15 @@
     "labOnly": "Application only. Indie Film Lab always stays application only, so access only ever comes from your approval.",
     "tierNeeded": "Tier needed to join",
     "everyMember": "Every member",
-    "tierHint": "Members below it can see the Space but can’t join it themselves. People you or its moderators add, and people added by an invite link or a discount code, keep access.",
-    "confirmVisibility": "Changing who can join from <strong>{{from}}</strong> to <strong>{{to}}</strong> changes who can see this Space's posts. Save again to confirm.",
+    "tierHint": "Members below it can see the Room but can’t join it themselves. People you or its moderators add, and people added by an invite link or a discount code, keep access.",
+    "confirmVisibility": "Changing who can join from <strong>{{from}}</strong> to <strong>{{to}}</strong> changes who can see this Room's posts. Save again to confirm.",
     "confirmSave": "Confirm and save",
     "saveChanges": "Save changes"
   },
   "SpacesPanel": {
-    "title": "Spaces",
-    "intro": "Create Spaces, and edit each one's details, who can join, and its moderators. Moderator powers are still an open decision, so for now they're listed on the Space's About tab.",
-    "create": "Create a Space",
+    "title": "Rooms",
+    "intro": "Create Rooms, and edit each one's details, who can join, and its moderators. Moderator powers are still an open decision, so for now they're listed on the Room's About tab.",
+    "create": "Create a Room",
     "memberCount_one": "{{n}} member",
     "memberCount_other": "{{n}} members",
     "moderators": "Moderators: {{names}}",
@@ -422,15 +422,15 @@
     "editLabel": "Edit {{name}}"
   },
   "SpaceRequests": {
-    "title": "Space requests",
-    "none": "No requests waiting. Members ask for a Space from the Spaces page.",
+    "title": "Room requests",
+    "none": "No requests waiting. Members ask for a Room from the Rooms page.",
     "recent": "Recently answered",
     "approved": "approved",
     "declined": "declined",
     "askedBy": "asked by {{name}}",
     "topics": "Topics: {{topics}}",
     "why": "Why: {{reason}}",
-    "askedOn": "Asked by {{name}} on {{date}}. Approving makes the Space with them as its moderator.",
+    "askedOn": "Asked by {{name}} on {{date}}. Approving makes the Room with them as its moderator.",
     "aMember": "a member",
     "note": "Note to them (optional)",
     "noteLabel": "Note about {{name}}",
@@ -468,7 +468,7 @@
   },
   "AddMemberDialog": {
     "addedTitle": "{{name}} is in",
-    "addedDescription": "They're a member now, in the Lounge and any Spaces you chose.",
+    "addedDescription": "They're a member now, in the Lounge and any Rooms you chose.",
     "addedBody": "They get an email invite that signs them in and asks them to choose their own password. Nobody chooses a password for them. The link works for 7 days; you can send it again from Members.",
     "noEmail": "No email is sent in the preview",
     "seeProfile": "See their profile",
@@ -485,7 +485,7 @@
     "thirdRole": "Third role",
     "tier": "Tier",
     "free": "Free forever",
-    "spaces": "Spaces",
+    "spaces": "Rooms",
     "lounge": "Lounge (everyone)",
     "noLab": "Indie Film Lab isn't listed: Lab access only comes from an approved application.",
     "adding": "Adding…",
@@ -493,7 +493,7 @@
   },
   "MembersPanel": {
     "title": "Members",
-    "intro": "Everyone, A to Z by first name. Add people yourself, or make someone a moderator: moderators can hide, pin and edit posts and comments, and change profile, event and Space pictures. They can't change members, modules or tiers.",
+    "intro": "Everyone, A to Z by first name. Add people yourself, or make someone a moderator: moderators can hide, pin and edit posts and comments, and change profile, event and Room pictures. They can't change members, modules or tiers.",
     "add": "Add a member",
     "superAdmin": "Super Admin",
     "moderator": "Moderator",
@@ -655,7 +655,7 @@
   },
   "GuideSettingsForm": {
     "title": "AI guides: shared settings",
-    "intro": "Every guide is an AI account with no powers, shown with an “AI” tag unless you turn it off for that guide: it can’t approve anything, change settings, hide posts or read private Spaces and other people’s messages. Rules choose its work; it only writes the words, and every word is checked first. Each guide’s name, personality and Spaces are in <a>Admin, Guides</a>. These limits are shared by all of them.",
+    "intro": "Every guide is an AI account with no powers, shown with an “AI” tag unless you turn it off for that guide: it can’t approve anything, change settings, hide posts or read private Rooms and other people’s messages. Rules choose its work; it only writes the words, and every word is checked first. Each guide’s name, personality and Rooms are in <a>Admin, Guides</a>. These limits are shared by all of them.",
     "preview": "Preview: nothing is written",
     "notConnected": "Not connected yet: the AI provider. Add its key in Admin, API keys (a server secret works too). The guides write nothing until then and until you switch them on.",
     "stats": {
@@ -723,7 +723,7 @@
       "note_email": "Note from you",
       "support_chat": "Support chat",
       "quiet": "Quiet post",
-      "space_welcome": "New Space member",
+      "space_welcome": "New Room member",
       "chat": "Chat"
     }
   },
@@ -830,7 +830,7 @@
     "cameraOn": "Camera Live is on",
     "hosts": "Who may go live from the camera",
     "hostOptions": {
-      "same_as_embedded": "Same as embedded Live (the Super Admin, community moderators and a Space’s moderators)",
+      "same_as_embedded": "Same as embedded Live (the Super Admin, community moderators and a Room’s moderators)",
       "moderators": "Community moderators and the Super Admin",
       "super_admin": "Only the Super Admin"
     },
@@ -841,7 +841,7 @@
     "deleteAfter": "Delete replays after a number of days",
     "daysToKeep": "Days to keep",
     "meetings": "Meetings",
-    "meetingsIntro": "Group video in a Space, like workshops and Lounge calls: several members on camera at once, inside the page. Hosts are the people who can go live in that Space; members who can see the Space and have Live’s tier can join. Meetings run on Zoom’s Video SDK, or on Cloudflare Realtime once its module is on in Admin, Modules; each needs its keys in Admin, API keys.",
+    "meetingsIntro": "Group video in a Room, like workshops and Lounge calls: several members on camera at once, inside the page. Hosts are the people who can go live in that Room; members who can see the Room and have Live’s tier can join. Meetings run on Zoom’s Video SDK, or on Cloudflare Realtime once its module is on in Admin, Modules; each needs its keys in Admin, API keys.",
     "meetingProvider": "Meetings provider",
     "meetingProviders": {
       "zoom": "Zoom (Video SDK)",
@@ -883,7 +883,7 @@
   "GuidesPanel": {
     "adminOnly": "Only the Super Admin sees the guides.",
     "title": "Guides",
-    "intro": "Each guide is its own AI account with a name, a personality, instructions and the Spaces it works in. It never acts in Indie Film Lab, and has no powers. Its “AI” tag is on unless you turn it off. All guides share the limits and the spend limit in Admin, AI guide.",
+    "intro": "Each guide is its own AI account with a name, a personality, instructions and the Rooms it works in. It never acts in Indie Film Lab, and has no powers. Its “AI” tag is on unless you turn it off. All guides share the limits and the spend limit in Admin, AI guide.",
     "new": "New guide",
     "list": "Your guides",
     "default": "Default",
@@ -912,14 +912,14 @@
     "scopes": {
       "community": {
         "label": "The whole community",
-        "hint": "Welcomes, introductions, milestones and emails, plus the Spaces you choose."
+        "hint": "Welcomes, introductions, milestones and emails, plus the Rooms you choose."
       },
       "all_open": {
-        "label": "All open Spaces",
-        "hint": "Every public and members-only Space, new ones too, plus private Spaces you choose."
+        "label": "All open Rooms",
+        "hint": "Every public and members-only Room, new ones too, plus private Rooms you choose."
       },
       "spaces": {
-        "label": "Only the Spaces I choose",
+        "label": "Only the Rooms I choose",
         "hint": "Nowhere else."
       },
       "draft": {
@@ -927,9 +927,9 @@
         "hint": "It can’t act anywhere."
       }
     },
-    "privateSpaces": "Private Spaces it also works in",
-    "itsSpaces": "Its Spaces",
-    "neverLab": "Never Indie Film Lab. Private Spaces only if you tick them.",
+    "privateSpaces": "Private Rooms it also works in",
+    "itsSpaces": "Its Rooms",
+    "neverLab": "Never Indie Film Lab. Private Rooms only if you tick them.",
     "instructions": "Instructions",
     "instructionsHint": "What this guide is for. They come after the fixed safety rules and can’t change them.",
     "personality": "Personality",
@@ -974,7 +974,7 @@
     "behaviours": {
       "welcomeOn": {
         "label": "Welcome newcomers",
-        "hint": "A short post that mentions them and suggests people and Spaces."
+        "hint": "A short post that mentions them and suggests people and Rooms."
       },
       "introductionsOn": {
         "label": "Introduce members",
@@ -994,7 +994,7 @@
       },
       "startersOn": {
         "label": "Start conversations",
-        "hint": "An open question a few times a week in each of its Spaces."
+        "hint": "An open question a few times a week in each of its Rooms."
       },
       "nudgesOn": {
         "label": "Nudge unanswered questions",
@@ -1005,8 +1005,8 @@
         "hint": "A friendly word on a post nobody has answered yet."
       },
       "spaceWelcomeOn": {
-        "label": "Welcome new Space members",
-        "hint": "A short welcome when someone joins one of its Spaces."
+        "label": "Welcome new Room members",
+        "hint": "A short welcome when someone joins one of its Rooms."
       },
       "repliesOn": {
         "label": "Reply when mentioned",
@@ -1522,7 +1522,7 @@
       "1": "Stripe: webhooks"
     }
   },
-  "aSpace": "a Space",
+  "aSpace": "a Room",
   "StripeConnection": {
     "intro": "Connect the Collective’s Stripe account here. The secret key and webhook signing secret are stored encrypted, never shown again (only their last 4 characters), and only the server uses them. Start with test keys; switch to live keys when you’re ready to take payments.",
     "status": "Status",
@@ -1582,7 +1582,7 @@
   },
   "DiscountCodes": {
     "title": "Discount codes",
-    "intro": "Percent or amount off, with an optional end date and use limit. A code can also add the member to chosen Spaces (private ones too) once Stripe confirms the payment. A code can never add anyone to Indie Film Lab. Make the matching promotion code in Stripe (Products, Coupons) and paste its ID.",
+    "intro": "Percent or amount off, with an optional end date and use limit. A code can also add the member to chosen Rooms (private ones too) once Stripe confirms the payment. A code can never add anyone to Indie Film Lab. Make the matching promotion code in Stripe (Products, Coupons) and paste its ID.",
     "new": "New discount code",
     "code": "Code",
     "kind": "Kind",
@@ -1592,7 +1592,7 @@
     "amount": "Amount ($)",
     "useLimit": "Use limit (optional)",
     "promoId": "Stripe promotion code ID",
-    "alsoAdd": "Also add to these Spaces (optional)",
+    "alsoAdd": "Also add to these Rooms (optional)",
     "make": "Make code",
     "none": "No codes yet.",
     "used": "used {{used}}",
@@ -1607,10 +1607,10 @@
   },
   "Ambassadors": {
     "title": "Ambassadors",
-    "intro": "Members you invite into the referral program. Each gets an Ambassador badge, a referral link and a small dashboard, and can host one group Space as its moderator, nothing more. Being an Ambassador never gives Lab access, a tier or a role.",
+    "intro": "Members you invite into the referral program. Each gets an Ambassador badge, a referral link and a small dashboard, and can host one group Room as its moderator, nothing more. Being an Ambassador never gives Lab access, a tier or a role.",
     "add": "Add an Ambassador",
     "hosts": "Hosts (optional)",
-    "noSpace": "No Space",
+    "noSpace": "No Room",
     "none": "No Ambassadors yet.",
     "hostsSpace": "hosts {{space}}",
     "removeLabel": "Remove {{name}} from the Ambassador program"
@@ -1686,8 +1686,8 @@
         "description": "Upcoming events from the community."
       },
       "community": {
-        "label": "A Space for Every One",
-        "description": "The community's Spaces."
+        "label": "A Room for Every One",
+        "description": "The community's Rooms."
       },
       "preview": {
         "label": "A look inside",

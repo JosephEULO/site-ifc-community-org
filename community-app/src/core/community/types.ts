@@ -150,7 +150,7 @@ export const DEFAULT_DISCOVERY: DiscoverySection[] = [
   { id: 'near', title: 'Members near you', hidden: false },
   { id: 'calls', title: 'Open calls for actors and crew', hidden: false },
   { id: 'posts', title: 'Top posts this week', hidden: false },
-  { id: 'spaces', title: 'New Spaces', hidden: false },
+  { id: 'spaces', title: 'New Rooms', hidden: false },
 ];
 export const DISCOVERY_MAX_SHOWN = 8;
 

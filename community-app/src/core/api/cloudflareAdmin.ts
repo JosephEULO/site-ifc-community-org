@@ -94,7 +94,7 @@ export const createSpace: typeof Mock.createSpace = async (_claimed, input) => {
   const r = await call<SpaceRow>('/admin/spaces', {
     body: { name: input.name, tagline: input.tagline, description: input.description, visibility: input.visibility, moderatorIds: input.moderatorIds, modules: input.modules },
   });
-  return r.ok ? { ok: true, value: toSpace(r.value) } : refused(r, 'Only the Super Admin can create a Space directly. Members can request one.');
+  return r.ok ? { ok: true, value: toSpace(r.value) } : refused(r, 'Only the Super Admin can create a Room directly. Members can request one.');
 };
 
 // The audit log -----------------------------------------------------------------------------------------------------

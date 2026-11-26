@@ -33,8 +33,8 @@ const spaceRow = (over: Record<string, unknown> = {}) => ({ id: 's1', slug: 'clu
   space_members: [{ count: 4 }], ...over });
 const card = { id: 'p2', handle: 'benito', display_name: 'Ben Ito', avatar: null, platform_role: 'member', profile_roles: [] };
 
-describe('Spaces', () => {
-  it('lists Spaces and opens one with its feed', async () => {
+describe('Rooms', () => {
+  it('lists Rooms and opens one with its feed', async () => {
     script['/spaces'] = { body: [spaceRow()] };
     expect((await cf.getSpaces(visitor))[0]).toMatchObject({ slug: 'club', memberCount: 4, moderatorIds: ['p9'] });
     script['/spaces/by-slug/club'] = { body: spaceRow() };
@@ -48,8 +48,8 @@ describe('Spaces', () => {
 
   it('joins and leaves, passing refusals through', async () => {
     expect(await cf.joinSpace(visitor, 's1')).toEqual({ ok: false, errors: ['Join the Collective first. It is free.'] });
-    script['/spaces/s1/join'] = { status: 400, body: { error: 'refused', errors: ['This Space is invite only.'] } };
-    expect(await cf.joinSpace(signedIn, 's1')).toEqual({ ok: false, errors: ['This Space is invite only.'] });
+    script['/spaces/s1/join'] = { status: 400, body: { error: 'refused', errors: ['This Room is invite only.'] } };
+    expect(await cf.joinSpace(signedIn, 's1')).toEqual({ ok: false, errors: ['This Room is invite only.'] });
     script['/spaces/s1/leave'] = { body: spaceRow() };
     const left = await cf.leaveSpace(signedIn, 's1');
     expect(left.ok && left.value.slug).toBe('club');
@@ -73,7 +73,7 @@ describe('Spaces', () => {
     expect(off.ok && off.value.status).toBe('revoked');
   });
 
-  it('About and the banner picture move for Spaces; events and projects wait for their piece', async () => {
+  it('About and the banner picture move for Rooms; events and projects wait for their piece', async () => {
     script['/spaces/s1/about'] = { body: { description: 'We shoot at night.' } };
     expect(await cf.setPageAbout(signedIn, { kind: 'space', id: 's1' }, 'We shoot at night.')).toEqual({ ok: true, value: 'We shoot at night.' });
     expect((await cf.setPageAbout(signedIn, { kind: 'event', id: 'e1' }, 'Doors at 7.')).ok).toBe(false);
@@ -94,7 +94,7 @@ describe('Spaces', () => {
   });
 });
 
-describe('the Spaces page extras', () => {
+describe('the Rooms page extras', () => {
   it('maps the directory, topics, requests and personal invites', async () => {
     script['/spaces/directory'] = { body: [{ id: 's1', topics: ['Gear'], featuredRank: 1, activeScore: 2, hasNew: true, faces: [card] }] };
     expect((await dir.getSpaceDirectory(visitor))[0]!.faces[0]!.handle).toBe('benito');

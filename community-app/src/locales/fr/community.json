@@ -56,7 +56,7 @@
       "near": "Membres près de chez vous",
       "calls": "Appels ouverts pour comédiens et techniciens",
       "posts": "Meilleures publications de la semaine",
-      "spaces": "Nouveaux Espaces"
+      "spaces": "Nouveaux Salons"
     },
     "postKinds": {
       "question": "Question",
@@ -78,7 +78,7 @@
     "start": "Lancer une discussion",
     "emptyTitle": "Pas encore de discussion",
     "emptyStart": "Lancez la première.",
-    "emptyJoin": "Rejoignez cet Espace pour en lancer une.",
+    "emptyJoin": "Rejoignez ce Salon pour en lancer une.",
     "pinned": "Épinglé",
     "repliesWord_one": "réponse",
     "repliesWord_other": "réponses",
@@ -159,15 +159,15 @@
     "results_other": "{{count}} résultats pour « {{query}} »",
     "tags": "Mots-clés",
     "posts": "Publications",
-    "spaces": "Espaces",
+    "spaces": "Salons",
     "events": "Événements",
     "projects": "Projets et défis",
     "resources": "Ressources",
     "eyebrow": "Trouver",
-    "intro": "Publications, membres, Espaces, événements, projets, ressources et #mots-clés. Vous ne voyez que ce que vous avez le droit de voir.",
+    "intro": "Publications, membres, Salons, événements, projets, ressources et #mots-clés. Vous ne voyez que ce que vous avez le droit de voir.",
     "searchLabel": "Rechercher dans la communauté",
     "placeholder": "Essayez « chef électricien », « Tráfico » ou « #courts »",
-    "signedOut": "Sans connexion, la recherche porte sur les publications publiques, les Espaces et les mots-clés. <a>Inscrivez-vous gratuitement</a> pour rechercher des membres, des événements et plus encore.",
+    "signedOut": "Sans connexion, la recherche porte sur les publications publiques, les Salons et les mots-clés. <a>Inscrivez-vous gratuitement</a> pour rechercher des membres, des événements et plus encore.",
     "popularTags": "Mots-clés populaires",
     "popularTagsMonth": "Mots-clés populaires ce mois-ci"
   },
@@ -184,13 +184,13 @@
   "Welcome": {
     "finishProfile": "Complétez votre profil",
     "finishProfileBody": "Ajoutez vos rôles, une photo et votre travail.",
-    "joinSpace": "Rejoignez un Espace",
+    "joinSpace": "Rejoignez un Salon",
     "joinSpaceBody": "Scénaristes, son, producteurs et plus encore.",
     "comeToEvent": "Venez à un événement",
     "comeToEventBody": "Ateliers, projections et rencontres.",
     "joinFree": "Inscription gratuite",
     "joinFreeBody": "L’adhésion à la communauté est gratuite pour toujours.",
-    "lookAround": "Parcourez les Espaces",
+    "lookAround": "Parcourez les Salons",
     "lookAroundBody": "Découvrez de quoi parlent les membres.",
     "seeEvents": "Voir les événements à venir",
     "seeEventsBody": "Ateliers, projections et rencontres."

@@ -24,7 +24,7 @@ describe('Studio layout shell (Joey’s mockups, 2026-11-15)', () => {
     renderAt('/');
     const menu = await screen.findByRole('navigation', { name: 'Main' }, W);
     const names = within(menu).getAllByRole('link').map((a) => a.textContent?.replace(/\s*\d+\s*(unread|requests? waiting)$/, '').trim());
-    expect(names.slice(0, 13)).toEqual(['Home', 'The Lounge', 'Discover', 'Members', 'Connections', 'Actors', 'Above-the-Line', 'Below-the-Line', 'Spaces', 'Projects', 'Events', 'Rough Cuts', 'Indie Film Lab']);
+    expect(names.slice(0, 13)).toEqual(['Home', 'The Lounge', 'Discover', 'Members', 'Connections', 'Actors', 'Above-the-Line', 'Below-the-Line', 'Rooms', 'Projects', 'Events', 'Rough Cuts', 'Indie Film Lab']);
     expect(names).toContain('Help & Support');
     expect(names).toContain('Notifications');
     expect(names).not.toContain('Admin');

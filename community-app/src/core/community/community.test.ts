@@ -136,7 +136,7 @@ describe('library, discussions, Discover and who’s online', () => {
     expect((await c.listResources(as('m-sam')))!.find((r) => r.id === 'r-call-sheet')?.currentVersion).toBe(2);
   });
 
-  it('discussions have a title and use their Space’s categories', async () => {
+  it('discussions have a title and use their Room’s categories', async () => {
     const cat = await c.addDiscussionCategory(as('m-joseph'), 'space-crew', 'Gear');
     expect(cat.ok).toBe(true);
     expect((await c.addDiscussionCategory(as('m-theo'), 'space-crew', 'Other')).ok).toBe(false);

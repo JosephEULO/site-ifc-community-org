@@ -403,7 +403,7 @@ export const getSpace: typeof Mock.getSpace = async (claimed, slug) => {
 };
 
 const asSpace = (r: { ok: true; value: SpaceRow | null } | { ok: false; error: DataError }): WriteResult<Space> =>
-  !r.ok ? fail(r.error) : r.value ? { ok: true, value: toSpace(r.value) } : fail('Space not found.');
+  !r.ok ? fail(r.error) : r.value ? { ok: true, value: toSpace(r.value) } : fail('Room not found.');
 
 export const joinSpace: typeof Mock.joinSpace = async (claimed, spaceId) => {
   if (!claimed.member) return fail('Join the Collective first. It is free.');

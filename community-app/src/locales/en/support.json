@@ -44,7 +44,7 @@
     "onlyBody": "This page is for community moderators and the Super Admin.",
     "eyebrow": "Support team",
     "title": "Support",
-    "intro": "Members’ Support chats and bug reports. Space moderators don’t see these."
+    "intro": "Members’ Support chats and bug reports. Room moderators don’t see these."
   },
   "Inbox": {
     "heading": "Support chats",

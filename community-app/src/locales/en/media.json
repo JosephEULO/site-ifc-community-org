@@ -67,7 +67,7 @@
     "audience": "Who can see this",
     "audiencePublic": "Public preview (anyone)",
     "audienceMembers": "Collective members",
-    "audienceSpaces": "A Space you belong to",
+    "audienceSpaces": "A Room you belong to",
     "simulateFailure": "Demo: make the next upload fail",
     "uploadingNote": "Uploading… you can keep writing.",
     "privacyNote": "Only you and the people you choose will see this.",
@@ -134,7 +134,7 @@
     "topBottom": "Top to bottom",
     "zoom": "Zoom",
     "gradient": "Gradient",
-    "gradientHint": "Darkens the bottom of the banner so the Space name stays easy to read.",
+    "gradientHint": "Darkens the bottom of the banner so the Room name stays easy to read.",
     "saveGradient": "Save gradient"
   },
   "StreamVideo": {

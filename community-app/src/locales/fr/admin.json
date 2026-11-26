@@ -5,7 +5,7 @@
       "modules": "Modules",
       "members": "Membres",
       "billing": "Facturation",
-      "spaces": "Espaces",
+      "spaces": "Salons",
       "events": "Événements",
       "roles": "Rôles",
       "audit": "Journal d’audit",
@@ -25,14 +25,14 @@
     "adminsOnlyBody": "Cet espace est réservé au super-administrateur de la communauté.",
     "eyebrow": "Super-administrateur",
     "title": "Tableau de bord de la communauté",
-    "intro": "Validations du Lab, membres, facturation, Espaces, événements, activation des modules, liste des rôles, corbeille, état du site, assistance, guides IA, En direct, newsletter et clés API. Chaque modification est consignée, et désactiver quelque chose ne le supprime jamais.",
+    "intro": "Validations du Lab, membres, facturation, Salons, événements, activation des modules, liste des rôles, corbeille, état du site, assistance, guides IA, En direct, newsletter et clés API. Chaque modification est consignée, et désactiver quelque chose ne le supprime jamais.",
     "sectionsNav": "Sections d’administration"
   },
   "Overview": {
     "pendingApplications": "Candidatures au Lab en attente",
     "labMembers": "Membres du Lab",
     "members": "Membres",
-    "spaces": "Espaces"
+    "spaces": "Salons"
   },
   "keepIt": "Conserver",
   "EventsPanel": {
@@ -52,7 +52,7 @@
     }
   },
   "trashKinds": {
-    "space": "Espace",
+    "space": "Salon",
     "event": "Événement",
     "project": "Projet",
     "post": "Publication",
@@ -65,7 +65,7 @@
   },
   "TrashConfirm": {
     "body": {
-      "space": "Cet Espace disparaît maintenant pour tout le monde. Vous pouvez le restaurer depuis Administration, Corbeille, pendant 30 jours.",
+      "space": "Ce Salon disparaît maintenant pour tout le monde. Vous pouvez le restaurer depuis Administration, Corbeille, pendant 30 jours.",
       "event": "Cet événement disparaît maintenant pour tout le monde. Vous pouvez le restaurer depuis Administration, Corbeille, pendant 30 jours.",
       "project": "Ce projet disparaît maintenant pour tout le monde. Vous pouvez le restaurer depuis Administration, Corbeille, pendant 30 jours.",
       "post": "Cette publication disparaît maintenant pour tout le monde. Vous pouvez la restaurer depuis Administration, Corbeille, pendant 30 jours.",
@@ -78,7 +78,7 @@
     "title": "Corbeille",
     "intro": "Tout ce qui est mis à la corbeille disparaît aussitôt pour tout le monde. On peut le restaurer pendant 30 jours ; ensuite, la maintenance quotidienne le supprime définitivement. Indie Film Lab, the Lounge et les comptes super-administrateur ne peuvent pas être mis à la corbeille.",
     "emptyTitle": "La corbeille est vide",
-    "emptyBody": "Utilisez « Mettre à la corbeille » sur une publication, un commentaire, un événement, un projet, un Espace ou un membre pour le retirer.",
+    "emptyBody": "Utilisez « Mettre à la corbeille » sur une publication, un commentaire, un événement, un projet, un Salon ou un membre pour le retirer.",
     "listLabel": "Dans la corbeille",
     "moved": "Mis à la corbeille le {{date}}.",
     "movedBy": "Mis à la corbeille le {{date}} par {{name}}.",
@@ -95,7 +95,7 @@
       "all": "Tout",
       "lab": "Candidatures au Lab",
       "module": "Modules",
-      "space": "Espaces",
+      "space": "Salons",
       "role": "Rôles",
       "event": "Événements",
       "project": "Projets et défis",
@@ -119,7 +119,7 @@
     "none": "aucun",
     "fields": {
       "startsAt": "date et heure",
-      "spaceId": "Espace",
+      "spaceId": "Salon",
       "moderatorIds": "modérateurs",
       "lookingFor": "recherche",
       "displayName": "nom",
@@ -136,11 +136,11 @@
   },
   "ModulesPanel": {
     "communityTitle": "Modules de la communauté",
-    "communityIntro": "Désactiver un module le masque pour tout le monde et conserve tout son contenu. Accueil, Espaces, l’aperçu du Lab et Administration restent toujours actifs. « Qui peut l’utiliser » définit les niveaux qui ont accès à chaque module ; vous gardez toujours un accès complet.",
+    "communityIntro": "Désactiver un module le masque pour tout le monde et conserve tout son contenu. Accueil, Salons, l’aperçu du Lab et Administration restent toujours actifs. « Qui peut l’utiliser » définit les niveaux qui ont accès à chaque module ; vous gardez toujours un accès complet.",
     "labApproval": "Qui peut l’utiliser : sur validation uniquement. L’accès au Lab dépend toujours de votre validation, quel que soit le niveau de la personne.",
-    "perSpaceTitle": "Par Espace",
-    "perSpaceIntro": "Désactivez des parties d’un seul Espace sans toucher au reste de la communauté.",
-    "space": "Espace",
+    "perSpaceTitle": "Par Salon",
+    "perSpaceIntro": "Désactivez des parties d’un seul Salon sans toucher au reste de la communauté.",
+    "space": "Salon",
     "inSpace": "{{module}} dans {{space}}",
     "actions": {
       "projects": {
@@ -166,8 +166,8 @@
       "people_other": "{{n}} personnes",
       "projects_one": "{{n}} projet",
       "projects_other": "{{n}} projets",
-      "spaces_one": "{{n}} Espace",
-      "spaces_other": "{{n}} Espaces",
+      "spaces_one": "{{n}} Salon",
+      "spaces_other": "{{n}} Salons",
       "events_one": "{{n}} événement",
       "events_other": "{{n}} événements",
       "castingCalls_one": "{{n}} casting",
@@ -186,7 +186,7 @@
     "removed": "Supprimés : {{people}}, {{projects}}, {{spaces}}, {{events}} et {{castingCalls}}.",
     "kept": "Conservés pour les membres : {{posts}}, {{resources}} et {{castingCalls}}.",
     "removedWith": "Supprimés avec la démonstration : {{chats}}, {{rsvps}} et {{applications}}.",
-    "intro": "Vous n’avez plus besoin de la démonstration ? La retirer supprime toutes les personnes, projets, Espaces, événements et castings de démonstration. Les publications et ressources des membres dans les Espaces de démonstration, ainsi que leurs castings sur des projets de démonstration, sont conservés et déplacés au préalable. Leurs discussions avec des personnes de démonstration (y compris leurs propres messages), leurs réponses aux événements de démonstration, leurs candidatures aux castings de démonstration, les éléments de démonstration enregistrés ainsi que les salles en direct et réunions des Espaces de démonstration sont supprimés avec la démonstration.",
+    "intro": "Vous n’avez plus besoin de la démonstration ? La retirer supprime toutes les personnes, projets, Salons, événements et castings de démonstration. Les publications et ressources des membres dans les Salons de démonstration, ainsi que leurs castings sur des projets de démonstration, sont conservés et déplacés au préalable. Leurs discussions avec des personnes de démonstration (y compris leurs propres messages), leurs réponses aux événements de démonstration, leurs candidatures aux castings de démonstration, les éléments de démonstration enregistrés ainsi que les sessions en direct et réunions des Salons de démonstration sont supprimés avec la démonstration.",
     "confirm": "Retirer définitivement tout le contenu de démonstration ? Les discussions des membres avec des personnes de démonstration (leurs propres messages aussi), ainsi que leurs réponses et candidatures liées à la démonstration, sont supprimées avec lui. C’est irréversible.",
     "button": "Retirer le contenu de démonstration"
   },
@@ -266,11 +266,11 @@
     },
     "live": {
       "label": "En direct",
-      "description": "Sessions en direct dans les Espaces : un lien de diffusion collé ou un lien pour rejoindre, avec discussion et questions. Le super-administrateur, les modérateurs de la communauté et ceux d’un Espace peuvent passer en direct."
+      "description": "Sessions en direct dans les Salons : un lien de diffusion collé ou un lien pour rejoindre, avec discussion et questions. Le super-administrateur, les modérateurs de la communauté et ceux d’un Salon peuvent passer en direct."
     },
     "demo_content": {
       "label": "Contenu de démonstration",
-      "description": "Des personnes, projets, Espaces, événements et castings d’exemple tirés de vos maquettes, avec leurs images, pour que le site paraisse vivant pendant qu’il grandit. Les membres peuvent écrire aux personnes de démonstration, et une IA répond à leur place. Le désactiver masque tous les éléments de démonstration d’un coup ; les vrais membres et leur contenu ne sont jamais touchés."
+      "description": "Des personnes, projets, Salons, événements et castings d’exemple tirés de vos maquettes, avec leurs images, pour que le site paraisse vivant pendant qu’il grandit. Les membres peuvent écrire aux personnes de démonstration, et une IA répond à leur place. Le désactiver masque tous les éléments de démonstration d’un coup ; les vrais membres et leur contenu ne sont jamais touchés."
     },
     "fiscal_sponsorship": {
       "label": "Parrainage fiscal",
@@ -356,15 +356,15 @@
   "spaceModules": {
     "activity": {
       "label": "Activité",
-      "description": "Publications et partages dans cet Espace."
+      "description": "Publications et partages dans ce Salon."
     },
     "events": {
       "label": "Événements",
-      "description": "Les événements de cet Espace."
+      "description": "Les événements de ce Salon."
     },
     "members_list": {
       "label": "Liste des membres",
-      "description": "Qui fait partie de cet Espace, pour les personnes autorisées à le voir."
+      "description": "Qui fait partie de ce Salon, pour les personnes autorisées à le voir."
     },
     "discussions": {
       "label": "Discussions",
@@ -380,7 +380,7 @@
   "visibilityExplainer": {
     "public": "Tout le monde peut lire. Les membres du Collective peuvent rejoindre et publier.",
     "members": "Tout membre du Collective peut rejoindre. Les publications ne sont visibles que par les membres connectés.",
-    "private": "Sur invitation uniquement. L’Espace et ses publications ne sont visibles que par ses membres.",
+    "private": "Sur invitation uniquement. Le Salon et ses publications ne sont visibles que par ses membres.",
     "application": "Visible par tous en aperçu. Pour rejoindre, il faut une candidature, examinée et approuvée manuellement."
   },
   "SpaceForm": {
@@ -391,14 +391,14 @@
     "moderators": "Modérateurs"
   },
   "CreateSpaceDialog": {
-    "title": "Créer un Espace",
-    "description": "Il apparaît tout de suite dans Espaces. Tous les membres restent dans the Lounge ; cela ajoute un nouveau lieu de rencontre.",
+    "title": "Créer un Salon",
+    "description": "Il apparaît tout de suite dans Salons. Tous les membres restent dans the Lounge ; cela ajoute un nouveau lieu de rencontre.",
     "taglinePlaceholder": "Une ligne sur sa raison d’être",
-    "noApplication": "Les Espaces sur candidature ne sont pas proposés : Indie Film Lab est le seul.",
+    "noApplication": "Les Salons sur candidature ne sont pas proposés : Indie Film Lab est le seul.",
     "switches": "Interrupteurs",
-    "moderatorsJoin": "Les modérateurs rejoignent l’Espace automatiquement.",
+    "moderatorsJoin": "Les modérateurs rejoignent le Salon automatiquement.",
     "creating": "Création…",
-    "submit": "Créer l’Espace"
+    "submit": "Créer le Salon"
   },
   "SpaceEditor": {
     "title": "Modifier {{name}}",
@@ -406,15 +406,15 @@
     "labOnly": "Sur candidature uniquement. Indie Film Lab reste toujours sur candidature, donc l’accès ne vient que de votre validation.",
     "tierNeeded": "Niveau requis pour rejoindre",
     "everyMember": "Tous les membres",
-    "tierHint": "Les membres en dessous de ce niveau peuvent voir l’Espace mais pas le rejoindre eux-mêmes. Les personnes que vous ou ses modérateurs ajoutez, et celles ajoutées par un lien d’invitation ou un code de réduction, gardent l’accès.",
-    "confirmVisibility": "Passer qui peut rejoindre de <strong>{{from}}</strong> à <strong>{{to}}</strong> change qui peut voir les publications de cet Espace. Enregistrez à nouveau pour confirmer.",
+    "tierHint": "Les membres en dessous de ce niveau peuvent voir le Salon mais pas le rejoindre eux-mêmes. Les personnes que vous ou ses modérateurs ajoutez, et celles ajoutées par un lien d’invitation ou un code de réduction, gardent l’accès.",
+    "confirmVisibility": "Passer qui peut rejoindre de <strong>{{from}}</strong> à <strong>{{to}}</strong> change qui peut voir les publications de ce Salon. Enregistrez à nouveau pour confirmer.",
     "confirmSave": "Confirmer et enregistrer",
     "saveChanges": "Enregistrer les modifications"
   },
   "SpacesPanel": {
-    "title": "Espaces",
-    "intro": "Créez des Espaces et modifiez les détails de chacun, qui peut le rejoindre et ses modérateurs. Les pouvoirs des modérateurs ne sont pas encore décidés ; pour l’instant, ils sont listés dans l’onglet À propos de l’Espace.",
-    "create": "Créer un Espace",
+    "title": "Salons",
+    "intro": "Créez des Salons et modifiez les détails de chacun, qui peut le rejoindre et ses modérateurs. Les pouvoirs des modérateurs ne sont pas encore décidés ; pour l’instant, ils sont listés dans l’onglet À propos du Salon.",
+    "create": "Créer un Salon",
     "memberCount_one": "{{n}} membre",
     "memberCount_other": "{{n}} membres",
     "moderators": "Modérateurs : {{names}}",
@@ -422,15 +422,15 @@
     "editLabel": "Modifier {{name}}"
   },
   "SpaceRequests": {
-    "title": "Demandes d’Espaces",
-    "none": "Aucune demande en attente. Les membres demandent un Espace depuis la page Espaces.",
+    "title": "Demandes de Salons",
+    "none": "Aucune demande en attente. Les membres demandent un Salon depuis la page Salons.",
     "recent": "Répondues récemment",
     "approved": "approuvée",
     "declined": "refusée",
     "askedBy": "demandée par {{name}}",
     "topics": "Sujets : {{topics}}",
     "why": "Pourquoi : {{reason}}",
-    "askedOn": "Demandée par {{name}} le {{date}}. L’approuver crée l’Espace avec cette personne comme modératrice.",
+    "askedOn": "Demandée par {{name}} le {{date}}. L’approuver crée le Salon avec cette personne comme modératrice.",
     "aMember": "un membre",
     "note": "Note pour cette personne (facultatif)",
     "noteLabel": "Note sur {{name}}",
@@ -468,7 +468,7 @@
   },
   "AddMemberDialog": {
     "addedTitle": "{{name}} fait partie du Collective",
-    "addedDescription": "Cette personne est désormais membre, dans the Lounge et les Espaces que vous avez choisis.",
+    "addedDescription": "Cette personne est désormais membre, dans the Lounge et les Salons que vous avez choisis.",
     "addedBody": "Cette personne reçoit une invitation par e-mail qui la connecte et lui demande de choisir son propre mot de passe. Personne ne le choisit à sa place. Le lien est valable 7 jours ; vous pouvez le renvoyer depuis Membres.",
     "noEmail": "Aucun e-mail n’est envoyé dans l’aperçu",
     "seeProfile": "Voir son profil",
@@ -485,7 +485,7 @@
     "thirdRole": "Troisième rôle",
     "tier": "Niveau",
     "free": "Gratuit pour toujours",
-    "spaces": "Espaces",
+    "spaces": "Salons",
     "lounge": "Lounge (tout le monde)",
     "noLab": "Indie Film Lab n’apparaît pas : l’accès au Lab ne vient que d’une candidature approuvée.",
     "adding": "Ajout…",
@@ -493,7 +493,7 @@
   },
   "MembersPanel": {
     "title": "Membres",
-    "intro": "Tout le monde, de A à Z par prénom. Ajoutez des personnes vous-même, ou nommez quelqu’un modérateur : les modérateurs peuvent masquer, épingler et modifier les publications et commentaires, et changer les images des profils, événements et Espaces. Ils ne peuvent pas modifier les membres, les modules ou les niveaux.",
+    "intro": "Tout le monde, de A à Z par prénom. Ajoutez des personnes vous-même, ou nommez quelqu’un modérateur : les modérateurs peuvent masquer, épingler et modifier les publications et commentaires, et changer les images des profils, événements et Salons. Ils ne peuvent pas modifier les membres, les modules ou les niveaux.",
     "add": "Ajouter un membre",
     "superAdmin": "Super-administrateur",
     "moderator": "Modérateur",
@@ -655,7 +655,7 @@
   },
   "GuideSettingsForm": {
     "title": "Guides IA : paramètres communs",
-    "intro": "Chaque guide est un compte IA sans aucun pouvoir, affiché avec une étiquette « IA » sauf si vous la désactivez pour ce guide : il ne peut rien approuver, ni changer les paramètres, ni masquer des publications, ni lire les Espaces privés et les messages des autres. Des règles choisissent son travail ; il ne fait qu’écrire les mots, et chaque mot est vérifié avant. Le nom, la personnalité et les Espaces de chaque guide se trouvent dans <a>Administration, Guides</a>. Ces limites sont communes à tous.",
+    "intro": "Chaque guide est un compte IA sans aucun pouvoir, affiché avec une étiquette « IA » sauf si vous la désactivez pour ce guide : il ne peut rien approuver, ni changer les paramètres, ni masquer des publications, ni lire les Salons privés et les messages des autres. Des règles choisissent son travail ; il ne fait qu’écrire les mots, et chaque mot est vérifié avant. Le nom, la personnalité et les Salons de chaque guide se trouvent dans <a>Administration, Guides</a>. Ces limites sont communes à tous.",
     "preview": "Aperçu : rien n’est écrit",
     "notConnected": "Pas encore connecté : le fournisseur d’IA. Ajoutez sa clé dans Administration, Clés API (un secret serveur fonctionne aussi). Les guides n’écrivent rien d’ici là, ni tant que vous ne les avez pas activés.",
     "stats": {
@@ -722,8 +722,8 @@
       "checkin_email": "E-mail de suivi",
       "note_email": "Note de votre part",
       "support_chat": "Discussion d’assistance",
-      "quiet": "Publication dans un Espace calme",
-      "space_welcome": "Nouveau membre de l’Espace",
+      "quiet": "Publication dans un Salon calme",
+      "space_welcome": "Nouveau membre du Salon",
       "chat": "Discussion"
     }
   },
@@ -830,7 +830,7 @@
     "cameraOn": "Direct caméra activé",
     "hosts": "Qui peut passer en direct depuis la caméra",
     "hostOptions": {
-      "same_as_embedded": "Comme pour le direct intégré (le super-administrateur, les modérateurs de la communauté et ceux d’un Espace)",
+      "same_as_embedded": "Comme pour le direct intégré (le super-administrateur, les modérateurs de la communauté et ceux d’un Salon)",
       "moderators": "Les modérateurs de la communauté et le super-administrateur",
       "super_admin": "Le super-administrateur uniquement"
     },
@@ -841,7 +841,7 @@
     "deleteAfter": "Supprimer les rediffusions après un certain nombre de jours",
     "daysToKeep": "Jours de conservation",
     "meetings": "Réunions",
-    "meetingsIntro": "Vidéo de groupe dans un Espace, comme les ateliers et les appels du Lounge : plusieurs membres à l’écran en même temps, dans la page. Les hôtes sont les personnes qui peuvent passer en direct dans cet Espace ; les membres qui voient l’Espace et ont le niveau requis pour le Direct peuvent rejoindre. Les réunions passent par le Video SDK de Zoom, ou par Cloudflare Realtime une fois son module activé dans Administration, Modules ; chacun nécessite ses clés dans Administration, Clés API.",
+    "meetingsIntro": "Vidéo de groupe dans un Salon, comme les ateliers et les appels du Lounge : plusieurs membres à l’écran en même temps, dans la page. Les hôtes sont les personnes qui peuvent passer en direct dans ce Salon ; les membres qui voient le Salon et ont le niveau requis pour le Direct peuvent rejoindre. Les réunions passent par le Video SDK de Zoom, ou par Cloudflare Realtime une fois son module activé dans Administration, Modules ; chacun nécessite ses clés dans Administration, Clés API.",
     "meetingProvider": "Fournisseur des réunions",
     "meetingProviders": {
       "zoom": "Zoom (Video SDK)",
@@ -883,7 +883,7 @@
   "GuidesPanel": {
     "adminOnly": "Seul le super-administrateur voit les guides.",
     "title": "Guides",
-    "intro": "Chaque guide est un compte IA à part entière, avec un nom, une personnalité, des instructions et les Espaces où il intervient. Il n’agit jamais dans Indie Film Lab et n’a aucun pouvoir. Son étiquette « IA » est affichée sauf si vous la désactivez. Tous les guides partagent les limites et le plafond de dépenses de Administration, Guide IA.",
+    "intro": "Chaque guide est un compte IA à part entière, avec un nom, une personnalité, des instructions et les Salons où il intervient. Il n’agit jamais dans Indie Film Lab et n’a aucun pouvoir. Son étiquette « IA » est affichée sauf si vous la désactivez. Tous les guides partagent les limites et le plafond de dépenses de Administration, Guide IA.",
     "new": "Nouveau guide",
     "list": "Vos guides",
     "default": "Par défaut",
@@ -912,14 +912,14 @@
     "scopes": {
       "community": {
         "label": "Toute la communauté",
-        "hint": "Bienvenues, présentations, étapes importantes et e-mails, plus les Espaces que vous choisissez."
+        "hint": "Bienvenues, présentations, étapes importantes et e-mails, plus les Salons que vous choisissez."
       },
       "all_open": {
-        "label": "Tous les Espaces ouverts",
-        "hint": "Tous les Espaces publics et réservés aux membres, y compris les nouveaux, plus les Espaces privés que vous choisissez."
+        "label": "Tous les Salons ouverts",
+        "hint": "Tous les Salons publics et réservés aux membres, y compris les nouveaux, plus les Salons privés que vous choisissez."
       },
       "spaces": {
-        "label": "Seulement les Espaces que je choisis",
+        "label": "Seulement les Salons que je choisis",
         "hint": "Nulle part ailleurs."
       },
       "draft": {
@@ -927,9 +927,9 @@
         "hint": "Il ne peut agir nulle part."
       }
     },
-    "privateSpaces": "Espaces privés où il intervient aussi",
-    "itsSpaces": "Ses Espaces",
-    "neverLab": "Jamais Indie Film Lab. Les Espaces privés seulement si vous les cochez.",
+    "privateSpaces": "Salons privés où il intervient aussi",
+    "itsSpaces": "Ses Salons",
+    "neverLab": "Jamais Indie Film Lab. Les Salons privés seulement si vous les cochez.",
     "instructions": "Instructions",
     "instructionsHint": "À quoi sert ce guide. Elles viennent après les règles de sécurité fixes et ne peuvent pas les modifier.",
     "personality": "Personnalité",
@@ -974,7 +974,7 @@
     "behaviours": {
       "welcomeOn": {
         "label": "Accueillir les nouveaux venus",
-        "hint": "Une courte publication qui les mentionne et suggère des personnes et des Espaces."
+        "hint": "Une courte publication qui les mentionne et suggère des personnes et des Salons."
       },
       "introductionsOn": {
         "label": "Présenter des membres",
@@ -994,7 +994,7 @@
       },
       "startersOn": {
         "label": "Lancer des conversations",
-        "hint": "Une question ouverte quelques fois par semaine dans chacun de ses Espaces."
+        "hint": "Une question ouverte quelques fois par semaine dans chacun de ses Salons."
       },
       "nudgesOn": {
         "label": "Relancer les questions sans réponse",
@@ -1005,8 +1005,8 @@
         "hint": "Un mot sympathique sur une publication à laquelle personne n’a encore répondu."
       },
       "spaceWelcomeOn": {
-        "label": "Accueillir les nouveaux membres de l’Espace",
-        "hint": "Un court mot d’accueil quand quelqu’un rejoint l’un de ses Espaces."
+        "label": "Accueillir les nouveaux membres du Salon",
+        "hint": "Un court mot d’accueil quand quelqu’un rejoint l’un de ses Salons."
       },
       "repliesOn": {
         "label": "Répondre quand on le mentionne",
@@ -1522,7 +1522,7 @@
       "1": "Stripe : webhooks"
     }
   },
-  "aSpace": "un Espace",
+  "aSpace": "un Salon",
   "StripeConnection": {
     "intro": "Connectez ici le compte Stripe du Collective. La clé secrète et le secret de signature du webhook sont stockés chiffrés, ne sont plus jamais affichés (seuls leurs 4 derniers caractères) et seul le serveur les utilise. Commencez avec des clés de test ; passez aux clés de production quand vous êtes prêt à encaisser des paiements.",
     "status": "Statut",
@@ -1582,7 +1582,7 @@
   },
   "DiscountCodes": {
     "title": "Codes de réduction",
-    "intro": "Réduction en pourcentage ou en montant, avec date de fin et limite d’utilisation facultatives. Un code peut aussi ajouter le membre à des Espaces choisis (privés compris) une fois le paiement confirmé par Stripe. Un code ne peut jamais ajouter quelqu’un à Indie Film Lab. Créez le code promotionnel correspondant dans Stripe (Products, Coupons) et collez son ID.",
+    "intro": "Réduction en pourcentage ou en montant, avec date de fin et limite d’utilisation facultatives. Un code peut aussi ajouter le membre à des Salons choisis (privés compris) une fois le paiement confirmé par Stripe. Un code ne peut jamais ajouter quelqu’un à Indie Film Lab. Créez le code promotionnel correspondant dans Stripe (Products, Coupons) et collez son ID.",
     "new": "Nouveau code de réduction",
     "code": "Code",
     "kind": "Type",
@@ -1592,7 +1592,7 @@
     "amount": "Montant ($)",
     "useLimit": "Limite d’utilisation (facultatif)",
     "promoId": "ID du code promotionnel Stripe",
-    "alsoAdd": "Ajouter aussi à ces Espaces (facultatif)",
+    "alsoAdd": "Ajouter aussi à ces Salons (facultatif)",
     "make": "Créer le code",
     "none": "Pas encore de codes.",
     "used": "utilisé {{used}} fois",
@@ -1607,10 +1607,10 @@
   },
   "Ambassadors": {
     "title": "Ambassadeurs",
-    "intro": "Les membres que vous invitez dans le programme de parrainage. Chacun reçoit un badge d’ambassadeur, un lien de parrainage et un petit tableau de bord, et peut animer un Espace de groupe comme modérateur, rien de plus. Être ambassadeur ne donne jamais accès au Lab, ni un niveau, ni un rôle.",
+    "intro": "Les membres que vous invitez dans le programme de parrainage. Chacun reçoit un badge d’ambassadeur, un lien de parrainage et un petit tableau de bord, et peut animer un Salon de groupe comme modérateur, rien de plus. Être ambassadeur ne donne jamais accès au Lab, ni un niveau, ni un rôle.",
     "add": "Ajouter un ambassadeur",
     "hosts": "Anime (facultatif)",
-    "noSpace": "Aucun Espace",
+    "noSpace": "Aucun Salon",
     "none": "Pas encore d’ambassadeurs.",
     "hostsSpace": "anime {{space}}",
     "removeLabel": "Retirer {{name}} du programme des ambassadeurs"
@@ -1686,8 +1686,8 @@
         "description": "Les prochains événements de la communauté."
       },
       "community": {
-        "label": "Un espace pour chacun",
-        "description": "Les Espaces de la communauté."
+        "label": "Un Salon pour chacun",
+        "description": "Les Salons de la communauté."
       },
       "preview": {
         "label": "Un aperçu de l’intérieur",

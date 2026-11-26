@@ -45,9 +45,9 @@
   },
   "Audiences": {
     "everyone": "Qualquer membro",
-    "shared": "Pessoas dos meus Espaços",
+    "shared": "Pessoas das minhas Salas",
     "nobody": "Ninguém",
-    "sharedAndConnections": "Pessoas dos meus Espaços e minhas conexões"
+    "sharedAndConnections": "Pessoas das minhas Salas e minhas conexões"
   },
   "NotificationsSection": {
     "title": "Notificações",
@@ -59,10 +59,10 @@
     "commentsHint": "Nos seus posts e nas conversas de que você participa.",
     "events": "Eventos e oficinas",
     "eventsHint": "Lembretes dos eventos em que você confirmou presença.",
-    "spaceActivity": "Novos posts nos meus Espaços",
+    "spaceActivity": "Novos posts nas minhas Salas",
     "messages": "Novas mensagens",
-    "live": "Transmissões ao vivo nos meus Espaços",
-    "liveHint": "Quando alguém entra ao vivo em um Espaço de que você faz parte.",
+    "live": "Transmissões ao vivo nas minhas Salas",
+    "liveHint": "Quando alguém entra ao vivo em uma Sala de que você faz parte.",
     "lab": "Novidades da candidatura ao Lab",
     "labHint": "Sempre ativado, para você nunca perder uma decisão.",
     "digest": "Resumo por e-mail",
@@ -119,7 +119,7 @@
     "title": "Seus dados",
     "description": "Baixe tudo o que o Collective guarda sobre você ou exclua sua conta.",
     "download": "Baixar meus dados",
-    "downloadHint": "Seu perfil, configurações, Espaços, posts, comentários e candidatura ao Lab, em um único arquivo JSON.",
+    "downloadHint": "Seu perfil, configurações, Salas, posts, comentários e candidatura ao Lab, em um único arquivo JSON.",
     "preparing": "Preparando…",
     "delete": "Excluir minha conta",
     "deleteHint": "Exclui sua conta para sempre. Vamos pedir uma confirmação.",
@@ -135,7 +135,7 @@
       "profile": "Seu perfil: nome, foto, capa, bio, localização, funções e reels",
       "posts": "Seus posts, com todos os comentários e respostas",
       "comments": "Seus comentários e reações nos posts de outras pessoas",
-      "memberships": "Sua participação em Espaços, suas configurações e seu login",
+      "memberships": "Sua participação em Salas, suas configurações e seu login",
       "labAnswers": "Suas respostas na candidatura ao Indie Film Lab"
     },
     "stays": {

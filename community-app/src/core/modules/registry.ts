@@ -31,7 +31,7 @@ export interface FeatureModule {
 export const featureModules: FeatureModule[] = [
   { id: 'feed', label: 'Home', path: '/', icon: 'home', enabled: true, mobileTab: true, status: 'live-demo' },
   { id: 'discover', switchId: 'discovery', label: 'Discover', path: '/discover', icon: 'discover', enabled: true, status: 'live-demo' },
-  { id: 'spaces', label: 'Spaces', path: '/spaces', icon: 'spaces', enabled: true, mobileTab: true, status: 'live-demo' },
+  { id: 'spaces', label: 'Rooms', path: '/spaces', icon: 'spaces', enabled: true, mobileTab: true, status: 'live-demo' },
   // The community's open Space, pinned to the menu above Indie Film Lab (Joey, 2026-11-11).
   { id: 'lounge', label: 'Lounge', path: '/spaces/lounge', icon: 'lounge', enabled: true, status: 'live-demo' },
   { id: 'lab', label: 'Indie Film Lab', shortLabel: 'Lab', path: '/lab', icon: 'lab', enabled: true, mobileTab: true, status: 'live-demo' },

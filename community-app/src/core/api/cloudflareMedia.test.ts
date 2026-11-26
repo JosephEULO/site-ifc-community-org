@@ -133,15 +133,15 @@ describe('picture saves', () => {
     expect(await cf.setMemberPicture(me, ME, 'avatar', choice)).toEqual({ ok: false, errors: ['You can only change your own pictures.'] });
   });
 
-  it('a Space banner carries its gradient; its picture doesn’t', async () => {
+  it('a Room banner carries its gradient; its picture doesn’t', async () => {
     script[`POST https://api.test/spaces/${SPACE}/picture`] = { body: spaceRow({ cover: { path: 'space/s/banner/2400/b.webp', focusX: 50, focusY: 40, zoom: 1 }, banner_shade: 51 }) };
     const r = await cf.setSpacePicture(me, SPACE, 'banner', { ...choice, src: 'https://media.test/pictures/space/s/banner/2400/b.webp', zoom: 1, shade: 50.6 });
     expect(calls.at(-1)!.body).toEqual({ slot: 'banner', picture: { path: 'space/s/banner/2400/b.webp', focusX: 50, focusY: 40, zoom: 1 }, shade: 51 });
     expect(r.ok && r.value).toMatchObject({ id: SPACE, name: 'Club', cover: { shade: 51 } });
     await cf.setSpacePicture(me, SPACE, 'avatar', { ...choice, shade: 20 });
     expect(calls.at(-1)!.body).not.toHaveProperty('shade');
-    script[`POST https://api.test/spaces/${SPACE}/picture`] = refusal('Only moderators and the super-admin can change this Space’s pictures.');
-    expect(await cf.setSpacePicture(me, SPACE, 'banner', null)).toEqual({ ok: false, errors: ['Only moderators and the super-admin can change this Space’s pictures.'] });
+    script[`POST https://api.test/spaces/${SPACE}/picture`] = refusal('Only moderators and the super-admin can change this Room’s pictures.');
+    expect(await cf.setSpacePicture(me, SPACE, 'banner', null)).toEqual({ ok: false, errors: ['Only moderators and the super-admin can change this Room’s pictures.'] });
   });
 });
 

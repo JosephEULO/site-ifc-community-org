@@ -13,7 +13,7 @@
     "details": "See the details"
   },
   "LabPage": {
-    "eyebrow": "A Space inside the Indie Film Collective",
+    "eyebrow": "A Room inside the Indie Film Collective",
     "intro": "An open workshop for independent storytellers: craft, psychology, and the business of making films without waiting for permission. Shoot with what you got, alongside people who will help you make it better.",
     "inviteLinks": "Invite links to apply",
     "insideTitle": "What's inside",
@@ -88,7 +88,7 @@
     "apply": "Apply to Join the Lab",
     "adminContext": "the Indie Film Lab page",
     "inviteLinks": "Invite links",
-    "inviteNote": "Only this Space’s moderators and Super Admins can make invite links.",
+    "inviteNote": "Only this Room’s moderators and Super Admins can make invite links.",
     "insideTitle": "What happens in the Lab",
     "previewsTitle": "Coming up in the Lab",
     "howTitle": "How membership works",
@@ -166,7 +166,7 @@
     },
     "declined": {
       "title": "Your application wasn't accepted this time",
-      "body": "Thank you for applying. You're still a full member of the Collective, with all of its Spaces and events."
+      "body": "Thank you for applying. You're still a full member of the Collective, with all of its Rooms and events."
     },
     "fromJoseph": "Joseph, {{when}}",
     "sent": "Sent {{when}}",
@@ -187,7 +187,7 @@
     "yourTitle": "Your Lab Application",
     "intro": "Every application is read and decided by Joseph personally. Sending one never opens the Lab by itself.",
     "signInTitle": "Start with a free Collective profile",
-    "signInBody": "Indie Film Lab is a Space inside the Indie Film Collective, so you apply with your Collective profile. It takes a couple of minutes and costs nothing.",
+    "signInBody": "Indie Film Lab is a Room inside the Indie Film Collective, so you apply with your Collective profile. It takes a couple of minutes and costs nothing.",
     "join": "Join the Collective",
     "backToLab": "Back to the Lab preview",
     "closedTitle": "Applications are paused right now",

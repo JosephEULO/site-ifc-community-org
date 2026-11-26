@@ -606,7 +606,7 @@ export function createPost(claimed: Viewer, input: NewPost): Promise<WriteResult
   else {
     const space = spaceStore.byId(input.audience);
     if (!space || !postableSpaces(viewer).some((s) => s.id === space.id)) {
-      errors.push("You can't post in that Space.");
+      errors.push("You can't post in that Room.");
       visibility = { kind: 'members' };
     } else {
       spaceId = space.id;
@@ -897,13 +897,13 @@ export function joinSpace(claimed: Viewer, spaceId: string): Promise<WriteResult
   const viewer = trusted(claimed);
   const space = spaceStore.byId(spaceId);
   if (!viewer.member) return delay({ ok: false, errors: ['Join the Collective first. It is free.'] });
-  if (!space) return delay({ ok: false, errors: ['Space not found.'] });
+  if (!space) return delay({ ok: false, errors: ['Room not found.'] });
   // Application-only and private Spaces can never be joined by the member themselves.
-  if (space.visibility === 'application') return delay({ ok: false, errors: ['This Space is application only. Every application is reviewed by hand.'] });
-  if (space.visibility === 'private') return delay({ ok: false, errors: ['This Space is invite only.'] });
+  if (space.visibility === 'application') return delay({ ok: false, errors: ['This Room is application only. Every application is reviewed by hand.'] });
+  if (space.visibility === 'private') return delay({ ok: false, errors: ['This Room is invite only.'] });
   if (!meetsSpaceTier(space.id, tierFor(viewer.member.id).id, isSuperAdmin(viewer))) {
     const needed = spaceTierStore.get(space.id);
-    return delay({ ok: false, errors: [`This Space is for ${needed ? `${TIERS_BY_ID[needed]} members and up` : 'paid members'}. Upgrade in Settings, Membership.`] });
+    return delay({ ok: false, errors: [`This Room is for ${needed ? `${TIERS_BY_ID[needed]} members and up` : 'paid members'}. Upgrade in Settings, Membership.`] });
   }
   membershipStore.add(viewer.member.id, space.id);
   return delay({ ok: true, value: space });
@@ -912,7 +912,7 @@ export function joinSpace(claimed: Viewer, spaceId: string): Promise<WriteResult
 export function leaveSpace(claimed: Viewer, spaceId: string): Promise<WriteResult<Space>> {
   const viewer = trusted(claimed);
   const space = spaceStore.byId(spaceId);
-  if (!viewer.member || !space) return delay({ ok: false, errors: ['Space not found.'] });
+  if (!viewer.member || !space) return delay({ ok: false, errors: ['Room not found.'] });
   if (space.visibility === 'application') return delay({ ok: false, errors: ['To leave Indie Film Lab, contact the Lab administrator.'] });
   if (space.id === seed.LOUNGE_SPACE_ID) return delay({ ok: false, errors: ['Everyone in the Collective is part of the Lounge.'] });
   membershipStore.remove(viewer.member.id, space.id);
@@ -1237,7 +1237,7 @@ export function setSpaceModule(claimed: Viewer, spaceId: string, id: SpaceModule
   if (!admin) return delay({ ok: false, errors: [DENIED] });
   const space = spaceStore.byId(spaceId);
   const def = SPACE_MODULES.find((m) => m.id === id);
-  if (!space || !def) return delay({ ok: false, errors: ['Unknown Space or module.'] });
+  if (!space || !def) return delay({ ok: false, errors: ['Unknown Room or module.'] });
   if (adminStore.isSpaceModuleOn(spaceId, id) === on) return delay({ ok: true, value: true });
   adminStore.setSpaceModule(spaceId, id, on);
   adminStore.log({ actorId: admin.actorId, area: 'module', summary: `Turned ${on ? 'on' : 'off'} ${def.label}`, detail: space.name });
@@ -1250,13 +1250,13 @@ export function updateSpaceSettings(claimed: Viewer, spaceId: string, patch: Spa
   const admin = requireAdmin(claimed);
   if (!admin) return delay({ ok: false, errors: [DENIED] });
   const space = spaceStore.byId(spaceId);
-  if (!space) return delay({ ok: false, errors: ['Space not found.'] });
+  if (!space) return delay({ ok: false, errors: ['Room not found.'] });
   const errors: string[] = [];
   const next: SpaceSettings = {};
   if (patch.name !== undefined) {
     const name = patch.name.trim();
-    if (name.length < 3 || name.length > 50) errors.push('Space names need 3 to 50 characters.');
-    else if (spaceStore.all().some((s) => s.id !== spaceId && s.name.toLowerCase() === name.toLowerCase())) errors.push('Another Space already has that name.');
+    if (name.length < 3 || name.length > 50) errors.push('Room names need 3 to 50 characters.');
+    else if (spaceStore.all().some((s) => s.id !== spaceId && s.name.toLowerCase() === name.toLowerCase())) errors.push('Another Room already has that name.');
     else next.name = name;
   }
   if (patch.tagline !== undefined) {
@@ -1277,7 +1277,7 @@ export function updateSpaceSettings(claimed: Viewer, spaceId: string, patch: Spa
   if (patch.moderatorIds !== undefined) {
     const ids = [...new Set(patch.moderatorIds)];
     if (ids.some((id) => !store.byId(id))) errors.push('Moderators must be Collective members.');
-    else if (ids.length > 10) errors.push('A Space can have up to 10 moderators.');
+    else if (ids.length > 10) errors.push('A Room can have up to 10 moderators.');
     else next.moderatorIds = ids;
   }
   if (errors.length) return delay({ ok: false, errors });
@@ -1646,8 +1646,8 @@ export function setMemberShowAvatar(claimed: Viewer, memberId: string, on: boole
 export function setSpacePicture(claimed: Viewer, spaceId: string, slot: ImageSlot, picture: PictureChoice | null): Promise<WriteResult<Space>> {
   const viewer = trusted(claimed);
   const space = spaceStore.byId(spaceId);
-  if (!space) return delay({ ok: false, errors: ['Space not found.'] });
-  if (!canEditSpacePictures(viewer, space)) return delay({ ok: false, errors: ['Only moderators and the super-admin can change this Space’s pictures.'] });
+  if (!space) return delay({ ok: false, errors: ['Room not found.'] });
+  if (!canEditSpacePictures(viewer, space)) return delay({ ok: false, errors: ['Only moderators and the super-admin can change this Room’s pictures.'] });
   const problem = checkPicture(picture);
   if (problem) return delay({ ok: false, errors: [problem] });
   const field = slot === 'banner' ? 'cover' : 'icon';
@@ -1664,8 +1664,8 @@ export function setSpacePicture(claimed: Viewer, spaceId: string, slot: ImageSlo
 export function setSpaceBannerShade(claimed: Viewer, spaceId: string, shade: number): Promise<WriteResult<Space>> {
   const viewer = trusted(claimed);
   const space = spaceStore.byId(spaceId);
-  if (!space) return delay({ ok: false, errors: ['Space not found.'] });
-  if (!canEditSpacePictures(viewer, space)) return delay({ ok: false, errors: ['Only moderators and the super-admin can change this Space’s pictures.'] });
+  if (!space) return delay({ ok: false, errors: ['Room not found.'] });
+  if (!canEditSpacePictures(viewer, space)) return delay({ ok: false, errors: ['Only moderators and the super-admin can change this Room’s pictures.'] });
   if (!shadeOk(shade)) return delay({ ok: false, errors: [`The gradient goes from 0 to ${MAX_BANNER_SHADE}%.`] });
   const before = space.cover.shade ?? DEFAULT_BANNER_SHADE;
   const after = Math.round(shade);
@@ -1696,7 +1696,7 @@ function resolvePage(owner: PageOwner): ResolvedPage | null {
       if (!space) return null;
       return {
         name: space.name, area: 'space', description: space.description, showAvatar: space.showAvatar !== false,
-        canEdit: (v) => canEditSpaceAbout(v, space), denied: 'Only this Space’s moderators, community moderators and the super-admin can change this.',
+        canEdit: (v) => canEditSpaceAbout(v, space), denied: 'Only this Room’s moderators, community moderators and the super-admin can change this.',
         write: (patch) => adminStore.setSpaceSettings(space.id, { ...adminStore.spaceSettings(space.id), ...patch }),
       };
     }
@@ -1722,7 +1722,7 @@ function resolvePage(owner: PageOwner): ResolvedPage | null {
   }
 }
 
-const PAGE_NOT_FOUND: Record<PageOwner['kind'], string> = { space: 'Space not found.', event: 'Event not found.', project: 'Project not found.' };
+const PAGE_NOT_FOUND: Record<PageOwner['kind'], string> = { space: 'Room not found.', event: 'Event not found.', project: 'Project not found.' };
 
 /** Can this viewer use the page's Admin tab and edit its About text? */
 export function canEditPage(claimed: Viewer, owner: PageOwner): boolean {
@@ -1754,7 +1754,7 @@ export function setPageShowAvatar(claimed: Viewer, owner: PageOwner, on: boolean
   if (!viewer.member || !r.canEdit(viewer)) return delay({ ok: false, errors: [r.denied] });
   if (r.showAvatar === on) return delay({ ok: true, value: on });
   r.write({ showAvatar: on });
-  const what = owner.kind === 'space' ? 'the Space picture' : 'the picture';
+  const what = owner.kind === 'space' ? 'the Room picture' : 'the picture';
   adminStore.log({ actorId: viewer.member.id, area: r.area, summary: `Turned ${on ? 'on' : 'off'} ${what} on the banner of ${r.name}` });
   return delay({ ok: true, value: on });
 }
@@ -1825,8 +1825,8 @@ export function createSpace(claimed: Viewer, input: NewSpaceInput): Promise<Writ
   const name = input.name.trim();
   const tagline = input.tagline.trim();
   const description = normalizeRichText(input.description);
-  if (name.length < 3 || name.length > 60) errors.push('Space names need 3 to 60 characters.');
-  if (spaceStore.all().some((s) => s.name.toLowerCase() === name.toLowerCase())) errors.push('A Space with that name already exists.');
+  if (name.length < 3 || name.length > 60) errors.push('Room names need 3 to 60 characters.');
+  if (spaceStore.all().some((s) => s.name.toLowerCase() === name.toLowerCase())) errors.push('A Room with that name already exists.');
   if (tagline.length < 5 || tagline.length > 120) errors.push('Taglines need 5 to 120 characters.');
   const descLength = richTextLength(description);
   if (descLength < 10 || descLength > 600 || description.length > 1800) errors.push('Descriptions need 10 to 600 characters.');
@@ -1849,7 +1849,7 @@ export function createSpace(claimed: Viewer, input: NewSpaceInput): Promise<Writ
   adminStore.addSpace(space);
   for (const m of SPACE_MODULES) if (input.modules[m.id] === false) adminStore.setSpaceModule(space.id, m.id, false);
   for (const id of moderatorIds) membershipStore.add(id, space.id);
-  adminStore.log({ actorId: viewer.member!.id, area: 'space', summary: `Created the Space ${name}`, detail: visibilityWord(input.visibility) });
+  adminStore.log({ actorId: viewer.member!.id, area: 'space', summary: `Created the Room ${name}`, detail: visibilityWord(input.visibility) });
   return delay({ ok: true, value: spaceStore.byId(space.id)! });
 }
 
@@ -1897,7 +1897,7 @@ function checkEvent(input: NewEventInput) {
   if (location.length < 2 || location.length > 100) errors.push('Add where it happens (or “Online”).');
   if (summary.length < 10 || summary.length > 200) errors.push('Summaries need 10 to 200 characters.');
   if (richTextLength(description) > 2000 || description.length > 6000) errors.push('Keep the description under 2,000 characters.');
-  if (input.spaceId && !spaceStore.byId(input.spaceId)) errors.push('Choose a Space from the list.');
+  if (input.spaceId && !spaceStore.byId(input.spaceId)) errors.push('Choose a Room from the list.');
   if (input.status && !EVENT_STATUSES.some((s) => s.id === input.status)) errors.push('Choose a status from the list.');
   return { errors, title, location, summary, description, when, ends };
 }
@@ -1923,7 +1923,7 @@ export function createEvent(claimed: Viewer, input: NewEventInput): Promise<Writ
   // A Space moderator posting outside their Spaces is like any member: Filmmaker members submit.
   const mode = page === 'space' ? (viewer.member && tierRank(effectiveTier(viewer.member.id)) >= tierRank('filmmaker') ? 'submit' : 'none') : page;
   if (mode === 'none') return delay({ ok: false, errors: [viewer.member ? 'Hosting events comes with the Filmmaker membership and up.' : CONTENT_ONLY] });
-  if (mode === 'submit' && input.spaceId && !viewer.spaceIds.includes(input.spaceId)) return delay({ ok: false, errors: ['Choose a Space you belong to.'] });
+  if (mode === 'submit' && input.spaceId && !viewer.spaceIds.includes(input.spaceId)) return delay({ ok: false, errors: ['Choose a Room you belong to.'] });
   const { errors, title, location, summary, description, when, ends } = checkEvent(input);
   if (errors.length) return delay({ ok: false, errors });
   const event: CommunityEvent = {
@@ -1973,7 +1973,7 @@ export function updateEvent(claimed: Viewer, eventId: string, input: NewEventInp
   };
   const changed = changeList([
     ['title', event.title, next.title], ['kind', event.kind, next.kind], ['date and time', event.startsAt, next.startsAt],
-    ['place', event.location, next.location], ['Space', event.spaceId, next.spaceId], ['summary', event.summary, next.summary],
+    ['place', event.location, next.location], ['Room', event.spaceId, next.spaceId], ['summary', event.summary, next.summary],
     ['details', event.description, next.description], ['status', event.status ?? 'scheduled', next.status ?? 'scheduled'],
     ['end date', event.endsAt, next.endsAt], ['online', event.online, next.online], ['review', event.approval, next.approval],
   ]);
@@ -2013,7 +2013,7 @@ function checkProject(input: ProjectInput) {
   if (summary.length < 10 || summary.length > 300) errors.push('Summaries need 10 to 300 characters.');
   if (lookingFor.some((x) => x.length > 40)) errors.push('Keep each “looking for” entry under 40 characters.');
   if (deadline && (!/^\d{4}-\d{2}-\d{2}$/.test(deadline) || Number.isNaN(new Date(deadline).getTime()))) errors.push('Choose a real date for the deadline, or leave it empty.');
-  if (input.spaceId && !spaceStore.byId(input.spaceId)) errors.push('Choose a Space from the list.');
+  if (input.spaceId && !spaceStore.byId(input.spaceId)) errors.push('Choose a Room from the list.');
   if (input.status !== 'open' && input.status !== 'closed') errors.push('Choose open or closed.');
   return { errors, title, stage, summary, lookingFor, deadline };
 }
@@ -2057,7 +2057,7 @@ export function updateProject(claimed: Viewer, projectId: string, input: Project
   const changed = changeList([
     ['title', project.title, next.title], ['kind', project.kind, next.kind], ['stage', project.stage, next.stage],
     ['summary', project.summary, next.summary], ['looking for', project.lookingFor, next.lookingFor],
-    ['deadline', project.deadline, next.deadline], ['Space', project.spaceId, next.spaceId], ['status', project.status ?? 'open', next.status ?? 'open'],
+    ['deadline', project.deadline, next.deadline], ['Room', project.spaceId, next.spaceId], ['status', project.status ?? 'open', next.status ?? 'open'],
   ]);
   if (!changed) return delay({ ok: true, value: project });
   projectStore.upsert(next);
@@ -2113,7 +2113,7 @@ function resolveHero(owner: HeroOwner): ResolvedHero | null {
       if (!space) return null;
       return {
         name: `the banner of ${space.name}`, area: 'space', current: normalizeHero(space.hero),
-        canEdit: (v) => canEditSpacePictures(v, space), denied: 'Only this Space’s moderators, community moderators and the super-admin can change its banner.',
+        canEdit: (v) => canEditSpacePictures(v, space), denied: 'Only this Room’s moderators, community moderators and the super-admin can change its banner.',
         write: (hero) => adminStore.setSpaceSettings(space.id, { ...adminStore.spaceSettings(space.id), hero }),
       };
     }
@@ -2332,7 +2332,7 @@ export function addMember(claimed: Viewer, input: NewMemberInput): Promise<Write
   if (!isTierId(input.tierId)) errors.push('Choose a tier.');
   const spaceIds = [...new Set(input.spaceIds)].filter((id) => id !== LOUNGE_SPACE_ID);
   if (spaceIds.includes(seed.LAB_SPACE_ID)) errors.push('Indie Film Lab access only comes from an approved application.');
-  if (spaceIds.some((id) => !spaceStore.byId(id))) errors.push('Choose Spaces from the list.');
+  if (spaceIds.some((id) => !spaceStore.byId(id))) errors.push('Choose Rooms from the list.');
   if (errors.length) return delay({ ok: false, errors });
   const [from, to] = palette[store.all().length % palette.length]!;
   const member: Member = {
@@ -2971,10 +2971,10 @@ export function getSpaceInvites(claimed: Viewer, spaceId: string): Promise<Space
 export function createSpaceInvite(claimed: Viewer, spaceId: string, limits: { days: number; maxUses: number }): Promise<WriteResult<{ invite: SpaceInvite; token: string }>> {
   const viewer = trusted(claimed);
   const space = spaceStore.byId(spaceId);
-  if (!viewer.member || !space || !canDiscoverSpace(viewer, space) && !space.moderatorIds?.includes(viewer.member.id)) return delay({ ok: false, errors: ['Space not found.'] });
+  if (!viewer.member || !space || !canDiscoverSpace(viewer, space) && !space.moderatorIds?.includes(viewer.member.id)) return delay({ ok: false, errors: ['Room not found.'] });
   if (viewer.member.isAi) return delay({ ok: false, errors: ['AI accounts can’t make invite links.'] });
   if (space.id === seed.LOUNGE_SPACE_ID) return delay({ ok: false, errors: ['Everyone joins the Lounge automatically, so it needs no invite link.'] });
-  if (!canManageInvites(viewer, space)) return delay({ ok: false, errors: ['Only this Space’s moderators and Super Admins can make invite links.'] });
+  if (!canManageInvites(viewer, space)) return delay({ ok: false, errors: ['Only this Room’s moderators and Super Admins can make invite links.'] });
   const problems = inviteProblems(limits.days, limits.maxUses);
   if (problems.length) return delay({ ok: false, errors: problems });
   const token = newToken();

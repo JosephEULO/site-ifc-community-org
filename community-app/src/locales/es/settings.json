@@ -45,9 +45,9 @@
   },
   "Audiences": {
     "everyone": "Cualquier miembro",
-    "shared": "Personas de mis Espacios",
+    "shared": "Personas de mis Salas",
     "nobody": "Nadie",
-    "sharedAndConnections": "Personas de mis Espacios y mis conexiones"
+    "sharedAndConnections": "Personas de mis Salas y mis conexiones"
   },
   "NotificationsSection": {
     "title": "Notificaciones",
@@ -59,10 +59,10 @@
     "commentsHint": "En tus publicaciones y en los hilos en los que participas.",
     "events": "Eventos y talleres",
     "eventsHint": "Recordatorios de los eventos a los que confirmas asistencia.",
-    "spaceActivity": "Publicaciones nuevas en mis Espacios",
+    "spaceActivity": "Publicaciones nuevas en mis Salas",
     "messages": "Mensajes nuevos",
-    "live": "Sesiones en vivo en mis Espacios",
-    "liveHint": "Cuando alguien sale en vivo en un Espacio del que formas parte.",
+    "live": "Sesiones en vivo en mis Salas",
+    "liveHint": "Cuando alguien sale en vivo en una Sala de la que formas parte.",
     "lab": "Novedades de tu solicitud al Lab",
     "labHint": "Siempre activado, para que nunca te pierdas una decisión.",
     "digest": "Resumen por correo",
@@ -119,7 +119,7 @@
     "title": "Tus datos",
     "description": "Descarga todo lo que el Collective guarda sobre ti, o elimina tu cuenta.",
     "download": "Descargar mis datos",
-    "downloadHint": "Tu perfil, configuración, Espacios, publicaciones, comentarios y solicitud al Lab, en un solo archivo JSON.",
+    "downloadHint": "Tu perfil, configuración, Salas, publicaciones, comentarios y solicitud al Lab, en un solo archivo JSON.",
     "preparing": "Preparando…",
     "delete": "Eliminar mi cuenta",
     "deleteHint": "Elimina tu cuenta para siempre. Te pediremos que lo confirmes.",
@@ -135,7 +135,7 @@
       "profile": "Tu perfil: nombre, foto, portada, biografía, ubicación, roles y reels",
       "posts": "Tus publicaciones, con todos los comentarios y respuestas",
       "comments": "Tus comentarios y reacciones en publicaciones de otras personas",
-      "memberships": "Tus membresías de Espacios, tu configuración y tu inicio de sesión",
+      "memberships": "Tus membresías de Salas, tu configuración y tu inicio de sesión",
       "labAnswers": "Tus respuestas en la solicitud a Indie Film Lab"
     },
     "stays": {

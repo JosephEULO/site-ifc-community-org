@@ -27,7 +27,7 @@ async function writeAbout(name: string, text: string) {
   act(() => { editor.commands.focus(); editor.commands.selectAll(); editor.commands.insertContent(text); });
 }
 
-describe('a Space’s Admin tab', () => {
+describe('a Room’s Admin tab', () => {
   it('members see no Admin tab and no edit controls, on the banner or in About', async () => {
     const user = userEvent.setup();
     open('/spaces/crew-call', 'member');
@@ -35,11 +35,11 @@ describe('a Space’s Admin tab', () => {
     expect(screen.queryByRole('tab', { name: 'Admin' })).toBeNull();
     expect(screen.queryByRole('button', { name: /Change banner|Change picture|Edit slides/ })).toBeNull();
     await user.click(screen.getByRole('tab', { name: 'About' }));
-    expect(await screen.findByRole('heading', { name: 'About this Space' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'About this Room' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Edit About/ })).toBeNull();
   });
 
-  it('a Space’s own moderator (not a community moderator) sees it, with every control; the banner itself stays clean', async () => {
+  it('a Room’s own moderator (not a community moderator) sees it, with every control; the banner itself stays clean', async () => {
     adminStore.setSpaceSettings('space-crew', { moderatorIds: ['m-maya'] });
     const user = userEvent.setup();
     open('/spaces/crew-call', 'member');
@@ -50,7 +50,7 @@ describe('a Space’s Admin tab', () => {
     expect(within(panel).getByRole('button', { name: /^Change banner/ })).toBeInTheDocument();
     expect(within(panel).getByRole('button', { name: /^Change picture/ })).toBeInTheDocument();
     expect(within(panel).getByRole('button', { name: /^Edit slides/ })).toBeInTheDocument();
-    expect(within(panel).getByRole('switch', { name: 'Show the Space picture over the banner' })).toHaveAttribute('aria-checked', 'true');
+    expect(within(panel).getByRole('switch', { name: 'Show the Room picture over the banner' })).toHaveAttribute('aria-checked', 'true');
   });
 
   it('community moderators and Super Admins see it too', async () => {
@@ -62,15 +62,15 @@ describe('a Space’s Admin tab', () => {
     }
   });
 
-  it('the switch hides the Space picture over the banner, and is logged', async () => {
+  it('the switch hides the Room picture over the banner, and is logged', async () => {
     const user = userEvent.setup();
     open('/spaces/crew-call?tab=admin', 'moderator');
     await spaceHeading();
     expect(pagePicture()).toBeInTheDocument();
-    await user.click(await screen.findByRole('switch', { name: 'Show the Space picture over the banner' }));
+    await user.click(await screen.findByRole('switch', { name: 'Show the Room picture over the banner' }));
     await waitFor(() => expect(pagePicture()).toBeNull());
-    expect(screen.getByRole('switch', { name: 'Show the Space picture over the banner' })).toHaveAttribute('aria-checked', 'false');
-    expect(adminStore.audit().at(-1)).toMatchObject({ actorId: 'm-sam', summary: 'Turned off the Space picture on the banner of Crew Call' });
+    expect(screen.getByRole('switch', { name: 'Show the Room picture over the banner' })).toHaveAttribute('aria-checked', 'false');
+    expect(adminStore.audit().at(-1)).toMatchObject({ actorId: 'm-sam', summary: 'Turned off the Room picture on the banner of Crew Call' });
   });
 
   it('Edit About in the Admin tab opens the About editor; saving shows the new text and logs it', async () => {

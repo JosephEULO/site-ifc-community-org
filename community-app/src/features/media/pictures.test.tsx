@@ -27,7 +27,7 @@ describe('picture permissions', () => {
     expect((await setMemberPicture(maya, 'm-maya', 'avatar', { ...pic, zoom: 9 })).ok).toBe(false);
   });
 
-  it('Spaces and events: moderators, creators and the super-admin only', async () => {
+  it('Rooms and events: moderators, creators and the super-admin only', async () => {
     expect((await setSpacePicture(buildViewer('m-nia'), 'space-collective', 'banner', pic)).ok).toBe(false);
     expect((await setSpacePicture(buildViewer('m-joseph'), 'space-collective', 'avatar', pic)).ok).toBe(true);
     expect((await setEventPicture(buildViewer('m-nia'), 'e1', 'banner', pic)).ok).toBe(false);

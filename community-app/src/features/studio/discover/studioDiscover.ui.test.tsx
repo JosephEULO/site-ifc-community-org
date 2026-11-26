@@ -32,7 +32,7 @@ describe('Studio Discover v2 (Joey’s mockup, 2026-11-16)', () => {
     expect(screen.getByText(/Find people, projects, opportunities/)).toBeInTheDocument();
   });
 
-  it('features real projects, events, Spaces and casting calls, one kind after another', async () => {
+  it('features real projects, events, Rooms and casting calls, one kind after another', async () => {
     renderAt('/discover');
     const row = await featuredNow();
     const cards = within(row).getAllByRole('listitem');
@@ -42,7 +42,7 @@ describe('Studio Discover v2 (Joey’s mockup, 2026-11-16)', () => {
     expect(within(row).getByRole('link', { name: 'Graveyard Shift' })).toHaveAttribute('href', expect.stringMatching(/^\/(projects|challenges)\//));
     expect(within(row).queryByText(/Eternal \(Series\)|The Help Next Door/)).not.toBeInTheDocument();
     expect(within(cards[1]!).getByText('Event')).toBeInTheDocument();
-    expect(within(cards[2]!).getByText('Space')).toBeInTheDocument();
+    expect(within(cards[2]!).getByText('Room')).toBeInTheDocument();
     expect(within(row).getByRole('button', { name: 'Show more featured' })).toBeInTheDocument();
   });
 
@@ -104,9 +104,9 @@ describe('Studio Discover v2 (Joey’s mockup, 2026-11-16)', () => {
     expect(within(jobs).getByText(/^\d+ open$/)).toBeInTheDocument();
     expect(within(jobs).getByRole('link', { name: /Gaffer for a 3-day short.*Dec 5 to 7.*\$400\/day/ })).toBeInTheDocument();
     // Spaces: covers and member counts.
-    await userEvent.click(category(/^Spaces/));
-    const spaces = section('Spaces');
-    expect(within(spaces).getByText('Popular Spaces')).toBeInTheDocument();
+    await userEvent.click(category(/^Rooms/));
+    const spaces = section('Rooms');
+    expect(within(spaces).getByText('Popular Rooms')).toBeInTheDocument();
     expect(within(spaces).getAllByRole('link', { name: /\d+ members?$/ }).length).toBeGreaterThan(0);
   });
 
@@ -140,8 +140,8 @@ describe('Studio Discover v2 (Joey’s mockup, 2026-11-16)', () => {
     await featuredNow();
     expect(within(tabs()).getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
 
-    await userEvent.click(within(tabs()).getByRole('button', { name: 'Spaces' }));
-    expect(section('Active Spaces')).toBeInTheDocument();
+    await userEvent.click(within(tabs()).getByRole('button', { name: 'Rooms' }));
+    expect(section('Active Rooms')).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Featured Right Now' })).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Active Projects' })).not.toBeInTheDocument();
 
@@ -159,14 +159,14 @@ describe('Studio Discover v2 (Joey’s mockup, 2026-11-16)', () => {
     expect(await featuredNow()).toBeInTheDocument();
   });
 
-  it('joins a Space from the Spaces tab', async () => {
+  it('joins a Room from the Rooms tab', async () => {
     renderAt('/discover');
     await featuredNow();
-    await userEvent.click(within(tabs()).getByRole('button', { name: 'Spaces' }));
-    const spaces = section('Active Spaces');
+    await userEvent.click(within(tabs()).getByRole('button', { name: 'Rooms' }));
+    const spaces = section('Active Rooms');
     expect(within(spaces).getByRole('link', { name: /Open Lounge/ })).toHaveAttribute('href', '/spaces/lounge');
     await userEvent.click(within(spaces).getByRole('button', { name: "Join Actors' Studio" }));
-    expect(await within(section('Active Spaces')).findByRole('link', { name: /Open Actors' Studio/ }, W)).toHaveAttribute('href', '/spaces/actors-studio');
+    expect(await within(section('Active Rooms')).findByRole('link', { name: /Open Actors' Studio/ }, W)).toHaveAttribute('href', '/spaces/actors-studio');
   });
 
   it('hides a tab, a tile and its featured cards when the module is switched off', async () => {

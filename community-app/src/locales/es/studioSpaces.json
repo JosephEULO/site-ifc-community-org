@@ -2,21 +2,21 @@
   "Parts": {
     "members_one": "{{n}} miembro",
     "members_other": "{{n}} miembros",
-    "private": "Privado",
+    "private": "Privada",
     "failed": "No funcionó.",
     "unfeature": "Quitar de destacados",
     "feature": "Destacar",
     "seeChallenges": "Ver desafíos",
     "topicsOf": "Temas de {{name}}",
-    "featured": "Espacios destacados",
-    "earlier": "Espacios destacados anteriores",
-    "more": "Más Espacios destacados",
-    "joinToCreate": "Únete para crear un Espacio",
-    "create": "Crear un Espacio",
-    "request": "Solicitar un Espacio"
+    "featured": "Salas destacadas",
+    "earlier": "Salas destacadas anteriores",
+    "more": "Más Salas destacadas",
+    "joinToCreate": "Únete para crear una Sala",
+    "create": "Crear una Sala",
+    "request": "Solicitar una Sala"
   },
   "Request": {
-    "description": "Cuéntale al equipo para qué es el Espacio. Si se aprueba, se crea el Espacio y tú lo moderas.",
+    "description": "Cuéntale al equipo para qué es la Sala. Si se aprueba, se crea la Sala y tú la moderas.",
     "name": "Nombre",
     "tagline": "Lema",
     "taglinePlaceholder": "Una línea sobre para qué es",
@@ -24,29 +24,29 @@
     "who": "Quién puede unirse",
     "topics": "Temas (hasta {{limit}}, separados por comas)",
     "topicsPlaceholder": "Terror, efectos prácticos",
-    "why": "Por qué lo necesita el Colectivo (opcional)",
+    "why": "Por qué la necesita el Colectivo (opcional)",
     "cancel": "Cancelar",
     "send": "Enviar solicitud"
   },
   "Mine": {
     "leaveConfirm": "¿Salir de {{name}}?",
-    "title": "Mis Espacios",
-    "viewAll": "Ver todos",
-    "empty": "Únete a un Espacio para verlo aquí.",
+    "title": "Mis Salas",
+    "viewAll": "Ver todas",
+    "empty": "Únete a una Sala para verla aquí.",
     "newPosts": "Publicaciones nuevas",
     "more": "Más opciones para {{name}}",
     "open": "Abrir",
     "leave": "Salir"
   },
   "Events": {
-    "title": "Próximos eventos de los Espacios"
+    "title": "Próximos eventos de las Salas"
   },
   "About": {
-    "title": "Sobre los Espacios",
-    "body": "Los Espacios son comunidades temáticas dentro del Colectivo. Únete a los que ya existen o pide el tuyo para conectar con creativos afines, compartir tu trabajo, recibir comentarios y colaborar en proyectos."
+    "title": "Sobre las Salas",
+    "body": "Las Salas son comunidades temáticas dentro del Colectivo. Únete a las que ya existen o pide la tuya para conectar con creativos afines, compartir tu trabajo, recibir comentarios y colaborar en proyectos."
   },
   "Invites": {
-    "none": "No tienes invitaciones pendientes. Cuando los moderadores de un Espacio te inviten, aparecerá aquí.",
+    "none": "No tienes invitaciones pendientes. Cuando los moderadores de una Sala te inviten, aparecerá aquí.",
     "title": "Mis invitaciones",
     "by": "{{name}} te invitó",
     "youWere": "Te invitaron",
@@ -59,53 +59,53 @@
       "approved": "Aprobado",
       "declined": "No aprobado"
     },
-    "none": "Todavía no pediste ningún Espacio.",
+    "none": "Todavía no pediste ninguna Sala.",
     "title": "Mis solicitudes",
     "teamSaid": "El equipo dijo: “{{note}}”",
-    "open": "Abrir tu Espacio"
+    "open": "Abrir tu Sala"
   },
   "Page": {
     "tabs": {
-      "all": "Todos los Espacios",
-      "mine": "Mis Espacios",
+      "all": "Todas las Salas",
+      "mine": "Mis Salas",
       "explore": "Explorar",
       "invites": "Mis invitaciones",
       "requests": "Mis solicitudes"
     },
     "types": {
       "all": "Todos los tipos",
-      "public": "Abierto",
+      "public": "Abierta",
       "members": "Solo miembros",
-      "private": "Privado"
+      "private": "Privada"
     },
-    "photoLabel": "Encabezado de Espacios",
-    "title": "Espacios",
+    "photoLabel": "Encabezado de Salas",
+    "title": "Salas",
     "intro": "Comunidades por intereses para conectar, colaborar, aprender y crear en comunidad.",
-    "views": "Vistas de Espacios",
+    "views": "Vistas de Salas",
     "waiting": " pendientes",
-    "search": "Buscar Espacios",
-    "searchPlaceholder": "Buscar Espacios…",
+    "search": "Buscar Salas",
+    "searchPlaceholder": "Buscar Salas…",
     "type": "Tipo",
     "topic": "Tema",
     "allTopics": "Todos los temas",
     "layout": "Vista",
     "grid": "Cuadrícula",
     "list": "Lista",
-    "mine": "Mis Espacios",
-    "explore": "Espacios para explorar",
-    "all": "Todos los Espacios",
+    "mine": "Mis Salas",
+    "explore": "Salas para explorar",
+    "all": "Todas las Salas",
     "sortBy": "Ordenar por",
-    "active": "Más activos",
+    "active": "Más activas",
     "members": "Más miembros",
     "newest": "Más recientes",
     "name": "Nombre de la A a la Z",
-    "noneMine": "Todavía no te uniste a ningún Espacio",
-    "noMatch": "Todavía ningún Espacio coincide",
-    "noneMineBody": "Explora los Espacios y únete a los que encajen con tu trabajo.",
+    "noneMine": "Todavía no te uniste a ninguna Sala",
+    "noMatch": "Todavía ninguna Sala coincide",
+    "noneMineBody": "Explora las Salas y únete a las que encajen con tu trabajo.",
     "noMatchBody": "Prueba otra búsqueda, tipo o tema.",
-    "showing_one": "Mostrando {{shown}} de {{count}} Espacio",
-    "showing_other": "Mostrando {{shown}} de {{count}} Espacios",
+    "showing_one": "Mostrando {{shown}} de {{count}} Sala",
+    "showing_other": "Mostrando {{shown}} de {{count}} Salas",
     "loadMore": "Cargar más",
-    "aside": "Tus Espacios"
+    "aside": "Tus Salas"
   }
 }

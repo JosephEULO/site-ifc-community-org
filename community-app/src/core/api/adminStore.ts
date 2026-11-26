@@ -30,8 +30,8 @@ export const COMMUNITY_MODULES = [
   { id: 'jobs', label: 'Job board', description: 'Paid gigs and crew calls. Every job states its rate; Filmmaker tier and up post them.' },
   { id: 'rough_cuts', label: 'Rough Cuts', description: 'Works in progress shared for feedback by embedded link. Filmmaker tier and up share them.' },
   { id: 'screening', label: 'Screening room', description: 'Finished films by embedded link, listed by a moderator, with feedback, votes and awards.' },
-  { id: 'live', label: 'Live', description: 'Live sessions in Spaces: a pasted stream link or a join link, with a chat and questions. The Super Admin, community moderators and a Space’s moderators go live.' },
-  { id: 'demo_content', label: 'Demo content', description: 'Sample people, projects, Spaces, events and casting calls from your mockups, with their pictures, so the site looks lived-in while it grows. Members can message demo people, and an AI replies as them. Turning it off hides every demo item at once; real members and their content are never touched.' },
+  { id: 'live', label: 'Live', description: 'Live sessions in Rooms: a pasted stream link or a join link, with a chat and questions. The Super Admin, community moderators and a Room’s moderators go live.' },
+  { id: 'demo_content', label: 'Demo content', description: 'Sample people, projects, Rooms, events and casting calls from your mockups, with their pictures, so the site looks lived-in while it grows. Members can message demo people, and an AI replies as them. Turning it off hides every demo item at once; real members and their content are never touched.' },
   { id: 'fiscal_sponsorship', label: 'Fiscal Sponsorship', description: 'Members apply to have the Collective fiscally sponsor a film project; the team reviews each one, and approved projects get a page with a donate button. Starts off: switch it on once the nonprofit status is approved. Donations stay closed until you open them.' },
   { id: 'distributor_report_card', label: 'Distributor report card', description: 'In the Resource Library: members rate the distributors, festivals, sales agents and aggregators they have worked with, next to a distribution guide the team edits. Members only; moderators can hide reviews.' },
   { id: 'challenges', label: 'Challenges', description: 'Film challenges (weekly, monthly, festival) and the yearly Script to Screen. Each has a kickoff, a production period, a deadline and a screening, which show in Events. Members enter with a film link (or a script PDF); entries show in a gallery after the deadline, and the team picks the winners.' },
@@ -65,9 +65,9 @@ export type CommunityModuleId = (typeof COMMUNITY_MODULES)[number]['id'];
 
 /** Switches each Space has. */
 export const SPACE_MODULES = [
-  { id: 'activity', label: 'Activity', description: 'Posts and sharing in this Space.' },
-  { id: 'events', label: 'Events', description: "This Space's events." },
-  { id: 'members_list', label: 'Member list', description: 'Who belongs to this Space, for people allowed to see it.' },
+  { id: 'activity', label: 'Activity', description: 'Posts and sharing in this Room.' },
+  { id: 'events', label: 'Events', description: "This Room's events." },
+  { id: 'members_list', label: 'Member list', description: 'Who belongs to this Room, for people allowed to see it.' },
   { id: 'discussions', label: 'Discussions', description: 'Titled threads in categories, for longer conversations.' },
 ] as const;
 export type SpaceModuleId = (typeof SPACE_MODULES)[number]['id'];

@@ -67,7 +67,7 @@
     "audience": "Quem pode ver",
     "audiencePublic": "Prévia pública (qualquer pessoa)",
     "audienceMembers": "Membros do Collective",
-    "audienceSpaces": "Um Espaço de que você participa",
+    "audienceSpaces": "Uma Sala de que você participa",
     "simulateFailure": "Demo: fazer o próximo envio falhar",
     "uploadingNote": "Enviando… você pode continuar escrevendo.",
     "privacyNote": "Só você e as pessoas que você escolher vão ver isto.",
@@ -134,7 +134,7 @@
     "topBottom": "De cima para baixo",
     "zoom": "Zoom",
     "gradient": "Degradê",
-    "gradientHint": "Escurece a parte de baixo do banner para que o nome do Espaço continue fácil de ler.",
+    "gradientHint": "Escurece a parte de baixo do banner para que o nome da Sala continue fácil de ler.",
     "saveGradient": "Salvar degradê"
   },
   "StreamVideo": {

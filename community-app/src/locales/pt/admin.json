@@ -5,7 +5,7 @@
       "modules": "Módulos",
       "members": "Membros",
       "billing": "Cobrança",
-      "spaces": "Espaços",
+      "spaces": "Salas",
       "events": "Eventos",
       "roles": "Funções",
       "audit": "Registro de auditoria",
@@ -25,14 +25,14 @@
     "adminsOnlyBody": "Esta área é para o superadministrador da comunidade.",
     "eyebrow": "Superadministrador",
     "title": "Painel da comunidade",
-    "intro": "Aprovações do Lab, membros, cobrança, Espaços, eventos, chaves dos módulos, a lista de funções, a lixeira, a saúde do site, o suporte, os guias de IA, Ao vivo, a newsletter e as chaves de API. Cada alteração fica registrada, e desativar algo nunca o exclui.",
+    "intro": "Aprovações do Lab, membros, cobrança, Salas, eventos, chaves dos módulos, a lista de funções, a lixeira, a saúde do site, o suporte, os guias de IA, Ao vivo, a newsletter e as chaves de API. Cada alteração fica registrada, e desativar algo nunca o exclui.",
     "sectionsNav": "Seções da administração"
   },
   "Overview": {
     "pendingApplications": "Inscrições no Lab pendentes",
     "labMembers": "Membros do Lab",
     "members": "Membros",
-    "spaces": "Espaços"
+    "spaces": "Salas"
   },
   "keepIt": "Manter",
   "EventsPanel": {
@@ -52,7 +52,7 @@
     }
   },
   "trashKinds": {
-    "space": "Espaço",
+    "space": "Sala",
     "event": "Evento",
     "project": "Projeto",
     "post": "Publicação",
@@ -65,7 +65,7 @@
   },
   "TrashConfirm": {
     "body": {
-      "space": "Este Espaço desaparece agora para todos. Você pode restaurá-lo em Administração, Lixeira, por 30 dias.",
+      "space": "Esta Sala desaparece agora para todos. Você pode restaurá-la em Administração, Lixeira, por 30 dias.",
       "event": "Este evento desaparece agora para todos. Você pode restaurá-lo em Administração, Lixeira, por 30 dias.",
       "project": "Este projeto desaparece agora para todos. Você pode restaurá-lo em Administração, Lixeira, por 30 dias.",
       "post": "Esta publicação desaparece agora para todos. Você pode restaurá-la em Administração, Lixeira, por 30 dias.",
@@ -78,7 +78,7 @@
     "title": "Lixeira",
     "intro": "Tudo o que vai para a lixeira desaparece na hora para todos. Pode ser restaurado por 30 dias; depois, a manutenção diária remove para sempre. Indie Film Lab, the Lounge e as contas de superadministrador não podem ir para a lixeira.",
     "emptyTitle": "A lixeira está vazia",
-    "emptyBody": "Use “Mover para a lixeira” em uma publicação, comentário, evento, projeto, Espaço ou membro para removê-lo.",
+    "emptyBody": "Use “Mover para a lixeira” em uma publicação, comentário, evento, projeto, Sala ou membro para removê-lo.",
     "listLabel": "Na lixeira",
     "moved": "Movido em {{date}}.",
     "movedBy": "Movido em {{date}} por {{name}}.",
@@ -95,7 +95,7 @@
       "all": "Tudo",
       "lab": "Inscrições no Lab",
       "module": "Módulos",
-      "space": "Espaços",
+      "space": "Salas",
       "role": "Funções",
       "event": "Eventos",
       "project": "Projetos e desafios",
@@ -119,7 +119,7 @@
     "none": "nenhum",
     "fields": {
       "startsAt": "data e hora",
-      "spaceId": "Espaço",
+      "spaceId": "Sala",
       "moderatorIds": "moderadores",
       "lookingFor": "procurando",
       "displayName": "nome",
@@ -136,11 +136,11 @@
   },
   "ModulesPanel": {
     "communityTitle": "Módulos da comunidade",
-    "communityIntro": "Desativar um módulo o esconde para todos e mantém todo o seu conteúdo. Início, Espaços, a prévia do Lab e Administração estão sempre ativos. “Quem pode usar” define quais níveis têm cada módulo; você sempre tem acesso total.",
+    "communityIntro": "Desativar um módulo o esconde para todos e mantém todo o seu conteúdo. Início, Salas, a prévia do Lab e Administração estão sempre ativos. “Quem pode usar” define quais níveis têm cada módulo; você sempre tem acesso total.",
     "labApproval": "Quem pode usar: só com aprovação. O acesso ao Lab sempre depende da sua aprovação, seja qual for o nível da pessoa.",
-    "perSpaceTitle": "Por Espaço",
-    "perSpaceIntro": "Desative partes de um único Espaço sem mexer no resto da comunidade.",
-    "space": "Espaço",
+    "perSpaceTitle": "Por Sala",
+    "perSpaceIntro": "Desative partes de uma única Sala sem mexer no resto da comunidade.",
+    "space": "Sala",
     "inSpace": "{{module}} em {{space}}",
     "actions": {
       "projects": {
@@ -166,8 +166,8 @@
       "people_other": "{{n}} pessoas",
       "projects_one": "{{n}} projeto",
       "projects_other": "{{n}} projetos",
-      "spaces_one": "{{n}} Espaço",
-      "spaces_other": "{{n}} Espaços",
+      "spaces_one": "{{n}} Sala",
+      "spaces_other": "{{n}} Salas",
       "events_one": "{{n}} evento",
       "events_other": "{{n}} eventos",
       "castingCalls_one": "{{n}} teste de elenco",
@@ -186,7 +186,7 @@
     "removed": "Removidos: {{people}}, {{projects}}, {{spaces}}, {{events}} e {{castingCalls}}.",
     "kept": "Mantidos dos membros: {{posts}}, {{resources}} e {{castingCalls}}.",
     "removedWith": "Removidos com a demonstração: {{chats}}, {{rsvps}} e {{applications}}.",
-    "intro": "Terminou com a demonstração? Removê-la exclui todas as pessoas, projetos, Espaços, eventos e testes de elenco de demonstração. As publicações e os recursos dos próprios membros em Espaços de demonstração, e seus testes de elenco em projetos de demonstração, são mantidos e movidos antes. As conversas com pessoas de demonstração (incluindo as próprias mensagens), confirmações em eventos de demonstração, candidaturas a testes de elenco de demonstração, itens de demonstração salvos e salas ao vivo e reuniões em Espaços de demonstração são excluídos com a demonstração.",
+    "intro": "Terminou com a demonstração? Removê-la exclui todas as pessoas, projetos, Salas, eventos e testes de elenco de demonstração. As publicações e os recursos dos próprios membros em Salas de demonstração, e seus testes de elenco em projetos de demonstração, são mantidos e movidos antes. As conversas com pessoas de demonstração (incluindo as próprias mensagens), confirmações em eventos de demonstração, candidaturas a testes de elenco de demonstração, itens de demonstração salvos e sessões ao vivo e reuniões em Salas de demonstração são excluídos com a demonstração.",
     "confirm": "Remover todo o conteúdo de demonstração para sempre? As conversas dos membros com pessoas de demonstração (incluindo as próprias mensagens) e suas confirmações e candidaturas em itens de demonstração são excluídas junto. Não dá para desfazer.",
     "button": "Remover o conteúdo de demonstração"
   },
@@ -266,11 +266,11 @@
     },
     "live": {
       "label": "Ao vivo",
-      "description": "Sessões ao vivo nos Espaços: um link de transmissão colado ou um link para entrar, com chat e perguntas. O superadministrador, os moderadores da comunidade e os moderadores de um Espaço fazem transmissões ao vivo."
+      "description": "Sessões ao vivo nas Salas: um link de transmissão colado ou um link para entrar, com chat e perguntas. O superadministrador, os moderadores da comunidade e os moderadores de uma Sala fazem transmissões ao vivo."
     },
     "demo_content": {
       "label": "Conteúdo de demonstração",
-      "description": "Pessoas, projetos, Espaços, eventos e testes de elenco de exemplo das suas maquetes, com as imagens, para o site parecer movimentado enquanto cresce. Os membros podem enviar mensagens às pessoas de demonstração, e uma IA responde por elas. Desativar esconde todos os itens de demonstração de uma vez; membros reais e o conteúdo deles nunca são afetados."
+      "description": "Pessoas, projetos, Salas, eventos e testes de elenco de exemplo das suas maquetes, com as imagens, para o site parecer movimentado enquanto cresce. Os membros podem enviar mensagens às pessoas de demonstração, e uma IA responde por elas. Desativar esconde todos os itens de demonstração de uma vez; membros reais e o conteúdo deles nunca são afetados."
     },
     "fiscal_sponsorship": {
       "label": "Patrocínio fiscal",
@@ -356,15 +356,15 @@
   "spaceModules": {
     "activity": {
       "label": "Atividade",
-      "description": "Publicações e compartilhamentos neste Espaço."
+      "description": "Publicações e compartilhamentos nesta Sala."
     },
     "events": {
       "label": "Eventos",
-      "description": "Os eventos deste Espaço."
+      "description": "Os eventos desta Sala."
     },
     "members_list": {
       "label": "Lista de membros",
-      "description": "Quem faz parte deste Espaço, para as pessoas que podem ver."
+      "description": "Quem faz parte desta Sala, para as pessoas que podem ver."
     },
     "discussions": {
       "label": "Discussões",
@@ -372,15 +372,15 @@
     }
   },
   "visibility": {
-    "public": "Público",
+    "public": "Pública",
     "members": "Somente membros",
-    "private": "Privado, só com convite",
+    "private": "Privada, só com convite",
     "application": "Só com inscrição"
   },
   "visibilityExplainer": {
     "public": "Qualquer pessoa pode ler. Os membros do Collective podem entrar e publicar.",
     "members": "Qualquer membro do Collective pode entrar. As publicações ficam visíveis só para membros conectados.",
-    "private": "Só com convite. O Espaço e suas publicações ficam visíveis apenas para os membros dele.",
+    "private": "Só com convite. A Sala e suas publicações ficam visíveis apenas para os membros dela.",
     "application": "Visível para todos como prévia. Para entrar é preciso uma inscrição, analisada e aprovada manualmente."
   },
   "SpaceForm": {
@@ -391,14 +391,14 @@
     "moderators": "Moderadores"
   },
   "CreateSpaceDialog": {
-    "title": "Criar um Espaço",
-    "description": "Ele aparece em Espaços na hora. Todos os membros continuam no Lounge; isto adiciona um novo lugar para se reunir.",
+    "title": "Criar uma Sala",
+    "description": "Ela aparece em Salas na hora. Todos os membros continuam no Lounge; isto adiciona um novo lugar para se reunir.",
     "taglinePlaceholder": "Uma linha sobre para que serve",
-    "noApplication": "Espaços só com inscrição não estão disponíveis: o Indie Film Lab é o único.",
+    "noApplication": "Salas só com inscrição não estão disponíveis: o Indie Film Lab é a única.",
     "switches": "Chaves",
-    "moderatorsJoin": "Os moderadores entram no Espaço automaticamente.",
+    "moderatorsJoin": "Os moderadores entram na Sala automaticamente.",
     "creating": "Criando…",
-    "submit": "Criar Espaço"
+    "submit": "Criar Sala"
   },
   "SpaceEditor": {
     "title": "Editar {{name}}",
@@ -406,15 +406,15 @@
     "labOnly": "Só com inscrição. O Indie Film Lab é sempre só com inscrição, então o acesso só vem da sua aprovação.",
     "tierNeeded": "Nível necessário para entrar",
     "everyMember": "Todos os membros",
-    "tierHint": "Membros abaixo desse nível podem ver o Espaço, mas não entrar por conta própria. As pessoas adicionadas por você ou pelos moderadores, e as que entraram por link de convite ou código de desconto, mantêm o acesso.",
-    "confirmVisibility": "Mudar quem pode entrar de <strong>{{from}}</strong> para <strong>{{to}}</strong> muda quem pode ver as publicações deste Espaço. Salve de novo para confirmar.",
+    "tierHint": "Membros abaixo desse nível podem ver a Sala, mas não entrar por conta própria. As pessoas adicionadas por você ou pelos moderadores, e as que entraram por link de convite ou código de desconto, mantêm o acesso.",
+    "confirmVisibility": "Mudar quem pode entrar de <strong>{{from}}</strong> para <strong>{{to}}</strong> muda quem pode ver as publicações desta Sala. Salve de novo para confirmar.",
     "confirmSave": "Confirmar e salvar",
     "saveChanges": "Salvar alterações"
   },
   "SpacesPanel": {
-    "title": "Espaços",
-    "intro": "Crie Espaços e edite os detalhes de cada um, quem pode entrar e os moderadores. Os poderes dos moderadores ainda estão em aberto, então por enquanto eles aparecem na aba Sobre do Espaço.",
-    "create": "Criar um Espaço",
+    "title": "Salas",
+    "intro": "Crie Salas e edite os detalhes de cada uma, quem pode entrar e os moderadores. Os poderes dos moderadores ainda estão em aberto, então por enquanto eles aparecem na aba Sobre da Sala.",
+    "create": "Criar uma Sala",
     "memberCount_one": "{{n}} membro",
     "memberCount_other": "{{n}} membros",
     "moderators": "Moderadores: {{names}}",
@@ -422,15 +422,15 @@
     "editLabel": "Editar {{name}}"
   },
   "SpaceRequests": {
-    "title": "Pedidos de Espaços",
-    "none": "Nenhum pedido aguardando. Os membros pedem um Espaço na página Espaços.",
+    "title": "Pedidos de Salas",
+    "none": "Nenhum pedido aguardando. Os membros pedem uma Sala na página Salas.",
     "recent": "Respondidos recentemente",
     "approved": "aprovado",
     "declined": "recusado",
     "askedBy": "pedido por {{name}}",
     "topics": "Temas: {{topics}}",
     "why": "Por quê: {{reason}}",
-    "askedOn": "Pedido por {{name}} em {{date}}. Aprovar cria o Espaço com essa pessoa como moderadora.",
+    "askedOn": "Pedido por {{name}} em {{date}}. Aprovar cria a Sala com essa pessoa como moderadora.",
     "aMember": "um membro",
     "note": "Nota para a pessoa (opcional)",
     "noteLabel": "Nota sobre {{name}}",
@@ -468,7 +468,7 @@
   },
   "AddMemberDialog": {
     "addedTitle": "{{name}} já faz parte",
-    "addedDescription": "Agora é membro, no Lounge e nos Espaços que você escolheu.",
+    "addedDescription": "Agora é membro, no Lounge e nas Salas que você escolheu.",
     "addedBody": "A pessoa recebe um convite por e-mail que faz o login e pede que ela escolha a própria senha. Ninguém escolhe a senha por ela. O link vale por 7 dias; você pode enviá-lo de novo em Membros.",
     "noEmail": "Nenhum e-mail é enviado na prévia",
     "seeProfile": "Ver o perfil",
@@ -485,7 +485,7 @@
     "thirdRole": "Terceira função",
     "tier": "Nível",
     "free": "Grátis para sempre",
-    "spaces": "Espaços",
+    "spaces": "Salas",
     "lounge": "Lounge (todos)",
     "noLab": "O Indie Film Lab não aparece: o acesso ao Lab só vem de uma inscrição aprovada.",
     "adding": "Adicionando…",
@@ -493,7 +493,7 @@
   },
   "MembersPanel": {
     "title": "Membros",
-    "intro": "Todos, de A a Z pelo primeiro nome. Adicione pessoas você mesmo ou torne alguém moderador: os moderadores podem ocultar, fixar e editar publicações e comentários, e trocar as imagens de perfis, eventos e Espaços. Eles não podem alterar membros, módulos nem níveis.",
+    "intro": "Todos, de A a Z pelo primeiro nome. Adicione pessoas você mesmo ou torne alguém moderador: os moderadores podem ocultar, fixar e editar publicações e comentários, e trocar as imagens de perfis, eventos e Salas. Eles não podem alterar membros, módulos nem níveis.",
     "add": "Adicionar um membro",
     "superAdmin": "Superadministrador",
     "moderator": "Moderador",
@@ -655,7 +655,7 @@
   },
   "GuideSettingsForm": {
     "title": "Guias de IA: configurações compartilhadas",
-    "intro": "Cada guia é uma conta de IA sem poderes, mostrada com a etiqueta “IA” a menos que você a desative para esse guia: ele não pode aprovar nada, mudar configurações, ocultar publicações nem ler Espaços privados e mensagens de outras pessoas. Regras escolhem o trabalho dele; ele só escreve as palavras, e cada palavra é verificada antes. O nome, a personalidade e os Espaços de cada guia estão em <a>Administração, Guias</a>. Estes limites valem para todos.",
+    "intro": "Cada guia é uma conta de IA sem poderes, mostrada com a etiqueta “IA” a menos que você a desative para esse guia: ele não pode aprovar nada, mudar configurações, ocultar publicações nem ler Salas privadas e mensagens de outras pessoas. Regras escolhem o trabalho dele; ele só escreve as palavras, e cada palavra é verificada antes. O nome, a personalidade e as Salas de cada guia estão em <a>Administração, Guias</a>. Estes limites valem para todos.",
     "preview": "Prévia: nada é escrito",
     "notConnected": "Ainda não conectado: o provedor de IA. Adicione a chave em Administração, Chaves de API (um segredo do servidor também funciona). Os guias não escrevem nada até lá e até você ativá-los.",
     "stats": {
@@ -722,8 +722,8 @@
       "checkin_email": "E-mail de acompanhamento",
       "note_email": "Nota sua",
       "support_chat": "Chat de suporte",
-      "quiet": "Publicação em Espaço parado",
-      "space_welcome": "Novo membro do Espaço",
+      "quiet": "Publicação em Sala parada",
+      "space_welcome": "Novo membro da Sala",
       "chat": "Chat"
     }
   },
@@ -830,7 +830,7 @@
     "cameraOn": "Transmissão pela câmera ativada",
     "hosts": "Quem pode transmitir ao vivo pela câmera",
     "hostOptions": {
-      "same_as_embedded": "Igual à transmissão incorporada (o superadministrador, os moderadores da comunidade e os moderadores de um Espaço)",
+      "same_as_embedded": "Igual à transmissão incorporada (o superadministrador, os moderadores da comunidade e os moderadores de uma Sala)",
       "moderators": "Os moderadores da comunidade e o superadministrador",
       "super_admin": "Só o superadministrador"
     },
@@ -841,7 +841,7 @@
     "deleteAfter": "Excluir as gravações depois de alguns dias",
     "daysToKeep": "Dias para guardar",
     "meetings": "Reuniões",
-    "meetingsIntro": "Vídeo em grupo num Espaço, como oficinas e chamadas do Lounge: vários membros na câmera ao mesmo tempo, dentro da página. Os anfitriões são as pessoas que podem transmitir ao vivo naquele Espaço; podem entrar os membros que veem o Espaço e têm o nível de Ao vivo. As reuniões usam o Video SDK do Zoom, ou o Cloudflare Realtime quando o módulo dele estiver ativado em Administração, Módulos; cada um precisa das chaves em Administração, Chaves de API.",
+    "meetingsIntro": "Vídeo em grupo numa Sala, como oficinas e chamadas do Lounge: vários membros na câmera ao mesmo tempo, dentro da página. Os anfitriões são as pessoas que podem transmitir ao vivo naquela Sala; podem entrar os membros que veem a Sala e têm o nível de Ao vivo. As reuniões usam o Video SDK do Zoom, ou o Cloudflare Realtime quando o módulo dele estiver ativado em Administração, Módulos; cada um precisa das chaves em Administração, Chaves de API.",
     "meetingProvider": "Provedor das reuniões",
     "meetingProviders": {
       "zoom": "Zoom (Video SDK)",
@@ -883,7 +883,7 @@
   "GuidesPanel": {
     "adminOnly": "Só o superadministrador vê os guias.",
     "title": "Guias",
-    "intro": "Cada guia é uma conta de IA própria, com nome, personalidade, instruções e os Espaços onde atua. Ele nunca age no Indie Film Lab e não tem poderes. A etiqueta “IA” fica ativada a menos que você a desative. Todos os guias compartilham os limites e o limite de gasto de Administração, Guia de IA.",
+    "intro": "Cada guia é uma conta de IA própria, com nome, personalidade, instruções e as Salas onde atua. Ele nunca age no Indie Film Lab e não tem poderes. A etiqueta “IA” fica ativada a menos que você a desative. Todos os guias compartilham os limites e o limite de gasto de Administração, Guia de IA.",
     "new": "Novo guia",
     "list": "Seus guias",
     "default": "Padrão",
@@ -912,14 +912,14 @@
     "scopes": {
       "community": {
         "label": "A comunidade inteira",
-        "hint": "Boas-vindas, apresentações, marcos e e-mails, além dos Espaços que você escolher."
+        "hint": "Boas-vindas, apresentações, marcos e e-mails, além das Salas que você escolher."
       },
       "all_open": {
-        "label": "Todos os Espaços abertos",
-        "hint": "Todos os Espaços públicos e só para membros, inclusive os novos, além dos Espaços privados que você escolher."
+        "label": "Todas as Salas abertas",
+        "hint": "Todas as Salas públicas e só para membros, inclusive as novas, além das Salas privadas que você escolher."
       },
       "spaces": {
-        "label": "Só os Espaços que eu escolher",
+        "label": "Só as Salas que eu escolher",
         "hint": "Em nenhum outro lugar."
       },
       "draft": {
@@ -927,9 +927,9 @@
         "hint": "Não pode agir em lugar nenhum."
       }
     },
-    "privateSpaces": "Espaços privados onde também atua",
-    "itsSpaces": "Seus Espaços",
-    "neverLab": "Nunca o Indie Film Lab. Espaços privados só se você marcar.",
+    "privateSpaces": "Salas privadas onde também atua",
+    "itsSpaces": "Suas Salas",
+    "neverLab": "Nunca o Indie Film Lab. Salas privadas só se você marcar.",
     "instructions": "Instruções",
     "instructionsHint": "Para que serve este guia. Elas vêm depois das regras de segurança fixas e não podem mudá-las.",
     "personality": "Personalidade",
@@ -974,7 +974,7 @@
     "behaviours": {
       "welcomeOn": {
         "label": "Dar boas-vindas a quem chega",
-        "hint": "Uma publicação curta que menciona a pessoa e sugere pessoas e Espaços."
+        "hint": "Uma publicação curta que menciona a pessoa e sugere pessoas e Salas."
       },
       "introductionsOn": {
         "label": "Apresentar membros",
@@ -994,7 +994,7 @@
       },
       "startersOn": {
         "label": "Puxar conversas",
-        "hint": "Uma pergunta aberta algumas vezes por semana em cada um dos seus Espaços."
+        "hint": "Uma pergunta aberta algumas vezes por semana em cada uma das suas Salas."
       },
       "nudgesOn": {
         "label": "Reanimar perguntas sem resposta",
@@ -1005,8 +1005,8 @@
         "hint": "Uma palavra simpática numa publicação que ninguém respondeu ainda."
       },
       "spaceWelcomeOn": {
-        "label": "Dar boas-vindas aos novos membros do Espaço",
-        "hint": "Uma boas-vindas curta quando alguém entra em um dos seus Espaços."
+        "label": "Dar boas-vindas aos novos membros da Sala",
+        "hint": "Uma boas-vindas curta quando alguém entra em uma das suas Salas."
       },
       "repliesOn": {
         "label": "Responder quando mencionado",
@@ -1522,7 +1522,7 @@
       "1": "Stripe: webhooks"
     }
   },
-  "aSpace": "um Espaço",
+  "aSpace": "uma Sala",
   "StripeConnection": {
     "intro": "Conecte aqui a conta do Stripe do Collective. A chave secreta e o segredo de assinatura do webhook são guardados criptografados, nunca mais são mostrados (só os 4 últimos caracteres) e só o servidor os usa. Comece com chaves de teste; mude para chaves de produção quando estiver pronto para receber pagamentos.",
     "status": "Status",
@@ -1582,7 +1582,7 @@
   },
   "DiscountCodes": {
     "title": "Códigos de desconto",
-    "intro": "Desconto em porcentagem ou valor, com data de término e limite de usos opcionais. Um código também pode adicionar o membro aos Espaços escolhidos (inclusive privados) quando o Stripe confirma o pagamento. Um código nunca pode adicionar ninguém ao Indie Film Lab. Crie o código promocional correspondente no Stripe (Products, Coupons) e cole o ID.",
+    "intro": "Desconto em porcentagem ou valor, com data de término e limite de usos opcionais. Um código também pode adicionar o membro às Salas escolhidas (inclusive privadas) quando o Stripe confirma o pagamento. Um código nunca pode adicionar ninguém ao Indie Film Lab. Crie o código promocional correspondente no Stripe (Products, Coupons) e cole o ID.",
     "new": "Novo código de desconto",
     "code": "Código",
     "kind": "Tipo",
@@ -1592,7 +1592,7 @@
     "amount": "Valor ($)",
     "useLimit": "Limite de usos (opcional)",
     "promoId": "ID do código promocional no Stripe",
-    "alsoAdd": "Adicionar também a estes Espaços (opcional)",
+    "alsoAdd": "Adicionar também a estas Salas (opcional)",
     "make": "Criar código",
     "none": "Ainda não há códigos.",
     "used": "usado {{used}} vezes",
@@ -1607,10 +1607,10 @@
   },
   "Ambassadors": {
     "title": "Embaixadores",
-    "intro": "Membros que você convida para o programa de indicações. Cada um recebe um selo de embaixador, um link de indicação e um pequeno painel, e pode cuidar de um Espaço de grupo como moderador, nada mais. Ser embaixador nunca dá acesso ao Lab, um nível ou uma função.",
+    "intro": "Membros que você convida para o programa de indicações. Cada um recebe um selo de embaixador, um link de indicação e um pequeno painel, e pode cuidar de uma Sala de grupo como moderador, nada mais. Ser embaixador nunca dá acesso ao Lab, um nível ou uma função.",
     "add": "Adicionar um embaixador",
     "hosts": "Cuida de (opcional)",
-    "noSpace": "Nenhum Espaço",
+    "noSpace": "Nenhuma Sala",
     "none": "Ainda não há embaixadores.",
     "hostsSpace": "cuida de {{space}}",
     "removeLabel": "Remover {{name}} do programa de embaixadores"
@@ -1686,8 +1686,8 @@
         "description": "Os próximos eventos da comunidade."
       },
       "community": {
-        "label": "Um espaço para cada um",
-        "description": "Os Espaços da comunidade."
+        "label": "Uma sala para cada um",
+        "description": "As Salas da comunidade."
       },
       "preview": {
         "label": "Uma olhada por dentro",

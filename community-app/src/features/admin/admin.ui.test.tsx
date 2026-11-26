@@ -29,7 +29,7 @@ describe('Super-admin tools UI', () => {
     }
   });
 
-  it('renames a Space and the new name shows on its page', async () => {
+  it('renames a Room and the new name shows on its page', async () => {
     useSession.setState({ accountId: 'admin' });
     const user = userEvent.setup();
     const { view } = renderAt('/admin?tab=spaces');
@@ -47,7 +47,7 @@ describe('Super-admin tools UI', () => {
     expect(await screen.findByRole('heading', { name: 'Crew Call NYC', level: 1 })).toBeInTheDocument();
   });
 
-  it('asks for confirmation before changing who can join a Space', async () => {
+  it('asks for confirmation before changing who can join a Room', async () => {
     useSession.setState({ accountId: 'admin' });
     const user = userEvent.setup();
     renderAt('/admin?tab=spaces');

@@ -92,7 +92,7 @@ describe('piece 6 with VITE_BACKEND=cloudflare', () => {
 });
 
 describe('VITE_BACKEND=cloudflare', () => {
-  it('pieces 1 to 3 have moved: accounts, profiles, the feed, moderation, the Lab, Spaces, invite links and notifications', async () => {
+  it('pieces 1 to 3 have moved: accounts, profiles, the feed, moderation, the Lab, Rooms, invite links and notifications', async () => {
     vi.stubEnv('VITE_BACKEND', 'cloudflare');
     vi.resetModules();
     const api = await import('./index');

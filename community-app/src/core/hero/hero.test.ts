@@ -109,7 +109,7 @@ describe('Slider Revolution embed line', () => {
 });
 
 describe('who changes slides', () => {
-  it('Spaces: the Space’s moderators, community moderators and Super Admins, not other members', async () => {
+  it('Spaces: the Room’s moderators, community moderators and Super Admins, not other members', async () => {
     expect(canEditHero(maya(), crew)).toBe(false);
     expect((await addHeroSlide(maya(), crew, pictureSlide)).ok).toBe(false);
     adminStore.setSpaceSettings('space-crew', { moderatorIds: ['m-sam', 'm-maya'] });
@@ -206,7 +206,7 @@ describe('editing slides', () => {
 describe('Slider Revolution: Super Admins only', () => {
   const sr = { ...DEFAULT_HERO_SETTINGS, mode: 'slider_revolution' as const, sliderRevolutionKey: 'abcd1234' };
 
-  it('refuses moderators and Space moderators, on any hero', async () => {
+  it('refuses moderators and Room moderators, on any hero', async () => {
     expect((await setHeroSettings(sam(), crew, sr)).ok).toBe(false);
     expect((await setHeroSettings(sam(), { kind: 'member', id: 'm-maya' }, sr)).ok).toBe(false);
     expect((await setHeroSettings(maya(), { kind: 'member', id: 'm-maya' }, sr)).ok).toBe(false);

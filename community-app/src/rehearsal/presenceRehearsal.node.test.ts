@@ -49,8 +49,8 @@ describe.skipIf(!seed || typeof window !== 'undefined')('switch rehearsal: who�
     expect((await checker.upload(ana.token, `${ben.id}/post/abcdefgh12.webp`)).allowed, 'not in someone else’s folder').toBe(false);
     expect(await checker.upload(null, `${ana.id}/post/abcdefgh12.webp`), 'a visitor').toEqual({ userId: null, allowed: false });
     expect((await checker.upload(ana.token, `${ana.id}/picture/profile/${ana.id}/avatar/abcdefgh12.webp`)).allowed, 'her own avatar').toBe(true);
-    expect((await checker.upload(ana.token, `${ana.id}/picture/space/${spaceId}/banner/abcdefgh12.webp`)).allowed, 'not a Space banner').toBe(false);
-    expect((await checker.upload(mod.token, `${mod.id}/picture/space/${spaceId}/banner/abcdefgh12.webp`)).allowed, 'the Space’s moderator may').toBe(true);
+    expect((await checker.upload(ana.token, `${ana.id}/picture/space/${spaceId}/banner/abcdefgh12.webp`)).allowed, 'not a Room banner').toBe(false);
+    expect((await checker.upload(mod.token, `${mod.id}/picture/space/${spaceId}/banner/abcdefgh12.webp`)).allowed, 'the Room’s moderator may').toBe(true);
     expect(typeof (await checker.read(ana.token, 'post-images', `${ana.id}/abcdefgh12.webp`)), 'a read check answers yes or no').toBe('boolean');
   });
 });

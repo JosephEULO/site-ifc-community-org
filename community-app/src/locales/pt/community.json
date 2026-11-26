@@ -56,7 +56,7 @@
       "near": "Membros perto de você",
       "calls": "Chamadas abertas para atores e equipe",
       "posts": "Posts em destaque da semana",
-      "spaces": "Novos Espaços"
+      "spaces": "Novas Salas"
     },
     "postKinds": {
       "question": "Pergunta",
@@ -78,7 +78,7 @@
     "start": "Começar uma discussão",
     "emptyTitle": "Ainda não há discussões",
     "emptyStart": "Comece a primeira.",
-    "emptyJoin": "Entre neste Espaço para começar uma.",
+    "emptyJoin": "Entre nesta Sala para começar uma.",
     "pinned": "Fixado",
     "repliesWord_one": "resposta",
     "repliesWord_other": "respostas",
@@ -159,15 +159,15 @@
     "results_other": "{{count}} resultados para “{{query}}”",
     "tags": "Tags",
     "posts": "Posts",
-    "spaces": "Espaços",
+    "spaces": "Salas",
     "events": "Eventos",
     "projects": "Projetos e desafios",
     "resources": "Recursos",
     "eyebrow": "Encontrar",
-    "intro": "Posts, membros, Espaços, eventos, projetos, recursos e #tags. Você só vê o que tem permissão para ver.",
+    "intro": "Posts, membros, Salas, eventos, projetos, recursos e #tags. Você só vê o que tem permissão para ver.",
     "searchLabel": "Pesquisar na comunidade",
     "placeholder": "Tente “gaffer”, “Tráfico” ou “#curtas”",
-    "signedOut": "Sem entrar, a pesquisa cobre posts públicos, Espaços e tags. <a>Entre de graça</a> para pesquisar membros, eventos e mais.",
+    "signedOut": "Sem entrar, a pesquisa cobre posts públicos, Salas e tags. <a>Entre de graça</a> para pesquisar membros, eventos e mais.",
     "popularTags": "Tags populares",
     "popularTagsMonth": "Tags populares neste mês"
   },
@@ -184,13 +184,13 @@
   "Welcome": {
     "finishProfile": "Complete seu perfil",
     "finishProfileBody": "Adicione suas funções, uma foto e seus trabalhos.",
-    "joinSpace": "Entre em um Espaço",
+    "joinSpace": "Entre em uma Sala",
     "joinSpaceBody": "Roteiristas, som, produtores e mais.",
     "comeToEvent": "Venha a um evento",
     "comeToEventBody": "Oficinas, exibições e encontros.",
     "joinFree": "Entre de graça",
     "joinFreeBody": "A participação na comunidade é gratuita para sempre.",
-    "lookAround": "Conheça os Espaços",
+    "lookAround": "Conheça as Salas",
     "lookAroundBody": "Veja sobre o que os membros conversam.",
     "seeEvents": "Ver próximos eventos",
     "seeEventsBody": "Oficinas, exibições e encontros."

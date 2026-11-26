@@ -13,7 +13,7 @@
     "details": "Ver los detalles"
   },
   "LabPage": {
-    "eyebrow": "Un Espacio dentro del Indie Film Collective",
+    "eyebrow": "Una Sala dentro del Indie Film Collective",
     "intro": "Un taller abierto para narradores independientes: oficio, psicología y el negocio de hacer cine sin esperar permiso. Filma con lo que tengas, junto a gente que te ayudará a hacerlo mejor.",
     "inviteLinks": "Enlaces de invitación para solicitar",
     "insideTitle": "Qué hay dentro",
@@ -88,7 +88,7 @@
     "apply": "Solicita unirte al Lab",
     "adminContext": "la página de Indie Film Lab",
     "inviteLinks": "Enlaces de invitación",
-    "inviteNote": "Solo los moderadores de este Espacio y los Super Admins pueden crear enlaces de invitación.",
+    "inviteNote": "Solo los moderadores de esta Sala y los Super Admins pueden crear enlaces de invitación.",
     "insideTitle": "Qué pasa en el Lab",
     "previewsTitle": "Próximamente en el Lab",
     "howTitle": "Cómo funciona la membresía",
@@ -166,7 +166,7 @@
     },
     "declined": {
       "title": "Tu solicitud no fue aceptada esta vez",
-      "body": "Gracias por solicitarlo. Sigues siendo miembro de pleno derecho del Collective, con todos sus Espacios y eventos."
+      "body": "Gracias por solicitarlo. Sigues siendo miembro de pleno derecho del Collective, con todas sus Salas y eventos."
     },
     "fromJoseph": "Joseph, {{when}}",
     "sent": "Enviada {{when}}",
@@ -187,7 +187,7 @@
     "yourTitle": "Tu solicitud al Lab",
     "intro": "Joseph lee y decide cada solicitud personalmente. Enviar una nunca abre el Lab por sí sola.",
     "signInTitle": "Empieza con un perfil gratuito del Collective",
-    "signInBody": "Indie Film Lab es un Espacio dentro del Indie Film Collective, así que solicitas con tu perfil del Collective. Lleva un par de minutos y no cuesta nada.",
+    "signInBody": "Indie Film Lab es una Sala dentro del Indie Film Collective, así que solicitas con tu perfil del Collective. Lleva un par de minutos y no cuesta nada.",
     "join": "Únete al Collective",
     "backToLab": "Volver a la vista previa del Lab",
     "closedTitle": "Las solicitudes están en pausa por ahora",

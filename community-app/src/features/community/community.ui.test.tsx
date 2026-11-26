@@ -94,7 +94,7 @@ describe('events, search and saved posts', () => {
 });
 
 describe('discussions, the library and Discover', () => {
-  it('starts a discussion in a Space and lists it', async () => {
+  it('starts a discussion in a Room and lists it', async () => {
     useSession.setState({ accountId: 'moderator' });
     const user = userEvent.setup();
     renderAt('/spaces/crew-call?tab=discussions');

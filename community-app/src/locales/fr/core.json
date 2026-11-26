@@ -129,7 +129,7 @@
     }
   },
   "Operations": {
-    "draftHelpText": "À propos d’Indie Film Collective\nIndie Film Collective est une communauté de cinéastes indépendants : acteurs, scénaristes, équipes techniques et toutes celles et ceux qui font des films. L’adhésion commence gratuitement.\n\nAdhésion et niveaux\nL’adhésion à la communauté est gratuite pour toujours. Quatre niveaux payants (Emerging Storyteller, Talent, Filmmaker et Studio) ouvrent davantage le site, comme Projets et Acteurs et équipe. Choisissez ou changez de niveau dans Paramètres, Adhésion.\n\nFacturation\nPour changer de niveau, mettre à jour votre carte, voir vos reçus ou résilier, ouvrez Paramètres, Adhésion, puis Gérer la facturation. Les paiements sont gérés par Stripe ; les données de votre carte n’arrivent jamais sur le site de la communauté. Si vous résiliez, vous gardez votre niveau jusqu’à la fin de la période payée. Si un paiement échoue, vous gardez votre niveau pendant un court délai de grâce, le temps de mettre à jour votre carte.\n\nIndie Film Lab\nIndie Film Lab est un Espace privé pour les cinéastes qui posent leur candidature et sont acceptés. Postulez depuis la page du Lab. Chaque candidature est lue et décidée par le fondateur de la communauté ; il n’y a pas d’approbation automatique, et l’assistance ne peut ni accélérer la décision ni vous l’annoncer à l’avance. Vous recevrez un e-mail dès qu’il y aura du nouveau, et vous pouvez suivre l’état de votre candidature sur la page du Lab.\n\nVotre profil et vos paramètres\nModifiez votre profil depuis votre page de profil. Choisissez dans Paramètres qui peut voir votre profil, vous identifier et vous écrire. Vous pouvez télécharger vos données ou supprimer votre compte dans Paramètres, Compte.\n\nEspaces\nLes Espaces sont des groupes autour d’un métier, d’un lieu ou d’un projet. Rejoignez les Espaces ouverts depuis la page Espaces. Les Espaces privés nécessitent un lien d’invitation d’un modérateur.\n\nSignaler un problème\nPour signaler une publication ou un commentaire, ouvrez son menu et choisissez Signaler. Pour signaler un bug du site, utilisez Signaler un bug sur la page Aide, ou expliquez à l’assistant d’aide ce qui s’est passé.",
+    "draftHelpText": "À propos d’Indie Film Collective\nIndie Film Collective est une communauté de cinéastes indépendants : acteurs, scénaristes, équipes techniques et toutes celles et ceux qui font des films. L’adhésion commence gratuitement.\n\nAdhésion et niveaux\nL’adhésion à la communauté est gratuite pour toujours. Quatre niveaux payants (Emerging Storyteller, Talent, Filmmaker et Studio) ouvrent davantage le site, comme Projets et Acteurs et équipe. Choisissez ou changez de niveau dans Paramètres, Adhésion.\n\nFacturation\nPour changer de niveau, mettre à jour votre carte, voir vos reçus ou résilier, ouvrez Paramètres, Adhésion, puis Gérer la facturation. Les paiements sont gérés par Stripe ; les données de votre carte n’arrivent jamais sur le site de la communauté. Si vous résiliez, vous gardez votre niveau jusqu’à la fin de la période payée. Si un paiement échoue, vous gardez votre niveau pendant un court délai de grâce, le temps de mettre à jour votre carte.\n\nIndie Film Lab\nIndie Film Lab est un Salon privé pour les cinéastes qui posent leur candidature et sont acceptés. Postulez depuis la page du Lab. Chaque candidature est lue et décidée par le fondateur de la communauté ; il n’y a pas d’approbation automatique, et l’assistance ne peut ni accélérer la décision ni vous l’annoncer à l’avance. Vous recevrez un e-mail dès qu’il y aura du nouveau, et vous pouvez suivre l’état de votre candidature sur la page du Lab.\n\nVotre profil et vos paramètres\nModifiez votre profil depuis votre page de profil. Choisissez dans Paramètres qui peut voir votre profil, vous identifier et vous écrire. Vous pouvez télécharger vos données ou supprimer votre compte dans Paramètres, Compte.\n\nSalons\nLes Salons sont des groupes autour d’un métier, d’un lieu ou d’un projet. Rejoignez les Salons ouverts depuis la page Salons. Les Salons privés nécessitent un lien d’invitation d’un modérateur.\n\nSignaler un problème\nPour signaler une publication ou un commentaire, ouvrez son menu et choisissez Signaler. Pour signaler un bug du site, utilisez Signaler un bug sur la page Aide, ou expliquez à l’assistant d’aide ce qui s’est passé.",
     "demoHelper": "Aperçu : une démo scénarisée de l’assistant IA qui cite le texte d’aide. Sur le site en ligne, Claude rédige les réponses.",
     "acceptInviteDemo": "Cet aperçu utilise des comptes de démo, donc les liens d’invitation ne connectent personne. Sur le site en ligne, ce lien connecte le nouveau membre et lui demande de choisir un mot de passe."
   },
@@ -479,11 +479,11 @@
     "discussionBody": "Écrivez quelque chose pour lancer la discussion."
   },
   "Spaces": {
-    "name": "Le nom d’un Espace compte de 3 à 60 caractères.",
+    "name": "Le nom d’un Salon compte de 3 à 60 caractères.",
     "tagline": "Le slogan compte de 5 à 120 caractères.",
-    "description": "Dites-nous à quoi sert l’Espace en 10 caractères ou plus.",
+    "description": "Dites-nous à quoi sert le Salon en 10 caractères ou plus.",
     "visibility": "Choisissez qui peut rejoindre.",
-    "topics": "Un Espace peut avoir jusqu’à 5 thèmes.",
+    "topics": "Un Salon peut avoir jusqu’à 5 thèmes.",
     "reason": "La raison peut compter jusqu’à 1 000 caractères."
   },
   "CardLayout": {
@@ -578,7 +578,7 @@
       "note_email": "Note de votre part",
       "support_chat": "Discussion avec l’assistance",
       "quiet": "Publication sans réponse",
-      "space_welcome": "Nouveau membre de l’Espace",
+      "space_welcome": "Nouveau membre du Salon",
       "chat": "Discussion"
     },
     "chat": {

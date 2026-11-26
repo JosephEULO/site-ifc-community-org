@@ -22,7 +22,7 @@
     "actors": "Comédiens",
     "above-the-line": "Above-the-Line",
     "below-the-line": "Below-the-Line",
-    "spaces": "Espaces",
+    "spaces": "Salons",
     "projects": "Projets",
     "events": "Événements",
     "rough-cuts": "Rough Cuts",
@@ -266,8 +266,8 @@
     "discoverMore": "En découvrir plus",
     "featured": "Membres à la une",
     "browse": "Parcourir",
-    "yourSpaces": "Vos Espaces",
-    "noSpaces": "Vous n’avez encore rejoint aucun Espace."
+    "yourSpaces": "Vos Salons",
+    "noSpaces": "Vous n’avez encore rejoint aucun Salon."
   },
   "Projects": {
     "seeking": "Recherche : {{roles}}",
@@ -291,7 +291,7 @@
       "featured-projects": "Projets à la une",
       "community-glance": "La communauté en un coup d’œil",
       "featured-members": "Membres à la une",
-      "your-spaces": "Vos Espaces",
+      "your-spaces": "Vos Salons",
       "members-online": "Membres en ligne",
       "upcoming-events": "Événements à venir",
       "lab-card": "Indie Film Lab"

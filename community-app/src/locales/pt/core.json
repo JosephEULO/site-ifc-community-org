@@ -129,7 +129,7 @@
     }
   },
   "Operations": {
-    "draftHelpText": "Sobre o Indie Film Collective\nO Indie Film Collective é uma comunidade para cineastas independentes: atores, roteiristas, equipe técnica e todo mundo que faz cinema. A assinatura começa grátis.\n\nAssinatura e níveis\nA assinatura da comunidade é grátis para sempre. Quatro níveis pagos (Emerging Storyteller, Talent, Filmmaker e Studio) liberam mais partes do site, como Projetos e Elenco e equipe. Escolha ou mude seu nível em Configurações, Assinatura.\n\nCobrança\nPara mudar de nível, atualizar seu cartão, ver recibos ou cancelar, abra Configurações, Assinatura e depois Gerenciar cobrança. Os pagamentos são processados pela Stripe; os dados do seu cartão nunca chegam ao site da comunidade. Se você cancelar, mantém seu nível até o fim do período pago. Se um pagamento falhar, você mantém seu nível por um curto período de carência enquanto atualiza seu cartão.\n\nIndie Film Lab\nO Indie Film Lab é um Espaço privado para cineastas que se candidatam e são aceitos. Candidate-se pela página do Lab. Cada candidatura é lida e decidida pelo fundador da comunidade; não há aprovação automática, e o suporte não consegue acelerar nem antecipar uma decisão. Você vai receber um e-mail quando houver novidades e pode ver o status da sua candidatura na página do Lab.\n\nSeu perfil e suas configurações\nEdite seu perfil pela sua página de perfil. Em Configurações, escolha quem pode ver seu perfil, marcar você e enviar mensagens. Você pode baixar seus dados ou excluir sua conta em Configurações, Conta.\n\nEspaços\nEspaços são grupos para um ofício, um lugar ou um projeto. Entre nos Espaços abertos pela página Espaços. Espaços privados precisam de um link de convite de um moderador.\n\nRelatar um problema\nPara denunciar uma publicação ou um comentário, use o menu dela e escolha Denunciar. Para relatar um erro no site, use Relatar um erro na página de Ajuda, ou conte ao assistente de suporte o que aconteceu.",
+    "draftHelpText": "Sobre o Indie Film Collective\nO Indie Film Collective é uma comunidade para cineastas independentes: atores, roteiristas, equipe técnica e todo mundo que faz cinema. A assinatura começa grátis.\n\nAssinatura e níveis\nA assinatura da comunidade é grátis para sempre. Quatro níveis pagos (Emerging Storyteller, Talent, Filmmaker e Studio) liberam mais partes do site, como Projetos e Elenco e equipe. Escolha ou mude seu nível em Configurações, Assinatura.\n\nCobrança\nPara mudar de nível, atualizar seu cartão, ver recibos ou cancelar, abra Configurações, Assinatura e depois Gerenciar cobrança. Os pagamentos são processados pela Stripe; os dados do seu cartão nunca chegam ao site da comunidade. Se você cancelar, mantém seu nível até o fim do período pago. Se um pagamento falhar, você mantém seu nível por um curto período de carência enquanto atualiza seu cartão.\n\nIndie Film Lab\nO Indie Film Lab é uma Sala privada para cineastas que se candidatam e são aceitos. Candidate-se pela página do Lab. Cada candidatura é lida e decidida pelo fundador da comunidade; não há aprovação automática, e o suporte não consegue acelerar nem antecipar uma decisão. Você vai receber um e-mail quando houver novidades e pode ver o status da sua candidatura na página do Lab.\n\nSeu perfil e suas configurações\nEdite seu perfil pela sua página de perfil. Em Configurações, escolha quem pode ver seu perfil, marcar você e enviar mensagens. Você pode baixar seus dados ou excluir sua conta em Configurações, Conta.\n\nSalas\nSalas são grupos para um ofício, um lugar ou um projeto. Entre nas Salas abertas pela página Salas. Salas privadas precisam de um link de convite de um moderador.\n\nRelatar um problema\nPara denunciar uma publicação ou um comentário, use o menu dela e escolha Denunciar. Para relatar um erro no site, use Relatar um erro na página de Ajuda, ou conte ao assistente de suporte o que aconteceu.",
     "demoHelper": "Prévia: uma demonstração roteirizada do assistente de IA que cita o texto de ajuda. No site real, o Claude escreve as respostas.",
     "acceptInviteDemo": "Esta prévia usa contas de demonstração, então os links de convite não fazem login de ninguém. No site real, este link faz o login do novo membro e pede que ele escolha uma senha."
   },
@@ -479,11 +479,11 @@
     "discussionBody": "Escreva algo para começar a discussão."
   },
   "Spaces": {
-    "name": "Nomes de Espaços precisam de 3 a 60 caracteres.",
+    "name": "Nomes de Salas precisam de 3 a 60 caracteres.",
     "tagline": "Os slogans precisam de 5 a 120 caracteres.",
-    "description": "Conte para que serve o Espaço em 10 caracteres ou mais.",
+    "description": "Conte para que serve a Sala em 10 caracteres ou mais.",
     "visibility": "Escolha quem pode entrar.",
-    "topics": "Um Espaço pode ter até 5 temas.",
+    "topics": "Uma Sala pode ter até 5 temas.",
     "reason": "O motivo pode ter até 1.000 caracteres."
   },
   "CardLayout": {
@@ -578,7 +578,7 @@
       "note_email": "Nota sua",
       "support_chat": "Chat de suporte",
       "quiet": "Publicação sem resposta",
-      "space_welcome": "Novo membro do Espaço",
+      "space_welcome": "Novo membro da Sala",
       "chat": "Chat"
     },
     "chat": {

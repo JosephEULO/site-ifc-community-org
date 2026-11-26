@@ -12,7 +12,7 @@
     "signInToSee": "Inicia sesión para ver esta página.",
     "notFound": "No se encontró la guía",
     "backHome": "Volver al inicio",
-    "aiNote": "Esta es una guía de IA, no una persona. No tiene permisos especiales y no puede ver Espacios privados ni los mensajes de otras personas.",
+    "aiNote": "Esta es una guía de IA, no una persona. No tiene permisos especiales y no puede ver Salas privadas ni los mensajes de otras personas.",
     "poweredByAi": "Guía de la comunidad con IA",
     "chat": "Chatear",
     "whereActive": "Dónde está activa",
@@ -23,7 +23,7 @@
   "StartChat": {
     "openChat": "Abrir tu chat con {{name}}",
     "firstMessage": "Tu primer mensaje a {{name}}",
-    "placeholder": "Pregunta sobre el sitio, un Espacio o por dónde empezar. Nunca compartas contraseñas ni números de tarjeta.",
+    "placeholder": "Pregunta sobre el sitio, una Sala o por dónde empezar. Nunca compartas contraseñas ni números de tarjeta.",
     "aiWrites": "Una IA escribe las respuestas.",
     "reachPerson": "Siempre puedes hablar con una persona desde <a>Ayuda</a>."
   },

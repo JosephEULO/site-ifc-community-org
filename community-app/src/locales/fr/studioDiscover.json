@@ -3,13 +3,13 @@
     "steps": {
       "profile": "Complétez votre profil",
       "profileBody": "Ajoutez vos postes, une photo et vos travaux.",
-      "space": "Rejoignez un Espace",
+      "space": "Rejoignez un Salon",
       "spaceBody": "Scénaristes, son, producteurs et plus encore.",
       "event": "Venez à un événement",
       "eventBody": "Ateliers, projections et rencontres.",
       "join": "Rejoindre gratuitement",
       "joinBody": "L’adhésion à la communauté est gratuite pour toujours.",
-      "look": "Parcourez les Espaces",
+      "look": "Parcourez les Salons",
       "lookBody": "Découvrez de quoi parlent les membres.",
       "see": "Voir les événements à venir"
     },
@@ -28,7 +28,7 @@
     "kinds": {
       "project": "Projet",
       "event": "Événement",
-      "space": "Espace",
+      "space": "Salon",
       "casting": "Appel à casting"
     },
     "featuredNow": "À la une en ce moment",
@@ -61,7 +61,7 @@
     "open": "Ouvrir",
     "joinSpaceLabel": "Rejoindre {{name}}",
     "joining": "Inscription…",
-    "joinSpace": "Rejoindre l’Espace",
+    "joinSpace": "Rejoindre le Salon",
     "applyLabel": "Demander à rejoindre {{name}}",
     "apply": "Demander à rejoindre",
     "inviteOnly": "Sur invitation",
@@ -99,7 +99,7 @@
       "all": "Tout",
       "people": "Personnes",
       "projects": "Projets",
-      "spaces": "Espaces",
+      "spaces": "Salons",
       "events": "Événements",
       "opportunities": "Opportunités",
       "resources": "Ressources"
@@ -107,7 +107,7 @@
     "seekingOne": "Recherche {{role}}",
     "titles": {
       "near": "Personnes à rencontrer",
-      "spaces": "Espaces actifs",
+      "spaces": "Salons actifs",
       "events": "Événements à venir",
       "calls": "Appels à casting",
       "welcome": "Bien démarrer",
@@ -135,9 +135,9 @@
     "browseGroup": "Parcourir {{group}}",
     "tiles": {
       "spaces": {
-        "label": "Espaces",
+        "label": "Salons",
         "tagline": "Rejoindre une communauté",
-        "browse": "Parcourir les Espaces",
+        "browse": "Parcourir les Salons",
         "description": "Des communautés au sein du Collectif autour d’un métier, d’un lieu ou d’un projet. Rejoignez-en une pour publier, discuter et faire des rencontres."
       },
       "projects": {
@@ -180,7 +180,7 @@
         "actors": "Interprètes",
         "above-the-line": "Postes",
         "below-the-line": "Départements",
-        "spaces": "Espaces populaires",
+        "spaces": "Salons populaires",
         "projects": "Projets en cours",
         "events": "À venir",
         "casting": "Rôles ouverts",
@@ -192,8 +192,8 @@
       "roles_other": "{{count}} postes",
       "departments_one": "{{count}} département",
       "departments_other": "{{count}} départements",
-      "spaces_one": "{{count}} espace",
-      "spaces_other": "{{count}} espaces",
+      "spaces_one": "{{count}} Salon",
+      "spaces_other": "{{count}} Salons",
       "projects_one": "{{count}} projet",
       "projects_other": "{{count}} projets",
       "events_one": "{{count}} événement",

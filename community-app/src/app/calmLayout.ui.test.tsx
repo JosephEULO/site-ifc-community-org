@@ -54,14 +54,14 @@ describe('calm layout (Joey, 2026-11-15: "cluttered", "busy")', () => {
     expect(within(menu).getByRole('button', { name: 'Make and work' })).toHaveAttribute('aria-expanded', 'true');
   });
 
-  it('Home: a short greeting, no banner and no Lab card; events and Spaces as plain lists', async () => {
+  it('Home: a short greeting, no banner and no Lab card; events and Rooms as plain lists', async () => {
     useSession.setState({ accountId: 'member' });
     renderAt('/');
     expect(await screen.findByRole('heading', { level: 1, name: /Welcome back/ }, W)).toBeInTheDocument();
     expect(screen.queryByText('Lights. Camera. Community.')).not.toBeInTheDocument();
     expect(screen.queryByText('Enter the Lab')).not.toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Coming up' }, W)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Your Spaces' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Your Rooms' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Community feed' })).toBeInTheDocument();
   });
 

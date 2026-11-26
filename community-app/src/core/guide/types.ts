@@ -52,9 +52,9 @@ export type GuideSettingsPatch = Partial<GuideSettings>;
 
 export type GuideScope = 'community' | 'all_open' | 'spaces' | 'draft';
 export const GUIDE_SCOPES: { id: GuideScope; label: string; hint: string }[] = [
-  { id: 'community', label: 'The whole community', hint: 'Welcomes, introductions, milestones and emails, plus the Spaces you choose.' },
-  { id: 'all_open', label: 'All open Spaces', hint: 'Every public and members-only Space, new ones too, plus private Spaces you choose.' },
-  { id: 'spaces', label: 'Only the Spaces I choose', hint: 'Nowhere else.' },
+  { id: 'community', label: 'The whole community', hint: 'Welcomes, introductions, milestones and emails, plus the Rooms you choose.' },
+  { id: 'all_open', label: 'All open Rooms', hint: 'Every public and members-only Room, new ones too, plus private Rooms you choose.' },
+  { id: 'spaces', label: 'Only the Rooms I choose', hint: 'Nowhere else.' },
   { id: 'draft', label: 'Draft', hint: 'It can’t act anywhere.' },
 ];
 
@@ -117,15 +117,15 @@ export type GuideBehaviour = 'welcomeOn' | 'introductionsOn' | 'startersOn' | 'n
   | 'spaceWelcomeOn' | 'chatOn' | 'welcomeEmailOn' | 'checkinEmailOn';
 /** The behaviour switches. "community" ones only work for a whole-community guide. */
 export const GUIDE_BEHAVIOURS: { key: GuideBehaviour; label: string; hint: string; community?: boolean }[] = [
-  { key: 'welcomeOn', label: 'Welcome newcomers', hint: 'A short post that mentions them and suggests people and Spaces.', community: true },
+  { key: 'welcomeOn', label: 'Welcome newcomers', hint: 'A short post that mentions them and suggests people and Rooms.', community: true },
   { key: 'introductionsOn', label: 'Introduce members', hint: 'By message, to members who share a role or city, when both allow it.', community: true },
   { key: 'milestonesOn', label: 'Celebrate milestones', hint: 'A first post, a film shared, a join anniversary. Lab decisions are never announced.', community: true },
   { key: 'welcomeEmailOn', label: 'Welcome email', hint: 'A day after someone verifies their email address.', community: true },
   { key: 'checkinEmailOn', label: 'Check-in email', hint: 'After a member has been away for a while.', community: true },
-  { key: 'startersOn', label: 'Start conversations', hint: 'An open question a few times a week in each of its Spaces.' },
+  { key: 'startersOn', label: 'Start conversations', hint: 'An open question a few times a week in each of its Rooms.' },
   { key: 'nudgesOn', label: 'Nudge unanswered questions', hint: 'Mentions a few members who wrote about the same topic.' },
   { key: 'quietRepliesOn', label: 'Reply to quiet posts', hint: 'A friendly word on a post nobody has answered yet.' },
-  { key: 'spaceWelcomeOn', label: 'Welcome new Space members', hint: 'A short welcome when someone joins one of its Spaces.' },
+  { key: 'spaceWelcomeOn', label: 'Welcome new Room members', hint: 'A short welcome when someone joins one of its Rooms.' },
   { key: 'repliesOn', label: 'Reply when mentioned', hint: 'When someone mentions it or answers one of its posts.' },
   { key: 'chatOn', label: 'Members can chat with it', hint: 'From its profile, in Messages. Within each member’s daily limit.' },
 ];

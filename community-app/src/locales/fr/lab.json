@@ -13,7 +13,7 @@
     "details": "Voir les détails"
   },
   "LabPage": {
-    "eyebrow": "Un Espace au sein de l’Indie Film Collective",
+    "eyebrow": "Un Salon au sein de l’Indie Film Collective",
     "intro": "Un atelier ouvert aux conteurs indépendants : le métier, la psychologie et le côté business du cinéma, sans attendre la permission de personne. Tournez avec ce que vous avez, entouré de gens qui vous aideront à faire mieux.",
     "inviteLinks": "Liens d’invitation pour postuler",
     "insideTitle": "Ce que vous y trouverez",
@@ -88,7 +88,7 @@
     "apply": "Postuler pour rejoindre le Lab",
     "adminContext": "la page d’Indie Film Lab",
     "inviteLinks": "Liens d’invitation",
-    "inviteNote": "Seuls les modérateurs de cet Espace et les Super Admins peuvent créer des liens d’invitation.",
+    "inviteNote": "Seuls les modérateurs de ce Salon et les Super Admins peuvent créer des liens d’invitation.",
     "insideTitle": "Ce qui se passe au Lab",
     "previewsTitle": "Bientôt au Lab",
     "howTitle": "Comment fonctionne l’adhésion",
@@ -166,7 +166,7 @@
     },
     "declined": {
       "title": "Votre candidature n’a pas été retenue cette fois-ci",
-      "body": "Merci d’avoir postulé. Vous restez membre à part entière du Collective, avec tous ses Espaces et événements."
+      "body": "Merci d’avoir postulé. Vous restez membre à part entière du Collective, avec tous ses Salons et événements."
     },
     "fromJoseph": "Joseph, {{when}}",
     "sent": "Envoyée {{when}}",
@@ -187,7 +187,7 @@
     "yourTitle": "Votre candidature au Lab",
     "intro": "Chaque candidature est lue et décidée par Joseph personnellement. En envoyer une n’ouvre jamais le Lab à elle seule.",
     "signInTitle": "Commencez par un profil gratuit au Collective",
-    "signInBody": "Indie Film Lab est un Espace au sein de l’Indie Film Collective : vous postulez donc avec votre profil du Collective. Cela prend quelques minutes et ne coûte rien.",
+    "signInBody": "Indie Film Lab est un Salon au sein de l’Indie Film Collective : vous postulez donc avec votre profil du Collective. Cela prend quelques minutes et ne coûte rien.",
     "join": "Rejoindre le Collective",
     "backToLab": "Retour à l’aperçu du Lab",
     "closedTitle": "Les candidatures sont suspendues pour le moment",

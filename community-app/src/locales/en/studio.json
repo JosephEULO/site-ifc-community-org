@@ -22,7 +22,7 @@
     "actors": "Actors",
     "above-the-line": "Above-the-Line",
     "below-the-line": "Below-the-Line",
-    "spaces": "Spaces",
+    "spaces": "Rooms",
     "projects": "Projects",
     "events": "Events",
     "rough-cuts": "Rough Cuts",
@@ -266,8 +266,8 @@
     "discoverMore": "Discover More",
     "featured": "Featured Members",
     "browse": "Browse",
-    "yourSpaces": "Your Spaces",
-    "noSpaces": "You haven't joined a Space yet."
+    "yourSpaces": "Your Rooms",
+    "noSpaces": "You haven't joined a Room yet."
   },
   "Projects": {
     "seeking": "Seeking {{roles}}",
@@ -291,7 +291,7 @@
       "featured-projects": "Featured projects",
       "community-glance": "Community at a Glance",
       "featured-members": "Featured members",
-      "your-spaces": "Your Spaces",
+      "your-spaces": "Your Rooms",
       "members-online": "Members online",
       "upcoming-events": "Upcoming events",
       "lab-card": "Indie Film Lab"

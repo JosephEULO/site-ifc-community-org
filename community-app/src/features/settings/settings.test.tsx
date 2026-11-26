@@ -89,7 +89,7 @@ describe('settings page', () => {
     expect(screen.getByText('An Actors & Crew listing')).toBeInTheDocument();
     expect(screen.getByText('Monthly challenges')).toBeInTheDocument(); // included from the tier below
     expect(screen.getByText(/Indie Film Lab is separate from every tier/)).toBeInTheDocument();
-    await user.click(screen.getByRole('switch', { name: 'New posts in my Spaces' }));
+    await user.click(screen.getByRole('switch', { name: 'New posts in my Rooms' }));
     await user.selectOptions(screen.getByLabelText('Who can tag me'), 'nobody');
     // Saved through saveMySettings() (the mock keeps the account's settings in this browser).
     await waitFor(() => {

@@ -49,7 +49,7 @@ describe('other visibility rules', () => {
     expect(feed.every((i) => i.post.visibility.kind === 'public')).toBe(true);
   });
 
-  it('private Spaces are hidden from non-members', async () => {
+  it('private Rooms are hidden from non-members', async () => {
     const maya = buildViewer('m-maya');
     expect((await getSpaces(maya)).some((s) => s.visibility === 'private')).toBe(false);
     expect(await getSpace(maya, 'shore-shorts')).toBeNull();

@@ -12,7 +12,7 @@
     "signInToSee": "Connectez-vous pour voir cette page.",
     "notFound": "Guide introuvable",
     "backHome": "Retour à l’accueil",
-    "aiNote": "Ceci est un guide IA, pas une personne. Il n’a aucun pouvoir et ne peut voir ni les Espaces privés ni les messages des autres.",
+    "aiNote": "Ceci est un guide IA, pas une personne. Il n’a aucun pouvoir et ne peut voir ni les Salons privés ni les messages des autres.",
     "poweredByAi": "Guide de la communauté propulsé par l’IA",
     "chat": "Discuter",
     "whereActive": "Où il est actif",
@@ -23,7 +23,7 @@
   "StartChat": {
     "openChat": "Ouvrir votre discussion avec {{name}}",
     "firstMessage": "Votre premier message à {{name}}",
-    "placeholder": "Posez une question sur le site, un Espace ou par où commencer. Ne partagez jamais de mot de passe ni de numéro de carte.",
+    "placeholder": "Posez une question sur le site, un Salon ou par où commencer. Ne partagez jamais de mot de passe ni de numéro de carte.",
     "aiWrites": "Une IA rédige les réponses.",
     "reachPerson": "Vous pouvez toujours joindre une personne via l’<a>Aide</a>."
   },

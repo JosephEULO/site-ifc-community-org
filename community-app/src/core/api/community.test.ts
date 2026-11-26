@@ -41,7 +41,7 @@ describe('tags', () => {
     expect(await getNotifications(theo())).toEqual([]);
   });
 
-  it('never tag someone outside a private Space', async () => {
+  it('never tag someone outside a private Room', async () => {
     // Sam and Joseph are in the private Shore Shorts Space; Maya isn't.
     const p = await post(sam(), 'Call sheet for @joseph and @maya-okafor', 'space-ocean-city');
     expect(taggedHandles(p)).toEqual(['joseph']);
@@ -80,7 +80,7 @@ describe('@everyone (Joey, 2026-11-14)', () => {
     expect(await getNotifications(theo())).toEqual([]);
   });
 
-  it('reaches only the members who can read a private Space post', async () => {
+  it('reaches only the members who can read a private Room post', async () => {
     await post(joseph(), 'Call sheet is up @everyone', 'space-ocean-city');
     expect((await getNotifications(sam())).map((n) => n.kind)).toEqual(['everyone']);
     expect(await getNotifications(maya())).toEqual([]);
@@ -118,7 +118,7 @@ describe('reports and the moderation queue', () => {
     expect(await reportContent(theo(), { postId: 'p1', commentId: 'c1', reason: 'other' })).toEqual({ ok: false, errors: ['Say what’s wrong, so a moderator knows what to look for.'] });
   });
 
-  it('community moderators see every report; a Space’s moderators only theirs; members none', async () => {
+  it('community moderators see every report; a Room’s moderators only theirs; members none', async () => {
     adminStore.setSpaceSettings('space-writers', { moderatorIds: ['m-maya'] });
     await reportContent(theo(), { postId: 'p3', reason: 'harassment', note: 'Rude to me' });
     await reportContent(theo(), { postId: 'p1', reason: 'spam' });
@@ -145,8 +145,8 @@ describe('reports and the moderation queue', () => {
   });
 });
 
-describe('Space moderators (option B)', () => {
-  it('hide and restore posts and comments in their Space, not elsewhere', async () => {
+describe('Room moderators (option B)', () => {
+  it('hide and restore posts and comments in their Room, not elsewhere', async () => {
     adminStore.setSpaceSettings('space-writers', { moderatorIds: ['m-maya'] });
     membershipStore.add('m-maya', 'space-writers');
     expect((await setPostHidden(maya(), 'p3', true)).ok).toBe(true);
@@ -159,8 +159,8 @@ describe('Space moderators (option B)', () => {
   });
 });
 
-describe('Space invite links', () => {
-  it('a Space’s moderators and Super Admins make them, never for the Lounge (Lab links only open the application)', async () => {
+describe('Room invite links', () => {
+  it('a Room’s moderators and Super Admins make them, never for the Lounge (Lab links only open the application)', async () => {
     const crew = getSpaceById('space-crew')!;
     expect(canManageInvites(sam(), crew)).toBe(true); // Sam moderates Crew Call
     expect(canManageInvites(maya(), crew)).toBe(false);
@@ -174,7 +174,7 @@ describe('Space invite links', () => {
     expect(await getSpaceInvites(maya(), 'space-crew')).toBeNull();
   });
 
-  it('join that one Space, once per person; used up, expired and revoked links say so', async () => {
+  it('join that one Room, once per person; used up, expired and revoked links say so', async () => {
     const made = await createSpaceInvite(joseph(), 'space-ocean-city', { days: 14, maxUses: 1 });
     if (!made.ok) throw new Error('not made');
     const { token, invite } = made.value;

@@ -106,7 +106,7 @@ export const updateSpaceSettings: typeof Mock.updateSpaceSettings = async (_clai
   }
   if (patch.moderatorIds !== undefined) {
     const ids = [...new Set(patch.moderatorIds)];
-    if (ids.length > 10) return fail('A Space can have up to 10 moderators.');
+    if (ids.length > 10) return fail('A Room can have up to 10 moderators.');
     const { data: now, error } = await db.from('space_moderators').select('profile_id').eq('space_id', spaceId);
     if (error) return fail(error);
     const current = new Set((now ?? []).map((r) => r.profile_id as string));
@@ -210,5 +210,5 @@ export const createSpace: typeof Mock.createSpace = async (claimed, input) => {
   for (const m of SPACE_MODULES) if (input.modules[m.id] === false) await setSpaceModule(claimed, made.id, m.id, false);
   const { data: row } = await supabase().from('spaces').select('*, space_moderators(profile_id), space_modules(module_id, enabled), space_members(count)')
     .eq('id', made.id).single<SpaceRow>();
-  return row ? { ok: true, value: toSpace(row) } : fail('The Space was made. Refresh the page to see it.');
+  return row ? { ok: true, value: toSpace(row) } : fail('The Room was made. Refresh the page to see it.');
 };

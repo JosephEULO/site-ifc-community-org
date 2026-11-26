@@ -240,7 +240,7 @@ describe('accessibility (axe-core)', () => {
     })).toEqual([]);
   }, 15000);
 
-  it('a Space banner with slides, and its Edit slides dialog, have no violations', async () => {
+  it('a Room banner with slides, and its Edit slides dialog, have no violations', async () => {
     const sam = buildViewer('m-sam');
     const owner = { kind: 'space' as const, id: 'space-crew' };
     await addHeroSlide(sam, owner, { kind: 'picture', picture: { from: '#c9a24a', to: '#2a1f0a', alt: 'Light stands', src: 'blob:test/1' }, headline: 'Crew call Friday', buttonLabel: 'See events', buttonHref: '/events' });
@@ -271,7 +271,7 @@ describe('accessibility (axe-core)', () => {
     })).toEqual([]);
   }, 20000);
 
-  it('the Space editor dialog has no violations', async () => {
+  it('the Room editor dialog has no violations', async () => {
     expect(await violations('/admin?tab=spaces', 'admin', async (user) => {
       await user.click(await screen.findByRole('button', { name: 'Edit Crew Call' }));
       await screen.findByRole('dialog');

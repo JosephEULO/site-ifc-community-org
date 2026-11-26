@@ -1,37 +1,37 @@
 {
   "visibility": {
-    "public": "Público",
+    "public": "Pública",
     "members": "Só membros",
-    "private": "Privado, só com convite",
+    "private": "Privada, só com convite",
     "application": "Só com candidatura"
   },
   "visibilityExplainer": {
     "public": "Qualquer pessoa pode acompanhar. Membros do Collective podem entrar e publicar.",
     "members": "Qualquer membro do Collective pode entrar. Os posts só ficam visíveis para membros conectados.",
-    "private": "Só com convite. O Espaço e seus posts ficam visíveis apenas para os membros dele.",
+    "private": "Só com convite. A Sala e seus posts ficam visíveis apenas para os membros dela.",
     "application": "Visível para todos como prévia. Para entrar é preciso se candidatar, e cada candidatura é analisada e aprovada manualmente."
   },
   "SpacesPage": {
     "eyebrow": "Descubra",
-    "title": "Espaços",
+    "title": "Salas",
     "intro": "Salas dentro do Collective para cada ofício e cada projeto. Algumas são abertas a todos, outras aos membros e outras por convite ou candidatura.",
-    "filterLabel": "Filtrar Espaços",
+    "filterLabel": "Filtrar Salas",
     "filters": {
-      "all": "Todos",
-      "mine": "Seus Espaços",
-      "public": "Públicos",
+      "all": "Todas",
+      "mine": "Suas Salas",
+      "public": "Públicas",
       "members": "Só membros",
       "application": "Com candidatura",
-      "private": "Privados"
+      "private": "Privadas"
     },
     "joined": "Você entrou",
     "members_one": "{{n}} membro",
     "members_other": "{{n}} membros",
-    "noneMineTitle": "Você ainda não entrou em nenhum Espaço",
-    "noneTitle": "Ainda não há Espaços aqui",
-    "noneMineBody": "Entre em um Espaço público ou só para membros para vê-lo aqui.",
+    "noneMineTitle": "Você ainda não entrou em nenhuma Sala",
+    "noneTitle": "Ainda não há Salas aqui",
+    "noneMineBody": "Entre em uma Sala pública ou só para membros para vê-la aqui.",
     "noneBody": "Tente outro filtro.",
-    "footnote": "Espaços privados só aparecem para os membros deles. Os números de membros são de demonstração."
+    "footnote": "Salas privadas só aparecem para os membros delas. Os números de membros são de demonstração."
   },
   "JoinButton": {
     "failed": "Algo deu errado.",
@@ -42,7 +42,7 @@
     "joinedLeave": "Você entrou · Sair",
     "joinLabel": "Entrar em {{space}}",
     "joining": "Entrando…",
-    "join": "Entrar no Espaço",
+    "join": "Entrar na Sala",
     "apply": "Candidatar-se",
     "inviteOnly": "Só com convite",
     "tierLabel": "{{space}} é para membros {{tier}} ou superior: ver assinatura",
@@ -53,7 +53,7 @@
   },
   "InvitePage": {
     "brokenTitle": "Este link de convite não funciona",
-    "browse": "Explorar Espaços",
+    "browse": "Explorar Salas",
     "status": {
       "expired": "Este link de convite expirou. Peça um novo a quem enviou.",
       "used_up": "Este link de convite já foi usado o número máximo de vezes. Peça um novo a quem enviou.",
@@ -72,16 +72,16 @@
     "startApplication": "Comece sua candidatura",
     "invited": "Você foi convidado",
     "joinSpace": "Entrar em {{space}}",
-    "kindOfSpace": "Um Espaço ({{kind}}) do Indie Film Collective. Entrar adiciona você só a este Espaço.",
+    "kindOfSpace": "Uma Sala ({{kind}}) do Indie Film Collective. Entrar adiciona você só a esta Sala.",
     "signedOut": "Entre no Collective (é grátis) ou faça login e depois volte a este link para entrar em {{space}}.",
     "alreadyMember": "Você já é membro de {{space}}.",
     "goTo": "Ir para {{space}}",
     "joining": "Entrando…"
   },
   "SpacePage": {
-    "unavailableTitle": "Este Espaço não está disponível",
-    "browse": "Explorar Espaços",
-    "unavailableBody": "Ele pode ser privado ou não existir. Espaços privados só ficam visíveis para os membros deles.",
+    "unavailableTitle": "Esta Sala não está disponível",
+    "browse": "Explorar Salas",
+    "unavailableBody": "Ela pode ser privada ou não existir. Salas privadas só ficam visíveis para os membros delas.",
     "tabs": {
       "Activity": "Atividade",
       "Discussions": "Discussões",
@@ -95,13 +95,13 @@
     "sections": "Seções de {{space}}",
     "shareIn": "Compartilhe em {{space}}…",
     "pausedTitle": "A atividade está pausada",
-    "pausedBody": "As publicações neste Espaço estão desativadas por enquanto. Nada foi apagado.",
+    "pausedBody": "As publicações nesta Sala estão desativadas por enquanto. Nada foi apagado.",
     "membersOnlyTitle": "Só membros",
-    "membersOnlyMember": "Entre neste Espaço para ler e compartilhar posts.",
+    "membersOnlyMember": "Entre nesta Sala para ler e compartilhar posts.",
     "membersOnlyVisitor": "Entre no Collective de graça para ver o que os membros estão compartilhando aqui.",
     "quietTitle": "Tudo calmo por aqui",
     "quietBody": "Seja o primeiro a compartilhar algo.",
-    "aboutHeading": "Sobre este Espaço",
+    "aboutHeading": "Sobre esta Sala",
     "whoCanJoin": "Quem pode entrar",
     "moderators": "Moderadores",
     "houseRules": "Regras da casa",
@@ -112,16 +112,16 @@
     "showEveryone": "Mostrar todos",
     "noMembers": "Ainda não há membros de demonstração.",
     "listPrivateTitle": "A lista de membros é privada",
-    "listPrivateBody": "Só os membros deste Espaço podem ver quem mais está aqui.",
-    "pictureToggle": "Mostrar a imagem do Espaço sobre o banner",
-    "pictureToggleHint": "Ativado por padrão. Desativado: o banner aparece sem a imagem quadrada do Espaço.",
+    "listPrivateBody": "Só os membros desta Sala podem ver quem mais está aqui.",
+    "pictureToggle": "Mostrar a imagem da Sala sobre o banner",
+    "pictureToggleHint": "Ativado por padrão. Desativado: o banner aparece sem a imagem quadrada da Sala.",
     "noEventsTitle": "Nenhum evento agendado",
-    "noEventsBody": "Os eventos deste Espaço vão aparecer aqui."
+    "noEventsBody": "Os eventos desta Sala vão aparecer aqui."
   },
   "InviteMemberCard": {
     "title": "Convidar um membro",
-    "introPrivate": "Este Espaço é privado, então um convite pessoal é a forma de entrar. A pessoa recebe uma notificação e pode aceitar ou recusar em Meus convites.",
-    "intro": "A pessoa recebe uma notificação e pode aceitar ou recusar em Meus convites, na página de Espaços.",
+    "introPrivate": "Esta Sala é privada, então um convite pessoal é a forma de entrar. A pessoa recebe uma notificação e pode aceitar ou recusar em Meus convites.",
+    "intro": "A pessoa recebe uma notificação e pode aceitar ou recusar em Meus convites, na página de Salas.",
     "chooseMember": "Escolha um membro para convidar.",
     "inviting": "Convidando <b>{{name}}</b>",
     "change": "Trocar",
@@ -142,8 +142,8 @@
   },
   "SpaceTopics": {
     "title": "Temas",
-    "tooMany_one": "Um Espaço pode ter até {{count}} tema.",
-    "tooMany_other": "Um Espaço pode ter até {{count}} temas.",
+    "tooMany_one": "Uma Sala pode ter até {{count}} tema.",
+    "tooMany_other": "Uma Sala pode ter até {{count}} temas.",
     "hint_one": "Até {{count}}, separados por vírgulas",
     "hint_other": "Até {{count}}, separados por vírgulas",
     "placeholder": "Câmera, Iluminação, Equipamento",
@@ -154,11 +154,11 @@
   },
   "SpaceInvitesPanel": {
     "title": "Links de convite",
-    "notAllowed": "Só os moderadores deste Espaço e os Super Admins podem criar links de convite.",
+    "notAllowed": "Só os moderadores desta Sala e os Super Admins podem criar links de convite.",
     "headingLab": "Convide pessoas para se candidatarem a {{space}}",
     "heading": "Convide pessoas para {{space}}",
     "introLab": "Um link do Lab abre a candidatura, marcada como “convidado por” você. Ele nunca dá acesso ao Lab: Joseph continua aprovando ou recusando cada candidatura. Quem é novo entra primeiro no Collective, como membro gratuito.",
-    "intro": "Qualquer pessoa com o link pode entrar neste Espaço. Quem é novo entra primeiro no Collective, como membro gratuito, e fica no Lounge como todo mundo. Um link nunca dá acesso ao Indie Film Lab e nunca muda o nível de assinatura de ninguém.",
+    "intro": "Qualquer pessoa com o link pode entrar nesta Sala. Quem é novo entra primeiro no Collective, como membro gratuito, e fica no Lounge como todo mundo. Um link nunca dá acesso ao Indie Film Lab e nunca muda o nível de assinatura de ninguém.",
     "worksFor": "Válido por",
     "days_one": "{{count}} dia",
     "days_other": "{{count}} dias",
@@ -169,7 +169,7 @@
     "copy": "Copiar link",
     "copyByHand": "Se copiar não funcionar aqui, selecione o link e copie você mesmo.",
     "listLab": "Links para candidatura",
-    "list": "Links deste Espaço",
+    "list": "Links desta Sala",
     "none": "Ainda não há links de convite.",
     "endingIn": "Link que termina em <code>…{{hint}}</code>",
     "status": {

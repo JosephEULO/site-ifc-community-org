@@ -56,7 +56,7 @@
       "near": "Miembros cerca de ti",
       "calls": "Convocatorias abiertas para actores y equipo",
       "posts": "Publicaciones destacadas de la semana",
-      "spaces": "Nuevos Espacios"
+      "spaces": "Nuevas Salas"
     },
     "postKinds": {
       "question": "Pregunta",
@@ -78,7 +78,7 @@
     "start": "Iniciar un debate",
     "emptyTitle": "Todavía no hay debates",
     "emptyStart": "Inicia el primero.",
-    "emptyJoin": "Únete a este Espacio para iniciar uno.",
+    "emptyJoin": "Únete a esta Sala para iniciar uno.",
     "pinned": "Fijado",
     "repliesWord_one": "respuesta",
     "repliesWord_other": "respuestas",
@@ -159,15 +159,15 @@
     "results_other": "{{count}} resultados para “{{query}}”",
     "tags": "Etiquetas",
     "posts": "Publicaciones",
-    "spaces": "Espacios",
+    "spaces": "Salas",
     "events": "Eventos",
     "projects": "Proyectos y desafíos",
     "resources": "Recursos",
     "eyebrow": "Buscar",
-    "intro": "Publicaciones, miembros, Espacios, eventos, proyectos, recursos y #etiquetas. Solo ves lo que tienes permiso para ver.",
+    "intro": "Publicaciones, miembros, Salas, eventos, proyectos, recursos y #etiquetas. Solo ves lo que tienes permiso para ver.",
     "searchLabel": "Buscar en la comunidad",
     "placeholder": "Prueba “gaffer”, “Tráfico” o “#cortos”",
-    "signedOut": "Sin iniciar sesión, la búsqueda incluye publicaciones públicas, Espacios y etiquetas. <a>Únete gratis</a> para buscar miembros, eventos y más.",
+    "signedOut": "Sin iniciar sesión, la búsqueda incluye publicaciones públicas, Salas y etiquetas. <a>Únete gratis</a> para buscar miembros, eventos y más.",
     "popularTags": "Etiquetas populares",
     "popularTagsMonth": "Etiquetas populares este mes"
   },
@@ -184,13 +184,13 @@
   "Welcome": {
     "finishProfile": "Completa tu perfil",
     "finishProfileBody": "Agrega tus roles, una foto y tu trabajo.",
-    "joinSpace": "Únete a un Espacio",
+    "joinSpace": "Únete a una Sala",
     "joinSpaceBody": "Guionistas, sonido, productores y más.",
     "comeToEvent": "Ven a un evento",
     "comeToEventBody": "Talleres, proyecciones y encuentros.",
     "joinFree": "Únete gratis",
     "joinFreeBody": "La membresía de la comunidad es gratis para siempre.",
-    "lookAround": "Explora los Espacios",
+    "lookAround": "Explora las Salas",
     "lookAroundBody": "Mira de qué hablan los miembros.",
     "seeEvents": "Ver próximos eventos",
     "seeEventsBody": "Talleres, proyecciones y encuentros."

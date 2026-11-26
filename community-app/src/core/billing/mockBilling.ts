@@ -293,10 +293,10 @@ export function createDiscountCode(viewer: Viewer, input: NewDiscountCode): Prom
   if (input.endsAt && Date.parse(input.endsAt) <= Date.now()) errors.push('Pick an end date in the future, or leave it empty.');
   if (input.maxUses != null && (!Number.isInteger(input.maxUses) || input.maxUses < 1 || input.maxUses > 100000)) errors.push('A code can be used 1 to 100,000 times.');
   const spaceIds = [...new Set(input.spaceIds ?? [])];
-  if (spaceIds.length > 10) errors.push('A code can add someone to up to 10 Spaces.');
+  if (spaceIds.length > 10) errors.push('A code can add someone to up to 10 Rooms.');
   if (spaceIds.includes(LAB_SPACE_ID) || spaceIds.some((id) => spaceStore.byId(id)?.visibility === 'application')) errors.push('A code can never add anyone to Indie Film Lab: every Lab application is reviewed by hand.');
   if (spaceIds.includes(LOUNGE_SPACE_ID)) errors.push('Everyone is in the Lounge already, so a code doesn’t need to add it.');
-  if (spaceIds.some((id) => !spaceStore.byId(id))) errors.push('Space not found.');
+  if (spaceIds.some((id) => !spaceStore.byId(id))) errors.push('Room not found.');
   const promo = input.stripePromotionCodeId?.trim() || null;
   if (promo && !/^promo_[A-Za-z0-9]{6,100}$/.test(promo)) errors.push('A Stripe promotion code ID starts with promo_.');
   if (!errors.length && findCode(code)) errors.push('That code already exists.');
@@ -334,7 +334,7 @@ function useCode(c: DiscountCode, memberId: string) {
   }
   state.codeUses = [...state.codeUses, { codeId: c.id, memberId, at: new Date().toISOString(), spacesAdded: added }];
   state.codes = state.codes.map((x) => (x.id === c.id ? { ...x, useCount: x.useCount + 1 } : x));
-  log(undefined, `${nameOf(memberId)} used discount code ${c.code}`, added.length ? `Added to ${added.map((id) => spaceStore.byId(id)?.name).join(', ')}.` : 'No Spaces added.');
+  log(undefined, `${nameOf(memberId)} used discount code ${c.code}`, added.length ? `Added to ${added.map((id) => spaceStore.byId(id)?.name).join(', ')}.` : 'No Rooms added.');
 }
 
 // Checkout (demo) ------------------------------------------------------------------------------------------------------
@@ -479,8 +479,8 @@ export function setAmbassador(viewer: Viewer, memberId: string, on: boolean, spa
   }
   if (spaceId) {
     const space = spaceStore.byId(spaceId);
-    if (!space) return fail('Space not found.');
-    if (space.visibility === 'application' || space.id === LOUNGE_SPACE_ID) return fail('An Ambassador hosts a group Space, never the Lounge or Indie Film Lab.');
+    if (!space) return fail('Room not found.');
+    if (space.visibility === 'application' || space.id === LOUNGE_SPACE_ID) return fail('An Ambassador hosts a group Room, never the Lounge or Indie Film Lab.');
     if (!membershipStore.has(memberId, spaceId)) membershipStore.add(memberId, spaceId);
   }
   state.ambassadors = { ...state.ambassadors, [memberId]: { spaceId: spaceId ?? state.ambassadors[memberId]?.spaceId ?? null, addedAt: state.ambassadors[memberId]?.addedAt ?? new Date().toISOString() } };
@@ -575,9 +575,9 @@ export function getSpaceMinTier(spaceId: string): TierId | null {
 }
 
 export function setSpaceMinTier(viewer: Viewer, spaceId: string, tier: TierId | null): Promise<WriteResult<TierId | null>> {
-  if (!isAdmin(viewer)) return fail('Only the Super Admin sets the tier a Space needs.');
+  if (!isAdmin(viewer)) return fail('Only the Super Admin sets the tier a Room needs.');
   const space = spaceStore.byId(spaceId);
-  if (!space) return fail('Space not found.');
+  if (!space) return fail('Room not found.');
   if (space.visibility === 'application' || space.id === LOUNGE_SPACE_ID) return fail('The Lounge and Indie Film Lab can’t need a tier.');
   spaceTierStore.set(spaceId, tier);
   log(viewer.member?.id, `Set who can join ${space.name}`, tier && tier !== 'community' ? `${tierName(tier)} and up.` : 'Every member.');

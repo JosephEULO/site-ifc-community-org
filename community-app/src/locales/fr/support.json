@@ -44,7 +44,7 @@
     "onlyBody": "Cette page est réservée aux modérateurs de la communauté et au Super Admin.",
     "eyebrow": "Équipe d’assistance",
     "title": "Assistance",
-    "intro": "Les chats d’assistance et les signalements de bugs des membres. Les modérateurs des Espaces ne les voient pas."
+    "intro": "Les chats d’assistance et les signalements de bugs des membres. Les modérateurs des Salons ne les voient pas."
   },
   "Inbox": {
     "heading": "Chats d’assistance",

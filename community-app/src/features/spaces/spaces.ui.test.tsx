@@ -12,8 +12,8 @@ function renderAt(path: string) {
   return router;
 }
 
-describe('Spaces UI', () => {
-  it('a member joins a Space from its page and sees it under Your Spaces', async () => {
+describe('Rooms UI', () => {
+  it('a member joins a Room from its page and sees it under Your Rooms', async () => {
     useSession.setState({ accountId: 'member' }); // Maya
     const user = userEvent.setup();
     renderAt('/spaces/writers-room');
@@ -21,7 +21,7 @@ describe('Spaces UI', () => {
     expect(await screen.findByRole('button', { name: "Leave Writers' Room" })).toBeInTheDocument();
   });
 
-  it('shows Apply for the Lab and Invite only for private Spaces, never a Join button', async () => {
+  it('shows Apply for the Lab and Invite only for private Rooms, never a Join button', async () => {
     useSession.setState({ accountId: 'moderator' }); // Sam belongs to the private Space
     renderAt('/spaces');
     const lab = (await screen.findByRole('heading', { name: 'Indie Film Lab' })).closest('li')!;
@@ -29,17 +29,17 @@ describe('Spaces UI', () => {
     expect(within(lab).queryByRole('button', { name: /join/i })).not.toBeInTheDocument();
   });
 
-  it('filters to the viewer’s own Spaces', async () => {
+  it('filters to the viewer’s own Rooms', async () => {
     useSession.setState({ accountId: 'member' });
     const user = userEvent.setup();
     renderAt('/spaces');
     await screen.findByRole('heading', { name: 'Crew Call' });
-    await user.click(screen.getByRole('button', { name: 'Your Spaces' }));
+    await user.click(screen.getByRole('button', { name: 'Your Rooms' }));
     expect(screen.getByRole('heading', { name: 'Crew Call' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: "Writers' Room" })).not.toBeInTheDocument();
   });
 
-  it('switches tabs with the keyboard and lists Space events', async () => {
+  it('switches tabs with the keyboard and lists Room events', async () => {
     useSession.setState({ accountId: 'member' });
     const user = userEvent.setup();
     renderAt('/spaces/actors-studio');

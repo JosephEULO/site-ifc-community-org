@@ -160,7 +160,7 @@
     "flipShort": "vire pela borda curta",
     "empty": "Escolha membros ou carregue uma planilha para ver os passes.",
     "showing": "Mostrando {{shown}} de {{count}}. Todos são impressos.",
-    "phaseNote": "Por enquanto o código QR da frente abre o perfil do membro. Páginas de eventos, check-in pela sua equipe de portaria e o Espaço de networking do evento chegam nas próximas fases.",
+    "phaseNote": "Por enquanto o código QR da frente abre o perfil do membro. Páginas de eventos, check-in pela sua equipe de portaria e a Sala de networking do evento chegam nas próximas fases.",
     "sheetNote": "{{event}} · folha {{n}} de {{total}}"
   }
 }

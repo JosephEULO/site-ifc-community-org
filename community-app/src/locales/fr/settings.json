@@ -45,9 +45,9 @@
   },
   "Audiences": {
     "everyone": "Tout membre",
-    "shared": "Les personnes de mes Espaces",
+    "shared": "Les personnes de mes Salons",
     "nobody": "Personne",
-    "sharedAndConnections": "Les personnes de mes Espaces et mes relations"
+    "sharedAndConnections": "Les personnes de mes Salons et mes relations"
   },
   "NotificationsSection": {
     "title": "Notifications",
@@ -59,10 +59,10 @@
     "commentsHint": "Sur vos publications et les fils auxquels vous participez.",
     "events": "Événements et ateliers",
     "eventsHint": "Rappels pour les événements auxquels vous répondez.",
-    "spaceActivity": "Nouvelles publications dans mes Espaces",
+    "spaceActivity": "Nouvelles publications dans mes Salons",
     "messages": "Nouveaux messages",
-    "live": "Directs dans mes Espaces",
-    "liveHint": "Quand quelqu’un lance un direct dans un Espace dont vous faites partie.",
+    "live": "Directs dans mes Salons",
+    "liveHint": "Quand quelqu’un lance un direct dans un Salon dont vous faites partie.",
     "lab": "Suivi de la candidature au Lab",
     "labHint": "Toujours activé, pour ne jamais manquer une décision.",
     "digest": "Résumé par e-mail",
@@ -119,7 +119,7 @@
     "title": "Vos données",
     "description": "Téléchargez tout ce que le Collectif conserve sur vous, ou supprimez votre compte.",
     "download": "Télécharger mes données",
-    "downloadHint": "Votre profil, vos paramètres, vos Espaces, vos publications, vos commentaires et votre candidature au Lab, dans un seul fichier JSON.",
+    "downloadHint": "Votre profil, vos paramètres, vos Salons, vos publications, vos commentaires et votre candidature au Lab, dans un seul fichier JSON.",
     "preparing": "Préparation…",
     "delete": "Supprimer mon compte",
     "deleteHint": "Supprime votre compte définitivement. Une confirmation vous sera demandée.",
@@ -135,7 +135,7 @@
       "profile": "Votre profil : nom, photo, couverture, bio, localisation, rôles et bandes démo",
       "posts": "Vos publications, avec tous les commentaires et réponses en dessous",
       "comments": "Vos commentaires et réactions sur les publications des autres",
-      "memberships": "Vos adhésions aux Espaces, vos paramètres et votre connexion",
+      "memberships": "Vos adhésions aux Salons, vos paramètres et votre connexion",
       "labAnswers": "Vos réponses à la candidature Indie Film Lab"
     },
     "stays": {

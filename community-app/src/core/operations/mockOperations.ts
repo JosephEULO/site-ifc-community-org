@@ -113,7 +113,7 @@ function describe(kind: TrashKind, id: string): { label: string } | { problem: s
       const s = spaceStore.byId(id);
       if (!s) return { problem: 'Not found, or already in the trash.' };
       if (s.id === LAB_SPACE_ID || s.id === LOUNGE_SPACE_ID) return { problem: 'Indie Film Lab and The Lounge can’t be moved to the trash.' };
-      return { label: `Space: ${s.name}` };
+      return { label: `Room: ${s.name}` };
     }
     case 'event': {
       const e = eventStore.byId(id);

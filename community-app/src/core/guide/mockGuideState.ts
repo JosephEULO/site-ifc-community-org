@@ -37,9 +37,9 @@ function sample(): GuideState {
       {
         ...(NEW_GUIDE as Required<typeof NEW_GUIDE>), id: 'guide-engagement', profileId: ENGAGEMENT_GUIDE_PROFILE_ID, isDefault: false, name: 'Engagement guide', handle: 'engagement-guide',
         avatar: still('Engagement guide', '#2f4a5c'),
-        bio: 'An AI guide that keeps conversations going in the Spaces: open questions, a word on quiet posts and a welcome for new Space members. It is an AI and has no powers.',
+        bio: 'An AI guide that keeps conversations going in the Rooms: open questions, a word on quiet posts and a welcome for new Room members. It is an AI and has no powers.',
         guideOn: false, scope: 'all_open', spaceIds: [],
-        instructions: 'Keep conversations going in the Spaces. Ask open, easy questions about making films, give a friendly word on posts nobody has answered yet, and welcome people who just joined a Space.',
+        instructions: 'Keep conversations going in the Rooms. Ask open, easy questions about making films, give a friendly word on posts nobody has answered yet, and welcome people who just joined a Room.',
         quietRepliesOn: true, spaceWelcomeOn: true,
       },
     ],

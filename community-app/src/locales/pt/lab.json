@@ -13,7 +13,7 @@
     "details": "Ver os detalhes"
   },
   "LabPage": {
-    "eyebrow": "Um Espaço dentro do Indie Film Collective",
+    "eyebrow": "Uma Sala dentro do Indie Film Collective",
     "intro": "Uma oficina aberta para contadores de histórias independentes: ofício, psicologia e o lado de negócios de fazer filmes sem esperar permissão. Filme com o que você tem, ao lado de pessoas que vão ajudar você a fazer melhor.",
     "inviteLinks": "Links de convite para se candidatar",
     "insideTitle": "O que tem lá dentro",
@@ -88,7 +88,7 @@
     "apply": "Candidate-se ao Lab",
     "adminContext": "a página do Indie Film Lab",
     "inviteLinks": "Links de convite",
-    "inviteNote": "Só os moderadores deste Espaço e os Super Admins podem criar links de convite.",
+    "inviteNote": "Só os moderadores desta Sala e os Super Admins podem criar links de convite.",
     "insideTitle": "O que acontece no Lab",
     "previewsTitle": "Em breve no Lab",
     "howTitle": "Como funciona a adesão",
@@ -166,7 +166,7 @@
     },
     "declined": {
       "title": "Sua candidatura não foi aceita desta vez",
-      "body": "Obrigado por se candidatar. Você continua sendo membro pleno do Collective, com todos os seus Espaços e eventos."
+      "body": "Obrigado por se candidatar. Você continua sendo membro pleno do Collective, com todas as suas Salas e eventos."
     },
     "fromJoseph": "Joseph, {{when}}",
     "sent": "Enviada {{when}}",
@@ -187,7 +187,7 @@
     "yourTitle": "Sua candidatura ao Lab",
     "intro": "Cada candidatura é lida e decidida por Joseph pessoalmente. Enviar uma nunca abre o Lab por si só.",
     "signInTitle": "Comece com um perfil gratuito no Collective",
-    "signInBody": "O Indie Film Lab é um Espaço dentro do Indie Film Collective, então você se candidata com o seu perfil do Collective. Leva poucos minutos e não custa nada.",
+    "signInBody": "O Indie Film Lab é uma Sala dentro do Indie Film Collective, então você se candidata com o seu perfil do Collective. Leva poucos minutos e não custa nada.",
     "join": "Entre para o Collective",
     "backToLab": "Voltar à prévia do Lab",
     "closedTitle": "As candidaturas estão pausadas no momento",
