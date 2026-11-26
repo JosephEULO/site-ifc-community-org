@@ -14,7 +14,7 @@
   },
   "LabPage": {
     "eyebrow": "A Space inside the Indie Film Collective",
-    "intro": "An open workshop for independent storytellers: craft, psychology, and the business of making things without waiting for permission. Shoot with what you got, alongside people who will help you make it better.",
+    "intro": "An open workshop for independent storytellers: craft, psychology, and the business of making films without waiting for permission. Shoot with what you got, alongside people who will help you make it better.",
     "inviteLinks": "Invite links to apply",
     "insideTitle": "What's inside",
     "inside": {
@@ -23,15 +23,15 @@
         "body": "Small-group sessions on directing, lighting, sound and the business of indie film."
       },
       "challenges": {
-        "title": "Monthly challenges",
+        "title": "Monthly Challenges",
         "body": "Make a complete short from a brief, crewed from the community talent pool."
       },
       "roughCuts": {
-        "title": "Rough Cuts screenings",
+        "title": "Rough Cuts Screenings",
         "body": "Screen works in progress and get structured, respectful feedback."
       },
       "resources": {
-        "title": "Member resources",
+        "title": "Member Resources",
         "body": "Templates, agreements and guides, including the Sweat Equity Agreement."
       }
     },
@@ -73,11 +73,11 @@
     "sampleQuotes": "Sample quotes",
     "testimonials": {
       "editor": {
-        "quote": "\"The Rough Cuts notes changed my ending. I finally trusted the quiet scene.\"",
+        "quote": "“The Rough Cuts notes changed my ending. I finally trusted the quiet scene.”",
         "who": "Lab member, editor"
       },
       "director": {
-        "quote": "\"I crewed my first challenge short entirely from people I met here.\"",
+        "quote": "“I crewed my first challenge short entirely from people I met here.”",
         "who": "Lab member, director"
       }
     },
@@ -94,8 +94,8 @@
     "insideTitle": "What happens in the Lab",
     "previewsTitle": "Coming up in the Lab",
     "howTitle": "How membership works",
-    "bandButton": "Apply to join",
-    "bannerAlt": "Filmmakers gathered around a camera on a dimly lit set"
+    "bannerAlt": "Filmmakers gathered around a camera on a dimly lit set",
+    "goToDiscussions": "Go to Discussions"
   },
   "ApplicationForm": {
     "optional": "optional",

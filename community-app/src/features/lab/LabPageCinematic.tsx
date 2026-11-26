@@ -29,8 +29,9 @@ import { StatusPanel } from './LabStatusPanel';
 
 type IconName = ComponentProps<typeof Icon>['name'];
 
-// Picture for the banner until a Super Admin sets one in Admin (the stored banner is only a gradient by default).
-const BANNER_FALLBACK = '/demo/event-workshop.webp';
+// The photo from Joey's mockup, shown on the right of the banner (as in the mockup) until a Super Admin sets a banner
+// picture or slides in Admin. Cropped from his mockup image, so it carries no third-party rights.
+const MOCKUP_HERO = '/lab/lab-hero.webp';
 
 const inside: { id: string; icon: IconName }[] = [
   { id: 'workshops', icon: 'clapper' },
@@ -53,7 +54,7 @@ const BAND_PICTURE = '/demo/event-challenge.webp';
 /** A section title with the short gold rule after it. */
 function SectionTitle({ id, children }: { id?: string; children: ReactNode }) {
   return (
-    <h2 id={id} className="font-display title-serif text-3xl leading-tight sm:text-4xl">
+    <h2 id={id} className="font-display title-serif text-3xl leading-tight sm:text-[2.15rem]">
       {children}<span aria-hidden className="ms-5 inline-block h-px w-12 bg-tungsten/70 align-middle sm:w-14" />
     </h2>
   );
@@ -96,25 +97,30 @@ export function LabPageCinematic() {
   const adminId = useId();
   const invitesId = useId();
   const toggle = (p: 'admin' | 'invites') => setPanel((cur) => (cur === p ? null : p));
-  // The band's button is for people who can still apply; applicants see their status in the banner.
-  const canApply = !viewer.member || viewer.labApplication === 'not_applied';
-  const shownBanner: MockStill = banner.src ? banner : { ...banner, src: BANNER_FALLBACK, alt: t('LabLook.bannerAlt'), focusX: 60, focusY: 45 };
+  // No picture or slides set in Admin yet: the mockup's own photo sits on the right, the title on plain dark on the left.
+  const useMockupPhoto = !banner.src && !(hero?.slides?.length);
+  const shownBanner: MockStill = useMockupPhoto ? { ...banner, from: '#0b0b0d', to: '#0b0b0d', alt: t('LabLook.bannerAlt') } : banner;
 
   return (
-    <div data-theme="dark" className="flex flex-col gap-14 bg-ink text-text">
+    <div data-theme="dark" className="flex flex-col gap-10 bg-ink text-text">
       {/* i18n-ignore: "Indie Film Lab" is a name, the same in every language */}
       <HeroBanner banner={shownBanner} shade={bannerShade(banner)} hero={hero} label="Indie Film Lab" showAdminNotes={superAdmin}
-        className="w-full rounded-xl border border-line">
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-black/5 rtl:bg-gradient-to-l" />
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/80 to-transparent" />
-        <div className="relative z-10 flex min-h-[520px] flex-col justify-center gap-5 p-6 sm:min-h-[560px] sm:p-12 lg:p-16">
+        className="w-full">
+        {useMockupPhoto && (
+          <img src={MOCKUP_HERO} alt="" decoding="async" className="absolute inset-y-0 end-0 h-full w-full object-cover object-[70%_center] opacity-60 sm:w-[62%] sm:opacity-100" />
+        )}
+        {useMockupPhoto
+          ? <div aria-hidden className="lab-hero-fade pointer-events-none absolute inset-0" />
+          : <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-black/5 rtl:bg-gradient-to-l" />}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-ink to-transparent" />
+        <div className="relative z-10 flex min-h-[400px] flex-col justify-center gap-4 px-6 py-10 sm:min-h-[420px] sm:px-14 sm:py-12">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-tungsten">
             {t('LabPage.eyebrow')}<span aria-hidden className="ms-4 inline-block h-px w-12 bg-tungsten/70 align-middle" />
           </p>
           {/* i18n-ignore: the Lab's name */}
-          <h1 className="font-display title-serif text-6xl leading-[0.95] sm:text-8xl">Indie Film <em className="text-tungsten">Lab</em></h1>
-          <p className="max-w-xl font-display title-serif text-xl leading-snug text-text/90 sm:text-2xl">{t('LabPage.intro')}</p>
-          <div className="mt-2 flex flex-col">
+          <h1 className="font-display title-serif text-6xl leading-[0.95] sm:text-7xl">Indie Film <em className="text-tungsten">Lab</em></h1>
+          <p className="max-w-md font-display title-serif text-lg leading-snug text-text/90 sm:text-xl">{t('LabPage.intro')}</p>
+          <div className="mt-3 flex flex-col">
             <StatusPanel status={viewer.labApplication} signedIn={Boolean(viewer.member)} look="cinematic" />
           </div>
         </div>
@@ -159,9 +165,9 @@ export function LabPageCinematic() {
           {inside.map((x, i) => (
             <li key={x.id}>
               <Reveal index={i} className="h-full">
-                <div className="h-full rounded-xl border border-line bg-surface/80 p-5 transition hover:border-tungsten/40 motion-reduce:transition-none">
+                <div className="h-full rounded-xl border border-line bg-surface/80 p-4 transition hover:border-tungsten/40 motion-reduce:transition-none">
                   <span className="grid size-11 place-items-center rounded-lg border border-tungsten/25 bg-tungsten-soft text-tungsten"><Icon name={x.icon} /></span>
-                  <h3 className="mt-4 font-display title-serif text-2xl leading-tight">{t(`LabPage.inside.${x.id}.title`)}</h3>
+                  <h3 className="mt-3 font-display title-serif text-xl font-semibold leading-tight">{t(`LabPage.inside.${x.id}.title`)}</h3>
                   <p className="mt-1.5 text-sm text-text/75">{t(`LabPage.inside.${x.id}.body`)}</p>
                 </div>
               </Reveal>
@@ -185,9 +191,9 @@ export function LabPageCinematic() {
                   <span className="absolute start-3 top-3 rounded border border-tungsten/60 bg-black/70 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-tungsten">{t(`LabPage.previews.${p}.kind`)}</span>
                   <SampleNote show={superAdmin} />
                 </div>
-                <div className="flex flex-1 items-end gap-3 p-5">
+                <div className="flex flex-1 items-end gap-3 px-4 pb-4 pt-3">
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-display title-serif text-2xl leading-tight">{t(`LabPage.previews.${p}.title`)}</h3>
+                    <h3 className="font-display title-serif text-xl font-semibold leading-tight">{t(`LabPage.previews.${p}.title`)}</h3>
                     <p className="mt-1 text-sm text-text/75">{t(`LabPage.previews.${p}.body`)}</p>
                   </div>
                   <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full border border-tungsten/60 text-tungsten"><Icon name="arrow" className="size-4" /></span>
@@ -207,7 +213,7 @@ export function LabPageCinematic() {
                 {i < howSteps.length - 1 && <span aria-hidden className="absolute start-5 top-10 bottom-0 w-px -translate-x-1/2 bg-tungsten/40 rtl:translate-x-1/2" />}
                 <span className="relative grid size-10 shrink-0 place-items-center rounded-full border border-tungsten bg-ink font-display title-serif text-lg text-tungsten [font-variant-numeric:lining-nums]">{i + 1}</span>
                 <span className="min-w-0 pt-1">
-                  <span className="block font-display title-serif text-2xl leading-tight">{t(`LabPage.how.${step}.title`)}</span>
+                  <span className="block font-display title-serif text-xl font-semibold leading-tight">{t(`LabPage.how.${step}.title`)}</span>
                   <span className="mt-0.5 block text-sm text-text/75">{t(`LabPage.how.${step}.body`)}</span>
                 </span>
               </li>
@@ -216,7 +222,7 @@ export function LabPageCinematic() {
         </div>
         <div className="lg:border-s lg:border-line lg:ps-10">
           <div className="flex flex-wrap items-center gap-3">
-            <h2 id="lab-quotes" className="font-display title-serif text-3xl sm:text-4xl">{t('LabPage.fromMembers')}</h2>
+            <h2 id="lab-quotes" className="font-display title-serif text-3xl sm:text-[2.15rem]">{t('LabPage.fromMembers')}</h2>
             <MockBadge className="rounded">{t('LabPage.sampleQuotes')}</MockBadge>
           </div>
           <ul aria-labelledby="lab-quotes" className="mt-6 flex flex-col gap-4">
@@ -226,7 +232,7 @@ export function LabPageCinematic() {
                 <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-surface via-surface/85 to-surface/10 rtl:bg-gradient-to-l" />
                 <SampleNote show={superAdmin} />
                 <figure className="relative p-5 sm:pe-28">
-                  <blockquote className="font-display title-serif text-2xl italic leading-snug">{t(`LabPage.testimonials.${q}.quote`)}</blockquote>
+                  <blockquote className="font-display title-serif text-xl italic leading-snug sm:text-[1.4rem]">{t(`LabPage.testimonials.${q}.quote`)}</blockquote>
                   <figcaption className="mt-3 text-[11px] font-medium uppercase tracking-[0.2em] text-muted">{t(`LabPage.testimonials.${q}.who`)}</figcaption>
                 </figure>
               </li>
@@ -250,15 +256,13 @@ export function LabPageCinematic() {
             <span className="grid size-12 shrink-0 place-items-center rounded-lg border border-tungsten/30 bg-tungsten-soft text-tungsten"><Icon name="lock" /></span>
             <span aria-hidden className="hidden h-12 w-px bg-tungsten/40 sm:block" />
             <div className="min-w-0 max-w-md">
-              <h2 id="lab-feed" className="font-display title-serif text-3xl sm:text-4xl">{t('LabPage.discussions')}</h2>
+              <h2 id="lab-feed" className="font-display title-serif text-3xl sm:text-[2.15rem]">{t('LabPage.discussions')}</h2>
               <p className="mt-1 text-sm text-text/80">{t('LabPage.closed')}</p>
             </div>
-            {/* The mockup's "Go to Discussions": only people outside the Lab see this band, so it leads to the application. */}
-            {canApply && (
-              <Link to="/lab/apply" className="inline-flex items-center gap-2 self-start rounded-lg border border-tungsten px-4 py-2.5 text-sm font-semibold text-tungsten transition hover:bg-tungsten hover:text-ink motion-reduce:transition-none sm:self-center">
-                {t('LabLook.bandButton')}<Icon name="arrow" className="size-4" />
-              </Link>
-            )}
+            {/* Only people outside the Lab see this band, so "Go to Discussions" opens the application (or their application's status). */}
+            <Link to="/lab/apply" className="inline-flex items-center gap-2 self-start rounded-lg border border-tungsten px-4 py-2.5 text-sm font-semibold text-tungsten transition hover:bg-tungsten hover:text-ink motion-reduce:transition-none sm:self-center">
+              {t('LabLook.goToDiscussions')}<Icon name="arrow" className="size-4" />
+            </Link>
           </div>
         </section>
       )}

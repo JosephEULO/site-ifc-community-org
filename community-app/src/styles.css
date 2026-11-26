@@ -365,3 +365,11 @@ body {
     letter-spacing: -0.01em;
   }
 }
+
+/* Indie Film Lab page, new look (Joey's mockup, 2026-11-26): the title sits on plain dark, the photo fades in from the
+   right. On phones the photo sits behind the words, so the fade covers more of it. */
+.lab-hero-fade { background-image: linear-gradient(to right, var(--color-ink) 0%, color-mix(in srgb, var(--color-ink) 85%, transparent) 55%, color-mix(in srgb, var(--color-ink) 55%, transparent) 100%); }
+@media (min-width: 40rem) {
+  .lab-hero-fade { background-image: linear-gradient(to right, var(--color-ink) 38%, color-mix(in srgb, var(--color-ink) 70%, transparent) 46%, transparent 68%); }
+}
+[dir='rtl'] .lab-hero-fade { transform: scaleX(-1); }

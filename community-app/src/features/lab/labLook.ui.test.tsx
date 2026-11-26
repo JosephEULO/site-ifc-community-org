@@ -47,20 +47,21 @@ describe('Indie Film Lab page: new look switch (Joey, 2026-11-26)', () => {
     expect(screen.getByRole('link', { name: 'Apply to Join the Lab' })).toHaveAttribute('href', '/lab/apply');
     expect(screen.getByRole('heading', { name: 'Lab discussions' })).toBeInTheDocument();
     expect(screen.getByText(/are for approved members only/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Apply to join' })).toHaveAttribute('href', '/lab/apply');
+    expect(screen.getByRole('link', { name: 'Go to Discussions' })).toHaveAttribute('href', '/lab/apply');
+    expect(screen.queryByText(/Free Collective membership comes first/)).not.toBeInTheDocument();
     // No Admin bar, no invite links, no "Sample photo" labels for visitors.
     expect(screen.queryByRole('button', { name: /^Admin/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Invite links/ })).not.toBeInTheDocument();
     expect(screen.queryByText('Sample photo')).not.toBeInTheDocument();
   });
 
-  it('switched on: a pending applicant sees their status in the banner and no apply button in the closed band', async () => {
+  it('switched on: a pending applicant sees their status in the banner; the closed band leads to their application', async () => {
     adminStore.setModule('lab_page_look', true);
     useSession.setState({ accountId: 'applicant' }); // Theo, pending
     renderAt('/lab');
     expect(await screen.findByText('Application pending review')).toBeInTheDocument();
     expect(screen.getByText(/are for approved members only/)).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Apply to join' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Go to Discussions' })).toHaveAttribute('href', '/lab/apply');
   });
 
   it('switched on: an approved Lab member sees the discussions, not the closed band', async () => {

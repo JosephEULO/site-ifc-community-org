@@ -94,8 +94,8 @@
     "insideTitle": "Ce qui se passe au Lab",
     "previewsTitle": "Bientôt au Lab",
     "howTitle": "Comment fonctionne l’adhésion",
-    "bandButton": "Postuler",
-    "bannerAlt": "Des cinéastes réunis autour d’une caméra sur un plateau tamisé"
+    "bannerAlt": "Des cinéastes réunis autour d’une caméra sur un plateau tamisé",
+    "goToDiscussions": "Aller aux discussions"
   },
   "ApplicationForm": {
     "optional": "facultatif",

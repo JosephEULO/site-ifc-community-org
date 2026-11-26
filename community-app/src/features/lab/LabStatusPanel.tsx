@@ -14,6 +14,8 @@ export function StatusPanel({ status, signedIn, look = 'classic' }: { status: Ap
     ? <Link to="/lab/apply" className={`${cineButton} self-start`}>{t('LabLook.apply')}<Icon name="arrow" className="size-5" /></Link>
     : null;
   if (!signedIn) {
+    // The new look shows only the button, as in the mockup; the application page explains the free profile first.
+    if (applyButton) return applyButton;
     return (
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         {applyButton ?? <ButtonLink to="/lab/apply" variant="lab">{t('StatusPanel.apply')}</ButtonLink>}
