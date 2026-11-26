@@ -31,11 +31,15 @@ export function reelPlayable(url: string | null | undefined): EmbedInfo | null {
   return info && info.media === 'video' && (info.player === 'iframe' || info.player === 'video') ? info : null;
 }
 
-/** The card itself: the reel's title, the player (starting at once, since they just asked for it) and a link to its site. */
-export function ReelDialog({ info, title, onClose }: { info: EmbedInfo; title: string; onClose: () => void }) {
+/**
+ * The card itself: the reel's title, the player (starting at once, since they just asked for it) and a link to its site.
+ * `children` is the button that opens it; focus goes back to that button when the card closes.
+ */
+export function ReelDialog({ info, title, children }: { info: EmbedInfo; title: string; children: React.ReactNode }) {
   const { t } = useT('richtext');
   return (
-    <Dialog.Root open onOpenChange={(o) => { if (!o) onClose(); }}>
+    <Dialog.Root>
+      <Dialog.Trigger asChild>{children}</Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay data-testid="reel-popup-overlay" className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm" />
         <Dialog.Content
@@ -68,28 +72,24 @@ export function ReelDialog({ info, title, onClose }: { info: EmbedInfo; title: s
  */
 export function ReelPopupTile({ info, title, length, still, className }: { info: EmbedInfo; title: string; length?: string; still?: MockStill; className?: string }) {
   const { t } = useT('richtext');
-  const [open, setOpen] = useState(false);
   const [thumbFailed, setThumbFailed] = useState(false);
   const picture = info.thumbnail && !thumbFailed ? info.thumbnail : null;
   return (
-    <>
+    <ReelDialog info={info} title={title}>
       <button
         type="button"
-        aria-haspopup="dialog"
-        onClick={() => setOpen(true)}
         className={clsx('group relative block aspect-video w-full overflow-hidden border border-line bg-black text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tungsten', className)}
       >
         {picture
           ? <img src={picture} alt="" loading="lazy" onError={() => setThumbFailed(true)} className="absolute inset-0 h-full w-full object-cover opacity-85 transition group-hover:opacity-100 motion-reduce:transition-none" />
-          : <Still still={still ?? { from: '#3a3226', to: '#0b0b0d', alt: title }} decorative className="absolute inset-0" />}
+          : <span aria-hidden className="absolute inset-0"><Still still={still ?? { from: '#3a3226', to: '#0b0b0d', alt: title }} decorative className="h-full w-full" /></span>}
         <span aria-hidden className="absolute inset-0 grid place-items-center">
           <span className="grid size-14 place-items-center rounded-full bg-black/60 ring-1 ring-white/40 transition group-hover:scale-105 group-hover:bg-tungsten/90 motion-reduce:transition-none"><Icon name="play" className="ms-1 size-5" /></span>
         </span>
         {length && <span aria-hidden className="absolute bottom-2 end-2 rounded bg-black/70 px-1.5 py-0.5 text-xs tabular-nums">{length}</span>}
         <span className="sr-only">{t('ReelPopup.play', { title })}</span>
       </button>
-      {open && <ReelDialog info={info} title={title} onClose={() => setOpen(false)} />}
-    </>
+    </ReelDialog>
   );
 }
 
@@ -99,13 +99,7 @@ export function ReelPopupTile({ info, title, length, still, className }: { info:
  */
 export function ReelLink({ url, title, className, children }: { url: string; title: string; className?: string; children: React.ReactNode }) {
   const on = useReelPopupOn();
-  const [open, setOpen] = useState(false);
   const info = on ? reelPlayable(url) : null;
   if (!info) return <a href={url} target="_blank" rel="noreferrer noopener" className={className}>{children}</a>;
-  return (
-    <>
-      <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)} className={className}>{children}</button>
-      {open && <ReelDialog info={info} title={title} onClose={() => setOpen(false)} />}
-    </>
-  );
+  return <ReelDialog info={info} title={title}><button type="button" className={className}>{children}</button></ReelDialog>;
 }

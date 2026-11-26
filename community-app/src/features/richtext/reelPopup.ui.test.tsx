@@ -64,10 +64,10 @@ describe('demo reels in a pop-up card (Joey, 2026-11-26)', () => {
     await user.click(screen.getByRole('button', { name: 'Reel' }));
     expect(await screen.findByRole('dialog', { name: 'Rosa’s reel' })).toBeInTheDocument();
     unmount();
-    render(<ReelLink url="https://www.dropbox.com/s/abc/reel.mov?dl=0" title="Theo’s reel">Reel</ReelLink>);
+    render(<ReelLink url="https://www.imdb.com/name/nm0000000/videogallery" title="Theo’s reel">Reel</ReelLink>);
     const link = screen.getByRole('link', { name: 'Reel' });
     expect(link).toHaveAttribute('target', '_blank');
-    expect(link).toHaveAttribute('href', 'https://www.dropbox.com/s/abc/reel.mov?dl=0');
+    expect(link).toHaveAttribute('href', 'https://www.imdb.com/name/nm0000000/videogallery');
   });
 
   it('switched off, a reel link stays the plain new-tab link', () => {
