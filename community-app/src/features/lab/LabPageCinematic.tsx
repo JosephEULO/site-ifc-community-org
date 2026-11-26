@@ -53,9 +53,8 @@ const BAND_PICTURE = '/demo/event-challenge.webp';
 /** A section title with the short gold rule after it. */
 function SectionTitle({ id, children }: { id?: string; children: ReactNode }) {
   return (
-    <h2 id={id} className="flex items-center gap-5 font-display text-3xl leading-tight sm:text-4xl">
-      <span>{children}</span>
-      <span aria-hidden className="h-px w-12 shrink-0 bg-tungsten/70 sm:w-14" />
+    <h2 id={id} className="font-display title-serif text-3xl leading-tight sm:text-4xl">
+      {children}<span aria-hidden className="ms-5 inline-block h-px w-12 bg-tungsten/70 align-middle sm:w-14" />
     </h2>
   );
 }
@@ -107,12 +106,12 @@ export function LabPageCinematic() {
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-black/5" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/80 to-transparent" />
         <div className="absolute inset-0 flex flex-col justify-center gap-5 p-6 sm:p-12 lg:p-16">
-          <p className="flex items-center gap-4 text-xs font-semibold uppercase tracking-[0.18em] text-tungsten">
-            {t('LabPage.eyebrow')}<span aria-hidden className="h-px w-12 bg-tungsten/70" />
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-tungsten">
+            {t('LabPage.eyebrow')}<span aria-hidden className="ms-4 inline-block h-px w-12 bg-tungsten/70 align-middle" />
           </p>
           {/* i18n-ignore: the Lab's name */}
-          <h1 className="font-display text-6xl font-medium leading-[0.95] sm:text-8xl">Indie Film <em className="text-tungsten">Lab</em></h1>
-          <p className="max-w-xl font-display text-xl leading-snug text-text/90 sm:text-2xl">{t('LabPage.intro')}</p>
+          <h1 className="font-display title-serif text-6xl font-medium leading-[0.95] sm:text-8xl">Indie Film <em className="text-tungsten">Lab</em></h1>
+          <p className="max-w-xl font-display title-serif text-xl leading-snug text-text/90 sm:text-2xl">{t('LabPage.intro')}</p>
           <div className="mt-2 flex flex-col">
             <StatusPanel status={viewer.labApplication} signedIn={Boolean(viewer.member)} look="cinematic" />
           </div>
@@ -160,7 +159,7 @@ export function LabPageCinematic() {
               <Reveal index={i} className="h-full">
                 <div className="h-full rounded-xl border border-line bg-surface/80 p-5 transition hover:border-tungsten/40 motion-reduce:transition-none">
                   <span className="grid size-11 place-items-center rounded-lg border border-tungsten/25 bg-tungsten-soft text-tungsten"><Icon name={x.icon} /></span>
-                  <h3 className="mt-4 font-display text-2xl leading-tight">{t(`LabPage.inside.${x.id}.title`)}</h3>
+                  <h3 className="mt-4 font-display title-serif text-2xl leading-tight">{t(`LabPage.inside.${x.id}.title`)}</h3>
                   <p className="mt-1.5 text-sm text-text/75">{t(`LabPage.inside.${x.id}.body`)}</p>
                 </div>
               </Reveal>
@@ -186,7 +185,7 @@ export function LabPageCinematic() {
                 </div>
                 <div className="flex flex-1 items-end gap-3 p-5">
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-display text-2xl leading-tight">{t(`LabPage.previews.${p}.title`)}</h3>
+                    <h3 className="font-display title-serif text-2xl leading-tight">{t(`LabPage.previews.${p}.title`)}</h3>
                     <p className="mt-1 text-sm text-text/75">{t(`LabPage.previews.${p}.body`)}</p>
                   </div>
                   <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full border border-tungsten/60 text-tungsten"><Icon name="arrow" className="size-4" /></span>
@@ -204,9 +203,9 @@ export function LabPageCinematic() {
             {howSteps.map((step, i) => (
               <li key={step} className="relative flex gap-5 pb-6 last:pb-0">
                 {i < howSteps.length - 1 && <span aria-hidden className="absolute start-5 top-10 bottom-0 w-px -translate-x-1/2 bg-tungsten/40 rtl:translate-x-1/2" />}
-                <span className="relative grid size-10 shrink-0 place-items-center rounded-full border border-tungsten bg-ink font-display text-lg text-tungsten">{i + 1}</span>
+                <span className="relative grid size-10 shrink-0 place-items-center rounded-full border border-tungsten bg-ink font-display title-serif text-lg text-tungsten [font-variant-numeric:lining-nums]">{i + 1}</span>
                 <span className="min-w-0 pt-1">
-                  <span className="block font-display text-2xl leading-tight">{t(`LabPage.how.${step}.title`)}</span>
+                  <span className="block font-display title-serif text-2xl leading-tight">{t(`LabPage.how.${step}.title`)}</span>
                   <span className="mt-0.5 block text-sm text-text/75">{t(`LabPage.how.${step}.body`)}</span>
                 </span>
               </li>
@@ -215,7 +214,7 @@ export function LabPageCinematic() {
         </div>
         <div className="lg:border-s lg:border-line lg:ps-10">
           <div className="flex flex-wrap items-center gap-3">
-            <h2 id="lab-quotes" className="font-display text-3xl sm:text-4xl">{t('LabPage.fromMembers')}</h2>
+            <h2 id="lab-quotes" className="font-display title-serif text-3xl sm:text-4xl">{t('LabPage.fromMembers')}</h2>
             <MockBadge className="rounded">{t('LabPage.sampleQuotes')}</MockBadge>
           </div>
           <ul aria-labelledby="lab-quotes" className="mt-6 flex flex-col gap-4">
@@ -225,7 +224,7 @@ export function LabPageCinematic() {
                 <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-surface via-surface/85 to-surface/10 rtl:bg-gradient-to-l" />
                 <SampleNote show={superAdmin} />
                 <figure className="relative p-5 sm:pe-28">
-                  <blockquote className="font-display text-2xl italic leading-snug">{t(`LabPage.testimonials.${q}.quote`)}</blockquote>
+                  <blockquote className="font-display title-serif text-2xl italic leading-snug">{t(`LabPage.testimonials.${q}.quote`)}</blockquote>
                   <figcaption className="mt-3 text-[11px] font-medium uppercase tracking-[0.2em] text-muted">{t(`LabPage.testimonials.${q}.who`)}</figcaption>
                 </figure>
               </li>
@@ -249,7 +248,7 @@ export function LabPageCinematic() {
             <span className="grid size-12 shrink-0 place-items-center rounded-lg border border-tungsten/30 bg-tungsten-soft text-tungsten"><Icon name="lock" /></span>
             <span aria-hidden className="hidden h-12 w-px bg-tungsten/40 sm:block" />
             <div className="min-w-0 max-w-md">
-              <h2 id="lab-feed" className="font-display text-3xl sm:text-4xl">{t('LabPage.discussions')}</h2>
+              <h2 id="lab-feed" className="font-display title-serif text-3xl sm:text-4xl">{t('LabPage.discussions')}</h2>
               <p className="mt-1 text-sm text-text/80">{t('LabPage.closed')}</p>
             </div>
             {/* The mockup's "Go to Discussions": only people outside the Lab see this band, so it leads to the application. */}
