@@ -25,7 +25,7 @@ export function LoglineSynopsis({ logline, synopsis, onLogline, onSynopsis }: {
       <div className="flex flex-col gap-1.5">
         <label className={labelClass}>
           {t('LoglineSynopsis.logline')}
-          <textarea value={logline} rows={2} maxLength={LOGLINE_MAX} onChange={(e) => onLogline(e.target.value)} className={inputClass} aria-describedby={`${id}-lh ${id}-lc`} placeholder={t('LoglineSynopsis.loglinePlaceholder')} />
+          <textarea value={logline} rows={3} maxLength={LOGLINE_MAX} onChange={(e) => onLogline(e.target.value)} className={inputClass} aria-describedby={`${id}-lh ${id}-lc`} placeholder={t('LoglineSynopsis.loglinePlaceholder')} />
         </label>
         <p className="flex flex-wrap justify-between gap-2"><span id={`${id}-lh`} className={hintClass}>{t('LoglineSynopsis.loglineHelp')}</span><Count id={`${id}-lc`} value={logline} max={LOGLINE_MAX} /></p>
       </div>

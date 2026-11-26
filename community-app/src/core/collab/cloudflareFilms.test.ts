@@ -52,12 +52,14 @@ describe('Rough Cuts and the Screening room', () => {
       id: 'f1', kind: 'rough_cut', owner: expect.objectContaining({ id: 'p2', handle: 'anareyes', displayName: 'Ana Reyes' }), title: 'Night Bus',
       logline: filmRow.logline, videoUrl: filmRow.video_url, runtimeMinutes: 12, credits: 'Dir. Ana', feedbackWanted: 'Pacing', audience: 'members', challengeId: null,
       status: 'listed', reviewNote: null, createdAt: filmRow.created_at, listedAt: filmRow.listed_at, votes: 3, votedByMe: true, awards: [{ id: 'a1', title: 'Best Short' }],
+      synopsis: '',
     });
     expect(list[0]!.insight).toBeUndefined();
     expect(list[1]!.owner.displayName).toBe('Deleted member');
     expect(list[1]!.insight).toBe(true);
-    script['GET /films/f1'] = { body: filmRow };
+    script['GET /films/f1'] = { body: { ...filmRow, synopsis: 'Ana drives the last bus.\nA stranger gets on.' } };
     expect((await cf.getFilm(me, 'f1'))!.title).toBe('Night Bus');
+    expect((await cf.getFilm(me, 'f1'))!.synopsis).toBe('Ana drives the last bus.\nA stranger gets on.');
     script['GET /films/f9'] = { body: null };
     expect(await cf.getFilm(me, 'f9')).toBeNull();
     script['GET /challenge-films/ch1'] = { body: [filmRow] };
