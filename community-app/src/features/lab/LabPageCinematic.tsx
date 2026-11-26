@@ -23,14 +23,14 @@ import { StatusPanel } from './LabStatusPanel';
  * The Indie Film Lab page in the cinematic look from Joey's mockup (2026-11-26), behind the lab_page_look switch.
  * Same behavior as the classic page: the apply flow and application status, the Admin panel for Super Admins, invite
  * links for the Lab's moderators and Super Admins, and Lab discussions for approved members only. Always dark, like
- * the mockup. The banner is the page's own (Admin, Banner and slides); the card and quote pictures are the demo
- * stills already in the app, marked "Sample photo" for Super Admins until real ones replace them.
+ * the mockup. The banner is the page's own (Admin, Banner and slides), falling back to Joey's Lab photo; the preview
+ * cards use his Lab photos; the quote cards and the closed band still use demo stills already in the app.
  */
 
 type IconName = ComponentProps<typeof Icon>['name'];
 
-// The photo from Joey's mockup, shown on the right of the banner (as in the mockup) until a Super Admin sets a banner
-// picture or slides in Admin. Cropped from his mockup image, so it carries no third-party rights.
+// Joey's own Lab photo (from his Google Drive Lab folder), shown on the right of the banner as in his mockup until a
+// Super Admin sets a banner picture or slides in Admin.
 const LAB_HERO = '/lab/lab-hero.webp';
 
 const inside: { id: string; icon: IconName }[] = [
@@ -59,8 +59,6 @@ function SectionTitle({ id, children }: { id?: string; children: ReactNode }) {
     </h2>
   );
 }
-
-/** "Sample photo", only for Super Admins: these pictures are stand-ins until real Lab photos replace them. */
 
 /** One button in the Admin bar that opens its panel under the bar. */
 function BarToggle({ icon, label, srContext, open, controls, onClick }: { icon: IconName; label: string; srContext?: string; open: boolean; controls: string; onClick: () => void }) {
