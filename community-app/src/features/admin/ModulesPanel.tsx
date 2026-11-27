@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MEMBER_SCORE_NAME } from '@/core/memberScore';
 import { getAdminSettings, getModuleAccessRule, setCommunityModule, setModuleAccess, setSpaceModule } from '@/core/api';
 import { ACTION_TIERS, ADMINS_ONLY_MODULES, adminsOnly, isAdminsOnly, isTieredModule, type AccessRule, type TieredModuleId } from '@/core/membership/moduleAccess';
@@ -120,6 +120,9 @@ function AccessControl({ id, label }: { id: TieredModuleId; label: string }) {
   useSession((s) => s.storeVersion); // re-read after saves
   const saved = getModuleAccessRule(id);
   const [rule, setRule] = useState<AccessRule>(saved);
+  // The saved rule can arrive after the panel opens (ModuleSync on the live site) or change after a save: show it.
+  const savedKey = JSON.stringify(saved);
+  useEffect(() => { setRule(JSON.parse(savedKey) as AccessRule); }, [savedKey]);
   const save = useAdminMutation((next: AccessRule) => setModuleAccess(viewer, id, next));
   const changed = JSON.stringify(rule) !== JSON.stringify(saved);
   const offersAdminsOnly = ADMINS_ONLY_MODULES.includes(id);

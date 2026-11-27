@@ -500,7 +500,7 @@ export const markNotificationsRead: typeof Mock.markNotificationsRead = async (_
 };
 
 // Piece 5: the Super Admin's settings (module switches, Space settings, roles, the audit log, adding members).
-export { addMember, changeMemberSignIn, addRole, createSpace, editRole, getAdminSettings, getAuditLog, renameRoleGroup, setCommunityModule, setRoleRetired, setSpaceModule, updateSpaceSettings } from './cloudflareAdmin';
+export { addMember, changeMemberSignIn, addRole, createSpace, editRole, getAdminSettings, getAuditLog, renameRoleGroup, setCommunityModule, setModuleAccess, setRoleRetired, setSpaceModule, updateSpaceSettings } from './cloudflareAdmin';
 
 // Piece 8: Cloudflare Stream videos play through the data service's stream-video step instead of Supabase's function.
 // Uploads, pictures and signed links move with the media piece (11).

@@ -9,7 +9,8 @@
  */
 import type { WriteResult } from '../profile/schema';
 import type { Member } from '../types';
-import { COMMUNITY_MODULES, MODULES_OFF_BY_DEFAULT, SPACE_MODULES, type CommunityModuleId } from './adminStore';
+import { adminStore, COMMUNITY_MODULES, MODULES_OFF_BY_DEFAULT, SPACE_MODULES, type CommunityModuleId } from './adminStore';
+import { isTieredModule, validRule, type AccessRule, type TieredModuleId } from '../membership/moduleAccess';
 import type * as Mock from './mockApi';
 import { call, type DataError } from './cloudflareClient';
 import { toMember, toSpace, type ProfileRow, type SpaceRow } from './supabaseApi';
@@ -36,6 +37,26 @@ export async function loadModuleSwitches(): Promise<Record<string, boolean> | nu
   const known = new Set<string>(COMMUNITY_MODULES.map((m) => m.id));
   return Object.fromEntries(r.value.filter((m) => known.has(m.id)).map((m) => [m.id, m.enabled === true]));
 }
+
+// Who can use each module -------------------------------------------------------------------------------------------
+
+/** Every module's tier rule as the data service holds it (module_access), for ModuleSync on Cloudflare; null when unreadable. */
+export async function loadModuleAccess(): Promise<Partial<Record<TieredModuleId, AccessRule>> | null> {
+  const r = await call<{ id: string; rule: AccessRule }[]>('/module-access');
+  if (!r.ok || !Array.isArray(r.value)) return null;
+  return Object.fromEntries(r.value.filter((m) => isTieredModule(m.id) && m.rule && validRule(m.rule)).map((m) => [m.id, m.rule]));
+}
+
+/** "Who can use it" in Admin, Modules: saved on the data service, where every module check reads it. Any Super Admin may
+ *  change it; the saved rule is kept here at once so the panel and the menus show it without waiting for ModuleSync. */
+export const setModuleAccess: typeof Mock.setModuleAccess = async (_claimed, moduleId, rule) => {
+  if (!validRule(rule)) return fail('Choose which tiers can use it.');
+  const r = await call<AccessRule>(`/admin/module-access/${id(moduleId)}`, { body: { rule } });
+  if (!r.ok) return refused(r);
+  const saved = r.value && validRule(r.value) ? r.value : rule;
+  adminStore.setModuleAccess(moduleId, saved);
+  return { ok: true, value: saved };
+};
 
 // The settings page -------------------------------------------------------------------------------------------------
 

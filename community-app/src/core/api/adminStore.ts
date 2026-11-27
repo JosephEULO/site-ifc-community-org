@@ -216,6 +216,11 @@ export const adminStore = {
   moduleAccess(id: TieredModuleId): AccessRule {
     return state.moduleAccess[id] ?? DEFAULT_ACCESS[id];
   },
+  /** The live site's tier rules, as the data service has them (src/features/account/ModuleSync.tsx). */
+  replaceModuleAccess(rules: Partial<Record<TieredModuleId, AccessRule>>) {
+    state = { ...state, moduleAccess: { ...rules } };
+    save();
+  },
   setModuleAccess(id: TieredModuleId, rule: AccessRule) {
     state = { ...state, moduleAccess: { ...state.moduleAccess, [id]: rule } };
     save();

@@ -133,6 +133,8 @@ export const setSpacePicture = pick('setSpacePicture');
 export const getAdminSettings = pick('getAdminSettings');
 export const setCommunityModule = pick('setCommunityModule');
 export const setSpaceModule = pick('setSpaceModule');
+// Who can use each module: on Cloudflare the data service saves it (any Super Admin); the preview keeps its own.
+export const setModuleAccess: typeof mock.setModuleAccess = BACKEND === 'cloudflare' ? cf.setModuleAccess : mock.setModuleAccess;
 export const createSpace = pick('createSpace');
 export const updateSpaceSettings = pick('updateSpaceSettings');
 export const getAuditLog = pick('getAuditLog');

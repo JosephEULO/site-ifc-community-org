@@ -60,6 +60,34 @@ describe('module switches', () => {
   });
 });
 
+describe('who can use each module', () => {
+  it('reads the saved tier rules for ModuleSync, keeping only tiered modules and rules the app understands', async () => {
+    script['GET /module-access'] = { body: [
+      { id: 'talent', rule: { kind: 'min', tier: 'filmmaker', below: 'view' } },
+      { id: 'live', rule: { kind: 'pick', tiers: [], below: 'locked' } },
+      { id: 'resources', rule: { kind: 'min', tier: 'talent', below: 'view' } },
+      { id: 'jobs', rule: { kind: 'min', tier: 'nobody', below: 'view' } },
+    ] };
+    expect(await cf.loadModuleAccess()).toEqual({ talent: { kind: 'min', tier: 'filmmaker', below: 'view' }, live: { kind: 'pick', tiers: [], below: 'locked' } });
+    script['GET /module-access'] = { status: 500, body: { error: 'server_error' } };
+    expect(await cf.loadModuleAccess()).toBeNull();
+  });
+
+  it('saves a Super Admin’s rule on the data service and keeps it for the panel; a refusal says so', async () => {
+    const { adminStore } = await import('./adminStore');
+    const rule = { kind: 'min', tier: 'community', below: 'view' } as const;
+    script['POST /admin/module-access/talent'] = { body: rule };
+    expect(await cf.setModuleAccess(admin, 'talent', rule)).toEqual({ ok: true, value: rule });
+    expect(calls.at(-1)).toMatchObject({ url: '/admin/module-access/talent', method: 'POST', body: { rule } });
+    expect(adminStore.moduleAccess('talent')).toEqual(rule);
+    script['POST /admin/module-access/jobs'] = forbidden;
+    expect(await cf.setModuleAccess(admin, 'jobs', rule)).toEqual({ ok: false, errors: ['Only the Super Admin can change this.'] });
+    const before = calls.length;
+    expect(await cf.setModuleAccess(admin, 'jobs', { kind: 'min', tier: 'nobody', below: 'view' } as never)).toEqual({ ok: false, errors: ['Choose which tiers can use it.'] });
+    expect(calls.length, 'a bad rule never leaves the browser').toBe(before);
+  });
+});
+
 describe('the settings page', () => {
   it('shapes switches, Rooms, moderators and roles as the Supabase version did', async () => {
     script['GET /admin/settings'] = { body: { modules: [{ id: 'messages', enabled: false }], spaces: [spaceRow], people: [profile], roles: [roleRow], holders: [{ role_id: 'gaffer', holders: 3 }] } };
