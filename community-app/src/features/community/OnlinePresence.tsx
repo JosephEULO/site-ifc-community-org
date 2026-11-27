@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
-import { create } from 'zustand';
 import { watchOnline, COMMUNITY_IS_DEMO } from '@/core/community';
+import { useOnline, useOnlineDotsOn } from '@/core/community/onlineStore';
 import { useViewer } from '@/core/auth/useViewer';
 import { settingsFor, settingsKey, useSettingsStore } from '@/core/settings/settingsStore';
 import { useT } from '@/core/i18n';
 
-/** Who is online right now (milestone 8). Fed by <OnlinePresence />, read by <OnlineDot />. */
-export const useOnline = create<{ ids: Set<string>; set: (ids: Set<string>) => void }>((set) => ({ ids: new Set(), set: (ids) => set({ ids }) }));
+/** Who is online right now (milestone 8). Fed by <OnlinePresence />, read by <OnlineDot /> and the shared Avatar. */
+export { useOnline, useOnlineDotsOn };
 
 /** Joins the community's presence while the app is open. Mounted once, in the app shell. */
 export function OnlinePresence() {
@@ -21,7 +21,10 @@ export function OnlinePresence() {
   return null;
 }
 
-/** A small green dot on someone's picture while they're here. Says "Online" to screen readers. */
+/**
+ * A small green dot on someone's picture while they're here. Says "Online" to screen readers. The photo beside it is
+ * given onlineDot={false}, so the shared Avatar's own dot (the online_dots switch) never doubles this one.
+ */
 export function OnlineDot({ memberId, className = '' }: { memberId: string; className?: string }) {
   const { t } = useT('community');
   const online = useOnline((s) => s.ids.has(memberId));

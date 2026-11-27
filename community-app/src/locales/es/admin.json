@@ -363,6 +363,14 @@
     "facebook_email_fallback": {
       "label": "Alternativa al email de Facebook",
       "description": "A veces Facebook inicia la sesión de una persona pero no comparte su email. Con esto activado, el sitio le pide escribir su email y confirmarlo con el código habitual de 6 dígitos; solo entonces se vincula su inicio de sesión de Facebook (a la cuenta con ese email o a una nueva). Nadie se queda atascado y nunca se adivina un email. Apagado: se le dice que Facebook no compartió un email y puede usar un código por email. Empieza apagado."
+    },
+    "online_dots": {
+      "label": "Punto de conexión en cada foto",
+      "description": "Un pequeño punto verde en la foto de un miembro mientras está conectado, en todos los lugares donde aparece su foto: búsqueda, publicaciones, comentarios, listas de miembros, mensajes y la barra superior, no solo en su perfil. Los miembros que desactivan “Mostrar cuando estoy conectado” en Ajustes nunca tienen el punto. Empieza apagado."
+    },
+    "search_member_cards": {
+      "label": "Tarjetas de miembros en la búsqueda",
+      "description": "La búsqueda muestra los miembros que encuentra con las mismas tarjetas de la página de Miembros: una foto grande, el aviso de En línea, su nombre, su rol y su ciudad, sus habilidades y un botón Conectar. Apagado: una línea corta por miembro. Empieza apagado."
     }
   },
   "spaceModules": {

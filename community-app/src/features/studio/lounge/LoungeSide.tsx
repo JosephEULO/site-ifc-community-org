@@ -36,7 +36,7 @@ function OnlineNow({ canSeeDirectory }: { canSeeDirectory: boolean }) {
         {people.slice(0, SHOWN_ONLINE).map((m) => (
           <li key={m.id}>
             <Link to={`/members/${m.handle}`} className="relative block rounded-[22%]" title={m.displayName}>
-              <Avatar member={m} size="md" className="ring-2 ring-tungsten/70" />
+              <Avatar member={m} size="md" className="ring-2 ring-tungsten/70" onlineDot={false} />
               <span aria-hidden className="absolute -bottom-0.5 -end-0.5 block size-3 rounded-full bg-success ring-2 ring-surface" />
               <span className="sr-only">{t('Side.isOnline', { name: m.displayName })}</span>
             </Link>

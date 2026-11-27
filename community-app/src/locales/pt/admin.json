@@ -363,6 +363,14 @@
     "facebook_email_fallback": {
       "label": "Alternativa para o email do Facebook",
       "description": "Às vezes o Facebook faz o login da pessoa mas não compartilha o email dela. Com isto ligado, o site pede que ela digite o email e o confirme com o código de 6 dígitos de sempre; só então o login do Facebook é vinculado (à conta com esse email ou a uma nova). Ninguém fica preso e nenhum email é adivinhado. Desligado: ela é avisada de que o Facebook não compartilhou um email e pode usar um código por email. Começa desligado."
+    },
+    "online_dots": {
+      "label": "Ponto online em cada foto",
+      "description": "Um pequeno ponto verde na foto de um membro enquanto ele está online, em todos os lugares onde a foto aparece: busca, publicações, comentários, listas de membros, mensagens e a barra superior, não só no perfil. Membros que desligam “Mostrar quando estou online” nas Configurações nunca recebem o ponto. Começa desligado."
+    },
+    "search_member_cards": {
+      "label": "Cartões de membros na busca",
+      "description": "A busca mostra os membros encontrados com os mesmos cartões da página Membros: uma foto grande, o sinal Online, o nome, a função e a cidade, as habilidades e um botão Conectar. Desligado: uma linha curta por membro. Começa desligado."
     }
   },
   "spaceModules": {

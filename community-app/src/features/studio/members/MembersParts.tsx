@@ -254,7 +254,7 @@ function MemberCardInner({ member, saved, inSpotlight, layout }: MemberCardProps
   return (
     <li className={clsx('flex flex-col overflow-hidden rounded-xl border bg-surface', liveRing)} data-live={live ? '' : undefined}>
       <div className="relative">
-        <MemberPhoto member={member} to={`/members/${member.handle}`} className="aspect-[4/3] w-full" liveInside ownBadge />
+        <MemberPhoto member={member} to={`/members/${member.handle}`} className="aspect-[4/3] w-full" liveInside ownBadge dot={false} />
         {live && <WatchLiveBadge member={member} sessionId={live.id} title={live.title} className="bottom-0 end-1.5" />}
         <span className="absolute bottom-2 start-2"><OnlinePill id={member.id} /></span>
         <span className="absolute end-2 top-2"><SaveButton member={member} saved={saved} /></span>
@@ -317,7 +317,7 @@ export function MemberSpotlight({ picks, members }: { picks: SpotlightPick[]; me
         {t('Parts.spotlightTitle')}
       </h2>
       <div className="flex gap-4" aria-live="polite">
-        <MemberPhoto member={m} to={`/members/${m.handle}`} className="aspect-[4/5] w-28 shrink-0 self-start rounded-lg" initialsClass="text-3xl" />
+        <MemberPhoto member={m} to={`/members/${m.handle}`} className="aspect-[4/5] w-28 shrink-0 self-start rounded-lg" initialsClass="text-3xl" dot="inside" />
         <div className="flex min-w-0 flex-col gap-1">
           <h3 className="flex items-center gap-1.5 text-lg font-medium leading-tight"><span className="min-w-0 break-words">{m.displayName}</span>{m.verified && <VerifiedCheck />}</h3>
           {primaryRole(m) && <p className="text-sm text-text/85">{primaryRole(m)}</p>}

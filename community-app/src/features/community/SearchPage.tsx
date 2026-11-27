@@ -10,6 +10,9 @@ import { Avatar, ButtonLink, DateTile, EmptyState, Icon, PageHeader, Reveal, Ske
 import { PostCard } from '../feed/PostCard';
 import { SavedMemberRows, useSavedMembers } from '../studio/members/SavedMembers';
 import { useMembersById } from '@/core/members/useMembersById';
+import { adminStore } from '@/core/api/adminStore';
+import { getSavedMembers, getSpotlight } from '@/core/directory';
+import { MemberCard } from '../studio/members/MembersParts';
 import { Trans, useT } from '@/core/i18n';
 import { postKindText, resourceCategoryText } from './labels';
 
@@ -24,6 +27,51 @@ function Section({ title, count, children }: { title: string; count: number; chi
 }
 
 const rowClass = 'block border border-line bg-surface px-4 py-3 text-sm transition hover:border-tungsten/60';
+
+type FoundMember = NonNullable<SearchResults['members']>[number];
+
+/** One short line per member, the look while the search cards switch is off (and while a card's details load). */
+function MemberRow({ m, big = false }: { m: FoundMember; big?: boolean }) {
+  return <Link to={`/members/${m.handle}`} className={`${rowClass} flex items-center gap-3`}><Avatar member={m} size={big ? 'row' : 'sm'} />{m.displayName}<span className="text-xs text-muted">@{m.handle}</span></Link>;
+}
+
+/**
+ * The members a search found. While the search_member_cards switch is on they're the Members page's own cards (Joey,
+ * 2026-11-27: "Show them as cards. like in the member section"): big photo, Online sign, name, role and city, skills,
+ * Connect. Search sends only names and photos, so the cards' details come in one batch for all of them, in the order
+ * found; anyone still loading (or not returned) keeps the short line until they arrive.
+ */
+function MemberResults({ members }: { members: FoundMember[] }) {
+  const { t } = useT('community');
+  const { viewer, account } = useViewer();
+  const version = useSession((s) => s.storeVersion);
+  const cardsOn = adminStore.isModuleOn('search_member_cards');
+  const signedIn = Boolean(viewer.member);
+  const full = useMembersById(cardsOn ? members.map((m) => m.id) : []);
+  // The same lists (and cache keys) the Members page reads, so Save and the staff Spotlight menu match it.
+  const { data: saved = [] } = useQuery({ queryKey: ['saved-members', account.id, version], queryFn: () => getSavedMembers(viewer), enabled: cardsOn && signedIn });
+  const { data: spotlight = [] } = useQuery({ queryKey: ['member-spotlight', account.id, version], queryFn: () => getSpotlight(viewer), enabled: cardsOn && signedIn });
+  if (members.length === 0) return null;
+  const title = t('common:members');
+  if (!cardsOn) {
+    return <Section title={title} count={members.length}>{members.map((m) => <li key={m.id}><MemberRow m={m} /></li>)}</Section>;
+  }
+  const savedSet = new Set(saved);
+  const spotSet = new Set(spotlight.map((p) => p.memberId));
+  return (
+    <section aria-label={title} className="mt-8">
+      <h2 className="label-caps mb-3 text-muted">{title} <span className="tabular-nums">({members.length})</span></h2>
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" data-testid="search-member-cards">
+        {members.map((m) => {
+          const member = full.get(m.id);
+          return member
+            ? <MemberCard key={m.id} member={member} saved={savedSet.has(m.id)} inSpotlight={spotSet.has(m.id)} layout="grid" />
+            : <li key={m.id}><MemberRow m={m} big /></li>;
+        })}
+      </ul>
+    </section>
+  );
+}
 
 function Results({ r }: { r: SearchResults }) {
   const { t } = useT('community');
@@ -48,9 +96,7 @@ function Results({ r }: { r: SearchResults }) {
           );
         })}
       </Section>
-      <Section title={t('common:members')} count={r.members?.length ?? 0}>
-        {r.members?.map((m) => <li key={m.id}><Link to={`/members/${m.handle}`} className={`${rowClass} flex items-center gap-3`}><Avatar member={m} size="sm" />{m.displayName}<span className="text-xs text-muted">@{m.handle}</span></Link></li>)}
-      </Section>
+      <MemberResults members={r.members ?? []} />
       <Section title={t('SearchPage.spaces')} count={r.spaces?.length ?? 0}>
         {r.spaces?.map((s) => <li key={s.id}><Link to={s.slug === 'lab' ? '/lab' : `/spaces/${s.slug}`} className={rowClass}><span className="font-medium">{s.name}</span> <span className="text-muted">{s.tagline}</span></Link></li>)}
       </Section>

@@ -363,6 +363,14 @@
     "facebook_email_fallback": {
       "label": "Solution de secours pour l’email Facebook",
       "description": "Facebook connecte parfois une personne sans partager son email. Avec ceci activé, le site lui demande de saisir son email et de le confirmer avec le code habituel à 6 chiffres ; seulement alors sa connexion Facebook est liée (au compte avec cet email, ou à un nouveau). Personne n’est bloqué et aucun email n’est deviné. Désactivé : on lui dit que Facebook n’a pas partagé d’email et elle peut utiliser un code par email. Désactivé au départ."
+    },
+    "online_dots": {
+      "label": "Point en ligne sur chaque photo",
+      "description": "Un petit point vert sur la photo d’un membre lorsqu’il est en ligne, partout où sa photo apparaît : recherche, publications, commentaires, listes de membres, messages et barre du haut, pas seulement sur son profil. Les membres qui désactivent « Afficher quand je suis en ligne » dans les Paramètres n’ont jamais le point. Désactivé au départ."
+    },
+    "search_member_cards": {
+      "label": "Cartes de membres dans la recherche",
+      "description": "La recherche affiche les membres trouvés avec les mêmes cartes que la page Membres : une grande photo, la mention En ligne, leur nom, leur rôle et leur ville, leurs compétences et un bouton Se connecter. Désactivé : une courte ligne par membre. Désactivé au départ."
     }
   },
   "spaceModules": {

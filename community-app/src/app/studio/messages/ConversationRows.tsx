@@ -27,7 +27,7 @@ export function ConversationRows({ conversations, current, onOpen, label }: { co
               )}
             >
               <span className="relative shrink-0">
-                <Avatar member={c.member} size="md" className={open ? 'ring-2 ring-tungsten' : undefined} />
+                <Avatar member={c.member} size="md" className={open ? 'ring-2 ring-tungsten' : undefined} onlineDot={false} />
                 {!c.member.isAi && <OnlineDot memberId={c.member.id} />}
               </span>
               <span className="min-w-0 flex-1">

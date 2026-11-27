@@ -363,6 +363,14 @@
     "facebook_email_fallback": {
       "label": "Facebook email fallback",
       "description": "Facebook sometimes signs a person in but keeps their email back. With this on, the site asks them to type their email and confirm it with the usual 6-digit code; only then is their Facebook login linked (to the account with that email, or a new one). Nobody is stuck, and an email is never guessed. Off: they are told Facebook didn’t share an email and can use an emailed code instead. Starts off."
+    },
+    "online_dots": {
+      "label": "Online dot on every photo",
+      "description": "A small green dot on a member’s photo while they’re online, everywhere their photo shows: search, posts, comments, member lists, messages and the top bar, not only their profile. Members who turn off “Show when I’m online” in Settings never get the dot. Starts off."
+    },
+    "search_member_cards": {
+      "label": "Member cards in search",
+      "description": "Search shows the members it finds as the same cards as the Members page: a big photo, the Online sign, their name, role and city, their skills and a Connect button. Off: one short line per member. Starts off."
     }
   },
   "spaceModules": {
