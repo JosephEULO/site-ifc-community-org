@@ -30,11 +30,11 @@ const lum = (hex: string) => {
 };
 const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x! + 0.05) / (y! + 0.05); };
 
-const grounds = ['ink', 'surface', 'surface-2', 'tungsten-soft', 'projector-soft'];
+const grounds = ['ink', 'surface', 'surface-2', 'field', 'tungsten-soft', 'projector-soft'];
 const texts = ['text', 'muted', 'tungsten', 'projector', 'danger', 'success', 'cat-actor', 'cat-artist', 'cat-filmmaker'];
 
 it('the dark theme block matches the default tokens', () => {
-  for (const name of [...grounds, ...texts, 'line']) {
+  for (const name of [...grounds, ...texts, 'line', 'field-line']) {
     const def = css.match(new RegExp(`@theme \\{[\\s\\S]*?--color-${name}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1];
     expect(token('dark', name), name).toBe(def);
   }
@@ -57,11 +57,20 @@ for (const theme of ['dark', 'light'] as const) {
       for (const g of grounds) expect(ratio(mix(token(theme, 'text'), token(theme, g), 0.7), token(theme, g)), g).toBeGreaterThanOrEqual(4.5);
     });
 
+    it('the post box’s border stands out from the card at 3:1 or more (WCAG non-text contrast)', () => {
+      expect(ratio(token(theme, 'field-line'), token(theme, 'surface'))).toBeGreaterThanOrEqual(3);
+    });
+
     it('the focus ring stands out at 3:1 or more on every ground', () => {
       for (const g of grounds) expect(ratio(token(theme, 'tungsten'), token(theme, g)), g).toBeGreaterThanOrEqual(3);
     });
   });
 }
+
+it('on the dark theme the post box is lighter than cards and inputs, so it no longer looks black (Joey, Nov 27)', () => {
+  expect(lum(token('dark', 'field'))).toBeGreaterThan(lum(token('dark', 'surface-2')));
+  expect(ratio(token('dark', 'field'), token('dark', 'surface'))).toBeGreaterThanOrEqual(1.3);
+});
 
 describe('no faded text below the checked levels', () => {
   it('secondary text and placeholders always use the full muted colour', () => {

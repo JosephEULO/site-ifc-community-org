@@ -82,6 +82,11 @@ test('posting: words are cleaned and checked, tags and language are kept, and th
   assert.match(bad.body.errors[0], /Links must be web addresses/);
   const video = await post(ana, 'my reel', 'members', { kind: 'video', streamUid: 'a'.repeat(32) });
   assert.deepEqual(video.body.errors, ["You can't do that here."]);
+  // Video files on posts are the Super Admin's alone (Joey, Nov 27): moderators share video as a link too.
+  const modVideo = await post(mod, 'my reel', 'members', { kind: 'video', streamUid: 'a'.repeat(32) });
+  assert.deepEqual(modVideo.body.errors, ["You can't do that here."]);
+  const adminVideo = await post(admin, 'Rough Cuts recap', 'members', { kind: 'video', streamUid: 'a'.repeat(32), alt: 'Recap reel' });
+  assert.equal(adminVideo.status, 200, 'the Super Admin can still post an uploaded video');
   const club = await post(ben, 'hello club', CLUB);
   assert.deepEqual(club.body.errors, ["You can't do that here."]);
 });

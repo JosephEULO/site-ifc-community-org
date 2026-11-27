@@ -20,6 +20,8 @@ import { useT } from '@/core/i18n';
 /** A project's stage is saved in English (it's data); each language's name for it is in media.json (Stages.*). */
 const STAGES = ['Development', 'Pre-production', 'Production', 'Post-production', 'Picture lock', 'Festival run', 'Released'];
 const placeholder = (alt: string): MockStill => ({ from: '#4a3a1c', to: '#0b0b0d', alt });
+/** How tall the post box starts (it grows with the words). Was 7rem; Joey asked for it taller, Nov 27. */
+const COMPOSER_MIN_HEIGHT = '13rem';
 const fieldClass = 'w-full border border-line bg-surface-2 px-3 py-2.5 text-sm placeholder:text-muted focus:border-tungsten focus:outline-none';
 
 export function ComposerDialog({ open, onOpenChange, defaultAudience }: { open: boolean; onOpenChange: (open: boolean) => void; defaultAudience?: string }) {
@@ -158,7 +160,9 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
       <div className="flex flex-1 flex-col gap-5 px-5 py-5">
         <div className="flex items-start gap-3">
           <Avatar member={viewer.member} />
-          <div className="flex-1">
+          {/* The writing area: a lighter box than the card so it's easy to find and see (Joey, Nov 27), and tall
+              enough for a few paragraphs before it grows. */}
+          <div data-testid="composer-body" className="min-w-0 flex-1 border border-field-line bg-field px-3 pt-2 pb-1.5 transition-colors focus-within:border-tungsten">
             <label id={bodyId} className="sr-only">{t('Composer.bodyLabel')}</label>
             <RichTextField
               labelId={bodyId}
@@ -168,7 +172,7 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
               placeholder={t('Composer.bodyPlaceholder')}
               variant="full"
               bare
-              minHeight="7rem"
+              minHeight={COMPOSER_MIN_HEIGHT}
             />
           </div>
         </div>

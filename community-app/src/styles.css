@@ -16,6 +16,10 @@
   --color-surface: #121215;      /* cards */
   --color-surface-2: #1d1d21;    /* raised elements, inputs (the site's lighter band) */
   --color-line: #2a2a30;         /* hairlines */
+  /* The post box's writing area: a lighter charcoal than the cards so it stands out (Joey, Nov 27: "a different
+     color than black so its easier to see"), with a border to match. */
+  --color-field: #2e2e35;
+  --color-field-line: #6a6a75;
   --color-text: #f2f1ee;         /* headings and primary text */
   --color-muted: #b0b0b4;        /* secondary text, nav labels (site nav is #b5b5b5) */
   /* The brand gold: the yellow of Joey's logo, sampled from his file (Nov 26: "make all the gold colors match").
@@ -49,6 +53,8 @@
   --color-surface: #ffffff;      /* cards */
   --color-surface-2: #efebe3;    /* inputs, raised elements */
   --color-line: #d9d3c8;
+  --color-field: #efebe3;
+  --color-field-line: #948b7c;
   --color-text: #17161b;
   --color-muted: #57555c;
   --color-tungsten: #836102;     /* the logo's gold darkened (= --color-gold-ink), readable on white */
@@ -68,6 +74,8 @@
   --color-surface: #121215;
   --color-surface-2: #1d1d21;
   --color-line: #2a2a30;
+  --color-field: #2e2e35;
+  --color-field-line: #6a6a75;
   --color-text: #f2f1ee;
   --color-muted: #b0b0b4;
   --color-tungsten: #fcc01a;
