@@ -29,6 +29,21 @@
     "legend": "Layout",
     "default": "Padrão"
   },
+  "AccentPicker": {
+    "legend": "Cor de destaque",
+    "hint": "Muda botões, links e destaques só para você. O logotipo e as cores de função continuam iguais.",
+    "default": "Padrão"
+  },
+  "Accents": {
+    "gold": "Dourado letreiro",
+    "amber": "Hora dourada",
+    "rose": "Rosa neon",
+    "violet": "Violeta",
+    "blue": "Hora azul",
+    "cyan": "Noite americana",
+    "emerald": "Esmeralda",
+    "silver": "Tela prateada"
+  },
   "AppearanceSection": {
     "title": "Aparência",
     "description": "O modo escuro é o padrão. Sua escolha fica salva nesta conta.",

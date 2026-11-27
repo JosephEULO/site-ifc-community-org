@@ -237,7 +237,7 @@ export function StudioMembers() {
               return (
                 <button key={x.id} type="button" aria-pressed={on} onClick={() => chooseTab(x.id)}
                   className={clsx('inline-flex min-w-0 items-center gap-2 text-start rounded-lg px-4 py-2.5 text-[15px] transition',
-                    on ? 'bg-gold font-semibold text-on-gold' : 'text-text hover:bg-surface-2')}>
+                    on ? 'bg-pick font-semibold text-on-pick' : 'text-text hover:bg-surface-2')}>
                   <Icon name={TAB_ICONS[x.id] ?? 'members'} className="size-5 shrink-0 [stroke-width:1.45]" /><span className="min-w-0 break-words">{x.label}</span>
                 </button>
               );

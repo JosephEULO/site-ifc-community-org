@@ -29,6 +29,21 @@
     "legend": "Diseño",
     "default": "Predeterminado"
   },
+  "AccentPicker": {
+    "legend": "Color de acento",
+    "hint": "Cambia los botones, enlaces y resaltados solo para ti. El logotipo y los colores de rol no cambian.",
+    "default": "Predeterminado"
+  },
+  "Accents": {
+    "gold": "Dorado marquesina",
+    "amber": "Hora dorada",
+    "rose": "Rosa neón",
+    "violet": "Violeta",
+    "blue": "Hora azul",
+    "cyan": "Noche americana",
+    "emerald": "Esmeralda",
+    "silver": "Pantalla plateada"
+  },
   "AppearanceSection": {
     "title": "Apariencia",
     "description": "El modo oscuro es el predeterminado. Tu elección se recuerda en esta cuenta.",

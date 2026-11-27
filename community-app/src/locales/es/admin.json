@@ -389,6 +389,10 @@
       "label": "Reacciones en los comentarios",
       "description": "Aplausos, Interesante y Me encanta debajo de cada comentario, las mismas tres reacciones que tienen las publicaciones, con el corazón en rojo. Cada miembro reacciona por sí mismo y al pulsar otra vez la quita. Necesita el servicio de datos de Cloudflare (no funciona con el antiguo Supabase). Empieza apagado."
     },
+    "member_accent": {
+      "label": "Colores de acento de los miembros",
+      "description": "Los miembros eligen su propio color de acento en Ajustes, Apariencia, entre ocho colores revisados para que se lean bien en modo oscuro y claro. Solo cambia su propia vista: botones, enlaces, resaltados y el elemento seleccionado del menú. Tu logotipo, insignias, pases y colores de rol siguen en dorado. Apagado: todos ven el dorado y el selector se oculta; las elecciones guardadas vuelven al encenderlo. Empieza apagado."
+    },
     "lab_page_look": {
       "label": "Página de Indie Film Lab: nuevo diseño",
       "description": "La página cinematográfica de Indie Film Lab de tu maqueta: un gran banner con foto, tarjetas con imagen para los avances, citas de miembros sobre fotos y una franja de debates cerrada, siempre en oscuro. El mismo proceso de solicitud, enlaces de invitación y debates solo para miembros. Apagado: el diseño actual. Empieza apagado; puedes probarlo antes en /lab?look=new."

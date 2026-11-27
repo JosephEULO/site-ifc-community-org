@@ -389,6 +389,10 @@
       "label": "Reactions on comments",
       "description": "Applause, Insightful and Love under each comment, the same three reactions posts have, with the heart in red. Members react as themselves and a second press takes it back. Needs the Cloudflare data service (not on the old Supabase backend). Starts off."
     },
+    "member_accent": {
+      "label": "Member accent colors",
+      "description": "Members pick their own accent color in Settings, Appearance, from eight colors that are each checked for readability in dark and light. It changes only their own view: buttons, links, highlights and the selected menu item. Your logo, badges, passes and role colors stay gold. Off: everyone sees gold and the picker is hidden; saved picks come back when it is switched on. Starts off."
+    },
     "lab_page_look": {
       "label": "Indie Film Lab page: new look",
       "description": "The cinematic Indie Film Lab page from your mockup: a big photo banner, picture cards for the previews, photo-backed member quotes and a locked discussions band, always dark. Same apply flow, invite links and members-only discussions. Off: the current layout. Starts off; you can try it first at /lab?look=new."

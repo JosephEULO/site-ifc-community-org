@@ -389,6 +389,10 @@
       "label": "Reações nos comentários",
       "description": "Aplausos, Interessante e Amei embaixo de cada comentário, as mesmas três reações das publicações, com o coração em vermelho. Cada membro reage por si e um segundo toque desfaz. Precisa do serviço de dados da Cloudflare (não funciona no antigo Supabase). Começa desligado."
     },
+    "member_accent": {
+      "label": "Cores de destaque dos membros",
+      "description": "Os membros escolhem a própria cor de destaque em Configurações, Aparência, entre oito cores verificadas para leitura nos modos escuro e claro. Muda só a visão deles: botões, links, destaques e o item de menu selecionado. Seu logotipo, selos, passes e cores de função continuam dourados. Desligado: todos veem o dourado e o seletor fica oculto; as escolhas salvas voltam quando for ligado. Começa desligado."
+    },
     "lab_page_look": {
       "label": "Página do Indie Film Lab: novo visual",
       "description": "A página cinematográfica do Indie Film Lab do seu mockup: um grande banner com foto, cartões com imagem para as prévias, citações de membros sobre fotos e uma faixa de discussões bloqueada, sempre escura. O mesmo fluxo de candidatura, links de convite e discussões só para membros. Desligado: o layout atual. Começa desligado; você pode testar antes em /lab?look=new."

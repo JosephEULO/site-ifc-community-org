@@ -272,6 +272,19 @@ test('settings: your own only, allowed values only, guide columns left alone', a
   assert.equal((await w.call('/settings')).status, 401);
 });
 
+test('settings: the accent colour starts as gold and takes only the listed colours (0012_member_accent)', async () => {
+  const p = await person();
+  const s = await w.call('/settings', { token: p.token });
+  assert.equal(s.body.accent, 'gold');
+  const bad = await w.call('/settings', { method: 'PUT', token: p.token, body: { accent: '#ff0000' } });
+  assert.equal(bad.status, 400);
+  const ok = await w.call('/settings', { method: 'PUT', token: p.token, body: { accent: 'violet', theme: 'light' } });
+  assert.equal(ok.body.accent, 'violet');
+  assert.equal(ok.body.theme, 'light');
+  const again = await w.call('/settings', { token: p.token });
+  assert.equal(again.body.accent, 'violet');
+});
+
 test('export: your own data only; deletion: confirms the handle, ends sign-in and frees the address (request_account_deletion)', async () => {
   const p = await person({ name: 'Del Member', handle: 'delmember', email: 'del@example.test' });
   const out = await w.call('/account/export', { token: p.token });

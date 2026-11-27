@@ -17,6 +17,7 @@ import { cleanLinks, type FoundCredit, type ProfileLink } from '../profile/links
 import type { AuthError, PostgrestError, User } from '@supabase/supabase-js';
 import { emailSchema, issues, onboardingProgress, passwordProblems, signUpSchema, type AccountSession, type OnboardingData, type OnboardingProgress, type OnboardingStep, type PictureInput, type SignInMethod } from '../auth/account';
 import { DEFAULT_SETTINGS, settingsProblems, type MemberSettings } from '../settings/settingsStore';
+import { DEFAULT_ACCENT, isAccent } from '../settings/accentColors';
 import { normalizeRichText, richTextLength } from '../richtext';
 import { validatePostContent, MAX_COMMENT_CHARS } from '../profile/postSchema';
 import type { WriteResult } from '../profile/schema';
@@ -667,11 +668,14 @@ export interface SettingsRow {
   email_digest: MemberSettings['notifications']['digest']; profile_visible_to: MemberSettings['privacy']['profileVisibleTo'];
   who_can_tag: MemberSettings['privacy']['whoCanTag']; who_can_message: MemberSettings['privacy']['whoCanMessage']; show_location: boolean; show_online?: boolean; notify_messages?: boolean;
   notify_live?: boolean; guide_mention?: boolean; guide_introduce?: boolean; guide_message?: boolean; guide_email?: boolean;
+  /** Cloudflare only (D1 migration 0012_member_accent); Supabase has no such column. */
+  accent?: string;
 }
 
 export function toSettings(r: SettingsRow): MemberSettings {
   return {
     theme: r.theme,
+    accent: isAccent(r.accent) ? r.accent : DEFAULT_ACCENT,
     notifications: { mentions: r.notify_mentions, comments: r.notify_comments, events: r.notify_events, spaceActivity: r.notify_space_activity, messages: r.notify_messages ?? true, live: r.notify_live ?? true, digest: r.email_digest },
     privacy: { profileVisibleTo: r.profile_visible_to, whoCanTag: r.who_can_tag, whoCanMessage: r.who_can_message, showLocation: r.show_location, showOnline: r.show_online ?? true },
     // The guide is on for everyone (Joey, 2026-11-15); only the Super Admin's site-wide switch turns it off.

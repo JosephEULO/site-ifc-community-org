@@ -229,7 +229,9 @@ export const getMySettings: typeof Mock.getMySettings = async () => {
 export const saveMySettings: typeof Mock.saveMySettings = async (_claimed, settings) => {
   const problems = settingsProblems(settings);
   if (problems.length) return { ok: false, errors: problems };
-  const r = await call<SettingsRow>('/settings', { method: 'PUT', body: toSettingsRow(settings) });
+  // The accent colour is saved on Cloudflare only (account_settings.accent, D1 migration 0012); toSettingsRow stays
+  // as Supabase has it, so a rollback to Supabase doesn't send a column it lacks.
+  const r = await call<SettingsRow>('/settings', { method: 'PUT', body: { ...toSettingsRow(settings), accent: settings.accent } });
   return r.ok ? { ok: true, value: toSettings(r.value) } : fail(r.error);
 };
 

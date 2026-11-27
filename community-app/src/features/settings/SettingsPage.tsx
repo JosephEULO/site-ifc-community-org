@@ -15,6 +15,7 @@ import { DataSection, SignInSection } from './AccountSections';
 import { Row, Section, selectClass } from './SettingsParts';
 import { BlockedMembers } from '@/features/collab/MessagesPage';
 import { defaultLayout, useLayout, useLayoutStore, type LayoutChoice } from '@/core/layout';
+import { ACCENTS, DEFAULT_ACCENT, useAccentModuleOn } from '@/core/settings/accent';
 import { fmtDate, useT } from '@/core/i18n';
 import { LanguageSettingsSection } from '@/features/languages/LanguageSettingsSection';
 
@@ -53,6 +54,39 @@ function LayoutPicker() {
   );
 }
 
+/**
+ * The accent colour picker (member_accent module, Joey 2026-11-27). Each swatch shows its dark and light versions; the
+ * pick changes only this member's view and is saved with their other settings. Hidden while the module is off.
+ */
+function AccentPicker({ settings, save }: { settings: MemberSettings; save: (patch: (s: MemberSettings) => MemberSettings) => void }) {
+  const { t } = useT('settings');
+  if (!useAccentModuleOn()) return null;
+  return (
+    <fieldset className="mt-6">
+      <legend className="mb-1 text-sm font-medium">{t('AccentPicker.legend')}</legend>
+      <p className="mb-3 text-xs text-muted">{t('AccentPicker.hint')}</p>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {ACCENTS.map((a) => {
+          const on = settings.accent === a.id;
+          return (
+            <label key={a.id} className={clsx('flex cursor-pointer flex-col gap-2 border p-3 transition has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-tungsten', on ? 'border-tungsten bg-tungsten-soft' : 'border-line hover:border-tungsten/60')}>
+              <input type="radio" name="accent" value={a.id} checked={on} onChange={() => save((s) => ({ ...s, accent: a.id }))} className="sr-only" />
+              <span aria-hidden className="flex h-7 w-full overflow-hidden rounded-[var(--radius-card)] border border-line">
+                <span className="flex-1" style={{ background: a.dark }} />
+                <span className="flex-1" style={{ background: a.light }} />
+              </span>
+              <span className="min-w-0 break-words text-sm font-medium">
+                {t(`Accents.${a.id}`)}
+                {a.id === DEFAULT_ACCENT && <span className="ms-2 text-xs font-normal text-muted">{t('AccentPicker.default')}</span>}
+              </span>
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
 function AppearanceSection({ settings, save }: { settings: MemberSettings; save: (patch: (s: MemberSettings) => MemberSettings) => void }) {
   const { t } = useT('settings');
   return (
@@ -74,6 +108,7 @@ function AppearanceSection({ settings, save }: { settings: MemberSettings; save:
           })}
         </div>
       </fieldset>
+      <AccentPicker settings={settings} save={save} />
       <LayoutPicker />
     </Section>
   );
@@ -199,7 +234,7 @@ function PrivacySection({ settings, save }: { settings: MemberSettings; save: (p
 
 /**
  * Saves settings to the member's account through '@/core/api' (the database row on the live site,
- * the demo store in the preview). The theme is also kept in the browser, so the right theme shows
+ * the demo store in the preview). The theme and accent colour are also kept in the browser, so they show
  * before sign-in finishes. Saves run one after another, and a refused save puts the last saved
  * settings back.
  */
@@ -218,7 +253,7 @@ function useAccountSettings(member: Member, loaded: MemberSettings) {
     setSettings(next);
     setErrors([]);
     setStatus('saving');
-    keepInBrowser(member.id, (s) => ({ ...s, theme: next.theme }));
+    keepInBrowser(member.id, (s) => ({ ...s, theme: next.theme, accent: next.accent }));
     queue.current = queue.current.then(async () => {
       const result = await saveMySettings(viewer, next);
       if (result.ok) {
@@ -228,7 +263,7 @@ function useAccountSettings(member: Member, loaded: MemberSettings) {
       } else {
         setErrors(result.errors);
         setSettings(lastSaved.current);
-        keepInBrowser(member.id, (s) => ({ ...s, theme: lastSaved.current.theme }));
+        keepInBrowser(member.id, (s) => ({ ...s, theme: lastSaved.current.theme, accent: lastSaved.current.accent }));
         setStatus('idle');
       }
     });

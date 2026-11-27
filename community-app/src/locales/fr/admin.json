@@ -389,6 +389,10 @@
       "label": "Réactions aux commentaires",
       "description": "Applaudir, Intéressant et J’adore sous chaque commentaire, les trois mêmes réactions que les publications, avec le cœur en rouge. Chaque membre réagit en son nom et un second appui la retire. Nécessite le service de données Cloudflare (pas l’ancien Supabase). Désactivé au départ."
     },
+    "member_accent": {
+      "label": "Couleurs d’accent des membres",
+      "description": "Les membres choisissent leur couleur d’accent dans Paramètres, Apparence, parmi huit couleurs vérifiées pour rester lisibles en mode sombre et clair. Seul leur propre affichage change : boutons, liens, surlignages et élément de menu sélectionné. Votre logo, les badges, les passes et les couleurs de rôle restent dorés. Désactivé : tout le monde voit le doré et le sélecteur est masqué ; les choix enregistrés reviennent à la réactivation. Désactivé au départ."
+    },
     "lab_page_look": {
       "label": "Page Indie Film Lab : nouveau look",
       "description": "La page cinématographique d’Indie Film Lab de ta maquette : une grande bannière photo, des cartes illustrées pour les aperçus, des citations de membres sur photo et un bandeau de discussions verrouillé, toujours en sombre. Même candidature, mêmes liens d’invitation et discussions réservées aux membres. Désactivé : la mise en page actuelle. Désactivé au départ ; tu peux l’essayer d’abord sur /lab?look=new."

@@ -37,7 +37,7 @@ export function SessionSync() {
       if (lastPerson.current !== undefined && lastPerson.current !== person) queryClient.clear();
       lastPerson.current = person;
       setViewer(viewer);
-      // Your theme follows you from device to device: copy the account's choice into this browser.
+      // Your theme and accent colour follow you from device to device: copy the account's choice into this browser.
       if (viewer.member) {
         // Terms ticked on the Join page before the account existed (email confirmation, Google, Facebook): record it now.
         // It's cleared only once recorded, so a failed call tries again at the next sign-in.
@@ -48,8 +48,8 @@ export function SessionSync() {
             .then((r) => { if (r.ok) clearPendingAcceptance(); })
             .finally(() => { recordingPending = false; });
         }
-        const { theme } = await getMySettings(viewer);
-        useSettingsStore.getState().update(viewer.member.id, (s) => ({ ...s, theme }));
+        const { theme, accent } = await getMySettings(viewer);
+        useSettingsStore.getState().update(viewer.member.id, (s) => ({ ...s, theme, accent }));
       }
       await queryClient.invalidateQueries();
     };

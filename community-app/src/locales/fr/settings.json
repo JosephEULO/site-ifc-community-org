@@ -29,6 +29,21 @@
     "legend": "Mise en page",
     "default": "Par défaut"
   },
+  "AccentPicker": {
+    "legend": "Couleur d’accent",
+    "hint": "Change les boutons, les liens et les surlignages pour vous seul. Le logo et les couleurs de rôle restent les mêmes.",
+    "default": "Par défaut"
+  },
+  "Accents": {
+    "gold": "Or marquise",
+    "amber": "Heure dorée",
+    "rose": "Rose néon",
+    "violet": "Violet",
+    "blue": "Heure bleue",
+    "cyan": "Nuit américaine",
+    "emerald": "Émeraude",
+    "silver": "Écran argenté"
+  },
   "AppearanceSection": {
     "title": "Apparence",
     "description": "Le mode sombre est celui par défaut. Votre choix est mémorisé pour ce compte.",

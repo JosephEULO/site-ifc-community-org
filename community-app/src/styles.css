@@ -60,6 +60,9 @@
   --color-live-text-hover: #ffffff;
   --color-gold-wash: #2a2010;      /* gold-tinted gradient start on job cards */
   --color-gold-wash-2: #3a2a14;
+  /* The selected menu item and tab: the bright gold, or the member's accent colour (member_accent module). */
+  --color-pick: var(--color-gold);
+  --color-on-pick: var(--color-on-gold);
 
   --radius-card: 2px;
   --ease-cine: cubic-bezier(0.22, 1, 0.36, 1);
@@ -479,3 +482,53 @@ body {
   84%, 100% { transform: rotate(0); }
 }
 @keyframes ifc-glow-flash { 0%, 50% { opacity: 0; transform: scale(1); } 62% { opacity: 1; transform: scale(1.12); } 100% { opacity: 0; transform: scale(1); } }
+
+/*
+ * Accent colours (member_accent module, Joey 2026-11-27): each member can pick one of these in Settings, Appearance.
+ * Only the accent tokens change: buttons, links, highlights, switches, and the selected menu item and tab (--color-pick,
+ * the bright version in both themes, under the same text colour as the gold). The logo, badges, passes, the gold-washed
+ * job cards and the role colours keep the brand gold. Gold is the default and sets no data-accent. The values match
+ * src/core/settings/accentColors.ts, and src/test/accent.test.ts checks every pair for readability.
+ */
+:root[data-accent='amber']:not([data-theme='light']), :root[data-accent='amber'] [data-theme='dark'] {
+  --color-tungsten: #ff9a3d; --color-tungsten-soft: #2b1e13; --color-projector: #ff9a3d; --color-projector-soft: #2b1e13; --color-pick: #ff9a3d;
+}
+:root[data-accent='amber'][data-theme='light'] {
+  --color-tungsten: #a64b00; --color-tungsten-soft: #f3e8de; --color-projector: #a64b00; --color-projector-soft: #f3e8de; --color-pick: #ff9a3d;
+}
+:root[data-accent='rose']:not([data-theme='light']), :root[data-accent='rose'] [data-theme='dark'] {
+  --color-tungsten: #ff7eb6; --color-tungsten-soft: #2b1a23; --color-projector: #ff7eb6; --color-projector-soft: #2b1a23; --color-pick: #ff7eb6;
+}
+:root[data-accent='rose'][data-theme='light'] {
+  --color-tungsten: #b0245f; --color-tungsten-soft: #f5e3ea; --color-projector: #b0245f; --color-projector-soft: #f5e3ea; --color-pick: #ff7eb6;
+}
+:root[data-accent='violet']:not([data-theme='light']), :root[data-accent='violet'] [data-theme='dark'] {
+  --color-tungsten: #b493ff; --color-tungsten-soft: #211d2c; --color-projector: #b493ff; --color-projector-soft: #211d2c; --color-pick: #b493ff;
+}
+:root[data-accent='violet'][data-theme='light'] {
+  --color-tungsten: #6a3fd0; --color-tungsten-soft: #ece6f9; --color-projector: #6a3fd0; --color-projector-soft: #ece6f9; --color-pick: #b493ff;
+}
+:root[data-accent='blue']:not([data-theme='light']), :root[data-accent='blue'] [data-theme='dark'] {
+  --color-tungsten: #7eaaff; --color-tungsten-soft: #1a202c; --color-projector: #7eaaff; --color-projector-soft: #1a202c; --color-pick: #7eaaff;
+}
+:root[data-accent='blue'][data-theme='light'] {
+  --color-tungsten: #2b5bd0; --color-tungsten-soft: #e3eaf9; --color-projector: #2b5bd0; --color-projector-soft: #e3eaf9; --color-pick: #7eaaff;
+}
+:root[data-accent='cyan']:not([data-theme='light']), :root[data-accent='cyan'] [data-theme='dark'] {
+  --color-tungsten: #46d3e6; --color-tungsten-soft: #132529; --color-projector: #46d3e6; --color-projector-soft: #132529; --color-pick: #46d3e6;
+}
+:root[data-accent='cyan'][data-theme='light'] {
+  --color-tungsten: #00697b; --color-tungsten-soft: #deecee; --color-projector: #00697b; --color-projector-soft: #deecee; --color-pick: #46d3e6;
+}
+:root[data-accent='emerald']:not([data-theme='light']), :root[data-accent='emerald'] [data-theme='dark'] {
+  --color-tungsten: #4fd68c; --color-tungsten-soft: #14251e; --color-projector: #4fd68c; --color-projector-soft: #14251e; --color-pick: #4fd68c;
+}
+:root[data-accent='emerald'][data-theme='light'] {
+  --color-tungsten: #1a7240; --color-tungsten-soft: #e1ede6; --color-projector: #1a7240; --color-projector-soft: #e1ede6; --color-pick: #4fd68c;
+}
+:root[data-accent='silver']:not([data-theme='light']), :root[data-accent='silver'] [data-theme='dark'] {
+  --color-tungsten: #d4d4da; --color-tungsten-soft: #252528; --color-projector: #d4d4da; --color-projector-soft: #252528; --color-pick: #d4d4da;
+}
+:root[data-accent='silver'][data-theme='light'] {
+  --color-tungsten: #4c4c55; --color-tungsten-soft: #e8e8e9; --color-projector: #4c4c55; --color-projector-soft: #e8e8e9; --color-pick: #d4d4da;
+}

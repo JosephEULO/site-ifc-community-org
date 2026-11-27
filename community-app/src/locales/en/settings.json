@@ -29,6 +29,21 @@
     "legend": "Layout",
     "default": "Default"
   },
+  "AccentPicker": {
+    "legend": "Accent color",
+    "hint": "Changes buttons, links and highlights for you only. The logo and role colors stay the same.",
+    "default": "Default"
+  },
+  "Accents": {
+    "gold": "Marquee Gold",
+    "amber": "Golden Hour",
+    "rose": "Neon Pink",
+    "violet": "Violet",
+    "blue": "Blue Hour",
+    "cyan": "Day for Night",
+    "emerald": "Emerald",
+    "silver": "Silver Screen"
+  },
   "AppearanceSection": {
     "title": "Appearance",
     "description": "Dark is the default. Your choice is remembered for this account.",

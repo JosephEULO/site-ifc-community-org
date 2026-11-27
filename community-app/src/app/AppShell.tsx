@@ -12,6 +12,7 @@ import { AccountMenu, SessionSync } from '@/features/account/SessionSync';
 import { AccountSwitcher } from './AccountSwitcher';
 import { ThemeController, useTheme } from '@/core/settings/useTheme';
 import { LayoutController, useLayout } from '@/core/layout';
+import { AccentController } from '@/core/settings/accent';
 import { CalmNav } from './CalmNav';
 import { StudioNav } from './studio/StudioSidebar';
 import { StudioTopBar } from './studio/StudioTopBar';
@@ -173,6 +174,7 @@ export function AppShell() {
     <div className="min-h-dvh bg-ink text-text">
       <ThemeController />
       <LayoutController />
+      <AccentController />
       <QuietBoundary name="SessionSync"><SessionSync /></QuietBoundary>
       <QuietBoundary name="LiveStatusSync"><LiveStatusSync /></QuietBoundary>
       <QuietBoundary name="ModuleSync"><ModuleSync /></QuietBoundary>

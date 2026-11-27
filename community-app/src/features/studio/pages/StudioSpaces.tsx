@@ -106,7 +106,7 @@ export function StudioSpaces() {
               return (
                 <button key={x.id} type="button" aria-pressed={on} onClick={() => chooseTab(x.id)}
                   className={clsx('inline-flex min-w-0 items-center gap-2 text-start rounded-lg px-4 py-2.5 text-[15px] transition',
-                    on ? 'bg-gold font-semibold text-on-gold' : 'text-text hover:bg-surface-2')}>
+                    on ? 'bg-pick font-semibold text-on-pick' : 'text-text hover:bg-surface-2')}>
                   <Icon name={x.icon} className="size-5 shrink-0 [stroke-width:1.45]" /><span className="min-w-0 break-words">{t(`Page.tabs.${x.id}`)}</span>
                   {count > 0 && <span className="grid min-w-5 place-items-center rounded-full bg-tungsten px-1.5 text-xs font-semibold text-ink">{fmtNumber(count)}<span className="sr-only">{t('Page.waiting')}</span></span>}
                 </button>

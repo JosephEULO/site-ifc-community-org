@@ -33,7 +33,7 @@ export function PillTabs<T extends string>({ tabs, current, onChange, label }: {
         return (
           <button key={t.id} type="button" aria-pressed={on} onClick={() => onChange(t.id)}
             className={clsx('inline-flex min-w-0 items-center gap-2 rounded-lg px-4 py-2.5 text-start text-[15px] transition',
-              on ? 'bg-gold font-semibold text-on-gold' : 'text-text hover:bg-surface-2')}>
+              on ? 'bg-pick font-semibold text-on-pick' : 'text-text hover:bg-surface-2')}>
             <Icon name={t.icon} className="size-5 shrink-0 [stroke-width:1.45]" /><span className="min-w-0 break-words">{t.label}</span>
             {t.count !== undefined && t.count > 0 && <span className={clsx('rounded-full px-1.5 text-xs', on ? 'bg-ink/20' : 'bg-surface-2 text-text/85')}>{fmtNumber(t.count)}</span>}
           </button>
