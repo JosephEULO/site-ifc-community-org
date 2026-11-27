@@ -461,6 +461,7 @@ test('Meetings on Cloudflare Realtime: join, publish, pull, heartbeat, usage and
 test('the Super Admin’s videos on Stream: upload, playback where shown, captions (stream-video, can_play_video, audit_stream_video)', async () => {
   assert.deepEqual((await post(null, '/stream/video', { action: 'playback', uid: UPLOAD_UID })).body, { error: 'Sign in first.' });
   assert.deepEqual((await post(ana, '/stream/video', { action: 'create-upload', title: 'Promo' })).body, { error: 'Only the Super Admin uploads video. Share video as a link instead.' });
+  assert.deepEqual((await post(mod, '/stream/video', { action: 'create-upload', title: 'Promo' })).body, { error: 'Only the Super Admin uploads video. Share video as a link instead.' }, 'moderators share video as a link too');
   assert.deepEqual((await post(admin, '/stream/video', { action: 'create-upload', title: '  ' })).body, { error: 'Give the video a title.' });
   const up = await post(admin, '/stream/video', { action: 'create-upload', title: 'Promo reel' });
   assert.deepEqual(up.body, { uid: UPLOAD_UID, uploadUrl: 'https://upload.videodelivery.net/one-time' });

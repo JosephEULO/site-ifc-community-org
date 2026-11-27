@@ -6,6 +6,7 @@ import { forgetLiveStatements } from './live.js';
 import { forgetGuideChatsStatements } from './guides.js';
 import { json, readJson, HttpError, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
+import { staffMayEditProfile } from '../policies.js';
 import { moduleOn } from '../modules.js';
 import { PROFILE_COLUMNS, fromRow, rolesOf, loadProfileRow, demoOn, seesFullProfile, profileIsPublic, memberCards, locationFor } from '../profiles.js';
 import {
@@ -31,7 +32,8 @@ export async function canEditProfile(env, actor, target) {
   if (target === actor.id) return true;
   const p = await env.DB.prepare('select platform_role, deleted_at, is_ai from profiles where id = ?1').bind(target).first();
   if (!p || p.deleted_at || p.is_ai === 1) return false;
-  return actor.role === 'super_admin' || (staff(actor) && p.platform_role !== 'super_admin');
+  // Staff edit members' profiles, never another member of staff's (Joey, Nov 27).
+  return staffMayEditProfile(env, actor.role, target, p.platform_role);
 }
 
 async function rolesJson(env, id) {
@@ -220,7 +222,9 @@ async function profilePage({ env, actor, params }) {
   const card = { id: r.id, handle: r.handle, display_name: r.display_name, avatar: r.avatar, platform_role: r.platform_role, profile_roles: roles };
   const profile = full ? { ...card, pronouns: r.pronouns, location: await locationFor(env, actor, p), bio: r.bio, banner: r.banner, show_avatar: r.show_avatar,
     open_to_collaborate: r.open_to_collaborate, links: r.links, portfolio: r.portfolio, layout: r.layout, skills: r.skills,
-    handle_changed_at: r.handle_changed_at, created_at: r.created_at, is_ai: r.is_ai, ai_tag: r.ai_tag, is_demo: r.is_demo } : card;
+    handle_changed_at: r.handle_changed_at, created_at: r.created_at, is_ai: r.is_ai, ai_tag: r.ai_tag, is_demo: r.is_demo,
+    // Room moderators' profiles are protected from other staff, so the app can hide Edit for them (Joey, Nov 27).
+    moderates_room: Boolean(await env.DB.prepare('select 1 from space_moderators where profile_id = ?1 limit 1').bind(p.id).first()) } : card;
   return json({ full, membersOnly: !(await profileIsPublic(env, p.id)), profile });
 }
 
