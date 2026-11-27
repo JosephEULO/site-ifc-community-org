@@ -8,6 +8,7 @@ import { BACKEND } from './backend';
 import * as mock from './mockApi';
 import * as live from './supabaseApi';
 import * as cf from './cloudflareApi';
+import * as cfOverview from './cloudflareOverview';
 import { notMoved } from './chooseBackend';
 import * as liveEvents from '../eventsDir/supabaseEventsDir';
 import * as cfEvents from '../eventsDir/cloudflareEventsDir';
@@ -16,6 +17,11 @@ export * from './mockApi';
 export { BACKEND, IS_LIVE } from './backend';
 
 export { NotOnCloudflareYet } from './chooseBackend';
+export type { AdminOverview } from './adminOverview';
+
+/** The new Admin Overview's numbers (admin_overview_look). Supabase has no twin: the community moved to Cloudflare. */
+export const getAdminOverview: typeof mock.getAdminOverview = BACKEND === 'cloudflare' ? cfOverview.getAdminOverview
+  : BACKEND === 'supabase' ? async () => null : mock.getAdminOverview;
 /** The functions that answer from Cloudflare, for the coverage check (cloudflareCoverage.test.ts). */
 export const MOVED_TO_CLOUDFLARE = new Set(Object.keys(cf));
 

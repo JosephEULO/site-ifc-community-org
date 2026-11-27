@@ -35,6 +35,59 @@
     "members": "Membres",
     "spaces": "Salons"
   },
+  "OverviewV2": {
+    "otherPlaces": "Ailleurs",
+    "noRegion": "État non précisé",
+    "needsTitle": "Ce qui t’attend",
+    "needs": {
+      "lab_one": "candidature au Lab attend ta décision",
+      "lab_other": "candidatures au Lab attendent ta décision",
+      "signups_one": "inscription du site public attend une invitation",
+      "signups_other": "inscriptions du site public attendent une invitation"
+    },
+    "glance": "En un coup d’œil",
+    "notCounted": "Les comptes IA et de test ne sont pas comptés.",
+    "thisWeek_one": "{{count}} nouveau cette semaine",
+    "thisWeek_other": "{{count}} nouveaux cette semaine",
+    "membersTrend": "Membres sur les 12 derniers mois",
+    "newMembers": "Nouveaux membres cette semaine",
+    "newNote_one": "{{count}} sur les 30 derniers jours",
+    "newNote_other": "{{count}} sur les 30 derniers jours",
+    "weeksTrend": "Nouveaux membres chaque semaine sur 12 semaines",
+    "needsYou": "T’attend",
+    "signups": "Inscriptions du site public",
+    "waiting_one": "{{count}} en attente",
+    "waiting_other": "{{count}} en attente",
+    "noneWaiting": "Aucune en attente",
+    "membersYear": "Membres, 12 derniers mois",
+    "membersUnit": "membres",
+    "funnel": "De l’inscription sur le site public au statut de membre",
+    "ofBefore": "{{pct}} % de l’étape précédente",
+    "signedUp": "Inscrits",
+    "invited": "Invités",
+    "joined": "Ont rejoint",
+    "funnelNote": "Toutes les personnes inscrites sur le site public, combien ont reçu une invitation et combien ont rejoint.",
+    "modulesOn": "Modules activés",
+    "ofTotal": "{{n}} sur {{total}}",
+    "modulesOff_one": "{{count}} désactivé",
+    "modulesOff_other": "{{count}} désactivés",
+    "profiles": "Profils complétés",
+    "profilesNote": "{{n}} membres sur {{total}}",
+    "approval": "Taux d’acceptation du Lab",
+    "approvalNote": "{{n}} acceptées sur {{total}} décidées",
+    "noneDecided": "Aucune décision pour l’instant",
+    "where": "Où sont les membres",
+    "what": "Ce que font les membres",
+    "everyoneElse": "Tous les autres",
+    "noRole": "Pas encore de rôle",
+    "labStatus": "Candidatures au Lab par statut",
+    "status": {
+      "pending": "En attente",
+      "info": "Plus d’informations demandées",
+      "approved": "Acceptées",
+      "declined": "Refusées"
+    }
+  },
   "keepIt": "Conserver",
   "EventsPanel": {
     "title": "Événements",
@@ -405,6 +458,10 @@
     "lab_page_look": {
       "label": "Page Indie Film Lab : nouveau look",
       "description": "La page cinématographique d’Indie Film Lab de ta maquette : une grande bannière photo, des cartes illustrées pour les aperçus, des citations de membres sur photo et un bandeau de discussions verrouillé, toujours en sombre. Même candidature, mêmes liens d’invitation et discussions réservées aux membres. Désactivé : la mise en page actuelle. Désactivé au départ ; tu peux l’essayer d’abord sur /lab?look=new."
+    },
+    "admin_overview_look": {
+      "label": "Vue d’ensemble Admin : nouveau look",
+      "description": "La vue d’ensemble Admin repensée : d’abord ce qui t’attend, les chiffres clés avec courbes de tendance, les membres sur les 12 derniers mois, les inscriptions du site public de l’invitation à l’adhésion, des jauges pour les modules, les profils complétés et les acceptations au Lab, où sont les membres et ce qu’ils font, et les candidatures au Lab par statut. Suit les thèmes clair et sombre. Désactivé : la vue d’ensemble actuelle. Désactivé au départ ; tu peux l’essayer d’abord sur /admin?look=new."
     },
     "film_icons": {
       "label": "Icônes style cinéma",

@@ -35,6 +35,59 @@
     "members": "Membros",
     "spaces": "Salas"
   },
+  "OverviewV2": {
+    "otherPlaces": "Outros lugares",
+    "noRegion": "Estado não informado",
+    "needsTitle": "O que precisa de você",
+    "needs": {
+      "lab_one": "candidatura ao Lab aguarda sua decisão",
+      "lab_other": "candidaturas ao Lab aguardam sua decisão",
+      "signups_one": "cadastro do site público aguarda um convite",
+      "signups_other": "cadastros do site público aguardam um convite"
+    },
+    "glance": "Visão rápida",
+    "notCounted": "Contas de IA e de teste não são contadas.",
+    "thisWeek_one": "{{count}} novo esta semana",
+    "thisWeek_other": "{{count}} novos esta semana",
+    "membersTrend": "Membros nos últimos 12 meses",
+    "newMembers": "Novos membros esta semana",
+    "newNote_one": "{{count}} nos últimos 30 dias",
+    "newNote_other": "{{count}} nos últimos 30 dias",
+    "weeksTrend": "Novos membros por semana em 12 semanas",
+    "needsYou": "Precisa de você",
+    "signups": "Cadastros do site público",
+    "waiting_one": "{{count}} aguardando",
+    "waiting_other": "{{count}} aguardando",
+    "noneWaiting": "Nenhum aguardando",
+    "membersYear": "Membros, últimos 12 meses",
+    "membersUnit": "membros",
+    "funnel": "Do cadastro no site público a membro",
+    "ofBefore": "{{pct}}% da etapa anterior",
+    "signedUp": "Cadastrados",
+    "invited": "Convidados",
+    "joined": "Entraram",
+    "funnelNote": "Todos que se cadastraram no site público, quantos receberam convite e quantos entraram.",
+    "modulesOn": "Módulos ligados",
+    "ofTotal": "{{n}} de {{total}}",
+    "modulesOff_one": "{{count}} desligado",
+    "modulesOff_other": "{{count}} desligados",
+    "profiles": "Perfis completos",
+    "profilesNote": "{{n}} de {{total}} membros",
+    "approval": "Taxa de aprovação do Lab",
+    "approvalNote": "{{n}} aprovadas de {{total}} decididas",
+    "noneDecided": "Nenhuma decisão ainda",
+    "where": "Onde estão os membros",
+    "what": "O que os membros fazem",
+    "everyoneElse": "Todos os outros",
+    "noRole": "Sem função ainda",
+    "labStatus": "Candidaturas ao Lab por status",
+    "status": {
+      "pending": "Aguardando",
+      "info": "Mais informações pedidas",
+      "approved": "Aprovadas",
+      "declined": "Recusadas"
+    }
+  },
   "keepIt": "Manter",
   "EventsPanel": {
     "title": "Eventos",
@@ -405,6 +458,10 @@
     "lab_page_look": {
       "label": "Página do Indie Film Lab: novo visual",
       "description": "A página cinematográfica do Indie Film Lab do seu mockup: um grande banner com foto, cartões com imagem para as prévias, citações de membros sobre fotos e uma faixa de discussões bloqueada, sempre escura. O mesmo fluxo de candidatura, links de convite e discussões só para membros. Desligado: o layout atual. Começa desligado; você pode testar antes em /lab?look=new."
+    },
+    "admin_overview_look": {
+      "label": "Visão geral do Admin: novo visual",
+      "description": "A Visão geral do Admin renovada: primeiro o que precisa de você, números principais com linhas de tendência, membros nos últimos 12 meses, cadastros do site público do convite até a entrada, medidores de módulos, perfis completos e aprovações do Lab, onde estão os membros e o que fazem, e candidaturas ao Lab por status. Segue os temas claro e escuro. Desligado: a Visão geral atual. Começa desligado; você pode testar antes em /admin?look=new."
     },
     "film_icons": {
       "label": "Ícones estilo cinema",

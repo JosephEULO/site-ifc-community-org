@@ -35,6 +35,59 @@
     "members": "Members",
     "spaces": "Rooms"
   },
+  "OverviewV2": {
+    "otherPlaces": "Everywhere else",
+    "noRegion": "No state given",
+    "needsTitle": "What needs you",
+    "needs": {
+      "lab_one": "Lab application waiting for your decision",
+      "lab_other": "Lab applications waiting for your decision",
+      "signups_one": "front-site sign-up waiting for an invite",
+      "signups_other": "front-site sign-ups waiting for an invite"
+    },
+    "glance": "At a glance",
+    "notCounted": "AI and test accounts aren’t counted.",
+    "thisWeek_one": "{{count}} new this week",
+    "thisWeek_other": "{{count}} new this week",
+    "membersTrend": "Members over the last 12 months",
+    "newMembers": "New members this week",
+    "newNote_one": "{{count}} in the last 30 days",
+    "newNote_other": "{{count}} in the last 30 days",
+    "weeksTrend": "New members each week for 12 weeks",
+    "needsYou": "Needs you",
+    "signups": "Front-site sign-ups",
+    "waiting_one": "{{count}} waiting",
+    "waiting_other": "{{count}} waiting",
+    "noneWaiting": "None waiting",
+    "membersYear": "Members, last 12 months",
+    "membersUnit": "members",
+    "funnel": "Front-site sign-ups to members",
+    "ofBefore": "{{pct}}% of the step before",
+    "signedUp": "Signed up",
+    "invited": "Invited",
+    "joined": "Joined",
+    "funnelNote": "Everyone who signed up on the front site, how many got an invite, and how many joined.",
+    "modulesOn": "Modules switched on",
+    "ofTotal": "{{n}} of {{total}}",
+    "modulesOff_one": "{{count}} switched off",
+    "modulesOff_other": "{{count}} switched off",
+    "profiles": "Profiles finished",
+    "profilesNote": "{{n}} of {{total}} members",
+    "approval": "Lab approval rate",
+    "approvalNote": "{{n}} approved of {{total}} decided",
+    "noneDecided": "No decisions yet",
+    "where": "Where members are",
+    "what": "What members do",
+    "everyoneElse": "Everyone else",
+    "noRole": "No role yet",
+    "labStatus": "Lab applications by status",
+    "status": {
+      "pending": "Waiting",
+      "info": "More information asked",
+      "approved": "Approved",
+      "declined": "Declined"
+    }
+  },
   "keepIt": "Keep it",
   "EventsPanel": {
     "title": "Events",
@@ -405,6 +458,10 @@
     "lab_page_look": {
       "label": "Indie Film Lab page: new look",
       "description": "The cinematic Indie Film Lab page from your mockup: a big photo banner, picture cards for the previews, photo-backed member quotes and a locked discussions band, always dark. Same apply flow, invite links and members-only discussions. Off: the current layout. Starts off; you can try it first at /lab?look=new."
+    },
+    "admin_overview_look": {
+      "label": "Admin Overview: new look",
+      "description": "The restyled Admin Overview: what needs you first, headline counts with trend lines, members over the last 12 months, front-site sign-ups from invite to joined, gauges for modules, finished profiles and Lab approvals, where members are and what they do, and Lab applications by status. Follows the light and dark themes. Off: the current Overview. Starts off; you can try it first at /admin?look=new."
     },
     "film_icons": {
       "label": "Film-style icons",

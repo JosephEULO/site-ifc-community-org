@@ -8,6 +8,8 @@ import { useViewer } from '@/core/auth/useViewer';
 import { canAccessAdmin, isSuperAdmin } from '@/core/permissions';
 import { Card, EmptyState, PageHeader } from '@/design-system';
 import { AuditPanel } from './AuditPanel';
+import { OverviewV2 } from './OverviewV2';
+import { adminStore } from '@/core/api/adminStore';
 import { ModulesPanel } from './ModulesPanel';
 import { ReviewQueue } from './ReviewQueue';
 import { RolesPanel } from './RolesPanel';
@@ -93,6 +95,9 @@ export function AdminPage() {
   const requested = params.get('tab');
   const shown = sections.filter((s) => (!('superAdminOnly' in s) || isSuperAdmin(viewer)) && (!('module' in s) || isModuleOn(s.module)));
   const current: SectionId = shown.some((s) => s.id === requested) ? (requested as SectionId) : 'overview';
+  // New Overview look (Joey, Nov 27): behind the admin_overview_look switch, or /admin?look=new for a Super Admin to try it first.
+  useSession((s) => s.storeVersion);
+  const newOverview = adminStore.isModuleOn('admin_overview_look') || (params.get('look') === 'new' && isSuperAdmin(viewer));
 
   if (!canAccessAdmin(viewer)) {
     return <EmptyState page title={t('AdminPage.adminsOnly')}>{t('AdminPage.adminsOnlyBody')}</EmptyState>;
@@ -112,7 +117,7 @@ export function AdminPage() {
           </button>
         ))}
       </nav>
-      {current === 'overview' && <Overview />}
+      {current === 'overview' && (newOverview ? <OverviewV2 /> : <Overview />)}
       {current === 'modules' && <ModulesPanel />}
       {current === 'members' && <MembersPanel />}
       {current === 'billing' && <BillingPanel />}

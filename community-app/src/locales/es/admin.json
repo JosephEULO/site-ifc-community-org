@@ -35,6 +35,59 @@
     "members": "Miembros",
     "spaces": "Salas"
   },
+  "OverviewV2": {
+    "otherPlaces": "Resto del mundo",
+    "noRegion": "Sin estado indicado",
+    "needsTitle": "Lo que te necesita",
+    "needs": {
+      "lab_one": "solicitud del Lab espera tu decisión",
+      "lab_other": "solicitudes del Lab esperan tu decisión",
+      "signups_one": "registro del sitio público espera una invitación",
+      "signups_other": "registros del sitio público esperan una invitación"
+    },
+    "glance": "De un vistazo",
+    "notCounted": "No se cuentan las cuentas de IA ni de prueba.",
+    "thisWeek_one": "{{count}} nuevo esta semana",
+    "thisWeek_other": "{{count}} nuevos esta semana",
+    "membersTrend": "Miembros en los últimos 12 meses",
+    "newMembers": "Miembros nuevos esta semana",
+    "newNote_one": "{{count}} en los últimos 30 días",
+    "newNote_other": "{{count}} en los últimos 30 días",
+    "weeksTrend": "Miembros nuevos cada semana durante 12 semanas",
+    "needsYou": "Te necesita",
+    "signups": "Registros del sitio público",
+    "waiting_one": "{{count}} en espera",
+    "waiting_other": "{{count}} en espera",
+    "noneWaiting": "Ninguno en espera",
+    "membersYear": "Miembros, últimos 12 meses",
+    "membersUnit": "miembros",
+    "funnel": "Del registro en el sitio público a miembro",
+    "ofBefore": "{{pct}}% del paso anterior",
+    "signedUp": "Registrados",
+    "invited": "Invitados",
+    "joined": "Se unieron",
+    "funnelNote": "Todos los que se registraron en el sitio público, cuántos recibieron una invitación y cuántos se unieron.",
+    "modulesOn": "Módulos encendidos",
+    "ofTotal": "{{n}} de {{total}}",
+    "modulesOff_one": "{{count}} apagado",
+    "modulesOff_other": "{{count}} apagados",
+    "profiles": "Perfiles completos",
+    "profilesNote": "{{n}} de {{total}} miembros",
+    "approval": "Tasa de aprobación del Lab",
+    "approvalNote": "{{n}} aprobadas de {{total}} decididas",
+    "noneDecided": "Aún no hay decisiones",
+    "where": "Dónde están los miembros",
+    "what": "A qué se dedican los miembros",
+    "everyoneElse": "Todos los demás",
+    "noRole": "Sin rol todavía",
+    "labStatus": "Solicitudes del Lab por estado",
+    "status": {
+      "pending": "En espera",
+      "info": "Se pidió más información",
+      "approved": "Aprobadas",
+      "declined": "Rechazadas"
+    }
+  },
   "keepIt": "Conservar",
   "EventsPanel": {
     "title": "Eventos",
@@ -405,6 +458,10 @@
     "lab_page_look": {
       "label": "Página de Indie Film Lab: nuevo diseño",
       "description": "La página cinematográfica de Indie Film Lab de tu maqueta: un gran banner con foto, tarjetas con imagen para los avances, citas de miembros sobre fotos y una franja de debates cerrada, siempre en oscuro. El mismo proceso de solicitud, enlaces de invitación y debates solo para miembros. Apagado: el diseño actual. Empieza apagado; puedes probarlo antes en /lab?look=new."
+    },
+    "admin_overview_look": {
+      "label": "Resumen de Admin: nuevo diseño",
+      "description": "El Resumen de Admin renovado: primero lo que te necesita, cifras principales con líneas de tendencia, miembros en los últimos 12 meses, registros del sitio público desde la invitación hasta la unión, indicadores de módulos, perfiles completos y aprobaciones del Lab, dónde están los miembros y a qué se dedican, y las solicitudes del Lab por estado. Sigue los temas claro y oscuro. Apagado: el Resumen actual. Empieza apagado; puedes probarlo antes en /admin?look=new."
     },
     "film_icons": {
       "label": "Iconos de estilo cine",

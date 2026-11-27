@@ -4,6 +4,7 @@
  * server must. Swap this module for a real client behind the same function signatures.
  */
 import * as seed from './seed';
+import type { AdminOverview } from './adminOverview';
 import { t } from '@/core/i18n';
 import { normalizeSkills, sameSkills, skillProblems } from '@/core/profile/skills';
 import { store } from './store';
@@ -592,6 +593,42 @@ export function getAdminSummary(claimed: Viewer): Promise<AdminSummary | null> {
     spaces: spaceStore.all().length,
     pendingApplications: applicationStore.all().filter((a) => a.status === 'pending').length,
     labMembers: membershipStore.membersOf(seed.LAB_SPACE_ID).length,
+  });
+}
+
+/**
+ * The new Admin Overview's numbers (admin_overview_look), from the mock's stores. The mock keeps only the year each member
+ * joined, so the month totals step by year and no one counts as new this week; the front site's sign-up cards live in
+ * the onboarding module, so they read 0 here.
+ */
+export function getAdminOverview(claimed: Viewer): Promise<AdminOverview | null> {
+  const viewer = trusted(claimed);
+  if (!isSuperAdmin(viewer)) return delay(null);
+  const people = store.all().filter((m) => !m.deletedAt && !m.isAi);
+  const now = new Date();
+  const months = Array.from({ length: 12 }, (_, i) => {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - (11 - i), 1));
+    return { month: d.toISOString().slice(0, 7), total: people.filter((m) => m.joinedYear <= d.getUTCFullYear()).length };
+  });
+  const weeks = Array.from({ length: 12 }, (_, i) => ({ weekEnding: new Date(now.getTime() - (11 - i) * 7 * 86400e3).toISOString().slice(0, 10), added: 0 }));
+  const status = (s: string) => applicationStore.all().filter((a) => a.status === s).length;
+  const groups = new Map<string, { id: string; label: string; members: number }>();
+  let noRole = 0;
+  for (const m of people) {
+    const first = m.roles[0] ? getRole(m.roles[0].roleId) : undefined;
+    const group = first ? (departments.find((d) => d.id === first.department) ?? categories.find((c) => c.id === first.categoryId)) : undefined;
+    if (!group) { noRole++; continue; }
+    const g = groups.get(group.id) ?? { id: group.id, label: group.label, members: 0 };
+    g.members++;
+    groups.set(group.id, g);
+  }
+  return delay({
+    members: people.length, months, weeks, newWeek: 0, newMonth: 0,
+    profilesFinished: people.filter((m) => m.roles.length > 0 && m.bio.trim() !== '' && m.location.trim() !== '').length,
+    signups: { new: 0, invited: 0, joined: 0 },
+    applications: { pending: status('pending'), more_information_requested: status('more_information_requested'), approved: status('approved'), declined: status('declined') },
+    roles: [...groups.values()].sort((a, b) => b.members - a.members || a.label.localeCompare(b.label)),
+    noRole,
   });
 }
 

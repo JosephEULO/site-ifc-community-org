@@ -26,7 +26,7 @@ export function locationPlace(location) {
 }
 
 /** private.demo_counts: demo rows count in stats only while demo content is on and the Super Admin said so. */
-async function demoCounts(env) {
+export async function demoCounts(env) {
   if (!(await demoOn(env))) return false;
   const s = await env.DB.prepare('select count_in_stats from demo_settings where id = 1').first();
   return s?.count_in_stats === 1;
