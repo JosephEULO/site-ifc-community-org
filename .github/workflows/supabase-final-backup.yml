@@ -10,10 +10,12 @@
 # It changes nothing in Supabase. The run's summary holds counts and sizes only, never member data.
 #
 # Secrets it reads (names only; Joey adds any that are missing in GitHub > Settings > Secrets > Actions):
-#   SUPABASE_DB_URL_STAGING, SUPABASE_DB_URL_DEV       session-pooler connection strings (nightly-backup uses them)
+#   SUPABASE_DB_URL_STAGING, SUPABASE_DB_URL_DEV       session-pooler connection strings (nightly-backup uses them;
+#                                                       staging also accepts the older name SUPABASE_DB_URL)
 #   SUPABASE_SERVICE_ROLE_KEY_STAGING, SUPABASE_SERVICE_ROLE_KEY_DEV   already saved for the data move
 #   R2_BACKUP_ACCESS_KEY_ID, R2_BACKUP_SECRET_ACCESS_KEY, CLOUDFLARE_ACCOUNT_ID
-# A project whose secrets are missing is skipped with a notice, and the run fails so nobody mistakes it for done.
+# A job whose secrets are missing stops before reading anything and names the missing secrets (never their values).
+# Each job uses only its own project's secrets; it never falls back to the other project's.
 name: supabase-final-backup
 on:
   push:
@@ -32,21 +34,46 @@ jobs:
       matrix:
         project: [staging, dev]
     env:
-      DB_URL: ${{ matrix.project == 'staging' && (secrets.SUPABASE_DB_URL_STAGING || secrets.SUPABASE_DB_URL) || secrets.SUPABASE_DB_URL_DEV }}
-      SERVICE_KEY: ${{ matrix.project == 'staging' && secrets.SUPABASE_SERVICE_ROLE_KEY_STAGING || secrets.SUPABASE_SERVICE_ROLE_KEY_DEV }}
-      SUPABASE_URL: ${{ matrix.project == 'staging' && 'https://puajnxvcjwaptzwfbabx.supabase.co' || 'https://ldkxsnszhotbrpmqwtvt.supabase.co' }}
+      # Every secret is read under its own name. The step below picks this job's ones in the shell, so a job can never
+      # fall through to the other project's database or key (a GitHub `a && b || c` would).
+      URL_STAGING: ${{ secrets.SUPABASE_DB_URL_STAGING }}
+      URL_STAGING_LEGACY: ${{ secrets.SUPABASE_DB_URL }}
+      URL_DEV: ${{ secrets.SUPABASE_DB_URL_DEV }}
+      KEY_STAGING: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY_STAGING }}
+      KEY_DEV: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY_DEV }}
       AWS_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
       AWS_DEFAULT_REGION: auto
       R2_ENDPOINT: https://${{ secrets.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
     steps:
-      - name: Check the secrets are there
+      - name: Pick this project's secrets (never the other project's) and check they are there
         run: |
           missing=""
-          [ -n "$DB_URL" ] || missing="$missing database-connection"
-          [ -n "$SERVICE_KEY" ] || missing="$missing service-key"
-          [ -n "$AWS_ACCESS_KEY_ID" ] && [ -n "$AWS_SECRET_ACCESS_KEY" ] || missing="$missing r2-keys"
-          if [ -n "$missing" ]; then echo "::error::${{ matrix.project }}: missing$missing"; exit 1; fi
+          case "${{ matrix.project }}" in
+            staging)
+              url="$URL_STAGING"; [ -n "$url" ] || url="$URL_STAGING_LEGACY"
+              [ -n "$url" ] || missing="$missing SUPABASE_DB_URL_STAGING"
+              key="$KEY_STAGING"; [ -n "$key" ] || missing="$missing SUPABASE_SERVICE_ROLE_KEY_STAGING"
+              ref=puajnxvcjwaptzwfbabx ;;
+            dev)
+              url="$URL_DEV"; [ -n "$url" ] || missing="$missing SUPABASE_DB_URL_DEV"
+              key="$KEY_DEV"; [ -n "$key" ] || missing="$missing SUPABASE_SERVICE_ROLE_KEY_DEV"
+              ref=ldkxsnszhotbrpmqwtvt ;;
+            *) echo "::error::unknown project"; exit 1 ;;
+          esac
+          [ -n "$AWS_ACCESS_KEY_ID" ] || missing="$missing R2_BACKUP_ACCESS_KEY_ID"
+          [ -n "$AWS_SECRET_ACCESS_KEY" ] || missing="$missing R2_BACKUP_SECRET_ACCESS_KEY"
+          if [ -n "$missing" ]; then echo "::error::${{ matrix.project }}: missing GitHub secret(s):$missing"; exit 1; fi
+          # The connection string must name this project's database (the pooler user is postgres.<ref>, a direct host
+          # is db.<ref>.supabase.co), so a pasted dev string can't fill the staging backup or the other way round.
+          case "$url" in *"$ref"*) ;; *) echo "::error::${{ matrix.project }}: the database connection secret is for another project"; exit 1 ;; esac
+          # An older-style service key is a signed token naming its project; check it too when it is one.
+          if [ "$(printf '%s' "$key" | tr -cd '.' | wc -c)" = 2 ]; then
+            claims="$(printf '%s' "$key" | cut -d. -f2 | tr '_-' '/+')"; while [ $(( ${#claims} % 4 )) -ne 0 ]; do claims="$claims="; done
+            case "$(printf '%s' "$claims" | base64 -d 2>/dev/null)" in *"\"ref\":\"$ref\""*) ;; *) echo "::error::${{ matrix.project }}: the service key secret is for another project"; exit 1 ;; esac
+          fi
+          echo "::add-mask::$url"; echo "::add-mask::$key"
+          { echo "DB_URL=$url"; echo "SERVICE_KEY=$key"; echo "SUPABASE_URL=https://$ref.supabase.co"; } >> "$GITHUB_ENV"
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
