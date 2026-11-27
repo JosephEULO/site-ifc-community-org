@@ -91,6 +91,7 @@ const PLAIN: Record<string, string> = {
   forbidden: "You can't do that here.",
   not_found: 'Not found.',
   join_closed: 'Joining is closed right now. Members can still sign in.',
+  no_account: 'There’s no account for that yet. Join first.',
   account_paused: 'This account is paused. Contact support if you think that’s a mistake.',
   slow_down: 'Too many tries. Wait a few minutes and try again.',
   busy: 'Sign-in codes are busy right now. Try again in a little while.',

@@ -48,13 +48,20 @@ export async function startEmailCode(email: string): Promise<WriteResult<true>> 
   return r.ok ? { ok: true, value: true } : fail(r.error);
 }
 
-/** Step two: the code. A first sign-in makes the account (with the name from Join, when given). */
-export async function verifyEmailCode(email: string, code: string, name?: string): Promise<WriteResult<{ isNew: boolean }>> {
+/**
+ * Step two: the code. Only Join makes an account (join: true, once its Terms box is ticked; the name from Join names it).
+ * From Sign in, an address with no account answers noAccount: nobody is signed in, nothing is made, and the same code
+ * still works on Join for the rest of its 10 minutes.
+ */
+export async function verifyEmailCode(email: string, code: string, name?: string, join = false): Promise<WriteResult<{ isNew: boolean; noAccount?: true }>> {
   const parsed = emailSchema.safeParse(email);
   const digits = code.replace(/\s+/g, '');
   if (!parsed.success) return { ok: false, errors: issues(parsed) };
   if (!/^\d{6}$/.test(digits)) return fail('Enter the 6-digit code from the email.');
-  const r = await call<{ token: string; isNew: boolean }>('/auth/email/verify', { body: { email: parsed.data, code: digits, ...(name?.trim() ? { name: name.trim() } : {}) } });
+  const r = await call<{ token: string; isNew: boolean }>('/auth/email/verify', {
+    body: { email: parsed.data, code: digits, ...(name?.trim() ? { name: name.trim() } : {}), ...(join ? { join: true } : {}) },
+  });
+  if (!r.ok && r.error.error === 'no_account') return { ok: true, value: { isNew: false, noAccount: true } };
   if (!r.ok) return fail(r.error);
   setSessionToken(r.value.token);
   return { ok: true, value: { isNew: r.value.isNew } };

@@ -5,7 +5,7 @@
 import clsx from 'clsx';
 import { useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
-import { IS_LIVE, demoAuthMessage, startOAuth } from '@/core/api';
+import { BACKEND, IS_LIVE, demoAuthMessage, startOAuth } from '@/core/api';
 import { APPLE_PROVIDER, MIN_PASSWORD_LENGTH, OAUTH_PROVIDERS, enabledOAuthProviders, oauthComingSoon, type OAuthProvider } from '@/core/auth/account';
 import { getSignInOptions, passkeysSupported, signInWithPasskey } from '@/core/auth/signInMore';
 import { markFacebookSignInStarted } from '@/core/auth/facebookEmail';
@@ -94,7 +94,9 @@ export function PasswordField({ label, name, value, onChange, error, autoComplet
  * `beforeStart` runs first and can stop the sign-in (the Join page uses it to ask for the Terms before leaving for
  * Google or Facebook). `onStarted` runs only once the provider's sign-in has really begun, just before the redirect.
  */
-export function OAuthButtons({ verb, beforeStart, onStarted }: { verb?: string; beforeStart?: (provider: OAuthProvider) => boolean; onStarted?: (provider: OAuthProvider) => void }) {
+/** join: Join's buttons. On Cloudflare only these may make an account (the data service reads join=1 in the address to
+ * come back to); from Sign in, Google, Facebook or Apple with no account comes back as no_account. */
+export function OAuthButtons({ verb, join, beforeStart, onStarted }: { verb?: string; join?: boolean; beforeStart?: (provider: OAuthProvider) => boolean; onStarted?: (provider: OAuthProvider) => void }) {
   const { t } = useT('account');
   const { data: more } = useSignInOptions();
   // Apple joins Google and Facebook only while its switch is on (Cloudflare only); it never shows as "coming soon".
@@ -108,7 +110,7 @@ export function OAuthButtons({ verb, beforeStart, onStarted }: { verb?: string; 
     if (beforeStart && !beforeStart(id)) return;
     if (IS_LIVE && !enabled.includes(id)) return setMessage(oauthComingSoon(label));
     setBusy(id);
-    const result = await startOAuth(id, callbackUrl());
+    const result = await startOAuth(id, callbackUrl(join && BACKEND === 'cloudflare' ? '/auth/callback?join=1' : undefined));
     setBusy(null);
     if (!result.ok) return setMessage(result.errors[0] ?? oauthComingSoon(label));
     onStarted?.(id);

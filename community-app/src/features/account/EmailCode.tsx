@@ -6,13 +6,15 @@ import type { WriteResult } from '@/core/profile/schema';
 import { AuthLayout } from './AuthParts';
 
 /**
- * The second step of signing in or joining on the Cloudflare backend: the 6-digit code we emailed. A first sign-in makes
- * the account, with the name from Join when there is one. No passwords (Joey, 2026-11-18).
+ * The second step of signing in or joining on the Cloudflare backend: the 6-digit code we emailed. No passwords (Joey,
+ * 2026-11-18). Only Join (join) makes an account, with the name typed there. From Sign in, an address with no account
+ * calls onNoAccount with the code, which still works on Join (Joey, Nov 27: Sign in must not make accounts).
  */
-export function EmailCodeStep({ email, name, onSignedIn, onChangeEmail, checkCode }: {
-  email: string; name?: string; onSignedIn: (isNew: boolean) => void | Promise<void>; onChangeEmail: () => void;
+export function EmailCodeStep({ email, name, join, onSignedIn, onNoAccount, onChangeEmail, checkCode }: {
+  email: string; name?: string; join?: boolean; onSignedIn: (isNew: boolean) => void | Promise<void>;
+  onNoAccount?: (code: string) => void; onChangeEmail: () => void;
   /** Another check for the code (the Facebook email fallback); the emailed-code sign-in by default. */
-  checkCode?: (email: string, code: string) => Promise<WriteResult<{ isNew: boolean }>>;
+  checkCode?: (email: string, code: string) => Promise<WriteResult<{ isNew: boolean; noAccount?: true }>>;
 }) {
   const { t } = useT('account');
   const [code, setCode] = useState('');
@@ -25,8 +27,13 @@ export function EmailCodeStep({ email, name, onSignedIn, onChangeEmail, checkCod
     setErrors([]);
     setNote(null);
     setPending(true);
-    const result = checkCode ? await checkCode(email, code) : await verifyEmailCode(email, code, name);
+    const result = checkCode ? await checkCode(email, code) : await verifyEmailCode(email, code, name, join);
     if (!result.ok) { setPending(false); return setErrors(result.errors); }
+    if (result.value.noAccount) {
+      setPending(false);
+      if (onNoAccount) return onNoAccount(code.replace(/\s+/g, ''));
+      return setErrors([t('EmailCode.noAccount')]);
+    }
     await onSignedIn(result.value.isNew);
   }
 

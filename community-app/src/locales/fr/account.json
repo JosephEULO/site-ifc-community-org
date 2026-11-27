@@ -89,7 +89,9 @@
     "newsletterNote": "Vous recevrez notre newsletter. Vous pouvez la désactiver à tout moment dans les Paramètres.",
     "inviteFilled": "Bienvenue, {{name}}. Nous avons rempli ceci d’après votre inscription. Choisissez un mot de passe pour terminer.",
     "emailHintCode": "Nous vous enverrons un code pour le confirmer. Les membres ne voient jamais votre e-mail.",
-    "inviteFilledCode": "Bienvenue, {{name}}. Nous avons rempli ceci à partir de votre inscription. Vérifiez-le, et nous vous enverrons un code pour terminer."
+    "inviteFilledCode": "Bienvenue, {{name}}. Nous avons rempli ceci à partir de votre inscription. Vérifiez-le, et nous vous enverrons un code pour terminer.",
+    "noAccountYet": "Il n’y a pas encore de compte pour {{email}}. Ajoutez votre nom, cochez la case et inscrivez-vous : le code que vous venez d’utiliser fonctionne toujours.",
+    "noAccountOAuth": "Il n’y a pas encore de compte pour cette connexion. Cochez la case, puis continuez avec Google ou Facebook pour vous inscrire."
   },
   "ForgotPasswordPage": {
     "intro": "Saisissez l’e-mail avec lequel vous avez rejoint et nous vous enverrons un lien pour choisir un nouveau mot de passe.",
@@ -126,6 +128,7 @@
     "resend": "Envoyer un nouveau code",
     "resent": "Un nouveau code arrive.",
     "changeEmail": "Utiliser une autre adresse",
-    "spam": "Rien après quelques minutes ? Regardez dans vos spams."
+    "spam": "Rien après quelques minutes ? Regardez dans vos spams.",
+    "noAccount": "Il n’y a pas encore de compte pour cette adresse. Inscrivez-vous d’abord."
   }
 }

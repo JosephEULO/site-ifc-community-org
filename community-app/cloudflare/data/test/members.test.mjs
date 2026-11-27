@@ -57,7 +57,7 @@ const tokenOf = async (id) => {
 test('a new account gets a handle from its name, its settings and the Lounge (handle_new_user)', async () => {
   await w.call('/auth/email/start', { method: 'POST', body: { email: 'maya.okafor@example.test' } });
   const code = /(\d{6})/.exec(sent.at(-1).subject)[1];
-  const v = await w.call('/auth/email/verify', { method: 'POST', body: { email: 'maya.okafor@example.test', code } });
+  const v = await w.call('/auth/email/verify', { method: 'POST', body: { join: true, email: 'maya.okafor@example.test', code } });
   assert.equal(v.body.result, 'ok');
   const me = await w.call('/viewer', { token: v.body.token });
   assert.equal(me.body.profile.handle, 'mayaokafor');
@@ -71,12 +71,12 @@ test('a new account gets a handle from its name, its settings and the Lounge (ha
 
 test('Join: the name typed there names the new account, and only a new one (email verify with a name)', async () => {
   await w.call('/auth/email/start', { method: 'POST', body: { email: 'jo.new@example.test' } });
-  const v = await w.call('/auth/email/verify', { method: 'POST', body: { email: 'jo.new@example.test', code: /(\d{6})/.exec(sent.at(-1).subject)[1], name: 'José Núñez' } });
+  const v = await w.call('/auth/email/verify', { method: 'POST', body: { join: true, email: 'jo.new@example.test', code: /(\d{6})/.exec(sent.at(-1).subject)[1], name: 'José Núñez' } });
   const me = await w.call('/viewer', { token: v.body.token });
   assert.equal(me.body.profile.display_name, 'José Núñez');
   assert.equal(me.body.profile.handle, 'josenunez');
   await w.call('/auth/email/start', { method: 'POST', body: { email: 'jo.new@example.test' } });
-  const again = await w.call('/auth/email/verify', { method: 'POST', body: { email: 'jo.new@example.test', code: /(\d{6})/.exec(sent.at(-1).subject)[1], name: 'Someone Else' } });
+  const again = await w.call('/auth/email/verify', { method: 'POST', body: { join: true, email: 'jo.new@example.test', code: /(\d{6})/.exec(sent.at(-1).subject)[1], name: 'Someone Else' } });
   assert.equal((await w.call('/viewer', { token: again.body.token })).body.profile.display_name, 'José Núñez');
 });
 
@@ -271,14 +271,14 @@ test('export: your own data only; deletion: confirms the handle, ends sign-in an
   const other = await person();
   assert.deepEqual((await w.call('/profile/handle', { method: 'POST', token: other.token, body: { handle: 'delmember' } })).body.errors, ['That handle is taken.']);
   await w.call('/auth/email/start', { method: 'POST', body: { email: 'del@example.test' } });
-  const v = await w.call('/auth/email/verify', { method: 'POST', body: { email: 'del@example.test', code: /(\d{6})/.exec(sent.at(-1).subject)[1] } });
+  const v = await w.call('/auth/email/verify', { method: 'POST', body: { join: true, email: 'del@example.test', code: /(\d{6})/.exec(sent.at(-1).subject)[1] } });
   assert.equal(v.body.isNew, true);
 });
 
 test('a member in the trash cannot sign in', async () => {
   await person({ name: 'Tess Trash', email: 'tess@example.test', extra: { trashed_at: '2026-11-01T00:00:00Z' } });
   await w.call('/auth/email/start', { method: 'POST', body: { email: 'tess@example.test' } });
-  const v = await w.call('/auth/email/verify', { method: 'POST', body: { email: 'tess@example.test', code: /(\d{6})/.exec(sent.at(-1).subject)[1] } });
+  const v = await w.call('/auth/email/verify', { method: 'POST', body: { join: true, email: 'tess@example.test', code: /(\d{6})/.exec(sent.at(-1).subject)[1] } });
   assert.equal(v.status, 403);
   assert.equal(v.body.error, 'account_paused');
 });

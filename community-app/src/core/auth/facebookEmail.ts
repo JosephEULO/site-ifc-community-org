@@ -35,11 +35,15 @@ export async function facebookPendingInfo(pending: string): Promise<{ firstName:
   return r.ok ? { firstName: r.value.firstName } : null;
 }
 
-/** The emailed code: a right one links Facebook to that email's account (or a new one) and signs in. */
-export async function finishFacebookEmail(pending: string, email: string, code: string): Promise<WriteResult<{ isNew: boolean }>> {
+/**
+ * The emailed code: a right one links Facebook to that email's account and signs in. A new account only when Facebook was
+ * started on Join; started on Sign in, an email with no account answers noAccount and nothing is made.
+ */
+export async function finishFacebookEmail(pending: string, email: string, code: string): Promise<WriteResult<{ isNew: boolean; noAccount?: true }>> {
   const digits = code.replace(/\s+/g, '');
   if (!/^\d{6}$/.test(digits)) return { ok: false, errors: ['Enter the 6-digit code from the email.'] };
   const r = await call<{ token: string; isNew: boolean }>('/auth/facebook/email/finish', { body: { pending, email: email.trim().toLowerCase(), code: digits }, credentials: 'include' });
+  if (!r.ok && r.error.error === 'no_account') return { ok: true, value: { isNew: false, noAccount: true } };
   if (!r.ok) return { ok: false, errors: r.error.error === 'expired' ? ['That code has expired, or this Facebook sign-in waited too long. Ask for a new code, or start again with Facebook.'] : r.error.errors };
   setSessionToken(r.value.token);
   return { ok: true, value: { isNew: r.value.isNew } };

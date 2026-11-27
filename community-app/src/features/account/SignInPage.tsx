@@ -75,7 +75,10 @@ export function SignInPage() {
   }
 
   if (byCode && codeSentTo) {
-    return <EmailCodeStep email={codeSentTo} onSignedIn={afterSignIn} onChangeEmail={() => setCodeSentTo(null)} />;
+    // No account for this address: nothing was made. Join, with the address filled in and the same code carried along (in
+    // this tab's memory only), so ticking the Terms box is the one step between them and the account.
+    return <EmailCodeStep email={codeSentTo} onSignedIn={afterSignIn} onChangeEmail={() => setCodeSentTo(null)}
+      onNoAccount={(code) => navigate(`/join?email=${encodeURIComponent(codeSentTo)}`, { state: { provenCode: code } })} />;
   }
 
   async function sendCode(e: React.FormEvent) {

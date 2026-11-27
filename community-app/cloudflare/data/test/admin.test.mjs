@@ -275,7 +275,7 @@ test('adding a member by email invite: checks, the profile, roles, tier, Spaces,
     // Swap the stored code for one we know, as the auth tests do.
     const { keyedHash } = await import('../src/auth/crypto.js');
     await w2.db.prepare('update email_codes set code_hash = ?2 where email = ?1').bind('dee@example.test', await keyedHash('test-secret-that-is-long-enough-0123456789', 'code', 'dee@example.test', '123456')).run();
-    const signedIn = await w2.call('/auth/email/verify', { method: 'POST', body: { email: 'dee@example.test', code: '123456' } });
+    const signedIn = await w2.call('/auth/email/verify', { method: 'POST', body: { join: true, email: 'dee@example.test', code: '123456' } });
     assert.equal(signedIn.body.result, 'ok', 'joining is closed, but the invited member can sign in');
     assert.equal(signedIn.body.isNew, false);
     const me = await w2.call('/me', { token: signedIn.body.token });

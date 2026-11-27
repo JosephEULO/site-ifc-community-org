@@ -133,6 +133,8 @@ export function AuthCallbackPage() {
     if (error) return setProblem(error);
     // Cloudflare: Google or Facebook came back refused (joining closed, or a paused account).
     const refused = handoffError();
+    // Google or Facebook from Sign in, with no account yet: nothing was made. Join, where the Terms box comes first.
+    if (refused === 'no_account') return void navigate('/join', { replace: true, state: { oauthNoAccount: true } });
     if (refused) return setProblem(plainError(refused));
     let cancelled = false;
     void (async () => {
@@ -176,6 +178,7 @@ export function AuthCallbackPage() {
 /** Facebook kept the email back: type it, get the usual code, and the right code links Facebook (switch facebook_email_fallback). */
 function FacebookEmailStep({ pending, onSignedIn }: { pending: string; onSignedIn: () => Promise<void> }) {
   const { t } = useT('account');
+  const navigate = useNavigate();
   const [info, setInfo] = useState<{ firstName: string | null } | null | undefined>(pending === 'refused' ? null : undefined);
   const [email, setEmail] = useState('');
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -190,7 +193,9 @@ function FacebookEmailStep({ pending, onSignedIn }: { pending: string; onSignedI
   }, [pending]);
 
   if (sentTo) {
-    return <EmailCodeStep email={sentTo} onSignedIn={onSignedIn} onChangeEmail={() => setSentTo(null)} checkCode={(e, c) => finishFacebookEmail(pending, e, c)} />;
+    // Started on Sign in with an email that has no account: nothing was made. Join, where the Terms box comes first.
+    return <EmailCodeStep email={sentTo} onSignedIn={onSignedIn} onChangeEmail={() => setSentTo(null)} checkCode={(e, c) => finishFacebookEmail(pending, e, c)}
+      onNoAccount={() => navigate('/join', { replace: true, state: { oauthNoAccount: true } })} />;
   }
   async function send(e: React.FormEvent) {
     e.preventDefault();

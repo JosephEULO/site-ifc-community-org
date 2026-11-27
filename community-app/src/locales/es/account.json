@@ -89,7 +89,9 @@
     "newsletterNote": "Recibirás nuestro boletín. Puedes desactivarlo cuando quieras en Configuración.",
     "inviteFilled": "Te damos la bienvenida, {{name}}. Rellenamos esto con tu registro. Elige una contraseña para terminar.",
     "emailHintCode": "Te enviaremos un código para confirmarlo. Los miembros nunca ven tu correo.",
-    "inviteFilledCode": "Hola, {{name}}. Rellenamos esto con tu inscripción. Revísalo y te enviaremos un código para terminar."
+    "inviteFilledCode": "Hola, {{name}}. Rellenamos esto con tu inscripción. Revísalo y te enviaremos un código para terminar.",
+    "noAccountYet": "Todavía no hay una cuenta para {{email}}. Escribe tu nombre, marca la casilla y únete: el código que acabas de usar sigue sirviendo.",
+    "noAccountOAuth": "Todavía no hay una cuenta para ese inicio de sesión. Marca la casilla y continúa con Google o Facebook para unirte."
   },
   "ForgotPasswordPage": {
     "intro": "Escribe el correo con el que te uniste y te enviaremos un enlace para crear una contraseña nueva.",
@@ -126,6 +128,7 @@
     "resend": "Enviar otro código",
     "resent": "Un código nuevo va en camino.",
     "changeEmail": "Usar otro correo",
-    "spam": "¿No llega nada en unos minutos? Revisa la carpeta de spam."
+    "spam": "¿No llega nada en unos minutos? Revisa la carpeta de spam.",
+    "noAccount": "Todavía no hay una cuenta con esta dirección. Únete primero."
   }
 }

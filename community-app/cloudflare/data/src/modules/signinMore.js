@@ -4,7 +4,7 @@
 import { anyone, member } from '../policies.js';
 import { json, readJson, HttpError } from '../http.js';
 import { keyedHash, randomToken } from '../auth/crypto.js';
-import { authSecret, clientIp, takeRequest, tidy, signInProven, createSession, createHandoff, allowedRedirect } from '../auth/accounts.js';
+import { authSecret, clientIp, takeRequest, tidy, signInProven, createSession, createHandoff, allowedRedirect, joinIntent } from '../auth/accounts.js';
 import { verifyRegistration, verifyAssertion, bytesToB64url, b64urlToBytes } from '../auth/webauthn.js';
 import { sha256Hex } from '../actor.js';
 
@@ -268,10 +268,12 @@ async function appleCallback({ env, request }) {
   try {
     // A hidden-email (relay) address is never matched to an existing account by email: it can only reach the account it
     // made, or the account it was linked to while signed in.
-    const { profileId, isNew } = await signInProven(env, { provider: 'apple', subject: String(claims.sub), email, name, matchByEmail: !isRelay(email) });
+    // Only Join's Apple button (join=1, after its Terms box) may make an account; from Sign in it's no_account.
+    const { profileId, isNew } = await signInProven(env, { provider: 'apple', subject: String(claims.sub), email, name, matchByEmail: !isRelay(email),
+      mayCreate: joinIntent(st.redirect_to) });
     return back('ifc_handoff=' + (await createHandoff(env, profileId, isNew)));
   } catch (e) {
-    if (e instanceof HttpError && ['join_closed', 'account_paused', 'email_in_use'].includes(e.code)) return back('ifc_error=' + e.code);
+    if (e instanceof HttpError && ['join_closed', 'account_paused', 'email_in_use', 'no_account'].includes(e.code)) return back('ifc_error=' + e.code);
     throw e;
   }
 }
