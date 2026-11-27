@@ -191,8 +191,8 @@ export function AppShell() {
       <div className={clsx('mx-auto flex', studio ? 'max-w-[1600px]' : 'max-w-[1400px]')}>
         {/* Desktop sidebar */}
         {studio ? (
-          <aside aria-label={t('AppShell.siteNavigation')} className="sticky top-[var(--view-as-h,0px)] hidden h-[calc(100dvh_-_var(--view-as-h,0px))] w-[216px] shrink-0 flex-col gap-6 overflow-y-auto overscroll-contain border-r border-line bg-[#0b0b0c] px-3 pb-6 pt-5 lg:flex">
-            <div className="px-1"><Wordmark alwaysDark /></div>
+          <aside aria-label={t('AppShell.siteNavigation')} className="sticky top-[var(--view-as-h,0px)] hidden h-[calc(100dvh_-_var(--view-as-h,0px))] w-[216px] shrink-0 flex-col gap-6 overflow-y-auto overscroll-contain border-r border-line bg-sidebar px-3 pb-6 pt-5 lg:flex">
+            <div className="px-1"><Wordmark /></div>
             <StudioNav modules={modules} activeId={activeId} />
           </aside>
         ) : calm ? (

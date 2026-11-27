@@ -111,3 +111,43 @@ describe('one brand gold, the logo’s yellow (Joey, Nov 26: "make all the gold 
     expect(hits).toBe('');
   });
 });
+
+/* Light-theme pass (Nov 27): the colours that used to be written straight into components. */
+describe('light-theme pass tokens', () => {
+  const gold = css.match(/@theme \{[\s\S]*?--color-gold:\s*(#[0-9a-f]{6})/i)![1]!;
+  const studioInk = css.match(/\[data-layout='studio'\]\[data-theme='dark'\][^{]*\{[^}]*--color-ink:\s*(#[0-9a-f]{6})/i)![1]!;
+
+  for (const theme of ['dark', 'light'] as const) {
+    it(`${theme}: menu text reads on the side menu, and text on the bright gold reads`, () => {
+      expect(ratio(mix(token(theme, 'text'), token(theme, 'sidebar'), 0.9), token(theme, 'sidebar'))).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(token(theme, 'muted'), token(theme, 'sidebar'))).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(token(theme, 'on-gold'), gold)).toBeGreaterThanOrEqual(4.5);
+    });
+    it(`${theme}: LIVE labels read on every ground`, () => {
+      for (const g of [...grounds, 'sidebar']) {
+        expect(ratio(token(theme, 'live-text'), token(theme, g)), `live on ${g}`).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(token(theme, 'live-text-strong'), token(theme, g)), `live strong on ${g}`).toBeGreaterThanOrEqual(4.5);
+      }
+    });
+    it(`${theme}: text reads on the gold-washed job cards`, () => {
+      for (const w of ['gold-wash', 'gold-wash-2']) {
+        expect(ratio(token(theme, 'text'), token(theme, w)), w).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(token(theme, 'muted'), token(theme, w)), w).toBeGreaterThanOrEqual(4.5);
+      }
+    });
+  }
+
+  it('dark mode keeps the old colours exactly', () => {
+    for (const [name, hex] of [['sidebar', '#0b0b0c'], ['on-gold', '#0b0b0d'], ['live-text', '#ff8a8d'], ['live-text-strong', '#ffb3b5'], ['live-text-hover', '#ffffff'], ['gold-wash', '#2a2010'], ['gold-wash-2', '#3a2a14']] as const) {
+      expect(token('dark', name), name).toBe(hex);
+      expect(css.match(new RegExp(`@theme \\{[\\s\\S]*?--color-${name}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1], name).toBe(hex);
+    }
+    // Studio's dark selected item keeps its old text colour, the Studio page ink.
+    expect(css.match(/\[data-layout='studio'\]\[data-theme='dark'\][^{]*\{[^}]*--color-on-gold:\s*(#[0-9a-f]{6})/i)?.[1]).toBe(studioInk);
+  });
+
+  it('no component writes the old dark-only colours straight in any more', () => {
+    const out = execSync(`grep -rnE "bg-\\[#0b0b0c\\]|#ff8a8d|#ffb3b5|from-\\[#2a2010\\]|from-\\[#3a2a14\\]|bg-gold font-semibold text-ink|Wordmark alwaysDark" src --include=*.tsx || true`, { cwd: process.cwd(), encoding: 'utf8' });
+    expect(out.trim()).toBe('');
+  });
+});

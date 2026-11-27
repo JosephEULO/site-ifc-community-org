@@ -29,7 +29,7 @@ const DEPT_ICON: Record<string, IconName> = {
 };
 export function DeptTile({ department, className }: { department: string; className?: string }) {
   return (
-    <span aria-hidden className={clsx('grid shrink-0 place-items-center rounded-lg border border-tungsten/40 bg-gradient-to-br from-[#3a2a14] to-ink text-tungsten', className)}>
+    <span aria-hidden className={clsx('grid shrink-0 place-items-center rounded-lg border border-tungsten/40 bg-gradient-to-br from-gold-wash-2 to-ink text-tungsten', className)}>
       <Icon name={DEPT_ICON[department] ?? 'jobs'} className="size-1/2 [stroke-width:1.3]" />
     </span>
   );
@@ -103,7 +103,7 @@ function Spotlight({ jobs }: { jobs: Job[] }) {
       <SectionTitle id="jobs-spotlight">{t('Jobs.spotlightTitle')}</SectionTitle>
       <ul className="grid gap-4 md:grid-cols-2">
         {jobs.slice(0, 2).map((j) => (
-          <li key={j.id} className="relative flex items-center gap-4 rounded-xl border border-tungsten/70 bg-gradient-to-r from-[#2a2010] to-surface p-5">
+          <li key={j.id} className="relative flex items-center gap-4 rounded-xl border border-tungsten/70 bg-gradient-to-r from-gold-wash to-surface p-5">
             <JobThumb job={j} className="size-16" />
             <div className="min-w-0">
               <Pill tone="goldSolid">{t('Common.spotlight')}</Pill>

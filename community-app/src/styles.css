@@ -52,6 +52,15 @@
   --color-cat-artist: #b7aee3;
   --color-cat-filmmaker: #fcc01a;
 
+  /* Light-theme pass (Nov 27): colours that used to be written straight into components. Dark values are the old ones. */
+  --color-sidebar: #0b0b0c;        /* Studio side menu ground */
+  --color-on-gold: #0b0b0d;        /* text on the bright gold (selected menu item, selected tab) */
+  --color-live-text: #ff8a8d;      /* LIVE labels */
+  --color-live-text-strong: #ffb3b5;
+  --color-live-text-hover: #ffffff;
+  --color-gold-wash: #2a2010;      /* gold-tinted gradient start on job cards */
+  --color-gold-wash-2: #3a2a14;
+
   --radius-card: 2px;
   --ease-cine: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -91,6 +100,13 @@
   --color-cat-actor: #9c3f22;
   --color-cat-artist: #5a4ba3;
   --color-cat-filmmaker: #836102;
+  --color-sidebar: #efeae1;
+  --color-on-gold: #17161b;
+  --color-live-text: #b3161c;
+  --color-live-text-strong: #9e1318;
+  --color-live-text-hover: #17161b;
+  --color-gold-wash: #f3e9d0;
+  --color-gold-wash-2: #ecdcb0;
 }
 
 [data-theme='dark'] {
@@ -122,6 +138,21 @@
   --color-cat-actor: #df9a7f;
   --color-cat-artist: #b7aee3;
   --color-cat-filmmaker: #fcc01a;
+  --color-sidebar: #0b0b0c;
+  --color-on-gold: #0b0b0d;
+  --color-live-text: #ff8a8d;
+  --color-live-text-strong: #ffb3b5;
+  --color-live-text-hover: #ffffff;
+  --color-gold-wash: #2a2010;
+  --color-gold-wash-2: #3a2a14;
+}
+
+/*
+ * Light theme: menus and pop-ups were given heavy black shadows for the dark ground; on off-white they look muddy.
+ * Same shadows, a soft ink tint. Dark mode is untouched.
+ */
+[data-theme='light'] [class*='shadow-black/'] {
+  --tw-shadow-color: rgb(23 22 27 / 0.14);
 }
 
 /*
@@ -227,6 +258,7 @@ body {
   --color-muted: #aeadb2;
   --color-tungsten: #fcc01a;
   --color-tungsten-soft: #2e2512;
+  --color-on-gold: #0d0d0f;
 }
 [data-layout='studio'] .label-caps {
   text-transform: none;

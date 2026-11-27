@@ -45,7 +45,7 @@ function StudioItem({ module, active, badge, badgeLabel, dot, onNavigate }: { mo
       aria-current={active ? 'page' : undefined}
       className={clsx(
         'studio-nav-item relative flex h-10 items-center gap-3 rounded-lg px-3 text-[15px] transition-colors duration-150',
-        active ? 'bg-gold font-semibold text-ink shadow-[0_2px_12px_-4px_color-mix(in_srgb,var(--color-gold)_60%,transparent)]' : 'text-text/90 hover:bg-surface hover:text-text',
+        active ? 'bg-gold font-semibold text-on-gold shadow-[0_2px_12px_-4px_color-mix(in_srgb,var(--color-gold)_60%,transparent)]' : 'text-text/90 hover:bg-surface hover:text-text',
       )}
     >
       <span className="relative shrink-0">
@@ -54,7 +54,7 @@ function StudioItem({ module, active, badge, badgeLabel, dot, onNavigate }: { mo
       </span>
       <span className="min-w-0 break-words leading-tight">{label}</span>
       {badge ? (
-        <span className={clsx('ms-auto grid min-w-6 place-items-center rounded-full px-1.5 text-xs font-semibold leading-6', active ? 'bg-ink text-tungsten' : 'bg-tungsten text-ink')}>
+        <span className={clsx('ms-auto grid min-w-6 place-items-center rounded-full px-1.5 text-xs font-semibold leading-6', active ? 'bg-on-gold text-gold' : 'bg-tungsten text-ink')}>
           {badge}<span className="sr-only"> {badgeLabel ?? t('Sidebar.unread')}</span>
         </span>
       ) : dot ? <span className="sr-only">{t('Sidebar.new')}</span> : null}

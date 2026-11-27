@@ -43,7 +43,7 @@ export function LiveNowBar() {
       <div className="flex min-w-0 flex-1 items-center gap-4 sm:gap-5">
         {s.host && <span className="shrink-0 pb-2"><Avatar member={s.host} size="feature" to={memberHref(s.host)} /></span>}
         <div className="flex min-w-0 flex-col gap-1">
-          <span className="label-caps inline-flex items-center gap-2 text-[11px] text-[#ff8a8d]"><LiveDot />{t('LiveNowBar.label')}</span>
+          <span className="label-caps inline-flex items-center gap-2 text-[11px] text-live-text"><LiveDot />{t('LiveNowBar.label')}</span>
           <p className="truncate font-display text-xl font-semibold leading-snug sm:text-[1.35rem]">{s.title}</p>
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
             <span>{s.host?.displayName ?? t('LivePage.aHost')}</span>
@@ -79,7 +79,7 @@ function MoreLive({ sessions }: { sessions: LiveSession[] }) {
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex items-center gap-1.5 rounded-full border border-[#ff8a8d]/40 bg-[#dc1820]/15 px-2.5 py-0.5 text-xs font-medium text-[#ffb3b5] hover:border-[#ff8a8d]/70 hover:text-white"
+        className="inline-flex items-center gap-1.5 rounded-full border border-live-text/40 bg-[#dc1820]/15 px-2.5 py-0.5 text-xs font-medium text-live-text-strong hover:border-live-text/70 hover:text-live-text-hover"
       >
         <LiveDot className="size-1.5" />{t('MoreLive.more', { count: sessions.length })}
       </button>

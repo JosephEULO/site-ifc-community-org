@@ -55,7 +55,7 @@ export function StudioJob() {
       <Link to="/jobs" className="inline-flex items-center gap-1 text-sm text-text/85 hover:text-tungsten"><Icon name="chevron" className="size-4 rotate-180 rtl:rotate-0" />{t('Job.all')}</Link>
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <article className="flex min-w-0 flex-col gap-5">
-          <header className="flex flex-col gap-4 rounded-xl border border-line bg-gradient-to-r from-[#2a2010] via-surface to-surface p-6 sm:flex-row sm:items-center sm:p-8">
+          <header className="flex flex-col gap-4 rounded-xl border border-line bg-gradient-to-r from-gold-wash via-surface to-surface p-6 sm:flex-row sm:items-center sm:p-8">
             <DeptTile department={job.department} className="size-20" />
             <div className="min-w-0 flex flex-col gap-2">
               <div className="flex flex-wrap gap-2">
