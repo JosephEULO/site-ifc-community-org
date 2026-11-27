@@ -352,6 +352,10 @@
       "label": "Página de Indie Film Lab: nuevo diseño",
       "description": "La página cinematográfica de Indie Film Lab de tu maqueta: un gran banner con foto, tarjetas con imagen para los avances, citas de miembros sobre fotos y una franja de debates cerrada, siempre en oscuro. El mismo proceso de solicitud, enlaces de invitación y debates solo para miembros. Apagado: el diseño actual. Empieza apagado; puedes probarlo antes en /lab?look=new."
     },
+    "admin_in_profile_menu": {
+      "label": "Panel de Super Admin en el menú de perfil",
+      "description": "Saca el enlace a este panel de Admin del menú principal y lo pone en el menú bajo tu foto, arriba a la derecha, donde solo lo ven los Super Admins. El menú de los demás no cambia, y quién puede abrir Admin sigue igual. Apagado: Admin sigue en el menú principal. Empieza apagado."
+    },
     "signin_passkeys": {
       "label": "Llaves de acceso",
       "description": "Los miembros añaden una llave de acceso en Ajustes, Inicio de sesión (Face ID, una huella o el bloqueo del dispositivo) y luego inician sesión con un toque, sin código. Varios dispositivos cada uno, con nombre y se pueden quitar. El código por email siempre sigue como forma de volver a entrar. Empieza apagado."

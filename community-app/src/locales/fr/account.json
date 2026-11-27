@@ -117,7 +117,8 @@
   },
   "AccountMenu": {
     "label": "Menu du compte",
-    "profile": "Votre profil"
+    "profile": "Votre profil",
+    "superAdminPanel": "Panneau Super Admin"
   },
   "EmailCode": {
     "title": "Consultez vos e-mails",

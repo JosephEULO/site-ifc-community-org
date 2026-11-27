@@ -7,6 +7,7 @@ import { BACKEND } from '@/core/api/backend';
 import { demoAccounts } from '@/core/auth/demoAccounts';
 import { joinedAccount, useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
+import { adminInProfileMenu } from '@/core/modules/registry';
 import { rankedRoleLabels } from '@/core/taxonomy';
 import { Avatar, Icon } from '@/design-system';
 import { StudioIcon, type StudioIconName } from './messages/icons';
@@ -16,7 +17,7 @@ const item = 'flex items-center gap-4 rounded-lg px-3 py-2.5 text-[15px] text-te
 const iconClass = 'size-5 shrink-0 text-text';
 const separator = 'mx-2 my-2 h-px bg-line';
 
-type Glyph = { studio: StudioIconName } | { ds: 'saved' | 'gear' | 'bell' | 'help' };
+type Glyph = { studio: StudioIconName } | { ds: 'saved' | 'gear' | 'bell' | 'help' | 'admin' };
 const glyph = (g: Glyph) => ('studio' in g ? <StudioIcon name={g.studio} className={iconClass} /> : <Icon name={g.ds} className={iconClass} />);
 
 function MenuLink({ to, icon, children, extra }: { to: string; icon: Glyph; children: ReactNode; extra?: ReactNode }) {
@@ -39,6 +40,7 @@ export function UserMenu() {
   const queryClient = useQueryClient();
   const setAccount = useSession((s) => s.setAccount);
   const joinedMemberId = useSession((s) => s.joinedMemberId);
+  useSession((s) => s.storeVersion); // follow the Admin-in-profile-menu switch when the Super Admin flips it
   const me = viewer.member;
   if (!me) return null;
   const roles = rankedRoleLabels(me.roles ?? []).map((r) => r.label);
@@ -78,6 +80,13 @@ export function UserMenu() {
           <MenuLink to="/projects" icon={{ studio: 'folder' }}>{t('UserMenu.myProjects')}</MenuLink>
           <MenuLink to="/rough-cuts" icon={{ studio: 'clapper' }} extra={<span className="rounded-full bg-tungsten px-2.5 py-0.5 text-xs font-semibold text-ink">{t('UserMenu.roughCuts')}</span>}>{t('UserMenu.mySubmissions')}</MenuLink>
           <MenuLink to="/saved" icon={{ ds: 'saved' }}>{t('UserMenu.savedItems')}</MenuLink>
+          {/* Super Admins only, while the admin_in_profile_menu switch is on (Joey, 2026-11-27); the main menu then leaves Admin out. */}
+          {adminInProfileMenu(viewer) && (
+            <>
+              <Dropdown.Separator className={separator} />
+              <MenuLink to="/admin" icon={{ ds: 'admin' }}>{t('UserMenu.superAdminPanel')}</MenuLink>
+            </>
+          )}
           <Dropdown.Separator className={separator} />
           <MenuLink to="/settings" icon={{ ds: 'gear' }}>{t('UserMenu.accountSettings')}</MenuLink>
           <MenuLink to="/settings#notifications" icon={{ ds: 'bell' }}>{t('UserMenu.notificationPrefs')}</MenuLink>

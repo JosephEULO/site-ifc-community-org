@@ -6,6 +6,7 @@ import { IS_LIVE, getMySettings, getSessionViewer, onAccountSessionChange, signO
 import { useLiveSession } from '@/core/auth/liveSession';
 import { useSettingsStore } from '@/core/settings/settingsStore';
 import { useViewer } from '@/core/auth/useViewer';
+import { adminInProfileMenu } from '@/core/modules/registry';
 import { Avatar, Icon } from '@/design-system';
 import { useAfterWrite } from '@/core/useAfterWrite';
 import { useT } from '@/core/i18n';
@@ -93,6 +94,10 @@ export function AccountMenu() {
           <Dropdown.Label className="px-3 pb-2 pt-1 text-xs text-muted">@{me.handle}</Dropdown.Label>
           <Dropdown.Item asChild><Link to={`/members/${me.handle}`} className={item}>{t('AccountMenu.profile')}</Link></Dropdown.Item>
           <Dropdown.Item asChild><Link to="/settings" className={item}><Icon name="gear" className="size-4 text-tungsten" />{t('common:settings')}</Link></Dropdown.Item>
+          {/* Super Admins only, while the admin_in_profile_menu switch is on (Joey, 2026-11-27). */}
+          {adminInProfileMenu(viewer) && (
+            <Dropdown.Item asChild><Link to="/admin" className={item}><Icon name="admin" className="size-4 text-tungsten" />{t('AccountMenu.superAdminPanel')}</Link></Dropdown.Item>
+          )}
           <Dropdown.Separator className="my-2 h-px bg-line" />
           <Dropdown.Item className={item} onSelect={async () => { await signOut(); queryClient.clear(); navigate('/'); }}>{t('SignInPage.signOut')}</Dropdown.Item>
         </Dropdown.Content>

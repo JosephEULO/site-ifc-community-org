@@ -72,3 +72,22 @@ export function activeModuleId(pathname: string, modules: FeatureModule[]): stri
 export function visibleModules(viewer: Viewer): FeatureModule[] {
   return featureModules.filter((m) => m.enabled && (!m.switchId || adminStore.isModuleOn(m.switchId) || Boolean(m.previewWhenOff?.(viewer))) && (m.visibleTo ? m.visibleTo(viewer) : true));
 }
+
+/**
+ * Joey (2026-11-27): "What about moving the Super Admin Panel to my profile menu". While the admin_in_profile_menu switch
+ * is on, a Super Admin finds Admin in the menu under their photo instead of the main menu. Who can open Admin is unchanged
+ * (canAccessAdmin); this only moves the link, and only for people who can open it.
+ */
+export function adminInProfileMenu(viewer: Viewer): boolean {
+  return canAccessAdmin(viewer) && adminStore.isModuleOn('admin_in_profile_menu');
+}
+
+/**
+ * The main menu's entries (sidebar and the phone tab bar's More sheet): visibleModules, minus Admin while it sits in the
+ * profile menu. `profileMenuShowsAdmin` is false where the header has no menu with the Admin link (the preview's
+ * account switcher outside the Studio layout), so Admin is never left without a way in.
+ */
+export function menuModules(viewer: Viewer, profileMenuShowsAdmin = true): FeatureModule[] {
+  const modules = visibleModules(viewer);
+  return profileMenuShowsAdmin && adminInProfileMenu(viewer) ? modules.filter((m) => m.id !== 'admin') : modules;
+}

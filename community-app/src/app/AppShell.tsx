@@ -4,7 +4,7 @@ import { m } from 'motion/react';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import { useViewer } from '@/core/auth/useViewer';
-import { activeModuleId, visibleModules, type FeatureModule } from '@/core/modules/registry';
+import { activeModuleId, menuModules, type FeatureModule } from '@/core/modules/registry';
 import { ButtonLink, Icon, IfcLogo, QuietBoundary, Skeleton } from '@/design-system';
 import { BACKEND } from '@/core/api/backend';
 import { AccountMenu, SessionSync } from '@/features/account/SessionSync';
@@ -30,6 +30,7 @@ import { SiteFooter } from '@/features/outreach/SiteFooter';
 import { FooterPolicyLinks } from '@/features/legal/LegalLinks';
 import { useT } from '@/core/i18n';
 import { useNavLabels } from './navLabels';
+import { useSession } from '@/core/auth/session';
 
 const SITE_NAME = 'Indie Film Collective';
 
@@ -139,7 +140,13 @@ function DemoBanner() {
 export function AppShell() {
   const { t } = useT('app');
   const { viewer } = useViewer();
-  const modules = visibleModules(viewer);
+  useSession((s) => s.storeVersion); // re-read the menu after the Super Admin flips a switch
+  const layout = useLayout();
+  const calm = layout === 'calm';
+  const studio = layout === 'studio';
+  // The header's menu carries the Admin link in the Studio layout (UserMenu) and on the live site (AccountMenu); the
+  // preview's account switcher outside Studio doesn't, so Admin stays in the main menu there.
+  const modules = menuModules(viewer, studio || BACKEND !== 'mock');
   // Four tabs plus More; if a tab module is switched off, the next module moves up.
   const ordered = [...modules.filter((m) => m.mobileTab), ...modules.filter((m) => !m.mobileTab)];
   const tabs = ordered.slice(0, 4);
@@ -147,9 +154,6 @@ export function AppShell() {
   const location = useLocation();
   const activeId = activeModuleId(location.pathname, modules);
   const [moreOpen, setMoreOpen] = useState(false);
-  const layout = useLayout();
-  const calm = layout === 'calm';
-  const studio = layout === 'studio';
 
   const firstPage = useRef(true);
   useEffect(() => {
