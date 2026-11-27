@@ -86,9 +86,9 @@ export function Gauge({ share, big, label }: { share: number; big: string; label
         const a = a0 + (span * i) / 10, inner = i % 5 === 0 ? 52 : 56;
         return <line key={i} x1={80 + 60 * Math.cos(a)} y1={80 + 60 * Math.sin(a)} x2={80 + inner * Math.cos(a)} y2={80 + inner * Math.sin(a)} stroke="var(--color-muted)" strokeOpacity={0.7} strokeWidth={i % 5 === 0 ? 1.6 : 1} />;
       })}
-      <line x1={80} y1={80} x2={80 + 44 * Math.cos(a1)} y2={80 + 44 * Math.sin(a1)} stroke="var(--color-text)" strokeWidth={2} strokeLinecap="round" />
+      <line x1={80} y1={80} x2={80 + 30 * Math.cos(a1)} y2={80 + 30 * Math.sin(a1)} stroke="var(--color-text)" strokeWidth={2} strokeLinecap="round" />
       <circle cx={80} cy={80} r={4.5} fill="var(--color-text)" />
-      <text x={80} y={120} textAnchor="middle" className="fill-text font-display text-[26px] font-semibold tabular-nums">{big}</text>
+      <text x={80} y={128} textAnchor="middle" className="fill-text font-display text-[26px] font-semibold tabular-nums">{big}</text>
     </svg>
   );
 }
