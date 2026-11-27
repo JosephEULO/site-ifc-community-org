@@ -564,10 +564,13 @@ export function getProjects(): Promise<ProjectPreview[]> {
   return delay(projectStore.all().filter((p) => projectShownTo(p, me, canModerate(viewer))));
 }
 
-export function getAdminSummary(claimed: Viewer) {
+/** Admin > Overview's four counts. */
+export interface AdminSummary { members: number; spaces: number; pendingApplications: number; labMembers: number }
+
+export function getAdminSummary(claimed: Viewer): Promise<AdminSummary | null> {
   const viewer = trusted(claimed);
-  if (!isSuperAdmin(viewer)) return delay(null);
-  return delay({
+  if (!isSuperAdmin(viewer)) return delay<AdminSummary | null>(null);
+  return delay<AdminSummary | null>({
     members: store.all().length,
     spaces: spaceStore.all().length,
     pendingApplications: applicationStore.all().filter((a) => a.status === 'pending').length,

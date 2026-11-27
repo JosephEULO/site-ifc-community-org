@@ -70,7 +70,26 @@ async function allMembers({ env, actor }) {
   return json(rows.sort((a, b) => String(a.display_name).localeCompare(String(b.display_name))));
 }
 
+/**
+ * The Super Admin dashboard's four counts (Admin > Overview). On Supabase these came from the preview's own lists, so
+ * the live site showed dashes; here they're counted in D1. Members follow Community at a Glance's rules (no deleted or
+ * trashed accounts, demo and AI accounts only while demo content counts); Lab members are the members of the Lab Space.
+ */
+async function adminSummary({ env }) {
+  const d = (await demoCounts(env)) ? 1 : 0;
+  const memberRule = `p.deleted_at is null and p.trashed_at is null and (coalesce(p.is_ai, 0) = 0 or p.is_demo = 1) and (p.is_demo = 0 or ?1 = 1)`;
+  const [members, spaces, pending, lab] = await Promise.all([
+    env.DB.prepare(`select count(*) as n from profiles p where ${memberRule}`).bind(d).first(),
+    env.DB.prepare('select count(*) as n from spaces s where s.trashed_at is null').first(),
+    env.DB.prepare("select count(*) as n from lab_applications where status = 'pending'").first(),
+    env.DB.prepare(`select count(*) as n from space_members m join spaces s on s.id = m.space_id join profiles p on p.id = m.profile_id
+      where s.kind = 'lab' and ${memberRule}`).bind(d).first(),
+  ]);
+  return json({ members: members?.n ?? 0, spaces: spaces?.n ?? 0, pendingApplications: pending?.n ?? 0, labMembers: lab?.n ?? 0 });
+}
+
 export const statsRoutes = [
+  { method: 'GET', path: '/admin/summary', module: 'admin', allow: superAdmin, handler: adminSummary },
   { method: 'GET', path: '/community/stats', module: 'accounts', allow: anyone, handler: communityStats },
   { method: 'GET', path: '/admin/members', module: 'admin', allow: superAdmin, handler: allMembers },
 ];

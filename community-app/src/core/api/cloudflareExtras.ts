@@ -35,6 +35,15 @@ export const getCommunityStats: typeof Mock.getCommunityStats = async () => {
  * Admin > Members: everyone the Super Admin may read, A to Z, deleted accounts included and trashed members left out, as
  * the profiles rules gave them on Supabase. Null for anyone else, as supabaseApi.ts answered.
  */
+/** Admin > Overview's four counts, from the data service (Super Admin only; anyone else gets null, as in the preview). */
+export const getAdminSummary: typeof Mock.getAdminSummary = async (claimed) => {
+  if (claimed.member?.platformRole !== 'super_admin') return null;
+  const r = await call<{ members?: number; spaces?: number; pendingApplications?: number; labMembers?: number } | null>('/admin/summary');
+  if (!r.ok || !r.value) return null;
+  const d = r.value;
+  return { members: Number(d.members ?? 0), spaces: Number(d.spaces ?? 0), pendingApplications: Number(d.pendingApplications ?? 0), labMembers: Number(d.labMembers ?? 0) };
+};
+
 export const listAllMembers: typeof Mock.listAllMembers = async (claimed) => {
   if (claimed.member?.platformRole !== 'super_admin') return null;
   const r = await call<ProfileRow[]>('/admin/members');
