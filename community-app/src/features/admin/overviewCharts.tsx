@@ -157,7 +157,7 @@ export function Funnel({ steps, ofBefore, locale }: { steps: { key: string; labe
         return (
           <li key={s.key} className="grid grid-cols-[minmax(110px,170px)_1fr] items-center gap-3.5">
             <span className="text-sm">{s.label}{i > 0 && <small className="block text-xs text-muted">{ofBefore(before ? Math.round((s.value / before) * 100) : 0)}</small>}</span>
-            <span className="flex h-9 min-w-[3.5rem] items-center justify-end rounded-[2px] bg-tungsten px-3 font-semibold tabular-nums text-ink" style={{ width: `${Math.max(14, (s.value / first) * 100)}%`, opacity: 1 - i * 0.2 }}>{fmt(s.value, locale)}</span>
+            <span className="flex h-9 min-w-[3.5rem] items-center justify-end rounded-[2px] bg-tungsten px-3 font-semibold tabular-nums text-ink" style={{ width: `${Math.max(14, (s.value / first) * 100)}%` }}>{fmt(s.value, locale)}</span>
           </li>
         );
       })}

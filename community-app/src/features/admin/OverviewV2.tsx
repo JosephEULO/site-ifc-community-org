@@ -98,7 +98,7 @@ export function OverviewV2() {
 
   const needs = [
     { key: 'lab', count: pending, label: t('OverviewV2.needs.lab', { count: pending ?? 0 }), go: () => document.getElementById('queue')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) },
-    { key: 'signups', count: waiting, label: t('OverviewV2.needs.signups', { count: waiting ?? 0 }), go: () => setParams({ tab: 'members' }) },
+    { key: 'signups', count: waiting, label: t('OverviewV2.needs.signups', { count: waiting ?? 0 }), go: () => setParams((p) => { const next = new URLSearchParams(p); next.set('tab', 'members'); return next; }) },
   ].filter((n) => n.count !== undefined);
 
   return (
