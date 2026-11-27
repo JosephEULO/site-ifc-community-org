@@ -11,8 +11,8 @@ export const REPLACE = new Set(['community_modules', 'front_site_settings']);
 
 export const tablesToMove = () => schema.tables.filter((t) => !SKIP.has(t.name));
 
-// Parents before children, so every link already exists when a row arrives. Cycles fall back to
-// "defer foreign keys", which D1 checks at the end of each file.
+// Parents before children, so every link already exists when a row arrives. A link that loops back to a later table
+// (posts.best_answer_id -> comments) is set afterwards by buildFiles, not left to deferred checks.
 export function loadOrder(tables = tablesToMove()) {
   const byName = new Map(tables.map((t) => [t.name, t]));
   const done = new Set(), order = [], visiting = new Set();
@@ -119,19 +119,53 @@ function insertGroup(table, rows, maxBytes) {
   return stmts;
 }
 
-// Splits the whole move into files that D1 runs one at a time.
-export function buildFiles(order, rowsByTable, maxFileBytes = 900_000) {
-  const files = [];
-  let cur = ['PRAGMA defer_foreign_keys = true;'];
-  let size = 0;
+/**
+ * Links that point at a table loaded later (a loop, like posts.best_answer_id -> comments while comments -> posts).
+ * Remote D1 imports check links as each statement runs, so those columns go in empty first and are set at the end.
+ * Links within one table aren't counted: D1's tables have none (profiles' own ones were Supabase-only), and an update
+ * on profiles would also touch updated_at.
+ */
+export function laterLinks(order) {
+  const pos = new Map(order.map((t, i) => [t.name, i]));
+  const out = new Map();
   for (const t of order) {
-    for (const s of insertStatements(t, rowsByTable.get(t.name) || [])) {
-      if (size + s.length > maxFileBytes && cur.length > 1) { files.push(cur.join('\n') + '\n'); cur = ['PRAGMA defer_foreign_keys = true;']; size = 0; }
-      cur.push(s);
-      size += s.length;
-    }
+    const cols = [];
+    for (const f of t.fks) if (f.ref !== t.name && pos.has(f.ref) && pos.get(f.ref) > pos.get(t.name)) cols.push(...f.cols);
+    if (cols.length) out.set(t.name, cols);
   }
-  if (cur.length > 1) files.push(cur.join('\n') + '\n');
+  return out;
+}
+
+// Splits the whole move into files that D1 runs one at a time. Every row only points at rows already loaded, because
+// the remote import checks links statement by statement (Nov 26: PRAGMA defer_foreign_keys didn't cover the import).
+export function buildFiles(order, rowsByTable, maxFileBytes = 900_000) {
+  const later = laterLinks(order);
+  const updates = [];
+  const files = [];
+  let cur = [];
+  let size = 0;
+  const add = (s) => {
+    if (size + s.length > maxFileBytes && cur.length) { files.push(cur.join('\n') + '\n'); cur = []; size = 0; }
+    cur.push(s);
+    size += s.length;
+  };
+  for (const t of order) {
+    let rows = rowsByTable.get(t.name) || [];
+    const cols = later.get(t.name);
+    if (cols) {
+      if (!t.pk || !t.pk.length) throw new Error(`${t.name} links to a later table but has no primary key`);
+      rows = rows.map((r) => {
+        const set = cols.filter((c) => r[c] !== null && r[c] !== undefined);
+        if (!set.length) return r;
+        const where = t.pk.map((k) => `${q(k)} = ${sqlLiteral(r[k])}`).join(' and ');
+        updates.push(`update ${q(t.name)} set ${set.map((c) => `${q(c)} = ${sqlLiteral(r[c])}`).join(', ')} where ${where};`);
+        return { ...r, ...Object.fromEntries(set.map((c) => [c, null])) };
+      });
+    }
+    for (const s of insertStatements(t, rows)) add(s);
+  }
+  for (const u of updates) add(u);
+  if (cur.length) files.push(cur.join('\n') + '\n');
   return files;
 }
 
