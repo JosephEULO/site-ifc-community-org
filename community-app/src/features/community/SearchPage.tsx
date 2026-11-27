@@ -45,7 +45,8 @@ function MemberResults({ members }: { members: FoundMember[] }) {
   const { t } = useT('community');
   const { viewer, account } = useViewer();
   const version = useSession((s) => s.storeVersion);
-  const cardsOn = adminStore.isModuleOn('search_member_cards');
+  // The cards carry Save and Connect from the Members page, so they follow its switch too (code check Low 2).
+  const cardsOn = adminStore.isModuleOn('search_member_cards') && adminStore.isModuleOn('members');
   const signedIn = Boolean(viewer.member);
   const full = useMembersById(cardsOn ? members.map((m) => m.id) : []);
   // The same lists (and cache keys) the Members page reads, so Save and the staff Spotlight menu match it.

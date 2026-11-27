@@ -26,7 +26,7 @@ function ListingCard({ result, side, onContact }: { result: TalentResult; side: 
   return (
     <Card className="flex h-full flex-col gap-3 p-5">
       <div className="flex items-start gap-3">
-        <span className="relative shrink-0"><Avatar member={m} size="lg" to={memberHref(m)} /><OnlineDot memberId={m.id} /></span>
+        <span className="relative shrink-0"><Avatar member={m} size="lg" to={memberHref(m)} onlineDot={false} /><OnlineDot memberId={m.id} /></span>
         <div className="min-w-0">
           <h2 className="font-display text-2xl leading-tight"><Link to={`/members/${m.handle}`} className="hover:underline">{m.displayName}</Link></h2>
           <RoleLine roles={m.roles} size="sm" />
