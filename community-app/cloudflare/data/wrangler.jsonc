@@ -39,7 +39,9 @@
     "staging": {
       "name": "ifc-data-staging",
       "d1_databases": [
-        { "binding": "DB", "database_name": "ifc-community-staging", "database_id": "a583391c-4574-4c92-834f-be8beb5f3f9b", "migrations_dir": "migrations" }
+        { "binding": "DB", "database_name": "ifc-community-staging", "database_id": "a583391c-4574-4c92-834f-be8beb5f3f9b", "migrations_dir": "migrations" },
+        // The front site's own database, only read here, for its sign-up cards (copied into onboarding_signups every 10 minutes).
+        { "binding": "FRONT_DB", "database_name": "ifc-front-site", "database_id": "f31cbda6-4e2b-4cc1-93e0-1f51c533bc80" }
       ],
       "durable_objects": { "bindings": [{ "name": "PRESENCE", "class_name": "PresenceRoom" }] },
       "migrations": [{ "tag": "v1-presence", "new_sqlite_classes": ["PresenceRoom"] }],

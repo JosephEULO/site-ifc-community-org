@@ -467,8 +467,9 @@ test('the Cron Triggers: every minute sends emails and pushes; the daily job run
   assert.deepEqual(r.body, { cron: '0 9 * * *', jobs: [] });
   assert.deepEqual((await post(w, admin, '/senders/run', { cron: 'nope' })).body.errors, ['Pick one of: * * * * *, */10 * * * *, 0 9 * * *.']);
   const r2 = await post(w, admin, '/senders/run', { cron: '*/10 * * * *' });
-  assert.deepEqual(r2.body.jobs.map((j) => j.job), ['send-newsletter', 'community-guide']);
+  assert.deepEqual(r2.body.jobs.map((j) => j.job), ['send-newsletter', 'community-guide', 'front-site-signups']);
   assert.equal(r2.body.jobs[1].status, 503, 'no AI key here: the guide does nothing');
+  assert.equal(r2.body.jobs[2].status, 503, 'no front-site database bound here: nothing copied');
   const on = await startWorker({ bindings: { ...KEYS, DAILY_UPKEEP: 'on' }, outbound });
   try {
     const onWorker = await on.mf.getWorker();

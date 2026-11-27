@@ -14,6 +14,7 @@
 //   * daily-upkeep: run_retention (operations.js runUpkeep), refresh_tiers, queue_health_alert and, on Mondays in New
 //     York, queue_weekly_digest.
 //   * community-guide: guides.js runGuideJobs, every 10 minutes (Supabase planned every 15).
+//   * front-site-signups: frontSiteSync.js, every 10 minutes: copies new front-site sign-up cards (FRONT_DB) into onboarding_signups.
 //   * onboarding-invite and onboarding-signup: the Super Admin's INVITE button (with public.onboarding_invite_link and
 //     mark_onboarding_invited) and the front site's sign-up card behind Turnstile (onboarding_signup_checked, which
 //     hands the card to onboarding.js).
@@ -51,6 +52,7 @@ import { runUpkeep, issueMemberInviteToken } from './operations.js';
 import { runGuideJobs, issueGuideUnsubscribe } from './guides.js';
 import { intakeCard } from './onboarding.js';
 import { outreachRoutes } from './outreach.js';
+import { syncFrontSiteSignups } from './frontSiteSync.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const parse = (s) => { if (s == null) return null; if (typeof s !== 'string') return s; try { return JSON.parse(s); } catch { return null; } };
@@ -1760,7 +1762,7 @@ async function oneClickUnsubscribe({ env, request, url }) {
 /** Which jobs each Cron Trigger runs (wrangler "triggers": { "crons": Object.keys(JOBS) }). */
 export const JOBS = {
   '* * * * *': ['send-emails', 'send-push'],
-  '*/10 * * * *': ['send-newsletter', 'community-guide'],
+  '*/10 * * * *': ['send-newsletter', 'community-guide', 'front-site-signups'],
   '0 9 * * *': ['daily-upkeep'],
 };
 /** DAILY_UPKEEP: 'on' (or 'cloudflare', the scheduler's word) runs the daily job from its cron; anything else is off. */
@@ -1772,6 +1774,7 @@ const RUNNERS = {
   'send-newsletter': (env) => runNewsletter(env),
   'community-guide': (env) => runGuideJobs(env),
   'daily-upkeep': (env, at) => runDaily(env, at),
+  'front-site-signups': (env) => syncFrontSiteSignups(env),
 };
 
 /**
