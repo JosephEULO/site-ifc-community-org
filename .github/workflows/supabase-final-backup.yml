@@ -1,0 +1,85 @@
+# The final backup of both Supabase projects before they are retired (Plan.md Phase 5). Nothing here runs on an
+# ordinary push: it runs only when a commit is pushed to run/supabase-final-backup, which needs Joey's yes.
+#
+# For each project (staging = ifc-staging, dev = ifc-dev) it:
+#   1. dumps the whole database (every schema Supabase lets us read, auth and storage included) in pg_dump's
+#      custom format, plus a plain schema file, and checks the dump opens with pg_restore --list;
+#   2. downloads every file in its Storage buckets (read only) with a manifest of sizes and checksums;
+#   3. copies both to the private R2 bucket ifc-db-backups under final/<project>/<date>/, reads them back and
+#      compares checksums. Nothing is ever pruned under final/.
+# It changes nothing in Supabase. The run's summary holds counts and sizes only, never member data.
+#
+# Secrets it reads (names only; Joey adds any that are missing in GitHub > Settings > Secrets > Actions):
+#   SUPABASE_DB_URL_STAGING, SUPABASE_DB_URL_DEV       session-pooler connection strings (nightly-backup uses them)
+#   SUPABASE_SERVICE_ROLE_KEY_STAGING, SUPABASE_SERVICE_ROLE_KEY_DEV   already saved for the data move
+#   R2_BACKUP_ACCESS_KEY_ID, R2_BACKUP_SECRET_ACCESS_KEY, CLOUDFLARE_ACCOUNT_ID
+# A project whose secrets are missing is skipped with a notice, and the run fails so nobody mistakes it for done.
+name: supabase-final-backup
+on:
+  push:
+    branches: ['run/supabase-final-backup']
+permissions:
+  contents: read
+concurrency:
+  group: supabase-final-backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [staging, dev]
+    env:
+      DB_URL: ${{ matrix.project == 'staging' && (secrets.SUPABASE_DB_URL_STAGING || secrets.SUPABASE_DB_URL) || secrets.SUPABASE_DB_URL_DEV }}
+      SERVICE_KEY: ${{ matrix.project == 'staging' && secrets.SUPABASE_SERVICE_ROLE_KEY_STAGING || secrets.SUPABASE_SERVICE_ROLE_KEY_DEV }}
+      SUPABASE_URL: ${{ matrix.project == 'staging' && 'https://puajnxvcjwaptzwfbabx.supabase.co' || 'https://ldkxsnszhotbrpmqwtvt.supabase.co' }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      R2_ENDPOINT: https://${{ secrets.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
+    steps:
+      - name: Check the secrets are there
+        run: |
+          missing=""
+          [ -n "$DB_URL" ] || missing="$missing database-connection"
+          [ -n "$SERVICE_KEY" ] || missing="$missing service-key"
+          [ -n "$AWS_ACCESS_KEY_ID" ] && [ -n "$AWS_SECRET_ACCESS_KEY" ] || missing="$missing r2-keys"
+          if [ -n "$missing" ]; then echo "::error::${{ matrix.project }}: missing$missing"; exit 1; fi
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install PostgreSQL 17 client tools
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -q && sudo apt-get install -yq postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+      - name: Dump the whole database and check it opens
+        run: |
+          out="$RUNNER_TEMP/final/db"; mkdir -p "$out"
+          pg_dump "$DB_URL" --format=custom --no-owner --no-privileges --file "$out/database.dump"
+          pg_dump "$DB_URL" --schema-only --no-owner --no-privileges | gzip -9 > "$out/schema.sql.gz"
+          pg_restore --list "$out/database.dump" > "$out/contents.txt"
+          echo "Tables in dump: $(grep -c ' TABLE DATA ' "$out/contents.txt")" | tee -a "$GITHUB_STEP_SUMMARY"
+          psql "$DB_URL" -qtAc "select 'Rows (estimate, public schema): ' || coalesce(sum(n_live_tup),0) from pg_stat_user_tables where schemaname = 'public'" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Download every Storage file (read only)
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ env.SERVICE_KEY }}
+        run: node community-app/scripts/backup/storage-export.mjs "$RUNNER_TEMP/final/storage" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Copy to R2 (final/, never pruned) and check it reads back the same
+        run: |
+          cd "$RUNNER_TEMP/final"
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          dest="s3://ifc-db-backups/final/${{ matrix.project }}/$(date -u +%Y-%m-%dT%H%MZ)/"
+          s3=(aws s3 --endpoint-url "$R2_ENDPOINT" --only-show-errors)
+          "${s3[@]}" cp --recursive . "$dest"
+          mkdir -p "$RUNNER_TEMP/check" && "${s3[@]}" cp --recursive "$dest" "$RUNNER_TEMP/check/"
+          (cd "$RUNNER_TEMP/check" && sha256sum -c --quiet SHA256SUMS)
+          echo "Saved and checked: ifc-db-backups/${dest#s3://ifc-db-backups/} ($(du -sh . | cut -f1))" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Remove the copies from the runner
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/final" "$RUNNER_TEMP/check"
