@@ -62,11 +62,10 @@ async function startEmail({ env, request }) {
   return human.ok ? json({ result: 'sent' }) : notHuman();
 }
 
-async function verifyEmail({ env, request }) {
+// Checks an emailed code and uses it up. Returns null when it is right, or the refusal to send back. Used by the emailed
+// code sign-in and by the Facebook email fallback, so both have the same limits.
+async function checkEmailCode(env, request, email, code) {
   const secret = authSecret(env);
-  const b = await readJson(request);
-  const email = String(b.email ?? '').trim().toLowerCase();
-  const code = String(b.code ?? '').replace(/\s+/g, '');
   if (!EMAIL.test(email) || !/^\d{6}$/.test(code)) return json({ result: 'invalid' }, 400);
   if (email.endsWith('.invalid')) return json({ result: 'expired' }, 400);
   if (!(await takeRequest(env, 'verify_ip', await keyedHash(secret, 'ip', clientIp(request)), LIMITS.verifiesPerIpHour))) return json({ result: 'slow_down' }, 429);
@@ -89,6 +88,14 @@ async function verifyEmail({ env, request }) {
   ).bind(email, await keyedHash(secret, 'code', email, code), now, CODE_TRIES, dayAgo, LIMITS.wrongTriesPerEmailDay).first();
   if (!row) return json({ result: 'expired' }, 400); // no live code: ask for a new one
   if (!row.used_at) return json({ result: 'wrong_code', triesLeft: Math.max(0, CODE_TRIES - row.attempts) }, 400);
+  return null;
+}
+
+async function verifyEmail({ env, request }) {
+  const b = await readJson(request);
+  const email = String(b.email ?? '').trim().toLowerCase();
+  const refused = await checkEmailCode(env, request, email, String(b.code ?? '').replace(/\s+/g, ''));
+  if (refused) return refused;
 
   // A name typed on Join is used only when this code makes a new account.
   const name = typeof b.name === 'string' ? b.name.trim().slice(0, 80) : undefined;
@@ -253,9 +260,93 @@ async function facebookCallback({ env, url, request }) {
     // Names of what came back and the permission's status only, never the values (Workers logs).
     fbLog('no_email', { fields: Object.keys(me).filter((k) => k !== 'id').sort(), emailPermission: email?.status ?? (pr.ok ? 'not_listed' : 'unknown'),
       graphVersion: env.FACEBOOK_GRAPH_VERSION || 'app default' });
-    return back(email && email.status !== 'granted' ? 'ifc_error=facebook_email_declined' : 'ifc_error=facebook_email_not_shared');
+    const declined = email && email.status !== 'granted';
+    // Facebook email fallback (switch facebook_email_fallback, off by default): Facebook sometimes keeps back an email
+    // even with the permission granted. Then the person types their email and proves it with the emailed code.
+    if (!declined && (await fallbackOn(env))) return facebookNoEmail(env, back, String(me.id), me.name);
+    return back(declined ? 'ifc_error=facebook_email_declined' : 'ifc_error=facebook_email_not_shared');
   }
   return finishOAuth(env, back, 'facebook', { subject: String(me.id), email: String(me.email), name: me.name });
+}
+
+// Facebook email fallback ---------------------------------------------------------------------------------------------
+
+const PENDING_MINUTES = 15;
+/** Its own switch, and a missing row reads as OFF, so a new database starts closed. */
+async function fallbackOn(env) {
+  const row = await env.DB.prepare("select enabled from community_modules where id = 'facebook_email_fallback'").first();
+  return row?.enabled === 1;
+}
+// The waiting code works only in the browser that signed in with Facebook: a cookie on the data service's own address
+// holds a random value, and the stored hash covers the code and that value. A link to the "one more step" screen sent to
+// someone else (phishing) finds nothing there, so nobody can attach their Facebook login to another person's account.
+// SameSite=Lax: the community site and the data service share a registrable domain, so its fetch with
+// credentials: 'include' carries the cookie.
+const PENDING_COOKIE = '__Host-ifc_fb_pending';
+const pendingCookie = (value, maxAge) => `${PENDING_COOKIE}=${value}; Max-Age=${maxAge}; Path=/; HttpOnly; Secure; SameSite=Lax`;
+function pendingBrowser(request) {
+  for (const part of (request.headers.get('Cookie') || '').split(';')) {
+    const [k, ...v] = part.trim().split('=');
+    if (k === PENDING_COOKIE) { const val = v.join('='); return /^[A-Za-z0-9_-]{40,64}$/.test(val) ? val : null; }
+  }
+  return null;
+}
+const pendingHash = (env, token, browser) => keyedHash(authSecret(env), 'fb_pending', token, browser);
+
+/**
+ * Facebook said who the person is but kept their email back. A Facebook login already linked to an account (by an
+ * earlier sign-in that had an email, or by this fallback) signs straight in. Otherwise nothing is made yet: the Facebook
+ * id and name wait for 15 minutes under a single-use code, and the app asks for an email.
+ */
+async function facebookNoEmail(env, back, subject, name) {
+  const linked = await env.DB.prepare(`select p.email from auth_identities i join profiles p on p.id = i.profile_id
+    where i.provider = 'facebook' and i.subject = ?1`).bind(subject).first();
+  if (linked?.email) return finishOAuth(env, back, 'facebook', { subject, email: linked.email, name });
+  const token = randomToken(32), browser = randomToken(32);
+  await env.DB.prepare('insert into facebook_pending (token_hash, subject, name, expires_at) values (?1, ?2, ?3, ?4)')
+    .bind(await pendingHash(env, token, browser), subject, typeof name === 'string' ? name.slice(0, 80) : null, iso(PENDING_MINUTES * 60e3)).run();
+  fbLog('asked_for_email', {});
+  const res = back('ifc_fb_email=' + token);
+  res.headers.append('Set-Cookie', pendingCookie(browser, PENDING_MINUTES * 60));
+  return res;
+}
+
+const pendingToken = (v) => (typeof v === 'string' && /^[A-Za-z0-9_-]{40,64}$/.test(v) ? v : null);
+
+/** Is this Facebook sign-in still waiting for an email? Answers only yes or no (and the first name, for the screen). */
+async function facebookEmailPending({ env, request }) {
+  if (!(await fallbackOn(env))) return json({ result: 'expired' }, 400);
+  const token = pendingToken((await readJson(request)).pending), browser = pendingBrowser(request);
+  if (!token || !browser) return json({ result: 'expired' }, 400);
+  const row = await env.DB.prepare('select name from facebook_pending where token_hash = ?1 and expires_at > ?2').bind(await pendingHash(env, token, browser), iso()).first();
+  return row ? json({ result: 'ok', firstName: String(row.name || '').split(' ')[0] || null }) : json({ result: 'expired' }, 400);
+}
+
+/**
+ * The person typed their email, asked for a code with POST /auth/email/start as usual, and sends the code here. Only
+ * a right code links the Facebook login: to the account with that email if there is one, otherwise to a new member.
+ */
+async function facebookEmailFinish({ env, request }) {
+  if (!(await fallbackOn(env))) return json({ result: 'expired' }, 400);
+  const b = await readJson(request);
+  const token = pendingToken(b.pending), browser = pendingBrowser(request);
+  if (!token || !browser) return json({ result: 'expired' }, 400);
+  const hash = await pendingHash(env, token, browser);
+  const live = await env.DB.prepare('select 1 as yes from facebook_pending where token_hash = ?1 and expires_at > ?2').bind(hash, iso()).first('yes');
+  if (!live) return json({ result: 'expired' }, 400);
+  const email = String(b.email ?? '').trim().toLowerCase();
+  const refused = await checkEmailCode(env, request, email, String(b.code ?? '').replace(/\s+/g, ''));
+  if (refused) return refused;
+  // Single use: taken only once the code is right, so a wrong code can be retried within the code's own limits.
+  const p = await env.DB.prepare('delete from facebook_pending where token_hash = ?1 and expires_at > ?2 returning subject, name').bind(hash, iso()).first();
+  if (!p) return json({ result: 'expired' }, 400);
+  try {
+    const { profileId, isNew } = await signInProven(env, { provider: 'facebook', subject: p.subject, email, name: p.name || undefined });
+    return json({ result: 'ok', ...(await createSession(env, profileId)), isNew }, 200, { 'Set-Cookie': pendingCookie('', 0) });
+  } catch (e) {
+    if (e instanceof HttpError && (e.code === 'join_closed' || e.code === 'account_paused')) return json({ result: e.code }, 403, { 'Set-Cookie': pendingCookie('', 0) });
+    throw e;
+  }
 }
 
 async function exchange({ env, request }) {
@@ -286,6 +377,8 @@ export const authRoutes = [
   { method: 'GET', path: '/auth/google/callback', module: 'auth', allow: anyone, handler: googleCallback },
   { method: 'GET', path: '/auth/facebook/start', module: 'auth', allow: anyone, handler: startFacebook },
   { method: 'GET', path: '/auth/facebook/callback', module: 'auth', allow: anyone, handler: facebookCallback },
+  { method: 'POST', path: '/auth/facebook/email/pending', module: 'facebook_email_fallback', allow: anyone, handler: facebookEmailPending },
+  { method: 'POST', path: '/auth/facebook/email/finish', module: 'facebook_email_fallback', allow: anyone, handler: facebookEmailFinish },
   { method: 'POST', path: '/auth/exchange', module: 'auth', allow: anyone, handler: exchange },
   { method: 'POST', path: '/auth/sign-out', module: 'auth', allow: member, handler: signOut },
   { method: 'POST', path: '/auth/sign-out-everywhere', module: 'auth', allow: member, handler: signOutEverywhere },
