@@ -58,6 +58,8 @@ export const saveProfileLayout = pick('saveProfileLayout');
 export const saveProfileCardOrder = pick('saveProfileCardOrder');
 export const saveProfileSkills = pick('saveProfileSkills');
 export const getCommunityStats = pick('getCommunityStats');
+// Admin > Overview's counts: counted by the data service on Cloudflare; the preview's own lists elsewhere.
+export const getAdminSummary: typeof mock.getAdminSummary = BACKEND === 'cloudflare' ? cf.getAdminSummary : mock.getAdminSummary;
 export const findCredits = pick('findCredits');
 export const changeHandle = pick('changeHandle');
 export const signUp = pick('signUp');
