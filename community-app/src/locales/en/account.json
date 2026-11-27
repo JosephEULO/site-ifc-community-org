@@ -19,6 +19,13 @@
     "button": "Sign in with a passkey",
     "waiting": "Waiting for your passkey…"
   },
+  "FacebookEmail": {
+    "title": "One more step",
+    "titleNamed": "One more step, {{name}}",
+    "intro": "Facebook signed you in but didn’t share your email address. Type your email and we’ll send you a 6-digit code to confirm it.",
+    "why": "Your account needs a confirmed email for sign-in codes and invites. Next time, Facebook signs you straight in.",
+    "expired": "This Facebook sign-in waited too long. Start again with Facebook, or sign in with an emailed code."
+  },
   "OrDivider": {
     "or": "or"
   },

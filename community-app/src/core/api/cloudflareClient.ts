@@ -57,7 +57,8 @@ export function completeHandoff(): Promise<void> {
 }
 
 /** One call to the data service. Refusals come back as { ok: false } with the service's own words. */
-export async function call<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<{ ok: true; value: T } | { ok: false; error: DataError }> {
+/** credentials 'include' sends the data service's own cookies (only the Facebook email fallback needs them). */
+export async function call<T>(path: string, init: { method?: string; body?: unknown; credentials?: RequestCredentials } = {}): Promise<{ ok: true; value: T } | { ok: false; error: DataError }> {
   await completeHandoff();
   const headers: Record<string, string> = {};
   const token = sessionToken();
@@ -65,7 +66,7 @@ export async function call<T>(path: string, init: { method?: string; body?: unkn
   if (init.body !== undefined) headers['Content-Type'] = 'application/json';
   let res: Response;
   try {
-    res = await fetch(`${dataUrl()}${path}`, { method: init.method ?? (init.body === undefined ? 'GET' : 'POST'), headers, body: init.body === undefined ? undefined : JSON.stringify(init.body) });
+    res = await fetch(`${dataUrl()}${path}`, { method: init.method ?? (init.body === undefined ? 'GET' : 'POST'), headers, body: init.body === undefined ? undefined : JSON.stringify(init.body), ...(init.credentials ? { credentials: init.credentials } : {}) });
   } catch {
     return { ok: false, error: { status: 0, error: 'offline', errors: ['The Collective couldn’t be reached. Check your connection and try again.'] } };
   }

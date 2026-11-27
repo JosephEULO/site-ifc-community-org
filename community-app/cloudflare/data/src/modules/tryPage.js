@@ -21,8 +21,11 @@ async function api(path, body) {
 async function showMe() { const r = await api('/me'); out(r.me ? 'Signed in as ' + r.me.display_name + ' (' + r.me.platform_role + ')' : 'Not signed in.'); }
 document.getElementById('send').onclick = async () => out(JSON.stringify(await api('/auth/email/start', { email: document.getElementById('email').value })));
 document.getElementById('verify').onclick = async () => {
-  const r = await api('/auth/email/verify', { email: document.getElementById('email').value, code: document.getElementById('code').value });
-  if (r.token) { sessionStorage.setItem('ifc_try_token', r.token); showMe(); } else out(JSON.stringify(r));
+  // A Facebook sign-in that came back without an email finishes here once the code is right (Facebook email fallback).
+  const pending = sessionStorage.getItem('ifc_fb_pending');
+  const body = { email: document.getElementById('email').value, code: document.getElementById('code').value };
+  const r = pending ? await api('/auth/facebook/email/finish', Object.assign({ pending }, body)) : await api('/auth/email/verify', body);
+  if (r.token) { sessionStorage.removeItem('ifc_fb_pending'); sessionStorage.setItem('ifc_try_token', r.token); showMe(); } else out(JSON.stringify(r));
 };
 document.getElementById('google').onclick = () => { location.href = '/auth/google/start?redirect_to=' + encodeURIComponent(location.origin + '/auth/try'); };
 document.getElementById('facebook').onclick = () => { location.href = '/auth/facebook/start?redirect_to=' + encodeURIComponent(location.origin + '/auth/try'); };
@@ -50,6 +53,7 @@ document.getElementById('out-btn').onclick = async () => { await api('/auth/sign
 (async () => {
   const h = new URLSearchParams(location.hash.slice(1)); history.replaceState(null, '', location.pathname);
   if (h.get('ifc_handoff')) { const r = await api('/auth/exchange', { code: h.get('ifc_handoff') }); if (r.token) { sessionStorage.setItem('ifc_try_token', r.token); return showMe(); } out(JSON.stringify(r)); }
+  else if (h.get('ifc_fb_email')) { sessionStorage.setItem('ifc_fb_pending', h.get('ifc_fb_email')); out('Facebook signed you in but kept your email back. Type your email above, press "Email me a code", then type the code and press "Sign in with code" to finish with Facebook.'); }
   else if (h.get('ifc_error')) out('Sign-in stopped: ' + h.get('ifc_error'));
   else if (tok()) showMe();
 })();

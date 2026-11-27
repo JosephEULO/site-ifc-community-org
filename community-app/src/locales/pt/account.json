@@ -19,6 +19,13 @@
     "button": "Entrar com uma chave de acesso",
     "waiting": "Aguardando sua chave de acesso…"
   },
+  "FacebookEmail": {
+    "title": "Só mais um passo",
+    "titleNamed": "Só mais um passo, {{name}}",
+    "intro": "O Facebook fez seu login mas não compartilhou seu endereço de email. Digite seu email e enviaremos um código de 6 dígitos para confirmá-lo.",
+    "why": "Sua conta precisa de um email confirmado para os códigos de login e convites. Da próxima vez, o Facebook faz seu login direto.",
+    "expired": "Este login com o Facebook esperou demais. Comece de novo com o Facebook ou entre com um código por email."
+  },
   "OrDivider": {
     "or": "ou"
   },

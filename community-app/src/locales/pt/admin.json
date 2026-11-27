@@ -359,6 +359,10 @@
     "signin_apple": {
       "label": "Entrar com a Apple",
       "description": "Um botão “Continuar com a Apple” ao lado do Google e do Facebook em Entrar e Participar, e em Configurações. A Apple pode esconder o email do membro atrás de um endereço de retransmissão; essas contas nunca são unidas a outra conta pelo email. Começa desligado: ligue depois que as configurações da Apple estiverem salvas no Cloudflare."
+    },
+    "facebook_email_fallback": {
+      "label": "Alternativa para o email do Facebook",
+      "description": "Às vezes o Facebook faz o login da pessoa mas não compartilha o email dela. Com isto ligado, o site pede que ela digite o email e o confirme com o código de 6 dígitos de sempre; só então o login do Facebook é vinculado (à conta com esse email ou a uma nova). Ninguém fica preso e nenhum email é adivinhado. Desligado: ela é avisada de que o Facebook não compartilhou um email e pode usar um código por email. Começa desligado."
     }
   },
   "spaceModules": {

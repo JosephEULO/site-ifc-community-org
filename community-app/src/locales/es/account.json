@@ -19,6 +19,13 @@
     "button": "Iniciar sesión con una llave de acceso",
     "waiting": "Esperando tu llave de acceso…"
   },
+  "FacebookEmail": {
+    "title": "Un paso más",
+    "titleNamed": "Un paso más, {{name}}",
+    "intro": "Facebook inició tu sesión pero no compartió tu dirección de email. Escribe tu email y te enviaremos un código de 6 dígitos para confirmarlo.",
+    "why": "Tu cuenta necesita un email confirmado para los códigos de inicio de sesión y las invitaciones. La próxima vez, Facebook te dejará entrar directamente.",
+    "expired": "Este inicio de sesión con Facebook esperó demasiado. Vuelve a empezar con Facebook o inicia sesión con un código por email."
+  },
   "OrDivider": {
     "or": "o"
   },

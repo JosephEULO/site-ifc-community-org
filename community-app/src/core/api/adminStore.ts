@@ -54,6 +54,8 @@ export const COMMUNITY_MODULES = [
   // More ways to sign in (Joey, 2026-11-27). Both start off; each needs its settings on the data service first.
   { id: 'signin_passkeys', label: 'Passkeys', description: 'Members add a passkey in Settings, Sign-in (Face ID, a fingerprint or the device lock), then sign in with one tap, no code needed. Several devices each, named and removable. The emailed code always stays as the way back in. Starts off.' },
   { id: 'signin_apple', label: 'Sign in with Apple', description: 'A “Continue with Apple” button beside Google and Facebook on Sign in and Join, and in Settings. Apple may hide the member’s email behind a relay address; those accounts are never joined to another account by email. Starts off: switch it on once the Apple settings are saved in Cloudflare.' },
+  // Facebook email fallback (Joey, 2026-11-27). Starts off.
+  { id: 'facebook_email_fallback', label: 'Facebook email fallback', description: 'Facebook sometimes signs a person in but keeps their email back. With this on, the site asks them to type their email and confirm it with the usual 6-digit code; only then is their Facebook login linked (to the account with that email, or a new one). Nobody is stuck, and an email is never guessed. Off: they are told Facebook didn’t share an email and can use an emailed code instead. Starts off.' },
   { id: 'onboarding', label: 'Onboarding sign-ups', description: 'The sign-up card on the public front site saves each answer here, in Admin, Members, Onboarding, with an invite link and an Invite button for each person. While it’s off the card is refused and nothing is stored. Starts off.' },
   // Free services (Joey, 2026-11-16). Each starts off and can only be switched on once its keys are saved in Admin, API keys.
   { id: 'turnstile', label: 'Cloudflare Turnstile', description: 'A quiet “I’m human” check on sign-up, sign-in, password reset, new posts and comments, against spam accounts and spam posts. Most people never see a puzzle. Messages, Lounge chat, applications and event submissions don’t ask. After one check a member can post for 30 minutes; the team doesn’t need it. Needs its keys in Admin, API keys; for sign-in, also switch on CAPTCHA protection in Supabase after this.' },
@@ -63,7 +65,7 @@ export const COMMUNITY_MODULES = [
 ] as const;
 /** Modules that start switched off until the Super Admin turns them on. */
 // Demo content starts on in the preview only (not in tests, which switch it on themselves); off on the live site.
-export const MODULES_OFF_BY_DEFAULT: ReadonlySet<string> = new Set(['fiscal_sponsorship', 'legal_policies', 'signin_passkeys', 'signin_apple', 'lab_page_look', 'member_score', 'badges', 'role_colors', 'event_networking', 'onboarding', 'turnstile', 'posthog', 'realtime_video', 'web_analytics', 'newsletter', 'push_notifications', ...(BACKEND !== 'supabase' && import.meta.env.MODE !== 'test' ? [] : ['demo_content'])]);
+export const MODULES_OFF_BY_DEFAULT: ReadonlySet<string> = new Set(['fiscal_sponsorship', 'legal_policies', 'signin_passkeys', 'signin_apple', 'facebook_email_fallback', 'lab_page_look', 'member_score', 'badges', 'role_colors', 'event_networking', 'onboarding', 'turnstile', 'posthog', 'realtime_video', 'web_analytics', 'newsletter', 'push_notifications', ...(BACKEND !== 'supabase' && import.meta.env.MODE !== 'test' ? [] : ['demo_content'])]);
 export type CommunityModuleId = (typeof COMMUNITY_MODULES)[number]['id'];
 
 /** Switches each Space has. */

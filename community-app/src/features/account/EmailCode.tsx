@@ -2,14 +2,17 @@ import { useState } from 'react';
 import { startEmailCode, verifyEmailCode } from '@/core/api';
 import { Button, ErrorList, TextField } from '@/design-system';
 import { Trans, useT } from '@/core/i18n';
+import type { WriteResult } from '@/core/profile/schema';
 import { AuthLayout } from './AuthParts';
 
 /**
  * The second step of signing in or joining on the Cloudflare backend: the 6-digit code we emailed. A first sign-in makes
  * the account, with the name from Join when there is one. No passwords (Joey, 2026-11-18).
  */
-export function EmailCodeStep({ email, name, onSignedIn, onChangeEmail }: {
+export function EmailCodeStep({ email, name, onSignedIn, onChangeEmail, checkCode }: {
   email: string; name?: string; onSignedIn: (isNew: boolean) => void | Promise<void>; onChangeEmail: () => void;
+  /** Another check for the code (the Facebook email fallback); the emailed-code sign-in by default. */
+  checkCode?: (email: string, code: string) => Promise<WriteResult<{ isNew: boolean }>>;
 }) {
   const { t } = useT('account');
   const [code, setCode] = useState('');
@@ -22,7 +25,7 @@ export function EmailCodeStep({ email, name, onSignedIn, onChangeEmail }: {
     setErrors([]);
     setNote(null);
     setPending(true);
-    const result = await verifyEmailCode(email, code, name);
+    const result = checkCode ? await checkCode(email, code) : await verifyEmailCode(email, code, name);
     if (!result.ok) { setPending(false); return setErrors(result.errors); }
     await onSignedIn(result.value.isNew);
   }

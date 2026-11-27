@@ -44,6 +44,7 @@ export async function tidy(env) {
     env.DB.prepare('delete from email_codes where created_at < ?1').bind(dayAgo),
     env.DB.prepare('delete from oauth_states where expires_at < ?1').bind(now),
     env.DB.prepare('delete from auth_handoffs where expires_at < ?1').bind(now),
+    env.DB.prepare('delete from facebook_pending where expires_at < ?1').bind(now),
     env.DB.prepare('delete from sessions where expires_at < ?1').bind(now),
   ]);
 }

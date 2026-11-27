@@ -19,6 +19,13 @@
     "button": "Se connecter avec une clé d’accès",
     "waiting": "En attente de ta clé d’accès…"
   },
+  "FacebookEmail": {
+    "title": "Encore une étape",
+    "titleNamed": "Encore une étape, {{name}}",
+    "intro": "Facebook t’a connecté mais n’a pas partagé ton adresse email. Saisis ton email et nous t’enverrons un code à 6 chiffres pour la confirmer.",
+    "why": "Ton compte a besoin d’un email confirmé pour les codes de connexion et les invitations. La prochaine fois, Facebook te connectera directement.",
+    "expired": "Cette connexion Facebook a attendu trop longtemps. Recommence avec Facebook, ou connecte-toi avec un code par email."
+  },
   "OrDivider": {
     "or": "ou"
   },

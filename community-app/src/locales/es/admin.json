@@ -359,6 +359,10 @@
     "signin_apple": {
       "label": "Iniciar sesión con Apple",
       "description": "Un botón “Continuar con Apple” junto a Google y Facebook en Iniciar sesión y Unirse, y en Ajustes. Apple puede ocultar el email del miembro tras una dirección de reenvío; esas cuentas nunca se unen a otra cuenta por email. Empieza apagado: actívalo cuando los ajustes de Apple estén guardados en Cloudflare."
+    },
+    "facebook_email_fallback": {
+      "label": "Alternativa al email de Facebook",
+      "description": "A veces Facebook inicia la sesión de una persona pero no comparte su email. Con esto activado, el sitio le pide escribir su email y confirmarlo con el código habitual de 6 dígitos; solo entonces se vincula su inicio de sesión de Facebook (a la cuenta con ese email o a una nueva). Nadie se queda atascado y nunca se adivina un email. Apagado: se le dice que Facebook no compartió un email y puede usar un código por email. Empieza apagado."
     }
   },
   "spaceModules": {

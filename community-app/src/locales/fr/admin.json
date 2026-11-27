@@ -359,6 +359,10 @@
     "signin_apple": {
       "label": "Se connecter avec Apple",
       "description": "Un bouton « Continuer avec Apple » à côté de Google et Facebook sur Connexion et Rejoindre, et dans Réglages. Apple peut masquer l’email du membre derrière une adresse relais ; ces comptes ne sont jamais rattachés à un autre compte par email. Désactivé au départ : active-le une fois les réglages Apple enregistrés dans Cloudflare."
+    },
+    "facebook_email_fallback": {
+      "label": "Solution de secours pour l’email Facebook",
+      "description": "Facebook connecte parfois une personne sans partager son email. Avec ceci activé, le site lui demande de saisir son email et de le confirmer avec le code habituel à 6 chiffres ; seulement alors sa connexion Facebook est liée (au compte avec cet email, ou à un nouveau). Personne n’est bloqué et aucun email n’est deviné. Désactivé : on lui dit que Facebook n’a pas partagé d’email et elle peut utiliser un code par email. Désactivé au départ."
     }
   },
   "spaceModules": {
