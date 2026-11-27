@@ -53,18 +53,18 @@ test('emailed code: sends, signs in, makes the account once, and the code works 
   const code = codeFor('ana@example.test');
   assert.match(code, /^\d{6}$/);
   assert.ok(!JSON.stringify(sent.at(-1)).includes('http'), 'the email has no links');
-  const v = await w.call('/auth/email/verify', { method: 'POST', body: { email: 'ana@example.test', code }, headers: ip(1) });
+  const v = await w.call('/auth/email/verify', { method: 'POST', body: { join: true, email: 'ana@example.test', code }, headers: ip(1) });
   assert.equal(v.body.result, 'ok');
   assert.equal(v.body.isNew, true);
   const me = await w.call('/me', { token: v.body.token });
   assert.equal(me.status, 200);
   assert.equal(me.body.me.platform_role, 'member');
   // Used once only.
-  const again = await w.call('/auth/email/verify', { method: 'POST', body: { email: 'ana@example.test', code }, headers: ip(1) });
+  const again = await w.call('/auth/email/verify', { method: 'POST', body: { join: true, email: 'ana@example.test', code }, headers: ip(1) });
   assert.equal(again.body.result, 'expired');
   // A second sign-in reaches the same account.
   await w.call('/auth/email/start', { method: 'POST', body: { email: 'ana@example.test' }, headers: ip(1) });
-  const v2 = await w.call('/auth/email/verify', { method: 'POST', body: { email: 'ana@example.test', code: codeFor('ana@example.test') }, headers: ip(1) });
+  const v2 = await w.call('/auth/email/verify', { method: 'POST', body: { join: true, email: 'ana@example.test', code: codeFor('ana@example.test') }, headers: ip(1) });
   assert.equal(v2.body.isNew, false);
   assert.equal((await w.db.prepare("select count(*) as n from profiles where email = 'ana@example.test'").first()).n, 1);
   // Nothing secret is stored as given.
@@ -80,14 +80,14 @@ test('emailed code: 5 wrong tries end the code; a newer code replaces the older 
   await w.call('/auth/email/start', { method: 'POST', body: { email: 'bo@example.test' }, headers: ip(2) });
   const second = codeFor('bo@example.test');
   if (first !== second) {
-    const old = await w.call('/auth/email/verify', { method: 'POST', body: { email: 'bo@example.test', code: first }, headers: ip(2) });
+    const old = await w.call('/auth/email/verify', { method: 'POST', body: { join: true, email: 'bo@example.test', code: first }, headers: ip(2) });
     assert.notEqual(old.body.result, 'ok', 'the older code no longer works');
   }
   const wrong = second === '000000' ? '000001' : '000000';
   let last;
-  for (let i = 0; i < 5; i++) last = await w.call('/auth/email/verify', { method: 'POST', body: { email: 'bo@example.test', code: wrong }, headers: ip(2) });
+  for (let i = 0; i < 5; i++) last = await w.call('/auth/email/verify', { method: 'POST', body: { join: true, email: 'bo@example.test', code: wrong }, headers: ip(2) });
   assert.ok(['wrong_code', 'expired'].includes(last.body.result));
-  const right = await w.call('/auth/email/verify', { method: 'POST', body: { email: 'bo@example.test', code: second }, headers: ip(2) });
+  const right = await w.call('/auth/email/verify', { method: 'POST', body: { join: true, email: 'bo@example.test', code: second }, headers: ip(2) });
   assert.equal(right.body.result, 'expired', 'after 5 wrong tries even the right code is refused');
 });
 
@@ -107,7 +107,7 @@ test('emailed code: 5 an hour per address, 10 per connection, and the daily cap'
 
 test('emailed code: bad input and missing setup are refused plainly', async () => {
   assert.equal((await w.call('/auth/email/start', { method: 'POST', body: { email: 'nope' }, headers: ip(7) })).status, 400);
-  assert.equal((await w.call('/auth/email/verify', { method: 'POST', body: { email: 'a@example.test', code: '12' }, headers: ip(7) })).status, 400);
+  assert.equal((await w.call('/auth/email/verify', { method: 'POST', body: { join: true, email: 'a@example.test', code: '12' }, headers: ip(7) })).status, 400);
 });
 
 test('Google: state, PKCE and nonce; a verified Google email links to the same member', async () => {
@@ -140,7 +140,7 @@ test('Google: state, PKCE and nonce; a verified Google email links to the same m
 test('Google: refused for unverified email, wrong audience, wrong nonce, and redirects off our sites', async () => {
   const bad = { email_verified: false };
   for (const change of [bad, { aud: 'someone-else' }, { nonce: 'wrong' }, { iss: 'https://evil.example' }]) {
-    const s = await w.call('/auth/google/start?redirect_to=' + encodeURIComponent('https://ifc-staging.pages.dev/auth/callback'), { headers: ip(9) });
+    const s = await w.call('/auth/google/start?redirect_to=' + encodeURIComponent('https://ifc-staging.pages.dev/auth/callback?join=1'), { headers: ip(9) });
     const g = new URL(s.headers.get('location'));
     googleClaims = { iss: 'https://accounts.google.com', aud: 'client-123.apps.googleusercontent.com', exp: Math.floor(Date.now() / 1000) + 600,
       nonce: g.searchParams.get('nonce'), sub: 'g-x', email: 'x@example.test', email_verified: true, ...change };
@@ -154,10 +154,10 @@ test('Google: refused for unverified email, wrong audience, wrong nonce, and red
 test('join switch off: existing members still sign in, new addresses are refused', async () => {
   await w.db.prepare("update community_modules set enabled = 0 where id = 'open_join'").run();
   await w.call('/auth/email/start', { method: 'POST', body: { email: 'new@example.test' }, headers: ip(10) });
-  const v = await w.call('/auth/email/verify', { method: 'POST', body: { email: 'new@example.test', code: codeFor('new@example.test') }, headers: ip(10) });
+  const v = await w.call('/auth/email/verify', { method: 'POST', body: { join: true, email: 'new@example.test', code: codeFor('new@example.test') }, headers: ip(10) });
   assert.equal(v.status, 403);
   await w.call('/auth/email/start', { method: 'POST', body: { email: 'ana@example.test' }, headers: ip(10) });
-  const ok = await w.call('/auth/email/verify', { method: 'POST', body: { email: 'ana@example.test', code: codeFor('ana@example.test') }, headers: ip(10) });
+  const ok = await w.call('/auth/email/verify', { method: 'POST', body: { join: true, email: 'ana@example.test', code: codeFor('ana@example.test') }, headers: ip(10) });
   assert.equal(ok.body.result, 'ok');
   await w.db.prepare("update community_modules set enabled = 1 where id = 'open_join'").run();
 });
@@ -165,7 +165,7 @@ test('join switch off: existing members still sign in, new addresses are refused
 test('sign out ends that session; sign out everywhere ends them all', async () => {
   const signIn = async () => {
     await w.call('/auth/email/start', { method: 'POST', body: { email: 'eve@example.test' }, headers: ip(11) });
-    return (await w.call('/auth/email/verify', { method: 'POST', body: { email: 'eve@example.test', code: codeFor('eve@example.test') }, headers: ip(11) })).body.token;
+    return (await w.call('/auth/email/verify', { method: 'POST', body: { join: true, email: 'eve@example.test', code: codeFor('eve@example.test') }, headers: ip(11) })).body.token;
   };
   const a = await signIn(), b = await signIn();
   assert.equal((await w.call('/auth/sign-out', { method: 'POST', token: a })).status, 200);
@@ -194,7 +194,7 @@ test('dev sign-in test page: only while SIGNIN_TEST_PAGE is on', async () => {
 });
 
 
-async function facebookRound(me, redirect = 'https://ifc-staging.pages.dev/auth/callback') {
+async function facebookRound(me, redirect = 'https://ifc-staging.pages.dev/auth/callback?join=1') {
   const s = await w.call('/auth/facebook/start?redirect_to=' + encodeURIComponent(redirect), { headers: ip(20) });
   assert.equal(s.status, 302);
   const f = new URL(s.headers.get('location'));
@@ -247,13 +247,13 @@ test('Facebook: no email, a Google state, or missing settings are all refused', 
   assert.match(declined.cb.headers.get('location'), /ifc_error=facebook_email_declined/);
   fbPerms = { data: [{ permission: 'email', status: 'granted' }, { permission: 'public_profile', status: 'granted' }] };
   // A state made for Google can't finish a Facebook sign-in.
-  const g = await w.call('/auth/google/start?redirect_to=' + encodeURIComponent('https://ifc-staging.pages.dev/auth/callback'), { headers: ip(21) });
+  const g = await w.call('/auth/google/start?redirect_to=' + encodeURIComponent('https://ifc-staging.pages.dev/auth/callback?join=1'), { headers: ip(21) });
   const gState = new URL(g.headers.get('location')).searchParams.get('state');
   assert.equal((await w.call(`/auth/facebook/callback?state=${gState}&code=x`, { headers: cookieOf(g) })).status, 400);
   // Off our sites: refused.
   assert.equal((await w.call('/auth/facebook/start?redirect_to=' + encodeURIComponent('https://evil.example/'))).status, 400);
   // Cancelled on Facebook's screen.
-  const s = await w.call('/auth/facebook/start?redirect_to=' + encodeURIComponent('https://ifc-staging.pages.dev/auth/callback'), { headers: ip(22) });
+  const s = await w.call('/auth/facebook/start?redirect_to=' + encodeURIComponent('https://ifc-staging.pages.dev/auth/callback?join=1'), { headers: ip(22) });
   const st = new URL(s.headers.get('location')).searchParams.get('state');
   assert.match((await w.call(`/auth/facebook/callback?state=${st}&error=access_denied`, { headers: cookieOf(s) })).headers.get('location'), /ifc_error=facebook_cancelled/);
   const bare = await startWorker({ bindings: { AUTH_SECRET: 'test-secret-that-is-long-enough-0123456789' } });
@@ -292,4 +292,58 @@ test('migration 0005 keeps existing sign-in links', async () => {
   assert.equal((await db.prepare("select count(*) as n from auth_identities where subject = 'g-keep'").first()).n, 1);
   await db.prepare("insert into auth_identities (provider, subject, profile_id, email) values ('facebook', 'f-keep', 'p1', 'keep@example.test')").run();
   await mf.dispose();
+});
+
+// Joey, Nov 27: signing in with an address that has no account made one, and skipped Join's Terms box.
+test('Sign in with an address that has no account: the code proves it, nothing is made, and Join can use the same code', async () => {
+  const email = 'nobody.yet@example.test';
+  const count = async (sql) => (await w.db.prepare(sql).bind(email).first()).n;
+  await w.call('/auth/email/start', { method: 'POST', body: { email }, headers: ip(30) });
+  const code = codeFor(email);
+  const signIn = await w.call('/auth/email/verify', { method: 'POST', body: { email, code }, headers: ip(30) });
+  assert.equal(signIn.status, 404);
+  assert.deepEqual(signIn.body, { result: 'no_account' }, 'no session, no token');
+  assert.equal(await count('select count(*) as n from profiles where email = ?1'), 0, 'no account made');
+  assert.equal(await count('select count(*) as n from auth_identities where email = ?1'), 0, 'no sign-in link made');
+  assert.equal(await count("select count(*) as n from audit_log where action = 'join' and detail like '%' || ?1 || '%'"), 0);
+  // A wrong code still says wrong_code, never no_account, so only the code's owner learns there's no account.
+  const wrong = await w.call('/auth/email/verify', { method: 'POST', body: { email, code: code === '000000' ? '111111' : '000000' }, headers: ip(30) });
+  assert.equal(wrong.body.result, 'wrong_code');
+  // Join (its Terms box ticked) uses the same code: one email, then the account.
+  const joined = await w.call('/auth/email/verify', { method: 'POST', body: { email, code, join: true, name: 'Nia Brooks' }, headers: ip(30) });
+  assert.equal(joined.body.result, 'ok');
+  assert.equal(joined.body.isNew, true);
+  assert.equal(await count('select count(*) as n from profiles where email = ?1'), 1);
+  // Then the code is spent, as any code is.
+  assert.equal((await w.call('/auth/email/verify', { method: 'POST', body: { email, code, join: true }, headers: ip(30) })).body.result, 'expired');
+  // A member signs in from Sign in as before (no join flag needed).
+  await w.call('/auth/email/start', { method: 'POST', body: { email }, headers: ip(30) });
+  const back = await w.call('/auth/email/verify', { method: 'POST', body: { email, code: codeFor(email) }, headers: ip(30) });
+  assert.equal(back.body.result, 'ok');
+  assert.equal(back.body.isNew, false);
+});
+
+test('Google or Facebook from Sign in with no account: back with no_account, nothing made; from Join it joins', async () => {
+  const email = 'gina.new@example.test';
+  const start = await w.call('/auth/google/start?redirect_to=' + encodeURIComponent('https://ifc-staging.pages.dev/auth/callback'), { headers: ip(31) });
+  const g = new URL(start.headers.get('location'));
+  googleClaims = { iss: 'https://accounts.google.com', aud: 'client-123.apps.googleusercontent.com', exp: Math.floor(Date.now() / 1000) + 600,
+    nonce: g.searchParams.get('nonce'), sub: 'g-new', email, email_verified: true, name: 'Gina New' };
+  const cb = await w.call(`/auth/google/callback?state=${g.searchParams.get('state')}&code=abc`, { headers: cookieOf(start) });
+  const frag = new URLSearchParams(new URL(cb.headers.get('location')).hash.slice(1));
+  assert.equal(frag.get('ifc_error'), 'no_account');
+  assert.equal(frag.get('ifc_handoff'), null);
+  assert.equal((await w.db.prepare('select count(*) as n from profiles where email = ?1').bind(email).first()).n, 0);
+  assert.equal((await w.db.prepare("select count(*) as n from auth_identities where subject = 'g-new'").first()).n, 0);
+
+  const fb = await facebookRound({ id: 'fb-new', name: 'Fay New', email: 'fay.new@example.test' }, 'https://ifc-staging.pages.dev/auth/callback');
+  assert.equal(fb.frag.get('ifc_error'), 'no_account');
+  assert.equal((await w.db.prepare("select count(*) as n from profiles where email = 'fay.new@example.test'").first()).n, 0);
+  // join=0 or any other value is not Join.
+  const other = await facebookRound({ id: 'fb-new', name: 'Fay New', email: 'fay.new@example.test' }, 'https://ifc-staging.pages.dev/auth/callback?join=yes');
+  assert.equal(other.frag.get('ifc_error'), 'no_account');
+
+  const joined = await facebookRound({ id: 'fb-new', name: 'Fay New', email: 'fay.new@example.test' }, 'https://ifc-staging.pages.dev/auth/callback?join=1');
+  const ex = await w.call('/auth/exchange', { method: 'POST', body: { code: joined.frag.get('ifc_handoff') } });
+  assert.equal(ex.body.isNew, true);
 });

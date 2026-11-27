@@ -1,10 +1,10 @@
 // Sign-in and registration: an emailed six-digit code, Google or Facebook. No passwords.
-// A first sign-in makes a plain member account (if the open_join switch is on); every other level or approval
+// Joining (the Join page only, after its Terms box) makes a plain member account (if the open_join switch is on); every other level or approval
 // (Lab, moderator, Super Admin) stays exactly as before: only an admin grants it.
 import { anyone, member } from '../policies.js';
 import { json, readJson, HttpError } from '../http.js';
 import { keyedHash, randomToken, sixDigitCode, pkceChallenge } from '../auth/crypto.js';
-import { authSecret, clientIp, takeRequest, tidy, signInProven, createSession, createHandoff, allowedRedirect, sendCodeEmail, isMemberEmail, MEMBER_EMAIL_SQL } from '../auth/accounts.js';
+import { authSecret, clientIp, takeRequest, tidy, signInProven, createSession, createHandoff, allowedRedirect, joinIntent, sendCodeEmail, isMemberEmail, MEMBER_EMAIL_SQL } from '../auth/accounts.js';
 import { verifyHuman } from '../auth/turnstile.js';
 import { serviceModuleOn } from './services.js';
 import { sha256Hex } from '../actor.js';
@@ -62,19 +62,19 @@ async function startEmail({ env, request }) {
   return human.ok ? json({ result: 'sent' }) : notHuman();
 }
 
-// Checks an emailed code and uses it up. Returns null when it is right, or the refusal to send back. Used by the emailed
+// Checks an emailed code and uses it up. Returns { used } (the code's row) when it is right, or { refused } to send back. Used by the emailed
 // code sign-in and by the Facebook email fallback, so both have the same limits.
 async function checkEmailCode(env, request, email, code) {
   const secret = authSecret(env);
-  if (!EMAIL.test(email) || !/^\d{6}$/.test(code)) return json({ result: 'invalid' }, 400);
-  if (email.endsWith('.invalid')) return json({ result: 'expired' }, 400);
-  if (!(await takeRequest(env, 'verify_ip', await keyedHash(secret, 'ip', clientIp(request)), LIMITS.verifiesPerIpHour))) return json({ result: 'slow_down' }, 429);
+  if (!EMAIL.test(email) || !/^\d{6}$/.test(code)) return { refused: json({ result: 'invalid' }, 400) };
+  if (email.endsWith('.invalid')) return { refused: json({ result: 'expired' }, 400) };
+  if (!(await takeRequest(env, 'verify_ip', await keyedHash(secret, 'ip', clientIp(request)), LIMITS.verifiesPerIpHour))) return { refused: json({ result: 'slow_down' }, 429) };
 
   // Each address: 20 wrong tries a day across all its codes, from any connection (codes are kept for a day).
   const dayAgo = iso(-86400e3);
   const wrongToday = `(select coalesce(sum(attempts), 0) - count(used_at) from email_codes where email = ?1 and created_at > ?5)`;
   const wrong = await env.DB.prepare(`select ${wrongToday} as n`).bind(email, null, null, null, dayAgo).first('n');
-  if (wrong >= LIMITS.wrongTriesPerEmailDay) return json({ result: 'slow_down' }, 429);
+  if (wrong >= LIMITS.wrongTriesPerEmailDay) return { refused: json({ result: 'slow_down' }, 429) };
 
   // One atomic statement: counts the try on the newest live code and uses it only if it matches (and only while the
   // address is still under its daily wrong tries).
@@ -84,24 +84,34 @@ async function checkEmailCode(env, request, email, code) {
        used_at = case when code_hash = ?2 then ?3 else null end
      where id = (select id from email_codes where email = ?1 and used_at is null and expires_at > ?3 and attempts < ?4
                  and ${wrongToday} < ?6 order by id desc limit 1)
-     returning used_at, attempts`
+     returning id, used_at, attempts`
   ).bind(email, await keyedHash(secret, 'code', email, code), now, CODE_TRIES, dayAgo, LIMITS.wrongTriesPerEmailDay).first();
-  if (!row) return json({ result: 'expired' }, 400); // no live code: ask for a new one
-  if (!row.used_at) return json({ result: 'wrong_code', triesLeft: Math.max(0, CODE_TRIES - row.attempts) }, 400);
-  return null;
+  if (!row) return { refused: json({ result: 'expired' }, 400) }; // no live code: ask for a new one
+  if (!row.used_at) return { refused: json({ result: 'wrong_code', triesLeft: Math.max(0, CODE_TRIES - row.attempts) }, 400) };
+  return { used: row };
 }
 
 async function verifyEmail({ env, request }) {
   const b = await readJson(request);
   const email = String(b.email ?? '').trim().toLowerCase();
-  const refused = await checkEmailCode(env, request, email, String(b.code ?? '').replace(/\s+/g, ''));
+  const { refused, used } = await checkEmailCode(env, request, email, String(b.code ?? '').replace(/\s+/g, ''));
   if (refused) return refused;
 
-  // A name typed on Join is used only when this code makes a new account.
+  // A name typed on Join is used only when this code makes a new account. Only Join makes one (join: true, sent once its
+  // Terms box is ticked). From the Sign in page an address with no account gets 'no_account', and only now, after the
+  // code proved the person owns the address, so the answer tells nobody else whether an address is a member's.
   const name = typeof b.name === 'string' ? b.name.trim().slice(0, 80) : undefined;
-  const { profileId, isNew } = await signInProven(env, { provider: 'email', subject: email, email, name });
-  const session = await createSession(env, profileId);
-  return json({ result: 'ok', ...session, isNew });
+  let proven;
+  try {
+    proven = await signInProven(env, { provider: 'email', subject: email, email, name, mayCreate: b.join === true });
+  } catch (e) {
+    if (!(e instanceof HttpError && e.code === 'no_account')) throw e;
+    // The same code stays usable on Join for the rest of its 10 minutes, so joining needs no second email.
+    await env.DB.prepare('update email_codes set used_at = null where id = ?1 and used_at = ?2').bind(used.id, used.used_at).run();
+    return json({ result: 'no_account' }, 404);
+  }
+  const session = await createSession(env, proven.profileId);
+  return json({ result: 'ok', ...session, isNew: proven.isNew });
 }
 
 // Login CSRF guard: /start gives the browser a short-lived cookie holding a random value, and the state is stored under a
@@ -159,12 +169,13 @@ async function takeState(env, secret, provider, state, request) {
 }
 const backTo = (provider, st) => (frag) => redirectSetting(st.redirect_to + '#' + frag, cookieLine(provider, '', 0));
 
-async function finishOAuth(env, back, provider, who) {
+// From Sign in (no join=1, see joinIntent) an unknown account comes back as ifc_error=no_account, nothing made.
+async function finishOAuth(env, back, provider, who, st) {
   try {
-    const { profileId, isNew } = await signInProven(env, { provider, ...who });
+    const { profileId, isNew } = await signInProven(env, { provider, ...who, mayCreate: joinIntent(st?.redirect_to) });
     return back('ifc_handoff=' + (await createHandoff(env, profileId, isNew)));
   } catch (e) {
-    if (e instanceof HttpError && (e.code === 'join_closed' || e.code === 'account_paused')) return back('ifc_error=' + e.code);
+    if (e instanceof HttpError && (e.code === 'join_closed' || e.code === 'account_paused' || e.code === 'no_account')) return back('ifc_error=' + e.code);
     throw e;
   }
 }
@@ -193,7 +204,7 @@ async function googleCallback({ env, url, request }) {
       || !claims.sub || !claims.email || claims.email_verified !== true) {
     return back('ifc_error=google_unverified');
   }
-  return finishOAuth(env, back, 'google', { subject: String(claims.sub), email: String(claims.email), name: claims.name });
+  return finishOAuth(env, back, 'google', { subject: String(claims.sub), email: String(claims.email), name: claims.name }, st);
 }
 
 // Facebook Login (manual web flow with PKCE). Graph API calls use the app's default version unless
@@ -263,10 +274,10 @@ async function facebookCallback({ env, url, request }) {
     const declined = email && email.status !== 'granted';
     // Facebook email fallback (switch facebook_email_fallback, off by default): Facebook sometimes keeps back an email
     // even with the permission granted. Then the person types their email and proves it with the emailed code.
-    if (!declined && (await fallbackOn(env))) return facebookNoEmail(env, back, String(me.id), me.name);
+    if (!declined && (await fallbackOn(env))) return facebookNoEmail(env, back, String(me.id), me.name, st);
     return back(declined ? 'ifc_error=facebook_email_declined' : 'ifc_error=facebook_email_not_shared');
   }
-  return finishOAuth(env, back, 'facebook', { subject: String(me.id), email: String(me.email), name: me.name });
+  return finishOAuth(env, back, 'facebook', { subject: String(me.id), email: String(me.email), name: me.name }, st);
 }
 
 // Facebook email fallback ---------------------------------------------------------------------------------------------
@@ -298,11 +309,13 @@ const pendingHash = (env, token, browser) => keyedHash(authSecret(env), 'fb_pend
  * earlier sign-in that had an email, or by this fallback) signs straight in. Otherwise nothing is made yet: the Facebook
  * id and name wait for 15 minutes under a single-use code, and the app asks for an email.
  */
-async function facebookNoEmail(env, back, subject, name) {
+async function facebookNoEmail(env, back, subject, name, st) {
   const linked = await env.DB.prepare(`select p.email from auth_identities i join profiles p on p.id = i.profile_id
     where i.provider = 'facebook' and i.subject = ?1`).bind(subject).first();
-  if (linked?.email) return finishOAuth(env, back, 'facebook', { subject, email: linked.email, name });
-  const token = randomToken(32), browser = randomToken(32);
+  if (linked?.email) return finishOAuth(env, back, 'facebook', { subject, email: linked.email, name }, st);
+  // The waiting code's first letter says where Facebook was started: J from Join (may make an account), S from Sign in.
+  // The stored hash covers the whole code, so the letter can't be changed without losing the waiting sign-in.
+  const token = (joinIntent(st.redirect_to) ? 'J' : 'S') + randomToken(32), browser = randomToken(32);
   await env.DB.prepare('insert into facebook_pending (token_hash, subject, name, expires_at) values (?1, ?2, ?3, ?4)')
     .bind(await pendingHash(env, token, browser), subject, typeof name === 'string' ? name.slice(0, 80) : null, iso(PENDING_MINUTES * 60e3)).run();
   fbLog('asked_for_email', {});
@@ -335,15 +348,17 @@ async function facebookEmailFinish({ env, request }) {
   const live = await env.DB.prepare('select 1 as yes from facebook_pending where token_hash = ?1 and expires_at > ?2').bind(hash, iso()).first('yes');
   if (!live) return json({ result: 'expired' }, 400);
   const email = String(b.email ?? '').trim().toLowerCase();
-  const refused = await checkEmailCode(env, request, email, String(b.code ?? '').replace(/\s+/g, ''));
+  const { refused } = await checkEmailCode(env, request, email, String(b.code ?? '').replace(/\s+/g, ''));
   if (refused) return refused;
   // Single use: taken only once the code is right, so a wrong code can be retried within the code's own limits.
   const p = await env.DB.prepare('delete from facebook_pending where token_hash = ?1 and expires_at > ?2 returning subject, name').bind(hash, iso()).first();
   if (!p) return json({ result: 'expired' }, 400);
   try {
-    const { profileId, isNew } = await signInProven(env, { provider: 'facebook', subject: p.subject, email, name: p.name || undefined });
+    // Only a Facebook sign-in started on Join (J) may make an account; from Sign in an unknown email gets no_account.
+    const { profileId, isNew } = await signInProven(env, { provider: 'facebook', subject: p.subject, email, name: p.name || undefined, mayCreate: token[0] === 'J' });
     return json({ result: 'ok', ...(await createSession(env, profileId)), isNew }, 200, { 'Set-Cookie': pendingCookie('', 0) });
   } catch (e) {
+    if (e instanceof HttpError && e.code === 'no_account') return json({ result: 'no_account' }, 404, { 'Set-Cookie': pendingCookie('', 0) });
     if (e instanceof HttpError && (e.code === 'join_closed' || e.code === 'account_paused')) return json({ result: e.code }, 403, { 'Set-Cookie': pendingCookie('', 0) });
     throw e;
   }

@@ -118,7 +118,7 @@ test('fresh database: the Lounge exists, a new account joins it on sign-up, and 
 
     await w.call('/auth/email/start', { method: 'POST', body: { email: 'newcomer@example.test' } });
     const code = /(\d{6})/.exec(sent.at(-1).subject)[1];
-    const v = await w.call('/auth/email/verify', { method: 'POST', body: { email: 'newcomer@example.test', code } });
+    const v = await w.call('/auth/email/verify', { method: 'POST', body: { join: true, email: 'newcomer@example.test', code } });
     assert.equal(v.body.result, 'ok');
     assert.equal(v.body.isNew, true);
     const me = (await w.call('/me', { token: v.body.token })).body.me;

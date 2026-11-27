@@ -206,8 +206,8 @@ test('passkeys: a member in the trash cannot sign in with a passkey', async () =
 
 // Apple ------------------------------------------------------------------------------------------------------------
 
-const appleStart = async () => {
-  const r = await w.call('/auth/apple/start?redirect_to=' + encodeURIComponent(ORIGIN + '/auth/try'), { headers: ip(3) });
+const appleStart = async (back = ORIGIN + '/auth/try?join=1') => {
+  const r = await w.call('/auth/apple/start?redirect_to=' + encodeURIComponent(back), { headers: ip(3) });
   assert.equal(r.status, 302);
   const loc = new URL(r.headers.get('location'));
   return { loc, cookie: r.headers.get('set-cookie') };
@@ -315,4 +315,18 @@ test('migration 0013 keeps every existing sign-in link and starts both switches 
   const sw = await db.prepare("select id, enabled from community_modules where id like 'signin_%' order by id").all();
   assert.deepEqual(sw.results.map((r) => [r.id, r.enabled]), [['signin_apple', 0], ['signin_passkeys', 0]]);
   await mf.dispose();
+});
+
+// Joey, Nov 27: only Join makes accounts. Apple from Sign in (no join=1) with no account comes back no_account.
+test('Apple from Sign in with no account: back with no_account, nothing made', async () => {
+  await setModule('signin_apple', true);
+  const { loc, cookie } = await appleStart(ORIGIN + '/auth/try');
+  appleClaims = claimsFor(loc, { sub: '009999.apple-new', email: 'nia.apple@example.test' });
+  const r = await applePost(cookie, { state: loc.searchParams.get('state'), code: 'n1' });
+  const frag = new URLSearchParams(new URL(r.headers.get('location')).hash.slice(1));
+  assert.equal(frag.get('ifc_error'), 'no_account');
+  assert.equal(frag.get('ifc_handoff'), null);
+  assert.equal(await w.db.prepare("select count(*) as n from profiles where email = 'nia.apple@example.test'").first('n'), 0);
+  assert.equal(await w.db.prepare("select count(*) as n from auth_identities where subject = '009999.apple-new'").first('n'), 0);
+  await setModule('signin_apple', false);
 });

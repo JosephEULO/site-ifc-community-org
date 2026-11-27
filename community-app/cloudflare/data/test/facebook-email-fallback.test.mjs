@@ -36,9 +36,9 @@ before(async () => {
 });
 after(() => w?.mf.dispose());
 
-async function facebookRound(me, n = 30) {
+async function facebookRound(me, n = 30, back = 'https://ifc-staging.pages.dev/auth/callback?join=1') {
   fbMe = me;
-  const s = await w.call('/auth/facebook/start?redirect_to=' + encodeURIComponent('https://ifc-staging.pages.dev/auth/callback'), { headers: ip(n) });
+  const s = await w.call('/auth/facebook/start?redirect_to=' + encodeURIComponent(back), { headers: ip(n) });
   const f = new URL(s.headers.get('location'));
   const cb = await w.call(`/auth/facebook/callback?state=${f.searchParams.get('state')}&code=fbcode`, { headers: cookieOf(s) });
   keep(cb);
@@ -58,7 +58,7 @@ test('switch on: asks for an email, makes the account only after the right code,
   await setModule('facebook_email_fallback', true);
   const back = await facebookRound({ id: 'fb-new', name: 'Rosa Lens' });
   const pending = back.get('ifc_fb_email');
-  assert.match(pending, /^[A-Za-z0-9_-]{43}$/);
+  assert.match(pending, /^J[A-Za-z0-9_-]{43}$/);
   assert.equal(back.get('ifc_handoff'), null);
   assert.equal(await w.db.prepare("select count(*) as n from profiles where display_name = 'Rosa Lens'").first('n'), 0, 'nothing made yet');
   assert.deepEqual((await w.call('/auth/facebook/email/pending', { method: 'POST', body: { pending }, headers: { Cookie: jar } })).body, { result: 'ok', firstName: 'Rosa' });
@@ -96,7 +96,7 @@ test('switch on: asks for an email, makes the account only after the right code,
 test('switch on: an email that is already a member links Facebook to that account, never a second one', async () => {
   await setModule('facebook_email_fallback', true);
   await askCode('kai@example.test', 40);
-  const member = await w.call('/auth/email/verify', { method: 'POST', body: { email: 'kai@example.test', code: codeFor('kai@example.test') }, headers: ip(40) });
+  const member = await w.call('/auth/email/verify', { method: 'POST', body: { join: true, email: 'kai@example.test', code: codeFor('kai@example.test') }, headers: ip(40) });
   const me = await w.call('/me', { token: member.body.token });
   const pending = (await facebookRound({ id: 'fb-kai', name: 'Kai FB' }, 41)).get('ifc_fb_email');
   await askCode('kai@example.test', 42);
@@ -126,5 +126,30 @@ test('switch on: a declined email still stops as before, and a made-up or expire
   const r = await finish(p2, 'closed@example.test', codeFor('closed@example.test'), 54);
   assert.equal(r.body.result, 'join_closed');
   await setModule('open_join', true);
+  await setModule('facebook_email_fallback', false);
+});
+
+// Joey, Nov 27: only Join makes accounts. Facebook started on Sign in, an email with no account: no_account, nothing made.
+test('switch on, from Sign in: an email with no account gets no_account and nothing is made; a member’s email still links', async () => {
+  await setModule('facebook_email_fallback', true);
+  const back = await facebookRound({ id: 'fb-signin', name: 'Sol Sign' }, 40, 'https://ifc-staging.pages.dev/auth/callback');
+  const pending = back.get('ifc_fb_email');
+  assert.match(pending, /^S[A-Za-z0-9_-]{43}$/, 'marked as started from Sign in');
+  // The letter can't be changed to J: the stored hash covers the whole code.
+  assert.equal((await w.call('/auth/facebook/email/pending', { method: 'POST', body: { pending: 'J' + pending.slice(1) }, headers: { Cookie: jar } })).body.result, 'expired');
+  await askCode('sol.new@example.test', 41);
+  const r = await finish(pending, 'sol.new@example.test', codeFor('sol.new@example.test'), 42);
+  assert.equal(r.status, 404);
+  assert.equal(r.body.result, 'no_account');
+  assert.equal(await w.db.prepare("select count(*) as n from profiles where email = 'sol.new@example.test'").first('n'), 0);
+  assert.equal(await w.db.prepare("select count(*) as n from auth_identities where subject = 'fb-signin'").first('n'), 0);
+
+  // From Sign in, the email of an existing member links Facebook to that member as before.
+  const member = await w.db.prepare("select email from profiles where email is not null and email not like '%.invalid' and is_ai = 0 and is_demo = 0 and trashed_at is null limit 1").first('email');
+  const again = await facebookRound({ id: 'fb-signin', name: 'Sol Sign' }, 43, 'https://ifc-staging.pages.dev/auth/callback');
+  await askCode(member, 44);
+  const ok = await finish(again.get('ifc_fb_email'), member, codeFor(member), 45);
+  assert.equal(ok.body.result, 'ok');
+  assert.equal(ok.body.isNew, false);
   await setModule('facebook_email_fallback', false);
 });
