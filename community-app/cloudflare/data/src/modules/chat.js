@@ -98,6 +98,49 @@ async function canMessageMember(env, actor, params) {
   return json((await moduleAccessFor(env, v, 'messages')) === 'full' && (await canMessage(env, v.id, params.id)));
 }
 
+/**
+ * The New message box's search (message_member_search, Joey 2026-11-27: "Allow members to find other members by typing in
+ * their name or handle"). Members whose name or @handle matches, and only those can_message lets you write to, worked out
+ * in one query so a search stays inside the Worker's query budget: never yourself, an AI account, a deleted or trashed
+ * person, or anyone blocked either way. Demo people only while Demo content shows them to you, as in the conversation list.
+ * A leading @ is ignored. The Members switch off means no member search, as with @ suggestions; the Messages switch off
+ * or a membership without Messages means none either.
+ */
+async function messageRecipients(env, actor, url) {
+  const v = await viewerOf(env, actor);
+  if (!v.signedIn || (await moduleAccessFor(env, v, 'messages')) !== 'full' || !(await moduleOn(env, 'members'))) return json([]);
+  // The Messages switch off: only moderators can still start conversations (module_insert_guard), so only they search.
+  if (!(await moduleOn(env, 'messages')) && !canModerate(v)) return json([]);
+  const q = (url.searchParams.get('q') ?? '').trim().replace(/^@+/, '').trim().toLowerCase().slice(0, 60);
+  if (!q) return json([]);
+  const max = Math.max(1, Math.min(Number(url.searchParams.get('max')) || 8, 20));
+  const like = q.replace(/[\\%_]/g, (c) => '\\' + c);
+  const { results } = await env.DB.prepare(`select p.id, p.handle, p.display_name, p.avatar, p.is_demo from profiles p
+    left join account_settings s on s.profile_id = p.id
+    where p.id <> ?1 and p.deleted_at is null and p.trashed_at is null and coalesce(p.is_ai, 0) = 0
+      and (coalesce(p.is_demo, 0) = 0 or ?3 = 1)
+      and (lower(p.handle) like '%' || ?2 || '%' escape '\\' or lower(p.display_name) like '%' || ?2 || '%' escape '\\')
+      and not exists (select 1 from member_blocks x where (x.blocker_id = ?1 and x.blocked_id = p.id) or (x.blocker_id = p.id and x.blocked_id = ?1))
+      and (coalesce(p.is_demo, 0) = 1
+        or exists (select 1 from conversations c join direct_messages d on d.conversation_id = c.id
+          where c.pair_key = (case when ?1 < p.id then ?1 || ':' || p.id else p.id || ':' || ?1 end) and d.sender_id = p.id)
+        or coalesce(s.who_can_message, 'shared') = 'everyone'
+        or (coalesce(s.who_can_message, 'shared') <> 'nobody' and (
+          exists (select 1 from space_members a join space_members b on b.space_id = a.space_id join spaces sp on sp.id = a.space_id
+            where a.profile_id = ?1 and b.profile_id = p.id and sp.kind <> 'lounge')
+          or (?4 = 1 and exists (select 1 from connections k where k.status = 'accepted'
+            and k.pair_key = (case when ?1 < p.id then ?1 || ':' || p.id else p.id || ':' || ?1 end))))))
+    order by p.display_name limit 200`).bind(v.id, like, v.demo ? 1 : 0, (await connectionsOn(env)) ? 1 : 0).all();
+  const score = (p) => {
+    const h = p.handle.toLowerCase(); const n = p.display_name.toLowerCase();
+    if (h === q) return 4;
+    if (h.startsWith(q) || n.startsWith(q)) return 3;
+    return n.split(/[\s-]+/).some((w) => w.startsWith(q)) ? 2 : 1;
+  };
+  const picked = results.map((p) => ({ p, s: score(p) })).sort((a, b) => b.s - a.s || a.p.display_name.localeCompare(b.p.display_name)).slice(0, max);
+  return json(picked.map(({ p }) => ({ id: p.id, handle: p.handle, display_name: p.display_name, avatar: parse(p.avatar), isDemo: p.is_demo === 1 })));
+}
+
 /** public.my_conversations: the member's conversations, newest first, with the last message, unread count and whether
  *  they can still reply. Conversations with a trashed, blocked or hidden demo person are left out. */
 async function myConversations(env, actor, _p, url) {
@@ -371,6 +414,7 @@ async function resolveChatReport(env, actor, request) {
 // Routes ---------------------------------------------------------------------------------------------------------------
 
 export const chatRoutes = [
+  { method: 'GET', path: '/messages/recipients', module: 'messages', allow: member, handler: ({ env, actor, url }) => messageRecipients(env, actor, url) },
   { method: 'GET', path: '/messages/can/:id', module: 'messages', allow: member, handler: ({ env, actor, params }) => canMessageMember(env, actor, params) },
   { method: 'GET', path: '/conversations', module: 'messages', allow: member, handler: ({ env, actor, params, url }) => myConversations(env, actor, params, url) },
   { method: 'GET', path: '/conversations/:id/messages', module: 'messages', allow: member, handler: ({ env, actor, params }) => conversationMessages(env, actor, params) },
