@@ -41,10 +41,15 @@ jobs:
       URL_DEV: ${{ secrets.SUPABASE_DB_URL_DEV }}
       KEY_STAGING: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY_STAGING }}
       KEY_DEV: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY_DEV }}
-      AWS_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+      # Read raw; the first step trims any space or line break pasted with them (an "invalid header value" upload
+      # error otherwise) and exports the clean AWS_* values and the R2 address.
+      RAW_R2_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+      RAW_R2_SECRET: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+      RAW_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       AWS_DEFAULT_REGION: auto
-      R2_ENDPOINT: https://${{ secrets.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      # R2 doesn't take the newer AWS CLI's default checksum headers on every request; send them only when required.
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
     steps:
       - name: Pick this project's secrets (never the other project's) and check they are there
         run: |
@@ -61,8 +66,12 @@ jobs:
               ref=ldkxsnszhotbrpmqwtvt ;;
             *) echo "::error::unknown project"; exit 1 ;;
           esac
-          [ -n "$AWS_ACCESS_KEY_ID" ] || missing="$missing R2_BACKUP_ACCESS_KEY_ID"
-          [ -n "$AWS_SECRET_ACCESS_KEY" ] || missing="$missing R2_BACKUP_SECRET_ACCESS_KEY"
+          kid="$(printf '%s' "$RAW_R2_KEY_ID" | tr -d '[:space:]')"
+          ksec="$(printf '%s' "$RAW_R2_SECRET" | tr -d '[:space:]')"
+          acct="$(printf '%s' "$RAW_ACCOUNT_ID" | tr -d '[:space:]')"
+          [ -n "$kid" ] || missing="$missing R2_BACKUP_ACCESS_KEY_ID"
+          [ -n "$ksec" ] || missing="$missing R2_BACKUP_SECRET_ACCESS_KEY"
+          [ -n "$acct" ] || missing="$missing CLOUDFLARE_ACCOUNT_ID"
           if [ -n "$missing" ]; then echo "::error::${{ matrix.project }}: missing GitHub secret(s):$missing"; exit 1; fi
           # The connection string must name this project's database (the pooler user is postgres.<ref>, a direct host
           # is db.<ref>.supabase.co), so a pasted dev string can't fill the staging backup or the other way round.
@@ -72,8 +81,18 @@ jobs:
             claims="$(printf '%s' "$key" | cut -d. -f2 | tr '_-' '/+')"; while [ $(( ${#claims} % 4 )) -ne 0 ]; do claims="$claims="; done
             case "$(printf '%s' "$claims" | base64 -d 2>/dev/null)" in *"\"ref\":\"$ref\""*) ;; *) echo "::error::${{ matrix.project }}: the service key secret is for another project"; exit 1 ;; esac
           fi
-          echo "::add-mask::$url"; echo "::add-mask::$key"
-          { echo "DB_URL=$url"; echo "SERVICE_KEY=$key"; echo "SUPABASE_URL=https://$ref.supabase.co"; } >> "$GITHUB_ENV"
+          # R2 keys: the key id is 32 hex characters, the secret 64, the account id 32. Say which one looks wrong
+          # (by name and length only, never the value) instead of failing later at the upload.
+          bad=""
+          printf '%s' "$kid" | grep -Eq '^[0-9a-f]{32}$' || bad="$bad R2_BACKUP_ACCESS_KEY_ID(${#kid} chars, want 32)"
+          printf '%s' "$ksec" | grep -Eq '^[0-9a-f]{64}$' || bad="$bad R2_BACKUP_SECRET_ACCESS_KEY(${#ksec} chars, want 64)"
+          printf '%s' "$acct" | grep -Eq '^[0-9a-f]{32}$' || bad="$bad CLOUDFLARE_ACCOUNT_ID(${#acct} chars, want 32)"
+          if [ -n "$bad" ]; then echo "::error::${{ matrix.project }}: these secrets don't look right:$bad"; exit 1; fi
+          [ "$kid" = "$RAW_R2_KEY_ID" ] && [ "$ksec" = "$RAW_R2_SECRET" ] || echo "::notice::Trimmed a space or line break from an R2 key."
+          echo "::add-mask::$url"; echo "::add-mask::$key"; echo "::add-mask::$kid"; echo "::add-mask::$ksec"
+          { echo "DB_URL=$url"; echo "SERVICE_KEY=$key"; echo "SUPABASE_URL=https://$ref.supabase.co"
+            echo "AWS_ACCESS_KEY_ID=$kid"; echo "AWS_SECRET_ACCESS_KEY=$ksec"
+            echo "R2_ENDPOINT=https://$acct.r2.cloudflarestorage.com"; } >> "$GITHUB_ENV"
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
