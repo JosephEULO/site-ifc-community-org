@@ -3,7 +3,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startWorker } from './helpers.mjs';
-import { mapFrontCard, roleLabel } from '../src/modules/frontSiteSync.js';
+import { mapFrontCard, roleLabel, frontRead, syncFrontSiteSignups } from '../src/modules/frontSiteSync.js';
 
 let w; let front;
 
@@ -18,13 +18,15 @@ const FRONT_TABLE = `create table onboarding_signups ( id integer primary key au
   email_status text not null default '', email_sent_at text, unsubscribed_at text, founding_member integer not null default 0)`;
 
 async function frontCard({ email, role = 'director', roleOther = '', city = 'Elizabeth', link = '', why = '["find_collaborators"]',
-  first = 'Nia', last = 'Reyes', unsub = null, created = '2026-11-19T18:04:38.660Z' }) {
+  first = 'Nia', last = 'Reyes', unsub = null, consent = 'launch-v1', created = '2026-11-19T18:04:38.660Z' }) {
   await front.prepare(`insert into onboarding_signups (email, first_name, last_name, role, role_other, country, country_name, state, region_code,
-      city, work_link, why_joining, created_at, unsubscribed_at) values (?1, ?2, ?3, ?4, ?5, 'US', 'United States', 'New Jersey', 'NJ', ?6, ?7, ?8, ?9, ?10)`)
-    .bind(email, first, last, role, roleOther, city, link, why, created, unsub).run();
+      city, work_link, why_joining, created_at, unsubscribed_at, consent) values (?1, ?2, ?3, ?4, ?5, 'US', 'United States', 'New Jersey', 'NJ', ?6, ?7, ?8, ?9, ?10, ?11)`)
+    .bind(email, first, last, role, roleOther, city, link, why, created, unsub, consent).run();
 }
 const setModule = (id, on) => w.db.prepare('insert or replace into community_modules (id, enabled) values (?1, ?2)').bind(id, on ? 1 : 0).run();
 const run = async () => (await w.mf.getWorker()).scheduled({ cron: '*/10 * * * *' });
+const sync = () => syncFrontSiteSignups({ DB: w.db, FRONT_DB: front });
+const place = async () => (await w.db.prepare('select last_front_id as n from front_site_sync where id = 1').first()).n;
 const card = (email) => w.db.prepare('select * from onboarding_signups where email = ?1').bind(email).first();
 
 before(async () => {
@@ -65,7 +67,7 @@ test('the 10-minute job: off with the onboarding module off', async () => {
   await frontCard({ email: 'off@example.test' });
   await run();
   assert.equal(await card('off@example.test'), null);
-  await front.prepare('delete from onboarding_signups').run();
+  assert.equal(await place(), 0, 'nothing read while off');
 });
 
 test('the 10-minute job: copies new cards once, keeps cards already here, skips the unsubscribed and the unusable', async () => {
@@ -77,9 +79,10 @@ test('the 10-minute job: copies new cards once, keeps cards already here, skips 
   await frontCard({ email: 'nolink@example.test', link: 'www.example.test' });
   await frontCard({ email: 'gone@example.test', unsub: '2026-11-20T00:00:00Z' });
   await frontCard({ email: 'nocity@example.test', city: '' });
+  await frontCard({ email: 'noconsent@example.test', consent: '' });
 
-  const r = await (await import('../src/modules/frontSiteSync.js')).syncFrontSiteSignups({ DB: w.db, FRONT_DB: front });
-  assert.deepEqual(r.body, { copied: 2, skipped: 1 });
+  const r = await sync();
+  assert.deepEqual(r.body, { copied: 3, skipped: 3 }, 'off@ (waiting since the switch was off), mixer@, nolink@; skipped gone@, nocity@, noconsent@');
 
   const kept = await card('here@example.test');
   assert.equal(kept.role, 'Student / Emerging', 'a card already here stays as it is');
@@ -92,8 +95,35 @@ test('the 10-minute job: copies new cards once, keeps cards already here, skips 
   assert.equal((await card('nolink@example.test')).work_link, null);
   assert.equal(await card('gone@example.test'), null, 'unsubscribed on the front site: not copied');
   assert.equal(await card('nocity@example.test'), null);
+  assert.equal(await card('noconsent@example.test'), null, 'no consent on the front site: not copied');
+  assert.equal(await place(), Number((await front.prepare('select max(id) as n from onboarding_signups').first()).n));
 
   await run(); // the cron itself, again: nothing new
   const n = await w.db.prepare("select count(*) as n from onboarding_signups where email like '%@example.test'").first();
-  assert.equal(n.n, 3);
+  assert.equal(n.n, 4);
+});
+
+test('each front card is copied once: a card removed in the community stays gone; only newer cards are read', async () => {
+  await w.db.prepare("delete from onboarding_signups where email = 'mixer@example.test'").run(); // the Super Admin's Remove, or a deleted account
+  assert.deepEqual((await sync()).body, { copied: 0, skipped: 0 });
+  assert.equal(await card('mixer@example.test'), null, 'stays gone');
+  await frontCard({ email: 'newer@example.test', created: '2026-11-28T10:00:00.000Z' });
+  assert.deepEqual((await sync()).body, { copied: 1, skipped: 0 });
+  assert.equal((await card('newer@example.test')).created_at, '2026-11-28T10:00:00.000Z');
+});
+
+test('a page that fails is read again next run: the place moves only with its copies', async () => {
+  const before = await place();
+  await frontCard({ email: 'retry@example.test' });
+  const broken = { prepare: (sql) => (/^\s*insert/i.test(sql) ? w.db.prepare('insert into no_such_table values (1)') : w.db.prepare(sql)), batch: (s) => w.db.batch(s) };
+  await assert.rejects(syncFrontSiteSignups({ DB: broken, FRONT_DB: front }));
+  assert.equal(await place(), before, 'the place didn’t move');
+  assert.deepEqual((await sync()).body, { copied: 1, skipped: 0 });
+});
+
+test('frontRead: the front site’s database is only read', () => {
+  const fake = { prepare: (sql) => sql };
+  assert.equal(frontRead(fake).prepare('  select 1'), '  select 1');
+  for (const sql of ['insert into x values (1)', 'update x set a = 1', 'delete from x', 'drop table x', 'with a as (select 1) delete from x'])
+    assert.throws(() => frontRead(fake).prepare(sql), /only read/);
 });
