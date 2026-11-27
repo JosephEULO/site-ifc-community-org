@@ -285,12 +285,17 @@ export interface ProfileView {
 }
 
 /** A profile page by handle, shaped for whoever is asking. Null when there's no such member. */
+/** The member with moderatesRoom set from the mock Rooms, as the data service sends it (Joey, Nov 27). */
+function withRoomFlag(m: Member): Member {
+  return spaceStore.all().some((s) => s.moderatorIds?.includes(m.id)) ? { ...m, moderatesRoom: true } : m;
+}
+
 export function getProfilePage(claimed: Viewer, handle: string): Promise<ProfileView | null> {
   const viewer = trusted(claimed);
   const member = store.byHandle(handle.toLowerCase().replace(/^@/, ''));
   if (!member || member.deletedAt) return delay(null);
   const full = Boolean(viewer.member) || profileIsPublic(member.id);
-  return delay({ member: full ? member : profileCard(member), full, membersOnly: !profileIsPublic(member.id) });
+  return delay({ member: full ? withRoomFlag(member) : profileCard(member), full, membersOnly: !profileIsPublic(member.id) });
 }
 
 /**
@@ -346,7 +351,7 @@ export function updateProfile(claimed: Viewer, memberId: string, input: ProfileW
   const viewer = trusted(claimed);
   const existing = store.byId(memberId);
   if (!existing) return delay({ ok: false, errors: ['Profile not found.'] });
-  if (!canEditMemberProfile(viewer, existing)) {
+  if (!canEditMemberProfile(viewer, withRoomFlag(existing))) {
     return delay({ ok: false, errors: ['You can only edit your own profile.'] });
   }
   const errors = validateProfileWrite(input, existing.roles.map((r) => r.roleId), { allowUpload: isSuperAdmin(viewer), keep: videoValues(existing.portfolio) });
@@ -379,7 +384,7 @@ export function saveProfileLayout(claimed: Viewer, memberId: string, layout: Pro
   const viewer = trusted(claimed);
   const existing = store.byId(memberId);
   if (!existing) return delay({ ok: false, errors: ['Profile not found.'] });
-  if (!canEditMemberProfile(viewer, existing)) return delay({ ok: false, errors: ['You can only arrange your own profile.'] });
+  if (!canEditMemberProfile(viewer, withRoomFlag(existing))) return delay({ ok: false, errors: ['You can only arrange your own profile.'] });
   const errors = layoutProblems(layout);
   if (errors.length) return delay({ ok: false, errors });
   const next = normalizeLayout(layout);
@@ -397,7 +402,7 @@ export function saveProfileCardOrder(claimed: Viewer, memberId: string, order: C
   const viewer = trusted(claimed);
   const existing = store.byId(memberId);
   if (!existing) return delay({ ok: false, errors: ['Profile not found.'] });
-  if (!canEditMemberProfile(viewer, existing)) return delay({ ok: false, errors: ['You can only arrange your own profile.'] });
+  if (!canEditMemberProfile(viewer, withRoomFlag(existing))) return delay({ ok: false, errors: ['You can only arrange your own profile.'] });
   const errors = order ? cardOrderProblems(order) : [];
   if (errors.length) return delay({ ok: false, errors });
   const next = order ? normalizeCardOrder(order) : undefined;
@@ -415,7 +420,7 @@ export function saveProfileSkills(claimed: Viewer, memberId: string, skills: str
   const viewer = trusted(claimed);
   const existing = store.byId(memberId);
   if (!existing) return delay({ ok: false, errors: ['Profile not found.'] });
-  if (!canEditMemberProfile(viewer, existing)) return delay({ ok: false, errors: ['You can only change your own skills.'] });
+  if (!canEditMemberProfile(viewer, withRoomFlag(existing))) return delay({ ok: false, errors: ['You can only change your own skills.'] });
   const errors = skillProblems(skills);
   if (errors.length) return delay({ ok: false, errors });
   const next = normalizeSkills(skills);
@@ -477,7 +482,7 @@ export function changeHandle(claimed: Viewer, memberId: string, handle: string):
   const viewer = trusted(claimed);
   const existing = store.byId(memberId);
   if (!existing) return delay({ ok: false, errors: ['Profile not found.'] });
-  if (!canEditMemberProfile(viewer, existing)) return delay({ ok: false, errors: ['You can only change your own handle.'] });
+  if (!canEditMemberProfile(viewer, withRoomFlag(existing))) return delay({ ok: false, errors: ['You can only change your own handle.'] });
   const next = handle.trim().replace(/^@/, '');
   if (next === existing.handle) return delay({ ok: false, errors: ['That is already your handle.'] });
   const errors = handleChangeErrors(viewer, existing, next);
@@ -859,6 +864,32 @@ export function toggleReaction(claimed: Viewer, postId: string, key: ReactionKey
   if (adding) notify(post.authorId, { kind: 'reaction', actorId: id, postId: post.id, reaction: key });
   else communityStore.removeNotifications((n) => n.kind === 'reaction' && n.postId === post.id && n.actorId === id && n.reaction === key && !n.readAt);
   return delay({ ok: true, value: updated });
+}
+
+/** A reaction on a comment (the comment_reactions module, off by default). Answers with the whole post. */
+export function toggleCommentReaction(claimed: Viewer, commentId: string, key: ReactionKey): Promise<WriteResult<Post>> {
+  const viewer = trusted(claimed);
+  if (!isModuleOn('comment_reactions')) return delay({ ok: false, errors: ['Reactions on comments are switched off.'] });
+  if (!viewer.member) return delay({ ok: false, errors: ['Join the Collective to react.'] });
+  const post = postStore.all().find((p) => p.comments.some((c) => c.id === commentId));
+  const comment = post?.comments.find((c) => c.id === commentId);
+  if (!post || !comment || !canReadPost(viewer, post) || (comment.hiddenAt && !visibleComments(viewer, post).includes(comment))) return delay({ ok: false, errors: ['Post not found.'] });
+  const id = viewer.member.id;
+  const who = comment.reactedBy?.[key] ?? [];
+  const adding = !who.includes(id);
+  if (adding && comment.hiddenAt) return delay({ ok: false, errors: ['Restore the comment before reacting to it.'] });
+  const next: Comment = { ...comment, reactedBy: { ...comment.reactedBy, [key]: adding ? [...who, id] : who.filter((x) => x !== id) } };
+  const updated: Post = { ...post, comments: post.comments.map((c) => (c.id === commentId ? next : c)) };
+  postStore.replace(updated);
+  return delay({ ok: true, value: updated });
+}
+
+export function commentReactionCount(comment: Comment, key: ReactionKey): number {
+  return comment.reactedBy?.[key]?.length ?? 0;
+}
+
+export function hasReactedToComment(comment: Comment, key: ReactionKey, memberId: string | undefined): boolean {
+  return Boolean(memberId && comment.reactedBy?.[key]?.includes(memberId));
 }
 
 export function reactionCount(post: Post, key: ReactionKey): number {
@@ -1627,7 +1658,7 @@ export function setMemberPicture(claimed: Viewer, memberId: string, slot: ImageS
   const viewer = trusted(claimed);
   const member = store.byId(memberId);
   if (!member) return delay({ ok: false, errors: ['Member not found.'] });
-  if (!canEditMemberImages(viewer, member)) return delay({ ok: false, errors: ['You can only change your own pictures.'] });
+  if (!canEditMemberImages(viewer, withRoomFlag(member))) return delay({ ok: false, errors: ['You can only change your own pictures.'] });
   const problem = checkPicture(picture);
   if (problem) return delay({ ok: false, errors: [problem] });
   const next: Member = { ...member, [slot]: applyPicture(member[slot], picture) };
@@ -1643,7 +1674,7 @@ export function setMemberShowAvatar(claimed: Viewer, memberId: string, on: boole
   const viewer = trusted(claimed);
   const member = store.byId(memberId);
   if (!member) return delay({ ok: false, errors: ['Member not found.'] });
-  if (!viewer.member || !canEditMemberImages(viewer, member)) return delay({ ok: false, errors: ['You can only change your own profile.'] });
+  if (!viewer.member || !canEditMemberImages(viewer, withRoomFlag(member))) return delay({ ok: false, errors: ['You can only change your own profile.'] });
   if ((member.showAvatar !== false) === on) return delay({ ok: true, value: on });
   store.upsert({ ...member, showAvatar: on });
   adminStore.log({ actorId: viewer.member.id, area: 'member', summary: `Turned ${on ? 'on' : 'off'} the profile picture on the banner of ${member.displayName}` });
@@ -2155,7 +2186,7 @@ function resolveHero(owner: HeroOwner): ResolvedHero | null {
       if (!member) return null;
       return {
         name: `the banner of ${member.displayName}`, area: 'member', current: normalizeHero(member.hero),
-        canEdit: (v) => canEditMemberImages(v, member), denied: 'You can only change your own banner.',
+        canEdit: (v) => canEditMemberImages(v, withRoomFlag(member)), denied: 'You can only change your own banner.',
         write: (hero) => store.upsert({ ...store.byId(member.id)!, hero }),
       };
     }

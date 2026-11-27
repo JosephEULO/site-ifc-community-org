@@ -125,6 +125,8 @@ export interface Member {
   hero?: HeroSlider;
   /** Draw the profile picture over the banner (Admin tab, Joey 2026-11-12). Unset means on. */
   showAvatar?: boolean;
+  /** Moderates at least one Room, so other staff can't edit their profile (Joey, Nov 27). Only on full profiles. */
+  moderatesRoom?: boolean;
   /** An AI account (the community guide, plan 2l). It holds no role and can never decide or join the Lab. */
   isAi?: boolean;
   /** Website, portfolio, IMDb and social links (Joey, 2026-11-14). */
@@ -219,6 +221,8 @@ export interface Comment {
   editedAt?: string;
   /** Hidden by a moderator or the super-admin: gone for members, kept so it can be restored. */
   hiddenAt?: string;
+  /** Member ids who reacted, by reaction (the comment_reactions module). */
+  reactedBy?: Partial<Record<ReactionKey, string[]>>;
 }
 
 export interface Post {

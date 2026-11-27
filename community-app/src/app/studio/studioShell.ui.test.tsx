@@ -7,7 +7,7 @@ import { routes } from '../router';
 import { useSession } from '@/core/auth/session';
 import { useLayoutStore } from '@/core/layout';
 import { featureModules } from '@/core/modules/registry';
-import { STUDIO_MENU } from './studioMenu';
+import { STUDIO_MENU, TOP_BAR_ONLY } from './studioMenu';
 
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
@@ -40,15 +40,16 @@ describe('Studio layout shell (Joey’s mockups, 2026-11-15)', () => {
   });
 
   it('every module has a place in the Studio menu or the top bar', () => {
-    const listed = new Set(STUDIO_MENU.flatMap((g) => g.moduleIds).concat('search'));
+    const listed = new Set(STUDIO_MENU.flatMap((g) => g.moduleIds).concat(TOP_BAR_ONLY));
     expect(featureModules.filter((m) => !listed.has(m.id)).map((m) => m.id)).toEqual([]);
   });
 
-  it('shows Admin to the Super Admin, in the staff group', async () => {
+  it('keeps Admin out of the side menu: it lives in the account menu (Joey, Nov 27)', async () => {
     useSession.setState({ accountId: 'admin' });
     renderAt('/');
     const menu = await screen.findByRole('navigation', { name: 'Main' }, W);
-    expect(within(menu).getByRole('link', { name: 'Admin' })).toBeInTheDocument();
+    expect(within(menu).getByRole('link', { name: 'Moderation' })).toBeInTheDocument();
+    expect(within(menu).queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument();
   });
 
   it('searches from the top bar', async () => {

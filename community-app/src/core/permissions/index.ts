@@ -82,24 +82,31 @@ export function canManageSpace(viewer: Viewer, space: Space): boolean {
   return Boolean(me && space.moderatorIds?.includes(me));
 }
 
-/** A member changes their own profile pictures; the super-admin can change anyone's. */
-/** Members change their own pictures; moderators and the super-admin can change anyone's (Joey, 2026-11-12). */
-export function canEditMemberImages(viewer: Viewer, member: Member): boolean {
-  return canModerate(viewer) || viewer.member?.id === member.id;
+/**
+ * Staff profiles nobody else edits (Joey, Nov 27): Super Admins, Moderators and Room moderators (his "Room Admin").
+ * Crew and Chapter Admins join this when those roles exist. The server holds the same rule.
+ */
+export function isEditProtected(member: Pick<Member, 'platformRole' | 'moderatesRoom'>): boolean {
+  return (member.platformRole ?? 'member') !== 'member' || member.moderatesRoom === true;
+}
+
+/** Members change their own pictures; Moderators and the Super Admin change members' pictures, never other staff's (Joey, Nov 27). */
+export function canEditMemberImages(viewer: Viewer, member: Pick<Member, 'id' | 'platformRole' | 'moderatesRoom'>): boolean {
+  if (viewer.member?.id === member.id) return true;
+  return canModerate(viewer) && !isEditProtected(member);
 }
 
 /**
- * Editing a member's profile (basics, roles, portfolio): the member themselves, community moderators and the
- * Super Admin (Joey, 2026-11-14). Moderators can't edit the Super Admin's profile. AI guides are edited in
- * Admin, Guides, and a deleted member's profile stays as it is. Sign-in details are separate (Super Admin only).
+ * Editing a member's profile (basics, roles, portfolio): the member themselves, or Moderators and the Super Admin for
+ * members who aren't staff themselves (Joey, Nov 27). AI guides are edited in Admin, Guides, and a deleted member's
+ * profile stays as it is. Sign-in details are separate (Super Admin only).
  */
-export function canEditMemberProfile(viewer: Viewer, member: Pick<Member, 'id' | 'platformRole' | 'isAi' | 'deletedAt'>): boolean {
+export function canEditMemberProfile(viewer: Viewer, member: Pick<Member, 'id' | 'platformRole' | 'isAi' | 'deletedAt' | 'moderatesRoom'>): boolean {
   const me = viewer.member;
   if (!me) return false;
   if (me.id === member.id) return true;
   if (member.isAi || member.deletedAt) return false;
-  if (isSuperAdmin(viewer)) return true;
-  return canModerate(viewer) && member.platformRole !== 'super_admin';
+  return canModerate(viewer) && !isEditProtected(member);
 }
 
 /** Changing a member's sign-in email or password: the Super Admin only, through the server (Joey, 2026-11-14). */

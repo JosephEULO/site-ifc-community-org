@@ -36,15 +36,12 @@ describe('picture permissions', () => {
 });
 
 describe('changing a profile picture', () => {
-  it('uploads, positions and saves the banner from the profile’s Admin tab', async () => {
+  it('uploads, positions and saves the banner from Edit Profile (Joey, Nov 27)', async () => {
     useSession.setState({ accountId: 'member' });
     const user = userEvent.setup();
-    const router = createMemoryRouter(routes, { initialEntries: ['/members/maya-okafor'] });
+    const router = createMemoryRouter(routes, { initialEntries: ['/me/edit'] });
     render(<QueryClientProvider client={new QueryClient()}><RouterProvider router={router} /></QueryClientProvider>);
-    await screen.findByRole('heading', { level: 1, name: 'Maya Okafor' });
-    expect(screen.queryByRole('button', { name: /^Change banner/ })).not.toBeInTheDocument();
-    await user.click(screen.getByRole('tab', { name: 'Admin' }));
-    await user.click(screen.getByRole('button', { name: /^Change banner/ }));
+    await user.click(await screen.findByRole('button', { name: /^Change banner/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Change banner' });
     expect(within(dialog).getByLabelText(/^Zoom/)).toBeDisabled();
     await user.upload(within(dialog).getByLabelText('Choose a banner image'), new File([new Uint8Array(4096)], 'set.jpg', { type: 'image/jpeg' }));

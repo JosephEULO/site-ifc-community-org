@@ -5,7 +5,7 @@ import { anyone, member } from '../policies.js';
 import { guideJobStatements } from './guides.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
-import { moduleOn } from '../modules.js';
+import { moduleOn, commentReactionsOn } from '../modules.js';
 import { memberCard } from '../profiles.js';
 import { notifyStatements } from '../notify.js';
 import { Problems, raiseProblems, chars } from '../rules/profile.js';
@@ -260,6 +260,34 @@ async function toggleReaction({ env, actor, request, params }) {
       ]);
     }
     const out = await loadPost(env, v, params.id);
+    return out ? json(out) : fail(NOT_HERE);
+  });
+}
+
+/**
+ * toggleCommentReaction: the post reactions (Applause, Insightful, Love) on a comment, behind the comment_reactions switch
+ * (starts off; migrations/0010_comment_reactions.sql). A member reacts as themselves on a comment they can see, and a
+ * second press takes it back. Answers with the whole post, like toggleReaction. No notification yet.
+ */
+async function toggleCommentReaction({ env, actor, request, params }) {
+  return run(async () => {
+    if (!(await commentReactionsOn(env))) refuse('Reactions on comments are switched off.');
+    const { kind } = await readJson(request);
+    if (!['applause', 'insight', 'heart'].includes(kind)) refuse('Pick a reaction.');
+    const v = await viewerOf(env, actor);
+    const c = isId(params.id) ? await env.DB.prepare(`select c.id, c.post_id, c.hidden_at from comments c join profiles a on a.id = c.author_id
+      where c.id = ?1 and c.trashed_at is null and a.trashed_at is null`).bind(params.id).first() : null;
+    const post = c ? await seePost(env, v, c.post_id) : null;
+    if (!post || (c.hidden_at !== null && !canModerateSpace(v, post.space_id))) refuse(NOT_HERE);
+    const mine = await env.DB.prepare('select 1 from comment_reactions where comment_id = ?1 and profile_id = ?2 and kind = ?3').bind(c.id, v.id, kind).first();
+    if (mine) {
+      await env.DB.prepare('delete from comment_reactions where comment_id = ?1 and profile_id = ?2 and kind = ?3').bind(c.id, v.id, kind).run();
+    } else {
+      if (v.gone) refuse('This account was deleted.');
+      if (c.hidden_at !== null) refuse('Restore the comment before reacting to it.');
+      await env.DB.prepare('insert into comment_reactions (comment_id, profile_id, kind, created_at) values (?1, ?2, ?3, ?4)').bind(c.id, v.id, kind, nowIso()).run();
+    }
+    const out = await loadPost(env, v, post.id);
     return out ? json(out) : fail(NOT_HERE);
   });
 }
@@ -530,6 +558,7 @@ export const contentRoutes = [
   { method: 'POST', path: '/posts/:id/edit', module: 'feed', allow: member, handler: editPost },
   { method: 'POST', path: '/posts/:id/untag', module: 'feed', allow: member, handler: removeMyTag },
   { method: 'POST', path: '/comments/:id/edit', module: 'feed', allow: member, handler: editComment },
+  { method: 'POST', path: '/comments/:id/react', module: 'comment_reactions', allow: member, handler: toggleCommentReaction },
   { method: 'GET', path: '/mentions/suggest', module: 'feed', allow: member, handler: mentionSuggestions },
   { method: 'POST', path: '/reports', module: 'moderation', allow: member, handler: reportContent },
   { method: 'GET', path: '/moderation/queue', module: 'moderation', allow: member, handler: moderationQueue },

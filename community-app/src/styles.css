@@ -32,6 +32,8 @@
   --color-projector-soft: #262014;
   --color-danger: #f08a7e;
   --color-success: #9fcf9a;
+  /* The Love reaction's heart (Joey, Nov 27: "make the heart red"). */
+  --color-love: #ff6b78;
 
   /* Profile category accents (also referenced by the taxonomy config) */
   --color-cat-actor: #df9a7f;
@@ -63,6 +65,7 @@
   --color-projector-soft: #f1ead8;
   --color-danger: #b3261e;
   --color-success: #2e6b30;
+  --color-love: #c2263a;
   --color-cat-actor: #9c3f22;
   --color-cat-artist: #5a4ba3;
   --color-cat-filmmaker: #836102;
@@ -84,6 +87,7 @@
   --color-projector-soft: #262014;
   --color-danger: #f08a7e;
   --color-success: #9fcf9a;
+  --color-love: #ff6b78;
   --color-cat-actor: #df9a7f;
   --color-cat-artist: #b7aee3;
   --color-cat-filmmaker: #fcc01a;

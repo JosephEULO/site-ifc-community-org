@@ -291,5 +291,14 @@
     "cardsIn": "Cards in the {{column}}",
     "dropHere": "Drop a section here",
     "drag": "Drag {{name}}, {{place}}"
+  },
+  "PicturesSection": {
+    "title": "Banner and picture",
+    "introOwn": "The wide banner across the top of your profile, its slides, and your profile picture. Each one saves as soon as you choose it.",
+    "introStaff": "{{name}}’s banner, slides and profile picture. Each one saves as soon as you choose it, and the change is logged.",
+    "ownerYour": "your",
+    "ownerOf": "{{name}}’s",
+    "showPicture": "Show the profile picture over the banner",
+    "showPictureHint": "On by default. Off: the banner shows without the profile picture."
   }
 }

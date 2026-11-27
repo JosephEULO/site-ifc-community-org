@@ -6,6 +6,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { routes } from '@/app/router';
 import { useSession } from '@/core/auth/session';
+import { adminStore } from '@/core/api/adminStore';
 
 function renderHome() {
   const router = createMemoryRouter(routes, { initialEntries: ['/'] });
@@ -65,6 +66,51 @@ describe('composer', () => {
 });
 
 describe('comments in the feed', () => {
+  it('the comment box keeps Post under the box, in the same column, so a video-link card can’t push it away (Joey, Nov 27)', async () => {
+    useSession.setState({ accountId: 'member' });
+    const user = userEvent.setup();
+    renderHome();
+    const firstPost = (await screen.findAllByRole('article'))[0]!;
+    await user.click(within(firstPost).getByRole('button', { name: /comment/ }));
+    const editor = await within(firstPost).findByRole('textbox', { name: 'Write a comment' });
+    const form = editor.closest('form')!;
+    const post = within(form).getByRole('button', { name: 'Post' });
+    const column = editor.closest('.rich-editor')!.parentElement!;
+    expect(column).toHaveClass('min-w-0', 'flex-1');
+    expect(column.contains(post)).toBe(true);
+    expect(editor.compareDocumentPosition(post) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+
+  it('reactions on comments: hidden while the switch is off; on, a member reacts with a red heart and takes it back (Joey, Nov 27)', async () => {
+    useSession.setState({ accountId: 'member' });
+    const user = userEvent.setup();
+    renderHome();
+    const firstPost = (await screen.findAllByRole('article'))[0]!;
+    await user.click(within(firstPost).getByRole('button', { name: /comment/ }));
+    await fillRich('Write a comment', 'Love the blocking here.', firstPost);
+    await user.click(within(firstPost).getByRole('button', { name: 'Post' }));
+    const row = (await within(firstPost).findByText('Love the blocking here.')).closest('li')!;
+    expect(within(row).queryByTestId('comment-reactions')).toBeNull();
+    try {
+      adminStore.setModule('comment_reactions', true);
+      // The card re-reads the switch on its next render: close and reopen the comments.
+      await user.click(within(firstPost).getByRole('button', { expanded: true }));
+      await user.click(within(firstPost).getByRole('button', { expanded: false, name: /comment/ }));
+      const row2 = (await within(firstPost).findByText('Love the blocking here.')).closest('li')!;
+      const bar = within(row2).getByTestId('comment-reactions');
+      const heart = within(bar).getByRole('button', { name: /^0\s*Love/ });
+      expect(heart).toHaveClass('text-love');
+      expect(within(bar).getByText('Insightful', { selector: '[aria-hidden]' })).toBeInTheDocument();
+      await user.click(heart);
+      await waitFor(() => expect(within(bar).getByRole('button', { name: /^1\s*Love/ })).toHaveAttribute('aria-pressed', 'true'));
+      await user.click(within(bar).getByRole('button', { name: /^1\s*Love/ }));
+      await waitFor(() => expect(within(bar).getByRole('button', { name: /^0\s*Love/ })).toHaveAttribute('aria-pressed', 'false'));
+    } finally {
+      adminStore.setModule('comment_reactions', false);
+    }
+  });
+
   it('a member adds a comment', async () => {
     useSession.setState({ accountId: 'moderator' });
     const user = userEvent.setup();

@@ -1,5 +1,5 @@
 /** "Edit slides" on the real pages: who sees it, and adding, reordering and removing slides. */
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -43,12 +43,13 @@ describe('who sees Edit slides', () => {
     expect(screen.queryByRole('button', { name: /Edit slides/ })).toBeNull();
   });
 
-  it('a member does in their own profile’s Admin tab, not on the banner', async () => {
+  it('a member does in Edit Profile’s banner and picture, not on the banner (Joey, Nov 27)', async () => {
     open('/members/maya-okafor', 'member');
     await screen.findByRole('heading', { level: 1, name: 'Maya Okafor' });
     expect(screen.queryByRole('button', { name: /Edit slides/ })).toBeNull();
-    await userEvent.setup().click(screen.getByRole('tab', { name: 'Admin' }));
-    expect(screen.getByRole('button', { name: /Edit slides/ })).toBeInTheDocument();
+    cleanup();
+    open('/me/edit', 'member');
+    expect(await screen.findByRole('button', { name: /Edit slides/ })).toBeInTheDocument();
   });
 });
 

@@ -289,6 +289,9 @@ export const addComment: typeof Mock.addComment = async (_claimed, postId, body)
 export const toggleReaction: typeof Mock.toggleReaction = async (_claimed, postId, key) =>
   asPost(await call<PostRow>(`/posts/${encodeURIComponent(postId)}/react`, { body: { kind: key } }));
 
+export const toggleCommentReaction: typeof Mock.toggleCommentReaction = async (_claimed, commentId, key) =>
+  asPost(await call<PostRow>(`/comments/${encodeURIComponent(commentId)}/react`, { body: { kind: key } }));
+
 const changePost = async (postId: string, change: Record<string, unknown>) => asPost(await call<PostRow>(`/posts/${encodeURIComponent(postId)}/edit`, { body: change }));
 const changeComment = async (commentId: string, change: Record<string, unknown>): Promise<WriteResult<Comment>> => {
   const r = await call<CommentRow>(`/comments/${encodeURIComponent(commentId)}/edit`, { body: change });

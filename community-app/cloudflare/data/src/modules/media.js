@@ -5,7 +5,7 @@
 // route stands in for the Supabase function, row rule or trigger named next to it (20261112101800_media_storage.sql,
 // 20261114183000_r2_media_access.sql, 20261117100000_challenges.sql, 20261114160000_staff_edits.sql,
 // 20261112101500_page_admin.sql), with the same refusal words. Nothing here calls anything outside the database.
-import { anyone } from '../policies.js';
+import { anyone, staffMayEditProfile } from '../policies.js';
 import { json, readJson } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { Problems, raiseProblems, pictureProblem, btrim } from '../rules/profile.js';
@@ -43,13 +43,21 @@ const hostsEvent = async (env, v, eventId) => {
 };
 
 /** private.can_edit_hero_owner(space, event, profile, site) */
+/** A member's own banner, slides and picture, or a member's as staff, never another member of staff's (Joey, Nov 27). */
+async function canEditMemberPictures(env, v, profileId) {
+  if (!v.signedIn) return false;
+  if (profileId === v.id) return true;
+  const p = await env.DB.prepare('select platform_role from profiles where id = ?1').bind(profileId).first();
+  return Boolean(p) && staffMayEditProfile(env, v.role, profileId, p.platform_role);
+}
+
 async function canEditHeroOwner(env, v, { space = null, event = null, profile = null, site = null }) {
   if (!v.signedIn) return false;
+  if (profile != null) return canEditMemberPictures(env, v, profile);
   if (v.superAdmin) return true;
   if (site != null) return false;
   if (space != null) return v.staff || v.moderates.has(space);
   if (event != null) return v.staff || (await hostsEvent(env, v, event));
-  if (profile != null) return v.staff || profile === v.id;
   return false;
 }
 
@@ -57,11 +65,11 @@ async function canEditHeroOwner(env, v, { space = null, event = null, profile = 
 async function canEditHero(env, v, sliderId) {
   const h = await env.DB.prepare('select space_id, event_id, profile_id, project_id, site_slot from hero_sliders where id = ?1').bind(sliderId).first();
   if (!h) return false;
+  if (h.profile_id != null) return canEditMemberPictures(env, v, h.profile_id);
   if (v.superAdmin) return true;
   if (h.site_slot != null) return false;
   if (h.space_id != null) return v.staff || v.moderates.has(h.space_id);
   if (h.event_id != null) return v.staff || (v.signedIn && (await hostsEvent(env, v, h.event_id)));
-  if (h.profile_id != null) return v.staff || (v.signedIn && h.profile_id === v.id);
   if (h.project_id != null) return v.staff;
   return false;
 }
@@ -230,9 +238,10 @@ async function setMemberPicture({ env, actor, params, request }) {
   return run(async () => {
     const d = await readJson(request);
     const v = await viewerOf(env, actor);
-    const p = isUuid(params.id) ? await env.DB.prepare('select id, display_name, avatar, banner, deleted_at, trashed_at, is_demo from profiles where id = ?1').bind(params.id).first() : null;
+    const p = isUuid(params.id) ? await env.DB.prepare('select id, display_name, avatar, banner, deleted_at, trashed_at, is_demo, platform_role from profiles where id = ?1').bind(params.id).first() : null;
     if (!v.signedIn || !p || (p.trashed_at && p.id !== v.id) || (p.is_demo === 1 && !v.demo)) refuse(OWN_PICTURES);
-    if (p.id !== v.id && !v.staff) refuse(OWN_PICTURES);
+    // Staff change members' pictures, never another member of staff's (Joey, Nov 27).
+    if (p.id !== v.id && !(await staffMayEditProfile(env, v.role, p.id, p.platform_role))) refuse(OWN_PICTURES);
     if (d.slot !== 'avatar' && d.slot !== 'banner') refuse(BAD_PICTURE);
     if (p.deleted_at) refuse('This account was deleted.');
     const column = d.slot;

@@ -291,5 +291,14 @@
     "cardsIn": "Tarjetas en la {{column}}",
     "dropHere": "Suelta una sección aquí",
     "drag": "Arrastrar {{name}}, {{place}}"
+  },
+  "PicturesSection": {
+    "title": "Banner y foto",
+    "introOwn": "El banner ancho de la parte superior de tu perfil, sus diapositivas y tu foto de perfil. Cada cambio se guarda en cuanto lo eliges.",
+    "introStaff": "El banner, las diapositivas y la foto de perfil de {{name}}. Cada cambio se guarda en cuanto lo eliges y queda registrado.",
+    "ownerYour": "tu",
+    "ownerOf": "de {{name}}",
+    "showPicture": "Mostrar la foto de perfil sobre el banner",
+    "showPictureHint": "Activado por defecto. Desactivado: el banner se muestra sin la foto de perfil."
   }
 }

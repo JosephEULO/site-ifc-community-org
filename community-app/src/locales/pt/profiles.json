@@ -291,5 +291,14 @@
     "cardsIn": "Cartões na {{column}}",
     "dropHere": "Solte uma seção aqui",
     "drag": "Arrastar {{name}}, {{place}}"
+  },
+  "PicturesSection": {
+    "title": "Banner e foto",
+    "introOwn": "O banner largo no topo do seu perfil, os slides dele e a sua foto de perfil. Cada mudança é salva assim que você escolhe.",
+    "introStaff": "O banner, os slides e a foto de perfil de {{name}}. Cada mudança é salva assim que você escolhe e fica registrada.",
+    "ownerYour": "seu",
+    "ownerOf": "de {{name}}",
+    "showPicture": "Mostrar a foto de perfil sobre o banner",
+    "showPictureHint": "Ativado por padrão. Desativado: o banner aparece sem a foto de perfil."
   }
 }

@@ -163,7 +163,10 @@ test('About and banner pictures follow the Space and profile edit rules', async 
   assert.deepEqual((await post(host, `/spaces/${CLUB}/show-avatar`, { on: false })).body, { show_avatar: false });
   assert.deepEqual((await post(ana, `/members/${ana.id}/show-avatar`, { on: false })).body, { show_avatar: false });
   assert.deepEqual((await post(ana, `/members/${ben.id}/show-avatar`, { on: false })).body.errors, ["You can't change this page."]);
-  assert.equal((await post(mod, `/members/${ben.id}/show-avatar`, { on: false })).status, 200);
+  // Ben moderates the Room he made above, so his profile is protected from other staff (Joey, Nov 27).
+  assert.deepEqual((await post(mod, `/members/${ben.id}/show-avatar`, { on: false })).body.errors, ["You can't change this page."]);
+  const cy = await person({ name: 'Cy Member', handle: 'cymember' });
+  assert.equal((await post(mod, `/members/${cy.id}/show-avatar`, { on: false })).status, 200, 'a moderator changes a member’s');
 });
 
 test('notifications: your own only, connection notices follow the module, and marking read (mark_notifications_read)', async () => {

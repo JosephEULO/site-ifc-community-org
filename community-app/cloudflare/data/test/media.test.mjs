@@ -91,6 +91,9 @@ test('uploads: the incoming path rules, and who is asking (public.can_upload_med
   assert.equal(await picture(ana, 'profile', ben.id), false);
   assert.equal(await picture(mod, 'profile', ben.id, 'avatar'), true, 'moderators change members’ pictures');
   assert.equal(await picture(mod, 'profile', gone.id), false, 'not a deleted member’s');
+  assert.equal(await picture(mod, 'profile', spaceMod.id), false, 'never a Room moderator’s (Joey, Nov 27)');
+  assert.equal(await picture(admin, 'profile', mod.id), false, 'nor a Moderator’s, even for the Super Admin');
+  assert.equal(await picture(admin, 'profile', ben.id), true, 'the Super Admin changes a member’s');
   assert.equal(await picture(ana, 'profile', ana.id.toUpperCase()), false, 'owners are lower-case ids');
   assert.equal(await picture(spaceMod, 'space', SPACE), true, 'a Space’s own moderator');
   assert.equal(await picture(ana, 'space', SPACE), false);
@@ -214,6 +217,8 @@ test('member pictures: own, or as a moderator, with guard_profile and audit_prof
   assert.deepEqual(JSON.parse(lines[1].before), { avatar: pic('profile/a/avatar/800/x.webp') });
   assert.deepEqual(JSON.parse(lines[1].after), { avatar: null });
 
+  assert.deepEqual(errors(await set(admin, mod.id, 'avatar', pic('x'))), ['You can only change your own pictures.'], 'staff never change other staff’s pictures (Joey, Nov 27)');
+  assert.deepEqual(errors(await set(mod, spaceMod.id, 'banner', pic('x'))), ['You can only change your own pictures.'], 'Room moderators are protected too');
   assert.deepEqual(errors(await set(admin, gone.id, 'avatar', pic('x'))), ['This account was deleted.']);
   await w.db.prepare('update profiles set trashed_at = ?2 where id = ?1').bind(ben.id, new Date().toISOString()).run();
   assert.deepEqual(errors(await set(mod, ben.id, 'avatar', pic('x'))), ['You can only change your own pictures.'], 'trashed members are hidden from others');

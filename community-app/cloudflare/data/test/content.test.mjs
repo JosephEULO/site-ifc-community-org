@@ -283,3 +283,47 @@ test('moderators: only the Super Admin makes or removes one, and never touches t
   assert.equal(back.body.platform_role, 'member');
   assert.deepEqual((await w.call(`/members/${admin.id}/moderator`, { method: 'POST', token: admin.token, body: { make: false } })).body.errors, ["The super-admin role can't be given or taken here."]);
 });
+
+test('comment reactions: behind a switch that starts off, one of each kind per member, taken back on a second press', async () => {
+  const p = (await post(ana, 'Comment reactions test post')).body;
+  const c = (await w.call(`/posts/${p.id}/comments`, { method: 'POST', token: ben.token, body: { body: 'Nice frame' } })).body;
+  const react = (who, id, kind) => w.call(`/comments/${id}/react`, { method: 'POST', token: who?.token, body: { kind } });
+  const mine = (row, id) => row.comments.find((x) => x.id === id).reactions;
+
+  // Off by default: a missing switch row reads as off, the route refuses and posts carry no comment reactions.
+  assert.equal((await w.db.prepare("select 1 from community_modules where id = 'comment_reactions'").first()), null);
+  assert.deepEqual((await react(cy, c.id, 'heart')).body.errors, ['Reactions on comments are switched off.']);
+  assert.equal(mine((await w.call(`/posts/${p.id}`, { token: ana.token })).body.post, c.id), undefined);
+
+  await w.db.prepare("insert or replace into community_modules (id, enabled) values ('comment_reactions', 1)").run();
+  const on = await react(cy, c.id, 'heart');
+  assert.equal(on.status, 200);
+  assert.deepEqual(mine(on.body, c.id), [{ profile_id: cy.id, kind: 'heart' }]);
+  await react(ana, c.id, 'insight');
+  assert.equal(mine((await w.call(`/posts/${p.id}`, { token: ben.token })).body.post, c.id).length, 2);
+  // A second press takes it back; an unknown kind and a visitor are refused.
+  assert.deepEqual(mine((await react(cy, c.id, 'heart')).body, c.id), [{ profile_id: ana.id, kind: 'insight' }]);
+  assert.deepEqual((await react(cy, c.id, 'wow')).body.errors, ['Pick a reaction.']);
+  assert.notEqual((await react(null, c.id, 'heart')).status, 200);
+  // A comment on a post the member can't see, and a hidden comment, can't take a new reaction.
+  const club = (await post(ana, 'Club only', CLUB)).body;
+  const hiddenFromBen = (await w.call(`/posts/${club.id}/comments`, { method: 'POST', token: ana.token, body: { body: 'Club reply' } })).body;
+  assert.deepEqual((await react(ben, hiddenFromBen.id, 'heart')).body.errors, ["You can't do that here."]);
+  await w.call(`/comments/${c.id}/edit`, { method: 'POST', token: mod.token, body: { hidden: true } });
+  assert.deepEqual((await react(cy, c.id, 'heart')).body.errors, ["You can't do that here."]);
+  assert.deepEqual((await react(mod, c.id, 'heart')).body.errors, ['Restore the comment before reacting to it.']);
+  // A member's reactions go with their comment.
+  await w.call(`/comments/${c.id}/edit`, { method: 'POST', token: mod.token, body: { hidden: false } });
+  await w.db.prepare('delete from comments where id = ?1').bind(c.id).run();
+  assert.equal((await w.db.prepare('select count(*) n from comment_reactions where comment_id = ?1').bind(c.id).first()).n, 0);
+
+  // A Worker deployed before the migration ran: the feed still loads with the switch on.
+  await w.db.prepare('alter table comment_reactions rename to comment_reactions_parked').run();
+  try {
+    assert.equal((await w.call(`/posts/${p.id}`, { token: ana.token })).status, 200);
+    assert.ok((await w.call('/feed', { token: ana.token })).body.rows.length > 0);
+  } finally {
+    await w.db.prepare('alter table comment_reactions_parked rename to comment_reactions').run();
+    await w.db.prepare("delete from community_modules where id = 'comment_reactions'").run();
+  }
+});

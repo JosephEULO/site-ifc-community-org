@@ -48,6 +48,8 @@ export interface ProfileRow {
   id: string; handle: string; display_name: string; pronouns: string | null; location: string; bio: string;
   avatar: PictureJson | null; banner: PictureJson | null; platform_role: PlatformRole; open_to_collaborate: boolean;
   handle_changed_at: string | null; created_at: string; show_avatar?: boolean; is_ai?: boolean; ai_tag?: boolean; is_demo?: boolean;
+  /** The Cloudflare data service only: the member moderates a Room. */
+  moderates_room?: boolean;
   links?: ProfileLink[];
   layout?: unknown;
   card_order?: unknown;
@@ -67,7 +69,7 @@ export interface SpaceRow {
   space_members?: { count: number }[];
 }
 export interface MentionRow { profile_id: string; comment_id: string | null; removed_at: string | null; profile?: { handle: string } | null }
-export interface CommentRow { id: string; author_id: string; body: string; created_at: string; edited_at: string | null; hidden_at: string | null; author?: ProfileCardRow | null }
+export interface CommentRow { id: string; author_id: string; body: string; created_at: string; edited_at: string | null; hidden_at: string | null; author?: ProfileCardRow | null; reactions?: { profile_id: string; kind: ReactionKey }[] }
 export interface PostRow {
   id: string; author_id: string; space_id: string | null; visibility: 'public' | 'members' | 'space'; body: string;
   media: Post['media'] | null; pinned: boolean; hidden_at: string | null; edited_at: string | null; created_at: string;
@@ -117,6 +119,7 @@ export function toMember(r: ProfileRow | ProfileCardRow): Member {
     platformRole: r.platform_role, openToCollaborate: r.open_to_collaborate ?? false, joinedYear: r.created_at ? new Date(r.created_at).getFullYear() : 0,
     portfolio: r.portfolio ?? {}, fictional: false, handleChangedAt: r.handle_changed_at ?? undefined,
     ...(r.show_avatar === false ? { showAvatar: false } : {}),
+    ...('moderates_room' in r && r.moderates_room ? { moderatesRoom: true } : {}),
     ...(Array.isArray(r.links) && r.links.length ? { links: r.links } : {}),
     ...(r.layout && typeof r.layout === 'object' && Object.keys(r.layout).length ? { layout: normalizeLayout(r.layout) } : {}),
     ...(r.card_order && typeof r.card_order === 'object' && Object.keys(r.card_order).length ? { cardOrder: normalizeCardOrder(r.card_order) } : {}),
@@ -148,8 +151,18 @@ export function toTags(rows: MentionRow[] | undefined): PostTag[] {
   }));
 }
 
+/** Reaction rows grouped by kind, as reactedBy. */
+function byKind(rows: { profile_id: string; kind: ReactionKey }[]): Partial<Record<ReactionKey, string[]>> {
+  const out: Partial<Record<ReactionKey, string[]>> = {};
+  for (const x of rows) (out[x.kind] ??= []).push(x.profile_id);
+  return out;
+}
+
 export function toComment(r: CommentRow): Comment {
-  return { id: r.id, authorId: r.author_id, body: r.body, createdAt: r.created_at, editedAt: r.edited_at ?? undefined, hiddenAt: r.hidden_at ?? undefined, ...(r.author ? { author: toMember(r.author) } : {}) };
+  return {
+    id: r.id, authorId: r.author_id, body: r.body, createdAt: r.created_at, editedAt: r.edited_at ?? undefined, hiddenAt: r.hidden_at ?? undefined,
+    ...(r.author ? { author: toMember(r.author) } : {}), ...(r.reactions ? { reactedBy: byKind(r.reactions) } : {}),
+  };
 }
 
 export function toPost(r: PostRow): Post {
@@ -289,6 +302,9 @@ export const toggleReaction: typeof Mock.toggleReaction = async (_claimed, postI
     : await supabase().from('reactions').insert(mine);
   return error ? fail(error) : loadPost(postId);
 };
+
+/** Reactions on comments live only on the Cloudflare data service (no new Supabase tables during the move). */
+export const toggleCommentReaction: typeof Mock.toggleCommentReaction = async () => fail('Reactions on comments need the Cloudflare data service.');
 
 /** An update that the access rules quietly filtered out changes no rows: say so plainly. */
 async function updateOne<T>(table: 'posts' | 'comments', id: string, change: Record<string, unknown>, map: (row: never) => T, refused: string): Promise<WriteResult<T>> {

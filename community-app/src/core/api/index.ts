@@ -32,6 +32,7 @@ export const getFeed = pick('getFeed');
 export const createPost = pick('createPost');
 export const addComment = pick('addComment');
 export const toggleReaction = pick('toggleReaction');
+export const toggleCommentReaction = pick('toggleCommentReaction');
 export const editPost = pick('editPost');
 export const editComment = pick('editComment');
 export const setPostHidden = pick('setPostHidden');

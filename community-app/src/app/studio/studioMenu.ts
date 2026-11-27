@@ -41,7 +41,8 @@ export function studioActiveId(activeId: string | undefined, pathname: string, s
   return GROUP_ITEMS.some((g) => g.id === group) ? group! : activeId;
 }
 
-const TOP_BAR_ONLY = ['search'];
+/** In the top bar instead of the side menu: Search, and Admin in the account menu (Joey, Nov 27). */
+export const TOP_BAR_ONLY = ['search', 'admin'];
 
 export function studioMenuGroups(modules: FeatureModule[], signedIn: boolean): { id: string; items: FeatureModule[] }[] {
   const withGroups = modules.some((m) => m.id === 'members') ? [...modules, ...GROUP_ITEMS] : modules;

@@ -43,12 +43,12 @@ describe('Studio member profile (Joey’s mockup, 2026-11-15)', () => {
     expect(screen.queryByRole('tab', { name: 'Admin' })).not.toBeInTheDocument();
   });
 
-  it('gives the owner Edit profile and their Admin tab, and no Message button', async () => {
+  it('gives the owner Edit profile, no Admin tab (banner and picture are in Edit Profile), and no Message button', async () => {
     as('member');
     renderAt('/members/maya-okafor');
     expect(await screen.findByRole('link', { name: 'Edit profile' }, W)).toHaveAttribute('href', '/me/edit');
     expect(screen.queryByRole('button', { name: /Message\s+Maya Okafor/ })).not.toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Admin' })).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'Admin' })).not.toBeInTheDocument();
     // Roles and skills are separate cards (Joey, 2026-11-15), each opening the editor at its own section.
     expect(within(screen.getByRole('region', { name: 'Roles' })).getByRole('link', { name: /Edit/ })).toHaveAttribute('href', '/me/edit#roles-h');
     const skills = screen.getByRole('region', { name: 'Skills' });
@@ -67,7 +67,7 @@ describe('Studio member profile (Joey’s mockup, 2026-11-15)', () => {
     for (const r of roles) expect(within(skills).queryByText(r!)).not.toBeInTheDocument();
   });
 
-  it('lets staff open the Admin controls and edit the profile', async () => {
+  it('lets staff edit the profile, and reach the banner and picture in Edit Profile (Joey, Nov 27)', async () => {
     as('moderator');
     renderAt('/members/maya-okafor');
     await screen.findByRole('heading', { level: 1, name: 'Maya Okafor' }, W);
@@ -76,12 +76,16 @@ describe('Studio member profile (Joey’s mockup, 2026-11-15)', () => {
     // Drawn outside the clipped header card, so nothing cuts it off (Joey, 2026-11-15).
     expect(menu.closest('header')).toBeNull();
     expect(within(menu).getByRole('menuitem', { name: 'Edit profile' })).toHaveAttribute('href', '/members/maya-okafor/edit');
-    await userEvent.click(within(menu).getByRole('menuitem', { name: /Admin/ }));
-    expect(screen.getByRole('tab', { name: 'Admin' })).toHaveAttribute('aria-selected', 'true');
-    const panel = screen.getByRole('tabpanel', { name: 'Admin' });
-    expect(within(panel).getByRole('heading', { name: 'Admin' })).toBeInTheDocument();
-    expect(within(panel).getByRole('heading', { name: 'Banner' })).toBeInTheDocument();
-    expect(within(panel).getByRole('heading', { name: 'Picture' })).toBeInTheDocument();
+    expect(within(menu).getByRole('menuitem', { name: 'Banner and picture' })).toHaveAttribute('href', '/members/maya-okafor/edit#pictures-h');
+    expect(screen.queryByRole('tab', { name: 'Admin' })).not.toBeInTheDocument();
+  });
+
+  it('gives staff no edit actions on another member of staff’s profile (Joey, Nov 27)', async () => {
+    as('admin');
+    renderAt('/members/sam-whitlock');
+    await screen.findByRole('heading', { level: 1, name: 'Sam Whitlock' }, W);
+    expect(screen.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Edit profile' })).not.toBeInTheDocument();
   });
 
   it('shows visitors only the members-only card', async () => {

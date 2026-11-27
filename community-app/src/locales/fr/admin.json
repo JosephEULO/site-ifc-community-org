@@ -348,6 +348,10 @@
       "label": "Event Networking",
       "description": "Des pass backstage pour les événements en personne : Admin, Event Networking les imprime par lots (4 × 3, 3 × 4 ou 4 × 6 pouces) à partir des profils ou d’un tableur, avec la couleur, le code et la couleur du collier du rôle de chacun, et un code QR vers son profil. Imprime aussi une carte test des colliers lumineux. Désactivé au départ."
     },
+    "comment_reactions": {
+      "label": "Réactions aux commentaires",
+      "description": "Applaudir, Intéressant et J’adore sous chaque commentaire, les trois mêmes réactions que les publications, avec le cœur en rouge. Chaque membre réagit en son nom et un second appui la retire. Nécessite le service de données Cloudflare (pas l’ancien Supabase). Désactivé au départ."
+    },
     "lab_page_look": {
       "label": "Page Indie Film Lab : nouveau look",
       "description": "La page cinématographique d’Indie Film Lab de ta maquette : une grande bannière photo, des cartes illustrées pour les aperçus, des citations de membres sur photo et un bandeau de discussions verrouillé, toujours en sombre. Même candidature, mêmes liens d’invitation et discussions réservées aux membres. Désactivé : la mise en page actuelle. Désactivé au départ ; tu peux l’essayer d’abord sur /lab?look=new."

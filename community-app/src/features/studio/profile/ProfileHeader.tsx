@@ -59,8 +59,9 @@ function MoreMenu({ items }: { items: { key: string; label: string; to?: string;
   );
 }
 
-export function ProfileHeader({ member, isOwner, canEditProfile, canAdmin, superAdmin, onAdmin, cardOnly = false }: {
-  member: Member; isOwner: boolean; canEditProfile: boolean; canAdmin: boolean; superAdmin: boolean; onAdmin: () => void; cardOnly?: boolean;
+export function ProfileHeader({ member, isOwner, canEditProfile, picturesTo, superAdmin, cardOnly = false }: {
+  /** Where the banner and picture are changed (Edit Profile, Joey Nov 27), when this person may change them. */
+  member: Member; isOwner: boolean; canEditProfile: boolean; picturesTo?: string; superAdmin: boolean; cardOnly?: boolean;
 }) {
   const ranked = rankedRoleLabels(member.roles);
   const { t } = useT('studioProfile');
@@ -70,7 +71,7 @@ export function ProfileHeader({ member, isOwner, canEditProfile, canAdmin, super
   const editTo = isOwner ? '/me/edit' : `/members/${member.handle}/edit`;
   const menu = [
     ...(!isOwner && canEditProfile ? [{ key: 'edit', label: t('Header.edit'), to: editTo }] : []),
-    ...(canAdmin ? [{ key: 'admin', label: t('Header.admin'), onSelect: onAdmin }] : []),
+    ...(picturesTo ? [{ key: 'admin', label: t('Header.admin'), to: picturesTo }] : []),
   ];
   const defaultCover = !hasOwnCover(member);
 

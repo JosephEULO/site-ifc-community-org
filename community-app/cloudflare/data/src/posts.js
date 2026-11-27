@@ -2,6 +2,7 @@
 // rules, private.can_see_post, private.can_moderate_space and friends), returned in the PostRow shape supabaseApi.ts
 // already maps, so the app's toPost and toMember work unchanged.
 import { demoOn, rolesOf } from './profiles.js';
+import { commentReactionsOn } from './modules.js';
 
 const staffRole = (role) => role === 'moderator' || role === 'super_admin';
 
@@ -91,17 +92,33 @@ export async function spaceRows(env, ids) {
   }]));
 }
 
-/** A comment row with its author card, as the app reads it. */
-export const commentRow = (c, cards) => ({
+/** A comment row with its author card, as the app reads it, and its reactions when comment reactions are on. */
+export const commentRow = (c, cards, reactions) => ({
   id: c.id, post_id: c.post_id, author_id: c.author_id, body: c.body, created_at: c.created_at, edited_at: c.edited_at, hidden_at: c.hidden_at,
   lang: c.lang ?? null, author: cards.get(c.author_id) ?? null,
+  ...(reactions ? { reactions: reactions.filter((r) => r.comment_id === c.id).map((r) => ({ profile_id: r.profile_id, kind: r.kind })) } : {}),
 });
+
+/**
+ * Reactions on these posts' comments, or null while the comment_reactions switch is off. A missing table (the Worker
+ * deployed before migrations/0010_comment_reactions.sql ran) reads as no reactions, so the feed keeps working.
+ */
+async function commentReactionRows(env, ids) {
+  if (!(await commentReactionsOn(env))) return null;
+  try {
+    return await byIds(env, `select cr.comment_id, cr.profile_id, cr.kind from comment_reactions cr
+      join comments c on c.id = cr.comment_id where c.post_id in ({ids})`, ids);
+  } catch (e) {
+    if (/no such table/i.test(String(e?.message ?? e))) return [];
+    throw e;
+  }
+}
 
 /** Raw posts the reader may see, filled out to the app's PostRow shape, in the same order. */
 export async function hydratePosts(env, v, posts) {
   if (!posts.length) return [];
   const ids = posts.map((p) => p.id);
-  const [comments, reactions, mentions, everyone, spaces] = await Promise.all([
+  const [comments, reactions, mentions, everyone, spaces, commentReactions] = await Promise.all([
     byIds(env, `select c.* from comments c join profiles ca on ca.id = c.author_id
       where c.post_id in ({ids}) and c.trashed_at is null and ca.trashed_at is null order by c.created_at`, ids),
     byIds(env, 'select post_id, profile_id, kind from reactions where post_id in ({ids})', ids),
@@ -109,6 +126,7 @@ export async function hydratePosts(env, v, posts) {
       left join profiles pr on pr.id = m.profile_id where m.post_id in ({ids})`, ids),
     byIds(env, 'select post_id, comment_id from everyone_mentions where post_id in ({ids})', ids),
     spaceRows(env, [...new Set(posts.map((p) => p.space_id).filter(Boolean))]),
+    commentReactionRows(env, ids),
   ]);
   const bySpace = new Map(posts.map((p) => [p.id, p.space_id]));
   const shown = comments.filter((c) => c.hidden_at === null || canModerateSpace(v, bySpace.get(c.post_id)));
@@ -117,7 +135,7 @@ export async function hydratePosts(env, v, posts) {
     ...p, media: parse(p.media), pinned: p.pinned === 1,
     author: cards.get(p.author_id) ?? null,
     space: p.space_id ? spaces.get(p.space_id) ?? null : null,
-    comments: shown.filter((c) => c.post_id === p.id).map((c) => commentRow(c, cards)),
+    comments: shown.filter((c) => c.post_id === p.id).map((c) => commentRow(c, cards, commentReactions)),
     reactions: reactions.filter((r) => r.post_id === p.id).map((r) => ({ profile_id: r.profile_id, kind: r.kind })),
     mentions: mentions.filter((m) => m.post_id === p.id).map((m) => ({
       profile_id: m.profile_id, comment_id: m.comment_id, removed_at: m.removed_at,

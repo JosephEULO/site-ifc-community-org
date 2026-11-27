@@ -135,6 +135,28 @@ test('staff edits: a moderator may edit a member (logged with what changed), nev
   assert.deepEqual(byMember.body.errors, ['You can only edit your own profile.']);
 });
 
+test('staff never edit other staff: Moderators, the Super Admin and Room moderators are protected (Joey, Nov 27)', async () => {
+  const mod2 = await person({ name: 'Second Mod', role: 'moderator' });
+  const roomMod = await person({ name: 'Rita Room' });
+  await w.db.prepare('insert into space_moderators (space_id, profile_id) values (?1, ?2)').bind('11111111-1111-4111-8111-000000000001', roomMod.id).run();
+  const member = await person({ name: 'Cal Member' });
+  const save = async (by, target) => (await w.call('/profile/save', { method: 'POST', token: by, body: { member: target, profile: base() } })).status;
+  const adminToken = await tokenOf(ADMIN);
+  const modToken = await tokenOf(MOD);
+  assert.equal(await save(adminToken, MOD), 403, 'the Super Admin can’t edit a Moderator');
+  assert.equal(await save(modToken, mod2.id), 403, 'a Moderator can’t edit another Moderator');
+  assert.equal(await save(modToken, roomMod.id), 403, 'nor a Room moderator');
+  assert.equal(await save(adminToken, roomMod.id), 403, 'the Super Admin can’t either');
+  assert.equal(await save(roomMod.token, member.id), 403, 'Room moderators don’t edit other members');
+  assert.equal(await save(adminToken, member.id), 200, 'the Super Admin edits a member');
+  assert.equal(await save(mod2.token, mod2.id), 200, 'everyone edits their own');
+  const skills = await w.call('/profile/skills', { method: 'POST', token: modToken, body: { member: mod2.id, skills: ['Editing'] } });
+  assert.equal(skills.status, 403, 'the small saves follow the same rule');
+  const rita = (await w.call(`/profile-page/${roomMod.handle}`, { token: modToken })).body.profile;
+  assert.equal(rita.moderates_room, true, 'the app is told, so it can hide Edit');
+  assert.equal((await w.call(`/profile-page/${member.handle}`, { token: modToken })).body.profile.moderates_room, false);
+});
+
 test('handles: the rules, the 30-day wait, and the old handle held for 90 days (change_handle)', async () => {
   const p = await person({ name: 'Hal Handle', handle: 'halhandle' });
   for (const [h, msg] of [['ab', 'Handles need at least 3 characters.'], ['Bad_Handle', 'Use lowercase letters, numbers and single hyphens.'], ['admin', 'That handle is reserved. Try another.'], ['joeyadmin', 'That handle is taken.']]) {

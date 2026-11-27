@@ -291,5 +291,14 @@
     "cardsIn": "Cartes dans la {{column}}",
     "dropHere": "Déposez une section ici",
     "drag": "Faire glisser {{name}}, {{place}}"
+  },
+  "PicturesSection": {
+    "title": "Bannière et photo",
+    "introOwn": "La large bannière en haut de votre profil, ses diapositives et votre photo de profil. Chaque choix est enregistré dès que vous le faites.",
+    "introStaff": "La bannière, les diapositives et la photo de profil de {{name}}. Chaque choix est enregistré dès que vous le faites, et le changement est consigné.",
+    "ownerYour": "votre",
+    "ownerOf": "de {{name}}",
+    "showPicture": "Afficher la photo de profil sur la bannière",
+    "showPictureHint": "Activé par défaut. Désactivé : la bannière s’affiche sans la photo de profil."
   }
 }

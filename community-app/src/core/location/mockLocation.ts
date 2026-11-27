@@ -1,6 +1,6 @@
 /** Member location in the preview (file 62's twin), kept in this browser. */
 import { t } from '@/core/i18n';
-import { adminStore } from '../api/adminStore';
+import { adminStore, spaceStore } from '../api/adminStore';
 import { buildViewer } from '../api/mockApi';
 import { store } from '../api/store';
 import { members as seedMembers } from '../api/seed';
@@ -37,7 +37,9 @@ export function saveMemberPlace(claimed: Viewer, memberId: string, place: Member
   const target = store.byId(memberId);
   if (!v.member) return delay({ ok: false, errors: [t('location:Errors.signIn')] });
   if (!target || target.deletedAt) return delay({ ok: false, errors: [t('location:Errors.notFound')] });
-  if (v.member.id !== memberId && !canEditMemberProfile(v, target)) return delay({ ok: false, errors: [t('location:Errors.ownOnly')] });
+  // Room moderators are protected like staff (Joey, Nov 27): the same flag the profile page carries.
+  const roomMod = spaceStore.all().some((sp) => sp.moderatorIds?.includes(memberId));
+  if (v.member.id !== memberId && !canEditMemberProfile(v, roomMod ? { ...target, moderatesRoom: true } : target)) return delay({ ok: false, errors: [t('location:Errors.ownOnly')] });
   const p = cleanPlace(place);
   const problems = placeProblems(p);
   if (problems.length) return delay({ ok: false, errors: problems });
