@@ -15,6 +15,10 @@
     "withProvider": "{{verb}} com {{provider}}",
     "comingSoon": "Em breve"
   },
+  "PasskeySignIn": {
+    "button": "Entrar com uma chave de acesso",
+    "waiting": "Aguardando sua chave de acesso…"
+  },
   "OrDivider": {
     "or": "ou"
   },

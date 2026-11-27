@@ -109,6 +109,25 @@
     "connected": "Connected",
     "connect": "Connect {{provider}}"
   },
+  "Passkeys": {
+    "title": "Passkeys",
+    "hint": "Sign in with Face ID, a fingerprint or your device lock instead of a code. The emailed code still works too.",
+    "added": "Added {{date}}",
+    "lastUsed": "Last used {{date}}",
+    "rename": "Rename",
+    "remove": "Remove",
+    "removed": "Passkey removed.",
+    "renamed": "Passkey renamed.",
+    "newName": "New name",
+    "save": "Save",
+    "nameLabel": "Name for this device",
+    "namePlaceholder": "For example: My phone",
+    "defaultName": "Passkey",
+    "add": "Add a passkey",
+    "addedNow": "Passkey added. Next time, choose “Sign in with a passkey”.",
+    "waiting": "Waiting for your device…",
+    "notSupported": "This browser can’t make passkeys. Try a newer browser or your phone."
+  },
   "SignInSection": {
     "title": "Email, password and sign-in",
     "description": "How you sign in to the Collective. Members never see your email.",

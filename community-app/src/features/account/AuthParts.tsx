@@ -3,9 +3,11 @@
  * its rules, the Google and Facebook buttons, and how the preview's demo answers are shown.
  */
 import clsx from 'clsx';
+import { useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { IS_LIVE, demoAuthMessage, startOAuth } from '@/core/api';
-import { MIN_PASSWORD_LENGTH, OAUTH_PROVIDERS, enabledOAuthProviders, oauthComingSoon, type OAuthProvider } from '@/core/auth/account';
+import { APPLE_PROVIDER, MIN_PASSWORD_LENGTH, OAUTH_PROVIDERS, enabledOAuthProviders, oauthComingSoon, type OAuthProvider } from '@/core/auth/account';
+import { getSignInOptions, passkeysSupported, signInWithPasskey } from '@/core/auth/signInMore';
 import { t as translate, useT } from '@/core/i18n';
 import { Card, Field, inputClass } from '@/design-system';
 
@@ -93,7 +95,10 @@ export function PasswordField({ label, name, value, onChange, error, autoComplet
  */
 export function OAuthButtons({ verb, beforeStart, onStarted }: { verb?: string; beforeStart?: (provider: OAuthProvider) => boolean; onStarted?: (provider: OAuthProvider) => void }) {
   const { t } = useT('account');
-  const enabled = enabledOAuthProviders();
+  const { data: more } = useSignInOptions();
+  // Apple joins Google and Facebook only while its switch is on (Cloudflare only); it never shows as "coming soon".
+  const providers = more?.apple ? [...OAUTH_PROVIDERS, APPLE_PROVIDER] : OAUTH_PROVIDERS;
+  const enabled: OAuthProvider[] = more?.apple ? [...enabledOAuthProviders(), 'apple'] : enabledOAuthProviders();
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState<OAuthProvider | null>(null);
 
@@ -111,8 +116,8 @@ export function OAuthButtons({ verb, beforeStart, onStarted }: { verb?: string; 
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid gap-3 sm:grid-cols-2">
-        {OAUTH_PROVIDERS.map((p) => {
+      <div className={clsx('grid gap-3', providers.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
+        {providers.map((p) => {
           const on = enabled.includes(p.id);
           return (
             <button
@@ -128,6 +133,35 @@ export function OAuthButtons({ verb, beforeStart, onStarted }: { verb?: string; 
           );
         })}
       </div>
+      {message && <p role="status" className="text-sm text-muted">{message}</p>}
+    </div>
+  );
+}
+
+/** Which of passkeys and Apple the data service has switched on (both off elsewhere). */
+export const useSignInOptions = () => useQuery({ queryKey: ['sign-in-options'], queryFn: getSignInOptions, staleTime: 60_000 });
+
+/** "Sign in with a passkey": only while the passkeys switch is on and this browser can use one. */
+export function PasskeySignInButton({ onSignedIn }: { onSignedIn: () => void | Promise<void> }) {
+  const { t } = useT('account');
+  const { data: more } = useSignInOptions();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  if (!more?.passkeys || !passkeysSupported()) return null;
+  async function go() {
+    setMessage(null);
+    setBusy(true);
+    const r = await signInWithPasskey();
+    setBusy(false);
+    if (!r.ok) return setMessage(r.errors[0] ?? null);
+    await onSignedIn();
+  }
+  return (
+    <div className="flex flex-col gap-2">
+      <button type="button" onClick={() => void go()} disabled={busy}
+        className="flex items-center justify-center gap-2 border border-line bg-surface-2 px-4 py-3 text-sm transition hover:border-tungsten disabled:opacity-60">
+        {busy ? t('PasskeySignIn.waiting') : t('PasskeySignIn.button')}
+      </button>
       {message && <p role="status" className="text-sm text-muted">{message}</p>}
     </div>
   );

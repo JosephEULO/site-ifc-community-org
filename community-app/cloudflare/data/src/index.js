@@ -8,6 +8,7 @@ import { onboardingCardRoutes } from './modules/onboardingCards.js';
 import { frontSiteRoutes } from './modules/frontSite.js';
 import { authRoutes } from './modules/auth.js';
 import { tryPageRoutes } from './modules/tryPage.js';
+import { signinMoreRoutes } from './modules/signinMore.js';
 import { memberRoutes } from './modules/members.js';
 import { contentRoutes } from './modules/content.js';
 import { labRoutes } from './modules/lab.js';
@@ -40,7 +41,7 @@ import { handlePresence, PresenceRoom } from './presence.js';
 
 export { PresenceRoom };
 
-export const router = createRouter([...coreRoutes, ...authRoutes, ...tryPageRoutes, ...onboardingRoutes, ...onboardingCardRoutes, ...frontSiteRoutes, ...memberRoutes, ...contentRoutes, ...labRoutes, ...spaceRoutes, ...peopleRoutes, ...chatRoutes, ...supportRoutes, ...adminRoutes, ...operationsRoutes, ...servicesRoutes, ...eventRoutes, ...communityRoutes, ...resourceRoutes, ...projectRoutes, ...listingRoutes, ...filmRoutes, ...challengeRoutes, ...liveRoutes, ...outreachRoutes, ...extrasRoutes, ...guideRoutes, ...translateRoutes, ...mediaRoutes, ...tmdbRoutes, ...billingRoutes, ...statsRoutes, ...senderRoutes, ...legalRoutes]);
+export const router = createRouter([...coreRoutes, ...authRoutes, ...signinMoreRoutes, ...tryPageRoutes, ...onboardingRoutes, ...onboardingCardRoutes, ...frontSiteRoutes, ...memberRoutes, ...contentRoutes, ...labRoutes, ...spaceRoutes, ...peopleRoutes, ...chatRoutes, ...supportRoutes, ...adminRoutes, ...operationsRoutes, ...servicesRoutes, ...eventRoutes, ...communityRoutes, ...resourceRoutes, ...projectRoutes, ...listingRoutes, ...filmRoutes, ...challengeRoutes, ...liveRoutes, ...outreachRoutes, ...extrasRoutes, ...guideRoutes, ...translateRoutes, ...mediaRoutes, ...tmdbRoutes, ...billingRoutes, ...statsRoutes, ...senderRoutes, ...legalRoutes]);
 
 export default {
   // The scheduled jobs (piece 11): emails, the newsletter and pushes every minute, guide jobs every 10 minutes, the daily

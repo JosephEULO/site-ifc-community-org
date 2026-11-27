@@ -109,6 +109,25 @@
     "connected": "Conectado",
     "connect": "Conectar {{provider}}"
   },
+  "Passkeys": {
+    "title": "Llaves de acceso",
+    "hint": "Inicia sesión con Face ID, una huella o el bloqueo de tu dispositivo en lugar de un código. El código por email también sigue funcionando.",
+    "added": "Añadida el {{date}}",
+    "lastUsed": "Último uso: {{date}}",
+    "rename": "Renombrar",
+    "remove": "Quitar",
+    "removed": "Llave de acceso quitada.",
+    "renamed": "Llave de acceso renombrada.",
+    "newName": "Nuevo nombre",
+    "save": "Guardar",
+    "nameLabel": "Nombre para este dispositivo",
+    "namePlaceholder": "Por ejemplo: Mi teléfono",
+    "defaultName": "Llave de acceso",
+    "add": "Añadir una llave de acceso",
+    "addedNow": "Llave de acceso añadida. La próxima vez, elige “Iniciar sesión con una llave de acceso”.",
+    "waiting": "Esperando a tu dispositivo…",
+    "notSupported": "Este navegador no puede crear llaves de acceso. Prueba un navegador más reciente o tu teléfono."
+  },
   "SignInSection": {
     "title": "Correo, contraseña e inicio de sesión",
     "description": "Cómo inicias sesión en el Collective. Los miembros nunca ven tu correo.",

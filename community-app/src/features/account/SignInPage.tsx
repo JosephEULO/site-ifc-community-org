@@ -8,7 +8,7 @@ import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { Button, ButtonLink, ErrorList, Notice, TextField } from '@/design-system';
 import { useT } from '@/core/i18n';
-import { AuthLayout, OAuthButtons, OrDivider, PasswordField, isDemoAnswer } from './AuthParts';
+import { AuthLayout, OAuthButtons, OrDivider, PasskeySignInButton, PasswordField, isDemoAnswer } from './AuthParts';
 import { HumanCheck } from '@/features/services/HumanCheck';
 import { EmailCodeStep } from './EmailCode';
 
@@ -110,6 +110,7 @@ export function SignInPage() {
       footer={<>{t('SignInPage.newHere')} <Link to="/join" className="text-tungsten hover:underline">{t('SignInPage.join')}</Link></>}
     >
       <OAuthButtons />
+      <PasskeySignInButton onSignedIn={afterSignIn} />
       <OrDivider />
       {byCode ? (
         <form onSubmit={sendCode} noValidate className="flex flex-col gap-4">

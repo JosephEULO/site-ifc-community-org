@@ -351,6 +351,14 @@
     "lab_page_look": {
       "label": "Indie Film Lab page: new look",
       "description": "The cinematic Indie Film Lab page from your mockup: a big photo banner, picture cards for the previews, photo-backed member quotes and a locked discussions band, always dark. Same apply flow, invite links and members-only discussions. Off: the current layout. Starts off; you can try it first at /lab?look=new."
+    },
+    "signin_passkeys": {
+      "label": "Passkeys",
+      "description": "Members add a passkey in Settings, Sign-in (Face ID, a fingerprint or the device lock), then sign in with one tap, no code needed. Several devices each, named and removable. The emailed code always stays as the way back in. Starts off."
+    },
+    "signin_apple": {
+      "label": "Sign in with Apple",
+      "description": "A “Continue with Apple” button beside Google and Facebook on Sign in and Join, and in Settings. Apple may hide the member’s email behind a relay address; those accounts are never joined to another account by email. Starts off: switch it on once the Apple settings are saved in Cloudflare."
     }
   },
   "spaceModules": {

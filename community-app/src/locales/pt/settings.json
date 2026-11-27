@@ -109,6 +109,25 @@
     "connected": "Conectado",
     "connect": "Conectar {{provider}}"
   },
+  "Passkeys": {
+    "title": "Chaves de acesso",
+    "hint": "Entre com Face ID, digital ou o bloqueio do seu aparelho em vez de um código. O código por email também continua funcionando.",
+    "added": "Adicionada em {{date}}",
+    "lastUsed": "Último uso: {{date}}",
+    "rename": "Renomear",
+    "remove": "Remover",
+    "removed": "Chave de acesso removida.",
+    "renamed": "Chave de acesso renomeada.",
+    "newName": "Novo nome",
+    "save": "Salvar",
+    "nameLabel": "Nome para este aparelho",
+    "namePlaceholder": "Por exemplo: Meu celular",
+    "defaultName": "Chave de acesso",
+    "add": "Adicionar uma chave de acesso",
+    "addedNow": "Chave de acesso adicionada. Da próxima vez, escolha “Entrar com uma chave de acesso”.",
+    "waiting": "Aguardando seu aparelho…",
+    "notSupported": "Este navegador não consegue criar chaves de acesso. Tente um navegador mais recente ou seu celular."
+  },
   "SignInSection": {
     "title": "E-mail, senha e login",
     "description": "Como você entra no Collective. Os membros nunca veem seu e-mail.",

@@ -351,6 +351,14 @@
     "lab_page_look": {
       "label": "Page Indie Film Lab : nouveau look",
       "description": "La page cinématographique d’Indie Film Lab de ta maquette : une grande bannière photo, des cartes illustrées pour les aperçus, des citations de membres sur photo et un bandeau de discussions verrouillé, toujours en sombre. Même candidature, mêmes liens d’invitation et discussions réservées aux membres. Désactivé : la mise en page actuelle. Désactivé au départ ; tu peux l’essayer d’abord sur /lab?look=new."
+    },
+    "signin_passkeys": {
+      "label": "Clés d’accès",
+      "description": "Les membres ajoutent une clé d’accès dans Réglages, Connexion (Face ID, une empreinte ou le verrouillage de l’appareil), puis se connectent d’un geste, sans code. Plusieurs appareils chacun, nommés et supprimables. Le code par email reste toujours le moyen de revenir. Désactivé au départ."
+    },
+    "signin_apple": {
+      "label": "Se connecter avec Apple",
+      "description": "Un bouton « Continuer avec Apple » à côté de Google et Facebook sur Connexion et Rejoindre, et dans Réglages. Apple peut masquer l’email du membre derrière une adresse relais ; ces comptes ne sont jamais rattachés à un autre compte par email. Désactivé au départ : active-le une fois les réglages Apple enregistrés dans Cloudflare."
     }
   },
   "spaceModules": {

@@ -33,7 +33,14 @@
     // The address sign-in codes come from (verified in Brevo). BREVO_API_KEY is a secret set only in Cloudflare.
     "BREVO_SENDER_EMAIL": "support@theindiefilmcollective.org",
     // The Facebook app's id is public (it appears in every Facebook sign-in link). FACEBOOK_APP_SECRET stays a secret.
-    "FACEBOOK_APP_ID": "1857742182313586"
+    "FACEBOOK_APP_ID": "1857742182313586",
+    // Passkeys (switch signin_passkeys, off): the community's domain, so a passkey works on every one of its addresses.
+    // Dev tries them on its own test page.
+    "PASSKEY_RP_ID": "theindiefilmcollective.org",
+    "PASSKEY_ORIGINS": "https://api-dev.theindiefilmcollective.org",
+    // Sign in with Apple (switch signin_apple, off). Joey adds APPLE_SERVICES_ID, APPLE_TEAM_ID, APPLE_KEY_ID (text) and
+    // APPLE_PRIVATE_KEY (secret, the .p8 file) in Cloudflare.
+    "APPLE_CALLBACK_URL": "https://api-dev.theindiefilmcollective.org/auth/apple/callback"
   },
   "env": {
     "staging": {
@@ -58,7 +65,10 @@
         "SIGNIN_TEST_PAGE": "off",
         "APP_ORIGIN": "https://community.theindiefilmcollective.org",
         "FRONT_SITE_ORIGIN": "https://www.theindiefilmcollective.org,https://theindiefilmcollective.org",
-        "DAILY_UPKEEP": "off"
+        "DAILY_UPKEEP": "off",
+        "PASSKEY_RP_ID": "theindiefilmcollective.org",
+        "PASSKEY_ORIGINS": "https://community.theindiefilmcollective.org",
+        "APPLE_CALLBACK_URL": "https://api-staging.theindiefilmcollective.org/auth/apple/callback"
       }
     }
   }

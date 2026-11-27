@@ -65,13 +65,16 @@ export async function newAccountStatements(env, profileId, email, name) {
 
 // Finds the member for a proven email (a correct code, or Google saying the email is verified), or makes one.
 // Linking by email is safe only because both ways prove the person owns that address.
-export async function signInProven(env, { provider, subject, email, name }) {
+// matchByEmail false (an Apple hidden-email relay address): never joined to an existing account by email.
+export async function signInProven(env, { provider, subject, email, name, matchByEmail = true }) {
   email = email.toLowerCase();
   const ident = await env.DB.prepare('select profile_id from auth_identities where provider = ?1 and subject = ?2').bind(provider, subject).first();
   let profileId = ident?.profile_id;
   let isNew = false;
   if (!profileId) {
     const existing = await env.DB.prepare('select id from profiles where email = ?1').bind(email).first();
+    // Not matched by email, and the address is already an account's: refused, never joined (emails are unique).
+    if (existing && !matchByEmail) throw new HttpError(409, 'email_in_use');
     profileId = existing?.id;
     if (!profileId) {
       if (!(await moduleOn(env, 'open_join'))) throw new HttpError(403, 'join_closed');

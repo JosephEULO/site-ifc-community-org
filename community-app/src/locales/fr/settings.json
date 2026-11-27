@@ -109,6 +109,25 @@
     "connected": "Connecté",
     "connect": "Connecter {{provider}}"
   },
+  "Passkeys": {
+    "title": "Clés d’accès",
+    "hint": "Connecte-toi avec Face ID, une empreinte ou le verrouillage de ton appareil au lieu d’un code. Le code par email fonctionne toujours aussi.",
+    "added": "Ajoutée le {{date}}",
+    "lastUsed": "Dernière utilisation : {{date}}",
+    "rename": "Renommer",
+    "remove": "Supprimer",
+    "removed": "Clé d’accès supprimée.",
+    "renamed": "Clé d’accès renommée.",
+    "newName": "Nouveau nom",
+    "save": "Enregistrer",
+    "nameLabel": "Nom de cet appareil",
+    "namePlaceholder": "Par exemple : Mon téléphone",
+    "defaultName": "Clé d’accès",
+    "add": "Ajouter une clé d’accès",
+    "addedNow": "Clé d’accès ajoutée. La prochaine fois, choisis « Se connecter avec une clé d’accès ».",
+    "waiting": "En attente de ton appareil…",
+    "notSupported": "Ce navigateur ne peut pas créer de clés d’accès. Essaie un navigateur plus récent ou ton téléphone."
+  },
   "SignInSection": {
     "title": "E-mail, mot de passe et connexion",
     "description": "Comment vous vous connectez au Collectif. Les membres ne voient jamais votre e-mail.",

@@ -8,7 +8,8 @@ input,button{font:inherit;padding:10px;margin:6px 0;width:100%;box-sizing:border
 <body><h1>Sign-in test (dev)</h1><p>Indie Film Collective, dev database only.</p>
 <input id="email" type="email" placeholder="you@example.com" autocomplete="email"><button id="send">Email me a code</button>
 <input id="code" inputmode="numeric" maxlength="6" placeholder="6-digit code"><button id="verify">Sign in with code</button>
-<button id="google">Continue with Google</button><button id="facebook">Continue with Facebook</button><button id="me">Who am I?</button><button id="out-btn">Sign out</button>
+<button id="google">Continue with Google</button><button id="facebook">Continue with Facebook</button><button id="apple">Continue with Apple</button>
+<button id="pk-in">Sign in with a passkey</button><button id="pk-add">Add a passkey to this account</button><button id="pk-list">My passkeys</button><button id="me">Who am I?</button><button id="out-btn">Sign out</button>
 <div id="out">Not signed in.</div>
 <script>
 const out = (t) => { document.getElementById('out').textContent = t; };
@@ -25,6 +26,25 @@ document.getElementById('verify').onclick = async () => {
 };
 document.getElementById('google').onclick = () => { location.href = '/auth/google/start?redirect_to=' + encodeURIComponent(location.origin + '/auth/try'); };
 document.getElementById('facebook').onclick = () => { location.href = '/auth/facebook/start?redirect_to=' + encodeURIComponent(location.origin + '/auth/try'); };
+document.getElementById('apple').onclick = () => { location.href = '/auth/apple/start?redirect_to=' + encodeURIComponent(location.origin + '/auth/try'); };
+const b2u = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');
+const u2b = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+document.getElementById('pk-in').onclick = async () => {
+  try {
+    const o = await api('/auth/passkey/start', {}); if (!o.challenge) return out(JSON.stringify(o));
+    const c = await navigator.credentials.get({ publicKey: { challenge: u2b(o.challenge), rpId: o.rpId, timeout: o.timeout, userVerification: o.userVerification, allowCredentials: [] } });
+    const r = await api('/auth/passkey/finish', { credential: { id: c.id, type: c.type, response: { clientDataJSON: b2u(c.response.clientDataJSON), authenticatorData: b2u(c.response.authenticatorData), signature: b2u(c.response.signature), userHandle: c.response.userHandle ? b2u(c.response.userHandle) : null } } });
+    if (r.token) { sessionStorage.setItem('ifc_try_token', r.token); showMe(); } else out(JSON.stringify(r));
+  } catch (e) { out('Passkey stopped: ' + e.name); }
+};
+document.getElementById('pk-add').onclick = async () => {
+  try {
+    const o = await api('/auth/passkeys/add/start', {}); if (!o.challenge) return out(JSON.stringify(o));
+    const c = await navigator.credentials.create({ publicKey: Object.assign({}, o, { challenge: u2b(o.challenge), user: Object.assign({}, o.user, { id: u2b(o.user.id) }), excludeCredentials: o.excludeCredentials.map((x) => Object.assign({}, x, { id: u2b(x.id) })) }) });
+    out(JSON.stringify(await api('/auth/passkeys/add/finish', { name: 'Test device', credential: { id: c.id, type: c.type, response: { clientDataJSON: b2u(c.response.clientDataJSON), attestationObject: b2u(c.response.attestationObject), transports: c.response.getTransports ? c.response.getTransports() : [] } } })));
+  } catch (e) { out('Passkey stopped: ' + e.name); }
+};
+document.getElementById('pk-list').onclick = async () => out(JSON.stringify(await api('/auth/passkeys'), null, 1));
 document.getElementById('me').onclick = showMe;
 document.getElementById('out-btn').onclick = async () => { await api('/auth/sign-out', {}); sessionStorage.removeItem('ifc_try_token'); out('Signed out.'); };
 (async () => {
