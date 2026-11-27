@@ -11,7 +11,7 @@
 import { mkdirSync, readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
-import { schema, tablesToMove, loadOrder, translateRow, buildFiles, compareCounts, SKIP, readAuthEmails, emailGaps } from './lib.mjs';
+import { schema, tablesToMove, loadOrder, translateRow, buildFiles, compareCounts, SKIP, readAuthEmails, emailGaps, firstJson } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const cmd = args[0];
@@ -164,7 +164,12 @@ async function loadRemote() {
   if (!database || opt('confirm') !== database) throw new Error('give --database <name> and --confirm <same name>');
   if (!/^ifc-community-(dev|staging)$/.test(database)) throw new Error('only ifc-community-dev or ifc-community-staging');
   const envArgs = database.endsWith('staging') ? ['--env', 'staging'] : ['--env', '']; // --env "" = the top level (dev)
-  const q = (sql) => JSON.parse(wrangler(['d1', 'execute', database, '--remote', '--json', ...envArgs, '--command', sql]))[0].results;
+  // wrangler can print more after its JSON; read only the JSON and show the rest (Nov 26 load stopped on it).
+  const q = (sql) => {
+    const { value, rest } = firstJson(wrangler(['d1', 'execute', database, '--remote', '--json', ...envArgs, '--command', sql]));
+    if (rest) console.error('wrangler also printed:', rest.slice(0, 300));
+    return value[0].results;
+  };
   // Refuse to load twice: the move only goes into an empty community.
   const existing = q('select count(*) as n from profiles')[0].n;
   if (existing > 0 && !args.includes('--allow-nonempty')) throw new Error(`${database} already has ${existing} members; refusing to load on top`);
@@ -191,4 +196,5 @@ async function loadRemote() {
 
 const run = { export: exportFromSupabase, build, 'load-local': loadLocal, 'load-remote': loadRemote }[cmd];
 if (!run) { console.error('commands: export | build | load-local | load-remote'); process.exit(2); }
-Promise.resolve().then(run).catch((e) => { console.error(e.message); process.exit(1); });
+// exitCode, not exit(): exit() can drop log lines still waiting to be written (the Nov 26 run lost its "loading" lines).
+Promise.resolve().then(run).catch((e) => { console.error(e.message); process.exitCode = 1; });

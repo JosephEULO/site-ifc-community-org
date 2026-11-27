@@ -181,3 +181,41 @@ export async function readAuthEmails({ url, key, profiles, fetchImpl = fetch, co
 export function emailGaps(profiles, emails) {
   return profiles.filter((p) => !(p.is_demo === true || p.is_ai === true) && !emails.get(p.id)).map((p) => p.id).sort();
 }
+
+/**
+ * The first JSON value in a command's output. `wrangler d1 execute --json` can print more after its JSON (a notice, a
+ * second line), and JSON.parse refuses the whole text then. Returns the value and whatever came after it, so the caller
+ * can show the extra text instead of failing on it.
+ */
+export function firstJson(text) {
+  const out = String(text);
+  // Try each "[" or "{" in turn (a warning like "[WARNING]" can come first), scanning to its matching close.
+  for (let start = out.search(/[\[{]/); start >= 0; start = nextOpen(out, start + 1)) {
+    const end = matchingClose(out, start);
+    if (end < 0) continue;
+    try {
+      return { value: JSON.parse(out.slice(start, end + 1)), rest: out.slice(end + 1).trim() };
+    } catch { /* not JSON, try the next opening bracket */ }
+  }
+  throw new Error('no complete JSON value in the command output: ' + out.slice(0, 200));
+}
+
+function nextOpen(out, from) {
+  const i = out.slice(from).search(/[\[{]/);
+  return i < 0 ? -1 : from + i;
+}
+
+function matchingClose(out, start) {
+  let depth = 0, inString = false, escaped = false;
+  for (let i = start; i < out.length; i++) {
+    const c = out[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (c === '\\') escaped = true;
+      else if (c === '"') inString = false;
+    } else if (c === '"') inString = true;
+    else if (c === '[' || c === '{') depth++;
+    else if (c === ']' || c === '}') { depth--; if (depth === 0) return i; }
+  }
+  return -1;
+}
