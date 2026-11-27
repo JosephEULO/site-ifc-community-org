@@ -69,6 +69,7 @@ jobs:
           kid="$(printf '%s' "$RAW_R2_KEY_ID" | tr -d '[:space:]')"
           ksec="$(printf '%s' "$RAW_R2_SECRET" | tr -d '[:space:]')"
           acct="$(printf '%s' "$RAW_ACCOUNT_ID" | tr -d '[:space:]')"
+          [ -n "$acct" ] && echo "::add-mask::$acct"
           [ -n "$kid" ] || missing="$missing R2_BACKUP_ACCESS_KEY_ID"
           [ -n "$ksec" ] || missing="$missing R2_BACKUP_SECRET_ACCESS_KEY"
           [ -n "$acct" ] || missing="$missing CLOUDFLARE_ACCOUNT_ID"
