@@ -112,6 +112,61 @@ async function setSpaceModule({ env, params, request }) {
   });
 }
 
+// Who can use each module ----------------------------------------------------------------------------------------------
+
+/** The modules with a tier rule (moduleAccess.ts TIERED_MODULES, plus the Resource library's row). */
+const TIERED_MODULE_IDS = ['members', 'events', 'projects', 'talent', 'messages', 'jobs', 'rough_cuts', 'screening', 'live', 'resources'];
+const TIER_WORDS = { community: 'Everyone', storyteller: 'Emerging Storyteller', talent: 'Talent', filmmaker: 'Filmmaker', studio: 'Studio' };
+
+/** moduleAccess.ts validRule: a "min" rule names one tier, a "pick" rule lists tiers (none means admins only). */
+function cleanRule(rule) {
+  if (!rule || typeof rule !== 'object' || (rule.below !== 'locked' && rule.below !== 'view')) return null;
+  if (rule.kind === 'min') return TIERS.includes(rule.tier) ? { kind: 'min', tier: rule.tier, below: rule.below } : null;
+  if (rule.kind === 'pick' && Array.isArray(rule.tiers) && rule.tiers.every((t) => TIERS.includes(t))) {
+    return { kind: 'pick', tiers: TIERS.filter((t) => rule.tiers.includes(t)), below: rule.below };
+  }
+  return null;
+}
+
+/** moduleAccess.ts describeRule, for the audit line. */
+function describeRule(rule) {
+  if (!rule) return 'the default';
+  if (rule.kind === 'min') return rule.tier === 'community' ? 'Everyone' : `${TIER_WORDS[rule.tier]} and up`;
+  return rule.tiers.length ? rule.tiers.map((t) => TIER_WORDS[t]).join(', ') : 'Admins only';
+}
+
+/** "module tiers are public": every rule in module_access, so the site's menus and Admin, Modules show what is saved. */
+async function moduleAccessRules({ env }) {
+  const { results } = await env.DB.prepare('select module_id, rule from module_access order by module_id').all();
+  return json(results.map((r) => ({ id: r.module_id, rule: parse(r.rule) })).filter((r) => r.rule));
+}
+
+/** setModuleAccess: "super-admin sets module tiers" (an upsert on module_access), with audit_settings' line. Any Super
+ *  Admin may change it; the rule every module check reads (private.module_access_for) is the saved row. */
+async function setModuleAccess({ env, actor, params, request }) {
+  return run(async () => {
+    const id = params.id;
+    if (id === 'lab_applications') refuse('Indie Film Lab is approval-only, so it has no tier setting.');
+    if (!TIERED_MODULE_IDS.includes(id)) refuse('Unknown module.');
+    const rule = cleanRule((await readJson(request))?.rule);
+    // "Admins only" (a pick of no tiers) is offered for Live alone (moduleAccess.ts ADMINS_ONLY_MODULES).
+    if (!rule || (rule.kind === 'pick' && !rule.tiers.length && id !== 'live')) refuse('Choose which tiers can use it.');
+    const old = parse((await env.DB.prepare('select rule from module_access where module_id = ?1').bind(id).first())?.rule);
+    if (old && JSON.stringify(cleanRule(old)) === JSON.stringify(rule)) return json(rule);
+    // module_access.module_id needs its community_modules row; a missing one reads as on, so it is made switched on.
+    await env.DB.batch([
+      env.DB.prepare(`insert into community_modules (id, enabled, updated_at) values (?1, 1, ?2) on conflict (id) do nothing`).bind(id, nowIso()),
+      env.DB.prepare(`insert into module_access (module_id, rule) values (?1, ?2)
+        on conflict (module_id) do update set rule = excluded.rule`).bind(id, JSON.stringify(rule)),
+      auditStatement(env, actor.id, 'module', `Changed who can use ${id}`, {
+        before: old, after: rule,
+        detail: `${describeRule(old)} → ${describeRule(rule)}${rule.below === 'view' ? ' (others can look)' : ''}`,
+      }),
+    ]);
+    return json(rule);
+  });
+}
+
 // The settings page -------------------------------------------------------------------------------------------------
 
 /** public.role_holder_counts: people only, never deleted, trashed or AI accounts, demo people only while they count. */
@@ -520,6 +575,8 @@ export const adminRoutes = [
   { method: 'GET', path: '/modules', module: 'admin', allow: anyone, handler: moduleSwitches },
   { method: 'GET', path: '/admin/settings', module: 'admin', allow: superAdmin, handler: adminSettings },
   { method: 'POST', path: '/admin/modules/:id', module: 'admin', allow: superAdmin, handler: setCommunityModule },
+  { method: 'GET', path: '/module-access', module: 'admin', allow: anyone, handler: moduleAccessRules },
+  { method: 'POST', path: '/admin/module-access/:id', module: 'admin', allow: superAdmin, handler: setModuleAccess },
   { method: 'POST', path: '/admin/spaces', module: 'admin', allow: superAdmin, handler: createSpace },
   { method: 'POST', path: '/admin/spaces/:id/settings', module: 'admin', allow: superAdmin, handler: updateSpaceSettings },
   { method: 'POST', path: '/admin/spaces/:id/modules/:module', module: 'admin', allow: superAdmin, handler: setSpaceModule },
