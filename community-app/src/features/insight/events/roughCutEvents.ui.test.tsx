@@ -57,7 +57,9 @@ describe('Rough Cuts events', () => {
     expect(screen.queryByRole('button', { name: 'Create an event' })).toBeNull();
     renderAt(`/rough-cuts/events/${SAMPLE}`);
     expect(await screen.findByRole('heading', { name: 'The lineup' }, { timeout: 5000 })).toBeTruthy();
-    expect(screen.getAllByRole('link', { name: 'Watch and leave notes' }).length).toBeGreaterThan(0);
+    const watch = screen.getAllByRole('link', { name: 'Watch and leave notes' });
+    expect(watch[0]!.getAttribute('href')).toBe('/rough-cuts/film-tollbooth');
+    expect(screen.queryByText('Asks for feedback on')).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Review submissions' })).toBeNull();
   });
 
@@ -101,5 +103,15 @@ describe('Rough Cuts events', () => {
     await within(queue).findByText('Queue Film');
     fireEvent.click(within(queue).getByRole('button', { name: 'Approve' }));
     await waitFor(async () => expect((await getEvent(buildViewer('m-joseph'), SAMPLE))!.lineup.map((n) => n.film?.title)).toContain('Queue Film'));
+  });
+
+  it('stays in Rough Cuts: the Screening Room shows no events', async () => {
+    adminStore.setModule('rough_cut_events', true);
+    useSession.setState({ accountId: 'admin' });
+    adminStore.setModule('screening', true);
+    renderAt('/screening');
+    await screen.findByText('Late Shift', {}, { timeout: 5000 });
+    expect(screen.queryByRole('button', { name: 'Create an event' })).toBeNull();
+    expect(screen.queryByText(/Winter Shorts/)).toBeNull();
   });
 });

@@ -301,8 +301,6 @@
       "declined": "No elegida",
       "withdrawn": "Retirada"
     },
-    "asksAbout": "Pide comentarios sobre",
-    "rated": "del 1 al 5",
     "inLineup": "{{n}} de {{slots}} películas en el programa",
     "waitingCount_one": "{{count}} esperando revisión",
     "waitingCount_other": "{{count}} esperando revisión",

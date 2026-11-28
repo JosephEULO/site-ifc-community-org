@@ -14,34 +14,30 @@ import { decideEntry, getEvent, orderLineup, withdrawEntry, type EntryDecision, 
 import { Button, ButtonLink, EmptyState, PageHeader, Skeleton } from '@/design-system';
 import { Errors, inputClass } from '../../admin/AdminDialog';
 import { useAdminMutation } from '../../admin/useAdminMutation';
-import { filmStill, MemberChip, Poster } from '../../collab/shared';
+import { MemberChip } from '../../collab/shared';
 import { EventDialog } from './EventDialog';
 import { SendFilmDialog } from './SendFilmDialog';
-import { EntryStatusPill, EventStatusPill, FeedbackAsked, whenText } from './parts';
+import { EntryStatusPill, EventStatusPill, whenText } from './parts';
+import { FilmCard } from '../../collab/FilmsPage';
 import { stageLabel } from '../labels';
 
 function LineupItem({ entry: n, place, admin, onMove, first, last }: { entry: EventEntry; place: number; admin: boolean; onMove: (dir: -1 | 1) => void; first: boolean; last: boolean }) {
   const { t } = useT('insight');
   const f = n.film!;
+  // The film shows as the same card as on the Rough Cuts page, and opens its own page: the existing Rough Cuts watch and
+  // feedback screen (Insight). Events add only the slot number and, for the Super Admin, the order buttons.
   return (
-    <li className="grid gap-4 border-t border-line p-4 first:border-t-0 sm:grid-cols-[3rem_9rem_1fr_auto] sm:items-center">
-      <span className="font-display text-3xl text-tungsten" aria-label={t('RoughCutEventPage.slot', { n: place })}>{place}</span>
-      <Link to={`/rough-cuts/${f.id}`} className="block"><Poster still={filmStill(f.videoUrl, f.title)} icon="roughcuts" className="h-20" /></Link>
-      <div className="flex min-w-0 flex-col gap-2">
-        <Link to={`/rough-cuts/${f.id}`} className="font-medium hover:text-tungsten">{f.title}</Link>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-          {n.member && <MemberChip member={n.member} />}
-          {f.runtimeMinutes ? <span>{t('SendFilmDialog.minutes', { n: f.runtimeMinutes })}</span> : null}
-          {f.stage ? <span>{stageLabel(f.stage)}</span> : null}
+    <li className="grid gap-3 sm:grid-cols-[3rem_1fr] sm:items-start">
+      <span className="text-3xl font-semibold leading-none text-tungsten tabular-nums" aria-label={t('RoughCutEventPage.slot', { n: place })}>{place}</span>
+      <div className="flex flex-col gap-2">
+        <FilmCard film={f} />
+        <div className="flex flex-wrap gap-2">
+          <ButtonLink to={`/rough-cuts/${f.id}`} variant="secondary">{t('RoughCutEventPage.watch')}</ButtonLink>
+          {admin && <>
+            <Button type="button" variant="ghost" disabled={first} onClick={() => onMove(-1)}>{t('RoughCutEventPage.up')}<span className="sr-only"> {f.title}</span></Button>
+            <Button type="button" variant="ghost" disabled={last} onClick={() => onMove(1)}>{t('RoughCutEventPage.down')}<span className="sr-only"> {f.title}</span></Button>
+          </>}
         </div>
-        <FeedbackAsked feedback={n.feedback} />
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <ButtonLink to={`/rough-cuts/${f.id}`} variant="secondary">{t('RoughCutEventPage.watch')}</ButtonLink>
-        {admin && <>
-          <Button type="button" variant="ghost" disabled={first} onClick={() => onMove(-1)}>{t('RoughCutEventPage.up')}<span className="sr-only"> {f.title}</span></Button>
-          <Button type="button" variant="ghost" disabled={last} onClick={() => onMove(1)}>{t('RoughCutEventPage.down')}<span className="sr-only"> {f.title}</span></Button>
-        </>}
       </div>
     </li>
   );
@@ -67,7 +63,6 @@ function ReviewRow({ entry: n, full }: { entry: EventEntry; full: boolean }) {
         </div>
         <EntryStatusPill status={n.status} />
       </div>
-      <FeedbackAsked feedback={n.feedback} withQuestions />
       {n.status !== 'withdrawn' && (
         <>
           <label className="flex flex-col gap-1 text-xs text-muted">{t('RoughCutEventPage.noteLabel')}<input value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} className={inputClass} placeholder={t('RoughCutEventPage.notePlaceholder')} /></label>
@@ -144,7 +139,7 @@ export function RoughCutEventPage() {
             <span className="text-xs text-muted">{t('RoughCutEvents.inLineup', { n: e.approvedCount, slots: e.slots })}</span>
           </div>
           {e.lineup.length ? (
-            <ol>{e.lineup.map((n, i) => <LineupItem key={n.id} entry={n} place={i + 1} admin={admin} first={i === 0} last={i === e.lineup.length - 1} onMove={(dir) => reorder(i, dir)} />)}</ol>
+            <ol className="flex flex-col gap-6 p-4">{e.lineup.map((n, i) => <LineupItem key={n.id} entry={n} place={i + 1} admin={admin} first={i === 0} last={i === e.lineup.length - 1} onMove={(dir) => reorder(i, dir)} />)}</ol>
           ) : <p className="p-4 text-sm text-muted">{t('RoughCutEventPage.noLineup')}</p>}
           <Errors errors={move.errors} />
         </section>

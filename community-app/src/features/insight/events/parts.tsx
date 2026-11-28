@@ -1,8 +1,8 @@
-/** Shared pieces of Rough Cuts Events: the status line, the feedback a film asks for, and date helpers for the forms. */
+/** Shared pieces of Rough Cuts Events: the status line and date helpers for the forms. Feedback itself is the existing
+ * Rough Cuts feedback (Insight) on each film's own page; events show none of their own. */
 import { Pill } from '@/design-system';
 import { fmtDate, fmtDateTime, useT } from '@/core/i18n';
-import type { EntryFeedback, EntryStatus, RoughCutEvent } from '@/core/roughCutEvents';
-import { categoryName } from '../labels';
+import type { EntryStatus, RoughCutEvent } from '@/core/roughCutEvents';
 
 /** "2026-12-12T19:00" for a datetime-local box, in the member's own time zone. */
 export function localDateTime(iso: string | null): string {
@@ -42,18 +42,3 @@ export function whenText(iso: string) {
   return fmtDateTime(iso, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 }
 
-/** What the filmmaker asks viewers about: their categories (rated ones marked) and their questions. */
-export function FeedbackAsked({ feedback, withQuestions = false }: { feedback: EntryFeedback; withQuestions?: boolean }) {
-  const { t } = useT('insight');
-  if (!feedback.categories.length && !feedback.questions.length) return null;
-  return (
-    <div className="flex flex-col gap-2">
-      <ul className="flex flex-wrap gap-1.5" aria-label={t('RoughCutEvents.asksAbout')}>
-        {feedback.categories.map((c) => <li key={c.key}><Pill>{categoryName(c)}{c.rating ? ` · ${t('RoughCutEvents.rated')}` : ''}</Pill></li>)}
-      </ul>
-      {withQuestions && feedback.questions.length > 0 && (
-        <ul className="flex flex-col gap-1 text-sm text-muted">{feedback.questions.map((q, i) => <li key={q.id ?? i}>“{q.text}”</li>)}</ul>
-      )}
-    </div>
-  );
-}

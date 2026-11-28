@@ -12,7 +12,7 @@ import { Button } from '@/design-system';
 import { AdminDialog, Errors } from '../../admin/AdminDialog';
 import { useAdminMutation } from '../../admin/useAdminMutation';
 import { SubmitInsightDialog } from '../SubmitInsightDialog';
-import { FeedbackAsked, localDay } from './parts';
+import { localDay } from './parts';
 
 export function SendFilmDialog({ event, onClose }: { event: RoughCutEvent; onClose: () => void }) {
   const { viewer } = useViewer();
@@ -65,7 +65,6 @@ export function SendFilmDialog({ event, onClose }: { event: RoughCutEvent; onClo
                     <span className="flex min-w-0 flex-col gap-2">
                       <span className="font-medium">{f.title}</span>
                       <span className="text-xs text-muted">{f.runtimeMinutes ? t('SendFilmDialog.minutes', { n: f.runtimeMinutes }) : ''}{tooLong ? ` · ${t('SendFilmDialog.tooLong', { n: event.maxMinutes })}` : ''}{needsRuntime ? t('SendFilmDialog.needsRuntime') : ''}</span>
-                      <FeedbackAsked feedback={f.feedback} />
                     </span>
                   </label>
                 </li>

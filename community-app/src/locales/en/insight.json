@@ -276,8 +276,6 @@
       "declined": "Not picked",
       "withdrawn": "Withdrawn"
     },
-    "asksAbout": "Asks for feedback on",
-    "rated": "1 to 5",
     "inLineup": "{{n}} of {{slots}} films in the lineup",
     "waitingCount_one": "{{count}} waiting for review",
     "waitingCount_other": "{{count}} waiting for review",
