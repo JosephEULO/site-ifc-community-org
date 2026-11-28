@@ -112,7 +112,9 @@
     "tabs": {
       "lounge": "Lounge",
       "messages": "Mensajes",
-      "support": "Soporte"
+      "notifications": "Notificaciones",
+      "support": "Soporte",
+      "help": "Ayuda"
     },
     "allConversations": "Todas tus conversaciones",
     "allChats": "Todos tus chats",
@@ -125,7 +127,14 @@
     "minimiseChats": "Minimizar chats",
     "openChatsUnread_one": "Abrir chats ({{count}} mensaje sin leer)",
     "openChatsUnread_other": "Abrir chats ({{count}} mensajes sin leer)",
-    "openChats": "Abrir chats"
+    "openChats": "Abrir chats",
+    "notificationsSub": "Etiquetas, respuestas y otras novedades para ti.",
+    "helpSub": "Respuestas rápidas. En Soporte tienes a una persona a un toque.",
+    "seeAllNotifications": "Ver todas las notificaciones",
+    "notificationSettings": "Elige de qué te avisamos",
+    "helpStillStuck": "¿Sigues con dudas? Pregúntanos en Soporte.",
+    "helpChat": "Chatear con Soporte",
+    "helpPageLink": "Reporta un error y más en la página de Ayuda"
   },
   "ChatList": {
     "open": "Abierto",

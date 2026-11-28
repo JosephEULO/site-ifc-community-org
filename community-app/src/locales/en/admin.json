@@ -379,6 +379,10 @@
     "message_member_search": {
       "label": "New message: find members",
       "description": "A New message button in the chat window’s Messages tab, shown even before a member has any conversations. Its To box finds members as you type a name or @handle and lists only people who take messages from you, under the same rules as the Message button on a profile. Starts off."
+    },
+    "messenger_notifications_help": {
+      "label": "Notifications and Help in the chat window",
+      "description": "Two more tabs in the chat window, beside Lounge, Messages and Support: Notifications (the same list and unread count as the bell, with Mark all as read; a tap opens the item) and Help (the questions and answers from the Help & Support page, a button into the Support chat, and a link to the full page for Report a bug). The tabs show icons so all five fit on a phone. Starts off."
     }
   },
   "spaceModules": {

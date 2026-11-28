@@ -379,6 +379,10 @@
     "message_member_search": {
       "label": "Nuevo mensaje: buscar miembros",
       "description": "Un botón Nuevo mensaje en la pestaña Mensajes de la ventana de chat, visible aunque el miembro aún no tenga conversaciones. Su casilla Para encuentra miembros mientras escribes un nombre o @usuario y solo muestra a quienes aceptan tus mensajes, con las mismas reglas que el botón Mensaje de un perfil. Empieza desactivado."
+    },
+    "messenger_notifications_help": {
+      "label": "Notificaciones y Ayuda en la ventana de chat",
+      "description": "Dos pestañas más en la ventana de chat, junto a Lounge, Mensajes y Soporte: Notificaciones (la misma lista y el mismo número sin leer que la campana, con Marcar todo como leído; al tocar se abre el elemento) y Ayuda (las preguntas y respuestas de la página de Ayuda y soporte, un botón al chat de Soporte y un enlace a la página completa para reportar un error). Las pestañas llevan iconos para que las cinco quepan en un teléfono. Empieza apagado."
     }
   },
   "spaceModules": {

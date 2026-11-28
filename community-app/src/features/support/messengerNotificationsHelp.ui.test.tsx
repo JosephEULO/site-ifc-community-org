@@ -1,0 +1,76 @@
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { act } from 'react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { routes } from '@/app/router';
+import { adminStore } from '@/core/api/adminStore';
+import { useSession } from '@/core/auth/session';
+import { useSettingsStore } from '@/core/settings/settingsStore';
+import { useChatDock } from '@/features/support/ChatDock';
+
+globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
+
+function renderAt(path: string, accountId = 'member') {
+  useSession.setState({ accountId });
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><RouterProvider router={router} /></QueryClientProvider>);
+  return router;
+}
+const bump = () => act(() => { useSession.setState((s) => ({ storeVersion: s.storeVersion + 1 })); });
+const openDock = async () => {
+  await screen.findByRole('button', { name: /Open chats/ }, { timeout: 4000 });
+  act(() => { useChatDock.getState().openDock(); });
+  return screen.findByRole('tablist');
+};
+
+describe('Notifications and Help in the chat window (messenger_notifications_help, Joey 2026-11-28)', () => {
+  afterEach(() => {
+    adminStore.setModule('messenger_notifications_help', false);
+    useSettingsStore.getState().reset();
+    act(() => { useChatDock.setState({ open: false, tab: 'lounge', chatId: null, conversationId: null }); });
+  });
+
+  it('starts off: the chat window keeps its old tabs', async () => {
+    expect(adminStore.isModuleOn('messenger_notifications_help')).toBe(false);
+    renderAt('/');
+    const tabs = await openDock();
+    expect(within(tabs).getByRole('tab', { name: /Support/ })).toBeInTheDocument();
+    expect(within(tabs).queryByRole('tab', { name: /Notifications/ })).toBeNull();
+    expect(within(tabs).queryByRole('tab', { name: /^Help/ })).toBeNull();
+  });
+
+  it('switched on: the Notifications tab lists the same notifications as the page and marks them read', { timeout: 20000 }, async () => {
+    adminStore.setModule('messenger_notifications_help', true);
+    bump();
+    const user = userEvent.setup();
+    renderAt('/');
+    const tabs = await openDock();
+    await user.click(within(tabs).getByRole('tab', { name: /Notifications/ }));
+    const panel = await screen.findByRole('tabpanel');
+    const list = await within(panel).findByRole('list', { name: 'All notifications' }, { timeout: 4000 });
+    expect(within(list).getAllByRole('listitem').length).toBeGreaterThan(0);
+    expect(within(panel).getByRole('link', { name: 'See all notifications' })).toHaveAttribute('href', '/notifications');
+    const markAll = within(panel).queryByRole('button', { name: 'Mark all as read' });
+    if (markAll) {
+      await user.click(markAll);
+      await waitFor(() => expect(within(panel).queryByRole('button', { name: 'Mark all as read' })).toBeNull(), { timeout: 4000 });
+      expect(within(list).queryByText(/^Unread:/)).toBeNull();
+    }
+  });
+
+  it('switched on: the Help tab shows the help text and its button opens the Support chat', { timeout: 20000 }, async () => {
+    adminStore.setModule('messenger_notifications_help', true);
+    bump();
+    const user = userEvent.setup();
+    renderAt('/');
+    const tabs = await openDock();
+    await user.click(within(tabs).getByRole('tab', { name: /^Help/ }));
+    const panel = await screen.findByRole('tabpanel');
+    expect(await within(panel).findByRole('link', { name: 'Report a bug and more on the Help page' }, { timeout: 4000 })).toHaveAttribute('href', '/help');
+    await user.click(within(panel).getByRole('button', { name: 'Chat with Support' }));
+    await waitFor(() => expect(useChatDock.getState().tab).toBe('support'));
+    expect(await screen.findByLabelText('Start a new chat')).toBeInTheDocument();
+  });
+});

@@ -112,7 +112,9 @@
     "tabs": {
       "lounge": "Lounge",
       "messages": "Messages",
-      "support": "Support"
+      "notifications": "Notifications",
+      "support": "Support",
+      "help": "Help"
     },
     "allConversations": "All your conversations",
     "allChats": "All your chats",
@@ -125,7 +127,14 @@
     "minimiseChats": "Minimise chats",
     "openChatsUnread_one": "Open chats ({{count}} unread message)",
     "openChatsUnread_other": "Open chats ({{count}} unread messages)",
-    "openChats": "Open chats"
+    "openChats": "Open chats",
+    "notificationsSub": "Tags, replies and other updates for you.",
+    "helpSub": "Quick answers. A person is one tap away in Support.",
+    "seeAllNotifications": "See all notifications",
+    "notificationSettings": "Choose what you hear about",
+    "helpStillStuck": "Still stuck? Ask us in Support.",
+    "helpChat": "Chat with Support",
+    "helpPageLink": "Report a bug and more on the Help page"
   },
   "ChatList": {
     "open": "Open",

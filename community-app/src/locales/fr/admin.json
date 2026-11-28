@@ -379,6 +379,10 @@
     "message_member_search": {
       "label": "Nouveau message : trouver des membres",
       "description": "Un bouton Nouveau message dans l’onglet Messages de la fenêtre de discussion, visible même avant toute conversation. Sa case À trouve des membres pendant que vous tapez un nom ou un @identifiant et ne montre que les personnes qui acceptent vos messages, selon les mêmes règles que le bouton Message d’un profil. Désactivé au départ."
+    },
+    "messenger_notifications_help": {
+      "label": "Notifications et Aide dans la fenêtre de chat",
+      "description": "Deux onglets de plus dans la fenêtre de chat, à côté de Lounge, Messages et Assistance : Notifications (la même liste et le même nombre de non-lus que la cloche, avec Tout marquer comme lu ; un appui ouvre l’élément) et Aide (les questions et réponses de la page Aide et assistance, un bouton vers le chat d’Assistance et un lien vers la page complète pour signaler un bug). Les onglets ont des icônes pour que les cinq tiennent sur un téléphone. Désactivé au départ."
     }
   },
   "spaceModules": {

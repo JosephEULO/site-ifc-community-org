@@ -1,25 +1,44 @@
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { AnimatePresence, m } from 'motion/react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ComponentProps } from 'react';
+import { Link } from 'react-router';
 import { create } from 'zustand';
 import { messageAccess, unreadMessageCount } from '@/core/collab';
 import { getHelpPage, listMySupportChats, startSupportChat } from '@/core/operations';
-import { isModuleOn } from '@/core/api';
+import { getUnreadNotificationCount, isModuleOn } from '@/core/api';
+import { IS_LIVE } from '@/core/api/backend';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { fmtDateTime, useT } from '@/core/i18n';
-import { Button, Icon } from '@/design-system';
+import { Button, Icon, Skeleton } from '@/design-system';
 import { Errors, inputClass } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { LoungeChat } from '../collab/LoungeChat';
 import { ConversationList, ConversationView } from '../collab/MessagesPage';
 import { NewMessageButton } from '../collab/MessageButton';
+import { NotificationList, useMyNotifications } from '../notifications/NotificationsPage';
 import { SupportChatView } from './SupportChatView';
 
-export type DockTab = 'lounge' | 'messages' | 'support';
-/** The window's tabs; their names are in support.json under ChatDock.tabs. */
-const TABS: { id: DockTab }[] = [{ id: 'lounge' }, { id: 'messages' }, { id: 'support' }];
+export type DockTab = 'lounge' | 'messages' | 'notifications' | 'support' | 'help';
+/**
+ * The window's tabs; their names are in support.json under ChatDock.tabs. Notifications and Help only show with the
+ * messenger_notifications_help switch (Joey, 2026-11-28: "Notifications, Help and Support should show up in the Messenger").
+ */
+const TABS: { id: DockTab; icon: ComponentProps<typeof Icon>['name'] }[] = [
+  { id: 'lounge', icon: 'lounge' },
+  { id: 'messages', icon: 'messages' },
+  { id: 'notifications', icon: 'bell' },
+  { id: 'support', icon: 'support' },
+  { id: 'help', icon: 'help' },
+];
+/** Tabs that need the messenger_notifications_help switch. */
+const EXTRA_TABS: ReadonlySet<DockTab> = new Set(['notifications', 'help']);
+
+/** On a phone the window covers the page, so it steps aside after a tap that opens a page. */
+function closeOnSmallScreen(close: () => void) {
+  if (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 639px)').matches) close();
+}
 
 /** Whether the chat window is open, which tab it shows, and which support chat or conversation is open in it. */
 interface DockState {
@@ -53,13 +72,13 @@ export const useChatDock = create<DockState>((set) => ({
  */
 export function ChatDock() {
   const { t } = useT('support');
-  const { viewer } = useViewer();
+  const { viewer, account } = useViewer();
   const { open, tab, chatId, conversationId, openDock, openTab, openConversation, showList, close } = useChatDock();
   const version = useSession((s) => s.storeVersion);
   const titleId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const { data: help } = useQuery({ queryKey: ['help-page', version], queryFn: getHelpPage, enabled: !!viewer.member });
+  const { data: help, isLoading: helpLoading } = useQuery({ queryKey: ['help-page', version], queryFn: getHelpPage, enabled: !!viewer.member });
 
   // A different account (or signing out) starts with the window closed and no chat chosen.
   const memberId = viewer.member?.id ?? null;
@@ -69,9 +88,24 @@ export function ChatDock() {
   // The Lounge chat switch hides the Lounge tab (code check H6); Support is always there.
   const loungeOn = isModuleOn('lounge_chat');
   const findMembers = dms && isModuleOn('message_member_search');
-  const tabs = TABS.filter((tb) => (tb.id !== 'messages' || dms) && (tb.id !== 'lounge' || loungeOn));
+  const extra = isModuleOn('messenger_notifications_help');
+  const tabs = TABS.filter((tb) => (tb.id !== 'messages' || dms) && (tb.id !== 'lounge' || loungeOn) && (extra || !EXTRA_TABS.has(tb.id)));
   const current = tabs.some((tb) => tb.id === tab) ? tab : tabs[0]?.id ?? 'support';
   const inside = current === 'support' ? chatId : current === 'messages' ? conversationId : null;
+  // The same unread count as the bell in the header (same query, so one fetch serves both).
+  const { data: unreadNotes = 0 } = useQuery({
+    queryKey: ['notifications-count', account.id, version],
+    queryFn: () => getUnreadNotificationCount(viewer),
+    enabled: extra && Boolean(viewer.member),
+    refetchInterval: IS_LIVE ? 60_000 : false,
+  });
+  const badge = (id: DockTab) => (id === 'messages' ? unread : id === 'notifications' ? unreadNotes : 0);
+
+  // With five tabs the row scrolls sideways on a phone; keep the chosen one in view.
+  const tabRowRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (open && extra) tabRowRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [open, extra, current]);
 
   // Opening moves focus into the window; closing gives it back to the button.
   const wasOpen = useRef(open);
@@ -109,20 +143,29 @@ export function ChatDock() {
               <div className="min-w-0 flex-1">
                 <p id={titleId} className="font-display text-lg leading-tight break-words">{t(`ChatDock.tabs.${current}`)}</p>
                 <p className="break-words text-[11px] text-muted">
-                  {current === 'lounge' ? t('ChatDock.loungeSub') : current === 'messages' ? t('ChatDock.messagesSub') : help?.helperOn ? t('ChatDock.helperSub', { name: helperName }) : t('ChatDock.personSub')}
+                  {current === 'lounge' ? t('ChatDock.loungeSub') : current === 'messages' ? t('ChatDock.messagesSub') : current === 'notifications' ? t('ChatDock.notificationsSub') : current === 'help' ? t('ChatDock.helpSub') : help?.helperOn ? t('ChatDock.helperSub', { name: helperName }) : t('ChatDock.personSub')}
                 </p>
               </div>
               <button type="button" onClick={close} aria-label={t('ChatDock.minimise')} className="p-1.5 text-muted hover:text-tungsten">
                 <span aria-hidden className="block h-0.5 w-3.5 bg-current" />
               </button>
             </div>
-            <div role="tablist" aria-label={t('Inbox.chats')} className="flex border-b border-line">
-              {tabs.map((tb) => (
-                <button key={tb.id} type="button" role="tab" id={`dock-tab-${tb.id}`} aria-selected={current === tb.id} aria-controls="dock-panel" onClick={() => openTab(tb.id)}
-                  className={clsx('min-w-0 flex-1 break-words px-2 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition', current === tb.id ? 'border-b-2 border-tungsten text-text' : 'text-muted hover:text-text')}>
-                  {t(`ChatDock.tabs.${tb.id}`)}{tb.id === 'messages' && unread > 0 && <span className="ms-1 rounded-full bg-tungsten px-1.5 text-[10px] text-ink">{unread}{' '}<span className="sr-only">{t('ChatDock.unread')}</span></span>}
-                </button>
-              ))}
+            <div ref={tabRowRef} role="tablist" aria-label={t('Inbox.chats')} className={clsx('flex border-b border-line', extra && 'overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden')}>
+              {tabs.map((tb) => {
+                const count = badge(tb.id);
+                return (
+                  <button key={tb.id} type="button" role="tab" id={`dock-tab-${tb.id}`} aria-selected={current === tb.id} aria-controls="dock-panel" onClick={() => openTab(tb.id)}
+                    className={clsx(
+                      'font-semibold uppercase transition',
+                      // With the switch on: an icon and a smaller name on each tab, so five fit (the row scrolls if a language's words are long).
+                      extra ? 'flex shrink-0 grow items-center justify-center gap-1.5 whitespace-nowrap px-2.5 py-2 text-[11px] tracking-[0.08em]' : 'min-w-0 flex-1 break-words px-2 py-2 text-xs tracking-[0.12em]',
+                      current === tb.id ? 'border-b-2 border-tungsten text-text' : clsx('text-muted hover:text-text', extra && 'border-b-2 border-transparent'),
+                    )}>
+                    {extra && <Icon name={tb.icon} className={clsx('size-3.5 shrink-0', current === tb.id && 'text-tungsten')} />}
+                    {t(`ChatDock.tabs.${tb.id}`)}{count > 0 && <span className="ms-1 rounded-full bg-tungsten px-1.5 text-[10px] text-ink">{count > 99 ? '99+' : count}{' '}<span className="sr-only">{t('ChatDock.unread')}</span></span>}
+                  </button>
+                );
+              })}
             </div>
             <div id="dock-panel" role="tabpanel" aria-labelledby={`dock-tab-${current}`} className="min-h-0 flex-1">
               {current === 'lounge' && <LoungeChat />}
@@ -139,6 +182,8 @@ export function ChatDock() {
                     <div className="min-h-0 flex-1 overflow-y-auto"><ConversationList compact onOpen={(id) => openConversation(id)} /></div>
                   </div>
                 ))}
+              {current === 'notifications' && <DockNotifications onFollow={() => closeOnSmallScreen(close)} />}
+              {current === 'help' && <DockHelp helpText={help?.helpText ?? ''} loading={helpLoading} onSupport={() => openDock(null)} onFollow={() => closeOnSmallScreen(close)} />}
               {current === 'support' && (chatId
                 ? <SupportChatView key={chatId} chatId={chatId} helperName={helperName} compact />
                 : <ChatList onOpen={(id) => openDock(id)} />)}
@@ -201,6 +246,73 @@ function ChatList({ onOpen }: { onOpen: (id: string) => void }) {
         <Errors errors={start.errors} />
         <Button type="submit" className="self-end px-4 py-2" disabled={start.pending || !first.trim()}>{t('common:send')}</Button>
       </form>
+    </div>
+  );
+}
+
+/** Inside the window (messenger_notifications_help): the member's notifications, the same list as the Notifications page. */
+function DockNotifications({ onFollow }: { onFollow: () => void }) {
+  const { t } = useT('notifications');
+  const { t: ts } = useT('support');
+  const { data, isLoading, unread, markRead } = useMyNotifications();
+  return (
+    <div className="flex h-full flex-col">
+      {unread > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2">
+          <p className="text-xs text-muted">{t('NotificationsPage.unread', { count: unread })}</p>
+          <button type="button" onClick={() => void markRead()} className="text-xs font-semibold text-tungsten hover:underline">{t('NotificationsPage.markAllRead')}</button>
+        </div>
+      )}
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {isLoading || !data ? <div className="p-3"><Skeleton className="h-24" /></div>
+          : data.length ? <NotificationList compact items={data} markRead={markRead} onFollow={onFollow} />
+            : <p className="px-4 py-6 text-sm text-muted">{t('NotificationsPage.emptyBody')}</p>}
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-2 text-xs">
+        <Link to="/notifications" onClick={onFollow} className="font-semibold text-tungsten hover:underline">{ts('ChatDock.seeAllNotifications')}</Link>
+        <Link to="/settings" onClick={onFollow} className="text-muted hover:text-text">{ts('ChatDock.notificationSettings')}</Link>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Inside the window (messenger_notifications_help): Joey's help text from the Help & Support page, one question per
+ * fold, then the way into the Support chat and a link to the full page (where Report a bug is).
+ */
+function DockHelp({ helpText, loading, onSupport, onFollow }: { helpText: string; loading: boolean; onSupport: () => void; onFollow: () => void }) {
+  const { t } = useT('support');
+  // The same blocks as the Help page: a blank line between sections, the first line of each is its title.
+  const sections = helpText.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
+  return (
+    <div className="flex h-full flex-col">
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {loading ? <div className="p-3"><Skeleton className="h-32" /></div> : sections.length ? (
+          <ul aria-label={t('HelpPage.helpSection')} className="divide-y divide-line">
+            {sections.map((s) => {
+              const [title, ...rest] = s.split('\n');
+              return (
+                <li key={s.slice(0, 40)}>
+                  {rest.length ? (
+                    <details className="group">
+                      <summary className="flex cursor-pointer list-none items-start justify-between gap-2 px-4 py-3 text-sm font-medium break-words hover:bg-surface-2 [&::-webkit-details-marker]:hidden">
+                        <span className="min-w-0">{title}</span>
+                        <Icon name="chevron" className="mt-0.5 size-4 shrink-0 text-muted transition group-open:rotate-180 group-open:text-tungsten" />
+                      </summary>
+                      <p className="px-4 pb-3 text-[13px] leading-relaxed text-muted break-words">{rest.join(' ')}</p>
+                    </details>
+                  ) : <p className="px-4 py-3 text-sm font-medium break-words">{title}</p>}
+                </li>
+              );
+            })}
+          </ul>
+        ) : <p className="px-4 py-6 text-sm text-muted">{t('HelpPage.beingWritten')}</p>}
+      </div>
+      <div className="flex flex-col gap-2 border-t border-line p-3">
+        <p className="text-xs text-muted">{t('ChatDock.helpStillStuck')}</p>
+        <Button type="button" onClick={onSupport} className="px-4 py-2 text-xs">{t('ChatDock.helpChat')}</Button>
+        <Link to="/help" onClick={onFollow} className="self-start text-xs text-tungsten hover:underline">{t('ChatDock.helpPageLink')}</Link>
+      </div>
     </div>
   );
 }
