@@ -28,7 +28,7 @@ const SIZES = {
 /** With the year: the month and day shrink a little so the strip fits. The strip is never under 12px tall and its year
  *  never under 9px (Joey's pick C; the coordinator: "never cut the year off"). */
 const YEAR_SIZES = {
-  sm: { month: 'text-[8px]', day: 'text-base', strip: 'h-3 min-h-3 text-[9px]' },
+  sm: { month: 'text-[9px]', day: 'text-base', strip: 'h-3 min-h-3 text-[9px]' },
   md: { month: 'text-[9px]', day: 'text-xl', strip: 'h-[13px] min-h-3 text-[10px]' },
   lg: { month: 'text-[11px]', day: 'text-[26px]', strip: 'h-4 min-h-3 text-[11px]' },
   xl: { month: 'text-[13px]', day: 'text-[32px]', strip: 'h-5 min-h-3 text-[13px]' },
