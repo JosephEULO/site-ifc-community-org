@@ -170,8 +170,11 @@ async function messageRecipients(env, actor, url) {
       and (coalesce(p.is_demo, 0) = 0 or ?3 = 1)
       and (lower(p.handle) like '%' || ?2 || '%' escape '\\' or lower(p.display_name) like '%' || ?2 || '%' escape '\\')
       and not exists (select 1 from member_blocks x where (x.blocker_id = ?1 and x.blocked_id = p.id) or (x.blocker_id = p.id and x.blocked_id = ?1))
-    order by case when lower(p.handle) = ?5 then 0 when lower(p.handle) like ?2 || '%' escape '\\' or lower(p.display_name) like ?2 || '%' escape '\\' then 1 else 2 end,
-      p.display_name limit 200`).bind(v.id, like, v.demo ? 1 : 0, (await connectionsOn(env)) ? 1 : 0, q, (await staffMessageAnyone(env, v)) ? 1 : 0).all();
+    -- The same order the Worker re-scores by (exact handle, starts with, a word starts with, anywhere; people you can
+    -- write to first), so the 200 rows kept are the best ones even in a big community (code check L1).
+    order by case when lower(p.handle) = ?5 then 0 when lower(p.handle) like ?2 || '%' escape '\\' or lower(p.display_name) like ?2 || '%' escape '\\' then 1
+        when lower(p.display_name) like '% ' || ?2 || '%' escape '\\' or lower(p.display_name) like '%-' || ?2 || '%' escape '\\' then 2 else 3 end,
+      can_message desc, p.display_name limit 200`).bind(v.id, like, v.demo ? 1 : 0, (await connectionsOn(env)) ? 1 : 0, q, (await staffMessageAnyone(env, v)) ? 1 : 0).all();
   const score = (p) => {
     const h = p.handle.toLowerCase(); const n = p.display_name.toLowerCase();
     if (h === q) return 4;
