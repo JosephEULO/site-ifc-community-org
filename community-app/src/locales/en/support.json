@@ -156,7 +156,8 @@
     "helpChat": "Chat with Support",
     "helpPageLink": "Report a bug and more on the Help page",
     "quickHelp": "Quick help",
-    "contactTeam": "Contact the team"
+    "contactTeam": "Contact the team",
+    "phoneSupportSub": "Quick answers, or message the team."
   },
   "ChatList": {
     "open": "Open",

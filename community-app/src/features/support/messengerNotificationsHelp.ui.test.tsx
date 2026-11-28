@@ -96,6 +96,8 @@ describe('Notifications and Help in the chat window (messenger_notifications_hel
       expect(within(tabs).getByRole('tab', { name: /Support/ })).toHaveAttribute('aria-selected', 'true');
       const panel = await screen.findByRole('tabpanel');
       expect(await within(panel).findByText('Quick help')).toBeInTheDocument();
+      // One short line under the Support heading on a phone.
+      expect(screen.getByText('Quick answers, or message the team.')).toBeInTheDocument();
       expect(within(panel).getByRole('link', { name: 'Report a bug and more on the Help page' })).toHaveAttribute('href', '/help');
       expect(within(panel).queryByLabelText('Start a new chat')).toBeNull();
       await user.click(within(panel).getByRole('button', { name: 'Contact the team' }));

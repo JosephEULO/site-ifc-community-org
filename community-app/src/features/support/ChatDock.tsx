@@ -165,8 +165,9 @@ export function ChatDock() {
               )}
               <div className="min-w-0 flex-1">
                 <p id={titleId} className="font-display text-lg leading-tight break-words">{t(`ChatDock.tabs.${current}`)}</p>
-                <p className="break-words text-[11px] text-muted">
-                  {current === 'lounge' ? t('ChatDock.loungeSub') : current === 'messages' ? t('ChatDock.messagesSub') : current === 'notifications' ? t('ChatDock.notificationsSub') : current === 'help' ? t('ChatDock.helpSub') : help?.helperOn ? t('ChatDock.helperSub', { name: helperName }) : t('ChatDock.personSub')}
+                {/* On a phone the line stays on one line (Joey, 2026-11-28: "Shorten the wording under support so it fits on only one line"). */}
+                <p className={clsx('text-[11px] text-muted', fourUp ? 'truncate' : 'break-words')}>
+                  {current === 'lounge' ? t('ChatDock.loungeSub') : current === 'messages' ? t('ChatDock.messagesSub') : current === 'notifications' ? t('ChatDock.notificationsSub') : current === 'help' ? t('ChatDock.helpSub') : fourUp ? t('ChatDock.phoneSupportSub') : help?.helperOn ? t('ChatDock.helperSub', { name: helperName }) : t('ChatDock.personSub')}
                 </p>
               </div>
               <button type="button" onClick={close} aria-label={t('ChatDock.minimise')} className="p-1.5 text-muted hover:text-tungsten">
