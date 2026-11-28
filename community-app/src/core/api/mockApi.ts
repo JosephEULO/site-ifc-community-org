@@ -586,6 +586,8 @@ export function getAdminSummary(claimed: Viewer): Promise<AdminSummary | null> {
 
 /** Spaces the viewer may post into. Indie Film Lab appears only for approved Lab members. */
 export function postableSpaces(claimed: Viewer): Space[] {
+  // The preview's Rooms aren't the live site's: on a live backend offer none rather than demo names.
+  if (IS_LIVE) return [];
   const viewer = trusted(claimed);
   return spaceStore.all().filter((s) => adminStore.isSpaceModuleOn(s.id, 'activity') && canParticipateInSpace(viewer, s) && (s.visibility === 'public' || s.visibility === 'members' || viewer.spaceIds.includes(s.id)));
 }
@@ -2024,7 +2026,11 @@ function checkProject(input: ProjectInput) {
 }
 
 /** Moderators and the super-admin create projects and challenges (Joey, 2026-11-12). */
+/** The preview's project list only lives in this browser; the live site saves projects once they're ported. */
+const PROJECTS_NOT_LIVE = 'Projects can’t be saved on the live site yet.';
+
 export function createProject(claimed: Viewer, input: ProjectInput): Promise<WriteResult<ProjectPreview>> {
+  if (IS_LIVE) return delay({ ok: false, errors: [PROJECTS_NOT_LIVE] });
   const viewer = trusted(claimed);
   if (!viewer.member || !canManageCommunityContent(viewer)) return delay({ ok: false, errors: [CONTENT_ONLY] });
   const { errors, title, stage, summary, lookingFor, deadline } = checkProject(input);
@@ -2046,6 +2052,7 @@ export function createProject(claimed: Viewer, input: ProjectInput): Promise<Wri
 
 /** Moderators and the super-admin change any project or challenge: details, dates and status. */
 export function updateProject(claimed: Viewer, projectId: string, input: ProjectInput): Promise<WriteResult<ProjectPreview>> {
+  if (IS_LIVE) return delay({ ok: false, errors: [PROJECTS_NOT_LIVE] });
   const viewer = trusted(claimed);
   if (!viewer.member || !canManageCommunityContent(viewer)) return delay({ ok: false, errors: [CONTENT_ONLY] });
   const project = projectStore.byId(projectId);
@@ -2072,6 +2079,7 @@ export function updateProject(claimed: Viewer, projectId: string, input: Project
 
 /** A project's or challenge's picture: moderators and the super-admin. */
 export function setProjectPicture(claimed: Viewer, projectId: string, picture: PictureChoice | null): Promise<WriteResult<ProjectPreview>> {
+  if (IS_LIVE) return delay({ ok: false, errors: [PROJECTS_NOT_LIVE] });
   const viewer = trusted(claimed);
   if (!viewer.member || !canManageCommunityContent(viewer)) return delay({ ok: false, errors: [CONTENT_ONLY] });
   const project = projectStore.byId(projectId);

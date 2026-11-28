@@ -37,6 +37,12 @@ describe.each(['cloudflare', 'supabase'])('joinState on the %s backend', (backen
     expect(joinState(tony, room({ visibility: 'private' }))).toBe('invite-only');
   });
 
+  it('offers no demo Rooms to post in and saves no demo projects', async () => {
+    const { postableSpaces, createProject } = await load();
+    expect(postableSpaces(tony)).toEqual([]);
+    expect((await createProject(tony, { title: 'X', stage: 'development', summary: '', lookingFor: [], deadline: null } as never)).ok).toBe(false);
+  });
+
   it('asks only a signed-out visitor to join the Collective', async () => {
     const { joinState } = await load();
     expect(joinState(visitor, room({}))).toBe('sign-in');
