@@ -456,7 +456,6 @@
     "noMatch": "Ningún miembro coincide.",
     "findHint": "Escribe el nombre o el @usuario de un miembro.",
     "searching": "Buscando…",
-    "noRecipient": "Nadie con ese nombre o usuario acepta tus mensajes.",
     "change": "Cambiar",
     "checking": "Comprobando…",
     "existing": "Ya tienes una conversación con {{name}}.",

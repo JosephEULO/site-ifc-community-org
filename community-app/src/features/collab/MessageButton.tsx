@@ -98,12 +98,12 @@ export function NewMessageDialog({ onClose, onOpen }: { onClose: () => void; onO
   const me = viewer.member?.id;
   const settled = useSettled(query);
   const term = findOn ? recipientQuery(settled) : query.trim();
-  const { data: found = [], isFetching } = useQuery({
+  const { data: found = [], isFetching } = useQuery<(MemberCard & Partial<Pick<RecipientCard, 'canMessage'>>)[]>({
     queryKey: [findOn ? 'message-recipients' : 'new-message-search', term.toLowerCase(), me, version],
     queryFn: () => (findOn ? findMessageRecipients(viewer, term) : findMentionCandidates(viewer, term)),
     enabled: !picked && term.length > 0,
   });
-  const results: (MemberCard & Partial<Pick<RecipientCard, 'canMessage'>>)[] = (found as MemberCard[]).filter((m) => m.id !== me && !m.isAi && !(m as { deletedAt?: string }).deletedAt).slice(0, 8);
+  const results: (MemberCard & Partial<Pick<RecipientCard, 'canMessage'>>)[] = found.filter((m) => m.id !== me && !m.isAi && !(m as { deletedAt?: string }).deletedAt).slice(0, 8);
   const closed = (m: (typeof results)[number]) => m.canMessage === false;
   const demo = findOn && Boolean(picked?.isDemo);
   const { data: canCheck, isLoading: checking } = useQuery({ queryKey: ['can-message', picked?.id, me, version], queryFn: () => canMessage(viewer, picked!.id), enabled: Boolean(picked) && !demo });
@@ -141,10 +141,10 @@ export function NewMessageDialog({ onClose, onOpen }: { onClose: () => void; onO
                     <button type="button" tabIndex={findOn ? -1 : undefined} onMouseEnter={() => setActive(i)} onClick={() => choose(m)} disabled={closed(m)}
                       className={clsx('flex w-full items-center gap-3 px-3 py-2.5 text-start', closed(m) ? 'cursor-default' : 'hover:bg-surface-2', findOn && i === active && 'bg-surface-2 shadow-[inset_2px_0_0] shadow-tungsten')}>
                       <Avatar member={m} size="sm" />
-                      <span className={clsx('min-w-0', closed(m) && 'opacity-70')}>
-                        <span className="block truncate font-medium">{m.displayName}</span>
-                        <span className="block truncate text-xs text-muted">@{m.handle}</span>
-                        {closed(m) && <span className="block text-xs text-muted">{t('NewMessage.notTakingShort')}</span>}
+                      <span className="min-w-0">
+                        <span className={clsx('block truncate font-medium', closed(m) && 'opacity-70')}>{m.displayName}</span>
+                        <span className={clsx('block truncate text-xs text-muted', closed(m) && 'opacity-70')}>@{m.handle}</span>
+                        {closed(m) && <span className="block text-xs text-text">{t('NewMessage.notTakingShort')}</span>}
                       </span>
                     </button>
                   </li>

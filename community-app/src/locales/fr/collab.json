@@ -456,7 +456,6 @@
     "noMatch": "Aucun membre ne correspond.",
     "findHint": "Tapez le nom ou l’@identifiant d’un membre.",
     "searching": "Recherche…",
-    "noRecipient": "Personne avec ce nom ou cet identifiant n’accepte vos messages.",
     "change": "Changer",
     "checking": "Vérification…",
     "existing": "Vous avez déjà une conversation avec {{name}}.",

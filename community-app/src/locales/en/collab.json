@@ -456,7 +456,6 @@
     "noMatch": "No members match that.",
     "findHint": "Type a member’s name or @handle.",
     "searching": "Searching…",
-    "noRecipient": "No one by that name or handle takes messages from you.",
     "change": "Change",
     "checking": "Checking…",
     "existing": "You already have a conversation with {{name}}.",
