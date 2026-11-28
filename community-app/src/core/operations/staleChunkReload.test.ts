@@ -30,4 +30,16 @@ describe('reload once when a page file from an older version is gone', () => {
     win.dispatchEvent(new Event('vite:preloadError', { cancelable: true }));
     expect(reload).toHaveBeenCalledTimes(2);
   });
+  it('does not reload when the browser blocks storage, so a missing file can never loop', () => {
+    const target = new EventTarget();
+    const reload = vi.fn();
+    const blocked = () => { throw new Error('blocked'); };
+    const win = Object.assign(target, { sessionStorage: { getItem: blocked, setItem: blocked }, location: { reload } }) as unknown as Window;
+    installStaleChunkReload(win, () => 1_000_000);
+    const event = new Event('vite:preloadError', { cancelable: true });
+    win.dispatchEvent(event);
+    win.dispatchEvent(new Event('vite:preloadError', { cancelable: true }));
+    expect(reload).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(false);
+  });
 });

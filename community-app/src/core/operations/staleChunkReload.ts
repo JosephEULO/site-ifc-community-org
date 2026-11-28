@@ -10,9 +10,9 @@ const WINDOW_MS = 60_000;
 export function installStaleChunkReload(win: Window = window, now: () => number = Date.now) {
   win.addEventListener('vite:preloadError', (event) => {
     let last = 0;
-    try { last = Number(win.sessionStorage.getItem(KEY)) || 0; } catch { /* storage blocked: still reload once below */ }
+    try { last = Number(win.sessionStorage.getItem(KEY)) || 0; } catch { return; } // storage blocked: no guard, no reload
     if (now() - last < WINDOW_MS) return;
-    try { win.sessionStorage.setItem(KEY, String(now())); } catch { /* ignore */ }
+    try { win.sessionStorage.setItem(KEY, String(now())); } catch { return; } // no guard, no reload: the error screen shows, as before
     event.preventDefault();
     win.location.reload();
   });
