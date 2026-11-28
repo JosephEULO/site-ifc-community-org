@@ -173,4 +173,15 @@ describe('applications, the Spotlight and saved listings', () => {
     expect(mine.applicants).toEqual({ cc1: 2 });
     expect(await cf.listMyPostings(visitor)).toEqual({ calls: [], jobs: [], applicants: {} });
   });
+
+  it('listing archive: marks archived rows and deletes through the data service', async () => {
+    script['GET /jobs/j1'] = { body: { ...jobRow, status: 'closed', archived_at: '2026-11-28T09:00:00Z' } };
+    expect((await cf.getJob(me, 'j1'))!.archived).toBe(true);
+    script['GET /casting-calls/cc1'] = { body: callRow };
+    expect((await cf.getCastingCall(me, 'cc1'))!.archived).toBeUndefined();
+    script['POST /casting-calls/cc1/delete'] = { body: true };
+    expect(await cf.deleteListing(me, { castingCallId: 'cc1' })).toEqual({ ok: true, value: true });
+    script['POST /jobs/j1/delete'] = refusal('That job isn’t yours to delete.');
+    expect(await cf.deleteListing(me, { jobId: 'j1' })).toEqual({ ok: false, errors: ['That job isn’t yours to delete.'] });
+  });
 });

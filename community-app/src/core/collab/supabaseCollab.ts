@@ -228,6 +228,8 @@ export const listApplications: typeof Mock.listApplications = async (_claimed, t
 export const setListingFeatured: typeof Mock.setListingFeatured = async (_claimed, target, featured) =>
   done(await rpc('set_listing_featured', { call: 'castingCallId' in target ? target.castingCallId : null, job: 'jobId' in target ? target.jobId : null, featured }));
 
+/** Deleting listings is built on the Cloudflare data service only (no new Supabase changes while the community moves). */
+export const deleteListing: typeof Mock.deleteListing = async () => ({ ok: false, errors: ['Deleting listings isn’t available here yet.'] });
 export const listSavedListings: typeof Mock.listSavedListings = async (claimed) => {
   if (!uid(claimed)) return [];
   const { data } = await db().from('saved_listings').select('casting_call_id, job_id');

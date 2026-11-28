@@ -410,6 +410,10 @@
       "label": "Todo lo guardado en Guardados",
       "description": "Guardados (en el menú) también muestra los proyectos, castings y trabajos que un miembro guardó, cada uno en su propio grupo con su número, junto a los miembros y publicaciones guardados. Cada grupo aparece solo mientras su página está encendida. Apagado: Guardados muestra solo miembros y publicaciones. Empieza apagado."
     },
+    "listing_archive": {
+      "label": "Archivar anuncios cerrados",
+      "description": "Cada día se archivan los castings y trabajos que cerraron (o se cubrieron) hace 90 días o más: salen de la navegación, pero quien los publicó, el equipo y quien los guardó todavía los ven, marcados como Archivado. Nada se borra solo. Quien lo publicó o el Super Admin puede borrar un casting o trabajo tras un paso de confirmación; eso también lo quita de Guardados de todos y borra sus postulaciones. Apagado: nada se archiva y no hay botón Borrar. Empieza apagado."
+    },
     "search_member_cards": {
       "label": "Tarjetas de miembros en la búsqueda",
       "description": "La búsqueda muestra los miembros que encuentra con las mismas tarjetas de la página de Miembros: una foto grande, el aviso de En línea, su nombre, su rol y su ciudad, sus habilidades y un botón Conectar. Apagado: una línea corta por miembro. Empieza apagado."

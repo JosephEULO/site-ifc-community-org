@@ -11,6 +11,7 @@ import { JobForm } from './JobForm';
 import { ApplicationsPanel, ApplyDialog } from './Applications';
 import { listingStill, MemberChip, Poster, shortDate } from './shared';
 import { useCollabLabels } from './labels';
+import { DeleteListingButton } from '@/features/studio/opportunities/parts';
 
 const DEPARTMENTS = JOB_DEPARTMENTS;
 /** The job form (Job Board module, 2026-11-16). */
@@ -94,6 +95,7 @@ export function JobPage() {
           <div className="mt-5 flex flex-wrap gap-3">
             {!isPoster && !closed && (access.canApplyJob ? <Button type="button" onClick={() => setApplying(true)}>{t('JobPage.apply')}</Button> : <p className="text-sm text-muted">{t('JobPage.signIn')}</p>)}
             {canEdit && <Button type="button" variant="secondary" onClick={() => setEditing(true)}>{t('JobPage.edit')}</Button>}
+            <DeleteListingButton target={{ jobId: job.id }} canDelete={isPoster} title={job.title} />
           </div>
           <ApplicationsPanel target={{ jobId: job.id }} isPoster={isPoster} />
         </div>

@@ -800,6 +800,25 @@ export function toggleSavedListing(claimed: Viewer, target: ListingRef): Promise
   return ok(!on);
 }
 
+/** Listing archive module: the owner or the Super Admin deletes a casting call or job, with its applications and saves. */
+export function deleteListing(claimed: Viewer, target: ListingRef): Promise<WriteResult<true>> {
+  const v = trusted(claimed);
+  const me = v.member?.id;
+  if (!me) return fail('Sign in first.');
+  if (!adminStore.isModuleOn('listing_archive')) return fail('Deleting listings is switched off right now.');
+  const words = 'castingCallId' in target ? 'casting call' : 'job';
+  const row = 'castingCallId' in target ? state.calls.find((c) => c.id === target.castingCallId) : state.jobs.find((j) => j.id === target.jobId);
+  if (!row || (row.postedById !== me && !isSuperAdmin(v))) return fail(`That ${words} isn’t yours to delete.`);
+  const key = listingKey(target);
+  set({
+    calls: state.calls.filter((c) => !('castingCallId' in target && c.id === target.castingCallId)),
+    jobs: state.jobs.filter((j) => !('jobId' in target && j.id === target.jobId)),
+    applications: state.applications.filter((a) => ('castingCallId' in target ? a.castingCallId !== target.castingCallId : a.jobId !== target.jobId)),
+    savedListings: state.savedListings.filter((x) => x.key !== key),
+  });
+  return ok(true);
+}
+
 /** Everything you applied to, newest first, with what it was for. */
 export function listMyApplications(claimed: Viewer): Promise<MyApplication[]> {
   const me = trusted(claimed).member?.id;

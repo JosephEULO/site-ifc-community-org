@@ -410,6 +410,10 @@
       "label": "Everything saved on Saved",
       "description": "Saved (in the menu) also lists the projects, casting calls and jobs a member saved, each in its own group with a count, beside saved members and posts. Each group shows only while its page is switched on. Off: Saved shows members and posts only. Starts off."
     },
+    "listing_archive": {
+      "label": "Archive closed listings",
+      "description": "Every day, casting calls and jobs that closed (or were filled) 90 days ago or more are archived: they leave browsing, but their poster, the team and anyone who saved them still see them, marked Archived. Nothing is deleted on its own. The poster or the Super Admin can delete a casting call or job, after a confirm step; that also takes it out of everyone’s Saved and removes its applications. Off: nothing is archived and there is no Delete button. Starts off."
+    },
     "search_member_cards": {
       "label": "Member cards in search",
       "description": "Search shows the members it finds as the same cards as the Members page: a big photo, the Online sign, their name, role and city, their skills and a Connect button. Off: one short line per member. Starts off."

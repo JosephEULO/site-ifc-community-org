@@ -62,6 +62,8 @@ export const setApplicationStatus = api.setApplicationStatus;
 export const setListingFeatured = api.setListingFeatured;
 export const listSavedListings = api.listSavedListings;
 export const toggleSavedListing = api.toggleSavedListing;
+// Listing archive module (Joey, 2026-11-28): the owner or the Super Admin deletes a listing for good.
+export const deleteListing = api.deleteListing;
 export const listMyApplications = api.listMyApplications;
 export const listMyPostings = api.listMyPostings;
 export * from './opportunities';

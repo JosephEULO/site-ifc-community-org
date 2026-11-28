@@ -90,7 +90,15 @@
     "applicants_one": "candidature",
     "applicants_other": "candidatures",
     "applicantsTitle_one": "{{count}} candidature",
-    "applicantsTitle_other": "{{count}} candidatures"
+    "applicantsTitle_other": "{{count}} candidatures",
+    "archived": "Archivé",
+    "archivedNote": "Archivé : il a fermé il y a plus de 90 jours, donc seuls son auteur, l’équipe et les membres qui l’ont enregistré peuvent le voir.",
+    "delete": "Supprimer",
+    "deleteCall": "Supprimer ce casting pour de bon ? Ses candidatures partent avec lui, et il quitte les Enregistrés de chacun.",
+    "deleteJob": "Supprimer cette offre pour de bon ? Ses candidatures partent avec elle, et elle quitte les Enregistrés de chacun.",
+    "deleteForGood": "Supprimer pour de bon",
+    "keepIt": "Le garder",
+    "deleting": "Suppression…"
   },
   "Common": {
     "joinFree": "Rejoindre gratuitement",

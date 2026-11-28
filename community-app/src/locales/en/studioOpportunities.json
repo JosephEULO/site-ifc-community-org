@@ -90,7 +90,15 @@
     "applicants_one": "applicant",
     "applicants_other": "applicants",
     "applicantsTitle_one": "{{count}} applicant",
-    "applicantsTitle_other": "{{count}} applicants"
+    "applicantsTitle_other": "{{count}} applicants",
+    "archived": "Archived",
+    "archivedNote": "Archived: it closed more than 90 days ago, so only its poster, the team and members who saved it can see it.",
+    "delete": "Delete",
+    "deleteCall": "Delete this casting call for good? Its applications go with it, and it leaves everyone’s Saved.",
+    "deleteJob": "Delete this job for good? Its applications go with it, and it leaves everyone’s Saved.",
+    "deleteForGood": "Delete for good",
+    "keepIt": "Keep it",
+    "deleting": "Deleting…"
   },
   "Common": {
     "joinFree": "Join free",

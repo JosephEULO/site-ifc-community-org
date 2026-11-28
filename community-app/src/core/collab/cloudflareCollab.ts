@@ -109,7 +109,7 @@ export const resolveChatReport: typeof Mock.resolveChatReport = async (_claimed,
 export {
   getProjectDetail, requestToJoin, answerJoinRequest, withdrawJoinRequest, leaveProject, postingAccess, listCastingCalls, getCastingCall,
   saveCastingCall, listJobs, getJob, saveJob, apply, listApplications, setApplicationStatus, setListingFeatured, listSavedListings,
-  toggleSavedListing, listMyApplications, listMyPostings,
+  toggleSavedListing, listMyApplications, listMyPostings, deleteListing,
 } from './cloudflareListings';
 export * from './cloudflareFilms';
 

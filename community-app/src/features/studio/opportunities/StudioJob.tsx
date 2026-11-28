@@ -11,7 +11,7 @@ import { ApplicationsPanel, ApplyDialog } from '@/features/collab/Applications';
 import { JobForm } from '@/features/collab/JobForm';
 import { MemberChip, shortDate } from '@/features/collab/shared';
 import { goldButton, outlineButton, Pill, StudioCard } from '../kit';
-import { DeadlinePill, SaveListingButton, SpotlightButton, useSavedListings } from './parts';
+import { DeadlinePill, DeleteListingButton, SaveListingButton, SpotlightButton, useSavedListings } from './parts';
 import { DeptTile, kindLabel } from './StudioJobs';
 import { deptText, experienceText, payTypeText, unionText } from './labels';
 import { useT } from '@/core/i18n';
@@ -62,6 +62,7 @@ export function StudioJob() {
                 <Pill tone="violet">{kindLabel(job.kind)}</Pill>
                 {job.remote && <Pill tone="blue">{t('Common.remote')}</Pill>}
                 {job.status !== 'open' ? <Pill tone="neutral">{job.status === 'filled' ? t('Parts.filled') : t('Parts.closed')}</Pill> : <DeadlinePill applyBy={job.applyBy} />}
+                {job.archived && <Pill tone="neutral">{t('Parts.archived')}</Pill>}
               </div>
               <p className="studio-eyebrow">{deptText(job.department)}</p>
               <h1 className="font-display text-4xl leading-tight sm:text-5xl">{job.title}</h1>
@@ -85,9 +86,11 @@ export function StudioJob() {
             {canApply && <button type="button" className={clsx(goldButton, 'w-full py-3 text-base')} onClick={() => setApplying(true)}>{t('Common.applyNow')}</button>}
             {!isPoster && !closed && !access.canApplyJob && <p className="text-sm text-text/85">{t('Job.notInPlan')} <Link to="/settings#membership" className="text-tungsten hover:underline">{t('Parts.seeTiers')}</Link></p>}
             {closed && <p className="text-sm text-text/85">{job.status === 'filled' ? t('Job.filled') : t('Job.closed')}</p>}
+            {job.archived && <p className="text-sm text-text/85">{t('Parts.archivedNote')}</p>}
             <span className="flex items-center gap-2 text-sm"><SaveListingButton target={{ jobId: job.id }} saved={saved.has(`job:${job.id}`)} title={job.title} />{saved.has(`job:${job.id}`) ? t('Common.saved') : t('Common.saveForLater')}</span>
             {canEdit && <button type="button" className={outlineButton} onClick={() => setEditing(true)}>{t('Job.edit')}</button>}
             <SpotlightButton target={{ jobId: job.id }} featured={Boolean(job.featured)} title={job.title} />
+            <DeleteListingButton target={{ jobId: job.id }} canDelete={isPoster} title={job.title} />
           </StudioCard>
         </aside>
       </div>

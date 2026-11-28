@@ -89,6 +89,8 @@ export interface CastingCall {
   auditionNotes?: string;
   /** Picked by staff for the Spotlight. */
   featured?: boolean;
+  /** Archived 90 days after it closed (listing archive module): only the owner, the team and savers still see it. */
+  archived?: boolean;
 }
 export type NewCastingCall = Pick<CastingCall, 'title' | 'roleName' | 'description' | 'paid' | 'pay' | 'shootDates' | 'location' | 'remote' | 'applyBy'>
   & { projectId?: string | null; status?: CastingCall['status'] }
@@ -108,6 +110,8 @@ export interface Job {
   payType?: PayType | null;
   unionStatus?: UnionStatus | null;
   featured?: boolean;
+  /** Archived 90 days after it closed or filled (listing archive module). */
+  archived?: boolean;
 }
 export type NewJob = Pick<Job, 'title' | 'kind' | 'department' | 'rate' | 'dates' | 'location' | 'remote' | 'description' | 'applyBy'> & { status?: Job['status'] }
   & Partial<Pick<Job, 'positions' | 'experience' | 'payType' | 'unionStatus'>>;
