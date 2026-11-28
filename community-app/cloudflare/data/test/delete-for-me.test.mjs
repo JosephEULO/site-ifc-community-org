@@ -15,7 +15,7 @@ async function person(name, handle) {
   const token = 'del' + String(++n).padStart(4, '0') + 'd'.repeat(40);
   await w.db.batch([
     w.db.prepare("insert into profiles (id, email, display_name, handle, platform_role, location) values (?1, ?2, ?3, ?4, 'member', '')").bind(id, `${handle}@example.test`, name, handle),
-    w.db.prepare('insert into account_settings (profile_id) values (?1)').bind(id),
+    w.db.prepare("insert into account_settings (profile_id, who_can_message) values (?1, 'everyone')").bind(id),
     w.db.prepare('insert into sessions (token_hash, profile_id, expires_at) values (?1, ?2, ?3)').bind(await sha256Hex(token), id, new Date(Date.now() + 86400e3).toISOString()),
     w.db.prepare('insert into space_members (space_id, profile_id) values (?1, ?2)').bind(LOUNGE, id),
   ]);
@@ -35,7 +35,7 @@ before(async () => {
 });
 after(() => w?.mf.dispose());
 
-test('starts off: migration 0016 adds the switch as off, and every delete is refused', async () => {
+test('starts off: migration 0017 adds the switch as off, and every delete is refused', async () => {
   assert.equal((await w.db.prepare("select enabled from community_modules where id = 'delete_notifications_messages'").first()).enabled, 0);
   await notice(ana, 'a');
   assert.deepEqual((await post(ana, '/notifications/delete', {})).body.errors, ['Deleting notifications is switched off right now.']);

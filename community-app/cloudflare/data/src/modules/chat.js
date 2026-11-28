@@ -63,7 +63,7 @@ const connectionsOn = async (env) => ((await env.DB.prepare("select enabled from
 
 /**
  * The delete_notifications_messages switch (Joey, 2026-11-28: "Allow members to delete notifications and messages"): on only
- * when its row says so (a missing row is off). Its columns come with migration 0016, so nothing reads them while it's off.
+ * when its row says so (a missing row is off). Its columns come with migration 0017, so nothing reads them while it's off.
  */
 export const deleteForMeOn = async (env) => ((await env.DB.prepare("select enabled from community_modules where id = 'delete_notifications_messages'").first())?.enabled ?? 0) === 1;
 
