@@ -46,7 +46,6 @@
   },
   "UserMenu": {
     "accountMenu": "Account menu",
-    "admin": "Admin",
     "viewMyProfile": "View My Profile",
     "myProfile": "My Profile",
     "editProfile": "Edit Profile",
