@@ -136,6 +136,7 @@ async function canReadPostFile(env, v, name) {
 }
 
 /** private.can_read_portfolio_file(name): their own, or a member whose full profile the asker may see (sees_full_profile). */
+const isBugScreenshot = async (env, path) => Boolean(await env.DB.prepare('select 1 from bug_report_screenshots where path = ?1').bind(path).first());
 async function canReadPortfolioFile(env, v, name) {
   const owner = part(name, 1);
   if (!isUuid(owner)) return false;
@@ -155,7 +156,9 @@ async function canReadResource(env, v, resourceId) {
 async function canReadMedia(env, v, bucket, path) {
   switch (bucket) {
     case 'pictures': return true;
-    case 'post-images': return canReadPostFile(env, v, path);
+    // A bug report's screenshot is also read by the support team (moderators and the Super Admin); the reporter reads it
+    // as its owner (Joey, Nov 28: screenshots on Report a Bug).
+    case 'post-images': return (await canReadPostFile(env, v, path)) || (v.staff && (await isBugScreenshot(env, path)));
     case 'portfolio': return canReadPortfolioFile(env, v, path);
     case 'originals': return v.superAdmin;
     case 'resources': {
