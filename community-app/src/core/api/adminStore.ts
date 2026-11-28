@@ -60,6 +60,9 @@ export const COMMUNITY_MODULES = [
   { id: 'facebook_email_fallback', label: 'Facebook email fallback', description: 'Facebook sometimes signs a person in but keeps their email back. With this on, the site asks them to type their email and confirm it with the usual 6-digit code; only then is their Facebook login linked (to the account with that email, or a new one). Nobody is stuck, and an email is never guessed. Off: they are told Facebook didn’t share an email and can use an emailed code instead. Starts off.' },
   // Online dots and search cards (Joey, 2026-11-27). Both start off.
   { id: 'online_dots', label: 'Online dot on every photo', description: 'A small green dot on a member’s photo while they’re online, everywhere their photo shows: search, posts, comments, member lists, messages and the top bar, not only their profile. Members who turn off “Show when I’m online” in Settings never get the dot. Starts off.' },
+  // Member card links (Joey, 2026-11-28: "make all primary roles, and Locations links to show everyone with that role or from
+  // that location"). Starts off.
+  { id: 'member_card_links', label: 'Role and city links on member cards', description: 'On the Members page and member cards in search, a member’s primary role and their city become links: the role shows everyone with that role, the city everyone from there. A short title like DoP still links to the full role. Off: plain text. Starts off.' },
   { id: 'search_member_cards', label: 'Member cards in search', description: 'Search shows the members it finds as the same cards as the Members page: a big photo, the Online sign, their name, role and city, their skills and a Connect button. Off: one short line per member. Starts off.' },
   // Find members in New message (Joey, 2026-11-27: "Alow everyon to send a message from here", "Allow members to find other
   // members by typing in thier name or handle"). Starts off.
@@ -77,7 +80,7 @@ export const COMMUNITY_MODULES = [
 ] as const;
 /** Modules that start switched off until the Super Admin turns them on. */
 // Demo content starts on in the preview only (not in tests, which switch it on themselves); off on the live site.
-export const MODULES_OFF_BY_DEFAULT: ReadonlySet<string> = new Set(['fiscal_sponsorship', 'legal_policies', 'signin_passkeys', 'signin_apple', 'facebook_email_fallback', 'admin_in_profile_menu', 'lab_page_look', 'online_dots', 'search_member_cards', 'message_member_search', 'messenger_notifications_help', 'member_score', 'badges', 'role_colors', 'event_networking', 'onboarding', 'turnstile', 'posthog', 'realtime_video', 'web_analytics', 'newsletter', 'push_notifications', 'report_bug', ...(BACKEND !== 'supabase' && import.meta.env.MODE !== 'test' ? [] : ['demo_content'])]);
+export const MODULES_OFF_BY_DEFAULT: ReadonlySet<string> = new Set(['fiscal_sponsorship', 'legal_policies', 'signin_passkeys', 'signin_apple', 'facebook_email_fallback', 'admin_in_profile_menu', 'lab_page_look', 'online_dots', 'member_card_links', 'search_member_cards', 'message_member_search', 'messenger_notifications_help', 'member_score', 'badges', 'role_colors', 'event_networking', 'onboarding', 'turnstile', 'posthog', 'realtime_video', 'web_analytics', 'newsletter', 'push_notifications', 'report_bug', ...(BACKEND !== 'supabase' && import.meta.env.MODE !== 'test' ? [] : ['demo_content'])]);
 export type CommunityModuleId = (typeof COMMUNITY_MODULES)[number]['id'];
 
 /** Switches each Space has. */

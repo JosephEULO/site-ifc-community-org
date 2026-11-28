@@ -372,6 +372,10 @@
       "label": "Ponto online em cada foto",
       "description": "Um pequeno ponto verde na foto de um membro enquanto ele está online, em todos os lugares onde a foto aparece: busca, publicações, comentários, listas de membros, mensagens e a barra superior, não só no perfil. Membros que desligam “Mostrar quando estou online” nas Configurações nunca recebem o ponto. Começa desligado."
     },
+    "member_card_links": {
+      "label": "Links de função e cidade nos cartões de membros",
+      "description": "Na página Membros e nos cartões de membros da busca, a função principal e a cidade de um membro viram links: a função mostra todos com essa função, a cidade todos de lá. Um título curto como DoP também leva à função completa. Desligado: texto simples. Começa desligado."
+    },
     "search_member_cards": {
       "label": "Cartões de membros na busca",
       "description": "A busca mostra os membros encontrados com os mesmos cartões da página Membros: uma foto grande, o sinal Online, o nome, a função e a cidade, as habilidades e um botão Conectar. Desligado: uma linha curta por membro. Começa desligado."

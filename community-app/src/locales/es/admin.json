@@ -372,6 +372,10 @@
       "label": "Punto de conexión en cada foto",
       "description": "Un pequeño punto verde en la foto de un miembro mientras está conectado, en todos los lugares donde aparece su foto: búsqueda, publicaciones, comentarios, listas de miembros, mensajes y la barra superior, no solo en su perfil. Los miembros que desactivan “Mostrar cuando estoy conectado” en Ajustes nunca tienen el punto. Empieza apagado."
     },
+    "member_card_links": {
+      "label": "Enlaces de rol y ciudad en las tarjetas de miembros",
+      "description": "En la página de Miembros y en las tarjetas de miembros de la búsqueda, el rol principal y la ciudad de cada miembro se vuelven enlaces: el rol muestra a todos con ese rol y la ciudad a todos los de allí. Un título corto como DoP enlaza igualmente al rol completo. Apagado: texto normal. Empieza apagado."
+    },
     "search_member_cards": {
       "label": "Tarjetas de miembros en la búsqueda",
       "description": "La búsqueda muestra los miembros que encuentra con las mismas tarjetas de la página de Miembros: una foto grande, el aviso de En línea, su nombre, su rol y su ciudad, sus habilidades y un botón Conectar. Apagado: una línea corta por miembro. Empieza apagado."

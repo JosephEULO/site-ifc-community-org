@@ -372,6 +372,10 @@
       "label": "Point en ligne sur chaque photo",
       "description": "Un petit point vert sur la photo d’un membre lorsqu’il est en ligne, partout où sa photo apparaît : recherche, publications, commentaires, listes de membres, messages et barre du haut, pas seulement sur son profil. Les membres qui désactivent « Afficher quand je suis en ligne » dans les Paramètres n’ont jamais le point. Désactivé au départ."
     },
+    "member_card_links": {
+      "label": "Liens rôle et ville sur les cartes de membres",
+      "description": "Sur la page Membres et les cartes de membres de la recherche, le rôle principal et la ville d’un membre deviennent des liens : le rôle montre tous ceux qui ont ce rôle, la ville tous ceux qui en viennent. Un titre court comme DoP renvoie quand même au rôle complet. Désactivé : texte simple. Désactivé au départ."
+    },
     "search_member_cards": {
       "label": "Cartes de membres dans la recherche",
       "description": "La recherche affiche les membres trouvés avec les mêmes cartes que la page Membres : une grande photo, la mention En ligne, leur nom, leur rôle et leur ville, leurs compétences et un bouton Se connecter. Désactivé : une courte ligne par membre. Désactivé au départ."

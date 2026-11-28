@@ -372,6 +372,10 @@
       "label": "Online dot on every photo",
       "description": "A small green dot on a member’s photo while they’re online, everywhere their photo shows: search, posts, comments, member lists, messages and the top bar, not only their profile. Members who turn off “Show when I’m online” in Settings never get the dot. Starts off."
     },
+    "member_card_links": {
+      "label": "Role and city links on member cards",
+      "description": "On the Members page and member cards in search, a member’s primary role and their city become links: the role shows everyone with that role, the city everyone from there. A short title like DoP still links to the full role. Off: plain text. Starts off."
+    },
     "search_member_cards": {
       "label": "Member cards in search",
       "description": "Search shows the members it finds as the same cards as the Members page: a big photo, the Online sign, their name, role and city, their skills and a Connect button. Off: one short line per member. Starts off."

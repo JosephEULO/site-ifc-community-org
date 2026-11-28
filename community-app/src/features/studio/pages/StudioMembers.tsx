@@ -136,7 +136,15 @@ export function StudioMembers() {
   const [query, setQuery] = useState(params.get('q') ?? '');
   const [sort, setSort] = useState<Sort>('active');
   const [layout, setLayout] = useState<'grid' | 'list'>('grid');
-  const [filters, setFilters] = useState<Filters>({ ...EMPTY, skill: params.get('skill') ?? '' });
+  const [filters, setFilters] = useState<Filters>({ ...EMPTY, skill: params.get('skill') ?? '', location: params.get('location') ?? '' });
+  // A role or city link on a member card (switch member_card_links) opens this page with ?role= or ?location=, also while
+  // it's already open: the link's choice replaces the filter's.
+  const roleLink = params.get('role'), locationLink = params.get('location');
+  useEffect(() => {
+    if (roleLink === null && locationLink === null) return;
+    setFilters((f) => ({ ...f, ...(roleLink !== null ? { scope: '' } : {}), ...(locationLink !== null ? { location: locationLink } : {}) }));
+    setShown(PAGE);
+  }, [roleLink, locationLink]);
   const [shown, setShown] = useState(PAGE);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const sortId = useId();

@@ -38,7 +38,9 @@ export function StudioHome() {
       }}
     >
       {({ columns, toolbar }) => (
-        <div className="mx-auto grid max-w-[1260px] gap-5 lg:grid-cols-[minmax(0,1fr)_285px] xl:grid-cols-[minmax(0,1fr)_285px_310px]">
+        // Starts right beside the menu and runs the page's width, like The Lounge (Joey, Nov 27: the gap beside the
+        // menu was too big; Home was centred in 1260px, so wide screens got empty space on its left).
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_285px] xl:grid-cols-[minmax(0,1fr)_285px_310px]">
           <div className="flex min-w-0 flex-col gap-4 lg:col-span-2 xl:col-start-1 xl:row-start-1">
             <HomeHero onShare={compose} />
             <HomeAdmin actions={toolbar} />

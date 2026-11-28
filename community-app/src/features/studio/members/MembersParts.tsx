@@ -14,9 +14,12 @@ import type { NearbyMember } from '@/core/community';
 import { removeSpotlight, saveSpotlight, saveStatsMin, setVerified, toggleSavedMember, type SpotlightPick } from '@/core/directory';
 import { canModerate, isSuperAdmin } from '@/core/permissions';
 import { rankedRoleLabels } from '@/core/taxonomy';
+import { shortRoleTitle } from '@/core/taxonomy/shortTitles';
+import { FitLine } from './FitLine';
 import { AVAILABILITY_LABELS, type Member, type MemberAvailability } from '@/core/types';
 import { Icon, inputClass, QuietBoundary } from '@/design-system';
 import { useOnline } from '@/features/community/OnlinePresence';
+import { isModuleOn } from '@/core/api';
 import { MemberPhoto, MiniIcon, plainText } from '../discover/bits';
 import { outlineButton, SectionTitle, smallOutline, StudioCard } from '../kit';
 import { fmtNumber, t as tr, useT } from '@/core/i18n';
@@ -218,9 +221,21 @@ function MemberCardInner({ member, saved, inSpotlight, layout }: MemberCardProps
   // should get a red outline").
   const live = useLiveFor({ type: 'member', id: member.id });
   const liveRing = live ? 'border-[var(--live-red)] ring-1 ring-[var(--live-red)]' : 'border-line';
-  const role = primaryRole(member);
+  const primary = rankedRoleLabels(member.roles)[0];
+  const role = primary?.label;
   const { t } = useT('studioMembers');
-  const line = [role, city(member.location)].filter(Boolean).join(' • ');
+  // Primary role on one line, city on the next (Joey, Nov 27), each kept to its line: see FitLine.
+  const where = city(member.location);
+  // Role and city as links to everyone with that role or from there (Joey, Nov 28; switch member_card_links, off at first).
+  const links = isModuleOn('member_card_links');
+  const roleLine = role ? (
+    <FitLine text={role} short={shortRoleTitle(role)} className="text-sm text-text/85"
+      to={links && primary ? `/members?role=${encodeURIComponent(primary.role.id)}` : undefined} label={links ? t('Parts.everyoneRole', { role }) : undefined} />
+  ) : null;
+  const cityLine = where ? (
+    <FitLine text={where} className="text-sm text-text/85"
+      to={links ? `/members?location=${encodeURIComponent(where)}` : undefined} label={links ? t('Parts.everyoneFrom', { place: where }) : undefined} />
+  ) : null;
   // Connect replaces View profile while Connections is on (Builder 2, 2026-11-16).
   const profile = (
     <ConnectButton member={member} className={clsx(smallOutline, 'px-4')} fallback={(
@@ -241,7 +256,8 @@ function MemberCardInner({ member, saved, inSpotlight, layout }: MemberCardProps
           </span>
           <div className="min-w-[12rem] flex-1 basis-56" data-testid="member-list-text">
             <h3 className="flex items-center gap-1.5 text-lg font-medium leading-tight"><span className="min-w-0 break-words">{member.displayName}</span>{member.verified && <VerifiedCheck />}</h3>
-            {line && <p className="break-words text-sm text-text/85">{line}</p>}
+            {roleLine}
+            {cityLine}
             <div className="mt-1 flex flex-wrap items-center gap-2"><OnlinePill id={member.id} />{member.availability && <span className="text-xs text-success">{availabilityText(member.availability)}</span>}</div>
             <div className="mt-2 hidden md:block"><SkillPills member={member} align="start" /></div>
           </div>
@@ -261,7 +277,12 @@ function MemberCardInner({ member, saved, inSpotlight, layout }: MemberCardProps
       </div>
       <div className="flex flex-1 flex-col items-center gap-1.5 p-3 text-center">
         <h3 className="flex max-w-full items-center gap-1.5 text-lg font-medium leading-tight"><span className="min-w-0 break-words">{member.displayName}</span>{member.verified && <VerifiedCheck />}</h3>
-        {line && <p className="max-w-full break-words text-sm text-text/85">{line}</p>}
+        {(role || where) && (
+          <div className="flex w-full flex-col items-center leading-snug">
+            {roleLine}
+            {cityLine}
+          </div>
+        )}
         {member.availability && <p className="text-xs text-success">{availabilityText(member.availability)}</p>}
         <SkillPills member={member} />
         <div className="mt-auto pt-2">{profile}</div>
