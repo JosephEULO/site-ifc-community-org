@@ -12,6 +12,7 @@ import { Problems, raiseProblems, pictureProblem, btrim } from '../rules/profile
 import { viewerOf, seePost, spaceRows } from '../posts.js';
 import { loadProfileRow, profileIsPublic } from '../profiles.js';
 import { moduleAccessFor, meetsTier } from './community.js';
+import { chatPhotosOn, deleteForMeOn } from './chat.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -130,6 +131,13 @@ const canReadChallengeScript = async (env, v, path) => (v.signedIn && part(path,
 /** private.can_read_post_file(name): their own upload, or a file of a post they may see (private.can_see_post). */
 async function canReadPostFile(env, v, name) {
   if (v.signedIn && part(name, 1) === v.id) return true;
+  // chat_photos: a photo sent in a direct message, for the two people in that conversation. With
+  // delete_notifications_messages on, not for a member who deleted that message or the conversation for themselves.
+  const gone = (await deleteForMeOn(env))
+    ? ' and (m.cleared_at is null or d.created_at > m.cleared_at) and not exists (select 1 from direct_message_hides h where h.message_id = d.id and h.profile_id = ?2)'
+    : '';
+  if (v.signedIn && (await chatPhotosOn(env)) && await env.DB.prepare(`select 1 from direct_messages d join conversation_members m on m.conversation_id = d.conversation_id and m.profile_id = ?2
+    where d.image_path = ?1 and d.hidden_at is null${gone} limit 1`).bind(name, v.id).first()) return true;
   const { results } = await env.DB.prepare('select post_id from post_files where path = ?1').bind(name).all();
   for (const f of results) if (await seePost(env, v, f.post_id)) return true;
   return false;

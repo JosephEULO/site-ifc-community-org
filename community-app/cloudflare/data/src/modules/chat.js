@@ -73,6 +73,16 @@ const shownToMe = (on) => (on
   ? "d.hidden_at is null and (mine.cleared_at is null or d.created_at > mine.cleared_at) and not exists (select 1 from direct_message_hides h where h.message_id = d.id and h.profile_id = ?1)"
   : 'd.hidden_at is null');
 
+/** chat_photos, message_reactions and read_receipts (docked desktop chat extras): each off unless its row says on. Their
+ *  columns and table come with migration 0019, so nothing reads them while the switch is off. */
+const extraOn = async (env, id) => ((await env.DB.prepare('select enabled from community_modules where id = ?1').bind(id).first())?.enabled ?? 0) === 1;
+export const chatPhotosOn = (env) => extraOn(env, 'chat_photos');
+/** The reactions a member can leave on a message. */
+export const REACTIONS = ['❤️', '👍', '😂', '😮', '😢', '🔥'];
+/** A chat photo is the sender's own post-image upload: {member}/{file}.webp (or the kept animation). */
+const isChatImagePath = (path, owner) => typeof path === 'string' && path.length < 200 && path.startsWith(`${owner}/`)
+  && /^[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,120}\.(webp|jpg|jpeg|png|gif|avif)$/.test(path) && !path.includes('..');
+
 /** private.can_message: who may start or carry on a conversation with whom. */
 async function canMessage(env, actor, target) {
   if (!actor || !target || actor === target) return false;
@@ -166,8 +176,10 @@ async function myConversations(env, actor, _p, url) {
   const includeArchived = url.searchParams.get('archived') === '1';
   const deleteOn = await deleteForMeOn(env);
   const shown = shownToMe(deleteOn);
+  // read_receipts on: the other member's read mark, for the small "seen" photo.
+  const seen = await extraOn(env, 'read_receipts');
   // With delete_notifications_messages on, a conversation you deleted stays out of your list until a newer message.
-  const { results } = await env.DB.prepare(`select c.id as conversation_id, c.last_message_at, mine.last_read_at, mine.hidden_at,
+  const { results } = await env.DB.prepare(`select c.id as conversation_id, c.last_message_at, mine.last_read_at, mine.hidden_at, other.last_read_at as their_read_at,
       p.id, p.handle, p.display_name, p.avatar, p.is_ai, p.ai_tag, p.is_demo,
       (select d.body from direct_messages d where d.conversation_id = c.id and ${shown} order by d.created_at desc limit 1) as last_body,
       (select d.sender_id from direct_messages d where d.conversation_id = c.id and ${shown} order by d.created_at desc limit 1) as last_sender,
@@ -191,6 +203,7 @@ async function myConversations(env, actor, _p, url) {
       last_body: r.last_body, last_sender: r.last_sender, last_message_at: r.last_message_at, unread: Number(r.unread), archived: r.hidden_at != null,
       // A guide's conversation stays open while the guide takes chats; blocking was ruled out above.
       can_reply: isAi ? await guideChatOpen(env, v, r.id) : await canMessage(env, v.id, r.id),
+      ...(seen && !isAi ? { their_read_at: r.their_read_at ?? null } : {}),
     });
   }
   return json(out);
@@ -200,14 +213,27 @@ async function myConversations(env, actor, _p, url) {
 async function conversationMessages(env, actor, params) {
   const v = await viewerOf(env, actor);
   if (!(await inConversation(env, v, params.id))) return json([]);
+  const photos = await chatPhotosOn(env);
+  const cols = `d.id, d.sender_id, d.body, d.created_at${photos ? ', d.image_path, d.image_width, d.image_height' : ''}`;
   // With delete_notifications_messages on, messages this member deleted for themselves are left out.
   const { results } = (await deleteForMeOn(env))
-    ? await env.DB.prepare(`select d.id, d.sender_id, d.body, d.created_at from direct_messages d
+    ? await env.DB.prepare(`select ${cols} from direct_messages d
         join conversation_members mine on mine.conversation_id = d.conversation_id and mine.profile_id = ?1
         where d.conversation_id = ?2 and ${shownToMe(true)} order by d.created_at limit 500`).bind(v.id, params.id).all()
-    : await env.DB.prepare(`select id, sender_id, body, created_at from direct_messages
-        where conversation_id = ?1 and hidden_at is null order by created_at limit 500`).bind(params.id).all();
-  return json(results);
+    : await env.DB.prepare(`select ${cols} from direct_messages d
+        where d.conversation_id = ?1 and d.hidden_at is null order by d.created_at limit 500`).bind(params.id).all();
+  // message_reactions on: each message's reactions, counted by emoji, with whether one is yours.
+  const reactions = new Map();
+  if (await extraOn(env, 'message_reactions')) {
+    const { results: rs } = await env.DB.prepare(`select r.message_id, r.emoji, count(*) as n, max(r.profile_id = ?2) as mine from direct_message_reactions r
+      join direct_messages d on d.id = r.message_id where d.conversation_id = ?1 group by r.message_id, r.emoji order by min(r.created_at)`).bind(params.id, v.id).all();
+    for (const r of rs) reactions.set(r.message_id, [...(reactions.get(r.message_id) ?? []), { emoji: r.emoji, count: Number(r.n), mine: r.mine === 1 }]);
+  }
+  return json(results.map(({ image_path, image_width, image_height, ...m }) => ({
+    ...m,
+    ...(image_path ? { image: { bucket: 'post-images', path: image_path, width: image_width ?? null, height: image_height ?? null } } : {}),
+    ...(reactions.has(m.id) ? { reactions: reactions.get(m.id) } : {}),
+  })));
 }
 
 /** public.send_direct_message: the conversation's id. */
@@ -216,10 +242,14 @@ async function sendDirectMessage(env, actor, request) {
   const d = await readJson(request);
   const to = d.member;
   const words = btrim(d.body ?? '');
+  // chat_photos: a photo the sender uploaded first (post-images), with or without words.
+  const image = d.image && typeof d.image === 'object' ? d.image : null;
   if (!v.signedIn) refuse('Sign in to send messages.');
   if ((await moduleAccessFor(env, v, 'messages')) !== 'full') refuse("Messages aren't part of your membership.");
   if (to === v.id) refuse("You can't message yourself.");
-  if (chars(words) === 0) refuse('Write a message first.');
+  if (image && !(await chatPhotosOn(env))) refuse('Photos in messages are switched off right now.');
+  if (image && !isChatImagePath(image.path, v.id)) refuse("That photo can't be sent. Upload it again.");
+  if (chars(words) === 0 && !image) refuse('Write a message first.');
   if (chars(words) > 2000) refuse('Keep a message to 2,000 characters.');
   if (!isId(to) || !(await canMessage(env, v.id, to))) refuse("This member isn't taking messages from you.");
   const recent = await env.DB.prepare('select count(*) as n from direct_messages where sender_id = ?1 and created_at > ?2').bind(v.id, ago(10 * 60e3)).first();
@@ -247,8 +277,11 @@ async function sendDirectMessage(env, actor, request) {
   const earlierUnread = !isNew && Boolean(await env.DB.prepare(`select 1 from direct_messages d join conversation_members m on m.conversation_id = d.conversation_id and m.profile_id = ?2
     where d.conversation_id = ?1 and d.sender_id = ?3 and d.hidden_at is null and (m.last_read_at is null or d.created_at > m.last_read_at) limit 1`).bind(conv, to, v.id).first());
   out.push(
-    env.DB.prepare('insert into direct_messages (id, conversation_id, sender_id, body, lang, created_at) values (?1, ?2, ?3, ?4, ?5, ?6)')
-      .bind(crypto.randomUUID(), conv, v.id, words, detectLang(words), now),
+    image
+      ? env.DB.prepare('insert into direct_messages (id, conversation_id, sender_id, body, lang, created_at, image_path, image_width, image_height) values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)')
+        .bind(crypto.randomUUID(), conv, v.id, words, words ? detectLang(words) : null, now, image.path, Number.isInteger(image.width) ? image.width : null, Number.isInteger(image.height) ? image.height : null)
+      : env.DB.prepare('insert into direct_messages (id, conversation_id, sender_id, body, lang, created_at) values (?1, ?2, ?3, ?4, ?5, ?6)')
+        .bind(crypto.randomUUID(), conv, v.id, words, detectLang(words), now),
     env.DB.prepare('update conversations set last_message_at = ?2 where id = ?1').bind(conv, now),
     env.DB.prepare('update conversation_members set hidden_at = null where conversation_id = ?1').bind(conv),
     env.DB.prepare('update conversation_members set last_read_at = ?3 where conversation_id = ?1 and profile_id = ?2').bind(conv, v.id, now),
@@ -256,6 +289,22 @@ async function sendDirectMessage(env, actor, request) {
   if (isNew || !earlierUnread) out.push(...notifyStatements(env, to, 'message', v.id, { link: `/messages/${conv}` }));
   await env.DB.batch(out);
   return json(conv);
+}
+
+/** message_reactions: react to a message in your conversation with one of REACTIONS, change it, or take it back (emoji null). */
+async function reactToMessage(env, actor, params, request) {
+  const v = await viewerOf(env, actor);
+  if (!(await extraOn(env, 'message_reactions'))) refuse('Reactions are switched off right now.');
+  if (!(await inConversation(env, v, params.id)) || !isId(params.message)) refuse("That conversation isn't yours.");
+  const d = await readJson(request);
+  const emoji = d.emoji ?? null;
+  if (emoji !== null && !REACTIONS.includes(emoji)) refuse('Pick one of the reactions shown.');
+  const m = await env.DB.prepare('select 1 from direct_messages where id = ?1 and conversation_id = ?2 and hidden_at is null').bind(params.message, params.id).first();
+  if (!m) refuse('That message is gone.');
+  await (emoji === null
+    ? env.DB.prepare('delete from direct_message_reactions where message_id = ?1 and profile_id = ?2').bind(params.message, v.id)
+    : env.DB.prepare('insert or replace into direct_message_reactions (message_id, profile_id, emoji, created_at) values (?1, ?2, ?3, ?4)').bind(params.message, v.id, emoji, nowIso())).run();
+  return json(true);
 }
 
 /** public.mark_conversation_read: your read mark, and the message notifications for it. */
@@ -471,6 +520,7 @@ export const chatRoutes = [
   { method: 'GET', path: '/conversations/:id/messages', module: 'messages', allow: member, handler: ({ env, actor, params }) => conversationMessages(env, actor, params) },
   { method: 'POST', path: '/messages/send', module: 'messages', allow: member, handler: ({ env, actor, request }) => run(() => sendDirectMessage(env, actor, request)) },
   { method: 'POST', path: '/conversations/:id/read', module: 'messages', allow: member, handler: ({ env, actor, params }) => markConversationRead(env, actor, params) },
+  { method: 'POST', path: '/conversations/:id/messages/:message/react', module: 'messages', allow: member, handler: ({ env, actor, params, request }) => run(() => reactToMessage(env, actor, params, request)) },
   { method: 'POST', path: '/conversations/:id/archive', module: 'messages', allow: member, handler: ({ env, actor, params, request }) => run(() => archiveConversation(env, actor, params, request)) },
   { method: 'POST', path: '/conversations/:id/delete', module: 'messages', allow: member, handler: ({ env, actor, params }) => run(() => deleteConversationForMe(env, actor, params)) },
   { method: 'POST', path: '/conversations/:id/messages/:message/delete', module: 'messages', allow: member, handler: ({ env, actor, params }) => run(() => deleteMessageForMe(env, actor, params)) },
