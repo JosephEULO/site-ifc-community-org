@@ -6,6 +6,7 @@ import { Link, Outlet, useLocation } from 'react-router';
 import { useViewer } from '@/core/auth/useViewer';
 import { activeModuleId, menuModules, type FeatureModule } from '@/core/modules/registry';
 import { ButtonLink, Icon, IfcLogo, QuietBoundary, Skeleton } from '@/design-system';
+import { navIcon } from './navIcon';
 import { BACKEND } from '@/core/api/backend';
 import { AccountMenu, SessionSync } from '@/features/account/SessionSync';
 import { AccountSwitcher } from './AccountSwitcher';
@@ -119,7 +120,7 @@ function NavItem({ module, active, compact = false, dense = false, onNavigate }:
       {active && !compact && (
         <m.span layoutId={dense ? undefined : 'nav-active'} className={clsx('absolute start-0 w-0.5 bg-tungsten', 'inset-y-1.5')} />
       )}
-      <Icon name={module.icon} className={clsx('size-5 shrink-0', active && 'text-tungsten')} />
+      <Icon name={navIcon(module)} className={clsx('size-5 shrink-0', active && 'text-tungsten')} />
       <span className="min-w-0 break-words">{compact ? names.shortLabel(module) : names.label(module)}</span>
       {module.status === 'coming-soon' && !compact && (
         <span className="ms-auto shrink-0 border border-line px-1.5 py-px text-[9px] tracking-[0.14em] text-muted">{t('Nav.soon')}</span>

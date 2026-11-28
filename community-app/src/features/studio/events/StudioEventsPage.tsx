@@ -7,6 +7,7 @@
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useId, useMemo, useState } from 'react';
+import { isModuleOn } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { COMMUNITY_IS_DEMO } from '@/core/community';
 import { EVENT_TAB_LIST, getEventDirectory, inTab, myEventHostMode, type EventDirEntry, type EventTabId } from '@/core/eventsDir';
@@ -40,6 +41,7 @@ function matchesDates(e: CommunityEvent, f: DateFilter, now: Date): boolean {
 }
 
 export function StudioEventsPage() {
+  const oneLine = isModuleOn('events_one_line_filters');
   const { viewer, account } = useViewer();
   const { t } = useT('studioEvents');
   const ids = { search: useId(), location: useId(), dates: useId() };
@@ -93,20 +95,40 @@ export function StudioEventsPage() {
         {t('Page.intro')}
       </PhotoHeader>
 
+      {/* One line (Joey, 2026-11-26): the row spans the page above the calendar column so every type fits on desktop
+          (icons drop between lg and xl, where the sidebar leaves the least room); on phones it swipes sideways. */}
+      {oneLine && (
+        <div role="group" aria-label={t('Page.types')} className="event-type-row flex flex-nowrap gap-1 overflow-x-auto rounded-xl border border-line bg-surface p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {EVENT_TAB_LIST.map((x) => {
+            const on = x.id === tab;
+            return (
+              <button key={x.id} type="button" aria-pressed={on} onClick={(ev) => { choose(x.id); ev.currentTarget.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); }}
+                className={clsx('inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm transition lg:flex-auto lg:px-2 xl:py-2.5 xl:text-[15px]',
+                  on ? 'bg-gold font-semibold text-ink' : 'text-text hover:bg-surface-2')}>
+                <Icon name={tabIcon(x.id)} className="size-4 shrink-0 [stroke-width:1.6] lg:max-xl:hidden" /><span>{eventTabText(x.id)}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="flex min-w-0 flex-col gap-5">
-          <div role="group" aria-label={t('Page.types')} className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1.5">
-            {EVENT_TAB_LIST.map((x) => {
-              const on = x.id === tab;
-              return (
-                <button key={x.id} type="button" aria-pressed={on} onClick={() => choose(x.id)}
-                  className={clsx('inline-flex min-w-0 items-center gap-2 text-start rounded-lg px-4 py-2.5 text-[15px] transition',
-                    on ? 'bg-gold font-semibold text-ink' : 'text-text hover:bg-surface-2')}>
-                  <Icon name={tabIcon(x.id)} className="size-5 shrink-0 [stroke-width:1.45]" /><span className="min-w-0 break-words">{eventTabText(x.id)}</span>
-                </button>
-              );
-            })}
-          </div>
+          {/* Classic row beside the calendar while events_one_line_filters is off. */}
+          {!oneLine && (
+            <div role="group" aria-label={t('Page.types')} className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1.5">
+              {EVENT_TAB_LIST.map((x) => {
+                const on = x.id === tab;
+                return (
+                  <button key={x.id} type="button" aria-pressed={on} onClick={() => choose(x.id)}
+                    className={clsx('inline-flex min-w-0 items-center gap-2 text-start rounded-lg px-4 py-2.5 text-[15px] transition',
+                      on ? 'bg-gold font-semibold text-ink' : 'text-text hover:bg-surface-2')}>
+                    <Icon name={tabIcon(x.id)} className="size-5 shrink-0 [stroke-width:1.45]" /><span className="min-w-0 break-words">{eventTabText(x.id)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <label htmlFor={ids.search} className="relative flex-1">

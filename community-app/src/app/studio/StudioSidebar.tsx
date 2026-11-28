@@ -9,6 +9,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { useSession } from '@/core/auth/session';
 import type { FeatureModule } from '@/core/modules/registry';
 import { Icon } from '@/design-system';
+import { navIcon } from '../navIcon';
 import { useT } from '@/core/i18n';
 import { adminStore } from '@/core/api/adminStore';
 import { useLayoutStore } from '@/core/layout';
@@ -48,7 +49,7 @@ function StudioItem({ module, active, badge, badgeLabel, dot, onNavigate }: { mo
       )}
     >
       <span className="relative shrink-0">
-        {module.id === 'notifications' ? <BellIcon className="size-6" /> : <Icon name={module.icon} className="size-6 [stroke-width:1.45]" />}
+        {module.id === 'notifications' ? <BellIcon className="size-6" /> : <Icon name={navIcon(module)} className="size-6 [stroke-width:1.45]" />}
         {dot && <span aria-hidden className="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-[#e5484d]" />}
       </span>
       <span className="min-w-0 break-words leading-tight">{label}</span>

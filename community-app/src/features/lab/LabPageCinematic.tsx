@@ -2,13 +2,13 @@ import { useQuery } from '@tanstack/react-query';
 import { useId, useState, type ComponentProps, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import clsx from 'clsx';
-import { bannerShade, canManageInvites, getFeed, getSpace, setHomeImage, setHomeImageShade } from '@/core/api';
+import { bannerShade, canManageInvites, getFeed, getSpace, isModuleOn, setHomeImage, setHomeImageShade } from '@/core/api';
 import { LAB_SPACE_ID } from '@/core/api/seed';
 import { useViewer } from '@/core/auth/useViewer';
 import { isSuperAdmin } from '@/core/permissions';
 import { useT } from '@/core/i18n';
 import type { MockStill } from '@/core/types';
-import { Icon, Reveal } from '@/design-system';
+import { FILM_ICON_HOVER, FilmIcon, Icon, Reveal, type FilmArt } from '@/design-system';
 import { PageAdminPanel } from '../admin/PageAdminPanel';
 import { PostCard } from '../feed/PostCard';
 import { HeroBanner } from '../hero/HeroBanner';
@@ -33,11 +33,14 @@ type IconName = ComponentProps<typeof Icon>['name'];
 // Super Admin sets a banner picture or slides in Admin.
 const LAB_HERO = '/lab/lab-hero.webp';
 
-const inside: { id: string; icon: IconName }[] = [
-  { id: 'workshops', icon: 'clapper' },
-  { id: 'challenges', icon: 'spark' },
-  { id: 'roughCuts', icon: 'play' },
-  { id: 'resources', icon: 'resources' },
+// Film-style icons (Joey, 2026-11-26): a slate, a stopwatch (the old sparkle read as a loading spinner), a film reel
+// and a signed agreement.
+// Behind the film_icons switch; off, the cards keep their line icons.
+const inside: { id: string; icon: IconName; art: FilmArt }[] = [
+  { id: 'workshops', icon: 'clapper', art: 'clapper' },
+  { id: 'challenges', icon: 'spark', art: 'stopwatch' },
+  { id: 'roughCuts', icon: 'play', art: 'reel' },
+  { id: 'resources', icon: 'resources', art: 'contract' },
 ];
 
 const previewPictures: Record<(typeof previews)[number], string> = {
@@ -73,6 +76,7 @@ function BarToggle({ icon, label, srContext, open, controls, onClick }: { icon: 
 }
 
 export function LabPageCinematic() {
+  const filmIcons = isModuleOn('film_icons');
   const { t } = useT('lab');
   const { t: tAdmin } = useT('admin');
   const { viewer, account } = useViewer();
@@ -158,8 +162,10 @@ export function LabPageCinematic() {
           {inside.map((x, i) => (
             <li key={x.id}>
               <Reveal index={i} className="h-full">
-                <div className="flex h-full items-start gap-3 rounded-xl border border-line bg-surface/80 p-4 transition hover:border-tungsten/40 motion-reduce:transition-none">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-lg border border-tungsten/25 bg-tungsten-soft text-tungsten"><Icon name={x.icon} /></span>
+                <div className={`group flex h-full items-start ${filmIcons ? 'gap-4' : 'gap-3'} rounded-xl border border-line bg-surface/80 p-4 transition hover:border-tungsten/40 motion-reduce:transition-none`}>
+                  {filmIcons
+                    ? <FilmIcon name={x.art} className={`size-14 shrink-0 ${FILM_ICON_HOVER}`} />
+                    : <span className="grid size-11 shrink-0 place-items-center rounded-lg border border-tungsten/25 bg-tungsten-soft text-tungsten"><Icon name={x.icon} /></span>}
                   <div className="min-w-0">
                     <h3 className="font-display title-serif text-xl font-semibold leading-tight">{t(`LabPage.inside.${x.id}.title`)}</h3>
                     <p className="mt-1 text-sm text-text/75">{t(`LabPage.inside.${x.id}.body`)}</p>
@@ -243,8 +249,11 @@ export function LabPageCinematic() {
         <section aria-labelledby="lab-feed" className="relative overflow-hidden rounded-xl border border-tungsten/40 bg-surface">
           <img src={BAND_PICTURE} alt="" decoding="async" loading="lazy" className="absolute inset-y-0 end-0 hidden h-full w-1/2 object-cover opacity-60 md:block" />
           <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-surface via-surface/90 to-surface/20 rtl:bg-gradient-to-l" />
-          <div className="relative flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:gap-6 sm:p-8">
-            <span className="grid size-12 shrink-0 place-items-center rounded-lg border border-tungsten/30 bg-tungsten-soft text-tungsten"><Icon name="lock" /></span>
+          <div className="group relative flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:gap-6 sm:p-8">
+            {/* Members only, film-style: brass stanchions and a velvet rope (Joey, 2026-11-26). */}
+            {filmIcons
+              ? <FilmIcon name="velvetRope" className={`size-16 shrink-0 ${FILM_ICON_HOVER}`} />
+              : <span className="grid size-12 shrink-0 place-items-center rounded-lg border border-tungsten/30 bg-tungsten-soft text-tungsten"><Icon name="lock" /></span>}
             <span aria-hidden className="hidden h-12 w-px bg-tungsten/40 sm:block" />
             <div className="min-w-0 max-w-md">
               <h2 id="lab-feed" className="font-display title-serif text-3xl sm:text-[2.15rem]">{t('LabPage.discussions')}</h2>

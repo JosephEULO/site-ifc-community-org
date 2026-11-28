@@ -10,7 +10,7 @@ import { Link } from 'react-router';
 import type { NearbyMember } from '@/core/community';
 import { rankedRoleLabels } from '@/core/taxonomy';
 import type { CommunityEvent, Member, MockStill, ProjectPreview } from '@/core/types';
-import { DateTile, Icon } from '@/design-system';
+import { DateTile, FILM_ICON_HOVER, FilmIcon, Icon, type FilmArt } from '@/design-system';
 import { DateChip, PhotoImg, photoOr, Pill, SectionTitle, smallOutline, StudioCard, StudioPhotoEdit, toneFor, useStudioPhoto, whenLabel, type StudioPhoto } from '../kit';
 import { poolPhoto, type StudioPhotoId } from '../photos';
 import { MemberPhoto, MiniIcon } from './bits';
@@ -114,6 +114,8 @@ export interface CategoryTile {
   label: string;
   tagline: string;
   icon: IconName;
+  /** The film-style picture for the tile (Joey, 2026-11-26); the line icon shows when a tile has none. */
+  art?: FilmArt;
   description: string;
   photoId: StudioPhotoId;
   to: string;
@@ -284,10 +286,10 @@ export function BrowseByCategory({ tiles, className }: { tiles: CategoryTile[]; 
                 aria-expanded={on}
                 aria-controls={on ? panelId : undefined}
                 onClick={() => setOpen(on ? null : x.id)}
-                className={clsx('flex h-full w-full flex-col items-center gap-1 rounded-xl border bg-surface px-2 py-4 text-center transition',
+                className={clsx('group flex h-full w-full flex-col items-center gap-1 rounded-xl border bg-surface px-2 py-4 text-center transition',
                   on ? 'border-2 border-tungsten' : 'border-line hover:border-tungsten/60')}
               >
-                <Icon name={x.icon} className="size-8 text-tungsten [stroke-width:1.45]" />
+                {x.art ? <FilmIcon name={x.art} className={`size-12 ${FILM_ICON_HOVER}`} /> : <Icon name={x.icon} className="size-8 text-tungsten [stroke-width:1.45]" />}
                 <span className="mt-1 break-words font-medium">{x.label}</span>
                 <span className="break-words text-xs text-text/85">{x.tagline}</span>
               </button>
