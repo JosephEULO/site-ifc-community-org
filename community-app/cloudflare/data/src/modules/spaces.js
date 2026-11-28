@@ -590,6 +590,17 @@ async function markNoticesRead({ env, actor, request }) {
   return json({ count: r.meta.changes });
 }
 
+/** Delete some of your notifications, or all of them (delete_notifications_messages, off unless its row says on). */
+async function deleteNotices({ env, actor, request }) {
+  const on = ((await env.DB.prepare("select enabled from community_modules where id = 'delete_notifications_messages'").first())?.enabled ?? 0) === 1;
+  if (!on) return fail('Deleting notifications is switched off right now.');
+  const { ids = null } = await readJson(request);
+  const r = Array.isArray(ids)
+    ? await env.DB.prepare('delete from notifications where profile_id = ?1 and id in (select value from json_each(?2))').bind(actor.id, JSON.stringify(ids.map(Number).filter(Number.isFinite))).run()
+    : await env.DB.prepare('delete from notifications where profile_id = ?1').bind(actor.id).run();
+  return json({ count: r.meta.changes });
+}
+
 export const spaceRoutes = [
   { method: 'GET', path: '/spaces', module: 'spaces', allow: anyone, handler: listSpaces },
   { method: 'GET', path: '/spaces/directory', module: 'spaces', allow: anyone, handler: directory },
@@ -619,4 +630,5 @@ export const spaceRoutes = [
   { method: 'GET', path: '/notifications', module: 'notifications', allow: member, handler: notifications },
   { method: 'GET', path: '/notifications/unread', module: 'notifications', allow: member, handler: unreadCount },
   { method: 'POST', path: '/notifications/read', module: 'notifications', allow: member, handler: markNoticesRead },
+  { method: 'POST', path: '/notifications/delete', module: 'notifications', allow: member, handler: deleteNotices },
 ];

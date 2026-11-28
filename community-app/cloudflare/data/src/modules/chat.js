@@ -61,6 +61,18 @@ const blockedBetween = async (env, a, b) => Boolean(await env.DB.prepare(
 /** private.connections_on: off unless its row says on. */
 const connectionsOn = async (env) => ((await env.DB.prepare("select enabled from community_modules where id = 'connections'").first())?.enabled ?? 0) === 1;
 
+/**
+ * The delete_notifications_messages switch (Joey, 2026-11-28: "Allow members to delete notifications and messages"): on only
+ * when its row says so (a missing row is off). Its columns come with migration 0016, so nothing reads them while it's off.
+ */
+export const deleteForMeOn = async (env) => ((await env.DB.prepare("select enabled from community_modules where id = 'delete_notifications_messages'").first())?.enabled ?? 0) === 1;
+
+/** SQL for "message d is still there for member ?1": not hidden by a moderator, and (with the switch on) not deleted for
+ *  them, one by one or with the whole conversation (mine.cleared_at, from conversation_members mine). */
+const shownToMe = (on) => (on
+  ? "d.hidden_at is null and (mine.cleared_at is null or d.created_at > mine.cleared_at) and not exists (select 1 from direct_message_hides h where h.message_id = d.id and h.profile_id = ?1)"
+  : 'd.hidden_at is null');
+
 /** private.can_message: who may start or carry on a conversation with whom. */
 async function canMessage(env, actor, target) {
   if (!actor || !target || actor === target) return false;
@@ -152,17 +164,21 @@ async function myConversations(env, actor, _p, url) {
   const v = await viewerOf(env, actor);
   if (!v.signedIn) return json([]);
   const includeArchived = url.searchParams.get('archived') === '1';
+  const deleteOn = await deleteForMeOn(env);
+  const shown = shownToMe(deleteOn);
+  // With delete_notifications_messages on, a conversation you deleted stays out of your list until a newer message.
   const { results } = await env.DB.prepare(`select c.id as conversation_id, c.last_message_at, mine.last_read_at, mine.hidden_at,
       p.id, p.handle, p.display_name, p.avatar, p.is_ai, p.ai_tag, p.is_demo,
-      (select d.body from direct_messages d where d.conversation_id = c.id and d.hidden_at is null order by d.created_at desc limit 1) as last_body,
-      (select d.sender_id from direct_messages d where d.conversation_id = c.id and d.hidden_at is null order by d.created_at desc limit 1) as last_sender,
-      (select count(*) from direct_messages d where d.conversation_id = c.id and d.hidden_at is null and d.sender_id is not ?1
+      (select d.body from direct_messages d where d.conversation_id = c.id and ${shown} order by d.created_at desc limit 1) as last_body,
+      (select d.sender_id from direct_messages d where d.conversation_id = c.id and ${shown} order by d.created_at desc limit 1) as last_sender,
+      (select count(*) from direct_messages d where d.conversation_id = c.id and ${shown} and d.sender_id is not ?1
          and (mine.last_read_at is null or d.created_at > mine.last_read_at)) as unread
     from conversation_members mine
     join conversations c on c.id = mine.conversation_id
     join conversation_members other on other.conversation_id = c.id and other.profile_id <> mine.profile_id
     join profiles p on p.id = other.profile_id
     where mine.profile_id = ?1 and (?2 = 1 or mine.hidden_at is null)
+      ${deleteOn ? 'and (mine.cleared_at is null or c.last_message_at > mine.cleared_at)' : ''}
       and p.trashed_at is null and (coalesce(p.is_demo, 0) = 0 or ?3 = 1)
       and not exists (select 1 from member_blocks x where (x.blocker_id = ?1 and x.blocked_id = p.id) or (x.blocker_id = p.id and x.blocked_id = ?1))
     order by c.last_message_at desc limit 200`).bind(v.id, includeArchived ? 1 : 0, v.demo ? 1 : 0).all();
@@ -184,8 +200,13 @@ async function myConversations(env, actor, _p, url) {
 async function conversationMessages(env, actor, params) {
   const v = await viewerOf(env, actor);
   if (!(await inConversation(env, v, params.id))) return json([]);
-  const { results } = await env.DB.prepare(`select id, sender_id, body, created_at from direct_messages
-    where conversation_id = ?1 and hidden_at is null order by created_at limit 500`).bind(params.id).all();
+  // With delete_notifications_messages on, messages this member deleted for themselves are left out.
+  const { results } = (await deleteForMeOn(env))
+    ? await env.DB.prepare(`select d.id, d.sender_id, d.body, d.created_at from direct_messages d
+        join conversation_members mine on mine.conversation_id = d.conversation_id and mine.profile_id = ?1
+        where d.conversation_id = ?2 and ${shownToMe(true)} order by d.created_at limit 500`).bind(v.id, params.id).all()
+    : await env.DB.prepare(`select id, sender_id, body, created_at from direct_messages
+        where conversation_id = ?1 and hidden_at is null order by created_at limit 500`).bind(params.id).all();
   return json(results);
 }
 
@@ -256,6 +277,31 @@ async function archiveConversation(env, actor, params, request) {
   if (!(await inConversation(env, v, params.id))) refuse("That conversation isn't yours.");
   await env.DB.prepare('update conversation_members set hidden_at = ?3 where conversation_id = ?1 and profile_id = ?2')
     .bind(params.id, v.id, d.archived ? nowIso() : null).run();
+  return json(true);
+}
+
+/** Delete one message for yourself (delete_notifications_messages): the other person keeps their copy. */
+async function deleteMessageForMe(env, actor, params) {
+  const v = await viewerOf(env, actor);
+  if (!(await deleteForMeOn(env))) refuse('Deleting messages is switched off right now.');
+  if (!(await inConversation(env, v, params.id)) || !isId(params.message)) refuse("That conversation isn't yours.");
+  const m = await env.DB.prepare('select 1 from direct_messages where id = ?1 and conversation_id = ?2').bind(params.message, params.id).first();
+  if (!m) refuse('That message is already gone.');
+  await env.DB.prepare('insert or ignore into direct_message_hides (profile_id, message_id) values (?1, ?2)').bind(v.id, params.message).run();
+  return json(true);
+}
+
+/** Delete a whole conversation for yourself (delete_notifications_messages): its messages so far go from your side and it
+ *  leaves your list; the other person keeps theirs. A newer message brings it back with only what came after. */
+async function deleteConversationForMe(env, actor, params) {
+  const v = await viewerOf(env, actor);
+  if (!(await deleteForMeOn(env))) refuse('Deleting messages is switched off right now.');
+  if (!(await inConversation(env, v, params.id))) refuse("That conversation isn't yours.");
+  const now = nowIso();
+  await env.DB.batch([
+    env.DB.prepare('update conversation_members set cleared_at = ?3, last_read_at = ?3 where conversation_id = ?1 and profile_id = ?2').bind(params.id, v.id, now),
+    env.DB.prepare("update notifications set read_at = ?3 where profile_id = ?1 and kind = 'message' and read_at is null and link = ?2").bind(v.id, `/messages/${params.id}`, now),
+  ]);
   return json(true);
 }
 
@@ -426,6 +472,8 @@ export const chatRoutes = [
   { method: 'POST', path: '/messages/send', module: 'messages', allow: member, handler: ({ env, actor, request }) => run(() => sendDirectMessage(env, actor, request)) },
   { method: 'POST', path: '/conversations/:id/read', module: 'messages', allow: member, handler: ({ env, actor, params }) => markConversationRead(env, actor, params) },
   { method: 'POST', path: '/conversations/:id/archive', module: 'messages', allow: member, handler: ({ env, actor, params, request }) => run(() => archiveConversation(env, actor, params, request)) },
+  { method: 'POST', path: '/conversations/:id/delete', module: 'messages', allow: member, handler: ({ env, actor, params }) => run(() => deleteConversationForMe(env, actor, params)) },
+  { method: 'POST', path: '/conversations/:id/messages/:message/delete', module: 'messages', allow: member, handler: ({ env, actor, params }) => run(() => deleteMessageForMe(env, actor, params)) },
   { method: 'GET', path: '/blocks', module: 'messages', allow: member, handler: ({ env, actor }) => blockedList(env, actor) },
   { method: 'POST', path: '/blocks', module: 'messages', allow: member, handler: ({ env, actor, request }) => run(() => blockMember(env, actor, request)) },
   { method: 'GET', path: '/lounge', module: 'lounge_chat', allow: member, handler: ({ env, actor }) => loungeList(env, actor) },
