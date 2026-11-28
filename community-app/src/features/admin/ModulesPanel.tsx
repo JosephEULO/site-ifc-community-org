@@ -1,14 +1,15 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { MEMBER_SCORE_NAME } from '@/core/memberScore';
-import { getAdminSettings, getModuleAccessRule, setCommunityModule, setModuleAccess, setSpaceModule } from '@/core/api';
+import { getAdminSettings, getModuleAccessRule, setCommunityModule, setModuleAccess, setSpaceModule, spaceIcon } from '@/core/api';
 import { ACTION_TIERS, ADMINS_ONLY_MODULES, adminsOnly, isAdminsOnly, isTieredModule, type AccessRule, type TieredModuleId } from '@/core/membership/moduleAccess';
 import { TIERS } from '@/core/membership/tiers';
 import type { CommunityModuleId, SpaceModuleId } from '@/core/api/adminStore';
+import type { Space } from '@/core/types';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
-import { Button, Card, Icon, Skeleton, Switch } from '@/design-system';
+import { Avatar, Button, Card, Icon, Skeleton, Switch } from '@/design-system';
 import { ALWAYS_IN_MENU, GROUP_SWITCH_IDS, groupSwitchId, MODULE_GROUPS } from '@/core/modules/groups';
 import { useLayoutStore } from '@/core/layout';
 import { removeDemoContent } from '@/core/demo';
@@ -67,34 +68,72 @@ export function ModulesPanel() {
         )}
       </Card>
 
-      <Card as="section" className="p-6">
-        <h2 className="font-display text-3xl">{t('ModulesPanel.perSpaceTitle')}</h2>
-        <p className="mt-1 text-sm text-muted">{t('ModulesPanel.perSpaceIntro')}</p>
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[520px] text-start text-sm">
-            <thead>
-              <tr className="border-b border-line text-[11px] uppercase tracking-[0.14em] text-muted">
-                <th scope="col" className="py-3 pe-4 font-semibold">{t('ModulesPanel.space')}</th>
-                {data.spaces[0]?.modules.map((m) => <th key={m.id} scope="col" className="px-3 py-3 font-semibold">{t(`spaceModules.${m.id}.label`, { defaultValue: m.label })}</th>)}
-              </tr>
-            </thead>
-            <tbody>
-              {data.spaces.map(({ space, modules }) => (
-                <tr key={space.id} className="border-b border-line last:border-0">
-                  <th scope="row" className="py-3 pe-4 font-medium">{space.name}</th>
-                  {modules.map((m) => (
-                    <td key={m.id} className="px-3 py-3">
-                      <Switch checked={m.on} label={t('ModulesPanel.inSpace', { module: t(`spaceModules.${m.id}.label`, { defaultValue: m.label }), space: space.name })} disabled={perSpace.pending} onChange={(on) => perSpace.run({ spaceId: space.id, id: m.id, on })} />
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+      <PerRoomSwitches spaces={data.spaces} pending={perSpace.pending} onChange={(spaceId, id, on) => perSpace.run({ spaceId, id, on })} />
       {errors.length > 0 && <p role="alert" className="text-sm text-danger">{errors[0]}</p>}
     </div>
+  );
+}
+
+type RoomSwitches = { space: Space; modules: { id: SpaceModuleId; label: string; on: boolean }[] };
+
+/**
+ * Admin, Modules, Per Room (Joey, 2026-11-28: "make this look better"). Looks only: the same switches doing the same thing.
+ * Room names sit on the left with the Room's picture and how many of its parts are on; the switches sit centred under
+ * evenly spaced headings. On a phone each Room becomes its own block with a label beside each switch. Every switch keeps
+ * its full spoken name ("Events in Lounge"), so the visible headings are hidden from screen readers.
+ */
+function PerRoomSwitches({ spaces, pending, onChange }: {
+  spaces: RoomSwitches[]; pending: boolean; onChange: (spaceId: string, id: SpaceModuleId, on: boolean) => void;
+}) {
+  const { t } = useT('admin');
+  const columns = spaces[0]?.modules ?? [];
+  const label = (m: { id: SpaceModuleId; label: string }) => t(`spaceModules.${m.id}.label`, { defaultValue: m.label });
+  const count = (on: number, total: number) => t('ModulesPanel.grouped.count', { on: fmtNumber(on), total: fmtNumber(total) });
+  // One template for the heading row and every Room row, so the columns line up (phone: one column, see the cells).
+  const row = 'sm:grid sm:grid-cols-[minmax(12rem,1.5fr)_repeat(var(--room-cols),minmax(5.5rem,1fr))] sm:items-center sm:gap-x-2';
+  return (
+    <Card as="section" aria-labelledby="per-room-title" className="p-6">
+      <h2 id="per-room-title" className="font-display text-3xl">{t('ModulesPanel.perSpaceTitle')}</h2>
+      <p className="mt-1 text-sm text-muted">{t('ModulesPanel.perSpaceIntro')}</p>
+      <div className="mt-5" style={{ '--room-cols': columns.length } as CSSProperties}>
+        <div aria-hidden className={clsx('hidden border-b border-line px-3 pb-3', row)}>
+          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{t('ModulesPanel.space')}</span>
+          {columns.map((c) => {
+            const on = spaces.filter((s) => s.modules.find((m) => m.id === c.id)?.on).length;
+            return (
+              <span key={c.id} className="flex flex-col items-center gap-0.5 text-center">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{label(c)}</span>
+                <span className={clsx('text-[11px] tabular-nums', on < spaces.length ? 'text-tungsten' : 'text-muted')}>{count(on, spaces.length)}</span>
+              </span>
+            );
+          })}
+        </div>
+        <ul className="flex flex-col gap-3 sm:gap-0 sm:divide-y sm:divide-line">
+          {spaces.map(({ space, modules }) => {
+            const on = modules.filter((m) => m.on).length;
+            return (
+              <li key={space.id} data-room-row={space.id} className={clsx('rounded-xl border border-line bg-surface-2/40 p-3 transition-colors sm:rounded-lg sm:border-0 sm:bg-transparent sm:px-3 sm:py-2.5 sm:hover:bg-surface-2/60', row)}>
+                <div className="flex min-w-0 items-center gap-3">
+                  <Avatar member={{ displayName: space.name, avatar: spaceIcon(space) }} liveAs={null} onlineDot={false} size="sm" shape="square" className="size-8" />
+                  <div className="min-w-0">
+                    <p className="break-words font-medium leading-snug">{space.name}</p>
+                    <p className={clsx('text-xs tabular-nums', on < modules.length ? 'text-tungsten' : 'text-muted')}>{count(on, modules.length)}</p>
+                  </div>
+                </div>
+                <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5 sm:contents">
+                  {modules.map((m) => (
+                    <div key={m.id} className="flex items-center justify-between gap-3 rounded-lg bg-surface/60 px-3 py-2 sm:justify-center sm:bg-transparent sm:p-0">
+                      <span aria-hidden className="min-w-0 break-words text-sm text-muted sm:hidden">{label(m)}</span>
+                      <Switch checked={m.on} label={t('ModulesPanel.inSpace', { module: label(m), space: space.name })} disabled={pending} onChange={(next) => onChange(space.id, m.id, next)} />
+                    </div>
+                  ))}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </Card>
   );
 }
 

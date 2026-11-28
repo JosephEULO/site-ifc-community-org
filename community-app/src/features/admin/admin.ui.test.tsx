@@ -29,6 +29,23 @@ describe('Super-admin tools UI', () => {
     }
   });
 
+  it('Per Room: each Room lists its switches and how many are on (looks only, Nov 28)', async () => {
+    useSession.setState({ accountId: 'admin' });
+    const user = userEvent.setup();
+    const { view } = renderAt('/admin?tab=modules');
+    const section = await screen.findByRole('region', { name: 'Per Room' });
+    const row = within(section).getAllByRole('listitem')[0]!;
+    const room = row.querySelector('p')!.textContent!;
+    expect(within(row).getAllByRole('switch')).toHaveLength(4);
+    expect(within(row).getByText('4 of 4 on')).toBeInTheDocument();
+    await user.click(within(row).getByRole('switch', { name: `Events in ${room}` }));
+    expect(await within(row).findByRole('switch', { name: `Events in ${room}`, checked: false })).toBeInTheDocument();
+    expect(within(row).getByText('3 of 4 on')).toBeInTheDocument();
+    await user.click(within(row).getByRole('switch', { name: `Events in ${room}` }));
+    expect(await within(row).findByText('4 of 4 on')).toBeInTheDocument();
+    view.unmount();
+  });
+
   it('renames a Room and the new name shows on its page', async () => {
     useSession.setState({ accountId: 'admin' });
     const user = userEvent.setup();
