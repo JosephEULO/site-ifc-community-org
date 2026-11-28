@@ -390,7 +390,7 @@
     },
     "messenger_notifications_help": {
       "label": "Notifications and Help in the chat window",
-      "description": "Two more tabs in the chat window, beside Lounge, Messages and Support: Notifications (the same list and unread count as the bell, with Mark all as read; a tap opens the item) and Help (the questions and answers from the Help & Support page, a button into the Support chat, and a link to the full page for Report a bug). The tabs show icons so all five fit on a phone. Starts off."
+      "description": "Two more tabs in the chat window, beside Lounge, Messages and Support: Notifications (the same list and unread count as the bell, with Mark all as read; a tap opens the item) and Help (the questions and answers from the Help & Support page, a button into the Support chat, and a link to the full page for Report a bug). The tabs show icons. On phones the window keeps four tabs and Help sits at the top of Support, above Contact the team. Starts off."
     },
     "report_bug": {
       "label": "Report a Bug",

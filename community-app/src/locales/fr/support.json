@@ -154,7 +154,9 @@
     "notificationSettings": "Choisir ce dont vous êtes averti",
     "helpStillStuck": "Toujours bloqué ? Écrivez-nous dans Assistance.",
     "helpChat": "Discuter avec l’Assistance",
-    "helpPageLink": "Signaler un bug et plus sur la page d’aide"
+    "helpPageLink": "Signaler un bug et plus sur la page d’aide",
+    "quickHelp": "Aide rapide",
+    "contactTeam": "Contacter l’équipe"
   },
   "ChatList": {
     "open": "Ouvert",

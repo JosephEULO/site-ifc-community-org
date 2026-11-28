@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { act } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { routes } from '@/app/router';
 import { adminStore } from '@/core/api/adminStore';
 import { communityStore } from '@/core/api/communityStore';
@@ -74,5 +74,34 @@ describe('Notifications and Help in the chat window (messenger_notifications_hel
     await user.click(within(panel).getByRole('button', { name: 'Chat with Support' }));
     await waitFor(() => expect(useChatDock.getState().tab).toBe('support'));
     expect(await screen.findByLabelText('Start a new chat')).toBeInTheDocument();
+  });
+
+  it('switched on, on a phone: four tabs, and Support opens with quick help above Contact the team', { timeout: 20000 }, async () => {
+    // A phone-width screen (Joey, 2026-11-28, from the preview: "Apply the suggested").
+    const real = window.matchMedia;
+    window.matchMedia = vi.fn((query: string) => ({
+      matches: query.includes('max-width: 639px'), media: query, onchange: null,
+      addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false,
+    })) as unknown as typeof window.matchMedia;
+    try {
+      adminStore.setModule('messenger_notifications_help', true);
+      bump();
+      const user = userEvent.setup();
+      renderAt('/');
+      const tabs = await openDock();
+      expect(within(tabs).getByRole('tab', { name: /Notifications/ })).toBeInTheDocument();
+      expect(within(tabs).queryByRole('tab', { name: /^Help/ })).toBeNull();
+      // A request for the Help tab lands on Support, where Help now lives.
+      act(() => { useChatDock.getState().openTab('help'); });
+      expect(within(tabs).getByRole('tab', { name: /Support/ })).toHaveAttribute('aria-selected', 'true');
+      const panel = await screen.findByRole('tabpanel');
+      expect(await within(panel).findByText('Quick help')).toBeInTheDocument();
+      expect(within(panel).getByRole('link', { name: 'Report a bug and more on the Help page' })).toHaveAttribute('href', '/help');
+      expect(within(panel).queryByLabelText('Start a new chat')).toBeNull();
+      await user.click(within(panel).getByRole('button', { name: 'Contact the team' }));
+      expect(await within(panel).findByLabelText('Start a new chat')).toBeInTheDocument();
+    } finally {
+      window.matchMedia = real;
+    }
   });
 });

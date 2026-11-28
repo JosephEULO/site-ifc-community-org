@@ -35,9 +35,28 @@ const TABS: { id: DockTab; icon: ComponentProps<typeof Icon>['name'] }[] = [
 /** Tabs that need the messenger_notifications_help switch. */
 const EXTRA_TABS: ReadonlySet<DockTab> = new Set(['notifications', 'help']);
 
+const PHONE_QUERY = '(max-width: 639px)';
+/**
+ * True on phone-width screens. With messenger_notifications_help on, phones get four tabs and Help sits at the top of
+ * Support (Joey, 2026-11-28, from the preview: "Apply the suggested"); wider screens keep all five tabs.
+ */
+function usePhone() {
+  const get = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(PHONE_QUERY).matches;
+  const [phone, setPhone] = useState(get);
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia(PHONE_QUERY);
+    const on = () => setPhone(mq.matches);
+    on();
+    mq.addEventListener?.('change', on);
+    return () => mq.removeEventListener?.('change', on);
+  }, []);
+  return phone;
+}
+
 /** On a phone the window covers the page, so it steps aside after a tap that opens a page. */
 function closeOnSmallScreen(close: () => void) {
-  if (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 639px)').matches) close();
+  if (typeof window !== 'undefined' && window.matchMedia?.(PHONE_QUERY).matches) close();
 }
 
 /** Whether the chat window is open, which tab it shows, and which support chat or conversation is open in it. */
@@ -89,8 +108,12 @@ export function ChatDock() {
   const loungeOn = isModuleOn('lounge_chat');
   const findMembers = dms && isModuleOn('message_member_search');
   const extra = isModuleOn('messenger_notifications_help');
-  const tabs = TABS.filter((tb) => (tb.id !== 'messages' || dms) && (tb.id !== 'lounge' || loungeOn) && (extra || !EXTRA_TABS.has(tb.id)));
-  const current = tabs.some((tb) => tb.id === tab) ? tab : tabs[0]?.id ?? 'support';
+  const phone = usePhone();
+  // Four tabs on a phone: Help lives at the top of Support there.
+  const fourUp = extra && phone;
+  const tabs = TABS.filter((tb) => (tb.id !== 'messages' || dms) && (tb.id !== 'lounge' || loungeOn) && (extra || !EXTRA_TABS.has(tb.id)) && !(fourUp && tb.id === 'help'));
+  const wanted = fourUp && tab === 'help' ? 'support' : tab;
+  const current = tabs.some((tb) => tb.id === wanted) ? wanted : tabs[0]?.id ?? 'support';
   const inside = current === 'support' ? chatId : current === 'messages' ? conversationId : null;
   // The same unread count as the bell in the header (same query, so one fetch serves both).
   const { data: unreadNotes = 0 } = useQuery({
@@ -104,8 +127,8 @@ export function ChatDock() {
   // With five tabs the row scrolls sideways on a phone; keep the chosen one in view.
   const tabRowRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (open && extra) tabRowRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
-  }, [open, extra, current]);
+    if (open && extra && !fourUp) tabRowRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [open, extra, fourUp, current]);
 
   // Opening moves focus into the window; closing gives it back to the button.
   const wasOpen = useRef(open);
@@ -150,9 +173,24 @@ export function ChatDock() {
                 <span aria-hidden className="block h-0.5 w-3.5 bg-current" />
               </button>
             </div>
-            <div ref={tabRowRef} role="tablist" aria-label={t('Inbox.chats')} className={clsx('flex border-b border-line', extra && 'overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden')}>
+            <div ref={tabRowRef} role="tablist" aria-label={t('Inbox.chats')} className={clsx('flex border-b border-line', extra && !fourUp && 'overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden')}>
               {tabs.map((tb) => {
                 const count = badge(tb.id);
+                const countLabel = count > 99 ? '99+' : count;
+                if (fourUp) {
+                  // Phone: four equal tabs, each an icon over one word, with the unread count on the icon.
+                  return (
+                    <button key={tb.id} type="button" role="tab" id={`dock-tab-${tb.id}`} aria-selected={current === tb.id} aria-controls="dock-panel" onClick={() => openTab(tb.id)}
+                      className={clsx('flex min-w-0 flex-1 flex-col items-center gap-0.5 border-b-2 px-0.5 pb-1.5 pt-2 text-[10.5px] font-semibold leading-tight transition',
+                        current === tb.id ? 'border-tungsten text-text' : 'border-transparent text-muted hover:text-text')}>
+                      <span className="relative inline-flex">
+                        <Icon name={tb.icon} className={clsx('size-[18px]', current === tb.id && 'text-tungsten')} />
+                        {count > 0 && <span className="absolute -right-2.5 -top-1.5 min-w-4 rounded-full bg-tungsten px-1 text-center text-[10px] font-bold leading-4 text-ink">{countLabel}{' '}<span className="sr-only">{t('ChatDock.unread')}</span></span>}
+                      </span>
+                      <span className="max-w-full truncate">{t(`ChatDock.tabs.${tb.id}`)}</span>
+                    </button>
+                  );
+                }
                 return (
                   <button key={tb.id} type="button" role="tab" id={`dock-tab-${tb.id}`} aria-selected={current === tb.id} aria-controls="dock-panel" onClick={() => openTab(tb.id)}
                     className={clsx(
@@ -162,7 +200,7 @@ export function ChatDock() {
                       current === tb.id ? 'border-b-2 border-tungsten text-text' : clsx('text-muted hover:text-text', extra && 'border-b-2 border-transparent'),
                     )}>
                     {extra && <Icon name={tb.icon} className={clsx('size-3.5 shrink-0', current === tb.id && 'text-tungsten')} />}
-                    {t(`ChatDock.tabs.${tb.id}`)}{count > 0 && <span className="ms-1 rounded-full bg-tungsten px-1.5 text-[10px] text-ink">{count > 99 ? '99+' : count}{' '}<span className="sr-only">{t('ChatDock.unread')}</span></span>}
+                    {t(`ChatDock.tabs.${tb.id}`)}{count > 0 && <span className="ms-1 rounded-full bg-tungsten px-1.5 text-[10px] text-ink">{countLabel}{' '}<span className="sr-only">{t('ChatDock.unread')}</span></span>}
                   </button>
                 );
               })}
@@ -186,7 +224,9 @@ export function ChatDock() {
               {current === 'help' && <DockHelp helpText={help?.helpText ?? ''} loading={helpLoading} onSupport={() => openDock(null)} onFollow={() => closeOnSmallScreen(close)} />}
               {current === 'support' && (chatId
                 ? <SupportChatView key={chatId} chatId={chatId} helperName={helperName} compact />
-                : <ChatList onOpen={(id) => openDock(id)} />)}
+                : fourUp
+                  ? <PhoneSupport helpText={help?.helpText ?? ''} loading={helpLoading} onOpen={(id) => openDock(id)} onFollow={() => closeOnSmallScreen(close)} />
+                  : <ChatList onOpen={(id) => openDock(id)} />)}
             </div>
           </m.div>
         )}
@@ -206,46 +246,95 @@ export function ChatDock() {
   );
 }
 
-/** Inside the window: the member's chats, newest first, and a box to start a new one. */
-function ChatList({ onOpen }: { onOpen: (id: string) => void }) {
-  const { t } = useT('support');
+/** The member's Support chats, newest first. */
+function useMySupportChats() {
   const { viewer } = useViewer();
   const version = useSession((s) => s.storeVersion);
+  return useQuery({ queryKey: ['my-support-chats', viewer.member?.id, version], queryFn: () => listMySupportChats(viewer) }).data;
+}
+
+/** The member's Support chats as a list of buttons that open each one. */
+type SupportChatRow = NonNullable<Awaited<ReturnType<typeof listMySupportChats>>>[number];
+function SupportChatItems({ chats, onOpen }: { chats: SupportChatRow[]; onOpen: (id: string) => void }) {
+  const { t } = useT('support');
+  return (
+    <ul aria-label={t('SupportChats.yourChats')} className="divide-y divide-line">
+      {chats.map((c) => (
+        <li key={c.id}>
+          <button type="button" onClick={() => onOpen(c.id)} className="flex w-full flex-col gap-0.5 px-4 py-3 text-start text-sm hover:bg-surface-2">
+            <span className="flex flex-wrap items-center justify-between gap-x-2">
+              <span className="truncate font-medium">{c.subject || t('SupportChats.heading')}</span>
+              <span className={clsx('text-[11px]', c.status === 'closed' ? 'text-muted' : 'text-tungsten')}>{c.status === 'closed' ? t('SupportChatView.closed') : c.wantsPerson ? t('SupportChatView.waitingForPerson') : t('ChatList.open')}</span>
+            </span>
+            <span className="text-[11px] text-muted">{fmtDateTime(c.lastMessageAt, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The box that starts a new Support chat. */
+function StartChatForm({ onOpen, className, autoFocus = false }: { onOpen: (id: string) => void; className?: string; autoFocus?: boolean }) {
+  const { t } = useT('support');
+  const { viewer } = useViewer();
   const fieldId = useId();
-  const { data: chats } = useQuery({ queryKey: ['my-support-chats', viewer.member?.id, version], queryFn: () => listMySupportChats(viewer) });
   const [first, setFirst] = useState('');
   const start = useAdminMutation((body: string) => startSupportChat(viewer, body), (chat) => { setFirst(''); onOpen(chat.id); });
   const send = () => { if (first.trim() && !start.pending) start.run(first); };
+  return (
+    <form className={clsx('flex flex-col gap-2 p-3', className)} onSubmit={(e) => { e.preventDefault(); send(); }}>
+      <label htmlFor={fieldId} className="text-xs font-medium text-muted">{t('ChatList.startNew')}</label>
+      <textarea id={fieldId} className={clsx(inputClass, 'resize-none')} rows={2} maxLength={4000} value={first} onChange={(e) => setFirst(e.target.value)}
+        autoFocus={autoFocus}
+        onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
+        placeholder={t('ChatList.placeholder')} />
+      <Errors errors={start.errors} />
+      <Button type="submit" className="self-end px-4 py-2" disabled={start.pending || !first.trim()}>{t('common:send')}</Button>
+    </form>
+  );
+}
 
+/** Inside the window: the member's chats, newest first, and a box to start a new one. */
+function ChatList({ onOpen }: { onOpen: (id: string) => void }) {
+  const { t } = useT('support');
+  const chats = useMySupportChats();
   return (
     <div className="flex h-full flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {(chats ?? []).length > 0 ? (
-          <ul aria-label={t('SupportChats.yourChats')} className="divide-y divide-line">
-            {chats!.map((c) => (
-              <li key={c.id}>
-                <button type="button" onClick={() => onOpen(c.id)} className="flex w-full flex-col gap-0.5 px-4 py-3 text-start text-sm hover:bg-surface-2">
-                  <span className="flex flex-wrap items-center justify-between gap-x-2">
-                    <span className="truncate font-medium">{c.subject || t('SupportChats.heading')}</span>
-                    <span className={clsx('text-[11px]', c.status === 'closed' ? 'text-muted' : 'text-tungsten')}>{c.status === 'closed' ? t('SupportChatView.closed') : c.wantsPerson ? t('SupportChatView.waitingForPerson') : t('ChatList.open')}</span>
-                  </span>
-                  <span className="text-[11px] text-muted">{fmtDateTime(c.lastMessageAt, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="px-4 py-6 text-sm text-muted">{t('ChatList.empty')}</p>
+        {(chats ?? []).length > 0 ? <SupportChatItems chats={chats!} onOpen={onOpen} /> : <p className="px-4 py-6 text-sm text-muted">{t('ChatList.empty')}</p>}
+      </div>
+      <StartChatForm onOpen={onOpen} className="border-t border-line" />
+    </div>
+  );
+}
+
+/**
+ * Support on a phone with messenger_notifications_help on: quick help answers first, then Contact the team (the box to
+ * start a chat), then the member's chats and a link to the full Help page.
+ */
+function PhoneSupport({ helpText, loading, onOpen, onFollow }: { helpText: string; loading: boolean; onOpen: (id: string) => void; onFollow: () => void }) {
+  const { t } = useT('support');
+  const chats = useMySupportChats();
+  const [contact, setContact] = useState(false);
+  return (
+    <div className="h-full overflow-y-auto">
+      <p className="label-caps px-4 pb-1 pt-3 text-[10px] text-muted">{t('ChatDock.quickHelp')}</p>
+      <HelpFolds helpText={helpText} loading={loading} className="border-b border-line" />
+      <div className="border-b border-line">
+        {contact ? <StartChatForm onOpen={onOpen} autoFocus /> : (
+          <div className="flex flex-col gap-2 p-3">
+            <Button type="button" onClick={() => setContact(true)} className="px-4 py-2 text-xs">{t('ChatDock.contactTeam')}</Button>
+            <Link to="/help" onClick={onFollow} className="self-start text-xs text-tungsten hover:underline">{t('ChatDock.helpPageLink')}</Link>
+          </div>
         )}
       </div>
-      <form className="flex flex-col gap-2 border-t border-line p-3" onSubmit={(e) => { e.preventDefault(); send(); }}>
-        <label htmlFor={fieldId} className="text-xs font-medium text-muted">{t('ChatList.startNew')}</label>
-        <textarea id={fieldId} className={clsx(inputClass, 'resize-none')} rows={2} maxLength={4000} value={first} onChange={(e) => setFirst(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
-          placeholder={t('ChatList.placeholder')} />
-        <Errors errors={start.errors} />
-        <Button type="submit" className="self-end px-4 py-2" disabled={start.pending || !first.trim()}>{t('common:send')}</Button>
-      </form>
+      {(chats ?? []).length > 0 && (
+        <>
+          <p className="label-caps px-4 pb-1 pt-3 text-[10px] text-muted">{t('SupportChats.yourChats')}</p>
+          <SupportChatItems chats={chats!} onOpen={onOpen} />
+        </>
+      )}
     </div>
   );
 }
@@ -282,37 +371,43 @@ function DockNotifications({ onFollow }: { onFollow: () => void }) {
  */
 function DockHelp({ helpText, loading, onSupport, onFollow }: { helpText: string; loading: boolean; onSupport: () => void; onFollow: () => void }) {
   const { t } = useT('support');
-  // The same blocks as the Help page: a blank line between sections, the first line of each is its title.
-  const sections = helpText.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
   return (
     <div className="flex h-full flex-col">
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        {loading ? <div className="p-3"><Skeleton className="h-32" /></div> : sections.length ? (
-          <ul aria-label={t('HelpPage.helpSection')} className="divide-y divide-line">
-            {sections.map((s, i) => {
-              const [title, ...rest] = s.split('\n');
-              return (
-                <li key={i}>
-                  {rest.length ? (
-                    <details className="group">
-                      <summary className="flex cursor-pointer list-none items-start justify-between gap-2 px-4 py-3 text-sm font-medium break-words hover:bg-surface-2 [&::-webkit-details-marker]:hidden">
-                        <span className="min-w-0">{title}</span>
-                        <Icon name="chevron" className="mt-0.5 size-4 shrink-0 text-muted transition group-open:rotate-180 group-open:text-tungsten" />
-                      </summary>
-                      <p className="px-4 pb-3 text-[13px] leading-relaxed text-muted break-words">{rest.join(' ')}</p>
-                    </details>
-                  ) : <p className="px-4 py-3 text-sm font-medium break-words">{title}</p>}
-                </li>
-              );
-            })}
-          </ul>
-        ) : <p className="px-4 py-6 text-sm text-muted">{t('HelpPage.beingWritten')}</p>}
-      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto"><HelpFolds helpText={helpText} loading={loading} /></div>
       <div className="flex flex-col gap-2 border-t border-line p-3">
         <p className="text-xs text-muted">{t('ChatDock.helpStillStuck')}</p>
         <Button type="button" onClick={onSupport} className="px-4 py-2 text-xs">{t('ChatDock.helpChat')}</Button>
         <Link to="/help" onClick={onFollow} className="self-start text-xs text-tungsten hover:underline">{t('ChatDock.helpPageLink')}</Link>
       </div>
     </div>
+  );
+}
+
+/** Joey's help text from the Help & Support page, one question per fold (the same blocks as the Help page). */
+function HelpFolds({ helpText, loading, className }: { helpText: string; loading: boolean; className?: string }) {
+  const { t } = useT('support');
+  // A blank line between sections; the first line of each is its title.
+  const sections = helpText.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
+  if (loading) return <div className="p-3"><Skeleton className="h-32" /></div>;
+  if (!sections.length) return <p className="px-4 py-6 text-sm text-muted">{t('HelpPage.beingWritten')}</p>;
+  return (
+    <ul aria-label={t('HelpPage.helpSection')} className={clsx('divide-y divide-line', className)}>
+      {sections.map((s, i) => {
+        const [title, ...rest] = s.split('\n');
+        return (
+          <li key={i}>
+            {rest.length ? (
+              <details className="group">
+                <summary className="flex cursor-pointer list-none items-start justify-between gap-2 px-4 py-3 text-sm font-medium break-words hover:bg-surface-2 [&::-webkit-details-marker]:hidden">
+                  <span className="min-w-0">{title}</span>
+                  <Icon name="chevron" className="mt-0.5 size-4 shrink-0 text-muted transition group-open:rotate-180 group-open:text-tungsten" />
+                </summary>
+                <p className="px-4 pb-3 text-[13px] leading-relaxed text-muted break-words">{rest.join(' ')}</p>
+              </details>
+            ) : <p className="px-4 py-3 text-sm font-medium break-words">{title}</p>}
+          </li>
+        );
+      })}
+    </ul>
   );
 }

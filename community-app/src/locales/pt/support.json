@@ -154,7 +154,9 @@
     "notificationSettings": "Escolha sobre o que ser avisado",
     "helpStillStuck": "Ainda com dúvidas? Fale com a gente no Suporte.",
     "helpChat": "Conversar com o Suporte",
-    "helpPageLink": "Relate um erro e mais na página de Ajuda"
+    "helpPageLink": "Relate um erro e mais na página de Ajuda",
+    "quickHelp": "Ajuda rápida",
+    "contactTeam": "Falar com a equipe"
   },
   "ChatList": {
     "open": "Aberto",

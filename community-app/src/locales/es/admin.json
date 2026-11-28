@@ -390,7 +390,7 @@
     },
     "messenger_notifications_help": {
       "label": "Notificaciones y Ayuda en la ventana de chat",
-      "description": "Dos pestañas más en la ventana de chat, junto a Lounge, Mensajes y Soporte: Notificaciones (la misma lista y el mismo número sin leer que la campana, con Marcar todo como leído; al tocar se abre el elemento) y Ayuda (las preguntas y respuestas de la página de Ayuda y soporte, un botón al chat de Soporte y un enlace a la página completa para reportar un error). Las pestañas llevan iconos para que las cinco quepan en un teléfono. Empieza apagado."
+      "description": "Dos pestañas más en la ventana de chat, junto a Lounge, Mensajes y Soporte: Notificaciones (la misma lista y el mismo número sin leer que la campana, con Marcar todo como leído; al tocar se abre el elemento) y Ayuda (las preguntas y respuestas de la página de Ayuda y soporte, un botón al chat de Soporte y un enlace a la página completa para reportar un error). Las pestañas llevan iconos. En los teléfonos la ventana tiene cuatro pestañas y la Ayuda va arriba en Soporte, sobre Contactar al equipo. Empieza apagado."
     },
     "report_bug": {
       "label": "Reportar un error",

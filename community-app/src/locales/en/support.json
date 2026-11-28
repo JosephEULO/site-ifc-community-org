@@ -154,7 +154,9 @@
     "notificationSettings": "Choose what you hear about",
     "helpStillStuck": "Still stuck? Ask us in Support.",
     "helpChat": "Chat with Support",
-    "helpPageLink": "Report a bug and more on the Help page"
+    "helpPageLink": "Report a bug and more on the Help page",
+    "quickHelp": "Quick help",
+    "contactTeam": "Contact the team"
   },
   "ChatList": {
     "open": "Open",

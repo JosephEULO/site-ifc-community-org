@@ -390,7 +390,7 @@
     },
     "messenger_notifications_help": {
       "label": "Notificações e Ajuda na janela de chat",
-      "description": "Mais duas abas na janela de chat, ao lado de Lounge, Mensagens e Suporte: Notificações (a mesma lista e a mesma contagem de não lidas do sino, com Marcar tudo como lido; um toque abre o item) e Ajuda (as perguntas e respostas da página de Ajuda e suporte, um botão para o chat de Suporte e um link para a página completa para relatar um erro). As abas têm ícones para que as cinco caibam em um celular. Começa desligado."
+      "description": "Mais duas abas na janela de chat, ao lado de Lounge, Mensagens e Suporte: Notificações (a mesma lista e a mesma contagem de não lidas do sino, com Marcar tudo como lido; um toque abre o item) e Ajuda (as perguntas e respostas da página de Ajuda e suporte, um botão para o chat de Suporte e um link para a página completa para relatar um erro). As abas têm ícones. No celular a janela fica com quatro abas e a Ajuda aparece no topo do Suporte, acima de Falar com a equipe. Começa desligado."
     },
     "report_bug": {
       "label": "Relatar um erro",
