@@ -79,13 +79,14 @@ const paths: Record<Name, string> = {
   roughcuts: 'M6 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM6 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM8 8.5 20 18M8 15.5 20 6',
 };
 
-export function Icon({ name, className = 'size-5', label }: { name: Name; className?: string; label?: string }) {
+/** `solid` fills the shape in its color as well as outlining it (the Love heart once liked). */
+export function Icon({ name, className = 'size-5', label, solid = false }: { name: Name; className?: string; label?: string; solid?: boolean }) {
   const filled = name === 'play';
   return (
     <svg
       viewBox="0 0 24 24"
       className={className}
-      fill={filled ? 'currentColor' : 'none'}
+      fill={filled || solid ? 'currentColor' : 'none'}
       stroke={filled ? 'none' : 'currentColor'}
       strokeWidth={1.6}
       strokeLinecap="round"
