@@ -350,6 +350,7 @@
     "yourFilms": "Tus rough cuts",
     "minutes": "{{n}} min",
     "tooLong": "pasa el límite de {{n}} minutos",
+    "needsRuntime": "agrega primero la duración de la película",
     "send": "Enviar para revisión",
     "shareAndSend": "Compartir y enviar para revisión",
     "sharedNotSent": "Tu rough cut está compartido en Rough Cuts, pero no se envió a este evento. El motivo está abajo."

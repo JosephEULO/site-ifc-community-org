@@ -139,6 +139,7 @@ export async function sendFilm(claimed: Viewer, eventId: string, filmId: string)
   if (!accepting(e)) return fail('Submissions for this event are closed.');
   const f = (await myEligibleFilms(claimed)).find((x) => x.id === filmId);
   if (!f) return fail('Send one of your own Rough Cuts shared with feedback.');
+  if (e.maxMinutes && !f.runtimeMinutes) return fail(`Add your film's runtime first. This event takes films up to ${e.maxMinutes} minutes.`);
   if (e.maxMinutes && f.runtimeMinutes && f.runtimeMinutes > e.maxMinutes) return fail(`This event takes films up to ${e.maxMinutes} minutes.`);
   if (state.entries.some((n) => n.eventId === eventId && n.memberId === me(claimed) && (n.status === 'waiting' || n.status === 'approved'))) {
     return fail("You've already sent a film to this event. Withdraw it first to send a different one.");
