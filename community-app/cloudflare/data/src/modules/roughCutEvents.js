@@ -89,17 +89,22 @@ async function listEvents(env, actor, url) {
     order by case status when 'open' then 0 when 'draft' then 1 else 2 end, starts_at limit 50`).bind(...statuses).all();
   const ids = results.map((e) => e.id);
   const [lineups, waiting, mine] = await Promise.all([
-    byIds(env, `select n.event_id, n.member_id from rough_cut_event_entries n where n.event_id in ({ids}) and n.status = 'approved' order by n.position`, ids),
+    byIds(env, `select n.event_id, n.member_id, n.film_id from rough_cut_event_entries n where n.event_id in ({ids}) and n.status = 'approved' order by n.position`, ids),
     admin ? byIds(env, "select event_id, count(*) as n from rough_cut_event_entries where event_id in ({ids}) and status = 'waiting' group by event_id", ids) : [],
     myEntries(env, v, ids),
   ]);
-  const people = await cards(env, v, lineups.map((x) => x.member_id));
+  // Faces on the card only for films the reader may watch (the films' own rule, as on the event page). Code check L2.
+  const lineupFilmIds = [...new Set(lineups.map((x) => x.film_id))];
+  const watchable = lineupFilmIds.length
+    ? new Set((await readableFilms(env, await watcher(env, v), `f.id in (${lineupFilmIds.map((_, i) => `?${i + 8}`).join(', ')})`, lineupFilmIds)).map((f) => f.id))
+    : new Set();
+  const people = await cards(env, v, lineups.filter((x) => watchable.has(x.film_id)).map((x) => x.member_id));
   const waitingBy = new Map(waiting.map((x) => [x.event_id, Number(x.n)]));
   return json(results.map((e) => {
     const line = lineups.filter((x) => x.event_id === e.id);
     return {
       ...eventRow(e), approved_count: line.length,
-      lineup_people: line.map((x) => people.get(x.member_id)).filter(Boolean).slice(0, 6),
+      lineup_people: line.filter((x) => watchable.has(x.film_id)).map((x) => people.get(x.member_id)).filter(Boolean).slice(0, 6),
       my_entry: mine.get(e.id) ?? null, ...(admin ? { waiting_count: waitingBy.get(e.id) ?? 0 } : {}),
     };
   }));
@@ -212,7 +217,9 @@ async function sendFilm(env, actor, params, request) {
   const f = isId(filmId) ? await env.DB.prepare("select id, title, runtime_minutes from films where id = ?1 and owner_id = ?2 and kind = 'rough_cut' and insight = 1 and status = 'listed'")
     .bind(filmId, v.id).first() : null;
   if (!f) refuse('Send one of your own Rough Cuts shared with feedback.');
-  if (e.max_minutes && f.runtime_minutes && f.runtime_minutes > e.max_minutes) refuse(`This event takes films up to ${e.max_minutes} minutes.`);
+  // An event with a length limit needs the film's runtime to check it (code check L1).
+  if (e.max_minutes && !f.runtime_minutes) refuse(`Add your film's runtime first. This event takes films up to ${e.max_minutes} minutes.`);
+  if (e.max_minutes && f.runtime_minutes > e.max_minutes) refuse(`This event takes films up to ${e.max_minutes} minutes.`);
   if (await env.DB.prepare("select 1 from rough_cut_event_entries where event_id = ?1 and member_id = ?2 and status in ('waiting', 'approved')").bind(e.id, v.id).first()) {
     refuse("You've already sent a film to this event. Withdraw it first to send a different one.");
   }
