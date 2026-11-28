@@ -58,6 +58,22 @@ test('chat_photos: send your own uploaded photo; both people can read it, nobody
   assert.equal(await canRead(ben), false, 'switched off again');
 });
 
+test('chat_photos with delete_notifications_messages: a photo you deleted for yourself is no longer yours to read', async () => {
+  await setSwitch('chat_photos', true);
+  await setSwitch('delete_notifications_messages', true);
+  const path = `${ana.id}/33333333-3333-4333-8333-333333333333.webp`;
+  assert.equal((await post(ana, '/messages/send', { member: ben.id, body: '', image: { path } })).status, 200);
+  const photo = (await get(ben, `/conversations/${conv}/messages`)).body.at(-1);
+  assert.equal(photo.image?.path, path, 'messages carry the photo with delete-for-me on too');
+  const canRead = async (who) => (await w.call('/media/can-read', { method: 'POST', token: who.token, body: { bucket: 'post-images', path } })).body.allowed;
+  assert.equal(await canRead(ben), true);
+  assert.equal((await post(ben, `/conversations/${conv}/messages/${photo.id}/delete`)).body, true);
+  assert.equal(await canRead(ben), false, 'gone for Ben');
+  assert.equal(await canRead(ana), true, 'the sender still has it');
+  await setSwitch('delete_notifications_messages', false);
+  await setSwitch('chat_photos', false);
+});
+
 test('message_reactions: one reaction each, changed or taken back, only from the shown set', async () => {
   await setSwitch('message_reactions', true);
   const msg = (await get(ben, `/conversations/${conv}/messages`)).body[0];
