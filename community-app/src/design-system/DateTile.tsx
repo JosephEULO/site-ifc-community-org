@@ -60,10 +60,10 @@ export function DateTile({ iso, size = 'md', className, eventId }: { iso: string
       {withYear ? (
         <>
           <span data-testid="date-tile-month" style={{ backgroundColor: DATE_TILE_BAND }}
-            className={clsx('flex w-full shrink-0 items-center justify-center rounded-t-[inherit] font-semibold tracking-wider', y.band)}>{month}</span>
+            className={clsx('flex w-full shrink-0 items-center justify-center rounded-t-[inherit] font-semibold leading-none tracking-wider', y.band)}>{month}</span>
           <span className="flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-[2px]">
-            <span className={clsx('font-bold tabular-nums', y.day)}>{d.getDate()}</span>
-            <span data-testid="date-tile-year" className={clsx('font-medium tabular-nums tracking-wide text-white/90', y.year)}>{d.getFullYear()}</span>
+            <span className={clsx('font-bold tabular-nums leading-none', y.day)}>{d.getDate()}</span>
+            <span data-testid="date-tile-year" className={clsx('font-medium tabular-nums leading-none tracking-wide text-white/90', y.year)}>{d.getFullYear()}</span>
           </span>
         </>
       ) : (
