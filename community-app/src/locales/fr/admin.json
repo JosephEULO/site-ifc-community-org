@@ -383,6 +383,10 @@
     "messenger_notifications_help": {
       "label": "Notifications et Aide dans la fenêtre de chat",
       "description": "Deux onglets de plus dans la fenêtre de chat, à côté de Lounge, Messages et Assistance : Notifications (la même liste et le même nombre de non-lus que la cloche, avec Tout marquer comme lu ; un appui ouvre l’élément) et Aide (les questions et réponses de la page Aide et assistance, un bouton vers le chat d’Assistance et un lien vers la page complète pour signaler un bug). Les onglets ont des icônes pour que les cinq tiennent sur un téléphone. Désactivé au départ."
+    },
+    "report_bug": {
+      "label": "Signaler un bug",
+      "description": "Une entrée « Signaler un bug » dans le menu, sous Aide et assistance, sur ordinateur et sur téléphone. Les membres connectés disent ce qui n’a pas marché et, s’ils le veulent, ce qu’ils attendaient ; la page où ils étaient, leur navigateur et appareil et la version du site sont ajoutés pour eux. Les signalements arrivent dans la boîte d’assistance et dans Admin, Assistance, sous Signalements de bugs, et l’équipe reçoit l’e-mail habituel. Désactivé au départ ; vous le voyez quand même, pour l’essayer."
     }
   },
   "spaceModules": {

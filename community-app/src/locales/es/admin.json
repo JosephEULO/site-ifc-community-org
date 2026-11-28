@@ -383,6 +383,10 @@
     "messenger_notifications_help": {
       "label": "Notificaciones y Ayuda en la ventana de chat",
       "description": "Dos pestañas más en la ventana de chat, junto a Lounge, Mensajes y Soporte: Notificaciones (la misma lista y el mismo número sin leer que la campana, con Marcar todo como leído; al tocar se abre el elemento) y Ayuda (las preguntas y respuestas de la página de Ayuda y soporte, un botón al chat de Soporte y un enlace a la página completa para reportar un error). Las pestañas llevan iconos para que las cinco quepan en un teléfono. Empieza apagado."
+    },
+    "report_bug": {
+      "label": "Reportar un error",
+      "description": "Una opción “Reportar un error” en el menú, debajo de Ayuda y soporte, en computadoras y teléfonos. Los miembros con sesión iniciada cuentan qué salió mal y, si quieren, qué esperaban; se añaden por ellos la página en la que estaban, su navegador y dispositivo y la versión del sitio. Los reportes llegan a la bandeja de Soporte y a Admin, Soporte, en Reportes de errores, y el equipo recibe el correo de siempre. Empieza desactivado; tú lo ves mientras está desactivado, para probarlo."
     }
   },
   "spaceModules": {

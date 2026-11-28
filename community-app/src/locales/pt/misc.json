@@ -45,7 +45,8 @@
       "discovery": "Descobrir",
       "messages": "Mensagens",
       "live": "Ao vivo",
-      "legal_policies": "Políticas legais"
+      "legal_policies": "Políticas legais",
+      "report_bug": "Relatar um erro"
     }
   }
 }

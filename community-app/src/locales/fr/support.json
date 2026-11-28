@@ -30,6 +30,26 @@
     "thanks": "Merci. Votre signalement a été transmis à l’équipe.",
     "send": "Envoyer le signalement"
   },
+  "ReportBug": {
+    "eyebrow": "Aide et assistance",
+    "title": "Signaler un bug",
+    "intro": "Dites-nous ce qui n’a pas marché et l’équipe d’assistance s’en occupera.",
+    "what": "Qu’est-ce qui n’a pas marché ?",
+    "expected": "À quoi vous attendiez-vous ? (facultatif)",
+    "addedHeading": "Envoyé avec votre signalement",
+    "page": "Page",
+    "pageUnknown": "Inconnue : vous avez ouvert Signaler un bug directement.",
+    "device": "Appareil et version du site",
+    "privacy": "Merci de ne pas indiquer de mots de passe, de numéros de carte ni d’autres informations privées.",
+    "send": "Envoyer le signalement",
+    "thanks": "Merci. Votre signalement est entre les mains de l’équipe.",
+    "follow": "Vous pouvez le suivre, avec les notes de l’équipe, sur la <a>page d’aide</a>.",
+    "back": "Revenir où vous étiez",
+    "another": "Signaler un autre bug",
+    "signInTitle": "Connectez-vous pour signaler un bug",
+    "signInBody": "Les signalements viennent des membres, pour que l’équipe puisse vous répondre.",
+    "offNote": "Vous seul voyez Signaler un bug tant qu’il est désactivé dans Admin, Modules."
+  },
   "MyBugReports": {
     "heading": "Vos signalements de bugs",
     "status": {

@@ -383,6 +383,10 @@
     "messenger_notifications_help": {
       "label": "Notificações e Ajuda na janela de chat",
       "description": "Mais duas abas na janela de chat, ao lado de Lounge, Mensagens e Suporte: Notificações (a mesma lista e a mesma contagem de não lidas do sino, com Marcar tudo como lido; um toque abre o item) e Ajuda (as perguntas e respostas da página de Ajuda e suporte, um botão para o chat de Suporte e um link para a página completa para relatar um erro). As abas têm ícones para que as cinco caibam em um celular. Começa desligado."
+    },
+    "report_bug": {
+      "label": "Relatar um erro",
+      "description": "Um item “Relatar um erro” no menu, abaixo de Ajuda e suporte, no computador e no celular. Membros conectados contam o que deu errado e, se quiserem, o que esperavam; a página em que estavam, o navegador e o aparelho e a versão do site são adicionados para eles. Os relatos chegam à caixa de Suporte e a Admin, Suporte, em Relatos de erros, e a equipe recebe o e-mail de sempre. Começa desligado; você o vê mesmo desligado, para testar."
     }
   },
   "spaceModules": {

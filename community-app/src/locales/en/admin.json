@@ -383,6 +383,10 @@
     "messenger_notifications_help": {
       "label": "Notifications and Help in the chat window",
       "description": "Two more tabs in the chat window, beside Lounge, Messages and Support: Notifications (the same list and unread count as the bell, with Mark all as read; a tap opens the item) and Help (the questions and answers from the Help & Support page, a button into the Support chat, and a link to the full page for Report a bug). The tabs show icons so all five fit on a phone. Starts off."
+    },
+    "report_bug": {
+      "label": "Report a Bug",
+      "description": "A “Report a Bug” item in the menu, below Help & Support, on computers and phones. Signed-in members say what went wrong and, if they like, what they expected; the page they were on, their browser and device and the site version are added for them. Reports land in the Support inbox and Admin, Support, under Bug reports, and the team gets the usual email. Starts off; you see it while it’s off, to try it."
     }
   },
   "spaceModules": {

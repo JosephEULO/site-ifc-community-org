@@ -30,6 +30,26 @@
     "thanks": "Gracias. Tu informe ya está con el equipo.",
     "send": "Enviar informe"
   },
+  "ReportBug": {
+    "eyebrow": "Ayuda y soporte",
+    "title": "Reportar un error",
+    "intro": "Cuéntanos qué salió mal y el equipo de soporte lo revisará.",
+    "what": "¿Qué salió mal?",
+    "expected": "¿Qué esperabas que pasara? (opcional)",
+    "addedHeading": "Se envía con tu reporte",
+    "page": "Página",
+    "pageUnknown": "Desconocida: abriste Reportar un error directamente.",
+    "device": "Dispositivo y versión del sitio",
+    "privacy": "Por favor, no incluyas contraseñas, números de tarjeta ni otros datos privados.",
+    "send": "Enviar reporte",
+    "thanks": "Gracias. Tu reporte ya está con el equipo.",
+    "follow": "Puedes seguirlo, con las notas del equipo, en la <a>página de Ayuda</a>.",
+    "back": "Volver a donde estabas",
+    "another": "Reportar otro error",
+    "signInTitle": "Inicia sesión para reportar un error",
+    "signInBody": "Los reportes de errores vienen de miembros, para que el equipo pueda responderte.",
+    "offNote": "Solo tú ves Reportar un error mientras está desactivado en Admin, Módulos."
+  },
   "MyBugReports": {
     "heading": "Tus informes de errores",
     "status": {

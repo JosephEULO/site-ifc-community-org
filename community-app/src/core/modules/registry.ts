@@ -8,7 +8,7 @@ import { canAccessAdmin, canModerate, isSuperAdmin } from '../permissions';
 import { adminStore, type CommunityModuleId } from '../api/adminStore';
 import { canReviewReports } from '../api/mockApi';
 
-export type IconName = 'home' | 'spaces' | 'lounge' | 'lab' | 'members' | 'projects' | 'events' | 'talent' | 'messages' | 'moderation' | 'admin' | 'help' | 'support' | 'search' | 'saved' | 'discover' | 'resources' | 'casting' | 'jobs' | 'screening' | 'challenges' | 'roughcuts' | 'heart' | 'masks' | 'chair' | 'gear' | 'spark' | 'link';
+export type IconName = 'home' | 'spaces' | 'lounge' | 'lab' | 'members' | 'projects' | 'events' | 'talent' | 'messages' | 'moderation' | 'admin' | 'help' | 'support' | 'search' | 'saved' | 'discover' | 'resources' | 'casting' | 'jobs' | 'screening' | 'challenges' | 'roughcuts' | 'heart' | 'masks' | 'chair' | 'gear' | 'spark' | 'link' | 'bug';
 
 export interface FeatureModule {
   id: string;
@@ -60,6 +60,8 @@ export const featureModules: FeatureModule[] = [
   { id: 'search', label: 'Search', path: '/search', icon: 'search', enabled: true, status: 'live-demo' },
   { id: 'saved', label: 'Saved', path: '/saved', icon: 'saved', enabled: true, status: 'live-demo', visibleTo: (v) => Boolean(v.member) },
   { id: 'help', label: 'Help', path: '/help', icon: 'help', enabled: true, status: 'live-demo' },
+  // Report a Bug (Joey, 2026-11-28): signed-in members only; starts off, and the Super Admin sees it while it's off, to try it.
+  { id: 'report-bug', switchId: 'report_bug', label: 'Report a Bug', path: '/report-bug', icon: 'bug', enabled: true, status: 'live-demo', visibleTo: (v) => Boolean(v.member), previewWhenOff: isSuperAdmin },
   { id: 'admin', label: 'Admin', path: '/admin', icon: 'admin', enabled: true, status: 'live-demo', visibleTo: canAccessAdmin },
 ];
 

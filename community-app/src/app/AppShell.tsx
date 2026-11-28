@@ -28,6 +28,7 @@ import { ServiceSync } from '@/features/services/ServiceSync';
 import { OutreachSync } from '@/features/outreach/OutreachSync';
 import { SiteFooter } from '@/features/outreach/SiteFooter';
 import { FooterPolicyLinks } from '@/features/legal/LegalLinks';
+import { LastPageTracker } from '@/features/support/LastPageTracker';
 import { useT } from '@/core/i18n';
 import { useNavLabels } from './navLabels';
 import { useSession } from '@/core/auth/session';
@@ -174,6 +175,7 @@ export function AppShell() {
       <QuietBoundary name="LanguageSync"><LanguageSync /></QuietBoundary>
       <QuietBoundary name="ServiceSync"><ServiceSync /></QuietBoundary>
       <QuietBoundary name="OutreachSync"><OutreachSync /></QuietBoundary>
+      <QuietBoundary name="LastPageTracker"><LastPageTracker /></QuietBoundary>
       <a href="#main" className="sr-only z-[70] rounded-[var(--radius-card)] bg-tungsten px-4 py-2 text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         {t('AppShell.skip')}
       </a>

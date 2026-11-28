@@ -30,6 +30,26 @@
     "thanks": "Thank you. Your report is with the team.",
     "send": "Send report"
   },
+  "ReportBug": {
+    "eyebrow": "Help & Support",
+    "title": "Report a bug",
+    "intro": "Tell us what went wrong and the support team will look into it.",
+    "what": "What went wrong?",
+    "expected": "What did you expect to happen? (optional)",
+    "addedHeading": "Sent with your report",
+    "page": "Page",
+    "pageUnknown": "Not known: you opened Report a Bug directly.",
+    "device": "Device and site version",
+    "privacy": "Please don’t include passwords, card numbers or other private details.",
+    "send": "Send report",
+    "thanks": "Thank you. Your report is with the team.",
+    "follow": "You can follow it, with the team’s notes, on the <a>Help page</a>.",
+    "back": "Back to where you were",
+    "another": "Report another bug",
+    "signInTitle": "Sign in to report a bug",
+    "signInBody": "Bug reports come from members, so the team can write back to you.",
+    "offNote": "Only you can see Report a Bug while it’s switched off in Admin, Modules."
+  },
   "MyBugReports": {
     "heading": "Your bug reports",
     "status": {

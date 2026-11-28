@@ -30,6 +30,26 @@
     "thanks": "Obrigado. Seu relato já está com a equipe.",
     "send": "Enviar relato"
   },
+  "ReportBug": {
+    "eyebrow": "Ajuda e suporte",
+    "title": "Relatar um erro",
+    "intro": "Conte o que deu errado e a equipe de suporte vai verificar.",
+    "what": "O que deu errado?",
+    "expected": "O que você esperava que acontecesse? (opcional)",
+    "addedHeading": "Enviado com seu relato",
+    "page": "Página",
+    "pageUnknown": "Desconhecida: você abriu Relatar um erro diretamente.",
+    "device": "Aparelho e versão do site",
+    "privacy": "Por favor, não inclua senhas, números de cartão nem outros dados privados.",
+    "send": "Enviar relato",
+    "thanks": "Obrigado. Seu relato já está com a equipe.",
+    "follow": "Você pode acompanhá-lo, com as notas da equipe, na <a>página de Ajuda</a>.",
+    "back": "Voltar para onde você estava",
+    "another": "Relatar outro erro",
+    "signInTitle": "Entre para relatar um erro",
+    "signInBody": "Os relatos de erros vêm de membros, para que a equipe possa responder a você.",
+    "offNote": "Só você vê Relatar um erro enquanto ele está desligado em Admin, Módulos."
+  },
   "MyBugReports": {
     "heading": "Seus relatos de bugs",
     "status": {

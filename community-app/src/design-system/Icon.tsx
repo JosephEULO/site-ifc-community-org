@@ -74,6 +74,8 @@ const paths: Record<Name, string> = {
   // Actors and Above-the-Line in the Studio menu and on Discover (Joey's mockup, 2026-11-16).
   masks: 'M3.5 4h9v6a4.5 4.5 0 0 1-9 0zM12.5 8.5h8v6a4.5 4.5 0 0 1-8.6 1.9M6 7.5h.01M10 7.5h.01M6 11c.6.7 1.3 1 2 1s1.4-.3 2-1M14.8 12h.01M18.2 12h.01M14.6 16c.7-.6 1.3-.8 1.9-.8s1.2.2 1.9.8',
   chair: 'M6.5 3.5v9M17.5 3.5v9M6.5 5.5h11M6.5 9h11M4.5 12.5h15M7 12.5l10 8M17 12.5l-10 8',
+  // Report a Bug in the menu (Joey, 2026-11-28).
+  bug: 'M9 6.5a3 3 0 0 1 6 0M8 9h8v5.5a4 4 0 0 1-8 0zM12 9v9.5M4 12.5h4M16 12.5h4M5 7.5l3 1.8M19 7.5l-3 1.8M5 18.5l3.2-2M19 18.5l-3.2-2',
   roughcuts: 'M6 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM6 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM8 8.5 20 18M8 15.5 20 6',
 };
 
