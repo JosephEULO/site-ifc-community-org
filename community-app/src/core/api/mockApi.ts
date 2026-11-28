@@ -1240,7 +1240,8 @@ export function getAdminSettings(claimed: Viewer): Promise<AdminSettings | null>
   if (!requireAdmin(claimed)) return delay(null);
   const allMembers = store.all();
   return delay({
-    modules: COMMUNITY_MODULES.map((m) => ({ ...m, on: adminStore.isModuleOn(m.id) })),
+    // Each switch as set (a module in a switched-off group keeps its own setting: core/modules/groups.ts).
+    modules: COMMUNITY_MODULES.map((m) => ({ ...m, on: adminStore.isModuleSwitchOn(m.id) })),
     spaces: spaceStore.all().map((space) => ({
       space,
       modules: SPACE_MODULES.map((m) => ({ ...m, on: adminStore.isSpaceModuleOn(space.id, m.id) })),
@@ -1260,7 +1261,7 @@ export function setCommunityModule(claimed: Viewer, id: CommunityModuleId, on: b
   if (!admin) return delay({ ok: false, errors: [DENIED] });
   const def = COMMUNITY_MODULES.find((m) => m.id === id);
   if (!def) return delay({ ok: false, errors: ['Unknown module.'] });
-  if (adminStore.isModuleOn(id) === on) return delay({ ok: true, value: true });
+  if (adminStore.isModuleSwitchOn(id) === on) return delay({ ok: true, value: true });
   // A free-service module needs its keys first, as on the real site (20261117300000_service_modules.sql).
   if (on && id in SERVICE_MODULE_KEYS && !SERVICE_MODULE_KEYS[id as ServiceModuleId].every((n) => demoSavedKeyNames().includes(n))) {
     return delay({ ok: false, errors: [SERVICE_MODULE_NEEDS[id as ServiceModuleId]] });

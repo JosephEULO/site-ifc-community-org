@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { Link, useLocation } from 'react-router';
@@ -9,7 +10,9 @@ import { useSession } from '@/core/auth/session';
 import type { FeatureModule } from '@/core/modules/registry';
 import { Icon } from '@/design-system';
 import { useT } from '@/core/i18n';
-import { STUDIO_LABELS, studioActiveId, studioMenuGroups } from './studioMenu';
+import { adminStore } from '@/core/api/adminStore';
+import { useLayoutStore } from '@/core/layout';
+import { groupedStudioMenu, STUDIO_LABELS, studioActiveId, studioMenuGroups, type StudioMenuVariant } from './studioMenu';
 
 function useCounts() {
   const { viewer, account } = useViewer();
@@ -59,31 +62,76 @@ function StudioItem({ module, active, badge, badgeLabel, dot, onNavigate }: { mo
 }
 
 /** The Studio layout's side menu: logo, then the menu in Joey's order, in groups split by thin rules. */
-export function StudioNav({ modules, activeId, label, onNavigate }: { modules: FeatureModule[]; activeId: string | undefined; label?: string; onNavigate?: () => void }) {
+export function StudioNav({ modules, activeId, label, onNavigate, variant = 'desktop' }: { modules: FeatureModule[]; activeId: string | undefined; label?: string; onNavigate?: () => void; variant?: StudioMenuVariant }) {
   const { viewer } = useViewer();
   const { t } = useT('studio');
   const counts = useCounts();
-  const groups = studioMenuGroups(modules, Boolean(viewer.member));
+  useSession((s) => s.storeVersion); // follow the switches as they change
   const location = useLocation();
   const current = studioActiveId(activeId, location.pathname, location.search);
+  const item = (m: FeatureModule) => (
+    <li key={m.id}>
+      <StudioItem
+        module={m}
+        active={m.id === current}
+        badge={m.id === 'messages' ? counts.messages : m.id === 'connections' ? counts.connections : undefined}
+        badgeLabel={m.id === 'connections' ? t('Sidebar.requestsWaiting', { count: counts.connections }) : undefined}
+        dot={m.id === 'notifications' && counts.notifications > 0}
+        onNavigate={onNavigate}
+      />
+    </li>
+  );
+  if (adminStore.isModuleOn('grouped_menu')) {
+    return <GroupedNav groups={groupedStudioMenu(modules, Boolean(viewer.member), variant)} current={current} label={label ?? t('Sidebar.main')} variant={variant} item={item} />;
+  }
+  const groups = studioMenuGroups(modules, Boolean(viewer.member));
   return (
     <nav aria-label={label ?? t('Sidebar.main')} className="flex flex-col">
       {groups.map((g, i) => (
         <ul key={g.id} className={clsx('flex flex-col gap-0.5', i > 0 && 'mt-3 border-t border-line pt-3')}>
-          {g.items.map((m) => (
-            <li key={m.id}>
-              <StudioItem
-                module={m}
-                active={m.id === current}
-                badge={m.id === 'messages' ? counts.messages : m.id === 'connections' ? counts.connections : undefined}
-                badgeLabel={m.id === 'connections' ? t('Sidebar.requestsWaiting', { count: counts.connections }) : undefined}
-                dot={m.id === 'notifications' && counts.notifications > 0}
-                onNavigate={onNavigate}
-              />
-            </li>
-          ))}
+          {g.items.map(item)}
         </ul>
       ))}
+    </nav>
+  );
+}
+
+/**
+ * The grouped menu (grouped_menu switch; Joey, 2026-11-28): headings that open and close, seven on computers and five
+ * on phones (core/modules/groups.ts). The top group has no heading and is always open; the group holding the page
+ * you're on stays open, so you never lose your place. What's open is remembered in this browser, per screen size.
+ */
+function GroupedNav({ groups, current, label, variant, item }: {
+  groups: ReturnType<typeof groupedStudioMenu>; current: string | undefined; label: string; variant: StudioMenuVariant; item: (m: FeatureModule) => ReactNode;
+}) {
+  const { t } = useT('studio');
+  const openGroups = useLayoutStore((s) => s.openGroups);
+  const setGroupOpen = useLayoutStore((s) => s.setGroupOpen);
+  return (
+    <nav aria-label={label} className="flex flex-col gap-3">
+      {groups.map((g) => {
+        if (!g.label) return <ul key={g.id} className="flex flex-col gap-0.5">{g.items.map(item)}</ul>;
+        const key = `studio-${variant}-${g.id}`;
+        const holdsCurrent = g.items.some((m) => m.id === current);
+        const open = holdsCurrent || (openGroups[key] ?? true);
+        const listId = `studio-group-${variant}-${g.id}`;
+        return (
+          <div key={g.id} className="flex flex-col gap-0.5 border-t border-line pt-2">
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls={listId}
+              aria-disabled={holdsCurrent || undefined}
+              onClick={() => { if (!holdsCurrent) setGroupOpen(key, !open); }}
+              className="flex items-center justify-between gap-2 px-3 py-1 text-start text-[11px] font-semibold uppercase tracking-[0.12em] text-muted transition-colors hover:text-text aria-disabled:cursor-default aria-disabled:hover:text-muted"
+            >
+              <span className="min-w-0 break-words">{t(`Groups.${g.id}`, { defaultValue: g.label })}</span>
+              <Icon name="chevron" className={clsx('size-3.5 shrink-0 transition-transform duration-150', open ? '' : '-rotate-90 rtl:rotate-90')} />
+            </button>
+            {open && <ul id={listId} className="flex flex-col gap-0.5">{g.items.map(item)}</ul>}
+          </div>
+        );
+      })}
     </nav>
   );
 }

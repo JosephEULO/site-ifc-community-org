@@ -355,5 +355,17 @@
     "tile-lounge": "A clapperboard in warm light",
     "tile-projects": "A small crew around a camera on set",
     "tile-roughcuts": "An editing timeline on a monitor"
+  },
+  "Groups": {
+    "people": "People",
+    "rooms_events": "Rooms & Events",
+    "work": "Work",
+    "showcase": "Showcase",
+    "learn": "Learn",
+    "you": "You",
+    "staff": "Staff",
+    "community": "Community",
+    "make": "Make & Work",
+    "more": "More"
   }
 }

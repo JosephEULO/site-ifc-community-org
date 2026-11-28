@@ -355,5 +355,17 @@
     "tile-lounge": "Uma claquete sob luz quente",
     "tile-projects": "Uma pequena equipe em volta de uma câmera no set",
     "tile-roughcuts": "Uma linha do tempo de edição num monitor"
+  },
+  "Groups": {
+    "people": "Pessoas",
+    "rooms_events": "Salas e eventos",
+    "work": "Trabalho",
+    "showcase": "Vitrine",
+    "learn": "Aprender",
+    "you": "Você",
+    "staff": "Equipe",
+    "community": "Comunidade",
+    "make": "Criar e trabalhar",
+    "more": "Mais"
   }
 }

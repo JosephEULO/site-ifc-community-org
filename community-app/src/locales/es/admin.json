@@ -158,6 +158,32 @@
         "talent": "Un perfil en Actores y equipo",
         "filmmaker": "Buscar en Actores y equipo"
       }
+    },
+    "grouped": {
+      "find": "Buscar un interruptor",
+      "openAll": "Abrir todo",
+      "closeAll": "Cerrar todo",
+      "noMatch": "Ningún interruptor coincide.",
+      "count": "{{on}} de {{total}} activados",
+      "off": "Grupo desactivado",
+      "menu": "Menú: {{pages}}",
+      "noMenu": "Sin páginas en el menú",
+      "always": "Siempre en el menú: {{pages}}",
+      "held": "Este grupo está desactivado: sus páginas y funciones están ocultas, y cada interruptor de abajo conserva su ajuste. Activa el grupo para cambiarlos.",
+      "wholeGroup": "{{group}}: todo el grupo"
+    },
+    "groups": {
+      "everyday": "Día a día",
+      "people": "Personas",
+      "rooms_events": "Salas y eventos",
+      "work": "Trabajo",
+      "showcase": "Vitrina",
+      "learn": "Aprender",
+      "you": "Tú",
+      "staff": "Equipo y sitio",
+      "signin": "Acceso y seguridad",
+      "outreach": "Difusión y analítica",
+      "more": "Más"
     }
   },
   "RemoveDemo": {
@@ -399,6 +425,50 @@
     "report_bug": {
       "label": "Reportar un error",
       "description": "Una opción “Reportar un error” en el menú, debajo de Ayuda y soporte, en computadoras y teléfonos. Los miembros con sesión iniciada cuentan qué salió mal y, si quieren, qué esperaban; se añaden por ellos la página en la que estaban, su navegador y dispositivo y la versión del sitio. Los reportes llegan a la bandeja de Soporte y a Admin, Soporte, en Reportes de errores, y el equipo recibe el correo de siempre. Empieza desactivado; tú lo ves mientras está desactivado, para probarlo."
+    },
+    "grouped_menu": {
+      "label": "Menú agrupado",
+      "description": "Ordena estos interruptores en grupos, cada uno con un interruptor para todo el grupo, y da al menú lateral encabezados que se abren y cierran: siete en computadoras (Personas, Salas y eventos, Trabajo, Vitrina, Aprender, Tú, Equipo) y cinco en teléfonos (Comunidad, Crear y trabajar, Aprender, Tú, Equipo). Desactivar un grupo oculta sus páginas y funciones en la app y conserva cada interruptor tal como estaba. Desactivado: una sola lista aquí y el menú como está. Empieza desactivado."
+    },
+    "group_everyday": {
+      "label": "Grupo: Día a día",
+      "description": "Todo el grupo Día a día. Desactivado oculta sus páginas y funciones en la app; cada interruptor conserva su propio ajuste."
+    },
+    "group_people": {
+      "label": "Grupo: Personas",
+      "description": "Todo el grupo Personas. Desactivado oculta sus páginas y funciones en la app; cada interruptor conserva su propio ajuste."
+    },
+    "group_rooms_events": {
+      "label": "Grupo: Salas y eventos",
+      "description": "Todo el grupo Salas y eventos. Desactivado oculta sus páginas y funciones en la app; cada interruptor conserva su propio ajuste."
+    },
+    "group_work": {
+      "label": "Grupo: Trabajo",
+      "description": "Todo el grupo Trabajo. Desactivado oculta sus páginas y funciones en la app; cada interruptor conserva su propio ajuste."
+    },
+    "group_showcase": {
+      "label": "Grupo: Vitrina",
+      "description": "Todo el grupo Vitrina. Desactivado oculta sus páginas y funciones en la app; cada interruptor conserva su propio ajuste."
+    },
+    "group_learn": {
+      "label": "Grupo: Aprender",
+      "description": "Todo el grupo Aprender. Desactivado oculta sus páginas y funciones en la app; cada interruptor conserva su propio ajuste."
+    },
+    "group_you": {
+      "label": "Grupo: Tú",
+      "description": "Todo el grupo Tú. Desactivado oculta sus páginas y funciones en la app; cada interruptor conserva su propio ajuste."
+    },
+    "group_staff": {
+      "label": "Grupo: Equipo y sitio",
+      "description": "Todo el grupo Equipo y sitio. Desactivado oculta sus páginas y funciones en la app; cada interruptor conserva su propio ajuste."
+    },
+    "group_signin": {
+      "label": "Grupo: Acceso y seguridad",
+      "description": "Todo el grupo Acceso y seguridad. Desactivado oculta sus páginas y funciones en la app; cada interruptor conserva su propio ajuste."
+    },
+    "group_outreach": {
+      "label": "Grupo: Difusión y analítica",
+      "description": "Todo el grupo Difusión y analítica. Desactivado oculta sus páginas y funciones en la app; cada interruptor conserva su propio ajuste."
     }
   },
   "spaceModules": {

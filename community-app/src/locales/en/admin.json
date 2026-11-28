@@ -158,6 +158,32 @@
         "talent": "An Actors & Crew listing",
         "filmmaker": "Searching Actors & Crew"
       }
+    },
+    "grouped": {
+      "find": "Find a switch",
+      "openAll": "Open all",
+      "closeAll": "Close all",
+      "noMatch": "No switch matches that.",
+      "count": "{{on}} of {{total}} on",
+      "off": "Group off",
+      "menu": "Menu: {{pages}}",
+      "noMenu": "No menu pages",
+      "always": "Always in the menu: {{pages}}",
+      "held": "This group is off: its pages and features are hidden, and each switch below keeps its setting. Turn the group on to change them.",
+      "wholeGroup": "{{group}}: whole group"
+    },
+    "groups": {
+      "everyday": "Everyday",
+      "people": "People",
+      "rooms_events": "Rooms & Events",
+      "work": "Work",
+      "showcase": "Showcase",
+      "learn": "Learn",
+      "you": "You",
+      "staff": "Staff & site",
+      "signin": "Sign-in & safety",
+      "outreach": "Outreach & analytics",
+      "more": "More"
     }
   },
   "RemoveDemo": {
@@ -399,6 +425,50 @@
     "report_bug": {
       "label": "Report a Bug",
       "description": "A “Report a Bug” item in the menu, below Help & Support, on computers and phones. Signed-in members say what went wrong and, if they like, what they expected; the page they were on, their browser and device and the site version are added for them. Reports land in the Support inbox and Admin, Support, under Bug reports, and the team gets the usual email. Starts off; you see it while it’s off, to try it."
+    },
+    "grouped_menu": {
+      "label": "Grouped menu",
+      "description": "Sorts these switches into groups, each with a switch for the whole group, and gives the side menu matching headings that open and close: seven on computers (People, Rooms & Events, Work, Showcase, Learn, You, Staff) and five on phones (Community, Make & Work, Learn, You, Staff). Turning a group off hides its pages and features in the app and keeps every switch inside as it was. Off: one list here and the menu as it is. Starts off."
+    },
+    "group_everyday": {
+      "label": "Group: Everyday",
+      "description": "The whole Everyday group. Off hides its pages and features in the app; each switch in it keeps its own setting."
+    },
+    "group_people": {
+      "label": "Group: People",
+      "description": "The whole People group. Off hides its pages and features in the app; each switch in it keeps its own setting."
+    },
+    "group_rooms_events": {
+      "label": "Group: Rooms & Events",
+      "description": "The whole Rooms & Events group. Off hides its pages and features in the app; each switch in it keeps its own setting."
+    },
+    "group_work": {
+      "label": "Group: Work",
+      "description": "The whole Work group. Off hides its pages and features in the app; each switch in it keeps its own setting."
+    },
+    "group_showcase": {
+      "label": "Group: Showcase",
+      "description": "The whole Showcase group. Off hides its pages and features in the app; each switch in it keeps its own setting."
+    },
+    "group_learn": {
+      "label": "Group: Learn",
+      "description": "The whole Learn group. Off hides its pages and features in the app; each switch in it keeps its own setting."
+    },
+    "group_you": {
+      "label": "Group: You",
+      "description": "The whole You group. Off hides its pages and features in the app; each switch in it keeps its own setting."
+    },
+    "group_staff": {
+      "label": "Group: Staff & site",
+      "description": "The whole Staff & site group. Off hides its pages and features in the app; each switch in it keeps its own setting."
+    },
+    "group_signin": {
+      "label": "Group: Sign-in & safety",
+      "description": "The whole Sign-in & safety group. Off hides its pages and features in the app; each switch in it keeps its own setting."
+    },
+    "group_outreach": {
+      "label": "Group: Outreach & analytics",
+      "description": "The whole Outreach & analytics group. Off hides its pages and features in the app; each switch in it keeps its own setting."
     }
   },
   "spaceModules": {

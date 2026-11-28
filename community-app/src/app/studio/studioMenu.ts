@@ -1,5 +1,6 @@
 import type { FeatureModule } from '@/core/modules/registry';
 import { groupPath, MEMBER_GROUPS } from '@/core/taxonomy/groups';
+import { DESKTOP_MENU_GROUPS, PHONE_MENU_GROUPS } from '@/core/modules/groups';
 
 /**
  * The Studio side menu, one order on every page (Joey's mockups, 2026-11-15). Labels follow the mockups.
@@ -56,4 +57,29 @@ export function studioMenuGroups(modules: FeatureModule[], signedIn: boolean): {
       ...(g.id === 'work' ? extra : []),
     ],
   })).filter((g) => g.items.length > 0);
+}
+
+export type StudioMenuVariant = 'desktop' | 'phone';
+
+/** A heading's group: label null for the top of the menu, which has no heading. */
+export interface StudioHeadedGroup { id: string; label: string | null; items: FeatureModule[] }
+
+/**
+ * The grouped menu (grouped_menu switch, core/modules/groups.ts): the same entries as studioMenuGroups, under headings.
+ * Computers get option B (the sidebar), phones option A (the tab bar's More sheet, which lists what isn't a tab). An entry
+ * not in any group shows under "More" at the end, so switching a new module on never hides it.
+ */
+export function groupedStudioMenu(modules: FeatureModule[], signedIn: boolean, variant: StudioMenuVariant): StudioHeadedGroup[] {
+  const withGroups = modules.some((m) => m.id === 'members') ? [...modules, ...GROUP_ITEMS] : modules;
+  const all = signedIn ? [...withGroups, NOTIFICATIONS_ITEM] : withGroups;
+  const defs = variant === 'phone' ? PHONE_MENU_GROUPS : DESKTOP_MENU_GROUPS;
+  const listed = new Set(defs.flatMap((g) => g.menuIds).concat(TOP_BAR_ONLY));
+  const groups: StudioHeadedGroup[] = defs.map((g) => ({
+    id: g.id,
+    label: g.label,
+    items: g.menuIds.map((id) => all.find((m) => m.id === id)).filter((m): m is FeatureModule => Boolean(m)),
+  }));
+  const extra = all.filter((m) => !listed.has(m.id));
+  if (extra.length) groups.push({ id: 'more', label: 'More', items: extra });
+  return groups.filter((g) => g.items.length > 0);
 }

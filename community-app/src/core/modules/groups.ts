@@ -1,0 +1,92 @@
+/**
+ * Grouped menu (Joey, 2026-11-28: "Devise a way to group related modules and organize the related menu items"; he picked
+ * option B, then "Can we use option A for mobile and option b for desktop"). One list of groups drives Admin > Modules
+ * and the Studio side menu, so a module never sits in one group in the menu and another in Admin.
+ *
+ *   MODULE_GROUPS      - option B: the groups in Admin > Modules, each with its own switch (`group_<id>`). Also the
+ *                        Studio side menu on computers (lg and up), with the same headings.
+ *   PHONE_MENU_GROUPS  - option A: five headings for the phone menu (the tab bar's More sheet, under lg), each one or two
+ *                        of the groups above merged. Only the menu changes; the switches are the same.
+ *
+ * Everything here only applies while the grouped_menu switch is on (it starts off). A group switched off makes every
+ * module switch in it count as off in the app (adminStore.isModuleOn), while each switch keeps its own setting, so the
+ * group comes back exactly as it was. Pages with no switch (Home, the Lounge, Rooms, the Lab, Saved, Help, Admin) stay.
+ * A module or page not listed here still shows, in "More", so switching a new module on never hides it.
+ */
+import type { CommunityModuleId } from '../api/adminStore';
+
+export type ModuleGroupId = 'everyday' | 'people' | 'rooms_events' | 'work' | 'showcase' | 'learn' | 'you' | 'staff' | 'signin' | 'outreach';
+
+export interface ModuleGroup {
+  id: ModuleGroupId;
+  /** English name; screens translate it (admin: ModulesPanel.groups.<id>, studio: Groups.<id>). */
+  label: string;
+  /** The switches in this group, in Admin's order. */
+  moduleIds: CommunityModuleId[];
+  /** The Studio menu items in this group, in the menu's order (empty: no menu pages, Admin only). */
+  menuIds: string[];
+  /** The menu's heading: null for the top of the menu, which has none. */
+  menuLabel?: string | null;
+}
+
+/** The group's own switch: a row in community_modules like any module, so the live site keeps it (missing row: on). */
+export const groupSwitchId = (id: ModuleGroupId) => `group_${id}` as CommunityModuleId;
+
+export const MODULE_GROUPS: readonly ModuleGroup[] = [
+  { id: 'everyday', label: 'Everyday', menuLabel: null,
+    moduleIds: ['discovery', 'messages', 'message_member_search', 'messenger_notifications_help', 'lounge_chat', 'polls', 'comment_reactions'],
+    menuIds: ['feed', 'lounge', 'discover', 'messages', 'notifications'] },
+  { id: 'people', label: 'People',
+    moduleIds: ['members', 'member_location', 'member_card_links', 'search_member_cards', 'online_dots', 'talent', 'connections', 'role_colors', 'badges', 'member_score'],
+    menuIds: ['members', 'actors', 'above-the-line', 'below-the-line', 'talent', 'connections'] },
+  { id: 'rooms_events', label: 'Rooms & Events',
+    moduleIds: ['events', 'event_networking', 'live', 'realtime_video'],
+    menuIds: ['spaces', 'events'] },
+  { id: 'work', label: 'Work',
+    moduleIds: ['projects', 'member_projects', 'casting', 'jobs', 'fiscal_sponsorship'],
+    menuIds: ['projects', 'casting', 'jobs', 'fiscal'] },
+  { id: 'showcase', label: 'Showcase',
+    moduleIds: ['screening', 'rough_cuts', 'challenges'],
+    menuIds: ['screening', 'rough-cuts', 'challenges'] },
+  { id: 'learn', label: 'Learn',
+    moduleIds: ['lab_applications', 'lab_page_look', 'resources', 'distributor_report_card'],
+    menuIds: ['lab', 'resources'] },
+  { id: 'you', label: 'You',
+    moduleIds: ['saved_everything', 'member_perks', 'report_bug', 'push_notifications', 'languages'],
+    menuIds: ['saved', 'perks', 'help', 'report-bug'] },
+  { id: 'staff', label: 'Staff & site', menuLabel: 'Staff',
+    moduleIds: ['admin_in_profile_menu', 'front_site', 'demo_content'],
+    menuIds: ['moderation', 'support', 'admin'] },
+  { id: 'signin', label: 'Sign-in & safety',
+    moduleIds: ['signin_passkeys', 'signin_apple', 'facebook_email_fallback', 'turnstile', 'legal_policies'],
+    menuIds: [] },
+  { id: 'outreach', label: 'Outreach & analytics',
+    moduleIds: ['newsletter', 'newsletter_signup', 'onboarding', 'posthog', 'web_analytics'],
+    menuIds: [] },
+];
+
+export const GROUP_SWITCH_IDS: readonly CommunityModuleId[] = MODULE_GROUPS.map((g) => groupSwitchId(g.id));
+
+/** Which group each module switch is in. grouped_menu and the group switches themselves are in none. */
+export const GROUP_OF_MODULE: ReadonlyMap<string, ModuleGroupId> = new Map(MODULE_GROUPS.flatMap((g) => g.moduleIds.map((m) => [m, g.id] as const)));
+
+export interface MenuGroupDef { id: string; label: string | null; menuIds: string[] }
+
+/** Option B, computers: the same groups as Admin, in the same order, each with a heading (the top one has none). */
+export const DESKTOP_MENU_GROUPS: readonly MenuGroupDef[] = MODULE_GROUPS.filter((g) => g.menuIds.length > 0)
+  .map((g) => ({ id: g.id, label: g.menuLabel === undefined ? g.label : g.menuLabel, menuIds: g.menuIds }));
+
+const menuOf = (...ids: ModuleGroupId[]) => ids.flatMap((id) => MODULE_GROUPS.find((g) => g.id === id)!.menuIds);
+
+/** Option A, phones: five headings, so the More sheet stays short. */
+export const PHONE_MENU_GROUPS: readonly MenuGroupDef[] = [
+  { id: 'everyday', label: null, menuIds: menuOf('everyday') },
+  { id: 'community', label: 'Community', menuIds: ['members', 'actors', 'above-the-line', 'below-the-line', 'connections', 'spaces', 'events'] },
+  { id: 'make', label: 'Make & Work', menuIds: ['projects', 'casting', 'jobs', 'talent', 'challenges', 'screening', 'rough-cuts', 'fiscal'] },
+  { id: 'learn', label: 'Learn', menuIds: menuOf('learn') },
+  { id: 'you', label: 'You', menuIds: menuOf('you') },
+  { id: 'staff', label: 'Staff', menuIds: menuOf('staff') },
+];
+
+/** Menu pages with no switch of their own: always in the menu, whatever their group's switch (Admin lists them). */
+export const ALWAYS_IN_MENU: readonly string[] = ['feed', 'lounge', 'spaces', 'lab', 'saved', 'help', 'admin'];

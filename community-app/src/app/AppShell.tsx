@@ -265,7 +265,7 @@ export function AppShell() {
                 <Dialog.Description className="sr-only">{t('AppShell.moreDescription')}</Dialog.Description>
                 {studio ? (
                   <div className="-mx-1 min-h-0 overflow-y-auto overscroll-contain px-1 pb-2">
-                    <StudioNav modules={overflow} activeId={activeId} label={t('AppShell.moreSections')} onNavigate={() => setMoreOpen(false)} />
+                    <StudioNav modules={overflow} activeId={activeId} label={t('AppShell.moreSections')} onNavigate={() => setMoreOpen(false)} variant="phone" />
                   </div>
                 ) : calm ? (
                   <div className="-mx-1 min-h-0 overflow-y-auto overscroll-contain px-1 pb-2">

@@ -11,6 +11,7 @@ import { spaces as seedSpaces } from './seed';
 import { DEMO_SPACES } from '../demo/content';
 import type { HeroSlider, MockStill, Space, SpaceVisibility } from '../types';
 import { DEFAULT_ACCESS, type AccessRule, type TieredModuleId } from '../membership/moduleAccess';
+import { GROUP_OF_MODULE, groupSwitchId } from '../modules/groups';
 
 /** Community-wide switches. Home, Spaces, the Lab preview and Admin itself are always on. */
 export const COMMUNITY_MODULES = [
@@ -74,6 +75,19 @@ export const COMMUNITY_MODULES = [
   { id: 'messenger_notifications_help', label: 'Notifications and Help in the chat window', description: 'Two more tabs in the chat window, beside Lounge, Messages and Support: Notifications (the same list and unread count as the bell, with Mark all as read; a tap opens the item) and Help (the questions and answers from the Help & Support page, a button into the Support chat, and a link to the full page for Report a bug). The tabs show icons. On phones the window keeps four tabs and Help sits at the top of Support, above Contact the team. Starts off.' },
   // Report a Bug (Joey, 2026-11-28). Starts off.
   { id: 'report_bug', label: 'Report a Bug', description: 'A “Report a Bug” item in the menu, below Help & Support, on computers and phones. Signed-in members say what went wrong and, if they like, what they expected; the page they were on, their browser and device and the site version are added for them. Reports land in the Support inbox and Admin, Support, under Bug reports, and the team gets the usual email. Starts off; you see it while it’s off, to try it.' },
+  // Grouped menu (Joey, 2026-11-28: option B for Admin and computers, option A for phones; core/modules/groups.ts). Starts off.
+  { id: 'grouped_menu', label: 'Grouped menu', description: 'Sorts these switches into groups, each with a switch for the whole group, and gives the side menu matching headings that open and close: seven on computers (People, Rooms & Events, Work, Showcase, Learn, You, Staff) and five on phones (Community, Make & Work, Learn, You, Staff). Turning a group off hides its pages and features in the app and keeps every switch inside as it was. Off: one list here and the menu as it is. Starts off.' },
+  // A switch for each group (only used while Grouped menu is on). A missing row means on, as for every module.
+  { id: 'group_everyday', label: 'Group: Everyday', description: 'The whole Everyday group: Discover, Messages, the chat window extras, Lounge chat and polls. Off hides them in the app; each keeps its own setting.' },
+  { id: 'group_people', label: 'Group: People', description: 'The whole People group: the member directory and its extras, Actors & Crew, Connections, role colors, badges and the score. Off hides them in the app; each keeps its own setting.' },
+  { id: 'group_rooms_events', label: 'Group: Rooms & Events', description: 'The whole Rooms & Events group: Events, Event Networking, Live and Realtime video. Off hides them in the app; each keeps its own setting.' },
+  { id: 'group_work', label: 'Group: Work', description: 'The whole Work group: Projects, member projects, casting calls, the Job board and Fiscal Sponsorship. Off hides them in the app; each keeps its own setting.' },
+  { id: 'group_showcase', label: 'Group: Showcase', description: 'The whole Showcase group: the Screening room, Rough Cuts and Challenges. Off hides them in the app; each keeps its own setting.' },
+  { id: 'group_learn', label: 'Group: Learn', description: 'The whole Learn group: Lab applications, the Lab page look, the Resource library and the Distributor report card. Off hides them in the app; each keeps its own setting.' },
+  { id: 'group_you', label: 'Group: You', description: 'The whole You group: everything on Saved, Member perks, Report a Bug, push notifications and Languages. Off hides them in the app; each keeps its own setting.' },
+  { id: 'group_staff', label: 'Group: Staff & site', description: 'The whole Staff & site group: the Admin link in the profile menu, the Front site panel and Demo content. Off hides them in the app; each keeps its own setting.' },
+  { id: 'group_signin', label: 'Group: Sign-in & safety', description: 'The whole Sign-in & safety group: Passkeys, Sign in with Apple, the Facebook email fallback, Turnstile and Legal policies. Off hides them in the app; each keeps its own setting.' },
+  { id: 'group_outreach', label: 'Group: Outreach & analytics', description: 'The whole Outreach & analytics group: the Newsletter and its sign-up, Onboarding sign-ups, PostHog and Web Analytics. Off hides them in the app; each keeps its own setting.' },
   { id: 'onboarding', label: 'Onboarding sign-ups', description: 'The sign-up card on the public front site saves each answer here, in Admin, Members, Onboarding, with an invite link and an Invite button for each person. While it’s off the card is refused and nothing is stored. Starts off.' },
   // Free services (Joey, 2026-11-16). Each starts off and can only be switched on once its keys are saved in Admin, API keys.
   { id: 'turnstile', label: 'Cloudflare Turnstile', description: 'A quiet “I’m human” check on sign-up, sign-in, password reset, new posts and comments, against spam accounts and spam posts. Most people never see a puzzle. Messages, Lounge chat, applications and event submissions don’t ask. After one check a member can post for 30 minutes; the team doesn’t need it. Needs its keys in Admin, API keys; for sign-in, also switch on CAPTCHA protection in Supabase after this.' },
@@ -83,7 +97,7 @@ export const COMMUNITY_MODULES = [
 ] as const;
 /** Modules that start switched off until the Super Admin turns them on. */
 // Demo content starts on in the preview only (not in tests, which switch it on themselves); off on the live site.
-export const MODULES_OFF_BY_DEFAULT: ReadonlySet<string> = new Set(['fiscal_sponsorship', 'legal_policies', 'signin_passkeys', 'signin_apple', 'facebook_email_fallback', 'admin_in_profile_menu', 'lab_page_look', 'comment_reactions', 'online_dots', 'member_card_links', 'saved_everything', 'search_member_cards', 'message_member_search', 'messenger_notifications_help', 'member_score', 'badges', 'role_colors', 'event_networking', 'onboarding', 'turnstile', 'posthog', 'realtime_video', 'web_analytics', 'newsletter', 'push_notifications', 'report_bug', ...(BACKEND !== 'supabase' && import.meta.env.MODE !== 'test' ? [] : ['demo_content'])]);
+export const MODULES_OFF_BY_DEFAULT: ReadonlySet<string> = new Set(['grouped_menu', 'fiscal_sponsorship', 'legal_policies', 'signin_passkeys', 'signin_apple', 'facebook_email_fallback', 'admin_in_profile_menu', 'lab_page_look', 'comment_reactions', 'online_dots', 'member_card_links', 'saved_everything', 'search_member_cards', 'message_member_search', 'messenger_notifications_help', 'member_score', 'badges', 'role_colors', 'event_networking', 'onboarding', 'turnstile', 'posthog', 'realtime_video', 'web_analytics', 'newsletter', 'push_notifications', 'report_bug', ...(BACKEND !== 'supabase' && import.meta.env.MODE !== 'test' ? [] : ['demo_content'])]);
 export type CommunityModuleId = (typeof COMMUNITY_MODULES)[number]['id'];
 
 /** Switches each Space has. */
@@ -170,10 +184,31 @@ let seq = 0;
  */
 let modulesKnown = BACKEND !== 'supabase' && BACKEND !== 'cloudflare';
 
+const switchOn = (id: CommunityModuleId): boolean => state.modules[id] ?? !MODULES_OFF_BY_DEFAULT.has(id);
+
 export const adminStore = {
+  /**
+   * Whether a module counts as on in the app. While Grouped menu is on, a module in a group that's switched off counts
+   * as off too (core/modules/groups.ts); its own switch keeps its setting (isModuleSwitchOn).
+   */
   isModuleOn(id: CommunityModuleId): boolean {
     if (!modulesKnown) return false;
-    return state.modules[id] ?? !MODULES_OFF_BY_DEFAULT.has(id);
+    if (!switchOn(id)) return false;
+    return adminStore.groupAllows(id);
+  },
+  /**
+   * Whether the module's group lets it run: false only while Grouped menu is on and the module's group is switched off.
+   * True until the live site's switches are known, so it never turns anything off on a guess (services read it too:
+   * core/services/config.ts).
+   */
+  groupAllows(id: CommunityModuleId): boolean {
+    if (!modulesKnown) return true;
+    const group = GROUP_OF_MODULE.get(id);
+    return !group || !switchOn('grouped_menu') || switchOn(groupSwitchId(group));
+  },
+  /** The module's own switch, as the Super Admin set it, whatever its group (Admin, Modules shows and changes this). */
+  isModuleSwitchOn(id: CommunityModuleId): boolean {
+    return switchOn(id);
   },
   /** Whether the live site's switches have been read yet. */
   modulesReady(): boolean {

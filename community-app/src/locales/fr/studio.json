@@ -355,5 +355,17 @@
     "tile-lounge": "Un clap dans une lumière chaude",
     "tile-projects": "Une petite équipe autour d’une caméra sur le plateau",
     "tile-roughcuts": "Une timeline de montage sur un écran"
+  },
+  "Groups": {
+    "people": "Personnes",
+    "rooms_events": "Salles et événements",
+    "work": "Travail",
+    "showcase": "Vitrine",
+    "learn": "Apprendre",
+    "you": "Vous",
+    "staff": "Équipe",
+    "community": "Communauté",
+    "make": "Créer et travailler",
+    "more": "Plus"
   }
 }

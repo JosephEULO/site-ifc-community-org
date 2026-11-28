@@ -158,6 +158,32 @@
         "talent": "Une fiche dans Comédiens et équipe",
         "filmmaker": "Rechercher dans Comédiens et équipe"
       }
+    },
+    "grouped": {
+      "find": "Chercher un interrupteur",
+      "openAll": "Tout ouvrir",
+      "closeAll": "Tout fermer",
+      "noMatch": "Aucun interrupteur ne correspond.",
+      "count": "{{on}} sur {{total}} activés",
+      "off": "Groupe désactivé",
+      "menu": "Menu : {{pages}}",
+      "noMenu": "Aucune page dans le menu",
+      "always": "Toujours dans le menu : {{pages}}",
+      "held": "Ce groupe est désactivé : ses pages et fonctions sont masquées, et chaque interrupteur ci-dessous garde son réglage. Activez le groupe pour les modifier.",
+      "wholeGroup": "{{group}} : tout le groupe"
+    },
+    "groups": {
+      "everyday": "Au quotidien",
+      "people": "Personnes",
+      "rooms_events": "Salles et événements",
+      "work": "Travail",
+      "showcase": "Vitrine",
+      "learn": "Apprendre",
+      "you": "Vous",
+      "staff": "Équipe et site",
+      "signin": "Connexion et sécurité",
+      "outreach": "Diffusion et statistiques",
+      "more": "Plus"
     }
   },
   "RemoveDemo": {
@@ -399,6 +425,50 @@
     "report_bug": {
       "label": "Signaler un bug",
       "description": "Une entrée « Signaler un bug » dans le menu, sous Aide et assistance, sur ordinateur et sur téléphone. Les membres connectés disent ce qui n’a pas marché et, s’ils le veulent, ce qu’ils attendaient ; la page où ils étaient, leur navigateur et appareil et la version du site sont ajoutés pour eux. Les signalements arrivent dans la boîte d’assistance et dans Admin, Assistance, sous Signalements de bugs, et l’équipe reçoit l’e-mail habituel. Désactivé au départ ; vous le voyez quand même, pour l’essayer."
+    },
+    "grouped_menu": {
+      "label": "Menu groupé",
+      "description": "Range ces interrupteurs en groupes, chacun avec un interrupteur pour tout le groupe, et donne au menu latéral des titres qui s’ouvrent et se ferment : sept sur ordinateur (Personnes, Salles et événements, Travail, Vitrine, Apprendre, Vous, Équipe) et cinq sur téléphone (Communauté, Créer et travailler, Apprendre, Vous, Équipe). Désactiver un groupe masque ses pages et fonctions dans l’app et garde chaque interrupteur tel quel. Désactivé : une seule liste ici et le menu tel qu’il est. Désactivé au départ."
+    },
+    "group_everyday": {
+      "label": "Groupe : Au quotidien",
+      "description": "Tout le groupe Au quotidien. Désactivé, il masque ses pages et fonctions dans l’app ; chaque interrupteur garde son propre réglage."
+    },
+    "group_people": {
+      "label": "Groupe : Personnes",
+      "description": "Tout le groupe Personnes. Désactivé, il masque ses pages et fonctions dans l’app ; chaque interrupteur garde son propre réglage."
+    },
+    "group_rooms_events": {
+      "label": "Groupe : Salles et événements",
+      "description": "Tout le groupe Salles et événements. Désactivé, il masque ses pages et fonctions dans l’app ; chaque interrupteur garde son propre réglage."
+    },
+    "group_work": {
+      "label": "Groupe : Travail",
+      "description": "Tout le groupe Travail. Désactivé, il masque ses pages et fonctions dans l’app ; chaque interrupteur garde son propre réglage."
+    },
+    "group_showcase": {
+      "label": "Groupe : Vitrine",
+      "description": "Tout le groupe Vitrine. Désactivé, il masque ses pages et fonctions dans l’app ; chaque interrupteur garde son propre réglage."
+    },
+    "group_learn": {
+      "label": "Groupe : Apprendre",
+      "description": "Tout le groupe Apprendre. Désactivé, il masque ses pages et fonctions dans l’app ; chaque interrupteur garde son propre réglage."
+    },
+    "group_you": {
+      "label": "Groupe : Vous",
+      "description": "Tout le groupe Vous. Désactivé, il masque ses pages et fonctions dans l’app ; chaque interrupteur garde son propre réglage."
+    },
+    "group_staff": {
+      "label": "Groupe : Équipe et site",
+      "description": "Tout le groupe Équipe et site. Désactivé, il masque ses pages et fonctions dans l’app ; chaque interrupteur garde son propre réglage."
+    },
+    "group_signin": {
+      "label": "Groupe : Connexion et sécurité",
+      "description": "Tout le groupe Connexion et sécurité. Désactivé, il masque ses pages et fonctions dans l’app ; chaque interrupteur garde son propre réglage."
+    },
+    "group_outreach": {
+      "label": "Groupe : Diffusion et statistiques",
+      "description": "Tout le groupe Diffusion et statistiques. Désactivé, il masque ses pages et fonctions dans l’app ; chaque interrupteur garde son propre réglage."
     }
   },
   "spaceModules": {
