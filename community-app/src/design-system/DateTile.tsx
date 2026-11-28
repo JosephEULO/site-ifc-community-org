@@ -3,9 +3,10 @@
  * rounded red square with the short month in white capitals over a big bold day. Shown in the member's own time zone.
  * The red is the one place to change it (for example to the Collective's gold). It is also an event's avatar
  * (Joey, 2026-11-15: "Make the event Avatar the date of the event").
- * With the event_cards switch on, the year sits in a slim darker strip along the bottom (Joey, 2026-11-28: "Add the Year
- * to the red Date Box", then picked layout C). The strip and its type have a floor so the year never gets too small to
- * read or cut off, even on the smallest tile.
+ * With the event_cards switch on, the tile also shows the year (Joey, 2026-11-28: "Add the Year to the red Date Box").
+ * It is one calendar-page shape (Joey, 2026-11-28: "The red date icons look off can you fix them?"): the month in a slim
+ * darker band across the top, the bold day centred under it, and the year small under the day on the same red, so
+ * nothing reads as a second box. Every size is a square, and no text on it is ever under 9px.
  */
 import clsx from 'clsx';
 import { LiveBadge, useLiveAvatar, type LiveBadgeSize } from './LiveBadge';
@@ -15,8 +16,8 @@ import { isModuleOn } from '@/core/api';
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 /** Dark enough that the white month passes contrast (5:1). */
 export const DATE_TILE_RED = '#d21f1f';
-/** The year strip: a deeper shade of the same red (white on it passes 8:1). */
-export const DATE_TILE_STRIP = '#9e1414';
+/** The month band across the top: a deeper shade of the same red (white on it passes 8:1). */
+export const DATE_TILE_BAND = '#9e1414';
 
 const SIZES = {
   sm: { box: 'size-10 rounded-[10px]', month: 'text-[9px]', day: 'text-lg' },
@@ -25,13 +26,14 @@ const SIZES = {
   /** The event's own picture spot, the size of a large member avatar (Joey, 2026-11-15: the event's avatar is its date). */
   xl: { box: 'size-20 rounded-[22%]', month: 'text-sm', day: 'text-4xl' },
 } as const;
-/** With the year: the month and day shrink a little so the strip fits. The strip is never under 12px tall and its year
- *  never under 9px (Joey's pick C; the coordinator: "never cut the year off"). */
+/** With the year: the band height, the month in it, the day and the year under it, sized so the three fit inside the
+ *  same square as the plain tile with even room above and below. No text is under 9px, and the year is white at 90%,
+ *  which still passes 4.5:1 on the red. */
 const YEAR_SIZES = {
-  sm: { month: 'text-[9px]', day: 'text-base', strip: 'h-3 min-h-3 text-[9px]' },
-  md: { month: 'text-[9px]', day: 'text-xl', strip: 'h-[13px] min-h-3 text-[10px]' },
-  lg: { month: 'text-[11px]', day: 'text-[26px]', strip: 'h-4 min-h-3 text-[11px]' },
-  xl: { month: 'text-[13px]', day: 'text-[32px]', strip: 'h-5 min-h-3 text-[13px]' },
+  sm: { band: 'h-3 text-[9px]', day: 'text-base', year: 'text-[9px]' },
+  md: { band: 'h-[14px] text-[10px]', day: 'text-xl', year: 'text-[9px]' },
+  lg: { band: 'h-[18px] text-xs', day: 'text-[28px]', year: 'text-[11px]' },
+  xl: { band: 'h-[22px] text-sm', day: 'text-[36px]', year: 'text-[13px]' },
 } as const;
 const BADGE: Record<keyof typeof SIZES, LiveBadgeSize> = { sm: 'xs', md: 'xs', lg: 'sm', xl: 'md' };
 
@@ -57,12 +59,12 @@ export function DateTile({ iso, size = 'md', className, eventId }: { iso: string
     >
       {withYear ? (
         <>
-          <span className="flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-px">
-            <span className={clsx('font-semibold tracking-wide', y.month)}>{month}</span>
+          <span data-testid="date-tile-month" style={{ backgroundColor: DATE_TILE_BAND }}
+            className={clsx('flex w-full shrink-0 items-center justify-center rounded-t-[inherit] font-semibold tracking-wider', y.band)}>{month}</span>
+          <span className="flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-[2px]">
             <span className={clsx('font-bold tabular-nums', y.day)}>{d.getDate()}</span>
+            <span data-testid="date-tile-year" className={clsx('font-medium tabular-nums tracking-wide text-white/90', y.year)}>{d.getFullYear()}</span>
           </span>
-          <span data-testid="date-tile-year" style={{ backgroundColor: DATE_TILE_STRIP }}
-            className={clsx('flex w-full shrink-0 items-center justify-center rounded-b-[inherit] font-semibold tabular-nums tracking-wide', y.strip)}>{d.getFullYear()}</span>
         </>
       ) : (
         <>

@@ -34,16 +34,21 @@ describe('event cards and the date box with the year', () => {
     expect(within(tile).queryByTestId('date-tile-year')).not.toBeInTheDocument();
   });
 
-  it('on: the year sits in its own strip at every size, never under 9px, and screen readers hear it', () => {
+  it('on: one calendar-page tile at every size (month band on top, day, then the year), never under 9px, and screen readers hear it', () => {
     adminStore.setModule('event_cards', true);
+    const px = (el: HTMLElement) => Number(/text-\[(\d+)px\]/.exec(el.className)?.[1] ?? 12);
     for (const size of ['sm', 'md', 'lg', 'xl'] as const) {
       const { unmount } = render(<DateTile iso="2026-12-09T19:00:00" size={size} />);
       const tile = screen.getByRole('img', { name: 'Wednesday, December 9, 2026' });
+      const month = within(tile).getByTestId('date-tile-month');
       const year = within(tile).getByTestId('date-tile-year');
+      expect(month).toHaveTextContent('DEC');
+      expect(tile.firstElementChild).toBe(month);
       expect(year).toHaveTextContent('2026');
-      expect(year.className).toMatch(/min-h-3/);
-      const px = Number(/text-\[(\d+)px\]/.exec(year.className)?.[1]);
-      expect(px).toBeGreaterThanOrEqual(9);
+      // The year shares the tile's red, so it no longer reads as a second box under it.
+      expect(year.style.backgroundColor).toBe('');
+      expect(px(month)).toBeGreaterThanOrEqual(9);
+      expect(px(year)).toBeGreaterThanOrEqual(9);
       expect(tile).toHaveTextContent('DEC92026');
       unmount();
     }
