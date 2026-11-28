@@ -48,6 +48,16 @@ describe('FitLine', () => {
   });
 });
 
+describe('FitLine at its smallest', () => {
+  it('wraps rather than running past the card once 9px still does not fit, and still cuts nothing', () => {
+    room = 40;
+    render(<FitLine text="Philadelphia, Pennsylvania" />);
+    const line = screen.getByText('Philadelphia, Pennsylvania');
+    expect(line.style.fontSize).toBe('9px');
+    expect(line.className).not.toContain('whitespace-nowrap');
+  });
+});
+
 describe('FitLine as a link (switch member_card_links)', () => {
   it('links a short title to the full role, labelled for screen readers', () => {
     room = 70;

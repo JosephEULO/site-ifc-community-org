@@ -12,18 +12,20 @@ export function FitLine({ text, short, to, label, className }: { text: string; s
   const [width, setWidth] = useState(0);
   // A new text or width starts again from the full text at its own size.
   const key = `${text}\u0000${short ?? ''}\u0000${width}`;
-  const [fit, setFit] = useState<{ key: string; useShort: boolean; px: number | null }>({ key, useShort: false, px: null });
-  const cur = fit.key === key ? fit : { key, useShort: false, px: null };
+  const [fit, setFit] = useState<{ key: string; useShort: boolean; px: number | null; wrap?: boolean }>({ key, useShort: false, px: null });
+  const cur = fit.key === key ? fit : { key, useShort: false, px: null, wrap: false };
 
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || !el.clientWidth || el.scrollWidth <= el.clientWidth + 0.5) return;
+    if (!el || cur.wrap || !el.clientWidth || el.scrollWidth <= el.clientWidth + 0.5) return;
     if (!cur.useShort && short) { setFit({ ...cur, useShort: true }); return; }
     const natural = cur.px ?? parseFloat(getComputedStyle(el).fontSize);
     if (!natural) return;
-    // Scaled to the room there is, rounded down, never below 9px; the next pass catches rounding.
-    const next = Math.max(9, Math.floor(natural * (el.clientWidth / el.scrollWidth) * 4) / 4);
-    if (next < natural) setFit({ ...cur, px: next });
+    // Scaled to the room there is, rounded down; the next pass catches rounding. Below 9px it would be too small to
+    // read, so at 9px a line that still doesn't fit wraps rather than running past the card (code check L2).
+    const next = Math.floor(natural * (el.clientWidth / el.scrollWidth) * 4) / 4;
+    if (next < 9) setFit({ ...cur, px: 9, wrap: true });
+    else if (next < natural) setFit({ ...cur, px: next });
   }, [cur.key, cur.useShort, cur.px, short]);
 
   useLayoutEffect(() => {
@@ -38,7 +40,7 @@ export function FitLine({ text, short, to, label, className }: { text: string; s
 
   const shown = cur.useShort && short ? <abbr title={text} className="no-underline">{short}</abbr> : text;
   return (
-    <p ref={ref} className={clsx('w-full overflow-visible whitespace-nowrap', className)} style={cur.px ? { fontSize: `${cur.px}px` } : undefined}>
+    <p ref={ref} className={clsx('w-full overflow-visible', cur.wrap ? 'break-words' : 'whitespace-nowrap', className)} style={cur.px ? { fontSize: `${cur.px}px` } : undefined}>
       {to ? <Link to={to} aria-label={label} className="hover:text-tungsten hover:underline focus-visible:underline">{shown}</Link> : shown}
     </p>
   );

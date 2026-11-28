@@ -137,6 +137,8 @@ export function StudioMembers() {
   const [sort, setSort] = useState<Sort>('active');
   const [layout, setLayout] = useState<'grid' | 'list'>('grid');
   const [filters, setFilters] = useState<Filters>({ ...EMPTY, skill: params.get('skill') ?? '', location: params.get('location') ?? '' });
+  const [shown, setShown] = useState(PAGE);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   // A role or city link on a member card (switch member_card_links) opens this page with ?role= or ?location=, also while
   // it's already open: the link's choice replaces the filter's.
   const roleLink = params.get('role'), locationLink = params.get('location');
@@ -145,8 +147,13 @@ export function StudioMembers() {
     setFilters((f) => ({ ...f, ...(roleLink !== null ? { scope: '' } : {}), ...(locationLink !== null ? { location: locationLink } : {}) }));
     setShown(PAGE);
   }, [roleLink, locationLink]);
-  const [shown, setShown] = useState(PAGE);
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  // The filter panel takes over from a card link's ?role= / ?location=, so they don't keep filtering on top of it (code check L3).
+  const dropLinkParams = () => {
+    if (roleLink === null && locationLink === null) return;
+    const next = new URLSearchParams(params);
+    next.delete('role'); next.delete('location');
+    setParams(next, { replace: true });
+  };
   const sortId = useId();
   const settledQuery = useSettled(query, SEARCH_PAUSE_MS);
   const signedIn = Boolean(viewer.member);
@@ -317,7 +324,7 @@ export function StudioMembers() {
 
         {signedIn && (
           <aside aria-label={t('Page.find')} className={clsx('flex-col gap-5', filtersOpen ? 'flex' : 'hidden xl:flex')}>
-            <FilterPanel value={filters} cities={cities.map(([c]) => c)} onApply={(f) => { setFilters(f); setShown(PAGE); }} onReset={() => { setFilters(EMPTY); setShown(PAGE); }} />
+            <FilterPanel value={filters} cities={cities.map(([c]) => c)} onApply={(f) => { dropLinkParams(); setFilters(f); setShown(PAGE); }} onReset={() => { dropLinkParams(); setFilters(EMPTY); setShown(PAGE); }} />
             <MyAvailability />
             {near.length > 0 && <PeopleNearYou people={near} myCity={viewer.member?.location ?? ''} />}
             <MemberSpotlight picks={spotlight} members={everyone} />
