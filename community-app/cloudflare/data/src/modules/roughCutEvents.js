@@ -81,12 +81,13 @@ const eventRow = (e) => ({
 
 /** A picture from the picture editor: where it is (a path in the pictures bucket, or an https link) and its crop. */
 const num = (x, lo, hi, dflt) => (typeof x === 'number' && Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : dflt);
-function cleanCover(p) {
+/** An uploaded cover is one of this event's own pictures (rough_cut_event/{id}/…); an https link is an older cover. */
+function cleanCover(p, eventId) {
   if (p === null || p === undefined) return null;
   if (typeof p !== 'object' || Array.isArray(p)) refuse('That picture can’t be used.');
   const path = typeof p.path === 'string' ? p.path.trim() : '';
   const url = typeof p.url === 'string' ? p.url.trim() : '';
-  const where = path && path.length <= 300 && !path.includes('..') && !path.startsWith('/') && /^[\w./-]+$/.test(path) ? { path }
+  const where = path && path.length <= 300 && !path.includes('..') && path.startsWith(`rough_cut_event/${eventId}/`) && /^[\w./-]+$/.test(path) ? { path }
     : url && url.length <= 1000 && /^https:\/\/[^\s]+$/.test(url) ? { url } : null;
   if (!where) refuse('That picture can’t be used.');
   return { ...where, focusX: num(p.focusX, 0, 100, 50), focusY: num(p.focusY, 0, 100, 50), zoom: num(p.zoom, 1, 3, 1) };
@@ -97,7 +98,7 @@ async function setCover(env, actor, params, request) {
   const v = await viewerOf(env, actor);
   const e = isId(params.id) ? await env.DB.prepare('select id, title, cover from rough_cut_events where id = ?1').bind(params.id).first() : null;
   if (!e) refuse("That event isn't here.");
-  const cover = cleanCover((await readJson(request)).cover);
+  const cover = cleanCover((await readJson(request)).cover, e.id);
   await env.DB.batch([
     // A removed cover clears the older link too, so it doesn't come back.
     env.DB.prepare(`update rough_cut_events set cover = ?2, ${cover ? '' : 'cover_url = null, '}updated_at = ?3 where id = ?1`).bind(e.id, cover ? JSON.stringify(cover) : null, nowIso()),

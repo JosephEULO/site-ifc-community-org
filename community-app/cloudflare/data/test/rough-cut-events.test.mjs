@@ -194,6 +194,10 @@ test('the Super Admin uploads and changes an event cover picture; members cannot
   const cover = { path: `rough_cut_event/${ev3}/banner/1200/${FILE}`, focusX: 30, focusY: 60, zoom: 1.4 };
   assert.equal((await post(ana, `/rough-cut-events/${ev3}/cover`, { cover })).status, 403);
   assert.deepEqual((await post(admin, `/rough-cut-events/${ev3}/cover`, { cover: { path: '../x' } })).body.errors, ['That picture can’t be used.']);
+  // Only this event's own pictures: another event's or another kind's path is refused.
+  for (const path of [`rough_cut_event/${crypto.randomUUID()}/banner/1200/${FILE}`, `space/${ev3}/banner/1200/${FILE}`, `x/rough_cut_event/${ev3}/banner/${FILE}`]) {
+    assert.deepEqual((await post(admin, `/rough-cut-events/${ev3}/cover`, { cover: { path } })).body.errors, ['That picture can’t be used.'], path);
+  }
   assert.deepEqual((await post(admin, `/rough-cut-events/${ev3}/cover`, { cover: { url: 'http://insecure.example/x.jpg' } })).body.errors, ['That picture can’t be used.']);
   assert.equal((await post(admin, `/rough-cut-events/${ev3}/cover`, { cover: { ...cover, zoom: 9, extra: 'dropped' } })).status, 200);
   const card = (await get(ana, '/rough-cut-events')).body.find((e) => e.id === ev3);
