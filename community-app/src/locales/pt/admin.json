@@ -430,6 +430,10 @@
       "label": "Nova mensagem: encontrar membros",
       "description": "Um botão Nova mensagem na aba Mensagens da janela de chat, visível mesmo antes de o membro ter conversas. A caixa Para encontra membros enquanto você digita um nome ou @usuário e mostra só quem aceita mensagens suas, com as mesmas regras do botão Mensagem de um perfil. Começa desligado."
     },
+    "delete_notifications_messages": {
+      "label": "Apagar notificações e mensagens",
+      "description": "Os membros podem apagar uma notificação ou limpar todas, e apagar uma mensagem ou uma conversa inteira. Apagar mensagens vale só para si: a outra pessoa mantém a cópia dela, e uma mensagem nova traz de volta uma conversa apagada. Primeiro pede-se confirmação. Começa desligado."
+    },
     "messenger_notifications_help": {
       "label": "Notificações e Ajuda na janela de chat",
       "description": "Mais duas abas na janela de chat, ao lado de Lounge, Mensagens e Suporte: Notificações (a mesma lista e a mesma contagem de não lidas do sino, com Marcar tudo como lido; um toque abre o item) e Ajuda (as perguntas e respostas da página de Ajuda e suporte, um botão para o chat de Suporte e um link para a página completa para relatar um erro). As abas têm ícones. No celular a janela fica com quatro abas e a Ajuda aparece no topo do Suporte, acima de Falar com a equipe. Começa desligado."

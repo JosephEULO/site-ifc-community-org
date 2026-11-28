@@ -430,6 +430,10 @@
       "label": "Nouveau message : trouver des membres",
       "description": "Un bouton Nouveau message dans l’onglet Messages de la fenêtre de discussion, visible même avant toute conversation. Sa case À trouve des membres pendant que vous tapez un nom ou un @identifiant et ne montre que les personnes qui acceptent vos messages, selon les mêmes règles que le bouton Message d’un profil. Désactivé au départ."
     },
+    "delete_notifications_messages": {
+      "label": "Supprimer notifications et messages",
+      "description": "Les membres peuvent supprimer une notification ou toutes les effacer, et supprimer un message ou une conversation entière. La suppression des messages ne vaut que pour soi : l’autre personne garde sa copie, et un nouveau message fait revenir une conversation supprimée. Une confirmation est demandée d’abord. Désactivé au départ."
+    },
     "messenger_notifications_help": {
       "label": "Notifications et Aide dans la fenêtre de chat",
       "description": "Deux onglets de plus dans la fenêtre de chat, à côté de Lounge, Messages et Assistance : Notifications (la même liste et le même nombre de non-lus que la cloche, avec Tout marquer comme lu ; un appui ouvre l’élément) et Aide (les questions et réponses de la page Aide et assistance, un bouton vers le chat d’Assistance et un lien vers la page complète pour signaler un bug). Les onglets ont des icônes. Sur téléphone, la fenêtre garde quatre onglets et l’Aide se trouve en haut d’Assistance, au-dessus de Contacter l’équipe. Désactivé au départ."

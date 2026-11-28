@@ -344,18 +344,23 @@ function PhoneSupport({ helpText, loading, onOpen, onFollow }: { helpText: strin
 function DockNotifications({ onFollow }: { onFollow: () => void }) {
   const { t } = useT('notifications');
   const { t: ts } = useT('support');
-  const { data, isLoading, unread, markRead } = useMyNotifications();
+  const { data, isLoading, unread, markRead, canDelete, remove, deleteErrors } = useMyNotifications();
+  const clearable = canDelete && Boolean(data?.length);
   return (
     <div className="flex h-full flex-col">
-      {unread > 0 && (
+      {(unread > 0 || clearable) && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2">
-          <p className="text-xs text-muted">{t('NotificationsPage.unread', { count: unread })}</p>
-          <button type="button" onClick={() => void markRead()} className="text-xs font-semibold text-tungsten hover:underline">{t('NotificationsPage.markAllRead')}</button>
+          <p className="text-xs text-muted">{unread > 0 ? t('NotificationsPage.unread', { count: unread }) : t('NotificationsPage.caughtUp')}</p>
+          <span className="flex gap-3">
+            {unread > 0 && <button type="button" onClick={() => void markRead()} className="text-xs font-semibold text-tungsten hover:underline">{t('NotificationsPage.markAllRead')}</button>}
+            {clearable && <button type="button" onClick={() => void remove()} className="text-xs text-muted hover:text-tungsten">{t('NotificationsPage.clearAll')}</button>}
+          </span>
         </div>
       )}
+      {deleteErrors.length > 0 && <p role="alert" className="px-3 py-1 text-xs text-danger">{deleteErrors.join(' ')}</p>}
       <div className="min-h-0 flex-1 overflow-y-auto">
         {isLoading || !data ? <div className="p-3"><Skeleton className="h-24" /></div>
-          : data.length ? <NotificationList compact items={data} markRead={markRead} onFollow={onFollow} />
+          : data.length ? <NotificationList compact items={data} markRead={markRead} onFollow={onFollow} onDelete={canDelete ? remove : undefined} />
             : <p className="px-4 py-6 text-sm text-muted">{t('NotificationsPage.emptyBody')}</p>}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-2 text-xs">

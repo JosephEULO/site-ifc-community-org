@@ -100,7 +100,11 @@
     "you": "Tú",
     "joinCall": "Unirse a la llamada",
     "report": "Reportar",
-    "thisMessage": " este mensaje"
+    "thisMessage": " este mensaje",
+    "delete": "Borrar",
+    "deleteMessageConfirm": "¿Borrar este mensaje? Se borra solo para ti; {{name}} conserva su copia.",
+    "deleteChat": "Borrar chat",
+    "deleteChatConfirm": "¿Borrar este chat? Se borra solo para ti; {{name}} conserva su copia. Un mensaje nuevo lo trae de vuelta."
   },
   "Rows": {
     "you": "Tú: ",

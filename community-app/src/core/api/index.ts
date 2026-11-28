@@ -97,6 +97,7 @@ export const removeMyTag = pick('removeMyTag');
 export const getNotifications = pick('getNotifications');
 export const getUnreadNotificationCount = pick('getUnreadNotificationCount');
 export const markNotificationsRead = pick('markNotificationsRead');
+export const deleteNotifications = pick('deleteNotifications');
 export const reportContent = pick('reportContent');
 export const getModerationQueue = pick('getModerationQueue');
 export const resolveReport = pick('resolveReport');

@@ -1,7 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
+import { useState } from 'react';
 import { Link } from 'react-router';
-import { getNotifications, markNotificationsRead } from '@/core/api';
+import { deleteNotifications, getNotifications, isModuleOn, markNotificationsRead } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { timeAgo } from '@/core/format';
@@ -70,17 +71,31 @@ export function useMyNotifications() {
       queryClient.invalidateQueries({ queryKey: ['notifications-count'] });
     }
   };
+  // Deleting (delete_notifications_messages, off to start): one, or Clear all, each after a confirm step.
+  const canDelete = isModuleOn('delete_notifications_messages');
+  const [deleteErrors, setDeleteErrors] = useState<string[]>([]);
+  const remove = async (ids?: string[]) => {
+    if (!window.confirm(tr(ids ? 'notifications:NotificationsPage.deleteOneConfirm' : 'notifications:NotificationsPage.clearAllConfirm'))) return;
+    const result = await deleteNotifications(viewer, ids);
+    setDeleteErrors(result.ok ? [] : result.errors);
+    if (result.ok) {
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      queryClient.invalidateQueries({ queryKey: ['notifications-count'] });
+    }
+  };
   const unread = (query.data ?? []).filter((n) => !n.read).length;
-  return { data: query.data, isLoading: query.isLoading, unread, markRead };
+  return { data: query.data, isLoading: query.isLoading, unread, markRead, canDelete, remove, deleteErrors };
 }
 
 /**
  * The list of notifications: who, what happened, when, and a dot while unread. A tap opens the item and marks it
  * read; one with nowhere to go has a Mark read button. compact is the chat window's smaller version.
  */
-export function NotificationList({ items, markRead, compact = false, onFollow }: {
+export function NotificationList({ items, markRead, compact = false, onFollow, onDelete }: {
   items: AppNotification[];
   markRead: (ids?: string[]) => void | Promise<void>;
+  /** With delete_notifications_messages on: a Delete button on each row (the hook asks to confirm first). */
+  onDelete?: (ids: string[]) => void | Promise<void>;
   compact?: boolean;
   /** Called after a tap that opens an item (the chat window closes itself on small screens). */
   onFollow?: () => void;
@@ -104,10 +119,16 @@ export function NotificationList({ items, markRead, compact = false, onFollow }:
           </>
         );
         return (
-          <li key={n.id}>
+          <li key={n.id} className={clsx(onDelete && 'flex items-stretch')}>
             {href
-              ? <Link to={href} onClick={() => { if (!n.read) void markRead([n.id]); onFollow?.(); }} className={clsx(row, 'transition hover:bg-surface-2 focus-visible:bg-surface-2')}>{body}</Link>
-              : <div className={row}>{body}{!n.read && <button type="button" onClick={() => void markRead([n.id])} className="label-caps shrink-0 text-xs text-tungsten hover:underline">{t('NotificationsPage.markRead')}</button>}</div>}
+              ? <Link to={href} onClick={() => { if (!n.read) void markRead([n.id]); onFollow?.(); }} className={clsx(row, onDelete && 'min-w-0 flex-1', 'transition hover:bg-surface-2 focus-visible:bg-surface-2')}>{body}</Link>
+              : <div className={clsx(row, onDelete && 'min-w-0 flex-1')}>{body}{!n.read && <button type="button" onClick={() => void markRead([n.id])} className="label-caps shrink-0 text-xs text-tungsten hover:underline">{t('NotificationsPage.markRead')}</button>}</div>}
+            {onDelete && (
+              <button type="button" onClick={() => void onDelete([n.id])} aria-label={`${t('NotificationsPage.deleteOne')}: ${text}`} title={t('NotificationsPage.deleteOne')}
+                className={clsx('grid shrink-0 place-items-center text-muted transition hover:text-tungsten focus-visible:text-tungsten', compact ? 'w-9' : 'w-11')}>
+                <Icon name="trash" className="size-4" />
+              </button>
+            )}
           </li>
         );
       })}
@@ -119,7 +140,7 @@ export function NotificationList({ items, markRead, compact = false, onFollow }:
 export function NotificationsPage() {
   const { viewer } = useViewer();
   const { t } = useT('notifications');
-  const { data, isLoading, unread, markRead } = useMyNotifications();
+  const { data, isLoading, unread, markRead, canDelete, remove, deleteErrors } = useMyNotifications();
 
   if (!viewer.member) {
     return <EmptyState page title={t('NotificationsPage.signInTitle')} action={<ButtonLink to="/sign-in">{t('NotificationsPage.signIn')}</ButtonLink>}>{t('NotificationsPage.signInBody')}</EmptyState>;
@@ -128,7 +149,12 @@ export function NotificationsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader eyebrow={t('NotificationsPage.eyebrow')} title={t('NotificationsPage.title')} actions={unread > 0 ? <Button type="button" variant="secondary" onClick={() => markRead()}>{t('NotificationsPage.markAllRead')}</Button> : undefined}>
+      <PageHeader eyebrow={t('NotificationsPage.eyebrow')} title={t('NotificationsPage.title')} actions={unread > 0 || (canDelete && data.length > 0) ? (
+        <div className="flex flex-wrap gap-2">
+          {unread > 0 && <Button type="button" variant="secondary" onClick={() => markRead()}>{t('NotificationsPage.markAllRead')}</Button>}
+          {canDelete && data.length > 0 && <Button type="button" variant="ghost" onClick={() => void remove()}>{t('NotificationsPage.clearAll')}</Button>}
+        </div>
+      ) : undefined}>
         {unread ? t('NotificationsPage.unread', { count: unread }) : t('NotificationsPage.caughtUp')}{' '}
         <Trans t={t} i18nKey="NotificationsPage.chooseInSettings" components={{ a: <Link to="/settings" className="text-tungsten hover:underline" /> }} />
       </PageHeader>
@@ -136,8 +162,9 @@ export function NotificationsPage() {
       {data.length === 0 ? (
         <EmptyState title={t('NotificationsPage.emptyTitle')}>{t('NotificationsPage.emptyBody')}</EmptyState>
       ) : (
-        <Card className="p-0"><NotificationList items={data} markRead={markRead} /></Card>
+        <Card className="p-0"><NotificationList items={data} markRead={markRead} onDelete={canDelete ? remove : undefined} /></Card>
       )}
+      {deleteErrors.length > 0 && <p role="alert" className="text-sm text-danger">{deleteErrors.join(' ')}</p>}
     </div>
   );
 }

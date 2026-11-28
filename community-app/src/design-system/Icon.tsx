@@ -1,8 +1,10 @@
 import type { IconName } from '@/core/modules/registry';
 
-type Name = IconName | 'play' | 'chevron' | 'search' | 'plus' | 'lock' | 'globe' | 'users' | 'spark' | 'comment' | 'applause' | 'heart' | 'insight' | 'cc' | 'arrow' | 'gear' | 'sun' | 'moon' | 'monitor' | 'film' | 'mic' | 'speaker' | 'link' | 'list' | 'listOrdered' | 'quote' | 'image' | 'bell' | 'more' | 'pin' | 'clapper' | 'calendar' | 'camera' | 'bulb' | 'scissors' | 'palette' | 'stunt' | 'dance' | 'walkie' | 'brush' | 'hanger' | 'clipboard' | 'pen' | 'creator' | 'dollar' | 'script' | 'podium' | 'cube' | 'roomsDoor';
+type Name = IconName | 'play' | 'chevron' | 'search' | 'plus' | 'lock' | 'globe' | 'users' | 'spark' | 'comment' | 'applause' | 'heart' | 'insight' | 'cc' | 'arrow' | 'gear' | 'sun' | 'moon' | 'monitor' | 'film' | 'mic' | 'speaker' | 'link' | 'list' | 'listOrdered' | 'quote' | 'image' | 'bell' | 'more' | 'pin' | 'clapper' | 'calendar' | 'camera' | 'bulb' | 'scissors' | 'palette' | 'stunt' | 'dance' | 'walkie' | 'brush' | 'hanger' | 'clipboard' | 'pen' | 'creator' | 'dollar' | 'script' | 'podium' | 'cube' | 'roomsDoor' | 'trash';
 
 const paths: Record<Name, string> = {
+  // Delete (delete_notifications_messages): a bin with a lid.
+  trash: 'M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v6M14 11v6',
   // Rooms: a dressing-room door with a star (Joey picked C, 2026-11-28), behind the film_icons switch.
   roomsDoor: 'M7 21V3.5h10V21M4.5 21h15M14.6 13.5h.01M12 6.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3z',
   home: 'M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5',

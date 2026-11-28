@@ -19,7 +19,11 @@
     "emptyTitle": "Nothing yet",
     "emptyBody": "When someone tags you, comments on your post or reacts to it, you’ll see it here.",
     "unreadPrefix": "Unread:",
-    "markRead": "Mark read"
+    "markRead": "Mark read",
+    "deleteOne": "Delete notification",
+    "deleteOneConfirm": "Delete this notification?",
+    "clearAll": "Clear all",
+    "clearAllConfirm": "Clear all your notifications? This can’t be undone."
   },
   "Text": {
     "someone": "Someone",

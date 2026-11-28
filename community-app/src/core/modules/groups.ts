@@ -34,7 +34,7 @@ export const groupSwitchId = (id: ModuleGroupId) => `group_${id}` as CommunityMo
 
 export const MODULE_GROUPS: readonly ModuleGroup[] = [
   { id: 'everyday', label: 'Everyday', menuLabel: null,
-    moduleIds: ['discovery', 'messages', 'message_member_search', 'messenger_notifications_help', 'lounge_chat', 'polls', 'comment_reactions'],
+    moduleIds: ['discovery', 'messages', 'message_member_search', 'messenger_notifications_help', 'delete_notifications_messages', 'lounge_chat', 'polls', 'comment_reactions'],
     menuIds: ['feed', 'lounge', 'discover', 'messages', 'notifications'] },
   { id: 'people', label: 'People',
     moduleIds: ['members', 'member_location', 'member_card_links', 'search_member_cards', 'online_dots', 'talent', 'connections', 'role_colors', 'badges', 'member_score'],

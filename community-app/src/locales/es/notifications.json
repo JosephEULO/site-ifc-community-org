@@ -19,7 +19,11 @@
     "emptyTitle": "Nada por ahora",
     "emptyBody": "Cuando alguien te etiquete, comente tu publicación o reaccione a ella, lo verás aquí.",
     "unreadPrefix": "Sin leer:",
-    "markRead": "Marcar como leída"
+    "markRead": "Marcar como leída",
+    "deleteOne": "Borrar notificación",
+    "deleteOneConfirm": "¿Borrar esta notificación?",
+    "clearAll": "Borrar todo",
+    "clearAllConfirm": "¿Borrar todas tus notificaciones? No se puede deshacer."
   },
   "Text": {
     "someone": "Alguien",

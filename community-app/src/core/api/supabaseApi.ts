@@ -947,6 +947,9 @@ export const markNotificationsRead: typeof Mock.markNotificationsRead = async (_
   return error ? fail(error) : { ok: true, value: (data as number) ?? 0 };
 };
 
+/** Not on Supabase: no new Supabase changes while the community moves to Cloudflare (Joey, 2026-11-27). */
+export const deleteNotifications: typeof Mock.deleteNotifications = async () => fail('Deleting notifications isn’t available here.');
+
 // Reports and the moderation queue ---------------------------------------------------------------
 
 export const reportContent: typeof Mock.reportContent = async (_claimed, input) => {

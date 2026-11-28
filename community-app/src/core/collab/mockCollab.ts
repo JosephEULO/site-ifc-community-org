@@ -56,8 +56,9 @@ const meets = (v: Viewer, t: TierId) => Boolean(v.member) && (isSuperAdmin(v) ||
 const access = (v: Viewer, m: TieredModuleId) => accessFor(adminStore.moduleAccess(m), v.member?.id ?? null, isSuperAdmin(v));
 const pairKey = (a: string, b: string) => [a, b].sort().join(':');
 
-interface StoredConversation { id: string; pair: [string, string]; createdAt: string; lastMessageAt: string; read: Record<string, string | null>; archived: Record<string, boolean> }
-interface StoredMessage { id: string; conversationId: string; senderId: string; body: string; createdAt: string; hidden?: boolean }
+// cleared / hiddenFor: what a member deleted for themselves (delete_notifications_messages); the other person keeps it.
+interface StoredConversation { id: string; pair: [string, string]; createdAt: string; lastMessageAt: string; read: Record<string, string | null>; archived: Record<string, boolean>; cleared?: Record<string, string> }
+interface StoredMessage { id: string; conversationId: string; senderId: string; body: string; createdAt: string; hidden?: boolean; hiddenFor?: string[] }
 interface StoredLounge { id: string; authorId: string; body: string; createdAt: string; hidden?: boolean }
 interface StoredReport { id: string; loungeMessageId: string | null; directMessageId: string | null; reporterId: string; authorId: string; body: string; reason: string; note: string; createdAt: string; status: 'open' | 'dismissed' | 'actioned' }
 interface StoredTeam { projectId: string; memberId: string; role: string; joinedAt: string }
@@ -328,13 +329,22 @@ export function findMessageRecipients(claimed: Viewer, query: string): Promise<M
   return delay(found.map(card));
 }
 
+/** The delete_notifications_messages switch: deleting messages for yourself counts only while it's on. */
+const deleteOn = () => adminStore.isModuleOn('delete_notifications_messages');
+/** The messages of a conversation that member `me` still has: not hidden by a moderator nor deleted for themselves. */
+function shownTo(c: StoredConversation, me: string) {
+  const cleared = deleteOn() ? c.cleared?.[me] : undefined;
+  return state.messages.filter((m) => m.conversationId === c.id && !m.hidden
+    && !(deleteOn() && m.hiddenFor?.includes(me)) && (!cleared || m.createdAt > cleared));
+}
+
 function toConversation(c: StoredConversation, me: string): Conversation | null {
   const otherId = c.pair.find((x) => x !== me)!;
   const other = store.byId(otherId);
   // A conversation with an AI guide (custom guides): guides aren't in the member store.
   const guide = other ? null : guideCard(otherId);
   if ((!other && !guide) || trashedStore.has('member', otherId) || blockedBetween(me, otherId)) return null;
-  const visible = state.messages.filter((m) => m.conversationId === c.id && !m.hidden);
+  const visible = shownTo(c, me);
   const last = visible[visible.length - 1];
   const read = c.read[me];
   return {
@@ -379,7 +389,9 @@ export function listConversations(claimed: Viewer, includeArchived = false): Pro
   const v = trusted(claimed);
   const me = v.member?.id;
   if (!me) return delay([]);
-  return delay(state.conversations.filter((c) => c.pair.includes(me)).map((c) => toConversation(c, me)).filter((c): c is Conversation => Boolean(c) && (includeArchived || !c!.archived))
+  // A conversation you deleted for yourself stays out of your list until a newer message.
+  const kept = (c: StoredConversation) => !deleteOn() || !c.cleared?.[me] || c.lastMessageAt > c.cleared[me];
+  return delay(state.conversations.filter((c) => c.pair.includes(me) && kept(c)).map((c) => toConversation(c, me)).filter((c): c is Conversation => Boolean(c) && (includeArchived || !c!.archived))
     .sort((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt)));
 }
 
@@ -394,7 +406,7 @@ export function getConversation(claimed: Viewer, id: string): Promise<{ conversa
   if (!me || !c || !c.pair.includes(me)) return delay(null);
   const conversation = toConversation(c, me);
   if (!conversation) return delay(null);
-  return delay({ conversation, messages: state.messages.filter((m) => m.conversationId === id && !m.hidden).map((m) => ({ id: m.id, senderId: m.senderId, body: m.body, createdAt: m.createdAt })) });
+  return delay({ conversation, messages: shownTo(c, me).map((m) => ({ id: m.id, senderId: m.senderId, body: m.body, createdAt: m.createdAt })) });
 }
 
 /** The conversation you already have with someone, if any (to open it from their profile). */
@@ -450,6 +462,30 @@ export function archiveConversation(claimed: Viewer, id: string, archived: boole
   const c = state.conversations.find((x) => x.id === id);
   if (!me || !c || !c.pair.includes(me)) return fail('That conversation isn’t yours.');
   set({ conversations: state.conversations.map((x) => (x.id === id ? { ...x, archived: { ...x.archived, [me]: archived } } : x)) });
+  return ok(true);
+}
+
+/** Delete one message for yourself (delete_notifications_messages): the other person keeps their copy. */
+export function deleteMessageForMe(claimed: Viewer, conversationId: string, messageId: string): Promise<WriteResult<true>> {
+  const me = trusted(claimed).member?.id;
+  if (!deleteOn()) return fail('Deleting messages is switched off right now.');
+  const c = state.conversations.find((x) => x.id === conversationId);
+  if (!me || !c || !c.pair.includes(me)) return fail('That conversation isn’t yours.');
+  if (!state.messages.some((m) => m.id === messageId && m.conversationId === conversationId)) return fail('That message is already gone.');
+  set({ messages: state.messages.map((m) => (m.id === messageId ? { ...m, hiddenFor: [...new Set([...(m.hiddenFor ?? []), me])] } : m)) });
+  return ok(true);
+}
+
+/** Delete a whole conversation for yourself (delete_notifications_messages): it leaves your list and its messages so far
+ *  go from your side; the other person keeps theirs. A newer message brings it back with only what came after. */
+export function deleteConversationForMe(claimed: Viewer, conversationId: string): Promise<WriteResult<true>> {
+  const me = trusted(claimed).member?.id;
+  if (!deleteOn()) return fail('Deleting messages is switched off right now.');
+  const c = state.conversations.find((x) => x.id === conversationId);
+  if (!me || !c || !c.pair.includes(me)) return fail('That conversation isn’t yours.');
+  const at = now();
+  set({ conversations: state.conversations.map((x) => (x.id === conversationId ? { ...x, cleared: { ...x.cleared, [me]: at }, read: { ...x.read, [me]: at } } : x)) });
+  communityStore.updateNotifications((n) => n.memberId === me && n.kind === 'message' && !n.readAt && n.link === `/messages/${conversationId}`, (n) => ({ ...n, readAt: at }));
   return ok(true);
 }
 

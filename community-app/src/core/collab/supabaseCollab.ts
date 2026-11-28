@@ -89,6 +89,9 @@ export const conversationWith: typeof Mock.conversationWith = async (claimed, me
 export const sendMessage: typeof Mock.sendMessage = (_claimed, memberId, body) => rpc<string>('send_direct_message', { member: memberId, body });
 export const markConversationRead: typeof Mock.markConversationRead = async (_claimed, id) => { await db().rpc('mark_conversation_read', { conversation: id }); };
 export const archiveConversation: typeof Mock.archiveConversation = async (_claimed, id, archived) => done(await rpc('archive_conversation', { conversation: id, archived }));
+// Not on Supabase: no new Supabase changes while the community moves to Cloudflare (Joey, 2026-11-27).
+export const deleteMessageForMe: typeof Mock.deleteMessageForMe = async () => fail('Deleting messages isn’t available here.');
+export const deleteConversationForMe: typeof Mock.deleteConversationForMe = async () => fail('Deleting messages isn’t available here.');
 
 export const blockedMembers: typeof Mock.blockedMembers = async (claimed) => {
   if (!uid(claimed)) return [];

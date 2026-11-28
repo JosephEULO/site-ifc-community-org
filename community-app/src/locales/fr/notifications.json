@@ -19,7 +19,11 @@
     "emptyTitle": "Rien pour l’instant",
     "emptyBody": "Quand quelqu’un vous identifie, commente votre publication ou y réagit, vous le verrez ici.",
     "unreadPrefix": "Non lue :",
-    "markRead": "Marquer comme lue"
+    "markRead": "Marquer comme lue",
+    "deleteOne": "Supprimer la notification",
+    "deleteOneConfirm": "Supprimer cette notification ?",
+    "clearAll": "Tout effacer",
+    "clearAllConfirm": "Effacer toutes vos notifications ? C’est définitif."
   },
   "Text": {
     "someone": "Quelqu’un",

@@ -19,7 +19,11 @@
     "emptyTitle": "Nada por enquanto",
     "emptyBody": "Quando alguém marcar você, comentar no seu post ou reagir a ele, você verá aqui.",
     "unreadPrefix": "Não lida:",
-    "markRead": "Marcar como lida"
+    "markRead": "Marcar como lida",
+    "deleteOne": "Apagar notificação",
+    "deleteOneConfirm": "Apagar esta notificação?",
+    "clearAll": "Limpar tudo",
+    "clearAllConfirm": "Limpar todas as suas notificações? Não dá para desfazer."
   },
   "Text": {
     "someone": "Alguém",

@@ -100,7 +100,11 @@
     "you": "You",
     "joinCall": "Join the call",
     "report": "Report",
-    "thisMessage": " this message"
+    "thisMessage": " this message",
+    "delete": "Delete",
+    "deleteMessageConfirm": "Delete this message? It goes for you only; {{name}} keeps their copy.",
+    "deleteChat": "Delete chat",
+    "deleteChatConfirm": "Delete this chat? It goes for you only; {{name}} keeps their copy. A new message brings it back."
   },
   "Rows": {
     "you": "You: ",

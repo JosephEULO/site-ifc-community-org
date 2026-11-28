@@ -100,7 +100,11 @@
     "you": "Você",
     "joinCall": "Entrar na chamada",
     "report": "Denunciar",
-    "thisMessage": " esta mensagem"
+    "thisMessage": " esta mensagem",
+    "delete": "Apagar",
+    "deleteMessageConfirm": "Apagar esta mensagem? Ela some só para você; {{name}} mantém a cópia dela.",
+    "deleteChat": "Apagar chat",
+    "deleteChatConfirm": "Apagar este chat? Ele some só para você; {{name}} mantém a cópia dele. Uma mensagem nova o traz de volta."
   },
   "Rows": {
     "you": "Você: ",

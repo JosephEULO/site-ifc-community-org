@@ -2862,6 +2862,21 @@ export function markNotificationsRead(claimed: Viewer, ids?: string[]): Promise<
   return delay({ ok: true, value: count });
 }
 
+/**
+ * Delete some of your notifications, or all of them (delete_notifications_messages; Joey, 2026-11-28: "Allow members to
+ * delete notifications and messages"). Only your own; refused while the switch is off.
+ */
+export function deleteNotifications(claimed: Viewer, ids?: string[]): Promise<WriteResult<number>> {
+  const viewer = trusted(claimed);
+  if (!viewer.member) return delay({ ok: false, errors: ['Sign in to see your notifications.'] });
+  if (!adminStore.isModuleOn('delete_notifications_messages')) return delay({ ok: false, errors: ['Deleting notifications is switched off right now.'] });
+  const me = viewer.member.id;
+  const match = (n: { memberId: string; id: string }) => n.memberId === me && (!ids || ids.includes(n.id));
+  const count = communityStore.notifications(me).filter(match).length;
+  communityStore.removeNotifications(match);
+  return delay({ ok: true, value: count });
+}
+
 // Reports and the moderation queue ---------------------------------------------------------------
 
 export interface ReportInput {

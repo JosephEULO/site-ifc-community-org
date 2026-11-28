@@ -418,7 +418,11 @@
     "messageField": "Mensagem para {{name}}",
     "placeholder": "Escreva uma mensagem. Nunca compartilhe senhas ou números de cartão.",
     "notTaking": "{{name}} não está aceitando suas mensagens agora.",
-    "aiWrites": "Uma IA escreve estas respostas. Você sempre pode falar com uma pessoa pela <a>Ajuda</a>."
+    "aiWrites": "Uma IA escreve estas respostas. Você sempre pode falar com uma pessoa pela <a>Ajuda</a>.",
+    "delete": "Apagar",
+    "deleteMessageConfirm": "Apagar esta mensagem? Ela some só para você; {{name}} mantém a cópia dela.",
+    "deleteChat": "Apagar chat",
+    "deleteChatConfirm": "Apagar este chat? Ele some só para você; {{name}} mantém a cópia dele. Uma mensagem nova o traz de volta."
   },
   "MessagesPage": {
     "signIn": "Entre para ver suas mensagens",

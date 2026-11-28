@@ -502,6 +502,12 @@ export const markNotificationsRead: typeof Mock.markNotificationsRead = async (_
   return r.ok ? { ok: true, value: r.value.count } : fail(r.error);
 };
 
+/** Delete some of your notifications, or all of them (delete_notifications_messages; the data service checks the switch). */
+export const deleteNotifications: typeof Mock.deleteNotifications = async (_claimed, ids) => {
+  const r = await call<{ count: number }>('/notifications/delete', { body: { ids: ids ?? null } });
+  return r.ok ? { ok: true, value: r.value.count } : fail(r.error);
+};
+
 // Piece 5: the Super Admin's settings (module switches, Space settings, roles, the audit log, adding members).
 export { addMember, changeMemberSignIn, addRole, createSpace, editRole, getAdminSettings, getAuditLog, renameRoleGroup, setCommunityModule, setModuleAccess, setRoleRetired, setSpaceModule, updateSpaceSettings } from './cloudflareAdmin';
 

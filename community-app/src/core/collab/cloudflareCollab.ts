@@ -77,6 +77,12 @@ export const markConversationRead: typeof Mock.markConversationRead = async (_cl
 export const archiveConversation: typeof Mock.archiveConversation = async (_claimed, convId, archived) =>
   done(await call(`/conversations/${id(convId)}/archive`, { body: { archived } }));
 
+// Delete for yourself (delete_notifications_messages): the data service checks the switch; the other person keeps their copy.
+export const deleteMessageForMe: typeof Mock.deleteMessageForMe = async (_claimed, convId, messageId) =>
+  done(await call(`/conversations/${id(convId)}/messages/${id(messageId)}/delete`, { body: {} }));
+export const deleteConversationForMe: typeof Mock.deleteConversationForMe = async (_claimed, convId) =>
+  done(await call(`/conversations/${id(convId)}/delete`, { body: {} }));
+
 export const blockedMembers: typeof Mock.blockedMembers = async (claimed) => {
   if (!uid(claimed)) return [];
   return (await quiet<CardRow[]>('/blocks', [])).map(toCard).filter((c): c is MemberCard => Boolean(c));

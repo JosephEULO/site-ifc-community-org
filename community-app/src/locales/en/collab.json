@@ -418,7 +418,11 @@
     "messageField": "Message {{name}}",
     "placeholder": "Write a message. Never share passwords or card numbers.",
     "notTaking": "{{name}} isn’t taking messages from you right now.",
-    "aiWrites": "An AI writes these replies. You can always reach a person through <a>Help</a>."
+    "aiWrites": "An AI writes these replies. You can always reach a person through <a>Help</a>.",
+    "delete": "Delete",
+    "deleteMessageConfirm": "Delete this message? It goes for you only; {{name}} keeps their copy.",
+    "deleteChat": "Delete chat",
+    "deleteChatConfirm": "Delete this chat? It goes for you only; {{name}} keeps their copy. A new message brings it back."
   },
   "MessagesPage": {
     "signIn": "Sign in to see your messages",

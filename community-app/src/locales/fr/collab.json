@@ -418,7 +418,11 @@
     "messageField": "Message à {{name}}",
     "placeholder": "Écrivez un message. Ne partagez jamais de mots de passe ni de numéros de carte.",
     "notTaking": "{{name}} n’accepte pas vos messages pour le moment.",
-    "aiWrites": "Une IA rédige ces réponses. Vous pouvez toujours joindre une personne via l’<a>Aide</a>."
+    "aiWrites": "Une IA rédige ces réponses. Vous pouvez toujours joindre une personne via l’<a>Aide</a>.",
+    "delete": "Supprimer",
+    "deleteMessageConfirm": "Supprimer ce message ? Il disparaît pour vous seulement ; {{name}} garde sa copie.",
+    "deleteChat": "Supprimer le chat",
+    "deleteChatConfirm": "Supprimer ce chat ? Il disparaît pour vous seulement ; {{name}} garde sa copie. Un nouveau message le fait revenir."
   },
   "MessagesPage": {
     "signIn": "Connectez-vous pour voir vos messages",
