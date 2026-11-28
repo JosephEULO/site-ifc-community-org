@@ -16,7 +16,9 @@ export interface MyEntry { id: string; filmId: string; filmTitle: string; status
 
 export interface RoughCutEvent {
   id: string; title: string; description: string; startsAt: string; place: string; submissionsCloseAt: string | null;
-  slots: number; maxMinutes: number | null; coverUrl: string | null; status: EventStatus;
+  slots: number; maxMinutes: number | null; status: EventStatus;
+  /** The cover picture the Super Admin uploaded (migration 0024); an older cover link shows here too. */
+  cover: EventCover | null;
   /** Members can still send films: the event is open and submissions haven't closed. */
   accepting: boolean;
   approvedCount: number;
@@ -46,5 +48,8 @@ export interface EligibleFilm { id: string; title: string; runtimeMinutes: numbe
 
 export interface EventInput {
   title: string; description: string; startsAt: string; place: string; submissionsCloseAt: string | null;
-  slots: number; maxMinutes: number | null; coverUrl: string | null; status: EventStatus;
+  slots: number; maxMinutes: number | null; status: EventStatus;
 }
+
+/** An event's cover picture: where it is and how it sits in its frame (the same shape as a resource's picture). */
+export interface EventCover { src: string; focusX: number; focusY: number; zoom: number }

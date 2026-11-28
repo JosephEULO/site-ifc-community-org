@@ -307,10 +307,17 @@
       "closed": "Envois fermés",
       "archived": "Archivé"
     },
-    "cover": "Lien de l’image de couverture (facultatif)",
+    "cover": "Image de couverture (facultatif)",
+    "uploadCover": "Téléverser une couverture",
+    "changeCover": "Changer la couverture",
+    "coverNote": "Elle s’affiche sur la carte de l’événement dans Rough Cuts et en haut de la page de l’événement. Chaque modification est enregistrée aussitôt.",
+    "coverNext": "Vous pourrez ajouter une image de couverture juste après avoir créé l’événement.",
     "help": "Rien n’est supprimé : quand un événement est terminé, archivez-le.",
     "save": "Enregistrer",
-    "create": "Créer l’événement"
+    "create": "Créer l’événement",
+    "addCover": "Ajoutez une image de couverture",
+    "created": "« {{title}} » est créé. Ajoutez une image de couverture maintenant, ou plus tard depuis Modifier l’événement.",
+    "done": "Terminé"
   },
   "SendFilmDialog": {
     "title": "Envoyer un film à {{event}}",
@@ -367,6 +374,7 @@
     "backToWaiting": "Remettre en attente",
     "full": "Le programme est complet. Augmentez le nombre de films ou retirez-en un d’abord.",
     "caughtUp": "Tout est à jour.",
-    "nothingHere": "Rien ici."
+    "nothingHere": "Rien ici.",
+    "coverAlt": "Image de couverture de {{title}}"
   }
 }

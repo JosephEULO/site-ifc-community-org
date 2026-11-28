@@ -7,9 +7,9 @@ import type { WriteResult } from '../profile/schema';
 import { adminStore } from '../api/adminStore';
 import { isSuperAdmin } from '../permissions';
 import * as films from '../collab/mockCollab';
-import type { EligibleFilm, EntryDecision, EntryFeedback, EntryStatus, EventEntry, EventInput, EventStatus, MyEntry, RoughCutEvent, RoughCutEventDetail } from './types';
+import type { EligibleFilm, EventCover, EntryDecision, EntryFeedback, EntryStatus, EventEntry, EventInput, EventStatus, MyEntry, RoughCutEvent, RoughCutEventDetail } from './types';
 
-interface StoredEvent extends EventInput { id: string; createdAt: string }
+interface StoredEvent extends EventInput { id: string; createdAt: string; cover: EventCover | null }
 interface StoredEntry { id: string; eventId: string; filmId: string; memberId: string; status: EntryStatus; hostNote: string; position: number | null; createdAt: string }
 
 const DAY = 86_400_000;
@@ -22,7 +22,7 @@ const fail = <T,>(...errors: string[]): WriteResult<T> => ({ ok: false, errors }
 const SAMPLE_ID = 'rce-sample-winter';
 let state: { events: StoredEvent[]; entries: StoredEntry[] } = {
   events: [{
-    id: SAMPLE_ID, title: 'Rough Cuts Night: Winter Shorts (sample)', createdAt: now(), status: 'open', slots: 6, maxMinutes: 15, coverUrl: null,
+    id: SAMPLE_ID, title: 'Rough Cuts Night: Winter Shorts (sample)', createdAt: now(), status: 'open', slots: 6, maxMinutes: 15, cover: null,
     description: 'Bring a short that’s still in the edit. Each film screens, then gets honest, kind notes from the room.',
     startsAt: inDays(14), place: 'Online in the Screening Room', submissionsCloseAt: inDays(7),
   }],
@@ -106,7 +106,6 @@ function check(x: EventInput): string[] {
   if (x.submissionsCloseAt && x.startsAt && x.submissionsCloseAt > x.startsAt) p.push('Submissions have to close before the event starts.');
   if (!Number.isInteger(x.slots) || x.slots < 1 || x.slots > 50) p.push('The lineup holds 1 to 50 films.');
   if (x.maxMinutes !== null && (!Number.isInteger(x.maxMinutes) || x.maxMinutes < 1 || x.maxMinutes > 300)) p.push('The longest film allowed is 1 to 300 minutes, or no limit.');
-  if (x.coverUrl && !/^https:\/\//.test(x.coverUrl)) p.push('Use an https link for the cover image.');
   return p;
 }
 
@@ -115,7 +114,7 @@ export async function createEvent(claimed: Viewer, input: EventInput): Promise<W
   const p = check(input);
   if (p.length) return fail(...p);
   const id = newId();
-  state.events.push({ ...input, title: input.title.trim(), coverUrl: input.coverUrl || null, id, createdAt: now() });
+  state.events.push({ ...input, title: input.title.trim(), cover: null, id, createdAt: now() });
   return ok(id);
 }
 
@@ -127,7 +126,18 @@ export async function editEvent(claimed: Viewer, eventId: string, input: EventIn
   if (p.length) return fail(...p);
   const approved = approvedOf(eventId).length;
   if (input.slots < approved) return fail(`The lineup already has ${approved} films. Remove some before lowering the number.`);
-  Object.assign(e, { ...input, title: input.title.trim(), coverUrl: input.coverUrl || null });
+  Object.assign(e, { ...input, title: input.title.trim() });
+  return ok(true);
+}
+
+/** The Super Admin sets or removes an event's cover picture (uploaded first with the picture editor). */
+export async function setEventCover(claimed: Viewer, eventId: string, cover: EventCover | null): Promise<WriteResult<true>> {
+  if (!isSuperAdmin(claimed)) return fail('Only the Super Admin changes Rough Cuts events.');
+  const e = state.events.find((x) => x.id === eventId);
+  if (!e) return fail("That event isn't here.");
+  if (cover && (!cover.src || (!/^https:\/\//.test(cover.src) && !cover.src.startsWith('blob:') && !cover.src.startsWith('data:image/')))) return fail('That picture can’t be used.');
+  e.cover = cover ? { src: cover.src, focusX: Math.round(cover.focusX), focusY: Math.round(cover.focusY), zoom: Math.round(cover.zoom * 100) / 100 } : null;
+  adminStore.log({ actorId: claimed.member!.id, area: 'content', summary: `${cover ? 'Changed' : 'Removed'} the cover picture of the Rough Cuts event "${e.title}"` });
   return ok(true);
 }
 

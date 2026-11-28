@@ -332,10 +332,17 @@
       "closed": "Envíos cerrados",
       "archived": "Archivado"
     },
-    "cover": "Enlace de la imagen de portada (opcional)",
+    "cover": "Imagen de portada (opcional)",
+    "uploadCover": "Subir una portada",
+    "changeCover": "Cambiar portada",
+    "coverNote": "Aparece en la tarjeta del evento en Rough Cuts y arriba en la página del evento. Cada cambio se guarda al instante.",
+    "coverNext": "Puedes añadir una imagen de portada justo después de crear el evento.",
     "help": "No se borra nada: cuando termine un evento, archívalo.",
     "save": "Guardar cambios",
-    "create": "Crear evento"
+    "create": "Crear evento",
+    "addCover": "Añade una imagen de portada",
+    "created": "«{{title}}» está creado. Añade una imagen de portada ahora, o más tarde desde Editar evento.",
+    "done": "Listo"
   },
   "SendFilmDialog": {
     "title": "Enviar una película a {{event}}",
@@ -392,6 +399,7 @@
     "backToWaiting": "Volver a en espera",
     "full": "El programa está completo. Sube el número de películas o quita una primero.",
     "caughtUp": "Ya revisaste todo.",
-    "nothingHere": "No hay nada aquí."
+    "nothingHere": "No hay nada aquí.",
+    "coverAlt": "Imagen de portada de {{title}}"
   }
 }

@@ -12,7 +12,7 @@ import { buildViewer } from '@/core/api/mockApi';
 import { adminStore } from '@/core/api/adminStore';
 import { useLayoutStore } from '@/core/layout';
 import { submitInsightFilm } from '@/core/collab';
-import { decideEntry, getEvent, listEvents, resetRoughCutEvents, sendFilm, withdrawEntry, createEvent } from '@/core/roughCutEvents';
+import { decideEntry, getEvent, listEvents, resetRoughCutEvents, sendFilm, setEventCover, withdrawEntry, createEvent } from '@/core/roughCutEvents';
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 
@@ -89,7 +89,7 @@ describe('Rough Cuts events', () => {
     if (!noRuntime.ok) throw new Error(noRuntime.errors.join(' '));
     expect(await sendFilm(rosa, SAMPLE, noRuntime.value)).toEqual({ ok: false, errors: ["Add your film's runtime first. This event takes films up to 15 minutes."] });
     const closed = await createEvent(buildViewer('m-joseph'), { title: 'Closed Night', description: '', startsAt: new Date(Date.now() + 864e5).toISOString(), place: '',
-      submissionsCloseAt: null, slots: 4, maxMinutes: null, coverUrl: null, status: 'closed' });
+      submissionsCloseAt: null, slots: 4, maxMinutes: null, status: 'closed' });
     if (!closed.ok) throw new Error(closed.errors.join(' '));
     expect(await sendFilm(rosa, closed.value, await share('Late Cut'))).toEqual({ ok: false, errors: ['Submissions for this event are closed.'] });
   });
@@ -103,6 +103,36 @@ describe('Rough Cuts events', () => {
     await within(queue).findByText('Queue Film');
     fireEvent.click(within(queue).getByRole('button', { name: 'Approve' }));
     await waitFor(async () => expect((await getEvent(buildViewer('m-joseph'), SAMPLE))!.lineup.map((n) => n.film?.title)).toContain('Queue Film'));
+  });
+
+  it('the Super Admin adds a cover picture right after creating an event; it shows on the card and the event page', async () => {
+    adminStore.setModule('rough_cut_events', true);
+    useSession.setState({ accountId: 'admin' });
+    const router = renderAt('/rough-cuts');
+    fireEvent.click(await screen.findByRole('button', { name: 'Create an event' }, { timeout: 5000 }));
+    expect(screen.getByText('You can add a cover picture right after you create the event.')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Event name'), { target: { value: 'Spring Docs Night' } });
+    fireEvent.change(screen.getByLabelText('Starts'), { target: { value: '2027-03-12T19:00' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create event' }));
+    const step = await screen.findByRole('dialog', { name: 'Add a cover picture' });
+    expect(within(step).getByRole('button', { name: /Upload a cover/ })).toBeTruthy();
+    fireEvent.click(within(step).getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/rough-cuts\/events\//));
+    const id = router.state.location.pathname.split('/').at(-1)!;
+
+    // Members can't set it; the Super Admin can.
+    const cover = { src: 'https://example.com/spring.jpg', focusX: 50, focusY: 40, zoom: 1 };
+    expect((await setEventCover(buildViewer('m-rosa'), id, cover)).ok).toBe(false);
+    expect(await setEventCover(buildViewer('m-joseph'), id, cover)).toEqual({ ok: true, value: true });
+    expect((await getEvent(buildViewer('m-joseph'), id))!.cover).toEqual(cover);
+
+    renderAt(`/rough-cuts/events/${id}`);
+    expect(await screen.findByRole('img', { name: 'Cover picture for Spring Docs Night' }, { timeout: 5000 })).toBeTruthy();
+    renderAt('/rough-cuts');
+    const card = await screen.findByRole('link', { name: /Spring Docs Night/ }, { timeout: 5000 });
+    expect(card.querySelector('img')?.getAttribute('src')).toBe('https://example.com/spring.jpg');
+    // An event without a cover keeps its card as it was.
+    expect(screen.getByRole('link', { name: /Winter Shorts/ }).querySelector('img')).toBeNull();
   });
 
   it('stays in Rough Cuts: the Screening Room shows no events', async () => {

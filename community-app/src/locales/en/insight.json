@@ -307,10 +307,17 @@
       "closed": "Submissions closed",
       "archived": "Archived"
     },
-    "cover": "Cover image link (optional)",
+    "cover": "Cover picture (optional)",
+    "uploadCover": "Upload a cover",
+    "changeCover": "Change cover",
+    "coverNote": "It shows on the event’s card in Rough Cuts and at the top of the event page. Each change saves straight away.",
+    "coverNext": "You can add a cover picture right after you create the event.",
     "help": "Nothing is deleted: when an event is over, archive it.",
     "save": "Save changes",
-    "create": "Create event"
+    "create": "Create event",
+    "addCover": "Add a cover picture",
+    "created": "“{{title}}” is created. Add a cover picture now, or later from Edit event.",
+    "done": "Done"
   },
   "SendFilmDialog": {
     "title": "Send a film to {{event}}",
@@ -367,6 +374,7 @@
     "backToWaiting": "Back to waiting",
     "full": "The lineup is full. Raise the number of films or take one out first.",
     "caughtUp": "You’re all caught up.",
-    "nothingHere": "Nothing here."
+    "nothingHere": "Nothing here.",
+    "coverAlt": "Cover picture for {{title}}"
   }
 }

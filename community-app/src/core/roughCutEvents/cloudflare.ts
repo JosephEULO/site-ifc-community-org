@@ -5,9 +5,10 @@
 import type { Viewer } from '../types';
 import type { WriteResult } from '../profile/schema';
 import { call, type DataError } from '../api/cloudflareClient';
+import { pictureSrc, toPictureJson, type PictureJson } from '../api/supabaseApi';
 import { toCard, toFilm, type CardRow, type FilmRow } from '../collab/cloudflareFilms';
 import type * as Mock from './mock';
-import type { EligibleFilm, EntryFeedback, EventEntry, EventInput, MyEntry, RoughCutEvent, RoughCutEventDetail } from './types';
+import type { EligibleFilm, EventCover, EntryFeedback, EventEntry, EventInput, MyEntry, RoughCutEvent, RoughCutEventDetail } from './types';
 
 const id = (s: string) => encodeURIComponent(s);
 const fail = <T,>(e: DataError): WriteResult<T> => ({ ok: false, errors: e.errors?.length ? e.errors : [e.error] });
@@ -17,17 +18,22 @@ const done = (r: { ok: true; value: unknown } | { ok: false; error: DataError })
 interface MyEntryRow { id: string; film_id: string; film_title: string; status: MyEntry['status']; host_note: string }
 interface EventRow {
   id: string; title: string; description: string; starts_at: string; place: string; submissions_close_at: string | null; slots: number; max_minutes: number | null;
-  cover_url: string | null; status: RoughCutEvent['status']; accepting: boolean; approved_count: number; lineup_people?: CardRow[]; my_entry: MyEntryRow | null; waiting_count?: number;
+  cover?: PictureJson | null; status: RoughCutEvent['status']; accepting: boolean; approved_count: number; lineup_people?: CardRow[]; my_entry: MyEntryRow | null; waiting_count?: number;
 }
 interface EntryRow {
   id: string; status: EventEntry['status']; position: number | null; host_note: string; created_at: string; member: CardRow | null;
   film: (FilmRow & { genre?: string; stage?: string; film_format?: string }) | null; feedback: EntryFeedback;
 }
 
+/** The picture as the data service keeps it (our path or an https link) becomes one the screens can show. */
+const toCover = (p: PictureJson | null | undefined): EventCover | null => {
+  const src = pictureSrc(p);
+  return src ? { src, focusX: p?.focusX ?? 50, focusY: p?.focusY ?? 50, zoom: p?.zoom ?? 1 } : null;
+};
 const toMine = (r: MyEntryRow | null): MyEntry | null => (r ? { id: r.id, filmId: r.film_id, filmTitle: r.film_title, status: r.status, hostNote: r.host_note } : null);
 const toEvent = (r: EventRow): RoughCutEvent => ({
   id: r.id, title: r.title, description: r.description, startsAt: r.starts_at, place: r.place, submissionsCloseAt: r.submissions_close_at, slots: r.slots,
-  maxMinutes: r.max_minutes, coverUrl: r.cover_url, status: r.status, accepting: Boolean(r.accepting), approvedCount: Number(r.approved_count ?? 0),
+  maxMinutes: r.max_minutes, cover: toCover(r.cover), status: r.status, accepting: Boolean(r.accepting), approvedCount: Number(r.approved_count ?? 0),
   lineupPeople: (r.lineup_people ?? []).map(toCard).filter((c): c is NonNullable<typeof c> => Boolean(c)), myEntry: toMine(r.my_entry),
   ...(r.waiting_count !== undefined ? { waitingCount: r.waiting_count } : {}),
 });
@@ -38,7 +44,7 @@ const toEntry = (r: EntryRow): EventEntry => ({
 });
 const body = (x: EventInput) => ({
   title: x.title, description: x.description, startsAt: x.startsAt, place: x.place, submissionsCloseAt: x.submissionsCloseAt, slots: x.slots,
-  maxMinutes: x.maxMinutes, coverUrl: x.coverUrl ?? '', status: x.status,
+  maxMinutes: x.maxMinutes, status: x.status,
 });
 
 export const listEvents: typeof Mock.listEvents = async (_claimed: Viewer, archived = false) => {
@@ -63,3 +69,6 @@ export const withdrawEntry: typeof Mock.withdrawEntry = async (_claimed, entryId
 export const decideEntry: typeof Mock.decideEntry = async (_claimed, entryId, decision, note) =>
   done(await call(`/rough-cut-event-entries/${id(entryId)}/decide`, { body: { decision, note } }));
 export const orderLineup: typeof Mock.orderLineup = async (_claimed, eventId, order) => done(await call(`/rough-cut-events/${id(eventId)}/lineup`, { body: { order } }));
+/** The Super Admin sets or removes the cover picture, after uploading it with the picture editor (kind rough_cut_event). */
+export const setEventCover: typeof Mock.setEventCover = async (_claimed, eventId, cover) =>
+  done(await call(`/rough-cut-events/${id(eventId)}/cover`, { body: { cover: cover ? toPictureJson(cover) : null } }));

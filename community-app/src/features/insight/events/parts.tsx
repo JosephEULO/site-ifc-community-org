@@ -3,6 +3,7 @@
 import { Pill } from '@/design-system';
 import { fmtDate, fmtDateTime, useT } from '@/core/i18n';
 import type { EntryStatus, RoughCutEvent } from '@/core/roughCutEvents';
+import type { MockStill } from '@/core/types';
 
 /** "2026-12-12T19:00" for a datetime-local box, in the member's own time zone. */
 export function localDateTime(iso: string | null): string {
@@ -42,3 +43,9 @@ export function whenText(iso: string) {
   return fmtDateTime(iso, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 }
 
+
+/** The event's cover picture as a frame, or the Rough Cuts gradient when it has none yet. */
+export function eventCoverStill(e: Pick<RoughCutEvent, 'cover' | 'title'>): MockStill {
+  const c = e.cover;
+  return { from: '#3a2a16', to: '#0b0b0d', alt: e.title, src: c?.src, focusX: c?.focusX, focusY: c?.focusY, zoom: c?.zoom };
+}
