@@ -41,6 +41,7 @@ import { createMockStreamAdapter, streamUploadAdapter, type StreamAdapter } from
 import { LOUNGE_SPACE_ID } from './seed';
 import { MAX_HERO_SLIDES, normalizeHero, slideWord, validateHeroSettings, validateSlideInput, type HeroSlideInput } from '../hero';
 import { checkAbout, HAS_PICTURE_OVER_BANNER, type PageOwner } from '../about';
+import { asViewedBy } from '../viewAs';
 export type { PageOwner } from '../about';
 import type { HeroSettings, HeroSlider, HeroSlide } from '../types';
 import type { AppNotification, InvitePreview, LabEmail, ModerationItem, PostTag, SpaceInvite } from '../types';
@@ -52,7 +53,16 @@ import type { ApplicationAction, ApplicationStatus, Comment, LabAnswers, LabAppl
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 180;
 const delay = <T,>(value: T): Promise<T> => new Promise((resolve) => setTimeout(() => resolve(value), LATENCY_MS));
 
+/**
+ * Who someone is, read from the stores, as the site treats them: a Super Admin viewing the site as a member level
+ * (core/viewAs) comes back as a plain member, so the preview's own rules answer as they would for that tier.
+ */
 export function buildViewer(memberId: string | null): Viewer {
+  return asViewedBy(buildRealViewer(memberId));
+}
+
+/** Who someone really is, ignoring View as (the View as menu and banner). */
+export function buildRealViewer(memberId: string | null): Viewer {
   const member = memberId ? store.byId(memberId) ?? null : null;
   if (!member || member.deletedAt) return { member: null, spaceIds: [], labApplication: 'not_applied' };
   const spaceIds = [...membershipStore.spacesOf(member.id)];

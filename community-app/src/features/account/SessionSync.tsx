@@ -11,6 +11,8 @@ import { Avatar, Icon } from '@/design-system';
 import { useAfterWrite } from '@/core/useAfterWrite';
 import { useT } from '@/core/i18n';
 import { clearPendingAcceptance, pendingAcceptance, recordPolicyAcceptances } from '@/core/legal';
+import { stopViewAs } from '@/core/viewAs';
+import { ViewAsMenuItems } from '@/app/ViewAs';
 
 /** True while a pending Terms acceptance is being recorded. */
 let recordingPending = false;
@@ -98,8 +100,10 @@ export function AccountMenu() {
           {adminInProfileMenu(viewer) && (
             <Dropdown.Item asChild><Link to="/admin" className={item}><Icon name="admin" className="size-4 text-tungsten" />{t('AccountMenu.superAdminPanel')}</Link></Dropdown.Item>
           )}
+          {/* View as a member level: Super Admins only, while the view_as switch is on (Joey, 2026-11-28). */}
+          <ViewAsMenuItems itemClassName={item} separatorClassName="my-2 h-px bg-line" />
           <Dropdown.Separator className="my-2 h-px bg-line" />
-          <Dropdown.Item className={item} onSelect={async () => { await signOut(); queryClient.clear(); navigate('/'); }}>{t('SignInPage.signOut')}</Dropdown.Item>
+          <Dropdown.Item className={item} onSelect={async () => { stopViewAs(); await signOut(); queryClient.clear(); navigate('/'); }}>{t('SignInPage.signOut')}</Dropdown.Item>
         </Dropdown.Content>
       </Dropdown.Portal>
     </Dropdown.Root>

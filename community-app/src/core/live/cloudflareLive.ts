@@ -11,7 +11,7 @@
  */
 import type { WriteResult } from '../profile/schema';
 import { pictureSrc } from '../api/supabaseApi';
-import { call, completeHandoff, dataUrl, sessionToken, setSessionToken, type DataError } from '../api/cloudflareClient';
+import { call, completeHandoff, dataUrl, sessionToken, setSessionToken, viewAsHeaders, type DataError } from '../api/cloudflareClient';
 import type { MemberCard } from '../collab/types';
 import type { FunctionsClient } from '../media/stream';
 import { passCameraAdapter, type CameraAdapter } from './camera';
@@ -214,7 +214,7 @@ export const liveHeartbeat: typeof Mock.liveHeartbeat = async (_claimed, session
 export async function functionCall(path: string, body: Record<string, unknown>): Promise<{ status: number; body: Record<string, unknown> }> {
   await completeHandoff();
   const token = sessionToken();
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  const headers: Record<string, string> = { 'Content-Type': 'application/json', ...viewAsHeaders() };
   if (token) headers.Authorization = `Bearer ${token}`;
   let res: Response;
   try {

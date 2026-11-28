@@ -406,6 +406,10 @@
       "label": "Panel de Super Admin en el menú de perfil",
       "description": "Saca el enlace a este panel de Admin del menú principal y lo pone en el menú bajo tu foto, arriba a la derecha, donde solo lo ven los Super Admins. El menú de los demás no cambia, y quién puede abrir Admin sigue igual. Apagado: Admin sigue en el menú principal. Empieza apagado."
     },
+    "view_as": {
+      "label": "Ver como un nivel de membresía",
+      "description": "Añade “Ver como” al menú bajo tu foto, solo para Super Admins: elige Miembro de la comunidad, Emerging Storyteller, Talent, Filmmaker o Studio y el sitio se muestra exactamente como lo ve un miembro de ese nivel, sin enlaces ni botones de administración. Una barra dorada en la parte superior de cada página indica qué nivel estás viendo, con un botón Salir. Es solo para mirar: se rechaza cualquier cambio hasta que salgas. Se mantiene al cambiar de página y al recargar hasta que salgas o cierres sesión. Empieza desactivado."
+    },
     "signin_passkeys": {
       "label": "Llaves de acceso",
       "description": "Los miembros añaden una llave de acceso en Ajustes, Inicio de sesión (Face ID, una huella o el bloqueo del dispositivo) y luego inician sesión con un toque, sin código. Varios dispositivos cada uno, con nombre y se pueden quitar. El código por email siempre sigue como forma de volver a entrar. Empieza apagado."

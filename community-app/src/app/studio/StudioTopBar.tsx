@@ -16,7 +16,7 @@ export function StudioTopBar({ logo }: { logo: React.ReactNode }) {
   const navigate = useNavigate();
   const [q, setQ] = useState('');
   return (
-    <header className="sticky top-0 z-40 flex h-16 items-center gap-3 border-b border-line bg-ink/90 px-4 backdrop-blur-md sm:px-6">
+    <header className="sticky top-[var(--view-as-h,0px)] z-40 flex h-16 items-center gap-3 border-b border-line bg-ink/90 px-4 backdrop-blur-md sm:px-6">
       <div className="lg:hidden">{logo}</div>
       <form
         role="search"

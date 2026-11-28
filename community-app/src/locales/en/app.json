@@ -35,6 +35,16 @@
     "signInScreens": "Sign-in screens",
     "signInScreensHint": "How the live site's sign-in looks"
   },
+  "ViewAs": {
+    "menuLabel": "View as",
+    "menuHint": "See the site as a member level sees it. Look only.",
+    "stop": "Stop viewing as {{level}}",
+    "banner": "Viewing as {{level}}",
+    "bannerHint": "Look only: changes are turned off.",
+    "exit": "Exit",
+    "exitLabel": "Exit View as",
+    "region": "View as"
+  },
   "BuildInfo": {
     "title": "Build details. Tap to copy.",
     "build": "Build:",

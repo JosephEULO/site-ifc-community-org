@@ -6,6 +6,8 @@ import { useViewer } from '@/core/auth/useViewer';
 import { Link } from 'react-router';
 import { Avatar, Icon } from '@/design-system';
 import { useT } from '@/core/i18n';
+import { stopViewAs } from '@/core/viewAs';
+import { ViewAsMenuItems } from './ViewAs';
 
 /** DEMO ONLY: switch between test accounts to see what each role can access. */
 export function AccountSwitcher() {
@@ -37,6 +39,7 @@ export function AccountSwitcher() {
           <Dropdown.RadioGroup
             value={account.id}
             onValueChange={(id) => {
+              stopViewAs();
               queryClient.clear();
               setAccount(id);
             }}
@@ -52,6 +55,8 @@ export function AccountSwitcher() {
               </Dropdown.RadioItem>
             ))}
           </Dropdown.RadioGroup>
+          {/* View as a member level: Super Admins only, while the view_as switch is on (Joey, 2026-11-28). */}
+          <ViewAsMenuItems itemClassName="flex items-center gap-2 rounded-[var(--radius-card)] px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface" separatorClassName="my-2 h-px bg-line" />
           <Dropdown.Separator className="my-2 h-px bg-line" />
           <Dropdown.Item asChild>
             <Link to="/settings" className="flex items-center gap-2 rounded-[var(--radius-card)] px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface">

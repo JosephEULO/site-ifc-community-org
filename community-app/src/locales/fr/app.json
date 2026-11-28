@@ -35,6 +35,16 @@
     "signInScreens": "Écrans de connexion",
     "signInScreensHint": "À quoi ressemble la connexion sur le vrai site"
   },
+  "ViewAs": {
+    "menuLabel": "Voir en tant que",
+    "menuHint": "Voyez le site comme le voit un niveau de membre. Lecture seule.",
+    "stop": "Arrêter de voir en tant que {{level}}",
+    "banner": "Vue en tant que {{level}}",
+    "bannerHint": "Lecture seule : les modifications sont désactivées.",
+    "exit": "Quitter",
+    "exitLabel": "Quitter Voir en tant que",
+    "region": "Voir en tant que"
+  },
   "BuildInfo": {
     "title": "Détails de la version. Touchez pour copier.",
     "build": "Version :",

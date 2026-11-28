@@ -4,23 +4,38 @@
  * In Phase 2 the same rules move to the server; this module is the reference.
  */
 import type { CommunityEvent, Member, Post, Space, Viewer } from '../types';
+import { viewAsTierFor } from '../viewAs';
+
+/**
+ * While a Super Admin views the site as a member level (core/viewAs), every role check below answers as it would for a
+ * plain member of that tier, so admin and moderator links, buttons and menus go away. Ownership (your own posts, events
+ * and profile) still counts. The View as switcher and banner use isRealSuperAdmin instead.
+ */
+const viewingAs = (viewer: Viewer): boolean => viewAsTierFor(viewer.member?.id) !== null;
 
 export function isSignedIn(viewer: Viewer): boolean {
   return viewer.member !== null;
 }
 
-export function isSuperAdmin(viewer: Viewer): boolean {
+/** The account's real role, even while it views the site as a member level: only for View as itself (its menu and banner). */
+export function isRealSuperAdmin(viewer: Viewer): boolean {
   return viewer.member?.platformRole === 'super_admin';
+}
+
+export function isSuperAdmin(viewer: Viewer): boolean {
+  return isRealSuperAdmin(viewer) && !viewingAs(viewer);
 }
 
 /** Community moderators (made by the super-admin) and the super-admin: hide, pin and edit posts, change pictures. */
 export function canModerate(viewer: Viewer): boolean {
+  if (viewingAs(viewer)) return false;
   const role = viewer.member?.platformRole;
   return role === 'moderator' || role === 'super_admin';
 }
 
 /** @everyone notifies every member who can read the post: admins and moderators only (Joey, 2026-11-14). */
-export function canMentionEveryone(member: Pick<Member, 'platformRole'> | null | undefined): boolean {
+export function canMentionEveryone(member: (Pick<Member, 'platformRole'> & { id?: string }) | null | undefined): boolean {
+  if (viewAsTierFor(member?.id)) return false;
   return member?.platformRole === 'moderator' || member?.platformRole === 'super_admin';
 }
 
@@ -32,7 +47,7 @@ export function canMentionEveryone(member: Pick<Member, 'platformRole'> | null |
 export function canModerateInSpace(viewer: Viewer, space: Pick<Space, 'moderatorIds'> | undefined): boolean {
   if (canModerate(viewer)) return true;
   const me = viewer.member?.id;
-  return Boolean(me && space?.moderatorIds?.includes(me));
+  return Boolean(me && !viewingAs(viewer) && space?.moderatorIds?.includes(me));
 }
 
 export function isSpaceMember(viewer: Viewer, spaceId: string): boolean {
@@ -79,7 +94,7 @@ export function canAccessAdmin(viewer: Viewer): boolean {
 export function canManageSpace(viewer: Viewer, space: Space): boolean {
   if (isSuperAdmin(viewer)) return true;
   const me = viewer.member?.id;
-  return Boolean(me && space.moderatorIds?.includes(me));
+  return Boolean(me && !viewingAs(viewer) && space.moderatorIds?.includes(me));
 }
 
 /**
@@ -128,7 +143,7 @@ export function canManageEvent(viewer: Viewer, event: CommunityEvent, space?: Sp
   const me = viewer.member?.id;
   if (!me) return false;
   if (event.createdBy === me) return true;
-  return Boolean(space && space.moderatorIds?.includes(me));
+  return Boolean(space && !viewingAs(viewer) && space.moderatorIds?.includes(me));
 }
 
 /** Space banners and pictures: the Space's own moderators, community moderators and the super-admin (Joey, 2026-11-12). */

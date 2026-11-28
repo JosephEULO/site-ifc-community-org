@@ -12,6 +12,8 @@ import { rankedRoleLabels } from '@/core/taxonomy';
 import { Avatar, Icon } from '@/design-system';
 import { StudioIcon, type StudioIconName } from './messages/icons';
 import { useT } from '@/core/i18n';
+import { stopViewAs } from '@/core/viewAs';
+import { ViewAsMenuItems } from '../ViewAs';
 
 const item = 'flex items-center gap-4 rounded-lg px-3 py-2.5 text-[15px] text-text outline-none transition data-[highlighted]:bg-surface-2 data-[highlighted]:text-tungsten';
 const iconClass = 'size-5 shrink-0 text-text';
@@ -87,12 +89,14 @@ export function UserMenu() {
               <MenuLink to="/admin" icon={{ ds: 'admin' }}>{t('UserMenu.superAdminPanel')}</MenuLink>
             </>
           )}
+          {/* View as a member level: Super Admins only, while the view_as switch is on (Joey, 2026-11-28). */}
+          <ViewAsMenuItems itemClassName={item} separatorClassName={separator} />
           <Dropdown.Separator className={separator} />
           <MenuLink to="/settings" icon={{ ds: 'gear' }}>{t('UserMenu.accountSettings')}</MenuLink>
           <MenuLink to="/settings#notifications" icon={{ ds: 'bell' }}>{t('UserMenu.notificationPrefs')}</MenuLink>
           <MenuLink to="/help" icon={{ ds: 'help' }}>{t('UserMenu.help')}</MenuLink>
           <Dropdown.Separator className={separator} />
-          <Dropdown.Item className={item} onSelect={async () => { await signOut(); queryClient.clear(); navigate('/'); }}>
+          <Dropdown.Item className={item} onSelect={async () => { stopViewAs(); await signOut(); queryClient.clear(); navigate('/'); }}>
             <StudioIcon name="logout" className={iconClass} />{t('UserMenu.logOut')}
           </Dropdown.Item>
 
@@ -101,7 +105,7 @@ export function UserMenu() {
               <Dropdown.Separator className={separator} />
               <Dropdown.Label className="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-[0.16em] text-tungsten">{t('UserMenu.demoViewAs')}</Dropdown.Label>
               <p className="px-3 pb-2 text-xs text-muted">{t('UserMenu.testAccounts')}</p>
-              <Dropdown.RadioGroup value={account.id} onValueChange={(id) => { queryClient.clear(); setAccount(id); }}>
+              <Dropdown.RadioGroup value={account.id} onValueChange={(id) => { stopViewAs(); queryClient.clear(); setAccount(id); }}>
                 {accounts.map((a) => (
                   <Dropdown.RadioItem
                     key={a.id}

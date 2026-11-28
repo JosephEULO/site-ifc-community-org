@@ -13,7 +13,7 @@ import { membershipStore } from '../api/membershipStore';
 import { adminStore, spaceStore } from '../api/adminStore';
 import { LAB_SPACE_ID, LOUNGE_SPACE_ID } from '../api/seed';
 import { isSuperAdmin } from '../permissions';
-import { assignTier, isTierId, tierFor, tierRank } from '../membership/tiers';
+import { assignTier, baseTierFor, isTierId, tierFor, tierRank } from '../membership/tiers';
 import { spaceTierStore } from './spaceTiers';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
@@ -131,7 +131,7 @@ function sync(memberId: string) {
 /** Keeps demo tiers in step once a hand-set tier, a trial, a paid period or a grace period ends. */
 export function refreshDemoTiers() {
   for (const id of new Set([...Object.keys(state.grants), ...Object.keys(state.subs)])) {
-    if (tierFor(id).id !== effectiveTier(id)) assignTier(id, effectiveTier(id));
+    if (baseTierFor(id).id !== effectiveTier(id)) assignTier(id, effectiveTier(id));
   }
 }
 

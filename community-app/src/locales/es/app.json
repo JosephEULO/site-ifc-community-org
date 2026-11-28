@@ -35,6 +35,16 @@
     "signInScreens": "Pantallas de inicio de sesión",
     "signInScreensHint": "Cómo se ve el inicio de sesión del sitio real"
   },
+  "ViewAs": {
+    "menuLabel": "Ver como",
+    "menuHint": "Mira el sitio como lo ve un nivel de membresía. Solo para mirar.",
+    "stop": "Dejar de ver como {{level}}",
+    "banner": "Viendo como {{level}}",
+    "bannerHint": "Solo para mirar: los cambios están desactivados.",
+    "exit": "Salir",
+    "exitLabel": "Salir de Ver como",
+    "region": "Ver como"
+  },
   "BuildInfo": {
     "title": "Detalles de la versión. Toca para copiar.",
     "build": "Versión:",

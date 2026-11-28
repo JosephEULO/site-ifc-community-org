@@ -35,6 +35,16 @@
     "signInScreens": "Telas de login",
     "signInScreensHint": "Como fica o login no site real"
   },
+  "ViewAs": {
+    "menuLabel": "Ver como",
+    "menuHint": "Veja o site como um nível de membro o vê. Só para olhar.",
+    "stop": "Parar de ver como {{level}}",
+    "banner": "Vendo como {{level}}",
+    "bannerHint": "Só para olhar: as alterações estão desativadas.",
+    "exit": "Sair",
+    "exitLabel": "Sair de Ver como",
+    "region": "Ver como"
+  },
   "BuildInfo": {
     "title": "Detalhes da versão. Toque para copiar.",
     "build": "Versão:",

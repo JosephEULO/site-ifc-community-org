@@ -4,6 +4,8 @@
  * person may read and change. Google and Facebook come back with a one-time code in the address
  * (#ifc_handoff=...), swapped here for a session and then wiped from the address bar.
  */
+import { activeViewAs } from '../viewAs';
+
 const TOKEN_KEY = 'ifc.dataSession';
 
 export interface DataError { status: number; error: string; errors: string[] }
@@ -56,11 +58,21 @@ export function completeHandoff(): Promise<void> {
   return handoff;
 }
 
+/**
+ * While a Super Admin views the site as a member level (core/viewAs), every call says so: the data service then answers as
+ * a plain member of that tier and refuses every change ("You're viewing the site as a member. Exit View as to make
+ * changes."), which reaches the screen like any other refusal (errors[]). It ignores the header for anyone else.
+ */
+export function viewAsHeaders(): Record<string, string> {
+  const tier = activeViewAs();
+  return tier ? { 'X-View-As': tier } : {};
+}
+
 /** One call to the data service. Refusals come back as { ok: false } with the service's own words. */
 /** credentials 'include' sends the data service's own cookies (only the Facebook email fallback needs them). */
 export async function call<T>(path: string, init: { method?: string; body?: unknown; credentials?: RequestCredentials } = {}): Promise<{ ok: true; value: T } | { ok: false; error: DataError }> {
   await completeHandoff();
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = { ...viewAsHeaders() };
   const token = sessionToken();
   if (token) headers.Authorization = `Bearer ${token}`;
   if (init.body !== undefined) headers['Content-Type'] = 'application/json';
