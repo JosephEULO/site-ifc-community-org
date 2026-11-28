@@ -33,6 +33,7 @@ export const getConversation = api.getConversation;
 export const conversationWith = api.conversationWith;
 export const findMessageRecipients = api.findMessageRecipients;
 export const sendMessage = api.sendMessage;
+export const reactToMessage = api.reactToMessage;
 export const markConversationRead = api.markConversationRead;
 export const archiveConversation = api.archiveConversation;
 export const deleteMessageForMe = api.deleteMessageForMe;

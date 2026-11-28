@@ -446,6 +446,18 @@
       "label": "Docked chat on desktop",
       "description": "On computers, recent conversations sit as a column of photo bubbles on the right edge, with unread counts, a +N for the rest, the chat window button and New message. A click opens a small chat window docked along the bottom; up to three stay open side by side, each can be minimised back to its bubble or closed, and they stay put as members move around the site. Each window shows date dividers, link previews, emoji and a heart button beside the Aa box. Phones keep the tabbed chat window. Starts off."
     },
+    "chat_photos": {
+      "label": "Photos in messages",
+      "description": "A photo button in docked desktop chat windows. Members send pictures (images only, up to 10 MB), stored privately so only the two people in the conversation can see them. Needs Docked chat on desktop and the chat photos database update. Starts off."
+    },
+    "message_reactions": {
+      "label": "Message reactions",
+      "description": "Members react to a message in docked desktop chat with one of six emoji (heart, thumbs up, laugh, wow, sad, fire). Counts show under the message; tap your own reaction again to take it back. Needs Docked chat on desktop and the chat photos database update. Starts off."
+    },
+    "read_receipts": {
+      "label": "Seen photo",
+      "description": "In docked desktop chat, the other member's small photo appears under your last message once they've read it, like Facebook's seen dot. Uses the read time conversations already keep; not shown for the AI guide. Needs Docked chat on desktop. Starts off."
+    },
     "messenger_notifications_help": {
       "label": "Notifications and Help in the chat window",
       "description": "Two more tabs in the chat window, beside Lounge, Messages and Support: Notifications (the same list and unread count as the bell, with Mark all as read; a tap opens the item) and Help (the questions and answers from the Help & Support page, a button into the Support chat, and a link to the full page for Report a bug). The tabs show icons. On phones the window keeps four tabs and Help sits at the top of Support, above Contact the team. Starts off."

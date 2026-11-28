@@ -3,9 +3,11 @@ import clsx from 'clsx';
 import { Fragment, useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { create } from 'zustand';
-import { getConversation, listConversations, markConversationRead, MESSAGE_LIMITS, messageAccess, sendMessage, type Conversation } from '@/core/collab';
+import { getConversation, listConversations, markConversationRead, MESSAGE_LIMITS, MESSAGE_REACTIONS, messageAccess, reactToMessage, sendMessage, type ChatImage, type ChatImageInput, type Conversation, type DirectMessage } from '@/core/collab';
 import { chatWithGuide, GUIDE_CHAT_NOTES, guideChatPerson } from '@/core/guide';
-import { isModuleOn } from '@/core/api';
+import { isModuleOn, uploadAdapterFor } from '@/core/api';
+import { LIMITS } from '@/core/media/upload';
+import { useSignedUrl } from '@/features/media/useSignedUrl';
 import { useOnline } from '@/core/community/onlineStore';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
@@ -137,6 +139,48 @@ const EMOJI = ['😀', '😂', '😍', '🥹', '😮', '😢', '🙏', '👍', '
 const dayKey = (iso: string) => iso.slice(0, 10);
 
 /** One docked chat window: header with the member, the messages with date dividers, and an "Aa" box with emoji and a heart. */
+/**
+ * A photo in a docked chat message (chat_photos). Private: on Cloudflare it comes through a short-lived signed link
+ * that only the two members can get; in the preview it is the browser's own copy. A click opens it full size.
+ */
+function ChatPhoto({ image, label }: { image: ChatImage; label: string }) {
+  const signed = useSignedUrl(image.bucket, image.url ? undefined : image.path);
+  const src = image.url ?? signed.url;
+  const ratio = image.width && image.height ? `${image.width} / ${image.height}` : undefined;
+  if (!src) return <span className="block h-32 w-44 animate-pulse rounded-xl bg-surface-2" aria-label={label} role="img" />;
+  return (
+    <a href={src} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl">
+      <img src={src} alt={label} loading="lazy" style={{ aspectRatio: ratio }} className="max-h-56 w-full max-w-[13rem] object-cover" />
+    </a>
+  );
+}
+
+/** The reactions under a message, each a button that adds or takes back yours (message_reactions). */
+function ReactionRow({ msg, onPick }: { msg: DirectMessage; onPick: (emoji: string | null) => void }) {
+  const { t } = useT('support');
+  if (!msg.reactions?.length) return null;
+  return (
+    <span className="mt-0.5 flex flex-wrap gap-1">
+      {msg.reactions.map((r) => (
+        <button key={r.emoji} type="button" onClick={() => onPick(r.mine ? null : r.emoji)} aria-pressed={r.mine}
+          aria-label={t('Docked.reactionCount', { emoji: r.emoji, count: r.count })}
+          className={clsx('rounded-full border px-1.5 text-[11px] leading-5', r.mine ? 'border-tungsten bg-tungsten/15' : 'border-line bg-surface-2')}>
+          {r.emoji}{r.count > 1 && <span className="ms-0.5 text-muted">{r.count}</span>}
+        </button>
+      ))}
+    </span>
+  );
+}
+
+/** The small smiley beside a message that opens the six reactions; shows on hover or keyboard focus. */
+function ReactButton({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  const { t } = useT('support');
+  return (
+    <button type="button" onClick={onToggle} aria-expanded={open} aria-label={t('Docked.react')}
+      className={clsx('mb-1 grid size-6 shrink-0 place-items-center rounded-full text-xs text-muted hover:bg-surface-2 focus:opacity-100 group-hover:opacity-100', open ? 'opacity-100' : 'opacity-0')}>☺</button>
+  );
+}
+
 function DockedConversation({ id, onMinimise, onClose }: { id: string; onMinimise: () => void; onClose: () => void }) {
   const { t } = useT('support');
   const { viewer } = useViewer();
@@ -148,9 +192,14 @@ function DockedConversation({ id, onMinimise, onClose }: { id: string; onMinimis
   const [text, setText] = useState('');
   const [picking, setPicking] = useState(false);
   const [note, setNote] = useState('');
+  const [reactingTo, setReactingTo] = useState<string | null>(null);
+  const [photoNote, setPhotoNote] = useState('');
+  const [uploading, setUploading] = useState(false);
+  const photoInput = useRef<HTMLInputElement>(null);
   const { data, isLoading } = useQuery({ queryKey: ['conversation', id, me, version], queryFn: () => getConversation(viewer, id), refetchInterval: 8_000 });
   const online = useOnline((s) => (data ? s.ids.has(data.conversation.member.id) : false));
-  const send = useAdminMutation((body: string) => sendMessage(viewer, data!.conversation.member.id, body), () => setText(''));
+  const send = useAdminMutation(({ body, image }: { body: string; image?: ChatImageInput }) => sendMessage(viewer, data!.conversation.member.id, body, image), () => setText(''));
+  const react = useAdminMutation(({ message, emoji }: { message: string; emoji: string | null }) => reactToMessage(viewer, id, message, emoji), () => setReactingTo(null));
   const ask = useAdminMutation((body: string) => chatWithGuide(viewer, data!.conversation.member.id, body), (r) => {
     if (r.status === 'sent') { setText(''); setNote(r.replyNote ?? ''); } else setNote(`${GUIDE_CHAT_NOTES[r.status]} ${guideChatPerson()}`);
   });
@@ -163,8 +212,34 @@ function DockedConversation({ id, onMinimise, onClose }: { id: string; onMinimis
   const c = data?.conversation;
   const isGuide = Boolean(c?.member.isAi);
   const busy = send.pending || ask.pending;
-  const go = (body: string) => { if (body.trim() && !busy && c?.canReply) (isGuide ? ask : send).run(body); };
+  const go = (body: string) => {
+    if (!body.trim() || busy || !c?.canReply) return;
+    if (isGuide) ask.run(body); else send.run({ body });
+  };
   const name = c?.member.displayName ?? '';
+  // The three extras of docked chat, each behind its own switch and never for the AI guide.
+  const photosOn = !isGuide && isModuleOn('chat_photos');
+  const reactionsOn = !isGuide && isModuleOn('message_reactions');
+  const seenOn = !isGuide && isModuleOn('read_receipts');
+  const lastMine = data ? [...data.messages].reverse().find((m) => m.senderId === me) : undefined;
+  const seenId = seenOn && lastMine && c?.theirReadAt && c.theirReadAt >= lastMine.createdAt ? lastMine.id : null;
+
+  const pickPhoto = async (file: File | undefined) => {
+    if (photoInput.current) photoInput.current.value = '';
+    if (!file || !c?.canReply) return;
+    if (!(LIMITS.imageTypes as readonly string[]).includes(file.type)) return setPhotoNote(t('Docked.photoType'));
+    if (file.size > LIMITS.maxImageBytes) return setPhotoNote(t('Docked.photoSize'));
+    setPhotoNote('');
+    setUploading(true);
+    try {
+      const up = await uploadAdapterFor({ purpose: 'post' }).upload(file, {});
+      send.run({ body: text.trim() ? text : '', image: { path: up.path ?? up.url, width: up.width ?? null, height: up.height ?? null, ...(up.path ? {} : { url: up.url }) } });
+    } catch (e) {
+      setPhotoNote(e instanceof Error && e.message ? e.message : t('Docked.photoFailed'));
+    } finally {
+      setUploading(false);
+    }
+  };
 
   return (
     <section aria-label={t('Docked.window', { name })} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onMinimise(); } }}
@@ -196,13 +271,31 @@ function DockedConversation({ id, onMinimise, onClose }: { id: string; onMinimis
               return (
                 <Fragment key={msg.id}>
                   {newDay && <li aria-hidden className="my-1 self-center text-[11px] text-muted">{fmtDateTime(msg.createdAt, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}</li>}
-                  <li className={clsx('flex items-end gap-2', mine && 'justify-end')}>
+                  <li className={clsx('group flex items-end gap-2', mine && 'justify-end')}>
                     {!mine && <Avatar member={c!.member} size="sm" liveAs={null} onlineDot={false} className="!size-7 shrink-0" />}
-                    <div title={fmtDateTime(msg.createdAt, { hour: 'numeric', minute: '2-digit' })}
-                      className={clsx('max-w-[78%] rounded-2xl px-3 py-2 text-[13.5px]', mine ? 'rounded-br-md bg-tungsten text-ink [&_a]:text-ink [&_a]:underline [&_.mention]:text-ink' : 'rounded-bl-md bg-surface-2 text-text')}>
-                      <span className="sr-only">{mine ? t('Docked.you') : name}: </span>
-                      {mine ? <RichText text={msg.body} size="sm" /> : <TranslatedRichText kind="message" id={msg.id} text={msg.body} size="sm" />}
+                    {mine && reactionsOn && <ReactButton open={reactingTo === msg.id} onToggle={() => setReactingTo((r) => (r === msg.id ? null : msg.id))} />}
+                    <div className={clsx('flex max-w-[78%] flex-col', mine ? 'items-end' : 'items-start')}>
+                      {msg.image && <ChatPhoto image={msg.image} label={t('Docked.photoFrom', { name: mine ? t('Docked.you') : name })} />}
+                      {msg.body && (
+                        <div title={fmtDateTime(msg.createdAt, { hour: 'numeric', minute: '2-digit' })}
+                          className={clsx('rounded-2xl px-3 py-2 text-[13.5px]', msg.image && 'mt-1', mine ? 'rounded-br-md bg-tungsten text-ink [&_a]:text-ink [&_a]:underline [&_.mention]:text-ink' : 'rounded-bl-md bg-surface-2 text-text')}>
+                          <span className="sr-only">{mine ? t('Docked.you') : name}: </span>
+                          {mine ? <RichText text={msg.body} size="sm" /> : <TranslatedRichText kind="message" id={msg.id} text={msg.body} size="sm" />}
+                        </div>
+                      )}
+                      {reactingTo === msg.id && (
+                        <span role="group" aria-label={t('Docked.react')} className="mt-1 flex gap-0.5 rounded-full border border-line bg-surface-2 px-1 py-0.5 shadow-lg">
+                          {MESSAGE_REACTIONS.map((e) => {
+                            const isMine = msg.reactions?.some((r) => r.mine && r.emoji === e);
+                            return <button key={e} type="button" aria-label={t('Docked.reactWith', { emoji: e })} aria-pressed={Boolean(isMine)} disabled={react.pending}
+                              onClick={() => react.run({ message: msg.id, emoji: isMine ? null : e })} className="rounded-full p-1 text-base hover:bg-surface">{e}</button>;
+                          })}
+                        </span>
+                      )}
+                      {reactionsOn && <ReactionRow msg={msg} onPick={(emoji) => react.run({ message: msg.id, emoji })} />}
+                      {seenId === msg.id && <span className="mt-0.5" aria-label={t('Docked.seen', { name })} role="img"><Avatar member={c!.member} size="sm" liveAs={null} onlineDot={false} className="!size-3.5" /></span>}
                     </div>
+                    {!mine && reactionsOn && <ReactButton open={reactingTo === msg.id} onToggle={() => setReactingTo((r) => (r === msg.id ? null : msg.id))} />}
                   </li>
                 </Fragment>
               );
@@ -212,13 +305,21 @@ function DockedConversation({ id, onMinimise, onClose }: { id: string; onMinimis
         <div ref={endRef} />
       </div>
       {note && <p role="status" className="px-3 text-xs text-muted">{note}</p>}
-      <div className="px-3"><Errors errors={[...send.errors, ...ask.errors]} /></div>
+      {(photoNote || uploading) && <p role="status" className="px-3 text-xs text-muted">{uploading ? t('Docked.photoUploading') : photoNote}</p>}
+      <div className="px-3"><Errors errors={[...send.errors, ...ask.errors, ...react.errors]} /></div>
       {c?.canReply ? (
         <form className="relative flex items-end gap-1.5 px-2 pb-2.5 pt-1.5" onSubmit={(e) => { e.preventDefault(); go(text); }}>
           {picking && (
             <div role="group" aria-label={t('Docked.emoji')} className="absolute bottom-full left-2 right-2 mb-1 grid grid-cols-8 gap-1 rounded-lg border border-line bg-surface-2 p-2 shadow-xl">
               {EMOJI.map((e) => <button key={e} type="button" onClick={() => { setText((s) => s + e); setPicking(false); }} className="rounded p-1 text-lg hover:bg-surface">{e}</button>)}
             </div>
+          )}
+          {photosOn && (
+            <>
+              <input ref={photoInput} type="file" accept={LIMITS.imageTypes.join(',')} className="hidden" aria-hidden tabIndex={-1} onChange={(e) => void pickPhoto(e.target.files?.[0])} />
+              <button type="button" onClick={() => photoInput.current?.click()} disabled={uploading || busy} aria-label={t('Docked.photo')}
+                className="mb-1 grid size-8 shrink-0 place-items-center rounded-full text-tungsten hover:bg-surface-2 disabled:opacity-60"><Icon name="image" className="size-5" /></button>
+            </>
           )}
           <label htmlFor={fieldId} className="sr-only">{t('Docked.messageField', { name })}</label>
           <div className="flex min-w-0 flex-1 items-end rounded-[1.1rem] bg-surface-2 pe-1 ps-3 focus-within:ring-2 focus-within:ring-tungsten/60">

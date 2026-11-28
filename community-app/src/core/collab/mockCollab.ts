@@ -29,8 +29,8 @@ import { callRoles, castingRoleProblems, cleanRoles, isAudition, isClosed, isExp
 import type { WriteResult } from '../profile/schema';
 import type { Member, NotificationKind, Viewer } from '../types';
 import {
-  MESSAGE_LIMITS, LOGLINE_MAX, SYNOPSIS_MAX, type Application, type ApplicationStatus, type CastingCall, type ChatReportItem, type Conversation, type DirectMessage,
-  type Film, type FilmEdit, type FilmFeedback, type FilmKind, type Job, type JoinRequest, type LoungeMessage, type MemberCard, type NewCastingCall, type NewFilm,
+  MESSAGE_LIMITS, MESSAGE_REACTIONS, LOGLINE_MAX, SYNOPSIS_MAX, type Application, type ApplicationStatus, type CastingCall, type ChatReportItem, type Conversation, type DirectMessage,
+  type Film, type FilmEdit, type FilmFeedback, type FilmKind, type Job, type JoinRequest, type LoungeMessage, type MemberCard, type ChatImageInput, type MessageReaction, type NewCastingCall, type NewFilm,
   type NewJob, type MyApplication, type MyPostings, type ListingRef, listingKey, CASTING_ROLE_LIMITS, type ProjectDetail, type TeamMember, INSIGHT_CATEGORIES, type FilmVersion, type InsightCategory, type InsightConfig,
   type InsightFilm, type InsightNote, type InsightQuestion, type InsightViewCounts, type NewInsightFilm, type NoteInput,
 } from './types';
@@ -58,7 +58,7 @@ const pairKey = (a: string, b: string) => [a, b].sort().join(':');
 
 // cleared / hiddenFor: what a member deleted for themselves (delete_notifications_messages); the other person keeps it.
 interface StoredConversation { id: string; pair: [string, string]; createdAt: string; lastMessageAt: string; read: Record<string, string | null>; archived: Record<string, boolean>; cleared?: Record<string, string> }
-interface StoredMessage { id: string; conversationId: string; senderId: string; body: string; createdAt: string; hidden?: boolean; hiddenFor?: string[] }
+interface StoredMessage { id: string; conversationId: string; senderId: string; body: string; createdAt: string; hidden?: boolean; hiddenFor?: string[]; image?: ChatImageInput; reactions?: Record<string, string> }
 interface StoredLounge { id: string; authorId: string; body: string; createdAt: string; hidden?: boolean }
 interface StoredReport { id: string; loungeMessageId: string | null; directMessageId: string | null; reporterId: string; authorId: string; body: string; reason: string; note: string; createdAt: string; status: 'open' | 'dismissed' | 'actioned' }
 interface StoredTeam { projectId: string; memberId: string; role: string; joinedAt: string }
@@ -338,6 +338,18 @@ function shownTo(c: StoredConversation, me: string) {
     && !(deleteOn() && m.hiddenFor?.includes(me)) && (!cleared || m.createdAt > cleared));
 }
 
+/** chat_photos, message_reactions and read_receipts (docked desktop chat extras), each off to start. */
+const extra = (id: 'chat_photos' | 'message_reactions' | 'read_receipts') => adminStore.isModuleOn(id);
+function reactionsOf(m: StoredMessage, me: string): MessageReaction[] | undefined {
+  if (!extra('message_reactions') || !m.reactions || !Object.keys(m.reactions).length) return undefined;
+  const out = new Map<string, MessageReaction>();
+  for (const [who, emoji] of Object.entries(m.reactions)) {
+    const r = out.get(emoji) ?? { emoji, count: 0, mine: false };
+    out.set(emoji, { ...r, count: r.count + 1, mine: r.mine || who === me });
+  }
+  return [...out.values()];
+}
+
 function toConversation(c: StoredConversation, me: string): Conversation | null {
   const otherId = c.pair.find((x) => x !== me)!;
   const other = store.byId(otherId);
@@ -351,6 +363,7 @@ function toConversation(c: StoredConversation, me: string): Conversation | null 
     id: c.id, member: other ? card(other) : guide!, lastBody: last?.body ?? null, lastFromMe: last?.senderId === me, lastMessageAt: c.lastMessageAt,
     unread: visible.filter((m) => m.senderId !== me && (!read || m.createdAt > read)).length, archived: Boolean(c.archived[me]),
     canReply: guide ? guideChatOpen(otherId) : other?.isDemo ? true : canMessageAs(me, otherId),
+    ...(extra('read_receipts') && !guide ? { theirReadAt: c.read[otherId] ?? null } : {}),
   };
 }
 
@@ -406,7 +419,14 @@ export function getConversation(claimed: Viewer, id: string): Promise<{ conversa
   if (!me || !c || !c.pair.includes(me)) return delay(null);
   const conversation = toConversation(c, me);
   if (!conversation) return delay(null);
-  return delay({ conversation, messages: shownTo(c, me).map((m) => ({ id: m.id, senderId: m.senderId, body: m.body, createdAt: m.createdAt })) });
+  return delay({ conversation, messages: shownTo(c, me).map((m) => {
+    const reactions = reactionsOf(m, me);
+    return {
+      id: m.id, senderId: m.senderId, body: m.body, createdAt: m.createdAt,
+      ...(m.image && extra('chat_photos') ? { image: { bucket: 'post-images' as const, ...m.image } } : {}),
+      ...(reactions ? { reactions } : {}),
+    };
+  }) });
 }
 
 /** The conversation you already have with someone, if any (to open it from their profile). */
@@ -416,14 +436,15 @@ export function conversationWith(claimed: Viewer, memberId: string): Promise<str
   return delay(state.conversations.find((c) => pairKey(...c.pair) === pairKey(me, memberId))?.id ?? null);
 }
 
-export function sendMessage(claimed: Viewer, memberId: string, body: string): Promise<WriteResult<string>> {
+export function sendMessage(claimed: Viewer, memberId: string, body: string, image?: ChatImageInput): Promise<WriteResult<string>> {
   const v = trusted(claimed);
   const me = v.member?.id;
   if (!me) return fail('Sign in to send messages.');
   if (access(v, 'messages') !== 'full') return fail('Messages aren’t part of your membership.');
   if (memberId === me) return fail('You can’t message yourself.');
   const words = body.trim();
-  if (!words) return fail('Write a message first.');
+  if (image && !extra('chat_photos')) return fail('Photos in messages are switched off right now.');
+  if (!words && !image) return fail('Write a message first.');
   if (words.length > MESSAGE_LIMITS.body) return fail('Keep a message to 2,000 characters.');
   if (!canMessageAs(me, memberId)) return fail('This member isn’t taking messages from you.');
   if (state.messages.filter((m) => m.senderId === me && Date.parse(m.createdAt) > Date.now() - 10 * MIN).length >= MESSAGE_LIMITS.perTenMinutes) {
@@ -443,7 +464,7 @@ export function sendMessage(claimed: Viewer, memberId: string, body: string): Pr
   const earlierUnread = state.messages.some((m) => m.conversationId === conv!.id && m.senderId === me && !m.hidden && (!theirRead || m.createdAt > theirRead));
   const at = now();
   const updated: StoredConversation = { ...conv, lastMessageAt: at, read: { ...conv.read, [me]: at }, archived: {} };
-  set({ conversations: conversations.map((c) => (c.id === conv!.id ? updated : c)), messages: [...state.messages, { id: newId('dm'), conversationId: conv.id, senderId: me, body: words, createdAt: at }] });
+  set({ conversations: conversations.map((c) => (c.id === conv!.id ? updated : c)), messages: [...state.messages, { id: newId('dm'), conversationId: conv.id, senderId: me, body: words, createdAt: at, ...(image ? { image } : {}) }] });
   if (isNew || !earlierUnread) notify(memberId, 'message', me, `/messages/${conv.id}`);
   return ok(conv.id);
 }
@@ -486,6 +507,21 @@ export function deleteConversationForMe(claimed: Viewer, conversationId: string)
   const at = now();
   set({ conversations: state.conversations.map((x) => (x.id === conversationId ? { ...x, cleared: { ...x.cleared, [me]: at }, read: { ...x.read, [me]: at } } : x)) });
   communityStore.updateNotifications((n) => n.memberId === me && n.kind === 'message' && !n.readAt && n.link === `/messages/${conversationId}`, (n) => ({ ...n, readAt: at }));
+  return ok(true);
+}
+
+/** React to a message in your conversation (message_reactions), change it, or take it back with null. */
+export function reactToMessage(claimed: Viewer, conversationId: string, messageId: string, emoji: string | null): Promise<WriteResult<true>> {
+  const me = trusted(claimed).member?.id;
+  if (!extra('message_reactions')) return fail('Reactions are switched off right now.');
+  const c = state.conversations.find((x) => x.id === conversationId);
+  if (!me || !c || !c.pair.includes(me)) return fail('That conversation isn’t yours.');
+  if (emoji !== null && !(MESSAGE_REACTIONS as readonly string[]).includes(emoji)) return fail('Pick one of the reactions shown.');
+  const m = state.messages.find((x) => x.id === messageId && x.conversationId === conversationId && !x.hidden);
+  if (!m) return fail('That message is gone.');
+  const next = { ...(m.reactions ?? {}) };
+  if (emoji === null) delete next[me]; else next[me] = emoji;
+  set({ messages: state.messages.map((x) => (x.id === messageId ? { ...x, reactions: next } : x)) });
   return ok(true);
 }
 

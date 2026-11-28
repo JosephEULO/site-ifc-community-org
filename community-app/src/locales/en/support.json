@@ -196,6 +196,16 @@
     "messageField": "Message {{name}}",
     "placeholder": "Aa",
     "sendHeart": "Send a heart",
-    "notTaking": "{{name}} isn’t taking messages from you."
+    "notTaking": "{{name}} isn’t taking messages from you.",
+    "photo": "Send a photo",
+    "photoFrom": "Photo from {{name}}",
+    "photoUploading": "Uploading your photo…",
+    "photoType": "Only pictures can be sent: JPG, PNG, WebP, GIF or AVIF.",
+    "photoSize": "That photo is over 10 MB. Pick a smaller one.",
+    "photoFailed": "That photo couldn’t be uploaded. Try again.",
+    "react": "React to this message",
+    "reactWith": "React with {{emoji}}",
+    "reactionCount": "{{emoji}} {{count}}, tap to add or take back yours",
+    "seen": "Seen by {{name}}"
   }
 }

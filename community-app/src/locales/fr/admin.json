@@ -446,6 +446,18 @@
       "label": "Chat ancré sur ordinateur",
       "description": "Sur ordinateur, les conversations récentes forment une colonne de bulles photo sur le bord droit, avec les non-lus, un +N pour le reste, le bouton de la fenêtre de chat et Nouveau message. Un clic ouvre une petite fenêtre de chat ancrée en bas ; jusqu’à trois restent ouvertes côte à côte, chacune peut être réduite en bulle ou fermée, et elles restent en place quand les membres naviguent. Chaque fenêtre montre des séparateurs de date, des aperçus de liens, des emojis et un bouton cœur à côté de la case Aa. Sur téléphone, la fenêtre de chat à onglets reste. Désactivé au départ."
     },
+    "chat_photos": {
+      "label": "Photos dans les messages",
+      "description": "Un bouton photo dans les fenêtres de chat ancré sur ordinateur. Les membres envoient des images (images seulement, jusqu’à 10 Mo), gardées en privé pour que seules les deux personnes de la conversation les voient. Nécessite le chat ancré sur ordinateur et la mise à jour de la base de données des photos du chat. Désactivé au départ."
+    },
+    "message_reactions": {
+      "label": "Réactions aux messages",
+      "description": "Les membres réagissent à un message dans le chat ancré avec l’un de six emojis (cœur, pouce levé, rire, surprise, tristesse, feu). Les nombres s’affichent sous le message ; touchez à nouveau votre réaction pour la retirer. Nécessite le chat ancré sur ordinateur et la mise à jour de la base de données des photos du chat. Désactivé au départ."
+    },
+    "read_receipts": {
+      "label": "Photo « vu »",
+      "description": "Dans le chat ancré, la petite photo de l’autre membre apparaît sous votre dernier message une fois qu’il l’a lu, comme le point « vu » de Facebook. Utilise l’heure de lecture que les conversations gardent déjà ; pas affichée pour le guide IA. Nécessite le chat ancré sur ordinateur. Désactivé au départ."
+    },
     "messenger_notifications_help": {
       "label": "Notifications et Aide dans la fenêtre de chat",
       "description": "Deux onglets de plus dans la fenêtre de chat, à côté de Lounge, Messages et Assistance : Notifications (la même liste et le même nombre de non-lus que la cloche, avec Tout marquer comme lu ; un appui ouvre l’élément) et Aide (les questions et réponses de la page Aide et assistance, un bouton vers le chat d’Assistance et un lien vers la page complète pour signaler un bug). Les onglets ont des icônes. Sur téléphone, la fenêtre garde quatre onglets et l’Aide se trouve en haut d’Assistance, au-dessus de Contacter l’équipe. Désactivé au départ."

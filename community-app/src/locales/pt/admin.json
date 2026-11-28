@@ -446,6 +446,18 @@
       "label": "Chat fixo no computador",
       "description": "No computador, as conversas recentes ficam numa coluna de bolhas com foto na borda direita, com não lidas, um +N para o resto, o botão da janela de chat e Nova mensagem. Um clique abre uma pequena janela de chat fixa embaixo; até três ficam abertas lado a lado, cada uma pode ser minimizada para a bolha ou fechada, e elas ficam no lugar enquanto os membros navegam. Cada janela mostra divisores de data, prévias de links, emojis e um botão de coração ao lado da caixa Aa. No celular fica a janela de chat com abas. Começa desligado."
     },
+    "chat_photos": {
+      "label": "Fotos nas mensagens",
+      "description": "Um botão de foto nas janelas de chat fixo no computador. Os membros enviam imagens (só imagens, até 10 MB), guardadas em privado para que só as duas pessoas da conversa as vejam. Precisa do chat fixo no computador e da atualização do banco de dados de fotos no chat. Começa desligado."
+    },
+    "message_reactions": {
+      "label": "Reações às mensagens",
+      "description": "Os membros reagem a uma mensagem no chat fixo com um de seis emojis (coração, joinha, risada, surpresa, tristeza, fogo). As contagens aparecem sob a mensagem; toque de novo na sua reação para tirá-la. Precisa do chat fixo no computador e da atualização do banco de dados de fotos no chat. Começa desligado."
+    },
+    "read_receipts": {
+      "label": "Foto de visto",
+      "description": "No chat fixo, a pequena foto do outro membro aparece sob a sua última mensagem quando ele a lê, como o ponto de visto do Facebook. Usa a hora de leitura que as conversas já guardam; não aparece para o guia de IA. Precisa do chat fixo no computador. Começa desligado."
+    },
     "messenger_notifications_help": {
       "label": "Notificações e Ajuda na janela de chat",
       "description": "Mais duas abas na janela de chat, ao lado de Lounge, Mensagens e Suporte: Notificações (a mesma lista e a mesma contagem de não lidas do sino, com Marcar tudo como lido; um toque abre o item) e Ajuda (as perguntas e respostas da página de Ajuda e suporte, um botão para o chat de Suporte e um link para a página completa para relatar um erro). As abas têm ícones. No celular a janela fica com quatro abas e a Ajuda aparece no topo do Suporte, acima de Falar com a equipe. Começa desligado."

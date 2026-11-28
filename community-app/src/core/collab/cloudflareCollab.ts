@@ -11,7 +11,7 @@ import { pictureSrc } from '../api/supabaseApi';
 import { call, type DataError } from '../api/cloudflareClient';
 import { GUIDE_PROFILE_ID } from '../guide/types';
 import type * as Mock from './mockCollab';
-import type { ChatReportItem, Conversation, LoungeMessage, MemberCard } from './types';
+import type { ChatImage, ChatReportItem, Conversation, LoungeMessage, MemberCard, MessageReaction } from './types';
 
 const fail = <T,>(e: DataError): WriteResult<T> => ({ ok: false, errors: e.errors });
 const uid = (v: Viewer) => v.member?.id ?? null;
@@ -48,10 +48,11 @@ export const findMessageRecipients: typeof Mock.findMessageRecipients = async (c
   return (await quiet<CardRow[]>(`/messages/recipients?q=${encodeURIComponent(q)}`, [])).map(toCard).filter((c): c is MemberCard => Boolean(c));
 };
 
-interface ConversationRow { conversation_id: string; member: CardRow; last_body: string | null; last_sender: string | null; last_message_at: string; unread: number; archived: boolean; can_reply: boolean }
+interface ConversationRow { conversation_id: string; member: CardRow; last_body: string | null; last_sender: string | null; last_message_at: string; unread: number; archived: boolean; can_reply: boolean; their_read_at?: string | null }
 const toConversation = (r: ConversationRow, me: string | null): Conversation => ({
   id: r.conversation_id, member: toCard(r.member)!, lastBody: r.last_body, lastFromMe: r.last_sender === me, lastMessageAt: r.last_message_at,
   unread: Number(r.unread), archived: r.archived, canReply: r.can_reply,
+  ...(r.their_read_at !== undefined ? { theirReadAt: r.their_read_at } : {}),
 });
 
 export const listConversations: typeof Mock.listConversations = async (claimed, includeArchived = false) => {
@@ -65,14 +66,18 @@ export const unreadMessageCount: typeof Mock.unreadMessageCount = async (claimed
 export const getConversation: typeof Mock.getConversation = async (claimed, convId) => {
   const conversation = (await listConversations(claimed, true)).find((c) => c.id === convId);
   if (!conversation) return null;
-  const rows = await quiet<{ id: string; sender_id: string | null; body: string; created_at: string }[]>(`/conversations/${id(convId)}/messages`, []);
-  return { conversation, messages: rows.map((m) => ({ id: m.id, senderId: m.sender_id, body: m.body, createdAt: m.created_at })) };
+  const rows = await quiet<{ id: string; sender_id: string | null; body: string; created_at: string; image?: ChatImage; reactions?: MessageReaction[] }[]>(`/conversations/${id(convId)}/messages`, []);
+  return { conversation, messages: rows.map((m) => ({ id: m.id, senderId: m.sender_id, body: m.body, createdAt: m.created_at, ...(m.image ? { image: m.image } : {}), ...(m.reactions ? { reactions: m.reactions } : {}) })) };
 };
 
 export const conversationWith: typeof Mock.conversationWith = async (claimed, memberId) =>
   (await listConversations(claimed, true)).find((c) => c.member.id === memberId)?.id ?? null;
 
-export const sendMessage: typeof Mock.sendMessage = async (_claimed, memberId, body) => value(await call<string>('/messages/send', { body: { member: memberId, body } }));
+export const sendMessage: typeof Mock.sendMessage = async (_claimed, memberId, body, image) =>
+  value(await call<string>('/messages/send', { body: { member: memberId, body, ...(image ? { image: { path: image.path, width: image.width ?? null, height: image.height ?? null } } : {}) } }));
+// message_reactions: the data service checks the switch and the set of reactions.
+export const reactToMessage: typeof Mock.reactToMessage = async (_claimed, convId, messageId, emoji) =>
+  done(await call(`/conversations/${id(convId)}/messages/${id(messageId)}/react`, { body: { emoji } }));
 export const markConversationRead: typeof Mock.markConversationRead = async (_claimed, convId) => { await call(`/conversations/${id(convId)}/read`, { body: {} }); };
 export const archiveConversation: typeof Mock.archiveConversation = async (_claimed, convId, archived) =>
   done(await call(`/conversations/${id(convId)}/archive`, { body: { archived } }));

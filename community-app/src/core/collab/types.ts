@@ -16,9 +16,19 @@ export interface Conversation {
   archived: boolean;
   /** False when they've closed their messages to you or blocked you: you can read, not write. */
   canReply: boolean;
+  /** read_receipts on: when the other person last read the conversation (the small "seen" photo); null before they have. */
+  theirReadAt?: string | null;
 }
 
-export interface DirectMessage { id: string; senderId: string | null; body: string; createdAt: string }
+/** A photo in a message (chat_photos): the sender's post-images upload. url is the preview's local copy. */
+export interface ChatImage { bucket: 'post-images'; path: string; width?: number | null; height?: number | null; url?: string }
+/** A message's reactions (message_reactions), counted by emoji, with whether one of them is yours. */
+export interface MessageReaction { emoji: string; count: number; mine: boolean }
+/** The reactions a member can leave on a message, the same set the data service accepts. */
+export const MESSAGE_REACTIONS = ['❤️', '👍', '😂', '😮', '😢', '🔥'] as const;
+export interface DirectMessage { id: string; senderId: string | null; body: string; createdAt: string; image?: ChatImage; reactions?: MessageReaction[] }
+/** What sendMessage takes with a photo: the uploaded file's path and size (url only in the preview). */
+export type ChatImageInput = Pick<ChatImage, 'path' | 'width' | 'height' | 'url'>;
 
 export interface LoungeMessage { id: string; author: MemberCard; body: string; createdAt: string; hidden: boolean }
 

@@ -196,6 +196,16 @@
     "messageField": "Escreva para {{name}}",
     "placeholder": "Aa",
     "sendHeart": "Enviar um coração",
-    "notTaking": "{{name}} não aceita mensagens suas."
+    "notTaking": "{{name}} não aceita mensagens suas.",
+    "photo": "Enviar uma foto",
+    "photoFrom": "Foto de {{name}}",
+    "photoUploading": "Enviando sua foto…",
+    "photoType": "Só é possível enviar imagens: JPG, PNG, WebP, GIF ou AVIF.",
+    "photoSize": "Essa foto tem mais de 10 MB. Escolha uma menor.",
+    "photoFailed": "Não foi possível enviar essa foto. Tente de novo.",
+    "react": "Reagir a esta mensagem",
+    "reactWith": "Reagir com {{emoji}}",
+    "reactionCount": "{{emoji}} {{count}}, toque para adicionar ou tirar a sua",
+    "seen": "Visto por {{name}}"
   }
 }
