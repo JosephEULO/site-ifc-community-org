@@ -63,6 +63,7 @@ const JobsPage = lazy(() => import('@/features/collab/JobsPage').then((m) => ({ 
 const JobPage = lazy(() => import('@/features/collab/JobsPage').then((m) => ({ default: m.JobPage })));
 const FilmsPage = lazy(() => import('@/features/collab/FilmsPage').then((m) => ({ default: m.FilmsPage })));
 const FilmPage = lazy(() => import('@/features/collab/FilmsPage').then((m) => ({ default: m.FilmPage })));
+const RoughCutEventPage = lazy(() => import('@/features/insight/events/RoughCutEventPage').then((m) => ({ default: m.RoughCutEventPage })));
 const AcceptInvitePage = lazy(() => import('@/features/account/AcceptInvitePage').then((m) => ({ default: m.AcceptInvitePage })));
 const LivePage = lazy(() => import('@/features/live/LivePage').then((m) => ({ default: m.LivePage })));
 const MeetingPage = lazy(() => import('@/features/live/MeetingPage').then((m) => ({ default: m.MeetingPage })));
@@ -125,6 +126,7 @@ export const routes: RouteObject[] = [
       { path: 'screening', element: <ModuleGate id="screening"><FilmsPage kind="screening" /></ModuleGate> },
       { path: 'screening/:id', element: <ModuleGate id="screening"><FilmPage kind="screening" /></ModuleGate> },
       { path: 'rough-cuts', element: <ModuleGate id="rough_cuts"><FilmsPage kind="rough_cut" /></ModuleGate> },
+      { path: 'rough-cuts/events/:id', element: <ModuleGate id="rough_cuts"><RoughCutEventPage /></ModuleGate> },
       { path: 'rough-cuts/:id', element: <ModuleGate id="rough_cuts"><FilmPage kind="rough_cut" /></ModuleGate> },
       { path: 'talent', element: <ModuleGate id="talent"><ActorsCrewPage /></ModuleGate> },
       { path: 'resources', element: <ModuleGate id="resources"><ResourcesPage /></ModuleGate> },

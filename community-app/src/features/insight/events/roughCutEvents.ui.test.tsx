@@ -1,0 +1,102 @@
+/**
+ * Rough Cuts Events (Joey, 2026-11-28): the Super Admin makes events on the Rough Cuts page, members send a Rough Cut
+ * shared with feedback, the Super Admin approves, and approved films make the lineup. Switch rough_cut_events, off.
+ */
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { routes } from '@/app/router';
+import { useSession } from '@/core/auth/session';
+import { buildViewer } from '@/core/api/mockApi';
+import { adminStore } from '@/core/api/adminStore';
+import { useLayoutStore } from '@/core/layout';
+import { submitInsightFilm } from '@/core/collab';
+import { decideEntry, getEvent, listEvents, resetRoughCutEvents, sendFilm, withdrawEntry, createEvent } from '@/core/roughCutEvents';
+
+globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
+
+function renderAt(path: string) {
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><RouterProvider router={router} /></QueryClientProvider>);
+  return router;
+}
+
+const SAMPLE = 'rce-sample-winter';
+const film = (title: string, runtimeMinutes = 12) => ({
+  title, logline: 'Two sisters rebuild their late father’s cinema.', videoUrl: 'https://vimeo.com/76979871', runtimeMinutes, credits: '', audience: 'members' as const,
+  consentRights: true, consentPeople: true, genre: 'Drama', format: 'Short', stage: 'Rough cut', director: 'Rosa', statement: '', versionLabel: 'V1',
+  opensAt: null, closesAt: null, categories: [{ key: 'story', rating: true }, { key: 'pacing', rating: false }], questions: [{ categoryKey: null, text: 'Did the ending land?' }],
+});
+async function share(title: string, minutes?: number) {
+  const r = await submitInsightFilm(buildViewer('m-rosa'), film(title, minutes));
+  if (!r.ok) throw new Error(r.errors.join(' '));
+  return r.value;
+}
+
+describe('Rough Cuts events', () => {
+  beforeEach(() => { useLayoutStore.setState({ choice: 'studio', openGroups: {} }); resetRoughCutEvents(); });
+  afterEach(() => adminStore.setModule('rough_cut_events', false));
+
+  it('switch off: members see no events and cannot send; the Super Admin sees them with a note', async () => {
+    const rosa = buildViewer('m-rosa');
+    expect(await listEvents(rosa)).toEqual([]);
+    expect(await sendFilm(rosa, SAMPLE, await share('Off Night'))).toEqual({ ok: false, errors: ['Rough Cuts events are switched off right now.'] });
+    useSession.setState({ accountId: 'admin' });
+    renderAt('/rough-cuts');
+    expect(await screen.findByText(/Members don’t see events yet/, {}, { timeout: 5000 })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Create an event' })).toBeTruthy();
+  });
+
+  it('switch on: the event card shows on Rough Cuts and its page shows the lineup', async () => {
+    adminStore.setModule('rough_cut_events', true);
+    useSession.setState({ accountId: 'member' });
+    renderAt('/rough-cuts');
+    const card = await screen.findByRole('link', { name: /Winter Shorts/ }, { timeout: 5000 });
+    expect(within(card).getByText(/films in the lineup/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Create an event' })).toBeNull();
+    renderAt(`/rough-cuts/events/${SAMPLE}`);
+    expect(await screen.findByRole('heading', { name: 'The lineup' }, { timeout: 5000 })).toBeTruthy();
+    expect(screen.getAllByRole('link', { name: 'Watch and leave notes' }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('heading', { name: 'Review submissions' })).toBeNull();
+  });
+
+  it('a member sends a film, the Super Admin approves it into the lineup, and the member can withdraw', async () => {
+    adminStore.setModule('rough_cut_events', true);
+    const rosa = buildViewer('m-rosa');
+    const admin = buildViewer('m-joseph');
+    const id = await share('Paper Moon');
+    const sent = await sendFilm(rosa, SAMPLE, id);
+    expect(sent.ok).toBe(true);
+    expect((await sendFilm(rosa, SAMPLE, await share('Second Try'))).ok).toBe(false);
+    expect((await listEvents(rosa)).find((e) => e.id === SAMPLE)?.myEntry?.status).toBe('waiting');
+    const entry = (await getEvent(admin, SAMPLE))!.entries!.find((n) => n.film?.id === id)!;
+    expect(entry.feedback.questions.map((q) => q.text)).toEqual(['Did the ending land?']);
+    expect(await decideEntry(rosa, entry.id, 'approved', '')).toEqual({ ok: false, errors: ['Only the Super Admin decides the lineup.'] });
+    expect((await decideEntry(admin, entry.id, 'approved', 'Second slot.')).ok).toBe(true);
+    expect((await getEvent(rosa, SAMPLE))!.lineup.map((n) => n.film?.title)).toContain('Paper Moon');
+    expect((await withdrawEntry(rosa, entry.id)).ok).toBe(true);
+    expect((await getEvent(rosa, SAMPLE))!.lineup.map((n) => n.film?.title)).not.toContain('Paper Moon');
+  });
+
+  it('too-long films and closed events are refused', async () => {
+    adminStore.setModule('rough_cut_events', true);
+    const rosa = buildViewer('m-rosa');
+    expect(await sendFilm(rosa, SAMPLE, await share('Long Cut', 40))).toEqual({ ok: false, errors: ['This event takes films up to 15 minutes.'] });
+    const closed = await createEvent(buildViewer('m-joseph'), { title: 'Closed Night', description: '', startsAt: new Date(Date.now() + 864e5).toISOString(), place: '',
+      submissionsCloseAt: null, slots: 4, maxMinutes: null, coverUrl: null, status: 'closed' });
+    if (!closed.ok) throw new Error(closed.errors.join(' '));
+    expect(await sendFilm(rosa, closed.value, await share('Late Cut'))).toEqual({ ok: false, errors: ['Submissions for this event are closed.'] });
+  });
+
+  it('the Super Admin approves from the review queue on the event page', async () => {
+    adminStore.setModule('rough_cut_events', true);
+    await sendFilm(buildViewer('m-rosa'), SAMPLE, await share('Queue Film'));
+    useSession.setState({ accountId: 'admin' });
+    renderAt(`/rough-cuts/events/${SAMPLE}`);
+    const queue = await screen.findByRole('region', { name: 'Review submissions' }, { timeout: 5000 });
+    await within(queue).findByText('Queue Film');
+    fireEvent.click(within(queue).getByRole('button', { name: 'Approve' }));
+    await waitFor(async () => expect((await getEvent(buildViewer('m-joseph'), SAMPLE))!.lineup.map((n) => n.film?.title)).toContain('Queue Film'));
+  });
+});

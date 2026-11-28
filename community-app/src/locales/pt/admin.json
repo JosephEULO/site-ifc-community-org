@@ -286,6 +286,10 @@
       "label": "Rough Cuts",
       "description": "Trabalhos em andamento compartilhados por link incorporado para receber comentários. O nível Filmmaker ou superior compartilha."
     },
+    "rough_cut_events": {
+      "label": "Eventos de Rough Cuts",
+      "description": "O Super Admin cria eventos de exibição na página de Rough Cuts. Os membros enviam um de seus Rough Cuts compartilhados com feedback; o Super Admin aprova ou recusa cada um, e os filmes aprovados formam a programação do evento na ordem definida. Os membros podem retirar o próprio filme. Nada é apagado: eventos passados são arquivados. Desligado: nenhum evento aparece e nenhum filme pode ser enviado. Começa desligado."
+    },
     "screening": {
       "label": "Sala de exibição",
       "description": "Filmes finalizados por link incorporado, listados por um moderador, com comentários, votos e prêmios."

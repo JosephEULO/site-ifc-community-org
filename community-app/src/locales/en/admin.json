@@ -286,6 +286,10 @@
       "label": "Rough Cuts",
       "description": "Works in progress shared for feedback by embedded link. Filmmaker tier and up share them."
     },
+    "rough_cut_events": {
+      "label": "Rough Cuts events",
+      "description": "The Super Admin makes screening events on the Rough Cuts page. Members send one of their Rough Cuts shared with feedback; the Super Admin approves or declines each one, and approved films make the event’s lineup in the order set. Members can withdraw their own film. Nothing is deleted: past events are archived. Off: no events show and none can be sent. Starts off."
+    },
     "screening": {
       "label": "Screening room",
       "description": "Finished films by embedded link, listed by a moderator, with feedback, votes and awards."
