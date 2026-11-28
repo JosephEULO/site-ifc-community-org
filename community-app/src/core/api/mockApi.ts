@@ -14,7 +14,7 @@ import { adminStore, spaceStore, COMMUNITY_MODULES, SPACE_MODULES, type AuditAre
 import { ALLOW_REAPPLY_AFTER_DECLINE, MAX_REVIEW_NOTE, normalizeLabAnswers, validateLabAnswers } from '../lab/applicationSchema';
 import { MAX_COMMENT_CHARS, validatePostContent } from '../profile/postSchema';
 import { canDiscoverSpace, canEditEventPictures, canEditSpaceAbout, canEditMemberImages, canEditSpacePictures, canManageCommunityContent, canManageEvent, canModerate, canModerateInSpace, canParticipateInSpace, canReadPost, canMentionEveryone, canEditMemberProfile, canManageSignIn, isSuperAdmin } from '../permissions';
-import { BACKEND } from './backend';
+import { IS_LIVE } from './backend';
 import { communityStore, newId, type StoredInvite, type StoredNotification } from './communityStore';
 import { INVITE_STATUS_MESSAGE, inviteProblems, REPORT_REASONS, reportProblems } from '../moderation/reports';
 import { eventStore } from './eventStore';
@@ -68,9 +68,11 @@ export function buildViewer(memberId: string | null): Viewer {
  * Phase 2 server will read the signed-in session. A forged Space list or role is ignored.
  */
 function trusted(claimed: Viewer): Viewer {
-  // On the live backend the viewer comes from the Supabase session (useViewer) and the database
-  // decides every write; the demo stores don't know live members, so the screens' helpers take it as is.
-  if (BACKEND === 'supabase') return claimed;
+  // On a live backend (Supabase or Cloudflare) the viewer comes from the signed-in session (useViewer)
+  // and the server decides every write; the demo stores don't know live members, so the screens'
+  // helpers take it as is. (Rebuilding it here turned every live member into a visitor on Cloudflare,
+  // so a free member saw "Join the Collective" on a public Room.)
+  if (IS_LIVE) return claimed;
   return buildViewer(claimed.member?.id ?? null);
 }
 
