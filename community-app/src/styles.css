@@ -33,7 +33,7 @@
   --color-danger: #f08a7e;
   --color-success: #9fcf9a;
   /* The Love reaction's heart (Joey, Nov 27: "make the heart red"; Nov 28: "Make the Heart Icon Solid red"): a true red, filled once liked. */
-  --color-love: #ff3b4e;
+  --color-love: #ff5e6d;
 
   /* Profile category accents (also referenced by the taxonomy config) */
   --color-cat-actor: #df9a7f;
@@ -87,7 +87,7 @@
   --color-projector-soft: #262014;
   --color-danger: #f08a7e;
   --color-success: #9fcf9a;
-  --color-love: #ff3b4e;
+  --color-love: #ff5e6d;
   --color-cat-actor: #df9a7f;
   --color-cat-artist: #b7aee3;
   --color-cat-filmmaker: #fcc01a;

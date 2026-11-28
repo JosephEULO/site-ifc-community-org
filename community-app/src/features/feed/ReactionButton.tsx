@@ -5,7 +5,7 @@ import { Icon } from '@/design-system';
 /**
  * One reaction button (Applause, Insightful, Love) with its name in a label that shows on hover and keyboard focus
  * (Joey, Nov 27: "on hover we need to see a label of what the button is"). The heart is always solid red (Joey, Nov 28:
- * "Make the Heart Icon Solid red", "Keep the heart filled in"). Before you love it, it's a slightly dimmer red; once
+ * "Make the Heart Icon Solid red", "Keep the heart filled in"). Before you love it, it's a a little dimmer red; once
  * loved, full red with a bold count.
  */
 export function ReactionButton({ reaction, name, label, count, active, disabled, small = false, onClick }: {
@@ -35,7 +35,7 @@ export function ReactionButton({ reaction, name, label, count, active, disabled,
         love ? 'text-love' : active ? 'text-tungsten' : 'text-muted enabled:hover:text-text',
       )}
     >
-      <Icon name={reaction} className={clsx(small ? 'size-3.5' : 'size-4', love && !active && 'opacity-60 transition-opacity group-enabled:group-hover:opacity-100')} solid={love} />
+      <Icon name={reaction} className={clsx(small ? 'size-3.5' : 'size-4', love && !active && 'opacity-80 transition-opacity group-enabled:group-hover:opacity-100')} solid={love} />
       <span className={clsx('tabular-nums', count === 0 && 'ifc-zero')}>{count}</span>
       <span className="sr-only">{name}</span>
       <span

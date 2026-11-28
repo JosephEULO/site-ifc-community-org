@@ -103,14 +103,14 @@ describe('comments in the feed', () => {
       expect(heart).toHaveClass('text-love');
       // Always solid red (Joey, Nov 28: "Keep the heart filled in"), a little dimmer until loved.
       expect(heart.querySelector('svg')).toHaveAttribute('fill', 'currentColor');
-      expect(heart.querySelector('svg')).toHaveClass('opacity-60');
+      expect(heart.querySelector('svg')).toHaveClass('opacity-80');
       expect(within(bar).getByText('Insightful', { selector: '[aria-hidden]' })).toBeInTheDocument();
       await user.click(heart);
       await waitFor(() => expect(within(bar).getByRole('button', { name: /^1\s*Love/ })).toHaveAttribute('aria-pressed', 'true'));
       // Loved: full red, still solid.
       const loved = within(bar).getByRole('button', { name: /^1\s*Love/ }).querySelector('svg')!;
       expect(loved).toHaveAttribute('fill', 'currentColor');
-      expect(loved).not.toHaveClass('opacity-60');
+      expect(loved).not.toHaveClass('opacity-80');
       await user.click(within(bar).getByRole('button', { name: /^1\s*Love/ }));
       await waitFor(() => expect(within(bar).getByRole('button', { name: /^0\s*Love/ })).toHaveAttribute('aria-pressed', 'false'));
     } finally {
