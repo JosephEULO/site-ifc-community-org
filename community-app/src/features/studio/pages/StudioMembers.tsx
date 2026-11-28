@@ -1,6 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { useDeferredValue, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { getCommunityStats, getMembers } from '@/core/api';
 import { SavedMemberRows } from '../members/SavedMembers';
@@ -12,9 +12,10 @@ import { SKILL_GROUPS } from '@/core/profile/skills';
 import { categories, departments, roles } from '@/core/taxonomy';
 import { groupRoleIds, MEMBER_GROUPS, memberGroup } from '@/core/taxonomy/groups';
 import { AVAILABILITY_LABELS, type Member, type MemberAvailability } from '@/core/types';
-import { EmptyState, Icon, inputClass, Skeleton } from '@/design-system';
+import { EmptyState, Icon, inputClass } from '@/design-system';
 import { goldButton, outlineButton, PhotoHeader, SectionTitle, StudioCard } from '../kit';
-import { availabilityText, MemberCard, MemberSpotlight, PeopleNearYou, StatsRow } from '../members/MembersParts';
+import { availabilityText, MemberCard, MemberCardSkeletons, MemberSpotlight, PeopleNearYou, StatsRow } from '../members/MembersParts';
+import { filterDirectory, LOCAL_DIRECTORY_MAX } from '../members/localMembers';
 import { fmtNumber, useT } from '@/core/i18n';
 
 const PAGE = 12;
@@ -22,6 +23,17 @@ type Sort = 'active' | 'newest' | 'name';
 type IconName = Parameters<typeof Icon>[0]['name'];
 const TAB_ICONS: Record<string, IconName> = { all: 'members', actors: 'masks', 'above-the-line': 'chair', 'below-the-line': 'clapper', location: 'globe', spotlight: 'spark' };
 const cityOf = (location: string) => location.split(',')[0]?.trim() ?? '';
+/** How long typing pauses before a big directory (one the page doesn't filter itself) asks the server. */
+const SEARCH_PAUSE_MS = 250;
+
+function useSettled<T>(value: T, ms: number): T {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const t = setTimeout(() => setSettled(value), ms);
+    return () => clearTimeout(t);
+  }, [value, ms]);
+  return settled;
+}
 
 interface Filters { scope: string; location: string; skill: string; availability: '' | MemberAvailability }
 const EMPTY: Filters = { scope: '', location: '', skill: '', availability: '' };
@@ -128,7 +140,7 @@ export function StudioMembers() {
   const [shown, setShown] = useState(PAGE);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const sortId = useId();
-  const deferred = useDeferredValue(query);
+  const settledQuery = useSettled(query, SEARCH_PAUSE_MS);
   const signedIn = Boolean(viewer.member);
   const { t } = useT('studioMembers');
   const groupLabel = (g: { id: string; label: string }) => t(`studio:Nav.${g.id}`, { defaultValue: g.label });
@@ -136,16 +148,25 @@ export function StudioMembers() {
   const roleParam = roles.find((r) => r.id === params.get('role'))?.id;
   const scopeRole = filters.scope.startsWith('role:') ? filters.scope.slice(5) : roleParam ?? null;
   const scopeDept = filters.scope.startsWith('dept:') ? filters.scope.slice(5) : null;
-  const apiFilters = {
-    query: deferred, roleId: scopeRole, departmentId: scopeDept, skill: filters.skill.trim() || null,
-    roleIds: group ? groupRoleIds(group.id, partId) : null,
-  };
-  const { data, isLoading } = useQuery({ queryKey: ['studio-members', apiFilters, version, account.id], queryFn: () => getMembers(apiFilters, viewer), enabled: signedIn });
+  // Memoised on the group and part, so the filtered list below only changes when they do.
+  const roleIds = useMemo(() => (group ? groupRoleIds(group.id, partId) : null), [group, partId]);
+  const skill = filters.skill.trim() || null;
+  // The whole directory, loaded once. Tabs, parts, search and filters are worked out from it in the browser, so they
+  // show at once instead of fetching the directory again and showing a blank box (Joey, 2026-11-28).
+  const { data: everyone = [], isLoading: everyoneLoading, isSuccess: everyoneLoaded } = useQuery({ queryKey: ['studio-members', 'all', version, account.id], queryFn: () => getMembers({}, viewer), enabled: signedIn });
+  const local = everyoneLoaded && everyone.length < LOCAL_DIRECTORY_MAX;
+  const localResults = useMemo(() => (local ? filterDirectory(everyone, { query, roleId: scopeRole, departmentId: scopeDept, skill, roleIds }) : null),
+    [local, everyone, query, scopeRole, scopeDept, skill, roleIds]);
+  // A directory too big to filter here asks the server, once typing pauses, and keeps the last results showing meanwhile.
+  const apiFilters = { query: settledQuery, roleId: scopeRole, departmentId: scopeDept, skill, roleIds };
+  const { data: served, isLoading: servedLoading } = useQuery({ queryKey: ['studio-members', apiFilters, version, account.id], queryFn: () => getMembers(apiFilters, viewer),
+    enabled: signedIn && everyoneLoaded && !local, placeholderData: keepPreviousData });
+  const data = localResults ?? served;
+  const isLoading = everyoneLoading || (!local && everyoneLoaded && servedLoading);
   const { data: stats } = useQuery({ queryKey: ['community-stats', version], queryFn: () => getCommunityStats() });
   const { data: saved = [] } = useQuery({ queryKey: ['saved-members', account.id, version], queryFn: () => getSavedMembers(viewer), enabled: signedIn });
   const { data: spotlight = [] } = useQuery({ queryKey: ['member-spotlight', account.id, version], queryFn: () => getSpotlight(viewer), enabled: signedIn });
   const { data: near = [] } = useQuery({ queryKey: ['near', account.id], queryFn: () => membersNear(viewer), enabled: signedIn });
-  const { data: everyone = [] } = useQuery({ queryKey: ['studio-members', 'all', version, account.id], queryFn: () => getMembers({}, viewer), enabled: signedIn });
 
   const all = data ?? [];
   const loc = filters.location.trim().toLowerCase();
@@ -267,7 +288,7 @@ export function StudioMembers() {
                 </div>
               )}
 
-              {isLoading ? <Skeleton className="h-96" /> : results.length === 0 ? (
+              {isLoading ? <MemberCardSkeletons layout={layout} /> : results.length === 0 ? (
                 bySpotlight
                   ? <EmptyState level="h3" title={t('Page.noSpotlight')}>{t('Page.noSpotlightBody')}</EmptyState>
                   : <EmptyState level="h3" title={t('Page.noMatch')}>{t('Page.noMatchBody')}</EmptyState>

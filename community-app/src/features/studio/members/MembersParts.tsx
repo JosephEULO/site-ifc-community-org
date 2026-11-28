@@ -271,6 +271,34 @@ function MemberCardInner({ member, saved, inSpotlight, layout }: MemberCardProps
   );
 }
 
+/**
+ * Placeholder cards while the directory first loads, in the shape of the cards that follow (photo, name, role line,
+ * button), so the page doesn't show a big blank box (Joey, 2026-11-28). List rows keep the rounded-square photo.
+ */
+export function MemberCardSkeletons({ layout, count = 8 }: { layout: 'grid' | 'list'; count?: number }) {
+  const { t } = useT('studioMembers');
+  const bar = 'animate-pulse rounded bg-surface-2';
+  return (
+    <div role="status" aria-busy="true" data-testid="member-card-skeletons">
+      <span className="sr-only">{t('common:loading')}</span>
+      <ul aria-hidden className={layout === 'grid' ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4' : 'flex flex-col gap-3'}>
+        {Array.from({ length: count }, (_, i) => layout === 'list' ? (
+          <li key={i} className="flex items-center gap-4 rounded-xl border border-line bg-surface p-3">
+            <span className={clsx(bar, 'size-16 shrink-0 rounded-[22%]')} />
+            <span className="flex flex-1 flex-col gap-2"><span className={clsx(bar, 'h-4 w-40')} /><span className={clsx(bar, 'h-3 w-28')} /></span>
+            <span className={clsx(bar, 'h-9 w-28 rounded-lg')} />
+          </li>
+        ) : (
+          <li key={i} className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface">
+            <span className={clsx(bar, 'aspect-[4/3] w-full rounded-none')} />
+            <span className="flex flex-col items-center gap-2 p-3"><span className={clsx(bar, 'h-4 w-32')} /><span className={clsx(bar, 'h-3 w-24')} /><span className={clsx(bar, 'mt-2 h-9 w-28 rounded-lg')} /></span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 // People Near You ----------------------------------------------------------------------------------------------
 
 export function PeopleNearYou({ people, myCity }: { people: NearbyMember[]; myCity: string }) {
