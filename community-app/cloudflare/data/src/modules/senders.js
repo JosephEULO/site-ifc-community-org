@@ -15,6 +15,8 @@
 //     York, queue_weekly_digest.
 //   * community-guide: guides.js runGuideJobs, every 10 minutes (Supabase planned every 15).
 //   * front-site-signups: frontSiteSync.js, every 10 minutes: copies new front-site sign-up cards (FRONT_DB) into onboarding_signups.
+//   * listing-archive: listings.js runListingArchive, daily with daily-upkeep: archives casting calls and jobs closed 90
+//     days ago or more, only while the listing_archive switch is on (not gated by DAILY_UPKEEP; it removes nothing).
 //   * onboarding-invite and onboarding-signup: the Super Admin's INVITE button (with public.onboarding_invite_link and
 //     mark_onboarding_invited) and the front site's sign-up card behind Turnstile (onboarding_signup_checked, which
 //     hands the card to onboarding.js).
@@ -53,6 +55,7 @@ import { runGuideJobs, issueGuideUnsubscribe } from './guides.js';
 import { intakeCard } from './onboarding.js';
 import { outreachRoutes } from './outreach.js';
 import { syncFrontSiteSignups } from './frontSiteSync.js';
+import { runListingArchive } from './listings.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const parse = (s) => { if (s == null) return null; if (typeof s !== 'string') return s; try { return JSON.parse(s); } catch { return null; } };
@@ -1763,7 +1766,7 @@ async function oneClickUnsubscribe({ env, request, url }) {
 export const JOBS = {
   '* * * * *': ['send-emails', 'send-push'],
   '*/10 * * * *': ['send-newsletter', 'community-guide', 'front-site-signups'],
-  '0 9 * * *': ['daily-upkeep'],
+  '0 9 * * *': ['daily-upkeep', 'listing-archive'],
 };
 /** DAILY_UPKEEP: 'on' (or 'cloudflare', the scheduler's word) runs the daily job from its cron; anything else is off. */
 export const dailyUpkeepOn = (env) => env.DAILY_UPKEEP === 'on' || env.DAILY_UPKEEP === 'cloudflare';
@@ -1775,6 +1778,7 @@ const RUNNERS = {
   'community-guide': (env) => runGuideJobs(env),
   'daily-upkeep': (env, at) => runDaily(env, at),
   'front-site-signups': (env) => syncFrontSiteSignups(env),
+  'listing-archive': (env, at) => runListingArchive(env, at),
 };
 
 /**
