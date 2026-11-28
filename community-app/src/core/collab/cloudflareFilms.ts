@@ -24,8 +24,8 @@ async function quiet<T>(path: string, empty: T): Promise<T> {
   return r.ok && r.value != null ? r.value : empty;
 }
 
-interface CardRow { id: string; handle: string; display_name?: string; displayName?: string; avatar: { url?: string; path?: string } | null }
-const toCard = (r: CardRow | null | undefined): MemberCard | null => {
+export interface CardRow { id: string; handle: string; display_name?: string; displayName?: string; avatar: { url?: string; path?: string } | null }
+export const toCard = (r: CardRow | null | undefined): MemberCard | null => {
   if (!r) return null;
   const name = r.display_name ?? r.displayName ?? '';
   return { id: r.id, handle: r.handle, displayName: name, avatar: { from: '#2a2118', to: '#0b0b0d', alt: name, src: pictureSrc(r.avatar) }, ...(r.id === GUIDE_PROFILE_ID ? { isAi: true } : {}) };
@@ -35,12 +35,12 @@ const DELETED: MemberCard = { id: '', handle: '', displayName: 'Deleted member',
 // Rough Cuts and the Screening room ---------------------------------------------------------------------------
 
 /** A film row as supabaseCollab.ts reads it (FILM), with film_vote_counts folded in as votes and mine. */
-interface FilmRow {
+export interface FilmRow {
   id: string; kind: Film['kind']; title: string; logline: string; video_url: string; runtime_minutes: number | null; credits: string; feedback_wanted: string;
   audience: Film['audience']; challenge_id: string | null; status: Film['status']; review_note: string | null; created_at: string; listed_at: string | null;
   owner: CardRow | null; awards: { id: string; title: string }[]; insight?: boolean; votes: number; mine: boolean; synopsis?: string;
 }
-const toFilm = (r: FilmRow): Film => ({
+export const toFilm = (r: FilmRow): Film => ({
   id: r.id, kind: r.kind, owner: toCard(r.owner) ?? DELETED, title: r.title, logline: r.logline, videoUrl: r.video_url, runtimeMinutes: r.runtime_minutes, credits: r.credits,
   feedbackWanted: r.feedback_wanted, audience: r.audience, challengeId: r.challenge_id, status: r.status, reviewNote: r.review_note, createdAt: r.created_at, listedAt: r.listed_at,
   votes: Number(r.votes ?? 0), votedByMe: Boolean(r.mine), awards: r.awards ?? [],

@@ -15,6 +15,7 @@ import { FilmPlayer, filmStill, MemberChip, Poster, shortDate } from './shared';
 import { InsightPanel } from '../insight/InsightPanel';
 import { SubmitInsightDialog } from '../insight/SubmitInsightDialog';
 import { EditFilmDialog } from './EditFilmDialog';
+import { RoughCutEventsSection } from '../insight/events/RoughCutEventsSection';
 import { useCollabLabels } from './labels';
 import { useT } from '@/core/i18n';
 
@@ -95,6 +96,7 @@ export function FilmsPage({ kind }: { kind: FilmKind }) {
       <PageHeader eyebrow={t('FilmsPage.eyebrow')} title={t(`Films.${kind}.title`)} actions={<div className="flex flex-wrap items-center gap-3">{COLLAB_IS_DEMO && <MockBadge>{t('FilmsPage.sample')}</MockBadge>}{canShare && <Button type="button" onClick={() => setSharing(true)}>{kind === 'rough_cut' ? t('SubmitFilmDialog.titleRough') : t('FilmsPage.submit')}</Button>}</div>}>
         {t(`Films.${kind}.intro`)}{kind === 'rough_cut' && !access.canShareRoughCut && viewer.member ? ` ${t('FilmsPage.tier')}` : ''}
       </PageHeader>
+      {kind === 'rough_cut' && <RoughCutEventsSection />}
       {pending.length > 0 && (
         <section aria-labelledby="review-title" className="mb-8">
           <h2 id="review-title" className="font-display text-2xl">{t('FilmsPage.waiting', { n: pending.length })}</h2>

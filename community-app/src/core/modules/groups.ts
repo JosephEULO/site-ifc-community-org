@@ -46,7 +46,7 @@ export const MODULE_GROUPS: readonly ModuleGroup[] = [
     moduleIds: ['projects', 'member_projects', 'casting', 'jobs', 'listing_archive', 'fiscal_sponsorship'],
     menuIds: ['projects', 'casting', 'jobs', 'fiscal'] },
   { id: 'showcase', label: 'Showcase',
-    moduleIds: ['screening', 'rough_cuts', 'challenges'],
+    moduleIds: ['screening', 'rough_cuts', 'rough_cut_events', 'challenges'],
     menuIds: ['screening', 'rough-cuts', 'challenges'] },
   { id: 'learn', label: 'Level-Up',
     moduleIds: ['lab_applications', 'lab_page_look', 'film_icons', 'resources', 'distributor_report_card'],
