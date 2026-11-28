@@ -12,6 +12,7 @@ import { notifyStatements } from '../notify.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
 import { viewerOf, byIds } from '../posts.js';
 import { moduleOn } from '../modules.js';
+import { filmDetailsOn, detailsToSave, detailsRow, linkedMembers } from './filmDetails.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -117,6 +118,16 @@ async function canWatch(env, c, filmId) {
   if (!isId(filmId)) return false;
   return Boolean(await env.DB.prepare(`select 1 ${FROM} where f.id = ?8 and ${WATCH}`).bind(...watchBinds(c), filmId).first());
 }
+/** A film's poster (screening_film_details, Joey, Nov 28): anyone who may watch a film that has it, while the switch is
+ *  on. The uploader reads their own file anyway (post-images, their own folder). */
+export async function canReadFilmPoster(env, v, path) {
+  if (!path || !(await filmDetailsOn(env))) return false;
+  const { results } = await env.DB.prepare("select id from films where poster_path = ?1 and kind = 'screening' and status <> 'withdrawn'").bind(path).all();
+  if (!results.length) return false;
+  const c = await watcher(env, v);
+  for (const f of results) if (await canWatch(env, c, f.id)) return true;
+  return false;
+}
 const ownsFilm = async (env, v, filmId) => v.signedIn && isId(filmId)
   && Boolean(await env.DB.prepare('select 1 from films where id = ?1 and owner_id = ?2').bind(filmId, v.id).first());
 /** private.insight_open */
@@ -147,10 +158,13 @@ async function cards(env, c, ids) {
 export async function filmRows(env, c, films) {
   if (!films.length) return [];
   const ids = films.map((f) => f.id);
-  const [owners, awards, votes] = await Promise.all([
+  // screening_film_details (Joey, Nov 28): a Screening Room film's details, while the switch is on.
+  const detailsOn = films.some((f) => f.kind === 'screening') && (await filmDetailsOn(env));
+  const [owners, awards, votes, linked] = await Promise.all([
     cards(env, c, films.map((f) => f.owner_id)),
     byIds(env, 'select id, film_id, title from film_awards where film_id in ({ids}) order by created_at, rowid', ids),
     byIds(env, 'select film_id, count(*) as n, max(profile_id = ?1) as mine from film_votes where film_id in ({ids}) group by film_id', ids, [c.id]),
+    detailsOn ? cards(env, c, linkedMembers(films.filter((f) => f.kind === 'screening'))) : new Map(),
   ]);
   const byFilm = new Map(votes.map((x) => [x.film_id, x]));
   return films.map((f) => ({
@@ -158,7 +172,8 @@ export async function filmRows(env, c, films) {
     feedback_wanted: f.feedback_wanted, audience: f.audience, challenge_id: f.challenge_id, status: f.status, review_note: f.review_note,
     created_at: f.created_at, listed_at: f.listed_at, insight: f.insight === 1, owner: owners.get(f.owner_id) ?? null,
     awards: awards.filter((a) => a.film_id === f.id).map((a) => ({ id: a.id, title: a.title })),
-    votes: Number(byFilm.get(f.id)?.n ?? 0), mine: byFilm.get(f.id)?.mine === 1,
+    votes: Number(byFilm.get(f.id)?.n ?? 0), mine: byFilm.get(f.id)?.mine === 1, synopsis: f.synopsis ?? '',
+    ...(detailsOn && f.kind === 'screening' ? { details: detailsRow(f, linked) } : {}),
   }));
 }
 
@@ -219,17 +234,25 @@ async function newFilm(env, v, c, d) {
   const today = await env.DB.prepare('select count(*) as n from films where owner_id = ?1 and created_at > ?2').bind(v.id, ago(86400e3)).first();
   if (today.n >= 5) refuse("You've shared 5 films today. Try again tomorrow.");
   await guardFilmModule(env, v, kind);
+  // The synopsis is kept for every film (Rough Cuts' box, Nov 26); the other details only for a Screening Room film
+  // while screening_film_details is on (Joey, Nov 28).
+  const details = kind === 'screening' && (await filmDetailsOn(env))
+    ? await detailsToSave(env, v, d)
+    : await detailsToSave(env, v, Object.prototype.hasOwnProperty.call(d, 'synopsis') ? { synopsis: d.synopsis } : {});
   const id = crypto.randomUUID();
   const now = nowIso();
   const listed = kind === 'rough_cut';
   return {
     id, kind, url, runtime: rt === null ? null : Number(rt),
     insert: (extra = {}) => env.DB.prepare(`insert into films (id, kind, owner_id, title, logline, video_url, runtime_minutes, credits, feedback_wanted, audience,
-        challenge_id, consent_rights, consent_people, status, created_at, listed_at, insight, genre, film_format, stage, director, statement, feedback_opens_at, feedback_closes_at)
-      values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 1, 1, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22)`)
+        challenge_id, consent_rights, consent_people, status, created_at, listed_at, insight, genre, film_format, stage, director, statement, feedback_opens_at, feedback_closes_at,
+        synopsis, poster_path, release_year, film_people, laurels, trailer_url, film_language, subtitles, content_advisory)
+      values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 1, 1, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22, ?23, ?24, ?25, ?26, ?27, ?28, ?29, ?30, ?31)`)
       .bind(id, kind, v.id, btrim(txt(d.title)), btrim(txt(d.logline)), url, rt === null ? null : Number(rt), left(btrim(txt(d.credits) ?? ''), 1500),
         left(btrim(txt(d.feedbackWanted) ?? ''), 500), audience, challenge, listed ? 'listed' : 'pending', now, listed ? now : null,
-        extra.insight ? 1 : 0, extra.genre ?? '', extra.format ?? '', extra.stage ?? '', extra.director ?? '', extra.statement ?? '', extra.opens ?? null, extra.closes ?? null),
+        extra.insight ? 1 : 0, extra.genre ?? details.genre ?? '', extra.format ?? details.film_format ?? '', extra.stage ?? '', extra.director ?? '', extra.statement ?? '',
+        extra.opens ?? null, extra.closes ?? null, details.synopsis ?? '', details.poster_path ?? null, details.release_year ?? null, details.film_people ?? '[]',
+        details.laurels ?? '[]', details.trailer_url ?? '', details.film_language ?? '', details.subtitles ?? '', details.content_advisory ?? ''),
   };
 }
 
@@ -272,7 +295,8 @@ async function withdrawFilm(env, actor, params) {
 }
 
 /** The columns update_film can change, as to_jsonb shows them; private.log_staff_edit compares these. */
-const EDITABLE = ['title', 'logline', 'runtime_minutes', 'credits', 'feedback_wanted', 'genre', 'film_format', 'stage', 'director', 'statement'];
+const EDITABLE = ['title', 'logline', 'runtime_minutes', 'credits', 'feedback_wanted', 'genre', 'film_format', 'stage', 'director', 'statement',
+  'synopsis', 'poster_path', 'release_year', 'film_people', 'laurels', 'trailer_url', 'film_language', 'subtitles', 'content_advisory'];
 /** jsonb keeps an object's keys shortest first, then in byte order; "Changed the ..." lists them that way. */
 const jsonbOrder = (a, b) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0);
 
@@ -302,17 +326,25 @@ async function updateFilm(env, actor, params, request) {
   if (problems.length) throw new Problems(problems);
   const insight = f.insight === 1;
   const given = (k) => Object.prototype.hasOwnProperty.call(d, k);
+  // The synopsis on any film; a Screening Room film's other details while screening_film_details is on (Joey, Nov 28).
+  const screeningDetails = f.kind === 'screening' && (await filmDetailsOn(env));
+  const det = await detailsToSave(env, v, screeningDetails ? d : (given('synopsis') ? { synopsis: d.synopsis } : {}), f);
+  const keep = (col) => (Object.prototype.hasOwnProperty.call(det, col) ? det[col] : f[col]);
   const n = {
     title: btrim(txt(d.title)), logline: btrim(txt(d.logline)), runtime_minutes: rt === null ? null : Number(rt), credits: btrim(txt(d.credits) ?? ''),
     feedback_wanted: insight ? f.feedback_wanted : btrim(txt(d.feedbackWanted) ?? ''),
-    genre: insight && given('genre') ? btrim(txt(d.genre) ?? '') : f.genre,
-    film_format: insight && given('format') ? btrim(txt(d.format) ?? '') : f.film_format,
+    genre: insight && given('genre') ? btrim(txt(d.genre) ?? '') : keep('genre'),
+    film_format: insight && given('format') ? btrim(txt(d.format) ?? '') : keep('film_format'),
     stage: insight && given('stage') ? btrim(txt(d.stage) ?? '') : f.stage,
     director: insight && given('director') ? btrim(txt(d.director) ?? '') : f.director,
     statement: insight && given('statement') ? btrim(txt(d.statement) ?? '') : f.statement,
+    synopsis: keep('synopsis') ?? '', poster_path: keep('poster_path') ?? null, release_year: keep('release_year') ?? null, film_people: keep('film_people') ?? '[]',
+    laurels: keep('laurels') ?? '[]', trailer_url: keep('trailer_url') ?? '', film_language: keep('film_language') ?? '', subtitles: keep('subtitles') ?? '',
+    content_advisory: keep('content_advisory') ?? '',
   };
   const out = [env.DB.prepare(`update films set title = ?2, logline = ?3, runtime_minutes = ?4, credits = ?5, feedback_wanted = ?6, genre = ?7, film_format = ?8,
-    stage = ?9, director = ?10, statement = ?11 where id = ?1`).bind(f.id, ...EDITABLE.map((k) => n[k]))];
+    stage = ?9, director = ?10, statement = ?11, synopsis = ?12, poster_path = ?13, release_year = ?14, film_people = ?15, laurels = ?16, trailer_url = ?17,
+    film_language = ?18, subtitles = ?19, content_advisory = ?20 where id = ?1`).bind(f.id, ...EDITABLE.map((k) => n[k]))];
   if (f.owner_id !== v.id) {
     // private.log_staff_edit: only what changed, nothing when nothing did.
     const changed = EDITABLE.filter((k) => f[k] !== n[k]).sort(jsonbOrder);
@@ -489,6 +521,7 @@ async function submitInsightFilm(env, actor, request) {
   const f = await newFilm(env, v, await watcher(env, v), {
     kind: 'rough_cut', title: d.title, logline: d.logline, videoUrl: d.videoUrl, runtimeMinutes: d.runtimeMinutes, credits: d.credits,
     feedbackWanted: '', audience: d.audience ?? 'members', consentRights: d.consentRights, consentPeople: d.consentPeople,
+    ...(Object.prototype.hasOwnProperty.call(d, 'synopsis') ? { synopsis: d.synopsis } : {}),
   });
   const now = nowIso();
   await env.DB.batch([

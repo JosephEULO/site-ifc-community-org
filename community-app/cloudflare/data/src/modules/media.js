@@ -13,6 +13,7 @@ import { viewerOf, seePost, spaceRows } from '../posts.js';
 import { loadProfileRow, profileIsPublic } from '../profiles.js';
 import { moduleAccessFor, meetsTier } from './community.js';
 import { chatPhotosOn, deleteForMeOn } from './chat.js';
+import { canReadFilmPoster } from './films.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -140,7 +141,8 @@ async function canReadPostFile(env, v, name) {
     where d.image_path = ?1 and d.hidden_at is null${gone} limit 1`).bind(name, v.id).first()) return true;
   const { results } = await env.DB.prepare('select post_id from post_files where path = ?1').bind(name).all();
   for (const f of results) if (await seePost(env, v, f.post_id)) return true;
-  return false;
+  // screening_film_details: a Screening Room film's poster, for anyone who may watch the film (Joey, Nov 28).
+  return canReadFilmPoster(env, v, name);
 }
 
 /** private.can_read_portfolio_file(name): their own, or a member whose full profile the asker may see (sees_full_profile). */
