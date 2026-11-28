@@ -376,6 +376,10 @@
       "label": "Links de função e cidade nos cartões de membros",
       "description": "Na página Membros e nos cartões de membros da busca, a função principal e a cidade de um membro viram links: a função mostra todos com essa função, a cidade todos de lá. Um título curto como DoP também leva à função completa. Desligado: texto simples. Começa desligado."
     },
+    "saved_everything": {
+      "label": "Tudo o que foi salvo em Salvos",
+      "description": "Salvos (no menu) também lista os projetos, chamadas de elenco e vagas que um membro salvou, cada um em seu grupo com a contagem, ao lado de membros e posts salvos. Cada grupo aparece só enquanto sua página está ligada. Desligado: Salvos mostra só membros e posts. Começa desligado."
+    },
     "search_member_cards": {
       "label": "Cartões de membros na busca",
       "description": "A busca mostra os membros encontrados com os mesmos cartões da página Membros: uma foto grande, o sinal Online, o nome, a função e a cidade, as habilidades e um botão Conectar. Desligado: uma linha curta por membro. Começa desligado."

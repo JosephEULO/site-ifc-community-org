@@ -15,6 +15,7 @@ import { getSavedMembers, getSpotlight } from '@/core/directory';
 import { MemberCard } from '../studio/members/MembersParts';
 import { Trans, useT } from '@/core/i18n';
 import { postKindText, resourceCategoryText } from './labels';
+import { SavedMore } from './SavedMore';
 
 function Section({ title, count, children }: { title: string; count: number; children: React.ReactNode }) {
   if (!count) return null;
@@ -164,7 +165,7 @@ export function SavedPage() {
   const items = (ids ?? []).map((id) => byId.get(id)).filter((x): x is NonNullable<typeof x> => Boolean(x));
   return (
     <div>
-      <PageHeader eyebrow={t('SavedPage.eyebrow')} title={t('SavedPage.title')}>{t('SavedPage.intro')}</PageHeader>
+      <PageHeader eyebrow={t('SavedPage.eyebrow')} title={t('SavedPage.title')}>{adminStore.isModuleOn('saved_everything') ? t('SavedPage.introAll') : t('SavedPage.intro')}</PageHeader>
       {/* Saved members sit beside saved posts (Joey, 2026-11-16: "it needs to show up in the saved panel too"). */}
       {savedMembers.members.length > 0 && (
         <section aria-labelledby="saved-members" className="mb-8 rounded-xl border border-line bg-surface p-5">
@@ -172,6 +173,8 @@ export function SavedPage() {
           <SavedMemberRows members={savedMembers.members} size="row" />
         </section>
       )}
+      {/* Projects, casting calls and jobs saved elsewhere (switch saved_everything). */}
+      <SavedMore />
       <section aria-labelledby="saved-posts">
         <h2 id="saved-posts" className="label-caps mb-3 text-muted">{t('SavedPage.savedPosts')}</h2>
         {isLoading || !feed ? <Skeleton className="h-40" /> : items.length === 0

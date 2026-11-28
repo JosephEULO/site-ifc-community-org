@@ -179,7 +179,13 @@
     "savedMembers": "Miembros guardados",
     "savedPosts": "Publicaciones guardadas",
     "noneTitle": "Todavía no hay publicaciones guardadas",
-    "noneBody": "Toca Guardar debajo de una publicación a la que quieras volver."
+    "noneBody": "Toca Guardar debajo de una publicación a la que quieras volver.",
+    "introAll": "Solo tú ves lo que guardaste. Todo lo que tenga un botón Guardar o un marcador llega aquí, agrupado por tipo.",
+    "savedProjects": "Proyectos guardados",
+    "savedCasting": "Castings guardados",
+    "savedJobs": "Trabajos guardados",
+    "remote": "Remoto",
+    "closed": "Cerrado"
   },
   "Welcome": {
     "finishProfile": "Completa tu perfil",

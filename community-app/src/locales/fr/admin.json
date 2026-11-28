@@ -376,6 +376,10 @@
       "label": "Liens rôle et ville sur les cartes de membres",
       "description": "Sur la page Membres et les cartes de membres de la recherche, le rôle principal et la ville d’un membre deviennent des liens : le rôle montre tous ceux qui ont ce rôle, la ville tous ceux qui en viennent. Un titre court comme DoP renvoie quand même au rôle complet. Désactivé : texte simple. Désactivé au départ."
     },
+    "saved_everything": {
+      "label": "Tout ce qui est enregistré dans Enregistrés",
+      "description": "Enregistrés (dans le menu) liste aussi les projets, castings et offres d’emploi qu’un membre a enregistrés, chacun dans son groupe avec un compte, à côté des membres et publications enregistrés. Chaque groupe n’apparaît que si sa page est activée. Désactivé : Enregistrés montre seulement les membres et les publications. Désactivé au départ."
+    },
     "search_member_cards": {
       "label": "Cartes de membres dans la recherche",
       "description": "La recherche affiche les membres trouvés avec les mêmes cartes que la page Membres : une grande photo, la mention En ligne, leur nom, leur rôle et leur ville, leurs compétences et un bouton Se connecter. Désactivé : une courte ligne par membre. Désactivé au départ."

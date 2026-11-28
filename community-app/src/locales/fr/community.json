@@ -179,7 +179,13 @@
     "savedMembers": "Membres enregistrés",
     "savedPosts": "Publications enregistrées",
     "noneTitle": "Aucune publication enregistrée pour l’instant",
-    "noneBody": "Touchez Enregistrer sous une publication à laquelle vous voulez revenir."
+    "noneBody": "Touchez Enregistrer sous une publication à laquelle vous voulez revenir.",
+    "introAll": "Vous seul voyez ce que vous avez enregistré. Tout ce qui a un bouton Enregistrer ou un signet arrive ici, regroupé par type.",
+    "savedProjects": "Projets enregistrés",
+    "savedCasting": "Castings enregistrés",
+    "savedJobs": "Offres enregistrées",
+    "remote": "À distance",
+    "closed": "Clos"
   },
   "Welcome": {
     "finishProfile": "Complétez votre profil",

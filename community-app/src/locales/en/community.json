@@ -179,7 +179,13 @@
     "savedMembers": "Saved members",
     "savedPosts": "Saved posts",
     "noneTitle": "No saved posts yet",
-    "noneBody": "Tap Save under a post you want to come back to."
+    "noneBody": "Tap Save under a post you want to come back to.",
+    "introAll": "Only you can see what you saved. Anything with a Save button or a bookmark lands here, grouped by kind.",
+    "savedProjects": "Saved projects",
+    "savedCasting": "Saved casting calls",
+    "savedJobs": "Saved jobs",
+    "remote": "Remote",
+    "closed": "Closed"
   },
   "Welcome": {
     "finishProfile": "Finish your profile",

@@ -376,6 +376,10 @@
       "label": "Enlaces de rol y ciudad en las tarjetas de miembros",
       "description": "En la página de Miembros y en las tarjetas de miembros de la búsqueda, el rol principal y la ciudad de cada miembro se vuelven enlaces: el rol muestra a todos con ese rol y la ciudad a todos los de allí. Un título corto como DoP enlaza igualmente al rol completo. Apagado: texto normal. Empieza apagado."
     },
+    "saved_everything": {
+      "label": "Todo lo guardado en Guardados",
+      "description": "Guardados (en el menú) también muestra los proyectos, castings y trabajos que un miembro guardó, cada uno en su propio grupo con su número, junto a los miembros y publicaciones guardados. Cada grupo aparece solo mientras su página está encendida. Apagado: Guardados muestra solo miembros y publicaciones. Empieza apagado."
+    },
     "search_member_cards": {
       "label": "Tarjetas de miembros en la búsqueda",
       "description": "La búsqueda muestra los miembros que encuentra con las mismas tarjetas de la página de Miembros: una foto grande, el aviso de En línea, su nombre, su rol y su ciudad, sus habilidades y un botón Conectar. Apagado: una línea corta por miembro. Empieza apagado."

@@ -179,7 +179,13 @@
     "savedMembers": "Membros salvos",
     "savedPosts": "Posts salvos",
     "noneTitle": "Nenhum post salvo ainda",
-    "noneBody": "Toque em Salvar abaixo de um post ao qual quer voltar."
+    "noneBody": "Toque em Salvar abaixo de um post ao qual quer voltar.",
+    "introAll": "Só você vê o que salvou. Tudo o que tem um botão Salvar ou um marcador chega aqui, agrupado por tipo.",
+    "savedProjects": "Projetos salvos",
+    "savedCasting": "Chamadas de elenco salvas",
+    "savedJobs": "Vagas salvas",
+    "remote": "Remoto",
+    "closed": "Encerrada"
   },
   "Welcome": {
     "finishProfile": "Complete seu perfil",

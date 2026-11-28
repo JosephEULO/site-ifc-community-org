@@ -63,6 +63,8 @@ export const COMMUNITY_MODULES = [
   // Member card links (Joey, 2026-11-28: "make all primary roles, and Locations links to show everyone with that role or from
   // that location"). Starts off.
   { id: 'member_card_links', label: 'Role and city links on member cards', description: 'On the Members page and member cards in search, a member’s primary role and their city become links: the role shows everyone with that role, the city everyone from there. A short title like DoP still links to the full role. Off: plain text. Starts off.' },
+  // Everything saved on Saved (Joey, 2026-11-28: "Any object that can be saved should appear in the Saved Section in the Menu"). Starts off.
+  { id: 'saved_everything', label: 'Everything saved on Saved', description: 'Saved (in the menu) also lists the projects, casting calls and jobs a member saved, each in its own group with a count, beside saved members and posts. Each group shows only while its page is switched on. Off: Saved shows members and posts only. Starts off.' },
   { id: 'search_member_cards', label: 'Member cards in search', description: 'Search shows the members it finds as the same cards as the Members page: a big photo, the Online sign, their name, role and city, their skills and a Connect button. Off: one short line per member. Starts off.' },
   // Find members in New message (Joey, 2026-11-27: "Alow everyon to send a message from here", "Allow members to find other
   // members by typing in thier name or handle"). Starts off.
@@ -80,7 +82,7 @@ export const COMMUNITY_MODULES = [
 ] as const;
 /** Modules that start switched off until the Super Admin turns them on. */
 // Demo content starts on in the preview only (not in tests, which switch it on themselves); off on the live site.
-export const MODULES_OFF_BY_DEFAULT: ReadonlySet<string> = new Set(['fiscal_sponsorship', 'legal_policies', 'signin_passkeys', 'signin_apple', 'facebook_email_fallback', 'admin_in_profile_menu', 'lab_page_look', 'online_dots', 'member_card_links', 'search_member_cards', 'message_member_search', 'messenger_notifications_help', 'member_score', 'badges', 'role_colors', 'event_networking', 'onboarding', 'turnstile', 'posthog', 'realtime_video', 'web_analytics', 'newsletter', 'push_notifications', 'report_bug', ...(BACKEND !== 'supabase' && import.meta.env.MODE !== 'test' ? [] : ['demo_content'])]);
+export const MODULES_OFF_BY_DEFAULT: ReadonlySet<string> = new Set(['fiscal_sponsorship', 'legal_policies', 'signin_passkeys', 'signin_apple', 'facebook_email_fallback', 'admin_in_profile_menu', 'lab_page_look', 'online_dots', 'member_card_links', 'saved_everything', 'search_member_cards', 'message_member_search', 'messenger_notifications_help', 'member_score', 'badges', 'role_colors', 'event_networking', 'onboarding', 'turnstile', 'posthog', 'realtime_video', 'web_analytics', 'newsletter', 'push_notifications', 'report_bug', ...(BACKEND !== 'supabase' && import.meta.env.MODE !== 'test' ? [] : ['demo_content'])]);
 export type CommunityModuleId = (typeof COMMUNITY_MODULES)[number]['id'];
 
 /** Switches each Space has. */
