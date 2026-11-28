@@ -398,6 +398,10 @@
       "label": "Tarjetas de eventos y caja de fecha con año",
       "description": "Cada evento en Descubrir aparece como una tarjeta con imagen (una imagen de reemplazo si no tiene), y la caja roja de la fecha muestra el año en una franja fina abajo en todos los lugares donde aparece un evento: Descubrir, Eventos, Inicio, Salas, la búsqueda y el Lounge. Apagado: Descubrir mantiene sus líneas de eventos y la caja muestra solo el mes y el día. Empieza apagado."
     },
+    "logo_hover": {
+      "label": "Animación del logo al pasar el ratón",
+      "description": "Al pasar el ratón sobre el logo en la parte superior del menú, el brazo superior de la claqueta se abre y se cierra de golpe con un breve destello dorado, la misma claqueta que en el sitio principal. Un suave resplandor dorado queda detrás del logo. En teléfonos y tabletas, y para quien haya pedido a su dispositivo menos movimiento, el logo se queda quieto. El logo en sí no cambia. Apagado: el logo quieto actual. Empieza apagado."
+    },
     "events_one_line_filters": {
       "label": "Filtros de Eventos en una línea",
       "description": "Los filtros de tipo de la página de Eventos (Todos, Talleres, The Lab y los demás) van en una sola fila sobre el calendario y se deslizan de lado en el teléfono. Apagado: la fila actual junto al calendario."

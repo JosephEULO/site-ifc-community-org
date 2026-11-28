@@ -49,7 +49,7 @@ export const MODULE_GROUPS: readonly ModuleGroup[] = [
     moduleIds: ['screening', 'screening_film_details', 'rough_cuts', 'rough_cut_events', 'challenges'],
     menuIds: ['screening', 'rough-cuts', 'challenges'] },
   { id: 'learn', label: 'Level-Up',
-    moduleIds: ['lab_applications', 'lab_page_look', 'film_icons', 'resources', 'distributor_report_card'],
+    moduleIds: ['lab_applications', 'lab_page_look', 'film_icons', 'logo_hover', 'resources', 'distributor_report_card'],
     menuIds: ['lab', 'resources'] },
   { id: 'you', label: 'You',
     moduleIds: ['saved_everything', 'member_perks', 'report_bug', 'bug_screenshots', 'push_notifications', 'languages'],

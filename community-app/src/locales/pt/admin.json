@@ -398,6 +398,10 @@
       "label": "Cartões de eventos e caixa de data com ano",
       "description": "Cada evento em Descobrir aparece como um cartão com imagem (uma imagem substituta quando não tem), e a caixa vermelha da data mostra o ano numa faixa fina embaixo em todo lugar onde um evento aparece: Descobrir, Eventos, Início, Salas, a busca e o Lounge. Desligado: Descobrir mantém suas linhas de eventos e a caixa mostra só o mês e o dia. Começa desligado."
     },
+    "logo_hover": {
+      "label": "Animação do logo ao passar o mouse",
+      "description": "Quando o mouse passa sobre o logo no topo do menu, o braço superior da claquete abre e fecha num estalo com um breve brilho dourado, a mesma claquete do site principal. Um brilho dourado suave fica atrás do logo. Em celulares e tablets, e para quem pediu ao aparelho menos movimento, o logo fica parado. O logo em si não muda. Desligado: o logo parado atual. Começa desligado."
+    },
     "events_one_line_filters": {
       "label": "Filtros de Eventos em uma linha",
       "description": "Os filtros de tipo da página de Eventos (Todos, Oficinas, The Lab e os outros) ficam em uma só fileira acima do calendário e deslizam para o lado no celular. Desligado: a fileira atual ao lado do calendário."

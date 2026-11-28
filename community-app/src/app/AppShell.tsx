@@ -81,6 +81,7 @@ function PageLoading() {
  * The Indie Film Collective logo (Joey's clapper artwork), linking home. It is a tall, stacked logo, so it is sized by
  * height. Its white words need a dark background: the Studio side menu is always dark, so it shows there on either
  * theme; elsewhere the light theme keeps his light-background logo, which is wide and sized by width.
+ * With the logo_hover switch on, the dark logo claps like the front site's when a mouse moves onto it (see IfcLogo).
  */
 function Wordmark({ size = 'sidebar', small = false, alwaysDark = false }: { size?: 'sidebar' | 'header'; small?: boolean; alwaysDark?: boolean }) {
   const { theme } = useTheme();
@@ -90,6 +91,7 @@ function Wordmark({ size = 'sidebar', small = false, alwaysDark = false }: { siz
     <Link to="/" aria-label={t('Wordmark.home')} className="group block">
       <IfcLogo
         onLight={onLight}
+        hoverClap
         className={clsx(
           'block max-w-full transition-opacity duration-200 group-hover:opacity-90',
           // Centred over the side menu (Joey, Nov 17: "Center the logo over the Menu Column").

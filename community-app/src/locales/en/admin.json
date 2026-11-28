@@ -398,6 +398,10 @@
       "label": "Event cards and date box with year",
       "description": "Every event in Discover shows as a picture card (a stand-in picture when it has none), and the red date box shows the year in a slim strip along the bottom wherever an event appears: Discover, Events, Home, Rooms, search and the Lounge. Off: Discover keeps its event lines and the date box shows the month and day only. Starts off."
     },
+    "logo_hover": {
+      "label": "Logo hover animation",
+      "description": "When a mouse moves over the logo at the top of the menu, the clapper’s top arm opens and snaps shut with a quick gold glow, the same clap as on the front site. A soft gold glow sits behind the logo. Phones, tablets and anyone who has asked their device for less motion see the logo still. The logo itself is not changed. Off: the current still logo. Starts off."
+    },
     "events_one_line_filters": {
       "label": "Events filters on one line",
       "description": "The Events page’s type filters (All, Workshops, The Lab and the rest) sit in one row across the page above the calendar, and swipe sideways on phones. Off: the current wrapping row beside the calendar."

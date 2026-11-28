@@ -398,6 +398,10 @@
       "label": "Cartes d’événements et date avec l’année",
       "description": "Chaque événement dans Découvrir s’affiche en carte avec image (une image de remplacement s’il n’en a pas), et le carré rouge de la date montre l’année dans une fine bande en bas partout où un événement apparaît : Découvrir, Événements, Accueil, Salles, la recherche et le Lounge. Désactivé : Découvrir garde ses lignes d’événements et le carré ne montre que le mois et le jour. Désactivé au départ."
     },
+    "logo_hover": {
+      "label": "Animation du logo au survol",
+      "description": "Quand la souris passe sur le logo en haut du menu, le bras supérieur du clap s’ouvre et se referme d’un coup sec avec un bref éclat doré, le même clap que sur le site principal. Une douce lueur dorée reste derrière le logo. Sur téléphone et tablette, et pour qui a demandé moins d’animations à son appareil, le logo reste immobile. Le logo lui-même ne change pas. Désactivé : le logo immobile actuel. Désactivé au départ."
+    },
     "events_one_line_filters": {
       "label": "Filtres des Événements sur une ligne",
       "description": "Les filtres de type de la page Événements (Tous, Ateliers, The Lab et les autres) tiennent sur une seule rangée au-dessus du calendrier et défilent sur le côté sur téléphone. Désactivé : la rangée actuelle à côté du calendrier."
