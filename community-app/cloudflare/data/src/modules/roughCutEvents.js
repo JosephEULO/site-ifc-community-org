@@ -18,6 +18,17 @@ const run = async (fn) => {
   try { return await fn(); } catch (e) { if (e instanceof Problems) return fail(e.message); throw e; }
 };
 const refuse = (message) => { throw new Problems([message]); };
+// D1 takes at most 100 bound values per query; the watch rule uses ?1 to ?7, so film ids go in batches of 80 from ?8 (code check M1).
+export const FILM_BATCH = 80;
+export async function readableIn(env, c, filmIds, read = readableFilms) {
+  const ids = [...new Set(filmIds.filter(Boolean))];
+  const out = [];
+  for (let i = 0; i < ids.length; i += FILM_BATCH) {
+    const chunk = ids.slice(i, i + FILM_BATCH);
+    out.push(...(await read(env, c, `f.id in (${chunk.map((_, k) => `?${k + 8}`).join(', ')})`, chunk)));
+  }
+  return out;
+}
 const isId = (s) => typeof s === 'string' && /^[0-9a-f-]{36}$/i.test(s);
 const parse = (s) => { if (s == null) return null; try { return JSON.parse(s); } catch { return null; } };
 const txt = (v) => (v === undefined || v === null ? null : typeof v === 'string' ? v : String(v));
@@ -96,7 +107,7 @@ async function listEvents(env, actor, url) {
   // Faces on the card only for films the reader may watch (the films' own rule, as on the event page). Code check L2.
   const lineupFilmIds = [...new Set(lineups.map((x) => x.film_id))];
   const watchable = lineupFilmIds.length
-    ? new Set((await readableFilms(env, await watcher(env, v), `f.id in (${lineupFilmIds.map((_, i) => `?${i + 8}`).join(', ')})`, lineupFilmIds)).map((f) => f.id))
+    ? new Set((await readableIn(env, await watcher(env, v), lineupFilmIds)).map((f) => f.id))
     : new Set();
   const people = await cards(env, v, lineups.filter((x) => watchable.has(x.film_id)).map((x) => x.member_id));
   const waitingBy = new Map(waiting.map((x) => [x.event_id, Number(x.n)]));
@@ -122,7 +133,7 @@ async function getEvent(env, actor, params) {
     order by case status when 'approved' then 0 when 'waiting' then 1 when 'declined' then 2 else 3 end, position, created_at`).bind(e.id).all();
   const filmIds = [...new Set(entries.map((n) => n.film_id))];
   // The films' own rule decides who can watch each one (films.js); a film the reader can't watch is left out of the lineup.
-  const films = filmIds.length ? await readableFilms(env, c, `f.id in (${filmIds.map((_, i) => `?${i + 8}`).join(', ')})`, filmIds) : [];
+  const films = await readableIn(env, c, filmIds);
   const [rows, configs, people, mine] = await Promise.all([filmRows(env, c, films), latestConfigs(env, filmIds), cards(env, v, entries.map((n) => n.member_id)), myEntries(env, v, [e.id])]);
   const raw = new Map(films.map((f) => [f.id, f]));
   const filmBy = new Map(rows.map((f) => [f.id, { ...f, ...pickInsight(raw.get(f.id)) }]));
