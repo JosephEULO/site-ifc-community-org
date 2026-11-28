@@ -3,9 +3,10 @@ import type { ReactNode } from 'react';
 /**
  * Film-style illustrated icons (Joey, 2026-11-26: "Film-style", over gold tiles): a slate, a stopwatch, a film reel,
  * a signed contract, a velvet rope, theatre masks, a director's chair, a film camera, a film strip, a ticket and the
- * Rooms stage door, plus a headshot, script pages, speech bubbles and walkie-talkies for the SparkScore card. Drawn here for the Collective in its logo gold with warm shading and a touch of velvet red, flat
- * shapes only (no gradients or ids, so many can sit on one page). Decorative: the text beside each one says what it
- * means. Hover glow comes from the card around it (see FILM_ICON_HOVER).
+ * Rooms stage door, plus a headshot, script pages, speech bubbles and walkie-talkies for the SparkScore card. Drawn
+ * here for the Collective in its logo gold with warm shading and a touch of velvet red, flat shapes only (no
+ * gradients or ids, so many can sit on one page). Decorative: the text beside each one says what it means. Hover
+ * glow comes from the card around it (see FILM_ICON_HOVER).
  */
 
 const G = '#FCC01A'; // logo gold

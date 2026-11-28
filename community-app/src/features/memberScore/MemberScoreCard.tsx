@@ -92,12 +92,12 @@ function ScoreRing({ score, label }: { score: number; label: string }) {
         <circle cx="50" cy="50" r={r} fill="none" strokeWidth="8" strokeLinecap="round" stroke={`url(#${gradId})`}
           className={`drop-shadow-[0_0_4px_var(--color-tungsten)] transition-[stroke-dashoffset] ${motion}`}
           strokeDasharray={c} strokeDashoffset={c * (1 - shown / 100)} />
-        {shown > 0 && (
-          <g className={`transition-transform ${motion}`} style={{ transform: `rotate(${(shown / 100) * 360}deg)`, transformOrigin: '50px 50px' }}>
-            <circle cx={50 + r} cy="50" r="5" className="fill-tungsten/30" />
-            <circle cx={50 + r} cy="50" r="2.6" className="fill-text" />
-          </g>
-        )}
+        {/* Always drawn, so it starts at 12 o'clock and rides the arc as it fills (Code check L1). Hidden at zero. */}
+        <g className={clsx('transition-[transform,opacity]', motion, shown > 0 ? 'opacity-100' : 'opacity-0')}
+          style={{ transform: `rotate(${(shown / 100) * 360}deg)`, transformOrigin: '50px 50px' }}>
+          <circle cx={50 + r} cy="50" r="5" className="fill-tungsten/30" />
+          <circle cx={50 + r} cy="50" r="2.6" className="fill-text" />
+        </g>
       </svg>
       <span aria-hidden className="relative flex flex-col items-center leading-none">
         <span className="text-[2.6rem] font-semibold tabular-nums text-text">{fmtNumber(score)}</span>
