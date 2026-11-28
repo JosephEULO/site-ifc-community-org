@@ -72,10 +72,39 @@ async function latestConfigs(env, filmIds) {
   return new Map(rows.map((r) => [r.film_id, { categories: parse(r.categories) ?? [], questions: parse(r.questions) ?? [] }]));
 }
 
+/** The cover picture (migration 0024), or an older cover link shown as one. */
+const coverOf = (e) => parse(e.cover) ?? (e.cover_url ? { url: e.cover_url, focusX: 50, focusY: 50, zoom: 1 } : null);
 const eventRow = (e) => ({
   id: e.id, title: e.title, description: e.description, starts_at: e.starts_at, place: e.place, submissions_close_at: e.submissions_close_at,
-  slots: e.slots, max_minutes: e.max_minutes, cover_url: e.cover_url, status: e.status, accepting: accepting(e), created_at: e.created_at, updated_at: e.updated_at,
+  slots: e.slots, max_minutes: e.max_minutes, cover_url: e.cover_url, cover: coverOf(e), status: e.status, accepting: accepting(e), created_at: e.created_at, updated_at: e.updated_at,
 });
+
+/** A picture from the picture editor: where it is (a path in the pictures bucket, or an https link) and its crop. */
+const num = (x, lo, hi, dflt) => (typeof x === 'number' && Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : dflt);
+function cleanCover(p) {
+  if (p === null || p === undefined) return null;
+  if (typeof p !== 'object' || Array.isArray(p)) refuse('That picture can’t be used.');
+  const path = typeof p.path === 'string' ? p.path.trim() : '';
+  const url = typeof p.url === 'string' ? p.url.trim() : '';
+  const where = path && path.length <= 300 && !path.includes('..') && !path.startsWith('/') && /^[\w./-]+$/.test(path) ? { path }
+    : url && url.length <= 1000 && /^https:\/\/[^\s]+$/.test(url) ? { url } : null;
+  if (!where) refuse('That picture can’t be used.');
+  return { ...where, focusX: num(p.focusX, 0, 100, 50), focusY: num(p.focusY, 0, 100, 50), zoom: num(p.zoom, 1, 3, 1) };
+}
+
+/** The Super Admin sets or removes an event's cover picture. Uploading it is checked by media.js (kind rough_cut_event). */
+async function setCover(env, actor, params, request) {
+  const v = await viewerOf(env, actor);
+  const e = isId(params.id) ? await env.DB.prepare('select id, title, cover from rough_cut_events where id = ?1').bind(params.id).first() : null;
+  if (!e) refuse("That event isn't here.");
+  const cover = cleanCover((await readJson(request)).cover);
+  await env.DB.batch([
+    // A removed cover clears the older link too, so it doesn't come back.
+    env.DB.prepare(`update rough_cut_events set cover = ?2, ${cover ? '' : 'cover_url = null, '}updated_at = ?3 where id = ?1`).bind(e.id, cover ? JSON.stringify(cover) : null, nowIso()),
+    auditStatement(env, v.id, 'rough_cut_events', `${cover ? 'Changed' : 'Removed'} the cover picture of the Rough Cuts event "${e.title}"`, { kind: 'film', target: e.id }),
+  ]);
+  return json(true);
+}
 
 /** The reader's own entry in each event (not withdrawn), newest first. */
 async function myEntries(env, v, eventIds) {
@@ -326,6 +355,7 @@ export const roughCutEventRoutes = [
   { method: 'GET', path: '/rough-cut-events/my-films', module: 'rough_cut_events', allow: member, handler: ({ env, actor }) => myEligibleFilms(env, actor) },
   { method: 'GET', path: '/rough-cut-events/:id', module: 'rough_cut_events', allow: anyone, handler: ({ env, actor, params }) => getEvent(env, actor, params) },
   { method: 'POST', path: '/rough-cut-events/:id/edit', module: 'rough_cut_events', allow: superAdmin, handler: ({ env, actor, params, request }) => run(() => editEvent(env, actor, params, request)) },
+  { method: 'POST', path: '/rough-cut-events/:id/cover', module: 'rough_cut_events', allow: superAdmin, handler: ({ env, actor, params, request }) => run(() => setCover(env, actor, params, request)) },
   { method: 'POST', path: '/rough-cut-events/:id/entries', module: 'rough_cut_events', allow: member, handler: ({ env, actor, params, request }) => run(() => sendFilm(env, actor, params, request)) },
   { method: 'POST', path: '/rough-cut-events/:id/lineup', module: 'rough_cut_events', allow: superAdmin, handler: ({ env, actor, params, request }) => run(() => orderLineup(env, actor, params, request)) },
   { method: 'POST', path: '/rough-cut-event-entries/:id/withdraw', module: 'rough_cut_events', allow: member, handler: ({ env, actor, params }) => run(() => withdrawEntry(env, actor, params)) },

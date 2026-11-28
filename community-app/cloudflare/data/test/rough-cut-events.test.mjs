@@ -181,3 +181,30 @@ test('film lookups go in batches D1 accepts (at most 100 bound values; code chec
   assert.ok(calls.every((x) => 7 + x.n <= 100), 'each query stays within 100 values');
   assert.match(calls[1].extra, /^f\.id in \(\?8, /);
 });
+
+test('the Super Admin uploads and changes an event cover picture; members cannot (migration 0024)', async () => {
+  const ev3 = (await post(admin, '/rough-cut-events', event({ title: 'Cover Night' }))).body;
+  const FILE = 'a1b2c3d4e5f6.webp';
+  const can = async (who, kind = 'rough_cut_event', owner = ev3) => (await post(who, '/media/can-upload', { path: `${who.id}/picture/${kind}/${owner}/banner/${FILE}` })).body.allowed;
+  assert.equal(await can(admin), true, 'the Super Admin may upload a cover');
+  assert.equal(await can(mod), false, 'moderators may not');
+  assert.equal(await can(ana), false, 'members may not');
+  assert.equal(await can(admin, 'rough_cut_event', '00000000-0000-4000-8000-000000000000'), false, 'only for an event that exists');
+
+  const cover = { path: `rough_cut_event/${ev3}/banner/1200/${FILE}`, focusX: 30, focusY: 60, zoom: 1.4 };
+  assert.equal((await post(ana, `/rough-cut-events/${ev3}/cover`, { cover })).status, 403);
+  assert.deepEqual((await post(admin, `/rough-cut-events/${ev3}/cover`, { cover: { path: '../x' } })).body.errors, ['That picture can’t be used.']);
+  assert.deepEqual((await post(admin, `/rough-cut-events/${ev3}/cover`, { cover: { url: 'http://insecure.example/x.jpg' } })).body.errors, ['That picture can’t be used.']);
+  assert.equal((await post(admin, `/rough-cut-events/${ev3}/cover`, { cover: { ...cover, zoom: 9, extra: 'dropped' } })).status, 200);
+  const card = (await get(ana, '/rough-cut-events')).body.find((e) => e.id === ev3);
+  assert.deepEqual(card.cover, { ...cover, zoom: 3 }, 'the crop is kept and limited; nothing else is stored');
+  assert.deepEqual((await get(ana, `/rough-cut-events/${ev3}`)).body.cover, { ...cover, zoom: 3 });
+
+  // An event that only has an older cover link shows it as its cover; removing the cover clears both.
+  await w.db.prepare('update rough_cut_events set cover = null, cover_url = ?2 where id = ?1').bind(ev3, 'https://pictures.example/old.jpg').run();
+  assert.deepEqual((await get(ana, `/rough-cut-events/${ev3}`)).body.cover, { url: 'https://pictures.example/old.jpg', focusX: 50, focusY: 50, zoom: 1 });
+  await post(admin, `/rough-cut-events/${ev3}/cover`, { cover: null });
+  const row = await w.db.prepare('select cover, cover_url from rough_cut_events where id = ?1').bind(ev3).first();
+  assert.deepEqual(row, { cover: null, cover_url: null });
+  assert.equal((await get(ana, `/rough-cut-events/${ev3}`)).body.cover, null);
+});

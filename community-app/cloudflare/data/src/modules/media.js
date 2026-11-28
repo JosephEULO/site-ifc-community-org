@@ -94,6 +94,8 @@ async function canWritePicture(env, v, kind, owner, slot) {
     case 'hero': return uuid && (await exists(env, 'hero_sliders', owner)) && canEditHero(env, v, owner);
     case 'site': return SITE_SLOTS.includes(owner) && v.superAdmin;
     case 'resource': return uuid && (await exists(env, 'resources', owner)) && v.staff;
+    // Rough Cuts Events (migration 0024): an event's cover picture, the Super Admin's to change.
+    case 'rough_cut_event': return uuid && (await exists(env, 'rough_cut_events', owner)) && v.superAdmin;
     default: return false;
   }
 }
