@@ -169,3 +169,15 @@ test('a film the viewer may not watch stays out of the lineup', async () => {
   assert.equal((await cardFor(ana)).approved_count, 1);
   assert.deepEqual((await cardFor(dee)).lineup_people.map((p) => p.id), [dee.id]);
 });
+
+test('film lookups go in batches D1 accepts (at most 100 bound values; code check M1)', async () => {
+  const { readableIn, FILM_BATCH } = await import('../src/modules/roughCutEvents.js');
+  const calls = [];
+  const fake = async (_env, _c, extra, binds) => { calls.push({ extra, n: binds.length }); return binds.map((id) => ({ id })); };
+  const ids = Array.from({ length: 205 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`);
+  const got = await readableIn({}, {}, [...ids, ids[0]], fake);
+  assert.equal(got.length, 205, 'every film once');
+  assert.deepEqual(calls.map((x) => x.n), [FILM_BATCH, FILM_BATCH, 45]);
+  assert.ok(calls.every((x) => 7 + x.n <= 100), 'each query stays within 100 values');
+  assert.match(calls[1].extra, /^f\.id in \(\?8, /);
+});
