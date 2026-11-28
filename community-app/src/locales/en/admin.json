@@ -290,6 +290,10 @@
       "label": "Rough Cuts events",
       "description": "The Super Admin makes screening events on the Rough Cuts page. Members send one of their Rough Cuts shared with feedback; the Super Admin approves or declines each one, and approved films make the event’s lineup in the order set. Members can withdraw their own film. Nothing is deleted: past events are archived. Off: no events show and none can be sent. Starts off."
     },
+    "screening_film_details": {
+      "label": "Film details in the Screening Room",
+      "description": "On the Screening Room’s Submit a film form, and when editing a Screening Room film, members can add optional details: a poster image, a synopsis (up to 4,000 characters), genre and format from dropdowns, year, credits for director, writer and DoP (linked to a member’s profile when they’re in the community, a typed name otherwise), festivals and awards, a trailer link, language and subtitles, and a content advisory. The film page shows them, with the festivals as laurels and the poster beside the title, and the Screening Room can be filtered by genre, format, runtime and year. Off: the form and pages look as before; details already added are kept for when it’s back on. Starts off."
+    },
     "screening": {
       "label": "Screening room",
       "description": "Finished films by embedded link, listed by a moderator, with feedback, votes and awards."

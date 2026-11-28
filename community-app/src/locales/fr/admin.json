@@ -290,6 +290,10 @@
       "label": "Événements Rough Cuts",
       "description": "Le Super Admin crée des événements de projection sur la page Rough Cuts. Les membres envoient un de leurs Rough Cuts partagés avec retours ; le Super Admin accepte ou refuse chacun, et les films acceptés forment le programme de l’événement dans l’ordre choisi. Les membres peuvent retirer leur propre film. Rien n’est supprimé : les événements passés sont archivés. Désactivé : aucun événement ne s’affiche et aucun film ne peut être envoyé. Désactivé au départ."
     },
+    "screening_film_details": {
+      "label": "Détails des films dans la Salle de projection",
+      "description": "Dans le formulaire Proposer un film de la Salle de projection, et en modifiant un film de la Salle, les membres peuvent ajouter des détails facultatifs : une affiche, un synopsis (jusqu’à 4 000 caractères), le genre et le format dans des listes, l’année, les crédits de réalisation, scénario et direction photo (liés au profil d’un membre s’il est dans la communauté, sinon un nom tapé), festivals et prix, un lien de bande-annonce, la langue et les sous-titres, et un avertissement sur le contenu. La page du film les affiche, avec les festivals en lauriers et l’affiche à côté du titre, et la Salle peut être filtrée par genre, format, durée et année. Désactivé : le formulaire et les pages restent comme avant ; les détails déjà ajoutés sont gardés pour sa réactivation. Désactivé au départ."
+    },
     "screening": {
       "label": "Salle de projection",
       "description": "Films terminés par lien intégré, ajoutés par un modérateur, avec retours, votes et prix."

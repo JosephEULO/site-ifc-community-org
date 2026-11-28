@@ -11,7 +11,8 @@ import { call, type DataError } from '../api/cloudflareClient';
 import { GUIDE_PROFILE_ID } from '../guide/types';
 import type * as Mock from './mockCollab';
 import { cleanInsightConfig, filmProblems, insightProblems } from './mockCollab';
-import type { Film, FilmFeedback, FilmVersion, InsightConfig, InsightNote, MemberCard } from './types';
+import { cleanFilmDetails, filmDetailsProblems } from './filmDetails';
+import type { CreditRole, Film, FilmDetails, FilmFeedback, FilmVersion, InsightConfig, InsightNote, MemberCard } from './types';
 
 const fail = <T,>(e: DataError): WriteResult<T> => ({ ok: false, errors: e.errors });
 const uid = (v: Viewer) => v.member?.id ?? null;
@@ -39,13 +40,26 @@ export interface FilmRow {
   id: string; kind: Film['kind']; title: string; logline: string; video_url: string; runtime_minutes: number | null; credits: string; feedback_wanted: string;
   audience: Film['audience']; challenge_id: string | null; status: Film['status']; review_note: string | null; created_at: string; listed_at: string | null;
   owner: CardRow | null; awards: { id: string; title: string }[]; insight?: boolean; votes: number; mine: boolean; synopsis?: string;
+  /** screening_film_details: a Screening Room film's details, only while the switch is on. */
+  details?: DetailsRow;
 }
+interface DetailsRow {
+  poster: { bucket: 'post-images'; path: string } | null; genre: string; format: string; release_year: number | null;
+  people: { role: CreditRole; name: string; member: CardRow | null }[]; laurels: FilmDetails['laurels'];
+  trailer_url: string; language: string; subtitles: string; content_advisory: string;
+}
+const toDetails = (d: DetailsRow): FilmDetails => ({
+  poster: d.poster ?? null, genre: d.genre ?? '', format: d.format ?? '', releaseYear: d.release_year ?? null,
+  people: (d.people ?? []).map((p) => ({ role: p.role, name: p.name, member: toCard(p.member) })), laurels: d.laurels ?? [],
+  trailerUrl: d.trailer_url ?? '', language: d.language ?? '', subtitles: d.subtitles ?? '', contentAdvisory: d.content_advisory ?? '',
+});
 export const toFilm = (r: FilmRow): Film => ({
   id: r.id, kind: r.kind, owner: toCard(r.owner) ?? DELETED, title: r.title, logline: r.logline, videoUrl: r.video_url, runtimeMinutes: r.runtime_minutes, credits: r.credits,
   feedbackWanted: r.feedback_wanted, audience: r.audience, challengeId: r.challenge_id, status: r.status, reviewNote: r.review_note, createdAt: r.created_at, listedAt: r.listed_at,
   votes: Number(r.votes ?? 0), votedByMe: Boolean(r.mine), awards: r.awards ?? [],
   ...(r.insight ? { insight: true } : {}),
   synopsis: r.synopsis ?? '',
+  ...(r.details ? { details: toDetails(r.details) } : {}),
 });
 
 export const listFilms: typeof Mock.listFilms = async (_claimed, kind) => (await quiet<FilmRow[]>(`/films?kind=${id(kind)}`, [])).map(toFilm);
@@ -55,14 +69,15 @@ export const getFilm: typeof Mock.getFilm = async (_claimed, filmId) => {
 };
 export const challengeEntries: typeof Mock.challengeEntries = async (_claimed, challengeId) => (await quiet<FilmRow[]>(`/challenge-films/${id(challengeId)}`, [])).map(toFilm);
 export const submitFilm: typeof Mock.submitFilm = async (_claimed, input) => {
-  const errors = filmProblems(input);
+  const details = cleanFilmDetails(input);
+  const errors = [...filmProblems(input), ...filmDetailsProblems(details)];
   if (errors.length) return { ok: false, errors };
-  return value(await call<string>('/films', { body: input }));
+  return value(await call<string>('/films', { body: { ...input, ...details } }));
 };
 export const reviewFilm: typeof Mock.reviewFilm = async (_claimed, filmId, decision, note) => done(await call(`/films/${id(filmId)}/review`, { body: { decision, note } }));
 export const withdrawFilm: typeof Mock.withdrawFilm = async (_claimed, filmId) => done(await call(`/films/${id(filmId)}/withdraw`, { body: {} }));
 /** The owner, community moderators and the Super Admin; the data service checks again and logs a staff edit. */
-export const updateFilm: typeof Mock.updateFilm = async (_claimed, filmId, input) => done(await call(`/films/${id(filmId)}/edit`, { body: input }));
+export const updateFilm: typeof Mock.updateFilm = async (_claimed, filmId, input) => done(await call(`/films/${id(filmId)}/edit`, { body: { ...input, ...cleanFilmDetails(input) } }));
 
 interface FeedbackRow { id: string; body: string; at_seconds: number | null; created_at: string; hidden_at: string | null; author: CardRow | null }
 export const listFeedback: typeof Mock.listFeedback = async (_claimed, filmId) =>

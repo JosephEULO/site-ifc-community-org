@@ -7,6 +7,8 @@ import { AdminDialog, Errors, inputClass, labelClass } from '../admin/AdminDialo
 import { useAdminMutation } from '../admin/useAdminMutation';
 import { useT } from '@/core/i18n';
 import { LoglineSynopsis } from '../insight/LoglineSynopsis';
+import { detailsInputOf, pickDetails } from '@/core/collab/filmDetails';
+import { FilmDetailsFields, filmDetailsOn } from './FilmDetails';
 
 /**
  * Edit a film's words (Joey, 2026-11-14): its filmmaker, community moderators and the Super Admin. The server checks
@@ -20,6 +22,8 @@ export function EditFilmDialog({ film, onClose }: { film: Film; onClose: () => v
   const start: FilmEdit = {
     title: film.title, logline: film.logline, ...(FILM_SYNOPSIS && film.kind === 'rough_cut' ? { synopsis: film.synopsis ?? '' } : {}), runtimeMinutes: film.runtimeMinutes, credits: film.credits, feedbackWanted: film.feedbackWanted,
     ...(film.insight && insight ? { genre: insight.genre, format: insight.format, stage: insight.stage, director: insight.director, statement: insight.statement } : {}),
+    // screening_film_details (Joey, 2026-11-28): a Screening Room film's details, while the switch is on.
+    ...(filmDetailsOn(film.kind) ? detailsInputOf(film) : {}),
   };
   return <Form film={film} start={start} onClose={onClose} staff={film.owner.id !== viewer.member?.id} />;
 }
@@ -31,6 +35,10 @@ function Form({ film, start, staff, onClose }: { film: Film; start: FilmEdit; st
   const set = <K extends keyof FilmEdit>(k: K, v: FilmEdit[K]) => setInput((i) => ({ ...i, [k]: v }));
   const send = useAdminMutation(() => updateFilm(viewer, film.id, input), onClose);
   const insight = Boolean(film.insight);
+  const withDetails = filmDetailsOn(film.kind);
+  const [busy, setBusy] = useState(false);
+  const runtimeLabel = (detailed: boolean) => (detailed ? t('FilmDetails.runtimeMinutes') : t('SubmitFilmDialog.runtime'));
+  const runtimeField = <label className={labelClass}>{runtimeLabel(withDetails)}<input type="number" min={1} max={300} value={input.runtimeMinutes ?? ''} onChange={(e) => set('runtimeMinutes', e.target.value ? Number(e.target.value) : null)} className={inputClass} /></label>;
   return (
     <AdminDialog
       title={t('EditFilmDialog.title')}
@@ -42,7 +50,9 @@ function Form({ film, start, staff, onClose }: { film: Film; start: FilmEdit; st
         {FILM_SYNOPSIS && film.kind === 'rough_cut'
           ? <LoglineSynopsis logline={input.logline} synopsis={input.synopsis ?? ''} onLogline={(v) => set('logline', v)} onSynopsis={(v) => set('synopsis', v)} />
           : <label className={labelClass}>{t('SubmitFilmDialog.logline')}<textarea value={input.logline} rows={2} maxLength={300} onChange={(e) => set('logline', e.target.value)} className={inputClass} /></label>}
-        <label className={labelClass}>{t('SubmitFilmDialog.runtime')}<input type="number" min={1} max={300} value={input.runtimeMinutes ?? ''} onChange={(e) => set('runtimeMinutes', e.target.value ? Number(e.target.value) : null)} className={inputClass} /></label>
+        {withDetails
+          ? <FilmDetailsFields value={pickDetails(input)} title={input.title} runtime={runtimeField} onChange={(d) => setInput((i) => ({ ...i, ...d }))} onBusy={setBusy} />
+          : runtimeField}
         {insight && (
           <>
             <div className="grid gap-3 sm:grid-cols-3">
@@ -54,10 +64,10 @@ function Form({ film, start, staff, onClose }: { film: Film; start: FilmEdit; st
             <label className={labelClass}>{t('EditFilmDialog.statement')}<textarea value={input.statement ?? ''} rows={3} maxLength={1500} onChange={(e) => set('statement', e.target.value)} className={inputClass} /></label>
           </>
         )}
-        <label className={labelClass}>{t('SubmitFilmDialog.credits')}<textarea value={input.credits} rows={3} maxLength={1500} onChange={(e) => set('credits', e.target.value)} className={inputClass} /></label>
+        <label className={labelClass}>{withDetails ? t('FilmDetails.otherCredits') : t('SubmitFilmDialog.credits')}<textarea value={input.credits} rows={3} maxLength={1500} onChange={(e) => set('credits', e.target.value)} className={inputClass} /></label>
         {film.kind === 'rough_cut' && !insight && <label className={labelClass}>{t('SubmitFilmDialog.notesWanted')}<input value={input.feedbackWanted} maxLength={500} onChange={(e) => set('feedbackWanted', e.target.value)} className={inputClass} /></label>}
         <Errors errors={send.errors} />
-        <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={onClose}>{t('common:cancel')}</Button><Button type="submit" disabled={send.pending}>{t('EditFilmDialog.save')}</Button></div>
+        <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={onClose}>{t('common:cancel')}</Button><Button type="submit" disabled={send.pending || busy}>{t('EditFilmDialog.save')}</Button></div>
       </form>
     </AdminDialog>
   );

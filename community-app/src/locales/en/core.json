@@ -630,5 +630,21 @@
     "buttonLabel": "Keep the button label to {{max}} characters.",
     "shade": "The gradient goes from 0 to {{max}}%.",
     "interval": "Each slide shows for {{min}} to {{max}} seconds."
+  },
+  "FilmDetails": {
+    "genre": "Choose a genre from the list.",
+    "format": "Choose a format from the list.",
+    "year": "The year is 1888 to {{max}}.",
+    "people": "Add up to {{max}} credits.",
+    "role": "Choose director, writer or DoP for each credit.",
+    "name": "Give each credit a name (up to {{max}} characters).",
+    "laurels": "Add up to {{max}} festivals and awards.",
+    "festival": "Name each festival (2 to {{max}} characters).",
+    "award": "Each award or selection is up to {{max}} characters.",
+    "laurelYear": "A festival year is 1888 to {{max}}.",
+    "trailer": "The trailer link is a YouTube or Vimeo address.",
+    "language": "Language is up to {{max}} characters.",
+    "subtitles": "Subtitles is up to {{max}} characters.",
+    "advisory": "The content advisory is up to {{max}} characters."
   }
 }

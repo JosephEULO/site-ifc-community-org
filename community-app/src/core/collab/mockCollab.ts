@@ -33,7 +33,11 @@ import {
   type Film, type FilmEdit, type FilmFeedback, type FilmKind, type Job, type JoinRequest, type LoungeMessage, type MemberCard, type ChatImageInput, type MessageReaction, type NewCastingCall, type NewFilm,
   type NewJob, type MyApplication, type MyPostings, type ListingRef, listingKey, CASTING_ROLE_LIMITS, type ProjectDetail, type TeamMember, INSIGHT_CATEGORIES, type FilmVersion, type InsightCategory, type InsightConfig,
   type InsightFilm, type InsightNote, type InsightQuestion, type InsightViewCounts, type NewInsightFilm, type NoteInput,
+  type FilmDetails, type FilmDetailsInput, type FilmPerson,
 } from './types';
+import { cleanFilmDetails, EMPTY_DETAILS, FILM_DETAILS_SWITCH, filmDetailsProblems } from './filmDetails';
+import lateShiftPoster from '../../assets/demo/poster-late-shift.svg';
+import lastFerryPoster from '../../assets/demo/poster-last-ferry.svg';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 120;
 const delay = <T,>(value: T): Promise<T> => new Promise((resolve) => setTimeout(() => resolve(value), LATENCY_MS));
@@ -66,7 +70,9 @@ interface StoredRequest { id: string; projectId: string; requesterId: string; ro
 interface StoredCall extends Omit<CastingCall, 'postedBy'> { postedById: string }
 interface StoredJob extends Omit<Job, 'postedBy'> { postedById: string }
 interface StoredApplication extends Omit<Application, 'applicant'> { applicantId: string }
-interface StoredFilm extends Omit<Film, 'owner' | 'votes' | 'votedByMe' | 'awards'> { ownerId: string }
+/** screening_film_details: credits keep the linked member's id; the view turns it into their card. */
+interface StoredDetails extends Omit<FilmDetails, 'people'> { people: { role: FilmPerson['role']; name: string; memberId: string | null }[] }
+interface StoredFilm extends Omit<Film, 'owner' | 'votes' | 'votedByMe' | 'awards' | 'details'> { ownerId: string; details?: StoredDetails }
 interface StoredFeedback { id: string; filmId: string; authorId: string; body: string; atSeconds: number | null; createdAt: string; hidden?: boolean }
 interface StoredInsight { filmId: string; genre: string; format: string; stage: string; director: string; statement: string; opensAt: string | null; closesAt: string | null }
 interface StoredVersion extends FilmVersion { filmId: string }
@@ -159,13 +165,25 @@ function sample(): State {
     applications: [],
     savedListings: [],
     films: [
-      { id: 'film-late-shift', kind: 'screening', ownerId: 'm-amara', title: 'Late Shift', logline: 'A diner waitress has one night to decide whether to leave town.', videoUrl: REEL, runtimeMinutes: 11, credits: 'Written and directed by Amara Lin', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(9 * DAY), listedAt: ago(8 * DAY) },
-      { id: 'film-ferry', kind: 'screening', ownerId: 'm-dev', title: 'Last Ferry', logline: 'Two strangers miss the last ferry to Staten Island and talk until dawn.', videoUrl: REEL, runtimeMinutes: 14, credits: 'Directed by Dev Patel-Rios', feedbackWanted: '', audience: 'members', challengeId: challenge?.id ?? null, status: 'listed', reviewNote: null, createdAt: ago(6 * DAY), listedAt: ago(5 * DAY) },
+      { id: 'film-late-shift', kind: 'screening', ownerId: 'm-amara', title: 'Late Shift', logline: 'A diner waitress has one night to decide whether to leave town.', videoUrl: REEL, runtimeMinutes: 11, credits: 'Written and directed by Amara Lin', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(9 * DAY), listedAt: ago(8 * DAY),
+        // Sample details for screening_film_details (shown only while it's on). The festivals are made up, like the film.
+        synopsis: 'Nadia has waited tables at the Starlite Diner for six years. Tonight her brother calls from a bus station two states away with a seat saved beside him. Between the last regulars and the first delivery truck, she has until sunrise to decide whether to go.',
+        details: { poster: { bucket: 'post-images', path: lateShiftPoster, url: lateShiftPoster }, genre: 'drama', format: 'short', releaseYear: 2025,
+          people: [{ role: 'director', name: 'Amara Lin', memberId: 'm-amara' }, { role: 'writer', name: 'Amara Lin', memberId: 'm-amara' }, { role: 'dop', name: 'Rosa Delgado', memberId: 'm-rosa' }],
+          laurels: [{ festival: 'Hudson Shorts Night', award: 'Official Selection', year: 2025 }, { festival: 'Garden State Film Days', award: 'Best Short', year: 2025 }],
+          trailerUrl: '', language: 'English', subtitles: 'Spanish', contentAdvisory: 'Brief strong language' } },
+      { id: 'film-ferry', kind: 'screening', ownerId: 'm-dev', title: 'Last Ferry', logline: 'Two strangers miss the last ferry to Staten Island and talk until dawn.', videoUrl: REEL, runtimeMinutes: 14, credits: 'Directed by Dev Patel-Rios', feedbackWanted: '', audience: 'members', challengeId: challenge?.id ?? null, status: 'listed', reviewNote: null, createdAt: ago(6 * DAY), listedAt: ago(5 * DAY),
+        details: { poster: { bucket: 'post-images', path: lastFerryPoster, url: lastFerryPoster }, genre: 'romance', format: 'short', releaseYear: 2024,
+          people: [{ role: 'director', name: 'Dev Patel-Rios', memberId: 'm-dev' }, { role: 'writer', name: 'Jo Marsh', memberId: null }],
+          laurels: [{ festival: 'Harbor Lights Festival', award: 'Audience Award', year: 2024 }], trailerUrl: '', language: 'English', subtitles: '', contentAdvisory: '' } },
       // Four finished films for the Screening room (Joey, 2026-11-14): Blender Foundation open movies, free to show
       // with credit under Creative Commons Attribution, shared as sample entries.
-      { id: 'film-sintel', kind: 'screening', ownerId: 'm-joseph', title: 'Sintel', logline: 'A young woman searches a harsh world for the baby dragon she raised and lost.', videoUrl: 'https://www.youtube.com/watch?v=eRsGyueVLvQ', runtimeMinutes: 15, credits: 'Directed by Colin Levy. A Blender Foundation open movie (2010), licensed CC BY 3.0. Sample entry shared by the Indie Film Collective.', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(4 * DAY), listedAt: ago(4 * DAY) },
-      { id: 'film-tears-of-steel', kind: 'screening', ownerId: 'm-joseph', title: 'Tears of Steel', logline: 'In a future Amsterdam, a group of scientists try to save the world by reliving one painful breakup.', videoUrl: 'https://www.youtube.com/watch?v=R6MlUcmOul8', runtimeMinutes: 12, credits: 'Directed by Ian Hubert. A Blender Foundation open movie (2012), licensed CC BY 3.0. Sample entry shared by the Indie Film Collective.', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(3 * DAY), listedAt: ago(3 * DAY) },
-      { id: 'film-cosmos-laundromat', kind: 'screening', ownerId: 'm-joseph', title: 'Cosmos Laundromat', logline: 'A suicidal sheep on a desolate island meets a salesman who offers him the gift of a lifetime.', videoUrl: 'https://www.youtube.com/watch?v=Y-rmzh0PI3c', runtimeMinutes: 12, credits: 'Directed by Mathieu Auvray. A Blender Institute open movie (2015), licensed CC BY 4.0. Sample entry shared by the Indie Film Collective.', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(2 * DAY), listedAt: ago(2 * DAY) },
+      { id: 'film-sintel', kind: 'screening', ownerId: 'm-joseph', title: 'Sintel', logline: 'A young woman searches a harsh world for the baby dragon she raised and lost.', videoUrl: 'https://www.youtube.com/watch?v=eRsGyueVLvQ', runtimeMinutes: 15, credits: 'Directed by Colin Levy. A Blender Foundation open movie (2010), licensed CC BY 3.0. Sample entry shared by the Indie Film Collective.', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(4 * DAY), listedAt: ago(4 * DAY),
+        details: { poster: null, genre: 'fantasy', format: 'short', releaseYear: 2010, people: [{ role: 'director', name: 'Colin Levy', memberId: null }], laurels: [], trailerUrl: '', language: 'English', subtitles: '', contentAdvisory: '' } },
+      { id: 'film-tears-of-steel', kind: 'screening', ownerId: 'm-joseph', title: 'Tears of Steel', logline: 'In a future Amsterdam, a group of scientists try to save the world by reliving one painful breakup.', videoUrl: 'https://www.youtube.com/watch?v=R6MlUcmOul8', runtimeMinutes: 12, credits: 'Directed by Ian Hubert. A Blender Foundation open movie (2012), licensed CC BY 3.0. Sample entry shared by the Indie Film Collective.', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(3 * DAY), listedAt: ago(3 * DAY),
+        details: { poster: null, genre: 'sci_fi', format: 'short', releaseYear: 2012, people: [{ role: 'director', name: 'Ian Hubert', memberId: null }], laurels: [], trailerUrl: '', language: 'English', subtitles: '', contentAdvisory: '' } },
+      { id: 'film-cosmos-laundromat', kind: 'screening', ownerId: 'm-joseph', title: 'Cosmos Laundromat', logline: 'A suicidal sheep on a desolate island meets a salesman who offers him the gift of a lifetime.', videoUrl: 'https://www.youtube.com/watch?v=Y-rmzh0PI3c', runtimeMinutes: 12, credits: 'Directed by Mathieu Auvray. A Blender Institute open movie (2015), licensed CC BY 4.0. Sample entry shared by the Indie Film Collective.', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(2 * DAY), listedAt: ago(2 * DAY),
+        details: { poster: null, genre: 'animation', format: 'short', releaseYear: 2015, people: [{ role: 'director', name: 'Mathieu Auvray', memberId: null }], laurels: [], trailerUrl: '', language: 'English', subtitles: '', contentAdvisory: '' } },
       { id: 'film-spring', kind: 'screening', ownerId: 'm-joseph', title: 'Spring', logline: 'A shepherd girl and her dog face ancient spirits to bring back the cycle of life.', videoUrl: 'https://www.youtube.com/watch?v=WhWc3b3KhnY', runtimeMinutes: 8, credits: 'Directed by Andy Goralczyk. A Blender Animation Studio open movie (2019), licensed CC BY 4.0. Sample entry shared by the Indie Film Collective.', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(DAY), listedAt: ago(DAY) },
       sampleInsight().film,
       { id: 'film-pending', kind: 'screening', ownerId: 'm-june', title: 'Signal', logline: 'A radio host gets a call from herself, twenty years older.', videoUrl: REEL, runtimeMinutes: 9, credits: 'June Park', feedbackWanted: '', audience: 'members', challengeId: null, status: 'pending', reviewNote: null, createdAt: ago(DAY), listedAt: null },
@@ -1024,10 +1042,28 @@ function canWatch(v: Viewer, f: StoredFilm): boolean {
   return f.audience === 'members' ? true : f.audience === 'filmmakers' ? meets(v, 'filmmaker') : false;
 }
 
+const detailsOn = () => adminStore.isModuleOn(FILM_DETAILS_SWITCH);
+
 function filmView(v: Viewer, f: StoredFilm): Film {
-  const { ownerId, ...rest } = f;
+  const { ownerId, details, ...rest } = f;
   const votes = state.votes.filter((x) => x.filmId === f.id);
-  return { ...rest, owner: cardOf(ownerId)!, votes: votes.length, votedByMe: votes.some((x) => x.memberId === v.member?.id), awards: state.awards.filter((a) => a.filmId === f.id).map((a) => ({ id: a.id, title: a.title })) };
+  const shown: FilmDetails | undefined = f.kind === 'screening' && detailsOn()
+    ? { ...EMPTY_DETAILS, ...details, people: (details?.people ?? []).map((p) => ({ role: p.role, name: p.name, member: p.memberId ? cardOf(p.memberId) : null })) }
+    : undefined;
+  return { ...rest, owner: cardOf(ownerId)!, votes: votes.length, votedByMe: votes.some((x) => x.memberId === v.member?.id), awards: state.awards.filter((a) => a.filmId === f.id).map((a) => ({ id: a.id, title: a.title })), ...(shown ? { details: shown } : {}) };
+}
+
+/** screening_film_details: the stored details after a save (each field left out stays as it was). */
+function mergeDetails(before: StoredDetails | undefined, d: FilmDetailsInput): StoredDetails {
+  const b: StoredDetails = before ?? { ...EMPTY_DETAILS, people: [] };
+  const c = cleanFilmDetails(d);
+  return {
+    poster: c.posterPath === undefined ? b.poster : c.posterPath ? { bucket: 'post-images', path: c.posterPath, url: c.posterPath } : null,
+    genre: c.genre ?? b.genre, format: c.format ?? b.format, releaseYear: c.releaseYear === undefined ? b.releaseYear : c.releaseYear,
+    people: c.people ? c.people.map((p) => ({ role: p.role, name: p.name || (p.memberId ? cardOf(p.memberId)?.displayName ?? '' : ''), memberId: p.memberId && cardOf(p.memberId) ? p.memberId : null })) : b.people,
+    laurels: c.laurels ?? b.laurels, trailerUrl: c.trailerUrl ?? b.trailerUrl, language: c.language ?? b.language, subtitles: c.subtitles ?? b.subtitles,
+    contentAdvisory: c.contentAdvisory ?? b.contentAdvisory,
+  };
 }
 
 /** Listed films of one kind, plus your own (any status), plus pending ones for moderators. */
@@ -1048,19 +1084,21 @@ export function challengeEntries(claimed: Viewer, challengeId: string): Promise<
   return delay(state.films.filter((f) => f.challengeId === challengeId && f.status === 'listed' && canWatch(v, f)).map((f) => filmView(v, f)));
 }
 
-export function submitFilm(claimed: Viewer, input: NewFilm): Promise<WriteResult<string>> {
+export function submitFilm(claimed: Viewer, input: NewFilm & FilmDetailsInput): Promise<WriteResult<string>> {
   const v = trusted(claimed);
   const me = v.member?.id;
   if (!me) return fail('Sign in to share a film.');
   if (input.kind === 'rough_cut' && !meets(v, 'filmmaker')) return fail('Sharing Rough Cuts starts at the Filmmaker tier.');
   if (input.kind === 'screening' && access(v, 'screening') === 'locked') return fail('The Screening room isn’t part of your membership.');
-  const e = filmProblems(input);
+  const withDetails = input.kind === 'screening' && detailsOn();
+  const e = [...filmProblems(input), ...(withDetails ? filmDetailsProblems(cleanFilmDetails(input)) : [])];
   if (input.challengeId) { const c = projectStore.byId(input.challengeId); if (!c || c.kind !== 'Challenge' || c.status === 'closed') e.push('That challenge isn’t open.'); }
   if (e.length) return fail(...e);
   if (state.films.filter((f) => f.ownerId === me && Date.parse(f.createdAt) > Date.now() - DAY).length >= 5) return fail('You’ve shared 5 films today. Try again tomorrow.');
   const id = newId('film');
   const listed = input.kind === 'rough_cut';
-  set({ films: [...state.films, { id, kind: input.kind, ownerId: me, title: input.title.trim(), logline: input.logline.trim(), videoUrl: input.videoUrl.trim(), runtimeMinutes: input.runtimeMinutes, credits: input.credits.trim().slice(0, 1500), feedbackWanted: input.feedbackWanted.trim().slice(0, 500), audience: input.audience, challengeId: input.challengeId, status: listed ? 'listed' : 'pending', reviewNote: null, createdAt: now(), listedAt: listed ? now() : null }] });
+  set({ films: [...state.films, { id, kind: input.kind, ownerId: me, title: input.title.trim(), logline: input.logline.trim(), videoUrl: input.videoUrl.trim(), runtimeMinutes: input.runtimeMinutes, credits: input.credits.trim().slice(0, 1500), feedbackWanted: input.feedbackWanted.trim().slice(0, 500), audience: input.audience, challengeId: input.challengeId, status: listed ? 'listed' : 'pending', reviewNote: null, createdAt: now(), listedAt: listed ? now() : null,
+    ...(withDetails ? { synopsis: (input.synopsis ?? '').trim(), details: mergeDetails(undefined, input) } : {}) }] });
   return ok(id);
 }
 
@@ -1096,9 +1134,10 @@ export function updateFilm(claimed: Viewer, id: string, input: FilmEdit): Promis
   if (!f || !me) return fail('That film isn’t here.');
   const staff = f.ownerId !== me;
   if (staff && !canModerate(v)) return fail('Only the filmmaker, moderators and the Super Admin can edit this film.');
-  const e = filmEditProblems(input);
+  const withDetails = f.kind === 'screening' && detailsOn();
+  const e = [...filmEditProblems(input), ...(withDetails ? filmDetailsProblems(cleanFilmDetails(input)) : [])];
   if (e.length) return fail(...e);
-  const next = { ...f, title: input.title.trim(), logline: input.logline.trim(), synopsis: input.synopsis === undefined ? (f.synopsis ?? '') : input.synopsis.trim(), runtimeMinutes: input.runtimeMinutes, credits: input.credits.trim(), feedbackWanted: f.insight ? f.feedbackWanted : input.feedbackWanted.trim() };
+  const next: StoredFilm = { ...f, ...(withDetails ? { details: mergeDetails(f.details, input) } : {}), title: input.title.trim(), logline: input.logline.trim(), synopsis: input.synopsis === undefined ? (f.synopsis ?? '') : input.synopsis.trim(), runtimeMinutes: input.runtimeMinutes, credits: input.credits.trim(), feedbackWanted: f.insight ? f.feedbackWanted : input.feedbackWanted.trim() };
   const i = insightOf(id);
   const nextInsight = i && f.insight ? { ...i, genre: (input.genre ?? i.genre).trim(), format: (input.format ?? i.format).trim(), stage: (input.stage ?? i.stage).trim(), director: (input.director ?? i.director).trim(), statement: (input.statement ?? i.statement).trim() } : i;
   set({ films: state.films.map((x) => (x.id === id ? next : x)), insight: state.insight.map((x) => (x.filmId === id && nextInsight ? nextInsight : x)) });

@@ -630,5 +630,21 @@
     "buttonLabel": "O rótulo do botão pode ter até {{max}} caracteres.",
     "shade": "O degradê vai de 0 a {{max}}%.",
     "interval": "Cada slide aparece de {{min}} a {{max}} segundos."
+  },
+  "FilmDetails": {
+    "genre": "Escolha um gênero da lista.",
+    "format": "Escolha um formato da lista.",
+    "year": "O ano vai de 1888 a {{max}}.",
+    "people": "Adicione até {{max}} créditos.",
+    "role": "Escolha direção, roteiro ou direção de fotografia para cada crédito.",
+    "name": "Dê um nome a cada crédito (até {{max}} caracteres).",
+    "laurels": "Adicione até {{max}} festivais e prêmios.",
+    "festival": "Dê nome a cada festival (de 2 a {{max}} caracteres).",
+    "award": "Cada prêmio ou seleção tem até {{max}} caracteres.",
+    "laurelYear": "O ano de um festival vai de 1888 a {{max}}.",
+    "trailer": "O link do trailer é um endereço do YouTube ou Vimeo.",
+    "language": "O idioma tem até {{max}} caracteres.",
+    "subtitles": "As legendas têm até {{max}} caracteres.",
+    "advisory": "O aviso de conteúdo tem até {{max}} caracteres."
   }
 }

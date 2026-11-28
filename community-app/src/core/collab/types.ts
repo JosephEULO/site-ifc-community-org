@@ -163,6 +163,34 @@ export interface Film {
   insight?: boolean;
   /** The longer synopsis, up to SYNOPSIS_MAX characters (Joey, 2026-11-26). Empty or missing when none was written. */
   synopsis?: string;
+  /** A Screening Room film's details (switch screening_film_details). Missing while the switch is off. */
+  details?: FilmDetails;
+}
+
+// Film details on the Screening Room's Submit a film form (Joey, 2026-11-28: "add a optional Synopsis, poster image,
+// and Genre Dropdown", then "Add all of them"). Every field is optional; switch screening_film_details, off to start.
+export const FILM_GENRES = ['drama', 'comedy', 'thriller', 'horror', 'sci_fi', 'fantasy', 'action', 'romance', 'crime', 'mystery', 'animation',
+  'documentary', 'experimental', 'family', 'musical', 'western', 'war', 'other'] as const;
+export type FilmGenre = (typeof FILM_GENRES)[number];
+export const SCREENING_FORMATS = ['short', 'feature', 'documentary', 'series', 'music_video'] as const;
+export type ScreeningFormat = (typeof SCREENING_FORMATS)[number];
+export const CREDIT_ROLES = ['director', 'writer', 'dop'] as const;
+export type CreditRole = (typeof CREDIT_ROLES)[number];
+export const FILM_DETAIL_LIMITS = { people: 12, laurels: 12, name: 100, festival: 100, award: 60, language: 60, subtitles: 60, advisory: 300 } as const;
+/** A credit: a member's card when it links to someone in the community, the typed name either way. */
+export interface FilmPerson { role: CreditRole; name: string; member: MemberCard | null }
+export interface FilmLaurel { festival: string; award: string; year: number | null }
+export interface FilmDetails {
+  /** The poster, stored like a post image (post-images, the uploader's own folder). url is the preview's local copy. */
+  poster: { bucket: 'post-images'; path: string; url?: string } | null;
+  genre: string; format: string; releaseYear: number | null; people: FilmPerson[]; laurels: FilmLaurel[];
+  trailerUrl: string; language: string; subtitles: string; contentAdvisory: string;
+}
+/** The details a Submit a film or edit sends. Left out: the field stays as it is. */
+export interface FilmDetailsInput {
+  synopsis?: string; posterPath?: string | null; genre?: string; format?: string; releaseYear?: number | null;
+  people?: { role: CreditRole; name: string; memberId: string | null }[];
+  laurels?: FilmLaurel[]; trailerUrl?: string; language?: string; subtitles?: string; contentAdvisory?: string;
 }
 /** Logline and synopsis limits, the same in the form, the checks and the data service (Joey, 2026-11-26: synopsis 4,000). */
 export const LOGLINE_MAX = 300;
@@ -171,6 +199,8 @@ export interface NewFilm {
   kind: FilmKind; title: string; logline: string; videoUrl: string; runtimeMinutes: number | null; credits: string; feedbackWanted: string;
   audience: FilmAudience; challengeId: string | null; consentRights: boolean; consentPeople: boolean;
 }
+/** Submit a film with details (screening_film_details): the details are only sent while the switch is on. */
+export type NewFilmWithDetails = NewFilm & FilmDetailsInput;
 /**
  * A film's words, changed by its owner, a moderator or the Super Admin (Joey, 2026-11-14). The video link changes
  * through versions. The Insight fields only apply to Rough Cuts Insight films.
@@ -180,6 +210,9 @@ export interface FilmEdit {
   genre?: string; format?: string; stage?: string; director?: string; statement?: string;
   /** Left out: the synopsis stays as it is. */
   synopsis?: string;
+  /** A Screening Room film's details (screening_film_details); each left out stays as it is. genre, format and synopsis are above. */
+  posterPath?: string | null; releaseYear?: number | null; people?: FilmDetailsInput['people']; laurels?: FilmLaurel[];
+  trailerUrl?: string; language?: string; subtitles?: string; contentAdvisory?: string;
 }
 export interface FilmFeedback { id: string; author: MemberCard; body: string; atSeconds: number | null; createdAt: string; hidden: boolean }
 
