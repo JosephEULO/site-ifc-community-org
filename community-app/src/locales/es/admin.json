@@ -371,6 +371,10 @@
     "search_member_cards": {
       "label": "Tarjetas de miembros en la búsqueda",
       "description": "La búsqueda muestra los miembros que encuentra con las mismas tarjetas de la página de Miembros: una foto grande, el aviso de En línea, su nombre, su rol y su ciudad, sus habilidades y un botón Conectar. Apagado: una línea corta por miembro. Empieza apagado."
+    },
+    "message_member_search": {
+      "label": "Nuevo mensaje: buscar miembros",
+      "description": "Un botón Nuevo mensaje en la pestaña Mensajes de la ventana de chat, visible aunque el miembro aún no tenga conversaciones. Su casilla Para encuentra miembros mientras escribes un nombre o @usuario y solo muestra a quienes aceptan tus mensajes, con las mismas reglas que el botón Mensaje de un perfil. Empieza desactivado."
     }
   },
   "spaceModules": {

@@ -7,6 +7,7 @@ import {
   type Conversation,
 } from '@/core/collab';
 import { chatWithGuide } from '@/core/guide';
+import { isModuleOn } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { timeAgo } from '@/core/format';
@@ -31,7 +32,7 @@ export function ConversationList({ current, onOpen, archived = false, compact = 
   const { data } = useQuery({ queryKey: ['conversations', viewer.member?.id, archived, version], queryFn: () => listConversations(viewer, archived), refetchInterval: 15_000 });
   const shown = (data ?? []).filter((c) => (archived ? c.archived : true));
   if (!data) return <Skeleton className="m-3 h-24" />;
-  if (!shown.length) return <p className="px-4 py-6 text-sm text-muted">{archived ? t('ConversationList.noneArchived') : t('ConversationList.none')}</p>;
+  if (!shown.length) return <p className="px-4 py-6 text-sm text-muted">{archived ? t('ConversationList.noneArchived') : isModuleOn('message_member_search') ? t('ConversationList.noneSearch') : t('ConversationList.none')}</p>;
   return (
     <ul aria-label={archived ? t('ConversationList.archivedLabel') : t('ConversationList.label')} className="divide-y divide-line">
       {shown.map((c) => (

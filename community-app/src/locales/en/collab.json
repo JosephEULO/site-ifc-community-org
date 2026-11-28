@@ -398,6 +398,7 @@
   "ConversationList": {
     "noneArchived": "Nothing archived.",
     "none": "No messages yet. Start one from a member’s profile with “Message”.",
+    "noneSearch": "No messages yet. Start one with New message.",
     "archivedLabel": "Archived conversations",
     "label": "Your conversations",
     "you": "You: ",
@@ -448,6 +449,9 @@
     "to": "To",
     "toPlaceholder": "A member’s name or @handle",
     "noMatch": "No members match that.",
+    "findHint": "Type a member’s name or @handle.",
+    "searching": "Searching…",
+    "noRecipient": "No one by that name or handle takes messages from you.",
     "change": "Change",
     "checking": "Checking…",
     "existing": "You already have a conversation with {{name}}.",

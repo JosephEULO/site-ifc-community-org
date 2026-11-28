@@ -371,6 +371,10 @@
     "search_member_cards": {
       "label": "Member cards in search",
       "description": "Search shows the members it finds as the same cards as the Members page: a big photo, the Online sign, their name, role and city, their skills and a Connect button. Off: one short line per member. Starts off."
+    },
+    "message_member_search": {
+      "label": "New message: find members",
+      "description": "A New message button in the chat window’s Messages tab, shown even before a member has any conversations. Its To box finds members as you type a name or @handle and lists only people who take messages from you, under the same rules as the Message button on a profile. Starts off."
     }
   },
   "spaceModules": {

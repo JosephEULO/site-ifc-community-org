@@ -14,6 +14,7 @@ import { Errors, inputClass } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { LoungeChat } from '../collab/LoungeChat';
 import { ConversationList, ConversationView } from '../collab/MessagesPage';
+import { NewMessageButton } from '../collab/MessageButton';
 import { SupportChatView } from './SupportChatView';
 
 export type DockTab = 'lounge' | 'messages' | 'support';
@@ -67,6 +68,7 @@ export function ChatDock() {
   const { data: unread = 0 } = useQuery({ queryKey: ['unread-messages', memberId, version], queryFn: () => unreadMessageCount(viewer), enabled: dms, refetchInterval: 30_000 });
   // The Lounge chat switch hides the Lounge tab (code check H6); Support is always there.
   const loungeOn = isModuleOn('lounge_chat');
+  const findMembers = dms && isModuleOn('message_member_search');
   const tabs = TABS.filter((tb) => (tb.id !== 'messages' || dms) && (tb.id !== 'lounge' || loungeOn));
   const current = tabs.some((tb) => tb.id === tab) ? tab : tabs[0]?.id ?? 'support';
   const inside = current === 'support' ? chatId : current === 'messages' ? conversationId : null;
@@ -126,7 +128,17 @@ export function ChatDock() {
               {current === 'lounge' && <LoungeChat />}
               {current === 'messages' && (conversationId
                 ? <ConversationView key={conversationId} id={conversationId} compact onBack={() => openConversation(null)} />
-                : <div className="h-full overflow-y-auto"><ConversationList compact onOpen={(id) => openConversation(id)} /></div>)}
+                : (
+                  <div className="flex h-full flex-col">
+                    {/* New message right in the window (message_member_search, Joey 2026-11-27: "Alow everyon to send a message from here"). */}
+                    {findMembers && (
+                      <div className="border-b border-line px-3 py-2.5">
+                        <NewMessageButton variant="secondary" className="w-full px-3 py-2 text-xs" onOpen={(id) => openConversation(id)} />
+                      </div>
+                    )}
+                    <div className="min-h-0 flex-1 overflow-y-auto"><ConversationList compact onOpen={(id) => openConversation(id)} /></div>
+                  </div>
+                ))}
               {current === 'support' && (chatId
                 ? <SupportChatView key={chatId} chatId={chatId} helperName={helperName} compact />
                 : <ChatList onOpen={(id) => openDock(id)} />)}

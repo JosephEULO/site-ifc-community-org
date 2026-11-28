@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import clsx from 'clsx';
+import { useEffect, useId, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { canMessage, conversationWith, MESSAGE_LIMITS, messageAccess, sendMessage, type MemberCard } from '@/core/collab';
+import { canMessage, conversationWith, findMessageRecipients, MESSAGE_LIMITS, messageAccess, recipientQuery, sendMessage, type MemberCard } from '@/core/collab';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
-import { findMentionCandidates } from '@/core/api';
+import { findMentionCandidates, isModuleOn } from '@/core/api';
 import { Avatar, Button } from '@/design-system';
 import { AdminDialog, Errors, inputClass, labelClass } from '../admin/AdminDialog';
 import { useAdminMutation } from '../admin/useAdminMutation';
@@ -59,7 +60,7 @@ export function FirstMessageDialog({ member, onClose, onSent }: { member: Member
 }
 
 /** “New message” in Messages (Joey, 2026-11-14): find a member and write to them, under the same rules as a profile's Message button. */
-export function NewMessageButton({ className }: { className?: string }) {
+export function NewMessageButton({ className, variant, onOpen }: { className?: string; variant?: 'primary' | 'secondary' | 'ghost'; onOpen?: (conversationId: string) => void }) {
   const { viewer } = useViewer();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -67,56 +68,100 @@ export function NewMessageButton({ className }: { className?: string }) {
   if (!viewer.member || !messageAccess(viewer).canUse) return null;
   return (
     <>
-      <Button type="button" className={className} onClick={() => setOpen(true)}>{t('NewMessage.button')}</Button>
-      {open && <NewMessageDialog onClose={() => setOpen(false)} onOpen={(id) => { setOpen(false); navigate(`/messages/${id}`); }} />}
+      <Button type="button" variant={variant} className={className} onClick={() => setOpen(true)}>{t('NewMessage.button')}</Button>
+      {open && <NewMessageDialog onClose={() => setOpen(false)} onOpen={(id) => { setOpen(false); if (onOpen) onOpen(id); else navigate(`/messages/${id}`); }} />}
     </>
   );
+}
+
+/** The search text after a short pause, so each key press doesn't ask the server. */
+function useSettled(value: string, ms = 250) {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => { const timer = setTimeout(() => setSettled(value), ms); return () => clearTimeout(timer); }, [value, ms]);
+  return settled;
 }
 
 function NewMessageDialog({ onClose, onOpen }: { onClose: () => void; onOpen: (conversationId: string) => void }) {
   const { viewer } = useViewer();
   const version = useSession((s) => s.storeVersion);
+  // The message_member_search switch (Joey, 2026-11-27): the To box finds members by name or @handle, and lists only people
+  // who take messages from you. Off: the earlier search (@ suggestions, checked once a member is picked).
+  const findOn = isModuleOn('message_member_search');
+  const L = useCollabLabels();
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<MemberCard | null>(null);
   const [body, setBody] = useState('');
+  const [note, setNote] = useState('');
+  const [active, setActive] = useState(0);
+  const listId = useId();
   const me = viewer.member?.id;
-  const { data: found = [] } = useQuery({
-    queryKey: ['new-message-search', query.trim().toLowerCase(), me, version],
-    queryFn: () => findMentionCandidates(viewer, query.trim()),
-    enabled: !picked && query.trim().length > 0,
+  const settled = useSettled(query);
+  const term = findOn ? recipientQuery(settled) : query.trim();
+  const { data: found = [], isFetching } = useQuery({
+    queryKey: [findOn ? 'message-recipients' : 'new-message-search', term.toLowerCase(), me, version],
+    queryFn: () => (findOn ? findMessageRecipients(viewer, term) : findMentionCandidates(viewer, term)),
+    enabled: !picked && term.length > 0,
   });
-  const results = found.filter((m) => m.id !== me && !m.isAi && !m.deletedAt).slice(0, 8);
-  const { data: can, isLoading: checking } = useQuery({ queryKey: ['can-message', picked?.id, me, version], queryFn: () => canMessage(viewer, picked!.id), enabled: Boolean(picked) });
+  const results: MemberCard[] = (found as MemberCard[]).filter((m) => m.id !== me && !m.isAi && !(m as { deletedAt?: string }).deletedAt).slice(0, 8);
+  const demo = findOn && Boolean(picked?.isDemo);
+  const { data: canCheck, isLoading: checking } = useQuery({ queryKey: ['can-message', picked?.id, me, version], queryFn: () => canMessage(viewer, picked!.id), enabled: Boolean(picked) && !demo });
+  const can = demo || canCheck;
   const { data: existing } = useQuery({ queryKey: ['conversation-with', picked?.id, me, version], queryFn: () => conversationWith(viewer, picked!.id), enabled: Boolean(picked) });
   const send = useAdminMutation(() => sendMessage(viewer, picked!.id, body), onOpen);
+  // A demo person's replies come from an AI, through the guide chat, as with a profile's Message button.
+  const ask = useAdminMutation(() => chatWithGuide(viewer, picked!.id, body), (r) => {
+    if (r.status === 'sent') { if (r.conversationId) onOpen(r.conversationId); } else setNote(L.guideNote(r.status));
+  });
+  const run = demo ? ask : send;
   const { t } = useT('collab');
+  const typed = (findOn ? recipientQuery(query) : query.trim()).length > 0;
+  const waiting = findOn && typed && (isFetching || recipientQuery(query) !== term);
+  const choose = (m: MemberCard) => { setPicked(m); setActive(0); };
+  const onKeys = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!findOn || !results.length) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActive((i) => (i + 1) % results.length); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((i) => (i - 1 + results.length) % results.length); }
+    else if (e.key === 'Enter') { e.preventDefault(); const m = results[Math.min(active, results.length - 1)]; if (m) choose(m); }
+  };
   return (
     <AdminDialog title={t('NewMessage.button')} description={t('NewMessage.description')} onClose={onClose}>
       {!picked ? (
         <div className="mt-5 flex flex-col gap-3">
-          <label className={labelClass}>{t('NewMessage.to')}<input type="search" autoFocus value={query} onChange={(e) => setQuery(e.target.value)} className={inputClass} placeholder={t('NewMessage.toPlaceholder')} /></label>
-          {query.trim() && (results.length
-            ? <ul aria-label={t('common:members')} className="flex flex-col divide-y divide-line border border-line">
-                {results.map((m) => (
-                  <li key={m.id}><button type="button" onClick={() => setPicked(m)} className="flex w-full items-center gap-3 px-3 py-2 text-start hover:bg-surface-2"><Avatar member={m} size="sm" /><span className="min-w-0"><span className="block truncate font-medium">{m.displayName}</span><span className="block truncate text-xs text-muted">@{m.handle}</span></span></button></li>
+          <label className={labelClass}>{t('NewMessage.to')}
+            <input type="search" autoFocus value={query} onChange={(e) => { setQuery(e.target.value); setActive(0); }} onKeyDown={onKeys} className={inputClass} placeholder={t('NewMessage.toPlaceholder')} autoComplete="off" spellCheck={false}
+              {...(findOn ? { role: 'combobox', 'aria-expanded': results.length > 0, 'aria-controls': listId, 'aria-autocomplete': 'list' as const, ...(results.length ? { 'aria-activedescendant': `${listId}-${Math.min(active, results.length - 1)}` } : {}) } : {})} />
+          </label>
+          {findOn && !typed && <p className="text-sm text-muted">{t('NewMessage.findHint')}</p>}
+          {typed && (results.length
+            ? <ul id={listId} role={findOn ? 'listbox' : undefined} aria-label={t('common:members')} className="flex max-h-[min(22rem,50dvh)] flex-col divide-y divide-line overflow-y-auto border border-line">
+                {results.map((m, i) => (
+                  <li key={m.id} id={`${listId}-${i}`} role={findOn ? 'option' : undefined} aria-selected={findOn ? i === active : undefined}>
+                    <button type="button" tabIndex={findOn ? -1 : undefined} onMouseEnter={() => setActive(i)} onClick={() => choose(m)}
+                      className={clsx('flex w-full items-center gap-3 px-3 py-2.5 text-start hover:bg-surface-2', findOn && i === active && 'bg-surface-2 shadow-[inset_2px_0_0] shadow-tungsten')}>
+                      <Avatar member={m} size="sm" /><span className="min-w-0"><span className="block truncate font-medium">{m.displayName}</span><span className="block truncate text-xs text-muted">@{m.handle}</span></span>
+                    </button>
+                  </li>
                 ))}
               </ul>
-            : <p className="text-sm text-muted">{t('NewMessage.noMatch')}</p>)}
+            : waiting ? <p role="status" className="text-sm text-muted">{t('NewMessage.searching')}</p>
+            : <p role="status" className="text-sm text-muted">{findOn ? t('NewMessage.noRecipient') : t('NewMessage.noMatch')}</p>)}
         </div>
       ) : (
-        <form className="mt-5 flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); if (existing) onOpen(existing); else send.run(undefined); }}>
+        <form className="mt-5 flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); if (existing) onOpen(existing); else run.run(undefined); }}>
           <div className="flex items-center gap-3">
-            <Avatar member={picked} size="sm" /><span className="font-medium">{picked.displayName}</span>
-            <Button type="button" variant="ghost" className="ms-auto px-2 py-1 text-xs" onClick={() => { setPicked(null); setBody(''); }}>{t('NewMessage.change')}</Button>
+            <Avatar member={picked} size="sm" /><span className="min-w-0"><span className="block truncate font-medium">{picked.displayName}</span>{findOn && <span className="block truncate text-xs text-muted">@{picked.handle}</span>}</span>
+            <Button type="button" variant="ghost" className="ms-auto px-2 py-1 text-xs" onClick={() => { setPicked(null); setBody(''); setNote(''); }}>{t('NewMessage.change')}</Button>
           </div>
-          {checking ? <p className="text-sm text-muted">{t('NewMessage.checking')}</p>
+          {!demo && checking ? <p className="text-sm text-muted">{t('NewMessage.checking')}</p>
             : existing ? <p className="text-sm">{t('NewMessage.existing', { name: picked.displayName })}</p>
             : can ? <label className={labelClass}>{t('FirstMessageDialog.yourMessage')}<textarea value={body} rows={4} maxLength={MESSAGE_LIMITS.body} autoFocus onChange={(e) => setBody(e.target.value)} className={inputClass} /></label>
             : <p className="text-sm text-muted">{t('NewMessage.notTaking', { name: picked.displayName })}</p>}
-          <Errors errors={send.errors} />
+          {demo && !existing && <p className="text-sm text-muted">{t('common:aiReplies')}</p>}
+          {note && <p role="status" className="text-sm text-muted">{note}</p>}
+          <Errors errors={run.errors} />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={onClose}>{t('common:cancel')}</Button>
-            {existing ? <Button type="submit">{t('NewMessage.open')}</Button> : can && <Button type="submit" disabled={send.pending || !body.trim()}>{t('common:send')}</Button>}
+            {existing ? <Button type="submit">{t('NewMessage.open')}</Button> : can && <Button type="submit" disabled={run.pending || !body.trim()}>{t('common:send')}</Button>}
           </div>
         </form>
       )}

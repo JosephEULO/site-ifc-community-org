@@ -398,6 +398,7 @@
   "ConversationList": {
     "noneArchived": "Rien d’archivé.",
     "none": "Aucun message pour l’instant. Commencez-en un depuis le profil d’un membre avec « Message ».",
+    "noneSearch": "Pas encore de messages. Commencez-en un avec Nouveau message.",
     "archivedLabel": "Conversations archivées",
     "label": "Vos conversations",
     "you": "Vous : ",
@@ -448,6 +449,9 @@
     "to": "À",
     "toPlaceholder": "Le nom ou @identifiant d’un membre",
     "noMatch": "Aucun membre ne correspond.",
+    "findHint": "Tapez le nom ou l’@identifiant d’un membre.",
+    "searching": "Recherche…",
+    "noRecipient": "Personne avec ce nom ou cet identifiant n’accepte vos messages.",
     "change": "Changer",
     "checking": "Vérification…",
     "existing": "Vous avez déjà une conversation avec {{name}}.",

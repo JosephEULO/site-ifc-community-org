@@ -41,6 +41,13 @@ export const messageAccess: typeof Mock.messageAccess = (claimed) => ({ canUse: 
 export const canMessage: typeof Mock.canMessage = async (claimed, memberId) =>
   Boolean(uid(claimed)) && (await quiet<boolean>(`/messages/can/${id(memberId)}`, false)) === true;
 
+/** The New message box's search (message_member_search): the data service lists only people who take messages from you. */
+export const findMessageRecipients: typeof Mock.findMessageRecipients = async (claimed, query) => {
+  const q = query.trim().replace(/^@+/, '').trim();
+  if (!uid(claimed) || !q) return [];
+  return (await quiet<CardRow[]>(`/messages/recipients?q=${encodeURIComponent(q)}`, [])).map(toCard).filter((c): c is MemberCard => Boolean(c));
+};
+
 interface ConversationRow { conversation_id: string; member: CardRow; last_body: string | null; last_sender: string | null; last_message_at: string; unread: number; archived: boolean; can_reply: boolean }
 const toConversation = (r: ConversationRow, me: string | null): Conversation => ({
   id: r.conversation_id, member: toCard(r.member)!, lastBody: r.last_body, lastFromMe: r.last_sender === me, lastMessageAt: r.last_message_at,

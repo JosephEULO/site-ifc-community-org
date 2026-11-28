@@ -371,6 +371,10 @@
     "search_member_cards": {
       "label": "Cartes de membres dans la recherche",
       "description": "La recherche affiche les membres trouvés avec les mêmes cartes que la page Membres : une grande photo, la mention En ligne, leur nom, leur rôle et leur ville, leurs compétences et un bouton Se connecter. Désactivé : une courte ligne par membre. Désactivé au départ."
+    },
+    "message_member_search": {
+      "label": "Nouveau message : trouver des membres",
+      "description": "Un bouton Nouveau message dans l’onglet Messages de la fenêtre de discussion, visible même avant toute conversation. Sa case À trouve des membres pendant que vous tapez un nom ou un @identifiant et ne montre que les personnes qui acceptent vos messages, selon les mêmes règles que le bouton Message d’un profil. Désactivé au départ."
     }
   },
   "spaceModules": {

@@ -8,7 +8,7 @@ import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
 import { supabase } from '../api/supabaseClient';
 import { adminStore } from '../api/adminStore';
-import { pictureSrc } from '../api/supabaseApi';
+import { findMentionCandidates, pictureSrc } from '../api/supabaseApi';
 import { GUIDE_PROFILE_ID } from '../guide/types';
 import type * as Mock from './mockCollab';
 import { applicationProblems, castingProblems, cleanInsightConfig, customCategoryKey, filmProblems, insightProblems, jobProblems } from './mockCollab';
@@ -46,6 +46,19 @@ export const messageAccess: typeof Mock.messageAccess = (claimed) => ({ canUse: 
 export const canMessage: typeof Mock.canMessage = async (_claimed, memberId) => {
   const { data } = await db().rpc('can_message_member', { member: memberId });
   return Boolean(data);
+};
+
+/**
+ * The New message box's search on Supabase (rollback only; no new Supabase changes): @ suggestions, kept to people
+ * can_message_member lets you write to.
+ */
+export const findMessageRecipients: typeof Mock.findMessageRecipients = async (claimed, query) => {
+  const q = query.trim().replace(/^@+/, '').trim();
+  if (!uid(claimed) || !q) return [];
+  const found = (await findMentionCandidates(claimed, q)).filter((m) => m.id !== uid(claimed) && !m.isAi && !m.deletedAt).slice(0, 12);
+  const allowed = await Promise.all(found.map((m) => (m.isDemo ? Promise.resolve(true) : canMessage(claimed, m.id))));
+  return found.filter((_, i) => allowed[i]).slice(0, 8)
+    .map((m): MemberCard => ({ id: m.id, handle: m.handle, displayName: m.displayName, avatar: m.avatar, ...(m.isDemo ? { isDemo: true } : {}) }));
 };
 
 interface ConversationRow { conversation_id: string; member: CardRow; last_body: string | null; last_sender: string | null; last_message_at: string; unread: number; archived: boolean; can_reply: boolean }

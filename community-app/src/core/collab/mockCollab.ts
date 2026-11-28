@@ -301,6 +301,33 @@ export function canMessage(claimed: Viewer, memberId: string): Promise<boolean> 
   return delay(messageAccess(v).canUse && canMessageAs(v.member?.id ?? null, memberId));
 }
 
+/** The text a New message search matches on: a leading @ is ignored, case doesn't matter (message_member_search). */
+export const recipientQuery = (query: string) => query.trim().replace(/^@+/, '').trim().toLowerCase().slice(0, 60);
+
+/**
+ * The New message box's search (message_member_search, Joey 2026-11-27): members whose name or @handle matches and who take
+ * messages from you, best matches first. A demo person always takes messages while Demo content shows them, as on a profile.
+ */
+export function findMessageRecipients(claimed: Viewer, query: string): Promise<MemberCard[]> {
+  const v = trusted(claimed);
+  const me = v.member?.id ?? null;
+  const q = recipientQuery(query);
+  if (!me || !q || !messageAccess(v).canUse || !adminStore.isModuleOn('members')) return delay([]);
+  const score = (m: Member) => {
+    const h = m.handle.toLowerCase(); const n = m.displayName.toLowerCase();
+    if (h === q) return 4;
+    if (h.startsWith(q) || n.startsWith(q)) return 3;
+    return n.split(/[\s-]+/).some((w) => w.startsWith(q)) ? 2 : 1;
+  };
+  const found = store.all()
+    .filter((m) => m.id !== me && !m.isAi && active(m.id) && !blockedBetween(me, m.id)
+      && (m.handle.toLowerCase().includes(q) || m.displayName.toLowerCase().includes(q))
+      && (m.isDemo || canMessageAs(me, m.id)))
+    .sort((a, b) => score(b) - score(a) || a.displayName.localeCompare(b.displayName))
+    .slice(0, 8);
+  return delay(found.map(card));
+}
+
 function toConversation(c: StoredConversation, me: string): Conversation | null {
   const otherId = c.pair.find((x) => x !== me)!;
   const other = store.byId(otherId);

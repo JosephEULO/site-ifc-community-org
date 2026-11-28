@@ -371,6 +371,10 @@
     "search_member_cards": {
       "label": "Cartões de membros na busca",
       "description": "A busca mostra os membros encontrados com os mesmos cartões da página Membros: uma foto grande, o sinal Online, o nome, a função e a cidade, as habilidades e um botão Conectar. Desligado: uma linha curta por membro. Começa desligado."
+    },
+    "message_member_search": {
+      "label": "Nova mensagem: encontrar membros",
+      "description": "Um botão Nova mensagem na aba Mensagens da janela de chat, visível mesmo antes de o membro ter conversas. A caixa Para encontra membros enquanto você digita um nome ou @usuário e mostra só quem aceita mensagens suas, com as mesmas regras do botão Mensagem de um perfil. Começa desligado."
     }
   },
   "spaceModules": {
