@@ -48,7 +48,7 @@ export const MODULE_GROUPS: readonly ModuleGroup[] = [
   { id: 'showcase', label: 'Showcase',
     moduleIds: ['screening', 'rough_cuts', 'challenges'],
     menuIds: ['screening', 'rough-cuts', 'challenges'] },
-  { id: 'learn', label: 'Learn',
+  { id: 'learn', label: 'Level-Up',
     moduleIds: ['lab_applications', 'lab_page_look', 'film_icons', 'resources', 'distributor_report_card'],
     menuIds: ['lab', 'resources'] },
   { id: 'you', label: 'You',
@@ -83,7 +83,7 @@ export const PHONE_MENU_GROUPS: readonly MenuGroupDef[] = [
   { id: 'everyday', label: null, menuIds: menuOf('everyday') },
   { id: 'community', label: 'Community', menuIds: ['members', 'actors', 'above-the-line', 'below-the-line', 'connections', 'spaces', 'events'] },
   { id: 'make', label: 'Make & Work', menuIds: ['projects', 'casting', 'jobs', 'talent', 'challenges', 'screening', 'rough-cuts', 'fiscal'] },
-  { id: 'learn', label: 'Learn', menuIds: menuOf('learn') },
+  { id: 'learn', label: 'Level-Up', menuIds: menuOf('learn') },
   { id: 'you', label: 'You', menuIds: menuOf('you') },
   { id: 'staff', label: 'Staff', menuIds: menuOf('staff') },
 ];

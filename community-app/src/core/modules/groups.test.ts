@@ -33,8 +33,8 @@ describe('module groups', () => {
       expect(new Set(ids).size).toBe(ids.length);
       expect([...ids].sort()).toEqual([...allMenuIds].sort());
     }
-    expect(DESKTOP_MENU_GROUPS.filter((g) => g.label).map((g) => g.label)).toEqual(['People', 'Rooms & Events', 'Work', 'Showcase', 'Learn', 'You', 'Staff']);
-    expect(PHONE_MENU_GROUPS.filter((g) => g.label).map((g) => g.label)).toEqual(['Community', 'Make & Work', 'Learn', 'You', 'Staff']);
+    expect(DESKTOP_MENU_GROUPS.filter((g) => g.label).map((g) => g.label)).toEqual(['People', 'Rooms & Events', 'Work', 'Showcase', 'Level-Up', 'You', 'Staff']);
+    expect(PHONE_MENU_GROUPS.filter((g) => g.label).map((g) => g.label)).toEqual(['Community', 'Make & Work', 'Level-Up', 'You', 'Staff']);
   });
 
   it('a group switched off makes its modules count as off, keeps their own settings, and only while Grouped menu is on', () => {

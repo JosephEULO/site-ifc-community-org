@@ -40,7 +40,7 @@ describe('Grouped menu', () => {
     adminStore.setModule('grouped_menu', true);
     renderAt('/', 'admin');
     const side = await sidebar();
-    for (const name of ['People', 'Rooms & Events', 'Work', 'Showcase', 'Learn', 'You', 'Staff']) {
+    for (const name of ['People', 'Rooms & Events', 'Work', 'Showcase', 'Level-Up', 'You', 'Staff']) {
       expect(await within(side).findByRole('button', { name }, W)).toHaveAttribute('aria-expanded', 'true');
     }
     const user = userEvent.setup();
