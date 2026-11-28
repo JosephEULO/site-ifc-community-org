@@ -259,3 +259,12 @@ test("a project page's About and banner picture (setPageAbout's row rules, check
   await w.db.prepare('update projects set trashed_at = null where id = ?1').bind(pid).run();
   assert.deepEqual((await post(mod, `/projects/${pid}/show-avatar`, { on: false })).body.errors, ['This page has no picture over its banner.']);
 });
+
+// Joey, Nov 28: a deleted project leaves Saved too (project_bookmarks on delete cascade).
+test('a deleted project leaves Saved with it', async () => {
+  const p2 = (await post(boss, '/project-create', { d: input({ title: 'Gone Soon' }) })).body;
+  assert.equal((await post(ana, `/projects/${p2}/bookmark`)).body, true);
+  assert.equal((await w.db.prepare('select count(*) as n from project_bookmarks where project_id = ?1').bind(p2).first()).n, 1);
+  await w.db.prepare('delete from projects where id = ?1').bind(p2).run();
+  assert.equal((await w.db.prepare('select count(*) as n from project_bookmarks where project_id = ?1').bind(p2).first()).n, 0);
+});
