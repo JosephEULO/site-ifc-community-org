@@ -130,7 +130,8 @@ async function messageRecipients(env, actor, url) {
             where a.profile_id = ?1 and b.profile_id = p.id and sp.kind <> 'lounge')
           or (?4 = 1 and exists (select 1 from connections k where k.status = 'accepted'
             and k.pair_key = (case when ?1 < p.id then ?1 || ':' || p.id else p.id || ':' || ?1 end))))))
-    order by p.display_name limit 200`).bind(v.id, like, v.demo ? 1 : 0, (await connectionsOn(env)) ? 1 : 0).all();
+    order by case when lower(p.handle) = ?5 then 0 when lower(p.handle) like ?2 || '%' escape '\\' or lower(p.display_name) like ?2 || '%' escape '\\' then 1 else 2 end,
+      p.display_name limit 200`).bind(v.id, like, v.demo ? 1 : 0, (await connectionsOn(env)) ? 1 : 0, q).all();
   const score = (p) => {
     const h = p.handle.toLowerCase(); const n = p.display_name.toLowerCase();
     if (h === q) return 4;

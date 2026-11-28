@@ -208,6 +208,13 @@ test('the New message search finds people you may write to by name or @handle (m
   assert.deepEqual(await names(ana, '@deeriv'), ['deerivera'], 'a leading @ is ignored');
   assert.deepEqual(await names(ana, 'DEERIVERA'), ['deerivera'], 'any case');
   assert.deepEqual(await names(ana, ''), []);
+  // An exact or starting match isn't cut by the 200-row limit, however many names match further in (code check L2).
+  await w.db.batch(Array.from({ length: 210 }, (_, i) => w.db.prepare("insert into profiles (id, email, display_name, handle, platform_role, location) values (?1, ?2, ?3, ?4, 'member', '')")
+    .bind(crypto.randomUUID(), `aa${i}@example.test`, `Aa Lio ${String(i).padStart(3, '0')}`, `aalio${i}`)));
+  await w.db.batch((await w.db.prepare("select id from profiles where handle like 'aalio%'").all()).results.map((r) => w.db.prepare("insert or replace into account_settings (profile_id, who_can_message) values (?1, 'everyone')").bind(r.id)));
+  const lio = await person({ name: 'Zed Zander', handle: 'lio', settings: { who_can_message: 'everyone' } });
+  assert.equal((await names(ana, '@lio'))[0], 'lio', 'the exact @handle comes first');
+  await w.db.prepare("delete from profiles where handle like 'aalio%' or id = ?1").bind(lio.id).run();
   assert.deepEqual(await names(ana, '%'), [], 'wildcards are plain characters');
   const card = (await find(ana, 'dee'))[0];
   assert.deepEqual(Object.keys(card).sort(), ['avatar', 'display_name', 'handle', 'id', 'isDemo']);
