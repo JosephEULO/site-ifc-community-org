@@ -123,18 +123,36 @@ function PosterField({ path, title, onChange, onBusy }: { path: string | null; t
 type PersonRow = NonNullable<FilmDetailsInput['people']>[number];
 
 /** One credit: role, a typed name, and a member link when the name matches someone in the community. */
-function PersonField({ row, index, onChange, onRemove }: { row: PersonRow; index: number; onChange: (row: PersonRow) => void; onRemove: () => void }) {
+function PersonField({ row, index, known, onChange, onRemove }: { row: PersonRow; index: number; known?: MemberCard; onChange: (row: PersonRow) => void; onRemove: () => void }) {
   const L = useDetailLabels();
   const { t } = L;
   const { viewer } = useViewer();
   const listId = useId();
   const [focused, setFocused] = useState(false);
+  const [active, setActive] = useState(-1);
   const term = row.memberId ? '' : row.name.trim();
   const [debounced, setDebounced] = useState(term);
   useEffect(() => { const h = setTimeout(() => setDebounced(term), 250); return () => clearTimeout(h); }, [term]);
   const { data } = useQuery({ queryKey: ['film-credit-search', debounced], queryFn: () => findMentionCandidates(viewer, debounced), enabled: focused && debounced.length >= 2 });
   const found = ((data ?? []) as MemberCard[]).filter((m) => !m.isAi).slice(0, 5);
-  const [linked, setLinked] = useState<MemberCard | null>(null);
+  // A credit opened for editing already has its member's card from the film page (Code Checker L2).
+  const [linked, setLinked] = useState<MemberCard | null>(known && known.id === row.memberId ? known : null);
+  const open = !row.memberId && focused && found.length > 0;
+  const optionId = (i: number) => `${listId}-o${i}`;
+  useEffect(() => { setActive(-1); }, [debounced]);
+  // After a pick the name field gives way to the linked chip, so focus moves to its Unlink button, not the page.
+  const unlinkRef = useRef<HTMLButtonElement>(null);
+  const [justPicked, setJustPicked] = useState(false);
+  useEffect(() => { if (justPicked && row.memberId) { unlinkRef.current?.focus(); setJustPicked(false); } }, [justPicked, row.memberId]);
+  const pick = (m: MemberCard) => { setLinked(m); onChange({ ...row, name: m.displayName, memberId: m.id }); setFocused(false); setActive(-1); setJustPicked(true); };
+  // A combobox: the arrow keys move through the suggestions, Enter links one, Escape closes the list (Code Checker M1).
+  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!open) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => (a + 1) % found.length); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => (a <= 0 ? found.length - 1 : a - 1)); }
+    else if (e.key === 'Enter' && active >= 0 && found[active]) { e.preventDefault(); pick(found[active]); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setFocused(false); setActive(-1); }
+  };
   return (
     <li className="flex flex-col gap-2 rounded-lg border border-line p-3 sm:flex-row sm:items-start">
       <label className={clsx(labelClass, 'sm:w-36')}>
@@ -149,20 +167,21 @@ function PersonField({ row, index, onChange, onRemove }: { row: PersonRow; index
             {linked && <Avatar member={linked} size="sm" />}
             <span className="min-w-0 flex-1 break-words font-medium">{row.name}</span>
             <span className="text-xs text-tungsten">{t('FilmDetails.linked')}</span>
-            <button type="button" className="text-xs text-muted underline hover:text-tungsten" onClick={() => { setLinked(null); onChange({ ...row, memberId: null }); }}>{t('FilmDetails.unlink')}</button>
+            <button ref={unlinkRef} type="button" className="text-xs text-muted underline hover:text-tungsten" onClick={() => { setLinked(null); onChange({ ...row, memberId: null }); }}>{t('FilmDetails.unlink')}</button>
           </div>
         ) : (
-          <input value={row.name} maxLength={FILM_DETAIL_LIMITS.name} onChange={(e) => onChange({ ...row, name: e.target.value })} onFocus={() => setFocused(true)} onBlur={() => setTimeout(() => setFocused(false), 150)}
-            className={inputClass} aria-label={t('FilmDetails.nameOf', { n: index + 1 })} placeholder={t('FilmDetails.namePlaceholder')} aria-controls={listId} autoComplete="off" />
+          <input value={row.name} maxLength={FILM_DETAIL_LIMITS.name} onChange={(e) => onChange({ ...row, name: e.target.value })} onFocus={() => setFocused(true)}
+            onBlur={(e) => { if (!e.currentTarget.closest('li')?.contains(e.relatedTarget as Node | null)) setFocused(false); }} onKeyDown={onKeyDown}
+            role="combobox" aria-expanded={open} aria-autocomplete="list" aria-controls={listId} aria-activedescendant={open && active >= 0 ? optionId(active) : undefined}
+            className={inputClass} aria-label={t('FilmDetails.nameOf', { n: index + 1 })} placeholder={t('FilmDetails.namePlaceholder')} autoComplete="off" />
         )}
-        {!row.memberId && focused && found.length > 0 && (
+        {open && (
           <ul id={listId} role="listbox" aria-label={t('FilmDetails.suggestions')} className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-md border border-line bg-surface shadow-lg">
-            {found.map((m) => (
-              <li key={m.id} role="option" aria-selected={false}>
-                <button type="button" className="flex w-full items-center gap-2 px-3 py-2 text-start text-sm hover:bg-surface-2" onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => { setLinked(m); onChange({ ...row, name: m.displayName, memberId: m.id }); setFocused(false); }}>
-                  <Avatar member={m} size="sm" /><span className="min-w-0 flex-1 break-words">{m.displayName}</span><span className="text-xs text-muted">@{m.handle}</span>
-                </button>
+            {found.map((m, i) => (
+              <li key={m.id} id={optionId(i)} role="option" aria-selected={i === active}
+                className={clsx('flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-start text-sm hover:bg-surface-2', i === active && 'bg-surface-2')}
+                onMouseDown={(e) => e.preventDefault()} onClick={() => pick(m)}>
+                <Avatar member={m} size="sm" /><span className="min-w-0 flex-1 break-words">{m.displayName}</span><span className="text-xs text-muted">@{m.handle}</span>
               </li>
             ))}
           </ul>
@@ -177,8 +196,8 @@ function PersonField({ row, index, onChange, onRemove }: { row: PersonRow; index
 // The form part ------------------------------------------------------------------------------------------------
 
 /** The optional details, as one block under the film's required fields. */
-export function FilmDetailsFields({ value, title, runtime, onChange, onBusy }: {
-  value: FilmDetailsInput; title: string; runtime?: React.ReactNode; onChange: (next: FilmDetailsInput) => void; onBusy: (busy: boolean) => void;
+export function FilmDetailsFields({ value, title, runtime, members, onChange, onBusy }: {
+  value: FilmDetailsInput; title: string; runtime?: React.ReactNode; members?: MemberCard[]; onChange: (next: FilmDetailsInput) => void; onBusy: (busy: boolean) => void;
 }) {
   const L = useDetailLabels();
   const { t } = L;
@@ -229,7 +248,7 @@ export function FilmDetailsFields({ value, title, runtime, onChange, onBusy }: {
         {people.length > 0 && (
           <ul className="flex flex-col gap-2">
             {people.map((p, i) => (
-              <PersonField key={i} row={p} index={i} onChange={(row) => set('people', people.map((x, j) => (j === i ? row : x)))} onRemove={() => set('people', people.filter((_, j) => j !== i))} />
+              <PersonField key={i} row={p} index={i} known={members?.find((m) => m.id === p.memberId)} onChange={(row) => set('people', people.map((x, j) => (j === i ? row : x)))} onRemove={() => set('people', people.filter((_, j) => j !== i))} />
             ))}
           </ul>
         )}

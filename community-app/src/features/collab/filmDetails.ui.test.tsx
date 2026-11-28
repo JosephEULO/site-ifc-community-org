@@ -86,7 +86,7 @@ describe('Film details in the Screening Room (switch screening_film_details)', (
     await user.type(within(dialog).getByLabelText('Year'), '2025');
     await user.click(within(dialog).getByRole('button', { name: 'Director' }));
     await user.type(within(dialog).getByLabelText('Name for credit 1'), 'rosa');
-    await user.click(await within(dialog).findByRole('button', { name: /Rosa Delgado/ }, { timeout: 4000 }));
+    await user.click(await within(dialog).findByRole('option', { name: /Rosa Delgado/ }, { timeout: 4000 }));
     expect(within(dialog).getByText('Linked')).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Add a festival or award' }));
     await user.type(within(dialog).getByLabelText('Festival 1'), 'Night Owl Fest');
@@ -102,6 +102,27 @@ describe('Film details in the Screening Room (switch screening_film_details)', (
     expect(screen.getByText('The last bus, the longest night.')).toBeInTheDocument();
     expect(within(screen.getByRole('list', { name: 'Festivals and awards' })).getByText('Night Owl Fest')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Rosa Delgado/ })).toBeInTheDocument();
+  });
+
+  it('on: a credit links a member from the keyboard alone (arrow keys and Enter)', { timeout: 20000 }, async () => {
+    adminStore.setModule('screening_film_details', true);
+    const user = userEvent.setup();
+    renderAt('/screening');
+    await user.click(await screen.findByRole('button', { name: 'Submit a film' }, { timeout: 4000 }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Director' }));
+    const name = within(dialog).getByRole('combobox', { name: 'Name for credit 1' });
+    await user.click(name);
+    await user.keyboard('rosa');
+    await within(dialog).findByRole('option', { name: /Rosa Delgado/ }, { timeout: 4000 });
+    expect(name).toHaveAttribute('aria-expanded', 'true');
+    await user.keyboard('{ArrowDown}');
+    expect(name.getAttribute('aria-activedescendant')).toBe(within(dialog).getByRole('option', { name: /Rosa Delgado/ }).id);
+    await user.keyboard('{Enter}');
+    expect(within(dialog).getByText('Linked')).toBeInTheDocument();
+    expect(within(dialog).getByText('Rosa Delgado')).toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Unlink' })).toHaveFocus();
   });
 
   it('on: a trailer that isn’t YouTube or Vimeo is refused', async () => {

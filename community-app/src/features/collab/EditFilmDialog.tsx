@@ -51,7 +51,7 @@ function Form({ film, start, staff, onClose }: { film: Film; start: FilmEdit; st
           ? <LoglineSynopsis logline={input.logline} synopsis={input.synopsis ?? ''} onLogline={(v) => set('logline', v)} onSynopsis={(v) => set('synopsis', v)} />
           : <label className={labelClass}>{t('SubmitFilmDialog.logline')}<textarea value={input.logline} rows={2} maxLength={300} onChange={(e) => set('logline', e.target.value)} className={inputClass} /></label>}
         {withDetails
-          ? <FilmDetailsFields value={pickDetails(input)} title={input.title} runtime={runtimeField} onChange={(d) => setInput((i) => ({ ...i, ...d }))} onBusy={setBusy} />
+          ? <FilmDetailsFields value={pickDetails(input)} title={input.title} runtime={runtimeField} members={(film.details?.people ?? []).flatMap((p) => (p.member ? [p.member] : []))} onChange={(d) => setInput((i) => ({ ...i, ...d }))} onBusy={setBusy} />
           : runtimeField}
         {insight && (
           <>
