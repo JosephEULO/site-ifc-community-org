@@ -22,10 +22,14 @@ export class ChecksUnavailable extends Error {}
 
 export interface UploadCheck { userId: string | null; allowed: boolean }
 
+/** The PDF buckets the /file route takes, in data mode. */
+export type FileBucket = 'challenge-scripts' | 'project-files';
+
 export interface Checker {
   mode: 'supabase' | 'data';
-  /** Who is uploading, and whether they may put this file at this path. bucket is "challenge-scripts" for scripts. */
-  upload(token: string | null, path: string, bucket?: 'challenge-scripts'): Promise<UploadCheck>;
+  /** Who is uploading, and whether they may put this file at this path. bucket is "challenge-scripts" for scripts and
+   *  "project-files" for a project's lookbook or pitch deck (data mode only). */
+  upload(token: string | null, path: string, bucket?: FileBucket): Promise<UploadCheck>;
   /** Whether the caller (a member, or a visitor when token is null) may read this private file. */
   read(token: string | null, bucket: string, path: string): Promise<boolean>;
   /** A file uploaded before the switch, still only in Supabase Storage. Supabase mode only; null in data mode. */
@@ -41,7 +45,7 @@ function supabaseChecker(env: Env, f: Fetch): Checker {
       const userId = await userIdFor(env, token, f);
       if (!userId) return { userId: null, allowed: false };
       // Scripts never went through the media Worker on Supabase (Storage's own rules took them), so: no.
-      if (bucket === 'challenge-scripts') return { userId, allowed: false };
+      if (bucket) return { userId, allowed: false };
       return { userId, allowed: await askDatabase(env, token, 'can_upload_media', { path }, f) };
     },
     read: (token, bucket, path) => askDatabase(env, token, 'can_read_media', { bucket, path }, f),

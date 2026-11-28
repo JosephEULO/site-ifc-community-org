@@ -25,20 +25,30 @@
  *                           X-Upload-Path: {challenge}/{member}/{file}.pdf, checked with the data service
  *                           (private.can_upload_challenge_script); signed links to it through /sign as for the
  *                           other private buckets (private.can_read_challenge_script).
+ *                           Or a project's lookbook or pitch deck (PDF, 10 MB; Joey, Nov 28: project details),
+ *                           X-Upload-Bucket: project-files and X-Upload-Path: {member}/{file}.pdf, checked with the
+ *                           data service; whoever may see the project gets a signed link.
  */
 import { MediaError, type MediaBucket } from '../../../supabase/functions/_shared/media';
 import type { Env } from './env';
 import { bearer, corsHeaders, json } from './http';
 import { optimiseOnCloudflare, type MakeWebp } from './optimise';
 import { signFile, verifyFile } from './signing';
-import { checkerFor, ChecksUnavailable, type Checker } from './checks';
+import { checkerFor, ChecksUnavailable, type Checker, type FileBucket } from './checks';
 
 const MAX_BODY = 10 * 1024 * 1024;
 const PRIVATE_BUCKETS = ['post-images', 'portfolio', 'originals', 'resources'] as const;
 /** Only in data mode: scripts were kept by Supabase Storage itself before, never by this Worker. */
-const DATA_ONLY_BUCKETS = ['challenge-scripts'] as const;
+const DATA_ONLY_BUCKETS = ['challenge-scripts', 'project-files'] as const;
 const privateBuckets = (checks: Checker): readonly string[] => (checks.mode === 'data' ? [...PRIVATE_BUCKETS, ...DATA_ONLY_BUCKETS] : PRIVATE_BUCKETS);
 const SCRIPT_PATH = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[A-Za-z0-9_-]{8,64}\.pdf$/;
+/** A project's lookbook: {member}/{file}.pdf. */
+const LOOKBOOK_PATH = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[A-Za-z0-9_-]{8,64}\.pdf$/;
+/** Each PDF bucket: its path shape, which part is the uploader, and its words. */
+const FILE_BUCKETS: Record<FileBucket, { path: RegExp; owner: number; tooBig: string; notPdf: string }> = {
+  'challenge-scripts': { path: SCRIPT_PATH, owner: 1, tooBig: 'Scripts can be up to 10 MB.', notPdf: 'Upload your script as a PDF.' },
+  'project-files': { path: LOOKBOOK_PATH, owner: 0, tooBig: 'Lookbooks can be up to 10 MB.', notPdf: 'Upload your lookbook as a PDF.' },
+};
 const UNAVAILABLE = 'Files can’t be checked right now. Try again in a minute.';
 const SAFE_PATH = /^[A-Za-z0-9][A-Za-z0-9/_.-]{0,299}$/;
 
@@ -74,20 +84,21 @@ async function upload(req: Request, env: Env, checks: Checker, cors: Record<stri
   }
 }
 
-/** A Script to Screen script (data mode): their own PDF, at most 10 MB, never over another file. */
+/** A Script to Screen script or a project's lookbook (data mode): their own PDF, at most 10 MB, never over another file. */
 async function uploadFile(req: Request, env: Env, checks: Checker, cors: Record<string, string>): Promise<Response> {
   const token = bearer(req);
   const bucket = req.headers.get('X-Upload-Bucket') ?? '';
   const path = req.headers.get('X-Upload-Path') ?? '';
-  if (bucket !== 'challenge-scripts') return json({ error: 'You can’t upload that here.' }, 403, cors);
-  const { userId, allowed } = await checks.upload(token, path, 'challenge-scripts');
+  if (!Object.hasOwn(FILE_BUCKETS, bucket)) return json({ error: 'You can’t upload that here.' }, 403, cors);
+  const rule = FILE_BUCKETS[bucket as FileBucket];
+  const { userId, allowed } = await checks.upload(token, path, bucket as FileBucket);
   if (!userId) return json({ error: 'Sign in to upload.' }, 401, cors);
-  if (Number(req.headers.get('Content-Length') ?? 0) > MAX_BODY) return json({ error: 'Scripts can be up to 10 MB.' }, 413, cors);
-  if (!SCRIPT_PATH.test(path) || path.split('/')[1] !== userId) return json({ error: 'That upload can’t be used.' }, 400, cors);
+  if (Number(req.headers.get('Content-Length') ?? 0) > MAX_BODY) return json({ error: rule.tooBig }, 413, cors);
+  if (!rule.path.test(path) || path.split('/')[rule.owner] !== userId) return json({ error: 'That upload can’t be used.' }, 400, cors);
   if (!allowed) return json({ error: 'You can’t upload that here.' }, 403, cors);
   const bytes = new Uint8Array(await req.arrayBuffer());
-  if (bytes.length > MAX_BODY) return json({ error: 'Scripts can be up to 10 MB.' }, 413, cors);
-  if (new TextDecoder().decode(bytes.slice(0, 5)) !== '%PDF-') return json({ error: 'Upload your script as a PDF.' }, 415, cors);
+  if (bytes.length > MAX_BODY) return json({ error: rule.tooBig }, 413, cors);
+  if (new TextDecoder().decode(bytes.slice(0, 5)) !== '%PDF-') return json({ error: rule.notPdf }, 415, cors);
   if (await env.MEDIA.head(`${bucket}/${path}`)) return json({ error: 'That file is already there.' }, 409, cors);
   await env.MEDIA.put(`${bucket}/${path}`, bytes, { httpMetadata: { contentType: 'application/pdf' } });
   return json({ bucket, path, size: bytes.length }, 200, cors);

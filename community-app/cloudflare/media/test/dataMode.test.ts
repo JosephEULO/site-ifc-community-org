@@ -198,3 +198,37 @@ describe('media Worker, data mode: Script to Screen scripts', () => {
     expect((await handle(signReq('challenge-scripts', path), s.env, s.deps)).status).toBe(400);
   });
 });
+
+describe('media Worker, data mode: a project\'s lookbook or pitch deck (Joey, Nov 28: project details)', () => {
+  const path = `${USER}/Lookbook12345.pdf`;
+
+  it('stores their own PDF in project-files and signs links to it', async () => {
+    const { env, deps, r2, asked } = setup();
+    const res = await handle(fileReq(path, pdf(), 'project-files'), env, deps);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ bucket: 'project-files', path, size: pdf().length });
+    expect(asked[0]!.body).toEqual({ path, bucket: 'project-files' });
+    expect(r2.files.get(`project-files/${path}`)?.contentType).toBe('application/pdf');
+    expect((await handle(fileReq(path, pdf(), 'project-files'), env, deps)).status).toBe(409);
+    const signed = await handle(signReq('project-files', path), env, deps);
+    expect(signed.status).toBe(200);
+  });
+
+  it('refuses someone else\'s folder, a script-shaped path, a non-PDF or a no from the data service', async () => {
+    let s = setup();
+    expect((await handle(fileReq(`${OTHER}/Lookbook12345.pdf`, pdf(), 'project-files'), s.env, s.deps)).status).toBe(400);
+    expect((await handle(fileReq(`${CHALLENGE}/${USER}/Abcdefgh1234.pdf`, pdf(), 'project-files'), s.env, s.deps)).status).toBe(400);
+    const notPdf = await handle(fileReq(path, new TextEncoder().encode('<html>'), 'project-files'), s.env, s.deps);
+    expect(notPdf.status).toBe(415);
+    expect(await notPdf.json()).toEqual({ error: 'Upload your lookbook as a PDF.' });
+    expect(s.r2.files.size).toBe(0);
+    s = setup({ upload: { allowed: false, user_id: USER } });
+    expect((await handle(fileReq(path, pdf(), 'project-files'), s.env, s.deps)).status).toBe(403);
+  });
+
+  it('in Supabase mode there is no project-files bucket', async () => {
+    const s = setup({ mode: 'supabase' });
+    expect((await handle(fileReq(path, pdf(), 'project-files'), s.env, s.deps)).status).toBe(404);
+    expect((await handle(signReq('project-files', path), s.env, s.deps)).status).toBe(400);
+  });
+});
