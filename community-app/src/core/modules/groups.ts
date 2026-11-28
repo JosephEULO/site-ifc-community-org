@@ -43,7 +43,7 @@ export const MODULE_GROUPS: readonly ModuleGroup[] = [
     moduleIds: ['events', 'event_networking', 'live', 'realtime_video'],
     menuIds: ['spaces', 'events'] },
   { id: 'work', label: 'Work',
-    moduleIds: ['projects', 'member_projects', 'casting', 'jobs', 'fiscal_sponsorship'],
+    moduleIds: ['projects', 'member_projects', 'casting', 'jobs', 'listing_archive', 'fiscal_sponsorship'],
     menuIds: ['projects', 'casting', 'jobs', 'fiscal'] },
   { id: 'showcase', label: 'Showcase',
     moduleIds: ['screening', 'rough_cuts', 'challenges'],
