@@ -85,7 +85,7 @@ async function guardFilmModule(env, v, kind) {
 }
 
 /** Everything private.can_watch_film needs about the reader, worked out once. */
-async function watcher(env, v) {
+export async function watcher(env, v) {
   const staff = canModerate(v);
   const open = { rough_cuts: staff || (await moduleOn(env, 'rough_cuts')), screening: staff || (await moduleOn(env, 'screening')) };
   if (!v.signedIn) return { id: null, staff: false, rough: false, screening: false, filmmaker: false, open, demo: v.demo };
@@ -108,7 +108,7 @@ const SWITCH = '(case when f.kind = \'screening\' then ?6 else ?7 end) = 1';
 const watchBinds = (c) => [c.id, c.staff ? 1 : 0, c.rough ? 1 : 0, c.screening ? 1 : 0, c.filmmaker ? 1 : 0, c.open.screening ? 1 : 0, c.open.rough_cuts ? 1 : 0];
 
 /** Films the reader may read through the row rules (can_watch_film and the module switch); extra SQL binds from ?8. */
-async function readableFilms(env, c, extra, binds = [], tail = '') {
+export async function readableFilms(env, c, extra, binds = [], tail = '') {
   return (await env.DB.prepare(`select f.* ${FROM} where ${WATCH} and ${SWITCH} ${extra ? 'and ' + extra : ''} ${tail}`)
     .bind(...watchBinds(c), ...binds).all()).results;
 }
@@ -144,7 +144,7 @@ async function cards(env, c, ids) {
 }
 
 /** Film rows as supabaseCollab.ts reads them (FILM with the owner card and awards), with public.film_vote_counts folded in. */
-async function filmRows(env, c, films) {
+export async function filmRows(env, c, films) {
   if (!films.length) return [];
   const ids = films.map((f) => f.id);
   const [owners, awards, votes] = await Promise.all([
