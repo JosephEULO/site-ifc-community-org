@@ -7,7 +7,7 @@ import { forgetGuideChatsStatements } from './guides.js';
 import { json, readJson, HttpError, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { moduleOn } from '../modules.js';
-import { PROFILE_COLUMNS, fromRow, rolesOf, loadProfileRow, demoOn, seesFullProfile, profileIsPublic, memberCard, locationFor } from '../profiles.js';
+import { PROFILE_COLUMNS, fromRow, rolesOf, loadProfileRow, demoOn, seesFullProfile, profileIsPublic, memberCards, locationFor } from '../profiles.js';
 import {
   Problems, raiseProblems, btrim, plainLength, basicsProblems, bioProblems, pictureProblem, cleanLinks, linksProblems, cleanPortfolio,
   portfolioProblems, roleSelectionProblems, replaceRolesStatements, handleChangeProblems, profileLayoutOk, profileCardOrderOk,
@@ -233,17 +233,24 @@ async function findMembers({ env, request, actor }) {
   const sk = btrim(b.skill ?? '').toLowerCase();
   const skip = Math.max(0, Math.min(Number(b.skip) || 0, 100000));
   const demo = await demoOn(env);
-  const people = (await env.DB.prepare(`select ${PROFILE_COLUMNS.join(', ')} from profiles where deleted_at is null and trashed_at is null
-    and (is_ai = 0 or is_demo = 1) and (is_demo = 0 or ?1) order by display_name, handle`).bind(demo ? 1 : 0).all()).results;
-  const roleRows = (await env.DB.prepare(`select pr.profile_id, pr.rank, pr.display_label, r.id, r.label, r.category_id, r.department_id, r.aliases, r.display_labels, c.label as category_label
-    from profile_roles pr join roles r on r.id = pr.role_id left join role_categories c on c.id = r.category_id`).all()).results;
+  // The people, their roles, who is public and who hides their location: four reads in one trip to the database.
+  const [peopleRows, roleRowsRes, publicRows, hiddenRows] = await env.DB.batch([
+    env.DB.prepare(`select ${PROFILE_COLUMNS.join(', ')} from profiles where deleted_at is null and trashed_at is null
+    and (is_ai = 0 or is_demo = 1) and (is_demo = 0 or ?1) order by display_name, handle`).bind(demo ? 1 : 0),
+    env.DB.prepare(`select pr.profile_id, pr.rank, pr.display_label, r.id, r.label, r.category_id, r.department_id, r.aliases, r.display_labels, c.label as category_label
+    from profile_roles pr join roles r on r.id = pr.role_id left join role_categories c on c.id = r.category_id`),
+    env.DB.prepare("select profile_id from account_settings where profile_visible_to = 'everyone'"),
+    env.DB.prepare('select profile_id from account_settings where show_location = 0'),
+  ]);
+  const people = peopleRows.results;
+  const roleRows = roleRowsRes.results;
   const byPerson = new Map();
   for (const r of roleRows) { if (!byPerson.has(r.profile_id)) byPerson.set(r.profile_id, []); byPerson.get(r.profile_id).push(r); }
-  const publicIds = new Set((await env.DB.prepare("select profile_id from account_settings where profile_visible_to = 'everyone'").all()).results.map((r) => r.profile_id));
+  const publicIds = new Set(publicRows.results.map((r) => r.profile_id));
   const full = (id) => actor.signedIn || publicIds.has(id);
   // The location is matched only where this viewer would see it (locationFor): signed in, and their own, staff, or a
   // member who hasn't hidden it. Stricter than find_members, which matched hidden locations too.
-  const hiddenLocation = new Set((await env.DB.prepare('select profile_id from account_settings where show_location = 0').all()).results.map((r) => r.profile_id));
+  const hiddenLocation = new Set(hiddenRows.results.map((r) => r.profile_id));
   const showsLocation = (id) => actor.signedIn && (staff(actor) || id === actor.id || !hiddenLocation.has(id));
   const has = (s) => String(s ?? '').toLowerCase().includes(q);
   const wanted = people.filter((p) => {
@@ -256,9 +263,7 @@ async function findMembers({ env, request, actor }) {
     return true;
   }).slice(skip, skip + 500);
   const roles = await rolesOf(env, wanted.map((p) => p.id));
-  const cards = [];
-  for (const p of wanted) cards.push(await memberCard(env, actor, p, roles.get(p.id)));
-  return json(cards);
+  return json(await memberCards(env, actor, wanted, roles));
 }
 
 /** getMembersByIds: author cards (id, handle, name, picture, level, AI flags, roles), which visitors may read too. */
