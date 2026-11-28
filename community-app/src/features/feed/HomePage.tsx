@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useLayout } from '@/core/layout';
 import { MemberScoreCard } from '../memberScore/MemberScoreCard';
 import { Link } from 'react-router';
-import { bannerShade, getEvents, getFeed, getSpaces, isModuleOn, setHomeImage, setHomeImageShade, spaceIcon } from '@/core/api';
+import { bannerShade, getEvents, getFeed, getSpaces, isModuleOn, setHomeImage, setHomeImageShade } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { isSuperAdmin } from '@/core/permissions';
@@ -12,7 +12,8 @@ import { useSiteHeroes, useSiteImages } from '../media/useSiteImages';
 import { HeroBanner } from '../hero/HeroBanner';
 import { AdminSection, PageAdminPanel } from '../admin/PageAdminPanel';
 import { eventDate } from '@/core/format';
-import { Avatar, ButtonLink, Card, DateTile, Icon, Reveal, Skeleton, Still } from '@/design-system';
+import { ButtonLink, Card, DateTile, Icon, Reveal, Skeleton, Still } from '@/design-system';
+import { RoomAvatar } from '@/features/spaces/RoomAvatar';
 import { SharePrompt } from '../media/SharePrompt';
 import { PostCard } from './PostCard';
 import { OnboardingPrompt } from '../onboarding/OnboardingPrompt';
@@ -138,7 +139,7 @@ function YourSpaces() {
           {mine.map((s) => (
             <li key={s.id}>
               <Link to={s.slug === 'lab' ? '/lab' : `/spaces/${s.slug}`} className="flex items-center gap-3 px-1 py-2 text-sm hover:text-tungsten">
-                <Avatar member={{ displayName: s.name, avatar: spaceIcon(s) }} liveAs={{ type: 'space', id: s.id }} size="sm" shape="square" className="size-8" />
+                <RoomAvatar space={s} className="size-8" />
                 {s.name}
               </Link>
             </li>
@@ -250,7 +251,7 @@ function CalmYourSpaces() {
           {mine.map((s) => (
             <li key={s.id}>
               <Link to={s.slug === 'lab' ? '/lab' : `/spaces/${s.slug}`} className="flex items-center gap-2.5 py-1.5 text-sm text-muted hover:text-text">
-                <Avatar member={{ displayName: s.name, avatar: spaceIcon(s) }} liveAs={{ type: 'space', id: s.id }} size="sm" shape="square" className="size-6" />
+                <RoomAvatar space={s} className="size-6" />
                 <span className="truncate">{s.name}</span>
               </Link>
             </li>
