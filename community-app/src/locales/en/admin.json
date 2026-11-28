@@ -412,7 +412,7 @@
     },
     "listing_archive": {
       "label": "Archive closed listings",
-      "description": "Every day, casting calls and jobs that closed (or were filled) 90 days ago or more are archived: they leave browsing, but their poster, the team and anyone who saved them still see them, marked Archived. Nothing is deleted on its own. The poster or the Super Admin can delete a casting call or job, after a confirm step; that also takes it out of everyone’s Saved and removes its applications. Off: nothing is archived and there is no Delete button. Starts off."
+      "description": "Every day, casting calls and jobs that closed or were filled 90 days ago or more, or whose apply-by date passed 90 days ago or more, are archived: they leave browsing, but their poster, the team and anyone who saved them still see them, marked Archived. Nothing is deleted on its own. The poster or the Super Admin can delete a casting call or job, after a confirm step; that also takes it out of everyone’s Saved and removes its applications. Off: nothing is archived and there is no Delete button. Starts off."
     },
     "search_member_cards": {
       "label": "Member cards in search",

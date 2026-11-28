@@ -412,7 +412,7 @@
     },
     "listing_archive": {
       "label": "Archiver les annonces fermées",
-      "description": "Chaque jour, les castings et offres d’emploi fermés (ou pourvus) depuis 90 jours ou plus sont archivés : ils quittent la navigation, mais leur auteur, l’équipe et ceux qui les ont enregistrés les voient encore, marqués Archivé. Rien n’est supprimé tout seul. L’auteur ou le Super Admin peut supprimer un casting ou une offre après une étape de confirmation ; cela le retire aussi des Enregistrés de chacun et supprime ses candidatures. Désactivé : rien n’est archivé et il n’y a pas de bouton Supprimer. Désactivé au départ."
+      "description": "Chaque jour, les castings et offres d’emploi fermés ou pourvus depuis 90 jours ou plus, ou dont la date limite est passée depuis 90 jours ou plus, sont archivés : ils quittent la navigation, mais leur auteur, l’équipe et ceux qui les ont enregistrés les voient encore, marqués Archivé. Rien n’est supprimé tout seul. L’auteur ou le Super Admin peut supprimer un casting ou une offre après une étape de confirmation ; cela le retire aussi des Enregistrés de chacun et supprime ses candidatures. Désactivé : rien n’est archivé et il n’y a pas de bouton Supprimer. Désactivé au départ."
     },
     "search_member_cards": {
       "label": "Cartes de membres dans la recherche",

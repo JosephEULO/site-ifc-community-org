@@ -412,7 +412,7 @@
     },
     "listing_archive": {
       "label": "Arquivar anúncios fechados",
-      "description": "Todo dia, chamadas de elenco e vagas que fecharam (ou foram preenchidas) há 90 dias ou mais são arquivadas: saem da navegação, mas quem publicou, a equipe e quem as salvou ainda as veem, marcadas como Arquivada. Nada é apagado sozinho. Quem publicou ou o Super Admin pode apagar uma chamada ou vaga depois de um passo de confirmação; isso também a tira dos Salvos de todos e remove as candidaturas. Desligado: nada é arquivado e não há botão Apagar. Começa desligado."
+      "description": "Todo dia, chamadas de elenco e vagas que fecharam ou foram preenchidas há 90 dias ou mais, ou cujo prazo passou há 90 dias ou mais, são arquivadas: saem da navegação, mas quem publicou, a equipe e quem as salvou ainda as veem, marcadas como Arquivada. Nada é apagado sozinho. Quem publicou ou o Super Admin pode apagar uma chamada ou vaga depois de um passo de confirmação; isso também a tira dos Salvos de todos e remove as candidaturas. Desligado: nada é arquivado e não há botão Apagar. Começa desligado."
     },
     "search_member_cards": {
       "label": "Cartões de membros na busca",

@@ -412,7 +412,7 @@
     },
     "listing_archive": {
       "label": "Archivar anuncios cerrados",
-      "description": "Cada día se archivan los castings y trabajos que cerraron (o se cubrieron) hace 90 días o más: salen de la navegación, pero quien los publicó, el equipo y quien los guardó todavía los ven, marcados como Archivado. Nada se borra solo. Quien lo publicó o el Super Admin puede borrar un casting o trabajo tras un paso de confirmación; eso también lo quita de Guardados de todos y borra sus postulaciones. Apagado: nada se archiva y no hay botón Borrar. Empieza apagado."
+      "description": "Cada día se archivan los castings y trabajos que cerraron o se cubrieron hace 90 días o más, o cuya fecha límite pasó hace 90 días o más: salen de la navegación, pero quien los publicó, el equipo y quien los guardó todavía los ven, marcados como Archivado. Nada se borra solo. Quien lo publicó o el Super Admin puede borrar un casting o trabajo tras un paso de confirmación; eso también lo quita de Guardados de todos y borra sus postulaciones. Apagado: nada se archiva y no hay botón Borrar. Empieza apagado."
     },
     "search_member_cards": {
       "label": "Tarjetas de miembros en la búsqueda",

@@ -7,7 +7,7 @@ import { routes } from '@/app/router';
 import { useSession } from '@/core/auth/session';
 import { buildViewer, getProjects } from '@/core/api/mockApi';
 import { adminStore } from '@/core/api/adminStore';
-import { listCastingCalls, listJobs, saveJob, toggleSavedListing } from '@/core/collab';
+import { listCastingCalls, listJobs, saveCastingCall, saveJob, toggleSavedListing } from '@/core/collab';
 import { getProjectDirectory, toggleProjectBookmark } from '@/core/projectsDir';
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
@@ -65,6 +65,23 @@ describe('Saved shows everything saved, grouped by kind', () => {
     expect(jobs.querySelector(`a[href="/jobs/${job.id}"]`)?.textContent).toMatch(/Closed/);
     await saveJob(poster, job.id, { ...input, status: 'open' });
     await toggleSavedListing(me, { jobId: job.id });
+  });
+
+  it('a saved casting call whose apply-by date has passed is marked Closed too', async () => {
+    useSession.setState({ accountId: 'member' });
+    adminStore.setModule('saved_everything', true);
+    const me = buildViewer('m-maya');
+    const call = (await listCastingCalls(me)).find((c) => c.postedBy && c.postedBy.id !== 'm-maya' && c.status === 'open')!;
+    const poster = buildViewer(call.postedBy!.id);
+    const input = { title: call.title, roleName: call.roleName, description: call.description, paid: call.paid, pay: call.pay, shootDates: call.shootDates, location: call.location, remote: call.remote };
+    await toggleSavedListing(me, { castingCallId: call.id });
+    const saved = await saveCastingCall(poster, call.id, { ...input, applyBy: '2020-01-31' });
+    expect(saved.ok).toBe(true);
+    renderAt('/saved');
+    const casting = await screen.findByRole('region', { name: /Saved casting calls/ }, { timeout: 5000 });
+    expect(casting.querySelector(`a[href="/casting/${call.id}"]`)?.textContent).toMatch(/Closed/);
+    await saveCastingCall(poster, call.id, { ...input, applyBy: call.applyBy });
+    await toggleSavedListing(me, { castingCallId: call.id });
   });
 
   it('switch off (the default): Saved shows members and posts only', async () => {
