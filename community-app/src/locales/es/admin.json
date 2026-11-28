@@ -386,6 +386,10 @@
       "label": "Iconos de estilo cine",
       "description": "Iconos ilustrados de cine en el dorado del logo: una claqueta, un cronómetro, un rollo de película y un contrato firmado en las tarjetas del Indie Film Lab, un cordón de terciopelo en la franja de conversaciones solo para miembros e imágenes en los mosaicos de Explorar por categoría de Descubrir (máscaras, silla de director, cámara, la puerta de camerino de Salas, tira de película, entrada, megáfono, hoja de rodaje). Salas también lleva la puerta de camerino en el menú. Apagado: los iconos de línea actuales."
     },
+    "event_cards": {
+      "label": "Tarjetas de eventos y caja de fecha con año",
+      "description": "Cada evento en Descubrir aparece como una tarjeta con imagen (una imagen de reemplazo si no tiene), y la caja roja de la fecha muestra el año en una franja fina abajo en todos los lugares donde aparece un evento: Descubrir, Eventos, Inicio, Salas, la búsqueda y el Lounge. Apagado: Descubrir mantiene sus líneas de eventos y la caja muestra solo el mes y el día. Empieza apagado."
+    },
     "events_one_line_filters": {
       "label": "Filtros de Eventos en una línea",
       "description": "Los filtros de tipo de la página de Eventos (Todos, Talleres, The Lab y los demás) van en una sola fila sobre el calendario y se deslizan de lado en el teléfono. Apagado: la fila actual junto al calendario."

@@ -4,12 +4,12 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { getEvents, getProjects } from '@/core/api';
+import { getEvents, getProjects, isModuleOn } from '@/core/api';
 import { LAB_SPACE_ID } from '@/core/api/seed';
 import { useViewer } from '@/core/auth/useViewer';
 import { visibleModules } from '@/core/modules/registry';
 import type { CommunityEvent, MockStill, ProjectPreview } from '@/core/types';
-import { Avatar, Icon } from '@/design-system';
+import { Avatar, DateTile, Icon } from '@/design-system';
 import { useOnline } from '@/features/community/OnlinePresence';
 import { DateChip, outlineButton, PhotoImg, photoOr, SectionTitle, StudioCard, StudioPhotoEdit, useStudioPhoto, whenLabel } from '../kit';
 import { poolPhoto } from '../photos';
@@ -56,9 +56,10 @@ function HighlightThumb({ still, pool, id }: { still?: MockStill; pool: 'event' 
   return <PhotoImg photo={photoOr(still, fallback)} />;
 }
 
-function HighlightRow({ h, pool, still }: { h: Highlight; pool: 'event' | 'project' | 'learning'; still?: MockStill }) {
+function HighlightRow({ h, pool, still, iso }: { h: Highlight; pool: 'event' | 'project' | 'learning'; still?: MockStill; /** An event's start: its date box beside the picture (event_cards). */ iso?: string }) {
   return (
     <li className="relative flex items-center gap-3 border-t border-line py-3 first:border-t-0 first:pt-0">
+      {iso && isModuleOn('event_cards') && <DateTile iso={iso} size="md" eventId={h.key} />}
       <span className="h-12 w-20 shrink-0 overflow-hidden rounded-md border border-line"><HighlightThumb still={still} pool={pool} id={h.key} /></span>
       <span className="min-w-0 flex-1">
         <Link to={h.to} className="block break-words text-[15px] font-semibold after:absolute after:inset-0 after:content-[''] hover:text-tungsten focus-visible:outline-none focus-visible:underline">{h.title}</Link>
@@ -83,9 +84,9 @@ function CommunityHighlights({ events, projects, labOn }: { events: CommunityEve
     <StudioCard aria-labelledby="lounge-highlights" className="p-4 sm:p-5">
       <SectionTitle id="lounge-highlights">{t('Side.highlights')}</SectionTitle>
       <ul className="mt-3">
-        {roughCuts && <HighlightRow pool="event" still={roughCuts.banner?.src ? roughCuts.banner : roughCuts.image} h={{ key: roughCuts.id, to: `/events/${roughCuts.id}`, title: roughCuts.title, line: `${shortDay(roughCuts.startsAt)} · ${roughCuts.location}` }} />}
+        {roughCuts && <HighlightRow pool="event" iso={roughCuts.startsAt} still={roughCuts.banner?.src ? roughCuts.banner : roughCuts.image} h={{ key: roughCuts.id, to: `/events/${roughCuts.id}`, title: roughCuts.title, line: `${shortDay(roughCuts.startsAt)} · ${roughCuts.location}` }} />}
         {seeking && <HighlightRow pool="project" still={seeking.still} h={{ key: seeking.id, to: `/projects/${seeking.id}`, title: t('Side.project', { title: seeking.title }), line: `${stageText(seeking.stage)} · ${t('Side.seeking', { roles: fmtList(seeking.lookingFor.slice(0, 2)) })}` }} />}
-        {lab && <HighlightRow pool="learning" still={lab.banner?.src ? lab.banner : lab.image} h={{ key: lab.id, to: `/events/${lab.id}`, title: t('Side.lab', { title: lab.title }), line: `${shortDay(lab.startsAt)} · ${kindText(lab.kind)}` }} />}
+        {lab && <HighlightRow pool="learning" iso={lab.startsAt} still={lab.banner?.src ? lab.banner : lab.image} h={{ key: lab.id, to: `/events/${lab.id}`, title: t('Side.lab', { title: lab.title }), line: `${shortDay(lab.startsAt)} · ${kindText(lab.kind)}` }} />}
       </ul>
     </StudioCard>
   );

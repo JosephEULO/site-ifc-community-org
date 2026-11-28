@@ -65,6 +65,8 @@ function featuredItems(d: DiscoverData, show: { events: boolean; spaces: boolean
     })),
     (show.events ? d.events : []).map((e, order) => ({
       kind: 'event' as const, id: e.id, title: e.title, order, line: [shortDate(e.startsAt), e.location].filter(Boolean).join(' • '), to: `/events/${e.id}`,
+      // Event cards (Joey, 2026-11-28): the event's own picture and its date box, when the event_cards switch is on.
+      ...(isModuleOn('event_cards') ? { still: e.banner?.src ? e.banner : e.image, iso: e.startsAt } : {}),
     })),
     (show.spaces ? d.spaces.slice(0, 2) : []).map((s, order) => ({
       kind: 'space' as const, id: s.id, title: s.name, order, still: s.cover, line: s.tagline, to: `/spaces/${s.slug}`,

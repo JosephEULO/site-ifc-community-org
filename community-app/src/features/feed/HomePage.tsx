@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useLayout } from '@/core/layout';
 import { MemberScoreCard } from '../memberScore/MemberScoreCard';
 import { Link } from 'react-router';
-import { bannerShade, getEvents, getFeed, getSpaces, setHomeImage, setHomeImageShade, spaceIcon } from '@/core/api';
+import { bannerShade, getEvents, getFeed, getSpaces, isModuleOn, setHomeImage, setHomeImageShade, spaceIcon } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { isSuperAdmin } from '@/core/permissions';
@@ -12,7 +12,7 @@ import { useSiteHeroes, useSiteImages } from '../media/useSiteImages';
 import { HeroBanner } from '../hero/HeroBanner';
 import { AdminSection, PageAdminPanel } from '../admin/PageAdminPanel';
 import { eventDate } from '@/core/format';
-import { Avatar, ButtonLink, Card, Icon, Reveal, Skeleton, Still } from '@/design-system';
+import { Avatar, ButtonLink, Card, DateTile, Icon, Reveal, Skeleton, Still } from '@/design-system';
 import { SharePrompt } from '../media/SharePrompt';
 import { PostCard } from './PostCard';
 import { OnboardingPrompt } from '../onboarding/OnboardingPrompt';
@@ -101,10 +101,11 @@ function UpcomingEvents() {
           const d = eventDate(e.startsAt);
           return (
             <li key={e.id} className="flex gap-3">
+              {isModuleOn('event_cards') ? <DateTile iso={e.startsAt} size="md" eventId={e.id} /> : (
               <span className="grid w-11 shrink-0 place-items-center rounded-[var(--radius-card)] border border-line py-1 text-center leading-tight">
                 <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-tungsten">{d.month}</span>
                 <span className="font-display text-2xl">{d.day}</span>
-              </span>
+              </span>)}
               <span>
                 <span className="block text-sm font-medium leading-snug">{e.title}</span>
                 <span className="block text-xs text-muted">{t(`eventKinds.${e.kind}`, { defaultValue: e.kind })} · {e.location}</span>
@@ -196,6 +197,7 @@ function CalmComingUp() {
   const { t } = useT('feed');
   const { data } = useQuery({ queryKey: ['events'], queryFn: getEvents });
   const next = (data ?? []).slice(0, 3);
+  const cards = isModuleOn('event_cards');
   if (next.length === 0) return null;
   return (
     <section aria-labelledby="calm-coming-up" className="flex flex-col gap-3">
@@ -209,12 +211,13 @@ function CalmComingUp() {
           return (
             <li key={e.id}>
               <Link to={`/events/${e.id}`} className="group flex gap-3">
+                {cards ? <DateTile iso={e.startsAt} size="md" eventId={e.id} /> : (
                 <span className="w-10 shrink-0 text-center leading-tight">
                   <span className="block text-[11px] font-medium text-tungsten">{d.month}</span>
                   <span className="block font-display text-xl">{d.day}</span>
-                </span>
+                </span>)}
                 <span className="min-w-0">
-                  <span className="block truncate text-sm group-hover:text-tungsten">{e.title}</span>
+                  <span className={cards ? 'block break-words text-sm group-hover:text-tungsten' : 'block truncate text-sm group-hover:text-tungsten'}>{e.title}</span>
                   <span className="block break-words text-xs text-muted">{t(`eventKinds.${e.kind}`, { defaultValue: e.kind })} · {e.location}</span>
                 </span>
               </Link>

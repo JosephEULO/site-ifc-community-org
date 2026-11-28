@@ -15,7 +15,7 @@ import { isSuperAdmin } from '@/core/permissions';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { eventDate, formatCount } from '@/core/format';
-import { Avatar, ButtonLink, Card, EmptyState, Icon, panelId, Pill, Reveal, RoleLine, Skeleton, tabId, TabList } from '@/design-system';
+import { Avatar, ButtonLink, Card, DateTile, EmptyState, Icon, panelId, Pill, Reveal, RoleLine, Skeleton, tabId, TabList } from '@/design-system';
 import { PostCard } from '../feed/PostCard';
 import { SharePrompt } from '../media/SharePrompt';
 import { JoinButton } from './JoinButton';
@@ -219,10 +219,11 @@ export function SpacePage() {
                 const d = eventDate(e.startsAt);
                 return (
                   <li key={e.id} className="flex gap-4 border border-line bg-surface p-4">
+                    {isModuleOn('event_cards') ? <DateTile iso={e.startsAt} size="lg" eventId={e.id} /> : (
                     <span className="grid w-14 shrink-0 place-items-center border border-line py-1 text-center leading-tight">
                       <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-tungsten">{d.month}</span>
                       <span className="font-display text-2xl">{d.day}</span>
-                    </span>
+                    </span>)}
                     <span>
                       <span className="block font-display text-xl">{e.title}</span>
                       <span className="block text-xs text-muted">{t(`feed:eventKinds.${e.kind}`, { defaultValue: e.kind })} · {d.full} · {e.location}</span>

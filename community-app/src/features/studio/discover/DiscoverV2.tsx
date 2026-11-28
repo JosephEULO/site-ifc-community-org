@@ -14,6 +14,8 @@ import { DateTile, FILM_ICON_HOVER, FilmIcon, Icon, type FilmArt } from '@/desig
 import { DateChip, PhotoImg, photoOr, Pill, SectionTitle, smallOutline, StudioCard, StudioPhotoEdit, toneFor, useStudioPhoto, whenLabel, type StudioPhoto } from '../kit';
 import { poolPhoto, type StudioPhotoId } from '../photos';
 import { MemberPhoto, MiniIcon } from './bits';
+import { EventPhotoWithTile } from '../events/EventRow';
+import { isModuleOn } from '@/core/api';
 import { stageText } from '../terms';
 import { fmtList, useT } from '@/core/i18n';
 
@@ -34,6 +36,8 @@ export interface FeaturedItem {
   still?: MockStill;
   /** Where it sits among the items of its kind: the first of each kind gets that kind's photo from the mockup. */
   order: number;
+  /** An event's start, for its date box (event_cards switch on). */
+  iso?: string;
 }
 
 function FeaturedCard({ item }: { item: FeaturedItem }) {
@@ -44,6 +48,7 @@ function FeaturedCard({ item }: { item: FeaturedItem }) {
     <li className="relative isolate flex min-h-40 w-[16.5rem] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-lg border border-line sm:w-[18.5rem]">
       <div className="absolute inset-0 -z-10"><PhotoImg photo={photo} /></div>
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/70 to-transparent" />
+      {item.kind === 'event' && item.iso && <span className="absolute left-4 top-4 rtl:left-auto rtl:right-4"><DateTile iso={item.iso} size="md" eventId={item.id} /></span>}
       <div className="flex items-end gap-3 p-4">
         <div className="min-w-0 flex-1">
           <p className="studio-eyebrow text-[11px]">{t(`V2.kinds.${item.kind}`)}</p>
@@ -374,11 +379,29 @@ function EventLine({ event }: { event: CommunityEvent }) {
   );
 }
 
+/** An event as a picture card (Joey, 2026-11-28: "All Events in Discover show up as cards with images"): its banner or
+ *  picture, or a stand-in photo when it has none, with the red date box on the corner and the whole title. */
+function EventPictureCard({ event }: { event: CommunityEvent }) {
+  const to = `/events/${event.id}`;
+  return (
+    <li className="relative flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface-2">
+      <EventPhotoWithTile event={event} to={to} place="corner" bare className="h-32" />
+      <div className="min-w-0 px-3 pb-3 pt-9">
+        <h3 className="break-words text-sm font-medium leading-snug"><Link to={to} className="after:absolute after:inset-0 hover:text-tungsten">{event.title}</Link></h3>
+        <p className="break-words text-xs text-text/85">{[event.location, whenLabel(event.startsAt)].filter(Boolean).join(' • ')}</p>
+      </div>
+    </li>
+  );
+}
+
 export function EventsSoon({ events, title, className }: { events: CommunityEvent[]; title: string; className?: string }) {
+  const cards = isModuleOn('event_cards');
   return (
     <StudioCard aria-labelledby="discover-events-soon" className={clsx('flex flex-col gap-4 p-5', className)}>
       <SectionTitle id="discover-events-soon" to="/events">{title}</SectionTitle>
-      <ul className="flex flex-col gap-3">{events.map((e) => <EventLine key={e.id} event={e} />)}</ul>
+      {cards
+        ? <ul data-testid="discover-event-cards" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">{events.map((e) => <EventPictureCard key={e.id} event={e} />)}</ul>
+        : <ul className="flex flex-col gap-3">{events.map((e) => <EventLine key={e.id} event={e} />)}</ul>}
     </StudioCard>
   );
 }

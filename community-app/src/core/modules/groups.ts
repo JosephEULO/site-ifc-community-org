@@ -40,7 +40,7 @@ export const MODULE_GROUPS: readonly ModuleGroup[] = [
     moduleIds: ['members', 'member_location', 'member_card_links', 'search_member_cards', 'online_dots', 'talent', 'connections', 'role_colors', 'badges', 'member_score'],
     menuIds: ['members', 'actors', 'above-the-line', 'below-the-line', 'talent', 'connections'] },
   { id: 'rooms_events', label: 'Meetups',
-    moduleIds: ['events', 'events_one_line_filters', 'event_networking', 'live', 'realtime_video'],
+    moduleIds: ['events', 'events_one_line_filters', 'event_cards', 'event_networking', 'live', 'realtime_video'],
     menuIds: ['spaces', 'events'] },
   { id: 'work', label: 'Gigs',
     moduleIds: ['projects', 'member_projects', 'casting', 'jobs', 'listing_archive', 'fiscal_sponsorship'],

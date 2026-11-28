@@ -386,6 +386,10 @@
       "label": "Film-style icons",
       "description": "Illustrated film icons in logo gold: a slate, stopwatch, film reel and signed contract on the Indie Film Lab cards, a velvet rope on the members-only discussions band, and pictures on the Discover page’s Browse by Category tiles (masks, director’s chair, camera, Rooms stage door, film strip, ticket, megaphone, call sheet). Rooms also gets the stage-door icon in the menu. Off: the current line icons."
     },
+    "event_cards": {
+      "label": "Event cards and date box with year",
+      "description": "Every event in Discover shows as a picture card (a stand-in picture when it has none), and the red date box shows the year in a slim strip along the bottom wherever an event appears: Discover, Events, Home, Rooms, search and the Lounge. Off: Discover keeps its event lines and the date box shows the month and day only. Starts off."
+    },
     "events_one_line_filters": {
       "label": "Events filters on one line",
       "description": "The Events page’s type filters (All, Workshops, The Lab and the rest) sit in one row across the page above the calendar, and swipe sideways on phones. Off: the current wrapping row beside the calendar."

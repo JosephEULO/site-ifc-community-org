@@ -386,6 +386,10 @@
       "label": "Ícones estilo cinema",
       "description": "Ícones de cinema ilustrados no dourado do logo: uma claquete, um cronômetro, um rolo de filme e um contrato assinado nos cartões do Indie Film Lab, um cordão de veludo na faixa de conversas só para membros e imagens nos blocos Explorar por categoria do Descobrir (máscaras, cadeira de diretor, câmera, a porta de camarim das Salas, tira de filme, ingresso, megafone, ordem do dia). As Salas também ganham a porta de camarim no menu. Desligado: os ícones de linha atuais."
     },
+    "event_cards": {
+      "label": "Cartões de eventos e caixa de data com ano",
+      "description": "Cada evento em Descobrir aparece como um cartão com imagem (uma imagem substituta quando não tem), e a caixa vermelha da data mostra o ano numa faixa fina embaixo em todo lugar onde um evento aparece: Descobrir, Eventos, Início, Salas, a busca e o Lounge. Desligado: Descobrir mantém suas linhas de eventos e a caixa mostra só o mês e o dia. Começa desligado."
+    },
     "events_one_line_filters": {
       "label": "Filtros de Eventos em uma linha",
       "description": "Os filtros de tipo da página de Eventos (Todos, Oficinas, The Lab e os outros) ficam em uma só fileira acima do calendário e deslizam para o lado no celular. Desligado: a fileira atual ao lado do calendário."
