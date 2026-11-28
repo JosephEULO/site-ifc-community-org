@@ -196,15 +196,18 @@ test('chat reports: filing, the queue and resolving (report_message, chat_report
   assert.equal((await get(ben, `/conversations/${conv}/messages`)).body.some((m) => m.id === dm), true, 'left up');
 });
 
-test('the New message search finds people you may write to by name or @handle (message_member_search)', async () => {
+test('the New message search finds everyone by name or @handle, marked when they take no messages from you (message_member_search)', async () => {
   const find = async (who, q) => (await get(who, `/messages/recipients?q=${encodeURIComponent(q)}`)).body;
   const names = async (who, q) => (await find(who, q)).map((c) => c.handle);
+  const open = async (who, q) => Object.fromEntries((await find(who, q)).map((c) => [c.handle, c.canMessage]));
   const dee = await person({ name: 'Dee Rivera', handle: 'deerivera', settings: { who_can_message: 'everyone' } });
   const eli = await person({ name: 'Eli Rivers', handle: 'elirivers' });
   const fay = await person({ name: 'Fay Riviera', handle: 'fayr', settings: { who_can_message: 'nobody' } });
   const bot = await person({ name: 'River Guide', handle: 'riverguide', extra: { is_ai: 1 }, settings: { who_can_message: 'everyone' } });
   await join(CREW, eli, fay);
-  assert.deepEqual(await names(ana, 'riv'), ['deerivera', 'elirivers'], 'everyone-open and shared-Space people; not "nobody", not an AI');
+  // Everyone in the community shows (Joey, 2026-11-28); "nobody" shows too, marked, people you can write to first. Not an AI.
+  assert.deepEqual(await names(ana, 'riv'), ['deerivera', 'elirivers', 'fayr'], 'everyone-open, shared-Space and "nobody" people; not an AI');
+  assert.deepEqual(await open(ana, 'riv'), { deerivera: true, elirivers: true, fayr: false });
   assert.deepEqual(await names(ana, '@deeriv'), ['deerivera'], 'a leading @ is ignored');
   assert.deepEqual(await names(ana, 'DEERIVERA'), ['deerivera'], 'any case');
   assert.deepEqual(await names(ana, ''), []);
@@ -217,13 +220,14 @@ test('the New message search finds people you may write to by name or @handle (m
   await w.db.prepare("delete from profiles where handle like 'aalio%' or id = ?1").bind(lio.id).run();
   assert.deepEqual(await names(ana, '%'), [], 'wildcards are plain characters');
   const card = (await find(ana, 'dee'))[0];
-  assert.deepEqual(Object.keys(card).sort(), ['avatar', 'display_name', 'handle', 'id', 'isDemo']);
-  assert.deepEqual(await names(cy, 'eli'), [], 'Cy shares only the Lounge with Eli');
+  assert.deepEqual(Object.keys(card).sort(), ['avatar', 'canMessage', 'display_name', 'handle', 'id', 'isDemo']);
+  assert.deepEqual(await open(cy, 'eli'), { elirivers: false }, 'Cy shares only the Lounge with Eli: shown, but marked');
+  assert.deepEqual((await post(cy, '/messages/send', { member: eli.id, body: 'hi' })).body.errors, ["This member isn't taking messages from you."], 'and still can\'t write');
   // Someone who wrote to you first can always be found again, even after closing their messages.
   await w.db.prepare("update account_settings set who_can_message = 'everyone' where profile_id = ?1").bind(ana.id).run();
   assert.equal((await post(fay, '/messages/send', { member: ana.id, body: 'Hi from Fay' })).status, 200);
   await w.db.prepare("update account_settings set who_can_message = 'shared' where profile_id = ?1").bind(ana.id).run();
-  assert.deepEqual(await names(ana, 'fay'), ['fayr'], 'Fay wrote first');
+  assert.deepEqual(await open(ana, 'fay'), { fayr: true }, 'Fay wrote first');
   // Blocking either way hides them.
   await post(ana, '/blocks', { member: dee.id, blocked: true });
   assert.deepEqual(await names(ana, 'dee'), []);
@@ -242,6 +246,15 @@ test('the New message search finds people you may write to by name or @handle (m
   await setModule('messages', false);
   assert.deepEqual(await names(ana, 'dee'), [], 'Messages switched off');
   assert.deepEqual(await names(mod, 'dee'), ['deerivera'], 'moderators can still start conversations');
+  await setModule('messages', true);
+  // staff_message_anyone (off unless its row says on): Super Admins and Moderators may write to anyone, blocks aside.
+  assert.deepEqual(await open(mod, 'fay'), { fayr: false });
+  await setModule('staff_message_anyone', true);
+  assert.deepEqual(await open(mod, 'fay'), { fayr: true }, 'a moderator, with the switch on');
+  assert.equal((await post(mod, '/messages/send', { member: fay.id, body: 'A note from the moderators.' })).status, 200);
+  assert.deepEqual(await open(cy, 'fay'), { fayr: false }, 'members still go by Fay\'s setting');
+  await setModule('staff_message_anyone', false);
+  await setModule('messages', false);
   await setModule('messages', true);
   assert.ok(bot.id);
   // Demo people on the live data are AI demo guides (is_demo = 1, is_ai = 1). With Demo content on they are found, as

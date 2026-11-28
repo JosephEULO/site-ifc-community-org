@@ -83,12 +83,20 @@ export const REACTIONS = ['❤️', '👍', '😂', '😮', '😢', '🔥'];
 const isChatImagePath = (path, owner) => typeof path === 'string' && path.length < 200 && path.startsWith(`${owner}/`)
   && /^[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,120}\.(webp|jpg|jpeg|png|gif|avif)$/.test(path) && !path.includes('..');
 
-/** private.can_message: who may start or carry on a conversation with whom. */
-async function canMessage(env, actor, target) {
+/**
+ * The staff_message_anyone switch (off unless its row says on): Super Admins and Moderators may message any member, past
+ * that member's "Who can message me". Blocks and AI accounts still stop them.
+ */
+const staffMessageAnyone = async (env, v) => canModerate(v)
+  && ((await env.DB.prepare("select enabled from community_modules where id = 'staff_message_anyone'").first())?.enabled ?? 0) === 1;
+
+/** private.can_message: who may start or carry on a conversation with whom. staff: staffMessageAnyone for the sender. */
+async function canMessage(env, actor, target, staff = false) {
   if (!actor || !target || actor === target) return false;
   if (!(await isActive(env, actor)) || !(await isActive(env, target))) return false;
   const t = await env.DB.prepare('select is_ai from profiles where id = ?1').bind(target).first();
   if ((t?.is_ai ?? 0) === 1 || (await blockedBetween(env, actor, target))) return false;
+  if (staff) return true;
   const key = pairKey(actor, target);
   if (await env.DB.prepare('select 1 from conversations c join direct_messages d on d.conversation_id = c.id where c.pair_key = ?1 and d.sender_id = ?2 limit 1').bind(key, target).first()) return true;
   const who = (await env.DB.prepare('select who_can_message from account_settings where profile_id = ?1').bind(target).first())?.who_can_message ?? 'shared';
@@ -117,14 +125,14 @@ const inConversation = async (env, v, conv) => v.signedIn && isId(conv)
 async function canMessageMember(env, actor, params) {
   const v = await viewerOf(env, actor);
   if (!v.signedIn || !isId(params.id)) return json(false);
-  return json((await moduleAccessFor(env, v, 'messages')) === 'full' && (await canMessage(env, v.id, params.id)));
+  return json((await moduleAccessFor(env, v, 'messages')) === 'full' && (await canMessage(env, v.id, params.id, await staffMessageAnyone(env, v))));
 }
 
 /**
  * The New message box's search (message_member_search, Joey 2026-11-27: "Allow members to find other members by typing in
- * their name or handle"). Members whose name or @handle matches, and only those can_message lets you write to, worked out
- * in one query so a search stays inside the Worker's query budget: never yourself, an AI account, a deleted or trashed
- * person, or anyone blocked either way. Demo people only while Demo content shows them to you, as in the conversation list;
+ * their name or handle"). Every member whose name or @handle matches (Joey, 2026-11-28: everyone in the community), each
+ * with canMessage (the can_message rules), worked out in one query so a search stays inside the Worker's query budget:
+ * never yourself, an AI account, a deleted or trashed person, or anyone blocked either way. Demo people only while Demo content shows them to you, as in the conversation list;
  * they are AI demo guides on the live data and are found even so (their replies come through the guide chat).
  * A leading @ is ignored. The Members switch off means no member search, as with @ suggestions; the Messages switch off
  * or a membership without Messages means none either.
@@ -138,7 +146,22 @@ async function messageRecipients(env, actor, url) {
   if (!q) return json([]);
   const max = Math.max(1, Math.min(Number(url.searchParams.get('max')) || 8, 20));
   const like = q.replace(/[\\%_]/g, (c) => '\\' + c);
-  const { results } = await env.DB.prepare(`select p.id, p.handle, p.display_name, p.avatar, p.is_demo from profiles p
+  // Everyone in the community shows (Joey, 2026-11-28: "Everyone thats in the community need to show up in the new
+  // message boxes"). Whether they take messages from you comes back as can_message (the same rules as can_message), so the
+  // box marks the ones who don't and offers no way to write to them: their "Who can message me" still holds. Blocks and
+  // real AI accounts stay out. ?6: staff_message_anyone for a Super Admin or Moderator.
+  const { results } = await env.DB.prepare(`select p.id, p.handle, p.display_name, p.avatar, p.is_demo,
+      case when ?6 = 1 or coalesce(p.is_demo, 0) = 1
+        or exists (select 1 from conversations c join direct_messages d on d.conversation_id = c.id
+          where c.pair_key = (case when ?1 < p.id then ?1 || ':' || p.id else p.id || ':' || ?1 end) and d.sender_id = p.id)
+        or coalesce(s.who_can_message, 'shared') = 'everyone'
+        or (coalesce(s.who_can_message, 'shared') <> 'nobody' and (
+          exists (select 1 from space_members a join space_members b on b.space_id = a.space_id join spaces sp on sp.id = a.space_id
+            where a.profile_id = ?1 and b.profile_id = p.id and sp.kind <> 'lounge')
+          or (?4 = 1 and exists (select 1 from connections k where k.status = 'accepted'
+            and k.pair_key = (case when ?1 < p.id then ?1 || ':' || p.id else p.id || ':' || ?1 end)))))
+      then 1 else 0 end as can_message
+    from profiles p
     left join account_settings s on s.profile_id = p.id
     where p.id <> ?1 and p.deleted_at is null and p.trashed_at is null
       -- Demo people are AI-written demo guides on the live data (is_ai = 1): they stay findable while Demo content shows
@@ -147,25 +170,17 @@ async function messageRecipients(env, actor, url) {
       and (coalesce(p.is_demo, 0) = 0 or ?3 = 1)
       and (lower(p.handle) like '%' || ?2 || '%' escape '\\' or lower(p.display_name) like '%' || ?2 || '%' escape '\\')
       and not exists (select 1 from member_blocks x where (x.blocker_id = ?1 and x.blocked_id = p.id) or (x.blocker_id = p.id and x.blocked_id = ?1))
-      and (coalesce(p.is_demo, 0) = 1
-        or exists (select 1 from conversations c join direct_messages d on d.conversation_id = c.id
-          where c.pair_key = (case when ?1 < p.id then ?1 || ':' || p.id else p.id || ':' || ?1 end) and d.sender_id = p.id)
-        or coalesce(s.who_can_message, 'shared') = 'everyone'
-        or (coalesce(s.who_can_message, 'shared') <> 'nobody' and (
-          exists (select 1 from space_members a join space_members b on b.space_id = a.space_id join spaces sp on sp.id = a.space_id
-            where a.profile_id = ?1 and b.profile_id = p.id and sp.kind <> 'lounge')
-          or (?4 = 1 and exists (select 1 from connections k where k.status = 'accepted'
-            and k.pair_key = (case when ?1 < p.id then ?1 || ':' || p.id else p.id || ':' || ?1 end))))))
     order by case when lower(p.handle) = ?5 then 0 when lower(p.handle) like ?2 || '%' escape '\\' or lower(p.display_name) like ?2 || '%' escape '\\' then 1 else 2 end,
-      p.display_name limit 200`).bind(v.id, like, v.demo ? 1 : 0, (await connectionsOn(env)) ? 1 : 0, q).all();
+      p.display_name limit 200`).bind(v.id, like, v.demo ? 1 : 0, (await connectionsOn(env)) ? 1 : 0, q, (await staffMessageAnyone(env, v)) ? 1 : 0).all();
   const score = (p) => {
     const h = p.handle.toLowerCase(); const n = p.display_name.toLowerCase();
     if (h === q) return 4;
     if (h.startsWith(q) || n.startsWith(q)) return 3;
     return n.split(/[\s-]+/).some((w) => w.startsWith(q)) ? 2 : 1;
   };
-  const picked = results.map((p) => ({ p, s: score(p) })).sort((a, b) => b.s - a.s || a.p.display_name.localeCompare(b.p.display_name)).slice(0, max);
-  return json(picked.map(({ p }) => ({ id: p.id, handle: p.handle, display_name: p.display_name, avatar: parse(p.avatar), isDemo: p.is_demo === 1 })));
+  // People you can write to come first within the same match strength.
+  const picked = results.map((p) => ({ p, s: score(p) })).sort((a, b) => b.s - a.s || b.p.can_message - a.p.can_message || a.p.display_name.localeCompare(b.p.display_name)).slice(0, max);
+  return json(picked.map(({ p }) => ({ id: p.id, handle: p.handle, display_name: p.display_name, avatar: parse(p.avatar), isDemo: p.is_demo === 1, canMessage: p.can_message === 1 })));
 }
 
 /** public.my_conversations: the member's conversations, newest first, with the last message, unread count and whether
@@ -194,6 +209,7 @@ async function myConversations(env, actor, _p, url) {
       and p.trashed_at is null and (coalesce(p.is_demo, 0) = 0 or ?3 = 1)
       and not exists (select 1 from member_blocks x where (x.blocker_id = ?1 and x.blocked_id = p.id) or (x.blocker_id = p.id and x.blocked_id = ?1))
     order by c.last_message_at desc limit 200`).bind(v.id, includeArchived ? 1 : 0, v.demo ? 1 : 0).all();
+  const staff = await staffMessageAnyone(env, v);
   const out = [];
   for (const r of results) {
     const isAi = r.is_ai === 1;
@@ -202,7 +218,7 @@ async function myConversations(env, actor, _p, url) {
       member: { id: r.id, handle: r.handle, displayName: r.display_name, avatar: parse(r.avatar), isAi, aiTag: r.ai_tag === 1, isDemo: r.is_demo === 1 },
       last_body: r.last_body, last_sender: r.last_sender, last_message_at: r.last_message_at, unread: Number(r.unread), archived: r.hidden_at != null,
       // A guide's conversation stays open while the guide takes chats; blocking was ruled out above.
-      can_reply: isAi ? await guideChatOpen(env, v, r.id) : await canMessage(env, v.id, r.id),
+      can_reply: isAi ? await guideChatOpen(env, v, r.id) : await canMessage(env, v.id, r.id, staff),
       ...(seen && !isAi ? { their_read_at: r.their_read_at ?? null } : {}),
     });
   }
@@ -251,7 +267,7 @@ async function sendDirectMessage(env, actor, request) {
   if (image && !isChatImagePath(image.path, v.id)) refuse("That photo can't be sent. Upload it again.");
   if (chars(words) === 0 && !image) refuse('Write a message first.');
   if (chars(words) > 2000) refuse('Keep a message to 2,000 characters.');
-  if (!isId(to) || !(await canMessage(env, v.id, to))) refuse("This member isn't taking messages from you.");
+  if (!isId(to) || !(await canMessage(env, v.id, to, await staffMessageAnyone(env, v)))) refuse("This member isn't taking messages from you.");
   const recent = await env.DB.prepare('select count(*) as n from direct_messages where sender_id = ?1 and created_at > ?2').bind(v.id, ago(10 * 60e3)).first();
   if (recent.n >= 30) refuse("You're sending messages very fast. Wait a few minutes and try again.");
   const key = pairKey(v.id, to);
