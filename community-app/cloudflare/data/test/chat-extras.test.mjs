@@ -31,7 +31,7 @@ before(async () => {
 });
 after(() => w?.mf.dispose());
 
-test('all three start off: migration 0018 adds the rows as off', async () => {
+test('all three start off: migration 0019 adds the rows as off', async () => {
   const rows = (await w.db.prepare("select id, enabled from community_modules where id in ('chat_photos', 'message_reactions', 'read_receipts') order by id").all()).results;
   assert.deepEqual(rows, [{ id: 'chat_photos', enabled: 0 }, { id: 'message_reactions', enabled: 0 }, { id: 'read_receipts', enabled: 0 }]);
   const path = `${ana.id}/11111111-1111-4111-8111-111111111111.webp`;
