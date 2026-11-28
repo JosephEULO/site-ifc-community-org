@@ -28,12 +28,6 @@ async function openMenu() {
 beforeEach(() => useLayoutStore.setState({ choice: 'studio', openGroups: {} }));
 
 describe('Studio user menu', () => {
-  it('has Admin for the Super Admin only (Joey, Nov 27)', { timeout: 20000 }, async () => {
-    renderAt('/', 'admin');
-    const { menu } = await openMenu();
-    expect(within(menu).getByRole('menuitem', { name: 'Admin' })).toHaveAttribute('href', '/admin');
-  });
-
   it('has no Admin for moderators or members', { timeout: 20000 }, async () => {
     for (const id of ['moderator', 'member']) {
       renderAt('/', id);

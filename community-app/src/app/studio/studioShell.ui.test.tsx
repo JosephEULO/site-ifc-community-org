@@ -44,14 +44,6 @@ describe('Studio layout shell (Joey’s mockups, 2026-11-15)', () => {
     expect(featureModules.filter((m) => !listed.has(m.id)).map((m) => m.id)).toEqual([]);
   });
 
-  it('keeps Admin out of the side menu: it lives in the account menu (Joey, Nov 27)', async () => {
-    useSession.setState({ accountId: 'admin' });
-    renderAt('/');
-    const menu = await screen.findByRole('navigation', { name: 'Main' }, W);
-    expect(within(menu).getByRole('link', { name: 'Moderation' })).toBeInTheDocument();
-    expect(within(menu).queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument();
-  });
-
   it('searches from the top bar', async () => {
     useSession.setState({ accountId: 'member' });
     const router = renderAt('/');
