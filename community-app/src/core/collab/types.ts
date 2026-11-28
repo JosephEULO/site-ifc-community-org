@@ -3,6 +3,8 @@ import { t } from '@/core/i18n';
 import type { Member } from '../types';
 
 export type MemberCard = Pick<Member, 'id' | 'handle' | 'displayName' | 'avatar'> & { isAi?: boolean; aiTagOff?: boolean; isDemo?: boolean };
+/** A New message search result: every member shows; canMessage false means they don't take messages from you. */
+export type RecipientCard = MemberCard & { canMessage: boolean };
 
 // Direct messages and the Lounge chat -------------------------------------------------------------------------
 

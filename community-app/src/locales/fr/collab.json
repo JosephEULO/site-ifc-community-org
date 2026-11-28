@@ -461,7 +461,8 @@
     "checking": "Vérification…",
     "existing": "Vous avez déjà une conversation avec {{name}}.",
     "notTaking": "{{name}} n’accepte pas vos messages.",
-    "open": "Ouvrir la conversation"
+    "open": "Ouvrir la conversation",
+    "notTakingShort": "N’accepte pas vos messages"
   },
   "LoungeChat": {
     "notIncluded": "The Lounge ne fait pas encore partie de votre adhésion.",

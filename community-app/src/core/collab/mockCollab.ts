@@ -30,7 +30,7 @@ import type { WriteResult } from '../profile/schema';
 import type { Member, NotificationKind, Viewer } from '../types';
 import {
   MESSAGE_LIMITS, MESSAGE_REACTIONS, LOGLINE_MAX, SYNOPSIS_MAX, type Application, type ApplicationStatus, type CastingCall, type ChatReportItem, type Conversation, type DirectMessage,
-  type Film, type FilmEdit, type FilmFeedback, type FilmKind, type Job, type JoinRequest, type LoungeMessage, type MemberCard, type ChatImageInput, type MessageReaction, type NewCastingCall, type NewFilm,
+  type Film, type FilmEdit, type FilmFeedback, type FilmKind, type Job, type JoinRequest, type LoungeMessage, type MemberCard, type RecipientCard, type ChatImageInput, type MessageReaction, type NewCastingCall, type NewFilm,
   type NewJob, type MyApplication, type MyPostings, type ListingRef, listingKey, CASTING_ROLE_LIMITS, type ProjectDetail, type TeamMember, INSIGHT_CATEGORIES, type FilmVersion, type InsightCategory, type InsightConfig,
   type InsightFilm, type InsightNote, type InsightQuestion, type InsightViewCounts, type NewInsightFilm, type NoteInput,
   type FilmDetails, type FilmDetailsInput, type FilmPerson,
@@ -300,9 +300,16 @@ function notify(memberId: string | null | undefined, kind: NotificationKind, act
 const blockedBetween = (a: string, b: string) => state.blocks.some((x) => (x.blocker === a && x.blocked === b) || (x.blocker === b && x.blocked === a));
 const sharesSpace = (a: string, b: string) => membershipStore.spacesOf(a).some((s) => s !== 'space-collective' && spaceStore.byId(s)?.slug !== 'lounge' && membershipStore.has(b, s));
 
-function canMessageAs(actor: string | null, target: string): boolean {
+/**
+ * The staff_message_anyone switch (off to start): Super Admins and Moderators may message any member, past that member's
+ * "Who can message me". Blocks and AI accounts still stop them.
+ */
+const staffAnyone = (v: Viewer) => canModerate(v) && adminStore.isModuleOn('staff_message_anyone');
+
+function canMessageAs(actor: string | null, target: string, staff = false): boolean {
   if (!actor || actor === target || !active(actor) || !active(target)) return false;
   if (store.byId(target)?.isAi || blockedBetween(actor, target)) return false;
+  if (staff) return true;
   const conv = state.conversations.find((c) => c.id && pairKey(...c.pair) === pairKey(actor, target));
   if (conv && state.messages.some((m) => m.conversationId === conv.id && m.senderId === target)) return true;
   const who = settingsFor(useSettingsStore.getState().byMember, target).privacy.whoCanMessage;
@@ -317,17 +324,18 @@ export function messageAccess(claimed: Viewer): { canUse: boolean } {
 
 export function canMessage(claimed: Viewer, memberId: string): Promise<boolean> {
   const v = trusted(claimed);
-  return delay(messageAccess(v).canUse && canMessageAs(v.member?.id ?? null, memberId));
+  return delay(messageAccess(v).canUse && canMessageAs(v.member?.id ?? null, memberId, staffAnyone(v)));
 }
 
 /** The text a New message search matches on: a leading @ is ignored, case doesn't matter (message_member_search). */
 export const recipientQuery = (query: string) => query.trim().replace(/^@+/, '').trim().toLowerCase().slice(0, 60);
 
 /**
- * The New message box's search (message_member_search, Joey 2026-11-27): members whose name or @handle matches and who take
- * messages from you, best matches first. A demo person always takes messages while Demo content shows them, as on a profile.
+ * The New message box's search (message_member_search, Joey 2026-11-27): every member whose name or @handle matches (Joey,
+ * 2026-11-28: "Everyone thats in the community need to show up in the new message boxes"), best matches first, each with
+ * whether they take messages from you. A demo person always takes messages while Demo content shows them, as on a profile.
  */
-export function findMessageRecipients(claimed: Viewer, query: string): Promise<MemberCard[]> {
+export function findMessageRecipients(claimed: Viewer, query: string): Promise<RecipientCard[]> {
   const v = trusted(claimed);
   const me = v.member?.id ?? null;
   const q = recipientQuery(query);
@@ -338,13 +346,16 @@ export function findMessageRecipients(claimed: Viewer, query: string): Promise<M
     if (h.startsWith(q) || n.startsWith(q)) return 3;
     return n.split(/[\s-]+/).some((w) => w.startsWith(q)) ? 2 : 1;
   };
+  const staff = staffAnyone(v);
+  const open = (m: Member) => Boolean(m.isDemo) || canMessageAs(me, m.id, staff);
   const found = store.all()
     .filter((m) => m.id !== me && !m.isAi && active(m.id) && !blockedBetween(me, m.id)
-      && (m.handle.toLowerCase().includes(q) || m.displayName.toLowerCase().includes(q))
-      && (m.isDemo || canMessageAs(me, m.id)))
-    .sort((a, b) => score(b) - score(a) || a.displayName.localeCompare(b.displayName))
+      && (m.handle.toLowerCase().includes(q) || m.displayName.toLowerCase().includes(q)))
+    .map((m) => ({ m, s: score(m), can: open(m) }))
+    // People you can write to come first within the same match strength.
+    .sort((a, b) => b.s - a.s || Number(b.can) - Number(a.can) || a.m.displayName.localeCompare(b.m.displayName))
     .slice(0, 8);
-  return delay(found.map(card));
+  return delay(found.map(({ m, can }) => ({ ...card(m), canMessage: can })));
 }
 
 /** The delete_notifications_messages switch: deleting messages for yourself counts only while it's on. */
@@ -368,7 +379,7 @@ function reactionsOf(m: StoredMessage, me: string): MessageReaction[] | undefine
   return [...out.values()];
 }
 
-function toConversation(c: StoredConversation, me: string): Conversation | null {
+function toConversation(c: StoredConversation, me: string, staff = false): Conversation | null {
   const otherId = c.pair.find((x) => x !== me)!;
   const other = store.byId(otherId);
   // A conversation with an AI guide (custom guides): guides aren't in the member store.
@@ -380,7 +391,7 @@ function toConversation(c: StoredConversation, me: string): Conversation | null 
   return {
     id: c.id, member: other ? card(other) : guide!, lastBody: last?.body ?? null, lastFromMe: last?.senderId === me, lastMessageAt: c.lastMessageAt,
     unread: visible.filter((m) => m.senderId !== me && (!read || m.createdAt > read)).length, archived: Boolean(c.archived[me]),
-    canReply: guide ? guideChatOpen(otherId) : other?.isDemo ? true : canMessageAs(me, otherId),
+    canReply: guide ? guideChatOpen(otherId) : other?.isDemo ? true : canMessageAs(me, otherId, staff),
     ...(extra('read_receipts') && !guide ? { theirReadAt: c.read[otherId] ?? null } : {}),
   };
 }
@@ -422,7 +433,7 @@ export function listConversations(claimed: Viewer, includeArchived = false): Pro
   if (!me) return delay([]);
   // A conversation you deleted for yourself stays out of your list until a newer message.
   const kept = (c: StoredConversation) => !deleteOn() || !c.cleared?.[me] || c.lastMessageAt > c.cleared[me];
-  return delay(state.conversations.filter((c) => c.pair.includes(me) && kept(c)).map((c) => toConversation(c, me)).filter((c): c is Conversation => Boolean(c) && (includeArchived || !c!.archived))
+  return delay(state.conversations.filter((c) => c.pair.includes(me) && kept(c)).map((c) => toConversation(c, me, staffAnyone(v))).filter((c): c is Conversation => Boolean(c) && (includeArchived || !c!.archived))
     .sort((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt)));
 }
 
@@ -435,7 +446,7 @@ export function getConversation(claimed: Viewer, id: string): Promise<{ conversa
   const me = v.member?.id;
   const c = state.conversations.find((x) => x.id === id);
   if (!me || !c || !c.pair.includes(me)) return delay(null);
-  const conversation = toConversation(c, me);
+  const conversation = toConversation(c, me, staffAnyone(v));
   if (!conversation) return delay(null);
   return delay({ conversation, messages: shownTo(c, me).map((m) => {
     const reactions = reactionsOf(m, me);
@@ -464,7 +475,7 @@ export function sendMessage(claimed: Viewer, memberId: string, body: string, ima
   if (image && !extra('chat_photos')) return fail('Photos in messages are switched off right now.');
   if (!words && !image) return fail('Write a message first.');
   if (words.length > MESSAGE_LIMITS.body) return fail('Keep a message to 2,000 characters.');
-  if (!canMessageAs(me, memberId)) return fail('This member isn’t taking messages from you.');
+  if (!canMessageAs(me, memberId, staffAnyone(v))) return fail('This member isn’t taking messages from you.');
   if (state.messages.filter((m) => m.senderId === me && Date.parse(m.createdAt) > Date.now() - 10 * MIN).length >= MESSAGE_LIMITS.perTenMinutes) {
     return fail('You’re sending messages very fast. Wait a few minutes and try again.');
   }

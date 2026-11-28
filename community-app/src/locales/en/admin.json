@@ -440,7 +440,11 @@
     },
     "message_member_search": {
       "label": "New message: find members",
-      "description": "A New message button in the chat window’s Messages tab, shown even before a member has any conversations. Its To box finds members as you type a name or @handle and lists only people who take messages from you, under the same rules as the Message button on a profile. Starts off."
+      "description": "A New message button in the chat window’s Messages tab, shown even before a member has any conversations. Its To box finds every member as you type a name or @handle. People who don’t take messages from you, under the same rules as the Message button on a profile, still show, marked, with no way to write to them. Starts off."
+    },
+    "staff_message_anyone": {
+      "label": "Staff can message anyone",
+      "description": "Super Admins and Moderators can message any member, even when that member’s “Who can message me” setting would stop other members. Blocks still stop them. Starts off."
     },
     "delete_notifications_messages": {
       "label": "Delete notifications and messages",

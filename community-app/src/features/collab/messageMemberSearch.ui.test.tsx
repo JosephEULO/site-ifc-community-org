@@ -62,7 +62,7 @@ describe('New message: find members (message_member_search, Joey 2026-11-27)', (
     expect(await screen.findByText('Hi Rosa, from the chat window.')).toBeInTheDocument();
   });
 
-  it('switched on: someone who doesn’t take messages from you isn’t listed, by name or by handle', { timeout: 20000 }, async () => {
+  it('switched on: everyone shows; someone who doesn’t take messages from you is marked and can’t be picked (Joey, 2026-11-28)', { timeout: 20000 }, async () => {
     adminStore.setModule('message_member_search', true);
     useSettingsStore.getState().update('m-rosa', (s) => ({ ...s, privacy: { ...s.privacy, whoCanMessage: 'nobody' } }));
     bump();
@@ -71,8 +71,28 @@ describe('New message: find members (message_member_search, Joey 2026-11-27)', (
     await user.click(await screen.findByRole('button', { name: 'New message' }, { timeout: 4000 }));
     const dialog = await screen.findByRole('dialog', { name: 'New message' });
     await user.type(within(dialog).getByRole('combobox', { name: 'To' }), 'Rosa');
-    expect(await within(dialog).findByText('No one by that name or handle takes messages from you.', undefined, { timeout: 4000 })).toBeInTheDocument();
-    expect(within(dialog).queryByRole('option', { name: /Rosa Delgado/ })).toBeNull();
+    const option = await within(dialog).findByRole('option', { name: /Rosa Delgado/ }, { timeout: 4000 });
+    expect(option).toHaveAttribute('aria-disabled', 'true');
+    expect(option).toHaveTextContent('Doesn’t take messages from you');
+    expect(within(option).getByRole('button')).toBeDisabled();
+    await user.keyboard('{Enter}');
+    expect(within(dialog).queryByLabelText('Your message')).toBeNull();
+  });
+
+  it('staff_message_anyone (off to start): a Super Admin or Moderator can write to them once it is on', async () => {
+    adminStore.setModule('message_member_search', true);
+    useSettingsStore.getState().update('m-rosa', (s) => ({ ...s, privacy: { ...s.privacy, whoCanMessage: 'nobody' } }));
+    expect(adminStore.isModuleOn('staff_message_anyone')).toBe(false);
+    const staff = buildViewer('m-joseph');
+    const rosaFor = async (v: ReturnType<typeof buildViewer>) => (await findMessageRecipients(v, 'rosa-delgado')).find((m) => m.handle === 'rosa-delgado');
+    expect((await rosaFor(staff))?.canMessage).toBe(false);
+    adminStore.setModule('staff_message_anyone', true);
+    try {
+      expect((await rosaFor(staff))?.canMessage).toBe(true);
+      expect((await rosaFor(buildViewer('m-maya')))?.canMessage).toBe(false);
+    } finally {
+      adminStore.setModule('staff_message_anyone', false);
+    }
   });
 
   it('the search ignores a leading @ and case, and never lists you', async () => {

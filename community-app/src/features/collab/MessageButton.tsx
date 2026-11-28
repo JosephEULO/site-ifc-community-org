@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useEffect, useId, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { canMessage, conversationWith, findMessageRecipients, MESSAGE_LIMITS, messageAccess, recipientQuery, sendMessage, type MemberCard } from '@/core/collab';
+import { canMessage, conversationWith, findMessageRecipients, MESSAGE_LIMITS, messageAccess, recipientQuery, sendMessage, type MemberCard, type RecipientCard } from '@/core/collab';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { findMentionCandidates, isModuleOn } from '@/core/api';
@@ -84,8 +84,9 @@ function useSettled(value: string, ms = 250) {
 export function NewMessageDialog({ onClose, onOpen }: { onClose: () => void; onOpen: (conversationId: string) => void }) {
   const { viewer } = useViewer();
   const version = useSession((s) => s.storeVersion);
-  // The message_member_search switch (Joey, 2026-11-27): the To box finds members by name or @handle, and lists only people
-  // who take messages from you. Off: the earlier search (@ suggestions, checked once a member is picked).
+  // The message_member_search switch (Joey, 2026-11-27): the To box finds every member by name or @handle (Joey,
+  // 2026-11-28: everyone in the community). People who don't take messages from you are marked and can't be picked, so
+  // their "Who can message me" holds. Off: the earlier search (@ suggestions, checked once a member is picked).
   const findOn = isModuleOn('message_member_search');
   const L = useCollabLabels();
   const [query, setQuery] = useState('');
@@ -102,7 +103,8 @@ export function NewMessageDialog({ onClose, onOpen }: { onClose: () => void; onO
     queryFn: () => (findOn ? findMessageRecipients(viewer, term) : findMentionCandidates(viewer, term)),
     enabled: !picked && term.length > 0,
   });
-  const results: MemberCard[] = (found as MemberCard[]).filter((m) => m.id !== me && !m.isAi && !(m as { deletedAt?: string }).deletedAt).slice(0, 8);
+  const results: (MemberCard & Partial<Pick<RecipientCard, 'canMessage'>>)[] = (found as MemberCard[]).filter((m) => m.id !== me && !m.isAi && !(m as { deletedAt?: string }).deletedAt).slice(0, 8);
+  const closed = (m: (typeof results)[number]) => m.canMessage === false;
   const demo = findOn && Boolean(picked?.isDemo);
   const { data: canCheck, isLoading: checking } = useQuery({ queryKey: ['can-message', picked?.id, me, version], queryFn: () => canMessage(viewer, picked!.id), enabled: Boolean(picked) && !demo });
   const can = demo || canCheck;
@@ -116,7 +118,7 @@ export function NewMessageDialog({ onClose, onOpen }: { onClose: () => void; onO
   const { t } = useT('collab');
   const typed = (findOn ? recipientQuery(query) : query.trim()).length > 0;
   const waiting = findOn && typed && (isFetching || recipientQuery(query) !== term);
-  const choose = (m: MemberCard) => { setPicked(m); setActive(0); };
+  const choose = (m: (typeof results)[number]) => { if (closed(m)) return; setPicked(m); setActive(0); };
   const onKeys = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (!findOn || !results.length) return;
     if (e.key === 'ArrowDown') { e.preventDefault(); setActive((i) => (i + 1) % results.length); }
@@ -135,16 +137,21 @@ export function NewMessageDialog({ onClose, onOpen }: { onClose: () => void; onO
           {typed && (results.length
             ? <ul id={listId} role={findOn ? 'listbox' : undefined} aria-label={t('common:members')} className="flex max-h-[min(22rem,50dvh)] flex-col divide-y divide-line overflow-y-auto border border-line">
                 {results.map((m, i) => (
-                  <li key={m.id} id={`${listId}-${i}`} role={findOn ? 'option' : undefined} aria-selected={findOn ? i === active : undefined}>
-                    <button type="button" tabIndex={findOn ? -1 : undefined} onMouseEnter={() => setActive(i)} onClick={() => choose(m)}
-                      className={clsx('flex w-full items-center gap-3 px-3 py-2.5 text-start hover:bg-surface-2', findOn && i === active && 'bg-surface-2 shadow-[inset_2px_0_0] shadow-tungsten')}>
-                      <Avatar member={m} size="sm" /><span className="min-w-0"><span className="block truncate font-medium">{m.displayName}</span><span className="block truncate text-xs text-muted">@{m.handle}</span></span>
+                  <li key={m.id} id={`${listId}-${i}`} role={findOn ? 'option' : undefined} aria-selected={findOn ? i === active : undefined} aria-disabled={closed(m) || undefined}>
+                    <button type="button" tabIndex={findOn ? -1 : undefined} onMouseEnter={() => setActive(i)} onClick={() => choose(m)} disabled={closed(m)}
+                      className={clsx('flex w-full items-center gap-3 px-3 py-2.5 text-start', closed(m) ? 'cursor-default' : 'hover:bg-surface-2', findOn && i === active && 'bg-surface-2 shadow-[inset_2px_0_0] shadow-tungsten')}>
+                      <Avatar member={m} size="sm" />
+                      <span className={clsx('min-w-0', closed(m) && 'opacity-70')}>
+                        <span className="block truncate font-medium">{m.displayName}</span>
+                        <span className="block truncate text-xs text-muted">@{m.handle}</span>
+                        {closed(m) && <span className="block text-xs text-muted">{t('NewMessage.notTakingShort')}</span>}
+                      </span>
                     </button>
                   </li>
                 ))}
               </ul>
             : waiting ? <p role="status" className="text-sm text-muted">{t('NewMessage.searching')}</p>
-            : <p role="status" className="text-sm text-muted">{findOn ? t('NewMessage.noRecipient') : t('NewMessage.noMatch')}</p>)}
+            : <p role="status" className="text-sm text-muted">{t('NewMessage.noMatch')}</p>)}
         </div>
       ) : (
         <form className="mt-5 flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); if (existing) onOpen(existing); else run.run(undefined); }}>

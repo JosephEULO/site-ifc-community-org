@@ -461,7 +461,8 @@
     "checking": "Comprobando…",
     "existing": "Ya tienes una conversación con {{name}}.",
     "notTaking": "{{name}} no está aceptando tus mensajes.",
-    "open": "Abrir conversación"
+    "open": "Abrir conversación",
+    "notTakingShort": "No acepta mensajes tuyos"
   },
   "LoungeChat": {
     "notIncluded": "The Lounge todavía no forma parte de tu membresía.",

@@ -11,7 +11,7 @@ import { pictureSrc } from '../api/supabaseApi';
 import { call, type DataError } from '../api/cloudflareClient';
 import { GUIDE_PROFILE_ID } from '../guide/types';
 import type * as Mock from './mockCollab';
-import type { ChatImage, ChatReportItem, Conversation, LoungeMessage, MemberCard, MessageReaction } from './types';
+import type { ChatImage, ChatReportItem, Conversation, LoungeMessage, MemberCard, MessageReaction, RecipientCard } from './types';
 
 const fail = <T,>(e: DataError): WriteResult<T> => ({ ok: false, errors: e.errors });
 const uid = (v: Viewer) => v.member?.id ?? null;
@@ -41,11 +41,13 @@ export const messageAccess: typeof Mock.messageAccess = (claimed) => ({ canUse: 
 export const canMessage: typeof Mock.canMessage = async (claimed, memberId) =>
   Boolean(uid(claimed)) && (await quiet<boolean>(`/messages/can/${id(memberId)}`, false)) === true;
 
-/** The New message box's search (message_member_search): the data service lists only people who take messages from you. */
+/** The New message box's search (message_member_search): everyone who matches, each with canMessage from the data service. */
 export const findMessageRecipients: typeof Mock.findMessageRecipients = async (claimed, query) => {
   const q = query.trim().replace(/^@+/, '').trim();
   if (!uid(claimed) || !q) return [];
-  return (await quiet<CardRow[]>(`/messages/recipients?q=${encodeURIComponent(q)}`, [])).map(toCard).filter((c): c is MemberCard => Boolean(c));
+  return (await quiet<(CardRow & { canMessage?: boolean })[]>(`/messages/recipients?q=${encodeURIComponent(q)}`, []))
+    .map((r) => { const c = toCard(r); return c ? { ...c, canMessage: r.canMessage !== false } : null; })
+    .filter((c): c is RecipientCard => Boolean(c));
 };
 
 interface ConversationRow { conversation_id: string; member: CardRow; last_body: string | null; last_sender: string | null; last_message_at: string; unread: number; archived: boolean; can_reply: boolean; their_read_at?: string | null }

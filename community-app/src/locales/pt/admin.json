@@ -440,7 +440,11 @@
     },
     "message_member_search": {
       "label": "Nova mensagem: encontrar membros",
-      "description": "Um botão Nova mensagem na aba Mensagens da janela de chat, visível mesmo antes de o membro ter conversas. A caixa Para encontra membros enquanto você digita um nome ou @usuário e mostra só quem aceita mensagens suas, com as mesmas regras do botão Mensagem de um perfil. Começa desligado."
+      "description": "Um botão Nova mensagem na aba Mensagens da janela de chat, visível mesmo antes de o membro ter conversas. A caixa Para encontra todos os membros enquanto você digita um nome ou @usuário. Quem não aceita mensagens suas, com as mesmas regras do botão Mensagem de um perfil, também aparece, marcado e sem como escrever. Começa desligado."
+    },
+    "staff_message_anyone": {
+      "label": "A equipe pode escrever para qualquer um",
+      "description": "Super Admins e Moderadores podem escrever para qualquer membro, mesmo quando o ajuste “Quem pode me escrever” dele impediria outros membros. Bloqueios continuam impedindo. Começa desligado."
     },
     "delete_notifications_messages": {
       "label": "Apagar notificações e mensagens",

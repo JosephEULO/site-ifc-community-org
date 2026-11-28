@@ -12,7 +12,7 @@ import { findMentionCandidates, pictureSrc } from '../api/supabaseApi';
 import { GUIDE_PROFILE_ID } from '../guide/types';
 import type * as Mock from './mockCollab';
 import { applicationProblems, castingProblems, cleanInsightConfig, customCategoryKey, filmProblems, insightProblems, jobProblems } from './mockCollab';
-import { listingKey, type Application, type CastingCall, type CastingRole, type MyApplication, type ChatReportItem, type Conversation, type Film, type FilmFeedback, type FilmVersion, type InsightConfig, type InsightNote, type Job, type JoinRequest, type LoungeMessage, type MemberCard, type TeamMember } from './types';
+import { listingKey, type Application, type CastingCall, type CastingRole, type MyApplication, type ChatReportItem, type Conversation, type Film, type FilmFeedback, type FilmVersion, type InsightConfig, type InsightNote, type Job, type JoinRequest, type LoungeMessage, type MemberCard, type RecipientCard, type TeamMember } from './types';
 import { callRoles } from './opportunities';
 
 export { applicationProblems, castingProblems, cleanInsightConfig, customCategoryKey, filmProblems, insightProblems, jobProblems };
@@ -57,8 +57,9 @@ export const findMessageRecipients: typeof Mock.findMessageRecipients = async (c
   if (!uid(claimed) || !q) return [];
   const found = (await findMentionCandidates(claimed, q)).filter((m) => m.id !== uid(claimed) && !m.isAi && !m.deletedAt).slice(0, 12);
   const allowed = await Promise.all(found.map((m) => (m.isDemo ? Promise.resolve(true) : canMessage(claimed, m.id))));
+  // Supabase keeps its earlier search (only people who take messages from you): no new Supabase work (Joey, 2026-11-27).
   return found.filter((_, i) => allowed[i]).slice(0, 8)
-    .map((m): MemberCard => ({ id: m.id, handle: m.handle, displayName: m.displayName, avatar: m.avatar, ...(m.isDemo ? { isDemo: true } : {}) }));
+    .map((m): RecipientCard => ({ id: m.id, handle: m.handle, displayName: m.displayName, avatar: m.avatar, ...(m.isDemo ? { isDemo: true } : {}), canMessage: true }));
 };
 
 interface ConversationRow { conversation_id: string; member: CardRow; last_body: string | null; last_sender: string | null; last_message_at: string; unread: number; archived: boolean; can_reply: boolean }

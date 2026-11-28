@@ -461,7 +461,8 @@
     "checking": "Checking…",
     "existing": "You already have a conversation with {{name}}.",
     "notTaking": "{{name}} isn’t taking messages from you.",
-    "open": "Open conversation"
+    "open": "Open conversation",
+    "notTakingShort": "Doesn’t take messages from you"
   },
   "LoungeChat": {
     "notIncluded": "The Lounge isn’t part of your membership yet.",

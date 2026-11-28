@@ -440,7 +440,11 @@
     },
     "message_member_search": {
       "label": "Nuevo mensaje: buscar miembros",
-      "description": "Un botón Nuevo mensaje en la pestaña Mensajes de la ventana de chat, visible aunque el miembro aún no tenga conversaciones. Su casilla Para encuentra miembros mientras escribes un nombre o @usuario y solo muestra a quienes aceptan tus mensajes, con las mismas reglas que el botón Mensaje de un perfil. Empieza desactivado."
+      "description": "Un botón Nuevo mensaje en la pestaña Mensajes de la ventana de chat, visible aunque el miembro aún no tenga conversaciones. Su casilla Para encuentra a todos los miembros mientras escribes un nombre o @usuario. Quienes no aceptan tus mensajes, con las mismas reglas que el botón Mensaje de un perfil, también aparecen, marcados y sin forma de escribirles. Empieza desactivado."
+    },
+    "staff_message_anyone": {
+      "label": "El equipo puede escribir a cualquiera",
+      "description": "Los Super Admins y Moderadores pueden escribir a cualquier miembro, aunque su ajuste “Quién puede escribirme” lo impida a otros miembros. Los bloqueos siguen impidiéndolo. Empieza apagado."
     },
     "delete_notifications_messages": {
       "label": "Borrar notificaciones y mensajes",

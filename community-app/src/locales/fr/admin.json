@@ -440,7 +440,11 @@
     },
     "message_member_search": {
       "label": "Nouveau message : trouver des membres",
-      "description": "Un bouton Nouveau message dans l’onglet Messages de la fenêtre de discussion, visible même avant toute conversation. Sa case À trouve des membres pendant que vous tapez un nom ou un @identifiant et ne montre que les personnes qui acceptent vos messages, selon les mêmes règles que le bouton Message d’un profil. Désactivé au départ."
+      "description": "Un bouton Nouveau message dans l’onglet Messages de la fenêtre de discussion, visible même avant toute conversation. Sa case À trouve tous les membres pendant que vous tapez un nom ou un @identifiant. Les personnes qui n’acceptent pas vos messages, selon les mêmes règles que le bouton Message d’un profil, s’affichent aussi, signalées, sans moyen de leur écrire. Désactivé au départ."
+    },
+    "staff_message_anyone": {
+      "label": "L’équipe peut écrire à tout le monde",
+      "description": "Les Super Admins et Modérateurs peuvent écrire à n’importe quel membre, même si son réglage « Qui peut m’écrire » l’empêche pour les autres membres. Les blocages les arrêtent toujours. Désactivé au départ."
     },
     "delete_notifications_messages": {
       "label": "Supprimer notifications et messages",
