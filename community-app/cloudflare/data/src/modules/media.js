@@ -14,6 +14,7 @@ import { loadProfileRow, profileIsPublic } from '../profiles.js';
 import { moduleAccessFor, meetsTier } from './community.js';
 import { chatPhotosOn, deleteForMeOn } from './chat.js';
 import { canReadFilmPoster } from './films.js';
+import { canReadProjectFile, canUploadLookbook } from './projectDetails.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -168,7 +169,11 @@ async function canReadMedia(env, v, bucket, path) {
     case 'pictures': return true;
     // A bug report's screenshot is also read by the support team (moderators and the Super Admin); the reporter reads it
     // as its owner (Joey, Nov 28: screenshots on Report a Bug).
-    case 'post-images': return (await canReadPostFile(env, v, path)) || (v.staff && (await isBugScreenshot(env, path)));
+    // A project's image and banner (project_details, Joey Nov 28): whoever may see the project.
+    case 'post-images': return (await canReadPostFile(env, v, path)) || (v.staff && (await isBugScreenshot(env, path)))
+      || (await canReadProjectFile(env, v, 'image_path', path)) || canReadProjectFile(env, v, 'banner_path', path);
+    // A project's lookbook or pitch deck PDF: its uploader, or whoever may see the project (project_details, Joey Nov 28).
+    case 'project-files': return (v.signedIn && part(path, 1) === v.id) || canReadProjectFile(env, v, 'lookbook_path', path);
     case 'portfolio': return canReadPortfolioFile(env, v, path);
     case 'originals': return v.superAdmin;
     case 'resources': {
@@ -217,7 +222,8 @@ async function canUpload({ env, actor, request }) {
   const d = await readJson(request);
   const v = await viewerOf(env, actor);
   const path = typeof d.path === 'string' ? d.path : '';
-  const allowed = d.bucket === 'challenge-scripts' ? await canUploadChallengeScript(env, v, path) : await canUploadMedia(env, v, path);
+  const allowed = d.bucket === 'challenge-scripts' ? await canUploadChallengeScript(env, v, path)
+    : d.bucket === 'project-files' ? await canUploadLookbook(env, v, path) : await canUploadMedia(env, v, path);
   return json({ allowed: Boolean(allowed), user_id: v.id });
 }
 
