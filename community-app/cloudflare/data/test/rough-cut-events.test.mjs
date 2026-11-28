@@ -86,6 +86,10 @@ test('a member sends only their own Rough Cut shared with feedback, once, within
   assert.deepEqual((await post(ana, `/rough-cut-events/${ev}/entries`, { filmId: plainFilm })).body.errors, ['Send one of your own Rough Cuts shared with feedback.']);
   assert.deepEqual((await post(ana, `/rough-cut-events/${ev}/entries`, { filmId: benFilm })).body.errors, ['Send one of your own Rough Cuts shared with feedback.']);
   assert.deepEqual((await post(dee, `/rough-cut-events/${ev}/entries`, { filmId: deeFilm })).body.errors, ['This event takes films up to 15 minutes.']);
+  await w.db.prepare('update films set runtime_minutes = null where id = ?1').bind(deeFilm).run();
+  assert.deepEqual((await post(dee, `/rough-cut-events/${ev}/entries`, { filmId: deeFilm })).body.errors,
+    ["Add your film's runtime first. This event takes films up to 15 minutes."], 'a limit needs the runtime (code check L1)');
+  await w.db.prepare('update films set runtime_minutes = 22 where id = ?1').bind(deeFilm).run();
   const mine = (await get(ana, '/rough-cut-events/my-films')).body;
   assert.deepEqual(mine.map((f) => f.id), [anaFilm]);
   assert.deepEqual(mine[0].feedback.categories.map((c) => c.key), ['story', 'pacing']);
@@ -160,4 +164,8 @@ test('a film the viewer may not watch stays out of the lineup', async () => {
   await post(admin, `/rough-cut-event-entries/${id}/decide`, { decision: 'approved' });
   assert.deepEqual((await get(ana, `/rough-cut-events/${ev2}`)).body.lineup, []);
   assert.equal((await get(dee, `/rough-cut-events/${ev2}`)).body.lineup.length, 1);
+  const cardFor = async (who) => (await get(who, '/rough-cut-events')).body.find((e) => e.id === ev2);
+  assert.deepEqual((await cardFor(ana)).lineup_people, [], 'no faces on the card for films the reader may not watch (code check L2)');
+  assert.equal((await cardFor(ana)).approved_count, 1);
+  assert.deepEqual((await cardFor(dee)).lineup_people.map((p) => p.id), [dee.id]);
 });
