@@ -56,13 +56,15 @@ export function SendFilmDialog({ event, onClose }: { event: RoughCutEvent; onClo
           <ul className="flex flex-col gap-2" aria-label={t('SendFilmDialog.yourFilms')}>
             {mine.map((f) => {
               const tooLong = Boolean(event.maxMinutes && f.runtimeMinutes && f.runtimeMinutes > event.maxMinutes);
+              const needsRuntime = Boolean(event.maxMinutes && !f.runtimeMinutes);
+              const blocked = tooLong || needsRuntime;
               return (
                 <li key={f.id}>
-                  <label className={`flex cursor-pointer items-start gap-3 border p-3 ${picked === f.id ? 'border-tungsten' : 'border-line'} ${tooLong ? 'opacity-60' : ''}`}>
-                    <input type="radio" name="film" className="mt-1" checked={picked === f.id} disabled={tooLong} onChange={() => setPicked(f.id)} />
+                  <label className={`flex cursor-pointer items-start gap-3 border p-3 ${picked === f.id ? 'border-tungsten' : 'border-line'} ${blocked ? 'opacity-60' : ''}`}>
+                    <input type="radio" name="film" className="mt-1" checked={picked === f.id} disabled={blocked} onChange={() => setPicked(f.id)} />
                     <span className="flex min-w-0 flex-col gap-2">
                       <span className="font-medium">{f.title}</span>
-                      <span className="text-xs text-muted">{f.runtimeMinutes ? t('SendFilmDialog.minutes', { n: f.runtimeMinutes }) : ''}{tooLong ? ` · ${t('SendFilmDialog.tooLong', { n: event.maxMinutes })}` : ''}</span>
+                      <span className="text-xs text-muted">{f.runtimeMinutes ? t('SendFilmDialog.minutes', { n: f.runtimeMinutes }) : ''}{tooLong ? ` · ${t('SendFilmDialog.tooLong', { n: event.maxMinutes })}` : ''}{needsRuntime ? t('SendFilmDialog.needsRuntime') : ''}</span>
                       <FeedbackAsked feedback={f.feedback} />
                     </span>
                   </label>

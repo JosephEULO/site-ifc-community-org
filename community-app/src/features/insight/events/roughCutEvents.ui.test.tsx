@@ -83,6 +83,9 @@ describe('Rough Cuts events', () => {
     adminStore.setModule('rough_cut_events', true);
     const rosa = buildViewer('m-rosa');
     expect(await sendFilm(rosa, SAMPLE, await share('Long Cut', 40))).toEqual({ ok: false, errors: ['This event takes films up to 15 minutes.'] });
+    const noRuntime = await submitInsightFilm(rosa, { ...film('No Runtime'), runtimeMinutes: null as unknown as number });
+    if (!noRuntime.ok) throw new Error(noRuntime.errors.join(' '));
+    expect(await sendFilm(rosa, SAMPLE, noRuntime.value)).toEqual({ ok: false, errors: ["Add your film's runtime first. This event takes films up to 15 minutes."] });
     const closed = await createEvent(buildViewer('m-joseph'), { title: 'Closed Night', description: '', startsAt: new Date(Date.now() + 864e5).toISOString(), place: '',
       submissionsCloseAt: null, slots: 4, maxMinutes: null, coverUrl: null, status: 'closed' });
     if (!closed.ok) throw new Error(closed.errors.join(' '));
