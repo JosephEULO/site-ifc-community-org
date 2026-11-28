@@ -22,7 +22,7 @@
   "triggers": { "crons": [] },
   "keep_vars": true,
   "vars": {
-    "ALLOWED_ORIGINS": "https://api-dev.theindiefilmcollective.org,http://localhost:5173",
+    "ALLOWED_ORIGINS": "https://api-dev.theindiefilmcollective.org,https://ifc-dev.pages.dev,http://localhost:5173",
     "AUTH_CALLBACK_URL": "https://api-dev.theindiefilmcollective.org/auth/google/callback",
     "FACEBOOK_CALLBACK_URL": "https://api-dev.theindiefilmcollective.org/auth/facebook/callback",
     "EMAIL_CODES_PER_DAY": "200",
