@@ -459,7 +459,9 @@
       "questions": "Haz hasta 10 preguntas.",
       "questionLength": "Cada pregunta tiene de 5 a 300 caracteres.",
       "questionCategory": "Una pregunta pertenece a una de las categorías elegidas o a la película completa."
-    }
+    },
+    "jobImages": "Añade hasta {{max}} imágenes.",
+    "jobImagesBad": "Esas imágenes no se pueden usar."
   },
   "Community": {
     "headline": "El titular puede tener hasta 120 caracteres.",

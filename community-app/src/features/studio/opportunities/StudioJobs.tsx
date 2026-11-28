@@ -10,6 +10,7 @@ import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { EmptyState, Icon, MockBadge, Skeleton } from '@/design-system';
 import { JobForm } from '@/features/collab/JobForm';
+import { JobCoverImage, jobImages } from '@/features/collab/JobImages';
 import { goldButton, outlineButton, PhotoHeader, Pill, SectionTitle, smallOutline, StudioCard } from '../kit';
 import { deptText, experienceText, jobKindText, payTypeText, unionText } from './labels';
 import { fmtNumber, t as tr, useT } from '@/core/i18n';
@@ -32,6 +33,12 @@ export function DeptTile({ department, className }: { department: string; classN
       <Icon name={DEPT_ICON[department] ?? 'jobs'} className="size-1/2 [stroke-width:1.3]" />
     </span>
   );
+}
+
+/** The job's first image when it has one (Images on jobs), or its department picture as before. */
+function JobThumb({ job, className }: { job: Job; className?: string }) {
+  if (!jobImages(job).length) return <DeptTile department={job.department} className={className} />;
+  return <JobCoverImage job={job} className={clsx('shrink-0 rounded-lg border border-line', className)} />;
 }
 
 const city = (j: Job) => (j.remote ? tr('studioOpportunities:Common.remote') : j.location.split(',')[0]?.trim() ?? '');
@@ -57,6 +64,7 @@ export function JobCard({ job: j, saved, layout = 'list' }: { job: Job; saved: b
   if (layout === 'grid') {
     return (
       <li className="relative flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 transition hover:border-tungsten/60">
+        <JobCoverImage job={j} className="aspect-video w-full rounded-lg" />
         <div className="flex items-start gap-3">
           <DeptTile department={j.department} className="size-14" />
           <div className="min-w-0 flex-1">
@@ -72,7 +80,7 @@ export function JobCard({ job: j, saved, layout = 'list' }: { job: Job; saved: b
   }
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-line bg-surface p-3">
-      <DeptTile department={j.department} className="size-16" />
+      <JobThumb job={j} className="size-16" />
       <div className="min-w-[12rem] flex-1 basis-56">
         <h3 className="break-words text-lg font-medium leading-tight"><Link to={`/jobs/${j.id}`} className="hover:text-tungsten">{j.title}</Link></h3>
         <p className="break-words text-sm text-text/85">{jobLine(j)}{j.dates ? ` • ${j.dates}` : ''}</p>
@@ -96,7 +104,7 @@ function Spotlight({ jobs }: { jobs: Job[] }) {
       <ul className="grid gap-4 md:grid-cols-2">
         {jobs.slice(0, 2).map((j) => (
           <li key={j.id} className="relative flex items-center gap-4 rounded-xl border border-tungsten/70 bg-gradient-to-r from-[#2a2010] to-surface p-5">
-            <DeptTile department={j.department} className="size-16" />
+            <JobThumb job={j} className="size-16" />
             <div className="min-w-0">
               <Pill tone="goldSolid">{t('Common.spotlight')}</Pill>
               <h3 className="mt-1 font-display text-2xl leading-tight"><Link to={`/jobs/${j.id}`} className="after:absolute after:inset-0 hover:text-tungsten">{j.title}</Link></h3>

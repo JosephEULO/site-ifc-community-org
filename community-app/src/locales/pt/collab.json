@@ -588,5 +588,25 @@
       "war": "Guerra",
       "other": "Outro"
     }
+  },
+  "JobImages": {
+    "label": "Imagens",
+    "hint": "Até {{max}} imagens: PNG, JPG ou WebP, {{mb}} MB cada. A primeira aparece no cartão da vaga.",
+    "add": "Adicionar imagens",
+    "count": "{{n}} de {{max}} imagens",
+    "alt": "Imagem {{n}} de {{total}} de {{title}}",
+    "thisJob": "esta vaga",
+    "cover": "No cartão",
+    "moveLeft": "Mover a imagem {{n}} para a esquerda",
+    "moveRight": "Mover a imagem {{n}} para a direita",
+    "remove": "Remover a imagem {{n}}",
+    "uploading": "Enviando…",
+    "failed": "Não foi enviada",
+    "tooMany": "Adicione até {{max}} imagens.",
+    "wrongType": "{{name}} não é uma imagem PNG, JPG ou WebP.",
+    "tooBig": "{{name}} tem mais de {{mb}} MB.",
+    "wait": "Espere as imagens terminarem de ser enviadas, ou remova as que não foram enviadas.",
+    "gallery": "Imagens",
+    "open": "Abrir a imagem {{n}} em tamanho real"
   }
 }

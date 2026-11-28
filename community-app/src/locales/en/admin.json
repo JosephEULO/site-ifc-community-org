@@ -533,6 +533,10 @@
     "project_details": {
       "label": "Project details and media",
       "description": "Create a Project and Edit project also take an image (on project cards), a banner (across the top of the project’s page), a YouTube or Vimeo link (played on the page), a logline and synopsis, a timeline (shoot month and dates), pay type (paid, deferred or sweat equity, which links the Sweat Equity Agreement), a lookbook or pitch deck PDF, a budget range (micro, low or mid), the production company, a crowdfunding or website link and target festivals. All optional. Projects gets Pay type and Shoot month filters. On the live site the project list is read from the database while this is on. Off: the form and pages stay as before; details already added are kept for when it’s back on. Starts off."
+    },
+    "job_images": {
+      "label": "Images on jobs",
+      "description": "Job posts can have up to 5 images (PNG, JPG or WebP, 5 MB each). The poster adds, reorders and removes them in the job form. The first image shows on the job’s card on the Job board, and the job’s page shows them all. Off: no image controls and no images shown; images already added are kept for when it’s back on. Starts on."
     }
   },
   "spaceModules": {

@@ -588,5 +588,25 @@
       "war": "War",
       "other": "Other"
     }
+  },
+  "JobImages": {
+    "label": "Images",
+    "hint": "Up to {{max}} images: PNG, JPG or WebP, {{mb}} MB each. The first one shows on the job card.",
+    "add": "Add images",
+    "count": "{{n}} of {{max}} images",
+    "alt": "Image {{n}} of {{total}} for {{title}}",
+    "thisJob": "this job",
+    "cover": "On the card",
+    "moveLeft": "Move image {{n}} left",
+    "moveRight": "Move image {{n}} right",
+    "remove": "Remove image {{n}}",
+    "uploading": "Uploading…",
+    "failed": "Didn’t upload",
+    "tooMany": "Add up to {{max}} images.",
+    "wrongType": "{{name}} isn’t a PNG, JPG or WebP image.",
+    "tooBig": "{{name}} is over {{mb}} MB.",
+    "wait": "Wait for the images to finish uploading, or remove the ones that didn’t upload.",
+    "gallery": "Images",
+    "open": "Open image {{n}} full size"
   }
 }

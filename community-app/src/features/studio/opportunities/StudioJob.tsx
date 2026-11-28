@@ -9,6 +9,7 @@ import { canModerate, isSuperAdmin } from '@/core/permissions';
 import { EmptyState, Icon, Skeleton } from '@/design-system';
 import { ApplicationsPanel, ApplyDialog } from '@/features/collab/Applications';
 import { JobForm } from '@/features/collab/JobForm';
+import { JobGallery } from '@/features/collab/JobImages';
 import { MemberChip, shortDate } from '@/features/collab/shared';
 import { goldButton, outlineButton, Pill, StudioCard } from '../kit';
 import { DeadlinePill, DeleteListingButton, SaveListingButton, SpotlightButton, useSavedListings } from './parts';
@@ -69,6 +70,8 @@ export function StudioJob() {
               <p className="text-lg font-semibold text-tungsten">{job.rate}{job.payType ? ` · ${payTypeText(job.payType)}` : ''}</p>
             </div>
           </header>
+
+          <JobGallery job={job} />
 
           <StudioCard className="flex flex-col gap-4 p-5 sm:p-6">
             <dl className="grid gap-3 text-sm sm:grid-cols-4">

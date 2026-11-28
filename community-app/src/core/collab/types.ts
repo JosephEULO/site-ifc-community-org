@@ -124,9 +124,17 @@ export interface Job {
   featured?: boolean;
   /** Archived 90 days after it closed or filled (listing archive module). */
   archived?: boolean;
+  /**
+   * Images on jobs module (Joey, 2026-11-28): up to JOB_IMAGE_LIMITS.max stored paths in the 'post-images' bucket
+   * ({memberId}/{fileId}.webp), in order; the first shows on the job card. Empty when none or the switch is off.
+   */
+  images?: string[];
 }
+/** Images on jobs: how many, which kinds and how big (the same in the form, the checks and the data service). */
+export const JOB_IMAGE_LIMITS = { max: 5, maxBytes: 5 * 1024 * 1024, types: ['image/png', 'image/jpeg', 'image/webp'] } as const;
+/** Saving a job: leave `images` out to keep them as they are; pass the full ordered list to set them. */
 export type NewJob = Pick<Job, 'title' | 'kind' | 'department' | 'rate' | 'dates' | 'location' | 'remote' | 'description' | 'applyBy'> & { status?: Job['status'] }
-  & Partial<Pick<Job, 'positions' | 'experience' | 'payType' | 'unionStatus'>>;
+  & Partial<Pick<Job, 'positions' | 'experience' | 'payType' | 'unionStatus' | 'images'>>;
 
 export type ApplicationStatus = 'submitted' | 'shortlisted' | 'declined' | 'hired' | 'withdrawn';
 export interface Application {

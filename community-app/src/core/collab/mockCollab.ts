@@ -31,7 +31,7 @@ import type { Member, NotificationKind, Viewer } from '../types';
 import {
   MESSAGE_LIMITS, MESSAGE_REACTIONS, LOGLINE_MAX, SYNOPSIS_MAX, type Application, type ApplicationStatus, type CastingCall, type ChatReportItem, type Conversation, type DirectMessage,
   type Film, type FilmEdit, type FilmFeedback, type FilmKind, type Job, type JoinRequest, type LoungeMessage, type MemberCard, type RecipientCard, type ChatImageInput, type MessageReaction, type NewCastingCall, type NewFilm,
-  type NewJob, type MyApplication, type MyPostings, type ListingRef, listingKey, CASTING_ROLE_LIMITS, type ProjectDetail, type TeamMember, INSIGHT_CATEGORIES, type FilmVersion, type InsightCategory, type InsightConfig,
+  type NewJob, type MyApplication, type MyPostings, type ListingRef, listingKey, CASTING_ROLE_LIMITS, JOB_IMAGE_LIMITS, type ProjectDetail, type TeamMember, INSIGHT_CATEGORIES, type FilmVersion, type InsightCategory, type InsightConfig,
   type InsightFilm, type InsightNote, type InsightQuestion, type InsightViewCounts, type NewInsightFilm, type NoteInput,
   type FilmDetails, type FilmDetailsInput, type FilmPerson,
 } from './types';
@@ -761,11 +761,21 @@ export function jobProblems(j: NewJob): string[] {
   if (j.experience != null && !isExperience(j.experience)) e.push(t('core:Collab.experience'));
   if (j.payType != null && !isPayType(j.payType)) e.push(t('core:Collab.payType'));
   if (j.unionStatus != null && !isUnion(j.unionStatus)) e.push(t('core:Collab.union'));
+  if (j.images !== undefined) {
+    if (!Array.isArray(j.images) || j.images.some((p) => typeof p !== 'string' || !p.trim() || p.length > 500) || new Set(j.images).size !== j.images.length) e.push(t('core:Collab.jobImagesBad'));
+    else if (j.images.length > JOB_IMAGE_LIMITS.max) e.push(t('core:Collab.jobImages', { max: JOB_IMAGE_LIMITS.max }));
+  }
   return e;
 }
 
 const callView = (c: StoredCall): CastingCall => { const { postedById, ...rest } = c; return { ...rest, roles: callRoles(c), postedBy: cardOf(postedById) }; };
-const jobView = (j: StoredJob): Job => { const { postedById, ...rest } = j; return { positions: 1, ...rest, postedBy: cardOf(postedById) }; };
+const jobView = (j: StoredJob): Job => {
+  const { postedById, ...rest } = j;
+  // Images on jobs: the data service sends none while the switch is off (they're kept for when it's back on).
+  return { positions: 1, ...rest, images: adminStore.isModuleOn('job_images') ? [...(j.images ?? [])] : [], postedBy: cardOf(postedById) };
+};
+/** An image the saver may put on a job: one they uploaded (stored under their id; the demo keeps local addresses) or one the job has already. */
+const mayUseImage = (path: string, me: string, kept: readonly string[]) => kept.includes(path) || path.startsWith(`${me}/`) || /^(blob|data):/.test(path);
 const seeCalls = (v: Viewer) => Boolean(v.member) && access(v, 'projects') !== 'locked';
 const seeJobs = (v: Viewer) => Boolean(v.member) && access(v, 'jobs') !== 'locked';
 
@@ -849,7 +859,13 @@ export function saveJob(claimed: Viewer, id: string | null, input: NewJob): Prom
     ...(input.experience !== undefined ? { experience: input.experience } : {}),
     ...(input.payType !== undefined ? { payType: input.payType } : {}),
     ...(input.unionStatus !== undefined ? { unionStatus: input.unionStatus } : {}),
+    ...(input.images !== undefined ? { images: [...input.images] } : {}),
   };
+  if (input.images !== undefined) {
+    if (!adminStore.isModuleOn('job_images')) return fail('Job images are switched off right now.');
+    const kept = id ? state.jobs.find((x) => x.id === id)?.images ?? [] : [];
+    if (input.images.some((p) => !mayUseImage(p, me, kept))) return fail('That image isn’t yours.');
+  }
   if (!id) {
     if (!meets(v, 'filmmaker')) return fail('Posting on the Job board starts at the Filmmaker tier.');
     const jid = newId('job');

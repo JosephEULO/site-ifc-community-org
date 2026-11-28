@@ -459,7 +459,9 @@
       "questions": "Posez jusqu’à 10 questions.",
       "questionLength": "Chaque question compte de 5 à 300 caractères.",
       "questionCategory": "Une question appartient à l’une des catégories choisies, ou au film entier."
-    }
+    },
+    "jobImages": "Ajoutez jusqu’à {{max}} images.",
+    "jobImagesBad": "Ces images ne peuvent pas être utilisées."
   },
   "Community": {
     "headline": "Le titre peut compter jusqu’à 120 caractères.",

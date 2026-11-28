@@ -11,6 +11,7 @@ import { JobForm } from './JobForm';
 import { ApplicationsPanel, ApplyDialog } from './Applications';
 import { listingStill, MemberChip, Poster, shortDate } from './shared';
 import { useCollabLabels } from './labels';
+import { JobCoverImage, JobGallery, jobImages } from './JobImages';
 import { DeleteListingButton } from '@/features/studio/opportunities/parts';
 
 const DEPARTMENTS = JOB_DEPARTMENTS;
@@ -22,7 +23,8 @@ function JobCard({ job: j }: { job: Job }) {
   const { t } = L;
   return (
     <Link to={`/jobs/${j.id}`} className="block h-full overflow-hidden border border-line bg-surface transition hover:border-tungsten/60">
-      <Poster still={listingStill(j.id, t('JobCard.posterAlt', { department: L.department(j.department) }))} icon="jobs" className="h-24" />
+      {jobImages(j).length ? <JobCoverImage job={j} className="h-24 w-full" />
+        : <Poster still={listingStill(j.id, t('JobCard.posterAlt', { department: L.department(j.department) }))} icon="jobs" className="h-24" />}
       <div className="p-4">
         <p className="label-caps text-tungsten">{L.department(j.department)} · {t(`JobKind.${j.kind}`)}</p>
         <p className="mt-1 font-medium">{j.title}</p>
@@ -85,6 +87,7 @@ export function JobPage() {
           <div className="flex flex-wrap gap-2"><Pill tone="tungsten">{job.rate}</Pill><Pill>{t(`JobKind.${job.kind}`)}</Pill>{job.remote && <Pill>{t('JobCard.remote')}</Pill>}{job.status !== 'open' && <Pill>{job.status === 'filled' ? t('JobPage.filled') : t('JobPage.closed')}</Pill>}</div>
           <p className="mt-3 label-caps text-tungsten">{L.department(job.department)}</p>
           <h1 className="mt-1 font-display text-4xl">{job.title}</h1>
+          <JobGallery job={job} className="mt-4" />
           <p className="mt-4 whitespace-pre-line">{job.description}</p>
           <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-3">
             {job.dates && <div><dt className="text-muted">{t('JobPage.dates')}</dt><dd>{job.dates}</dd></div>}

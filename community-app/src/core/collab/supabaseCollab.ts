@@ -199,6 +199,8 @@ const toJob = (r: JobRow): Job => ({
   id: r.id, title: r.title, kind: r.kind, department: r.department, rate: r.rate, dates: r.dates, location: r.location, remote: r.remote, description: r.description,
   applyBy: r.apply_by, status: r.status, postedBy: toCard(r.poster), createdAt: r.created_at,
   positions: r.positions ?? 1, experience: r.experience, payType: r.pay_type, unionStatus: r.union_status, featured: Boolean(r.featured_at),
+  // Images on jobs are built on the Cloudflare data service only (no new Supabase changes while the community moves).
+  images: [],
 });
 
 export const listJobs: typeof Mock.listJobs = async (_claimed, opts = {}) => {
@@ -214,7 +216,10 @@ export const getJob: typeof Mock.getJob = async (_claimed, id) => {
 export const saveJob: typeof Mock.saveJob = async (_claimed, id, input) => {
   const errors = jobProblems(input);
   if (errors.length) return { ok: false, errors };
-  return rpc<string>('save_job', { job: id, d: input });
+  // Images on jobs are on the Cloudflare data service only: the database has no column for them.
+  const { images, ...d } = input;
+  if (images?.length) return { ok: false, errors: ['Job images aren’t available here yet.'] };
+  return rpc<string>('save_job', { job: id, d });
 };
 
 export const apply: typeof Mock.apply = async (_claimed, input) => {

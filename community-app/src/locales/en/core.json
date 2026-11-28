@@ -459,7 +459,9 @@
       "questions": "Ask up to 10 questions.",
       "questionLength": "Each question is 5 to 300 characters.",
       "questionCategory": "A question belongs to one of the chosen categories, or to the whole film."
-    }
+    },
+    "jobImages": "Add up to {{max}} images.",
+    "jobImagesBad": "Those images can’t be used."
   },
   "Community": {
     "headline": "Keep the headline to 120 characters.",

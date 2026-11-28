@@ -533,6 +533,10 @@
     "project_details": {
       "label": "Detalhes e mídia do projeto",
       "description": "Criar um projeto e Editar projeto também aceitam uma imagem (nos cartões), um banner (no topo da página do projeto), um link do YouTube ou Vimeo (tocado na página), logline e sinopse, um cronograma (mês e datas de filmagem), tipo de pagamento (pago, diferido ou sweat equity, que leva ao Sweat Equity Agreement), um lookbook ou pitch deck em PDF, uma faixa de orçamento (micro, baixo ou médio), a produtora, um link de financiamento coletivo ou site e festivais-alvo. Tudo opcional. Projetos ganha filtros de Tipo de pagamento e Mês de filmagem. No site ao vivo a lista de projetos vem do banco de dados enquanto estiver ligado. Desligado: o formulário e as páginas ficam como antes; os detalhes já adicionados são mantidos. Começa desligado."
+    },
+    "job_images": {
+      "label": "Imagens nas vagas",
+      "description": "As vagas podem ter até 5 imagens (PNG, JPG ou WebP, 5 MB cada). Quem publica adiciona, reordena e remove as imagens no formulário da vaga. A primeira imagem aparece no cartão da vaga no Quadro de vagas, e a página da vaga mostra todas. Desligado: sem controles de imagem e sem imagens à mostra; as imagens já adicionadas ficam guardadas para quando voltar a ser ligado. Começa ligado."
     }
   },
   "spaceModules": {

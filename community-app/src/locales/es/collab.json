@@ -588,5 +588,25 @@
       "war": "Bélica",
       "other": "Otro"
     }
+  },
+  "JobImages": {
+    "label": "Imágenes",
+    "hint": "Hasta {{max}} imágenes: PNG, JPG o WebP, de {{mb}} MB cada una. La primera aparece en la tarjeta del trabajo.",
+    "add": "Añadir imágenes",
+    "count": "{{n}} de {{max}} imágenes",
+    "alt": "Imagen {{n}} de {{total}} de {{title}}",
+    "thisJob": "este trabajo",
+    "cover": "En la tarjeta",
+    "moveLeft": "Mover la imagen {{n}} a la izquierda",
+    "moveRight": "Mover la imagen {{n}} a la derecha",
+    "remove": "Quitar la imagen {{n}}",
+    "uploading": "Subiendo…",
+    "failed": "No se subió",
+    "tooMany": "Añade hasta {{max}} imágenes.",
+    "wrongType": "{{name}} no es una imagen PNG, JPG o WebP.",
+    "tooBig": "{{name}} pesa más de {{mb}} MB.",
+    "wait": "Espera a que terminen de subirse las imágenes, o quita las que no se subieron.",
+    "gallery": "Imágenes",
+    "open": "Abrir la imagen {{n}} a tamaño completo"
   }
 }
