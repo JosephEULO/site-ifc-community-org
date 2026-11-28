@@ -19,6 +19,7 @@ import { ConversationList, ConversationView } from '../collab/MessagesPage';
 import { NewMessageButton } from '../collab/MessageButton';
 import { NotificationList, useMyNotifications } from '../notifications/NotificationsPage';
 import { SupportChatView } from './SupportChatView';
+import { useDockedMode } from './DockedChats';
 
 export type DockTab = 'lounge' | 'messages' | 'notifications' | 'support' | 'help';
 /**
@@ -109,6 +110,9 @@ export function ChatDock() {
   const findMembers = dms && isModuleOn('message_member_search');
   const extra = isModuleOn('messenger_notifications_help');
   const phone = usePhone();
+  // Docked desktop chat (docked_desktop_chat): the bubble column opens this window, so its round button steps aside and the
+  // window docks along the bottom, left of the column.
+  const docked = useDockedMode();
   // Four tabs on a phone: Help lives at the top of Support there.
   const fourUp = extra && phone;
   const tabs = TABS.filter((tb) => (tb.id !== 'messages' || dms) && (tb.id !== 'lounge' || loungeOn) && (extra || !EXTRA_TABS.has(tb.id)) && !(fourUp && tb.id === 'help'));
@@ -142,7 +146,7 @@ export function ChatDock() {
   const helperName = help?.helperName ?? t('SupportChats.defaultHelper');
 
   return (
-    <div className="fixed bottom-20 right-3 z-40 flex flex-col items-end gap-3 sm:right-5 lg:bottom-5">
+    <div className={clsx('fixed z-40 flex flex-col items-end gap-3', docked ? 'bottom-0 right-[5.5rem]' : 'bottom-20 right-3 sm:right-5 lg:bottom-5')}>
       <AnimatePresence>
         {open && (
           <m.div
@@ -155,7 +159,7 @@ export function ChatDock() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="flex h-[min(34rem,calc(100dvh-9rem))] w-[min(23rem,calc(100vw-1.5rem))] origin-bottom-right flex-col overflow-hidden border border-line bg-surface shadow-2xl shadow-black/50"
+            className={clsx('flex h-[min(34rem,calc(100dvh-9rem))] w-[min(23rem,calc(100vw-1.5rem))] origin-bottom-right flex-col overflow-hidden border border-line bg-surface shadow-2xl shadow-black/50', docked && 'rounded-t-xl border-b-0')}
           >
             <div className="flex items-center gap-2 border-b border-line bg-ink px-3 py-2.5">
               {inside && (
@@ -232,7 +236,7 @@ export function ChatDock() {
           </m.div>
         )}
       </AnimatePresence>
-      <button
+      {!docked && <button
         ref={buttonRef}
         type="button"
         onClick={() => (open ? close() : openDock())}
@@ -242,7 +246,7 @@ export function ChatDock() {
       >
         <Icon name={open ? 'chevron' : 'messages'} className="size-6" />
         {!open && unread > 0 && <span aria-hidden className="absolute -right-0.5 -top-0.5 flex size-5 items-center justify-center rounded-full border-2 border-ink bg-text text-[10px] font-bold text-ink">{unread > 9 ? '9+' : unread}</span>}
-      </button>
+      </button>}
     </div>
   );
 }

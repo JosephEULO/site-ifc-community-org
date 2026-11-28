@@ -176,5 +176,26 @@
     "empty": "Pergunte sobre assinatura, cobrança, o Lab ou o site. As respostas vêm da nossa página de ajuda, e você pode pedir para falar com uma pessoa quando quiser.",
     "startNew": "Iniciar um novo chat",
     "placeholder": "Como podemos ajudar? Nunca compartilhe senhas ou números de cartão."
+  },
+  "Docked": {
+    "recent": "Chats recentes",
+    "open": "Abrir chat com {{name}}",
+    "openUnread": "Abrir chat com {{name}}, {{count}} não lidas",
+    "more": "Mais {{count}} chats",
+    "allChats": "Todos os chats",
+    "newMessage": "Nova mensagem",
+    "window": "Chat com {{name}}",
+    "openFull": "Abrir em Mensagens",
+    "activeNow": "Ativo agora",
+    "minimise": "Minimizar chat com {{name}}",
+    "close": "Fechar chat com {{name}}",
+    "unavailable": "Esta conversa não está disponível.",
+    "messagesWith": "Mensagens com {{name}}",
+    "you": "Você",
+    "emoji": "Emoji",
+    "messageField": "Escreva para {{name}}",
+    "placeholder": "Aa",
+    "sendHeart": "Enviar um coração",
+    "notTaking": "{{name}} não aceita mensagens suas."
   }
 }

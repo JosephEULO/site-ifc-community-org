@@ -442,6 +442,10 @@
       "label": "Delete notifications and messages",
       "description": "Members can delete a notification, or clear them all, and delete one message or a whole conversation. Deleting messages is for themselves only: the other person keeps their copy, and a new message brings a deleted conversation back. A confirm step comes first. Starts off."
     },
+    "docked_desktop_chat": {
+      "label": "Docked chat on desktop",
+      "description": "On computers, recent conversations sit as a column of photo bubbles on the right edge, with unread counts, a +N for the rest, the chat window button and New message. A click opens a small chat window docked along the bottom; up to three stay open side by side, each can be minimised back to its bubble or closed, and they stay put as members move around the site. Each window shows date dividers, link previews, emoji and a heart button beside the Aa box. Phones keep the tabbed chat window. Starts off."
+    },
     "messenger_notifications_help": {
       "label": "Notifications and Help in the chat window",
       "description": "Two more tabs in the chat window, beside Lounge, Messages and Support: Notifications (the same list and unread count as the bell, with Mark all as read; a tap opens the item) and Help (the questions and answers from the Help & Support page, a button into the Support chat, and a link to the full page for Report a bug). The tabs show icons. On phones the window keeps four tabs and Help sits at the top of Support, above Contact the team. Starts off."

@@ -442,6 +442,10 @@
       "label": "Borrar notificaciones y mensajes",
       "description": "Los miembros pueden borrar una notificación o borrarlas todas, y borrar un mensaje o una conversación entera. Borrar mensajes es solo para uno mismo: la otra persona conserva su copia, y un mensaje nuevo trae de vuelta una conversación borrada. Primero se pide confirmar. Empieza apagado."
     },
+    "docked_desktop_chat": {
+      "label": "Chat acoplado en computadora",
+      "description": "En computadoras, las conversaciones recientes aparecen como una columna de burbujas con foto en el borde derecho, con mensajes sin leer, un +N para el resto, el botón de la ventana de chat y Nuevo mensaje. Al hacer clic se abre una pequeña ventana de chat acoplada abajo; hasta tres quedan abiertas lado a lado, cada una se puede minimizar a su burbuja o cerrar, y se quedan en su sitio mientras los miembros navegan. Cada ventana muestra separadores de fecha, vistas previas de enlaces, emojis y un botón de corazón junto a la casilla Aa. Los teléfonos mantienen la ventana de chat con pestañas. Empieza apagado."
+    },
     "messenger_notifications_help": {
       "label": "Notificaciones y Ayuda en la ventana de chat",
       "description": "Dos pestañas más en la ventana de chat, junto a Lounge, Mensajes y Soporte: Notificaciones (la misma lista y el mismo número sin leer que la campana, con Marcar todo como leído; al tocar se abre el elemento) y Ayuda (las preguntas y respuestas de la página de Ayuda y soporte, un botón al chat de Soporte y un enlace a la página completa para reportar un error). Las pestañas llevan iconos. En los teléfonos la ventana tiene cuatro pestañas y la Ayuda va arriba en Soporte, sobre Contactar al equipo. Empieza apagado."

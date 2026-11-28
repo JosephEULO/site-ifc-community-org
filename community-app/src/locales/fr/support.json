@@ -176,5 +176,26 @@
     "empty": "Posez vos questions sur l’adhésion, la facturation, le Lab ou le site. Les réponses viennent de notre page d’aide, et vous pouvez demander une personne à tout moment.",
     "startNew": "Démarrer un nouveau chat",
     "placeholder": "Comment pouvons-nous vous aider ? Ne partagez jamais de mot de passe ni de numéro de carte."
+  },
+  "Docked": {
+    "recent": "Chats récents",
+    "open": "Ouvrir le chat avec {{name}}",
+    "openUnread": "Ouvrir le chat avec {{name}}, {{count}} non lus",
+    "more": "{{count}} autres chats",
+    "allChats": "Tous les chats",
+    "newMessage": "Nouveau message",
+    "window": "Chat avec {{name}}",
+    "openFull": "Ouvrir dans Messages",
+    "activeNow": "En ligne",
+    "minimise": "Réduire le chat avec {{name}}",
+    "close": "Fermer le chat avec {{name}}",
+    "unavailable": "Cette conversation n’est pas disponible.",
+    "messagesWith": "Messages avec {{name}}",
+    "you": "Vous",
+    "emoji": "Emoji",
+    "messageField": "Écrire à {{name}}",
+    "placeholder": "Aa",
+    "sendHeart": "Envoyer un cœur",
+    "notTaking": "{{name}} n’accepte pas vos messages."
   }
 }

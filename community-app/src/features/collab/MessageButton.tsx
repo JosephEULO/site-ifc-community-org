@@ -81,7 +81,7 @@ function useSettled(value: string, ms = 250) {
   return settled;
 }
 
-function NewMessageDialog({ onClose, onOpen }: { onClose: () => void; onOpen: (conversationId: string) => void }) {
+export function NewMessageDialog({ onClose, onOpen }: { onClose: () => void; onOpen: (conversationId: string) => void }) {
   const { viewer } = useViewer();
   const version = useSession((s) => s.storeVersion);
   // The message_member_search switch (Joey, 2026-11-27): the To box finds members by name or @handle, and lists only people

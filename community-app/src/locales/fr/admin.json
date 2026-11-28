@@ -442,6 +442,10 @@
       "label": "Supprimer notifications et messages",
       "description": "Les membres peuvent supprimer une notification ou toutes les effacer, et supprimer un message ou une conversation entière. La suppression des messages ne vaut que pour soi : l’autre personne garde sa copie, et un nouveau message fait revenir une conversation supprimée. Une confirmation est demandée d’abord. Désactivé au départ."
     },
+    "docked_desktop_chat": {
+      "label": "Chat ancré sur ordinateur",
+      "description": "Sur ordinateur, les conversations récentes forment une colonne de bulles photo sur le bord droit, avec les non-lus, un +N pour le reste, le bouton de la fenêtre de chat et Nouveau message. Un clic ouvre une petite fenêtre de chat ancrée en bas ; jusqu’à trois restent ouvertes côte à côte, chacune peut être réduite en bulle ou fermée, et elles restent en place quand les membres naviguent. Chaque fenêtre montre des séparateurs de date, des aperçus de liens, des emojis et un bouton cœur à côté de la case Aa. Sur téléphone, la fenêtre de chat à onglets reste. Désactivé au départ."
+    },
     "messenger_notifications_help": {
       "label": "Notifications et Aide dans la fenêtre de chat",
       "description": "Deux onglets de plus dans la fenêtre de chat, à côté de Lounge, Messages et Assistance : Notifications (la même liste et le même nombre de non-lus que la cloche, avec Tout marquer comme lu ; un appui ouvre l’élément) et Aide (les questions et réponses de la page Aide et assistance, un bouton vers le chat d’Assistance et un lien vers la page complète pour signaler un bug). Les onglets ont des icônes. Sur téléphone, la fenêtre garde quatre onglets et l’Aide se trouve en haut d’Assistance, au-dessus de Contacter l’équipe. Désactivé au départ."

@@ -176,5 +176,26 @@
     "empty": "Ask about membership, billing, the Lab or the site. The answers come from our help page, and you can ask for a person any time.",
     "startNew": "Start a new chat",
     "placeholder": "How can we help? Never share passwords or card numbers."
+  },
+  "Docked": {
+    "recent": "Recent chats",
+    "open": "Open chat with {{name}}",
+    "openUnread": "Open chat with {{name}}, {{count}} unread",
+    "more": "{{count}} more chats",
+    "allChats": "All chats",
+    "newMessage": "New message",
+    "window": "Chat with {{name}}",
+    "openFull": "Open in Messages",
+    "activeNow": "Active now",
+    "minimise": "Minimise chat with {{name}}",
+    "close": "Close chat with {{name}}",
+    "unavailable": "This conversation isn’t available.",
+    "messagesWith": "Messages with {{name}}",
+    "you": "You",
+    "emoji": "Emoji",
+    "messageField": "Message {{name}}",
+    "placeholder": "Aa",
+    "sendHeart": "Send a heart",
+    "notTaking": "{{name}} isn’t taking messages from you."
   }
 }
