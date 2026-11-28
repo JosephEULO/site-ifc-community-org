@@ -50,7 +50,7 @@ let cached: ServiceConfig = SERVICES_OFF;
 /**
  * Grouped menu (code check M2): on the live site the services come from the server's config, not the module switches,
  * so a service whose group is switched off (Sign-in & safety: Turnstile; Outreach & analytics: PostHog, Web Analytics;
- * Rooms & Events: Realtime video) is turned off here too. Nothing changes while Grouped menu is off.
+ * Meetups: Realtime video) is turned off here too. Nothing changes while Grouped menu is off.
  */
 export function withGroups(config: ServiceConfig): ServiceConfig {
   const allows = (id: CommunityModuleId) => adminStore.groupAllows(id);

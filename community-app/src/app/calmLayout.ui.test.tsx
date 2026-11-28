@@ -42,7 +42,7 @@ describe('calm layout (Joey, 2026-11-15: "cluttered", "busy")', () => {
     expect(document.documentElement.dataset.layout).toBe('calm');
     expect(within(menu).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
     expect(within(menu).queryByRole('link', { name: 'Job board' })).not.toBeInTheDocument();
-    fireEvent.click(within(menu).getByRole('button', { name: 'Make and work' }));
+    fireEvent.click(within(menu).getByRole('button', { name: 'Make and gigs' }));
     expect(within(menu).getByRole('link', { name: 'Job board' })).toBeInTheDocument();
     expect(useLayoutStore.getState().openGroups.create).toBe(true);
   });
@@ -51,7 +51,7 @@ describe('calm layout (Joey, 2026-11-15: "cluttered", "busy")', () => {
     renderAt('/jobs');
     const menu = await screen.findByRole('navigation', { name: 'Main' }, W);
     expect(within(menu).getByRole('link', { name: 'Job board' })).toHaveAttribute('aria-current', 'page');
-    expect(within(menu).getByRole('button', { name: 'Make and work' })).toHaveAttribute('aria-expanded', 'true');
+    expect(within(menu).getByRole('button', { name: 'Make and gigs' })).toHaveAttribute('aria-expanded', 'true');
   });
 
   it('Home: a short greeting, no banner and no Lab card; events and Rooms as plain lists', async () => {

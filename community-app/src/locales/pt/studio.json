@@ -357,14 +357,14 @@
   },
   "Groups": {
     "people": "Pessoas",
-    "rooms_events": "Salas e eventos",
-    "work": "Trabalho",
+    "rooms_events": "Encontros",
+    "work": "Gigs",
     "showcase": "Vitrine",
     "learn": "Suba de nível",
     "you": "Você",
     "staff": "Equipe",
     "community": "Comunidade",
-    "make": "Criar e trabalhar",
+    "make": "Criar e gigs",
     "more": "Mais"
   }
 }

@@ -175,8 +175,8 @@
     "groups": {
       "everyday": "Au quotidien",
       "people": "Personnes",
-      "rooms_events": "Salles et événements",
-      "work": "Travail",
+      "rooms_events": "Rencontres",
+      "work": "Missions",
       "showcase": "Vitrine",
       "learn": "Progresser",
       "you": "Vous",
@@ -440,7 +440,7 @@
     },
     "grouped_menu": {
       "label": "Menu groupé",
-      "description": "Range ces interrupteurs en groupes, chacun avec un interrupteur pour tout le groupe, et donne au menu latéral des titres qui s’ouvrent et se ferment : sept sur ordinateur (Personnes, Salles et événements, Travail, Vitrine, Apprendre, Vous, Équipe) et cinq sur téléphone (Communauté, Créer et travailler, Apprendre, Vous, Équipe). Désactiver un groupe masque ses pages et fonctions dans l’app et garde chaque interrupteur tel quel. Désactivé : une seule liste ici et le menu tel qu’il est. Désactivé au départ."
+      "description": "Range ces interrupteurs en groupes, chacun avec un interrupteur pour tout le groupe, et donne au menu latéral des titres qui s’ouvrent et se ferment : sept sur ordinateur (Personnes, Rencontres, Missions, Vitrine, Progresser, Vous, Équipe) et cinq sur téléphone (Communauté, Créer et missions, Progresser, Vous, Équipe). Désactiver un groupe masque ses pages et fonctions dans l’app et garde chaque interrupteur tel quel. Désactivé : une seule liste ici et le menu tel qu’il est. Désactivé au départ."
     },
     "group_everyday": {
       "label": "Groupe : Au quotidien",
@@ -451,20 +451,20 @@
       "description": "Tout le groupe Personnes. Désactivé, il masque ses pages et fonctions dans l’app ; chaque interrupteur garde son propre réglage."
     },
     "group_rooms_events": {
-      "label": "Groupe : Salles et événements",
-      "description": "Tout le groupe Salles et événements. Désactivé, il masque ses pages et fonctions dans l’app ; chaque interrupteur garde son propre réglage."
+      "label": "Groupe : Rencontres",
+      "description": "Tout le groupe Rencontres. Désactivé, il masque ses pages et fonctions dans l’app ; chaque interrupteur garde son propre réglage."
     },
     "group_work": {
-      "label": "Groupe : Travail",
-      "description": "Tout le groupe Travail. Désactivé, il masque ses pages et fonctions dans l’app ; chaque interrupteur garde son propre réglage."
+      "label": "Groupe : Missions",
+      "description": "Tout le groupe Missions. Désactivé, il masque ses pages et fonctions dans l’app ; chaque interrupteur garde son propre réglage."
     },
     "group_showcase": {
       "label": "Groupe : Vitrine",
       "description": "Tout le groupe Vitrine. Désactivé, il masque ses pages et fonctions dans l’app ; chaque interrupteur garde son propre réglage."
     },
     "group_learn": {
-      "label": "Groupe : Apprendre",
-      "description": "Tout le groupe Apprendre. Désactivé, il masque ses pages et fonctions dans l’app ; chaque interrupteur garde son propre réglage."
+      "label": "Groupe : Progresser",
+      "description": "Tout le groupe Progresser. Désactivé, il masque ses pages et fonctions dans l’app ; chaque interrupteur garde son propre réglage."
     },
     "group_you": {
       "label": "Groupe : Vous",

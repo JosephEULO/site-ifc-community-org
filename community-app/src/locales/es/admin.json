@@ -175,8 +175,8 @@
     "groups": {
       "everyday": "Día a día",
       "people": "Personas",
-      "rooms_events": "Salas y eventos",
-      "work": "Trabajo",
+      "rooms_events": "Encuentros",
+      "work": "Gigs",
       "showcase": "Vitrina",
       "learn": "Sube de nivel",
       "you": "Tú",
@@ -440,7 +440,7 @@
     },
     "grouped_menu": {
       "label": "Menú agrupado",
-      "description": "Ordena estos interruptores en grupos, cada uno con un interruptor para todo el grupo, y da al menú lateral encabezados que se abren y cierran: siete en computadoras (Personas, Salas y eventos, Trabajo, Vitrina, Aprender, Tú, Equipo) y cinco en teléfonos (Comunidad, Crear y trabajar, Aprender, Tú, Equipo). Desactivar un grupo oculta sus páginas y funciones en la app y conserva cada interruptor tal como estaba. Desactivado: una sola lista aquí y el menú como está. Empieza desactivado."
+      "description": "Ordena estos interruptores en grupos, cada uno con un interruptor para todo el grupo, y da al menú lateral encabezados que se abren y cierran: siete en computadoras (Personas, Encuentros, Gigs, Vitrina, Sube de nivel, Tú, Equipo) y cinco en teléfonos (Comunidad, Crear y gigs, Sube de nivel, Tú, Equipo). Desactivar un grupo oculta sus páginas y funciones en la app y conserva cada interruptor tal como estaba. Desactivado: una sola lista aquí y el menú como está. Empieza desactivado."
     },
     "group_everyday": {
       "label": "Grupo: Día a día",
@@ -451,20 +451,20 @@
       "description": "Todo el grupo Personas. Desactivado oculta sus páginas y funciones en la app; cada interruptor conserva su propio ajuste."
     },
     "group_rooms_events": {
-      "label": "Grupo: Salas y eventos",
-      "description": "Todo el grupo Salas y eventos. Desactivado oculta sus páginas y funciones en la app; cada interruptor conserva su propio ajuste."
+      "label": "Grupo: Encuentros",
+      "description": "Todo el grupo Encuentros. Desactivado oculta sus páginas y funciones en la app; cada interruptor conserva su propio ajuste."
     },
     "group_work": {
-      "label": "Grupo: Trabajo",
-      "description": "Todo el grupo Trabajo. Desactivado oculta sus páginas y funciones en la app; cada interruptor conserva su propio ajuste."
+      "label": "Grupo: Gigs",
+      "description": "Todo el grupo Gigs. Desactivado oculta sus páginas y funciones en la app; cada interruptor conserva su propio ajuste."
     },
     "group_showcase": {
       "label": "Grupo: Vitrina",
       "description": "Todo el grupo Vitrina. Desactivado oculta sus páginas y funciones en la app; cada interruptor conserva su propio ajuste."
     },
     "group_learn": {
-      "label": "Grupo: Aprender",
-      "description": "Todo el grupo Aprender. Desactivado oculta sus páginas y funciones en la app; cada interruptor conserva su propio ajuste."
+      "label": "Grupo: Sube de nivel",
+      "description": "Todo el grupo Sube de nivel. Desactivado oculta sus páginas y funciones en la app; cada interruptor conserva su propio ajuste."
     },
     "group_you": {
       "label": "Grupo: Tú",
