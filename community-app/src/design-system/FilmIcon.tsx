@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 /**
  * Film-style illustrated icons (Joey, 2026-11-26: "Film-style", over gold tiles): a slate, a stopwatch, a film reel,
  * a signed contract, a velvet rope, theatre masks, a director's chair, a film camera, a film strip, a ticket and the
- * Rooms stage door. Drawn here for the Collective in its logo gold with warm shading and a touch of velvet red, flat
+ * Rooms stage door, plus a headshot, script pages, speech bubbles and walkie-talkies for the SparkScore card. Drawn here for the Collective in its logo gold with warm shading and a touch of velvet red, flat
  * shapes only (no gradients or ids, so many can sit on one page). Decorative: the text beside each one says what it
  * means. Hover glow comes from the card around it (see FILM_ICON_HOVER).
  */
@@ -222,6 +222,65 @@ const ART = {
       ))}
       {[19, 26, 32, 38, 45].map((x) => <circle key={x} cx={x} cy="5" r="2.2" fill={C} />)}
       <rect x="6" y="59" width="52" height="3" rx="1" fill={S} />
+    </>
+  ),
+  /** SparkScore, Profile: a signed 8x10 headshot with a gold star. */
+  headshot: (
+    <>
+      <g transform="rotate(-6 32 32)">
+        <rect x="12" y="7" width="40" height="51" rx="2" fill={D} />
+        <rect x="10" y="5" width="40" height="51" rx="2" fill={C} />
+        <rect x="14" y="9" width="32" height="34" fill={G} />
+        <circle cx="30" cy="22" r="7" fill={K} />
+        <path d="M17 43c1.2-8.5 6.5-12 13-12s11.8 3.5 13 12z" fill={K} />
+        <path d="M16 48h20M16 52h12" stroke={S} strokeWidth="2" strokeLinecap="round" />
+      </g>
+      <polygon points={star(49, 11, 7.5)} fill={R} />
+    </>
+  ),
+  /** SparkScore, Posts: script pages with brass brads and a pencil. */
+  script: (
+    <>
+      <path d="M18 9h26l8 8v42H18z" fill={D} />
+      <path d="M14 6h26l8 8v42H14z" fill={C} />
+      <path d="M40 6v8h8z" fill={D} />
+      {[16, 31, 46].map((y) => <circle key={y} cx="19" cy={y} r="2" fill={G} />)}
+      <path d="M28 18h10M29 31h8" stroke={K} strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M25 23h16M25 27h13M25 35h16M25 39h11" stroke={S} strokeWidth="2" strokeLinecap="round" />
+      <g transform="rotate(38 47 42)">
+        <rect x="43.5" y="22" width="7" height="27" fill={G} />
+        <rect x="47" y="22" width="3.5" height="27" fill={D} />
+        <rect x="43.5" y="18" width="7" height="5" rx="1" fill={R} />
+        <path d="M43.5 49h7l-3.5 8z" fill={C} />
+        <path d="M46.2 54h1.6l-.8 3z" fill={K} />
+      </g>
+    </>
+  ),
+  /** SparkScore, Comments: two speech bubbles, a reply over a post. */
+  speech: (
+    <>
+      <path d="M22 7h30a5 5 0 0 1 5 5v16a5 5 0 0 1-5 5h-3v8l-9-8H22a5 5 0 0 1-5-5V12a5 5 0 0 1 5-5z" fill={C} />
+      {[30, 37.5, 45].map((cx) => <circle key={cx} cx={cx} cy="20" r="2.4" fill={S} />)}
+      <path d="M12 26h26a5 5 0 0 1 5 5v14a5 5 0 0 1-5 5H24l-9 8v-8h-3a5 5 0 0 1-5-5V31a5 5 0 0 1 5-5z" fill={D} />
+      <path d="M11 25h26a5 5 0 0 1 5 5v14a5 5 0 0 1-5 5H23l-9 8v-8h-3a5 5 0 0 1-5-5V30a5 5 0 0 1 5-5z" fill={G} />
+      <path d="M13 33h21M13 40h14" stroke={K} strokeWidth="2.4" strokeLinecap="round" opacity=".55" />
+    </>
+  ),
+  /** SparkScore, Connections: a pair of crew walkie-talkies, one calling the other. */
+  walkie: (
+    <>
+      <rect x="45" y="6" width="3.5" height="16" rx="1.5" fill={S} />
+      <rect x="34" y="19" width="18" height="34" rx="4" fill={S} />
+      <rect x="37" y="25" width="12" height="9" rx="1.5" fill={K} />
+      <path d="M38 39h10M38 43h10M38 47h10" stroke={K} strokeWidth="1.8" strokeLinecap="round" opacity=".6" />
+      <rect x="14" y="9" width="4" height="16" rx="1.5" fill={D} />
+      <rect x="12" y="23" width="20" height="36" rx="4" fill={D} />
+      <rect x="11" y="22" width="20" height="36" rx="4" fill={G} />
+      <rect x="14" y="28" width="14" height="10" rx="1.5" fill={K} />
+      <path d="M16 33h6" stroke={C} strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M15 43h12M15 47h12M15 51h12" stroke={D} strokeWidth="2" strokeLinecap="round" />
+      <circle cx="26" cy="25.5" r="1.8" fill={R} />
+      <path d="M24 10q6-5 12 0M21 5q9-7 18 0" stroke={C} strokeWidth="2.2" fill="none" strokeLinecap="round" />
     </>
   ),
 } satisfies Record<string, ReactNode>;

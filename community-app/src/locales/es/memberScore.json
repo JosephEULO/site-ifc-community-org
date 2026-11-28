@@ -31,5 +31,12 @@
   },
   "nudgeLead": "Para subir tu {{name}}:",
   "nudgeGain_one": "Hasta {{count}} punto más.",
-  "nudgeGain_other": "Hasta {{count}} puntos más."
+  "nudgeGain_other": "Hasta {{count}} puntos más.",
+  "levels": {
+    "start": "Empezando",
+    "build": "Tomando impulso",
+    "roll": "En racha",
+    "spotlight": "En el foco",
+    "lit": "A plena luz"
+  }
 }

@@ -31,5 +31,12 @@
   },
   "nudgeLead": "Para aumentar seu {{name}}:",
   "nudgeGain_one": "Até {{count}} ponto a mais.",
-  "nudgeGain_other": "Até {{count}} pontos a mais."
+  "nudgeGain_other": "Até {{count}} pontos a mais.",
+  "levels": {
+    "start": "Começando",
+    "build": "Ganhando ritmo",
+    "roll": "Embalado",
+    "spotlight": "Sob os holofotes",
+    "lit": "Brilho total"
+  }
 }

@@ -64,6 +64,12 @@ for (const theme of ['dark', 'light'] as const) {
     it('the focus ring stands out at 3:1 or more on every ground', () => {
       for (const g of grounds) expect(ratio(token(theme, 'tungsten'), token(theme, g)), g).toBeGreaterThanOrEqual(3);
     });
+
+    it('each SparkScore row hue stands out at 3:1 or more on the card and its bar track (WCAG non-text contrast)', () => {
+      for (const id of ['profile', 'posts', 'comments', 'connections', 'projects', 'challenges', 'events']) {
+        for (const g of ['surface', 'surface-2']) expect(ratio(token(theme, `score-${id}`), token(theme, g)), `${id} on ${g}`).toBeGreaterThanOrEqual(3);
+      }
+    });
   });
 }
 

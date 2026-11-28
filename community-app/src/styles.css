@@ -34,6 +34,15 @@
   --color-success: #9fcf9a;
   /* The Love reaction's heart (Joey, Nov 27: "make the heart red"; Nov 28: "Make the Heart Icon Solid red"): a true red, filled once liked. */
   --color-love: #ff5e6d;
+  /* SparkScore rows (Joey, Nov 28: "more visually appealing especially the icons"): one hue per row, for its tile
+     and bar. Shapes only, never text; each reads at 3:1 or more on the card (contrast.test.ts). */
+  --color-score-profile: #b39dff;
+  --color-score-posts: #ff8a65;
+  --color-score-comments: #6cb8ff;
+  --color-score-connections: #4fd1b5;
+  --color-score-projects: #f08fd0;
+  --color-score-challenges: #fcc01a;
+  --color-score-events: #ffa94d;
 
   /* Profile category accents (also referenced by the taxonomy config) */
   --color-cat-actor: #df9a7f;
@@ -66,6 +75,13 @@
   --color-danger: #b3261e;
   --color-success: #2e6b30;
   --color-love: #c2263a;
+  --color-score-profile: #6b4fd6;
+  --color-score-posts: #c2410c;
+  --color-score-comments: #1d6fc2;
+  --color-score-connections: #0f7c68;
+  --color-score-projects: #a8327f;
+  --color-score-challenges: #836102;
+  --color-score-events: #b45309;
   --color-cat-actor: #9c3f22;
   --color-cat-artist: #5a4ba3;
   --color-cat-filmmaker: #836102;
@@ -88,6 +104,13 @@
   --color-danger: #f08a7e;
   --color-success: #9fcf9a;
   --color-love: #ff5e6d;
+  --color-score-profile: #b39dff;
+  --color-score-posts: #ff8a65;
+  --color-score-comments: #6cb8ff;
+  --color-score-connections: #4fd1b5;
+  --color-score-projects: #f08fd0;
+  --color-score-challenges: #fcc01a;
+  --color-score-events: #ffa94d;
   --color-cat-actor: #df9a7f;
   --color-cat-artist: #b7aee3;
   --color-cat-filmmaker: #fcc01a;

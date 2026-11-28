@@ -7,6 +7,7 @@ import { useSession } from '@/core/auth/session';
 import { adminStore } from '@/core/api/adminStore';
 import { useLayoutStore } from '@/core/layout';
 import { MEMBER_SCORE_NAME, nextSteps, scoreFromCounts } from '@/core/memberScore';
+import { scoreLevel } from './MemberScoreCard';
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 const W = { timeout: 8000 };
@@ -34,6 +35,10 @@ describe('the private member score (Joey, Nov 17)', () => {
     expect(s.parts.map((p) => p.key)).toEqual(['photo', 'bio', 'role', 'place', 'posts', 'answered', 'comments']);
     expect(s.score).toBe(Math.round((22 * 100) / 45));
     expect(nextSteps(s).map((p) => p.key)).not.toContain('events');
+  });
+
+  it('names a level for the score, about the member alone (Joey, Nov 28: more visual)', () => {
+    expect([0, 24, 25, 49, 50, 74, 75, 99, 100].map(scoreLevel)).toEqual(['start', 'start', 'build', 'build', 'roll', 'roll', 'spotlight', 'spotlight', 'lit']);
   });
 
   it('is off until the Super Admin switches it on', { timeout: 20000 }, async () => {

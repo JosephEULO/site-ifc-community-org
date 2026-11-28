@@ -31,5 +31,12 @@
   },
   "nudgeLead": "To raise your {{name}}:",
   "nudgeGain_one": "Up to {{count}} more point.",
-  "nudgeGain_other": "Up to {{count}} more points."
+  "nudgeGain_other": "Up to {{count}} more points.",
+  "levels": {
+    "start": "Getting started",
+    "build": "Building momentum",
+    "roll": "On a roll",
+    "spotlight": "In the spotlight",
+    "lit": "Fully lit"
+  }
 }
