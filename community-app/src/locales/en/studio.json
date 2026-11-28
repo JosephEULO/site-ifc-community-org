@@ -108,7 +108,8 @@
   },
   "Rows": {
     "you": "You: ",
-    "unread": " unread"
+    "unread": " unread",
+    "photo": "Sent a photo"
   },
   "Calls": {
     "invite": "{{name}} started a call. Join: {{url}}",

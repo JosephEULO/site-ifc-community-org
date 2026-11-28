@@ -45,7 +45,7 @@ export function ConversationList({ current, onOpen, archived = false, compact = 
                 <span className={clsx('truncate', c.unread ? 'font-semibold' : 'font-medium')}>{c.member.displayName}{showsAiTag(c.member) && <AiBadge />}</span>
                 <span className="shrink-0 text-[11px] text-muted">{timeAgo(c.lastMessageAt)}</span>
               </span>
-              <span className={clsx('block truncate text-xs', c.unread ? 'text-text' : 'text-muted')}>{c.lastFromMe ? t('ConversationList.you') : ''}{c.lastBody ?? ''}</span>
+              <span className={clsx('block truncate text-xs', c.unread ? 'text-text' : 'text-muted')}>{c.lastFromMe ? t('ConversationList.you') : ''}{c.lastBody === '' ? t('ConversationList.photo') : c.lastBody ?? ''}</span>
             </span>
             {c.unread > 0 && <span className="shrink-0 rounded-full bg-tungsten px-1.5 text-[11px] font-semibold text-ink">{c.unread}{' '}<span className="sr-only">{t('ConversationList.unread')}</span></span>}
           </button>

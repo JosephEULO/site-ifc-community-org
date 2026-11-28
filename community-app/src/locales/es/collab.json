@@ -402,7 +402,8 @@
     "archivedLabel": "Conversaciones archivadas",
     "label": "Tus conversaciones",
     "you": "Tú: ",
-    "unread": "sin leer"
+    "unread": "sin leer",
+    "photo": "Envió una foto"
   },
   "ConversationView": {
     "unavailable": "Esta conversación no está disponible.",

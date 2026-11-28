@@ -402,7 +402,8 @@
     "archivedLabel": "Archived conversations",
     "label": "Your conversations",
     "you": "You: ",
-    "unread": "unread"
+    "unread": "unread",
+    "photo": "Sent a photo"
   },
   "ConversationView": {
     "unavailable": "This conversation isn’t available.",

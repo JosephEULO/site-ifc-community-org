@@ -38,7 +38,7 @@ export function ConversationRows({ conversations, current, onOpen, label }: { co
                   <span className="shrink-0 text-xs text-muted">{shortAgo(c.lastMessageAt)}</span>
                 </span>
                 <span className="mt-0.5 flex items-center justify-between gap-2">
-                  <span className={clsx('truncate text-xs', c.unread ? 'text-text' : 'text-muted')}>{c.lastFromMe ? t('Rows.you') : ''}{c.lastBody ?? ''}</span>
+                  <span className={clsx('truncate text-xs', c.unread ? 'text-text' : 'text-muted')}>{c.lastFromMe ? t('Rows.you') : ''}{c.lastBody === '' ? t('Rows.photo') : c.lastBody ?? ''}</span>
                   {c.unread > 0 && (
                     <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-tungsten px-1.5 text-[11px] font-semibold text-ink">
                       {c.unread}<span className="sr-only">{t('Rows.unread')}</span>

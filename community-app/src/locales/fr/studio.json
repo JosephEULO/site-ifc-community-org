@@ -108,7 +108,8 @@
   },
   "Rows": {
     "you": "Vous : ",
-    "unread": " non lus"
+    "unread": " non lus",
+    "photo": "A envoyé une photo"
   },
   "Calls": {
     "invite": "{{name}} a lancé un appel. Rejoindre : {{url}}",
