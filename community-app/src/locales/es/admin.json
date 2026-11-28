@@ -382,6 +382,14 @@
       "label": "Página de Indie Film Lab: nuevo diseño",
       "description": "La página cinematográfica de Indie Film Lab de tu maqueta: un gran banner con foto, tarjetas con imagen para los avances, citas de miembros sobre fotos y una franja de debates cerrada, siempre en oscuro. El mismo proceso de solicitud, enlaces de invitación y debates solo para miembros. Apagado: el diseño actual. Empieza apagado; puedes probarlo antes en /lab?look=new."
     },
+    "film_icons": {
+      "label": "Iconos de estilo cine",
+      "description": "Iconos ilustrados de cine en el dorado del logo: una claqueta, un cronómetro, un rollo de película y un contrato firmado en las tarjetas del Indie Film Lab, un cordón de terciopelo en la franja de conversaciones solo para miembros e imágenes en los mosaicos de Explorar por categoría de Descubrir (máscaras, silla de director, cámara, la puerta de camerino de Salas, tira de película, entrada, megáfono, hoja de rodaje). Salas también lleva la puerta de camerino en el menú. Apagado: los iconos de línea actuales."
+    },
+    "events_one_line_filters": {
+      "label": "Filtros de Eventos en una línea",
+      "description": "Los filtros de tipo de la página de Eventos (Todos, Talleres, The Lab y los demás) van en una sola fila sobre el calendario y se deslizan de lado en el teléfono. Apagado: la fila actual junto al calendario."
+    },
     "admin_in_profile_menu": {
       "label": "Panel de Super Admin en el menú de perfil",
       "description": "Saca el enlace a este panel de Admin del menú principal y lo pone en el menú bajo tu foto, arriba a la derecha, donde solo lo ven los Super Admins. El menú de los demás no cambia, y quién puede abrir Admin sigue igual. Apagado: Admin sigue en el menú principal. Empieza apagado."

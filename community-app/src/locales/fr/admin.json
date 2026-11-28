@@ -382,6 +382,14 @@
       "label": "Page Indie Film Lab : nouveau look",
       "description": "La page cinématographique d’Indie Film Lab de ta maquette : une grande bannière photo, des cartes illustrées pour les aperçus, des citations de membres sur photo et un bandeau de discussions verrouillé, toujours en sombre. Même candidature, mêmes liens d’invitation et discussions réservées aux membres. Désactivé : la mise en page actuelle. Désactivé au départ ; tu peux l’essayer d’abord sur /lab?look=new."
     },
+    "film_icons": {
+      "label": "Icônes style cinéma",
+      "description": "Des icônes de cinéma illustrées dans l’or du logo : un clap, un chronomètre, une bobine et un contrat signé sur les cartes de l’Indie Film Lab, un cordon de velours sur le bandeau des discussions réservées aux membres, et des images sur les tuiles Parcourir par catégorie de Découvrir (masques, chaise de réalisateur, caméra, porte de loge des Salons, pellicule, billet, mégaphone, feuille de service). Les Salons ont aussi la porte de loge dans le menu. Désactivé : les icônes au trait actuelles."
+    },
+    "events_one_line_filters": {
+      "label": "Filtres des Événements sur une ligne",
+      "description": "Les filtres de type de la page Événements (Tous, Ateliers, The Lab et les autres) tiennent sur une seule rangée au-dessus du calendrier et défilent sur le côté sur téléphone. Désactivé : la rangée actuelle à côté du calendrier."
+    },
     "admin_in_profile_menu": {
       "label": "Panneau Super Admin dans le menu du profil",
       "description": "Retire le lien vers ce panneau Admin du menu principal et le place dans le menu sous ta photo, en haut à droite, où seuls les Super Admins le voient. Le menu des autres ne change pas, et qui peut ouvrir Admin reste pareil. Désactivé : Admin reste dans le menu principal. Désactivé au départ."

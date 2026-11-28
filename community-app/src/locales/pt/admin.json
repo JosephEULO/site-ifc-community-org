@@ -382,6 +382,14 @@
       "label": "Página do Indie Film Lab: novo visual",
       "description": "A página cinematográfica do Indie Film Lab do seu mockup: um grande banner com foto, cartões com imagem para as prévias, citações de membros sobre fotos e uma faixa de discussões bloqueada, sempre escura. O mesmo fluxo de candidatura, links de convite e discussões só para membros. Desligado: o layout atual. Começa desligado; você pode testar antes em /lab?look=new."
     },
+    "film_icons": {
+      "label": "Ícones estilo cinema",
+      "description": "Ícones de cinema ilustrados no dourado do logo: uma claquete, um cronômetro, um rolo de filme e um contrato assinado nos cartões do Indie Film Lab, um cordão de veludo na faixa de conversas só para membros e imagens nos blocos Explorar por categoria do Descobrir (máscaras, cadeira de diretor, câmera, a porta de camarim das Salas, tira de filme, ingresso, megafone, ordem do dia). As Salas também ganham a porta de camarim no menu. Desligado: os ícones de linha atuais."
+    },
+    "events_one_line_filters": {
+      "label": "Filtros de Eventos em uma linha",
+      "description": "Os filtros de tipo da página de Eventos (Todos, Oficinas, The Lab e os outros) ficam em uma só fileira acima do calendário e deslizam para o lado no celular. Desligado: a fileira atual ao lado do calendário."
+    },
     "admin_in_profile_menu": {
       "label": "Painel de Super Admin no menu do perfil",
       "description": "Tira o link para este painel de Admin do menu principal e o coloca no menu sob a sua foto, no canto superior direito, onde só os Super Admins o veem. O menu dos outros não muda, e quem pode abrir o Admin continua o mesmo. Desligado: o Admin fica no menu principal. Começa desligado."
