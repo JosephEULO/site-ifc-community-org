@@ -62,7 +62,7 @@ describe('Docked desktop chat (docked_desktop_chat, Joey 2026-11-28: "Build it")
     expect(screen.queryByRole('button', { name: /^Open chats/ })).toBeNull();
     expect(within(rail).getByRole('button', { name: 'New message' })).toBeInTheDocument();
     expect(within(rail).getByRole('button', { name: 'All chats' })).toBeInTheDocument();
-    await user.click(within(rail).getByRole('button', { name: /^Open chat with Theo/ }));
+    await user.click(await within(rail).findByRole('button', { name: /^Open chat with Theo/ }, { timeout: 4000 }));
     const win = await screen.findByRole('region', { name: /^Chat with Theo/ }, { timeout: 4000 });
     expect(within(rail).queryByRole('button', { name: /^Open chat with Theo/ })).toBeNull();
     await user.type(within(win).getByLabelText(/^Message Theo/), 'See you at the shoot.{Enter}');

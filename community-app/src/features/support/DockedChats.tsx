@@ -63,7 +63,11 @@ interface DockedState {
 export const useDockedChats = create<DockedState>((set) => ({
   open: [],
   minimised: [],
-  openChat: (id) => set((s) => ({ open: [id, ...s.open.filter((x) => x !== id)].slice(0, MAX_OPEN), minimised: s.minimised.filter((x) => x !== id) })),
+  // A chat pushed out of the three open ones leaves the minimised list too, so it never shows twice in the column (code check L1).
+  openChat: (id) => set((s) => {
+    const open = [id, ...s.open.filter((x) => x !== id)].slice(0, MAX_OPEN);
+    return { open, minimised: s.minimised.filter((x) => x !== id && open.includes(x)) };
+  }),
   minimise: (id) => set((s) => ({ minimised: s.minimised.includes(id) ? s.minimised : [...s.minimised, id] })),
   closeChat: (id) => set((s) => ({ open: s.open.filter((x) => x !== id), minimised: s.minimised.filter((x) => x !== id) })),
   reset: () => set({ open: [], minimised: [] }),
@@ -90,7 +94,7 @@ export function DockedChats() {
   const showing = open.filter((id) => !minimised.includes(id));
   // Minimised chats come first in the column, then the most recent others that aren't open.
   const rest = all.filter((c) => !open.includes(c.id));
-  const bubbles = [...minimised.map((id) => byId.get(id)).filter((c): c is Conversation => Boolean(c)), ...rest].slice(0, MAX_BUBBLES);
+  const bubbles = [...minimised.filter((id) => open.includes(id)).map((id) => byId.get(id)).filter((c): c is Conversation => Boolean(c)), ...rest].slice(0, MAX_BUBBLES);
   const more = Math.max(0, all.length - showing.length - bubbles.length);
 
   return (
@@ -217,7 +221,7 @@ function DockedConversation({ id, onMinimise, onClose }: { id: string; onMinimis
             </div>
           )}
           <label htmlFor={fieldId} className="sr-only">{t('Docked.messageField', { name })}</label>
-          <div className="flex min-w-0 flex-1 items-end rounded-[1.1rem] bg-surface-2 pe-1 ps-3">
+          <div className="flex min-w-0 flex-1 items-end rounded-[1.1rem] bg-surface-2 pe-1 ps-3 focus-within:ring-2 focus-within:ring-tungsten/60">
             <textarea id={fieldId} rows={1} maxLength={MESSAGE_LIMITS.body} value={text} placeholder={t('Docked.placeholder')} onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(text); } }}
               className="max-h-24 min-w-0 flex-1 resize-none bg-transparent py-2 text-[13.5px] text-text outline-none placeholder:text-muted" />
