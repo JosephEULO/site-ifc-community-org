@@ -7,7 +7,7 @@ import { routes } from '@/app/router';
 import { useSession } from '@/core/auth/session';
 import { buildViewer, getProjects } from '@/core/api/mockApi';
 import { adminStore } from '@/core/api/adminStore';
-import { listCastingCalls, listJobs, toggleSavedListing } from '@/core/collab';
+import { listCastingCalls, listJobs, saveJob, toggleSavedListing } from '@/core/collab';
 import { getProjectDirectory, toggleProjectBookmark } from '@/core/projectsDir';
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
@@ -49,6 +49,22 @@ describe('Saved shows everything saved, grouped by kind', () => {
     await toggleSavedListing(me, { castingCallId: call.id });
     await toggleSavedListing(me, { jobId: job.id });
     await toggleProjectBookmark(me, project.id);
+  });
+
+  it('a saved job that has been filled stays on Saved, marked Closed (Joey: "Keep it, mark Closed")', async () => {
+    useSession.setState({ accountId: 'member' });
+    adminStore.setModule('saved_everything', true);
+    const me = buildViewer('m-maya');
+    const job = (await listJobs(me)).find((j) => j.postedBy && j.postedBy.id !== 'm-maya')!;
+    const poster = buildViewer(job.postedBy!.id);
+    const input = { title: job.title, kind: job.kind, department: job.department, rate: job.rate, dates: job.dates, location: job.location, remote: job.remote, description: job.description, applyBy: job.applyBy };
+    await toggleSavedListing(me, { jobId: job.id });
+    expect((await saveJob(poster, job.id, { ...input, status: 'filled' })).ok).toBe(true);
+    renderAt('/saved');
+    const jobs = await screen.findByRole('region', { name: /Saved jobs/ }, { timeout: 5000 });
+    expect(jobs.querySelector(`a[href="/jobs/${job.id}"]`)?.textContent).toMatch(/Closed/);
+    await saveJob(poster, job.id, { ...input, status: 'open' });
+    await toggleSavedListing(me, { jobId: job.id });
   });
 
   it('switch off (the default): Saved shows members and posts only', async () => {

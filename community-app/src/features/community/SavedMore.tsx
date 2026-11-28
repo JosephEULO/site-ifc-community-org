@@ -36,8 +36,9 @@ export function SavedMore() {
   const { data: dir = [] } = useQuery({ queryKey: ['project-directory', account.id, version], queryFn: () => getProjectDirectory(viewer), enabled: projectsOn });
   const { data: projects = [] } = useQuery({ queryKey: ['projects', version], queryFn: () => getProjects(), enabled: projectsOn });
   const { data: savedKeys = [] } = useQuery({ queryKey: ['saved-listings', account.id, version], queryFn: () => listSavedListings(viewer), enabled: castingOn || jobsOn });
-  const { data: calls = [] } = useQuery({ queryKey: ['casting', account.id, version], queryFn: () => listCastingCalls(viewer), enabled: castingOn && savedKeys.length > 0 });
-  const { data: jobs = [] } = useQuery({ queryKey: ['jobs', account.id, version], queryFn: () => listJobs(viewer), enabled: jobsOn && savedKeys.length > 0 });
+  // Closed ones too, so a saved call or job that has closed stays here, marked Closed (Joey, Nov 28: "Keep it, mark Closed"; a filled job counts as closed).
+  const { data: calls = [] } = useQuery({ queryKey: ['casting', account.id, version, 'saved'], queryFn: () => listCastingCalls(viewer, { includeClosed: true }), enabled: castingOn && savedKeys.length > 0 });
+  const { data: jobs = [] } = useQuery({ queryKey: ['jobs', account.id, version, 'saved'], queryFn: () => listJobs(viewer, { includeClosed: true }), enabled: jobsOn && savedKeys.length > 0 });
   if (!on) return null;
 
   const savedProjectIds = new Set(dir.filter((d) => d.saved).map((d) => d.id));
@@ -68,7 +69,7 @@ export function SavedMore() {
         {savedJobs.map((j) => (
           <li key={j.id}><Link to={`/jobs/${j.id}`} className={rowClass}>
             <span className="block font-medium">{j.title}</span>
-            <span className="text-xs text-text/85">{[j.rate, j.remote ? t('SavedPage.remote') : j.location].filter(Boolean).join(' · ')}</span>
+            <span className="text-xs text-text/85">{[j.rate, j.remote ? t('SavedPage.remote') : j.location, j.status !== 'open' ? t('SavedPage.closed') : ''].filter(Boolean).join(' · ')}</span>
           </Link></li>
         ))}
       </Group>
