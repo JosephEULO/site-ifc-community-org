@@ -47,8 +47,8 @@ function ReportBugForm() {
   const [what, setWhat] = useState('');
   const [expected, setExpected] = useState('');
   const [sent, setSent] = useState(false);
-  const page = lastPath || '/report-bug';
-  const where = `${window.location.host}${page}`.slice(0, 300);
+  // Opened straight from an address: the page isn't known, so nothing is sent as where it was seen (code check L1).
+  const where = lastPath ? `${window.location.host}${lastPath}`.slice(0, 300) : '';
   const device = deviceLine(navigator.userAgent, window.screen?.width ?? 0, window.screen?.height ?? 0, __BUILD_INFO__);
   const file = useAdminMutation((input: BugInput) => fileBugReport(viewer, input), () => { setWhat(''); setExpected(''); setSent(true); });
 
