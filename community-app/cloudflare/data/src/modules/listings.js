@@ -84,6 +84,48 @@ export async function runListingArchive(env, at = new Date()) {
 }
 
 /** The applications Module switch rule: casting applications follow Casting calls, the rest the Job board. */
+// Images on job posts (Joey, Nov 28, 2026: "Allow Jobs to have images attached") ------------------------------------------
+
+const MAX_JOB_IMAGES = 5;
+/** The job_images switch: on only when its row says so (a missing row is off). */
+export async function jobImagesOn(env) {
+  return (await env.DB.prepare("select enabled from community_modules where id = 'job_images'").first())?.enabled === 1;
+}
+/** An image the media Worker stored for a post upload: {owner}/{file id}.{type}, in the uploader's own folder. */
+const imagePath = (p) => typeof p === 'string' && /^[0-9a-f-]{36}\/[A-Za-z0-9_-]{8,64}\.(webp|png|jpg|jpeg)$/.test(p);
+/** Each job's images in order, while the switch is on (an empty list otherwise). */
+async function imagesOf(env, ids) {
+  const out = new Map(ids.map((id) => [id, []]));
+  if (!ids.length || !(await jobImagesOn(env))) return out;
+  const rows = await byIds(env, 'select job_id, path, position from job_images where job_id in ({ids}) order by job_id, position', ids);
+  for (const r of rows) out.get(r.job_id)?.push(r.path);
+  return out;
+}
+/** The images a save asks for, checked: a list of up to 5, no repeats, each one the saver's own upload or already on
+ *  the job. Answers null when the save leaves the images as they are. */
+async function imagesToSave(env, v, d, jobId) {
+  if (!has(d, 'images')) return null;
+  const list = d.images ?? [];
+  if (!Array.isArray(list)) refuse('Those images can\'t be used.');
+  if (!(await jobImagesOn(env))) {
+    if (list.length) refuse('Job images are switched off right now.');
+    return null;
+  }
+  if (list.length > MAX_JOB_IMAGES) refuse(`Add up to ${MAX_JOB_IMAGES} images.`);
+  if (list.some((p) => !imagePath(p)) || new Set(list).size !== list.length) refuse('Those images can\'t be used.');
+  const kept = new Set(jobId ? (await env.DB.prepare('select path from job_images where job_id = ?1').bind(jobId).all()).results.map((r) => r.path) : []);
+  if (list.some((p) => !kept.has(p) && !p.startsWith(`${v.id}/`))) refuse('That image isn\'t yours.');
+  return list;
+}
+const imageStatements = (env, jobId, list) => [
+  env.DB.prepare('delete from job_images where job_id = ?1').bind(jobId),
+  ...list.map((p, i) => env.DB.prepare('insert into job_images (job_id, path, position) values (?1, ?2, ?3)').bind(jobId, p, i)),
+];
+/** Whether the reader may see a job, by the same rules as the Job board (switches, trash and the listing archive). */
+export async function canSeeJob(env, v, id) {
+  return (await readJobs(env, v, 'j.id = ?1', [id], '')).length > 0;
+}
+
 async function applicationSwitches(env, v) {
   return { casting: await moduleOpen(env, v, 'casting'), jobs: await moduleOpen(env, v, 'jobs') };
 }
@@ -97,11 +139,11 @@ const callRow = (c, people) => ({
   roles: parse(c.roles), union_status: c.union_status, production_type: c.production_type, audition: c.audition, audition_notes: c.audition_notes,
   featured_at: c.featured_at, closed_at: c.closed_at ?? null, archived_at: c.archived_at ?? null, poster: people.get(c.created_by) ?? null,
 });
-const jobRow = (j, people) => ({
+const jobRow = (j, people, images) => ({
   id: j.id, title: j.title, kind: j.kind, department: j.department, rate: j.rate, dates: j.dates, location: j.location, remote: j.remote === 1,
   description: j.description, apply_by: j.apply_by, status: j.status, created_at: j.created_at, positions: j.positions, experience: j.experience,
   pay_type: j.pay_type, union_status: j.union_status, featured_at: j.featured_at, closed_at: j.closed_at ?? null, archived_at: j.archived_at ?? null,
-  poster: people.get(j.created_by) ?? null,
+  poster: people.get(j.created_by) ?? null, images: images?.get(j.id) ?? [],
 });
 
 async function readCalls(env, v, extra = '', binds = [], tail = 'order by c.created_at desc limit 100') {
@@ -121,7 +163,8 @@ async function readJobs(env, v, extra = '', binds = [], tail = 'order by j.creat
   const where = [jobSql(), arch, extra].filter(Boolean).join(' and ');
   const { results } = await env.DB.prepare(`select j.* from jobs j where ${where} ${tail}`).bind(...binds, ...(arch ? [v.id] : [])).all();
   const people = await cards(env, v, results.map((j) => j.created_by));
-  return results.map((j) => jobRow(j, people));
+  const images = await imagesOf(env, results.map((j) => j.id));
+  return results.map((j) => jobRow(j, people, images));
 }
 
 // Casting calls ---------------------------------------------------------------------------------------------------
@@ -350,15 +393,18 @@ async function saveJob({ env, actor, request }) {
   if (job === null) {
     if (!(await meetsTier(env, v, 'filmmaker'))) refuse('Posting on the Job board starts at the Filmmaker tier.');
     await guardModule(env, v, 'jobs');
+    const images = await imagesToSave(env, v, d, null);
     const id = crypto.randomUUID();
-    await env.DB.prepare(`insert into jobs (id, title, kind, department, rate, dates, location, remote, description, apply_by, positions, experience, pay_type, union_status,
+    await env.DB.batch([env.DB.prepare(`insert into jobs (id, title, kind, department, rate, dates, location, remote, description, apply_by, positions, experience, pay_type, union_status,
         created_by, created_at, updated_at) values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?16)`)
       .bind(id, fields.title, fields.kind, fields.department, fields.rate, fields.dates, fields.location, fields.remote, fields.description, fields.apply_by,
-        has(d, 'positions') ? d.positions : 1, nullif(txt(d.experience)), nullif(txt(d.payType)), nullif(txt(d.unionStatus)), v.id, now).run();
+        has(d, 'positions') ? d.positions : 1, nullif(txt(d.experience)), nullif(txt(d.payType)), nullif(txt(d.unionStatus)), v.id, now),
+      ...(images ? imageStatements(env, id, images) : [])]);
     return json(id);
   }
   const j = isId(job) ? await env.DB.prepare('select * from jobs where id = ?1').bind(job).first() : null;
   if (!j || (j.created_by !== v.id && !v.staff)) refuse("That job isn't yours to edit.");
+  const images = await imagesToSave(env, v, d, j.id);
   const next = {
     ...j, ...fields,
     status: ['open', 'filled', 'closed'].includes(txt(d.status)) ? txt(d.status) : j.status,
@@ -373,6 +419,7 @@ async function saveJob({ env, actor, request }) {
       status = ?11, positions = ?12, experience = ?13, pay_type = ?14, union_status = ?15, updated_at = ?16, closed_at = ?17, archived_at = ?18 where id = ?1`)
     .bind(j.id, next.title, next.kind, next.department, next.rate, next.dates, next.location, next.remote, next.description, next.apply_by, next.status,
       next.positions, next.experience, next.pay_type, next.union_status, now, dates.closed_at, dates.archived_at)];
+  if (images) out.push(...imageStatements(env, j.id, images));
   if (j.created_by !== v.id) {
     const line = staffEditStatement(env, v, 'job', j.id, `Edited the job ${j.title}`, asJsonb(j, ['remote'], []), asJsonb(next, ['remote'], []));
     if (line) out.push(line);

@@ -15,6 +15,7 @@ import { moduleAccessFor, meetsTier } from './community.js';
 import { chatPhotosOn, deleteForMeOn } from './chat.js';
 import { canReadFilmPoster } from './films.js';
 import { canReadProjectFile, canUploadLookbook } from './projectDetails.js';
+import { jobImagesOn, canSeeJob } from './listings.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -150,6 +151,13 @@ async function canReadPostFile(env, v, name) {
 
 /** private.can_read_portfolio_file(name): their own, or a member whose full profile the asker may see (sees_full_profile). */
 const isBugScreenshot = async (env, path) => Boolean(await env.DB.prepare('select 1 from bug_report_screenshots where path = ?1').bind(path).first());
+/** A job post's image: anyone who may see one of the jobs it is on, while the job_images switch is on (Joey, Nov 28). */
+async function canReadJobImage(env, v, path) {
+  const { results } = await env.DB.prepare('select job_id from job_images where path = ?1').bind(path).all();
+  if (!results.length || !(await jobImagesOn(env))) return false;
+  for (const r of results) if (await canSeeJob(env, v, r.job_id)) return true;
+  return false;
+}
 async function canReadPortfolioFile(env, v, name) {
   const owner = part(name, 1);
   if (!isUuid(owner)) return false;
@@ -172,8 +180,10 @@ async function canReadMedia(env, v, bucket, path) {
     // A bug report's screenshot is also read by the support team (moderators and the Super Admin); the reporter reads it
     // as its owner (Joey, Nov 28: screenshots on Report a Bug).
     // A project's image and banner (project_details, Joey Nov 28): whoever may see the project.
+    // A job post's image is read by whoever may see the job (Joey, Nov 28: images on job posts).
     case 'post-images': return (await canReadPostFile(env, v, path)) || (v.staff && (await isBugScreenshot(env, path)))
-      || (await canReadProjectFile(env, v, 'image_path', path)) || canReadProjectFile(env, v, 'banner_path', path);
+      || (await canReadProjectFile(env, v, 'image_path', path)) || (await canReadProjectFile(env, v, 'banner_path', path))
+      || canReadJobImage(env, v, path);
     // A project's lookbook or pitch deck PDF: its uploader, or whoever may see the project (project_details, Joey Nov 28).
     case 'project-files': return (v.signedIn && part(path, 1) === v.id) || canReadProjectFile(env, v, 'lookbook_path', path);
     case 'portfolio': return canReadPortfolioFile(env, v, path);
