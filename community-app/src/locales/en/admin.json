@@ -517,6 +517,10 @@
     "group_outreach": {
       "label": "Group: Outreach & analytics",
       "description": "The whole Outreach & analytics group. Off hides its pages and features in the app; each switch in it keeps its own setting."
+    },
+    "project_details": {
+      "label": "Project details and media",
+      "description": "Create a Project and Edit project also take an image (on project cards), a banner (across the top of the project’s page), a YouTube or Vimeo link (played on the page), a logline and synopsis, a timeline (shoot month and dates), pay type (paid, deferred or sweat equity, which links the Sweat Equity Agreement), a lookbook or pitch deck PDF, a budget range (micro, low or mid), the production company, a crowdfunding or website link and target festivals. All optional. Projects gets Pay type and Shoot month filters. On the live site the project list is read from the database while this is on. Off: the form and pages stay as before; details already added are kept for when it’s back on. Starts off."
     }
   },
   "spaceModules": {

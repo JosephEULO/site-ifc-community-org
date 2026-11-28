@@ -408,6 +408,35 @@ export interface ProjectPreview {
   hero?: HeroSlider;
   /** Sample content (Demo Content module). */
   isDemo?: boolean;
+  /** Image, banner, video and the rest (project_details switch, Joey 2026-11-28). Unset: none added, or the switch is off. */
+  details?: ProjectDetails;
+}
+
+/** A project's pay type and budget range: never an exact figure (Joey, 2026-11-28). */
+export type ProjectPayType = '' | 'paid' | 'deferred' | 'sweat_equity';
+export type ProjectBudget = '' | 'micro' | 'low' | 'mid';
+
+/**
+ * A project's optional details (project_details switch, Joey 2026-11-28: "Allow an Image and banner upload, and a video
+ * embed link on the Create a Project workflow", then "Add all of them"). image and banner are stored post-image paths
+ * (shown through signed links); lookbook is a PDF in project-files.
+ */
+export interface ProjectDetails {
+  image: string | null;
+  banner: string | null;
+  videoUrl: string;
+  logline: string;
+  synopsis: string;
+  /** YYYY-MM, or empty. */
+  shootMonth: string;
+  /** Free words, like "Shoot March 3 to 8". */
+  timeline: string;
+  payType: ProjectPayType;
+  budgetRange: ProjectBudget;
+  lookbook: { path: string; name: string } | null;
+  productionCompany: string;
+  websiteUrl: string;
+  festivals: string[];
 }
 
 export type ApplicationStatus =

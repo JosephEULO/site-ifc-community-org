@@ -19,6 +19,7 @@ import { useAdminMutation } from './useAdminMutation';
 import { ruleWords, tierLabel } from './adminFormat';
 import { fmtList, fmtNumber, useT } from '@/core/i18n';
 import { LanguagesAdmin } from '@/features/languages/LanguagesAdmin';
+import { SweatEquityLinkSetting } from '@/features/projects/SweatEquityLinkSetting';
 
 type ModuleSetting = { id: CommunityModuleId; label: string; description: string; on: boolean };
 
@@ -50,6 +51,7 @@ export function ModulesPanel() {
         </div>
         {m.id === 'demo_content' && <RemoveDemo />}
         {m.id === 'languages' && m.on && <LanguagesAdmin />}
+        {m.id === 'project_details' && m.on && isSuperAdmin(viewer) && <SweatEquityLinkSetting />}
         {isTieredModule(m.id) ? <AccessControl id={m.id} label={label} /> : m.id === 'lab_applications' ? <p className="basis-full text-xs text-muted">{t('ModulesPanel.labApproval')}</p> : null}
       </li>
     );

@@ -15,6 +15,8 @@ import {
 } from '../projects/ProjectsParts';
 import { formatText, needText } from '../terms';
 import { Trans, useT } from '@/core/i18n';
+import { detailsOf, monthText, payTypeText, projectDetailsOn } from '../../projects/ProjectDetails';
+import { PAY_TYPES, type ProjectPayType } from '@/core/projectsDir';
 
 /**
  * Projects in the Studio layout (Joey's mockup 08, 2026-11-16, his yes to the defaults): the photo header, tabs by
@@ -50,13 +52,17 @@ export function StudioProjects() {
   const [format, setFormat] = useState('');
   const [place, setPlace] = useState('');
   const [need, setNeed] = useState<NeedKey | ''>('');
+  // Pay type and shoot month filters (project_details, Joey 2026-11-28): only while the switch is on.
+  const detailsOn = projectDetailsOn();
+  const [pay, setPay] = useState<ProjectPayType>('');
+  const [month, setMonth] = useState('');
   const [layout, setLayout] = useState<'list' | 'grid'>('list');
   const [sort, setSort] = useState<Sort>('recent');
   const [shown, setShown] = useState(PAGE);
   const [dialog, setDialog] = useState<{ project?: DirProject } | null>(null);
-  const ids = { genre: useId(), format: useId(), place: useId(), sort: useId() };
+  const ids = { genre: useId(), format: useId(), place: useId(), sort: useId(), pay: useId(), month: useId() };
   const me = viewer.member?.id ?? null;
-  const { t } = useT('studioProjects');
+  const { t, i18n } = useT('studioProjects');
 
   const { data: projects, isLoading } = useQuery({ queryKey: ['projects', version], queryFn: () => getProjects() });
   const { data: dir = [] } = useQuery({ queryKey: ['project-directory', account.id, version], queryFn: () => getProjectDirectory(viewer) });
@@ -71,6 +77,7 @@ export function StudioProjects() {
   const featuredIds = featured.map((p) => p.id);
   const genres = useMemo(() => [...new Set(all.map((p) => p.dir.genre).filter(Boolean))].sort(), [all]);
   const places = useMemo(() => [...new Set(all.map((p) => p.dir.location).filter(Boolean))].sort(), [all]);
+  const months = useMemo(() => (detailsOn ? [...new Set(all.map((p) => detailsOf(p)?.shootMonth ?? '').filter(Boolean))].sort() : []), [all, detailsOn]);
   const cast = useMemo(() => castNeeded(calls), [calls]);
   /** Open projects that need each thing; Cast Needed also counts projects with an open casting call. */
   const counts = useMemo(() => Object.fromEntries(NEEDS.map((n) => [n.key, all.filter((p) => p.status !== 'closed' && p.dir.stageKey !== 'completed'
@@ -82,17 +89,19 @@ export function StudioProjects() {
       && (tab !== 'saved' || p.dir.saved)
       && (!genre || p.dir.genre === genre) && (!format || p.dir.format === format) && (!place || p.dir.location === place)
       && (!need || p.dir.needs.includes(need) || (need === 'cast' && (cast[p.id] ?? 0) > 0))
-      && (!deferred || [p.title, p.summary, p.dir.genre, p.dir.format, p.dir.location, ...p.lookingFor].some((x) => x.toLowerCase().includes(deferred))));
+      && (!detailsOn || ((!pay || detailsOf(p)?.payType === pay) && (!month || detailsOf(p)?.shootMonth === month)))
+      && (!deferred || [p.title, p.summary, p.dir.genre, p.dir.format, p.dir.location, ...p.lookingFor,
+        ...(detailsOf(p) ? [detailsOf(p)!.logline, detailsOf(p)!.productionCompany] : [])].some((x) => x.toLowerCase().includes(deferred))));
     const by: Record<Sort, (a: DirProject, b: DirProject) => number> = {
       recent: (a, b) => b.dir.createdAt.localeCompare(a.dir.createdAt),
       interested: (a, b) => b.dir.interested - a.dir.interested,
       title: (a, b) => a.title.localeCompare(b.title),
     };
     return [...base].sort((a, b) => by[sort](a, b) || a.title.localeCompare(b.title));
-  }, [all, tab, genre, format, place, need, cast, deferred, sort]);
+  }, [all, tab, genre, format, place, need, cast, deferred, sort, detailsOn, pay, month]);
   const mine = useMemo(() => (me ? all.filter((p) => p.ownerId === me || p.dir.faces.some((f) => f.id === me)) : []), [all, me]);
   const spotlight = featured[featured.length - 1];
-  const filtering = Boolean(deferred || genre || format || place || need);
+  const filtering = Boolean(deferred || genre || format || place || need || (detailsOn && (pay || month)));
   const canEdit = (p: DirProject) => Boolean(me && (p.ownerId === me || canModerate(viewer)));
 
   const chooseTab = (id: Tab) => { setParams(id === 'all' ? {} : { tab: id }, { replace: true }); setShown(PAGE); };
@@ -136,6 +145,18 @@ export function StudioProjects() {
               <select id={ids.place} value={place} onChange={(e) => { setPlace(e.target.value); setShown(PAGE); }} className={select}>
                 <option value="">{t('Page.location')}</option>{places.map((l) => <option key={l} value={l}>{l}</option>)}
               </select>
+              {detailsOn && (
+                <>
+                  <label htmlFor={ids.pay} className="sr-only">{t('Details.payType')}</label>
+                  <select id={ids.pay} value={pay} onChange={(e) => { setPay(e.target.value as ProjectPayType); setShown(PAGE); }} className={select}>
+                    <option value="">{t('Details.payType')}</option>{PAY_TYPES.map((x) => <option key={x} value={x}>{payTypeText(t, x)}</option>)}
+                  </select>
+                  <label htmlFor={ids.month} className="sr-only">{t('Details.shootMonth')}</label>
+                  <select id={ids.month} value={month} onChange={(e) => { setMonth(e.target.value); setShown(PAGE); }} className={select}>
+                    <option value="">{t('Details.shootMonth')}</option>{months.map((m) => <option key={m} value={m}>{monthText(m, i18n.language)}</option>)}
+                  </select>
+                </>
+              )}
               <div role="group" aria-label={t('Page.layout')} className="flex rounded-lg border border-line bg-surface p-0.5">
                 {(['grid', 'list'] as const).map((l) => (
                   <button key={l} type="button" aria-pressed={layout === l} aria-label={l === 'grid' ? t('Page.cards') : t('Page.rows')} onClick={() => setLayout(l)}

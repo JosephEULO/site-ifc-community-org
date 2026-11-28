@@ -517,6 +517,10 @@
     "group_outreach": {
       "label": "Groupe : Diffusion et statistiques",
       "description": "Tout le groupe Diffusion et statistiques. Désactivé, il masque ses pages et fonctions dans l’app ; chaque interrupteur garde son propre réglage."
+    },
+    "project_details": {
+      "label": "Détails et médias du projet",
+      "description": "Créer un projet et Modifier le projet acceptent aussi une image (sur les cartes), une bannière (en haut de la page du projet), un lien YouTube ou Vimeo (lu sur la page), un logline et un synopsis, un calendrier (mois et dates de tournage), le type de rémunération (payé, différé ou sweat equity, qui renvoie au Sweat Equity Agreement), un lookbook ou pitch deck en PDF, une fourchette de budget (micro, faible ou moyen), la société de production, un lien de financement participatif ou de site et les festivals visés. Tout est facultatif. Projets reçoit les filtres Rémunération et Mois de tournage. Sur le site en ligne, la liste des projets vient de la base de données tant que c’est activé. Désactivé : le formulaire et les pages restent comme avant ; les détails déjà ajoutés sont gardés. Désactivé au départ."
     }
   },
   "spaceModules": {

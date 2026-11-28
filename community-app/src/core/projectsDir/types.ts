@@ -1,5 +1,8 @@
 import { t } from '@/core/i18n';
 import type { MemberCard } from '../collab/types';
+import type { ProjectDetails } from '../types';
+
+export type { ProjectDetails, ProjectPayType, ProjectBudget } from '../types';
 
 /** The five stages (Joey's mockup 08 defaults, 2026-11-16). */
 export const STAGES = [
@@ -50,9 +53,77 @@ export interface ProjectFormInput {
   location: string;
   lookingFor: string[];
   needs: NeedKey[];
+  /** Sent only while the project_details switch is on; left out, the saved details stay as they are. */
+  details?: ProjectDetails;
 }
 
 export const FEATURED_PROJECT_LIMIT = 8;
+
+// Project details (Joey, 2026-11-28) -----------------------------------------------------------------------------------
+
+export const PAY_TYPES = ['paid', 'deferred', 'sweat_equity'] as const;
+export const BUDGETS = ['micro', 'low', 'mid'] as const;
+export const PROJECT_DETAIL_LIMITS = {
+  logline: 200, synopsis: 2000, timeline: 80, productionCompany: 80, websiteUrl: 300, videoUrl: 300, festivals: 8, festival: 80,
+  imageTypes: ['image/png', 'image/jpeg', 'image/webp'], maxImageBytes: 5 * 1024 * 1024, maxPdfBytes: 10 * 1024 * 1024,
+} as const;
+
+export const emptyProjectDetails = (): ProjectDetails => ({
+  image: null, banner: null, videoUrl: '', logline: '', synopsis: '', shootMonth: '', timeline: '', payType: '', budgetRange: '',
+  lookbook: null, productionCompany: '', websiteUrl: '', festivals: [],
+});
+
+/** A YouTube or Vimeo address the page can play, as the player embed address; null for anything else. */
+export function videoEmbedUrl(url: string): string | null {
+  const s = url.trim();
+  if (!s || /\s/.test(s)) return null;
+  let u: URL;
+  try { u = new URL(s); } catch { return null; }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+  const host = u.hostname.replace(/^(www|m|music)\./, '');
+  const yt = (id: string | undefined | null) => (id && /^[A-Za-z0-9_-]{11}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null);
+  if (host === 'youtu.be') return yt(u.pathname.split('/')[1]);
+  if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+    if (u.pathname === '/watch') return yt(u.searchParams.get('v'));
+    const m = /^\/(shorts|embed|live|v)\/([A-Za-z0-9_-]{11})/.exec(u.pathname);
+    return yt(m?.[2]);
+  }
+  if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+    const m = /\/(\d{5,12})(?:\/([0-9a-f]{6,20}))?\/?$/.exec(u.pathname);
+    if (!m) return null;
+    return `https://player.vimeo.com/video/${m[1]}${m[2] ? `?h=${m[2]}` : ''}`;
+  }
+  return null;
+}
+
+/** A full https:// address (the website or crowdfunding link). */
+export function isHttpsUrl(url: string): boolean {
+  if (/\s/.test(url) || url.length > PROJECT_DETAIL_LIMITS.websiteUrl) return false;
+  try { const u = new URL(url); return u.protocol === 'https:' && !u.username && !u.password && u.hostname.includes('.'); } catch { return false; }
+}
+
+/** The same checks the data service makes, in the viewer's language, so the form says what to fix before saving. */
+export function projectDetailProblems(d: ProjectDetails): string[] {
+  const e: string[] = [];
+  const L = PROJECT_DETAIL_LIMITS;
+  if (d.videoUrl.trim() && !videoEmbedUrl(d.videoUrl)) e.push(t('studioProjects:Details.errors.video'));
+  if ([...d.logline.trim()].length > L.logline) e.push(t('studioProjects:Details.errors.logline', { n: L.logline }));
+  if ([...d.synopsis.trim()].length > L.synopsis) e.push(t('studioProjects:Details.errors.synopsis', { n: L.synopsis }));
+  if ([...d.timeline.trim()].length > L.timeline) e.push(t('studioProjects:Details.errors.timeline', { n: L.timeline }));
+  if (d.shootMonth && !/^\d{4}-(0[1-9]|1[0-2])$/.test(d.shootMonth)) e.push(t('studioProjects:Details.errors.month'));
+  if ([...d.productionCompany.trim()].length > L.productionCompany) e.push(t('studioProjects:Details.errors.company', { n: L.productionCompany }));
+  if (d.websiteUrl.trim() && !isHttpsUrl(d.websiteUrl.trim())) e.push(t('studioProjects:Details.errors.website'));
+  const fest = d.festivals.map((f) => f.trim()).filter(Boolean);
+  if (fest.length > L.festivals) e.push(t('studioProjects:Details.errors.festivals', { n: L.festivals }));
+  if (fest.some((f) => [...f].length > L.festival)) e.push(t('studioProjects:Details.errors.festival', { n: L.festival }));
+  return e;
+}
+
+/** The details as the data service wants them: trimmed, festivals without blanks or repeats. */
+export const cleanProjectDetails = (d: ProjectDetails): ProjectDetails => ({
+  ...d, videoUrl: d.videoUrl.trim(), logline: d.logline.trim(), synopsis: d.synopsis.trim(), timeline: d.timeline.trim(),
+  productionCompany: d.productionCompany.trim(), websiteUrl: d.websiteUrl.trim(), festivals: [...new Set(d.festivals.map((f) => f.trim()).filter(Boolean))],
+});
 
 /** Old free-text stages, read the same way the database reads them. */
 export function stageKeyFrom(text: string): StageKey {

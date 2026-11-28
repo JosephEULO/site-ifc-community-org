@@ -85,6 +85,8 @@ export const getSessionViewer = pick('getSessionViewer');
 // Milestone 3: Spaces, members, tags, notifications, reports and invite links.
 export const getPost = pick('getPost');
 export const getSpaces = pick('getSpaces');
+// Projects: from the data service on Cloudflare while project_details is on (cloudflareApi.getProjects falls back otherwise).
+export const getProjects: typeof mock.getProjects = BACKEND === 'cloudflare' ? cf.getProjects : mock.getProjects;
 export const getSpace = pick('getSpace');
 export const joinSpace = pick('joinSpace');
 export const leaveSpace = pick('leaveSpace');

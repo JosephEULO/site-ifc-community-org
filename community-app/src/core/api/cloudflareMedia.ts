@@ -160,6 +160,36 @@ export async function uploadChallengeScript(challengeId: string, file: File): Pr
   return { ok: true, value: { path, name: file.name.slice(0, 160) } };
 }
 
+/**
+ * A project's lookbook or pitch deck (PDF, up to 10 MB; Joey, 2026-11-28: project details) into the private
+ * project-files bucket, at {member}/{file}.pdf. The media Worker asks the data service (project_details must be on).
+ */
+export async function uploadProjectLookbook(file: File): Promise<WriteResult<{ path: string; name: string }>> {
+  const cfg = cloudflareMediaConfig();
+  if (!cfg) return fail(new NotOnCloudflareYet('lookbook uploads').message);
+  const session = await mediaSession();
+  if (!session) return fail(t('studioProjects:Details.lookbookSignIn'));
+  const path = `${session.userId}/${newFileId()}.pdf`;
+  let res: Response;
+  try {
+    res = await fetch(`${cfg.mediaUrl}/file`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${session.token}`, 'X-Upload-Bucket': 'project-files', 'X-Upload-Path': path, 'Content-Type': 'application/pdf' },
+      body: file,
+    });
+  } catch {
+    return fail(t('studioProjects:Details.lookbookFailed', { why: t('core:Upload.unfinished') }));
+  }
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as { error?: string } | null;
+    return fail(t('studioProjects:Details.lookbookFailed', { why: body?.error ?? t('core:Upload.unfinished') }));
+  }
+  return { ok: true, value: { path, name: file.name.slice(0, 120) } };
+}
+
+/** A short-lived download link to a project's lookbook, for whoever may see the project (the data service decides). */
+export const projectLookbookLink = (path: string, name?: string): Promise<string | null> => signMediaFile('project-files', path, 300, name || undefined);
+
 /** A short-lived link to a script, for its writer and the challenge team (the data service decides). */
 export const challengeScriptLink = (path: string): Promise<string | null> => signMediaFile('challenge-scripts', path, 300);
 

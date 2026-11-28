@@ -5,15 +5,16 @@ import { Link } from 'react-router';
 import { useViewer } from '@/core/auth/useViewer';
 import { canModerate } from '@/core/permissions';
 import {
-  createProjectFull, FEATURED_PROJECT_LIMIT, FORMATS, NEEDS, projectLimitMessage, projectProblems, saveFeaturedProjects, saveProjectDetails, STAGES,
+  createProjectFull, FEATURED_PROJECT_LIMIT, FORMATS, NEEDS, projectDetailProblems, projectLimitMessage, projectProblems, saveFeaturedProjects, saveProjectDetails, STAGES,
   toggleProjectBookmark, toggleProjectInterest, type NeedKey, type ProjectAllowance, type ProjectDirEntry, type ProjectFormInput, type StageKey,
 } from '@/core/projectsDir';
 import type { ProjectPreview } from '@/core/types';
-import { Avatar, Icon, Still } from '@/design-system';
+import { Avatar, Icon } from '@/design-system';
 import { AdminDialog, Errors, inputClass, labelClass } from '@/features/admin/AdminDialog';
 import { goldButton, Pill, SectionTitle, smallOutline, StudioCard, type PillTone } from '../kit';
 import { formatText, needText, stageKeyText } from '../terms';
 import { fmtList, fmtNumber, useT } from '@/core/i18n';
+import { ProjectCardImage, ProjectDetailsFields, projectDetailsOn, startingDetails } from '@/features/projects/ProjectDetails';
 
 export interface DirProject extends ProjectPreview { dir: ProjectDirEntry }
 
@@ -110,7 +111,7 @@ export function FeaturedProjects({ projects }: { projects: DirProject[] }) {
         {projects.map((p) => (
           <li key={p.id} className="w-60 shrink-0 snap-start">
             <StudioCard as="article" className="relative flex h-full flex-col overflow-hidden">
-              <Link to={projectPath(p)} tabIndex={-1} aria-hidden><Still still={p.still} className="aspect-[16/9]" decorative /></Link>
+              <Link to={projectPath(p)} tabIndex={-1} aria-hidden><ProjectCardImage project={p} className="aspect-[16/9]" decorative /></Link>
               <BookmarkButton project={p} className="absolute end-2 top-2 bg-ink/70" />
               <div className="flex flex-1 flex-col gap-2 p-3">
                 <h3 className="font-display text-lg leading-tight"><Link to={projectPath(p)} className="hover:text-tungsten">{p.title}</Link></h3>
@@ -146,7 +147,7 @@ export function ProjectItem({ project: p, layout, featuredIds, onEdit }: { proje
     return (
       <li>
         <StudioCard as="article" className="flex h-full flex-col overflow-hidden">
-          <Still still={p.still} className="aspect-[16/9]" decorative />
+          <ProjectCardImage project={p} className="aspect-[16/9]" decorative />
           <div className="flex flex-1 flex-col gap-2 p-3">
             <h3 className="font-display text-lg leading-tight">{p.title}</h3>
             {projectLine(p) && <p className="text-xs text-text/85">{projectLine(p)}</p>}
@@ -163,7 +164,7 @@ export function ProjectItem({ project: p, layout, featuredIds, onEdit }: { proje
       {/* Wraps instead of squeezing: the title and "Seeking" columns keep a minimum width (a fixed grid used to
           leave "Seeking" about 65px wide, three lines for "Writers, Producers"). */}
       <StudioCard as="article" className="flex flex-wrap items-center gap-x-4 gap-y-3 p-2">
-        <Still still={p.still} className="aspect-[16/9] w-full shrink-0 rounded-md sm:w-32" decorative />
+        <ProjectCardImage project={p} className="aspect-[16/9] w-full shrink-0 rounded-md sm:w-32" decorative />
         <div className="min-w-[12rem] flex-1 basis-56">
           <h3 className="break-words font-display text-lg leading-tight">{p.title}</h3>
           {projectLine(p) && <p className="break-words text-xs text-text/85">{projectLine(p)}</p>}
@@ -229,7 +230,7 @@ export function MyProjectsCard({ projects, onViewAll }: { projects: DirProject[]
         {projects.slice(0, 3).map((p) => (
           <li key={p.id}>
             <Link to={projectPath(p)} className="flex items-center gap-3 rounded-lg p-1 hover:bg-surface-2">
-              <Still still={p.still} className="aspect-square w-12 shrink-0 rounded-md" decorative />
+              <ProjectCardImage project={p} className="aspect-square w-12 shrink-0 rounded-md" decorative />
               <span className="min-w-0 flex-1">
                 <span className="block break-words font-medium">{p.title}</span>
                 <Pill tone={STAGE_TONE[p.dir.stageKey]}>{stageKeyText(p.dir.stageKey)}</Pill>
@@ -271,7 +272,7 @@ export function ProjectSpotlight({ project }: { project: DirProject | undefined 
     <StudioCard aria-labelledby="projects-spotlight" className="flex flex-col gap-3 p-5">
       <h2 id="projects-spotlight" className="flex items-center gap-2 font-display text-xl"><Icon name="spark" className="size-5 text-tungsten" />{t('Parts.spotlight')}</h2>
       <div className="flex gap-3">
-        <Still still={project.still} className="aspect-[3/4] w-28 shrink-0 rounded-md" decorative />
+        <ProjectCardImage project={project} className="aspect-[3/4] w-28 shrink-0 rounded-md" decorative />
         <div className="flex min-w-0 flex-col gap-2">
           <h3 className="font-display text-lg leading-tight">{project.title}</h3>
           <p className="line-clamp-4 text-sm text-text/85">{project.summary}</p>
@@ -296,14 +297,18 @@ export function ProjectDialog({ project, onClose, onSaved }: { project?: DirProj
   const [roles, setRoles] = useState(input.lookingFor.join(', '));
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  // Image, banner, video and the rest (project_details, Joey 2026-11-28): only while the switch is on.
+  const detailsOn = projectDetailsOn();
+  const [details, setDetails] = useState(() => startingDetails(project));
+  const [uploading, setUploading] = useState(false);
   const { t } = useT('studioProjects');
   const set = <K extends keyof ProjectFormInput>(k: K, v: ProjectFormInput[K]) => setInput((i) => ({ ...i, [k]: v }));
   return (
     <AdminDialog title={project ? t('Dialog.edit', { title: project.title }) : t('Parts.create')} description={project ? t('Dialog.editNote') : t('Dialog.createNote')} onClose={onClose}>
       <form className="mt-5 flex flex-col gap-4" onSubmit={async (e) => {
         e.preventDefault();
-        const data = { ...input, lookingFor: roles.split(',').map((x) => x.trim()).filter(Boolean) };
-        const problems = projectProblems(data);
+        const data = { ...input, lookingFor: roles.split(',').map((x) => x.trim()).filter(Boolean), ...(detailsOn ? { details } : {}) };
+        const problems = [...projectProblems(data), ...(detailsOn ? projectDetailProblems(details) : [])];
         if (problems.length) return setErrors(problems);
         setBusy(true);
         const r = project ? await saveProjectDetails(viewer, project.id, data) : await createProjectFull(viewer, data);
@@ -343,10 +348,11 @@ export function ProjectDialog({ project, onClose, onSaved }: { project?: DirProj
             ))}
           </div>
         </fieldset>
+        {detailsOn && <ProjectDetailsFields value={details} title={input.title} onChange={setDetails} onBusy={setUploading} />}
         <Errors errors={errors} />
         <div className="flex flex-wrap justify-end gap-2">
           <button type="button" className="px-4 py-2 text-sm text-muted hover:text-text" onClick={onClose}>{t('Dialog.cancel')}</button>
-          <button type="submit" className={goldButton} disabled={busy}>{busy ? t('Dialog.saving') : project ? t('Dialog.save') : t('Dialog.createButton')}</button>
+          <button type="submit" className={goldButton} disabled={busy || uploading}>{busy ? t('Dialog.saving') : project ? t('Dialog.save') : t('Dialog.createButton')}</button>
         </div>
       </form>
     </AdminDialog>

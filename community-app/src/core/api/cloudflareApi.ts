@@ -16,7 +16,7 @@ import { emailSchema, issues, onboardingProgress, signUpSchema, type AccountSess
 import { DEFAULT_SETTINGS, settingsProblems } from '../settings/settingsStore';
 import { normalizeRichText } from '../richtext';
 import type { WriteResult } from '../profile/schema';
-import type { Member, Viewer, LabApplication, LabEmail, Post, Comment, InvitePreview, Space } from '../types';
+import type { Member, Viewer, LabApplication, LabEmail, Post, Comment, InvitePreview, Space, ProjectPreview } from '../types';
 import {
   toMember, toSettings, toSettingsRow, toStepData, toPost, toSpace, toComment, toApplication, toModerationItem, toNotification, toInvite,
   type ProfileRow, type ProfileCardRow, type SettingsRow, type PostRow, type CommentRow, type SpaceRow,
@@ -401,6 +401,16 @@ type InviteRow = Parameters<typeof toInvite>[0];
 type NotificationRow = Parameters<typeof toNotification>[0];
 
 export const getSpaces: typeof Mock.getSpaces = async () => (await read<SpaceRow[]>('/spaces')).map(toSpace);
+
+/**
+ * Projects and challenges with their details, from the data service while the project_details switch is on (Joey,
+ * 2026-11-28). The data service answers null while it is off, and the list then comes from where it always has.
+ */
+export const getProjects: typeof Mock.getProjects = async () => {
+  if (!mockApi.isModuleOn('projects')) return [];
+  const rows = await read<ProjectPreview[] | null>('/project-previews').catch(() => null);
+  return rows ?? mockApi.getProjects();
+};
 
 /** A Space by its address. Who may take part is worked out for the screen; the data service decides again on every write. */
 export const getSpace: typeof Mock.getSpace = async (claimed, slug) => {
