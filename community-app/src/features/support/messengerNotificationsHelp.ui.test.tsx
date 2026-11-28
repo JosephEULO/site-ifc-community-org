@@ -6,6 +6,7 @@ import { act } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { routes } from '@/app/router';
 import { adminStore } from '@/core/api/adminStore';
+import { communityStore } from '@/core/api/communityStore';
 import { useSession } from '@/core/auth/session';
 import { useSettingsStore } from '@/core/settings/settingsStore';
 import { useChatDock } from '@/features/support/ChatDock';
@@ -28,6 +29,7 @@ const openDock = async () => {
 describe('Notifications and Help in the chat window (messenger_notifications_help, Joey 2026-11-28)', () => {
   afterEach(() => {
     adminStore.setModule('messenger_notifications_help', false);
+    communityStore.reset();
     useSettingsStore.getState().reset();
     act(() => { useChatDock.setState({ open: false, tab: 'lounge', chatId: null, conversationId: null }); });
   });
@@ -43,6 +45,8 @@ describe('Notifications and Help in the chat window (messenger_notifications_hel
 
   it('switched on: the Notifications tab lists the same notifications as the page and marks them read', { timeout: 20000 }, async () => {
     adminStore.setModule('messenger_notifications_help', true);
+    // The demo store starts empty: give Maya one unread notification (code check M1).
+    communityStore.addNotification({ memberId: 'm-maya', kind: 'invite_accepted', actorId: 'm-jordan', detail: 'x' } as never);
     bump();
     const user = userEvent.setup();
     renderAt('/');
@@ -52,12 +56,10 @@ describe('Notifications and Help in the chat window (messenger_notifications_hel
     const list = await within(panel).findByRole('list', { name: 'All notifications' }, { timeout: 4000 });
     expect(within(list).getAllByRole('listitem').length).toBeGreaterThan(0);
     expect(within(panel).getByRole('link', { name: 'See all notifications' })).toHaveAttribute('href', '/notifications');
-    const markAll = within(panel).queryByRole('button', { name: 'Mark all as read' });
-    if (markAll) {
-      await user.click(markAll);
-      await waitFor(() => expect(within(panel).queryByRole('button', { name: 'Mark all as read' })).toBeNull(), { timeout: 4000 });
-      expect(within(list).queryByText(/^Unread:/)).toBeNull();
-    }
+    expect(within(list).getAllByText(/^Unread:/).length).toBeGreaterThan(0);
+    await user.click(within(panel).getByRole('button', { name: 'Mark all as read' }));
+    await waitFor(() => expect(within(panel).queryByRole('button', { name: 'Mark all as read' })).toBeNull(), { timeout: 4000 });
+    expect(within(panel).queryByText(/^Unread:/)).toBeNull();
   });
 
   it('switched on: the Help tab shows the help text and its button opens the Support chat', { timeout: 20000 }, async () => {

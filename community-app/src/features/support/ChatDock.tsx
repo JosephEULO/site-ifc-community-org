@@ -289,10 +289,10 @@ function DockHelp({ helpText, loading, onSupport, onFollow }: { helpText: string
       <div className="min-h-0 flex-1 overflow-y-auto">
         {loading ? <div className="p-3"><Skeleton className="h-32" /></div> : sections.length ? (
           <ul aria-label={t('HelpPage.helpSection')} className="divide-y divide-line">
-            {sections.map((s) => {
+            {sections.map((s, i) => {
               const [title, ...rest] = s.split('\n');
               return (
-                <li key={s.slice(0, 40)}>
+                <li key={i}>
                   {rest.length ? (
                     <details className="group">
                       <summary className="flex cursor-pointer list-none items-start justify-between gap-2 px-4 py-3 text-sm font-medium break-words hover:bg-surface-2 [&::-webkit-details-marker]:hidden">
