@@ -42,11 +42,11 @@ describe('Delete notifications (delete_notifications_messages, Joey 2026-11-28)'
     const list = await screen.findByRole('list', { name: 'All notifications' }, { timeout: 4000 });
     const count = within(list).getAllByRole('listitem').length;
     // Saying no at the confirm step keeps it.
-    await user.click(within(list).getAllByRole('button', { name: /^Delete notification/ })[0]);
+    await user.click(within(list).getAllByRole('button', { name: /^Delete notification/ })[0]!);
     expect(confirm).toHaveBeenCalledWith('Delete this notification?');
     expect(within(list).getAllByRole('listitem')).toHaveLength(count);
     confirm.mockReturnValue(true);
-    await user.click(within(list).getAllByRole('button', { name: /^Delete notification/ })[0]);
+    await user.click(within(list).getAllByRole('button', { name: /^Delete notification/ })[0]!);
     await waitFor(() => expect(within(screen.getByRole('list', { name: 'All notifications' })).getAllByRole('listitem')).toHaveLength(count - 1), { timeout: 4000 });
     await user.click(screen.getByRole('button', { name: 'Clear all' }));
     expect(confirm).toHaveBeenLastCalledWith('Clear all your notifications? This can’t be undone.');

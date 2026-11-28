@@ -27,7 +27,7 @@ describe('delete_notifications_messages', () => {
     communityStore.addNotification({ memberId: 'm-theo', kind: 'invite_accepted', actorId: 'm-jordan', detail: 'c' } as never);
     const mine = communityStore.notifications('m-maya');
     const theirs = communityStore.notifications('m-theo');
-    expect(await deleteNotifications(as('m-maya'), [mine[0].id, theirs[0].id])).toEqual({ ok: true, value: 1 });
+    expect(await deleteNotifications(as('m-maya'), [mine[0]!.id, theirs[0]!.id])).toEqual({ ok: true, value: 1 });
     expect(communityStore.notifications('m-maya')).toHaveLength(mine.length - 1);
     await deleteNotifications(as('m-maya'));
     expect(communityStore.notifications('m-maya')).toHaveLength(0);
@@ -37,7 +37,7 @@ describe('delete_notifications_messages', () => {
   it('messages: one message or the whole chat goes for you only; a new message brings the chat back', async () => {
     adminStore.setModule('delete_notifications_messages', true);
     const before = (await c.getConversation(as('m-maya'), CONV))!.messages;
-    const first = before[0];
+    const first = before[0]!;
     expect((await c.deleteMessageForMe(as('m-maya'), CONV, first.id)).ok).toBe(true);
     expect((await c.getConversation(as('m-maya'), CONV))!.messages.some((m) => m.id === first.id)).toBe(false);
     expect((await c.getConversation(as('m-theo'), CONV))!.messages.some((m) => m.id === first.id)).toBe(true);
