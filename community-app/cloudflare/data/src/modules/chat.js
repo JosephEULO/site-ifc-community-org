@@ -102,7 +102,8 @@ async function canMessageMember(env, actor, params) {
  * The New message box's search (message_member_search, Joey 2026-11-27: "Allow members to find other members by typing in
  * their name or handle"). Members whose name or @handle matches, and only those can_message lets you write to, worked out
  * in one query so a search stays inside the Worker's query budget: never yourself, an AI account, a deleted or trashed
- * person, or anyone blocked either way. Demo people only while Demo content shows them to you, as in the conversation list.
+ * person, or anyone blocked either way. Demo people only while Demo content shows them to you, as in the conversation list;
+ * they are AI demo guides on the live data and are found even so (their replies come through the guide chat).
  * A leading @ is ignored. The Members switch off means no member search, as with @ suggestions; the Messages switch off
  * or a membership without Messages means none either.
  */
@@ -117,7 +118,10 @@ async function messageRecipients(env, actor, url) {
   const like = q.replace(/[\\%_]/g, (c) => '\\' + c);
   const { results } = await env.DB.prepare(`select p.id, p.handle, p.display_name, p.avatar, p.is_demo from profiles p
     left join account_settings s on s.profile_id = p.id
-    where p.id <> ?1 and p.deleted_at is null and p.trashed_at is null and coalesce(p.is_ai, 0) = 0
+    where p.id <> ?1 and p.deleted_at is null and p.trashed_at is null
+      -- Demo people are AI-written demo guides on the live data (is_ai = 1): they stay findable while Demo content shows
+      -- them, as their profile's Message button is (Joey, 2026-11-28: the search found no one). Other AI accounts never.
+      and (coalesce(p.is_ai, 0) = 0 or (coalesce(p.is_demo, 0) = 1 and ?3 = 1))
       and (coalesce(p.is_demo, 0) = 0 or ?3 = 1)
       and (lower(p.handle) like '%' || ?2 || '%' escape '\\' or lower(p.display_name) like '%' || ?2 || '%' escape '\\')
       and not exists (select 1 from member_blocks x where (x.blocker_id = ?1 and x.blocked_id = p.id) or (x.blocker_id = p.id and x.blocked_id = ?1))
