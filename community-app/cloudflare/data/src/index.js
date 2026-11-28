@@ -1,6 +1,6 @@
 // The community data Worker: the only thing that can reach the D1 database. Phase 0 skeleton.
 import { createRouter } from './router.js';
-import { resolveActor } from './actor.js';
+import { resolveActor, applyViewAs } from './actor.js';
 import { json, corsHeaders, HttpError } from './http.js';
 import { coreRoutes } from './modules/core.js';
 import { onboardingRoutes } from './modules/onboarding.js';
@@ -43,6 +43,8 @@ import { handlePresence, PresenceRoom } from './presence.js';
 
 export { PresenceRoom };
 
+/** POST routes that only read, allowed while a Super Admin views the site as a member level. Signing out works too. */
+const VIEW_AS_READS = new Set(['/media/can-read', '/media/video-link', '/members/find', '/talent/find', '/translate', '/auth/sign-out']);
 export const router = createRouter([...coreRoutes, ...authRoutes, ...signinMoreRoutes, ...tryPageRoutes, ...onboardingRoutes, ...onboardingCardRoutes, ...frontSiteRoutes, ...memberRoutes, ...contentRoutes, ...labRoutes, ...spaceRoutes, ...peopleRoutes, ...chatRoutes, ...supportRoutes, ...adminRoutes, ...operationsRoutes, ...servicesRoutes, ...eventRoutes, ...communityRoutes, ...resourceRoutes, ...projectRoutes, ...projectDetailRoutes, ...listingRoutes, ...filmRoutes, ...roughCutEventRoutes, ...challengeRoutes, ...liveRoutes, ...outreachRoutes, ...extrasRoutes, ...guideRoutes, ...translateRoutes, ...mediaRoutes, ...tmdbRoutes, ...billingRoutes, ...statsRoutes, ...senderRoutes, ...legalRoutes]);
 
 export default {
@@ -60,7 +62,11 @@ export default {
     if (badPath) return send(json({ error: 'bad_path' }, 400));
     if (!route) return send(json({ error: pathFound ? 'method_not_allowed' : 'not_found' }, pathFound ? 405 : 404));
     try {
-      const actor = await resolveActor(request, env);
+      const actor = await applyViewAs(request, env, await resolveActor(request, env));
+      // Viewing as a member level is look-only: every change is refused, except a few questions that only read.
+      if (actor.viewAs && request.method !== 'GET' && !VIEW_AS_READS.has(route.path)) {
+        return send(json({ error: 'viewing_as', errors: ["You're viewing the site as a member. Exit View as to make changes."] }, 403));
+      }
       if (!route.allow(actor)) return send(json({ error: actor.signedIn ? 'forbidden' : 'sign_in_needed' }, actor.signedIn ? 403 : 401));
       return send(await route.handler({ request, env, url, params, actor }));
     } catch (e) {

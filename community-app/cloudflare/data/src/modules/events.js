@@ -42,6 +42,7 @@ function parseTs(s) {
 /** private.effective_tier, without paid plans (none for a year): an active grant, else the profile's tier. */
 async function effectiveTier(env, v) {
   if (!v.signedIn) return 'community';
+  if (v.viewAs) return v.viewAs; // Super Admin "View as" a member level (Joey, Nov 28)
   const g = await env.DB.prepare('select tier, ends_at from tier_grants where profile_id = ?1').bind(v.id).first();
   if (g && (!g.ends_at || g.ends_at > nowIso())) return g.tier;
   return v.tier ?? 'community';

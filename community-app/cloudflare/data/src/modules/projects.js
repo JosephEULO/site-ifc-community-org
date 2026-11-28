@@ -61,7 +61,7 @@ export async function effectiveTier(env, who) {
 /** private.meets_tier */
 export async function meetsTier(env, v, needed) {
   if (!needed || v.superAdmin) return true;
-  return rank(await effectiveTier(env, v.id)) >= rank(needed);
+  return rank(v.viewAs ?? (await effectiveTier(env, v.id))) >= rank(needed);
 }
 
 /** private.module_access_for: 'full', 'view' or 'locked', by the rule in module_access. */
@@ -69,7 +69,7 @@ export async function moduleAccessFor(env, v, module) {
   if (v.signedIn && v.superAdmin) return 'full';
   const rule = parse((await env.DB.prepare('select rule from module_access where module_id = ?1').bind(module).first())?.rule);
   if (!rule) return 'full';
-  const tier = await effectiveTier(env, v.id);
+  const tier = v.viewAs ?? (await effectiveTier(env, v.id));
   const allowed = rule.kind === 'min' ? rank(tier) >= rank(rule.tier) : (Array.isArray(rule.tiers) ? rule.tiers : []).includes(tier);
   if (allowed) return 'full';
   return rule.below === 'view' ? 'view' : 'locked';

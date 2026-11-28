@@ -29,25 +29,26 @@ export const TIERS = ['community', 'storyteller', 'talent', 'filmmaker', 'studio
 export const tierRank = (t) => TIERS.indexOf(t);
 
 /** private.effective_tier, without paid plans (none for a year): an active grant, else the profile's tier. */
-async function effectiveTierOf(env, id, profileTier) {
+async function effectiveTierOf(env, id, profileTier, viewAs = null) {
   if (!id) return 'community';
+  if (viewAs) return viewAs; // Super Admin "View as" a member level (Joey, Nov 28)
   const g = await env.DB.prepare('select tier, ends_at from tier_grants where profile_id = ?1').bind(id).first();
   if (g && (!g.ends_at || g.ends_at > nowIso())) return g.tier;
   return profileTier ?? 'community';
 }
-export const effectiveTier = (env, v) => (v.signedIn ? effectiveTierOf(env, v.id, v.tier) : Promise.resolve('community'));
+export const effectiveTier = (env, v) => (v.signedIn ? effectiveTierOf(env, v.id, v.tier, v.viewAs) : Promise.resolve('community'));
 
 /** private.module_access_for: 'full', 'view' or 'locked' for a module, for anyone ({ id, role, tier } or null). */
 async function accessOf(env, who, module) {
   if (who?.id && who.role === 'super_admin') return 'full';
   const rule = parse((await env.DB.prepare('select rule from module_access where module_id = ?1').bind(module).first())?.rule);
   if (!rule) return 'full';
-  const tier = who?.id ? await effectiveTierOf(env, who.id, who.tier) : 'community';
+  const tier = who?.id ? await effectiveTierOf(env, who.id, who.tier, who.viewAs) : 'community';
   const allowed = rule.kind === 'min' ? tierRank(tier) >= tierRank(rule.tier) : (Array.isArray(rule.tiers) ? rule.tiers : []).includes(tier);
   if (allowed) return 'full';
   return rule.below === 'view' ? 'view' : 'locked';
 }
-export const moduleAccessFor = (env, v, module) => accessOf(env, v.signedIn ? { id: v.id, role: v.role, tier: v.tier } : null, module);
+export const moduleAccessFor = (env, v, module) => accessOf(env, v.signedIn ? { id: v.id, role: v.role, tier: v.tier, viewAs: v.viewAs } : null, module);
 
 /** private.meets_tier */
 export async function meetsTier(env, v, needed) {

@@ -90,7 +90,7 @@ export async function watcher(env, v) {
   const staff = canModerate(v);
   const open = { rough_cuts: staff || (await moduleOn(env, 'rough_cuts')), screening: staff || (await moduleOn(env, 'screening')) };
   if (!v.signedIn) return { id: null, staff: false, rough: false, screening: false, filmmaker: false, open, demo: v.demo };
-  const tier = await effectiveTier(env, v.id);
+  const tier = v.viewAs ?? (await effectiveTier(env, v.id));
   return {
     id: v.id, staff, open, demo: v.demo,
     rough: (await moduleAccessFor(env, v, 'rough_cuts', tier)) !== 'locked',

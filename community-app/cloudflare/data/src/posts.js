@@ -17,7 +17,9 @@ export async function viewerOf(env, actor) {
   return {
     id: actor.id, signedIn: true, role: actor.role, staff: staffRole(actor.role), superAdmin: actor.role === 'super_admin', demo,
     moderates: new Set(mods.results.map((r) => r.space_id)), gone: Boolean(me?.deleted_at || me?.trashed_at), isAi: me?.is_ai === 1,
-    tier: me?.tier ?? null, name: me?.display_name ?? 'a member',
+    tier: actor.viewAs ?? me?.tier ?? null, name: me?.display_name ?? 'a member',
+    // A Super Admin viewing the site as a member level: a plain member of that tier for every read (Joey, Nov 28).
+    viewAs: actor.viewAs ?? null,
   };
 }
 

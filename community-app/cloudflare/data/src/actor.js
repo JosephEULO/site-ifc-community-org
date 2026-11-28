@@ -7,6 +7,20 @@ export async function sha256Hex(text) {
 
 export const VISITOR = Object.freeze({ id: null, role: 'visitor', signedIn: false });
 
+// Super Admin "View as" a member level (Joey, Nov 28, 2026: "as a Super Admin, to be able to view the site as a Free Member,
+// Emerging Member, Talent Member, and Studio Member", then "Yes, all five"). The site sends X-View-As: <tier> while a Super
+// Admin has picked a level. With the view_as switch on, that request is answered as a plain member of that tier: no team
+// rights, the chosen tier for every tier rule (grants and plans aside). Anyone else's header, an unknown tier or the switch
+// off changes nothing. Changes are refused while viewing (see index.js).
+export const VIEW_AS_TIERS = ['community', 'storyteller', 'talent', 'filmmaker', 'studio'];
+export async function applyViewAs(request, env, actor) {
+  const want = request.headers.get('X-View-As');
+  if (!want || !actor.signedIn || actor.role !== 'super_admin' || !VIEW_AS_TIERS.includes(want)) return actor;
+  const on = (await env.DB.prepare("select enabled from community_modules where id = 'view_as'").first())?.enabled === 1;
+  if (!on) return actor;
+  return Object.freeze({ id: actor.id, role: 'member', signedIn: true, viewAs: want });
+}
+
 export async function resolveActor(request, env) {
   const auth = request.headers.get('Authorization') || '';
   const m = /^Bearer ([A-Za-z0-9_\-\.]{32,512})$/.exec(auth);
