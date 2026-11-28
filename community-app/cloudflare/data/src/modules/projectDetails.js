@@ -148,8 +148,9 @@ export async function canSeeProject(env, v, id) {
 /** A project file (image, banner or lookbook): whoever may see one of the projects it is on, while the switch is on. */
 export async function canReadProjectFile(env, v, column, path) {
   if (!['image_path', 'banner_path', 'lookbook_path'].includes(column)) return false;
+  if (!(await projectDetailsOn(env))) return false; // switch first: no extra lookups while it is off
   const { results } = await env.DB.prepare(`select project_id from project_details where ${column} = ?1`).bind(path).all();
-  if (!results.length || !(await projectDetailsOn(env))) return false;
+  if (!results.length) return false;
   for (const r of results) if (await canSeeProject(env, v, r.project_id)) return true;
   return false;
 }
