@@ -63,20 +63,23 @@ export async function archiveOn(env) {
 const archiveSql = (on, v, col, a, me) => (on && !v.staff
   ? `(${a}.archived_at is null or ${a}.created_by = ${me} or exists (select 1 from saved_listings sv where sv.owner_id = ${me} and sv.${col} = ${a}.id))`
   : '');
-/** When a listing's status changes: closed_at is set the first time it leaves 'open' and kept while it stays closed or
- *  filled; reopening clears both dates. */
-const closedDates = (old, status, now) => (status === 'open'
-  ? { closed_at: null, archived_at: null }
+/** When a listing is saved: closed_at is set the first time it leaves 'open' and kept while it stays closed or filled.
+ *  An open listing has no closed_at; it stays archived only while its apply-by date is still past (a listing whose
+ *  apply-by date has passed counts as closed, as on the site), so moving the date on or clearing it brings it back. */
+const closedDates = (old, status, applyBy, now) => (status === 'open'
+  ? { closed_at: null, archived_at: applyBy && applyBy < now.slice(0, 10) ? old.archived_at ?? null : null }
   : { closed_at: old.status === 'open' || !old.closed_at ? now : old.closed_at, archived_at: old.archived_at ?? null });
 
-/** The daily job (cron '0 9 * * *'): archives casting calls and jobs closed (or filled) 90 days ago or more. Nothing
- *  while the switch is off. Answers { status, body } like the other scheduled jobs. */
+/** The daily job (cron '0 9 * * *'): archives casting calls and jobs closed (or filled) 90 days ago or more, and open
+ *  ones whose apply-by date passed 90 days ago or more (they show as Closed on the site). Nothing while the switch is
+ *  off. Answers { status, body } like the other scheduled jobs. */
 export async function runListingArchive(env, at = new Date()) {
   if (!(await archiveOn(env))) return { status: 200, body: { skipped: 'The listing archive is switched off.' } };
   const cutoff = new Date(at.getTime() - ARCHIVE_AFTER_DAYS * DAY).toISOString();
   const now = at.toISOString();
   const [calls, jobs] = await env.DB.batch(['casting_calls', 'jobs'].map((t) => env.DB.prepare(
-    `update ${t} set archived_at = ?2 where archived_at is null and status <> 'open' and closed_at is not null and closed_at <= ?1`).bind(cutoff, now)));
+    `update ${t} set archived_at = ?2 where archived_at is null and ((status <> 'open' and closed_at is not null and closed_at <= ?1)
+      or (status = 'open' and apply_by is not null and apply_by <> '' and apply_by <= ?3))`).bind(cutoff, now, cutoff.slice(0, 10))));
   return { status: 200, body: { calls: calls.meta.changes, jobs: jobs.meta.changes } };
 }
 
@@ -300,7 +303,7 @@ async function saveCall({ env, actor, request }) {
     audition_notes: has(d, 'auditionNotes') ? btrim(txt(d.auditionNotes) ?? '') : c.audition_notes,
     updated_at: now,
   };
-  const dates = closedDates(c, next.status, now);
+  const dates = closedDates(c, next.status, next.apply_by, now);
   const out = [env.DB.prepare(`update casting_calls set title = ?2, role_name = ?3, description = ?4, paid = ?5, pay = ?6, shoot_dates = ?7, location = ?8, remote = ?9,
       apply_by = ?10, status = ?11, roles = ?12, union_status = ?13, production_type = ?14, audition = ?15, audition_notes = ?16, updated_at = ?17,
       closed_at = ?18, archived_at = ?19 where id = ?1`)
@@ -365,7 +368,7 @@ async function saveJob({ env, actor, request }) {
     union_status: has(d, 'unionStatus') ? nullif(txt(d.unionStatus)) : j.union_status,
     updated_at: now,
   };
-  const dates = closedDates(j, next.status, now);
+  const dates = closedDates(j, next.status, next.apply_by, now);
   const out = [env.DB.prepare(`update jobs set title = ?2, kind = ?3, department = ?4, rate = ?5, dates = ?6, location = ?7, remote = ?8, description = ?9, apply_by = ?10,
       status = ?11, positions = ?12, experience = ?13, pay_type = ?14, union_status = ?15, updated_at = ?16, closed_at = ?17, archived_at = ?18 where id = ?1`)
     .bind(j.id, next.title, next.kind, next.department, next.rate, next.dates, next.location, next.remote, next.description, next.apply_by, next.status,

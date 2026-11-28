@@ -155,3 +155,28 @@ test('only the owner or the Super Admin deletes a listing, which takes it out of
   const line = (await audits('Deleted the job Job to delete')).at(-1);
   assert.deepEqual([line.target_kind, line.target_id, line.action], ['job', jid, 'delete']);
 });
+
+test('an open listing whose apply-by date passed 90 days ago archives too, and a later date brings it back', async () => {
+  const day = (d) => daysAgo(d).slice(0, 10);
+  const cid = (await post(fil, '/casting-calls/save', { call: null, d: call({ title: 'Past its date' }) })).body;
+  const recent = (await post(fil, '/casting-calls/save', { call: null, d: call({ title: 'Date passed lately' }) })).body;
+  const jid = (await post(fil, '/jobs/save', { job: null, d: job({ title: 'Job past its date' }) })).body;
+  await w.db.batch([
+    w.db.prepare('update casting_calls set apply_by = ?2 where id = ?1').bind(cid, day(95)),
+    w.db.prepare('update casting_calls set apply_by = ?2 where id = ?1').bind(recent, day(30)),
+    w.db.prepare('update jobs set apply_by = ?2 where id = ?1').bind(jid, day(91)),
+  ]);
+  await runDaily();
+  assert.ok((await row('casting_calls', cid)).archived_at, 'open, but its date passed 95 days ago');
+  assert.equal((await row('casting_calls', recent)).archived_at, null, 'its date passed only 30 days ago');
+  assert.ok((await row('jobs', jid)).archived_at);
+  assert.equal((await get(ben, `/casting-calls/${cid}`)).body, null, 'hidden like any archived listing');
+
+  await post(fil, '/casting-calls/save', { call: cid, d: call({ title: 'Past its date, edited', applyBy: day(95) }) });
+  assert.ok((await row('casting_calls', cid)).archived_at, 'an edit that keeps the old date keeps it archived');
+  await post(fil, '/casting-calls/save', { call: cid, d: call({ title: 'Past its date', applyBy: '2099-06-30' }) });
+  assert.deepEqual(await row('casting_calls', cid), { status: 'open', closed_at: null, archived_at: null });
+  assert.equal((await get(ben, `/casting-calls/${cid}`)).body?.id, cid, 'a new date brings it back');
+  await post(fil, '/jobs/save', { job: jid, d: job({ title: 'Job past its date', applyBy: null }) });
+  assert.equal((await row('jobs', jid)).archived_at, null, 'no date at all brings it back');
+});
