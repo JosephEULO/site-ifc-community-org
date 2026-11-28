@@ -48,7 +48,17 @@
     "another": "Reportar otro error",
     "signInTitle": "Inicia sesión para reportar un error",
     "signInBody": "Los reportes de errores vienen de miembros, para que el equipo pueda responderte.",
-    "offNote": "Solo tú ves Reportar un error mientras está desactivado en Admin, Módulos."
+    "offNote": "Solo tú ves Reportar un error mientras está desactivado en Admin, Módulos.",
+    "shots": "Capturas de pantalla (opcional)",
+    "shotsHint": "PNG, JPG, WebP o GIF, hasta 5 MB cada una, 3 como máximo. Solo tú y el equipo de soporte pueden verlas.",
+    "addShot": "Añadir una captura",
+    "removeShot": "Quitar la captura {{n}}",
+    "shotAlt": "Captura {{n}}",
+    "shotType": "{{name}} no es una imagen PNG, JPG, WebP o GIF.",
+    "shotSize": "{{name}} pesa más de 5 MB. Prueba con una captura más pequeña.",
+    "shotCount": "Añade hasta 3 capturas.",
+    "uploading": "Subiendo capturas…",
+    "shotFailed": "No se pudo subir una captura: {{error}}"
   },
   "MyBugReports": {
     "heading": "Tus informes de errores",
@@ -93,7 +103,9 @@
     "device": "Dispositivo",
     "steps": "Cómo reproducirlo",
     "note": "Nota para el miembro",
-    "statusOf": "Estado de “{{what}}”"
+    "statusOf": "Estado de “{{what}}”",
+    "screenshots": "Capturas",
+    "openShot": "Abrir la captura {{n}}"
   },
   "HelperSettings": {
     "heading": "Asistente de soporte y texto de ayuda",

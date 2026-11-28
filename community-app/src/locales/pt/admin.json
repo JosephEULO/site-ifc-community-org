@@ -434,6 +434,10 @@
       "label": "Notificações e Ajuda na janela de chat",
       "description": "Mais duas abas na janela de chat, ao lado de Lounge, Mensagens e Suporte: Notificações (a mesma lista e a mesma contagem de não lidas do sino, com Marcar tudo como lido; um toque abre o item) e Ajuda (as perguntas e respostas da página de Ajuda e suporte, um botão para o chat de Suporte e um link para a página completa para relatar um erro). As abas têm ícones. No celular a janela fica com quatro abas e a Ajuda aparece no topo do Suporte, acima de Falar com a equipe. Começa desligado."
     },
+    "bug_screenshots": {
+      "label": "Capturas em Relatar um bug",
+      "description": "Relatar um bug permite que membros adicionem até 3 capturas de tela (PNG, JPG, WebP ou GIF, até 5 MB cada), com prévia e um botão para remover antes de enviar. Só o membro que enviou o relato e a equipe de suporte (moderadores e o Super Admin) podem vê-las; a equipe as vê com o relato em Suporte, em Relatos de bugs. Desligado: sem capturas. Começa desligado."
+    },
     "report_bug": {
       "label": "Relatar um erro",
       "description": "Um item “Relatar um erro” no menu, abaixo de Ajuda e suporte, no computador e no celular. Membros conectados contam o que deu errado e, se quiserem, o que esperavam; a página em que estavam, o navegador e o aparelho e a versão do site são adicionados para eles. Os relatos chegam à caixa de Suporte e a Admin, Suporte, em Relatos de erros, e a equipe recebe o e-mail de sempre. Começa desligado; você o vê mesmo desligado, para testar."

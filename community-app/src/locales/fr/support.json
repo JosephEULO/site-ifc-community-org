@@ -48,7 +48,17 @@
     "another": "Signaler un autre bug",
     "signInTitle": "Connectez-vous pour signaler un bug",
     "signInBody": "Les signalements viennent des membres, pour que l’équipe puisse vous répondre.",
-    "offNote": "Vous seul voyez Signaler un bug tant qu’il est désactivé dans Admin, Modules."
+    "offNote": "Vous seul voyez Signaler un bug tant qu’il est désactivé dans Admin, Modules.",
+    "shots": "Captures d’écran (facultatif)",
+    "shotsHint": "PNG, JPG, WebP ou GIF, 5 Mo maximum chacune, 3 au plus. Seuls vous et l’équipe d’assistance pouvez les voir.",
+    "addShot": "Ajouter une capture",
+    "removeShot": "Retirer la capture {{n}}",
+    "shotAlt": "Capture {{n}}",
+    "shotType": "{{name}} n’est pas une image PNG, JPG, WebP ou GIF.",
+    "shotSize": "{{name}} dépasse 5 Mo. Essayez une capture plus légère.",
+    "shotCount": "Ajoutez jusqu’à 3 captures.",
+    "uploading": "Envoi des captures…",
+    "shotFailed": "Une capture n’a pas pu être envoyée : {{error}}"
   },
   "MyBugReports": {
     "heading": "Vos signalements de bugs",
@@ -93,7 +103,9 @@
     "device": "Appareil",
     "steps": "Pour le reproduire",
     "note": "Note au membre",
-    "statusOf": "Statut de « {{what}} »"
+    "statusOf": "Statut de « {{what}} »",
+    "screenshots": "Captures",
+    "openShot": "Ouvrir la capture {{n}}"
   },
   "HelperSettings": {
     "heading": "Assistant d’aide et texte d’aide",

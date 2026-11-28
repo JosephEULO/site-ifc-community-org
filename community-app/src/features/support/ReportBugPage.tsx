@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { fileBugReport, type BugInput } from '@/core/operations';
-import { isModuleOn, modulesReady } from '@/core/api';
+import { isModuleOn, modulesReady, uploadAdapterFor } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { isSuperAdmin } from '@/core/permissions';
 import { Trans, useT } from '@/core/i18n';
@@ -47,10 +47,35 @@ function ReportBugForm() {
   const [what, setWhat] = useState('');
   const [expected, setExpected] = useState('');
   const [sent, setSent] = useState(false);
+  const shotsOn = isModuleOn('bug_screenshots');
+  const [shots, setShots] = useState<File[]>([]);
+  const [shotErrors, setShotErrors] = useState<string[]>([]);
+  const [uploading, setUploading] = useState(false);
   // Opened straight from an address: the page isn't known, so nothing is sent as where it was seen (code check L1).
   const where = lastPath ? `${window.location.host}${lastPath}`.slice(0, 300) : '';
   const device = deviceLine(navigator.userAgent, window.screen?.width ?? 0, window.screen?.height ?? 0, __BUILD_INFO__);
-  const file = useAdminMutation((input: BugInput) => fileBugReport(viewer, input), () => { setWhat(''); setExpected(''); setSent(true); });
+  const file = useAdminMutation((input: BugInput) => fileBugReport(viewer, input), () => { setWhat(''); setExpected(''); setShots([]); setSent(true); });
+  /** Screenshots go up first (as private post images in the member's own folder), then the report names them. */
+  const send = async () => {
+    setShotErrors([]);
+    const paths: string[] = [];
+    if (shotsOn && shots.length) {
+      setUploading(true);
+      try {
+        const adapter = uploadAdapterFor({ purpose: 'post' });
+        for (const f of shots) {
+          const up = await adapter.upload(f, {});
+          paths.push(up.path ?? up.url);
+        }
+      } catch (e) {
+        setShotErrors([t('ReportBug.shotFailed', { error: e instanceof Error ? e.message : String(e) })]);
+        return;
+      } finally {
+        setUploading(false);
+      }
+    }
+    file.run({ whatHappened: what.trim(), whereSeen: where, device, steps: stepsWithExpected(expected), ...(paths.length ? { screenshots: paths } : {}) });
+  };
 
   if (sent) {
     return (
@@ -69,7 +94,7 @@ function ReportBugForm() {
     <Card className="p-5">
       <form aria-label={t('ReportBug.title')} className="flex flex-col gap-4" onSubmit={(e) => {
         e.preventDefault();
-        file.run({ whatHappened: what.trim(), whereSeen: where, device, steps: stepsWithExpected(expected) });
+        void send();
       }}>
         <label className={labelClass}>{t('ReportBug.what')}
           <textarea className={inputClass} rows={4} maxLength={2000} value={what} onChange={(e) => { file.clearErrors(); setWhat(e.target.value); }} required />
@@ -77,6 +102,7 @@ function ReportBugForm() {
         <label className={labelClass}>{t('ReportBug.expected')}
           <textarea className={inputClass} rows={3} maxLength={1900} value={expected} onChange={(e) => setExpected(e.target.value)} />
         </label>
+        {shotsOn && <ScreenshotPicker files={shots} onChange={(f) => { setShotErrors([]); setShots(f); }} onErrors={setShotErrors} disabled={uploading || file.pending} />}
         <section aria-label={t('ReportBug.addedHeading')} className="flex flex-col gap-2 border border-line bg-surface-2 p-4 text-sm">
           <p className="label-caps text-muted">{t('ReportBug.addedHeading')}</p>
           <dl className="grid gap-1 sm:grid-cols-[7rem_1fr]">
@@ -85,9 +111,62 @@ function ReportBugForm() {
           </dl>
         </section>
         <p className="text-xs text-muted">{t('ReportBug.privacy')}</p>
-        <Errors errors={file.errors} />
-        <Button type="submit" className="self-start" disabled={file.pending || !what.trim()}>{t('ReportBug.send')}</Button>
+        <Errors errors={[...shotErrors, ...file.errors]} />
+        <Button type="submit" className="self-start" disabled={uploading || file.pending || !what.trim()}>{uploading ? t('ReportBug.uploading') : t('ReportBug.send')}</Button>
       </form>
     </Card>
+  );
+}
+
+const SHOT_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+const MAX_SHOTS = 3;
+const MAX_SHOT_BYTES = 5 * 1024 * 1024;
+
+/** Up to 3 screenshots (switch bug_screenshots), each with a preview and a remove button. Checked here; the media
+ *  service and the data service check again. */
+function ScreenshotPicker({ files, onChange, onErrors, disabled }: { files: File[]; onChange: (f: File[]) => void; onErrors: (e: string[]) => void; disabled: boolean }) {
+  const { t } = useT('support');
+  const input = useRef<HTMLInputElement>(null);
+  const [previews, setPreviews] = useState<string[]>([]);
+  useEffect(() => {
+    const urls = files.map((f) => URL.createObjectURL(f));
+    setPreviews(urls);
+    return () => urls.forEach((u) => URL.revokeObjectURL(u));
+  }, [files]);
+  const add = (picked: FileList | null) => {
+    const errors: string[] = [];
+    const next = [...files];
+    for (const f of Array.from(picked ?? [])) {
+      if (!SHOT_TYPES.includes(f.type)) errors.push(t('ReportBug.shotType', { name: f.name }));
+      else if (f.size > MAX_SHOT_BYTES) errors.push(t('ReportBug.shotSize', { name: f.name }));
+      else if (next.length >= MAX_SHOTS) { errors.push(t('ReportBug.shotCount')); break; }
+      else next.push(f);
+    }
+    onChange(next);
+    onErrors(errors);
+    if (input.current) input.current.value = '';
+  };
+  return (
+    <fieldset className="flex flex-col gap-2" disabled={disabled}>
+      <legend className={labelClass}>{t('ReportBug.shots')}</legend>
+      <p className="text-xs text-muted">{t('ReportBug.shotsHint')}</p>
+      {files.length > 0 && (
+        <ul className="flex flex-wrap gap-3">
+          {files.map((f, i) => (
+            <li key={`${f.name}-${i}`} className="relative">
+              {previews[i] && <img src={previews[i]} alt={t('ReportBug.shotAlt', { n: i + 1 })} className="size-24 border border-line object-cover" />}
+              <button type="button" aria-label={t('ReportBug.removeShot', { n: i + 1 })} onClick={() => onChange(files.filter((_, j) => j !== i))}
+                className="absolute -right-2 -top-2 inline-flex size-6 items-center justify-center rounded-full border border-line bg-surface text-sm leading-none text-text hover:border-tungsten">×</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {files.length < MAX_SHOTS && (
+        <label className="inline-flex w-fit cursor-pointer items-center gap-2 border border-line px-3 py-2 text-sm hover:border-tungsten">
+          <Icon name="image" className="size-4" />{t('ReportBug.addShot')}
+          <input ref={input} type="file" accept={SHOT_TYPES.join(',')} multiple className="sr-only" onChange={(e) => add(e.target.files)} />
+        </label>
+      )}
+    </fieldset>
   );
 }

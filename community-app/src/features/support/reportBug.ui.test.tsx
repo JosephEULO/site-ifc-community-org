@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -89,6 +89,46 @@ describe('Report a Bug in the menu (Joey, 2026-11-28)', () => {
     expect(mine?.whereSeen).toMatch(/\/events$/);
     expect(mine?.steps).toBe('What I expected: To be on the list');
     expect(mine?.device).toMatch(/site /);
+  });
+
+  it('screenshots (switch bug_screenshots): off, no picker; on, up to 3 images with previews, and the team sees them with the report', async () => {
+    adminStore.setModule('report_bug', true);
+    useSession.setState({ accountId: 'member' });
+    const user = userEvent.setup({ applyAccept: false });
+    renderAt('/report-bug');
+    let form = await screen.findByRole('form', { name: 'Report a bug' }, W);
+    expect(within(form).queryByText('Screenshots (optional)')).not.toBeInTheDocument();
+    adminStore.setModule('bug_screenshots', true);
+    try {
+      cleanup();
+      renderAt('/report-bug');
+      form = await screen.findByRole('form', { name: 'Report a bug' }, W);
+      const png = (name: string, size = 2000) => new File([new Uint8Array(size)], name, { type: 'image/png' });
+      const pick = () => within(form).getByLabelText('Add a screenshot');
+      await user.upload(pick(), [png('one.png'), new File(['x'], 'notes.txt', { type: 'text/plain' }), png('big.png', 6 * 1024 * 1024)]);
+      expect(within(form).getByText('notes.txt isn’t a PNG, JPG, WebP or GIF image.')).toBeInTheDocument();
+      expect(within(form).getByText('big.png is over 5 MB. Try a smaller screenshot.')).toBeInTheDocument();
+      expect(within(form).getAllByRole('img', { name: /^Screenshot \d$/ })).toHaveLength(1);
+      await user.upload(pick(), [png('two.png'), png('three.png'), png('four.png')]);
+      expect(within(form).getAllByRole('img', { name: /^Screenshot \d$/ })).toHaveLength(3);
+      expect(within(form).getByText('Add up to 3 screenshots.')).toBeInTheDocument();
+      expect(within(form).queryByLabelText('Add a screenshot')).toBeNull();
+      await user.click(within(form).getByRole('button', { name: 'Remove screenshot 2' }));
+      expect(within(form).getAllByRole('img', { name: /^Screenshot \d$/ })).toHaveLength(2);
+      await user.type(within(form).getByLabelText('What went wrong?'), 'The menu covers the page');
+      await user.click(within(form).getByRole('button', { name: 'Send report' }));
+      expect(await screen.findByText('Thank you. Your report is with the team.', undefined, W)).toBeInTheDocument();
+      const bug = (await listBugReports(buildViewer('m-sam'))).find((b) => b.whatHappened === 'The menu covers the page');
+      expect(bug?.screenshots).toHaveLength(2);
+
+      cleanup();
+      useSession.setState({ accountId: 'moderator' });
+      renderAt('/support');
+      const shot = await screen.findAllByRole('link', { name: 'Open screenshot 1' }, W);
+      expect(shot.length).toBeGreaterThan(0);
+    } finally {
+      adminStore.setModule('bug_screenshots', false);
+    }
   });
 
   it('visitors who are not signed in are asked to sign in instead', async () => {

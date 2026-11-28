@@ -52,7 +52,7 @@ export const MODULE_GROUPS: readonly ModuleGroup[] = [
     moduleIds: ['lab_applications', 'lab_page_look', 'film_icons', 'resources', 'distributor_report_card'],
     menuIds: ['lab', 'resources'] },
   { id: 'you', label: 'You',
-    moduleIds: ['saved_everything', 'member_perks', 'report_bug', 'push_notifications', 'languages'],
+    moduleIds: ['saved_everything', 'member_perks', 'report_bug', 'bug_screenshots', 'push_notifications', 'languages'],
     menuIds: ['saved', 'perks', 'help', 'report-bug'] },
   { id: 'staff', label: 'Staff & site', menuLabel: 'Staff',
     moduleIds: ['admin_in_profile_menu', 'front_site', 'demo_content'],

@@ -48,7 +48,17 @@
     "another": "Report another bug",
     "signInTitle": "Sign in to report a bug",
     "signInBody": "Bug reports come from members, so the team can write back to you.",
-    "offNote": "Only you can see Report a Bug while it’s switched off in Admin, Modules."
+    "offNote": "Only you can see Report a Bug while it’s switched off in Admin, Modules.",
+    "shots": "Screenshots (optional)",
+    "shotsHint": "PNG, JPG, WebP or GIF, up to 5 MB each, 3 at most. Only you and the support team can see them.",
+    "addShot": "Add a screenshot",
+    "removeShot": "Remove screenshot {{n}}",
+    "shotAlt": "Screenshot {{n}}",
+    "shotType": "{{name}} isn’t a PNG, JPG, WebP or GIF image.",
+    "shotSize": "{{name}} is over 5 MB. Try a smaller screenshot.",
+    "shotCount": "Add up to 3 screenshots.",
+    "uploading": "Uploading screenshots…",
+    "shotFailed": "A screenshot couldn’t be uploaded: {{error}}"
   },
   "MyBugReports": {
     "heading": "Your bug reports",
@@ -93,7 +103,9 @@
     "device": "Device",
     "steps": "To repeat it",
     "note": "Note to the member",
-    "statusOf": "Status of “{{what}}”"
+    "statusOf": "Status of “{{what}}”",
+    "screenshots": "Screenshots",
+    "openShot": "Open screenshot {{n}}"
   },
   "HelperSettings": {
     "heading": "Support helper and help text",
