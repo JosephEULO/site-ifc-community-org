@@ -105,7 +105,7 @@ describe('Images on jobs', () => {
     await waitFor(() => expect(form.queryByText('Uploading…')).toBeNull(), { timeout: 8000 });
     // Five in: the add control steps aside.
     expect(form.queryByLabelText('Add images')).toBeNull();
-    expect(await form.findAllByAltText(/^Image \d of 5 for this job$/)).toHaveLength(5);
+    await waitFor(() => expect(form.getAllByAltText(/^Image \d of 5 for this job$/)).toHaveLength(5), { timeout: 8000 });
     expect(await saveJob(buildViewer('m-joseph'), null, { ...input(), images: [...IMAGES, 'm-joseph/4.webp', 'm-joseph/5.webp', 'm-joseph/6.webp'] })).toEqual({ ok: false, errors: ['Add up to 5 images.'] });
     expect(await saveJob(buildViewer('m-joseph'), null, { ...input(), images: ['m-sam/theirs.webp'] })).toEqual({ ok: false, errors: ['That image isn’t yours.'] });
   }, 15000);
