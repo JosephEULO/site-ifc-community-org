@@ -78,6 +78,8 @@ export function CinematicEventCard({ event: e, onEdit, locked = false }: { event
       {/* 1. The banner, tall, with the title, date and place over it, fading into the page. */}
       <HeroBanner banner={shownBanner} hero={realSlides ? e.hero : undefined} label={e.title} showAdminNotes={isSuperAdmin(viewer)} decorative
         className="flex min-h-[26rem] flex-col justify-end rounded-[var(--radius-card)] sm:min-h-[30rem] lg:min-h-[34rem]">
+        {/* The fade ends on the banner's own dark ink: on the dark site that is the page, so it melts in; on the light
+            theme the banner stays a dark media frame, so the white title keeps its contrast. */}
         <div aria-hidden className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(180deg,rgba(11,11,13,0.5)_0%,rgba(11,11,13,0)_28%,rgba(11,11,13,0)_42%,rgba(11,11,13,0.75)_72%,var(--color-ink)_100%)]" />
         {canManage && (
           <div className="absolute end-3 top-3 z-[2] flex gap-2 sm:end-4 sm:top-4">
@@ -163,7 +165,8 @@ export function CinematicEventCard({ event: e, onEdit, locked = false }: { event
         <aside className="order-1 flex flex-col gap-5 lg:sticky lg:top-20 lg:order-2" aria-label={t('CinematicEvent.details', { title: e.title })}>
           {!locked && approved && <RsvpCard event={e} />}
           <VenueCard event={e} />
-          {e.createdBy && <HostCard memberId={e.createdBy} />}
+          {/* A locked Lab event shows outsiders only its title, date and place, as on the regular page. */}
+          {!locked && e.createdBy && <HostCard memberId={e.createdBy} />}
         </aside>
       </div>
     </article>
@@ -174,13 +177,13 @@ export function CinematicEventCard({ event: e, onEdit, locked = false }: { event
 function RsvpCard({ event: e }: { event: CommunityEvent }) {
   const { t } = useT('events');
   const { t: tc } = useT('community');
-  const { a, rsvp, error, announce, past, cancelled, closed, goingLabel, canAct, isMember } = useEventRsvp(e);
+  const { a, rsvp, error, announce, past, cancelled, closed, full, goingLabel, canAct, isMember } = useEventRsvp(e);
   const chip = useCountdownLabel(cancelled ? null : countdown(e.startsAt, e.endsAt));
   const big = 'flex w-full items-center justify-center gap-2.5 rounded-xl px-5 py-4 text-base font-bold normal-case tracking-normal';
   const going = a?.mine === 'going' || a?.mine === 'waitlist';
   const mineLabel = a?.mine === 'going' ? (a.registrationRequired ? tc('EventRsvp.youreSignedUp') : tc('EventRsvp.youreGoing')) : a?.mine === 'waitlist' ? tc('EventRsvp.youreOnWaitlist') : tc('EventRsvp.youreInterested');
   // "I'm going" for an ordinary event; "Sign up" or "Join the waitlist" keep their own words.
-  const primaryLabel = !a?.registrationRequired && goingLabel === tc('EventRsvp.goingButton') ? t('CinematicEvent.imGoing') : goingLabel;
+  const primaryLabel = !a?.registrationRequired && !full ? t('CinematicEvent.imGoing') : goingLabel;
   return (
     <section className={panel} aria-label={t('CinematicEvent.rsvp', { title: e.title })}>
       <div className="mb-4 flex items-start justify-between gap-3">
