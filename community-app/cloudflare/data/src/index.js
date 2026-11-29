@@ -68,7 +68,7 @@ export default {
       const actor = await applyViewAs(request, env, await resolveActor(request, env));
       // Viewing as a member level is look-only: every change is refused, except a few questions that only read.
       if (actor.viewAs && request.method !== 'GET' && !VIEW_AS_READS.has(route.path)) {
-        return send(json({ error: 'viewing_as', errors: ["You're viewing the site as a member. Exit View as to make changes."] }, 403));
+        return send(json({ error: 'viewing_as', errors: [actor.viewAs === 'visitor' ? "You're viewing the site as a visitor. Exit View as to make changes." : "You're viewing the site as a member. Exit View as to make changes."] }, 403));
       }
       if (!route.allow(actor)) return send(json({ error: actor.signedIn ? 'forbidden' : 'sign_in_needed' }, actor.signedIn ? 403 : 401));
       return send(await route.handler({ request, env, url, params, actor }));

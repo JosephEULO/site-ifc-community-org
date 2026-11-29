@@ -13,11 +13,15 @@ export const VISITOR = Object.freeze({ id: null, role: 'visitor', signedIn: fals
 // rights, the chosen tier for every tier rule (grants and plans aside). Anyone else's header, an unknown tier or the switch
 // off changes nothing. Changes are refused while viewing (see index.js).
 export const VIEW_AS_TIERS = ['community', 'storyteller', 'talent', 'filmmaker', 'studio'];
+// "visitor" (Joey, Nov 29: "add a view as a visitor to the view as list"): the request is answered as a signed-out
+// visitor's would be. The session itself is untouched (no sign-out); every change is refused as for the levels.
+export const VIEW_AS_LEVELS = ['visitor', ...VIEW_AS_TIERS];
 export async function applyViewAs(request, env, actor) {
   const want = request.headers.get('X-View-As');
-  if (!want || !actor.signedIn || actor.role !== 'super_admin' || !VIEW_AS_TIERS.includes(want)) return actor;
+  if (!want || !actor.signedIn || actor.role !== 'super_admin' || !VIEW_AS_LEVELS.includes(want)) return actor;
   const on = (await env.DB.prepare("select enabled from community_modules where id = 'view_as'").first())?.enabled === 1;
   if (!on) return actor;
+  if (want === 'visitor') return Object.freeze({ ...VISITOR, viewAs: 'visitor' });
   return Object.freeze({ id: actor.id, role: 'member', signedIn: true, viewAs: want });
 }
 

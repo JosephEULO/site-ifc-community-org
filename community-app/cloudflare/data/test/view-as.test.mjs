@@ -110,3 +110,22 @@ test('on: private files are checked as the viewed level, and uploads are refused
   await setModule('view_as', false);
   assert.equal((await read('community')).body.allowed, true, 'switch off: the header changes nothing');
 });
+
+// Visitor (Joey, Nov 29: "add a view as a visitor to the view as list"): the site as a signed-out person sees it.
+test('on: Visitor answers as a signed-out visitor, refuses changes, and keeps the session', async () => {
+  await setModule('view_as', true);
+  assert.equal((await get(admin, '/viewer', 'visitor')).body.profile, null, 'no profile: signed out');
+  assert.equal((await get(admin, '/me', 'visitor')).status, 401, 'member-only reads ask to sign in');
+  assert.deepEqual((await get(admin, '/casting-calls', 'visitor')).body, [], 'nothing members-only');
+  const r = await post(admin, '/casting-calls/save', { call: null, d: call }, 'visitor');
+  assert.equal(r.status, 403);
+  assert.equal(r.body.error, 'viewing_as');
+  assert.deepEqual(r.body.errors, ["You're viewing the site as a visitor. Exit View as to make changes."]);
+  assert.equal((await post(admin, '/members/by-ids', { ids: [fil.id] }, 'visitor')).status, 200, 'reads that use POST still work');
+  assert.equal((await post(admin, '/media/can-read', { bucket: 'originals', path: `${fil.id}/x.jpg` }, 'visitor')).body.allowed, false);
+  assert.equal((await post(admin, '/media/can-upload', { path: `posts/${admin.id}/x.jpg` }, 'visitor')).body.error, 'viewing_as');
+  assert.equal((await get(admin, '/viewer')).body.profile.id, admin.id, 'the session is still there');
+  assert.equal((await get(ana, '/viewer', 'visitor')).body.profile.id, ana.id, "a member's header changes nothing");
+  await setModule('view_as', false);
+  assert.equal((await get(admin, '/viewer', 'visitor')).body.profile.id, admin.id, 'switch off: the header changes nothing');
+});
