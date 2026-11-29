@@ -214,7 +214,8 @@ export const liveHeartbeat: typeof Mock.liveHeartbeat = async (_claimed, session
 export async function functionCall(path: string, body: Record<string, unknown>): Promise<{ status: number; body: Record<string, unknown> }> {
   await completeHandoff();
   const token = sessionToken();
-  const headers: Record<string, string> = { 'Content-Type': 'application/json', ...viewAsHeaders() };
+  const viewing = viewAsHeaders(path);
+  const headers: Record<string, string> = { 'Content-Type': 'application/json', ...viewing };
   if (token) headers.Authorization = `Bearer ${token}`;
   let res: Response;
   try {
@@ -224,7 +225,7 @@ export async function functionCall(path: string, body: Record<string, unknown>):
   }
   const answer: unknown = await res.json().catch(() => null);
   // A session that has ended is dropped, as cloudflareClient's call() does.
-  if (res.status === 401 && token) setSessionToken(null);
+  if (res.status === 401 && token && viewing['X-View-As'] !== 'visitor') setSessionToken(null);
   return { status: res.status, body: answer && typeof answer === 'object' && !Array.isArray(answer) ? answer as Record<string, unknown> : {} };
 }
 

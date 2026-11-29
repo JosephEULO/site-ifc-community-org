@@ -52,6 +52,11 @@ export function useViewAsControls() {
   };
 }
 
+/** A level's name: Visitor, or the tier's own name. */
+function levelName(t: (key: string, opts?: Record<string, unknown>) => string, id: ViewAsTier): string {
+  return id === 'visitor' ? t('ViewAs.visitor') : t(`core:Tiers.${id}.name`);
+}
+
 const radioClass = 'flex cursor-pointer items-center rounded-lg px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface-2 data-[state=checked]:bg-tungsten-soft data-[state=checked]:font-semibold data-[state=checked]:text-tungsten';
 
 /** The View as section of an account menu (Radix dropdown), or nothing for anyone but a Super Admin with the switch on. */
@@ -70,11 +75,11 @@ export function ViewAsMenuItems({ itemClassName, separatorClassName }: { itemCla
         <p className="px-3 pb-2 text-xs text-muted">{t('ViewAs.menuHint')}</p>
         <Dropdown.RadioGroup value={tier ?? ''} onValueChange={(v) => { if (isViewAsTier(v)) enter(v); }}>
           {VIEW_AS_TIERS.map((id) => (
-            <Dropdown.RadioItem key={id} value={id} className={radioClass}>{t(`core:Tiers.${id}.name`)}</Dropdown.RadioItem>
+            <Dropdown.RadioItem key={id} value={id} className={radioClass}>{levelName(t, id)}</Dropdown.RadioItem>
           ))}
         </Dropdown.RadioGroup>
         {tier && (
-          <Dropdown.Item className={itemClassName} onSelect={exit}>{t('ViewAs.stop', { level: t(`core:Tiers.${tier}.name`) })}</Dropdown.Item>
+          <Dropdown.Item className={itemClassName} onSelect={exit}>{t('ViewAs.stop', { level: levelName(t, tier) })}</Dropdown.Item>
         )}
       </Dropdown.Group>
     </>
@@ -106,7 +111,7 @@ export function ViewAsBanner() {
   }, [shown]);
 
   if (!shown || !tier) return null;
-  const level = t(`core:Tiers.${tier}.name`);
+  const level = levelName(t, tier);
   return (
     // data-theme="dark" keeps the brand gold (#fcc01a) with near-black ink text in every theme (about 12:1).
     <div ref={ref} data-theme="dark" role="region" aria-label={t('ViewAs.region')} className="sticky top-0 z-[45] border-b border-ink/20 bg-tungsten text-ink">

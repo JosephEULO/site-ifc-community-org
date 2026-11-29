@@ -37,7 +37,8 @@
   },
   "ViewAs": {
     "menuLabel": "Voir en tant que",
-    "menuHint": "Voyez le site comme le voit un niveau de membre. Lecture seule.",
+    "menuHint": "Voyez le site comme le voit un visiteur ou un niveau de membre. Lecture seule.",
+    "visitor": "Visiteur (non connecté)",
     "stop": "Arrêter de voir en tant que {{level}}",
     "banner": "Vue en tant que {{level}}",
     "bannerHint": "Lecture seule : les modifications sont désactivées.",

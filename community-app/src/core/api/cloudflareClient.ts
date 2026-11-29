@@ -4,7 +4,7 @@
  * person may read and change. Google and Facebook come back with a one-time code in the address
  * (#ifc_handoff=...), swapped here for a session and then wiped from the address bar.
  */
-import { activeViewAs } from '../viewAs';
+import { viewAsLevelForCall } from '../viewAs';
 
 const TOKEN_KEY = 'ifc.dataSession';
 
@@ -63,8 +63,8 @@ export function completeHandoff(): Promise<void> {
  * a plain member of that tier and refuses every change ("You're viewing the site as a member. Exit View as to make
  * changes."), which reaches the screen like any other refusal (errors[]). It ignores the header for anyone else.
  */
-export function viewAsHeaders(): Record<string, string> {
-  const tier = activeViewAs();
+export function viewAsHeaders(path = ''): Record<string, string> {
+  const tier = viewAsLevelForCall(path);
   return tier ? { 'X-View-As': tier } : {};
 }
 
@@ -72,7 +72,8 @@ export function viewAsHeaders(): Record<string, string> {
 /** credentials 'include' sends the data service's own cookies (only the Facebook email fallback needs them). */
 export async function call<T>(path: string, init: { method?: string; body?: unknown; credentials?: RequestCredentials } = {}): Promise<{ ok: true; value: T } | { ok: false; error: DataError }> {
   await completeHandoff();
-  const headers: Record<string, string> = { ...viewAsHeaders() };
+  const viewing = viewAsHeaders(path);
+  const headers: Record<string, string> = { ...viewing };
   const token = sessionToken();
   if (token) headers.Authorization = `Bearer ${token}`;
   if (init.body !== undefined) headers['Content-Type'] = 'application/json';
@@ -85,7 +86,8 @@ export async function call<T>(path: string, init: { method?: string; body?: unkn
   const body = await res.json().catch(() => null);
   if (res.ok) return { ok: true, value: body as T };
   // A session that has ended is dropped, so the app shows the visitor view instead of failing over and over.
-  if (res.status === 401 && token) setSessionToken(null);
+  // Not while viewing the site as a Visitor: those answers ask to sign in on purpose, and the session is fine.
+  if (res.status === 401 && token && viewing['X-View-As'] !== 'visitor') setSessionToken(null);
   const error = String(body?.error ?? body?.result ?? 'server_error');
   const errors = Array.isArray(body?.errors) ? body.errors.map(String) : [plainError(error)];
   return { ok: false, error: { status: res.status, error, errors } };

@@ -3,7 +3,7 @@
  * screen in its own words, and the site's role and tier checks answer as a plain member, for the Super Admin who picked it.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { call, setSessionToken } from '../api/cloudflareClient';
+import { call, sessionToken, setSessionToken } from '../api/cloudflareClient';
 import { functionCall } from '../live/cloudflareLive';
 import { accessFor } from '../membership/moduleAccess';
 import { tierFor } from '../membership/tiers';
@@ -111,8 +111,61 @@ describe('role and tier checks while viewing', () => {
     expect(JSON.parse(window.sessionStorage.getItem('ifc-view-as-v1')!).state).toEqual({ tier: null, memberId: null });
   });
 
-  it('refuses anything but the five levels', () => {
+  it('refuses anything but Visitor and the five levels', () => {
     useViewAsStore.getState().start('m-joseph', 'platinum' as never);
     expect(activeViewAs()).toBeNull();
+  });
+});
+
+// Visitor (Joey, Nov 29: "add a view as a visitor to the view as list"): the site as a signed-out person sees it.
+describe('View as a Visitor', () => {
+  let seen: { url: string; headers: Headers }[] = [];
+  let status = 200;
+  beforeEach(() => {
+    vi.stubEnv('VITE_DATA_URL', 'https://api.test');
+    seen = [];
+    status = 200;
+    setSessionToken('A'.repeat(43));
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit = {}) => {
+      seen.push({ url, headers: new Headers(init.headers) });
+      return new Response(JSON.stringify(status === 200 ? { ok: true } : { error: 'sign_in_needed' }), { status, headers: { 'Content-Type': 'application/json' } });
+    }));
+  });
+  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); setSessionToken(null); });
+
+  it('shows the Super Admin as signed out, with no member, role or Rooms; the real role stays known', () => {
+    useViewAsStore.getState().start('m-joseph', 'visitor');
+    expect(activeViewAs()).toBe('visitor');
+    const seenAs = asViewedBy(admin);
+    expect(seenAs.member).toBeNull();
+    expect(seenAs.spaceIds).toEqual([]);
+    expect(isSuperAdmin(seenAs)).toBe(false);
+    expect(canAccessAdmin(seenAs)).toBe(false);
+    expect(isRealSuperAdmin(admin)).toBe(true);
+    expect(asViewedBy(other)).toBe(other);
+    expect(viewAsTierFor('m-joseph')).toBe('community');
+    expect(tierFor('m-joseph').id).toBe('community');
+  });
+
+  it('sends Visitor on data calls, but not on the calls that read who is really signed in', async () => {
+    useViewAsStore.getState().start('m-joseph', 'visitor');
+    await call('/posts');
+    await call('/viewer');
+    await call('/auth/sign-out', { body: {} });
+    await functionCall('/live/pass', {});
+    expect(seen.map((s) => [s.url, s.headers.get('X-View-As')])).toEqual([
+      ['https://api.test/posts', 'visitor'], ['https://api.test/viewer', null], ['https://api.test/auth/sign-out', null], ['https://api.test/live/pass', 'visitor'],
+    ]);
+    for (const s of seen) expect(s.headers.get('Authorization')).toBe(`Bearer ${'A'.repeat(43)}`);
+  });
+
+  it('keeps the session when a page asks a Visitor to sign in; a real 401 still signs out', async () => {
+    useViewAsStore.getState().start('m-joseph', 'visitor');
+    status = 401;
+    await call('/me/settings');
+    await functionCall('/live/pass', {});
+    expect(sessionToken()).toBe('A'.repeat(43));
+    await call('/viewer');
+    expect(sessionToken()).toBeNull();
   });
 });

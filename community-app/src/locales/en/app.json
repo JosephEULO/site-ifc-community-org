@@ -37,7 +37,8 @@
   },
   "ViewAs": {
     "menuLabel": "View as",
-    "menuHint": "See the site as a member level sees it. Look only.",
+    "menuHint": "See the site as a visitor or a member level sees it. Look only.",
+    "visitor": "Visitor (signed out)",
     "stop": "Stop viewing as {{level}}",
     "banner": "Viewing as {{level}}",
     "bannerHint": "Look only: changes are turned off.",

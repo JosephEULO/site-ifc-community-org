@@ -37,7 +37,8 @@
   },
   "ViewAs": {
     "menuLabel": "Ver como",
-    "menuHint": "Veja o site como um nível de membro o vê. Só para olhar.",
+    "menuHint": "Veja o site como um visitante ou um nível de membro o vê. Só para olhar.",
+    "visitor": "Visitante (sem sessão)",
     "stop": "Parar de ver como {{level}}",
     "banner": "Vendo como {{level}}",
     "bannerHint": "Só para olhar: as alterações estão desativadas.",

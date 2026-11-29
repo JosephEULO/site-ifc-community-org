@@ -22,7 +22,7 @@ function renderAt(path: string, accountId: string) {
   return router;
 }
 const W = { timeout: 5000 };
-const LEVELS = ['Community Member', 'Emerging Storyteller', 'Talent', 'Filmmaker', 'Studio'];
+const LEVELS = ['Visitor (signed out)', 'Community Member', 'Emerging Storyteller', 'Talent', 'Filmmaker', 'Studio'];
 
 async function openMenu() {
   const user = userEvent.setup();
@@ -56,7 +56,7 @@ describe('View as a member level', () => {
     expect(within(menu).queryByRole('menuitemradio', { name: 'Emerging Storyteller' })).not.toBeInTheDocument();
   });
 
-  it('switch on: a Super Admin finds the five levels in the profile menu', { timeout: 20000 }, async () => {
+  it('switch on: a Super Admin finds Visitor and the five levels in the profile menu', { timeout: 20000 }, async () => {
     adminStore.setModule('view_as', true);
     renderAt('/', 'admin');
     const { menu } = await openMenu();
@@ -105,6 +105,24 @@ describe('View as a member level', () => {
     exit.focus();
     expect(exit).toHaveFocus();
     await userEvent.setup().keyboard('{Enter}');
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'View as' })).not.toBeInTheDocument(), W);
+    expect(activeViewAs()).toBeNull();
+    await waitFor(async () => expect(await sidebarAdminLinks()).toHaveLength(1), W);
+  });
+
+  it('picking Visitor shows the site signed out, with the gold bar and Exit still there', { timeout: 30000 }, async () => {
+    adminStore.setModule('view_as', true);
+    renderAt('/', 'admin');
+    await waitFor(async () => expect(await sidebarAdminLinks()).toHaveLength(1), W);
+    const { user, menu } = await openMenu();
+    await user.click(within(viewAsGroup(menu)!).getByRole('menuitemradio', { name: 'Visitor (signed out)' }));
+
+    const bar = await screen.findByRole('region', { name: 'View as' }, W);
+    expect(within(bar).getByRole('status')).toHaveTextContent(/Viewing as Visitor \(signed out\)/);
+    expect(activeViewAs()).toBe('visitor');
+    await waitFor(async () => expect(await sidebarAdminLinks()).toHaveLength(0), W);
+
+    await user.click(within(bar).getByRole('button', { name: 'Exit View as' }));
     await waitFor(() => expect(screen.queryByRole('region', { name: 'View as' })).not.toBeInTheDocument(), W);
     expect(activeViewAs()).toBeNull();
     await waitFor(async () => expect(await sidebarAdminLinks()).toHaveLength(1), W);

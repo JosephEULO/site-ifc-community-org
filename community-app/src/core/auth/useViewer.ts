@@ -28,5 +28,7 @@ export function useViewer() {
   const tier = useViewAsStore((s) => s.tier);
   const viewAsMember = useViewAsStore((s) => s.memberId);
   const viewer = useMemo(() => asViewedBy(real.viewer), [real.viewer, tier, viewAsMember]);
-  return viewer === real.viewer ? real : { viewer, account: real.account };
+  if (viewer === real.viewer) return real;
+  // Viewing as a Visitor: signed out everywhere the site looks (the account too); the real session stays.
+  return { viewer, account: viewer.member ? real.account : liveAccount(viewer) };
 }
