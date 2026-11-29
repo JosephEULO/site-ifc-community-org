@@ -351,7 +351,7 @@ export function RoomChatPanel({ space }: { space: Space }) {
           <ol className="flex max-h-[28rem] flex-col gap-3 overflow-y-auto" aria-label={t('RoomFeatures.chat.list', { space: space.name })}>
             {data.messages.map((m) => (
               <li key={m.id} className={`flex items-start gap-3 ${m.hidden ? 'opacity-60' : ''}`}>
-                {m.author ? <Avatar member={m.author} size="sm" /> : <span aria-hidden className="size-8 shrink-0 rounded-full border border-line" />}
+                {m.author ? <Avatar member={m.author} size="sm" /> : <span aria-hidden className="size-8 shrink-0 rounded-[22%] border border-line" />}
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-baseline gap-2 text-sm">
                     <span className="font-medium">{m.author?.displayName ?? t('RoomFeatures.chat.someone')}</span>
