@@ -110,6 +110,16 @@ describe('Studio Discover v2 (Joey’s mockup, 2026-11-16)', () => {
     expect(within(spaces).getAllByRole('link', { name: /\d+ members?$/ }).length).toBeGreaterThan(0);
   });
 
+  it('puts Getting started right under the category tiles, above People to Connect With (Joey, 2026-11-29)', async () => {
+    renderAt('/discover');
+    await featuredNow();
+    const start = section('Getting started');
+    const people = section('People to Connect With');
+    const tiles = screen.getByRole('button', { name: /Above-the-Line/ });
+    expect(tiles.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(start.compareDocumentPosition(people) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('shows real people with Connect, and projects and events, in the bottom row', async () => {
     renderAt('/discover');
     await featuredNow();

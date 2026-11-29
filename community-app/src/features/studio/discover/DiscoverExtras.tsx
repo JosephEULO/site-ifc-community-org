@@ -48,6 +48,12 @@ function postStill(i: FeedItem): MockStill {
   return { ...i.author.avatar, alt: tr('studioDiscover:Extras.picture', { name: i.author.displayName }) };
 }
 
+/**
+ * Top posts pictures show faces in full (Joey, 2026-11-29): a 4:3 frame instead of a thin strip, and a picture with
+ * no crop position of its own is anchored toward the top, where heads are, rather than the middle.
+ */
+const faceFirst = (s: MockStill): MockStill => ({ ...s, focusY: s.focusY ?? 25 });
+
 export function TopPosts({ title }: { title: string }) {
   const { viewer, account } = useViewer();
   const { data } = useQuery({ queryKey: ['feed', 'all', account.id], queryFn: () => getFeed(viewer) });
@@ -65,7 +71,7 @@ export function TopPosts({ title }: { title: string }) {
         {top.map((i) => (
           <li key={i.post.id}>
             <Link to={`/posts/${i.post.id}`} className="flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface-2 transition hover:border-tungsten/60">
-              <Still still={postStill(i)} decorative className="h-28" />
+              <Still still={faceFirst(postStill(i))} decorative className="aspect-[4/3]" />
               <span className="flex-1 p-4">
                 <span className="text-sm font-medium">{i.author.displayName}</span>
                 <span className="mt-1 line-clamp-3 block text-sm text-text/85">{i.post.title ?? plainText(i.post.body)}</span>

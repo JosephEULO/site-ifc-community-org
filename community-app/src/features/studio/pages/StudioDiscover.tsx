@@ -249,6 +249,8 @@ export function StudioDiscover() {
             <>
               {featured.length > 0 && <FeaturedNow items={featured} />}
               {tiles.length > 0 && <BrowseByCategory tiles={tiles} />}
+              {/* Getting started sits right under the category banner (Joey, 2026-11-29). */}
+              {!welcome.hidden && <GettingStarted title={welcome.title} />}
               {(show.people || d.moreProjects.length > 0 || show.events) && (
                 <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
                   {show.people && <PeopleToConnect members={d.collaborators} title={near.title} />}
@@ -257,7 +259,6 @@ export function StudioDiscover() {
                 </div>
               )}
               {!posts.hidden && <TopPosts title={posts.title} />}
-              {!welcome.hidden && <GettingStarted title={welcome.title} />}
             </>
           )}
           {current === 'people' && (
