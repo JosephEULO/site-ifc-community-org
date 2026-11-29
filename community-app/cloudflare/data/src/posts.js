@@ -28,6 +28,18 @@ export async function viewerOf(env, actor) {
 export const canModerateSpace = (v, spaceId) => v.staff || (spaceId != null && v.moderates.has(spaceId));
 
 /**
+ * Inside a Room the way a member is, without a membership row: its own moderators (its "Room Admin") and Super Admins
+ * (Joey, Nov 29: "I am the admin for Indie film lab section. its asking me to Apply to Join the Lab"). They read the
+ * Room's posts and take part like members. Member counts and member lists stay real members. View as drops it: the
+ * actor is then a plain member, and viewerOf empties moderates.
+ */
+export const looksAfterSpace = (v, spaceId) => Boolean(v.signedIn && (v.superAdmin || (spaceId != null && v.moderates.has(spaceId))));
+
+/** looksAfterSpace or a membership row, as SQL over the column holding the Room's id; ?1 is the reader's id. */
+export const insideSpaceSql = (v, col) => `(${col} in (select space_id from space_members where profile_id = ?1)
+        or ${v.signedIn && v.superAdmin ? 1 : 0} = 1${v.viewAs ? '' : ` or ${col} in (select space_id from space_moderators where profile_id = ?1)`})`;
+
+/**
  * The read rule for posts as SQL over posts p, profiles a (author) and spaces s (left join). ?1 is the reader's id
  * (null for visitors). A post by someone the reader can't see (a demo person while demo content is off) comes back
  * with no author, as Supabase's empty author join did, and the app leaves it out while still counting the row.
@@ -37,7 +49,7 @@ export function readablePostSql(v) {
   const modSpace = `(${staff} = 1 or p.space_id in (select space_id from space_moderators where profile_id = ?1))`;
   return `p.trashed_at is null and a.trashed_at is null and (s.id is null or s.trashed_at is null)
     and (p.visibility = 'public' or (p.visibility = 'members' and ${v.signedIn ? 1 : 0} = 1)
-      or (p.visibility = 'space' and p.space_id in (select space_id from space_members where profile_id = ?1)))
+      or (p.visibility = 'space' and ${insideSpaceSql(v, 'p.space_id')}))
     and (p.space_id is null or coalesce((select sm.enabled from space_modules sm where sm.space_id = p.space_id and sm.module_id = 'activity'), 1) = 1 or ${modSpace})
     and (p.hidden_at is null or ${modSpace})`;
 }

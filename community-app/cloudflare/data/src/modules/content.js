@@ -12,7 +12,7 @@ import { Problems, raiseProblems, chars } from '../rules/profile.js';
 import {
   cleanRichText, richTextProblems, postMediaProblems, postMediaPaths, mentionedHandles, tagsIn, clip, detectLang, POST_MAX, COMMENT_MAX, REASON_LABELS,
 } from '../rules/content.js';
-import { viewerOf, canModerateSpace, readablePosts, seePost, hydratePosts, loadPost, authorCards, commentRow, byIds } from '../posts.js';
+import { viewerOf, canModerateSpace, looksAfterSpace, readablePosts, seePost, hydratePosts, loadPost, authorCards, commentRow, byIds } from '../posts.js';
 import { pushForNotificationStatements } from '../push.js';
 
 export const FEED_PAGE = 50;
@@ -159,7 +159,7 @@ async function effectiveTier(env, v) {
 async function canParticipate(env, v, space) {
   if (!v.signedIn) return false;
   const isMember = Boolean(await env.DB.prepare('select 1 from space_members where space_id = ?1 and profile_id = ?2').bind(space.id, v.id).first());
-  if (space.visibility === 'private' || space.visibility === 'application') return isMember;
+  if (space.visibility === 'private' || space.visibility === 'application') return isMember || looksAfterSpace(v, space.id);
   if (isMember || !space.min_tier || v.superAdmin) return true;
   return TIERS.indexOf(await effectiveTier(env, v)) >= TIERS.indexOf(space.min_tier);
 }

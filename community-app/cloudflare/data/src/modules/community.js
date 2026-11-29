@@ -10,7 +10,7 @@ import { moduleOn } from '../modules.js';
 import { rolesOf } from '../profiles.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
 import { detectLang } from '../rules/content.js';
-import { viewerOf, canModerateSpace, readablePostSql, readablePosts, seePost, hydratePosts, byIds } from '../posts.js';
+import { viewerOf, canModerateSpace, looksAfterSpace, readablePostSql, readablePosts, seePost, hydratePosts, byIds } from '../posts.js';
 
 export const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 export const run = async (fn) => {
@@ -84,7 +84,7 @@ async function canParticipate(env, v, spaceId) {
   const space = await env.DB.prepare('select id, visibility, min_tier from spaces where id = ?1 and trashed_at is null').bind(spaceId).first();
   if (!space) return false;
   const isMember = Boolean(await env.DB.prepare('select 1 from space_members where space_id = ?1 and profile_id = ?2').bind(space.id, v.id).first());
-  if (space.visibility === 'private' || space.visibility === 'application') return isMember;
+  if (space.visibility === 'private' || space.visibility === 'application') return isMember || looksAfterSpace(v, space.id);
   return isMember || (await meetsTier(env, v, space.min_tier));
 }
 

@@ -10,7 +10,7 @@ import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { Problems, raiseProblems, btrim, chars, pictureProblem } from '../rules/profile.js';
 import { cleanRichText, richTextProblems, detectLang } from '../rules/content.js';
-import { viewerOf, canModerateSpace, byIds } from '../posts.js';
+import { viewerOf, canModerateSpace, looksAfterSpace, byIds } from '../posts.js';
 import { moduleOn } from '../modules.js';
 import { pushForNotificationStatements } from '../push.js';
 
@@ -97,7 +97,8 @@ function canParticipate(ctx, space) {
   if (!space || space.trashed_at) return false;
   const inside = ctx.memberOf.has(space.id);
   if (space.visibility === 'public' || space.visibility === 'members') return ctx.v.signedIn && (inside || meetsTier(ctx, space.min_tier));
-  if (space.visibility === 'private' || space.visibility === 'application') return inside;
+  // The Room's own moderators and Super Admins take part like members (Joey, Nov 29).
+  if (space.visibility === 'private' || space.visibility === 'application') return inside || looksAfterSpace(ctx.v, space.id);
   return false;
 }
 
