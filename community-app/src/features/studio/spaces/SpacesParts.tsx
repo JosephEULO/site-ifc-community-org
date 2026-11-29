@@ -79,7 +79,7 @@ function FeatureToggle({ space, featured, featuredIds }: { space: DirSpace; feat
 }
 
 /** A small button on a Room card, a little tighter than the kit's so two fit side by side on a narrow card. */
-const tightOutline = clsx(smallOutline, 'whitespace-nowrap px-2.5');
+const tightOutline = clsx(smallOutline, 'whitespace-nowrap px-2 tracking-tight');
 
 /**
  * The Room card's small buttons (See Challenges, Feature / Unfeature) sit together on one line
@@ -89,7 +89,7 @@ const tightOutline = clsx(smallOutline, 'whitespace-nowrap px-2.5');
 function SmallActions({ space, challenges, featured, featuredIds }: { space: DirSpace; challenges: string | null; featured: boolean; featuredIds: string[] }) {
   const { t } = useT('studioSpaces');
   return (
-    <div className="flex flex-wrap items-start gap-1.5 empty:hidden">
+    <div className="flex flex-wrap items-start gap-1 empty:hidden">
       {challenges && <Link to={challenges} className={clsx(tightOutline, 'shrink-0')}>{t('Parts.seeChallenges')}</Link>}
       <FeatureToggle space={space} featured={featured} featuredIds={featuredIds} />
     </div>
