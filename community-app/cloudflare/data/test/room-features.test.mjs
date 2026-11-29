@@ -159,3 +159,20 @@ test('Challenges: the team can put a challenge in a Room, and the list says whic
   await post(admin, `/challenges/${id}/save`, { ...base, spaceId: '' });
   assert.equal((await get(ana, '/challenges')).body.find((c) => c.id === id).space_id, null);
 });
+
+test('Resources: the team can file a resource under a Room, change it, and members of a private Room alone see it there', async () => {
+  await w.db.prepare("insert or ignore into resource_categories (id, label, sort_order) values ('room-guides', 'Room guides', 3)").run();
+  const cat = 'room-guides';
+  const base = { title: 'Lens chart', description: 'Primes compared', category_id: cat, min_tier: null, link_url: 'https://example.test/lens', file_name: 'Lens chart', note: '' };
+  const made = await post(admin, '/resources', { ...base, space_id: OPEN });
+  assert.equal(made.status, 200);
+  assert.equal(made.body.space_id, OPEN);
+  assert.equal((await get(ana, '/resources')).body.find((r) => r.id === made.body.id).space_id, OPEN);
+  assert.equal((await post(admin, '/resources', { ...base, space_id: crypto.randomUUID() })).status, 400);
+  // Edited without the field: the Room stays. Moved to the private Room: only its members see it.
+  await post(admin, `/resources/${made.body.id}/edit`, { title: 'Lens chart', description: 'Primes compared', category_id: cat, min_tier: null });
+  assert.equal((await get(ana, '/resources')).body.find((r) => r.id === made.body.id).space_id, OPEN);
+  await post(admin, `/resources/${made.body.id}/edit`, { title: 'Lens chart', description: 'Primes compared', category_id: cat, min_tier: null, space_id: CLUB });
+  assert.equal((await get(ana, '/resources')).body.some((r) => r.id === made.body.id), false);
+  assert.equal((await get(host, '/resources')).body.find((r) => r.id === made.body.id).space_id, CLUB);
+});
