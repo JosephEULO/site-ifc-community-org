@@ -39,6 +39,23 @@ describe('Rooms UI', () => {
     expect(screen.queryByRole('heading', { name: "Writers' Room" })).not.toBeInTheDocument();
   });
 
+  it('Room cards say Join and Joined, and Joined asks once before leaving (Joey, 2026-11-29)', async () => {
+    useSession.setState({ accountId: 'member' });
+    const user = userEvent.setup();
+    renderAt('/spaces');
+    const card = (await screen.findByRole('heading', { name: "Writers' Room" })).closest('li')!;
+    const join = within(card).getByRole('button', { name: "Join Writers' Room" });
+    expect(join).toHaveTextContent(/^Join$/);
+    await user.click(join);
+    const joined = await within(card).findByRole('button', { name: "Joined Writers' Room. Press to leave" });
+    expect(joined).toHaveTextContent(/^Joined$/);
+    await user.click(joined);
+    const confirm = within(card).getByRole('button', { name: "Press again to leave Writers' Room" });
+    expect(confirm).toHaveTextContent('Leave?');
+    await user.click(confirm);
+    expect(await within(card).findByRole('button', { name: "Join Writers' Room" })).toBeInTheDocument();
+  });
+
   it('switches tabs with the keyboard and lists Room events', async () => {
     useSession.setState({ accountId: 'member' });
     const user = userEvent.setup();
