@@ -79,7 +79,8 @@ function FeatureToggle({ space, featured, featuredIds }: { space: DirSpace; feat
 }
 
 /** A small button on a Room card, a little tighter than the kit's so two fit side by side on a narrow card. */
-const tightOutline = clsx(smallOutline, 'whitespace-nowrap px-2 tracking-tight');
+// Swap the kit's px-3 rather than add px-2 beside it: without tailwind-merge, px-3 would still win.
+const tightOutline = clsx(smallOutline.replace('px-3', 'px-2'), 'whitespace-nowrap tracking-tight');
 
 /**
  * The Room card's small buttons (See Challenges, Feature / Unfeature) sit together on one line
