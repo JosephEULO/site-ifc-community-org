@@ -241,7 +241,7 @@ test('Ambassadors and referral links: hosting a Space, the link shown once, clic
   assert.deepEqual([made.tokenHint, made.clicks, made.signups], [made.token.slice(-4), 0, 0]);
   const stored = await off.db.prepare('select lower(hex(token_hash)) as h, token_hint from referral_links where id = ?1').bind(made.id).first();
   assert.equal(stored.h, await sha256Hex(made.token), 'only the SHA-256 of the token is kept (private.invite_hash)');
-  assert.deepEqual((await get(off, ana, '/billing/referral-link')).body, { id: made.id, tokenHint: made.tokenHint, createdAt: made.createdAt, clicks: 0, signups: 0 });
+  assert.deepEqual((await get(off, ana, '/billing/referral-link')).body, { id: made.id, tokenHint: made.tokenHint, shortCode: null, createdAt: made.createdAt, clicks: 0, signups: 0 });
 
   assert.deepEqual((await post(off, null, '/billing/referral-click', { token: 'nope' })).body, { valid: false });
   assert.deepEqual((await post(off, null, '/billing/referral-click', { token: made.token })).body, { valid: true, referrer: 'Ana Reyes' });
