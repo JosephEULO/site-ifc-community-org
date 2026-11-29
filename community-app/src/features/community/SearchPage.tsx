@@ -13,6 +13,7 @@ import { useMembersById } from '@/core/members/useMembersById';
 import { adminStore } from '@/core/api/adminStore';
 import { getSavedMembers, getSpotlight } from '@/core/directory';
 import { MemberCard } from '../studio/members/MembersParts';
+import { MemberCardGrid } from '../studio/members/MemberCardGrid';
 import { Trans, useT } from '@/core/i18n';
 import { postKindText, resourceCategoryText } from './labels';
 import { SavedMore } from './SavedMore';
@@ -170,7 +171,9 @@ export function SavedPage() {
       {savedMembers.members.length > 0 && (
         <section aria-labelledby="saved-members" className="mb-8 rounded-xl border border-line bg-surface p-5">
           <h2 id="saved-members" className="label-caps mb-4 text-muted">{t('SavedPage.savedMembers')} <span className="tabular-nums">({savedMembers.members.length})</span></h2>
-          <SavedMemberRows members={savedMembers.members} size="row" />
+          {/* As the Members page's cards (Joey, 2026-11-29: "Members to appear as cards everywhere"). */}
+          <MemberCardGrid testId="saved-member-cards" rowsClassName="flex flex-col gap-3"
+            items={savedMembers.members.map((m) => ({ id: m.id, member: m, row: <li><SavedMemberRows members={[m]} size="row" /></li> }))} />
         </section>
       )}
       {/* Projects, casting calls and jobs saved elsewhere (switch saved_everything). */}

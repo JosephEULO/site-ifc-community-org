@@ -5,7 +5,7 @@
 import { ConnectButton } from '@/features/connections/ConnectButton';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { CommunityStats } from '@/core/api/mockApi';
 import { useViewer } from '@/core/auth/useViewer';
@@ -196,6 +196,8 @@ type MemberCardProps = {
   member: Member; saved: boolean; inSpotlight: boolean; layout: 'grid' | 'list';
   /** Where the role opens instead of the directory: a Room's own member list filtered to that role (Room Members tab). */
   roleTo?: (roleId: string) => string;
+  /** Extra lines under the card's button, for the page it sits on: a connection's Decline, a Room reel, staff tools. */
+  footer?: ReactNode;
 };
 
 /** One member card; a crash in one card leaves the rest of the directory working (code check H2). */
@@ -220,7 +222,7 @@ function WatchLiveBadge({ member, sessionId, title, className }: { member: Membe
   );
 }
 
-function MemberCardInner({ member, saved, inSpotlight, layout, roleTo }: MemberCardProps) {
+function MemberCardInner({ member, saved, inSpotlight, layout, roleTo, footer }: MemberCardProps) {
   // While the member is live their card gets the LIVE red outline (Joey, Nov 16: "Members cards ... that are live
   // should get a red outline").
   const live = useLiveFor({ type: 'member', id: member.id });
@@ -269,6 +271,7 @@ function MemberCardInner({ member, saved, inSpotlight, layout, roleTo }: MemberC
           </div>
           <div className="ms-auto flex flex-wrap items-center gap-2">{profile}<SaveButton member={member} saved={saved} /></div>
         </div>
+        {footer && <div className="flex flex-wrap items-center gap-2 border-t border-line pt-2 text-sm" data-testid="member-card-footer">{footer}</div>}
         <StaffMenu member={member} inSpotlight={inSpotlight} />
       </li>
     );
@@ -292,6 +295,7 @@ function MemberCardInner({ member, saved, inSpotlight, layout, roleTo }: MemberC
         {member.availability && <p className="text-xs text-success">{availabilityText(member.availability)}</p>}
         <SkillPills member={member} />
         <div className="mt-auto pt-2">{profile}</div>
+        {footer && <div className="flex w-full flex-col items-center gap-1.5 border-t border-line pt-2 text-sm" data-testid="member-card-footer">{footer}</div>}
         <StaffMenu member={member} inSpotlight={inSpotlight} />
       </div>
     </li>

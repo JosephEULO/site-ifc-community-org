@@ -23,6 +23,7 @@ import type { CommunityEvent, Member } from '@/core/types';
 import { fmtDate, fmtDateTime, fmtTime, useT } from '@/core/i18n';
 import { LAB_SPACE_ID } from '@/core/api/seed';
 import { Avatar, Button, ButtonLink, DateTile, Icon, Pill } from '@/design-system';
+import { MemberCardGrid } from '@/features/studio/members/MemberCardGrid';
 import { HeroBanner } from '../hero/HeroBanner';
 import { useStudioPhoto } from '../studio/kit';
 import { poolPhoto } from '../studio/photos';
@@ -241,7 +242,7 @@ function RsvpCard({ event: e }: { event: CommunityEvent }) {
   );
 }
 
-/** 4. Who's going: bigger faces in a row, the primary role under each. */
+/** 4. Who's going: member cards in a row, small faces until their card data is in. */
 function GoingStrip({ event: e }: { event: CommunityEvent }) {
   const { t } = useT('events');
   const { a } = useEventRsvp(e);
@@ -257,27 +258,30 @@ function GoingStrip({ event: e }: { event: CommunityEvent }) {
         {t('CinematicEvent.whosGoing')} <span className="font-sans text-base font-medium text-muted">· {a.going}</span>
       </h2>
       {people.length === 0 ? <p className="mt-3 text-sm text-muted">{t('CinematicEvent.beFirst')}</p> : (
-        <ul className="mt-4 flex gap-4 overflow-x-auto pb-2">
-          {people.map((p) => {
-            const role = roleShort(byId.get(p.id));
-            return (
-              <li key={p.id} className="w-[5.5rem] shrink-0 text-center">
-                <Link to={`/members/${p.handle}`} className="group flex flex-col items-center gap-1.5">
-                  <Avatar member={p} size="feature" />
-                  {/* Names and roles are never cut off (Joey's rule): they wrap instead. */}
-                  <span className="w-full break-words text-[13px] font-semibold leading-tight group-hover:text-tungsten">{p.displayName}</span>
-                  {role && <span className="w-full break-words text-[11px] font-bold uppercase leading-tight tracking-wider text-tungsten">{role}</span>}
-                </Link>
-              </li>
-            );
-          })}
+        // As the Members page's cards, in a row that scrolls sideways (Joey, 2026-11-29: "Members to appear as cards
+        // everywhere"); a card shows once the member's card data is in, the small face before that.
+        <div className="mt-4 overflow-x-auto pb-2">
+          <MemberCardGrid testId="event-going-cards" className="grid auto-cols-[15rem] grid-flow-col gap-4" rowsClassName="flex gap-4"
+            items={people.map((p) => {
+              const role = roleShort(byId.get(p.id));
+              return {
+                id: p.id, member: byId.get(p.id),
+                row: (
+                  <li className="w-[5.5rem] shrink-0 text-center">
+                    <Link to={`/members/${p.handle}`} className="group flex flex-col items-center gap-1.5">
+                      <Avatar member={p} size="feature" />
+                      {/* Names and roles are never cut off (Joey's rule): they wrap instead. */}
+                      <span className="w-full break-words text-[13px] font-semibold leading-tight group-hover:text-tungsten">{p.displayName}</span>
+                      {role && <span className="w-full break-words text-[11px] font-bold uppercase leading-tight tracking-wider text-tungsten">{role}</span>}
+                    </Link>
+                  </li>
+                ),
+              };
+            })} />
           {more > 0 && (
-            <li className="w-[5.5rem] shrink-0 text-center">
-              <span className="mx-auto grid size-16 place-items-center rounded-[22%] border border-dashed border-line bg-surface-2 text-[15px] font-semibold text-muted">+{more}</span>
-              <span className="mt-1.5 block text-[13px] text-muted">{t('CinematicEvent.more')}</span>
-            </li>
+            <p className="mt-3 text-sm font-semibold text-muted">+{more} {t('CinematicEvent.more')}</p>
           )}
-        </ul>
+        </div>
       )}
     </section>
   );

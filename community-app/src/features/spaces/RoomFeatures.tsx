@@ -18,6 +18,7 @@ import { CASTING_DEPARTMENT, hideRoomChat, postRoomChat, ROOM_CHAT_LIMIT, roomCh
 import type { Space } from '@/core/types';
 import { fmtAgo, useT } from '@/core/i18n';
 import { Avatar, Button, ButtonLink, Card, EmptyState, ErrorList, fieldLabelClass, Icon, inputClass, Pill, RoleLine, Skeleton } from '@/design-system';
+import { MemberCardGrid } from '@/features/studio/members/MemberCardGrid';
 import { SpaceLive } from '../live/SpaceLive';
 import { SpaceMeetings } from '../live/SpaceMeetings';
 import { MemberChip, shortDate } from '../collab/shared';
@@ -400,25 +401,31 @@ export function RoomShowcase({ space }: { space: Space }) {
       {isLoading ? <Skeleton className="h-32" /> : !data.length ? (
         <EmptyState title={t('RoomFeatures.showcase.emptyTitle')}>{t('RoomFeatures.showcase.emptyBody')}</EmptyState>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {data.map((m) => {
+        // The Members page's cards (Joey, 2026-11-29: "Members to appear as cards everywhere"), each with its reel.
+        <MemberCardGrid testId="room-showcase-cards" rowsClassName="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
+          roleTo={(roleId) => `/spaces/${space.slug}?tab=members&role=${encodeURIComponent(roleId)}`}
+          items={data.map((m) => {
             const reels = reelsOf(m);
             const first = reels[0]?.entry.values.title?.trim();
-            return (
-              <li key={m.id} className="relative flex flex-col gap-3 border border-line bg-surface p-4 transition focus-within:border-tungsten/60 hover:border-tungsten/60">
-                <span className="flex items-center gap-3">
-                  <Avatar member={m} size="row" />
-                  <span className="min-w-0">
-                    <Link to={`/members/${m.handle}`} className="block break-words font-medium after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{m.displayName}</Link>
-                    <RoleLine roles={m.roles} size="sm" spaceSlug={space.slug} className="relative z-10 w-fit max-w-full" />
+            const reel = <span className="flex items-center gap-2 text-sm text-text/85"><Icon name="play" className="size-4 text-tungsten" />{first || t('RoomFeatures.showcase.work')}</span>;
+            const count = <span className="text-xs text-muted">{t('RoomFeatures.showcase.reels', { count: reels.length })}</span>;
+            return {
+              id: m.id, member: m, footer: <>{reel}{count}</>,
+              row: (
+                <li className="relative flex flex-col gap-3 border border-line bg-surface p-4 transition focus-within:border-tungsten/60 hover:border-tungsten/60">
+                  <span className="flex items-center gap-3">
+                    <Avatar member={m} size="row" />
+                    <span className="min-w-0">
+                      <Link to={`/members/${m.handle}`} className="block break-words font-medium after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{m.displayName}</Link>
+                      <RoleLine roles={m.roles} size="sm" spaceSlug={space.slug} className="relative z-10 w-fit max-w-full" />
+                    </span>
                   </span>
-                </span>
-                <span className="flex items-center gap-2 text-sm text-text/85"><Icon name="play" className="size-4 text-tungsten" />{first || t('RoomFeatures.showcase.work')}</span>
-                <span className="text-xs text-muted">{t('RoomFeatures.showcase.reels', { count: reels.length })}</span>
-              </li>
-            );
-          })}
-        </ul>
+                  {reel}
+                  {count}
+                </li>
+              ),
+            };
+          })} />
       )}
     </div>
   );

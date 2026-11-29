@@ -79,16 +79,17 @@ describe('events, search and saved posts', () => {
     await screen.findByRole('button', { name: 'Saved post' });
     expect(await savedPostIds(buildViewer('m-maya'))).toEqual(['p5']);
   });
-  it('Saved items lists saved members with photo, roles and city; the photo opens the profile', async () => {
+  it('Saved items shows saved members as member cards with role and city; the photo opens the profile', async () => {
     useSession.setState({ accountId: 'member' });
     await toggleSavedMember(buildViewer('m-maya'), 'm-theo');
     const user = userEvent.setup();
     const router = renderAt('/saved');
     const section = await screen.findByRole('region', { name: /Saved members/ }, { timeout: 5000 });
-    expect(within(section).getByRole('link', { name: 'Theo Marsh' })).toHaveAttribute('href', '/members/theo-marsh');
-    expect(within(section).getByText(/Philadelphia, PA/)).toBeInTheDocument();
-    expect(within(section).getByText(/Actor/)).toBeInTheDocument();
-    await user.click(section.querySelector('a[aria-hidden="true"]')!);
+    const cards = within(section).getByTestId('saved-member-cards');
+    expect(within(cards).getByRole('heading', { level: 3, name: 'Theo Marsh' })).toBeInTheDocument();
+    expect(within(cards).getByText(/Philadelphia, PA/)).toBeInTheDocument();
+    expect(within(cards).getByText(/Actor/)).toBeInTheDocument();
+    await user.click(cards.querySelector('a[href="/members/theo-marsh"]')!);
     expect(router.state.location.pathname).toBe('/members/theo-marsh');
   });
 });
