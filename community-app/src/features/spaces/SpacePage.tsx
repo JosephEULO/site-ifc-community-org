@@ -16,7 +16,7 @@ import { isSuperAdmin } from '@/core/permissions';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { eventDate, formatCount } from '@/core/format';
-import { Avatar, ButtonLink, Card, DateTile, EmptyState, Icon, panelId, Pill, Reveal, RoleLine, Skeleton, tabId, TabList } from '@/design-system';
+import { ButtonLink, Card, DateTile, EmptyState, Icon, panelId, Pill, Reveal, Skeleton, tabId, TabList } from '@/design-system';
 import { PostCard } from '../feed/PostCard';
 import { SharePrompt } from '../media/SharePrompt';
 import { JoinButton } from './JoinButton';
@@ -26,7 +26,8 @@ import { SpaceMeetings } from '../live/SpaceMeetings';
 import { visibilityLabel, visibilityExplainer } from './SpacesPage';
 import { pickMembers, useMembersById } from '@/core/members/useMembersById';
 import { OlderPosts } from '@/features/feed/OlderPosts';
-import { Trans, useT } from '@/core/i18n';
+import { useT } from '@/core/i18n';
+import { RoomMembers } from './RoomMembers';
 import { RoomFeaturePanel, RoomJobDepartments, RoomWelcome, roomFeatureTabs, ROOM_FEATURE_TABS, type RoomFeatureTab } from './RoomFeatures';
 
 // The Room features' tabs (Resources, Rough Cuts, Challenges, Casting & Jobs, Live, Room Chat, Showcase) sit after
@@ -94,7 +95,6 @@ export function SpacePage() {
   const canAdmin = canEditSpaceAbout(viewer, space);
   const ownerLabel = t('SpacePage.ownerLabel', { space: space.name });
   const bannerShade = space.cover.shade ?? DEFAULT_BANNER_SHADE;
-  const shownMembers = (members ?? []).filter((m) => !roleFilter || m.roles.some((r) => r.roleId === roleFilter.id));
   const moderators = pickMembers(people, space.moderatorIds ?? []);
 
   return (
@@ -176,30 +176,7 @@ export function SpacePage() {
           </Card>
         )}
 
-        {current === 'Members' && (
-          members ? (
-            <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {roleFilter && (
-                <li className="flex flex-wrap items-center gap-3 text-sm sm:col-span-2 xl:col-span-3">
-                  <span><Trans t={t} i18nKey="SpacePage.roleFilter" values={{ role: roleFilter.label, count: shownMembers.length }} components={{ b: <strong className="text-text" /> }} /></span>
-                  <button type="button" onClick={() => setParams((p) => { p.delete('role'); return p; }, { replace: true })} className="label-caps text-tungsten hover:underline">{t('SpacePage.showEveryone')}</button>
-                </li>
-              )}
-              {shownMembers.map((m) => (
-                <li key={m.id} className="relative flex items-center gap-3 border border-line bg-surface p-3 transition focus-within:border-tungsten/60 hover:border-tungsten/60">
-                  <Avatar member={m} size="row" />
-                  <span className="min-w-0">
-                    <Link to={`/members/${m.handle}`} className="block break-words font-medium after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{m.displayName}</Link>
-                    <RoleLine roles={m.roles} size="sm" spaceSlug={space.slug} className="relative z-10 w-fit max-w-full" />
-                  </span>
-                </li>
-              ))}
-              {shownMembers.length === 0 && <li className="text-sm text-muted">{t('SpacePage.noMembers')}</li>}
-            </ul>
-          ) : (
-            <EmptyState title={t('SpacePage.listPrivateTitle')}>{t('SpacePage.listPrivateBody')}</EmptyState>
-          )
-        )}
+        {current === 'Members' && <RoomMembers space={space} members={members} roleFilter={roleFilter} />}
 
         {current === 'Invites' && (
           <div className="flex flex-col gap-5">

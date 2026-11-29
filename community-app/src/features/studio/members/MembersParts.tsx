@@ -192,7 +192,11 @@ function OnlinePill({ id }: { id: string }) {
   return <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/75 px-2 py-0.5 text-xs font-medium text-text"><span aria-hidden className="size-2 rounded-full bg-success" />{t('Parts.online')}</span>;
 }
 
-type MemberCardProps = { member: Member; saved: boolean; inSpotlight: boolean; layout: 'grid' | 'list' };
+type MemberCardProps = {
+  member: Member; saved: boolean; inSpotlight: boolean; layout: 'grid' | 'list';
+  /** Where the role opens instead of the directory: a Room's own member list filtered to that role (Room Members tab). */
+  roleTo?: (roleId: string) => string;
+};
 
 /** One member card; a crash in one card leaves the rest of the directory working (code check H2). */
 export function MemberCard(props: MemberCardProps) {
@@ -216,7 +220,7 @@ function WatchLiveBadge({ member, sessionId, title, className }: { member: Membe
   );
 }
 
-function MemberCardInner({ member, saved, inSpotlight, layout }: MemberCardProps) {
+function MemberCardInner({ member, saved, inSpotlight, layout, roleTo }: MemberCardProps) {
   // While the member is live their card gets the LIVE red outline (Joey, Nov 16: "Members cards ... that are live
   // should get a red outline").
   const live = useLiveFor({ type: 'member', id: member.id });
@@ -228,9 +232,11 @@ function MemberCardInner({ member, saved, inSpotlight, layout }: MemberCardProps
   const where = city(member.location);
   // Role and city as links to everyone with that role or from there (Joey, Nov 28; switch member_card_links, off at first).
   const links = isModuleOn('member_card_links');
+  // Inside a Room the role always opens that Room's list filtered to it, as the Room's member rows did before cards.
+  const roleHref = primary && roleTo ? roleTo(primary.role.id) : links && primary ? `/members?role=${encodeURIComponent(primary.role.id)}` : undefined;
   const roleLine = role ? (
     <FitLine text={role} short={shortRoleTitle(role)} className="text-sm text-text/85"
-      to={links && primary ? `/members?role=${encodeURIComponent(primary.role.id)}` : undefined} label={links ? t('Parts.everyoneRole', { role }) : undefined} />
+      to={roleHref} label={roleTo ? t('ui:RoleLine.everyoneInSpace', { role }) : roleHref ? t('Parts.everyoneRole', { role }) : undefined} />
   ) : null;
   const cityLine = where ? (
     <FitLine text={where} className="text-sm text-text/85"
