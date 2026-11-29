@@ -54,6 +54,23 @@ export function isSpaceMember(viewer: Viewer, spaceId: string): boolean {
   return viewer.spaceIds.includes(spaceId);
 }
 
+/**
+ * Inside a Room the way a member is, even without a membership row: its members, its own moderators (its "Room Admin")
+ * and Super Admins (Joey, Nov 29: "I am the admin for Indie film lab section. its asking me to Apply to Join the Lab").
+ * They never see Join or Apply and they see the members-only content; member counts and "My Rooms" still count real
+ * members only. View as drops it, like every other team right. The server holds the same rule (posts.js insideSpaceSql).
+ */
+export function isSpaceInsider(viewer: Viewer, space: Pick<Space, 'id' | 'moderatorIds'>): boolean {
+  if (isSpaceMember(viewer, space.id)) return true;
+  if (canManageSpace(viewer, space)) return true;
+  return Boolean(viewer.member && !viewingAs(viewer) && viewer.moderatedSpaceIds?.includes(space.id));
+}
+
+/** Looks after a Room without being one of its members: shown as the Room's admin, never offered Join or Apply. */
+export function isSpaceStaffOnly(viewer: Viewer, space: Pick<Space, 'id' | 'moderatorIds'>): boolean {
+  return !isSpaceMember(viewer, space.id) && isSpaceInsider(viewer, space);
+}
+
 export function canReadPost(viewer: Viewer, post: Post): boolean {
   switch (post.visibility.kind) {
     case 'public':
@@ -61,15 +78,15 @@ export function canReadPost(viewer: Viewer, post: Post): boolean {
     case 'members':
       return isSignedIn(viewer);
     case 'space':
-      // Space content requires actual membership. For Indie Film Lab, membership exists only
-      // after a super-admin approval; a pending application is not access.
-      return isSpaceMember(viewer, post.visibility.spaceId);
+      // Space content requires membership, or looking after the Room (its moderators and Super Admins). For Indie Film
+      // Lab, membership exists only after a super-admin approval; a pending application is not access.
+      return isSpaceInsider(viewer, { id: post.visibility.spaceId });
   }
 }
 
 /** Can the viewer see that a Space exists (directory listing, preview page)? */
 export function canDiscoverSpace(viewer: Viewer, space: Space): boolean {
-  if (space.visibility === 'private') return isSpaceMember(viewer, space.id) || isSuperAdmin(viewer);
+  if (space.visibility === 'private') return isSpaceInsider(viewer, space);
   return true; // public, members-only and application-only Spaces are discoverable
 }
 
@@ -82,7 +99,7 @@ export function canParticipateInSpace(viewer: Viewer, space: Space): boolean {
       return isSignedIn(viewer);
     case 'private':
     case 'application':
-      return isSpaceMember(viewer, space.id);
+      return isSpaceInsider(viewer, space);
   }
 }
 
@@ -91,7 +108,7 @@ export function canAccessAdmin(viewer: Viewer): boolean {
 }
 
 /** Space moderators (listed on the Space) and the super-admin look after a Space. */
-export function canManageSpace(viewer: Viewer, space: Space): boolean {
+export function canManageSpace(viewer: Viewer, space: Pick<Space, 'moderatorIds'>): boolean {
   if (isSuperAdmin(viewer)) return true;
   const me = viewer.member?.id;
   return Boolean(me && !viewingAs(viewer) && space.moderatorIds?.includes(me));

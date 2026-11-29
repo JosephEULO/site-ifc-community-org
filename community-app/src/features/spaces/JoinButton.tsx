@@ -56,6 +56,10 @@ export function JoinButton({ space, compact = false }: { space: Space; compact?:
         )
         : <Button type="button" variant="secondary" className={pad} disabled={mutation.isPending} onClick={() => mutation.mutate()} aria-label={t('JoinButton.leaveLabel', { space: space.name })}>{t('JoinButton.joinedLeave')}</Button>;
       break;
+    case 'staff':
+      // The Room's own moderators and Super Admins look after it without a membership row (Joey, Nov 29): no Join or Apply.
+      control = <span className="label-caps inline-flex items-center gap-2 text-tungsten"><Icon name="admin" className="size-4" />{space.visibility === 'application' ? t('JoinButton.labAdmin') : t('JoinButton.roomAdmin')}</span>;
+      break;
     case 'can-join':
       control = <Button type="button" className={pad} disabled={mutation.isPending} onClick={() => mutation.mutate()} aria-label={t('JoinButton.joinLabel', { space: space.name })}>{mutation.isPending ? t('JoinButton.joining') : compact ? t('JoinButton.joinShort') : t('JoinButton.join')}</Button>;
       break;

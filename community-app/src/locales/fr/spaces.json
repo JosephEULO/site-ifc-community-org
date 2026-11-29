@@ -36,6 +36,8 @@
   "JoinButton": {
     "failed": "Un problème est survenu.",
     "labMember": "Membre du Lab",
+    "labAdmin": "Admin du Lab",
+    "roomAdmin": "Admin du Salon",
     "loungeTitle": "Tout le Collectif fait partie du Lounge.",
     "member": "Membre",
     "leaveLabel": "Quitter {{space}}",

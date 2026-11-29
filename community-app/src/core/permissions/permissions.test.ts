@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildViewer, getFeed, getSpace, getSpaces } from '../api/mockApi';
 import { LAB_SPACE_ID, posts } from '../api/seed';
-import { canAccessAdmin, canReadPost } from '.';
+import { canAccessAdmin, canReadPost, isSpaceInsider, isSpaceStaffOnly } from '.';
 
 const labPosts = posts.filter((p) => p.visibility.kind === 'space' && p.visibility.spaceId === LAB_SPACE_ID);
 
@@ -58,5 +58,33 @@ describe('other visibility rules', () => {
   it('only the super-admin can open admin', () => {
     expect(canAccessAdmin(buildViewer('m-joseph'))).toBe(true);
     for (const id of [null, 'm-maya', 'm-theo', 'm-rosa', 'm-sam']) expect(canAccessAdmin(buildViewer(id))).toBe(false);
+  });
+});
+
+describe('Room insiders: the Room\'s own moderators and Super Admins (Joey, Nov 29)', () => {
+  const lab = { id: LAB_SPACE_ID, moderatorIds: [] as string[] };
+  const room = { id: 'space-x', moderatorIds: ['m-maya'] };
+
+  it('a Super Admin who is not a member is inside every Room, as staff', () => {
+    const admin = { ...buildViewer('m-joseph'), spaceIds: [] };
+    expect(isSpaceInsider(admin, lab)).toBe(true);
+    expect(isSpaceStaffOnly(admin, lab)).toBe(true);
+    for (const p of labPosts) expect(canReadPost(admin, p)).toBe(true);
+  });
+
+  it('a Room\'s own moderator is inside that Room only, from the Room or from the live viewer\'s list', () => {
+    const maya = buildViewer('m-maya');
+    expect(isSpaceInsider(maya, room)).toBe(true);
+    expect(isSpaceStaffOnly(maya, room)).toBe(true);
+    expect(isSpaceInsider(maya, lab)).toBe(false);
+    expect(isSpaceInsider({ ...maya, moderatedSpaceIds: [LAB_SPACE_ID] }, lab)).toBe(true);
+  });
+
+  it('members are inside but not staff; everyone else is outside', () => {
+    const rosa = buildViewer('m-rosa');
+    expect(isSpaceInsider(rosa, lab)).toBe(true);
+    expect(isSpaceStaffOnly(rosa, lab)).toBe(false);
+    expect(isSpaceInsider(buildViewer('m-sam'), lab)).toBe(false);
+    expect(isSpaceInsider(buildViewer(null), lab)).toBe(false);
   });
 });

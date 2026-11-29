@@ -6,8 +6,11 @@ import { useT } from '@/core/i18n';
 /** The new Lab look's main button (Joey's mockup, 2026-11-26): a rounded gold button with an arrow. */
 export const cineButton = 'inline-flex items-center justify-center gap-3 rounded-lg bg-projector px-6 py-3.5 font-sans text-base font-semibold text-ink shadow-[0_8px_30px_-12px_color-mix(in_srgb,var(--color-projector)_60%,transparent)] transition hover:brightness-110 motion-reduce:transition-none';
 
-/** Where the visitor stands with their Lab application, under the Lab page's title. "cinematic" is the new look. */
-export function StatusPanel({ status, signedIn, look = 'classic' }: { status: ApplicationStatus; signedIn: boolean; look?: 'classic' | 'cinematic' }) {
+/**
+ * Where the visitor stands with their Lab application, under the Lab page's title. "cinematic" is the new look. staff: the
+ * Lab's moderators and Super Admins who aren't members are inside it already, so they see who they are, not Apply.
+ */
+export function StatusPanel({ status, signedIn, staff = false, look = 'classic' }: { status: ApplicationStatus; signedIn: boolean; staff?: boolean; look?: 'classic' | 'cinematic' }) {
   const { t } = useT('lab');
   const cine = look === 'cinematic';
   const applyButton = cine
@@ -23,6 +26,7 @@ export function StatusPanel({ status, signedIn, look = 'classic' }: { status: Ap
       </div>
     );
   }
+  if (staff) return <Pill tone="lab" className="self-start text-sm"><Icon name="admin" className="size-4" />{t('StatusPanel.staff')}</Pill>;
   switch (status) {
     case 'approved':
       return <Pill tone="lab" className="self-start text-sm"><Icon name="admin" className="size-4" />{t('StatusPanel.member')}</Pill>;

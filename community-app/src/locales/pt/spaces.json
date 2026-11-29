@@ -36,6 +36,8 @@
   "JoinButton": {
     "failed": "Algo deu errado.",
     "labMember": "Membro do Lab",
+    "labAdmin": "Admin do Lab",
+    "roomAdmin": "Admin da Sala",
     "loungeTitle": "Todo mundo no Collective faz parte do Lounge.",
     "member": "Membro",
     "leaveLabel": "Sair de {{space}}",

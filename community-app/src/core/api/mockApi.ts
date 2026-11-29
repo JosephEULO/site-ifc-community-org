@@ -13,7 +13,7 @@ import { applicationStore } from './applicationStore';
 import { adminStore, spaceStore, COMMUNITY_MODULES, SPACE_MODULES, type AuditArea, type AuditEntry, type CommunityModuleId, type SpaceModuleId, type SpaceSettings } from './adminStore';
 import { ALLOW_REAPPLY_AFTER_DECLINE, MAX_REVIEW_NOTE, normalizeLabAnswers, validateLabAnswers } from '../lab/applicationSchema';
 import { MAX_COMMENT_CHARS, validatePostContent } from '../profile/postSchema';
-import { canDiscoverSpace, canEditEventPictures, canEditSpaceAbout, canEditMemberImages, canEditSpacePictures, canManageCommunityContent, canManageEvent, canModerate, canModerateInSpace, canParticipateInSpace, canReadPost, canMentionEveryone, canEditMemberProfile, canManageSignIn, isSuperAdmin } from '../permissions';
+import { canDiscoverSpace, canEditEventPictures, canEditSpaceAbout, canEditMemberImages, canEditSpacePictures, canManageCommunityContent, canManageEvent, canModerate, canModerateInSpace, canParticipateInSpace, canReadPost, canMentionEveryone, canEditMemberProfile, canManageSignIn, isSpaceInsider, isSpaceStaffOnly, isSuperAdmin } from '../permissions';
 import { IS_LIVE } from './backend';
 import { communityStore, newId, type StoredInvite, type StoredNotification } from './communityStore';
 import { INVITE_STATUS_MESSAGE, inviteProblems, REPORT_REASONS, reportProblems } from '../moderation/reports';
@@ -604,7 +604,7 @@ export function postableSpaces(claimed: Viewer): Space[] {
   // The preview's Rooms aren't the live site's: on a live backend offer none rather than demo names.
   if (IS_LIVE) return [];
   const viewer = trusted(claimed);
-  return spaceStore.all().filter((s) => adminStore.isSpaceModuleOn(s.id, 'activity') && canParticipateInSpace(viewer, s) && (s.visibility === 'public' || s.visibility === 'members' || viewer.spaceIds.includes(s.id)));
+  return spaceStore.all().filter((s) => adminStore.isSpaceModuleOn(s.id, 'activity') && canParticipateInSpace(viewer, s) && (s.visibility === 'public' || s.visibility === 'members' || isSpaceInsider(viewer, s)));
 }
 
 export interface NewPost {
@@ -923,12 +923,16 @@ export function isDefaultSpace(space: Space): boolean {
   return space.id === seed.LOUNGE_SPACE_ID;
 }
 
-export type JoinState = 'joined' | 'can-join' | 'sign-in' | 'apply' | 'invite-only' | 'needs-tier';
+export type JoinState = 'joined' | 'staff' | 'can-join' | 'sign-in' | 'apply' | 'invite-only' | 'needs-tier';
 
-/** What the viewer can do about membership in a Space. */
+/**
+ * What the viewer can do about membership in a Space. "staff": the Room's own moderators and Super Admins who aren't
+ * members are inside it already (Joey, Nov 29), so they get no Join or Apply button.
+ */
 export function joinState(claimed: Viewer, space: Space): JoinState {
   const viewer = trusted(claimed);
   if (viewer.spaceIds.includes(space.id)) return 'joined';
+  if (isSpaceStaffOnly(viewer, space)) return 'staff';
   if (!viewer.member) return space.visibility === 'application' ? 'apply' : 'sign-in';
   if (space.visibility === 'application') return 'apply';
   if (space.visibility === 'private') return 'invite-only';
@@ -972,7 +976,7 @@ export function getSpaceMembers(claimed: Viewer, spaceId: string): Promise<Membe
   const viewer = trusted(claimed);
   const space = spaceStore.byId(spaceId);
   if (!space || !canDiscoverSpace(viewer, space)) return delay(null);
-  const insider = viewer.spaceIds.includes(space.id) || isSuperAdmin(viewer);
+  const insider = isSpaceInsider(viewer, space);
   if ((space.visibility === 'private' || space.visibility === 'application') && !insider) return delay(null);
   if (space.visibility === 'members' && !viewer.member) return delay(null);
   if (!adminStore.isSpaceModuleOn(space.id, 'members_list') && !isSuperAdmin(viewer)) return delay(null);

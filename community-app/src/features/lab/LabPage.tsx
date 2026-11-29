@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { bannerShade, canManageInvites, getFeed, getSpace, setHomeImage, setHomeImageShade } from '@/core/api';
 import { SpaceInvitesPanel } from '../spaces/SpaceInvites';
-import { isSuperAdmin } from '@/core/permissions';
+import { isSpaceInsider, isSpaceStaffOnly, isSuperAdmin } from '@/core/permissions';
 import { HeroBanner } from '../hero/HeroBanner';
 import { AdminSection, PageAdminPanel } from '../admin/PageAdminPanel';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
@@ -43,15 +43,21 @@ export function LabPage() {
 function LabPageClassic() {
   const { t } = useT('lab');
   const { viewer, account } = useViewer();
-  const isLabMember = viewer.spaceIds.includes(LAB_SPACE_ID);
-  // The mock API only returns Lab posts to approved members; non-members get an empty list.
-  const { data: labPosts } = useQuery({ queryKey: ['feed', LAB_SPACE_ID, account.id], queryFn: () => getFeed(viewer, LAB_SPACE_ID) });
   const banner = useSiteImages().labPage;
   const hero = useSiteHeroes().labPage;
   const refresh = useRefreshAfterPicture();
   // Lab invite links (plan 2b): Super Admins and the Lab's moderators make links that only open the application.
   const { data: labSpace } = useQuery({ queryKey: ['space', 'lab', account.id], queryFn: () => getSpace(viewer, 'lab'), enabled: Boolean(viewer.member) });
   const canInvite = Boolean(labSpace && canManageInvites(viewer, labSpace.space));
+  // Inside the Lab: its approved members, and the people who look after it (the Lab's moderators and Super Admins), who
+  // never see Apply to Join (Joey, Nov 29: "I am the admin for Indie film lab section").
+  const labRoom = { id: labSpace?.space.id ?? LAB_SPACE_ID, moderatorIds: labSpace?.space.moderatorIds };
+  const isLabMember = isSpaceInsider(viewer, labRoom);
+  const labStaff = isSpaceStaffOnly(viewer, labRoom);
+  // Lab posts only reach the people inside it. On the live site the Lab's id is its own (not the preview's "space-lab"),
+  // so the feed and the share box use the id the Lab page loaded.
+  const labId = labRoom.id;
+  const { data: labPosts } = useQuery({ queryKey: ['feed', labId, account.id], queryFn: () => getFeed(viewer, labId), enabled: isLabMember && Boolean(labSpace) });
 
   return (
     <div className="flex flex-col gap-12">
@@ -62,7 +68,7 @@ function LabPageClassic() {
           {/* i18n-ignore: the Lab's name */}
           <h1 className="font-display text-5xl leading-[1.02] sm:text-7xl">Indie Film <em className="text-tungsten">Lab</em></h1>
           <p className="max-w-xl text-text/85">{t('LabPage.intro')}</p>
-          <StatusPanel status={viewer.labApplication} signedIn={Boolean(viewer.member)} />
+          <StatusPanel status={viewer.labApplication} signedIn={Boolean(viewer.member)} staff={labStaff} />
         </div>
       </HeroBanner>
 
@@ -151,7 +157,7 @@ function LabPageClassic() {
         <h2 id="lab-feed" className="font-display text-3xl">{t('LabPage.discussions')}</h2>
         {isLabMember ? (
           <>
-            <SharePrompt defaultAudience={LAB_SPACE_ID} label={t('LabPage.share')} />
+            <SharePrompt defaultAudience={labId} label={t('LabPage.share')} />
             {labPosts?.map((item, i) => <Reveal key={item.post.id} index={i}><PostCard item={item} /></Reveal>)}
           </>
         ) : (

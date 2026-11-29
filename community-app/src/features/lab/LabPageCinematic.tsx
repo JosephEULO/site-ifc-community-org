@@ -5,7 +5,7 @@ import clsx from 'clsx';
 import { bannerShade, canManageInvites, getFeed, getSpace, isModuleOn, setHomeImage, setHomeImageShade } from '@/core/api';
 import { LAB_SPACE_ID } from '@/core/api/seed';
 import { useViewer } from '@/core/auth/useViewer';
-import { isSuperAdmin } from '@/core/permissions';
+import { isSpaceInsider, isSpaceStaffOnly, isSuperAdmin } from '@/core/permissions';
 import { useT } from '@/core/i18n';
 import type { MockStill } from '@/core/types';
 import { FILM_ICON_HOVER, FilmIcon, Icon, Reveal, type FilmArt } from '@/design-system';
@@ -81,15 +81,21 @@ export function LabPageCinematic() {
   const { t: tAdmin } = useT('admin');
   const { viewer, account } = useViewer();
   const superAdmin = isSuperAdmin(viewer);
-  const isLabMember = viewer.spaceIds.includes(LAB_SPACE_ID);
-  // The mock API only returns Lab posts to approved members; non-members get an empty list.
-  const { data: labPosts } = useQuery({ queryKey: ['feed', LAB_SPACE_ID, account.id], queryFn: () => getFeed(viewer, LAB_SPACE_ID) });
   const banner = useSiteImages().labPage;
   const hero = useSiteHeroes().labPage;
   const refresh = useRefreshAfterPicture();
   // Lab invite links (plan 2b): Super Admins and the Lab's moderators make links that only open the application.
   const { data: labSpace } = useQuery({ queryKey: ['space', 'lab', account.id], queryFn: () => getSpace(viewer, 'lab'), enabled: Boolean(viewer.member) });
   const canInvite = Boolean(labSpace && canManageInvites(viewer, labSpace.space));
+  // Inside the Lab: its approved members, and the people who look after it (the Lab's moderators and Super Admins), who
+  // never see Apply to Join (Joey, Nov 29: "I am the admin for Indie film lab section").
+  const labRoom = { id: labSpace?.space.id ?? LAB_SPACE_ID, moderatorIds: labSpace?.space.moderatorIds };
+  const isLabMember = isSpaceInsider(viewer, labRoom);
+  const labStaff = isSpaceStaffOnly(viewer, labRoom);
+  // Lab posts only reach the people inside it. On the live site the Lab's id is its own (not the preview's "space-lab"),
+  // so the feed and the share box use the id the Lab page loaded.
+  const labId = labRoom.id;
+  const { data: labPosts } = useQuery({ queryKey: ['feed', labId, account.id], queryFn: () => getFeed(viewer, labId), enabled: isLabMember && Boolean(labSpace) });
   const [panel, setPanel] = useState<'admin' | 'invites' | null>(null);
   const adminId = useId();
   const invitesId = useId();
@@ -118,7 +124,7 @@ export function LabPageCinematic() {
           <h1 className="font-display title-serif text-6xl leading-[0.95] sm:text-7xl">Indie Film <em className="text-tungsten">Lab</em></h1>
           <p className="max-w-md font-display title-serif text-lg leading-snug text-text/90 sm:text-xl">{t('LabPage.intro')}</p>
           <div className="mt-3 flex flex-col">
-            <StatusPanel status={viewer.labApplication} signedIn={Boolean(viewer.member)} look="cinematic" />
+            <StatusPanel status={viewer.labApplication} signedIn={Boolean(viewer.member)} staff={labStaff} look="cinematic" />
           </div>
         </div>
       </HeroBanner>
@@ -242,7 +248,7 @@ export function LabPageCinematic() {
       {isLabMember ? (
         <section aria-labelledby="lab-feed" className="flex flex-col gap-5">
           <SectionTitle id="lab-feed">{t('LabPage.discussions')}</SectionTitle>
-          <SharePrompt defaultAudience={LAB_SPACE_ID} label={t('LabPage.share')} />
+          <SharePrompt defaultAudience={labId} label={t('LabPage.share')} />
           {labPosts?.map((item, i) => <Reveal key={item.post.id} index={i}><PostCard item={item} /></Reveal>)}
         </section>
       ) : (

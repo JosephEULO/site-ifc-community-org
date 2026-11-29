@@ -145,7 +145,8 @@ function SpaceAction({ space }: { space: Space }) {
   const wide = clsx(smallOutline, 'w-full py-2');
   let control: React.ReactNode;
   switch (state) {
-    case 'joined': control = <Link to={`/spaces/${space.slug}`} className={wide} aria-label={t('Sections.openSpace', { name: space.name })}>{t('Sections.open')} <Icon name="arrow" className="size-3.5" /></Link>; break;
+    case 'joined':
+    case 'staff': control = <Link to={`/spaces/${space.slug}`} className={wide} aria-label={t('Sections.openSpace', { name: space.name })}>{t('Sections.open')} <Icon name="arrow" className="size-3.5" /></Link>; break;
     case 'can-join': control = <button type="button" className={wide} disabled={join.isPending} onClick={() => join.mutate()} aria-label={t('Sections.joinSpaceLabel', { name: space.name })}>{join.isPending ? t('Sections.joining') : t('Sections.joinSpace')} <Icon name="arrow" className="size-3.5" /></button>; break;
     case 'apply': control = <Link to="/lab/apply" className={wide} aria-label={t('Sections.applyLabel', { name: space.name })}>{t('Sections.apply')}</Link>; break;
     case 'invite-only': control = <span className="inline-flex w-full items-center justify-center gap-1.5 py-2 text-xs text-text/85"><Icon name="lock" className="size-3.5" />{t('Sections.inviteOnly')}</span>; break;

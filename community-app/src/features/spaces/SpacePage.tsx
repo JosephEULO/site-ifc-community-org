@@ -12,7 +12,7 @@ import { HeroBanner, PAGE_BANNER_HEIGHT } from '../hero/HeroBanner';
 import { EditableAbout } from '../admin/EditableAbout';
 import { PageAdminPanel } from '../admin/PageAdminPanel';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
-import { isSuperAdmin } from '@/core/permissions';
+import { isSpaceInsider, isSuperAdmin } from '@/core/permissions';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { eventDate, formatCount } from '@/core/format';
@@ -71,7 +71,7 @@ export function SpacePage() {
   const { space, canParticipate, posts } = data;
   const vis = visibilityLabel[space.visibility];
   const activityOn = spaceModuleOn(space, 'activity');
-  const canSeePosts = activityOn && (canParticipate || space.visibility === 'public' || viewer.spaceIds.includes(space.id));
+  const canSeePosts = activityOn && (canParticipate || space.visibility === 'public' || isSpaceInsider(viewer, space));
   // Tabs the super-admin switched off disappear (their data is kept).
   const featureTabs = roomFeatureTabs(space);
   const liveTab = featureTabs.includes('Live');
