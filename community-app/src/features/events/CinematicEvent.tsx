@@ -258,18 +258,18 @@ function GoingStrip({ event: e }: { event: CommunityEvent }) {
           {people.map((p) => {
             const role = roleShort(byId.get(p.id));
             return (
-              <li key={p.id} className="w-[4.75rem] shrink-0 text-center">
+              <li key={p.id} className="w-[5.5rem] shrink-0 text-center">
                 <Link to={`/members/${p.handle}`} className="group flex flex-col items-center gap-1.5">
                   <Avatar member={p} size="feature" />
-                  <span className="w-full truncate text-[13px] font-semibold group-hover:text-tungsten">{p.displayName.split(' ')[0]}</span>
-                  <span className="sr-only">{p.displayName}</span>
-                  {role && <span className="w-full truncate text-[11px] font-bold uppercase tracking-wider text-tungsten">{role}</span>}
+                  {/* Names and roles are never cut off (Joey's rule): they wrap instead. */}
+                  <span className="w-full break-words text-[13px] font-semibold leading-tight group-hover:text-tungsten">{p.displayName}</span>
+                  {role && <span className="w-full break-words text-[11px] font-bold uppercase leading-tight tracking-wider text-tungsten">{role}</span>}
                 </Link>
               </li>
             );
           })}
           {more > 0 && (
-            <li className="w-[4.75rem] shrink-0 text-center">
+            <li className="w-[5.5rem] shrink-0 text-center">
               <span className="mx-auto grid size-16 place-items-center rounded-[22%] border border-dashed border-line bg-surface-2 text-[15px] font-semibold text-muted">+{more}</span>
               <span className="mt-1.5 block text-[13px] text-muted">{t('CinematicEvent.more')}</span>
             </li>
@@ -322,8 +322,8 @@ function HostCard({ memberId }: { memberId: string }) {
       <div className="mt-3 flex items-center gap-3">
         <Avatar member={host} size="row" to={`/members/${host.handle}`} />
         <div className="min-w-0 flex-1">
-          <Link to={`/members/${host.handle}`} className="block truncate font-semibold hover:text-tungsten">{host.displayName}</Link>
-          {role && <span className="block truncate text-sm text-muted">{role}</span>}
+          <Link to={`/members/${host.handle}`} className="block break-words font-semibold hover:text-tungsten">{host.displayName}</Link>
+          {role && <span className="block break-words text-sm text-muted">{role}</span>}
         </div>
         <Link to={`/members/${host.handle}`} className="shrink-0 rounded-lg border border-line px-3 py-1.5 text-sm font-semibold hover:border-muted">{t('CinematicEvent.profile')}<span className="sr-only">: {host.displayName}</span></Link>
       </div>
