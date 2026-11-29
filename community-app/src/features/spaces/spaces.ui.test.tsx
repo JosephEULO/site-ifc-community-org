@@ -43,19 +43,21 @@ describe('Rooms UI', () => {
     useSession.setState({ accountId: 'member' });
     const user = userEvent.setup();
     renderAt('/spaces');
-    const card = (await screen.findByRole('heading', { name: "Writers' Room" })).closest('li')!;
-    const join = within(card).getByRole('button', { name: "Join Writers' Room" });
+    // Find the card again after each press: the list can re-render its cards once a join or leave lands.
+    await screen.findByRole('heading', { name: "Writers' Room" });
+    const card = () => screen.getByRole('heading', { name: "Writers' Room" }).closest('li')!;
+    const join = within(card()).getByRole('button', { name: "Join Writers' Room" });
     expect(join).toHaveTextContent(/^Join$/);
     await user.click(join);
-    const joined = await within(card).findByRole('button', { name: "Joined Writers' Room. Press to leave" });
+    await waitFor(() => expect(within(card()).getByRole('button', { name: "Joined Writers' Room. Press to leave" })).toBeEnabled());
+    const joined = within(card()).getByRole('button', { name: "Joined Writers' Room. Press to leave" });
     expect(joined).toHaveTextContent(/^Joined$/);
-    await waitFor(() => expect(joined).toBeEnabled()); // the join finishes before the button takes a press
     await user.click(joined);
-    const confirm = within(card).getByRole('button', { name: "Press again to leave Writers' Room" });
+    await waitFor(() => expect(within(card()).getByRole('button', { name: "Press again to leave Writers' Room" })).toBeEnabled());
+    const confirm = within(card()).getByRole('button', { name: "Press again to leave Writers' Room" });
     expect(confirm).toHaveTextContent('Leave?');
-    await waitFor(() => expect(confirm).toBeEnabled());
     await user.click(confirm);
-    expect(await within(card).findByRole('button', { name: "Join Writers' Room" })).toBeInTheDocument();
+    await waitFor(() => expect(within(card()).getByRole('button', { name: "Join Writers' Room" })).toBeInTheDocument());
   });
 
   it('switches tabs with the keyboard and lists Room events', async () => {
