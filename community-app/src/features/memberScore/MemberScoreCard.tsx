@@ -75,12 +75,12 @@ function ScoreRing({ score, label }: { score: number; label: string }) {
   const motion = 'duration-1000 ease-out motion-reduce:transition-none';
   return (
     <div role="img" aria-label={label} className="relative grid size-32 shrink-0 place-items-center">
-      <span aria-hidden className="absolute inset-3 rounded-full bg-tungsten/10 blur-xl" />
+      <span aria-hidden className="absolute inset-3 rounded-full bg-score-ring-from/15 blur-xl" />
       <svg viewBox="0 0 100 100" aria-hidden className="absolute inset-0 size-full -rotate-90 overflow-visible">
         <defs>
           <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" style={{ stopColor: 'var(--color-tungsten)' }} />
-            <stop offset="100%" style={{ stopColor: 'var(--color-score-posts)' }} />
+            <stop offset="0%" style={{ stopColor: 'var(--color-score-ring-from)' }} />
+            <stop offset="100%" style={{ stopColor: 'var(--color-score-ring-to)' }} />
           </linearGradient>
         </defs>
         {/* 40 small ticks around the track, like a dial. */}
@@ -90,12 +90,12 @@ function ScoreRing({ score, label }: { score: number; label: string }) {
         ))}
         <circle cx="50" cy="50" r={r} fill="none" strokeWidth="8" className="stroke-surface-2" />
         <circle cx="50" cy="50" r={r} fill="none" strokeWidth="8" strokeLinecap="round" stroke={`url(#${gradId})`}
-          className={`drop-shadow-[0_0_4px_var(--color-tungsten)] transition-[stroke-dashoffset] ${motion}`}
+          className={`drop-shadow-[0_0_4px_var(--color-score-ring-from)] transition-[stroke-dashoffset] ${motion}`}
           strokeDasharray={c} strokeDashoffset={c * (1 - shown / 100)} />
         {/* Always drawn, so it starts at 12 o'clock and rides the arc as it fills (Code check L1). Hidden at zero. */}
         <g className={clsx('transition-[transform,opacity]', motion, shown > 0 ? 'opacity-100' : 'opacity-0')}
           style={{ transform: `rotate(${(shown / 100) * 360}deg)`, transformOrigin: '50px 50px' }}>
-          <circle cx={50 + r} cy="50" r="5" className="fill-tungsten/30" />
+          <circle cx={50 + r} cy="50" r="5" className="fill-score-ring-from/35" />
           <circle cx={50 + r} cy="50" r="2.6" className="fill-text" />
         </g>
       </svg>
@@ -120,13 +120,13 @@ function ScoreCard({ score, className }: { score: MemberScore; className?: strin
   const next = nextSteps(score, 1)[0];
   const gain = next && available ? Math.max(1, Math.round(((next.max - next.points) * 100) / available)) : 0;
   return (
-    <StudioCard aria-labelledby={titleId} className={clsx('relative flex flex-col gap-5 overflow-hidden p-5', className)}>
+    <StudioCard aria-labelledby={titleId} className={clsx('relative flex flex-col gap-5 overflow-hidden p-5 text-text', className)}>
       {/* A soft gold light behind the ring. Decorative. */}
-      <span aria-hidden className="pointer-events-none absolute -start-16 -top-16 size-56 rounded-full bg-tungsten/10 blur-3xl" />
+      <span aria-hidden className="pointer-events-none absolute -start-16 -top-16 size-56 rounded-full bg-score-ring-from/10 blur-3xl" />
       <div className="relative flex flex-wrap items-center gap-x-5 gap-y-3">
         <ScoreRing score={score.score} label={t('meter', { name, score: score.score })} />
         <div className="min-w-0 flex-1 basis-40">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-tungsten/40 bg-tungsten/10 px-2.5 py-0.5 text-xs font-semibold text-tungsten">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-score-ring-from/50 bg-score-ring-from/15 px-2.5 py-0.5 text-xs font-semibold text-tungsten">
             <Icon name="spark" className="size-3.5" />{t(`levels.${scoreLevel(score.score)}`)}
           </span>
           <h2 id={titleId} className="mt-2 break-words font-display text-2xl leading-tight">{t('title', { name })}</h2>
@@ -161,7 +161,7 @@ function ScoreCard({ score, className }: { score: MemberScore; className?: strin
                   </div>
                   <div aria-hidden className="h-2 overflow-hidden rounded-full bg-surface-2 shadow-[inset_0_1px_2px_rgba(0,0,0,0.35)]">
                     {pct > 0 && (
-                      <div className="h-full rounded-full bg-linear-to-r from-(--hue)/55 to-(--hue) shadow-[0_0_8px_-1px_var(--hue)]" style={{ width: `${Math.max(pct, 4)}%` }} />
+                      <div className="h-full rounded-full bg-linear-to-r from-(--hue)/80 to-(--hue) shadow-[0_0_8px_-1px_var(--hue)]" style={{ width: `${Math.max(pct, 4)}%` }} />
                     )}
                   </div>
                 </div>
@@ -171,8 +171,8 @@ function ScoreCard({ score, className }: { score: MemberScore; className?: strin
         </ul>
       </div>
       {next && (
-        <Link to={TIP_LINKS[next.key]} className="group relative flex items-center gap-3 rounded-xl border border-tungsten/40 bg-linear-to-br from-tungsten/15 via-tungsten/5 to-transparent p-3.5 text-sm transition hover:border-tungsten motion-reduce:transition-none">
-          <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-tungsten to-score-posts text-ink shadow-[0_0_14px_-2px_var(--color-tungsten)]">
+        <Link to={TIP_LINKS[next.key]} className="group relative flex items-center gap-3 rounded-xl border border-tungsten/40 bg-linear-to-br from-score-ring-from/15 via-score-ring-from/5 to-transparent p-3.5 text-sm transition hover:border-tungsten motion-reduce:transition-none">
+          <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-score-ring-from to-score-ring-to text-black/80 shadow-[0_0_14px_-2px_var(--color-score-ring-from)]">
             <Icon name="spark" className="size-[18px] [stroke-width:2.2]" />
           </span>
           <span className="min-w-0 flex-1 break-words">

@@ -43,6 +43,9 @@
   --color-score-projects: #f08fd0;
   --color-score-challenges: #fcc01a;
   --color-score-events: #ffa94d;
+  /* The ring, its glow and the tip's badge: a bright gold-to-coral. Decorative (the number beside it says the score). */
+  --color-score-ring-from: #fcc01a;
+  --color-score-ring-to: #ff8a65;
 
   /* Profile category accents (also referenced by the taxonomy config) */
   --color-cat-actor: #df9a7f;
@@ -75,13 +78,16 @@
   --color-danger: #b3261e;
   --color-success: #2e6b30;
   --color-love: #c2263a;
-  --color-score-profile: #6b4fd6;
-  --color-score-posts: #c2410c;
-  --color-score-comments: #1d6fc2;
-  --color-score-connections: #0f7c68;
-  --color-score-projects: #a8327f;
-  --color-score-challenges: #836102;
-  --color-score-events: #b45309;
+  /* Clean, bright hues on the light card (Joey, Nov 29: the first ones looked "too muddy"); still 3:1 or more. */
+  --color-score-profile: #7c5cff;
+  --color-score-posts: #e8551f;
+  --color-score-comments: #2b7de9;
+  --color-score-connections: #0d9373;
+  --color-score-projects: #d23c9f;
+  --color-score-challenges: #a87400;
+  --color-score-events: #d9650a;
+  --color-score-ring-from: #f5b000;
+  --color-score-ring-to: #f0592b;
   --color-cat-actor: #9c3f22;
   --color-cat-artist: #5a4ba3;
   --color-cat-filmmaker: #836102;
@@ -111,6 +117,8 @@
   --color-score-projects: #f08fd0;
   --color-score-challenges: #fcc01a;
   --color-score-events: #ffa94d;
+  --color-score-ring-from: #fcc01a;
+  --color-score-ring-to: #ff8a65;
   --color-cat-actor: #df9a7f;
   --color-cat-artist: #b7aee3;
   --color-cat-filmmaker: #fcc01a;
