@@ -11,7 +11,7 @@ import { auditStatement } from '../audit.js';
 import { Problems, raiseProblems, btrim, chars } from '../rules/profile.js';
 import { cleanRichText, richTextProblems, detectLang } from '../rules/content.js';
 import { viewerOf, byIds, canModerateSpace } from '../posts.js';
-import { memberCard, seesFullProfile } from '../profiles.js';
+import { memberCards } from '../profiles.js';
 import { watcher, readableFilms, filmRows } from './films.js';
 
 export const ROOM_FEATURE_IDS = ['welcome', 'resources', 'rough_cuts', 'challenges', 'casting_jobs', 'live', 'room_chat', 'showcase'];
@@ -58,6 +58,7 @@ async function saveWelcome({ env, actor, request, params }) {
     const v = await viewerOf(env, actor);
     const s = await liveSpace(env, params.id);
     if (!s || !(await canSeeSpace(env, v, s)) || !canEditRoom(v, s)) refuse("You can't change this Room's welcome.");
+    if (!(await roomFeatureOn(env, s.id, 'welcome'))) refuse("This Room's welcome is switched off.");
     const body = cleanRichText(String(text ?? ''));
     const next = body.trim() === '' ? null : body;
     if (next) raiseProblems(richTextProblems(next, 1500, 'A welcome'));
@@ -79,6 +80,7 @@ async function saveJobDepartments({ env, actor, request, params }) {
     const v = await viewerOf(env, actor);
     const s = await liveSpace(env, params.id);
     if (!s || !(await canSeeSpace(env, v, s)) || !canEditRoom(v, s)) refuse("You can't change this Room's job departments.");
+    if (!(await roomFeatureOn(env, s.id, 'casting_jobs'))) refuse("This Room's Casting & Jobs tab is switched off.");
     if (!Array.isArray(d.departments) || d.departments.length > 20) refuse('Pick up to 20 departments.');
     const clean = [...new Set(d.departments.map((x) => btrim(String(x ?? ''))).filter((x) => x !== ''))];
     if (clean.some((x) => chars(x) > 60)) refuse('Keep each department to 60 characters.');
@@ -118,13 +120,10 @@ async function roomShowcase({ env, actor, params }) {
       and p.portfolio is not null and p.portfolio not in ('', '{}', 'null')
     order by p.display_name, p.handle limit 60`).bind(s.id, v.demo ? 1 : 0).all()).results;
   const roles = await byIds(env, 'select profile_id, role_id, rank, display_label from profile_roles where profile_id in ({ids}) order by rank', people.map((p) => p.id));
-  const out = [];
-  for (const p of people) {
-    if (!(await seesFullProfile(env, actor, p.id))) continue;
-    const card = await memberCard(env, actor, p, roles.filter((r) => r.profile_id === p.id).map(({ profile_id: _x, ...r }) => r));
-    out.push({ ...card, portfolio: parse(p.portfolio) ?? {} });
-  }
-  return json(out);
+  const rolesById = new Map(people.map((p) => [p.id, roles.filter((r) => r.profile_id === p.id).map(({ profile_id: _x, ...r }) => r)]));
+  // Signed in, so every card is a full one (seesFullProfile). Batched like the member directory (code check M1).
+  const cards = await memberCards(env, actor, people, rolesById);
+  return json(cards.map((card, i) => ({ ...card, portfolio: parse(people[i].portfolio) ?? {} })));
 }
 
 // Room Chat ------------------------------------------------------------------------------------------------------------

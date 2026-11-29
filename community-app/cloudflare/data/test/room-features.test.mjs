@@ -59,6 +59,9 @@ test('every Room feature starts off, and only the Super Admin can switch one on'
 });
 
 test('the Pinned Welcome: the Room moderator and the team can set it, members cannot, and it comes with the Room', async () => {
+  // Switched off, nobody can write one (code check L2).
+  assert.equal((await post(host, `/spaces/${OPEN}/welcome`, { text: 'Hello' })).status, 400);
+  await turn(admin, OPEN, 'welcome', true);
   assert.equal((await post(ana, `/spaces/${OPEN}/welcome`, { text: 'Hello' })).status, 400);
   const saved = await post(host, `/spaces/${OPEN}/welcome`, { text: '  Welcome to the **Editors Room**. Be kind.  ' });
   assert.equal(saved.status, 200);
@@ -72,6 +75,8 @@ test('the Pinned Welcome: the Room moderator and the team can set it, members ca
 });
 
 test('job departments: cleaned, at most 20, moderators and the team only', async () => {
+  assert.equal((await post(host, `/spaces/${OPEN}/job-departments`, { departments: ['Editorial'] })).status, 400);
+  await turn(admin, OPEN, 'casting_jobs', true);
   assert.equal((await post(ben, `/spaces/${OPEN}/job-departments`, { departments: ['Editorial'] })).status, 400);
   const r = await post(host, `/spaces/${OPEN}/job-departments`, { departments: [' Editorial ', 'Post', 'Editorial', '', 'Cast'] });
   assert.equal(r.status, 200);
