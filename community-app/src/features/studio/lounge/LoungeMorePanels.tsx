@@ -5,7 +5,7 @@
 import { keepAcrossVersions } from '@/core/query/keepAcrossVersions';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
-import { DEFAULT_BANNER_SHADE, getSpaceEvents, getSpaceMembers, setPageAbout, setPageShowAvatar, setSpaceBannerShade, setSpacePicture, spaceIcon } from '@/core/api';
+import { DEFAULT_BANNER_SHADE, getSpaceEvents, isModuleOn, getSpaceMembers, setPageAbout, setPageShowAvatar, setSpaceBannerShade, setSpacePicture, spaceIcon } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { getRole } from '@/core/taxonomy';
@@ -124,20 +124,25 @@ export function LoungeAdmin({ space, onEditAbout }: { space: Space; onEditAbout:
   const bannerShade = space.cover.shade ?? DEFAULT_BANNER_SHADE;
   const icon = spaceIcon(space);
   const showAvatar = space.showAvatar !== false;
+  // Room picture = banner (switch room_banner_picture): no separate picture to manage, same as each Room's Admin tab.
+  const bannerPicture = isModuleOn('room_banner_picture');
   const { t } = useT('studioLounge');
+  const { t: tSpaces } = useT('spaces');
   return (
     <PageAdminPanel
       ownerLabel={t('More.owner', { name: space.name })}
       pictureOwner={{ kind: 'space', id: space.id }}
       banner={{ current: space.cover, shade: bannerShade, onSave: async (p) => refresh(await setSpacePicture(viewer, space.id, 'banner', p)), onSaveShade: async (v) => refresh(await setSpaceBannerShade(viewer, space.id, v)) }}
       slides={{ owner: { kind: 'space', id: space.id }, banner: space.cover, bannerShade, pageHasTitle: true, onChanged: refresh }}
-      picture={{ current: icon, initials: space.name.slice(0, 2), onSave: async (p) => refresh(await setSpacePicture(viewer, space.id, 'avatar', p)) }}
-      pictureToggle={{
+      picture={bannerPicture ? undefined : { current: icon, initials: space.name.slice(0, 2), onSave: async (p) => refresh(await setSpacePicture(viewer, space.id, 'avatar', p)) }}
+      pictureToggle={bannerPicture ? undefined : {
         checked: showAvatar, label: t('More.showPicture'),
         hint: t('More.showPictureHint'),
         onChange: async (on) => refresh(await setPageShowAvatar(viewer, { kind: 'space', id: space.id }, on)),
       }}
       about={{ onEdit: onEditAbout }}
-    />
+    >
+      {bannerPicture && <p data-banner-picture-note className="text-xs text-muted">{tSpaces('SpacePage.bannerPictureNote')}</p>}
+    </PageAdminPanel>
   );
 }

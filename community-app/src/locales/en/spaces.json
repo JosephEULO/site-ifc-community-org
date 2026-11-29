@@ -115,7 +115,7 @@
     "listPrivateBody": "Only members of this Room can see who else is here.",
     "pictureToggle": "Show the Room picture over the banner",
     "pictureToggleHint": "On by default. Off: the banner shows without the square Room picture.",
-    "bannerPictureNote": "Every Room’s picture is its banner, and Room pages show the banner without a picture over it. A Super Admin can change this in Admin, Modules.",
+    "bannerPictureNote": "Every Room’s picture is its banner, and Room pages show the banner without a picture over it. A Super Admin can change this in Admin, Modules. To change a Room’s picture, change its banner.",
     "noEventsTitle": "No events scheduled",
     "noEventsBody": "Events for this Room will show up here."
   },
