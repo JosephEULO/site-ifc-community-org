@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -49,9 +49,11 @@ describe('Rooms UI', () => {
     await user.click(join);
     const joined = await within(card).findByRole('button', { name: "Joined Writers' Room. Press to leave" });
     expect(joined).toHaveTextContent(/^Joined$/);
+    await waitFor(() => expect(joined).toBeEnabled()); // the join finishes before the button takes a press
     await user.click(joined);
     const confirm = within(card).getByRole('button', { name: "Press again to leave Writers' Room" });
     expect(confirm).toHaveTextContent('Leave?');
+    await waitFor(() => expect(confirm).toBeEnabled());
     await user.click(confirm);
     expect(await within(card).findByRole('button', { name: "Join Writers' Room" })).toBeInTheDocument();
   });
