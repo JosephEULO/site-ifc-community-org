@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import { keepAcrossVersions } from '@/core/query/keepAcrossVersions';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -7,7 +8,7 @@ import { canManageInvites, getSpace, getSpaceEvents, getSpaceMembers, isModuleOn
 import { SpaceInvitesPanel } from './SpaceInvites';
 import { InviteMemberCard, SpaceTopics, useMarkSpaceRead } from './SpaceExtras';
 import { canEditSpaceAbout } from '@/core/permissions';
-import { HeroBanner } from '../hero/HeroBanner';
+import { HeroBanner, PAGE_BANNER_HEIGHT } from '../hero/HeroBanner';
 import { EditableAbout } from '../admin/EditableAbout';
 import { PageAdminPanel } from '../admin/PageAdminPanel';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
@@ -98,8 +99,9 @@ export function SpacePage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <HeroBanner banner={space.cover} shade={space.cover.shade ?? DEFAULT_BANNER_SHADE} hero={space.hero} label={space.name} showAdminNotes={isSuperAdmin(viewer)} className="min-h-[260px] w-full border border-line sm:letterbox sm:min-h-0">
-        <div className="absolute inset-0 flex flex-col justify-end gap-3 p-6 sm:p-10">
+      <HeroBanner banner={space.cover} shade={space.cover.shade ?? DEFAULT_BANNER_SHADE} hero={space.hero} label={space.name} showAdminNotes={isSuperAdmin(viewer)} className="w-full border border-line">
+        {/* Same height as the Indie Film Lab banner (Joey, 2026-11-29). */}
+        <div className={clsx('relative z-10 flex flex-col justify-end gap-3 p-6 sm:p-10', PAGE_BANNER_HEIGHT)}>
           <div className="flex flex-wrap items-center gap-3">
             {/* No Room picture over the banner: a Room's picture is its banner (Joey, 2026-11-28: "Have the room avatar
                 photo off by default in the room its self", "These are permant changes I want"). */}

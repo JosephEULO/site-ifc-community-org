@@ -24,6 +24,13 @@ import { useSliderRevolution } from './sliderRevolution';
 const PREVIEW = typeof __PREVIEW_BUILD__ !== 'undefined' && __PREVIEW_BUILD__;
 const TRANSITION_MS = 700;
 
+/**
+ * The height of a page's big banner: the Indie Film Lab's (at least 400px on phones, 420px from sm up, taller only if
+ * the words inside need it). Room pages use the same (Joey, 2026-11-29: "Banners in Rooms should be the same height as
+ * the Banner in Indie Film Lab"). Put it on the banner's content box, which sits in the flow inside HeroBanner.
+ */
+export const PAGE_BANNER_HEIGHT = 'min-h-[400px] sm:min-h-[420px]';
+
 export interface HeroBannerProps {
   /** The single banner picture: shown on its own until slides are added. */
   banner: MockStill;

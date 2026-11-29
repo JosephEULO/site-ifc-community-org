@@ -11,7 +11,7 @@ import type { MockStill } from '@/core/types';
 import { FILM_ICON_HOVER, FilmIcon, Icon, Reveal, type FilmArt } from '@/design-system';
 import { PageAdminPanel } from '../admin/PageAdminPanel';
 import { PostCard } from '../feed/PostCard';
-import { HeroBanner } from '../hero/HeroBanner';
+import { HeroBanner, PAGE_BANNER_HEIGHT } from '../hero/HeroBanner';
 import { SharePrompt } from '../media/SharePrompt';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
 import { useSiteHeroes, useSiteImages } from '../media/useSiteImages';
@@ -110,7 +110,7 @@ export function LabPageCinematic() {
           ? <div aria-hidden className="lab-hero-fade pointer-events-none absolute inset-0" />
           : <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-black/5 rtl:bg-gradient-to-l" />}
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-ink to-transparent" />
-        <div className="relative z-10 flex min-h-[400px] flex-col justify-center gap-4 px-6 py-10 sm:min-h-[420px] sm:px-14 sm:py-12">
+        <div className={clsx('relative z-10 flex flex-col justify-center gap-4 px-6 py-10 sm:px-14 sm:py-12', PAGE_BANNER_HEIGHT)}>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-tungsten">
             {t('LabPage.eyebrow')}<span aria-hidden className="ms-4 inline-block h-px w-12 bg-tungsten/70 align-middle" />
           </p>
