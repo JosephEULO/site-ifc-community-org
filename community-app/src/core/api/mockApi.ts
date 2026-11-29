@@ -926,13 +926,14 @@ export function isDefaultSpace(space: Space): boolean {
 export type JoinState = 'joined' | 'staff' | 'can-join' | 'sign-in' | 'apply' | 'invite-only' | 'needs-tier';
 
 /**
- * What the viewer can do about membership in a Space. "staff": the Room's own moderators and Super Admins who aren't
- * members are inside it already (Joey, Nov 29), so they get no Join or Apply button.
+ * What the viewer can do about membership in a Space. "staff": in a private or application-only Room (the Lab), its own
+ * moderators and Super Admins who aren't members are inside it already (Joey, Nov 29), so they get no Join, Apply or
+ * invite-only label. Open Rooms keep their Join button for them (Governor 106: "Join Room + Unfeature on one line").
  */
 export function joinState(claimed: Viewer, space: Space): JoinState {
   const viewer = trusted(claimed);
   if (viewer.spaceIds.includes(space.id)) return 'joined';
-  if (isSpaceStaffOnly(viewer, space)) return 'staff';
+  if ((space.visibility === 'private' || space.visibility === 'application') && isSpaceStaffOnly(viewer, space)) return 'staff';
   if (!viewer.member) return space.visibility === 'application' ? 'apply' : 'sign-in';
   if (space.visibility === 'application') return 'apply';
   if (space.visibility === 'private') return 'invite-only';
