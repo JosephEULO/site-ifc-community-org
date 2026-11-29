@@ -9,7 +9,7 @@ import { anyone, staffMayEditProfile } from '../policies.js';
 import { json, readJson } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { Problems, raiseProblems, pictureProblem, btrim } from '../rules/profile.js';
-import { viewerOf, seePost, spaceRows } from '../posts.js';
+import { viewerOf, looksAfterSpace, seePost, spaceRows } from '../posts.js';
 import { loadProfileRow, profileIsPublic } from '../profiles.js';
 import { moduleAccessFor, meetsTier } from './community.js';
 import { chatPhotosOn, deleteForMeOn } from './chat.js';
@@ -295,7 +295,7 @@ async function setMemberPicture({ env, actor, params, request }) {
 /** private.can_see_space, with the demo and trash rules on spaces (the row an update can reach). */
 async function canSeeSpace(env, v, s) {
   if (!s || (s.trashed_at && !v.superAdmin) || (s.is_demo === 1 && !v.demo)) return false;
-  if (s.visibility !== 'private' || v.superAdmin) return true;
+  if (s.visibility !== 'private' || v.superAdmin || looksAfterSpace(v, s.id)) return true;
   return v.signedIn && Boolean(await env.DB.prepare('select 1 from space_members where space_id = ?1 and profile_id = ?2').bind(s.id, v.id).first());
 }
 

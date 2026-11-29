@@ -101,3 +101,12 @@ test('View as drops it: a Super Admin viewing as a member level reads like an ou
   assert.ok(!sees.includes(labPost) && !sees.includes(clubPost));
   await w.db.prepare("update community_modules set enabled = 0 where id = 'view_as'").run();
 });
+
+test('a private Room\'s own moderator who isn\'t a member can open the Room and its member list (Code check M1)', async () => {
+  const room = await w.call('/spaces/by-slug/club', { token: roomMod.token });
+  assert.equal(room.body?.id, CLUB, JSON.stringify(room.body));
+  const people = await w.call(`/spaces/${CLUB}/members`, { token: roomMod.token });
+  assert.ok(Array.isArray(people.body) && people.body.some((p) => p.id === member.id), JSON.stringify(people.body));
+  assert.equal((await w.call('/spaces/by-slug/club', { token: outsider.token })).body, null, 'outsiders still can\'t see a private Room');
+  assert.equal((await w.call(`/spaces/${CLUB}/members`, { token: outsider.token })).body, null);
+});

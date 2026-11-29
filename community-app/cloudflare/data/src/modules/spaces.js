@@ -9,7 +9,7 @@ import { memberCard } from '../profiles.js';
 import { notifyStatements } from '../notify.js';
 import { Problems, raiseProblems, btrim, chars } from '../rules/profile.js';
 import { cleanRichText, richTextProblems } from '../rules/content.js';
-import { viewerOf, spaceRows, authorCards, byIds } from '../posts.js';
+import { viewerOf, looksAfterSpace, spaceRows, authorCards, byIds } from '../posts.js';
 import { canEditProfile } from './members.js';
 import { pushForNotificationStatements } from '../push.js';
 
@@ -31,14 +31,14 @@ const liveSpace = (env, id) => env.DB.prepare('select * from spaces where id = ?
 /** private.can_see_space, with the demo and trash rules on spaces. */
 async function canSeeSpace(env, v, s) {
   if (!s || s.trashed_at || (s.is_demo === 1 && !v.demo)) return false;
-  return s.visibility !== 'private' || v.superAdmin || (await isMember(env, v, s.id));
+  return s.visibility !== 'private' || v.superAdmin || looksAfterSpace(v, s.id) || (await isMember(env, v, s.id));
 }
 
 /** private.can_see_space_members */
 async function canSeeMembers(env, v, s) {
   if (v.superAdmin) return true;
   if (!(await moduleOnFor(env, s.id, 'members_list'))) return false;
-  return (await isMember(env, v, s.id)) || ((s.visibility === 'public' || s.visibility === 'members') && v.signedIn);
+  return looksAfterSpace(v, s.id) || (await isMember(env, v, s.id)) || ((s.visibility === 'public' || s.visibility === 'members') && v.signedIn);
 }
 
 /** private.can_manage_invites */

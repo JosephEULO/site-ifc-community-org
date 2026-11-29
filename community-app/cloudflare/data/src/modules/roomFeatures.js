@@ -10,7 +10,7 @@ import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { Problems, raiseProblems, btrim, chars } from '../rules/profile.js';
 import { cleanRichText, richTextProblems, detectLang } from '../rules/content.js';
-import { viewerOf, byIds, canModerateSpace } from '../posts.js';
+import { viewerOf, byIds, canModerateSpace, looksAfterSpace } from '../posts.js';
 import { memberCards } from '../profiles.js';
 import { watcher, readableFilms, filmRows } from './films.js';
 
@@ -37,7 +37,7 @@ const isMember = async (env, v, spaceId) => v.signedIn && Boolean(await env.DB.p
 /** private.can_see_space, as spaces.js has it: demo and trashed Rooms hidden, private Rooms only for members and the Super Admin. */
 async function canSeeSpace(env, v, s) {
   if (!s || s.trashed_at || (s.is_demo === 1 && !v.demo)) return false;
-  return s.visibility !== 'private' || v.superAdmin || (await isMember(env, v, s.id));
+  return s.visibility !== 'private' || v.superAdmin || looksAfterSpace(v, s.id) || (await isMember(env, v, s.id));
 }
 
 /** The Room, when the reader may see it and the feature is on; otherwise null (the app shows nothing). */
