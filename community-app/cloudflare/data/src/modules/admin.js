@@ -13,6 +13,7 @@ import { newAccountStatements } from '../auth/accounts.js';
 import { Problems, btrim, chars, handleTaken, isReservedHandle } from '../rules/profile.js';
 import { cleanRichText, richTextProblems } from '../rules/content.js';
 import { spaceRows, byIds } from '../posts.js';
+import { ROOM_FEATURE_IDS } from './roomFeatures.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -23,7 +24,8 @@ const isId = (s) => typeof s === 'string' && /^[0-9a-f-]{36}$/i.test(s);
 const parse = (s) => { if (s == null) return null; try { return JSON.parse(s); } catch { return null; } };
 const nameOf = async (env, id) => (await env.DB.prepare('select display_name from profiles where id = ?1').bind(id).first())?.display_name ?? 'a member';
 const TIERS = ['community', 'storyteller', 'talent', 'filmmaker', 'studio'];
-const SPACE_MODULE_IDS = ['activity', 'events', 'members_list', 'discussions']; // space_modules_module_id_check
+// The Room features (roomFeatures.js, Nov 29) join the four first switches; for those 8 a missing row means off.
+const SPACE_MODULE_IDS = ['activity', 'events', 'members_list', 'discussions', ...ROOM_FEATURE_IDS]; // space_modules_module_id_check
 const DENIED = 'Only the Super Admin can change this.';
 
 /** A role row as supabaseAdmin.ts's RoleRow reads it. */

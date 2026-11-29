@@ -27,6 +27,7 @@ import { projectDetailRoutes } from './modules/projectDetails.js';
 import { listingRoutes } from './modules/listings.js';
 import { filmRoutes } from './modules/films.js';
 import { roughCutEventRoutes } from './modules/roughCutEvents.js';
+import { roomFeatureRoutes } from './modules/roomFeatures.js';
 import { challengeRoutes } from './modules/challenges.js';
 import { liveRoutes } from './modules/live.js';
 import { outreachRoutes } from './modules/outreach.js';
@@ -45,7 +46,7 @@ export { PresenceRoom };
 
 /** POST routes that only read, allowed while a Super Admin views the site as a member level. Signing out works too. */
 const VIEW_AS_READS = new Set(['/media/can-read', '/media/video-link', '/members/find', '/talent/find', '/translate', '/auth/sign-out']);
-export const router = createRouter([...coreRoutes, ...authRoutes, ...signinMoreRoutes, ...tryPageRoutes, ...onboardingRoutes, ...onboardingCardRoutes, ...frontSiteRoutes, ...memberRoutes, ...contentRoutes, ...labRoutes, ...spaceRoutes, ...peopleRoutes, ...chatRoutes, ...supportRoutes, ...adminRoutes, ...operationsRoutes, ...servicesRoutes, ...eventRoutes, ...communityRoutes, ...resourceRoutes, ...projectRoutes, ...projectDetailRoutes, ...listingRoutes, ...filmRoutes, ...roughCutEventRoutes, ...challengeRoutes, ...liveRoutes, ...outreachRoutes, ...extrasRoutes, ...guideRoutes, ...translateRoutes, ...mediaRoutes, ...tmdbRoutes, ...billingRoutes, ...statsRoutes, ...senderRoutes, ...legalRoutes]);
+export const router = createRouter([...coreRoutes, ...authRoutes, ...signinMoreRoutes, ...tryPageRoutes, ...onboardingRoutes, ...onboardingCardRoutes, ...frontSiteRoutes, ...memberRoutes, ...contentRoutes, ...labRoutes, ...spaceRoutes, ...roomFeatureRoutes, ...peopleRoutes, ...chatRoutes, ...supportRoutes, ...adminRoutes, ...operationsRoutes, ...servicesRoutes, ...eventRoutes, ...communityRoutes, ...resourceRoutes, ...projectRoutes, ...projectDetailRoutes, ...listingRoutes, ...filmRoutes, ...roughCutEventRoutes, ...challengeRoutes, ...liveRoutes, ...outreachRoutes, ...extrasRoutes, ...guideRoutes, ...translateRoutes, ...mediaRoutes, ...tmdbRoutes, ...billingRoutes, ...statsRoutes, ...senderRoutes, ...legalRoutes]);
 
 export default {
   // The scheduled jobs (piece 11): emails, the newsletter and pushes every minute, guide jobs every 10 minutes, the daily

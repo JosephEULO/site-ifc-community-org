@@ -182,6 +182,7 @@ const challengeRow = (c, entryCount, mine) => ({
   id: c.id, slug: c.slug, title: c.title, kind: c.kind, summary: c.summary, brief: c.brief, rules: c.rules, prize: c.prize, kickoff_at: c.kickoff_at,
   production_starts_at: c.production_starts_at, production_ends_at: c.production_ends_at, deadline_at: c.deadline_at, screening_at: c.screening_at,
   kickoff_location: c.kickoff_location, screening_location: c.screening_location, kickoff_event_id: c.kickoff_event_id, screening_event_id: c.screening_event_id,
+  space_id: c.space_id ?? null,
   ...Object.fromEntries(BOOLS.map((k) => [k, c[k] === 1])), entry_count: entryCount, my_entry: mine,
 });
 
@@ -292,6 +293,12 @@ async function saveChallenge(env, actor, request, id) {
     kickoff_location: place(d.kickoffLocation), screening_location: place(d.screeningLocation), published: (boolArg(d.published) ?? true) ? 1 : 0,
   };
   // The table's checks (the ones save_challenge doesn't make itself).
+  // Room features (Nov 29): a challenge can belong to one Room. Left out of the request: kept as it is.
+  if ('spaceId' in d) {
+    const room = d.spaceId == null || d.spaceId === '' ? null : String(d.spaceId);
+    if (room !== null && !(await env.DB.prepare('select 1 from spaces where id = ?1 and trashed_at is null').bind(room).first())) refuse('Choose a Room that still exists.');
+    fields.space_id = room;
+  }
   if (chars(fields.brief) > 6000) refuse(check('challenges', 'brief'));
   if (chars(fields.kickoff_location) < 2 || chars(fields.kickoff_location) > 100) refuse(check('challenges', 'kickoff_location'));
   if (chars(fields.prize) > 500) refuse(check('challenges', 'prize'));
