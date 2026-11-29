@@ -98,4 +98,22 @@ describe('where members find it', () => {
     expect(screen.getByRole('button', { name: 'Copy link' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Make a new link' })).not.toBeInTheDocument();
   });
+
+  it('a member who already has a short link: Invite friends copies it straight away, making nothing new', async () => {
+    await everyone();
+    adminStore.setModule('short_referral_links', true);
+    const made = await billing.createReferralLink(joseph());
+    expect(made.ok && made.value.shortCode).toBe('joseph');
+    useSession.setState({ accountId: 'admin' });
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+    render(wrap(<InviteFriendsButton />));
+    const button = await screen.findByRole('button', { name: 'Invite friends' });
+    await waitFor(async () => expect((await billing.getMyReferralLink(joseph()))?.shortCode).toBe('joseph'));
+    await new Promise((r) => setTimeout(r, 50));
+    fireEvent.click(button);
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/r/joseph`);
+    expect((await billing.getMyReferralLink(joseph()))?.id).toBe(made.ok ? made.value.id : 'none');
+    expect(await screen.findByText('Link copied. Paste it anywhere.')).toBeInTheDocument();
+  });
 });

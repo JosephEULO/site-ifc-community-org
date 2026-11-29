@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { isModuleOn } from '@/core/api';
-import { createReferralLink, getBillingSummary, shortReferralUrl } from '@/core/billing';
+import { createReferralLink, getBillingSummary, getMyReferralLink, shortReferralUrl } from '@/core/billing';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { useT } from '@/core/i18n';
@@ -23,17 +23,26 @@ export function InviteFriendsButton({ className }: { className?: string }) {
   const on = shortReferralLinksOn();
   const summary = useQuery({ queryKey: ['billing-summary', viewer.member?.id, version], queryFn: () => getBillingSummary(viewer), enabled: on && !!viewer.member });
   const [state, setState] = useState<'idle' | 'busy' | 'copied' | 'shown' | 'failed'>('idle');
+  const mine = useQuery({ queryKey: ['my-referral-link', version], queryFn: () => getMyReferralLink(viewer), enabled: on && !!summary.data?.canHaveReferralLink });
   const [url, setUrl] = useState<string | null>(null);
   const afterWrite = useAfterWrite();
   if (!on || !viewer.member || !summary.data?.canHaveReferralLink) return null;
 
+  /** Copies inside the press itself (Safari refuses a copy that comes after waiting), showing the link if it can't. */
+  function copyNow(link: string) {
+    setUrl(link);
+    navigator.clipboard.writeText(link).then(() => setState('copied'), () => setState('shown'));
+  }
+
   async function invite() {
+    const known = mine.data?.shortCode;
+    if (known) { copyNow(shortReferralUrl(known)); return; }
     setState('busy');
     const r = await createReferralLink(viewer).catch(() => null);
     if (!r?.ok || !r.value.shortCode) { setState('failed'); return; }
     const link = shortReferralUrl(r.value.shortCode);
     setUrl(link);
-    // Copy first, while the press still counts as the member's own action, then refresh the referral card.
+    // First press with no link yet: the link is made first, so some browsers (Safari) show it instead of copying.
     try { await navigator.clipboard.writeText(link); setState('copied'); } catch { setState('shown'); }
     await afterWrite();
   }
