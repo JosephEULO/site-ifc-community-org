@@ -115,6 +115,7 @@
     "listPrivateBody": "Solo los miembros de esta Sala pueden ver quién más está aquí.",
     "pictureToggle": "Mostrar la imagen de la Sala sobre el banner",
     "pictureToggleHint": "Activado por defecto. Desactivado: el banner se muestra sin la imagen cuadrada de la Sala.",
+    "bannerPictureNote": "La imagen de cada Sala es su banner, y las páginas de las Salas muestran el banner sin imagen encima. Un Superadministrador puede cambiarlo en Administración, Módulos.",
     "noEventsTitle": "No hay eventos programados",
     "noEventsBody": "Los eventos de esta Sala aparecerán aquí."
   },

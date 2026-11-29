@@ -85,7 +85,10 @@ export function SpacePage() {
   const tabByName = (name: string) => tabs.find((tb) => tabName(tb) === name) ?? 'Activity';
   const currentName = tabName(current);
   const canAdmin = canEditSpaceAbout(viewer, space);
-  const showAvatar = space.showAvatar !== false;
+  // Room picture = banner (switch room_banner_picture; Joey, 2026-11-28: "Have the room avatar photo off by default in the
+  // room itself"): while it's on, the Room page shows its banner without the square picture over it, for every Room.
+  const bannerPicture = isModuleOn('room_banner_picture');
+  const showAvatar = !bannerPicture && space.showAvatar !== false;
   const ownerLabel = t('SpacePage.ownerLabel', { space: space.name });
   const bannerShade = space.cover.shade ?? DEFAULT_BANNER_SHADE;
   const icon = spaceIcon(space);
@@ -203,14 +206,16 @@ export function SpacePage() {
             pictureOwner={{ kind: 'space', id: space.id }}
             banner={{ current: space.cover, shade: bannerShade, onSave: async (p) => refresh(await setSpacePicture(viewer, space.id, 'banner', p)), onSaveShade: async (v) => refresh(await setSpaceBannerShade(viewer, space.id, v)) }}
             slides={{ owner: { kind: 'space', id: space.id }, banner: space.cover, bannerShade, pageHasTitle: true, onChanged: refresh }}
-            picture={{ current: icon, initials: space.name.slice(0, 2), onSave: async (p) => refresh(await setSpacePicture(viewer, space.id, 'avatar', p)) }}
-            pictureToggle={{
+            picture={bannerPicture ? undefined : { current: icon, initials: space.name.slice(0, 2), onSave: async (p) => refresh(await setSpacePicture(viewer, space.id, 'avatar', p)) }}
+            pictureToggle={bannerPicture ? undefined : {
               checked: showAvatar, label: t('SpacePage.pictureToggle'),
               hint: t('SpacePage.pictureToggleHint'),
               onChange: async (on) => refresh(await setPageShowAvatar(viewer, { kind: 'space', id: space.id }, on)),
             }}
             about={{ onEdit: () => { setEditingAbout(true); setTab('About'); } }}
-          />
+          >
+            {bannerPicture && <p data-banner-picture-note className="text-xs text-muted">{t('SpacePage.bannerPictureNote')}</p>}
+          </PageAdminPanel>
         )}
 
         {current === 'Events' && (

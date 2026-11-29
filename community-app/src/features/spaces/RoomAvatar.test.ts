@@ -25,4 +25,15 @@ describe('roomPicture (Room images instead of initials, Joey 2026-11-28)', () =>
     expect(pic.src).toBeUndefined();
     expect(pic).toMatchObject({ from: '#d9ae52', to: '#6e4f18' });
   });
+
+  it('with the banner first (switch room_banner_picture), uses the banner even when the Room has its own picture', () => {
+    const icon = { ...gradient, src: '/own.webp', alt: 'Own' };
+    expect(roomPicture({ ...room, icon, cover: { ...gradient, src: '/banner.webp', focusX: 40 } }, undefined, true)).toMatchObject({ src: '/banner.webp', focusX: 40 });
+  });
+
+  it('with the banner first but no banner image, still falls back to the own picture, then the site photo', () => {
+    const icon = { ...gradient, src: '/own.webp', alt: 'Own' };
+    expect(roomPicture({ ...room, icon }, undefined, true)).toBe(icon);
+    expect(roomPicture({ ...room, slug: 'lab', name: 'Lab' }, { src: '/lab.webp', alt: 'Lab' }, true)).toMatchObject({ src: '/lab.webp' });
+  });
 });

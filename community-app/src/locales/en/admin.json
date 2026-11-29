@@ -521,6 +521,10 @@
     "project_details": {
       "label": "Project details and media",
       "description": "Create a Project and Edit project also take an image (on project cards), a banner (across the top of the project’s page), a YouTube or Vimeo link (played on the page), a logline and synopsis, a timeline (shoot month and dates), pay type (paid, deferred or sweat equity, which links the Sweat Equity Agreement), a lookbook or pitch deck PDF, a budget range (micro, low or mid), the production company, a crowdfunding or website link and target festivals. All optional. Projects gets Pay type and Shoot month filters. On the live site the project list is read from the database while this is on. Off: the form and pages stay as before; details already added are kept for when it’s back on. Starts off."
+    },
+    "room_banner_picture": {
+      "label": "Room picture is its banner",
+      "description": "Every Room’s picture, in Your Rooms, the Rooms list in the sidebar and Admin, Modules, is its banner photo, even when the Room has a picture of its own. On each Room’s page the banner shows without the square picture over it, and the Room’s Admin tab no longer offers a separate picture or the Show picture switch. Off: Rooms use their own picture first, as before, and each Room’s Show picture setting comes back as it was. Starts off."
     }
   },
   "spaceModules": {

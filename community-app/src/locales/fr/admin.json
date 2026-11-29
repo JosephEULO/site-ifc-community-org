@@ -521,6 +521,10 @@
     "project_details": {
       "label": "Détails et médias du projet",
       "description": "Créer un projet et Modifier le projet acceptent aussi une image (sur les cartes), une bannière (en haut de la page du projet), un lien YouTube ou Vimeo (lu sur la page), un logline et un synopsis, un calendrier (mois et dates de tournage), le type de rémunération (payé, différé ou sweat equity, qui renvoie au Sweat Equity Agreement), un lookbook ou pitch deck en PDF, une fourchette de budget (micro, faible ou moyen), la société de production, un lien de financement participatif ou de site et les festivals visés. Tout est facultatif. Projets reçoit les filtres Rémunération et Mois de tournage. Sur le site en ligne, la liste des projets vient de la base de données tant que c’est activé. Désactivé : le formulaire et les pages restent comme avant ; les détails déjà ajoutés sont gardés. Désactivé au départ."
+    },
+    "room_banner_picture": {
+      "label": "L’image du Salon est sa bannière",
+      "description": "L’image de chaque Salon, dans Vos Salons, la liste des Salons de la barre latérale et Administration, Modules, est la photo de sa bannière, même si le Salon a sa propre image. Sur la page de chaque Salon, la bannière s’affiche sans l’image carrée par-dessus, et l’onglet Administration du Salon ne propose plus d’image séparée ni l’interrupteur Afficher l’image. Désactivé : les Salons utilisent d’abord leur propre image, comme avant, et le réglage Afficher l’image de chaque Salon revient tel qu’il était. Désactivé au départ."
     }
   },
   "spaceModules": {

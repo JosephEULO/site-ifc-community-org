@@ -521,6 +521,10 @@
     "project_details": {
       "label": "Detalles y medios del proyecto",
       "description": "Crear un proyecto y Editar proyecto también aceptan una imagen (en las tarjetas), un banner (arriba de la página del proyecto), un enlace de YouTube o Vimeo (se reproduce en la página), logline y sinopsis, un calendario (mes y fechas de rodaje), tipo de pago (pagado, diferido o sweat equity, que enlaza el Sweat Equity Agreement), un lookbook o pitch deck en PDF, un rango de presupuesto (micro, bajo o medio), la productora, un enlace de crowdfunding o web y festivales objetivo. Todo opcional. Proyectos suma filtros de Tipo de pago y Mes de rodaje. En el sitio en vivo la lista de proyectos se lee de la base de datos mientras está activo. Apagado: el formulario y las páginas quedan como antes; los detalles ya agregados se guardan. Empieza apagado."
+    },
+    "room_banner_picture": {
+      "label": "La imagen de la Sala es su banner",
+      "description": "La imagen de cada Sala, en Tus Salas, la lista de Salas de la barra lateral y Administración, Módulos, es la foto de su banner, aunque la Sala tenga una imagen propia. En la página de cada Sala el banner se muestra sin la imagen cuadrada encima, y la pestaña Administración de la Sala ya no ofrece una imagen aparte ni el interruptor Mostrar imagen. Apagado: las Salas usan primero su propia imagen, como antes, y vuelve el ajuste Mostrar imagen de cada Sala tal como estaba. Empieza apagado."
     }
   },
   "spaceModules": {

@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { MEMBER_SCORE_NAME } from '@/core/memberScore';
-import { getAdminSettings, getModuleAccessRule, setCommunityModule, setModuleAccess, setSpaceModule } from '@/core/api';
+import { getAdminSettings, getModuleAccessRule, isModuleOn, setCommunityModule, setModuleAccess, setSpaceModule } from '@/core/api';
 import { ACTION_TIERS, ADMINS_ONLY_MODULES, adminsOnly, isAdminsOnly, isTieredModule, type AccessRule, type TieredModuleId } from '@/core/membership/moduleAccess';
 import { TIERS } from '@/core/membership/tiers';
 import type { CommunityModuleId, SpaceModuleId } from '@/core/api/adminStore';
@@ -117,7 +117,7 @@ function PerRoomSwitches({ spaces, pending, onChange }: {
             return (
               <li key={space.id} data-room-row={space.id} className={clsx('rounded-xl border border-line bg-surface-2/40 p-3 transition-colors md:rounded-lg md:border-0 md:bg-transparent md:px-3 md:py-2.5 md:hover:bg-surface-2/60', row)}>
                 <div className="flex min-w-0 items-center gap-3">
-                  <Avatar member={{ displayName: space.name, avatar: roomPicture(space) }} liveAs={null} onlineDot={false} size="sm" shape="square" className="size-8" />
+                  <Avatar member={{ displayName: space.name, avatar: roomPicture(space, undefined, isModuleOn('room_banner_picture')) }} liveAs={null} onlineDot={false} size="sm" shape="square" className="size-8" />
                   <div className="min-w-0">
                     <p className="break-words font-medium leading-snug">{space.name}</p>
                     <p className={clsx('text-xs tabular-nums', on < modules.length ? 'text-tungsten' : 'text-muted')}>{count(on, modules.length)}</p>
