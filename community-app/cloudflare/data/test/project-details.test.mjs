@@ -156,3 +156,20 @@ test('the Sweat Equity Agreement link: anyone reads it, only the Super Admin set
   assert.deepEqual((await get(ana, '/project-settings')).body, { sweatEquityUrl: 'https://theindiefilmcollective.org/sweat-equity' });
   assert.equal((await w.db.prepare("select count(*) as n from audit_log where summary = 'Changed the Sweat Equity Agreement link'").first()).n, 1);
 });
+
+test('the list shapes each stored still as the site reads it: a demo { url } picture becomes src over the gradient', async () => {
+  await setModule('project_details', true);
+  const ins = (title, still) => w.db.prepare("insert into projects (id, title, kind, stage, summary, still, owner_id, is_demo) values (?1, ?2, 'project', 'In Development', 'A test.', ?3, ?4, 0) returning id")
+    .bind(crypto.randomUUID(), title, still, fil.id).first();
+  const a = (await ins('Picture Demo', JSON.stringify({ url: '/demo/demo-eternal.webp' }))).id;
+  const b = (await ins('Full Still', JSON.stringify({ from: '#112233', to: '#445566', angle: 90, alt: 'A pier at night', src: 'https://example.test/p.webp', focusX: 20 }))).id;
+  const c = (await ins('No Still', null)).id;
+  const d = (await ins('Odd Still', JSON.stringify({ url: 'javascript:alert(1)', from: 'red' }))).id;
+  const e = (await ins('Two Slashes', JSON.stringify({ url: '//evil.test/x.webp' }))).id;
+  const rows = Object.fromEntries((await previews(ana)).map((p) => [p.id, p.still]));
+  assert.deepEqual(rows[a], { from: '#2a2118', to: '#0b0b0d', alt: 'Picture Demo', src: '/demo/demo-eternal.webp' });
+  assert.deepEqual(rows[b], { from: '#112233', to: '#445566', alt: 'A pier at night', angle: 90, src: 'https://example.test/p.webp', focusX: 20 });
+  assert.deepEqual(rows[c], { from: '#2a2118', to: '#0b0b0d', alt: 'No Still' });
+  assert.deepEqual(rows[d], { from: '#2a2118', to: '#0b0b0d', alt: 'Odd Still' }, 'no unsafe address and no bad colour');
+  assert.deepEqual(rows[e], { from: '#2a2118', to: '#0b0b0d', alt: 'Two Slashes' }, 'a site path starts with one slash');
+});

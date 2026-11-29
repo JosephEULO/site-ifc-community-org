@@ -166,6 +166,26 @@ export async function canUploadLookbook(env, v, path) {
 
 const KIND = { project: 'Project', challenge: 'Challenge' };
 const STILL = (title) => ({ from: '#2a2118', to: '#0b0b0d', alt: title });
+const COLOUR = /^#[0-9a-f]{3,8}$/i;
+const PICTURE = /^(\/(?!\/)[A-Za-z0-9._~/-]+|https:\/\/[^\s"'<>]+)$/;
+
+/** A project's stored still, shaped as the site's MockStill. The database keeps the older { url } shape (the demo
+ *  projects' pictures), which the site does not read, so its picture moves to src over the usual gradient. */
+export function stillOut(raw, title) {
+  const s = parse(raw);
+  const base = STILL(title);
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return base;
+  const out = {
+    from: typeof s.from === 'string' && COLOUR.test(s.from) ? s.from : base.from,
+    to: typeof s.to === 'string' && COLOUR.test(s.to) ? s.to : base.to,
+    alt: typeof s.alt === 'string' && s.alt.trim() ? s.alt : base.alt,
+  };
+  if (Number.isFinite(s.angle)) out.angle = s.angle;
+  const src = [s.src, s.url].find((u) => typeof u === 'string' && PICTURE.test(u));
+  if (src) out.src = src;
+  for (const k of ['focusX', 'focusY', 'zoom']) if (Number.isFinite(s[k])) out[k] = s[k];
+  return out;
+}
 
 /** Projects and challenges the reader may see, shaped as the site's ProjectPreview, with their details. Null while the
  *  switch is off (the site then keeps its old list). */
@@ -180,7 +200,7 @@ async function projectPreviews({ env, actor }) {
     where ${projectSql(v, ctx)} order by p.created_at desc limit 500`).bind(v.id).all();
   return json(results.map((p) => ({
     id: p.id, title: p.title, kind: KIND[p.kind] ?? 'Project', stage: p.stage, summary: p.summary, lookingFor: parse(p.looking_for) ?? [],
-    still: parse(p.still) ?? STILL(p.title), ownerId: p.owner_id ?? '',
+    still: stillOut(p.still, p.title), ownerId: p.owner_id ?? '',
     ...(p.deadline ? { deadline: p.deadline } : {}), ...(p.space_id ? { spaceId: p.space_id } : {}),
     ...(p.status === 'closed' ? { status: 'closed' } : {}), ...(p.description ? { description: p.description } : {}),
     ...(p.is_demo === 1 ? { isDemo: true } : {}),
