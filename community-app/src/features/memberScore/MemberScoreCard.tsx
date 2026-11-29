@@ -171,7 +171,7 @@ function ScoreCard({ score, className }: { score: MemberScore; className?: strin
         </ul>
       </div>
       {next && (
-        <Link to={TIP_LINKS[next.key]} className="group relative flex items-center gap-3 rounded-xl border border-tungsten/40 bg-linear-to-br from-score-ring-from/15 via-score-ring-from/5 to-transparent p-3.5 text-sm transition hover:border-tungsten motion-reduce:transition-none">
+        <Link to={TIP_LINKS[next.key]} className="group relative flex items-center gap-3 rounded-xl border border-score-ring-from/50 bg-linear-to-br from-score-ring-from/15 via-score-ring-from/5 to-transparent p-3.5 text-sm transition hover:border-score-ring-from motion-reduce:transition-none">
           <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-score-ring-from to-score-ring-to text-black/80 shadow-[0_0_14px_-2px_var(--color-score-ring-from)]">
             <Icon name="spark" className="size-[18px] [stroke-width:2.2]" />
           </span>
