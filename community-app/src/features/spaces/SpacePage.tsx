@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import { getRole } from '@/core/taxonomy';
-import { canManageInvites, getSpace, getSpaceEvents, getSpaceMembers, isModuleOn, setPageAbout, setPageShowAvatar, setSpaceBannerShade, setSpacePicture, DEFAULT_BANNER_SHADE, spaceMemberCount, spaceIcon, spaceModuleOn } from '@/core/api';
+import { canManageInvites, getSpace, getSpaceEvents, getSpaceMembers, isModuleOn, setPageAbout, setSpaceBannerShade, setSpacePicture, DEFAULT_BANNER_SHADE, spaceMemberCount, spaceModuleOn } from '@/core/api';
 import { SpaceInvitesPanel } from './SpaceInvites';
 import { InviteMemberCard, SpaceTopics, useMarkSpaceRead } from './SpaceExtras';
 import { canEditSpaceAbout } from '@/core/permissions';
@@ -16,7 +16,6 @@ import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { eventDate, formatCount } from '@/core/format';
 import { Avatar, ButtonLink, Card, DateTile, EmptyState, Icon, panelId, Pill, Reveal, RoleLine, Skeleton, tabId, TabList } from '@/design-system';
-import { RoomAvatar } from './RoomAvatar';
 import { PostCard } from '../feed/PostCard';
 import { SharePrompt } from '../media/SharePrompt';
 import { JoinButton } from './JoinButton';
@@ -85,13 +84,8 @@ export function SpacePage() {
   const tabByName = (name: string) => tabs.find((tb) => tabName(tb) === name) ?? 'Activity';
   const currentName = tabName(current);
   const canAdmin = canEditSpaceAbout(viewer, space);
-  // Room picture = banner (switch room_banner_picture; Joey, 2026-11-28: "Have the room avatar photo off by default in the
-  // room itself"): while it's on, the Room page shows its banner without the square picture over it, for every Room.
-  const bannerPicture = isModuleOn('room_banner_picture');
-  const showAvatar = !bannerPicture && space.showAvatar !== false;
   const ownerLabel = t('SpacePage.ownerLabel', { space: space.name });
   const bannerShade = space.cover.shade ?? DEFAULT_BANNER_SHADE;
-  const icon = spaceIcon(space);
   const shownMembers = (members ?? []).filter((m) => !roleFilter || m.roles.some((r) => r.roleId === roleFilter.id));
   const moderators = pickMembers(people, space.moderatorIds ?? []);
 
@@ -100,7 +94,8 @@ export function SpacePage() {
       <HeroBanner banner={space.cover} shade={space.cover.shade ?? DEFAULT_BANNER_SHADE} hero={space.hero} label={space.name} showAdminNotes={isSuperAdmin(viewer)} className="min-h-[260px] w-full border border-line sm:letterbox sm:min-h-0">
         <div className="absolute inset-0 flex flex-col justify-end gap-3 p-6 sm:p-10">
           <div className="flex flex-wrap items-center gap-3">
-            {showAvatar && <span data-page-picture className="contents"><RoomAvatar space={space} size="lg" className="shadow-xl shadow-black/40 ring-2 ring-white/70" /></span>}
+            {/* No Room picture over the banner: a Room's picture is its banner (Joey, 2026-11-28: "Have the room avatar
+                photo off by default in the room its self", "These are permant changes I want"). */}
             <Pill><Icon name={vis.icon} className="size-3.5" />{vis.text}</Pill>
           </div>
           <h1 className="font-display text-4xl leading-[1.02] sm:text-6xl">{space.name}</h1>
@@ -206,15 +201,9 @@ export function SpacePage() {
             pictureOwner={{ kind: 'space', id: space.id }}
             banner={{ current: space.cover, shade: bannerShade, onSave: async (p) => refresh(await setSpacePicture(viewer, space.id, 'banner', p)), onSaveShade: async (v) => refresh(await setSpaceBannerShade(viewer, space.id, v)) }}
             slides={{ owner: { kind: 'space', id: space.id }, banner: space.cover, bannerShade, pageHasTitle: true, onChanged: refresh }}
-            picture={bannerPicture ? undefined : { current: icon, initials: space.name.slice(0, 2), onSave: async (p) => refresh(await setSpacePicture(viewer, space.id, 'avatar', p)) }}
-            pictureToggle={bannerPicture ? undefined : {
-              checked: showAvatar, label: t('SpacePage.pictureToggle'),
-              hint: t('SpacePage.pictureToggleHint'),
-              onChange: async (on) => refresh(await setPageShowAvatar(viewer, { kind: 'space', id: space.id }, on)),
-            }}
             about={{ onEdit: () => { setEditingAbout(true); setTab('About'); } }}
           >
-            {bannerPicture && <p data-banner-picture-note className="text-xs text-muted">{t('SpacePage.bannerPictureNote')}</p>}
+            <p data-banner-picture-note className="text-xs text-muted">{t('SpacePage.bannerPictureNote')}</p>
           </PageAdminPanel>
         )}
 

@@ -48,9 +48,11 @@ describe('a Room’s Admin tab', () => {
     await user.click(screen.getByRole('tab', { name: 'Admin' }));
     const panel = screen.getByRole('tabpanel');
     expect(within(panel).getByRole('button', { name: /^Change banner/ })).toBeInTheDocument();
-    expect(within(panel).getByRole('button', { name: /^Change picture/ })).toBeInTheDocument();
     expect(within(panel).getByRole('button', { name: /^Edit slides/ })).toBeInTheDocument();
-    expect(within(panel).getByRole('switch', { name: 'Show the Room picture over the banner' })).toHaveAttribute('aria-checked', 'true');
+    // A Room's picture is its banner (Joey, 2026-11-28), so there is no separate picture or Show picture switch.
+    expect(within(panel).queryByRole('button', { name: /^Change picture/ })).toBeNull();
+    expect(within(panel).queryByRole('switch', { name: 'Show the Room picture over the banner' })).toBeNull();
+    expect(within(panel).getByText(/To change a Room’s picture, change its banner/)).toBeInTheDocument();
   });
 
   it('community moderators and Super Admins see it too', async () => {
@@ -62,15 +64,10 @@ describe('a Room’s Admin tab', () => {
     }
   });
 
-  it('the switch hides the Room picture over the banner, and is logged', async () => {
-    const user = userEvent.setup();
-    open('/spaces/crew-call?tab=admin', 'moderator');
+  it('the Room page shows its banner without a picture over it (Joey, 2026-11-28: the Room picture is its banner)', async () => {
+    open('/spaces/crew-call', 'moderator');
     await spaceHeading();
-    expect(pagePicture()).toBeInTheDocument();
-    await user.click(await screen.findByRole('switch', { name: 'Show the Room picture over the banner' }));
-    await waitFor(() => expect(pagePicture()).toBeNull());
-    expect(screen.getByRole('switch', { name: 'Show the Room picture over the banner' })).toHaveAttribute('aria-checked', 'false');
-    expect(adminStore.audit().at(-1)).toMatchObject({ actorId: 'm-sam', summary: 'Turned off the Room picture on the banner of Crew Call' });
+    expect(pagePicture()).toBeNull();
   });
 
   it('Edit About in the Admin tab opens the About editor; saving shows the new text and logs it', async () => {

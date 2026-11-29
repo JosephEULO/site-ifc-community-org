@@ -115,7 +115,7 @@
     "listPrivateBody": "Seuls les membres de ce Salon peuvent voir qui d’autre est ici.",
     "pictureToggle": "Afficher l’image du Salon sur la bannière",
     "pictureToggleHint": "Activé par défaut. Désactivé : la bannière s’affiche sans l’image carrée du Salon.",
-    "bannerPictureNote": "L’image de chaque Salon est sa bannière, et les pages des Salons affichent la bannière sans image par-dessus. Un Super administrateur peut changer cela dans Administration, Modules. Pour changer l’image d’un Salon, changez sa bannière.",
+    "bannerPictureNote": "L’image de chaque Salon est sa bannière, et la page du Salon affiche la bannière sans image par-dessus. Pour changer l’image d’un Salon, changez sa bannière.",
     "noEventsTitle": "Aucun événement prévu",
     "noEventsBody": "Les événements de ce Salon s’afficheront ici."
   },
