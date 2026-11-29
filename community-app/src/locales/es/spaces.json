@@ -282,7 +282,7 @@
       "reels_one": "{{count}} reel",
       "reels_other": "{{count}} reels",
       "emptyTitle": "Aún no hay nada que mostrar",
-      "emptyBody": "Los miembros que añaden trabajos a su portafolio aparecen aquí."
+      "emptyBody": "Los miembros que añaden un reel a su portafolio aparecen aquí."
     }
   }
 }

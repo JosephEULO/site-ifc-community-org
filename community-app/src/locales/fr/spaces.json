@@ -282,7 +282,7 @@
       "reels_one": "{{count}} bande démo",
       "reels_other": "{{count}} bandes démo",
       "emptyTitle": "Rien à montrer pour l'instant",
-      "emptyBody": "Les membres qui ajoutent des travaux à leur portfolio apparaissent ici."
+      "emptyBody": "Les membres qui ajoutent une bande démo à leur portfolio apparaissent ici."
     }
   }
 }

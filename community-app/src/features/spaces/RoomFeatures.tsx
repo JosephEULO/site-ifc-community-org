@@ -391,11 +391,13 @@ export function RoomShowcase({ space }: { space: Space }) {
   const { t } = useT('spaces');
   const { viewer, account } = useViewer();
   const version = useSession((s) => s.storeVersion);
-  const { data, isLoading } = useQuery({ queryKey: ['room-showcase', space.id, account.id, version], queryFn: () => roomShowcase(viewer, space.id) });
+  const { data: everyone, isLoading } = useQuery({ queryKey: ['room-showcase', space.id, account.id, version], queryFn: () => roomShowcase(viewer, space.id) });
+  // Only members with a reel to show (code check L1): which portfolio sections are reels depends on their roles.
+  const data = (everyone ?? []).filter((m) => reelsOf(m).length > 0);
   return (
     <div className="flex flex-col gap-4">
       <Head title={t('RoomFeatures.showcase.title')} sub={t('RoomFeatures.showcase.sub')} action={viewer.member ? <ButtonLink to="/settings#portfolio" variant="secondary">{t('RoomFeatures.showcase.add')}</ButtonLink> : undefined} />
-      {isLoading ? <Skeleton className="h-32" /> : !data?.length ? (
+      {isLoading ? <Skeleton className="h-32" /> : !data.length ? (
         <EmptyState title={t('RoomFeatures.showcase.emptyTitle')}>{t('RoomFeatures.showcase.emptyBody')}</EmptyState>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

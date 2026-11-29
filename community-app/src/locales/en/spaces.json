@@ -282,7 +282,7 @@
       "reels_one": "{{count}} reel",
       "reels_other": "{{count}} reels",
       "emptyTitle": "Nothing to show yet",
-      "emptyBody": "Members who add work to their portfolio show here."
+      "emptyBody": "Members who add a reel to their portfolio show here."
     }
   }
 }
