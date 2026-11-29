@@ -28,9 +28,11 @@ export interface EditableAboutProps {
   className?: string;
   /** Show the text in the reader's language (Languages module), e.g. an event's description. */
   translate?: { kind: TranslateKind; id: string; field: string };
+  /** The page draws its own Edit button (the cinematic event page puts it in the About card's corner). */
+  hideEditButton?: boolean;
 }
 
-export function EditableAbout({ kind, name, text, canEdit, editing, onEditingChange, onSave, heading, size = 'md', className, translate }: EditableAboutProps) {
+export function EditableAbout({ kind, name, text, canEdit, editing, onEditingChange, onSave, heading, size = 'md', className, translate, hideEditButton = false }: EditableAboutProps) {
   const { t } = useT('admin');
   const labelId = useId();
   const [draft, setDraft] = useState(text);
@@ -75,7 +77,7 @@ export function EditableAbout({ kind, name, text, canEdit, editing, onEditingCha
       ) : (
         <>
           {text ? (translate ? <TranslatedRichText {...translate} text={text} size={size} className="mt-3 text-text/90" /> : <RichText text={text} size={size} className="mt-3 text-text/90" />) : <p className="mt-3 text-sm text-muted">{t('EditableAbout.empty')}</p>}
-          {canEdit && (
+          {canEdit && !hideEditButton && (
             <Button ref={editButton} type="button" variant="ghost" className="mt-2 px-0 py-1.5" aria-label={t('EditableAbout.editLabel', { name })} onClick={() => onEditingChange(true)}>
               {t('EditableAbout.edit')}
             </Button>

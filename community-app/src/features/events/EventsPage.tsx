@@ -23,6 +23,8 @@ import { Button, Card, DateTile, MockBadge, PageHeader, Pill, Reveal, Skeleton }
 import { useT } from '@/core/i18n';
 import { useEventLabels } from './labels';
 import { TranslatedText } from '@/features/languages/Translated';
+import { isModuleOn } from '@/core/api';
+import { CinematicEventCard } from './CinematicEvent';
 
 /** One event: its banner, picture and details, and for whoever may change it an About editor and an Admin section. */
 export function EventCard({ event: e, onEdit, standalone = false, locked = false }: { event: CommunityEvent; onEdit: () => void; /** On the event's own page: a taller banner, the title as the page heading. */ standalone?: boolean; /** A Lab event seen from outside the Lab: no details or RSVP (Joey, 2026-11-16). */ locked?: boolean }) {
@@ -156,7 +158,10 @@ export function EventPage() {
   return (
     <div className="flex flex-col gap-4">
       <Link to="/events" className="text-sm text-muted hover:text-tungsten">← {t('EventPage.all')}</Link>
-      <EventCard event={event} onEdit={() => setEditing(true)} standalone locked={entry?.locked ?? false} />
+      {/* The cinematic page (Joey, 2026-11-28, "Build it"): switch cinematic_event_page, off at first. */}
+      {isModuleOn('cinematic_event_page')
+        ? <CinematicEventCard event={event} onEdit={() => setEditing(true)} locked={entry?.locked ?? false} />
+        : <EventCard event={event} onEdit={() => setEditing(true)} standalone locked={entry?.locked ?? false} />}
       {editing && <EventFormDialog event={event} onClose={() => setEditing(false)} />}
     </div>
   );
