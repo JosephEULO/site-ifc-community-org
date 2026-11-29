@@ -163,7 +163,7 @@ export function LoungePage({ slug }: { slug: string }) {
             <>
               {current === 'activity' && <SpaceLive spaceId={space.id} spaceName={space.name} />}
               {current === 'activity' && <SpaceMeetings spaceId={space.id} spaceName={space.name} />}
-              {canParticipate && <LoungeComposer spaceId={space.id} />}
+              {canParticipate && <LoungeComposer spaceId={space.id} room={space} />}
               {!activityOn && <EmptyState title={t('Page.paused')}>{t('Page.pausedBody')}</EmptyState>}
               {membersOnly}
               {canSeePosts && current === 'activity' && <PostList posts={posts} slug={space.slug} empty={<EmptyState title={t('Page.quiet')}>{t('Page.quietBody')}</EmptyState>} />}

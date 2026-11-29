@@ -12,6 +12,7 @@ import { Avatar, Button, Icon, MockBadge } from '@/design-system';
 import { keepEscapeInEditor, RichTextField } from '@/features/richtext';
 import { formatBytes } from './uploadAdapter';
 import { useUploads, type Attachment } from './useUploads';
+import { audienceNote, type ComposerRoom } from './audienceNote';
 import { inspectVideo } from './videoFrame';
 import { IMAGE_LIMITS, optimizedPosterUrl, optimizeImage } from './imageOptimizer';
 import { HumanCheck } from '@/features/services/HumanCheck';
@@ -24,7 +25,8 @@ const placeholder = (alt: string): MockStill => ({ from: '#4a3a1c', to: '#0b0b0d
 const COMPOSER_MIN_HEIGHT = '13rem';
 const fieldClass = 'w-full border border-line bg-surface-2 px-3 py-2.5 text-sm placeholder:text-muted focus:border-tungsten focus:outline-none';
 
-export function ComposerDialog({ open, onOpenChange, defaultAudience }: { open: boolean; onOpenChange: (open: boolean) => void; defaultAudience?: string }) {
+/** `room`: the Room the box was opened from, so it's in the picker even when the list of Rooms you can post in doesn't have it. */
+export function ComposerDialog({ open, onOpenChange, defaultAudience, room }: { open: boolean; onOpenChange: (open: boolean) => void; defaultAudience?: string; room?: ComposerRoom }) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -34,14 +36,14 @@ export function ComposerDialog({ open, onOpenChange, defaultAudience }: { open: 
           onEscapeKeyDown={keepEscapeInEditor}
           className="fixed inset-0 z-50 flex flex-col overflow-y-auto border-line bg-surface data-[state=open]:animate-[sheet-in_280ms_cubic-bezier(0.22,1,0.36,1)] sm:inset-auto sm:left-1/2 sm:top-[6vh] sm:max-h-[88vh] sm:w-[min(720px,94vw)] sm:-translate-x-1/2 sm:border"
         >
-          {open && <Composer defaultAudience={defaultAudience} onDone={() => onOpenChange(false)} />}
+          {open && <Composer defaultAudience={defaultAudience} room={room} onDone={() => onOpenChange(false)} />}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
   );
 }
 
-function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDone: () => void }) {
+function Composer({ defaultAudience, room, onDone }: { defaultAudience?: string; room?: ComposerRoom; onDone: () => void }) {
   const { viewer } = useViewer();
   const { t } = useT('media');
   const queryClient = useQueryClient();
@@ -68,7 +70,11 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
   const posterInput = useRef<HTMLInputElement>(null);
   const bodyId = useId();
   const audienceId = useId();
-  const spaces = postableSpaces(viewer);
+  const postable = postableSpaces(viewer);
+  const spaces: ComposerRoom[] = room && !postable.some((s) => s.id === room.id) ? [...postable, room] : postable;
+  const note = audienceNote(audience, spaces);
+  // The upload-failure test switch is a Super Admin tool; members never see it (Joey, Nov 29).
+  const showUploadTest = isSuperAdmin(viewer);
 
 
   const video = uploads.video;
@@ -80,7 +86,7 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
 
   function addFiles(list: FileList | null) {
     if (!list) return;
-    uploads.add(Array.from(list), { simulateFailure });
+    uploads.add(Array.from(list), { simulateFailure: simulateFailure && showUploadTest });
     setSimulateFailure(false);
   }
 
@@ -327,10 +333,10 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
               )}
             </select>
           </div>
-          <label className="flex items-center gap-2 text-xs text-muted">
+          {showUploadTest && <label className="flex items-center gap-2 text-xs text-muted">
             <input type="checkbox" checked={simulateFailure} onChange={(e) => setSimulateFailure(e.target.checked)} className="size-3.5 accent-[var(--color-tungsten)]" />
             {t('Composer.simulateFailure')}
-          </label>
+          </label>}
         </div>
 
         <HumanCheck action="post" />
@@ -340,7 +346,7 @@ function Composer({ defaultAudience, onDone }: { defaultAudience?: string; onDon
       </div>
 
       <footer className="sticky bottom-0 flex items-center justify-between gap-3 border-t border-line bg-surface px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <p className="min-w-0 text-xs text-muted">{uploads.uploading ? t('Composer.uploadingNote') : t('Composer.privacyNote')}</p>
+        <p className="min-w-0 text-xs text-muted">{uploads.uploading ? t('Composer.uploadingNote') : t(note.key, { room: note.room })}</p>
         <Button type="submit" disabled={!canPost} className="shrink-0">{submitting ? t('Composer.posting') : t('common:post')}</Button>
       </footer>
     </form>

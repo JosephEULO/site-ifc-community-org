@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { useViewer } from '@/core/auth/useViewer';
 import { Avatar, Card, Icon } from '@/design-system';
 import { ComposerDialog } from './Composer';
+import type { ComposerRoom } from './audienceNote';
 import { useT } from '@/core/i18n';
 
 /** The "share something" bar that opens the composer. Hidden for signed-out visitors. */
-export function SharePrompt({ defaultAudience, label: givenLabel }: { defaultAudience?: string; label?: string }) {
+export function SharePrompt({ defaultAudience, room, label: givenLabel }: { defaultAudience?: string; room?: ComposerRoom; label?: string }) {
   const { t } = useT('media');
   const label = givenLabel ?? t('SharePrompt.label');
   const { viewer } = useViewer();
@@ -24,7 +25,7 @@ export function SharePrompt({ defaultAudience, label: givenLabel }: { defaultAud
           <Icon name="plus" className="size-4 shrink-0 text-tungsten" />
         </button>
       </Card>
-      <ComposerDialog open={open} onOpenChange={setOpen} defaultAudience={defaultAudience} />
+      <ComposerDialog open={open} onOpenChange={setOpen} defaultAudience={defaultAudience} room={room} />
     </>
   );
 }

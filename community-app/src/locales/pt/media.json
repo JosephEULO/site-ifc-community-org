@@ -70,7 +70,12 @@
     "audienceSpaces": "Uma Sala de que você participa",
     "simulateFailure": "Demo: fazer o próximo envio falhar",
     "uploadingNote": "Enviando… você pode continuar escrevendo.",
-    "privacyNote": "Só você e as pessoas que você escolher vão ver isto.",
+    "privacyPublic": "Qualquer pessoa pode ver isto, mesmo sem entrar na conta.",
+    "privacyMembers": "Só os membros do Collective vão ver isto.",
+    "privacyRoomPublic": "Publicado em {{room}}. É uma Sala aberta, então qualquer pessoa pode ver.",
+    "privacyRoomMembers": "Publicado em {{room}}. Todos os membros do Collective podem ver.",
+    "privacyRoom": "Só os membros de {{room}} vão ver isto.",
+    "privacyRoomUnknown": "Só quem pode ver esta Sala vai ver isto.",
     "posting": "Publicando…"
   },
   "AttachmentRow": {

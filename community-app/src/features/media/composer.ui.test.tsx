@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { routes } from '@/app/router';
 import { useSession } from '@/core/auth/session';
 import { adminStore } from '@/core/api/adminStore';
+import { ComposerDialog } from './Composer';
 
 function renderHome() {
   const router = createMemoryRouter(routes, { initialEntries: ['/'] });
@@ -35,8 +36,8 @@ describe('composer', () => {
     expect(screen.getByRole('img', { name: 'Practical lamp on a dark set' })).toBeInTheDocument();
   }, 15000);
 
-  it('shows a failed upload with a working retry', async () => {
-    useSession.setState({ accountId: 'member' });
+  it('shows a failed upload with a working retry (the test switch is a Super Admin tool)', async () => {
+    useSession.setState({ accountId: 'admin' });
     const user = userEvent.setup();
     renderHome();
     await user.click(await screen.findByRole('button', { name: /share a clip/i }));
@@ -47,6 +48,39 @@ describe('composer', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Retry' }));
     expect(await within(dialog).findByText('Ready', {}, { timeout: 5000 })).toBeInTheDocument();
   }, 15000);
+
+  it('members never see the upload test switch (Joey, Nov 29)', async () => {
+    useSession.setState({ accountId: 'member' });
+    const user = userEvent.setup();
+    renderHome();
+    await user.click(await screen.findByRole('button', { name: /share a clip/i }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByLabelText('Who can see this')).toBeInTheDocument();
+    expect(within(dialog).queryByLabelText(/make the next upload fail/i)).not.toBeInTheDocument();
+  });
+
+  it('the line under the picker says who will really see the post (Joey, Nov 29)', async () => {
+    useSession.setState({ accountId: 'member' });
+    const user = userEvent.setup();
+    renderHome();
+    await user.click(await screen.findByRole('button', { name: /share a clip/i }));
+    const dialog = await screen.findByRole('dialog');
+    const select = within(dialog).getByLabelText('Who can see this');
+    expect(within(dialog).queryByText(/only you and the people you choose/i)).not.toBeInTheDocument();
+    expect(within(dialog).getByText('Only Collective members will see this.')).toBeInTheDocument();
+    await user.selectOptions(select, 'public');
+    expect(within(dialog).getByText("Anyone can see this, even people who aren't signed in.")).toBeInTheDocument();
+    await user.selectOptions(select, within(select).getByRole('option', { name: "Writers' Room" }));
+    expect(within(dialog).getByText("Posted in Writers' Room. All Collective members can see it.")).toBeInTheDocument();
+  });
+
+  it("opened from a Room the picker's list doesn't have (the live site lists none), it still shows that Room and its true line", async () => {
+    useSession.setState({ accountId: 'member' });
+    render(<QueryClientProvider client={new QueryClient()}><ComposerDialog open onOpenChange={() => {}} defaultAudience="room-live" room={{ id: 'room-live', name: 'Night Shoot Crew', visibility: 'private' }} /></QueryClientProvider>);
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByLabelText('Who can see this')).toHaveValue('room-live');
+    expect(within(dialog).getByText('Only members of Night Shoot Crew will see this.')).toBeInTheDocument();
+  });
 
   it('only lists the Lab as an audience for approved Lab members', async () => {
     const user = userEvent.setup();

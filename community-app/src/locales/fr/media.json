@@ -70,7 +70,12 @@
     "audienceSpaces": "Un Salon dont vous faites partie",
     "simulateFailure": "Démo : faire échouer le prochain envoi",
     "uploadingNote": "Envoi en cours… vous pouvez continuer à écrire.",
-    "privacyNote": "Seuls vous et les personnes choisies le verront.",
+    "privacyPublic": "Tout le monde peut le voir, même sans être connecté.",
+    "privacyMembers": "Seuls les membres du Collectif le verront.",
+    "privacyRoomPublic": "Publié dans {{room}}. C'est un Salon ouvert, donc tout le monde peut le voir.",
+    "privacyRoomMembers": "Publié dans {{room}}. Tous les membres du Collectif peuvent le voir.",
+    "privacyRoom": "Seuls les membres de {{room}} le verront.",
+    "privacyRoomUnknown": "Seules les personnes qui peuvent voir ce Salon le verront.",
     "posting": "Publication…"
   },
   "AttachmentRow": {

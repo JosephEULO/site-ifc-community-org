@@ -125,7 +125,7 @@ export function SpacePage() {
             {/* With the Room's Live tab on, Live sessions and meetups move there. */}
             {!liveTab && <SpaceLive spaceId={space.id} spaceName={space.name} />}
             {!liveTab && <SpaceMeetings spaceId={space.id} spaceName={space.name} />}
-            {canParticipate && <SharePrompt defaultAudience={space.id} label={t('SpacePage.shareIn', { space: space.name })} />}
+            {canParticipate && <SharePrompt defaultAudience={space.id} room={space} label={t('SpacePage.shareIn', { space: space.name })} />}
             {!activityOn && <EmptyState title={t('SpacePage.pausedTitle')}>{t('SpacePage.pausedBody')}</EmptyState>}
             {activityOn && !canSeePosts && (
               <EmptyState title={t('SpacePage.membersOnlyTitle')}>
