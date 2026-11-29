@@ -12,7 +12,7 @@ export function corsHeaders(origin: string | null, appOrigins: string): Record<s
   return {
     'Access-Control-Allow-Origin': allowed,
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Upload-Path, X-Upload-Bucket',
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Upload-Path, X-Upload-Bucket, X-View-As',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   };
@@ -27,4 +27,11 @@ export function bearer(req: Request): string | null {
   const h = req.headers.get('Authorization') ?? '';
   const m = /^Bearer\s+(\S+)$/i.exec(h);
   return m ? m[1]! : null;
+}
+
+/** The member level a Super Admin is viewing the site as (X-View-As), passed on to the data service, which decides what
+ *  it means (only a Super Admin's, with the view_as switch on, counts). Anything that isn't a plain level name is dropped. */
+export function viewAs(req: Request): string | null {
+  const v = (req.headers.get('X-View-As') ?? '').trim();
+  return /^[a-z]{1,20}$/.test(v) ? v : null;
 }

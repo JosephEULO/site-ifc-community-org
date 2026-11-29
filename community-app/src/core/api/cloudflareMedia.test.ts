@@ -8,6 +8,7 @@ import * as cf from './cloudflareMedia';
 import { setSessionToken } from './cloudflareClient';
 import { UploadError } from '../media/upload';
 import type { Viewer } from '../types';
+import { useViewAsStore } from '../viewAs';
 
 const TOKEN = 'T'.repeat(43);
 const ME = '11111111-2222-4333-8444-555555555555';
@@ -176,5 +177,44 @@ describe('hooks: challenge scripts and resource files', () => {
     expect(calls.at(-1)!.body).toEqual({ bucket: 'resources', path: 'r1/v1/budget.xlsx', ttl: 300, download: 'Budget.xlsx' });
     script['POST https://media.test/sign'] = { status: 403, body: { error: 'That file can’t be shown.' } };
     expect(await cf.resourceFileLink('r1/v1/budget.xlsx', 'Budget.xlsx')).toBeNull();
+  });
+});
+
+// View as (Joey, Nov 29: "Do it then"): while a Super Admin views the site as a member level, files are asked for as that level.
+describe('View as: private files and uploads', () => {
+  afterEach(() => { useViewAsStore.getState().stop(); });
+
+  it('asks for links with the level, and never reuses a link signed before View as', async () => {
+    let n = 0;
+    script['POST https://media.test/sign'] = { body: { url: 'https://media.test/files/post-images/x?sig=1', expiresAt: Date.now() + 3600_000 } };
+    const sign = () => calls.filter((c) => c.url === 'https://media.test/sign');
+    await cf.getSignedUrlCache().get('post-images', `${ME}/p${++n}.webp`);
+    expect(sign().at(-1)!.headers['x-view-as']).toBeUndefined();
+    const before = cf.getSignedUrlCache();
+    useViewAsStore.getState().start(ME, 'community');
+    const viewing = cf.getSignedUrlCache();
+    expect(viewing).not.toBe(before);
+    await viewing.get('post-images', `${ME}/p1.webp`);
+    expect(sign().length).toBe(2);
+    expect(sign().at(-1)!.headers['x-view-as']).toBe('community');
+    useViewAsStore.getState().stop();
+    expect(cf.getSignedUrlCache()).toBe(before);
+  });
+
+  it('one-off links (resource files, scripts) and uploads carry the level; a refused upload says why', async () => {
+    useViewAsStore.getState().start(ME, 'talent');
+    script['POST https://media.test/sign'] = { status: 403, body: { error: 'That file can’t be shown.' } };
+    expect(await cf.resourceFileLink('r1/v1/guide.pdf', 'Guide.pdf')).toBeNull();
+    expect(calls.at(-1)!.headers['x-view-as']).toBe('talent');
+    script['GET https://api.test/viewer'] = { body: { profile: { id: ME } } };
+    script['POST https://media.test/upload'] = { status: 403, body: { error: "You're viewing the site as a member. Exit View as to make changes.", code: 'viewing_as' } };
+    const err = await cf.uploadAdapterFor({ purpose: 'post' }).upload(png(), {}).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(UploadError);
+    expect((err as UploadError).message).toBe("You're viewing the site as a member. Exit View as to make changes.");
+    expect(calls.find((c) => c.url === 'https://media.test/upload')!.headers['x-view-as']).toBe('talent');
+    script['POST https://media.test/file'] = { status: 403, body: { error: "You're viewing the site as a member. Exit View as to make changes.", code: 'viewing_as' } };
+    const r = await cf.uploadChallengeScript('cccccccc-bbbb-4ccc-8ddd-eeeeeeeeeeee', new File(['%PDF-1.7'], 's.pdf', { type: 'application/pdf' }));
+    expect(r.ok).toBe(false);
+    expect(calls.at(-1)!.headers['x-view-as']).toBe('talent');
   });
 });
