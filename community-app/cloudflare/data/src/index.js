@@ -44,8 +44,10 @@ import { handlePresence, PresenceRoom } from './presence.js';
 
 export { PresenceRoom };
 
-/** POST routes that only read, allowed while a Super Admin views the site as a member level. Signing out works too. */
-const VIEW_AS_READS = new Set(['/media/can-read', '/media/video-link', '/members/find', '/talent/find', '/translate', '/auth/sign-out']);
+/** POST routes that only read, allowed while a Super Admin views the site as a member level. Signing out works too.
+ *  /members/by-ids loads names and pictures by id (post authors, Room moderators, project owners, event guests); the two
+ *  invite previews only look an invite up. Each answers as the viewed member would see it. */
+const VIEW_AS_READS = new Set(['/media/can-read', '/media/video-link', '/members/find', '/members/by-ids', '/invites/preview', '/onboarding/invite-preview', '/talent/find', '/translate', '/auth/sign-out']);
 export const router = createRouter([...coreRoutes, ...authRoutes, ...signinMoreRoutes, ...tryPageRoutes, ...onboardingRoutes, ...onboardingCardRoutes, ...frontSiteRoutes, ...memberRoutes, ...contentRoutes, ...labRoutes, ...spaceRoutes, ...roomFeatureRoutes, ...peopleRoutes, ...chatRoutes, ...supportRoutes, ...adminRoutes, ...operationsRoutes, ...servicesRoutes, ...eventRoutes, ...communityRoutes, ...resourceRoutes, ...projectRoutes, ...projectDetailRoutes, ...listingRoutes, ...filmRoutes, ...roughCutEventRoutes, ...challengeRoutes, ...liveRoutes, ...outreachRoutes, ...extrasRoutes, ...guideRoutes, ...translateRoutes, ...mediaRoutes, ...tmdbRoutes, ...billingRoutes, ...statsRoutes, ...senderRoutes, ...legalRoutes]);
 
 export default {

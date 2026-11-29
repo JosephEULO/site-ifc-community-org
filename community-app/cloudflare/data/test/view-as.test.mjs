@@ -77,3 +77,36 @@ test('on: anyone else\'s header and unknown levels change nothing', async () => 
   assert.equal((await get(admin, '/casting-calls', 'platinum')).body.length, 1, 'an unknown level is ignored');
   await setModule('view_as', false);
 });
+
+// Fixes before view_as can be switched on (Joey, Nov 29: "Do it then"): names that load by id, and private files.
+test('on: names that load by id answer while viewing, as the viewed member sees them', async () => {
+  await setModule('view_as', true);
+  const r = await post(admin, '/members/by-ids', { ids: [fil.id, ana.id] }, 'community');
+  assert.equal(r.status, 200, 'not refused as a change');
+  assert.deepEqual(r.body.map((m) => m.display_name).sort(), ['Ana Reyes', 'Fin Filmmaker']);
+  assert.notEqual((await post(admin, '/invites/preview', { code: 'nope' }, 'community')).body?.error, 'viewing_as');
+  assert.notEqual((await post(admin, '/onboarding/invite-preview', { code: 'nope' }, 'community')).body?.error, 'viewing_as');
+  await setModule('view_as', false);
+});
+
+test('on: private files are checked as the viewed level, and uploads are refused', async () => {
+  const RES = crypto.randomUUID();
+  await w.db.batch([
+    w.db.prepare("insert or ignore into resource_categories (id, label, sort_order) values ('budgets', 'Budgets', 4)"),
+    w.db.prepare("insert into resources (id, title, category_id, current_version, min_tier) values (?1, 'Studio budget', 'budgets', 1, 'studio')").bind(RES),
+    w.db.prepare("insert into resource_versions (resource_id, version, file_path, file_name) values (?1, 1, 'budgets/va-budget.xlsx', 'Budget.xlsx')").bind(RES),
+  ]);
+  const read = (tier) => post(admin, '/media/can-read', { bucket: 'resources', path: 'budgets/va-budget.xlsx' }, tier);
+  const originals = (tier) => post(admin, '/media/can-read', { bucket: 'originals', path: `${fil.id}/x.jpg` }, tier);
+  await setModule('view_as', true);
+  assert.equal((await read()).body.allowed, true, 'no header: the Super Admin reads it');
+  assert.equal((await read('community')).body.allowed, false, 'a Community Member may not open a Studio file');
+  assert.equal((await read('studio')).body.allowed, true, 'a Studio Member may');
+  assert.equal((await originals()).body.allowed, true);
+  assert.equal((await originals('studio')).body.allowed, false, 'originals are the Super Admin\'s alone');
+  const up = await post(admin, '/media/can-upload', { path: `posts/${admin.id}/x.jpg` }, 'studio');
+  assert.equal(up.status, 403);
+  assert.equal(up.body.error, 'viewing_as');
+  await setModule('view_as', false);
+  assert.equal((await read('community')).body.allowed, true, 'switch off: the header changes nothing');
+});
