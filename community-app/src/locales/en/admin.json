@@ -413,6 +413,10 @@
       "label": "Super Admin panel in the profile menu",
       "description": "Moves the link to this Admin panel out of the main menu and into the menu under your photo at the top right, where only Super Admins see it. Nobody else’s menu changes, and who can open Admin stays the same. Off: Admin stays in the main menu. Starts off."
     },
+    "short_referral_links": {
+      "label": "Short referral links",
+      "description": "Each member’s referral link becomes short and readable: theindiefilmcollective.org/r/ and their handle (or 6 letters and digits when that handle is already a link). Settings › Membership shows the whole link with a Copy button, and members get an Invite friends button on their own profile. Older long links keep working, and a short link keeps working if this is turned off later. Who gets a link is set in Admin › Billing (Ambassadors only, or everyone). Before turning this on, the main site must forward /r/ links here. Starts off."
+    },
     "view_as": {
       "label": "View as a member level",
       "description": "Adds “View as” to the menu under your photo, for Super Admins only: pick Community Member, Emerging Storyteller, Talent, Filmmaker or Studio and the site shows itself exactly as a member of that level sees it, with no admin links or buttons. A gold bar at the top of every page says which level you’re viewing as, with an Exit button. It’s look-only: every change is refused until you exit. It lasts across pages and reloads until you exit or sign out. Starts off."

@@ -123,6 +123,15 @@
     "signups_other": "{{count}} cadastros",
     "newLink": "Criar um novo link",
     "getLink": "Obter meu link de indicação",
-    "turnOff": "Desativar meu link"
+    "turnOff": "Desativar meu link",
+    "shortIntro": "Compartilhe com cineastas que você conhece. Ele conta cliques e cadastros. Nunca dá a ninguém acesso ao Lab, um nível ou uma função.",
+    "copyLink": "Copiar link",
+    "shortStats": "{{clicks}}, {{signups}}.",
+    "getShortLink": "Obter meu link curto"
+  },
+  "InviteFriends": {
+    "button": "Convidar amigos",
+    "copied": "Link copiado. Cole onde quiser.",
+    "failed": "Não foi possível criar seu link agora. Tente de novo."
   }
 }

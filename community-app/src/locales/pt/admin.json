@@ -413,6 +413,10 @@
       "label": "Painel de Super Admin no menu do perfil",
       "description": "Tira o link para este painel de Admin do menu principal e o coloca no menu sob a sua foto, no canto superior direito, onde só os Super Admins o veem. O menu dos outros não muda, e quem pode abrir o Admin continua o mesmo. Desligado: o Admin fica no menu principal. Começa desligado."
     },
+    "short_referral_links": {
+      "label": "Links de indicação curtos",
+      "description": "O link de indicação de cada membro fica curto e fácil de ler: theindiefilmcollective.org/r/ e o nome de usuário (ou 6 letras e números quando esse nome já é um link). Configurações › Assinatura mostra o link inteiro com um botão Copiar, e os membros ganham um botão Convidar amigos no próprio perfil. Os links longos antigos continuam funcionando, e um link curto continua funcionando se isto for desligado depois. Quem recebe um link é definido em Admin › Cobrança (só Embaixadores ou todos). Antes de ligar, o site principal precisa encaminhar os links /r/ para cá. Começa desligado."
+    },
     "view_as": {
       "label": "Ver como um nível de membro",
       "description": "Adiciona “Ver como” ao menu sob a sua foto, só para Super Admins: escolha Membro da comunidade, Emerging Storyteller, Talent, Filmmaker ou Studio e o site aparece exatamente como um membro desse nível o vê, sem links nem botões de administração. Uma barra dourada no topo de cada página mostra qual nível você está vendo, com um botão Sair. É só para olhar: qualquer alteração é recusada até você sair. Continua ao mudar de página e ao recarregar até você sair ou encerrar a sessão. Começa desativado."

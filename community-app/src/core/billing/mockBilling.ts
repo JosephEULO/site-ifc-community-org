@@ -37,7 +37,7 @@ export const previewStripeLabel = () => t('core:Billing.previewStripe');
 export const ADMIN_ONLY = 'Only the Super Admin can do that.';
 
 interface Grant { tier: TierId; endsAt: string | null; note: string }
-interface StoredLink { id: string; token: string; tokenHint: string; createdAt: string; clicks: number; signups: number; revoked: boolean }
+interface StoredLink { id: string; token: string; tokenHint: string; shortCode?: string | null; createdAt: string; clicks: number; signups: number; revoked: boolean }
 interface Referral { referredId: string; referrerId: string; joinedAt: string; firstPaidAt: string | null }
 interface Reward { referralId: string; referrerId: string; kind: 'credit' | 'discount'; amountCents: number; status: 'pending' | 'applied' | 'void'; createdAt: string }
 
@@ -495,7 +495,22 @@ export function isAmbassador(memberId: string): Promise<boolean> {
 
 const mayHaveLink = (memberId: string) => state.settings.referralLinksFor === 'everyone' || !!state.ambassadors[memberId];
 const activeLink = (memberId: string) => (state.links[memberId] ?? []).find((l) => !l.revoked);
-const publicLink = (l: StoredLink): ReferralLink => ({ id: l.id, tokenHint: l.tokenHint, createdAt: l.createdAt, clicks: l.clicks, signups: l.signups });
+const publicLink = (l: StoredLink): ReferralLink => ({ id: l.id, tokenHint: l.tokenHint, shortCode: l.shortCode ?? null, createdAt: l.createdAt, clicks: l.clicks, signups: l.signups });
+
+// Short codes, as the data Worker gives them (short_referral_links): the handle, else 6 random characters, never changed.
+const SHORT_CODE = /^[a-z0-9_-]{3,30}$/i;
+const CODE_LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789';
+const codeHeldByOther = (code: string, owner: string) => Object.entries(state.links).some(([o, ls]) => o !== owner && ls.some((l) => l.shortCode?.toLowerCase() === code.toLowerCase()));
+function shortCodeFor(owner: string): string {
+  const mine = [...(state.links[owner] ?? [])].reverse().find((l) => l.shortCode);
+  if (mine?.shortCode) return mine.shortCode;
+  const handle = (store.byId(owner)?.handle ?? '').toLowerCase();
+  if (SHORT_CODE.test(handle) && !codeHeldByOther(handle, owner)) return handle;
+  for (;;) {
+    const code = Array.from({ length: 6 }, () => CODE_LETTERS[Math.floor(Math.random() * CODE_LETTERS.length)]).join('');
+    if (!codeHeldByOther(code, owner) && !store.all().some((m) => m.handle.toLowerCase() === code)) return code;
+  }
+}
 
 export function getMyReferralLink(viewer: Viewer): Promise<ReferralLink | null> {
   if (!viewer.member) return delay(null);
@@ -507,9 +522,19 @@ export function createReferralLink(viewer: Viewer): Promise<WriteResult<Referral
   if (!viewer.member) return fail('Sign in to get a referral link.');
   const id = viewer.member.id;
   if (!mayHaveLink(id)) return fail('Referral links are for Ambassadors right now.');
+  const short = adminStore.isModuleOn('short_referral_links');
+  const active = activeLink(id);
+  if (short && active?.shortCode) return ok(publicLink(active));
+  if (short && active) {
+    const code = shortCodeFor(id);
+    state.links = { ...state.links, [id]: (state.links[id] ?? []).map((l) => (l.id === active.id ? { ...l, shortCode: code } : { ...l, shortCode: null })) };
+    save();
+    return ok(publicLink(activeLink(id)!));
+  }
   const token = `${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`.slice(0, 22);
-  const link: StoredLink = { id: newId('ref'), token, tokenHint: token.slice(-4), createdAt: new Date().toISOString(), clicks: 0, signups: 0, revoked: false };
-  state.links = { ...state.links, [id]: [...(state.links[id] ?? []).map((l) => ({ ...l, revoked: true })), link] };
+  const shortCode = short ? shortCodeFor(id) : null;
+  const link: StoredLink = { id: newId('ref'), token, tokenHint: token.slice(-4), shortCode, createdAt: new Date().toISOString(), clicks: 0, signups: 0, revoked: false };
+  state.links = { ...state.links, [id]: [...(state.links[id] ?? []).map((l) => ({ ...l, revoked: true, ...(shortCode ? { shortCode: null } : {}) })), link] };
   save();
   return ok({ ...publicLink(link), token });
 }
@@ -524,7 +549,7 @@ export function revokeReferralLink(viewer: Viewer): Promise<WriteResult<true>> {
 
 function linkByToken(token: string): { ownerId: string; link: StoredLink } | null {
   for (const [ownerId, links] of Object.entries(state.links)) {
-    const link = links.find((l) => l.token === token && !l.revoked);
+    const link = links.find((l) => !l.revoked && (l.token === token || (!!l.shortCode && l.shortCode.toLowerCase() === token.toLowerCase())));
     if (link) return { ownerId, link };
   }
   return null;
@@ -559,7 +584,7 @@ export function getAmbassadorDashboard(viewer: Viewer, memberId?: string): Promi
   return delay({
     ambassador: !!state.ambassadors[who],
     spaceId: state.ambassadors[who]?.spaceId ?? null,
-    link: link ? { tokenHint: link.tokenHint, clicks: link.clicks, signups: link.signups, createdAt: link.createdAt } : null,
+    link: link ? { tokenHint: link.tokenHint, shortCode: link.shortCode ?? null, clicks: link.clicks, signups: link.signups, createdAt: link.createdAt } : null,
     referrals: state.referrals.filter((r) => r.referrerId === who).map((r) => {
       const m = store.byId(r.referredId);
       return { name: m?.displayName ?? 'Deleted member', handle: m?.handle ?? '', joinedAt: r.joinedAt, paid: !!r.firstPaidAt, lastPostAt: null, quiet: Date.parse(r.joinedAt) < Date.now() - 30 * DAY };

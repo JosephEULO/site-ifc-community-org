@@ -123,6 +123,15 @@
     "signups_other": "{{count}} sign-ups",
     "newLink": "Make a new link",
     "getLink": "Get my referral link",
-    "turnOff": "Turn off my link"
+    "turnOff": "Turn off my link",
+    "shortIntro": "Share it with filmmakers you know. It counts clicks and sign-ups. It never gives anyone Lab access, a tier or a role.",
+    "copyLink": "Copy link",
+    "shortStats": "{{clicks}}, {{signups}}.",
+    "getShortLink": "Get my short link"
+  },
+  "InviteFriends": {
+    "button": "Invite friends",
+    "copied": "Link copied. Paste it anywhere.",
+    "failed": "Your link couldn’t be made just now. Try again."
   }
 }

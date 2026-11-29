@@ -83,6 +83,18 @@ export function referralUrl(token: string): string {
   return `${origin}/r/${token}`;
 }
 
+/** The main domain. The front site forwards /r/<code> there to this site's /r/<code> (Joey, Nov 29: "Any way we could
+ * just use the main domain"). */
+export const MAIN_SITE_ORIGIN = 'https://theindiefilmcollective.org';
+const COMMUNITY_SITE_ORIGIN = 'https://community.theindiefilmcollective.org';
+
+/** Where a short referral link points: the main domain on the community's own address, this site anywhere else (a dev or
+ * preview address, where the front site doesn't forward). */
+export function shortReferralUrl(code: string): string {
+  const origin = typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null' ? window.location.origin : COMMUNITY_SITE_ORIGIN;
+  return `${origin === COMMUNITY_SITE_ORIGIN ? MAIN_SITE_ORIGIN : origin}/r/${encodeURIComponent(code)}`;
+}
+
 /** Remembers a referral link someone opened, so Join can claim it after sign-up. */
 const PENDING_KEY = 'ifc-pending-referral';
 export function rememberReferral(token: string) {

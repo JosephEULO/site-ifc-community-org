@@ -413,6 +413,10 @@
       "label": "Panneau Super Admin dans le menu du profil",
       "description": "Retire le lien vers ce panneau Admin du menu principal et le place dans le menu sous ta photo, en haut à droite, où seuls les Super Admins le voient. Le menu des autres ne change pas, et qui peut ouvrir Admin reste pareil. Désactivé : Admin reste dans le menu principal. Désactivé au départ."
     },
+    "short_referral_links": {
+      "label": "Liens de parrainage courts",
+      "description": "Le lien de parrainage de chaque membre devient court et lisible : theindiefilmcollective.org/r/ suivi de son identifiant (ou de 6 lettres et chiffres si cet identifiant est déjà un lien). Paramètres › Adhésion affiche le lien complet avec un bouton Copier, et les membres ont un bouton Inviter des amis sur leur propre profil. Les anciens liens longs fonctionnent toujours, et un lien court continue de fonctionner si ceci est désactivé plus tard. Qui reçoit un lien se règle dans Admin › Facturation (Ambassadeurs seulement ou tout le monde). Avant de l’activer, le site principal doit rediriger les liens /r/ ici. Désactivé au départ."
+    },
     "view_as": {
       "label": "Voir en tant que niveau de membre",
       "description": "Ajoute « Voir en tant que » au menu sous votre photo, pour les Super Admins uniquement : choisissez Membre de la communauté, Emerging Storyteller, Talent, Filmmaker ou Studio et le site s’affiche exactement comme le voit un membre de ce niveau, sans liens ni boutons d’administration. Une barre dorée en haut de chaque page indique le niveau que vous consultez, avec un bouton Quitter. C’est en lecture seule : toute modification est refusée tant que vous n’avez pas quitté. Cela reste actif d’une page à l’autre et après un rechargement, jusqu’à ce que vous quittiez ou vous déconnectiez. Désactivé au départ."

@@ -13,6 +13,7 @@ import { profileCategory, rankedRoleLabels } from '@/core/taxonomy';
 import type { Member } from '@/core/types';
 import { AiBadge, Icon, showsAiTag } from '@/design-system';
 import { AmbassadorBadge } from '@/features/billing/AmbassadorBadge';
+import { InviteFriendsButton } from '@/features/billing/InviteFriendsButton';
 import { MessageButton } from '@/features/collab/MessageButton';
 import { HeroBanner } from '@/features/hero/HeroBanner';
 import { outlineButton, PhotoImg, photoOr, Pill, StudioPhotoEdit, useStudioPhoto } from '../kit';
@@ -116,6 +117,7 @@ export function ProfileHeader({ member, isOwner, canEditProfile, picturesTo, sup
           {!cardOnly && (
             <div className="flex flex-wrap items-center gap-3">
               {isOwner && <Link to="/me/edit" className={outlineButton}>{t('Header.edit')}</Link>}
+              {isOwner && <InviteFriendsButton />}
               {/* The usual Message button, dressed in the mockup's gold. */}
               {!isOwner && <ConnectButton member={member} className={clsx(outlineButton, 'px-5 py-2.5')} fallback={null} showConnected />}
               {!isOwner && (

@@ -18,6 +18,7 @@ import { AiBadge, showsAiTag, Avatar, ButtonLink, Card, EmptyState, Pill, Skelet
 import { MessageButton } from '../collab/MessageButton';
 import type { Member } from '@/core/types';
 import { ProfileSections } from './ProfileSections';
+import { InviteFriendsButton } from '@/features/billing/InviteFriendsButton';
 
 
 export function ProfilePage() {
@@ -71,6 +72,7 @@ export function ProfilePage() {
             <AmbassadorBadge memberId={member.id} />
             {member.openToCollaborate && <Pill tone="tungsten">{t('openToCollaborate')}</Pill>}
             {isOwner && <ButtonLink to="/me/edit" variant="secondary">{t('ProfilePage.editProfile')}</ButtonLink>}
+            {isOwner && <InviteFriendsButton />}
             {!isOwner && canEditMemberProfile(viewer, member) && <ButtonLink to={`/members/${member.handle}/edit`} variant="secondary">{t('ProfilePage.editProfile')}</ButtonLink>}
             {!isOwner && <ConnectButton member={member} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-4 py-2 text-sm hover:border-tungsten hover:text-tungsten disabled:opacity-60" fallback={null} showConnected />}
             {!isOwner && <MessageButton member={member} />}
