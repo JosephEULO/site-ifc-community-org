@@ -61,10 +61,11 @@ test('rules: looksAfterSpace and insideSpaceSql cover Super Admins and the Room\
   assert.doesNotMatch(insideSpaceSql({ ...base, viewAs: 'community' }, 'p.space_id'), /space_moderators/);
 });
 
-test('a Super Admin reads the Lab and a private Room without joining; outsiders and community moderators still can\'t', async () => {
-  const sees = await feedIds(admin);
-  assert.ok(sees.includes(labPost) && sees.includes(clubPost));
+test('a Super Admin reads the Lab and a private Room on their own pages without joining; outsiders and community moderators still can\'t', async () => {
   assert.ok((await feedIds(admin, `?space=${LAB}`)).includes(labPost), 'the Lab page\'s own feed');
+  assert.ok((await feedIds(admin, `?space=${CLUB}`)).includes(clubPost), 'a private Room\'s own feed');
+  const home = await feedIds(admin);
+  assert.ok(!home.includes(labPost) && !home.includes(clubPost), 'the home feed keeps Room posts to Rooms he is a member of (Governor 106)');
   assert.equal((await w.call(`/posts/${labPost}`, { token: admin.token })).body.post?.id, labPost);
   const out = await feedIds(outsider);
   assert.ok(!out.includes(labPost) && !out.includes(clubPost));
@@ -73,9 +74,8 @@ test('a Super Admin reads the Lab and a private Room without joining; outsiders 
 });
 
 test('a Room\'s own moderator reads that Room only', async () => {
-  const sees = await feedIds(roomMod);
-  assert.ok(sees.includes(clubPost));
-  assert.ok(!sees.includes(labPost));
+  assert.ok((await feedIds(roomMod, `?space=${CLUB}`)).includes(clubPost));
+  assert.ok(!(await feedIds(roomMod, `?space=${LAB}`)).includes(labPost));
 });
 
 test('Super Admins and the Room\'s moderators post inside like members; outsiders are refused', async () => {
@@ -86,6 +86,7 @@ test('Super Admins and the Room\'s moderators post inside like members; outsider
   assert.notEqual(typeof (await post(roomMod, 'Not my Room', LAB)).body.id, 'string');
   assert.notEqual(typeof (await post(outsider, 'Let me in', LAB)).body.id, 'string');
   assert.ok((await feedIds(member)).includes(a.body.id), 'members read what the admin posted');
+  assert.ok((await feedIds(admin, `?space=${LAB}`)).includes(a.body.id), 'and so does he, on the Lab page');
 });
 
 test('nobody gets a membership row out of it, so counts stay real members', async () => {
@@ -97,7 +98,7 @@ test('nobody gets a membership row out of it, so counts stay real members', asyn
 
 test('View as drops it: a Super Admin viewing as a member level reads like an outsider', async () => {
   await w.db.prepare("insert or replace into community_modules (id, enabled) values ('view_as', 1)").run();
-  const sees = await feedIds(admin, '', { 'X-View-As': 'studio' });
+  const sees = [...await feedIds(admin, `?space=${LAB}`, { 'X-View-As': 'studio' }), ...await feedIds(admin, `?space=${CLUB}`, { 'X-View-As': 'studio' })];
   assert.ok(!sees.includes(labPost) && !sees.includes(clubPost));
   await w.db.prepare("update community_modules set enabled = 0 where id = 'view_as'").run();
 });

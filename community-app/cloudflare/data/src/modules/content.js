@@ -120,7 +120,7 @@ async function feed({ env, actor, url }) {
   const v = await viewerOf(env, actor);
   const space = url.searchParams.get('space');
   const rows = await readablePosts(env, v, space ? 'p.space_id = ?2' : '', space ? [space] : [],
-    `order by p.pinned desc, p.created_at desc, p.id desc limit ${FEED_PAGE}`);
+    `order by p.pinned desc, p.created_at desc, p.id desc limit ${FEED_PAGE}`, { ownRooms: !space });
   return json({ rows: await hydratePosts(env, v, rows) });
 }
 
@@ -132,7 +132,7 @@ async function olderPosts({ env, actor, url }) {
   const space = url.searchParams.get('space');
   const rows = await readablePosts(env, v,
     `p.pinned = 0 and (p.created_at < ?2 or (p.created_at = ?2 and p.id < ?3))${space ? ' and p.space_id = ?4' : ''}`,
-    space ? [at, id, space] : [at, id], `order by p.created_at desc, p.id desc limit ${FEED_PAGE}`);
+    space ? [at, id, space] : [at, id], `order by p.created_at desc, p.id desc limit ${FEED_PAGE}`, { ownRooms: !space });
   const last = rows.at(-1);
   return json({ rows: await hydratePosts(env, v, rows), more: rows.length >= FEED_PAGE, next: last ? { at: last.created_at, id: last.id } : null });
 }

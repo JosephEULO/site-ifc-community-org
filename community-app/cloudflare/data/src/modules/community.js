@@ -149,7 +149,7 @@ async function search({ env, actor, url }) {
   // Posts the reader may see, hidden ones left out.
   {
     const pf = prefilter("coalesce(p.title, '') || ' ' || p.body", 'p.body', q, 2);
-    const rows = await readablePosts(env, v, `p.hidden_at is null and ${pf.sql}`, [...pf.binds, like], 'order by p.created_at desc limit 1000');
+    const rows = await readablePosts(env, v, `p.hidden_at is null and ${pf.sql}`, [...pf.binds, like], 'order by p.created_at desc limit 1000', { ownRooms: true });
     const hits = rows.map((p) => {
       const text = `${p.title ?? ''} ${p.body}`;
       const ts = q.matches(text);
@@ -177,7 +177,7 @@ async function search({ env, actor, url }) {
     const tagLike = `${term.replace(/^#+/, '')}%`;
     const { results } = await env.DB.prepare(`select pt.tag as tag, count(*) as uses from post_tags pt join posts p on p.id = pt.post_id
       join profiles a on a.id = p.author_id left join spaces s on s.id = p.space_id
-      where ${readablePostSql(v)} and pt.tag like ?2 group by pt.tag order by 2 desc, 1 limit ?3`).bind(v.id, tagLike, lim).all();
+      where ${readablePostSql(v, { ownRooms: true })} and pt.tag like ?2 group by pt.tag order by 2 desc, 1 limit ?3`).bind(v.id, tagLike, lim).all();
     result.tags = results.map((t) => ({ tag: t.tag, uses: Number(t.uses) }));
   }
   return json(result);
@@ -248,7 +248,7 @@ async function popularTags({ env, actor, url }) {
   const since = new Date(Date.now() - 30 * 86400e3).toISOString();
   const { results } = await env.DB.prepare(`select pt.tag as tag, count(*) as uses from post_tags pt join posts p on p.id = pt.post_id
     join profiles a on a.id = p.author_id left join spaces s on s.id = p.space_id
-    where ${readablePostSql(v)} and p.created_at > ?2 group by pt.tag order by 2 desc, 1 limit ?3`).bind(v.id, since, max).all();
+    where ${readablePostSql(v, { ownRooms: true })} and p.created_at > ?2 group by pt.tag order by 2 desc, 1 limit ?3`).bind(v.id, since, max).all();
   return json(results.map((t) => ({ tag: t.tag, uses: Number(t.uses) })));
 }
 

@@ -44,21 +44,25 @@ export const insideSpaceSql = (v, col) => `(${col} in (select space_id from spac
  * (null for visitors). A post by someone the reader can't see (a demo person while demo content is off) comes back
  * with no author, as Supabase's empty author join did, and the app leaves it out while still counting the row.
  */
-export function readablePostSql(v) {
+export function readablePostSql(v, { ownRooms = false } = {}) {
   const staff = v.staff ? 1 : 0;
   const modSpace = `(${staff} = 1 or p.space_id in (select space_id from space_moderators where profile_id = ?1))`;
   return `p.trashed_at is null and a.trashed_at is null and (s.id is null or s.trashed_at is null)
     and (p.visibility = 'public' or (p.visibility = 'members' and ${v.signedIn ? 1 : 0} = 1)
-      or (p.visibility = 'space' and ${insideSpaceSql(v, 'p.space_id')}))
+      or (p.visibility = 'space' and ${ownRooms ? "p.space_id in (select space_id from space_members where profile_id = ?1)" : insideSpaceSql(v, 'p.space_id')}))
     and (p.space_id is null or coalesce((select sm.enabled from space_modules sm where sm.space_id = p.space_id and sm.module_id = 'activity'), 1) = 1 or ${modSpace})
     and (p.hidden_at is null or ${modSpace})`;
 }
 
 const POST_FROM = 'from posts p join profiles a on a.id = p.author_id left join spaces s on s.id = p.space_id';
 
-/** Raw post rows the reader may see, filtered further by `extra` (SQL using ?2 onwards). */
-export async function readablePosts(env, v, extra = '', binds = [], tail = '') {
-  const sql = `select p.* ${POST_FROM} where ${readablePostSql(v)} ${extra ? 'and ' + extra : ''} ${tail}`;
+/**
+ * Raw post rows the reader may see, filtered further by `extra` (SQL using ?2 onwards). opts.ownRooms: Room posts only
+ * from Rooms the reader is a member of, for the home feed, search and trending tags; a Room's moderators and Super
+ * Admins read inside a Room they look after on that Room's page and posts, not all over their home feed (Governor 106).
+ */
+export async function readablePosts(env, v, extra = '', binds = [], tail = '', opts = {}) {
+  const sql = `select p.* ${POST_FROM} where ${readablePostSql(v, opts)} ${extra ? 'and ' + extra : ''} ${tail}`;
   return (await env.DB.prepare(sql).bind(v.id, ...binds).all()).results;
 }
 
