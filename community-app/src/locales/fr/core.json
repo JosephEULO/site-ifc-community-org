@@ -478,7 +478,8 @@
     "resourceDescription": "Les descriptions peuvent compter jusqu’à 1 000 caractères.",
     "resourceCategory": "Choisissez une catégorie.",
     "discussionTitle": "Une discussion a besoin d’un titre (3 à 140 caractères).",
-    "discussionBody": "Écrivez quelque chose pour lancer la discussion."
+    "discussionBody": "Écrivez quelque chose pour lancer la discussion.",
+    "resourceRoom": "Choisissez un Salon qui existe encore."
   },
   "Spaces": {
     "name": "Le nom d’un Salon compte de 3 à 60 caractères.",

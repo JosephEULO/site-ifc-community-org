@@ -274,7 +274,9 @@
     "whatChanged": "Ce qui a changé",
     "uploadNote": "L’envoi de PDF et de fichiers Word directement dans la bibliothèque privée arrivera avec le site en ligne ; pour l’instant, ajoutez un lien.",
     "addVersion": "Ajouter la version",
-    "addResource": "Ajouter la ressource"
+    "addResource": "Ajouter la ressource",
+    "room": "Salon",
+    "wholeCommunity": "Toute la communauté"
   },
   "EditResourceDialog": {
     "title": "Modifier {{title}}",

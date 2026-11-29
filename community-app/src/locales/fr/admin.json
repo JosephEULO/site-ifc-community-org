@@ -184,7 +184,10 @@
       "signin": "Connexion et sécurité",
       "outreach": "Diffusion et statistiques",
       "more": "Plus"
-    }
+    },
+    "perRoomGroups": "Interrupteurs à afficher",
+    "perRoomCore": "L'essentiel du Salon",
+    "perRoomFeatures": "Fonctions du Salon"
   },
   "RemoveDemo": {
     "counts": {
@@ -555,6 +558,38 @@
     "discussions": {
       "label": "Discussions",
       "description": "Fils avec titre classés par catégorie, pour des conversations plus longues."
+    },
+    "welcome": {
+      "label": "Accueil",
+      "description": "Un mot d'accueil et des règles épinglés en haut du Salon par ses modérateurs."
+    },
+    "resources": {
+      "label": "Ressources",
+      "description": "Les fichiers et liens de la bibliothèque de Ressources qui appartiennent à ce Salon."
+    },
+    "rough_cuts": {
+      "label": "Premiers montages",
+      "description": "Premiers montages partagés par les membres de ce Salon, avec les retours habituels."
+    },
+    "challenges": {
+      "label": "Défis",
+      "description": "Les défis que l'équipe place dans ce Salon."
+    },
+    "casting_jobs": {
+      "label": "Casting et offres",
+      "description": "Offres ouvertes dans les départements choisis par les modérateurs de ce Salon, et castings."
+    },
+    "live": {
+      "label": "En direct",
+      "description": "Les sessions en direct, réunions et rediffusions de ce Salon dans leur propre onglet."
+    },
+    "room_chat": {
+      "label": "Chat du Salon",
+      "description": "Un chat de groupe pour les membres de ce Salon."
+    },
+    "showcase": {
+      "label": "Vitrine",
+      "description": "Bandes démo des profils des membres de ce Salon."
     }
   },
   "visibility": {

@@ -184,7 +184,10 @@
       "signin": "Acesso e segurança",
       "outreach": "Divulgação e análise",
       "more": "Mais"
-    }
+    },
+    "perRoomGroups": "Quais interruptores mostrar",
+    "perRoomCore": "O básico da Sala",
+    "perRoomFeatures": "Recursos da Sala"
   },
   "RemoveDemo": {
     "counts": {
@@ -555,6 +558,38 @@
     "discussions": {
       "label": "Discussões",
       "description": "Tópicos com título organizados em categorias, para conversas mais longas."
+    },
+    "welcome": {
+      "label": "Boas-vindas",
+      "description": "Uma nota de boas-vindas e regras fixadas no topo da Sala pelos moderadores."
+    },
+    "resources": {
+      "label": "Recursos",
+      "description": "Os arquivos e links da biblioteca de Recursos que pertencem a esta Sala."
+    },
+    "rough_cuts": {
+      "label": "Cortes brutos",
+      "description": "Cortes brutos compartilhados pelos membros desta Sala, com os comentários de sempre."
+    },
+    "challenges": {
+      "label": "Desafios",
+      "description": "Desafios que a equipe coloca nesta Sala."
+    },
+    "casting_jobs": {
+      "label": "Elenco e vagas",
+      "description": "Vagas abertas nos departamentos escolhidos pelos moderadores desta Sala, e testes de elenco."
+    },
+    "live": {
+      "label": "Ao vivo",
+      "description": "As sessões ao vivo, reuniões e reprises desta Sala em uma aba própria."
+    },
+    "room_chat": {
+      "label": "Chat da Sala",
+      "description": "Um chat em grupo para os membros desta Sala."
+    },
+    "showcase": {
+      "label": "Vitrine",
+      "description": "Reels dos perfis dos membros desta Sala."
     }
   },
   "visibility": {

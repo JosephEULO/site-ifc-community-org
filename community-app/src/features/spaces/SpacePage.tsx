@@ -26,9 +26,13 @@ import { visibilityLabel, visibilityExplainer } from './SpacesPage';
 import { pickMembers, useMembersById } from '@/core/members/useMembersById';
 import { OlderPosts } from '@/features/feed/OlderPosts';
 import { Trans, useT } from '@/core/i18n';
+import { RoomFeaturePanel, RoomJobDepartments, RoomWelcome, roomFeatureTabs, ROOM_FEATURE_TABS, type RoomFeatureTab } from './RoomFeatures';
 
-const allTabs = ['Activity', 'Discussions', 'About', 'Members', 'Events', 'Invites', 'Admin'] as const;
+// The Room features' tabs (Resources, Rough Cuts, Challenges, Casting & Jobs, Live, Room Chat, Showcase) sit after
+// Discussions, each shown only while its per-Room switch is on.
+const allTabs = ['Activity', 'Discussions', ...ROOM_FEATURE_TABS.map((f) => f.tab), 'About', 'Members', 'Events', 'Invites', 'Admin'] as const;
 type Tab = (typeof allTabs)[number];
+const isFeatureTab = (tb: Tab): tb is RoomFeatureTab => ROOM_FEATURE_TABS.some((f) => f.tab === tb);
 
 export function SpacePage() {
   const { slug = '' } = useParams();
@@ -67,7 +71,10 @@ export function SpacePage() {
   const activityOn = spaceModuleOn(space, 'activity');
   const canSeePosts = activityOn && (canParticipate || space.visibility === 'public' || viewer.spaceIds.includes(space.id));
   // Tabs the super-admin switched off disappear (their data is kept).
+  const featureTabs = roomFeatureTabs(space);
+  const liveTab = featureTabs.includes('Live');
   const tabs = allTabs.filter((tb) =>
+    isFeatureTab(tb) ? featureTabs.includes(tb) :
     tb === 'Members' ? spaceModuleOn(space, 'members_list') || isSuperAdmin(viewer)
     : tb === 'Events' ? isModuleOn('events') && spaceModuleOn(space, 'events')
     // Discussions (milestone 8): titled threads, for whoever can see the Space's posts.
@@ -79,7 +86,7 @@ export function SpacePage() {
     : true);
   const current: Tab = tabs.includes(tab) ? tab : 'Activity';
   // The tab bar shows each tab's name in the language on screen; the tab ids stay English. (TabList shows what it's
-  // given, so it gets the names and they're mapped back; each translation is one word so the element ids stay valid.)
+  // given, so it gets the names and they're mapped back; tabId() turns spaces in a name into dashes so the ids stay valid.)
   const tabName = (tb: Tab) => t(`SpacePage.tabs.${tb}`);
   const tabByName = (name: string) => tabs.find((tb) => tabName(tb) === name) ?? 'Activity';
   const currentName = tabName(current);
@@ -112,8 +119,10 @@ export function SpacePage() {
       <section role="tabpanel" id={panelId(currentName)} aria-labelledby={tabId(currentName)} className="flex flex-col gap-5">
         {current === 'Activity' && (
           <>
-            <SpaceLive spaceId={space.id} spaceName={space.name} />
-            <SpaceMeetings spaceId={space.id} spaceName={space.name} />
+            <RoomWelcome space={space} />
+            {/* With the Room's Live tab on, Live sessions and meetups move there. */}
+            {!liveTab && <SpaceLive spaceId={space.id} spaceName={space.name} />}
+            {!liveTab && <SpaceMeetings spaceId={space.id} spaceName={space.name} />}
             {canParticipate && <SharePrompt defaultAudience={space.id} label={t('SpacePage.shareIn', { space: space.name })} />}
             {!activityOn && <EmptyState title={t('SpacePage.pausedTitle')}>{t('SpacePage.pausedBody')}</EmptyState>}
             {activityOn && !canSeePosts && (
@@ -128,6 +137,8 @@ export function SpacePage() {
         )}
 
         {current === 'Discussions' && <DiscussionsPanel space={space} canParticipate={canParticipate} />}
+
+        {isFeatureTab(current) && <RoomFeaturePanel tab={current} space={space} />}
 
         {current === 'About' && (
           <Card className="grid gap-6 p-6 md:grid-cols-2">
@@ -195,6 +206,7 @@ export function SpacePage() {
           </div>
         )}
 
+        {current === 'Admin' && spaceModuleOn(space, 'casting_jobs') && <RoomJobDepartments space={space} />}
         {current === 'Admin' && (
           <PageAdminPanel
             ownerLabel={ownerLabel}

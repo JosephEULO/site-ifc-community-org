@@ -9,7 +9,7 @@
  */
 import type { WriteResult } from '../profile/schema';
 import type { Member } from '../types';
-import { adminStore, COMMUNITY_MODULES, MODULES_OFF_BY_DEFAULT, SPACE_MODULES, type CommunityModuleId } from './adminStore';
+import { adminStore, COMMUNITY_MODULES, MODULES_OFF_BY_DEFAULT, SPACE_MODULES, spaceModuleDefault, type CommunityModuleId } from './adminStore';
 import { isTieredModule, validRule, type AccessRule, type TieredModuleId } from '../membership/moduleAccess';
 import type * as Mock from './mockApi';
 import { call, type DataError } from './cloudflareClient';
@@ -81,7 +81,7 @@ export const getAdminSettings: typeof Mock.getAdminSettings = async () => {
       const switches = new Map((row.space_modules ?? []).map((m) => [m.module_id, m.enabled]));
       return {
         space: toSpace(row),
-        modules: SPACE_MODULES.map((m) => ({ ...m, on: switches.get(m.id) ?? true })),
+        modules: SPACE_MODULES.map((m) => ({ ...m, on: switches.get(m.id) ?? spaceModuleDefault(m.id) })),
         moderators: (row.space_moderators ?? []).map((m) => byId.get(m.profile_id)).filter((m): m is Member => Boolean(m)),
         memberCount: row.space_members?.[0]?.count ?? 0,
       };

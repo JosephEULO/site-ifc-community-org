@@ -274,7 +274,9 @@
     "whatChanged": "Qué cambió",
     "uploadNote": "Subir PDF y archivos de Word directamente a la biblioteca privada llegará con el sitio real; por ahora agrega un enlace.",
     "addVersion": "Agregar versión",
-    "addResource": "Agregar recurso"
+    "addResource": "Agregar recurso",
+    "room": "Sala",
+    "wholeCommunity": "Toda la comunidad"
   },
   "EditResourceDialog": {
     "title": "Editar {{title}}",

@@ -478,7 +478,8 @@
     "resourceDescription": "Descriptions can be up to 1,000 characters.",
     "resourceCategory": "Choose a category.",
     "discussionTitle": "A discussion needs a title (3 to 140 characters).",
-    "discussionBody": "Write something to start the discussion."
+    "discussionBody": "Write something to start the discussion.",
+    "resourceRoom": "Choose a Room that still exists."
   },
   "Spaces": {
     "name": "Room names need 3 to 60 characters.",

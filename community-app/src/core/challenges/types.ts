@@ -46,6 +46,8 @@ export interface Challenge {
   isDemo: boolean;
   entryCount: number;
   myEntry: boolean;
+  /** The Room the challenge belongs to (Room features: Challenges tab). Null: community-wide. */
+  spaceId?: string | null;
 }
 
 export interface ChallengeEntry {
@@ -89,6 +91,8 @@ export interface ChallengeDraft {
   kickoffLocation: string;
   screeningLocation: string;
   published: boolean;
+  /** Left out: the Room stays as it is. Null: community-wide. */
+  spaceId?: string | null;
 }
 
 export interface EntryDraft {

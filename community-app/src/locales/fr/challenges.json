@@ -1,10 +1,26 @@
 {
   "Kinds": {
     "fallback": "Défi",
-    "weekly": { "label": "Hebdomadaire", "plural": "Hebdomadaires", "blurb": "Un thème rapide, un film en une semaine." },
-    "monthly": { "label": "Mensuel", "plural": "Mensuels", "blurb": "Un mois pour faire un court métrage." },
-    "festival": { "label": "Festival", "plural": "Festivals", "blurb": "Un défi plus ambitieux qui se termine par une projection en festival." },
-    "script_to_screen": { "label": "Script to Screen", "plural": "Script to Screen", "blurb": "Annuel et réservé aux scénarios. Le scénario gagnant est produit." }
+    "weekly": {
+      "label": "Hebdomadaire",
+      "plural": "Hebdomadaires",
+      "blurb": "Un thème rapide, un film en une semaine."
+    },
+    "monthly": {
+      "label": "Mensuel",
+      "plural": "Mensuels",
+      "blurb": "Un mois pour faire un court métrage."
+    },
+    "festival": {
+      "label": "Festival",
+      "plural": "Festivals",
+      "blurb": "Un défi plus ambitieux qui se termine par une projection en festival."
+    },
+    "script_to_screen": {
+      "label": "Script to Screen",
+      "plural": "Script to Screen",
+      "blurb": "Annuel et réservé aux scénarios. Le scénario gagnant est produit."
+    }
   },
   "Phase": {
     "upcoming": "À venir",
@@ -70,7 +86,9 @@
     "screeningPlace": "Lieu de la projection",
     "published": "Publié : les membres et les visiteurs le voient, et ses événements apparaissent dans Événements",
     "save": "Enregistrer le défi",
-    "createButton": "Créer le défi"
+    "createButton": "Créer le défi",
+    "room": "Salon",
+    "wholeCommunity": "Toute la communauté"
   },
   "ChallengePage": {
     "all": "Tous les défis",

@@ -97,7 +97,9 @@ describe('the settings page', () => {
     expect(s.modules.find((m) => m.id === 'badges')!.on).toBe(false);
     expect(s.spaces).toHaveLength(1);
     expect(s.spaces[0]!.space).toMatchObject({ id: 's1', slug: 'crew', name: 'Crew Room', memberCount: 4, moderatorIds: ['p1', 'gone'], modules: { events: false } });
-    expect(s.spaces[0]!.modules.map((m) => [m.id, m.on])).toEqual([['activity', true], ['events', false], ['members_list', true], ['discussions', true]]);
+    expect(s.spaces[0]!.modules.map((m) => [m.id, m.on])).toEqual([['activity', true], ['events', false], ['members_list', true], ['discussions', true],
+      // The Room features (Nov 29) have no row here, so they read as off.
+      ['welcome', false], ['resources', false], ['rough_cuts', false], ['challenges', false], ['casting_jobs', false], ['live', false], ['room_chat', false], ['showcase', false]]);
     expect(s.spaces[0]!.moderators.map((m) => m.handle)).toEqual(['anareyes']);
     expect(s.spaces[0]!.memberCount).toBe(4);
     expect(s.roles).toEqual([{ role: { id: 'gaffer', label: 'Gaffer', categoryId: 'filmmaker', active: true, department: 'camera', aliases: ['lighting'], portfolioSections: ['reel'] }, custom: true, holders: 3 }]);

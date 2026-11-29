@@ -89,7 +89,14 @@
       "Members": "Membros",
       "Events": "Eventos",
       "Invites": "Convites",
-      "Admin": "Admin"
+      "Admin": "Admin",
+      "Resources": "Recursos",
+      "RoughCuts": "Cortes brutos",
+      "Challenges": "Desafios",
+      "Jobs": "Elenco e vagas",
+      "Live": "Ao vivo",
+      "Chat": "Chat da Sala",
+      "Showcase": "Vitrine"
     },
     "ownerLabel": "{{space}}",
     "sections": "Seções de {{space}}",
@@ -190,5 +197,92 @@
     "keep": "Manter",
     "revokeLabel": "Revogar o link que termina em {{hint}}",
     "revoke": "Revogar"
+  },
+  "RoomFeatures": {
+    "welcome": {
+      "pinned": "Fixado pelos moderadores",
+      "edit": "Editar boas-vindas",
+      "write": "Escrever boas-vindas",
+      "label": "Boas-vindas a {{space}}",
+      "hint": "Até {{n}} caracteres. Todos que abrem a Sala veem no topo.",
+      "save": "Salvar boas-vindas",
+      "empty": "Ainda não há boas-vindas. Escreva uma para que novos membros saibam para que serve esta Sala. Só os moderadores da Sala veem esta nota."
+    },
+    "resources": {
+      "title": "Recursos",
+      "sub": "Arquivos, modelos e links que a equipe da comunidade mantém para esta Sala.",
+      "add": "Adicionar um recurso",
+      "emptyTitle": "Ainda não há recursos aqui",
+      "emptyTeam": "Adicione um aqui ou arquive um recurso nesta Sala pela página Recursos.",
+      "emptyMember": "A equipe da comunidade adiciona aqui arquivos e links para esta Sala.",
+      "locked": "Nível superior"
+    },
+    "roughCuts": {
+      "title": "Cortes brutos",
+      "sub": "Cortes brutos compartilhados por membros de {{space}}, com as mesmas telas de comentários de Cortes brutos.",
+      "share": "Compartilhar um corte",
+      "badge": "Corte bruto",
+      "feedbackOn": "Comentários sobre: {{what}}",
+      "emptyTitle": "Ainda não há cortes desta Sala",
+      "emptyBody": "Quando membros desta Sala compartilham um corte em Cortes brutos, ele aparece aqui também."
+    },
+    "challenges": {
+      "title": "Desafios",
+      "sub": "Desafios só para esta Sala, com inscrições e votação como nos Desafios principais.",
+      "all": "Todos os desafios",
+      "meta_one": "Prazo {{date}} · {{count}} inscrição",
+      "meta_other": "Prazo {{date}} · {{count}} inscrições",
+      "emptyTitle": "Ainda não há desafios nesta Sala",
+      "emptyBody": "A equipe pode definir a Sala de um desafio ao criá-lo ou editá-lo."
+    },
+    "jobs": {
+      "title": "Elenco e vagas",
+      "sub": "Anúncios abertos do quadro de vagas e testes de elenco em: {{list}}.",
+      "subNone": "Anúncios abertos do quadro de vagas e testes de elenco para o ofício desta Sala.",
+      "board": "Quadro de vagas",
+      "casting": "Testes de elenco",
+      "applyBy": "Candidate-se até {{date}}",
+      "pickTitle": "Nenhum departamento escolhido",
+      "pickTeam": "Escolha os departamentos que interessam a esta Sala na aba Admin.",
+      "pickMember": "Os moderadores da Sala ainda não escolheram quais vagas mostrar aqui.",
+      "emptyTitle": "Nada aberto agora",
+      "emptyBody": "Novos anúncios dos departamentos desta Sala aparecem aqui assim que são publicados.",
+      "pickHeading": "Elenco e vagas: departamentos",
+      "pickHint": "Escolha o que a aba Elenco e vagas desta Sala mostra. A publicação continua nas páginas de vagas e de elenco.",
+      "save": "Salvar departamentos",
+      "saved": "Salvo."
+    },
+    "live": {
+      "title": "Ao vivo",
+      "sub": "Sessões ao vivo e encontros nesta Sala, e suas reprises.",
+      "replays": "Reprises",
+      "noReplays": "As reprises das sessões ao vivo desta Sala aparecem aqui quando terminam."
+    },
+    "chat": {
+      "title": "Chat da Sala",
+      "sub": "Um chat em grupo para todos em {{space}}.",
+      "list": "Mensagens em {{space}}",
+      "empty": "Ainda não há mensagens. Diga olá.",
+      "someone": "Um ex-membro",
+      "hiddenNote": "Ocultada por um moderador",
+      "hide": "Ocultar",
+      "show": "Mostrar",
+      "label": "Escreva para {{space}}",
+      "placeholder": "Escreva para {{space}}",
+      "send": "Enviar",
+      "joinToPost": "Entre na Sala para escrever aqui.",
+      "membersTitle": "O chat da Sala é para membros",
+      "membersBody": "Entre em {{space}} para ler e escrever no chat."
+    },
+    "showcase": {
+      "title": "Vitrine",
+      "sub": "Reels e trabalhos finalizados dos membros.",
+      "add": "Adicionar seu trabalho",
+      "work": "Portfólio",
+      "reels_one": "{{count}} reel",
+      "reels_other": "{{count}} reels",
+      "emptyTitle": "Ainda não há nada para mostrar",
+      "emptyBody": "Membros que adicionam trabalhos ao portfólio aparecem aqui."
+    }
   }
 }

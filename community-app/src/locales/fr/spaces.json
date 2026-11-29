@@ -89,7 +89,14 @@
       "Members": "Membres",
       "Events": "Événements",
       "Invites": "Invitations",
-      "Admin": "Admin"
+      "Admin": "Admin",
+      "Resources": "Ressources",
+      "RoughCuts": "Premiers montages",
+      "Challenges": "Défis",
+      "Jobs": "Casting et offres",
+      "Live": "En direct",
+      "Chat": "Chat du Salon",
+      "Showcase": "Vitrine"
     },
     "ownerLabel": "{{space}}",
     "sections": "Sections de {{space}}",
@@ -190,5 +197,92 @@
     "keep": "Garder",
     "revokeLabel": "Révoquer le lien se terminant par {{hint}}",
     "revoke": "Révoquer"
+  },
+  "RoomFeatures": {
+    "welcome": {
+      "pinned": "Épinglé par les modérateurs",
+      "edit": "Modifier l'accueil",
+      "write": "Écrire un accueil",
+      "label": "Bienvenue dans {{space}}",
+      "hint": "Jusqu'à {{n}} caractères. Tous ceux qui ouvrent le Salon le voient en haut.",
+      "save": "Enregistrer l'accueil",
+      "empty": "Pas encore d'accueil. Écrivez-en un pour que les nouveaux membres sachent à quoi sert ce Salon. Seuls les modérateurs du Salon voient cette note."
+    },
+    "resources": {
+      "title": "Ressources",
+      "sub": "Fichiers, modèles et liens que l'équipe de la communauté garde pour ce Salon.",
+      "add": "Ajouter une ressource",
+      "emptyTitle": "Pas encore de ressources ici",
+      "emptyTeam": "Ajoutez-en une ici, ou classez une ressource dans ce Salon depuis la page Ressources.",
+      "emptyMember": "L'équipe de la communauté ajoute ici des fichiers et des liens pour ce Salon.",
+      "locked": "Niveau supérieur"
+    },
+    "roughCuts": {
+      "title": "Premiers montages",
+      "sub": "Premiers montages partagés par des membres de {{space}}, avec les mêmes écrans de retours que Premiers montages.",
+      "share": "Partager un montage",
+      "badge": "Premier montage",
+      "feedbackOn": "Retours sur : {{what}}",
+      "emptyTitle": "Pas encore de montages de ce Salon",
+      "emptyBody": "Quand des membres de ce Salon partagent un montage dans Premiers montages, il apparaît aussi ici."
+    },
+    "challenges": {
+      "title": "Défis",
+      "sub": "Des défis rien que pour ce Salon, avec participations et votes comme les Défis principaux.",
+      "all": "Tous les défis",
+      "meta_one": "Date limite {{date}} · {{count}} participation",
+      "meta_other": "Date limite {{date}} · {{count}} participations",
+      "emptyTitle": "Pas encore de défis dans ce Salon",
+      "emptyBody": "L'équipe peut choisir le Salon d'un défi en le créant ou en le modifiant."
+    },
+    "jobs": {
+      "title": "Casting et offres",
+      "sub": "Annonces ouvertes du tableau d'offres et castings dans : {{list}}.",
+      "subNone": "Annonces ouvertes du tableau d'offres et castings pour le métier de ce Salon.",
+      "board": "Tableau d'offres",
+      "casting": "Castings",
+      "applyBy": "Postuler avant le {{date}}",
+      "pickTitle": "Aucun département choisi",
+      "pickTeam": "Choisissez les départements qui intéressent ce Salon dans son onglet Admin.",
+      "pickMember": "Les modérateurs du Salon n'ont pas encore choisi quelles offres afficher ici.",
+      "emptyTitle": "Rien d'ouvert pour le moment",
+      "emptyBody": "Les nouvelles annonces des départements de ce Salon apparaissent ici dès leur publication.",
+      "pickHeading": "Casting et offres : départements",
+      "pickHint": "Choisissez ce qu'affiche l'onglet Casting et offres de ce Salon. On publie toujours sur les pages des offres et des castings.",
+      "save": "Enregistrer les départements",
+      "saved": "Enregistré."
+    },
+    "live": {
+      "title": "En direct",
+      "sub": "Sessions en direct et rencontres dans ce Salon, et leurs rediffusions.",
+      "replays": "Rediffusions",
+      "noReplays": "Les rediffusions des sessions en direct de ce Salon apparaissent ici une fois terminées."
+    },
+    "chat": {
+      "title": "Chat du Salon",
+      "sub": "Un chat de groupe pour tout le monde dans {{space}}.",
+      "list": "Messages dans {{space}}",
+      "empty": "Pas encore de messages. Dites bonjour.",
+      "someone": "Un ancien membre",
+      "hiddenNote": "Masqué par un modérateur",
+      "hide": "Masquer",
+      "show": "Afficher",
+      "label": "Écrire à {{space}}",
+      "placeholder": "Écrire à {{space}}",
+      "send": "Envoyer",
+      "joinToPost": "Rejoignez le Salon pour écrire ici.",
+      "membersTitle": "Le chat du Salon est réservé aux membres",
+      "membersBody": "Rejoignez {{space}} pour lire et écrire dans son chat."
+    },
+    "showcase": {
+      "title": "Vitrine",
+      "sub": "Bandes démo et travaux finis des membres.",
+      "add": "Ajouter votre travail",
+      "work": "Portfolio",
+      "reels_one": "{{count}} bande démo",
+      "reels_other": "{{count}} bandes démo",
+      "emptyTitle": "Rien à montrer pour l'instant",
+      "emptyBody": "Les membres qui ajoutent des travaux à leur portfolio apparaissent ici."
+    }
   }
 }

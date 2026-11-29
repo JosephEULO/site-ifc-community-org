@@ -164,7 +164,7 @@ export const chooseBestAnswer: typeof Mock.chooseBestAnswer = async (_claimed, p
 // Resource library -------------------------------------------------------------------------------------------
 
 interface VersionRow { version: number; file_name: string; link_url: string | null; file_path: string | null; size_bytes: number | null; note: string; created_at: string }
-interface ResourceRow { id: string; title: string; description: string; category_id: string; min_tier: Resource['minTier']; current_version: number; updated_at: string; image?: { path?: string; url?: string; focusX?: number; focusY?: number; zoom?: number } | null; resource_versions?: VersionRow[] }
+interface ResourceRow { id: string; space_id?: string | null; title: string; description: string; category_id: string; min_tier: Resource['minTier']; current_version: number; updated_at: string; image?: { path?: string; url?: string; focusX?: number; focusY?: number; zoom?: number } | null; resource_versions?: VersionRow[] }
 const toVersion = (v: VersionRow): ResourceVersion => ({ version: v.version, fileName: v.file_name, linkUrl: v.link_url, filePath: v.file_path, sizeBytes: v.size_bytes, note: v.note, createdAt: v.created_at });
 
 export const listResources: typeof Mock.listResources = async (claimed) => {
@@ -175,7 +175,7 @@ export const listResources: typeof Mock.listResources = async (claimed) => {
     const versions = (row.resource_versions ?? []).map(toVersion).sort((a, b) => b.version - a.version);
     const src = pictureSrc(row.image);
     const image = src ? { src, focusX: row.image?.focusX ?? 50, focusY: row.image?.focusY ?? 50, zoom: row.image?.zoom ?? 1 } : null;
-    return { id: row.id, title: row.title, description: row.description, categoryId: row.category_id, minTier: row.min_tier, currentVersion: row.current_version, updatedAt: row.updated_at, versions, canOpen: versions.length > 0, image };
+    return { id: row.id, title: row.title, description: row.description, categoryId: row.category_id, minTier: row.min_tier, currentVersion: row.current_version, updatedAt: row.updated_at, versions, canOpen: versions.length > 0, image, spaceId: row.space_id ?? null };
   });
 };
 
@@ -184,17 +184,21 @@ export const addResource: typeof Mock.addResource = async (_claimed, input) => {
   const r = await call<ResourceRow>('/resources', { body: {
     title: input.title.trim(), description: input.description.trim(), category_id: input.categoryId, min_tier: input.minTier,
     link_url: input.linkUrl.trim(), file_name: input.fileName.trim() || input.title.trim(), note: input.note.trim(),
+    ...(input.spaceId !== undefined ? { space_id: input.spaceId } : {}),
   } });
   if (!r.ok) return fail(r.error);
   const row = r.value;
-  return { ok: true, value: { id: row.id, title: row.title, description: row.description, categoryId: row.category_id, minTier: row.min_tier, currentVersion: 1, updatedAt: row.updated_at, versions: [], canOpen: true } };
+  return { ok: true, value: { id: row.id, title: row.title, description: row.description, categoryId: row.category_id, minTier: row.min_tier, currentVersion: 1, updatedAt: row.updated_at, versions: [], canOpen: true, spaceId: row.space_id ?? null } };
 };
 
 /** Staff edit a resource (Joey, 2026-11-15); the data service logs who changed it. */
 export const updateResource: typeof Mock.updateResource = async (_claimed, resourceId, input) => {
   const problems = resourceEditProblems(input);
   if (problems.length) return { ok: false, errors: problems };
-  return done(await call(`/resources/${id(resourceId)}/edit`, { body: { title: input.title.trim(), description: input.description.trim(), category_id: input.categoryId, min_tier: input.minTier } }));
+  return done(await call(`/resources/${id(resourceId)}/edit`, { body: {
+    title: input.title.trim(), description: input.description.trim(), category_id: input.categoryId, min_tier: input.minTier,
+    ...(input.spaceId !== undefined ? { space_id: input.spaceId } : {}),
+  } }));
 };
 
 export const setResourceImage: typeof Mock.setResourceImage = async (_claimed, resourceId, image) =>

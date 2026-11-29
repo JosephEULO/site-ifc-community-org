@@ -184,7 +184,10 @@
       "signin": "Sign-in & safety",
       "outreach": "Outreach & analytics",
       "more": "More"
-    }
+    },
+    "perRoomGroups": "Which switches to show",
+    "perRoomCore": "Room basics",
+    "perRoomFeatures": "Room features"
   },
   "RemoveDemo": {
     "counts": {
@@ -555,6 +558,38 @@
     "discussions": {
       "label": "Discussions",
       "description": "Titled threads in categories, for longer conversations."
+    },
+    "welcome": {
+      "label": "Welcome",
+      "description": "A welcome note and house rules pinned at the top of the Room by its moderators."
+    },
+    "resources": {
+      "label": "Resources",
+      "description": "The Resource library's files and links that belong to this Room."
+    },
+    "rough_cuts": {
+      "label": "Rough Cuts",
+      "description": "Rough cuts shared by this Room's members, with the usual feedback."
+    },
+    "challenges": {
+      "label": "Challenges",
+      "description": "Challenges the team puts in this Room."
+    },
+    "casting_jobs": {
+      "label": "Casting & Jobs",
+      "description": "Open jobs in the departments this Room's moderators pick, and casting calls."
+    },
+    "live": {
+      "label": "Live",
+      "description": "This Room's live sessions, meetings and replays on a tab of their own."
+    },
+    "room_chat": {
+      "label": "Room Chat",
+      "description": "One group chat for this Room's members."
+    },
+    "showcase": {
+      "label": "Showcase",
+      "description": "Reels from this Room's members' profiles."
     }
   },
   "visibility": {

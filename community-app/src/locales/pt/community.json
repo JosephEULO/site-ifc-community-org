@@ -274,7 +274,9 @@
     "whatChanged": "O que mudou",
     "uploadNote": "O envio de PDFs e arquivos do Word direto para a biblioteca privada vem com o site real; por enquanto, adicione um link.",
     "addVersion": "Adicionar versão",
-    "addResource": "Adicionar recurso"
+    "addResource": "Adicionar recurso",
+    "room": "Sala",
+    "wholeCommunity": "Toda a comunidade"
   },
   "EditResourceDialog": {
     "title": "Editar {{title}}",

@@ -5,7 +5,7 @@ import { MEMBER_SCORE_NAME } from '@/core/memberScore';
 import { getAdminSettings, getModuleAccessRule, setCommunityModule, setModuleAccess, setSpaceModule } from '@/core/api';
 import { ACTION_TIERS, ADMINS_ONLY_MODULES, adminsOnly, isAdminsOnly, isTieredModule, type AccessRule, type TieredModuleId } from '@/core/membership/moduleAccess';
 import { TIERS } from '@/core/membership/tiers';
-import type { CommunityModuleId, SpaceModuleId } from '@/core/api/adminStore';
+import { isRoomFeature, type CommunityModuleId, type SpaceModuleId } from '@/core/api/adminStore';
 import type { Space } from '@/core/types';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
@@ -89,7 +89,12 @@ function PerRoomSwitches({ spaces, pending, onChange }: {
   spaces: RoomSwitches[]; pending: boolean; onChange: (spaceId: string, id: SpaceModuleId, on: boolean) => void;
 }) {
   const { t } = useT('admin');
-  const columns = spaces[0]?.modules ?? [];
+  // Twelve switches don't fit one row, so the table shows one group at a time: the Room's core parts, or the Room
+  // features (Joey, Nov 29, 2026), each off until switched on.
+  const [group, setGroup] = useState<'core' | 'features'>('core');
+  const inGroup = (id: SpaceModuleId) => isRoomFeature(id) === (group === 'features');
+  const hasFeatures = (spaces[0]?.modules ?? []).some((m) => isRoomFeature(m.id));
+  const columns = (spaces[0]?.modules ?? []).filter((m) => inGroup(m.id));
   const label = (m: { id: SpaceModuleId; label: string }) => t(`spaceModules.${m.id}.label`, { defaultValue: m.label });
   const count = (on: number, total: number) => t('ModulesPanel.grouped.count', { on: fmtNumber(on), total: fmtNumber(total) });
   // One template for the heading row and every Room row, so the columns line up (below md: one column, see the cells; the grid needs about 600px, code check L1).
@@ -98,6 +103,15 @@ function PerRoomSwitches({ spaces, pending, onChange }: {
     <Card as="section" aria-labelledby="per-room-title" className="p-6">
       <h2 id="per-room-title" className="font-display text-3xl">{t('ModulesPanel.perSpaceTitle')}</h2>
       <p className="mt-1 text-sm text-muted">{t('ModulesPanel.perSpaceIntro')}</p>
+      {hasFeatures && (
+        <div role="group" aria-label={t('ModulesPanel.perRoomGroups')} className="mt-4 inline-flex rounded-lg border border-line bg-surface p-1">
+          {(['core', 'features'] as const).map((g) => (
+            <button key={g} type="button" aria-pressed={group === g} onClick={() => setGroup(g)} className={clsx('rounded-md px-3.5 py-1.5 text-sm font-semibold transition-colors', group === g ? 'bg-surface-2 text-text' : 'text-muted hover:text-text')}>
+              {g === 'core' ? t('ModulesPanel.perRoomCore') : t('ModulesPanel.perRoomFeatures')}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="mt-5" style={{ '--room-cols': columns.length } as CSSProperties}>
         <div aria-hidden className={clsx('hidden border-b border-line px-3 pb-3', row)}>
           <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{t('ModulesPanel.space')}</span>
@@ -112,7 +126,8 @@ function PerRoomSwitches({ spaces, pending, onChange }: {
           })}
         </div>
         <ul className="flex flex-col gap-3 md:gap-0 md:divide-y md:divide-line">
-          {spaces.map(({ space, modules }) => {
+          {spaces.map(({ space, modules: all }) => {
+            const modules = all.filter((m) => inGroup(m.id));
             const on = modules.filter((m) => m.on).length;
             return (
               <li key={space.id} data-room-row={space.id} className={clsx('rounded-xl border border-line bg-surface-2/40 p-3 transition-colors md:rounded-lg md:border-0 md:bg-transparent md:px-3 md:py-2.5 md:hover:bg-surface-2/60', row)}>

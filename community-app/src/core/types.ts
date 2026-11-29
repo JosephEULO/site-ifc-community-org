@@ -171,7 +171,10 @@ export interface Space {
   /** Banner slides (Joey, 2026-11-12). Unset or empty: the cover shows on its own, as before. */
   hero?: HeroSlider;
   /** The Space's switches as the server sent them (live backend). Unset: read the demo settings. */
-  modules?: Partial<Record<'activity' | 'events' | 'members_list' | 'discussions', boolean>>;
+  modules?: Partial<Record<'activity' | 'events' | 'members_list' | 'discussions' | 'welcome' | 'resources' | 'rough_cuts' | 'challenges' | 'casting_jobs' | 'live' | 'room_chat' | 'showcase', boolean>>;
+  /** Room features (Nov 29): the Pinned Welcome its moderators set (null: none), and the job departments for Casting & Jobs. */
+  welcomeBody?: string | null;
+  jobDepartments?: string[];
   /** Draw the Space picture over the banner (Admin tab, Joey 2026-11-12). Unset means on. */
   showAvatar?: boolean;
   /** Sample content (Demo Content module). */

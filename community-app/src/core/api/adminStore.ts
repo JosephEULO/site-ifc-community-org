@@ -137,8 +137,24 @@ export const SPACE_MODULES = [
   { id: 'events', label: 'Events', description: "This Room's events." },
   { id: 'members_list', label: 'Member list', description: 'Who belongs to this Room, for people allowed to see it.' },
   { id: 'discussions', label: 'Discussions', description: 'Titled threads in categories, for longer conversations.' },
+  // Room features (Joey, Nov 29, 2026: "Can you do all of this", about the 8 he previewed). Each starts OFF in every Room.
+  { id: 'welcome', label: 'Welcome', description: 'A welcome note and house rules pinned at the top of the Room by its moderators.' },
+  { id: 'resources', label: 'Resources', description: "The Resource library's files and links that belong to this Room." },
+  { id: 'rough_cuts', label: 'Rough Cuts', description: "Rough cuts shared by this Room's members, with the usual feedback." },
+  { id: 'challenges', label: 'Challenges', description: 'Challenges the team puts in this Room.' },
+  { id: 'casting_jobs', label: 'Casting & Jobs', description: "Open jobs in the departments this Room's moderators pick, and casting calls." },
+  { id: 'live', label: 'Live', description: "This Room's live sessions, meetings and replays on a tab of their own." },
+  { id: 'room_chat', label: 'Room Chat', description: "One group chat for this Room's members." },
+  { id: 'showcase', label: 'Showcase', description: "Reels from this Room's members' profiles." },
 ] as const;
 export type SpaceModuleId = (typeof SPACE_MODULES)[number]['id'];
+
+/** The Room features (Nov 29): off in every Room until a Super Admin switches them on (a missing row means off). */
+export const ROOM_FEATURE_IDS = ['welcome', 'resources', 'rough_cuts', 'challenges', 'casting_jobs', 'live', 'room_chat', 'showcase'] as const satisfies readonly SpaceModuleId[];
+export type RoomFeatureId = (typeof ROOM_FEATURE_IDS)[number];
+export const isRoomFeature = (id: SpaceModuleId): id is RoomFeatureId => (ROOM_FEATURE_IDS as readonly string[]).includes(id);
+/** A Room switch with no saved setting: on for the first four, off for the Room features. */
+export const spaceModuleDefault = (id: SpaceModuleId) => !isRoomFeature(id);
 
 export interface SpaceSettings {
   name?: string;
@@ -152,6 +168,9 @@ export interface SpaceSettings {
   hero?: HeroSlider;
   /** Draw the Space picture over the banner (Joey, 2026-11-12). */
   showAvatar?: boolean;
+  /** Room features (Nov 29): the Pinned Welcome, and the job departments for Casting & Jobs. */
+  welcomeBody?: string | null;
+  jobDepartments?: string[];
 }
 
 export type AuditArea = 'module' | 'space' | 'role' | 'event' | 'project' | 'member' | 'content' | 'site' | 'invite' | 'billing' | 'trash' | 'support' | 'operations';
@@ -260,7 +279,7 @@ export const adminStore = {
     save();
   },
   isSpaceModuleOn(spaceId: string, id: SpaceModuleId): boolean {
-    return state.spaceModules[spaceId]?.[id] ?? true;
+    return state.spaceModules[spaceId]?.[id] ?? spaceModuleDefault(id);
   },
   setSpaceModule(spaceId: string, id: SpaceModuleId, on: boolean) {
     state = { ...state, spaceModules: { ...state.spaceModules, [spaceId]: { ...state.spaceModules[spaceId], [id]: on } } };

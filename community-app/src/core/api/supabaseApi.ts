@@ -65,8 +65,10 @@ export interface SpaceRow {
   visibility: Space['visibility']; accent: Space['accent']; cover: PictureJson | null; icon: PictureJson | null;
   kind?: 'group' | 'lounge' | 'lab'; banner_shade?: number; show_avatar?: boolean;
   space_moderators?: { profile_id: string }[];
-  space_modules?: { module_id: 'activity' | 'events' | 'members_list' | 'discussions'; enabled: boolean }[];
+  space_modules?: { module_id: keyof NonNullable<Space['modules']>; enabled: boolean }[];
   space_members?: { count: number }[];
+  /** Room features (Cloudflare only, migration 0025). */
+  welcome_body?: string | null; job_departments?: string | string[] | null;
 }
 export interface MentionRow { profile_id: string; comment_id: string | null; removed_at: string | null; profile?: { handle: string } | null }
 export interface CommentRow { id: string; author_id: string; body: string; created_at: string; edited_at: string | null; hidden_at: string | null; author?: ProfileCardRow | null; reactions?: { profile_id: string; kind: ReactionKey }[] }
@@ -141,7 +143,16 @@ export function toSpace(r: SpaceRow): Space {
     icon: r.icon ? still(r.icon, r.name) : undefined, memberCount: r.space_members?.[0]?.count ?? 0, accent: r.accent,
     moderatorIds: (r.space_moderators ?? []).map((m) => m.profile_id), modules,
     ...(r.show_avatar === false ? { showAvatar: false } : {}),
+    ...(r.welcome_body !== undefined ? { welcomeBody: r.welcome_body } : {}),
+    ...(r.job_departments !== undefined ? { jobDepartments: departmentList(r.job_departments) } : {}),
   };
+}
+
+/** A Room's job departments as the data service keeps them (a JSON list), or none. */
+function departmentList(v: string | string[] | null | undefined): string[] {
+  if (Array.isArray(v)) return v.filter((x) => typeof x === 'string');
+  if (!v) return [];
+  try { const parsed: unknown = JSON.parse(v); return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : []; } catch { return []; }
 }
 
 /** Tags as the database keeps them: only these @handles link to a profile. */

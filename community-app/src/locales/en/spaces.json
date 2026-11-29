@@ -89,7 +89,14 @@
       "Members": "Members",
       "Events": "Events",
       "Invites": "Invites",
-      "Admin": "Admin"
+      "Admin": "Admin",
+      "Resources": "Resources",
+      "RoughCuts": "Rough Cuts",
+      "Challenges": "Challenges",
+      "Jobs": "Casting & Jobs",
+      "Live": "Live",
+      "Chat": "Room Chat",
+      "Showcase": "Showcase"
     },
     "ownerLabel": "{{space}}’s",
     "sections": "{{space}} sections",
@@ -190,5 +197,92 @@
     "keep": "Keep",
     "revokeLabel": "Revoke the link ending in {{hint}}",
     "revoke": "Revoke"
+  },
+  "RoomFeatures": {
+    "welcome": {
+      "pinned": "Pinned by the moderators",
+      "edit": "Edit welcome",
+      "write": "Write a welcome",
+      "label": "Welcome to {{space}}",
+      "hint": "Up to {{n}} characters. Everyone who opens the Room sees it at the top.",
+      "save": "Save welcome",
+      "empty": "No welcome yet. Write one so new members know what this Room is for. Only the Room's moderators see this note."
+    },
+    "resources": {
+      "title": "Resources",
+      "sub": "Files, templates and links the community team keeps for this Room.",
+      "add": "Add a resource",
+      "emptyTitle": "No resources here yet",
+      "emptyTeam": "Add one here, or file a resource under this Room from the Resources page.",
+      "emptyMember": "The community team adds files and links for this Room here.",
+      "locked": "Higher tier"
+    },
+    "roughCuts": {
+      "title": "Rough Cuts",
+      "sub": "Rough cuts shared by members of {{space}}, with the same feedback screens as Rough Cuts.",
+      "share": "Share a rough cut",
+      "badge": "Rough cut",
+      "feedbackOn": "Feedback on: {{what}}",
+      "emptyTitle": "No rough cuts from this Room yet",
+      "emptyBody": "When members of this Room share a rough cut in Rough Cuts, it shows here too."
+    },
+    "challenges": {
+      "title": "Challenges",
+      "sub": "Challenges just for this Room, with entries and voting like the main Challenges.",
+      "all": "All challenges",
+      "meta_one": "Deadline {{date}} · {{count}} entry",
+      "meta_other": "Deadline {{date}} · {{count}} entries",
+      "emptyTitle": "No challenges in this Room yet",
+      "emptyBody": "The team can set a challenge's Room when they create or edit it."
+    },
+    "jobs": {
+      "title": "Casting & Jobs",
+      "sub": "Open posts from the job board and casting calls in: {{list}}.",
+      "subNone": "Open posts from the job board and casting calls for this Room's craft.",
+      "board": "Job board",
+      "casting": "Casting calls",
+      "applyBy": "Apply by {{date}}",
+      "pickTitle": "No departments picked yet",
+      "pickTeam": "Pick the departments this Room cares about in its Admin tab.",
+      "pickMember": "The Room's moderators haven't picked which jobs to show here yet.",
+      "emptyTitle": "Nothing open right now",
+      "emptyBody": "New posts in this Room's departments show here as they go up.",
+      "pickHeading": "Casting & Jobs: departments",
+      "pickHint": "Pick what this Room's Casting & Jobs tab shows. Posting stays on the job board and casting pages.",
+      "save": "Save departments",
+      "saved": "Saved."
+    },
+    "live": {
+      "title": "Live",
+      "sub": "Live sessions and meetups in this Room, and their replays.",
+      "replays": "Replays",
+      "noReplays": "Replays of this Room's Live sessions show here after they end."
+    },
+    "chat": {
+      "title": "Room Chat",
+      "sub": "One group chat for everyone in {{space}}.",
+      "list": "Messages in {{space}}",
+      "empty": "No messages yet. Say hello.",
+      "someone": "A former member",
+      "hiddenNote": "Hidden by a moderator",
+      "hide": "Hide",
+      "show": "Show",
+      "label": "Message {{space}}",
+      "placeholder": "Message {{space}}",
+      "send": "Send",
+      "joinToPost": "Join the Room to post here.",
+      "membersTitle": "Room Chat is for members",
+      "membersBody": "Join {{space}} to read and post in its chat."
+    },
+    "showcase": {
+      "title": "Showcase",
+      "sub": "Members' reels and finished work.",
+      "add": "Add your work",
+      "work": "Portfolio",
+      "reels_one": "{{count}} reel",
+      "reels_other": "{{count}} reels",
+      "emptyTitle": "Nothing to show yet",
+      "emptyBody": "Members who add work to their portfolio show here."
+    }
   }
 }

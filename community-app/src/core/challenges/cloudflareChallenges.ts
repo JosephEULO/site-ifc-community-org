@@ -27,13 +27,14 @@ interface ChallengeRow {
   id: string; slug: string; title: string; kind: ChallengeKind; summary: string; brief: string; rules: string; prize: string; kickoff_at: string;
   production_starts_at: string; production_ends_at: string; deadline_at: string; screening_at: string | null; kickoff_location: string; screening_location: string;
   kickoff_event_id: string | null; screening_event_id: string | null; published: boolean; results_published: boolean; is_demo: boolean; entry_count: number; my_entry: boolean;
+  space_id?: string | null;
 }
 /** The same mapping as supabaseChallenges.ts. */
 const toChallenge = (r: ChallengeRow): Challenge => ({
   id: r.id, slug: r.slug, title: r.title, kind: r.kind, summary: r.summary, brief: r.brief, rules: r.rules, prize: r.prize, kickoffAt: r.kickoff_at,
   productionStartsAt: r.production_starts_at, productionEndsAt: r.production_ends_at, deadlineAt: r.deadline_at, screeningAt: r.screening_at,
   kickoffLocation: r.kickoff_location, screeningLocation: r.screening_location, kickoffEventId: r.kickoff_event_id, screeningEventId: r.screening_event_id,
-  published: r.published, resultsPublished: r.results_published, isDemo: r.is_demo, entryCount: r.entry_count, myEntry: r.my_entry,
+  published: r.published, resultsPublished: r.results_published, isDemo: r.is_demo, entryCount: r.entry_count, myEntry: r.my_entry, spaceId: r.space_id ?? null,
 });
 interface EntryRow {
   id: string; title: string; logline: string; credits: string; film_url: string; script_name: string; script_path: string; award: string; placement: number | null;
@@ -74,6 +75,7 @@ const draftJson = (d: Parameters<typeof Mock.saveChallenge>[2]) => ({
   kickoffAt: new Date(d.kickoffAt).toISOString(), productionStartsAt: new Date(d.productionStartsAt || d.kickoffAt).toISOString(),
   productionEndsAt: new Date(d.productionEndsAt).toISOString(), deadlineAt: new Date(d.deadlineAt || d.productionEndsAt).toISOString(),
   screeningAt: d.screeningAt ? new Date(d.screeningAt).toISOString() : null, kickoffLocation: d.kickoffLocation, screeningLocation: d.screeningLocation, published: d.published,
+  ...(d.spaceId !== undefined ? { spaceId: d.spaceId } : {}),
 });
 
 export const saveChallenge: typeof Mock.saveChallenge = async (claimed, challengeId, d) => {

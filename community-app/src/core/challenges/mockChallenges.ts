@@ -156,6 +156,7 @@ export function saveChallenge(claimed: Viewer, id: string | null, d: ChallengeDr
     productionEndsAt: new Date(d.productionEndsAt).toISOString(), deadlineAt: new Date(d.deadlineAt || d.productionEndsAt).toISOString(),
     screeningAt: d.screeningAt ? new Date(d.screeningAt).toISOString() : null, kickoffLocation: d.kickoffLocation.trim() || 'Online',
     screeningLocation: d.screeningLocation.trim() || 'Online', published: d.published,
+    ...(d.spaceId !== undefined ? { spaceId: d.spaceId || null } : {}),
   };
   if (id) {
     const old = state.challenges.find((c) => c.id === id);

@@ -274,7 +274,9 @@
     "whatChanged": "What changed",
     "uploadNote": "Uploading PDFs and Word files straight into the private library comes with the live site; for now add a link.",
     "addVersion": "Add version",
-    "addResource": "Add resource"
+    "addResource": "Add resource",
+    "room": "Room",
+    "wholeCommunity": "The whole community"
   },
   "EditResourceDialog": {
     "title": "Edit {{title}}",

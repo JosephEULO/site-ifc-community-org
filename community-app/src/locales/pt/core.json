@@ -478,7 +478,8 @@
     "resourceDescription": "As descrições podem ter até 1.000 caracteres.",
     "resourceCategory": "Escolha uma categoria.",
     "discussionTitle": "Uma discussão precisa de um título (de 3 a 140 caracteres).",
-    "discussionBody": "Escreva algo para começar a discussão."
+    "discussionBody": "Escreva algo para começar a discussão.",
+    "resourceRoom": "Escolha uma Sala que ainda exista."
   },
   "Spaces": {
     "name": "Nomes de Salas precisam de 3 a 60 caracteres.",
