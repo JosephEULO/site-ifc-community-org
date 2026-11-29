@@ -347,9 +347,11 @@ async function saveOnboardingStep({ env, request, actor }) {
 // Settings -------------------------------------------------------------------------------------------------
 
 const SETTINGS_BOOL = ['notify_mentions', 'notify_comments', 'notify_events', 'notify_space_activity', 'show_location', 'show_online', 'notify_messages', 'notify_live', 'guide_mention', 'guide_introduce', 'guide_message', 'guide_email'];
-const SETTINGS_TEXT = { theme: ['dark', 'light', 'system'], email_digest: ['off', 'daily', 'weekly'], profile_visible_to: ['everyone', 'members'], who_can_tag: ['everyone', 'shared', 'nobody'], who_can_message: ['everyone', 'shared', 'nobody'] };
+// Accent colours (Joey, 2026-11-27; migration 0012_member_accent): the same list as src/core/settings/accentColors.ts.
+const ACCENTS = ['gold', 'amber', 'rose', 'violet', 'blue', 'cyan', 'emerald', 'silver'];
+const SETTINGS_TEXT = { accent: ACCENTS, theme: ['dark', 'light', 'system'], email_digest: ['off', 'daily', 'weekly'], profile_visible_to: ['everyone', 'members'], who_can_tag: ['everyone', 'shared', 'nobody'], who_can_message: ['everyone', 'shared', 'nobody'] };
 // Members can change these; the guide columns stay as they are (20261115130000_guide_always_on).
-const SETTINGS_EDITABLE = ['theme', 'notify_mentions', 'notify_comments', 'notify_events', 'notify_space_activity', 'email_digest', 'profile_visible_to', 'who_can_tag', 'who_can_message', 'show_location', 'show_online', 'notify_messages', 'notify_live'];
+const SETTINGS_EDITABLE = ['theme', 'accent', 'notify_mentions', 'notify_comments', 'notify_events', 'notify_space_activity', 'email_digest', 'profile_visible_to', 'who_can_tag', 'who_can_message', 'show_location', 'show_online', 'notify_messages', 'notify_live'];
 const settingsOut = (r) => { const o = { ...r }; delete o.profile_id; for (const k of SETTINGS_BOOL) if (k in o) o[k] = o[k] === 1; return o; };
 
 async function getSettings({ env, actor }) {
