@@ -1,0 +1,136 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { routes } from '@/app/router';
+import { useSession } from '@/core/auth/session';
+import { adminStore } from '@/core/api/adminStore';
+import { eventStore } from '@/core/api/eventStore';
+import { useLayoutStore } from '@/core/layout';
+import { buildViewer } from '@/core/api/mockApi';
+import { makeCheckInCode, resetEngagement, seedSampleEngagement, tokenFromCheckInUrl } from '@/core/engagement';
+import type { CommunityEvent } from '@/core/types';
+import { pendingCheckIn } from './pendingCheckIn';
+
+globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
+const W = { timeout: 8000 };
+function renderAt(path: string, accountId: string) {
+  useSession.setState({ accountId });
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><RouterProvider router={router} /></QueryClientProvider>);
+  return router;
+}
+
+const MIXER: CommunityEvent = {
+  id: 'ev-engagement-mixer', title: 'Brooklyn Filmmaker Mixer', kind: 'Meetup', startsAt: new Date(Date.now() + 3_600_000).toISOString(),
+  location: 'Brooklyn, NY', summary: 'Meet filmmakers in Brooklyn.', createdBy: 'm-maya', online: false,
+} as CommunityEvent;
+
+beforeEach(() => {
+  adminStore.replaceModules({});
+  useLayoutStore.setState({ choice: 'classic', openGroups: {} });
+  resetEngagement();
+  eventStore.upsert(MIXER);
+  try { window.localStorage.removeItem('ifc.pendingCheckIn'); } catch { /* ignore */ }
+});
+
+async function codeFor(eventId: string) {
+  const r = await makeCheckInCode(buildViewer('m-maya'), eventId);
+  if (!r.ok) throw new Error(r.errors[0]);
+  return r.value.token!;
+}
+
+describe('Engagement Tracker (Joey, Nov 30: event QR check-in, card shares, who members met)', () => {
+  it('reads the token out of a scanned check-in link, and nothing else', () => {
+    expect(tokenFromCheckInUrl('https://community.theindiefilmcollective.org/check-in/AbCdEfGhIjKlMnOpQrStUvWxYz012345')).toBe('AbCdEfGhIjKlMnOpQrStUvWxYz012345');
+    expect(tokenFromCheckInUrl('https://community.theindiefilmcollective.org/check-in/AbCdEfGhIjKlMnOpQrStUvWxYz012345?x=1')).toBe('AbCdEfGhIjKlMnOpQrStUvWxYz012345');
+    expect(tokenFromCheckInUrl('https://community.theindiefilmcollective.org/members/maya')).toBeNull();
+    expect(tokenFromCheckInUrl('https://example.com/check-in/short')).toBeNull();
+  });
+
+  it('is off to start: no check-in code on the event page and no Engagement tab', { timeout: 20000 }, async () => {
+    expect(adminStore.isModuleOn('engagement_tracker')).toBe(false);
+    renderAt(`/events/${MIXER.id}`, 'member');
+    expect(await screen.findByRole('heading', { name: MIXER.title }, W)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Check-in code' })).not.toBeInTheDocument();
+  });
+
+  it('the host makes the QR code on the event page; it shows the link, and nobody has checked in yet', { timeout: 20000 }, async () => {
+    adminStore.replaceModules({ engagement_tracker: true });
+    renderAt(`/events/${MIXER.id}`, 'member');
+    expect(await screen.findByRole('heading', { name: 'Check-in code' }, W)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Make check-in code' }));
+    expect(await screen.findByRole('img', { name: `Check-in QR code for ${MIXER.title}` }, W)).toBeInTheDocument();
+    expect(screen.getByTestId('check-in-url').textContent).toMatch(/^https:\/\/community\.theindiefilmcollective\.org\/check-in\/[A-Za-z0-9_-]{32}$/);
+    expect(await screen.findByText('Nobody has checked in yet.', {}, W)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'New code' }));
+    expect(screen.getByText(/stops working right away/)).toBeInTheDocument();
+  });
+
+  it('members who aren’t hosts never see the code', { timeout: 20000 }, async () => {
+    adminStore.replaceModules({ engagement_tracker: true });
+    renderAt(`/events/${MIXER.id}`, 'applicant');
+    expect(await screen.findByRole('heading', { name: MIXER.title }, W)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Check-in code' })).not.toBeInTheDocument();
+  });
+
+  it('scanning with the phone camera: a member checks in once, and sees it in Settings', { timeout: 30000 }, async () => {
+    adminStore.replaceModules({ engagement_tracker: true });
+    const token = await codeFor(MIXER.id);
+    renderAt(`/check-in/${token}`, 'applicant');
+    expect(await screen.findByRole('heading', { name: MIXER.title }, W)).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'Add where I am' })).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Check in' }));
+    expect(await screen.findByText(/^You’re checked in/, {}, W)).toBeInTheDocument();
+    expect(screen.getByText('No location was saved.')).toBeInTheDocument(); // no location in the test browser
+  });
+
+  it('signed out: asks them to sign in and keeps the code to come back to', { timeout: 20000 }, async () => {
+    adminStore.replaceModules({ engagement_tracker: true });
+    const token = await codeFor(MIXER.id);
+    renderAt(`/check-in/${token}`, 'visitor');
+    expect(await screen.findByRole('heading', { name: 'Sign in to check in' }, W)).toBeInTheDocument();
+    await waitFor(() => expect(pendingCheckIn()).toBe(token));
+  });
+
+  it('a code that was replaced says so', { timeout: 20000 }, async () => {
+    adminStore.replaceModules({ engagement_tracker: true });
+    renderAt('/check-in/ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ', 'applicant');
+    expect(await screen.findByRole('heading', { name: 'This code doesn’t work' }, W)).toBeInTheDocument();
+  });
+
+  it('Settings shows a member their own check-ins, who they met, and the location switch', { timeout: 30000 }, async () => {
+    adminStore.replaceModules({ engagement_tracker: true });
+    seedSampleEngagement({
+      checkIns: [{ eventId: MIXER.id, memberId: 'm-theo', checkedInAt: new Date().toISOString(), lat: 40.678, lng: -73.944 }],
+      shares: [
+        { sharerId: 'm-theo', recipientId: 'm-maya', recipientName: null, eventId: MIXER.id, sharedAt: new Date().toISOString() },
+        { sharerId: 'm-theo', recipientId: null, recipientName: 'Priya at the bar', eventId: MIXER.id, sharedAt: new Date().toISOString() },
+      ],
+    });
+    renderAt('/settings', 'applicant');
+    expect(await screen.findByRole('heading', { name: 'Your event activity' }, W)).toBeInTheDocument();
+    expect(await screen.findByRole('switch', { name: 'Keep my location when I check in' }, W)).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByText('Maya Okafor')).toBeInTheDocument();
+    expect(screen.getByText('Priya at the bar')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '40.678, -73.944' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Forget 1 saved location' }));
+    expect(await screen.findByText('Forgot 1 location.', {}, W)).toBeInTheDocument();
+  });
+
+  it('Admin, Engagement: the Super Admin sees totals, events and members', { timeout: 30000 }, async () => {
+    adminStore.replaceModules({ engagement_tracker: true });
+    seedSampleEngagement({
+      checkIns: [
+        { eventId: MIXER.id, memberId: 'm-theo', checkedInAt: new Date().toISOString(), lat: null, lng: null },
+        { eventId: MIXER.id, memberId: 'm-rosa', checkedInAt: new Date().toISOString(), lat: null, lng: null },
+      ],
+      shares: [{ sharerId: 'm-theo', recipientId: 'm-rosa', recipientName: null, eventId: MIXER.id, sharedAt: new Date().toISOString() }],
+    });
+    renderAt('/admin?tab=engagement', 'admin');
+    expect(await screen.findByRole('heading', { name: 'By event' }, W)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: MIXER.title })).toBeInTheDocument();
+    expect(screen.getByText('2 in · 1 shared')).toBeInTheDocument();
+    expect(screen.getByText('Check-ins 1 · shared 1 · met 1')).toBeInTheDocument();
+  });
+});

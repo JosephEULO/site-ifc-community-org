@@ -19,7 +19,8 @@
       "keys": "API keys",
       "frontsite": "Front site",
       "rolecolors": "Role colors",
-      "networking": "Event Networking"
+      "networking": "Event Networking",
+      "engagement": "Engagement"
     },
     "adminsOnly": "Admins only",
     "adminsOnlyBody": "This area is for the community super-admin.",
@@ -388,6 +389,10 @@
     "event_networking": {
       "label": "Event Networking",
       "description": "Backstage passes for in-person events: Admin, Event Networking prints them in batches (4 × 3, 3 × 4 or 4 × 6 inches) from member profiles or a spreadsheet, with each person’s role color, code and necklace color, and a QR code to their profile. Also prints a glow-necklace test card. Starts off."
+    },
+    "engagement_tracker": {
+      "label": "Engagement Tracker",
+      "description": "Check-in at in-person events. Each in-person event gets a QR code its hosts show or print (Check-in code, on the event page) and can swap for a new one. Members scan it with the IFC member card app, or with their phone camera into the site, and are checked in once, with the time and, if they allow it, roughly where they were. The card app also tells the site when a member shares their contact card, and with whom. Members see their own check-ins, shares and who they met in Settings, and can stop their location being kept. Hosts see who checked in to their events; Admin, Engagement shows everything by event, member and month (Super Admin only). Needs the Cloudflare data service. Starts off."
     },
     "comment_reactions": {
       "label": "Reactions on comments",

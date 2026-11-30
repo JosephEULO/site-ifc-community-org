@@ -19,7 +19,8 @@
       "keys": "Chaves de API",
       "frontsite": "Site público",
       "rolecolors": "Cores das funções",
-      "networking": "Event Networking"
+      "networking": "Event Networking",
+      "engagement": "Engajamento"
     },
     "adminsOnly": "Somente administradores",
     "adminsOnlyBody": "Esta área é para o superadministrador da comunidade.",
@@ -388,6 +389,10 @@
     "event_networking": {
       "label": "Event Networking",
       "description": "Passes backstage para eventos presenciais: Admin, Event Networking imprime em lotes (4 × 3, 3 × 4 ou 4 × 6 polegadas) a partir dos perfis ou de uma planilha, com a cor, o código e a cor do colar da função de cada pessoa e um código QR para o perfil. Também imprime um cartão de teste dos colares luminosos. Começa desligado."
+    },
+    "engagement_tracker": {
+      "label": "Engagement Tracker",
+      "description": "Check-in em eventos presenciais. Cada evento presencial ganha um código QR que os anfitriões mostram ou imprimem (Código de check-in, na página do evento) e podem trocar por um novo. Os membros escaneiam com o app de cartão de membro da IFC, ou com a câmera do celular no site, e fazem check-in uma vez, com o horário e, se permitirem, mais ou menos onde estavam. O app de cartão também avisa o site quando um membro compartilha o cartão de contato, e com quem. Os membros veem seus check-ins, o que compartilharam e quem conheceram em Configurações, e podem parar de guardar a localização. Os anfitriões veem quem fez check-in nos seus eventos; Admin, Engajamento mostra tudo por evento, membro e mês (só o Super Admin). Precisa do serviço de dados da Cloudflare. Começa desligado."
     },
     "comment_reactions": {
       "label": "Reações nos comentários",

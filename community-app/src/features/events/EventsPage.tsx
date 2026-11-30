@@ -24,6 +24,7 @@ import { useT } from '@/core/i18n';
 import { useEventLabels } from './labels';
 import { TranslatedText } from '@/features/languages/Translated';
 import { isModuleOn } from '@/core/api';
+import { EventCheckInPanel } from '@/features/engagement/EventCheckInPanel';
 import { CinematicEventCard } from './CinematicEvent';
 
 /** One event: its banner, picture and details, and for whoever may change it an About editor and an Admin section. */
@@ -162,6 +163,8 @@ export function EventPage() {
       {isModuleOn('cinematic_event_page')
         ? <CinematicEventCard event={event} onEdit={() => setEditing(true)} locked={entry?.locked ?? false} />
         : <EventCard event={event} onEdit={() => setEditing(true)} standalone locked={entry?.locked ?? false} />}
+      {/* Engagement Tracker (Joey, Nov 30): the check-in QR code, for the event's hosts. Switch engagement_tracker, off at first. */}
+      <EventCheckInPanel event={event} />
       {editing && <EventFormDialog event={event} onClose={() => setEditing(false)} />}
     </div>
   );

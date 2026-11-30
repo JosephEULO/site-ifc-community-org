@@ -19,7 +19,8 @@
       "keys": "Clés API",
       "frontsite": "Site public",
       "rolecolors": "Couleurs des rôles",
-      "networking": "Event Networking"
+      "networking": "Event Networking",
+      "engagement": "Participation"
     },
     "adminsOnly": "Réservé aux administrateurs",
     "adminsOnlyBody": "Cet espace est réservé au super-administrateur de la communauté.",
@@ -388,6 +389,10 @@
     "event_networking": {
       "label": "Event Networking",
       "description": "Des pass backstage pour les événements en personne : Admin, Event Networking les imprime par lots (4 × 3, 3 × 4 ou 4 × 6 pouces) à partir des profils ou d’un tableur, avec la couleur, le code et la couleur du collier du rôle de chacun, et un code QR vers son profil. Imprime aussi une carte test des colliers lumineux. Désactivé au départ."
+    },
+    "engagement_tracker": {
+      "label": "Engagement Tracker",
+      "description": "L’enregistrement aux événements en personne. Chaque événement en personne a un code QR que ses hôtes affichent ou impriment (Code d’enregistrement, sur la page de l’événement) et peuvent remplacer par un nouveau. Les membres le scannent avec l’appli de carte de membre IFC, ou avec l’appareil photo de leur téléphone sur le site, et sont enregistrés une fois, avec l’heure et, s’ils l’acceptent, à peu près où ils étaient. L’appli de carte signale aussi au site quand un membre partage sa carte de contact, et avec qui. Les membres voient leurs enregistrements, leurs partages et qui ils ont rencontré dans Paramètres, et peuvent arrêter de garder leur position. Les hôtes voient qui s’est enregistré à leurs événements ; Admin, Participation montre tout par événement, membre et mois (Super Admin seulement). Nécessite le service de données Cloudflare. Désactivé au départ."
     },
     "comment_reactions": {
       "label": "Réactions aux commentaires",

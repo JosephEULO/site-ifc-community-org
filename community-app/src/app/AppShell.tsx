@@ -36,6 +36,7 @@ import { useT } from '@/core/i18n';
 import { useNavLabels } from './navLabels';
 import { useSession } from '@/core/auth/session';
 import { ViewAsBanner, ViewAsSync } from './ViewAs';
+import { PendingCheckInRedirect } from '@/features/engagement/pendingCheckIn';
 
 const SITE_NAME = 'Indie Film Collective';
 
@@ -183,6 +184,7 @@ export function AppShell() {
       <QuietBoundary name="ServiceSync"><ServiceSync /></QuietBoundary>
       <QuietBoundary name="OutreachSync"><OutreachSync /></QuietBoundary>
       <QuietBoundary name="LastPageTracker"><LastPageTracker /></QuietBoundary>
+      <QuietBoundary name="PendingCheckIn"><PendingCheckInRedirect /></QuietBoundary>
       <QuietBoundary name="ViewAsSync"><ViewAsSync /></QuietBoundary>
       <a href="#main" className="sr-only z-[70] rounded-[var(--radius-card)] bg-tungsten px-4 py-2 text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         {t('AppShell.skip')}

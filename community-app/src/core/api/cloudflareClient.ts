@@ -8,7 +8,8 @@ import { viewAsLevelForCall } from '../viewAs';
 
 const TOKEN_KEY = 'ifc.dataSession';
 
-export interface DataError { status: number; error: string; errors: string[] }
+/** reason: a fixed code some routes add beside the words (the Engagement Tracker's check-in refusals). */
+export interface DataError { status: number; error: string; errors: string[]; reason?: string }
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
@@ -90,7 +91,7 @@ export async function call<T>(path: string, init: { method?: string; body?: unkn
   if (res.status === 401 && token && viewing['X-View-As'] !== 'visitor') setSessionToken(null);
   const error = String(body?.error ?? body?.result ?? 'server_error');
   const errors = Array.isArray(body?.errors) ? body.errors.map(String) : [plainError(error)];
-  return { ok: false, error: { status: res.status, error, errors } };
+  return { ok: false, error: { status: res.status, error, errors, ...(typeof body?.reason === 'string' ? { reason: body.reason } : {}) } };
 }
 
 /** Throws on a refusal, for reads that the screens expect to throw. */

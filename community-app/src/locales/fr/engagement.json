@@ -1,0 +1,122 @@
+{
+  "Panel": {
+    "title": "Code d’enregistrement",
+    "window": "L’enregistrement est ouvert du {{opens}} au {{closes}}",
+    "none": "Créez un code QR pour cet événement. Les membres le scannent avec l’appli de carte de membre IFC, ou avec l’appareil photo de leur téléphone, pour s’enregistrer.",
+    "make": "Créer le code d’enregistrement",
+    "qrLabel": "Code QR d’enregistrement pour {{event}}",
+    "how": "Affichez ce code à l’entrée ou imprimez-le. Les membres le scannent pour s’enregistrer une fois ; il ne marche que pendant l’enregistrement.",
+    "copy": "Copier le lien",
+    "copied": "Copié",
+    "print": "Imprimer",
+    "rotate": "Nouveau code",
+    "rotateYes": "Oui, créer un nouveau code",
+    "keep": "Garder celui-ci",
+    "rotateWarning": "Le code imprimé ou partagé cesse de marcher tout de suite. Les membres déjà enregistrés le restent.",
+    "rotatedAt": "Code changé pour la dernière fois {{when}}",
+    "checkedIn_one": "{{count}} enregistré",
+    "checkedIn_other": "{{count}} enregistrés",
+    "nobodyYet": "Personne ne s’est encore enregistré.",
+    "shares_one": "{{count}} carte partagée à cet événement",
+    "shares_other": "{{count}} cartes partagées à cet événement"
+  },
+  "Source": {
+    "card_app": "Appli de carte",
+    "site": "Appareil photo"
+  },
+  "Print": {
+    "eyebrow": "Enregistrement",
+    "how": "Scannez avec l’appli de carte de membre IFC ou l’appareil photo de votre téléphone, puis connectez-vous pour vous enregistrer."
+  },
+  "Page": {
+    "eyebrow": "Enregistrement à l’événement",
+    "offTitle": "L’enregistrement aux événements n’est pas activé",
+    "offBody": "Demandez à l’hôte de l’événement de vous enregistrer autrement.",
+    "home": "Retour à l’accueil",
+    "signInTitle": "Connectez-vous pour vous enregistrer",
+    "signInBody": "Connectez-vous ou rejoignez-nous, et vous reviendrez directement ici pour vous enregistrer.",
+    "signIn": "Se connecter",
+    "join": "Rejoindre gratuitement",
+    "badTitle": "Ce code ne marche pas",
+    "badBody": "Il a peut-être été remplacé. Demandez le code actuel à l’hôte.",
+    "events": "Voir les événements",
+    "addPlace": "Ajouter où je suis",
+    "addPlaceHint": "Approximativement, à un pâté de maisons près. Votre téléphone demande d’abord ; vous pouvez refuser et vous enregistrer quand même.",
+    "checkIn": "M’enregistrer",
+    "checkingIn": "Enregistrement…",
+    "checkedIn": "Vous êtes enregistré ({{when}})",
+    "placeSaved": "Votre position approximative a été gardée.",
+    "placeNotSaved": "Aucune position n’a été gardée.",
+    "toEvent": "Aller à l’événement",
+    "myActivity": "Mon activité aux événements",
+    "privacy": "Voyez et gérez ce qui est gardé dans Paramètres, Votre activité aux événements."
+  },
+  "Activity": {
+    "totals": {
+      "checkIns": "Enregistrements",
+      "shared": "Cartes partagées",
+      "met": "Personnes rencontrées"
+    },
+    "checkInsTitle": "Enregistrements",
+    "noCheckIns": "Aucun enregistrement pour l’instant.",
+    "noPlace": "Pas de position",
+    "metTitle": "Qui vous avez rencontré",
+    "noneMet": "Aucune carte partagée pour l’instant. Partagez votre carte avec l’appli de carte de membre IFC à un événement.",
+    "notMember": "Pas membre",
+    "youShared": "Vous avez partagé",
+    "theyShared": "Partagée avec vous",
+    "both": "Partage mutuel",
+    "received_one": "{{count}} membre a partagé sa carte avec vous.",
+    "received_other": "{{count}} cartes partagées par d’autres membres.",
+    "admin": {
+      "metTitle": "Qui ce membre a rencontré",
+      "youShared": "Carte partagée avec la personne",
+      "theyShared": "Carte reçue",
+      "both": "Partage mutuel",
+      "received_one": "{{count}} membre a partagé sa carte avec ce membre.",
+      "received_other": "{{count}} cartes partagées par d’autres membres."
+    }
+  },
+  "Mine": {
+    "title": "Votre activité aux événements",
+    "description": "Les événements où vous vous êtes enregistré, avec qui vous avez partagé votre carte de contact et qui vous avez rencontré. Seuls vous, les hôtes de l’événement (votre enregistrement, sans position) et le Super Admin le voient.",
+    "shareLocation": "Garder ma position quand je m’enregistre",
+    "shareLocationHint": "Arrondie à un pâté de maisons près, et seulement si votre téléphone le permet. Désactivé : les enregistrements ne gardent que l’heure.",
+    "forget_one": "Oublier {{count}} position gardée",
+    "forget_other": "Oublier {{count}} positions gardées",
+    "forgetHint": "Vos enregistrements restent ; seul l’endroit où vous étiez disparaît.",
+    "forgotten_one": "{{count}} position oubliée.",
+    "forgotten_other": "{{count}} positions oubliées.",
+    "failed": "Votre activité aux événements n’a pas pu se charger."
+  },
+  "Admin": {
+    "superAdminOnly": "Réservé au Super Admin",
+    "offTitle": "L’Engagement Tracker est désactivé",
+    "offBody": "Activez-le dans Admin, Modules (Meetups) pour lancer les enregistrements aux événements.",
+    "failed": "La participation n’a pas pu se charger.",
+    "intro": "Enregistrements aux événements en personne et cartes de contact partagées avec l’appli de carte de membre IFC.",
+    "period": "Période",
+    "days_one": "{{count}} jour",
+    "days_other": "{{count}} jours",
+    "totals": {
+      "checkIns": "Enregistrements",
+      "membersCheckedIn": "Membres enregistrés",
+      "events": "Événements",
+      "cardShares": "Cartes partagées",
+      "membersSharing": "Membres qui ont partagé",
+      "peopleMet": "Personnes rencontrées"
+    },
+    "byMonth": "Par mois",
+    "month": "Mois",
+    "byEvent": "Par événement",
+    "byMember": "Par membre",
+    "nothingYet": "Rien sur cette période pour l’instant.",
+    "eventCounts": "{{checkIns}} enregistrés · {{shares}} partagées",
+    "memberCounts": "Enregistrements {{checkIns}} · partagées {{shares}} · rencontrés {{met}}",
+    "whoCame": "Qui est venu",
+    "details": "Détails",
+    "hide": "Masquer",
+    "locationOff": "Ce membre a désactivé la conservation de sa position.",
+    "privacy": "Les positions sont arrondies à un pâté de maisons près et gardées seulement pour les membres qui l’acceptent. Pour les non-membres, seul le nom tapé par le membre est gardé."
+  }
+}

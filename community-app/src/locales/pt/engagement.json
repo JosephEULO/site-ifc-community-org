@@ -1,0 +1,122 @@
+{
+  "Panel": {
+    "title": "Código de check-in",
+    "window": "O check-in fica aberto de {{opens}} a {{closes}}",
+    "none": "Crie um código QR para este evento. Os membros o escaneiam com o app de cartão de membro da IFC, ou com a câmera do celular, para fazer check-in.",
+    "make": "Criar código de check-in",
+    "qrLabel": "Código QR de check-in para {{event}}",
+    "how": "Mostre este código na entrada ou imprima. Os membros escaneiam para fazer check-in uma vez; ele só funciona enquanto o check-in está aberto.",
+    "copy": "Copiar link",
+    "copied": "Copiado",
+    "print": "Imprimir",
+    "rotate": "Novo código",
+    "rotateYes": "Sim, criar um novo código",
+    "keep": "Manter este",
+    "rotateWarning": "O código que você imprimiu ou compartilhou para de funcionar na hora. Quem já fez check-in continua com check-in.",
+    "rotatedAt": "Código trocado pela última vez {{when}}",
+    "checkedIn_one": "{{count}} fez check-in",
+    "checkedIn_other": "{{count}} fizeram check-in",
+    "nobodyYet": "Ninguém fez check-in ainda.",
+    "shares_one": "{{count}} cartão compartilhado neste evento",
+    "shares_other": "{{count}} cartões compartilhados neste evento"
+  },
+  "Source": {
+    "card_app": "App de cartão",
+    "site": "Câmera do celular"
+  },
+  "Print": {
+    "eyebrow": "Check-in",
+    "how": "Escaneie com o app de cartão de membro da IFC ou com a câmera do celular e entre na sua conta para fazer check-in."
+  },
+  "Page": {
+    "eyebrow": "Check-in no evento",
+    "offTitle": "O check-in em eventos não está ligado",
+    "offBody": "Peça ao anfitrião do evento para fazer seu check-in de outro jeito.",
+    "home": "Voltar ao início",
+    "signInTitle": "Entre para fazer check-in",
+    "signInBody": "Entre ou cadastre-se, e você volta direto para cá para fazer check-in.",
+    "signIn": "Entrar",
+    "join": "Cadastre-se grátis",
+    "badTitle": "Este código não funciona",
+    "badBody": "Talvez tenha sido trocado. Peça o código atual ao anfitrião.",
+    "events": "Ver eventos",
+    "addPlace": "Adicionar onde estou",
+    "addPlaceHint": "Aproximadamente, a um quarteirão. O celular pergunta antes; você pode recusar e fazer check-in mesmo assim.",
+    "checkIn": "Fazer check-in",
+    "checkingIn": "Fazendo check-in…",
+    "checkedIn": "Check-in feito ({{when}})",
+    "placeSaved": "Sua localização aproximada foi guardada.",
+    "placeNotSaved": "Nenhuma localização foi guardada.",
+    "toEvent": "Ir para o evento",
+    "myActivity": "Minha atividade em eventos",
+    "privacy": "Veja e controle o que é guardado em Configurações, Sua atividade em eventos."
+  },
+  "Activity": {
+    "totals": {
+      "checkIns": "Check-ins",
+      "shared": "Cartões compartilhados",
+      "met": "Pessoas que conheceu"
+    },
+    "checkInsTitle": "Check-ins",
+    "noCheckIns": "Nenhum check-in ainda.",
+    "noPlace": "Sem localização",
+    "metTitle": "Quem você conheceu",
+    "noneMet": "Nenhum cartão compartilhado ainda. Compartilhe seu cartão com o app de cartão de membro da IFC num evento.",
+    "notMember": "Não é membro",
+    "youShared": "Você compartilhou",
+    "theyShared": "Compartilhou com você",
+    "both": "Os dois compartilharam",
+    "received_one": "{{count}} membro compartilhou o cartão com você.",
+    "received_other": "{{count}} cartões compartilhados por outros membros.",
+    "admin": {
+      "metTitle": "Quem conheceu",
+      "youShared": "Compartilhou com a pessoa",
+      "theyShared": "Compartilharam com este membro",
+      "both": "Os dois compartilharam",
+      "received_one": "{{count}} membro compartilhou o cartão com este membro.",
+      "received_other": "{{count}} cartões compartilhados por outros membros."
+    }
+  },
+  "Mine": {
+    "title": "Sua atividade em eventos",
+    "description": "Os eventos em que você fez check-in, com quem compartilhou seu cartão de contato e quem conheceu. Só você, os anfitriões do evento (seu check-in, sem localização) e o Super Admin veem.",
+    "shareLocation": "Guardar minha localização no check-in",
+    "shareLocationHint": "Arredondada a um quarteirão, e só quando o celular permite. Desligado: os check-ins guardam só o horário.",
+    "forget_one": "Esquecer {{count}} localização guardada",
+    "forget_other": "Esquecer {{count}} localizações guardadas",
+    "forgetHint": "Seus check-ins continuam; só some onde você estava.",
+    "forgotten_one": "{{count}} localização esquecida.",
+    "forgotten_other": "{{count}} localizações esquecidas.",
+    "failed": "Não foi possível carregar sua atividade em eventos."
+  },
+  "Admin": {
+    "superAdminOnly": "Só para o Super Admin",
+    "offTitle": "O Engagement Tracker está desligado",
+    "offBody": "Ligue em Admin, Módulos (Meetups) para começar os check-ins em eventos.",
+    "failed": "Não foi possível carregar o engajamento.",
+    "intro": "Check-ins em eventos presenciais e cartões de contato compartilhados pelo app de cartão de membro da IFC.",
+    "period": "Período",
+    "days_one": "{{count}} dia",
+    "days_other": "{{count}} dias",
+    "totals": {
+      "checkIns": "Check-ins",
+      "membersCheckedIn": "Membros que fizeram check-in",
+      "events": "Eventos",
+      "cardShares": "Cartões compartilhados",
+      "membersSharing": "Membros que compartilharam",
+      "peopleMet": "Pessoas que se conheceram"
+    },
+    "byMonth": "Por mês",
+    "month": "Mês",
+    "byEvent": "Por evento",
+    "byMember": "Por membro",
+    "nothingYet": "Nada neste período ainda.",
+    "eventCounts": "{{checkIns}} check-ins · {{shares}} compartilhados",
+    "memberCounts": "Check-ins {{checkIns}} · compartilhados {{shares}} · conheceu {{met}}",
+    "whoCame": "Quem veio",
+    "details": "Detalhes",
+    "hide": "Esconder",
+    "locationOff": "Este membro desligou a localização nos check-ins.",
+    "privacy": "As localizações são arredondadas a um quarteirão e guardadas só de membros que permitem. De quem não é membro, só fica o nome que o membro digitou."
+  }
+}

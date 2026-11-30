@@ -1,0 +1,122 @@
+{
+  "Panel": {
+    "title": "Código de registro",
+    "window": "El registro está abierto de {{opens}} a {{closes}}",
+    "none": "Crea un código QR para este evento. Los miembros lo escanean con la app de tarjeta de miembro de IFC, o con la cámara del teléfono, para registrarse.",
+    "make": "Crear código de registro",
+    "qrLabel": "Código QR de registro para {{event}}",
+    "how": "Muestra este código en la entrada o imprímelo. Los miembros lo escanean para registrarse una vez; solo funciona mientras el registro está abierto.",
+    "copy": "Copiar enlace",
+    "copied": "Copiado",
+    "print": "Imprimir",
+    "rotate": "Código nuevo",
+    "rotateYes": "Sí, crear un código nuevo",
+    "keep": "Mantener este",
+    "rotateWarning": "El código que imprimiste o compartiste deja de funcionar al instante. Quienes ya se registraron siguen registrados.",
+    "rotatedAt": "Código cambiado por última vez {{when}}",
+    "checkedIn_one": "{{count}} registrado",
+    "checkedIn_other": "{{count}} registrados",
+    "nobodyYet": "Nadie se ha registrado todavía.",
+    "shares_one": "{{count}} tarjeta compartida en este evento",
+    "shares_other": "{{count}} tarjetas compartidas en este evento"
+  },
+  "Source": {
+    "card_app": "App de tarjeta",
+    "site": "Cámara del teléfono"
+  },
+  "Print": {
+    "eyebrow": "Registro",
+    "how": "Escanea con la app de tarjeta de miembro de IFC o con la cámara del teléfono, e inicia sesión para registrarte."
+  },
+  "Page": {
+    "eyebrow": "Registro en el evento",
+    "offTitle": "El registro en eventos no está activado",
+    "offBody": "Pide al anfitrión del evento que te registre de otra forma.",
+    "home": "Volver al inicio",
+    "signInTitle": "Inicia sesión para registrarte",
+    "signInBody": "Inicia sesión o únete, y volverás directamente aquí para registrarte.",
+    "signIn": "Iniciar sesión",
+    "join": "Únete gratis",
+    "badTitle": "Este código no funciona",
+    "badBody": "Puede que lo hayan reemplazado. Pide al anfitrión el código actual.",
+    "events": "Ver eventos",
+    "addPlace": "Añadir dónde estoy",
+    "addPlaceHint": "De forma aproximada, a una manzana más o menos. Tu teléfono pregunta antes; puedes decir que no y registrarte igual.",
+    "checkIn": "Registrarme",
+    "checkingIn": "Registrando…",
+    "checkedIn": "Estás registrado ({{when}})",
+    "placeSaved": "Se guardó tu ubicación aproximada.",
+    "placeNotSaved": "No se guardó ninguna ubicación.",
+    "toEvent": "Ir al evento",
+    "myActivity": "Mi actividad en eventos",
+    "privacy": "Mira y controla lo que se guarda en Ajustes, Tu actividad en eventos."
+  },
+  "Activity": {
+    "totals": {
+      "checkIns": "Registros",
+      "shared": "Tarjetas compartidas",
+      "met": "Personas conocidas"
+    },
+    "checkInsTitle": "Registros",
+    "noCheckIns": "Todavía no hay registros.",
+    "noPlace": "Sin ubicación",
+    "metTitle": "A quién conociste",
+    "noneMet": "Todavía no has compartido tarjetas. Comparte tu tarjeta con la app de tarjeta de miembro de IFC en un evento.",
+    "notMember": "No es miembro",
+    "youShared": "Compartiste tú",
+    "theyShared": "Compartió contigo",
+    "both": "Compartieron ambos",
+    "received_one": "{{count}} miembro compartió su tarjeta contigo.",
+    "received_other": "{{count}} tarjetas compartidas por otros miembros.",
+    "admin": {
+      "metTitle": "A quién conoció",
+      "youShared": "Compartió con esa persona",
+      "theyShared": "Compartieron con este miembro",
+      "both": "Compartieron ambos",
+      "received_one": "{{count}} miembro compartió su tarjeta con este miembro.",
+      "received_other": "{{count}} tarjetas compartidas por otros miembros."
+    }
+  },
+  "Mine": {
+    "title": "Tu actividad en eventos",
+    "description": "Los eventos en los que te registraste, con quién compartiste tu tarjeta de contacto y a quién conociste. Solo lo ven tú, los anfitriones del evento (tu registro, sin ubicación) y el Super Admin.",
+    "shareLocation": "Guardar mi ubicación al registrarme",
+    "shareLocationHint": "Redondeada a una manzana más o menos, y solo cuando tu teléfono lo permite. Desactivado: los registros guardan solo la hora.",
+    "forget_one": "Olvidar {{count}} ubicación guardada",
+    "forget_other": "Olvidar {{count}} ubicaciones guardadas",
+    "forgetHint": "Tus registros se quedan; solo se borra dónde estabas.",
+    "forgotten_one": "Se olvidó {{count}} ubicación.",
+    "forgotten_other": "Se olvidaron {{count}} ubicaciones.",
+    "failed": "No se pudo cargar tu actividad en eventos."
+  },
+  "Admin": {
+    "superAdminOnly": "Solo para el Super Admin",
+    "offTitle": "El Engagement Tracker está desactivado",
+    "offBody": "Actívalo en Admin, Módulos (Meetups) para empezar los registros en eventos.",
+    "failed": "No se pudo cargar la participación.",
+    "intro": "Registros en eventos presenciales y tarjetas de contacto compartidas con la app de tarjeta de miembro de IFC.",
+    "period": "Periodo",
+    "days_one": "{{count}} día",
+    "days_other": "{{count}} días",
+    "totals": {
+      "checkIns": "Registros",
+      "membersCheckedIn": "Miembros registrados",
+      "events": "Eventos",
+      "cardShares": "Tarjetas compartidas",
+      "membersSharing": "Miembros que compartieron",
+      "peopleMet": "Personas conocidas"
+    },
+    "byMonth": "Por mes",
+    "month": "Mes",
+    "byEvent": "Por evento",
+    "byMember": "Por miembro",
+    "nothingYet": "Todavía no hay nada en este periodo.",
+    "eventCounts": "{{checkIns}} registrados · {{shares}} compartidas",
+    "memberCounts": "Registros {{checkIns}} · compartidas {{shares}} · conoció a {{met}}",
+    "whoCame": "Quién vino",
+    "details": "Detalles",
+    "hide": "Ocultar",
+    "locationOff": "Este miembro desactivó el guardado de su ubicación.",
+    "privacy": "Las ubicaciones se redondean a una manzana más o menos y solo se guardan de los miembros que lo permiten. De quienes no son miembros solo se guarda el nombre que escribió el miembro."
+  }
+}

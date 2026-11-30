@@ -18,6 +18,7 @@ import { defaultLayout, useLayout, useLayoutStore, type LayoutChoice } from '@/c
 import { ACCENTS, DEFAULT_ACCENT, useAccentModuleOn } from '@/core/settings/accent';
 import { fmtDate, useT } from '@/core/i18n';
 import { LanguageSettingsSection } from '@/features/languages/LanguageSettingsSection';
+import { EventActivitySection } from '@/features/engagement/EventActivitySection';
 
 // Names and hints are in locales/<lang>/settings.json (Themes.<id>, Layouts.<id>).
 const THEMES: { id: ThemeChoice; icon: 'moon' | 'sun' | 'monitor' }[] = [
@@ -286,6 +287,7 @@ function MemberSettingsView({ member, loaded, onDeleted }: { member: Member; loa
       <NotificationsSection settings={settings} save={save} />
       <OutreachSettings />
       <PrivacySection settings={settings} save={save} />
+      <EventActivitySection />
       <SignInSection />
       <DataSection member={member} onDeleted={onDeleted} />
     </>

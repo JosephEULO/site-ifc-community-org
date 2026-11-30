@@ -1,0 +1,122 @@
+{
+  "Panel": {
+    "title": "Check-in code",
+    "window": "Check-in is open {{opens}} to {{closes}}",
+    "none": "Make a QR code for this event. Members scan it with the IFC member card app, or with their phone camera, to check in.",
+    "make": "Make check-in code",
+    "qrLabel": "Check-in QR code for {{event}}",
+    "how": "Show this code at the door or print it. Members scan it to check in once; it works only while check-in is open.",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "print": "Print",
+    "rotate": "New code",
+    "rotateYes": "Yes, make a new code",
+    "keep": "Keep this one",
+    "rotateWarning": "The code you printed or shared stops working right away. Members already checked in stay checked in.",
+    "rotatedAt": "Code last changed {{when}}",
+    "checkedIn_one": "{{count}} checked in",
+    "checkedIn_other": "{{count}} checked in",
+    "nobodyYet": "Nobody has checked in yet.",
+    "shares_one": "{{count}} card shared at this event",
+    "shares_other": "{{count}} cards shared at this event"
+  },
+  "Source": {
+    "card_app": "Card app",
+    "site": "Phone camera"
+  },
+  "Print": {
+    "eyebrow": "Check in",
+    "how": "Scan with the IFC member card app or your phone camera, and sign in to check in."
+  },
+  "Page": {
+    "eyebrow": "Event check-in",
+    "offTitle": "Event check-in isn’t on",
+    "offBody": "Ask the event’s host to check you in another way.",
+    "home": "Back to home",
+    "signInTitle": "Sign in to check in",
+    "signInBody": "Sign in or join, and you’ll come straight back here to check in.",
+    "signIn": "Sign in",
+    "join": "Join free",
+    "badTitle": "This code doesn’t work",
+    "badBody": "It may have been replaced. Ask the host for the current code.",
+    "events": "See events",
+    "addPlace": "Add where I am",
+    "addPlaceHint": "Roughly, to about a city block. Your phone asks first; you can say no and still check in.",
+    "checkIn": "Check in",
+    "checkingIn": "Checking in…",
+    "checkedIn": "You’re checked in ({{when}})",
+    "placeSaved": "Your rough location was saved with it.",
+    "placeNotSaved": "No location was saved.",
+    "toEvent": "Go to the event",
+    "myActivity": "My event activity",
+    "privacy": "See and control what’s kept in Settings, Your event activity."
+  },
+  "Activity": {
+    "totals": {
+      "checkIns": "Check-ins",
+      "shared": "Cards shared",
+      "met": "People met"
+    },
+    "checkInsTitle": "Check-ins",
+    "noCheckIns": "No check-ins yet.",
+    "noPlace": "No location",
+    "metTitle": "Who you met",
+    "noneMet": "No card shares yet. Share your card with the IFC member card app at an event.",
+    "notMember": "Not a member",
+    "youShared": "You shared",
+    "theyShared": "They shared",
+    "both": "Both shared",
+    "received_one": "{{count}} member shared their card with you.",
+    "received_other": "{{count}} card shares from other members.",
+    "admin": {
+      "metTitle": "Who they met",
+      "youShared": "Shared with them",
+      "theyShared": "Shared with this member",
+      "both": "Both shared",
+      "received_one": "{{count}} member shared their card with this member.",
+      "received_other": "{{count}} card shares from other members."
+    }
+  },
+  "Mine": {
+    "title": "Your event activity",
+    "description": "Events you checked in to, who you shared your contact card with and who you met. Only you, the event’s hosts (your check-in, without a location) and the Super Admin see it.",
+    "shareLocation": "Keep my location when I check in",
+    "shareLocationHint": "Rounded to about a city block, and only when your phone allows it. Off: check-ins keep only the time.",
+    "forget_one": "Forget {{count}} saved location",
+    "forget_other": "Forget {{count}} saved locations",
+    "forgetHint": "Your check-ins stay; only where you were goes.",
+    "forgotten_one": "Forgot {{count}} location.",
+    "forgotten_other": "Forgot {{count}} locations.",
+    "failed": "Your event activity couldn’t load."
+  },
+  "Admin": {
+    "superAdminOnly": "Super Admin only",
+    "offTitle": "The Engagement Tracker is off",
+    "offBody": "Turn it on in Admin, Modules (Meetups) to start event check-ins.",
+    "failed": "Engagement couldn’t load.",
+    "intro": "Check-ins at in-person events and contact cards shared through the IFC member card app.",
+    "period": "Period",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "totals": {
+      "checkIns": "Check-ins",
+      "membersCheckedIn": "Members who checked in",
+      "events": "Events",
+      "cardShares": "Cards shared",
+      "membersSharing": "Members who shared",
+      "peopleMet": "People met"
+    },
+    "byMonth": "By month",
+    "month": "Month",
+    "byEvent": "By event",
+    "byMember": "By member",
+    "nothingYet": "Nothing in this period yet.",
+    "eventCounts": "{{checkIns}} in · {{shares}} shared",
+    "memberCounts": "Check-ins {{checkIns}} · shared {{shares}} · met {{met}}",
+    "whoCame": "Who came",
+    "details": "Details",
+    "hide": "Hide",
+    "locationOff": "This member has turned off keeping their location.",
+    "privacy": "Locations are rounded to about a city block and kept only for members who allow it. For people who aren’t members, only the name the member typed is kept."
+  }
+}

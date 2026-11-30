@@ -19,7 +19,8 @@
       "keys": "Claves de API",
       "frontsite": "Sitio público",
       "rolecolors": "Colores de rol",
-      "networking": "Event Networking"
+      "networking": "Event Networking",
+      "engagement": "Participación"
     },
     "adminsOnly": "Solo para administradores",
     "adminsOnlyBody": "Esta área es para el superadministrador de la comunidad.",
@@ -388,6 +389,10 @@
     "event_networking": {
       "label": "Event Networking",
       "description": "Pases backstage para eventos presenciales: Admin, Event Networking los imprime por lotes (4 × 3, 3 × 4 o 4 × 6 pulgadas) a partir de los perfiles o de una hoja de cálculo, con el color, el código y el color del collar del rol de cada persona y un código QR a su perfil. También imprime una tarjeta de prueba de collares luminosos. Empieza desactivado."
+    },
+    "engagement_tracker": {
+      "label": "Engagement Tracker",
+      "description": "Registro en eventos presenciales. Cada evento presencial tiene un código QR que sus anfitriones muestran o imprimen (Código de registro, en la página del evento) y pueden cambiar por uno nuevo. Los miembros lo escanean con la app de tarjeta de miembro de IFC, o con la cámara del teléfono en el sitio, y quedan registrados una vez, con la hora y, si lo permiten, más o menos dónde estaban. La app de tarjeta también avisa al sitio cuando un miembro comparte su tarjeta de contacto, y con quién. Los miembros ven sus registros, lo que compartieron y a quién conocieron en Ajustes, y pueden dejar de guardar su ubicación. Los anfitriones ven quién se registró en sus eventos; Admin, Participación lo muestra todo por evento, miembro y mes (solo el Super Admin). Necesita el servicio de datos de Cloudflare. Empieza desactivado."
     },
     "comment_reactions": {
       "label": "Reacciones en los comentarios",

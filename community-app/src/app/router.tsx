@@ -47,6 +47,7 @@ const NotificationsPage = lazy(() => import('@/features/notifications/Notificati
 const ModerationPage = lazy(() => import('@/features/moderation/ModerationPage').then((m) => ({ default: m.ModerationPage })));
 const InvitePage = lazy(() => import('@/features/spaces/InvitePage').then((m) => ({ default: m.InvitePage })));
 const PostPage = lazy(() => import('@/features/feed/PostPage').then((m) => ({ default: m.PostPage })));
+const CheckInPage = lazy(() => import('@/features/engagement/CheckInPage').then((m) => ({ default: m.CheckInPage })));
 const ReferralLanding = lazy(() => import('@/features/billing/ReferralLanding').then((m) => ({ default: m.ReferralLanding })));
 const AmbassadorPage = lazy(() => import('@/features/billing/AmbassadorPage').then((m) => ({ default: m.AmbassadorPage })));
 const HelpPage = lazy(() => import('@/features/support/HelpPage').then((m) => ({ default: m.HelpPage })));
@@ -149,6 +150,8 @@ export const routes: RouteObject[] = [
       { path: 'moderation', element: <ModerationPage /> },
       { path: 'invite/:token', element: <InvitePage /> },
       { path: 'r/:token', element: <ReferralLanding /> },
+      // Engagement Tracker (Joey, Nov 30): an in-person event's QR code opens here when scanned with a phone camera.
+      { path: 'check-in/:token', element: <CheckInPage /> },
       { path: 'ambassador', element: <AmbassadorPage /> },
       { path: 'posts/:id', element: <PostPage /> },
       { path: 'admin', element: <AdminPage /> },
