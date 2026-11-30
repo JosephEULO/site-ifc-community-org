@@ -15,6 +15,7 @@ import { anyone, member } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
+import { keepLuminary } from './badges.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -273,57 +274,67 @@ async function saveReportCardGuide({ env, actor, request }) {
 
 // SparkScore (the private member score) -----------------------------------------------------------------------------------
 
+/**
+ * A member's SparkScore over the last 90 days, with the parts whose feature is on, or null for someone who doesn't count
+ * (gone, trashed, AI or demo). Shared by GET /member-score and the Luminary badge (badges.js), so both use one rule.
+ */
+export async function computeMemberScore(env, me) {
+  const p = await env.DB.prepare('select avatar, bio, location, deleted_at, trashed_at, is_ai, is_demo from profiles where id = ?1').bind(me).first();
+  if (!p || p.deleted_at || p.trashed_at || p.is_ai === 1 || p.is_demo === 1) return null;
+  const since = new Date(Date.now() - 90 * 86400e3).toISOString();
+  /** private.counts_as_person, as SQL about the profile id in `col`. */
+  const person = (col) => `exists (select 1 from profiles q where q.id = ${col} and q.deleted_at is null and q.trashed_at is null and q.is_ai = 0 and q.is_demo = 0)`;
+  const count = async (sql) => (await env.DB.prepare(sql).bind(...(sql.includes('?2') ? [me, since] : [me])).first())?.v ?? 0;
+  const [connectionsOn, projectsOn, memberProjectsOn, challengesOn, eventsOn] = await Promise.all(
+    ['connections', 'projects', 'member_projects', 'challenges', 'events'].map((m) => moduleOn(env, m)));
+  const avatar = parse(p.avatar);
+  const plan = [
+    ['photo', true, async () => (avatar !== null ? 1 : 0), 3, 1],
+    ['bio', true, async () => (btrim(p.bio ?? '') !== '' ? 1 : 0), 3, 1],
+    ['role', true, async () => ((await count('select exists (select 1 from profile_roles where profile_id = ?1) as v')) ? 1 : 0), 2, 1],
+    ['place', true, async () => (btrim(p.location ?? '') !== '' || (await count('select exists (select 1 from member_places where profile_id = ?1) as v')) ? 1 : 0), 2, 1],
+    ['posts', true, () => count('select count(*) as v from posts where author_id = ?1 and hidden_at is null and trashed_at is null and created_at >= ?2'), 2, 5],
+    ['answered', true, () => count(`select count(*) as v from posts x where x.author_id = ?1 and x.hidden_at is null and x.trashed_at is null and x.created_at >= ?2
+      and (exists (select 1 from comments c where c.post_id = x.id and c.author_id <> ?1 and c.hidden_at is null and c.trashed_at is null and ${person('c.author_id')})
+        or exists (select 1 from reactions r where r.post_id = x.id and r.profile_id <> ?1 and ${person('r.profile_id')}))`), 3, 5],
+    ['comments', true, () => count(`select count(*) as v from comments c join posts x on x.id = c.post_id
+      where c.author_id = ?1 and x.author_id <> ?1 and c.hidden_at is null and c.trashed_at is null and c.created_at >= ?2
+        and x.hidden_at is null and x.trashed_at is null and ${person('x.author_id')}`), 1, 10],
+    ['connections', connectionsOn, () => count(`select count(*) as v from connections c where c.status = 'accepted' and ?1 in (c.requester_id, c.addressee_id)
+      and ${person('case when c.requester_id = ?1 then c.addressee_id else c.requester_id end')}`), 1, 10],
+    ['projects_started', projectsOn && memberProjectsOn, () => count(`select count(*) as v from projects x
+      where x.owner_id = ?1 and x.kind = 'project' and x.hidden_at is null and x.trashed_at is null and x.is_demo = 0`), 5, 2],
+    ['projects_joined', projectsOn, () => count(`select count(*) as v from project_members m join projects x on x.id = m.project_id
+      where m.profile_id = ?1 and x.owner_id is not ?1 and x.hidden_at is null and x.trashed_at is null and x.is_demo = 0`), 5, 2],
+    ['challenge_entries', challengesOn, () => count('select count(*) as v from challenge_entries where entrant_id = ?1 and hidden = 0'), 5, 2],
+    ['challenge_votes', challengesOn, () => count(`select count(*) as v from challenge_votes v join challenge_entries e on e.id = v.entry_id
+      where v.voter_id = ?1 and e.hidden = 0 and ${person('e.entrant_id')}`), 1, 5],
+    ['events', eventsOn, () => count(`select count(*) as v from event_rsvps r join events e on e.id = r.event_id
+      where r.profile_id = ?1 and r.status = 'going' and r.created_at >= ?2 and e.trashed_at is null and e.is_demo = 0`), 2, 5],
+  ];
+  const parts = [];
+  let total = 0;
+  let available = 0;
+  for (const [key, shown, n, each, cap] of plan) {
+    if (!shown) continue;
+    const c = await n();
+    const pts = Math.min(c, cap) * each;
+    total += pts;
+    available += cap * each;
+    parts.push({ key, count: c, points: pts, max: cap * each });
+  }
+  return { score: available === 0 ? 0 : Math.floor((200 * total + available) / (2 * available)), parts, since };
+}
+
 /** public.my_member_score: the asker's own score over the last 90 days, with the parts whose feature is on. */
 async function myMemberScore({ env, actor }) {
   return run(async () => {
     if (!actor.signedIn) refuse('permission denied for function my_member_score');
     if (!(await moduleOn(env, 'member_score'))) return json(null);
-    const p = await env.DB.prepare('select avatar, bio, location, deleted_at, trashed_at, is_ai, is_demo from profiles where id = ?1').bind(actor.id).first();
-    if (!p || p.deleted_at || p.trashed_at || p.is_ai === 1 || p.is_demo === 1) return json(null);
-    const me = actor.id;
-    const since = new Date(Date.now() - 90 * 86400e3).toISOString();
-    /** private.counts_as_person, as SQL about the profile id in `col`. */
-    const person = (col) => `exists (select 1 from profiles q where q.id = ${col} and q.deleted_at is null and q.trashed_at is null and q.is_ai = 0 and q.is_demo = 0)`;
-    const count = async (sql) => (await env.DB.prepare(sql).bind(...(sql.includes('?2') ? [me, since] : [me])).first())?.v ?? 0;
-    const [connectionsOn, projectsOn, memberProjectsOn, challengesOn, eventsOn] = await Promise.all(
-      ['connections', 'projects', 'member_projects', 'challenges', 'events'].map((m) => moduleOn(env, m)));
-    const avatar = parse(p.avatar);
-    const plan = [
-      ['photo', true, async () => (avatar !== null ? 1 : 0), 3, 1],
-      ['bio', true, async () => (btrim(p.bio ?? '') !== '' ? 1 : 0), 3, 1],
-      ['role', true, async () => ((await count('select exists (select 1 from profile_roles where profile_id = ?1) as v')) ? 1 : 0), 2, 1],
-      ['place', true, async () => (btrim(p.location ?? '') !== '' || (await count('select exists (select 1 from member_places where profile_id = ?1) as v')) ? 1 : 0), 2, 1],
-      ['posts', true, () => count('select count(*) as v from posts where author_id = ?1 and hidden_at is null and trashed_at is null and created_at >= ?2'), 2, 5],
-      ['answered', true, () => count(`select count(*) as v from posts x where x.author_id = ?1 and x.hidden_at is null and x.trashed_at is null and x.created_at >= ?2
-        and (exists (select 1 from comments c where c.post_id = x.id and c.author_id <> ?1 and c.hidden_at is null and c.trashed_at is null and ${person('c.author_id')})
-          or exists (select 1 from reactions r where r.post_id = x.id and r.profile_id <> ?1 and ${person('r.profile_id')}))`), 3, 5],
-      ['comments', true, () => count(`select count(*) as v from comments c join posts x on x.id = c.post_id
-        where c.author_id = ?1 and x.author_id <> ?1 and c.hidden_at is null and c.trashed_at is null and c.created_at >= ?2
-          and x.hidden_at is null and x.trashed_at is null and ${person('x.author_id')}`), 1, 10],
-      ['connections', connectionsOn, () => count(`select count(*) as v from connections c where c.status = 'accepted' and ?1 in (c.requester_id, c.addressee_id)
-        and ${person('case when c.requester_id = ?1 then c.addressee_id else c.requester_id end')}`), 1, 10],
-      ['projects_started', projectsOn && memberProjectsOn, () => count(`select count(*) as v from projects x
-        where x.owner_id = ?1 and x.kind = 'project' and x.hidden_at is null and x.trashed_at is null and x.is_demo = 0`), 5, 2],
-      ['projects_joined', projectsOn, () => count(`select count(*) as v from project_members m join projects x on x.id = m.project_id
-        where m.profile_id = ?1 and x.owner_id is not ?1 and x.hidden_at is null and x.trashed_at is null and x.is_demo = 0`), 5, 2],
-      ['challenge_entries', challengesOn, () => count('select count(*) as v from challenge_entries where entrant_id = ?1 and hidden = 0'), 5, 2],
-      ['challenge_votes', challengesOn, () => count(`select count(*) as v from challenge_votes v join challenge_entries e on e.id = v.entry_id
-        where v.voter_id = ?1 and e.hidden = 0 and ${person('e.entrant_id')}`), 1, 5],
-      ['events', eventsOn, () => count(`select count(*) as v from event_rsvps r join events e on e.id = r.event_id
-        where r.profile_id = ?1 and r.status = 'going' and r.created_at >= ?2 and e.trashed_at is null and e.is_demo = 0`), 2, 5],
-    ];
-    const parts = [];
-    let total = 0;
-    let available = 0;
-    for (const [key, shown, n, each, cap] of plan) {
-      if (!shown) continue;
-      const c = await n();
-      const pts = Math.min(c, cap) * each;
-      total += pts;
-      available += cap * each;
-      parts.push({ key, count: c, points: pts, max: cap * each });
-    }
-    return json({ score: available === 0 ? 0 : Math.floor((200 * total + available) / (2 * available)), parts, since });
+    const score = await computeMemberScore(env, actor.id);
+    // The first time a member reaches 100, Luminary is theirs to keep (Joey, Nov 30), whether or not they open Your badges.
+    if (score?.score === 100) await keepLuminary(env, actor.id);
+    return json(score);
   });
 }
 

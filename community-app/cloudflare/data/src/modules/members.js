@@ -434,7 +434,7 @@ async function deleteAccount({ env, request, actor }) {
   const now = nowIso();
   await env.DB.batch([
     del('posts', 'author_id'), del('comments', 'author_id'), del('reactions'), del('profile_reels'), del('profile_roles'), del('space_moderators'),
-    del('space_members'), del('account_settings'), del('member_invites'), del('support_conversations', 'member_id'), del('member_places'), del('onboarding_signups'),
+    del('space_members'), del('account_settings'), del('member_invites'), del('support_conversations', 'member_id'), del('member_places'), del('onboarding_signups'), del('member_badges'),
     ...forgetFilmStatements(env, me),
     ...forgetLiveStatements(env, me),
     ...forgetGuideChatsStatements(env, me),
