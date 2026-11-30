@@ -121,16 +121,17 @@ function ScoreCard({ score, className }: { score: MemberScore; className?: strin
   const gain = next && available ? Math.max(1, Math.round(((next.max - next.points) * 100) / available)) : 0;
   return (
     <StudioCard aria-labelledby={titleId} className={clsx('relative flex flex-col gap-5 overflow-hidden p-5 text-text', className)}>
-      {/* A soft gold light behind the ring. Decorative. */}
-      <span aria-hidden className="pointer-events-none absolute -start-16 -top-16 size-56 rounded-full bg-score-ring-from/10 blur-3xl" />
-      <div className="relative flex flex-wrap items-center gap-x-5 gap-y-3">
+      {/* A soft gold light behind the ring, centred over it. Decorative. */}
+      <span aria-hidden className="pointer-events-none absolute -top-16 left-1/2 size-56 -translate-x-1/2 rounded-full bg-score-ring-from/10 blur-3xl" />
+      {/* Ring, level, title and privacy line stacked and centred (Joey, Nov 30: "Can we center this"). */}
+      <div className="relative flex flex-col items-center gap-3 text-center">
         <ScoreRing score={score.score} label={t('meter', { name, score: score.score })} />
-        <div className="min-w-0 flex-1 basis-40">
+        <div className="flex min-w-0 flex-col items-center">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-score-ring-from/50 bg-score-ring-from/15 px-2.5 py-0.5 text-xs font-semibold text-tungsten">
             <Icon name="spark" className="size-3.5" />{t(`levels.${scoreLevel(score.score)}`)}
           </span>
           <h2 id={titleId} className="mt-2 break-words font-display text-2xl leading-tight">{t('title', { name })}</h2>
-          <p className="mt-1.5 flex items-start gap-1.5 text-xs text-text/80"><Icon name="lock" className="mt-px size-3.5 shrink-0" />{t('private')}</p>
+          <p className="mt-1.5 flex max-w-xs items-start justify-center gap-1.5 text-xs text-text/80"><Icon name="lock" className="mt-px size-3.5 shrink-0" />{t('private')}</p>
         </div>
       </div>
       <div className="relative flex flex-col gap-3">
