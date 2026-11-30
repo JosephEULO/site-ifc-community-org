@@ -85,7 +85,7 @@
     "shareLocation": "Guardar minha localização no check-in",
     "shareLocationHint": "Arredondada a um quarteirão, e só quando o celular permite. Desligado: os check-ins guardam só o horário.",
     "showCard": "Mostrar meu cartão de participação a outros membros",
-    "showCardHint": "Só os números no seu perfil: eventos presentes, cartões compartilhados e recebidos, pessoas conhecidas. Nunca onde você estava nem quem você conheceu.",
+    "showCardHint": "Só os números no seu perfil: eventos presentes, cartões compartilhados e recebidos, pessoas conhecidas, e quando você fez o primeiro e o último check-in. Nunca onde você estava nem quem você conheceu.",
     "forget_one": "Esquecer {{count}} localização guardada",
     "forget_other": "Esquecer {{count}} localizações guardadas",
     "forgetHint": "Seus check-ins continuam; só some onde você estava.",

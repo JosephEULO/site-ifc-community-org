@@ -85,7 +85,7 @@
     "shareLocation": "Garder ma position quand je m’enregistre",
     "shareLocationHint": "Arrondie à un pâté de maisons près, et seulement si votre téléphone le permet. Désactivé : les enregistrements ne gardent que l’heure.",
     "showCard": "Montrer ma carte de participation aux autres membres",
-    "showCardHint": "Seulement les chiffres sur votre profil : événements suivis, cartes partagées et reçues, personnes rencontrées. Jamais où vous étiez ni qui vous avez rencontré.",
+    "showCardHint": "Seulement les chiffres sur votre profil : événements suivis, cartes partagées et reçues, personnes rencontrées, et vos premier et dernier enregistrements. Jamais où vous étiez ni qui vous avez rencontré.",
     "forget_one": "Oublier {{count}} position gardée",
     "forget_other": "Oublier {{count}} positions gardées",
     "forgetHint": "Vos enregistrements restent ; seul l’endroit où vous étiez disparaît.",

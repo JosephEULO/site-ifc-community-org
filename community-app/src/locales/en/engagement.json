@@ -85,7 +85,7 @@
     "shareLocation": "Keep my location when I check in",
     "shareLocationHint": "Rounded to about a city block, and only when your phone allows it. Off: check-ins keep only the time.",
     "showCard": "Show my Engagement Card to other members",
-    "showCardHint": "Only the numbers on your profile: events attended, cards shared and received, people met. Never where you were or who you met.",
+    "showCardHint": "Only the numbers on your profile: events attended, cards shared and received, people met, and when you first and last checked in. Never where you were or who you met.",
     "forget_one": "Forget {{count}} saved location",
     "forget_other": "Forget {{count}} saved locations",
     "forgetHint": "Your check-ins stay; only where you were goes.",

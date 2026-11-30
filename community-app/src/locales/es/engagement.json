@@ -85,7 +85,7 @@
     "shareLocation": "Guardar mi ubicación al registrarme",
     "shareLocationHint": "Redondeada a una manzana más o menos, y solo cuando tu teléfono lo permite. Desactivado: los registros guardan solo la hora.",
     "showCard": "Mostrar mi tarjeta de participación a otros miembros",
-    "showCardHint": "Solo las cifras en tu perfil: eventos asistidos, tarjetas compartidas y recibidas, personas conocidas. Nunca dónde estuviste ni a quién conociste.",
+    "showCardHint": "Solo las cifras en tu perfil: eventos asistidos, tarjetas compartidas y recibidas, personas conocidas, y cuándo te registraste por primera y última vez. Nunca dónde estuviste ni a quién conociste.",
     "forget_one": "Olvidar {{count}} ubicación guardada",
     "forget_other": "Olvidar {{count}} ubicaciones guardadas",
     "forgetHint": "Tus registros se quedan; solo se borra dónde estabas.",
