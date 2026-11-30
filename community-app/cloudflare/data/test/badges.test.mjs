@@ -137,3 +137,17 @@ test('deleting an account forgets its badges', async () => {
   assert.equal(r.status, 200, r.text);
   assert.equal(await w.db.prepare('select 1 from member_badges where profile_id = ?1').bind(dee.id).first(), null);
 });
+
+test('View as changes nothing: a Super Admin viewing as a level earns no badges, Luminary included', async () => {
+  const joey = await person({ name: 'Joey Admin', extra: { platform_role: 'super_admin' } });
+  await setModule('view_as', true);
+  await fillScore(joey, ana);
+  const as = { 'X-View-As': 'filmmaker' };
+  assert.equal((await w.call('/member-score', { token: joey.token, headers: as })).body.score, 100);
+  const mine = (await w.call('/badges/mine', { token: joey.token, headers: as })).body;
+  assert.equal(mine.every((b) => b.earnedAt === null), true, 'shown, nothing awarded');
+  assert.equal(await w.db.prepare('select 1 from member_badges where profile_id = ?1').bind(joey.id).first(), null);
+  // Back as themselves, they get what they've earned.
+  assert.ok((await get(joey, '/badges/mine')).body.find((b) => b.id === 'luminary').earnedAt);
+  await setModule('view_as', false);
+});

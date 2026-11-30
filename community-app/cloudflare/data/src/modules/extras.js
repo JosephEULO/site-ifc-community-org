@@ -333,7 +333,8 @@ async function myMemberScore({ env, actor }) {
     if (!(await moduleOn(env, 'member_score'))) return json(null);
     const score = await computeMemberScore(env, actor.id);
     // The first time a member reaches 100, Luminary is theirs to keep (Joey, Nov 30), whether or not they open Your badges.
-    if (score?.score === 100) await keepLuminary(env, actor.id);
+    // Not while a Super Admin is using View as, which changes nothing (Code check L1).
+    if (score?.score === 100 && !actor.viewAs) await keepLuminary(env, actor.id);
     return json(score);
   });
 }

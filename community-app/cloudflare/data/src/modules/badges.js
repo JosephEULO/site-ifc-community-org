@@ -100,7 +100,8 @@ async function awardBadges(env, who) {
 async function myBadges({ env, actor }) {
   if (!actor.signedIn) return fail('permission denied for function my_badges');
   if (!(await moduleOn(env, 'badges')) || !(await countsAsPerson(env, actor.id))) return json(null);
-  await awardBadges(env, actor.id);
+  // View as changes nothing (actor.js), so a Super Admin viewing as a level is shown their badges without new awards.
+  if (!actor.viewAs) await awardBadges(env, actor.id);
   const shown = await shownBadges(env);
   const { results } = await env.DB.prepare('select badge, earned_at, pinned from member_badges where profile_id = ?1').bind(actor.id).all();
   const mine = new Map(results.map((r) => [r.badge, r]));
