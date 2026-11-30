@@ -542,3 +542,8 @@ body {
 :root[data-accent='silver'][data-theme='light'] {
   --color-tungsten: #4c4c55; --color-tungsten-soft: #e8e8e9; --color-projector: #4c4c55; --color-projector-soft: #e8e8e9; --color-pick: #d4d4da;
 }
+
+/* The post box's formatting toolbar: a darker band across the top of the writing area (Joey, Nov 30: "make the tool bar
+   darker in the text entry box"). Edge to edge inside the box (the composer pads it px-3 pt-2). */
+.rich-toolbar { background: color-mix(in srgb, var(--color-field) 50%, var(--color-ink)); }
+[data-theme='light'] .rich-toolbar { background: color-mix(in srgb, var(--color-field) 85%, var(--color-text)); }
