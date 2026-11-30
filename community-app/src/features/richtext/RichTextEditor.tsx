@@ -380,7 +380,7 @@ function Toolbar({ editor, variant, embeds, editorId, bare, panel, setPanel, onC
   }
 
   return (
-    <div role="toolbar" aria-label={t('Toolbar.label')} aria-controls={editorId} onKeyDown={onKeyDown} className={clsx('flex flex-wrap items-center gap-0.5', bare ? 'rich-toolbar -mx-3 -mt-2 mb-1 border-b border-field-line/50 px-2 py-1' : 'border-b border-line px-1.5 py-1')}>
+    <div role="toolbar" aria-label={t('Toolbar.label')} aria-controls={editorId} onKeyDown={onKeyDown} className={clsx('flex flex-wrap items-center gap-0.5', bare ? 'rich-toolbar -mx-3 -mt-2 mb-1 border-b border-field-line/50 px-2 py-1' : 'rich-toolbar rich-toolbar-boxed border-b border-line px-1.5 py-1')}>
       {buttons.map((b) => (
         <button
           key={b.key}
@@ -393,7 +393,7 @@ function Toolbar({ editor, variant, embeds, editorId, bare, panel, setPanel, onC
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => { setFocusKey(b.key); b.run(); }}
           onFocus={() => setFocusKey(b.key)}
-          className={clsx('grid size-8 place-items-center text-sm transition-colors', b.active ? 'bg-tungsten-soft text-tungsten' : clsx('text-muted hover:text-text', bare ? 'hover:bg-field' : 'hover:bg-surface'))}
+          className={clsx('grid size-8 place-items-center text-sm transition-colors', b.active ? 'bg-tungsten-soft text-tungsten' : clsx('text-muted hover:text-text', bare ? 'hover:bg-field' : 'hover:bg-surface-2'))}
         >
           {b.content}
         </button>
