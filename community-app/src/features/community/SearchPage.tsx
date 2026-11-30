@@ -136,7 +136,7 @@ export function SearchPage() {
         <input
           id="community-search" type="search" value={q} autoFocus onChange={(e) => setQ(e.target.value)}
           placeholder={t('SearchPage.placeholder')}
-          className="w-full border border-line bg-surface py-3.5 ps-11 pe-4 text-sm placeholder:text-muted focus:border-tungsten focus:outline-none"
+          className="w-full border border-line bg-[var(--color-input)] py-3.5 ps-11 pe-4 text-sm placeholder:text-muted focus:border-tungsten focus:outline-none"
         />
       </form>
       {!viewer.member && <p className="mt-2 text-xs text-muted"><Trans t={t} i18nKey="SearchPage.signedOut" components={{ a: <Link to="/join" className="text-tungsten hover:underline" /> }} /></p>}
