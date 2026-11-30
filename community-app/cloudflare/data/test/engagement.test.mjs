@@ -1,0 +1,220 @@
+// Engagement Tracker (migrations/0028_engagement_tracker.sql; Joey, Nov 30, 2026: event QR check-in from the member card app,
+// with the time and place of the scan, card shares and who members met). The switch engagement_tracker starts off.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { startWorker } from './helpers.mjs';
+import { sha256Hex } from '../src/actor.js';
+
+let w;
+let n = 0;
+async function person({ name, handle, role = 'member' }) {
+  const id = crypto.randomUUID();
+  const token = 'tok-en' + String(++n).padStart(4, '0') + 'a'.repeat(40);
+  await w.db.batch([
+    w.db.prepare("insert into profiles (id, email, display_name, handle, platform_role, location) values (?1, ?2, ?3, ?4, ?5, '')").bind(id, `en${n}@example.test`, name, handle, role),
+    w.db.prepare('insert into sessions (token_hash, profile_id, expires_at) values (?1, ?2, ?3)').bind(await sha256Hex(token), id, new Date(Date.now() + 86400e3).toISOString()),
+  ]);
+  return { id, token, name, handle };
+}
+async function event({ by, online = 0, startsIn = 3600e3, endsIn = null, status = 'scheduled', title = 'Brooklyn Mixer' }) {
+  const id = crypto.randomUUID();
+  await w.db.prepare(`insert into events (id, title, kind, starts_at, ends_at, location, summary, created_by, online, status)
+    values (?1, ?2, 'meetup', ?3, ?4, 'Brooklyn, NY', 'A meetup for filmmakers in Brooklyn.', ?5, ?6, ?7)`)
+    .bind(id, title, new Date(Date.now() + startsIn).toISOString(), endsIn == null ? null : new Date(Date.now() + endsIn).toISOString(), by.id, online, status).run();
+  return id;
+}
+const post = (who, path, body = {}) => w.call(path, { method: 'POST', token: who?.token, body });
+const get = (who, path) => w.call(path, { token: who?.token });
+const switchTo = (on) => w.db.prepare("update community_modules set enabled = ?1 where id = 'engagement_tracker'").bind(on ? 1 : 0).run();
+
+let host; let ana; let ben; let joey; let mod; let stranger; let mixer; let token;
+before(async () => {
+  w = await startWorker();
+  host = await person({ name: 'Hana Host', handle: 'hana' });
+  ana = await person({ name: 'Ana Reyes', handle: 'anareyes' });
+  ben = await person({ name: 'Ben Ito', handle: 'benito' });
+  joey = await person({ name: 'Joey', handle: 'joey', role: 'super_admin' });
+  mod = await person({ name: 'Mo Derator', handle: 'mo', role: 'moderator' });
+  stranger = await person({ name: 'Sam Else', handle: 'sam' });
+  mixer = await event({ by: host });
+});
+after(async () => { await w?.mf.dispose(); });
+
+test('the switch starts off: every route refuses with reason switched_off', async () => {
+  assert.equal((await w.db.prepare("select enabled from community_modules where id = 'engagement_tracker'").first()).enabled, 0);
+  for (const [method, path] of [['GET', `/events/${mixer}/check-in-code`], ['POST', `/events/${mixer}/check-in-code`], ['POST', '/engagement/check-in'],
+    ['POST', '/engagement/card-shares'], ['GET', '/engagement/me'], ['GET', '/engagement/summary']]) {
+    const r = await w.call(path, { method, token: host.token, body: method === 'POST' ? {} : undefined });
+    assert.equal(r.status, 403, path);
+    assert.equal(r.body.reason, 'switched_off', path);
+  }
+  assert.equal((await post(null, '/engagement/check-in', { token: 'x' })).status, 401, 'signed out: sign in first');
+});
+
+test('a host makes the check-in code; asking again keeps it; others are refused', async () => {
+  await switchTo(true);
+  assert.deepEqual((await get(host, `/events/${mixer}/check-in-code`)).body.token, null);
+  const made = (await post(host, `/events/${mixer}/check-in-code`)).body;
+  assert.match(made.token, /^[A-Za-z0-9_-]{32}$/);
+  assert.equal(made.url, `https://community.theindiefilmcollective.org/check-in/${made.token}`);
+  assert.equal(made.check_ins, 0);
+  assert.equal((await post(host, `/events/${mixer}/check-in-code`)).body.token, made.token, 'no rotate: same code');
+  assert.equal((await get(mod, `/events/${mixer}/check-in-code`)).body.token, made.token, 'the community team too');
+  assert.equal((await get(joey, `/events/${mixer}/check-in-code`)).body.token, made.token);
+  const no = await get(ana, `/events/${mixer}/check-in-code`);
+  assert.equal(no.status, 403);
+  assert.equal(no.body.reason, 'not_host');
+  token = made.token;
+});
+
+test('online events have no code', async () => {
+  const online = await event({ by: host, online: 1, title: 'Online Panel' });
+  assert.equal((await post(host, `/events/${online}/check-in-code`)).body.reason, 'online_event');
+});
+
+test('a member checks in once, with a rounded place; the preview says so', async () => {
+  const pre = (await get(ana, `/engagement/check-in/${token}`)).body;
+  assert.equal(pre.event.title, 'Brooklyn Mixer');
+  assert.equal(pre.open, true);
+  assert.equal(pre.checked_in_at, null);
+  assert.equal(pre.share_location, true);
+  const r = await post(ana, '/engagement/check-in', { token, lat: 40.678178, lng: -73.944158, source: 'card_app' });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.result, 'checked_in');
+  assert.equal(r.body.location_saved, true);
+  const row = await w.db.prepare('select lat, lng, source from event_checkins where profile_id = ?1').bind(ana.id).first();
+  assert.deepEqual({ ...row }, { lat: 40.678, lng: -73.944, source: 'card_app' });
+  const again = await post(ana, '/engagement/check-in', { token });
+  assert.equal(again.body.result, 'already');
+  assert.equal(again.body.checked_in_at, r.body.checked_in_at);
+  assert.equal((await w.db.prepare('select count(*) as n from event_checkins where profile_id = ?1').bind(ana.id).first()).n, 1);
+  assert.equal((await get(ana, `/engagement/check-in/${token}`)).body.checked_in_at, r.body.checked_in_at);
+});
+
+test('location is optional, ignored when nonsense, and never kept when the member turned it off', async () => {
+  const r = await post(ben, '/engagement/check-in', { token, lat: 999, lng: 2 });
+  assert.equal(r.body.result, 'checked_in');
+  assert.equal(r.body.location_saved, false);
+  const other = await event({ by: host, title: 'Second Mixer' });
+  const code = (await post(host, `/events/${other}/check-in-code`)).body.token;
+  assert.deepEqual((await post(ben, '/engagement/me/settings', { share_location: false })).body, { share_location: false });
+  const off = await post(ben, '/engagement/check-in', { token: code, lat: 40.7, lng: -73.9 });
+  assert.equal(off.body.location_saved, false);
+  assert.equal((await w.db.prepare('select lat from event_checkins where profile_id = ?1 and event_id = ?2').bind(ben.id, other).first()).lat, null);
+  assert.equal((await post(ben, '/engagement/me/settings', { share_location: 'no' })).body.reason, 'bad_setting');
+});
+
+test('bad, rotated, early, late and cancelled codes are refused with their reasons', async () => {
+  assert.equal((await post(ana, '/engagement/check-in', { token: 'nope' })).body.reason, 'bad_code');
+  assert.equal((await post(ana, '/engagement/check-in', { token: 'A'.repeat(32) })).status, 404);
+  const rotated = (await post(host, `/events/${mixer}/check-in-code`, { rotate: true })).body;
+  assert.notEqual(rotated.token, token);
+  assert.ok(rotated.rotated_at);
+  assert.equal((await post(stranger, '/engagement/check-in', { token })).body.reason, 'bad_code', 'the old code stops working');
+  assert.equal((await post(stranger, '/engagement/check-in', { token: rotated.token })).body.result, 'checked_in');
+  token = rotated.token;
+
+  const later = await event({ by: host, startsIn: 3 * 86400e3, title: 'Later' });
+  const lt = (await post(host, `/events/${later}/check-in-code`)).body.token;
+  const early = await post(ana, '/engagement/check-in', { token: lt });
+  assert.equal(early.status, 409);
+  assert.equal(early.body.reason, 'not_open_yet');
+  const past = await event({ by: host, startsIn: -3 * 86400e3, endsIn: -2 * 86400e3, title: 'Past' });
+  const pt = (await post(host, `/events/${past}/check-in-code`)).body.token;
+  assert.equal((await post(ana, '/engagement/check-in', { token: pt })).body.reason, 'closed');
+  const multi = await event({ by: host, startsIn: -2 * 86400e3, endsIn: 86400e3, title: 'Festival' });
+  const mt = (await post(host, `/events/${multi}/check-in-code`)).body.token;
+  assert.equal((await post(ana, '/engagement/check-in', { token: mt })).body.result, 'checked_in', 'a several-day event stays open until its end');
+  const off = await event({ by: host, title: 'Called off' });
+  const ot = (await post(host, `/events/${off}/check-in-code`)).body.token;
+  await w.db.prepare("update events set status = 'cancelled' where id = ?1").bind(off).run();
+  assert.equal((await post(ana, '/engagement/check-in', { token: ot })).body.reason, 'cancelled');
+});
+
+test('card shares: with a member, by handle, or a name only; retries saved once; event only after checking in', async () => {
+  const a = await post(ana, '/engagement/card-shares', { recipient_id: ben.id, event_id: mixer, client_ref: 'share-1' });
+  assert.equal(a.body.result, 'saved');
+  assert.deepEqual((await post(ana, '/engagement/card-shares', { recipient_id: ben.id, event_id: mixer, client_ref: 'share-1' })).body, { result: 'already', id: a.body.id });
+  assert.equal((await post(ana, '/engagement/card-shares', { recipient_handle: '@Hana' })).body.result, 'saved');
+  assert.equal((await post(ana, '/engagement/card-shares', { recipient_name: 'Priya at the bar' })).body.result, 'saved');
+  assert.equal((await post(ben, '/engagement/card-shares', { recipient_id: ana.id, event_id: mixer })).body.result, 'saved');
+  assert.equal((await post(ana, '/engagement/card-shares', { recipient_id: ana.id })).body.reason, 'self');
+  assert.equal((await post(ana, '/engagement/card-shares', { recipient_handle: 'nobody-here' })).body.reason, 'unknown_member');
+  assert.equal((await post(ana, '/engagement/card-shares', {})).body.reason, 'no_recipient');
+  assert.equal((await post(ana, '/engagement/card-shares', { recipient_name: 'x'.repeat(81) })).body.reason, 'no_recipient');
+  assert.equal((await post(ana, '/engagement/card-shares', { recipient_name: 'Old', shared_at: '2020-01-01T00:00:00Z' })).body.reason, 'bad_time');
+  assert.equal((await post(ana, '/engagement/card-shares', { recipient_name: 'Bad', client_ref: 'has space' })).body.reason, 'bad_client_ref');
+  const later = await event({ by: host, startsIn: 2 * 86400e3, title: 'Not yet' });
+  assert.equal((await post(ana, '/engagement/card-shares', { recipient_id: ben.id, event_id: later })).body.reason, 'not_checked_in');
+  const row = await w.db.prepare("select recipient_id, recipient_name from card_shares where recipient_name is not null").first();
+  assert.deepEqual({ ...row }, { recipient_id: null, recipient_name: 'Priya at the bar' });
+});
+
+test('a member sees their own check-ins, shares and who they met; places are theirs', async () => {
+  const me = (await get(ana, '/engagement/me')).body;
+  assert.equal(me.share_location, true);
+  assert.equal(me.check_ins.length, 2);
+  assert.ok(me.check_ins.some((c) => c.lat === 40.678));
+  assert.equal(me.shares_count, 3);
+  assert.equal(me.received_count, 1);
+  const names = me.met.map((m) => m.member?.display_name ?? m.name).sort();
+  assert.deepEqual(names, ['Ben Ito', 'Hana Host', 'Priya at the bar']);
+  const benMet = me.met.find((m) => m.member?.id === ben.id);
+  assert.equal(benMet.times, 2);
+  assert.equal(benMet.shared, true);
+  assert.equal(benMet.received, true);
+  assert.deepEqual((await post(ana, '/engagement/me/forget-locations')).body, { forgotten: 1 });
+  assert.ok((await get(ana, '/engagement/me')).body.check_ins.every((c) => c.lat === null), 'the check-ins stay, the places go');
+});
+
+test('hosts see who checked in to their event without places; the Super Admin sees places', async () => {
+  await w.db.prepare('update event_checkins set lat = 40.7, lng = -73.9 where profile_id = ?1').bind(stranger.id).run();
+  const forHost = (await get(host, `/engagement/events/${mixer}`)).body;
+  assert.equal(forHost.count, 3);
+  assert.equal(forHost.card_shares, 2);
+  assert.deepEqual(forHost.check_ins.map((c) => c.member.handle), ['anareyes', 'benito', 'sam']);
+  assert.ok(forHost.check_ins.every((c) => !('lat' in c)));
+  const forJoey = (await get(joey, `/engagement/events/${mixer}`)).body;
+  assert.equal(forJoey.check_ins.find((c) => c.member.handle === 'sam').lat, 40.7);
+  assert.equal((await get(ana, `/engagement/events/${mixer}`)).body.reason, 'not_host');
+});
+
+test('the Super Admin summary: totals, months, events and members; nobody else', async () => {
+  const s = (await get(joey, '/engagement/summary?days=30')).body;
+  assert.equal(s.days, 30);
+  assert.equal(s.totals.check_ins, 5);
+  assert.equal(s.totals.members_checked_in, 3);
+  assert.equal(s.totals.card_shares, 4);
+  assert.equal(s.totals.members_sharing, 2);
+  assert.ok(s.totals.people_met >= 4);
+  assert.equal(s.months.reduce((t, m) => t + m.check_ins, 0), 5);
+  assert.equal(s.events.find((e) => e.id === mixer).check_ins, 3);
+  const anaRow = s.members.find((m) => m.member.id === ana.id);
+  assert.deepEqual([anaRow.check_ins, anaRow.card_shares, anaRow.met], [2, 3, 3]);
+  assert.equal((await get(mod, '/engagement/summary')).body.reason, 'super_admin_only');
+  assert.equal((await get(ana, '/engagement/summary')).status, 403);
+  const one = (await get(joey, `/engagement/members/${ana.id}`)).body;
+  assert.equal(one.member.handle, 'anareyes');
+  assert.equal(one.shares_count, 3);
+  assert.equal((await get(mod, `/engagement/members/${ana.id}`)).body.reason, 'super_admin_only');
+});
+
+test('View as is look-only: no check-in while a Super Admin views the site as a member', async () => {
+  await w.db.prepare("update community_modules set enabled = 1 where id = 'view_as'").run();
+  const r = await w.call('/engagement/check-in', { method: 'POST', token: joey.token, body: { token }, headers: { 'X-View-As': 'community' } });
+  assert.equal(r.status, 403);
+  assert.equal(r.body.error, 'viewing_as');
+  const s = await w.call('/engagement/summary', { token: joey.token, headers: { 'X-View-As': 'community' } });
+  assert.equal(s.body.reason, 'super_admin_only');
+  await w.db.prepare("update community_modules set enabled = 0 where id = 'view_as'").run();
+});
+
+test('deleting an account forgets its check-ins and shares; shares others made to it keep only a count', async () => {
+  const r = await post(ben, '/account/delete', { confirmHandle: 'benito' });
+  assert.equal(r.status, 200);
+  assert.equal((await w.db.prepare('select count(*) as n from event_checkins where profile_id = ?1').bind(ben.id).first()).n, 0);
+  assert.equal((await w.db.prepare('select count(*) as n from card_shares where sharer_id = ?1').bind(ben.id).first()).n, 0);
+  const toBen = await w.db.prepare('select recipient_id, recipient_name from card_shares where sharer_id = ?1 and client_ref = ?2').bind(ana.id, 'share-1').first();
+  assert.deepEqual({ ...toBen }, { recipient_id: null, recipient_name: null });
+  assert.equal((await get(ana, '/engagement/me')).body.shares_count, 3);
+});
