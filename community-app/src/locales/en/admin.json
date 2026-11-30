@@ -373,6 +373,10 @@
       "label": "Badges",
       "description": "Badges members earn for things they do: a first post, ten comments on others’ work, a first project, joining a crew, a first Challenge entry, a first event and more. Each badge is private to its member until they pin it to their profile. Demo people and AI accounts never earn them. Starts off."
     },
+    "luminary_badge": {
+      "label": "Luminary badge",
+      "description": "The top badge, Luminary: a gold festival laurel around a star, earned the first time a member’s SparkScore reaches 100 and kept even if the score dips later. It shows in Your badges (in grey, with how to earn it, until then) and on a member’s profile once they pin it; tapping it opens a pop-up saying what it means and when it was earned. Needs Badges and the SparkScore on too. Starts off: while it’s off, nobody earns it."
+    },
     "front_site": {
       "label": "Front site panel",
       "description": "Admin, Front site: a switch for each section of the public front site (www.theindiefilmcollective.org), from Our purpose to Join. Turning this off only hides the panel; the front site keeps the last saved choices. Starts on."

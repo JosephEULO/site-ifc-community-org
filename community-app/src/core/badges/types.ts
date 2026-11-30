@@ -3,11 +3,19 @@
  * stays once earned. Each one is private to its member until they pin it; pinned badges show on their profile.
  */
 export const BADGE_IDS = ['profile_ready', 'first_post', 'ten_comments', 'first_connection', 'first_project', 'joined_crew',
-  'first_challenge_entry', 'first_event'] as const;
+  'first_challenge_entry', 'first_event', 'luminary'] as const;
 export type BadgeId = (typeof BADGE_IDS)[number];
 
+/**
+ * Luminary, the top badge (Joey, Nov 29-30: a badge named Luminary for a SparkScore of 100, with a pop-up, in the festival
+ * laurel style). Earned the first time a member's SparkScore reaches 100 and kept if it dips later. Its own switch,
+ * luminary_badge, starts off; it shows only while the SparkScore is on too. It has its own art (LuminaryMark), not a clapper.
+ */
+export const TOP_BADGE = 'luminary' satisfies BadgeId;
+export type ClapperBadgeId = Exclude<BadgeId, typeof TOP_BADGE>;
+
 /** The icon inside each badge's clapper (design-system Icon names). */
-export const BADGE_ICON: Record<BadgeId, 'creator' | 'pen' | 'comment' | 'link' | 'projects' | 'users' | 'challenges' | 'events'> = {
+export const BADGE_ICON: Record<ClapperBadgeId, 'creator' | 'pen' | 'comment' | 'link' | 'projects' | 'users' | 'challenges' | 'events'> = {
   profile_ready: 'creator',
   first_post: 'pen',
   ten_comments: 'comment',

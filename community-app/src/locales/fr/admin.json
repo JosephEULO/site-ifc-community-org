@@ -373,6 +373,10 @@
       "label": "Badges",
       "description": "Des badges que les membres gagnent pour ce qu’ils font : une première publication, dix commentaires sur le travail des autres, un premier projet, rejoindre une équipe, une première participation à un Défi, un premier événement et plus. Chaque badge reste privé jusqu’à ce que son membre l’épingle sur son profil. Les personnes de démonstration et les comptes IA n’en gagnent jamais. Désactivé au départ."
     },
+    "luminary_badge": {
+      "label": "Badge Luminary",
+      "description": "Le badge le plus haut, Luminary : un laurier doré de festival autour d’une étoile, gagné la première fois que le SparkScore d’un membre atteint 100 et gardé même si le score baisse ensuite. Il apparaît dans Vos badges (en gris, avec comment le gagner, jusque-là) et sur le profil d’un membre une fois épinglé ; un toucher ouvre une fenêtre qui dit ce qu’il signifie et quand il a été gagné. Nécessite aussi Badges et le SparkScore. Désactivé au départ : tant qu’il l’est, personne ne le gagne."
+    },
     "front_site": {
       "label": "Panneau du site public",
       "description": "Administration, Site public : un interrupteur pour chaque section du site public (www.theindiefilmcollective.org), de Notre raison d’être à Rejoindre. L’éteindre masque seulement le panneau ; le site public garde les derniers choix enregistrés. Activé au départ."

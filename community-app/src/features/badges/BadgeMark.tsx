@@ -1,12 +1,15 @@
 /**
  * A badge's look (Badges, Nov 17): a small clapperboard in the logo's gold (--color-gold, the logo's own yellow since Nov 26,
  * the same as the buttons), with the badge's own icon on the slate. A badge not earned yet is the same clapper in grey.
+ * Luminary, the top badge, has its own art instead: the festival laurel (LuminaryMark).
  */
 import clsx from 'clsx';
-import { BADGE_ICON, type BadgeId } from '@/core/badges';
+import { BADGE_ICON, TOP_BADGE, type BadgeId } from '@/core/badges';
 import { Icon } from '@/design-system';
+import { LuminaryMark } from './LuminaryMark';
 
 export function BadgeMark({ id, earned = true, className = 'size-12' }: { id: BadgeId; earned?: boolean; className?: string }) {
+  if (id === TOP_BADGE) return <LuminaryMark earned={earned} className={className} />;
   return (
     <span aria-hidden className={clsx('relative inline-block shrink-0', className)}>
       <svg viewBox="0 0 48 48" className="absolute inset-0 size-full">

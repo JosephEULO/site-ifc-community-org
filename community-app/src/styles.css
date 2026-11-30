@@ -46,6 +46,11 @@
   /* The ring, its glow and the tip's badge: a bright gold-to-coral. Decorative (the number beside it says the score). */
   --color-score-ring-from: #fcc01a;
   --color-score-ring-to: #ff8a65;
+  /* The Luminary badge's laurel and star (Joey, Nov 30: the festival laurel): a light-to-deep sweep around the brand gold,
+     like struck metal. The same in both themes; the deepest stop keeps it clear on a white card. Art only, never text. */
+  --color-luminary-light: #fff1b8;
+  --color-luminary-deep: #d99a0b;
+  --color-luminary-shadow: #8a5f0c;
 
   /* Profile category accents (also referenced by the taxonomy config) */
   --color-cat-actor: #df9a7f;

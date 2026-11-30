@@ -373,6 +373,10 @@
       "label": "Selos",
       "description": "Selos que os membros ganham pelo que fazem: uma primeira publicação, dez comentários no trabalho de outros, um primeiro projeto, entrar numa equipe, uma primeira inscrição num Desafio, um primeiro evento e mais. Cada selo é privado até o membro fixá-lo no perfil. Pessoas de demonstração e contas de IA nunca ganham selos. Começa desligado."
     },
+    "luminary_badge": {
+      "label": "Selo Luminary",
+      "description": "O selo mais alto, Luminary: um louro dourado de festival em volta de uma estrela, ganho na primeira vez que o SparkScore de um membro chega a 100 e mantido mesmo se a pontuação cair depois. Aparece em Seus selos (em cinza, com como ganhá-lo, até lá) e no perfil do membro quando ele o fixa; ao tocar, abre uma janela que diz o que significa e quando foi ganho. Também precisa de Selos e do SparkScore ligados. Começa desligado: enquanto estiver desligado, ninguém o ganha."
+    },
     "front_site": {
       "label": "Painel do site público",
       "description": "Administração, Site público: um interruptor para cada seção do site público (www.theindiefilmcollective.org), de Nosso propósito a Participe. Desligar só esconde o painel; o site público mantém as últimas escolhas salvas. Começa ligado."

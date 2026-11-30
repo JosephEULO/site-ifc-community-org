@@ -37,7 +37,7 @@ export const MODULE_GROUPS: readonly ModuleGroup[] = [
     moduleIds: ['discovery', 'messages', 'message_member_search', 'messenger_notifications_help', 'delete_notifications_messages', 'lounge_chat', 'polls', 'comment_reactions', 'docked_desktop_chat', 'chat_photos', 'message_reactions', 'read_receipts'],
     menuIds: ['feed', 'lounge', 'discover', 'messages', 'notifications'] },
   { id: 'people', label: 'People',
-    moduleIds: ['members', 'member_location', 'member_card_links', 'search_member_cards', 'online_dots', 'talent', 'connections', 'role_colors', 'badges', 'member_score'],
+    moduleIds: ['members', 'member_location', 'member_card_links', 'search_member_cards', 'online_dots', 'talent', 'connections', 'role_colors', 'badges', 'luminary_badge', 'member_score'],
     menuIds: ['members', 'actors', 'above-the-line', 'below-the-line', 'talent', 'connections'] },
   { id: 'rooms_events', label: 'Meetups',
     moduleIds: ['events', 'events_one_line_filters', 'event_cards', 'cinematic_event_page', 'event_networking', 'live', 'realtime_video'],

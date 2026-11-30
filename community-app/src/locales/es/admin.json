@@ -373,6 +373,10 @@
       "label": "Insignias",
       "description": "Insignias que los miembros ganan por lo que hacen: una primera publicación, diez comentarios en el trabajo de otros, un primer proyecto, unirse a un equipo, una primera participación en un Desafío, un primer evento y más. Cada insignia es privada hasta que su miembro la fija en su perfil. Las personas de demostración y las cuentas de IA nunca las ganan. Empieza desactivado."
     },
+    "luminary_badge": {
+      "label": "Insignia Luminary",
+      "description": "La insignia más alta, Luminary: un laurel dorado de festival alrededor de una estrella. Se gana la primera vez que el SparkScore de un miembro llega a 100 y se conserva aunque la puntuación baje después. Aparece en Tus insignias (en gris, con cómo ganarla, hasta entonces) y en el perfil del miembro cuando la fija; al tocarla se abre una ventana que explica qué significa y cuándo se ganó. También necesita Insignias y el SparkScore activados. Empieza desactivado: mientras está desactivado, nadie la gana."
+    },
     "front_site": {
       "label": "Panel del sitio público",
       "description": "Administración, Sitio público: un interruptor para cada sección del sitio público (www.theindiefilmcollective.org), desde Nuestro propósito hasta Únete. Apagarlo solo oculta el panel; el sitio público conserva las últimas opciones guardadas. Empieza encendido."
