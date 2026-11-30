@@ -42,7 +42,7 @@ function PinnedLuminary({ badge, memberId }: { badge: PinnedBadge; memberId: str
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={t('luminary.open', { badge: name })}
-        className="flex max-w-[12rem] items-center gap-2 rounded-md text-left hover:text-tungsten focus-visible:outline focus-visible:outline-2 focus-visible:outline-tungsten">
+        className="flex max-w-[12rem] items-center gap-2 rounded-md text-start hover:text-tungsten focus-visible:outline focus-visible:outline-2 focus-visible:outline-tungsten">
         <BadgeMark id={badge.id} className="size-9" />
         <span className="break-words text-sm font-semibold leading-tight">{name}</span>
       </button>

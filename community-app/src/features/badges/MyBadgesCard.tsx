@@ -73,7 +73,7 @@ function BadgeRow({ badge: b }: { badge: MyBadge }) {
       ) : <BadgeMark id={b.id} earned={Boolean(b.earnedAt)} />}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <h3 className={clsx('break-words text-sm font-semibold', !b.earnedAt && 'text-text/80')}>
-          {top ? <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className="break-words text-left underline-offset-2 hover:underline">{name}</button> : name}
+          {top ? <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className="break-words text-start underline-offset-2 hover:underline">{name}</button> : name}
         </h3>
         {b.earnedAt ? (
           <>
