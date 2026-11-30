@@ -157,7 +157,7 @@ function LabPageClassic() {
         <h2 id="lab-feed" className="font-display text-3xl">{t('LabPage.discussions')}</h2>
         {isLabMember ? (
           <>
-            <SharePrompt defaultAudience={labId} label={t('LabPage.share')} />
+            <SharePrompt defaultAudience={labId} room={labSpace?.space} label={t('LabPage.share')} />
             {labPosts?.map((item, i) => <Reveal key={item.post.id} index={i}><PostCard item={item} /></Reveal>)}
           </>
         ) : (

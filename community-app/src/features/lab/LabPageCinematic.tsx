@@ -248,7 +248,7 @@ export function LabPageCinematic() {
       {isLabMember ? (
         <section aria-labelledby="lab-feed" className="flex flex-col gap-5">
           <SectionTitle id="lab-feed">{t('LabPage.discussions')}</SectionTitle>
-          <SharePrompt defaultAudience={labId} label={t('LabPage.share')} />
+          <SharePrompt defaultAudience={labId} room={labSpace?.space} label={t('LabPage.share')} />
           {labPosts?.map((item, i) => <Reveal key={item.post.id} index={i}><PostCard item={item} /></Reveal>)}
         </section>
       ) : (
