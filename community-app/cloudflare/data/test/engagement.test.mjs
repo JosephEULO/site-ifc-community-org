@@ -227,7 +227,7 @@ test('code check fixes: no code for unapproved events; names only, never contact
   assert.equal(out.checkIns.length, 2);
   assert.ok(out.cardsShared.some((x) => x.with.name === 'Priya at the bar'));
   assert.ok(out.cardsShared.some((x) => x.with.handle === 'benito'));
-  assert.deepEqual(out.cardsReceived.map((x) => x.from.handle), ['benito']);
+  assert.deepEqual(out.cardsReceived.map((x) => x.from.handle).sort(), ['benito', 'sam'], 'the export keeps every share stored, even ones "who you met" leaves out (Governor 113d)');
 });
 
 test('the Engagement Card: numbers only, for its owner and the Super Admin, other members once shown; SparkScore check-ins', async () => {

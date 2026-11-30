@@ -157,5 +157,5 @@ Other answers the app may meet: `400 bad_json`, `413 too_large`, `500 server_err
 - The event's hosts (its creator, its Room's moderators, community moderators): who checked in to their event and when, no places.
 - The Super Admin: everything, by event, member and month, with places (Admin, Engagement).
 - Deleting an account deletes its check-ins and shares; shares others made to it keep only a count.
-- Settings, Download my data includes the member's check-ins (with places), cards shared and received, and both settings.
+- Settings, Download my data includes the member's check-ins (with places), cards shared and every card received, and both settings.
 - Hosts only get a check-in code once the event is approved (`not_approved`, 409, otherwise).

@@ -428,8 +428,9 @@ export async function exportEngagement(env, profileId) {
     env.DB.prepare(`select s.shared_at, s.recipient_name, p.handle, p.display_name, e.title from card_shares s left join profiles p on p.id = s.recipient_id
       left join events e on e.id = s.event_id where s.sharer_id = ?1 order by s.shared_at`).bind(profileId).all(),
     env.DB.prepare(`select s.shared_at, p.handle, p.display_name, e.title from card_shares s left join profiles p on p.id = s.sharer_id
-      left join events e on e.id = s.event_id where s.recipient_id = ?1 and s.event_id is not null and exists (select 1 from event_checkins cx where cx.event_id = s.event_id and cx.profile_id = s.recipient_id) order by s.shared_at`).bind(profileId).all(),
+      left join events e on e.id = s.event_id where s.recipient_id = ?1 order by s.shared_at`).bind(profileId).all(),
   ]);
+  // Every share stored about the member (Governor 113d): the export is all we keep, so it isn't narrowed like "who you met".
   return {
     shareLocation: setting ? setting.share_location === 1 : true,
     showEngagementCard: setting?.show_card === 1,
