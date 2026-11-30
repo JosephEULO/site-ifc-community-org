@@ -150,6 +150,12 @@ test('card shares: with a member, by handle, or a name only; retries saved once;
   assert.deepEqual({ ...row }, { recipient_id: null, recipient_name: 'Priya at the bar' });
 });
 
+test('a share TO a member counts only at an event both checked in to (Governor L1)', async () => {
+  assert.equal((await post(stranger, '/engagement/card-shares', { recipient_id: ana.id })).body.result, 'saved');
+  const me = (await get(ana, '/engagement/me')).body;
+  assert.ok(!me.met.some((m) => m.member?.id === stranger.id), 'a share from afar is not "who you met"');
+});
+
 test('a member sees their own check-ins, shares and who they met; places are theirs', async () => {
   const me = (await get(ana, '/engagement/me')).body;
   assert.equal(me.share_location, true);
@@ -184,8 +190,8 @@ test('the Super Admin summary: totals, months, events and members; nobody else',
   assert.equal(s.days, 30);
   assert.equal(s.totals.check_ins, 5);
   assert.equal(s.totals.members_checked_in, 3);
-  assert.equal(s.totals.card_shares, 4);
-  assert.equal(s.totals.members_sharing, 2);
+  assert.equal(s.totals.card_shares, 5);
+  assert.equal(s.totals.members_sharing, 3);
   assert.ok(s.totals.people_met >= 4);
   assert.equal(s.months.reduce((t, m) => t + m.check_ins, 0), 5);
   assert.equal(s.events.find((e) => e.id === mixer).check_ins, 3);
@@ -209,6 +215,21 @@ test('View as is look-only: no check-in while a Super Admin views the site as a 
   await w.db.prepare("update community_modules set enabled = 0 where id = 'view_as'").run();
 });
 
+test('code check fixes: no code for unapproved events; names only, never contact details; Download my data includes it', async () => {
+  const pending = await event({ by: host, title: 'Waiting for approval' });
+  await w.db.prepare("update events set approval = 'pending' where id = ?1").bind(pending).run();
+  assert.equal((await post(host, `/events/${pending}/check-in-code`)).body.reason, 'not_approved');
+  assert.equal((await post(ana, '/engagement/card-shares', { recipient_name: 'pri@example.com' })).body.reason, 'name_only');
+  assert.equal((await post(ana, '/engagement/card-shares', { recipient_name: 'Call 555 123 4567' })).body.reason, 'name_only');
+  assert.equal((await post(ana, '/engagement/card-shares', { recipient_name: 'Table 12 Jo' })).body.result, 'saved');
+  const out = (await get(ana, '/account/export')).body.engagement;
+  assert.equal(out.shareLocation, true);
+  assert.equal(out.checkIns.length, 2);
+  assert.ok(out.cardsShared.some((x) => x.with.name === 'Priya at the bar'));
+  assert.ok(out.cardsShared.some((x) => x.with.handle === 'benito'));
+  assert.deepEqual(out.cardsReceived.map((x) => x.from.handle), ['benito']);
+});
+
 test('deleting an account forgets its check-ins and shares; shares others made to it keep only a count', async () => {
   const r = await post(ben, '/account/delete', { confirmHandle: 'benito' });
   assert.equal(r.status, 200);
@@ -216,5 +237,5 @@ test('deleting an account forgets its check-ins and shares; shares others made t
   assert.equal((await w.db.prepare('select count(*) as n from card_shares where sharer_id = ?1').bind(ben.id).first()).n, 0);
   const toBen = await w.db.prepare('select recipient_id, recipient_name from card_shares where sharer_id = ?1 and client_ref = ?2').bind(ana.id, 'share-1').first();
   assert.deepEqual({ ...toBen }, { recipient_id: null, recipient_name: null });
-  assert.equal((await get(ana, '/engagement/me')).body.shares_count, 3);
+  assert.equal((await get(ana, '/engagement/me')).body.shares_count, 4);
 });

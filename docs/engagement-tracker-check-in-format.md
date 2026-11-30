@@ -76,7 +76,7 @@ send again after a dropped connection.
 
 Optional, before checking in: `GET /engagement/check-in/{token}` → `{ "event": {...}, "open": true, "reason": null, "message": null,
 "checked_in_at": null, "share_location": true }` to show "Check in to Brooklyn Mixer?" first. `share_location` is the member's
-own setting: when it is `false`, don't ask for the location at all.
+own setting: when it is `false`, don't ask for the location at all (the community site doesn't either).
 
 ## 4. Card shares
 
@@ -90,7 +90,7 @@ When the member shares their contact card in the card app:
 
 | Field | Required | Notes |
 |---|---|---|
-| `recipient_id` **or** `recipient_handle` **or** `recipient_name` | one of them | A member: their profile id, or their handle (with or without @). Someone who isn't a member: a name only, 1–80 characters. Never send their phone or email; the community doesn't keep them. |
+| `recipient_id` **or** `recipient_handle` **or** `recipient_name` | one of them | A member: their profile id, or their handle (with or without @). Someone who isn't a member: a name only, 1–80 characters. Never send their phone or email: a name with an @ or 7 or more digits is refused (`name_only`). |
 | `event_id` | no | The event they are at. Only accepted once the member has checked in to it (else `not_checked_in`). |
 | `shared_at` | no | When it happened, if the app saved it while offline: up to 7 days ago, never ahead of now. Default: now. |
 | `client_ref` | no, but recommended | The app's own id for this share, 1–64 of `A–Z a–z 0–9 - _`. The same `client_ref` again is saved once, so retries are safe. |
@@ -126,6 +126,7 @@ act on `reason`.
 | 400 | `self` | Card share with yourself. |
 | 400 | `no_recipient` | Card share with no member and no name (or a name over 80 characters). |
 | 400 | `bad_time` | `shared_at` not in the last 7 days. |
+| 400 | `name_only` | Card share name looks like an email or phone number. |
 | 400 | `bad_client_ref` | `client_ref` isn't 1–64 letters, digits, - or _. |
 | 409 | `not_checked_in` | Card share names an event the member hasn't checked in to. |
 | 400 | `bad_setting` | `share_location` isn't true or false. |
@@ -138,3 +139,5 @@ Other answers the app may meet: `400 bad_json`, `413 too_large`, `500 server_err
 - The event's hosts (its creator, its Room's moderators, community moderators): who checked in to their event and when, no places.
 - The Super Admin: everything, by event, member and month, with places (Admin, Engagement).
 - Deleting an account deletes its check-ins and shares; shares others made to it keep only a count.
+- Settings, Download my data includes the member's check-ins (with places), cards shared and received, and the location setting.
+- Hosts only get a check-in code once the event is approved (`not_approved`, 409, otherwise).

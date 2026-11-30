@@ -124,6 +124,8 @@ async function makeCode({ env, actor, request, params }) {
   if (!e || !hosts(v, e)) return refused('not_host', "Only this event's hosts can change its check-in code.", 403);
   if (e.online === 1) return refused('online_event', 'This event is online, so it has no check-in code.');
   if (e.status === 'cancelled') return refused('cancelled', 'This event was cancelled.', 410);
+  // Code check L4: check-in only works for published events, so no code until the event is approved.
+  if (e.approval !== 'approved' || e.is_demo === 1) return refused('not_approved', 'This event needs to be approved before it can have a check-in code.', 409);
   const had = await env.DB.prepare('select token, rotated_at from event_checkin_codes where event_id = ?1').bind(e.id).first();
   if (had && d.rotate !== true) return json(await codeAnswer(env, e, had));
   const token = newToken();
@@ -211,6 +213,8 @@ async function shareCard({ env, actor, request }) {
   }
   const name = recipient ? null : btrim(String(d.recipient_name ?? ''));
   if (!recipient && (chars(name) < 1 || chars(name) > 80)) return refused('no_recipient', 'Say who you shared your card with: a member, or a name up to 80 characters.');
+  // Code check L2: for people who aren't members only a name is kept, never an email or phone number.
+  if (!recipient && (name.includes('@') || (name.match(/\d/g) ?? []).length >= 7)) return refused('name_only', 'For someone who isn’t a member, send just their name, not an email or phone number.');
   const sharedAt = shareTime(d.shared_at);
   if (!sharedAt) return refused('bad_time', 'shared_at must be a time in the last 7 days.');
   let eventId = null;
@@ -238,9 +242,11 @@ async function activityOf(env, v, profileId) {
     env.DB.prepare(`select s.id, s.recipient_id, s.recipient_name, s.shared_at, s.event_id, e.title from card_shares s
       left join events e on e.id = s.event_id where s.sharer_id = ?1 order by s.shared_at desc limit 1000`).bind(profileId).all(),
     env.DB.prepare(`select s.id, s.sharer_id, s.shared_at, s.event_id, e.title from card_shares s
-      left join events e on e.id = s.event_id where s.recipient_id = ?1 order by s.shared_at desc limit 1000`).bind(profileId).all(),
+      left join events e on e.id = s.event_id where s.recipient_id = ?1 and s.event_id is not null and exists (select 1 from event_checkins cx where cx.event_id = s.event_id and cx.profile_id = s.recipient_id) order by s.shared_at desc limit 1000`).bind(profileId).all(),
   ]);
   const cards = await cardsFor(env, v, [...made.results.map((r) => r.recipient_id), ...got.results.map((r) => r.sharer_id)]);
+  // Code check / Governor L1: a share someone made TO this member counts only at an event both checked in to, so nobody can
+  // add themselves to another member's "who they met" from afar.
   const ev = (r) => (r.event_id && r.title ? { id: r.event_id, title: r.title } : null);
   // Who they met: everyone they shared a card with, or who shared theirs with them, once each, newest first.
   const met = new Map();
@@ -303,9 +309,10 @@ async function eventCheckIns({ env, actor, params }) {
   const cards = await cardsFor(env, v, rows.map((r) => r.profile_id));
   const places = v.superAdmin;
   const shares = (await env.DB.prepare('select count(*) as n from card_shares where event_id = ?1').bind(e.id).first()).n;
+  const shown = rows.filter((r) => cards.has(r.profile_id));
   return json({
-    event: eventBrief(e), count: rows.length, card_shares: shares,
-    check_ins: rows.filter((r) => cards.has(r.profile_id)).map((r) => ({ member: cards.get(r.profile_id), checked_in_at: r.checked_in_at, source: r.source, ...(places ? { lat: r.lat, lng: r.lng } : {}) })),
+    event: eventBrief(e), count: shown.length, card_shares: shares,
+    check_ins: shown.map((r) => ({ member: cards.get(r.profile_id), checked_in_at: r.checked_in_at, source: r.source, ...(places ? { lat: r.lat, lng: r.lng } : {}) })),
   });
 }
 
@@ -330,7 +337,7 @@ async function summary({ env, actor, url }) {
     env.DB.prepare(`select substr(s.shared_at, 1, 7) as month, count(*) as n from card_shares s join profiles p on p.id = s.sharer_id
       where s.shared_at >= ?1 and ${real} group by month`).bind(since).all(),
     env.DB.prepare(`select e.id, e.title, e.starts_at, e.location, count(c.id) as check_ins,
-        (select count(*) from card_shares s where s.event_id = e.id) as card_shares
+        (select count(*) from card_shares s where s.event_id = e.id and s.shared_at >= ?1) as card_shares
       from events e join event_checkins c on c.event_id = e.id join profiles p on p.id = c.profile_id
       where c.checked_in_at >= ?1 and ${real} and e.trashed_at is null group by e.id order by e.starts_at desc limit 200`).bind(since).all(),
     env.DB.prepare(`select x.who as id, sum(x.ci) as check_ins, sum(x.sh) as shares from (
@@ -341,14 +348,15 @@ async function summary({ env, actor, url }) {
   const ids = people.results.map((r) => r.id);
   const metRows = ids.length ? await byIds(env, `select person, count(distinct other) as n from (
       select sharer_id as person, coalesce(recipient_id, 'name:' || lower(recipient_name)) as other from card_shares where shared_at >= ?1
-      union all select recipient_id, sharer_id from card_shares where recipient_id is not null and shared_at >= ?1
-    ) where person in ({ids}) group by person`, ids, [since]) : [];
+      union all select s.recipient_id, s.sharer_id from card_shares s where s.recipient_id is not null and s.shared_at >= ?1 and s.event_id is not null and exists (select 1 from event_checkins cx where cx.event_id = s.event_id and cx.profile_id = s.recipient_id)
+    ) where person in ({ids}) and other is not null group by person`, ids, [since]) : [];
   const met = new Map(metRows.map((r) => [r.person, r.n]));
   const cards = await cardsFor(env, v, ids);
   const monthMap = new Map();
   for (const r of months.results) monthMap.set(r.month, { month: r.month, check_ins: r.n, card_shares: 0 });
   for (const r of shareMonths.results) monthMap.set(r.month, { ...(monthMap.get(r.month) ?? { month: r.month, check_ins: 0 }), card_shares: r.n });
-  const metTotal = (await env.DB.prepare(`select count(*) as n from (select distinct sharer_id, coalesce(recipient_id, 'name:' || lower(recipient_name)) from card_shares where shared_at >= ?1)`).bind(since).first()).n;
+  const metTotal = (await env.DB.prepare(`select count(*) as n from (select distinct s.sharer_id, coalesce(s.recipient_id, 'name:' || lower(s.recipient_name)) as other
+    from card_shares s join profiles p on p.id = s.sharer_id where s.shared_at >= ?1 and ${real}) where other is not null`).bind(since).first()).n;
   return json({
     days, since,
     totals: { check_ins: totals.check_ins, members_checked_in: totals.members, events: totals.events, card_shares: shareTotals.shares, members_sharing: shareTotals.sharers, people_met: metTotal },
@@ -368,6 +376,25 @@ async function memberActivity({ env, actor, params }) {
   const card = (await cardsFor(env, v, [params.id])).get(params.id);
   if (!card) return refused('unknown_member', "We couldn't find that member.", 404);
   return json({ member: card, share_location: await sharesLocation(env, params.id), ...(await activityOf(env, v, params.id)) });
+}
+
+/** Code check M2: the member's own Engagement Tracker data for "Download my data" (members.js exportData). */
+export async function exportEngagement(env, profileId) {
+  const [setting, checks, made, got] = await Promise.all([
+    env.DB.prepare('select share_location from engagement_settings where profile_id = ?1').bind(profileId).first(),
+    env.DB.prepare(`select c.checked_in_at, c.source, c.lat, c.lng, e.id as event_id, e.title from event_checkins c join events e on e.id = c.event_id
+      where c.profile_id = ?1 order by c.checked_in_at`).bind(profileId).all(),
+    env.DB.prepare(`select s.shared_at, s.recipient_name, p.handle, p.display_name, e.title from card_shares s left join profiles p on p.id = s.recipient_id
+      left join events e on e.id = s.event_id where s.sharer_id = ?1 order by s.shared_at`).bind(profileId).all(),
+    env.DB.prepare(`select s.shared_at, p.handle, p.display_name, e.title from card_shares s left join profiles p on p.id = s.sharer_id
+      left join events e on e.id = s.event_id where s.recipient_id = ?1 and s.event_id is not null and exists (select 1 from event_checkins cx where cx.event_id = s.event_id and cx.profile_id = s.recipient_id) order by s.shared_at`).bind(profileId).all(),
+  ]);
+  return {
+    shareLocation: setting ? setting.share_location === 1 : true,
+    checkIns: checks.results.map((c) => ({ eventId: c.event_id, event: c.title, at: c.checked_in_at, source: c.source, lat: c.lat, lng: c.lng })),
+    cardsShared: made.results.map((s) => ({ at: s.shared_at, with: s.handle ? { handle: s.handle, name: s.display_name } : { name: s.recipient_name }, event: s.title ?? null })),
+    cardsReceived: got.results.map((s) => ({ at: s.shared_at, from: s.handle ? { handle: s.handle, name: s.display_name } : null, event: s.title ?? null })),
+  };
 }
 
 /** When an account is deleted: its check-ins, its shares and its setting go; shares others made to it keep only a count. */

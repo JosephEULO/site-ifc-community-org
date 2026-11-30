@@ -4,7 +4,7 @@ import { anyone, member } from '../policies.js';
 import { forgetFilmStatements } from './films.js';
 import { forgetLiveStatements } from './live.js';
 import { forgetGuideChatsStatements } from './guides.js';
-import { forgetEngagementStatements } from './engagement.js';
+import { forgetEngagementStatements, exportEngagement } from './engagement.js';
 import { json, readJson, HttpError, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { staffMayEditProfile } from '../policies.js';
@@ -418,6 +418,8 @@ async function exportData({ env, actor }) {
       join guides g on g.profile_id = other.profile_id join profiles p on p.id = g.profile_id
       join direct_messages d on d.conversation_id = mine.conversation_id and d.hidden_at is null
       where mine.profile_id = ?1 order by d.created_at`, me)).map((c) => ({ guide: c.guide, at: c.at, from: c.sender, body: c.body })),
+    // Engagement Tracker (Code check M2): check-ins with places, cards shared and received, the location setting.
+    engagement: await exportEngagement(env, me),
   };
   return json(out);
 }
