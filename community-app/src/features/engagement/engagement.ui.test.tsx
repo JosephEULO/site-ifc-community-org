@@ -1,14 +1,14 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { routes } from '@/app/router';
 import { useSession } from '@/core/auth/session';
 import { adminStore } from '@/core/api/adminStore';
 import { eventStore } from '@/core/api/eventStore';
 import { useLayoutStore } from '@/core/layout';
 import { buildViewer } from '@/core/api/mockApi';
-import { makeCheckInCode, resetEngagement, seedSampleEngagement, tokenFromCheckInUrl } from '@/core/engagement';
+import { makeCheckInCode, resetEngagement, seedSampleEngagement, setShareLocation, tokenFromCheckInUrl } from '@/core/engagement';
 import type { CommunityEvent } from '@/core/types';
 import { pendingCheckIn } from './pendingCheckIn';
 
@@ -25,6 +25,8 @@ const MIXER: CommunityEvent = {
   id: 'ev-engagement-mixer', title: 'Brooklyn Filmmaker Mixer', kind: 'Meetup', startsAt: new Date(Date.now() + 3_600_000).toISOString(),
   location: 'Brooklyn, NY', summary: 'Meet filmmakers in Brooklyn.', createdBy: 'm-maya', online: false,
 } as CommunityEvent;
+
+afterEach(() => { Object.defineProperty(navigator, 'geolocation', { configurable: true, value: undefined }); });
 
 beforeEach(() => {
   adminStore.replaceModules({});
@@ -83,6 +85,31 @@ describe('Engagement Tracker (Joey, Nov 30: event QR check-in, card shares, who 
     fireEvent.click(screen.getByRole('button', { name: 'Check in' }));
     expect(await screen.findByText(/^You’re checked in/, {}, W)).toBeInTheDocument();
     expect(screen.getByText('No location was saved.')).toBeInTheDocument(); // no location in the test browser
+  });
+
+  it('location off in Settings: the phone is never asked, and the page says so (Code check M1)', { timeout: 30000 }, async () => {
+    adminStore.replaceModules({ engagement_tracker: true });
+    const token = await codeFor(MIXER.id);
+    await setShareLocation(buildViewer('m-theo'), false);
+    const getCurrentPosition = vi.fn((ok: PositionCallback) => ok({ coords: { latitude: 40.7, longitude: -73.9 } } as GeolocationPosition));
+    Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition } });
+    renderAt(`/check-in/${token}`, 'applicant');
+    expect(await screen.findByText(/Your location is off for check-ins/, {}, W)).toBeInTheDocument();
+    expect(screen.queryByRole('switch', { name: 'Add where I am' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Check in' }));
+    expect(await screen.findByText('No location was saved.', {}, W)).toBeInTheDocument();
+    expect(getCurrentPosition).not.toHaveBeenCalled();
+  });
+
+  it('location on: the phone is asked, and the rough place is kept', { timeout: 30000 }, async () => {
+    adminStore.replaceModules({ engagement_tracker: true });
+    const token = await codeFor(MIXER.id);
+    const getCurrentPosition = vi.fn((ok: PositionCallback) => ok({ coords: { latitude: 40.678178, longitude: -73.944158 } } as GeolocationPosition));
+    Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition } });
+    renderAt(`/check-in/${token}`, 'applicant');
+    fireEvent.click(await screen.findByRole('button', { name: 'Check in' }, W));
+    expect(await screen.findByText('Your rough location was saved with it.', {}, W)).toBeInTheDocument();
+    expect(getCurrentPosition).toHaveBeenCalledTimes(1);
   });
 
   it('signed out: asks them to sign in and keeps the code to come back to', { timeout: 20000 }, async () => {

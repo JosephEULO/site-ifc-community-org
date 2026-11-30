@@ -49,7 +49,9 @@
     "placeNotSaved": "Aucune position n’a été gardée.",
     "toEvent": "Aller à l’événement",
     "myActivity": "Mon activité aux événements",
-    "privacy": "Voyez et gérez ce qui est gardé dans Paramètres, Votre activité aux événements."
+    "privacy": "Voyez et gérez ce qui est gardé dans Paramètres, Votre activité aux événements.",
+    "locationOff": "Votre position est désactivée pour les enregistrements : seule l’heure est gardée.",
+    "locationOffLink": "Modifier dans Paramètres"
   },
   "Activity": {
     "totals": {

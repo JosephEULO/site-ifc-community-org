@@ -118,7 +118,8 @@ export async function checkIn(claimed: Viewer, token: string, place?: { lat: num
 function activityOf(memberId: string): Omit<MemberActivity, 'shareLocation'> {
   const mineChecks = checkIns.filter((c) => c.memberId === memberId).sort((a, b) => b.checkedInAt.localeCompare(a.checkedInAt));
   const made = shares.filter((s) => s.sharerId === memberId).sort((a, b) => b.sharedAt.localeCompare(a.sharedAt));
-  const got = shares.filter((s) => s.recipientId === memberId);
+  // A share TO this member counts only at an event both checked in to (Governor L1), as on the data service.
+  const got = shares.filter((s) => s.recipientId === memberId && s.eventId !== null && checkIns.some((c) => c.eventId === s.eventId && c.memberId === memberId));
   const ev = (id: string | null) => { const e = id ? eventOf(id) : undefined; return e ? { id: e.id, title: e.title } : null; };
   const met = new Map<string, MetPerson>();
   const meet = (key: string, who: Pick<MetPerson, 'member' | 'name'>, at: string, way: 'shared' | 'received') => {
@@ -186,7 +187,8 @@ export async function getEngagementSummary(claimed: Viewer, days = 90): Promise<
   for (const c of cs) { const k = c.checkedInAt.slice(0, 7); months.set(k, { ...(months.get(k) ?? { month: k, checkIns: 0, cardShares: 0 }), checkIns: (months.get(k)?.checkIns ?? 0) + 1 }); }
   for (const s of ss) { const k = s.sharedAt.slice(0, 7); const x = months.get(k) ?? { month: k, checkIns: 0, cardShares: 0 }; months.set(k, { ...x, cardShares: x.cardShares + 1 }); }
   const other = (s: Share) => s.recipientId ?? `name:${(s.recipientName ?? '').toLowerCase()}`;
-  const metOf = (id: string) => new Set([...ss.filter((s) => s.sharerId === id).map(other), ...ss.filter((s) => s.recipientId === id).map((s) => s.sharerId)]).size;
+  const counted = (s: Share, id: string) => s.recipientId === id && s.eventId !== null && checkIns.some((c) => c.eventId === s.eventId && c.memberId === id);
+  const metOf = (id: string) => new Set([...ss.filter((s) => s.sharerId === id).map(other), ...ss.filter((s) => counted(s, id)).map((s) => s.sharerId)]).size;
   const people = [...new Set([...cs.map((c) => c.memberId), ...ss.map((s) => s.sharerId)])];
   const eventIds = [...new Set(cs.map((c) => c.eventId))];
   return delay(ok({

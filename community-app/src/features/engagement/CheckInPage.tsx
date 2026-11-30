@@ -36,10 +36,13 @@ export function CheckInPage() {
   const on = modulesReady() && isModuleOn('engagement_tracker');
   const preview = useQuery({ queryKey: ['check-in-preview', token, account.id], queryFn: () => previewCheckIn(viewer, token), enabled: signedIn && on, retry: false });
   const [shareLocation, setShareLocation] = useState<boolean | null>(null);
+  // The member's saved choice (Settings) decides; off there means the phone is never asked (Code check M1).
+  const savedShare = preview.data?.ok ? preview.data.value.shareLocation : false;
+  const share = savedShare && (shareLocation ?? true);
   const [done, setDone] = useState<CheckInDone | null>(null);
   const [error, setError] = useState<string | null>(null);
   const go = useMutation({
-    mutationFn: async () => checkIn(viewer, token, (shareLocation ?? true) ? await wherePhoneIs() : null),
+    mutationFn: async () => checkIn(viewer, token, share ? await wherePhoneIs() : null),
     onSuccess: (r) => {
       if (r.ok) { setDone(r.value); setError(null); void qc.invalidateQueries({ queryKey: ['my-engagement'] }); } else setError(r.errors[0] ?? null);
     },
@@ -64,7 +67,6 @@ export function CheckInPage() {
   }
   const p = preview.data.value;
   const when = (done?.checkedInAt ?? p.checkedInAt);
-  const share = shareLocation ?? p.shareLocation;
 
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-4">
@@ -87,13 +89,17 @@ export function CheckInPage() {
           <p className="text-muted">{p.message}</p>
         ) : (
           <>
-            <label className="flex items-start justify-between gap-4 rounded border border-line p-3">
-              <span className="flex flex-col">
-                <span className="text-sm font-medium">{t('Page.addPlace')}</span>
-                <span className="text-xs text-muted">{t('Page.addPlaceHint')}</span>
-              </span>
-              <Switch checked={share} onChange={setShareLocation} label={t('Page.addPlace')} />
-            </label>
+            {p.shareLocation ? (
+              <label className="flex items-start justify-between gap-4 rounded border border-line p-3">
+                <span className="flex flex-col">
+                  <span className="text-sm font-medium">{t('Page.addPlace')}</span>
+                  <span className="text-xs text-muted">{t('Page.addPlaceHint')}</span>
+                </span>
+                <Switch checked={share} onChange={setShareLocation} label={t('Page.addPlace')} />
+              </label>
+            ) : (
+              <p className="text-sm text-muted">{t('Page.locationOff')} <Link to="/settings#event-activity" className="text-tungsten hover:underline">{t('Page.locationOffLink')}</Link></p>
+            )}
             <Button onClick={() => go.mutate()} disabled={go.isPending} className="w-full">{go.isPending ? t('Page.checkingIn') : t('Page.checkIn')}</Button>
           </>
         )}

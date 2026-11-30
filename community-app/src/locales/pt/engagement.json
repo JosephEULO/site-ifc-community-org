@@ -49,7 +49,9 @@
     "placeNotSaved": "Nenhuma localização foi guardada.",
     "toEvent": "Ir para o evento",
     "myActivity": "Minha atividade em eventos",
-    "privacy": "Veja e controle o que é guardado em Configurações, Sua atividade em eventos."
+    "privacy": "Veja e controle o que é guardado em Configurações, Sua atividade em eventos.",
+    "locationOff": "Sua localização está desligada nos check-ins, então só o horário fica guardado.",
+    "locationOffLink": "Mudar em Configurações"
   },
   "Activity": {
     "totals": {

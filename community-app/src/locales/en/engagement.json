@@ -49,7 +49,9 @@
     "placeNotSaved": "No location was saved.",
     "toEvent": "Go to the event",
     "myActivity": "My event activity",
-    "privacy": "See and control what’s kept in Settings, Your event activity."
+    "privacy": "See and control what’s kept in Settings, Your event activity.",
+    "locationOff": "Your location is off for check-ins, so only the time is kept.",
+    "locationOffLink": "Change in Settings"
   },
   "Activity": {
     "totals": {

@@ -49,7 +49,9 @@
     "placeNotSaved": "No se guardó ninguna ubicación.",
     "toEvent": "Ir al evento",
     "myActivity": "Mi actividad en eventos",
-    "privacy": "Mira y controla lo que se guarda en Ajustes, Tu actividad en eventos."
+    "privacy": "Mira y controla lo que se guarda en Ajustes, Tu actividad en eventos.",
+    "locationOff": "Tu ubicación está desactivada para los registros, así que solo se guarda la hora.",
+    "locationOffLink": "Cambiar en Ajustes"
   },
   "Activity": {
     "totals": {
