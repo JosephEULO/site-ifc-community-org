@@ -84,6 +84,8 @@
     "description": "Os eventos em que você fez check-in, com quem compartilhou seu cartão de contato e quem conheceu. Só você, os anfitriões do evento (seu check-in, sem localização) e o Super Admin veem.",
     "shareLocation": "Guardar minha localização no check-in",
     "shareLocationHint": "Arredondada a um quarteirão, e só quando o celular permite. Desligado: os check-ins guardam só o horário.",
+    "showCard": "Mostrar meu cartão de participação a outros membros",
+    "showCardHint": "Só os números no seu perfil: eventos presentes, cartões compartilhados e recebidos, pessoas conhecidas. Nunca onde você estava nem quem você conheceu.",
     "forget_one": "Esquecer {{count}} localização guardada",
     "forget_other": "Esquecer {{count}} localizações guardadas",
     "forgetHint": "Seus check-ins continuam; só some onde você estava.",
@@ -120,5 +122,26 @@
     "hide": "Esconder",
     "locationOff": "Este membro desligou a localização nos check-ins.",
     "privacy": "As localizações são arredondadas a um quarteirão e guardadas só de membros que permitem. De quem não é membro, só fica o nome que o membro digitou."
+  },
+  "Card": {
+    "title": "Cartão de participação",
+    "subtitleOwn": "Sua atividade presencial nos eventos do Collective.",
+    "subtitleOther": "Atividade presencial nos eventos do Collective.",
+    "checkIns_one": "Evento presente",
+    "checkIns_other": "Eventos presentes",
+    "cardsShared_one": "Cartão compartilhado",
+    "cardsShared_other": "Cartões compartilhados",
+    "peopleMet_one": "Pessoa conhecida",
+    "peopleMet_other": "Pessoas conhecidas",
+    "cardsReceived_one": "Cartão recebido",
+    "cardsReceived_other": "Cartões recebidos",
+    "since": "Fazendo check-in desde {{date}}",
+    "last": "Último check-in {{date}}",
+    "privateOwn": "Só você vê isto. Para outros membros verem estes números, ligue em",
+    "settingsLink": "Configurações",
+    "sharedOwn": "Outros membros veem estes números, nunca onde você estava nem quem você conheceu.",
+    "adminView": "Escondido de outros membros. Você vê como Super Admin.",
+    "seeActivity": "Ver sua atividade",
+    "empty": "Nenhum check-in ainda. Escaneie o código QR de um evento na entrada para fazer check-in."
   }
 }

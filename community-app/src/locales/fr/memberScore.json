@@ -12,7 +12,8 @@
     "connections": "Connexions",
     "projects": "Projets",
     "challenges": "Challenges",
-    "events": "Événements"
+    "events": "Événements",
+    "check_ins": "Enregistrements"
   },
   "tips": {
     "photo": "Ajoutez une photo de profil.",
@@ -27,7 +28,8 @@
     "projects_joined": "Rejoignez l’équipe d’un projet.",
     "challenge_entries": "Participez à un Challenge.",
     "challenge_votes": "Votez dans un Challenge.",
-    "events": "Indiquez que vous allez à un événement."
+    "events": "Indiquez que vous allez à un événement.",
+    "check_ins": "Enregistrez-vous à un événement en personne en scannant son code QR à l’entrée."
   },
   "nudgeLead": "Pour augmenter votre {{name}} :",
   "nudgeGain_one": "Jusqu’à {{count}} point de plus.",

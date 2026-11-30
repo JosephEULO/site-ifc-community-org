@@ -18,7 +18,7 @@ import { StudioCard } from '../studio/kit';
 const TIP_LINKS: Record<ScorePartKey, string> = {
   photo: '/me/edit', bio: '/me/edit', role: '/me/edit', place: '/me/edit', posts: '/', answered: '/', comments: '/',
   connections: '/members', projects_started: '/projects', projects_joined: '/projects', challenge_entries: '/challenges',
-  challenge_votes: '/challenges', events: '/events',
+  challenge_votes: '/challenges', events: '/events', check_ins: '/events',
 };
 
 /** The score's name on screen, from the one constant (a language can translate it under memberScore:name). */
@@ -50,6 +50,7 @@ const GROUP_LOOK: Record<string, { art: FilmArt; hue: string }> = {
   projects: { art: 'filmstrip', hue: 'var(--color-score-projects)' },
   challenges: { art: 'stopwatch', hue: 'var(--color-score-challenges)' },
   events: { art: 'ticket', hue: 'var(--color-score-events)' },
+  check_ins: { art: 'pass', hue: 'var(--color-score-checkins)' },
 };
 const FALLBACK_LOOK = { art: 'clapper', hue: 'var(--color-tungsten)' } as const;
 

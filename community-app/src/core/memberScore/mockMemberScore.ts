@@ -5,6 +5,7 @@
 import { adminStore } from '../api/adminStore';
 import { buildViewer, getFeed, getMemberById, getProjects } from '../api/mockApi';
 import { getMyConnections } from '../connections/mockConnections';
+import { checkInsSince } from '../engagement/mock';
 import type { Viewer } from '../types';
 import { scoreFromCounts, type MemberScore, type ScorePartKey } from './types';
 
@@ -30,6 +31,7 @@ export async function getMyMemberScore(claimed: Viewer): Promise<MemberScore | n
     ...(on('projects') ? [] : ['projects_joined' as const]),
     ...(on('challenges') ? [] : ['challenge_entries' as const, 'challenge_votes' as const]),
     ...(on('events') ? [] : ['events' as const]),
+    ...(on('events') && on('engagement_tracker') ? [] : ['check_ins' as const]),
   ]);
   return scoreFromCounts({
     photo: me.avatar?.src ? 1 : 0,
@@ -41,5 +43,6 @@ export async function getMyMemberScore(claimed: Viewer): Promise<MemberScore | n
     comments: others.filter((p) => counts(p.authorId)).reduce((n, p) => n + p.comments.filter((c) => c.authorId === me.id && !c.hiddenAt && Date.parse(c.createdAt) >= since).length, 0),
     connections: connections.filter((c) => counts(c.member.id)).length,
     projects_started: projects.filter((p) => p.ownerId === me.id && p.kind !== 'Challenge').length,
+    check_ins: checkInsSince(me.id, since),
   }, off);
 }

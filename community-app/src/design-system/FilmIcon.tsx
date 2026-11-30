@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 /**
  * Film-style illustrated icons (Joey, 2026-11-26: "Film-style", over gold tiles): a slate, a stopwatch, a film reel,
  * a signed contract, a velvet rope, theatre masks, a director's chair, a film camera, a film strip, a ticket and the
- * Rooms stage door, plus a headshot, script pages, speech bubbles and walkie-talkies for the SparkScore card. Drawn
+ * Rooms stage door, plus a headshot, script pages, speech bubbles, walkie-talkies and an event pass for the SparkScore card. Drawn
  * here for the Collective in its logo gold with warm shading and a touch of velvet red, flat shapes only (no
  * gradients or ids, so many can sit on one page). Decorative: the text beside each one says what it means. Hover
  * glow comes from the card around it (see FILM_ICON_HOVER).
@@ -180,6 +180,21 @@ const ART = {
       <path d="M13 27h22M13 33h18M13 39h12" stroke={D} strokeWidth="2.5" strokeLinecap="round" />
       <polygon points={star(51, 32, 4.5)} fill={R} />
     </g>
+  ),
+  /** SparkScore Check-ins and the Engagement Card: an event pass on a lanyard, its QR code scanned at the door. */
+  pass: (
+    <>
+      <path d="M20 4l9 17M44 4l-9 17" stroke={R} strokeWidth="4" strokeLinecap="round" />
+      <path d="M20 4l9 17" stroke={RD} strokeWidth="1.5" strokeLinecap="round" transform="translate(1.5 0)" />
+      <rect x="27" y="18" width="10" height="7" rx="2" fill={S} />
+      <rect x="14" y="23" width="36" height="37" rx="5" fill={G} />
+      <rect x="14" y="23" width="36" height="8" rx="4" fill={D} />
+      <rect x="28" y="25.5" width="8" height="2.5" rx="1.2" fill={K} />
+      <rect x="21" y="34" width="22" height="22" rx="2" fill={C} />
+      <path d="M23 36h6v6h-6zM35 36h6v6h-6zM23 48h6v6h-6z" fill={K} />
+      <path d="M25 38h2v2h-2zM37 38h2v2h-2zM25 50h2v2h-2z" fill={C} />
+      <path d="M31 36h2v2h-2zM31 40h2v4h-2zM35 44h2v2h-2zM39 44h2v4h-2zM31 48h4v2h-4zM37 50h4v2h-4zM31 52h2v2h-2zM35 52h2v2h-2zM39 54h2v-2" fill={K} />
+    </>
   ),
   /** Casting Calls: a megaphone. */
   megaphone: (

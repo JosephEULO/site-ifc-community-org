@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { MyBadgesCard } from '../badges/MyBadgesCard';
 import { PinnedBadges } from '../badges/PinnedBadges';
 import { MemberScoreCard } from '../memberScore/MemberScoreCard';
+import { EngagementCard } from '@/features/engagement/EngagementCard';
 import clsx from 'clsx';
 import { Navigate, useParams, useSearchParams } from 'react-router';
 import { getFeed, getProfilePage } from '@/core/api';
@@ -82,6 +83,8 @@ export function ProfilePage() {
 
       {/* The member's own private score (Joey, Nov 17); never on anyone else's profile. */}
       {isOwner && <MemberScoreCard />}
+      {/* The Engagement Card (Joey, Nov 30): numbers only; the data service decides who sees it. */}
+      <EngagementCard memberId={member.id} />
       {/* Badges (Nov 17): pinned ones for everyone; the member's own full set, private, only to them. */}
       <PinnedBadges memberId={member.id} />
       {isOwner && <MyBadgesCard />}

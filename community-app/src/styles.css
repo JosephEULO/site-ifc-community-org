@@ -43,6 +43,7 @@
   --color-score-projects: #f08fd0;
   --color-score-challenges: #fcc01a;
   --color-score-events: #ffa94d;
+  --color-score-checkins: #c3e86b;
   /* The ring, its glow and the tip's badge: a bright gold-to-coral. Decorative (the number beside it says the score). */
   --color-score-ring-from: #fcc01a;
   --color-score-ring-to: #ff8a65;
@@ -106,6 +107,7 @@
   --color-score-projects: #d23c9f;
   --color-score-challenges: #a87400;
   --color-score-events: #d9650a;
+  --color-score-checkins: #4f8a10;
   --color-score-ring-from: #f5b000;
   --color-score-ring-to: #f0592b;
   --color-cat-actor: #9c3f22;
@@ -145,6 +147,7 @@
   --color-score-projects: #f08fd0;
   --color-score-challenges: #fcc01a;
   --color-score-events: #ffa94d;
+  --color-score-checkins: #c3e86b;
   --color-score-ring-from: #fcc01a;
   --color-score-ring-to: #ff8a65;
   --color-cat-actor: #df9a7f;

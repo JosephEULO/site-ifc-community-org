@@ -9,7 +9,7 @@ import { adminStore, spaceStore } from '../api/adminStore';
 import { eventStore } from '../api/eventStore';
 import { store } from '../api/store';
 import { canManageEvent, isSuperAdmin } from '../permissions';
-import type { CheckInCode, CheckInDone, CheckInPreview, CheckInReason, EngagementEvent, EngagementResult, EngagementSummary, EventCheckIns, MemberActivity, MetPerson } from './types';
+import type { CheckInCode, CheckInDone, CheckInPreview, CheckInReason, EngagementCard, EngagementEvent, EngagementResult, EngagementSummary, EventCheckIns, MemberActivity, MetPerson } from './types';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -29,9 +29,10 @@ let codes: Record<string, { token: string; rotatedAt: string | null }> = {};
 let checkIns: CheckIn[] = [];
 let shares: Share[] = [];
 let noLocation = new Set<string>();
+let showsCard = new Set<string>();
 
 /** Tests start from nothing. */
-export function resetEngagement() { codes = {}; checkIns = []; shares = []; noLocation = new Set(); }
+export function resetEngagement() { codes = {}; checkIns = []; shares = []; noLocation = new Set(); showsCard = new Set(); }
 
 const on = () => adminStore.isModuleOn('engagement_tracker') && adminStore.isModuleOn('events');
 const OFF = <T,>() => refuse<T>('switched_off', 'Event check-in is switched off right now.');
@@ -115,7 +116,7 @@ export async function checkIn(claimed: Viewer, token: string, place?: { lat: num
   return delay(ok({ result: 'checked_in', event: brief(e), checkedInAt: row.checkedInAt, locationSaved: row.lat !== null }));
 }
 
-function activityOf(memberId: string): Omit<MemberActivity, 'shareLocation'> {
+function activityOf(memberId: string): Omit<MemberActivity, 'shareLocation' | 'showCard'> {
   const mineChecks = checkIns.filter((c) => c.memberId === memberId).sort((a, b) => b.checkedInAt.localeCompare(a.checkedInAt));
   const made = shares.filter((s) => s.sharerId === memberId).sort((a, b) => b.sharedAt.localeCompare(a.sharedAt));
   // A share TO this member counts only at an event both checked in to (Governor L1), as on the data service.
@@ -145,7 +146,7 @@ export async function getMyActivity(claimed: Viewer): Promise<EngagementResult<M
   if (!on()) return OFF();
   const m = me(claimed);
   if (!m) return refuse('sign_in', 'Sign in first.');
-  return delay(ok({ shareLocation: !noLocation.has(m.id), ...activityOf(m.id) }));
+  return delay(ok({ shareLocation: !noLocation.has(m.id), showCard: showsCard.has(m.id), ...activityOf(m.id) }));
 }
 
 export async function setShareLocation(claimed: Viewer, value: boolean): Promise<EngagementResult<boolean>> {
@@ -154,6 +155,39 @@ export async function setShareLocation(claimed: Viewer, value: boolean): Promise
   if (!m) return refuse('sign_in', 'Sign in first.');
   if (value) noLocation.delete(m.id); else noLocation.add(m.id);
   return delay(ok(value));
+}
+
+export async function setShowCard(claimed: Viewer, value: boolean): Promise<EngagementResult<boolean>> {
+  if (!on()) return OFF();
+  const m = me(claimed);
+  if (!m) return refuse('sign_in', 'Sign in first.');
+  if (value) showsCard.add(m.id); else showsCard.delete(m.id);
+  return delay(ok(value));
+}
+
+/**
+ * The Engagement Card, as GET /engagement/profiles/:id answers it: its owner and the Super Admin always (View as reads as
+ * a plain member), other signed-in members only once the owner shows it; anyone else gets null.
+ */
+export async function getEngagementCard(claimed: Viewer, memberId: string): Promise<EngagementResult<EngagementCard | null>> {
+  if (!on()) return OFF();
+  const reader = me(claimed);
+  if (!reader) return refuse('sign_in', 'Sign in first.');
+  if (!cardOf(memberId)) return delay(ok(null));
+  const own = reader.id === memberId;
+  const shown = showsCard.has(memberId);
+  if (!own && !isSuperAdmin(claimed) && !shown) return delay(ok(null));
+  const a = activityOf(memberId);
+  const times = a.checkIns.map((c) => c.checkedInAt).sort();
+  return delay(ok({
+    memberId, own, shownToMembers: shown, checkIns: a.checkIns.length, cardsShared: a.sharesCount, cardsReceived: a.receivedCount,
+    peopleMet: a.met.length, firstCheckInAt: times[0] ?? null, lastCheckInAt: times.at(-1) ?? null,
+  }));
+}
+
+/** The SparkScore's Check-ins part in the preview: this member's check-ins since then, at events still there. */
+export function checkInsSince(memberId: string, since: number): number {
+  return checkIns.filter((c) => c.memberId === memberId && Date.parse(c.checkedInAt) >= since && eventOf(c.eventId)).length;
 }
 
 export async function forgetMyLocations(claimed: Viewer): Promise<EngagementResult<number>> {
@@ -209,7 +243,7 @@ export async function getMemberActivity(claimed: Viewer, memberId: string): Prom
   if (!on()) return OFF();
   if (!isSuperAdmin(claimed)) return refuse('super_admin_only', 'Only the Super Admin can see engagement across the community.');
   if (!store.byId(memberId)) return refuse('unknown_member', "We couldn't find that member.");
-  return delay(ok({ shareLocation: !noLocation.has(memberId), ...activityOf(memberId) }));
+  return delay(ok({ shareLocation: !noLocation.has(memberId), showCard: showsCard.has(memberId), ...activityOf(memberId) }));
 }
 
 /**

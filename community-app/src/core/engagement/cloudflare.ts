@@ -6,7 +6,7 @@ import type { Viewer } from '../types';
 import { call, type DataError } from '../api/cloudflareClient';
 import { toCard, type CardRow } from '../collab/cloudflareFilms';
 import type * as Mock from './mock';
-import type { CardShare, CheckInCode, CheckInReason, CheckInRow, EngagementEvent, EngagementResult, EngagementSummary, EventCheckIns, MemberActivity, MetPerson } from './types';
+import type { CardShare, CheckInCode, CheckInReason, CheckInRow, EngagementCard, EngagementEvent, EngagementResult, EngagementSummary, EventCheckIns, MemberActivity, MetPerson } from './types';
 
 const id = (s: string) => encodeURIComponent(s);
 const fail = <T,>(e: DataError): EngagementResult<T> => ({ ok: false, errors: e.errors?.length ? e.errors : [e.error], ...(e.reason ? { reason: e.reason } : {}) });
@@ -20,6 +20,7 @@ const card = (r: CardRow | null | undefined) => toCard(r) ?? null;
 
 interface ActivityRow {
   share_location: boolean;
+  show_card?: boolean;
   check_ins: { event: { id: string; title: string; starts_at: string; location: string }; checked_in_at: string; source: 'card_app' | 'site'; lat: number | null; lng: number | null }[];
   shares: { id: string; member: CardRow | null; name: string | null; shared_at: string; event: { id: string; title: string } | null }[];
   shares_count: number; received_count: number;
@@ -27,6 +28,7 @@ interface ActivityRow {
 }
 const toActivity = (r: ActivityRow): MemberActivity => ({
   shareLocation: Boolean(r.share_location),
+  showCard: Boolean(r.show_card),
   checkIns: r.check_ins.map((c): CheckInRow => ({ event: { id: c.event.id, title: c.event.title, startsAt: c.event.starts_at, location: c.event.location }, checkedInAt: c.checked_in_at, source: c.source, lat: c.lat, lng: c.lng })),
   shares: r.shares.map((s): CardShare => ({ id: s.id, member: card(s.member), name: s.name, sharedAt: s.shared_at, event: s.event })),
   sharesCount: r.shares_count, receivedCount: r.received_count,
@@ -64,6 +66,26 @@ export const setShareLocation: typeof Mock.setShareLocation = async (_claimed, o
   const r = await call<{ share_location: boolean }>('/engagement/me/settings', { body: { share_location: on } });
   return r.ok ? ok(r.value.share_location) : fail(r.error);
 };
+
+export const setShowCard: typeof Mock.setShowCard = async (_claimed, on) => {
+  const r = await call<{ show_card: boolean }>('/engagement/me/settings', { body: { show_card: on } });
+  return r.ok ? ok(r.value.show_card) : fail(r.error);
+};
+
+interface CardRowOut { member_id: string; own: boolean; shown_to_members: boolean; check_ins: number; cards_shared: number; cards_received: number; people_met: number; first_check_in_at: string | null; last_check_in_at: string | null }
+export const getEngagementCard: typeof Mock.getEngagementCard = async (_claimed, memberId) => {
+  const r = await call<CardRowOut | null>(`/engagement/profiles/${id(memberId)}`);
+  if (!r.ok) return fail(r.error);
+  const v = r.value;
+  const value: EngagementCard | null = v ? {
+    memberId: v.member_id, own: v.own, shownToMembers: v.shown_to_members, checkIns: v.check_ins, cardsShared: v.cards_shared,
+    cardsReceived: v.cards_received, peopleMet: v.people_met, firstCheckInAt: v.first_check_in_at, lastCheckInAt: v.last_check_in_at,
+  } : null;
+  return ok(value);
+};
+
+/** Worked out by the data service in GET /member-score; nothing to count here. */
+export const checkInsSince: typeof Mock.checkInsSince = () => 0;
 
 export const forgetMyLocations: typeof Mock.forgetMyLocations = async () => {
   const r = await call<{ forgotten: number }>('/engagement/me/forget-locations', { body: {} });

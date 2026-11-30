@@ -84,6 +84,8 @@
     "description": "Los eventos en los que te registraste, con quién compartiste tu tarjeta de contacto y a quién conociste. Solo lo ven tú, los anfitriones del evento (tu registro, sin ubicación) y el Super Admin.",
     "shareLocation": "Guardar mi ubicación al registrarme",
     "shareLocationHint": "Redondeada a una manzana más o menos, y solo cuando tu teléfono lo permite. Desactivado: los registros guardan solo la hora.",
+    "showCard": "Mostrar mi tarjeta de participación a otros miembros",
+    "showCardHint": "Solo las cifras en tu perfil: eventos asistidos, tarjetas compartidas y recibidas, personas conocidas. Nunca dónde estuviste ni a quién conociste.",
     "forget_one": "Olvidar {{count}} ubicación guardada",
     "forget_other": "Olvidar {{count}} ubicaciones guardadas",
     "forgetHint": "Tus registros se quedan; solo se borra dónde estabas.",
@@ -120,5 +122,26 @@
     "hide": "Ocultar",
     "locationOff": "Este miembro desactivó el guardado de su ubicación.",
     "privacy": "Las ubicaciones se redondean a una manzana más o menos y solo se guardan de los miembros que lo permiten. De quienes no son miembros solo se guarda el nombre que escribió el miembro."
+  },
+  "Card": {
+    "title": "Tarjeta de participación",
+    "subtitleOwn": "Tu actividad presencial en los eventos del Collective.",
+    "subtitleOther": "Actividad presencial en los eventos del Collective.",
+    "checkIns_one": "Evento asistido",
+    "checkIns_other": "Eventos asistidos",
+    "cardsShared_one": "Tarjeta compartida",
+    "cardsShared_other": "Tarjetas compartidas",
+    "peopleMet_one": "Persona conocida",
+    "peopleMet_other": "Personas conocidas",
+    "cardsReceived_one": "Tarjeta recibida",
+    "cardsReceived_other": "Tarjetas recibidas",
+    "since": "Registrándote desde {{date}}",
+    "last": "Último registro {{date}}",
+    "privateOwn": "Solo tú puedes ver esto. Para que otros miembros vean estas cifras, actívalo en",
+    "settingsLink": "Ajustes",
+    "sharedOwn": "Otros miembros pueden ver estas cifras, nunca dónde estuviste ni a quién conociste.",
+    "adminView": "Oculta para otros miembros. La ves como Super Admin.",
+    "seeActivity": "Ver tu actividad",
+    "empty": "Aún no hay registros. Escanea el código QR de un evento en la entrada para registrarte."
   }
 }

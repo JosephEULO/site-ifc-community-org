@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -8,7 +8,7 @@ import { adminStore } from '@/core/api/adminStore';
 import { eventStore } from '@/core/api/eventStore';
 import { useLayoutStore } from '@/core/layout';
 import { buildViewer } from '@/core/api/mockApi';
-import { makeCheckInCode, resetEngagement, seedSampleEngagement, setShareLocation, tokenFromCheckInUrl } from '@/core/engagement';
+import { makeCheckInCode, resetEngagement, seedSampleEngagement, setShareLocation, setShowCard, tokenFromCheckInUrl } from '@/core/engagement';
 import type { CommunityEvent } from '@/core/types';
 import { pendingCheckIn } from './pendingCheckIn';
 
@@ -159,5 +159,60 @@ describe('Engagement Tracker (Joey, Nov 30: event QR check-in, card shares, who 
     expect(screen.getByRole('link', { name: MIXER.title })).toBeInTheDocument();
     expect(screen.getByText('2 in · 1 shared')).toBeInTheDocument();
     expect(screen.getByText('Check-ins 1 · shared 1 · met 1')).toBeInTheDocument();
+  });
+
+  const seedTheo = () => seedSampleEngagement({
+    checkIns: [{ eventId: MIXER.id, memberId: 'm-theo', checkedInAt: new Date().toISOString(), lat: 40.678, lng: -73.944 }],
+    shares: [
+      { sharerId: 'm-theo', recipientId: 'm-maya', recipientName: null, eventId: MIXER.id, sharedAt: new Date().toISOString() },
+      { sharerId: 'm-theo', recipientId: null, recipientName: 'Priya at the bar', eventId: MIXER.id, sharedAt: new Date().toISOString() },
+    ],
+  });
+
+  it('the Engagement Card on your own profile: numbers only, private until you show it (Joey, Nov 30)', { timeout: 30000 }, async () => {
+    adminStore.replaceModules({ engagement_tracker: true });
+    seedTheo();
+    renderAt('/members/theo-marsh', 'applicant');
+    expect(await screen.findByRole('heading', { name: 'Engagement Card' }, W)).toBeInTheDocument();
+    expect(screen.getByText('Event attended')).toBeInTheDocument();
+    expect(screen.getByText('Cards shared')).toBeInTheDocument();
+    expect(screen.getByText('People met')).toBeInTheDocument();
+    expect(screen.getByText(/Only you can see this/)).toBeInTheDocument();
+    expect(screen.queryByText('Priya at the bar')).not.toBeInTheDocument();
+    expect(screen.queryByText(/40\.678/)).not.toBeInTheDocument();
+  });
+
+  it('other members see someone’s Engagement Card only once they show it; the Super Admin always', { timeout: 30000 }, async () => {
+    adminStore.replaceModules({ engagement_tracker: true });
+    seedTheo();
+    renderAt('/members/theo-marsh', 'member');
+    expect(await screen.findByRole('heading', { name: 'Theo Marsh' }, W)).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 200));
+    expect(screen.queryByRole('heading', { name: 'Engagement Card' })).not.toBeInTheDocument();
+    cleanup();
+    renderAt('/members/theo-marsh', 'admin');
+    expect(await screen.findByRole('heading', { name: 'Engagement Card' }, W)).toBeInTheDocument();
+    expect(screen.getByText(/You can see it as the Super Admin/)).toBeInTheDocument();
+    cleanup();
+    await setShowCard(buildViewer('m-theo'), true);
+    renderAt('/members/theo-marsh', 'member');
+    expect(await screen.findByRole('heading', { name: 'Engagement Card' }, W)).toBeInTheDocument();
+    expect(screen.queryByText(/Only you can see this/)).not.toBeInTheDocument();
+  });
+
+  it('SparkScore gets a Check-ins row while the Engagement Tracker is on; Settings has the show switch', { timeout: 30000 }, async () => {
+    adminStore.replaceModules({ engagement_tracker: true, member_score: true });
+    seedTheo();
+    renderAt('/members/theo-marsh', 'applicant');
+    expect(await screen.findByText('Check-ins', {}, W)).toBeInTheDocument();
+    cleanup();
+    adminStore.replaceModules({ member_score: true });
+    renderAt('/members/theo-marsh', 'applicant');
+    expect(await screen.findByText('Comments', {}, W)).toBeInTheDocument();
+    expect(screen.queryByText('Check-ins')).not.toBeInTheDocument();
+    cleanup();
+    adminStore.replaceModules({ engagement_tracker: true });
+    renderAt('/settings', 'applicant');
+    expect(await screen.findByRole('switch', { name: 'Show my Engagement Card to other members' }, W)).toHaveAttribute('aria-checked', 'false');
   });
 });

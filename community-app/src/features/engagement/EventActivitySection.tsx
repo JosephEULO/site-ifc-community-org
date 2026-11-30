@@ -1,13 +1,14 @@
 /**
  * Settings, Your event activity (Engagement Tracker; Joey, Nov 30: members see their own data and can turn off location
- * sharing). Their check-ins, card shares and who they met, a switch for keeping where they are when they check in, and a
- * button that forgets every place already kept (the check-ins stay). Behind the switch engagement_tracker.
+ * sharing). Their check-ins, card shares and who they met, a switch for keeping where they are when they check in, a
+ * switch that shows their Engagement Card's numbers to other members (off to start), and a button that forgets every
+ * place already kept (the check-ins stay). Behind the switch engagement_tracker.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { isModuleOn } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
-import { forgetMyLocations, getMyActivity, setShareLocation } from '@/core/engagement';
+import { forgetMyLocations, getMyActivity, setShareLocation, setShowCard } from '@/core/engagement';
 import { useT } from '@/core/i18n';
 import { Button, ErrorList, Skeleton, Switch } from '@/design-system';
 import { Row, Section } from '@/features/settings/SettingsParts';
@@ -30,6 +31,12 @@ function Inner() {
     mutationFn: (on: boolean) => setShareLocation(viewer, on),
     onSuccess: (r) => { if (r.ok) { setError(null); void qc.invalidateQueries({ queryKey: key }); } else setError(r.errors[0] ?? null); },
   });
+  const showCard = useMutation({
+    mutationFn: (on: boolean) => setShowCard(viewer, on),
+    onSuccess: (r) => {
+      if (r.ok) { setError(null); void qc.invalidateQueries({ queryKey: key }); void qc.invalidateQueries({ queryKey: ['engagement-card'] }); } else setError(r.errors[0] ?? null);
+    },
+  });
   const forget = useMutation({
     mutationFn: () => forgetMyLocations(viewer),
     onSuccess: (r) => { if (r.ok) { setNote(t('Mine.forgotten', { count: r.value })); setError(null); void qc.invalidateQueries({ queryKey: key }); } else setError(r.errors[0] ?? null); },
@@ -43,6 +50,9 @@ function Inner() {
         <>
           <Row label={t('Mine.shareLocation')} hint={t('Mine.shareLocationHint')}>
             <Switch checked={a.shareLocation} onChange={(v) => toggle.mutate(v)} disabled={toggle.isPending} label={t('Mine.shareLocation')} />
+          </Row>
+          <Row label={t('Mine.showCard')} hint={t('Mine.showCardHint')}>
+            <Switch checked={a.showCard} onChange={(v) => showCard.mutate(v)} disabled={showCard.isPending} label={t('Mine.showCard')} />
           </Row>
           {kept > 0 && (
             <div className="flex flex-wrap items-center gap-3">

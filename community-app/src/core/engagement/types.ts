@@ -79,11 +79,32 @@ export interface MetPerson {
 
 export interface MemberActivity {
   shareLocation: boolean;
+  /** Show the Engagement Card's numbers to other members on the profile (off to start). */
+  showCard: boolean;
   checkIns: CheckInRow[];
   shares: CardShare[];
   sharesCount: number;
   receivedCount: number;
   met: MetPerson[];
+}
+
+/**
+ * The Engagement Card on a member's profile (Joey, Nov 30: "members should also be able to see thier own engagment on
+ * thier profiles ... Thier Engament Card"). Numbers only: never places, names or which events.
+ */
+export interface EngagementCard {
+  memberId: string;
+  /** The reader is the card's owner. */
+  own: boolean;
+  /** The owner turned on "Show my Engagement Card to other members". */
+  shownToMembers: boolean;
+  /** In-person events checked in to. */
+  checkIns: number;
+  cardsShared: number;
+  cardsReceived: number;
+  peopleMet: number;
+  firstCheckInAt: string | null;
+  lastCheckInAt: string | null;
 }
 
 export interface EventCheckIns {
