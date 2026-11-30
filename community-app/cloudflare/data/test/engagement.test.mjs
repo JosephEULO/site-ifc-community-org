@@ -97,7 +97,7 @@ test('location is optional, ignored when nonsense, and never kept when the membe
   assert.equal(r.body.location_saved, false);
   const other = await event({ by: host, title: 'Second Mixer' });
   const code = (await post(host, `/events/${other}/check-in-code`)).body.token;
-  assert.deepEqual((await post(ben, '/engagement/me/settings', { share_location: false })).body, { share_location: false });
+  assert.deepEqual((await post(ben, '/engagement/me/settings', { share_location: false })).body, { share_location: false, show_card: false });
   const off = await post(ben, '/engagement/check-in', { token: code, lat: 40.7, lng: -73.9 });
   assert.equal(off.body.location_saved, false);
   assert.equal((await w.db.prepare('select lat from event_checkins where profile_id = ?1 and event_id = ?2').bind(ben.id, other).first()).lat, null);
@@ -228,6 +228,34 @@ test('code check fixes: no code for unapproved events; names only, never contact
   assert.ok(out.cardsShared.some((x) => x.with.name === 'Priya at the bar'));
   assert.ok(out.cardsShared.some((x) => x.with.handle === 'benito'));
   assert.deepEqual(out.cardsReceived.map((x) => x.from.handle), ['benito']);
+});
+
+test('the Engagement Card: numbers only, for its owner and the Super Admin, other members once shown; SparkScore check-ins', async () => {
+  const card = (who, id = ana.id, headers) => w.call(`/engagement/profiles/${id}`, { token: who.token, headers }).then((r) => r.body);
+  const mine = await card(ana);
+  assert.deepEqual({ ...mine, first_check_in_at: typeof mine.first_check_in_at, last_check_in_at: typeof mine.last_check_in_at }, {
+    member_id: ana.id, own: true, shown_to_members: false, check_ins: 2, cards_shared: 4, cards_received: 1, people_met: 4,
+    first_check_in_at: 'string', last_check_in_at: 'string',
+  }, 'numbers only: no places, names or events');
+  assert.equal(await card(ben), null, 'hidden from other members until Ana shows it');
+  assert.equal((await card(joey)).own, false, 'the Super Admin sees it');
+  await w.db.prepare("update community_modules set enabled = 1 where id = 'view_as'").run();
+  assert.equal(await card(joey, ana.id, { 'X-View-As': 'community' }), null, 'View as reads as a plain member');
+  await w.db.prepare("update community_modules set enabled = 0 where id = 'view_as'").run();
+  assert.equal(await card(ana, 'not-an-id'), null);
+  assert.equal((await post(ana, '/engagement/me/settings', { show_card: 'yes' })).body.reason, 'bad_setting');
+  assert.equal((await post(ana, '/engagement/me/settings', {})).body.reason, 'bad_setting');
+  assert.deepEqual((await post(ana, '/engagement/me/settings', { show_card: true })).body, { share_location: true, show_card: true }, 'location setting kept');
+  assert.equal((await card(ben)).check_ins, 2, 'shown: other members see the numbers');
+  assert.equal((await get(ana, '/engagement/me')).body.show_card, true);
+  assert.equal((await get(ana, '/account/export')).body.engagement.showEngagementCard, true);
+  // SparkScore's Check-ins part (Joey, Nov 30): 3 points a check-in, up to 5, only while the Engagement Tracker is on.
+  await w.db.prepare("insert into community_modules (id, enabled) values ('member_score', 1) on conflict (id) do update set enabled = 1").run();
+  const part = async () => (await get(ana, '/member-score')).body.parts.find((p) => p.key === 'check_ins');
+  assert.deepEqual(await part(), { key: 'check_ins', count: 2, points: 6, max: 15 });
+  await switchTo(false);
+  assert.equal(await part(), undefined, 'switched off: the part is left out');
+  await switchTo(true);
 });
 
 test('deleting an account forgets its check-ins and shares; shares others made to it keep only a count', async () => {

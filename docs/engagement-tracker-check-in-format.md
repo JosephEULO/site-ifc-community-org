@@ -102,8 +102,24 @@ Answers (`200`): `{ "result": "saved", "id": "<share id>" }`, or `{ "result": "a
 ## 5. A member's own activity (for a "My activity" screen in the app, optional)
 
 - `GET /engagement/me` → `{ "share_location": true, "check_ins": [...], "shares": [...], "shares_count": 3, "received_count": 1, "met": [...] }`
-- `POST /engagement/me/settings` with `{ "share_location": false }` → `{ "share_location": false }`
+- `POST /engagement/me/settings` with `{ "share_location": false }` and/or `{ "show_card": true }` → `{ "share_location": false, "show_card": true }`
+  (`show_card`: show the member's Engagement Card numbers to other members on their profile; off to start)
 - `POST /engagement/me/forget-locations` → `{ "forgotten": 2 }` (the check-ins stay; the places go)
+
+## 5b. The Engagement Card (on a member's profile, optional for the app)
+
+`GET /engagement/profiles/{member id}` → numbers only, never places, names or which events:
+
+```json
+{ "member_id": "…", "own": true, "shown_to_members": false, "check_ins": 4, "cards_shared": 12, "cards_received": 3,
+  "people_met": 9, "first_check_in_at": "2026-12-05T23:04:11.120Z", "last_check_in_at": "2027-01-14T00:10:02.000Z" }
+```
+
+The member and the Super Admin always get it. Another signed-in member gets it only when the member turned on `show_card`;
+otherwise the answer is `null` (show nothing). `check_ins` is the number of in-person events they checked in to.
+
+Each check-in also counts toward the member's SparkScore (a "Check-ins" part: 3 points each, up to 5 in the last 90 days),
+while the Engagement Tracker and the SparkScore are both switched on.
 
 ## 6. Refusals
 
@@ -129,15 +145,17 @@ act on `reason`.
 | 400 | `name_only` | Card share name looks like an email or phone number. |
 | 400 | `bad_client_ref` | `client_ref` isn't 1–64 letters, digits, - or _. |
 | 409 | `not_checked_in` | Card share names an event the member hasn't checked in to. |
-| 400 | `bad_setting` | `share_location` isn't true or false. |
+| 400 | `bad_setting` | `share_location` or `show_card` isn't true or false (or neither was sent). |
 
 Other answers the app may meet: `400 bad_json`, `413 too_large`, `500 server_error` (try again later).
 
 ## 7. Who sees what
 
-- The member: their own check-ins (with places), shares and who they met; Settings, Your event activity.
+- The member: their own check-ins (with places), shares and who they met; Settings, Your event activity. Their Engagement
+  Card (numbers only) on their profile.
+- Other members: a member's Engagement Card numbers, only if that member turned on `show_card`.
 - The event's hosts (its creator, its Room's moderators, community moderators): who checked in to their event and when, no places.
 - The Super Admin: everything, by event, member and month, with places (Admin, Engagement).
 - Deleting an account deletes its check-ins and shares; shares others made to it keep only a count.
-- Settings, Download my data includes the member's check-ins (with places), cards shared and received, and the location setting.
+- Settings, Download my data includes the member's check-ins (with places), cards shared and received, and both settings.
 - Hosts only get a check-in code once the event is approved (`not_approved`, 409, otherwise).

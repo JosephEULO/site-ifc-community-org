@@ -49,10 +49,12 @@ create index if not exists card_shares_recipient on card_shares (recipient_id, s
 create index if not exists card_shares_time on card_shares (shared_at);
 create unique index if not exists card_shares_client_ref on card_shares (sharer_id, client_ref) where client_ref is not null;
 
--- A member's own choice: keep where they were when they check in (on unless they turn it off). No row means on.
+-- A member's own choices: keep where they were when they check in (on unless they turn it off; no row means on), and
+-- show their Engagement Card's numbers to other members on their profile (off unless they turn it on; no row means off).
 create table if not exists engagement_settings (
   profile_id text primary key references profiles (id) on delete cascade,
   share_location integer not null default 1 check (share_location in (0, 1)),
+  show_card integer not null default 0 check (show_card in (0, 1)),
   updated_at text not null
 );
 

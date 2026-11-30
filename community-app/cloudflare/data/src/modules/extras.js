@@ -287,6 +287,7 @@ export async function computeMemberScore(env, me) {
   const count = async (sql) => (await env.DB.prepare(sql).bind(...(sql.includes('?2') ? [me, since] : [me])).first())?.v ?? 0;
   const [connectionsOn, projectsOn, memberProjectsOn, challengesOn, eventsOn] = await Promise.all(
     ['connections', 'projects', 'member_projects', 'challenges', 'events'].map((m) => moduleOn(env, m)));
+  const engagementOn = (await env.DB.prepare("select enabled from community_modules where id = 'engagement_tracker'").first())?.enabled === 1;
   const avatar = parse(p.avatar);
   const plan = [
     ['photo', true, async () => (avatar !== null ? 1 : 0), 3, 1],
@@ -311,6 +312,10 @@ export async function computeMemberScore(env, me) {
       where v.voter_id = ?1 and e.hidden = 0 and ${person('e.entrant_id')}`), 1, 5],
     ['events', eventsOn, () => count(`select count(*) as v from event_rsvps r join events e on e.id = r.event_id
       where r.profile_id = ?1 and r.status = 'going' and r.created_at >= ?2 and e.trashed_at is null and e.is_demo = 0`), 2, 5],
+    // Check-ins (Joey, Nov 30: "a new spark score category for check ins"): in-person events the member checked in to with
+    // the Engagement Tracker. Only while that switch (a missing row is off) and Events are both on.
+    ['check_ins', eventsOn && engagementOn, () => count(`select count(*) as v from event_checkins c join events e on e.id = c.event_id
+      where c.profile_id = ?1 and c.checked_in_at >= ?2 and e.trashed_at is null and e.is_demo = 0`), 3, 5],
   ];
   const parts = [];
   let total = 0;

@@ -14,6 +14,9 @@
 //   the name typed is kept).
 // - Members see their own check-ins, shares and who they met, can stop location being kept and can forget the places kept.
 //   Hosts see who checked in to their events (no places). The Super Admin sees everything, by event, by member and by month.
+// - The Engagement Card on a member's profile (Joey, Nov 30: "members should also be able to see thier own engagment on thier
+//   profiles ... Thier Engament Card"): numbers only, never places or names. Its owner and the Super Admin see it; other
+//   members only once the owner turns on "Show my Engagement Card to other members" (off to start).
 import { member } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
@@ -81,6 +84,12 @@ function coord(x, limit) {
 async function sharesLocation(env, profileId) {
   const row = await env.DB.prepare('select share_location from engagement_settings where profile_id = ?1').bind(profileId).first();
   return row ? row.share_location === 1 : true;
+}
+
+/** Show the Engagement Card to other members: off unless the member turned it on (no row means off). */
+async function showsCard(env, profileId) {
+  const row = await env.DB.prepare('select show_card from engagement_settings where profile_id = ?1').bind(profileId).first();
+  return row?.show_card === 1;
 }
 
 /** Names and pictures for these people (demo people only while demo content is on; deleted and trashed people never). */
@@ -275,18 +284,50 @@ async function activityOf(env, v, profileId) {
 async function myActivity({ env, actor }) {
   const { v, stop } = await viewerReady(env, actor);
   if (stop) return stop;
-  return json({ share_location: await sharesLocation(env, v.id), ...(await activityOf(env, v, v.id)) });
+  return json({ share_location: await sharesLocation(env, v.id), show_card: await showsCard(env, v.id), ...(await activityOf(env, v, v.id)) });
 }
 
-/** POST /engagement/me/settings { share_location } */
+/** POST /engagement/me/settings { share_location?, show_card? }: either or both; anything sent must be true or false. */
 async function saveSettings({ env, actor, request }) {
   const { v, stop } = await viewerReady(env, actor);
   if (stop) return stop;
   const d = await readJson(request);
-  if (typeof d.share_location !== 'boolean') return refused('bad_setting', 'share_location is true or false.');
-  await env.DB.prepare(`insert into engagement_settings (profile_id, share_location, updated_at) values (?1, ?2, ?3)
-    on conflict (profile_id) do update set share_location = excluded.share_location, updated_at = excluded.updated_at`).bind(v.id, d.share_location ? 1 : 0, nowIso()).run();
-  return json({ share_location: d.share_location });
+  const given = ['share_location', 'show_card'].filter((k) => k in (d ?? {}));
+  if (!given.length || given.some((k) => typeof d[k] !== 'boolean')) return refused('bad_setting', 'share_location and show_card are true or false.');
+  const share = 'share_location' in d ? d.share_location : await sharesLocation(env, v.id);
+  const show = 'show_card' in d ? d.show_card : await showsCard(env, v.id);
+  await env.DB.prepare(`insert into engagement_settings (profile_id, share_location, show_card, updated_at) values (?1, ?2, ?3, ?4)
+    on conflict (profile_id) do update set share_location = excluded.share_location, show_card = excluded.show_card, updated_at = excluded.updated_at`)
+    .bind(v.id, share ? 1 : 0, show ? 1 : 0, nowIso()).run();
+  return json({ share_location: share, show_card: show });
+}
+
+/**
+ * GET /engagement/profiles/:id: the member's Engagement Card. Numbers only (events checked in to, cards shared and
+ * received, people met, first and last check-in), never places, names or which events. The member and the Super Admin
+ * always get it; another signed-in member only once its owner turned on show_card. Anyone else, and a member who can't be
+ * seen, gets null, and the profile shows nothing. View as reads as the plain member it views as.
+ */
+async function profileCard({ env, actor, params }) {
+  const { v, stop } = await viewerReady(env, actor);
+  if (stop) return stop;
+  if (!isId(params.id)) return json(null);
+  const card = (await cardsFor(env, v, [params.id])).get(params.id);
+  if (!card) return json(null);
+  const own = v.id === params.id;
+  const show = await showsCard(env, params.id);
+  if (!own && !(v.superAdmin && !v.viewAs) && !show) return json(null);
+  const [checks, shares, a] = await Promise.all([
+    env.DB.prepare(`select count(*) as n, min(c.checked_in_at) as first_at, max(c.checked_in_at) as last_at from event_checkins c
+      join events e on e.id = c.event_id where c.profile_id = ?1 and e.trashed_at is null`).bind(params.id).first(),
+    env.DB.prepare('select count(*) as n from card_shares where sharer_id = ?1').bind(params.id).first(),
+    activityOf(env, v, params.id),
+  ]);
+  return json({
+    member_id: params.id, own, shown_to_members: show,
+    check_ins: checks?.n ?? 0, cards_shared: shares?.n ?? 0, cards_received: a.received_count, people_met: a.met.length,
+    first_check_in_at: checks?.first_at ?? null, last_check_in_at: checks?.last_at ?? null,
+  });
 }
 
 /** POST /engagement/me/forget-locations: every place kept with the member's check-ins goes; the check-ins stay. */
@@ -381,7 +422,7 @@ async function memberActivity({ env, actor, params }) {
 /** Code check M2: the member's own Engagement Tracker data for "Download my data" (members.js exportData). */
 export async function exportEngagement(env, profileId) {
   const [setting, checks, made, got] = await Promise.all([
-    env.DB.prepare('select share_location from engagement_settings where profile_id = ?1').bind(profileId).first(),
+    env.DB.prepare('select share_location, show_card from engagement_settings where profile_id = ?1').bind(profileId).first(),
     env.DB.prepare(`select c.checked_in_at, c.source, c.lat, c.lng, e.id as event_id, e.title from event_checkins c join events e on e.id = c.event_id
       where c.profile_id = ?1 order by c.checked_in_at`).bind(profileId).all(),
     env.DB.prepare(`select s.shared_at, s.recipient_name, p.handle, p.display_name, e.title from card_shares s left join profiles p on p.id = s.recipient_id
@@ -391,6 +432,7 @@ export async function exportEngagement(env, profileId) {
   ]);
   return {
     shareLocation: setting ? setting.share_location === 1 : true,
+    showEngagementCard: setting?.show_card === 1,
     checkIns: checks.results.map((c) => ({ eventId: c.event_id, event: c.title, at: c.checked_in_at, source: c.source, lat: c.lat, lng: c.lng })),
     cardsShared: made.results.map((s) => ({ at: s.shared_at, with: s.handle ? { handle: s.handle, name: s.display_name } : { name: s.recipient_name }, event: s.title ?? null })),
     cardsReceived: got.results.map((s) => ({ at: s.shared_at, from: s.handle ? { handle: s.handle, name: s.display_name } : null, event: s.title ?? null })),
@@ -416,6 +458,7 @@ export const engagementRoutes = [
   { method: 'GET', path: '/engagement/me', module: 'engagement_tracker', allow: member, handler: myActivity },
   { method: 'POST', path: '/engagement/me/settings', module: 'engagement_tracker', allow: member, handler: saveSettings },
   { method: 'POST', path: '/engagement/me/forget-locations', module: 'engagement_tracker', allow: member, handler: forgetLocations },
+  { method: 'GET', path: '/engagement/profiles/:id', module: 'engagement_tracker', allow: member, handler: profileCard },
   { method: 'GET', path: '/engagement/events/:id', module: 'engagement_tracker', allow: member, handler: eventCheckIns },
   { method: 'GET', path: '/engagement/summary', module: 'engagement_tracker', allow: member, handler: summary },
   { method: 'GET', path: '/engagement/members/:id', module: 'engagement_tracker', allow: member, handler: memberActivity },
