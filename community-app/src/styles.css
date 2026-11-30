@@ -550,3 +550,6 @@ body {
 [data-theme='light'] .rich-toolbar { background: color-mix(in srgb, var(--color-field) 85%, var(--color-text)); }
 .rich-toolbar-boxed { background: color-mix(in srgb, var(--color-surface-2) 40%, var(--color-ink)); }
 [data-theme='light'] .rich-toolbar-boxed { background: color-mix(in srgb, var(--color-surface-2) 86%, var(--color-text)); }
+/* A dark section inside a light page (data-theme="dark" on the section) keeps the dark band. */
+[data-theme='dark'] .rich-toolbar { background: color-mix(in srgb, var(--color-field) 50%, var(--color-ink)); }
+[data-theme='dark'] .rich-toolbar-boxed { background: color-mix(in srgb, var(--color-surface-2) 40%, var(--color-ink)); }
