@@ -26,7 +26,7 @@ export function MemberCardMenuItem({ handle, className, iconClassName }: { handl
       <a href={memberCardUrl(base, handle)} target="_blank" rel="noopener noreferrer" className={className}>
         {icon}
         <span className="min-w-0 flex-1 break-words">{t('UserMenu.memberCard')}</span>
-        <StudioIcon name="expand" className="size-4 shrink-0 text-muted" />
+        <StudioIcon name="external" className="size-4 shrink-0 text-muted" />
         <span className="sr-only">{t('UserMenu.opensNewTab')}</span>
       </a>
     </Dropdown.Item>
