@@ -19,6 +19,7 @@ import { forgetFilmStatements } from './films.js';
 import { forgetLiveStatements } from './live.js';
 import { forgetGuideChatsStatements } from './guides.js';
 import { forgetEngagementStatements } from './engagement.js';
+import { forgetChapterStatements } from './chapters.js';
 import { json, readJson, nowIso, HttpError } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { sha256Hex } from '../actor.js';
@@ -180,6 +181,7 @@ async function eraseStatements(env, target) {
     ...forgetLiveStatements(env, target),
     ...forgetGuideChatsStatements(env, target),
     ...forgetEngagementStatements(env, target),
+    ...forgetChapterStatements(env, target),
     env.DB.prepare(`update lab_applications set answers = '{"removed": "Deleted with the account"}', reviewer_message = null where profile_id = ?1`).bind(target),
     env.DB.prepare('update lab_application_events set note = null where application_id in (select id from lab_applications where profile_id = ?1)').bind(target),
     del('private_handle_holds'),
