@@ -1,0 +1,120 @@
+/**
+ * Chapters on the Cloudflare data service (cloudflare/data/src/modules/chapters.js, migration 0029). The data service
+ * decides who may see and change what, and enforces the area rule; these only send the requests and shape rows into the
+ * objects the screens use.
+ */
+import { t } from '@/core/i18n';
+import type { WriteResult } from '../profile/schema';
+import { call, type DataError } from '../api/cloudflareClient';
+import { still, toPictureJson, type PictureJson } from '../api/supabaseApi';
+import type * as Mock from './mockChapters';
+import {
+  CHAPTER_LANGUAGES, CHAPTER_MODULE_IDS, areaProblems, chapterProblems, chapterStill,
+  type Chapter, type ChapterAccess, type ChapterArea, type ChapterDetail, type ChapterDraft, type ChapterLanguage,
+} from './types';
+
+const id = (s: string) => encodeURIComponent(s);
+const fail = <T,>(e: DataError): WriteResult<T> => ({ ok: false, errors: e.errors?.length ? e.errors : [e.error] });
+const done = (r: { ok: true; value: unknown } | { ok: false; error: DataError }): WriteResult<true> => (r.ok ? { ok: true, value: true } : fail(r.error));
+
+interface AreaRow { id: string; country_code: string; region: string; city: string }
+export interface ChapterRow {
+  id: string; slug: string; name: string; area: string; description: string; cover: PictureJson | null; space_id: string | null; position: number;
+  time_zone: string; language: string; is_open: boolean; guest_preview: boolean; modules: Record<string, boolean>; areas: AreaRow[];
+  coordinator_ids: string[]; member_count: number; joined: boolean; takes_part: boolean; member_ids?: string[];
+}
+interface AccessRow { profile_id: string; allowed: boolean; set_at: string; set_by: string | null }
+
+const toArea = (a: AreaRow): ChapterArea => ({ id: a.id, countryCode: a.country_code, region: a.region, city: a.city });
+export function toChapter(r: ChapterRow): Chapter {
+  const base = chapterStill(r.name);
+  const modules = Object.fromEntries(Object.entries(r.modules ?? {}).filter(([k]) => (CHAPTER_MODULE_IDS as readonly string[]).includes(k))) as Chapter['modules'];
+  return {
+    id: r.id, slug: r.slug, name: r.name, area: r.area, description: r.description,
+    cover: r.cover ? { ...still(r.cover, r.name, base.from, base.to), angle: base.angle } : base, hasCover: Boolean(r.cover),
+    timeZone: r.time_zone, language: ((CHAPTER_LANGUAGES as readonly string[]).includes(r.language) ? r.language : 'en') as ChapterLanguage,
+    isOpen: Boolean(r.is_open), guestPreview: Boolean(r.guest_preview), modules, areas: (r.areas ?? []).map(toArea), takesPart: Boolean(r.takes_part),
+    spaceId: r.space_id, position: r.position, coordinatorIds: r.coordinator_ids ?? [], memberCount: Number(r.member_count ?? 0), joined: Boolean(r.joined),
+  };
+}
+const body = (d: ChapterDraft) => ({
+  slug: d.slug, name: d.name.trim(), area: d.area.trim(), description: d.description.trim(), spaceId: d.spaceId, timeZone: d.timeZone, language: d.language,
+  isOpen: d.isOpen, guestPreview: d.guestPreview,
+});
+
+async function bySlug(slug: string): Promise<ChapterRow | null> {
+  const r = await call<ChapterRow | null>(`/chapters/slug/${id(slug)}`);
+  return r.ok ? r.value : null;
+}
+/** After a write, the chapter as the data service now shows it to this reader. */
+async function reload(chapterId: string, slug?: string): Promise<WriteResult<Chapter>> {
+  const row = slug ? await bySlug(slug) : null;
+  if (row?.id === chapterId) return { ok: true, value: toChapter(row) };
+  const list = await call<ChapterRow[]>('/chapters');
+  const found = list.ok ? list.value.find((c) => c.id === chapterId) : undefined;
+  return found ? { ok: true, value: toChapter(found) } : { ok: false, errors: [t('core:Chapters.notHere')] };
+}
+
+export const listChapters: typeof Mock.listChapters = async () => {
+  const r = await call<ChapterRow[]>('/chapters');
+  return r.ok && r.value ? r.value.map(toChapter) : [];
+};
+
+export const getChapter: typeof Mock.getChapter = async (_claimed, slug) => {
+  const row = await bySlug(slug);
+  if (!row) return null;
+  const out: ChapterDetail = { ...toChapter(row), memberIds: row.member_ids ?? [] };
+  return out;
+};
+
+export const joinChapter: typeof Mock.joinChapter = async (_claimed, chapterId) => done(await call(`/chapters/${id(chapterId)}/join`, { body: {} }));
+export const leaveChapter: typeof Mock.leaveChapter = async (_claimed, chapterId) => done(await call(`/chapters/${id(chapterId)}/leave`, { body: {} }));
+
+export const saveChapter: typeof Mock.saveChapter = async (_claimed, chapterId, d) => {
+  const problems = chapterProblems(d);
+  if (problems.length) return { ok: false, errors: problems };
+  if (!chapterId) {
+    const r = await call<string>('/chapters', { body: body(d) });
+    return r.ok ? reload(r.value, d.slug) : fail(r.error);
+  }
+  const r = await call(`/chapters/${id(chapterId)}/edit`, { body: body(d) });
+  return r.ok ? reload(chapterId, d.slug) : fail(r.error);
+};
+
+/** The header picture, after uploading it with the picture editor (kind chapter); null takes it away. */
+export const setChapterCover: typeof Mock.setChapterCover = async (_claimed, chapterId, picture) => {
+  const r = await call(`/chapters/${id(chapterId)}/cover`, { body: { cover: picture ? toPictureJson(picture) : null } });
+  return r.ok ? reload(chapterId) : fail(r.error);
+};
+
+export const moveChapter: typeof Mock.moveChapter = async (_claimed, chapterId, direction) => done(await call(`/chapters/${id(chapterId)}/move`, { body: { direction } }));
+export const removeChapter: typeof Mock.removeChapter = async (_claimed, chapterId) => done(await call(`/chapters/${id(chapterId)}/remove`, { body: {} }));
+export const addCoordinator: typeof Mock.addCoordinator = async (_claimed, chapterId, profileId) =>
+  done(await call(`/chapters/${id(chapterId)}/coordinators`, { body: { profileId } }));
+export const removeCoordinator: typeof Mock.removeCoordinator = async (_claimed, chapterId, profileId) =>
+  done(await call(`/chapters/${id(chapterId)}/coordinators/${id(profileId)}/remove`, { body: {} }));
+export const setChapterModule: typeof Mock.setChapterModule = async (_claimed, chapterId, moduleId, enabled) =>
+  done(await call(`/chapters/${id(chapterId)}/modules`, { body: { moduleId, enabled } }));
+
+export const addChapterArea: typeof Mock.addChapterArea = async (_claimed, chapterId, area) => {
+  const a = { countryCode: area.countryCode.trim().toUpperCase(), region: area.region.trim(), city: area.city.trim() };
+  const problems = areaProblems(a);
+  if (problems.length) return { ok: false, errors: problems };
+  const r = await call<AreaRow>(`/chapters/${id(chapterId)}/areas`, { body: a });
+  return r.ok ? { ok: true, value: toArea(r.value) } : fail(r.error);
+};
+export const removeChapterArea: typeof Mock.removeChapterArea = async (_claimed, chapterId, areaId) =>
+  done(await call(`/chapters/${id(chapterId)}/areas/${id(areaId)}/remove`, { body: {} }));
+
+export const listChapterAccess: typeof Mock.listChapterAccess = async (_claimed, chapterId) => {
+  const r = await call<AccessRow[]>(`/chapters/${id(chapterId)}/access`);
+  return r.ok && r.value ? r.value.map((a): ChapterAccess => ({ profileId: a.profile_id, allowed: Boolean(a.allowed), setAt: a.set_at, setBy: a.set_by })) : [];
+};
+/** An invite (true), a hold (false, the Super Admin's), or taking either back (null). The data service logs each. */
+export const setChapterAccess: typeof Mock.setChapterAccess = async (_claimed, chapterId, profileId, allowed) =>
+  done(await call(`/chapters/${id(chapterId)}/access`, { body: { profileId, allowed } }));
+
+export const chaptersOf: typeof Mock.chaptersOf = async (_claimed, profileId) => {
+  const r = await call<string[]>(`/members/${id(profileId)}/chapters`);
+  return r.ok && Array.isArray(r.value) ? r.value : [];
+};

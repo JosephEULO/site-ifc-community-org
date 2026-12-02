@@ -1,10 +1,12 @@
 /**
  * Chapters (Joey, Nov 18 and 20). The one data layer for chapters: screens import from here and never know which backend
- * answers. The preview uses ./mockChapters.ts. There is no Supabase version: no new Supabase work while the community moves to Cloudflare, so on
+ * answers. The preview uses ./mockChapters.ts; with VITE_BACKEND=cloudflare the data service answers (./cloudflare.ts,
+ * migration 0029). There is no Supabase version: no new Supabase work while the community moves to Cloudflare, so on
  * Supabase the reads come back empty and the writes say so.
  */
 import { chooseBackend } from '../api/chooseBackend';
 import * as mock from './mockChapters';
+import * as cf from './cloudflare';
 
 export * from './types';
 export * from './site';
@@ -31,7 +33,7 @@ const supabase: typeof mock = {
   chaptersOf: async () => [],
 };
 
-const api = chooseBackend(mock as typeof mock, supabase, {} as Partial<typeof mock>);
+const api = chooseBackend(mock as typeof mock, supabase, cf as Partial<typeof mock>);
 
 export const listChapters = api.listChapters;
 export const getChapter = api.getChapter;
