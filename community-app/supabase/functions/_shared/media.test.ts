@@ -46,6 +46,8 @@ describe('reading an upload path', () => {
     // Resource pictures and Rough Cuts event covers go through the same upload (the data service decides who may).
     expect(parseIncomingPath(`${ME}/picture/resource/${SPACE}/avatar/abcdefgh12.jpg`)).toMatchObject({ kind: 'resource', ownerId: SPACE, slot: 'avatar' });
     expect(parseIncomingPath(`${ME}/picture/rough_cut_event/${SPACE}/banner/abcdefgh12.jpg`)).toMatchObject({ kind: 'rough_cut_event', ownerId: SPACE, slot: 'banner' });
+    // Chapter covers (Chapters on D1, Code check H1): the media Worker must accept them too.
+    expect(parseIncomingPath(`${ME}/picture/chapter/${SPACE}/banner/abcdefgh12.jpg`)).toMatchObject({ kind: 'chapter', ownerId: SPACE, slot: 'banner' });
     for (const bad of [`${ME}/post/short.jpg`, `${ME}/post/abcdefgh12.mp4`, `${ME}/reel/abcdefgh12.jpg`, `${ME}/post/../abcdefgh12.jpg`,
       `not-a-uuid/post/abcdefgh12.jpg`, `${ME}/picture/space/${SPACE}/cover/abcdefgh12.jpg`, `${ME}/picture/site/elsewhere/banner/abcdefgh12.jpg`]) {
       expect(parseIncomingPath(bad), bad).toBeNull();
