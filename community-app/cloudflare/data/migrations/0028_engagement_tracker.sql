@@ -42,6 +42,9 @@ create table if not exists card_shares (
   recipient_name text,
   recipient_email text,
   recipient_role text,
+  -- The member whose account has the form's email (Code check H1 / Governor M1). Kept apart from recipient_id so the
+  -- sharer never learns which member owns an email they typed; only the Super Admin and the totals use it.
+  matched_member_id text references profiles (id) on delete set null,
   event_id text references events (id) on delete set null,
   shared_at text not null,
   created_at text not null,
@@ -52,6 +55,7 @@ create index if not exists card_shares_recipient on card_shares (recipient_id, s
 create index if not exists card_shares_time on card_shares (shared_at);
 create unique index if not exists card_shares_client_ref on card_shares (sharer_id, client_ref) where client_ref is not null;
 create index if not exists card_shares_email on card_shares (recipient_email) where recipient_email is not null;
+create index if not exists card_shares_matched on card_shares (matched_member_id) where matched_member_id is not null;
 
 -- A member's own choice: show their Engagement Card's numbers to other members on their profile (off unless they turn it
 -- on; no row means off).

@@ -239,7 +239,7 @@ test('the Engagement Card: numbers only, for its owner and the Super Admin, othe
   const card = (who, id = ana.id, headers) => w.call(`/engagement/profiles/${id}`, { token: who.token, headers }).then((r) => r.body);
   const mine = await card(ana);
   assert.deepEqual({ ...mine, first_check_in_at: typeof mine.first_check_in_at, last_check_in_at: typeof mine.last_check_in_at }, {
-    member_id: ana.id, own: true, shown_to_members: false, check_ins: 2, cards_shared: 4, cards_received: 1, people_met: 4, joined: 0,
+    member_id: ana.id, own: true, shown_to_members: false, check_ins: 2, cards_shared: 4, cards_received: 1, people_met: 4, joined: null,
     first_check_in_at: 'string', last_check_in_at: 'string',
   }, 'numbers only: no places, names or events');
   assert.equal(await card(ben), null, 'hidden from other members until Ana shows it');
@@ -264,30 +264,44 @@ test('the Engagement Card: numbers only, for its owner and the Super Admin, othe
 });
 
 let lee;
-test('a gold star for a share to a member, a green check when someone from the form joins later (Joey, Nov 30)', async () => {
+test('a gold star and a green check, and a typed email never tells the sharer whose account it is (Joey, Dec 2; Code check H1, Governor M1)', async () => {
   assert.equal((await post(ana, '/engagement/card-shares', { recipient_name: 'Lee Park', recipient_email: 'lee@example.test', recipient_role: 'Editor' })).body.result, 'saved');
-  // A form email that already belongs to a member is a share to that member.
-  assert.equal((await post(ana, '/engagement/card-shares', { recipient_name: 'Sam', recipient_email: 'EN6@example.test', recipient_role: 'Gaffer' })).body.result, 'saved');
-  assert.equal((await w.db.prepare("select recipient_id from card_shares where recipient_email = 'en6@example.test'").first()).recipient_id, stranger.id);
-  assert.equal((await post(stranger, '/engagement/card-shares', { recipient_name: 'Me', recipient_email: 'en6@example.test' })).body.reason, 'self');
+  // A form email that already belongs to a member: noted for the Super Admin only. The sharer's answer is the same.
+  const typed = await post(ana, '/engagement/card-shares', { recipient_name: 'Sam', recipient_email: 'EN6@example.test', recipient_role: 'Gaffer' });
+  assert.deepEqual(Object.keys(typed.body).sort(), ['id', 'result']);
+  const row = await w.db.prepare("select recipient_id, matched_member_id from card_shares where recipient_email = 'en6@example.test'").first();
+  assert.deepEqual({ ...row }, { recipient_id: null, matched_member_id: stranger.id });
+  assert.equal((await post(stranger, '/engagement/card-shares', { recipient_name: 'Me', recipient_email: 'en6@example.test' })).body.result, 'saved', 'your own email: saved like any other, nothing revealed');
   let me = (await get(ana, '/engagement/me')).body;
-  assert.equal(me.met.find((m) => m.member?.id === stranger.id).status, 'member', 'gold star');
-  assert.deepEqual(['email', 'role', 'status'].map((k) => me.met.find((m) => m.name === 'Lee Park')[k]), ['lee@example.test', 'Editor', null]);
-  // Lee joins with that email: a green check, and their member card.
+  assert.equal(me.met.find((m) => m.member?.id === ben.id).status, 'member', 'picked a member: a gold star');
+  const sam = me.met.find((m) => m.name === 'Sam');
+  assert.deepEqual([sam.member, sam.status, sam.email, sam.role], [null, null, 'en6@example.test', 'Gaffer'], 'the sharer sees only what they typed');
+  assert.ok(!JSON.stringify(me).includes(stranger.id), 'no trace of the matched member for the sharer');
+  // Lee joins with that email: the Super Admin sees a green check and Lee's card; Ana still sees only what she typed.
   lee = await person({ name: 'Lee Park', handle: 'leepark', email: 'lee@example.test' });
   await w.db.prepare('update profiles set created_at = ?2 where id = ?1').bind(lee.id, new Date(Date.now() + 1000).toISOString()).run();
   me = (await get(ana, '/engagement/me')).body;
-  const joined = me.met.find((m) => m.member?.id === lee.id);
-  assert.deepEqual([joined.status, joined.email, joined.role], ['joined', 'lee@example.test', 'Editor']);
-  assert.equal(me.joined_count, 1);
-  assert.equal(me.shares.find((x) => x.email === 'lee@example.test').status, 'joined');
-  assert.equal((await get(ana, `/engagement/profiles/${ana.id}`)).body.joined, 1);
+  const leeRow = me.met.find((m) => m.name === 'Lee Park');
+  assert.deepEqual([leeRow.member, leeRow.status, leeRow.email, leeRow.role], [null, null, 'lee@example.test', 'Editor']);
+  assert.equal(me.joined_count, 0);
+  assert.ok(!JSON.stringify(me).includes(lee.id), 'no trace of who joined for the sharer');
+  assert.equal((await get(ana, `/engagement/profiles/${ana.id}`)).body.joined, null, 'the member\'s own card has no joined count');
+  const admin = (await get(joey, `/engagement/members/${ana.id}`)).body;
+  const seen = admin.met.find((m) => m.member?.id === lee.id);
+  assert.deepEqual([seen.status, seen.email, seen.role], ['joined', 'lee@example.test', 'Editor'], 'the Super Admin: a green check with Lee\'s card');
+  assert.equal(admin.met.find((m) => m.member?.id === stranger.id).status, 'member', 'the Super Admin: a gold star for the matched email');
+  assert.equal(admin.joined_count, 1);
+  assert.equal((await get(joey, `/engagement/profiles/${ana.id}`)).body.joined, 1, 'the Super Admin sees the joined count on the card');
   const s = (await get(joey, '/engagement/summary?days=30')).body;
   assert.equal(s.totals.joined, 1);
   assert.equal(s.members.find((m) => m.member.id === ana.id).joined, 1);
-  assert.equal((await get(joey, `/engagement/members/${ana.id}`)).body.met.find((m) => m.member?.id === lee.id).status, 'joined', 'the Super Admin sees it too');
+  await w.db.prepare("update community_modules set enabled = 1 where id = 'view_as'").run();
+  const asMember = (await w.call(`/engagement/profiles/${ana.id}`, { token: joey.token, headers: { 'X-View-As': 'community' } })).body;
+  assert.ok(asMember === null || asMember.joined === null, 'View as reads as a plain member');
+  await w.db.prepare("update community_modules set enabled = 0 where id = 'view_as'").run();
   const other = (await w.call(`/engagement/profiles/${ana.id}`, { token: ben.token })).body;
   assert.ok(!JSON.stringify(other).includes('lee@example.test'), 'other members get numbers only, never emails');
+  assert.equal(other.joined, null);
 });
 
 test('deleting an account forgets its check-ins and shares; shares others made to it keep only a count', async () => {

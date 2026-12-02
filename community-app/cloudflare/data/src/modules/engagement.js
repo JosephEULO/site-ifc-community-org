@@ -193,7 +193,8 @@ function shareTime(s) {
 /**
  * POST /engagement/card-shares { recipient_id | recipient_handle | recipient_name, recipient_email?, recipient_role?,
  * event_id?, shared_at?, client_ref? }. For someone who isn't a member, recipient_name plus, when they filled out the card's
- * form, recipient_email and recipient_role. A form email that already belongs to a member makes it a share to that member.
+ * form, recipient_email and recipient_role. A form email that already belongs to a member is noted in matched_member_id,
+ * never in recipient_id, so the sharer can't use the form to find out whose account an email is (Code check H1, Governor M1).
  */
 async function shareCard({ env, actor, request }) {
   const { v, stop } = await viewerReady(env, actor);
@@ -227,11 +228,12 @@ async function shareCard({ env, actor, request }) {
     role = btrim(String(d.recipient_role));
     if (chars(role) > 80) return refused('bad_role', 'A role is up to 80 characters.');
   }
-  // A form email that already belongs to a member: a share to that member (a gold star), with what they typed kept.
+  // A form email that already belongs to a member: noted for the Super Admin and the totals only. The sharer's answer is
+  // the same either way, so it says nothing about whose email it is (Code check H1, Governor M1).
+  let matched = null;
   if (email) {
-    const known = await env.DB.prepare('select id from profiles where email = ?1 and deleted_at is null and trashed_at is null and is_demo = 0 and is_ai = 0').bind(email).first();
-    if (known && known.id === v.id) return refused('self', "You can't share your card with yourself.");
-    if (known) recipient = known.id;
+    const known = await env.DB.prepare('select id from profiles where email = ?1 collate nocase and deleted_at is null and trashed_at is null and is_demo = 0 and is_ai = 0').bind(email).first();
+    if (known && known.id !== v.id) matched = known.id;
   }
   const sharedAt = shareTime(d.shared_at);
   if (!sharedAt) return refused('bad_time', 'shared_at must be a time in the last 7 days.');
@@ -244,8 +246,8 @@ async function shareCard({ env, actor, request }) {
   const today = await env.DB.prepare('select count(*) as n from card_shares where sharer_id = ?1 and created_at > ?2').bind(v.id, new Date(Date.now() - DAY).toISOString()).first();
   if (today.n >= SHARES_PER_DAY) return refused('slow_down', 'That is a lot of shares for one day. Try again tomorrow.', 429);
   const id = crypto.randomUUID();
-  await env.DB.prepare(`insert into card_shares (id, sharer_id, recipient_id, recipient_name, recipient_email, recipient_role, event_id, shared_at, created_at, client_ref)
-    values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10) on conflict do nothing`).bind(id, v.id, recipient, name || null, email, role, eventId, sharedAt, nowIso(), ref).run();
+  await env.DB.prepare(`insert into card_shares (id, sharer_id, recipient_id, recipient_name, recipient_email, recipient_role, matched_member_id, event_id, shared_at, created_at, client_ref)
+    values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11) on conflict do nothing`).bind(id, v.id, recipient, name || null, email, role, matched, eventId, sharedAt, nowIso(), ref).run();
   const saved = ref ? await env.DB.prepare('select id from card_shares where sharer_id = ?1 and client_ref = ?2').bind(v.id, ref).first() : { id };
   return json({ result: saved.id === id ? 'saved' : 'already', id: saved.id });
 }
@@ -256,31 +258,38 @@ async function shareCard({ env, actor, request }) {
  * Who a share went to, and its mark: 'member' (a gold star) when it went to someone who was already a member, 'joined' (a
  * green check) when someone who filled out the form signed up with that email afterwards, or null. Works from the share row
  * and the profile that now has the form's email (joined_id, joined_at), if any.
+ *
+ * full: the Super Admin's view. Anyone else (the sharer) sees a mark and a member only for a share they sent to a member
+ * they picked themselves; a match found through a typed email stays hidden, with just what they typed (Code check H1,
+ * Governor M1), so the form can't be used to find out whose account an email is or to watch for it to join.
  */
-function shareMark(r) {
+function shareMark(r, full) {
   if (r.recipient_id) return { status: 'member', memberId: r.recipient_id };
+  if (!full) return { status: null, memberId: null };
+  if (r.matched_member_id) return { status: 'member', memberId: r.matched_member_id };
   if (r.joined_id) return { status: r.joined_at > r.shared_at ? 'joined' : 'member', memberId: r.joined_id };
   return { status: null, memberId: null };
 }
-/** The profile, if any, that now has a share's form email (live people only). */
-const JOINED = `left join profiles j on s.recipient_id is null and s.recipient_email is not null and j.email = s.recipient_email
+/** The profile, if any, that now has a share's form email (live people only). profiles.email is collate nocase. */
+const JOINED = `left join profiles j on s.recipient_id is null and s.recipient_email is not null and j.email = s.recipient_email collate nocase
       and j.deleted_at is null and j.trashed_at is null and j.is_demo = 0 and j.is_ai = 0`;
 
 /**
  * Check-ins, shares and who they met, with what each person typed into the card's form (name, email, role). Only for the
- * member themselves and the Super Admin (callers decide).
+ * member themselves and the Super Admin (callers decide). full (the Super Admin, not viewing as someone) adds the members
+ * matched through a typed email and the green checks; see shareMark.
  */
-async function activityOf(env, v, profileId) {
+async function activityOf(env, v, profileId, full = false) {
   const [checks, made, got] = await Promise.all([
     env.DB.prepare(`select c.event_id, c.checked_in_at, c.source, e.title, e.starts_at, e.location from event_checkins c
       join events e on e.id = c.event_id where c.profile_id = ?1 order by c.checked_in_at desc limit 500`).bind(profileId).all(),
-    env.DB.prepare(`select s.id, s.recipient_id, s.recipient_name, s.recipient_email, s.recipient_role, s.shared_at, s.event_id, e.title,
+    env.DB.prepare(`select s.id, s.recipient_id, s.recipient_name, s.recipient_email, s.recipient_role, s.matched_member_id, s.shared_at, s.event_id, e.title,
         j.id as joined_id, j.created_at as joined_at from card_shares s
       left join events e on e.id = s.event_id ${JOINED} where s.sharer_id = ?1 order by s.shared_at desc limit 1000`).bind(profileId).all(),
     env.DB.prepare(`select s.id, s.sharer_id, s.shared_at, s.event_id, e.title from card_shares s
       left join events e on e.id = s.event_id where s.recipient_id = ?1 and s.event_id is not null and exists (select 1 from event_checkins cx where cx.event_id = s.event_id and cx.profile_id = s.recipient_id) order by s.shared_at desc limit 1000`).bind(profileId).all(),
   ]);
-  const marks = new Map(made.results.map((r) => [r.id, shareMark(r)]));
+  const marks = new Map(made.results.map((r) => [r.id, shareMark(r, full)]));
   const cards = await cardsFor(env, v, [...[...marks.values()].map((m) => m.memberId), ...got.results.map((r) => r.sharer_id)]);
   // Code check / Governor L1: a share someone made TO this member counts only at an event both checked in to, so nobody can
   // add themselves to another member's "who they met" from afar.
@@ -317,6 +326,7 @@ async function activityOf(env, v, profileId) {
     shares,
     shares_count: made.results.length,
     received_count: got.results.length,
+    // Only the Super Admin's view counts these: shareMark gives nobody else a green check.
     joined_count: new Set(shares.filter((x) => x.status === 'joined').map((x) => x.member.id)).size,
     met: [...met.values()].sort((a, b) => (a.last_at < b.last_at ? 1 : -1)),
   };
@@ -361,11 +371,13 @@ async function profileCard({ env, actor, params }) {
     env.DB.prepare(`select count(*) as n, min(c.checked_in_at) as first_at, max(c.checked_in_at) as last_at from event_checkins c
       join events e on e.id = c.event_id where c.profile_id = ?1 and e.trashed_at is null`).bind(params.id).first(),
     env.DB.prepare('select count(*) as n from card_shares where sharer_id = ?1').bind(params.id).first(),
-    activityOf(env, v, params.id),
+    activityOf(env, v, params.id, v.superAdmin && !v.viewAs),
   ]);
   return json({
     member_id: params.id, own, shown_to_members: show,
-    check_ins: checks?.n ?? 0, cards_shared: shares?.n ?? 0, cards_received: a.received_count, people_met: a.met.length, joined: a.joined_count,
+    check_ins: checks?.n ?? 0, cards_shared: shares?.n ?? 0, cards_received: a.received_count, people_met: a.met.length,
+    // The Super Admin only (Code check H1): for the member a count that moves would show that an email they typed joined.
+    joined: v.superAdmin && !v.viewAs ? a.joined_count : null,
     first_check_in_at: checks?.first_at ?? null, last_check_in_at: checks?.last_at ?? null,
   });
 }
@@ -423,7 +435,7 @@ async function summary({ env, actor, url }) {
   ]);
   const ids = people.results.map((r) => r.id);
   const metRows = ids.length ? await byIds(env, `select person, count(distinct other) as n from (
-      select sharer_id as person, coalesce(recipient_id, 'email:' || recipient_email, 'name:' || lower(recipient_name)) as other from card_shares where shared_at >= ?1
+      select sharer_id as person, coalesce(recipient_id, matched_member_id, 'email:' || recipient_email, 'name:' || lower(recipient_name)) as other from card_shares where shared_at >= ?1
       union all select s.recipient_id, s.sharer_id from card_shares s where s.recipient_id is not null and s.shared_at >= ?1 and s.event_id is not null and exists (select 1 from event_checkins cx where cx.event_id = s.event_id and cx.profile_id = s.recipient_id)
     ) where person in ({ids}) and other is not null group by person`, ids, [since]) : [];
   const met = new Map(metRows.map((r) => [r.person, r.n]));
@@ -434,7 +446,7 @@ async function summary({ env, actor, url }) {
   const monthMap = new Map();
   for (const r of months.results) monthMap.set(r.month, { month: r.month, check_ins: r.n, card_shares: 0 });
   for (const r of shareMonths.results) monthMap.set(r.month, { ...(monthMap.get(r.month) ?? { month: r.month, check_ins: 0 }), card_shares: r.n });
-  const metTotal = (await env.DB.prepare(`select count(*) as n from (select distinct s.sharer_id, coalesce(s.recipient_id, 'email:' || s.recipient_email, 'name:' || lower(s.recipient_name)) as other
+  const metTotal = (await env.DB.prepare(`select count(*) as n from (select distinct s.sharer_id, coalesce(s.recipient_id, s.matched_member_id, 'email:' || s.recipient_email, 'name:' || lower(s.recipient_name)) as other
     from card_shares s join profiles p on p.id = s.sharer_id where s.shared_at >= ?1 and ${real}) where other is not null`).bind(since).first()).n;
   return json({
     days, since,
@@ -455,7 +467,7 @@ async function memberActivity({ env, actor, params }) {
   if (!isId(params.id)) return refused('unknown_member', "We couldn't find that member.", 404);
   const card = (await cardsFor(env, v, [params.id])).get(params.id);
   if (!card) return refused('unknown_member', "We couldn't find that member.", 404);
-  return json({ member: card, ...(await activityOf(env, v, params.id)) });
+  return json({ member: card, ...(await activityOf(env, v, params.id, true)) });
 }
 
 /** Code check M2: the member's own Engagement Tracker data for "Download my data" (members.js exportData). */
@@ -489,8 +501,8 @@ export function forgetEngagementStatements(env, profileId) {
   return [
     env.DB.prepare('delete from event_checkins where profile_id = ?1').bind(profileId),
     env.DB.prepare('delete from card_shares where sharer_id = ?1').bind(profileId),
-    env.DB.prepare(`update card_shares set recipient_id = null, recipient_name = null, recipient_email = null, recipient_role = null
-      where recipient_id = ?1 or recipient_email = (select lower(email) from profiles where id = ?1)`).bind(profileId),
+    env.DB.prepare(`update card_shares set recipient_id = null, recipient_name = null, recipient_email = null, recipient_role = null, matched_member_id = null
+      where recipient_id = ?1 or matched_member_id = ?1 or recipient_email = (select lower(email) from profiles where id = ?1)`).bind(profileId),
     env.DB.prepare('delete from engagement_settings where profile_id = ?1').bind(profileId),
   ];
 }

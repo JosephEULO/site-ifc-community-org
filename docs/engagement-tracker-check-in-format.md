@@ -1,6 +1,6 @@
 # Engagement Tracker: check-in and card-share format (for the IFC member card app)
 
-Version 2, Dec 2, 2026 (no location; card-share form details). Data service: `cloudflare/data/src/modules/engagement.js`. Migration `0028_engagement_tracker.sql`.
+Version 2.1, Dec 2, 2026 (no location; card-share form details; a typed email never reveals whose account it is). Data service: `cloudflare/data/src/modules/engagement.js`. Migration `0028_engagement_tracker.sql`.
 
 Everything here is behind the community switch **engagement_tracker** (Admin, Modules, Meetups), off to start. While it is
 off, every call below answers `403` with `reason: "switched_off"`.
@@ -99,7 +99,7 @@ To someone who isn't a member and filled out the card's form:
 | Field | Required | Notes |
 |---|---|---|
 | `recipient_id` **or** `recipient_handle` **or** `recipient_name` | one of them | A member: their profile id, or their handle (with or without @). Someone who isn't a member: their name, 1–80 characters (a name with an @ or 7 or more digits is refused, `name_only`; phone numbers are never kept). |
-| `recipient_email` | no | From the card's form: their email (up to 254 characters; `bad_email` if it doesn't look like one). Stored in lower case. If it already belongs to a member, the share counts as a share to that member. |
+| `recipient_email` | no | From the card's form: their email (up to 254 characters; `bad_email` if it doesn't look like one). Stored in lower case. The answer is the same whether or not the email belongs to a member. |
 | `recipient_role` | no | From the card's form: their role, like "Editor", up to 80 characters (`bad_role`). |
 | `event_id` | no | The event they are at. Only accepted once the member has checked in to it (else `not_checked_in`). |
 | `shared_at` | no | When it happened, if the app saved it while offline: up to 7 days ago, never ahead of now. Default: now. |
@@ -113,13 +113,18 @@ in it carries a `status`:
 - `"member"` (shown as a gold star): the card went to someone who was already a member.
 - `"joined"` (shown as a green check): someone who filled out the form signed up later with that same email; their member
   card comes with it.
-- `null`: not a member (yet).
+- `null`: not a member (yet), or not something the reader may know.
 
 The form's `name`, `email` and `role` come back only to the member who shared the card and to the Super Admin.
 
+Privacy (Code check H1): a typed email never tells the sharer whose account it is. For the sharer, a share made through
+the form always comes back with `member: null` and `status: null`, with just what they typed, even when the email belongs
+to a member or someone joins with it later. The gold star the sharer sees is only for a member they picked by id or handle.
+The Super Admin sees the matched member, the gold star and the green check.
+
 ## 5. A member's own activity (for a "My activity" screen in the app, optional)
 
-- `GET /engagement/me` → `{ "show_card": false, "check_ins": [...], "shares": [...], "shares_count": 3, "received_count": 1, "joined_count": 1, "met": [...] }`
+- `GET /engagement/me` → `{ "show_card": false, "check_ins": [...], "shares": [...], "shares_count": 3, "received_count": 1, "joined_count": 0, "met": [...] }`
   - each of `shares` and `met`: `{ "member": {…} | null, "name", "email", "role", "status": "member" | "joined" | null, … }`
 - `POST /engagement/me/settings` with `{ "show_card": true }` → `{ "show_card": true }`
   (show the member's Engagement Card numbers to other members on their profile; off to start)
@@ -135,7 +140,8 @@ The form's `name`, `email` and `role` come back only to the member who shared th
 
 The member and the Super Admin always get it. Another signed-in member gets it only when the member turned on `show_card`;
 otherwise the answer is `null` (show nothing). `check_ins` is the number of in-person events they checked in to; `joined`,
-how many people they shared their card with signed up afterwards.
+how many people they shared their card with signed up afterwards, comes only to the Super Admin (`null` for everyone else,
+the member included).
 
 Each check-in also counts toward the member's SparkScore (a "Check-ins" part: 3 points each, up to 5 in the last 90 days),
 while the Engagement Tracker and the SparkScore are both switched on.
@@ -172,11 +178,11 @@ Other answers the app may meet: `400 bad_json`, `413 too_large`, `500 server_err
 
 ## 7. Who sees what
 
-- The member: their own check-ins, shares and who they met (with the form's name, email and role); Settings, Your event activity. Their Engagement
+- The member: their own check-ins, shares and who they met (with the form's name, email and role, but never which member an email belongs to or whether that person joined); Settings, Your event activity. Their Engagement
   Card (numbers only) on their profile.
 - Other members: a member's Engagement Card numbers, only if that member turned on `show_card`.
 - The event's hosts (its creator, its Room's moderators, community moderators): who checked in to their event and when.
-- The Super Admin: everything, by event, member and month, with the form details (Admin, Engagement).
+- The Super Admin: everything, by event, member and month, with the form details, gold stars and green checks (Admin, Engagement).
 - No location is ever kept.
 - Deleting an account deletes its check-ins and shares; shares others made to it keep only a count.
 - Settings, Download my data includes the member's check-ins, cards shared (with the form details), every card received, and the Engagement Card setting.
