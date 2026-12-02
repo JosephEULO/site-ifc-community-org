@@ -7,6 +7,8 @@ import { useLiveSession } from '@/core/auth/liveSession';
 import { useSettingsStore } from '@/core/settings/settingsStore';
 import { useViewer } from '@/core/auth/useViewer';
 import { adminInProfileMenu } from '@/core/modules/registry';
+import { memberCardInMenu } from '@/features/memberCard/memberCard';
+import { MemberCardMenuItem } from '@/features/memberCard/MemberCardMenuItem';
 import { Avatar, Icon } from '@/design-system';
 import { useAfterWrite } from '@/core/useAfterWrite';
 import { useT } from '@/core/i18n';
@@ -95,6 +97,8 @@ export function AccountMenu() {
         <Dropdown.Content align="end" sideOffset={8} className="z-50 max-h-[calc(100dvh-5rem)] w-60 overflow-y-auto rounded-[var(--radius-card)] border border-line bg-surface-2 p-2 shadow-2xl shadow-black/60">
           <Dropdown.Label className="px-3 pb-2 pt-1 text-xs text-muted">@{me.handle}</Dropdown.Label>
           <Dropdown.Item asChild><Link to={`/members/${me.handle}`} className={item}>{t('AccountMenu.profile')}</Link></Dropdown.Item>
+          {/* Member card (Joey, 2026-12-02): opens the member's card in the card app, while the member_card switch is on. */}
+          {memberCardInMenu(viewer) && <MemberCardMenuItem handle={me.handle} className={item} iconClassName="size-4 shrink-0 text-tungsten" />}
           <Dropdown.Item asChild><Link to="/settings" className={item}><Icon name="gear" className="size-4 text-tungsten" />{t('common:settings')}</Link></Dropdown.Item>
           {/* Super Admins only, while the admin_in_profile_menu switch is on (Joey, 2026-11-27). */}
           {adminInProfileMenu(viewer) && (

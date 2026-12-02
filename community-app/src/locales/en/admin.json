@@ -589,6 +589,10 @@
       "label": "Screenshots on Report a Bug",
       "description": "Report a Bug lets members add up to 3 screenshots (PNG, JPG, WebP or GIF, up to 5 MB each), with a preview and a remove button before sending. Only the member who sent the report and the support team (moderators and the Super Admin) can see them; the team sees them with the report in Support, under Bug reports. Off: no screenshots. Starts off."
     },
+    "member_card": {
+      "label": "Member card",
+      "description": "Adds “Member card” to the menu under each member’s photo at the top right, on computers and phones. It opens their own card in the IFC member card app, in a new tab, at the card app’s address followed by their handle. Until that address is set on the site (once you pick the card app’s domain), the item shows as Soon and does nothing. Nothing else changes and nothing is shared. Starts off."
+    },
     "report_bug": {
       "label": "Report a Bug",
       "description": "A “Report a Bug” item in the menu, below Help & Support, on computers and phones. Signed-in members say what went wrong and, if they like, what they expected; the page they were on, their browser and device and the site version are added for them. Reports land in the Support inbox and Admin, Support, under Bug reports, and the team gets the usual email. Starts off; you see it while it’s off, to try it."

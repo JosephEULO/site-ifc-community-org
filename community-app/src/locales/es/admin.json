@@ -589,6 +589,10 @@
       "label": "Capturas en Reportar un error",
       "description": "Reportar un error permite a los miembros añadir hasta 3 capturas de pantalla (PNG, JPG, WebP o GIF, hasta 5 MB cada una), con vista previa y un botón para quitarlas antes de enviar. Solo el miembro que envió el reporte y el equipo de soporte (moderadores y el Super Admin) pueden verlas; el equipo las ve con el reporte en Soporte, en Reportes de errores. Apagado: sin capturas. Empieza apagado."
     },
+    "member_card": {
+      "label": "Tarjeta de miembro",
+      "description": "Añade “Tarjeta de miembro” al menú bajo la foto de cada miembro, arriba a la derecha, en computadoras y teléfonos. Abre su propia tarjeta en la app de tarjetas de miembro de IFC, en una pestaña nueva, en la dirección de la app seguida de su nombre de usuario. Hasta que esa dirección se configure en el sitio (cuando elijas el dominio de la app), la opción aparece como Pronto y no hace nada. Nada más cambia y no se comparte nada. Empieza apagado."
+    },
     "report_bug": {
       "label": "Reportar un error",
       "description": "Una opción “Reportar un error” en el menú, debajo de Ayuda y soporte, en computadoras y teléfonos. Los miembros con sesión iniciada cuentan qué salió mal y, si quieren, qué esperaban; se añaden por ellos la página en la que estaban, su navegador y dispositivo y la versión del sitio. Los reportes llegan a la bandeja de Soporte y a Admin, Soporte, en Reportes de errores, y el equipo recibe el correo de siempre. Empieza desactivado; tú lo ves mientras está desactivado, para probarlo."

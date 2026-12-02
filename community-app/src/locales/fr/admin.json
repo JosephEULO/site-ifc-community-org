@@ -589,6 +589,10 @@
       "label": "Captures dans Signaler un bug",
       "description": "Signaler un bug permet aux membres d’ajouter jusqu’à 3 captures d’écran (PNG, JPG, WebP ou GIF, 5 Mo maximum chacune), avec un aperçu et un bouton pour les retirer avant l’envoi. Seuls le membre qui a envoyé le signalement et l’équipe d’assistance (modérateurs et Super Admin) peuvent les voir ; l’équipe les voit avec le signalement dans Assistance, sous Signalements de bugs. Désactivé : pas de captures. Désactivé au départ."
     },
+    "member_card": {
+      "label": "Carte de membre",
+      "description": "Ajoute « Carte de membre » au menu sous la photo de chaque membre, en haut à droite, sur ordinateur et téléphone. Il ouvre sa propre carte dans l’app de cartes de membre IFC, dans un nouvel onglet, à l’adresse de l’app suivie de son identifiant. Tant que cette adresse n’est pas réglée sur le site (quand vous aurez choisi le domaine de l’app), l’option affiche Bientôt et ne fait rien. Rien d’autre ne change et rien n’est partagé. Désactivé au départ."
+    },
     "report_bug": {
       "label": "Signaler un bug",
       "description": "Une entrée « Signaler un bug » dans le menu, sous Aide et assistance, sur ordinateur et sur téléphone. Les membres connectés disent ce qui n’a pas marché et, s’ils le veulent, ce qu’ils attendaient ; la page où ils étaient, leur navigateur et appareil et la version du site sont ajoutés pour eux. Les signalements arrivent dans la boîte d’assistance et dans Admin, Assistance, sous Signalements de bugs, et l’équipe reçoit l’e-mail habituel. Désactivé au départ ; vous le voyez quand même, pour l’essayer."

@@ -14,6 +14,8 @@ import { StudioIcon, type StudioIconName } from './messages/icons';
 import { useT } from '@/core/i18n';
 import { stopViewAs } from '@/core/viewAs';
 import { ViewAsMenuItems } from '../ViewAs';
+import { memberCardInMenu } from '@/features/memberCard/memberCard';
+import { MemberCardMenuItem } from '@/features/memberCard/MemberCardMenuItem';
 
 const item = 'flex items-center gap-4 rounded-lg px-3 py-2.5 text-[15px] text-text outline-none transition data-[highlighted]:bg-surface-2 data-[highlighted]:text-tungsten';
 const iconClass = 'size-5 shrink-0 text-text';
@@ -42,7 +44,7 @@ export function UserMenu() {
   const queryClient = useQueryClient();
   const setAccount = useSession((s) => s.setAccount);
   const joinedMemberId = useSession((s) => s.joinedMemberId);
-  useSession((s) => s.storeVersion); // follow the Admin-in-profile-menu switch when the Super Admin flips it
+  useSession((s) => s.storeVersion); // follow the Admin-in-profile-menu and Member card switches when the Super Admin flips them
   const me = viewer.member;
   if (!me) return null;
   const roles = rankedRoleLabels(me.roles ?? []).map((r) => r.label);
@@ -82,6 +84,8 @@ export function UserMenu() {
           <MenuLink to="/projects" icon={{ studio: 'folder' }}>{t('UserMenu.myProjects')}</MenuLink>
           <MenuLink to="/rough-cuts" icon={{ studio: 'clapper' }} extra={<span className="rounded-full bg-tungsten px-2.5 py-0.5 text-xs font-semibold text-ink">{t('UserMenu.roughCuts')}</span>}>{t('UserMenu.mySubmissions')}</MenuLink>
           <MenuLink to="/saved" icon={{ ds: 'saved' }}>{t('UserMenu.savedItems')}</MenuLink>
+          {/* Member card (Joey, 2026-12-02): opens the member's card in the card app, while the member_card switch is on. */}
+          {memberCardInMenu(viewer) && <MemberCardMenuItem handle={me.handle} className={item} iconClassName={iconClass} />}
           {/* Super Admins only, while the admin_in_profile_menu switch is on (Joey, 2026-11-27); the main menu then leaves Admin out. */}
           {adminInProfileMenu(viewer) && (
             <>
