@@ -5,6 +5,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startWorker } from './helpers.mjs';
 import { sha256Hex } from '../src/actor.js';
+import { dropOldCover } from '../src/modules/roughCutEvents.js';
 
 let w;
 let n = 0;
@@ -92,7 +93,7 @@ test('a member sends only their own Rough Cut shared with feedback, once, within
   await w.db.prepare('update films set runtime_minutes = 22 where id = ?1').bind(deeFilm).run();
   const mine = (await get(ana, '/rough-cut-events/my-films')).body;
   assert.deepEqual(mine.map((f) => f.id), [anaFilm]);
-  assert.deepEqual(mine[0].feedback.categories.map((c) => c.key), ['story', 'pacing']);
+  assert.equal(mine[0].feedback, undefined, 'feedback questions stay on the film’s own page, not in events');
   const sent = await post(ana, `/rough-cut-events/${ev}/entries`, { filmId: anaFilm });
   assert.equal(sent.status, 200);
   const second = (await post(ana, '/insight-films', insightFilm({ title: 'Second Try' }))).body;
@@ -112,7 +113,7 @@ test('the Super Admin approves into a numbered lineup, declines with a note, and
   await post(cy, `/rough-cut-events/${ev}/entries`, { filmId: cyFilm });
   const all = (await get(admin, `/rough-cut-events/${ev}`)).body.entries;
   assert.equal(all.length, 3);
-  assert.deepEqual(all[0].feedback.questions.map((q) => q.text), ['Did the ending land?']);
+  assert.equal(all[0].feedback, undefined);
   const entry = (who) => all.find((x) => x.member.id === who.id).id;
   assert.equal((await post(mod, `/rough-cut-event-entries/${entry(ana)}/decide`, { decision: 'approved' })).status, 403);
   await post(admin, `/rough-cut-event-entries/${entry(ana)}/decide`, { decision: 'approved' });
@@ -122,7 +123,7 @@ test('the Super Admin approves into a numbered lineup, declines with a note, and
   await post(admin, `/rough-cut-event-entries/${entry(cy)}/decide`, { decision: 'declined', note: 'Send it for the next night.' });
   const lineup = (await get(dee, `/rough-cut-events/${ev}`)).body.lineup;
   assert.deepEqual(lineup.map((x) => [x.position, x.film.title]), [[1, 'Paper Moon'], [2, 'Night Clerk']]);
-  assert.deepEqual(lineup[0].feedback.categories.map((c) => c.key), ['story', 'pacing']);
+  assert.equal(lineup[0].feedback, undefined);
   assert.deepEqual(await notices(ben), [{ link: `/rough-cuts/events/${ev}`, detail: '"Night Clerk" is in the lineup for Rough Cuts Night: Winter Shorts. Second slot.' }]);
   assert.deepEqual(await notices(cy), [{ link: `/rough-cuts/events/${ev}`, detail: '"Tidewater" wasn\'t picked for Rough Cuts Night: Winter Shorts. Send it for the next night.' }]);
   assert.equal((await get(cy, '/rough-cut-events')).body[0].my_entry.host_note, 'Send it for the next night.');
@@ -211,4 +212,28 @@ test('the Super Admin uploads and changes an event cover picture; members cannot
   const row = await w.db.prepare('select cover, cover_url from rough_cut_events where id = ?1').bind(ev3).first();
   assert.deepEqual(row, { cover: null, cover_url: null });
   assert.equal((await get(ana, `/rough-cut-events/${ev3}`)).body.cover, null);
+});
+
+test('a replaced or removed cover takes its old files out of the pictures bucket; other files stay', async () => {
+  const id = crypto.randomUUID();
+  const store = new Set([
+    `pictures/rough_cut_event/${id}/banner/1200/oldfile12.webp`, `pictures/rough_cut_event/${id}/banner/600/oldfile12.webp`,
+    `originals/pictures/rough_cut_event/${id}/banner/oldfile12.jpg`,
+    `pictures/rough_cut_event/${id}/banner/1200/newfile34.webp`, `originals/pictures/rough_cut_event/${id}/banner/newfile34.jpg`,
+    `pictures/rough_cut_event/${crypto.randomUUID()}/banner/1200/oldfile12.webp`,
+  ]);
+  const MEDIA = {
+    list: async ({ prefix }) => ({ objects: [...store].filter((k) => k.startsWith(prefix)).map((key) => ({ key })), truncated: false }),
+    delete: async (keys) => { for (const k of [].concat(keys)) store.delete(k); },
+  };
+  const old = `rough_cut_event/${id}/banner/1200/oldfile12.webp`;
+  assert.equal(await dropOldCover({}, id, old, null), 0, 'without the bucket binding nothing happens');
+  assert.equal(await dropOldCover({ MEDIA }, id, old, old), 0, 'the same picture with a new crop keeps its files');
+  assert.equal(await dropOldCover({ MEDIA }, id, `rough_cut_event/${crypto.randomUUID()}/banner/1200/oldfile12.webp`, null), 0, 'only this event’s own files');
+  assert.equal(await dropOldCover({ MEDIA }, id, 'https://pictures.example/old.jpg', null), 0, 'an older cover link has no files here');
+  assert.equal(await dropOldCover({ MEDIA }, id, old, `rough_cut_event/${id}/banner/1200/newfile34.webp`), 3);
+  assert.deepEqual([...store].filter((k) => k.includes(id)).sort(), [`originals/pictures/rough_cut_event/${id}/banner/newfile34.jpg`, `pictures/rough_cut_event/${id}/banner/1200/newfile34.webp`]);
+  assert.equal(store.size, 3, 'another event’s file with the same name stays');
+  const broken = { list: async () => { throw new Error('R2 down'); }, delete: async () => {} };
+  assert.equal(await dropOldCover({ MEDIA: broken }, id, `rough_cut_event/${id}/banner/1200/newfile34.webp`, null), 0, 'a bucket error never stops the save');
 });

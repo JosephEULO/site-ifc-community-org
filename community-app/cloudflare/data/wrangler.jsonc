@@ -50,6 +50,9 @@
         // The front site's own database, only read here, for its sign-up cards (copied into onboarding_signups every 10 minutes).
         { "binding": "FRONT_DB", "database_name": "ifc-front-site", "database_id": "f31cbda6-4e2b-4cc1-93e0-1f51c533bc80" }
       ],
+      // The media Worker's bucket (ifc-media-staging), used only to remove a Rough Cuts event's old cover files when the
+      // cover is replaced or removed (Dec 2). Nothing is uploaded or read here; uploads still go through the media Worker.
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ifc-media-staging" }],
       "durable_objects": { "bindings": [{ "name": "PRESENCE", "class_name": "PresenceRoom" }] },
       "migrations": [{ "tag": "v1-presence", "new_sqlite_classes": ["PresenceRoom"] }],
       "routes": [{ "pattern": "api-staging.theindiefilmcollective.org", "custom_domain": true }],

@@ -64,14 +64,6 @@ async function cards(env, v, ids) {
     .map((p) => [p.id, { id: p.id, handle: p.handle, display_name: p.display_name, avatar: parse(p.avatar) }]));
 }
 
-/** Each film's latest feedback set (categories and questions), as the Share a rough cut form saved it. */
-async function latestConfigs(env, filmIds) {
-  if (!filmIds.length) return new Map();
-  const rows = await byIds(env, `select c.film_id, c.categories, c.questions from insight_configs c where c.film_id in ({ids})
-    and c.revision = (select max(x.revision) from insight_configs x where x.film_id = c.film_id)`, filmIds);
-  return new Map(rows.map((r) => [r.film_id, { categories: parse(r.categories) ?? [], questions: parse(r.questions) ?? [] }]));
-}
-
 /** The cover picture (migration 0024), or an older cover link shown as one. */
 const coverOf = (e) => parse(e.cover) ?? (e.cover_url ? { url: e.cover_url, focusX: 50, focusY: 50, zoom: 1 } : null);
 const eventRow = (e) => ({
@@ -99,12 +91,39 @@ async function setCover(env, actor, params, request) {
   const e = isId(params.id) ? await env.DB.prepare('select id, title, cover from rough_cut_events where id = ?1').bind(params.id).first() : null;
   if (!e) refuse("That event isn't here.");
   const cover = cleanCover((await readJson(request)).cover, e.id);
+  const before = parse(e.cover);
   await env.DB.batch([
     // A removed cover clears the older link too, so it doesn't come back.
     env.DB.prepare(`update rough_cut_events set cover = ?2, ${cover ? '' : 'cover_url = null, '}updated_at = ?3 where id = ?1`).bind(e.id, cover ? JSON.stringify(cover) : null, nowIso()),
     auditStatement(env, v.id, 'rough_cut_events', `${cover ? 'Changed' : 'Removed'} the cover picture of the Rough Cuts event "${e.title}"`, { kind: 'film', target: e.id }),
   ]);
+  await dropOldCover(env, e.id, before?.path, cover?.path);
   return json(true);
+}
+
+/** A replaced or removed cover's files leave the pictures bucket: every size the media Worker made and the original
+ *  (pictures/… and originals/pictures/…, the same file name). Needs the MEDIA bucket binding (staging); without it, or if
+ *  R2 says no, the old files stay, as before, and the new cover is saved all the same. */
+export async function dropOldCover(env, eventId, oldPath, newPath) {
+  if (!env.MEDIA || typeof oldPath !== 'string' || oldPath === newPath || !oldPath.startsWith(`rough_cut_event/${eventId}/`)) return 0;
+  const name = oldPath.split('/').pop().replace(/\.[a-z0-9]+$/i, '');
+  if (!/^[\w-]{8,}$/.test(name) || (typeof newPath === 'string' && newPath.includes(`/${name}.`))) return 0;
+  try {
+    const keys = [];
+    for (const prefix of [`pictures/rough_cut_event/${eventId}/`, `originals/pictures/rough_cut_event/${eventId}/`]) {
+      let cursor;
+      do {
+        const page = await env.MEDIA.list({ prefix, cursor, limit: 1000 });
+        for (const o of page.objects) if (o.key.split('/').pop().startsWith(`${name}.`)) keys.push(o.key);
+        cursor = page.truncated ? page.cursor : undefined;
+      } while (cursor);
+    }
+    if (keys.length) await env.MEDIA.delete(keys);
+    return keys.length;
+  } catch (err) {
+    console.log('Rough Cuts cover clean-up skipped:', err instanceof Error ? err.message : 'unknown error');
+    return 0;
+  }
 }
 
 /** The reader's own entry in each event (not withdrawn), newest first. */
@@ -164,12 +183,13 @@ async function getEvent(env, actor, params) {
   const filmIds = [...new Set(entries.map((n) => n.film_id))];
   // The films' own rule decides who can watch each one (films.js); a film the reader can't watch is left out of the lineup.
   const films = await readableIn(env, c, filmIds);
-  const [rows, configs, people, mine] = await Promise.all([filmRows(env, c, films), latestConfigs(env, filmIds), cards(env, v, entries.map((n) => n.member_id)), myEntries(env, v, [e.id])]);
+  // Each film's feedback questions live on its own page (Insight), so the event sends none of them.
+  const [rows, people, mine] = await Promise.all([filmRows(env, c, films), cards(env, v, entries.map((n) => n.member_id)), myEntries(env, v, [e.id])]);
   const raw = new Map(films.map((f) => [f.id, f]));
   const filmBy = new Map(rows.map((f) => [f.id, { ...f, ...pickInsight(raw.get(f.id)) }]));
   const entryOut = (n) => ({
     id: n.id, status: n.status, position: n.position, host_note: n.host_note, created_at: n.created_at, decided_at: n.decided_at,
-    member: people.get(n.member_id) ?? null, film: filmBy.get(n.film_id) ?? null, feedback: configs.get(n.film_id) ?? { categories: [], questions: [] },
+    member: people.get(n.member_id) ?? null, film: filmBy.get(n.film_id) ?? null,
   });
   const lineup = entries.filter((n) => n.status === 'approved' && filmBy.has(n.film_id)).map(entryOut);
   return json({ ...eventRow(e), approved_count: entries.filter((n) => n.status === 'approved').length, lineup, my_entry: mine.get(e.id) ?? null, ...(admin ? { entries: entries.map(entryOut) } : {}) });
@@ -182,8 +202,7 @@ async function myEligibleFilms(env, actor) {
   if (!v.signedIn) return json([]);
   const { results } = await env.DB.prepare(`select id, title, runtime_minutes, created_at from films where owner_id = ?1 and kind = 'rough_cut' and insight = 1
     and status = 'listed' order by created_at desc limit 50`).bind(v.id).all();
-  const configs = await latestConfigs(env, results.map((f) => f.id));
-  return json(results.map((f) => ({ ...f, feedback: configs.get(f.id) ?? { categories: [], questions: [] } })));
+  return json(results);
 }
 
 // The Super Admin's events ----------------------------------------------------------------------------------------------
