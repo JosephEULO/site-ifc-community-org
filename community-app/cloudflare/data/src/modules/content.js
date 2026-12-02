@@ -14,6 +14,7 @@ import {
 } from '../rules/content.js';
 import { viewerOf, canModerateSpace, looksAfterSpace, readablePosts, seePost, hydratePosts, loadPost, authorCards, commentRow, byIds } from '../posts.js';
 import { pushForNotificationStatements } from '../push.js';
+import { chapterWriteRefusal } from './chapters.js';
 
 export const FEED_PAGE = 50;
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
@@ -182,6 +183,8 @@ async function createPost({ env, actor, request }) {
       const space = isId(input.audience) ? await env.DB.prepare('select id, visibility, min_tier from spaces where id = ?1 and trashed_at is null').bind(input.audience).first() : null;
       if (!space) refuse("You can't post in that Space.");
       if (!(await canParticipate(env, v, space)) || !(await activityOn(env, space.id))) refuse(NOT_HERE);
+      // The chapter area rule (Chapters, migration 0029): only while its switch is on and the Space is a chapter's.
+      { const no = await chapterWriteRefusal(env, v, space.id); if (no) refuse(no); }
       spaceId = space.id;
       visibility = space.visibility === 'public' ? 'public' : space.visibility === 'members' ? 'members' : 'space';
     }
@@ -215,6 +218,8 @@ async function addComment({ env, actor, request, params }) {
     raiseProblems(richTextProblems(body, COMMENT_MAX, 'Comments'));
     const post = isId(params.id) ? await seePost(env, v, params.id) : null;
     if (!post) refuse(NOT_HERE);
+    // The chapter area rule (Chapters, migration 0029): only while its switch is on and the Space is a chapter's.
+    { const no = await chapterWriteRefusal(env, v, post.space_id); if (no) refuse(no); }
     const id = crypto.randomUUID();
     const now = nowIso();
     const asker = post.kind === 'question' ? post.author_id : null;
@@ -255,6 +260,8 @@ async function toggleReaction({ env, actor, request, params }) {
     } else {
       if (!post) refuse(NOT_HERE);
       if (v.gone) refuse('This account was deleted.');
+      // The chapter area rule (Chapters, migration 0029): only while its switch is on and the Space is a chapter's.
+      { const no = await chapterWriteRefusal(env, v, post.space_id); if (no) refuse(no); }
       await env.DB.batch([
         env.DB.prepare('insert into reactions (post_id, profile_id, kind, created_at) values (?1, ?2, ?3, ?4)').bind(post.id, v.id, kind, nowIso()),
         ...notifyStatements(env, post.author_id, 'reaction', v.id, { post: post.id, reaction: kind }),
@@ -286,6 +293,8 @@ async function toggleCommentReaction({ env, actor, request, params }) {
     } else {
       if (v.gone) refuse('This account was deleted.');
       if (c.hidden_at !== null) refuse('Restore the comment before reacting to it.');
+      // The chapter area rule (Chapters, migration 0029): only while its switch is on and the Space is a chapter's.
+      { const no = await chapterWriteRefusal(env, v, post.space_id); if (no) refuse(no); }
       await env.DB.prepare('insert into comment_reactions (comment_id, profile_id, kind, created_at) values (?1, ?2, ?3, ?4)').bind(c.id, v.id, kind, nowIso()).run();
     }
     const out = await loadPost(env, v, post.id);

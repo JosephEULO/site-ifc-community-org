@@ -213,6 +213,64 @@ test('coordinators: picked by the Super Admin, they moderate the Space, edit the
   assert.deepEqual(errors(await post(queens, `/chapters/${NYC}/join`)), ['This chapter is for filmmakers in its area. Its coordinators can invite you.'], 'a hold keeps them out of joining');
 });
 
+test('the area rule in the chapter’s Space: a member from the area writes; a visitor reads only; an invited member writes; a hold keeps a member out', async () => {
+  const p = await makePost(brooklyn, NYC_SPACE);
+  // From the area: post, comment, react.
+  assert.equal((await post(brooklyn, '/posts', { body: 'Shoot Friday?', audience: NYC_SPACE })).status, 200);
+  assert.equal((await post(brooklyn, `/posts/${p}/comments`, { body: 'Count me in' })).status, 200);
+  // A visitor (Columbus, no invite now): every write in the Space is refused, with the chapter's words.
+  assert.deepEqual(errors(await post(columbus, '/posts', { body: 'Hello', audience: NYC_SPACE })), [AREA_NO]);
+  assert.deepEqual(errors(await post(columbus, `/posts/${p}/comments`, { body: 'Hi' })), [AREA_NO]);
+  assert.deepEqual(errors(await post(columbus, `/posts/${p}/react`, { kind: 'applause' })), [AREA_NO]);
+  assert.equal((await get(columbus, `/posts/${p}`)).status, 200, 'visitors still read');
+  const ev = await makeEvent(NYC_SPACE);
+  assert.deepEqual(errors(await post(columbus, `/events/${ev}/rsvp`, { status: 'going' })), [AREA_NO]);
+  assert.equal((await post(brooklyn, `/events/${ev}/rsvp`, { status: 'going' })).body, 'going');
+  const made = await post(columbus, '/events', { title: 'Ohio comes to NYC', kind: 'Meetup', startsAt: new Date(Date.now() + 9 * DAY).toISOString(), endsAt: null,
+    location: 'Brooklyn', online: false, spaceId: NYC_SPACE, summary: 'A visit from Ohio to Brooklyn.', description: '', status: 'scheduled' });
+  assert.deepEqual(errors(made), [AREA_NO]);
+  // Outside the chapter's Space nothing changes.
+  assert.equal((await post(columbus, '/posts', { body: 'Hello crew', audience: OTHER_SPACE })).status, 200);
+  // Leeds (no invite) is refused too; the Super Admin always takes part.
+  assert.deepEqual(errors(await post(visitorMember, `/posts/${p}/comments`, { body: 'Hi from Leeds' })), [AREA_NO]);
+  assert.equal((await post(admin, `/posts/${p}/comments`, { body: 'Welcome all' })).status, 200);
+
+  // Invited: Columbus writes like a local, and can join.
+  assert.equal((await post(coord, `/chapters/${NYC}/access`, { profileId: columbus.id, allowed: true })).body, true);
+  assert.equal((await post(columbus, `/posts/${p}/comments`, { body: 'Thanks for the invite' })).status, 200);
+  assert.equal((await post(columbus, `/events/${ev}/rsvp`, { status: 'interested' })).body, 'interested');
+  assert.equal((await post(columbus, `/chapters/${NYC}/join`)).body, true);
+
+  // Held: Queens lives in Queens but is kept out.
+  assert.deepEqual(errors(await post(queens, `/posts/${p}/comments`, { body: 'Hello' })), [AREA_NO]);
+  assert.deepEqual(errors(await post(queens, '/posts', { body: 'Hello', audience: NYC_SPACE })), [AREA_NO]);
+  // Lifting the hold: their place decides again.
+  assert.equal((await post(admin, `/chapters/${NYC}/access`, { profileId: queens.id, allowed: null })).body, true);
+  assert.equal((await audits('Stopped keeping Quinn Queens out of the New York City chapter')).length, 1);
+  assert.equal((await post(queens, `/posts/${p}/comments`, { body: 'Back in' })).status, 200);
+});
+
+test('poll votes and answer upvotes in the chapter’s Space follow the area rule (Code check L1)', async () => {
+  const poll = await makePost(brooklyn, NYC_SPACE);
+  { const r = await post(brooklyn, `/posts/${poll}/poll`, { options: ['Friday', 'Saturday'] }); assert.equal(r.status, 200, JSON.stringify(r.body)); }
+  assert.deepEqual(errors(await post(visitorMember, `/posts/${poll}/poll/vote`, { choice: 1 })), [AREA_NO]);
+  { const r = await post(queens, `/posts/${poll}/poll/vote`, { choice: 1 }); assert.equal(r.status, 200, JSON.stringify(r.body)); }
+
+  const q = await makePost(brooklyn, NYC_SPACE, 'question');
+  const answer = (await post(queens, `/posts/${q}/comments`, { body: 'Try the Navy Yard' })).body.id;
+  assert.deepEqual(errors(await post(visitorMember, `/comments/${answer}/answer-vote`, { up: true })), [AREA_NO]);
+  assert.equal((await post(brooklyn, `/comments/${answer}/answer-vote`, { up: true })).body, true);
+  assert.equal((await post(columbus, `/comments/${answer}/answer-vote`, { up: true })).body, true, 'invited');
+  // Taking a vote back is always allowed.
+  assert.equal((await post(visitorMember, `/comments/${answer}/answer-vote`, { up: false })).body, true);
+
+  // Switching the module off: nothing changes for anyone again.
+  await setModule('chapters', false);
+  assert.equal((await post(visitorMember, `/posts/${poll}/poll/vote`, { choice: 1 })).status, 200);
+  assert.equal((await post(visitorMember, `/comments/${answer}/answer-vote`, { up: true })).body, true);
+  await setModule('chapters', true);
+});
+
 test('taking the coordinator role away takes back only what it gave; a deleted account forgets its chapters', async () => {
   // Brooklyn already belonged to the Space: made coordinator, then removed, they stay a member there.
   assert.equal((await post(admin, `/chapters/${NYC}/coordinators`, { profileId: brooklyn.id })).body, true);

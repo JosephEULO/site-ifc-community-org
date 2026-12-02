@@ -11,6 +11,7 @@ import { rolesOf } from '../profiles.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
 import { detectLang } from '../rules/content.js';
 import { viewerOf, canModerateSpace, looksAfterSpace, readablePostSql, readablePosts, seePost, hydratePosts, byIds } from '../posts.js';
+import { chapterWriteRefusal } from './chapters.js';
 
 export const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 export const run = async (fn) => {
@@ -530,6 +531,8 @@ async function voteInPoll({ env, actor, params, request }) {
       refuse("That isn't one of the choices.");
     }
     await guardModule(env, v, 'polls');
+    // The chapter area rule (Chapters, migration 0029): only while its switch is on and the Space is a chapter's.
+    { const no = await chapterWriteRefusal(env, v, p.space_id); if (no) refuse(no); }
     await env.DB.prepare(`insert into poll_votes (post_id, profile_id, idx, created_at) values (?1, ?2, ?3, ?4)
       on conflict (post_id, profile_id) do update set idx = excluded.idx, created_at = excluded.created_at`).bind(p.id, v.id, choice, nowIso()).run();
     return json(null);
@@ -592,6 +595,8 @@ async function voteAnswer({ env, actor, params, request }) {
     const p = c ? await seePost(env, v, c.post_id) : null;
     const seen = c && p && (await env.DB.prepare(`select 1 from comments c where c.id = ?1 and ${commentSeenSql(v, p.space_id)}`).bind(c.id).first());
     if (!seen || p.kind !== 'question' || c.author_id === v.id) refuse('You can’t vote up your own answer.');
+    // The chapter area rule (Chapters, migration 0029): only while its switch is on and the Space is a chapter's.
+    { const no = await chapterWriteRefusal(env, v, p.space_id); if (no) refuse(no); }
     await env.DB.prepare('insert into answer_votes (comment_id, profile_id, created_at) values (?1, ?2, ?3) on conflict do nothing').bind(c.id, v.id, nowIso()).run();
     return json(true);
   });

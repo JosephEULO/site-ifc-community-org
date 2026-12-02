@@ -13,6 +13,7 @@ import { cleanRichText, richTextProblems, detectLang } from '../rules/content.js
 import { viewerOf, canModerateSpace, looksAfterSpace, byIds } from '../posts.js';
 import { moduleOn } from '../modules.js';
 import { pushForNotificationStatements } from '../push.js';
+import { chapterWriteRefusal } from './chapters.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -371,6 +372,8 @@ async function createEvent({ env, actor, request }) {
     if (mode === 'none') refuse('Hosting events comes with the Filmmaker membership and up.');
     const i = await checkEventInput(env, d);
     checkEventSpace(ctx, i.spaceId, mode);
+    // The chapter area rule (Chapters, migration 0029): only while its switch is on and the Space is a chapter's.
+    { const no = await chapterWriteRefusal(env, v, i.spaceId); if (no) refuse(no); }
     const approval = mode === 'direct' ? 'approved' : 'pending';
     // The insert's triggers: check_rich_text cleans the details, the events module switch, set_lang.
     guardModule(ctx);
@@ -404,6 +407,8 @@ async function saveEvent({ env, actor, request, params }) {
     if (i.spaceId) await loadSpaces(env, ctx, [{ space_id: i.spaceId }]);
     if (i.spaceId !== e.space_id && i.spaceId != null && hostMode(ctx, i.spaceId) === 'none') refuse('Choose a Space you can post events in.');
     if (i.spaceId !== e.space_id) checkEventSpace(ctx, i.spaceId, hostMode(ctx, i.spaceId));
+    // Moving an event into a chapter's Space follows the chapter's area rule, as creating one there does.
+    if (i.spaceId !== e.space_id) { const no = await chapterWriteRefusal(env, v, i.spaceId); if (no) refuse(no); }
     const publisher = v.staff || (e.space_id != null && canModerateSpace(v, e.space_id) && (i.spaceId == null || canModerateSpace(v, i.spaceId)));
     const approval = publisher ? e.approval : e.approval === 'approved' || e.approval === 'declined' ? 'pending' : e.approval;
     const { statements } = await updateStatements(env, ctx, e, {
@@ -577,6 +582,8 @@ async function setRsvp({ env, actor, request, params }) {
     guardModule(ctx);
     // "RSVP for yourself to events you can see"
     if (!canSee(ctx, e)) refuse(UNAVAILABLE);
+    // The chapter area rule (Chapters, migration 0029): only while its switch is on and the Space is a chapter's.
+    { const no = await chapterWriteRefusal(env, v, e.space_id); if (no) refuse(no); }
     let status = wanted;
     if (wanted === 'going' && old?.status !== 'going' && e.capacity != null && rsvps.filter((r) => r.status === 'going').length >= e.capacity) status = 'waitlist';
     const createdAt = old && old.status === status ? old.created_at : stamp();
