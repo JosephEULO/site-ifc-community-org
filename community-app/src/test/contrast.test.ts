@@ -34,7 +34,7 @@ const grounds = ['ink', 'surface', 'surface-2', 'field', 'tungsten-soft', 'proje
 const texts = ['text', 'muted', 'tungsten', 'projector', 'danger', 'success', 'love', 'cat-actor', 'cat-artist', 'cat-filmmaker'];
 
 it('the dark theme block matches the default tokens', () => {
-  for (const name of [...grounds, ...texts, 'line', 'field-line']) {
+  for (const name of [...grounds, ...texts, 'line', 'field-line', 'menu-heading']) {
     const def = css.match(new RegExp(`@theme \\{[\\s\\S]*?--color-${name}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1];
     expect(token('dark', name), name).toBe(def);
   }
@@ -51,6 +51,10 @@ for (const theme of ['dark', 'light'] as const) {
     it('page-colour text on gold buttons reads at 4.5:1 or more', () => {
       expect(ratio(token(theme, 'ink'), token(theme, 'tungsten'))).toBeGreaterThanOrEqual(4.5);
       expect(ratio(token(theme, 'ink'), token(theme, 'projector'))).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it('the side menu section headings (gold) read at 4.5:1 or more on the side menu and the page', () => {
+      for (const g of ['sidebar', 'ink', 'surface']) expect(ratio(token(theme, 'menu-heading'), token(theme, g)), g).toBeGreaterThanOrEqual(4.5);
     });
 
     it('main text at 70% opacity still reads at 4.5:1 or more', () => {

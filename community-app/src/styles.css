@@ -54,6 +54,9 @@
 
   /* Light-theme pass (Nov 27): colours that used to be written straight into components. Dark values are the old ones. */
   --color-sidebar: #0b0b0c;        /* Studio side menu ground */
+  /* Side menu section headings (People, Meetups, Gigs...): the brand gold, never the member's accent (Joey, Nov 30:
+     "The section headings get the gold color"). Light theme uses the darkened gold so it reads on the pale menu. */
+  --color-menu-heading: #fcc01a;
   --color-on-gold: #0b0b0d;        /* text on the bright gold (selected menu item, selected tab) */
   --color-live-text: #ff8a8d;      /* LIVE labels */
   --color-live-text-strong: #ffb3b5;
@@ -104,6 +107,7 @@
   --color-cat-artist: #5a4ba3;
   --color-cat-filmmaker: #836102;
   --color-sidebar: #efeae1;
+  --color-menu-heading: #836102;
   --color-on-gold: #17161b;
   --color-live-text: #b3161c;
   --color-live-text-strong: #9e1318;
@@ -142,6 +146,7 @@
   --color-cat-artist: #b7aee3;
   --color-cat-filmmaker: #fcc01a;
   --color-sidebar: #0b0b0c;
+  --color-menu-heading: #fcc01a;
   --color-on-gold: #0b0b0d;
   --color-live-text: #ff8a8d;
   --color-live-text-strong: #ffb3b5;

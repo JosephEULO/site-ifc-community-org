@@ -124,7 +124,7 @@ function GroupedNav({ groups, current, label, variant, item }: {
               aria-controls={listId}
               aria-disabled={holdsCurrent || undefined}
               onClick={() => { if (!holdsCurrent) setGroupOpen(key, !open); }}
-              className="flex items-center justify-between gap-2 px-3 py-1 text-start text-[11px] font-semibold uppercase tracking-[0.12em] text-muted transition-colors hover:text-text aria-disabled:cursor-default aria-disabled:hover:text-muted"
+              className="flex items-center justify-between gap-2 px-3 py-1 text-start text-[11px] font-semibold uppercase tracking-[0.12em] text-menu-heading transition-colors hover:text-text aria-disabled:cursor-default aria-disabled:hover:text-menu-heading"
             >
               <span className="min-w-0 break-words">{t(`Groups.${g.id}`, { defaultValue: g.label })}</span>
               <Icon name="chevron" className={clsx('size-3.5 shrink-0 transition-transform duration-150', open ? '' : '-rotate-90 rtl:rotate-90')} />

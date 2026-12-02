@@ -42,6 +42,8 @@ describe('Grouped menu', () => {
     const side = await sidebar();
     for (const name of ['People', 'Meetups', 'Gigs', 'Showcase', 'Level-Up', 'You', 'Staff']) {
       expect(await within(side).findByRole('button', { name }, W)).toHaveAttribute('aria-expanded', 'true');
+      // Joey, Nov 30: "The section headings get the gold color" (the brand gold token, dark and light).
+      expect(within(side).getByRole('button', { name })).toHaveClass('text-menu-heading');
     }
     const user = userEvent.setup();
     await user.click(within(side).getByRole('button', { name: 'Showcase' }));
