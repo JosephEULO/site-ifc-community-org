@@ -10,7 +10,7 @@ import { DESKTOP_MENU_GROUPS, PHONE_MENU_GROUPS } from '@/core/modules/groups';
 export const STUDIO_MENU: { id: string; moduleIds: string[] }[] = [
   // Joey's Discover mockup (2026-11-16): Connections sits under Members.
   { id: 'main', moduleIds: ['feed', 'lounge', 'discover', 'members', 'connections'] },
-  { id: 'browse', moduleIds: ['actors', 'above-the-line', 'below-the-line', 'spaces', 'projects', 'events', 'rough-cuts', 'lab'] },
+  { id: 'browse', moduleIds: ['actors', 'above-the-line', 'below-the-line', 'spaces', 'projects', 'events', 'chapters', 'rough-cuts', 'lab'] },
   { id: 'work', moduleIds: ['challenges', 'casting', 'jobs', 'screening', 'resources', 'talent', 'fiscal'] },
   { id: 'you', moduleIds: ['messages', 'notifications', 'saved', 'perks', 'help', 'report-bug'] },
   { id: 'staff', moduleIds: ['moderation', 'support', 'admin'] },

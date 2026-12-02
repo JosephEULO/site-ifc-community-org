@@ -42,7 +42,8 @@
     "report-bug": "Report a Bug",
     "moderation": "Moderation",
     "support": "Support Inbox",
-    "admin": "Admin"
+    "admin": "Admin",
+    "chapters": "Chapters"
   },
   "UserMenu": {
     "accountMenu": "Account menu",

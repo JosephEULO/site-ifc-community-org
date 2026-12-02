@@ -24,3 +24,8 @@ Button.displayName = 'Button';
 export function ButtonLink({ variant = 'primary', className, ...props }: LinkProps & { variant?: Variant }) {
   return <Link className={clsx(base, variants[variant], className)} {...props} />;
 }
+
+/** A button-looking link to another site (the public site's sign-up, for one). */
+export function ButtonAnchor({ variant = 'primary', className, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { variant?: Variant }) {
+  return <a className={clsx(base, variants[variant], className)} {...props} />;
+}

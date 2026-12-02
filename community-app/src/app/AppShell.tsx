@@ -5,7 +5,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import { useViewer } from '@/core/auth/useViewer';
 import { activeModuleId, menuModules, type FeatureModule } from '@/core/modules/registry';
-import { ButtonLink, Icon, IfcLogo, QuietBoundary, Skeleton } from '@/design-system';
+import { ButtonAnchor, ButtonLink, Icon, IfcLogo, QuietBoundary, Skeleton } from '@/design-system';
 import { navIcon } from './navIcon';
 import { BACKEND } from '@/core/api/backend';
 import { AccountMenu, SessionSync } from '@/features/account/SessionSync';
@@ -37,6 +37,8 @@ import { useNavLabels } from './navLabels';
 import { useSession } from '@/core/auth/session';
 import { ViewAsBanner, ViewAsSync } from './ViewAs';
 import { PendingCheckInRedirect } from '@/features/engagement/pendingCheckIn';
+import { ChapterSiteGate, useChapterSite } from '@/features/chapters/ChapterSite';
+import { onboardingUrl } from '@/core/chapters/site';
 
 const SITE_NAME = 'Indie Film Collective';
 
@@ -152,9 +154,11 @@ export function AppShell() {
   const layout = useLayout();
   const calm = layout === 'calm';
   const studio = layout === 'studio';
+  const site = useChapterSite();
   // The header's menu carries the Admin link in the Studio layout (UserMenu) and on the live site (AccountMenu); the
-  // preview's account switcher outside Studio doesn't, so Admin stays in the main menu there.
-  const modules = menuModules(viewer, studio || BACKEND !== 'mock');
+  // preview's account switcher outside Studio doesn't, so Admin stays in the main menu there. On a chapter's site the
+  // chapter's own page switches count too.
+  const modules = menuModules(viewer, studio || BACKEND !== 'mock', site.slug ? site.chapter : null);
   // Four tabs plus More; if a tab module is switched off, the next module moves up.
   const ordered = [...modules.filter((m) => m.mobileTab), ...modules.filter((m) => !m.mobileTab)];
   const tabs = ordered.slice(0, 4);
@@ -223,7 +227,9 @@ export function AppShell() {
             <div className="hidden lg:block" />
             <div className="flex items-center gap-3">
               {!viewer.member && <Link to="/sign-in" className="label-caps hidden text-muted hover:text-tungsten md:inline">{t('AppShell.signIn')}</Link>}
-              {!viewer.member && <ButtonLink to="/join" className="hidden px-4 py-2.5 sm:inline-flex">{t('AppShell.joinFree')}</ButtonLink>}
+              {!viewer.member && (site.slug
+                ? <ButtonAnchor href={onboardingUrl(site.slug)} className="hidden px-4 py-2.5 sm:inline-flex">{t('AppShell.joinFree')}</ButtonAnchor>
+                : <ButtonLink to="/join" className="hidden px-4 py-2.5 sm:inline-flex">{t('AppShell.joinFree')}</ButtonLink>)}
               {viewer.member && !calm && (
                 <Link to={`/members/${viewer.member.handle}`} className="label-caps hidden text-muted hover:text-tungsten md:inline">{t('AppShell.myProfile')}</Link>
               )}
@@ -244,7 +250,7 @@ export function AppShell() {
               <QuietBoundary name="LocationPrompt"><LocationPrompt /></QuietBoundary>
               <QuietBoundary name="LiveNowBar"><LiveNowBar /></QuietBoundary>
               <Suspense fallback={<PageLoading />}>
-                <Outlet />
+                <ChapterSiteGate><Outlet /></ChapterSiteGate>
               </Suspense>
               <QuietBoundary name="SiteFooter"><SiteFooter /></QuietBoundary>
             </m.div>

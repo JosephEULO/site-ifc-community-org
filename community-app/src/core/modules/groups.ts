@@ -40,8 +40,8 @@ export const MODULE_GROUPS: readonly ModuleGroup[] = [
     moduleIds: ['members', 'member_location', 'member_card_links', 'search_member_cards', 'online_dots', 'talent', 'connections', 'role_colors', 'badges', 'luminary_badge', 'member_score'],
     menuIds: ['members', 'actors', 'above-the-line', 'below-the-line', 'talent', 'connections'] },
   { id: 'rooms_events', label: 'Meetups',
-    moduleIds: ['events', 'events_one_line_filters', 'event_cards', 'cinematic_event_page', 'event_networking', 'engagement_tracker', 'live', 'realtime_video'],
-    menuIds: ['spaces', 'events'] },
+    moduleIds: ['events', 'events_one_line_filters', 'event_cards', 'cinematic_event_page', 'event_networking', 'engagement_tracker', 'live', 'realtime_video', 'chapters', 'guest_preview'],
+    menuIds: ['spaces', 'events', 'chapters'] },
   { id: 'work', label: 'Gigs',
     moduleIds: ['projects', 'member_projects', 'project_details', 'casting', 'jobs', 'job_images', 'listing_archive', 'fiscal_sponsorship'],
     menuIds: ['projects', 'casting', 'jobs', 'fiscal'] },
@@ -81,7 +81,7 @@ const menuOf = (...ids: ModuleGroupId[]) => ids.flatMap((id) => MODULE_GROUPS.fi
 /** Option A, phones: five headings, so the More sheet stays short. */
 export const PHONE_MENU_GROUPS: readonly MenuGroupDef[] = [
   { id: 'everyday', label: null, menuIds: menuOf('everyday') },
-  { id: 'community', label: 'Community', menuIds: ['members', 'actors', 'above-the-line', 'below-the-line', 'connections', 'spaces', 'events'] },
+  { id: 'community', label: 'Community', menuIds: ['members', 'actors', 'above-the-line', 'below-the-line', 'connections', 'spaces', 'events', 'chapters'] },
   { id: 'make', label: 'Make & Gigs', menuIds: ['projects', 'casting', 'jobs', 'talent', 'challenges', 'screening', 'rough-cuts', 'fiscal'] },
   { id: 'learn', label: 'Level-Up', menuIds: menuOf('learn') },
   { id: 'you', label: 'You', menuIds: menuOf('you') },

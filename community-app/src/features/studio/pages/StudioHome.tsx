@@ -10,6 +10,7 @@ import { HomeFeed } from '../home/HomeFeed';
 import { HomeHero } from '../home/HomeHero';
 import { LabCard, MembersOnline, UpcomingEvents } from '../home/HomeRail';
 import { useT } from '@/core/i18n';
+import { ChapterCards } from '@/features/chapters/ChapterCards';
 
 /**
  * Studio Home (Joey's mockup, 2026-11-15). Desktop: the hero and tiles over the feed and a middle column, with a
@@ -44,6 +45,8 @@ export function StudioHome() {
           <div className="flex min-w-0 flex-col gap-4 lg:col-span-2 xl:col-start-1 xl:row-start-1">
             <HomeHero onShare={compose} />
             <HomeAdmin actions={toolbar} />
+            {/* Chapter cards (Joey, Nov 20): one per open chapter, each opening the chapter's own site. */}
+            <ChapterCards />
           </div>
           <div className="min-w-0 lg:col-start-1 lg:row-start-2">
             <HomeFeed onCompose={compose} />

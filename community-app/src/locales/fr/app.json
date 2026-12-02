@@ -84,7 +84,8 @@
     "saved": "Enregistrés",
     "help": "Aide",
     "report-bug": "Signaler un bug",
-    "admin": "Admin"
+    "admin": "Admin",
+    "chapters": "Antennes"
   },
   "ModulesShort": {
     "lab": "Lab"

@@ -42,7 +42,8 @@
     "report-bug": "Relatar um erro",
     "moderation": "Moderação",
     "support": "Caixa de suporte",
-    "admin": "Admin"
+    "admin": "Admin",
+    "chapters": "Capítulos"
   },
   "UserMenu": {
     "accountMenu": "Menu da conta",

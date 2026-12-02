@@ -18,6 +18,7 @@
       "outreach": "Newsletter et notifications push",
       "keys": "Clés API",
       "frontsite": "Site public",
+      "chapters": "Antennes",
       "rolecolors": "Couleurs des rôles",
       "networking": "Event Networking",
       "engagement": "Participation"
@@ -434,6 +435,14 @@
     "front_site": {
       "label": "Panneau du site public",
       "description": "Administration, Site public : un interrupteur pour chaque section du site public (www.theindiefilmcollective.org), de Notre raison d’être à Rejoindre. L’éteindre masque seulement le panneau ; le site public garde les derniers choix enregistrés. Activé au départ."
+    },
+    "chapters": {
+      "label": "Antennes",
+      "description": "Antennes locales, chacune avec son propre site : New York City, New Jersey, Chicago, Philadelphia, Orlando, Las Vegas, London, Paris, Bangkok et Brazil. Chacune commence fermée. Les désactiver les masque ; rien n’est supprimé."
+    },
+    "guest_preview": {
+      "label": "Aperçu invité",
+      "description": "Les visiteurs non connectés peuvent parcourir les sites des antennes que vous autorisez dans Admin, Antennes. Ils ne peuvent ni publier, ni commenter, ni réagir, ni envoyer de message, ni rejoindre un Space, et chaque bouton pour rejoindre mène à l’inscription du site public."
     },
     "role_colors": {
       "label": "Couleurs des rôles",
@@ -2014,5 +2023,59 @@
       },
       "ownPreview": "Pas encore d’en-tête personnalisé : le site affiche le sien."
     }
+  },
+  "Chapters": {
+    "title": "Antennes",
+    "intro": "Les antennes locales du Collective, chacune avec son propre site, sur la même app et la même base de données. Configurez chacune, ouvrez-la quand elle a ses membres fondateurs, et choisissez les pages de son site et ses coordinateurs. Les coordinateurs modifient la description et la couverture de leur antenne, et modèrent son Space tant qu’ils la coordonnent.",
+    "off": "Les antennes sont désactivées : vous seul pouvez les voir.",
+    "addChapter": "Ajouter une antenne",
+    "addTitle": "Ajouter une antenne",
+    "editTitle": "Modifier l’antenne {{name}}",
+    "formDescription": "Le sous-domaine est l’adresse propre de l’antenne. Son Space réunit les publications et les événements de l’antenne. Les heures de son site s’affichent dans son fuseau horaire, et il s’ouvre dans sa langue tant que le visiteur n’en choisit pas une autre.",
+    "name": "Nom",
+    "slug": "Sous-domaine",
+    "description": "Description",
+    "space": "Space de l’antenne",
+    "noSpace": "Pas encore de Space",
+    "spaceHint": "Les coordinateurs deviennent modérateurs de ce Space : ils peuvent épingler des publications et créer ses événements.",
+    "save": "Enregistrer",
+    "add": "Ajouter l’antenne",
+    "listLabel": "Antennes dans l’ordre",
+    "memberCount_one": "{{n}} membre",
+    "memberCount_other": "{{n}} membres",
+    "linkedSpace": "Space : {{name}}",
+    "noSpaceYet": "Pas encore de Space",
+    "moveUp": "Monter {{name}}",
+    "moveDown": "Descendre {{name}}",
+    "edit": "Modifier",
+    "editLabel": "Modifier l’antenne {{name}}",
+    "remove": "Supprimer",
+    "removeLabel": "Supprimer l’antenne {{name}}",
+    "removeConfirm": "Supprimer l’antenne {{name}} ? Ses membres et coordinateurs la quittent, et son Space et ses événements restent.",
+    "removeYes": "Oui, la supprimer",
+    "coordinators": "Coordinateurs",
+    "noCoordinators": "Aucun coordinateur pour l’instant.",
+    "coordinatorsOf": "Coordinateurs de l’antenne {{name}}",
+    "aMember": "Un membre",
+    "removeCoordinator": "Retirer {{name}} des coordinateurs",
+    "addCoordinator": "Ajouter un coordinateur",
+    "pickMember": "Choisir un membre",
+    "makeCoordinator": "Nommer coordinateur",
+    "area": "Zone",
+    "timeZone": "Fuseau horaire",
+    "language": "Langue",
+    "open": "Ouverte",
+    "openHint": "Les antennes fermées ne sont visibles que par vous et leurs coordinateurs. Ouvrez-la quand elle a ses membres fondateurs.",
+    "guestPreview": "Aperçu invité",
+    "guestPreviewHint": "Les visiteurs non connectés peuvent parcourir son site (avec le module Aperçu invité activé). Ils ne peuvent ni publier, ni commenter, ni rejoindre quoi que ce soit, et chaque bouton pour rejoindre mène à l’inscription du site public.",
+    "pages": "Pages de son site ({{on}} sur {{all}})",
+    "pagesHint": "Une page s’affiche sur le site de l’antenne quand elle est activée ici et dans Modules. Rough Cuts et Challenges sont sur le site du festival.",
+    "pagesOf": "Pages du site de l’antenne {{name}}",
+    "isOpen": "Ouverte",
+    "isClosed": "Fermée",
+    "guestsOn": "Les invités peuvent parcourir",
+    "guestsOff": "Membres seulement",
+    "previewHere": "Voir ici",
+    "guestModuleOff": "L’aperçu invité est désactivé : les invités ne voient que la page d’accueil de chaque antenne."
   }
 }

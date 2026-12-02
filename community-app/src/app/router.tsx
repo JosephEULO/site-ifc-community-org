@@ -11,6 +11,7 @@ import { NotFound } from '@/features/misc/NotFound';
 import { RouteError } from '@/features/misc/RouteError';
 import { ModuleGate } from '@/features/misc/ModuleGate';
 import { ByLayout } from './studio/ByLayout';
+import { ChapterJoinRedirect, ChapterSiteProvider, useChapterSite } from '@/features/chapters/ChapterSite';
 const StudioHome = lazy(() => import('@/features/studio/pages/StudioHome').then((m) => ({ default: m.StudioHome })));
 const StudioLounge = lazy(() => import('@/features/studio/pages/StudioLounge').then((m) => ({ default: m.StudioLounge })));
 const StudioMembers = lazy(() => import('@/features/studio/pages/StudioMembers').then((m) => ({ default: m.StudioMembers })));
@@ -76,6 +77,14 @@ const FiscalPage = lazy(() => import('@/features/fiscal/FiscalPage').then((m) =>
 const FiscalApplyPage = lazy(() => import('@/features/fiscal/FiscalApplyPage').then((m) => ({ default: m.FiscalApplyPage })));
 const FiscalProjectPage = lazy(() => import('@/features/fiscal/FiscalProjectPage').then((m) => ({ default: m.FiscalProjectPage })));
 const ReportCardPage = lazy(() => import('@/features/reportCard/ReportCardPage').then((m) => ({ default: m.ReportCardPage })));
+const ChaptersPage = lazy(() => import('@/features/chapters/ChaptersPages').then((m) => ({ default: m.ChaptersPage })));
+const ChapterPage = lazy(() => import('@/features/chapters/ChaptersPages').then((m) => ({ default: m.ChapterPage })));
+const ChapterHome = lazy(() => import('@/features/chapters/ChaptersPages').then((m) => ({ default: m.ChapterHome })));
+
+function SiteHome({ home }: { home: React.ReactNode }) {
+  const site = useChapterSite();
+  return site.slug ? <ChapterHome /> : <>{home}</>;
+}
 const PerksPage = lazy(() => import('@/features/perks/PerksPage').then((m) => ({ default: m.PerksPage })));
 const ConnectionsPage = lazy(() => import('@/features/connections/ConnectionsPage').then((m) => ({ default: m.ConnectionsPage })));
 const ReportCardCompanyPage = lazy(() => import('@/features/reportCard/ReportCardCompanyPage').then((m) => ({ default: m.ReportCardCompanyPage })));
@@ -88,12 +97,13 @@ const AdminPage = lazy(() => import('@/features/admin/AdminPage').then((m) => ({
 export const routes: RouteObject[] = [
   {
     path: '/',
-    element: <AppShell />,
+    element: <ChapterSiteProvider><AppShell /></ChapterSiteProvider>,
     // A crash anywhere shows a calm message instead of the raw error (inside the site when the page fails, full page
     // when the shell itself does).
     errorElement: <RouteError />,
     children: [{ errorElement: <RouteError />, children: [
-      { index: true, element: <ByLayout studio={<StudioHome />}><HomePage /></ByLayout> },
+      // On a chapter's site (Nov 20) the home is that chapter's page; elsewhere the community's home.
+      { index: true, element: <SiteHome home={<ByLayout studio={<StudioHome />}><HomePage /></ByLayout>} /> },
       { path: 'spaces', element: <ByLayout studio={<StudioSpaces />}><SpacesPage /></ByLayout> },
       // Links in notifications can't carry ?tab= (the database keeps them to plain paths).
       { path: 'spaces/invites', element: <Navigate to="/spaces?tab=invites" replace /> },
@@ -106,7 +116,8 @@ export const routes: RouteObject[] = [
       { path: 'guides/:handle', element: <GuideProfilePage /> },
       { path: 'me/edit', element: <ProfileEditorPage /> },
       { path: 'members/:handle/edit', element: <ProfileEditorPage /> },
-      { path: 'join', element: <JoinPage /> },
+      // On a chapter's site, joining is the public site's sign-up (Joey, Nov 20).
+      { path: 'join', element: <ChapterJoinRedirect><JoinPage /></ChapterJoinRedirect> },
       { path: 'sign-in', element: <SignInPage /> },
       { path: 'forgot-password', element: <ForgotPasswordPage /> },
       { path: 'reset-password', element: <ResetPasswordPage /> },
@@ -133,6 +144,9 @@ export const routes: RouteObject[] = [
       { path: 'resources', element: <ModuleGate id="resources"><ResourcesPage /></ModuleGate> },
       // Distributor report card (Builder 3, 2026-11-16): inside the Resource Library; it gates itself like Fiscal Sponsorship.
       { path: 'resources/report-card', element: <ModuleGate id="resources"><ReportCardPage /></ModuleGate> },
+      // Chapters (Joey, Nov 18): the pages gate themselves so the Super Admin can set them up while it's off.
+      { path: 'chapters', element: <ChaptersPage /> },
+      { path: 'chapters/:slug', element: <ChapterPage /> },
       // Member perks (Builder 3, 2026-11-16): gates itself so the Super Admin can set it up while it's off.
       { path: 'perks', element: <PerksPage /> },
       // Connections (Builder 2, 2026-11-16): your connections, requests received, and requests sent.

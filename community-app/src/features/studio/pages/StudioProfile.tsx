@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { MyBadgesCard } from '../../badges/MyBadgesCard';
 import { PinnedBadges } from '../../badges/PinnedBadges';
+import { ProfileChapters } from '../../chapters/ProfileChapters';
 import { MemberScoreCard } from '../../memberScore/MemberScoreCard';
 import { EngagementCard } from '@/features/engagement/EngagementCard';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router';
@@ -79,7 +80,7 @@ export function StudioProfile() {
 
       <StudioTabs tabs={shown.map((id) => ({ id, label: t(`Page.tabs.${id}`) }))} current={current} onChange={setTab} label={t('Page.tabsLabel', { name: member.displayName })} />
 
-      {current === 'overview' && <div {...panel('overview')}>{isOwner && <MemberScoreCard className="mb-5" />}<EngagementCard memberId={member.id} className="mb-5" /><PinnedBadges memberId={member.id} className="mb-5" />{isOwner && <MyBadgesCard className="mb-5" />}<ProfileOverview member={member} isOwner={isOwner} editTo={editTo} projects={projects} onTab={setTab} canArrange={canEdit} startArranging={params.get('arrange') === '1'} /></div>}
+      {current === 'overview' && <div {...panel('overview')}>{isOwner && <MemberScoreCard className="mb-5" />}<EngagementCard memberId={member.id} className="mb-5" /><PinnedBadges memberId={member.id} className="mb-5" />{isOwner && <MyBadgesCard className="mb-5" />}<ProfileChapters memberId={member.id} isOwner={isOwner} className="mb-5" /><ProfileOverview member={member} isOwner={isOwner} editTo={editTo} projects={projects} onTab={setTab} canArrange={canEdit} startArranging={params.get('arrange') === '1'} /></div>}
       {current === 'projects' && <div {...panel('projects')}><ProjectsPanel projects={projects} isOwner={isOwner} /></div>}
       {current === 'work' && (
         <div {...panel('work')}>

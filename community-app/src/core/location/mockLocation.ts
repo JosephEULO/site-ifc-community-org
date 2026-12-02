@@ -21,6 +21,17 @@ function keep(next: Record<string, SavedPlace>) {
   places = next;
   try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* private window: memory only */ }
 }
+/**
+ * A member's place for the preview's area checks: the saved one, or for the sample members their profile line
+ * ("Brooklyn, NY"), read with the few states the sample uses.
+ */
+const SAMPLE_STATES: Record<string, string> = { NY: 'New York', NJ: 'New Jersey', PA: 'Pennsylvania', IL: 'Illinois', FL: 'Florida', NV: 'Nevada', CA: 'California' };
+export function placeForChapters(memberId: string): MemberPlace | null {
+  const saved = all()[memberId];
+  if (saved) return saved;
+  const m = /^(.+),\s*([A-Z]{2})$/.exec(store.byId(memberId)?.location?.trim() ?? '');
+  return m && SAMPLE_STATES[m[2]!] ? { countryCode: 'US', region: SAMPLE_STATES[m[2]!]!, city: m[1]!.trim() } : null;
+}
 export function resetDemoPlaces() { places = null; try { localStorage.removeItem(KEY); } catch { /* ignore */ } }
 
 const delay = <T,>(v: T): Promise<T> => new Promise((r) => setTimeout(() => r(v), 40));

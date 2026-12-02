@@ -18,6 +18,7 @@
       "outreach": "Newsletter & push",
       "keys": "API keys",
       "frontsite": "Front site",
+      "chapters": "Chapters",
       "rolecolors": "Role colors",
       "networking": "Event Networking",
       "engagement": "Engagement"
@@ -434,6 +435,14 @@
     "front_site": {
       "label": "Front site panel",
       "description": "Admin, Front site: a switch for each section of the public front site (www.theindiefilmcollective.org), from Our purpose to Join. Turning this off only hides the panel; the front site keeps the last saved choices. Starts on."
+    },
+    "chapters": {
+      "label": "Chapters",
+      "description": "Local chapters, each with its own site: New York City, New Jersey, Chicago, Philadelphia, Orlando, Las Vegas, London, Paris, Bangkok and Brazil. Each starts closed. Turning this off hides them; nothing is deleted."
+    },
+    "guest_preview": {
+      "label": "Guest preview",
+      "description": "Visitors who aren’t signed in can look around the chapter sites you allow in Admin, Chapters. They can’t post, comment, react, message or join a Space, and every join button goes to the public site’s sign-up."
     },
     "role_colors": {
       "label": "Role colors",
@@ -2014,5 +2023,59 @@
       },
       "ownPreview": "No custom header yet: the front site shows its own."
     }
+  },
+  "Chapters": {
+    "title": "Chapters",
+    "intro": "Local chapters of the Collective, each with its own site on the same app and database. Set each one up, open it when it has founding members, pick which pages its site shows and its Coordinators. Coordinators edit their chapter’s description and cover, and moderate its Space while they coordinate it.",
+    "off": "Chapters are switched off, so only you can see them.",
+    "addChapter": "Add chapter",
+    "addTitle": "Add a chapter",
+    "editTitle": "Edit the {{name}} chapter",
+    "formDescription": "The subdomain is the chapter’s own address. Its Space holds the chapter’s posts and events. Times on its site show in its time zone, and it opens in its language until a visitor picks one.",
+    "name": "Name",
+    "slug": "Subdomain",
+    "description": "Description",
+    "space": "Chapter Space",
+    "noSpace": "No Space yet",
+    "spaceHint": "Coordinators become moderators of this Space, so they can pin posts and create its events.",
+    "save": "Save",
+    "add": "Add chapter",
+    "listLabel": "Chapters in order",
+    "memberCount_one": "{{n}} member",
+    "memberCount_other": "{{n}} members",
+    "linkedSpace": "Space: {{name}}",
+    "noSpaceYet": "No Space yet",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "edit": "Edit",
+    "editLabel": "Edit the {{name}} chapter",
+    "remove": "Remove",
+    "removeLabel": "Remove the {{name}} chapter",
+    "removeConfirm": "Remove the {{name}} chapter? Its members and coordinators are let go, and its Space and events stay.",
+    "removeYes": "Yes, remove it",
+    "coordinators": "Coordinators",
+    "noCoordinators": "No coordinators yet.",
+    "coordinatorsOf": "Coordinators of the {{name}} chapter",
+    "aMember": "A member",
+    "removeCoordinator": "Remove {{name}} as coordinator",
+    "addCoordinator": "Add a coordinator",
+    "pickMember": "Pick a member",
+    "makeCoordinator": "Make coordinator",
+    "area": "Area",
+    "timeZone": "Time zone",
+    "language": "Language",
+    "open": "Open",
+    "openHint": "Closed chapters show only to you and their coordinators. Open it once it has founding members.",
+    "guestPreview": "Guest preview",
+    "guestPreviewHint": "Visitors who aren’t signed in can look around its site (with the Guest preview module on). They can’t post, comment or join anything, and every join button goes to the public site’s sign-up.",
+    "pages": "Pages on its site ({{on}} of {{all}})",
+    "pagesHint": "A page shows on the chapter’s site when it’s on here and on in Modules. Rough Cuts and Challenges live on the festival site.",
+    "pagesOf": "Pages on the {{name}} chapter’s site",
+    "isOpen": "Open",
+    "isClosed": "Closed",
+    "guestsOn": "Guests can look around",
+    "guestsOff": "Members only",
+    "previewHere": "Preview here",
+    "guestModuleOff": "Guest preview is switched off, so guests see each chapter’s front page only."
   }
 }

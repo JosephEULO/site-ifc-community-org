@@ -2,6 +2,8 @@ import { ConnectButton } from '@/features/connections/ConnectButton';
 import { useQuery } from '@tanstack/react-query';
 import { MyBadgesCard } from '../badges/MyBadgesCard';
 import { PinnedBadges } from '../badges/PinnedBadges';
+import { ProfileChapterInvite } from '../chapters/ChapterAccess';
+import { ProfileChapters } from '../chapters/ProfileChapters';
 import { MemberScoreCard } from '../memberScore/MemberScoreCard';
 import { EngagementCard } from '@/features/engagement/EngagementCard';
 import clsx from 'clsx';
@@ -88,6 +90,10 @@ export function ProfilePage() {
       {/* Badges (Nov 17): pinned ones for everyone; the member's own full set, private, only to them. */}
       <PinnedBadges memberId={member.id} />
       {isOwner && <MyBadgesCard />}
+      {/* Chapters (Nov 18): the chapters they joined; on their own profile, choosing them. */}
+      <ProfileChapters memberId={member.id} isOwner={isOwner} />
+      {/* Invites (Nov 20: "Unless invited"): the Super Admin and a chapter's coordinators invite a member from elsewhere. */}
+      <ProfileChapterInvite memberId={member.id} memberName={member.displayName} />
 
       <ProfileSections member={member} isOwner={isOwner} posts={posts} canArrange={canEditMemberProfile(viewer, member)} onSaved={() => void refresh({ ok: true })} startArranging={params.get('arrange') === '1'} />
     </div>

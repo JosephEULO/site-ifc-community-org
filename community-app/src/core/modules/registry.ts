@@ -7,6 +7,7 @@ import type { Viewer } from '../types';
 import { canAccessAdmin, canModerate, isSuperAdmin } from '../permissions';
 import { adminStore, type CommunityModuleId } from '../api/adminStore';
 import { canReviewReports } from '../api/mockApi';
+import { chapterModuleOn, type Chapter } from '../chapters/types';
 
 export type IconName = 'home' | 'spaces' | 'lounge' | 'lab' | 'members' | 'projects' | 'events' | 'talent' | 'messages' | 'moderation' | 'admin' | 'help' | 'support' | 'search' | 'saved' | 'discover' | 'resources' | 'casting' | 'jobs' | 'screening' | 'challenges' | 'roughcuts' | 'heart' | 'masks' | 'chair' | 'gear' | 'spark' | 'link' | 'bug';
 
@@ -44,6 +45,8 @@ export const featureModules: FeatureModule[] = [
   { id: 'screening', switchId: 'screening', label: 'Screening room', path: '/screening', icon: 'screening', enabled: true, status: 'live-demo' },
   { id: 'rough-cuts', switchId: 'rough_cuts', label: 'Rough Cuts', path: '/rough-cuts', icon: 'roughcuts', enabled: true, status: 'live-demo', visibleTo: (v) => Boolean(v.member) },
   { id: 'events', switchId: 'events', label: 'Events', path: '/events', icon: 'events', enabled: true, status: 'live-demo' },
+  // Chapters (Joey, Nov 18): local chapters of the one Collective. Starts off; the Super Admin sees it to set it up.
+  { id: 'chapters', switchId: 'chapters', label: 'Chapters', path: '/chapters', icon: 'spaces', enabled: true, status: 'live-demo', previewWhenOff: isSuperAdmin },
   // One page with Actors and Crew tabs (Joey, 2026-11-13: "cast" means people already picked for roles).
   { id: 'talent', switchId: 'talent', label: 'Actors & Crew', path: '/talent', icon: 'talent', enabled: true, status: 'live-demo' },
   { id: 'resources', switchId: 'resources', label: 'Resources', path: '/resources', icon: 'resources', enabled: true, status: 'live-demo' },
@@ -71,8 +74,13 @@ export function activeModuleId(pathname: string, modules: FeatureModule[]): stri
   return matches.sort((a, b) => b.path.length - a.path.length)[0]?.id;
 }
 
-export function visibleModules(viewer: Viewer): FeatureModule[] {
-  return featureModules.filter((m) => m.enabled && (!m.switchId || adminStore.isModuleOn(m.switchId) || Boolean(m.previewWhenOff?.(viewer))) && (m.visibleTo ? m.visibleTo(viewer) : true));
+/**
+ * The menu for this viewer. On a chapter's site (Chapters, Nov 20), a page also needs the chapter's own switch: the
+ * community switch and the chapter's both on. Rough Cuts and Challenges link to the festival site instead.
+ */
+export function visibleModules(viewer: Viewer, chapter?: Pick<Chapter, 'modules'> | null): FeatureModule[] {
+  return featureModules.filter((m) => m.enabled && (!m.switchId || adminStore.isModuleOn(m.switchId) || Boolean(m.previewWhenOff?.(viewer))) && (m.visibleTo ? m.visibleTo(viewer) : true)
+    && (!chapter || (chapterModuleOn(chapter, m.id) && !FESTIVAL_MODULES.has(m.id))));
 }
 
 /**
@@ -89,7 +97,8 @@ export function adminInProfileMenu(viewer: Viewer): boolean {
  * profile menu. `profileMenuShowsAdmin` is false where the header has no menu with the Admin link (the preview's
  * account switcher outside the Studio layout), so Admin is never left without a way in.
  */
-export function menuModules(viewer: Viewer, profileMenuShowsAdmin = true): FeatureModule[] {
-  const modules = visibleModules(viewer);
+export function menuModules(viewer: Viewer, profileMenuShowsAdmin = true, chapter?: Pick<Chapter, 'modules'> | null): FeatureModule[] {
+  const modules = visibleModules(viewer, chapter);
   return profileMenuShowsAdmin && adminInProfileMenu(viewer) ? modules.filter((m) => m.id !== 'admin') : modules;
 }
+const FESTIVAL_MODULES = new Set(['rough-cuts', 'challenges']);

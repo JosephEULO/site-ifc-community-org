@@ -18,6 +18,7 @@ import { LineIcon } from '../events/icons';
 import { pickMembers, useMembersById } from '@/core/members/useMembersById';
 import { kindText, stageText } from '../terms';
 import { fmtDate, fmtList, fmtNumber, useT } from '@/core/i18n';
+import { useChapterSite } from '@/features/chapters/ChapterSite';
 
 const SHOWN_ONLINE = 5;
 
@@ -137,7 +138,8 @@ function LabCard() {
 
 export function LoungeSide() {
   const { viewer } = useViewer();
-  const modules = visibleModules(viewer);
+  const site = useChapterSite();
+  const modules = visibleModules(viewer, site.slug ? site.chapter : null);
   const on = (id: string) => modules.some((m) => m.id === id);
   const { data: events = [] } = useQuery({ queryKey: ['events'], queryFn: getEvents });
   const { data: projects = [] } = useQuery({ queryKey: ['projects'], queryFn: getProjects });

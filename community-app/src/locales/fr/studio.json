@@ -42,7 +42,8 @@
     "report-bug": "Signaler un bug",
     "moderation": "Modération",
     "support": "Boîte d’assistance",
-    "admin": "Admin"
+    "admin": "Admin",
+    "chapters": "Antennes"
   },
   "UserMenu": {
     "accountMenu": "Menu du compte",

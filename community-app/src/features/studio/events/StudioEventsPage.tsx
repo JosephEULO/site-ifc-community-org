@@ -21,6 +21,7 @@ import { EventCard, EventCategories, FeaturedEventBanner, HostButton, MyEvents, 
 import { MonthCalendar } from './MonthCalendar';
 import { eventTabText } from '../terms';
 import { fmtDate, useT } from '@/core/i18n';
+import { ChapterEventSelect, useChapterEventFilter } from '@/features/chapters/ChapterEventFilter';
 
 const PAGE = 6;
 const CALENDAR_ID = 'events-calendar';
@@ -56,10 +57,12 @@ export function StudioEventsPage() {
   const [shown, setShown] = useState(PAGE);
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<CommunityEvent | null>(null);
+  // Chapters (Joey, Nov 18): a chapter's events are the events in its Space.
+  const chapter = useChapterEventFilter();
 
   const now = new Date();
   const choose = (id: EventTabId) => { setTab(id); setDay(null); setShown(PAGE); };
-  const clear = () => { setQuery(''); setLocation(''); setDates(''); setDay(null); setShown(PAGE); };
+  const clear = () => { setQuery(''); setLocation(''); setDates(''); setDay(null); chapter.setSlug(''); setShown(PAGE); };
   const cities = useMemo(() => [...new Set(entries.filter((x) => !x.event.online).map((x) => cityOf(x.event.location)).filter((c) => c && !/^online$/i.test(c)))].sort((a, b) => a.localeCompare(b)), [entries]);
   const featuredIds = entries.filter((x) => x.featuredRank != null).sort((a, b) => a.featuredRank! - b.featuredRank!).map((x) => x.event.id);
 
@@ -70,9 +73,10 @@ export function StudioEventsPage() {
     if (q && !`${e.title} ${e.summary} ${e.location}`.toLowerCase().includes(q)) return false;
     if (location === 'online' && !isOnline(e)) return false;
     if (location && location !== 'online' && cityOf(e.location) !== location) return false;
+    if (chapter.spaceId && e.spaceId !== chapter.spaceId) return false;
     return matchesDates(e, dates, now);
   });
-  const filtered = Boolean(q || location || dates || day);
+  const filtered = Boolean(q || location || dates || day || chapter.spaceId);
   const past = found.filter((x) => isOver(x.event, now.getTime())).reverse();
 
   // The Featured banner: the team's first pick still to come, otherwise the next event that's going ahead.
@@ -149,6 +153,7 @@ export function StudioEventsPage() {
                 <option value="">{t('Page.allDates')}</option>
                 {DATE_FILTERS.map((d) => <option key={d} value={d}>{t(`Page.dates.${d}`)}</option>)}
               </select>
+              <ChapterEventSelect filter={chapter} onChange={() => setShown(PAGE)} />
               <div role="group" aria-label={t('Page.layout')} className="flex rounded-lg border border-line bg-surface p-0.5">
                 {(['grid', 'list'] as const).map((l) => (
                   <button key={l} type="button" aria-pressed={layout === l} aria-label={l === 'grid' ? t('Page.grid') : t('Page.list')} onClick={() => setLayout(l)}

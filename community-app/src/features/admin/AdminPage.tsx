@@ -25,6 +25,7 @@ import { GuidesPanel } from './GuidesPanel';
 import { LivePanel } from './LivePanel';
 import { ApiKeysPanel } from './ApiKeysPanel';
 import { FrontSitePanel } from './FrontSitePanel';
+import { ChaptersPanel } from './ChaptersPanel';
 import { NewsletterPanel } from '@/features/outreach/NewsletterPanel';
 import { RoleColorsPanel } from '@/features/networking/RoleColorsPanel';
 import { EventNetworkingPanel } from '@/features/networking/EventNetworkingPanel';
@@ -54,6 +55,8 @@ const sections = [
   { id: 'networking', superAdminOnly: true },
   // Engagement Tracker (Joey, Nov 30): event check-ins and card shares. Shown only while its switch is on.
   { id: 'engagement', superAdminOnly: true, module: 'engagement_tracker' },
+  // Chapters (Joey, Nov 18): setting chapters up and picking coordinators is the Super Admin's.
+  { id: 'chapters', superAdminOnly: true },
   { id: 'keys' },
 ] as const;
 type SectionId = (typeof sections)[number]['id'];
@@ -136,6 +139,7 @@ export function AdminPage() {
       {current === 'rolecolors' && <RoleColorsPanel />}
       {current === 'networking' && <EventNetworkingPanel />}
       {current === 'engagement' && <EngagementPanel />}
+      {current === 'chapters' && <ChaptersPanel />}
       {current === 'keys' && <ApiKeysPanel />}
     </div>
   );

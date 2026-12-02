@@ -18,6 +18,7 @@
       "outreach": "Newsletter e notificações push",
       "keys": "Chaves de API",
       "frontsite": "Site público",
+      "chapters": "Capítulos",
       "rolecolors": "Cores das funções",
       "networking": "Event Networking",
       "engagement": "Engajamento"
@@ -434,6 +435,14 @@
     "front_site": {
       "label": "Painel do site público",
       "description": "Administração, Site público: um interruptor para cada seção do site público (www.theindiefilmcollective.org), de Nosso propósito a Participe. Desligar só esconde o painel; o site público mantém as últimas escolhas salvas. Começa ligado."
+    },
+    "chapters": {
+      "label": "Capítulos",
+      "description": "Capítulos locais, cada um com seu próprio site: New York City, New Jersey, Chicago, Philadelphia, Orlando, Las Vegas, London, Paris, Bangkok e Brazil. Cada um começa fechado. Desligar esconde os capítulos; nada é apagado."
+    },
+    "guest_preview": {
+      "label": "Visita de convidado",
+      "description": "Visitantes sem login podem ver os sites dos capítulos que você permitir em Admin, Capítulos. Eles não podem publicar, comentar, reagir, mandar mensagens nem entrar em um Space, e cada botão de entrar leva ao cadastro do site público."
     },
     "role_colors": {
       "label": "Cores das funções",
@@ -2014,5 +2023,59 @@
       },
       "ownPreview": "Ainda sem cabeçalho personalizado: o site mostra o seu."
     }
+  },
+  "Chapters": {
+    "title": "Capítulos",
+    "intro": "Os capítulos locais do Collective, cada um com seu próprio site, no mesmo app e no mesmo banco de dados. Configure cada um, abra-o quando tiver membros fundadores e escolha as páginas do site dele e os coordenadores. Os coordenadores editam a descrição e a capa do seu capítulo e moderam o Space dele enquanto o coordenam.",
+    "off": "Os capítulos estão desativados, então só você pode vê-los.",
+    "addChapter": "Adicionar capítulo",
+    "addTitle": "Adicionar um capítulo",
+    "editTitle": "Editar o capítulo {{name}}",
+    "formDescription": "O subdomínio é o endereço próprio do capítulo. O Space reúne as publicações e os eventos do capítulo. Os horários do site aparecem no fuso dele, e ele abre no idioma dele até o visitante escolher outro.",
+    "name": "Nome",
+    "slug": "Subdomínio",
+    "description": "Descrição",
+    "space": "Space do capítulo",
+    "noSpace": "Ainda sem Space",
+    "spaceHint": "Os coordenadores passam a moderar este Space, então podem fixar publicações e criar os eventos dele.",
+    "save": "Salvar",
+    "add": "Adicionar capítulo",
+    "listLabel": "Capítulos em ordem",
+    "memberCount_one": "{{n}} membro",
+    "memberCount_other": "{{n}} membros",
+    "linkedSpace": "Space: {{name}}",
+    "noSpaceYet": "Ainda sem Space",
+    "moveUp": "Subir {{name}}",
+    "moveDown": "Descer {{name}}",
+    "edit": "Editar",
+    "editLabel": "Editar o capítulo {{name}}",
+    "remove": "Remover",
+    "removeLabel": "Remover o capítulo {{name}}",
+    "removeConfirm": "Remover o capítulo {{name}}? Os membros e coordenadores saem dele, e o Space e os eventos continuam.",
+    "removeYes": "Sim, remover",
+    "coordinators": "Coordenadores",
+    "noCoordinators": "Ainda não há coordenadores.",
+    "coordinatorsOf": "Coordenadores do capítulo {{name}}",
+    "aMember": "Um membro",
+    "removeCoordinator": "Remover {{name}} como coordenador",
+    "addCoordinator": "Adicionar um coordenador",
+    "pickMember": "Escolha um membro",
+    "makeCoordinator": "Tornar coordenador",
+    "area": "Área",
+    "timeZone": "Fuso horário",
+    "language": "Idioma",
+    "open": "Aberto",
+    "openHint": "Capítulos fechados só aparecem para você e os coordenadores deles. Abra quando tiver membros fundadores.",
+    "guestPreview": "Visita de convidado",
+    "guestPreviewHint": "Visitantes sem login podem ver o site dele (com o módulo Visita de convidado ligado). Eles não podem publicar, comentar nem entrar em nada, e cada botão de entrar leva ao cadastro do site público.",
+    "pages": "Páginas do site ({{on}} de {{all}})",
+    "pagesHint": "Uma página aparece no site do capítulo quando está ligada aqui e em Módulos. Rough Cuts e Challenges ficam no site do festival.",
+    "pagesOf": "Páginas do site do capítulo {{name}}",
+    "isOpen": "Aberto",
+    "isClosed": "Fechado",
+    "guestsOn": "Convidados podem ver",
+    "guestsOff": "Só membros",
+    "previewHere": "Ver aqui",
+    "guestModuleOff": "A visita de convidado está desligada, então os convidados só veem a página inicial de cada capítulo."
   }
 }

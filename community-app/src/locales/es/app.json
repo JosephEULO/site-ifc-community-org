@@ -84,7 +84,8 @@
     "saved": "Guardados",
     "help": "Ayuda",
     "report-bug": "Reportar un error",
-    "admin": "Admin"
+    "admin": "Admin",
+    "chapters": "Capítulos"
   },
   "ModulesShort": {
     "lab": "Lab"

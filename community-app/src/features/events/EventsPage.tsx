@@ -26,6 +26,7 @@ import { TranslatedText } from '@/features/languages/Translated';
 import { isModuleOn } from '@/core/api';
 import { EventCheckInPanel } from '@/features/engagement/EventCheckInPanel';
 import { CinematicEventCard } from './CinematicEvent';
+import { ChapterEventSelect, useChapterEventFilter } from '@/features/chapters/ChapterEventFilter';
 
 /** One event: its banner, picture and details, and for whoever may change it an About editor and an Admin section. */
 export function EventCard({ event: e, onEdit, standalone = false, locked = false }: { event: CommunityEvent; onEdit: () => void; /** On the event's own page: a taller banner, the title as the page heading. */ standalone?: boolean; /** A Lab event seen from outside the Lab: no details or RSVP (Joey, 2026-11-16). */ locked?: boolean }) {
@@ -120,14 +121,18 @@ export function EventsPage() {
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<CommunityEvent | null>(null);
   const { t } = useT('events');
+  // Chapters (Joey, Nov 18): a chapter's events are the events in its Space.
+  const chapter = useChapterEventFilter();
+  const shown = chapter.spaceId ? data?.filter((e) => e.spaceId === chapter.spaceId) : data;
   return (
     <div>
       <PageHeader eyebrow={t('EventsPage.eyebrow')} title={t('EventsPage.title')} actions={<div className="flex flex-wrap items-center gap-3">{COMMUNITY_IS_DEMO && <MockBadge>{t('EventsPage.preview')}</MockBadge>}{canManageCommunityContent(viewer) && <Button type="button" onClick={() => setCreating(true)}>{t('EventsPage.create')}</Button>}</div>}>
         {t('EventsPage.intro')}
       </PageHeader>
+      {chapter.chapters.length > 0 && <div className="mb-4 flex flex-wrap items-center gap-2"><ChapterEventSelect filter={chapter} /></div>}
       <ul className="flex flex-col gap-4">
         {isLoading && [0, 1].map((i) => <li key={i}><Skeleton className="h-28" /></li>)}
-        {data?.map((e, i) => <li key={e.id}><Reveal index={i}><EventCard event={e} onEdit={() => setEditing(e)} /></Reveal></li>)}
+        {shown?.map((e, i) => <li key={e.id}><Reveal index={i}><EventCard event={e} onEdit={() => setEditing(e)} /></Reveal></li>)}
       </ul>
       {creating && <EventFormDialog onClose={() => setCreating(false)} />}
       {editing && <EventFormDialog event={editing} onClose={() => setEditing(null)} />}

@@ -1,3 +1,4 @@
+import { ChapterCards } from '@/features/chapters/ChapterCards';
 import { useQuery } from '@tanstack/react-query';
 import { useLayout } from '@/core/layout';
 import { MemberScoreCard } from '../memberScore/MemberScoreCard';
@@ -273,6 +274,7 @@ export function HomePage() {
       <div className="flex flex-col gap-10">
         <CalmWelcome />
         <HomeAdmin />
+        <ChapterCards />
         <div className="grid grid-cols-[minmax(0,1fr)] gap-12 xl:grid-cols-[minmax(0,640px)_240px] xl:justify-between">
           <section aria-labelledby="feed-heading" className="flex min-w-0 flex-col gap-6">
             <h2 id="feed-heading" className="sr-only">{t('HomePage.feed')}</h2>
@@ -299,6 +301,8 @@ export function HomePage() {
     <div className="flex flex-col gap-8">
       <Welcome />
       <HomeAdmin />
+      {/* Chapter cards (Joey, Nov 20): one per open chapter, each opening the chapter's own site. */}
+      <ChapterCards />
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_320px]">
         <section aria-labelledby="feed-heading" className="flex min-w-0 flex-col gap-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
