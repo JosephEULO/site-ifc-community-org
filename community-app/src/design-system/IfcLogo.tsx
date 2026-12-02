@@ -4,7 +4,7 @@ import { adminStore } from '@/core/api/adminStore';
 import logoHero from '@/assets/brand/ifc-logo-hero.webp';
 import logoHeroBody from '@/assets/brand/ifc-logo-hero-body.webp';
 import logoHeroArm from '@/assets/brand/ifc-logo-hero-arm.webp';
-import logoLight from '@/assets/brand/ifc-logo-light.webp';
+import logoLight from '@/assets/brand/ifc-logo-light-plain.webp';
 import logoMonoSvg from '@/assets/brand/ifc-logo.svg?raw';
 
 /**
@@ -12,7 +12,10 @@ import logoMonoSvg from '@/assets/brand/ifc-logo.svg?raw';
  * clapper over white "indie film" with a red dot and gold "COLLECTIVE", on a transparent background. Nothing in it is
  * redrawn or traced. The app's gold, --color-gold #FCC01A, is sampled from this file, so the buttons, badges and accents
  * match it. Its white words need a dark background, so on the light theme his earlier light-background logo is still
- * used until there is a light version of this one. The earlier clapper trace (ifc-logo-clapper*.svg, Nov 17) and the
+ * used until there is a light version of this one. Its gold corner brackets are taken off (Joey, Dec 2: "On the now logo,
+ * remove the brackets"): ifc-logo-light-plain is his light logo with only the four brackets erased and the empty edges
+ * trimmed; nothing else in it is changed. The bracketed file (ifc-logo-light.webp) is kept for going back.
+ * The earlier clapper trace (ifc-logo-clapper*.svg, Nov 17) and the
  * older logos are kept for going back but not imported.
  * If an image can't load in some host page, the plain one-colour vector logo takes its place.
  *
@@ -25,7 +28,7 @@ import logoMonoSvg from '@/assets/brand/ifc-logo.svg?raw';
  * ((hover: hover) and (pointer: fine)) and never under reduced motion. Switch off, or the light logo: the single image.
  */
 export const IFC_LOGO_RATIO = 760 / 790;
-const LIGHT_LOGO_RATIO = 1930 / 631;
+const LIGHT_LOGO_RATIO = 1743 / 594;
 const CLAP_QUERY = '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
 
 function canClap(): boolean {
@@ -82,8 +85,8 @@ export function IfcLogo({ className, title = 'Indie Film Collective', onLight = 
     <img
       src={onLight ? logoLight : logoHero}
       alt={title}
-      width={onLight ? 480 : 760}
-      height={onLight ? 157 : 790}
+      width={onLight ? 433 : 760}
+      height={onLight ? 148 : 790}
       decoding="async"
       onError={() => setFailed(true)}
       className={className}
