@@ -146,7 +146,7 @@ export function ChatPane({ id, onBack, onClosed, onCall }: { id: string; onBack?
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); } }}
             placeholder={t('Chat.placeholder')}
-            className="min-h-10 flex-1 resize-none rounded-full border border-line bg-surface-2 px-4 py-2.5 text-sm text-text placeholder:text-muted focus:border-tungsten/70 focus:outline-none"
+            className="min-h-10 flex-1 resize-none rounded-full border border-line bg-[var(--color-input)] px-4 py-2.5 text-sm text-text placeholder:text-muted focus:border-tungsten/70 focus:outline-none"
           />
           <button type="submit" disabled={busy || !text.trim()} aria-label={t('Chat.send')} className="grid h-10 w-12 shrink-0 place-items-center rounded-lg bg-tungsten text-ink transition hover:brightness-110 disabled:opacity-50">
             <StudioIcon name="send" className="size-5" />

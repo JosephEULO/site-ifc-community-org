@@ -23,7 +23,7 @@ const STAGES = ['Development', 'Pre-production', 'Production', 'Post-production'
 const placeholder = (alt: string): MockStill => ({ from: '#4a3a1c', to: '#0b0b0d', alt });
 /** How tall the post box starts (it grows with the words). Was 7rem; Joey asked for it taller, Nov 27. */
 const COMPOSER_MIN_HEIGHT = '13rem';
-const fieldClass = 'w-full border border-line bg-surface-2 px-3 py-2.5 text-sm placeholder:text-muted focus:border-tungsten focus:outline-none';
+const fieldClass = 'w-full border border-line bg-[var(--color-input)] px-3 py-2.5 text-sm placeholder:text-muted focus:border-tungsten focus:outline-none';
 
 /** `room`: the Room the box was opened from, so it's in the picker even when the list of Rooms you can post in doesn't have it. */
 export function ComposerDialog({ open, onOpenChange, defaultAudience, room }: { open: boolean; onOpenChange: (open: boolean) => void; defaultAudience?: string; room?: ComposerRoom }) {
@@ -289,7 +289,7 @@ function Composer({ defaultAudience, room, onDone }: { defaultAudience?: string;
                     ? <Button type="button" variant="ghost" className="px-3 py-1.5" onClick={() => setPollOptions((list) => [...list, ''])}>{t('Composer.addChoice')}</Button>
                     : <span className="text-xs text-muted">{t('Composer.maxChoices', { count: POLL_LIMITS.maxOptions })}</span>}
                   <label className="flex items-center gap-2 text-xs text-muted">{t('Composer.closes')}
-                    <select value={pollDays} onChange={(e) => setPollDays(e.target.value)} className="border border-line bg-surface-2 px-2 py-1.5 text-sm text-text">
+                    <select value={pollDays} onChange={(e) => setPollDays(e.target.value)} className="border border-line bg-[var(--color-input)] px-2 py-1.5 text-sm text-text">
                       <option value="0">{t('Composer.never')}</option><option value="1">{t('Composer.inDays', { count: 1 })}</option><option value="3">{t('Composer.inDays', { count: 3 })}</option><option value="7">{t('Composer.inAWeek')}</option><option value="30">{t('Composer.inDays', { count: 30 })}</option>
                     </select>
                   </label>
@@ -323,7 +323,7 @@ function Composer({ defaultAudience, room, onDone }: { defaultAudience?: string;
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-3">
             <label htmlFor={audienceId} className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{t('Composer.audience')}</label>
-            <select id={audienceId} value={audience} onChange={(e) => setAudience(e.target.value)} className="min-w-0 max-w-full border border-line bg-surface-2 px-3 py-2 text-sm focus:border-tungsten focus:outline-none">
+            <select id={audienceId} value={audience} onChange={(e) => setAudience(e.target.value)} className="min-w-0 max-w-full border border-line bg-[var(--color-input)] px-3 py-2 text-sm focus:border-tungsten focus:outline-none">
               <option value="public">{t('Composer.audiencePublic')}</option>
               <option value="members">{t('Composer.audienceMembers')}</option>
               {spaces.length > 0 && (
