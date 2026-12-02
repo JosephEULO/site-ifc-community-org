@@ -67,14 +67,14 @@ export const setShowCard: typeof Mock.setShowCard = async (_claimed, on) => {
   return r.ok ? ok(r.value.show_card) : fail(r.error);
 };
 
-interface CardRowOut { member_id: string; own: boolean; shown_to_members: boolean; check_ins: number; cards_shared: number; cards_received: number; people_met: number; joined?: number; first_check_in_at: string | null; last_check_in_at: string | null }
+interface CardRowOut { member_id: string; own: boolean; shown_to_members: boolean; check_ins: number; cards_shared: number; cards_received: number; people_met: number; joined?: number | null; first_check_in_at: string | null; last_check_in_at: string | null }
 export const getEngagementCard: typeof Mock.getEngagementCard = async (_claimed, memberId) => {
   const r = await call<CardRowOut | null>(`/engagement/profiles/${id(memberId)}`);
   if (!r.ok) return fail(r.error);
   const v = r.value;
   const value: EngagementCard | null = v ? {
     memberId: v.member_id, own: v.own, shownToMembers: v.shown_to_members, checkIns: v.check_ins, cardsShared: v.cards_shared,
-    cardsReceived: v.cards_received, peopleMet: v.people_met, joined: v.joined ?? 0, firstCheckInAt: v.first_check_in_at, lastCheckInAt: v.last_check_in_at,
+    cardsReceived: v.cards_received, peopleMet: v.people_met, joined: v.joined ?? null, firstCheckInAt: v.first_check_in_at, lastCheckInAt: v.last_check_in_at,
   } : null;
   return ok(value);
 };

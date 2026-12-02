@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -113,7 +113,7 @@ describe('Engagement Tracker (Joey, Nov 30: event QR check-in, card shares, who 
     expect(await screen.findByRole('heading', { name: 'This code doesn’t work' }, W)).toBeInTheDocument();
   });
 
-  it('Settings: who they met, with the form’s name, email and role, a gold star and a green check (Joey, Dec 2)', { timeout: 30000 }, async () => {
+  it('Settings: who they met, with the form’s name, email and role; a typed email never shows whose account it is (Joey, Dec 2; Code check H1)', { timeout: 30000 }, async () => {
     adminStore.replaceModules({ engagement_tracker: true });
     const before = new Date(Date.now() - 86_400_000).toISOString();
     seedSampleEngagement({
@@ -132,11 +132,13 @@ describe('Engagement Tracker (Joey, Nov 30: event QR check-in, card shares, who 
     expect(screen.getByText('Priya Shah')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'priya@example.com' })).toHaveAttribute('href', 'mailto:priya@example.com');
     expect(screen.getByText('Director of Photography')).toBeInTheDocument();
-    // Lee joined after getting the card: their member card, with the form's details and a green check.
-    expect(screen.getByText('Rosa Delgado')).toBeInTheDocument();
+    // Lee later joined (as Rosa's account here): the sharer still sees only what they typed, with no member card or check.
+    expect(screen.getByText('Lee Park')).toBeInTheDocument();
     expect(screen.getByText('lee@example.com')).toBeInTheDocument();
-    expect(screen.getAllByRole('img', { name: 'Joined after getting the card' }).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole('img', { name: 'Member' }).length).toBeGreaterThan(0);
+    expect(screen.queryByText('Rosa Delgado')).not.toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: 'Joined after getting the card' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('img', { name: 'Member' })).toHaveLength(2); // Maya's row, and the legend
+    expect(screen.queryByText('Joined after')).not.toBeInTheDocument();
     expect(screen.queryByText(/40\.678/)).not.toBeInTheDocument();
   });
 
@@ -161,6 +163,11 @@ describe('Engagement Tracker (Joey, Nov 30: event QR check-in, card shares, who 
     expect(screen.getByText('Form contacts')).toBeInTheDocument();
     expect(screen.getByText('Joined after a share')).toBeInTheDocument();
     expect(screen.queryByText(/rounded to about a city block/)).not.toBeInTheDocument();
+    // Theo's details: the Super Admin sees who joined, with a green check (the member never does).
+    const theoRow = screen.getByRole('link', { name: 'Theo Marsh' }).closest('li')!;
+    fireEvent.click(within(theoRow).getByRole('button', { name: 'Details' }));
+    expect((await within(theoRow).findAllByRole('img', { name: 'Joined after getting the card' }, W)).length).toBeGreaterThan(0);
+    expect(within(theoRow).getByText('lee@example.com')).toBeInTheDocument();
   });
 
   const seedTheo = () => seedSampleEngagement({
@@ -181,7 +188,7 @@ describe('Engagement Tracker (Joey, Nov 30: event QR check-in, card shares, who 
     expect(screen.getByText('Cards shared')).toBeInTheDocument();
     expect(screen.getByText('People met')).toBeInTheDocument();
     expect(screen.getByText(/Only you can see this/)).toBeInTheDocument();
-    expect(screen.getByText('1 person joined after you shared your card')).toBeInTheDocument();
+    expect(screen.queryByText(/joined after/)).not.toBeInTheDocument(); // the member never sees who joined (Code check H1)
     expect(screen.queryByText('Priya at the bar')).not.toBeInTheDocument();
     expect(screen.queryByText('priya@example.com')).not.toBeInTheDocument();
   });
@@ -197,6 +204,7 @@ describe('Engagement Tracker (Joey, Nov 30: event QR check-in, card shares, who 
     renderAt('/members/theo-marsh', 'admin');
     expect(await screen.findByRole('heading', { name: 'Engagement Card' }, W)).toBeInTheDocument();
     expect(screen.getByText(/You can see it as the Super Admin/)).toBeInTheDocument();
+    expect(screen.getByText('1 person joined after getting their card')).toBeInTheDocument();
     cleanup();
     await setShowCard(buildViewer('m-theo'), true);
     renderAt('/members/theo-marsh', 'member');

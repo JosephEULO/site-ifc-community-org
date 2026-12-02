@@ -82,7 +82,7 @@
     "title": "Tu actividad en eventos",
     "description": "Eventos en los que registraste tu llegada, con quién compartiste tu tarjeta de contacto y a quién conociste. Cuando alguien llena el formulario de tu tarjeta, ves su nombre, correo y rol. Solo tú, los anfitriones del evento (tu registro) y el Super Admin lo ven. Nunca se guarda tu ubicación.",
     "showCard": "Mostrar mi tarjeta de participación a otros miembros",
-    "showCardHint": "Solo los números de tu perfil: eventos a los que asististe, tarjetas compartidas y recibidas, personas que conociste, cuántas se unieron y cuándo registraste tu llegada por primera y última vez. Nunca a quién conociste ni sus datos.",
+    "showCardHint": "Solo los números de tu perfil: eventos a los que asististe, tarjetas compartidas y recibidas, personas que conociste y cuándo registraste tu llegada por primera y última vez. Nunca a quién conociste ni sus datos.",
     "failed": "No se pudo cargar tu actividad en eventos."
   },
   "Admin": {
@@ -114,7 +114,7 @@
     "whoCame": "Quién vino",
     "details": "Detalles",
     "hide": "Ocultar",
-    "privacy": "No se guarda ninguna ubicación. Cuando alguien que no es miembro llena el formulario de una tarjeta, su nombre, correo y rol se guardan para el miembro que la compartió y para ti. Una estrella dorada significa que la tarjeta fue a un miembro; una marca verde, que la persona se unió después de recibirla."
+    "privacy": "No se guarda ninguna ubicación. Cuando alguien que no es miembro llena el formulario de una tarjeta, su nombre, correo y rol se guardan para el miembro que la compartió y para ti. Una estrella dorada significa que la tarjeta fue a un miembro; una marca verde, que la persona se unió después de recibirla. Los miembros ven una estrella solo para los miembros que eligieron ellos mismos, nunca de quién es un correo ni quién se unió."
   },
   "Card": {
     "title": "Tarjeta de participación",
@@ -136,9 +136,7 @@
     "adminView": "Oculta para otros miembros. La ves como Super Admin.",
     "seeActivity": "Ver tu actividad",
     "empty": "Aún no hay registros. Escanea el código QR de un evento en la entrada para registrarte.",
-    "joinedOwn_one": "{{count}} persona se unió después de recibir tu tarjeta",
-    "joinedOwn_other": "{{count}} personas se unieron después de recibir tu tarjeta",
-    "joinedOther_one": "{{count}} persona se unió después de recibir su tarjeta",
-    "joinedOther_other": "{{count}} personas se unieron después de recibir su tarjeta"
+    "joinedAdmin_one": "{{count}} persona se unió después de recibir su tarjeta",
+    "joinedAdmin_other": "{{count}} personas se unieron después de recibir su tarjeta"
   }
 }

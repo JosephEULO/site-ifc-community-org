@@ -121,15 +121,20 @@ export async function checkIn(claimed: Viewer, token: string): Promise<Engagemen
   return delay(ok({ result: 'checked_in', event: brief(e), checkedInAt: row.checkedInAt }));
 }
 
-/** A share's mark: gold star for a member, green check for someone from the form who joined afterwards (as the data service). */
-function markOf(s: Share): { status: ShareStatus; memberId: string | null } {
+/**
+ * A share's mark: gold star for a member, green check for someone from the form who joined afterwards (as the data service).
+ * full: the Super Admin's view. The sharer sees a mark only for a member they picked; a match through a typed email stays
+ * hidden from them (Code check H1, Governor M1).
+ */
+function markOf(s: Share, full: boolean): { status: ShareStatus; memberId: string | null } {
   if (s.recipientId) return { status: 'member', memberId: s.recipientId };
+  if (!full) return { status: null, memberId: null };
   const j = s.recipientEmail ? joins.find((x) => x.email === s.recipientEmail) : undefined;
   if (j && cardOf(j.memberId)) return { status: j.joinedAt > s.sharedAt ? 'joined' : 'member', memberId: j.memberId };
   return { status: null, memberId: null };
 }
 
-function activityOf(memberId: string): Omit<MemberActivity, 'showCard'> {
+function activityOf(memberId: string, full = false): Omit<MemberActivity, 'showCard'> {
   const mineChecks = checkIns.filter((c) => c.memberId === memberId).sort((a, b) => b.checkedInAt.localeCompare(a.checkedInAt));
   const made = shares.filter((s) => s.sharerId === memberId).sort((a, b) => b.sharedAt.localeCompare(a.sharedAt));
   // A share TO this member counts only at an event both checked in to (Governor L1), as on the data service.
@@ -147,7 +152,7 @@ function activityOf(memberId: string): Omit<MemberActivity, 'showCard'> {
   };
   const list: CardShare[] = [];
   for (const s of made) {
-    const mark = markOf(s);
+    const mark = markOf(s, full);
     const c = cardOf(mark.memberId);
     if (s.recipientId && !c) continue;
     const form = { name: s.recipientName, email: s.recipientEmail ?? null, role: s.recipientRole ?? null };
@@ -193,11 +198,12 @@ export async function getEngagementCard(claimed: Viewer, memberId: string): Prom
   const own = reader.id === memberId;
   const shown = showsCard.has(memberId);
   if (!own && !isSuperAdmin(claimed) && !shown) return delay(ok(null));
-  const a = activityOf(memberId);
+  const admin = isSuperAdmin(claimed);
+  const a = activityOf(memberId, admin);
   const times = a.checkIns.map((c) => c.checkedInAt).sort();
   return delay(ok({
     memberId, own, shownToMembers: shown, checkIns: a.checkIns.length, cardsShared: a.sharesCount, cardsReceived: a.receivedCount,
-    peopleMet: a.met.length, joined: a.joinedCount, firstCheckInAt: times[0] ?? null, lastCheckInAt: times.at(-1) ?? null,
+    peopleMet: a.met.length, joined: admin ? a.joinedCount : null, firstCheckInAt: times[0] ?? null, lastCheckInAt: times.at(-1) ?? null,
   }));
 }
 
@@ -227,7 +233,7 @@ export async function getEngagementSummary(claimed: Viewer, days = 90): Promise<
   for (const c of cs) { const k = c.checkedInAt.slice(0, 7); months.set(k, { ...(months.get(k) ?? { month: k, checkIns: 0, cardShares: 0 }), checkIns: (months.get(k)?.checkIns ?? 0) + 1 }); }
   for (const s of ss) { const k = s.sharedAt.slice(0, 7); const x = months.get(k) ?? { month: k, checkIns: 0, cardShares: 0 }; months.set(k, { ...x, cardShares: x.cardShares + 1 }); }
   const other = (s: Share) => s.recipientId ?? (s.recipientEmail ? `email:${s.recipientEmail}` : `name:${(s.recipientName ?? '').toLowerCase()}`);
-  const joinedOf = (list: Share[]) => new Set(list.flatMap((s) => { const m = markOf(s); return m.status === 'joined' && m.memberId ? [m.memberId] : []; })).size;
+  const joinedOf = (list: Share[]) => new Set(list.flatMap((s) => { const m = markOf(s, true); return m.status === 'joined' && m.memberId ? [m.memberId] : []; })).size;
   const counted = (s: Share, id: string) => s.recipientId === id && s.eventId !== null && checkIns.some((c) => c.eventId === s.eventId && c.memberId === id);
   const metOf = (id: string) => new Set([...ss.filter((s) => s.sharerId === id).map(other), ...ss.filter((s) => counted(s, id)).map((s) => s.sharerId)]).size;
   const people = [...new Set([...cs.map((c) => c.memberId), ...ss.map((s) => s.sharerId)])];
@@ -251,7 +257,7 @@ export async function getMemberActivity(claimed: Viewer, memberId: string): Prom
   if (!on()) return OFF();
   if (!isSuperAdmin(claimed)) return refuse('super_admin_only', 'Only the Super Admin can see engagement across the community.');
   if (!store.byId(memberId)) return refuse('unknown_member', "We couldn't find that member.");
-  return delay(ok({ showCard: showsCard.has(memberId), ...activityOf(memberId) }));
+  return delay(ok({ showCard: showsCard.has(memberId), ...activityOf(memberId, true) }));
 }
 
 /**

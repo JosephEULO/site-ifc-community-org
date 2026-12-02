@@ -82,7 +82,7 @@
     "title": "Your event activity",
     "description": "Events you checked in to, who you shared your contact card with and who you met. When someone fills out your card’s form, you see their name, email and role. Only you, the event’s hosts (your check-in) and the Super Admin see it. No location is ever kept.",
     "showCard": "Show my Engagement Card to other members",
-    "showCardHint": "Only the numbers on your profile: events attended, cards shared and received, people met, how many joined, and when you first and last checked in. Never who you met or their details.",
+    "showCardHint": "Only the numbers on your profile: events attended, cards shared and received, people met, and when you first and last checked in. Never who you met or their details.",
     "failed": "Your event activity couldn’t load."
   },
   "Admin": {
@@ -114,7 +114,7 @@
     "whoCame": "Who came",
     "details": "Details",
     "hide": "Hide",
-    "privacy": "No location is kept. When someone who isn’t a member fills out a card’s form, their name, email and role are kept for the member who shared and for you. A gold star means the card went to a member; a green check means the person joined after getting it."
+    "privacy": "No location is kept. When someone who isn’t a member fills out a card’s form, their name, email and role are kept for the member who shared and for you. A gold star means the card went to a member; a green check means the person joined after getting it. Members see a star only for members they picked themselves, never which member an email belongs to or who joined."
   },
   "Card": {
     "title": "Engagement Card",
@@ -136,9 +136,7 @@
     "adminView": "Hidden from other members. You can see it as the Super Admin.",
     "seeActivity": "See your activity",
     "empty": "No check-ins yet. Scan an event’s QR code at the door to check in.",
-    "joinedOwn_one": "{{count}} person joined after you shared your card",
-    "joinedOwn_other": "{{count}} people joined after you shared your card",
-    "joinedOther_one": "{{count}} person joined after getting their card",
-    "joinedOther_other": "{{count}} people joined after getting their card"
+    "joinedAdmin_one": "{{count}} person joined after getting their card",
+    "joinedAdmin_other": "{{count}} people joined after getting their card"
   }
 }

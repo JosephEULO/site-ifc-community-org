@@ -113,7 +113,8 @@ export interface EngagementCard {
   cardsReceived: number;
   peopleMet: number;
   /** People they shared their card with who signed up afterwards. */
-  joined: number;
+  /** How many joined after a share: the Super Admin only (null for everyone else, the member included; Code check H1). */
+  joined: number | null;
   firstCheckInAt: string | null;
   lastCheckInAt: string | null;
 }

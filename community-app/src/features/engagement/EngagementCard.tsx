@@ -1,8 +1,8 @@
 /**
  * The Engagement Card on a member's profile (Joey, Nov 30: "members should also be able to see thier own engagment on
  * thier profiles ... Thier Engament Card"). Numbers only: events attended (check-ins), cards shared and received and
- * people met, how many joined the Collective after getting their card (a green check), with when they started checking
- * in. Never names, emails or which events, and no location is ever kept (Joey, Dec 2).
+ * people met, with when they started checking in. The Super Admin also sees how many joined the Collective after getting
+ * their card (a green check; the member never does, Code check H1). Never names, emails or which events, and no location is ever kept (Joey, Dec 2).
  *
  * Who sees it is the data service's call (GET /engagement/profiles/:id): the member always, the Super Admin always, other
  * signed-in members only once the member turns on "Show my Engagement Card to other members" in Settings (off to start).
@@ -71,10 +71,10 @@ function CardView({ card, className }: { card: CardData; className?: string }) {
           ))}
         </ul>
       )}
-      {card.joined > 0 && (
+      {card.joined != null && card.joined > 0 && (
         <p className="relative flex items-center justify-center gap-1.5 text-center text-sm text-text/85">
           <ShareMark status="joined" />
-          <span>{t(card.own ? 'Card.joinedOwn' : 'Card.joinedOther', { count: card.joined })}</span>
+          <span>{t('Card.joinedAdmin', { count: card.joined })}</span>
         </p>
       )}
       {card.firstCheckInAt && card.lastCheckInAt && (

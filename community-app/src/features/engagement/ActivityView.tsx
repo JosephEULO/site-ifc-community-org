@@ -4,7 +4,8 @@
  *
  * Joey, Dec 2: no location anywhere. When someone who isn't a member filled out the card's form, their name, email and
  * role show here (only to the sharer and the Super Admin). A gold star marks a card that went to a member; a green check
- * marks someone who joined the Collective after getting the card.
+ * marks someone who joined the Collective after getting the card. The sharer sees a star only for a member they picked;
+ * a match through a typed email, and every green check, shows only to the Super Admin (Code check H1, Governor M1).
  */
 import { Link } from 'react-router';
 import type { MemberActivity, MetPerson, ShareStatus } from '@/core/engagement';
@@ -17,7 +18,7 @@ export function ShareMark({ status }: { status: ShareStatus }) {
   const { t } = useT('engagement');
   if (status === 'member') {
     return (
-      <span role="img" aria-label={t('Activity.markMember')} title={t('Activity.markMember')} className="inline-flex shrink-0 text-tungsten">
+      <span role="img" aria-label={t('Activity.markMember')} title={t('Activity.markMember')} className="inline-flex shrink-0 text-star">
         <svg viewBox="0 0 20 20" className="size-4" fill="currentColor" aria-hidden><path d="M10 1.6l2.47 5.3 5.8.7-4.28 3.97 1.12 5.73L10 14.45 4.89 17.3l1.12-5.73L1.73 7.6l5.8-.7L10 1.6z" /></svg>
       </span>
     );
@@ -80,11 +81,14 @@ export function ActivityView({ activity, mode = 'self' }: { activity: MemberActi
   const { t } = useT('engagement');
   const a = activity;
   const w = (k: string) => t(mode === 'admin' ? `Activity.admin.${k}` : `Activity.${k}`);
-  const marked = a.met.some((m) => m.status);
+  const stars = a.met.some((m) => m.status === 'member');
+  const checks = a.met.some((m) => m.status === 'joined');
   return (
     <div className="flex flex-col gap-6">
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {([['checkIns', a.checkIns.length], ['shared', a.sharesCount], ['met', a.met.length], ['joined', a.joinedCount]] as const).map(([k, n]) => (
+      <ul className={`grid gap-3 ${mode === 'admin' ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'}`}>
+        {(mode === 'admin'
+          ? [['checkIns', a.checkIns.length], ['shared', a.sharesCount], ['met', a.met.length], ['joined', a.joinedCount]] as const
+          : [['checkIns', a.checkIns.length], ['shared', a.sharesCount], ['met', a.met.length]] as const).map(([k, n]) => (
           <li key={k} className="min-w-0 rounded border border-line p-3">
             <p className="font-display text-3xl tabular-nums">{n}</p>
             <p className="text-xs uppercase tracking-wider text-muted">{t(`Activity.totals.${k}`)}</p>
@@ -118,10 +122,10 @@ export function ActivityView({ activity, mode = 'self' }: { activity: MemberActi
             ))}
           </ul>
         )}
-        {marked && (
+        {(stars || checks) && (
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
-            <span className="inline-flex items-center gap-1.5"><ShareMark status="member" />{t('Activity.legendMember')}</span>
-            <span className="inline-flex items-center gap-1.5"><ShareMark status="joined" />{t('Activity.legendJoined')}</span>
+            {stars && <span className="inline-flex items-center gap-1.5"><ShareMark status="member" />{t('Activity.legendMember')}</span>}
+            {checks && <span className="inline-flex items-center gap-1.5"><ShareMark status="joined" />{t('Activity.legendJoined')}</span>}
           </p>
         )}
         {a.receivedCount > 0 && <p className="text-xs text-muted">{t(mode === 'admin' ? 'Activity.admin.received' : 'Activity.received', { count: a.receivedCount })}</p>}

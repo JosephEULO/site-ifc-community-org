@@ -82,7 +82,7 @@
     "title": "Votre activité aux événements",
     "description": "Les événements où vous avez signalé votre arrivée, avec qui vous avez partagé votre carte de contact et qui vous avez rencontré. Quand quelqu’un remplit le formulaire de votre carte, vous voyez son nom, son e-mail et son rôle. Seuls vous, les hôtes de l’événement (votre arrivée) et le Super Admin le voient. Aucune position n’est jamais gardée.",
     "showCard": "Montrer ma carte de participation aux autres membres",
-    "showCardHint": "Seulement les chiffres de votre profil : événements suivis, cartes partagées et reçues, personnes rencontrées, combien se sont inscrites, et vos première et dernière arrivées. Jamais qui vous avez rencontré ni leurs coordonnées.",
+    "showCardHint": "Seulement les chiffres de votre profil : événements suivis, cartes partagées et reçues, personnes rencontrées, et vos première et dernière arrivées. Jamais qui vous avez rencontré ni leurs coordonnées.",
     "failed": "Votre activité aux événements n’a pas pu se charger."
   },
   "Admin": {
@@ -114,7 +114,7 @@
     "whoCame": "Qui est venu",
     "details": "Détails",
     "hide": "Masquer",
-    "privacy": "Aucune position n’est gardée. Quand une personne qui n’est pas membre remplit le formulaire d’une carte, son nom, son e-mail et son rôle sont gardés pour le membre qui l’a partagée et pour vous. Une étoile dorée signifie que la carte est allée à un membre ; une coche verte, que la personne s’est inscrite après l’avoir reçue."
+    "privacy": "Aucune position n’est gardée. Quand une personne qui n’est pas membre remplit le formulaire d’une carte, son nom, son e-mail et son rôle sont gardés pour le membre qui l’a partagée et pour vous. Une étoile dorée signifie que la carte est allée à un membre ; une coche verte, que la personne s’est inscrite après l’avoir reçue. Les membres ne voient une étoile que pour les membres qu’ils ont choisis eux-mêmes, jamais à qui appartient un e-mail ni qui s’est inscrit."
   },
   "Card": {
     "title": "Carte de participation",
@@ -136,9 +136,7 @@
     "adminView": "Masquée pour les autres membres. Vous la voyez en tant que Super Admin.",
     "seeActivity": "Voir votre activité",
     "empty": "Aucun enregistrement pour l’instant. Scannez le code QR d’un événement à l’entrée pour vous enregistrer.",
-    "joinedOwn_one": "{{count}} personne s’est inscrite après avoir reçu votre carte",
-    "joinedOwn_other": "{{count}} personnes se sont inscrites après avoir reçu votre carte",
-    "joinedOther_one": "{{count}} personne s’est inscrite après avoir reçu sa carte",
-    "joinedOther_other": "{{count}} personnes se sont inscrites après avoir reçu sa carte"
+    "joinedAdmin_one": "{{count}} personne s’est inscrite après avoir reçu sa carte",
+    "joinedAdmin_other": "{{count}} personnes se sont inscrites après avoir reçu sa carte"
   }
 }
