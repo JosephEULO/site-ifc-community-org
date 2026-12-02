@@ -38,12 +38,12 @@ function FormLine({ email, role }: { email: string | null; role: string | null }
   return (
     <span className="flex min-w-0 flex-wrap gap-x-2 text-xs text-muted">
       {role && <span className="break-words">{role}</span>}
-      {email && <a href={`mailto:${email}`} className="break-all hover:text-tungsten">{email}</a>}
+      {email && <a href={`mailto:${email}`} className="[overflow-wrap:anywhere] hover:text-tungsten">{email}</a>}
     </span>
   );
 }
 
-function Person({ m }: { m: MetPerson }) {
+function Person({ m, meta }: { m: MetPerson; meta: string }) {
   const { t } = useT('engagement');
   if (m.member) {
     return (
@@ -55,19 +55,21 @@ function Person({ m }: { m: MetPerson }) {
             <ShareMark status={m.status} />
           </span>
           <FormLine email={m.email} role={m.role} />
+          <span className="text-xs text-muted">{meta}</span>
         </span>
       </>
     );
   }
   return (
     <>
-      <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded bg-surface-2 text-xs text-muted">{(m.name ?? m.email ?? '?').slice(0, 1).toUpperCase()}</span>
+      <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface-2 text-xs text-muted">{(m.name ?? m.email ?? '?').slice(0, 1).toUpperCase()}</span>
       <span className="flex min-w-0 flex-col">
         <span className="flex flex-wrap items-baseline gap-x-2">
           <span className="font-medium">{m.name ?? m.email}</span>
           <span className="text-xs text-muted">{t('Activity.notMember')}</span>
         </span>
         <FormLine email={m.email} role={m.role} />
+        <span className="text-xs text-muted">{meta}</span>
       </span>
     </>
   );
@@ -110,11 +112,8 @@ export function ActivityView({ activity, mode = 'self' }: { activity: MemberActi
         {a.met.length === 0 ? <p className="text-sm text-muted">{t('Activity.noneMet')}</p> : (
           <ul className="flex flex-col gap-3">
             {a.met.map((m) => (
-              <li key={m.member?.id ?? (m.email ? `email:${m.email}` : `name:${m.name}`)} className="flex items-center gap-3 text-sm">
-                <Person m={m} />
-                <span className="ml-auto shrink-0 text-right text-xs text-muted">
-                  {m.shared && m.received ? w('both') : m.shared ? w('youShared') : w('theyShared')} · {fmtDate(m.lastAt)}
-                </span>
+              <li key={m.member?.id ?? (m.email ? `email:${m.email}` : `name:${m.name}`)} className="flex items-start gap-3 text-sm">
+                <Person m={m} meta={`${m.shared && m.received ? w('both') : m.shared ? w('youShared') : w('theyShared')} · ${fmtDate(m.lastAt)}`} />
               </li>
             ))}
           </ul>
