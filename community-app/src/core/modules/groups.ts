@@ -55,7 +55,7 @@ export const MODULE_GROUPS: readonly ModuleGroup[] = [
     moduleIds: ['saved_everything', 'member_perks', 'report_bug', 'bug_screenshots', 'push_notifications', 'languages', 'member_accent'],
     menuIds: ['saved', 'perks', 'help', 'report-bug'] },
   { id: 'staff', label: 'Staff & site', menuLabel: 'Staff',
-    moduleIds: ['staff_message_anyone', 'admin_in_profile_menu', 'view_as', 'front_site', 'demo_content'],
+    moduleIds: ['staff_message_anyone', 'admin_in_profile_menu', 'admin_overview_look', 'view_as', 'front_site', 'demo_content'],
     menuIds: ['moderation', 'support', 'admin'] },
   { id: 'signin', label: 'Sign-in & safety',
     moduleIds: ['signin_passkeys', 'signin_apple', 'facebook_email_fallback', 'turnstile', 'legal_policies'],
