@@ -10,6 +10,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useViewer } from '@/core/auth/useViewer';
+import { isSuperAdmin } from '@/core/permissions';
+import type { Viewer } from '@/core/types';
 import {
   AREA_KINDS, CREW_LIMITS, CREW_ROLE_GROUPS, addCrewAreaItem, addCrewGear, answerCrewRequest, changeCrewGear, editCrew, fourteenDays, getCrew, handOverCrew,
   inviteToCrew, linkCrewProject, myLinkableProjects, openRolesOf, removeCrewAreaItem, removeCrewMember, setCrewAvailability, setCrewMemberRole, setCrewShootDay,
@@ -180,6 +182,9 @@ function MemberLine({ m }: { m: CrewMember }) {
 }
 
 /** The leads' tools for one member: their role and standing, taking them out, and (the Producer) handing the crew over. */
+/** Only the Producer (or the Super Admin) names or takes back a Co-lead, as the data service checks. */
+const namesCoLeads = (crew: CrewDetail, viewer: Viewer) => crew.viewer.producer || isSuperAdmin(viewer);
+
 function ManageMemberDialog({ crew, m, onClose }: { crew: CrewDetail; m: CrewMember; onClose: () => void }) {
   const { t } = useT('crews');
   const { viewer } = useViewer();
@@ -195,7 +200,10 @@ function ManageMemberDialog({ crew, m, onClose }: { crew: CrewDetail; m: CrewMem
         if (await run(() => setCrewMemberRole(viewer, crew.id, m.member.id, { crewRole, standing, guestFor }))) onClose();
       }}>
         <RoleSelect value={crewRole} onChange={setCrewRole} label={t('crewRole')} />
-        <StandingSelect value={standing} onChange={setStanding} label={t('standingLabel')} />
+        {/* Co-leads are the Producer's to name or take back (Code check M1). */}
+        {(namesCoLeads(crew, viewer) || m.standing !== 'co_lead') && (
+          <StandingSelect value={standing} onChange={setStanding} label={t('standingLabel')} choices={namesCoLeads(crew, viewer) ? undefined : ['member', 'guest']} />
+        )}
         {standing === 'guest' && <label className={labelClass}>{t('guestFor')}<input className={inputClass} value={guestFor} maxLength={CREW_LIMITS.guestFor} onChange={(e) => setGuestFor(e.target.value)} /></label>}
         {errors.length > 0 && <ErrorList errors={errors} />}
         <div className="flex flex-wrap justify-end gap-2">
@@ -538,7 +546,7 @@ function JoiningTab({ crew }: { crew: CrewDetail }) {
         }}>
           <MemberPicker value={profileId} onChange={setProfileId} label={t('joining.who')} exclude={busyPeople} />
           <RoleSelect value={crewRole} onChange={setCrewRole} label={t('crewRole')} />
-          <StandingSelect value={standing} onChange={setStanding} label={t('standingLabel')} />
+          <StandingSelect value={standing} onChange={setStanding} label={t('standingLabel')} choices={namesCoLeads(crew, viewer) ? undefined : ['member', 'guest']} />
           {standing === 'guest' && <label className={labelClass}>{t('guestFor')}<input className={inputClass} value={guestFor} maxLength={CREW_LIMITS.guestFor} onChange={(e) => setGuestFor(e.target.value)} /></label>}
           <label className={labelClass}>{t('ask.message')}<textarea className={`${inputClass} min-h-16`} value={message} maxLength={CREW_LIMITS.message} onChange={(e) => setMessage(e.target.value)} /></label>
           {sent && <p role="status" className="text-sm text-success">{t('joining.sent')}</p>}

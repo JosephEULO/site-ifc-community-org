@@ -425,6 +425,7 @@ export async function inviteToCrew(claimed: Viewer, crewId: string, a: InviteAsk
   if (!person(a.profileId)) return fail('Pick a member to invite.');
   if (membership(c.id, a.profileId)) return fail("They're in this crew already.");
   if (state.requests.some((r) => r.crewId === c.id && r.profileId === a.profileId && r.status === 'waiting')) return fail('They have a request or invite waiting for this crew already.');
+  if (a.standing === 'co_lead' && !isProducer(m) && !admin(claimed)) return fail('Only the Producer can make someone a Co-lead.');
   const p = roleProblem(a.crewRole) ?? guestProblem(a.standing, a.guestFor);
   if (p) return fail(p);
   const id = newId('creq');
@@ -469,6 +470,7 @@ export async function setCrewMemberRole(claimed: Viewer, crewId: string, profile
   if (isProducer(t)) return fail('The Producer changes by handing the crew over.');
   const crewRole = change.crewRole ?? t.crewRole;
   const standing = change.standing ?? t.standing;
+  if ((t.standing === 'co_lead' || standing === 'co_lead') && standing !== t.standing && !isProducer(o.m) && !admin(claimed)) return fail('Only the Producer can make or unmake a Co-lead.');
   const guestFor = standing === 'guest' ? (change.guestFor ?? t.guestFor) : '';
   const p = roleProblem(crewRole) ?? guestProblem(standing, guestFor);
   if (p) return fail(p);

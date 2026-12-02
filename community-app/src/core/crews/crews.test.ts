@@ -9,7 +9,7 @@ import { buildViewer } from '@/core/api/mockApi';
 import { communityStore } from '@/core/api/communityStore';
 import {
   CREW_ROLES, CREW_ROLE_GROUPS, addCrewGear, answerCrewRequest, askToJoin, changeCrewGear, createCrew, crewsLookingFor, decideCrew, editCrew, fourteenDays, getCrew,
-  handOverCrew, listCrews, removeCrewMember, saveCrew, setCrewAvailability, setCrewShootDay,
+  handOverCrew, inviteToCrew, listCrews, removeCrewMember, saveCrew, setCrewAvailability, setCrewMemberRole, setCrewShootDay,
 } from '.';
 import { placeParts } from './mock';
 
@@ -105,6 +105,15 @@ describe('crews in the preview', () => {
     page = await getCrew(luis(), 'crew-union-ave');
     expect(page!.calendar!.days).toContainEqual({ profileId: 'm-luis', day, status: 'busy' });
     expect(page!.calendar!.shootDays).toContainEqual({ day, note: 'Pickups' });
+  });
+
+  it('only the Producer names a Co-lead, by invite or by a change of standing (Code check M1)', async () => {
+    on();
+    const sam = buildViewer('m-sam');
+    const ask = { profileId: 'm-dev', crewRole: 'editor' as const, standing: 'co_lead' as const, guestFor: '', message: '' };
+    expect(await inviteToCrew(sam, 'crew-union-ave', ask)).toEqual({ ok: false, errors: ['Only the Producer can make someone a Co-lead.'] });
+    expect((await inviteToCrew(sam, 'crew-union-ave', { ...ask, standing: 'member' })).ok).toBe(true);
+    expect(await setCrewMemberRole(sam, 'crew-union-ave', 'm-nia', { standing: 'co_lead' })).toEqual({ ok: false, errors: ['Only the Producer can make or unmake a Co-lead.'] });
   });
 
   it('the Producer hands over and stays as a Co-lead; the Producer cannot leave without handing over', async () => {
