@@ -9,11 +9,14 @@
 // - An in-person event's host (whoever made it, its Room's moderators, the community team) gets a check-in code: a random
 //   token in a link, printed as a QR code. They can swap it for a new one; the old one stops working at once.
 // - A signed-in member who scans it (with the card app, or the phone camera into the community site) is checked in once,
-//   with the time and, only when they allow it, where the phone was (rounded to 3 decimals, about 100 metres).
-// - The card app reports each time a member shares their contact card: with a member, or with someone who isn't one (only
-//   the name typed is kept).
-// - Members see their own check-ins, shares and who they met, can stop location being kept and can forget the places kept.
-//   Hosts see who checked in to their events (no places). The Super Admin sees everything, by event, by member and by month.
+//   with the time. No location is ever kept (Joey, Nov 30: "Remove location tracking All together").
+// - The card app reports each time a member shares their contact card: with a member, or with someone who isn't one. When
+//   that person fills out the card's form, their name, email and role are kept with the share (Joey, Nov 30: "If they share
+//   a card and the person filled out the form, we get thier name, email and role"). A share to a member gets a gold star;
+//   someone who later joins with that email gets a green check ("if the signed up to be a member they get a green check by
+//   thier info. If it's a member that a card was share to we get a gold star").
+// - Members see their own check-ins, shares and who they met (with the form details). Hosts see who checked in to their
+//   events. The Super Admin sees everything, by event, by member and by month.
 // - The Engagement Card on a member's profile (Joey, Nov 30: "members should also be able to see thier own engagment on thier
 //   profiles ... Thier Engament Card"): numbers only, never places or names. Its owner and the Super Admin see it; other
 //   members only once the owner turns on "Show my Engagement Card to other members" (off to start).
@@ -29,6 +32,7 @@ const HOUR = 3600e3, DAY = 24 * HOUR;
 const OPENS_BEFORE = 12 * HOUR, CLOSES_AFTER = 12 * HOUR;
 const SHARES_PER_DAY = 300, CHECK_INS_PER_HOUR = 30;
 const parse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** A refusal the card app can act on: a fixed reason code beside the words a person reads. */
 const refused = (reason, message, status = 400) => json({ error: 'refused', reason, errors: [message] }, status);
@@ -73,18 +77,6 @@ const hosts = (v, e) => v.signedIn && !v.viewAs && (v.staff || e.created_by === 
 const liveEvent = (env, id) => (isId(id) ? env.DB.prepare('select * from events where id = ?1 and trashed_at is null').bind(id).first() : null);
 
 const eventBrief = (e, w = windowOf(e)) => ({ id: e.id, title: e.title, starts_at: e.starts_at, ends_at: e.ends_at ?? null, location: e.location, opens_at: w.opens, closes_at: w.closes });
-
-/** Round a coordinate to 3 decimals (about 100 metres), or null when it isn't one. */
-function coord(x, limit) {
-  const n = typeof x === 'number' ? x : typeof x === 'string' && x.trim() !== '' ? Number(x) : NaN;
-  if (!Number.isFinite(n) || Math.abs(n) > limit) return null;
-  return Math.round(n * 1000) / 1000;
-}
-
-async function sharesLocation(env, profileId) {
-  const row = await env.DB.prepare('select share_location from engagement_settings where profile_id = ?1').bind(profileId).first();
-  return row ? row.share_location === 1 : true;
-}
 
 /** Show the Engagement Card to other members: off unless the member turned it on (no row means off). */
 async function showsCard(env, profileId) {
@@ -164,11 +156,11 @@ async function previewCheckIn({ env, actor, params }) {
   const mine = await env.DB.prepare('select checked_in_at from event_checkins where event_id = ?1 and profile_id = ?2').bind(e.id, v.id).first();
   return json({
     event: eventBrief(e), open: !problem, reason: problem?.[0] ?? null, message: problem?.[1] ?? null,
-    checked_in_at: mine?.checked_in_at ?? null, share_location: await sharesLocation(env, v.id),
+    checked_in_at: mine?.checked_in_at ?? null,
   });
 }
 
-/** POST /engagement/check-in { token, lat?, lng?, source? }: one check-in per member per event. */
+/** POST /engagement/check-in { token, source? }: one check-in per member per event, with the time only. */
 async function checkIn({ env, actor, request }) {
   const { v, stop } = await viewerReady(env, actor);
   if (stop) return stop;
@@ -181,13 +173,11 @@ async function checkIn({ env, actor, request }) {
   const recent = await env.DB.prepare('select count(*) as n from event_checkins where profile_id = ?1 and checked_in_at > ?2').bind(v.id, new Date(Date.now() - HOUR).toISOString()).first();
   if (recent.n >= CHECK_INS_PER_HOUR) return refused('slow_down', 'Too many check-ins in an hour. Try again later.', 429);
   const source = d.source === 'card_app' ? 'card_app' : 'site';
-  let lat = coord(d.lat, 90), lng = coord(d.lng, 180);
-  if (lat === null || lng === null || !(await sharesLocation(env, v.id))) { lat = null; lng = null; }
   const at = nowIso();
-  await env.DB.prepare(`insert into event_checkins (id, event_id, profile_id, checked_in_at, source, lat, lng) values (?1, ?2, ?3, ?4, ?5, ?6, ?7)
-    on conflict (event_id, profile_id) do nothing`).bind(crypto.randomUUID(), e.id, v.id, at, source, lat, lng).run();
-  const row = await env.DB.prepare('select checked_in_at, lat from event_checkins where event_id = ?1 and profile_id = ?2').bind(e.id, v.id).first();
-  return json({ result: row.checked_in_at === at ? 'checked_in' : 'already', event: eventBrief(e), checked_in_at: row.checked_in_at, location_saved: row.lat !== null });
+  await env.DB.prepare(`insert into event_checkins (id, event_id, profile_id, checked_in_at, source) values (?1, ?2, ?3, ?4, ?5)
+    on conflict (event_id, profile_id) do nothing`).bind(crypto.randomUUID(), e.id, v.id, at, source).run();
+  const row = await env.DB.prepare('select checked_in_at from event_checkins where event_id = ?1 and profile_id = ?2').bind(e.id, v.id).first();
+  return json({ result: row.checked_in_at === at ? 'checked_in' : 'already', event: eventBrief(e), checked_in_at: row.checked_in_at });
 }
 
 // Card shares (members, from the card app) -----------------------------------------------------------------------------
@@ -200,7 +190,11 @@ function shareTime(s) {
   return new Date(Math.min(ms, Date.now())).toISOString();
 }
 
-/** POST /engagement/card-shares { recipient_id | recipient_handle | recipient_name, event_id?, shared_at?, client_ref? } */
+/**
+ * POST /engagement/card-shares { recipient_id | recipient_handle | recipient_name, recipient_email?, recipient_role?,
+ * event_id?, shared_at?, client_ref? }. For someone who isn't a member, recipient_name plus, when they filled out the card's
+ * form, recipient_email and recipient_role. A form email that already belongs to a member makes it a share to that member.
+ */
 async function shareCard({ env, actor, request }) {
   const { v, stop } = await viewerReady(env, actor);
   if (stop) return stop;
@@ -222,8 +216,23 @@ async function shareCard({ env, actor, request }) {
   }
   const name = recipient ? null : btrim(String(d.recipient_name ?? ''));
   if (!recipient && (chars(name) < 1 || chars(name) > 80)) return refused('no_recipient', 'Say who you shared your card with: a member, or a name up to 80 characters.');
-  // Code check L2: for people who aren't members only a name is kept, never an email or phone number.
-  if (!recipient && (name.includes('@') || (name.match(/\d/g) ?? []).length >= 7)) return refused('name_only', 'For someone who isn’t a member, send just their name, not an email or phone number.');
+  // The name is only a name: an email goes in recipient_email, and phone numbers are never kept.
+  if (!recipient && (name.includes('@') || (name.match(/\d/g) ?? []).length >= 7)) return refused('name_only', 'Send just their name here; an email goes in recipient_email, and phone numbers aren’t kept.');
+  let email = null, role = null;
+  if (!recipient && d.recipient_email != null && d.recipient_email !== '') {
+    email = btrim(String(d.recipient_email)).toLowerCase();
+    if (email.length > 254 || !EMAIL.test(email)) return refused('bad_email', "That email address doesn't look right.");
+  }
+  if (!recipient && d.recipient_role != null && d.recipient_role !== '') {
+    role = btrim(String(d.recipient_role));
+    if (chars(role) > 80) return refused('bad_role', 'A role is up to 80 characters.');
+  }
+  // A form email that already belongs to a member: a share to that member (a gold star), with what they typed kept.
+  if (email) {
+    const known = await env.DB.prepare('select id from profiles where email = ?1 and deleted_at is null and trashed_at is null and is_demo = 0 and is_ai = 0').bind(email).first();
+    if (known && known.id === v.id) return refused('self', "You can't share your card with yourself.");
+    if (known) recipient = known.id;
+  }
   const sharedAt = shareTime(d.shared_at);
   if (!sharedAt) return refused('bad_time', 'shared_at must be a time in the last 7 days.');
   let eventId = null;
@@ -235,47 +244,80 @@ async function shareCard({ env, actor, request }) {
   const today = await env.DB.prepare('select count(*) as n from card_shares where sharer_id = ?1 and created_at > ?2').bind(v.id, new Date(Date.now() - DAY).toISOString()).first();
   if (today.n >= SHARES_PER_DAY) return refused('slow_down', 'That is a lot of shares for one day. Try again tomorrow.', 429);
   const id = crypto.randomUUID();
-  await env.DB.prepare(`insert into card_shares (id, sharer_id, recipient_id, recipient_name, event_id, shared_at, created_at, client_ref)
-    values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) on conflict do nothing`).bind(id, v.id, recipient, name || null, eventId, sharedAt, nowIso(), ref).run();
+  await env.DB.prepare(`insert into card_shares (id, sharer_id, recipient_id, recipient_name, recipient_email, recipient_role, event_id, shared_at, created_at, client_ref)
+    values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10) on conflict do nothing`).bind(id, v.id, recipient, name || null, email, role, eventId, sharedAt, nowIso(), ref).run();
   const saved = ref ? await env.DB.prepare('select id from card_shares where sharer_id = ?1 and client_ref = ?2').bind(v.id, ref).first() : { id };
   return json({ result: saved.id === id ? 'saved' : 'already', id: saved.id });
 }
 
 // A member's activity (their own, or for the Super Admin) --------------------------------------------------------------
 
-/** Check-ins, shares and who they met. Places only for the member themselves and the Super Admin (callers decide). */
+/**
+ * Who a share went to, and its mark: 'member' (a gold star) when it went to someone who was already a member, 'joined' (a
+ * green check) when someone who filled out the form signed up with that email afterwards, or null. Works from the share row
+ * and the profile that now has the form's email (joined_id, joined_at), if any.
+ */
+function shareMark(r) {
+  if (r.recipient_id) return { status: 'member', memberId: r.recipient_id };
+  if (r.joined_id) return { status: r.joined_at > r.shared_at ? 'joined' : 'member', memberId: r.joined_id };
+  return { status: null, memberId: null };
+}
+/** The profile, if any, that now has a share's form email (live people only). */
+const JOINED = `left join profiles j on s.recipient_id is null and s.recipient_email is not null and j.email = s.recipient_email
+      and j.deleted_at is null and j.trashed_at is null and j.is_demo = 0 and j.is_ai = 0`;
+
+/**
+ * Check-ins, shares and who they met, with what each person typed into the card's form (name, email, role). Only for the
+ * member themselves and the Super Admin (callers decide).
+ */
 async function activityOf(env, v, profileId) {
   const [checks, made, got] = await Promise.all([
-    env.DB.prepare(`select c.event_id, c.checked_in_at, c.source, c.lat, c.lng, e.title, e.starts_at, e.location from event_checkins c
+    env.DB.prepare(`select c.event_id, c.checked_in_at, c.source, e.title, e.starts_at, e.location from event_checkins c
       join events e on e.id = c.event_id where c.profile_id = ?1 order by c.checked_in_at desc limit 500`).bind(profileId).all(),
-    env.DB.prepare(`select s.id, s.recipient_id, s.recipient_name, s.shared_at, s.event_id, e.title from card_shares s
-      left join events e on e.id = s.event_id where s.sharer_id = ?1 order by s.shared_at desc limit 1000`).bind(profileId).all(),
+    env.DB.prepare(`select s.id, s.recipient_id, s.recipient_name, s.recipient_email, s.recipient_role, s.shared_at, s.event_id, e.title,
+        j.id as joined_id, j.created_at as joined_at from card_shares s
+      left join events e on e.id = s.event_id ${JOINED} where s.sharer_id = ?1 order by s.shared_at desc limit 1000`).bind(profileId).all(),
     env.DB.prepare(`select s.id, s.sharer_id, s.shared_at, s.event_id, e.title from card_shares s
       left join events e on e.id = s.event_id where s.recipient_id = ?1 and s.event_id is not null and exists (select 1 from event_checkins cx where cx.event_id = s.event_id and cx.profile_id = s.recipient_id) order by s.shared_at desc limit 1000`).bind(profileId).all(),
   ]);
-  const cards = await cardsFor(env, v, [...made.results.map((r) => r.recipient_id), ...got.results.map((r) => r.sharer_id)]);
+  const marks = new Map(made.results.map((r) => [r.id, shareMark(r)]));
+  const cards = await cardsFor(env, v, [...[...marks.values()].map((m) => m.memberId), ...got.results.map((r) => r.sharer_id)]);
   // Code check / Governor L1: a share someone made TO this member counts only at an event both checked in to, so nobody can
   // add themselves to another member's "who they met" from afar.
   const ev = (r) => (r.event_id && r.title ? { id: r.event_id, title: r.title } : null);
   // Who they met: everyone they shared a card with, or who shared theirs with them, once each, newest first.
   const met = new Map();
   const meet = (key, entry, at, way) => {
-    const m = met.get(key) ?? { ...entry, times: 0, last_at: at, shared: false, received: false };
+    const m = met.get(key) ?? { member: null, name: null, email: null, role: null, status: null, times: 0, last_at: at, shared: false, received: false };
+    const newer = m.times === 0 || at >= m.last_at;
     m.times += 1; if (at > m.last_at) m.last_at = at; m[way] = true;
+    if (entry.member) m.member = entry.member;
+    // Form details: the newest ones given win. A green check (joined after the share) outranks a gold star.
+    for (const k of ['name', 'email', 'role']) if (entry[k] && (newer || !m[k])) m[k] = entry[k];
+    if (entry.status === 'joined' || (entry.status === 'member' && m.status !== 'joined')) m.status = entry.status;
     met.set(key, m);
   };
+  const shares = [];
   for (const r of made.results) {
-    const card = r.recipient_id ? cards.get(r.recipient_id) : null;
-    if (r.recipient_id && !card) continue; // someone the reader can't see (deleted, trashed, demo)
-    if (card) meet(card.id, { member: card, name: null }, r.shared_at, 'shared');
-    else if (r.recipient_name) meet('name:' + r.recipient_name.toLowerCase(), { member: null, name: r.recipient_name }, r.shared_at, 'shared');
+    const mark = marks.get(r.id);
+    const card = mark.memberId ? cards.get(mark.memberId) ?? null : null;
+    if (r.recipient_id && !card) continue; // a member the reader can't see (deleted, trashed, demo)
+    const form = { name: r.recipient_name ?? null, email: r.recipient_email ?? null, role: r.recipient_role ?? null };
+    const status = card ? mark.status : null;
+    shares.push({ id: r.id, member: card, ...form, status, shared_at: r.shared_at, event: ev(r) });
+    const key = card ? card.id : r.recipient_email ? 'email:' + r.recipient_email : r.recipient_name ? 'name:' + r.recipient_name.toLowerCase() : null;
+    if (key) meet(key, { member: card, ...form, status }, r.shared_at, 'shared');
   }
-  for (const r of got.results) { const card = cards.get(r.sharer_id); if (card) meet(card.id, { member: card, name: null }, r.shared_at, 'received'); }
+  for (const r of got.results) {
+    const card = cards.get(r.sharer_id);
+    if (card) meet(card.id, { member: card, name: null, email: null, role: null, status: 'member' }, r.shared_at, 'received');
+  }
   return {
-    check_ins: checks.results.map((r) => ({ event: { id: r.event_id, title: r.title, starts_at: r.starts_at, location: r.location }, checked_in_at: r.checked_in_at, source: r.source, lat: r.lat, lng: r.lng })),
-    shares: made.results.map((r) => ({ id: r.id, member: r.recipient_id ? cards.get(r.recipient_id) ?? null : null, name: r.recipient_id ? null : r.recipient_name, shared_at: r.shared_at, event: ev(r) })),
+    check_ins: checks.results.map((r) => ({ event: { id: r.event_id, title: r.title, starts_at: r.starts_at, location: r.location }, checked_in_at: r.checked_in_at, source: r.source })),
+    shares,
     shares_count: made.results.length,
     received_count: got.results.length,
+    joined_count: new Set(shares.filter((x) => x.status === 'joined').map((x) => x.member.id)).size,
     met: [...met.values()].sort((a, b) => (a.last_at < b.last_at ? 1 : -1)),
   };
 }
@@ -284,27 +326,25 @@ async function activityOf(env, v, profileId) {
 async function myActivity({ env, actor }) {
   const { v, stop } = await viewerReady(env, actor);
   if (stop) return stop;
-  return json({ share_location: await sharesLocation(env, v.id), show_card: await showsCard(env, v.id), ...(await activityOf(env, v, v.id)) });
+  return json({ show_card: await showsCard(env, v.id), ...(await activityOf(env, v, v.id)) });
 }
 
-/** POST /engagement/me/settings { share_location?, show_card? }: either or both; anything sent must be true or false. */
+/** POST /engagement/me/settings { show_card }: true or false. */
 async function saveSettings({ env, actor, request }) {
   const { v, stop } = await viewerReady(env, actor);
   if (stop) return stop;
   const d = await readJson(request);
-  const given = ['share_location', 'show_card'].filter((k) => k in (d ?? {}));
-  if (!given.length || given.some((k) => typeof d[k] !== 'boolean')) return refused('bad_setting', 'share_location and show_card are true or false.');
-  const share = 'share_location' in d ? d.share_location : await sharesLocation(env, v.id);
-  const show = 'show_card' in d ? d.show_card : await showsCard(env, v.id);
-  await env.DB.prepare(`insert into engagement_settings (profile_id, share_location, show_card, updated_at) values (?1, ?2, ?3, ?4)
-    on conflict (profile_id) do update set share_location = excluded.share_location, show_card = excluded.show_card, updated_at = excluded.updated_at`)
-    .bind(v.id, share ? 1 : 0, show ? 1 : 0, nowIso()).run();
-  return json({ share_location: share, show_card: show });
+  if (typeof d?.show_card !== 'boolean') return refused('bad_setting', 'show_card is true or false.');
+  await env.DB.prepare(`insert into engagement_settings (profile_id, show_card, updated_at) values (?1, ?2, ?3)
+    on conflict (profile_id) do update set show_card = excluded.show_card, updated_at = excluded.updated_at`)
+    .bind(v.id, d.show_card ? 1 : 0, nowIso()).run();
+  return json({ show_card: d.show_card });
 }
 
 /**
  * GET /engagement/profiles/:id: the member's Engagement Card. Numbers only (events checked in to, cards shared and
- * received, people met, first and last check-in), never places, names or which events. The member and the Super Admin
+ * received, people met, people who joined after they shared their card, first and last check-in), never names, emails or
+ * which events. The member and the Super Admin
  * always get it; another signed-in member only once its owner turned on show_card. Anyone else, and a member who can't be
  * seen, gets null, and the profile shows nothing. View as reads as the plain member it views as.
  */
@@ -325,35 +365,26 @@ async function profileCard({ env, actor, params }) {
   ]);
   return json({
     member_id: params.id, own, shown_to_members: show,
-    check_ins: checks?.n ?? 0, cards_shared: shares?.n ?? 0, cards_received: a.received_count, people_met: a.met.length,
+    check_ins: checks?.n ?? 0, cards_shared: shares?.n ?? 0, cards_received: a.received_count, people_met: a.met.length, joined: a.joined_count,
     first_check_in_at: checks?.first_at ?? null, last_check_in_at: checks?.last_at ?? null,
   });
 }
 
-/** POST /engagement/me/forget-locations: every place kept with the member's check-ins goes; the check-ins stay. */
-async function forgetLocations({ env, actor }) {
-  const { v, stop } = await viewerReady(env, actor);
-  if (stop) return stop;
-  const r = await env.DB.prepare('update event_checkins set lat = null, lng = null where profile_id = ?1 and lat is not null').bind(v.id).run();
-  return json({ forgotten: r.meta?.changes ?? 0 });
-}
-
 // Hosts and the Super Admin -------------------------------------------------------------------------------------------
 
-/** GET /engagement/events/:id: who checked in, for the event's hosts (no places) and the Super Admin (with places). */
+/** GET /engagement/events/:id: who checked in and when, for the event's hosts and the Super Admin. */
 async function eventCheckIns({ env, actor, params }) {
   const { v, stop } = await viewerReady(env, actor);
   if (stop) return stop;
   const e = await liveEvent(env, params.id);
   if (!e || !hosts(v, e)) return refused('not_host', "Only this event's hosts can see who checked in.", 403);
-  const rows = (await env.DB.prepare('select profile_id, checked_in_at, source, lat, lng from event_checkins where event_id = ?1 order by checked_in_at').bind(e.id).all()).results;
+  const rows = (await env.DB.prepare('select profile_id, checked_in_at, source from event_checkins where event_id = ?1 order by checked_in_at').bind(e.id).all()).results;
   const cards = await cardsFor(env, v, rows.map((r) => r.profile_id));
-  const places = v.superAdmin;
   const shares = (await env.DB.prepare('select count(*) as n from card_shares where event_id = ?1').bind(e.id).first()).n;
   const shown = rows.filter((r) => cards.has(r.profile_id));
   return json({
     event: eventBrief(e), count: shown.length, card_shares: shares,
-    check_ins: shown.map((r) => ({ member: cards.get(r.profile_id), checked_in_at: r.checked_in_at, source: r.source, ...(places ? { lat: r.lat, lng: r.lng } : {}) })),
+    check_ins: shown.map((r) => ({ member: cards.get(r.profile_id), checked_in_at: r.checked_in_at, source: r.source })),
   });
 }
 
@@ -368,7 +399,7 @@ async function summary({ env, actor, url }) {
   const days = Math.min(730, Math.max(1, Number.parseInt(url.searchParams.get('days') ?? '90', 10) || 90));
   const since = new Date(Date.now() - days * DAY).toISOString();
   const real = "p.deleted_at is null and p.trashed_at is null and p.is_demo = 0 and p.is_ai = 0";
-  const [totals, shareTotals, months, shareMonths, events, people] = await Promise.all([
+  const [totals, shareTotals, months, shareMonths, events, people, formTotals] = await Promise.all([
     env.DB.prepare(`select count(*) as check_ins, count(distinct c.profile_id) as members, count(distinct c.event_id) as events from event_checkins c
       join profiles p on p.id = c.profile_id where c.checked_in_at >= ?1 and ${real}`).bind(since).first(),
     env.DB.prepare(`select count(*) as shares, count(distinct s.sharer_id) as sharers from card_shares s join profiles p on p.id = s.sharer_id
@@ -385,29 +416,37 @@ async function summary({ env, actor, url }) {
         select c.profile_id as who, 1 as ci, 0 as sh from event_checkins c where c.checked_in_at >= ?1
         union all select s.sharer_id, 0, 1 from card_shares s where s.shared_at >= ?1
       ) x join profiles p on p.id = x.who where ${real} group by x.who order by check_ins + shares desc limit 200`).bind(since).all(),
+    // Form contacts (shares with an email) and how many of them joined afterwards (a green check).
+    env.DB.prepare(`select count(distinct s.recipient_email) as forms,
+        count(distinct case when j.id is not null and j.created_at > s.shared_at then j.id end) as joined
+      from card_shares s join profiles p on p.id = s.sharer_id ${JOINED} where s.shared_at >= ?1 and s.recipient_id is null and ${real}`).bind(since).first(),
   ]);
   const ids = people.results.map((r) => r.id);
   const metRows = ids.length ? await byIds(env, `select person, count(distinct other) as n from (
-      select sharer_id as person, coalesce(recipient_id, 'name:' || lower(recipient_name)) as other from card_shares where shared_at >= ?1
+      select sharer_id as person, coalesce(recipient_id, 'email:' || recipient_email, 'name:' || lower(recipient_name)) as other from card_shares where shared_at >= ?1
       union all select s.recipient_id, s.sharer_id from card_shares s where s.recipient_id is not null and s.shared_at >= ?1 and s.event_id is not null and exists (select 1 from event_checkins cx where cx.event_id = s.event_id and cx.profile_id = s.recipient_id)
     ) where person in ({ids}) and other is not null group by person`, ids, [since]) : [];
   const met = new Map(metRows.map((r) => [r.person, r.n]));
+  const joinedRows = ids.length ? await byIds(env, `select s.sharer_id as person, count(distinct j.id) as n from card_shares s ${JOINED}
+    where s.sharer_id in ({ids}) and s.shared_at >= ?1 and j.id is not null and j.created_at > s.shared_at group by s.sharer_id`, ids, [since]) : [];
+  const joined = new Map(joinedRows.map((r) => [r.person, r.n]));
   const cards = await cardsFor(env, v, ids);
   const monthMap = new Map();
   for (const r of months.results) monthMap.set(r.month, { month: r.month, check_ins: r.n, card_shares: 0 });
   for (const r of shareMonths.results) monthMap.set(r.month, { ...(monthMap.get(r.month) ?? { month: r.month, check_ins: 0 }), card_shares: r.n });
-  const metTotal = (await env.DB.prepare(`select count(*) as n from (select distinct s.sharer_id, coalesce(s.recipient_id, 'name:' || lower(s.recipient_name)) as other
+  const metTotal = (await env.DB.prepare(`select count(*) as n from (select distinct s.sharer_id, coalesce(s.recipient_id, 'email:' || s.recipient_email, 'name:' || lower(s.recipient_name)) as other
     from card_shares s join profiles p on p.id = s.sharer_id where s.shared_at >= ?1 and ${real}) where other is not null`).bind(since).first()).n;
   return json({
     days, since,
-    totals: { check_ins: totals.check_ins, members_checked_in: totals.members, events: totals.events, card_shares: shareTotals.shares, members_sharing: shareTotals.sharers, people_met: metTotal },
+    totals: { check_ins: totals.check_ins, members_checked_in: totals.members, events: totals.events, card_shares: shareTotals.shares, members_sharing: shareTotals.sharers, people_met: metTotal,
+      form_contacts: formTotals?.forms ?? 0, joined: formTotals?.joined ?? 0 },
     months: [...monthMap.values()].sort((a, b) => (a.month < b.month ? -1 : 1)),
     events: events.results,
-    members: people.results.filter((r) => cards.has(r.id)).map((r) => ({ member: cards.get(r.id), check_ins: r.check_ins, card_shares: r.shares, met: met.get(r.id) ?? 0 })),
+    members: people.results.filter((r) => cards.has(r.id)).map((r) => ({ member: cards.get(r.id), check_ins: r.check_ins, card_shares: r.shares, met: met.get(r.id) ?? 0, joined: joined.get(r.id) ?? 0 })),
   });
 }
 
-/** GET /engagement/members/:id: one member's activity, for the Super Admin (with places). */
+/** GET /engagement/members/:id: one member's activity, with the form details, for the Super Admin. */
 async function memberActivity({ env, actor, params }) {
   const { v, stop } = await viewerReady(env, actor);
   if (stop) return stop;
@@ -416,36 +455,42 @@ async function memberActivity({ env, actor, params }) {
   if (!isId(params.id)) return refused('unknown_member', "We couldn't find that member.", 404);
   const card = (await cardsFor(env, v, [params.id])).get(params.id);
   if (!card) return refused('unknown_member', "We couldn't find that member.", 404);
-  return json({ member: card, share_location: await sharesLocation(env, params.id), ...(await activityOf(env, v, params.id)) });
+  return json({ member: card, ...(await activityOf(env, v, params.id)) });
 }
 
 /** Code check M2: the member's own Engagement Tracker data for "Download my data" (members.js exportData). */
 export async function exportEngagement(env, profileId) {
   const [setting, checks, made, got] = await Promise.all([
-    env.DB.prepare('select share_location, show_card from engagement_settings where profile_id = ?1').bind(profileId).first(),
-    env.DB.prepare(`select c.checked_in_at, c.source, c.lat, c.lng, e.id as event_id, e.title from event_checkins c join events e on e.id = c.event_id
+    env.DB.prepare('select show_card from engagement_settings where profile_id = ?1').bind(profileId).first(),
+    env.DB.prepare(`select c.checked_in_at, c.source, e.id as event_id, e.title from event_checkins c join events e on e.id = c.event_id
       where c.profile_id = ?1 order by c.checked_in_at`).bind(profileId).all(),
-    env.DB.prepare(`select s.shared_at, s.recipient_name, p.handle, p.display_name, e.title from card_shares s left join profiles p on p.id = s.recipient_id
+    env.DB.prepare(`select s.shared_at, s.recipient_name, s.recipient_email, s.recipient_role, p.handle, p.display_name, e.title from card_shares s left join profiles p on p.id = s.recipient_id
       left join events e on e.id = s.event_id where s.sharer_id = ?1 order by s.shared_at`).bind(profileId).all(),
     env.DB.prepare(`select s.shared_at, p.handle, p.display_name, e.title from card_shares s left join profiles p on p.id = s.sharer_id
       left join events e on e.id = s.event_id where s.recipient_id = ?1 order by s.shared_at`).bind(profileId).all(),
   ]);
   // Every share stored about the member (Governor 113d): the export is all we keep, so it isn't narrowed like "who you met".
   return {
-    shareLocation: setting ? setting.share_location === 1 : true,
     showEngagementCard: setting?.show_card === 1,
-    checkIns: checks.results.map((c) => ({ eventId: c.event_id, event: c.title, at: c.checked_in_at, source: c.source, lat: c.lat, lng: c.lng })),
-    cardsShared: made.results.map((s) => ({ at: s.shared_at, with: s.handle ? { handle: s.handle, name: s.display_name } : { name: s.recipient_name }, event: s.title ?? null })),
+    checkIns: checks.results.map((c) => ({ eventId: c.event_id, event: c.title, at: c.checked_in_at, source: c.source })),
+    cardsShared: made.results.map((s) => ({
+      at: s.shared_at, event: s.title ?? null,
+      with: { ...(s.handle ? { handle: s.handle, name: s.display_name } : { name: s.recipient_name }), ...(s.recipient_email ? { email: s.recipient_email } : {}), ...(s.recipient_role ? { role: s.recipient_role } : {}) },
+    })),
     cardsReceived: got.results.map((s) => ({ at: s.shared_at, from: s.handle ? { handle: s.handle, name: s.display_name } : null, event: s.title ?? null })),
   };
 }
 
-/** When an account is deleted: its check-ins, its shares and its setting go; shares others made to it keep only a count. */
+/**
+ * When an account is deleted: its check-ins, its shares and its setting go. Shares others made to it, or to its email
+ * through the card's form, keep only a count. (Runs before the profile's email is replaced.)
+ */
 export function forgetEngagementStatements(env, profileId) {
   return [
     env.DB.prepare('delete from event_checkins where profile_id = ?1').bind(profileId),
     env.DB.prepare('delete from card_shares where sharer_id = ?1').bind(profileId),
-    env.DB.prepare('update card_shares set recipient_id = null, recipient_name = null where recipient_id = ?1').bind(profileId),
+    env.DB.prepare(`update card_shares set recipient_id = null, recipient_name = null, recipient_email = null, recipient_role = null
+      where recipient_id = ?1 or recipient_email = (select lower(email) from profiles where id = ?1)`).bind(profileId),
     env.DB.prepare('delete from engagement_settings where profile_id = ?1').bind(profileId),
   ];
 }
@@ -458,7 +503,6 @@ export const engagementRoutes = [
   { method: 'POST', path: '/engagement/card-shares', module: 'engagement_tracker', allow: member, handler: shareCard },
   { method: 'GET', path: '/engagement/me', module: 'engagement_tracker', allow: member, handler: myActivity },
   { method: 'POST', path: '/engagement/me/settings', module: 'engagement_tracker', allow: member, handler: saveSettings },
-  { method: 'POST', path: '/engagement/me/forget-locations', module: 'engagement_tracker', allow: member, handler: forgetLocations },
   { method: 'GET', path: '/engagement/profiles/:id', module: 'engagement_tracker', allow: member, handler: profileCard },
   { method: 'GET', path: '/engagement/events/:id', module: 'engagement_tracker', allow: member, handler: eventCheckIns },
   { method: 'GET', path: '/engagement/summary', module: 'engagement_tracker', allow: member, handler: summary },
