@@ -141,3 +141,9 @@ create table if not exists crew_saves (
 -- A challenge entry made for a crew (by its Producer or a Co-lead). Null: a member's own entry, as before.
 alter table challenge_entries add column crew_id text references crews (id) on delete set null;
 create index if not exists challenge_entries_crew on challenge_entries (crew_id);
+-- One entry per crew per challenge, even if two leads press Enter at the same moment.
+create unique index if not exists challenge_entries_one_per_crew on challenge_entries (challenge_id, crew_id) where crew_id is not null;
+
+-- The crew's private group. A Room with crew_id set follows the crew: no invite links or personal invites, so only
+-- people in the crew are in its Room (src/modules/spaces.js).
+alter table spaces add column crew_id text references crews (id) on delete set null;

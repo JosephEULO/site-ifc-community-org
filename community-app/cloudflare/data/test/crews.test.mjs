@@ -108,6 +108,9 @@ test('approving makes the private group and sends the invites; an invite is acce
   assert.equal(page.space_slug, null);
   assert.equal(page.requests, undefined);
   assert.equal((await get(lena, `/crews/${crew.slug}`)).body.space_slug, space.slug);
+  // The crew's Room follows the crew: no invite links or personal invites, even from its moderators.
+  assert.deepEqual((await post(andre, `/spaces/${space.id}/invites`, { days: 7, maxUses: 5 })).body.errors, ["Only this Space's moderators and Super Admins can make invite links."]);
+  assert.deepEqual((await post(nadia, `/spaces/${space.id}/invite-member`, { member: stranger.id })).body.errors, ["This is a crew's private group. People join it by joining the crew."]);
 });
 
 test('a member asks to join as a guest; the Producer or a Co-lead answers; the open role closes', async () => {
@@ -180,12 +183,16 @@ test('crews enter challenges: the Producer or a Co-lead enters for the crew, onc
   assert.deepEqual((await post(andre, `/challenges/${id}/entry`, { ...entry, title: 'Another' })).body.errors, ['Your crew has entered this challenge already.']);
   const mine = (await get(nadia, `/challenges/${id}/entries`)).body;
   assert.deepEqual(mine[0].crew, { id: crew.id, slug: crew.slug, name: 'Brick City Camera Co.' });
-  const page = (await get(stranger, `/crews/${crew.slug}`)).body;
-  assert.deepEqual(page.entries.map((e) => [e.title, e.challenge.title]), [['Night Exterior', 'Winter 48-Hour Challenge']]);
-  assert.equal(page.work_count, 1);
+  // Before the deadline only the crew sees its entry, as on the challenge page.
+  assert.deepEqual((await get(stranger, `/crews/${crew.slug}`)).body.entries, []);
+  assert.deepEqual((await get(lena, `/crews/${crew.slug}`)).body.entries.map((e) => e.title), ['Night Exterior']);
   await setModule('independent_crews', false);
   assert.deepEqual((await post(andre, `/challenges/${id}/entry`, { ...entry, title: 'Off' })).body.errors, ['Independent Crews are switched off right now.']);
   await setModule('independent_crews', true);
+  await w.db.prepare('update challenges set deadline_at = ?2 where id = ?1').bind(id, at(-3600e3)).run();
+  const page = (await get(stranger, `/crews/${crew.slug}`)).body;
+  assert.deepEqual(page.entries.map((e) => [e.title, e.challenge.title]), [['Night Exterior', 'Winter 48-Hour Challenge']]);
+  assert.equal(page.work_count, 1);
 });
 
 test('projects stay in Projects: a lead links one they own or work on; members save crews', async () => {
@@ -226,6 +233,21 @@ test('crews looking for you: an open role that fits one of your member roles, no
   assert.deepEqual((await get(designer, '/crews?for_me=1')).body, [], 'asked already: left out');
 });
 
+test('only the Producer makes or unmakes a Co-lead; a project in a private Room stays there', async () => {
+  const tmp = await person({ name: 'Co Two', handle: 'cotwo' });
+  await post(nadia, `/crews/${crew.slug}/invite`, { profileId: tmp.id, crewRole: 'writer', standing: 'co_lead' });
+  const inv = (await get(tmp, '/crew-invites')).body.find((r) => r.crew.slug === crew.slug);
+  assert.equal((await post(tmp, `/crew-requests/${inv.id}/answer`, { decision: 'accepted' })).status, 200);
+  assert.deepEqual((await post(andre, `/crews/${crew.slug}/members/${tmp.id}`, { standing: 'member' })).body.errors, ['Only the Producer can make or unmake a Co-lead.']);
+  assert.equal((await post(nadia, `/crews/${crew.slug}/members/${tmp.id}/remove`)).status, 200);
+  const sp = crypto.randomUUID(); const pr = crypto.randomUUID();
+  await w.db.batch([
+    w.db.prepare("insert into spaces (id, slug, name, visibility, kind) values (?1, 'secret-room', 'Secret Room', 'private', 'group')").bind(sp),
+    w.db.prepare("insert into projects (id, title, kind, stage, summary, owner_id, space_id) values (?1, 'Hush', 'project', 'Post', 'Private.', ?2, ?3)").bind(pr, nadia.id, sp),
+  ]);
+  assert.deepEqual((await post(nadia, `/crews/${crew.slug}/projects`, { projectId: pr })).body.errors, ['Projects in a private Room stay in that Room.']);
+});
+
 test('remote crews: In person, Remote or Both; Remote OK roles reach editors anywhere; the Remote filter', async () => {
   const remote = (await post(nadia, '/crews', { name: 'Anywhere Post House', workMode: 'remote', openRoles: [{ crewRole: 'colorist', remoteOk: true }] })).body;
   assert.equal((await post(admin, `/crews/${remote.slug}/decide`, { decision: 'approved' })).status, 200);
@@ -247,6 +269,20 @@ test('remote crews: In person, Remote or Both; Remote OK roles reach editors any
   assert.deepEqual(forEd.map((c) => [c.slug, c.matched_roles, c.remote]), [[crew.slug, ['editor'], true]]);
   assert.ok(!(await get(nadia, '/crews?near=1')).body.some((c) => c.slug === remote.slug));
   await post(nadia, `/crews/${crew.slug}/edit`, { workMode: 'in_person', openRoles: ['production_designer'] });
+});
+
+test('a Producer who deletes their account hands the crew to the longest-serving Co-lead', async () => {
+  const boss = await person({ name: 'Boss Gone', handle: 'bossgone' });
+  const co = await person({ name: 'Co Stays', handle: 'costays' });
+  const made = (await post(boss, '/crews', { name: 'Leaving Soon', invites: [{ profileId: co.id, crewRole: 'director', standing: 'co_lead' }] })).body;
+  await post(admin, `/crews/${made.slug}/decide`, { decision: 'approved' });
+  const inv = (await get(co, '/crew-invites')).body.find((r) => r.crew.slug === made.slug);
+  await post(co, `/crew-requests/${inv.id}/answer`, { decision: 'accepted' });
+  await post(boss, `/crews/${made.slug}/gear`, { item: 'Tripod' });
+  assert.equal((await post(boss, '/account/delete', { confirmHandle: 'bossgone' })).status, 200);
+  const page = (await get(co, `/crews/${made.slug}`)).body;
+  assert.deepEqual(page.members.map((x) => [x.card.display_name, x.crew_role]), [['Co Stays', 'producer']]);
+  assert.deepEqual(page.gear, []);
 });
 
 test('handing over, leaving and taking out keep the group in step', async () => {

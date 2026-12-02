@@ -18,6 +18,7 @@ import { notifyStatements } from '../notify.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
 import { viewerOf, byIds } from '../posts.js';
 import { memberCards } from '../profiles.js';
+import { projectCtx, projectSql } from './projects.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -149,7 +150,7 @@ async function newSlug(env, name, table = 'crews', prefix = '') {
   }
   return candidate;
 }
-const isDay = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s + 'T00:00:00Z'));
+const isDay = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s + 'T00:00:00Z')) && new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s;
 const dayOffset = (d) => Math.round((Date.parse(d + 'T00:00:00Z') - Date.parse(new Date().toISOString().slice(0, 10) + 'T00:00:00Z')) / 86400e3);
 function dayOrRefuse(d) {
   if (!isDay(d)) refuse('Pick a date.');
@@ -204,7 +205,8 @@ async function cards(env, v, crews) {
       where p.deleted_at is null and p.trashed_at is null and (p.is_demo = 0 or ?1 = 1) and m.crew_id in ({ids}) order by (m.crew_role = 'producer') desc, m.joined_at`, ids, [demo]),
     byIds(env, 'select crew_id, crew_role, remote_ok from crew_open_roles where crew_id in ({ids})', ids),
     byIds(env, 'select crew_id, count(*) as n from crew_projects where crew_id in ({ids}) group by crew_id', ids),
-    byIds(env, 'select crew_id, count(*) as n from challenge_entries where hidden = 0 and crew_id in ({ids}) group by crew_id', ids),
+    byIds(env, `select e.crew_id, count(*) as n from challenge_entries e join challenges ch on ch.id = e.challenge_id where e.hidden = 0 and ch.published = 1
+      and (julianday(ch.deadline_at) < julianday(?1) or (ch.results_published = 1 and e.award <> '')) and e.crew_id in ({ids}) group by e.crew_id`, ids, [nowIso()]),
     v.signedIn ? byIds(env, 'select crew_id from crew_saves where profile_id = ?1 and crew_id in ({ids})', ids, [v.id]) : [],
     v.signedIn ? byIds(env, 'select crew_id, crew_role, standing from crew_members where profile_id = ?1 and crew_id in ({ids})', ids, [v.id]) : [],
   ]);
@@ -312,11 +314,16 @@ async function getCrew({ env, actor, params, url }) {
   const rolesById = new Map(rows.map((p) => [p.id, roles.filter((r) => r.profile_id === p.id).map(({ profile_id: _x, ...r }) => r)]));
   const memberRows = await memberCards(env, actor, rows, rolesById);
   const members = memberRows.map((card2, i) => ({ card: card2, crew_role: rows[i].crew_role, standing: rows[i].standing, guest_for: rows[i].guest_for, joined_at: rows[i].joined_at }));
+  // Projects follow the Projects read rules (private Rooms, reports, the switch); entries follow the challenge rules:
+  // the crew (and the Super Admin) see theirs at once, everyone else after the deadline or once it won an award.
+  const [pctx, challengesOn] = await Promise.all([projectCtx(env, v), env.DB.prepare("select enabled from community_modules where id = 'challenges'").first()]);
+  const crewSide = Boolean(m) || (v.superAdmin && !v.viewAs) ? 1 : 0;
   const [projects, entries] = await Promise.all([
     env.DB.prepare(`select p.id, p.title, p.kind, p.stage, p.still, p.created_at from crew_projects cp join projects p on p.id = cp.project_id
-      where cp.crew_id = ?1 and p.trashed_at is null and p.hidden_at is null and (p.is_demo = 0 or ?2 = 1) order by cp.added_at desc`).bind(c.id, demo).all(),
-    env.DB.prepare(`select e.id, e.title, e.award, e.placement, e.created_at, ch.id as challenge_id, ch.slug as challenge_slug, ch.title as challenge_title, ch.results_published
-      from challenge_entries e join challenges ch on ch.id = e.challenge_id where e.crew_id = ?1 and e.hidden = 0 and ch.published = 1 order by e.created_at desc`).bind(c.id).all(),
+      where cp.crew_id = ?2 and ${projectSql(v, pctx, 'p')} order by cp.added_at desc`).bind(v.id, c.id).all(),
+    (challengesOn?.enabled ?? 0) === 1 || v.superAdmin ? env.DB.prepare(`select e.id, e.title, e.award, e.placement, e.created_at, ch.id as challenge_id, ch.slug as challenge_slug, ch.title as challenge_title, ch.results_published
+      from challenge_entries e join challenges ch on ch.id = e.challenge_id where e.crew_id = ?1 and e.hidden = 0 and ch.published = 1 and (ch.is_demo = 0 or ?2 = 1)
+      and (?3 = 1 or julianday(ch.deadline_at) < julianday(?4) or (ch.results_published = 1 and e.award <> '')) order by e.created_at desc`).bind(c.id, demo, crewSide, nowIso()).all() : { results: [] },
   ]);
   const isLead = leads(v, m);
   const inside = Boolean(m) || (v.superAdmin && !v.viewAs);
@@ -452,8 +459,8 @@ async function decideCrew({ env, actor, request, params }) {
     const invitees = (await env.DB.prepare("select profile_id from crew_requests where crew_id = ?1 and kind = 'invite' and status = 'waiting'").bind(c.id).all()).results;
     const withRoom = { ...c, space_id: spaceId, status: 'approved' };
     await env.DB.batch([
-      env.DB.prepare("insert into spaces (id, slug, name, tagline, description, visibility, kind, topics, created_by, created_at) values (?1, ?2, ?3, ?4, ?5, 'private', 'group', '[]', ?6, ?7)")
-        .bind(spaceId, spaceSlug, `${c.name}`.slice(0, 80), 'Crew group', `The private group for the crew ${c.name}.`.slice(0, 500), c.created_by, now),
+      env.DB.prepare("insert into spaces (id, slug, name, tagline, description, visibility, kind, topics, created_by, created_at, crew_id) values (?1, ?2, ?3, ?4, ?5, 'private', 'group', '[]', ?6, ?7, ?8)")
+        .bind(spaceId, spaceSlug, `${c.name}`.slice(0, 80), 'Crew group', `The private group for the crew ${c.name}.`.slice(0, 500), c.created_by, now, c.id),
       env.DB.prepare("update crews set status = 'approved', decision_note = ?2, decided_by = ?3, decided_at = ?4, updated_at = ?4, space_id = ?5 where id = ?1").bind(c.id, note, v.id, now, spaceId),
       ...members.flatMap((m) => roomStatements(env, withRoom, m.profile_id, m)),
       ...notice(env, c.created_by, v.id, c, 'approved'),
@@ -482,6 +489,7 @@ async function editCrew({ env, actor, request, params }) {
     const open = d.openRoles === undefined ? null : openRolesOrRefuse(d.openRoles);
     await env.DB.batch([
       env.DB.prepare('update crews set name = ?2, tagline = ?3, about = ?4, now_working_on = ?5, home_base = ?6, work_mode = ?8, updated_at = ?7 where id = ?1').bind(c.id, name, tagline, about, now2, homeBase, nowIso(), workMode),
+      ...(c.space_id && name !== c.name ? [env.DB.prepare('update spaces set name = ?2 where id = ?1 and crew_id = ?3').bind(c.space_id, name.slice(0, 80), c.id)] : []),
       ...(open ? [env.DB.prepare('delete from crew_open_roles where crew_id = ?1').bind(c.id), ...open.map((r) => openRoleInsert(env, c.id, r))] : []),
       auditStatement(env, v.id, 'crew', `Edited the crew ${name}`, { kind: 'crew', target: c.id, before: { name: c.name }, after: { name } }),
     ]);
@@ -552,7 +560,7 @@ async function answerRequest({ env, actor, request, params }) {
     if (decision === 'withdrawn') {
       const mine = r.kind === 'join' ? r.profile_id === v.id : leads(v, m);
       if (!mine) refuse("You can't withdraw that.");
-      await env.DB.prepare("update crew_requests set status = 'withdrawn', decided_by = ?2, decided_at = ?3 where id = ?1").bind(r.id, v.id, now).run();
+      await env.DB.prepare("update crew_requests set status = 'withdrawn', decided_by = ?2, decided_at = ?3 where id = ?1 and status = 'waiting'").bind(r.id, v.id, now).run();
       return json(true);
     }
     if (!['accepted', 'declined'].includes(decision)) refuse('Accept or decline.');
@@ -560,7 +568,7 @@ async function answerRequest({ env, actor, request, params }) {
     if (!mayAnswer) refuse(r.kind === 'join' ? 'Only the Producer or a Co-lead can answer join requests.' : 'Only the person invited can answer an invite.');
     if (decision === 'declined') {
       await env.DB.batch([
-        env.DB.prepare("update crew_requests set status = 'declined', decided_by = ?2, decided_at = ?3 where id = ?1").bind(r.id, v.id, now),
+        env.DB.prepare("update crew_requests set status = 'declined', decided_by = ?2, decided_at = ?3 where id = ?1 and status = 'waiting'").bind(r.id, v.id, now),
         ...(r.kind === 'join' ? notice(env, r.profile_id, v.id, c, 'request_declined') : []),
       ]);
       return json(true);
@@ -570,7 +578,7 @@ async function answerRequest({ env, actor, request, params }) {
     const row = { crew_role: r.crew_role, standing: r.standing };
     const leaders = r.kind === 'invite' ? await leadIds(env, c.id) : [];
     await env.DB.batch([
-      env.DB.prepare("update crew_requests set status = 'accepted', decided_by = ?2, decided_at = ?3 where id = ?1").bind(r.id, v.id, now),
+      env.DB.prepare("update crew_requests set status = 'accepted', decided_by = ?2, decided_at = ?3 where id = ?1 and status = 'waiting'").bind(r.id, v.id, now),
       env.DB.prepare('insert into crew_members (crew_id, profile_id, crew_role, standing, guest_for, joined_at) values (?1, ?2, ?3, ?4, ?5, ?6)').bind(c.id, r.profile_id, r.crew_role, r.standing, r.guest_for, now),
       env.DB.prepare('delete from crew_open_roles where crew_id = ?1 and crew_role = ?2').bind(c.id, r.crew_role),
       ...roomStatements(env, c, r.profile_id, row),
@@ -593,6 +601,8 @@ async function setMemberRole({ env, actor, request, params }) {
     if (isProducer(t)) refuse('The Producer changes by handing the crew over.');
     const role = d.crewRole === undefined ? t.crew_role : roleOrRefuse(d.crewRole);
     const standing = d.standing === undefined ? t.standing : standingOrRefuse(d.standing);
+    // Co-leads are the Producer's to name and take back, as with removing one (removeMember).
+    if ((t.standing === 'co_lead' || standing === 'co_lead') && standing !== t.standing && !isProducer(m) && !(v.superAdmin && !v.viewAs)) refuse('Only the Producer can make or unmake a Co-lead.');
     const guestFor = guestForOrRefuse(standing, d.guestFor === undefined ? t.guest_for : d.guestFor);
     const row = { crew_role: role, standing };
     await env.DB.batch([
@@ -614,6 +624,7 @@ async function handOver({ env, actor, request, params }) {
     if (!isProducer(m) && !(v.superAdmin && !v.viewAs)) refuse('Only the Producer can hand the crew over.');
     const to = isId(d.profileId) ? await membershipOf(env, c.id, d.profileId) : null;
     if (!to || isProducer(to)) refuse('Pick a crew member to hand the crew to.');
+    if (!(await env.DB.prepare('select 1 from profiles where id = ?1 and deleted_at is null and trashed_at is null and is_ai = 0').bind(to.profile_id).first())) refuse('Pick a crew member to hand the crew to.');
     const old = (await env.DB.prepare("select * from crew_members where crew_id = ?1 and crew_role = 'producer'").bind(c.id).first());
     const oldRole = roleOrRefuse(d.oldProducerRole ?? 'director');
     await env.DB.batch([
@@ -785,8 +796,9 @@ async function linkProject({ env, actor, request, params }) {
       await env.DB.prepare('delete from crew_projects where crew_id = ?1 and project_id = ?2').bind(c.id, d.projectId).run();
       return json(true);
     }
-    const p = await env.DB.prepare('select id, owner_id from projects where id = ?1 and trashed_at is null').bind(d.projectId).first();
+    const p = await env.DB.prepare('select id, owner_id, space_id from projects where id = ?1 and trashed_at is null').bind(d.projectId).first();
     if (!p) refuse("That project isn't here.");
+    if (p.space_id && await env.DB.prepare("select 1 from spaces where id = ?1 and visibility = 'private'").bind(p.space_id).first()) refuse('Projects in a private Room stay in that Room.');
     const onIt = p.owner_id === v.id || (v.superAdmin && !v.viewAs) || Boolean(await env.DB.prepare('select 1 from project_members where project_id = ?1 and profile_id = ?2').bind(p.id, v.id).first());
     if (!onIt) refuse('Link a project you own or work on.');
     await env.DB.prepare('insert or ignore into crew_projects (crew_id, project_id, added_by, added_at) values (?1, ?2, ?3, ?4)').bind(c.id, p.id, v.id, nowIso()).run();
@@ -831,8 +843,29 @@ export async function crewEntryRefusal(env, v, crewId, challengeId) {
 }
 
 /** For challenges.js: the crews named on entries, by id. */
+/** The crew rows a member's account deletion forgets (members.js and operations.js). A Producer who leaves hands the
+ *  crew to its longest-serving Co-lead; with no Co-lead the crew waits for the Super Admin to hand it over. Their Room
+ *  rows go with space_members and space_moderators there. */
+export function forgetCrewStatements(env, profileId) {
+  return [
+    env.DB.prepare("update crew_members set crew_role = '__leaving' where profile_id = ?1 and crew_role = 'producer'").bind(profileId),
+    env.DB.prepare(`update crew_members set crew_role = 'producer', standing = 'member', guest_for = '' where rowid in (
+      select cm.rowid from crew_members cm where cm.standing = 'co_lead' and cm.profile_id <> ?1
+        and cm.crew_id in (select crew_id from crew_members where profile_id = ?1 and crew_role = '__leaving')
+        and cm.joined_at = (select min(x.joined_at) from crew_members x where x.crew_id = cm.crew_id and x.standing = 'co_lead' and x.profile_id <> ?1))`).bind(profileId),
+    env.DB.prepare('delete from crew_members where profile_id = ?1').bind(profileId),
+    env.DB.prepare('delete from crew_requests where profile_id = ?1').bind(profileId),
+    env.DB.prepare('delete from crew_saves where profile_id = ?1').bind(profileId),
+    env.DB.prepare('delete from crew_availability where profile_id = ?1').bind(profileId),
+    env.DB.prepare('delete from crew_gear where owner_id = ?1').bind(profileId),
+    env.DB.prepare("update crew_gear set out_to = null, out_for = '', out_at = null where out_to = ?1").bind(profileId),
+    env.DB.prepare("update crews set status = 'archived', updated_at = ?2 where created_by = ?1 and status = 'pending'").bind(profileId, nowIso()),
+  ];
+}
+
 export async function crewNames(env, ids) {
-  const rows = await byIds(env, 'select id, slug, name from crews where id in ({ids})', [...new Set(ids.filter(Boolean))]);
+  if (!(await crewsOn(env))) return new Map();
+  const rows = await byIds(env, "select id, slug, name from crews where status = 'approved' and id in ({ids})", [...new Set(ids.filter(Boolean))]);
   return new Map(rows.map((r) => [r.id, { id: r.id, slug: r.slug, name: r.name }]));
 }
 
