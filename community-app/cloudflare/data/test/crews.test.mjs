@@ -239,6 +239,9 @@ test('only the Producer makes or unmakes a Co-lead; a project in a private Room 
   const inv = (await get(tmp, '/crew-invites')).body.find((r) => r.crew.slug === crew.slug);
   assert.equal((await post(tmp, `/crew-requests/${inv.id}/answer`, { decision: 'accepted' })).status, 200);
   assert.deepEqual((await post(andre, `/crews/${crew.slug}/members/${tmp.id}`, { standing: 'member' })).body.errors, ['Only the Producer can make or unmake a Co-lead.']);
+  const tmp2 = await person({ name: 'Would Be Co', handle: 'wouldbeco' });
+  assert.deepEqual((await post(andre, `/crews/${crew.slug}/invite`, { profileId: tmp2.id, crewRole: 'editor', standing: 'co_lead' })).body.errors, ['Only the Producer can make someone a Co-lead.']);
+  assert.equal((await post(andre, `/crews/${crew.slug}/invite`, { profileId: tmp2.id, crewRole: 'editor', standing: 'member' })).status, 200);
   assert.equal((await post(nadia, `/crews/${crew.slug}/members/${tmp.id}/remove`)).status, 200);
   const sp = crypto.randomUUID(); const pr = crypto.randomUUID();
   await w.db.batch([

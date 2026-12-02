@@ -534,6 +534,8 @@ async function invite({ env, actor, request, params }) {
     if (await env.DB.prepare("select 1 from crew_requests where crew_id = ?1 and profile_id = ?2 and status = 'waiting'").bind(c.id, p.id).first()) refuse('They have a request or invite waiting for this crew already.');
     const role = roleOrRefuse(d.crewRole);
     const standing = standingOrRefuse(d.standing);
+    // Co-leads are the Producer's to name (Code check M1), as with changing or removing one.
+    if (standing === 'co_lead' && !isProducer(m) && !(v.superAdmin && !v.viewAs)) refuse('Only the Producer can make someone a Co-lead.');
     const guestFor = guestForOrRefuse(standing, d.guestFor);
     const message = cappedText(d.message, CREW_LIMITS.message, 'message');
     const id = crypto.randomUUID();
