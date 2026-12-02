@@ -6,6 +6,7 @@ import { useSession } from '@/core/auth/session';
 import { isClosed, listCastingCalls, listJobs, listSavedListings, listingKey } from '@/core/collab';
 import { getProjectDirectory } from '@/core/projectsDir';
 import { useT } from '@/core/i18n';
+import { SavedCrews } from '../crews/SavedCrews';
 
 const rowClass = 'block rounded-lg border border-line bg-surface px-4 py-3 text-sm transition hover:border-tungsten/60';
 
@@ -21,7 +22,7 @@ function Group({ id, title, count, children }: { id: string; title: string; coun
 
 /**
  * Everything else with a save button, on Saved, one group per kind (Joey, 2026-11-28: "Any object that can be saved should
- * appear in the Saved Section in the Menu"; switch saved_everything, off at first): projects, casting calls and jobs.
+ * appear in the Saved Section in the Menu"; switch saved_everything, off at first): projects, casting calls, crews and jobs.
  * Members and posts were there already. Each group follows its own page's switch. Only the member sees their saves.
  */
 export function SavedMore() {
@@ -66,6 +67,7 @@ export function SavedMore() {
           </Link></li>
         ))}
       </Group>
+      <SavedCrews rowClass={rowClass} />
       <Group id="saved-jobs" title={t('SavedPage.savedJobs')} count={savedJobs.length}>
         {savedJobs.map((j) => (
           <li key={j.id}><Link to={`/jobs/${j.id}`} className={rowClass}>

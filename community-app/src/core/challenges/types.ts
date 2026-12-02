@@ -74,6 +74,8 @@ export interface ChallengeEntry {
   myVote: boolean;
   /** Most members' votes once results are published (entries tied at the top share it). */
   membersChoice: boolean;
+  /** The crew it was entered for (Independent Crews, migration 0030), or null for a member's own entry. */
+  crew: { id: string; slug: string; name: string } | null;
 }
 
 export interface ChallengeDraft {
@@ -103,6 +105,8 @@ export interface EntryDraft {
   /** A PDF to upload (Script to Screen), or keep the one already uploaded. */
   scriptFile: File | null;
   rightsConfirmed: boolean;
+  /** Enter for a crew the member leads (Producer or Co-lead); empty or left out: their own entry. */
+  crewId?: string;
 }
 
 export type ChallengePhase = 'upcoming' | 'open' | 'judging' | 'results';

@@ -45,9 +45,13 @@ export function notificationText(n: AppNotification): string {
     case 'connection_accepted': return t('connectionAccepted', { who });
     case 'usage_alert': return n.detail ? t('usageAlertDetail', { detail: n.detail }) : t('usageAlert');
     case 'live_now': return n.space ? t('liveIn', { who, space: n.space.name }) : t('live', { who });
+    // Independent Crews: one line per detail (approved, declined, invite, request, request_accepted, request_declined, invite_accepted, producer).
+    case 'crew': return t(`crew.${n.detail && CREW_DETAILS.has(n.detail) ? n.detail : 'other'}`, { who });
     default: return t('fallback');
   }
 }
+
+const CREW_DETAILS = new Set(['approved', 'declined', 'invite', 'request', 'request_accepted', 'request_declined', 'invite_accepted', 'producer']);
 
 function target(n: AppNotification): string | null {
   if (n.link) return n.link;

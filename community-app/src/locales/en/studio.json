@@ -43,7 +43,8 @@
     "moderation": "Moderation",
     "support": "Support Inbox",
     "admin": "Admin",
-    "chapters": "Chapters"
+    "chapters": "Chapters",
+    "crews": "Crews"
   },
   "UserMenu": {
     "accountMenu": "Account menu",

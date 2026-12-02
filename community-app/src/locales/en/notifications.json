@@ -75,6 +75,17 @@
     "fallback": "Something new for you",
     "reportOwnProjectHidden": "Moderators hid your project after a report. Only you and the moderators can see it.",
     "reportHiddenProject": "Moderators hid the project you reported. Thank you.",
-    "reportKeptProject": "Moderators looked at the project you reported and left it up."
+    "reportKeptProject": "Moderators looked at the project you reported and left it up.",
+    "crew": {
+      "approved": "Your crew was approved. Its group is open.",
+      "declined": "Your crew wasn’t approved. Open it to see the note.",
+      "invite": "{{who}} invited you to join a crew.",
+      "request": "{{who}} asked to join your crew.",
+      "request_accepted": "{{who}} accepted you into the crew.",
+      "request_declined": "Your request to join a crew wasn’t accepted.",
+      "invite_accepted": "{{who}} accepted the invite and joined your crew.",
+      "producer": "{{who}} made you the Producer of a crew.",
+      "other": "There’s news from one of your crews."
+    }
   }
 }

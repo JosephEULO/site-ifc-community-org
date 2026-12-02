@@ -79,6 +79,9 @@ const FiscalProjectPage = lazy(() => import('@/features/fiscal/FiscalProjectPage
 const ReportCardPage = lazy(() => import('@/features/reportCard/ReportCardPage').then((m) => ({ default: m.ReportCardPage })));
 const ChaptersPage = lazy(() => import('@/features/chapters/ChaptersPages').then((m) => ({ default: m.ChaptersPage })));
 const ChapterPage = lazy(() => import('@/features/chapters/ChaptersPages').then((m) => ({ default: m.ChapterPage })));
+const CrewsPage = lazy(() => import('@/features/crews/CrewsPage').then((m) => ({ default: m.CrewsPage })));
+const CrewPage = lazy(() => import('@/features/crews/CrewPage').then((m) => ({ default: m.CrewPage })));
+const StartCrewPage = lazy(() => import('@/features/crews/StartCrewPage').then((m) => ({ default: m.StartCrewPage })));
 const ChapterHome = lazy(() => import('@/features/chapters/ChaptersPages').then((m) => ({ default: m.ChapterHome })));
 
 function SiteHome({ home }: { home: React.ReactNode }) {
@@ -147,6 +150,10 @@ export const routes: RouteObject[] = [
       // Chapters (Joey, Nov 18): the pages gate themselves so the Super Admin can set them up while it's off.
       { path: 'chapters', element: <ChaptersPage /> },
       { path: 'chapters/:slug', element: <ChapterPage /> },
+      // Independent Crews (Joey, Dec 2, 2026): the pages gate themselves so the Super Admin can set them up while it's off.
+      { path: 'crews', element: <CrewsPage /> },
+      { path: 'crews/new', element: <StartCrewPage /> },
+      { path: 'crews/:slug', element: <CrewPage /> },
       // Member perks (Builder 3, 2026-11-16): gates itself so the Super Admin can set it up while it's off.
       { path: 'perks', element: <PerksPage /> },
       // Connections (Builder 2, 2026-11-16): your connections, requests received, and requests sent.

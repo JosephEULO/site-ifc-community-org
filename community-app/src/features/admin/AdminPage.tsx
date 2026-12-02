@@ -30,6 +30,7 @@ import { NewsletterPanel } from '@/features/outreach/NewsletterPanel';
 import { RoleColorsPanel } from '@/features/networking/RoleColorsPanel';
 import { EventNetworkingPanel } from '@/features/networking/EventNetworkingPanel';
 import { EngagementPanel } from '@/features/engagement/EngagementPanel';
+import { CrewApprovalsPanel } from '@/features/crews/CrewApprovalsPanel';
 import { useT } from '@/core/i18n';
 
 const sections = [
@@ -57,6 +58,8 @@ const sections = [
   { id: 'engagement', superAdminOnly: true, module: 'engagement_tracker' },
   // Chapters (Joey, Nov 18): setting chapters up and picking coordinators is the Super Admin's.
   { id: 'chapters', superAdminOnly: true },
+  // Independent Crews (Joey, Dec 2, 2026: "With my approval"): crews to approve, decline, archive and bring back.
+  { id: 'crews', superAdminOnly: true },
   { id: 'keys' },
 ] as const;
 type SectionId = (typeof sections)[number]['id'];
@@ -140,6 +143,7 @@ export function AdminPage() {
       {current === 'networking' && <EventNetworkingPanel />}
       {current === 'engagement' && <EngagementPanel />}
       {current === 'chapters' && <ChaptersPanel />}
+      {current === 'crews' && <CrewApprovalsPanel />}
       {current === 'keys' && <ApiKeysPanel />}
     </div>
   );

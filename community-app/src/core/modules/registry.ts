@@ -47,6 +47,8 @@ export const featureModules: FeatureModule[] = [
   { id: 'events', switchId: 'events', label: 'Events', path: '/events', icon: 'events', enabled: true, status: 'live-demo' },
   // Chapters (Joey, Nov 18): local chapters of the one Collective. Starts off; the Super Admin sees it to set it up.
   { id: 'chapters', switchId: 'chapters', label: 'Chapters', path: '/chapters', icon: 'spaces', enabled: true, status: 'live-demo', previewWhenOff: isSuperAdmin },
+  // Independent Crews (Joey, Dec 2, 2026): members only; starts off, and the Super Admin sees it while it's off, to set it up.
+  { id: 'crews', switchId: 'independent_crews', label: 'Crews', path: '/crews', icon: 'talent', enabled: true, status: 'live-demo', visibleTo: (v) => Boolean(v.member), previewWhenOff: isSuperAdmin },
   // One page with Actors and Crew tabs (Joey, 2026-11-13: "cast" means people already picked for roles).
   { id: 'talent', switchId: 'talent', label: 'Actors & Crew', path: '/talent', icon: 'talent', enabled: true, status: 'live-demo' },
   { id: 'resources', switchId: 'resources', label: 'Resources', path: '/resources', icon: 'resources', enabled: true, status: 'live-demo' },

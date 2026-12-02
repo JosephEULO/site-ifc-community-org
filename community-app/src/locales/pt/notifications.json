@@ -75,6 +75,17 @@
     "fallback": "Novidade para você",
     "reportOwnProjectHidden": "Os moderadores ocultaram seu projeto após uma denúncia. Só você e os moderadores podem vê-lo.",
     "reportHiddenProject": "Os moderadores ocultaram o projeto que você denunciou. Obrigado.",
-    "reportKeptProject": "Os moderadores analisaram o projeto que você denunciou e o mantiveram no ar."
+    "reportKeptProject": "Os moderadores analisaram o projeto que você denunciou e o mantiveram no ar.",
+    "crew": {
+      "approved": "Sua equipe foi aprovada. O grupo dela está aberto.",
+      "declined": "Sua equipe não foi aprovada. Abra para ver a nota.",
+      "invite": "{{who}} convidou você para entrar em uma equipe.",
+      "request": "{{who}} pediu para entrar na sua equipe.",
+      "request_accepted": "{{who}} aceitou você na equipe.",
+      "request_declined": "Seu pedido para entrar em uma equipe não foi aceito.",
+      "invite_accepted": "{{who}} aceitou o convite e entrou na sua equipe.",
+      "producer": "{{who}} tornou você produtor de uma equipe.",
+      "other": "Há novidades em uma das suas equipes."
+    }
   }
 }

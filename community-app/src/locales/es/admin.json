@@ -19,6 +19,7 @@
       "keys": "Claves de API",
       "frontsite": "Sitio público",
       "chapters": "Capítulos",
+      "crews": "Equipos",
       "rolecolors": "Colores de rol",
       "networking": "Event Networking",
       "engagement": "Participación"
@@ -439,6 +440,10 @@
     "chapters": {
       "label": "Capítulos",
       "description": "Capítulos locales, cada uno con su propio sitio: New York City, New Jersey, Chicago, Philadelphia, Orlando, Las Vegas, London, Paris, Bangkok y Brazil. Cada uno empieza cerrado. Al desactivarlo se ocultan; no se borra nada."
+    },
+    "independent_crews": {
+      "label": "Equipos independientes",
+      "description": "Equipos estables de miembros que hacen proyectos y retos de cine juntos, listados por el puesto de cada uno. Cualquier miembro puede pedir crear un equipo; solo se muestra cuando lo apruebas en Admin, Equipos, lo que abre su grupo privado. Los equipos listan material, localizaciones, recursos y atrezo, y comparten un calendario. Un equipo escribe dónde tiene la base o trabaja en remoto; no tiene capítulo. Descubrir muestra equipos cerca de un miembro (por la ciudad de su perfil, nunca la ubicación del dispositivo) y equipos que buscan gente como él. Empieza desactivado: solo tú ves los equipos hasta que lo actives."
     },
     "guest_preview": {
       "label": "Vista de invitado",

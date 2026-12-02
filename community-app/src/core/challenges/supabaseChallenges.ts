@@ -35,7 +35,7 @@ const toEntry = (r: EntryRow): ChallengeEntry => ({
   entrant: r.entrant_id && r.entrant_handle && r.entrant_name
     ? { id: r.entrant_id, handle: r.entrant_handle, displayName: r.entrant_name, avatar: { from: '#2a2118', to: '#0b0b0d', alt: r.entrant_name, src: pictureSrc(r.entrant_avatar) } }
     : null,
-  voteCount: r.vote_count, myVote: Boolean(r.my_vote), membersChoice: Boolean(r.members_choice),
+  voteCount: r.vote_count, myVote: Boolean(r.my_vote), membersChoice: Boolean(r.members_choice), crew: null,
 });
 
 export const challengesAccess: typeof Mock.challengesAccess = async (claimed) => {

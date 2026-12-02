@@ -15,6 +15,8 @@ import {
   challengeProblems, challengeSlug, entryProblems, isScript, votingOpen,
   type Challenge, type ChallengeDraft, type ChallengeEntry, type ChallengesAccess, type EntryDraft,
 } from './types';
+import { crewEntryRefusal, crewRef } from '../crews/mock';
+import type { CrewEntry } from '../crews/types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 100;
 const delay = <T,>(v: T): Promise<T> => new Promise((r) => setTimeout(() => r(v), LATENCY_MS));
@@ -27,7 +29,7 @@ let seq = 0;
 const newId = (p: string) => `${p}-${Date.now().toString(36)}-${(++seq).toString(36)}`;
 
 type StoredChallenge = Omit<Challenge, 'entryCount' | 'myEntry'> & { createdBy: string | null };
-interface StoredEntry extends Omit<ChallengeEntry, 'mine' | 'entrant' | 'voteCount' | 'myVote' | 'membersChoice'> { challengeId: string; entrantId: string }
+interface StoredEntry extends Omit<ChallengeEntry, 'mine' | 'entrant' | 'voteCount' | 'myVote' | 'membersChoice' | 'crew'> { challengeId: string; entrantId: string; crewId?: string | null }
 interface StoredVote { challengeId: string; voterId: string; entryId: string }
 interface State { challenges: StoredChallenge[]; entries: StoredEntry[]; votes: StoredVote[] }
 
@@ -63,6 +65,13 @@ const KEY = 'ifc-demo-challenges-v1';
 function load(): State { try { const raw = window.localStorage.getItem(KEY); if (raw) return { ...sample(), ...(JSON.parse(raw) as Partial<State>) }; } catch { /* fall through */ } return sample(); }
 let state: State = load();
 function set(next: Partial<State>) { state = { ...state, ...next }; try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignore */ } }
+/** The preview's challenge entries made for a crew, for its page (awards once results are published). */
+export function crewChallengeEntries(crewId: string): CrewEntry[] {
+  return state.entries.filter((e) => e.crewId === crewId && !e.hidden).flatMap((e) => {
+    const c = state.challenges.find((x) => x.id === e.challengeId && x.published);
+    return c ? [{ id: e.id, title: e.title, createdAt: e.createdAt, challenge: { id: c.id, slug: c.slug, title: c.title }, award: c.resultsPublished ? e.award : '', placement: c.resultsPublished ? e.placement : null }] : [];
+  }).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
 export function resetDemoChallenges() { state = sample(); try { window.localStorage.removeItem(KEY); } catch { /* ignore */ } }
 
 const on = () => adminStore.isModuleOn('challenges');
@@ -110,7 +119,7 @@ export function listChallengeEntries(claimed: Viewer, challengeId: string): Prom
       || (c.resultsPublished && Boolean(e.award) && !e.hidden)))
     // Sorted by placement only once results are published (or for the team), so the order can't give the winners away.
     .sort((x, y) => (showAward ? (x.placement ?? 99) - (y.placement ?? 99) : 0) || x.createdAt.localeCompare(y.createdAt))
-    .map(({ challengeId: _c, entrantId, ...e }) => {
+    .map(({ challengeId: _c, entrantId, crewId, ...e }) => {
       const mine = entrantId === me;
       const n = counts.get(e.id) ?? 0;
       return {
@@ -118,6 +127,7 @@ export function listChallengeEntries(claimed: Viewer, challengeId: string): Prom
         voteCount: showAward ? n : null,
         myVote: state.votes.some((x) => x.challengeId === challengeId && x.voterId === me && x.entryId === e.id),
         membersChoice: c.resultsPublished && !isScript(c) && !e.hidden && n > 0 && n === top,
+        crew: crewRef(crewId),
       };
     }));
 }
@@ -195,10 +205,18 @@ export function submitChallengeEntry(claimed: Viewer, challengeId: string, d: En
   const mine = state.entries.find((e) => e.challengeId === challengeId && e.entrantId === me);
   const problems = entryProblems(d, isScript(c), Boolean(mine?.scriptPath));
   if (problems.length) return fail(...problems);
+  // Independent Crews: the Producer or a Co-lead can enter for their crew; one entry per crew per challenge.
+  const crewId = d.crewId || null;
+  if (crewId) {
+    const no = crewEntryRefusal(v, crewId);
+    if (no) return fail(no);
+    if (state.entries.some((e) => e.challengeId === challengeId && e.crewId === crewId && e.entrantId !== me)) return fail('Your crew has entered this challenge already.');
+  }
   const at = new Date().toISOString();
   const fields = {
     title: d.title.trim(), logline: d.logline.trim(), credits: d.credits.trim(), filmUrl: isScript(c) ? '' : d.filmUrl.trim(),
     scriptName: isScript(c) ? (d.scriptFile?.name ?? mine?.scriptName ?? '') : '', scriptPath: isScript(c) ? (d.scriptFile ? `${c.id}/${me}/preview.pdf` : mine?.scriptPath ?? '') : '',
+    crewId,
   };
   if (mine) {
     set({ entries: state.entries.map((e) => (e.id === mine.id ? { ...e, ...fields, updatedAt: at } : e)) });

@@ -85,7 +85,8 @@
     "help": "Ayuda",
     "report-bug": "Reportar un error",
     "admin": "Admin",
-    "chapters": "Capítulos"
+    "chapters": "Capítulos",
+    "crews": "Equipos"
   },
   "ModulesShort": {
     "lab": "Lab"

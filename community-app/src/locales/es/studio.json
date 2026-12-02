@@ -43,7 +43,8 @@
     "moderation": "Moderación",
     "support": "Bandeja de soporte",
     "admin": "Admin",
-    "chapters": "Capítulos"
+    "chapters": "Capítulos",
+    "crews": "Equipos"
   },
   "UserMenu": {
     "accountMenu": "Menú de la cuenta",

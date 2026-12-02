@@ -40,6 +40,8 @@ interface EntryRow {
   id: string; title: string; logline: string; credits: string; film_url: string; script_name: string; script_path: string; award: string; placement: number | null;
   hidden: boolean; hidden_reason: string; created_at: string; updated_at: string; mine: boolean; entrant_id: string | null; entrant_handle: string | null;
   entrant_name: string | null; entrant_avatar: { url?: string; path?: string } | null; vote_count: number | null; my_vote: boolean; members_choice: boolean;
+  /** Independent Crews (migration 0030): the crew it was entered for. */
+  crew?: { id: string; slug: string; name: string } | null;
 }
 /** The same mapping as supabaseChallenges.ts. */
 const toEntry = (r: EntryRow): ChallengeEntry => ({
@@ -48,7 +50,7 @@ const toEntry = (r: EntryRow): ChallengeEntry => ({
   entrant: r.entrant_id && r.entrant_handle && r.entrant_name
     ? { id: r.entrant_id, handle: r.entrant_handle, displayName: r.entrant_name, avatar: { from: '#2a2118', to: '#0b0b0d', alt: r.entrant_name, src: pictureSrc(r.entrant_avatar) } }
     : null,
-  voteCount: r.vote_count, myVote: Boolean(r.my_vote), membersChoice: Boolean(r.members_choice),
+  voteCount: r.vote_count, myVote: Boolean(r.my_vote), membersChoice: Boolean(r.members_choice), crew: r.crew ?? null,
 });
 
 /**
@@ -109,6 +111,7 @@ export const submitChallengeEntry: typeof Mock.submitChallengeEntry = async (cla
     body: {
       title: d.title, logline: d.logline, credits: d.credits, filmUrl: script ? '' : d.filmUrl,
       scriptPath: script ? scriptPath : '', scriptName: script ? scriptName : '', rightsConfirmed: d.rightsConfirmed,
+      ...(d.crewId ? { crewId: d.crewId } : {}),
     },
   });
   return r.ok ? { ok: true, value: r.value } : fail(r.error);

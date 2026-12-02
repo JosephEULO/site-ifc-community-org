@@ -43,7 +43,8 @@
     "moderation": "Modération",
     "support": "Boîte d’assistance",
     "admin": "Admin",
-    "chapters": "Antennes"
+    "chapters": "Antennes",
+    "crews": "Équipes"
   },
   "UserMenu": {
     "accountMenu": "Menu du compte",

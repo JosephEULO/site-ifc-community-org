@@ -291,7 +291,10 @@ export type NotificationKind = 'mention' | 'reply' | 'reaction' | 'report_outcom
   // Connections (Joey's build queue, 2026-11-16): someone asked to connect, and someone said yes.
   | 'connection_request' | 'connection_accepted'
   // To the Super Admin: Cloudflare Realtime video reached the warning point of the monthly cap (2026-11-16).
-  | 'usage_alert';
+  | 'usage_alert'
+  // Independent Crews (Dec 2, 2026): detail is approved, declined, invite, request, request_accepted, request_declined,
+  // invite_accepted or producer; the link is the crew's page (/crews/<slug>).
+  | 'crew';
 
 export interface AppNotification {
   id: string;

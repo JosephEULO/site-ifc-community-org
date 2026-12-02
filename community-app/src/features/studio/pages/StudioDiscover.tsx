@@ -18,6 +18,7 @@ import { jobRoleIcon } from '../discover/jobRoleIcon';
 import { useDiscoverData, type DiscoverData, type LearningItem } from '../discover/useDiscoverData';
 import { kindText, stageText } from '../terms';
 import { fmtDate, t as tr, useT } from '@/core/i18n';
+import { CrewDiscoverRows } from '@/features/crews/CrewDiscoverRows';
 
 type Tab = 'all' | 'people' | 'projects' | 'spaces' | 'events' | 'opportunities' | 'resources';
 type IconName = Parameters<typeof Icon>[0]['name'];
@@ -259,6 +260,8 @@ export function StudioDiscover() {
                 </div>
               )}
               {!posts.hidden && <TopPosts title={posts.title} />}
+              {/* Independent Crews (Dec 2, 2026): "Crews near you" and "Crews looking for you", each hidden when empty. */}
+              <CrewDiscoverRows />
             </>
           )}
           {current === 'people' && (

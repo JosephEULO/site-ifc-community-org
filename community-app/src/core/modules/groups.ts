@@ -37,8 +37,8 @@ export const MODULE_GROUPS: readonly ModuleGroup[] = [
     moduleIds: ['discovery', 'messages', 'message_member_search', 'messenger_notifications_help', 'delete_notifications_messages', 'lounge_chat', 'polls', 'comment_reactions', 'docked_desktop_chat', 'chat_photos', 'message_reactions', 'read_receipts'],
     menuIds: ['feed', 'lounge', 'discover', 'messages', 'notifications'] },
   { id: 'people', label: 'People',
-    moduleIds: ['members', 'member_location', 'member_card_links', 'search_member_cards', 'online_dots', 'talent', 'connections', 'role_colors', 'badges', 'luminary_badge', 'member_score'],
-    menuIds: ['members', 'actors', 'above-the-line', 'below-the-line', 'talent', 'connections'] },
+    moduleIds: ['members', 'member_location', 'member_card_links', 'search_member_cards', 'online_dots', 'talent', 'independent_crews', 'connections', 'role_colors', 'badges', 'luminary_badge', 'member_score'],
+    menuIds: ['members', 'actors', 'above-the-line', 'below-the-line', 'talent', 'crews', 'connections'] },
   { id: 'rooms_events', label: 'Meetups',
     moduleIds: ['events', 'events_one_line_filters', 'event_cards', 'cinematic_event_page', 'event_networking', 'engagement_tracker', 'live', 'realtime_video', 'chapters', 'guest_preview'],
     menuIds: ['spaces', 'events', 'chapters'] },
@@ -81,7 +81,7 @@ const menuOf = (...ids: ModuleGroupId[]) => ids.flatMap((id) => MODULE_GROUPS.fi
 /** Option A, phones: five headings, so the More sheet stays short. */
 export const PHONE_MENU_GROUPS: readonly MenuGroupDef[] = [
   { id: 'everyday', label: null, menuIds: menuOf('everyday') },
-  { id: 'community', label: 'Community', menuIds: ['members', 'actors', 'above-the-line', 'below-the-line', 'connections', 'spaces', 'events', 'chapters'] },
+  { id: 'community', label: 'Community', menuIds: ['members', 'actors', 'above-the-line', 'below-the-line', 'crews', 'connections', 'spaces', 'events', 'chapters'] },
   { id: 'make', label: 'Make & Gigs', menuIds: ['projects', 'casting', 'jobs', 'talent', 'challenges', 'screening', 'rough-cuts', 'fiscal'] },
   { id: 'learn', label: 'Level-Up', menuIds: menuOf('learn') },
   { id: 'you', label: 'You', menuIds: menuOf('you') },

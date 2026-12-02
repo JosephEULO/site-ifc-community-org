@@ -14,6 +14,7 @@ import { AdminDialog } from '../admin/AdminDialog';
 import { OnlineDot } from './OnlinePresence';
 import { Trans, useT } from '@/core/i18n';
 import { discoverySectionTitle } from './labels';
+import { CrewDiscoverRows } from '../crews/CrewDiscoverRows';
 
 type FeedItem = Awaited<ReturnType<typeof getFeed>>[number];
 
@@ -221,6 +222,8 @@ export function DiscoverPage() {
             const Body = BODIES[s.id];
             return Body ? <section key={s.id} aria-labelledby={`discover-${s.id}`}><Card className="p-5"><h2 id={`discover-${s.id}`} className="mb-4 font-display text-2xl">{discoverySectionTitle(s)}</h2><Body /></Card></section> : null;
           })}
+          {/* Independent Crews (Dec 2, 2026): "Crews near you" and "Crews looking for you", each hidden when empty. */}
+          <CrewDiscoverRows />
         </div>
       )}
       {editing && data && <DiscoveryEditor sections={data} onClose={() => setEditing(false)} />}

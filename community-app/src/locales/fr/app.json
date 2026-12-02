@@ -85,7 +85,8 @@
     "help": "Aide",
     "report-bug": "Signaler un bug",
     "admin": "Admin",
-    "chapters": "Antennes"
+    "chapters": "Antennes",
+    "crews": "Équipes"
   },
   "ModulesShort": {
     "lab": "Lab"
