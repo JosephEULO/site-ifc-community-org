@@ -1,21 +1,75 @@
 /**
- * A member's event activity (Engagement Tracker): check-ins with when and roughly where, how many people they shared their
- * contact card with, and who they met. Settings shows a member their own; Admin, Engagement shows anyone's to the Super Admin.
+ * A member's event activity (Engagement Tracker): check-ins with when, how many people they shared their contact card
+ * with, and who they met. Settings shows a member their own; Admin, Engagement shows anyone's to the Super Admin.
+ *
+ * Joey, Dec 2: no location anywhere. When someone who isn't a member filled out the card's form, their name, email and
+ * role show here (only to the sharer and the Super Admin). A gold star marks a card that went to a member; a green check
+ * marks someone who joined the Collective after getting the card.
  */
 import { Link } from 'react-router';
-import type { MemberActivity } from '@/core/engagement';
+import type { MemberActivity, MetPerson, ShareStatus } from '@/core/engagement';
 import { useT } from '@/core/i18n';
 import { fmtDate, fmtDateTime } from '@/core/i18n/format';
 import { Avatar } from '@/design-system';
 
-/** A link to the rounded place on OpenStreetMap (free, no key), or nothing when no place was kept. */
-export function Place({ lat, lng }: { lat: number | null | undefined; lng: number | null | undefined }) {
+/** The gold star (a member) or green check (joined after the share), with its words for screen readers and on hover. */
+export function ShareMark({ status }: { status: ShareStatus }) {
   const { t } = useT('engagement');
-  if (lat == null || lng == null) return <span className="text-muted">{t('Activity.noPlace')}</span>;
+  if (status === 'member') {
+    return (
+      <span role="img" aria-label={t('Activity.markMember')} title={t('Activity.markMember')} className="inline-flex shrink-0 text-tungsten">
+        <svg viewBox="0 0 20 20" className="size-4" fill="currentColor" aria-hidden><path d="M10 1.6l2.47 5.3 5.8.7-4.28 3.97 1.12 5.73L10 14.45 4.89 17.3l1.12-5.73L1.73 7.6l5.8-.7L10 1.6z" /></svg>
+      </span>
+    );
+  }
+  if (status === 'joined') {
+    return (
+      <span role="img" aria-label={t('Activity.markJoined')} title={t('Activity.markJoined')} className="inline-grid size-4 shrink-0 place-items-center rounded-full bg-success text-surface">
+        <svg viewBox="0 0 20 20" className="size-3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4.5 10.5l3.5 3.5 7.5-8" /></svg>
+      </span>
+    );
+  }
+  return null;
+}
+
+/** The form's email and role, when the person filled it out. */
+function FormLine({ email, role }: { email: string | null; role: string | null }) {
+  if (!email && !role) return null;
   return (
-    <a href={`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=15/${lat}/${lng}`} target="_blank" rel="noreferrer" className="text-tungsten hover:underline">
-      {lat.toFixed(3)}, {lng.toFixed(3)}
-    </a>
+    <span className="flex min-w-0 flex-wrap gap-x-2 text-xs text-muted">
+      {role && <span className="break-words">{role}</span>}
+      {email && <a href={`mailto:${email}`} className="break-all hover:text-tungsten">{email}</a>}
+    </span>
+  );
+}
+
+function Person({ m }: { m: MetPerson }) {
+  const { t } = useT('engagement');
+  if (m.member) {
+    return (
+      <>
+        <Avatar member={m.member} size="sm" shape="square" to={`/members/${m.member.handle}`} />
+        <span className="flex min-w-0 flex-col">
+          <span className="flex items-center gap-1.5">
+            <Link to={`/members/${m.member.handle}`} className="font-medium hover:text-tungsten">{m.member.displayName}</Link>
+            <ShareMark status={m.status} />
+          </span>
+          <FormLine email={m.email} role={m.role} />
+        </span>
+      </>
+    );
+  }
+  return (
+    <>
+      <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded bg-surface-2 text-xs text-muted">{(m.name ?? m.email ?? '?').slice(0, 1).toUpperCase()}</span>
+      <span className="flex min-w-0 flex-col">
+        <span className="flex flex-wrap items-baseline gap-x-2">
+          <span className="font-medium">{m.name ?? m.email}</span>
+          <span className="text-xs text-muted">{t('Activity.notMember')}</span>
+        </span>
+        <FormLine email={m.email} role={m.role} />
+      </span>
+    </>
   );
 }
 
@@ -24,11 +78,12 @@ export function ActivityView({ activity, mode = 'self' }: { activity: MemberActi
   const { t } = useT('engagement');
   const a = activity;
   const w = (k: string) => t(mode === 'admin' ? `Activity.admin.${k}` : `Activity.${k}`);
+  const marked = a.met.some((m) => m.status);
   return (
     <div className="flex flex-col gap-6">
-      <ul className="grid grid-cols-3 gap-3">
-        {([['checkIns', a.checkIns.length], ['shared', a.sharesCount], ['met', a.met.length]] as const).map(([k, n]) => (
-          <li key={k} className="rounded border border-line p-3">
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {([['checkIns', a.checkIns.length], ['shared', a.sharesCount], ['met', a.met.length], ['joined', a.joinedCount]] as const).map(([k, n]) => (
+          <li key={k} className="min-w-0 rounded border border-line p-3">
             <p className="font-display text-3xl tabular-nums">{n}</p>
             <p className="text-xs uppercase tracking-wider text-muted">{t(`Activity.totals.${k}`)}</p>
           </li>
@@ -43,7 +98,7 @@ export function ActivityView({ activity, mode = 'self' }: { activity: MemberActi
               <li key={c.event.id + c.checkedInAt} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2 text-sm">
                 <Link to={`/events/${c.event.id}`} className="font-medium hover:text-tungsten">{c.event.title}</Link>
                 <span className="text-muted">{fmtDateTime(c.checkedInAt)}</span>
-                <span className="w-full text-xs text-muted sm:w-auto">{c.event.location} · <Place lat={c.lat} lng={c.lng} /> · {c.source === 'card_app' ? t('Source.card_app') : t('Source.site')}</span>
+                <span className="w-full text-xs text-muted sm:w-auto">{c.event.location} · {c.source === 'card_app' ? t('Source.card_app') : t('Source.site')}</span>
               </li>
             ))}
           </ul>
@@ -53,18 +108,22 @@ export function ActivityView({ activity, mode = 'self' }: { activity: MemberActi
       <section className="flex flex-col gap-2" aria-labelledby="act-met">
         <h3 id="act-met" className="label-caps text-muted">{w('metTitle')}</h3>
         {a.met.length === 0 ? <p className="text-sm text-muted">{t('Activity.noneMet')}</p> : (
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-3">
             {a.met.map((m) => (
-              <li key={m.member?.id ?? `name:${m.name}`} className="flex items-center gap-3 text-sm">
-                {m.member
-                  ? <><Avatar member={m.member} size="sm" shape="square" to={`/members/${m.member.handle}`} /><Link to={`/members/${m.member.handle}`} className="font-medium hover:text-tungsten">{m.member.displayName}</Link></>
-                  : <><span aria-hidden className="grid size-8 place-items-center rounded bg-surface-2 text-xs text-muted">{(m.name ?? '?').slice(0, 1).toUpperCase()}</span><span className="font-medium">{m.name}</span><span className="text-xs text-muted">{t('Activity.notMember')}</span></>}
-                <span className="ml-auto text-xs text-muted">
+              <li key={m.member?.id ?? (m.email ? `email:${m.email}` : `name:${m.name}`)} className="flex items-center gap-3 text-sm">
+                <Person m={m} />
+                <span className="ml-auto shrink-0 text-right text-xs text-muted">
                   {m.shared && m.received ? w('both') : m.shared ? w('youShared') : w('theyShared')} · {fmtDate(m.lastAt)}
                 </span>
               </li>
             ))}
           </ul>
+        )}
+        {marked && (
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
+            <span className="inline-flex items-center gap-1.5"><ShareMark status="member" />{t('Activity.legendMember')}</span>
+            <span className="inline-flex items-center gap-1.5"><ShareMark status="joined" />{t('Activity.legendJoined')}</span>
+          </p>
         )}
         {a.receivedCount > 0 && <p className="text-xs text-muted">{t(mode === 'admin' ? 'Activity.admin.received' : 'Activity.received', { count: a.receivedCount })}</p>}
       </section>

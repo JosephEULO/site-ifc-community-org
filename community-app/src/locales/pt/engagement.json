@@ -40,28 +40,23 @@
     "badTitle": "Este código não funciona",
     "badBody": "Talvez tenha sido trocado. Peça o código atual ao anfitrião.",
     "events": "Ver eventos",
-    "addPlace": "Adicionar onde estou",
-    "addPlaceHint": "Aproximadamente, a um quarteirão. O celular pergunta antes; você pode recusar e fazer check-in mesmo assim.",
     "checkIn": "Fazer check-in",
     "checkingIn": "Fazendo check-in…",
     "checkedIn": "Check-in feito ({{when}})",
-    "placeSaved": "Sua localização aproximada foi guardada.",
-    "placeNotSaved": "Nenhuma localização foi guardada.",
     "toEvent": "Ir para o evento",
     "myActivity": "Minha atividade em eventos",
-    "privacy": "Veja e controle o que é guardado em Configurações, Sua atividade em eventos.",
-    "locationOff": "Sua localização está desligada nos check-ins, então só o horário fica guardado.",
-    "locationOffLink": "Mudar em Configurações"
+    "privacy": "Veja o que é guardado em Configurações, Sua atividade em eventos.",
+    "timeOnly": "Guardamos só a hora do seu check-in, nunca onde você está."
   },
   "Activity": {
     "totals": {
       "checkIns": "Check-ins",
       "shared": "Cartões compartilhados",
-      "met": "Pessoas que conheceu"
+      "met": "Pessoas que conheceu",
+      "joined": "Entraram depois"
     },
     "checkInsTitle": "Check-ins",
     "noCheckIns": "Nenhum check-in ainda.",
-    "noPlace": "Sem localização",
     "metTitle": "Quem você conheceu",
     "noneMet": "Nenhum cartão compartilhado ainda. Compartilhe seu cartão com o app de cartão de membro da IFC num evento.",
     "notMember": "Não é membro",
@@ -77,20 +72,17 @@
       "both": "Os dois compartilharam",
       "received_one": "{{count}} membro compartilhou o cartão com este membro.",
       "received_other": "{{count}} cartões compartilhados por outros membros."
-    }
+    },
+    "markMember": "Membro",
+    "markJoined": "Entrou depois de receber o cartão",
+    "legendMember": "Já era membro",
+    "legendJoined": "Entrou depois de receber o cartão"
   },
   "Mine": {
     "title": "Sua atividade em eventos",
-    "description": "Os eventos em que você fez check-in, com quem compartilhou seu cartão de contato e quem conheceu. Só você, os anfitriões do evento (seu check-in, sem localização) e o Super Admin veem.",
-    "shareLocation": "Guardar minha localização no check-in",
-    "shareLocationHint": "Arredondada a um quarteirão, e só quando o celular permite. Desligado: os check-ins guardam só o horário.",
+    "description": "Eventos em que você fez check-in, com quem compartilhou seu cartão de contato e quem você conheceu. Quando alguém preenche o formulário do seu cartão, você vê o nome, o e-mail e a função. Só você, os anfitriões do evento (seu check-in) e o Super Admin veem. Nenhuma localização é guardada.",
     "showCard": "Mostrar meu cartão de participação a outros membros",
-    "showCardHint": "Só os números no seu perfil: eventos presentes, cartões compartilhados e recebidos, pessoas conhecidas, e quando você fez o primeiro e o último check-in. Nunca onde você estava nem quem você conheceu.",
-    "forget_one": "Esquecer {{count}} localização guardada",
-    "forget_other": "Esquecer {{count}} localizações guardadas",
-    "forgetHint": "Seus check-ins continuam; só some onde você estava.",
-    "forgotten_one": "{{count}} localização esquecida.",
-    "forgotten_other": "{{count}} localizações esquecidas.",
+    "showCardHint": "Só os números do seu perfil: eventos em que esteve, cartões compartilhados e recebidos, pessoas que conheceu, quantas entraram e seu primeiro e último check-in. Nunca quem você conheceu nem os dados delas.",
     "failed": "Não foi possível carregar sua atividade em eventos."
   },
   "Admin": {
@@ -108,7 +100,9 @@
       "events": "Eventos",
       "cardShares": "Cartões compartilhados",
       "membersSharing": "Membros que compartilharam",
-      "peopleMet": "Pessoas que se conheceram"
+      "peopleMet": "Pessoas que se conheceram",
+      "formContacts": "Contatos do formulário",
+      "joined": "Entraram após compartilhar"
     },
     "byMonth": "Por mês",
     "month": "Mês",
@@ -116,12 +110,11 @@
     "byMember": "Por membro",
     "nothingYet": "Nada neste período ainda.",
     "eventCounts": "{{checkIns}} check-ins · {{shares}} compartilhados",
-    "memberCounts": "Check-ins {{checkIns}} · compartilhados {{shares}} · conheceu {{met}}",
+    "memberCounts": "Check-ins {{checkIns}} · compartilhados {{shares}} · conheceu {{met}} · entraram {{joined}}",
     "whoCame": "Quem veio",
     "details": "Detalhes",
     "hide": "Esconder",
-    "locationOff": "Este membro desligou a localização nos check-ins.",
-    "privacy": "As localizações são arredondadas a um quarteirão e guardadas só de membros que permitem. De quem não é membro, só fica o nome que o membro digitou."
+    "privacy": "Nenhuma localização é guardada. Quando alguém que não é membro preenche o formulário de um cartão, o nome, o e-mail e a função ficam guardados para o membro que compartilhou e para você. Uma estrela dourada indica que o cartão foi para um membro; um visto verde, que a pessoa entrou depois de recebê-lo."
   },
   "Card": {
     "title": "Cartão de participação",
@@ -142,6 +135,10 @@
     "sharedOwn": "Outros membros veem estes números, nunca onde você estava nem quem você conheceu.",
     "adminView": "Escondido de outros membros. Você vê como Super Admin.",
     "seeActivity": "Ver sua atividade",
-    "empty": "Nenhum check-in ainda. Escaneie o código QR de um evento na entrada para fazer check-in."
+    "empty": "Nenhum check-in ainda. Escaneie o código QR de um evento na entrada para fazer check-in.",
+    "joinedOwn_one": "{{count}} pessoa entrou depois de receber seu cartão",
+    "joinedOwn_other": "{{count}} pessoas entraram depois de receber seu cartão",
+    "joinedOther_one": "{{count}} pessoa entrou depois de receber o cartão",
+    "joinedOther_other": "{{count}} pessoas entraram depois de receber o cartão"
   }
 }

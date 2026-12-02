@@ -39,38 +39,46 @@ export interface CheckInPreview {
   reason: CheckInReason | null;
   message: string | null;
   checkedInAt: string | null;
-  shareLocation: boolean;
 }
 
 export interface CheckInDone {
   result: 'checked_in' | 'already';
   event: EngagementEvent;
   checkedInAt: string;
-  locationSaved: boolean;
 }
 
 export interface CheckInRow {
   event: { id: string; title: string; startsAt: string; location: string };
   checkedInAt: string;
   source: 'card_app' | 'site';
-  /** Rounded to 3 decimals (about 100 metres); null when the member didn't allow it. Only for the member and the Super Admin. */
-  lat: number | null;
-  lng: number | null;
 }
 
-export interface CardShare {
-  id: string;
-  /** The member it was shared with, or null for someone who isn't one (then name). */
-  member: MemberCard | null;
+/**
+ * A share's mark (Joey, Nov 30): 'member' (a gold star) when the card went to someone who was already a member; 'joined' (a
+ * green check) when someone who filled out the card's form signed up later with that email; null otherwise.
+ */
+export type ShareStatus = 'member' | 'joined' | null;
+
+/** What someone typed into the card's form (only the member who shared the card and the Super Admin see it). */
+export interface FormDetails {
   name: string | null;
+  email: string | null;
+  role: string | null;
+}
+
+export interface CardShare extends FormDetails {
+  id: string;
+  /** The member it went to (or who later joined with the form's email), or null. */
+  member: MemberCard | null;
+  status: ShareStatus;
   sharedAt: string;
   event: { id: string; title: string } | null;
 }
 
 /** Someone a member met: they shared a card with them, or the other way round. */
-export interface MetPerson {
+export interface MetPerson extends FormDetails {
   member: MemberCard | null;
-  name: string | null;
+  status: ShareStatus;
   times: number;
   lastAt: string;
   shared: boolean;
@@ -78,19 +86,20 @@ export interface MetPerson {
 }
 
 export interface MemberActivity {
-  shareLocation: boolean;
   /** Show the Engagement Card's numbers to other members on the profile (off to start). */
   showCard: boolean;
   checkIns: CheckInRow[];
   shares: CardShare[];
   sharesCount: number;
   receivedCount: number;
+  /** People they shared their card with who signed up afterwards (green checks). */
+  joinedCount: number;
   met: MetPerson[];
 }
 
 /**
  * The Engagement Card on a member's profile (Joey, Nov 30: "members should also be able to see thier own engagment on
- * thier profiles ... Thier Engament Card"). Numbers only: never places, names or which events.
+ * thier profiles ... Thier Engament Card"). Numbers only: never names, emails or which events.
  */
 export interface EngagementCard {
   memberId: string;
@@ -103,6 +112,8 @@ export interface EngagementCard {
   cardsShared: number;
   cardsReceived: number;
   peopleMet: number;
+  /** People they shared their card with who signed up afterwards. */
+  joined: number;
   firstCheckInAt: string | null;
   lastCheckInAt: string | null;
 }
@@ -111,16 +122,16 @@ export interface EventCheckIns {
   event: EngagementEvent;
   count: number;
   cardShares: number;
-  checkIns: { member: MemberCard; checkedInAt: string; source: 'card_app' | 'site'; lat?: number | null; lng?: number | null }[];
+  checkIns: { member: MemberCard; checkedInAt: string; source: 'card_app' | 'site' }[];
 }
 
 export interface EngagementSummary {
   days: number;
   since: string;
-  totals: { checkIns: number; membersCheckedIn: number; events: number; cardShares: number; membersSharing: number; peopleMet: number };
+  totals: { checkIns: number; membersCheckedIn: number; events: number; cardShares: number; membersSharing: number; peopleMet: number; formContacts: number; joined: number };
   months: { month: string; checkIns: number; cardShares: number }[];
   events: { id: string; title: string; startsAt: string; location: string; checkIns: number; cardShares: number }[];
-  members: { member: MemberCard; checkIns: number; cardShares: number; met: number }[];
+  members: { member: MemberCard; checkIns: number; cardShares: number; met: number; joined: number }[];
 }
 
 /** The path a check-in code opens on the community site (the QR code holds the full address). */

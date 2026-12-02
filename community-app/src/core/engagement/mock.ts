@@ -1,7 +1,7 @@
 /**
  * The Engagement Tracker in the preview, kept in this tab and following the data service's rules
  * (cloudflare/data/src/modules/engagement.js) so the screens behave the same: the switch, hosts, the check-in window,
- * one check-in per member per event, places rounded to 3 decimals, and who sees places.
+ * one check-in per member per event (no location), the card form's details, and the gold star and green check.
  */
 import type { CommunityEvent, Viewer } from '../types';
 import type { MemberCard } from '../collab/types';
@@ -9,7 +9,7 @@ import { adminStore, spaceStore } from '../api/adminStore';
 import { eventStore } from '../api/eventStore';
 import { store } from '../api/store';
 import { canManageEvent, isSuperAdmin } from '../permissions';
-import type { CheckInCode, CheckInDone, CheckInPreview, CheckInReason, EngagementCard, EngagementEvent, EngagementResult, EngagementSummary, EventCheckIns, MemberActivity, MetPerson } from './types';
+import type { CardShare, CheckInCode, CheckInDone, CheckInPreview, CheckInReason, EngagementCard, EngagementEvent, ShareStatus, EngagementResult, EngagementSummary, EventCheckIns, MemberActivity, MetPerson } from './types';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -23,16 +23,23 @@ const newToken = () => {
 };
 const ORIGIN = 'https://community.theindiefilmcollective.org';
 
-interface CheckIn { eventId: string; memberId: string; checkedInAt: string; source: 'card_app' | 'site'; lat: number | null; lng: number | null }
-interface Share { id: string; sharerId: string; recipientId: string | null; recipientName: string | null; eventId: string | null; sharedAt: string }
+interface CheckIn { eventId: string; memberId: string; checkedInAt: string; source: 'card_app' | 'site' }
+interface Share {
+  id: string; sharerId: string; recipientId: string | null; recipientName: string | null;
+  /** From the card's form, for someone who isn't a member. */
+  recipientEmail?: string | null; recipientRole?: string | null;
+  eventId: string | null; sharedAt: string;
+}
+/** The preview's members have no emails: who signed up with which email, and when (the data service reads profiles). */
+interface Join { email: string; memberId: string; joinedAt: string }
 let codes: Record<string, { token: string; rotatedAt: string | null }> = {};
 let checkIns: CheckIn[] = [];
 let shares: Share[] = [];
-let noLocation = new Set<string>();
+let joins: Join[] = [];
 let showsCard = new Set<string>();
 
 /** Tests start from nothing. */
-export function resetEngagement() { codes = {}; checkIns = []; shares = []; noLocation = new Set(); showsCard = new Set(); }
+export function resetEngagement() { codes = {}; checkIns = []; shares = []; joins = []; showsCard = new Set(); }
 
 const on = () => adminStore.isModuleOn('engagement_tracker') && adminStore.isModuleOn('events');
 const OFF = <T,>() => refuse<T>('switched_off', 'Event check-in is switched off right now.');
@@ -49,7 +56,6 @@ const windowOf = (e: CommunityEvent) => {
 };
 const brief = (e: CommunityEvent): EngagementEvent => ({ id: e.id, title: e.title, startsAt: e.startsAt, endsAt: e.endsAt ?? null, location: e.location, ...windowOf(e) });
 const hosts = (claimed: Viewer, e: CommunityEvent) => Boolean(me(claimed)) && canManageEvent(claimed, e, e.spaceId ? spaceStore.byId(e.spaceId) : undefined);
-const round = (n: number) => Math.round(n * 1000) / 1000;
 
 function problem(e: CommunityEvent | undefined, now = Date.now()): [CheckInReason, string] | null {
   if (!e || (e.approval ?? 'approved') !== 'approved') return ['bad_code', "That check-in code isn't valid."];
@@ -98,10 +104,10 @@ export async function previewCheckIn(claimed: Viewer, token: string): Promise<En
   const p = problem(e);
   if (!e || p?.[0] === 'bad_code') return refuse('bad_code', "That check-in code isn't valid.");
   const mine = checkIns.find((c) => c.eventId === e.id && c.memberId === m.id);
-  return delay(ok({ event: brief(e), open: !p, reason: p?.[0] ?? null, message: p?.[1] ?? null, checkedInAt: mine?.checkedInAt ?? null, shareLocation: !noLocation.has(m.id) }));
+  return delay(ok({ event: brief(e), open: !p, reason: p?.[0] ?? null, message: p?.[1] ?? null, checkedInAt: mine?.checkedInAt ?? null }));
 }
 
-export async function checkIn(claimed: Viewer, token: string, place?: { lat: number; lng: number } | null): Promise<EngagementResult<CheckInDone>> {
+export async function checkIn(claimed: Viewer, token: string): Promise<EngagementResult<CheckInDone>> {
   if (!on()) return OFF();
   const m = me(claimed);
   if (!m) return refuse('sign_in', 'Sign in first.');
@@ -109,35 +115,53 @@ export async function checkIn(claimed: Viewer, token: string, place?: { lat: num
   const p = problem(e);
   if (!e || p) return refuse(p?.[0] ?? 'bad_code', p?.[1] ?? "That check-in code isn't valid.");
   const had = checkIns.find((c) => c.eventId === e.id && c.memberId === m.id);
-  if (had) return delay(ok({ result: 'already', event: brief(e), checkedInAt: had.checkedInAt, locationSaved: had.lat !== null }));
-  const keep = place && !noLocation.has(m.id) && Math.abs(place.lat) <= 90 && Math.abs(place.lng) <= 180;
-  const row: CheckIn = { eventId: e.id, memberId: m.id, checkedInAt: new Date().toISOString(), source: 'site', lat: keep ? round(place.lat) : null, lng: keep ? round(place.lng) : null };
+  if (had) return delay(ok({ result: 'already', event: brief(e), checkedInAt: had.checkedInAt }));
+  const row: CheckIn = { eventId: e.id, memberId: m.id, checkedInAt: new Date().toISOString(), source: 'site' };
   checkIns = [...checkIns, row];
-  return delay(ok({ result: 'checked_in', event: brief(e), checkedInAt: row.checkedInAt, locationSaved: row.lat !== null }));
+  return delay(ok({ result: 'checked_in', event: brief(e), checkedInAt: row.checkedInAt }));
 }
 
-function activityOf(memberId: string): Omit<MemberActivity, 'shareLocation' | 'showCard'> {
+/** A share's mark: gold star for a member, green check for someone from the form who joined afterwards (as the data service). */
+function markOf(s: Share): { status: ShareStatus; memberId: string | null } {
+  if (s.recipientId) return { status: 'member', memberId: s.recipientId };
+  const j = s.recipientEmail ? joins.find((x) => x.email === s.recipientEmail) : undefined;
+  if (j && cardOf(j.memberId)) return { status: j.joinedAt > s.sharedAt ? 'joined' : 'member', memberId: j.memberId };
+  return { status: null, memberId: null };
+}
+
+function activityOf(memberId: string): Omit<MemberActivity, 'showCard'> {
   const mineChecks = checkIns.filter((c) => c.memberId === memberId).sort((a, b) => b.checkedInAt.localeCompare(a.checkedInAt));
   const made = shares.filter((s) => s.sharerId === memberId).sort((a, b) => b.sharedAt.localeCompare(a.sharedAt));
   // A share TO this member counts only at an event both checked in to (Governor L1), as on the data service.
   const got = shares.filter((s) => s.recipientId === memberId && s.eventId !== null && checkIns.some((c) => c.eventId === s.eventId && c.memberId === memberId));
   const ev = (id: string | null) => { const e = id ? eventOf(id) : undefined; return e ? { id: e.id, title: e.title } : null; };
   const met = new Map<string, MetPerson>();
-  const meet = (key: string, who: Pick<MetPerson, 'member' | 'name'>, at: string, way: 'shared' | 'received') => {
-    const x = met.get(key) ?? { ...who, times: 0, lastAt: at, shared: false, received: false };
+  const meet = (key: string, who: Omit<MetPerson, 'times' | 'lastAt' | 'shared' | 'received'>, at: string, way: 'shared' | 'received') => {
+    const x = met.get(key) ?? { member: null, name: null, email: null, role: null, status: null, times: 0, lastAt: at, shared: false, received: false };
+    const newer = x.times === 0 || at >= x.lastAt;
     x.times += 1; if (at > x.lastAt) x.lastAt = at; x[way] = true;
+    if (who.member) x.member = who.member;
+    for (const k of ['name', 'email', 'role'] as const) if (who[k] && (newer || !x[k])) x[k] = who[k];
+    if (who.status === 'joined' || (who.status === 'member' && x.status !== 'joined')) x.status = who.status;
     met.set(key, x);
   };
+  const list: CardShare[] = [];
   for (const s of made) {
-    const c = cardOf(s.recipientId);
-    if (c) meet(c.id, { member: c, name: null }, s.sharedAt, 'shared');
-    else if (s.recipientName) meet(`name:${s.recipientName.toLowerCase()}`, { member: null, name: s.recipientName }, s.sharedAt, 'shared');
+    const mark = markOf(s);
+    const c = cardOf(mark.memberId);
+    if (s.recipientId && !c) continue;
+    const form = { name: s.recipientName, email: s.recipientEmail ?? null, role: s.recipientRole ?? null };
+    const status = c ? mark.status : null;
+    list.push({ id: s.id, member: c, ...form, status, sharedAt: s.sharedAt, event: ev(s.eventId) });
+    const key = c ? c.id : form.email ? `email:${form.email}` : form.name ? `name:${form.name.toLowerCase()}` : null;
+    if (key) meet(key, { member: c, ...form, status }, s.sharedAt, 'shared');
   }
-  for (const s of got) { const c = cardOf(s.sharerId); if (c) meet(c.id, { member: c, name: null }, s.sharedAt, 'received'); }
+  for (const s of got) { const c = cardOf(s.sharerId); if (c) meet(c.id, { member: c, name: null, email: null, role: null, status: 'member' }, s.sharedAt, 'received'); }
   return {
-    checkIns: mineChecks.map((c) => { const e = eventOf(c.eventId)!; return { event: { id: e.id, title: e.title, startsAt: e.startsAt, location: e.location }, checkedInAt: c.checkedInAt, source: c.source, lat: c.lat, lng: c.lng }; }),
-    shares: made.map((s) => ({ id: s.id, member: cardOf(s.recipientId), name: s.recipientId ? null : s.recipientName, sharedAt: s.sharedAt, event: ev(s.eventId) })),
+    checkIns: mineChecks.map((c) => { const e = eventOf(c.eventId)!; return { event: { id: e.id, title: e.title, startsAt: e.startsAt, location: e.location }, checkedInAt: c.checkedInAt, source: c.source }; }),
+    shares: list,
     sharesCount: made.length, receivedCount: got.length,
+    joinedCount: new Set(list.filter((x) => x.status === 'joined').map((x) => x.member!.id)).size,
     met: [...met.values()].sort((a, b) => b.lastAt.localeCompare(a.lastAt)),
   };
 }
@@ -146,15 +170,7 @@ export async function getMyActivity(claimed: Viewer): Promise<EngagementResult<M
   if (!on()) return OFF();
   const m = me(claimed);
   if (!m) return refuse('sign_in', 'Sign in first.');
-  return delay(ok({ shareLocation: !noLocation.has(m.id), showCard: showsCard.has(m.id), ...activityOf(m.id) }));
-}
-
-export async function setShareLocation(claimed: Viewer, value: boolean): Promise<EngagementResult<boolean>> {
-  if (!on()) return OFF();
-  const m = me(claimed);
-  if (!m) return refuse('sign_in', 'Sign in first.');
-  if (value) noLocation.delete(m.id); else noLocation.add(m.id);
-  return delay(ok(value));
+  return delay(ok({ showCard: showsCard.has(m.id), ...activityOf(m.id) }));
 }
 
 export async function setShowCard(claimed: Viewer, value: boolean): Promise<EngagementResult<boolean>> {
@@ -181,7 +197,7 @@ export async function getEngagementCard(claimed: Viewer, memberId: string): Prom
   const times = a.checkIns.map((c) => c.checkedInAt).sort();
   return delay(ok({
     memberId, own, shownToMembers: shown, checkIns: a.checkIns.length, cardsShared: a.sharesCount, cardsReceived: a.receivedCount,
-    peopleMet: a.met.length, firstCheckInAt: times[0] ?? null, lastCheckInAt: times.at(-1) ?? null,
+    peopleMet: a.met.length, joined: a.joinedCount, firstCheckInAt: times[0] ?? null, lastCheckInAt: times.at(-1) ?? null,
   }));
 }
 
@@ -190,24 +206,14 @@ export function checkInsSince(memberId: string, since: number): number {
   return checkIns.filter((c) => c.memberId === memberId && Date.parse(c.checkedInAt) >= since && eventOf(c.eventId)).length;
 }
 
-export async function forgetMyLocations(claimed: Viewer): Promise<EngagementResult<number>> {
-  if (!on()) return OFF();
-  const m = me(claimed);
-  if (!m) return refuse('sign_in', 'Sign in first.');
-  let n = 0;
-  checkIns = checkIns.map((c) => (c.memberId === m.id && c.lat !== null ? (n++, { ...c, lat: null, lng: null }) : c));
-  return delay(ok(n));
-}
-
 export async function getEventCheckIns(claimed: Viewer, eventId: string): Promise<EngagementResult<EventCheckIns>> {
   if (!on()) return OFF();
   const e = eventOf(eventId);
   if (!e || !hosts(claimed, e)) return refuse('not_host', "Only this event's hosts can see who checked in.");
-  const places = isSuperAdmin(claimed);
   const rows = checkIns.filter((c) => c.eventId === e.id).sort((a, b) => a.checkedInAt.localeCompare(b.checkedInAt));
   return delay(ok({
     event: brief(e), count: rows.length, cardShares: shares.filter((s) => s.eventId === e.id).length,
-    checkIns: rows.flatMap((c) => { const m = cardOf(c.memberId); return m ? [{ member: m, checkedInAt: c.checkedInAt, source: c.source, ...(places ? { lat: c.lat, lng: c.lng } : {}) }] : []; }),
+    checkIns: rows.flatMap((c) => { const m = cardOf(c.memberId); return m ? [{ member: m, checkedInAt: c.checkedInAt, source: c.source }] : []; }),
   }));
 }
 
@@ -220,7 +226,8 @@ export async function getEngagementSummary(claimed: Viewer, days = 90): Promise<
   const months = new Map<string, { month: string; checkIns: number; cardShares: number }>();
   for (const c of cs) { const k = c.checkedInAt.slice(0, 7); months.set(k, { ...(months.get(k) ?? { month: k, checkIns: 0, cardShares: 0 }), checkIns: (months.get(k)?.checkIns ?? 0) + 1 }); }
   for (const s of ss) { const k = s.sharedAt.slice(0, 7); const x = months.get(k) ?? { month: k, checkIns: 0, cardShares: 0 }; months.set(k, { ...x, cardShares: x.cardShares + 1 }); }
-  const other = (s: Share) => s.recipientId ?? `name:${(s.recipientName ?? '').toLowerCase()}`;
+  const other = (s: Share) => s.recipientId ?? (s.recipientEmail ? `email:${s.recipientEmail}` : `name:${(s.recipientName ?? '').toLowerCase()}`);
+  const joinedOf = (list: Share[]) => new Set(list.flatMap((s) => { const m = markOf(s); return m.status === 'joined' && m.memberId ? [m.memberId] : []; })).size;
   const counted = (s: Share, id: string) => s.recipientId === id && s.eventId !== null && checkIns.some((c) => c.eventId === s.eventId && c.memberId === id);
   const metOf = (id: string) => new Set([...ss.filter((s) => s.sharerId === id).map(other), ...ss.filter((s) => counted(s, id)).map((s) => s.sharerId)]).size;
   const people = [...new Set([...cs.map((c) => c.memberId), ...ss.map((s) => s.sharerId)])];
@@ -230,11 +237,12 @@ export async function getEngagementSummary(claimed: Viewer, days = 90): Promise<
     totals: {
       checkIns: cs.length, membersCheckedIn: new Set(cs.map((c) => c.memberId)).size, events: eventIds.length,
       cardShares: ss.length, membersSharing: new Set(ss.map((s) => s.sharerId)).size, peopleMet: new Set(ss.map((s) => `${s.sharerId}|${other(s)}`)).size,
+      formContacts: new Set(ss.filter((s) => !s.recipientId && s.recipientEmail).map((s) => s.recipientEmail)).size, joined: joinedOf(ss),
     },
     months: [...months.values()].sort((a, b) => a.month.localeCompare(b.month)),
     events: eventIds.flatMap((id) => { const e = eventOf(id); return e ? [{ id, title: e.title, startsAt: e.startsAt, location: e.location, checkIns: cs.filter((c) => c.eventId === id).length, cardShares: shares.filter((s) => s.eventId === id).length }] : []; })
       .sort((a, b) => b.startsAt.localeCompare(a.startsAt)),
-    members: people.flatMap((id) => { const m = cardOf(id); return m ? [{ member: m, checkIns: cs.filter((c) => c.memberId === id).length, cardShares: ss.filter((s) => s.sharerId === id).length, met: metOf(id) }] : []; })
+    members: people.flatMap((id) => { const m = cardOf(id); return m ? [{ member: m, checkIns: cs.filter((c) => c.memberId === id).length, cardShares: ss.filter((s) => s.sharerId === id).length, met: metOf(id), joined: joinedOf(ss.filter((s) => s.sharerId === id)) }] : []; })
       .sort((a, b) => b.checkIns + b.cardShares - (a.checkIns + a.cardShares)),
   }));
 }
@@ -243,14 +251,15 @@ export async function getMemberActivity(claimed: Viewer, memberId: string): Prom
   if (!on()) return OFF();
   if (!isSuperAdmin(claimed)) return refuse('super_admin_only', 'Only the Super Admin can see engagement across the community.');
   if (!store.byId(memberId)) return refuse('unknown_member', "We couldn't find that member.");
-  return delay(ok({ shareLocation: !noLocation.has(memberId), showCard: showsCard.has(memberId), ...activityOf(memberId) }));
+  return delay(ok({ showCard: showsCard.has(memberId), ...activityOf(memberId) }));
 }
 
 /**
  * The preview's sample activity: check-ins and card shares at the events in the next or past day, as the card app would
  * send them. Only for the preview and tests; the live site has no such thing.
  */
-export function seedSampleEngagement(rows: { checkIns: (Omit<CheckIn, 'source'> & { source?: CheckIn['source'] })[]; shares: Omit<Share, 'id'>[] }) {
-  checkIns = [...checkIns, ...rows.checkIns.map((c): CheckIn => ({ ...c, source: c.source ?? 'card_app' }))];
-  shares = [...shares, ...rows.shares.map((s, i) => ({ id: `sample-${shares.length + i}`, ...s }))];
+export function seedSampleEngagement(rows: { checkIns: (Omit<CheckIn, 'source'> & { source?: CheckIn['source'] })[]; shares: Omit<Share, 'id'>[]; joins?: Join[] }) {
+  checkIns = [...checkIns, ...rows.checkIns.map((c): CheckIn => ({ eventId: c.eventId, memberId: c.memberId, checkedInAt: c.checkedInAt, source: c.source ?? 'card_app' }))];
+  shares = [...shares, ...rows.shares.map((s, i) => ({ id: `sample-${shares.length + i}`, ...s, recipientEmail: s.recipientEmail?.toLowerCase() ?? null }))];
+  joins = [...joins, ...(rows.joins ?? []).map((j) => ({ ...j, email: j.email.toLowerCase() }))];
 }

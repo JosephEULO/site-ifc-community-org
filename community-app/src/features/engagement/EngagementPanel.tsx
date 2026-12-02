@@ -1,8 +1,9 @@
 /**
  * Admin, Engagement (Engagement Tracker; Joey, Nov 30: "The purpose is keep track of member engagment at inperson events").
  * Super Admin only. Totals for a period, check-ins and card shares by month, each in-person event's check-ins (open one to
- * see who came and roughly where), and each member's check-ins, shares and how many people they met (open one for the
- * details). Behind the switch engagement_tracker.
+ * see who came), and each member's check-ins, shares, how many people they met and how many joined after getting their
+ * card (open one for the details, with the form's name, email and role, gold stars and green checks). No location is
+ * ever kept (Joey, Dec 2). Behind the switch engagement_tracker.
  */
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -14,7 +15,7 @@ import { useT } from '@/core/i18n';
 import { fmtDate, fmtDateTime } from '@/core/i18n/format';
 import { isSuperAdmin } from '@/core/permissions';
 import { Avatar, Button, Card, EmptyState, ErrorList, Skeleton } from '@/design-system';
-import { ActivityView, Place } from './ActivityView';
+import { ActivityView } from './ActivityView';
 
 const PERIODS = [30, 90, 365] as const;
 
@@ -45,10 +46,10 @@ export function EngagementPanel() {
         </div>
       </div>
 
-      <ul className="grid gap-4 sm:grid-cols-3 xl:grid-cols-6">
-        {([['checkIns', s.totals.checkIns], ['membersCheckedIn', s.totals.membersCheckedIn], ['events', s.totals.events], ['cardShares', s.totals.cardShares], ['membersSharing', s.totals.membersSharing], ['peopleMet', s.totals.peopleMet]] as const).map(([k, n]) => (
-          <li key={k}>
-            <Card className="p-4">
+      <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        {([['checkIns', s.totals.checkIns], ['membersCheckedIn', s.totals.membersCheckedIn], ['events', s.totals.events], ['cardShares', s.totals.cardShares], ['membersSharing', s.totals.membersSharing], ['peopleMet', s.totals.peopleMet], ['formContacts', s.totals.formContacts], ['joined', s.totals.joined]] as const).map(([k, n]) => (
+          <li key={k} className="min-w-0">
+            <Card className="h-full p-4">
               <p className="break-words text-xs uppercase tracking-wider text-muted">{t(`Admin.totals.${k}`)}</p>
               <p className="mt-2 font-display text-3xl tabular-nums">{n}</p>
             </Card>
@@ -102,7 +103,7 @@ export function EngagementPanel() {
                 <div className="flex flex-wrap items-center gap-3">
                   <Avatar member={m.member} size="sm" shape="square" to={`/members/${m.member.handle}`} />
                   <Link to={`/members/${m.member.handle}`} className="font-medium hover:text-tungsten">{m.member.displayName}</Link>
-                  <span className="ml-auto text-sm tabular-nums text-muted">{t('Admin.memberCounts', { checkIns: m.checkIns, shares: m.cardShares, met: m.met })}</span>
+                  <span className="ml-auto text-sm tabular-nums text-muted">{t('Admin.memberCounts', { checkIns: m.checkIns, shares: m.cardShares, met: m.met, joined: m.joined })}</span>
                   <Button variant="ghost" aria-expanded={openMember === m.member.id} onClick={() => setOpenMember(openMember === m.member.id ? null : m.member.id)}>{openMember === m.member.id ? t('Admin.hide') : t('Admin.details')}</Button>
                 </div>
                 {openMember === m.member.id && <MemberDetail memberId={m.member.id} />}
@@ -138,7 +139,6 @@ function EventWho({ eventId }: { eventId: string }) {
           <Avatar member={c.member} size="sm" shape="square" />
           <span className="font-medium">{c.member.displayName}</span>
           <span className="text-muted">{fmtDateTime(c.checkedInAt, { hour: 'numeric', minute: '2-digit' })}</span>
-          <span className="text-xs"><Place lat={c.lat} lng={c.lng} /></span>
           <span className="text-xs text-muted">{c.source === 'card_app' ? t('Source.card_app') : t('Source.site')}</span>
         </li>
       ))}
@@ -147,14 +147,12 @@ function EventWho({ eventId }: { eventId: string }) {
 }
 
 function MemberDetail({ memberId }: { memberId: string }) {
-  const { t } = useT('engagement');
   const { viewer, account } = useViewer();
   const q = useQuery({ queryKey: ['member-engagement', memberId, account.id], queryFn: () => getMemberActivity(viewer, memberId) });
   if (q.isLoading) return <Skeleton className="mt-2 h-32" />;
   if (!q.data?.ok) return <ErrorList errors={q.data?.errors ?? []} />;
   return (
     <div className="mt-3 rounded border border-line p-4">
-      {!q.data.value.shareLocation && <p className="mb-3 text-xs text-muted">{t('Admin.locationOff')}</p>}
       <ActivityView activity={q.data.value} mode="admin" />
     </div>
   );

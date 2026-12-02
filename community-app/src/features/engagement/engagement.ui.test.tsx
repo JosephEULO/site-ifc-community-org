@@ -8,7 +8,7 @@ import { adminStore } from '@/core/api/adminStore';
 import { eventStore } from '@/core/api/eventStore';
 import { useLayoutStore } from '@/core/layout';
 import { buildViewer } from '@/core/api/mockApi';
-import { makeCheckInCode, resetEngagement, seedSampleEngagement, setShareLocation, setShowCard, tokenFromCheckInUrl } from '@/core/engagement';
+import { makeCheckInCode, resetEngagement, seedSampleEngagement, setShowCard, tokenFromCheckInUrl } from '@/core/engagement';
 import type { CommunityEvent } from '@/core/types';
 import { pendingCheckIn } from './pendingCheckIn';
 
@@ -81,35 +81,22 @@ describe('Engagement Tracker (Joey, Nov 30: event QR check-in, card shares, who 
     const token = await codeFor(MIXER.id);
     renderAt(`/check-in/${token}`, 'applicant');
     expect(await screen.findByRole('heading', { name: MIXER.title }, W)).toBeInTheDocument();
-    expect(screen.getByRole('switch', { name: 'Add where I am' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByText(/never where you are/)).toBeInTheDocument();
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Check in' }));
     expect(await screen.findByText(/^You’re checked in/, {}, W)).toBeInTheDocument();
-    expect(screen.getByText('No location was saved.')).toBeInTheDocument(); // no location in the test browser
   });
 
-  it('location off in Settings: the phone is never asked, and the page says so (Code check M1)', { timeout: 30000 }, async () => {
+  it('no location, ever: the phone is never asked where it is (Joey, Dec 2)', { timeout: 30000 }, async () => {
     adminStore.replaceModules({ engagement_tracker: true });
     const token = await codeFor(MIXER.id);
-    await setShareLocation(buildViewer('m-theo'), false);
     const getCurrentPosition = vi.fn((ok: PositionCallback) => ok({ coords: { latitude: 40.7, longitude: -73.9 } } as GeolocationPosition));
     Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition } });
     renderAt(`/check-in/${token}`, 'applicant');
-    expect(await screen.findByText(/Your location is off for check-ins/, {}, W)).toBeInTheDocument();
-    expect(screen.queryByRole('switch', { name: 'Add where I am' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Check in' }));
-    expect(await screen.findByText('No location was saved.', {}, W)).toBeInTheDocument();
-    expect(getCurrentPosition).not.toHaveBeenCalled();
-  });
-
-  it('location on: the phone is asked, and the rough place is kept', { timeout: 30000 }, async () => {
-    adminStore.replaceModules({ engagement_tracker: true });
-    const token = await codeFor(MIXER.id);
-    const getCurrentPosition = vi.fn((ok: PositionCallback) => ok({ coords: { latitude: 40.678178, longitude: -73.944158 } } as GeolocationPosition));
-    Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition } });
-    renderAt(`/check-in/${token}`, 'applicant');
     fireEvent.click(await screen.findByRole('button', { name: 'Check in' }, W));
-    expect(await screen.findByText('Your rough location was saved with it.', {}, W)).toBeInTheDocument();
-    expect(getCurrentPosition).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText(/^You’re checked in/, {}, W)).toBeInTheDocument();
+    expect(getCurrentPosition).not.toHaveBeenCalled();
+    expect(screen.queryByText(/location/i)).not.toBeInTheDocument();
   });
 
   it('signed out: asks them to sign in and keeps the code to come back to', { timeout: 20000 }, async () => {
@@ -126,47 +113,63 @@ describe('Engagement Tracker (Joey, Nov 30: event QR check-in, card shares, who 
     expect(await screen.findByRole('heading', { name: 'This code doesn’t work' }, W)).toBeInTheDocument();
   });
 
-  it('Settings shows a member their own check-ins, who they met, and the location switch', { timeout: 30000 }, async () => {
+  it('Settings: who they met, with the form’s name, email and role, a gold star and a green check (Joey, Dec 2)', { timeout: 30000 }, async () => {
     adminStore.replaceModules({ engagement_tracker: true });
+    const before = new Date(Date.now() - 86_400_000).toISOString();
     seedSampleEngagement({
-      checkIns: [{ eventId: MIXER.id, memberId: 'm-theo', checkedInAt: new Date().toISOString(), lat: 40.678, lng: -73.944 }],
+      checkIns: [{ eventId: MIXER.id, memberId: 'm-theo', checkedInAt: new Date().toISOString() }],
       shares: [
-        { sharerId: 'm-theo', recipientId: 'm-maya', recipientName: null, eventId: MIXER.id, sharedAt: new Date().toISOString() },
-        { sharerId: 'm-theo', recipientId: null, recipientName: 'Priya at the bar', eventId: MIXER.id, sharedAt: new Date().toISOString() },
+        { sharerId: 'm-theo', recipientId: 'm-maya', recipientName: null, eventId: MIXER.id, sharedAt: before },
+        { sharerId: 'm-theo', recipientId: null, recipientName: 'Priya Shah', recipientEmail: 'Priya@Example.com', recipientRole: 'Director of Photography', eventId: MIXER.id, sharedAt: before },
+        { sharerId: 'm-theo', recipientId: null, recipientName: 'Lee Park', recipientEmail: 'lee@example.com', recipientRole: 'Producer', eventId: MIXER.id, sharedAt: before },
       ],
+      joins: [{ email: 'lee@example.com', memberId: 'm-rosa', joinedAt: new Date().toISOString() }],
     });
     renderAt('/settings', 'applicant');
     expect(await screen.findByRole('heading', { name: 'Your event activity' }, W)).toBeInTheDocument();
-    expect(await screen.findByRole('switch', { name: 'Keep my location when I check in' }, W)).toHaveAttribute('aria-checked', 'true');
-    expect(screen.getByText('Maya Okafor')).toBeInTheDocument();
-    expect(screen.getByText('Priya at the bar')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: '40.678, -73.944' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Forget 1 saved location' }));
-    expect(await screen.findByText('Forgot 1 location.', {}, W)).toBeInTheDocument();
+    expect(await screen.findByText('Maya Okafor', {}, W)).toBeInTheDocument();
+    expect(screen.queryByRole('switch', { name: 'Keep my location when I check in' })).not.toBeInTheDocument();
+    expect(screen.getByText('Priya Shah')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'priya@example.com' })).toHaveAttribute('href', 'mailto:priya@example.com');
+    expect(screen.getByText('Director of Photography')).toBeInTheDocument();
+    // Lee joined after getting the card: their member card, with the form's details and a green check.
+    expect(screen.getByText('Rosa Delgado')).toBeInTheDocument();
+    expect(screen.getByText('lee@example.com')).toBeInTheDocument();
+    expect(screen.getAllByRole('img', { name: 'Joined after getting the card' }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('img', { name: 'Member' }).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/40\.678/)).not.toBeInTheDocument();
   });
 
   it('Admin, Engagement: the Super Admin sees totals, events and members', { timeout: 30000 }, async () => {
     adminStore.replaceModules({ engagement_tracker: true });
     seedSampleEngagement({
       checkIns: [
-        { eventId: MIXER.id, memberId: 'm-theo', checkedInAt: new Date().toISOString(), lat: null, lng: null },
-        { eventId: MIXER.id, memberId: 'm-rosa', checkedInAt: new Date().toISOString(), lat: null, lng: null },
+        { eventId: MIXER.id, memberId: 'm-theo', checkedInAt: new Date().toISOString() },
+        { eventId: MIXER.id, memberId: 'm-rosa', checkedInAt: new Date().toISOString() },
       ],
-      shares: [{ sharerId: 'm-theo', recipientId: 'm-rosa', recipientName: null, eventId: MIXER.id, sharedAt: new Date().toISOString() }],
+      shares: [
+        { sharerId: 'm-theo', recipientId: 'm-rosa', recipientName: null, eventId: MIXER.id, sharedAt: new Date(Date.now() - 60_000).toISOString() },
+        { sharerId: 'm-theo', recipientId: null, recipientName: 'Lee Park', recipientEmail: 'lee@example.com', recipientRole: 'Producer', eventId: MIXER.id, sharedAt: new Date(Date.now() - 60_000).toISOString() },
+      ],
+      joins: [{ email: 'lee@example.com', memberId: 'm-maya', joinedAt: new Date().toISOString() }],
     });
     renderAt('/admin?tab=engagement', 'admin');
     expect(await screen.findByRole('heading', { name: 'By event' }, W)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: MIXER.title })).toBeInTheDocument();
-    expect(screen.getByText('2 in · 1 shared')).toBeInTheDocument();
-    expect(screen.getByText('Check-ins 1 · shared 1 · met 1')).toBeInTheDocument();
+    expect(screen.getByText('2 in · 2 shared')).toBeInTheDocument();
+    expect(screen.getByText('Check-ins 1 · shared 2 · met 2 · joined 1')).toBeInTheDocument();
+    expect(screen.getByText('Form contacts')).toBeInTheDocument();
+    expect(screen.getByText('Joined after a share')).toBeInTheDocument();
+    expect(screen.queryByText(/rounded to about a city block/)).not.toBeInTheDocument();
   });
 
   const seedTheo = () => seedSampleEngagement({
-    checkIns: [{ eventId: MIXER.id, memberId: 'm-theo', checkedInAt: new Date().toISOString(), lat: 40.678, lng: -73.944 }],
+    checkIns: [{ eventId: MIXER.id, memberId: 'm-theo', checkedInAt: new Date().toISOString() }],
     shares: [
-      { sharerId: 'm-theo', recipientId: 'm-maya', recipientName: null, eventId: MIXER.id, sharedAt: new Date().toISOString() },
-      { sharerId: 'm-theo', recipientId: null, recipientName: 'Priya at the bar', eventId: MIXER.id, sharedAt: new Date().toISOString() },
+      { sharerId: 'm-theo', recipientId: 'm-maya', recipientName: null, eventId: MIXER.id, sharedAt: new Date(Date.now() - 60_000).toISOString() },
+      { sharerId: 'm-theo', recipientId: null, recipientName: 'Priya at the bar', recipientEmail: 'priya@example.com', eventId: MIXER.id, sharedAt: new Date(Date.now() - 60_000).toISOString() },
     ],
+    joins: [{ email: 'priya@example.com', memberId: 'm-rosa', joinedAt: new Date().toISOString() }],
   });
 
   it('the Engagement Card on your own profile: numbers only, private until you show it (Joey, Nov 30)', { timeout: 30000 }, async () => {
@@ -178,8 +181,9 @@ describe('Engagement Tracker (Joey, Nov 30: event QR check-in, card shares, who 
     expect(screen.getByText('Cards shared')).toBeInTheDocument();
     expect(screen.getByText('People met')).toBeInTheDocument();
     expect(screen.getByText(/Only you can see this/)).toBeInTheDocument();
+    expect(screen.getByText('1 person joined after you shared your card')).toBeInTheDocument();
     expect(screen.queryByText('Priya at the bar')).not.toBeInTheDocument();
-    expect(screen.queryByText(/40\.678/)).not.toBeInTheDocument();
+    expect(screen.queryByText('priya@example.com')).not.toBeInTheDocument();
   });
 
   it('other members see someone’s Engagement Card only once they show it; the Super Admin always', { timeout: 30000 }, async () => {

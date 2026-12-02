@@ -40,28 +40,23 @@
     "badTitle": "Este código no funciona",
     "badBody": "Puede que lo hayan reemplazado. Pide al anfitrión el código actual.",
     "events": "Ver eventos",
-    "addPlace": "Añadir dónde estoy",
-    "addPlaceHint": "De forma aproximada, a una manzana más o menos. Tu teléfono pregunta antes; puedes decir que no y registrarte igual.",
     "checkIn": "Registrarme",
     "checkingIn": "Registrando…",
     "checkedIn": "Estás registrado ({{when}})",
-    "placeSaved": "Se guardó tu ubicación aproximada.",
-    "placeNotSaved": "No se guardó ninguna ubicación.",
     "toEvent": "Ir al evento",
     "myActivity": "Mi actividad en eventos",
-    "privacy": "Mira y controla lo que se guarda en Ajustes, Tu actividad en eventos.",
-    "locationOff": "Tu ubicación está desactivada para los registros, así que solo se guarda la hora.",
-    "locationOffLink": "Cambiar en Ajustes"
+    "privacy": "Mira lo que se guarda en Ajustes, Tu actividad en eventos.",
+    "timeOnly": "Solo guardamos la hora en que registras tu llegada, nunca dónde estás."
   },
   "Activity": {
     "totals": {
       "checkIns": "Registros",
       "shared": "Tarjetas compartidas",
-      "met": "Personas conocidas"
+      "met": "Personas conocidas",
+      "joined": "Se unieron después"
     },
     "checkInsTitle": "Registros",
     "noCheckIns": "Todavía no hay registros.",
-    "noPlace": "Sin ubicación",
     "metTitle": "A quién conociste",
     "noneMet": "Todavía no has compartido tarjetas. Comparte tu tarjeta con la app de tarjeta de miembro de IFC en un evento.",
     "notMember": "No es miembro",
@@ -77,20 +72,17 @@
       "both": "Compartieron ambos",
       "received_one": "{{count}} miembro compartió su tarjeta con este miembro.",
       "received_other": "{{count}} tarjetas compartidas por otros miembros."
-    }
+    },
+    "markMember": "Miembro",
+    "markJoined": "Se unió después de recibir la tarjeta",
+    "legendMember": "Ya era miembro",
+    "legendJoined": "Se unió después de recibir la tarjeta"
   },
   "Mine": {
     "title": "Tu actividad en eventos",
-    "description": "Los eventos en los que te registraste, con quién compartiste tu tarjeta de contacto y a quién conociste. Solo lo ven tú, los anfitriones del evento (tu registro, sin ubicación) y el Super Admin.",
-    "shareLocation": "Guardar mi ubicación al registrarme",
-    "shareLocationHint": "Redondeada a una manzana más o menos, y solo cuando tu teléfono lo permite. Desactivado: los registros guardan solo la hora.",
+    "description": "Eventos en los que registraste tu llegada, con quién compartiste tu tarjeta de contacto y a quién conociste. Cuando alguien llena el formulario de tu tarjeta, ves su nombre, correo y rol. Solo tú, los anfitriones del evento (tu registro) y el Super Admin lo ven. Nunca se guarda tu ubicación.",
     "showCard": "Mostrar mi tarjeta de participación a otros miembros",
-    "showCardHint": "Solo las cifras en tu perfil: eventos asistidos, tarjetas compartidas y recibidas, personas conocidas, y cuándo te registraste por primera y última vez. Nunca dónde estuviste ni a quién conociste.",
-    "forget_one": "Olvidar {{count}} ubicación guardada",
-    "forget_other": "Olvidar {{count}} ubicaciones guardadas",
-    "forgetHint": "Tus registros se quedan; solo se borra dónde estabas.",
-    "forgotten_one": "Se olvidó {{count}} ubicación.",
-    "forgotten_other": "Se olvidaron {{count}} ubicaciones.",
+    "showCardHint": "Solo los números de tu perfil: eventos a los que asististe, tarjetas compartidas y recibidas, personas que conociste, cuántas se unieron y cuándo registraste tu llegada por primera y última vez. Nunca a quién conociste ni sus datos.",
     "failed": "No se pudo cargar tu actividad en eventos."
   },
   "Admin": {
@@ -108,7 +100,9 @@
       "events": "Eventos",
       "cardShares": "Tarjetas compartidas",
       "membersSharing": "Miembros que compartieron",
-      "peopleMet": "Personas conocidas"
+      "peopleMet": "Personas conocidas",
+      "formContacts": "Contactos del formulario",
+      "joined": "Se unieron tras compartir"
     },
     "byMonth": "Por mes",
     "month": "Mes",
@@ -116,12 +110,11 @@
     "byMember": "Por miembro",
     "nothingYet": "Todavía no hay nada en este periodo.",
     "eventCounts": "{{checkIns}} registrados · {{shares}} compartidas",
-    "memberCounts": "Registros {{checkIns}} · compartidas {{shares}} · conoció a {{met}}",
+    "memberCounts": "Registros {{checkIns}} · compartidas {{shares}} · conoció {{met}} · se unieron {{joined}}",
     "whoCame": "Quién vino",
     "details": "Detalles",
     "hide": "Ocultar",
-    "locationOff": "Este miembro desactivó el guardado de su ubicación.",
-    "privacy": "Las ubicaciones se redondean a una manzana más o menos y solo se guardan de los miembros que lo permiten. De quienes no son miembros solo se guarda el nombre que escribió el miembro."
+    "privacy": "No se guarda ninguna ubicación. Cuando alguien que no es miembro llena el formulario de una tarjeta, su nombre, correo y rol se guardan para el miembro que la compartió y para ti. Una estrella dorada significa que la tarjeta fue a un miembro; una marca verde, que la persona se unió después de recibirla."
   },
   "Card": {
     "title": "Tarjeta de participación",
@@ -142,6 +135,10 @@
     "sharedOwn": "Otros miembros pueden ver estas cifras, nunca dónde estuviste ni a quién conociste.",
     "adminView": "Oculta para otros miembros. La ves como Super Admin.",
     "seeActivity": "Ver tu actividad",
-    "empty": "Aún no hay registros. Escanea el código QR de un evento en la entrada para registrarte."
+    "empty": "Aún no hay registros. Escanea el código QR de un evento en la entrada para registrarte.",
+    "joinedOwn_one": "{{count}} persona se unió después de recibir tu tarjeta",
+    "joinedOwn_other": "{{count}} personas se unieron después de recibir tu tarjeta",
+    "joinedOther_one": "{{count}} persona se unió después de recibir su tarjeta",
+    "joinedOther_other": "{{count}} personas se unieron después de recibir su tarjeta"
   }
 }

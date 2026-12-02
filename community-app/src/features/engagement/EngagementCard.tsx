@@ -1,7 +1,8 @@
 /**
  * The Engagement Card on a member's profile (Joey, Nov 30: "members should also be able to see thier own engagment on
  * thier profiles ... Thier Engament Card"). Numbers only: events attended (check-ins), cards shared and received and
- * people met, with when they started checking in. Never places, names or which events.
+ * people met, how many joined the Collective after getting their card (a green check), with when they started checking
+ * in. Never names, emails or which events, and no location is ever kept (Joey, Dec 2).
  *
  * Who sees it is the data service's call (GET /engagement/profiles/:id): the member always, the Super Admin always, other
  * signed-in members only once the member turns on "Show my Engagement Card to other members" in Settings (off to start).
@@ -17,6 +18,7 @@ import { getEngagementCard, type EngagementCard as CardData } from '@/core/engag
 import { fmtDate, fmtNumber, useT } from '@/core/i18n';
 import { FilmIcon, Icon, type FilmArt } from '@/design-system';
 import { StudioCard } from '../studio/kit';
+import { ShareMark } from './ActivityView';
 
 export function EngagementCard({ memberId, className }: { memberId: string; className?: string }) {
   const { viewer } = useViewer();
@@ -68,6 +70,12 @@ function CardView({ card, className }: { card: CardData; className?: string }) {
             </li>
           ))}
         </ul>
+      )}
+      {card.joined > 0 && (
+        <p className="relative flex items-center justify-center gap-1.5 text-center text-sm text-text/85">
+          <ShareMark status="joined" />
+          <span>{t(card.own ? 'Card.joinedOwn' : 'Card.joinedOther', { count: card.joined })}</span>
+        </p>
       )}
       {card.firstCheckInAt && card.lastCheckInAt && (
         <p className="relative flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-text/75">

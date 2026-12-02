@@ -15,7 +15,7 @@ const supabase: typeof mock = {
   resetEngagement: () => undefined,
   seedSampleEngagement: () => undefined,
   getCheckInCode: notHere, makeCheckInCode: notHere, previewCheckIn: notHere, checkIn: notHere,
-  getMyActivity: notHere, setShareLocation: notHere, setShowCard: notHere, forgetMyLocations: notHere, getEngagementCard: notHere,
+  getMyActivity: notHere, setShowCard: notHere, getEngagementCard: notHere,
   checkInsSince: () => 0,
   getEventCheckIns: notHere, getEngagementSummary: notHere, getMemberActivity: notHere,
 };
@@ -29,11 +29,9 @@ export const makeCheckInCode = api.makeCheckInCode;
 export const previewCheckIn = api.previewCheckIn;
 export const checkIn = api.checkIn;
 export const getMyActivity = api.getMyActivity;
-export const setShareLocation = api.setShareLocation;
 export const setShowCard = api.setShowCard;
 export const getEngagementCard = api.getEngagementCard;
 export const checkInsSince = api.checkInsSince;
-export const forgetMyLocations = api.forgetMyLocations;
 export const getEventCheckIns = api.getEventCheckIns;
 export const getEngagementSummary = api.getEngagementSummary;
 export const getMemberActivity = api.getMemberActivity;

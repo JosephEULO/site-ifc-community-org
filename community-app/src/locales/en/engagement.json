@@ -40,28 +40,23 @@
     "badTitle": "This code doesn’t work",
     "badBody": "It may have been replaced. Ask the host for the current code.",
     "events": "See events",
-    "addPlace": "Add where I am",
-    "addPlaceHint": "Roughly, to about a city block. Your phone asks first; you can say no and still check in.",
     "checkIn": "Check in",
     "checkingIn": "Checking in…",
     "checkedIn": "You’re checked in ({{when}})",
-    "placeSaved": "Your rough location was saved with it.",
-    "placeNotSaved": "No location was saved.",
     "toEvent": "Go to the event",
     "myActivity": "My event activity",
-    "privacy": "See and control what’s kept in Settings, Your event activity.",
-    "locationOff": "Your location is off for check-ins, so only the time is kept.",
-    "locationOffLink": "Change in Settings"
+    "privacy": "See what’s kept in Settings, Your event activity.",
+    "timeOnly": "We keep only the time you check in, never where you are."
   },
   "Activity": {
     "totals": {
       "checkIns": "Check-ins",
       "shared": "Cards shared",
-      "met": "People met"
+      "met": "People met",
+      "joined": "Joined after"
     },
     "checkInsTitle": "Check-ins",
     "noCheckIns": "No check-ins yet.",
-    "noPlace": "No location",
     "metTitle": "Who you met",
     "noneMet": "No card shares yet. Share your card with the IFC member card app at an event.",
     "notMember": "Not a member",
@@ -77,20 +72,17 @@
       "both": "Both shared",
       "received_one": "{{count}} member shared their card with this member.",
       "received_other": "{{count}} card shares from other members."
-    }
+    },
+    "markMember": "Member",
+    "markJoined": "Joined after getting the card",
+    "legendMember": "Already a member",
+    "legendJoined": "Joined after getting the card"
   },
   "Mine": {
     "title": "Your event activity",
-    "description": "Events you checked in to, who you shared your contact card with and who you met. Only you, the event’s hosts (your check-in, without a location) and the Super Admin see it.",
-    "shareLocation": "Keep my location when I check in",
-    "shareLocationHint": "Rounded to about a city block, and only when your phone allows it. Off: check-ins keep only the time.",
+    "description": "Events you checked in to, who you shared your contact card with and who you met. When someone fills out your card’s form, you see their name, email and role. Only you, the event’s hosts (your check-in) and the Super Admin see it. No location is ever kept.",
     "showCard": "Show my Engagement Card to other members",
-    "showCardHint": "Only the numbers on your profile: events attended, cards shared and received, people met, and when you first and last checked in. Never where you were or who you met.",
-    "forget_one": "Forget {{count}} saved location",
-    "forget_other": "Forget {{count}} saved locations",
-    "forgetHint": "Your check-ins stay; only where you were goes.",
-    "forgotten_one": "Forgot {{count}} location.",
-    "forgotten_other": "Forgot {{count}} locations.",
+    "showCardHint": "Only the numbers on your profile: events attended, cards shared and received, people met, how many joined, and when you first and last checked in. Never who you met or their details.",
     "failed": "Your event activity couldn’t load."
   },
   "Admin": {
@@ -108,7 +100,9 @@
       "events": "Events",
       "cardShares": "Cards shared",
       "membersSharing": "Members who shared",
-      "peopleMet": "People met"
+      "peopleMet": "People met",
+      "formContacts": "Form contacts",
+      "joined": "Joined after a share"
     },
     "byMonth": "By month",
     "month": "Month",
@@ -116,12 +110,11 @@
     "byMember": "By member",
     "nothingYet": "Nothing in this period yet.",
     "eventCounts": "{{checkIns}} in · {{shares}} shared",
-    "memberCounts": "Check-ins {{checkIns}} · shared {{shares}} · met {{met}}",
+    "memberCounts": "Check-ins {{checkIns}} · shared {{shares}} · met {{met}} · joined {{joined}}",
     "whoCame": "Who came",
     "details": "Details",
     "hide": "Hide",
-    "locationOff": "This member has turned off keeping their location.",
-    "privacy": "Locations are rounded to about a city block and kept only for members who allow it. For people who aren’t members, only the name the member typed is kept."
+    "privacy": "No location is kept. When someone who isn’t a member fills out a card’s form, their name, email and role are kept for the member who shared and for you. A gold star means the card went to a member; a green check means the person joined after getting it."
   },
   "Card": {
     "title": "Engagement Card",
@@ -142,6 +135,10 @@
     "sharedOwn": "Other members can see these numbers, never where you were or who you met.",
     "adminView": "Hidden from other members. You can see it as the Super Admin.",
     "seeActivity": "See your activity",
-    "empty": "No check-ins yet. Scan an event’s QR code at the door to check in."
+    "empty": "No check-ins yet. Scan an event’s QR code at the door to check in.",
+    "joinedOwn_one": "{{count}} person joined after you shared your card",
+    "joinedOwn_other": "{{count}} people joined after you shared your card",
+    "joinedOther_one": "{{count}} person joined after getting their card",
+    "joinedOther_other": "{{count}} people joined after getting their card"
   }
 }
