@@ -12,6 +12,7 @@ import { Problems, raiseProblems, btrim, chars } from '../rules/profile.js';
 import { cleanRichText, richTextProblems, detectLang } from '../rules/content.js';
 import { viewerOf, byIds, canModerateSpace, looksAfterSpace } from '../posts.js';
 import { memberCards } from '../profiles.js';
+import { chapterWriteRefusal } from './chapters.js';
 import { watcher, readableFilms, filmRows } from './films.js';
 
 export const ROOM_FEATURE_IDS = ['welcome', 'resources', 'rough_cuts', 'challenges', 'casting_jobs', 'live', 'room_chat', 'showcase'];
@@ -163,6 +164,8 @@ async function postRoomChat({ env, actor, request, params }) {
     const room = await chatRoom(env, v, params.id);
     if (!room || !room.member) refuse('Join this Room to chat in it.');
     if (v.gone) refuse("Your account can't chat right now.");
+    // The chapter area rule (Chapters, migration 0029): Room chat in a chapter's Space follows it too (Code check M1).
+    { const no = await chapterWriteRefusal(env, v, room.s.id); if (no) refuse(no); }
     const words = btrim(String(d.body ?? ''));
     if (chars(words) === 0) refuse('Write a message first.');
     if (chars(words) > 1000) refuse('Keep a message to 1,000 characters.');

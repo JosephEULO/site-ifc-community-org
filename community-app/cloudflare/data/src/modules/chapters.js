@@ -232,7 +232,10 @@ async function leaveChapter(env, actor, params, request) {
   const { profileId } = await readJson(request);
   const who = v.superAdmin && isId(profileId) ? profileId : v.id;
   const c = await loadChapter(env, params.id);
-  await env.DB.prepare('delete from chapter_members where chapter_id = ?1 and profile_id = ?2').bind(c.id, who).run();
+  const out = [env.DB.prepare('delete from chapter_members where chapter_id = ?1 and profile_id = ?2').bind(c.id, who)];
+  // The Super Admin taking someone else out is logged (Code check L1); leaving yourself isn't.
+  if (who !== v.id) out.push(auditStatement(env, v.id, 'site', `Took a member out of the ${c.name} chapter`, { kind: 'profile', target: who, detail: { chapter: c.id } }));
+  await env.DB.batch(out);
   return json(true);
 }
 
@@ -261,7 +264,8 @@ function cleanDraft(d) {
 async function checkUnique(env, draft, id) {
   if (await env.DB.prepare('select 1 from chapters where slug = ?1 and id is not ?2').bind(draft.slug, id).first()) refuse('Another chapter already uses that address.');
   if (draft.space_id) {
-    if (!isId(draft.space_id) || !(await env.DB.prepare('select 1 from spaces where id = ?1 and trashed_at is null').bind(draft.space_id).first())) refuse('Pick a Space from the list.');
+    // The Lounge and the Lab belong to the whole community, so a chapter can't take them (Code check L2).
+    if (!isId(draft.space_id) || !(await env.DB.prepare("select 1 from spaces where id = ?1 and trashed_at is null and kind not in ('lounge', 'lab')").bind(draft.space_id).first())) refuse('Pick a Space from the list.');
     if (await env.DB.prepare('select 1 from chapters where space_id = ?1 and id is not ?2').bind(draft.space_id, id).first()) refuse('That Space already belongs to another chapter.');
   }
 }
@@ -506,7 +510,8 @@ async function listAccess(env, actor, params) {
   if (!c || !(await mayInvite(env, v, c))) return json([]);
   const { results } = await env.DB.prepare('select profile_id, allowed, set_at, set_by from chapter_access where chapter_id = ?1 order by set_at desc').bind(c.id).all();
   const shown = await shownIds(env, v, results.map((r) => r.profile_id));
-  return json(results.filter((r) => shown.has(r.profile_id)).map((r) => ({ profile_id: r.profile_id, allowed: r.allowed === 1, set_at: r.set_at, set_by: r.set_by })));
+  // Holds (members kept out) are the Super Admin's alone; coordinators see their invites (Governor L2).
+  return json(results.filter((r) => shown.has(r.profile_id) && (v.superAdmin || r.allowed === 1)).map((r) => ({ profile_id: r.profile_id, allowed: r.allowed === 1, set_at: r.set_at, set_by: r.set_by })));
 }
 
 /**

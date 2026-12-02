@@ -290,3 +290,25 @@ test('taking the coordinator role away takes back only what it gave; a deleted a
     assert.equal((await w.db.prepare(`select count(*) as n from ${t} where profile_id = ?1`).bind(columbus.id).first()).n, 0, t);
   }
 });
+
+test('Room chat follows the area rule; holds stay the Super Admin’s; taking a member out is logged; the Lounge and the Lab can’t be a chapter’s Space', async () => {
+  await setModule('chapters', true);
+  await post(admin, `/admin/spaces/${NYC_SPACE}/modules/room_chat`, { on: true });
+  // Room chat in the chapter's Space (Code check M1): from the area writes, a visitor doesn't.
+  assert.equal((await post(brooklyn, `/spaces/${NYC_SPACE}/chat`, { body: 'Who has a gaffer for Friday?' })).status, 200);
+  assert.deepEqual(errors(await post(visitorMember, `/spaces/${NYC_SPACE}/chat`, { body: 'Hi from Leeds' })), [AREA_NO]);
+  // A hold shows in the Super Admin's list but not in a coordinator's (Governor L2).
+  assert.equal((await post(admin, `/chapters/${NYC}/access`, { profileId: visitorMember.id, allowed: false })).body, true);
+  assert.ok((await get(admin, `/chapters/${NYC}/access`)).body.some((r) => r.profile_id === visitorMember.id && r.allowed === false));
+  assert.equal((await get(coord, `/chapters/${NYC}/access`)).body.some((r) => r.allowed === false), false);
+  // The Super Admin taking a member out is logged (Code check L1).
+  assert.equal((await post(brooklyn, `/chapters/${NYC}/join`)).body, true);
+  assert.equal((await post(admin, `/chapters/${NYC}/leave`, { profileId: brooklyn.id })).body, true);
+  assert.equal(await w.db.prepare('select 1 from chapter_members where chapter_id = ?1 and profile_id = ?2').bind(NYC, brooklyn.id).first(), null);
+  assert.equal((await audits('Took a member out of the New York City chapter')).length, 1);
+  // The Lounge and the Lab belong to everyone (Code check L2).
+  const LOUNGE = crypto.randomUUID();
+  await w.db.prepare("insert into spaces (id, slug, name, tagline, visibility, kind) values (?1, 'lounge-x', 'The Lounge', '', 'members', 'lounge')").bind(LOUNGE).run();
+  const nyc = (await get(admin, '/chapters/slug/nyc')).body;
+  assert.deepEqual(errors(await post(admin, `/chapters/${NYC}/edit`, draftOf(nyc, { spaceId: LOUNGE }))), ['Pick a Space from the list.']);
+});
