@@ -30,6 +30,7 @@ import { Problems, btrim, chars } from '../rules/profile.js';
 import { detectLang } from '../rules/content.js';
 import { viewerOf, byIds } from '../posts.js';
 import { pushForNotificationStatements } from '../push.js';
+import { crewEntryRefusal, crewNames } from './crews.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -221,6 +222,7 @@ async function listEntries({ env, actor, params }) {
     v.signedIn ? env.DB.prepare('select entry_id from challenge_votes where challenge_id = ?1 and voter_id = ?2').bind(c.id, v.id).first() : null,
   ]);
   const n = new Map(votes.results.map((r) => [r.entry_id, r.n]));
+  const crews = await crewNames(env, entries.results.map((e) => e.crew_id));
   const top = votes.results.length ? Math.max(...votes.results.map((r) => r.n)) : null;
   const results = c.results_published === 1;
   const sees = results || staff;
@@ -241,6 +243,8 @@ async function listEntries({ env, actor, params }) {
       entrant_id: e.p_id, entrant_handle: e.p_handle, entrant_name: e.p_name, entrant_avatar: parse(e.p_avatar),
       vote_count: sees ? k : null, my_vote: mine?.entry_id === e.id,
       members_choice: results && c.kind !== SCRIPT && e.hidden !== 1 && k > 0 && k === top,
+      // The crew it was entered for (Independent Crews), or null.
+      crew: e.crew_id ? crews.get(e.crew_id) ?? null : null,
     };
   }));
 }
@@ -423,6 +427,9 @@ async function submitEntry({ env, actor, request, params }) {
     if (chars(txt(d.logline) ?? '') > 300) refuse('Keep the logline to 300 characters.');
     if (chars(txt(d.credits) ?? '') > 500) refuse('Keep the credits to 500 characters.');
     if (!(boolArg(d.rightsConfirmed) ?? false)) refuse('Confirm that the work is yours to enter.');
+    // Independent Crews (migration 0030): the Producer or a Co-lead can enter for their crew. Empty: a member's own entry.
+    const crewId = txt(d.crewId) ? txt(d.crewId) : null;
+    if (crewId) { const no = await crewEntryRefusal(env, v, crewId, c.id); if (no) refuse(no); }
     let url = btrim(txt(d.filmUrl) ?? '');
     let path = btrim(txt(d.scriptPath) ?? '');
     if (c.kind === SCRIPT) {
@@ -436,12 +443,12 @@ async function submitEntry({ env, actor, request, params }) {
     if (chars(url) > 500) refuse(check('challenge_entries', 'film_url'));
     if (chars(path) > 300) refuse(check('challenge_entries', 'script_path'));
     const [res] = await env.DB.batch([
-      env.DB.prepare(`insert into challenge_entries (id, challenge_id, entrant_id, title, logline, credits, film_url, script_path, script_name, rights_confirmed, created_at, updated_at)
-        values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 1, ?10, ?10)
+      env.DB.prepare(`insert into challenge_entries (id, challenge_id, entrant_id, title, logline, credits, film_url, script_path, script_name, rights_confirmed, created_at, updated_at, crew_id)
+        values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 1, ?10, ?10, ?11)
         on conflict (challenge_id, entrant_id) do update set title = excluded.title, logline = excluded.logline, credits = excluded.credits,
-          film_url = excluded.film_url, script_path = excluded.script_path, script_name = excluded.script_name, updated_at = excluded.updated_at
+          film_url = excluded.film_url, script_path = excluded.script_path, script_name = excluded.script_name, updated_at = excluded.updated_at, crew_id = excluded.crew_id
         returning id`)
-        .bind(crypto.randomUUID(), c.id, v.id, t, btrim(txt(d.logline) ?? ''), btrim(txt(d.credits) ?? ''), url, path, left(btrim(txt(d.scriptName) ?? ''), 160), nowIso()),
+        .bind(crypto.randomUUID(), c.id, v.id, t, btrim(txt(d.logline) ?? ''), btrim(txt(d.credits) ?? ''), url, path, left(btrim(txt(d.scriptName) ?? ''), 160), nowIso(), crewId),
     ]);
     return json(res.results[0].id);
   });
