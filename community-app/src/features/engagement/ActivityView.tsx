@@ -67,7 +67,7 @@ function Person({ m, meta }: { m: MetPerson; meta: string }) {
       <span className="flex min-w-0 flex-col">
         <span className="flex flex-wrap items-baseline gap-x-2">
           <span className="font-medium">{m.name ?? m.email}</span>
-          <span className="text-xs text-muted">{t('Activity.notMember')}</span>
+          <span className="text-xs text-muted">{m.email || m.role ? t('Activity.fromForm') : t('Activity.nameOnly')}</span>
         </span>
         <FormLine email={m.email} role={m.role} />
         <span className="text-xs text-muted">{meta}</span>
