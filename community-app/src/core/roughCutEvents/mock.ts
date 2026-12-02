@@ -7,7 +7,7 @@ import type { WriteResult } from '../profile/schema';
 import { adminStore } from '../api/adminStore';
 import { isSuperAdmin } from '../permissions';
 import * as films from '../collab/mockCollab';
-import type { EligibleFilm, EventCover, EntryDecision, EntryFeedback, EntryStatus, EventEntry, EventInput, EventStatus, MyEntry, RoughCutEvent, RoughCutEventDetail } from './types';
+import type { EligibleFilm, EventCover, EntryDecision, EntryStatus, EventEntry, EventInput, EventStatus, MyEntry, RoughCutEvent, RoughCutEventDetail } from './types';
 
 interface StoredEvent extends EventInput { id: string; createdAt: string; cover: EventCover | null }
 interface StoredEntry { id: string; eventId: string; filmId: string; memberId: string; status: EntryStatus; hostNote: string; position: number | null; createdAt: string }
@@ -49,10 +49,6 @@ const mayRead = (v: Viewer, e: StoredEvent | undefined) => Boolean(e) && (isSupe
 const approvedOf = (eventId: string) => state.entries.filter((n) => n.eventId === eventId && n.status === 'approved').sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
 const renumber = (eventId: string) => approvedOf(eventId).forEach((n, i) => { n.position = i + 1; });
 
-async function feedbackOf(v: Viewer, filmId: string): Promise<EntryFeedback> {
-  const f = await films.getInsightFilm(v, filmId);
-  return f ? { categories: f.config.categories, questions: f.config.questions } : { categories: [], questions: [] };
-}
 async function myEntry(v: Viewer, eventId: string): Promise<MyEntry | null> {
   const n = state.entries.find((x) => x.eventId === eventId && x.memberId === me(v) && x.status !== 'withdrawn');
   if (!n) return null;
@@ -88,14 +84,14 @@ export async function getEvent(claimed: Viewer, eventId: string): Promise<RoughC
     .sort((a, b) => rank(a.status) - rank(b.status) || (a.position ?? 0) - (b.position ?? 0) || a.createdAt.localeCompare(b.createdAt));
   const out: EventEntry[] = await Promise.all(list.map(async (n) => {
     const f = await films.getFilm(claimed, n.filmId);
-    return { id: n.id, status: n.status, position: n.position, hostNote: n.hostNote, createdAt: n.createdAt, member: f?.owner ?? null, film: f, feedback: await feedbackOf(claimed, n.filmId) };
+    return { id: n.id, status: n.status, position: n.position, hostNote: n.hostNote, createdAt: n.createdAt, member: f?.owner ?? null, film: f };
   }));
   return { ...(await summary(claimed, e!)), lineup: out.filter((x) => x.status === 'approved' && x.film), ...(admin ? { entries: out } : {}) };
 }
 
 export async function myEligibleFilms(claimed: Viewer): Promise<EligibleFilm[]> {
   const mine = (await films.listFilms(claimed, 'rough_cut')).filter((f) => f.insight && f.status === 'listed' && f.owner.id === me(claimed));
-  return Promise.all(mine.map(async (f) => ({ id: f.id, title: f.title, runtimeMinutes: f.runtimeMinutes, createdAt: f.createdAt, feedback: await feedbackOf(claimed, f.id) })));
+  return mine.map((f) => ({ id: f.id, title: f.title, runtimeMinutes: f.runtimeMinutes, createdAt: f.createdAt }));
 }
 
 function check(x: EventInput): string[] {

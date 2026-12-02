@@ -73,8 +73,6 @@
     "noMembers": "Aucun membre à afficher pour l’instant.",
     "noEvents": "Aucun événement prévu",
     "noEventsBody": "Les événements de The Lounge apparaîtront ici.",
-    "owner": "{{name}}",
-    "showPicture": "Afficher la photo du Salon sur la bannière",
-    "showPictureHint": "Activé par défaut. Désactivé : la bannière s’affiche sans la photo carrée du Salon."
+    "owner": "{{name}}"
   }
 }

@@ -85,8 +85,6 @@
     "noWork": "No reels or work shared yet.",
     "noCredits": "No credits listed yet.",
     "tmdbImport": "You can also import credits from TMDB in your <a>profile editor</a>.",
-    "showPicture": "Show the profile picture over the banner",
-    "showPictureHint": "On by default. Off: the banner shows without the profile picture.",
     "coverNote": "Without a banner of their own, the profile shows the Studio cover photo; change that one with “Change photo” on the cover."
   },
   "Visitor": {

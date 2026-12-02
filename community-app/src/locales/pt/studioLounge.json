@@ -73,8 +73,6 @@
     "noMembers": "Ainda não há membros para mostrar.",
     "noEvents": "Nenhum evento agendado",
     "noEventsBody": "Os eventos do The Lounge vão aparecer aqui.",
-    "owner": "{{name}}",
-    "showPicture": "Mostrar a foto da Sala sobre o banner",
-    "showPictureHint": "Ativado por padrão. Desativado: o banner aparece sem a foto quadrada da Sala."
+    "owner": "{{name}}"
   }
 }

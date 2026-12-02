@@ -9,9 +9,6 @@ export type EventStatus = 'draft' | 'open' | 'closed' | 'archived';
 export type EntryStatus = 'waiting' | 'approved' | 'declined' | 'withdrawn';
 export type EntryDecision = 'approved' | 'declined' | 'waiting';
 
-/** The feedback a film asks for, as its Share a rough cut form saved it (its latest set). */
-export interface EntryFeedback { categories: { key: string; label?: string; custom?: boolean; rating?: boolean }[]; questions: { id?: string; categoryKey: string | null; text: string }[] }
-
 export interface MyEntry { id: string; filmId: string; filmTitle: string; status: EntryStatus; hostNote: string }
 
 export interface RoughCutEvent {
@@ -34,7 +31,6 @@ export interface EventEntry {
   member: MemberCard | null;
   /** Null when the reader may not watch the film. */
   film: (Film & { genre?: string; stage?: string; filmFormat?: string }) | null;
-  feedback: EntryFeedback;
 }
 
 export interface RoughCutEventDetail extends RoughCutEvent {
@@ -44,7 +40,7 @@ export interface RoughCutEventDetail extends RoughCutEvent {
 }
 
 /** One of your own Rough Cuts shared with feedback, which you could send to an event. */
-export interface EligibleFilm { id: string; title: string; runtimeMinutes: number | null; createdAt: string; feedback: EntryFeedback }
+export interface EligibleFilm { id: string; title: string; runtimeMinutes: number | null; createdAt: string }
 
 export interface EventInput {
   title: string; description: string; startsAt: string; place: string; submissionsCloseAt: string | null;

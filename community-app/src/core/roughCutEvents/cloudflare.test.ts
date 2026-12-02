@@ -33,13 +33,13 @@ const filmRow = { id: 'f1', kind: 'rough_cut', title: 'Paper Moon', logline: 'x'
 describe('Rough Cuts events on the data service', () => {
   it('reads the events and one event, shaped for the screens', async () => {
     script['GET /rough-cut-events'] = { body: [eventRow] };
-    script['GET /rough-cut-events/e1'] = { body: { ...eventRow, lineup: [{ id: 'n2', status: 'approved', position: 1, host_note: '', created_at: 'a', member: card, film: filmRow,
-      feedback: { categories: [{ key: 'story', rating: true }], questions: [] } }] } };
+    script['GET /rough-cut-events/e1'] = { body: { ...eventRow, lineup: [{ id: 'n2', status: 'approved', position: 1, host_note: '', created_at: 'a', member: card, film: filmRow }] } };
     const [e] = await cf.listEvents(me);
     expect(e).toMatchObject({ id: 'e1', startsAt: '2026-12-12T00:00:00.000Z', maxMinutes: 15, approvedCount: 1, myEntry: { filmTitle: 'Paper Moon', status: 'waiting' } });
     expect(e!.lineupPeople[0]!.displayName).toBe('Ana Reyes');
     const d = await cf.getEvent(me, 'e1');
-    expect(d!.lineup[0]).toMatchObject({ position: 1, film: { title: 'Paper Moon', stage: 'Rough cut', insight: true }, feedback: { categories: [{ key: 'story' }] } });
+    expect(d!.lineup[0]).toMatchObject({ position: 1, film: { title: 'Paper Moon', stage: 'Rough cut', insight: true } });
+    expect(d!.lineup[0]).not.toHaveProperty('feedback');
     expect(d!.entries).toBeUndefined();
     expect(await cf.getEvent(me, 'missing')).toBeNull();
   });

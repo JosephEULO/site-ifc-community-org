@@ -30,9 +30,9 @@ function LineupItem({ entry: n, place, admin, onMove, first, last }: { entry: Ev
     <li className="grid gap-3 sm:grid-cols-[3rem_1fr] sm:items-start">
       <span className="text-3xl font-semibold leading-none text-tungsten tabular-nums" aria-label={t('RoughCutEventPage.slot', { n: place })}>{place}</span>
       <div className="flex flex-col gap-2">
-        <FilmCard film={f} />
+        <FilmCard film={f} linked />
         <div className="flex flex-wrap gap-2">
-          <ButtonLink to={`/rough-cuts/${f.id}`} variant="secondary">{t('RoughCutEventPage.watch')}</ButtonLink>
+          <ButtonLink to={`/rough-cuts/${f.id}`} variant="secondary">{t('RoughCutEventPage.watch')}{' '}<span className="sr-only">{f.title}</span></ButtonLink>
           {admin && <>
             <Button type="button" variant="ghost" disabled={first} onClick={() => onMove(-1)}>{t('RoughCutEventPage.up')}<span className="sr-only"> {f.title}</span></Button>
             <Button type="button" variant="ghost" disabled={last} onClick={() => onMove(1)}>{t('RoughCutEventPage.down')}<span className="sr-only"> {f.title}</span></Button>

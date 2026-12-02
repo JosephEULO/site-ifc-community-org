@@ -57,8 +57,12 @@ describe('Rough Cuts events', () => {
     expect(screen.queryByRole('button', { name: 'Create an event' })).toBeNull();
     renderAt(`/rough-cuts/events/${SAMPLE}`);
     expect(await screen.findByRole('heading', { name: 'The lineup' }, { timeout: 5000 })).toBeTruthy();
-    const watch = screen.getAllByRole('link', { name: 'Watch and leave notes' });
+    const watch = screen.getAllByRole('link', { name: /^Watch and leave notes / });
     expect(watch[0]!.getAttribute('href')).toBe('/rough-cuts/film-tollbooth');
+    expect(watch[0]!.textContent).toBe('Watch and leave notes Tollbooth (rough cut, sample)');
+    // In the lineup the film card stays clickable but isn't a second link for keyboards and screen readers.
+    const lineupCard = screen.getAllByText('Tollbooth (rough cut, sample)').map((el) => el.closest('a')).find((a) => a?.getAttribute('aria-hidden') === 'true');
+    expect(lineupCard?.getAttribute('tabindex')).toBe('-1');
     expect(screen.queryByText('Asks for feedback on')).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Review submissions' })).toBeNull();
   });
@@ -73,7 +77,6 @@ describe('Rough Cuts events', () => {
     expect((await sendFilm(rosa, SAMPLE, await share('Second Try'))).ok).toBe(false);
     expect((await listEvents(rosa)).find((e) => e.id === SAMPLE)?.myEntry?.status).toBe('waiting');
     const entry = (await getEvent(admin, SAMPLE))!.entries!.find((n) => n.film?.id === id)!;
-    expect(entry.feedback.questions.map((q) => q.text)).toEqual(['Did the ending land?']);
     expect(await decideEntry(rosa, entry.id, 'approved', '')).toEqual({ ok: false, errors: ['Only the Super Admin decides the lineup.'] });
     expect((await decideEntry(admin, entry.id, 'approved', 'Second slot.')).ok).toBe(true);
     expect((await getEvent(rosa, SAMPLE))!.lineup.map((n) => n.film?.title)).toContain('Paper Moon');

@@ -73,8 +73,6 @@
     "noMembers": "No members to show yet.",
     "noEvents": "No events scheduled",
     "noEventsBody": "Events for the Lounge will show up here.",
-    "owner": "{{name}}’s",
-    "showPicture": "Show the Room picture over the banner",
-    "showPictureHint": "On by default. Off: the banner shows without the square Room picture."
+    "owner": "{{name}}’s"
   }
 }

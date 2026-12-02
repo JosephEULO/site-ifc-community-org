@@ -27,11 +27,13 @@ const COPY: Record<FilmKind, { path: string }> = {
   screening: { path: '/screening' },
 };
 
-export function FilmCard({ film: f }: { film: Film }) {
+/** `linked`: when the same page also has a labelled button to the film (a Rough Cuts event's lineup), the card stays
+ *  clickable but leaves the keyboard and screen readers to that button, so the film isn't announced twice. */
+export function FilmCard({ film: f, linked = false }: { film: Film; linked?: boolean }) {
   const { t } = useT('collab');
   const copy = COPY[f.kind];
   return (
-    <Link to={`${copy.path}/${f.id}`} className="block h-full overflow-hidden border border-line bg-surface transition hover:border-tungsten/60">
+    <Link to={`${copy.path}/${f.id}`} {...(linked ? { tabIndex: -1, 'aria-hidden': true } : {})} className="block h-full overflow-hidden border border-line bg-surface transition hover:border-tungsten/60">
       {f.details?.poster
         ? <FilmCardPoster path={f.details.poster.url ?? f.details.poster.path} alt={t('FilmDetails.posterAlt', { title: f.title })} />
         : <Poster still={filmStill(f.videoUrl, f.title)} icon={f.kind === 'rough_cut' ? 'roughcuts' : 'screening'} className="h-36" />}

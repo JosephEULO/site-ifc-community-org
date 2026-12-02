@@ -8,7 +8,7 @@ import { call, type DataError } from '../api/cloudflareClient';
 import { pictureSrc, toPictureJson, type PictureJson } from '../api/supabaseApi';
 import { toCard, toFilm, type CardRow, type FilmRow } from '../collab/cloudflareFilms';
 import type * as Mock from './mock';
-import type { EligibleFilm, EventCover, EntryFeedback, EventEntry, EventInput, MyEntry, RoughCutEvent, RoughCutEventDetail } from './types';
+import type { EligibleFilm, EventCover, EventEntry, EventInput, MyEntry, RoughCutEvent, RoughCutEventDetail } from './types';
 
 const id = (s: string) => encodeURIComponent(s);
 const fail = <T,>(e: DataError): WriteResult<T> => ({ ok: false, errors: e.errors?.length ? e.errors : [e.error] });
@@ -22,7 +22,7 @@ interface EventRow {
 }
 interface EntryRow {
   id: string; status: EventEntry['status']; position: number | null; host_note: string; created_at: string; member: CardRow | null;
-  film: (FilmRow & { genre?: string; stage?: string; film_format?: string }) | null; feedback: EntryFeedback;
+  film: (FilmRow & { genre?: string; stage?: string; film_format?: string }) | null;
 }
 
 /** The picture as the data service keeps it (our path or an https link) becomes one the screens can show. */
@@ -40,7 +40,6 @@ const toEvent = (r: EventRow): RoughCutEvent => ({
 const toEntry = (r: EntryRow): EventEntry => ({
   id: r.id, status: r.status, position: r.position, hostNote: r.host_note, createdAt: r.created_at, member: toCard(r.member),
   film: r.film ? { ...toFilm(r.film), genre: r.film.genre, stage: r.film.stage, filmFormat: r.film.film_format } : null,
-  feedback: r.feedback ?? { categories: [], questions: [] },
 });
 const body = (x: EventInput) => ({
   title: x.title, description: x.description, startsAt: x.startsAt, place: x.place, submissionsCloseAt: x.submissionsCloseAt, slots: x.slots,
@@ -59,8 +58,8 @@ export const getEvent: typeof Mock.getEvent = async (_claimed, eventId) => {
   return out;
 };
 export const myEligibleFilms: typeof Mock.myEligibleFilms = async () => {
-  const r = await call<{ id: string; title: string; runtime_minutes: number | null; created_at: string; feedback: EntryFeedback }[]>('/rough-cut-events/my-films');
-  return r.ok && r.value ? r.value.map((f): EligibleFilm => ({ id: f.id, title: f.title, runtimeMinutes: f.runtime_minutes, createdAt: f.created_at, feedback: f.feedback })) : [];
+  const r = await call<{ id: string; title: string; runtime_minutes: number | null; created_at: string }[]>('/rough-cut-events/my-films');
+  return r.ok && r.value ? r.value.map((f): EligibleFilm => ({ id: f.id, title: f.title, runtimeMinutes: f.runtime_minutes, createdAt: f.created_at })) : [];
 };
 export const createEvent: typeof Mock.createEvent = async (_claimed, input) => value(await call<string>('/rough-cut-events', { body: body(input) }));
 export const editEvent: typeof Mock.editEvent = async (_claimed, eventId, input) => done(await call(`/rough-cut-events/${id(eventId)}/edit`, { body: body(input) }));
