@@ -45,7 +45,7 @@ after(() => w?.mf.dispose());
 test('the switch starts off: members see no crews and cannot ask for one; the Super Admin still can', async () => {
   assert.equal((await w.db.prepare("select enabled from community_modules where id = 'independent_crews'").first()).enabled, 0);
   assert.deepEqual((await get(nadia, '/crews')).body, []);
-  assert.deepEqual((await post(nadia, '/crews', { name: 'Brick City Camera Co.' })).body.errors, ['Independent Crews are switched off right now.']);
+  assert.deepEqual((await post(nadia, '/crews', { name: 'Brick City Camera Co.' })).body.errors, ['indie crews are switched off right now.']);
   const made = await post(admin, '/crews', { name: 'Staff Test Crew' });
   assert.equal(made.status, 200);
   assert.equal(made.body.status, 'pending');
@@ -187,7 +187,7 @@ test('crews enter challenges: the Producer or a Co-lead enters for the crew, onc
   assert.deepEqual((await get(stranger, `/crews/${crew.slug}`)).body.entries, []);
   assert.deepEqual((await get(lena, `/crews/${crew.slug}`)).body.entries.map((e) => e.title), ['Night Exterior']);
   await setModule('independent_crews', false);
-  assert.deepEqual((await post(andre, `/challenges/${id}/entry`, { ...entry, title: 'Off' })).body.errors, ['Independent Crews are switched off right now.']);
+  assert.deepEqual((await post(andre, `/challenges/${id}/entry`, { ...entry, title: 'Off' })).body.errors, ['indie crews are switched off right now.']);
   await setModule('independent_crews', true);
   await w.db.prepare('update challenges set deadline_at = ?2 where id = ?1').bind(id, at(-3600e3)).run();
   const page = (await get(stranger, `/crews/${crew.slug}`)).body;

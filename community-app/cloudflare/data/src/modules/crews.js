@@ -57,7 +57,7 @@ const ROLE_WORDS = Object.freeze({ producer: 'producer', writer: 'writer', direc
   production_designer: 'production designer', hair_makeup: 'makeup', wardrobe: 'wardrobe', editor: 'editor', colorist: 'colorist', sound_designer: 'sound designer',
   vfx_designer: 'vfx', music_composer: 'composer', actor: 'actor' });
 export const CREW_LIMITS = Object.freeze({ homeBase: 80, name: 80, tagline: 160, about: 2000, note: 500, message: 500, item: 120, notes: 300, guestFor: 120, nowWorkingOn: 120, openRoles: 12, pending: 3, gear: 60, area: 60 });
-const OFF = 'Independent Crews are switched off right now.';
+const OFF = 'indie crews are switched off right now.';
 const NOT_HERE = "That crew isn't here.";
 const LINK = (slug) => `/crews/${slug}`;
 
