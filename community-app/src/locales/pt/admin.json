@@ -644,6 +644,14 @@
     "job_images": {
       "label": "Imagens nas vagas",
       "description": "As vagas podem ter até 5 imagens (PNG, JPG ou WebP, 5 MB cada). Quem publica adiciona, reordena e remove as imagens no formulário da vaga. A primeira imagem aparece no cartão da vaga no Quadro de vagas, e a página da vaga mostra todas. Desligado: sem controles de imagem e sem imagens à mostra; as imagens já adicionadas ficam guardadas para quando voltar a ser ligado. Começa ligado."
+    },
+    "guide_skills": {
+      "label": "Habilidades do guia",
+      "description": "Cada guia de IA pode ter até 12 habilidades, definidas em Admin, Guia de IA (como “Encontrar equipe” ou “Dicas de festivais”). Elas vão com cada resposta do guia, seja qual for a IA que responde, para que ele se apoie nelas. Desligado: as habilidades ficam salvas, mas não são enviadas. Precisa do serviço de dados da Cloudflare. Começa desligado."
+    },
+    "guide_memory": {
+      "label": "Memória do guia",
+      "description": "Um guia de IA guarda até 8 notas curtas sobre cada membro a partir das próprias conversas dele com o guia (o projeto, o que procura) e as lê no início da conversa seguinte, seja qual for a IA que responde. Nunca saúde, dinheiro, família ou nada privado. Os membros veem as notas na conversa com o guia e podem apagá-las quando quiserem; elas vão embora com as conversas e com a conta. Desligado: nenhuma nota é guardada nem enviada, e os membros ainda podem ver e apagar as antigas. Precisa do serviço de dados da Cloudflare. Começa desligado."
     }
   },
   "spaceModules": {
@@ -1344,7 +1352,15 @@
     },
     "communityOnly": "Boas-vindas, apresentações, marcos e e-mails são para um guia da comunidade inteira.",
     "make": "Criar guia",
-    "save": "Salvar guia"
+    "save": "Salvar guia",
+    "skills": "Habilidades",
+    "skillsHint": "No que este guia é especialmente bom, em poucas palavras cada. Até {{n}}.",
+    "skillsOff": "Habilidades do guia está desligado, então elas ficam salvas, mas ainda não são enviadas.",
+    "addSkill": "Adicionar uma habilidade",
+    "skillPlaceholder": "Dicas de festivais",
+    "add": "Adicionar",
+    "removeSkill": "Remover {{name}}",
+    "skillsFull": "São {{n}} habilidades, o máximo para um guia."
   },
   "AiProviderCard": {
     "title": "Provedor de IA",

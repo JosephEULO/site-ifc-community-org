@@ -589,7 +589,11 @@
       "limit": "Você chegou ao limite de hoje de mensagens para guias. Tente de novo amanhã.",
       "spend_limit": "Os guias chegaram ao limite deste mês, então não podem responder agora."
     },
-    "chatPerson": "Você ainda pode falar com uma pessoa pela Ajuda."
+    "chatPerson": "Você ainda pode falar com uma pessoa pela Ajuda.",
+    "skillLength": "Dê a cada habilidade de 2 a 40 caracteres.",
+    "skillCount": "Um guia pode ter até {{n}} habilidades.",
+    "skillLinks": "Uma habilidade é um nome curto, sem links.",
+    "skillAi": "Um guia é sempre uma IA. Suas habilidades não podem dizer que é uma pessoa."
   },
   "Settings": {
     "cantSave": "Essas configurações não podem ser salvas."

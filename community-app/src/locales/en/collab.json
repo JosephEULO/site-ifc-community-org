@@ -608,5 +608,15 @@
     "wait": "Wait for the images to finish uploading, or remove the ones that didn’t upload.",
     "gallery": "Images",
     "open": "Open image {{n}} full size"
+  },
+  "GuideMemory": {
+    "title": "What {{name}} remembers",
+    "show_one": "Show {{count}} note",
+    "show_other": "Show {{count}} notes",
+    "hide": "Hide",
+    "none": "{{name}} keeps a few short notes from your chats here, like your project. None yet.",
+    "about": "Only from your chats with this guide, and never health, money or anything private. Clear any note you don’t want it to keep.",
+    "clear": "Clear",
+    "clearAll": "Clear all notes"
   }
 }

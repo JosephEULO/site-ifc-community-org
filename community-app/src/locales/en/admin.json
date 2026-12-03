@@ -644,6 +644,14 @@
     "job_images": {
       "label": "Images on jobs",
       "description": "Job posts can have up to 5 images (PNG, JPG or WebP, 5 MB each). The poster adds, reorders and removes them in the job form. The first image shows on the job’s card on the Job board, and the job’s page shows them all. Off: no image controls and no images shown; images already added are kept for when it’s back on. Starts on."
+    },
+    "guide_skills": {
+      "label": "Guide skills",
+      "description": "Each AI guide can have up to 12 skills, set in Admin, AI guide (like “Finding crew” or “Festival tips”). They go with every answer the guide writes, whichever AI answers, so it leans on them. Off: the skills stay saved but aren’t sent. Needs the Cloudflare data service. Starts off."
+    },
+    "guide_memory": {
+      "label": "Guide memory",
+      "description": "An AI guide keeps up to 8 short notes about each member from that member’s own chats with it (their project, what they’re looking for), and reads them at the start of the next chat, whichever AI answers. Never health, money, family or anything private. Members see the notes on their chat with the guide and can clear them any time; they go with the chats and with the account. Off: no notes are kept or sent, and members can still see and clear old ones. Needs the Cloudflare data service. Starts off."
     }
   },
   "spaceModules": {
@@ -1344,7 +1352,15 @@
     },
     "communityOnly": "Welcomes, introductions, milestones and emails are for a whole-community guide.",
     "make": "Make guide",
-    "save": "Save guide"
+    "save": "Save guide",
+    "skills": "Skills",
+    "skillsHint": "What this guide is especially good at, in a few words each. Up to {{n}}.",
+    "skillsOff": "Guide skills is off, so these are saved but not sent yet.",
+    "addSkill": "Add a skill",
+    "skillPlaceholder": "Festival tips",
+    "add": "Add",
+    "removeSkill": "Remove {{name}}",
+    "skillsFull": "That’s {{n}} skills, the most a guide can have."
   },
   "AiProviderCard": {
     "title": "AI provider",

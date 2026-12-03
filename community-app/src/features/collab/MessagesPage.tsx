@@ -12,6 +12,7 @@ import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { timeAgo } from '@/core/format';
 import { DemoAiLine, GuideChatNotice } from './GuideChatNotice';
+import { GuideMemoryNotes } from './GuideMemoryNotes';
 import { NewMessageButton } from './MessageButton';
 import { AiBadge, showsAiTag, Avatar, Button, ButtonLink, Card, EmptyState, MockBadge, PageHeader, Skeleton } from '@/design-system';
 import { Errors, inputClass } from '../admin/AdminDialog';
@@ -108,6 +109,7 @@ export function ConversationView({ id, compact = false, onBack }: { id: string; 
           guide explainer is extra, never a replacement (code check H3). */}
       {(c.member.isDemo || isGuide) && <DemoAiLine />}
       {!c.member.isDemo && isGuide && !showsAiTag(c.member) && viewer.member && <GuideChatNotice memberId={viewer.member.id} guideId={c.member.id} guideName={c.member.displayName} />}
+      {!c.member.isDemo && isGuide && viewer.member && <GuideMemoryNotes guideProfileId={c.member.id} guideName={c.member.displayName} />}
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
       <ol aria-label={t('ConversationView.messagesWith', { name: c.member.displayName })} className="space-y-3">
         {messages.map((m) => {

@@ -589,7 +589,11 @@
       "limit": "You’ve reached today’s limit for messages to guides. Try again tomorrow.",
       "spend_limit": "The guides have reached this month’s limit, so they can’t answer right now."
     },
-    "chatPerson": "You can still reach a person through Help."
+    "chatPerson": "You can still reach a person through Help.",
+    "skillLength": "Give each skill 2 to 40 characters.",
+    "skillCount": "A guide can have up to {{n}} skills.",
+    "skillLinks": "A skill is a short name, without links.",
+    "skillAi": "A guide is always an AI. Its skills can’t say it’s a person."
   },
   "Settings": {
     "cantSave": "Those settings can’t be saved."

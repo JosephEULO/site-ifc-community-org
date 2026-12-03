@@ -644,6 +644,14 @@
     "job_images": {
       "label": "Images sur les offres",
       "description": "Les offres d’emploi peuvent avoir jusqu’à 5 images (PNG, JPG ou WebP, 5 Mo chacune). La personne qui publie les ajoute, les réordonne et les retire dans le formulaire de l’offre. La première image apparaît sur la carte de l’offre dans les Offres d’emploi, et la page de l’offre les montre toutes. Désactivé : aucun contrôle d’image et aucune image affichée ; les images déjà ajoutées sont gardées pour quand ce sera réactivé. Activé au départ."
+    },
+    "guide_skills": {
+      "label": "Compétences du guide",
+      "description": "Chaque guide IA peut avoir jusqu’à 12 compétences, définies dans Admin, Guide IA (comme « Trouver une équipe » ou « Conseils festivals »). Elles accompagnent chaque réponse du guide, quelle que soit l’IA qui répond, pour qu’il s’appuie dessus. Désactivé : les compétences restent enregistrées mais ne sont pas envoyées. Nécessite le service de données Cloudflare. Désactivé au départ."
+    },
+    "guide_memory": {
+      "label": "Mémoire du guide",
+      "description": "Un guide IA garde jusqu’à 8 courtes notes sur chaque membre, tirées de ses propres discussions avec lui (son projet, ce qu’il cherche), et les lit au début de la discussion suivante, quelle que soit l’IA qui répond. Jamais la santé, l’argent, la famille ni rien de privé. Les membres voient les notes dans leur discussion avec le guide et peuvent les effacer à tout moment ; elles partent avec les discussions et avec le compte. Désactivé : aucune note n’est gardée ni envoyée, et les membres peuvent toujours voir et effacer les anciennes. Nécessite le service de données Cloudflare. Désactivé au départ."
     }
   },
   "spaceModules": {
@@ -1344,7 +1352,15 @@
     },
     "communityOnly": "Les bienvenues, présentations, étapes importantes et e-mails sont réservés à un guide pour toute la communauté.",
     "make": "Créer le guide",
-    "save": "Enregistrer le guide"
+    "save": "Enregistrer le guide",
+    "skills": "Compétences",
+    "skillsHint": "Ce en quoi ce guide est particulièrement doué, en quelques mots chacune. Jusqu’à {{n}}.",
+    "skillsOff": "Compétences du guide est désactivé : elles sont enregistrées mais pas encore envoyées.",
+    "addSkill": "Ajouter une compétence",
+    "skillPlaceholder": "Conseils festivals",
+    "add": "Ajouter",
+    "removeSkill": "Retirer {{name}}",
+    "skillsFull": "Cela fait {{n}} compétences, le maximum pour un guide."
   },
   "AiProviderCard": {
     "title": "Fournisseur d’IA",

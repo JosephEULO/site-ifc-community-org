@@ -32,6 +32,7 @@ function sample(): GuideState {
         avatar: still('Community guide', '#3a2f5c'),
         bio: 'The Collective’s AI community guide. It welcomes newcomers, introduces members and nudges unanswered questions. It is an AI and has no powers.',
         guideOn: true, scope: 'community', spaceIds: [LOUNGE_SPACE_ID], personality: 'Warm, encouraging and brief. Never pushy.',
+        skills: ['Finding crew', 'Festival tips', 'Script feedback', 'Gear on a budget'],
         welcomeOn: true, introductionsOn: true, nudgesOn: true, milestonesOn: true, welcomeEmailOn: true, checkinEmailOn: true,
       },
       {

@@ -608,5 +608,15 @@
     "wait": "Espera a que terminen de subirse las imágenes, o quita las que no se subieron.",
     "gallery": "Imágenes",
     "open": "Abrir la imagen {{n}} a tamaño completo"
+  },
+  "GuideMemory": {
+    "title": "Lo que recuerda {{name}}",
+    "show_one": "Ver {{count}} nota",
+    "show_other": "Ver {{count}} notas",
+    "hide": "Ocultar",
+    "none": "{{name}} guarda unas pocas notas breves de tus chats aquí, como tu proyecto. Todavía ninguna.",
+    "about": "Solo de tus chats con esta guía, y nunca salud, dinero ni nada privado. Borra cualquier nota que no quieras que guarde.",
+    "clear": "Borrar",
+    "clearAll": "Borrar todas las notas"
   }
 }

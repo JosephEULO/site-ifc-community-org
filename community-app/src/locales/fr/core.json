@@ -589,7 +589,11 @@
       "limit": "Vous avez atteint la limite du jour pour les messages aux guides. Réessayez demain.",
       "spend_limit": "Les guides ont atteint la limite de ce mois-ci et ne peuvent pas répondre pour le moment."
     },
-    "chatPerson": "Vous pouvez toujours joindre une personne via Aide."
+    "chatPerson": "Vous pouvez toujours joindre une personne via Aide.",
+    "skillLength": "Donnez à chaque compétence de 2 à 40 caractères.",
+    "skillCount": "Un guide peut avoir jusqu’à {{n}} compétences.",
+    "skillLinks": "Une compétence est un nom court, sans lien.",
+    "skillAi": "Un guide est toujours une IA. Ses compétences ne peuvent pas dire que c’est une personne."
   },
   "Settings": {
     "cantSave": "Ces paramètres ne peuvent pas être enregistrés."

@@ -85,6 +85,8 @@ export interface Guide {
   instructions: string;
   tonePreset: TonePreset;
   personality: string;
+  /** What it's especially good at (Guide skills, off to start): up to GUIDE_LIMITS.skills short names. */
+  skills: string[];
   /** Null: the site's provider (Admin, AI guide). */
   provider: GuideProvider | null;
   model: string | null;
@@ -130,7 +132,17 @@ export const GUIDE_BEHAVIOURS: { key: GuideBehaviour; label: string; hint: strin
   { key: 'chatOn', label: 'Members can chat with it', hint: 'From its profile, in Messages. Within each member’s daily limit.' },
 ];
 
-export const GUIDE_LIMITS = { instructions: 2000, personality: 500, bio: 300 } as const;
+export const GUIDE_LIMITS = { instructions: 2000, personality: 500, bio: 300, skills: 12, skill: 40 } as const;
+
+/** Skills as the data service keeps them: trimmed, one space between words, no repeats (any case), no blanks. */
+export function cleanSkillList(list: readonly string[]): string[] {
+  const out: string[] = [];
+  for (const raw of list) {
+    const name = raw.trim().replace(/\s+/g, ' ');
+    if (name && !out.some((x) => x.toLowerCase() === name.toLowerCase())) out.push(name);
+  }
+  return out;
+}
 
 /** Words that make a guide out to be a person (the database refuses the same). */
 export function claimsToBeHuman(words: string): boolean {
@@ -146,6 +158,13 @@ export function guideProblems(p: GuidePatch, creating = false): string[] {
   if (p.instructions !== undefined && p.instructions.length > GUIDE_LIMITS.instructions) out.push(t('core:Guide.instructions'));
   if (p.personality !== undefined && p.personality.length > GUIDE_LIMITS.personality) out.push(t('core:Guide.personality'));
   if (p.bio !== undefined && p.bio.length > GUIDE_LIMITS.bio) out.push(t('core:Guide.bio'));
+  if (p.skills !== undefined) {
+    const skills = cleanSkillList(p.skills);
+    if (skills.some((x) => x.length < 2 || x.length > GUIDE_LIMITS.skill)) out.push(t('core:Guide.skillLength'));
+    if (skills.length > GUIDE_LIMITS.skills) out.push(t('core:Guide.skillCount', { n: GUIDE_LIMITS.skills }));
+    if (skills.some((x) => /https?:|www\.|[<>]/i.test(x))) out.push(t('core:Guide.skillLinks'));
+    if (skills.some((x) => claimsToBeHuman(x))) out.push(t('core:Guide.skillAi'));
+  }
   if (p.tonePreset === 'custom' && !(p.personality ?? '').trim()) out.push(t('core:Guide.customTone'));
   if ([p.instructions, p.personality, p.bio].some((w) => w && claimsToBeHuman(w))) out.push(t('core:Guide.alwaysAi'));
   if (p.model && !p.provider) out.push(t('core:Guide.provider'));
@@ -165,7 +184,7 @@ export function guideProblems(p: GuidePatch, creating = false): string[] {
 
 /** A new guide's starting point (the database's defaults). */
 export const NEW_GUIDE: GuidePatch = {
-  name: '', bio: '', guideOn: false, scope: 'draft', spaceIds: [], instructions: '', tonePreset: 'friendly', personality: '', provider: null, model: null,
+  name: '', bio: '', guideOn: false, scope: 'draft', spaceIds: [], instructions: '', tonePreset: 'friendly', personality: '', skills: [], provider: null, model: null,
   welcomeOn: false, introductionsOn: false, startersOn: true, nudgesOn: false, milestonesOn: false, repliesOn: true, quietRepliesOn: false,
   spaceWelcomeOn: false, chatOn: true, aiTagOn: true, welcomeEmailOn: false, checkinEmailOn: false,
   nudgeAfterHours: 24, quietAfterHours: 48, introductionsPerWeek: 5, startersPerWeek: 3, checkinAfterDays: 30,
@@ -235,6 +254,11 @@ export interface GuideProfile {
 }
 
 export type GuideChatStatus = 'sent' | 'off' | 'limit' | 'spend_limit';
+
+/** Guide memory: a short note a guide keeps about you from your own chats with it (newest first when listed). */
+export interface GuideMemoryNote { id: number; note: string; createdAt: string }
+/** Whether the guide memory switch is on, and the notes one guide keeps about you (shown while it's off too, so you can clear them). */
+export interface GuideMemory { on: boolean; notes: GuideMemoryNote[] }
 export interface GuideChatResult { status: GuideChatStatus; conversationId?: string; replyNote?: string }
 
 export const GUIDE_CHAT_NOTES: Record<Exclude<GuideChatStatus, 'sent'>, string> = worded(['off', 'limit', 'spend_limit'], 'Guide.chat');

@@ -644,6 +644,14 @@
     "job_images": {
       "label": "Imágenes en los trabajos",
       "description": "Las ofertas de trabajo pueden tener hasta 5 imágenes (PNG, JPG o WebP, de 5 MB cada una). Quien publica las añade, las reordena y las quita en el formulario del trabajo. La primera imagen aparece en la tarjeta del trabajo en la Bolsa de trabajo, y la página del trabajo las muestra todas. Desactivado: no hay controles de imágenes ni se muestran imágenes; las imágenes ya añadidas se guardan para cuando se vuelva a activar. Empieza activado."
+    },
+    "guide_skills": {
+      "label": "Habilidades de la guía",
+      "description": "Cada guía de IA puede tener hasta 12 habilidades, definidas en Admin, Guía de IA (como “Encontrar equipo” o “Consejos de festivales”). Se envían con cada respuesta de la guía, responda la IA que responda, para que se apoye en ellas. Apagado: las habilidades quedan guardadas pero no se envían. Necesita el servicio de datos de Cloudflare. Empieza apagado."
+    },
+    "guide_memory": {
+      "label": "Memoria de la guía",
+      "description": "Una guía de IA guarda hasta 8 notas breves sobre cada miembro a partir de sus propios chats con ella (su proyecto, lo que busca) y las lee al empezar el siguiente chat, responda la IA que responda. Nunca salud, dinero, familia ni nada privado. Los miembros ven las notas en su chat con la guía y pueden borrarlas cuando quieran; se van con los chats y con la cuenta. Apagado: no se guardan ni se envían notas, y los miembros pueden seguir viendo y borrando las antiguas. Necesita el servicio de datos de Cloudflare. Empieza apagado."
     }
   },
   "spaceModules": {
@@ -1344,7 +1352,15 @@
     },
     "communityOnly": "Las bienvenidas, presentaciones, hitos y correos son para una guía de toda la comunidad.",
     "make": "Crear guía",
-    "save": "Guardar guía"
+    "save": "Guardar guía",
+    "skills": "Habilidades",
+    "skillsHint": "En qué es especialmente buena esta guía, en pocas palabras cada una. Hasta {{n}}.",
+    "skillsOff": "Habilidades de la guía está apagado, así que se guardan pero aún no se envían.",
+    "addSkill": "Añadir una habilidad",
+    "skillPlaceholder": "Consejos de festivales",
+    "add": "Añadir",
+    "removeSkill": "Quitar {{name}}",
+    "skillsFull": "Son {{n}} habilidades, el máximo para una guía."
   },
   "AiProviderCard": {
     "title": "Proveedor de IA",

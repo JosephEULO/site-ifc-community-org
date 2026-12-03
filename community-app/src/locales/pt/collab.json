@@ -608,5 +608,15 @@
     "wait": "Espere as imagens terminarem de ser enviadas, ou remova as que não foram enviadas.",
     "gallery": "Imagens",
     "open": "Abrir a imagem {{n}} em tamanho real"
+  },
+  "GuideMemory": {
+    "title": "O que {{name}} lembra",
+    "show_one": "Ver {{count}} nota",
+    "show_other": "Ver {{count}} notas",
+    "hide": "Ocultar",
+    "none": "{{name}} guarda algumas notas curtas das suas conversas aqui, como o seu projeto. Nenhuma ainda.",
+    "about": "Só das suas conversas com este guia, e nunca saúde, dinheiro ou nada privado. Apague qualquer nota que você não queira que ele guarde.",
+    "clear": "Apagar",
+    "clearAll": "Apagar todas as notas"
   }
 }
