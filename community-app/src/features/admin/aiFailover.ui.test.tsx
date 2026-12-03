@@ -44,6 +44,8 @@ describe('Admin, AI guide: the free AI switcher', () => {
     expect(within(rows()[2]!).getByText('No key yet')).toBeInTheDocument();
     expect(within(rows()[2]!).getByText(/Add CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_AI_TOKEN/)).toBeInTheDocument();
     expect(within(rows()[0]!).getByText(/Google may use members’ questions/)).toBeInTheDocument();
+    expect(within(rows()[0]!).getByText(/billing turned off/)).toBeInTheDocument();
+    expect(within(rows()[2]!).getByText(/Workers Free plan/)).toBeInTheDocument();
     await user.click(within(card).getByRole('button', { name: 'Move Groq up' }));
     await user.click(within(card).getByRole('button', { name: 'Save switcher' }));
     expect(await within(card).findByText(/Saved/, undefined, W)).toBeInTheDocument();

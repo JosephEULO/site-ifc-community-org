@@ -1376,7 +1376,7 @@
   },
   "AiFailoverCard": {
     "title": "Relais d’IA gratuites",
-    "intro": "Quand une IA gratuite a épuisé son usage du jour, les guides et l’assistant d’aide passent à la suivante de cette liste. Une IA épuisée revient d’elle-même quand son usage gratuit se renouvelle.",
+    "intro": "Quand une IA gratuite est épuisée pour la journée, les guides et l’assistant d’aide passent à la suivante de cette liste. Une IA épuisée revient d’elle-même quand son usage gratuit se renouvelle. Tant que l’interrupteur est activé, un guide réglé sur sa propre IA commence aussi par les gratuites.",
     "off": "Le relais est désactivé : seul le fournisseur d’IA ci-dessus répond.",
     "settings": "Réglages du relais d’IA gratuites",
     "names": {
@@ -1388,9 +1388,9 @@
       "openai": "OpenAI"
     },
     "about": {
-      "gemini": "Offre gratuite. Google peut utiliser les questions des membres pour améliorer ses produits.",
+      "gemini": "Offre gratuite. Utilisez une clé d’un projet Google sans facturation : avec la facturation activée, Google facture au lieu d’indiquer que l’usage gratuit est épuisé. Google peut utiliser les questions des membres pour améliorer ses produits.",
       "groq": "Offre gratuite, environ 1 000 réponses par jour. Ne garde pas les questions par défaut.",
-      "workers_ai": "10 000 unités gratuites par jour, partagées avec la traduction. Cloudflare n’entraîne pas ses modèles sur les questions.",
+      "workers_ai": "10 000 unités gratuites par jour, partagées avec la traduction. Gratuit seulement avec l’offre Workers Free de Cloudflare : avec Workers Paid, l’usage au-delà est facturé. Cloudflare n’entraîne pas ses modèles sur les questions.",
       "openrouter": "50 réponses gratuites par jour. Laissez l’entraînement des modèles désactivé dans la confidentialité d’OpenRouter, pour n’utiliser que des modèles gratuits qui n’entraînent pas."
     },
     "chip": {

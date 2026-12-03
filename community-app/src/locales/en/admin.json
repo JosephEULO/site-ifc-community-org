@@ -1376,7 +1376,7 @@
   },
   "AiFailoverCard": {
     "title": "Free AI switcher",
-    "intro": "When one free AI is used up for the day, the guides and the support helper move to the next one on this list. A used-up AI comes back on its own when its free use resets.",
+    "intro": "When one free AI is used up for the day, the guides and the support helper move to the next one on this list. A used-up AI comes back on its own when its free use resets. While the switch is on, a guide set to its own AI also starts with the free ones.",
     "off": "The switcher is off, so only the AI provider above answers.",
     "settings": "Free AI switcher settings",
     "names": {
@@ -1388,9 +1388,9 @@
       "openai": "OpenAI"
     },
     "about": {
-      "gemini": "Free tier. Google may use members’ questions to improve its products.",
+      "gemini": "Free tier. Use a key from a Google project with billing turned off: with billing on, Google charges instead of saying the free use is up. Google may use members’ questions to improve its products.",
       "groq": "Free plan, about 1,000 answers a day. Doesn’t keep questions by default.",
-      "workers_ai": "10,000 free units a day, shared with translation. Cloudflare doesn’t train on questions.",
+      "workers_ai": "10,000 free units a day, shared with translation. Free only on Cloudflare’s Workers Free plan: on Workers Paid, use past that is billed. Cloudflare doesn’t train on questions.",
       "openrouter": "50 free answers a day. Keep model training off in OpenRouter’s privacy settings, so only free models that don’t train are used."
     },
     "chip": {
