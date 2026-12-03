@@ -58,8 +58,10 @@ export function EventCard({ event: e, onEdit, standalone = false, locked = false
         <div className="flex shrink-0 flex-col items-center gap-3">
           {/* The event's avatar is its date (Joey, 2026-11-15). */}
           {/* "Show the event picture over the banner" now places the date over the banner, or below it when off. */}
+          {/* No white frame round it (Joey, 2026-12-03: "No white out line. Have the red date badge fill the space"): the
+              red tile sits on the banner by itself, with the same soft shadow as the cinematic event page. */}
           {showAvatar
-            ? <span data-page-picture className="contents"><DateTile iso={e.startsAt} size="xl" className="relative z-10 -mt-14 ring-4 ring-surface" eventId={e.id} /></span>
+            ? <span data-page-picture className="contents"><DateTile iso={e.startsAt} size="xl" className="relative z-10 -mt-14 shadow-[0_8px_24px_rgba(0,0,0,0.45)]" eventId={e.id} /></span>
             : <DateTile iso={e.startsAt} size="xl" eventId={e.id} />}
         </div>
         <div className="min-w-0 flex-1">
