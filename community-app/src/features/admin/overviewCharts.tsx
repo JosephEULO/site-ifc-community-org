@@ -121,7 +121,7 @@ export function Donut({ slices, center, centerLabel, label, locale }: { slices: 
         {slices.map((s) => (
           <li key={s.key} className="grid grid-cols-[10px_1fr_auto_2.5rem] items-center gap-2.5 text-sm">
             <span aria-hidden className="size-2.5 rounded-[1px]" style={{ background: s.color }} />
-            <span className="min-w-0 truncate">{s.label}</span>
+            <span className="min-w-0 break-words">{s.label}</span>
             <span className="tabular-nums">{fmt(s.value, locale)}</span>
             <span className="text-end text-xs tabular-nums text-muted">{total ? Math.round((s.value / total) * 100) : 0}%</span>
           </li>
