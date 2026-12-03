@@ -18,10 +18,13 @@ export { BACKEND, IS_LIVE } from './backend';
 
 export { NotOnCloudflareYet } from './chooseBackend';
 export type { AdminOverview } from './adminOverview';
+export type { PlacesOverview, PlaceRow, PlaceKind, PlaceKindCounts } from './placesOverview';
 
 /** The new Admin Overview's numbers (admin_overview_look). Supabase has no twin: the community moved to Cloudflare. */
 export const getAdminOverview: typeof mock.getAdminOverview = BACKEND === 'cloudflare' ? cfOverview.getAdminOverview
   : BACKEND === 'supabase' ? async () => null : mock.getAdminOverview;
+export const getPlacesOverview: typeof mock.getPlacesOverview = BACKEND === 'cloudflare' ? cfOverview.getPlacesOverview
+  : BACKEND === 'supabase' ? async () => null : mock.getPlacesOverview;
 /** The functions that answer from Cloudflare, for the coverage check (cloudflareCoverage.test.ts). */
 export const MOVED_TO_CLOUDFLARE = new Set(Object.keys(cf));
 

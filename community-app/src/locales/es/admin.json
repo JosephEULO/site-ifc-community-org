@@ -88,7 +88,19 @@
       "info": "Se pidió más información",
       "approved": "Aprobadas",
       "declined": "Rechazadas"
-    }
+    },
+    "online": "En línea",
+    "placeKinds": {
+      "members": "Miembros",
+      "demoMembers": "Miembros de demostración",
+      "events": "Eventos",
+      "projects": "Proyectos",
+      "jobs": "Trabajos",
+      "castingCalls": "Castings",
+      "screenings": "Proyecciones de Rough Cuts"
+    },
+    "noPlace_one": "{{count}} más no tiene lugar indicado.",
+    "noPlace_other": "{{count}} más no tienen lugar indicado."
   },
   "keepIt": "Conservar",
   "EventsPanel": {

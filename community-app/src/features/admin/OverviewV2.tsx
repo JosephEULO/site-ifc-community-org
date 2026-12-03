@@ -9,7 +9,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';
-import { getAdminOverview, getAdminSummary, type AdminOverview } from '@/core/api';
+import { getAdminOverview, getAdminSummary, getPlacesOverview, type AdminOverview, type PlacesOverview } from '@/core/api';
+import { PLACE_KINDS, totalOf, type PlaceKindCounts } from '@/core/api/placesOverview';
 import { adminStore, COMMUNITY_MODULES } from '@/core/api/adminStore';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
@@ -18,7 +19,7 @@ import { countryName, getLocationStats, type PlaceCount } from '@/core/location'
 import { Card } from '@/design-system';
 import { AuditPanel } from './AuditPanel';
 import { ReviewQueue } from './ReviewQueue';
-import { AreaLine, Bars, Donut, Funnel, Gauge, SLICE_COLORS, Sparkline, StatusStrip, type Slice } from './overviewCharts';
+import { AreaLine, Bars, Donut, Funnel, Gauge, SLICE_COLORS, Sparkline, StackedBars, StatusStrip, type Slice, type StackPart, type StackRow } from './overviewCharts';
 
 type Summary = { members: number; spaces: number; pendingApplications: number; labMembers: number } | null | undefined;
 
@@ -37,6 +38,42 @@ export function placeRows(rows: PlaceCount[], other: string, noRegion: string): 
   const top = merged.slice(0, 6).map(([label, value]) => ({ key: label, label, value }));
   const rest = merged.slice(6).reduce((n, [, v]) => n + v, 0);
   return rest ? [...top, { key: '~other', label: other, value: rest }] : top;
+}
+
+/** Colours for "Where members are": members in the accent colour, then a colour for demo members and each kind of activity. */
+export const PLACE_COLORS: Record<string, string> = {
+  members: 'var(--color-tungsten)', demoMembers: 'var(--color-score-connections)', events: 'var(--color-score-events)', projects: 'var(--color-score-projects)',
+  jobs: 'var(--color-cat-artist)', castingCalls: 'var(--color-cat-actor)', screenings: 'var(--color-success)',
+};
+
+/**
+ * Where members and activity are, as split bars: grouped like placeRows (by state when nearly everything is in one country,
+ * otherwise by country), top six plus the rest, then Online. Places with no country we know go with the rest.
+ */
+export function placeStacks(data: PlacesOverview, other: string, noRegion: string, online: string): StackRow[] {
+  const placed = data.places.reduce((n, p) => n + totalOf(p), 0);
+  const rows: StackRow[] = [];
+  if (placed) {
+    const byCountry = new Map<string, number>();
+    for (const p of data.places) if (p.countryCode) byCountry.set(p.countryCode, (byCountry.get(p.countryCode) ?? 0) + totalOf(p));
+    const [topCode, topCount] = [...byCountry].sort((a, b) => b[1] - a[1])[0] ?? ['', 0];
+    const byRegion = topCount / placed >= 0.7;
+    const groups = new Map<string, PlaceKindCounts>();
+    for (const p of data.places) {
+      const label = !p.countryCode ? '~other' : byRegion ? (p.countryCode === topCode ? p.region || noRegion : countryName(p.countryCode)) : countryName(p.countryCode);
+      const g = groups.get(label) ?? Object.fromEntries(PLACE_KINDS.map((k) => [k, 0])) as PlaceKindCounts;
+      for (const k of PLACE_KINDS) g[k] += p[k];
+      groups.set(label, g);
+    }
+    const rest = groups.get('~other');
+    groups.delete('~other');
+    const sorted = [...groups].sort((a, b) => totalOf(b[1]) - totalOf(a[1]) || a[0].localeCompare(b[0]));
+    for (const [label, values] of sorted.slice(0, 6)) rows.push({ key: label, label, values });
+    const tail = [...sorted.slice(6).map(([, v]) => v), ...(rest ? [rest] : [])];
+    if (tail.length) rows.push({ key: '~other', label: other, values: Object.fromEntries(PLACE_KINDS.map((k) => [k, tail.reduce((n, v) => n + v[k], 0)])) });
+  }
+  if (totalOf(data.online)) rows.push({ key: '~online', label: online, values: { ...data.online } });
+  return rows;
 }
 
 /** What members do, as donut slices: the five largest groups, everyone else together, and members with no role yet. */
@@ -85,9 +122,13 @@ export function OverviewV2() {
   const { data: summary } = useQuery({ queryKey: ['admin-summary', account.id, version], queryFn: () => getAdminSummary(viewer) }) as { data: Summary };
   const { data: ov } = useQuery({ queryKey: ['admin-overview', account.id, version], queryFn: () => getAdminOverview(viewer) });
   const { data: places } = useQuery({ queryKey: ['location-stats', account.id, version], queryFn: () => getLocationStats(viewer) });
+  const { data: everywhere } = useQuery({ queryKey: ['places-overview', account.id, version], queryFn: () => getPlacesOverview(viewer) });
 
   const monthLabel = useMemo(() => new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' }), [locale]);
   const placeBars = useMemo(() => placeRows(places ?? [], t('OverviewV2.otherPlaces'), t('OverviewV2.noRegion')), [places, t]);
+  const stacks = useMemo(() => (everywhere ? placeStacks(everywhere, t('OverviewV2.otherPlaces'), t('OverviewV2.noRegion'), t('OverviewV2.online')) : []), [everywhere, t]);
+  const stackParts: StackPart[] = useMemo(() => PLACE_KINDS.map((k) => ({ key: k, label: t(`OverviewV2.placeKinds.${k}`), color: PLACE_COLORS[k]! })), [t]);
+  const unplaced = everywhere ? totalOf(everywhere.noPlace) : 0;
   const modulesOn = COMMUNITY_MODULES.filter((m) => adminStore.isModuleOn(m.id)).length;
 
   const pending = ov?.applications.pending ?? summary?.pendingApplications;
@@ -170,9 +211,14 @@ export function OverviewV2() {
         )}
       </section>
 
-      {(placeBars.length > 0 || (ov && ov.members > 0)) && (
+      {(stacks.length > 0 || placeBars.length > 0 || (ov && ov.members > 0)) && (
         <section className="grid gap-4 lg:grid-cols-2">
-          {placeBars.length > 0 && (
+          {stacks.length > 0 ? (
+            <ChartCard title={t('OverviewV2.where')}>
+              <StackedBars rows={stacks} parts={stackParts} locale={locale} />
+              {unplaced > 0 && <p className="mt-3 text-xs text-muted">{t('OverviewV2.noPlace', { count: unplaced })}</p>}
+            </ChartCard>
+          ) : placeBars.length > 0 && (
             <ChartCard title={t('OverviewV2.where')}>
               <Bars rows={placeBars} locale={locale} />
             </ChartCard>

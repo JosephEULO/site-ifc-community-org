@@ -5,6 +5,7 @@
  */
 import * as seed from './seed';
 import type { AdminOverview } from './adminOverview';
+import { noCounts, placeText, type PlaceKind, type PlaceRow, type PlacesOverview } from './placesOverview';
 import { t } from '@/core/i18n';
 import { normalizeSkills, sameSkills, skillProblems } from '@/core/profile/skills';
 import { store } from './store';
@@ -630,6 +631,25 @@ export function getAdminOverview(claimed: Viewer): Promise<AdminOverview | null>
     roles: [...groups.values()].sort((a, b) => b.members - a.members || a.label.localeCompare(b.label)),
     noRole,
   });
+}
+
+/** "Where members are" in the preview: every member, demo people included, by their profile place, and events by theirs. */
+export function getPlacesOverview(claimed: Viewer): Promise<PlacesOverview | null> {
+  const viewer = trusted(claimed);
+  if (!isSuperAdmin(viewer)) return delay(null);
+  const rows = new Map<string, PlaceRow>();
+  const online = noCounts(), noPlace = noCounts();
+  const add = (kind: PlaceKind, place: ReturnType<typeof placeText>) => {
+    if (!place) { noPlace[kind] += 1; return; }
+    if ('online' in place) { online[kind] += 1; return; }
+    const key = `${place.countryCode}|${place.region}|${place.city.toLowerCase()}`;
+    const row = rows.get(key) ?? { ...place, ...noCounts() };
+    row[kind] += 1;
+    rows.set(key, row);
+  };
+  for (const m of store.all()) if (!m.deletedAt && (!m.isAi || m.isDemo)) add(m.isDemo ? 'demoMembers' : 'members', placeText(m.location));
+  for (const e of eventStore.all()) if (e.status !== 'cancelled') add('events', e.online ? { online: true } : placeText(e.location));
+  return delay({ places: [...rows.values()], online, noPlace });
 }
 
 // ---------------------------------------------------------------------------------------------

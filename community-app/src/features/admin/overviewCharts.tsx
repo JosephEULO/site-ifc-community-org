@@ -183,3 +183,42 @@ export function StatusStrip({ parts, label, locale }: { parts: Slice[]; label: s
     </div>
   );
 }
+
+export interface StackPart { key: string; label: string; color: string }
+export interface StackRow { key: string; label: string; values: Record<string, number> }
+
+/** Bars split into coloured parts (members, events, projects...), with a legend of the parts that have any. */
+export function StackedBars({ rows, parts, locale }: { rows: StackRow[]; parts: StackPart[]; locale?: string }) {
+  const total = (r: StackRow) => parts.reduce((n, p) => n + (r.values[p.key] ?? 0), 0);
+  const max = Math.max(1, ...rows.map(total));
+  const shown = parts.filter((p) => rows.some((r) => (r.values[p.key] ?? 0) > 0));
+  return (
+    <div className="flex flex-col gap-4">
+      <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted">
+        {shown.map((p) => (
+          <li key={p.key} className="inline-flex items-center gap-1.5">
+            <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-[2px]" style={{ background: p.color }} />
+            {p.label} <span className="tabular-nums text-text">{fmt(rows.reduce((n, r) => n + (r.values[p.key] ?? 0), 0), locale)}</span>
+          </li>
+        ))}
+      </ul>
+      <ul className="flex flex-col gap-2.5">
+        {rows.map((r) => {
+          const sum = total(r);
+          const title = shown.filter((p) => r.values[p.key]).map((p) => `${p.label} ${fmt(r.values[p.key]!, locale)}`).join(', ');
+          return (
+            <li key={r.key} className="grid grid-cols-[minmax(90px,150px)_1fr_3.25rem] items-center gap-3 text-sm">
+              <span className="min-w-0 truncate text-muted">{r.label}</span>
+              <span role="img" aria-label={`${r.label}: ${title}`} title={title} className="flex h-2 overflow-hidden rounded-[2px] bg-surface-2">
+                <span className="flex h-full" style={{ width: `${(sum / max) * 100}%` }}>
+                  {shown.map((p) => (r.values[p.key] ? <span key={p.key} className="block h-full" style={{ width: `${(r.values[p.key]! / sum) * 100}%`, background: p.color }} /> : null))}
+                </span>
+              </span>
+              <span className="text-end tabular-nums">{fmt(sum, locale)}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}

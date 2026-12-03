@@ -88,7 +88,19 @@
       "info": "More information asked",
       "approved": "Approved",
       "declined": "Declined"
-    }
+    },
+    "online": "Online",
+    "placeKinds": {
+      "members": "Members",
+      "demoMembers": "Demo members",
+      "events": "Events",
+      "projects": "Projects",
+      "jobs": "Jobs",
+      "castingCalls": "Casting calls",
+      "screenings": "Rough Cuts screenings"
+    },
+    "noPlace_one": "{{count}} more has no place given.",
+    "noPlace_other": "{{count}} more have no place given."
   },
   "keepIt": "Keep it",
   "EventsPanel": {

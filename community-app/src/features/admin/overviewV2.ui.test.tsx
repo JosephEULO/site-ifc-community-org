@@ -1,10 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
 import { routes } from '@/app/router';
 import { adminStore } from '@/core/api/adminStore';
 import { toAdminOverview } from '@/core/api/adminOverview';
+import { placeText, toPlacesOverview } from '@/core/api/placesOverview';
+import { placeStacks } from './OverviewV2';
 import { useSession } from '@/core/auth/session';
 
 function renderAt(path: string) {
@@ -65,5 +67,47 @@ describe('toAdminOverview', () => {
     expect(ov.roles).toEqual([{ id: 'a', label: 'Actors', members: 3 }]);
     expect(toAdminOverview(null)).toBeNull();
     expect(toAdminOverview('x')).toBeNull();
+  });
+});
+
+describe('Where members are: everyone and everything with a place (Joey, Dec 3)', () => {
+  afterEach(() => adminStore.setModule('admin_overview_look', false));
+
+  it('the preview counts demo members and events, with a legend', async () => {
+    const demoWasOn = adminStore.isModuleOn('demo_content');
+    adminStore.setModule('demo_content', true);
+    onTestFinished(() => adminStore.setModule('demo_content', demoWasOn));
+    useSession.setState({ accountId: 'admin' });
+    renderAt('/admin?look=new');
+    expect(await screen.findByRole('heading', { name: 'Where members are' })).toBeInTheDocument();
+    expect(await screen.findByText(/^Demo members/)).toBeInTheDocument();
+    expect(screen.getByText(/^Demo members/).closest('ul')).toHaveTextContent(/Members \d+.*Demo members \d+.*Events \d+/);
+  });
+
+  it('placeText reads typed places and online ones', () => {
+    expect(placeText('Bergenfield, NJ')).toEqual({ countryCode: 'US', region: 'New Jersey', city: 'Bergenfield' });
+    expect(placeText('Chicago, Illinois')).toEqual({ countryCode: 'US', region: 'Illinois', city: 'Chicago' });
+    expect(placeText('Online (Zoom)')).toEqual({ online: true });
+    expect(placeText('')).toBeNull();
+  });
+
+  it('toPlacesOverview makes odd values safe, and placeStacks groups by state with Online last', () => {
+    const data = toPlacesOverview({
+      places: [
+        { countryCode: 'US', region: 'New Jersey', city: 'Hoboken', members: 2, demoMembers: 3, events: 1, projects: -4 },
+        { countryCode: 'US', region: 'New Jersey', city: 'Newark', projects: 2, jobs: '1' },
+        { countryCode: 'US', region: 'New York', city: 'Brooklyn', castingCalls: 1, screenings: 0 },
+        { countryCode: 'zz9', region: '', city: 'Lyon, France', members: 1 },
+        { countryCode: 'US', region: 'Ohio', city: 'Akron' },
+      ],
+      online: { events: 4, screenings: 1 },
+      noPlace: { projects: 1 },
+    })!;
+    expect(data.places).toHaveLength(4);
+    expect(data.places[0]!.projects).toBe(0);
+    const rows = placeStacks(data, 'Everywhere else', 'No state given', 'Online');
+    expect(rows.map((r) => r.label)).toEqual(['New Jersey', 'New York', 'Everywhere else', 'Online']);
+    expect(rows[0]!.values).toMatchObject({ members: 2, demoMembers: 3, events: 1, projects: 2, jobs: 1 });
+    expect(rows[3]!.values).toMatchObject({ events: 4, screenings: 1 });
   });
 });
