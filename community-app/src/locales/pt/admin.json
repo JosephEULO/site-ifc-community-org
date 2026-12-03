@@ -457,6 +457,10 @@
       "label": "indie crews",
       "description": "Equipes fixas de membros que fazem projetos e desafios de cinema juntos, listados pela função de cada um. Qualquer membro pode pedir para criar uma equipe; ela só aparece depois que você aprova em Admin, Equipes, o que abre seu grupo privado. As equipes listam equipamento, locações, recursos e objetos de cena, e compartilham um calendário. Uma equipe escreve onde tem base ou trabalha remotamente; não tem capítulo. Descobrir mostra equipes perto de um membro (pela cidade do perfil, nunca a localização do aparelho) e equipes procurando pessoas como ele. Começa desativado: só você vê as equipes até ativar."
     },
+    "ai_failover": {
+      "label": "Troca automática de IA grátis",
+      "description": "Os guias de IA e o assistente de suporte perguntam às IAs grátis na ordem definida em Admin, Guia de IA (Google Gemini, Groq, Cloudflare Workers AI, os modelos grátis do OpenRouter) e passam para a próxima quando uma esgota o uso do dia. Uma IA esgotada volta quando o uso grátis renova. Uma IA paga só responde se você permitir ali. Desligado: só o provedor do cartão Provedor de IA responde, como antes. Precisa do serviço de dados da Cloudflare. Começa desligado."
+    },
     "guest_preview": {
       "label": "Visita de convidado",
       "description": "Visitantes sem login podem ver os sites dos capítulos que você permitir em Admin, Capítulos. Eles não podem publicar, comentar, reagir, mandar mensagens nem entrar em um Space, e cada botão de entrar leva ao cadastro do site público."
@@ -1369,6 +1373,62 @@
     "outputPrice": "Preço de saída ($ por milhão de tokens)",
     "pricesNote": "Os preços são estimativas da tabela de cada provedor em 13 de novembro de 2026, para os modelos padrão. Se mudar o modelo, confira o preço.",
     "save": "Salvar provedor de IA"
+  },
+  "AiFailoverCard": {
+    "title": "Troca automática de IA grátis",
+    "intro": "Quando uma IA grátis esgota o uso do dia, os guias e o assistente de suporte passam para a próxima desta lista. Uma IA esgotada volta sozinha quando o uso grátis renova.",
+    "off": "A troca automática está desligada, então só o provedor de IA acima responde.",
+    "settings": "Configurações da troca automática de IA grátis",
+    "names": {
+      "gemini": "Google Gemini",
+      "groq": "Groq",
+      "workers_ai": "Cloudflare Workers AI",
+      "openrouter": "Modelos grátis do OpenRouter",
+      "anthropic": "A API do Claude",
+      "openai": "OpenAI"
+    },
+    "about": {
+      "gemini": "Nível grátis. O Google pode usar as perguntas dos membros para melhorar seus produtos.",
+      "groq": "Plano grátis, cerca de 1.000 respostas por dia. Não guarda as perguntas por padrão.",
+      "workers_ai": "10.000 unidades grátis por dia, divididas com a tradução. A Cloudflare não treina com as perguntas.",
+      "openrouter": "50 respostas grátis por dia. Deixe o treinamento de modelos desligado na privacidade do OpenRouter, para usar só modelos grátis que não treinam."
+    },
+    "chip": {
+      "answering": "Respondendo agora",
+      "ready": "Pronta",
+      "skipped": "Pulada",
+      "noKey": "Ainda sem chave",
+      "usedUp": "Esgotada, volta {{time}}",
+      "keyRefused": "Chave recusada, nova tentativa {{time}}",
+      "trouble": "Sem resposta, nova tentativa {{time}}"
+    },
+    "addKey": "Adicione {{keys}} nas configurações do serviço de dados no painel da Cloudflare (Variables and Secrets).",
+    "model": "Modelo",
+    "use": "Usar",
+    "up": "Subir {{name}}",
+    "down": "Descer {{name}}",
+    "allowPaid": "Usar uma IA paga se todas as grátis se esgotarem",
+    "allowPaidHelp": "Desligado: os guias descansam até a primeira IA grátis voltar, e nada é cobrado. Ligado: uma IA paga com chave responde por último, ao preço dela.",
+    "training": "Os limites grátis e as regras de dados vêm das páginas de cada provedor, lidas em 3 de dezembro de 2026. Podem mudar.",
+    "save": "Salvar",
+    "wake": "Tentar todas as IAs de novo agora",
+    "logTitle": "O que aconteceu",
+    "log": {
+      "answered": "{{name}} respondeu.",
+      "limit": "{{name}} atingiu o limite grátis.",
+      "trouble": "{{name}} não respondeu.",
+      "key": "{{name}} recusou a chave.",
+      "none_left": "Não sobrou nenhuma IA para responder."
+    },
+    "modelProblem": {
+      "gemini": "Um modelo do Gemini começa com gemini-, como gemini-3.5-flash.",
+      "groq": "Um modelo do Groq se escreve como openai/gpt-oss-120b.",
+      "workers_ai": "Um modelo do Workers AI começa com @cf/, como @cf/meta/llama-3.3-70b-instruct-fp8-fast.",
+      "openrouter": "Use openrouter/free ou um modelo que termine em :free, para o OpenRouter nunca cobrar."
+    },
+    "eachOnce": "Liste cada IA grátis uma vez só.",
+    "onlySuperAdmin": "Só o Super Admin muda a troca automática de IA.",
+    "needsDataService": "A troca automática de IA precisa do serviço de dados da Cloudflare."
   },
   "newTab": "(abre em uma nova aba)",
   "keysNotKept": "Prévia: as chaves não são guardadas",

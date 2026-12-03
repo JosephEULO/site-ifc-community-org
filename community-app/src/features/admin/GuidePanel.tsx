@@ -13,6 +13,7 @@ import { Button, Card, MockBadge, Notice, Skeleton, Switch } from '@/design-syst
 import { Errors, inputClass, labelClass } from './AdminDialog';
 import { useAdminMutation } from './useAdminMutation';
 import { AiProviderCard } from './AiProviderCard';
+import { AiFailoverCard } from './AiFailoverCard';
 import { fmtMoney, fmtNumber, Trans, useT } from '@/core/i18n';
 
 /** The shared limits; each label is GuideSettingsForm.numbers.<key> in admin.json. */
@@ -63,6 +64,7 @@ function GuideSettingsForm({ overview }: { overview: GuideOverview }) {
       </div>
       <Notice>{t('GuideSettingsForm.notConnected', { defaultValue: GUIDE_NOT_CONNECTED })}</Notice>
       <AiProviderCard />
+      <AiFailoverCard />
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         {([['postsToday', fmtNumber(overview.today.posts)], ['messagesToday', fmtNumber(overview.today.messages)], ['chatsToday', fmtNumber(overview.today.chats)], ['emailsToday', fmtNumber(overview.today.emails)], ['spend', t('GuideSettingsForm.spendOf', { spent: fmtMoney(overview.spendThisMonth), limit: fmtMoney(overview.settings.monthlySpendLimitUsd) })]] as const).map(([key, value]) => (
           <li key={key}><Card className="p-4"><p className="break-words text-xs uppercase tracking-wider text-muted">{t(`GuideSettingsForm.stats.${key}`)}</p><p className="mt-1 font-display text-2xl tabular-nums">{value}</p></Card></li>

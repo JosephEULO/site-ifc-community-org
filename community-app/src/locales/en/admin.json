@@ -457,6 +457,10 @@
       "label": "indie crews",
       "description": "Standing teams of members who make projects and film challenges together, listed by the role each takes on. Any member can ask to start a crew; it shows only once you approve it in Admin, Crews, which opens its private group. Crews list gear, locations, resources and props, and share a calendar. A crew types where it’s based or works remotely; it has no chapter. Discover shows crews near a member (by the city on their profile, never device location) and crews looking for people like them. Starts off: only you see crews until you switch this on."
     },
+    "ai_failover": {
+      "label": "Free AI switcher",
+      "description": "The AI guides and the support helper ask the free AIs in the order set in Admin, AI guide (Google Gemini, Groq, Cloudflare Workers AI, OpenRouter’s free models), and move to the next when one is used up for the day. A used-up AI comes back when its free use resets. A paid AI answers only if you allow it there. Off: only the AI provider card’s provider answers, as before. Needs the Cloudflare data service. Starts off."
+    },
     "guest_preview": {
       "label": "Guest preview",
       "description": "Visitors who aren’t signed in can look around the chapter sites you allow in Admin, Chapters. They can’t post, comment, react, message or join a Space, and every join button goes to the public site’s sign-up."
@@ -1369,6 +1373,62 @@
     "outputPrice": "Output price ($ per million tokens)",
     "pricesNote": "Prices are estimates from each provider’s price list on 13 November 2026, for the default models. If you change the model, check its price.",
     "save": "Save AI provider"
+  },
+  "AiFailoverCard": {
+    "title": "Free AI switcher",
+    "intro": "When one free AI is used up for the day, the guides and the support helper move to the next one on this list. A used-up AI comes back on its own when its free use resets.",
+    "off": "The switcher is off, so only the AI provider above answers.",
+    "settings": "Free AI switcher settings",
+    "names": {
+      "gemini": "Google Gemini",
+      "groq": "Groq",
+      "workers_ai": "Cloudflare Workers AI",
+      "openrouter": "OpenRouter free models",
+      "anthropic": "The Claude API",
+      "openai": "OpenAI"
+    },
+    "about": {
+      "gemini": "Free tier. Google may use members’ questions to improve its products.",
+      "groq": "Free plan, about 1,000 answers a day. Doesn’t keep questions by default.",
+      "workers_ai": "10,000 free units a day, shared with translation. Cloudflare doesn’t train on questions.",
+      "openrouter": "50 free answers a day. Keep model training off in OpenRouter’s privacy settings, so only free models that don’t train are used."
+    },
+    "chip": {
+      "answering": "Answering now",
+      "ready": "Ready",
+      "skipped": "Skipped",
+      "noKey": "No key yet",
+      "usedUp": "Used up, back {{time}}",
+      "keyRefused": "Key refused, tried again {{time}}",
+      "trouble": "Not answering, tried again {{time}}"
+    },
+    "addKey": "Add {{keys}} in the data service’s settings in the Cloudflare dashboard (Variables and Secrets).",
+    "model": "Model",
+    "use": "Use",
+    "up": "Move {{name}} up",
+    "down": "Move {{name}} down",
+    "allowPaid": "Use a paid AI if every free one is used up",
+    "allowPaidHelp": "Off: the guides rest until the first free AI comes back, and nothing is charged. On: a paid AI with a key answers last, at its prices.",
+    "training": "Free limits and data rules are from each provider’s own pages, read December 3, 2026. They can change.",
+    "save": "Save switcher",
+    "wake": "Try every AI again now",
+    "logTitle": "What happened",
+    "log": {
+      "answered": "{{name}} answered.",
+      "limit": "{{name}} hit its free limit.",
+      "trouble": "{{name}} didn’t answer.",
+      "key": "{{name}} refused its key.",
+      "none_left": "No AI was left to answer."
+    },
+    "modelProblem": {
+      "gemini": "A Gemini model name starts with gemini-, like gemini-3.5-flash.",
+      "groq": "A Groq model name is written like openai/gpt-oss-120b.",
+      "workers_ai": "A Workers AI model name starts with @cf/, like @cf/meta/llama-3.3-70b-instruct-fp8-fast.",
+      "openrouter": "Use openrouter/free or a model name ending in :free, so OpenRouter never charges."
+    },
+    "eachOnce": "List each free AI once.",
+    "onlySuperAdmin": "Only the Super Admin changes the free AI switcher.",
+    "needsDataService": "The free AI switcher needs the Cloudflare data service."
   },
   "newTab": "(opens in a new tab)",
   "keysNotKept": "Preview: keys aren’t kept",
