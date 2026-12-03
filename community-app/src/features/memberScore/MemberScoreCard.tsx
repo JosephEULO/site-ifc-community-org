@@ -71,7 +71,8 @@ function ScoreRing({ score, label }: { score: number; label: string }) {
   const [shown, setShown] = useState(0);
   useEffect(() => { const id = requestAnimationFrame(() => setShown(score)); return () => cancelAnimationFrame(id); }, [score]);
   const gradId = useId();
-  const r = 43;
+  const r = 44;
+  const w = 7;
   const c = 2 * Math.PI * r;
   const motion = 'duration-1000 ease-out motion-reduce:transition-none';
   return (
@@ -84,20 +85,17 @@ function ScoreRing({ score, label }: { score: number; label: string }) {
             <stop offset="100%" style={{ stopColor: 'var(--color-score-ring-to)' }} />
           </linearGradient>
         </defs>
-        {/* 40 small ticks around the track, like a dial. */}
-        {Array.from({ length: 40 }, (_, i) => (
-          <line key={i} x1="50" y1="2.5" x2="50" y2={i % 10 ? 4.5 : 6} strokeWidth="1" strokeLinecap="round"
-            className="stroke-text/20" transform={`rotate(${i * 9} 50 50)`} />
-        ))}
-        <circle cx="50" cy="50" r={r} fill="none" strokeWidth="8" className="stroke-surface-2" />
-        <circle cx="50" cy="50" r={r} fill="none" strokeWidth="8" strokeLinecap="round" stroke={`url(#${gradId})`}
-          className={`drop-shadow-[0_0_4px_var(--color-score-ring-from)] transition-[stroke-dashoffset] ${motion}`}
+        {/* The track and the arc share one circle and one width, so the arc sits exactly on the track (Joey, Dec 2:
+            "this looks off"). The dial ticks are gone: they sat inside the track and made it look dotted. */}
+        <circle cx="50" cy="50" r={r} fill="none" strokeWidth={w} className="stroke-text/10" />
+        <circle cx="50" cy="50" r={r} fill="none" strokeWidth={w} strokeLinecap="round" stroke={`url(#${gradId})`}
+          className={`drop-shadow-[0_0_2px_var(--color-score-ring-from)] transition-[stroke-dashoffset] ${motion}`}
           strokeDasharray={c} strokeDashoffset={c * (1 - shown / 100)} />
         {/* Always drawn, so it starts at 12 o'clock and rides the arc as it fills (Code check L1). Hidden at zero. */}
         <g className={clsx('transition-[transform,opacity]', motion, shown > 0 ? 'opacity-100' : 'opacity-0')}
           style={{ transform: `rotate(${(shown / 100) * 360}deg)`, transformOrigin: '50px 50px' }}>
-          <circle cx={50 + r} cy="50" r="5" className="fill-score-ring-from/35" />
-          <circle cx={50 + r} cy="50" r="2.6" className="fill-text" />
+          <circle cx={50 + r} cy="50" r={w / 2 + 1} className="fill-score-ring-from/35" />
+          <circle cx={50 + r} cy="50" r={w / 2 - 1} className="fill-text" />
         </g>
       </svg>
       <span aria-hidden className="relative flex flex-col items-center leading-none">
