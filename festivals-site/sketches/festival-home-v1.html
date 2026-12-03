@@ -1,0 +1,556 @@
+<title>IFC Festival Home</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=JetBrains+Mono:wght@400;600&family=Bodoni+Moda:ital,wght@1,700&family=Archivo+Black&family=Fraunces:opsz,wght@9..144,700&family=Rubik+Mono+One&display=swap">
+<style>
+/* Layout: IFC black-and-gold shell (header, hero, rails, footer) framing festival cards that each carry their own brand */
+:root{
+  --bg:#0B0A08; --surface:#15130F; --surface-2:#1D1A14; --line:#2C281F;
+  --fg:#F4EFE3; --muted:#A39B88; --gold:#FCC11A; --gold-ink:#1A1405; --red:#E23B2E;
+  --f-display:"Big Shoulders Display", Impact, "Arial Narrow", sans-serif;
+  --f-body:"DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto} *{animation:none!important;transition:none!important}}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+h1,h2,h3{text-wrap:balance;margin:0}
+.sketch-note{background:var(--gold);color:var(--gold-ink);font-family:var(--f-mono);font-size:12px;text-align:center;padding-block:6px}
+.sketch-note .wrap{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+/* Header */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:rgba(11,10,8,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:20px;padding-block:14px}
+.wordmark{display:flex;align-items:center;gap:10px;text-decoration:none}
+.clap{width:34px;height:30px;flex:none}
+.wm-text{font-family:var(--f-display);font-weight:800;font-size:22px;letter-spacing:.02em;line-height:1;text-transform:lowercase}
+.wm-text .i{position:relative;display:inline-block}
+.wm-text .i::after{content:"";position:absolute;left:50%;top:-1px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--red)}
+.wm-sub{display:block;font-family:var(--f-mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-top:3px}
+nav.main{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav.main a{text-decoration:none;font-size:14px;font-weight:500;color:var(--muted);padding:8px 10px;border-radius:6px}
+nav.main a:hover{color:var(--fg);background:var(--surface)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:8px;padding:10px 16px;font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap;transition:transform .12s ease, background .12s ease}
+.btn:active{transform:translateY(1px)}
+.btn-gold{background:var(--gold);color:var(--gold-ink)}
+.btn-gold:hover{background:#FFD24D}
+.btn-ghost{border-color:var(--line);background:transparent}
+.btn-ghost:hover{border-color:var(--muted)}
+.menu-btn{display:none;margin-left:auto;background:none;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+@media (max-width:860px){
+  nav.main{display:none;position:absolute;left:0;right:0;top:100%;background:var(--bg);border-bottom:1px solid var(--line);flex-direction:column;padding:8px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+  nav.main.open{display:flex}
+  .menu-btn{display:inline-flex}
+  header.top .signin{display:none}
+}
+
+/* Hero */
+.hero{padding-block:56px 40px;border-bottom:1px solid var(--line);background:
+  radial-gradient(900px 380px at 85% -10%, rgba(252,193,26,.14), transparent 60%),var(--bg)}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+.hero h1{font-family:var(--f-display);font-weight:900;font-size:clamp(46px,7vw,92px);line-height:.92;text-transform:uppercase;letter-spacing:.005em;margin-top:14px}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero p.lede{max-width:52ch;color:var(--muted);font-size:18px;margin:18px 0 26px}
+.hero-ctas{display:flex;gap:10px;flex-wrap:wrap}
+.motto{margin-top:28px;font-family:var(--f-mono);font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--fg)}
+.motto span{color:var(--gold)}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:22px}
+.stats div{font-size:13px;color:var(--muted)}
+.stats b{display:block;font-family:var(--f-display);font-size:30px;font-weight:800;color:var(--fg);line-height:1}
+
+/* Featured (now screening) */
+.feature{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--surface);min-width:0}
+.feature .poster{aspect-ratio:16/10}
+.feature .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;flex-wrap:wrap}
+.live{display:inline-flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(226,59,46,.6);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(226,59,46,.6)}70%{box-shadow:0 0 0 10px rgba(226,59,46,0)}100%{box-shadow:0 0 0 0 rgba(226,59,46,0)}}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr}.hero{padding-block:36px 32px}}
+
+/* Section scaffolding */
+section.block{padding-block:56px}
+.sec-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.sec-head h2{font-family:var(--f-display);font-weight:800;font-size:clamp(32px,4.4vw,48px);text-transform:uppercase;line-height:1;margin-top:8px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:500;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--gold-ink);font-weight:700}
+.chip .n{font-family:var(--f-mono);font-size:11px;opacity:.7;margin-left:4px}
+
+/* Festival cards: each one carries its own brand via --acc and --brand-font */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.card{--acc:var(--gold);display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0;transition:border-color .15s ease, transform .15s ease}
+.card:hover{border-color:color-mix(in srgb,var(--acc) 60%,var(--line));transform:translateY(-2px)}
+.card .poster{aspect-ratio:3/2;position:relative}
+.card .body{padding:18px;display:flex;flex-direction:column;gap:12px;flex:1}
+.card .top-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.state{display:inline-flex;align-items:center;gap:7px;font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.state i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.state.now{color:#FF8A7E;border-color:rgba(226,59,46,.45)} .state.now i{background:var(--red);animation:pulse 1.6s infinite}
+.state.open{color:var(--gold);border-color:rgba(252,193,26,.4)}
+.state.judging{color:#C9B8FF;border-color:rgba(170,150,255,.4)}
+.state.soon{color:var(--muted)}
+.card h3{font-family:var(--brand-font,var(--f-display));font-size:24px;line-height:1.1}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;color:var(--muted)}
+.meta dt{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding-top:2px}
+.meta dd{margin:0;color:var(--fg)}
+.countdown{display:flex;align-items:baseline;gap:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.countdown .label{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.countdown .tc{font-family:var(--f-mono);font-size:18px;font-weight:600;color:var(--acc);margin-left:auto}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.btn-acc{background:var(--acc);color:#0B0A08}
+.btn-acc:hover{filter:brightness(1.1)}
+.view-link{background:none;border:0;padding:10px 4px;font-size:14px;font-weight:600;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.view-link:hover{color:var(--fg)}
+.card[hidden]{display:none}
+.empty{color:var(--muted);padding:24px;border:1px dashed var(--line);border-radius:12px;text-align:center}
+
+/* Poster placeholders: festival-specific art */
+.poster{overflow:hidden;background:#111}
+.poster .art{position:absolute;inset:0}
+.poster .logo{position:absolute;left:16px;bottom:14px;right:16px;display:flex;align-items:center;gap:10px}
+.poster .mark{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:16px;flex:none}
+.poster .ptitle{font-size:20px;line-height:1.05;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.poster .tag{position:absolute;top:12px;right:12px;font-family:var(--f-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;background:rgba(0,0,0,.55);color:#fff;padding:4px 8px;border-radius:4px}
+
+/* brand art recipes */
+.b-midnight{--acc:#E5383B;--brand-font:"Bodoni Moda", Didot, Georgia, serif}
+.b-midnight .art{background:radial-gradient(circle at 70% 30%,#f7f1e3 0 13%,rgba(247,241,227,.15) 14%,transparent 32%),linear-gradient(180deg,#14040a,#3a0610 70%,#0b0204)}
+.b-midnight .art::after{content:"";position:absolute;inset:auto 0 0;height:45%;background:repeating-linear-gradient(90deg,#060103 0 14px,transparent 14px 18px);clip-path:polygon(0 60%,8% 40%,14% 70%,22% 30%,30% 55%,40% 20%,48% 60%,58% 35%,66% 65%,76% 25%,86% 55%,100% 35%,100% 100%,0 100%)}
+.b-midnight .mark{background:#E5383B;color:#14040a;font-family:"Bodoni Moda",Georgia,serif;font-style:italic}
+.b-midnight .ptitle{font-family:"Bodoni Moda",Georgia,serif;font-style:italic}
+
+.b-brooklyn{--acc:#2EC4B6;--brand-font:"Archivo Black", "Arial Black", sans-serif}
+.b-brooklyn .art{background:radial-gradient(#2EC4B6 28%,transparent 30%) 0 0/14px 14px,linear-gradient(135deg,#0b2a28,#123f3b)}
+.b-brooklyn .art::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 45%,#0b2a28 45%)}
+.b-brooklyn .mark{background:#2EC4B6;color:#06201e;font-family:"Archivo Black",sans-serif}
+.b-brooklyn .ptitle{font-family:"Archivo Black",sans-serif;text-transform:uppercase;font-size:18px}
+
+.b-hudson{--acc:#86AEE0;--brand-font:"Fraunces", Georgia, serif}
+.b-hudson .art{background:repeating-linear-gradient(170deg,rgba(134,174,224,.0) 0 16px,rgba(134,174,224,.22) 16px 18px),linear-gradient(180deg,#0e1a2b,#1d3554)}
+.b-hudson .mark{background:#E8EEF6;color:#14243a;font-family:"Fraunces",Georgia,serif}
+.b-hudson .ptitle{font-family:"Fraunces",Georgia,serif}
+
+.b-shootout{--acc:#FF7A3D;--brand-font:"Rubik Mono One", "Courier New", monospace}
+.b-shootout .art{background:repeating-radial-gradient(circle at 75% 45%,#FF7A3D 0 3px,transparent 3px 22px),linear-gradient(160deg,#2a1206,#120804)}
+.b-shootout .mark{background:#FF7A3D;color:#2a1206;font-family:"Rubik Mono One",monospace;font-size:13px}
+.b-shootout .ptitle{font-family:"Rubik Mono One",monospace;font-size:16px}
+.b-shootout h3{font-size:19px}
+
+.b-garden{--acc:#9BD15A;--brand-font:"DM Sans", system-ui, sans-serif}
+.b-garden .art{background:linear-gradient(rgba(155,209,90,.18) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(155,209,90,.18) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(180deg,#0f1d0a,#1e3313)}
+.b-garden .mark{background:#9BD15A;color:#14240b;font-family:"DM Sans",sans-serif}
+.b-garden .ptitle{font-family:"DM Sans",sans-serif;font-weight:800}
+.b-garden h3{font-weight:800}
+
+/* Deadlines strip */
+.strip{background:var(--surface);border-block:1px solid var(--line)}
+.strip .wrap{padding-block:28px}
+.film-edge{height:14px;background:repeating-linear-gradient(90deg,transparent 0 10px,var(--line) 10px 22px);mask:linear-gradient(#000 0 0);opacity:.9}
+.deadlines{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.deadlines li{--acc:var(--gold);display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:10px;background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--acc)}
+.deadlines .when{font-family:var(--f-mono);font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.deadlines .what{font-weight:700}
+.deadlines .left{font-family:var(--f-mono);font-size:13px;color:var(--acc)}
+
+/* Winners */
+.winners{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.win{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;min-width:0}
+.laurel{width:100%;max-width:220px;aspect-ratio:2/1}
+.laurel text{font-family:var(--f-mono)}
+.win .film{font-family:var(--f-display);font-weight:800;font-size:24px;text-transform:uppercase;line-height:1.05}
+.win .dir{font-size:13px;color:var(--muted)}
+.win .btn{margin-top:4px}
+.year-tabs{display:flex;gap:6px;flex-wrap:wrap}
+
+/* Filmmaker band */
+.band{border:1px solid var(--line);border-radius:16px;background:linear-gradient(120deg,rgba(252,193,26,.10),transparent 60%),var(--surface);padding:32px;display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center}
+.band h2{font-family:var(--f-display);font-weight:800;font-size:clamp(30px,4vw,44px);text-transform:uppercase;line-height:1}
+.band p{color:var(--muted);max-width:55ch}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;counter-reset:s}
+.steps li{display:flex;gap:14px;align-items:flex-start;counter-increment:s}
+.steps li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-family:var(--f-mono);font-size:13px}
+.steps b{display:block}
+.steps span{color:var(--muted);font-size:14px}
+@media (max-width:820px){.band{grid-template-columns:1fr;padding:22px}}
+
+/* Footer */
+footer{border-top:1px solid var(--line);margin-top:24px}
+footer .wrap{padding-block:36px;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:24px}
+footer h4{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 10px}
+footer ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+footer a{color:var(--muted);text-decoration:none;font-size:14px}
+footer a:hover{color:var(--fg)}
+footer .small{color:var(--muted);font-size:13px;max-width:36ch}
+.legal{border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+.legal .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:16px}
+@media (max-width:760px){footer .wrap{grid-template-columns:1fr 1fr}}
+
+/* Festival page preview (sheet) */
+.sheet-back{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:80;display:flex;align-items:flex-end;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.sheet{--acc:var(--gold);width:100%;max-width:880px;max-height:92vh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+.sheet .ifc-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:#000;border-bottom:1px solid var(--line);font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.sheet .close{background:none;border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:4px 10px;font-family:var(--f-mono);font-size:11px}
+.sheet .banner{position:relative;aspect-ratio:21/8;min-height:180px}
+.sheet .banner .logo{left:24px;bottom:22px}
+.sheet .banner .mark{width:58px;height:58px;font-size:22px;border-radius:14px}
+.sheet .banner .ptitle{font-size:clamp(24px,4vw,40px)}
+.fest-nav{display:flex;gap:4px;overflow-x:auto;padding:0 16px;border-bottom:1px solid var(--line)}
+.fest-nav a{padding:12px 12px;font-size:14px;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap}
+.fest-nav a.on{color:var(--fg);border-color:var(--acc)}
+.sheet .inner{padding:22px 24px 28px;display:grid;grid-template-columns:1.4fr 1fr;gap:24px}
+.sheet .inner p{color:var(--muted);margin:0 0 14px}
+.sheet .inner h3{font-family:var(--brand-font,var(--f-display));font-size:22px;margin-bottom:10px}
+.lineup{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lineup li{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:8px;font-size:14px}
+.lineup .rt{font-family:var(--f-mono);color:var(--muted);font-size:12px;white-space:nowrap}
+.side-box{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.brand-kit{display:flex;gap:8px;flex-wrap:wrap;font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.brand-kit span{border:1px dashed var(--line);border-radius:6px;padding:4px 8px}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--acc);vertical-align:-1px;margin-right:4px}
+@media (max-width:720px){.sheet .inner{grid-template-columns:1fr;padding:18px 16px 24px}}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;background:var(--fg);color:var(--bg);padding:12px 16px;border-radius:10px;font-size:14px;max-width:min(92vw,520px);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast b{font-weight:800}
+</style>
+
+<div class="sketch-note"><div class="wrap"><span>SKETCH · sample festivals and films, not real</span><span>Buttons show which module they open</span></div></div>
+
+<header class="top">
+  <div class="wrap">
+    <a class="wordmark" href="#top" aria-label="Indie Film Collective Festivals home">
+      <svg class="clap" viewBox="0 0 34 30" aria-hidden="true"><rect x="2" y="11" width="30" height="17" rx="2" fill="none" stroke="#FCC11A" stroke-width="2"/><path d="M2 11 L30 4 L31.5 9" fill="none" stroke="#FCC11A" stroke-width="2"/><path d="M8 9.5 L11 3.8 M15 7.7 L18 2 M22 6 L25 0.4" stroke="#FCC11A" stroke-width="2"/></svg>
+      <span class="wm-text">the indie f<span class="i">ı</span>lm collective<span class="wm-sub">Festivals</span></span>
+    </a>
+    <nav class="main" id="mainNav" aria-label="Main">
+      <a href="#festivals">Festivals</a>
+      <a href="#deadlines">Deadlines</a>
+      <a href="#winners">Winners</a>
+      <a href="#filmmakers">For filmmakers</a>
+      <a href="#" data-mod="Passes and Tickets" data-what="your passes and tickets">My passes</a>
+    </nav>
+    <a class="btn btn-ghost signin" href="#" data-mod="Filmmaker Portal" data-what="sign in for filmmakers and pass holders">Sign in</a>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mainNav">Menu</button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">Indie Film Collective · Online Festivals</div>
+        <h1>Festivals run by <em>filmmakers</em>, for filmmakers.</h1>
+        <p class="lede">Watch new independent films from anywhere, submit your own work, and vote for the audience award. Every festival here is programmed by the Collective.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-gold" href="#festivals">Browse festivals</a>
+          <a class="btn btn-ghost" href="#" data-mod="Submissions" data-what="the submission form, starting with festival choice">Submit a film</a>
+        </div>
+        <div class="stats">
+          <div><b class="mono">5</b>festivals this season</div>
+          <div><b class="mono">1</b>screening right now</div>
+          <div><b class="mono">2</b>taking submissions</div>
+        </div>
+        <div class="motto">Lights<span>.</span> Camera<span>.</span> Community<span>.</span></div>
+      </div>
+
+      <article class="feature b-midnight" style="--acc:#E5383B">
+        <div class="poster">
+          <div class="art"></div>
+          <span class="tag">Featured</span>
+          <div class="logo"><span class="mark">MR</span><span class="ptitle">Midnight Reel Horror Shorts</span></div>
+        </div>
+        <div class="bar">
+          <div>
+            <span class="live"><i></i>Now screening online</span>
+            <div class="mono" style="font-size:13px;color:var(--muted);margin-top:4px">Screening room closes in <span data-countdown="2026-11-23T23:59:00" data-style="short">…</span></div>
+          </div>
+          <div class="actions" style="margin:0">
+            <a class="btn btn-acc" href="#" data-mod="Theater" data-what="the locked screening room for Midnight Reel">Watch now</a>
+            <a class="btn btn-ghost" href="#" data-mod="Passes and Tickets" data-what="checkout for a Midnight Reel pass">Buy pass · $15</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="block" id="festivals">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">This season</div>
+          <h2>Festivals</h2>
+        </div>
+        <div class="filters" role="group" aria-label="Filter festivals">
+          <button class="chip" aria-pressed="true" data-filter="all">All<span class="n">5</span></button>
+          <button class="chip" aria-pressed="false" data-filter="now">Now screening<span class="n">1</span></button>
+          <button class="chip" aria-pressed="false" data-filter="open">Submissions open<span class="n">2</span></button>
+          <button class="chip" aria-pressed="false" data-filter="judging">Judging<span class="n">1</span></button>
+          <button class="chip" aria-pressed="false" data-filter="soon">Coming soon<span class="n">1</span></button>
+        </div>
+      </div>
+      <div class="grid" id="festGrid"></div>
+    </div>
+  </section>
+
+  <div class="strip" id="deadlines">
+    <div class="film-edge" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="eyebrow">Upcoming deadlines</div>
+      <ul class="deadlines" id="deadlineList"></ul>
+    </div>
+    <div class="film-edge" aria-hidden="true"></div>
+  </div>
+
+  <section class="block" id="winners">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">Awards</div>
+          <h2>Past winners</h2>
+        </div>
+        <div class="year-tabs" role="group" aria-label="Award year">
+          <button class="chip" aria-pressed="true" data-year="2026">2026</button>
+          <button class="chip" aria-pressed="false" data-year="2025">2025</button>
+        </div>
+      </div>
+      <div class="winners" id="winGrid"></div>
+    </div>
+  </section>
+
+  <section class="block" id="filmmakers" style="padding-top:8px">
+    <div class="wrap">
+      <div class="band">
+        <div>
+          <div class="eyebrow">For filmmakers</div>
+          <h2 style="margin:10px 0 12px">Your film, on a screen that respects it.</h2>
+          <p>Submit once, keep your film details and poster in one portal, and reuse them for every Collective festival. Selected films stream in a locked theater with no downloads.</p>
+          <div class="actions" style="margin-top:18px">
+            <a class="btn btn-gold" href="#" data-mod="Filmmaker Portal" data-what="your film profile: details, credits and poster">Open filmmaker portal</a>
+            <a class="btn btn-ghost" href="#deadlines">See deadlines</a>
+          </div>
+        </div>
+        <ol class="steps">
+          <li><div><b>Submit</b><span>Pick a festival, pay its fee or use a waiver code.</span></div></li>
+          <li><div><b>Get judged</b><span>Jurors score your film in the judging portal.</span></div></li>
+          <li><div><b>Screen and win</b><span>Live Q&amp;A with the audience, laurels if you place.</span></div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="wordmark" href="#top" aria-label="Back to top" style="margin-bottom:10px">
+        <span class="wm-text" id="footWm"></span>
+      </a>
+      <p class="small">Online festivals from the Indie Film Collective. Lights. Camera. Community.</p>
+    </div>
+    <div><h4>Watch</h4><ul><li><a href="#festivals">Festivals</a></li><li><a href="#" data-mod="Passes and Tickets" data-what="pass options">Passes</a></li><li><a href="#" data-mod="Audience Award" data-what="audience voting">Vote</a></li></ul></div>
+    <div><h4>Filmmakers</h4><ul><li><a href="#" data-mod="Submissions" data-what="the submission form">Submit</a></li><li><a href="#" data-mod="Filmmaker Portal" data-what="your film profile">Portal</a></li><li><a href="#" data-mod="Laurels and notices" data-what="laurel downloads">Laurels</a></li></ul></div>
+    <div><h4>Collective</h4><ul><li><a href="#" data-mod="IFC public site" data-what="the main Indie Film Collective site">About IFC</a></li><li><a href="#" data-mod="Judging Portal" data-what="the juror sign in">Jurors</a></li><li><a href="#" data-mod="Dashboard" data-what="the festival dashboard for organizers">Organizers</a></li></ul></div>
+  </div>
+  <div class="legal"><div class="wrap"><span>festivals.theindiefilmcollective.org</span><span>Sketch v1 · November 17, 2026</span></div></div>
+</footer>
+
+<div class="sheet-back" id="sheetBack" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function(){
+  // Wordmark: dotless i with a red dot, built once and reused
+  function wm(){return 'the indie f<span class="i">ı</span>lm collective<span class="wm-sub">Festivals</span>';}
+  document.getElementById('footWm').innerHTML = wm();
+
+  var FESTS = [
+    {id:'midnight', cls:'b-midnight', mark:'MR', name:'Midnight Reel Horror Shorts', state:'now', stateLabel:'Now screening',
+     dates:'Nov 14 – 23, 2026', films:'24 shorts · 3 blocks', price:'Pass $15', cd:'2026-11-23T23:59:00', cdLabel:'Screening room closes',
+     blurb:'Three nights of short horror from first-time and returning directors. Watch any block, any time, until the room closes.',
+     lineup:[['Block A: Things in the Walls','62 min'],['Block B: Night Shift','58 min'],['Block C: Final Girls','71 min'],['Live Q&A with the block C directors','Fri 9 PM ET']],
+     acts:[['Watch','Theater','the Midnight Reel screening room','acc'],['Buy pass','Passes and Tickets','checkout for a Midnight Reel pass','ghost']],
+     font:'Bodoni Moda italic'},
+    {id:'brooklyn', cls:'b-brooklyn', mark:'BM', name:'Brooklyn Micro-Budget Fest', state:'open', stateLabel:'Submissions open',
+     dates:'Screens Feb 6 – 15, 2027', films:'Shorts and features under $10k', price:'Fee $25 early · $35 regular', cd:'2026-12-15T23:59:00', cdLabel:'Early deadline',
+     blurb:'For films made with whatever you had. Budgets under $10,000, any genre, any length.',
+     lineup:[['Early deadline','Dec 15'],['Regular deadline','Jan 5'],['Selections announced','Jan 25'],['Festival screens online','Feb 6 – 15']],
+     acts:[['Submit film','Submissions','the Brooklyn Micro-Budget submission form','acc'],['Rules and fees','Submissions','the festival rules page','ghost']],
+     font:'Archivo Black'},
+    {id:'hudson', cls:'b-hudson', mark:'H', name:'Hudson Docs Weekend', state:'open', stateLabel:'Submissions open',
+     dates:'Screens Mar 12 – 14, 2027', films:'Documentary, 5 – 60 min', price:'Fee $30 · waivers available', cd:'2027-01-10T23:59:00', cdLabel:'Final deadline',
+     blurb:'A weekend of documentary work about people and places along the river, with filmmaker conversations after each block.',
+     lineup:[['Final deadline','Jan 10'],['Selections announced','Feb 10'],['Festival weekend','Mar 12 – 14']],
+     acts:[['Submit film','Submissions','the Hudson Docs submission form','acc'],['Use waiver code','Submissions','the fee waiver field','ghost']],
+     font:'Fraunces'},
+    {id:'shootout', cls:'b-shootout', mark:'48', name:'48-Hour Shoot-Out', state:'judging', stateLabel:'Judging',
+     dates:'Shot Nov 7 – 9, 2026', films:'31 teams finished', price:'Winners Dec 6', cd:'2026-12-06T20:00:00', cdLabel:'Winners announced',
+     blurb:'Teams got a genre, a prop and a line of dialogue, then 48 hours. Jurors are scoring now. Screenings and audience voting open with the winners.',
+     lineup:[['Jury scoring','in progress'],['Winners and screening','Dec 6, 8 PM ET'],['Audience award voting','Dec 6 – 13']],
+     acts:[['Notify me','Passes and Tickets','a reminder sign up for Dec 6','acc'],['Jury login','Judging Portal','the juror scoring view','ghost']],
+     font:'Rubik Mono One'},
+    {id:'garden', cls:'b-garden', mark:'GS', name:'Garden State Student Film Night', state:'soon', stateLabel:'Coming soon',
+     dates:'Spring 2027', films:'High school and college', price:'Free to enter',
+     blurb:'Student work from across New Jersey. Submissions open in January.',
+     lineup:[['Submissions open','January 2027'],['Screening night','April 2027']],
+     acts:[['Notify me','Passes and Tickets','a reminder for when submissions open','acc']],
+     font:'DM Sans ExtraBold'}
+  ];
+
+  function el(h){var d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild;}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+  function poster(f, tag){
+    return '<div class="poster"><div class="art"></div>'+(tag?'<span class="tag">'+esc(tag)+'</span>':'')+
+      '<div class="logo"><span class="mark">'+esc(f.mark)+'</span><span class="ptitle">'+esc(f.name)+'</span></div></div>';
+  }
+
+  var grid=document.getElementById('festGrid');
+  FESTS.forEach(function(f){
+    var acts=f.acts.map(function(a){return '<a href="#" class="btn '+(a[3]==='acc'?'btn-acc':'btn-ghost')+'" data-mod="'+esc(a[1])+'" data-what="'+esc(a[2])+'">'+esc(a[0])+'</a>';}).join('');
+    var cd=f.cd?'<div class="countdown"><span class="label">'+esc(f.cdLabel)+'</span><span class="tc" data-countdown="'+f.cd+'">…</span></div>':'';
+    var card=el('<article class="card '+f.cls+'" data-state="'+f.state+'">'+poster(f, f.state==='now'?'Live':'')+
+      '<div class="body"><div class="top-row"><span class="state '+f.state+'"><i></i>'+esc(f.stateLabel)+'</span></div>'+
+      '<h3>'+esc(f.name)+'</h3>'+
+      '<dl class="meta"><dt>Dates</dt><dd>'+esc(f.dates)+'</dd><dt>Films</dt><dd>'+esc(f.films)+'</dd><dt>Entry</dt><dd>'+esc(f.price)+'</dd></dl>'+
+      cd+'<div class="actions">'+acts+'<button class="view-link" data-open="'+f.id+'">Festival page</button></div></div></article>');
+    grid.appendChild(card);
+  });
+
+  // Deadlines strip (soonest first)
+  var dl=[
+    {f:'midnight', when:'Nov 23', what:'Midnight Reel screening room closes', cd:'2026-11-23T23:59:00'},
+    {f:'shootout', when:'Dec 6', what:'48-Hour Shoot-Out winners announced', cd:'2026-12-06T20:00:00'},
+    {f:'brooklyn', when:'Dec 15', what:'Brooklyn Micro-Budget early deadline', cd:'2026-12-15T23:59:00'},
+    {f:'hudson', when:'Jan 10', what:'Hudson Docs final deadline', cd:'2027-01-10T23:59:00'}
+  ];
+  var list=document.getElementById('deadlineList');
+  dl.forEach(function(d){
+    var cls=FESTS.filter(function(x){return x.id===d.f;})[0].cls;
+    list.appendChild(el('<li class="'+cls+'"><span class="when">'+d.when+'</span><span class="what">'+esc(d.what)+'</span><span class="left" data-countdown="'+d.cd+'" data-style="short">…</span></li>'));
+  });
+
+  // Laurels: leaves generated along two arcs
+  function laurel(top, mid, bottom, color){
+    var leaves='';
+    for(var side=-1; side<=1; side+=2){
+      for(var k=0;k<7;k++){
+        var t=0.18+k*0.11;
+        var cx=100+side*72*Math.sin(Math.PI*t*0.95), cy=88-78*t+ (k===0?4:0);
+        var rot=side*(-20 - k*12);
+        leaves+='<ellipse cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" rx="4.2" ry="9" transform="rotate('+rot+' '+cx.toFixed(1)+' '+cy.toFixed(1)+')" fill="'+color+'"/>';
+      }
+    }
+    return '<svg class="laurel" viewBox="0 0 200 100" role="img" aria-label="'+esc(top+' '+mid+' '+bottom)+'">'+leaves+
+      '<text x="100" y="38" text-anchor="middle" font-size="8" letter-spacing="1.5" fill="'+color+'">'+esc(top)+'</text>'+
+      '<text x="100" y="56" text-anchor="middle" font-size="13" font-weight="600" fill="#F4EFE3">'+esc(mid)+'</text>'+
+      '<text x="100" y="72" text-anchor="middle" font-size="7.5" letter-spacing="1" fill="#A39B88">'+esc(bottom)+'</text></svg>';
+  }
+  var WINS={
+    '2026':[
+      {film:'Static Lullaby', dir:'Sample director A · horror short', award:'BEST SHORT', fest:'MIDNIGHT REEL 2026', top:'WINNER'},
+      {film:'Two Rooms, One Lamp', dir:'Sample director B · drama', award:'JURY PRIZE', fest:'BROOKLYN MICRO-BUDGET', top:'WINNER'},
+      {film:'The Ferry Keeper', dir:'Sample director C · documentary', award:'AUDIENCE AWARD', fest:'HUDSON DOCS 2026', top:'WINNER'},
+      {film:'Blue Hour Run', dir:'Sample team D · 48-hour film', award:'OFFICIAL', fest:'48-HOUR SHOOT-OUT', top:'SELECTION'}
+    ],
+    '2025':[
+      {film:'Paper Moons', dir:'Sample director E · animation', award:'BEST ANIMATION', fest:'IFC SHORTS 2025', top:'WINNER'},
+      {film:'Night Bus', dir:'Sample director F · thriller', award:'BEST DIRECTOR', fest:'MIDNIGHT REEL 2025', top:'WINNER'},
+      {film:'Corner Store', dir:'Sample director G · documentary', award:'AUDIENCE AWARD', fest:'HUDSON DOCS 2025', top:'WINNER'}
+    ]
+  };
+  var winGrid=document.getElementById('winGrid');
+  function renderWins(y){
+    winGrid.innerHTML='';
+    WINS[y].forEach(function(w){
+      winGrid.appendChild(el('<article class="win">'+laurel(w.top, w.award, w.fest, '#FCC11A')+
+        '<div class="film">'+esc(w.film)+'</div><div class="dir">'+esc(w.dir)+'</div>'+
+        '<a href="#" class="btn btn-ghost" data-mod="Awards" data-what="the winner page, with the film and its laurel">View winner</a></article>'));
+    });
+  }
+  renderWins('2026');
+  document.querySelectorAll('[data-year]').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('[data-year]').forEach(function(x){x.setAttribute('aria-pressed', x===b?'true':'false');});
+      renderWins(b.dataset.year);
+    });
+  });
+
+  // Filters
+  document.querySelectorAll('[data-filter]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var v=b.dataset.filter;
+      document.querySelectorAll('[data-filter]').forEach(function(x){x.setAttribute('aria-pressed', x===b?'true':'false');});
+      document.querySelectorAll('#festGrid .card').forEach(function(c){c.hidden = !(v==='all' || c.dataset.state===v);});
+    });
+  });
+
+  // Countdowns
+  function fmt(ms, short){
+    if(ms<=0) return short?'now':'00d 00:00:00';
+    var s=Math.floor(ms/1000), d=Math.floor(s/86400); s-=d*86400;
+    var h=Math.floor(s/3600); s-=h*3600; var m=Math.floor(s/60); s-=m*60;
+    function p(n){return (n<10?'0':'')+n;}
+    if(short) return d>0 ? d+' days '+h+' hrs' : h+' hrs '+m+' min';
+    return p(d)+'d '+p(h)+':'+p(m)+':'+p(s);
+  }
+  function tick(){
+    var now=Date.now();
+    document.querySelectorAll('[data-countdown]').forEach(function(n){
+      var t=new Date(n.dataset.countdown).getTime();
+      n.textContent=fmt(t-now, n.dataset.style==='short');
+    });
+  }
+  tick(); setInterval(tick,1000);
+
+  // Toast for module links
+  var toast=document.getElementById('toast'), tt;
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('[data-mod]');
+    if(!a) return;
+    e.preventDefault();
+    toast.innerHTML='Opens <b>'+esc(a.dataset.mod)+'</b>: '+esc(a.dataset.what)+'.';
+    toast.hidden=false; clearTimeout(tt); tt=setTimeout(function(){toast.hidden=true;},2600);
+  });
+
+  // Festival page preview
+  var back=document.getElementById('sheetBack'), sheet=document.getElementById('sheet'), lastFocus=null;
+  function openSheet(id){
+    var f=FESTS.filter(function(x){return x.id===id;})[0];
+    lastFocus=document.activeElement;
+    sheet.className='sheet '+f.cls;
+    var acts=f.acts.map(function(a){return '<a href="#" class="btn '+(a[3]==='acc'?'btn-acc':'btn-ghost')+'" data-mod="'+esc(a[1])+'" data-what="'+esc(a[2])+'">'+esc(a[0])+'</a>';}).join('');
+    sheet.innerHTML='<div class="ifc-strip"><span>Presented by the Indie Film Collective</span><button class="close" id="sheetClose">Close</button></div>'+
+      '<div class="banner poster"><div class="art"></div><div class="logo"><span class="mark">'+esc(f.mark)+'</span><span class="ptitle" id="sheetTitle">'+esc(f.name)+'</span></div></div>'+
+      '<nav class="fest-nav" aria-label="Festival sections"><a href="#" class="on" onclick="return false">Overview</a><a href="#" data-mod="Theater" data-what="this festival\'s lineup and screening room">Lineup</a><a href="#" data-mod="Live Q&amp;A and chat" data-what="this festival\'s live Q&amp;A">Live Q&amp;A</a><a href="#" data-mod="Audience Award" data-what="this festival\'s audience vote">Vote</a><a href="#" data-mod="Awards" data-what="this festival\'s winners">Winners</a></nav>'+
+      '<div class="inner"><div><h3>'+esc(f.stateLabel)+' · '+esc(f.dates)+'</h3><p>'+esc(f.blurb)+'</p><ul class="lineup">'+
+      f.lineup.map(function(l){return '<li><span>'+esc(l[0])+'</span><span class="rt">'+esc(l[1])+'</span></li>';}).join('')+'</ul></div>'+
+      '<aside class="side-box"><div class="meta" style="grid-template-columns:auto 1fr"><dt>Films</dt><dd>'+esc(f.films)+'</dd><dt>Entry</dt><dd>'+esc(f.price)+'</dd></div>'+
+      '<div class="actions" style="margin:0">'+acts+'</div>'+
+      '<div><div class="eyebrow" style="color:var(--muted);margin-bottom:6px">Brand kit set in dashboard</div><div class="brand-kit"><span>Logo: '+esc(f.mark)+' mark</span><span><i class="swatch"></i>Accent</span><span>Banner art</span><span>Type: '+esc(f.font)+'</span></div></div></aside></div>';
+    back.hidden=false; document.body.style.overflow='hidden';
+    document.getElementById('sheetClose').focus();
+    document.getElementById('sheetClose').addEventListener('click',closeSheet);
+  }
+  function closeSheet(){back.hidden=true; document.body.style.overflow=''; if(lastFocus) lastFocus.focus();}
+  back.addEventListener('click',function(e){if(e.target===back) closeSheet();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape' && !back.hidden) closeSheet();});
+  document.addEventListener('click',function(e){var b=e.target.closest('[data-open]'); if(b) openSheet(b.dataset.open);});
+
+  // Mobile menu
+  var mb=document.getElementById('menuBtn'), nav=document.getElementById('mainNav');
+  mb.addEventListener('click',function(){var o=nav.classList.toggle('open'); mb.setAttribute('aria-expanded', o?'true':'false');});
+  nav.addEventListener('click',function(e){if(e.target.tagName==='A'){nav.classList.remove('open'); mb.setAttribute('aria-expanded','false');}});
+})();
+</script>
