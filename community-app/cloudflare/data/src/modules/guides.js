@@ -77,13 +77,25 @@ const PRIVATE_WORDS = [
   'depress\\w*', 'anxi\\w*', 'adhd', 'autis\\w*', 'pregnan\\w*', 'disab\\w*', 'injur\\w*', 'mental', 'rehab', 'addict\\w*', 'sober\\w*', 'suicid\\w*',
   // money (a film's budget, gear rental or screen credit is film work and may stay)
   'money', 'salary', 'income', 'wages?', 'debts?', 'loans?', 'mortgage', 'broke', 'bank\\w*', 'credit\\s+(?:cards?|scores?)', 'owes?', 'owed', 'savings', 'unemploy\\w*', 'paycheck',
-  // family and private life
+  // family and private life, and loss (Code check part 2 M2: grief films are common here, a member's own grief stays out)
   'wife', 'husband', 'spouse', 'divorc\\w*', 'girlfriend', 'boyfriend', 'dating', 'pregnant', 'kids?', 'children', 'son', 'daughter', 'married', 'marriage',
+  'mother', 'father', 'mom', 'mum', 'dad', 'parents?', 'brothers?', 'sisters?', 'siblings?', 'partner', 'fianc\\w*', 'family', 'cousins?', 'aunts?', 'uncles?',
+  'grand\\w*', 'died', 'dies', 'dying', 'death', 'dead', 'deceased', 'grief', 'griev\\w*', 'funerals?', 'passed\\s+away', 'mourn\\w*', 'widow\\w*', 'lost\\s+(?:his|her|their|my)',
+  // work troubles and age
+  'laid\\s+off', 'layoffs?', 'fired', 'jobless', 'evict\\w*', 'homeless', 'teen\\w*', 'minor', 'underage', 'age',
+  // contact and social accounts (a handle without an @ too)
+  'instagram', 'insta', 'ig', 'tiktok', 'twitter', 'snapchat', 'facebook', 'linkedin', 'whatsapp', 'discord', 'handle', 'phone', 'email', 'e-mail', 'address', 'lives\\s+at',
+  // race and ethnicity
+  'race', 'racial', 'ethnic\\w*', 'black', 'latin[aox]?', 'latine', 'hispanic', 'asian', 'african', 'arab', 'indigenous', 'native\\s+american', 'jewish', 'muslim',
+  'christian', 'hindu', 'buddhist', 'sikh',
   // beliefs, identity, the law
   'relig\\w*', 'church', 'mosque', 'synagogue', 'politic\\w*', 'vot\\w+', 'gay', 'lesbian', 'trans', 'queer', 'sexual\\w*', 'immigra\\w*', 'visa',
   'arrest\\w*', 'police', 'court', 'lawsuit', 'prison', 'jail',
 ].join('|');
 const PRIVATE_RE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${PRIVATE_WORDS})(?![\\p{L}\\p{N}])`, 'iu');
+// Notes are written in English (the guide is told so); a note in another language can't be checked, so it's dropped.
+// Small words of Spanish, French and Portuguese that English doesn't use (any case: a note may start with one).
+const OTHER_LANGUAGE_RE = /(?<![\p{L}])(?:su|sus|está|es|los|las|una|por|para|del|pero|muy|une|pour|avec|dans|mais|très|um|uma|com|não|são|seu|sua|muito)(?![\p{L}])/iu;
 /** Why a memory note can't be kept, or null. */
 export function memoryNoteProblem(note) {
   const n = String(note ?? '').trim();
@@ -91,18 +103,31 @@ export function memoryNoteProblem(note) {
   if (/[@<>]|https?:|www\./i.test(n)) return 'contact';
   if (/[$€£¥]|\b\d[\d,.]*\s*(k|usd|dollars?|euros?|pounds?)\b/i.test(n)) return 'money';
   if (/\d[\d\s().-]{6,}\d/.test(n)) return 'contact';
+  // An age, and a street address (Code check part 2 M2).
+  if (/\b\d{1,3}\s*(?:-\s*)?(?:years?|yrs?)(?:\s*-\s*|\s+)old\b|\b\d{1,3}\s*(?:yo|y\/o)\b|\baged?\s+\d/i.test(n)) return 'private';
+  if (/\b\d+[a-z]?\s+(?:[\p{L}.'-]+\s+){0,3}(?:street|st|avenue|ave|road|rd|boulevard|blvd|lane|ln|drive|dr|court|ct|place|pl|way|terrace|apt|apartment|suite|unit)\b/iu.test(n)) return 'contact';
   if (PRIVATE_RE.test(n)) return 'private';
+  if (/[À-ÖØ-öø-ÿ]/.test(n) || OTHER_LANGUAGE_RE.test(n) || (detectLang(n) ?? 'en') !== 'en') return 'language';
   return null;
 }
-/** The guide's reply with its "REMEMBER:" lines taken out, and the notes those lines held (at most two kept). */
+/**
+ * The guide's reply with its "REMEMBER:" lines taken out, and the notes those lines held (at most two kept). Only
+ * upper-case REMEMBER: lines in the block at the very end of the reply count, so an ordinary tip like "Remember: shoot at
+ * blue hour" in the answer stays in the answer and is never kept as a note (Code check part 2 M1).
+ */
 export function splitMemory(text) {
+  const lines = String(text ?? '').split('\n');
   const notes = [];
-  const kept = [];
-  for (const line of String(text ?? '').split('\n')) {
-    const m = /^\s*[-*]?\s*REMEMBER\s*:\s*(.*)$/i.exec(line);
-    if (m) { const n = m[1].trim().replace(/\s+/g, ' '); if (n) notes.push(n); } else kept.push(line);
+  let end = lines.length;
+  for (let i = lines.length - 1; i >= 0; i--) {
+    if (lines[i].trim() === '') { end = i; continue; }
+    const m = /^\s*[-*]?\s*REMEMBER:\s*(.*)$/.exec(lines[i]);
+    if (!m) break;
+    const n = m[1].trim().replace(/\s+/g, ' ');
+    if (n) notes.unshift(n);
+    end = i;
   }
-  return { text: kept.join('\n').trim(), notes: notes.filter((n) => memoryNoteProblem(n) === null).slice(0, 2) };
+  return { text: lines.slice(0, end).join('\n').trim(), notes: notes.filter((n) => memoryNoteProblem(n) === null).slice(0, 2) };
 }
 /** A member's notes with one guide, newest first. */
 const memoriesOf = async (env, guideId, profileId) => (await env.DB.prepare(`select id, note, created_at from guide_memories
@@ -1306,9 +1331,11 @@ async function storeOutput(env, jobId, body, inputTokens = 0, outputTokens = 0, 
 // Guide jobs: planned by rules (guide_plan_jobs) -----------------------------------------------------------------------
 
 /** public.guide_plan_jobs: the work the rules find for every guide that's on. Answers how many jobs were added. */
-export async function planJobs(env) {
-  const s = await settingsRow(env);
-  // Guide chats are kept for the set number of days, whether or not the guides are on (and their translations with them).
+/**
+ * Guide chats are kept for the set number of days, whether or not the guides are on or an AI has its key (and their
+ * translations and memory notes with them). Run first by every job run (Code check part 2 L4), and by planJobs.
+ */
+async function forgetOldGuideChats(env, s) {
   const cutoff = ago(s.chat_retention_days * 86400e3);
   const oldChats = `select d.id from direct_messages d where d.created_at < ?1 and exists (select 1 from conversation_members m join profiles p on p.id = m.profile_id
     where m.conversation_id = d.conversation_id and p.is_ai = 1)`;
@@ -1318,6 +1345,11 @@ export async function planJobs(env) {
     // Memory notes go when the chats they came from would.
     env.DB.prepare('delete from guide_memories where created_at < ?1').bind(cutoff),
   ]);
+}
+
+export async function planJobs(env) {
+  const s = await settingsRow(env);
+  await forgetOldGuideChats(env, s);
   if (s.guide_on !== 1) return 0;
   const lounge = (await env.DB.prepare("select id from spaces where kind = 'lounge' limit 1").first())?.id ?? null;
   const guides = (await env.DB.prepare("select * from guides where guide_on = 1 and scope <> 'draft' order by is_default desc, created_at").all()).results;
@@ -1515,7 +1547,7 @@ export function guideSystemPrompt(job) {
       'Memory: you keep a few short notes about this member from their own chats with you. They can see the notes on their chat with you and clear them any time; say so if asked.',
       '- Notes you already kept are in <memory>. They may be out of date; the member\'s own words win.',
       '- When the member tells you something about their own film work worth keeping for later chats (a project, what they\'re looking for, a goal), add one line at the very end:',
-      '  REMEMBER: <the note, under 20 words, about the member, in the third person>',
+      '  REMEMBER: <the note, under 20 words, about the member, in the third person, always in English>',
       '- At most two such lines, and only for something new. Never note health, money, family, relationships, beliefs, the law, contact details, or anything about other people.',
       '',
     ] : []),
@@ -1656,6 +1688,7 @@ async function answerJob(env, job, site) {
  * provider): touches nothing and says so. For POST /guide/run and a Cron Trigger alike.
  */
 export async function runGuideJobs(env) {
+  await forgetOldGuideChats(env, await settingsRow(env));
   const site = await siteProvider(env);
   if (await failoverOn(env)) {
     // The switcher: run when some AI in it has its key, even if all are resting (each job then waits, as below).

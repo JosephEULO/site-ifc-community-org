@@ -158,6 +158,25 @@ test('a member sees and clears their own notes, and only theirs; the notes go wi
   assert.equal((await all('select * from guide_memories where profile_id = ?1', ben.id)).length, 0);
 });
 
+test('an ordinary "Remember:" tip stays in the answer and is never kept as a note', async () => {
+  await setSwitch('guide_memory', true);
+  await w.db.prepare('delete from guide_memories').run();
+  reply = 'Great idea!\nRemember: shoot the night scenes at blue hour.\nREMEMBER: Shooting night scenes for a short.';
+  await chat(ana, 'I need night scenes for my short');
+  assert.equal(await lastGuideMessage(), 'Great idea!\nRemember: shoot the night scenes at blue hour.');
+  assert.deepEqual((await get(ana, `/guide/memory/${GUIDE}`)).body.notes.map((x) => x.note), ['Shooting night scenes for a short.']);
+  await setSwitch('guide_memory', false);
+});
+
+test('old chats and notes are cleared on every run, even with no AI key', async () => {
+  const old = new Date(Date.now() - 400 * 86400e3).toISOString();
+  await w.db.prepare('insert into guide_memories (guide_id, profile_id, note, created_at) values (?1, ?2, ?3, ?4)').bind(GUIDE_ROW, ana.id, 'An old note.', old).run();
+  const { runGuideJobs } = await import('../src/modules/guides.js');
+  const r = await runGuideJobs({ DB: w.db });
+  assert.equal(r.status, 503, 'no key: the run stops');
+  assert.equal((await all("select * from guide_memories where note = 'An old note.'")).length, 0, 'but the old note went first');
+});
+
 test('the note checks', () => {
   assert.equal(memoryNoteProblem('Shooting a short horror film this spring.'), null);
   assert.equal(memoryNoteProblem('Needs gear on a small budget.'), null, 'a film budget is film work');
@@ -168,6 +187,14 @@ test('the note checks', () => {
   assert.equal(memoryNoteProblem('Email ana@example.test'), 'contact');
   assert.equal(memoryNoteProblem('Call 555 123 4567'), 'contact');
   assert.equal(memoryNoteProblem('ok'), 'length');
-  assert.deepEqual(splitMemory('Hi!\n- remember: Edits in Resolve.\nBye'), { text: 'Hi!\nBye', notes: ['Edits in Resolve.'] });
+  // Code check part 2 M2: family and loss, age, address, job loss, race, a bare handle, other languages.
+  for (const n of ['Working on a short film about grief after his mother died', 'Is 17 years old', 'A 16-year-old filmmaker', 'Lives at 12 Main Street, Elizabeth',
+    'Recently laid off, looking for paid gigs', 'Is Black and wants to make films about it', 'Instagram is janefilms', 'Su esposa está enferma', 'Su esposa es buena',
+    'Cherche un monteur pour son court métrage', 'Procura um diretor de fotografia']) assert.notEqual(memoryNoteProblem(n), null, n);
+  for (const n of ['Based in LA, shoots on weekends.', 'Big Robert De Niro fan.', 'Making a documentary about street food.', 'Writing a 12-page thriller script.'])
+    assert.equal(memoryNoteProblem(n), null, n);
+  assert.deepEqual(splitMemory('Hi!\n- REMEMBER: Edits in Resolve.\n'), { text: 'Hi!', notes: ['Edits in Resolve.'] });
+  assert.deepEqual(splitMemory('Hi!\nREMEMBER: Edits in Resolve.\nBye'), { text: 'Hi!\nREMEMBER: Edits in Resolve.\nBye', notes: [] }, 'only the block at the very end');
+  assert.deepEqual(splitMemory('Hi!\nremember: edits in Resolve.'), { text: 'Hi!\nremember: edits in Resolve.', notes: [] }, 'only upper case');
   assert.deepEqual(cleanSkills(['A  b', 'a B', 'Cc']), ['A b', 'Cc']);
 });
