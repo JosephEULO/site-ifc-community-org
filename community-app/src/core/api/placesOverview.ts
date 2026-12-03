@@ -8,7 +8,8 @@
 export const PLACE_KINDS = ['members', 'demoMembers', 'events', 'projects', 'jobs', 'castingCalls', 'screenings'] as const;
 export type PlaceKind = (typeof PLACE_KINDS)[number];
 export type PlaceKindCounts = Record<PlaceKind, number>;
-export interface PlaceRow extends PlaceKindCounts { countryCode: string; region: string; city: string }
+/** One country and state; the screen draws no cities, so none are kept. */
+export interface PlaceRow extends PlaceKindCounts { countryCode: string; region: string }
 export interface PlacesOverview { places: PlaceRow[]; online: PlaceKindCounts; noPlace: PlaceKindCounts }
 
 const num = (v: unknown) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Math.floor(Number(v)) : 0);
@@ -27,7 +28,7 @@ export function toPlacesOverview(raw: unknown): PlacesOverview | null {
   const places = (Array.isArray(r.places) ? r.places : []).slice(0, 2000).map((p) => {
     const o = p && typeof p === 'object' ? (p as Record<string, unknown>) : {};
     const code = text(o.countryCode, 3).toUpperCase();
-    return { countryCode: /^[A-Z]{2}$/.test(code) ? code : '', region: text(o.region), city: text(o.city), ...counts(o) };
+    return { countryCode: /^[A-Z]{2}$/.test(code) ? code : '', region: text(o.region), ...counts(o) };
   }).filter((p) => totalOf(p) > 0);
   return { places, online: counts(r.online), noPlace: counts(r.noPlace) };
 }
@@ -42,15 +43,20 @@ const US_STATES: Record<string, string> = { AL: 'Alabama', AK: 'Alaska', AZ: 'Ar
 const STATE_BY_NAME = new Map(Object.values(US_STATES).map((n) => [n.toLowerCase(), n]));
 const ONLINE = /\b(online|zoom|virtual|remote|livestream|live stream)\b/i;
 
-/** The data service's placeText, for the preview: "Bergenfield, NJ" is New Jersey, "Online (Zoom)" is online. */
+/**
+ * The data service's placeText, for the preview: "Bergenfield, NJ" and "Brooklyn, NY 11201" are US states, "Online (Zoom)" is
+ * online. A US state wins over an online word, and "LA" is Los Angeles, as film people write it.
+ */
 export function placeText(value: string | undefined): { online: true } | { countryCode: string; region: string; city: string } | null {
   const t = String(value ?? '').replace(/\s+/g, ' ').trim();
   if (!t) return null;
-  if (ONLINE.test(t)) return { online: true };
   const parts = t.split(',').map((x) => x.trim()).filter(Boolean);
-  let last = parts[parts.length - 1] ?? '';
-  if (parts.length > 1 && /^(usa?|united states( of america)?)$/i.test(last.replace(/\./g, ''))) { parts.pop(); last = parts[parts.length - 1] ?? ''; }
-  const state = US_STATES[last.replace(/\./g, '').toUpperCase()] ?? STATE_BY_NAME.get(last.toLowerCase());
+  const zipless = (x: string) => x.replace(/\s+\d{5}(-\d{4})?$/, '').replace(/^\d{5}(-\d{4})?$/, '');
+  let last = zipless(parts[parts.length - 1] ?? '');
+  if (parts.length > 1 && /^(usa?|united states( of america)?)$/i.test(last.replace(/\./g, ''))) { parts.pop(); last = zipless(parts[parts.length - 1] ?? ''); }
+  const code = last.replace(/\./g, '').toUpperCase();
+  const state = code === 'LA' || /^los angeles$/i.test(last) ? 'California' : US_STATES[code] ?? STATE_BY_NAME.get(last.toLowerCase());
   if (state) return { countryCode: 'US', region: state, city: parts.slice(0, -1).join(', ').slice(0, 80) };
+  if (ONLINE.test(t)) return { online: true };
   return { countryCode: '', region: '', city: t.slice(0, 80) };
 }

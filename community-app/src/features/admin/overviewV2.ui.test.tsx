@@ -89,6 +89,9 @@ describe('Where members are: everyone and everything with a place (Joey, Dec 3)'
     expect(placeText('Chicago, Illinois')).toEqual({ countryCode: 'US', region: 'Illinois', city: 'Chicago' });
     expect(placeText('Online (Zoom)')).toEqual({ online: true });
     expect(placeText('')).toBeNull();
+    expect(placeText('Brooklyn, NY 11201')).toEqual({ countryCode: 'US', region: 'New York', city: 'Brooklyn' });
+    expect(placeText('Virtual Reality Lab, Newark, NJ')).toMatchObject({ region: 'New Jersey' });
+    expect(placeText('Hollywood, LA')).toMatchObject({ region: 'California' });
   });
 
   it('toPlacesOverview makes odd values safe, and placeStacks groups by state with Online last', () => {
@@ -105,6 +108,7 @@ describe('Where members are: everyone and everything with a place (Joey, Dec 3)'
     })!;
     expect(data.places).toHaveLength(4);
     expect(data.places[0]!.projects).toBe(0);
+    expect(data.places[0]).not.toHaveProperty('city');
     const rows = placeStacks(data, 'Everywhere else', 'No state given', 'Online');
     expect(rows.map((r) => r.label)).toEqual(['New Jersey', 'New York', 'Everywhere else', 'Online']);
     expect(rows[0]!.values).toMatchObject({ members: 2, demoMembers: 3, events: 1, projects: 2, jobs: 1 });

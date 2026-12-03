@@ -642,8 +642,8 @@ export function getPlacesOverview(claimed: Viewer): Promise<PlacesOverview | nul
   const add = (kind: PlaceKind, place: ReturnType<typeof placeText>) => {
     if (!place) { noPlace[kind] += 1; return; }
     if ('online' in place) { online[kind] += 1; return; }
-    const key = `${place.countryCode}|${place.region}|${place.city.toLowerCase()}`;
-    const row = rows.get(key) ?? { ...place, ...noCounts() };
+    const key = `${place.countryCode}|${place.region}`;
+    const row = rows.get(key) ?? { countryCode: place.countryCode, region: place.region, ...noCounts() };
     row[kind] += 1;
     rows.set(key, row);
   };
