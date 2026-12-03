@@ -96,6 +96,7 @@ test('placeText: typed places become state and city, online stays online', async
   assert.deepEqual(placeText('Brooklyn, NY 11201'), { countryCode: 'US', region: 'New York', city: 'Brooklyn' });
   assert.deepEqual(placeText('Virtual Reality Lab, Newark, NJ'), { countryCode: 'US', region: 'New Jersey', city: 'Virtual Reality Lab, Newark' });
   assert.deepEqual(placeText('Hollywood, LA'), { countryCode: 'US', region: 'California', city: 'Hollywood' });
+  assert.deepEqual(placeText('New Orleans, LA'), { countryCode: 'US', region: 'Louisiana', city: 'New Orleans' });
 });
 
 test('/admin/overview/places: demo members, events, projects, jobs, casting calls and screenings by their own place (Super Admin only)', async () => {
