@@ -26,6 +26,8 @@ describe('page changes', () => {
     const heading = await screen.findByRole('heading', { level: 1, name: /Rooms/ });
     await waitFor(() => expect(document.activeElement).toBe(heading));
     expect(document.title).toMatch(/^Rooms · Indie Film Collective$/);
+    // Marked so styles.css draws no focus ring around the heading (it is not a control).
+    expect(heading).toHaveAttribute('data-page-focus');
   });
 
   it('leaves focus in a box someone is already typing in when the new page heading appears', async () => {
@@ -44,6 +46,7 @@ describe('page changes', () => {
     box.blur();
     const stop2 = announcePage(true);
     await waitFor(() => expect(document.activeElement).toBe(heading));
+    expect(heading).toHaveAttribute('data-page-focus');
     stop(); stop2(); main.remove();
   });
 

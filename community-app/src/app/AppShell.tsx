@@ -46,6 +46,7 @@ const SITE_NAME = 'Indie Film Collective';
  * After each page change: name the browser tab after the page's heading, and move keyboard and
  * screen-reader focus to that heading so the new page is announced (not on the first load).
  * Pages can load their data a moment later, so this waits briefly for the heading.
+ * The heading is marked data-page-focus so it shows no focus ring (it is not something to press).
  */
 export function announcePage(moveFocus: boolean) {
   let tries = 0;
@@ -59,6 +60,9 @@ export function announcePage(moveFocus: boolean) {
       const typing = !!active?.closest('#main') && active.matches('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
       if (moveFocus && !typing) {
         if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
+        // The heading only takes focus so screen readers announce the new page. It is not a
+        // control, so it gets no focus ring (styles.css); buttons and links keep theirs.
+        heading.setAttribute('data-page-focus', '');
         heading.focus({ preventScroll: true });
       }
       return;

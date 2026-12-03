@@ -206,6 +206,12 @@ body {
     outline: 2px solid var(--color-tungsten);
     outline-offset: 3px;
   }
+  /* A page heading that takes focus after a page change (so screen readers announce it) is not a
+     control, so it shows no ring. Buttons, links and fields keep the ring above. */
+  [data-page-focus]:focus,
+  [data-page-focus]:focus-visible {
+    outline: none;
+  }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
