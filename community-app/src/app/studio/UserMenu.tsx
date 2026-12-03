@@ -89,8 +89,6 @@ export function UserMenu() {
               <MenuLink to="/admin" icon={{ ds: 'admin' }}>{t('UserMenu.superAdminPanel')}</MenuLink>
             </>
           )}
-          {/* View as a member level: Super Admins only, while the view_as switch is on (Joey, 2026-11-28). */}
-          <ViewAsMenuItems itemClassName={item} separatorClassName={separator} />
           <Dropdown.Separator className={separator} />
           <MenuLink to="/settings" icon={{ ds: 'gear' }}>{t('UserMenu.accountSettings')}</MenuLink>
           <MenuLink to="/settings#notifications" icon={{ ds: 'bell' }}>{t('UserMenu.notificationPrefs')}</MenuLink>
@@ -99,6 +97,8 @@ export function UserMenu() {
           <Dropdown.Item className={item} onSelect={async () => { stopViewAs(); await signOut(); queryClient.clear(); navigate('/'); }}>
             <StudioIcon name="logout" className={iconClass} />{t('UserMenu.logOut')}
           </Dropdown.Item>
+          {/* View as: Super Admins only, while the view_as switch is on (Joey, 2026-11-28); one dropdown, last, below Log out (Joey, Dec 3). */}
+          <ViewAsMenuItems itemClassName={item} separatorClassName={separator} />
 
           {BACKEND === 'mock' && (
             <>

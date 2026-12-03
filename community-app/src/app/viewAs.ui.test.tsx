@@ -33,6 +33,15 @@ async function openMenu() {
 
 const viewAsGroup = (menu: HTMLElement) => within(menu).queryByRole('group', { name: 'View as' });
 
+/** Opens the View as box (Joey, Dec 3: one dropdown) and returns its group, with the levels showing. */
+async function levels(user: ReturnType<typeof userEvent.setup>, menu: HTMLElement) {
+  const group = viewAsGroup(menu)!;
+  const box = within(group).getAllByRole('menuitem').find((el) => el.hasAttribute('aria-expanded'))!;
+  if (box.getAttribute('aria-expanded') !== 'true') await user.click(box);
+  await within(group).findAllByRole('menuitemradio', undefined, W);
+  return group;
+}
+
 /** Links to /admin in the desktop sidebar. */
 async function sidebarAdminLinks() {
   const sidebar = await screen.findByRole('complementary', { name: 'Site navigation' }, W);
@@ -56,12 +65,17 @@ describe('View as a member level', () => {
     expect(within(menu).queryByRole('menuitemradio', { name: 'Emerging Storyteller' })).not.toBeInTheDocument();
   });
 
-  it('switch on: a Super Admin finds Visitor and the five levels in the profile menu', { timeout: 20000 }, async () => {
+  it('switch on: a Super Admin finds one View as box, last in the profile menu, that opens Visitor and the five levels', { timeout: 20000 }, async () => {
     adminStore.setModule('view_as', true);
     renderAt('/', 'admin');
-    const { menu } = await openMenu();
-    const group = viewAsGroup(menu)!;
-    expect(group).toBeInTheDocument();
+    const { user, menu } = await openMenu();
+    const box = within(viewAsGroup(menu)!).getByRole('menuitem', { name: /Choose a view/ });
+    expect(box).toHaveAttribute('aria-expanded', 'false');
+    expect(within(viewAsGroup(menu)!).queryByRole('menuitemradio')).not.toBeInTheDocument();
+    // Below Log out (the preview build adds its own demo tools after it).
+    const items = within(menu).getAllByRole('menuitem');
+    expect(items.indexOf(box)).toBeGreaterThan(items.findIndex((el) => /Log out|Sign out/.test(el.textContent ?? '')));
+    const group = await levels(user, menu);
     expect(within(group).getAllByRole('menuitemradio').map((el) => el.textContent)).toEqual(LEVELS);
     expect(within(group).queryByRole('menuitem', { name: /Stop viewing as/ })).not.toBeInTheDocument();
   });
@@ -73,7 +87,7 @@ describe('View as a member level', () => {
     expect(screen.queryByRole('region', { name: 'View as' })).not.toBeInTheDocument();
 
     const { user, menu } = await openMenu();
-    await user.click(within(viewAsGroup(menu)!).getByRole('menuitemradio', { name: 'Talent' }));
+    await user.click(within(await levels(user, menu)).getByRole('menuitemradio', { name: 'Talent' }));
 
     const bar = await screen.findByRole('region', { name: 'View as' }, W);
     expect(within(bar).getByRole('status')).toHaveTextContent(/Viewing as Talent/);
@@ -88,7 +102,7 @@ describe('View as a member level', () => {
 
     // The menu says which level is picked and offers to stop.
     const second = await openMenu();
-    const group = viewAsGroup(second.menu)!;
+    const group = await levels(second.user, second.menu);
     expect(within(group).getByRole('menuitemradio', { name: 'Talent' })).toHaveAttribute('aria-checked', 'true');
     expect(within(group).getByRole('menuitem', { name: 'Stop viewing as Talent' })).toBeInTheDocument();
     await second.user.keyboard('{Escape}');
@@ -115,7 +129,7 @@ describe('View as a member level', () => {
     renderAt('/', 'admin');
     await waitFor(async () => expect(await sidebarAdminLinks()).toHaveLength(1), W);
     const { user, menu } = await openMenu();
-    await user.click(within(viewAsGroup(menu)!).getByRole('menuitemradio', { name: 'Visitor (signed out)' }));
+    await user.click(within(await levels(user, menu)).getByRole('menuitemradio', { name: 'Visitor (signed out)' }));
 
     const bar = await screen.findByRole('region', { name: 'View as' }, W);
     expect(within(bar).getByRole('status')).toHaveTextContent(/Viewing as Visitor \(signed out\)/);
@@ -132,10 +146,10 @@ describe('View as a member level', () => {
     adminStore.setModule('view_as', true);
     renderAt('/', 'admin');
     const first = await openMenu();
-    await first.user.click(within(viewAsGroup(first.menu)!).getByRole('menuitemradio', { name: 'Community Member' }));
+    await first.user.click(within(await levels(first.user, first.menu)).getByRole('menuitemradio', { name: 'Community Member' }));
     expect(within(await screen.findByRole('region', { name: 'View as' }, W)).getByRole('status')).toHaveTextContent(/Viewing as Community Member/);
     const second = await openMenu();
-    await second.user.click(within(viewAsGroup(second.menu)!).getByRole('menuitem', { name: 'Stop viewing as Community Member' }));
+    await second.user.click(within(await levels(second.user, second.menu)).getByRole('menuitem', { name: 'Stop viewing as Community Member' }));
     await waitFor(() => expect(screen.queryByRole('region', { name: 'View as' })).not.toBeInTheDocument(), W);
     expect(activeViewAs()).toBeNull();
   });
@@ -155,7 +169,7 @@ describe('View as a member level', () => {
     adminStore.setModule('view_as', true);
     renderAt('/', 'admin');
     const { user, menu } = await openMenu();
-    await user.click(within(viewAsGroup(menu)!).getByRole('menuitemradio', { name: 'Studio' }));
+    await user.click(within(await levels(user, menu)).getByRole('menuitemradio', { name: 'Studio' }));
     await screen.findByRole('region', { name: 'View as' }, W);
 
     cleanup();
@@ -166,7 +180,7 @@ describe('View as a member level', () => {
     cleanup();
     renderAt('/', 'admin');
     const second = await openMenu();
-    await second.user.click(within(viewAsGroup(second.menu)!).getByRole('menuitemradio', { name: 'Filmmaker' }));
+    await second.user.click(within(await levels(second.user, second.menu)).getByRole('menuitemradio', { name: 'Filmmaker' }));
     await screen.findByRole('region', { name: 'View as' }, W);
     act(() => { adminStore.setModule('view_as', false); useSession.getState().bumpStore(); });
     await waitFor(() => expect(activeViewAs()).toBeNull(), W);

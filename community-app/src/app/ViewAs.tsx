@@ -1,7 +1,7 @@
 /**
  * View as a member level (Joey, Nov 28, 2026: "as a Super Admin, to be able to view the site as a Free Member, Emerging
  * Member, Talent Member, and Studio Member", then "Yes, all five"), behind the view_as switch (starts off).
- *   ViewAsMenuItems - the five levels, and Stop viewing as, in the menu under your photo (Studio's UserMenu, the live
+ *   ViewAsMenuItems - one box that opens Visitor and the five levels, and Stop viewing as, last in the menu under your photo (Studio's UserMenu, the live
  *                     site's AccountMenu, the preview's account switcher). Super Admins only, while the switch is on.
  *   ViewAsBanner    - the gold bar pinned at the top of every page while viewing, with Exit.
  *   ViewAsSync      - ends View as on sign-out, for an account that isn't a Super Admin, or when the switch is off.
@@ -9,7 +9,7 @@
  */
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useId, useLayoutEffect, useRef } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { IS_LIVE, isModuleOn, modulesReady } from '@/core/api';
 import { useLiveSession } from '@/core/auth/liveSession';
@@ -17,6 +17,7 @@ import { useSession } from '@/core/auth/session';
 import { useRealViewer } from '@/core/auth/useViewer';
 import { useT } from '@/core/i18n';
 import { isRealSuperAdmin } from '@/core/permissions';
+import { Icon } from '@/design-system';
 import { isViewAsTier, stopViewAs, useViewAsStore, VIEW_AS_TIERS, type ViewAsTier } from '@/core/viewAs';
 
 /** True for a signed-in Super Admin (their real role) while the view_as switch is on. */
@@ -58,28 +59,47 @@ function levelName(t: (key: string, opts?: Record<string, unknown>) => string, i
 }
 
 const radioClass = 'flex cursor-pointer items-center rounded-lg px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface-2 data-[state=checked]:bg-tungsten-soft data-[state=checked]:font-semibold data-[state=checked]:text-tungsten';
+const boxClass = 'flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm font-medium outline-none data-[highlighted]:border-tungsten aria-expanded:border-tungsten';
 
-/** The View as section of an account menu (Radix dropdown), or nothing for anyone but a Super Admin with the switch on. */
+/**
+ * The View as section of an account menu (Radix dropdown), or nothing for anyone but a Super Admin with the switch on.
+ * One box that opens the list of levels (Joey, Dec 3: "can we make this a drop down list? Put it at the bottom of the
+ * menu?"); each menu places it last, below Log out. The box shows the level being viewed, or "Choose a view".
+ */
 export function ViewAsMenuItems({ itemClassName, separatorClassName }: { itemClassName: string; separatorClassName: string }) {
   const { t } = useT('app');
   const available = useViewAsAvailable();
   const tier = useViewAsStore((s) => s.tier);
   const { enter, exit } = useViewAsControls();
+  const [open, setOpen] = useState(false);
   const labelId = useId();
+  const listId = useId();
   if (!available) return null;
   return (
     <>
       <Dropdown.Separator className={separatorClassName} />
-      <Dropdown.Group aria-labelledby={labelId}>
-        <Dropdown.Label id={labelId} className="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-[0.16em] text-tungsten">{t('ViewAs.menuLabel')}</Dropdown.Label>
-        <p className="px-3 pb-2 text-xs text-muted">{t('ViewAs.menuHint')}</p>
-        <Dropdown.RadioGroup value={tier ?? ''} onValueChange={(v) => { if (isViewAsTier(v)) enter(v); }}>
-          {VIEW_AS_TIERS.map((id) => (
-            <Dropdown.RadioItem key={id} value={id} className={radioClass}>{levelName(t, id)}</Dropdown.RadioItem>
-          ))}
-        </Dropdown.RadioGroup>
-        {tier && (
-          <Dropdown.Item className={itemClassName} onSelect={exit}>{t('ViewAs.stop', { level: levelName(t, tier) })}</Dropdown.Item>
+      <Dropdown.Group aria-labelledby={labelId} className="px-1 pb-1">
+        <Dropdown.Label id={labelId} className="px-2 pb-1.5 pt-1 text-xs font-semibold uppercase tracking-[0.16em] text-tungsten">{t('ViewAs.menuLabel')}</Dropdown.Label>
+        <Dropdown.Item
+          className={boxClass}
+          aria-expanded={open}
+          aria-controls={open ? listId : undefined}
+          onSelect={(e) => { e.preventDefault(); setOpen((o) => !o); }}
+        >
+          <span>{tier ? levelName(t, tier) : t('ViewAs.choose')}</span>
+          <Icon name="chevron" className={`size-4 text-muted transition ${open ? 'rotate-180' : ''}`} />
+        </Dropdown.Item>
+        {open && (
+          <div id={listId} className="mt-1.5 rounded-lg border border-line p-1">
+            <Dropdown.RadioGroup value={tier ?? ''} onValueChange={(v) => { if (isViewAsTier(v)) { setOpen(false); enter(v); } }}>
+              {VIEW_AS_TIERS.map((id) => (
+                <Dropdown.RadioItem key={id} value={id} className={radioClass}>{levelName(t, id)}</Dropdown.RadioItem>
+              ))}
+            </Dropdown.RadioGroup>
+            {tier && (
+              <Dropdown.Item className={itemClassName} onSelect={() => { setOpen(false); exit(); }}>{t('ViewAs.stop', { level: levelName(t, tier) })}</Dropdown.Item>
+            )}
+          </div>
         )}
       </Dropdown.Group>
     </>

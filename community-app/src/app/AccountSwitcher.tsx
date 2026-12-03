@@ -34,7 +34,7 @@ export function AccountSwitcher() {
         <span className="sr-only">{t('AccountSwitcher.switch')}</span>
       </Dropdown.Trigger>
       <Dropdown.Portal>
-        <Dropdown.Content align="end" sideOffset={8} className="z-50 w-72 rounded-[var(--radius-card)] border border-line bg-surface-2 p-2 shadow-2xl shadow-black/60">
+        <Dropdown.Content align="end" sideOffset={8} className="z-50 max-h-[calc(100dvh-5rem)] w-72 overflow-y-auto rounded-[var(--radius-card)] border border-line bg-surface-2 p-2 shadow-2xl shadow-black/60">
           <Dropdown.Label className="px-3 pb-2 pt-1 text-xs text-muted">{t('AccountSwitcher.demoAccounts')}</Dropdown.Label>
           <Dropdown.RadioGroup
             value={account.id}
@@ -55,8 +55,6 @@ export function AccountSwitcher() {
               </Dropdown.RadioItem>
             ))}
           </Dropdown.RadioGroup>
-          {/* View as a member level: Super Admins only, while the view_as switch is on (Joey, 2026-11-28). */}
-          <ViewAsMenuItems itemClassName="flex items-center gap-2 rounded-[var(--radius-card)] px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface" separatorClassName="my-2 h-px bg-line" />
           <Dropdown.Separator className="my-2 h-px bg-line" />
           <Dropdown.Item asChild>
             <Link to="/settings" className="flex items-center gap-2 rounded-[var(--radius-card)] px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface">
@@ -74,6 +72,8 @@ export function AccountSwitcher() {
               <span className="text-xs text-muted">{t('AccountSwitcher.signInScreensHint')}</span>
             </Link>
           </Dropdown.Item>
+          {/* View as: Super Admins only, while the view_as switch is on; one dropdown, last in the menu (Joey, Dec 3). */}
+          <ViewAsMenuItems itemClassName="flex items-center gap-2 rounded-[var(--radius-card)] px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface" separatorClassName="my-2 h-px bg-line" />
         </Dropdown.Content>
       </Dropdown.Portal>
     </Dropdown.Root>
