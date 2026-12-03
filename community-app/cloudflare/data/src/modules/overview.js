@@ -64,6 +64,71 @@ async function overview({ env }) {
   });
 }
 
+// "Where members are" (Joey, Dec 3: "include all demo members and events, rooms, projects, etc"): every member, demo people
+// included, by the place on their profile, and the events, projects, jobs, casting calls and Rough Cuts screenings by their own
+// place field. Only places people typed or picked: nothing from devices (Joey, Dec 2: "Remove location tracking All together").
+// Rooms have no place of their own, so they aren't counted here.
+const US_STATES = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut',
+  DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana',
+  IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan',
+  MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire',
+  NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma',
+  OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas',
+  UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming', PR: 'Puerto Rico' };
+const STATE_BY_NAME = new Map(Object.values(US_STATES).map((n) => [n.toLowerCase(), n]));
+const ONLINE = /\b(online|zoom|virtual|remote|livestream|live stream)\b/i;
+
+/** A typed place ("Bergenfield, NJ", "Chicago, Illinois", "Online (Zoom)") as { online } or { countryCode, region, city }; null when empty. */
+export function placeText(text) {
+  const t = String(text ?? '').replace(/\s+/g, ' ').trim();
+  if (!t) return null;
+  if (ONLINE.test(t)) return { online: true };
+  const parts = t.split(',').map((x) => x.trim()).filter(Boolean);
+  let last = parts[parts.length - 1] ?? '';
+  if (/^(usa?|united states( of america)?)$/i.test(last.replace(/\./g, '')) && parts.length > 1) { parts.pop(); last = parts[parts.length - 1]; }
+  const state = US_STATES[last.replace(/\./g, '').toUpperCase()] ?? STATE_BY_NAME.get(last.toLowerCase());
+  if (state) return { countryCode: 'US', region: state, city: parts.slice(0, -1).join(', ').slice(0, 80) };
+  return { countryCode: '', region: '', city: t.slice(0, 80) };
+}
+
+const KINDS = ['members', 'demoMembers', 'events', 'projects', 'jobs', 'castingCalls', 'screenings'];
+
+async function placesOverview({ env }) {
+  const [people, events, projects, jobs, casting, screenings] = await Promise.all([
+    env.DB.prepare(`select p.is_demo, p.location, x.country_code, x.region, x.city from profiles p left join member_places x on x.profile_id = p.id
+      where p.deleted_at is null and p.trashed_at is null and (coalesce(p.is_ai, 0) = 0 or p.is_demo = 1)`).all(),
+    env.DB.prepare("select location, online from events where trashed_at is null and coalesce(status, '') <> 'cancelled'").all(),
+    env.DB.prepare('select location from projects where trashed_at is null and hidden_at is null').all(),
+    env.DB.prepare('select location, remote from jobs where archived_at is null').all(),
+    env.DB.prepare('select location, remote from casting_calls where archived_at is null').all(),
+    env.DB.prepare("select place as location from rough_cut_events where coalesce(status, '') <> 'cancelled'").all(),
+  ]);
+  const zero = () => Object.fromEntries(KINDS.map((k) => [k, 0]));
+  const rows = new Map();
+  const online = zero();
+  const noPlace = zero();
+  const add = (kind, place) => {
+    if (!place) { noPlace[kind] += 1; return; }
+    if (place.online) { online[kind] += 1; return; }
+    const key = `${place.countryCode}|${place.region}|${place.city.toLowerCase()}`;
+    const row = rows.get(key) ?? { countryCode: place.countryCode, region: place.region, city: place.city, ...zero() };
+    row[kind] += 1;
+    rows.set(key, row);
+  };
+  for (const p of people.results) {
+    const kind = p.is_demo ? 'demoMembers' : 'members';
+    add(kind, p.country_code ? { countryCode: p.country_code, region: p.region ?? '', city: p.city ?? '' } : placeText(p.location));
+  }
+  for (const e of events.results) add('events', e.online ? { online: true } : placeText(e.location));
+  for (const x of projects.results) add('projects', placeText(x.location));
+  for (const j of jobs.results) add('jobs', j.remote && !String(j.location ?? '').trim() ? { online: true } : placeText(j.location));
+  for (const c of casting.results) add('castingCalls', c.remote && !String(c.location ?? '').trim() ? { online: true } : placeText(c.location));
+  for (const s of screenings.results) add('screenings', placeText(s.location));
+  const places = [...rows.values()].sort((a, b) => a.countryCode.localeCompare(b.countryCode) || a.region.localeCompare(b.region) || a.city.localeCompare(b.city));
+  return json({ places, online, noPlace });
+}
+
 export const overviewRoutes = [
   { method: 'GET', path: '/admin/overview', module: 'admin', allow: superAdmin, handler: overview },
+  { method: 'GET', path: '/admin/overview/places', module: 'admin', allow: superAdmin, handler: placesOverview },
 ];
