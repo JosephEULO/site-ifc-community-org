@@ -93,6 +93,9 @@ test('placeText: typed places become state and city, online stays online', async
   assert.deepEqual(placeText('Collective-Wide (Online)'), { online: true });
   assert.deepEqual(placeText('Lyon, France'), { countryCode: '', region: '', city: 'Lyon, France' });
   assert.equal(placeText('  '), null);
+  assert.deepEqual(placeText('Brooklyn, NY 11201'), { countryCode: 'US', region: 'New York', city: 'Brooklyn' });
+  assert.deepEqual(placeText('Virtual Reality Lab, Newark, NJ'), { countryCode: 'US', region: 'New Jersey', city: 'Virtual Reality Lab, Newark' });
+  assert.deepEqual(placeText('Hollywood, LA'), { countryCode: 'US', region: 'California', city: 'Hollywood' });
 });
 
 test('/admin/overview/places: demo members, events, projects, jobs, casting calls and screenings by their own place (Super Admin only)', async () => {
@@ -115,12 +118,13 @@ test('/admin/overview/places: demo members, events, projects, jobs, casting call
   const r = await get('/admin/overview/places', admin.token);
   assert.equal(r.status, 200);
   const body = await r.json();
-  const hob = body.places.find((p) => p.region === 'New Jersey' && p.city === 'Hoboken');
+  const hob = body.places.find((p) => p.region === 'New Jersey');
+  assert.equal(hob.city, undefined, 'no city text in the answer');
   assert.equal(hob.members, 1, 'the picked place wins over the typed one, and deleted people are left out');
   assert.equal(hob.demoMembers, 1);
   assert.equal(hob.events, 1, 'trashed events are left out');
   assert.equal(hob.castingCalls, 1);
-  const bk = body.places.find((p) => p.region === 'New York' && p.city === 'Brooklyn');
+  const bk = body.places.find((p) => p.region === 'New York');
   assert.equal(bk.members, 1);
   assert.equal(bk.projects, 1);
   assert.equal(body.online.events, 1);

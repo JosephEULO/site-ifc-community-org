@@ -78,16 +78,21 @@ const US_STATES = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', 
 const STATE_BY_NAME = new Map(Object.values(US_STATES).map((n) => [n.toLowerCase(), n]));
 const ONLINE = /\b(online|zoom|virtual|remote|livestream|live stream)\b/i;
 
-/** A typed place ("Bergenfield, NJ", "Chicago, Illinois", "Online (Zoom)") as { online } or { countryCode, region, city }; null when empty. */
+/**
+ * A typed place ("Bergenfield, NJ", "Chicago, Illinois", "Brooklyn, NY 11201", "Online (Zoom)") as { online } or
+ * { countryCode, region, city }; null when empty. A US state wins over an online word ("Virtual Reality Lab, Newark, NJ" is New
+ * Jersey). "LA" is Los Angeles, as film people write it, not Louisiana.
+ */
 export function placeText(text) {
   const t = String(text ?? '').replace(/\s+/g, ' ').trim();
   if (!t) return null;
-  if (ONLINE.test(t)) return { online: true };
   const parts = t.split(',').map((x) => x.trim()).filter(Boolean);
-  let last = parts[parts.length - 1] ?? '';
-  if (/^(usa?|united states( of america)?)$/i.test(last.replace(/\./g, '')) && parts.length > 1) { parts.pop(); last = parts[parts.length - 1]; }
-  const state = US_STATES[last.replace(/\./g, '').toUpperCase()] ?? STATE_BY_NAME.get(last.toLowerCase());
+  let last = (parts[parts.length - 1] ?? '').replace(/\s+\d{5}(-\d{4})?$/, '').replace(/^\d{5}(-\d{4})?$/, '');
+  if (parts.length > 1 && /^(usa?|united states( of america)?)$/i.test(last.replace(/\./g, ''))) { parts.pop(); last = (parts[parts.length - 1] ?? '').replace(/\s+\d{5}(-\d{4})?$/, ''); }
+  const code = last.replace(/\./g, '').toUpperCase();
+  const state = code === 'LA' || /^los angeles$/i.test(last) ? 'California' : US_STATES[code] ?? STATE_BY_NAME.get(last.toLowerCase());
   if (state) return { countryCode: 'US', region: state, city: parts.slice(0, -1).join(', ').slice(0, 80) };
+  if (ONLINE.test(t)) return { online: true };
   return { countryCode: '', region: '', city: t.slice(0, 80) };
 }
 
@@ -110,8 +115,9 @@ async function placesOverview({ env }) {
   const add = (kind, place) => {
     if (!place) { noPlace[kind] += 1; return; }
     if (place.online) { online[kind] += 1; return; }
-    const key = `${place.countryCode}|${place.region}|${place.city.toLowerCase()}`;
-    const row = rows.get(key) ?? { countryCode: place.countryCode, region: place.region, city: place.city, ...zero() };
+    // Counted by country and state only: the screen draws no cities, so the answer carries none.
+    const key = `${place.countryCode}|${place.region}`;
+    const row = rows.get(key) ?? { countryCode: place.countryCode, region: place.region, ...zero() };
     row[kind] += 1;
     rows.set(key, row);
   };
@@ -124,7 +130,7 @@ async function placesOverview({ env }) {
   for (const j of jobs.results) add('jobs', j.remote && !String(j.location ?? '').trim() ? { online: true } : placeText(j.location));
   for (const c of casting.results) add('castingCalls', c.remote && !String(c.location ?? '').trim() ? { online: true } : placeText(c.location));
   for (const s of screenings.results) add('screenings', placeText(s.location));
-  const places = [...rows.values()].sort((a, b) => a.countryCode.localeCompare(b.countryCode) || a.region.localeCompare(b.region) || a.city.localeCompare(b.city));
+  const places = [...rows.values()].sort((a, b) => a.countryCode.localeCompare(b.countryCode) || a.region.localeCompare(b.region));
   return json({ places, online, noPlace });
 }
 
