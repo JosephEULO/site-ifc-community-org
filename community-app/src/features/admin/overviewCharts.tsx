@@ -138,7 +138,7 @@ export function Bars({ rows, locale }: { rows: { key: string; label: string; val
     <ul className="flex flex-col gap-2.5">
       {rows.map((r) => (
         <li key={r.key} className="grid grid-cols-[minmax(90px,150px)_1fr_3.25rem] items-center gap-3 text-sm">
-          <span className="min-w-0 truncate text-muted">{r.label}</span>
+          <span className="min-w-0 break-words text-muted">{r.label}</span>
           <span className="h-2 overflow-hidden rounded-[2px] bg-surface-2"><span className="block h-full bg-tungsten" style={{ width: `${(r.value / max) * 100}%` }} /></span>
           <span className="text-end tabular-nums">{fmt(r.value, locale)}</span>
         </li>
@@ -208,7 +208,7 @@ export function StackedBars({ rows, parts, locale }: { rows: StackRow[]; parts: 
           const title = shown.filter((p) => r.values[p.key]).map((p) => `${p.label} ${fmt(r.values[p.key]!, locale)}`).join(', ');
           return (
             <li key={r.key} className="grid grid-cols-[minmax(90px,150px)_1fr_3.25rem] items-center gap-3 text-sm">
-              <span className="min-w-0 truncate text-muted">{r.label}</span>
+              <span className="min-w-0 break-words text-muted">{r.label}</span>
               <span role="img" aria-label={`${r.label}: ${title}`} title={title} className="flex h-2 overflow-hidden rounded-[2px] bg-surface-2">
                 <span className="flex h-full" style={{ width: `${(sum / max) * 100}%` }}>
                   {shown.map((p) => (r.values[p.key] ? <span key={p.key} className="block h-full" style={{ width: `${(r.values[p.key]! / sum) * 100}%`, background: p.color }} /> : null))}
