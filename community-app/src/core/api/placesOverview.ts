@@ -41,11 +41,13 @@ const US_STATES: Record<string, string> = { AL: 'Alabama', AK: 'Alaska', AZ: 'Ar
   PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah',
   VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming', PR: 'Puerto Rico' };
 const STATE_BY_NAME = new Map(Object.values(US_STATES).map((n) => [n.toLowerCase(), n]));
+/** "LA" after one of these is Louisiana; after anything else it is Los Angeles. */
+const LOUISIANA_CITY = /\b(new orleans|nola|baton rouge|shreveport|lafayette|lake charles|metairie|kenner|bossier city|monroe|alexandria|houma|slidell)\b/i;
 const ONLINE = /\b(online|zoom|virtual|remote|livestream|live stream)\b/i;
 
 /**
  * The data service's placeText, for the preview: "Bergenfield, NJ" and "Brooklyn, NY 11201" are US states, "Online (Zoom)" is
- * online. A US state wins over an online word, and "LA" is Los Angeles, as film people write it.
+ * online. A US state wins over an online word, and "LA" is Los Angeles, as film people write it, unless it follows a Louisiana city.
  */
 export function placeText(value: string | undefined): { online: true } | { countryCode: string; region: string; city: string } | null {
   const t = String(value ?? '').replace(/\s+/g, ' ').trim();
@@ -55,7 +57,7 @@ export function placeText(value: string | undefined): { online: true } | { count
   let last = zipless(parts[parts.length - 1] ?? '');
   if (parts.length > 1 && /^(usa?|united states( of america)?)$/i.test(last.replace(/\./g, ''))) { parts.pop(); last = zipless(parts[parts.length - 1] ?? ''); }
   const code = last.replace(/\./g, '').toUpperCase();
-  const state = code === 'LA' || /^los angeles$/i.test(last) ? 'California' : US_STATES[code] ?? STATE_BY_NAME.get(last.toLowerCase());
+  const state = /^los angeles$/i.test(last) || (code === 'LA' && !LOUISIANA_CITY.test(parts.slice(0, -1).join(' '))) ? 'California' : US_STATES[code] ?? STATE_BY_NAME.get(last.toLowerCase());
   if (state) return { countryCode: 'US', region: state, city: parts.slice(0, -1).join(', ').slice(0, 80) };
   if (ONLINE.test(t)) return { online: true };
   return { countryCode: '', region: '', city: t.slice(0, 80) };

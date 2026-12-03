@@ -92,6 +92,7 @@ describe('Where members are: everyone and everything with a place (Joey, Dec 3)'
     expect(placeText('Brooklyn, NY 11201')).toEqual({ countryCode: 'US', region: 'New York', city: 'Brooklyn' });
     expect(placeText('Virtual Reality Lab, Newark, NJ')).toMatchObject({ region: 'New Jersey' });
     expect(placeText('Hollywood, LA')).toMatchObject({ region: 'California' });
+    expect(placeText('New Orleans, LA')).toMatchObject({ region: 'Louisiana' });
   });
 
   it('toPlacesOverview makes odd values safe, and placeStacks groups by state with Online last', () => {
