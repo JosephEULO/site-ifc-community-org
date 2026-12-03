@@ -105,7 +105,7 @@ export function resetDemoCrews() { state = sample(); seq = 0; }
 const on = () => adminStore.isModuleOn('independent_crews');
 const me = (v: Viewer) => v.member?.id ?? null;
 const admin = (v: Viewer) => isSuperAdmin(v);
-const OFF = 'Independent Crews are switched off right now.';
+const OFF = 'indie crews are switched off right now.';
 const NOT_HERE = "That crew isn't here.";
 const LINK = (slug: string) => `/crews/${slug}`;
 

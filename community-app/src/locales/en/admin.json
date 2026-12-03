@@ -442,7 +442,7 @@
       "description": "Local chapters, each with its own site: New York City, New Jersey, Chicago, Philadelphia, Orlando, Las Vegas, London, Paris, Bangkok and Brazil. Each starts closed. Turning this off hides them; nothing is deleted."
     },
     "independent_crews": {
-      "label": "Independent Crews",
+      "label": "indie crews",
       "description": "Standing teams of members who make projects and film challenges together, listed by the role each takes on. Any member can ask to start a crew; it shows only once you approve it in Admin, Crews, which opens its private group. Crews list gear, locations, resources and props, and share a calendar. A crew types where it’s based or works remotely; it has no chapter. Discover shows crews near a member (by the city on their profile, never device location) and crews looking for people like them. Starts off: only you see crews until you switch this on."
     },
     "guest_preview": {

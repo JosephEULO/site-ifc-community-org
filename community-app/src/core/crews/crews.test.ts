@@ -35,7 +35,7 @@ describe('crews in the preview', () => {
     expect(await listCrews(maya())).toEqual([]);
     expect(await getCrew(maya(), 'union-avenue-crew')).toBeNull();
     expect(await createCrew(maya(), { name: 'Brick City', tagline: '', about: '', homeBase: '', workMode: 'in_person', openRoles: [], invites: [] }))
-      .toEqual({ ok: false, errors: ['Independent Crews are switched off right now.'] });
+      .toEqual({ ok: false, errors: ['indie crews are switched off right now.'] });
     expect((await listCrews(admin())).map((c) => c.name)).toEqual(['Anywhere Post', 'Kings County Shorts', 'Union Avenue Crew']);
     expect((await listCrews(admin(), 'pending')).map((c) => c.name)).toEqual(['Hudson Line Films']);
   });

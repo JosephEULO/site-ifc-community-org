@@ -69,7 +69,7 @@ export function CrewsPage() {
   return (
     <div>
       <CrewsOffNote />
-      <PageHeader eyebrow={t('eyebrow')} title={t('title')} actions={<ButtonLink to="/crews/new">{t('start')}</ButtonLink>}>{t('intro')}</PageHeader>
+      <PageHeader eyebrow={t('directoryEyebrow')} title={t('title')} actions={<ButtonLink to="/crews/new">{t('start')}</ButtonLink>}>{t('intro')}</PageHeader>
       <Invites />
       <div role="search" aria-label={t('filtersLabel')} className="mb-6 flex flex-wrap items-end gap-3">
         <label className="flex min-w-[12rem] flex-1 flex-col gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{t('filterName')}

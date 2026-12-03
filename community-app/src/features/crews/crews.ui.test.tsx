@@ -35,13 +35,13 @@ describe('independent crews', () => {
     cleanup();
     renderAt('/discover');
     await screen.findByRole('heading', { level: 1, name: 'Discover' }, W).catch(() => null);
-    expect(screen.queryByRole('heading', { name: 'Crews near you' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Crews looking for you' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'indie crews near you' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'indie crews looking for you' })).not.toBeInTheDocument();
     cleanup();
     useSession.setState({ accountId: 'admin' });
     expect(visibleModules(buildViewer('m-joseph')).some((m) => m.id === 'crews')).toBe(true);
     renderAt('/crews');
-    expect(await screen.findByText('Independent Crews are switched off, so only you can see them.', undefined, W)).toBeInTheDocument();
+    expect(await screen.findByText('indie crews are switched off, so only you can see them.', undefined, W)).toBeInTheDocument();
     const list = await screen.findByRole('list', { name: 'Crews' }, W);
     expect(within(list).getAllByRole('heading').map((h) => h.textContent)).toEqual(['Anywhere Post', 'Kings County Shorts', 'Union Avenue Crew']);
   });
@@ -151,9 +151,9 @@ describe('independent crews', () => {
     useSession.setState({ accountId: 'member' });
     const user = userEvent.setup();
     renderAt('/discover');
-    const near = await screen.findByRole('list', { name: 'Crews near you' }, W);
+    const near = await screen.findByRole('list', { name: 'indie crews near you' }, W);
     expect(within(near).getByText('Union Avenue Crew')).toBeInTheDocument();
-    const forMe = screen.getByRole('list', { name: 'Crews looking for you' });
+    const forMe = screen.getByRole('list', { name: 'indie crews looking for you' });
     expect(within(forMe).getByText('Looking for: Cinematographer')).toBeInTheDocument();
     await user.click(within(forMe).getByRole('button', { name: 'Ask to join Union Avenue Crew' }));
     const dialog = await screen.findByRole('dialog', { name: 'Ask to join Union Avenue Crew' }, W);
@@ -164,8 +164,8 @@ describe('independent crews', () => {
     renderAt('/discover');
     await screen.findByRole('heading', { level: 1, name: 'Discover' }, W).catch(() => null);
     await new Promise((r) => setTimeout(r, 50));
-    expect(screen.queryByRole('heading', { name: 'Crews near you' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Crews looking for you' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'indie crews near you' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'indie crews looking for you' })).not.toBeInTheDocument();
   });
 
   it('lets a crew’s Producer enter a challenge for the crew, and shows the crew on the entry', { timeout: 20000 }, async () => {
