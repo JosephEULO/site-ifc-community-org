@@ -28,6 +28,7 @@ import { moduleOn } from '../modules.js';
 import { demoOn } from '../profiles.js';
 import { sha256Hex } from '../actor.js';
 import { Problems, btrim, chars, pictureProblem, handleFromName, nextFreeHandle, isReservedHandle } from '../rules/profile.js';
+import { askWithFailover, failoverOn, planChain, NoFreeAiLeft } from './aiFailover.js';
 import { cleanRichText, richTextProblems, mentionedHandles, tagsIn, detectLang } from '../rules/content.js';
 import { viewerOf, byIds } from '../posts.js';
 import { moduleAccessFor } from './community.js';
@@ -84,7 +85,8 @@ const isAiProvider = (v) => v === 'anthropic' || v === 'openai' || v === 'gemini
 const keyFor = (env, provider) => { const v = env[AI_KEY_NAME[provider]]; return typeof v === 'string' && v.trim() !== '' ? v.trim() : null; };
 
 export class AiError extends Error {
-  constructor(message, status) { super(message); this.status = status; }
+  /** `limit` holds what a provider said about when its free use comes back: retryAfterSeconds, resetAt (a Date), daily. */
+  constructor(message, status, limit = {}) { super(message); this.status = status; Object.assign(this, limit); }
 }
 
 const ANTHROPIC_VERSION = '2026-10-21';
@@ -150,8 +152,15 @@ function geminiRequest(req, model, apiKey) {
     },
   };
 }
+/** What Google says about a used-up quota: the delay in RetryInfo, and whether the quota is a per-day one. */
+function geminiLimit(b) {
+  const details = Array.isArray(b?.error?.details) ? b.error.details : [];
+  const delay = details.map((d) => d?.retryDelay).find((d) => typeof d === 'string' && /^\d+(\.\d+)?s$/.test(d));
+  const daily = details.some((d) => Array.isArray(d?.violations) && d.violations.some((v) => /PerDay/i.test(String(v?.quotaId ?? ''))));
+  return { ...(delay ? { retryAfterSeconds: Number(delay.slice(0, -1)) } : {}), daily };
+}
 function readGemini(status, b) {
-  if (status !== 200 || !b) throw new AiError(`Google Gemini didn’t answer (${status}).`, status);
+  if (status !== 200 || !b) throw new AiError(`Google Gemini didn’t answer (${status}).`, status, geminiLimit(b));
   const usage = { inputTokens: b.usageMetadata?.promptTokenCount ?? 0, outputTokens: (b.usageMetadata?.candidatesTokenCount ?? 0) + (b.usageMetadata?.thoughtsTokenCount ?? 0) };
   const c = b.candidates?.[0];
   if (b.promptFeedback?.blockReason || !c) return { text: '', toolCalls: [], stop: 'refused', usage };
@@ -163,8 +172,41 @@ function readGemini(status, b) {
   return { text, toolCalls, stop, usage };
 }
 
+/**
+ * The free AIs that take OpenAI's Chat Completions shape (the free AI switcher, aiFailover.js): Groq, OpenRouter and
+ * Cloudflare Workers AI's OpenAI-compatible endpoint. `creds.accountId` is Workers AI's account.
+ */
+const COMPATIBLE = {
+  groq: { name: 'Groq', url: () => 'https://api.groq.com/openai/v1/chat/completions' },
+  openrouter: { name: 'OpenRouter', url: () => 'https://openrouter.ai/api/v1/chat/completions' },
+  workers_ai: { name: 'Cloudflare Workers AI', url: (c) => `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(c.accountId ?? '')}/ai/v1/chat/completions` },
+};
+/** When a provider's headers say it comes back: retry-after (seconds), or OpenRouter's X-RateLimit-Reset (ms since 1970). */
+function headerLimit(res) {
+  const ra = Number(res.headers.get('retry-after'));
+  const reset = Number(res.headers.get('x-ratelimit-reset'));
+  return { ...(Number.isFinite(ra) && ra > 0 ? { retryAfterSeconds: ra } : {}), ...(Number.isFinite(reset) && reset > 1e12 ? { resetAt: new Date(reset) } : {}) };
+}
+async function generateCompatible(provider, model, creds, req) {
+  const p = COMPATIBLE[provider];
+  let res;
+  try {
+    res = await fetch(p.url(creds), {
+      method: 'POST', headers: { Authorization: `Bearer ${creds.apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model, max_tokens: req.maxTokens * THINKING_ROOM, messages: [{ role: 'system', content: req.system }, ...req.messages],
+        ...(req.tools?.length ? { tools: req.tools.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.parameters } })), tool_choice: 'auto' } : {}),
+      }),
+    });
+  } catch { throw new AiError(`${p.name} didn’t answer.`); }
+  const body = await res.json().catch(() => null);
+  if (res.status !== 200 || !body?.choices?.[0]) throw new AiError(`${p.name} didn’t answer (${res.status}).`, res.status, headerLimit(res));
+  return readOpenai(200, body);
+}
+
 /** generate() from _shared/ai.ts: ask the provider; throws AiError when it doesn't answer usably. */
-export async function generate(provider, model, apiKey, req) {
+export async function generate(provider, model, apiKey, req, creds = null) {
+  if (COMPATIBLE[provider]) return generateCompatible(provider, model, creds ?? { apiKey }, req);
   if (provider === 'anthropic') {
     let res;
     try {
@@ -227,8 +269,9 @@ async function providerConfig(env) {
 async function usageStatement(env, feature, calls, inputTokens, outputTokens, provider = null) {
   const a = await aiRow(env);
   const p = isAiProvider(provider) ? provider : null;
-  const ip = p ? a[`${p}_input_price`] : aiCurrent(a).inputPrice;
-  const op = p ? a[`${p}_output_price`] : aiCurrent(a).outputPrice;
+  // 'free': answered by a free AI through the switcher, so it costs nothing (the tokens still count).
+  const ip = provider === 'free' ? 0 : p ? a[`${p}_input_price`] : aiCurrent(a).inputPrice;
+  const op = provider === 'free' ? 0 : p ? a[`${p}_output_price`] : aiCurrent(a).outputPrice;
   const din = Math.max(Number(inputTokens) || 0, 0);
   const dout = Math.max(Number(outputTokens) || 0, 0);
   const cost = (din * ip + dout * op) / 1e6;
@@ -1066,7 +1109,7 @@ async function queueEmailStatement(env, template, recipient, data) {
 }
 
 /** public.guide_store_output: checks the words again, then posts, comments, messages or queues the email. Answers the outcome. */
-async function storeOutput(env, jobId, body, inputTokens = 0, outputTokens = 0) {
+async function storeOutput(env, jobId, body, inputTokens = 0, outputTokens = 0, pricedAs = undefined) {
   const j = await env.DB.prepare('select * from guide_jobs where id = ?1').bind(jobId).first();
   if (!j) throw new Error('Job not found.');
   const ctx = await jobContext(env);
@@ -1074,7 +1117,7 @@ async function storeOutput(env, jobId, body, inputTokens = 0, outputTokens = 0) 
   const g = ctx.guides.get(j.guide_id);
   if (j.status !== 'working') return 'skipped: not claimed';
   // Count the tokens whatever happens next, at the provider that wrote them.
-  if ((inputTokens ?? 0) > 0 || (outputTokens ?? 0) > 0) await (await usageStatement(env, 'guide', 1, inputTokens, outputTokens, g?.provider)).run();
+  if ((inputTokens ?? 0) > 0 || (outputTokens ?? 0) > 0) await (await usageStatement(env, 'guide', 1, inputTokens, outputTokens, pricedAs !== undefined ? pricedAs : g?.provider)).run();
   ctx.spend = await spendThisMonth(env);
   const problem = await jobProblem(env, j, ctx);
   if (problem?.startsWith('skip:')) {
@@ -1417,31 +1460,59 @@ async function siteProvider(env) {
   return { provider: isAiProvider(c.provider) ? c.provider : 'anthropic', model: String(c.model ?? 'claude-haiku-5-5') };
 }
 
-/** One job through the AI and back: what community-guide and guide-chat do for each job. */
-async function answerJob(env, job, site) {
-  const use = job.provider && job.model ? { provider: job.provider, model: job.model } : site;
-  const apiKey = keyFor(env, use.provider);
-  if (!apiKey) {
-    await releaseJob(env, job.jobId, guideNotConnected(use.provider));
-    return { outcome: 'not_connected', provider: use.provider };
+// The free AI switcher's words (aiFailover.js), for the log and the Super Admin.
+const NO_FREE_AI_KEY = 'Not connected yet: no AI in the free AI switcher has its key.';
+const restingNote = (nextBack) => `Every AI in the free AI switcher is used up for now${nextBack ? `; the first is back at ${nextBack}` : ''}.`;
+
+/**
+ * Asks for an answer: through the free AI switcher while its switch is on, else from one provider as before. Answers
+ * { result, pricedAs } or { stop: { outcome, error } } when nothing could be asked or nobody answered.
+ */
+async function askAi(env, { feature, pinned, fallback, req }) {
+  if (await failoverOn(env)) {
+    try {
+      const r = await askWithFailover(env, { feature, pinned, ai: await aiRow(env) }, (provider, model, creds) => generate(provider, model, creds.apiKey, req, creds));
+      return { result: r.result, pricedAs: r.free ? 'free' : r.provider };
+    } catch (e) {
+      if (!(e instanceof NoFreeAiLeft)) throw e;
+      return { stop: e.anyConnected ? { outcome: 'all_resting', error: restingNote(e.nextBack) } : { outcome: 'not_connected', error: NO_FREE_AI_KEY } };
+    }
   }
-  let result;
+  const use = pinned ?? fallback;
+  const apiKey = keyFor(env, use.provider);
+  if (!apiKey) return { stop: { outcome: 'not_connected', error: null, provider: use.provider } };
   try {
-    const messages = job.kind === 'chat' ? chatMessages(job) : [{ role: 'user', content: userPrompt(job) }];
-    result = await generate(use.provider, use.model, apiKey, { system: guideSystemPrompt(job), messages, maxTokens: MAX_GUIDE_TOKENS });
+    return { result: await generate(use.provider, use.model, apiKey, req), pricedAs: pinned?.provider ?? null };
   } catch (e) {
     const status = e instanceof AiError ? e.status : undefined;
-    await releaseJob(env, job.jobId, `The AI didn’t answer${status ? ` (${status})` : ''}.`);
-    return { outcome: 'api_error' };
+    return { stop: { outcome: 'api_error', status } };
   }
+}
+
+/** One job through the AI and back: what community-guide and guide-chat do for each job. */
+async function answerJob(env, job, site) {
+  const pinned = job.provider && job.model ? { provider: job.provider, model: job.model } : null;
+  const messages = job.kind === 'chat' ? chatMessages(job) : [{ role: 'user', content: userPrompt(job) }];
+  const asked = await askAi(env, { feature: 'guide', pinned, fallback: site, req: { system: guideSystemPrompt(job), messages, maxTokens: MAX_GUIDE_TOKENS } });
+  if (asked.stop) {
+    const st = asked.stop;
+    if (st.outcome === 'api_error') {
+      await releaseJob(env, job.jobId, `The AI didn’t answer${st.status ? ` (${st.status})` : ''}.`);
+      return { outcome: 'api_error' };
+    }
+    const error = st.error ?? guideNotConnected(st.provider);
+    await releaseJob(env, job.jobId, error);
+    return { outcome: st.outcome, provider: st.provider, error };
+  }
+  const { result, pricedAs } = asked;
   const reply = readGuideResult(result, job);
   if (!reply.text) {
     // Nothing is stored, but the tokens still count against the spend limit (public.record_ai_usage).
-    await (await usageStatement(env, 'guide', 0, result.usage.inputTokens, result.usage.outputTokens, job.provider ?? null)).run();
+    await (await usageStatement(env, 'guide', 0, result.usage.inputTokens, result.usage.outputTokens, pricedAs)).run();
     await releaseJob(env, job.jobId, reply.refused ? 'The AI declined or was cut off.' : 'The AI wrote nothing.');
     return { outcome: 'nothing_written' };
   }
-  return { outcome: String(await storeOutput(env, job.jobId, reply.text, result.usage.inputTokens, result.usage.outputTokens)) };
+  return { outcome: String(await storeOutput(env, job.jobId, reply.text, result.usage.inputTokens, result.usage.outputTokens, pricedAs)) };
 }
 
 /**
@@ -1450,12 +1521,17 @@ async function answerJob(env, job, site) {
  */
 export async function runGuideJobs(env) {
   const site = await siteProvider(env);
-  if (!keyFor(env, site.provider)) return { status: 503, body: { error: guideNotConnected(site.provider), connected: false, provider: site.provider } };
+  if (await failoverOn(env)) {
+    // The switcher: run when some AI in it has its key, even if all are resting (each job then waits, as below).
+    const plan = await planChain(env, { ai: await aiRow(env) });
+    if (!plan.anyConnected) return { status: 503, body: { error: NO_FREE_AI_KEY, connected: false, provider: 'ai_failover' } };
+    if (!plan.ready.length) return { status: 503, body: { error: restingNote(plan.nextBack), connected: true, resting: true, provider: 'ai_failover' } };
+  } else if (!keyFor(env, site.provider)) return { status: 503, body: { error: guideNotConnected(site.provider), connected: false, provider: site.provider } };
   const planned = await planJobs(env);
   const { jobs, waiting } = await claimJobs(env, 5);
   const results = [];
   for (const job of jobs) results.push({ jobId: job.jobId, outcome: (await answerJob(env, job, site)).outcome });
-  return { status: 200, body: { connected: true, provider: site.provider, planned, waiting, results } };
+  return { status: 200, body: { connected: true, provider: (await failoverOn(env)) ? 'ai_failover' : site.provider, planned, waiting, results } };
 }
 
 /** POST /guide/run: the job runner, by hand (the Super Admin). */
@@ -1475,7 +1551,8 @@ async function answerChat({ env, actor, request }) {
   if (!claimed) return json({ outcome: 'nothing_to_do' });
   if (!claimed.job) return json({ outcome: 'waiting', waiting: claimed.waiting ?? null });
   const r = await answerJob(env, claimed.job, site);
-  if (r.outcome === 'not_connected') return json({ error: guideNotConnected(r.provider), connected: false }, 503);
+  if (r.outcome === 'not_connected') return json({ error: r.error ?? guideNotConnected(r.provider), connected: false }, 503);
+  if (r.outcome === 'all_resting') return json({ outcome: 'all_resting', error: r.error, connected: true }, 503);
   if (r.outcome === 'api_error') return json({ outcome: 'api_error' }, 502);
   return json({ outcome: r.outcome });
 }
@@ -1628,7 +1705,7 @@ async function helperUnavailable(env, conversation, note) {
 }
 
 /** public.add_helper_message: the helper's reply, counted as one support call. */
-async function addHelperMessage(env, conversation, body, inputTokens, outputTokens) {
+async function addHelperMessage(env, conversation, body, inputTokens, outputTokens, pricedAs = null) {
   const text = supportText(body);
   if (text === '') return;
   const c = await env.DB.prepare('select id, member_id from support_conversations where id = ?1').bind(conversation).first();
@@ -1638,7 +1715,7 @@ async function addHelperMessage(env, conversation, body, inputTokens, outputToke
     env.DB.prepare("insert into support_messages (conversation_id, author_kind, body, created_at) values (?1, 'helper', ?2, ?3)").bind(c.id, text, at),
     env.DB.prepare('update support_conversations set last_message_at = ?2 where id = ?1').bind(c.id, at),
     helperLog(env, c.member_id, text),
-    await usageStatement(env, 'support', 1, inputTokens, outputTokens),
+    await usageStatement(env, 'support', 1, inputTokens, outputTokens, pricedAs),
   ]);
 }
 
@@ -1665,26 +1742,32 @@ async function supportHelper({ env, actor, params }) {
   const { provider: cfgProvider, model: cfgModel } = await providerConfig(env);
   const provider = isAiProvider(cfgProvider) ? cfgProvider : 'anthropic';
   const model = String(cfgModel ?? ctx.model);
-  const apiKey = keyFor(env, provider);
-  if (!ctx.allowed || !apiKey) {
-    const note = unavailableNote(ctx.reason, Boolean(apiKey));
+  const switcher = await failoverOn(env);
+  let connected;
+  if (switcher) {
+    connected = (await planChain(env, { ai: await aiRow(env) })).anyConnected;
+  } else connected = Boolean(keyFor(env, provider));
+  if (!ctx.allowed || !connected) {
+    const note = unavailableNote(ctx.reason, connected);
     if (note && ctx.reason !== 'paused' && ctx.reason !== 'closed' && ctx.reason !== 'nothing_new') await helperUnavailable(env, conversation, note);
-    return json({ answered: false, reason: apiKey ? ctx.reason : 'not_connected', ...(apiKey ? {} : { error: supportNotConnected(provider) }) });
+    return json({ answered: false, reason: connected ? ctx.reason : 'not_connected', ...(connected ? {} : { error: switcher ? NO_FREE_AI_KEY : supportNotConnected(provider) }) });
   }
   const siteUrl = String(env.APP_ORIGIN ?? '').split(',')[0]?.trim() || 'https://community.theindiefilmcollective.org';
   const turns = helperTurns(ctx.messages);
   if (!turns.length) return json({ answered: false, reason: 'nothing_new' });
-  let result;
-  try {
-    result = await generate(provider, model, apiKey, { system: helperSystemPrompt(ctx, siteUrl), messages: turns, maxTokens: MAX_HELPER_TOKENS, tools: SUPPORT_TOOLS });
-  } catch (e) {
+  const asked = await askAi(env, {
+    feature: 'support', pinned: null, fallback: { provider, model },
+    req: { system: helperSystemPrompt(ctx, siteUrl), messages: turns, maxTokens: MAX_HELPER_TOKENS, tools: SUPPORT_TOOLS },
+  });
+  if (asked.stop) {
     await helperUnavailable(env, conversation, 'The support helper couldn’t answer just now, so a person from the team will reply here.');
-    return json({ answered: false, reason: 'api_error', status: e instanceof AiError ? e.status : undefined }, 502);
+    return json({ answered: false, reason: asked.stop.outcome === 'all_resting' ? 'all_resting' : 'api_error', status: asked.stop.status }, 502);
   }
+  const { result, pricedAs } = asked;
   const reply = readHelperResult(result, siteUrl);
   if (reply.bug) await helperFilesBug(env, conversation, reply.bug);
-  if (reply.text) await addHelperMessage(env, conversation, reply.text, result.usage.inputTokens, result.usage.outputTokens);
-  else await (await usageStatement(env, 'support', 0, result.usage.inputTokens, result.usage.outputTokens)).run();
+  if (reply.text) await addHelperMessage(env, conversation, reply.text, result.usage.inputTokens, result.usage.outputTokens, pricedAs);
+  else await (await usageStatement(env, 'support', 0, result.usage.inputTokens, result.usage.outputTokens, pricedAs)).run();
   if (reply.wantsPerson) await helperUnavailable(env, conversation, HANDOFF_NOTE);
   return json({ answered: Boolean(reply.text), filedBug: Boolean(reply.bug), handedToPerson: reply.wantsPerson });
 }
