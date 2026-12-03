@@ -1474,6 +1474,8 @@ async function askAi(env, { feature, pinned, fallback, req }) {
       const r = await askWithFailover(env, { feature, pinned, ai: await aiRow(env) }, (provider, model, creds) => generate(provider, model, creds.apiKey, req, creds));
       return { result: r.result, pricedAs: r.free ? 'free' : r.provider };
     } catch (e) {
+      // A request no AI could take (400, 413, 422) comes back as the AI's error, as it does with the switch off.
+      if (e instanceof AiError) return { stop: { outcome: 'api_error', status: e.status } };
       if (!(e instanceof NoFreeAiLeft)) throw e;
       return { stop: e.anyConnected ? { outcome: 'all_resting', error: restingNote(e.nextBack) } : { outcome: 'not_connected', error: NO_FREE_AI_KEY } };
     }
@@ -1482,7 +1484,8 @@ async function askAi(env, { feature, pinned, fallback, req }) {
   const apiKey = keyFor(env, use.provider);
   if (!apiKey) return { stop: { outcome: 'not_connected', error: null, provider: use.provider } };
   try {
-    return { result: await generate(use.provider, use.model, apiKey, req), pricedAs: pinned?.provider ?? null };
+    // Priced as before the switcher (Code check L3): left undefined, so each caller prices it the way it always did.
+    return { result: await generate(use.provider, use.model, apiKey, req), pricedAs: undefined };
   } catch (e) {
     const status = e instanceof AiError ? e.status : undefined;
     return { stop: { outcome: 'api_error', status } };
@@ -1508,7 +1511,7 @@ async function answerJob(env, job, site) {
   const reply = readGuideResult(result, job);
   if (!reply.text) {
     // Nothing is stored, but the tokens still count against the spend limit (public.record_ai_usage).
-    await (await usageStatement(env, 'guide', 0, result.usage.inputTokens, result.usage.outputTokens, pricedAs)).run();
+    await (await usageStatement(env, 'guide', 0, result.usage.inputTokens, result.usage.outputTokens, pricedAs !== undefined ? pricedAs : (job.provider ?? null))).run();
     await releaseJob(env, job.jobId, reply.refused ? 'The AI declined or was cut off.' : 'The AI wrote nothing.');
     return { outcome: 'nothing_written' };
   }

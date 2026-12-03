@@ -111,9 +111,13 @@ export function nextMidnight(tz, now = new Date()) {
 }
 
 /** Why a call failed: limit (free use used up), key (refused the key) or trouble (anything else). */
-export function failureKind(e) {
+export function failureKind(e, provider = null) {
   const s = e?.status;
-  if (s === 429 || s === 402) return 'limit';
+  // A request the AI can't take (too long, malformed): the next AI would refuse it too, so nobody rests (Code check L2).
+  if (s === 400 || s === 413 || s === 422) return 'request';
+  // 402 from OpenRouter is its free allowance used up; from Gemini or Workers AI it means billing trouble (Governor 140 L2).
+  if (s === 402) return provider === 'gemini' || provider === 'workers_ai' ? 'key' : 'limit';
+  if (s === 429) return 'limit';
   if (s === 401 || s === 403) return 'key';
   return 'trouble';
 }
@@ -153,19 +157,13 @@ export async function askWithFailover(env, { feature, pinned = null, ai = null }
   let failures = 0;
   for (const step of plan.ready) {
     const creds = credentialsFor(env, step.provider);
+    let result;
     try {
-      const result = await call(step.provider, step.model, creds);
-      const last = await env.DB.prepare("select provider from ai_failover_log where event = 'answered' order by id desc limit 1").first();
-      const out = [
-        env.DB.prepare(`insert into ai_failover_state (provider, last_used_at) values (?1, ?2)
-          on conflict (provider) do update set last_used_at = excluded.last_used_at, resting_until = null, reason = null`).bind(step.provider, nowIso()),
-      ];
-      if (failures > 0 || last?.provider !== step.provider) out.push(logStatement(env, step.provider, 'answered', feature, step.model), pruneStatement(env));
-      await env.DB.batch(out);
-      return { result, provider: step.provider, model: step.model, free: FREE_AIS.includes(step.provider) };
+      result = await call(step.provider, step.model, creds);
     } catch (e) {
+      const kind = failureKind(e, step.provider);
+      if (kind === 'request') throw e;
       failures += 1;
-      const kind = failureKind(e);
       const until = restUntil(step.provider, kind, e).toISOString();
       await env.DB.batch([
         env.DB.prepare(`insert into ai_failover_state (provider, resting_until, reason, last_failed_at) values (?1, ?2, ?3, ?4)
@@ -174,7 +172,20 @@ export async function askWithFailover(env, { feature, pinned = null, ai = null }
         logStatement(env, step.provider, kind, feature, `${e?.status ? `${e.status}; ` : ''}back ${until}`),
         pruneStatement(env),
       ]);
+      continue;
     }
+    // The bookkeeping comes after the answer, outside the try: a D1 hiccup here never throws a good answer away or asks
+    // the next AI as well (Code check L1).
+    try {
+      const last = await env.DB.prepare("select provider from ai_failover_log where event = 'answered' order by id desc limit 1").first();
+      const out = [
+        env.DB.prepare(`insert into ai_failover_state (provider, last_used_at) values (?1, ?2)
+          on conflict (provider) do update set last_used_at = excluded.last_used_at, resting_until = null, reason = null`).bind(step.provider, nowIso()),
+      ];
+      if (failures > 0 || last?.provider !== step.provider) out.push(logStatement(env, step.provider, 'answered', feature, step.model), pruneStatement(env));
+      await env.DB.batch(out);
+    } catch { /* the answer still goes back */ }
+    return { result, provider: step.provider, model: step.model, free: FREE_AIS.includes(step.provider) };
   }
   const after = await planChain(env, { pinned, ai });
   await env.DB.batch([logStatement(env, 'none', 'none_left', feature, after.nextBack ? `first back ${after.nextBack}` : ''), pruneStatement(env)]);

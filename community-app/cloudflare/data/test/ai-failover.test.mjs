@@ -250,4 +250,20 @@ test('when used-up AIs come back, and how failures are read', () => {
   assert.equal(restUntil('groq', 'limit', { retryAfterSeconds: 999999 }, now).getTime(), now.getTime() + 26 * 3600e3, 'never longer than 26 hours');
   assert.equal(restUntil('groq', 'trouble', {}, now).getTime(), now.getTime() + 120e3);
   assert.deepEqual([429, 402, 401, 403, 500, undefined].map((status) => failureKind({ status })), ['limit', 'limit', 'key', 'key', 'trouble', 'trouble']);
+  assert.deepEqual([400, 413, 422].map((status) => failureKind({ status })), ['request', 'request', 'request'], 'a bad request rests nobody');
+  assert.deepEqual(['openrouter', 'groq', 'gemini', 'workers_ai'].map((p) => failureKind({ status: 402 }, p)), ['limit', 'limit', 'key', 'key'], '402 is billing trouble for Gemini and Workers AI');
+});
+
+test('a request no AI could take (400) rests nobody and asks nobody else', async () => {
+  reset();
+  await switchOn(true);
+  await w.db.prepare('delete from ai_failover_state').run();
+  answers['generativelanguage.googleapis.com'] = () => ({ status: 400, body: { error: { code: 400, message: 'Request too long' } } });
+  calls.length = 0;
+  const { r } = await chat(ana);
+  assert.equal(r.status, 502);
+  assert.equal(r.body.outcome, 'api_error');
+  assert.deepEqual(calls.map((c) => c.host), ['generativelanguage.googleapis.com'], 'Groq was not asked');
+  assert.equal((await all('select * from ai_failover_state where resting_until is not null')).length, 0);
+  reset();
 });
