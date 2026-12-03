@@ -41,6 +41,84 @@ const run = async (fn) => {
 const refuse = (message) => { throw new Problems([message]); };
 const isId = (s) => typeof s === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 const parse = (s) => { if (s == null) return null; if (typeof s !== 'string') return s; try { return JSON.parse(s); } catch { return null; } };
+
+// Guide Skills and guide Memory (migration 0032) ----------------------------------------------------------------------
+// Each switch starts off, and a missing row also reads as off (unlike moduleOn, where a missing row means on).
+const switchedOn = async (env, id) => (await env.DB.prepare('select enabled from community_modules where id = ?1').bind(id).first())?.enabled === 1;
+export const guideSkillsOn = (env) => switchedOn(env, 'guide_skills');
+export const guideMemoryOn = (env) => switchedOn(env, 'guide_memory');
+export const MAX_SKILLS = 12;
+export const MAX_MEMORIES = 8;
+/** A guide's skills as stored: a JSON list of short names. */
+const skillsOf = (g) => { const v = parse(g?.skills); return Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x.trim() !== '') : []; };
+/** The skills a Super Admin typed, cleaned: trimmed, one space between words, no repeats. Throws the words to show. */
+export function cleanSkills(list) {
+  if (!Array.isArray(list)) refuse('List the skills as short names.');
+  const out = [];
+  for (const raw of list) {
+    const name = btrim(asText(raw) ?? '').replace(/\s+/g, ' ');
+    if (name === '') continue;
+    if (chars(name) < 2 || chars(name) > 40) refuse('Give each skill 2 to 40 characters.');
+    if (/https?:|www\.|[<>]/i.test(name)) refuse('A skill is a short name, without links.');
+    if (claimsToBeHuman(name)) refuse('A guide is always an AI. Its skills can\'t say it\'s a person.');
+    if (!out.some((x) => x.toLowerCase() === name.toLowerCase())) out.push(name);
+  }
+  if (out.length > MAX_SKILLS) refuse(`A guide can have up to ${MAX_SKILLS} skills.`);
+  return out;
+}
+
+/*
+ * What a memory note may never hold: health, money, family and private life, beliefs, the law, or a way to reach anyone.
+ * The guide is told the same; this is the check after it. A note that trips it is dropped, not shortened.
+ */
+const PRIVATE_WORDS = [
+  // health
+  'health', 'ill', 'illness', 'sick', 'disease', 'diagnos\\w*', 'therap\\w*', 'medic\\w*', 'pills?', 'doctors?', 'hospital\\w*', 'surgery', 'cancer',
+  'depress\\w*', 'anxi\\w*', 'adhd', 'autis\\w*', 'pregnan\\w*', 'disab\\w*', 'injur\\w*', 'mental', 'rehab', 'addict\\w*', 'sober\\w*', 'suicid\\w*',
+  // money (a film's budget, gear rental or screen credit is film work and may stay)
+  'money', 'salary', 'income', 'wages?', 'debts?', 'loans?', 'mortgage', 'broke', 'bank\\w*', 'credit\\s+(?:cards?|scores?)', 'owes?', 'owed', 'savings', 'unemploy\\w*', 'paycheck',
+  // family and private life
+  'wife', 'husband', 'spouse', 'divorc\\w*', 'girlfriend', 'boyfriend', 'dating', 'pregnant', 'kids?', 'children', 'son', 'daughter', 'married', 'marriage',
+  // beliefs, identity, the law
+  'relig\\w*', 'church', 'mosque', 'synagogue', 'politic\\w*', 'vot\\w+', 'gay', 'lesbian', 'trans', 'queer', 'sexual\\w*', 'immigra\\w*', 'visa',
+  'arrest\\w*', 'police', 'court', 'lawsuit', 'prison', 'jail',
+].join('|');
+const PRIVATE_RE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${PRIVATE_WORDS})(?![\\p{L}\\p{N}])`, 'iu');
+/** Why a memory note can't be kept, or null. */
+export function memoryNoteProblem(note) {
+  const n = String(note ?? '').trim();
+  if (chars(n) < 3 || chars(n) > 160) return 'length';
+  if (/[@<>]|https?:|www\./i.test(n)) return 'contact';
+  if (/[$€£¥]|\b\d[\d,.]*\s*(k|usd|dollars?|euros?|pounds?)\b/i.test(n)) return 'money';
+  if (/\d[\d\s().-]{6,}\d/.test(n)) return 'contact';
+  if (PRIVATE_RE.test(n)) return 'private';
+  return null;
+}
+/** The guide's reply with its "REMEMBER:" lines taken out, and the notes those lines held (at most two kept). */
+export function splitMemory(text) {
+  const notes = [];
+  const kept = [];
+  for (const line of String(text ?? '').split('\n')) {
+    const m = /^\s*[-*]?\s*REMEMBER\s*:\s*(.*)$/i.exec(line);
+    if (m) { const n = m[1].trim().replace(/\s+/g, ' '); if (n) notes.push(n); } else kept.push(line);
+  }
+  return { text: kept.join('\n').trim(), notes: notes.filter((n) => memoryNoteProblem(n) === null).slice(0, 2) };
+}
+/** A member's notes with one guide, newest first. */
+const memoriesOf = async (env, guideId, profileId) => (await env.DB.prepare(`select id, note, created_at from guide_memories
+  where guide_id = ?1 and profile_id = ?2 order by created_at desc, id desc limit ?3`).bind(guideId, profileId, MAX_MEMORIES).all()).results;
+/** New notes for a member, skipping ones already kept, then only the newest MAX_MEMORIES stay. */
+function rememberStatements(env, guideId, profileId, notes, existing) {
+  const have = new Set(existing.map((r) => r.note.toLowerCase()));
+  const fresh = notes.filter((n) => !have.has(n.toLowerCase()));
+  if (!fresh.length) return [];
+  const now = nowIso();
+  return [
+    ...fresh.map((n) => env.DB.prepare('insert into guide_memories (guide_id, profile_id, note, created_at) values (?1, ?2, ?3, ?4)').bind(guideId, profileId, n, now)),
+    env.DB.prepare(`delete from guide_memories where guide_id = ?1 and profile_id = ?2 and id not in
+      (select id from guide_memories where guide_id = ?1 and profile_id = ?2 order by created_at desc, id desc limit ?3)`).bind(guideId, profileId, MAX_MEMORIES),
+  ];
+}
 /** Postgres left(): the first n characters. */
 const left = (s, n) => [...String(s ?? '')].slice(0, n).join('');
 /** jsonb ->> */
@@ -364,7 +442,7 @@ async function guideJsons(env, guides) {
     const n = c.get(g.id) ?? {};
     return {
       id: g.id, isDefault: g.is_default === 1, guideOn: g.guide_on === 1, scope: g.scope, instructions: g.instructions, tonePreset: g.tone_preset,
-      personality: g.personality, provider: g.provider, model: g.model, welcomeOn: g.welcome_on === 1, introductionsOn: g.introductions_on === 1,
+      personality: g.personality, skills: skillsOf(g), provider: g.provider, model: g.model, welcomeOn: g.welcome_on === 1, introductionsOn: g.introductions_on === 1,
       startersOn: g.starters_on === 1, nudgesOn: g.nudges_on === 1, milestonesOn: g.milestones_on === 1, repliesOn: g.replies_on === 1,
       quietRepliesOn: g.quiet_replies_on === 1, spaceWelcomeOn: g.space_welcome_on === 1, chatOn: g.chat_on === 1, welcomeEmailOn: g.welcome_email_on === 1,
       checkinEmailOn: g.checkin_email_on === 1, nudgeAfterHours: g.nudge_after_hours, quietAfterHours: g.quiet_after_hours,
@@ -441,6 +519,7 @@ async function guidePatchStatements(env, actor, g, settings) {
     if (prov === 'gemini' && (mdl ?? '') !== '' && !/^gemini-[a-z0-9.-]{3,60}$/.test(mdl)) refuse('A Gemini model name starts with gemini-.');
   }
   if (has(st, 'spaceIds') && (await touchesLab(env, st.spaceIds))) refuse('The guide never acts in Indie Film Lab.');
+  const skills = has(st, 'skills') ? JSON.stringify(cleanSkills(st.skills)) : (g.skills ?? '[]');
   const b = (k, cur) => (asText(st[k]) === null ? cur : pgBool(asText(st[k])));
   const i = (k, cur) => (asText(st[k]) === null ? cur : pgInt(asText(st[k])));
   const next = {
@@ -466,11 +545,11 @@ async function guidePatchStatements(env, actor, g, settings) {
   const out = [env.DB.prepare(`update guides set guide_on = ?2, scope = ?3, instructions = ?4, tone_preset = ?5, personality = ?6, provider = ?7, model = ?8,
       welcome_on = ?9, introductions_on = ?10, starters_on = ?11, nudges_on = ?12, milestones_on = ?13, replies_on = ?14, quiet_replies_on = ?15,
       space_welcome_on = ?16, chat_on = ?17, welcome_email_on = ?18, checkin_email_on = ?19, nudge_after_hours = ?20, quiet_after_hours = ?21,
-      introductions_per_week = ?22, starters_per_week = ?23, checkin_after_days = ?24, updated_at = ?25, updated_by = ?26 where id = ?1`)
+      introductions_per_week = ?22, starters_per_week = ?23, checkin_after_days = ?24, updated_at = ?25, updated_by = ?26, skills = ?27 where id = ?1`)
     .bind(g.id, next.guide_on, next.scope, next.instructions, next.tone_preset, next.personality, next.provider, next.model, next.welcome_on, next.introductions_on,
       next.starters_on, next.nudges_on, next.milestones_on, next.replies_on, next.quiet_replies_on, next.space_welcome_on, next.chat_on, next.welcome_email_on,
       next.checkin_email_on, next.nudge_after_hours, next.quiet_after_hours, next.introductions_per_week, next.starters_per_week, next.checkin_after_days,
-      nowIso(), actor.id)];
+      nowIso(), actor.id, skills)];
   if (nm !== null) out.push(env.DB.prepare('update profiles set display_name = ?2 where id = ?1').bind(g.profile_id, nm));
   if (has(st, 'bio')) out.push(env.DB.prepare('update profiles set bio = ?2, lang = ?3 where id = ?1').bind(g.profile_id, btrim(asText(st.bio) ?? ''), detectLang(btrim(asText(st.bio) ?? ''))),
     env.DB.prepare("delete from content_translations where kind = 'profile' and item_id = ?1").bind(g.profile_id));
@@ -761,6 +840,32 @@ async function myGuideChats({ env, actor }) {
   return json(rows.map((r) => ({ guide: r.guide, at: r.at, from: r.sender, body: r.body })));
 }
 
+/**
+ * GET /guide/memory/:id: the notes a guide (by its profile id) keeps about you, newest first. Shown while the switch is
+ * off too, so a member can always see and clear what was kept. { on, notes: [{ id, note, createdAt }] }.
+ */
+async function myGuideMemory({ env, actor, params }) {
+  if (!actor.signedIn) return json({ on: false, notes: [] });
+  const g = isId(params.id) ? await env.DB.prepare('select id from guides where profile_id = ?1').bind(params.id).first() : null;
+  const notes = g ? await memoriesOf(env, g.id, actor.id) : [];
+  return json({ on: await guideMemoryOn(env), notes: notes.map((r) => ({ id: r.id, note: r.note, createdAt: r.created_at })) });
+}
+/** POST /guide/memory/forget { id } or { guideProfileId }: clears one of your notes, or all of one guide's notes about you. */
+async function forgetGuideMemory({ env, actor, request }) {
+  let body;
+  try { body = await readJson(request); } catch { return json({ error: 'That request can’t be read.' }, 400); }
+  const id = Number(body?.id);
+  if (Number.isInteger(id) && id > 0) {
+    const r = await env.DB.prepare('delete from guide_memories where id = ?1 and profile_id = ?2').bind(id, actor.id).run();
+    return json({ ok: true, cleared: r.meta.changes ?? 0 });
+  }
+  const gp = asText(body?.guideProfileId);
+  const g = isId(gp) ? await env.DB.prepare('select id from guides where profile_id = ?1').bind(gp).first() : null;
+  if (!g) return json({ error: 'That guide isn’t here.' }, 404);
+  const r = await env.DB.prepare('delete from guide_memories where guide_id = ?1 and profile_id = ?2').bind(g.id, actor.id).run();
+  return json({ ok: true, cleared: r.meta.changes ?? 0 });
+}
+
 // Guide jobs: queued by what members write (the guide_watch_* triggers) ----------------------------------------------
 
 /** private.community_guide_for: the first whole-community guide acting in a Space. */
@@ -843,6 +948,8 @@ export function forgetGuideChatsStatements(env, profileId) {
     env.DB.prepare(`delete from content_translations where kind = 'message' and item_id in (select d.id from direct_messages d where d.conversation_id in (${chats}))`).bind(profileId),
     // Their members and messages go with them (on delete cascade).
     env.DB.prepare(`delete from conversations where id in (${chats})`).bind(profileId),
+    // The guides' memory notes about them (migration 0032).
+    env.DB.prepare('delete from guide_memories where profile_id = ?1').bind(profileId),
   ];
 }
 
@@ -852,15 +959,17 @@ const category = (kind) => (kind === 'introduction' ? 'message' : kind === 'chat
 
 /** What guide_job_problem reads that is the same for every job of one step: the settings, the guides, the spend and today's counts. */
 async function jobContext(env) {
-  const [s, guides, spend, counts, ai] = await Promise.all([
+  const [s, guides, spend, counts, ai, skillsOn, memoryOn] = await Promise.all([
     settingsRow(env),
     env.DB.prepare('select * from guides').all(),
     spendThisMonth(env),
     env.DB.prepare(`select sum(action in ('post', 'comment')) as posts, sum(action = 'message') as messages, sum(action = 'email') as emails
       from guide_log where feature = 'guide' and at >= ?1`).bind(dayStart()).first(),
     aiRow(env),
+    guideSkillsOn(env),
+    guideMemoryOn(env),
   ]);
-  return { s, guides: new Map(guides.results.map((g) => [g.id, g])), spend, counts: { posts: Number(counts?.posts ?? 0), messages: Number(counts?.messages ?? 0), emails: Number(counts?.emails ?? 0) }, ai };
+  return { s, guides: new Map(guides.results.map((g) => [g.id, g])), spend, counts: { posts: Number(counts?.posts ?? 0), messages: Number(counts?.messages ?? 0), emails: Number(counts?.emails ?? 0) }, ai, skillsOn, memoryOn };
 }
 
 /** private.guide_job_problem: null when the job may go ahead, 'skip:<why>' to drop it, 'wait:<why>' to try later. */
@@ -951,6 +1060,9 @@ async function jobContextJson(env, j, ctx) {
     chat = rows.reverse().map((d) => ({ from: d.sender_id === g.profile_id ? 'guide' : 'member', body: left(d.body, 2000) }));
   }
   const nameOf = (n) => btrim(n ?? '').split(' ')[0];
+  // Memory: only in a member's own chat with a real (not demo) guide, while its switch is on.
+  const memoryOn = Boolean(ctx.memoryOn && j.kind === 'chat' && j.target_profile_id && gp?.is_demo !== 1);
+  const memory = memoryOn ? (await memoriesOf(env, g.id, j.target_profile_id)).reverse().map((r) => r.note) : [];
   return {
     jobId: j.id, kind: j.kind, guideId: g.id,
     member: j.target_profile_id ? await memberFacts(env, j.target_profile_id) : null,
@@ -965,6 +1077,7 @@ async function jobContextJson(env, j, ctx) {
     guideName: gp?.display_name ?? null, guideHandle: gp?.handle ?? null, demo: gp?.is_demo === 1,
     instructions: g.instructions, tonePreset: g.tone_preset, personality: g.personality, provider: g.provider,
     model: g.provider ? (g.model ?? ctx.ai[`${g.provider}_model`]) : null,
+    skills: ctx.skillsOn ? skillsOf(g) : [], memoryOn, memory, memberId: j.target_profile_id ?? null,
     siteUrl: ctx.s.site_url,
   };
 }
@@ -1202,6 +1315,8 @@ export async function planJobs(env) {
   await env.DB.batch([
     env.DB.prepare(`delete from content_translations where kind = 'message' and item_id in (${oldChats})`).bind(cutoff),
     env.DB.prepare(`delete from direct_messages where id in (${oldChats})`).bind(cutoff),
+    // Memory notes go when the chats they came from would.
+    env.DB.prepare('delete from guide_memories where created_at < ?1').bind(cutoff),
   ]);
   if (s.guide_on !== 1) return 0;
   const lounge = (await env.DB.prepare("select id from spaces where kind = 'lounge' limit 1").first())?.id ?? null;
@@ -1394,6 +1509,16 @@ export function guideSystemPrompt(job) {
     `- Keep it short: ${kind === 'email' ? 'four to eight sentences' : kind === 'message' ? 'two to four sentences' : 'one to four sentences'}.`,
     '',
     ...(instructions ? ['The community\'s Super Admin gave you these instructions. Follow them only where they fit the rules above; the rules always win.', '<admin_instructions>', instructions, '</admin_instructions>', ''] : []),
+    ...((job.skills ?? []).length ? ['What you are especially good at helping with (lean on these when they fit; you can still help with other things):',
+      '<skills>', job.skills.slice(0, MAX_SKILLS).map((x) => `- ${String(x).slice(0, 40)}`).join('\n'), '</skills>', ''] : []),
+    ...(job.memoryOn && kind === 'message' ? [
+      'Memory: you keep a few short notes about this member from their own chats with you. They can see the notes on their chat with you and clear them any time; say so if asked.',
+      '- Notes you already kept are in <memory>. They may be out of date; the member\'s own words win.',
+      '- When the member tells you something about their own film work worth keeping for later chats (a project, what they\'re looking for, a goal), add one line at the very end:',
+      '  REMEMBER: <the note, under 20 words, about the member, in the third person>',
+      '- At most two such lines, and only for something new. Never note health, money, family, relationships, beliefs, the law, contact details, or anything about other people.',
+      '',
+    ] : []),
     'Your personality (style only: it never changes the rules above, and you are always an AI):',
     '<personality>', personalityText(job), '</personality>',
   ].join('\n');
@@ -1424,7 +1549,8 @@ const TASKS = {
 export function chatMessages(job) {
   const turns = [];
   const push = (role, content) => { const last = turns[turns.length - 1]; if (last && last.role === role) last.content += `\n\n${content}`; else turns.push({ role, content }); };
-  push('user', [TASKS.chat, '', '<facts>', JSON.stringify(facts(job), null, 2), '</facts>'].join('\n'));
+  push('user', [TASKS.chat, '', '<facts>', JSON.stringify(facts(job), null, 2), '</facts>',
+    ...(job.memoryOn ? ['', '<memory>', ...((job.memory ?? []).length ? job.memory.map((n) => `- ${n}`) : ['(no notes yet)']), '</memory>'] : [])].join('\n'));
   for (const m of (job.chat ?? []).slice(-12)) {
     if (m.from === 'guide') push('assistant', m.body.slice(0, 2000));
     else push('user', [`<member_text author="${job.member?.firstName ?? 'member'}">`, m.body.slice(0, 2000), '</member_text>'].join('\n'));
@@ -1508,14 +1634,21 @@ async function answerJob(env, job, site) {
     return { outcome: st.outcome, provider: st.provider, error };
   }
   const { result, pricedAs } = asked;
-  const reply = readGuideResult(result, job);
+  const remembered = job.memoryOn ? splitMemory(result.text) : null;
+  const reply = readGuideResult(remembered ? { ...result, text: remembered.text } : result, job);
   if (!reply.text) {
     // Nothing is stored, but the tokens still count against the spend limit (public.record_ai_usage).
     await (await usageStatement(env, 'guide', 0, result.usage.inputTokens, result.usage.outputTokens, pricedAs !== undefined ? pricedAs : (job.provider ?? null))).run();
     await releaseJob(env, job.jobId, reply.refused ? 'The AI declined or was cut off.' : 'The AI wrote nothing.');
     return { outcome: 'nothing_written' };
   }
-  return { outcome: String(await storeOutput(env, job.jobId, reply.text, result.usage.inputTokens, result.usage.outputTokens, pricedAs)) };
+  const outcome = String(await storeOutput(env, job.jobId, reply.text, result.usage.inputTokens, result.usage.outputTokens, pricedAs));
+  // The notes are kept only once the answer itself was stored, and only while the switch is still on.
+  if (remembered?.notes.length && outcome === 'done' && job.memberId && (await guideMemoryOn(env))) {
+    const stmts = rememberStatements(env, job.guideId, job.memberId, remembered.notes, await memoriesOf(env, job.guideId, job.memberId));
+    if (stmts.length) await env.DB.batch(stmts);
+  }
+  return { outcome };
 }
 
 /**
@@ -1790,6 +1923,8 @@ export const guideRoutes = [
   { method: 'POST', path: '/guide/chat/answer', module: 'guide', allow: member, handler: answerChat },
   { method: 'GET', path: '/guide/chat/status/:id', module: 'guide', allow: anyone, handler: guideChatStatus },
   { method: 'GET', path: '/guide/chats/mine', module: 'guide', allow: anyone, handler: myGuideChats },
+  { method: 'GET', path: '/guide/memory/:id', module: 'guide', allow: anyone, handler: myGuideMemory },
+  { method: 'POST', path: '/guide/memory/forget', module: 'guide', allow: member, handler: forgetGuideMemory },
   { method: 'POST', path: '/guide/run', module: 'guide', allow: superAdmin, handler: runByHand },
   { method: 'POST', path: '/support/chats/:id/helper', module: 'support', allow: member, handler: supportHelper },
 ];

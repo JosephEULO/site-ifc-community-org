@@ -420,6 +420,9 @@ async function exportData({ env, actor }) {
       join guides g on g.profile_id = other.profile_id join profiles p on p.id = g.profile_id
       join direct_messages d on d.conversation_id = mine.conversation_id and d.hidden_at is null
       where mine.profile_id = ?1 order by d.created_at`, me)).map((c) => ({ guide: c.guide, at: c.at, from: c.sender, body: c.body })),
+    // Guide Memory (migration 0032): the notes guides keep about you from your chats with them.
+    guideMemory: (await allRows(env, `select p.display_name as guide, m.note, m.created_at from guide_memories m join guides g on g.id = m.guide_id
+      join profiles p on p.id = g.profile_id where m.profile_id = ?1 order by m.created_at`, me)).map((m) => ({ guide: m.guide, note: m.note, at: m.created_at })),
     // Engagement Tracker (Code check M2): check-ins with places, cards shared and received, the location setting.
     engagement: await exportEngagement(env, me),
   };
