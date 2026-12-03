@@ -2,10 +2,10 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { adminStore, COMMUNITY_MODULES, MODULES_OFF_BY_DEFAULT } from '@/core/api/adminStore';
 import { featureModules } from '@/core/modules/registry';
-import { GROUP_ITEMS, NOTIFICATIONS_ITEM, groupedStudioMenu } from '@/app/studio/studioMenu';
+import { GROUP_ITEMS, NOTIFICATIONS_ITEM, TOP_BAR_ONLY, groupedStudioMenu } from '@/app/studio/studioMenu';
 import { DESKTOP_MENU_GROUPS, GROUP_SWITCH_IDS, MODULE_GROUPS, PHONE_MENU_GROUPS, groupSwitchId } from './groups';
 
-const allMenuIds = [...featureModules.map((m) => m.id), ...GROUP_ITEMS.map((m) => m.id), NOTIFICATIONS_ITEM.id].filter((id) => id !== 'search');
+const allMenuIds = [...featureModules.map((m) => m.id), ...GROUP_ITEMS.map((m) => m.id), NOTIFICATIONS_ITEM.id].filter((id) => !TOP_BAR_ONLY.includes(id));
 
 afterEach(() => {
   adminStore.setModule('grouped_menu', false);
@@ -47,6 +47,15 @@ describe('module groups', () => {
     expect(adminStore.isModuleOn('projects')).toBe(true); // another group
     adminStore.setModule(groupSwitchId('showcase'), true);
     expect(adminStore.isModuleOn('challenges')).toBe(true);
+  });
+
+  it('leaves Messages and Notifications out of the menu on computers and phones (Joey, 2026-12-03): they live in the top bar', () => {
+    for (const variant of ['desktop', 'phone'] as const) {
+      const ids = groupedStudioMenu(featureModules, true, variant).flatMap((g) => g.items.map((m) => m.id));
+      expect(ids).not.toContain('messages');
+      expect(ids).not.toContain('notifications');
+      expect(ids).toContain('saved');
+    }
   });
 
   it('shows a page in no group under More, so a new module never disappears', () => {

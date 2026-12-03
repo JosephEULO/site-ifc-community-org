@@ -12,7 +12,7 @@ export const STUDIO_MENU: { id: string; moduleIds: string[] }[] = [
   { id: 'main', moduleIds: ['feed', 'lounge', 'discover', 'members', 'crews', 'connections'] },
   { id: 'browse', moduleIds: ['actors', 'above-the-line', 'below-the-line', 'spaces', 'projects', 'events', 'chapters', 'rough-cuts', 'lab'] },
   { id: 'work', moduleIds: ['challenges', 'casting', 'jobs', 'screening', 'resources', 'talent', 'fiscal'] },
-  { id: 'you', moduleIds: ['messages', 'notifications', 'saved', 'perks', 'help', 'report-bug'] },
+  { id: 'you', moduleIds: ['saved', 'perks', 'help', 'report-bug'] },
   { id: 'staff', moduleIds: ['moderation', 'support', 'admin'] },
 ];
 
@@ -42,8 +42,12 @@ export function studioActiveId(activeId: string | undefined, pathname: string, s
   return GROUP_ITEMS.some((g) => g.id === group) ? group! : activeId;
 }
 
-/** In the top bar instead of the side menu: Search. Admin stays in the side menu unless admin_in_profile_menu moves it. */
-export const TOP_BAR_ONLY = ['search'];
+/**
+ * In the top bar instead of the side menu: Search, Messages and Notifications (Joey, 2026-12-03: remove Messages and
+ * Notifications from the side menu). The top bar's search, bell and messages icons show on every screen size, so phones
+ * still reach all three. Admin stays in the side menu unless admin_in_profile_menu moves it.
+ */
+export const TOP_BAR_ONLY = ['search', 'messages', 'notifications'];
 
 export function studioMenuGroups(modules: FeatureModule[], signedIn: boolean): { id: string; items: FeatureModule[] }[] {
   const withGroups = modules.some((m) => m.id === 'members') ? [...modules, ...GROUP_ITEMS] : modules;
