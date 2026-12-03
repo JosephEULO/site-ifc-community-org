@@ -50,6 +50,9 @@ describe('event cards and the date box with the year', () => {
       expect(px(month)).toBeGreaterThanOrEqual(9);
       expect(px(year)).toBeGreaterThanOrEqual(9);
       expect(tile).toHaveTextContent('DEC92026');
+      // A square with rounded corners: the corner is in px, so the band's inherited top corners match the tile's.
+      expect(tile.className).toMatch(/rounded-\[\d+px\]/);
+      expect(tile.className).not.toMatch(/rounded-\[\d+%\]/);
       unmount();
     }
   });
