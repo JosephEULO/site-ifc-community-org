@@ -16,8 +16,11 @@
     "comingSoon": "Bientôt"
   },
   "PasskeySignIn": {
-    "button": "Se connecter avec une clé d’accès",
-    "waiting": "En attente de ta clé d’accès…"
+    "button": "Continuer avec une clé d’accès",
+    "waiting": "En attente de ta clé d’accès…",
+    "tipTitle": "C’est quoi, une clé d’accès ?",
+    "tipBody": "Une clé d’accès est une clé sécurisée enregistrée sur ton téléphone ou ton ordinateur. Tu la déverrouilles avec ton visage, ton empreinte ou le code de l’appareil : aucun mot de passe à retenir.",
+    "whatIs": "C’est quoi, une clé d’accès ?"
   },
   "FacebookEmail": {
     "title": "Encore une étape",

@@ -69,6 +69,20 @@ describe('Google and Facebook', () => {
     // In the preview, the mock's answer: the demo accounts.
     expect(await screen.findByText(DEMO_AUTH_MESSAGE)).toBeInTheDocument();
   });
+
+  it('use the official look: Google above Facebook, each with its own logo and colors (design F)', async () => {
+    useSession.setState({ accountId: 'visitor' });
+    renderAt('/sign-in');
+    const google = await screen.findByRole('button', { name: /Continue with Google/ });
+    const facebook = screen.getByRole('button', { name: /Continue with Facebook/ });
+    expect(google.compareDocumentPosition(facebook) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(google.querySelector('img')).toHaveAttribute('data-brand', 'google');
+    expect(facebook.querySelector('img')).toHaveAttribute('data-brand', 'facebook');
+    expect(google.className).toContain('bg-[#131314]');
+    expect(facebook.className).toContain('bg-[#1877F2]');
+    // No Apple button unless the data service says Apple is switched on and set up.
+    expect(screen.queryByRole('button', { name: /Apple/ })).not.toBeInTheDocument();
+  });
 });
 
 describe('password reset', () => {

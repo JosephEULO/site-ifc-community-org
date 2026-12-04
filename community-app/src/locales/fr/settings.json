@@ -139,7 +139,7 @@
     "namePlaceholder": "Par exemple : Mon téléphone",
     "defaultName": "Clé d’accès",
     "add": "Ajouter une clé d’accès",
-    "addedNow": "Clé d’accès ajoutée. La prochaine fois, choisis « Se connecter avec une clé d’accès ».",
+    "addedNow": "Clé d’accès ajoutée. La prochaine fois, choisis « Continuer avec une clé d’accès ».",
     "waiting": "En attente de ton appareil…",
     "notSupported": "Ce navigateur ne peut pas créer de clés d’accès. Essaie un navigateur plus récent ou ton téléphone."
   },

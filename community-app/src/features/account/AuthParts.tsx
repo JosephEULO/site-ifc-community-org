@@ -11,6 +11,7 @@ import { getSignInOptions, passkeysSupported, signInWithPasskey } from '@/core/a
 import { markFacebookSignInStarted } from '@/core/auth/facebookEmail';
 import { t as translate, useT } from '@/core/i18n';
 import { Card, Field, inputClass } from '@/design-system';
+import { BrandMark, PasskeyIcons, providerButtonClass, providerButtonStyle } from './ProviderButton';
 
 /** True when the only answer is the preview's "this uses demo accounts" note, not a real problem. */
 export const isDemoAnswer = (errors: string[]) => errors.length === 1 && errors[0] === demoAuthMessage();
@@ -119,29 +120,35 @@ export function OAuthButtons({ verb, join, beforeStart, onStarted }: { verb?: st
     window.location.assign(result.value.url);
   }
 
+  // Joey's design F (Dec 4, 2026), the same on every ifc site: Apple, Google, Facebook, then the passkey button, each
+  // full width and as tall as "Email me a code", in each brand's own colors and wording ("Continue with ...").
+  const ordered = [...providers].sort((a, b) => PROVIDER_ORDER.indexOf(a.id) - PROVIDER_ORDER.indexOf(b.id));
   return (
-    <div className="flex flex-col gap-3">
-      <div className={clsx('grid gap-3', providers.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
-        {providers.map((p) => {
-          const on = enabled.includes(p.id);
-          return (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => void go(p.id, p.label)}
-              disabled={busy !== null}
-              className="flex flex-wrap items-center justify-center gap-2 border border-line bg-surface-2 px-4 py-3 text-sm transition hover:border-tungsten disabled:opacity-60"
-            >
-              <span>{t('OAuthButtons.withProvider', { verb: verb ?? t('OAuthButtons.continue'), provider: p.label })}</span>
-              {!on && <span className="border border-line px-1.5 py-px text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">{t('OAuthButtons.comingSoon')}</span>}
-            </button>
-          );
-        })}
-      </div>
+    <div className="flex flex-col gap-2.5">
+      {ordered.map((p) => {
+        const on = enabled.includes(p.id);
+        return (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => void go(p.id, p.label)}
+            disabled={busy !== null}
+            className={providerButtonClass(p.id)}
+            style={providerButtonStyle(p.id)}
+          >
+            <BrandMark provider={p.id} />
+            <span>{t('OAuthButtons.withProvider', { verb: verb ?? t('OAuthButtons.continue'), provider: p.label })}</span>
+            {!on && <span className="rounded border border-current px-1.5 py-px font-sans text-[9px] font-semibold uppercase tracking-[0.14em] opacity-70">{t('OAuthButtons.comingSoon')}</span>}
+          </button>
+        );
+      })}
       {message && <p role="status" className="text-sm text-muted">{message}</p>}
     </div>
   );
 }
+
+/** Top to bottom on every sign-in screen (design F). */
+const PROVIDER_ORDER: OAuthProvider[] = ['apple', 'google', 'facebook'];
 
 /** Which of passkeys and Apple the data service has switched on (both off elsewhere). */
 export const useSignInOptions = () => useQuery({ queryKey: ['sign-in-options'], queryFn: getSignInOptions, staleTime: 60_000 });
@@ -152,6 +159,8 @@ export function PasskeySignInButton({ onSignedIn }: { onSignedIn: () => void | P
   const { data: more } = useSignInOptions();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [tip, setTip] = useState(false);
+  const tipId = useId();
   if (!more?.passkeys || !passkeysSupported()) return null;
   async function go() {
     setMessage(null);
@@ -163,10 +172,24 @@ export function PasskeySignInButton({ onSignedIn }: { onSignedIn: () => void | P
   }
   return (
     <div className="flex flex-col gap-2">
-      <button type="button" onClick={() => void go()} disabled={busy}
-        className="flex items-center justify-center gap-2 border border-line bg-surface-2 px-4 py-3 text-sm transition hover:border-tungsten disabled:opacity-60">
-        {busy ? t('PasskeySignIn.waiting') : t('PasskeySignIn.button')}
-      </button>
+      <div className="group relative">
+        <div id={tipId} role="tooltip"
+          className={clsx('pointer-events-none absolute inset-x-0 bottom-[calc(100%+10px)] z-10 rounded-[10px] bg-[#F4EFE6] px-3.5 py-3 text-sm leading-snug text-[#1A1405] shadow-lg shadow-black/50 transition-opacity motion-reduce:transition-none group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100',
+            tip ? 'visible opacity-100' : 'invisible opacity-0')}>
+          <b className="block">{t('PasskeySignIn.tipTitle')}</b>{t('PasskeySignIn.tipBody')}
+        </div>
+        <button type="button" onClick={() => void go()} disabled={busy} aria-describedby={tipId} className={providerButtonClass('passkey')}>
+          <PasskeyIcons />
+          <span>{busy ? t('PasskeySignIn.waiting') : t('PasskeySignIn.button')}</span>
+          <span className="w-[18px]" aria-hidden />
+        </button>
+        {/* On a phone there's no hover: this little "?" opens the note without starting a sign-in. */}
+        <button type="button" onClick={() => setTip((v) => !v)} onBlur={() => setTip(false)} aria-expanded={tip} aria-controls={tipId}
+          aria-label={t('PasskeySignIn.whatIs')}
+          className="absolute right-3 top-1/2 grid h-[26px] w-[26px] -translate-y-1/2 place-items-center rounded-full text-gold hover:bg-gold/10 focus-visible:outline-2 focus-visible:outline-gold">
+          <span className="grid h-[18px] w-[18px] place-items-center rounded-full border border-current text-[11px] leading-none" aria-hidden>?</span>
+        </button>
+      </div>
       {message && <p role="status" className="text-sm text-muted">{message}</p>}
     </div>
   );

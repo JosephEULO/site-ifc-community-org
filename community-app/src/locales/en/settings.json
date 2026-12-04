@@ -139,7 +139,7 @@
     "namePlaceholder": "For example: My phone",
     "defaultName": "Passkey",
     "add": "Add a passkey",
-    "addedNow": "Passkey added. Next time, choose “Sign in with a passkey”.",
+    "addedNow": "Passkey added. Next time, choose “Continue with a passkey”.",
     "waiting": "Waiting for your device…",
     "notSupported": "This browser can’t make passkeys. Try a newer browser or your phone."
   },

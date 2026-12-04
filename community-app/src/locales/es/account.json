@@ -16,8 +16,11 @@
     "comingSoon": "Próximamente"
   },
   "PasskeySignIn": {
-    "button": "Iniciar sesión con una llave de acceso",
-    "waiting": "Esperando tu llave de acceso…"
+    "button": "Continuar con una llave de acceso",
+    "waiting": "Esperando tu llave de acceso…",
+    "tipTitle": "¿Qué es una llave de acceso?",
+    "tipBody": "Una llave de acceso es una clave segura guardada en tu teléfono o computadora. La desbloqueas con tu cara, tu huella o el PIN del dispositivo, así no tienes que recordar ninguna contraseña.",
+    "whatIs": "¿Qué es una llave de acceso?"
   },
   "FacebookEmail": {
     "title": "Un paso más",

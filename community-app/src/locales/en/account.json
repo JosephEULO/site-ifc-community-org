@@ -16,8 +16,11 @@
     "comingSoon": "Coming soon"
   },
   "PasskeySignIn": {
-    "button": "Sign in with a passkey",
-    "waiting": "Waiting for your passkey…"
+    "button": "Continue with a passkey",
+    "waiting": "Waiting for your passkey…",
+    "tipTitle": "What’s a passkey?",
+    "tipBody": "A passkey is a secure key saved on your phone or computer. You unlock it with your face, fingerprint or device PIN, so there’s no password to remember.",
+    "whatIs": "What’s a passkey?"
   },
   "FacebookEmail": {
     "title": "One more step",

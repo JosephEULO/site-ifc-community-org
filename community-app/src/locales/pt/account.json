@@ -16,8 +16,11 @@
     "comingSoon": "Em breve"
   },
   "PasskeySignIn": {
-    "button": "Entrar com uma chave de acesso",
-    "waiting": "Aguardando sua chave de acesso…"
+    "button": "Continuar com uma chave de acesso",
+    "waiting": "Aguardando sua chave de acesso…",
+    "tipTitle": "O que é uma chave de acesso?",
+    "tipBody": "Uma chave de acesso é uma chave segura salva no seu celular ou computador. Você a desbloqueia com o rosto, a digital ou o PIN do aparelho, sem senha para lembrar.",
+    "whatIs": "O que é uma chave de acesso?"
   },
   "FacebookEmail": {
     "title": "Só mais um passo",
