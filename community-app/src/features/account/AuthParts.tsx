@@ -11,7 +11,7 @@ import { getSignInOptions, passkeysSupported, signInWithPasskey } from '@/core/a
 import { markFacebookSignInStarted } from '@/core/auth/facebookEmail';
 import { t as translate, useT } from '@/core/i18n';
 import { Card, Field, inputClass } from '@/design-system';
-import { BrandMark, PasskeyIcons, providerButtonClass, providerButtonStyle } from './ProviderButton';
+import { BrandMark, PasskeyIcons, providerButtonClass, providerButtonStyle, useBrandFonts } from './ProviderButton';
 
 /** True when the only answer is the preview's "this uses demo accounts" note, not a real problem. */
 export const isDemoAnswer = (errors: string[]) => errors.length === 1 && errors[0] === demoAuthMessage();
@@ -105,6 +105,7 @@ export function OAuthButtons({ verb, join, beforeStart, onStarted }: { verb?: st
   const enabled: OAuthProvider[] = more?.apple ? [...enabledOAuthProviders(), 'apple'] : enabledOAuthProviders();
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState<OAuthProvider | null>(null);
+  useBrandFonts();
 
   async function go(id: OAuthProvider, label: string) {
     setMessage(null);
@@ -153,13 +154,15 @@ const PROVIDER_ORDER: OAuthProvider[] = ['apple', 'google', 'facebook'];
 /** Which of passkeys and Apple the data service has switched on (both off elsewhere). */
 export const useSignInOptions = () => useQuery({ queryKey: ['sign-in-options'], queryFn: getSignInOptions, staleTime: 60_000 });
 
-/** "Sign in with a passkey": only while the passkeys switch is on and this browser can use one. */
+/** "Continue with a passkey": only while the passkeys switch is on and this browser can use one. */
 export function PasskeySignInButton({ onSignedIn }: { onSignedIn: () => void | Promise<void> }) {
   const { t } = useT('account');
   const { data: more } = useSignInOptions();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [tip, setTip] = useState(false);
+  // Escape hides the note until the pointer leaves or focus moves on (WCAG 1.4.13, Code check L1).
+  const [dismissed, setDismissed] = useState(false);
   const tipId = useId();
   if (!more?.passkeys || !passkeysSupported()) return null;
   async function go() {
@@ -172,10 +175,11 @@ export function PasskeySignInButton({ onSignedIn }: { onSignedIn: () => void | P
   }
   return (
     <div className="flex flex-col gap-2">
-      <div className="group relative">
+      <div className="group relative" onKeyDown={(e) => { if (e.key === 'Escape') { setTip(false); setDismissed(true); } }}
+        onMouseLeave={() => setDismissed(false)} onBlur={() => setDismissed(false)}>
         <div id={tipId} role="tooltip"
-          className={clsx('pointer-events-none absolute inset-x-0 bottom-[calc(100%+10px)] z-10 rounded-[10px] bg-[#F4EFE6] px-3.5 py-3 text-sm leading-snug text-[#1A1405] shadow-lg shadow-black/50 transition-opacity motion-reduce:transition-none group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100',
-            tip ? 'visible opacity-100' : 'invisible opacity-0')}>
+          className={clsx('absolute inset-x-0 bottom-[calc(100%+10px)] z-10 rounded-[10px] bg-[#F4EFE6] px-3.5 py-3 text-sm leading-snug text-[#1A1405] shadow-lg shadow-black/50 transition-opacity motion-reduce:transition-none group-hover:visible group-hover:opacity-100 group-has-[:focus-visible]:visible group-has-[:focus-visible]:opacity-100',
+            tip ? 'visible opacity-100' : 'invisible opacity-0', dismissed && '!invisible !opacity-0')}>
           <b className="block">{t('PasskeySignIn.tipTitle')}</b>{t('PasskeySignIn.tipBody')}
         </div>
         <button type="button" onClick={() => void go()} disabled={busy} aria-describedby={tipId} className={providerButtonClass('passkey')}>

@@ -36,6 +36,9 @@ describe('design F sign-in buttons', () => {
     expect(what).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('tooltip')).toHaveTextContent('no password to remember');
     expect(signInWithPasskey).not.toHaveBeenCalled();
+    // Escape hides the note again (WCAG 1.4.13).
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('tooltip', { hidden: true }).className).toContain('!invisible');
     await user.click(go);
     expect(signInWithPasskey).toHaveBeenCalledTimes(1);
     expect(onSignedIn).toHaveBeenCalledTimes(1);

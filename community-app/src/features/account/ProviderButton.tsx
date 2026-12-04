@@ -6,6 +6,7 @@
  * All are full width, 48px tall with 10px corners, the same size as "Email me a code" in the design.
  */
 import clsx from 'clsx';
+import { useEffect } from 'react';
 import appleLogo from '@/assets/sign-in/apple-logo.svg';
 import facebookF from '@/assets/sign-in/facebook-f.svg';
 import googleG from '@/assets/sign-in/google-g.svg';
@@ -29,13 +30,25 @@ const looks: Record<Kind, string> = {
 
 export const providerButtonClass = (kind: Kind) => clsx(shared, looks[kind]);
 
-/** Each brand's typeface: Apple's system font, Google's Roboto Medium (loaded in index.html), Helvetica for Facebook. */
+/** Each brand's typeface: Apple's system font, Google's Roboto Medium (loaded by useBrandFonts), Helvetica for Facebook. */
 const fonts: Partial<Record<Kind, string>> = {
   apple: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', Helvetica, Arial, sans-serif",
   google: 'Roboto, Arial, sans-serif',
   facebook: 'Helvetica, Arial, sans-serif',
 };
 export const providerButtonStyle = (kind: Kind): React.CSSProperties | undefined => (fonts[kind] ? { fontFamily: fonts[kind] } : undefined);
+
+/** Roboto Medium for Google's button, fetched only on screens that show the sign-in buttons (Code check L3). */
+export function useBrandFonts() {
+  useEffect(() => {
+    if (typeof document === 'undefined' || document.getElementById('ifc-brand-fonts')) return;
+    const link = document.createElement('link');
+    link.id = 'ifc-brand-fonts';
+    link.rel = 'stylesheet';
+    link.href = 'https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap';
+    document.head.appendChild(link);
+  }, []);
+}
 
 const marks: Partial<Record<OAuthProvider, { src: string; className: string }>> = {
   apple: { src: appleLogo, className: 'h-5 w-[17px]' },

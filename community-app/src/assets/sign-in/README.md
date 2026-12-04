@@ -7,5 +7,5 @@ Brand marks for the official sign-in buttons (Joey picked design F, Dec 4, 2026)
 - apple-logo.svg: the Apple logo in black for Apple's white button.
 
 The brand download pages (Google, Meta Brand Resource Center, Apple Design Resources) couldn't be reached from the
-build computer, so these are the published marks as carried by the simple-icons project (MIT) and Google's button.
+build computer, so these are the published marks as carried by the simple-icons project (CC0) and Google's button.
 Before Apple goes live, swap apple-logo.svg for the artwork from Apple Design Resources (Apple reviews custom buttons).
