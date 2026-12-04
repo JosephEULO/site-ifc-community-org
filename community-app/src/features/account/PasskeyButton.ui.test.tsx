@@ -43,4 +43,13 @@ describe('design F sign-in buttons', () => {
     expect(signInWithPasskey).toHaveBeenCalledTimes(1);
     expect(onSignedIn).toHaveBeenCalledTimes(1);
   });
+
+  it('let long labels wrap instead of running past the edge on a phone, and keep the passkey words clear of the "?" (Governor M1)', async () => {
+    wrap(<PasskeySignInButton onSignedIn={() => undefined} />);
+    const go = await screen.findByRole('button', { name: 'Continue with a passkey' });
+    expect(go.className).toContain('min-h-12');
+    expect(go.className).not.toContain('whitespace-nowrap');
+    expect(go.className).not.toMatch(/(^| )h-12( |$)/);
+    expect(go.className).toContain('px-12');
+  });
 });

@@ -3,7 +3,8 @@
  * Each brand's button follows its own published rules: Apple's white button with Apple's logo, Google's dark button with
  * the four-color G in Roboto Medium, Facebook blue with the white "f". The logos are local files in
  * src/assets/sign-in (never redrawn or recolored). The passkey button is ours: dark inside, gold outline and text.
- * All are full width, 48px tall with 10px corners, the same size as "Email me a code" in the design.
+ * All are full width, at least 48px tall with 10px corners, the same size as "Email me a code" in the design. Long labels
+ * (the passkey one in Spanish, French or Portuguese on a phone) wrap onto a second line instead of running off (Governor M1).
  */
 import clsx from 'clsx';
 import { useEffect } from 'react';
@@ -15,17 +16,17 @@ import type { OAuthProvider } from '@/core/auth/account';
 type Kind = OAuthProvider | 'passkey';
 
 const shared =
-  'relative flex h-12 w-full items-center justify-center gap-2.5 whitespace-nowrap rounded-[10px] px-3 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tungsten disabled:cursor-not-allowed disabled:opacity-60';
+  'relative flex min-h-12 w-full items-center justify-center gap-2.5 rounded-[10px] py-2 text-center leading-tight transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tungsten disabled:cursor-not-allowed disabled:opacity-60';
 
 const looks: Record<Kind, string> = {
   // Apple's white button. On a light page Apple asks for its "white with outline" version, so the edge shows.
-  apple: "bg-white text-black text-[17px] font-medium hover:brightness-95 [[data-theme=light]_&]:border [[data-theme=light]_&]:border-black",
+  apple: "px-3 bg-white text-black text-[17px] font-medium hover:brightness-95 [[data-theme=light]_&]:border [[data-theme=light]_&]:border-black",
   // Google's dark theme: #131314 fill, #8E918F edge, #E3E3E3 text, Roboto Medium.
-  google: "border border-[#8E918F] bg-[#131314] text-[#E3E3E3] text-base font-medium tracking-[0.25px] hover:brightness-110",
+  google: "px-3 border border-[#8E918F] bg-[#131314] text-[#E3E3E3] text-base font-medium tracking-[0.25px] hover:brightness-110",
   // Facebook blue with white text.
-  facebook: 'bg-[#1877F2] text-white text-base font-bold hover:brightness-110',
+  facebook: 'px-3 bg-[#1877F2] text-white text-base font-bold hover:brightness-110',
   // Our passkey button: dark inside so it reads as a different choice from the solid gold "Email me a code".
-  passkey: 'border-[1.5px] border-gold bg-[#0B0A08] text-gold text-base font-bold hover:bg-[#1a1608]',
+  passkey: 'px-12 border-[1.5px] border-gold bg-[#0B0A08] text-gold text-base font-bold hover:bg-[#1a1608]',
 };
 
 export const providerButtonClass = (kind: Kind) => clsx(shared, looks[kind]);

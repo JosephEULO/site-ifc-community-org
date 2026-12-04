@@ -138,7 +138,7 @@ export function OAuthButtons({ verb, join, beforeStart, onStarted }: { verb?: st
             style={providerButtonStyle(p.id)}
           >
             <BrandMark provider={p.id} />
-            <span>{t('OAuthButtons.withProvider', { verb: verb ?? t('OAuthButtons.continue'), provider: p.label })}</span>
+            <span className="min-w-0">{t('OAuthButtons.withProvider', { verb: verb ?? t('OAuthButtons.continue'), provider: p.label })}</span>
             {!on && <span className="rounded border border-current px-1.5 py-px font-sans text-[9px] font-semibold uppercase tracking-[0.14em] opacity-70">{t('OAuthButtons.comingSoon')}</span>}
           </button>
         );
@@ -184,8 +184,7 @@ export function PasskeySignInButton({ onSignedIn }: { onSignedIn: () => void | P
         </div>
         <button type="button" onClick={() => void go()} disabled={busy} aria-describedby={tipId} className={providerButtonClass('passkey')}>
           <PasskeyIcons />
-          <span>{busy ? t('PasskeySignIn.waiting') : t('PasskeySignIn.button')}</span>
-          <span className="w-[18px]" aria-hidden />
+          <span className="min-w-0">{busy ? t('PasskeySignIn.waiting') : t('PasskeySignIn.button')}</span>
         </button>
         {/* On a phone there's no hover: this little "?" opens the note without starting a sign-in. */}
         <button type="button" onClick={() => setTip((v) => !v)} onBlur={() => setTip(false)} aria-expanded={tip} aria-controls={tipId}
