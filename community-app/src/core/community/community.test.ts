@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildViewer, createPost } from '@/core/api/mockApi';
 import { eventStore } from '@/core/api/eventStore';
 import { adminStore } from '@/core/api/adminStore';
@@ -33,6 +33,14 @@ describe('tags, search and saved posts', () => {
 });
 
 describe('RSVPs and the waitlist', () => {
+  // Keep registration tests independent of the calendar date on the CI runner.
+  beforeEach(() => {
+    const event = eventStore.byId('e5')!;
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(Date.parse(event.startsAt) - 24 * 60 * 60 * 1000));
+  });
+  afterEach(() => vi.useRealTimers());
+
   it('a full event waitlists, and a freed place moves the first person up', async () => {
     const ev = eventStore.byId('e5')!; // not a Lab event: those take RSVPs from the Lab only
     expect((await c.setEventRegistration(as('m-sam'), ev.id, { capacity: 1, registrationRequired: false, registrationClosesAt: null })).ok).toBe(true);
