@@ -16,6 +16,7 @@ interface Row {
   id: string; slug: string; name: string; area: string; description: string; cover: MockStill | null; spaceId: string | null; position: number;
   timeZone: string; language: ChapterLanguage; isOpen: boolean; guestPreview: boolean; modules: Partial<Record<ChapterModuleId, boolean>>;
   areas: ChapterArea[];
+  archivedAt?: string | null;
 }
 interface Coordinator { chapterId: string; profileId: string; madeSpaceModerator: boolean }
 
@@ -77,9 +78,9 @@ function toChapter(r: Row, v: Viewer): Chapter {
   const mine = me ? access.find((a) => a.chapterId === r.id && a.profileId === me)?.allowed : undefined;
   return {
     id: r.id, slug: r.slug, name: r.name, area: r.area, description: r.description, cover: r.cover ?? chapterStill(r.name), hasCover: Boolean(r.cover?.src),
-    timeZone: r.timeZone, language: r.language, isOpen: r.isOpen, guestPreview: r.guestPreview, modules: { ...r.modules },
+    timeZone: r.timeZone, language: r.language, archivedAt: r.archivedAt ?? null, isOpen: !r.archivedAt && r.isOpen, guestPreview: !r.archivedAt && r.guestPreview, modules: { ...r.modules },
     spaceId: r.spaceId, position: r.position,
-    coordinatorIds, areas, takesPart: takesPartIn(v, { coordinatorIds, areas }, me ? placeForChapters(me) : null, mine),
+    coordinatorIds, areas, takesPart: !r.archivedAt && takesPartIn(v, { coordinatorIds, areas }, me ? placeForChapters(me) : null, mine),
     memberCount: members.filter((m) => m.chapterId === r.id && shown(m.profileId)).length,
     joined: Boolean(me && members.some((m) => m.chapterId === r.id && m.profileId === me)),
   };
@@ -174,18 +175,18 @@ export async function moveChapter(v: Viewer, chapterId: string, direction: 'up' 
   return ok(true);
 }
 
-export async function removeChapter(v: Viewer, chapterId: string): Promise<WriteResult<true>> {
+export async function setChapterArchived(v: Viewer, chapterId: string, archived: boolean): Promise<WriteResult<true>> {
   if (!canManageChapters(v)) return no(t('core:Chapters.adminRemove'));
   const r = rows.find((x) => x.id === chapterId);
   if (!r) return no(t('core:Chapters.notHere'));
-  for (const c of coordinators.filter((x) => x.chapterId === r.id)) if (c.madeSpaceModerator) setSpaceModerator(r.spaceId, c.profileId, false);
-  rows = rows.filter((x) => x.id !== r.id);
-  members = members.filter((m) => m.chapterId !== r.id);
-  coordinators = coordinators.filter((c) => c.chapterId !== r.id);
-  access = access.filter((a) => a.chapterId !== r.id);
-  log(v, `Removed the ${r.name} chapter`);
+  if (Boolean(r.archivedAt) === archived) return ok(true);
+  r.archivedAt = archived ? new Date().toISOString() : null;
+  log(v, `${archived ? 'Archived' : 'Restored'} the ${r.name} chapter`);
   return ok(true);
 }
+
+/** Compatibility for older admin clients. */
+export const removeChapter = (v: Viewer, chapterId: string) => setChapterArchived(v, chapterId, true);
 
 export async function addCoordinator(v: Viewer, chapterId: string, profileId: string): Promise<WriteResult<true>> {
   if (!canManageChapters(v)) return no(t('core:Chapters.adminCoordinators'));

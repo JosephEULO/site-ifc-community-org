@@ -11,7 +11,7 @@ import { getSpaces, isModuleOn, listAllMembers } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import {
   BASE_DOMAIN, CHAPTER_LANGUAGES, CHAPTER_MODULE_IDS, addCoordinator, chapterPreviewPath, chapterSiteUrl, draftOf, listChapters, moveChapter,
-  removeChapter, removeCoordinator, saveChapter, setChapterModule, slugFor, timeZones, type Chapter, type ChapterDraft,
+  setChapterArchived, removeCoordinator, saveChapter, setChapterModule, slugFor, timeZones, type Chapter, type ChapterDraft,
 } from '@/core/chapters';
 import { fmtNumber, languageMeta, useT } from '@/core/i18n';
 import { isSuperAdmin } from '@/core/permissions';
@@ -179,7 +179,7 @@ export function ChaptersPanel() {
   const { data, isLoading } = useQuery({ queryKey: ['chapters', 'list', ...key], queryFn: () => listChapters(viewer), enabled: superAdmin });
   const { data: spaces = [] } = useQuery({ queryKey: ['spaces', ...key], queryFn: () => getSpaces(viewer), enabled: superAdmin });
   const [editing, setEditing] = useState<null | { chapter: Chapter | null }>(null);
-  const [removing, setRemoving] = useState<string | null>(null);
+  const [archiving, setArchiving] = useState<string | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
   if (!superAdmin) return null;
   const refresh = () => void qc.invalidateQueries({ queryKey: ['chapters'] });
@@ -205,7 +205,7 @@ export function ChaptersPanel() {
                 <div className="min-w-0 flex-1 break-words">
                   <p className="font-medium"><Link to={`/chapters/${c.slug}`} className="hover:underline">{c.name}</Link>{c.area && <span className="text-muted"> · {c.area}</span>}</p>
                   <p className="mt-0.5 text-xs text-muted">
-                    <span className={c.isOpen ? 'text-tungsten' : undefined}>{c.isOpen ? t('Chapters.isOpen') : t('Chapters.isClosed')}</span>
+                    <span className={c.isOpen ? 'text-tungsten' : undefined}>{c.archivedAt ? t('Chapters.archived') : c.isOpen ? t('Chapters.isOpen') : t('Chapters.isClosed')}</span>
                     {' · '}{c.guestPreview ? t('Chapters.guestsOn') : t('Chapters.guestsOff')}
                     {' · '}{t('Chapters.memberCount', { count: c.memberCount, n: fmtNumber(c.memberCount) })} · {c.spaceId ? t('Chapters.linkedSpace', { name: spaces.find((s) => s.id === c.spaceId)?.name ?? '' }) : t('Chapters.noSpaceYet')}
                   </p>
@@ -215,23 +215,29 @@ export function ChaptersPanel() {
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-1">
-                  <Button type="button" variant="ghost" className="px-2 py-1" disabled={i === 0} aria-label={t('Chapters.moveUp', { name: c.name })} onClick={() => void run(() => moveChapter(viewer, c.id, 'up'))}>↑</Button>
-                  <Button type="button" variant="ghost" className="px-2 py-1" disabled={i === data.length - 1} aria-label={t('Chapters.moveDown', { name: c.name })} onClick={() => void run(() => moveChapter(viewer, c.id, 'down'))}>↓</Button>
-                  <Button type="button" variant="secondary" className="px-3 py-1" aria-label={t('Chapters.editLabel', { name: c.name })} onClick={() => setEditing({ chapter: c })}>{t('Chapters.edit')}</Button>
-                  <Button type="button" variant="ghost" className="px-3 py-1" aria-label={t('Chapters.removeLabel', { name: c.name })} onClick={() => setRemoving(c.id)}>{t('Chapters.remove')}</Button>
+                  {c.archivedAt ? (
+                    <Button type="button" variant="secondary" onClick={() => void run(() => setChapterArchived(viewer, c.id, false))}>{t('Chapters.restore')}</Button>
+                  ) : <>
+                    <Button type="button" variant="ghost" className="px-2 py-1" disabled={i === 0} aria-label={t('Chapters.moveUp', { name: c.name })} onClick={() => void run(() => moveChapter(viewer, c.id, 'up'))}>↑</Button>
+                    <Button type="button" variant="ghost" className="px-2 py-1" disabled={i === data.length - 1} aria-label={t('Chapters.moveDown', { name: c.name })} onClick={() => void run(() => moveChapter(viewer, c.id, 'down'))}>↓</Button>
+                    <Button type="button" variant="secondary" className="px-3 py-1" aria-label={t('Chapters.editLabel', { name: c.name })} onClick={() => setEditing({ chapter: c })}>{t('Chapters.edit')}</Button>
+                    <Button type="button" variant="ghost" className="px-3 py-1" aria-label={t('Chapters.archiveLabel', { name: c.name })} onClick={() => setArchiving(c.id)}>{t('Chapters.archive')}</Button>
+                  </>}
                 </div>
               </div>
-              {removing === c.id && (
-                <div role="group" aria-label={t('Chapters.removeLabel', { name: c.name })} className="flex flex-wrap items-center gap-3 border border-line p-3">
-                  <p className="min-w-0 flex-1 break-words text-sm">{t('Chapters.removeConfirm', { name: c.name })}</p>
-                  <Button type="button" variant="secondary" className="px-3 py-2" onClick={() => { setRemoving(null); void run(() => removeChapter(viewer, c.id)); }}>{t('Chapters.removeYes')}</Button>
-                  <Button type="button" variant="ghost" className="px-3 py-2" onClick={() => setRemoving(null)}>{t('common:cancel')}</Button>
+              {!c.archivedAt && archiving === c.id && (
+                <div role="group" aria-label={t('Chapters.archiveLabel', { name: c.name })} className="flex flex-wrap items-center gap-3 border border-line p-3">
+                  <p className="min-w-0 flex-1 break-words text-sm">{t('Chapters.archiveConfirm', { name: c.name })}</p>
+                  <Button type="button" variant="secondary" className="px-3 py-2" onClick={() => { setArchiving(null); void run(() => setChapterArchived(viewer, c.id, true)); }}>{t('Chapters.archive')}</Button>
+                  <Button type="button" variant="ghost" className="px-3 py-2" onClick={() => setArchiving(null)}>{t('common:cancel')}</Button>
                 </div>
               )}
-              <ChapterModules chapter={c} onChanged={refresh} />
-              <ChapterAreas chapter={c} onChanged={refresh} />
-              <ChapterInvites chapter={c} onChanged={refresh} />
-              <Coordinators chapter={c} onChanged={refresh} />
+              {!c.archivedAt && <>
+                <ChapterModules chapter={c} onChanged={refresh} />
+                <ChapterAreas chapter={c} onChanged={refresh} />
+                <ChapterInvites chapter={c} onChanged={refresh} />
+                <Coordinators chapter={c} onChanged={refresh} />
+              </>}
             </li>
           ))}
         </ol>

@@ -20,7 +20,7 @@ const done = (r: { ok: true; value: unknown } | { ok: false; error: DataError })
 interface AreaRow { id: string; country_code: string; region: string; city: string }
 export interface ChapterRow {
   id: string; slug: string; name: string; area: string; description: string; cover: PictureJson | null; space_id: string | null; position: number;
-  time_zone: string; language: string; is_open: boolean; guest_preview: boolean; modules: Record<string, boolean>; areas: AreaRow[];
+  time_zone: string; language: string; archived_at?: string | null; is_open: boolean; guest_preview: boolean; modules: Record<string, boolean>; areas: AreaRow[];
   coordinator_ids: string[]; member_count: number; joined: boolean; takes_part: boolean; member_ids?: string[];
 }
 interface AccessRow { profile_id: string; allowed: boolean; set_at: string; set_by: string | null }
@@ -33,7 +33,7 @@ export function toChapter(r: ChapterRow): Chapter {
     id: r.id, slug: r.slug, name: r.name, area: r.area, description: r.description,
     cover: r.cover ? { ...still(r.cover, r.name, base.from, base.to), angle: base.angle } : base, hasCover: Boolean(r.cover),
     timeZone: r.time_zone, language: ((CHAPTER_LANGUAGES as readonly string[]).includes(r.language) ? r.language : 'en') as ChapterLanguage,
-    isOpen: Boolean(r.is_open), guestPreview: Boolean(r.guest_preview), modules, areas: (r.areas ?? []).map(toArea), takesPart: Boolean(r.takes_part),
+    archivedAt: r.archived_at ?? null, isOpen: Boolean(r.is_open), guestPreview: Boolean(r.guest_preview), modules, areas: (r.areas ?? []).map(toArea), takesPart: Boolean(r.takes_part),
     spaceId: r.space_id, position: r.position, coordinatorIds: r.coordinator_ids ?? [], memberCount: Number(r.member_count ?? 0), joined: Boolean(r.joined),
   };
 }
@@ -88,6 +88,9 @@ export const setChapterCover: typeof Mock.setChapterCover = async (_claimed, cha
 };
 
 export const moveChapter: typeof Mock.moveChapter = async (_claimed, chapterId, direction) => done(await call(`/chapters/${id(chapterId)}/move`, { body: { direction } }));
+export const setChapterArchived: typeof Mock.setChapterArchived = async (_claimed, chapterId, archived) =>
+  done(await call(`/chapters/${id(chapterId)}/${archived ? 'archive' : 'restore'}`, { body: {} }));
+
 export const removeChapter: typeof Mock.removeChapter = async (_claimed, chapterId) => done(await call(`/chapters/${id(chapterId)}/remove`, { body: {} }));
 export const addCoordinator: typeof Mock.addCoordinator = async (_claimed, chapterId, profileId) =>
   done(await call(`/chapters/${id(chapterId)}/coordinators`, { body: { profileId } }));
