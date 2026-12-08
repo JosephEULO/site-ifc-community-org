@@ -61,7 +61,7 @@ All following capabilities originate in the parent ecosystem and are integrated 
 | Indie Film Catalyst and Fiscal Sponsorship | Central funding and sponsorship services, subject to organizational eligibility and approval |
 
 ## 7. Chapter-specific experience
-Extend the existing chapter page into the chapter homepage and Space. Include hero, local welcome, members, leadership, upcoming events, projects, challenges, announcements and links to enabled shared modules. Chapter-specific settings include geographic service area, local communications, module visibility, local partnerships, analytics and administration. Proposed additions pending review: location library, gear exchange, local resources, volunteer opportunities, community suggestions, spotlight and chapter news. Do not assume these are missing until source audit. SuperAdmin can configure enabled features; disabling preserves records and blocks unauthorized access. Shared module updates propagate without chapter deployments.
+Extend the existing chapter page into the chapter homepage and Space. Include hero, local welcome, members, leadership, upcoming events, projects, challenges, announcements and links to enabled shared modules. Chapter-specific settings include geographic service area, local communications, module visibility, local partnerships, analytics and administration. The Community feature registry tracks location library, gear exchange, local resources, volunteer opportunities, community suggestions, spotlight and chapter news. Audit source before classifying their implementation status. SuperAdmin can configure enabled features; disabling preserves records and blocks unauthorized access. Shared module updates propagate without chapter deployments.
 
 ## 8. Approval and governance
 Official chapter projects and challenges must be approved by SuperAdmin before activation/publication. Proposed workflow: draft, chapter review, submitted, changes requested, approved/rejected, published, withdrawn; audit decisions and notify submitters. Material changes to approved scope, budget or obligations should trigger reapproval. Ordinary local events may be published by authorized chapter leadership; financial commitments, contracts, sponsorships and official festival/program commitments require central authorization (proposed governance detail). Chapter proposals must not be confused with independent member productions. The centralized approval center lists requests across chapters. Lab and mentorship program policy remains with the parent organization.
@@ -83,4 +83,40 @@ Screenshots show a chapter directory, chapter page, cover/edit controls, member 
 - Existing records and deployments are preserved; reconcile migration only after review and verification.
 
 ## 12. Delivery and open decisions
-Phase 1: registry, lifecycle, domains, branding, permissions and membership. Phase 2: shared community modules and events. Phase 3: projects/challenges approval and ecosystem integrations. Phase 4: optional resources and analytics. Before implementation, inspect actual application source, schema, admin screens, deployment configuration and DEV protocol; map existing functionality to requirements. Proposed details in this document require review. No implementation or live deployment is asserted.
+Follow the [Master Roadmap](../../roadmap/MASTER-ROADMAP.md), with Community Core and frameworks preceding chapter implementation. Within the Chapter Module, deliver registry, lifecycle, domains, branding, permissions and membership first, then scoped shared modules and events, approvals and ecosystem integrations, and optional resources and analytics. Before implementation, inspect actual application source, schema, admin screens, deployment configuration and DEV protocol; map existing functionality to requirements. Proposed details in this document require review. No implementation or live deployment is asserted.
+
+## 13. Community frameworks and chapter extension points
+
+Chapters consume the [Community architecture and frameworks](../../architecture/IFC-COMMUNITY-ARCHITECTURE.md) and declare their [dependencies](../../registry/manifests/chapters.example.json). Provide extension points for chapter navigation, cards, shared content views and local settings. SuperAdmin approves each add-on for the module and controls instance availability. Delegated chapter admins manage settings within policy. An optional add-on can be disabled while the main chapter Space and historical records remain available.
+
+~~~mermaid
+flowchart TD
+  Community["Community app: one identity and membership"]
+  Chapters["Native Chapter Module"]
+  Space["Chapter Space: brand, domains and local leadership"]
+  Shared["Shared Events, Rooms, Projects and programs"]
+  Addons["Universal add-ons by approved context"]
+  Score["Core Spark Score through its connector"]
+  Community --> Chapters
+  Chapters --> Space
+  Space --> Shared
+  Space --> Addons
+  Space --> Score
+~~~
+
+## 14. Chapter Spark Score
+
+Every chapter has a standard, chapter-scoped Spark Score calculated by the Core engine through the Spark Score Connector. The score describes chapter health and creative participation. Authorized chapter leadership can review the current score, breakdown, trend and improvement opportunities. Optional Advanced Analytics can extend reporting. SuperAdmin owns versioned rules, weights and measurement periods.
+
+| Dimension | Proposed starting weight |
+| --- | ---: |
+| Member engagement | 20% |
+| Creative collaboration | 20% |
+| Events and participation | 15% |
+| Film production and completed projects | 15% |
+| Community contributions | 15% |
+| Education and mentorship | 15% |
+
+Measure meaningful participation and account for chapter size and age. Exclude membership payments. Define establishment periods, minimum evidence, event eligibility, cross-chapter attribution and deduplication before scoring live activity. Eligible activity can include volunteering, approved challenges, Rough Cuts feedback, verified Indie MDb credits and equipment sharing. Record the model version and calculation window in score history. Keep private contributions protected when aggregating and enforce authorization for breakdowns. Thresholds, normalization and public display rules require validation against the existing engine and eligible data.
+
+Acceptance includes independent scores for all three seed chapters, deterministic historical calculations from versioned rules, and replayed activity counted once per eligible context. Test cross-chapter attribution, size fairness, insufficient data for new chapters, unavailable sources and unauthorized access. Chapter scoring remains available with optional analytics disabled.
