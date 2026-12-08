@@ -17,6 +17,7 @@ The registry resolves the dependency graph before enablement, validates version 
 
 - [Chapters](manifests/chapters.example.json) requires shared Core and frameworks, supports optional add-ons and models a feature-gated ecosystem link.
 - [Location Library](manifests/location-library.example.json) illustrates a single add-on for multiple host contexts.
+- [Location Library connector](manifests/location-library-connector.example.json) exposes read-only location search to Chapters. The provider also exposes save under its own management permission.
 - [Spark Score connector](manifests/spark-score-connector.example.json) documents the shared scoring interface.
 
 Identifiers and versions are examples to reconcile against deployed providers during Phase 00.

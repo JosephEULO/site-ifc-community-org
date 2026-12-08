@@ -75,7 +75,7 @@
     ],
     "optional": [
       {
-        "capability": "addon.location-library",
+        "capability": "locations.search",
         "version": "^1.0.0",
         "connector": "connector.addon.location-library"
       },
