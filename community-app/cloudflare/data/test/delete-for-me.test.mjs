@@ -86,7 +86,11 @@ test('messages: delete a whole conversation for yourself; a newer message brings
   const back = (await get(ana, '/conversations')).body;
   assert.equal(back.length, 1);
   assert.equal(back[0].unread, 1);
+  assert.equal((await get(ana, '/conversations/unread-count')).body, 1, 'only the newer incoming message counts');
   assert.deepEqual((await get(ana, `/conversations/${conv}/messages`)).body.map((m) => m.body), ['still there?']);
+  const incoming = (await get(ana, `/conversations/${conv}/messages`)).body[0];
+  assert.equal((await post(ana, `/conversations/${conv}/messages/${incoming.id}/delete`)).body, true);
+  assert.equal((await get(ana, '/conversations/unread-count')).body, 0, 'a message hidden by its recipient does not count');
   // Switched off again, everything shows as before (nothing was removed).
   await setSwitch(false);
   assert.ok((await get(ana, `/conversations/${conv}/messages`)).body.length >= 3);

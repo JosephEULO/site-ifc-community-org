@@ -62,7 +62,7 @@ export function ChatPane({ id, onBack, onClosed, onCall }: { id: string; onBack?
   useEffect(() => {
     if (unread > 0) {
       void markConversationRead(viewer, id).then(() => Promise.all(
-        ['conversations', 'conversation', 'unread-messages', 'studio-unread-messages', 'studio-panel'].map((k) => qc.invalidateQueries({ queryKey: [k] })),
+        ['conversations', 'conversation', 'unread-messages', 'studio-panel'].map((k) => qc.invalidateQueries({ queryKey: [k] })),
       ));
     }
   }, [id, unread, viewer, qc]);

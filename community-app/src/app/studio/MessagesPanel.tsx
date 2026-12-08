@@ -40,11 +40,11 @@ function useWide() {
  * back to the icon. A full-screen sheet on phones.
  */
 export function MessagesPanel() {
-  const { viewer, account } = useViewer();
+  const { viewer } = useViewer();
   const version = useSession((s) => s.storeVersion);
   const canUse = messageAccess(viewer).canUse;
   const { t } = useT('studio');
-  const { data: unread = 0 } = useQuery({ queryKey: ['studio-panel', 'unread', account.id, version], queryFn: () => unreadMessageCount(viewer), enabled: canUse, refetchInterval: 30_000, placeholderData: keepPreviousData });
+  const { data: unread = 0 } = useQuery({ queryKey: ['unread-messages', viewer.member?.id, version], queryFn: () => unreadMessageCount(viewer), enabled: canUse, refetchInterval: 30_000, placeholderData: keepPreviousData });
   const [open, setOpen] = useState(false);
   const [pointer, setPointer] = useState<number | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);

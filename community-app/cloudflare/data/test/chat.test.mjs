@@ -78,6 +78,9 @@ test('sending, the conversation list, unread counts and one notice per unread st
   assert.equal(bens[0].conversation_id, conv);
   assert.equal(bens[0].member.handle, 'anareyes');
   assert.equal(bens[0].unread, 2);
+  assert.equal((await get(ben, '/conversations/unread-count')).body, 2);
+  assert.equal((await get(ana, '/conversations/unread-count')).body, 0);
+  assert.equal((await get(cy, '/conversations/unread-count')).body, 0);
   assert.equal(bens[0].last_body, 'I can bring the slate.');
   assert.equal(bens[0].can_reply, true);
   assert.equal((await get(ana, '/conversations')).body[0].unread, 0, 'your own messages are never unread');
@@ -87,6 +90,7 @@ test('sending, the conversation list, unread counts and one notice per unread st
 
   await post(ben, `/conversations/${conv}/read`);
   assert.equal((await get(ben, '/conversations')).body[0].unread, 0);
+  assert.equal((await get(ben, '/conversations/unread-count')).body, 0);
   assert.equal((await w.db.prepare("select count(*) as n from notifications where profile_id = ?1 and kind = 'message' and read_at is null").bind(ben.id).first()).n, 0);
   await post(ana, '/messages/send', { member: ben.id, body: 'See you at 7.' });
   assert.equal((await w.db.prepare("select count(*) as n from notifications where profile_id = ?1 and kind = 'message'").bind(ben.id).all()).results[0].n, 2, 'a new stretch, a new notice');
@@ -104,6 +108,7 @@ test('archiving, and a new message bringing a conversation back (archive_convers
   await post(ana, `/conversations/${conv}/archive`, { archived: true });
   assert.equal((await get(ana, '/conversations')).body.length, 0);
   assert.equal((await get(ana, '/conversations?archived=1')).body[0].archived, true);
+  assert.equal((await get(ana, '/conversations/unread-count')).body, 0);
   await post(ben, '/messages/send', { member: ana.id, body: 'Still on?' });
   assert.equal((await get(ana, '/conversations')).body[0].archived, false);
 });
@@ -114,6 +119,7 @@ test('blocking hides the conversation and stops messages both ways (block_member
   await post(ben, '/blocks', { member: ana.id, blocked: true });
   assert.deepEqual((await get(ben, '/blocks')).body.map((b) => b.handle), ['anareyes']);
   assert.deepEqual((await get(ana, '/blocks')).body, [], 'you only see who you blocked');
+  assert.equal((await get(ana, '/conversations/unread-count')).body, 0);
   assert.equal((await get(ana, '/conversations')).body.length, 0);
   assert.deepEqual((await post(ana, '/messages/send', { member: ben.id, body: 'hello?' })).body.errors, ["This member isn't taking messages from you."]);
   await post(ben, '/blocks', { member: ana.id, blocked: false });
