@@ -104,9 +104,11 @@ export async function canTakePart(env, chapterId, who) {
  * file 72's guard_chapter_area, which was a trigger; here the routes that write call it (content.js, community.js, events.js).
  */
 export async function chapterWriteRefusal(env, v, spaceId) {
-  if (!spaceId || !v?.signedIn || !(await chaptersOn(env))) return null;
-  const c = await env.DB.prepare('select id, name from chapters where space_id = ?1').bind(spaceId).first();
-  if (!c || (await canTakePart(env, c.id, v.id))) return null;
+  if (!spaceId || !v?.signedIn) return null;
+  const c = await env.DB.prepare('select id, name, archived_at from chapters where space_id = ?1').bind(spaceId).first();
+  if (!c) return null;
+  if (c.archived_at) return 'This chapter is archived.';
+  if (!(await chaptersOn(env)) || (await canTakePart(env, c.id, v.id))) return null;
   return `The ${c.name} chapter is for filmmakers in its area. You can look around, and the Super Admin can let you in.`;
 }
 
@@ -129,7 +131,7 @@ async function shownIds(env, v, ids) {
 }
 
 /** Who may see one chapter: the Super Admin always; others while it's on, open ones, and closed ones they coordinate. */
-const canSee = (v, c, on, coordinatorIds) => v.superAdmin || (on && (c.is_open === 1 || (v.signedIn && coordinatorIds.includes(v.id))));
+const canSee = (v, c, on, coordinatorIds) => v.superAdmin || (!c.archived_at && on && (c.is_open === 1 || (v.signedIn && coordinatorIds.includes(v.id))));
 
 /** Everything around the chapter rows, for those the reader may see. */
 async function shape(env, v, rows, { withMembers = false } = {}) {
@@ -150,12 +152,12 @@ async function shape(env, v, rows, { withMembers = false } = {}) {
     const rawCoordinators = coords.filter((x) => x.chapter_id === r.id).map((x) => x.profile_id);
     const memberIds = members.filter((x) => x.chapter_id === r.id && shown.has(x.profile_id)).map((x) => x.profile_id);
     const myAreas = areas.filter((a) => a.chapter_id === r.id);
-    const takesPart = Boolean(v.signedIn && !v.gone) && takesPartIn({
+    const takesPart = Boolean(!r.archived_at && v.signedIn && !v.gone) && takesPartIn({
       superAdmin: v.superAdmin, coordinator: rawCoordinators.includes(v.id), access: accessBy.get(r.id) ?? null, place, areas: myAreas,
     });
     return {
       id: r.id, slug: r.slug, name: r.name, area: r.area, description: r.description, cover: parse(r.cover), space_id: r.space_id, position: r.position,
-      time_zone: r.time_zone, language: r.language, is_open: r.is_open === 1, guest_preview: r.guest_preview === 1,
+      time_zone: r.time_zone, language: r.language, archived_at: r.archived_at, is_open: !r.archived_at && r.is_open === 1, guest_preview: !r.archived_at && r.guest_preview === 1,
       modules: Object.fromEntries(modules.filter((m) => m.chapter_id === r.id && CHAPTER_MODULE_IDS.includes(m.module_id)).map((m) => [m.module_id, m.enabled === 1])),
       areas: myAreas.map((a) => ({ id: a.id, country_code: a.country_code, region: a.region, city: a.city })),
       coordinator_ids: coordinatorIds, member_count: memberIds.length,
@@ -220,9 +222,10 @@ async function joinChapter(env, actor, params) {
   const c = await loadChapter(env, params.id);
   const on = await chaptersOn(env);
   if (!on && !v.superAdmin) refuse(OFF);
+  if (c.archived_at) refuse(NOT_HERE);
   if (c.is_open !== 1) refuse(v.superAdmin ? 'Open the chapter before members join it.' : NOT_HERE);
   if (!(await canTakePart(env, c.id, v.id))) refuse(AREA_ONLY);
-  await env.DB.prepare('insert or ignore into chapter_members (chapter_id, profile_id, joined_at) values (?1, ?2, ?3)').bind(c.id, v.id, nowIso()).run();
+  await env.DB.prepare('insert or ignore into chapter_members (chapter_id, profile_id, joined_at) select id, ?2, ?3 from chapters where id = ?1 and archived_at is null and is_open = 1').bind(c.id, v.id, nowIso()).run();
   return json(true);
 }
 
@@ -318,7 +321,7 @@ async function editChapter(env, actor, params, request) {
   const v = await viewerOf(env, actor);
   const c = await loadChapter(env, params.id);
   const on = await chaptersOn(env);
-  if (!v.superAdmin && !(on && (await isCoordinator(env, c.id, v.id)))) refuse(EDITORS_ONLY);
+  if (!v.superAdmin && !(on && !c.archived_at && (await isCoordinator(env, c.id, v.id)))) refuse(EDITORS_ONLY);
   const draft = cleanDraft(await readJson(request));
   if (!v.superAdmin && ADMIN_KEYS.some((k) => draft[k] !== c[k])) refuse(ADMIN_FIELDS);
   await checkUnique(env, draft, c.id);
@@ -369,7 +372,7 @@ function cleanCover(p, chapterId) {
 async function setCover(env, actor, params, request) {
   const v = await viewerOf(env, actor);
   const c = await loadChapter(env, params.id);
-  if (!v.superAdmin && !((await chaptersOn(env)) && (await isCoordinator(env, c.id, v.id)))) refuse(EDITORS_ONLY);
+  if (!v.superAdmin && !(!c.archived_at && (await chaptersOn(env)) && (await isCoordinator(env, c.id, v.id)))) refuse(EDITORS_ONLY);
   const cover = cleanCover((await readJson(request)).cover, c.id);
   await env.DB.batch([
     env.DB.prepare('update chapters set cover = ?2, updated_at = ?3, updated_by = ?4 where id = ?1').bind(c.id, cover ? JSON.stringify(cover) : null, nowIso(), v.id),
@@ -396,18 +399,16 @@ async function moveChapter(env, actor, params, request) {
   return json(true);
 }
 
-/** The Super Admin removes a chapter: its coordinators stop moderating its Space (where the role made them), and its
- *  members, coordinators, pages, places and invites go with it. Its Space and events stay. */
-async function removeChapter(env, actor, params) {
+/** Archive or restore chapter visibility without altering its records or linked Space. */
+async function setChapterArchived(env, actor, params, archived) {
   const v = await viewerOf(env, actor);
   const c = await loadChapter(env, params.id);
-  const { results: coords } = await env.DB.prepare('select * from chapter_coordinators where chapter_id = ?1').bind(c.id).all();
+  if (Boolean(c.archived_at) === archived) return json(true);
+  const now = nowIso();
   await env.DB.batch([
-    ...coords.flatMap((k) => takeSpaceStatements(env, c.space_id, k)),
-    ...['chapter_members', 'chapter_coordinators', 'chapter_modules', 'chapter_areas', 'chapter_access']
-      .map((t) => env.DB.prepare(`delete from ${t} where chapter_id = ?1`).bind(c.id)),
-    env.DB.prepare('delete from chapters where id = ?1').bind(c.id),
-    auditStatement(env, v.id, 'site', `Removed the ${c.name} chapter`, { kind: 'chapter', target: c.id }),
+    env.DB.prepare('update chapters set archived_at = ?2, updated_at = ?3, updated_by = ?4 where id = ?1')
+      .bind(c.id, archived ? now : null, now, v.id),
+    auditStatement(env, v.id, 'site', `${archived ? 'Archived' : 'Restored'} the ${c.name} chapter`, { kind: 'chapter', target: c.id }),
   ]);
   return json(true);
 }
@@ -501,7 +502,7 @@ async function removeArea(env, actor, params) {
 }
 
 /** Who may invite to (and take invites back from) a chapter: the Super Admin, and its coordinators while the switch is on. */
-const mayInvite = async (env, v, c) => v.superAdmin || (v.signedIn && !v.gone && (await chaptersOn(env)) && (await isCoordinator(env, c.id, v.id)));
+const mayInvite = async (env, v, c) => v.superAdmin || (!c.archived_at && v.signedIn && !v.gone && (await chaptersOn(env)) && (await isCoordinator(env, c.id, v.id)));
 
 /** Invites and holds on one chapter, newest first, for the Super Admin and its coordinators. */
 async function listAccess(env, actor, params) {
@@ -556,7 +557,10 @@ export const chapterRoutes = [
   R('POST', '/chapters/:id/edit', member, editChapter),
   R('POST', '/chapters/:id/cover', member, setCover),
   R('POST', '/chapters/:id/move', superAdmin, moveChapter),
-  R('POST', '/chapters/:id/remove', superAdmin, removeChapter),
+  R('POST', '/chapters/:id/archive', superAdmin, (env, actor, params) => setChapterArchived(env, actor, params, true)),
+  R('POST', '/chapters/:id/restore', superAdmin, (env, actor, params) => setChapterArchived(env, actor, params, false)),
+  // Older admin clients use this route. Retain the URL with non-destructive behavior.
+  R('POST', '/chapters/:id/remove', superAdmin, (env, actor, params) => setChapterArchived(env, actor, params, true)),
   R('POST', '/chapters/:id/join', member, (env, actor, params) => joinChapter(env, actor, params)),
   R('POST', '/chapters/:id/leave', member, leaveChapter),
   R('POST', '/chapters/:id/coordinators', superAdmin, addCoordinator),

@@ -167,9 +167,26 @@ test('Super Admin edits: settings, pages, places, order and new chapters, each l
 
   assert.equal((await post(admin, `/chapters/${rome}/move`, { direction: 'up' })).body, true);
   assert.deepEqual((await get(admin, '/chapters')).body.slice(-2).map((c) => c.slug), ['rome', 'brazil']);
+  await w.db.prepare("update chapters set is_open = 1 where id = ?1").bind(rome).run();
+  await w.db.prepare("insert into chapter_members (chapter_id, profile_id, joined_at) values (?1, ?2, 'before archive')").bind(rome, brooklyn.id).run();
+  assert.equal((await post(brooklyn, `/chapters/${rome}/archive`)).status, 403);
   assert.equal((await post(admin, `/chapters/${rome}/remove`)).body, true);
-  assert.equal((await get(admin, '/chapters/slug/rome')).body, null);
-  assert.equal((await audits('Removed the Rome chapter')).length, 1);
+  const archived = (await get(admin, '/chapters/slug/rome')).body;
+  assert.equal(archived.id, rome);
+  assert.ok(archived.archived_at);
+  assert.equal(archived.is_open, false);
+  assert.deepEqual(archived.member_ids, [brooklyn.id]);
+  assert.notEqual((await post(admin, `/chapters/${rome}/join`)).body, true);
+  assert.equal((await get(brooklyn, '/chapters/slug/rome')).body, null);
+  assert.equal((await post(brooklyn, `/chapters/${rome}/restore`)).status, 403);
+  assert.equal((await post(admin, `/chapters/${rome}/archive`)).body, true);
+  assert.equal((await audits('Archived the Rome chapter')).length, 1);
+  assert.equal((await post(admin, `/chapters/${rome}/restore`)).body, true);
+  const restored = (await get(admin, '/chapters/slug/rome')).body;
+  assert.equal(restored.archived_at, null);
+  assert.equal(restored.is_open, true);
+  assert.deepEqual(restored.member_ids, [brooklyn.id]);
+  assert.equal((await audits('Restored the Rome chapter')).length, 1);
 });
 
 test('coordinators: picked by the Super Admin, they moderate the Space, edit the description only, invite and take invites back (logged); holds are the Super Admin’s', async () => {
