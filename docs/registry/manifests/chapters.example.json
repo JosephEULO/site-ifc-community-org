@@ -66,11 +66,6 @@
       {
         "capability": "framework.approval",
         "version": "^1.0.0"
-      },
-      {
-        "capability": "core.spark-score",
-        "version": "^1.0.0",
-        "connector": "connector.core.spark-score"
       }
     ],
     "optional": [
@@ -110,7 +105,15 @@
         "connector": "connector.addon.newsletter"
       }
     ],
-    "conditional": [],
+    "conditional": [
+      {
+        "capability": "core.spark-score",
+        "version": "^1.0.0",
+        "connector": "connector.core.spark-score",
+        "when": "chapter-score",
+        "fallback": "Chapter remains available; hide chapter score until provider supports chapter scope"
+      }
+    ],
     "external": [
       {
         "capability": "ecosystem.indiemdb.credits",
