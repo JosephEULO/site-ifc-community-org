@@ -10,8 +10,8 @@ This roadmap sequences the approved scope. The [feature registry](../registry/MA
 | 02B | Universal Connector Framework | Resolve a Core provider through a tested contract. Verify version, availability, scope and errors. |
 | 02C | Universal Add-on Framework | Validate dependencies and configuration inheritance. Enable and disable an add-on without losing data. |
 | 02D | Context and Approval Frameworks | Verify scoped resource access and a centrally approved, auditable publish flow. |
-| 03 | Chapter Module | Accept NYC, Garden State and London and provision a fourth without code or redeploy. Verify branding, domains, membership, governance and shared modules. Establish the Core Spark Score connector integration. |
-| 04 | Engagement | Validate the Chapter Spark Score model, trends and fairness. Add matchmaking, recognition, Creative Coffee and ambassadors where gaps are confirmed. |
+| 03 | Chapter Module | Accept NYC, Garden State and London and provision a fourth without code or redeploy. Verify branding, domains, membership, governance and shared modules. Verify chapter activation without scoring; optional scoring integration only if a verified chapter-scope provider exists. |
+| 04 | Engagement | When a verified chapter-scope provider exists, validate the Chapter Spark Score connector, model, trends and fairness; not a Chapter activation gate. Add matchmaking, recognition, Creative Coffee and ambassadors where gaps are confirmed. |
 | 05 | Production | Prove one Location Library in a chapter and another module. Reuse its records. Expand to gear, booking, resources and production workflows. |
 | 06 | Education | Reuse Lab and mentorship. Audit learning pathways, credentials and skill exchange. |
 | 07 | Opportunities | Integrate partnerships, member benefits, funding and industry calendar with central approval and financial controls. |
