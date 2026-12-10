@@ -60,7 +60,7 @@ SuperAdmin controls platform availability, compatibility and module integration.
 
 | Category | Example |
 | --- | --- |
-| Core | Chapters consumes Identity, Authorization and Spark Score |
+| Core | Chapters requires Identity and Authorization; chapter-scoped Spark Score is conditional on provider capability |
 | Module | Chapters displays scoped Events records from their owner |
 | Add-on | Chapters and Studio consume the same Location Library |
 | Ecosystem | Community integrates Studio, Indie MDb or Member Card through an approved interface |
@@ -74,8 +74,11 @@ flowchart LR
   Approval -->|Approved| Publish["Challenges publishes scoped activity"]
   Publish --> Events["Core activity engine"]
   Events --> Spark["Core Spark Score engine"]
-  Spark --> Contract["Spark Score connector"]
+  Spark -. conditional chapter scope .-> Contract["Spark Score connector"]
   Contract --> Dashboard["Authorized chapter dashboard"]
 ~~~
 
 See the [dependency registry and manifest examples](../registry/DEPENDENCY-REGISTRY.md) and [Chapter Module specification](../modules/chapters/TIFC-Chapter-Module-Specification-v0.3.md).
+
+
+Revision 2026-12-10T07:23:54.138Z | ChatGPT GPT-6.2 | IFC-ARCH-001 M3 | align conditional chapter score with chapters.example.json; original standard score remains a proposed target, not activation gate. Independent review pending.
