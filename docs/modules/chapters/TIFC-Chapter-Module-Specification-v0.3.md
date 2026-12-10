@@ -96,7 +96,7 @@ flowchart TD
   Space["Chapter Space: brand, domains and local leadership"]
   Shared["Shared Events, Rooms, Projects and programs"]
   Addons["Universal add-ons by approved context"]
-  Score["Core Spark Score through its connector"]
+  Score["Conditional chapter Spark Score through its connector"]
   Community --> Chapters
   Chapters --> Space
   Space --> Shared
@@ -106,7 +106,7 @@ flowchart TD
 
 ## 14. Chapter Spark Score
 
-Every chapter has a standard, chapter-scoped Spark Score calculated by the Core engine through the Spark Score Connector. The score describes chapter health and creative participation. Authorized chapter leadership can review the current score, breakdown, trend and improvement opportunities. Optional Advanced Analytics can extend reporting. SuperAdmin owns versioned rules, weights and measurement periods.
+A standard chapter-scoped Spark Score is proposed, calculated by the Core engine through the Spark Score Connector only when a verified chapter-scope provider is available. Chapter activation and ordinary use must not depend on this capability; hide the chapter score when unavailable. Existing member scoring is not evidence of chapter scoring. The score describes chapter health and creative participation. Authorized chapter leadership can review the current score, breakdown, trend and improvement opportunities. Optional Advanced Analytics can extend reporting. SuperAdmin owns versioned rules, weights and measurement periods.
 
 | Dimension | Proposed starting weight |
 | --- | ---: |
@@ -120,3 +120,6 @@ Every chapter has a standard, chapter-scoped Spark Score calculated by the Core 
 Measure meaningful participation and account for chapter size and age. Exclude membership payments. Define establishment periods, minimum evidence, event eligibility, cross-chapter attribution and deduplication before scoring live activity. Eligible activity can include volunteering, approved challenges, Rough Cuts feedback, verified Indie MDb credits and equipment sharing. Record the model version and calculation window in score history. Keep private contributions protected when aggregating and enforce authorization for breakdowns. Thresholds, normalization and public display rules require validation against the existing engine and eligible data.
 
 Acceptance includes independent scores for all three seed chapters, deterministic historical calculations from versioned rules, and replayed activity counted once per eligible context. Test cross-chapter attribution, size fairness, insufficient data for new chapters, unavailable sources and unauthorized access. Chapter scoring remains available with optional analytics disabled.
+
+
+Revision 2026-12-10T07:23:56.855Z | ChatGPT GPT-6.2 | IFC-ARCH-001 M3 | align conditional chapter score with chapters.example.json; original standard score remains a proposed target, not activation gate. Independent review pending.
