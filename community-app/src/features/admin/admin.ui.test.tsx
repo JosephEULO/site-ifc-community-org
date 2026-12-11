@@ -54,14 +54,14 @@ describe('Super-admin tools UI', () => {
     const dialog = await screen.findByRole('dialog');
     const name = within(dialog).getByLabelText('Name');
     await user.clear(name);
-    await user.type(name, 'Crew Call NYC');
+    await user.type(name, 'Crew Call Testville');
     await user.click(within(dialog).getByRole('button', { name: 'Save changes' }));
-    expect(await screen.findByRole('heading', { name: 'Crew Call NYC' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Crew Call Testville' })).toBeInTheDocument();
     view.unmount();
 
     useSession.setState({ accountId: 'member' });
     renderAt('/spaces/crew-call');
-    expect(await screen.findByRole('heading', { name: 'Crew Call NYC', level: 1 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Crew Call Testville', level: 1 })).toBeInTheDocument();
   });
 
   it('asks for confirmation before changing who can join a Room', async () => {

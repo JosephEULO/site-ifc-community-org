@@ -26,22 +26,22 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); setSessionToken(null); });
 
 const row = {
-  id: 'c1', slug: 'nyc', name: 'New York City', area: 'New York, NY', description: 'Five boroughs.', cover: null, space_id: 's1', position: 1,
-  time_zone: 'America/New_York', language: 'en', is_open: true, guest_preview: false, modules: { events: true, feed: false, 'rough-cuts': true },
-  areas: [{ id: 'a1', country_code: 'US', region: 'New York', city: 'Brooklyn' }], coordinator_ids: ['p9'], member_count: 3, joined: true, takes_part: true,
+  id: 'c1', slug: 'testville', name: 'Testville Test Chapter', area: 'Testville, TS', description: 'One town.', cover: null, space_id: 's1', position: 1,
+  time_zone: 'America/Chicago', language: 'en', is_open: true, guest_preview: false, modules: { events: true, feed: false, 'rough-cuts': true },
+  areas: [{ id: 'a1', country_code: 'US', region: 'Test State', city: 'Testville' }], coordinator_ids: ['p9'], member_count: 3, joined: true, takes_part: true,
 };
-const draft: ChapterDraft = { slug: 'nyc', name: ' New York City ', area: 'New York, NY', description: 'Five boroughs.', spaceId: 's1', timeZone: 'America/New_York',
+const draft: ChapterDraft = { slug: 'testville', name: ' Testville Test Chapter ', area: 'Testville, TS', description: 'One town.', spaceId: 's1', timeZone: 'America/Chicago',
   language: 'en', isOpen: true, guestPreview: false };
 
 describe('Chapters on the data service', () => {
   it('reads the chapters and one chapter by its subdomain, shaped for the screens', async () => {
     script['GET /chapters'] = { body: [row] };
-    script['GET /chapters/slug/nyc'] = { body: { ...row, member_ids: ['p1', 'p2'] } };
+    script['GET /chapters/slug/testville'] = { body: { ...row, member_ids: ['p1', 'p2'] } };
     const [c] = await cf.listChapters(me);
-    expect(c).toMatchObject({ id: 'c1', slug: 'nyc', timeZone: 'America/New_York', isOpen: true, spaceId: 's1', coordinatorIds: ['p9'], memberCount: 3, joined: true, takesPart: true, hasCover: false });
+    expect(c).toMatchObject({ id: 'c1', slug: 'testville', timeZone: 'America/Chicago', isOpen: true, spaceId: 's1', coordinatorIds: ['p9'], memberCount: 3, joined: true, takesPart: true, hasCover: false });
     expect(c!.modules).toEqual({ events: true, feed: false });
-    expect(c!.areas).toEqual([{ id: 'a1', countryCode: 'US', region: 'New York', city: 'Brooklyn' }]);
-    const d = await cf.getChapter(me, 'nyc');
+    expect(c!.areas).toEqual([{ id: 'a1', countryCode: 'US', region: 'Test State', city: 'Testville' }]);
+    const d = await cf.getChapter(me, 'testville');
     expect(d!.memberIds).toEqual(['p1', 'p2']);
     script['GET /chapters/slug/paris'] = { body: null };
     expect(await cf.getChapter(me, 'paris')).toBeNull();
@@ -68,10 +68,10 @@ describe('Chapters on the data service', () => {
 
   it('saves a chapter and reads it back; checks the form first', async () => {
     script['POST /chapters/c1/edit'] = { body: true };
-    script['GET /chapters/slug/nyc'] = { body: { ...row, description: 'Five boroughs.' } };
+    script['GET /chapters/slug/testville'] = { body: { ...row, description: 'One town.' } };
     const saved = await cf.saveChapter(me, 'c1', draft);
-    expect(saved.ok && saved.value.slug).toBe('nyc');
-    expect(calls.find((c) => c.url === '/chapters/c1/edit')!.body).toMatchObject({ name: 'New York City', spaceId: 's1', timeZone: 'America/New_York', isOpen: true });
+    expect(saved.ok && saved.value.slug).toBe('testville');
+    expect(calls.find((c) => c.url === '/chapters/c1/edit')!.body).toMatchObject({ name: 'Testville Test Chapter', spaceId: 's1', timeZone: 'America/Chicago', isOpen: true });
     const bad = await cf.saveChapter(me, 'c1', { ...draft, slug: 'www' });
     expect(bad.ok).toBe(false);
     script['POST /chapters'] = { body: 'c2' };

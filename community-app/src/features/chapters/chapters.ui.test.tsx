@@ -14,6 +14,7 @@ import { adminStore } from '@/core/api/adminStore';
 import { useSession } from '@/core/auth/session';
 import { addCoordinator, draftOf, listChapters, openDemoChapters, saveChapter, setChapterModule } from '@/core/chapters';
 import { useLayoutStore } from '@/core/layout';
+import { SEEDED_CHAPTERS, TESTVILLE_NAME, TESTVILLE_SLUG, addTestville } from '@/test/chapterFixtures';
 
 const W = { timeout: 8000 };
 function renderAt(path: string) {
@@ -31,18 +32,19 @@ async function linkSpace(slug: string, spaceId: string) {
 
 describe('chapters', () => {
   it('is hidden from members while off', { timeout: 20000 }, async () => {
+    await addTestville();
     useSession.setState({ accountId: 'member' });
     renderAt('/chapters');
     expect(await screen.findByText('Chapters aren’t open yet', undefined, W)).toBeInTheDocument();
-    expect(screen.queryByText('New York City')).not.toBeInTheDocument();
+    expect(screen.queryByText(TESTVILLE_NAME)).not.toBeInTheDocument();
   });
 
   it('shows the Super Admin the ten chapters in Joey’s order while off, with a note', { timeout: 20000 }, async () => {
     useSession.setState({ accountId: 'admin' });
     renderAt('/chapters');
     const list = await screen.findByRole('list', { name: 'All chapters' }, W);
-    expect(within(list).getAllByRole('heading').map((h) => h.textContent)).toEqual(
-      ['New York City', 'New Jersey', 'Chicago', 'Philadelphia', 'Orlando', 'Las Vegas', 'London', 'Paris', 'Bangkok', 'Brazil']);
+    expect(SEEDED_CHAPTERS).toHaveLength(10);
+    expect(within(list).getAllByRole('heading').map((h) => h.textContent)).toEqual(SEEDED_CHAPTERS.map((c) => c.name));
     expect(within(list).getAllByText('Closed')).toHaveLength(10);
     expect(screen.getByText('Chapters are switched off, so only you can see them.')).toBeInTheDocument();
   });
@@ -107,33 +109,34 @@ describe('chapters', () => {
   });
 
   it('lets a coordinator edit their chapter’s description, and nobody else', { timeout: 20000 }, async () => {
+    const testville = await addTestville();
     on();
-    const nyc = (await listChapters(admin()))[0]!;
-    await addCoordinator(admin(), nyc.id, 'm-maya');
+    await addCoordinator(admin(), testville.id, 'm-maya');
     useSession.setState({ accountId: 'member' });
     const user = userEvent.setup();
-    renderAt('/chapters/nyc');
+    renderAt(`/chapters/${TESTVILLE_SLUG}`);
     await user.click(await screen.findByRole('button', { name: 'Edit page' }, W));
-    const dialog = await screen.findByRole('dialog', { name: 'Edit the New York City page' }, W);
+    const dialog = await screen.findByRole('dialog', { name: `Edit the ${TESTVILLE_NAME} page` }, W);
     const box = within(dialog).getByLabelText('Description');
     await user.clear(box);
-    await user.type(box, 'Brooklyn and beyond.');
+    await user.type(box, 'Testville and beyond.');
     await user.click(within(dialog).getByRole('button', { name: 'Save' }));
-    expect(await screen.findByText('Brooklyn and beyond.', undefined, W)).toBeInTheDocument();
+    expect(await screen.findByText('Testville and beyond.', undefined, W)).toBeInTheDocument();
     // Not the New Jersey page.
     cleanup();
     renderAt('/chapters/newjersey');
     await screen.findByRole('button', { name: 'Join the New Jersey chapter' }, W);
     expect(screen.queryByRole('button', { name: 'Edit page' })).not.toBeInTheDocument();
-    // And nobody else on the New York City page.
+    // And nobody else on the Testville page.
     cleanup();
     useSession.setState({ accountId: 'moderator' });
-    renderAt('/chapters/nyc');
+    renderAt(`/chapters/${TESTVILLE_SLUG}`);
     await screen.findByText('For filmmakers in its area', undefined, W);
     expect(screen.queryByRole('button', { name: 'Edit page' })).not.toBeInTheDocument();
   });
 
   it('lets the Super Admin pick a coordinator in Admin', { timeout: 20000 }, async () => {
+    await addTestville();
     on();
     useSession.setState({ accountId: 'admin' });
     const user = userEvent.setup();
@@ -141,12 +144,12 @@ describe('chapters', () => {
     const panel = await screen.findByRole('region', { name: 'Chapters' }, W);
     const list = await within(panel).findByRole('list', { name: 'Chapters in order' }, W);
     const rows = within(list).getAllByRole('listitem').filter((r) => r.parentElement === list);
-    const nycRow = rows.find((r) => within(r).queryByRole('link', { name: 'New York City' }))!;
-    await waitFor(() => expect(within(nycRow).getAllByRole('option').length).toBeGreaterThan(1), W);
-    await user.selectOptions(within(nycRow).getByLabelText('Add a coordinator'), 'm-maya');
-    await user.click(within(nycRow).getByRole('button', { name: 'Make coordinator' }));
-    expect(await within(panel).findByRole('list', { name: 'Coordinators of the New York City chapter' }, W)).toHaveTextContent('Maya Okafor');
-    expect(adminStore.audit()[0]).toMatchObject({ area: 'site', summary: 'Made Maya Okafor a coordinator of the New York City chapter' });
+    const row = rows.find((r) => within(r).queryByRole('link', { name: TESTVILLE_NAME }))!;
+    await waitFor(() => expect(within(row).getAllByRole('option').length).toBeGreaterThan(1), W);
+    await user.selectOptions(within(row).getByLabelText('Add a coordinator'), 'm-maya');
+    await user.click(within(row).getByRole('button', { name: 'Make coordinator' }));
+    expect(await within(panel).findByRole('list', { name: `Coordinators of the ${TESTVILLE_NAME} chapter` }, W)).toHaveTextContent('Maya Okafor');
+    expect(adminStore.audit().at(-1)).toMatchObject({ area: 'site', summary: `Made Maya Okafor a coordinator of the ${TESTVILLE_NAME} chapter` });
   });
 
   for (const who of ['moderator', 'member'] as const) {
@@ -178,15 +181,16 @@ describe('chapters', () => {
   }
 });
 
-/** A chapter's own site: nyc.theindiefilmcollective.org, opened here the way staging does (?site=, kept for the tab). */
+/** A chapter's own site: testville.theindiefilmcollective.org, opened here the way staging does (?site=, kept for the tab). */
 describe('a chapter’s own site', () => {
   const onSite = (slug: string) => window.sessionStorage.setItem('ifc-chapter-site', slug);
   afterEach(() => window.sessionStorage.clear());
-  const JOIN = 'https://www.theindiefilmcollective.org/?chapter=nyc#join';
+  const JOIN = `https://www.theindiefilmcollective.org/?chapter=${TESTVILLE_SLUG}#join`;
 
   it('tells a guest a closed chapter isn’t open yet, with the public site’s sign-up', { timeout: 20000 }, async () => {
+    await addTestville();
     adminStore.replaceModules({ chapters: true, guest_preview: true });
-    onSite('nyc');
+    onSite(TESTVILLE_SLUG);
     useSession.setState({ accountId: 'visitor' });
     renderAt('/');
     expect(await screen.findByRole('heading', { name: 'This chapter isn’t open yet' }, W)).toBeInTheDocument();
@@ -194,21 +198,23 @@ describe('a chapter’s own site', () => {
   });
 
   it('shows a guest the chapter and the way in while guest preview is off for it', { timeout: 20000 }, async () => {
+    await addTestville();
     on({ guest_preview: true });
-    onSite('nyc');
+    onSite(TESTVILLE_SLUG);
     useSession.setState({ accountId: 'visitor' });
     renderAt('/events');
-    expect(await screen.findByRole('heading', { name: 'New York City' }, W)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: TESTVILLE_NAME }, W)).toBeInTheDocument();
     expect(screen.getByText('Members see the chapter’s events, Space and people. Join the Collective to take part.')).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'Join the Collective' })[0]).toHaveAttribute('href', JOIN);
     expect(screen.queryByText('Table Read: Member Shorts')).not.toBeInTheDocument();
   });
 
   it('lets a guest look around when guest preview is on for the chapter and in Modules, and every join goes to the sign-up', { timeout: 20000 }, async () => {
+    await addTestville();
     on({ guest_preview: true });
-    const nyc = (await listChapters(admin())).find((c) => c.slug === 'nyc')!;
-    await saveChapter(admin(), nyc.id, { ...draftOf(nyc), guestPreview: true });
-    onSite('nyc');
+    const testville = (await listChapters(admin())).find((c) => c.slug === TESTVILLE_SLUG)!;
+    await saveChapter(admin(), testville.id, { ...draftOf(testville), guestPreview: true });
+    onSite(TESTVILLE_SLUG);
     useSession.setState({ accountId: 'visitor' });
     renderAt('/events');
     expect(await screen.findByText(/You’re looking around as a guest\./, undefined, W)).toBeInTheDocument();
@@ -217,10 +223,11 @@ describe('a chapter’s own site', () => {
   });
 
   it('keeps guests out when the Guest preview module is off, even if the chapter allows it', { timeout: 20000 }, async () => {
+    await addTestville();
     on();
-    const nyc = (await listChapters(admin())).find((c) => c.slug === 'nyc')!;
-    await saveChapter(admin(), nyc.id, { ...draftOf(nyc), guestPreview: true });
-    onSite('nyc');
+    const testville = (await listChapters(admin())).find((c) => c.slug === TESTVILLE_SLUG)!;
+    await saveChapter(admin(), testville.id, { ...draftOf(testville), guestPreview: true });
+    onSite(TESTVILLE_SLUG);
     useSession.setState({ accountId: 'visitor' });
     renderAt('/events');
     expect(await screen.findByText('Members see the chapter’s events, Space and people. Join the Collective to take part.', undefined, W)).toBeInTheDocument();
@@ -228,8 +235,9 @@ describe('a chapter’s own site', () => {
   });
 
   it('sends /join on a chapter’s site to the public site’s sign-up', { timeout: 20000 }, async () => {
+    await addTestville();
     on();
-    onSite('nyc');
+    onSite(TESTVILLE_SLUG);
     useSession.setState({ accountId: 'visitor' });
     renderAt('/join');
     expect(await screen.findByText(/Taking you to the sign-up/, undefined, W)).toBeInTheDocument();
@@ -237,12 +245,13 @@ describe('a chapter’s own site', () => {
   });
 
   it('opens on the chapter’s home for a member, with only its switched-on pages in the menu', { timeout: 20000 }, async () => {
+    const testville = await addTestville();
     on();
-    await setChapterModule(admin(), 'chapter-nyc', 'jobs', false);
-    onSite('nyc');
+    await setChapterModule(admin(), testville.id, 'jobs', false);
+    onSite(TESTVILLE_SLUG);
     useSession.setState({ accountId: 'member' });
     renderAt('/');
-    expect(await screen.findByRole('heading', { name: 'New York City', level: 1 }, W)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: TESTVILLE_NAME, level: 1 }, W)).toBeInTheDocument();
     const nav = screen.getAllByRole('navigation')[0]!;
     expect(within(nav).queryByRole('link', { name: 'Job board' })).not.toBeInTheDocument();
     expect(within(nav).getByRole('link', { name: 'Events' })).toBeInTheDocument();
