@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# Tests d1-backup.sh offline: fake `wrangler` and `aws` commands stand in for Cloudflare, with a local folder as
+# the bucket. Nothing leaves the machine and no real credentials are used.
+# Run: bash community-app/scripts/backup/d1-backup.test.sh
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+script="$here/d1-backup.sh"
+t="$(mktemp -d)"
+trap 'rm -rf "$t"' EXIT
+fails=0
+pass() { echo "ok   $1"; }
+fail() { echo "FAIL $1"; fails=$((fails + 1)); }
+
+mkdir -p "$t/bin" "$t/bucket"
+# Fake wrangler: writes a small D1-style dump and prints a signed link the way wrangler 4.165.0 does.
+cat > "$t/bin/wrangler" <<'EOF'
+#!/usr/bin/env bash
+echo "$*" >> "$FAKE_LOG/wrangler.args"
+out=""; while [ $# -gt 0 ]; do [ "$1" = "--output" ] && out="$2"; shift; done
+[ "${FAKE_WRANGLER_FAIL:-0}" = 1 ] && { echo "✘ Authentication error [code: 10000]"; exit 1; }
+echo "🌀 Executing on remote database ifc-community-staging (a583391c):"
+echo "You can also download your export from the following URL manually. This link will be valid for one hour: https://example.invalid/signed?X-Amz-Signature=SECRETSIG"
+printf 'PRAGMA defer_foreign_keys=TRUE;\nCREATE TABLE members(id TEXT);\nINSERT INTO members VALUES(%s);\n' "'ROWDATA-SENTINEL'" > "$out"
+echo "🌀 Downloaded to $out successfully!"
+EOF
+# Fake aws: maps s3://bucket/key to $FAKE_BUCKET/key for cp, ls and rm --recursive.
+cat > "$t/bin/aws" <<'EOF'
+#!/usr/bin/env bash
+echo "$*" >> "$FAKE_LOG/aws.args"
+args=(); for a in "$@"; do case "$a" in --endpoint-url|--only-show-errors|--recursive) ;; https://*) ;; *) args+=("$a");; esac; done
+loc() { local p="${1#s3://}"; echo "$FAKE_BUCKET/${p#*/}"; }
+case "${args[1]}" in
+  cp) src="${args[2]}"; dst="${args[3]}"
+      [[ "$src" == s3://* ]] && src="$(loc "$src")"
+      [[ "$dst" == s3://* ]] && { dst="$(loc "$dst")"; mkdir -p "$(dirname "$dst")"; }
+      cp "$src" "$dst" ;;
+  ls) d="$(loc "${args[2]}")"; [ -d "$d" ] || exit 1
+      for e in "$d"/*/; do [ -d "$e" ] && echo "                           PRE $(basename "$e")/"; done; true ;;
+  rm) rm -rf "$(loc "${args[2]}")" ;;
+  *) exit 9 ;;
+esac
+EOF
+chmod +x "$t/bin/wrangler" "$t/bin/aws"
+
+run() { # run <name> [VAR=value...]: runs the script, output to $t/<name>.out, exit code to $t/<name>.rc
+  local n="$1"; shift
+  mkdir -p "$t/log-$n"
+  set +e
+  env -i PATH="$t/bin:/usr/bin:/bin" HOME="$t" FAKE_LOG="$t/log-$n" FAKE_BUCKET="$t/bucket" \
+    CLOUDFLARE_ACCOUNT_ID=acct CLOUDFLARE_API_TOKEN=TOKEN-SENTINEL R2_ACCESS_KEY_ID=KEYID-SENTINEL \
+    R2_SECRET_ACCESS_KEY=SECRET-SENTINEL "$@" bash "$script" > "$t/$n.out" 2>&1
+  echo $? > "$t/$n.rc"
+  set -e
+}
+no_leaks() { ! grep -q -E 'ROWDATA-SENTINEL|SECRETSIG|TOKEN-SENTINEL|KEYID-SENTINEL|SECRET-SENTINEL|https?://' "$t/$1.out"; }
+
+# Old and recent copies, plus things that must never be touched.
+old="$(date -u -d '-20 days' +%Y-%m-%d)"; recent="$(date -u -d '-3 days' +%Y-%m-%d)"
+mkdir -p "$t/bucket/d1-staging/ifc-community-staging-${old}T0737Z" "$t/bucket/d1-staging/ifc-community-staging-${recent}T0737Z" \
+  "$t/bucket/d1-staging/notes-${old}T0737Z" "$t/bucket/staging/ifc-${old}T0700Z" "$t/bucket/dev/ifc-${old}T0700Z"
+touch "$t/bucket/d1-staging/ifc-community-staging-${old}T0737Z/x" "$t/bucket/staging/ifc-${old}T0700Z/x"
+
+# 1. Dry run: exports and checks, uploads and deletes nothing.
+run dry DRY_RUN=1
+[ "$(cat "$t/dry.rc")" = 0 ] && pass "dry run succeeds" || { fail "dry run succeeds"; cat "$t/dry.out"; }
+grep -q "DRY RUN" "$t/dry.out" && pass "dry run says what it would do" || fail "dry run says what it would do"
+[ ! -e "$t/log-dry/aws.args" ] && pass "dry run never calls aws" || fail "dry run never calls aws"
+no_leaks dry && pass "dry run prints no data, secrets or links" || fail "dry run prints no data, secrets or links"
+
+# 2. Real run against the fake bucket.
+run real
+[ "$(cat "$t/real.rc")" = 0 ] && pass "backup succeeds" || { fail "backup succeeds"; cat "$t/real.out"; }
+new="$(ls -d "$t"/bucket/d1-staging/ifc-community-staging-"$(date -u +%Y-%m-%d)"T*Z 2>/dev/null | head -1)"
+[ -n "$new" ] && (cd "$new" && sha256sum -c SHA256SUMS --quiet) && pass "upload has a valid checksum" || fail "upload has a valid checksum"
+[ -n "$new" ] && gzip -t "$new/ifc-community-staging.sql.gz" && pass "upload is gzip" || fail "upload is gzip"
+[ ! -e "$t/bucket/d1-staging/ifc-community-staging-${old}T0737Z" ] && pass "old copy pruned" || fail "old copy pruned"
+[ -e "$t/bucket/d1-staging/ifc-community-staging-${recent}T0737Z" ] && pass "recent copy kept" || fail "recent copy kept"
+[ -e "$t/bucket/d1-staging/notes-${old}T0737Z" ] && pass "unrelated folder in d1-staging kept" || fail "unrelated folder in d1-staging kept"
+[ -e "$t/bucket/staging/ifc-${old}T0700Z/x" ] && [ -e "$t/bucket/dev/ifc-${old}T0700Z" ] && pass "other prefixes untouched" || fail "other prefixes untouched"
+grep -q -- "d1 export ifc-community-staging --remote --output" "$t/log-real/wrangler.args" && pass "wrangler runs d1 export --remote" || fail "wrangler runs d1 export --remote"
+! grep -q -E 'execute|migrations' "$t/log-real/wrangler.args" && pass "wrangler never runs execute or migrations" || fail "wrangler never runs execute or migrations"
+! grep -E '^s3 rm' "$t/log-real/aws.args" | grep -v -q "s3://ifc-db-backups/d1-staging/ifc-community-staging-" && pass "deletes stay under d1-staging/" || fail "deletes stay under d1-staging/"
+no_leaks real && pass "backup prints no data, secrets or links" || fail "backup prints no data, secrets or links"
+
+# 3. Failures stop the run and still print nothing secret.
+run wfail FAKE_WRANGLER_FAIL=1
+[ "$(cat "$t/wfail.rc")" != 0 ] && pass "export failure fails the run" || fail "export failure fails the run"
+no_leaks wfail && pass "failure output has no secrets" || fail "failure output has no secrets"
+run nocreds CLOUDFLARE_API_TOKEN=
+[ "$(cat "$t/nocreds.rc")" != 0 ] && pass "missing token fails the run" || fail "missing token fails the run"
+run badprefix R2_PREFIX=../staging
+[ "$(cat "$t/badprefix.rc")" = 2 ] && pass "unsafe prefix refused" || fail "unsafe prefix refused"
+
+echo
+[ "$fails" = 0 ] && echo "All d1-backup tests passed" || { echo "$fails d1-backup test(s) failed"; exit 1; }

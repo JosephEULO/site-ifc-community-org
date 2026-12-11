@@ -1,0 +1,77 @@
+# Nightly backup of the Cloudflare D1 database ifc-community-staging (DEV-OPS-006, owner-approved 2026-12-11).
+# Exports it with wrangler 4.165.0 (export only: no execute, no migrations), gzips it, uploads it to the private
+# R2 bucket ifc-db-backups under d1-staging/ and keeps 14 days there. Only folders under d1-staging/ are ever
+# deleted. See community-app/scripts/backup/README.md for the token permissions and how to restore.
+#
+# It does nothing, and finishes green with a notice, until all four secrets exist (the owner creates them):
+#   CLOUDFLARE_ACCOUNT_ID        already saved
+#   CLOUDFLARE_D1_BACKUP_TOKEN   API token with Account > D1 > Edit on this account only (export needs D1 Edit)
+#   R2_BACKUP_ACCESS_KEY_ID, R2_BACKUP_SECRET_ACCESS_KEY
+#                                R2 token with Object Read & Write on ifc-db-backups only (shared with nightly-backup)
+# GitHub runs schedules only from main, so the schedule starts once this file is on main.
+# The export never goes to the log or to an artifact; the job prints counts and sizes only.
+name: nightly-d1-backup
+
+on:
+  schedule:
+    - cron: '37 7 * * *' # 07:37 UTC, after nightly-backup (07:00)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-d1-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 30
+    steps:
+      - name: Check it is set up
+        id: ready
+        env:
+          HAS_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+          HAS_TOKEN: ${{ secrets.CLOUDFLARE_D1_BACKUP_TOKEN != '' }}
+          HAS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID != '' }}
+          HAS_SECRET: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY != '' }}
+        run: |
+          if [ "$HAS_ACCOUNT" = true ] && [ "$HAS_TOKEN" = true ] && [ "$HAS_KEY_ID" = true ] && [ "$HAS_SECRET" = true ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::D1 backup secrets aren't all set yet (CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_D1_BACKUP_TOKEN, R2_BACKUP_ACCESS_KEY_ID, R2_BACKUP_SECRET_ACCESS_KEY), so there is nothing to back up."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.ready.outputs.ready == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: steps.ready.outputs.ready == 'true'
+        with:
+          node-version: 22
+      - name: Install wrangler 4.165.0 (from the data Worker's lockfile)
+        if: steps.ready.outputs.ready == 'true'
+        working-directory: community-app/cloudflare/data
+        run: |
+          npm ci --no-audit --no-fund
+          test "$(node_modules/.bin/wrangler --version | grep -o '[0-9][0-9.]*' | head -1)" = "4.165.0"
+      - name: Self-test the backup script (offline, fake Cloudflare)
+        if: steps.ready.outputs.ready == 'true'
+        run: bash community-app/scripts/backup/d1-backup.test.sh
+      - name: Export, upload to R2 and prune
+        if: steps.ready.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_D1_BACKUP_TOKEN }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+          D1_DATABASE: ifc-community-staging
+          R2_BUCKET: ifc-db-backups
+          R2_PREFIX: d1-staging
+          RETENTION_DAYS: '14'
+        run: |
+          export WRANGLER="$GITHUB_WORKSPACE/community-app/cloudflare/data/node_modules/.bin/wrangler"
+          bash community-app/scripts/backup/d1-backup.sh
