@@ -11,11 +11,11 @@ describe('backstage pass printer', () => {
   });
 
   it('takes columns by header in any order, and matches roles by name, title or alias', () => {
-    const people = peopleFromCsv('chapter,primary role,name,secondary role\nNYC,DP,Jordan Ellis,Director\n,Spaceship Pilot,Sam Lee,\n');
+    const people = peopleFromCsv('chapter,primary role,name,secondary role\nTST,DP,Jordan Ellis,Director\n,Spaceship Pilot,Sam Lee,\n');
     expect(people).toHaveLength(2);
     expect(people[0]!.name).toBe('Jordan Ellis');
     expect(people[0]!.roles.map((r) => r.roleId)).toEqual(['dop', 'director']);
-    expect(people[0]!.chapter).toBe('NYC');
+    expect(people[0]!.chapter).toBe('TST');
     expect(people[1]!.roles[0]).toEqual({ roleId: undefined, text: 'Spaceship Pilot' });
   });
 
@@ -40,7 +40,7 @@ describe('backstage pass printer', () => {
   });
 
   it('numbers passes with the prefix', () => {
-    expect(passNumber('nyc', 41)).toBe('NYC-0042');
+    expect(passNumber('tst', 41)).toBe('TST-0042');
     expect(passNumber('', 0)).toBe('IFC-0001');
   });
 });
