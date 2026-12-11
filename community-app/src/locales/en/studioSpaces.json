@@ -8,15 +8,15 @@
     "feature": "Feature",
     "seeChallenges": "See Challenges",
     "topicsOf": "Topics of {{name}}",
-    "featured": "Featured Spaces",
-    "earlier": "Earlier featured Spaces",
-    "more": "More featured Spaces",
-    "joinToCreate": "Join to create a Space",
-    "create": "Create a Space",
-    "request": "Request a Space"
+    "featured": "Featured Rooms",
+    "earlier": "Earlier featured Rooms",
+    "more": "More featured Rooms",
+    "joinToCreate": "Join to create a Room",
+    "create": "Create a Room",
+    "request": "Request a Room"
   },
   "Request": {
-    "description": "Tell the team what the Space is for. If it’s approved, the Space is made and you moderate it.",
+    "description": "Tell the team what the Room is for. If it’s approved, the Room is made and you moderate it.",
     "name": "Name",
     "tagline": "Tagline",
     "taglinePlaceholder": "One line on what it’s for",
@@ -30,23 +30,23 @@
   },
   "Mine": {
     "leaveConfirm": "Leave {{name}}?",
-    "title": "My Spaces",
+    "title": "My Rooms",
     "viewAll": "View all",
-    "empty": "Join a Space to see it here.",
+    "empty": "Join a Room to see it here.",
     "newPosts": "New posts",
     "more": "More for {{name}}",
     "open": "Open",
     "leave": "Leave"
   },
   "Events": {
-    "title": "Upcoming Space Events"
+    "title": "Upcoming Room Events"
   },
   "About": {
-    "title": "About Spaces",
-    "body": "Spaces are focused communities inside the Collective. Join existing Spaces or ask for your own to connect with like-minded creatives, share work, get feedback, and collaborate on projects."
+    "title": "About Rooms",
+    "body": "Rooms are focused communities inside the Collective. Join existing Rooms or ask for your own to connect with like-minded creatives, share work, get feedback, and collaborate on projects."
   },
   "Invites": {
-    "none": "No invites waiting. When a Space’s moderators invite you, it shows here.",
+    "none": "No invites waiting. When a Room’s moderators invite you, it shows here.",
     "title": "My Invites",
     "by": "{{name}} invited you",
     "youWere": "You were invited",
@@ -59,15 +59,15 @@
       "approved": "Approved",
       "declined": "Not approved"
     },
-    "none": "You haven’t asked for a Space yet.",
+    "none": "You haven’t asked for a Room yet.",
     "title": "My Requests",
     "teamSaid": "The team said: “{{note}}”",
-    "open": "Open your Space"
+    "open": "Open your Room"
   },
   "Page": {
     "tabs": {
-      "all": "All Spaces",
-      "mine": "My Spaces",
+      "all": "All Rooms",
+      "mine": "My Rooms",
       "explore": "Explore",
       "invites": "My Invites",
       "requests": "My Requests"
@@ -78,34 +78,34 @@
       "members": "Members only",
       "private": "Private"
     },
-    "photoLabel": "Spaces header",
-    "title": "Spaces",
+    "photoLabel": "Rooms header",
+    "title": "Rooms",
     "intro": "Interest-based communities to connect, collaborate, learn, and create together.",
-    "views": "Space views",
+    "views": "Room views",
     "waiting": " waiting",
-    "search": "Search Spaces",
-    "searchPlaceholder": "Search Spaces…",
+    "search": "Search Rooms",
+    "searchPlaceholder": "Search Rooms…",
     "type": "Type",
     "topic": "Topic",
     "allTopics": "All Topics",
     "layout": "Layout",
     "grid": "Grid",
     "list": "List",
-    "mine": "My Spaces",
-    "explore": "Spaces to explore",
-    "all": "All Spaces",
+    "mine": "My Rooms",
+    "explore": "Rooms to explore",
+    "all": "All Rooms",
     "sortBy": "Sort by",
     "active": "Most active",
     "members": "Most members",
     "newest": "Newest",
     "name": "Name A to Z",
-    "noneMine": "You haven’t joined a Space yet",
-    "noMatch": "No Spaces match yet",
-    "noneMineBody": "Explore Spaces and join the ones that fit your work.",
+    "noneMine": "You haven’t joined a Room yet",
+    "noMatch": "No Rooms match yet",
+    "noneMineBody": "Explore Rooms and join the ones that fit your work.",
     "noMatchBody": "Try another search, type or topic.",
-    "showing_one": "Showing {{shown}} of {{count}} Space",
-    "showing_other": "Showing {{shown}} of {{count}} Spaces",
+    "showing_one": "Showing {{shown}} of {{count}} Room",
+    "showing_other": "Showing {{shown}} of {{count}} Rooms",
     "loadMore": "Load more",
-    "aside": "Your Spaces"
+    "aside": "Your Rooms"
   }
 }

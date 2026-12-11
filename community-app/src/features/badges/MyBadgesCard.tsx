@@ -1,18 +1,19 @@
 /**
  * The member's own badges (Joey, Nov 17: "Build badges"), on their own profile while the Badges switch is on: every
  * badge, earned or not, with how to earn the rest. Only the member sees this card; they pin the badges they want others
- * to see, and those show on their profile (PinnedBadges).
+ * to see, and those show on their profile (PinnedBadges). Luminary, the top badge, opens its pop-up (LuminaryDialog).
  */
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useId, useState } from 'react';
 import { isModuleOn } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
-import { getMyBadges, pinMyBadge, type MyBadge } from '@/core/badges';
+import { getMyBadges, pinMyBadge, TOP_BADGE, type MyBadge } from '@/core/badges';
 import { fmtDate, fmtNumber, useT } from '@/core/i18n';
 import { Icon } from '@/design-system';
 import { StudioCard } from '../studio/kit';
 import { BadgeMark } from './BadgeMark';
+import { LuminaryDialog } from './LuminaryDialog';
 
 export function MyBadgesCard({ className }: { className?: string }) {
   const { viewer } = useViewer();
@@ -49,7 +50,9 @@ function BadgeRow({ badge: b }: { badge: MyBadge }) {
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [open, setOpen] = useState(false);
   const name = t(`names.${b.id}`);
+  const top = b.id === TOP_BADGE;
   const toggle = async () => {
     setBusy(true);
     setError('');
@@ -61,9 +64,17 @@ function BadgeRow({ badge: b }: { badge: MyBadge }) {
   };
   return (
     <div className={clsx('flex h-full items-start gap-3 rounded-lg border p-3', b.earnedAt ? 'border-tungsten/30 bg-tungsten/5' : 'border-line')}>
-      <BadgeMark id={b.id} earned={Boolean(b.earnedAt)} />
+      {top ? (
+        // Luminary opens its pop-up: what it means, how it's earned, when, and Pin.
+        <button type="button" onClick={() => setOpen(true)} aria-label={t('luminary.open', { badge: name })} aria-haspopup="dialog"
+          className="shrink-0 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-tungsten">
+          <BadgeMark id={b.id} earned={Boolean(b.earnedAt)} />
+        </button>
+      ) : <BadgeMark id={b.id} earned={Boolean(b.earnedAt)} />}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <h3 className={clsx('break-words text-sm font-semibold', !b.earnedAt && 'text-text/80')}>{name}</h3>
+        <h3 className={clsx('break-words text-sm font-semibold', !b.earnedAt && 'text-text/80')}>
+          {top ? <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className="break-words text-start underline-offset-2 hover:underline">{name}</button> : name}
+        </h3>
         {b.earnedAt ? (
           <>
             <p className="text-xs text-text/80">{t('earnedOn', { date: fmtDate(b.earnedAt, { day: 'numeric', month: 'short', year: 'numeric' }) })}{b.pinned && <> · <span className="text-tungsten">{t('onProfile')}</span></>}</p>
@@ -77,6 +88,9 @@ function BadgeRow({ badge: b }: { badge: MyBadge }) {
           <p className="break-words text-xs text-text/80"><span className="sr-only">{t('notYet')}. </span>{t(`how.${b.id}`)}</p>
         )}
       </div>
+      {top && open && (
+        <LuminaryDialog earnedAt={b.earnedAt} mine pinned={b.pinned} onTogglePin={toggle} busy={busy} error={error} onClose={() => setOpen(false)} />
+      )}
     </div>
   );
 }

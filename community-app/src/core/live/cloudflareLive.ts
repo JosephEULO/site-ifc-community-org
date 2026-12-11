@@ -11,7 +11,7 @@
  */
 import type { WriteResult } from '../profile/schema';
 import { pictureSrc } from '../api/supabaseApi';
-import { call, completeHandoff, dataUrl, sessionToken, setSessionToken, type DataError } from '../api/cloudflareClient';
+import { call, completeHandoff, dataUrl, sessionToken, setSessionToken, viewAsHeaders, type DataError } from '../api/cloudflareClient';
 import type { MemberCard } from '../collab/types';
 import type { FunctionsClient } from '../media/stream';
 import { passCameraAdapter, type CameraAdapter } from './camera';
@@ -40,7 +40,7 @@ const toSession = (r: SessionRow): LiveSession => {
   const link = Array.isArray(r.links) ? r.links[0] : r.links;
   return {
     id: r.id, kind: r.kind, provider: r.provider, title: r.title, description: r.description, status: r.status, startedAt: r.started_at, endedAt: r.ended_at,
-    eventId: r.event_id ?? null, resourceId: r.resource_id, space: r.space ?? { id: '', name: 'A Space', slug: '' }, host: toCard(r.host), url: link?.url ?? null, replayUrl: link?.replay_url ?? null,
+    eventId: r.event_id ?? null, resourceId: r.resource_id, space: r.space ?? { id: '', name: 'A Room', slug: '' }, host: toCard(r.host), url: link?.url ?? null, replayUrl: link?.replay_url ?? null,
   };
 };
 const sessions = async (path: string): Promise<LiveSession[]> => {
@@ -131,7 +131,7 @@ interface MeetingRow {
 }
 const toMeeting = (r: MeetingRow, counts: Record<string, number> = {}): Meeting => ({
   id: r.id, title: r.title, description: r.description, startsAt: r.starts_at, status: r.status, startedAt: r.started_at, endedAt: r.ended_at,
-  space: r.space ?? { id: '', name: 'A Space', slug: '' }, host: toCard(r.host), inCall: Number(counts[r.id] ?? 0),
+  space: r.space ?? { id: '', name: 'A Room', slug: '' }, host: toCard(r.host), inCall: Number(counts[r.id] ?? 0),
 });
 const counts = async (spaceId: string) => {
   const r = await call<Record<string, number>>(`/meetings/counts/${id(spaceId)}`);
@@ -214,7 +214,8 @@ export const liveHeartbeat: typeof Mock.liveHeartbeat = async (_claimed, session
 export async function functionCall(path: string, body: Record<string, unknown>): Promise<{ status: number; body: Record<string, unknown> }> {
   await completeHandoff();
   const token = sessionToken();
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  const viewing = viewAsHeaders(path);
+  const headers: Record<string, string> = { 'Content-Type': 'application/json', ...viewing };
   if (token) headers.Authorization = `Bearer ${token}`;
   let res: Response;
   try {
@@ -224,7 +225,7 @@ export async function functionCall(path: string, body: Record<string, unknown>):
   }
   const answer: unknown = await res.json().catch(() => null);
   // A session that has ended is dropped, as cloudflareClient's call() does.
-  if (res.status === 401 && token) setSessionToken(null);
+  if (res.status === 401 && token && viewing['X-View-As'] !== 'visitor') setSessionToken(null);
   return { status: res.status, body: answer && typeof answer === 'object' && !Array.isArray(answer) ? answer as Record<string, unknown> : {} };
 }
 

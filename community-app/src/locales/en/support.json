@@ -30,6 +30,36 @@
     "thanks": "Thank you. Your report is with the team.",
     "send": "Send report"
   },
+  "ReportBug": {
+    "eyebrow": "Help & Support",
+    "title": "Report a bug",
+    "intro": "Tell us what went wrong and the support team will look into it.",
+    "what": "What went wrong?",
+    "expected": "What did you expect to happen? (optional)",
+    "addedHeading": "Sent with your report",
+    "page": "Page",
+    "pageUnknown": "Not known: you opened Report a Bug directly.",
+    "device": "Device and site version",
+    "privacy": "Please don’t include passwords, card numbers or other private details.",
+    "send": "Send report",
+    "thanks": "Thank you. Your report is with the team.",
+    "follow": "You can follow it, with the team’s notes, on the <a>Help page</a>.",
+    "back": "Back to where you were",
+    "another": "Report another bug",
+    "signInTitle": "Sign in to report a bug",
+    "signInBody": "Bug reports come from members, so the team can write back to you.",
+    "offNote": "Only you can see Report a Bug while it’s switched off in Admin, Modules.",
+    "shots": "Screenshots (optional)",
+    "shotsHint": "PNG, JPG, WebP or GIF, up to 5 MB each, 3 at most. Only you and the support team can see them.",
+    "addShot": "Add a screenshot",
+    "removeShot": "Remove screenshot {{n}}",
+    "shotAlt": "Screenshot {{n}}",
+    "shotType": "{{name}} isn’t a PNG, JPG, WebP or GIF image.",
+    "shotSize": "{{name}} is over 5 MB. Try a smaller screenshot.",
+    "shotCount": "Add up to 3 screenshots.",
+    "uploading": "Uploading screenshots…",
+    "shotFailed": "A screenshot couldn’t be uploaded: {{error}}"
+  },
   "MyBugReports": {
     "heading": "Your bug reports",
     "status": {
@@ -44,7 +74,7 @@
     "onlyBody": "This page is for community moderators and the Super Admin.",
     "eyebrow": "Support team",
     "title": "Support",
-    "intro": "Members’ Support chats and bug reports. Space moderators don’t see these."
+    "intro": "Members’ Support chats and bug reports. Room moderators don’t see these."
   },
   "Inbox": {
     "heading": "Support chats",
@@ -73,7 +103,9 @@
     "device": "Device",
     "steps": "To repeat it",
     "note": "Note to the member",
-    "statusOf": "Status of “{{what}}”"
+    "statusOf": "Status of “{{what}}”",
+    "screenshots": "Screenshots",
+    "openShot": "Open screenshot {{n}}"
   },
   "HelperSettings": {
     "heading": "Support helper and help text",
@@ -112,7 +144,9 @@
     "tabs": {
       "lounge": "Lounge",
       "messages": "Messages",
-      "support": "Support"
+      "notifications": "Notifications",
+      "support": "Support",
+      "help": "Help"
     },
     "allConversations": "All your conversations",
     "allChats": "All your chats",
@@ -125,12 +159,53 @@
     "minimiseChats": "Minimise chats",
     "openChatsUnread_one": "Open chats ({{count}} unread message)",
     "openChatsUnread_other": "Open chats ({{count}} unread messages)",
-    "openChats": "Open chats"
+    "openChats": "Open chats",
+    "notificationsSub": "Tags, replies and other updates for you.",
+    "helpSub": "Quick answers. A person is one tap away in Support.",
+    "seeAllNotifications": "See all notifications",
+    "notificationSettings": "Choose what you hear about",
+    "helpStillStuck": "Still stuck? Ask us in Support.",
+    "helpChat": "Chat with Support",
+    "helpPageLink": "Report a bug and more on the Help page",
+    "quickHelp": "Quick help",
+    "contactTeam": "Contact the team",
+    "phoneSupportSub": "Quick answers, or message the team."
   },
   "ChatList": {
     "open": "Open",
     "empty": "Ask about membership, billing, the Lab or the site. The answers come from our help page, and you can ask for a person any time.",
     "startNew": "Start a new chat",
     "placeholder": "How can we help? Never share passwords or card numbers."
+  },
+  "Docked": {
+    "recent": "Recent chats",
+    "open": "Open chat with {{name}}",
+    "openUnread": "Open chat with {{name}}, {{count}} unread",
+    "more": "{{count}} more chats",
+    "allChats": "All chats",
+    "newMessage": "New message",
+    "window": "Chat with {{name}}",
+    "openFull": "Open in Messages",
+    "activeNow": "Active now",
+    "minimise": "Minimise chat with {{name}}",
+    "close": "Close chat with {{name}}",
+    "unavailable": "This conversation isn’t available.",
+    "messagesWith": "Messages with {{name}}",
+    "you": "You",
+    "emoji": "Emoji",
+    "messageField": "Message {{name}}",
+    "placeholder": "Aa",
+    "sendHeart": "Send a heart",
+    "notTaking": "{{name}} isn’t taking messages from you.",
+    "photo": "Send a photo",
+    "photoFrom": "Photo from {{name}}",
+    "photoUploading": "Uploading your photo…",
+    "photoType": "Only pictures can be sent: JPG, PNG, WebP, GIF or AVIF.",
+    "photoSize": "That photo is over 10 MB. Pick a smaller one.",
+    "photoFailed": "That photo couldn’t be uploaded. Try again.",
+    "react": "React to this message",
+    "reactWith": "React with {{emoji}}",
+    "reactionCount": "{{emoji}} {{count}}, tap to add or take back yours",
+    "seen": "Seen by {{name}}"
   }
 }

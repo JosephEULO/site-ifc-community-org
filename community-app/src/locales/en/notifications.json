@@ -19,7 +19,11 @@
     "emptyTitle": "Nothing yet",
     "emptyBody": "When someone tags you, comments on your post or reacts to it, you’ll see it here.",
     "unreadPrefix": "Unread:",
-    "markRead": "Mark read"
+    "markRead": "Mark read",
+    "deleteOne": "Delete notification",
+    "deleteOneConfirm": "Delete this notification?",
+    "clearAll": "Clear all",
+    "clearAllConfirm": "Clear all your notifications? This can’t be undone."
   },
   "Text": {
     "someone": "Someone",
@@ -40,7 +44,7 @@
     "reportKeptComment": "Moderators looked at the comment you reported and left it up.",
     "inviteJoined": "{{who}} joined {{space}} through your invite link",
     "inviteAccepted": "{{who}} accepted your invite to {{space}}",
-    "inviteAcceptedYourSpace": "{{who}} accepted your invite to your Space",
+    "inviteAcceptedYourSpace": "{{who}} accepted your invite to your Room",
     "message": "{{who}} sent you a message",
     "applicationJob": "{{who}} applied to your job",
     "applicationCasting": "{{who}} applied to your casting call",
@@ -57,11 +61,11 @@
     "everyonePost": "{{who}} mentioned @everyone in a post",
     "everyoneComment": "{{who}} mentioned @everyone in a comment",
     "spaceInvite": "{{who}} invited you to join {{space}}",
-    "spaceInviteASpace": "{{who}} invited you to join a Space",
-    "spaceRequest": "{{who}} asked for a new Space",
-    "spaceRequestNamed": "{{who}} asked for a new Space: {{name}}",
-    "spaceRequestApproved": "Your Space request was approved. Your new Space is ready.",
-    "spaceRequestDeclined": "Your Space request wasn’t approved this time",
+    "spaceInviteASpace": "{{who}} invited you to join a Room",
+    "spaceRequest": "{{who}} asked for a new Room",
+    "spaceRequestNamed": "{{who}} asked for a new Room: {{name}}",
+    "spaceRequestApproved": "Your Room request was approved. Your new Room is ready.",
+    "spaceRequestDeclined": "Your Room request wasn’t approved this time",
     "connectionRequest": "{{who}} wants to connect with you",
     "connectionAccepted": "{{who}} accepted your connection request",
     "usageAlertDetail": "{{detail}}. Check the cap in Admin, Live.",
@@ -71,6 +75,17 @@
     "fallback": "Something new for you",
     "reportOwnProjectHidden": "Moderators hid your project after a report. Only you and the moderators can see it.",
     "reportHiddenProject": "Moderators hid the project you reported. Thank you.",
-    "reportKeptProject": "Moderators looked at the project you reported and left it up."
+    "reportKeptProject": "Moderators looked at the project you reported and left it up.",
+    "crew": {
+      "approved": "Your crew was approved. Its group is open.",
+      "declined": "Your crew wasn’t approved. Open it to see the note.",
+      "invite": "{{who}} invited you to join a crew.",
+      "request": "{{who}} asked to join your crew.",
+      "request_accepted": "{{who}} accepted you into the crew.",
+      "request_declined": "Your request to join a crew wasn’t accepted.",
+      "invite_accepted": "{{who}} accepted the invite and joined your crew.",
+      "producer": "{{who}} made you the Producer of a crew.",
+      "other": "There’s news from one of your crews."
+    }
   }
 }

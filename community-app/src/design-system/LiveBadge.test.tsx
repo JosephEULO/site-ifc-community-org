@@ -11,7 +11,7 @@ const entry = (over: Partial<LiveStatusEntry> = {}): LiveStatusEntry =>
 afterEach(() => { useLiveStatus.getState().clear(); useLiveStatus.getState().setOpen(null); });
 
 describe('the one LIVE status (Joey, 2026-11-15)', () => {
-  it('a member, an event and a Space are live while any of their sessions is; the host counts inside a Space', () => {
+  it('a member, an event and a Room are live while any of their sessions is; the host counts inside a Room', () => {
     useLiveStatus.getState().replace([entry(), entry({ id: 'live-2', hostId: 'm-sam', eventId: 'e1', startedAt: '2026-11-15T20:05:00Z' })]);
     const s = useLiveStatus.getState().sessions;
     expect(liveSessionFor(s, { type: 'member', id: 'm-maya' })?.id).toBe('live-1');
@@ -58,7 +58,7 @@ describe('LIVE avatars', () => {
     expect(onLink).not.toHaveBeenCalled();
   });
 
-  it('a Space shows LIVE only when asked as a Space, and liveAs={null} turns it off', () => {
+  it('a Room shows LIVE only when asked as a Room, and liveAs={null} turns it off', () => {
     useLiveStatus.getState().replace([entry()]);
     const space = { displayName: 'Crew Call', avatar: { from: '#111', to: '#222', alt: '' } };
     const { container, rerender } = render(<Avatar member={space} shape="square" liveAs={{ type: 'space', id: 'space-crew' }} />);

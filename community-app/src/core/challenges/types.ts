@@ -46,6 +46,8 @@ export interface Challenge {
   isDemo: boolean;
   entryCount: number;
   myEntry: boolean;
+  /** The Room the challenge belongs to (Room features: Challenges tab). Null: community-wide. */
+  spaceId?: string | null;
 }
 
 export interface ChallengeEntry {
@@ -72,6 +74,8 @@ export interface ChallengeEntry {
   myVote: boolean;
   /** Most members' votes once results are published (entries tied at the top share it). */
   membersChoice: boolean;
+  /** The crew it was entered for (Independent Crews, migration 0030), or null for a member's own entry. */
+  crew: { id: string; slug: string; name: string } | null;
 }
 
 export interface ChallengeDraft {
@@ -89,6 +93,8 @@ export interface ChallengeDraft {
   kickoffLocation: string;
   screeningLocation: string;
   published: boolean;
+  /** Left out: the Room stays as it is. Null: community-wide. */
+  spaceId?: string | null;
 }
 
 export interface EntryDraft {
@@ -99,6 +105,8 @@ export interface EntryDraft {
   /** A PDF to upload (Script to Screen), or keep the one already uploaded. */
   scriptFile: File | null;
   rightsConfirmed: boolean;
+  /** Enter for a crew the member leads (Producer or Co-lead); empty or left out: their own entry. */
+  crewId?: string;
 }
 
 export type ChallengePhase = 'upcoming' | 'open' | 'judging' | 'results';

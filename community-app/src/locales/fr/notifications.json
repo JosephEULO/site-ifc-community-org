@@ -19,7 +19,11 @@
     "emptyTitle": "Rien pour l’instant",
     "emptyBody": "Quand quelqu’un vous identifie, commente votre publication ou y réagit, vous le verrez ici.",
     "unreadPrefix": "Non lue :",
-    "markRead": "Marquer comme lue"
+    "markRead": "Marquer comme lue",
+    "deleteOne": "Supprimer la notification",
+    "deleteOneConfirm": "Supprimer cette notification ?",
+    "clearAll": "Tout effacer",
+    "clearAllConfirm": "Effacer toutes vos notifications ? C’est définitif."
   },
   "Text": {
     "someone": "Quelqu’un",
@@ -40,7 +44,7 @@
     "reportKeptComment": "Les modérateurs ont examiné le commentaire que vous avez signalé et l’ont laissé en ligne.",
     "inviteJoined": "{{who}} a rejoint {{space}} grâce à votre lien d’invitation",
     "inviteAccepted": "{{who}} a accepté votre invitation à {{space}}",
-    "inviteAcceptedYourSpace": "{{who}} a accepté votre invitation à votre Espace",
+    "inviteAcceptedYourSpace": "{{who}} a accepté votre invitation à votre Salon",
     "message": "{{who}} vous a envoyé un message",
     "applicationJob": "{{who}} a postulé à votre offre d’emploi",
     "applicationCasting": "{{who}} a postulé à votre casting",
@@ -57,11 +61,11 @@
     "everyonePost": "{{who}} a mentionné @everyone dans une publication",
     "everyoneComment": "{{who}} a mentionné @everyone dans un commentaire",
     "spaceInvite": "{{who}} vous a invité à rejoindre {{space}}",
-    "spaceInviteASpace": "{{who}} vous a invité à rejoindre un Espace",
-    "spaceRequest": "{{who}} a demandé un nouvel Espace",
-    "spaceRequestNamed": "{{who}} a demandé un nouvel Espace : {{name}}",
-    "spaceRequestApproved": "Votre demande d’Espace a été approuvée. Votre nouvel Espace est prêt.",
-    "spaceRequestDeclined": "Votre demande d’Espace n’a pas été approuvée cette fois",
+    "spaceInviteASpace": "{{who}} vous a invité à rejoindre un Salon",
+    "spaceRequest": "{{who}} a demandé un nouveau Salon",
+    "spaceRequestNamed": "{{who}} a demandé un nouveau Salon : {{name}}",
+    "spaceRequestApproved": "Votre demande de Salon a été approuvée. Votre nouveau Salon est prêt.",
+    "spaceRequestDeclined": "Votre demande de Salon n’a pas été approuvée cette fois",
     "connectionRequest": "{{who}} souhaite se connecter avec vous",
     "connectionAccepted": "{{who}} a accepté votre demande de connexion",
     "usageAlertDetail": "{{detail}}. Vérifiez le plafond dans Admin, Direct.",
@@ -71,6 +75,17 @@
     "fallback": "Du nouveau pour vous",
     "reportOwnProjectHidden": "Les modérateurs ont masqué votre projet après un signalement. Seuls vous et les modérateurs pouvez le voir.",
     "reportHiddenProject": "Les modérateurs ont masqué le projet que vous avez signalé. Merci.",
-    "reportKeptProject": "Les modérateurs ont examiné le projet que vous avez signalé et l’ont laissé en ligne."
+    "reportKeptProject": "Les modérateurs ont examiné le projet que vous avez signalé et l’ont laissé en ligne.",
+    "crew": {
+      "approved": "Votre équipe a été approuvée. Son groupe est ouvert.",
+      "declined": "Votre équipe n’a pas été approuvée. Ouvrez-la pour voir la note.",
+      "invite": "{{who}} vous a invité à rejoindre une équipe.",
+      "request": "{{who}} a demandé à rejoindre votre équipe.",
+      "request_accepted": "{{who}} vous a accepté dans l’équipe.",
+      "request_declined": "Votre demande pour rejoindre une équipe n’a pas été acceptée.",
+      "invite_accepted": "{{who}} a accepté l’invitation et a rejoint votre équipe.",
+      "producer": "{{who}} vous a nommé producteur d’une équipe.",
+      "other": "Du nouveau dans l’une de vos équipes."
+    }
   }
 }

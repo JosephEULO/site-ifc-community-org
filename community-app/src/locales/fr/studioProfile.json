@@ -1,7 +1,7 @@
 {
   "Header": {
     "edit": "Modifier le profil",
-    "admin": "Admin : bannière et photo",
+    "admin": "Bannière et photo",
     "more": "Plus d’actions",
     "breadcrumb": "Fil d’Ariane",
     "members": "Membres",
@@ -85,8 +85,6 @@
     "noWork": "Aucune bande démo ni travail partagé pour l’instant.",
     "noCredits": "Aucun crédit indiqué pour l’instant.",
     "tmdbImport": "Vous pouvez aussi importer des crédits depuis TMDB dans votre <a>éditeur de profil</a>.",
-    "showPicture": "Afficher la photo de profil sur la bannière",
-    "showPictureHint": "Activé par défaut. Désactivé : la bannière s’affiche sans la photo de profil.",
     "coverNote": "Sans bannière personnelle, le profil affiche la photo de couverture du Studio ; changez-la avec « Changer la photo » sur la couverture."
   },
   "Visitor": {

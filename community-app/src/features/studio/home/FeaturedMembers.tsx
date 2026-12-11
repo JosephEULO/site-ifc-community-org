@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { getMembers, getSpaces, spaceIcon } from '@/core/api';
+import { getMembers, getSpaces } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { roleLabelFor } from '@/core/taxonomy';
 import type { Member } from '@/core/types';
 import { Avatar } from '@/design-system';
+import { RoomAvatar } from '@/features/spaces/RoomAvatar';
 import { SectionTitle, StudioCard } from '../kit';
 import { useHomeModules } from './useHomeModules';
 import { useT } from '@/core/i18n';
@@ -86,7 +87,7 @@ export function YourSpaces() {
           {mine.map((s) => (
             <li key={s.id}>
               <Link to={s.slug === 'lab' ? '/lab' : `/spaces/${s.slug}`} className="flex items-center gap-3 py-1.5 text-sm hover:text-tungsten">
-                <Avatar member={{ displayName: s.name, avatar: spaceIcon(s) }} liveAs={{ type: 'space', id: s.id }} size="sm" shape="square" className="size-8" />
+                <RoomAvatar space={s} className="size-8" />
                 <span className="truncate">{s.name}</span>
               </Link>
             </li>

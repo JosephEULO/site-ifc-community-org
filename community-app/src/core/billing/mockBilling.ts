@@ -13,7 +13,7 @@ import { membershipStore } from '../api/membershipStore';
 import { adminStore, spaceStore } from '../api/adminStore';
 import { LAB_SPACE_ID, LOUNGE_SPACE_ID } from '../api/seed';
 import { isSuperAdmin } from '../permissions';
-import { assignTier, isTierId, tierFor, tierRank } from '../membership/tiers';
+import { assignTier, baseTierFor, isTierId, tierFor, tierRank } from '../membership/tiers';
 import { spaceTierStore } from './spaceTiers';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
@@ -37,7 +37,7 @@ export const previewStripeLabel = () => t('core:Billing.previewStripe');
 export const ADMIN_ONLY = 'Only the Super Admin can do that.';
 
 interface Grant { tier: TierId; endsAt: string | null; note: string }
-interface StoredLink { id: string; token: string; tokenHint: string; createdAt: string; clicks: number; signups: number; revoked: boolean }
+interface StoredLink { id: string; token: string; tokenHint: string; shortCode?: string | null; createdAt: string; clicks: number; signups: number; revoked: boolean }
 interface Referral { referredId: string; referrerId: string; joinedAt: string; firstPaidAt: string | null }
 interface Reward { referralId: string; referrerId: string; kind: 'credit' | 'discount'; amountCents: number; status: 'pending' | 'applied' | 'void'; createdAt: string }
 
@@ -131,7 +131,7 @@ function sync(memberId: string) {
 /** Keeps demo tiers in step once a hand-set tier, a trial, a paid period or a grace period ends. */
 export function refreshDemoTiers() {
   for (const id of new Set([...Object.keys(state.grants), ...Object.keys(state.subs)])) {
-    if (tierFor(id).id !== effectiveTier(id)) assignTier(id, effectiveTier(id));
+    if (baseTierFor(id).id !== effectiveTier(id)) assignTier(id, effectiveTier(id));
   }
 }
 
@@ -293,10 +293,10 @@ export function createDiscountCode(viewer: Viewer, input: NewDiscountCode): Prom
   if (input.endsAt && Date.parse(input.endsAt) <= Date.now()) errors.push('Pick an end date in the future, or leave it empty.');
   if (input.maxUses != null && (!Number.isInteger(input.maxUses) || input.maxUses < 1 || input.maxUses > 100000)) errors.push('A code can be used 1 to 100,000 times.');
   const spaceIds = [...new Set(input.spaceIds ?? [])];
-  if (spaceIds.length > 10) errors.push('A code can add someone to up to 10 Spaces.');
+  if (spaceIds.length > 10) errors.push('A code can add someone to up to 10 Rooms.');
   if (spaceIds.includes(LAB_SPACE_ID) || spaceIds.some((id) => spaceStore.byId(id)?.visibility === 'application')) errors.push('A code can never add anyone to Indie Film Lab: every Lab application is reviewed by hand.');
   if (spaceIds.includes(LOUNGE_SPACE_ID)) errors.push('Everyone is in the Lounge already, so a code doesn’t need to add it.');
-  if (spaceIds.some((id) => !spaceStore.byId(id))) errors.push('Space not found.');
+  if (spaceIds.some((id) => !spaceStore.byId(id))) errors.push('Room not found.');
   const promo = input.stripePromotionCodeId?.trim() || null;
   if (promo && !/^promo_[A-Za-z0-9]{6,100}$/.test(promo)) errors.push('A Stripe promotion code ID starts with promo_.');
   if (!errors.length && findCode(code)) errors.push('That code already exists.');
@@ -334,7 +334,7 @@ function useCode(c: DiscountCode, memberId: string) {
   }
   state.codeUses = [...state.codeUses, { codeId: c.id, memberId, at: new Date().toISOString(), spacesAdded: added }];
   state.codes = state.codes.map((x) => (x.id === c.id ? { ...x, useCount: x.useCount + 1 } : x));
-  log(undefined, `${nameOf(memberId)} used discount code ${c.code}`, added.length ? `Added to ${added.map((id) => spaceStore.byId(id)?.name).join(', ')}.` : 'No Spaces added.');
+  log(undefined, `${nameOf(memberId)} used discount code ${c.code}`, added.length ? `Added to ${added.map((id) => spaceStore.byId(id)?.name).join(', ')}.` : 'No Rooms added.');
 }
 
 // Checkout (demo) ------------------------------------------------------------------------------------------------------
@@ -479,8 +479,8 @@ export function setAmbassador(viewer: Viewer, memberId: string, on: boolean, spa
   }
   if (spaceId) {
     const space = spaceStore.byId(spaceId);
-    if (!space) return fail('Space not found.');
-    if (space.visibility === 'application' || space.id === LOUNGE_SPACE_ID) return fail('An Ambassador hosts a group Space, never the Lounge or Indie Film Lab.');
+    if (!space) return fail('Room not found.');
+    if (space.visibility === 'application' || space.id === LOUNGE_SPACE_ID) return fail('An Ambassador hosts a group Room, never the Lounge or Indie Film Lab.');
     if (!membershipStore.has(memberId, spaceId)) membershipStore.add(memberId, spaceId);
   }
   state.ambassadors = { ...state.ambassadors, [memberId]: { spaceId: spaceId ?? state.ambassadors[memberId]?.spaceId ?? null, addedAt: state.ambassadors[memberId]?.addedAt ?? new Date().toISOString() } };
@@ -495,7 +495,22 @@ export function isAmbassador(memberId: string): Promise<boolean> {
 
 const mayHaveLink = (memberId: string) => state.settings.referralLinksFor === 'everyone' || !!state.ambassadors[memberId];
 const activeLink = (memberId: string) => (state.links[memberId] ?? []).find((l) => !l.revoked);
-const publicLink = (l: StoredLink): ReferralLink => ({ id: l.id, tokenHint: l.tokenHint, createdAt: l.createdAt, clicks: l.clicks, signups: l.signups });
+const publicLink = (l: StoredLink): ReferralLink => ({ id: l.id, tokenHint: l.tokenHint, shortCode: l.shortCode ?? null, createdAt: l.createdAt, clicks: l.clicks, signups: l.signups });
+
+// Short codes, as the data Worker gives them (short_referral_links): the handle, else 6 random characters, never changed.
+const SHORT_CODE = /^[a-z0-9_-]{3,30}$/i;
+const CODE_LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789';
+const codeHeldByOther = (code: string, owner: string) => Object.entries(state.links).some(([o, ls]) => o !== owner && ls.some((l) => l.shortCode?.toLowerCase() === code.toLowerCase()));
+function shortCodeFor(owner: string): string {
+  const mine = [...(state.links[owner] ?? [])].reverse().find((l) => l.shortCode);
+  if (mine?.shortCode) return mine.shortCode;
+  const handle = (store.byId(owner)?.handle ?? '').toLowerCase();
+  if (SHORT_CODE.test(handle) && !codeHeldByOther(handle, owner)) return handle;
+  for (;;) {
+    const code = Array.from({ length: 6 }, () => CODE_LETTERS[Math.floor(Math.random() * CODE_LETTERS.length)]).join('');
+    if (!codeHeldByOther(code, owner) && !store.all().some((m) => m.handle.toLowerCase() === code)) return code;
+  }
+}
 
 export function getMyReferralLink(viewer: Viewer): Promise<ReferralLink | null> {
   if (!viewer.member) return delay(null);
@@ -507,9 +522,19 @@ export function createReferralLink(viewer: Viewer): Promise<WriteResult<Referral
   if (!viewer.member) return fail('Sign in to get a referral link.');
   const id = viewer.member.id;
   if (!mayHaveLink(id)) return fail('Referral links are for Ambassadors right now.');
+  const short = adminStore.isModuleOn('short_referral_links');
+  const active = activeLink(id);
+  if (short && active?.shortCode) return ok(publicLink(active));
+  if (short && active) {
+    const code = shortCodeFor(id);
+    state.links = { ...state.links, [id]: (state.links[id] ?? []).map((l) => (l.id === active.id ? { ...l, shortCode: code } : { ...l, shortCode: null })) };
+    save();
+    return ok(publicLink(activeLink(id)!));
+  }
   const token = `${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`.slice(0, 22);
-  const link: StoredLink = { id: newId('ref'), token, tokenHint: token.slice(-4), createdAt: new Date().toISOString(), clicks: 0, signups: 0, revoked: false };
-  state.links = { ...state.links, [id]: [...(state.links[id] ?? []).map((l) => ({ ...l, revoked: true })), link] };
+  const shortCode = short ? shortCodeFor(id) : null;
+  const link: StoredLink = { id: newId('ref'), token, tokenHint: token.slice(-4), shortCode, createdAt: new Date().toISOString(), clicks: 0, signups: 0, revoked: false };
+  state.links = { ...state.links, [id]: [...(state.links[id] ?? []).map((l) => ({ ...l, revoked: true, ...(shortCode ? { shortCode: null } : {}) })), link] };
   save();
   return ok({ ...publicLink(link), token });
 }
@@ -524,7 +549,7 @@ export function revokeReferralLink(viewer: Viewer): Promise<WriteResult<true>> {
 
 function linkByToken(token: string): { ownerId: string; link: StoredLink } | null {
   for (const [ownerId, links] of Object.entries(state.links)) {
-    const link = links.find((l) => l.token === token && !l.revoked);
+    const link = links.find((l) => !l.revoked && (l.token === token || (!!l.shortCode && l.shortCode.toLowerCase() === token.toLowerCase())));
     if (link) return { ownerId, link };
   }
   return null;
@@ -559,7 +584,7 @@ export function getAmbassadorDashboard(viewer: Viewer, memberId?: string): Promi
   return delay({
     ambassador: !!state.ambassadors[who],
     spaceId: state.ambassadors[who]?.spaceId ?? null,
-    link: link ? { tokenHint: link.tokenHint, clicks: link.clicks, signups: link.signups, createdAt: link.createdAt } : null,
+    link: link ? { tokenHint: link.tokenHint, shortCode: link.shortCode ?? null, clicks: link.clicks, signups: link.signups, createdAt: link.createdAt } : null,
     referrals: state.referrals.filter((r) => r.referrerId === who).map((r) => {
       const m = store.byId(r.referredId);
       return { name: m?.displayName ?? 'Deleted member', handle: m?.handle ?? '', joinedAt: r.joinedAt, paid: !!r.firstPaidAt, lastPostAt: null, quiet: Date.parse(r.joinedAt) < Date.now() - 30 * DAY };
@@ -575,9 +600,9 @@ export function getSpaceMinTier(spaceId: string): TierId | null {
 }
 
 export function setSpaceMinTier(viewer: Viewer, spaceId: string, tier: TierId | null): Promise<WriteResult<TierId | null>> {
-  if (!isAdmin(viewer)) return fail('Only the Super Admin sets the tier a Space needs.');
+  if (!isAdmin(viewer)) return fail('Only the Super Admin sets the tier a Room needs.');
   const space = spaceStore.byId(spaceId);
-  if (!space) return fail('Space not found.');
+  if (!space) return fail('Room not found.');
   if (space.visibility === 'application' || space.id === LOUNGE_SPACE_ID) return fail('The Lounge and Indie Film Lab can’t need a tier.');
   spaceTierStore.set(spaceId, tier);
   log(viewer.member?.id, `Set who can join ${space.name}`, tier && tier !== 'community' ? `${tierName(tier)} and up.` : 'Every member.');

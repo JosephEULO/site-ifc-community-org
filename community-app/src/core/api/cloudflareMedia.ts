@@ -19,7 +19,8 @@ import { SignedUrlCache } from '../media/signedUrls';
 import { createCloudflareStreamAdapter, streamUploadAdapter, type StreamAdapter } from '../media/stream';
 import { dataServiceFunctions } from '../live/cloudflareLive';
 import { NotOnCloudflareYet } from './chooseBackend';
-import { call, completeHandoff, sessionToken, type DataError } from './cloudflareClient';
+import { call, completeHandoff, sessionToken, viewAsHeaders, type DataError } from './cloudflareClient';
+import { activeViewAs } from '../viewAs';
 import { toMember, toPictureJson, toSpace, type ProfileRow, type SpaceRow } from './supabaseApi';
 import * as mockApi from './mockApi';
 import type * as Mock from './mockApi';
@@ -60,22 +61,31 @@ export async function signMediaFile(bucket: string, path: string, ttlSeconds: nu
   if (!cfg || !path) return null;
   try {
     await completeHandoff();
-    return (await signWithWorker(cfg, sessionToken(), bucket, path, ttlSeconds, download)).url;
+    return (await signWithWorker(cfg, sessionToken(), bucket, path, ttlSeconds, download, fetch, viewAsHeaders())).url;
   } catch {
     return null;
   }
 }
 
-let signedUrls: SignedUrlCache | null = null;
+/** One cache per View as level ('' when not viewing): a link signed for the Super Admin is never shown while they view the
+ *  site as a member level, and each level's links are asked for with that level (X-View-As), so the media Worker gives
+ *  them only for files that level may see. useSignedUrl watches again when the level changes. */
+const signedUrls = new Map<string, SignedUrlCache>();
 /** Synchronous, as on Supabase: hands back the cache at once; a link that can't be had rejects only its own get(). */
 export const getSignedUrlCache: typeof Mock.getSignedUrlCache = () => {
-  signedUrls ??= new SignedUrlCache(async (bucket, path, ttl) => {
-    const cfg = cloudflareMediaConfig();
-    if (!cfg) throw new Error('That picture can’t be shown.');
-    await completeHandoff();
-    return signWithWorker(cfg, sessionToken(), bucket, path, ttl);
-  });
-  return signedUrls;
+  const level = activeViewAs() ?? '';
+  let cache = signedUrls.get(level);
+  if (!cache) {
+    const headers: Record<string, string> = level ? { 'X-View-As': level } : {};
+    cache = new SignedUrlCache(async (bucket, path, ttl) => {
+      const cfg = cloudflareMediaConfig();
+      if (!cfg) throw new Error('That picture can’t be shown.');
+      await completeHandoff();
+      return signWithWorker(cfg, sessionToken(), bucket, path, ttl, undefined, fetch, headers);
+    });
+    signedUrls.set(level, cache);
+  }
+  return cache;
 };
 
 let stream: StreamAdapter | null = null;
@@ -95,7 +105,7 @@ const notSetUp: UploadAdapter = {
 /** Synchronous, never throws: the adapter for one purpose. Images go to the media Worker; videos to Stream (or its mock). */
 export const uploadAdapterFor: typeof Mock.uploadAdapterFor = (target: UploadTarget): UploadAdapter => {
   const cfg = cloudflareMediaConfig();
-  const images = cfg ? createR2UploadAdapter({ cfg, target, session: mediaSession, signed: getSignedUrlCache() }) : notSetUp;
+  const images = cfg ? createR2UploadAdapter({ cfg, target, session: mediaSession, signed: getSignedUrlCache(), headers: viewAsHeaders }) : notSetUp;
   if (target.purpose === 'picture') return images;
   const videos = streamUploadAdapter(streamAdapter());
   return {
@@ -147,7 +157,7 @@ export async function uploadChallengeScript(challengeId: string, file: File): Pr
   try {
     res = await fetch(`${cfg.mediaUrl}/file`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${session.token}`, 'X-Upload-Bucket': 'challenge-scripts', 'X-Upload-Path': path, 'Content-Type': 'application/pdf' },
+      headers: { ...viewAsHeaders(), Authorization: `Bearer ${session.token}`, 'X-Upload-Bucket': 'challenge-scripts', 'X-Upload-Path': path, 'Content-Type': 'application/pdf' },
       body: file,
     });
   } catch {
@@ -159,6 +169,36 @@ export async function uploadChallengeScript(challengeId: string, file: File): Pr
   }
   return { ok: true, value: { path, name: file.name.slice(0, 160) } };
 }
+
+/**
+ * A project's lookbook or pitch deck (PDF, up to 10 MB; Joey, 2026-11-28: project details) into the private
+ * project-files bucket, at {member}/{file}.pdf. The media Worker asks the data service (project_details must be on).
+ */
+export async function uploadProjectLookbook(file: File): Promise<WriteResult<{ path: string; name: string }>> {
+  const cfg = cloudflareMediaConfig();
+  if (!cfg) return fail(new NotOnCloudflareYet('lookbook uploads').message);
+  const session = await mediaSession();
+  if (!session) return fail(t('studioProjects:Details.lookbookSignIn'));
+  const path = `${session.userId}/${newFileId()}.pdf`;
+  let res: Response;
+  try {
+    res = await fetch(`${cfg.mediaUrl}/file`, {
+      method: 'POST',
+      headers: { ...viewAsHeaders(), Authorization: `Bearer ${session.token}`, 'X-Upload-Bucket': 'project-files', 'X-Upload-Path': path, 'Content-Type': 'application/pdf' },
+      body: file,
+    });
+  } catch {
+    return fail(t('studioProjects:Details.lookbookFailed', { why: t('core:Upload.unfinished') }));
+  }
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as { error?: string } | null;
+    return fail(t('studioProjects:Details.lookbookFailed', { why: body?.error ?? t('core:Upload.unfinished') }));
+  }
+  return { ok: true, value: { path, name: file.name.slice(0, 120) } };
+}
+
+/** A short-lived download link to a project's lookbook, for whoever may see the project (the data service decides). */
+export const projectLookbookLink = (path: string, name?: string): Promise<string | null> => signMediaFile('project-files', path, 300, name || undefined);
 
 /** A short-lived link to a script, for its writer and the challenge team (the data service decides). */
 export const challengeScriptLink = (path: string): Promise<string | null> => signMediaFile('challenge-scripts', path, 300);

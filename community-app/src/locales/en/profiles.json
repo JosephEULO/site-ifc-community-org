@@ -12,7 +12,7 @@
     "signInToSee": "Sign in to see this page.",
     "notFound": "Guide not found",
     "backHome": "Back home",
-    "aiNote": "This is an AI guide, not a person. It has no powers and can’t see private Spaces or other people’s messages.",
+    "aiNote": "This is an AI guide, not a person. It has no powers and can’t see private Rooms or other people’s messages.",
     "poweredByAi": "Community guide powered by AI",
     "chat": "Chat",
     "whereActive": "Where it’s active",
@@ -23,7 +23,7 @@
   "StartChat": {
     "openChat": "Open your chat with {{name}}",
     "firstMessage": "Your first message to {{name}}",
-    "placeholder": "Ask about the site, a Space or where to start. Never share passwords or card numbers.",
+    "placeholder": "Ask about the site, a Room or where to start. Never share passwords or card numbers.",
     "aiWrites": "An AI writes the replies.",
     "reachPerson": "You can always reach a person through <a>Help</a>."
   },
@@ -291,5 +291,14 @@
     "cardsIn": "Cards in the {{column}}",
     "dropHere": "Drop a section here",
     "drag": "Drag {{name}}, {{place}}"
+  },
+  "PicturesSection": {
+    "title": "Banner and picture",
+    "introOwn": "The wide banner across the top of your profile, its slides, and your profile picture. Each one saves as soon as you choose it.",
+    "introStaff": "{{name}}’s banner, slides and profile picture. Each one saves as soon as you choose it, and the change is logged.",
+    "ownerYour": "your",
+    "ownerOf": "{{name}}’s",
+    "showPicture": "Show the profile picture over the banner",
+    "showPictureHint": "On by default. Off: the banner shows without the profile picture."
   }
 }

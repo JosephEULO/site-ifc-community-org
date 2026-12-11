@@ -48,7 +48,7 @@ describe('Live sessions', () => {
     expect(a).toMatchObject({ id: 's1', kind: 'embed', provider: 'youtube', startedAt: '2026-11-20T11:00:00.000Z', eventId: null, url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', replayUrl: null,
       space: { slug: 'crew' }, host: { handle: 'halhost', displayName: 'Hal Host' } });
     expect(a!.host!.isAi).toBeUndefined();
-    expect(b).toMatchObject({ url: null, space: { id: '', name: 'A Space', slug: '' }, host: { isAi: true, aiTagOff: true } });
+    expect(b).toMatchObject({ url: null, space: { id: '', name: 'A Room', slug: '' }, host: { isAi: true, aiTagOff: true } });
     script['GET /live/spaces/sp1/sessions'] = { body: [sessionRow] };
     expect((await cf.spaceSessions(me, 'sp1')).map((s) => s.id)).toEqual(['s1']);
     script['GET /live/sessions/s1'] = { body: sessionRow };

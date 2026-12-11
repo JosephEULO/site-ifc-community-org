@@ -23,6 +23,10 @@ import { Button, Card, DateTile, MockBadge, PageHeader, Pill, Reveal, Skeleton }
 import { useT } from '@/core/i18n';
 import { useEventLabels } from './labels';
 import { TranslatedText } from '@/features/languages/Translated';
+import { isModuleOn } from '@/core/api';
+import { EventCheckInPanel } from '@/features/engagement/EventCheckInPanel';
+import { CinematicEventCard } from './CinematicEvent';
+import { ChapterEventSelect, useChapterEventFilter } from '@/features/chapters/ChapterEventFilter';
 
 /** One event: its banner, picture and details, and for whoever may change it an About editor and an Admin section. */
 export function EventCard({ event: e, onEdit, standalone = false, locked = false }: { event: CommunityEvent; onEdit: () => void; /** On the event's own page: a taller banner, the title as the page heading. */ standalone?: boolean; /** A Lab event seen from outside the Lab: no details or RSVP (Joey, 2026-11-16). */ locked?: boolean }) {
@@ -54,8 +58,10 @@ export function EventCard({ event: e, onEdit, standalone = false, locked = false
         <div className="flex shrink-0 flex-col items-center gap-3">
           {/* The event's avatar is its date (Joey, 2026-11-15). */}
           {/* "Show the event picture over the banner" now places the date over the banner, or below it when off. */}
+          {/* No white frame round it (Joey, 2026-12-03: "No white out line. Have the red date badge fill the space"): the
+              red tile sits on the banner by itself, with the same soft shadow as the cinematic event page. */}
           {showAvatar
-            ? <span data-page-picture className="contents"><DateTile iso={e.startsAt} size="xl" className="relative z-10 -mt-14 ring-4 ring-surface" eventId={e.id} /></span>
+            ? <span data-page-picture className="contents"><DateTile iso={e.startsAt} size="xl" className="relative z-10 -mt-14 shadow-[0_8px_24px_rgba(0,0,0,0.45)]" eventId={e.id} /></span>
             : <DateTile iso={e.startsAt} size="xl" eventId={e.id} />}
         </div>
         <div className="min-w-0 flex-1">
@@ -117,14 +123,18 @@ export function EventsPage() {
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<CommunityEvent | null>(null);
   const { t } = useT('events');
+  // Chapters (Joey, Nov 18): a chapter's events are the events in its Space.
+  const chapter = useChapterEventFilter();
+  const shown = chapter.spaceId ? data?.filter((e) => e.spaceId === chapter.spaceId) : data;
   return (
     <div>
       <PageHeader eyebrow={t('EventsPage.eyebrow')} title={t('EventsPage.title')} actions={<div className="flex flex-wrap items-center gap-3">{COMMUNITY_IS_DEMO && <MockBadge>{t('EventsPage.preview')}</MockBadge>}{canManageCommunityContent(viewer) && <Button type="button" onClick={() => setCreating(true)}>{t('EventsPage.create')}</Button>}</div>}>
         {t('EventsPage.intro')}
       </PageHeader>
+      {chapter.chapters.length > 0 && <div className="mb-4 flex flex-wrap items-center gap-2"><ChapterEventSelect filter={chapter} /></div>}
       <ul className="flex flex-col gap-4">
         {isLoading && [0, 1].map((i) => <li key={i}><Skeleton className="h-28" /></li>)}
-        {data?.map((e, i) => <li key={e.id}><Reveal index={i}><EventCard event={e} onEdit={() => setEditing(e)} /></Reveal></li>)}
+        {shown?.map((e, i) => <li key={e.id}><Reveal index={i}><EventCard event={e} onEdit={() => setEditing(e)} /></Reveal></li>)}
       </ul>
       {creating && <EventFormDialog onClose={() => setCreating(false)} />}
       {editing && <EventFormDialog event={editing} onClose={() => setEditing(null)} />}
@@ -156,7 +166,12 @@ export function EventPage() {
   return (
     <div className="flex flex-col gap-4">
       <Link to="/events" className="text-sm text-muted hover:text-tungsten">← {t('EventPage.all')}</Link>
-      <EventCard event={event} onEdit={() => setEditing(true)} standalone locked={entry?.locked ?? false} />
+      {/* The cinematic page (Joey, 2026-11-28, "Build it"): switch cinematic_event_page, off at first. */}
+      {isModuleOn('cinematic_event_page')
+        ? <CinematicEventCard event={event} onEdit={() => setEditing(true)} locked={entry?.locked ?? false} />
+        : <EventCard event={event} onEdit={() => setEditing(true)} standalone locked={entry?.locked ?? false} />}
+      {/* Engagement Tracker (Joey, Nov 30): the check-in QR code, for the event's hosts. Switch engagement_tracker, off at first. */}
+      <EventCheckInPanel event={event} />
       {editing && <EventFormDialog event={event} onClose={() => setEditing(false)} />}
     </div>
   );

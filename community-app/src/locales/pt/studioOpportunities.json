@@ -90,7 +90,15 @@
     "applicants_one": "candidatura",
     "applicants_other": "candidaturas",
     "applicantsTitle_one": "{{count}} candidatura",
-    "applicantsTitle_other": "{{count}} candidaturas"
+    "applicantsTitle_other": "{{count}} candidaturas",
+    "archived": "Arquivada",
+    "archivedNote": "Arquivada: fechou há mais de 90 dias, então só quem publicou, a equipe e os membros que a salvaram podem vê-la.",
+    "delete": "Apagar",
+    "deleteCall": "Apagar esta chamada de elenco de vez? As candidaturas vão junto, e ela sai dos Salvos de todos.",
+    "deleteJob": "Apagar esta vaga de vez? As candidaturas vão junto, e ela sai dos Salvos de todos.",
+    "deleteForGood": "Apagar de vez",
+    "keepIt": "Manter",
+    "deleting": "Apagando…"
   },
   "Common": {
     "joinFree": "Entre grátis",

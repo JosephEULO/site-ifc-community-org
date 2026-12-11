@@ -5,7 +5,7 @@
 import { ConnectButton } from '@/features/connections/ConnectButton';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { CommunityStats } from '@/core/api/mockApi';
 import { useViewer } from '@/core/auth/useViewer';
@@ -14,9 +14,12 @@ import type { NearbyMember } from '@/core/community';
 import { removeSpotlight, saveSpotlight, saveStatsMin, setVerified, toggleSavedMember, type SpotlightPick } from '@/core/directory';
 import { canModerate, isSuperAdmin } from '@/core/permissions';
 import { rankedRoleLabels } from '@/core/taxonomy';
+import { shortRoleTitle } from '@/core/taxonomy/shortTitles';
+import { FitLine } from './FitLine';
 import { AVAILABILITY_LABELS, type Member, type MemberAvailability } from '@/core/types';
 import { Icon, inputClass, QuietBoundary } from '@/design-system';
 import { useOnline } from '@/features/community/OnlinePresence';
+import { isModuleOn } from '@/core/api';
 import { MemberPhoto, MiniIcon, plainText } from '../discover/bits';
 import { outlineButton, SectionTitle, smallOutline, StudioCard } from '../kit';
 import { fmtNumber, t as tr, useT } from '@/core/i18n';
@@ -189,7 +192,13 @@ function OnlinePill({ id }: { id: string }) {
   return <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/75 px-2 py-0.5 text-xs font-medium text-text"><span aria-hidden className="size-2 rounded-full bg-success" />{t('Parts.online')}</span>;
 }
 
-type MemberCardProps = { member: Member; saved: boolean; inSpotlight: boolean; layout: 'grid' | 'list' };
+type MemberCardProps = {
+  member: Member; saved: boolean; inSpotlight: boolean; layout: 'grid' | 'list';
+  /** Where the role opens instead of the directory: a Room's own member list filtered to that role (Room Members tab). */
+  roleTo?: (roleId: string) => string;
+  /** Extra lines under the card's button, for the page it sits on: a connection's Decline, a Room reel, staff tools. */
+  footer?: ReactNode;
+};
 
 /** One member card; a crash in one card leaves the rest of the directory working (code check H2). */
 export function MemberCard(props: MemberCardProps) {
@@ -213,14 +222,28 @@ function WatchLiveBadge({ member, sessionId, title, className }: { member: Membe
   );
 }
 
-function MemberCardInner({ member, saved, inSpotlight, layout }: MemberCardProps) {
+function MemberCardInner({ member, saved, inSpotlight, layout, roleTo, footer }: MemberCardProps) {
   // While the member is live their card gets the LIVE red outline (Joey, Nov 16: "Members cards ... that are live
   // should get a red outline").
   const live = useLiveFor({ type: 'member', id: member.id });
   const liveRing = live ? 'border-[var(--live-red)] ring-1 ring-[var(--live-red)]' : 'border-line';
-  const role = primaryRole(member);
+  const primary = rankedRoleLabels(member.roles)[0];
+  const role = primary?.label;
   const { t } = useT('studioMembers');
-  const line = [role, city(member.location)].filter(Boolean).join(' • ');
+  // Primary role on one line, city on the next (Joey, Nov 27), each kept to its line: see FitLine.
+  const where = city(member.location);
+  // Role and city as links to everyone with that role or from there (Joey, Nov 28; switch member_card_links, off at first).
+  const links = isModuleOn('member_card_links');
+  // Inside a Room the role always opens that Room's list filtered to it, as the Room's member rows did before cards.
+  const roleHref = primary && roleTo ? roleTo(primary.role.id) : links && primary ? `/members?role=${encodeURIComponent(primary.role.id)}` : undefined;
+  const roleLine = role ? (
+    <FitLine text={role} short={shortRoleTitle(role)} className="text-sm text-text/85"
+      to={roleHref} label={roleTo ? t('ui:RoleLine.everyoneInSpace', { role }) : roleHref ? t('Parts.everyoneRole', { role }) : undefined} />
+  ) : null;
+  const cityLine = where ? (
+    <FitLine text={where} className="text-sm text-text/85"
+      to={links ? `/members?location=${encodeURIComponent(where)}` : undefined} label={links ? t('Parts.everyoneFrom', { place: where }) : undefined} />
+  ) : null;
   // Connect replaces View profile while Connections is on (Builder 2, 2026-11-16).
   const profile = (
     <ConnectButton member={member} className={clsx(smallOutline, 'px-4')} fallback={(
@@ -241,12 +264,14 @@ function MemberCardInner({ member, saved, inSpotlight, layout }: MemberCardProps
           </span>
           <div className="min-w-[12rem] flex-1 basis-56" data-testid="member-list-text">
             <h3 className="flex items-center gap-1.5 text-lg font-medium leading-tight"><span className="min-w-0 break-words">{member.displayName}</span>{member.verified && <VerifiedCheck />}</h3>
-            {line && <p className="break-words text-sm text-text/85">{line}</p>}
+            {roleLine}
+            {cityLine}
             <div className="mt-1 flex flex-wrap items-center gap-2"><OnlinePill id={member.id} />{member.availability && <span className="text-xs text-success">{availabilityText(member.availability)}</span>}</div>
             <div className="mt-2 hidden md:block"><SkillPills member={member} align="start" /></div>
           </div>
           <div className="ms-auto flex flex-wrap items-center gap-2">{profile}<SaveButton member={member} saved={saved} /></div>
         </div>
+        {footer && <div className="flex flex-wrap items-center gap-2 border-t border-line pt-2 text-sm" data-testid="member-card-footer">{footer}</div>}
         <StaffMenu member={member} inSpotlight={inSpotlight} />
       </li>
     );
@@ -254,20 +279,54 @@ function MemberCardInner({ member, saved, inSpotlight, layout }: MemberCardProps
   return (
     <li className={clsx('flex flex-col overflow-hidden rounded-xl border bg-surface', liveRing)} data-live={live ? '' : undefined}>
       <div className="relative">
-        <MemberPhoto member={member} to={`/members/${member.handle}`} className="aspect-[4/3] w-full" liveInside ownBadge />
+        <MemberPhoto member={member} to={`/members/${member.handle}`} className="aspect-[4/3] w-full" liveInside ownBadge dot={false} />
         {live && <WatchLiveBadge member={member} sessionId={live.id} title={live.title} className="bottom-0 end-1.5" />}
         <span className="absolute bottom-2 start-2"><OnlinePill id={member.id} /></span>
         <span className="absolute end-2 top-2"><SaveButton member={member} saved={saved} /></span>
       </div>
       <div className="flex flex-1 flex-col items-center gap-1.5 p-3 text-center">
         <h3 className="flex max-w-full items-center gap-1.5 text-lg font-medium leading-tight"><span className="min-w-0 break-words">{member.displayName}</span>{member.verified && <VerifiedCheck />}</h3>
-        {line && <p className="max-w-full break-words text-sm text-text/85">{line}</p>}
+        {(role || where) && (
+          <div className="flex w-full flex-col items-center leading-snug">
+            {roleLine}
+            {cityLine}
+          </div>
+        )}
         {member.availability && <p className="text-xs text-success">{availabilityText(member.availability)}</p>}
         <SkillPills member={member} />
         <div className="mt-auto pt-2">{profile}</div>
+        {footer && <div className="flex w-full flex-col items-center gap-1.5 border-t border-line pt-2 text-sm" data-testid="member-card-footer">{footer}</div>}
         <StaffMenu member={member} inSpotlight={inSpotlight} />
       </div>
     </li>
+  );
+}
+
+/**
+ * Placeholder cards while the directory first loads, in the shape of the cards that follow (photo, name, role line,
+ * button), so the page doesn't show a big blank box (Joey, 2026-11-28). List rows keep the rounded-square photo.
+ */
+export function MemberCardSkeletons({ layout, count = 8 }: { layout: 'grid' | 'list'; count?: number }) {
+  const { t } = useT('studioMembers');
+  const bar = 'animate-pulse rounded bg-surface-2';
+  return (
+    <div role="status" aria-busy="true" data-testid="member-card-skeletons">
+      <span className="sr-only">{t('common:loading')}</span>
+      <ul aria-hidden className={layout === 'grid' ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4' : 'flex flex-col gap-3'}>
+        {Array.from({ length: count }, (_, i) => layout === 'list' ? (
+          <li key={i} className="flex items-center gap-4 rounded-xl border border-line bg-surface p-3">
+            <span className={clsx(bar, 'size-16 shrink-0 rounded-[22%]')} />
+            <span className="flex flex-1 flex-col gap-2"><span className={clsx(bar, 'h-4 w-40')} /><span className={clsx(bar, 'h-3 w-28')} /></span>
+            <span className={clsx(bar, 'h-9 w-28 rounded-lg')} />
+          </li>
+        ) : (
+          <li key={i} className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface">
+            <span className={clsx(bar, 'aspect-[4/3] w-full rounded-none')} />
+            <span className="flex flex-col items-center gap-2 p-3"><span className={clsx(bar, 'h-4 w-32')} /><span className={clsx(bar, 'h-3 w-24')} /><span className={clsx(bar, 'mt-2 h-9 w-28 rounded-lg')} /></span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -317,7 +376,7 @@ export function MemberSpotlight({ picks, members }: { picks: SpotlightPick[]; me
         {t('Parts.spotlightTitle')}
       </h2>
       <div className="flex gap-4" aria-live="polite">
-        <MemberPhoto member={m} to={`/members/${m.handle}`} className="aspect-[4/5] w-28 shrink-0 self-start rounded-lg" initialsClass="text-3xl" />
+        <MemberPhoto member={m} to={`/members/${m.handle}`} className="aspect-[4/5] w-28 shrink-0 self-start rounded-lg" initialsClass="text-3xl" dot="inside" />
         <div className="flex min-w-0 flex-col gap-1">
           <h3 className="flex items-center gap-1.5 text-lg font-medium leading-tight"><span className="min-w-0 break-words">{m.displayName}</span>{m.verified && <VerifiedCheck />}</h3>
           {primaryRole(m) && <p className="text-sm text-text/85">{primaryRole(m)}</p>}

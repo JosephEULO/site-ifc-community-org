@@ -1,21 +1,22 @@
+import clsx from 'clsx';
 import { keepAcrossVersions } from '@/core/query/keepAcrossVersions';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import { getRole } from '@/core/taxonomy';
-import { canManageInvites, getSpace, getSpaceEvents, getSpaceMembers, isModuleOn, setPageAbout, setPageShowAvatar, setSpaceBannerShade, setSpacePicture, DEFAULT_BANNER_SHADE, spaceMemberCount, spaceIcon, spaceModuleOn } from '@/core/api';
+import { canManageInvites, getSpace, getSpaceEvents, getSpaceMembers, isModuleOn, setPageAbout, setSpaceBannerShade, setSpacePicture, DEFAULT_BANNER_SHADE, spaceMemberCount, spaceModuleOn } from '@/core/api';
 import { SpaceInvitesPanel } from './SpaceInvites';
 import { InviteMemberCard, SpaceTopics, useMarkSpaceRead } from './SpaceExtras';
 import { canEditSpaceAbout } from '@/core/permissions';
-import { HeroBanner } from '../hero/HeroBanner';
+import { HeroBanner, PAGE_BANNER_HEIGHT } from '../hero/HeroBanner';
 import { EditableAbout } from '../admin/EditableAbout';
 import { PageAdminPanel } from '../admin/PageAdminPanel';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
-import { isSuperAdmin } from '@/core/permissions';
+import { isSpaceInsider, isSuperAdmin } from '@/core/permissions';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { eventDate, formatCount } from '@/core/format';
-import { Avatar, ButtonLink, Card, EmptyState, Icon, panelId, Pill, Reveal, RoleLine, Skeleton, tabId, TabList } from '@/design-system';
+import { ButtonLink, Card, DateTile, EmptyState, Icon, panelId, Pill, Reveal, Skeleton, tabId, TabList } from '@/design-system';
 import { PostCard } from '../feed/PostCard';
 import { SharePrompt } from '../media/SharePrompt';
 import { JoinButton } from './JoinButton';
@@ -25,10 +26,15 @@ import { SpaceMeetings } from '../live/SpaceMeetings';
 import { visibilityLabel, visibilityExplainer } from './SpacesPage';
 import { pickMembers, useMembersById } from '@/core/members/useMembersById';
 import { OlderPosts } from '@/features/feed/OlderPosts';
-import { Trans, useT } from '@/core/i18n';
+import { useT } from '@/core/i18n';
+import { RoomMembers } from './RoomMembers';
+import { RoomFeaturePanel, RoomJobDepartments, RoomWelcome, roomFeatureTabs, ROOM_FEATURE_TABS, type RoomFeatureTab } from './RoomFeatures';
 
-const allTabs = ['Activity', 'Discussions', 'About', 'Members', 'Events', 'Invites', 'Admin'] as const;
+// The Room features' tabs (Resources, Rough Cuts, Challenges, Casting & Jobs, Live, Room Chat, Showcase) sit after
+// Discussions, each shown only while its per-Room switch is on.
+const allTabs = ['Activity', 'Discussions', ...ROOM_FEATURE_TABS.map((f) => f.tab), 'About', 'Members', 'Events', 'Invites', 'Admin'] as const;
 type Tab = (typeof allTabs)[number];
+const isFeatureTab = (tb: Tab): tb is RoomFeatureTab => ROOM_FEATURE_TABS.some((f) => f.tab === tb);
 
 export function SpacePage() {
   const { slug = '' } = useParams();
@@ -65,9 +71,12 @@ export function SpacePage() {
   const { space, canParticipate, posts } = data;
   const vis = visibilityLabel[space.visibility];
   const activityOn = spaceModuleOn(space, 'activity');
-  const canSeePosts = activityOn && (canParticipate || space.visibility === 'public' || viewer.spaceIds.includes(space.id));
+  const canSeePosts = activityOn && (canParticipate || space.visibility === 'public' || isSpaceInsider(viewer, space));
   // Tabs the super-admin switched off disappear (their data is kept).
+  const featureTabs = roomFeatureTabs(space);
+  const liveTab = featureTabs.includes('Live');
   const tabs = allTabs.filter((tb) =>
+    isFeatureTab(tb) ? featureTabs.includes(tb) :
     tb === 'Members' ? spaceModuleOn(space, 'members_list') || isSuperAdmin(viewer)
     : tb === 'Events' ? isModuleOn('events') && spaceModuleOn(space, 'events')
     // Discussions (milestone 8): titled threads, for whoever can see the Space's posts.
@@ -79,24 +88,23 @@ export function SpacePage() {
     : true);
   const current: Tab = tabs.includes(tab) ? tab : 'Activity';
   // The tab bar shows each tab's name in the language on screen; the tab ids stay English. (TabList shows what it's
-  // given, so it gets the names and they're mapped back; each translation is one word so the element ids stay valid.)
+  // given, so it gets the names and they're mapped back; tabId() turns spaces in a name into dashes so the ids stay valid.)
   const tabName = (tb: Tab) => t(`SpacePage.tabs.${tb}`);
   const tabByName = (name: string) => tabs.find((tb) => tabName(tb) === name) ?? 'Activity';
   const currentName = tabName(current);
   const canAdmin = canEditSpaceAbout(viewer, space);
-  const showAvatar = space.showAvatar !== false;
   const ownerLabel = t('SpacePage.ownerLabel', { space: space.name });
   const bannerShade = space.cover.shade ?? DEFAULT_BANNER_SHADE;
-  const icon = spaceIcon(space);
-  const shownMembers = (members ?? []).filter((m) => !roleFilter || m.roles.some((r) => r.roleId === roleFilter.id));
   const moderators = pickMembers(people, space.moderatorIds ?? []);
 
   return (
     <div className="flex flex-col gap-8">
-      <HeroBanner banner={space.cover} shade={space.cover.shade ?? DEFAULT_BANNER_SHADE} hero={space.hero} label={space.name} showAdminNotes={isSuperAdmin(viewer)} className="min-h-[260px] w-full border border-line sm:letterbox sm:min-h-0">
-        <div className="absolute inset-0 flex flex-col justify-end gap-3 p-6 sm:p-10">
+      <HeroBanner banner={space.cover} shade={space.cover.shade ?? DEFAULT_BANNER_SHADE} hero={space.hero} label={space.name} showAdminNotes={isSuperAdmin(viewer)} className="w-full border border-line">
+        {/* Same height as the Indie Film Lab banner (Joey, 2026-11-29). */}
+        <div className={clsx('relative z-10 flex flex-col justify-end gap-3 p-6 sm:p-10', PAGE_BANNER_HEIGHT)}>
           <div className="flex flex-wrap items-center gap-3">
-            {showAvatar && <span data-page-picture className="contents"><Avatar member={{ displayName: space.name, avatar: icon }} liveAs={{ type: 'space', id: space.id }} size="lg" shape="square" className="shadow-xl shadow-black/40 ring-2 ring-white/70" /></span>}
+            {/* No Room picture over the banner: a Room's picture is its banner (Joey, 2026-11-28: "Have the room avatar
+                photo off by default in the room its self", "These are permant changes I want"). */}
             <Pill><Icon name={vis.icon} className="size-3.5" />{vis.text}</Pill>
           </div>
           <h1 className="font-display text-4xl leading-[1.02] sm:text-6xl">{space.name}</h1>
@@ -113,9 +121,11 @@ export function SpacePage() {
       <section role="tabpanel" id={panelId(currentName)} aria-labelledby={tabId(currentName)} className="flex flex-col gap-5">
         {current === 'Activity' && (
           <>
-            <SpaceLive spaceId={space.id} spaceName={space.name} />
-            <SpaceMeetings spaceId={space.id} spaceName={space.name} />
-            {canParticipate && <SharePrompt defaultAudience={space.id} label={t('SpacePage.shareIn', { space: space.name })} />}
+            <RoomWelcome space={space} />
+            {/* With the Room's Live tab on, Live sessions and meetups move there. */}
+            {!liveTab && <SpaceLive spaceId={space.id} spaceName={space.name} />}
+            {!liveTab && <SpaceMeetings spaceId={space.id} spaceName={space.name} />}
+            {canParticipate && <SharePrompt defaultAudience={space.id} room={space} label={t('SpacePage.shareIn', { space: space.name })} />}
             {!activityOn && <EmptyState title={t('SpacePage.pausedTitle')}>{t('SpacePage.pausedBody')}</EmptyState>}
             {activityOn && !canSeePosts && (
               <EmptyState title={t('SpacePage.membersOnlyTitle')}>
@@ -129,6 +139,8 @@ export function SpacePage() {
         )}
 
         {current === 'Discussions' && <DiscussionsPanel space={space} canParticipate={canParticipate} />}
+
+        {isFeatureTab(current) && <RoomFeaturePanel tab={current} space={space} />}
 
         {current === 'About' && (
           <Card className="grid gap-6 p-6 md:grid-cols-2">
@@ -164,30 +176,7 @@ export function SpacePage() {
           </Card>
         )}
 
-        {current === 'Members' && (
-          members ? (
-            <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {roleFilter && (
-                <li className="flex flex-wrap items-center gap-3 text-sm sm:col-span-2 xl:col-span-3">
-                  <span><Trans t={t} i18nKey="SpacePage.roleFilter" values={{ role: roleFilter.label, count: shownMembers.length }} components={{ b: <strong className="text-text" /> }} /></span>
-                  <button type="button" onClick={() => setParams((p) => { p.delete('role'); return p; }, { replace: true })} className="label-caps text-tungsten hover:underline">{t('SpacePage.showEveryone')}</button>
-                </li>
-              )}
-              {shownMembers.map((m) => (
-                <li key={m.id} className="relative flex items-center gap-3 border border-line bg-surface p-3 transition focus-within:border-tungsten/60 hover:border-tungsten/60">
-                  <Avatar member={m} size="row" />
-                  <span className="min-w-0">
-                    <Link to={`/members/${m.handle}`} className="block break-words font-medium after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{m.displayName}</Link>
-                    <RoleLine roles={m.roles} size="sm" spaceSlug={space.slug} className="relative z-10 w-fit max-w-full" />
-                  </span>
-                </li>
-              ))}
-              {shownMembers.length === 0 && <li className="text-sm text-muted">{t('SpacePage.noMembers')}</li>}
-            </ul>
-          ) : (
-            <EmptyState title={t('SpacePage.listPrivateTitle')}>{t('SpacePage.listPrivateBody')}</EmptyState>
-          )
-        )}
+        {current === 'Members' && <RoomMembers space={space} members={members} roleFilter={roleFilter} />}
 
         {current === 'Invites' && (
           <div className="flex flex-col gap-5">
@@ -196,20 +185,17 @@ export function SpacePage() {
           </div>
         )}
 
+        {current === 'Admin' && spaceModuleOn(space, 'casting_jobs') && <RoomJobDepartments space={space} />}
         {current === 'Admin' && (
           <PageAdminPanel
             ownerLabel={ownerLabel}
             pictureOwner={{ kind: 'space', id: space.id }}
             banner={{ current: space.cover, shade: bannerShade, onSave: async (p) => refresh(await setSpacePicture(viewer, space.id, 'banner', p)), onSaveShade: async (v) => refresh(await setSpaceBannerShade(viewer, space.id, v)) }}
             slides={{ owner: { kind: 'space', id: space.id }, banner: space.cover, bannerShade, pageHasTitle: true, onChanged: refresh }}
-            picture={{ current: icon, initials: space.name.slice(0, 2), onSave: async (p) => refresh(await setSpacePicture(viewer, space.id, 'avatar', p)) }}
-            pictureToggle={{
-              checked: showAvatar, label: t('SpacePage.pictureToggle'),
-              hint: t('SpacePage.pictureToggleHint'),
-              onChange: async (on) => refresh(await setPageShowAvatar(viewer, { kind: 'space', id: space.id }, on)),
-            }}
             about={{ onEdit: () => { setEditingAbout(true); setTab('About'); } }}
-          />
+          >
+            <p data-banner-picture-note className="text-xs text-muted">{t('SpacePage.bannerPictureNote')}</p>
+          </PageAdminPanel>
         )}
 
         {current === 'Events' && (
@@ -219,10 +205,11 @@ export function SpacePage() {
                 const d = eventDate(e.startsAt);
                 return (
                   <li key={e.id} className="flex gap-4 border border-line bg-surface p-4">
+                    {isModuleOn('event_cards') ? <DateTile iso={e.startsAt} size="lg" eventId={e.id} /> : (
                     <span className="grid w-14 shrink-0 place-items-center border border-line py-1 text-center leading-tight">
                       <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-tungsten">{d.month}</span>
                       <span className="font-display text-2xl">{d.day}</span>
-                    </span>
+                    </span>)}
                     <span>
                       <span className="block font-display text-xl">{e.title}</span>
                       <span className="block text-xs text-muted">{t(`feed:eventKinds.${e.kind}`, { defaultValue: e.kind })} · {d.full} · {e.location}</span>

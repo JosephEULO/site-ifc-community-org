@@ -30,7 +30,7 @@ export const PICTURE_WIDTHS = { banner: [2400, 1200, 640], avatar: [800, 400, 16
 export const IMAGE_MIME = { jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif' } as const;
 export type ImageType = keyof typeof IMAGE_MIME;
 
-export type PictureKind = 'profile' | 'space' | 'event' | 'project' | 'hero' | 'site';
+export type PictureKind = 'profile' | 'space' | 'event' | 'project' | 'hero' | 'site' | 'resource' | 'rough_cut_event' | 'chapter';
 export type PictureSlot = keyof typeof PICTURE_WIDTHS;
 
 /** Where an upload is headed, read from its path in the incoming bucket (the database checks the same paths). */
@@ -40,7 +40,9 @@ export type IncomingUpload =
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const FILE = /^([A-Za-z0-9_-]{8,64})\.(jpg|jpeg|png|webp|gif|avif)$/i;
-const KINDS: readonly PictureKind[] = ['profile', 'space', 'event', 'project', 'hero', 'site'];
+// 'resource' (resource pictures), 'rough_cut_event' (Rough Cuts event covers, Joey 2026-11-28) and 'chapter' (chapter covers,
+// Chapters on D1) match the site's PictureKind; the data service decides who may upload each.
+const KINDS: readonly PictureKind[] = ['profile', 'space', 'event', 'project', 'hero', 'site', 'resource', 'rough_cut_event', 'chapter'];
 const SITE_SLOTS = ['home_banner', 'home_lab_card', 'lab_banner', 'front_banner'];
 
 export function parseIncomingPath(path: string): IncomingUpload | null {

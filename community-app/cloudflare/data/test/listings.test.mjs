@@ -228,3 +228,17 @@ test('the Spotlight, saved listings and your own lists (set_listing_featured, to
   assert.deepEqual(postings.applicants, { [jid]: 1 }, 'withdrawn applications don’t count');
   assert.deepEqual((await get(null, '/my-postings')).body, { calls: [], jobs: [], applicants: {} });
 });
+
+// Joey, Nov 28: "when the original casting call, job, project is deleted it's removed from saved". There is no delete
+// button for these today; they go when a Room, a demo set or an account is removed. The saves go with them.
+test('a deleted casting call or job leaves Saved with it (saved_listings on delete cascade)', async () => {
+  const c2 = (await post(fil, '/casting-calls/save', { call: null, d: call({ title: 'Gone soon', applyBy: '2099-01-31' }) })).body;
+  const j2 = (await post(fil, '/jobs/save', { job: null, d: job({ title: 'Also gone soon' }) })).body;
+  assert.equal((await post(ana, '/saved-listings/toggle', { call: c2 })).body, true);
+  assert.equal((await post(ana, '/saved-listings/toggle', { job: j2 })).body, true);
+  await w.db.prepare('delete from casting_calls where id = ?1').bind(c2).run();
+  await w.db.prepare('delete from jobs where id = ?1').bind(j2).run();
+  const left = (await get(ana, '/saved-listings')).body;
+  assert.ok(!left.some((r) => r.casting_call_id === c2 || r.job_id === j2), 'no save points at a deleted listing');
+  assert.equal((await w.db.prepare('select count(*) as n from saved_listings where casting_call_id = ?1 or job_id = ?2').bind(c2, j2).first()).n, 0);
+});

@@ -20,6 +20,10 @@ type Fetch = typeof fetch;
 /** The data service couldn't be reached (or answered with a server error): the Worker answers 503, not "no". */
 export class ChecksUnavailable extends Error {}
 
+/** A Super Admin viewing the site as a member level asked for a change (an upload): the data service refuses every change
+ *  while viewing, and its own words go back to the screen. */
+export class ViewingAs extends Error {}
+
 export interface UploadCheck { userId: string | null; allowed: boolean }
 
 /** The PDF buckets the /file route takes, in data mode. */
@@ -29,9 +33,9 @@ export interface Checker {
   mode: 'supabase' | 'data';
   /** Who is uploading, and whether they may put this file at this path. bucket is "challenge-scripts" for scripts and
    *  "project-files" for a project's lookbook or pitch deck (data mode only). */
-  upload(token: string | null, path: string, bucket?: FileBucket): Promise<UploadCheck>;
+  upload(token: string | null, path: string, bucket?: FileBucket, viewAs?: string | null): Promise<UploadCheck>;
   /** Whether the caller (a member, or a visitor when token is null) may read this private file. */
-  read(token: string | null, bucket: string, path: string): Promise<boolean>;
+  read(token: string | null, bucket: string, path: string, viewAs?: string | null): Promise<boolean>;
   /** A file uploaded before the switch, still only in Supabase Storage. Supabase mode only; null in data mode. */
   old(token: string | null, bucket: string, path: string): Promise<{ bytes: ArrayBuffer; contentType: string } | null>;
 }
@@ -53,16 +57,25 @@ function supabaseChecker(env: Env, f: Fetch): Checker {
   };
 }
 
-/** One question to the data service, with the member's own session (or none, for a visitor). */
-async function askDataService(env: Env, f: Fetch, token: string | null, route: 'can-upload' | 'can-read', body: Record<string, string>): Promise<{ allowed: boolean; user_id: string | null }> {
+/** One question to the data service, with the member's own session (or none, for a visitor). A Super Admin's View as
+ *  level goes along, so files are checked as a member of that level would be (and uploads are refused while viewing). */
+async function askDataService(env: Env, f: Fetch, token: string | null, route: 'can-upload' | 'can-read', body: Record<string, string>, viewAs: string | null = null): Promise<{ allowed: boolean; user_id: string | null }> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
+  if (token && viewAs) headers['X-View-As'] = viewAs;
   const base = env.DATA ? 'https://data.internal' : String(env.DATA_URL ?? '').trim().replace(/\/+$/, '');
   if (!/^https?:\/\//.test(base)) throw new ChecksUnavailable('The data service isn’t set up for the media Worker.');
   const req = new Request(`${base}/media/${route}`, { method: 'POST', headers, body: JSON.stringify(body) });
   let res: Response;
   try { res = env.DATA ? await env.DATA.fetch(req) : await f(req); } catch { throw new ChecksUnavailable('The data service couldn’t be reached.'); }
   if (res.status >= 500) throw new ChecksUnavailable('The data service couldn’t answer.');
+  if (res.status === 403) {
+    const refusal = (await res.clone().json().catch(() => null)) as { error?: unknown; errors?: unknown } | null;
+    if (refusal?.error === 'viewing_as') {
+      const words = Array.isArray(refusal.errors) && typeof refusal.errors[0] === 'string' ? refusal.errors[0] : 'You’re viewing the site as a member. Exit View as to make changes.';
+      throw new ViewingAs(words);
+    }
+  }
   if (!res.ok) return { allowed: false, user_id: null };
   const answer = (await res.json().catch(() => null)) as { allowed?: unknown; user_id?: unknown } | null;
   return { allowed: answer?.allowed === true, user_id: typeof answer?.user_id === 'string' ? answer.user_id : null };
@@ -71,13 +84,13 @@ async function askDataService(env: Env, f: Fetch, token: string | null, route: '
 function dataChecker(env: Env, f: Fetch): Checker {
   return {
     mode: 'data',
-    async upload(token, path, bucket) {
+    async upload(token, path, bucket, viewAs) {
       if (!token) return { userId: null, allowed: false };
-      const a = await askDataService(env, f, token, 'can-upload', bucket ? { path, bucket } : { path });
+      const a = await askDataService(env, f, token, 'can-upload', bucket ? { path, bucket } : { path }, viewAs);
       return { userId: a.user_id, allowed: Boolean(a.user_id) && a.allowed };
     },
-    async read(token, bucket, path) {
-      return (await askDataService(env, f, token, 'can-read', { bucket, path })).allowed;
+    async read(token, bucket, path, viewAs) {
+      return (await askDataService(env, f, token, 'can-read', { bucket, path }, viewAs)).allowed;
     },
     old: async () => null,
   };

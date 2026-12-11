@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -120,14 +120,25 @@ describe('Rough Cuts Insight (Joey, 2026-11-14)', () => {
     await user.click(await screen.findByRole('button', { name: 'Share a rough cut' }));
     const dialog = await screen.findByRole('dialog', { name: 'Share a rough cut' });
     await user.type(within(dialog).getByLabelText('Title'), 'Blink');
-    await user.type(within(dialog).getByLabelText('Synopsis'), 'A photographer loses a second every time she blinks.');
+    // Joey, 2026-11-26: the logline sits under the title and above a synopsis of up to 4,000 characters.
+    const boxes = within(dialog).getAllByRole('textbox').map((b) => b.getAttribute('aria-label') ?? b.closest('label')?.firstChild?.textContent);
+    expect(boxes.slice(0, 3)).toEqual(['Title', 'Logline', 'Synopsis (optional)']);
+    await user.type(within(dialog).getByLabelText('Logline'), 'A photographer loses a second every time she blinks.');
+    const synopsis = within(dialog).getByLabelText('Synopsis (optional)');
+    expect(synopsis).toHaveAttribute('maxLength', '4000');
+    expect(within(dialog).getByLabelText('Logline')).toHaveAttribute('maxLength', '300');
+    expect(within(dialog).getByText('0 / 4,000')).toBeInTheDocument();
+    await user.type(synopsis, 'Mara shoots weddings.{Enter}Every blink costs her a second.');
+    expect(within(dialog).getByText('53 / 4,000')).toBeInTheDocument();
     await user.type(within(dialog).getByLabelText('YouTube or Vimeo link'), 'https://vimeo.com/123456789');
     await user.type(within(dialog).getByLabelText('Add your own category'), 'The ending');
     await user.click(within(dialog).getByRole('button', { name: 'Add category' }));
     await user.click(within(dialog).getByLabelText(/I made this film/));
     await user.click(within(dialog).getByLabelText(/Everyone on screen/));
     await user.click(within(dialog).getByRole('button', { name: 'Share rough cut' }));
-    expect(await screen.findByText('Blink')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await user.click(await screen.findByText('Blink'));
+    expect(await screen.findByText(/Mara shoots weddings\.\s+Every blink costs her a second\./)).toBeInTheDocument();
   });
 });
 

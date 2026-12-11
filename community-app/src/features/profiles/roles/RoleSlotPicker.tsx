@@ -103,7 +103,7 @@ export function RoleSlotPicker({ value, onChange, error }: { value: RoleSelectio
                         <select
                           value={shown}
                           onChange={(e) => commit(setDisplayLabel(value, role.id, e.target.value === role.label ? undefined : e.target.value), t('RoleSlotPicker.willShow', { label: showAsText(role.id, e.target.value) }))}
-                          className="border border-line bg-surface-2 px-2 py-1 text-xs text-text focus:border-tungsten focus:outline-none"
+                          className="border border-line bg-[var(--color-input)] px-2 py-1 text-xs text-text focus:border-tungsten focus:outline-none"
                         >
                           {role.displayLabels.map((l) => <option key={l} value={l}>{showAsText(role.id, l)}</option>)}
                         </select>
@@ -152,7 +152,7 @@ export function RoleSlotPicker({ value, onChange, error }: { value: RoleSelectio
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('RoleSlotPicker.searchAll')}
-              className="w-full border border-line bg-surface-2 py-2.5 ps-9 pe-3 text-sm placeholder:text-muted focus:border-tungsten focus:outline-none"
+              className="w-full border border-line bg-[var(--color-input)] py-2.5 ps-9 pe-3 text-sm placeholder:text-muted focus:border-tungsten focus:outline-none"
             />
           </label>
         </div>

@@ -4,6 +4,7 @@ import type { FeatureModule } from '@/core/modules/registry';
 import { useLayoutStore } from '@/core/layout';
 import { groupModules } from '@/core/layout/navGroups';
 import { Icon } from '@/design-system';
+import { navIcon } from './navIcon';
 import { useT } from '@/core/i18n';
 import { useNavLabels } from './navLabels';
 
@@ -22,7 +23,7 @@ function CalmItem({ module, active, onNavigate }: { module: FeatureModule; activ
       )}
     >
       {active && <span aria-hidden className="absolute inset-y-2 start-0 w-0.5 rounded-full bg-tungsten" />}
-      <Icon name={module.icon} className={clsx('size-[18px] shrink-0', active ? 'text-tungsten' : 'opacity-80')} />
+      <Icon name={navIcon(module)} className={clsx('size-[18px] shrink-0', active ? 'text-tungsten' : 'opacity-80')} />
       <span className="min-w-0 break-words">{names.label(module)}</span>
       {module.status === 'coming-soon' && <span className="ms-auto shrink-0 text-[11px] text-muted">{t('Nav.soon')}</span>}
     </Link>

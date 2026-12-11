@@ -115,12 +115,14 @@ export interface Resource {
   canOpen: boolean;
   /** The picture beside the listing (Joey, 2026-11-15). Without one, the listing shows its category's tile. */
   image?: ResourceImage | null;
+  /** The Room the resource is filed under (Room features: Resources tab). Null: community-wide. */
+  spaceId?: string | null;
 }
 /** A chosen picture: where it is and how it's framed. */
 export interface ResourceImage { src: string; focusX: number; focusY: number; zoom: number }
 /** What staff can change about a resource after adding it (Joey, 2026-11-15: staff only). */
-export interface ResourceEdit { title: string; description: string; categoryId: string; minTier: TierId | null }
-export interface NewResource { title: string; description: string; categoryId: string; minTier: TierId | null; linkUrl: string; fileName: string; note: string }
+export interface ResourceEdit { title: string; description: string; categoryId: string; minTier: TierId | null; /** Left out: the Room stays as it is. Null: community-wide. */ spaceId?: string | null }
+export interface NewResource { title: string; description: string; categoryId: string; minTier: TierId | null; linkUrl: string; fileName: string; note: string; spaceId?: string | null }
 export const RESOURCE_CATEGORIES: ResourceCategory[] = [
   { id: 'agreements', label: 'Agreements and contracts' }, { id: 'releases', label: 'Releases and permissions' },
   { id: 'call-sheets', label: 'Call sheets and schedules' }, { id: 'budgets', label: 'Budgets' },
@@ -150,7 +152,7 @@ export const DEFAULT_DISCOVERY: DiscoverySection[] = [
   { id: 'near', title: 'Members near you', hidden: false },
   { id: 'calls', title: 'Open calls for actors and crew', hidden: false },
   { id: 'posts', title: 'Top posts this week', hidden: false },
-  { id: 'spaces', title: 'New Spaces', hidden: false },
+  { id: 'spaces', title: 'New Rooms', hidden: false },
 ];
 export const DISCOVERY_MAX_SHOWN = 8;
 

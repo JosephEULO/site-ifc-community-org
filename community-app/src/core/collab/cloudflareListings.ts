@@ -93,11 +93,11 @@ export const postingAccess: typeof Mock.postingAccess = (claimed) => {
 interface CallRow {
   id: string; project_id: string | null; title: string; role_name: string; description: string; paid: boolean; pay: string; shoot_dates: string; location: string; remote: boolean;
   apply_by: string | null; status: CastingCall['status']; created_at: string; poster: CardRow | null;
-  roles: CastingRole[] | null; union_status: CastingCall['unionStatus']; production_type: CastingCall['productionType']; audition: CastingCall['audition']; audition_notes: string | null; featured_at: string | null;
+  roles: CastingRole[] | null; union_status: CastingCall['unionStatus']; production_type: CastingCall['productionType']; audition: CastingCall['audition']; audition_notes: string | null; featured_at: string | null; archived_at?: string | null;
 }
 const toCall = (r: CallRow): CastingCall => {
   const base = { id: r.id, projectId: r.project_id, title: r.title, roleName: r.role_name, description: r.description, paid: r.paid, pay: r.pay, shootDates: r.shoot_dates, location: r.location, remote: r.remote, applyBy: r.apply_by, status: r.status, postedBy: toCard(r.poster), createdAt: r.created_at };
-  return { ...base, roles: callRoles({ roles: r.roles ?? [], roleName: r.role_name }), unionStatus: r.union_status, productionType: r.production_type, audition: r.audition, auditionNotes: r.audition_notes ?? '', featured: Boolean(r.featured_at) };
+  return { ...base, roles: callRoles({ roles: r.roles ?? [], roleName: r.role_name }), unionStatus: r.union_status, productionType: r.production_type, audition: r.audition, auditionNotes: r.audition_notes ?? '', featured: Boolean(r.featured_at), ...(r.archived_at ? { archived: true } : {}) };
 };
 
 export const listCastingCalls: typeof Mock.listCastingCalls = async (_claimed, opts = {}) => {
@@ -120,12 +120,15 @@ export const saveCastingCall: typeof Mock.saveCastingCall = async (_claimed, cal
 interface JobRow {
   id: string; title: string; kind: Job['kind']; department: string; rate: string; dates: string; location: string; remote: boolean; description: string;
   apply_by: string | null; status: Job['status']; created_at: string; poster: CardRow | null;
-  positions: number | null; experience: Job['experience']; pay_type: Job['payType']; union_status: Job['unionStatus']; featured_at: string | null;
+  positions: number | null; experience: Job['experience']; pay_type: Job['payType']; union_status: Job['unionStatus']; featured_at: string | null; archived_at?: string | null;
+  /** Images on jobs: stored paths in the 'post-images' bucket, in order (empty when none or the switch is off). */
+  images?: string[] | null;
 }
 const toJob = (r: JobRow): Job => ({
   id: r.id, title: r.title, kind: r.kind, department: r.department, rate: r.rate, dates: r.dates, location: r.location, remote: r.remote, description: r.description,
   applyBy: r.apply_by, status: r.status, postedBy: toCard(r.poster), createdAt: r.created_at,
-  positions: r.positions ?? 1, experience: r.experience, payType: r.pay_type, unionStatus: r.union_status, featured: Boolean(r.featured_at),
+  positions: r.positions ?? 1, experience: r.experience, payType: r.pay_type, unionStatus: r.union_status, featured: Boolean(r.featured_at), ...(r.archived_at ? { archived: true } : {}),
+  images: Array.isArray(r.images) ? r.images.filter((p): p is string => typeof p === 'string' && p.length > 0) : [],
 });
 
 export const listJobs: typeof Mock.listJobs = async (_claimed, opts = {}) => (await quiet<JobRow[]>(`/jobs${opts.includeClosed ? '?closed=1' : ''}`, [])).map(toJob);
@@ -136,6 +139,7 @@ export const getJob: typeof Mock.getJob = async (_claimed, jobId) => {
 export const saveJob: typeof Mock.saveJob = async (_claimed, jobId, input) => {
   const errors = jobProblems(input);
   if (errors.length) return { ok: false, errors };
+  // d.images is the full ordered list; leaving it out keeps the job's images as they are.
   return value(await call<string>('/jobs/save', { body: { job: jobId, d: input } }));
 };
 
@@ -158,6 +162,10 @@ export const setApplicationStatus: typeof Mock.setApplicationStatus = async (_cl
 export const setListingFeatured: typeof Mock.setListingFeatured = async (_claimed, t, featured) =>
   done(await call('/listings/featured', { body: { ...target(t), featured } }));
 
+/** Listing archive module: the owner or the Super Admin deletes a casting call or job for good (the data service checks
+ *  who may, and takes its applications and saved copies with it). */
+export const deleteListing: typeof Mock.deleteListing = async (_claimed, t) =>
+  done(await call('castingCallId' in t ? `/casting-calls/${enc(t.castingCallId)}/delete` : `/jobs/${enc(t.jobId)}/delete`, { body: {} }));
 export const listSavedListings: typeof Mock.listSavedListings = async (claimed) => {
   if (!uid(claimed)) return [];
   return (await quiet<{ casting_call_id: string | null; job_id: string | null }[]>('/saved-listings', []))

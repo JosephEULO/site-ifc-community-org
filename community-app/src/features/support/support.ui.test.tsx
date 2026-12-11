@@ -28,7 +28,7 @@ describe('the Support messenger window', () => {
     expect(within(messages).getByText('How do I apply to the Lab?')).toBeInTheDocument();
     expect(await within(messages).findByText('AI')).toBeInTheDocument();
     // It stays open while the member moves to another page.
-    await user.click(screen.getAllByRole('link', { name: /Spaces/ })[0]!);
+    await user.click(screen.getAllByRole('link', { name: /Rooms/ })[0]!);
     expect(await screen.findByRole('dialog', { name: 'Support' })).toBeInTheDocument();
   });
 

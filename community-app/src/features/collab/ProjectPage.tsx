@@ -23,6 +23,7 @@ import { ReportDialog } from '../moderation/ReportDialog';
 import { Trans, useT } from '@/core/i18n';
 import { useProjectLabels } from '../projects/labels';
 import { TranslatedText } from '@/features/languages/Translated';
+import { ProjectBannerImage, ProjectDetailsSection, detailsOf } from '../projects/ProjectDetails';
 
 function AskToJoinDialog({ project, onClose }: { project: ProjectPreview; onClose: () => void }) {
   const { viewer } = useViewer();
@@ -80,7 +81,8 @@ export function ProjectPage({ kind }: { kind: ProjectPreview['kind'] }) {
     <div>
       <Link to={back.to} className="text-sm text-muted hover:text-tungsten">← {back.label}</Link>
       <Card className="mt-3 overflow-hidden">
-        <HeroBanner banner={project.still} hero={project.hero} label={project.title} className="h-56" />
+        {/* An uploaded banner (project_details) takes the place of the picture; otherwise the page looks as before. */}
+        {detailsOf(project)?.banner ? <ProjectBannerImage project={project} className="h-56" /> : <HeroBanner banner={project.still} hero={project.hero} label={project.title} className="h-56" />}
         <div className="p-6">
           {review && (
             <p role="status" className="mb-4 border border-tungsten/60 bg-tungsten/10 px-3 py-2 text-sm">
@@ -93,6 +95,7 @@ export function ProjectPage({ kind }: { kind: ProjectPreview['kind'] }) {
           <h1 className="mt-3 font-display text-4xl">{project.title}</h1>
           <TranslatedText kind="project" id={project.id} field="summary" text={project.summary} className="mt-2 text-text/90" />
           {project.description && <RichText text={project.description} size="sm" className="mt-3" />}
+          {!isChallenge && <ProjectDetailsSection project={project} className="mt-5" />}
           {project.lookingFor.length > 0 && project.status !== 'closed' && <p className="mt-4 text-sm"><span className="label-caps text-muted">{t('ProjectPage.lookingFor')}</span> {project.lookingFor.join(' · ')}</p>}
           {project.deadline && <p className="mt-2 text-sm text-muted">{isChallenge ? t('ProjectPage.entriesClose', { date: shortDate(project.deadline) }) : t('ProjectPage.deadline', { date: shortDate(project.deadline) })}</p>}
           {owner && <p className="mt-3 text-sm text-muted"><Trans t={t} i18nKey="ProjectPage.ledBy" values={{ name: owner.displayName }} components={{ a: <Link to={`/members/${owner.handle}`} className="text-text hover:underline" /> }} /></p>}

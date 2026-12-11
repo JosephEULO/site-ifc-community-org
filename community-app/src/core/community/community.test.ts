@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildViewer, createPost } from '@/core/api/mockApi';
 import { eventStore } from '@/core/api/eventStore';
 import { adminStore } from '@/core/api/adminStore';
@@ -33,6 +33,10 @@ describe('tags, search and saved posts', () => {
 });
 
 describe('RSVPs and the waitlist', () => {
+  // The seeded Self-Tape Clinic (e5) is dated 2026-11-25; RSVPs close once an event has passed, so pin "now" before it.
+  beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-11-20T15:00:00Z')); });
+  afterEach(() => { vi.useRealTimers(); });
+
   it('a full event waitlists, and a freed place moves the first person up', async () => {
     const ev = eventStore.byId('e5')!; // not a Lab event: those take RSVPs from the Lab only
     expect((await c.setEventRegistration(as('m-sam'), ev.id, { capacity: 1, registrationRequired: false, registrationClosesAt: null })).ok).toBe(true);
@@ -136,7 +140,7 @@ describe('library, discussions, Discover and who’s online', () => {
     expect((await c.listResources(as('m-sam')))!.find((r) => r.id === 'r-call-sheet')?.currentVersion).toBe(2);
   });
 
-  it('discussions have a title and use their Space’s categories', async () => {
+  it('discussions have a title and use their Room’s categories', async () => {
     const cat = await c.addDiscussionCategory(as('m-joseph'), 'space-crew', 'Gear');
     expect(cat.ok).toBe(true);
     expect((await c.addDiscussionCategory(as('m-theo'), 'space-crew', 'Other')).ok).toBe(false);

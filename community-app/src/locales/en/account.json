@@ -15,6 +15,17 @@
     "withProvider": "{{verb}} with {{provider}}",
     "comingSoon": "Coming soon"
   },
+  "PasskeySignIn": {
+    "button": "Sign in with a passkey",
+    "waiting": "Waiting for your passkey…"
+  },
+  "FacebookEmail": {
+    "title": "One more step",
+    "titleNamed": "One more step, {{name}}",
+    "intro": "Facebook signed you in but didn’t share your email address. Type your email and we’ll send you a 6-digit code to confirm it.",
+    "why": "Your account needs a confirmed email for sign-in codes and invites. Next time, Facebook signs you straight in.",
+    "expired": "This Facebook sign-in waited too long. Start again with Facebook, or sign in with an emailed code."
+  },
   "OrDivider": {
     "or": "or"
   },
@@ -43,7 +54,7 @@
     "signOut": "Sign out",
     "eyebrow": "Welcome back",
     "title": "Sign in",
-    "intro": "Sign in to post, comment, join Spaces and apply to Indie Film Lab.",
+    "intro": "Sign in to post, comment, join Rooms and apply to Indie Film Lab.",
     "newHere": "New here?",
     "join": "Join the Collective, free",
     "email": "Email",
@@ -65,7 +76,7 @@
     "editProfile": "Edit your profile",
     "eyebrow": "Lights. Camera. Community.",
     "title": "Join the Collective",
-    "intro": "Free membership for actors, artists and filmmakers. One profile, every Space.",
+    "intro": "Free membership for actors, artists and filmmakers. One profile, every Room.",
     "alreadyAsk": "Already a member?",
     "firstName": "First name",
     "lastName": "Last name",
@@ -78,7 +89,9 @@
     "newsletterNote": "You'll get our newsletter. You can turn it off anytime in Settings.",
     "inviteFilled": "Welcome, {{name}}. We filled this in from your sign-up. Choose a password to finish.",
     "emailHintCode": "We'll email you a code to confirm it. Members never see your email.",
-    "inviteFilledCode": "Welcome, {{name}}. We filled this in from your sign-up. Check it, and we'll email you a code to finish."
+    "inviteFilledCode": "Welcome, {{name}}. We filled this in from your sign-up. Check it, and we'll email you a code to finish.",
+    "noAccountYet": "There’s no account for {{email}} yet. Add your name, tick the box and join: the code you just used still works.",
+    "noAccountOAuth": "There’s no account for that sign-in yet. Tick the box, then continue with Google or Facebook to join."
   },
   "ForgotPasswordPage": {
     "intro": "Enter the email you joined with and we'll send a link to set a new password.",
@@ -104,7 +117,8 @@
   },
   "AccountMenu": {
     "label": "Account menu",
-    "profile": "Your profile"
+    "profile": "Your profile",
+    "superAdminPanel": "Super Admin Panel"
   },
   "EmailCode": {
     "title": "Check your email",
@@ -115,6 +129,7 @@
     "resend": "Send a new code",
     "resent": "A new code is on its way.",
     "changeEmail": "Use a different email",
-    "spam": "Nothing after a few minutes? Check your spam folder."
+    "spam": "Nothing after a few minutes? Check your spam folder.",
+    "noAccount": "There’s no account for this address yet. Join first."
   }
 }

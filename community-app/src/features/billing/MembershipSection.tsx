@@ -3,8 +3,8 @@ import clsx from 'clsx';
 import { useState } from 'react';
 import {
   BILLING_IS_DEMO, completeDemoCheckout, createReferralLink, demoPortalAction, getBillingSummary, getCheckoutPlan, getMyReferralLink, getTierPlans,
-  openBillingPortal, referralUrl, revokeReferralLink, startCheckout, tierName,
-  type BillingSummary, type CheckoutPlan, type DemoPortalAction, type PaidTierId, type TierPlan,
+  openBillingPortal, referralUrl, revokeReferralLink, shortReferralUrl, startCheckout, tierName,
+  type BillingSummary, type CheckoutPlan, type DemoPortalAction, type PaidTierId, type ReferralLink, type TierPlan,
 } from '@/core/billing';
 import { TIERS, tierRank } from '@/core/membership/tiers';
 import { useSession } from '@/core/auth/session';
@@ -15,6 +15,7 @@ import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { Section } from '@/features/settings/SettingsParts';
 import { fmtNumber, useT } from '@/core/i18n';
 import { cents, longDate, standingWords, trialLabel } from './billingWords';
+import { shortReferralLinksOn } from './InviteFriendsButton';
 
 /** Settings, Membership: your tier, upgrading (with a trial or a code), Manage billing, and your referral link. */
 export function MembershipSection({ memberId }: { memberId: string }) {
@@ -188,6 +189,7 @@ function ReferralCard({ summary }: { summary: BillingSummary | null }) {
   const revoke = useAdminMutation(() => revokeReferralLink(viewer), () => setFresh(null));
   if (!summary?.canHaveReferralLink) return null;
   const l = link.data;
+  if (shortReferralLinksOn()) return <ShortReferralCard summary={summary} link={l ?? null} create={create} revoke={revoke} />;
 
   async function copy() {
     if (!fresh) return;
@@ -211,6 +213,47 @@ function ReferralCard({ summary }: { summary: BillingSummary | null }) {
       <Errors errors={[...create.errors, ...revoke.errors]} />
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="secondary" onClick={() => create.run(undefined)} disabled={create.pending}>{l ? t('ReferralCard.newLink') : t('ReferralCard.getLink')}</Button>
+        {l && <Button type="button" variant="ghost" onClick={() => revoke.run(undefined)} disabled={revoke.pending}>{t('ReferralCard.turnOff')}</Button>}
+      </div>
+    </div>
+  );
+}
+
+/** The referral card with short links (short_referral_links): the whole link always shows, ready to copy. A member whose
+ * link has no short code yet gets one with "Get my short link"; the link, its counts and its old long address stay. */
+function ShortReferralCard({ summary, link: l, create, revoke }: {
+  summary: BillingSummary;
+  link: ReferralLink | null;
+  create: { run: (a: undefined) => void; pending: boolean; errors: string[] };
+  revoke: { run: (a: undefined) => void; pending: boolean; errors: string[] };
+}) {
+  const { t } = useT('billing');
+  const [copied, setCopied] = useState(false);
+  const url = l?.shortCode ? shortReferralUrl(l.shortCode) : null;
+
+  async function copy() {
+    if (!url) return;
+    try { await navigator.clipboard.writeText(url); setCopied(true); } catch { setCopied(false); }
+  }
+
+  return (
+    <div className="flex flex-col gap-3 border-t border-line pt-4" data-testid="short-referral-card">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="text-sm font-medium">{t('ReferralCard.heading')}</p>
+        {summary.isAmbassador && <ButtonLink to="/ambassador" variant="ghost">{t('ReferralCard.dashboard')}</ButtonLink>}
+      </div>
+      <p className="text-xs text-muted">{t('ReferralCard.shortIntro')}</p>
+      {url && (
+        <div className="flex flex-wrap gap-2">
+          <input readOnly value={url} className={clsx(inputClass, 'min-w-0 flex-1')} aria-label={t('ReferralCard.heading')} onFocus={(e) => e.currentTarget.select()} />
+          <Button type="button" variant="secondary" onClick={() => void copy()}>{copied ? t('common:copied') : t('ReferralCard.copyLink')}</Button>
+        </div>
+      )}
+      {l && <p className="text-sm">{t('ReferralCard.shortStats', { clicks: t('ReferralCard.clicks', { count: l.clicks }), signups: t('ReferralCard.signups', { count: l.signups }) })}</p>}
+      <Errors errors={[...create.errors, ...revoke.errors]} />
+      <div className="flex flex-wrap gap-2">
+        {!l && <Button type="button" variant="secondary" onClick={() => create.run(undefined)} disabled={create.pending}>{t('ReferralCard.getLink')}</Button>}
+        {l && !l.shortCode && <Button type="button" variant="secondary" onClick={() => create.run(undefined)} disabled={create.pending}>{t('ReferralCard.getShortLink')}</Button>}
         {l && <Button type="button" variant="ghost" onClick={() => revoke.run(undefined)} disabled={revoke.pending}>{t('ReferralCard.turnOff')}</Button>}
       </div>
     </div>

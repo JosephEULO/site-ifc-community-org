@@ -6,10 +6,15 @@ import { IS_LIVE, getMySettings, getSessionViewer, onAccountSessionChange, signO
 import { useLiveSession } from '@/core/auth/liveSession';
 import { useSettingsStore } from '@/core/settings/settingsStore';
 import { useViewer } from '@/core/auth/useViewer';
+import { adminInProfileMenu } from '@/core/modules/registry';
+import { memberCardInMenu } from '@/features/memberCard/memberCard';
+import { MemberCardMenuItem } from '@/features/memberCard/MemberCardMenuItem';
 import { Avatar, Icon } from '@/design-system';
 import { useAfterWrite } from '@/core/useAfterWrite';
 import { useT } from '@/core/i18n';
 import { clearPendingAcceptance, pendingAcceptance, recordPolicyAcceptances } from '@/core/legal';
+import { stopViewAs } from '@/core/viewAs';
+import { ViewAsMenuItems } from '@/app/ViewAs';
 
 /** True while a pending Terms acceptance is being recorded. */
 let recordingPending = false;
@@ -34,7 +39,7 @@ export function SessionSync() {
       if (lastPerson.current !== undefined && lastPerson.current !== person) queryClient.clear();
       lastPerson.current = person;
       setViewer(viewer);
-      // Your theme follows you from device to device: copy the account's choice into this browser.
+      // Your theme and accent colour follow you from device to device: copy the account's choice into this browser.
       if (viewer.member) {
         // Terms ticked on the Join page before the account existed (email confirmation, Google, Facebook): record it now.
         // It's cleared only once recorded, so a failed call tries again at the next sign-in.
@@ -45,8 +50,8 @@ export function SessionSync() {
             .then((r) => { if (r.ok) clearPendingAcceptance(); })
             .finally(() => { recordingPending = false; });
         }
-        const { theme } = await getMySettings(viewer);
-        useSettingsStore.getState().update(viewer.member.id, (s) => ({ ...s, theme }));
+        const { theme, accent } = await getMySettings(viewer);
+        useSettingsStore.getState().update(viewer.member.id, (s) => ({ ...s, theme, accent }));
       }
       await queryClient.invalidateQueries();
     };
@@ -89,12 +94,20 @@ export function AccountMenu() {
         <span className="sr-only">{t('AccountMenu.label')}</span>
       </Dropdown.Trigger>
       <Dropdown.Portal>
-        <Dropdown.Content align="end" sideOffset={8} className="z-50 w-60 rounded-[var(--radius-card)] border border-line bg-surface-2 p-2 shadow-2xl shadow-black/60">
+        <Dropdown.Content align="end" sideOffset={8} className="z-50 max-h-[calc(100dvh-5rem)] w-60 overflow-y-auto rounded-[var(--radius-card)] border border-line bg-surface-2 p-2 shadow-2xl shadow-black/60">
           <Dropdown.Label className="px-3 pb-2 pt-1 text-xs text-muted">@{me.handle}</Dropdown.Label>
           <Dropdown.Item asChild><Link to={`/members/${me.handle}`} className={item}>{t('AccountMenu.profile')}</Link></Dropdown.Item>
+          {/* Member card (Joey, 2026-12-02): opens the member's card in the card app, while the member_card switch is on. */}
+          {memberCardInMenu(viewer) && <MemberCardMenuItem handle={me.handle} className={item} iconClassName="size-4 shrink-0 text-tungsten" />}
           <Dropdown.Item asChild><Link to="/settings" className={item}><Icon name="gear" className="size-4 text-tungsten" />{t('common:settings')}</Link></Dropdown.Item>
+          {/* Super Admins only, while the admin_in_profile_menu switch is on (Joey, 2026-11-27). */}
+          {adminInProfileMenu(viewer) && (
+            <Dropdown.Item asChild><Link to="/admin" className={item}><Icon name="admin" className="size-4 text-tungsten" />{t('AccountMenu.superAdminPanel')}</Link></Dropdown.Item>
+          )}
           <Dropdown.Separator className="my-2 h-px bg-line" />
-          <Dropdown.Item className={item} onSelect={async () => { await signOut(); queryClient.clear(); navigate('/'); }}>{t('SignInPage.signOut')}</Dropdown.Item>
+          <Dropdown.Item className={item} onSelect={async () => { stopViewAs(); await signOut(); queryClient.clear(); navigate('/'); }}>{t('SignInPage.signOut')}</Dropdown.Item>
+          {/* View as: Super Admins only, while the view_as switch is on; one dropdown, last, below Sign out (Joey, Dec 3). */}
+          <ViewAsMenuItems itemClassName={item} separatorClassName="my-2 h-px bg-line" />
         </Dropdown.Content>
       </Dropdown.Portal>
     </Dropdown.Root>

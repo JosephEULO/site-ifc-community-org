@@ -13,6 +13,7 @@ import { profileCategory, rankedRoleLabels } from '@/core/taxonomy';
 import type { Member } from '@/core/types';
 import { AiBadge, Icon, showsAiTag } from '@/design-system';
 import { AmbassadorBadge } from '@/features/billing/AmbassadorBadge';
+import { InviteFriendsButton } from '@/features/billing/InviteFriendsButton';
 import { MessageButton } from '@/features/collab/MessageButton';
 import { HeroBanner } from '@/features/hero/HeroBanner';
 import { outlineButton, PhotoImg, photoOr, Pill, StudioPhotoEdit, useStudioPhoto } from '../kit';
@@ -59,8 +60,9 @@ function MoreMenu({ items }: { items: { key: string; label: string; to?: string;
   );
 }
 
-export function ProfileHeader({ member, isOwner, canEditProfile, canAdmin, superAdmin, onAdmin, cardOnly = false }: {
-  member: Member; isOwner: boolean; canEditProfile: boolean; canAdmin: boolean; superAdmin: boolean; onAdmin: () => void; cardOnly?: boolean;
+export function ProfileHeader({ member, isOwner, canEditProfile, picturesTo, superAdmin, cardOnly = false }: {
+  /** Where the banner and picture are changed (Edit Profile, Joey Nov 27), when this person may change them. */
+  member: Member; isOwner: boolean; canEditProfile: boolean; picturesTo?: string; superAdmin: boolean; cardOnly?: boolean;
 }) {
   const ranked = rankedRoleLabels(member.roles);
   const { t } = useT('studioProfile');
@@ -70,7 +72,7 @@ export function ProfileHeader({ member, isOwner, canEditProfile, canAdmin, super
   const editTo = isOwner ? '/me/edit' : `/members/${member.handle}/edit`;
   const menu = [
     ...(!isOwner && canEditProfile ? [{ key: 'edit', label: t('Header.edit'), to: editTo }] : []),
-    ...(canAdmin ? [{ key: 'admin', label: t('Header.admin'), onSelect: onAdmin }] : []),
+    ...(picturesTo ? [{ key: 'admin', label: t('Header.admin'), to: picturesTo }] : []),
   ];
   const defaultCover = !hasOwnCover(member);
 
@@ -96,7 +98,7 @@ export function ProfileHeader({ member, isOwner, canEditProfile, canAdmin, super
 
         <div className="flex flex-col gap-5 md:flex-row md:items-end">
           {showPhoto && (
-            <MemberPhoto member={member} className="size-36 shrink-0 rounded-[22%] border-2 border-tungsten shadow-xl sm:size-44" initialsClass="text-5xl" />
+            <MemberPhoto member={member} className="size-36 shrink-0 rounded-[22%] border-2 border-tungsten shadow-xl sm:size-44" initialsClass="text-5xl" dotClass="size-6" dotPlace="bottom-1 end-1" />
           )}
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <h1 className="font-display text-4xl leading-tight sm:text-5xl">{member.displayName}{showsAiTag(member) && <AiBadge className="text-xs" />}</h1>
@@ -115,6 +117,7 @@ export function ProfileHeader({ member, isOwner, canEditProfile, canAdmin, super
           {!cardOnly && (
             <div className="flex flex-wrap items-center gap-3">
               {isOwner && <Link to="/me/edit" className={outlineButton}>{t('Header.edit')}</Link>}
+              {isOwner && <InviteFriendsButton />}
               {/* The usual Message button, dressed in the mockup's gold. */}
               {!isOwner && <ConnectButton member={member} className={clsx(outlineButton, 'px-5 py-2.5')} fallback={null} showConnected />}
               {!isOwner && (

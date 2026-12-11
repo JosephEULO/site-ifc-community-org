@@ -29,6 +29,21 @@
     "legend": "Layout",
     "default": "Default"
   },
+  "AccentPicker": {
+    "legend": "Accent color",
+    "hint": "Changes buttons, links and highlights for you only. The logo and role colors stay the same.",
+    "default": "Default"
+  },
+  "Accents": {
+    "gold": "Marquee Gold",
+    "amber": "Golden Hour",
+    "rose": "Neon Pink",
+    "violet": "Violet",
+    "blue": "Blue Hour",
+    "cyan": "Day for Night",
+    "emerald": "Emerald",
+    "silver": "Silver Screen"
+  },
   "AppearanceSection": {
     "title": "Appearance",
     "description": "Dark is the default. Your choice is remembered for this account.",
@@ -45,9 +60,9 @@
   },
   "Audiences": {
     "everyone": "Any member",
-    "shared": "People in my Spaces",
+    "shared": "People in my Rooms",
     "nobody": "Nobody",
-    "sharedAndConnections": "People in my Spaces and my connections"
+    "sharedAndConnections": "People in my Rooms and my connections"
   },
   "NotificationsSection": {
     "title": "Notifications",
@@ -59,10 +74,10 @@
     "commentsHint": "On your posts and threads you joined.",
     "events": "Events and workshops",
     "eventsHint": "Reminders for events you RSVP to.",
-    "spaceActivity": "New posts in my Spaces",
+    "spaceActivity": "New posts in my Rooms",
     "messages": "New messages",
-    "live": "Live sessions in my Spaces",
-    "liveHint": "When someone goes live in a Space you belong to.",
+    "live": "Live sessions in my Rooms",
+    "liveHint": "When someone goes live in a Room you belong to.",
     "lab": "Lab application updates",
     "labHint": "Always on, so you never miss a decision.",
     "digest": "Email summary",
@@ -109,6 +124,25 @@
     "connected": "Connected",
     "connect": "Connect {{provider}}"
   },
+  "Passkeys": {
+    "title": "Passkeys",
+    "hint": "Sign in with Face ID, a fingerprint or your device lock instead of a code. The emailed code still works too.",
+    "added": "Added {{date}}",
+    "lastUsed": "Last used {{date}}",
+    "rename": "Rename",
+    "remove": "Remove",
+    "removed": "Passkey removed.",
+    "renamed": "Passkey renamed.",
+    "newName": "New name",
+    "save": "Save",
+    "nameLabel": "Name for this device",
+    "namePlaceholder": "For example: My phone",
+    "defaultName": "Passkey",
+    "add": "Add a passkey",
+    "addedNow": "Passkey added. Next time, choose “Sign in with a passkey”.",
+    "waiting": "Waiting for your device…",
+    "notSupported": "This browser can’t make passkeys. Try a newer browser or your phone."
+  },
   "SignInSection": {
     "title": "Email, password and sign-in",
     "description": "How you sign in to the Collective. Members never see your email.",
@@ -119,7 +153,7 @@
     "title": "Your data",
     "description": "Download everything the Collective holds about you, or delete your account.",
     "download": "Download my data",
-    "downloadHint": "Your profile, settings, Spaces, posts, comments and Lab application, as one JSON file.",
+    "downloadHint": "Your profile, settings, Rooms, posts, comments and Lab application, as one JSON file.",
     "preparing": "Preparing…",
     "delete": "Delete my account",
     "deleteHint": "Removes your account for good. You’ll be asked to confirm.",
@@ -135,7 +169,7 @@
       "profile": "Your profile: name, photo, cover, bio, location, roles and reels",
       "posts": "Your posts, with all the comments and replies under them",
       "comments": "Your comments and reactions on other people’s posts",
-      "memberships": "Your Space memberships, settings and sign-in",
+      "memberships": "Your Room memberships, settings and sign-in",
       "labAnswers": "Your Indie Film Lab application answers"
     },
     "stays": {

@@ -1,8 +1,12 @@
 import type { IconName } from '@/core/modules/registry';
 
-type Name = IconName | 'play' | 'chevron' | 'search' | 'plus' | 'lock' | 'globe' | 'users' | 'spark' | 'comment' | 'applause' | 'heart' | 'insight' | 'cc' | 'arrow' | 'gear' | 'sun' | 'moon' | 'monitor' | 'film' | 'mic' | 'speaker' | 'link' | 'list' | 'listOrdered' | 'quote' | 'image' | 'bell' | 'more' | 'pin' | 'clapper' | 'calendar' | 'camera' | 'bulb' | 'scissors' | 'palette' | 'stunt' | 'dance' | 'walkie' | 'brush' | 'hanger' | 'clipboard' | 'pen' | 'creator' | 'dollar' | 'script' | 'podium' | 'cube';
+type Name = IconName | 'play' | 'chevron' | 'search' | 'plus' | 'lock' | 'globe' | 'users' | 'spark' | 'comment' | 'applause' | 'heart' | 'insight' | 'cc' | 'arrow' | 'gear' | 'sun' | 'moon' | 'monitor' | 'film' | 'mic' | 'speaker' | 'link' | 'list' | 'listOrdered' | 'quote' | 'image' | 'bell' | 'more' | 'pin' | 'clapper' | 'calendar' | 'camera' | 'bulb' | 'scissors' | 'palette' | 'stunt' | 'dance' | 'walkie' | 'brush' | 'hanger' | 'clipboard' | 'pen' | 'creator' | 'dollar' | 'script' | 'podium' | 'cube' | 'roomsDoor' | 'trash';
 
 const paths: Record<Name, string> = {
+  // Delete (delete_notifications_messages): a bin with a lid.
+  trash: 'M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v6M14 11v6',
+  // Rooms: a dressing-room door with a star (Joey picked C, 2026-11-28), behind the film_icons switch.
+  roomsDoor: 'M7 21V3.5h10V21M4.5 21h15M14.6 13.5h.01M12 6.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3z',
   home: 'M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5',
   spaces: 'M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v6H4zM13 14h7v6h-7z',
   lounge: 'M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3M3 11h4v3h10v-3h4v6H3zM5 17v2M19 17v2',
@@ -74,16 +78,19 @@ const paths: Record<Name, string> = {
   // Actors and Above-the-Line in the Studio menu and on Discover (Joey's mockup, 2026-11-16).
   masks: 'M3.5 4h9v6a4.5 4.5 0 0 1-9 0zM12.5 8.5h8v6a4.5 4.5 0 0 1-8.6 1.9M6 7.5h.01M10 7.5h.01M6 11c.6.7 1.3 1 2 1s1.4-.3 2-1M14.8 12h.01M18.2 12h.01M14.6 16c.7-.6 1.3-.8 1.9-.8s1.2.2 1.9.8',
   chair: 'M6.5 3.5v9M17.5 3.5v9M6.5 5.5h11M6.5 9h11M4.5 12.5h15M7 12.5l10 8M17 12.5l-10 8',
+  // Report a Bug in the menu (Joey, 2026-11-28).
+  bug: 'M9 6.5a3 3 0 0 1 6 0M8 9h8v5.5a4 4 0 0 1-8 0zM12 9v9.5M4 12.5h4M16 12.5h4M5 7.5l3 1.8M19 7.5l-3 1.8M5 18.5l3.2-2M19 18.5l-3.2-2',
   roughcuts: 'M6 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM6 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM8 8.5 20 18M8 15.5 20 6',
 };
 
-export function Icon({ name, className = 'size-5', label }: { name: Name; className?: string; label?: string }) {
+/** `solid` fills the shape in its color as well as outlining it (the Love heart once liked). */
+export function Icon({ name, className = 'size-5', label, solid = false }: { name: Name; className?: string; label?: string; solid?: boolean }) {
   const filled = name === 'play';
   return (
     <svg
       viewBox="0 0 24 24"
       className={className}
-      fill={filled ? 'currentColor' : 'none'}
+      fill={filled || solid ? 'currentColor' : 'none'}
       stroke={filled ? 'none' : 'currentColor'}
       strokeWidth={1.6}
       strokeLinecap="round"

@@ -33,9 +33,9 @@
     "all": "All events"
   },
   "YourSpaces": {
-    "title": "Your Spaces",
+    "title": "Your Rooms",
     "browse": "Browse",
-    "none": "You haven't joined a Space yet."
+    "none": "You haven't joined a Room yet."
   },
   "LabTeaser": {
     "body": "Workshops, challenges and <em>Rough Cuts</em> screenings.",
@@ -55,7 +55,7 @@
     "public": "Public",
     "members": "Members",
     "spaceOnly": "{{space}} only",
-    "aSpaceOnly": "Space only"
+    "aSpaceOnly": "Room only"
   },
   "PostCard": {
     "crashed": "This post couldn’t be shown.",
@@ -119,7 +119,7 @@
   "PostPage": {
     "unavailableTitle": "This post isn’t available",
     "backHome": "Back to Home",
-    "unavailableBody": "It may have been hidden or removed, or it’s in a Space you’re not part of.",
+    "unavailableBody": "It may have been hidden or removed, or it’s in a Room you’re not part of.",
     "heading": "Post by {{name}}"
   },
   "OlderPosts": {

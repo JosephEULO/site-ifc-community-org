@@ -18,7 +18,8 @@
     "first_project": "Feu vert",
     "joined_crew": "Dans l’équipe",
     "first_challenge_entry": "En lice",
-    "first_event": "Premier rang"
+    "first_event": "Premier rang",
+    "luminary": "Luminary"
   },
   "how": {
     "profile_ready": "Ajoutez une photo, une bio, un rôle et l’endroit où vous vivez.",
@@ -28,6 +29,20 @@
     "first_project": "Lancez votre premier projet.",
     "joined_crew": "Rejoignez l’équipe du projet de quelqu’un d’autre.",
     "first_challenge_entry": "Participez à votre premier Défi.",
-    "first_event": "Allez à votre premier événement."
+    "first_event": "Allez à votre premier événement.",
+    "luminary": "Atteignez un SparkScore de 100."
+  },
+  "luminary": {
+    "eyebrow": "Badge le plus haut",
+    "motto": "Vous éclairez le chemin des autres.",
+    "whyMine": "Vous avez rempli chaque partie de votre SparkScore : votre profil, vos publications, vos commentaires et tout ce qu’il compte d’autre.",
+    "whyNotYet": "Remplissez chaque partie de votre SparkScore, de votre profil à vos publications et commentaires, et il est à vous.",
+    "whyTheirs": "Décerné pour avoir rempli chaque partie du SparkScore : un profil complet, des publications, des commentaires et tout ce qu’il compte d’autre.",
+    "howHeading": "Comment le gagner",
+    "keepHeading": "À vous pour de bon",
+    "keep": "Il reste même si votre score baisse ensuite.",
+    "keepTheirs": "Il reste même si le score baisse ensuite.",
+    "open": "À propos du badge {{badge}}",
+    "close": "Fermer"
   }
 }

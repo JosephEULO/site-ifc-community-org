@@ -39,14 +39,17 @@ function fakeR2() {
 interface Answer { allowed: boolean; user_id: string | null }
 type Asked = { url: string; auth: string | null; body: Record<string, string> };
 
-function setup(opts: { binding?: boolean; dataUrl?: string; mode?: string; upload?: Answer; read?: boolean; status?: number; down?: boolean } = {}) {
+function setup(opts: { binding?: boolean; dataUrl?: string; mode?: string; upload?: Answer; read?: boolean; status?: number; down?: boolean; viewingAs?: boolean } = {}) {
   const r2 = fakeR2();
   const asked: Asked[] = [];
+  const viewing: (string | null)[] = [];
   const outside: string[] = [];
   const answer = async (req: Request): Promise<Response> => {
     if (opts.down) throw new Error('unreachable');
     const body = (await req.json()) as Record<string, string>;
     asked.push({ url: req.url, auth: req.headers.get('Authorization'), body });
+    viewing.push(req.headers.get('X-View-As'));
+    if (opts.viewingAs && req.url.endsWith('/media/can-upload')) return Response.json({ error: 'viewing_as', errors: ["You're viewing the site as a member. Exit View as to make changes."] }, { status: 403 });
     if (opts.status) return new Response('{}', { status: opts.status });
     if (req.url.endsWith('/media/can-upload')) return Response.json(opts.upload ?? { allowed: true, user_id: USER });
     if (req.url.endsWith('/media/can-read')) return Response.json({ allowed: opts.read ?? true, user_id: USER });
@@ -78,7 +81,7 @@ function setup(opts: { binding?: boolean; dataUrl?: string; mode?: string; uploa
     return new Response('?', { status: 500 });
   }) as typeof fetch;
   const deps: Deps = { fetch: fetchFake, now: () => 1_800_000_000_000 };
-  return { env, deps, r2, asked, outside };
+  return { env, deps, r2, asked, outside, viewing };
 }
 
 const uploadReq = (path: string, bytes: Uint8Array, token: string | null = TOKEN) =>
@@ -230,5 +233,44 @@ describe('media Worker, data mode: a project\'s lookbook or pitch deck (Joey, No
     const s = setup({ mode: 'supabase' });
     expect((await handle(fileReq(path, pdf(), 'project-files'), s.env, s.deps)).status).toBe(404);
     expect((await handle(signReq('project-files', path), s.env, s.deps)).status).toBe(400);
+  });
+});
+
+// View as (Joey, Nov 29: "Do it then"): a Super Admin viewing the site as a member level gets files as that level would.
+describe('media Worker, data mode: View as', () => {
+  const withView = (req: Request, tier: string) => { const r = new Request(req); r.headers.set('X-View-As', tier); return r; };
+
+  it('passes the level on to can-read, so private files are checked as that level', async () => {
+    const { env, deps, r2, viewing } = setup({ read: false });
+    r2.files.set(`resources/r1/v2/guide.pdf`, { bytes: new Uint8Array([7]) });
+    expect((await handle(withView(signReq('resources', 'r1/v2/guide.pdf'), 'community'), env, deps)).status).toBe(403);
+    expect(viewing.at(-1)).toBe('community');
+    await handle(signReq('resources', 'r1/v2/guide.pdf'), env, deps);
+    expect(viewing.at(-1)).toBeNull();
+  });
+
+  it('drops a header that isn\'t a plain level name, and never sends one for a visitor', async () => {
+    const { env, deps, viewing } = setup();
+    await handle(withView(signReq('resources', 'r1/v2/guide.pdf'), 'studio, admin'), env, deps);
+    expect(viewing.at(-1)).toBeNull();
+    await handle(withView(signReq('resources', 'r1/v2/guide.pdf', null), 'studio'), env, deps);
+    expect(viewing.at(-1)).toBeNull();
+  });
+
+  it('refuses uploads while viewing with the data service\'s own words, and stores nothing', async () => {
+    const { env, deps, r2, viewing } = setup({ viewingAs: true });
+    const res = await handle(withView(uploadReq(`posts/${USER}/x1y2z3w4.png`, png(10, 10)), 'studio'), env, deps);
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: "You're viewing the site as a member. Exit View as to make changes.", code: 'viewing_as' });
+    expect(viewing.at(-1)).toBe('studio');
+    const file = await handle(withView(fileReq(`${CHALLENGE}/${USER}/script0001.pdf`, pdf()), 'talent'), env, deps);
+    expect(file.status).toBe(403);
+    expect(r2.files.size).toBe(0);
+  });
+
+  it('lets the browser send the header (CORS)', async () => {
+    const { env, deps } = setup();
+    const res = await handle(new Request('https://media.example/sign', { method: 'OPTIONS', headers: { Origin: 'https://ifc-staging.pages.dev' } }), env, deps);
+    expect(res.headers.get('Access-Control-Allow-Headers')).toContain('X-View-As');
   });
 });

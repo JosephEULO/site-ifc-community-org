@@ -12,7 +12,7 @@
     "signInToSee": "Connectez-vous pour voir cette page.",
     "notFound": "Guide introuvable",
     "backHome": "Retour à l’accueil",
-    "aiNote": "Ceci est un guide IA, pas une personne. Il n’a aucun pouvoir et ne peut voir ni les Espaces privés ni les messages des autres.",
+    "aiNote": "Ceci est un guide IA, pas une personne. Il n’a aucun pouvoir et ne peut voir ni les Salons privés ni les messages des autres.",
     "poweredByAi": "Guide de la communauté propulsé par l’IA",
     "chat": "Discuter",
     "whereActive": "Où il est actif",
@@ -23,7 +23,7 @@
   "StartChat": {
     "openChat": "Ouvrir votre discussion avec {{name}}",
     "firstMessage": "Votre premier message à {{name}}",
-    "placeholder": "Posez une question sur le site, un Espace ou par où commencer. Ne partagez jamais de mot de passe ni de numéro de carte.",
+    "placeholder": "Posez une question sur le site, un Salon ou par où commencer. Ne partagez jamais de mot de passe ni de numéro de carte.",
     "aiWrites": "Une IA rédige les réponses.",
     "reachPerson": "Vous pouvez toujours joindre une personne via l’<a>Aide</a>."
   },
@@ -291,5 +291,14 @@
     "cardsIn": "Cartes dans la {{column}}",
     "dropHere": "Déposez une section ici",
     "drag": "Faire glisser {{name}}, {{place}}"
+  },
+  "PicturesSection": {
+    "title": "Bannière et photo",
+    "introOwn": "La large bannière en haut de votre profil, ses diapositives et votre photo de profil. Chaque choix est enregistré dès que vous le faites.",
+    "introStaff": "La bannière, les diapositives et la photo de profil de {{name}}. Chaque choix est enregistré dès que vous le faites, et le changement est consigné.",
+    "ownerYour": "votre",
+    "ownerOf": "de {{name}}",
+    "showPicture": "Afficher la photo de profil sur la bannière",
+    "showPictureHint": "Activé par défaut. Désactivé : la bannière s’affiche sans la photo de profil."
   }
 }

@@ -8,7 +8,7 @@ import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { Button, ButtonLink, ErrorList, Notice, TextField } from '@/design-system';
 import { useT } from '@/core/i18n';
-import { AuthLayout, OAuthButtons, OrDivider, PasswordField, isDemoAnswer } from './AuthParts';
+import { AuthLayout, OAuthButtons, OrDivider, PasskeySignInButton, PasswordField, isDemoAnswer } from './AuthParts';
 import { HumanCheck } from '@/features/services/HumanCheck';
 import { EmailCodeStep } from './EmailCode';
 
@@ -75,7 +75,10 @@ export function SignInPage() {
   }
 
   if (byCode && codeSentTo) {
-    return <EmailCodeStep email={codeSentTo} onSignedIn={afterSignIn} onChangeEmail={() => setCodeSentTo(null)} />;
+    // No account for this address: nothing was made. Join, with the address filled in and the same code carried along (in
+    // this tab's memory only), so ticking the Terms box is the one step between them and the account.
+    return <EmailCodeStep email={codeSentTo} onSignedIn={afterSignIn} onChangeEmail={() => setCodeSentTo(null)}
+      onNoAccount={(code) => navigate(`/join?email=${encodeURIComponent(codeSentTo)}`, { state: { provenCode: code } })} />;
   }
 
   async function sendCode(e: React.FormEvent) {
@@ -110,6 +113,7 @@ export function SignInPage() {
       footer={<>{t('SignInPage.newHere')} <Link to="/join" className="text-tungsten hover:underline">{t('SignInPage.join')}</Link></>}
     >
       <OAuthButtons />
+      <PasskeySignInButton onSignedIn={afterSignIn} />
       <OrDivider />
       {byCode ? (
         <form onSubmit={sendCode} noValidate className="flex flex-col gap-4">

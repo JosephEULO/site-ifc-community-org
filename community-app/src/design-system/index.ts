@@ -1,4 +1,5 @@
 export * from './Icon';
+export * from './FilmIcon';
 export * from './Still';
 export * from './Avatar';
 export * from './LiveBadge';

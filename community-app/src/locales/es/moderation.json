@@ -35,11 +35,11 @@
   },
   "ModerationPage": {
     "modsOnly": "Solo para moderación",
-    "modsOnlyHelp": "La cola de moderación es para moderadores de la comunidad, moderadores de Espacios y Super Admins.",
+    "modsOnlyHelp": "La cola de moderación es para moderadores de la comunidad, moderadores de Salas y Super Admins.",
     "eyebrow": "Cuidado de la comunidad",
     "title": "Cola de moderación",
     "intro": "Publicaciones y comentarios reportados, primero los más antiguos. No se muestra quién los reportó. Cada decisión queda en el registro de auditoría.",
-    "introSpaces": "Publicaciones y comentarios reportados en los Espacios que moderas, primero los más antiguos. No se muestra quién los reportó. Cada decisión queda en el registro de auditoría.",
+    "introSpaces": "Publicaciones y comentarios reportados en las Salas que moderas, primero los más antiguos. No se muestra quién los reportó. Cada decisión queda en el registro de auditoría.",
     "open": "Reportes abiertos",
     "nothing": "Nada que revisar",
     "nothingHelp": "No hay reportes abiertos ahora mismo."

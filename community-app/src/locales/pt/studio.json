@@ -22,7 +22,7 @@
     "actors": "Atores",
     "above-the-line": "Above-the-Line",
     "below-the-line": "Below-the-Line",
-    "spaces": "Espaços",
+    "spaces": "Salas",
     "projects": "Projetos",
     "events": "Eventos",
     "rough-cuts": "Rough Cuts",
@@ -39,9 +39,12 @@
     "saved": "Salvos",
     "perks": "Vantagens para membros",
     "help": "Ajuda e suporte",
+    "report-bug": "Relatar um erro",
     "moderation": "Moderação",
     "support": "Caixa de suporte",
-    "admin": "Admin"
+    "admin": "Admin",
+    "chapters": "Capítulos",
+    "crews": "indie crews"
   },
   "UserMenu": {
     "accountMenu": "Menu da conta",
@@ -53,6 +56,10 @@
     "roughCuts": "Rough Cuts",
     "mySubmissions": "Meus envios",
     "savedItems": "Itens salvos",
+    "memberCard": "Cartão de membro",
+    "memberCardSoon": "Em breve",
+    "opensNewTab": "(abre numa nova aba)",
+    "superAdminPanel": "Painel de Super Admin",
     "accountSettings": "Configurações da conta",
     "notificationPrefs": "Preferências de notificação",
     "help": "Ajuda e suporte",
@@ -98,11 +105,16 @@
     "you": "Você",
     "joinCall": "Entrar na chamada",
     "report": "Denunciar",
-    "thisMessage": " esta mensagem"
+    "thisMessage": " esta mensagem",
+    "delete": "Apagar",
+    "deleteMessageConfirm": "Apagar esta mensagem? Ela some só para você; {{name}} mantém a cópia dela.",
+    "deleteChat": "Apagar chat",
+    "deleteChatConfirm": "Apagar este chat? Ele some só para você; {{name}} mantém a cópia dele. Uma mensagem nova o traz de volta."
   },
   "Rows": {
     "you": "Você: ",
-    "unread": " não lidas"
+    "unread": " não lidas",
+    "photo": "Enviou uma foto"
   },
   "Calls": {
     "invite": "{{name}} iniciou uma chamada. Entre: {{url}}",
@@ -266,8 +278,8 @@
     "discoverMore": "Descobrir mais",
     "featured": "Membros em destaque",
     "browse": "Explorar",
-    "yourSpaces": "Seus Espaços",
-    "noSpaces": "Você ainda não entrou em nenhum Espaço."
+    "yourSpaces": "Suas Salas",
+    "noSpaces": "Você ainda não entrou em nenhuma Sala."
   },
   "Projects": {
     "seeking": "Procurando: {{roles}}",
@@ -291,7 +303,7 @@
       "featured-projects": "Projetos em destaque",
       "community-glance": "A comunidade num relance",
       "featured-members": "Membros em destaque",
-      "your-spaces": "Seus Espaços",
+      "your-spaces": "Suas Salas",
       "members-online": "Membros online",
       "upcoming-events": "Próximos eventos",
       "lab-card": "Indie Film Lab"
@@ -352,5 +364,17 @@
     "tile-lounge": "Uma claquete sob luz quente",
     "tile-projects": "Uma pequena equipe em volta de uma câmera no set",
     "tile-roughcuts": "Uma linha do tempo de edição num monitor"
+  },
+  "Groups": {
+    "people": "Pessoas",
+    "rooms_events": "Encontros",
+    "work": "Gigs",
+    "showcase": "Vitrine",
+    "learn": "Suba de nível",
+    "you": "Você",
+    "staff": "Equipe",
+    "community": "Comunidade",
+    "make": "Criar e gigs",
+    "more": "Mais"
   }
 }

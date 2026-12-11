@@ -19,6 +19,8 @@ export interface R2UploadDeps {
   signed: SignedUrlCache;
   fetch?: typeof fetch;
   newId?: () => string;
+  /** Extra headers for the upload: X-View-As while a Super Admin views the site as a member level, so the Worker refuses it. */
+  headers?: () => Record<string, string>;
 }
 
 export function createR2UploadAdapter(deps: R2UploadDeps): UploadAdapter {
@@ -39,7 +41,7 @@ export function createR2UploadAdapter(deps: R2UploadDeps): UploadAdapter {
       try {
         res = await f(`${deps.cfg.mediaUrl}/upload`, {
           method: 'POST',
-          headers: { Authorization: `Bearer ${session.token}`, 'X-Upload-Path': path, 'Content-Type': file.type },
+          headers: { ...(deps.headers?.() ?? {}), Authorization: `Bearer ${session.token}`, 'X-Upload-Path': path, 'Content-Type': file.type },
           body: file,
           signal,
         });
@@ -48,7 +50,9 @@ export function createR2UploadAdapter(deps: R2UploadDeps): UploadAdapter {
         throw new UploadError(t('core:Upload.unfinished'), true);
       }
       if (!res.ok) {
-        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        const body = (await res.json().catch(() => null)) as { error?: string; code?: string } | null;
+        // Viewing the site as a member level: the Worker's own words ("Exit View as to make changes").
+        if (res.status === 403 && body?.code === 'viewing_as' && body.error) throw new UploadError(body.error, false);
         if (res.status === 401 || res.status === 403) throw new UploadError(res.status === 401 ? t('core:Upload.signIn') : t('core:Upload.refused'), false);
         throw new UploadError(body?.error ?? t('core:Upload.processing'), res.status >= 500);
       }

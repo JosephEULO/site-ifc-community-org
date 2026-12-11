@@ -12,7 +12,7 @@ import type { WriteResult } from '../profile/schema';
 import type * as Mock from './mockGuide';
 import { askGuideToAnswer } from './cloudflareGuideChat';
 import {
-  type Guide, type GuideChatStatus, type GuideLogEntry, type GuideOverview, type GuideProfile, type GuideSettings, guideProblems, guideSettingsProblems,
+  type Guide, type GuideChatStatus, type GuideLogEntry, type GuideMemory, type GuideOverview, type GuideProfile, type GuideSettings, guideProblems, guideSettingsProblems,
 } from './types';
 
 export { GUIDE_ADMIN_ONLY } from './mockGuide';
@@ -49,7 +49,7 @@ type GuideRow = Omit<Guide, 'avatar'> & { avatar: Pic };
 export const listGuides: typeof Mock.listGuides = async () => {
   const r = await call<GuideRow[]>('/guides');
   if (!r.ok || !Array.isArray(r.value)) return null;
-  return r.value.map((g) => ({ ...g, avatar: still(g.name, g.avatar) }));
+  return r.value.map((g) => ({ ...g, skills: Array.isArray(g.skills) ? g.skills : [], avatar: still(g.name, g.avatar) }));
 };
 
 export const saveGuide: typeof Mock.saveGuide = async (_claimed, id, patch) => {
@@ -99,3 +99,15 @@ export const chatWithGuide: typeof Mock.chatWithGuide = async (_claimed, guidePr
 };
 
 export const resetDemoGuide: typeof Mock.resetDemoGuide = () => {};
+
+/** GET /guide/memory/:id: the notes a guide keeps about you (none when it can't be read). */
+export const guideMemory: typeof Mock.guideMemory = async (_claimed, guideProfileId) => {
+  const r = await call<GuideMemory>(`/guide/memory/${encodeURIComponent(guideProfileId)}`);
+  return r.ok && r.value && Array.isArray(r.value.notes) ? { on: Boolean(r.value.on), notes: r.value.notes } : { on: false, notes: [] };
+};
+
+/** POST /guide/memory/forget: clears one note, or all of one guide's notes about you. */
+export const forgetGuideMemory: typeof Mock.forgetGuideMemory = async (_claimed, target) => {
+  const r = await call<{ ok: boolean; cleared: number }>('/guide/memory/forget', { body: target });
+  return r.ok ? { ok: true, value: Number(r.value.cleared ?? 0) } : fail(r.error);
+};

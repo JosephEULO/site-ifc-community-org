@@ -160,13 +160,13 @@ describe.skipIf(!seed)('switch rehearsal: Cloudflare twins against the real data
     const feed = await d.api.getFeed(ana);
     expect.soft(feed.length, 'feed has the seeded posts').toBeGreaterThanOrEqual(2);
     const seeded = feed.find((f) => f.post.id === seed!.postId);
-    expect.soft(seeded, 'Ana’s Space post is in her feed').toBeTruthy();
+    expect.soft(seeded, 'Ana’s Room post is in her feed').toBeTruthy();
     expect.soft(seeded?.author, 'post author card').toMatchObject({ id: seed!.people.ana.id, handle: seed!.people.ana.handle });
     // Supabase's twin shapes reactions as base counts of 0 plus who reacted (reactedBy); the screen adds them up.
     expect.soft(seeded?.post).toMatchObject({ spaceId: seed!.spaceId, createdAt: isoish, reactions: { applause: 0, insight: 0, heart: 0 } });
     expect.soft(seeded?.post.reactedBy?.applause, 'the moderator’s applause').toEqual([seed!.people.mod.id]);
     expect.soft(seeded?.post.comments?.length, 'Ben’s comment comes with the post').toBeGreaterThanOrEqual(1);
-    expect.soft(seeded?.space?.id, 'the Space card comes with the post').toBe(seed!.spaceId);
+    expect.soft(seeded?.space?.id, 'the Room card comes with the post').toBe(seed!.spaceId);
     clean('feed', feed);
     const spaceFeed = await d.api.getFeed(ana, seed!.spaceId);
     expect.soft(spaceFeed.map((f) => f.post.id)).toContain(seed!.postId);
@@ -209,10 +209,10 @@ describe.skipIf(!seed)('switch rehearsal: Cloudflare twins against the real data
     expect.soft(crew, 'Crew Room card').toMatchObject({ slug: expect.any(String), name: 'Crew Room', visibility: 'members', memberCount: expect.any(Number) });
     clean('getSpaces', spaces);
     const detail = await d.api.getSpace(ana, crew?.slug ?? 'crew-room');
-    expect.soft(detail, 'Space detail').toBeTruthy();
+    expect.soft(detail, 'Room detail').toBeTruthy();
     clean('getSpace', detail);
     const members = await d.api.getSpaceMembers(ana, seed!.spaceId);
-    expect.soft(members?.map((m) => m.id), 'Space members').toEqual(expect.arrayContaining([seed!.people.ana.id, seed!.people.ben.id, seed!.people.mod.id]));
+    expect.soft(members?.map((m) => m.id), 'Room members').toEqual(expect.arrayContaining([seed!.people.ana.id, seed!.people.ben.id, seed!.people.mod.id]));
     clean('getSpaceMembers', members);
 
     // joinSpace/leaveSpace answer the Space without its member count, as Supabase's SPACE_SELECT did; the list has it.
@@ -229,7 +229,7 @@ describe.skipIf(!seed)('switch rehearsal: Cloudflare twins against the real data
     refused('visitor joinSpace', await d.api.joinSpace(visitor, seed!.spaceId));
 
     const dir = await d.spacesDir.getSpaceDirectory(await as('ana'));
-    expect.soft(dir.length, 'Space directory').toBeGreaterThanOrEqual(1);
+    expect.soft(dir.length, 'Room directory').toBeGreaterThanOrEqual(1);
     clean('getSpaceDirectory', dir);
     await d.spacesDir.markSpaceRead(await as('ana'), seed!.spaceId);
     const invites = await d.spacesDir.getMySpaceInvites(await as('ana'));
@@ -256,7 +256,7 @@ describe.skipIf(!seed)('switch rehearsal: Cloudflare twins against the real data
   it('messages and the Lounge', async () => {
     const ana = await as('ana');
     expect.soft(d.collab.messageAccess(ana), 'messageAccess answers synchronously, on for a member').toEqual({ canUse: true });
-    expect.soft(await d.collab.canMessage(ana, seed!.people.ben.id), 'they share a Space').toBe(true);
+    expect.soft(await d.collab.canMessage(ana, seed!.people.ben.id), 'they share a Room').toBe(true);
     const convs = await d.collab.listConversations(ana);
     const conv = convs.find((c) => c.id === seed!.conversationId);
     expect.soft(conv, 'the seeded conversation').toMatchObject({ member: { id: seed!.people.ben.id, handle: seed!.people.ben.handle }, lastBody: 'Sure, Saturday 9am?', lastFromMe: false, lastMessageAt: isoish, canReply: true });
@@ -385,14 +385,14 @@ describe.skipIf(!seed)('switch rehearsal: Cloudflare twins against the real data
     const admin = await as('admin');
     const settings = await d.api.getAdminSettings(admin);
     expect.soft(settings?.modules.length, 'module list').toBeGreaterThan(10);
-    expect.soft(settings?.spaces.some((s) => s.space.id === seed!.spaceId), 'Crew Room in Space settings').toBe(true);
+    expect.soft(settings?.spaces.some((s) => s.space.id === seed!.spaceId), 'Crew Room in Room settings').toBe(true);
     clean('getAdminSettings', settings);
     okValue('setCommunityModule off', await d.api.setCommunityModule(admin, 'connections', false));
     const off = await d.api.getAdminSettings(await as('admin'));
     expect.soft(off?.modules.find((m) => m.id === 'connections')?.on, 'switched off').toBe(false);
     okValue('setCommunityModule on', await d.api.setCommunityModule(await as('admin'), 'connections', true));
     const log = await d.api.getAuditLog(await as('admin'));
-    expect.soft(log?.some((l) => /Crew Room/.test(l.summary)), 'audit has the Space').toBe(true);
+    expect.soft(log?.some((l) => /Crew Room/.test(l.summary)), 'audit has the Room').toBe(true);
     expect.soft(log?.some((l) => /connections|Connections/.test(l.summary + JSON.stringify(l.after ?? ''))), 'audit has the switch').toBe(true);
     expect.soft(log?.[0]).toMatchObject({ id: expect.any(String), at: isoish, summary: expect.any(String) });
     clean('getAuditLog', log);

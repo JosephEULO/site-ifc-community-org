@@ -1,5 +1,5 @@
 /** The Studio top bar's user menu (Joey's mockup, 2026-11-15), on the demo backend. */
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -28,6 +28,16 @@ async function openMenu() {
 beforeEach(() => useLayoutStore.setState({ choice: 'studio', openGroups: {} }));
 
 describe('Studio user menu', () => {
+  it('has no Admin for moderators or members', { timeout: 20000 }, async () => {
+    for (const id of ['moderator', 'member']) {
+      renderAt('/', id);
+      const { user, menu } = await openMenu();
+      expect(within(menu).queryByRole('menuitem', { name: 'Admin' })).not.toBeInTheDocument();
+      await user.keyboard('{Escape}');
+      cleanup();
+    }
+  });
+
   it('shows the member’s name, ranked roles and the mockup’s links', { timeout: 20000 }, async () => {
     renderAt('/', 'admin');
     // The demo switcher button is gone for signed-in people: the user menu is the account button.

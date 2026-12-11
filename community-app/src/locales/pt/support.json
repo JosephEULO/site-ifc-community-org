@@ -30,6 +30,36 @@
     "thanks": "Obrigado. Seu relato já está com a equipe.",
     "send": "Enviar relato"
   },
+  "ReportBug": {
+    "eyebrow": "Ajuda e suporte",
+    "title": "Relatar um erro",
+    "intro": "Conte o que deu errado e a equipe de suporte vai verificar.",
+    "what": "O que deu errado?",
+    "expected": "O que você esperava que acontecesse? (opcional)",
+    "addedHeading": "Enviado com seu relato",
+    "page": "Página",
+    "pageUnknown": "Desconhecida: você abriu Relatar um erro diretamente.",
+    "device": "Aparelho e versão do site",
+    "privacy": "Por favor, não inclua senhas, números de cartão nem outros dados privados.",
+    "send": "Enviar relato",
+    "thanks": "Obrigado. Seu relato já está com a equipe.",
+    "follow": "Você pode acompanhá-lo, com as notas da equipe, na <a>página de Ajuda</a>.",
+    "back": "Voltar para onde você estava",
+    "another": "Relatar outro erro",
+    "signInTitle": "Entre para relatar um erro",
+    "signInBody": "Os relatos de erros vêm de membros, para que a equipe possa responder a você.",
+    "offNote": "Só você vê Relatar um erro enquanto ele está desligado em Admin, Módulos.",
+    "shots": "Capturas de tela (opcional)",
+    "shotsHint": "PNG, JPG, WebP ou GIF, até 5 MB cada, no máximo 3. Só você e a equipe de suporte podem vê-las.",
+    "addShot": "Adicionar uma captura",
+    "removeShot": "Remover a captura {{n}}",
+    "shotAlt": "Captura {{n}}",
+    "shotType": "{{name}} não é uma imagem PNG, JPG, WebP ou GIF.",
+    "shotSize": "{{name}} tem mais de 5 MB. Tente uma captura menor.",
+    "shotCount": "Adicione até 3 capturas.",
+    "uploading": "Enviando capturas…",
+    "shotFailed": "Não foi possível enviar uma captura: {{error}}"
+  },
   "MyBugReports": {
     "heading": "Seus relatos de bugs",
     "status": {
@@ -44,7 +74,7 @@
     "onlyBody": "Esta página é para os moderadores da comunidade e o Super Admin.",
     "eyebrow": "Equipe de suporte",
     "title": "Suporte",
-    "intro": "Chats de suporte e relatos de bugs dos membros. Os moderadores dos Espaços não veem isso."
+    "intro": "Chats de suporte e relatos de bugs dos membros. Os moderadores das Salas não veem isso."
   },
   "Inbox": {
     "heading": "Chats de suporte",
@@ -73,7 +103,9 @@
     "device": "Dispositivo",
     "steps": "Como reproduzir",
     "note": "Nota para o membro",
-    "statusOf": "Status de “{{what}}”"
+    "statusOf": "Status de “{{what}}”",
+    "screenshots": "Capturas",
+    "openShot": "Abrir a captura {{n}}"
   },
   "HelperSettings": {
     "heading": "Assistente de suporte e texto de ajuda",
@@ -112,7 +144,9 @@
     "tabs": {
       "lounge": "Lounge",
       "messages": "Mensagens",
-      "support": "Suporte"
+      "notifications": "Notificações",
+      "support": "Suporte",
+      "help": "Ajuda"
     },
     "allConversations": "Todas as suas conversas",
     "allChats": "Todos os seus chats",
@@ -125,12 +159,53 @@
     "minimiseChats": "Minimizar chats",
     "openChatsUnread_one": "Abrir chats ({{count}} mensagem não lida)",
     "openChatsUnread_other": "Abrir chats ({{count}} mensagens não lidas)",
-    "openChats": "Abrir chats"
+    "openChats": "Abrir chats",
+    "notificationsSub": "Marcações, respostas e outras novidades para você.",
+    "helpSub": "Respostas rápidas. No Suporte, uma pessoa está a um toque.",
+    "seeAllNotifications": "Ver todas as notificações",
+    "notificationSettings": "Escolha sobre o que ser avisado",
+    "helpStillStuck": "Ainda com dúvidas? Fale com a gente no Suporte.",
+    "helpChat": "Conversar com o Suporte",
+    "helpPageLink": "Relate um erro e mais na página de Ajuda",
+    "quickHelp": "Ajuda rápida",
+    "contactTeam": "Falar com a equipe",
+    "phoneSupportSub": "Respostas rápidas ou fale com a equipe."
   },
   "ChatList": {
     "open": "Aberto",
     "empty": "Pergunte sobre assinatura, cobrança, o Lab ou o site. As respostas vêm da nossa página de ajuda, e você pode pedir para falar com uma pessoa quando quiser.",
     "startNew": "Iniciar um novo chat",
     "placeholder": "Como podemos ajudar? Nunca compartilhe senhas ou números de cartão."
+  },
+  "Docked": {
+    "recent": "Chats recentes",
+    "open": "Abrir chat com {{name}}",
+    "openUnread": "Abrir chat com {{name}}, {{count}} não lidas",
+    "more": "Mais {{count}} chats",
+    "allChats": "Todos os chats",
+    "newMessage": "Nova mensagem",
+    "window": "Chat com {{name}}",
+    "openFull": "Abrir em Mensagens",
+    "activeNow": "Ativo agora",
+    "minimise": "Minimizar chat com {{name}}",
+    "close": "Fechar chat com {{name}}",
+    "unavailable": "Esta conversa não está disponível.",
+    "messagesWith": "Mensagens com {{name}}",
+    "you": "Você",
+    "emoji": "Emoji",
+    "messageField": "Escreva para {{name}}",
+    "placeholder": "Aa",
+    "sendHeart": "Enviar um coração",
+    "notTaking": "{{name}} não aceita mensagens suas.",
+    "photo": "Enviar uma foto",
+    "photoFrom": "Foto de {{name}}",
+    "photoUploading": "Enviando sua foto…",
+    "photoType": "Só é possível enviar imagens: JPG, PNG, WebP, GIF ou AVIF.",
+    "photoSize": "Essa foto tem mais de 10 MB. Escolha uma menor.",
+    "photoFailed": "Não foi possível enviar essa foto. Tente de novo.",
+    "react": "Reagir a esta mensagem",
+    "reactWith": "Reagir com {{emoji}}",
+    "reactionCount": "{{emoji}} {{count}}, toque para adicionar ou tirar a sua",
+    "seen": "Visto por {{name}}"
   }
 }

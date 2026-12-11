@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { isInviteToken, onboardingInvitePreview, rememberInvite } from '@/core/onboardingSignups';
-import { BACKEND, buildViewer, createDemoAccount, isModuleOn, signUp } from '@/core/api';
+import { BACKEND, buildViewer, createDemoAccount, isModuleOn, signUp, verifyEmailCode } from '@/core/api';
 import { claimReferral, forgetReferral, pendingReferral } from '@/core/billing';
 import type { Viewer } from '@/core/types';
 import { signUpSchema, type SignUpInput } from '@/core/auth/account';
@@ -61,6 +61,16 @@ export function JoinPage() {
     queryKey: ['onboarding-invite', inviteToken], queryFn: () => onboardingInvitePreview(inviteToken!),
     enabled: isInviteToken(inviteToken) && isModuleOn('onboarding'), staleTime: Infinity,
   });
+  // Sent here from Sign in (Joey, Nov 27): an address with no account comes with ?email= and the code it just proved (kept
+  // in this tab's history only, never the address bar); Google or Facebook with no account comes with oauthNoAccount.
+  const location = useLocation();
+  const from = (location.state ?? {}) as { provenCode?: unknown; oauthNoAccount?: unknown };
+  const fromSignIn = BY_CODE ? normalEmail(params.get('email')) : null;
+  const [provenCode, setProvenCode] = useState<string | null>(
+    fromSignIn && typeof from.provenCode === 'string' && /^\d{6}$/.test(from.provenCode) ? from.provenCode : null);
+  useEffect(() => {
+    if (fromSignIn) setInput((v) => ({ ...v, email: v.email || fromSignIn }));
+  }, [fromSignIn]);
   useEffect(() => {
     if (!invite) return;
     rememberInvite(inviteToken!);
@@ -69,7 +79,7 @@ export function JoinPage() {
 
   if (sentTo && BY_CODE) {
     return (
-      <EmailCodeStep email={sentTo} name={`${input.firstName} ${input.lastName}`.trim()} onChangeEmail={() => setSentTo(null)}
+      <EmailCodeStep email={sentTo} name={`${input.firstName} ${input.lastName}`.trim()} join onChangeEmail={() => setSentTo(null)}
         onSignedIn={async () => { await refreshSession(); await claimPendingReferral(buildViewer(null)); navigate('/welcome'); }} />
     );
   }
@@ -120,6 +130,19 @@ export function JoinPage() {
     }
     if (!termsFine) return;
     setPending(true);
+    // The code from Sign in still works for the same address: join with it, no second email.
+    if (provenCode && fromSignIn && input.email.trim().toLowerCase() === fromSignIn) {
+      if (needsTerms) rememberPendingAcceptance('join');
+      const joined = await verifyEmailCode(fromSignIn, provenCode, `${input.firstName} ${input.lastName}`.trim(), true);
+      setProvenCode(null);
+      if (joined.ok && !joined.value.noAccount) {
+        setPending(false);
+        await refreshSession();
+        await claimPendingReferral(buildViewer(null));
+        return navigate('/welcome');
+      }
+      // Expired or used up: carry on as any Join does, with a new code.
+    }
     const result = await signUp({ ...input, acceptedTerms: needsTerms && acceptedTerms });
     if (result.ok) {
       setPending(false);
@@ -152,12 +175,14 @@ export function JoinPage() {
       intro={t('JoinPage.intro')}
       footer={<>{t('JoinPage.alreadyAsk')} <Link to="/sign-in" className="text-tungsten hover:underline">{t('SignInPage.title')}</Link></>}
     >
+      {fromSignIn && !invite && <p role="status" className="text-sm text-tungsten">{t('JoinPage.noAccountYet', { email: fromSignIn })}</p>}
+      {Boolean(from.oauthNoAccount) && <p role="status" className="text-sm text-tungsten">{t('JoinPage.noAccountOAuth')}</p>}
       {invite && <p role="status" className="text-sm text-tungsten">{t(BY_CODE ? 'JoinPage.inviteFilledCode' : 'JoinPage.inviteFilled', { name: invite.firstName })}</p>}
       {needsTerms && (
         <TermsConsent id="join-accept-terms" checked={acceptedTerms} error={termsError}
           onChange={(v) => { setAcceptedTerms(v); if (v) setTermsError(undefined); }} />
       )}
-      <OAuthButtons beforeStart={() => termsOk()} onStarted={(provider) => {
+      <OAuthButtons join beforeStart={() => termsOk()} onStarted={(provider) => {
         // Only once Google or Facebook has really started, never for a "coming soon" button (Code check, Nov 20, Low 3).
         if (needsTerms) rememberPendingAcceptance(provider === 'google' ? 'join_google' : 'join_facebook');
       }} />
@@ -186,6 +211,12 @@ export function JoinPage() {
       {isModuleOn('newsletter') && <p className="text-xs text-muted">{t('JoinPage.newsletterNote')}</p>}
     </AuthLayout>
   );
+}
+
+/** The ?email= from Sign in, if it looks like an address. */
+function normalEmail(value: string | null): string | null {
+  const v = (value ?? '').trim().toLowerCase();
+  return v.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? v : null;
 }
 
 /** If someone opened a referral link before joining, say who referred them (it grants nothing). On the live site

@@ -160,7 +160,7 @@
     "flipShort": "retournez sur le bord court",
     "empty": "Choisissez des membres ou chargez un tableur pour voir les pass.",
     "showing": "{{shown}} affichés sur {{count}}. Tous s’impriment.",
-    "phaseNote": "Pour l’instant, le code QR du recto ouvre le profil du membre. Les pages d’événement, l’accueil par votre équipe d’entrée et l’Espace networking de l’événement arrivent dans les prochaines phases.",
+    "phaseNote": "Pour l’instant, le code QR du recto ouvre le profil du membre. Les pages d’événement, l’accueil par votre équipe d’entrée et le Salon networking de l’événement arrivent dans les prochaines phases.",
     "sheetNote": "{{event}} · feuille {{n}} sur {{total}}"
   }
 }

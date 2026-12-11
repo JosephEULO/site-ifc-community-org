@@ -34,7 +34,7 @@ export function MembersOnline() {
         {online.slice(0, SHOWN_ONLINE).map((m) => (
           <li key={m.id}>
             <Link to={`/members/${m.handle}`} title={m.displayName} className="relative block rounded-[22%]">
-              <Avatar member={m} size="row" />
+              <Avatar member={m} size="row" onlineDot={false} />
               <span className="absolute -bottom-0.5 -right-0.5 block size-3 rounded-full bg-success ring-2 ring-surface" aria-hidden />
               <span className="sr-only">{m.displayName}</span>
             </Link>

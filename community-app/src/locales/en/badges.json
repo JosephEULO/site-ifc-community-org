@@ -18,7 +18,8 @@
     "first_project": "Greenlit",
     "joined_crew": "Crew Member",
     "first_challenge_entry": "In the Running",
-    "first_event": "Front Row"
+    "first_event": "Front Row",
+    "luminary": "Luminary"
   },
   "how": {
     "profile_ready": "Add a photo, a bio, a role and where you’re based.",
@@ -28,6 +29,20 @@
     "first_project": "Start your first project.",
     "joined_crew": "Join someone else’s project team.",
     "first_challenge_entry": "Enter your first Challenge.",
-    "first_event": "Go to your first event."
+    "first_event": "Go to your first event.",
+    "luminary": "Reach a SparkScore of 100."
+  },
+  "luminary": {
+    "eyebrow": "Top badge",
+    "motto": "You light the way for others.",
+    "whyMine": "You filled in every part of your SparkScore: your profile, your posts, your comments and everything else it counts.",
+    "whyNotYet": "Fill in every part of your SparkScore, from your profile to your posts and comments, and it’s yours.",
+    "whyTheirs": "Given for filling in every part of the SparkScore: a full profile, posts, comments and everything else it counts.",
+    "howHeading": "How to earn",
+    "keepHeading": "Yours to keep",
+    "keep": "It stays even if your score dips later.",
+    "keepTheirs": "It stays even if the score dips later.",
+    "open": "About the {{badge}} badge",
+    "close": "Close"
   }
 }

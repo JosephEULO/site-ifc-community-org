@@ -4,8 +4,9 @@ import clsx from 'clsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import {
-  archiveConversation, getConversation, markConversationRead, MESSAGE_LIMITS, sendMessage, setBlocked, type DirectMessage,
+  archiveConversation, deleteConversationForMe, deleteMessageForMe, getConversation, markConversationRead, MESSAGE_LIMITS, sendMessage, setBlocked, type DirectMessage,
 } from '@/core/collab';
+import { isModuleOn } from '@/core/api';
 import { chatWithGuide, GUIDE_CHAT_NOTES, guideChatPerson } from '@/core/guide';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
@@ -57,6 +58,10 @@ export function ChatPane({ id, onBack, onClosed, onCall }: { id: string; onBack?
   });
   const archive = useAdminMutation((on: boolean) => archiveConversation(viewer, id, on), () => onClosed());
   const block = useAdminMutation(() => setBlocked(viewer, data!.conversation.member.id, true), () => onClosed());
+  // Delete for yourself (delete_notifications_messages, off to start): the other person keeps their copy.
+  const canDelete = isModuleOn('delete_notifications_messages');
+  const removeMessage = useAdminMutation((messageId: string) => deleteMessageForMe(viewer, id, messageId));
+  const removeChat = useAdminMutation(() => deleteConversationForMe(viewer, id), () => { qc.invalidateQueries({ queryKey: ['conversations'] }); onClosed(); });
 
   const unread = data?.conversation.unread ?? 0;
   useEffect(() => {
@@ -108,6 +113,11 @@ export function ChatPane({ id, onBack, onClosed, onCall }: { id: string; onBack?
                 </Dropdown.Item>
               )}
               {lastFromThem && <Dropdown.Item className={menuItem} onSelect={() => setReporting(lastFromThem.id)}>{t('Chat.reportLast')}</Dropdown.Item>}
+              {canDelete && (
+                <Dropdown.Item className={menuItem} onSelect={() => { if (window.confirm(t('Chat.deleteChatConfirm', { name: them.displayName }))) removeChat.run(undefined); }}>
+                  {t('Chat.deleteChat')}
+                </Dropdown.Item>
+              )}
             </Dropdown.Content>
           </Dropdown.Portal>
         </Dropdown.Root>
@@ -119,7 +129,8 @@ export function ChatPane({ id, onBack, onClosed, onCall }: { id: string; onBack?
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
         <ol aria-label={t('Chat.messagesWith', { name: them.displayName })} className="flex flex-col gap-4">
-          {messages.map((m) => <Bubble key={m.id} message={m} mine={m.senderId === me?.id} them={them} profile={profile} onReport={() => setReporting(m.id)} />)}
+          {messages.map((m) => <Bubble key={m.id} message={m} mine={m.senderId === me?.id} them={them} profile={profile} onReport={() => setReporting(m.id)}
+            onDelete={canDelete ? () => { if (window.confirm(t('Chat.deleteMessageConfirm', { name: them.displayName }))) removeMessage.run(m.id); } : undefined} />)}
         </ol>
         <div ref={endRef} />
       </div>
@@ -135,7 +146,7 @@ export function ChatPane({ id, onBack, onClosed, onCall }: { id: string; onBack?
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); } }}
             placeholder={t('Chat.placeholder')}
-            className="min-h-10 flex-1 resize-none rounded-full border border-line bg-surface-2 px-4 py-2.5 text-sm text-text placeholder:text-muted focus:border-tungsten/70 focus:outline-none"
+            className="min-h-10 flex-1 resize-none rounded-full border border-line bg-[var(--color-input)] px-4 py-2.5 text-sm text-text placeholder:text-muted focus:border-tungsten/70 focus:outline-none"
           />
           <button type="submit" disabled={busy || !text.trim()} aria-label={t('Chat.send')} className="grid h-10 w-12 shrink-0 place-items-center rounded-lg bg-tungsten text-ink transition hover:brightness-110 disabled:opacity-50">
             <StudioIcon name="send" className="size-5" />
@@ -145,13 +156,13 @@ export function ChatPane({ id, onBack, onClosed, onCall }: { id: string; onBack?
         <p className="border-t border-line p-3 text-xs text-muted">{isGuide ? `${GUIDE_CHAT_NOTES.off} ${guideChatPerson()}` : t('Chat.notTaking', { name: them.displayName })}</p>
       )}
       {isGuide && (guideNote || showsAiTag(them)) && <p role="status" className="px-3 pb-2 text-xs text-muted">{guideNote || <Trans t={t} i18nKey="Chat.aiWrites" components={{ a: <Link to="/help" className="text-tungsten underline-offset-4 hover:underline" /> }} />}</p>}
-      <div className="px-3"><Errors errors={[...send.errors, ...ask.errors, ...archive.errors, ...block.errors]} /></div>
+      <div className="px-3"><Errors errors={[...send.errors, ...ask.errors, ...archive.errors, ...block.errors, ...removeMessage.errors, ...removeChat.errors]} /></div>
       {reporting && <ReportMessageDialog target={{ directMessageId: reporting }} onClose={() => setReporting(null)} />}
     </div>
   );
 }
 
-function Bubble({ message: m, mine, them, profile, onReport }: { message: DirectMessage; mine: boolean; them: { displayName: string; avatar: Parameters<typeof Avatar>[0]['member']['avatar'] }; profile?: string; onReport: () => void }) {
+function Bubble({ message: m, mine, them, profile, onReport, onDelete }: { message: DirectMessage; mine: boolean; them: { displayName: string; avatar: Parameters<typeof Avatar>[0]['member']['avatar'] }; profile?: string; onReport: () => void; onDelete?: () => void }) {
   const { viewer } = useViewer();
   const { t } = useT('studio');
   const meeting = meetingIn(m.body);
@@ -167,6 +178,7 @@ function Bubble({ message: m, mine, them, profile, onReport }: { message: Direct
         <span className="flex gap-2 text-[11px] text-muted">
           <time dateTime={m.createdAt}>{stamp(m.createdAt)}</time>
           {!mine && <button type="button" onClick={onReport} className="hover:text-tungsten">{t('Chat.report')}<span className="sr-only">{t('Chat.thisMessage')}</span></button>}
+          {onDelete && <button type="button" onClick={onDelete} className="hover:text-tungsten">{t('Chat.delete')}<span className="sr-only">{t('Chat.thisMessage')}</span></button>}
         </span>
       </div>
     </li>

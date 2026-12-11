@@ -1,0 +1,55 @@
+/**
+ * Chapters (Joey, Nov 18 and 20). The one data layer for chapters: screens import from here and never know which backend
+ * answers. The preview uses ./mockChapters.ts; with VITE_BACKEND=cloudflare the data service answers (./cloudflare.ts,
+ * migration 0029). There is no Supabase version: no new Supabase work while the community moves to Cloudflare, so on
+ * Supabase the reads come back empty and the writes say so.
+ */
+import { chooseBackend } from '../api/chooseBackend';
+import * as mock from './mockChapters';
+import * as cf from './cloudflare';
+
+export * from './types';
+export * from './site';
+
+const notHere = { ok: false as const, errors: ['Chapters need the new data service.'] };
+const supabase: typeof mock = {
+  resetDemoChapters: () => undefined,
+  openDemoChapters: () => undefined,
+  listChapters: async () => [],
+  getChapter: async () => null,
+  joinChapter: async () => notHere,
+  leaveChapter: async () => notHere,
+  saveChapter: async () => notHere,
+  setChapterCover: async () => notHere,
+  moveChapter: async () => notHere,
+  removeChapter: async () => notHere,
+  addCoordinator: async () => notHere,
+  removeCoordinator: async () => notHere,
+  setChapterModule: async () => notHere,
+  addChapterArea: async () => notHere,
+  removeChapterArea: async () => notHere,
+  listChapterAccess: async () => [],
+  setChapterAccess: async () => notHere,
+  chaptersOf: async () => [],
+};
+
+const api = chooseBackend(mock as typeof mock, supabase, cf as Partial<typeof mock>);
+
+export const listChapters = api.listChapters;
+export const getChapter = api.getChapter;
+export const joinChapter = api.joinChapter;
+export const leaveChapter = api.leaveChapter;
+export const saveChapter = api.saveChapter;
+export const setChapterCover = api.setChapterCover;
+export const moveChapter = api.moveChapter;
+export const removeChapter = api.removeChapter;
+export const addCoordinator = api.addCoordinator;
+export const removeCoordinator = api.removeCoordinator;
+export const chaptersOf = api.chaptersOf;
+export const setChapterModule = api.setChapterModule;
+export const addChapterArea = api.addChapterArea;
+export const removeChapterArea = api.removeChapterArea;
+export const listChapterAccess = api.listChapterAccess;
+export const setChapterAccess = api.setChapterAccess;
+export const resetDemoChapters = mock.resetDemoChapters;
+export const openDemoChapters = mock.openDemoChapters;

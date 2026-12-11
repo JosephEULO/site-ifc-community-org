@@ -323,7 +323,7 @@ export const listDiscussionCategories: typeof Mock.listDiscussionCategories = as
 
 export const addDiscussionCategory: typeof Mock.addDiscussionCategory = async (_claimed, spaceId, name, description = '') => {
   const { data, error } = await db().from('discussion_categories').insert({ space_id: spaceId, name: name.trim(), description: description.trim() }).select('id, space_id, name, description').single();
-  if (error) return fail(error.code === '23505' ? 'There’s already a category with that name.' : /row-level security/.test(error.message) ? 'Only this Space’s moderators can add categories.' : error);
+  if (error) return fail(error.code === '23505' ? 'There’s already a category with that name.' : /row-level security/.test(error.message) ? 'Only this Room’s moderators can add categories.' : error);
   return { ok: true, value: { id: data.id, spaceId: data.space_id, name: data.name, description: data.description } };
 };
 

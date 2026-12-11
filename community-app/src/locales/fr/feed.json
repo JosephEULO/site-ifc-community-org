@@ -33,9 +33,9 @@
     "all": "Tous les événements"
   },
   "YourSpaces": {
-    "title": "Vos Espaces",
+    "title": "Vos Salons",
     "browse": "Parcourir",
-    "none": "Vous n’avez encore rejoint aucun Espace."
+    "none": "Vous n’avez encore rejoint aucun Salon."
   },
   "LabTeaser": {
     "body": "Ateliers, défis et projections <em>Rough Cuts</em>.",
@@ -55,7 +55,7 @@
     "public": "Public",
     "members": "Membres",
     "spaceOnly": "{{space}} uniquement",
-    "aSpaceOnly": "Espace uniquement"
+    "aSpaceOnly": "Salon uniquement"
   },
   "PostCard": {
     "crashed": "Impossible d’afficher cette publication.",
@@ -119,7 +119,7 @@
   "PostPage": {
     "unavailableTitle": "Cette publication n’est pas disponible",
     "backHome": "Retour à l’accueil",
-    "unavailableBody": "Elle a peut-être été masquée ou supprimée, ou elle se trouve dans un Espace dont vous ne faites pas partie.",
+    "unavailableBody": "Elle a peut-être été masquée ou supprimée, ou elle se trouve dans un Salon dont vous ne faites pas partie.",
     "heading": "Publication de {{name}}"
   },
   "OlderPosts": {

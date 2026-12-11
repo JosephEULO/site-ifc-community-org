@@ -2,21 +2,21 @@
   "Parts": {
     "members_one": "{{n}} membro",
     "members_other": "{{n}} membros",
-    "private": "Privado",
+    "private": "Privada",
     "failed": "Não deu certo.",
     "unfeature": "Tirar do destaque",
     "feature": "Destacar",
     "seeChallenges": "Ver desafios",
     "topicsOf": "Temas de {{name}}",
-    "featured": "Espaços em destaque",
-    "earlier": "Espaços em destaque anteriores",
-    "more": "Mais Espaços em destaque",
-    "joinToCreate": "Entre para criar um Espaço",
-    "create": "Criar um Espaço",
-    "request": "Solicitar um Espaço"
+    "featured": "Salas em destaque",
+    "earlier": "Salas em destaque anteriores",
+    "more": "Mais Salas em destaque",
+    "joinToCreate": "Entre para criar uma Sala",
+    "create": "Criar uma Sala",
+    "request": "Solicitar uma Sala"
   },
   "Request": {
-    "description": "Conte para a equipe para que serve o Espaço. Se for aprovado, o Espaço é criado e você o modera.",
+    "description": "Conte para a equipe para que serve a Sala. Se o pedido for aprovado, a Sala é criada e você a modera.",
     "name": "Nome",
     "tagline": "Slogan",
     "taglinePlaceholder": "Uma linha sobre para que serve",
@@ -30,23 +30,23 @@
   },
   "Mine": {
     "leaveConfirm": "Sair de {{name}}?",
-    "title": "Meus Espaços",
-    "viewAll": "Ver todos",
-    "empty": "Entre em um Espaço para vê-lo aqui.",
+    "title": "Minhas Salas",
+    "viewAll": "Ver todas",
+    "empty": "Entre em uma Sala para vê-la aqui.",
     "newPosts": "Publicações novas",
     "more": "Mais opções para {{name}}",
     "open": "Abrir",
     "leave": "Sair"
   },
   "Events": {
-    "title": "Próximos eventos dos Espaços"
+    "title": "Próximos eventos das Salas"
   },
   "About": {
-    "title": "Sobre os Espaços",
-    "body": "Os Espaços são comunidades temáticas dentro do Coletivo. Entre nos que já existem ou peça o seu para se conectar com criativos afins, compartilhar seu trabalho, receber feedback e colaborar em projetos."
+    "title": "Sobre as Salas",
+    "body": "As Salas são comunidades temáticas dentro do Coletivo. Entre nas que já existem ou peça a sua para se conectar com criativos afins, compartilhar seu trabalho, receber feedback e colaborar em projetos."
   },
   "Invites": {
-    "none": "Nenhum convite pendente. Quando os moderadores de um Espaço convidarem você, vai aparecer aqui.",
+    "none": "Nenhum convite pendente. Quando os moderadores de uma Sala convidarem você, vai aparecer aqui.",
     "title": "Meus convites",
     "by": "{{name}} convidou você",
     "youWere": "Você foi convidado",
@@ -59,53 +59,53 @@
       "approved": "Aprovado",
       "declined": "Não aprovado"
     },
-    "none": "Você ainda não pediu nenhum Espaço.",
+    "none": "Você ainda não pediu nenhuma Sala.",
     "title": "Minhas solicitações",
     "teamSaid": "A equipe disse: “{{note}}”",
-    "open": "Abrir seu Espaço"
+    "open": "Abrir sua Sala"
   },
   "Page": {
     "tabs": {
-      "all": "Todos os Espaços",
-      "mine": "Meus Espaços",
+      "all": "Todas as Salas",
+      "mine": "Minhas Salas",
       "explore": "Explorar",
       "invites": "Meus convites",
       "requests": "Minhas solicitações"
     },
     "types": {
       "all": "Todos os tipos",
-      "public": "Aberto",
+      "public": "Aberta",
       "members": "Só membros",
-      "private": "Privado"
+      "private": "Privada"
     },
-    "photoLabel": "Cabeçalho de Espaços",
-    "title": "Espaços",
+    "photoLabel": "Cabeçalho de Salas",
+    "title": "Salas",
     "intro": "Comunidades por interesse para se conectar, colaborar, aprender e criar juntos.",
-    "views": "Visualizações de Espaços",
+    "views": "Visualizações de Salas",
     "waiting": " pendentes",
-    "search": "Buscar Espaços",
-    "searchPlaceholder": "Buscar Espaços…",
+    "search": "Buscar Salas",
+    "searchPlaceholder": "Buscar Salas…",
     "type": "Tipo",
     "topic": "Tema",
     "allTopics": "Todos os temas",
     "layout": "Visualização",
     "grid": "Grade",
     "list": "Lista",
-    "mine": "Meus Espaços",
-    "explore": "Espaços para explorar",
-    "all": "Todos os Espaços",
+    "mine": "Minhas Salas",
+    "explore": "Salas para explorar",
+    "all": "Todas as Salas",
     "sortBy": "Ordenar por",
-    "active": "Mais ativos",
+    "active": "Mais ativas",
     "members": "Mais membros",
     "newest": "Mais recentes",
     "name": "Nome de A a Z",
-    "noneMine": "Você ainda não entrou em nenhum Espaço",
-    "noMatch": "Nenhum Espaço encontrado ainda",
-    "noneMineBody": "Explore os Espaços e entre nos que combinam com seu trabalho.",
+    "noneMine": "Você ainda não entrou em nenhuma Sala",
+    "noMatch": "Nenhuma Sala encontrada ainda",
+    "noneMineBody": "Explore as Salas e entre nas que combinam com seu trabalho.",
     "noMatchBody": "Tente outra busca, tipo ou tema.",
-    "showing_one": "Mostrando {{shown}} de {{count}} Espaço",
-    "showing_other": "Mostrando {{shown}} de {{count}} Espaços",
+    "showing_one": "Mostrando {{shown}} de {{count}} Sala",
+    "showing_other": "Mostrando {{shown}} de {{count}} Salas",
     "loadMore": "Carregar mais",
-    "aside": "Seus Espaços"
+    "aside": "Suas Salas"
   }
 }

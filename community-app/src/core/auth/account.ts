@@ -9,7 +9,8 @@ import type { RoleSelection } from '../types';
 
 // Sign-in ----------------------------------------------------------------------------------------------
 
-export type OAuthProvider = 'google' | 'facebook';
+/** Apple only on the Cloudflare data service, while its switch (signin_apple) is on: see core/auth/signInMore.ts. */
+export type OAuthProvider = 'google' | 'facebook' | 'apple';
 export type SignInMethod = 'email' | OAuthProvider;
 
 export interface AccountSession {
@@ -110,6 +111,9 @@ export function enabledOAuthProviders(raw: string | undefined = import.meta.env.
 }
 
 export const oauthComingSoon = (label: string) => t('core:Account.oauthSoon', { provider: label });
+
+/** Sign in with Apple's button: shown only while the data service says its switch is on (not in OAUTH_PROVIDERS). */
+export const APPLE_PROVIDER: { id: OAuthProvider; label: string } = { id: 'apple', label: 'Apple' };
 
 /** Where Supabase sends people back to after a reset email: the "Set a new password" page. */
 export const RESET_PASSWORD_PATH = '/reset-password';

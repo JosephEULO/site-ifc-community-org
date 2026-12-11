@@ -35,6 +35,17 @@
     "signInScreens": "Sign-in screens",
     "signInScreensHint": "How the live site's sign-in looks"
   },
+  "ViewAs": {
+    "menuLabel": "View as",
+    "visitor": "Visitor (signed out)",
+    "choose": "Choose a view",
+    "stop": "Stop viewing as {{level}}",
+    "banner": "Viewing as {{level}}",
+    "bannerHint": "Look only: changes are turned off.",
+    "exit": "Exit",
+    "exitLabel": "Exit View as",
+    "region": "View as"
+  },
   "BuildInfo": {
     "title": "Build details. Tap to copy.",
     "build": "Build:",
@@ -50,7 +61,7 @@
   "Modules": {
     "feed": "Home",
     "discover": "Discover",
-    "spaces": "Spaces",
+    "spaces": "Rooms",
     "lounge": "Lounge",
     "lab": "Indie Film Lab",
     "members": "Members",
@@ -72,15 +83,18 @@
     "search": "Search",
     "saved": "Saved",
     "help": "Help",
-    "admin": "Admin"
+    "report-bug": "Report a bug",
+    "admin": "Admin",
+    "chapters": "Chapters",
+    "crews": "indie crews"
   },
   "ModulesShort": {
     "lab": "Lab"
   },
   "NavGroups": {
     "community": "Community",
-    "create": "Make and work",
-    "learn": "Learn",
+    "create": "Make and gigs",
+    "learn": "Level-Up",
     "staff": "Staff",
     "more": "More"
   }

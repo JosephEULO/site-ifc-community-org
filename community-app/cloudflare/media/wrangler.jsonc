@@ -13,12 +13,11 @@
     "APP_ORIGINS": "https://community.theindiefilmcollective.org,https://ifc-staging.pages.dev,http://localhost:5173",
     // Who checks sign-ins and permissions: "supabase" (Supabase Auth and can_upload_media / can_read_media) or "data"
     // (the Cloudflare data service, for the app on VITE_BACKEND=cloudflare). See src/checks.ts.
-    "MEDIA_AUTH": "supabase"
+    "MEDIA_AUTH": "data"
   },
-  // For MEDIA_AUTH=data: the data service as a service binding (free plan, stays inside Cloudflare). Added with the
-  // deploy that switches this Worker over, once the data Worker it names is deployed (a binding to a Worker that
-  // doesn't exist stops the deploy). Without it, set DATA_URL to the data service's address instead.
-  // "services": [{ "binding": "DATA", "service": "ifc-data-staging" }],
+  // Cloudflare move (Nov 25): staging's media checks sign-ins and permissions with the data service, through this
+  // service binding (free plan, stays inside Cloudflare). To go back to Supabase, set MEDIA_AUTH to "supabase".
+  "services": [{ "binding": "DATA", "service": "ifc-data-staging" }],
   "env": {
     "dev": {
       "name": "ifc-media-dev",

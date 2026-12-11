@@ -110,8 +110,8 @@ describe('removing your tag', () => {
   });
 });
 
-describe('Space invite links', () => {
-  it('a Space moderator makes a link, and a member who isn’t in the Space joins through it', async () => {
+describe('Room invite links', () => {
+  it('a Room moderator makes a link, and a member who isn’t in the Room joins through it', async () => {
     useSession.setState({ accountId: 'moderator' }); // Sam moderates Crew Call
     const user = userEvent.setup();
     const router = renderAt('/spaces/crew-call');

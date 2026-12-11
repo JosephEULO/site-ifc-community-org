@@ -8,7 +8,7 @@ import { DEFAULT_DISCOVERY, type DiscoverySectionId } from '@/core/community';
 import { useViewer } from '@/core/auth/useViewer';
 import { isSuperAdmin } from '@/core/permissions';
 import { groupPath, MEMBER_GROUPS, type MemberGroupId } from '@/core/taxonomy/groups';
-import { EmptyState, Icon, Skeleton } from '@/design-system';
+import { EmptyState, Icon, Skeleton, type FilmArt } from '@/design-system';
 import { goldButton, outlineButton, PhotoHeader, photoOr } from '../kit';
 import { poolPhoto, STUDIO_PHOTOS, type StudioPhotoId } from '../photos';
 import { ActiveSpaces, CastingCalls, FeaturedFilmmaker, FeaturedProjects, LearningOpportunities, UpcomingEvents } from '../discover/DiscoverSections';
@@ -18,6 +18,7 @@ import { jobRoleIcon } from '../discover/jobRoleIcon';
 import { useDiscoverData, type DiscoverData, type LearningItem } from '../discover/useDiscoverData';
 import { kindText, stageText } from '../terms';
 import { fmtDate, t as tr, useT } from '@/core/i18n';
+import { CrewDiscoverRows } from '@/features/crews/CrewDiscoverRows';
 
 type Tab = 'all' | 'people' | 'projects' | 'spaces' | 'events' | 'opportunities' | 'resources';
 type IconName = Parameters<typeof Icon>[0]['name'];
@@ -33,6 +34,8 @@ const TABS: { id: Tab; icon: IconName }[] = [
 ];
 
 const GROUP_ICONS: Record<MemberGroupId, IconName> = { actors: 'masks', 'above-the-line': 'chair', 'below-the-line': 'clapper' };
+/** Film-style pictures on the Browse by Category tiles (Joey, 2026-11-26). */
+const GROUP_ART: Record<MemberGroupId, FilmArt> = { actors: 'masks', 'above-the-line': 'chair', 'below-the-line': 'camera' };
 /**
  * An icon for each part of a people group, each one the role itself (Joey, Nov 16): a camera for Camera, a leaping
  * figure for Stunts, a dancer for Dance & Movement, a walkie-talkie for Production, a brush for Hair & Makeup and a
@@ -63,6 +66,8 @@ function featuredItems(d: DiscoverData, show: { events: boolean; spaces: boolean
     })),
     (show.events ? d.events : []).map((e, order) => ({
       kind: 'event' as const, id: e.id, title: e.title, order, line: [shortDate(e.startsAt), e.location].filter(Boolean).join(' • '), to: `/events/${e.id}`,
+      // Event cards (Joey, 2026-11-28): the event's own picture and its date box, when the event_cards switch is on.
+      ...(isModuleOn('event_cards') ? { still: e.banner?.src ? e.banner : e.image, iso: e.startsAt } : {}),
     })),
     (show.spaces ? d.spaces.slice(0, 2) : []).map((s, order) => ({
       kind: 'space' as const, id: s.id, title: s.name, order, still: s.cover, line: s.tagline, to: `/spaces/${s.slug}`,
@@ -120,8 +125,9 @@ export function StudioDiscover() {
     enabled: signedIn && isModuleOn('members'), staleTime: 60_000,
   });
   const members = (n: number | undefined) => (n == null ? undefined : t('Page.panel.members', { count: n }));
+  const film = isModuleOn('film_icons');
   const groupTiles: CategoryTile[] = isModuleOn('members') ? MEMBER_GROUPS.map((g) => ({
-    id: g.id, label: t(`studio:Nav.${g.id}`, { defaultValue: g.label }), tagline: t(`Page.groups.${g.id}.tagline`, { defaultValue: g.tagline }), icon: GROUP_ICONS[g.id],
+    id: g.id, label: t(`studio:Nav.${g.id}`, { defaultValue: g.label }), tagline: t(`Page.groups.${g.id}.tagline`, { defaultValue: g.tagline }), icon: GROUP_ICONS[g.id], art: film ? GROUP_ART[g.id] : undefined,
     description: t(`Page.groups.${g.id}.description`, { defaultValue: g.description }), photoId: `category-${g.id}` as StudioPhotoId,
     to: groupPath(g.id), browseLabel: t('Page.browseGroup', { group: t(`studio:Nav.${g.id}`, { defaultValue: g.label }) }),
     heading: t(`Page.panel.heading.${g.id}`),
@@ -139,7 +145,7 @@ export function StudioDiscover() {
   const pay = (paid: boolean, text?: string) => ({ text: text || t(paid ? 'Page.panel.paid' : 'Page.panel.unpaid'), paid });
   const otherTiles: OtherTile[] = [
     {
-      id: 'spaces', label: t('Page.tiles.spaces.label'), tagline: t('Page.tiles.spaces.tagline'), icon: 'spaces', photoId: 'category-spaces', to: '/spaces', browseLabel: t('Page.tiles.spaces.browse'), on: true,
+      id: 'spaces', label: t('Page.tiles.spaces.label'), tagline: t('Page.tiles.spaces.tagline'), icon: 'spaces', art: film ? 'stageDoor' : undefined, photoId: 'category-spaces', to: '/spaces', browseLabel: t('Page.tiles.spaces.browse'), on: true,
       description: t('Page.tiles.spaces.description'),
       heading: t('Page.panel.heading.spaces'), count: t('Page.panel.spaces', { count: d.totals.spaces }), total: d.totals.spaces,
       items: d.moreSpaces.map((sp) => ({
@@ -148,7 +154,7 @@ export function StudioDiscover() {
       })),
     },
     {
-      id: 'projects', label: t('Page.tiles.projects.label'), tagline: t('Page.tiles.projects.tagline'), icon: 'projects', photoId: 'category-projects', to: '/projects', browseLabel: t('Page.tiles.projects.browse'),
+      id: 'projects', label: t('Page.tiles.projects.label'), tagline: t('Page.tiles.projects.tagline'), icon: 'projects', art: film ? 'filmstrip' : undefined, photoId: 'category-projects', to: '/projects', browseLabel: t('Page.tiles.projects.browse'),
       on: isModuleOn('projects'), description: t('Page.tiles.projects.description'),
       heading: t('Page.panel.heading.projects'), count: t('Page.panel.projects', { count: d.totals.projects }), total: d.totals.projects,
       items: d.moreProjects.map((p) => ({
@@ -158,7 +164,7 @@ export function StudioDiscover() {
       })),
     },
     {
-      id: 'events', label: t('Page.tiles.events.label'), tagline: t('Page.tiles.events.tagline'), icon: 'events', photoId: 'category-events', to: '/events', browseLabel: t('Page.tiles.events.browse'),
+      id: 'events', label: t('Page.tiles.events.label'), tagline: t('Page.tiles.events.tagline'), icon: 'events', art: film ? 'ticket' : undefined, photoId: 'category-events', to: '/events', browseLabel: t('Page.tiles.events.browse'),
       on: isModuleOn('events'), description: t('Page.tiles.events.description'),
       heading: t('Page.panel.heading.events'), count: t('Page.panel.events', { count: d.totals.events }), total: d.totals.events,
       items: d.moreEvents.map((e) => ({
@@ -167,7 +173,7 @@ export function StudioDiscover() {
       })),
     },
     {
-      id: 'casting', label: t('Page.tiles.casting.label'), tagline: t('Page.tiles.casting.tagline'), icon: 'casting', photoId: 'category-casting', to: '/casting', browseLabel: t('Page.tiles.casting.browse'),
+      id: 'casting', label: t('Page.tiles.casting.label'), tagline: t('Page.tiles.casting.tagline'), icon: 'casting', art: film ? 'megaphone' : undefined, photoId: 'category-casting', to: '/casting', browseLabel: t('Page.tiles.casting.browse'),
       on: isModuleOn('casting') && signedIn, description: t('Page.tiles.casting.description'),
       heading: t('Page.panel.heading.casting'), count: t('Page.panel.open', { count: openCalls.length }), total: openCalls.length,
       items: openCalls.slice(0, 6).map((c) => ({
@@ -176,7 +182,7 @@ export function StudioDiscover() {
       })),
     },
     {
-      id: 'jobs', label: t('Page.tiles.jobs.label'), tagline: t('Page.tiles.jobs.tagline'), icon: 'jobs', photoId: 'category-jobs', to: '/jobs', browseLabel: t('Page.tiles.jobs.browse'),
+      id: 'jobs', label: t('Page.tiles.jobs.label'), tagline: t('Page.tiles.jobs.tagline'), icon: 'jobs', art: film ? 'callSheet' : undefined, photoId: 'category-jobs', to: '/jobs', browseLabel: t('Page.tiles.jobs.browse'),
       on: isModuleOn('jobs') && signedIn, description: t('Page.tiles.jobs.description'),
       heading: t('Page.panel.heading.jobs'), count: t('Page.panel.open', { count: d.totals.jobs }), total: d.totals.jobs,
       items: d.jobs.map((j) => ({
@@ -227,9 +233,9 @@ export function StudioDiscover() {
                 aria-pressed={on}
                 onClick={() => setTab(x.id)}
                 className={clsx('inline-flex min-w-0 items-center gap-2 text-start rounded-lg px-4 py-2.5 text-[15px] transition',
-                  on ? 'bg-gradient-to-b from-[#e8b94f] to-[#c9952f] font-semibold text-ink' : 'text-text hover:bg-surface-2')}
+                  on ? 'bg-pick font-semibold text-on-pick' : 'text-text hover:bg-surface-2')}
               >
-                <Icon name={x.icon} className="size-5 shrink-0 [stroke-width:1.45]" /><span className="min-w-0 break-words">{t(`Page.tabs.${x.id}`)}</span>
+                <Icon name={x.id === 'spaces' && film ? 'roomsDoor' : x.icon} className="size-5 shrink-0 [stroke-width:1.45]" /><span className="min-w-0 break-words">{t(`Page.tabs.${x.id}`)}</span>
               </button>
             );
           })}
@@ -244,6 +250,8 @@ export function StudioDiscover() {
             <>
               {featured.length > 0 && <FeaturedNow items={featured} />}
               {tiles.length > 0 && <BrowseByCategory tiles={tiles} />}
+              {/* Getting started sits right under the category banner (Joey, 2026-11-29). */}
+              {!welcome.hidden && <GettingStarted title={welcome.title} />}
               {(show.people || d.moreProjects.length > 0 || show.events) && (
                 <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
                   {show.people && <PeopleToConnect members={d.collaborators} title={near.title} />}
@@ -252,7 +260,8 @@ export function StudioDiscover() {
                 </div>
               )}
               {!posts.hidden && <TopPosts title={posts.title} />}
-              {!welcome.hidden && <GettingStarted title={welcome.title} />}
+              {/* Independent Crews (Dec 2, 2026): "Crews near you" and "Crews looking for you", each hidden when empty. */}
+              <CrewDiscoverRows />
             </>
           )}
           {current === 'people' && (

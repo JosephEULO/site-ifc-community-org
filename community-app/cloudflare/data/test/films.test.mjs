@@ -399,6 +399,31 @@ test('Rough Cuts Insight: sharing, reading, private notes, versions, views and m
   assert.deepEqual({ ...ed }, { feedback_wanted: '', genre: 'Comedy', stage: 'Fine cut', film_format: 'Short' });
 });
 
+test('a logline and a synopsis of up to 4,000 characters (Joey, 2026-11-26)', async () => {
+  const synopsis = 'Walt works the overnight booth.\n\nOn Monday a grey sedan pays in exact change.';
+  assert.deepEqual((await post(cy, '/insight-films', insightFilm({ title: 'Booth', synopsis: 's'.repeat(4001) }))).body.errors, ['Keep the synopsis to 4,000 characters.']);
+  assert.deepEqual((await post(cy, '/insight-films', insightFilm({ title: 'Booth', logline: 'l'.repeat(301), synopsis: 'ok' }))).body.errors, ['Write a logline of 10 to 300 characters.'],
+    'the logline keeps its own 300-character limit');
+  const made = await post(cy, '/insight-films', insightFilm({ title: 'Booth', synopsis: `  ${synopsis}  ` }));
+  assert.equal(made.status, 200);
+  const id = made.body;
+  assert.equal((await w.db.prepare('select synopsis from films where id = ?1').bind(id).first()).synopsis, synopsis, 'trimmed, line breaks kept');
+  assert.equal((await get(ana, `/films/${id}`)).body.synopsis, synopsis);
+  assert.ok((await get(ana, '/films?kind=rough_cut')).body.some((f) => f.id === id && f.synopsis === synopsis));
+  const full = 'x'.repeat(4000);
+  assert.equal((await post(cy, '/insight-films', insightFilm({ title: 'Booth Two', synopsis: full }))).status, 200, 'exactly 4,000 is fine');
+
+  const edit = { title: 'Booth', logline: insightFilm().logline, runtimeMinutes: 20, credits: '', feedbackWanted: '' };
+  assert.deepEqual((await post(cy, `/films/${id}/edit`, { ...edit, synopsis: 'y'.repeat(4001) })).body.errors, ['Keep the synopsis to 4,000 characters.']);
+  assert.equal((await post(cy, `/films/${id}/edit`, edit)).status, 200);
+  assert.equal((await w.db.prepare('select synopsis from films where id = ?1').bind(id).first()).synopsis, synopsis, 'left out of an edit: kept');
+  assert.equal((await post(mod, `/films/${id}/edit`, { ...edit, synopsis: 'A shorter synopsis.' })).status, 200);
+  const [line] = await audits('Edited the film Booth');
+  assert.deepEqual(JSON.parse(line.after), { synopsis: 'A shorter synopsis.' }, 'a staff edit of the synopsis is logged');
+  const old = await post(cy, '/films', film({ kind: 'screening', title: 'No Synopsis' }));
+  assert.equal((await w.db.prepare('select synopsis from films where id = ?1').bind(old.body).first()).synopsis, '', 'empty by default');
+});
+
 test('a deleted account takes its films, feedback, notes and visits with it (forget_community_two, forget_insight_notes, forget_insight_views)', async () => {
   const count = async (sql, id) => (await w.db.prepare(sql).bind(id).first()).n;
   assert.ok(await count('select count(*) as n from insight_notes where viewer_id = ?1', ben.id) > 0);

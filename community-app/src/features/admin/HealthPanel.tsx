@@ -8,6 +8,7 @@ import { Button, Card, MockBadge, Notice, Skeleton } from '@/design-system';
 import { Errors, inputClass, labelClass } from './AdminDialog';
 import { useAdminMutation } from './useAdminMutation';
 import { UptimeSection } from '@/features/outreach/UptimeSection';
+import { BuildInfo } from '@/app/BuildInfo';
 import { fmtDateTime, fmtNumber, t, useT } from '@/core/i18n';
 
 const when = (iso: string | null) => (iso ? fmtDateTime(iso, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : t('admin:HealthPanel.never'));
@@ -49,6 +50,7 @@ export function HealthPanel() {
           <div>
             <h2 id={headingId} className="font-display text-3xl">{t('HealthPanel.title')}</h2>
             <p className="mt-1 max-w-2xl text-sm text-muted">{t('HealthPanel.intro')}</p>
+            <BuildInfo className="mt-1 !w-auto !px-0" />
           </div>
           {OPERATIONS_ARE_DEMO && <MockBadge>{t('HealthPanel.preview')}</MockBadge>}
         </div>

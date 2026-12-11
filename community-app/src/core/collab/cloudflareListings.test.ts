@@ -173,4 +173,41 @@ describe('applications, the Spotlight and saved listings', () => {
     expect(mine.applicants).toEqual({ cc1: 2 });
     expect(await cf.listMyPostings(visitor)).toEqual({ calls: [], jobs: [], applicants: {} });
   });
+
+  it('listing archive: marks archived rows and deletes through the data service', async () => {
+    script['GET /jobs/j1'] = { body: { ...jobRow, status: 'closed', archived_at: '2026-11-28T09:00:00Z' } };
+    expect((await cf.getJob(me, 'j1'))!.archived).toBe(true);
+    script['GET /casting-calls/cc1'] = { body: callRow };
+    expect((await cf.getCastingCall(me, 'cc1'))!.archived).toBeUndefined();
+    script['POST /casting-calls/cc1/delete'] = { body: true };
+    expect(await cf.deleteListing(me, { castingCallId: 'cc1' })).toEqual({ ok: true, value: true });
+    script['POST /jobs/j1/delete'] = refusal('That job isn’t yours to delete.');
+    expect(await cf.deleteListing(me, { jobId: 'j1' })).toEqual({ ok: false, errors: ['That job isn’t yours to delete.'] });
+  });
+
+  it('images on jobs: reads the ordered paths, sends the full list only when given, and passes refusals through', async () => {
+    script['GET /jobs/j1'] = { body: { ...jobRow, images: ['p1/a.webp', 'p1/b.webp', 'p1/c.webp'] } };
+    expect((await cf.getJob(me, 'j1'))!.images).toEqual(['p1/a.webp', 'p1/b.webp', 'p1/c.webp']);
+    // An older row with no images field, or the switch off (an empty list), reads as no images.
+    script['GET /jobs'] = { body: [jobRow, { ...jobRow, id: 'j2', images: [] }, { ...jobRow, id: 'j3', images: null }] };
+    expect((await cf.listJobs(me)).map((j) => j.images)).toEqual([[], [], []]);
+    script['GET /my-postings'] = { body: { calls: [], jobs: [{ ...jobRow, images: ['p1/a.webp'] }], applicants: {} } };
+    expect((await cf.listMyPostings(me)).jobs[0]!.images).toEqual(['p1/a.webp']);
+
+    script['POST /jobs/save'] = { body: 'j1' };
+    expect(await cf.saveJob(me, 'j1', { ...newJob, images: ['p1/b.webp', 'p1/a.webp'] })).toEqual({ ok: true, value: 'j1' });
+    expect(calls.at(-1)!.body).toEqual({ job: 'j1', d: { ...newJob, images: ['p1/b.webp', 'p1/a.webp'] } });
+    // Left out: the data service keeps the job's images as they are.
+    await cf.saveJob(me, 'j1', newJob);
+    expect((calls.at(-1)!.body as { d: object }).d).not.toHaveProperty('images');
+
+    // More than five never leaves the app.
+    const before = calls.length;
+    expect(await cf.saveJob(me, 'j1', { ...newJob, images: ['1', '2', '3', '4', '5', '6'].map((n) => `p1/${n}.webp`) })).toEqual({ ok: false, errors: ['Add up to 5 images.'] });
+    expect(calls).toHaveLength(before);
+    for (const words of ['Those images can’t be used.', 'That image isn’t yours.', 'Job images are switched off right now.']) {
+      script['POST /jobs/save'] = refusal(words);
+      expect(await cf.saveJob(me, 'j1', { ...newJob, images: ['p2/x.webp'] })).toEqual({ ok: false, errors: [words] });
+    }
+  });
 });

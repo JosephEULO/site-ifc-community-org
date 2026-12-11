@@ -809,7 +809,7 @@ function renderEmail(template, data, opts) {
 const escapeAll = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 // The site's colours, written out because mail apps don't read the site's stylesheet.
 const INK = '#14120f';
-const GOLD = '#c8a24a';
+const GOLD = '#fcc01a'; // the logo's yellow (Nov 26), the app's --color-gold
 const RED = '#c62f2a';
 const PAPER = '#f2efe8';
 const TEXT = '#1d1b18';
@@ -826,7 +826,7 @@ function linkifyLine(line) {
     // A full stop or comma right after an address belongs to the sentence.
     const m = /^(.*?)([.,;:!?)]*)$/.exec(p);
     const url = escapeAll(m[1]);
-    return `<a href="${url}" style="color:#8a6d1f">${url}</a>${escapeAll(m[2])}`;
+    return `<a href="${url}" style="color:#836102">${url}</a>${escapeAll(m[2])}`;
   }).join('');
 }
 function newsletterParagraphs(body) {
@@ -914,7 +914,7 @@ function cardHtml(c, site, locale, text) {
 function cardSection(cards, heading, site, locale, text) {
   if (!cards.length)
     return '';
-  return `<tr><td class="px" style="padding:8px 32px 0"><p style="margin:0 0 12px;font-family:${SANS};font-size:12px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;color:#8a6d1f">${escapeAll(heading)}</p>`
+  return `<tr><td class="px" style="padding:8px 32px 0"><p style="margin:0 0 12px;font-family:${SANS};font-size:12px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;color:#836102">${escapeAll(heading)}</p>`
     + cards.map((c) => cardHtml(c, site, locale, text)).join('') + '</td></tr>';
 }
 function cardText(c, site, locale, text) {
@@ -953,7 +953,7 @@ function renderNewsletter(input) {
     `<tr><td class="px" bgcolor="${INK}" style="background:${INK};padding:24px 32px;border-bottom:3px solid ${GOLD}">`,
     `<a href="${escapeAll(site)}" style="text-decoration:none"><img src="${escapeAll(logo)}" width="180" height="61" alt="${escapeAll(t.logoAlt)}" style="display:block;border:0;width:180px;height:auto;color:${GOLD};font-family:${SERIF};font-size:22px;font-weight:bold;line-height:1.2"></a>`,
     '</td></tr>',
-    input.isTest ? `<tr><td class="px" style="padding:16px 32px 0;font-family:${SANS};font-size:13px;color:#8a6d1f">${escapeAll(t.testCopy)}</td></tr>` : '',
+    input.isTest ? `<tr><td class="px" style="padding:16px 32px 0;font-family:${SANS};font-size:13px;color:#836102">${escapeAll(t.testCopy)}</td></tr>` : '',
     intro ? `<tr><td class="px" style="padding:20px 32px 0"><p style="margin:0;padding:10px 12px;background:${PAPER};border-radius:6px;font-family:${SANS};font-size:13px;line-height:1.5;color:${MUTED}">${escapeAll(t.memberIntro)} <a href="${unsubscribe}" style="color:${MUTED}">${escapeAll(t.introUnsubscribe)}</a> ${escapeAll(t.introTail)}</p></td></tr>` : '',
     `<tr><td class="px" style="padding:28px 32px 8px"><h1 style="margin:0 0 20px;font-family:${SERIF};font-size:26px;line-height:1.25;color:${TEXT}">${heading}</h1>`,
     ...paras.map((p) => `<p style="margin:0 0 16px;font-family:${SERIF};font-size:16px;line-height:1.6;color:${TEXT}">${p.split('\n').map(linkifyLine).join('<br>')}</p>`),

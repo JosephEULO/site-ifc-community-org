@@ -8,7 +8,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { BACKEND, IS_LIVE, changeEmail, connectSignInMethod, deleteMyAccount, exportMyData, getAccountSession, setNewPassword } from '@/core/api';
-import { OAUTH_PROVIDERS, enabledOAuthProviders, oauthComingSoon, passwordProblems, type OAuthProvider } from '@/core/auth/account';
+import { APPLE_PROVIDER, OAUTH_PROVIDERS, enabledOAuthProviders, oauthComingSoon, passwordProblems, type OAuthProvider } from '@/core/auth/account';
+import { getSignInOptions } from '@/core/auth/signInMore';
+import { PasskeysPanel } from './PasskeysPanel';
 import { useViewer } from '@/core/auth/useViewer';
 import { isSuperAdmin } from '@/core/permissions';
 import { POLICIES, policiesLive } from '@/core/legal';
@@ -79,9 +81,11 @@ function PasswordForm() {
   );
 }
 
-function SignInMethods({ methods }: { methods: string[] }) {
+function SignInMethods({ methods, apple }: { methods: string[]; apple: boolean }) {
   const { t } = useT('settings');
-  const enabled = enabledOAuthProviders();
+  // Apple shows only while its switch is on (Cloudflare only). Linking it needs the same verified email as this account.
+  const providers = apple ? [...OAUTH_PROVIDERS, APPLE_PROVIDER] : OAUTH_PROVIDERS;
+  const enabled: OAuthProvider[] = apple ? [...enabledOAuthProviders(), 'apple'] : enabledOAuthProviders();
   const [message, setMessage] = useState<string | null>(null);
   async function connect(id: OAuthProvider, label: string) {
     setMessage(null);
@@ -95,7 +99,7 @@ function SignInMethods({ methods }: { methods: string[] }) {
       <Row label={t('SignInMethods.emailPassword')} hint={t('SignInMethods.emailPasswordHint')}>
         <span className="text-sm text-success">{methods.includes('email') ? t('common:on') : t('common:off')}</span>
       </Row>
-      {OAUTH_PROVIDERS.map((p) => {
+      {providers.map((p) => {
         const connected = methods.includes(p.id);
         return (
           <Row key={p.id} label={t('SignInMethods.signInWith', { provider: p.label })} hint={connected ? t('SignInMethods.connectedHint') : enabled.includes(p.id) ? undefined : t('SignInMethods.comingSoon')}>
@@ -112,12 +116,14 @@ export function SignInSection() {
   const { account } = useViewer();
   const { t } = useT('settings');
   const { data: session } = useQuery({ queryKey: ['account-session', account.id], queryFn: getAccountSession });
+  const { data: more } = useQuery({ queryKey: ['sign-in-options'], queryFn: getSignInOptions, staleTime: 60_000 });
   return (
     <Section anchor="sign-in" title={t('SignInSection.title')} description={t('SignInSection.description')} badge={BACKEND === 'mock' ? <MockBadge>{t('SignInSection.previewBadge')}</MockBadge> : undefined}>
       <EmailForm current={session?.email ?? null} />
       {/* Cloudflare sign-in has no passwords (Joey, 2026-11-18): a code is emailed each time. */}
       {BACKEND !== 'cloudflare' && <div className="border-t border-line pt-4"><PasswordForm /></div>}
-      <div className="border-t border-line pt-4"><SignInMethods methods={session?.methods ?? ['email']} /></div>
+      <div className="border-t border-line pt-4"><SignInMethods methods={session?.methods ?? ['email']} apple={more?.apple === true} /></div>
+      {more?.passkeys && <div className="border-t border-line pt-4"><PasskeysPanel /></div>}
     </Section>
   );
 }

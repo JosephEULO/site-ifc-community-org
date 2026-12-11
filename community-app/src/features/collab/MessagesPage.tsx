@@ -3,14 +3,16 @@ import clsx from 'clsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import {
-  archiveConversation, blockedMembers, COLLAB_IS_DEMO, getConversation, listConversations, markConversationRead, MESSAGE_LIMITS, sendMessage, setBlocked,
+  archiveConversation, deleteConversationForMe, deleteMessageForMe, blockedMembers, COLLAB_IS_DEMO, getConversation, listConversations, markConversationRead, MESSAGE_LIMITS, sendMessage, setBlocked,
   type Conversation,
 } from '@/core/collab';
 import { chatWithGuide } from '@/core/guide';
+import { isModuleOn } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { timeAgo } from '@/core/format';
 import { DemoAiLine, GuideChatNotice } from './GuideChatNotice';
+import { GuideMemoryNotes } from './GuideMemoryNotes';
 import { NewMessageButton } from './MessageButton';
 import { AiBadge, showsAiTag, Avatar, Button, ButtonLink, Card, EmptyState, MockBadge, PageHeader, Skeleton } from '@/design-system';
 import { Errors, inputClass } from '../admin/AdminDialog';
@@ -31,7 +33,7 @@ export function ConversationList({ current, onOpen, archived = false, compact = 
   const { data } = useQuery({ queryKey: ['conversations', viewer.member?.id, archived, version], queryFn: () => listConversations(viewer, archived), refetchInterval: 15_000 });
   const shown = (data ?? []).filter((c) => (archived ? c.archived : true));
   if (!data) return <Skeleton className="m-3 h-24" />;
-  if (!shown.length) return <p className="px-4 py-6 text-sm text-muted">{archived ? t('ConversationList.noneArchived') : t('ConversationList.none')}</p>;
+  if (!shown.length) return <p className="px-4 py-6 text-sm text-muted">{archived ? t('ConversationList.noneArchived') : isModuleOn('message_member_search') ? t('ConversationList.noneSearch') : t('ConversationList.none')}</p>;
   return (
     <ul aria-label={archived ? t('ConversationList.archivedLabel') : t('ConversationList.label')} className="divide-y divide-line">
       {shown.map((c) => (
@@ -44,7 +46,7 @@ export function ConversationList({ current, onOpen, archived = false, compact = 
                 <span className={clsx('truncate', c.unread ? 'font-semibold' : 'font-medium')}>{c.member.displayName}{showsAiTag(c.member) && <AiBadge />}</span>
                 <span className="shrink-0 text-[11px] text-muted">{timeAgo(c.lastMessageAt)}</span>
               </span>
-              <span className={clsx('block truncate text-xs', c.unread ? 'text-text' : 'text-muted')}>{c.lastFromMe ? t('ConversationList.you') : ''}{c.lastBody ?? ''}</span>
+              <span className={clsx('block truncate text-xs', c.unread ? 'text-text' : 'text-muted')}>{c.lastFromMe ? t('ConversationList.you') : ''}{c.lastBody === '' ? t('ConversationList.photo') : c.lastBody ?? ''}</span>
             </span>
             {c.unread > 0 && <span className="shrink-0 rounded-full bg-tungsten px-1.5 text-[11px] font-semibold text-ink">{c.unread}{' '}<span className="sr-only">{t('ConversationList.unread')}</span></span>}
           </button>
@@ -75,6 +77,10 @@ export function ConversationView({ id, compact = false, onBack }: { id: string; 
   });
   const archive = useAdminMutation((on: boolean) => archiveConversation(viewer, id, on), () => onBack?.());
   const block = useAdminMutation(() => setBlocked(viewer, data!.conversation.member.id, true), () => onBack?.());
+  // Delete for yourself (delete_notifications_messages, off to start): the other person keeps their copy.
+  const canDelete = isModuleOn('delete_notifications_messages');
+  const removeMessage = useAdminMutation((messageId: string) => deleteMessageForMe(viewer, id, messageId));
+  const removeChat = useAdminMutation(() => deleteConversationForMe(viewer, id), () => { qc.invalidateQueries({ queryKey: ['conversations'] }); onBack?.(); });
   const unread = data?.conversation.unread ?? 0;
   useEffect(() => {
     if (unread > 0) void markConversationRead(viewer, id).then(() => qc.invalidateQueries({ queryKey: ['conversations'] }));
@@ -91,10 +97,11 @@ export function ConversationView({ id, compact = false, onBack }: { id: string; 
       <div className="flex items-center gap-3 border-b border-line px-4 py-3">
         {onBack && <button type="button" onClick={onBack} className="text-sm text-muted hover:text-tungsten" aria-label={t('ConversationView.back')}>←</button>}
         <Link to={`/${isGuide && !c.member.isDemo ? 'guides' : 'members'}/${c.member.handle}`} className="flex min-w-0 flex-1 items-center gap-2 hover:text-tungsten"><Avatar member={c.member} size="sm" /><span className="truncate font-medium">{c.member.displayName}</span>{showsAiTag(c.member) && <AiBadge />}</Link>
-        {!compact && (
+        {(!compact || canDelete) && (
           <div className="flex shrink-0 flex-wrap justify-end gap-1">
-            <Button type="button" variant="ghost" className="px-2 py-1 text-xs" onClick={() => archive.run(!c.archived)}>{c.archived ? t('ConversationView.unarchive') : t('ConversationView.archive')}</Button>
-            <Button type="button" variant="ghost" className="px-2 py-1 text-xs" onClick={() => { if (window.confirm(t('ConversationView.confirmBlock', { name: c.member.displayName }))) block.run(undefined); }}>{t('ConversationView.block')}</Button>
+            {!compact && <Button type="button" variant="ghost" className="px-2 py-1 text-xs" onClick={() => archive.run(!c.archived)}>{c.archived ? t('ConversationView.unarchive') : t('ConversationView.archive')}</Button>}
+            {!compact && <Button type="button" variant="ghost" className="px-2 py-1 text-xs" onClick={() => { if (window.confirm(t('ConversationView.confirmBlock', { name: c.member.displayName }))) block.run(undefined); }}>{t('ConversationView.block')}</Button>}
+            {canDelete && <Button type="button" variant="ghost" className="px-2 py-1 text-xs" onClick={() => { if (window.confirm(t('ConversationView.deleteChatConfirm', { name: c.member.displayName }))) removeChat.run(undefined); }}>{t('ConversationView.deleteChat')}</Button>}
           </div>
         )}
       </div>
@@ -102,6 +109,7 @@ export function ConversationView({ id, compact = false, onBack }: { id: string; 
           guide explainer is extra, never a replacement (code check H3). */}
       {(c.member.isDemo || isGuide) && <DemoAiLine />}
       {!c.member.isDemo && isGuide && !showsAiTag(c.member) && viewer.member && <GuideChatNotice memberId={viewer.member.id} guideId={c.member.id} guideName={c.member.displayName} />}
+      {!c.member.isDemo && isGuide && viewer.member && <GuideMemoryNotes guideProfileId={c.member.id} guideName={c.member.displayName} />}
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
       <ol aria-label={t('ConversationView.messagesWith', { name: c.member.displayName })} className="space-y-3">
         {messages.map((m) => {
@@ -115,6 +123,7 @@ export function ConversationView({ id, compact = false, onBack }: { id: string; 
               <span className="mt-0.5 flex gap-2 text-[11px] text-muted">
                 {when(m.createdAt)}
                 {!mine && <button type="button" onClick={() => setReporting(m.id)} className="opacity-70 hover:text-tungsten hover:opacity-100 focus:opacity-100">{t('ConversationView.report')}{' '}<span className="sr-only">{t('ConversationView.thisMessage')}</span></button>}
+                {canDelete && <button type="button" onClick={() => { if (window.confirm(t('ConversationView.deleteMessageConfirm', { name: c.member.displayName }))) removeMessage.run(m.id); }} className="opacity-70 hover:text-tungsten hover:opacity-100 focus:opacity-100">{t('ConversationView.delete')}{' '}<span className="sr-only">{t('ConversationView.thisMessage')}</span></button>}
               </span>
             </li>
           );
@@ -135,7 +144,7 @@ export function ConversationView({ id, compact = false, onBack }: { id: string; 
         <p className="border-t border-line p-3 text-xs text-muted">{t('ConversationView.notTaking', { name: c.member.displayName })}</p>
       )}
       {isGuide && (guideNote || showsAiTag(c.member)) && <p role="status" className="px-3 text-xs text-muted">{guideNote || <Trans t={t} i18nKey="ConversationView.aiWrites" components={{ a: <Link to="/help" className="text-tungsten underline-offset-4 hover:underline" /> }} />}</p>}
-      <div className="px-3"><Errors errors={[...send.errors, ...ask.errors, ...archive.errors, ...block.errors]} /></div>
+      <div className="px-3"><Errors errors={[...send.errors, ...ask.errors, ...archive.errors, ...block.errors, ...removeMessage.errors, ...removeChat.errors]} /></div>
       {reporting && <ReportMessageDialog target={{ directMessageId: reporting }} onClose={() => setReporting(null)} />}
     </div>
   );

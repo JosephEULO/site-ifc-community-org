@@ -91,8 +91,8 @@
     "check": "Verificar",
     "percentOff": "{{percent}} % de descuento",
     "amountOff": "{{amount}} de descuento",
-    "addsToSpaces_one": ", y te agrega a {{count}} Espacio cuando hayas pagado",
-    "addsToSpaces_other": ", y te agrega a {{count}} Espacios cuando hayas pagado",
+    "addsToSpaces_one": ", y te agrega a {{count}} Sala cuando hayas pagado",
+    "addsToSpaces_other": ", y te agrega a {{count}} Salas cuando hayas pagado",
     "skipsTrial": ". Un código omite la prueba gratis.",
     "continue": "Continuar al pago",
     "notNow": "Ahora no",
@@ -123,6 +123,15 @@
     "signups_other": "{{count}} registros",
     "newLink": "Crear un enlace nuevo",
     "getLink": "Obtener mi enlace de referido",
-    "turnOff": "Desactivar mi enlace"
+    "turnOff": "Desactivar mi enlace",
+    "shortIntro": "Compártelo con cineastas que conozcas. Cuenta los clics y los registros. Nunca da a nadie acceso al Lab, un nivel ni un rol.",
+    "copyLink": "Copiar enlace",
+    "shortStats": "{{clicks}}, {{signups}}.",
+    "getShortLink": "Obtener mi enlace corto"
+  },
+  "InviteFriends": {
+    "button": "Invitar amigos",
+    "copied": "Enlace copiado. Pégalo donde quieras.",
+    "failed": "No se pudo crear tu enlace ahora. Inténtalo de nuevo."
   }
 }

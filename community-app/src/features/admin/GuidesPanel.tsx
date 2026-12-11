@@ -1,9 +1,9 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
-import { getSpaces } from '@/core/api';
+import { getSpaces, isModuleOn } from '@/core/api';
 import {
-  GUIDE_BEHAVIOURS, GUIDE_IS_DEMO, GUIDE_LIMITS, GUIDE_SCOPES, listGuides, NEW_GUIDE, saveGuide, TONE_PRESETS,
+  cleanSkillList, GUIDE_BEHAVIOURS, GUIDE_IS_DEMO, GUIDE_LIMITS, GUIDE_SCOPES, listGuides, NEW_GUIDE, saveGuide, TONE_PRESETS,
   type Guide, type GuidePatch, type GuideProvider,
 } from '@/core/guide';
 import { useSession } from '@/core/auth/session';
@@ -155,6 +155,8 @@ function GuideForm({ guide, onDone }: { guide?: Guide; onDone: () => void }) {
           </label>
         </fieldset>
 
+        <SkillsField skills={g.skills ?? []} onChange={(v) => put('skills', v)} />
+
         <div className="grid gap-4 sm:grid-cols-2">
           <label htmlFor={ids.provider} className={labelClass}>{t('AiProviderCard.title')}
             <select id={ids.provider} className={inputClass} value={g.provider ?? ''} onChange={(e) => { const p = (e.target.value || null) as GuideProvider | null; setSaved(false); setG((x) => ({ ...x, provider: p, model: p ? PROVIDERS.find((o) => o.id === p)!.hint : null })); }}>
@@ -187,5 +189,49 @@ function GuideForm({ guide, onDone }: { guide?: Guide; onDone: () => void }) {
         </div>
       </form>
     </Card>
+  );
+}
+
+/**
+ * Guide skills (Joey, Dec 3, 2026): up to 12 short names of what this guide is especially good at. Kept on our site and
+ * sent with every answer while the Guide skills switch is on, so whichever AI answers leans on the same things.
+ */
+function SkillsField({ skills, onChange }: { skills: string[]; onChange: (v: string[]) => void }) {
+  const { t } = useT('admin');
+  const inputId = useId();
+  const [draft, setDraft] = useState('');
+  const full = skills.length >= GUIDE_LIMITS.skills;
+  const add = () => {
+    const name = draft.trim().replace(/\s+/g, ' ');
+    if (!name || full) return;
+    onChange(cleanSkillList([...skills, name]));
+    setDraft('');
+  };
+  return (
+    <fieldset className="flex flex-col gap-2">
+      <legend className="font-medium">{t('GuideForm.skills')}</legend>
+      <p className="text-xs text-muted">{t('GuideForm.skillsHint', { n: GUIDE_LIMITS.skills })}</p>
+      {!isModuleOn('guide_skills') && (
+        <p className="text-xs">{t('GuideForm.skillsOff')} <Link to="/admin?tab=modules" className="text-tungsten underline-offset-4 hover:underline">{t('FrontSite.openModules')}</Link></p>
+      )}
+      {skills.length > 0 && (
+        <ul aria-label={t('GuideForm.skills')} className="flex flex-wrap gap-2">
+          {skills.map((s) => (
+            <li key={s} className="flex items-center gap-1 border border-line bg-surface-2 py-1 ps-3 pe-1 text-sm">
+              {s}
+              <button type="button" className="px-1.5 text-muted hover:text-tungsten" aria-label={t('GuideForm.removeSkill', { name: s })} onClick={() => onChange(skills.filter((x) => x !== s))}>×</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="flex flex-wrap items-end gap-2">
+        <label htmlFor={inputId} className={`${labelClass} min-w-0 flex-1`}>{t('GuideForm.addSkill')}
+          <input id={inputId} className={inputClass} value={draft} maxLength={GUIDE_LIMITS.skill} disabled={full} placeholder={t('GuideForm.skillPlaceholder')}
+            onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
+        </label>
+        <Button type="button" variant="secondary" className="px-3 py-2" disabled={full || !draft.trim()} onClick={add}>{t('GuideForm.add')}</Button>
+      </div>
+      {full && <p className="text-xs text-muted">{t('GuideForm.skillsFull', { n: GUIDE_LIMITS.skills })}</p>}
+    </fieldset>
   );
 }

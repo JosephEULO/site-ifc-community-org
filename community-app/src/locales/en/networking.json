@@ -130,7 +130,7 @@
     "flipShort": "flip on the short edge",
     "empty": "Pick members or load a spreadsheet to see the passes.",
     "showing": "Showing {{shown}} of {{count}}. All of them print.",
-    "phaseNote": "For now the QR code on the front opens the member’s profile. Event pages, check-in by your door crew and the event’s networking Space come in the next phases.",
+    "phaseNote": "For now the QR code on the front opens the member’s profile. Event pages, check-in by your door crew and the event’s networking Room come in the next phases.",
     "sheetNote": "{{event}} · sheet {{n}} of {{total}}"
   }
 }

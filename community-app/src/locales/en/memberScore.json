@@ -8,11 +8,12 @@
   "groups": {
     "profile": "Profile",
     "posts": "Posts",
-    "comments": "Comments on other members’ posts",
+    "comments": "Comments",
     "connections": "Connections",
     "projects": "Projects",
     "challenges": "Challenges",
-    "events": "Events"
+    "events": "Events",
+    "check_ins": "Check-ins"
   },
   "tips": {
     "photo": "Add a profile photo.",
@@ -27,9 +28,17 @@
     "projects_joined": "Join a project’s team.",
     "challenge_entries": "Enter a Challenge.",
     "challenge_votes": "Vote in a Challenge.",
-    "events": "Say you’re going to an event."
+    "events": "Say you’re going to an event.",
+    "check_ins": "Check in at an in-person event by scanning its QR code at the door."
   },
   "nudgeLead": "To raise your {{name}}:",
   "nudgeGain_one": "Up to {{count}} more point.",
-  "nudgeGain_other": "Up to {{count}} more points."
+  "nudgeGain_other": "Up to {{count}} more points.",
+  "levels": {
+    "start": "Getting started",
+    "build": "Building momentum",
+    "roll": "On a roll",
+    "spotlight": "In the spotlight",
+    "lit": "Fully lit"
+  }
 }

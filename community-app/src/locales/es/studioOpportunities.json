@@ -90,7 +90,15 @@
     "applicants_one": "postulación",
     "applicants_other": "postulaciones",
     "applicantsTitle_one": "{{count}} postulación",
-    "applicantsTitle_other": "{{count}} postulaciones"
+    "applicantsTitle_other": "{{count}} postulaciones",
+    "archived": "Archivado",
+    "archivedNote": "Archivado: cerró hace más de 90 días, así que solo quien lo publicó, el equipo y los miembros que lo guardaron pueden verlo.",
+    "delete": "Borrar",
+    "deleteCall": "¿Borrar este casting para siempre? Sus postulaciones se van con él y sale de Guardados de todos.",
+    "deleteJob": "¿Borrar este trabajo para siempre? Sus postulaciones se van con él y sale de Guardados de todos.",
+    "deleteForGood": "Borrar para siempre",
+    "keepIt": "Conservarlo",
+    "deleting": "Borrando…"
   },
   "Common": {
     "joinFree": "Únete gratis",

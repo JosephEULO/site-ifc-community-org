@@ -3,9 +3,12 @@
  * its rules, the Google and Facebook buttons, and how the preview's demo answers are shown.
  */
 import clsx from 'clsx';
+import { useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
-import { IS_LIVE, demoAuthMessage, startOAuth } from '@/core/api';
-import { MIN_PASSWORD_LENGTH, OAUTH_PROVIDERS, enabledOAuthProviders, oauthComingSoon, type OAuthProvider } from '@/core/auth/account';
+import { BACKEND, IS_LIVE, demoAuthMessage, startOAuth } from '@/core/api';
+import { APPLE_PROVIDER, MIN_PASSWORD_LENGTH, OAUTH_PROVIDERS, enabledOAuthProviders, oauthComingSoon, type OAuthProvider } from '@/core/auth/account';
+import { getSignInOptions, passkeysSupported, signInWithPasskey } from '@/core/auth/signInMore';
+import { markFacebookSignInStarted } from '@/core/auth/facebookEmail';
 import { t as translate, useT } from '@/core/i18n';
 import { Card, Field, inputClass } from '@/design-system';
 
@@ -91,9 +94,14 @@ export function PasswordField({ label, name, value, onChange, error, autoComplet
  * `beforeStart` runs first and can stop the sign-in (the Join page uses it to ask for the Terms before leaving for
  * Google or Facebook). `onStarted` runs only once the provider's sign-in has really begun, just before the redirect.
  */
-export function OAuthButtons({ verb, beforeStart, onStarted }: { verb?: string; beforeStart?: (provider: OAuthProvider) => boolean; onStarted?: (provider: OAuthProvider) => void }) {
+/** join: Join's buttons. On Cloudflare only these may make an account (the data service reads join=1 in the address to
+ * come back to); from Sign in, Google, Facebook or Apple with no account comes back as no_account. */
+export function OAuthButtons({ verb, join, beforeStart, onStarted }: { verb?: string; join?: boolean; beforeStart?: (provider: OAuthProvider) => boolean; onStarted?: (provider: OAuthProvider) => void }) {
   const { t } = useT('account');
-  const enabled = enabledOAuthProviders();
+  const { data: more } = useSignInOptions();
+  // Apple joins Google and Facebook only while its switch is on (Cloudflare only); it never shows as "coming soon".
+  const providers = more?.apple ? [...OAUTH_PROVIDERS, APPLE_PROVIDER] : OAUTH_PROVIDERS;
+  const enabled: OAuthProvider[] = more?.apple ? [...enabledOAuthProviders(), 'apple'] : enabledOAuthProviders();
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState<OAuthProvider | null>(null);
 
@@ -102,17 +110,19 @@ export function OAuthButtons({ verb, beforeStart, onStarted }: { verb?: string; 
     if (beforeStart && !beforeStart(id)) return;
     if (IS_LIVE && !enabled.includes(id)) return setMessage(oauthComingSoon(label));
     setBusy(id);
-    const result = await startOAuth(id, callbackUrl());
+    const result = await startOAuth(id, callbackUrl(join && BACKEND === 'cloudflare' ? '/auth/callback?join=1' : undefined));
     setBusy(null);
     if (!result.ok) return setMessage(result.errors[0] ?? oauthComingSoon(label));
     onStarted?.(id);
+    // Facebook email fallback: only this tab may finish a Facebook sign-in that comes back without an email.
+    if (id === 'facebook') markFacebookSignInStarted();
     window.location.assign(result.value.url);
   }
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid gap-3 sm:grid-cols-2">
-        {OAUTH_PROVIDERS.map((p) => {
+      <div className={clsx('grid gap-3', providers.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
+        {providers.map((p) => {
           const on = enabled.includes(p.id);
           return (
             <button
@@ -128,6 +138,35 @@ export function OAuthButtons({ verb, beforeStart, onStarted }: { verb?: string; 
           );
         })}
       </div>
+      {message && <p role="status" className="text-sm text-muted">{message}</p>}
+    </div>
+  );
+}
+
+/** Which of passkeys and Apple the data service has switched on (both off elsewhere). */
+export const useSignInOptions = () => useQuery({ queryKey: ['sign-in-options'], queryFn: getSignInOptions, staleTime: 60_000 });
+
+/** "Sign in with a passkey": only while the passkeys switch is on and this browser can use one. */
+export function PasskeySignInButton({ onSignedIn }: { onSignedIn: () => void | Promise<void> }) {
+  const { t } = useT('account');
+  const { data: more } = useSignInOptions();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  if (!more?.passkeys || !passkeysSupported()) return null;
+  async function go() {
+    setMessage(null);
+    setBusy(true);
+    const r = await signInWithPasskey();
+    setBusy(false);
+    if (!r.ok) return setMessage(r.errors[0] ?? null);
+    await onSignedIn();
+  }
+  return (
+    <div className="flex flex-col gap-2">
+      <button type="button" onClick={() => void go()} disabled={busy}
+        className="flex items-center justify-center gap-2 border border-line bg-surface-2 px-4 py-3 text-sm transition hover:border-tungsten disabled:opacity-60">
+        {busy ? t('PasskeySignIn.waiting') : t('PasskeySignIn.button')}
+      </button>
       {message && <p role="status" className="text-sm text-muted">{message}</p>}
     </div>
   );

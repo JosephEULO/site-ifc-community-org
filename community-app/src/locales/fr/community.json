@@ -56,7 +56,7 @@
       "near": "Membres près de chez vous",
       "calls": "Appels ouverts pour comédiens et techniciens",
       "posts": "Meilleures publications de la semaine",
-      "spaces": "Nouveaux Espaces"
+      "spaces": "Nouveaux Salons"
     },
     "postKinds": {
       "question": "Question",
@@ -78,7 +78,7 @@
     "start": "Lancer une discussion",
     "emptyTitle": "Pas encore de discussion",
     "emptyStart": "Lancez la première.",
-    "emptyJoin": "Rejoignez cet Espace pour en lancer une.",
+    "emptyJoin": "Rejoignez ce Salon pour en lancer une.",
     "pinned": "Épinglé",
     "repliesWord_one": "réponse",
     "repliesWord_other": "réponses",
@@ -159,15 +159,15 @@
     "results_other": "{{count}} résultats pour « {{query}} »",
     "tags": "Mots-clés",
     "posts": "Publications",
-    "spaces": "Espaces",
+    "spaces": "Salons",
     "events": "Événements",
     "projects": "Projets et défis",
     "resources": "Ressources",
     "eyebrow": "Trouver",
-    "intro": "Publications, membres, Espaces, événements, projets, ressources et #mots-clés. Vous ne voyez que ce que vous avez le droit de voir.",
+    "intro": "Publications, membres, Salons, événements, projets, ressources et #mots-clés. Vous ne voyez que ce que vous avez le droit de voir.",
     "searchLabel": "Rechercher dans la communauté",
     "placeholder": "Essayez « chef électricien », « Tráfico » ou « #courts »",
-    "signedOut": "Sans connexion, la recherche porte sur les publications publiques, les Espaces et les mots-clés. <a>Inscrivez-vous gratuitement</a> pour rechercher des membres, des événements et plus encore.",
+    "signedOut": "Sans connexion, la recherche porte sur les publications publiques, les Salons et les mots-clés. <a>Inscrivez-vous gratuitement</a> pour rechercher des membres, des événements et plus encore.",
     "popularTags": "Mots-clés populaires",
     "popularTagsMonth": "Mots-clés populaires ce mois-ci"
   },
@@ -179,18 +179,25 @@
     "savedMembers": "Membres enregistrés",
     "savedPosts": "Publications enregistrées",
     "noneTitle": "Aucune publication enregistrée pour l’instant",
-    "noneBody": "Touchez Enregistrer sous une publication à laquelle vous voulez revenir."
+    "noneBody": "Touchez Enregistrer sous une publication à laquelle vous voulez revenir.",
+    "introAll": "Vous seul voyez ce que vous avez enregistré. Tout ce qui a un bouton Enregistrer ou un signet arrive ici, regroupé par type.",
+    "savedProjects": "Projets enregistrés",
+    "savedCasting": "Castings enregistrés",
+    "savedCrews": "Équipes enregistrées",
+    "savedJobs": "Offres enregistrées",
+    "remote": "À distance",
+    "closed": "Clos"
   },
   "Welcome": {
     "finishProfile": "Complétez votre profil",
     "finishProfileBody": "Ajoutez vos rôles, une photo et votre travail.",
-    "joinSpace": "Rejoignez un Espace",
+    "joinSpace": "Rejoignez un Salon",
     "joinSpaceBody": "Scénaristes, son, producteurs et plus encore.",
     "comeToEvent": "Venez à un événement",
     "comeToEventBody": "Ateliers, projections et rencontres.",
     "joinFree": "Inscription gratuite",
     "joinFreeBody": "L’adhésion à la communauté est gratuite pour toujours.",
-    "lookAround": "Parcourez les Espaces",
+    "lookAround": "Parcourez les Salons",
     "lookAroundBody": "Découvrez de quoi parlent les membres.",
     "seeEvents": "Voir les événements à venir",
     "seeEventsBody": "Ateliers, projections et rencontres."
@@ -268,7 +275,9 @@
     "whatChanged": "Ce qui a changé",
     "uploadNote": "L’envoi de PDF et de fichiers Word directement dans la bibliothèque privée arrivera avec le site en ligne ; pour l’instant, ajoutez un lien.",
     "addVersion": "Ajouter la version",
-    "addResource": "Ajouter la ressource"
+    "addResource": "Ajouter la ressource",
+    "room": "Salon",
+    "wholeCommunity": "Toute la communauté"
   },
   "EditResourceDialog": {
     "title": "Modifier {{title}}",

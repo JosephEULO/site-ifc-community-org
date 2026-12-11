@@ -8,12 +8,13 @@ import { useViewer } from '@/core/auth/useViewer';
 import { isSuperAdmin } from '@/core/permissions';
 import { eventDate } from '@/core/format';
 import type { MockStill, ReactionKey } from '@/core/types';
-import { Avatar, Button, ButtonLink, Card, ErrorList, inputClass, PageHeader, RoleLine, Skeleton, Still, Switch } from '@/design-system';
+import { Avatar, Button, ButtonLink, Card, DateTile, ErrorList, inputClass, PageHeader, RoleLine, Skeleton, Still, Switch } from '@/design-system';
 import { listingStill } from '../collab/shared';
 import { AdminDialog } from '../admin/AdminDialog';
 import { OnlineDot } from './OnlinePresence';
 import { Trans, useT } from '@/core/i18n';
 import { discoverySectionTitle } from './labels';
+import { CrewDiscoverRows } from '../crews/CrewDiscoverRows';
 
 type FeedItem = Awaited<ReturnType<typeof getFeed>>[number];
 
@@ -36,6 +37,30 @@ function Events() {
   const upcoming = (data ?? []).filter((e) => Date.parse(e.startsAt) > Date.now() && e.status !== 'cancelled').sort((a, b) => a.startsAt.localeCompare(b.startsAt)).slice(0, 3);
   if (!data) return <Skeleton className="h-24" />;
   if (!upcoming.length) return <p className="text-sm text-muted">{t('DiscoverPage.noEvents')}</p>;
+  // Event cards (Joey, 2026-11-28: "All Events in Discover show up as cards with images"): the event's picture, or the
+  // Collective's dark stand-in when it has none, with the red date box on its corner and the whole title.
+  if (isModuleOn('event_cards')) {
+    return (
+      <ul data-testid="discover-event-cards" className="grid gap-3 sm:grid-cols-3">
+        {upcoming.map((e) => {
+          const pic = e.banner?.src ? e.banner : e.image?.src ? e.image : undefined;
+          return (
+            <li key={e.id}>
+              <Link to={`/events/${e.id}`} className="relative block h-full overflow-hidden border border-line bg-surface transition hover:border-tungsten/60">
+                {pic ? <Still still={pic} decorative className="aspect-video" />
+                  : <span aria-hidden className="block aspect-video bg-[radial-gradient(120%_90%_at_80%_15%,rgb(252_192_26/0.35),transparent_55%),linear-gradient(160deg,#2b2a33,#0e0e12_70%)]" />}
+                <span className="absolute left-3 top-3 rtl:left-auto rtl:right-3"><DateTile iso={e.startsAt} size="md" eventId={e.id} /></span>
+                <span className="block p-3">
+                  <span className="block break-words font-medium">{e.title}</span>
+                  <span className="block break-words text-sm text-muted">{eventDate(e.startsAt).full}{e.location ? ` · ${e.location}` : ''}</span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    );
+  }
   return <ul className="grid gap-3 sm:grid-cols-3">{upcoming.map((e) => <li key={e.id}><Link to="/events" className={tile}><span className="label-caps text-tungsten">{eventDate(e.startsAt).full}</span><span className="mt-1 block font-medium">{e.title}</span><span className="block text-sm text-muted">{e.location}</span></Link></li>)}</ul>;
 }
 
@@ -52,7 +77,7 @@ function Near() {
       {data.map((m) => (
         <li key={m.id}>
           <Link to={`/members/${m.handle}`} className="flex h-full items-center gap-3 border border-line p-3 transition hover:border-tungsten/60">
-            <span className="relative shrink-0"><Avatar member={m} size="lg" /><OnlineDot memberId={m.id} /></span>
+            <span className="relative shrink-0"><Avatar member={m} size="lg" onlineDot={false} /><OnlineDot memberId={m.id} /></span>
             <span className="min-w-0">
               <span className="block break-words font-medium">{m.displayName}</span>
               <RoleLine roles={m.roles} size="sm" linked={false} />
@@ -197,6 +222,8 @@ export function DiscoverPage() {
             const Body = BODIES[s.id];
             return Body ? <section key={s.id} aria-labelledby={`discover-${s.id}`}><Card className="p-5"><h2 id={`discover-${s.id}`} className="mb-4 font-display text-2xl">{discoverySectionTitle(s)}</h2><Body /></Card></section> : null;
           })}
+          {/* Independent Crews (Dec 2, 2026): "Crews near you" and "Crews looking for you", each hidden when empty. */}
+          <CrewDiscoverRows />
         </div>
       )}
       {editing && data && <DiscoveryEditor sections={data} onClose={() => setEditing(false)} />}

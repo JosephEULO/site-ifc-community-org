@@ -8,6 +8,7 @@ import {
 } from '@/core/challenges';
 import { Avatar, Button, ButtonLink, Card, EmptyState, ErrorList, fieldLabelClass, inputClass, Notice, Skeleton } from '@/design-system';
 import { ChallengeFormDialog } from './ChallengeFormDialog';
+import { CrewEnterAs, CrewOnEntry } from '@/features/crews/CrewEnterAs';
 import { useT } from '@/core/i18n';
 import { ChallengesGate, kindLabel, PhaseBadge, PlainText, useChallenges, when } from './ChallengeParts';
 
@@ -106,6 +107,8 @@ function EntryForm({ challenge: c, mine }: { challenge: Challenge; mine: Challen
   const [filmUrl, setFilmUrl] = useState(mine?.filmUrl ?? '');
   const [scriptFile, setScriptFile] = useState<File | null>(null);
   const [rights, setRights] = useState(Boolean(mine));
+  // Independent Crews: a crew's Producer or a Co-lead can enter for the crew.
+  const [crewId, setCrewId] = useState(mine?.crew?.id ?? '');
   const [errors, setErrors] = useState<string[]>([]);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -116,11 +119,12 @@ function EntryForm({ challenge: c, mine }: { challenge: Challenge; mine: Challen
       <form className="flex flex-col gap-3" onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
-        const r = await submitChallengeEntry(viewer, c.id, { title, logline, credits, filmUrl, scriptFile, rightsConfirmed: rights });
+        const r = await submitChallengeEntry(viewer, c.id, { title, logline, credits, filmUrl, scriptFile, rightsConfirmed: rights, crewId });
         setBusy(false);
         setErrors(r.ok ? [] : r.errors); setSaved(r.ok);
         if (r.ok) { setScriptFile(null); void refresh(); }
       }}>
+        <CrewEnterAs value={crewId} onChange={setCrewId} />
         <label className={fieldLabelClass}>{script ? t('EntryForm.scriptTitle') : t('EntryForm.filmTitle')}<input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} className={`${inputClass} mt-1 normal-case tracking-normal`} /></label>
         <label className={fieldLabelClass}>{t('EntryForm.logline')}<textarea value={logline} rows={2} maxLength={300} onChange={(e) => setLogline(e.target.value)} className={`${inputClass} mt-1 normal-case tracking-normal`} /></label>
         {script ? (
@@ -209,6 +213,7 @@ function EntryCard({ challenge: c, entry: e }: { challenge: Challenge; entry: Ch
       )}
       <h3 className="font-display text-xl">{e.title}</h3>
       {e.entrant && <Link to={`/members/${e.entrant.handle}`} className="flex items-center gap-2 self-start text-sm hover:text-tungsten"><Avatar member={e.entrant} size="sm" />{who}</Link>}
+      <CrewOnEntry crew={e.crew} />
       {e.logline && <p className="text-sm text-text/85">{e.logline}</p>}
       {e.credits && <p className="text-xs text-muted">{e.credits}</p>}
       {e.mine && <p className="text-xs text-tungsten">{t('EntryForm.yourEntry')}</p>}

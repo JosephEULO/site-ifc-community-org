@@ -27,7 +27,7 @@ describe('Live links', () => {
 });
 
 describe('Live rules (demo, as the database)', () => {
-  it('only the Super Admin, community moderators and a Space’s moderators go live', async () => {
+  it('only the Super Admin, community moderators and a Room’s moderators go live', async () => {
     const member = buildViewer('m-rosa');
     expect((await liveAccess(member, 'space-crew')).goLive).toBe(false);
     expect((await startSession(member, { spaceId: 'space-crew', kind: 'link', link: 'https://youtu.be/aqz-KE-bpKQ', title: 'Mine', description: '' })).ok).toBe(false);
@@ -96,7 +96,7 @@ describe('More providers (Joey, 2026-11-14)', () => {
 
 describe('Meetings (demo, as the database)', () => {
   const at = (h: number) => new Date(Date.now() + h * 3_600_000).toISOString();
-  it('wait until switched on; hosts are those who go live in the Space; scheduled meetings start later', async () => {
+  it('wait until switched on; hosts are those who go live in the Room; scheduled meetings start later', async () => {
     const admin = buildViewer('m-joseph');
     expect((await meetingAccess(admin, 'space-crew')).meetingsOn).toBe(false);
     expect((await scheduleMeeting(admin, { spaceId: 'space-crew', title: 'Table read', description: '', startsAt: null })).ok).toBe(false);

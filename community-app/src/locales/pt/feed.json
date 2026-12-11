@@ -33,9 +33,9 @@
     "all": "Todos os eventos"
   },
   "YourSpaces": {
-    "title": "Seus Espaços",
+    "title": "Suas Salas",
     "browse": "Explorar",
-    "none": "Você ainda não entrou em nenhum Espaço."
+    "none": "Você ainda não entrou em nenhuma Sala."
   },
   "LabTeaser": {
     "body": "Oficinas, desafios e sessões do <em>Rough Cuts</em>.",
@@ -55,7 +55,7 @@
     "public": "Público",
     "members": "Membros",
     "spaceOnly": "Só {{space}}",
-    "aSpaceOnly": "Só o Espaço"
+    "aSpaceOnly": "Só a Sala"
   },
   "PostCard": {
     "crashed": "Não foi possível mostrar este post.",
@@ -119,7 +119,7 @@
   "PostPage": {
     "unavailableTitle": "Este post não está disponível",
     "backHome": "Voltar para o início",
-    "unavailableBody": "Ele pode ter sido ocultado ou removido, ou está em um Espaço do qual você não faz parte.",
+    "unavailableBody": "Ele pode ter sido ocultado ou removido, ou está em uma Sala da qual você não faz parte.",
     "heading": "Post de {{name}}"
   },
   "OlderPosts": {

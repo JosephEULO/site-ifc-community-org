@@ -12,7 +12,7 @@
     "signInToSee": "Entre para ver esta página.",
     "notFound": "Guia não encontrado",
     "backHome": "Voltar ao início",
-    "aiNote": "Este é um guia de IA, não uma pessoa. Ele não tem poderes e não vê Espaços privados nem mensagens de outras pessoas.",
+    "aiNote": "Este é um guia de IA, não uma pessoa. Ele não tem poderes e não vê Salas privadas nem mensagens de outras pessoas.",
     "poweredByAi": "Guia da comunidade com IA",
     "chat": "Conversar",
     "whereActive": "Onde está ativo",
@@ -23,7 +23,7 @@
   "StartChat": {
     "openChat": "Abrir sua conversa com {{name}}",
     "firstMessage": "Sua primeira mensagem para {{name}}",
-    "placeholder": "Pergunte sobre o site, um Espaço ou por onde começar. Nunca compartilhe senhas ou números de cartão.",
+    "placeholder": "Pergunte sobre o site, uma Sala ou por onde começar. Nunca compartilhe senhas ou números de cartão.",
     "aiWrites": "Uma IA escreve as respostas.",
     "reachPerson": "Você sempre pode falar com uma pessoa pela <a>Ajuda</a>."
   },
@@ -291,5 +291,14 @@
     "cardsIn": "Cartões na {{column}}",
     "dropHere": "Solte uma seção aqui",
     "drag": "Arrastar {{name}}, {{place}}"
+  },
+  "PicturesSection": {
+    "title": "Banner e foto",
+    "introOwn": "O banner largo no topo do seu perfil, os slides dele e a sua foto de perfil. Cada mudança é salva assim que você escolhe.",
+    "introStaff": "O banner, os slides e a foto de perfil de {{name}}. Cada mudança é salva assim que você escolhe e fica registrada.",
+    "ownerYour": "seu",
+    "ownerOf": "de {{name}}",
+    "showPicture": "Mostrar a foto de perfil sobre o banner",
+    "showPictureHint": "Ativado por padrão. Desativado: o banner aparece sem a foto de perfil."
   }
 }
