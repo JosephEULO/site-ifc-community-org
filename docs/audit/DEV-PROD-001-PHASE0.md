@@ -391,3 +391,13 @@ The front-end `src/` has no hard-coded `-staging` or `-dev` API host; it uses `V
 4. Phase 0 step 4: a write-pause is needed, and it must also stop the crons (Q2, Q7).
 5. Clear or mark-as-sent the email, newsletter and push outboxes in rehearsal copies; decide which side sends the queue at cutover (Q6).
 6. Duet independently checks section C. H1 is fixed through a reviewed PR before G0a, or accepted in writing.
+
+## Phase 0 step 7: backups on (coordinator-reported, 2026-12-11)
+- **Done.** The owner set the secrets, and `nightly-d1-backup` ran on `main`.
+- Run `48850824413`, attempt 2, succeeded:
+  - export of 204 tables and 1,593 row statements, 108K gzipped
+  - uploaded to `ifc-db-backups/d1-staging/ifc-community-staging-2026-12-11T1849Z/` (`ifc-community-staging.sql.gz`, 109,136 bytes, plus `SHA256SUMS`)
+  - the re-downloaded copy passed its checksum
+- The coordinator confirmed both objects through the R2 API.
+- Attempt 1 failed at the upload with `SignatureDoesNotMatch`: a wrong R2 secret had been pasted. The owner re-entered it.
+- This engineer session did not see the run itself.
