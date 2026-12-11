@@ -46,6 +46,11 @@
     "exitLabel": "Sair de Ver como",
     "region": "Ver como"
   },
+  "Maintenance": {
+    "banner": "Voltamos em breve",
+    "bannerHint": "O Collective está em modo somente leitura por uma breve manutenção. Você pode navegar; as alterações estão pausadas.",
+    "region": "Manutenção"
+  },
   "BuildInfo": {
     "title": "Detalhes da versão. Toque para copiar.",
     "build": "Versão:",

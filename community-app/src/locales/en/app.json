@@ -46,6 +46,11 @@
     "exitLabel": "Exit View as",
     "region": "View as"
   },
+  "Maintenance": {
+    "banner": "Back soon",
+    "bannerHint": "The Collective is read-only for a short while for maintenance. You can look around; changes are paused.",
+    "region": "Maintenance"
+  },
   "BuildInfo": {
     "title": "Build details. Tap to copy.",
     "build": "Build:",

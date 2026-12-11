@@ -5,6 +5,7 @@
  * (#ifc_handoff=...), swapped here for a session and then wiped from the address bar.
  */
 import { viewAsLevelForCall } from '../viewAs';
+import { noteMaintenanceRefusal } from './maintenance';
 
 const TOKEN_KEY = 'ifc.dataSession';
 
@@ -90,6 +91,8 @@ export async function call<T>(path: string, init: { method?: string; body?: unkn
   // Not while viewing the site as a Visitor: those answers ask to sign in on purpose, and the session is fine.
   if (res.status === 401 && token && viewing['X-View-As'] !== 'visitor') setSessionToken(null);
   const error = String(body?.error ?? body?.result ?? 'server_error');
+  // The maintenance write-pause: the bar at the top says the Collective is read-only for now.
+  noteMaintenanceRefusal(error);
   const errors = Array.isArray(body?.errors) ? body.errors.map(String) : [plainError(error)];
   return { ok: false, error: { status: res.status, error, errors, ...(typeof body?.reason === 'string' ? { reason: body.reason } : {}) } };
 }
@@ -131,5 +134,6 @@ const PLAIN: Record<string, string> = {
   invalid: 'Check the email address and the code.',
   expired: 'That code has expired. Ask for a new one.',
   wrong_code: 'That code isn’t right. Check the email and try again.',
+  read_only_maintenance: 'The Collective is read-only for a short while for maintenance. You can still look around; changes are paused. We’ll be back soon.',
 };
 export const plainError = (code: string) => PLAIN[code] ?? 'Something went wrong. Try again.';
