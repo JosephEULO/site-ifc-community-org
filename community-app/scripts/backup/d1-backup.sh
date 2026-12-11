@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+# Nightly backup of the Cloudflare D1 database ifc-community-staging (DEV-OPS-006, owner-approved 2026-12-11).
+# Run by .github/workflows/nightly-d1-backup.yml. See README.md in this folder for the token and the restore.
+#
+# What it does, stopping on the first error:
+#   1. exports the database with `wrangler d1 export --remote` (export only: no execute, no migrations)
+#   2. checks the export looks like a D1 dump, gzips it and writes SHA256SUMS
+#   3. uploads <db>-YYYY-MM-DDTHHMMZ/ (<db>.sql.gz + SHA256SUMS) to R2 under R2_PREFIX/
+#   4. downloads it again and checks the checksums
+#   5. deletes copies under R2_PREFIX/ older than RETENTION_DAYS, judged by the date in the folder name.
+#      Only folders named exactly <db>-YYYY-MM-DDTHHMMZ/ directly under R2_PREFIX/ are ever deleted.
+#
+# Nothing it prints contains row data, credentials or the export's signed download link: wrangler's own output
+# goes to a file in the temporary folder and only its lines without a URL are shown. The export lives only in that
+# temporary folder (mode 700), which is removed on exit.
+#
+# Settings (environment):
+#   CLOUDFLARE_ACCOUNT_ID    account that owns the database and the bucket. Required.
+#   CLOUDFLARE_API_TOKEN     token with D1 Edit on that account (wrangler reads it). Required unless DRY_RUN=1.
+#   R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY
+#                            R2 token with Object Read & Write on the bucket. Required unless DRY_RUN=1.
+#   D1_DATABASE              default ifc-community-staging
+#   R2_BUCKET                default ifc-db-backups
+#   R2_PREFIX                default d1-staging (letters, digits and dashes only)
+#   RETENTION_DAYS           default 14
+#   WRANGLER                 wrangler command (default: wrangler on PATH). The workflow points it at 4.165.0.
+#   DRY_RUN=1                export, check and gzip only; print what would be uploaded and deleted, change nothing.
+set -euo pipefail
+umask 077
+
+: "${CLOUDFLARE_ACCOUNT_ID:?Set CLOUDFLARE_ACCOUNT_ID}"
+DB="${D1_DATABASE:-ifc-community-staging}"
+BUCKET="${R2_BUCKET:-ifc-db-backups}"
+PREFIX="${R2_PREFIX:-d1-staging}"
+DAYS="${RETENTION_DAYS:-14}"
+DRY_RUN="${DRY_RUN:-0}"
+read -r -a WRANGLER_CMD <<< "${WRANGLER:-wrangler}"
+
+# The prefix and database name end up in delete paths, so they must be plain names.
+[[ "$PREFIX" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "R2_PREFIX must be letters, digits and dashes" >&2; exit 2; }
+[[ "$DB" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "D1_DATABASE must be letters, digits and dashes" >&2; exit 2; }
+[[ "$DAYS" =~ ^[0-9]+$ && "$DAYS" -ge 1 ]] || { echo "RETENTION_DAYS must be a whole number of days, at least 1" >&2; exit 2; }
+if [ "$DRY_RUN" != "1" ]; then
+  : "${CLOUDFLARE_API_TOKEN:?Set CLOUDFLARE_API_TOKEN}" "${R2_ACCESS_KEY_ID:?Set R2_ACCESS_KEY_ID}" "${R2_SECRET_ACCESS_KEY:?Set R2_SECRET_ACCESS_KEY}"
+fi
+
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+stamp="$(date -u +%Y-%m-%dT%H%MZ)"
+name="$DB-$stamp"
+out="$work/$name"
+mkdir -p "$out"
+
+# Shows wrangler's progress lines but never a line with a link: the export result includes a signed URL that
+# downloads the whole database for an hour.
+show_log() { grep -v -i -E 'https?://|signed' "$1" | sed -e 's/[[:cntrl:]]\[[0-9;]*[A-Za-z]//g' || true; }
+
+echo "1. Exporting $DB (remote, read only)"
+if ! (cd "$work" && WRANGLER_SEND_METRICS=false "${WRANGLER_CMD[@]}" d1 export "$DB" --remote --output "$out/$DB.sql" \
+      > "$work/wrangler.log" 2>&1 < /dev/null); then
+  show_log "$work/wrangler.log"
+  echo "::error::wrangler d1 export failed" >&2
+  exit 1
+fi
+show_log "$work/wrangler.log"
+
+echo "2. Checking and compressing the export"
+sql="$out/$DB.sql"
+[ -s "$sql" ] || { echo "::error::The export is empty" >&2; exit 1; }
+tables="$(grep -c -E '^CREATE TABLE' "$sql" || true)"
+inserts="$(grep -c -E '^INSERT INTO' "$sql" || true)"
+[ "$tables" -gt 0 ] || { echo "::error::The export has no CREATE TABLE statements" >&2; exit 1; }
+gzip -9 -n "$sql"
+gzip -t "$sql.gz"
+(cd "$out" && sha256sum "$DB.sql.gz" > SHA256SUMS)
+echo "Export: $tables tables, $inserts row statements, $(du -h "$sql.gz" | cut -f1) compressed"
+
+export AWS_ACCESS_KEY_ID="${R2_ACCESS_KEY_ID:-}" AWS_SECRET_ACCESS_KEY="${R2_SECRET_ACCESS_KEY:-}" AWS_DEFAULT_REGION=auto
+s3=(aws s3 --endpoint-url "https://$CLOUDFLARE_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors)
+dest="s3://$BUCKET/$PREFIX/$name/"
+
+if [ "$DRY_RUN" = "1" ]; then
+  echo "3. DRY RUN: would upload $DB.sql.gz and SHA256SUMS to $dest, check them, then prune $PREFIX/ to $DAYS days"
+  exit 0
+fi
+
+echo "3. Uploading to R2 ($BUCKET/$PREFIX/$name/)"
+"${s3[@]}" cp "$out/$DB.sql.gz" "$dest$DB.sql.gz"
+"${s3[@]}" cp "$out/SHA256SUMS" "${dest}SHA256SUMS"
+
+echo "4. Checking the copy in R2"
+check="$work/check"
+mkdir -p "$check"
+"${s3[@]}" cp "$dest$DB.sql.gz" "$check/$DB.sql.gz"
+"${s3[@]}" cp "${dest}SHA256SUMS" "$check/SHA256SUMS"
+(cd "$check" && sha256sum -c SHA256SUMS --quiet)
+gzip -t "$check/$DB.sql.gz"
+
+echo "5. Removing copies older than $DAYS days from $PREFIX/"
+cutoff="$(date -u -d "-$DAYS days" +%Y-%m-%d)"
+pattern="^$DB-([0-9]{4}-[0-9]{2}-[0-9]{2})T[0-9]{4}Z/\$"
+removed=0
+while read -r dir; do
+  if [[ "$dir" =~ $pattern ]] && [[ "${BASH_REMATCH[1]}" < "$cutoff" ]] && [ "$dir" != "$name/" ]; then
+    "${s3[@]}" rm --recursive "s3://$BUCKET/$PREFIX/$dir"
+    echo "Removed $PREFIX/$dir"
+    removed=$((removed + 1))
+  fi
+done < <("${s3[@]}" ls "s3://$BUCKET/$PREFIX/" | awk '$1 == "PRE" { print $2 }')
+echo "Done: saved $PREFIX/$name/, removed $removed old copies"

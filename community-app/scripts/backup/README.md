@@ -13,6 +13,85 @@ To restore from R2, download a folder with
 `aws s3 cp --recursive s3://ifc-db-backups/staging/ifc-<date>/ ./ifc-<date> --endpoint-url https://<account id>.r2.cloudflarestorage.com`
 and follow the steps below.
 
+## Cloudflare D1 staging backup (DEV-OPS-006)
+
+Added on 2026-12-11 (owner-approved): every night at 07:37 UTC the workflow
+`.github/workflows/nightly-d1-backup.yml` exports the D1 database `ifc-community-staging`
+(`a583391c-4574-4c92-834f-be8beb5f3f9b`) with wrangler 4.165.0, gzips it and uploads it to the same
+private R2 bucket `ifc-db-backups` under `d1-staging/`, keeping 14 days. Each night makes one folder,
+`d1-staging/ifc-community-staging-YYYY-MM-DDTHHMMZ/`, holding `ifc-community-staging.sql.gz` and
+`SHA256SUMS`. The copy is downloaded again and its checksum checked before old folders are pruned.
+Only folders named like that, directly under `d1-staging/`, are ever deleted; `staging/` and `dev/`
+are never touched.
+
+It only exports: no `d1 execute`, no migrations. The export stays in a temporary folder on the runner
+and never goes to the log or an artifact. Wrangler prints a one-hour signed download link for the
+export; the script hides every line with a link, so the log shows counts and sizes only. The script
+is `d1-backup.sh`; `d1-backup.test.sh` tests it offline with fake `wrangler` and `aws` commands, and
+the workflow runs that test before each backup.
+
+### Secrets (the owner creates them; the workflow does nothing, green, until all four exist)
+
+They can be repository secrets or secrets of the `staging` environment, which the job uses.
+
+| Secret | What it is |
+|---|---|
+| `CLOUDFLARE_ACCOUNT_ID` | Already saved. |
+| `CLOUDFLARE_D1_BACKUP_TOKEN` | A new Cloudflare API token, used only for this export (see below). |
+| `R2_BACKUP_ACCESS_KEY_ID`, `R2_BACKUP_SECRET_ACCESS_KEY` | The R2 token the nightly Supabase backup already uses: **Object Read & Write**, applied to the bucket `ifc-db-backups` only. Reuse it if it exists. |
+
+### The minimum token for `CLOUDFLARE_D1_BACKUP_TOKEN`
+
+Create it in the Cloudflare dashboard (Manage Account, Account API Tokens, Create Token, Custom token;
+or My Profile, API Tokens) with exactly:
+
+- **Permissions:** `Account` / `D1` / `Edit`. Nothing else.
+- **Account Resources:** Include, the IFC account (`e5fc62d2ad0478b458680cf84506d647`) only.
+- **Client IP filtering:** none (GitHub's runners have no fixed address).
+- **TTL:** optional; if you set an end date, put a reminder to rotate it.
+
+Why Edit and not Read: Cloudflare's D1 docs (Debug D1, "Error 10000 and token permissions") say the
+export API "requires D1 Write permission because it locks the database until the export completes";
+a D1 Read token fails with error 10000. In the token form that permission is shown as **D1 Edit**
+(`D1:Edit`). The same permission covers the database lookup by name that wrangler makes first
+(`GET /accounts/{id}/d1/database?name=…`, D1 Read is included in Edit). With `CLOUDFLARE_ACCOUNT_ID`
+set, wrangler needs no user or membership permission. D1 permissions cannot be narrowed to a single
+database, so this token could in principle write to any D1 database in the account: keep it only in
+this secret, and the workflow only ever runs `wrangler d1 export`. (This list comes from Cloudflare's
+documentation and wrangler 4.165.0's source; it has not been tried against Cloudflare yet.)
+
+The first run is by hand: Actions, nightly-d1-backup, Run workflow (on `main`), then check that a
+folder appears under `d1-staging/` in the bucket. If the `staging` environment ever gets required
+reviewers, the nightly run will wait for approval each night.
+
+### Restoring a D1 backup
+
+Restore into a **new, empty** D1 database, never over `ifc-community-staging` itself (for a recent
+mistake on the live database, D1 Time Travel is the first tool: `wrangler d1 time-travel restore`).
+
+1. Download the folder you want and check it (the R2 token above, or the dashboard):
+
+   ```
+   aws s3 cp --recursive s3://ifc-db-backups/d1-staging/ifc-community-staging-<date>/ ./d1-restore \
+     --endpoint-url https://<account id>.r2.cloudflarestorage.com
+   cd d1-restore && sha256sum -c SHA256SUMS && gunzip ifc-community-staging.sql.gz
+   ```
+
+2. Create an empty database and load the file into it (needs a token or login with D1 Edit):
+
+   ```
+   npx wrangler@4.165.0 d1 create ifc-community-restore
+   npx wrangler@4.165.0 d1 execute ifc-community-restore --remote --file ./ifc-community-staging.sql
+   ```
+
+   The dump already contains the schema and the `d1_migrations` table, so do not run migrations on it
+   first. To look at it locally instead, load it into a plain SQLite file:
+   `sqlite3 restore.db < ifc-community-staging.sql`.
+3. Compare row counts of a few tables with the live database, then, only if you mean to switch over,
+   point the Worker's `d1_databases` binding at the new database id and redeploy through the usual
+   gated staging workflow.
+4. Delete the local `.sql` file when done: it holds member data.
+
 ## What a backup is
 
 Each night `backup.sh` makes one folder, `ifc-YYYY-MM-DDTHHMMZ`, holding:
