@@ -15,6 +15,34 @@
 5. **The UI on the pilot branch has nothing members use that main lacks** (B). The UI source is identical; `0009_film_synopsis.sql` was already dropped by owner decision and its column comes from `0022`.
 6. **Audit:** no Critical. One High (a front-end dependency advisory, `dompurify` 3.4.18 through `posthog-js`). Six Medium, including test and preview origins trusted by the live data API and an unnotified Super Admin account-takeover route.
 
+## Live values (coordinator-reported, read-only Cloudflare read, 2026-12-11; not read by this engineer session)
+| Where | Setting | Value |
+|---|---|---|
+| Pages `ifc-staging`, production env | `VITE_BACKEND` | `cloudflare` |
+| | `VITE_FUNCTIONS_BACKEND` | `cloudflare` |
+| | `VITE_MEDIA_BACKEND` | `r2` |
+| | `VITE_PRESENCE_BACKEND`, `VITE_STRIPE_WEBHOOK_BACKEND` | not set |
+| `ifc-media-staging` | `MEDIA_AUTH` | `data` |
+| | `APP_ORIGINS` | `https://community.theindiefilmcollective.org`, `https://ifc-staging.pages.dev`, `http://localhost:5173` |
+| `ifc-data-staging` | `PASSKEY_RP_ID` | `theindiefilmcollective.org` |
+| | `PASSKEY_ORIGINS`, `APP_ORIGIN` | `https://community.theindiefilmcollective.org` |
+| | `DAILY_UPKEEP` | `off` |
+| | `ALLOWED_ORIGINS` | `community.`, `ifc-staging.pages.dev`, `www.`, apex, `studio.`, `card.`, `cloud-save-test.ifc-member-card.pages.dev`, `festivals.`, `signin-preview.ifc-festivals.pages.dev` (all `https://`) |
+
+What these values mean for the answers below:
+- **Q1 (data API and media):** the live app talks to the data Worker (`VITE_BACKEND=cloudflare`). The media Worker asks the data Worker (`MEDIA_AUTH=data`), so neither reads Supabase today. Production must set the same values explicitly.
+- **Q1 (functions Worker):** `VITE_FUNCTIONS_BACKEND=cloudflare` routes Supabase-client `functions.invoke` calls to the functions Worker (`src/core/api/functionsRouter.ts:28-29`), and that Worker is Supabase-backed. With `VITE_BACKEND=cloudflare` the Supabase-client paths sampled are guarded by `BACKEND` checks, so members should not reach it: `src/core/live/index.ts:19-24`, `src/core/legal/index.ts:135`, `src/core/services/config.ts:69-77`, `src/core/services/humanPass.ts:14,24`, `src/features/account/ModuleSync.tsx:16-19`. Not every module was checked. **Recommendation:** production leaves `VITE_FUNCTIONS_BACKEND` and `VITE_FUNCTIONS_URL` unset and does not build `ifc-functions-prod` or `ifc-scheduler-prod`, unless a full check finds a live caller.
+- **Presence:** `VITE_PRESENCE_BACKEND` unset does not matter. With `VITE_BACKEND=cloudflare` the app uses the data Worker's `/presence` directly (`src/core/community/index.ts:17-19`).
+- **Stripe webhook:** `VITE_STRIPE_WEBHOOK_BACKEND` unset does not matter, because the address comes from the data service when it is configured (`src/core/billing/index.ts:64`).
+- **Turnstile:** `src/core/services/config.ts:77` forces Turnstile off in the app's cached config on the Cloudflare backend. This is relevant to audit finding L1. Whether the data API's own Turnstile check still applies is not verified.
+- **M1 and the media `APP_ORIGINS`:** the live values confirm M1. The live media `APP_ORIGINS` also includes `http://localhost:5173` and `ifc-staging.pages.dev`; production must list `community.` only.
+- **D3:** keeping `PASSKEY_RP_ID=theindiefilmcollective.org` keeps member passkeys working.
+
+### D4 correction
+- The owner's intent "members sign in once at cutover" is achieved by **not copying the `sessions` table**, or by emptying it in production after the import. Changing `AUTH_SECRET` does not do it.
+- Production still gets a **new** `AUTH_SECRET`; that only cancels sign-ins in progress.
+- If `sessions` is ever copied, empty staging's `sessions` table in Phase 5.
+
 ## A. Answers to Q1–Q7 and Q11
 
 ### Q1. Does main still read Supabase?
@@ -357,9 +385,9 @@ No IDOR was found in the sampled routes. Unsampled routes are not verified.
 The front-end `src/` has no hard-coded `-staging` or `-dev` API host; it uses `VITE_DATA_URL`, `VITE_MEDIA_URL` and `VITE_FUNCTIONS_URL`.
 
 ## Open items for the coordinator
-1. Read the live values of `VITE_BACKEND`, `VITE_FUNCTIONS_BACKEND`, `VITE_PRESENCE_BACKEND` and `VITE_STRIPE_WEBHOOK_BACKEND` on Pages, and of `MEDIA_AUTH` on `ifc-media-staging` (Q1).
+1. Done: live values coordinator-reported (see "Live values"). Remaining: a full check that nothing in the app calls the functions Worker with `VITE_BACKEND=cloudflare`, before deciding not to build `ifc-functions-prod` and `ifc-scheduler-prod`.
 2. Confirm that every pre-R2 media file is in R2 (Q1 and Q11).
-3. Reword D4: members' sign-in at cutover depends on copying `sessions`, not on `AUTH_SECRET` (Q3).
+3. D4 corrected (see "D4 correction"): not copying `sessions` signs members in once; production still gets a new `AUTH_SECRET`.
 4. Phase 0 step 4: a write-pause is needed, and it must also stop the crons (Q2, Q7).
 5. Clear or mark-as-sent the email, newsletter and push outboxes in rehearsal copies; decide which side sends the queue at cutover (Q6).
 6. Duet independently checks section C. H1 is fixed through a reviewed PR before G0a, or accepted in writing.
