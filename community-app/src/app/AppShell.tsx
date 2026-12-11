@@ -36,6 +36,7 @@ import { useT } from '@/core/i18n';
 import { useNavLabels } from './navLabels';
 import { useSession } from '@/core/auth/session';
 import { ViewAsBanner, ViewAsSync } from './ViewAs';
+import { MaintenanceBanner } from './MaintenanceBanner';
 import { PendingCheckInRedirect } from '@/features/engagement/pendingCheckIn';
 import { ChapterSiteGate, useChapterSite } from '@/features/chapters/ChapterSite';
 import { onboardingUrl } from '@/core/chapters/site';
@@ -199,6 +200,8 @@ export function AppShell() {
       </a>
       {/* View as a member level: the gold bar pinned above every page while a Super Admin views the site as a level. */}
       <QuietBoundary name="ViewAsBanner"><ViewAsBanner /></QuietBoundary>
+      {/* The maintenance write-pause: "Back soon", read-only, while the data service refuses changes. */}
+      <QuietBoundary name="MaintenanceBanner"><MaintenanceBanner /></QuietBoundary>
       {BACKEND === 'mock' && <DemoBanner />}
       <div className={clsx('mx-auto flex', studio ? 'max-w-[1600px]' : 'max-w-[1400px]')}>
         {/* Desktop sidebar */}

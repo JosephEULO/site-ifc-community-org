@@ -25,7 +25,8 @@ export async function applyViewAs(request, env, actor) {
   return Object.freeze({ id: actor.id, role: 'member', signedIn: true, viewAs: want });
 }
 
-export async function resolveActor(request, env) {
+/** extend: false skips the rolling extension (the maintenance write-pause, when nothing may be written). */
+export async function resolveActor(request, env, { extend = true } = {}) {
   const auth = request.headers.get('Authorization') || '';
   const m = /^Bearer ([A-Za-z0-9_\-\.]{32,512})$/.exec(auth);
   if (!m) return VISITOR;
@@ -36,7 +37,7 @@ export async function resolveActor(request, env) {
   ).bind(hash).first();
   if (!row) return VISITOR; // no session, an ended one, or a demo person's or AI guide's (they never sign in)
   // Rolling 30-day sessions: extended at most about twice a month, so reads rarely cost a write.
-  if (row.expires_at < new Date(Date.now() + 15 * 86400e3).toISOString()) {
+  if (extend && row.expires_at < new Date(Date.now() + 15 * 86400e3).toISOString()) {
     await env.DB.prepare('update sessions set expires_at = ?2 where token_hash = ?1')
       .bind(hash, new Date(Date.now() + 30 * 86400e3).toISOString()).run();
   }

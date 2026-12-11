@@ -17,6 +17,20 @@ Addresses the front site will use (same JSON as today):
 - `POST /onboarding-signup` (body: the ten card fields; answers `{"result": "ok" | "off" | "invalid" | "slow_down" | "busy"}`)
 - `GET /front-site-settings` (answers `{"sections": {...}, "hero": {...}}`, cached for a minute)
 
+## Maintenance write-pause (MAINTENANCE_MODE)
+
+For a data copy or cutover (DEV-PROD-001 Phase 0 step 4), set the Worker variable `MAINTENANCE_MODE` to `on`.
+While it is on:
+- every route that changes data answers **503** `{ "error": "read_only_maintenance" }` with `Retry-After: 900`:
+  every non-GET route (sign-in, code sending, sign-out, uploads via `/media/can-upload`, Stripe webhooks, `/senders/run`
+  and the rest) and the GET sign-in routes that store state (`/auth/google|facebook/start`, their callbacks, `/auth/apple/start`).
+  A few POSTs that only read still answer (`src/maintenance.js`, `PAUSE_READS`), so pictures, videos and names keep loading;
+- reads keep working, and sessions are not extended;
+- `scheduled()` runs no job on any cron (emails, pushes, newsletter, guides, front-site sign-ups, daily upkeep);
+- `GET /maintenance` answers `{ "read_only": true, "message": ... }`; the app shows a "Back soon" bar.
+
+Any other value, or none, changes nothing. Turning it off resumes everything; queued emails and pushes then go out.
+
 ## The data move from Supabase (tools/move-data)
 
 - `migrations/0006_full_schema.sql`: every Supabase table in D1 (153 new, plus missing columns on the 5 above).

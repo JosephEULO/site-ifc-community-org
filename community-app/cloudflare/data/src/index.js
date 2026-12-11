@@ -47,6 +47,7 @@ import { overviewRoutes } from './modules/overview.js';
 import { senderRoutes, runScheduled } from './modules/senders.js';
 import { legalRoutes } from './modules/legal.js';
 import { handlePresence, PresenceRoom } from './presence.js';
+import { maintenanceOn, routeWrites, maintenanceResponse, maintenanceStatus } from './maintenance.js';
 
 export { PresenceRoom };
 
@@ -59,19 +60,30 @@ export const router = createRouter([...coreRoutes, ...authRoutes, ...signinMoreR
 export default {
   // The scheduled jobs (piece 11): emails, the newsletter and pushes every minute, guide jobs every 10 minutes, the daily
   // upkeep once a day. Each run is one of wrangler.jsonc's crons.
-  async scheduled(event, env, ctx) { ctx.waitUntil(runScheduled(env, event.cron)); },
+  // While MAINTENANCE_MODE is on (the write-pause), no job runs: they all write to D1 or send emails and pushes.
+  async scheduled(event, env, ctx) {
+    if (maintenanceOn(env)) { console.log(`maintenance: skipped scheduled jobs for ${event.cron}`); return; }
+    ctx.waitUntil(runScheduled(env, event.cron));
+  },
   async fetch(request, env) {
     const cors = corsHeaders(request, env);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const url = new URL(request.url);
+    const paused = maintenanceOn(env);
+    // Read by the app on start, so it can say the Collective is read-only before anyone tries a change.
+    if (url.pathname === '/maintenance' && request.method === 'GET') {
+      const res = maintenanceStatus(env); for (const [k, v] of Object.entries(cors)) res.headers.set(k, v); return res;
+    }
     // Who's online is a WebSocket handed to the presence Durable Object; it isn't a JSON route.
     if (url.pathname === '/presence' && request.method === 'GET') return handlePresence(request, env);
     const { route, params, pathFound, badPath } = router.match(request.method, url.pathname);
     const send = (res) => { for (const [k, v] of Object.entries(cors)) res.headers.set(k, v); return res; };
     if (badPath) return send(json({ error: 'bad_path' }, 400));
     if (!route) return send(json({ error: pathFound ? 'method_not_allowed' : 'not_found' }, pathFound ? 405 : 404));
+    // The write-pause: every change is refused before anything is read or written; sessions aren't extended either.
+    if (paused && routeWrites(request.method, route.path)) return send(maintenanceResponse());
     try {
-      const actor = await applyViewAs(request, env, await resolveActor(request, env));
+      const actor = await applyViewAs(request, env, await resolveActor(request, env, { extend: !paused }));
       // Viewing as a member level is look-only: every change is refused, except a few questions that only read.
       if (actor.viewAs && request.method !== 'GET' && !VIEW_AS_READS.has(route.path)) {
         return send(json({ error: 'viewing_as', errors: [actor.viewAs === 'visitor' ? "You're viewing the site as a visitor. Exit View as to make changes." : "You're viewing the site as a member. Exit View as to make changes."] }, 403));

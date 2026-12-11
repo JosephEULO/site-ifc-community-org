@@ -46,6 +46,11 @@
     "exitLabel": "Quitter Voir en tant que",
     "region": "Voir en tant que"
   },
+  "Maintenance": {
+    "banner": "De retour bientôt",
+    "bannerHint": "Le Collective est en lecture seule pendant une courte maintenance. Vous pouvez consulter le site ; les modifications sont suspendues.",
+    "region": "Maintenance"
+  },
   "BuildInfo": {
     "title": "Détails de la version. Touchez pour copier.",
     "build": "Version :",
