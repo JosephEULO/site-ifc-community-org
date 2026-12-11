@@ -1,0 +1,115 @@
+{
+  "Reasons": {
+    "spam": {
+      "label": "Spam ou arnaque",
+      "hint": "Publicités, fausses offres, ou la même chose publiée encore et encore."
+    },
+    "harassment": {
+      "label": "Harcèlement ou intimidation",
+      "hint": "Attaques, insultes ou acharnement contre quelqu’un."
+    },
+    "hate": {
+      "label": "Haine ou discrimination",
+      "hint": "Envers des personnes pour ce qu’elles sont."
+    },
+    "sexual": {
+      "label": "Contenu sexuel",
+      "hint": "Nudité ou contenu sexuel qui n’a pas sa place ici."
+    },
+    "violence": {
+      "label": "Violence ou menaces",
+      "hint": "Menacer de faire du mal ou y inciter."
+    },
+    "privacy": {
+      "label": "Informations privées",
+      "hint": "L’adresse, le numéro de téléphone ou l’image de quelqu’un partagés sans son accord."
+    },
+    "copyright": {
+      "label": "L’œuvre de quelqu’un d’autre sans autorisation",
+      "hint": "Images, musique ou textes utilisés sans crédit ni autorisation."
+    },
+    "other": {
+      "label": "Autre chose",
+      "hint": "Expliquez à la modération ce qui ne va pas."
+    }
+  },
+  "ModerationPage": {
+    "modsOnly": "Réservé à la modération",
+    "modsOnlyHelp": "La file de modération est réservée aux modérateurs de la communauté, aux modérateurs de Salon et aux Super Admins.",
+    "eyebrow": "Soin de la communauté",
+    "title": "File de modération",
+    "intro": "Publications et commentaires signalés, les plus anciens d’abord. Les auteurs des signalements ne sont pas nommés. Chaque décision est inscrite au journal d’audit.",
+    "introSpaces": "Publications et commentaires signalés dans les Salons que vous modérez, les plus anciens d’abord. Les auteurs des signalements ne sont pas nommés. Chaque décision est inscrite au journal d’audit.",
+    "open": "Signalements ouverts",
+    "nothing": "Rien à examiner",
+    "nothingHelp": "Aucun signalement ouvert pour le moment."
+  },
+  "QueueItem": {
+    "failed": "Un problème est survenu.",
+    "reports_one": "{{count}} signalement",
+    "reports_other": "{{count}} signalements",
+    "reported": {
+      "post": "Publication signalée",
+      "comment": "Commentaire signalé"
+    },
+    "firstReported": "premier signalement {{ago}}",
+    "alreadyHidden": "Déjà masqué",
+    "hasMedia": "La publication contient aussi une image ou une vidéo.",
+    "openPost": "Ouvrir la publication",
+    "openPostOfComment": "Ouvrir la publication de ce commentaire",
+    "reasons": "Motifs",
+    "auditNote": "Note pour le journal d’audit (facultatif)",
+    "keepHidden": {
+      "post": "Garder la publication masquée",
+      "comment": "Garder le commentaire masqué"
+    },
+    "hide": {
+      "post": "Masquer la publication",
+      "comment": "Masquer le commentaire"
+    },
+    "dismiss": "Classer sans suite"
+  },
+  "ReportDialog": {
+    "pickReason": "Choisissez un motif.",
+    "tooLong": "La note doit faire moins de {{max}} caractères.",
+    "sayWhat": "Dites ce qui ne va pas, pour que la modération sache quoi regarder.",
+    "thanks": "Merci de nous avoir prévenus",
+    "thanksHelp": {
+      "post": "Un modérateur examinera cette publication. Vous recevrez une notification une fois que ce sera fait.",
+      "comment": "Un modérateur examinera ce commentaire. Vous recevrez une notification une fois que ce sera fait.",
+      "project": "Un modérateur va examiner ce projet. D’ici là, seuls son propriétaire et les modérateurs peuvent le voir. Vous recevrez une notification une fois que ce sera fait."
+    },
+    "title": {
+      "post": "Signaler cette publication",
+      "comment": "Signaler ce commentaire",
+      "project": "Signaler ce projet"
+    },
+    "description": {
+      "post": "Quel est le problème avec la publication de {{name}} ? La modération voit votre motif et votre note, pas votre nom.",
+      "comment": "Quel est le problème avec le commentaire de {{name}} ? La modération voit votre motif et votre note, pas votre nom.",
+      "project": "Quel est le problème avec le projet de {{name}} ? Les modérateurs voient votre raison et votre note, pas votre nom."
+    },
+    "reason": "Motif",
+    "noteRequired": "Ce que la modération devrait savoir",
+    "noteOptional": "Ce que la modération devrait savoir (facultatif)",
+    "characters": "{{n}}/{{max}} caractères",
+    "sending": "Envoi…",
+    "send": "Envoyer le signalement"
+  },
+  "ProjectReports": {
+    "title": "Projets signalés",
+    "empty": "Aucun projet signalé pour le moment.",
+    "reports_one": "{{count}} signalement",
+    "reports_other": "{{count}} signalements",
+    "reportedProject": "Projet signalé",
+    "firstReported": "premier signalement {{ago}}",
+    "alreadyHidden": "Déjà masqué",
+    "hiddenWaiting": "Masqué en attendant",
+    "byOwner": "de <a>{{name}}</a>",
+    "reasons": "Motifs",
+    "note": "Note pour le journal d’audit (facultatif)",
+    "keepHidden": "Garder le projet masqué",
+    "hide": "Masquer le projet",
+    "leaveUp": "Le laisser en ligne"
+  }
+}

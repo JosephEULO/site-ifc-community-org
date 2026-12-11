@@ -1,0 +1,101 @@
+{
+  "PageLoading": {
+    "label": "Loading page"
+  },
+  "Wordmark": {
+    "home": "Indie Film Collective home"
+  },
+  "Nav": {
+    "soon": "Soon"
+  },
+  "DemoBanner": {
+    "title": "Demo mode",
+    "body": "Prototype with mock data and test accounts. No real backend, uploads or sign-in."
+  },
+  "AppShell": {
+    "skip": "Skip to content",
+    "siteNavigation": "Site navigation",
+    "main": "Main",
+    "tagline": "Phase 1 prototype. A place where independent storytellers belong, collaborate, learn and share.",
+    "signIn": "Sign in",
+    "joinFree": "Join free",
+    "myProfile": "My profile",
+    "search": "Search the community",
+    "mainTabs": "Main tabs",
+    "more": "More",
+    "moreDescription": "Other sections of the community",
+    "moreSections": "More sections",
+    "footer": "Site footer"
+  },
+  "AccountSwitcher": {
+    "viewingAs": "Viewing as",
+    "switch": "Switch demo account",
+    "demoAccounts": "Demo accounts (not real sign-in)",
+    "profileSetup": "Profile setup",
+    "signInScreens": "Sign-in screens",
+    "signInScreensHint": "How the live site's sign-in looks"
+  },
+  "ViewAs": {
+    "menuLabel": "View as",
+    "visitor": "Visitor (signed out)",
+    "choose": "Choose a view",
+    "stop": "Stop viewing as {{level}}",
+    "banner": "Viewing as {{level}}",
+    "bannerHint": "Look only: changes are turned off.",
+    "exit": "Exit",
+    "exitLabel": "Exit View as",
+    "region": "View as"
+  },
+  "BuildInfo": {
+    "title": "Build details. Tap to copy.",
+    "build": "Build:",
+    "copied": "Copied build details",
+    "env": {
+      "preview": "Preview",
+      "staging": "Staging",
+      "live": "Live",
+      "development": "Development",
+      "test": "Test"
+    }
+  },
+  "Modules": {
+    "feed": "Home",
+    "discover": "Discover",
+    "spaces": "Rooms",
+    "lounge": "Lounge",
+    "lab": "Indie Film Lab",
+    "members": "Members",
+    "projects": "Projects",
+    "challenges": "Challenges",
+    "casting": "Casting calls",
+    "jobs": "Job board",
+    "screening": "Screening room",
+    "rough-cuts": "Rough Cuts",
+    "events": "Events",
+    "talent": "Actors & Crew",
+    "resources": "Resources",
+    "fiscal": "Fiscal Sponsorship",
+    "perks": "Member perks",
+    "connections": "Connections",
+    "messages": "Messages",
+    "moderation": "Moderation",
+    "support": "Support inbox",
+    "search": "Search",
+    "saved": "Saved",
+    "help": "Help",
+    "report-bug": "Report a bug",
+    "admin": "Admin",
+    "chapters": "Chapters",
+    "crews": "indie crews"
+  },
+  "ModulesShort": {
+    "lab": "Lab"
+  },
+  "NavGroups": {
+    "community": "Community",
+    "create": "Make and gigs",
+    "learn": "Level-Up",
+    "staff": "Staff",
+    "more": "More"
+  }
+}

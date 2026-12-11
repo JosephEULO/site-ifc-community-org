@@ -1,0 +1,74 @@
+{
+  "Kinds": {
+    "local_business": {
+      "label": "Commerce local",
+      "plural": "Commerces locaux"
+    },
+    "gear": {
+      "label": "Matériel",
+      "plural": "Matériel"
+    },
+    "screening": {
+      "label": "Projection",
+      "plural": "Projections"
+    },
+    "software": {
+      "label": "Logiciel",
+      "plural": "Logiciels"
+    },
+    "other": {
+      "label": "Autre",
+      "plural": "Autres"
+    }
+  },
+  "PerksGate": {
+    "signIn": "Connectez-vous pour voir les avantages membres",
+    "signInButton": "Se connecter",
+    "signInBody": "Les membres profitent de réductions chez des commerces locaux et des loueurs de matériel, et de places pour des projections réservées aux membres.",
+    "unavailable": "Cette page n’est pas disponible",
+    "home": "Retour à l’accueil",
+    "unavailableBody": "Elle a peut-être été déplacée, ou elle n’est pas ouverte pour le moment.",
+    "off": "Les avantages membres sont désactivés. Vous seul pouvez les voir pendant que vous les préparez ; les membres ne voient rien tant que vous n’activez pas le module.",
+    "adminModules": "Admin, Modules"
+  },
+  "PerksPage": {
+    "eyebrow": "Pour les membres",
+    "title": "Avantages membres",
+    "sample": "Avantages d’exemple",
+    "add": "Ajouter un avantage",
+    "intro": "Des réductions chez des commerces locaux et des loueurs de matériel, et des places pour des projections réservées aux membres. Les codes sont réservés aux membres : merci de ne pas les partager en dehors du Collectif.",
+    "kindFilter": "Type d’avantage",
+    "empty": "Aucun avantage pour l’instant",
+    "emptyStaff": "Ajoutez le premier avantage pour les membres.",
+    "emptyMember": "L’équipe ajoute les avantages ici. Revenez bientôt."
+  },
+  "PerkCard": {
+    "copyFailed": "Impossible de copier. Sélectionnez le code et copiez-le vous-même.",
+    "expired": "Expiré le {{date}}",
+    "until": "Jusqu’au {{date}}",
+    "hidden": "Masqué pour les membres",
+    "noLongerSeen": "Les membres ne le voient plus",
+    "code": "Code {{code}}",
+    "copy": "Copier le code",
+    "for": "pour {{title}}",
+    "get": "Profiter de l’avantage",
+    "confirmRemove": "Retirer « {{title}} » ?"
+  },
+  "PerkDialog": {
+    "editTitle": "Modifier {{title}}",
+    "description": "Les membres le voient dans Avantages membres. Indiquez un code, un lien, ou les deux.",
+    "title": "Titre",
+    "titlePlaceholder": "15 % de réduction sur les locations du week-end",
+    "partner": "Commerce ou partenaire",
+    "kind": "Type",
+    "how": "Comment ça marche",
+    "code": "Code",
+    "link": "Lien",
+    "where": "Où (facultatif)",
+    "wherePlaceholder": "Brooklyn, NY",
+    "lastDay": "Dernier jour (facultatif)",
+    "show": "L’afficher aux membres",
+    "save": "Enregistrer l’avantage",
+    "addPerk": "Ajouter l’avantage"
+  }
+}

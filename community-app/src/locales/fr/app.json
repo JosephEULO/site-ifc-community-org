@@ -1,0 +1,101 @@
+{
+  "PageLoading": {
+    "label": "Chargement de la page"
+  },
+  "Wordmark": {
+    "home": "Accueil de l’Indie Film Collective"
+  },
+  "Nav": {
+    "soon": "Bientôt"
+  },
+  "DemoBanner": {
+    "title": "Mode démo",
+    "body": "Prototype avec des données fictives et des comptes de test. Pas de vrai serveur, ni de téléversement, ni de connexion."
+  },
+  "AppShell": {
+    "skip": "Aller au contenu",
+    "siteNavigation": "Navigation du site",
+    "main": "Principal",
+    "tagline": "Prototype de la phase 1. Un lieu où les conteurs indépendants trouvent leur place, collaborent, apprennent et partagent.",
+    "signIn": "Se connecter",
+    "joinFree": "Inscription gratuite",
+    "myProfile": "Mon profil",
+    "search": "Rechercher dans la communauté",
+    "mainTabs": "Onglets principaux",
+    "more": "Plus",
+    "moreDescription": "Autres sections de la communauté",
+    "moreSections": "Autres sections",
+    "footer": "Pied de page du site"
+  },
+  "AccountSwitcher": {
+    "viewingAs": "Vu en tant que",
+    "switch": "Changer de compte de démo",
+    "demoAccounts": "Comptes de démo (pas de vraie connexion)",
+    "profileSetup": "Configuration du profil",
+    "signInScreens": "Écrans de connexion",
+    "signInScreensHint": "À quoi ressemble la connexion sur le vrai site"
+  },
+  "ViewAs": {
+    "menuLabel": "Voir en tant que",
+    "visitor": "Visiteur (non connecté)",
+    "choose": "Choisir une vue",
+    "stop": "Arrêter de voir en tant que {{level}}",
+    "banner": "Vue en tant que {{level}}",
+    "bannerHint": "Lecture seule : les modifications sont désactivées.",
+    "exit": "Quitter",
+    "exitLabel": "Quitter Voir en tant que",
+    "region": "Voir en tant que"
+  },
+  "BuildInfo": {
+    "title": "Détails de la version. Touchez pour copier.",
+    "build": "Version :",
+    "copied": "Détails de la version copiés",
+    "env": {
+      "preview": "Aperçu",
+      "staging": "Préproduction",
+      "live": "En ligne",
+      "development": "Développement",
+      "test": "Test"
+    }
+  },
+  "Modules": {
+    "feed": "Accueil",
+    "discover": "Découvrir",
+    "spaces": "Salons",
+    "lounge": "Lounge",
+    "lab": "Indie Film Lab",
+    "members": "Membres",
+    "projects": "Projets",
+    "challenges": "Défis",
+    "casting": "Castings",
+    "jobs": "Offres d’emploi",
+    "screening": "Salle de projection",
+    "rough-cuts": "Rough Cuts",
+    "events": "Événements",
+    "talent": "Acteurs et équipe",
+    "resources": "Ressources",
+    "fiscal": "Parrainage fiscal",
+    "perks": "Avantages membres",
+    "connections": "Relations",
+    "messages": "Messages",
+    "moderation": "Modération",
+    "support": "Boîte d’assistance",
+    "search": "Rechercher",
+    "saved": "Enregistrés",
+    "help": "Aide",
+    "report-bug": "Signaler un bug",
+    "admin": "Admin",
+    "chapters": "Antennes",
+    "crews": "indie crews"
+  },
+  "ModulesShort": {
+    "lab": "Lab"
+  },
+  "NavGroups": {
+    "community": "Communauté",
+    "create": "Créer et missions",
+    "learn": "Progresser",
+    "staff": "Équipe",
+    "more": "Plus"
+  }
+}

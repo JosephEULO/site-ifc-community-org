@@ -1,0 +1,207 @@
+{
+  "Extras": {
+    "steps": {
+      "profile": "Complétez votre profil",
+      "profileBody": "Ajoutez vos postes, une photo et vos travaux.",
+      "space": "Rejoignez un Salon",
+      "spaceBody": "Scénaristes, son, producteurs et plus encore.",
+      "event": "Venez à un événement",
+      "eventBody": "Ateliers, projections et rencontres.",
+      "join": "Rejoindre gratuitement",
+      "joinBody": "L’adhésion à la communauté est gratuite pour toujours.",
+      "look": "Parcourez les Salons",
+      "lookBody": "Découvrez de quoi parlent les membres.",
+      "see": "Voir les événements à venir"
+    },
+    "picture": "Photo de {{name}}",
+    "goHome": "Aller à l’accueil",
+    "editorTitle": "Sections de Découvrir",
+    "editorDescription": "Renommez ou masquez des sections. Jusqu’à {{max}} s’affichent à la fois. Dans la mise en page Studio, les sections principales gardent leur place d’origine ; l’ordre s’applique à la mise en page classique et aux sections du bas.",
+    "sectionTitle": "Titre de la section {{n}}",
+    "show": "Afficher {{title}}",
+    "up": "Monter {{title}}",
+    "down": "Descendre {{title}}",
+    "cancel": "Annuler",
+    "save": "Enregistrer les sections"
+  },
+  "V2": {
+    "kinds": {
+      "project": "Projet",
+      "event": "Événement",
+      "space": "Salon",
+      "casting": "Appel à casting"
+    },
+    "featuredNow": "À la une en ce moment",
+    "earlier": "Voir les sélections précédentes",
+    "more": "Voir plus de sélections",
+    "panelPhoto": "Photo du panneau {{label}}",
+    "includes": "Comprend :",
+    "close": "Fermer {{label}}",
+    "browseByCategory": "Parcourir par catégorie",
+    "viewProfile": "Voir le profil",
+    "seeking": "Recherche {{roles}}",
+    "challenge": "Défi",
+    "openProject": "Ouvrir le projet",
+    "activeProjects": "Projets en cours",
+    "moreTile_one": "+{{count}} de plus",
+    "moreTile_other": "+{{count}} de plus",
+    "moreIn": "dans {{label}}"
+  },
+  "Sections": {
+    "viewAll": "Tout voir",
+    "featuredFilmmaker": "Cinéaste à la une",
+    "viewProfile": "Voir le profil",
+    "kindProject": "Projet",
+    "kindChallenge": "Défi",
+    "viewProject": "Voir le projet",
+    "viewChallenge": "Voir le défi",
+    "featuredProjects": "Projets à la une",
+    "failed": "Ça n’a pas fonctionné.",
+    "openSpace": "Ouvrir {{name}}",
+    "open": "Ouvrir",
+    "joinSpaceLabel": "Rejoindre {{name}}",
+    "joining": "Inscription…",
+    "joinSpace": "Rejoindre le Salon",
+    "applyLabel": "Demander à rejoindre {{name}}",
+    "apply": "Demander à rejoindre",
+    "inviteOnly": "Sur invitation",
+    "tierAndUp": "{{tier}} et plus",
+    "paidMembers": "Membres payants",
+    "upgrade": "Passer à l’offre supérieure",
+    "joinCollective": "Rejoindre le Collectif",
+    "members": " membres",
+    "joinRsvp": "Rejoindre pour réserver",
+    "onWaitlist": "Sur liste d’attente",
+    "going": "Vous y allez",
+    "leaveWaitlist": "Quitter la liste d’attente",
+    "cancelRsvp": "Annuler la réservation",
+    "closed": "Inscriptions fermées",
+    "waitlist": "Liste d’attente",
+    "signUp": "S’inscrire",
+    "rsvp": "Réserver",
+    "orRemote": "{{place}} ou à distance",
+    "remote": "À distance",
+    "rolesOpen": " • {{count}} postes ouverts",
+    "paid": "Rémunéré",
+    "unpaid": "Non rémunéré",
+    "viewDetails": "Voir les détails",
+    "workshop": "Atelier",
+    "details": "Détails",
+    "resourceLibrary": "Bibliothèque de ressources • {{category}}",
+    "resource": "Ressource",
+    "openLibrary": "Ouvrir la bibliothèque",
+    "crewCall": "Recherche d’équipe",
+    "paidGig": "Mission rémunérée",
+    "viewJob": "Voir l’offre"
+  },
+  "Page": {
+    "tabs": {
+      "all": "Tout",
+      "people": "Personnes",
+      "projects": "Projets",
+      "spaces": "Salons",
+      "events": "Événements",
+      "opportunities": "Opportunités",
+      "resources": "Ressources"
+    },
+    "seekingOne": "Recherche {{role}}",
+    "titles": {
+      "near": "Personnes à rencontrer",
+      "spaces": "Salons actifs",
+      "events": "Événements à venir",
+      "calls": "Appels à casting",
+      "welcome": "Bien démarrer",
+      "posts": "Meilleures publications de la semaine"
+    },
+    "groups": {
+      "actors": {
+        "tagline": "Trouver des talents",
+        "description": "Interprètes pour l’écran, la scène et le micro, des premiers rôles à la figuration, en passant par le doublage et les cascades."
+      },
+      "above-the-line": {
+        "tagline": "Réaliser, produire, écrire",
+        "description": "Les postes créatifs et de direction clés qui guident un film du développement jusqu’à l’écran."
+      },
+      "below-the-line": {
+        "tagline": "Équipe technique et départements",
+        "description": "L’équipe et les départements qui fabriquent l’image et le son, sur le plateau et en postproduction."
+      }
+    },
+    "notes": {
+      "creators": "Showrunners",
+      "development": "Scénario, histoire, montage du projet",
+      "production": "Assistants réalisateurs, coordinateurs, assistants de production"
+    },
+    "browseGroup": "Parcourir {{group}}",
+    "tiles": {
+      "spaces": {
+        "label": "Salons",
+        "tagline": "Rejoindre une communauté",
+        "browse": "Parcourir les Salons",
+        "description": "Des communautés au sein du Collectif autour d’un métier, d’un lieu ou d’un projet. Rejoignez-en une pour publier, discuter et faire des rencontres."
+      },
+      "projects": {
+        "label": "Projets",
+        "tagline": "Découvrir et collaborer",
+        "browse": "Parcourir les projets",
+        "description": "Les films et séries que réalisent les membres, et les personnes qu’ils recherchent."
+      },
+      "events": {
+        "label": "Événements",
+        "tagline": "Rencontrer, apprendre, réseauter",
+        "browse": "Parcourir les événements",
+        "description": "Projections, ateliers et rencontres, en ligne et dans toute la région."
+      },
+      "casting": {
+        "label": "Appels à casting",
+        "tagline": "Auditions et rôles",
+        "browse": "Parcourir les appels à casting",
+        "description": "Auditions et rôles publiés par les membres, rémunérés ou non."
+      },
+      "jobs": {
+        "label": "Offres d’emploi",
+        "tagline": "Emplois et missions rémunérées",
+        "browse": "Parcourir les offres d’emploi",
+        "description": "Missions rémunérées et recherches d’équipe pour les productions des membres."
+      }
+    },
+    "photoLabel": "En-tête Découvrir",
+    "title": "Découvrir",
+    "change": "Modifier les sections",
+    "joinFree": "Rejoindre gratuitement",
+    "intro": "Trouvez des personnes, des projets, des opportunités et tout ce qui se passe dans le Collectif.",
+    "show": "Afficher dans Découvrir",
+    "nothing": "Rien à découvrir pour l’instant",
+    "nothingBody": "Les nouveaux membres, projets et événements apparaîtront ici dès leur arrivée.",
+    "jobBoard": "Offres d’emploi",
+    "learning": "Apprentissage et ressources",
+    "panel": {
+      "heading": {
+        "actors": "Interprètes",
+        "above-the-line": "Postes",
+        "below-the-line": "Départements",
+        "spaces": "Salons populaires",
+        "projects": "Projets en cours",
+        "events": "À venir",
+        "casting": "Rôles ouverts",
+        "jobs": "Missions ouvertes"
+      },
+      "members_one": "{{count}} membre",
+      "members_other": "{{count}} membres",
+      "roles_one": "{{count}} poste",
+      "roles_other": "{{count}} postes",
+      "departments_one": "{{count}} département",
+      "departments_other": "{{count}} départements",
+      "spaces_one": "{{count}} Salon",
+      "spaces_other": "{{count}} Salons",
+      "projects_one": "{{count}} projet",
+      "projects_other": "{{count}} projets",
+      "events_one": "{{count}} événement",
+      "events_other": "{{count}} événements",
+      "open_one": "{{count}} ouvert",
+      "open_other": "{{count}} ouverts",
+      "paid": "Rémunéré",
+      "unpaid": "Non rémunéré"
+    }
+  }
+}

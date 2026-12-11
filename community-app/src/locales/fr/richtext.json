@@ -1,0 +1,74 @@
+{
+  "newTab": "(s’ouvre dans un nouvel onglet)",
+  "Mention": {
+    "everyoneNotified": "Tous les membres ont été avertis"
+  },
+  "Embed": {
+    "videoFile": "Fichier vidéo",
+    "audioFile": "Fichier audio",
+    "siteVideo": "Vidéo {{site}}",
+    "siteAudio": "Audio {{site}}"
+  },
+  "MediaEmbed": {
+    "openOn": "Ouvrir sur {{site}}",
+    "watchOn": "Regarder sur {{site}}",
+    "openItsSite": "Ouvrir sur son site",
+    "watchItsSite": "Regarder sur son site",
+    "download": "Télécharger la vidéo",
+    "listenOn": "Écouter sur {{site}}",
+    "playOn": "Lire sur {{site}}",
+    "videoPlayer": "Lecteur vidéo {{site}}",
+    "audioPlayer": "Lecteur audio {{site}}"
+  },
+  "EmbedNodeView": {
+    "unsupported": "Lien non pris en charge",
+    "hidePreview": "Masquer l’aperçu",
+    "preview": "Aperçu",
+    "player": "lecteur"
+  },
+  "Case": {
+    "changedTo": "Changé en {{mode}}",
+    "upper": "MAJUSCULES",
+    "lower": "minuscules",
+    "title": "Majuscule À Chaque Mot",
+    "selectFirst": "Sélectionnez du texte pour changer la casse"
+  },
+  "RichTextEditor": {
+    "noPaste": "Impossible de coller des fichiers ici. Utilisez le bouton de pièce jointe pour les images ; partagez la vidéo et l’audio sous forme de lien.",
+    "noDrop": "Impossible de déposer des fichiers ici. Utilisez le bouton de pièce jointe pour les images ; partagez la vidéo et l’audio sous forme de lien.",
+    "found_one": "{{count}} personne trouvée. Utilisez les flèches haut et bas, puis Entrée pour identifier.",
+    "found_other": "{{count}} personnes trouvées. Utilisez les flèches haut et bas, puis Entrée pour identifier.",
+    "noMatch": "Personne à identifier ne correspond.",
+    "hintEmbeds": "Tapez @ pour identifier quelqu’un. Collez un lien vidéo ou audio seul sur une ligne pour ajouter un lecteur.",
+    "hint": "Tapez @ pour identifier quelqu’un.",
+    "charsLeft_one": "{{n}} caractère restant",
+    "charsLeft_other": "{{n}} caractères restants"
+  },
+  "Toolbar": {
+    "label": "Mise en forme",
+    "bold": "Gras",
+    "italic": "Italique",
+    "heading": "Titre",
+    "subheading": "Sous-titre",
+    "changeCase": "Changer la casse (MAJUSCULES, minuscules, Majuscule À Chaque Mot)",
+    "bullets": "Liste à puces",
+    "numbers": "Liste numérotée",
+    "quote": "Citation",
+    "editLink": "Modifier le lien",
+    "addLink": "Ajouter un lien",
+    "addEmbed": "Ajouter un lien vidéo ou audio"
+  },
+  "UrlPanel": {
+    "cantPlay": "Ce lien ne peut pas être lu. Utilisez {{sites}}.",
+    "badLink": "Utilisez une adresse web commençant par https://, ou un lien e-mail.",
+    "linkAddress": "Adresse du lien",
+    "embedLink": "Lien vidéo ou audio",
+    "addPlayer": "Ajouter le lecteur",
+    "removeLink": "Retirer le lien",
+    "worksWith": "Fonctionne avec {{sites}}."
+  },
+  "MentionList": {
+    "label": "Personnes à identifier",
+    "everyoneHint": "Avertit tous les membres qui peuvent voir ceci"
+  }
+}

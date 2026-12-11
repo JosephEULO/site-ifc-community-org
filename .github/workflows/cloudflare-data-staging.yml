@@ -1,0 +1,126 @@
+# Staging for the community data Worker (Cloudflare D1). Nothing here runs on an ordinary push.
+# Each step runs only when this commit is pushed to its own run/ branch, and each push needs Joey's yes:
+#
+#   run/d1-staging-dry-run  reads staging's Supabase (read only), translates every table, loads it into a
+#                           throwaway local D1 on the runner and checks counts and links. Changes nothing.
+#   run/d1-staging-deploy   applies the D1 migrations to ifc-community-staging and deploys ifc-data-staging
+#                           at api-staging.theindiefilmcollective.org, and makes its sign-in secret once.
+#   run/d1-staging-load     the dry run again, then loads the rows into ifc-community-staging. It saves a
+#                           restore point first and refuses if staging's D1 already has members.
+#
+# Example (MAIN, after Joey's yes): git push origin feature/d1-data-worker:run/d1-staging-dry-run
+# The report kept with the run holds table names and counts only, never member data.
+# Manual only (DEV-INTEGRATION-001 T-01/T-02, owner-approved 2026-12-10): no push trigger; run by hand from the
+# Actions tab with a full commit SHA; the job waits for the 'staging' environment's required reviewers.
+name: cloudflare-data-staging
+
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        description: 'dry-run | deploy | load'
+        required: true
+        type: choice
+        options: ['dry-run', 'deploy', 'load']
+      sha:
+        description: 'Full 40-character commit SHA to deploy (must be on the expected branch)'
+        required: true
+        type: string
+
+concurrency:
+  group: cloudflare-data-staging
+  cancel-in-progress: false
+
+env:
+  STEP: run/d1-staging-${{ inputs.step }}
+  SUPABASE_URL: https://puajnxvcjwaptzwfbabx.supabase.co
+
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    environment: staging
+    defaults:
+      run:
+        working-directory: community-app/cloudflare/data
+    steps:
+      - name: Check the requested commit
+        working-directory: .
+        env:
+          SHA: ${{ inputs.sha }}
+        run: |
+          echo "$SHA" | grep -Eq '^[0-9a-f]{40}$' || { echo "::error::inputs.sha must be a full 40-character commit SHA"; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Tests (local runtime and local D1, nothing leaves the runner)
+        run: npm test
+
+      - name: Read staging's Supabase (read only)
+        if: env.STEP != 'run/d1-staging-deploy'
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY_STAGING }}
+        run: node tools/move-data/move.mjs export --out "$RUNNER_TEMP/move"
+      - name: Translate every table into D1 statements
+        if: env.STEP != 'run/d1-staging-deploy'
+        run: node tools/move-data/move.mjs build --out "$RUNNER_TEMP/move"
+      - name: Dry run into a throwaway local D1, check counts and links
+        if: env.STEP != 'run/d1-staging-deploy'
+        run: node tools/move-data/move.mjs load-local --out "$RUNNER_TEMP/move"
+
+      - name: Apply database changes to ifc-community-staging
+        if: env.STEP == 'run/d1-staging-deploy'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler d1 migrations apply ifc-community-staging --remote --env staging
+      - name: Deploy ifc-data-staging
+        if: env.STEP == 'run/d1-staging-deploy'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy --env staging
+      - name: Make the staging sign-in secret once (never printed)
+        if: env.STEP == 'run/d1-staging-deploy'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if npx wrangler secret list --env staging --format json | grep -q '"AUTH_SECRET"'; then
+            echo "AUTH_SECRET already set"
+          else
+            openssl rand -base64 48 | tr -d '\n' | npx wrangler secret put AUTH_SECRET --env staging
+          fi
+      - name: Check staging health
+        if: env.STEP == 'run/d1-staging-deploy'
+        working-directory: .
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS https://api-staging.theindiefilmcollective.org/health | grep -q '"ok":true'; then echo healthy; exit 0; fi
+            sleep 20
+          done
+          echo "api-staging did not answer /health yet (a new address can take a few minutes)"; exit 1
+
+      - name: Load the rows into ifc-community-staging (restore point first)
+        if: env.STEP == 'run/d1-staging-load'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/move-data/move.mjs load-remote --out "$RUNNER_TEMP/move" --database ifc-community-staging --confirm ifc-community-staging
+
+      - name: Keep the count report (no member data)
+        if: always() && env.STEP != 'run/d1-staging-deploy'
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-move-report
+          path: |
+            ${{ runner.temp }}/move/report.md
+            ${{ runner.temp }}/move/report.json
+            ${{ runner.temp }}/move/restore-point.json
+          if-no-files-found: ignore
+      - name: Remove the exported rows from the runner
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/move"

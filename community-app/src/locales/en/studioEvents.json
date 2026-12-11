@@ -1,0 +1,119 @@
+{
+  "Page": {
+    "dates": {
+      "week": "Next 7 days",
+      "month": "This month",
+      "next-month": "Next month",
+      "label": "Dates"
+    },
+    "eventsOn": "Events on {{date}}",
+    "upcoming": "Upcoming Events",
+    "photoLabel": "Events page header",
+    "eyebrow": "EVENTS",
+    "title": "Events",
+    "preview": "Preview: RSVPs stay in this browser",
+    "intro": "Screenings, meetups, workshops, challenges, and community events for independent filmmakers.",
+    "types": "Event types",
+    "search": "Search events",
+    "searchPlaceholder": "Search events by title, location, or keyword…",
+    "location": "Location",
+    "allLocations": "All Locations",
+    "online": "Online",
+    "allDates": "All Dates",
+    "layout": "Layout",
+    "grid": "Grid view",
+    "list": "List view",
+    "viewAll": "View All Events",
+    "matches_one": "{{count}} event matches.",
+    "matches_other": "{{count}} events match.",
+    "clear": "Clear filters",
+    "noneScheduled": "No events are scheduled yet. New meetups, workshops and screenings will show up here.",
+    "noMatch": "No events match. Try another tab, place or date.",
+    "showMore": "Show more",
+    "past": "Past events ({{count}})",
+    "pastLabel": "Past events",
+    "aside": "Create, calendar and your events"
+  },
+  "Row": {
+    "staff": "Staff actions for {{title}}",
+    "edit": "Edit event",
+    "admin": "Pictures, sign-ups and admin",
+    "cancelled": "Cancelled",
+    "postponed": "Postponed"
+  },
+  "Register": {
+    "register": "Register",
+    "failed": "That didn’t work.",
+    "waitlisted": "It’s full, so you’re on the waitlist.",
+    "registered": "You’re registered for {{title}}.",
+    "cancelled": "Registration cancelled.",
+    "join": "Join to register",
+    "onWaitlist": "On the waitlist",
+    "signedUp": "You’re signed up",
+    "going": "You’re going",
+    "leave": "Leave the waitlist",
+    "cancel": "Cancel",
+    "closed": "Sign-ups have closed",
+    "joinWaitlist": "Join the waitlist"
+  },
+  "Calendar": {
+    "label": "Events calendar",
+    "prev": "Previous month",
+    "next": "Next month",
+    "events_one": ", {{count}} event",
+    "events_other": ", {{count}} events",
+    "noEvents": ", no events",
+    "today": ", today"
+  },
+  "Card": {
+    "range": "{{start}} – {{end}}, {{year}}",
+    "when": "{{day}} · {{time}}",
+    "waiting": "Waiting for approval",
+    "declined": "Declined",
+    "declinedNote": "Declined: {{note}}",
+    "unfeature": "Unfeature",
+    "feature": "Feature",
+    "labMembers": "Lab members"
+  },
+  "Featured": {
+    "eyebrow": "Featured Event",
+    "view": "View Event"
+  },
+  "Mine": {
+    "registered": "Registered",
+    "attending": "Attending",
+    "interested": "Interested",
+    "waitlist": "Waitlist",
+    "title": "My Events",
+    "empty": "Events you RSVP to show up here.",
+    "more": "More for {{title}}",
+    "view": "View event",
+    "notInterested": "Not interested",
+    "cancel": "Cancel my RSVP"
+  },
+  "Categories": {
+    "title": "Event Categories",
+    "notes": {
+      "meetups": "Local and regional gatherings",
+      "workshops": "Skill-building and hands-on training",
+      "screenings": "Member and community film screenings",
+      "panels": "Industry conversations and roundtables",
+      "challenges": "Creative film and content challenges",
+      "lab": "Indie Film Lab events and programs"
+    }
+  },
+  "Pending": {
+    "title": "Waiting for approval",
+    "note": "Note for the host (optional)",
+    "approve": "Approve",
+    "decline": "Decline"
+  },
+  "Host": {
+    "none": "Hosting events comes with the Filmmaker membership and up.",
+    "memberships": "See memberships",
+    "submit": "Submit an Event",
+    "create": "Create an Event",
+    "submitNote": "The team reviews submitted events before they go live.",
+    "spaceNote": "Events in the Rooms you moderate go live straight away."
+  }
+}

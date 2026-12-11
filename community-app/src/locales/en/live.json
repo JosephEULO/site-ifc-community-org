@@ -1,0 +1,233 @@
+{
+  "LivePage": {
+    "membersOnly": "Live is for members",
+    "join": "Join the Collective",
+    "signIn": "Sign in to watch live sessions in your Rooms.",
+    "unavailable": "This session isn’t available",
+    "browseSpaces": "Browse Rooms",
+    "unavailableHelp": "It may be in a Room you can’t see, or it may not exist.",
+    "liveNow": "Live now",
+    "ended": "Ended",
+    "demo": "Preview: sample session",
+    "aHost": "A host",
+    "end": "End session",
+    "endedNotice": "This live session has ended.",
+    "savedWithReplay": "It’s saved in the <a>Resource Library</a> under Live replays, with its replay, the chat and the questions.",
+    "saved": "It’s saved in the <a>Resource Library</a> under Live replays, with the chat and the questions.",
+    "keptHere": "Its chat and questions are kept here."
+  },
+  "Stage": {
+    "tierTitle": "Live is part of Emerging Storyteller and up",
+    "tierHelp": "Upgrade your membership to watch live sessions, chat and ask questions.",
+    "seeMemberships": "See memberships",
+    "noReplay": "Replay not available: this session wasn’t recorded. Its chat and questions are kept here.",
+    "replay": "Replay",
+    "twitchTitle": "The replay is on Twitch",
+    "twitchHelp": "Twitch keeps past broadcasts on the host’s channel. The chat and questions from this session are kept here.",
+    "watchOnTwitch": "Watch on Twitch",
+    "newTab": "(opens in a new tab)",
+    "onSite": "This session is on {{site}}",
+    "dontShare": "Only people who can see this Room get this link. Please don’t share it outside the Collective.",
+    "joinLive": "Join live",
+    "joinLiveSr": "on {{site}} (opens in a new tab)",
+    "meetingEnded": "The meeting has ended.",
+    "anotherSite": "another site",
+    "zoomReason": "Zoom meetings open in Zoom for now. Zoom’s in-page meeting player needs an older version of the toolkit this site is built on.",
+    "otherReason": "It opens on {{site}}, in a new tab. This site only plays links it knows inside the page: a framed page from an unknown site could pass itself off as the Collective or ask for your details.",
+    "noFrameReason": "{{site}} doesn’t let its meetings be shown inside other sites, so it opens in a new tab."
+  },
+  "LinkVideo": {
+    "cantPlay": "This stream can’t be played here.",
+    "label": "Live: {{title}}"
+  },
+  "ZoomMeetingInPage": {
+    "cantShow": "This meeting can’t be shown here.",
+    "watchHere": "Watch here"
+  },
+  "Conversation": {
+    "label": "Chat and questions",
+    "tabs": {
+      "Chat": "Chat",
+      "Questions": "Questions"
+    },
+    "chatMessages": "Chat messages",
+    "noMessages": "No messages yet. Say hello.",
+    "noQuestions": "No questions yet.",
+    "ended": "This live session has ended. The chat and questions are kept as they were."
+  },
+  "MessageItem": {
+    "deleted": "Deleted member",
+    "answered": "Answered",
+    "hidden": "Hidden",
+    "markUnanswered": "Mark not answered",
+    "markAnswered": "Mark answered",
+    "restore": "Restore",
+    "hide": "Hide",
+    "from": "message from {{name}}",
+    "aMember": "a member",
+    "aMemberCap": "A member"
+  },
+  "Composer": {
+    "chatLabel": "Message the chat",
+    "questionLabel": "Ask a question",
+    "chatPlaceholder": "Say something…",
+    "questionPlaceholder": "Your question for the host…",
+    "ask": "Ask"
+  },
+  "EndDialog": {
+    "title": "End this session?",
+    "description": "Chat closes. The replay link goes into this Room’s library, where members can find it later.",
+    "doneReplay": "Ended. The replay is in the Room’s library.",
+    "doneNoReplay": "Ended. There was no replay link to save.",
+    "cameraFirst": "Stop your camera first, so its recording uploads. The replay then goes into this Room’s library.",
+    "replayLink": "Replay link (optional)",
+    "keepsRecording": "Leave empty to save the same link: the platform keeps the recording there.",
+    "pasteRecording": "Paste where the recording is kept, if there is one.",
+    "keepGoing": "Keep going"
+  },
+  "LiveNowBar": {
+    "label": "Live now",
+    "watch": "Watch"
+  },
+  "MoreLive": {
+    "more_one": "+{{count}} more live",
+    "more_other": "+{{count}} more live",
+    "label": "More live now"
+  },
+  "sessionWhen": {
+    "since": "Live since {{time}}",
+    "ended": "Ended {{time}}"
+  },
+  "CameraStage": {
+    "replayAlt": "Live replay",
+    "notLoaded": "This player isn’t loaded in the preview.",
+    "notReady": "The player isn’t ready.",
+    "cantPlayPass": "This pass can’t play the stream.",
+    "cantBroadcastPass": "This pass can’t broadcast.",
+    "cantPlayNow": "The stream can’t be played right now.",
+    "stream": "Camera stream",
+    "connecting": "Connecting…",
+    "host": "Host",
+    "allowCamera": "Allow the camera and microphone to go live.",
+    "cameraFailed": "The camera couldn’t start.",
+    "stopped": "The broadcast has stopped. End the session to close the chat.",
+    "stoppedUploaded": "The broadcast has stopped and the replay is uploaded. End the session to save it to the Room’s library.",
+    "stoppedNoUpload": "The broadcast has stopped, but the replay didn’t upload.",
+    "stoppedError": "The broadcast has stopped. {{error}}",
+    "yourCamera": "Your camera",
+    "ready": "Ready when you are. Your camera and microphone go live to people who can see this Room.",
+    "starting": "Starting…",
+    "start": "Start camera",
+    "saving": "Saving the replay…",
+    "stop": "Stop camera",
+    "recorded": "Your camera is recorded for the replay.",
+    "replayLabel": "Replay: {{title}}",
+    "noReplay": "This session has ended. There’s no replay for it."
+  },
+  "GoLiveDialog": {
+    "cantHostOther": "You can’t host other links here.",
+    "cantHostCamera": "You can’t host Live from the camera here.",
+    "offOther": "Not connected yet: other links are switched off.",
+    "offCamera": "Not connected yet: camera Live is switched off.",
+    "anyLink": "Any https stream or meeting link.",
+    "minutesUsed": "This month’s camera minutes are used up.",
+    "minutesLeft_one": "{{minutes}} camera minute left this month.",
+    "minutesLeft_other": "{{minutes}} camera minutes left this month.",
+    "joinButton": "{{site}}: members get a “Join live” button.",
+    "playsHere": "{{site}}: plays here, inside the community.",
+    "fullLink": "Use a full https link, like https://example.com/live.",
+    "hls": "A live stream (HLS): plays here, inside the community.",
+    "videoFile": "A video file: plays here, inside the community.",
+    "unknownSite": "Members get a “Join live” button that opens it in a new tab. Sites the community doesn’t know aren’t shown inside the page, so they can’t pass themselves off as the Collective.",
+    "paste": "Paste a link from YouTube, Facebook, Twitch, Vimeo or StreamYard (a player), or Zoom, Riverside or Google Meet (a “Join live” button).",
+    "title": "Go live in {{space}}",
+    "description": "Members of this Room are told you’re live, under their notification settings. Only people who can see this Room can watch or join.",
+    "how": "How you’re going live",
+    "kindLink": "A stream or meeting link",
+    "kindOther": "Another link",
+    "kindCamera": "From my camera",
+    "link": "Link",
+    "sessionTitle": "Title",
+    "about": "What it’s about (optional)",
+    "goLive": "Go live"
+  },
+  "SpaceLive": {
+    "heading": "Live",
+    "nobody": "Nobody is live here right now.",
+    "replay": "Replay · {{when}}",
+    "replayTag": "Replay",
+    "listLabel": "Live and replays in {{space}}"
+  },
+  "UnsubscribePage": {
+    "working": "Unsubscribing",
+    "done": "You’re unsubscribed",
+    "back": "Back to the Collective",
+    "doneHelp": "You won’t get any more emails from the community guide. Everything else stays as it was.",
+    "failed": "That link didn’t work",
+    "failedHelp": "It may be incomplete. Try the link from the email again."
+  },
+  "SpaceMeetings": {
+    "onNow": "On now",
+    "heading": "Meetings",
+    "start": "Start a meeting",
+    "empty": "No meetings yet. Start one now or plan one for later: members join on video, here in the page.",
+    "inMeeting": "{{n}} of {{cap}} in the meeting",
+    "hostedBy": "Hosted by {{name}}"
+  },
+  "ScheduleMeetingDialog": {
+    "title": "Start a meeting in {{space}}",
+    "description_one": "Members who can see this Room join on video, here in the page. Up to {{count}} person at a time.",
+    "description_other": "Members who can see this Room join on video, here in the page. Up to {{count}} people at a time.",
+    "when": "When",
+    "now": "Now",
+    "later": "Later",
+    "dateTime": "Date and time",
+    "schedule": "Schedule meeting"
+  },
+  "Scheduled": {
+    "starts": "Starts {{when}}",
+    "hostHelp": "Start it when you’re ready. Members who can see this Room can then join on video.",
+    "memberHelp": "Come back when it starts. You’ll join on video, here in the page.",
+    "start": "Start meeting"
+  },
+  "MeetingPage": {
+    "membersOnly": "Meetings are for members",
+    "signIn": "Sign in to join meetings in your Rooms.",
+    "unavailable": "This meeting isn’t available",
+    "onNow": "Meeting on now",
+    "meeting": "Meeting",
+    "private": "Private call",
+    "demo": "Preview: no one is on video",
+    "ended": "This meeting has ended.",
+    "tierTitle": "Meetings are part of Emerging Storyteller and up",
+    "tierHelp": "Upgrade your membership to join meetings on video."
+  },
+  "Room": {
+    "endedForAll": "You ended the meeting for everyone.",
+    "notLoaded": "The video player isn’t loaded here.",
+    "cantJoin": "The meeting can’t be joined right now.",
+    "allowCamera": "Allow the camera and microphone to be seen and heard.",
+    "left": "You left the meeting.",
+    "label": "Meeting video",
+    "youreIn": "You’re in",
+    "joinOnVideo": "Join on video",
+    "previewOnly": "Preview only: no camera is opened and no one is on video.",
+    "joining": "Joining…",
+    "offUntil": "Your camera and microphone stay off until you turn them on. Only people who can see this Room can join.",
+    "joinAgain": "Join again",
+    "join": "Join meeting",
+    "cameraOff": "Turn camera off",
+    "cameraOn": "Turn camera on",
+    "leave": "Leave",
+    "endForAll": "End for everyone",
+    "people_one": "{{count}} in the meeting",
+    "people_other": "{{count}} in the meeting",
+    "end": "End meeting",
+    "you": "You",
+    "aloneIn": "You’re in. No one else is on video yet.",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "inCall_one": "{{count}} in the call",
+    "inCall_other": "{{count}} in the call"
+  }
+}

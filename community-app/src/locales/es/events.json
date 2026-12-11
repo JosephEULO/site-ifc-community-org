@@ -1,0 +1,111 @@
+{
+  "Kinds": {
+    "Meetup": "Encuentro",
+    "Workshop": "Taller",
+    "Screening": "Proyección",
+    "RoughCuts": "Rough Cuts",
+    "Panel": "Panel",
+    "Challenge": "Reto"
+  },
+  "KindOptions": {
+    "Meetup": "Encuentro",
+    "Workshop": "Taller",
+    "Screening": "Proyección",
+    "RoughCuts": "Rough Cuts (proyección de trabajos en curso)",
+    "Panel": "Panel o charla",
+    "Challenge": "Reto"
+  },
+  "Statuses": {
+    "scheduled": "Se mantiene",
+    "postponed": "Aplazado",
+    "cancelled": "Cancelado"
+  },
+  "EventCard": {
+    "ownerLabel": "{{title}}",
+    "labMembers": "Miembros del Lab",
+    "pending": "Pendiente de aprobación",
+    "declined": "Rechazado",
+    "declinedNote": "Rechazado: {{note}}",
+    "view": "Ver evento",
+    "locked": "Este evento es para miembros de Indie Film Lab.",
+    "aboutLab": "Sobre el Lab",
+    "edit": "Editar evento",
+    "pictureToggle": "Mostrar la imagen del evento sobre el banner",
+    "pictureToggleHint": "Activado por defecto. Desactivado: el banner se muestra sin la imagen del evento."
+  },
+  "EventsPage": {
+    "eyebrow": "Reunirse",
+    "title": "Eventos y talleres",
+    "preview": "Vista previa: las confirmaciones se quedan en este navegador",
+    "create": "Crear un evento",
+    "intro": "Talleres, proyecciones, encuentros y noches de Rough Cuts, en línea y en NY, NJ y Filadelfia."
+  },
+  "EventPage": {
+    "missing": "Este evento no está disponible",
+    "missingBody": "Puede que se haya eliminado, o que sea para miembros de una Sala a la que no perteneces.",
+    "seeAll": "Ver todos los eventos",
+    "all": "Todos los eventos"
+  },
+  "EventFormDialog": {
+    "addPictures": "Añade un banner y una imagen",
+    "created": "{{title}} está creado. Añade su banner y su imagen ahora, o más tarde desde la sección Admin del evento.",
+    "editTitle": "Editar {{title}}",
+    "submitTitle": "Proponer un evento",
+    "editDescription": "Cambia sus datos, la fecha, la Sala o el estado. Cada cambio queda en el registro de auditoría.",
+    "submitDescription": "El equipo lo revisa antes de que aparezca en Eventos. Después añades su banner y su imagen.",
+    "createDescription": "Aparece en Eventos, y en su Sala si eliges una. Después añades su banner y su imagen.",
+    "title": "Título",
+    "kind": "Tipo",
+    "starts": "Empieza",
+    "ends": "Termina (opcional, para eventos de varios días)",
+    "where": "Dónde",
+    "wherePlaceholder": "Brooklyn, NY, o En línea (Zoom)",
+    "online": "Se hace en línea",
+    "space": "Sala (opcional)",
+    "wholeCollective": "Todo el Colectivo",
+    "status": "Estado",
+    "summary": "Resumen",
+    "summaryPlaceholder": "Una o dos líneas para la lista de eventos",
+    "details": "Detalles (opcional)",
+    "save": "Guardar cambios",
+    "submit": "Enviar a revisión",
+    "createEvent": "Crear evento"
+  },
+  "EventPictures": {
+    "legend": "Banner e imagen",
+    "uploadBanner": "Subir banner",
+    "uploadImage": "Subir imagen",
+    "note": "Cada imagen se guarda en cuanto la eliges, y queda en el registro de auditoría."
+  },
+  "CinematicEvent": {
+    "about": "Acerca de",
+    "edit": "Editar",
+    "editAbout": "Editar Acerca de para {{title}}",
+    "inDays_one": "en {{count}} día",
+    "inDays_other": "en {{count}} días",
+    "tomorrow": "Mañana",
+    "today": "Hoy",
+    "tonight": "Esta noche",
+    "now": "Ahora mismo",
+    "imGoing": "Voy",
+    "rsvp": "Confirmar asistencia a {{title}}",
+    "ended": "Este evento ya terminó.",
+    "cancelled": "Este evento está cancelado.",
+    "addToCalendar": "Añadir al calendario",
+    "ics": ".ics",
+    "google": "Google",
+    "whosGoing": "Quién va",
+    "beFirst": "Nadie todavía. Sé la primera persona en decir que vas.",
+    "more": "más",
+    "where": "Dónde",
+    "online": "En línea",
+    "directions": "Cómo llegar",
+    "srNewTab": " (se abre en una pestaña nueva)",
+    "hostedBy": "Organiza",
+    "profile": "Perfil",
+    "details": "Detalles de {{title}}",
+    "bannerTip": "Banner: para una imagen nítida, sube una foto horizontal de al menos 2400 × 1000 px. Deja caras y textos cerca del centro: los bordes se recortan en el móvil y la parte de abajo se funde con la página.",
+    "dateToggle": "Mostrar la fecha sobre el banner",
+    "dateToggleHint": "Activado por defecto. Desactivado: el banner muestra el título sin la fecha."
+  }
+}

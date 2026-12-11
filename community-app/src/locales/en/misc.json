@@ -1,0 +1,52 @@
+{
+  "NotFound": {
+    "title": "That scene was cut",
+    "back": "Back to the feed",
+    "body": "We couldn't find the page you were looking for."
+  },
+  "ComingSoon": {
+    "eyebrow": "Coming in Phase 2",
+    "badge": "Not built yet",
+    "body": "This page holds the place in the navigation so the full community layout can be tested now."
+  },
+  "RouteError": {
+    "title": "Something went wrong on this page",
+    "body": "Nothing you did caused this, and nothing was lost. Try the page again, or go back to Home.",
+    "home": "Go to Home"
+  },
+  "ModuleGate": {
+    "loading": "Loading {{label}}",
+    "off": "{{label}} is switched off",
+    "manage": "Manage modules",
+    "backHome": "Back to Home",
+    "offAdmin": "You switched this part of the community off. Its content is kept and comes back when you switch it on.",
+    "offMember": "This part of the community is resting for now. Check back soon.",
+    "adminsOnly": "{{label}} is for admins only right now",
+    "checkBack": "Check back soon.",
+    "lookAdminsOnly": "You can look around. {{label}} is for admins only right now.",
+    "higherTier": "a higher tier",
+    "upgrade": "Upgrade",
+    "join": "Join the Collective",
+    "partOf": "{{label}} is part of {{tier}}",
+    "unlocks": "{{tier}} ({{price}}) unlocks it, with everything below it.",
+    "higherUnlocks": "A higher tier unlocks it.",
+    "lookNeedsTier": "You can look around. Taking part in {{label}} needs {{tier}}.",
+    "names": {
+      "members": "The member directory",
+      "events": "Events",
+      "projects": "Projects",
+      "casting": "Casting calls",
+      "jobs": "The Job board",
+      "screening": "The Screening room",
+      "rough_cuts": "Rough Cuts",
+      "talent": "Actors & Crew",
+      "resources": "the resource library",
+      "connections": "Connections",
+      "discovery": "Discover",
+      "messages": "Messages",
+      "live": "Live",
+      "legal_policies": "Legal policies",
+      "report_bug": "Report a Bug"
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "newTab": "(opens in a new tab)",
+  "Mention": {
+    "everyoneNotified": "Every member was notified"
+  },
+  "Embed": {
+    "videoFile": "Video file",
+    "audioFile": "Audio file",
+    "siteVideo": "{{site}} video",
+    "siteAudio": "{{site}} audio"
+  },
+  "MediaEmbed": {
+    "openOn": "Open on {{site}}",
+    "watchOn": "Watch on {{site}}",
+    "openItsSite": "Open on its site",
+    "watchItsSite": "Watch on its site",
+    "download": "Download the video",
+    "listenOn": "Listen on {{site}}",
+    "playOn": "Play on {{site}}",
+    "videoPlayer": "{{site}} video player",
+    "audioPlayer": "{{site}} audio player"
+  },
+  "EmbedNodeView": {
+    "unsupported": "Unsupported link",
+    "hidePreview": "Hide preview",
+    "preview": "Preview",
+    "player": "player"
+  },
+  "Case": {
+    "changedTo": "Changed to {{mode}}",
+    "upper": "UPPERCASE",
+    "lower": "lowercase",
+    "title": "Title Case",
+    "selectFirst": "Select some text to change its case"
+  },
+  "RichTextEditor": {
+    "noPaste": "Files can’t be pasted here. Use the attach button for images; share video and audio as a link.",
+    "noDrop": "Files can’t be dropped here. Use the attach button for images; share video and audio as a link.",
+    "found_one": "{{count}} person found. Use the up and down arrow keys, then Enter to tag.",
+    "found_other": "{{count}} people found. Use the up and down arrow keys, then Enter to tag.",
+    "noMatch": "No one to tag matches that.",
+    "hintEmbeds": "Type @ to tag someone. Paste a video or audio link on its own line to add a player.",
+    "hint": "Type @ to tag someone.",
+    "charsLeft_one": "{{n}} character left",
+    "charsLeft_other": "{{n}} characters left"
+  },
+  "Toolbar": {
+    "label": "Formatting",
+    "bold": "Bold",
+    "italic": "Italic",
+    "heading": "Heading",
+    "subheading": "Subheading",
+    "changeCase": "Change case (UPPERCASE, lowercase, Title Case)",
+    "bullets": "Bulleted list",
+    "numbers": "Numbered list",
+    "quote": "Quote",
+    "editLink": "Edit link",
+    "addLink": "Add link",
+    "addEmbed": "Add a video or audio link"
+  },
+  "UrlPanel": {
+    "cantPlay": "That isn’t a link we can play. Use {{sites}}.",
+    "badLink": "Use a web address that starts with https://, or an email link.",
+    "linkAddress": "Link address",
+    "embedLink": "Video or audio link",
+    "addPlayer": "Add player",
+    "removeLink": "Remove link",
+    "worksWith": "Works with {{sites}}."
+  },
+  "MentionList": {
+    "label": "People to tag",
+    "everyoneHint": "Notifies every member who can see this"
+  }
+}

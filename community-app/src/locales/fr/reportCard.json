@@ -1,0 +1,133 @@
+{
+  "Kind": {
+    "distributor": "Distributeur",
+    "festival": "Festival",
+    "sales_agent": "Vendeur international",
+    "aggregator": "Agrégateur",
+    "company": "Société"
+  },
+  "KindPlural": {
+    "distributor": "Distributeurs",
+    "festival": "Festivals",
+    "sales_agent": "Vendeurs internationaux",
+    "aggregator": "Agrégateurs"
+  },
+  "Paid": {
+    "yes": "Paiement à temps",
+    "late": "Paiement en retard",
+    "never": "Jamais payé",
+    "not_applicable": "Aucune somme due"
+  },
+  "Gate": {
+    "signInTitle": "Connectez-vous pour voir le bulletin",
+    "signIn": "Se connecter",
+    "signInHelp": "Les membres notent les distributeurs et les festivals avec lesquels ils ont travaillé.",
+    "unavailable": "Cette page n’est pas disponible",
+    "library": "Bibliothèque de ressources",
+    "unavailableHelp": "Elle a peut-être été déplacée, ou elle n’est pas ouverte pour le moment.",
+    "off": "Le bulletin des distributeurs est désactivé. Vous seul pouvez le voir ; les membres ne voient rien tant que vous ne l’activez pas.",
+    "adminModules": "Admin, Modules"
+  },
+  "Stars": {
+    "none": "Pas encore de note",
+    "label": "{{value}} étoiles sur 5"
+  },
+  "StarInput": {
+    "stars_one": "{{count}} étoile",
+    "stars_other": "{{count}} étoiles"
+  },
+  "ScoreLine": {
+    "reviews_one": "{{count}} avis",
+    "reviews_other": "{{count}} avis",
+    "paidOnTime": "{{pct}} % payés à temps",
+    "workAgain": "{{pct}} % retravailleraient avec eux",
+    "transparency": "transparence {{score}}/5"
+  },
+  "Teaser": {
+    "eyebrow": "Distribution",
+    "eyebrowOff": "Distribution · Désactivé : vous seul le voyez",
+    "guideFallback": "Le guide de l’équipe pour signer avec des distributeurs et choisir ses festivals.",
+    "readGuide": "Lire le guide complet",
+    "about": "Les membres notent les distributeurs, festivals et vendeurs internationaux avec lesquels ils ont travaillé : paiement à temps, transparence, et s’ils y retourneraient.",
+    "open": "Ouvrir le bulletin"
+  },
+  "Guide": {
+    "title": "Guide de la distribution",
+    "text": "Texte du guide",
+    "help": "Commencez une ligne par « ## » pour un titre et par « - » pour un élément de liste. Laissez une ligne vide entre les sections.",
+    "save": "Enregistrer le guide",
+    "empty": "L’équipe n’a pas encore écrit le guide.",
+    "saved": "Guide enregistré.",
+    "edit": "Modifier le guide"
+  },
+  "Page": {
+    "title": "Bulletin des distributeurs",
+    "demo": "Sociétés d’exemple",
+    "add": "Ajouter une société",
+    "intro": "Les membres notent les distributeurs, festivals, vendeurs internationaux et agrégateurs avec lesquels ils ont travaillé. Seuls les membres peuvent le lire.",
+    "listHeading": "Bulletin",
+    "kindGroup": "Type de société",
+    "search": "Rechercher des sociétés",
+    "noMatch": "Aucune société ne correspond",
+    "none": "Aucune société pour l’instant",
+    "noneReviewer": "Ajoutez une société avec laquelle vous avez travaillé et écrivez le premier avis.",
+    "checkBack": "Revenez bientôt.",
+    "kindHidden": "{{kind}} · Masquée",
+    "reviewed": "Vous l’avez évaluée"
+  },
+  "AddCompany": {
+    "description": "Ajoutez un distributeur, un festival, un vendeur international ou un agrégateur avec lequel vous avez travaillé, puis écrivez votre avis. S’il est déjà référencé, vous y serez conduit directement.",
+    "website": "Site web (facultatif)",
+    "submit": "Ajouter la société"
+  },
+  "Listing": {
+    "name": "Nom de la société",
+    "kind": "Type",
+    "website": "Site web",
+    "hide": "Masquer cette fiche et ses avis aux membres",
+    "save": "Enregistrer la fiche"
+  },
+  "Company": {
+    "notListed": "Cette société n’est pas référencée",
+    "notListedHelp": "Elle a peut-être été masquée ou renommée.",
+    "kindHidden": "{{kind}} · Masquée aux membres",
+    "editListing": "Modifier la fiche",
+    "reviews": "Avis",
+    "noReviews": "Aucun avis pour l’instant",
+    "beFirst": "Soyez le premier à raconter comment ça s’est passé."
+  },
+  "Review": {
+    "aMember": "Un membre",
+    "yours": "Votre avis",
+    "again": "Retravaillerait avec eux",
+    "notAgain": "Ne retravaillerait pas avec eux",
+    "transparency": "Transparence {{score}}/5",
+    "year": "Collaboration en {{year}}",
+    "shownAs": "Affiché aux autres membres comme « Un membre ».",
+    "hidden": "Masqué par l’équipe. Les autres membres ne peuvent pas le voir.",
+    "hiddenWhy": "Masqué par l’équipe : {{reason}} Les autres membres ne peuvent pas le voir.",
+    "showAgain": "Réafficher",
+    "by": "avis de {{name}}",
+    "whyHidden": "Pourquoi il est masqué (l’auteur le voit)",
+    "hideReview": "Masquer l’avis",
+    "hide": "Masquer",
+    "confirmDeleteMine": "Supprimer votre avis ?",
+    "confirmDelete": "Supprimer cet avis de {{name}} ?"
+  },
+  "Form": {
+    "editTitle": "Modifier votre avis",
+    "writeTitle": "Écrire un avis",
+    "needAgain": "Indiquez si vous retravailleriez avec eux.",
+    "overall": "Note globale",
+    "transparency": "Transparence",
+    "paid": "Avez-vous été payé à temps ?",
+    "again": "Retravailleriez-vous avec eux ?",
+    "body": "Votre avis",
+    "bodyHelp": "Tenez-vous-en à ce qui vous est arrivé. N’incluez pas d’informations privées sur d’autres personnes ; l’équipe masque les avis qui le font.",
+    "year": "Année de collaboration (facultatif)",
+    "showName": "Afficher mon nom sur cet avis. Si la case n’est pas cochée, les autres membres voient « Un membre » ; l’équipe voit toujours que c’est vous.",
+    "saved": "Avis enregistré.",
+    "saveChanges": "Enregistrer les modifications",
+    "post": "Publier l’avis"
+  }
+}

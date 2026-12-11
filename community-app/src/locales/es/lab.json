@@ -1,0 +1,204 @@
+{
+  "StatusPanel": {
+    "apply": "Solicita unirte a Indie Film Lab",
+    "freeFirst": "Primero, la membresía gratuita del Collective; después, tu solicitud al Lab.",
+    "member": "Eres miembro del Lab",
+    "staff": "Tú diriges el Lab",
+    "pendingTitle": "Solicitud pendiente de revisión",
+    "pendingBody": "Joseph revisa cada solicitud personalmente. Mientras está pendiente puedes explorar la vista previa pública, pero los debates del Lab siguen cerrados hasta que te aprueben.",
+    "view": "Ver tu solicitud",
+    "infoTitle": "Joseph pidió más información",
+    "infoBody": "Agrega lo que se pidió y vuelve a enviar tu solicitud.",
+    "update": "Actualizar tu solicitud",
+    "declinedTitle": "Tu solicitud no fue aceptada esta vez",
+    "details": "Ver los detalles"
+  },
+  "LabPage": {
+    "eyebrow": "Una Sala dentro del Indie Film Collective",
+    "intro": "Un taller abierto para narradores independientes: oficio, psicología y el negocio de hacer cine sin esperar permiso. Filma con lo que tengas, junto a gente que te ayudará a hacerlo mejor.",
+    "inviteLinks": "Enlaces de invitación para solicitar",
+    "insideTitle": "Qué hay dentro",
+    "inside": {
+      "workshops": {
+        "title": "Talleres",
+        "body": "Sesiones en grupos pequeños sobre dirección, iluminación, sonido y el negocio del cine independiente."
+      },
+      "challenges": {
+        "title": "Retos mensuales",
+        "body": "Haz un cortometraje completo a partir de una consigna, con un equipo formado por talento de la comunidad."
+      },
+      "roughCuts": {
+        "title": "Proyecciones de Rough Cuts",
+        "body": "Proyecta trabajos en curso y recibe comentarios estructurados y respetuosos."
+      },
+      "resources": {
+        "title": "Recursos para miembros",
+        "body": "Plantillas, acuerdos y guías, incluido el Sweat Equity Agreement."
+      }
+    },
+    "previewsTitle": "Vistas previas públicas",
+    "previewsNote": "Actividad seleccionada del Lab, abierta para todo el mundo.",
+    "previews": {
+      "challenge": {
+        "kind": "Avance de reto",
+        "title": "Una locación, una luz",
+        "body": "Consigna de diciembre: un cortometraje completo con una sola locación y una sola fuente de luz."
+      },
+      "workshop": {
+        "kind": "Avance de taller",
+        "title": "Shoot With What You Got",
+        "body": "Cinematografía con el celular: lentes, exposición y estabilización con el equipo que llevas en el bolsillo."
+      },
+      "screening": {
+        "kind": "Avance de proyección",
+        "title": "Rough Cuts: noche de trabajos en curso",
+        "body": "Los miembros proyectan sus cortes en un ambiente de apoyo y se van con comentarios claros."
+      }
+    },
+    "howTitle": "Cómo unirte",
+    "how": {
+      "apply": {
+        "title": "Solicita",
+        "body": "Cuéntanos sobre tu trabajo y qué buscas en Indie Film Lab."
+      },
+      "review": {
+        "title": "Revisión personal",
+        "body": "Joseph lee cada solicitud personalmente. Solicitar nunca da acceso por sí solo."
+      },
+      "decision": {
+        "title": "Decisión",
+        "body": "Te aprobarán, te pedirán más información o te rechazarán, y te avisaremos en cualquier caso."
+      }
+    },
+    "fromMembers": "De los miembros",
+    "testimonials": {
+      "editor": {
+        "quote": "“Los comentarios de Rough Cuts cambiaron mi final. Por fin confié en la escena tranquila.”",
+        "who": "Miembro del Lab, editora"
+      },
+      "director": {
+        "quote": "“Formé el equipo de mi primer corto del reto solo con gente que conocí aquí.”",
+        "who": "Miembro del Lab, director"
+      }
+    },
+    "discussions": "Debates del Lab",
+    "share": "Comparte con los miembros del Lab…",
+    "closed": "Los debates del Lab, las grabaciones de los talleres y las entregas de los retos son solo para miembros aprobados."
+  },
+  "LabLook": {
+    "apply": "Solicita unirte al Lab",
+    "adminContext": "la página de Indie Film Lab",
+    "inviteLinks": "Enlaces de invitación",
+    "inviteNote": "Solo los moderadores de esta Sala y los Super Admins pueden crear enlaces de invitación.",
+    "insideTitle": "Qué pasa en el Lab",
+    "previewsTitle": "Próximamente en el Lab",
+    "howTitle": "Cómo funciona la membresía",
+    "bannerAlt": "Cineastas reunidos alrededor de una cámara en un set con poca luz",
+    "goToDiscussions": "Ir a los debates"
+  },
+  "ApplicationForm": {
+    "optional": "opcional",
+    "draftBadge": "Preguntas provisionales",
+    "draftNote": "Estas preguntas son provisionales hasta que Joseph apruebe la redacción final.",
+    "checkAnswers": "Algunas respuestas necesitan otra revisión. Están marcadas arriba.",
+    "sending": "Enviando…",
+    "readsEvery": "Joseph lee cada solicitud. Enviarla no te da acceso al Lab por sí sola.",
+    "questions": {
+      "background": {
+        "label": "Cuéntanos sobre tu trayectoria en el cine hasta ahora.",
+        "hint": "Proyectos, roles, formación o simplemente cómo empezaste. Todos los niveles son bienvenidos."
+      },
+      "goals": {
+        "label": "¿Qué quieres crear o aprender en el Lab en los próximos seis meses?"
+      },
+      "workLink": {
+        "label": "Un enlace a tu trabajo (opcional)",
+        "hint": "Un reel, un corto, un portafolio o una red social. Empieza por https://"
+      },
+      "feedback": {
+        "label": "¿Cómo te gusta dar y recibir comentarios sobre el trabajo creativo?",
+        "hint": "Indie Film Lab funciona con comentarios honestos y amables, sobre todo en las proyecciones de Rough Cuts."
+      },
+      "interests": {
+        "label": "¿Qué partes del Lab te interesan más?",
+        "hint": "Elige al menos una."
+      },
+      "agreement": {
+        "label": "Trataré con respeto a los demás miembros del Lab y mantendré dentro del Lab el trabajo y los comentarios compartidos."
+      }
+    },
+    "interests": {
+      "workshops": "Talleres",
+      "challenges": "Retos mensuales",
+      "roughCuts": "Proyecciones de Rough Cuts",
+      "collaborating": "Colaborar en proyectos",
+      "resources": "Recursos para miembros"
+    },
+    "errors": {
+      "tooLong": "Que no pase de {{max}} caracteres.",
+      "tooShort": {
+        "background": "Escribe al menos {{min}} caracteres sobre tu trayectoria en el cine.",
+        "goals": "Escribe al menos {{min}} caracteres sobre tus objetivos.",
+        "feedback": "Escribe al menos {{min}} caracteres sobre cómo manejas los comentarios."
+      },
+      "workLink": "Escribe un enlace completo que empiece por https://",
+      "interests": "Elige al menos una parte del Lab.",
+      "agreement": "Acepta antes de enviar."
+    }
+  },
+  "ApplicationStatus": {
+    "progress": "Progreso de la solicitud",
+    "steps": {
+      "sent": "Solicitud enviada",
+      "review": "Revisión personal de Joseph",
+      "decision": "Decisión"
+    },
+    "pending": {
+      "title": "Tu solicitud está en manos de Joseph",
+      "body": "Él revisa cada solicitud personalmente. Hasta que se apruebe, puedes explorar la vista previa pública del Lab, pero los debates, eventos y recursos del Lab siguen cerrados."
+    },
+    "more_information_requested": {
+      "title": "Joseph pidió un poco más",
+      "body": "Agrega abajo lo que se pidió y vuelve a enviar tu solicitud. Volverá directamente a revisión."
+    },
+    "approved": {
+      "title": "Ya estás dentro. Te damos la bienvenida a Indie Film Lab",
+      "body": "Los debates, eventos y recursos para miembros del Lab ya están abiertos para ti."
+    },
+    "declined": {
+      "title": "Tu solicitud no fue aceptada esta vez",
+      "body": "Gracias por solicitarlo. Sigues siendo miembro de pleno derecho del Collective, con todas sus Salas y eventos."
+    },
+    "fromJoseph": "Joseph, {{when}}",
+    "sent": "Enviada {{when}}",
+    "updated": "actualizada {{when}}",
+    "invitedBy": "invitación de {{name}}"
+  },
+  "Answers": {
+    "title": "Tus respuestas",
+    "background": "Trayectoria en el cine",
+    "goals": "Objetivos a seis meses",
+    "workLink": "Enlace al trabajo",
+    "noLink": "No se indicó",
+    "feedback": "Comentarios",
+    "interests": "Le interesa"
+  },
+  "ApplyPage": {
+    "applyTitle": "Solicita unirte a Indie Film Lab",
+    "yourTitle": "Tu solicitud al Lab",
+    "intro": "Joseph lee y decide cada solicitud personalmente. Enviar una nunca abre el Lab por sí sola.",
+    "signInTitle": "Empieza con un perfil gratuito del Collective",
+    "signInBody": "Indie Film Lab es una Sala dentro del Indie Film Collective, así que solicitas con tu perfil del Collective. Lleva un par de minutos y no cuesta nada.",
+    "join": "Únete al Collective",
+    "backToLab": "Volver a la vista previa del Lab",
+    "closedTitle": "Las solicitudes están en pausa por ahora",
+    "closedBody": "Las nuevas solicitudes al Lab están cerradas por el momento. Explora la vista previa pública y vuelve pronto.",
+    "alreadyTitle": "Ya eres miembro del Lab",
+    "enter": "Entrar al Lab",
+    "invited": "{{name}} te invitó a solicitar. Tu solicitud lo indicará; aun así, Joseph la lee y decide personalmente.",
+    "inviteBroken": "Ese enlace de invitación ya no funciona, pero puedes solicitar igualmente sin él.",
+    "send": "Enviar solicitud",
+    "updateTitle": "Actualiza tu solicitud",
+    "sendAgain": "Enviarla de nuevo"
+  }
+}

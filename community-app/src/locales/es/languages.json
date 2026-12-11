@@ -1,0 +1,40 @@
+{
+  "Picker": {
+    "label": "Idioma",
+    "notSaved": "Tu idioma se muestra aquí, pero no se pudo guardar en tu cuenta. Inténtalo de nuevo."
+  },
+  "Settings": {
+    "title": "Idioma",
+    "intro": "El idioma de los menús, botones, correos y notificaciones del sitio. Las publicaciones de los miembros se quedan como se escribieron.",
+    "autoTitle": "Traducir publicaciones automáticamente",
+    "autoHelp": "Las publicaciones, comentarios, mensajes y biografías escritos en otro idioma se traducen al tuyo, con “Ver original” debajo de cada uno. Si lo desactivas, verás un botón Traducir."
+  },
+  "Onboarding": {
+    "title": "Elige tu idioma",
+    "intro": "Elige el idioma que quieres usar. Puedes cambiarlo cuando quieras en Configuración o al final de cualquier página.",
+    "useThis": "Usar este idioma",
+    "notNow": "Ahora no"
+  },
+  "Bar": {
+    "translating": "Traduciendo…",
+    "translatedFrom": "Traducido del {{language}}",
+    "original": "Original en {{language}}",
+    "seeOriginal": "Ver original",
+    "seeTranslation": "Ver traducción",
+    "translate": "Traducir"
+  },
+  "Admin": {
+    "languagesTitle": "Idiomas que pueden elegir los miembros",
+    "englishAlways": "El inglés siempre está disponible",
+    "offer": "Ofrecer {{language}}",
+    "englishNote": "El inglés siempre está activado. Quienes eligieron un idioma que desactives verán el sitio en inglés hasta que elijan otro.",
+    "autoTitle": "Traducir lo que escriben los miembros",
+    "autoHelp": "Las publicaciones, comentarios, mensajes, biografías y descripciones de eventos y proyectos se traducen al idioma de cada lector, una sola vez, y se guardan. Gratis con Cloudflare Workers AI hasta unos 300 000 tokens al día (aproximadamente 1500 publicaciones); después, se muestran los originales con un botón Traducir hasta la medianoche UTC.",
+    "usage": "Hoy: {{used}} de {{cap}} tokens usados, {{translations}} traducciones hechas. {{saved}} traducciones guardadas en total.",
+    "usagePreview": "El uso de hoy de la cuota gratuita se muestra aquí en el sitio en vivo.",
+    "memberCap": "La lectura de cada miembro puede usar hasta {{cap}} tokens al día, para que nadie agote la cuota."
+  },
+  "Footer": {
+    "label": "Idioma"
+  }
+}

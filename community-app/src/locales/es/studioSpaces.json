@@ -1,0 +1,111 @@
+{
+  "Parts": {
+    "members_one": "{{n}} miembro",
+    "members_other": "{{n}} miembros",
+    "private": "Privada",
+    "failed": "No funcionó.",
+    "unfeature": "Quitar de destacados",
+    "feature": "Destacar",
+    "seeChallenges": "Ver desafíos",
+    "topicsOf": "Temas de {{name}}",
+    "featured": "Salas destacadas",
+    "earlier": "Salas destacadas anteriores",
+    "more": "Más Salas destacadas",
+    "joinToCreate": "Únete para crear una Sala",
+    "create": "Crear una Sala",
+    "request": "Solicitar una Sala"
+  },
+  "Request": {
+    "description": "Cuéntale al equipo para qué es la Sala. Si se aprueba, se crea la Sala y tú la moderas.",
+    "name": "Nombre",
+    "tagline": "Lema",
+    "taglinePlaceholder": "Una línea sobre para qué es",
+    "purpose": "Para qué es",
+    "who": "Quién puede unirse",
+    "topics": "Temas (hasta {{limit}}, separados por comas)",
+    "topicsPlaceholder": "Terror, efectos prácticos",
+    "why": "Por qué la necesita el Colectivo (opcional)",
+    "cancel": "Cancelar",
+    "send": "Enviar solicitud"
+  },
+  "Mine": {
+    "leaveConfirm": "¿Salir de {{name}}?",
+    "title": "Mis Salas",
+    "viewAll": "Ver todas",
+    "empty": "Únete a una Sala para verla aquí.",
+    "newPosts": "Publicaciones nuevas",
+    "more": "Más opciones para {{name}}",
+    "open": "Abrir",
+    "leave": "Salir"
+  },
+  "Events": {
+    "title": "Próximos eventos de las Salas"
+  },
+  "About": {
+    "title": "Sobre las Salas",
+    "body": "Las Salas son comunidades temáticas dentro del Colectivo. Únete a las que ya existen o pide la tuya para conectar con creativos afines, compartir tu trabajo, recibir comentarios y colaborar en proyectos."
+  },
+  "Invites": {
+    "none": "No tienes invitaciones pendientes. Cuando los moderadores de una Sala te inviten, aparecerá aquí.",
+    "title": "Mis invitaciones",
+    "by": "{{name}} te invitó",
+    "youWere": "Te invitaron",
+    "accept": "Aceptar",
+    "decline": "Rechazar"
+  },
+  "Requests": {
+    "status": {
+      "pending": "Esperando al equipo",
+      "approved": "Aprobado",
+      "declined": "No aprobado"
+    },
+    "none": "Todavía no pediste ninguna Sala.",
+    "title": "Mis solicitudes",
+    "teamSaid": "El equipo dijo: “{{note}}”",
+    "open": "Abrir tu Sala"
+  },
+  "Page": {
+    "tabs": {
+      "all": "Todas las Salas",
+      "mine": "Mis Salas",
+      "explore": "Explorar",
+      "invites": "Mis invitaciones",
+      "requests": "Mis solicitudes"
+    },
+    "types": {
+      "all": "Todos los tipos",
+      "public": "Abierta",
+      "members": "Solo miembros",
+      "private": "Privada"
+    },
+    "photoLabel": "Encabezado de Salas",
+    "title": "Salas",
+    "intro": "Comunidades por intereses para conectar, colaborar, aprender y crear en comunidad.",
+    "views": "Vistas de Salas",
+    "waiting": " pendientes",
+    "search": "Buscar Salas",
+    "searchPlaceholder": "Buscar Salas…",
+    "type": "Tipo",
+    "topic": "Tema",
+    "allTopics": "Todos los temas",
+    "layout": "Vista",
+    "grid": "Cuadrícula",
+    "list": "Lista",
+    "mine": "Mis Salas",
+    "explore": "Salas para explorar",
+    "all": "Todas las Salas",
+    "sortBy": "Ordenar por",
+    "active": "Más activas",
+    "members": "Más miembros",
+    "newest": "Más recientes",
+    "name": "Nombre de la A a la Z",
+    "noneMine": "Todavía no te uniste a ninguna Sala",
+    "noMatch": "Todavía ninguna Sala coincide",
+    "noneMineBody": "Explora las Salas y únete a las que encajen con tu trabajo.",
+    "noMatchBody": "Prueba otra búsqueda, tipo o tema.",
+    "showing_one": "Mostrando {{shown}} de {{count}} Sala",
+    "showing_other": "Mostrando {{shown}} de {{count}} Salas",
+    "loadMore": "Cargar más",
+    "aside": "Tus Salas"
+  }
+}

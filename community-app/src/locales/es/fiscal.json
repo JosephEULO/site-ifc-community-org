@@ -1,0 +1,100 @@
+{
+  "FiscalGate": {
+    "unavailableTitle": "Esta página no está disponible",
+    "backHome": "Volver al inicio",
+    "unavailableBody": "Puede que se haya movido o que aún no esté abierta.",
+    "offNote": "El patrocinio fiscal está desactivado. Solo tú puedes verlo mientras lo configuras; los miembros no ven nada hasta que lo actives.",
+    "adminModules": "Admin, Módulos"
+  },
+  "Status": {
+    "submitted": "Pendiente de revisión",
+    "approved": "Aprobada",
+    "declined": "Rechazada",
+    "withdrawn": "Retirada"
+  },
+  "FiscalPage": {
+    "eyebrow": "El Collective",
+    "title": "Patrocinio fiscal",
+    "apply": "Solicitar patrocinio",
+    "projects": "Proyectos patrocinados",
+    "aMember": "Un miembro",
+    "goal": "Meta {{amount}}",
+    "hidden": "Oculto",
+    "emptyTitle": "Todavía no hay proyectos patrocinados",
+    "emptyBody": "Los proyectos aprobados aparecen aquí con su propia página."
+  },
+  "FeeTerms": {
+    "heading": "Condiciones de la comisión"
+  },
+  "MyApplications": {
+    "heading": "Mis solicitudes",
+    "empty": "Todavía no has presentado ninguna solicitud.",
+    "statusLine": "{{status}} · enviada {{ago}}",
+    "seeProject": "Ver la página del proyecto",
+    "withdraw": "Retirar"
+  },
+  "ReviewQueue": {
+    "heading": "Solicitudes por revisar",
+    "waiting_one": "({{count}} pendiente)",
+    "waiting_other": "({{count}} pendientes)",
+    "nothing": "No hay nada pendiente.",
+    "decided": "Decididas ({{n}})"
+  },
+  "ReviewCard": {
+    "meta": "{{name}} · enviada {{ago}} · presupuesto {{budget}}",
+    "timeline": "Calendario:",
+    "confirmed": "Confirmado: tiene los derechos de autor, uso benéfico de los fondos, acepta las condiciones de la comisión.",
+    "note": "Nota para quien solicita (opcional)",
+    "approve": "Aprobar",
+    "decline": "Rechazar"
+  },
+  "SettingsEditor": {
+    "heading": "Configuración",
+    "superAdmin": "(Super Admin)",
+    "intro": "Introducción",
+    "feeTerms": "Condiciones de la comisión (quienes solicitan las aceptan)",
+    "donations": "Abrir las donaciones. Solo cuando se apruebe el estatus de organización sin fines de lucro y los pagos estén configurados; hasta que los pagos estén conectados, el botón de donar no cobra a nadie.",
+    "saved": "Guardado.",
+    "save": "Guardar configuración"
+  },
+  "FiscalApplyPage": {
+    "signInTitle": "Inicia sesión para solicitar",
+    "signIn": "Iniciar sesión",
+    "signInBody": "El patrocinio fiscal es para los miembros del Collective.",
+    "intro": "Cuéntale al equipo sobre tu proyecto. Recibirás la respuesta aquí, en Mis solicitudes.",
+    "projectTitle": "Título del proyecto",
+    "logline": "Logline (una o dos frases)",
+    "about": "Sobre el proyecto",
+    "aboutPlaceholder": "Formato, duración, equipo, en qué punto estás, para qué es el dinero.",
+    "budget": "Presupuesto total (dólares estadounidenses)",
+    "timeline": "Calendario",
+    "timelinePlaceholder": "p. ej., rodaje en primavera, terminar en otoño",
+    "confirm": "Confirma, por favor",
+    "copyright": "Yo (o mi empresa) tengo los derechos de autor de este proyecto, o los derechos para hacerlo.",
+    "charitable": "El dinero recaudado a través del Collective se usará solo para hacer este proyecto, con su fin benéfico y educativo.",
+    "feeTerms": "He leído y acepto las condiciones de la comisión de arriba.",
+    "send": "Enviar solicitud"
+  },
+  "FiscalProjectPage": {
+    "unavailableTitle": "Este proyecto no está disponible",
+    "allProjects": "Todos los proyectos patrocinados",
+    "unavailableBody": "Puede que se haya ocultado o cambiado de nombre.",
+    "sponsored": "Con patrocinio fiscal del Collective",
+    "hidden": "Esta página está oculta para los miembros.",
+    "edit": "Editar página"
+  },
+  "DonateBox": {
+    "heading": "Apoya esta película",
+    "goal": "Meta: {{amount}}",
+    "amount": "Monto",
+    "donate": "Donar {{amount}}",
+    "closed": "Las donaciones se abren cuando se apruebe el estatus de organización sin fines de lucro del Collective.",
+    "demo": "Vista previa: no se cobra nada"
+  },
+  "ProjectEditor": {
+    "title": "Título",
+    "logline": "Logline",
+    "goal": "Meta (dólares estadounidenses, opcional)",
+    "published": "Mostrar esta página a los miembros"
+  }
+}

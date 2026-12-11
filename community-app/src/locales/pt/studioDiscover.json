@@ -1,0 +1,207 @@
+{
+  "Extras": {
+    "steps": {
+      "profile": "Complete seu perfil",
+      "profileBody": "Adicione suas funções, uma foto e seu trabalho.",
+      "space": "Entre em uma Sala",
+      "spaceBody": "Roteiristas, som, produtores e muito mais.",
+      "event": "Venha a um evento",
+      "eventBody": "Oficinas, exibições e encontros.",
+      "join": "Entre grátis",
+      "joinBody": "A participação na comunidade é grátis para sempre.",
+      "look": "Conheça as Salas",
+      "lookBody": "Veja sobre o que os membros conversam.",
+      "see": "Ver próximos eventos"
+    },
+    "picture": "Foto de {{name}}",
+    "goHome": "Ir para o Início",
+    "editorTitle": "Seções de Descobrir",
+    "editorDescription": "Renomeie ou oculte seções. Até {{max}} aparecem ao mesmo tempo. No layout Studio, as seções principais mantêm seus lugares do modelo; a ordem vale para o layout clássico e para as seções de baixo.",
+    "sectionTitle": "Título da seção {{n}}",
+    "show": "Mostrar {{title}}",
+    "up": "Mover {{title}} para cima",
+    "down": "Mover {{title}} para baixo",
+    "cancel": "Cancelar",
+    "save": "Salvar seções"
+  },
+  "V2": {
+    "kinds": {
+      "project": "Projeto",
+      "event": "Evento",
+      "space": "Sala",
+      "casting": "Chamada de elenco"
+    },
+    "featuredNow": "Em destaque agora",
+    "earlier": "Ver destaques anteriores",
+    "more": "Ver mais destaques",
+    "panelPhoto": "Foto do painel {{label}}",
+    "includes": "Inclui:",
+    "close": "Fechar {{label}}",
+    "browseByCategory": "Explorar por categoria",
+    "viewProfile": "Ver perfil",
+    "seeking": "Procurando {{roles}}",
+    "challenge": "Desafio",
+    "openProject": "Abrir projeto",
+    "activeProjects": "Projetos ativos",
+    "moreTile_one": "+{{count}} a mais",
+    "moreTile_other": "+{{count}} a mais",
+    "moreIn": "em {{label}}"
+  },
+  "Sections": {
+    "viewAll": "Ver tudo",
+    "featuredFilmmaker": "Cineasta em destaque",
+    "viewProfile": "Ver perfil",
+    "kindProject": "Projeto",
+    "kindChallenge": "Desafio",
+    "viewProject": "Ver projeto",
+    "viewChallenge": "Ver desafio",
+    "featuredProjects": "Projetos em destaque",
+    "failed": "Não deu certo.",
+    "openSpace": "Abrir {{name}}",
+    "open": "Abrir",
+    "joinSpaceLabel": "Entrar em {{name}}",
+    "joining": "Entrando…",
+    "joinSpace": "Entrar na Sala",
+    "applyLabel": "Pedir para entrar em {{name}}",
+    "apply": "Pedir para entrar",
+    "inviteOnly": "Só com convite",
+    "tierAndUp": "{{tier}} ou superior",
+    "paidMembers": "Membros pagantes",
+    "upgrade": "Fazer upgrade",
+    "joinCollective": "Entre no Coletivo",
+    "members": " membros",
+    "joinRsvp": "Entre para confirmar presença",
+    "onWaitlist": "Na lista de espera",
+    "going": "Você vai",
+    "leaveWaitlist": "Sair da lista de espera",
+    "cancelRsvp": "Cancelar presença",
+    "closed": "Inscrições encerradas",
+    "waitlist": "Lista de espera",
+    "signUp": "Inscrever-se",
+    "rsvp": "Confirmar presença",
+    "orRemote": "{{place}} ou remoto",
+    "remote": "Remoto",
+    "rolesOpen": " • {{count}} vagas abertas",
+    "paid": "Remunerado",
+    "unpaid": "Não remunerado",
+    "viewDetails": "Ver detalhes",
+    "workshop": "Oficina",
+    "details": "Detalhes",
+    "resourceLibrary": "Biblioteca de recursos • {{category}}",
+    "resource": "Recurso",
+    "openLibrary": "Abrir biblioteca",
+    "crewCall": "Chamada de equipe",
+    "paidGig": "Trabalho remunerado",
+    "viewJob": "Ver vaga"
+  },
+  "Page": {
+    "tabs": {
+      "all": "Tudo",
+      "people": "Pessoas",
+      "projects": "Projetos",
+      "spaces": "Salas",
+      "events": "Eventos",
+      "opportunities": "Oportunidades",
+      "resources": "Recursos"
+    },
+    "seekingOne": "Procurando {{role}}",
+    "titles": {
+      "near": "Pessoas para se conectar",
+      "spaces": "Salas ativas",
+      "events": "Próximos eventos",
+      "calls": "Chamadas de elenco",
+      "welcome": "Primeiros passos",
+      "posts": "Posts em alta da semana"
+    },
+    "groups": {
+      "actors": {
+        "tagline": "Encontre talentos",
+        "description": "Intérpretes para tela, palco e microfone, de protagonistas a figurantes, dublagem e dublês."
+      },
+      "above-the-line": {
+        "tagline": "Direção, produção, roteiro",
+        "description": "As principais funções criativas e de liderança que conduzem um filme do desenvolvimento até a tela."
+      },
+      "below-the-line": {
+        "tagline": "Equipe técnica e departamentos",
+        "description": "A equipe e os departamentos que constroem a imagem e o som, no set e na pós."
+      }
+    },
+    "notes": {
+      "creators": "Showrunners",
+      "development": "Roteiro, história, empacotamento",
+      "production": "Assistentes de direção, coordenadores, assistentes de produção"
+    },
+    "browseGroup": "Explorar {{group}}",
+    "tiles": {
+      "spaces": {
+        "label": "Salas",
+        "tagline": "Entre em uma comunidade",
+        "browse": "Explorar Salas",
+        "description": "Comunidades dentro do Coletivo para um ofício, um lugar ou um projeto. Entre em uma para postar, conversar e conhecer pessoas."
+      },
+      "projects": {
+        "label": "Projetos",
+        "tagline": "Descubra e colabore",
+        "browse": "Explorar projetos",
+        "description": "Filmes e séries que os membros estão fazendo, e as pessoas que eles procuram."
+      },
+      "events": {
+        "label": "Eventos",
+        "tagline": "Conheça, aprenda e faça networking",
+        "browse": "Explorar eventos",
+        "description": "Exibições, oficinas e encontros, online e por toda a região."
+      },
+      "casting": {
+        "label": "Chamadas de elenco",
+        "tagline": "Testes e papéis",
+        "browse": "Explorar chamadas de elenco",
+        "description": "Testes e papéis publicados por membros, remunerados ou não."
+      },
+      "jobs": {
+        "label": "Vagas",
+        "tagline": "Trabalho e jobs remunerados",
+        "browse": "Explorar as vagas",
+        "description": "Trabalhos remunerados e chamadas de equipe das produções dos membros."
+      }
+    },
+    "photoLabel": "Cabeçalho de Descobrir",
+    "title": "Descobrir",
+    "change": "Alterar seções",
+    "joinFree": "Entre grátis",
+    "intro": "Encontre pessoas, projetos, oportunidades e o que está acontecendo em todo o Coletivo.",
+    "show": "Mostrar em Descobrir",
+    "nothing": "Ainda não há nada para descobrir",
+    "nothingBody": "Novos membros, projetos e eventos vão aparecer aqui conforme chegarem.",
+    "jobBoard": "Vagas",
+    "learning": "Aprendizado e recursos",
+    "panel": {
+      "heading": {
+        "actors": "Intérpretes",
+        "above-the-line": "Funções",
+        "below-the-line": "Departamentos",
+        "spaces": "Salas populares",
+        "projects": "Projetos ativos",
+        "events": "Em breve",
+        "casting": "Papéis abertos",
+        "jobs": "Trabalhos abertos"
+      },
+      "members_one": "{{count}} membro",
+      "members_other": "{{count}} membros",
+      "roles_one": "{{count}} função",
+      "roles_other": "{{count}} funções",
+      "departments_one": "{{count}} departamento",
+      "departments_other": "{{count}} departamentos",
+      "spaces_one": "{{count}} sala",
+      "spaces_other": "{{count}} salas",
+      "projects_one": "{{count}} projeto",
+      "projects_other": "{{count}} projetos",
+      "events_one": "{{count}} evento",
+      "events_other": "{{count}} eventos",
+      "open_one": "{{count}} aberto",
+      "open_other": "{{count}} abertos",
+      "paid": "Remunerado",
+      "unpaid": "Não remunerado"
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "Kinds": {
+    "Project": "Projeto",
+    "Challenge": "Desafio"
+  },
+  "Stages": {
+    "development": "Desenvolvimento",
+    "preproduction": "Pré-produção",
+    "production": "Filmagem",
+    "postproduction": "Pós-produção",
+    "roughcut": "Primeiro corte",
+    "picturelock": "Corte final",
+    "distribution": "Distribuição",
+    "released": "Lançado"
+  },
+  "ProjectCard": {
+    "closed": "Encerrado",
+    "lookingFor": "Procurando",
+    "deadline": "Prazo: {{date}}",
+    "ledBy": "Liderado por <a>{{name}}</a>",
+    "labMembers": "Membros do Lab",
+    "ownerLabel": "{{title}}"
+  },
+  "ProjectsPage": {
+    "eyebrow": "Criar",
+    "challenges": "Desafios",
+    "projects": "Projetos",
+    "createChallenge": "Criar um desafio",
+    "createProject": "Criar um projeto",
+    "introChallenges": "Temas e prazos que fazem novos filmes começarem. Participe com um filme da Sala de exibição.",
+    "introProjects": "Filmes em andamento em toda a comunidade. Peça para entrar numa equipe ou responda a um teste de elenco.",
+    "noChallenges": "Ainda não há desafios.",
+    "noProjects": "Ainda não há projetos."
+  },
+  "ProjectFormDialog": {
+    "editTitle": "Editar {{title}}",
+    "createTitle": "Criar um projeto ou desafio",
+    "editDescription": "Altere os detalhes, o prazo ou o status. Toda alteração fica no log de auditoria.",
+    "createDescription": "Aparece em Projetos e desafios. Você pode trocar a imagem depois.",
+    "type": "Tipo",
+    "status": "Status",
+    "open": "Aberto: procurando pessoas",
+    "title": "Título",
+    "stage": "Etapa",
+    "stagePlaceholderChallenge": "Abre na sexta",
+    "stagePlaceholderProject": "Pré-produção",
+    "deadline": "Prazo (opcional)",
+    "summary": "Resumo",
+    "lookingFor": "Procurando (separado por vírgulas)",
+    "lookingForPlaceholder": "Diretores, atores, gaffers",
+    "space": "Sala (opcional)",
+    "wholeCollective": "Todo o Coletivo",
+    "save": "Salvar alterações",
+    "createChallenge": "Criar desafio",
+    "createProject": "Criar projeto"
+  }
+}

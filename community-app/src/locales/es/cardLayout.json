@@ -1,0 +1,29 @@
+{
+  "CardArranger": {
+    "saveFailed": "No se pudo guardar tu diseño.",
+    "card": "tarjeta",
+    "placeIn": "{{n}} de {{total}} en {{column}}",
+    "place": "{{n}} de {{total}}",
+    "pickedUp": "Tomaste {{card}}. Usa las flechas para moverla, Espacio para soltarla y Escape para cancelar.",
+    "isNow": "{{card}} está ahora en la posición {{place}}.",
+    "dropped": "Soltaste {{card}}, {{place}}. Guardado.",
+    "cancelled": "Se canceló el movimiento de {{card}}.",
+    "arrange": "Ordenar tarjetas",
+    "help": "Arrastra las tarjetas por su asa o usa Mover. Tu diseño se guarda en tu cuenta.",
+    "reset": "Restablecer diseño",
+    "instructions": "Para mover esta tarjeta, presiona Espacio, luego las flechas y luego Espacio otra vez para soltarla."
+  },
+  "Column": {
+    "cards": "Tarjetas: {{column}}",
+    "dropHere": "Suelta una tarjeta aquí"
+  },
+  "SortableCard": {
+    "handle": "Mover {{card}}, {{place}}",
+    "moveUpLabel": "Subir {{card}}",
+    "moveDownLabel": "Bajar {{card}}",
+    "moveToLabel": "Mover {{card}} a {{column}}",
+    "up": "Subir",
+    "down": "Bajar",
+    "moveTo": "A {{column}}"
+  }
+}

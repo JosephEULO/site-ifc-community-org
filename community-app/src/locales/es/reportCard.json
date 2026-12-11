@@ -1,0 +1,133 @@
+{
+  "Kind": {
+    "distributor": "Distribuidora",
+    "festival": "Festival",
+    "sales_agent": "Agente de ventas",
+    "aggregator": "Agregador",
+    "company": "Empresa"
+  },
+  "KindPlural": {
+    "distributor": "Distribuidoras",
+    "festival": "Festivales",
+    "sales_agent": "Agentes de ventas",
+    "aggregator": "Agregadores"
+  },
+  "Paid": {
+    "yes": "Pagó a tiempo",
+    "late": "Pagó tarde",
+    "never": "Nunca pagó",
+    "not_applicable": "No se debía dinero"
+  },
+  "Gate": {
+    "signInTitle": "Inicia sesión para ver las valoraciones",
+    "signIn": "Iniciar sesión",
+    "signInHelp": "Los miembros valoran las distribuidoras y los festivales con los que han trabajado.",
+    "unavailable": "Esta página no está disponible",
+    "library": "Biblioteca de recursos",
+    "unavailableHelp": "Puede que se haya movido o que no esté abierta ahora.",
+    "off": "Las valoraciones de distribuidoras están desactivadas. Solo tú puedes verlas; los miembros no ven nada hasta que las actives.",
+    "adminModules": "Admin, Módulos"
+  },
+  "Stars": {
+    "none": "Todavía sin valoraciones",
+    "label": "{{value}} de 5 estrellas"
+  },
+  "StarInput": {
+    "stars_one": "{{count}} estrella",
+    "stars_other": "{{count}} estrellas"
+  },
+  "ScoreLine": {
+    "reviews_one": "{{count}} reseña",
+    "reviews_other": "{{count}} reseñas",
+    "paidOnTime": "{{pct}} % pagó a tiempo",
+    "workAgain": "{{pct}} % volvería a trabajar con ellos",
+    "transparency": "transparencia {{score}}/5"
+  },
+  "Teaser": {
+    "eyebrow": "Distribución",
+    "eyebrowOff": "Distribución · Desactivado: solo tú ves esto",
+    "guideFallback": "La guía del equipo para firmar con distribuidoras y elegir festivales.",
+    "readGuide": "Leer la guía completa",
+    "about": "Los miembros valoran las distribuidoras, los festivales y los agentes de ventas con los que han trabajado: si pagaron a tiempo, su transparencia y si volverían a trabajar con ellos.",
+    "open": "Abrir las valoraciones"
+  },
+  "Guide": {
+    "title": "Guía de distribución",
+    "text": "Texto de la guía",
+    "help": "Empieza una línea con “## ” para un título y con “- ” para un elemento de lista. Deja una línea en blanco entre secciones.",
+    "save": "Guardar guía",
+    "empty": "El equipo todavía no ha escrito la guía.",
+    "saved": "Guía guardada.",
+    "edit": "Editar guía"
+  },
+  "Page": {
+    "title": "Valoraciones de distribuidoras",
+    "demo": "Empresas de ejemplo",
+    "add": "Añadir una empresa",
+    "intro": "Los miembros valoran las distribuidoras, los festivales, los agentes de ventas y los agregadores con los que han trabajado. Solo los miembros pueden leerlo.",
+    "listHeading": "Valoraciones",
+    "kindGroup": "Tipo de empresa",
+    "search": "Buscar empresas",
+    "noMatch": "Ninguna empresa coincide",
+    "none": "Todavía no hay empresas",
+    "noneReviewer": "Añade una empresa con la que hayas trabajado y escribe la primera reseña.",
+    "checkBack": "Vuelve pronto.",
+    "kindHidden": "{{kind}} · Oculta",
+    "reviewed": "Ya la valoraste"
+  },
+  "AddCompany": {
+    "description": "Añade una distribuidora, un festival, un agente de ventas o un agregador con el que hayas trabajado y luego escribe tu reseña. Si ya está en la lista, irás directamente a su página.",
+    "website": "Sitio web (opcional)",
+    "submit": "Añadir empresa"
+  },
+  "Listing": {
+    "name": "Nombre de la empresa",
+    "kind": "Tipo",
+    "website": "Sitio web",
+    "hide": "Ocultar esta ficha y sus reseñas a los miembros",
+    "save": "Guardar ficha"
+  },
+  "Company": {
+    "notListed": "Esta empresa no está en la lista",
+    "notListedHelp": "Puede que se haya ocultado o cambiado de nombre.",
+    "kindHidden": "{{kind}} · Oculta a los miembros",
+    "editListing": "Editar ficha",
+    "reviews": "Reseñas",
+    "noReviews": "Todavía no hay reseñas",
+    "beFirst": "Sé el primero en contar cómo fue."
+  },
+  "Review": {
+    "aMember": "Un miembro",
+    "yours": "Tu reseña",
+    "again": "Volvería a trabajar con ellos",
+    "notAgain": "No volvería a trabajar con ellos",
+    "transparency": "Transparencia {{score}}/5",
+    "year": "Trabajaron juntos en {{year}}",
+    "shownAs": "Los demás miembros la ven como “Un miembro”.",
+    "hidden": "Ocultada por el equipo. Los demás miembros no pueden verla.",
+    "hiddenWhy": "Ocultada por el equipo: {{reason}} Los demás miembros no pueden verla.",
+    "showAgain": "Volver a mostrar",
+    "by": "reseña de {{name}}",
+    "whyHidden": "Por qué se oculta (el autor lo ve)",
+    "hideReview": "Ocultar reseña",
+    "hide": "Ocultar",
+    "confirmDeleteMine": "¿Eliminar tu reseña?",
+    "confirmDelete": "¿Eliminar esta reseña de {{name}}?"
+  },
+  "Form": {
+    "editTitle": "Editar tu reseña",
+    "writeTitle": "Escribir una reseña",
+    "needAgain": "Indica si volverías a trabajar con ellos.",
+    "overall": "General",
+    "transparency": "Transparencia",
+    "paid": "¿Te pagaron a tiempo?",
+    "again": "¿Volverías a trabajar con ellos?",
+    "body": "Tu reseña",
+    "bodyHelp": "Cíñete a lo que te pasó a ti. No incluyas datos privados de otras personas; el equipo oculta las reseñas que los incluyan.",
+    "year": "Año en que trabajaron juntos (opcional)",
+    "showName": "Mostrar mi nombre en esta reseña. Si no lo marcas, los demás miembros ven “Un miembro”; el equipo sigue viendo que eres tú.",
+    "saved": "Reseña guardada.",
+    "saveChanges": "Guardar cambios",
+    "post": "Publicar reseña"
+  }
+}

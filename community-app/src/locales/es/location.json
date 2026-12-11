@@ -1,0 +1,50 @@
+{
+  "LocationDialog": {
+    "titleOwn": "¿Dónde vives?",
+    "titleOther": "Corregir la ubicación de {{name}}",
+    "titleOtherUnnamed": "Corregir la ubicación de este miembro",
+    "descriptionOwn": "Elige tu ciudad o selecciona «Mi ciudad no aparece». Tu perfil muestra solo la ciudad y el estado o región, y solo si eliges mostrar tu ubicación en Configuración.",
+    "descriptionOther": "El cambio queda anotado en el Registro de actividad con tu nombre.",
+    "save": "Guardar ubicación"
+  },
+  "LocationPicker": {
+    "label": "Dónde vives",
+    "placeholder": "Empieza a escribir tu ciudad",
+    "cities": "Ciudades",
+    "looking": "Buscando…",
+    "noMatch": "Todavía no hay ciudades que coincidan. Sigue escribiendo o elige «Mi ciudad no aparece».",
+    "hint": "Tu ciudad, en cualquier parte del mundo. Para acotar, agrega una coma y tu estado o país, como «Guadalajara, Jalisco». Tu perfil muestra solo la ciudad y el estado o región, y solo si eliges mostrarla.",
+    "notListed": "Mi ciudad no aparece",
+    "country": "País",
+    "region": "Estado o región",
+    "city": "Ciudad o pueblo",
+    "backToList": "Volver a la lista de ciudades",
+    "credit": "Lista de ciudades de <geo>GeoNames</geo>, bajo <license>CC BY 4.0</license>."
+  },
+  "LocationPrompt": {
+    "label": "Agrega tu ubicación",
+    "body": "¿Dónde vives? Agrega tu ciudad para que los miembros cerca de ti puedan encontrarte. Solo toma un momento.",
+    "add": "Agregar mi ubicación",
+    "notNow": "Ahora no"
+  },
+  "WhereMembersAre": {
+    "title": "Dónde están los miembros",
+    "members_one": "{{count}} miembro",
+    "members_other": "{{count}} miembros",
+    "countries_one": "{{count}} país",
+    "countries_other": "{{count}} países",
+    "summary": "{{members}} en {{countries}}. No se cuentan las cuentas de demostración ni las de IA.",
+    "noRegion": "Sin estado ni región",
+    "empty": "Ningún miembro ha agregado su ubicación todavía."
+  },
+  "Errors": {
+    "pickPlace": "Agrega dónde vives: elige tu ciudad o selecciona «Mi ciudad no aparece».",
+    "country": "Elige un país.",
+    "city": "Agrega tu ciudad o pueblo.",
+    "cityTooLong": "La ciudad puede tener hasta {{max}} caracteres.",
+    "regionTooLong": "El estado o región puede tener hasta {{max}} caracteres.",
+    "signIn": "Primero inicia sesión.",
+    "notFound": "No se encontró el perfil.",
+    "ownOnly": "Solo puedes cambiar tu propia ubicación."
+  }
+}

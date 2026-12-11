@@ -1,0 +1,59 @@
+{
+  "failed": "Ça n’a pas marché. Réessayez.",
+  "ConnectButton": {
+    "connected": "Connecté",
+    "pendingTitle": "En attente de sa réponse. Appuyez pour retirer votre demande.",
+    "pendingLabel": "En attente : retirer votre demande à {{name}}",
+    "pending": "En attente",
+    "acceptLabel": "Accepter la demande de connexion de {{name}}",
+    "accept": "Accepter",
+    "connectLabel": "Se connecter avec {{name}}",
+    "sending": "Envoi…",
+    "connect": "Se connecter"
+  },
+  "MessageConnection": {
+    "title": "Vous êtes connectés",
+    "label": "Connecté. Écrire à {{name}}",
+    "message": "Message"
+  },
+  "Views": {
+    "connections": "Mes connexions",
+    "received": "Demandes reçues",
+    "sent": "Envoyées"
+  },
+  "Empty": {
+    "connections": {
+      "title": "Aucune connexion pour l’instant",
+      "body": "Appuyez sur Se connecter sur la carte ou le profil d’un membre. Une fois sa demande acceptée, il apparaît ici."
+    },
+    "received": {
+      "title": "Aucune demande en attente",
+      "body": "Quand quelqu’un vous demande de vous connecter, vous pouvez accepter ou refuser ici."
+    },
+    "sent": {
+      "title": "Rien d’envoyé",
+      "body": "Les demandes que vous envoyez attendent ici jusqu’à ce que l’autre personne réponde."
+    }
+  },
+  "ConnectionsPage": {
+    "signIn": "Connectez-vous pour voir vos connexions",
+    "signInButton": "Se connecter",
+    "signInBody": "Connectez-vous avec les cinéastes, acteurs et techniciens que vous rencontrez ici.",
+    "eyebrow": "Votre réseau",
+    "title": "Connexions",
+    "sample": "Connexions d’exemple",
+    "intro": "Les personnes avec qui vous êtes connecté dans tout le Collectif. <a>Trouvez des membres</a> pour vous connecter avec d’autres.",
+    "browse": "Parcourir les membres"
+  },
+  "Row": {
+    "connected": "Connectés {{ago}}",
+    "asked": "Demande reçue {{ago}}",
+    "sent": "Envoyée {{ago}}",
+    "acceptLabel": "Accepter la demande de {{name}}",
+    "declineLabel": "Refuser la demande de {{name}}",
+    "decline": "Refuser",
+    "withdrawLabel": "Retirer votre demande à {{name}}",
+    "withdraw": "Retirer",
+    "removeLabel": "Retirer {{name}} de vos connexions"
+  }
+}

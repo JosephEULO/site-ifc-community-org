@@ -1,0 +1,62 @@
+// The community data Worker: the only thing that can reach the D1 database. Phase 0 skeleton.
+import { createRouter } from './router.js';
+import { resolveActor } from './actor.js';
+import { json, corsHeaders, HttpError } from './http.js';
+import { coreRoutes } from './modules/core.js';
+import { onboardingRoutes } from './modules/onboarding.js';
+import { frontSiteRoutes } from './modules/frontSite.js';
+import { authRoutes } from './modules/auth.js';
+import { tryPageRoutes } from './modules/tryPage.js';
+import { memberRoutes } from './modules/members.js';
+import { contentRoutes } from './modules/content.js';
+import { labRoutes } from './modules/lab.js';
+import { spaceRoutes } from './modules/spaces.js';
+import { peopleRoutes } from './modules/people.js';
+import { chatRoutes } from './modules/chat.js';
+import { supportRoutes } from './modules/support.js';
+import { adminRoutes } from './modules/admin.js';
+import { operationsRoutes } from './modules/operations.js';
+import { servicesRoutes } from './modules/services.js';
+import { eventRoutes } from './modules/events.js';
+import { communityRoutes } from './modules/community.js';
+import { resourceRoutes } from './modules/resources.js';
+import { projectRoutes } from './modules/projects.js';
+import { listingRoutes } from './modules/listings.js';
+import { filmRoutes } from './modules/films.js';
+import { challengeRoutes } from './modules/challenges.js';
+import { liveRoutes } from './modules/live.js';
+import { outreachRoutes } from './modules/outreach.js';
+import { extrasRoutes } from './modules/extras.js';
+import { guideRoutes } from './modules/guides.js';
+import { translateRoutes } from './modules/translate.js';
+import { mediaRoutes } from './modules/media.js';
+import { tmdbRoutes } from './modules/tmdb.js';
+import { billingRoutes } from './modules/billing.js';
+import { statsRoutes } from './modules/stats.js';
+import { handlePresence, PresenceRoom } from './presence.js';
+
+export { PresenceRoom };
+
+export const router = createRouter([...coreRoutes, ...authRoutes, ...tryPageRoutes, ...onboardingRoutes, ...frontSiteRoutes, ...memberRoutes, ...contentRoutes, ...labRoutes, ...spaceRoutes, ...peopleRoutes, ...chatRoutes, ...supportRoutes, ...adminRoutes, ...operationsRoutes, ...servicesRoutes, ...eventRoutes, ...communityRoutes, ...resourceRoutes, ...projectRoutes, ...listingRoutes, ...filmRoutes, ...challengeRoutes, ...liveRoutes, ...outreachRoutes, ...extrasRoutes, ...guideRoutes, ...translateRoutes, ...mediaRoutes, ...tmdbRoutes, ...billingRoutes, ...statsRoutes]);
+
+export default {
+  async fetch(request, env) {
+    const cors = corsHeaders(request, env);
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+    const url = new URL(request.url);
+    // Who's online is a WebSocket handed to the presence Durable Object; it isn't a JSON route.
+    if (url.pathname === '/presence' && request.method === 'GET') return handlePresence(request, env);
+    const { route, params, pathFound } = router.match(request.method, url.pathname);
+    const send = (res) => { for (const [k, v] of Object.entries(cors)) res.headers.set(k, v); return res; };
+    if (!route) return send(json({ error: pathFound ? 'method_not_allowed' : 'not_found' }, pathFound ? 405 : 404));
+    try {
+      const actor = await resolveActor(request, env);
+      if (!route.allow(actor)) return send(json({ error: actor.signedIn ? 'forbidden' : 'sign_in_needed' }, actor.signedIn ? 403 : 401));
+      return send(await route.handler({ request, env, url, params, actor }));
+    } catch (e) {
+      if (e instanceof HttpError) return send(json({ error: e.code }, e.status));
+      console.error(e);
+      return send(json({ error: 'server_error' }, 500));
+    }
+  },
+};

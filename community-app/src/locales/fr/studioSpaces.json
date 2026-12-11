@@ -1,0 +1,111 @@
+{
+  "Parts": {
+    "members_one": "{{n}} membre",
+    "members_other": "{{n}} membres",
+    "private": "Privé",
+    "failed": "Ça n’a pas fonctionné.",
+    "unfeature": "Retirer de la une",
+    "feature": "Mettre à la une",
+    "seeChallenges": "Voir les défis",
+    "topicsOf": "Thèmes de {{name}}",
+    "featured": "Salons à la une",
+    "earlier": "Salons à la une précédents",
+    "more": "Plus de Salons à la une",
+    "joinToCreate": "Rejoindre pour créer un Salon",
+    "create": "Créer un Salon",
+    "request": "Demander un Salon"
+  },
+  "Request": {
+    "description": "Dites à l’équipe à quoi sert le Salon. S’il est approuvé, le Salon est créé et vous le modérez.",
+    "name": "Nom",
+    "tagline": "Accroche",
+    "taglinePlaceholder": "Une ligne sur sa raison d’être",
+    "purpose": "À quoi il sert",
+    "who": "Qui peut le rejoindre",
+    "topics": "Thèmes (jusqu’à {{limit}}, séparés par des virgules)",
+    "topicsPlaceholder": "Horreur, effets pratiques",
+    "why": "Pourquoi le Collectif en a besoin (facultatif)",
+    "cancel": "Annuler",
+    "send": "Envoyer la demande"
+  },
+  "Mine": {
+    "leaveConfirm": "Quitter {{name}} ?",
+    "title": "Mes Salons",
+    "viewAll": "Tout voir",
+    "empty": "Rejoignez un Salon pour le voir ici.",
+    "newPosts": "Nouvelles publications",
+    "more": "Plus d’options pour {{name}}",
+    "open": "Ouvrir",
+    "leave": "Quitter"
+  },
+  "Events": {
+    "title": "Événements à venir dans les Salons"
+  },
+  "About": {
+    "title": "À propos des Salons",
+    "body": "Les Salons sont des communautés thématiques au sein du Collectif. Rejoignez ceux qui existent ou demandez le vôtre pour échanger avec des créatifs qui vous ressemblent, partager votre travail, recevoir des retours et collaborer sur des projets."
+  },
+  "Invites": {
+    "none": "Aucune invitation en attente. Quand les modérateurs d’un Salon vous inviteront, cela apparaîtra ici.",
+    "title": "Mes invitations",
+    "by": "{{name}} vous a invité",
+    "youWere": "Vous avez été invité",
+    "accept": "Accepter",
+    "decline": "Refuser"
+  },
+  "Requests": {
+    "status": {
+      "pending": "En attente de l’équipe",
+      "approved": "Approuvé",
+      "declined": "Non approuvé"
+    },
+    "none": "Vous n’avez encore demandé aucun Salon.",
+    "title": "Mes demandes",
+    "teamSaid": "L’équipe a répondu : « {{note}} »",
+    "open": "Ouvrir votre Salon"
+  },
+  "Page": {
+    "tabs": {
+      "all": "Tous les Salons",
+      "mine": "Mes Salons",
+      "explore": "Explorer",
+      "invites": "Mes invitations",
+      "requests": "Mes demandes"
+    },
+    "types": {
+      "all": "Tous les types",
+      "public": "Ouvert",
+      "members": "Membres uniquement",
+      "private": "Privé"
+    },
+    "photoLabel": "En-tête Salons",
+    "title": "Salons",
+    "intro": "Des communautés par centres d’intérêt pour échanger, collaborer, apprendre et créer ensemble.",
+    "views": "Vues des Salons",
+    "waiting": " en attente",
+    "search": "Rechercher des Salons",
+    "searchPlaceholder": "Rechercher des Salons…",
+    "type": "Type",
+    "topic": "Thème",
+    "allTopics": "Tous les thèmes",
+    "layout": "Affichage",
+    "grid": "Grille",
+    "list": "Liste",
+    "mine": "Mes Salons",
+    "explore": "Salons à explorer",
+    "all": "Tous les Salons",
+    "sortBy": "Trier par",
+    "active": "Les plus actifs",
+    "members": "Le plus de membres",
+    "newest": "Les plus récents",
+    "name": "Nom de A à Z",
+    "noneMine": "Vous n’avez encore rejoint aucun Salon",
+    "noMatch": "Aucun Salon ne correspond pour l’instant",
+    "noneMineBody": "Explorez les Salons et rejoignez ceux qui correspondent à votre travail.",
+    "noMatchBody": "Essayez une autre recherche, un autre type ou thème.",
+    "showing_one": "{{shown}} sur {{count}} Salon",
+    "showing_other": "{{shown}} sur {{count}} Salons",
+    "loadMore": "Charger plus",
+    "aside": "Vos Salons"
+  }
+}

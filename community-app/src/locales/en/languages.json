@@ -1,0 +1,40 @@
+{
+  "Picker": {
+    "label": "Language",
+    "notSaved": "Your language is shown here, but it couldn’t be saved to your account. Try again."
+  },
+  "Settings": {
+    "title": "Language",
+    "intro": "The language the site’s menus, buttons, emails and notifications use. Members’ own posts stay as they were written.",
+    "autoTitle": "Translate posts automatically",
+    "autoHelp": "Posts, comments, messages and bios written in another language are translated into yours, with “See original” under each one. Off: you get a Translate button instead."
+  },
+  "Onboarding": {
+    "title": "Choose your language",
+    "intro": "Pick the language you’d like to use. You can change it any time in Settings or at the bottom of any page.",
+    "useThis": "Use this language",
+    "notNow": "Not now"
+  },
+  "Bar": {
+    "translating": "Translating…",
+    "translatedFrom": "Translated from {{language}}",
+    "original": "Original in {{language}}",
+    "seeOriginal": "See original",
+    "seeTranslation": "See translation",
+    "translate": "Translate"
+  },
+  "Admin": {
+    "languagesTitle": "Languages members can pick",
+    "englishAlways": "English is always offered",
+    "offer": "Offer {{language}}",
+    "englishNote": "English is always on. Members who chose a language you switch off see English until they pick another.",
+    "autoTitle": "Translate what members write",
+    "autoHelp": "Posts, comments, messages, bios, and event and project descriptions are translated into each reader’s language, once each, and kept. Free with Cloudflare Workers AI up to about 300,000 tokens a day (roughly 1,500 posts); after that, originals show with a Translate button until midnight UTC.",
+    "usage": "Today: {{used}} of {{cap}} tokens used, {{translations}} translations made. {{saved}} translations saved in all.",
+    "usagePreview": "Today’s use of the free allowance shows here on the live site.",
+    "memberCap": "Each member’s reading can use up to {{cap}} tokens a day, so nobody uses up the allowance."
+  },
+  "Footer": {
+    "label": "Language"
+  }
+}

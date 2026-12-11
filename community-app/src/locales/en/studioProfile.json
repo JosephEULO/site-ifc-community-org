@@ -1,0 +1,120 @@
+{
+  "Header": {
+    "edit": "Edit profile",
+    "admin": "Banner and picture",
+    "more": "More actions",
+    "breadcrumb": "Breadcrumb",
+    "members": "Members",
+    "moderator": "Moderator",
+    "roles": "Roles: ",
+    "since": "Member since {{year}}",
+    "coverPhoto": "Default profile cover"
+  },
+  "Panels": {
+    "slots": {
+      "0": "Primary",
+      "1": "Secondary",
+      "2": "Third"
+    },
+    "addPortfolio": "Add to your portfolio",
+    "tmdb": "Some credits came from TMDB.",
+    "projects": "Projects",
+    "browseProjects": "Browse projects",
+    "projectsEmpty": "Projects you start or join show here.",
+    "edit": "Edit",
+    "add": "Add",
+    "srRoles": " roles",
+    "srSkills": " skills",
+    "roles": "Roles",
+    "skills": "Skills",
+    "membersWith": "Members with {{skill}}",
+    "skillsPrompt": "What you can do, separate from your roles: Steadicam, color grading, stage combat. Add them in Edit profile.",
+    "special": "Special skills",
+    "equipment": "Equipment",
+    "recentPosts": "Recent posts",
+    "nothing": "Nothing shared here yet",
+    "nothingOwner": "Your posts show here once you share something."
+  },
+  "Overview": {
+    "reel": "Reel",
+    "featuredWork": "Featured Work",
+    "addReel": "Add a reel from YouTube or Vimeo and it plays here.",
+    "viewAllWork": "View all work",
+    "prevReel": "Previous reel",
+    "untitled": "Untitled reel",
+    "sample": "Sample reel. Add a YouTube or Vimeo link to play it here.",
+    "nextReel": "Next reel",
+    "reelN": "Reel {{n}}: {{title}}",
+    "closed": "Closed",
+    "owner": "Owner",
+    "viewAllProjects": "View all projects",
+    "recentProjects": "Recent Projects",
+    "primary": "Primary",
+    "also": "Also",
+    "basedIn": "Based in",
+    "pronouns": "Pronouns",
+    "openTo": "Open to",
+    "collaborating": "Collaborating",
+    "glance": "At a Glance",
+    "labelColon": "{{label}}:",
+    "noRoles": "No roles chosen yet.",
+    "noSkills": "No skills listed yet.",
+    "links": "Links",
+    "newTab": "(opens in a new tab)",
+    "about": "About",
+    "bioPrompt": "Say a little about yourself and your work.",
+    "addBio": "Add a bio",
+    "noBio": "No bio yet.",
+    "aside": "About this member"
+  },
+  "Page": {
+    "tabs": {
+      "overview": "Overview",
+      "projects": "Projects",
+      "work": "Reels & Work",
+      "credits": "Credits",
+      "skills": "Skills & Roles",
+      "activity": "Activity",
+      "admin": "Admin"
+    },
+    "notFound": "Member not found",
+    "browse": "Browse members",
+    "your": "your",
+    "theirs": "{{name}}’s",
+    "tabsLabel": "{{name}}’s profile",
+    "noWork": "No reels or work shared yet.",
+    "noCredits": "No credits listed yet.",
+    "tmdbImport": "You can also import credits from TMDB in your <a>profile editor</a>.",
+    "coverNote": "Without a banner of their own, the profile shows the Studio cover photo; change that one with “Change photo” on the cover."
+  },
+  "Visitor": {
+    "title": "Sign in to see the full profile",
+    "body": "{{name}} shares their profile with Collective members: their bio, portfolio and posts. Membership is free.",
+    "signIn": "Sign in",
+    "join": "Join the Collective, free"
+  },
+  "Arrange": {
+    "open": "Arrange cards",
+    "region": "Arrange cards",
+    "hint": "Drag cards by their handle, or use Up, Down and the column buttons, then save. Everyone who views the profile sees this order.",
+    "auditNote": "The change is noted in the Audit log with your name.",
+    "reset": "Reset to default",
+    "save": "Save order",
+    "saveFailed": "The order couldn’t be saved.",
+    "toMain": "To main column",
+    "toSide": "To side column",
+    "nothingYet": "Nothing here yet."
+  },
+  "CardOrder": {
+    "cards": {
+      "about": "About",
+      "work": "Featured work",
+      "projects": "Recent projects",
+      "glance": "At a glance",
+      "roles": "Roles and skills",
+      "links": "Links"
+    },
+    "unreadable": "The order couldn’t be read. Try again.",
+    "once": "Every card has to appear once. Reload and try again."
+  }
+}

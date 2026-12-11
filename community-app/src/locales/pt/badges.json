@@ -1,0 +1,48 @@
+{
+  "title": "Seus selos",
+  "private": "Só você vê seus selos. Fixe no perfil os que quiser.",
+  "count": "{{earned}} de {{total}} conquistados",
+  "earnedOn": "Conquistado em {{date}}",
+  "notYet": "Ainda não conquistado",
+  "pin": "Fixar no perfil",
+  "unpin": "Desafixar",
+  "pinLabel": "Fixar {{badge}} no seu perfil",
+  "unpinLabel": "Tirar {{badge}} do seu perfil",
+  "onProfile": "No seu perfil",
+  "profileHeading": "Selos",
+  "names": {
+    "profile_ready": "Pronto para o close",
+    "first_post": "Primeira tomada",
+    "ten_comments": "Boas notas",
+    "first_connection": "Primeira conexão",
+    "first_project": "Sinal verde",
+    "joined_crew": "Da equipe",
+    "first_challenge_entry": "Na disputa",
+    "first_event": "Primeira fila",
+    "luminary": "Luminary"
+  },
+  "how": {
+    "profile_ready": "Adicione uma foto, uma bio, uma função e onde você mora.",
+    "first_post": "Escreva sua primeira publicação.",
+    "ten_comments": "Comente 10 vezes em publicações de outros membros.",
+    "first_connection": "Faça sua primeira conexão.",
+    "first_project": "Comece seu primeiro projeto.",
+    "joined_crew": "Entre na equipe do projeto de outra pessoa.",
+    "first_challenge_entry": "Inscreva-se no seu primeiro Desafio.",
+    "first_event": "Vá ao seu primeiro evento.",
+    "luminary": "Chegue a um SparkScore de 100."
+  },
+  "luminary": {
+    "eyebrow": "Selo mais alto",
+    "motto": "Você ilumina o caminho para os outros.",
+    "whyMine": "Você completou cada parte do seu SparkScore: seu perfil, suas publicações, seus comentários e tudo o mais que ele conta.",
+    "whyNotYet": "Complete cada parte do seu SparkScore, do seu perfil às suas publicações e comentários, e ele é seu.",
+    "whyTheirs": "Dado por completar cada parte do SparkScore: um perfil completo, publicações, comentários e tudo o mais que ele conta.",
+    "howHeading": "Como ganhar",
+    "keepHeading": "Seu para sempre",
+    "keep": "Ele fica mesmo se sua pontuação cair depois.",
+    "keepTheirs": "Ele fica mesmo se a pontuação cair depois.",
+    "open": "Sobre o selo {{badge}}",
+    "close": "Fechar"
+  }
+}

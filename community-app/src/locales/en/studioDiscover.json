@@ -1,0 +1,207 @@
+{
+  "Extras": {
+    "steps": {
+      "profile": "Finish your profile",
+      "profileBody": "Add your roles, a picture and your work.",
+      "space": "Join a Room",
+      "spaceBody": "Writers, sound, producers and more.",
+      "event": "Come to an event",
+      "eventBody": "Workshops, screenings and meetups.",
+      "join": "Join free",
+      "joinBody": "Community membership is free forever.",
+      "look": "Look around the Rooms",
+      "lookBody": "See what members talk about.",
+      "see": "See upcoming events"
+    },
+    "picture": "{{name}}’s picture",
+    "goHome": "Go to Home",
+    "editorTitle": "Discover sections",
+    "editorDescription": "Rename or hide sections. Up to {{max}} show at once. In the Studio layout the main sections keep the mockup's places; the order applies to the classic layout and to the sections at the bottom.",
+    "sectionTitle": "Title of section {{n}}",
+    "show": "Show {{title}}",
+    "up": "Move {{title}} up",
+    "down": "Move {{title}} down",
+    "cancel": "Cancel",
+    "save": "Save sections"
+  },
+  "V2": {
+    "kinds": {
+      "project": "Project",
+      "event": "Event",
+      "space": "Room",
+      "casting": "Casting call"
+    },
+    "featuredNow": "Featured Right Now",
+    "earlier": "Show earlier featured",
+    "more": "Show more featured",
+    "panelPhoto": "{{label}} panel photo",
+    "includes": "Includes:",
+    "close": "Close {{label}}",
+    "browseByCategory": "Browse by Category",
+    "viewProfile": "View profile",
+    "seeking": "Seeking {{roles}}",
+    "challenge": "Challenge",
+    "openProject": "Open project",
+    "activeProjects": "Active Projects",
+    "moreTile_one": "+{{count}} more",
+    "moreTile_other": "+{{count}} more",
+    "moreIn": "in {{label}}"
+  },
+  "Sections": {
+    "viewAll": "View all",
+    "featuredFilmmaker": "Featured filmmaker",
+    "viewProfile": "View profile",
+    "kindProject": "Project",
+    "kindChallenge": "Challenge",
+    "viewProject": "View project",
+    "viewChallenge": "View challenge",
+    "featuredProjects": "Featured projects",
+    "failed": "That didn’t work.",
+    "openSpace": "Open {{name}}",
+    "open": "Open",
+    "joinSpaceLabel": "Join {{name}}",
+    "joining": "Joining…",
+    "joinSpace": "Join Room",
+    "applyLabel": "Apply to join {{name}}",
+    "apply": "Apply to join",
+    "inviteOnly": "Invite only",
+    "tierAndUp": "{{tier}} and up",
+    "paidMembers": "Paid members",
+    "upgrade": "Upgrade",
+    "joinCollective": "Join the Collective",
+    "members": " members",
+    "joinRsvp": "Join to RSVP",
+    "onWaitlist": "On the waitlist",
+    "going": "You’re going",
+    "leaveWaitlist": "Leave the waitlist",
+    "cancelRsvp": "Cancel RSVP",
+    "closed": "Sign-ups closed",
+    "waitlist": "Waitlist",
+    "signUp": "Sign up",
+    "rsvp": "RSVP",
+    "orRemote": "{{place}} or remote",
+    "remote": "Remote",
+    "rolesOpen": " • {{count}} roles open",
+    "paid": "Paid",
+    "unpaid": "Unpaid",
+    "viewDetails": "View details",
+    "workshop": "Workshop",
+    "details": "Details",
+    "resourceLibrary": "Resource library • {{category}}",
+    "resource": "Resource",
+    "openLibrary": "Open library",
+    "crewCall": "Crew call",
+    "paidGig": "Paid gig",
+    "viewJob": "View job"
+  },
+  "Page": {
+    "tabs": {
+      "all": "All",
+      "people": "People",
+      "projects": "Projects",
+      "spaces": "Rooms",
+      "events": "Events",
+      "opportunities": "Opportunities",
+      "resources": "Resources"
+    },
+    "seekingOne": "Seeking {{role}}",
+    "titles": {
+      "near": "People to Connect With",
+      "spaces": "Active Rooms",
+      "events": "Upcoming Events",
+      "calls": "Casting Calls",
+      "welcome": "Getting started",
+      "posts": "Top posts this week"
+    },
+    "groups": {
+      "actors": {
+        "tagline": "Find Talent",
+        "description": "Performers for screen, stage and mic, from leads to background, voice work and stunts."
+      },
+      "above-the-line": {
+        "tagline": "Direct, Produce, Write",
+        "description": "The key creative and leadership roles that guide a film from development to the screen."
+      },
+      "below-the-line": {
+        "tagline": "Crew & Departments",
+        "description": "The crew and departments who build the picture and sound, on set and in post."
+      }
+    },
+    "notes": {
+      "creators": "Showrunners",
+      "development": "Script, Story, Packaging",
+      "production": "ADs, coordinators, PAs"
+    },
+    "browseGroup": "Browse {{group}}",
+    "tiles": {
+      "spaces": {
+        "label": "Rooms",
+        "tagline": "Join a Community",
+        "browse": "Browse Rooms",
+        "description": "Communities inside the Collective for a craft, a place or a project. Join one to post, chat and meet people."
+      },
+      "projects": {
+        "label": "Projects",
+        "tagline": "Discover & Collaborate",
+        "browse": "Browse Projects",
+        "description": "Films and series members are making, and the people they’re looking for."
+      },
+      "events": {
+        "label": "Events",
+        "tagline": "Meet, Learn & Network",
+        "browse": "Browse Events",
+        "description": "Screenings, workshops and meetups, online and around the region."
+      },
+      "casting": {
+        "label": "Casting Calls",
+        "tagline": "Auditions & Roles",
+        "browse": "Browse Casting Calls",
+        "description": "Auditions and roles posted by members, paid and unpaid."
+      },
+      "jobs": {
+        "label": "Job Board",
+        "tagline": "Work & Paid Gigs",
+        "browse": "Browse the Job Board",
+        "description": "Paid gigs and crew calls from members’ productions."
+      }
+    },
+    "photoLabel": "Discover header",
+    "title": "Discover",
+    "change": "Change sections",
+    "joinFree": "Join free",
+    "intro": "Find people, projects, opportunities, and what’s happening across the Collective.",
+    "show": "Show on Discover",
+    "nothing": "Nothing to discover yet",
+    "nothingBody": "New members, projects and events will show here as they arrive.",
+    "jobBoard": "Job Board",
+    "learning": "Learning & Resources",
+    "panel": {
+      "heading": {
+        "actors": "Performers",
+        "above-the-line": "Roles",
+        "below-the-line": "Departments",
+        "spaces": "Popular Rooms",
+        "projects": "Active projects",
+        "events": "Coming up",
+        "casting": "Open roles",
+        "jobs": "Open gigs"
+      },
+      "members_one": "{{count}} member",
+      "members_other": "{{count}} members",
+      "roles_one": "{{count}} role",
+      "roles_other": "{{count}} roles",
+      "departments_one": "{{count}} department",
+      "departments_other": "{{count}} departments",
+      "spaces_one": "{{count}} Room",
+      "spaces_other": "{{count}} Rooms",
+      "projects_one": "{{count}} project",
+      "projects_other": "{{count}} projects",
+      "events_one": "{{count}} event",
+      "events_other": "{{count}} events",
+      "open_one": "{{count}} open",
+      "open_other": "{{count}} open",
+      "paid": "Paid",
+      "unpaid": "Unpaid"
+    }
+  }
+}

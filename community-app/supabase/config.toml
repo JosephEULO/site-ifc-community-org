@@ -1,0 +1,155 @@
+# Local Supabase for development and CI (`supabase start`). No hosted project is linked: every
+# hosted service is opened later in Joey's name (Phase 2 plan, "Service accounts").
+project_id = "indie-film-collective"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[db.seed]
+enabled = false
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173", "http://localhost:5173/auth/callback"]
+# Sessions: one-hour access tokens, refreshed in the background; a stolen refresh token is caught
+# by rotation (each one works once).
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 10
+enable_signup = true
+enable_anonymous_sign_ins = false
+# Lets a signed-in member connect Google or Facebook from Settings.
+enable_manual_linking = true
+# The same rules as the app's sign-up form (src/core/auth/passwordRules.ts).
+minimum_password_length = 10
+password_requirements = "letters_digits"
+
+[auth.rate_limit]
+# Emails per hour for the whole project. Supabase's built-in mail is for testing only; once Resend
+# is set up (Joey's account), raise this to suit.
+email_sent = 2
+sms_sent = 0
+anonymous_users = 0
+# Per IP address, per 5 minutes.
+token_refresh = 150
+sign_in_sign_ups = 30
+token_verifications = 30
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+double_confirm_changes = true
+secure_password_change = true
+max_frequency = "1m0s"
+otp_length = 6
+otp_expiry = 3600
+
+# Email through Resend, once Joey has opened the account. Keep the key out of the repository: it
+# comes from the environment.
+# [auth.email.smtp]
+# enabled = true
+# host = "smtp.resend.com"
+# port = 465
+# user = "resend"
+# pass = "env(RESEND_API_KEY)"
+# admin_email = "no-reply@theindiefilmcollective.org"
+# sender_name = "Indie Film Collective"
+
+[auth.sms]
+enable_signup = false
+enable_confirmations = false
+
+# Google and Facebook sign-in (Joey, 2026-11-11). Off until Joey creates the apps in his own Google
+# and Meta accounts; the ids and secrets come from the environment, never the repository.
+[auth.external.google]
+enabled = false
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+redirect_uri = ""
+skip_nonce_check = false
+
+[auth.external.facebook]
+enabled = false
+client_id = "env(SUPABASE_AUTH_EXTERNAL_FACEBOOK_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_FACEBOOK_SECRET)"
+redirect_uri = ""
+
+# Edge Functions (milestone 4). Both need the caller's sign-in. Neither is deployed anywhere yet.
+# optimise-image: server-side image optimisation for every upload (plan, section 2f).
+[functions.optimise-image]
+enabled = true
+verify_jwt = true
+
+# stream-video: the Super Admin's videos on Cloudflare Stream. Not connected yet: it answers
+# "Not connected yet: Cloudflare Stream" until Joey's Cloudflare settings are in its environment
+# (supabase/README.md, "Cloudflare Stream").
+[functions.stream-video]
+enabled = true
+verify_jwt = true
+
+# send-emails (milestone 5): sends the queued Indie Film Lab emails in public.email_outbox, run on a schedule
+# with the service role. Not connected yet: Resend. It answers "Not connected yet: Resend" and sends nothing
+# (supabase/README.md, "Lab emails").
+[functions.send-emails]
+enabled = true
+verify_jwt = true
+
+[functions.stripe-webhook]
+enabled = true
+# Stripe can't send a Supabase sign-in; the function checks Stripe's signature instead.
+verify_jwt = false
+
+[functions.create-checkout]
+enabled = true
+verify_jwt = true
+
+[functions.billing-portal]
+enabled = true
+verify_jwt = true
+
+[functions.stripe-status]
+enabled = true
+verify_jwt = true
+
+[functions.invite-member]
+enabled = true
+verify_jwt = true
+
+[functions.accept-invite]
+enabled = true
+# The invited member has no sign-in yet; the function checks the emailed one-time code instead.
+verify_jwt = false
+
+[functions.support-helper]
+enabled = true
+verify_jwt = true
+
+[functions.daily-upkeep]
+enabled = true
+verify_jwt = true
+
+
+[functions.tmdb-credits]
+enabled = true
+verify_jwt = true
+
+[functions.manage-sign-in]
+enabled = true
+verify_jwt = true
+
+[functions.translate]
+enabled = true
+verify_jwt = true

@@ -1,0 +1,48 @@
+{
+  "title": "Vos badges",
+  "private": "Vous seul voyez vos badges. Épinglez ceux que vous voulez sur votre profil.",
+  "count": "{{earned}} sur {{total}} gagnés",
+  "earnedOn": "Gagné le {{date}}",
+  "notYet": "Pas encore gagné",
+  "pin": "Épingler au profil",
+  "unpin": "Désépingler",
+  "pinLabel": "Épingler {{badge}} sur votre profil",
+  "unpinLabel": "Retirer {{badge}} de votre profil",
+  "onProfile": "Sur votre profil",
+  "profileHeading": "Badges",
+  "names": {
+    "profile_ready": "Prêt pour le gros plan",
+    "first_post": "Première prise",
+    "ten_comments": "Bonnes notes",
+    "first_connection": "Premier contact",
+    "first_project": "Feu vert",
+    "joined_crew": "Dans l’équipe",
+    "first_challenge_entry": "En lice",
+    "first_event": "Premier rang",
+    "luminary": "Luminary"
+  },
+  "how": {
+    "profile_ready": "Ajoutez une photo, une bio, un rôle et l’endroit où vous vivez.",
+    "first_post": "Écrivez votre première publication.",
+    "ten_comments": "Commentez 10 fois les publications d’autres membres.",
+    "first_connection": "Faites votre première connexion.",
+    "first_project": "Lancez votre premier projet.",
+    "joined_crew": "Rejoignez l’équipe du projet de quelqu’un d’autre.",
+    "first_challenge_entry": "Participez à votre premier Défi.",
+    "first_event": "Allez à votre premier événement.",
+    "luminary": "Atteignez un SparkScore de 100."
+  },
+  "luminary": {
+    "eyebrow": "Badge le plus haut",
+    "motto": "Vous éclairez le chemin des autres.",
+    "whyMine": "Vous avez rempli chaque partie de votre SparkScore : votre profil, vos publications, vos commentaires et tout ce qu’il compte d’autre.",
+    "whyNotYet": "Remplissez chaque partie de votre SparkScore, de votre profil à vos publications et commentaires, et il est à vous.",
+    "whyTheirs": "Décerné pour avoir rempli chaque partie du SparkScore : un profil complet, des publications, des commentaires et tout ce qu’il compte d’autre.",
+    "howHeading": "Comment le gagner",
+    "keepHeading": "À vous pour de bon",
+    "keep": "Il reste même si votre score baisse ensuite.",
+    "keepTheirs": "Il reste même si le score baisse ensuite.",
+    "open": "À propos du badge {{badge}}",
+    "close": "Fermer"
+  }
+}

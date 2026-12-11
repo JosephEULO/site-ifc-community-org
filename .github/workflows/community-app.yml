@@ -1,0 +1,90 @@
+# Checks for the Indie Film Collective app (community-app/). Runs on every push to a feature
+# branch and on pull requests. Nothing here deploys anything.
+name: community-app
+
+on:
+  push:
+    branches: ['feature/**']
+    paths: ['community-app/**', '.github/workflows/community-app.yml']
+  pull_request:
+    paths: ['community-app/**', '.github/workflows/community-app.yml']
+
+defaults:
+  run:
+    working-directory: community-app
+
+jobs:
+  app:
+    name: Types, app tests and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 10.28.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: community-app/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+  database:
+    name: Database access rules (PostgreSQL 16)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 10.28.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: community-app/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      # Migrations plus every access-rule test, and the undo steps.
+      - run: pnpm test:db
+
+  supabase-local:
+    name: Same tests on a local Supabase stack
+    runs-on: ubuntu-latest
+    # Not blocking until its first green run: the plain PostgreSQL job above is the required check.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v6
+      - uses: supabase/setup-cli@v2
+        with:
+          version: latest
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 10.28.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: community-app/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: supabase db start
+      # The access-rule tests only: the backup test needs a second database and pg_dump matching
+      # the stack's Postgres version, which the plain PostgreSQL job covers. media.test.ts runs the
+      # storage rules against Supabase's real storage schema (the plain job uses a stand-in).
+      # lab.test.ts runs the Lab guards (the only way into Indie Film Lab) on the real stack too.
+      - run: pnpm test:db supabase/tests/access.test.ts supabase/tests/content.test.ts supabase/tests/media.test.ts supabase/tests/lab.test.ts
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322
+          TEST_DB: postgres
+          SKIP_APPLY: '1'

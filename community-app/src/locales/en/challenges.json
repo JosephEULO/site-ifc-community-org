@@ -1,0 +1,183 @@
+{
+  "Kinds": {
+    "fallback": "Challenge",
+    "weekly": {
+      "label": "Weekly",
+      "plural": "Weekly",
+      "blurb": "A quick prompt, a film in a week."
+    },
+    "monthly": {
+      "label": "Monthly",
+      "plural": "Monthly",
+      "blurb": "A month to make a short."
+    },
+    "festival": {
+      "label": "Festival",
+      "plural": "Festivals",
+      "blurb": "A bigger challenge that ends in a festival screening."
+    },
+    "script_to_screen": {
+      "label": "Script to Screen",
+      "plural": "Script to Screen",
+      "blurb": "Yearly and script-only. The winning script gets produced."
+    }
+  },
+  "Phase": {
+    "upcoming": "Coming up",
+    "open": "Open for entries",
+    "judging": "Judging",
+    "results": "Winners announced"
+  },
+  "ChallengesGate": {
+    "unavailableTitle": "This page isn’t available",
+    "backHome": "Back to Home",
+    "unavailableBody": "It may have moved, or it isn’t open right now.",
+    "offNote": "Challenges are switched off. Only you can see them while you set them up; members see nothing until you switch the module on.",
+    "adminModules": "Admin, Modules"
+  },
+  "ChallengesPage": {
+    "tabs": {
+      "current": "Open now",
+      "upcoming": "Coming up",
+      "past": "Past"
+    },
+    "eyebrow": "Make",
+    "title": "Challenges",
+    "sample": "Sample challenges",
+    "create": "Create a challenge",
+    "intro": "Weekly and monthly prompts, festival challenges, and our yearly Script to Screen. Make something, enter it, and see it on the big screen.",
+    "when": "When",
+    "kind": "Kind of challenge",
+    "emptyCurrent": "No challenge is open right now",
+    "emptyUpcoming": "Nothing coming up yet",
+    "emptyPast": "No past challenges yet",
+    "emptyStaff": "Create one and its kickoff and screening go in Events.",
+    "emptyMember": "Check back soon, or look in another tab."
+  },
+  "ChallengeCard": {
+    "kicksOff": "Kicks off {{date}}",
+    "deadline": "Deadline {{date}}",
+    "closed": "Closed {{date}}",
+    "entries_one": "{{count}} entry",
+    "entries_other": "{{count}} entries",
+    "youEntered": "You entered"
+  },
+  "ChallengeFormDialog": {
+    "editTitle": "Edit {{title}}",
+    "description": "Publishing it puts the kickoff and the screening in Events, and they follow any change you make here.",
+    "title": "Title",
+    "kind": "Kind",
+    "kindOption": "{{label}}: {{blurb}}",
+    "summary": "Summary (shows on the card)",
+    "briefWriters": "The brief for writers",
+    "brief": "The brief (the prompt)",
+    "rules": "Rules (start a line with “- ” for a list)",
+    "prize": "Prize (optional)",
+    "prizePlaceholder": "The winning script gets produced by the Collective.",
+    "kickoffPlace": "Kickoff place",
+    "writingStarts": "Writing starts",
+    "productionStarts": "Production starts",
+    "writingEnds": "Writing ends",
+    "productionEnds": "Production ends",
+    "announceAtEvent": "Announce the winner at an event",
+    "holdScreening": "Hold a screening",
+    "winnerAnnouncement": "Winner announcement",
+    "announcementPlace": "Announcement place",
+    "screeningPlace": "Screening place",
+    "published": "Published: members and visitors see it, and its events show in Events",
+    "save": "Save challenge",
+    "createButton": "Create challenge",
+    "room": "Room",
+    "wholeCommunity": "The whole community"
+  },
+  "ChallengePage": {
+    "all": "All challenges",
+    "yearly": "Yearly",
+    "notPublished": "Not published",
+    "prize": "Prize:",
+    "brief": "The brief",
+    "rules": "Rules"
+  },
+  "Calendar": {
+    "heading": "Calendar",
+    "kickoff": "Kickoff",
+    "writingPeriod": "Writing period",
+    "productionPeriod": "Production period",
+    "range": "{{from}} to {{to}}",
+    "deadline": "Submission deadline",
+    "winnerAnnounced": "Winner announced",
+    "screening": "Screening",
+    "seeInEvents": "See it in Events"
+  },
+  "EntryBox": {
+    "membersEnter": "Members enter between the kickoff and the deadline.",
+    "signIn": "Sign in to enter",
+    "opensAt": "Entries open at the kickoff, {{when}}.",
+    "youEntered": "You entered “{{title}}”.",
+    "passed": "The deadline has passed, so it can’t change now."
+  },
+  "EntryForm": {
+    "yourEntry": "Your entry",
+    "enter": "Enter this challenge",
+    "changeIt": "You can change it or withdraw until the deadline, {{when}}.",
+    "changeEntry": "You can change your entry or withdraw until the deadline, {{when}}.",
+    "scriptTitle": "Script title",
+    "filmTitle": "Film title",
+    "logline": "Logline (optional)",
+    "script": "Script (PDF, up to 10 MB)",
+    "uploaded": "Uploaded: {{name}}. Choose a file to replace it.",
+    "filmLink": "Link to your film",
+    "credits": "Credits (optional)",
+    "rightsScript": "I wrote this script and it’s mine to enter.",
+    "rightsFilm": "I made this film for this challenge, it’s mine to enter, and everyone in it agreed to be in it.",
+    "scriptPrivacy": "Only you and the team can open your script. Other members see its title and logline after the deadline.",
+    "saved": "Entry saved.",
+    "save": "Save entry",
+    "send": "Send entry",
+    "confirmWithdraw": "Withdraw your entry?",
+    "withdraw": "Withdraw"
+  },
+  "Gallery": {
+    "winners": "Winners and entries",
+    "entries": "Entries",
+    "staffEarly": "Members see the entries once the deadline passes. You see them now because you’re on the team.",
+    "judging": "The team is picking the winners.",
+    "voteMember": "Members’ vote: pick the one you liked best. You can change your vote until the team publishes the results.",
+    "voteStaff": "Members are voting. Only the team sees the counts until the results are published; the entry with the most votes gets “Members’ choice”.",
+    "emptyTitle": "No entries yet",
+    "emptyClosed": "Nobody entered this one.",
+    "emptyOpen": "Entries show here as they come in.",
+    "signIn": "Sign in to see the entries."
+  },
+  "EntryCard": {
+    "aMember": "A member",
+    "previewScript": "In the preview the script isn’t stored. On the live site this opens the PDF.",
+    "membersChoice": "Members’ choice",
+    "hidden": "Hidden by the team.",
+    "hiddenReason": "Hidden by the team: {{reason}}",
+    "watch": "Watch",
+    "openScript": "Open the script",
+    "scriptPrivate": "Script: only its writer and the team can open it",
+    "votes_one": "{{count}} member’s vote",
+    "votes_other": "{{count}} members’ votes",
+    "yourVote": "Your vote",
+    "vote": "Vote",
+    "forTitle": "for {{title}}",
+    "takeBack": "Press again to take it back.",
+    "award": "Award",
+    "awardPlaceholder": "Winner",
+    "place": "Place",
+    "saveAward": "Save award",
+    "whyHide": "Why hide it? The entrant sees this.",
+    "showAgain": "Show again",
+    "hide": "Hide"
+  },
+  "StaffBar": {
+    "edit": "Edit challenge",
+    "takeDown": "Take down results",
+    "publish": "Publish results",
+    "confirmRemove": "Remove “{{title}}” with its entries and its events?",
+    "awardsHint": "Give awards on the entries below, then publish the results. Until then only the team sees the awards.",
+    "takeDownHint": "Taking the results down reopens the members’ vote until you publish again."
+  }
+}

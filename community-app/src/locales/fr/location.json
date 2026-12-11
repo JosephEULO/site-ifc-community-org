@@ -1,0 +1,50 @@
+{
+  "LocationDialog": {
+    "titleOwn": "Où habitez-vous ?",
+    "titleOther": "Corriger le lieu de {{name}}",
+    "titleOtherUnnamed": "Corriger le lieu de ce membre",
+    "descriptionOwn": "Choisissez votre ville, ou « Ma ville n’est pas dans la liste ». Votre profil n’affiche que la ville et l’État ou la région, et seulement si vous affichez votre lieu dans les Paramètres.",
+    "descriptionOther": "La modification est notée dans le Journal d’audit avec votre nom.",
+    "save": "Enregistrer le lieu"
+  },
+  "LocationPicker": {
+    "label": "Où vous habitez",
+    "placeholder": "Commencez à taper votre ville",
+    "cities": "Villes",
+    "looking": "Recherche…",
+    "noMatch": "Aucune ville ne correspond pour l’instant. Continuez à taper, ou choisissez « Ma ville n’est pas dans la liste ».",
+    "hint": "Votre ville, n’importe où dans le monde. Pour affiner, ajoutez une virgule et votre région ou votre pays, par exemple « Lyon, France ». Votre profil n’affiche que la ville et l’État ou la région, et seulement si vous choisissez de l’afficher.",
+    "notListed": "Ma ville n’est pas dans la liste",
+    "country": "Pays",
+    "region": "État ou région",
+    "city": "Ville ou commune",
+    "backToList": "Revenir à la liste des villes",
+    "credit": "Liste des villes : <geo>GeoNames</geo>, sous licence <license>CC BY 4.0</license>."
+  },
+  "LocationPrompt": {
+    "label": "Ajoutez votre lieu",
+    "body": "Où habitez-vous ? Ajoutez votre ville pour que les membres près de chez vous puissent vous trouver. Cela ne prend qu’un instant.",
+    "add": "Ajouter mon lieu",
+    "notNow": "Pas maintenant"
+  },
+  "WhereMembersAre": {
+    "title": "Où sont les membres",
+    "members_one": "{{count}} membre",
+    "members_other": "{{count}} membres",
+    "countries_one": "{{count}} pays",
+    "countries_other": "{{count}} pays",
+    "summary": "{{members}} dans {{countries}}. Les comptes de démonstration et d’IA ne sont pas comptés.",
+    "noRegion": "Sans État ni région",
+    "empty": "Aucun membre n’a encore ajouté son lieu."
+  },
+  "Errors": {
+    "pickPlace": "Indiquez où vous habitez : choisissez votre ville, ou « Ma ville n’est pas dans la liste ».",
+    "country": "Choisissez un pays.",
+    "city": "Ajoutez votre ville ou commune.",
+    "cityTooLong": "La ville ne doit pas dépasser {{max}} caractères.",
+    "regionTooLong": "L’État ou la région ne doit pas dépasser {{max}} caractères.",
+    "signIn": "Connectez-vous d’abord.",
+    "notFound": "Profil introuvable.",
+    "ownOnly": "Vous ne pouvez modifier que votre propre lieu."
+  }
+}

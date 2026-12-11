@@ -1,0 +1,183 @@
+{
+  "Kinds": {
+    "fallback": "Défi",
+    "weekly": {
+      "label": "Hebdomadaire",
+      "plural": "Hebdomadaires",
+      "blurb": "Un thème rapide, un film en une semaine."
+    },
+    "monthly": {
+      "label": "Mensuel",
+      "plural": "Mensuels",
+      "blurb": "Un mois pour faire un court métrage."
+    },
+    "festival": {
+      "label": "Festival",
+      "plural": "Festivals",
+      "blurb": "Un défi plus ambitieux qui se termine par une projection en festival."
+    },
+    "script_to_screen": {
+      "label": "Script to Screen",
+      "plural": "Script to Screen",
+      "blurb": "Annuel et réservé aux scénarios. Le scénario gagnant est produit."
+    }
+  },
+  "Phase": {
+    "upcoming": "À venir",
+    "open": "Ouvert aux participations",
+    "judging": "Délibération",
+    "results": "Gagnants annoncés"
+  },
+  "ChallengesGate": {
+    "unavailableTitle": "Cette page n’est pas disponible",
+    "backHome": "Retour à l’accueil",
+    "unavailableBody": "Elle a peut-être été déplacée, ou elle n’est pas ouverte en ce moment.",
+    "offNote": "Les défis sont désactivés. Vous seul pouvez les voir pendant que vous les configurez ; les membres ne voient rien tant que vous n’activez pas le module.",
+    "adminModules": "Admin, Modules"
+  },
+  "ChallengesPage": {
+    "tabs": {
+      "current": "Ouverts",
+      "upcoming": "À venir",
+      "past": "Passés"
+    },
+    "eyebrow": "Créer",
+    "title": "Défis",
+    "sample": "Défis d’exemple",
+    "create": "Créer un défi",
+    "intro": "Des thèmes hebdomadaires et mensuels, des défis de festival et notre Script to Screen annuel. Réalisez quelque chose, inscrivez-le et voyez-le sur grand écran.",
+    "when": "Quand",
+    "kind": "Type de défi",
+    "emptyCurrent": "Aucun défi n’est ouvert en ce moment",
+    "emptyUpcoming": "Rien à venir pour l’instant",
+    "emptyPast": "Aucun défi passé pour l’instant",
+    "emptyStaff": "Créez-en un : son lancement et sa projection s’ajoutent aux Événements.",
+    "emptyMember": "Revenez bientôt, ou regardez dans un autre onglet."
+  },
+  "ChallengeCard": {
+    "kicksOff": "Lancement le {{date}}",
+    "deadline": "Date limite : {{date}}",
+    "closed": "Clos le {{date}}",
+    "entries_one": "{{count}} participation",
+    "entries_other": "{{count}} participations",
+    "youEntered": "Vous participez"
+  },
+  "ChallengeFormDialog": {
+    "editTitle": "Modifier {{title}}",
+    "description": "La publication ajoute le lancement et la projection aux Événements, qui suivent tout changement fait ici.",
+    "title": "Titre",
+    "kind": "Type",
+    "kindOption": "{{label}} : {{blurb}}",
+    "summary": "Résumé (affiché sur la carte)",
+    "briefWriters": "Le thème pour les scénaristes",
+    "brief": "Le thème (la consigne)",
+    "rules": "Règlement (commencez une ligne par « - » pour une liste)",
+    "prize": "Prix (facultatif)",
+    "prizePlaceholder": "Le scénario gagnant est produit par le Collective.",
+    "kickoffPlace": "Lieu du lancement",
+    "writingStarts": "Début de l’écriture",
+    "productionStarts": "Début de la production",
+    "writingEnds": "Fin de l’écriture",
+    "productionEnds": "Fin de la production",
+    "announceAtEvent": "Annoncer le gagnant lors d’un événement",
+    "holdScreening": "Organiser une projection",
+    "winnerAnnouncement": "Annonce du gagnant",
+    "announcementPlace": "Lieu de l’annonce",
+    "screeningPlace": "Lieu de la projection",
+    "published": "Publié : les membres et les visiteurs le voient, et ses événements apparaissent dans Événements",
+    "save": "Enregistrer le défi",
+    "createButton": "Créer le défi",
+    "room": "Salon",
+    "wholeCommunity": "Toute la communauté"
+  },
+  "ChallengePage": {
+    "all": "Tous les défis",
+    "yearly": "Annuel",
+    "notPublished": "Non publié",
+    "prize": "Prix :",
+    "brief": "Le thème",
+    "rules": "Règlement"
+  },
+  "Calendar": {
+    "heading": "Calendrier",
+    "kickoff": "Lancement",
+    "writingPeriod": "Période d’écriture",
+    "productionPeriod": "Période de production",
+    "range": "{{from}} au {{to}}",
+    "deadline": "Date limite de dépôt",
+    "winnerAnnounced": "Annonce du gagnant",
+    "screening": "Projection",
+    "seeInEvents": "Voir dans les Événements"
+  },
+  "EntryBox": {
+    "membersEnter": "Les membres participent entre le lancement et la date limite.",
+    "signIn": "Se connecter pour participer",
+    "opensAt": "Les participations ouvrent au lancement, le {{when}}.",
+    "youEntered": "Vous participez avec « {{title}} ».",
+    "passed": "La date limite est passée, il n’est donc plus possible de la modifier."
+  },
+  "EntryForm": {
+    "yourEntry": "Votre participation",
+    "enter": "Participer à ce défi",
+    "changeIt": "Vous pouvez la modifier ou la retirer jusqu’à la date limite, le {{when}}.",
+    "changeEntry": "Vous pouvez modifier votre participation ou la retirer jusqu’à la date limite, le {{when}}.",
+    "scriptTitle": "Titre du scénario",
+    "filmTitle": "Titre du film",
+    "logline": "Logline (facultatif)",
+    "script": "Scénario (PDF, jusqu’à 10 Mo)",
+    "uploaded": "Importé : {{name}}. Choisissez un fichier pour le remplacer.",
+    "filmLink": "Lien vers votre film",
+    "credits": "Générique (facultatif)",
+    "rightsScript": "J’ai écrit ce scénario et j’ai le droit de le présenter.",
+    "rightsFilm": "J’ai réalisé ce film pour ce défi, j’ai le droit de le présenter, et toutes les personnes qui y apparaissent ont donné leur accord.",
+    "scriptPrivacy": "Seuls vous et l’équipe pouvez ouvrir votre scénario. Les autres membres voient son titre et sa logline après la date limite.",
+    "saved": "Participation enregistrée.",
+    "save": "Enregistrer la participation",
+    "send": "Envoyer la participation",
+    "confirmWithdraw": "Retirer votre participation ?",
+    "withdraw": "Retirer"
+  },
+  "Gallery": {
+    "winners": "Gagnants et participations",
+    "entries": "Participations",
+    "staffEarly": "Les membres voient les participations une fois la date limite passée. Vous les voyez maintenant parce que vous faites partie de l’équipe.",
+    "judging": "L’équipe choisit les gagnants.",
+    "voteMember": "Vote des membres : choisissez votre préférée. Vous pouvez changer votre vote jusqu’à ce que l’équipe publie les résultats.",
+    "voteStaff": "Les membres votent. Seule l’équipe voit les décomptes jusqu’à la publication des résultats ; la participation qui a le plus de votes reçoit « Choix des membres ».",
+    "emptyTitle": "Aucune participation pour l’instant",
+    "emptyClosed": "Personne n’a participé à celui-ci.",
+    "emptyOpen": "Les participations apparaissent ici au fur et à mesure.",
+    "signIn": "Connectez-vous pour voir les participations."
+  },
+  "EntryCard": {
+    "aMember": "Un membre",
+    "previewScript": "Dans l’aperçu, le scénario n’est pas stocké. Sur le site en ligne, ce bouton ouvre le PDF.",
+    "membersChoice": "Choix des membres",
+    "hidden": "Masquée par l’équipe.",
+    "hiddenReason": "Masquée par l’équipe : {{reason}}",
+    "watch": "Regarder",
+    "openScript": "Ouvrir le scénario",
+    "scriptPrivate": "Scénario : seuls son auteur et l’équipe peuvent l’ouvrir",
+    "votes_one": "{{count}} vote des membres",
+    "votes_other": "{{count}} votes des membres",
+    "yourVote": "Votre vote",
+    "vote": "Voter",
+    "forTitle": "pour {{title}}",
+    "takeBack": "Appuyez à nouveau pour le retirer.",
+    "award": "Prix",
+    "awardPlaceholder": "Gagnant",
+    "place": "Place",
+    "saveAward": "Enregistrer le prix",
+    "whyHide": "Pourquoi la masquer ? Le participant verra ce message.",
+    "showAgain": "Afficher à nouveau",
+    "hide": "Masquer"
+  },
+  "StaffBar": {
+    "edit": "Modifier le défi",
+    "takeDown": "Retirer les résultats",
+    "publish": "Publier les résultats",
+    "confirmRemove": "Supprimer « {{title}} » avec ses participations et ses événements ?",
+    "awardsHint": "Attribuez les prix sur les participations ci-dessous, puis publiez les résultats. D’ici là, seule l’équipe voit les prix.",
+    "takeDownHint": "Retirer les résultats rouvre le vote des membres jusqu’à une nouvelle publication."
+  }
+}

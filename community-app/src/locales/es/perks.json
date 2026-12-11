@@ -1,0 +1,74 @@
+{
+  "Kinds": {
+    "local_business": {
+      "label": "Negocio local",
+      "plural": "Negocios locales"
+    },
+    "gear": {
+      "label": "Equipo",
+      "plural": "Equipo"
+    },
+    "screening": {
+      "label": "Proyección",
+      "plural": "Proyecciones"
+    },
+    "software": {
+      "label": "Software",
+      "plural": "Software"
+    },
+    "other": {
+      "label": "Otro",
+      "plural": "Otros"
+    }
+  },
+  "PerksGate": {
+    "signIn": "Inicia sesión para ver los beneficios para miembros",
+    "signInButton": "Iniciar sesión",
+    "signInBody": "Los miembros obtienen descuentos en negocios locales y casas de alquiler de equipo, y asientos en proyecciones solo para miembros.",
+    "unavailable": "Esta página no está disponible",
+    "home": "Volver al inicio",
+    "unavailableBody": "Puede que se haya movido, o que no esté abierta ahora mismo.",
+    "off": "Los beneficios para miembros están desactivados. Solo tú puedes verlos mientras los preparas; los miembros no ven nada hasta que actives el módulo.",
+    "adminModules": "Admin, Módulos"
+  },
+  "PerksPage": {
+    "eyebrow": "Para miembros",
+    "title": "Beneficios para miembros",
+    "sample": "Beneficios de ejemplo",
+    "add": "Añadir un beneficio",
+    "intro": "Descuentos en negocios locales y casas de alquiler de equipo, y asientos en proyecciones solo para miembros. Los códigos son solo para miembros, así que por favor no los compartas fuera del Colectivo.",
+    "kindFilter": "Tipo de beneficio",
+    "empty": "Todavía no hay beneficios",
+    "emptyStaff": "Añade el primer beneficio para los miembros.",
+    "emptyMember": "El equipo añade aquí los beneficios. Vuelve pronto."
+  },
+  "PerkCard": {
+    "copyFailed": "No se pudo copiar. Selecciona el código y cópialo tú.",
+    "expired": "Venció el {{date}}",
+    "until": "Hasta el {{date}}",
+    "hidden": "Oculto para los miembros",
+    "noLongerSeen": "Los miembros ya no lo ven",
+    "code": "Código {{code}}",
+    "copy": "Copiar código",
+    "for": "para {{title}}",
+    "get": "Obtener el beneficio",
+    "confirmRemove": "¿Quitar «{{title}}»?"
+  },
+  "PerkDialog": {
+    "editTitle": "Editar {{title}}",
+    "description": "Los miembros lo ven en Beneficios para miembros. Indica un código, un enlace o ambos.",
+    "title": "Título",
+    "titlePlaceholder": "15 % de descuento en alquileres de fin de semana",
+    "partner": "Negocio o socio",
+    "kind": "Tipo",
+    "how": "Cómo funciona",
+    "code": "Código",
+    "link": "Enlace",
+    "where": "Dónde (opcional)",
+    "wherePlaceholder": "Brooklyn, NY",
+    "lastDay": "Último día (opcional)",
+    "show": "Mostrarlo a los miembros",
+    "save": "Guardar beneficio",
+    "addPerk": "Añadir beneficio"
+  }
+}

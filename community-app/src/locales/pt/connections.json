@@ -1,0 +1,59 @@
+{
+  "failed": "Não deu certo. Tente de novo.",
+  "ConnectButton": {
+    "connected": "Conectado",
+    "pendingTitle": "Aguardando a resposta. Toque para retirar seu pedido.",
+    "pendingLabel": "Pendente: retirar seu pedido para {{name}}",
+    "pending": "Pendente",
+    "acceptLabel": "Aceitar o pedido de conexão de {{name}}",
+    "accept": "Aceitar",
+    "connectLabel": "Conectar com {{name}}",
+    "sending": "Enviando…",
+    "connect": "Conectar"
+  },
+  "MessageConnection": {
+    "title": "Vocês estão conectados",
+    "label": "Conectado. Mandar mensagem para {{name}}",
+    "message": "Mensagem"
+  },
+  "Views": {
+    "connections": "Minhas conexões",
+    "received": "Pedidos recebidos",
+    "sent": "Enviados"
+  },
+  "Empty": {
+    "connections": {
+      "title": "Ainda não há conexões",
+      "body": "Toque em Conectar no cartão ou no perfil de um membro. Quando a pessoa aceitar, ela aparece aqui."
+    },
+    "received": {
+      "title": "Nenhum pedido aguardando",
+      "body": "Quando alguém pedir para se conectar com você, dá para aceitar ou recusar aqui."
+    },
+    "sent": {
+      "title": "Nada enviado",
+      "body": "Os pedidos que você envia ficam aqui até a outra pessoa responder."
+    }
+  },
+  "ConnectionsPage": {
+    "signIn": "Entre para ver suas conexões",
+    "signInButton": "Entrar",
+    "signInBody": "Conecte-se com os cineastas, atores e técnicos que você conhece aqui.",
+    "eyebrow": "Sua rede",
+    "title": "Conexões",
+    "sample": "Conexões de exemplo",
+    "intro": "As pessoas com quem você se conectou em todo o Coletivo. <a>Encontre membros</a> para se conectar com mais gente.",
+    "browse": "Ver membros"
+  },
+  "Row": {
+    "connected": "Conectados {{ago}}",
+    "asked": "Pediu {{ago}}",
+    "sent": "Enviado {{ago}}",
+    "acceptLabel": "Aceitar o pedido de {{name}}",
+    "declineLabel": "Recusar o pedido de {{name}}",
+    "decline": "Recusar",
+    "withdrawLabel": "Retirar seu pedido para {{name}}",
+    "withdraw": "Retirar",
+    "removeLabel": "Remover {{name}} das suas conexões"
+  }
+}

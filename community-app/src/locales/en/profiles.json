@@ -1,0 +1,304 @@
+{
+  "signIn": "Sign in",
+  "memberNotFound": "Member not found",
+  "browseMembers": "Browse members",
+  "openToCollaborate": "Open to collaborate",
+  "ProfileLinkIcons": {
+    "title": "{{label}}: {{where}}",
+    "srLink": "{{label}}: {{where}} (opens in a new tab)"
+  },
+  "GuideProfilePage": {
+    "membersOnly": "Members only",
+    "signInToSee": "Sign in to see this page.",
+    "notFound": "Guide not found",
+    "backHome": "Back home",
+    "aiNote": "This is an AI guide, not a person. It has no powers and can’t see private Rooms or other people’s messages.",
+    "poweredByAi": "Community guide powered by AI",
+    "chat": "Chat",
+    "whereActive": "Where it’s active",
+    "nowhere": "Nowhere you can see right now.",
+    "inSpace": "In <a>{{space}}</a> · {{time}}",
+    "noPosts": "No posts yet."
+  },
+  "StartChat": {
+    "openChat": "Open your chat with {{name}}",
+    "firstMessage": "Your first message to {{name}}",
+    "placeholder": "Ask about the site, a Room or where to start. Never share passwords or card numbers.",
+    "aiWrites": "An AI writes the replies.",
+    "reachPerson": "You can always reach a person through <a>Help</a>."
+  },
+  "MembersPage": {
+    "eyebrow": "Community",
+    "intro": "Actors, artists and filmmakers of the Collective. Search by name, place, any of the roles someone has chosen, or their skills.",
+    "groupsLabel": "People groups",
+    "allMembers": "All members",
+    "partsOf": "Parts of {{group}}",
+    "allOf": "All {{group}}",
+    "searchLabel": "Search members",
+    "searchPlaceholder": "Try “cinematographer”, “voice” or “Philadelphia”",
+    "filterCategory": "Filter by category",
+    "department": "Department",
+    "anyDepartment": "Any department",
+    "role": "Role",
+    "anyRole": "Any role",
+    "skill": "Skill",
+    "anySkill": "Any skill",
+    "primaryOnly": "Primary role only",
+    "searching": "Searching…",
+    "count_one": "{{count}} member",
+    "count_other": "{{count}} members",
+    "matchingAny": "matching any of their roles, primary matches first",
+    "emptyTitle": "No members match yet",
+    "emptyBody": "Try a different role, name or city."
+  },
+  "ProfilePage": {
+    "ownerYour": "your",
+    "ownerOf": "{{name}}’s",
+    "memberSince": "Member since {{year}}",
+    "editProfile": "Edit profile",
+    "sectionsLabel": "{{name}}’s profile sections",
+    "tabProfile": "Profile",
+    "tabAdmin": "Admin",
+    "pictureToggle": "Show the profile picture over the banner",
+    "pictureToggleHint": "On by default. Off: the banner shows without the round profile picture."
+  },
+  "ProfileCardView": {
+    "signInTitle": "Sign in to see the full profile",
+    "shares": "{{name}} shares their profile with Collective members: their bio, portfolio and posts. Membership is free.",
+    "joinFree": "Join the Collective, free"
+  },
+  "ProfileSections": {
+    "names": {
+      "roles": "Roles",
+      "about": "About",
+      "links": "Links",
+      "portfolio": "Portfolio",
+      "posts": "Recent posts"
+    },
+    "slots": {
+      "primary": "Primary",
+      "secondary": "Secondary",
+      "third": "Third"
+    },
+    "skills": "Skills",
+    "noLinks": "No links yet. This section shows once there are some.",
+    "nothingShared": "Nothing shared here yet",
+    "aboutMember": "About this member",
+    "moveLabel": "Move {{name}}",
+    "up": "Up",
+    "down": "Down",
+    "toMain": "To main column",
+    "toSide": "To side column",
+    "emptyColumn": "Nothing in this column yet.",
+    "arrangeHint": "Drag sections by their handle, or use Up, Down and the column buttons, then save. Everyone who views the profile sees this order.",
+    "auditNote": "The change is noted in the Audit log with your name.",
+    "reset": "Reset to default",
+    "saveLayout": "Save layout",
+    "arrange": "Arrange sections",
+    "nothingYet": "Nothing here yet."
+  },
+  "PortfolioView": {
+    "empty": "No portfolio items shared yet.",
+    "placeholderMedia": "Placeholder media",
+    "fromTmdb": "Some credits came from TMDB.",
+    "addToPortfolio": "Add to your portfolio"
+  },
+  "Reel": {
+    "reel": "Reel",
+    "sample": "Sample reel. Add a YouTube or Vimeo link to play it here."
+  },
+  "Credits": {
+    "title": "Title",
+    "role": "Role",
+    "year": "Year",
+    "notes": "Notes"
+  },
+  "FieldInput": {
+    "srFor": "for {{item}}",
+    "mediaNote": "Uploads arrive in milestone 3. A placeholder frame stands in for now.",
+    "choose": "Choose…"
+  },
+  "VideoField": {
+    "uploadedFile": "Uploaded file",
+    "usingUploaded": "Using an uploaded video file.",
+    "pasteLink": "Paste a YouTube or Vimeo link. It plays right on your profile.",
+    "replaceFile": "Replace the file",
+    "uploadFile": "Upload a video file",
+    "chooseFile": "Choose a reel video file",
+    "wrongType": "Choose an MP4, WebM or MOV file.",
+    "mockUpload": "Super Admin only · mock upload"
+  },
+  "PortfolioSectionEditor": {
+    "count": "{{count}} of {{max}}",
+    "mockMedia": "Mock media",
+    "item": "{{section}} item {{n}}",
+    "addTo": "Add to {{section}}"
+  },
+  "RoleSlotPicker": {
+    "slots": {
+      "primary": {
+        "name": "Primary role",
+        "inSentence": "primary role",
+        "hint": "Required. Shown most prominently on your profile."
+      },
+      "secondary": {
+        "name": "Secondary role",
+        "inSentence": "secondary role",
+        "hint": "Optional."
+      },
+      "third": {
+        "name": "Third role",
+        "inSentence": "third role",
+        "hint": "Optional."
+      }
+    },
+    "other": "Other",
+    "nowYour": "{{role}} is now your {{slot}}.",
+    "addedAs": "{{role}} added as your {{slot}}.",
+    "yourRoles": "Your roles",
+    "chosenCount": "{{count}} of {{max}} chosen",
+    "showAs": "Show as",
+    "willShow": "Your profile will show {{label}}.",
+    "moveUp": "Move {{role}} up",
+    "movedUp": "{{role}} moved up.",
+    "moveDown": "Move {{role}} down",
+    "movedDown": "{{role}} moved down.",
+    "cancelReplacing": "Cancel replacing",
+    "replaceRole": "Replace {{role}}",
+    "replace": "Replace",
+    "removeRole": "Remove {{role}}",
+    "removed": "{{role}} removed.",
+    "pickBelow": "Pick a role below.",
+    "browseByCategory": "Browse by category",
+    "searchAll": "Search all roles",
+    "chooseToReplace": "Choose a role to replace your {{slot}}.",
+    "full": "You have chosen three roles. Replace or remove one to make a change.",
+    "choosing": "Choosing your {{slot}}. Roles can come from any category.",
+    "roles": "Roles",
+    "groupRoles": "{{group}} roles",
+    "noMatch": "No roles match \"{{query}}\".",
+    "chosen": "Chosen"
+  },
+  "ProfileEditorPage": {
+    "joinTitle": "Join to create your profile",
+    "joinCollective": "Join the Collective",
+    "joinBody": "Profiles are for Collective members. Membership is free.",
+    "cantEdit": "You can't edit this profile",
+    "backToProfile": "Back to the profile",
+    "cantEditBody": "Members edit their own profiles. Moderators and the Super Admin can edit members' profiles.",
+    "ownEyebrow": "Your profile",
+    "ownTitle": "Edit Profile",
+    "savedLocally": "Saved in this browser only",
+    "ownIntro": "One profile follows you across the whole Collective, including Indie Film Lab if you join it.",
+    "staffEyebrow": "Staff edit",
+    "staffTitle": "Edit {{name}}'s profile",
+    "staffIntro": "Your changes are saved to {{name}}'s profile and noted in the Audit log with your name.",
+    "staffSignInHere": "Their sign-in tools are at the bottom.",
+    "staffSignInTheirs": "Their sign-in email and password stay theirs.",
+    "basics": "The basics",
+    "roles": "Professional roles",
+    "rolesIntro": "Choose a primary role and up to two more, from Actor, Artist or Filmmaker. Every role you choose is searchable in the directory.",
+    "skillsIntro": "What you can do, separate from your roles. A cinematographer might add Steadicam and Drone pilot; an actor, Stage combat and Spanish. They show on your profile and members can search by them.",
+    "linksIntro": "Your website, portfolio, IMDb page and social media, up to 8. They show on your profile to whoever can see it.",
+    "portfolioIntro": "These sections come from your roles, primary role first. Everything here is optional.",
+    "keptHidden": "Kept but hidden: {{sections}}. These belong to roles you removed and come back if you add the role again.",
+    "notSavedOwn": "Your profile wasn't saved:",
+    "notSavedStaff": "The profile wasn't saved:",
+    "save": "Save profile",
+    "orderTitle": "Section order",
+    "orderBodyOwn": "Choose the order of the sections on your profile: drag them, or move them up and down. Everyone who views the profile sees that order. Save your other changes first: this opens the profile.",
+    "orderBodyStaff": "Choose the order of the sections on this profile: drag them, or move them up and down. Everyone who views the profile sees that order. Save your other changes first: this opens the profile."
+  },
+  "BasicsFields": {
+    "name": "Name",
+    "handle": "Handle",
+    "handleHint": "Your profile address. Lowercase letters, numbers and hyphens.",
+    "pronouns": "Pronouns (optional)",
+    "pronounsPlaceholder": "she/her, he/him, they/them…",
+    "location": "Location",
+    "locationPlaceholder": "Brooklyn, NY",
+    "bio": "Bio",
+    "bioPlaceholder": "What do you make, and what do you want to make next?",
+    "openToCollaborate": "Show “Open to collaborate” on my profile",
+    "locationHint": "Picked from the city list and saved straight away.",
+    "locationNotSet": "Not set yet",
+    "changeLocation": "Change location"
+  },
+  "LinksFields": {
+    "none": "No links yet.",
+    "linkIs": "Link {{n}} is",
+    "address": "Address",
+    "srLink": "link {{n}}",
+    "add": "Add a link"
+  },
+  "SignInSection": {
+    "emailChanged": "{{name}}'s sign-in email is now {{email}}.",
+    "resetSent": "A password reset link is on its way to {{name}}'s sign-in email.",
+    "heading": "Sign-in",
+    "superAdminOnly": "Super Admin only",
+    "intro": "These save straight away. You never see or choose {{name}}'s password, and each change goes in the Audit log.",
+    "nothingSent": "Nothing is sent in the preview",
+    "confirmEmail": "Change {{name}}'s sign-in email to {{email}}? They'll sign in with the new address from now on.",
+    "newEmail": "New sign-in email",
+    "changeEmail": "Change sign-in email",
+    "confirmReset": "Send {{name}} a password reset link at their sign-in email?",
+    "sendReset": "Send a password reset link",
+    "resetNote": "They choose their own new password from the link."
+  },
+  "SkillsField": {
+    "count": "{{count}} of {{max}} skills",
+    "yours": "Your skills",
+    "remove": "Remove {{skill}}",
+    "none": "No skills yet. Pick some below or add your own.",
+    "addOwn": "Add your own",
+    "placeholder": "Stage combat, Steadicam, Spanish…",
+    "tooLong": "A skill can be up to {{max}} characters.",
+    "full": "You've reached {{max}}. Remove one to add another.",
+    "suggestions": "Suggestions",
+    "showMine": "Show only suggestions for my roles",
+    "showAll": "Show suggestions for every department"
+  },
+  "ImportCredits": {
+    "tvSeries": "TV series",
+    "import": "Import credits from IMDb",
+    "pickNote": "Pick which credits to add. Nothing is saved until you save your profile.",
+    "addImdb": "Add your IMDb page in Links above to import your credits.",
+    "over": "{{section}} holds up to {{max}} credits. Untick some, or remove older ones first.",
+    "dialogDescription": "Found through TMDB using your IMDb page. Tick the credits to add and choose where each goes; you can edit them afterwards.",
+    "sample": "Sample credits in the preview",
+    "looking": "Looking up your credits…",
+    "allIn": "Every credit TMDB has for you is already in your portfolio.",
+    "noneFound": "TMDB has no credits for you yet. Add them by hand.",
+    "tv": "TV",
+    "addTo": "Add {{title}} to",
+    "addCount_one": "Add {{count}} credit",
+    "addCount_other": "Add {{count}} credits",
+    "addCredits": "Add credits"
+  },
+  "ProfileSectionDnd": {
+    "columns": {
+      "side": "side column",
+      "main": "main column"
+    },
+    "place": "{{n}} of {{total}}",
+    "placeIn": "{{n}} of {{total}} in the {{column}}",
+    "pickedUp": "Picked up {{name}}. Use the arrow keys to move it, Space to drop it, Escape to cancel.",
+    "isNow": "{{name}} is now {{place}}.",
+    "dropped": "Dropped {{name}}, {{place}}. Save the layout to keep it.",
+    "cancelled": "Moving {{name}} was cancelled.",
+    "instructions": "To move this section, press Space, then the arrow keys, then Space again to drop it.",
+    "sectionsIn": "Sections in the {{column}}",
+    "cardsIn": "Cards in the {{column}}",
+    "dropHere": "Drop a section here",
+    "drag": "Drag {{name}}, {{place}}"
+  },
+  "PicturesSection": {
+    "title": "Banner and picture",
+    "introOwn": "The wide banner across the top of your profile, its slides, and your profile picture. Each one saves as soon as you choose it.",
+    "introStaff": "{{name}}’s banner, slides and profile picture. Each one saves as soon as you choose it, and the change is logged.",
+    "ownerYour": "your",
+    "ownerOf": "{{name}}’s",
+    "showPicture": "Show the profile picture over the banner",
+    "showPictureHint": "On by default. Off: the banner shows without the profile picture."
+  }
+}

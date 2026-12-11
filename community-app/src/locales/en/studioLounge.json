@@ -1,0 +1,78 @@
+{
+  "Page": {
+    "more": {
+      "about": "About",
+      "members": "Members",
+      "events": "Events",
+      "invites": "Invites",
+      "admin": "Admin",
+      "label": "More"
+    },
+    "intro": "The heart of the Indie Film Collective. Share ideas, get feedback, find collaborators, and keep the conversation going.",
+    "title": "The Lounge",
+    "chat": "Lounge chat",
+    "members_one": "{{n}} member",
+    "members_other": "{{n}} members",
+    "photoLabel": "Lounge page header",
+    "nothing": "Nothing here yet",
+    "nothingBody": "Start a discussion in this category from the Discussions tab.",
+    "unavailable": "This Room isn't available",
+    "browse": "Browse Rooms",
+    "unavailableBody": "It may be private, or it may not exist. Private Rooms are only visible to their members.",
+    "tabs": {
+      "activity": "Activity",
+      "discussions": "Discussions",
+      "questions": "Questions"
+    },
+    "membersOnly": "Members only",
+    "joinSpace": "Join this Room to read and share posts.",
+    "joinCollective": "Join the Collective for free to see what members are sharing here.",
+    "sections": "Lounge sections",
+    "moreSections": "More Lounge sections",
+    "paused": "Activity is paused",
+    "pausedBody": "Posting in this Room is switched off for now. Nothing has been deleted.",
+    "quiet": "Quiet in here for now",
+    "quietBody": "Be the first to start a conversation.",
+    "noQuestions": "No questions yet",
+    "noQuestionsBody": "Ask one: choose “Question” in the composer."
+  },
+  "Composer": {
+    "prompt": "Start a conversation with the Collective...",
+    "media": "Add a photo or video",
+    "post": "Post"
+  },
+  "Side": {
+    "online": "Online Now ({{n}})",
+    "onlineList": "Members online now",
+    "isOnline": "{{name}}, online",
+    "andMore": "and {{count}} more",
+    "highlights": "Community Highlights",
+    "project": "Project: {{title}}",
+    "seeking": "Seeking {{roles}}",
+    "lab": "Indie Film Lab: {{title}}",
+    "upcoming": "Upcoming Activities",
+    "upcomingList": "Upcoming events",
+    "labTitle": "INDIE FILM LAB",
+    "labTag": "Learn. Create. Collaborate.",
+    "enterLab": "Enter the Lab",
+    "labPhoto": "Lounge Indie Film Lab card",
+    "aside": "Around the Collective"
+  },
+  "More": {
+    "aboutTitle": "About the Lounge",
+    "whoCanJoin": "Who can join",
+    "moderators": "Moderators",
+    "rules": "House rules",
+    "rule1": "Give feedback that is honest, specific and kind.",
+    "rule2": "Only share footage, likeness and contact details you have permission to share.",
+    "rule3": "Credit your collaborators.",
+    "private": "Member list is private",
+    "privateBody": "Only members of this Room can see who else is here.",
+    "showingRole": "Showing everyone here who is a <strong>{{role}}</strong> ({{count}})",
+    "showEveryone": "Show everyone",
+    "noMembers": "No members to show yet.",
+    "noEvents": "No events scheduled",
+    "noEventsBody": "Events for the Lounge will show up here.",
+    "owner": "{{name}}’s"
+  }
+}

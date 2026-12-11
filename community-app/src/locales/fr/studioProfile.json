@@ -1,0 +1,120 @@
+{
+  "Header": {
+    "edit": "Modifier le profil",
+    "admin": "Bannière et photo",
+    "more": "Plus d’actions",
+    "breadcrumb": "Fil d’Ariane",
+    "members": "Membres",
+    "moderator": "Modérateur",
+    "roles": "Postes : ",
+    "since": "Membre depuis {{year}}",
+    "coverPhoto": "Couverture de profil par défaut"
+  },
+  "Panels": {
+    "slots": {
+      "0": "Principal",
+      "1": "Secondaire",
+      "2": "Troisième"
+    },
+    "addPortfolio": "Ajouter à votre portfolio",
+    "tmdb": "Certains crédits proviennent de TMDB.",
+    "projects": "Projets",
+    "browseProjects": "Parcourir les projets",
+    "projectsEmpty": "Les projets que vous lancez ou rejoignez apparaissent ici.",
+    "edit": "Modifier",
+    "add": "Ajouter",
+    "srRoles": " les postes",
+    "srSkills": " les compétences",
+    "roles": "Postes",
+    "skills": "Compétences",
+    "membersWith": "Membres avec {{skill}}",
+    "skillsPrompt": "Ce que vous savez faire, en plus de vos postes : Steadicam, étalonnage, combat scénique. Ajoutez-les dans Modifier le profil.",
+    "special": "Compétences particulières",
+    "equipment": "Matériel",
+    "recentPosts": "Publications récentes",
+    "nothing": "Rien de partagé ici pour l’instant",
+    "nothingOwner": "Vos publications apparaîtront ici dès que vous partagerez quelque chose."
+  },
+  "Overview": {
+    "reel": "Bande démo",
+    "featuredWork": "Travaux à la une",
+    "addReel": "Ajoutez une bande démo YouTube ou Vimeo et elle sera lue ici.",
+    "viewAllWork": "Voir tous les travaux",
+    "prevReel": "Bande démo précédente",
+    "untitled": "Bande démo sans titre",
+    "sample": "Bande démo d’exemple. Ajoutez un lien YouTube ou Vimeo pour la lire ici.",
+    "nextReel": "Bande démo suivante",
+    "reelN": "Bande démo {{n}} : {{title}}",
+    "closed": "Terminé",
+    "owner": "Propriétaire",
+    "viewAllProjects": "Voir tous les projets",
+    "recentProjects": "Projets récents",
+    "primary": "Principal",
+    "also": "Aussi",
+    "basedIn": "Basé à",
+    "pronouns": "Pronoms",
+    "openTo": "Ouvert à",
+    "collaborating": "Collaborer",
+    "glance": "En bref",
+    "labelColon": "{{label}} :",
+    "noRoles": "Aucun poste choisi pour l’instant.",
+    "noSkills": "Aucune compétence indiquée pour l’instant.",
+    "links": "Liens",
+    "newTab": "(s’ouvre dans un nouvel onglet)",
+    "about": "À propos",
+    "bioPrompt": "Parlez un peu de vous et de votre travail.",
+    "addBio": "Ajouter une bio",
+    "noBio": "Pas encore de bio.",
+    "aside": "À propos de ce membre"
+  },
+  "Page": {
+    "tabs": {
+      "overview": "Aperçu",
+      "projects": "Projets",
+      "work": "Bandes démo et travaux",
+      "credits": "Crédits",
+      "skills": "Compétences et postes",
+      "activity": "Activité",
+      "admin": "Admin"
+    },
+    "notFound": "Membre introuvable",
+    "browse": "Parcourir les membres",
+    "your": "votre",
+    "theirs": "{{name}}",
+    "tabsLabel": "Profil de {{name}}",
+    "noWork": "Aucune bande démo ni travail partagé pour l’instant.",
+    "noCredits": "Aucun crédit indiqué pour l’instant.",
+    "tmdbImport": "Vous pouvez aussi importer des crédits depuis TMDB dans votre <a>éditeur de profil</a>.",
+    "coverNote": "Sans bannière personnelle, le profil affiche la photo de couverture du Studio ; changez-la avec « Changer la photo » sur la couverture."
+  },
+  "Visitor": {
+    "title": "Connectez-vous pour voir le profil complet",
+    "body": "{{name}} partage son profil avec les membres du Collectif : sa bio, son portfolio et ses publications. L’adhésion est gratuite.",
+    "signIn": "Se connecter",
+    "join": "Rejoindre le Collectif, gratuitement"
+  },
+  "Arrange": {
+    "open": "Organiser les cartes",
+    "region": "Organiser les cartes",
+    "hint": "Faites glisser les cartes par leur poignée, ou utilisez Monter, Descendre et les boutons de colonne, puis enregistrez. Tous ceux qui voient le profil verront cet ordre.",
+    "auditNote": "La modification est consignée dans le journal d’audit avec votre nom.",
+    "reset": "Rétablir l’ordre par défaut",
+    "save": "Enregistrer l’ordre",
+    "saveFailed": "Impossible d’enregistrer l’ordre.",
+    "toMain": "Vers la colonne principale",
+    "toSide": "Vers la colonne latérale",
+    "nothingYet": "Rien ici pour l’instant."
+  },
+  "CardOrder": {
+    "cards": {
+      "about": "À propos",
+      "work": "Travaux à la une",
+      "projects": "Projets récents",
+      "glance": "En bref",
+      "roles": "Rôles et compétences",
+      "links": "Liens"
+    },
+    "unreadable": "Impossible de lire l’ordre. Réessayez.",
+    "once": "Chaque carte doit apparaître une seule fois. Rechargez la page et réessayez."
+  }
+}

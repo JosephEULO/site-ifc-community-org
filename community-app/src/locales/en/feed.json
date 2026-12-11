@@ -1,0 +1,145 @@
+{
+  "eventKinds": {
+    "Workshop": "Workshop",
+    "Screening": "Screening",
+    "Meetup": "Meetup",
+    "Rough Cuts": "Rough Cuts",
+    "Panel": "Panel",
+    "Challenge": "Challenge"
+  },
+  "Welcome": {
+    "bannerLabel": "Home page",
+    "tagline": "Lights. Camera. Community.",
+    "welcomeBack": "Welcome back, <em>{{name}}.</em>",
+    "homeFor": "A home for <em>independent storytellers.</em>",
+    "memberIntro": "See what the community is making, share your latest work, and find your next collaborator.",
+    "visitorIntro": "Connect with actors, artists and filmmakers. Share your work, learn together, and find where you belong.",
+    "joinFree": "Join the Collective, free",
+    "meet": "Meet the community"
+  },
+  "CalmWelcome": {
+    "memberIntro": "Here’s what the community is sharing.",
+    "visitorIntro": "Connect with actors, artists and filmmakers, share your work and find where you belong."
+  },
+  "HomeAdmin": {
+    "context": "the Home page",
+    "ownerLabel": "the Home page’s",
+    "labCard": "Indie Film Lab card",
+    "changeCardPicture": "Change card picture",
+    "labCardOwner": "the Indie Film Lab card on the Home page"
+  },
+  "UpcomingEvents": {
+    "title": "Coming up",
+    "all": "All events"
+  },
+  "YourSpaces": {
+    "title": "Your Rooms",
+    "browse": "Browse",
+    "none": "You haven't joined a Room yet."
+  },
+  "LabTeaser": {
+    "body": "Workshops, challenges and <em>Rough Cuts</em> screenings.",
+    "enter": "Enter the Lab"
+  },
+  "HomePage": {
+    "feed": "Community feed",
+    "publicOnly": "Showing public posts",
+    "highlights": "Highlights"
+  },
+  "Reactions": {
+    "applause": "Applause",
+    "insight": "Insightful",
+    "heart": "Love"
+  },
+  "VisibilityTag": {
+    "public": "Public",
+    "members": "Members",
+    "spaceOnly": "{{space}} only",
+    "aSpaceOnly": "Room only"
+  },
+  "PostCard": {
+    "crashed": "This post couldn’t be shown.",
+    "failed": "Something went wrong.",
+    "authorsPost": "{{name}}'s post",
+    "primaryRole": "Primary role:",
+    "inSpace": "In <a>{{space}}</a>",
+    "demoPost": "Demo post",
+    "postOptions": "Options for {{name}}'s post",
+    "pinned": "Pinned",
+    "question": "Question",
+    "hidden": "Hidden from members. Only moderators and the super-admin can see it.",
+    "videoRemovedMod": "Video removed from members' view. Use the post's menu to put it back or delete it.",
+    "videoRemoved": "This video was removed.",
+    "joinToReact": "Join to react",
+    "answers_one": "{{count}} answer",
+    "answers_other": "{{count}} answers",
+    "comments_one": "{{count}} comment",
+    "comments_other": "{{count}} comments",
+    "noComments": "No comments yet. Start the conversation.",
+    "writeComment": "Write a comment",
+    "commentPlaceholder": "Add respectful, useful feedback…",
+    "joinToComment": "<a>Join the Collective</a> to comment and react."
+  },
+  "PostMenu": {
+    "edit": "Edit post",
+    "unpin": "Unpin",
+    "pin": "Pin to top",
+    "restore": "Restore post",
+    "hide": "Hide post",
+    "replaceVideo": "Replace video",
+    "removeVideo": "Remove video",
+    "restoreVideo": "Put video back",
+    "deleteVideo": "Delete video",
+    "untag": "Remove my tag",
+    "trash": "Move to trash",
+    "report": "Report post"
+  },
+  "CommentMenu": {
+    "options": "Options for {{name}}'s comment",
+    "optionsUnknown": "Options for this member's comment",
+    "edit": "Edit comment",
+    "restore": "Restore comment",
+    "hide": "Hide comment",
+    "authorsComment": "{{name}}'s comment",
+    "thisMembersComment": "this member's comment",
+    "thisMember": "this member",
+    "report": "Report comment",
+    "hidden": "Hidden from members."
+  },
+  "MockVideoNotice": {
+    "title": "Sample video",
+    "body": "This demo post has a placeholder still, not a real clip. Videos you share in the composer play here."
+  },
+  "PostMediaView": {
+    "english": "English",
+    "play": "Play video: {{title}}",
+    "captions": "Captions",
+    "projectUpdate": "Project update"
+  },
+  "PostPage": {
+    "unavailableTitle": "This post isn’t available",
+    "backHome": "Back to Home",
+    "unavailableBody": "It may have been hidden or removed, or it’s in a Room you’re not part of.",
+    "heading": "Post by {{name}}"
+  },
+  "OlderPosts": {
+    "show": "Show older posts",
+    "failed": "Older posts couldn’t be loaded. Try again."
+  },
+  "ReplaceVideoDialog": {
+    "notVideo": "{{name}}: choose an MP4, MOV or WebM video.",
+    "title": "Replace video",
+    "description": "The new video takes the place of the one on {{name}}'s post. The change goes in the audit log.",
+    "chooseFirst": "Choose a video first.",
+    "newVideo": "New video",
+    "notConnected": "Not connected yet: Cloudflare Stream",
+    "preview": "Preview of the new video",
+    "alt": "Describe the video (alt text)",
+    "replacing": "Replacing…"
+  },
+  "DeleteVideoDialog": {
+    "title": "Delete this video for good?",
+    "description": "The video on {{name}}'s post is deleted and can't be put back. The post's words stay. To take it down for now instead, use Remove video.",
+    "deleting": "Deleting…"
+  }
+}

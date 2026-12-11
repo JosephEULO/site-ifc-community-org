@@ -1,0 +1,135 @@
+{
+  "PasswordField": {
+    "ruleLength": "Pelo menos {{n}} caracteres",
+    "ruleMix": "Letras e números",
+    "hidePassword": "Ocultar senha",
+    "showPassword": "Mostrar senha",
+    "hide": "Ocultar",
+    "show": "Mostrar",
+    "rules": "Regras da senha",
+    "done": ": ok",
+    "notYet": ": ainda não"
+  },
+  "OAuthButtons": {
+    "continue": "Continuar",
+    "withProvider": "{{verb}} com {{provider}}",
+    "comingSoon": "Em breve"
+  },
+  "PasskeySignIn": {
+    "button": "Entrar com uma chave de acesso",
+    "waiting": "Aguardando sua chave de acesso…"
+  },
+  "FacebookEmail": {
+    "title": "Só mais um passo",
+    "titleNamed": "Só mais um passo, {{name}}",
+    "intro": "O Facebook fez seu login mas não compartilhou seu endereço de email. Digite seu email e enviaremos um código de 6 dígitos para confirmá-lo.",
+    "why": "Sua conta precisa de um email confirmado para os códigos de login e convites. Da próxima vez, o Facebook faz seu login direto.",
+    "expired": "Este login com o Facebook esperou demais. Comece de novo com o Facebook ou entre com um código por email."
+  },
+  "OrDivider": {
+    "or": "ou"
+  },
+  "AcceptInvitePage": {
+    "eyebrow": "Boas-vindas",
+    "title": "Você foi convidado para o Indie Film Collective",
+    "failed": "Os links de convite funcionam uma única vez e por 7 dias. Se você já escolheu uma senha, <a>entre</a>.",
+    "done": "Pronto, você entrou. Use esta senha da próxima vez que entrar.",
+    "setUpProfile": "Configure seu perfil"
+  },
+  "ChoosePassword": {
+    "mismatch": "As duas senhas não são iguais.",
+    "intro": "Você entrou. Escolha uma senha para poder entrar de novo depois.",
+    "password": "Senha",
+    "again": "Repita a senha",
+    "save": "Salvar senha"
+  },
+  "DemoAccountPicker": {
+    "tryAs": "Experimente a prévia como:"
+  },
+  "SignInPage": {
+    "yourAccount": "Sua conta",
+    "signedInTitle": "Você está conectado",
+    "signedInAs": "Você está conectado como {{name}} (@{{handle}}).",
+    "goToFeed": "Ir para o feed",
+    "signOut": "Sair",
+    "eyebrow": "Que bom ver você de novo",
+    "title": "Entrar",
+    "intro": "Entre para publicar, comentar, participar de Salas e se inscrever no Indie Film Lab.",
+    "newHere": "É novo por aqui?",
+    "join": "Entre para o Collective, de graça",
+    "email": "E-mail",
+    "forgot": "Esqueceu sua senha?",
+    "signingIn": "Entrando…",
+    "codeIntro": "Digite seu e-mail e enviaremos um código para você entrar. Sem senha.",
+    "sendCode": "Enviar um código",
+    "sending": "Enviando…"
+  },
+  "JoinPage": {
+    "almostThere": "Quase lá",
+    "checkEmail": "Confira seu e-mail",
+    "sentTo": "Enviamos um link para <b>{{email}}</b>.",
+    "openIt": "Abra para confirmar seu endereço. Você vai voltar aqui já conectado, pronto para configurar seu perfil.",
+    "nothingThere": "Nada chegou depois de alguns minutos? Confira a pasta de spam ou tente entrar de novo com o mesmo e-mail.",
+    "goToSignIn": "Ir para o login",
+    "alreadyMember": "Você já é membro",
+    "switchToVisitor": "Mude para a conta de demonstração Visitante, no canto superior direito, para testar a entrada.",
+    "editProfile": "Editar seu perfil",
+    "eyebrow": "Luz. Câmera. Comunidade.",
+    "title": "Entre para o Collective",
+    "intro": "Associação gratuita para atores, artistas e cineastas. Um perfil, todas as Salas.",
+    "alreadyAsk": "Já é membro?",
+    "firstName": "Nome",
+    "lastName": "Sobrenome",
+    "emailHint": "Vamos enviar um link para confirmar. Os membros nunca veem seu e-mail.",
+    "handleNote": "Seu nome de usuário é criado a partir do seu nome (Joseph Eulo vira @josepheulo). Você pode mudá-lo em Configurações. Entrar não dá acesso ao Indie Film Lab: para isso é preciso uma inscrição e a aprovação do Joseph.",
+    "couldntCreate": "Não conseguimos criar sua conta:",
+    "demoBadge": "Prévia: cria um perfil de demonstração neste navegador",
+    "creating": "Criando…",
+    "create": "Criar minha conta",
+    "newsletterNote": "Você vai receber nossa newsletter. Pode desativá-la quando quiser em Configurações.",
+    "inviteFilled": "Boas-vindas, {{name}}. Preenchemos isto com o seu cadastro. Escolha uma senha para terminar.",
+    "emailHintCode": "Enviaremos um código para confirmar. Os membros nunca veem seu e-mail.",
+    "inviteFilledCode": "Boas-vindas, {{name}}. Preenchemos isto com a sua inscrição. Confira, e enviaremos um código para terminar.",
+    "noAccountYet": "Ainda não há uma conta para {{email}}. Escreva seu nome, marque a caixa e junte-se: o código que você acabou de usar ainda funciona.",
+    "noAccountOAuth": "Ainda não há uma conta para esse login. Marque a caixa e continue com Google ou Facebook para se juntar."
+  },
+  "ForgotPasswordPage": {
+    "intro": "Digite o e-mail com que você se cadastrou e enviaremos um link para criar uma nova senha.",
+    "back": "Voltar para o login",
+    "sent": "Se houver uma conta para <b>{{email}}</b>, um link para criar uma nova senha está a caminho. Ele funciona uma única vez.",
+    "demo": "Esta prévia usa contas de demonstração, então nenhum e-mail é enviado.",
+    "sending": "Enviando…",
+    "send": "Enviar o link"
+  },
+  "ResetPasswordPage": {
+    "title": "Crie uma nova senha",
+    "done": "Sua senha foi alterada. Use-a da próxima vez que entrar.",
+    "newPassword": "Nova senha",
+    "again": "Digite de novo",
+    "save": "Salvar nova senha"
+  },
+  "AuthCallbackPage": {
+    "expired": "Esse link expirou ou já foi usado. Entre ou peça um novo link.",
+    "signingIn": "Conectando você",
+    "demo": "Esta prévia usa contas de demonstração: troque de conta no canto superior direito. O login de verdade chega com o site ao vivo.",
+    "failed": "Esse link não funcionou",
+    "newLink": "Pedir um novo link"
+  },
+  "AccountMenu": {
+    "label": "Menu da conta",
+    "profile": "Seu perfil",
+    "superAdminPanel": "Painel de Super Admin"
+  },
+  "EmailCode": {
+    "title": "Confira seu e-mail",
+    "sentTo": "Enviamos um código de 6 dígitos para <b>{{email}}</b>. Ele vale por 10 minutos.",
+    "code": "Código",
+    "verify": "Continuar",
+    "verifying": "Verificando…",
+    "resend": "Enviar outro código",
+    "resent": "Um novo código está a caminho.",
+    "changeEmail": "Usar outro e-mail",
+    "spam": "Nada depois de alguns minutos? Veja a pasta de spam.",
+    "noAccount": "Ainda não há uma conta para este endereço. Junte-se primeiro."
+  }
+}

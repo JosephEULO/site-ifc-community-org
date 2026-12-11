@@ -1,0 +1,57 @@
+{
+  "Kinds": {
+    "Project": "Proyecto",
+    "Challenge": "Reto"
+  },
+  "Stages": {
+    "development": "Desarrollo",
+    "preproduction": "Preproducción",
+    "production": "Rodaje",
+    "postproduction": "Postproducción",
+    "roughcut": "Primer montaje",
+    "picturelock": "Montaje cerrado",
+    "distribution": "Distribución",
+    "released": "Estrenado"
+  },
+  "ProjectCard": {
+    "closed": "Cerrado",
+    "lookingFor": "Se busca",
+    "deadline": "Fecha límite: {{date}}",
+    "ledBy": "Dirigido por <a>{{name}}</a>",
+    "labMembers": "Miembros del Lab",
+    "ownerLabel": "{{title}}"
+  },
+  "ProjectsPage": {
+    "eyebrow": "Crear",
+    "challenges": "Retos",
+    "projects": "Proyectos",
+    "createChallenge": "Crear un reto",
+    "createProject": "Crear un proyecto",
+    "introChallenges": "Consignas y fechas límite para empezar nuevas películas. Participa con una película de la Sala de proyección.",
+    "introProjects": "Películas en marcha en toda la comunidad. Pide unirte a un equipo o responde a un casting.",
+    "noChallenges": "Todavía no hay retos.",
+    "noProjects": "Todavía no hay proyectos."
+  },
+  "ProjectFormDialog": {
+    "editTitle": "Editar {{title}}",
+    "createTitle": "Crear un proyecto o reto",
+    "editDescription": "Cambia sus datos, la fecha límite o el estado. Cada cambio queda en el registro de auditoría.",
+    "createDescription": "Aparece en Proyectos y retos. Puedes cambiar su imagen después.",
+    "type": "Tipo",
+    "status": "Estado",
+    "open": "Abierto: se busca gente",
+    "title": "Título",
+    "stage": "Etapa",
+    "stagePlaceholderChallenge": "Abre el viernes",
+    "stagePlaceholderProject": "Preproducción",
+    "deadline": "Fecha límite (opcional)",
+    "summary": "Resumen",
+    "lookingFor": "Se busca (separado por comas)",
+    "lookingForPlaceholder": "Directores, actores, gaffers",
+    "space": "Sala (opcional)",
+    "wholeCollective": "Todo el Colectivo",
+    "save": "Guardar cambios",
+    "createChallenge": "Crear reto",
+    "createProject": "Crear proyecto"
+  }
+}

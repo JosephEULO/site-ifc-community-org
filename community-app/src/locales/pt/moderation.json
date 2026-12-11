@@ -1,0 +1,115 @@
+{
+  "Reasons": {
+    "spam": {
+      "label": "Spam ou golpe",
+      "hint": "Anúncios, ofertas falsas ou a mesma coisa publicada várias vezes."
+    },
+    "harassment": {
+      "label": "Assédio ou bullying",
+      "hint": "Ataques, insultos ou linchamentos contra alguém."
+    },
+    "hate": {
+      "label": "Ódio ou discriminação",
+      "hint": "Contra pessoas por quem elas são."
+    },
+    "sexual": {
+      "label": "Conteúdo sexual",
+      "hint": "Nudez ou material sexual que não cabe aqui."
+    },
+    "violence": {
+      "label": "Violência ou ameaças",
+      "hint": "Ameaçar ou incentivar alguém a causar dano."
+    },
+    "privacy": {
+      "label": "Informações privadas",
+      "hint": "Endereço, telefone ou imagem de alguém compartilhados sem permissão."
+    },
+    "copyright": {
+      "label": "Obra de outra pessoa sem permissão",
+      "hint": "Imagens, música ou textos usados sem crédito nem permissão."
+    },
+    "other": {
+      "label": "Outra coisa",
+      "hint": "Conte à moderação o que está errado."
+    }
+  },
+  "ModerationPage": {
+    "modsOnly": "Só para a moderação",
+    "modsOnlyHelp": "A fila de moderação é para moderadores da comunidade, moderadores de Salas e Super Admins.",
+    "eyebrow": "Cuidado da comunidade",
+    "title": "Fila de moderação",
+    "intro": "Publicações e comentários denunciados, os mais antigos primeiro. Quem denunciou não é identificado. Cada decisão vai para o log de auditoria.",
+    "introSpaces": "Publicações e comentários denunciados nas Salas que você modera, os mais antigos primeiro. Quem denunciou não é identificado. Cada decisão vai para o log de auditoria.",
+    "open": "Denúncias abertas",
+    "nothing": "Nada para revisar",
+    "nothingHelp": "Nenhuma denúncia aberta agora."
+  },
+  "QueueItem": {
+    "failed": "Algo deu errado.",
+    "reports_one": "{{count}} denúncia",
+    "reports_other": "{{count}} denúncias",
+    "reported": {
+      "post": "Publicação denunciada",
+      "comment": "Comentário denunciado"
+    },
+    "firstReported": "primeira denúncia {{ago}}",
+    "alreadyHidden": "Já oculto",
+    "hasMedia": "A publicação também tem uma imagem ou um vídeo.",
+    "openPost": "Abrir a publicação",
+    "openPostOfComment": "Abrir a publicação deste comentário",
+    "reasons": "Motivos",
+    "auditNote": "Nota para o log de auditoria (opcional)",
+    "keepHidden": {
+      "post": "Manter a publicação oculta",
+      "comment": "Manter o comentário oculto"
+    },
+    "hide": {
+      "post": "Ocultar publicação",
+      "comment": "Ocultar comentário"
+    },
+    "dismiss": "Descartar"
+  },
+  "ReportDialog": {
+    "pickReason": "Escolha um motivo.",
+    "tooLong": "A nota deve ter menos de {{max}} caracteres.",
+    "sayWhat": "Diga o que está errado, para a moderação saber o que procurar.",
+    "thanks": "Obrigado por nos avisar",
+    "thanksHelp": {
+      "post": "Alguém da moderação vai analisar esta publicação. Você vai receber uma notificação quando isso acontecer.",
+      "comment": "Alguém da moderação vai analisar este comentário. Você vai receber uma notificação quando isso acontecer.",
+      "project": "Um moderador vai analisar este projeto. Até lá, só o dono e os moderadores podem vê-lo. Você vai receber uma notificação quando ele analisar."
+    },
+    "title": {
+      "post": "Denunciar esta publicação",
+      "comment": "Denunciar este comentário",
+      "project": "Denunciar este projeto"
+    },
+    "description": {
+      "post": "O que há de errado com a publicação de {{name}}? A moderação vê seu motivo e sua nota, não seu nome.",
+      "comment": "O que há de errado com o comentário de {{name}}? A moderação vê seu motivo e sua nota, não seu nome.",
+      "project": "Qual é o problema com o projeto de {{name}}? Os moderadores veem seu motivo e sua nota, não seu nome."
+    },
+    "reason": "Motivo",
+    "noteRequired": "O que a moderação deve saber",
+    "noteOptional": "O que a moderação deve saber (opcional)",
+    "characters": "{{n}}/{{max}} caracteres",
+    "sending": "Enviando…",
+    "send": "Enviar denúncia"
+  },
+  "ProjectReports": {
+    "title": "Projetos denunciados",
+    "empty": "Nenhum projeto denunciado no momento.",
+    "reports_one": "{{count}} denúncia",
+    "reports_other": "{{count}} denúncias",
+    "reportedProject": "Projeto denunciado",
+    "firstReported": "primeira denúncia {{ago}}",
+    "alreadyHidden": "Já está oculto",
+    "hiddenWaiting": "Oculto enquanto aguarda",
+    "byOwner": "de <a>{{name}}</a>",
+    "reasons": "Motivos",
+    "note": "Nota para o registro de auditoria (opcional)",
+    "keepHidden": "Manter o projeto oculto",
+    "hide": "Ocultar projeto",
+    "leaveUp": "Deixar visível"
+  }
+}

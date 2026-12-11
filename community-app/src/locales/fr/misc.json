@@ -1,0 +1,52 @@
+{
+  "NotFound": {
+    "title": "Cette scène a été coupée au montage",
+    "back": "Retour au fil",
+    "body": "Nous n’avons pas trouvé la page que vous cherchiez."
+  },
+  "ComingSoon": {
+    "eyebrow": "Prévu pour la phase 2",
+    "badge": "Pas encore construit",
+    "body": "Cette page réserve sa place dans le menu pour que la structure complète de la communauté puisse être testée dès maintenant."
+  },
+  "RouteError": {
+    "title": "Un problème est survenu sur cette page",
+    "body": "Vous n’y êtes pour rien, et rien n’a été perdu. Réessayez la page, ou revenez à l’accueil.",
+    "home": "Aller à l’accueil"
+  },
+  "ModuleGate": {
+    "loading": "Chargement : {{label}}",
+    "off": "La section {{label}} est désactivée",
+    "manage": "Gérer les modules",
+    "backHome": "Retour à l’accueil",
+    "offAdmin": "Vous avez désactivé cette partie de la communauté. Son contenu est conservé et revient dès que vous la réactivez.",
+    "offMember": "Cette partie de la communauté fait une pause pour l’instant. Revenez bientôt.",
+    "adminsOnly": "La section {{label}} est réservée aux admins pour le moment",
+    "checkBack": "Revenez bientôt.",
+    "lookAdminsOnly": "Vous pouvez jeter un œil. La section {{label}} est réservée aux admins pour le moment.",
+    "higherTier": "une formule supérieure",
+    "upgrade": "Changer de formule",
+    "join": "Rejoindre le Collective",
+    "partOf": "La section {{label}} est incluse dans {{tier}}",
+    "unlocks": "{{tier}} ({{price}}) la débloque, avec tout ce qui est inclus en dessous.",
+    "higherUnlocks": "Une formule supérieure la débloque.",
+    "lookNeedsTier": "Vous pouvez jeter un œil. Pour participer à {{label}}, il faut {{tier}}.",
+    "names": {
+      "members": "Annuaire des membres",
+      "events": "Événements",
+      "projects": "Projets",
+      "casting": "Castings",
+      "jobs": "Offres d’emploi",
+      "screening": "Salle de projection",
+      "rough_cuts": "Rough Cuts",
+      "talent": "Acteurs et équipe",
+      "resources": "Bibliothèque de ressources",
+      "connections": "Relations",
+      "discovery": "Découvrir",
+      "messages": "Messages",
+      "live": "En direct",
+      "legal_policies": "Politiques légales",
+      "report_bug": "Signaler un bug"
+    }
+  }
+}

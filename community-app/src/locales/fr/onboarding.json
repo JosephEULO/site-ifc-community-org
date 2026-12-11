@@ -1,0 +1,107 @@
+{
+  "Steps": {
+    "photo": {
+      "label": "Photo",
+      "title": "Ajoutez une photo de profil",
+      "intro": "Une photo nette aide vos collaborateurs à vous reconnaître. Elle s’affiche en rond, à côté de votre nom."
+    },
+    "cover": {
+      "label": "Couverture",
+      "title": "Ajoutez une image de couverture",
+      "intro": "La grande image en haut de votre profil. Un photogramme de l’un de vos films est parfait."
+    },
+    "basics": {
+      "label": "Nom et lieu",
+      "title": "Votre nom et où vous êtes",
+      "intro": "Comment vous apparaissez dans la communauté, et à peu près où vous travaillez."
+    },
+    "roles": {
+      "label": "Rôles",
+      "title": "Que faites-vous ?",
+      "intro": "Choisissez un rôle principal, puis jusqu’à deux autres dans n’importe quelle catégorie. Vous pourrez les modifier à tout moment."
+    },
+    "bio": {
+      "label": "Bio",
+      "title": "Une courte bio",
+      "intro": "Une ligne ou deux sur ce que vous faites, et ce que vous voulez faire ensuite."
+    }
+  },
+  "SetupBar": {
+    "label": "Configuration du profil",
+    "valueText": "{{done}} étapes sur {{total}} terminées",
+    "done": "{{done}} sur {{total}} terminées"
+  },
+  "SetupSteps": {
+    "label": "Étapes de la configuration",
+    "state": {
+      "done": "terminé",
+      "skipped": "passé",
+      "current": "étape en cours",
+      "todo": "à faire"
+    },
+    "done": "Terminé",
+    "skipped": "Passé"
+  },
+  "OnboardingPrompt": {
+    "title": "Terminez la configuration de votre profil",
+    "left": "Il reste : {{steps}}.",
+    "continue": "Reprendre la configuration"
+  },
+  "OnboardingPage": {
+    "joinTitle": "Inscrivez-vous pour configurer votre profil",
+    "join": "Rejoindre le Collective",
+    "signIn": "Se connecter",
+    "joinBody": "La configuration guidée commence une fois que vous avez un compte.",
+    "loading": "Chargement de votre configuration"
+  },
+  "StepView": {
+    "notSaved": "Ce n’a pas été enregistré. Réessayez.",
+    "stepOf": "Étape {{n}} sur {{total}}",
+    "errorsTitle": "Cette étape n’a pas été enregistrée :",
+    "saveContinue": "Enregistrer et continuer"
+  },
+  "PictureStep": {
+    "change": {
+      "avatar": "Changer la photo",
+      "banner": "Changer l’image de couverture"
+    },
+    "choose": {
+      "avatar": "Choisir une photo",
+      "banner": "Choisir une image de couverture"
+    },
+    "keep": {
+      "avatar": "Garder cette photo",
+      "banner": "Garder cette image de couverture"
+    },
+    "formats": "JPG, PNG, WebP, GIF ou AVIF, jusqu’à 10 Mo. Les images sont redimensionnées pour le web et leurs données de localisation sont supprimées avant l’envoi."
+  },
+  "BasicsStep": {
+    "name": "Nom",
+    "location": "Lieu",
+    "locationPlaceholder": "Paris",
+    "locationHint": "Une ville ou une région. Vous pouvez la masquer dans les Paramètres.",
+    "pronouns": "Pronoms (facultatif)",
+    "pronounsPlaceholder": "elle, il, iel…",
+    "locationNotSaved": "Votre lieu n’a pas pu être enregistré."
+  },
+  "RolesStep": {
+    "onProfile": "Sur votre profil :"
+  },
+  "BioStep": {
+    "bio": "Bio",
+    "hint": "Jusqu’à {{max}} caractères.",
+    "placeholder": "Que faites-vous, et que voulez-vous faire ensuite ?",
+    "open": "Afficher « Ouvert aux collaborations » sur mon profil",
+    "saveFinish": "Enregistrer et terminer"
+  },
+  "Finished": {
+    "eyebrow": "Bienvenue",
+    "titleSkipped": "La configuration est faite, <em>{{name}}.</em>",
+    "titleDone": "Tout est prêt, <em>{{name}}.</em>",
+    "skipped_one": "Vous avez passé une étape. Terminez-la quand vous voulez depuis la carte de la page d’accueil, ou maintenant :",
+    "skipped_other": "Vous avez passé {{count}} étapes. Terminez-les quand vous voulez depuis la carte de la page d’accueil, ou maintenant :",
+    "ready": "Votre profil est prêt. Venez dire bonjour dans le Lounge : tous les membres y sont.",
+    "lounge": "Aller au Lounge",
+    "profile": "Voir votre profil"
+  }
+}

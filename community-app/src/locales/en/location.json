@@ -1,0 +1,50 @@
+{
+  "LocationDialog": {
+    "titleOwn": "Where are you based?",
+    "titleOther": "Correct {{name}}’s location",
+    "titleOtherUnnamed": "Correct this member’s location",
+    "descriptionOwn": "Pick your city, or choose “My town isn’t listed”. Your profile shows only city and state or region, and only if you show your location in Settings.",
+    "descriptionOther": "The change is noted in the Audit log with your name.",
+    "save": "Save location"
+  },
+  "LocationPicker": {
+    "label": "Where you’re based",
+    "placeholder": "Start typing your city",
+    "cities": "Cities",
+    "looking": "Looking…",
+    "noMatch": "No cities match yet. Keep typing, or choose “My town isn’t listed”.",
+    "hint": "Your city, anywhere in the world. To narrow it, add a comma and your state or country, like “Newark, NJ”. Your profile shows only city and state or region, and only if you choose to show it.",
+    "notListed": "My town isn’t listed",
+    "country": "Country",
+    "region": "State or region",
+    "city": "City or town",
+    "backToList": "Back to the city list",
+    "credit": "City list from <geo>GeoNames</geo>, under <license>CC BY 4.0</license>."
+  },
+  "LocationPrompt": {
+    "label": "Add your location",
+    "body": "Where are you based? Add your city so members near you can find you. It only takes a moment.",
+    "add": "Add my location",
+    "notNow": "Not now"
+  },
+  "WhereMembersAre": {
+    "title": "Where members are",
+    "members_one": "{{count}} member",
+    "members_other": "{{count}} members",
+    "countries_one": "{{count}} country",
+    "countries_other": "{{count}} countries",
+    "summary": "{{members}} in {{countries}}. Demo and AI accounts aren’t counted.",
+    "noRegion": "No state or region",
+    "empty": "No members have added their location yet."
+  },
+  "Errors": {
+    "pickPlace": "Add where you’re based: pick your city, or choose “My town isn’t listed”.",
+    "country": "Choose a country.",
+    "city": "Add your city or town.",
+    "cityTooLong": "Keep the city to {{max}} characters.",
+    "regionTooLong": "Keep the state or region to {{max}} characters.",
+    "signIn": "Sign in first.",
+    "notFound": "Profile not found.",
+    "ownOnly": "You can only change your own location."
+  }
+}

@@ -1,0 +1,312 @@
+{
+  "roles": {
+    "actor": "Actor",
+    "voice-actor": "Voice Actor",
+    "stunt-performer": "Stunt Performer",
+    "dancer": "Dancer",
+    "movement-artist": "Movement Artist",
+    "host": "Host or Presenter",
+    "background": "Background Performer",
+    "screenwriter": "Screenwriter",
+    "writer": "Writer",
+    "composer": "Composer",
+    "musician": "Musician",
+    "photographer": "Photographer",
+    "illustrator": "Illustrator or Storyboard Artist",
+    "animator": "Animator",
+    "production-designer": "Production Designer",
+    "art-director": "Art Director",
+    "set-decorator": "Set Decorator",
+    "props": "Props",
+    "costume-designer": "Costume Designer",
+    "wardrobe": "Wardrobe",
+    "makeup-artist": "Hair & Makeup",
+    "sfx-makeup": "SFX Makeup",
+    "director": "Director",
+    "assistant-director": "Assistant Director",
+    "casting-director": "Casting Director",
+    "script-supervisor": "Script Supervisor",
+    "producer": "Producer",
+    "executive-producer": "Executive Producer",
+    "line-producer": "Line Producer",
+    "location-manager": "Location Manager",
+    "production-manager": "Production Manager",
+    "production-coordinator": "Production Coordinator",
+    "production-assistant": "Production Assistant",
+    "showrunner": "Creator / Showrunner",
+    "development": "Development",
+    "story-editor": "Story Editor",
+    "cinematographer": "Cinematographer",
+    "dop": "DoP",
+    "camera-operator": "Camera Operator",
+    "first-ac": "1st AC",
+    "second-ac": "2nd AC",
+    "dit": "DIT",
+    "drone-operator": "Drone Operator",
+    "steadicam-operator": "Steadicam Operator",
+    "bts-photographer": "BTS Photographer",
+    "gaffer": "Gaffer",
+    "best-boy": "Best Boy",
+    "key-grip": "Key Grip",
+    "grip": "Grip",
+    "production-sound-mixer": "Production Sound Mixer",
+    "boom-operator": "Boom Operator",
+    "sound": "Sound Designer",
+    "re-recording-mixer": "Re-recording Mixer",
+    "editor": "Editor",
+    "assistant-editor": "Assistant Editor",
+    "colorist": "Colorist",
+    "vfx-artist": "VFX Artist",
+    "motion-graphics": "Motion Graphics"
+  },
+  "showAs": {
+    "actor": {
+      "actress": "Actress"
+    }
+  },
+  "categories": {
+    "actor": {
+      "label": "Actor",
+      "description": "Performers on screen, stage and mic."
+    },
+    "artist": {
+      "label": "Artist",
+      "description": "Writers, composers, designers and visual artists."
+    },
+    "filmmaker": {
+      "label": "Filmmaker",
+      "description": "Directors, producers and production crew."
+    }
+  },
+  "departments": {
+    "directing": "Directing",
+    "producing": "Producing",
+    "writing": "Writing",
+    "camera": "Camera",
+    "lighting-grip": "Lighting & Grip",
+    "sound": "Sound",
+    "post": "Post",
+    "art": "Art Department",
+    "hair-makeup": "Hair & Makeup",
+    "wardrobe": "Wardrobe"
+  },
+  "sections": {
+    "headshots": {
+      "label": "Headshots",
+      "description": "Current headshots with photographer credit.",
+      "fields": {
+        "media": "Image",
+        "caption": "Photographer or caption"
+      }
+    },
+    "acting-reel": {
+      "label": "Acting reel",
+      "description": "Reels from YouTube or Vimeo, shown side by side.",
+      "fields": {
+        "video": "Video link",
+        "title": "Title",
+        "length": "Length"
+      }
+    },
+    "acting-credits": {
+      "label": "Acting credits",
+      "description": "Production, role, director and year.",
+      "fields": {
+        "title": "Title",
+        "role": "Character or role",
+        "year": "Year",
+        "note": "Director, festival or link"
+      },
+      "placeholders": {
+        "title": "Project title"
+      }
+    },
+    "special-skills": {
+      "label": "Special skills",
+      "description": "Accents, languages, combat, instruments.",
+      "fields": {
+        "item": "Skill"
+      }
+    },
+    "filmography": {
+      "label": "Filmography",
+      "description": "Titles, years, roles and festivals.",
+      "fields": {
+        "title": "Title",
+        "role": "Role on the film",
+        "year": "Year",
+        "note": "Director, festival or link"
+      },
+      "placeholders": {
+        "title": "Project title"
+      }
+    },
+    "production-credits": {
+      "label": "Production credits",
+      "description": "Title, department, position and year.",
+      "fields": {
+        "title": "Title",
+        "role": "Position",
+        "year": "Year",
+        "note": "Director, festival or link"
+      },
+      "placeholders": {
+        "title": "Project title"
+      }
+    },
+    "demo-reel": {
+      "label": "Demo reel",
+      "description": "Craft reels from YouTube or Vimeo, shown side by side.",
+      "fields": {
+        "video": "Video link",
+        "title": "Title",
+        "length": "Length"
+      }
+    },
+    "writing-samples": {
+      "label": "Writing samples",
+      "description": "Title, logline, format and page count.",
+      "fields": {
+        "title": "Title",
+        "format": "Format",
+        "detail": "Logline",
+        "meta": "Pages"
+      },
+      "placeholders": {
+        "meta": "12 pages"
+      }
+    },
+    "audio-samples": {
+      "label": "Audio samples",
+      "description": "Tracks, voice samples or mixes.",
+      "fields": {
+        "title": "Title",
+        "format": "Type",
+        "detail": "Notes",
+        "meta": "Length"
+      }
+    },
+    "gallery": {
+      "label": "Gallery",
+      "description": "Images with captions.",
+      "fields": {
+        "media": "Image",
+        "caption": "Caption"
+      }
+    },
+    "equipment": {
+      "label": "Equipment",
+      "description": "Gear you own or bring to set.",
+      "fields": {
+        "item": "Item"
+      }
+    }
+  },
+  "options": {
+    "feature": "Feature",
+    "short": "Short",
+    "pilot": "Pilot",
+    "play": "Play",
+    "other": "Other",
+    "score": "Score",
+    "song": "Song",
+    "voiceSample": "Voice sample",
+    "mix": "Mix",
+    "soundDesign": "Sound design"
+  },
+  "groups": {
+    "actors": {
+      "label": "Actors",
+      "tagline": "Find Talent",
+      "description": "Performers for screen, stage and mic, from leads to background, voice work and stunts.",
+      "parts": {
+        "actors": {
+          "label": "Actors"
+        },
+        "voice": {
+          "label": "Voice"
+        },
+        "stunts": {
+          "label": "Stunts"
+        },
+        "background": {
+          "label": "Background"
+        },
+        "movement": {
+          "label": "Dance & Movement"
+        },
+        "hosts": {
+          "label": "Hosts"
+        }
+      }
+    },
+    "above-the-line": {
+      "label": "Above-the-Line",
+      "tagline": "Direct, Produce, Write",
+      "description": "The key creative and leadership roles that guide a film from development to the screen.",
+      "parts": {
+        "directors": {
+          "label": "Directors"
+        },
+        "producers": {
+          "label": "Producers"
+        },
+        "writers": {
+          "label": "Writers"
+        },
+        "creators": {
+          "label": "Creators",
+          "note": "Showrunners"
+        },
+        "executive-producers": {
+          "label": "Executive Producers"
+        },
+        "development": {
+          "label": "Development",
+          "note": "Script, Story, Packaging"
+        }
+      }
+    },
+    "below-the-line": {
+      "label": "Below-the-Line",
+      "tagline": "Crew & Departments",
+      "description": "The crew and departments who build the picture and sound, on set and in post.",
+      "parts": {
+        "camera": {
+          "label": "Camera"
+        },
+        "lighting-grip": {
+          "label": "Lighting & Grip"
+        },
+        "sound": {
+          "label": "Sound"
+        },
+        "art": {
+          "label": "Art Department"
+        },
+        "hair-makeup": {
+          "label": "Hair & Makeup"
+        },
+        "wardrobe": {
+          "label": "Wardrobe"
+        },
+        "post": {
+          "label": "Post-production"
+        },
+        "production": {
+          "label": "Production",
+          "note": "ADs, coordinators, PAs"
+        }
+      }
+    }
+  },
+  "errors": {
+    "choosePrimary": "Choose a primary role.",
+    "atMost": "Choose at most {{max}} roles.",
+    "inOrder": "Roles must be filled in order: primary, then secondary, then third.",
+    "once": "Each role can only be chosen once.",
+    "cantShowAs": "{{role}} can't be shown as \"{{label}}\".",
+    "unknown": "Unknown role: {{id}}",
+    "retired": "{{role}} is no longer offered as a new choice."
+  }
+}

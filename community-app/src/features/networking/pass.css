@@ -1,0 +1,115 @@
+/* Backstage passes (Event Networking, phase 1). Sizes are real inches so a 4 × 3 pass is 4 × 3 on paper and at
+   96 px an inch on screen; everything inside scales with the pass (container units). */
+.ifc-pass { container-type: inline-size; position: relative; overflow: hidden; background: #0b0a08; color: #fff;
+  font-family: var(--font-sans); -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box; }
+.ifc-pass *, .ifc-pass *::before, .ifc-pass *::after { box-sizing: border-box; }
+.ifc-pass.s43 { width: 4in; height: 3in; }
+.ifc-pass.s34 { width: 3in; height: 4in; }
+.ifc-pass.s46 { width: 4in; height: 6in; }
+.ifc-pass.rounded { border-radius: 2.2cqw; box-shadow: 0 10px 30px rgb(0 0 0 / 0.45); }
+.ifc-pass.ink { background: #fff; color: #111; }
+.ifc-pass .slate { height: 3.2cqw; background: repeating-linear-gradient(120deg, var(--color-gold) 0 4cqw, #0b0a08 4cqw 8cqw); }
+.ifc-pass.ink .slate { background: repeating-linear-gradient(120deg, #111 0 4cqw, #fff 4cqw 8cqw); }
+.ifc-pass .hole { position: absolute; top: 4.4cqw; left: 50%; transform: translateX(-50%); width: 14cqw; height: 2.6cqw;
+  border-radius: 2cqw; border: 1px dashed rgb(255 255 255 / 0.35); }
+.ifc-pass.ink .hole { border-color: rgb(0 0 0 / 0.3); }
+.ifc-pass .inner { position: absolute; inset: 3.2cqw 0 0 0; display: grid; }
+.ifc-pass .head { display: flex; justify-content: space-between; align-items: center; gap: 2cqw; }
+.ifc-pass .logo { display: block; height: auto; }
+.ifc-pass .kicker { font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-gold); text-align: end; line-height: 1.15; }
+.ifc-pass.ink .kicker { color: var(--color-gold-ink); }
+.ifc-pass .evt { font-weight: 600; color: #e9e3d6; line-height: 1.2; overflow-wrap: anywhere; }
+.ifc-pass.ink .evt { color: #222; }
+.ifc-pass .name { font-weight: 900; line-height: 0.95; text-transform: uppercase; letter-spacing: -0.01em; overflow-wrap: break-word; }
+.ifc-pass .band { position: relative; display: flex; align-items: center; gap: 2.2cqw; color: var(--band-ink); }
+.ifc-pass .band::before { content: ''; position: absolute; inset: 0; background: var(--band); }
+.ifc-pass .band > * { position: relative; z-index: 1; }
+.ifc-pass .code { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; background: rgb(0 0 0 / 0.85); color: #fff;
+  border-radius: 1cqw; padding: 0.6cqw 1.4cqw; letter-spacing: 0.06em; }
+.ifc-pass .role { font-weight: 900; text-transform: uppercase; line-height: 0.95; background: var(--plate); border-radius: 1cqw; padding: 0.5cqw 1.6cqw;
+  overflow-wrap: break-word; min-width: 0; }
+.ifc-pass .glow { font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-inline-start: auto; background: var(--plate);
+  border-radius: 1cqw; padding: 0.4cqw 1.2cqw; }
+.ifc-pass .more { color: #cfc7b6; line-height: 1.3; overflow-wrap: anywhere; }
+.ifc-pass.ink .more { color: #333; }
+.ifc-pass .meta { font-family: ui-monospace, Menlo, Consolas, monospace; color: #a39b8a; letter-spacing: 0.05em; overflow-wrap: anywhere; }
+/* The pass number never splits across lines (Governor, report 42). */
+.ifc-pass .num { white-space: nowrap; }
+.ifc-pass.ink .meta { color: #555; }
+.ifc-pass .qr { background: #fff; border-radius: 1.2cqw; }
+.ifc-pass .qr svg { display: block; width: 100%; height: auto; }
+.ifc-pass .qrcap { text-transform: uppercase; letter-spacing: 0.1em; color: #a39b8a; text-align: center; margin-top: 0.8cqw; }
+.ifc-pass.ink .qr { outline: 1px solid #ddd; }
+
+/* 4 × 3 */
+.ifc-pass.s43 .inner { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) auto auto; padding: 7cqw 4cqw 3cqw; }
+.ifc-pass.s43 .logo { width: 13cqw; }
+.ifc-pass.s43 .kicker { font-size: 2.4cqw; }
+.ifc-pass.s43 .top { display: flex; gap: 4cqw; min-height: 0; margin-top: 1.6cqw; }
+.ifc-pass.s43 .who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1.2cqw; }
+.ifc-pass.s43 .evt { font-size: 2.7cqw; margin-top: 0.6cqw; }
+.ifc-pass.s43 .name { font-size: calc(8.6cqw * var(--fit, 1)); margin-top: auto; }
+.ifc-pass.s43 .qrbox { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-height: 0; max-width: 28cqw; }
+.ifc-pass.s43 .qr { flex: 0 1 28cqw; min-height: 12cqw; aspect-ratio: 1 / 1; }
+.ifc-pass.s43 .qr svg { width: 100%; height: 100%; }
+.ifc-pass.s43 .qrcap { font-size: 1.8cqw; flex: none; white-space: nowrap; }
+.ifc-pass.s43 .band { margin: 2cqw -4cqw 0; padding: 1.8cqw 4cqw; min-height: 12.5cqw; }
+.ifc-pass.s43 .code { font-size: 3cqw; }
+.ifc-pass.s43 .role { font-size: calc(6.6cqw * var(--fit, 1)); }
+.ifc-pass.s43 .glow { font-size: 2cqw; }
+.ifc-pass.s43 .bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 2cqw; margin-top: 1.8cqw; }
+.ifc-pass.s43 .more { font-size: 2.8cqw; }
+.ifc-pass.s43 .meta { font-size: 2.3cqw; text-align: end; }
+
+/* 3 × 4 and 4 × 6 (portrait) */
+.ifc-pass.s34 .inner, .ifc-pass.s46 .inner { grid-template-rows: auto auto auto auto 1fr; padding: 9cqw 5.5cqw 4.5cqw; }
+.ifc-pass.s34 .logo { width: 20cqw; } .ifc-pass.s46 .logo { width: 22cqw; }
+.ifc-pass.s34 .kicker, .ifc-pass.s46 .kicker { font-size: 3.2cqw; }
+.ifc-pass.s34 .evt { font-size: 4cqw; margin-top: 3cqw; } .ifc-pass.s46 .evt { font-size: 4.4cqw; margin-top: 5cqw; }
+.ifc-pass.s34 .name { font-size: calc(11.5cqw * var(--fit, 1)); margin-top: 2.6cqw; } .ifc-pass.s46 .name { font-size: calc(13cqw * var(--fit, 1)); margin-top: 4cqw; }
+.ifc-pass.s34 .band, .ifc-pass.s46 .band { margin: 3cqw -5.5cqw 0; padding: 2.6cqw 5.5cqw; min-height: 16cqw; }
+.ifc-pass.s46 .band { min-height: 19cqw; margin-top: 4cqw; }
+.ifc-pass.s34 .code, .ifc-pass.s46 .code { font-size: 4cqw; }
+.ifc-pass.s34 .role { font-size: calc(8.4cqw * var(--fit, 1)); } .ifc-pass.s46 .role { font-size: calc(9.6cqw * var(--fit, 1)); }
+.ifc-pass.s34 .glow, .ifc-pass.s46 .glow { font-size: 2.8cqw; }
+/* Portrait passes are narrow: the necklace label takes its own line so the role name keeps the width. */
+.ifc-pass.s34 .band, .ifc-pass.s46 .band { flex-wrap: wrap; row-gap: 1.6cqw; }
+.ifc-pass.s34 .glow, .ifc-pass.s46 .glow { margin-inline-start: 0; }
+.ifc-pass.s34 .lower, .ifc-pass.s46 .lower { display: grid; grid-template-columns: 1fr 34cqw; gap: 4cqw; align-items: end; margin-top: 3cqw; }
+.ifc-pass.s46 .lower { grid-template-columns: 1fr 34cqw; margin-top: 4cqw; align-self: end; }
+.ifc-pass.s34 .more, .ifc-pass.s46 .more { font-size: 3.8cqw; }
+.ifc-pass.s34 .meta, .ifc-pass.s46 .meta { font-size: 3cqw; margin-top: 1.6cqw; line-height: 1.5; }
+.ifc-pass.s34 .qrcap, .ifc-pass.s46 .qrcap { font-size: 2.4cqw; }
+
+/* Back */
+.ifc-pass.back .inner { grid-template-columns: 1fr; grid-template-rows: none; display: grid; place-items: center; align-content: center; gap: 2.4cqw; text-align: center; padding: 8cqw 6cqw 5cqw; }
+.ifc-pass.back .qr { width: 36cqw; }
+.ifc-pass.back.s34 .qr, .ifc-pass.back.s46 .qr { width: 54cqw; }
+.ifc-pass.back.s43 .inner { align-content: safe center; padding-top: 10cqw; gap: 1.6cqw; }
+.ifc-pass.back.s43 .qr { width: 27cqw; }
+.ifc-pass.back.s43 .big { font-size: 4.8cqw; }
+.ifc-pass.back.s43 .sub { font-size: 2.6cqw; }
+.ifc-pass.back .big { font-weight: 900; text-transform: uppercase; font-size: 5.6cqw; line-height: 1; color: var(--color-gold); }
+.ifc-pass.ink.back .big { color: #111; }
+.ifc-pass.back .sub { color: #cfc7b6; font-size: 3cqw; max-width: 82cqw; line-height: 1.3; }
+.ifc-pass.ink.back .sub { color: #333; }
+.ifc-pass.back .tag { color: #a39b8a; font-size: 2.4cqw; letter-spacing: 0.14em; text-transform: uppercase; }
+.ifc-pass.back .logo { width: 22cqw; }
+
+/* Glow test card tiles */
+.ifc-glow-tile { position: relative; overflow: hidden; display: flex; align-items: flex-end; padding: 0.12in; color: var(--band-ink);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.ifc-glow-tile::before { content: ''; position: absolute; inset: 0; background: var(--band); }
+.ifc-glow-tile > * { position: relative; z-index: 1; background: var(--plate); padding: 0.04in 0.08in; border-radius: 4px; }
+
+/* Printing: only the sheets print, edge to edge. */
+.ifc-print-root { display: none; }
+@media print {
+  body > *:not(.ifc-print-root) { display: none !important; }
+  .ifc-print-root { display: block; }
+  .ifc-sheet { position: relative; overflow: hidden; break-after: page; page-break-after: always; background: #fff; }
+  .ifc-sheet:last-child { break-after: auto; page-break-after: auto; }
+}
+.ifc-sheet-grid { position: absolute; display: grid; }
+.ifc-sheet-grid > .cell { position: relative; outline: 0.5px dashed #bbb; }
+.ifc-sheet .note { position: absolute; font: 500 9pt var(--font-sans); color: #666; }

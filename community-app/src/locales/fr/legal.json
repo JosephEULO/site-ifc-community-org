@@ -1,0 +1,31 @@
+{
+  "names": {
+    "terms": "Conditions d’utilisation",
+    "privacy": "Politique de confidentialité",
+    "deletion": "Désactivation et suppression du compte"
+  },
+  "Footer": {
+    "label": "Politiques"
+  },
+  "LegalPage": {
+    "eyebrow": "Politiques d’Indie Film Collective",
+    "draftNote": "Pas encore publiée. Vous seul voyez cette page jusqu’à ce que vous activiez Politiques légales dans Admin, Modules.",
+    "draftTextNote": "Version de travail pour révision juridique. Ce texte n’est pas définitif et doit être relu par un avocat avant d’être publié.",
+    "notYetTitle": "Cette page n’est pas encore disponible",
+    "notYetBody": "Les politiques du Collective seront bientôt publiées ici.",
+    "backHome": "Retour à l’accueil",
+    "deleteAside": "Supprimer votre compte",
+    "deleteCta": "Supprimer votre compte dans Paramètres",
+    "deleteSignedOut": "Pour supprimer votre compte, connectez-vous et ouvrez Paramètres, Vos données.",
+    "signIn": "Se connecter",
+    "otherPolicies": "Autres politiques"
+  },
+  "Consent": {
+    "label": "J’accepte les <terms>Conditions d’utilisation</terms> et j’ai lu la <privacy>Politique de confidentialité</privacy>.",
+    "newTab": "(les politiques s’ouvrent dans un nouvel onglet)",
+    "required": "Cochez la case pour accepter les Conditions d’utilisation avant de continuer."
+  },
+  "Settings": {
+    "policyHint": "ce que la suppression de votre compte efface et ce qui reste"
+  }
+}

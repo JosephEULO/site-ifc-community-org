@@ -1,0 +1,48 @@
+{
+  "title": "Tus insignias",
+  "private": "Solo tú ves tus insignias. Fija las que quieras en tu perfil.",
+  "count": "{{earned}} de {{total}} ganadas",
+  "earnedOn": "Ganada el {{date}}",
+  "notYet": "Aún no ganada",
+  "pin": "Fijar en el perfil",
+  "unpin": "Quitar",
+  "pinLabel": "Fijar {{badge}} en tu perfil",
+  "unpinLabel": "Quitar {{badge}} de tu perfil",
+  "onProfile": "En tu perfil",
+  "profileHeading": "Insignias",
+  "names": {
+    "profile_ready": "Listo para el primer plano",
+    "first_post": "Primera toma",
+    "ten_comments": "Buenas notas",
+    "first_connection": "Primera conexión",
+    "first_project": "Luz verde",
+    "joined_crew": "Del equipo",
+    "first_challenge_entry": "En competencia",
+    "first_event": "Primera fila",
+    "luminary": "Luminary"
+  },
+  "how": {
+    "profile_ready": "Añade una foto, una biografía, un rol y dónde vives.",
+    "first_post": "Escribe tu primera publicación.",
+    "ten_comments": "Comenta 10 veces en publicaciones de otros miembros.",
+    "first_connection": "Haz tu primera conexión.",
+    "first_project": "Empieza tu primer proyecto.",
+    "joined_crew": "Únete al equipo del proyecto de otra persona.",
+    "first_challenge_entry": "Participa en tu primer Desafío.",
+    "first_event": "Ve a tu primer evento.",
+    "luminary": "Llega a un SparkScore de 100."
+  },
+  "luminary": {
+    "eyebrow": "Insignia más alta",
+    "motto": "Iluminas el camino para los demás.",
+    "whyMine": "Completaste cada parte de tu SparkScore: tu perfil, tus publicaciones, tus comentarios y todo lo demás que cuenta.",
+    "whyNotYet": "Completa cada parte de tu SparkScore, desde tu perfil hasta tus publicaciones y comentarios, y será tuya.",
+    "whyTheirs": "Se da por completar cada parte del SparkScore: un perfil completo, publicaciones, comentarios y todo lo demás que cuenta.",
+    "howHeading": "Cómo ganarla",
+    "keepHeading": "Tuya para siempre",
+    "keep": "Se queda aunque tu puntuación baje después.",
+    "keepTheirs": "Se queda aunque la puntuación baje después.",
+    "open": "Sobre la insignia {{badge}}",
+    "close": "Cerrar"
+  }
+}

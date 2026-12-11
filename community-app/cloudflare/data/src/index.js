@@ -1,0 +1,87 @@
+// The community data Worker: the only thing that can reach the D1 database. Phase 0 skeleton.
+import { createRouter } from './router.js';
+import { resolveActor, applyViewAs } from './actor.js';
+import { json, corsHeaders, HttpError } from './http.js';
+import { coreRoutes } from './modules/core.js';
+import { onboardingRoutes } from './modules/onboarding.js';
+import { onboardingCardRoutes } from './modules/onboardingCards.js';
+import { frontSiteRoutes } from './modules/frontSite.js';
+import { authRoutes } from './modules/auth.js';
+import { tryPageRoutes } from './modules/tryPage.js';
+import { signinMoreRoutes } from './modules/signinMore.js';
+import { memberRoutes } from './modules/members.js';
+import { contentRoutes } from './modules/content.js';
+import { labRoutes } from './modules/lab.js';
+import { spaceRoutes } from './modules/spaces.js';
+import { peopleRoutes } from './modules/people.js';
+import { chatRoutes } from './modules/chat.js';
+import { supportRoutes } from './modules/support.js';
+import { adminRoutes } from './modules/admin.js';
+import { operationsRoutes } from './modules/operations.js';
+import { servicesRoutes } from './modules/services.js';
+import { eventRoutes } from './modules/events.js';
+import { communityRoutes } from './modules/community.js';
+import { resourceRoutes } from './modules/resources.js';
+import { projectRoutes } from './modules/projects.js';
+import { projectDetailRoutes } from './modules/projectDetails.js';
+import { listingRoutes } from './modules/listings.js';
+import { filmRoutes } from './modules/films.js';
+import { roughCutEventRoutes } from './modules/roughCutEvents.js';
+import { roomFeatureRoutes } from './modules/roomFeatures.js';
+import { engagementRoutes } from './modules/engagement.js';
+import { chapterRoutes } from './modules/chapters.js';
+import { crewRoutes } from './modules/crews.js';
+import { challengeRoutes } from './modules/challenges.js';
+import { liveRoutes } from './modules/live.js';
+import { outreachRoutes } from './modules/outreach.js';
+import { extrasRoutes } from './modules/extras.js';
+import { badgeRoutes } from './modules/badges.js';
+import { guideRoutes } from './modules/guides.js';
+import { aiFailoverRoutes } from './modules/aiFailover.js';
+import { translateRoutes } from './modules/translate.js';
+import { mediaRoutes } from './modules/media.js';
+import { tmdbRoutes } from './modules/tmdb.js';
+import { billingRoutes } from './modules/billing.js';
+import { statsRoutes } from './modules/stats.js';
+import { overviewRoutes } from './modules/overview.js';
+import { senderRoutes, runScheduled } from './modules/senders.js';
+import { legalRoutes } from './modules/legal.js';
+import { handlePresence, PresenceRoom } from './presence.js';
+
+export { PresenceRoom };
+
+/** POST routes that only read, allowed while a Super Admin views the site as a member level. Signing out works too.
+ *  /members/by-ids loads names and pictures by id (post authors, Room moderators, project owners, event guests); the two
+ *  invite previews only look an invite up. Each answers as the viewed member would see it. */
+const VIEW_AS_READS = new Set(['/media/can-read', '/media/video-link', '/members/find', '/members/by-ids', '/invites/preview', '/onboarding/invite-preview', '/talent/find', '/translate', '/auth/sign-out']);
+export const router = createRouter([...coreRoutes, ...authRoutes, ...signinMoreRoutes, ...tryPageRoutes, ...onboardingRoutes, ...onboardingCardRoutes, ...frontSiteRoutes, ...memberRoutes, ...contentRoutes, ...labRoutes, ...spaceRoutes, ...roomFeatureRoutes, ...peopleRoutes, ...chatRoutes, ...supportRoutes, ...adminRoutes, ...operationsRoutes, ...servicesRoutes, ...eventRoutes, ...engagementRoutes, ...chapterRoutes, ...crewRoutes, ...communityRoutes, ...resourceRoutes, ...projectRoutes, ...projectDetailRoutes, ...listingRoutes, ...filmRoutes, ...roughCutEventRoutes, ...challengeRoutes, ...liveRoutes, ...outreachRoutes, ...extrasRoutes, ...badgeRoutes, ...guideRoutes, ...aiFailoverRoutes, ...translateRoutes, ...mediaRoutes, ...tmdbRoutes, ...billingRoutes, ...statsRoutes, ...overviewRoutes, ...senderRoutes, ...legalRoutes]);
+
+export default {
+  // The scheduled jobs (piece 11): emails, the newsletter and pushes every minute, guide jobs every 10 minutes, the daily
+  // upkeep once a day. Each run is one of wrangler.jsonc's crons.
+  async scheduled(event, env, ctx) { ctx.waitUntil(runScheduled(env, event.cron)); },
+  async fetch(request, env) {
+    const cors = corsHeaders(request, env);
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+    const url = new URL(request.url);
+    // Who's online is a WebSocket handed to the presence Durable Object; it isn't a JSON route.
+    if (url.pathname === '/presence' && request.method === 'GET') return handlePresence(request, env);
+    const { route, params, pathFound, badPath } = router.match(request.method, url.pathname);
+    const send = (res) => { for (const [k, v] of Object.entries(cors)) res.headers.set(k, v); return res; };
+    if (badPath) return send(json({ error: 'bad_path' }, 400));
+    if (!route) return send(json({ error: pathFound ? 'method_not_allowed' : 'not_found' }, pathFound ? 405 : 404));
+    try {
+      const actor = await applyViewAs(request, env, await resolveActor(request, env));
+      // Viewing as a member level is look-only: every change is refused, except a few questions that only read.
+      if (actor.viewAs && request.method !== 'GET' && !VIEW_AS_READS.has(route.path)) {
+        return send(json({ error: 'viewing_as', errors: [actor.viewAs === 'visitor' ? "You're viewing the site as a visitor. Exit View as to make changes." : "You're viewing the site as a member. Exit View as to make changes."] }, 403));
+      }
+      if (!route.allow(actor)) return send(json({ error: actor.signedIn ? 'forbidden' : 'sign_in_needed' }, actor.signedIn ? 403 : 401));
+      return send(await route.handler({ request, env, url, params, actor }));
+    } catch (e) {
+      if (e instanceof HttpError) return send(json({ error: e.code }, e.status));
+      console.error(e);
+      return send(json({ error: 'server_error' }, 500));
+    }
+  },
+};

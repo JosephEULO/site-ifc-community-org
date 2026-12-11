@@ -1,0 +1,119 @@
+{
+  "Page": {
+    "dates": {
+      "week": "Próximos 7 dias",
+      "month": "Este mês",
+      "next-month": "Próximo mês",
+      "label": "Datas"
+    },
+    "eventsOn": "Eventos em {{date}}",
+    "upcoming": "Próximos eventos",
+    "photoLabel": "Cabeçalho da página Eventos",
+    "eyebrow": "EVENTOS",
+    "title": "Eventos",
+    "preview": "Prévia: as confirmações ficam neste navegador",
+    "intro": "Exibições, encontros, oficinas, desafios e eventos da comunidade para cineastas independentes.",
+    "types": "Tipos de evento",
+    "search": "Buscar eventos",
+    "searchPlaceholder": "Busque eventos por título, local ou palavra-chave…",
+    "location": "Local",
+    "allLocations": "Todos os locais",
+    "online": "Online",
+    "allDates": "Todas as datas",
+    "layout": "Visualização",
+    "grid": "Visualização em grade",
+    "list": "Visualização em lista",
+    "viewAll": "Ver todos os eventos",
+    "matches_one": "{{count}} evento encontrado.",
+    "matches_other": "{{count}} eventos encontrados.",
+    "clear": "Limpar filtros",
+    "noneScheduled": "Ainda não há eventos programados. Novos encontros, oficinas e exibições vão aparecer aqui.",
+    "noMatch": "Nenhum evento encontrado. Tente outra aba, local ou data.",
+    "showMore": "Mostrar mais",
+    "past": "Eventos passados ({{count}})",
+    "pastLabel": "Eventos passados",
+    "aside": "Criar, calendário e seus eventos"
+  },
+  "Row": {
+    "staff": "Ações da equipe para {{title}}",
+    "edit": "Editar evento",
+    "admin": "Imagens, inscrições e administração",
+    "cancelled": "Cancelado",
+    "postponed": "Adiado"
+  },
+  "Register": {
+    "register": "Inscrever-se",
+    "failed": "Não deu certo.",
+    "waitlisted": "Está lotado, então você entrou na lista de espera.",
+    "registered": "Você está inscrito em {{title}}.",
+    "cancelled": "Inscrição cancelada.",
+    "join": "Entre para se inscrever",
+    "onWaitlist": "Na lista de espera",
+    "signedUp": "Você está inscrito",
+    "going": "Você vai",
+    "leave": "Sair da lista de espera",
+    "cancel": "Cancelar",
+    "closed": "As inscrições foram encerradas",
+    "joinWaitlist": "Entrar na lista de espera"
+  },
+  "Calendar": {
+    "label": "Calendário de eventos",
+    "prev": "Mês anterior",
+    "next": "Próximo mês",
+    "events_one": ", {{count}} evento",
+    "events_other": ", {{count}} eventos",
+    "noEvents": ", sem eventos",
+    "today": ", hoje"
+  },
+  "Card": {
+    "range": "{{start}} – {{end}} de {{year}}",
+    "when": "{{day}} · {{time}}",
+    "waiting": "Aguardando aprovação",
+    "declined": "Recusado",
+    "declinedNote": "Recusado: {{note}}",
+    "unfeature": "Tirar do destaque",
+    "feature": "Destacar",
+    "labMembers": "Membros do Lab"
+  },
+  "Featured": {
+    "eyebrow": "Evento em destaque",
+    "view": "Ver evento"
+  },
+  "Mine": {
+    "registered": "Inscrito",
+    "attending": "Vou",
+    "interested": "Tenho interesse",
+    "waitlist": "Lista de espera",
+    "title": "Meus eventos",
+    "empty": "Os eventos em que você confirmar presença aparecem aqui.",
+    "more": "Mais opções para {{title}}",
+    "view": "Ver evento",
+    "notInterested": "Não tenho mais interesse",
+    "cancel": "Cancelar minha presença"
+  },
+  "Categories": {
+    "title": "Categorias de eventos",
+    "notes": {
+      "meetups": "Encontros locais e regionais",
+      "workshops": "Capacitação prática para desenvolver habilidades",
+      "screenings": "Exibições de filmes de membros e da comunidade",
+      "panels": "Conversas e mesas-redondas do setor",
+      "challenges": "Desafios criativos de cinema e conteúdo",
+      "lab": "Eventos e programas do Indie Film Lab"
+    }
+  },
+  "Pending": {
+    "title": "Aguardando aprovação",
+    "note": "Recado para quem organiza (opcional)",
+    "approve": "Aprovar",
+    "decline": "Recusar"
+  },
+  "Host": {
+    "none": "Organizar eventos faz parte do plano Filmmaker em diante.",
+    "memberships": "Ver planos",
+    "submit": "Enviar um evento",
+    "create": "Criar um evento",
+    "submitNote": "A equipe revisa os eventos enviados antes de publicá-los.",
+    "spaceNote": "Os eventos das Salas que você modera são publicados na hora."
+  }
+}

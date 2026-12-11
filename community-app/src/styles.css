@@ -1,0 +1,573 @@
+@import 'tailwindcss';
+
+/*
+  Design tokens. Change the visual identity here; components only use these names.
+  Matched to indiefilmlab.org (sampled 2026-11-11): near-black ground, gold accent,
+  Cormorant Garamond display with gold italics, Inter body, uppercase tracked labels,
+  square-cornered buttons and cards.
+*/
+@theme {
+  --font-display: 'Cormorant Garamond', 'Cormorant', Garamond, Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Headings below page level (section, card, dialog and empty-state titles): Joey picked Inter semibold, Nov 16. */
+  --font-heading: var(--font-sans);
+
+  --color-ink: #0b0b0d;          /* page background (indiefilmlab.org theme color) */
+  --color-surface: #121215;      /* cards */
+  --color-surface-2: #1d1d21;    /* raised elements, inputs (the site's lighter band) */
+  --color-line: #2a2a30;         /* hairlines */
+  /* The post box's writing area: a lighter charcoal than the cards so it stands out (Joey, Nov 27: "a different
+     color than black so its easier to see"), with a border to match. */
+  --color-field: #2e2e35;
+  --color-field-line: #6a6a75;
+  --color-text: #f2f1ee;         /* headings and primary text */
+  --color-muted: #b0b0b4;        /* secondary text, nav labels (site nav is #b5b5b5) */
+  /* The brand gold: the yellow of Joey's logo, sampled from his file (Nov 26: "make all the gold colors match").
+     Every gold in the app comes from here. --color-gold-ink is the same hue, darkened so it reads on white. */
+  --color-gold: #fcc01a;
+  --color-gold-ink: #836102;
+  --color-tungsten: #fcc01a;     /* brand gold (= --color-gold) */
+  --color-tungsten-soft: #2a2416;
+  --color-projector: #fcc01a;    /* Indie Film Lab accent (= --color-gold) */
+  --color-projector-soft: #262014;
+  --color-danger: #f08a7e;
+  --color-success: #9fcf9a;
+  /* The Love reaction's heart (Joey, Nov 27: "make the heart red"; Nov 28: "Make the Heart Icon Solid red"): a true red, filled once liked. */
+  --color-love: #ff5e6d;
+  /* The Engagement Tracker's gold star: always the brand gold, never a member's accent (Code check L10). */
+  --color-star: #fcc01a;
+  /* SparkScore rows (Joey, Nov 28: "more visually appealing especially the icons"): one hue per row, for its tile
+     and bar. Shapes only, never text; each reads at 3:1 or more on the card (contrast.test.ts). */
+  --color-score-profile: #b39dff;
+  --color-score-posts: #ff8a65;
+  --color-score-comments: #6cb8ff;
+  --color-score-connections: #4fd1b5;
+  --color-score-projects: #f08fd0;
+  --color-score-challenges: #fcc01a;
+  --color-score-events: #ffa94d;
+  --color-score-checkins: #c3e86b;
+  /* The ring, its glow and the tip's badge: a bright gold-to-coral. Decorative (the number beside it says the score). */
+  --color-score-ring-from: #fcc01a;
+  --color-score-ring-to: #ff8a65;
+  /* The Luminary badge's laurel and star (Joey, Nov 30: the festival laurel): a light-to-deep sweep around the brand gold,
+     like struck metal. The same in both themes; the deepest stop keeps it clear on a white card. Art only, never text. */
+  --color-luminary-light: #fff1b8;
+  --color-luminary-deep: #d99a0b;
+  --color-luminary-shadow: #8a5f0c;
+
+  /* Profile category accents (also referenced by the taxonomy config) */
+  --color-cat-actor: #df9a7f;
+  --color-cat-artist: #b7aee3;
+  --color-cat-filmmaker: #fcc01a;
+
+  /* Light-theme pass (Nov 27): colours that used to be written straight into components. Dark values are the old ones. */
+  --color-sidebar: #0b0b0c;        /* Studio side menu ground */
+  /* Side menu section headings (People, Meetups, Gigs...): the brand gold, never the member's accent (Joey, Nov 30:
+     "The section headings get the gold color"). Light theme uses the darkened gold so it reads on the pale menu. */
+  --color-menu-heading: #fcc01a;
+  --color-on-gold: #0b0b0d;        /* text on the bright gold (selected menu item, selected tab) */
+  --color-live-text: #ff8a8d;      /* LIVE labels */
+  --color-live-text-strong: #ffb3b5;
+  --color-live-text-hover: #ffffff;
+  --color-gold-wash: #2a2010;      /* gold-tinted gradient start on job cards */
+  --color-gold-wash-2: #3a2a14;
+  /* The selected menu item and tab: the bright gold, or the member's accent colour (member_accent module). */
+  --color-pick: var(--color-gold);
+  --color-on-pick: var(--color-on-gold);
+
+  --radius-card: 2px;
+  --ease-cine: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/*
+ * Light theme (Joey, 2026-11-11). The same token names with light values, so components need
+ * no changes. Every text colour passes WCAG AA on every light background (see contrast.test.ts).
+ * [data-theme="dark"] restores the dark values inside a light page, used for media frames.
+ */
+[data-theme='light'] {
+  color-scheme: light;
+  --color-ink: #f7f5f0;          /* warm off-white page */
+  --color-surface: #ffffff;      /* cards */
+  --color-surface-2: #efebe3;    /* inputs, raised elements */
+  --color-line: #d9d3c8;
+  --color-field: #efebe3;
+  --color-field-line: #948b7c;
+  --color-text: #17161b;
+  --color-muted: #57555c;
+  --color-tungsten: #836102;     /* the logo's gold darkened (= --color-gold-ink), readable on white */
+  --color-tungsten-soft: #f3e9d0;
+  --color-projector: #836102;
+  --color-projector-soft: #f1ead8;
+  --color-danger: #b3261e;
+  --color-success: #2e6b30;
+  --color-love: #c2263a;
+  --color-star: #836102;
+  /* Clean, bright hues on the light card (Joey, Nov 29: the first ones looked "too muddy"); still 3:1 or more. */
+  --color-score-profile: #7c5cff;
+  --color-score-posts: #e8551f;
+  --color-score-comments: #2b7de9;
+  --color-score-connections: #0d9373;
+  --color-score-projects: #d23c9f;
+  --color-score-challenges: #a87400;
+  --color-score-events: #d9650a;
+  --color-score-checkins: #4f8a10;
+  --color-score-ring-from: #f5b000;
+  --color-score-ring-to: #f0592b;
+  --color-cat-actor: #9c3f22;
+  --color-cat-artist: #5a4ba3;
+  --color-cat-filmmaker: #836102;
+  --color-sidebar: #efeae1;
+  --color-menu-heading: #836102;
+  --color-on-gold: #17161b;
+  --color-live-text: #b3161c;
+  --color-live-text-strong: #9e1318;
+  --color-live-text-hover: #17161b;
+  --color-gold-wash: #f3e9d0;
+  --color-gold-wash-2: #ecdcb0;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-ink: #0b0b0d;
+  --color-surface: #121215;
+  --color-surface-2: #1d1d21;
+  --color-line: #2a2a30;
+  --color-field: #2e2e35;
+  --color-field-line: #6a6a75;
+  --color-text: #f2f1ee;
+  --color-muted: #b0b0b4;
+  --color-tungsten: #fcc01a;
+  --color-tungsten-soft: #2a2416;
+  --color-projector: #fcc01a;
+  --color-projector-soft: #262014;
+  --color-danger: #f08a7e;
+  --color-success: #9fcf9a;
+  --color-love: #ff5e6d;
+  --color-star: #fcc01a;
+  --color-score-profile: #b39dff;
+  --color-score-posts: #ff8a65;
+  --color-score-comments: #6cb8ff;
+  --color-score-connections: #4fd1b5;
+  --color-score-projects: #f08fd0;
+  --color-score-challenges: #fcc01a;
+  --color-score-events: #ffa94d;
+  --color-score-checkins: #c3e86b;
+  --color-score-ring-from: #fcc01a;
+  --color-score-ring-to: #ff8a65;
+  --color-cat-actor: #df9a7f;
+  --color-cat-artist: #b7aee3;
+  --color-cat-filmmaker: #fcc01a;
+  --color-sidebar: #0b0b0c;
+  --color-menu-heading: #fcc01a;
+  --color-on-gold: #0b0b0d;
+  --color-live-text: #ff8a8d;
+  --color-live-text-strong: #ffb3b5;
+  --color-live-text-hover: #ffffff;
+  --color-gold-wash: #2a2010;
+  --color-gold-wash-2: #3a2a14;
+}
+
+/*
+ * Light theme: menus and pop-ups were given heavy black shadows for the dark ground; on off-white they look muddy.
+ * Same shadows, a soft ink tint. Dark mode is untouched.
+ */
+[data-theme='light'] [class*='shadow-black/'] {
+  --tw-shadow-color: rgb(23 22 27 / 0.14);
+}
+
+/*
+ * Unlayered on purpose: a host page (such as the preview frame) may set its own
+ * plain body background and colour, which would beat anything inside @layer.
+ */
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--color-ink);
+  color: var(--color-text);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-ink);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  ::selection {
+    background: var(--color-tungsten);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-tungsten);
+    outline-offset: 3px;
+  }
+  /* A page heading that takes focus after a page change (so screen readers announce it) is not a
+     control, so it shows no ring. Buttons, links and fields keep the ring above. */
+  [data-page-focus]:focus,
+  [data-page-focus]:focus-visible {
+    outline: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      /* Stop looping animations (like the loading shimmer) instead of running them very fast. */
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/*
+ * Calm layout (layout module, Joey 2026-11-15: "cluttered", "busy"). Switched on by data-layout="calm" on <html>.
+ * Same brand colours and fonts; fewer lines and frames, quieter labels, smaller page titles, softer corners.
+ * Unlayered, so these win over the Tailwind utilities they adjust. Classic layout ignores all of it.
+ */
+[data-layout='calm'] {
+  --radius-card: 10px;
+}
+[data-layout='calm'][data-theme='dark'], [data-layout='calm']:not([data-theme]) {
+  --color-line: #222228;
+}
+[data-layout='calm'][data-theme='light'] {
+  --color-line: #e4ded3;
+}
+/* Labels: sentence case instead of spaced-out capitals. */
+[data-layout='calm'] .label-caps {
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-weight: 500;
+  font-size: 0.8125rem;
+}
+/* Cards: a soft panel with no outline. */
+[data-layout='calm'] .ifc-card {
+  border-color: transparent;
+}
+/* Page headers: smaller title, no eyebrow above it. */
+[data-layout='calm'] .ifc-eyebrow {
+  display: none;
+}
+[data-layout='calm'] .ifc-page-title {
+  font-size: clamp(2rem, 1.4rem + 1.8vw, 2.75rem);
+  line-height: 1.1;
+}
+[data-layout='calm'] .ifc-page-header {
+  margin-bottom: 1.75rem;
+}
+/* Posts: no rule above the reactions, and reactions with no count show just the icon. */
+[data-layout='calm'] .ifc-post-footer {
+  border-top-color: transparent;
+  padding-top: 0.25rem;
+}
+[data-layout='calm'] .ifc-zero {
+  display: none;
+}
+
+/*
+ * Studio layout (layout module): Joey's own mockups, 2026-11-15. Charcoal grounds, brighter gold, rounder cards,
+ * sentence-case labels. Switched on by data-layout="studio" on <html>. Unlayered, like the calm rules above.
+ */
+[data-layout='studio'] {
+  --radius-card: 12px;
+}
+[data-layout='studio'][data-theme='dark'], [data-layout='studio']:not([data-theme]) {
+  --color-ink: #0d0d0f;
+  --color-surface: #161618;
+  --color-surface-2: #202023;
+  --color-line: #2b2b30;
+  --color-text: #f3f1ec;
+  --color-muted: #aeadb2;
+  --color-tungsten: #fcc01a;
+  --color-tungsten-soft: #2e2512;
+  --color-on-gold: #0d0d0f;
+}
+[data-layout='studio'] .label-caps {
+  text-transform: none;
+  letter-spacing: 0.005em;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+[data-layout='studio'] .studio-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-weight: 600;
+  font-size: 0.78rem;
+  color: var(--color-tungsten);
+}
+[data-layout='studio'] button.label-caps, [data-layout='studio'] a.label-caps {
+  border-radius: 0.5rem;
+}
+
+@utility letterbox {
+  aspect-ratio: 2.39 / 1;
+}
+
+/* Uppercase tracked label, used for eyebrows, buttons and nav (the site's signature). */
+@utility label-caps {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes sheet-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+/* Hero slider: the slow zoom ("Ken Burns") on the slide that's showing. Never under reduced motion. */
+@keyframes hero-kenburns {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-kenburns { animation: hero-kenburns var(--hero-kenburns-duration, 7s) ease-out both; }
+}
+
+/* Rich text: how formatted posts, comments, bios and descriptions look, both on the page
+   (.rich-text) and while writing (.rich-editor). */
+@layer components {
+  /* Text keeps the capitals and lowercase exactly as typed, even inside a capitalised label (Joey, 2026-11-14). */
+  .rich-text, .rich-editor {
+    text-transform: none;
+    letter-spacing: normal;
+  }
+  .rich-text, .rich-editor .ProseMirror {
+    overflow-wrap: anywhere;
+    line-height: 1.65;
+  }
+  .rich-text-md, .rich-editor-md .ProseMirror { font-size: 1rem; }
+  .rich-text-sm, .rich-editor-sm .ProseMirror { font-size: 0.875rem; }
+  :is(.rich-text, .rich-editor .ProseMirror) > * + * { margin-top: 0.75em; }
+  :is(.rich-text, .rich-editor .ProseMirror) :is(h2, h3) {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 1.3em;
+    line-height: 1.3;
+  }
+  :is(.rich-text, .rich-editor .ProseMirror) :is(h3 + *, h4 + *) { margin-top: 0.4em; }
+  .rich-text h3 { font-family: var(--font-heading); font-weight: 600; font-size: 1.3em; line-height: 1.3; }
+  .rich-text h4, .rich-editor .ProseMirror h3 { font-family: var(--font-heading); font-weight: 600; font-size: 1.1em; line-height: 1.3; }
+  :is(.rich-text, .rich-editor .ProseMirror) :is(ul, ol) { padding-left: 1.4em; }
+  :is(.rich-text, .rich-editor .ProseMirror) ul { list-style: disc; }
+  :is(.rich-text, .rich-editor .ProseMirror) ol { list-style: decimal; }
+  :is(.rich-text, .rich-editor .ProseMirror) li + li { margin-top: 0.25em; }
+  :is(.rich-text, .rich-editor .ProseMirror) li > :is(ul, ol) { margin-top: 0.25em; }
+  :is(.rich-text, .rich-editor .ProseMirror) blockquote {
+    border-left: 3px solid var(--color-tungsten);
+    padding-left: 0.9em;
+    color: var(--color-muted);
+    font-style: italic;
+  }
+  :is(.rich-text, .rich-editor .ProseMirror) a { color: var(--color-tungsten); text-decoration: underline; text-underline-offset: 2px; }
+  :is(.rich-text, .rich-editor .ProseMirror) strong { font-weight: 650; color: var(--color-text); }
+  :is(.rich-text .mention, .rich-editor .mention) {
+    color: var(--color-tungsten);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .rich-text .mention:hover { text-decoration: underline; }
+  .rich-text .mention-everyone { background: var(--color-tungsten-soft); padding: 0 0.2em; }
+  .rich-text .mention-everyone:hover { text-decoration: none; }
+  .rich-editor .ProseMirror { outline: none; min-height: var(--rich-min-height, 4.5rem); }
+  .rich-editor .ProseMirror p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    color: var(--color-muted);
+    float: left;
+    height: 0;
+    pointer-events: none;
+  }
+}
+
+/*
+  LIVE avatars (Joey, 2026-11-15: "Global LIVE Avatar System"): the same rounded square at the same size, a solid
+  bright-red outline, and a red LIVE badge over the bottom edge. Only the badge's white dot pulses; with reduced motion
+  it stays still. src/design-system/LiveBadge.tsx draws the badge.
+*/
+:root {
+  --live-red: #ff2d2d;
+  /* Dark enough that the white LIVE passes contrast (4.8:1). */
+  --live-badge: #dc1820;
+}
+.live-avatar {
+  outline: 2px solid var(--live-red);
+  outline-offset: 2px;
+  cursor: pointer;
+}
+.live-avatar[data-live-size='lg'] { outline-width: 3px; outline-offset: 3px; }
+.live-badge {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 2;
+  transform: translate(-50%, 55%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+  padding: 0.18em 0.5em;
+  border-radius: 0.35em;
+  background: var(--live-badge);
+  color: #fff;
+  font-family: var(--font-sans, inherit);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 0 0 1.5px var(--color-ink), 0 2px 6px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+}
+.live-badge-dot {
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 9999px;
+  background: #fff;
+  animation: live-dot-pulse 1.6s ease-in-out infinite;
+}
+@keyframes live-dot-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.3; transform: scale(0.7); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-badge-dot { animation: none !important; }
+}
+.live-avatar[data-live-inside] { outline-offset: -3px; outline-width: 3px; }
+.live-avatar[data-live-inside] > .live-badge { bottom: 0.6rem; transform: translate(-50%, 0); }
+
+/* Discover's Featured Right Now row scrolls sideways with arrows, without a scrollbar (Joey's mockup, 2026-11-16). */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/*
+  Heading type (Joey, Nov 16, option 2). One shared setting for the whole site:
+  - Big titles (page headers, hero text, big numbers: anything with font-display that isn't an h2-h6) keep
+    Cormorant Garamond, now semibold so the thin strokes read on the dark ground.
+  - Section, card, dialog and empty-state headings (h2-h6 with font-display, and rich-text headings) use Inter
+    semibold at 18-22px. Add .title-serif to an h2-h6 that should stay a big serif title.
+*/
+@layer utilities {
+  .font-display { font-weight: 600; }
+  :is(h2, h3, h4, h5, h6).font-display:not(.title-serif) {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  h2.font-display:not(.title-serif) { font-size: 1.25rem; }
+  :is(h3, h4, h5, h6).font-display:not(.title-serif) { font-size: 1.125rem; }
+  /* Small serif titles that aren't heading tags (card and tile titles, empty states, the Live now bar) read the same
+     way. Big numbers (tabular-nums, dd) and quotes keep the serif. */
+  .font-display:is(.text-base, .text-lg, .text-xl, .text-2xl, .text-\[1\.35rem\]):not(.tabular-nums, dd, blockquote, .title-serif) {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* Indie Film Lab page, new look (Joey's mockup, 2026-11-26): the title sits on plain dark, the photo fades in from the
+   right. On phones the photo sits behind the words, so the fade covers more of it. */
+.lab-hero-fade { background-image: linear-gradient(to right, var(--color-ink) 0%, color-mix(in srgb, var(--color-ink) 85%, transparent) 55%, color-mix(in srgb, var(--color-ink) 55%, transparent) 100%); }
+@media (min-width: 40rem) {
+  .lab-hero-fade { background-image: linear-gradient(to right, var(--color-ink) 38%, color-mix(in srgb, var(--color-ink) 70%, transparent) 46%, transparent 68%); }
+}
+[dir='rtl'] .lab-hero-fade { transform: scaleX(-1); }
+
+/* Logo hover animation (Joey, 2026-11-28: "Can we make the logo animate on hover like the front site?"), behind the
+   logo_hover switch. Copied from the front site's sections/hero.html: the clapper's top arm is a second picture cut
+   from the same logo at the hinge (30.6% down), laid exactly over the rest; a soft gold glow flashes behind it during the
+   clap only (none at rest, so nothing is added to the logo while it holds still; Code check). Only the arm and the glow move; the pictures themselves are never changed. The wrapper takes the logo's size classes, so it is as
+   big as the single logo it replaces (its width follows the pictures, whatever width class it is given). */
+@layer components {
+  .ifc-logo-clap { display: inline-block; }
+}
+.ifc-logo-clap { position: relative; isolation: isolate; width: fit-content; line-height: 0; }
+.ifc-logo-clap > img { display: block; height: 100%; width: auto; max-width: 100%; object-fit: contain; }
+.ifc-logo-clap > .ifc-logo-arm { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: 17% 30.6%; }
+.ifc-logo-clap::before { content: ""; position: absolute; inset: -12% -18%; z-index: -1; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 212, 92, .3), rgba(252, 193, 26, 0)); opacity: 0; pointer-events: none; }
+/* A real mouse only, so a tap never leaves it mid-clap, and never when the device asks for less motion. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .ifc-logo-clap.is-clapping > .ifc-logo-arm { animation: ifc-arm-clap .7s cubic-bezier(.5, 0, .2, 1) both; }
+  .ifc-logo-clap.is-clapping::before { animation: ifc-glow-flash .7s ease-out both; }
+}
+@keyframes ifc-arm-clap {
+  0% { transform: rotate(0); }
+  35% { transform: rotate(-24deg); }
+  60% { transform: rotate(2deg); }
+  72% { transform: rotate(-1.5deg); }
+  84%, 100% { transform: rotate(0); }
+}
+@keyframes ifc-glow-flash { 0%, 50% { opacity: 0; transform: scale(1); } 62% { opacity: 1; transform: scale(1.12); } 100% { opacity: 0; transform: scale(1); } }
+
+/*
+ * Accent colours (member_accent module, Joey 2026-11-27): each member can pick one of these in Settings, Appearance.
+ * Only the accent tokens change: buttons, links, highlights, switches, and the selected menu item and tab (--color-pick,
+ * the bright version in both themes, under the same text colour as the gold). The logo, badges, passes, the gold-washed
+ * job cards and the role colours keep the brand gold. Gold is the default and sets no data-accent. The values match
+ * src/core/settings/accentColors.ts, and src/test/accent.test.ts checks every pair for readability.
+ */
+:root[data-accent='amber']:not([data-theme='light']), :root[data-accent='amber'] [data-theme='dark'] {
+  --color-tungsten: #ff9a3d; --color-tungsten-soft: #2b1e13; --color-projector: #ff9a3d; --color-projector-soft: #2b1e13; --color-pick: #ff9a3d;
+}
+:root[data-accent='amber'][data-theme='light'] {
+  --color-tungsten: #a64b00; --color-tungsten-soft: #f3e8de; --color-projector: #a64b00; --color-projector-soft: #f3e8de; --color-pick: #ff9a3d;
+}
+:root[data-accent='rose']:not([data-theme='light']), :root[data-accent='rose'] [data-theme='dark'] {
+  --color-tungsten: #ff7eb6; --color-tungsten-soft: #2b1a23; --color-projector: #ff7eb6; --color-projector-soft: #2b1a23; --color-pick: #ff7eb6;
+}
+:root[data-accent='rose'][data-theme='light'] {
+  --color-tungsten: #b0245f; --color-tungsten-soft: #f5e3ea; --color-projector: #b0245f; --color-projector-soft: #f5e3ea; --color-pick: #ff7eb6;
+}
+:root[data-accent='violet']:not([data-theme='light']), :root[data-accent='violet'] [data-theme='dark'] {
+  --color-tungsten: #b493ff; --color-tungsten-soft: #211d2c; --color-projector: #b493ff; --color-projector-soft: #211d2c; --color-pick: #b493ff;
+}
+:root[data-accent='violet'][data-theme='light'] {
+  --color-tungsten: #6a3fd0; --color-tungsten-soft: #ece6f9; --color-projector: #6a3fd0; --color-projector-soft: #ece6f9; --color-pick: #b493ff;
+}
+:root[data-accent='blue']:not([data-theme='light']), :root[data-accent='blue'] [data-theme='dark'] {
+  --color-tungsten: #7eaaff; --color-tungsten-soft: #1a202c; --color-projector: #7eaaff; --color-projector-soft: #1a202c; --color-pick: #7eaaff;
+}
+:root[data-accent='blue'][data-theme='light'] {
+  --color-tungsten: #2b5bd0; --color-tungsten-soft: #e3eaf9; --color-projector: #2b5bd0; --color-projector-soft: #e3eaf9; --color-pick: #7eaaff;
+}
+:root[data-accent='cyan']:not([data-theme='light']), :root[data-accent='cyan'] [data-theme='dark'] {
+  --color-tungsten: #46d3e6; --color-tungsten-soft: #132529; --color-projector: #46d3e6; --color-projector-soft: #132529; --color-pick: #46d3e6;
+}
+:root[data-accent='cyan'][data-theme='light'] {
+  --color-tungsten: #00697b; --color-tungsten-soft: #deecee; --color-projector: #00697b; --color-projector-soft: #deecee; --color-pick: #46d3e6;
+}
+:root[data-accent='emerald']:not([data-theme='light']), :root[data-accent='emerald'] [data-theme='dark'] {
+  --color-tungsten: #4fd68c; --color-tungsten-soft: #14251e; --color-projector: #4fd68c; --color-projector-soft: #14251e; --color-pick: #4fd68c;
+}
+:root[data-accent='emerald'][data-theme='light'] {
+  --color-tungsten: #1a7240; --color-tungsten-soft: #e1ede6; --color-projector: #1a7240; --color-projector-soft: #e1ede6; --color-pick: #4fd68c;
+}
+:root[data-accent='silver']:not([data-theme='light']), :root[data-accent='silver'] [data-theme='dark'] {
+  --color-tungsten: #d4d4da; --color-tungsten-soft: #252528; --color-projector: #d4d4da; --color-projector-soft: #252528; --color-pick: #d4d4da;
+}
+:root[data-accent='silver'][data-theme='light'] {
+  --color-tungsten: #4c4c55; --color-tungsten-soft: #e8e8e9; --color-projector: #4c4c55; --color-projector-soft: #e8e8e9; --color-pick: #d4d4da;
+}
+
+/* Formatting toolbars in text boxes: a darker band across the top of the writing area (Joey, Nov 30: "make the tool bar
+   darker in the text entry box", then "apply this to every text box area"). The post box (bare editor, edge to edge
+   inside the composer's px-3 pt-2 box) sits on the field colour; every other text box sits on surface-2. */
+.rich-toolbar { background: color-mix(in srgb, var(--color-field) 50%, var(--color-ink)); }
+[data-theme='light'] .rich-toolbar { background: color-mix(in srgb, var(--color-field) 85%, var(--color-text)); }
+.rich-toolbar-boxed { background: color-mix(in srgb, var(--color-surface-2) 40%, var(--color-ink)); }
+[data-theme='light'] .rich-toolbar-boxed { background: color-mix(in srgb, var(--color-surface-2) 86%, var(--color-text)); }
+/* A dark section inside a light page (data-theme="dark" on the section) keeps the dark band. */
+[data-theme='dark'] .rich-toolbar { background: color-mix(in srgb, var(--color-field) 50%, var(--color-ink)); }
+[data-theme='dark'] .rich-toolbar-boxed { background: color-mix(in srgb, var(--color-surface-2) 40%, var(--color-ink)); }
+
+/* Plain boxes (one-line fields, plain text areas, dropdowns, search): darker to match the toolbar bands (Joey, Nov 30). */
+:root { --color-input: color-mix(in srgb, var(--color-surface-2) 30%, var(--color-ink)); }
+[data-theme='light'] { --color-input: color-mix(in srgb, var(--color-surface-2) 90%, var(--color-text)); }
+[data-theme='dark'] { --color-input: color-mix(in srgb, var(--color-surface-2) 30%, var(--color-ink)); }

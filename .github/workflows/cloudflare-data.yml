@@ -1,0 +1,61 @@
+# The community data Worker (Cloudflare D1). Joey's yes, Nov 19, 2026: push and deploy dev.
+# Deploys DEV ONLY (ifc-data-dev, D1 ifc-community-dev, api-dev.theindiefilmcollective.org).
+# Staging is not deployed by this workflow.
+name: cloudflare-data
+
+on:
+  push:
+    branches: [feature/d1-data-worker]
+    paths: ['community-app/cloudflare/data/**', '.github/workflows/cloudflare-data.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: cloudflare-data-dev
+  cancel-in-progress: false
+
+jobs:
+  test-and-deploy-dev:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: community-app/cloudflare/data
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Tests (local runtime and local D1, nothing leaves the runner)
+        run: npm test
+      - name: Check Cloudflare secrets are saved
+        id: secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "Cloudflare secrets missing: skipping deploy"; echo "ok=false" >> "$GITHUB_OUTPUT"
+          else echo "ok=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Apply database changes to ifc-community-dev
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler d1 migrations apply ifc-community-dev --remote
+      - name: Deploy ifc-data-dev
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy --env=""
+      - name: Make the sign-in secret once (never printed)
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if npx wrangler secret list --format json | grep -q '"AUTH_SECRET"'; then
+            echo "AUTH_SECRET already set"
+          else
+            openssl rand -base64 48 | tr -d '\n' | npx wrangler secret put AUTH_SECRET
+          fi

@@ -1,0 +1,52 @@
+{
+  "NotFound": {
+    "title": "Esa escena quedó fuera del corte final",
+    "back": "Volver al inicio",
+    "body": "No encontramos la página que buscabas."
+  },
+  "ComingSoon": {
+    "eyebrow": "Llega en la fase 2",
+    "badge": "Aún no está hecho",
+    "body": "Esta página reserva su lugar en el menú para poder probar ya la estructura completa de la comunidad."
+  },
+  "RouteError": {
+    "title": "Algo salió mal en esta página",
+    "body": "No es culpa tuya y no se perdió nada. Vuelve a intentar cargar la página o regresa al Inicio.",
+    "home": "Ir al Inicio"
+  },
+  "ModuleGate": {
+    "loading": "Cargando: {{label}}",
+    "off": "La sección {{label}} está desactivada",
+    "manage": "Administrar módulos",
+    "backHome": "Volver al Inicio",
+    "offAdmin": "Desactivaste esta parte de la comunidad. Su contenido se conserva y vuelve cuando la actives.",
+    "offMember": "Esta parte de la comunidad está en pausa por ahora. Vuelve pronto.",
+    "adminsOnly": "La sección {{label}} es solo para admins por ahora",
+    "checkBack": "Vuelve pronto.",
+    "lookAdminsOnly": "Puedes echar un vistazo. La sección {{label}} es solo para admins por ahora.",
+    "higherTier": "un nivel superior",
+    "upgrade": "Mejorar plan",
+    "join": "Únete al Collective",
+    "partOf": "La sección {{label}} forma parte de {{tier}}",
+    "unlocks": "{{tier}} ({{price}}) la desbloquea, junto con todo lo de los niveles inferiores.",
+    "higherUnlocks": "Un nivel superior la desbloquea.",
+    "lookNeedsTier": "Puedes echar un vistazo. Para participar en {{label}} necesitas {{tier}}.",
+    "names": {
+      "members": "Directorio de miembros",
+      "events": "Eventos",
+      "projects": "Proyectos",
+      "casting": "Castings",
+      "jobs": "Bolsa de trabajo",
+      "screening": "Sala de proyección",
+      "rough_cuts": "Rough Cuts",
+      "talent": "Actores y equipo",
+      "resources": "Biblioteca de recursos",
+      "connections": "Contactos",
+      "discovery": "Descubrir",
+      "messages": "Mensajes",
+      "live": "En vivo",
+      "legal_policies": "Políticas legales",
+      "report_bug": "Reportar un error"
+    }
+  }
+}

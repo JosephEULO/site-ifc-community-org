@@ -1,0 +1,44 @@
+{
+  "title": "Tu {{name}}",
+  "private": "Solo tú puedes ver esto. No se muestra a nadie más y no hay clasificaciones.",
+  "meter": "Tu {{name}}: {{score}} de 100",
+  "breakdown": "Cómo se suma",
+  "points": "{{points}} de {{max}}",
+  "how": "Cuenta lo que has hecho aquí últimamente y lo completo que está tu perfil. Cada parte tiene un límite, así que publicar más de unas pocas veces no suma más; las respuestas de otros miembros sí.",
+  "groups": {
+    "profile": "Perfil",
+    "posts": "Publicaciones",
+    "comments": "Comentarios",
+    "connections": "Conexiones",
+    "projects": "Proyectos",
+    "challenges": "Challenges",
+    "events": "Eventos",
+    "check_ins": "Registros en eventos"
+  },
+  "tips": {
+    "photo": "Añade una foto de perfil.",
+    "bio": "Escribe una biografía breve.",
+    "role": "Elige tus roles.",
+    "place": "Añade dónde vives.",
+    "posts": "Comparte una novedad, como una foto de tu rodaje o una pregunta.",
+    "answered": "Publica algo que invite a responder, como una pregunta para otros miembros.",
+    "comments": "Responde a las publicaciones de otros miembros.",
+    "connections": "Conecta con miembros con los que has trabajado o quieres trabajar.",
+    "projects_started": "Empieza un proyecto y di a quién buscas.",
+    "projects_joined": "Únete al equipo de un proyecto.",
+    "challenge_entries": "Participa en un Challenge.",
+    "challenge_votes": "Vota en un Challenge.",
+    "events": "Confirma que vas a un evento.",
+    "check_ins": "Regístrate en un evento presencial escaneando su código QR en la entrada."
+  },
+  "nudgeLead": "Para subir tu {{name}}:",
+  "nudgeGain_one": "Hasta {{count}} punto más.",
+  "nudgeGain_other": "Hasta {{count}} puntos más.",
+  "levels": {
+    "start": "Empezando",
+    "build": "Tomando impulso",
+    "roll": "En racha",
+    "spotlight": "En el foco",
+    "lit": "A plena luz"
+  }
+}

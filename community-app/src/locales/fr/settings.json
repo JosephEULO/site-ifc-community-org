@@ -1,0 +1,183 @@
+{
+  "SettingsPage": {
+    "eyebrow": "Votre compte",
+    "title": "Paramètres",
+    "previewBadge": "Aperçu : enregistré dans ce navigateur",
+    "intro": "Vos modifications sont enregistrées dans votre compte au fur et à mesure.",
+    "savedToAccount": "Enregistré dans votre compte.",
+    "didntSave": "Cette modification n’a pas été enregistrée :",
+    "deletedTitle": "Votre compte est supprimé",
+    "goHome": "Aller à l’accueil",
+    "deletedBody": "Votre profil, vos publications et vos commentaires ont été supprimés. Merci d’avoir fait partie du Collectif.",
+    "loading": "Chargement de vos paramètres",
+    "joinTitle": "Inscrivez-vous pour gérer votre compte",
+    "joinCollective": "Rejoindre le Collectif",
+    "signIn": "Se connecter",
+    "joinBody": "Les notifications, la confidentialité, votre identifiant et votre adhésion se trouvent ici une fois que vous avez un profil."
+  },
+  "Themes": {
+    "dark": { "label": "Sombre", "hint": "Le style du Collectif" },
+    "light": { "label": "Clair", "hint": "Blanc cassé avec un or plus foncé" },
+    "system": { "label": "Comme mon appareil", "hint": "Suit le réglage de votre appareil" }
+  },
+  "Layouts": {
+    "studio": { "label": "Studio", "hint": "Anthracite et or, en-têtes photo, la nouvelle barre du haut" },
+    "calm": { "label": "Calme", "hint": "Menu regroupé, moins de lignes, une page d’accueil plus légère" },
+    "classic": { "label": "Classique", "hint": "Tous les éléments du menu affichés, cartes encadrées, la grande bannière d’accueil" }
+  },
+  "LayoutPicker": {
+    "legend": "Mise en page",
+    "default": "Par défaut"
+  },
+  "AccentPicker": {
+    "legend": "Couleur d’accent",
+    "hint": "Change les boutons, les liens et les surlignages pour vous seul. Le logo et les couleurs de rôle restent les mêmes.",
+    "default": "Par défaut"
+  },
+  "Accents": {
+    "gold": "Or marquise",
+    "amber": "Heure dorée",
+    "rose": "Rose néon",
+    "violet": "Violet",
+    "blue": "Heure bleue",
+    "cyan": "Nuit américaine",
+    "emerald": "Émeraude",
+    "silver": "Écran argenté"
+  },
+  "AppearanceSection": {
+    "title": "Apparence",
+    "description": "Le mode sombre est celui par défaut. Votre choix est mémorisé pour ce compte.",
+    "theme": "Thème"
+  },
+  "HandleSection": {
+    "title": "Identifiant",
+    "description_one": "Votre @nom pour les mentions et l’adresse de votre profil. Vous pouvez le changer une fois tous les {{count}} jour.",
+    "description_other": "Votre @nom pour les mentions et l’adresse de votre profil. Vous pouvez le changer une fois tous les {{count}} jours.",
+    "label": "Identifiant",
+    "change": "Changer d’identifiant",
+    "locked": "Vous avez changé d’identifiant récemment. Vous pourrez le changer à nouveau le {{date}}.",
+    "saved": "Votre identifiant est maintenant @{{handle}}."
+  },
+  "Audiences": {
+    "everyone": "Tout membre",
+    "shared": "Les personnes de mes Salons",
+    "nobody": "Personne",
+    "sharedAndConnections": "Les personnes de mes Salons et mes relations"
+  },
+  "NotificationsSection": {
+    "title": "Notifications",
+    "description": "Choisissez ce dont vous êtes averti.",
+    "badge": "L’envoi arrive en phase 2",
+    "mentions": "Mentions",
+    "mentionsHint": "Quand quelqu’un vous identifie dans une publication, un commentaire, un événement ou un projet.",
+    "comments": "Commentaires et réponses",
+    "commentsHint": "Sur vos publications et les fils auxquels vous participez.",
+    "events": "Événements et ateliers",
+    "eventsHint": "Rappels pour les événements auxquels vous répondez.",
+    "spaceActivity": "Nouvelles publications dans mes Salons",
+    "messages": "Nouveaux messages",
+    "live": "Directs dans mes Salons",
+    "liveHint": "Quand quelqu’un lance un direct dans un Salon dont vous faites partie.",
+    "lab": "Suivi de la candidature au Lab",
+    "labHint": "Toujours activé, pour ne jamais manquer une décision.",
+    "digest": "Résumé par e-mail",
+    "daily": "Quotidien",
+    "weekly": "Hebdomadaire",
+    "digestOff": "Désactivé"
+  },
+  "PrivacySection": {
+    "title": "Confidentialité",
+    "description": "Qui peut vous voir et vous contacter. Votre e-mail et votre téléphone ne sont jamais montrés aux membres.",
+    "profile": "Qui peut voir mon profil",
+    "profileMembersHint": "Les visiteurs non connectés ne voient que votre nom, votre photo et vos rôles, avec une invitation à se connecter.",
+    "profileEveryoneHint": "Tout le monde peut voir votre profil complet, même sans être connecté.",
+    "membersOnly": "Membres uniquement",
+    "everyoneVisitors": "Tout le monde, visiteurs compris",
+    "tag": "Qui peut m’identifier",
+    "tagHint": "Vous pouvez toujours retirer une identification vous concernant.",
+    "message": "Qui peut m’envoyer des messages",
+    "blocked": "Membres bloqués",
+    "blockedHint": "Les membres bloqués ne peuvent pas vous écrire, et vous ne pouvez pas leur écrire.",
+    "showLocation": "Afficher ma localisation sur mon profil",
+    "showOnline": "Montrer quand je suis en ligne"
+  },
+  "EmailForm": {
+    "checkInbox": "Consultez {{email}} : un lien de confirmation vous y attend. Votre e-mail change une fois confirmé ; votre adresse actuelle reçoit aussi un message.",
+    "current": "Votre e-mail : <b>{{email}}</b>",
+    "noneDemo": "aucun (compte de démonstration)",
+    "notSet": "non renseigné",
+    "newEmail": "Nouvel e-mail",
+    "sending": "Envoi…",
+    "change": "Changer d’e-mail"
+  },
+  "PasswordForm": {
+    "changed": "Votre mot de passe a été changé.",
+    "newPassword": "Nouveau mot de passe",
+    "change": "Changer de mot de passe"
+  },
+  "SignInMethods": {
+    "emailPassword": "E-mail et mot de passe",
+    "emailPasswordHint": "Connectez-vous avec votre adresse e-mail.",
+    "signInWith": "Se connecter avec {{provider}}",
+    "connectedHint": "Connecté.",
+    "comingSoon": "Bientôt disponible.",
+    "connected": "Connecté",
+    "connect": "Connecter {{provider}}"
+  },
+  "Passkeys": {
+    "title": "Clés d’accès",
+    "hint": "Connecte-toi avec Face ID, une empreinte ou le verrouillage de ton appareil au lieu d’un code. Le code par email fonctionne toujours aussi.",
+    "added": "Ajoutée le {{date}}",
+    "lastUsed": "Dernière utilisation : {{date}}",
+    "rename": "Renommer",
+    "remove": "Supprimer",
+    "removed": "Clé d’accès supprimée.",
+    "renamed": "Clé d’accès renommée.",
+    "newName": "Nouveau nom",
+    "save": "Enregistrer",
+    "nameLabel": "Nom de cet appareil",
+    "namePlaceholder": "Par exemple : Mon téléphone",
+    "defaultName": "Clé d’accès",
+    "add": "Ajouter une clé d’accès",
+    "addedNow": "Clé d’accès ajoutée. La prochaine fois, choisis « Se connecter avec une clé d’accès ».",
+    "waiting": "En attente de ton appareil…",
+    "notSupported": "Ce navigateur ne peut pas créer de clés d’accès. Essaie un navigateur plus récent ou ton téléphone."
+  },
+  "SignInSection": {
+    "title": "E-mail, mot de passe et connexion",
+    "description": "Comment vous vous connectez au Collectif. Les membres ne voient jamais votre e-mail.",
+    "previewBadge": "Aperçu : comptes de démonstration"
+  },
+  "DataSection": {
+    "downloading": "Vos données sont en cours de téléchargement sous le nom {{filename}}.",
+    "title": "Vos données",
+    "description": "Téléchargez tout ce que le Collectif conserve sur vous, ou supprimez votre compte.",
+    "download": "Télécharger mes données",
+    "downloadHint": "Votre profil, vos paramètres, vos Salons, vos publications, vos commentaires et votre candidature au Lab, dans un seul fichier JSON.",
+    "preparing": "Préparation…",
+    "delete": "Supprimer mon compte",
+    "deleteHint": "Supprime votre compte définitivement. Une confirmation vous sera demandée.",
+    "superAdminNote": "Le compte Super Admin ne peut pas être supprimé depuis les Paramètres. C’est le seul compte qui peut approuver les candidatures à Indie Film Lab et gérer toute la communauté : le supprimer ne laisserait personne pour le faire."
+  },
+  "DeleteAccountDialog": {
+    "typeHandle": "Saisissez votre identifiant pour confirmer.",
+    "title": "Supprimer votre compte ?",
+    "description": "C’est irréversible. Téléchargez d’abord vos données si vous voulez en garder une copie.",
+    "removedHeading": "Supprimé définitivement",
+    "staysHeading": "Ce qui reste",
+    "removes": {
+      "profile": "Votre profil : nom, photo, couverture, bio, localisation, rôles et bandes démo",
+      "posts": "Vos publications, avec tous les commentaires et réponses en dessous",
+      "comments": "Vos commentaires et réactions sur les publications des autres",
+      "memberships": "Vos adhésions aux Salons, vos paramètres et votre connexion",
+      "labAnswers": "Vos réponses à la candidature Indie Film Lab"
+    },
+    "stays": {
+      "listings": "Les événements et projets que vous avez créés restent en ligne comme annonces de la communauté",
+      "history": "Les décisions d’Indie Film Lab et le journal d’audit gardent leur historique, en vous affichant comme « Membre supprimé »",
+      "handle": "Votre identifiant est réservé pendant 90 jours pour que personne d’autre ne le prenne"
+    },
+    "typeLabel": "Saisissez votre identifiant (@{{handle}}) pour confirmer",
+    "deleting": "Suppression…"
+  }
+}

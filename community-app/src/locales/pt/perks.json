@@ -1,0 +1,74 @@
+{
+  "Kinds": {
+    "local_business": {
+      "label": "Comércio local",
+      "plural": "Comércios locais"
+    },
+    "gear": {
+      "label": "Equipamento",
+      "plural": "Equipamentos"
+    },
+    "screening": {
+      "label": "Exibição",
+      "plural": "Exibições"
+    },
+    "software": {
+      "label": "Software",
+      "plural": "Softwares"
+    },
+    "other": {
+      "label": "Outro",
+      "plural": "Outros"
+    }
+  },
+  "PerksGate": {
+    "signIn": "Entre para ver os benefícios para membros",
+    "signInButton": "Entrar",
+    "signInBody": "Membros ganham descontos em comércios locais e locadoras de equipamento, e lugares em exibições só para membros.",
+    "unavailable": "Esta página não está disponível",
+    "home": "Voltar ao início",
+    "unavailableBody": "Ela pode ter mudado de lugar, ou não está aberta agora.",
+    "off": "Os benefícios para membros estão desativados. Só você vê enquanto configura; os membros não veem nada até você ativar o módulo.",
+    "adminModules": "Admin, Módulos"
+  },
+  "PerksPage": {
+    "eyebrow": "Para membros",
+    "title": "Benefícios para membros",
+    "sample": "Benefícios de exemplo",
+    "add": "Adicionar um benefício",
+    "intro": "Descontos em comércios locais e locadoras de equipamento, e lugares em exibições só para membros. Os códigos são só para membros, então não compartilhe fora do Coletivo.",
+    "kindFilter": "Tipo de benefício",
+    "empty": "Ainda não há benefícios",
+    "emptyStaff": "Adicione o primeiro benefício para os membros.",
+    "emptyMember": "A equipe adiciona os benefícios aqui. Volte em breve."
+  },
+  "PerkCard": {
+    "copyFailed": "Não foi possível copiar. Selecione o código e copie você mesmo.",
+    "expired": "Expirou em {{date}}",
+    "until": "Até {{date}}",
+    "hidden": "Oculto para os membros",
+    "noLongerSeen": "Os membros não veem mais",
+    "code": "Código {{code}}",
+    "copy": "Copiar código",
+    "for": "para {{title}}",
+    "get": "Pegar o benefício",
+    "confirmRemove": "Remover “{{title}}”?"
+  },
+  "PerkDialog": {
+    "editTitle": "Editar {{title}}",
+    "description": "Os membros veem em Benefícios para membros. Informe um código, um link ou os dois.",
+    "title": "Título",
+    "titlePlaceholder": "15% de desconto em locações de fim de semana",
+    "partner": "Empresa ou parceiro",
+    "kind": "Tipo",
+    "how": "Como funciona",
+    "code": "Código",
+    "link": "Link",
+    "where": "Onde (opcional)",
+    "wherePlaceholder": "Brooklyn, NY",
+    "lastDay": "Último dia (opcional)",
+    "show": "Mostrar aos membros",
+    "save": "Salvar benefício",
+    "addPerk": "Adicionar benefício"
+  }
+}

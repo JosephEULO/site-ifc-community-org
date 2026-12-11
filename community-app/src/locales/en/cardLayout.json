@@ -1,0 +1,29 @@
+{
+  "CardArranger": {
+    "saveFailed": "Your layout couldn’t be saved.",
+    "card": "card",
+    "placeIn": "{{n}} of {{total}} in {{column}}",
+    "place": "{{n}} of {{total}}",
+    "pickedUp": "Picked up {{card}}. Use the arrow keys to move it, Space to drop it, Escape to cancel.",
+    "isNow": "{{card}} is now {{place}}.",
+    "dropped": "Dropped {{card}}, {{place}}. Saved.",
+    "cancelled": "Moving {{card}} was cancelled.",
+    "arrange": "Arrange cards",
+    "help": "Drag cards by their handle, or use Move. Your layout is saved to your account.",
+    "reset": "Reset layout",
+    "instructions": "To move this card, press Space, then the arrow keys, then Space again to drop it."
+  },
+  "Column": {
+    "cards": "{{column}} cards",
+    "dropHere": "Drop a card here"
+  },
+  "SortableCard": {
+    "handle": "Move {{card}}, {{place}}",
+    "moveUpLabel": "Move {{card}} up",
+    "moveDownLabel": "Move {{card}} down",
+    "moveToLabel": "Move {{card}} to {{column}}",
+    "up": "Up",
+    "down": "Down",
+    "moveTo": "To {{column}}"
+  }
+}

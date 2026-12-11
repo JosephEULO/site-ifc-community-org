@@ -1,0 +1,7 @@
+{
+  "HumanCheck": {
+    "label": "Human check",
+    "failed": "The check couldn’t finish. It will try again; if it keeps failing, reload the page.",
+    "notLoaded": "The check didn’t load."
+  }
+}

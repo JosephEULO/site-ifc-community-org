@@ -1,0 +1,183 @@
+{
+  "SettingsPage": {
+    "eyebrow": "Your account",
+    "title": "Settings",
+    "previewBadge": "Preview: saved in this browser",
+    "intro": "Changes save to your account as you make them.",
+    "savedToAccount": "Saved to your account.",
+    "didntSave": "That change didn't save:",
+    "deletedTitle": "Your account is deleted",
+    "goHome": "Go to the home page",
+    "deletedBody": "Your profile, posts and comments are gone. Thanks for being part of the Collective.",
+    "loading": "Loading your settings",
+    "joinTitle": "Join to manage your account",
+    "joinCollective": "Join the Collective",
+    "signIn": "Sign in",
+    "joinBody": "Notifications, privacy, your handle and your membership live here once you have a profile."
+  },
+  "Themes": {
+    "dark": { "label": "Dark", "hint": "The Collective look" },
+    "light": { "label": "Light", "hint": "Off-white with darker gold" },
+    "system": { "label": "Match my device", "hint": "Follows your device setting" }
+  },
+  "Layouts": {
+    "studio": { "label": "Studio", "hint": "Charcoal and gold, photo headers, the new top bar" },
+    "calm": { "label": "Calm", "hint": "Grouped menu, fewer lines, a lighter Home page" },
+    "classic": { "label": "Classic", "hint": "Every menu item listed, framed cards, the big Home banner" }
+  },
+  "LayoutPicker": {
+    "legend": "Layout",
+    "default": "Default"
+  },
+  "AccentPicker": {
+    "legend": "Accent color",
+    "hint": "Changes buttons, links and highlights for you only. The logo and role colors stay the same.",
+    "default": "Default"
+  },
+  "Accents": {
+    "gold": "Marquee Gold",
+    "amber": "Golden Hour",
+    "rose": "Neon Pink",
+    "violet": "Violet",
+    "blue": "Blue Hour",
+    "cyan": "Day for Night",
+    "emerald": "Emerald",
+    "silver": "Silver Screen"
+  },
+  "AppearanceSection": {
+    "title": "Appearance",
+    "description": "Dark is the default. Your choice is remembered for this account.",
+    "theme": "Theme"
+  },
+  "HandleSection": {
+    "title": "Handle",
+    "description_one": "Your @name for mentions and your profile address. You can change it once every {{count}} day.",
+    "description_other": "Your @name for mentions and your profile address. You can change it once every {{count}} days.",
+    "label": "Handle",
+    "change": "Change handle",
+    "locked": "You changed your handle recently. You can change it again on {{date}}.",
+    "saved": "Your handle is now @{{handle}}."
+  },
+  "Audiences": {
+    "everyone": "Any member",
+    "shared": "People in my Rooms",
+    "nobody": "Nobody",
+    "sharedAndConnections": "People in my Rooms and my connections"
+  },
+  "NotificationsSection": {
+    "title": "Notifications",
+    "description": "Choose what you hear about.",
+    "badge": "Delivery arrives in Phase 2",
+    "mentions": "Mentions",
+    "mentionsHint": "When someone tags you in a post, comment, event or project.",
+    "comments": "Comments and replies",
+    "commentsHint": "On your posts and threads you joined.",
+    "events": "Events and workshops",
+    "eventsHint": "Reminders for events you RSVP to.",
+    "spaceActivity": "New posts in my Rooms",
+    "messages": "New messages",
+    "live": "Live sessions in my Rooms",
+    "liveHint": "When someone goes live in a Room you belong to.",
+    "lab": "Lab application updates",
+    "labHint": "Always on, so you never miss a decision.",
+    "digest": "Email summary",
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "digestOff": "Off"
+  },
+  "PrivacySection": {
+    "title": "Privacy",
+    "description": "Who can see you and reach you. Your email and phone are never shown to members.",
+    "profile": "Who can see my profile",
+    "profileMembersHint": "Visitors who aren’t signed in see only your name, picture and roles, with a prompt to sign in.",
+    "profileEveryoneHint": "Anyone can see your whole profile, even without signing in.",
+    "membersOnly": "Members only",
+    "everyoneVisitors": "Everyone, including visitors",
+    "tag": "Who can tag me",
+    "tagHint": "You can always remove a tag of yourself.",
+    "message": "Who can message me",
+    "blocked": "Blocked members",
+    "blockedHint": "Blocked members can’t message you, and you can’t message them.",
+    "showLocation": "Show my location on my profile",
+    "showOnline": "Show when I'm online"
+  },
+  "EmailForm": {
+    "checkInbox": "Check {{email}} for a confirmation link. Your email changes once you confirm it; your current address gets a note too.",
+    "current": "Your email: <b>{{email}}</b>",
+    "noneDemo": "none (demo account)",
+    "notSet": "not set",
+    "newEmail": "New email",
+    "sending": "Sending…",
+    "change": "Change email"
+  },
+  "PasswordForm": {
+    "changed": "Your password is changed.",
+    "newPassword": "New password",
+    "change": "Change password"
+  },
+  "SignInMethods": {
+    "emailPassword": "Email and password",
+    "emailPasswordHint": "Sign in with your email address.",
+    "signInWith": "Sign in with {{provider}}",
+    "connectedHint": "Connected.",
+    "comingSoon": "Coming soon.",
+    "connected": "Connected",
+    "connect": "Connect {{provider}}"
+  },
+  "Passkeys": {
+    "title": "Passkeys",
+    "hint": "Sign in with Face ID, a fingerprint or your device lock instead of a code. The emailed code still works too.",
+    "added": "Added {{date}}",
+    "lastUsed": "Last used {{date}}",
+    "rename": "Rename",
+    "remove": "Remove",
+    "removed": "Passkey removed.",
+    "renamed": "Passkey renamed.",
+    "newName": "New name",
+    "save": "Save",
+    "nameLabel": "Name for this device",
+    "namePlaceholder": "For example: My phone",
+    "defaultName": "Passkey",
+    "add": "Add a passkey",
+    "addedNow": "Passkey added. Next time, choose “Sign in with a passkey”.",
+    "waiting": "Waiting for your device…",
+    "notSupported": "This browser can’t make passkeys. Try a newer browser or your phone."
+  },
+  "SignInSection": {
+    "title": "Email, password and sign-in",
+    "description": "How you sign in to the Collective. Members never see your email.",
+    "previewBadge": "Preview: demo accounts"
+  },
+  "DataSection": {
+    "downloading": "Your data is downloading as {{filename}}.",
+    "title": "Your data",
+    "description": "Download everything the Collective holds about you, or delete your account.",
+    "download": "Download my data",
+    "downloadHint": "Your profile, settings, Rooms, posts, comments and Lab application, as one JSON file.",
+    "preparing": "Preparing…",
+    "delete": "Delete my account",
+    "deleteHint": "Removes your account for good. You’ll be asked to confirm.",
+    "superAdminNote": "The Super Admin account can’t be deleted from Settings. It’s the only account that can approve Indie Film Lab applications and manage the whole community, so deleting it would leave nobody able to."
+  },
+  "DeleteAccountDialog": {
+    "typeHandle": "Type your handle to confirm.",
+    "title": "Delete your account?",
+    "description": "This can’t be undone. Download your data first if you want a copy.",
+    "removedHeading": "Removed for good",
+    "staysHeading": "What stays",
+    "removes": {
+      "profile": "Your profile: name, photo, cover, bio, location, roles and reels",
+      "posts": "Your posts, with all the comments and replies under them",
+      "comments": "Your comments and reactions on other people’s posts",
+      "memberships": "Your Room memberships, settings and sign-in",
+      "labAnswers": "Your Indie Film Lab application answers"
+    },
+    "stays": {
+      "listings": "Events and projects you created stay up as community listings",
+      "history": "Indie Film Lab decisions and the Audit log keep their history, showing you as “Deleted member”",
+      "handle": "Your handle is held for 90 days so nobody else can take it"
+    },
+    "typeLabel": "Type your handle (@{{handle}}) to confirm",
+    "deleting": "Deleting…"
+  }
+}

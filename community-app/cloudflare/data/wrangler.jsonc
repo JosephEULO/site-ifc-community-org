@@ -1,0 +1,80 @@
+// The community data Worker. Top level = dev (ifc-data-dev); `--env staging` = staging (not deployed yet).
+// D1 database ids are not secrets. Secrets (AUTH_SECRET, GOOGLE_CLIENT_SECRET, BREVO_API_KEY) are set in Cloudflare, never here.
+{
+  "name": "ifc-data-dev",
+  "main": "src/index.js",
+  // Workers Logs (free plan): keeps the data service's log lines, such as why a Facebook sign-in stopped, readable in the
+  // dashboard under Observability. Lines never hold tokens, codes or email addresses.
+  "observability": { "enabled": true },
+  "compatibility_date": "2026-08-01",
+  "d1_databases": [
+    { "binding": "DB", "database_name": "ifc-community-dev", "database_id": "a252e3f2-cb2d-4e0e-b4aa-6ca7eae50f90", "migrations_dir": "migrations" }
+  ],
+  // Joey's yes, Nov 18: the data service lives on his own domain. On the first deploy, Cloudflare makes only the
+  // record for this exact name; it touches no other DNS record (www and email stay as they are), and it refuses
+  // if a record with this name already exists.
+  // Who's online (piece 4): one SQLite-backed Durable Object, free plan. Added with the deploy that switches presence over.
+  "durable_objects": { "bindings": [{ "name": "PRESENCE", "class_name": "PresenceRoom" }] },
+  "migrations": [{ "tag": "v1-presence", "new_sqlite_classes": ["PresenceRoom"] }],
+  "routes": [{ "pattern": "api-dev.theindiefilmcollective.org", "custom_domain": true }],
+  // Settings Joey adds in the Cloudflare dashboard (GOOGLE_CLIENT_ID, FACEBOOK_APP_ID, BREVO_SENDER_EMAIL) survive every deploy.
+  // Scheduled jobs (piece 11): none on dev; run them by hand with POST /senders/run.
+  "triggers": { "crons": [] },
+  "keep_vars": true,
+  "vars": {
+    "ALLOWED_ORIGINS": "https://api-dev.theindiefilmcollective.org,http://localhost:5173",
+    "AUTH_CALLBACK_URL": "https://api-dev.theindiefilmcollective.org/auth/google/callback",
+    "FACEBOOK_CALLBACK_URL": "https://api-dev.theindiefilmcollective.org/auth/facebook/callback",
+    "EMAIL_CODES_PER_DAY": "200",
+    "SIGNIN_TEST_PAGE": "on",
+    // Google's client id is public (it appears in every sign-in link), so it lives here too and the code matches the
+    // dashboard. The client secret stays a secret Joey sets in Cloudflare. keep_vars above also keeps dashboard-only vars.
+    "GOOGLE_CLIENT_ID": "651998286044-hd9u5kfis8pmfk76o11nvgba4fg1pj4a.apps.googleusercontent.com",
+    // The address sign-in codes come from (verified in Brevo). BREVO_API_KEY is a secret set only in Cloudflare.
+    "BREVO_SENDER_EMAIL": "support@theindiefilmcollective.org",
+    // The Facebook app's id is public (it appears in every Facebook sign-in link). FACEBOOK_APP_SECRET stays a secret.
+    "FACEBOOK_APP_ID": "1857742182313586",
+    // Passkeys (switch signin_passkeys, off): the community's domain, so a passkey works on every one of its addresses.
+    // Dev tries them on its own test page.
+    "PASSKEY_RP_ID": "theindiefilmcollective.org",
+    "PASSKEY_ORIGINS": "https://api-dev.theindiefilmcollective.org",
+    // Sign in with Apple (switch signin_apple, off). Joey adds APPLE_SERVICES_ID, APPLE_TEAM_ID, APPLE_KEY_ID (text) and
+    // APPLE_PRIVATE_KEY (secret, the .p8 file) in Cloudflare.
+    "APPLE_CALLBACK_URL": "https://api-dev.theindiefilmcollective.org/auth/apple/callback"
+  },
+  "env": {
+    "staging": {
+      "name": "ifc-data-staging",
+      "d1_databases": [
+        { "binding": "DB", "database_name": "ifc-community-staging", "database_id": "a583391c-4574-4c92-834f-be8beb5f3f9b", "migrations_dir": "migrations" },
+        // The front site's own database, only read here, for its sign-up cards (copied into onboarding_signups every 10 minutes).
+        { "binding": "FRONT_DB", "database_name": "ifc-front-site", "database_id": "f31cbda6-4e2b-4cc1-93e0-1f51c533bc80" }
+      ],
+      // The media Worker's bucket (ifc-media-staging), used only to remove a Rough Cuts event's old cover files when the
+      // cover is replaced or removed (Dec 2). Nothing is uploaded or read here; uploads still go through the media Worker.
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ifc-media-staging" }],
+      "durable_objects": { "bindings": [{ "name": "PRESENCE", "class_name": "PresenceRoom" }] },
+      "migrations": [{ "tag": "v1-presence", "new_sqlite_classes": ["PresenceRoom"] }],
+      "routes": [{ "pattern": "api-staging.theindiefilmcollective.org", "custom_domain": true }],
+      // Emails, newsletter and pushes every minute; guide jobs every 10 minutes; the daily upkeep at 9:00 UTC (only while
+      // DAILY_UPKEEP is "on"). The free plan allows 5 crons per account, so the old scheduler Worker's 3 crons are
+      // removed at the switch.
+      "triggers": { "crons": ["* * * * *", "*/10 * * * *", "0 9 * * *"] },
+      "keep_vars": true,
+      "vars": {
+        // The community address (points at the staging site), the Pages address, and the front site (its sign-up card), the Studio app (production workflow) and the member card app (plus its private test address on Pages) and the festivals site (plus its temporary sign-in test address on Pages, remove after the festival sign-in test), for the community sign-in.
+        "ALLOWED_ORIGINS": "https://community.theindiefilmcollective.org,https://ifc-staging.pages.dev,https://www.theindiefilmcollective.org,https://theindiefilmcollective.org,https://studio.theindiefilmcollective.org,https://card.theindiefilmcollective.org,https://cloud-save-test.ifc-member-card.pages.dev,https://festivals.theindiefilmcollective.org,https://signin-preview.ifc-festivals.pages.dev",
+        "AUTH_CALLBACK_URL": "https://api-staging.theindiefilmcollective.org/auth/google/callback",
+        "FACEBOOK_CALLBACK_URL": "https://api-staging.theindiefilmcollective.org/auth/facebook/callback",
+        "EMAIL_CODES_PER_DAY": "200",
+        "SIGNIN_TEST_PAGE": "off",
+        "APP_ORIGIN": "https://community.theindiefilmcollective.org",
+        "FRONT_SITE_ORIGIN": "https://www.theindiefilmcollective.org,https://theindiefilmcollective.org",
+        "DAILY_UPKEEP": "off",
+        "PASSKEY_RP_ID": "theindiefilmcollective.org",
+        "PASSKEY_ORIGINS": "https://community.theindiefilmcollective.org",
+        "APPLE_CALLBACK_URL": "https://api-staging.theindiefilmcollective.org/auth/apple/callback"
+      }
+    }
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "SettingsPage": {
+    "eyebrow": "Tu cuenta",
+    "title": "Configuración",
+    "previewBadge": "Vista previa: guardado en este navegador",
+    "intro": "Los cambios se guardan en tu cuenta a medida que los haces.",
+    "savedToAccount": "Guardado en tu cuenta.",
+    "didntSave": "Ese cambio no se guardó:",
+    "deletedTitle": "Tu cuenta se eliminó",
+    "goHome": "Ir a la página de inicio",
+    "deletedBody": "Tu perfil, tus publicaciones y tus comentarios ya no están. Gracias por formar parte del Collective.",
+    "loading": "Cargando tu configuración",
+    "joinTitle": "Únete para gestionar tu cuenta",
+    "joinCollective": "Únete al Collective",
+    "signIn": "Iniciar sesión",
+    "joinBody": "Las notificaciones, la privacidad, tu nombre de usuario y tu membresía están aquí cuando tienes un perfil."
+  },
+  "Themes": {
+    "dark": { "label": "Oscuro", "hint": "El estilo del Collective" },
+    "light": { "label": "Claro", "hint": "Blanco roto con dorado más oscuro" },
+    "system": { "label": "Igual que mi dispositivo", "hint": "Sigue la configuración de tu dispositivo" }
+  },
+  "Layouts": {
+    "studio": { "label": "Studio", "hint": "Carbón y dorado, cabeceras con foto, la nueva barra superior" },
+    "calm": { "label": "Calma", "hint": "Menú agrupado, menos líneas, una página de inicio más ligera" },
+    "classic": { "label": "Clásico", "hint": "Todos los elementos del menú a la vista, tarjetas con marco, el gran banner de inicio" }
+  },
+  "LayoutPicker": {
+    "legend": "Diseño",
+    "default": "Predeterminado"
+  },
+  "AccentPicker": {
+    "legend": "Color de acento",
+    "hint": "Cambia los botones, enlaces y resaltados solo para ti. El logotipo y los colores de rol no cambian.",
+    "default": "Predeterminado"
+  },
+  "Accents": {
+    "gold": "Dorado marquesina",
+    "amber": "Hora dorada",
+    "rose": "Rosa neón",
+    "violet": "Violeta",
+    "blue": "Hora azul",
+    "cyan": "Noche americana",
+    "emerald": "Esmeralda",
+    "silver": "Pantalla plateada"
+  },
+  "AppearanceSection": {
+    "title": "Apariencia",
+    "description": "El modo oscuro es el predeterminado. Tu elección se recuerda en esta cuenta.",
+    "theme": "Tema"
+  },
+  "HandleSection": {
+    "title": "Nombre de usuario",
+    "description_one": "Tu @nombre para menciones y la dirección de tu perfil. Puedes cambiarlo una vez cada {{count}} día.",
+    "description_other": "Tu @nombre para menciones y la dirección de tu perfil. Puedes cambiarlo una vez cada {{count}} días.",
+    "label": "Nombre de usuario",
+    "change": "Cambiar nombre de usuario",
+    "locked": "Cambiaste tu nombre de usuario hace poco. Podrás volver a cambiarlo el {{date}}.",
+    "saved": "Tu nombre de usuario ahora es @{{handle}}."
+  },
+  "Audiences": {
+    "everyone": "Cualquier miembro",
+    "shared": "Personas de mis Salas",
+    "nobody": "Nadie",
+    "sharedAndConnections": "Personas de mis Salas y mis conexiones"
+  },
+  "NotificationsSection": {
+    "title": "Notificaciones",
+    "description": "Elige sobre qué quieres recibir avisos.",
+    "badge": "El envío llega en la Fase 2",
+    "mentions": "Menciones",
+    "mentionsHint": "Cuando alguien te etiqueta en una publicación, comentario, evento o proyecto.",
+    "comments": "Comentarios y respuestas",
+    "commentsHint": "En tus publicaciones y en los hilos en los que participas.",
+    "events": "Eventos y talleres",
+    "eventsHint": "Recordatorios de los eventos a los que confirmas asistencia.",
+    "spaceActivity": "Publicaciones nuevas en mis Salas",
+    "messages": "Mensajes nuevos",
+    "live": "Sesiones en vivo en mis Salas",
+    "liveHint": "Cuando alguien sale en vivo en una Sala de la que formas parte.",
+    "lab": "Novedades de tu solicitud al Lab",
+    "labHint": "Siempre activado, para que nunca te pierdas una decisión.",
+    "digest": "Resumen por correo",
+    "daily": "Diario",
+    "weekly": "Semanal",
+    "digestOff": "Desactivado"
+  },
+  "PrivacySection": {
+    "title": "Privacidad",
+    "description": "Quién puede verte y contactarte. Tu correo y tu teléfono nunca se muestran a los miembros.",
+    "profile": "Quién puede ver mi perfil",
+    "profileMembersHint": "Los visitantes sin sesión iniciada solo ven tu nombre, tu foto y tus roles, con una invitación a iniciar sesión.",
+    "profileEveryoneHint": "Cualquiera puede ver tu perfil completo, incluso sin iniciar sesión.",
+    "membersOnly": "Solo miembros",
+    "everyoneVisitors": "Todos, incluidos los visitantes",
+    "tag": "Quién puede etiquetarme",
+    "tagHint": "Siempre puedes quitar una etiqueta tuya.",
+    "message": "Quién puede enviarme mensajes",
+    "blocked": "Miembros bloqueados",
+    "blockedHint": "Los miembros bloqueados no pueden enviarte mensajes, y tú tampoco a ellos.",
+    "showLocation": "Mostrar mi ubicación en mi perfil",
+    "showOnline": "Mostrar cuando estoy en línea"
+  },
+  "EmailForm": {
+    "checkInbox": "Revisa {{email}}: te enviamos un enlace de confirmación. Tu correo cambia cuando lo confirmes; tu dirección actual también recibe un aviso.",
+    "current": "Tu correo: <b>{{email}}</b>",
+    "noneDemo": "ninguno (cuenta de demostración)",
+    "notSet": "sin configurar",
+    "newEmail": "Correo nuevo",
+    "sending": "Enviando…",
+    "change": "Cambiar correo"
+  },
+  "PasswordForm": {
+    "changed": "Tu contraseña se cambió.",
+    "newPassword": "Contraseña nueva",
+    "change": "Cambiar contraseña"
+  },
+  "SignInMethods": {
+    "emailPassword": "Correo y contraseña",
+    "emailPasswordHint": "Inicia sesión con tu dirección de correo.",
+    "signInWith": "Iniciar sesión con {{provider}}",
+    "connectedHint": "Conectado.",
+    "comingSoon": "Próximamente.",
+    "connected": "Conectado",
+    "connect": "Conectar {{provider}}"
+  },
+  "Passkeys": {
+    "title": "Llaves de acceso",
+    "hint": "Inicia sesión con Face ID, una huella o el bloqueo de tu dispositivo en lugar de un código. El código por email también sigue funcionando.",
+    "added": "Añadida el {{date}}",
+    "lastUsed": "Último uso: {{date}}",
+    "rename": "Renombrar",
+    "remove": "Quitar",
+    "removed": "Llave de acceso quitada.",
+    "renamed": "Llave de acceso renombrada.",
+    "newName": "Nuevo nombre",
+    "save": "Guardar",
+    "nameLabel": "Nombre para este dispositivo",
+    "namePlaceholder": "Por ejemplo: Mi teléfono",
+    "defaultName": "Llave de acceso",
+    "add": "Añadir una llave de acceso",
+    "addedNow": "Llave de acceso añadida. La próxima vez, elige “Iniciar sesión con una llave de acceso”.",
+    "waiting": "Esperando a tu dispositivo…",
+    "notSupported": "Este navegador no puede crear llaves de acceso. Prueba un navegador más reciente o tu teléfono."
+  },
+  "SignInSection": {
+    "title": "Correo, contraseña e inicio de sesión",
+    "description": "Cómo inicias sesión en el Collective. Los miembros nunca ven tu correo.",
+    "previewBadge": "Vista previa: cuentas de demostración"
+  },
+  "DataSection": {
+    "downloading": "Tus datos se están descargando como {{filename}}.",
+    "title": "Tus datos",
+    "description": "Descarga todo lo que el Collective guarda sobre ti, o elimina tu cuenta.",
+    "download": "Descargar mis datos",
+    "downloadHint": "Tu perfil, configuración, Salas, publicaciones, comentarios y solicitud al Lab, en un solo archivo JSON.",
+    "preparing": "Preparando…",
+    "delete": "Eliminar mi cuenta",
+    "deleteHint": "Elimina tu cuenta para siempre. Te pediremos que lo confirmes.",
+    "superAdminNote": "La cuenta de Super Admin no se puede eliminar desde Configuración. Es la única cuenta que puede aprobar solicitudes de Indie Film Lab y gestionar toda la comunidad, así que, si se eliminara, nadie más podría hacerlo."
+  },
+  "DeleteAccountDialog": {
+    "typeHandle": "Escribe tu nombre de usuario para confirmar.",
+    "title": "¿Eliminar tu cuenta?",
+    "description": "No se puede deshacer. Descarga tus datos antes si quieres una copia.",
+    "removedHeading": "Se elimina para siempre",
+    "staysHeading": "Lo que se queda",
+    "removes": {
+      "profile": "Tu perfil: nombre, foto, portada, biografía, ubicación, roles y reels",
+      "posts": "Tus publicaciones, con todos los comentarios y respuestas",
+      "comments": "Tus comentarios y reacciones en publicaciones de otras personas",
+      "memberships": "Tus membresías de Salas, tu configuración y tu inicio de sesión",
+      "labAnswers": "Tus respuestas en la solicitud a Indie Film Lab"
+    },
+    "stays": {
+      "listings": "Los eventos y proyectos que creaste siguen publicados como anuncios de la comunidad",
+      "history": "Las decisiones de Indie Film Lab y el registro de auditoría conservan su historial y te muestran como “Miembro eliminado”",
+      "handle": "Tu nombre de usuario se reserva durante 90 días para que nadie más lo use"
+    },
+    "typeLabel": "Escribe tu nombre de usuario (@{{handle}}) para confirmar",
+    "deleting": "Eliminando…"
+  }
+}

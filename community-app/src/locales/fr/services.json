@@ -1,0 +1,7 @@
+{
+  "HumanCheck": {
+    "label": "Vérification humaine",
+    "failed": "La vérification n’a pas pu aboutir. Elle va réessayer ; si l’échec persiste, rechargez la page.",
+    "notLoaded": "La vérification ne s’est pas chargée."
+  }
+}

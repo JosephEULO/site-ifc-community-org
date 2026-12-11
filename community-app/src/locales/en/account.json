@@ -1,0 +1,135 @@
+{
+  "PasswordField": {
+    "ruleLength": "At least {{n}} characters",
+    "ruleMix": "Letters and numbers",
+    "hidePassword": "Hide password",
+    "showPassword": "Show password",
+    "hide": "Hide",
+    "show": "Show",
+    "rules": "Password rules",
+    "done": ": done",
+    "notYet": ": not yet"
+  },
+  "OAuthButtons": {
+    "continue": "Continue",
+    "withProvider": "{{verb}} with {{provider}}",
+    "comingSoon": "Coming soon"
+  },
+  "PasskeySignIn": {
+    "button": "Sign in with a passkey",
+    "waiting": "Waiting for your passkey…"
+  },
+  "FacebookEmail": {
+    "title": "One more step",
+    "titleNamed": "One more step, {{name}}",
+    "intro": "Facebook signed you in but didn’t share your email address. Type your email and we’ll send you a 6-digit code to confirm it.",
+    "why": "Your account needs a confirmed email for sign-in codes and invites. Next time, Facebook signs you straight in.",
+    "expired": "This Facebook sign-in waited too long. Start again with Facebook, or sign in with an emailed code."
+  },
+  "OrDivider": {
+    "or": "or"
+  },
+  "AcceptInvitePage": {
+    "eyebrow": "Welcome",
+    "title": "You’re invited to the Indie Film Collective",
+    "failed": "Invite links work once and for 7 days. If you already chose a password, <a>sign in</a>.",
+    "done": "You’re in. Use this password next time you sign in.",
+    "setUpProfile": "Set up your profile"
+  },
+  "ChoosePassword": {
+    "mismatch": "The two passwords don’t match.",
+    "intro": "You’re signed in. Choose a password so you can sign in again later.",
+    "password": "Password",
+    "again": "Password again",
+    "save": "Save password"
+  },
+  "DemoAccountPicker": {
+    "tryAs": "Try the preview as:"
+  },
+  "SignInPage": {
+    "yourAccount": "Your account",
+    "signedInTitle": "You're signed in",
+    "signedInAs": "You're signed in as {{name}} (@{{handle}}).",
+    "goToFeed": "Go to the feed",
+    "signOut": "Sign out",
+    "eyebrow": "Welcome back",
+    "title": "Sign in",
+    "intro": "Sign in to post, comment, join Rooms and apply to Indie Film Lab.",
+    "newHere": "New here?",
+    "join": "Join the Collective, free",
+    "email": "Email",
+    "forgot": "Forgot your password?",
+    "signingIn": "Signing in…",
+    "codeIntro": "Enter your email and we'll send you a code to sign in. No password needed.",
+    "sendCode": "Email me a code",
+    "sending": "Sending…"
+  },
+  "JoinPage": {
+    "almostThere": "Almost there",
+    "checkEmail": "Check your email",
+    "sentTo": "We sent a link to <b>{{email}}</b>.",
+    "openIt": "Open it to confirm your address. You'll come back here signed in, ready to set up your profile.",
+    "nothingThere": "Nothing there after a few minutes? Check your spam folder, or try joining again with the same email.",
+    "goToSignIn": "Go to sign in",
+    "alreadyMember": "You're already a member",
+    "switchToVisitor": "Switch to the Visitor demo account at the top right to try joining.",
+    "editProfile": "Edit your profile",
+    "eyebrow": "Lights. Camera. Community.",
+    "title": "Join the Collective",
+    "intro": "Free membership for actors, artists and filmmakers. One profile, every Room.",
+    "alreadyAsk": "Already a member?",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "emailHint": "We'll send a link to confirm it. Members never see your email.",
+    "handleNote": "Your handle is made from your name (Joseph Eulo becomes @josepheulo). You can change it in Settings. Joining never gives access to Indie Film Lab: that needs an application and Joseph's approval.",
+    "couldntCreate": "We couldn't create your account:",
+    "demoBadge": "Preview: makes a demo profile in this browser",
+    "creating": "Creating…",
+    "create": "Create my account",
+    "newsletterNote": "You'll get our newsletter. You can turn it off anytime in Settings.",
+    "inviteFilled": "Welcome, {{name}}. We filled this in from your sign-up. Choose a password to finish.",
+    "emailHintCode": "We'll email you a code to confirm it. Members never see your email.",
+    "inviteFilledCode": "Welcome, {{name}}. We filled this in from your sign-up. Check it, and we'll email you a code to finish.",
+    "noAccountYet": "There’s no account for {{email}} yet. Add your name, tick the box and join: the code you just used still works.",
+    "noAccountOAuth": "There’s no account for that sign-in yet. Tick the box, then continue with Google or Facebook to join."
+  },
+  "ForgotPasswordPage": {
+    "intro": "Enter the email you joined with and we'll send a link to set a new password.",
+    "back": "Back to sign in",
+    "sent": "If there's an account for <b>{{email}}</b>, a link to set a new password is on its way. It works once.",
+    "demo": "This preview uses demo accounts, so no email is sent.",
+    "sending": "Sending…",
+    "send": "Send the link"
+  },
+  "ResetPasswordPage": {
+    "title": "Set a new password",
+    "done": "Your password is changed. Use it next time you sign in.",
+    "newPassword": "New password",
+    "again": "Type it again",
+    "save": "Save new password"
+  },
+  "AuthCallbackPage": {
+    "expired": "That link has expired or was already used. Sign in, or ask for a new link.",
+    "signingIn": "Signing you in",
+    "demo": "This preview uses demo accounts: switch accounts from the top right. Real sign-in comes with the live site.",
+    "failed": "That link didn’t work",
+    "newLink": "Get a new link"
+  },
+  "AccountMenu": {
+    "label": "Account menu",
+    "profile": "Your profile",
+    "superAdminPanel": "Super Admin Panel"
+  },
+  "EmailCode": {
+    "title": "Check your email",
+    "sentTo": "We sent a 6-digit code to <b>{{email}}</b>. It works for 10 minutes.",
+    "code": "Code",
+    "verify": "Continue",
+    "verifying": "Checking…",
+    "resend": "Send a new code",
+    "resent": "A new code is on its way.",
+    "changeEmail": "Use a different email",
+    "spam": "Nothing after a few minutes? Check your spam folder.",
+    "noAccount": "There’s no account for this address yet. Join first."
+  }
+}

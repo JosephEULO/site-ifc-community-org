@@ -1,0 +1,44 @@
+{
+  "title": "Your {{name}}",
+  "private": "Only you can see this. It isn’t shown to anyone else, and there are no rankings.",
+  "meter": "Your {{name}}: {{score}} out of 100",
+  "breakdown": "How it adds up",
+  "points": "{{points}} of {{max}}",
+  "how": "Counts what you’ve done here lately and how complete your profile is. Each part has a limit, so posting more than a few times doesn’t add more; replies from other members do.",
+  "groups": {
+    "profile": "Profile",
+    "posts": "Posts",
+    "comments": "Comments",
+    "connections": "Connections",
+    "projects": "Projects",
+    "challenges": "Challenges",
+    "events": "Events",
+    "check_ins": "Check-ins"
+  },
+  "tips": {
+    "photo": "Add a profile photo.",
+    "bio": "Write a short bio.",
+    "role": "Pick your roles.",
+    "place": "Add where you’re based.",
+    "posts": "Share an update, like a still from your shoot or a question.",
+    "answered": "Post something that invites replies, like a question for other members.",
+    "comments": "Reply to other members’ posts.",
+    "connections": "Connect with members you’ve worked with or want to.",
+    "projects_started": "Start a project and say who you’re looking for.",
+    "projects_joined": "Join a project’s team.",
+    "challenge_entries": "Enter a Challenge.",
+    "challenge_votes": "Vote in a Challenge.",
+    "events": "Say you’re going to an event.",
+    "check_ins": "Check in at an in-person event by scanning its QR code at the door."
+  },
+  "nudgeLead": "To raise your {{name}}:",
+  "nudgeGain_one": "Up to {{count}} more point.",
+  "nudgeGain_other": "Up to {{count}} more points.",
+  "levels": {
+    "start": "Getting started",
+    "build": "Building momentum",
+    "roll": "On a roll",
+    "spotlight": "In the spotlight",
+    "lit": "Fully lit"
+  }
+}

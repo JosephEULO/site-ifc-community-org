@@ -1,0 +1,111 @@
+{
+  "Parts": {
+    "members_one": "{{n}} member",
+    "members_other": "{{n}} members",
+    "private": "Private",
+    "failed": "That didn’t work.",
+    "unfeature": "Unfeature",
+    "feature": "Feature",
+    "seeChallenges": "See Challenges",
+    "topicsOf": "Topics of {{name}}",
+    "featured": "Featured Rooms",
+    "earlier": "Earlier featured Rooms",
+    "more": "More featured Rooms",
+    "joinToCreate": "Join to create a Room",
+    "create": "Create a Room",
+    "request": "Request a Room"
+  },
+  "Request": {
+    "description": "Tell the team what the Room is for. If it’s approved, the Room is made and you moderate it.",
+    "name": "Name",
+    "tagline": "Tagline",
+    "taglinePlaceholder": "One line on what it’s for",
+    "purpose": "What it’s for",
+    "who": "Who can join",
+    "topics": "Topics (up to {{limit}}, separated by commas)",
+    "topicsPlaceholder": "Horror, Practical effects",
+    "why": "Why the Collective needs it (optional)",
+    "cancel": "Cancel",
+    "send": "Send request"
+  },
+  "Mine": {
+    "leaveConfirm": "Leave {{name}}?",
+    "title": "My Rooms",
+    "viewAll": "View all",
+    "empty": "Join a Room to see it here.",
+    "newPosts": "New posts",
+    "more": "More for {{name}}",
+    "open": "Open",
+    "leave": "Leave"
+  },
+  "Events": {
+    "title": "Upcoming Room Events"
+  },
+  "About": {
+    "title": "About Rooms",
+    "body": "Rooms are focused communities inside the Collective. Join existing Rooms or ask for your own to connect with like-minded creatives, share work, get feedback, and collaborate on projects."
+  },
+  "Invites": {
+    "none": "No invites waiting. When a Room’s moderators invite you, it shows here.",
+    "title": "My Invites",
+    "by": "{{name}} invited you",
+    "youWere": "You were invited",
+    "accept": "Accept",
+    "decline": "Decline"
+  },
+  "Requests": {
+    "status": {
+      "pending": "Waiting for the team",
+      "approved": "Approved",
+      "declined": "Not approved"
+    },
+    "none": "You haven’t asked for a Room yet.",
+    "title": "My Requests",
+    "teamSaid": "The team said: “{{note}}”",
+    "open": "Open your Room"
+  },
+  "Page": {
+    "tabs": {
+      "all": "All Rooms",
+      "mine": "My Rooms",
+      "explore": "Explore",
+      "invites": "My Invites",
+      "requests": "My Requests"
+    },
+    "types": {
+      "all": "All Types",
+      "public": "Open",
+      "members": "Members only",
+      "private": "Private"
+    },
+    "photoLabel": "Rooms header",
+    "title": "Rooms",
+    "intro": "Interest-based communities to connect, collaborate, learn, and create together.",
+    "views": "Room views",
+    "waiting": " waiting",
+    "search": "Search Rooms",
+    "searchPlaceholder": "Search Rooms…",
+    "type": "Type",
+    "topic": "Topic",
+    "allTopics": "All Topics",
+    "layout": "Layout",
+    "grid": "Grid",
+    "list": "List",
+    "mine": "My Rooms",
+    "explore": "Rooms to explore",
+    "all": "All Rooms",
+    "sortBy": "Sort by",
+    "active": "Most active",
+    "members": "Most members",
+    "newest": "Newest",
+    "name": "Name A to Z",
+    "noneMine": "You haven’t joined a Room yet",
+    "noMatch": "No Rooms match yet",
+    "noneMineBody": "Explore Rooms and join the ones that fit your work.",
+    "noMatchBody": "Try another search, type or topic.",
+    "showing_one": "Showing {{shown}} of {{count}} Room",
+    "showing_other": "Showing {{shown}} of {{count}} Rooms",
+    "loadMore": "Load more",
+    "aside": "Your Rooms"
+  }
+}
