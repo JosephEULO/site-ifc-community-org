@@ -57,7 +57,7 @@ const server = createServer(async (req, res) => {
   if (p === '/data/upkeep/run') return who === 'admin' ? send(200, { trash: 2, notificationsRead: 7 }) : send(403, {});
   if (p === '/data/admin/audit') return who === 'admin' ? send(200, [{ summary: SECRET.member }, { summary: SECRET.member }]) : send(who ? 403 : 401, {});
   if (p === '/data/admin/email-usage') return who === 'admin' ? send(200, { providers: [] }) : send(403, {});
-  if (p === '/media/health') return send(200, { ok: true });
+  if (p === '/media/') return send(200, { ok: true, service: 'ifc-media', auth: 'data' });
   if (p === '/web/' || p === '/web/sign-in') return send(200, '<!doctype html><div id="root"></div><script type="module" src="/assets/index-abc.js"></script>', 'text/html');
   if (p === '/web/assets/index-abc.js') return send(200, `const u="${mode.badBundle ? 'https://api.theindiefilmcollective.org' : HOSTS.data}";`, 'text/javascript');
   return send(404, { error: 'not_found' });
@@ -99,7 +99,7 @@ test('a healthy rehearsal passes every check, prints counts only and signs both 
   assert.equal(r.failed, 0, r.text);
   for (const step of ['tail', 'admin code', 'admin sign-in', 'member code', 'member sign-in', 'auth options', 'upkeep preview', 'admin audit',
     'admin email usage', 'member read (/me)', 'member refused admin', 'outsider gets no code', 'outsider code not logged',
-    'no token on a member route', 'site /', 'site /sign-in', 'site bundle', 'media /health', 'admin sign-out', 'member sign-out']) {
+    'no token on a member route', 'site /', 'site /sign-in', 'site bundle', 'media /', 'admin sign-out', 'member sign-out']) {
     assert.ok(r.lines.some((l) => l.startsWith(`PASS ${step}`)), step);
   }
   assert.match(r.text, /auth options - passkeys=on, apple=off/);

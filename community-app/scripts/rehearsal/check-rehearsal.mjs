@@ -160,8 +160,10 @@ export async function main(env = process.env, out = (line) => console.log(line))
     else fail('site bundle', `${refs.length} entry chunk(s): rehearsal host ${names ? 'found' : 'missing'}, real host ${forbiddenHit ? 'found' : 'absent'}`);
 
     // 5. Media.
-    const mh = await req(B.media, '/health');
-    if (mh.status === 200) pass('media /health', 'HTTP 200'); else fail('media /health', `HTTP ${mh.status}`);
+    // The media Worker answers its health on GET / ({"ok":true,"service":"ifc-media",...}), as smoke-production.sh checks.
+    const mh = await req(B.media, '/');
+    const mOk = mh.status === 200 && mh.json?.ok === true && mh.json?.service === 'ifc-media';
+    if (mOk) pass('media /', 'HTTP 200, ifc-media ok'); else fail('media /', `HTTP ${mh.status}`);
 
     // 6. The upkeep itself, only when asked.
     if (String(env.RUN_UPKEEP) === 'true') {
