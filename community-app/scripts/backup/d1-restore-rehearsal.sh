@@ -36,6 +36,7 @@
 #                            R2 token with Object Read on the bucket. Required.
 #   WRANGLER                 wrangler command (default: wrangler on PATH). The workflow points it at 4.165.0.
 #   STRIP_SQLITE_SEQUENCE    1 (default) or 0: leave the dump's sqlite_sequence statements out and restore them after.
+#   COUNT_CHUNK              tables per row-count query (default 50; D1 refuses long compound SELECTs).
 set -euo pipefail
 umask 077
 
@@ -51,6 +52,8 @@ readonly PREFIX=d1-staging
 read -r -a WRANGLER_CMD <<< "${WRANGLER:-wrangler}"
 STRIP_SQLITE_SEQUENCE="${STRIP_SQLITE_SEQUENCE:-1}"
 [[ "$STRIP_SQLITE_SEQUENCE" =~ ^[01]$ ]] || { echo "::error::STRIP_SQLITE_SEQUENCE must be 0 or 1" >&2; exit 2; }
+COUNT_CHUNK="${COUNT_CHUNK:-50}"
+[[ "$COUNT_CHUNK" =~ ^[1-9][0-9]?$ ]] || { echo "::error::COUNT_CHUNK must be a whole number from 1 to 99" >&2; exit 2; }
 here="$(cd "$(dirname "$0")" && pwd)"
 
 work="$(mktemp -d)"
@@ -190,13 +193,24 @@ fi
 echo "5. Row counts in $TARGET"
 names="$(query tables "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT GLOB 'sqlite_*' AND name NOT GLOB '_cf_*' ORDER BY name" | jq -r '.name')" || exit 1
 [ -n "$names" ] || { echo "::error::$TARGET has no tables after the load" >&2; exit 1; }
-union=""
-while IFS= read -r t; do
-  lit=${t//\'/\'\'}
-  ident=${t//\"/\"\"}
-  union+="${union:+ UNION ALL }SELECT '$lit' AS t, COUNT(*) AS n FROM \"$ident\""
-done <<< "$names"
-counts="$(query counts "$union")" || exit 1
+# D1 refuses a compound SELECT with many UNION ALL terms ("too many terms in compound SELECT"), so count in chunks
+# of COUNT_CHUNK tables, each one SELECT of scalar subqueries: (SELECT COUNT(*) FROM "t") AS c0, c1, ...
+chunk="$COUNT_CHUNK"
+mapfile -t all_names <<< "$names"
+counts=""
+for ((i = 0; i < ${#all_names[@]}; i += chunk)); do
+  part=("${all_names[@]:i:chunk}")
+  cols=""
+  for k in "${!part[@]}"; do
+    ident=${part[$k]//\"/\"\"}
+    cols+="${cols:+, }(SELECT COUNT(*) FROM \"$ident\") AS c$k"
+  done
+  row="$(query "counts$i" "SELECT $cols")" || exit 1
+  for k in "${!part[@]}"; do
+    counts+="$(jq -c --arg t "${part[$k]}" --arg c "c$k" '{t: $t, n: .[$c]}' <<< "$row")"$'\n'
+  done
+done
+counts="${counts%$'\n'}"
 printf '%s\n' "$counts" | jq -r '"\(.t)\t\(.n)"' | awk -F '\t' '{ printf "%-40s %s\n", $1, $2 }'
 total_tables=$(printf '%s\n' "$counts" | grep -c .)
 total_rows=$(printf '%s\n' "$counts" | jq -s 'map(.n) | add')
