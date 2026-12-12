@@ -25,9 +25,9 @@ export async function applyViewAs(request, env, actor) {
   return Object.freeze({ id: actor.id, role: 'member', signedIn: true, viewAs: want });
 }
 
-// Audit M3: a session is also refused once it is SESSION_MAX_DAYS old (default 30), counted from when it was made, however
+// Audit M3: a session is also refused once it is SESSION_MAX_DAYS old (default 90, the owner's choice), counted from when it was made, however
 // often it was renewed. The rolling renewal never moves expires_at past that point, so a stolen token can't be kept alive.
-export const DEFAULT_SESSION_MAX_DAYS = 30;
+export const DEFAULT_SESSION_MAX_DAYS = 90;
 export function sessionMaxDays(env) {
   const n = Number(env?.SESSION_MAX_DAYS);
   return Number.isFinite(n) && n > 0 ? n : DEFAULT_SESSION_MAX_DAYS;

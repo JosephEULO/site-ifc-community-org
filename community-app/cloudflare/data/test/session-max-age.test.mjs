@@ -1,4 +1,4 @@
-// Audit M3: sessions roll forward 30 days at a time, but no session lives past SESSION_MAX_DAYS (default 30) from when it
+// Audit M3: sessions roll forward 30 days at a time, but no session lives past SESSION_MAX_DAYS (default 90) from when it
 // was made, however often it was renewed. An ended session (idle, or past that age) answers "session_expired" on a route
 // that needs sign-in, so the app can send the member to sign in again; public routes still answer as for a visitor.
 import { test, before, after } from 'node:test';
@@ -30,11 +30,11 @@ before(async () => {
 });
 after(async () => { await w?.mf.dispose(); await w7?.mf.dispose(); });
 
-test('sessionMaxDays: 30 by default; a positive number when set; junk falls back to 30', () => {
-  assert.equal(DEFAULT_SESSION_MAX_DAYS, 30);
-  assert.equal(sessionMaxDays({}), 30);
+test('sessionMaxDays: 90 by default; a positive number when set; junk falls back to 90', () => {
+  assert.equal(DEFAULT_SESSION_MAX_DAYS, 90);
+  assert.equal(sessionMaxDays({}), 90);
   assert.equal(sessionMaxDays({ SESSION_MAX_DAYS: '7' }), 7);
-  for (const bad of ['', '0', '-3', 'abc', undefined]) assert.equal(sessionMaxDays({ SESSION_MAX_DAYS: bad }), 30, String(bad));
+  for (const bad of ['', '0', '-3', 'abc', undefined]) assert.equal(sessionMaxDays({ SESSION_MAX_DAYS: bad }), 90, String(bad));
   assert.equal(sessionHardEnd({ SESSION_MAX_DAYS: '1' }, '2026-01-01T00:00:00.000Z'), '2026-01-02T00:00:00.000Z');
 });
 
@@ -48,7 +48,7 @@ test('a fresh session works and is not touched', async () => {
 });
 
 test('a session older than the maximum is refused even though it was renewed (expires_at still ahead)', async () => {
-  const p = await person(w, { createdDaysAgo: 31, expiresInDays: 25 });
+  const p = await person(w, { createdDaysAgo: 91, expiresInDays: 25 });
   const r = await w.call('/me', { token: p.token });
   assert.equal(r.status, 401);
   assert.equal(r.body.error, 'session_expired');
@@ -59,7 +59,7 @@ test('a session older than the maximum is refused even though it was renewed (ex
 });
 
 test('an ended session still reads public routes as a visitor', async () => {
-  const p = await person(w, { createdDaysAgo: 40 });
+  const p = await person(w, { createdDaysAgo: 95 });
   const r = await w.call('/health', { token: p.token });
   assert.equal(r.status, 200);
 });
@@ -76,8 +76,8 @@ test('no token at all is still sign_in_needed', async () => {
 });
 
 test('the rolling renewal never moves expires_at past created_at + SESSION_MAX_DAYS', async () => {
-  // Made 20 days ago, 5 days left: a renewal would give now + 30 days, but the cap is created + 30 = 10 days from now.
-  const p = await person(w, { createdDaysAgo: 20, expiresInDays: 5 });
+  // Made 80 days ago, 5 days left: a renewal would give now + 30 days, but the cap is created + 90 = 10 days from now.
+  const p = await person(w, { createdDaysAgo: 80, expiresInDays: 5 });
   assert.equal((await w.call('/me', { token: p.token })).status, 200);
   const s = await session(w, p);
   assert.equal(s.expires_at, sessionHardEnd({}, s.created_at));
@@ -94,7 +94,7 @@ test('SESSION_MAX_DAYS is read from the environment', async () => {
 test('presence refuses a session past the maximum', async () => {
   const env = { DB: w.db };
   const ok = await person(w, { createdDaysAgo: 2 });
-  const old = await person(w, { createdDaysAgo: 45, expiresInDays: 10 });
+  const old = await person(w, { createdDaysAgo: 95, expiresInDays: 10 });
   assert.equal(await memberFor(env, ok.token), ok.id);
   assert.equal(await memberFor(env, old.token), null);
 });
