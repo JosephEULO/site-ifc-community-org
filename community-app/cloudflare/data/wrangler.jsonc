@@ -106,9 +106,9 @@
       "workers_dev": true,
       "routes": [],
       "d1_databases": [
-        // D1 "ifc-community-rehearsal": the coordinator creates it and pastes its id here (the workflow refuses the
-        // all-zero placeholder). The schema and data come from the staging backup, loaded by the coordinator, never here.
-        { "binding": "DB", "database_name": "ifc-community-rehearsal", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+        // D1 "ifc-community-rehearsal" (created 2026-12-12 by the coordinator). The schema and data come from the staging
+        // backup, loaded by the coordinator, never by a deploy. The workflow refuses the all-zero placeholder.
+        { "binding": "DB", "database_name": "ifc-community-rehearsal", "database_id": "d414d711-8da3-4f2a-ba45-75f2c6a223d8", "migrations_dir": "migrations" }
         // No FRONT_DB: the front site's sign-up cards are staging's (and later production's) job, never the rehearsal's.
       ],
       "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ifc-media-rehearsal" }],

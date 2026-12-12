@@ -31,14 +31,37 @@ Hosts:
 1. Create D1 `ifc-community-rehearsal` and R2 `ifc-media-rehearsal`. Load the staging backup and apply `0034`/`0035`. Copy the media objects.
 2. **Before any Worker touches the copy**, run `neutralize-outboxes.sql`, then `synthetic-testers.sql`:
    `npx wrangler d1 execute ifc-community-rehearsal --remote --file cloudflare/data/rehearsal/neutralize-outboxes.sql`
-3. Paste the rehearsal `database_id` into `env.rehearsal` in `cloudflare/data/wrangler.jsonc` (a one-line PR). The workflow refuses the all-zero placeholder.
-4. Create the Pages project `ifc-community-rehearsal` (direct upload, production branch `main`).
-5. GitHub: create the environment `rehearsal` (deployment branches: `main` only) with:
-   - `CLOUDFLARE_API_TOKEN`: account permissions Workers Scripts Edit, Cloudflare Pages Edit and Cloudflare Images Edit. No zone permissions (workers.dev only). No D1 or R2 edit (binding by id needs neither).
-   - `CLOUDFLARE_ACCOUNT_ID`.
-
-   Cloudflare tokens cannot be limited to named Workers. The limit is the workflow, which only ever deploys `--env rehearsal`.
+3. The rehearsal `database_id` (`d414d711-8da3-4f2a-ba45-75f2c6a223d8`) is already in `env.rehearsal` in `cloudflare/data/wrangler.jsonc`. The workflow refuses the all-zero placeholder.
+4. Create the Pages project `ifc-community-rehearsal` (direct upload, production branch `main`), and confirm the workers.dev subdomain is `josepheulo72`.
+5. The owner makes the token and the GitHub environment (steps below).
 6. Run **deploy-rehearsal** from the Actions tab with the full sha. Leave `oauth_providers` empty unless the OAuth setup below is done.
+
+## Owner: the rehearsal token and GitHub environment
+
+**A. Make the Cloudflare token** (dash.cloudflare.com):
+1. Click your profile icon (top right), then **My Profile**.
+2. Click **API Tokens** on the left, then **Create Token**.
+3. Scroll to **Custom token** and click **Get started**.
+4. **Token name:** `ifc-rehearsal-deploy`.
+5. Under **Permissions**, set the first row to **Account**, **Workers Scripts**, **Edit**.
+6. Click **+ Add more**. Set the row to **Account**, **Cloudflare Pages**, **Edit**.
+7. Click **+ Add more**. Set the row to **Account**, **Cloudflare Images**, **Edit**.
+8. Add nothing else: no **Zone** rows, no **D1**, no **R2**.
+9. Under **Account Resources**, choose **Include** and your account.
+10. Leave **Client IP Address Filtering** empty. Optionally, set **TTL** to end after the rehearsal.
+11. Click **Continue to summary**, check that it lists exactly the three permissions, then click **Create Token**.
+12. Copy the token now; it is shown only once. Keep the page open for step B.
+13. Copy your **Account ID** too. It is on the right of any domain's **Overview** page, or in the Workers & Pages overview.
+
+**B. Make the GitHub environment** (github.com, the repository):
+1. Open **Settings**, then **Environments** on the left, then **New environment**.
+2. Name it `rehearsal` and click **Configure environment**.
+3. Under **Deployment branches and tags**, choose **Selected branches and tags**, click **Add deployment branch or tag rule**, type `main`, and click **Add rule**.
+4. Under **Environment secrets**, click **Add environment secret**. Name `CLOUDFLARE_API_TOKEN`, value the token from A12, then **Add secret**.
+5. Click **Add environment secret** again. Name `CLOUDFLARE_ACCOUNT_ID`, value the id from A13, then **Add secret**.
+6. Do not reuse the `production` token. When the rehearsal is over, delete the token (Cloudflare → API Tokens → … → **Delete**) and this environment.
+
+Cloudflare tokens cannot be limited to named Workers: this token could edit any Worker in the account. The limit is the workflow, which only ever deploys `--env rehearsal` and Pages `ifc-community-rehearsal` (checked by `test/rehearsal-config.test.mjs`).
 
 The repository's existing `CLOUDFLARE_API_TOKEN` ("Edit Cloudflare Workers" template plus Images Edit, per `cloudflare-media.yml`) would deploy the Workers. But that template has no Pages permission, so it can't run the Pages step. The `production` environment's token is production-only and is not reused.
 
