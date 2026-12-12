@@ -1554,7 +1554,7 @@
         }
       },
       "turnstile": {
-        "about": "The quiet “I’m human” check on sign-up, sign-in, password reset, new posts and comments. Free. Make a widget for ifc-staging.pages.dev and localhost in Managed mode, save both keys, then switch Turnstile on in Admin, Modules. Last, put the same secret key in Supabase (Authentication, Attack Protection, Enable CAPTCHA protection, Cloudflare Turnstile).",
+        "about": "The quiet “I’m human” check on sign-up, sign-in, password reset, new posts and comments. Free. Make a widget for your site address (e.g. community.theindiefilmcollective.org) and localhost in Managed mode, save both keys, then switch Turnstile on in Admin, Modules. Last, put the same secret key in Supabase (Authentication, Attack Protection, Enable CAPTCHA protection, Cloudflare Turnstile).",
         "links": {
           "0": "Cloudflare: Turnstile widgets",
           "1": "Supabase: CAPTCHA protection"
@@ -1817,7 +1817,7 @@
         "link": "OneSignal dashboard",
         "steps": {
           "0": "Sign up for OneSignal’s free plan and create an app named IFC staging.",
-          "1": "Set up Web push with Custom Code and the site address https://ifc-staging.pages.dev.",
+          "1": "Set up Web push with Custom Code and your site address (e.g. https://community.theindiefilmcollective.org).",
           "2": "Open Settings, Keys & IDs and copy the OneSignal App ID."
         }
       },
@@ -1848,7 +1848,7 @@
         "link": "Cloudflare: Turnstile",
         "steps": {
           "0": "Open Turnstile and click Add widget. Name it IFC staging.",
-          "1": "Add the hostnames ifc-staging.pages.dev and localhost, choose Managed, then Create.",
+          "1": "Add your site address (e.g. community.theindiefilmcollective.org) and localhost as hostnames, choose Managed, then Create.",
           "2": "Copy the Site Key (it starts with 0x)."
         }
       },
@@ -1901,7 +1901,7 @@
         "problem": "Paste only the token from the Web Analytics snippet: the letters and digits after \"token\":, without the quotes.",
         "link": "Cloudflare: Web Analytics",
         "steps": {
-          "0": "Click Add a site, type ifc-staging.pages.dev, then Done.",
+          "0": "Click Add a site, type your site address (e.g. community.theindiefilmcollective.org), then Done.",
           "1": "On the site’s card, click Manage site.",
           "2": "In the snippet, copy only the value after \"token\": (without the quotes).",
           "3": "Don’t also switch on Web Analytics in the Pages project."

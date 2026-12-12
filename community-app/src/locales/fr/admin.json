@@ -1554,7 +1554,7 @@
         }
       },
       "turnstile": {
-        "about": "La vérification discrète « Je suis humain » à l’inscription, à la connexion, à la réinitialisation du mot de passe et sur les nouvelles publications et commentaires. Gratuit. Créez un widget pour ifc-staging.pages.dev et localhost en mode Managed, enregistrez les deux clés, puis activez Turnstile dans Administration, Modules. Enfin, mettez la même clé secrète dans Supabase (Authentication, Attack Protection, Enable CAPTCHA protection, Cloudflare Turnstile).",
+        "about": "La vérification discrète « Je suis humain » à l’inscription, à la connexion, à la réinitialisation du mot de passe et sur les nouvelles publications et commentaires. Gratuit. Créez un widget pour l’adresse de votre site (par ex. community.theindiefilmcollective.org) et localhost en mode Managed, enregistrez les deux clés, puis activez Turnstile dans Administration, Modules. Enfin, mettez la même clé secrète dans Supabase (Authentication, Attack Protection, Enable CAPTCHA protection, Cloudflare Turnstile).",
         "links": {
           "0": "Cloudflare : widgets Turnstile",
           "1": "Supabase : protection CAPTCHA"
@@ -1817,7 +1817,7 @@
         "link": "Tableau de bord OneSignal",
         "steps": {
           "0": "Inscrivez-vous à l’offre gratuite de OneSignal et créez une app nommée IFC staging.",
-          "1": "Configurez Web push avec Custom Code et l’adresse du site https://ifc-staging.pages.dev.",
+          "1": "Configurez Web push avec Custom Code et l’adresse de votre site (par ex. https://community.theindiefilmcollective.org).",
           "2": "Ouvrez Settings, Keys & IDs et copiez le OneSignal App ID."
         }
       },
@@ -1848,7 +1848,7 @@
         "link": "Cloudflare : Turnstile",
         "steps": {
           "0": "Ouvrez Turnstile et cliquez sur Add widget. Nommez-le IFC staging.",
-          "1": "Ajoutez les noms d’hôte ifc-staging.pages.dev et localhost, choisissez Managed, puis Create.",
+          "1": "Ajoutez comme noms d’hôte l’adresse de votre site (par ex. community.theindiefilmcollective.org) et localhost, choisissez Managed, puis Create.",
           "2": "Copiez la Site Key (elle commence par 0x)."
         }
       },
@@ -1901,7 +1901,7 @@
         "problem": "Collez uniquement le jeton de l’extrait Web Analytics : les lettres et chiffres après \"token\":, sans les guillemets.",
         "link": "Cloudflare : Web Analytics",
         "steps": {
-          "0": "Cliquez sur Add a site, tapez ifc-staging.pages.dev, puis Done.",
+          "0": "Cliquez sur Add a site, tapez l’adresse de votre site (par ex. community.theindiefilmcollective.org), puis Done.",
           "1": "Sur la carte du site, cliquez sur Manage site.",
           "2": "Dans l’extrait, copiez uniquement la valeur après \"token\": (sans les guillemets).",
           "3": "N’activez pas aussi Web Analytics dans le projet Pages."
