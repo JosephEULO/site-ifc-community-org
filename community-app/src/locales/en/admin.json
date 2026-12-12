@@ -1405,13 +1405,23 @@
       "workers_ai": "Cloudflare Workers AI",
       "openrouter": "OpenRouter free models",
       "anthropic": "The Claude API",
-      "openai": "OpenAI"
+      "openai": "OpenAI",
+      "regolo": "Regolo.ai",
+      "alibaba": "Alibaba Model Studio",
+      "scaleway": "Scaleway",
+      "cohere": "Cohere (trial)",
+      "nvidia": "NVIDIA NIM"
     },
     "about": {
       "gemini": "Free tier. Use a key from a Google project with billing turned off: with billing on, Google charges instead of saying the free use is up. Google may use members’ questions to improve its products.",
       "groq": "Free plan, about 1,000 answers a day. Doesn’t keep questions by default.",
       "workers_ai": "10,000 free units a day, shared with translation. Free only on Cloudflare’s Workers Free plan: on Workers Paid, use past that is billed. Cloudflare doesn’t train on questions.",
-      "openrouter": "50 free answers a day. Keep model training off in OpenRouter’s privacy settings, so only free models that don’t train are used."
+      "openrouter": "50 free answers a day. Keep model training off in OpenRouter’s privacy settings, so only free models that don’t train are used.",
+      "regolo": "Free 30-day trial, no card. Runs in the EU and keeps no questions.",
+      "alibaba": "Free quota per model for new accounts (Singapore). When one model’s free quota is used up it rests for a day.",
+      "scaleway": "One-time 1,000,000 free tokens, then it bills instead of stopping. Runs in the EU and keeps no questions. The switcher stops using it at the monthly token budget (SCALEWAY_TOKEN_BUDGET_MONTH).",
+      "cohere": "Trial key with small limits. Asked only in AI test spaces, or on dev.",
+      "nvidia": "Free developer access. Asked only in AI test spaces, or on dev."
     },
     "chip": {
       "answering": "Answering now",
@@ -1444,11 +1454,40 @@
       "gemini": "A Gemini model name starts with gemini-, like gemini-3.5-flash.",
       "groq": "A Groq model name is written like openai/gpt-oss-120b.",
       "workers_ai": "A Workers AI model name starts with @cf/, like @cf/meta/llama-3.3-70b-instruct-fp8-fast.",
-      "openrouter": "Use openrouter/free or a model name ending in :free, so OpenRouter never charges."
+      "openrouter": "Use openrouter/free or a model name ending in :free, so OpenRouter never charges.",
+      "regolo": "A Regolo model name is written like gpt-oss-20b.",
+      "alibaba": "An Alibaba model name is written like qwen-flash.",
+      "scaleway": "A Scaleway model name is written like mistral-small-3.2-24b-instruct-2506.",
+      "cohere": "A Cohere model name is written like command-r7b-12-2024.",
+      "nvidia": "An NVIDIA model name is written like meta/llama-3.1-8b-instruct."
     },
     "eachOnce": "List each free AI once.",
     "onlySuperAdmin": "Only the Super Admin changes the free AI switcher.",
-    "needsDataService": "The free AI switcher needs the Cloudflare data service."
+    "needsDataService": "The free AI switcher needs the Cloudflare data service.",
+    "note": {
+      "gemini": "Gemini’s free tier may use prompts for training.",
+      "openrouter": "OpenRouter free models may use prompts for training.",
+      "regolo": "Trial ends after 30 days.",
+      "alibaba": "Turn on Free Quota Only in Alibaba’s console first, or it bills automatically.",
+      "scaleway": "Paid backup (EU, private) — set a spending cap in Scaleway too.",
+      "cohere": "Testing only — not for member content in public spaces.",
+      "nvidia": "Testing only — test accounts only. NVIDIA keeps what you send to improve its AI; never real member content."
+    },
+    "budget": "{{used}} of {{limit}} tokens used this month.",
+    "budgetReached": "Budget reached: not used again until next month.",
+    "trialEnded": "Trial ended? It failed 3 times in a row. Check your Regolo account.",
+    "test": {
+      "title": "Test AIs",
+      "intro": "For trying things out only. They answer only while this is on, and only in a private group marked below as an AI test space, or on dev. Never in normal spaces on the live site.",
+      "envAllowed": "This is a dev copy: while they’re on, the test AIs may answer anywhere here.",
+      "envLive": "This is the live site: the test AIs only answer in the marked test spaces.",
+      "turnOn": "Turn on the test AIs",
+      "spaces": "AI test spaces",
+      "spacesHelp": "Only private groups can be marked. Use them with test accounts.",
+      "noGroups": "No private groups yet.",
+      "markSpace": "Mark {{name}} as an AI test space",
+      "onlyPrivate": "Only a private group can be an AI test space."
+    }
   },
   "newTab": "(opens in a new tab)",
   "keysNotKept": "Preview: keys aren’t kept",

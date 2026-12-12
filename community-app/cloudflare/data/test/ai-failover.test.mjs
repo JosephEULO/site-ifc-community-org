@@ -18,6 +18,9 @@ const answers = {};
 const okOpenai = (text = 'Glad you asked.') => ({ body: { choices: [{ message: { content: text }, finish_reason: 'stop' }], usage: { prompt_tokens: 300, completion_tokens: 40 } } });
 const okGemini = (text = 'Hello from Gemini.') => ({ body: { candidates: [{ content: { parts: [{ text }] }, finishReason: 'STOP' }], usageMetadata: { promptTokenCount: 300, candidatesTokenCount: 40 } } });
 const okClaude = (text = 'Hello from Claude.') => ({ body: { stop_reason: 'end_turn', content: [{ type: 'text', text }], usage: { input_tokens: 300, output_tokens: 40 } } });
+/** The new AIs (migration 0035) have no key here, so they are never asked; the older tests keep Gemini first. */
+const NEW = ['regolo', 'alibaba', 'scaleway'];
+const ORDER = (...first) => [...first, ...NEW];
 const reset = () => {
   answers['generativelanguage.googleapis.com'] = () => okGemini();
   answers['api.groq.com'] = () => okOpenai('Hello from Groq.');
@@ -83,11 +86,16 @@ test('the switch starts off, and while it is off the site asks only the provider
   assert.equal(s.status, 200);
   assert.equal(s.body.on, false);
   assert.equal(s.body.allowPaid, false);
+  // Migration 0035's default order: Workers AI first, Scaleway (the paid backup) last.
   assert.deepEqual(s.body.providers.map((p) => [p.id, p.model, p.on, p.connected]), [
-    ['gemini', 'gemini-3.5-flash', true, true], ['groq', 'openai/gpt-oss-120b', true, true],
-    ['workers_ai', '@cf/meta/llama-3.3-70b-instruct-fp8-fast', true, true], ['openrouter', 'openrouter/free', true, true],
+    ['workers_ai', '@cf/meta/llama-3.3-70b-instruct-fp8-fast', true, true], ['groq', 'openai/gpt-oss-120b', true, true],
+    ['regolo', 'gpt-oss-20b', true, false], ['alibaba', 'qwen-flash', true, false],
+    ['gemini', 'gemini-3.5-flash', true, true], ['openrouter', 'openrouter/free', true, true],
+    ['scaleway', 'mistral-small-3.2-24b-instruct-2506', true, false],
   ]);
-  assert.deepEqual(s.body.providers[2].keyNames, ['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_AI_TOKEN']);
+  assert.deepEqual(s.body.providers[0].keyNames, ['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_AI_TOKEN']);
+  assert.deepEqual(s.body.test.providers.map((p) => [p.id, p.connected]), [['cohere', false], ['nvidia', false]]);
+  assert.equal(s.body.test.on, false);
   assert.equal(JSON.stringify(s.body).includes('gm-test'), false, 'no key value is ever answered');
   calls.length = 0;
   const { r } = await chat(ana);
@@ -102,22 +110,25 @@ test('only the Super Admin sees and changes the switcher, and every value is che
   assert.equal((await post(ana, '/ai-failover', { allowPaid: true })).status, 403);
   const errs = async (body) => (await post(admin, '/ai-failover', body)).body.errors;
   assert.deepEqual(await errs({ order: ['gemini', 'groq'] }), ['List each free AI once.']);
-  assert.deepEqual(await errs({ order: ['gemini', 'gemini', 'groq', 'openrouter'] }), ['List each free AI once.']);
-  assert.deepEqual(await errs({ order: ['anthropic', 'groq', 'workers_ai', 'openrouter'] }), ['List each free AI once.']);
-  assert.deepEqual(await errs({ skipped: ['anthropic'] }), ['Only a free AI can be skipped.']);
+  assert.deepEqual(await errs({ order: ORDER('gemini', 'gemini', 'groq', 'openrouter') }), ['List each free AI once.']);
+  assert.deepEqual(await errs({ order: ORDER('anthropic', 'groq', 'workers_ai', 'openrouter') }), ['List each free AI once.']);
+  assert.deepEqual(await errs({ order: ['gemini', 'groq', 'workers_ai', 'openrouter'] }), ['List each free AI once.'], 'the new AIs must be listed too');
+  assert.deepEqual(await errs({ skipped: ['anthropic'] }), ['Only a free or test AI can be skipped.']);
   assert.deepEqual(await errs({ allowPaid: 'yes' }), ['Allow paid is on or off.']);
   assert.deepEqual(await errs({ models: { openrouter: 'meta-llama/llama-3.3-70b-instruct' } }), ['Use openrouter/free or a model name ending in :free, so OpenRouter never charges.']);
   assert.deepEqual(await errs({ models: { workers_ai: 'llama' } }), [MODEL_RULES.workers_ai[1]]);
-  assert.deepEqual(await errs({ models: { anthropic: 'claude-haiku-5-5' } }), ['Only a free AI’s model is set here.']);
-  const ok = await post(admin, '/ai-failover', { order: ['groq', 'gemini', 'workers_ai', 'openrouter'], models: { openrouter: 'google/gemma-4-31b-it:free' } });
+  assert.deepEqual(await errs({ models: { anthropic: 'claude-haiku-5-5' } }), ['Only a free or test AI’s model is set here.']);
+  assert.deepEqual(await errs({ testOn: 'yes' }), ['The test AIs are on or off.']);
+  const ok = await post(admin, '/ai-failover', { order: ORDER('groq', 'gemini', 'workers_ai', 'openrouter'), models: { openrouter: 'google/gemma-4-31b-it:free', regolo: 'qwen3.5-9b' } });
   assert.equal(ok.status, 200, JSON.stringify(ok.body));
-  assert.deepEqual(ok.body.providers.map((p) => p.id), ['groq', 'gemini', 'workers_ai', 'openrouter']);
+  assert.deepEqual(ok.body.providers.map((p) => p.id), ORDER('groq', 'gemini', 'workers_ai', 'openrouter'));
   assert.equal(ok.body.providers[3].model, 'google/gemma-4-31b-it:free');
+  assert.equal(ok.body.providers[4].model, 'qwen3.5-9b', 'a new AI’s model is kept in the JSON models');
   const audit = await one("select area, summary, before, after from audit_log where summary = 'Changed the free AI switcher' order by id desc limit 1");
   assert.equal(audit.area, 'ai');
-  assert.deepEqual(JSON.parse(audit.before).order, ['gemini', 'groq', 'workers_ai', 'openrouter']);
-  assert.deepEqual(JSON.parse(audit.after).order, ['groq', 'gemini', 'workers_ai', 'openrouter']);
-  await post(admin, '/ai-failover', { order: ['gemini', 'groq', 'workers_ai', 'openrouter'], models: { openrouter: 'openrouter/free' } });
+  assert.deepEqual(JSON.parse(audit.before).order, ['workers_ai', 'groq', 'regolo', 'alibaba', 'gemini', 'openrouter', 'scaleway']);
+  assert.deepEqual(JSON.parse(audit.after).order, ORDER('groq', 'gemini', 'workers_ai', 'openrouter'));
+  await post(admin, '/ai-failover', { order: ORDER('gemini', 'groq', 'workers_ai', 'openrouter'), models: { openrouter: 'openrouter/free', regolo: 'gpt-oss-20b' } });
 });
 
 test('switched on: Gemini answers first, and a free AI’s answer costs nothing', async () => {

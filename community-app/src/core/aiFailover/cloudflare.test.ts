@@ -8,7 +8,7 @@ type Answer = { status?: number; body: unknown };
 let calls: { url: string; method: string; body: unknown }[] = [];
 let script: Record<string, Answer> = {};
 const me = { member: { id: 'p1', platformRole: 'super_admin' }, spaceIds: [], labApplication: 'not_applied' } as unknown as Viewer;
-const status = { on: false, allowPaid: false, providers: [], paid: [], log: [] };
+const status = { on: false, allowPaid: false, providers: [], paid: [], log: [], test: { on: false, envAllowed: false, providers: [], spaces: [], groups: [] } };
 
 beforeEach(() => {
   vi.stubEnv('VITE_DATA_URL', 'https://api.test');
@@ -35,6 +35,14 @@ describe('free AI switcher on the data service', () => {
     script['POST /ai-failover/wake'] = { body: status };
     expect((await cf.wakeAiFailover(me)).ok).toBe(true);
     expect(calls.at(-1)!.url).toBe('/ai-failover/wake');
+  });
+
+  it('marks an AI test space at /ai-failover/test-space', async () => {
+    script['POST /ai-failover/test-space'] = { body: status };
+    expect((await cf.setAiTestSpace(me, 'g1', true)).ok).toBe(true);
+    expect(calls.at(-1)).toEqual({ url: '/ai-failover/test-space', method: 'POST', body: { spaceId: 'g1', on: true } });
+    script['POST /ai-failover/test-space'] = { status: 400, body: { error: 'refused', errors: ['Only a private group can be an AI test space.'] } };
+    expect(await cf.setAiTestSpace(me, 'g2', true)).toEqual({ ok: false, errors: ['Only a private group can be an AI test space.'] });
   });
 
   it('passes on the data service’s refusal, and reads nothing for someone else', async () => {
