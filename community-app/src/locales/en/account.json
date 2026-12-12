@@ -62,7 +62,8 @@
     "signingIn": "Signing in…",
     "codeIntro": "Enter your email and we'll send you a code to sign in. No password needed.",
     "sendCode": "Email me a code",
-    "sending": "Sending…"
+    "sending": "Sending…",
+    "sessionExpired": "For your security, you were signed out. Sign in again to pick up where you left off."
   },
   "JoinPage": {
     "almostThere": "Almost there",

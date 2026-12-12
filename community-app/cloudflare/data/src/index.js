@@ -88,7 +88,11 @@ export default {
       if (actor.viewAs && request.method !== 'GET' && !VIEW_AS_READS.has(route.path)) {
         return send(json({ error: 'viewing_as', errors: [actor.viewAs === 'visitor' ? "You're viewing the site as a visitor. Exit View as to make changes." : "You're viewing the site as a member. Exit View as to make changes."] }, 403));
       }
-      if (!route.allow(actor)) return send(json({ error: actor.signedIn ? 'forbidden' : 'sign_in_needed' }, actor.signedIn ? 403 : 401));
+      if (!route.allow(actor)) {
+        // Audit M3: the token's session has ended (idle, or past SESSION_MAX_DAYS). The app asks the member to sign in again.
+        if (actor.sessionExpired) return send(json({ error: 'session_expired', errors: ['For your security, you were signed out. Sign in again to pick up where you left off.'] }, 401));
+        return send(json({ error: actor.signedIn ? 'forbidden' : 'sign_in_needed' }, actor.signedIn ? 403 : 401));
+      }
       return send(await route.handler({ request, env, url, params, actor }));
     } catch (e) {
       if (e instanceof HttpError) return send(json({ error: e.code }, e.status));

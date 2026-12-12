@@ -62,7 +62,8 @@
     "signingIn": "Entrando…",
     "codeIntro": "Digite seu e-mail e enviaremos um código para você entrar. Sem senha.",
     "sendCode": "Enviar um código",
-    "sending": "Enviando…"
+    "sending": "Enviando…",
+    "sessionExpired": "Para sua segurança, você foi desconectado. Entre de novo para continuar de onde parou."
   },
   "JoinPage": {
     "almostThere": "Quase lá",
