@@ -4,6 +4,7 @@ import { randomToken, keyedHash } from './crypto.js';
 import { moduleOn } from '../modules.js';
 import { HttpError } from '../http.js';
 import { handleFromName, nextFreeHandle } from '../rules/profile.js';
+import { sendTransactionalEmail } from '../email.js';
 
 export const SESSION_DAYS = 30;
 const iso = (msFromNow = 0) => new Date(Date.now() + msFromNow).toISOString();
@@ -140,19 +141,16 @@ export function allowedRedirect(env, value) {
 }
 
 export async function sendCodeEmail(env, email, code) {
-  if (!env.BREVO_API_KEY || !env.BREVO_SENDER_EMAIL) throw new HttpError(503, 'email_not_set_up');
-  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
-    method: 'POST',
-    headers: { 'api-key': env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({
-      sender: { email: env.BREVO_SENDER_EMAIL, name: env.BREVO_SENDER_NAME || 'Indie Film Collective' },
-      to: [{ email }],
-      subject: `${code} is your Indie Film Collective sign-in code`,
-      textContent: `Your sign-in code is ${code}\n\nIt works for 10 minutes. If you didn't ask for it, you can ignore this email.`,
-      htmlContent: `<p>Your sign-in code is</p><p style="font-size:28px;font-weight:bold;letter-spacing:4px">${code}</p>` +
-        `<p>It works for 10 minutes. If you didn't ask for it, you can ignore this email.</p>`,
-      tags: ['sign-in-code'],
-    }),
+  // Brevo first; then the fallbacks listed in EMAIL_FALLBACK (src/email.js).
+  const r = await sendTransactionalEmail(env, {
+    kind: 'sign-in-code',
+    to: { email },
+    subject: `${code} is your Indie Film Collective sign-in code`,
+    text: `Your sign-in code is ${code}\n\nIt works for 10 minutes. If you didn't ask for it, you can ignore this email.`,
+    html: `<p>Your sign-in code is</p><p style="font-size:28px;font-weight:bold;letter-spacing:4px">${code}</p>` +
+      `<p>It works for 10 minutes. If you didn't ask for it, you can ignore this email.</p>`,
+    tags: ['sign-in-code'],
   });
-  if (!res.ok) throw new HttpError(502, 'email_failed');
+  if (r.outcome === 'not_configured') throw new HttpError(503, 'email_not_set_up');
+  if (r.outcome !== 'sent') throw new HttpError(502, 'email_failed');
 }

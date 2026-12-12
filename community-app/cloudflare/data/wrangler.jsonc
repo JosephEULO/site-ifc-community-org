@@ -55,6 +55,9 @@
       "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ifc-media-staging" }],
       "durable_objects": { "bindings": [{ "name": "PRESENCE", "class_name": "PresenceRoom" }] },
       "migrations": [{ "tag": "v1-presence", "new_sqlite_classes": ["PresenceRoom"] }],
+      // Cloudflare Email Service (src/email.js): the fallback sender for transactional email (sign-in codes, invites,
+      // notices), only from the Brevo sender address. theindiefilmcollective.org is onboarded for Email Sending (Workers Paid).
+      "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["support@theindiefilmcollective.org"] }],
       "routes": [{ "pattern": "api-staging.theindiefilmcollective.org", "custom_domain": true }],
       // Emails, newsletter and pushes every minute; guide jobs every 10 minutes; the daily upkeep at 9:00 UTC (only while
       // DAILY_UPKEEP is "on"). The free plan allows 5 crons per account, so the old scheduler Worker's 3 crons are
@@ -73,7 +76,13 @@
         "DAILY_UPKEEP": "off",
         "PASSKEY_RP_ID": "theindiefilmcollective.org",
         "PASSKEY_ORIGINS": "https://community.theindiefilmcollective.org",
-        "APPLE_CALLBACK_URL": "https://api-staging.theindiefilmcollective.org/auth/apple/callback"
+        "APPLE_CALLBACK_URL": "https://api-staging.theindiefilmcollective.org/auth/apple/callback",
+        // Transactional email senders (src/email.js); the newsletter always goes through Brevo. EMAIL_PRIMARY sends first:
+        // "brevo" (default) or "cloudflare" (then Brevo is the backup). EMAIL_FALLBACK: further senders tried in order when
+        // the primary fails (down, 5xx, 429, day used up, no key), each skipped until ready ("cloudflare": the EMAIL
+        // binding above; "resend": the RESEND_API_KEY secret, not set up). Empty = no fallback.
+        "EMAIL_PRIMARY": "brevo",
+        "EMAIL_FALLBACK": "cloudflare"
       }
     },
     // PRODUCTION (DEV-PROD-001 Phase 0 step 3). Deployed only by .github/workflows/deploy-production.yml (manual, owner
@@ -93,6 +102,9 @@
       // Its own PresenceRoom namespace: a new Worker name gives a new Durable Object namespace, starting empty (D5).
       "durable_objects": { "bindings": [{ "name": "PRESENCE", "class_name": "PresenceRoom" }] },
       "migrations": [{ "tag": "v1-presence", "new_sqlite_classes": ["PresenceRoom"] }],
+      // Cloudflare Email Service (src/email.js): the fallback sender for transactional email (sign-in codes, invites,
+      // notices), only from the Brevo sender address. theindiefilmcollective.org is onboarded for Email Sending (Workers Paid).
+      "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["support@theindiefilmcollective.org"] }],
       "routes": [{ "pattern": "api.theindiefilmcollective.org", "custom_domain": true }],
       // CRONS DETACHED UNTIL CUTOVER (G3). Production declares no Cron Triggers, so the deployed Worker runs no scheduled
       // job (no emails, pushes, newsletter, guide jobs, front-site sign-up copy or daily upkeep) before cutover. At G3 a
@@ -120,6 +132,12 @@
         "PASSKEY_RP_ID": "theindiefilmcollective.org",
         "PASSKEY_ORIGINS": "https://community.theindiefilmcollective.org",
         "BREVO_SENDER_EMAIL": "support@theindiefilmcollective.org",
+        // Transactional email senders (src/email.js); the newsletter always goes through Brevo. EMAIL_PRIMARY sends first:
+        // "brevo" (default) or "cloudflare" (then Brevo is the backup). EMAIL_FALLBACK: further senders tried in order when
+        // the primary fails (down, 5xx, 429, day used up, no key), each skipped until ready ("cloudflare": the EMAIL
+        // binding above; "resend": the RESEND_API_KEY secret, not set up). Empty = no fallback.
+        "EMAIL_PRIMARY": "brevo",
+        "EMAIL_FALLBACK": "cloudflare",
         // PHASE 1 LOCK: the write-pause stays ON through Phase 1 and the rehearsal, so the empty production database
         // accepts no sign-ups, codes, uploads or any other write before the member data is imported (and its crons are
         // off anyway). Reads and /health still answer. Removed by a reviewed PR at G3 (cutover), never in the dashboard.
