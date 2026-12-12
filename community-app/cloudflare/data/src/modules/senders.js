@@ -56,6 +56,7 @@ import { intakeCard } from './onboarding.js';
 import { outreachRoutes } from './outreach.js';
 import { syncFrontSiteSignups } from './frontSiteSync.js';
 import { runListingArchive } from './listings.js';
+import { sendTransactionalEmail, fallbackOn, fallbackReady, storedMessageId, CLOUDFLARE_ID_PREFIX } from '../email.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const parse = (s) => { if (s == null) return null; if (typeof s !== 'string') return s; try { return JSON.parse(s); } catch { return null; } };
@@ -102,7 +103,9 @@ const nyMonday = (d = new Date()) => d.toLocaleDateString('en-US', { weekday: 'l
  */
 export async function brevoRoom(env) {
   const d = await env.DB.prepare('select sent, confirms, invites from newsletter_daily where day = ?1').bind(nyToday()).first();
-  const outbox = await env.DB.prepare("select count(*) as n from email_outbox where status = 'sent' and sent_at >= ?1").bind(nyDayStart()).first();
+  // Outbox emails Cloudflare sent (the fallback, src/email.js) don't use Brevo's allowance.
+  const outbox = await env.DB.prepare(`select count(*) as n from email_outbox where status = 'sent' and sent_at >= ?1
+    and (provider_message_id is null or provider_message_id not like ?2)`).bind(nyDayStart(), `${CLOUDFLARE_ID_PREFIX}%`).first();
   return 300 - ((d?.sent ?? 0) + (d?.confirms ?? 0) + (d?.invites ?? 0)) - (outbox?.n ?? 0);
 }
 
@@ -1099,7 +1102,7 @@ async function prepareEmail(env, row, data, site) {
  */
 export async function runEmailOutbox(env) {
   const cfg = brevoConfig(env);
-  if (!cfg) {
+  if (!cfg && !fallbackReady(env)) {
     const waiting = (await env.DB.prepare("select count(*) as n from email_outbox where status = 'queued'").first())?.n ?? 0;
     return { status: 503, body: { error: BREVO_NOT_CONNECTED, connected: false, waiting } };
   }
@@ -1112,7 +1115,8 @@ export async function runEmailOutbox(env) {
   const mark = (sql, ...binds) => env.DB.prepare(sql).bind(...binds).run();
   for (const row of rows) {
     if (stopped) break;
-    if (room <= 0) { stopped = 'Today’s 300 emails through Brevo are used up, so the rest wait for tomorrow.'; break; }
+    // Brevo's day is full: with the fallback on, the rest go through Cloudflare Email; otherwise they wait for tomorrow.
+    if (room <= 0 && !fallbackOn(env)) { stopped = 'Today’s 300 emails through Brevo are used up, so the rest wait for tomorrow.'; break; }
     if (!ALL_TEMPLATES.includes(row.template)) {
       await mark("update email_outbox set status = 'failed', last_error = ?2 where id = ?1 and status = 'queued'", row.id, 'Unknown email template.');
       results.push({ id: row.id, outcome: 'failed', error: 'Unknown email template.' });
@@ -1133,12 +1137,16 @@ export async function runEmailOutbox(env) {
       continue;
     }
     const email = renderEmail(row.template, data, { siteUrl: site });
-    const r = await brevoSend(cfg, { email: to }, email, { headers: email.listUnsubscribe ? { 'List-Unsubscribe': `<${email.listUnsubscribe}>` } : null, tags: [row.template] });
+    // Brevo first, Cloudflare Email when Brevo can't take it (src/email.js). The provider is kept in
+    // provider_message_id: Cloudflare's ids start with "cloudflare:".
+    const r = await sendTransactionalEmail(env, { kind: row.template, to: { email: to }, subject: email.subject, html: email.html, text: email.text,
+      headers: email.listUnsubscribe ? { 'List-Unsubscribe': `<${email.listUnsubscribe}>` } : null, tags: [row.template] }, { skipBrevo: !cfg || room <= 0 });
+    if (r.outcome === 'not_configured') r.outcome = 'retry';
     if (r.outcome === 'sent') {
       await mark("update email_outbox set status = 'sent', sent_at = ?2, provider_message_id = ?3, attempts = attempts + 1, last_error = null where id = ?1 and status = 'queued'",
-        row.id, nowIso(), r.messageId === null ? null : left(r.messageId, 200));
-      results.push({ id: row.id, outcome: 'sent', providerId: r.messageId });
-      room -= 1;
+        row.id, nowIso(), storedMessageId(r));
+      results.push({ id: row.id, outcome: 'sent', provider: r.provider, providerId: r.messageId });
+      if (r.provider === 'brevo') room -= 1;
       inARow = 0;
     } else if (r.outcome === 'failed') {
       await mark("update email_outbox set status = 'failed', last_error = ?2, attempts = attempts + 1 where id = ?1 and status = 'queued'", row.id, r.error.slice(0, 500));
@@ -1656,7 +1664,8 @@ async function onboardingInvite({ env, actor, request }) {
   const signupId = String(body?.signupId ?? '');
   if (!UUID.test(signupId)) return json({ error: 'That sign-up can’t be found.' }, 400);
   if (!isSuperAdmin(actor)) return json({ error: 'Only the Super Admin can send invites.' }, 403);
-  if ((await brevoRoom(env)) <= 0) return json({ error: 'Today’s 300 emails through Brevo are used up. Try again tomorrow.' }, 429);
+  const brevoFull = (await brevoRoom(env)) <= 0;
+  if (brevoFull && !fallbackReady(env)) return json({ error: 'Today’s 300 emails through Brevo are used up. Try again tomorrow.' }, 429);
   let l;
   try { l = await onboardingLinkFor(env, signupId, body.fresh === true); } catch (e) {
     if (e instanceof Refusal) return json({ error: e.message || 'That invite couldn’t be made.' }, 400);
@@ -1665,8 +1674,11 @@ async function onboardingInvite({ env, actor, request }) {
   const url = inviteLink(env.APP_ORIGIN, String(l.token ?? ''));
   if (!url || !l.email) return json({ error: 'The site’s address isn’t set, so the link can’t be made.' }, 500);
   const cfg = brevoConfig(env);
-  if (!cfg) return json({ error: 'Brevo isn’t connected yet (its keys go in the data service’s settings in the Cloudflare dashboard). Copy the invite link and send it yourself for now.' }, 503);
-  const sent = await brevoSend(cfg, { email: l.email, name: String(l.firstName ?? '') || null }, renderInviteEmail(String(l.firstName ?? ''), url), { tags: ['newsletter-confirm'] });
+  if (!cfg && !fallbackReady(env)) return json({ error: 'Brevo isn’t connected yet (its keys go in the data service’s settings in the Cloudflare dashboard). Copy the invite link and send it yourself for now.' }, 503);
+  // An invite the person asked for: transactional, so Cloudflare Email may take it when Brevo can't (src/email.js).
+  const invite = renderInviteEmail(String(l.firstName ?? ''), url);
+  const sent = await sendTransactionalEmail(env, { kind: 'onboarding-invite', to: { email: l.email, name: String(l.firstName ?? '') || null },
+    subject: invite.subject, html: invite.html, text: invite.text, tags: ['newsletter-confirm'] }, { skipBrevo: !cfg || brevoFull });
   if (sent.outcome !== 'sent') {
     console.error(`onboarding-invite: the invite wasn't sent. ${sent.error}`);
     return json({ error: 'Brevo didn’t take the email. Try again in a moment, or copy the invite link.' }, 502);
@@ -1675,7 +1687,8 @@ async function onboardingInvite({ env, actor, request }) {
   const [marked] = await env.DB.batch([
     env.DB.prepare(`update onboarding_signups set status = case when status = 'joined' then status else 'invited' end,
       invited_at = ?2, invited_by = ?3, invite_count = invite_count + 1, updated_at = ?2 where id = ?1`).bind(signupId, now, actor.id),
-    env.DB.prepare('insert into newsletter_daily (day, invites) values (?1, 1) on conflict (day) do update set invites = newsletter_daily.invites + 1').bind(nyToday()),
+    // Counts against Brevo's daily room, so only an invite Brevo sent.
+    ...(sent.provider === 'brevo' ? [env.DB.prepare('insert into newsletter_daily (day, invites) values (?1, 1) on conflict (day) do update set invites = newsletter_daily.invites + 1').bind(nyToday())] : []),
   ]);
   if (!marked.meta.changes) return json({ error: 'The email went out, but the card couldn’t be marked invited.' }, 500);
   return json({ ok: true, signup: signupRow(await env.DB.prepare('select * from onboarding_signups where id = ?1').bind(signupId).first()) });
