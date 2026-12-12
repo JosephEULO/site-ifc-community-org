@@ -1,0 +1,33 @@
+# Read-only smoke test of PRODUCTION (DEV-PROD-001 Phase 1, while MAINTENANCE_MODE=on). Manual only, no schedule.
+#
+# It sends no secrets: no Cloudflare token, no Access service token, no sign-in. Every request is a read, except a
+# malformed POST /auth/email/start (reserved address smoke@example.invalid) and GET /auth/{google,facebook,apple}/start,
+# which are sent only after GET /maintenance reports {"read_only": true}; the data Worker then refuses them with
+# 503 read_only_maintenance before any handler runs (cloudflare/data/src/index.js, maintenance.js), so nothing is sent
+# or stored. Staging is only read (/health). The checks live in .github/scripts/smoke-production.sh.
+#
+# The job prints a PASS/FAIL table to the run summary and fails on any FAIL. A check it cannot verify (a host still
+# behind Cloudflare Access, tolerated as in deploy-production.yml) is shown as SKIP/WARN, never PASS.
+name: smoke-production
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: smoke-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Production smoke test (read-only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Run the read-only checks
+        run: bash .github/scripts/smoke-production.sh
