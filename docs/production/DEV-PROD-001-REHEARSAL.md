@@ -19,6 +19,7 @@ Paths are relative to `community-app/` unless they start with `.github/` or `doc
 | Upkeep dry run | `GET /upkeep/preview` (`src/modules/operations.js`) | Counts per table what the daily upkeep would delete. Changes nothing. |
 | SQL for the copy | `cloudflare/data/rehearsal/neutralize-outboxes.sql`, `synthetic-testers.sql` | Clears every outbound queue and the copied sign-in material; adds three synthetic testers. |
 | Prepare workflow | `.github/workflows/prepare-d1-rehearsal.yml`, `scripts/backup/d1-prepare-rehearsal.sh` | Manual. Runs the two SQL files on `ifc-community-rehearsal` (hard-coded), neutralize first. Refuses unless the copy is loaded. Reports counts only. |
+| Check workflow | `.github/workflows/check-rehearsal.yml`, `scripts/rehearsal/check-rehearsal.mjs` | Manual. Signs in the admin and member testers (codes read from `wrangler tail`), checks auth options, the upkeep preview, admin and member reads, that other addresses get no code and no token gets 401, the site and its bundle, and media `/health`; then signs both out. Prints statuses and counts only. With `run_upkeep` on, also runs `POST /upkeep/run` once. |
 | Site Worker | `cloudflare/web-rehearsal/wrangler.jsonc` | `ifc-web-rehearsal`: the built app as static assets on workers.dev (single-page fallback). No script, no bindings. |
 | Deploy workflow | `.github/workflows/deploy-rehearsal.yml` | Manual, a full sha on main. Runs the tests, builds against the rehearsal hosts, and deploys only the three rehearsal Workers (data and media `--env rehearsal`, the site with its own config). **No migration, import or SQL step.** |
 | Tests | `cloudflare/data/test/rehearsal-config.test.mjs`, `upkeep-preview.test.mjs`, `scripts/backup/d1-prepare-rehearsal.test.sh` | Lock in all of the above: no staging or production binding, no send under the guard with every key present, both workflows' targets, both SQL files, and the prepare script (offline, fake Cloudflare). |
@@ -61,6 +62,8 @@ Do **not** sign in as a real member. Two consequences of the copy are intended:
 - real members' passkeys can't work here, because of the different RP ID.
 
 ## The M5 one-time upkeep run
+
+Run **check-rehearsal** from the Actions tab: it prints the preview counts per rule, and with `run_upkeep` on it does step 3 and prints what was removed. By hand:
 
 1. Sign in as `admin@rehearsal.test`, on the site or by API:
    - `POST https://ifc-data-rehearsal.josepheulo72.workers.dev/auth/email/start` with body `{"email":"admin@rehearsal.test"}`;
