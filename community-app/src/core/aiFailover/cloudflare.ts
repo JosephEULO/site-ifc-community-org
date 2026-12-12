@@ -1,4 +1,7 @@
-/** The free AI switcher on the Cloudflare data service (src/modules/aiFailover.js): GET/POST /ai-failover, POST /ai-failover/wake. */
+/**
+ * The free AI switcher on the Cloudflare data service (src/modules/aiFailover.js): GET/POST /ai-failover, POST /ai-failover/wake,
+ * POST /ai-failover/test-space.
+ */
 import { call, type DataError } from '../api/cloudflareClient';
 import type { WriteResult } from '../profile/schema';
 import type * as Mock from './mock';
@@ -18,6 +21,11 @@ export const saveAiFailover: typeof Mock.saveAiFailover = async (_claimed, patch
 
 export const wakeAiFailover: typeof Mock.wakeAiFailover = async () => {
   const r = await call<AiFailoverStatus>('/ai-failover/wake', { body: {} });
+  return r.ok ? { ok: true, value: r.value } : fail(r.error);
+};
+
+export const setAiTestSpace: typeof Mock.setAiTestSpace = async (_claimed, spaceId, on) => {
+  const r = await call<AiFailoverStatus>('/ai-failover/test-space', { body: { spaceId, on } });
   return r.ok ? { ok: true, value: r.value } : fail(r.error);
 };
 

@@ -9,18 +9,21 @@ import * as mock from './mock';
 import * as cf from './cloudflare';
 
 export * from './types';
-export { restDemoAi } from './mock';
+export { restDemoAi, setDemoAiUsage } from './mock';
 
 const supabase: typeof mock = {
   aiFailoverStatus: async () => null,
   saveAiFailover: async () => ({ ok: false, errors: [t('admin:AiFailoverCard.needsDataService')] }),
   wakeAiFailover: async () => ({ ok: false, errors: [t('admin:AiFailoverCard.needsDataService')] }),
+  setAiTestSpace: async () => ({ ok: false, errors: [t('admin:AiFailoverCard.needsDataService')] }),
   resetDemoAiFailover: () => undefined,
   restDemoAi: () => undefined,
+  setDemoAiUsage: () => undefined,
 };
 const api = chooseBackend(mock, supabase, cf as Partial<typeof mock>);
 
 export const aiFailoverStatus = api.aiFailoverStatus;
 export const saveAiFailover = api.saveAiFailover;
 export const wakeAiFailover = api.wakeAiFailover;
+export const setAiTestSpace = api.setAiTestSpace;
 export const resetDemoAiFailover = api.resetDemoAiFailover;

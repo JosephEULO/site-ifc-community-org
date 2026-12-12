@@ -1405,13 +1405,23 @@
       "workers_ai": "Cloudflare Workers AI",
       "openrouter": "Modelos gratuitos de OpenRouter",
       "anthropic": "La API de Claude",
-      "openai": "OpenAI"
+      "openai": "OpenAI",
+      "regolo": "Regolo.ai",
+      "alibaba": "Alibaba Model Studio",
+      "scaleway": "Scaleway",
+      "cohere": "Cohere (prueba)",
+      "nvidia": "NVIDIA NIM"
     },
     "about": {
       "gemini": "Plan gratuito. Usa una clave de un proyecto de Google con la facturación desactivada: con la facturación activada, Google cobra en vez de avisar que se acabó el uso gratuito. Google puede usar las preguntas de los miembros para mejorar sus productos.",
       "groq": "Plan gratuito, unas 1.000 respuestas al día. No guarda las preguntas por defecto.",
       "workers_ai": "10.000 unidades gratis al día, compartidas con la traducción. Gratis solo en el plan Workers Free de Cloudflare: en Workers Paid, lo que pase de eso se cobra. Cloudflare no entrena con las preguntas.",
-      "openrouter": "50 respuestas gratis al día. Deja desactivado el entrenamiento de modelos en la privacidad de OpenRouter, para usar solo modelos gratuitos que no entrenan."
+      "openrouter": "50 respuestas gratis al día. Deja desactivado el entrenamiento de modelos en la privacidad de OpenRouter, para usar solo modelos gratuitos que no entrenan.",
+      "regolo": "Prueba gratis de 30 días, sin tarjeta. Funciona en la UE y no guarda preguntas.",
+      "alibaba": "Cuota gratis por modelo para cuentas nuevas (Singapur). Cuando la cuota gratis de un modelo se agota, descansa un día.",
+      "scaleway": "1.000.000 de tokens gratis una sola vez; después cobra en vez de parar. Funciona en la UE y no guarda preguntas. El selector deja de usarlo al llegar al presupuesto mensual de tokens (SCALEWAY_TOKEN_BUDGET_MONTH).",
+      "cohere": "Clave de prueba con límites pequeños. Solo se usa en espacios de prueba de IA, o en staging y dev.",
+      "nvidia": "Acceso gratis para desarrolladores. Solo se usa en espacios de prueba de IA, o en staging y dev."
     },
     "chip": {
       "answering": "Respondiendo ahora",
@@ -1444,11 +1454,40 @@
       "gemini": "Un modelo de Gemini empieza por gemini-, como gemini-3.5-flash.",
       "groq": "Un modelo de Groq se escribe como openai/gpt-oss-120b.",
       "workers_ai": "Un modelo de Workers AI empieza por @cf/, como @cf/meta/llama-3.3-70b-instruct-fp8-fast.",
-      "openrouter": "Usa openrouter/free o un modelo que termine en :free, para que OpenRouter nunca cobre."
+      "openrouter": "Usa openrouter/free o un modelo que termine en :free, para que OpenRouter nunca cobre.",
+      "regolo": "Un modelo de Regolo se escribe como gpt-oss-20b.",
+      "alibaba": "Un modelo de Alibaba se escribe como qwen-flash.",
+      "scaleway": "Un modelo de Scaleway se escribe como mistral-small-3.2-24b-instruct-2506.",
+      "cohere": "Un modelo de Cohere se escribe como command-r7b-12-2024.",
+      "nvidia": "Un modelo de NVIDIA se escribe como meta/llama-3.1-8b-instruct."
     },
     "eachOnce": "Pon cada IA gratuita una sola vez.",
     "onlySuperAdmin": "Solo el Super Admin cambia el cambio automático de IA.",
-    "needsDataService": "El cambio automático de IA necesita el servicio de datos de Cloudflare."
+    "needsDataService": "El cambio automático de IA necesita el servicio de datos de Cloudflare.",
+    "note": {
+      "gemini": "El nivel gratis de Gemini puede usar las preguntas para entrenar.",
+      "openrouter": "Los modelos gratis de OpenRouter pueden usar las preguntas para entrenar.",
+      "regolo": "La prueba termina a los 30 días.",
+      "alibaba": "Activa primero «Free Quota Only» en la consola de Alibaba, o cobrará automáticamente.",
+      "scaleway": "Respaldo de pago (UE, privado): pon también un límite de gasto en Scaleway.",
+      "cohere": "Solo para pruebas: no para contenido de miembros en espacios públicos.",
+      "nvidia": "Solo para pruebas: solo cuentas de prueba. NVIDIA guarda lo que envías para mejorar su IA; nunca contenido real de miembros."
+    },
+    "budget": "{{used}} de {{limit}} tokens usados este mes.",
+    "budgetReached": "Presupuesto alcanzado: no se vuelve a usar hasta el mes que viene.",
+    "trialEnded": "¿Terminó la prueba? Falló 3 veces seguidas. Revisa tu cuenta de Regolo.",
+    "test": {
+      "title": "IA de prueba",
+      "intro": "Solo para probar. Responden solo mientras esto está activado, y solo en un grupo privado marcado abajo como espacio de prueba de IA, o en staging y dev. Nunca en espacios normales del sitio en vivo.",
+      "envAllowed": "Esta es una copia de prueba (staging o dev): mientras estén activadas, las IA de prueba pueden responder en cualquier parte aquí.",
+      "envLive": "Este es el sitio en vivo: las IA de prueba solo responden en los espacios de prueba marcados.",
+      "turnOn": "Activar las IA de prueba",
+      "spaces": "Espacios de prueba de IA",
+      "spacesHelp": "Solo se pueden marcar grupos privados. Úsalos con cuentas de prueba.",
+      "noGroups": "Todavía no hay grupos privados.",
+      "markSpace": "Marcar {{name}} como espacio de prueba de IA",
+      "onlyPrivate": "Solo un grupo privado puede ser un espacio de prueba de IA."
+    }
   },
   "newTab": "(se abre en una pestaña nueva)",
   "keysNotKept": "Vista previa: las claves no se guardan",
