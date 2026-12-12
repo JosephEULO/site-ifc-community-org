@@ -5,7 +5,7 @@ This PR only adds configuration. Nothing in it deploys anything or touches Cloud
 | Piece | Where | Production value |
 |---|---|---|
 | Data Worker | `community-app/cloudflare/data/wrangler.jsonc`, `env.production` | `ifc-data-prod` at `api.theindiefilmcollective.org` (custom domain) |
-| D1 | same | `ifc-community-prod`, **database_id is a placeholder** (all zeros) until the owner creates it |
+| D1 | same | `ifc-community-prod`, database_id `ae24c849-6207-4401-9a81-ca80f885cb1e` (created 2026-12-12, empty) |
 | FRONT_DB | same | the existing `ifc-front-site` (`f31cbda6-4e2b-4cc1-93e0-1f51c533bc80`), read only |
 | R2 (data) | same | `ifc-media-prod` (Rough Cuts cover clean-up only) |
 | Presence | same | its own `PresenceRoom` namespace (new Worker name gives a new, empty namespace) |
@@ -68,9 +68,9 @@ So production builds neither `ifc-functions-prod` nor `ifc-scheduler-prod`.
 
 ## Owner setup (before the deploy workflow is enabled)
 Do these in order. None of them is done by this PR.
-1. **Cloudflare D1.** Create database `ifc-community-prod`, then open a PR that replaces the all-zero `database_id` in `community-app/cloudflare/data/wrangler.jsonc` with its id. The workflow refuses to deploy until this is done.
-2. **Cloudflare R2.** Create bucket `ifc-media-prod`.
-3. **Cloudflare Pages.** Create project `ifc-community-prod` as a direct-upload project (not Git-connected), with production branch `main` and preview deployments off. Do not attach `community.theindiefilmcollective.org` until cutover (G3); it serves staging today.
+1. **Cloudflare D1.** Done 2026-12-12: `ifc-community-prod` was created (`ae24c849-6207-4401-9a81-ca80f885cb1e`, empty), and its id is in `community-app/cloudflare/data/wrangler.jsonc`. The workflow still refuses to deploy if the id is ever the all-zero placeholder.
+2. **Cloudflare R2.** Done 2026-12-12: bucket `ifc-media-prod` was created.
+3. **Cloudflare Pages.** Created 2026-12-12: project `ifc-community-prod` (`ifc-community-prod.pages.dev`, production branch `main`). Still to confirm: it is direct-upload (not Git-connected) with preview deployments off. Do not attach `community.theindiefilmcollective.org` until cutover (G3); it serves staging today.
 4. **Cloudflare API token** for production only:
    - Account: Workers Scripts Edit, Cloudflare Pages Edit, Cloudflare Images Edit.
    - Zone `theindiefilmcollective.org`: Workers Routes Edit and DNS Edit (the custom domains `api.` and `media.` create their own DNS records on first deploy).
