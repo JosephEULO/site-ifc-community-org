@@ -119,8 +119,11 @@
         "DAILY_UPKEEP": "off",
         "PASSKEY_RP_ID": "theindiefilmcollective.org",
         "PASSKEY_ORIGINS": "https://community.theindiefilmcollective.org",
-        "BREVO_SENDER_EMAIL": "support@theindiefilmcollective.org"
-        // MAINTENANCE_MODE is deliberately absent (off). Set it to "on" in the dashboard only for a write-pause.
+        "BREVO_SENDER_EMAIL": "support@theindiefilmcollective.org",
+        // PHASE 1 LOCK: the write-pause stays ON through Phase 1 and the rehearsal, so the empty production database
+        // accepts no sign-ups, codes, uploads or any other write before the member data is imported (and its crons are
+        // off anyway). Reads and /health still answer. Removed by a reviewed PR at G3 (cutover), never in the dashboard.
+        "MAINTENANCE_MODE": "on"
       }
     }
   }
