@@ -17,6 +17,11 @@ mkdir -p "$t/bin" "$t/bucket/d1-staging"
 cat > "$t/bin/wrangler" <<'EOF'
 #!/usr/bin/env bash
 echo "$*" >> "$FAKE_LOG/wrangler.args"
+if [ "${FAKE_WRANGLER_FAIL:-0}" = auth ] && [[ " $* " == *" --file "* ]]; then  # wrangler 4.165.0's words on a 403
+  echo "├ Checking if file needs uploading"
+  printf '✘ [ERROR] A request to the Cloudflare API (/accounts/acct/d1/database/uuid-1/import) failed.\n\n  Authentication error [code: 10000]\n' >&2
+  exit 1
+fi
 [ "${FAKE_WRANGLER_FAIL:-0}" = 1 ] && [[ " $* " == *" --file "* ]] && { echo "✘ near \"INSERT\": syntax error in INSERT INTO members VALUES('ROWDATA-SENTINEL') [code: 7500]" >&2; exit 1; }
 exec python3 - "$FAKE_DB" "$@" <<'PY'
 import json, sqlite3, sys
@@ -64,7 +69,9 @@ run() { # run <name> [VAR=value...]
   set -e
 }
 rc() { cat "$t/$1.rc"; }
-no_leaks() { ! grep -q -E 'ROWDATA-SENTINEL|TOKEN-SENTINEL|KEYID-SENTINEL|SECRET-SENTINEL|INSERT|https?://' "$t/$1.out" "$t/$1.summary" 2>/dev/null; }
+# Statement text (INSERT INTO <table>, VALUES(...)) would be a leak; the inventory's bare counts such as
+# "INSERT INTO 3" are not. (Table names may contain quotes and are printed with their counts on purpose.)
+no_leaks() { ! grep -q -E "ROWDATA-SENTINEL|TOKEN-SENTINEL|KEYID-SENTINEL|SECRET-SENTINEL|INSERT INTO [^0-9]|VALUES ?\\(|https?://" "$t/$1.out" "$t/$1.summary" 2>/dev/null; }
 F=ifc-community-staging-2026-12-12T0829Z
 make_backup "$F"
 
@@ -106,6 +113,14 @@ fresh_db; run env BACKUP_FOLDER="$F" TARGET=ifc-community-prod D1_DATABASE=ifc-c
 # 6. A failing load prints no SQL or row data from wrangler's error.
 fresh_db; run fail BACKUP_FOLDER="$F" FAKE_WRANGLER_FAIL=1
 [ "$(rc fail)" = 1 ] && pass "a failed load fails the run" || fail "a failed load fails the run"
-no_leaks fail && pass "a failed load prints no SQL or row data" || { fail "a failed load prints no SQL or row data"; cat "$t/fail.out"; }
+grep -q -E '^Diagnostic \(safe\): wrangler exit 1; stage: .*error tokens: .*\[code: 7500\].*syntax error' "$t/fail.out" && pass "a failed load prints a safe diagnostic with the error code" || { fail "a failed load prints a safe diagnostic with the error code"; cat "$t/fail.out"; }
+grep -q -E '^Dump statements: CREATE TABLE 2; INSERT INTO 3; PRAGMA 1$' "$t/ok.out" && pass "prints the dump inventory (counts only)" || fail "prints the dump inventory (counts only)"
+grep -q -E '^Dump longest line: [0-9]+ bytes; lines over 100000 bytes \(D1 statement limit\): 0$' "$t/ok.out" && pass "reports the longest statement line" || fail "reports the longest statement line"
+no_leaks fail && ! grep -q "['\"]" "$t/fail.out" && pass "a failed load prints no SQL, row data or quotes" || { fail "a failed load prints no SQL, row data or quotes"; cat "$t/fail.out"; }
+
+# 7. An auth failure is told apart from an SQL error.
+fresh_db; run auth BACKUP_FOLDER="$F" FAKE_WRANGLER_FAIL=auth
+grep -q -E '^Diagnostic \(safe\): wrangler exit 1; stage: import started \(init\); error tokens: \[code: 10000\]; A request to the Cloudflare API; Authentication error$' "$t/auth.out" \
+  && pass "an auth failure shows code 10000 and the stage" || { fail "an auth failure shows code 10000 and the stage"; cat "$t/auth.out"; }
 
 [ "$fails" -eq 0 ] && echo "All d1-restore-rehearsal tests passed" || { echo "$fails test(s) failed"; exit 1; }
