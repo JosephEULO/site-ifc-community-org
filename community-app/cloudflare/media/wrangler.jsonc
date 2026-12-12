@@ -32,6 +32,21 @@
       }
       // For MEDIA_AUTH=data, after a comma: "services": [{ "binding": "DATA", "service": "ifc-data-dev" }]
     },
+    // REHEARSAL (DEV-PROD-001 Phase 2 step 3). Uploads and media reads for the walk-through, on workers.dev only, against
+    // the rehearsal bucket (a copy of staging's objects) and the rehearsal data Worker. Deployed only by
+    // .github/workflows/deploy-rehearsal.yml.
+    "rehearsal": {
+      "name": "ifc-media-rehearsal",
+      "workers_dev": true,
+      "routes": [],
+      "images": { "binding": "IMAGES" },
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ifc-media-rehearsal" }],
+      "vars": {
+        "APP_ORIGINS": "https://ifc-community-rehearsal.pages.dev",
+        "MEDIA_AUTH": "data"
+      },
+      "services": [{ "binding": "DATA", "service": "ifc-data-rehearsal" }]
+    },
     // PRODUCTION (DEV-PROD-001 Phase 0 step 3). Deployed only by .github/workflows/deploy-production.yml (manual, owner
     // approval, inert until G0/G1). Checks sign-ins with the production data Worker only: no Supabase settings, so
     // nothing is ever copied from Supabase Storage (MEDIA_AUTH=data never does).

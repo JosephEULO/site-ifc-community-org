@@ -5,6 +5,7 @@ import { moduleOn } from '../modules.js';
 import { HttpError } from '../http.js';
 import { handleFromName, nextFreeHandle } from '../rules/profile.js';
 import { sendTransactionalEmail } from '../email.js';
+import { rehearsalCodeDomain } from '../outbound.js';
 
 export const SESSION_DAYS = 30;
 const iso = (msFromNow = 0) => new Date(Date.now() + msFromNow).toISOString();
@@ -141,6 +142,13 @@ export function allowedRedirect(env, value) {
 }
 
 export async function sendCodeEmail(env, email, code) {
+  // Rehearsal only (OUTBOUND off and REHEARSAL_SIGNIN_CODE_DOMAIN set, src/outbound.js): a synthetic tester's code is
+  // written to the Worker log instead of emailed. Any other address gets nothing (no sender: "email_not_set_up").
+  const synthetic = rehearsalCodeDomain(env);
+  if (synthetic && String(email).toLowerCase().endsWith('@' + synthetic)) {
+    console.log(`rehearsal-sign-in-code ${JSON.stringify({ email: String(email).toLowerCase(), code })}`);
+    return;
+  }
   // Brevo first; then the fallbacks listed in EMAIL_FALLBACK (src/email.js).
   const r = await sendTransactionalEmail(env, {
     kind: 'sign-in-code',
