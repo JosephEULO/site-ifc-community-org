@@ -29,6 +29,8 @@
 # SQLITE_* class, fixed phrases such as "no such table" or "Authentication error", offsets), never wrangler's lines.
 #
 # Settings (environment):
+#   RESTORE_TARGET           ifc-community-rehearsal (default) or ifc-community-prod; nothing else is accepted.
+#   CONFIRM_TARGET           must be ifc-community-prod when RESTORE_TARGET is ifc-community-prod.
 #   BACKUP_FOLDER            e.g. ifc-community-staging-2026-12-12T0829Z. Required, checked against the exact pattern.
 #   CLOUDFLARE_ACCOUNT_ID    account that owns the database and the bucket. Required.
 #   CLOUDFLARE_API_TOKEN     token with D1 Edit on that account (wrangler reads it). Required.
@@ -40,7 +42,16 @@
 set -euo pipefail
 umask 077
 
-readonly TARGET=ifc-community-rehearsal
+# The target comes only from this fixed allowlist (RESTORE_TARGET), never from TARGET or D1_DATABASE. Loading into
+# production also needs CONFIRM_TARGET=ifc-community-prod. The empty-target guard below applies to both.
+case "${RESTORE_TARGET:-ifc-community-rehearsal}" in
+  ifc-community-rehearsal) readonly TARGET=ifc-community-rehearsal ;;
+  ifc-community-prod)
+    [ "${CONFIRM_TARGET:-}" = ifc-community-prod ] \
+      || { echo "::error::Loading into ifc-community-prod needs CONFIRM_TARGET=ifc-community-prod" >&2; exit 2; }
+    readonly TARGET=ifc-community-prod ;;
+  *) echo "::error::RESTORE_TARGET must be ifc-community-rehearsal or ifc-community-prod" >&2; exit 2 ;;
+esac
 readonly SOURCE_DB=ifc-community-staging
 readonly BUCKET=ifc-db-backups
 readonly PREFIX=d1-staging

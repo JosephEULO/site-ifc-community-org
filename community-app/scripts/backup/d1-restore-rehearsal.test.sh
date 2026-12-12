@@ -203,6 +203,42 @@ set +e; FAKE_LOG="$t/log-chunk" FAKE_DB="$t/db.sqlite" "$t/bin/wrangler" d1 exec
 run badchunk BACKUP_FOLDER="$F" COUNT_CHUNK=0
 [ "$(rc badchunk)" = 2 ] && [ ! -e "$t/log-badchunk/aws.args" ] && pass "refuses COUNT_CHUNK=0 before downloading" || fail "refuses COUNT_CHUNK=0 before downloading"
 
+# 1h. The target comes only from the allowlist; production also needs CONFIRM_TARGET=ifc-community-prod.
+for tgt in ifc-community-staging ifc-community-dev "ifc-community-prod;x" ""; do
+  run tgt BACKUP_FOLDER="$F" RESTORE_TARGET="$tgt" CONFIRM_TARGET="$tgt"
+  if { [ -z "$tgt" ] && [ "$(rc tgt)" != 2 ]; } || { [ -n "$tgt" ] && [ "$(rc tgt)" = 2 ] && [ ! -e "$t/log-tgt/aws.args" ]; }; then
+    pass "RESTORE_TARGET '$tgt' handled by the allowlist"; else fail "RESTORE_TARGET '$tgt' handled by the allowlist"; cat "$t/tgt.out"; fi
+  rm -rf "$t/log-tgt"
+done
+for c in "" ifc-community-rehearsal IFC-COMMUNITY-PROD "ifc-community-prod "; do
+  run conf BACKUP_FOLDER="$F" RESTORE_TARGET=ifc-community-prod CONFIRM_TARGET="$c"
+  [ "$(rc conf)" = 2 ] && grep -q 'needs CONFIRM_TARGET=ifc-community-prod' "$t/conf.out" && [ ! -e "$t/log-conf/aws.args" ] \
+    && pass "production refused with confirm '$c'" || fail "production refused with confirm '$c'"
+  rm -rf "$t/log-conf"
+done
+fresh_db; run prod BACKUP_FOLDER="$F" RESTORE_TARGET=ifc-community-prod CONFIRM_TARGET=ifc-community-prod
+[ "$(rc prod)" = 0 ] && ! grep -v -q -E '^d1 execute ifc-community-prod ' "$t/log-prod/wrangler.args" \
+  && pass "a confirmed production run targets ifc-community-prod only" || { fail "a confirmed production run targets ifc-community-prod only"; cat "$t/prod.out"; }
+run prodfull BACKUP_FOLDER="$F" RESTORE_TARGET=ifc-community-prod CONFIRM_TARGET=ifc-community-prod
+[ "$(rc prodfull)" = 1 ] && grep -q "refusing to load over it" "$t/prodfull.out" && ! grep -q -- "--file" "$t/log-prodfull/wrangler.args" \
+  && pass "production keeps the empty-target guard" || fail "production keeps the empty-target guard"
+fresh_db; run envprod BACKUP_FOLDER="$F" TARGET=ifc-community-prod D1_DATABASE=ifc-community-prod CONFIRM_TARGET=ifc-community-prod
+[ "$(rc envprod)" = 0 ] && ! grep -q 'ifc-community-prod' "$t/log-envprod/wrangler.args" \
+  && pass "without RESTORE_TARGET the target stays ifc-community-rehearsal" || fail "without RESTORE_TARGET the target stays ifc-community-rehearsal"
+
+# 1i. restore-d1-production.yml's first step refuses anything but confirm=ifc-community-prod (run as written there).
+wf="$here/../../../.github/workflows/restore-d1-production.yml"
+python3 - "$wf" > "$t/confirm-step.sh" <<'PY'
+import re, sys
+m = re.search(r"- name: Check the confirmation.*?run: \|\n(.*?)\n      - uses", open(sys.argv[1]).read(), re.S)
+print("\n".join(l[10:] for l in m.group(1).splitlines()))
+PY
+for c in ifc-community-prod "" ifc-community-rehearsal IFC-COMMUNITY-PROD "ifc-community-prod "; do
+  set +e; env CONFIRM="$c" BACKUP_FOLDER="$F" HAS_ACCOUNT=true HAS_TOKEN=true HAS_KEY_ID=true HAS_SECRET=true bash "$t/confirm-step.sh" > /dev/null 2>&1; crc=$?; set -e
+  if { [ "$c" = ifc-community-prod ] && [ "$crc" = 0 ]; } || { [ "$c" != ifc-community-prod ] && [ "$crc" = 1 ]; }; then
+    pass "production workflow confirm '$c' -> exit $crc"; else fail "production workflow confirm '$c' -> exit $crc"; fi
+done
+
 # 2. The target already holds data: refused before any load.
 fresh_db; run fill BACKUP_FOLDER="$F"; [ "$(rc fill)" = 0 ] || { fail "loads a copy before the refusal test"; cat "$t/fill.out"; }
 run full BACKUP_FOLDER="$F"
