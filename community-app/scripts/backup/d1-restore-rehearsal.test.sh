@@ -26,14 +26,31 @@ fi
 exec python3 - "$FAKE_DB" "$@" <<'PY'
 import json, sqlite3, sys
 db, args = sys.argv[1], sys.argv[2:]
+import os
 con = sqlite3.connect(db); con.row_factory = sqlite3.Row
+con.execute("PRAGMA foreign_keys=ON")  # remote D1 always enforces foreign keys
+def d1_error(e):  # D1's import error quotes the statement, like the real one
+    print(f"✘ [ERROR] Error in executing SQL: INSERT INTO x VALUES('ROWDATA-SENTINEL'): {e}: SQLITE_ERROR [code: 7500]", file=sys.stderr)
+    sys.exit(1)
 if "--file" in args:
     sql = open(args[args.index("--file") + 1]).read()
-    con.executescript(sql); con.commit()
-    print("🌀 Executing on remote database ifc-community-rehearsal (fake):"); print("🚣 Executed commands successfully.")
+    print("🌀 Executing on remote database ifc-community-rehearsal (fake):"); print("├ Checking if file needs uploading")
+    print("│ 🌀 Uploading complete.")
+    try:
+        con.executescript("BEGIN;" + sql + ";COMMIT;")
+    except sqlite3.Error as e:
+        con.rollback(); d1_error(e)
+    print("🚣 Executed commands successfully.")
 else:
-    rows = [dict(r) for r in con.execute(args[args.index("--command") + 1])]
-    print(json.dumps([{"results": rows, "success": True, "meta": {"duration": 0}}], indent=2))
+    cmd = args[args.index("--command") + 1]
+    if cmd.strip().rstrip(";").count(";"):  # several statements
+        if os.environ.get("FAKE_SEQ_REFUSE") == "1" and "sqlite_sequence" in cmd:
+            print("✘ [ERROR] not authorized to use sqlite_sequence: SQLITE_AUTH [code: 7500]", file=sys.stderr); sys.exit(1)
+        con.executescript(cmd); con.commit()
+        print(json.dumps([{"results": [], "success": True, "meta": {}}] * cmd.count(";"), indent=2))
+    else:
+        rows = [dict(r) for r in con.execute(cmd)]
+        print(json.dumps([{"results": rows, "success": True, "meta": {"duration": 0}}], indent=2))
 PY
 EOF
 cat > "$t/bin/aws" <<'EOF'
@@ -48,14 +65,27 @@ esac
 EOF
 chmod +x "$t/bin/wrangler" "$t/bin/aws"
 
-# A backup folder like nightly-d1-backup.yml makes: two tables, one with a quote in its name, and row data.
-make_backup() { # make_backup <folder>
+# A backup folder shaped like `wrangler d1 export` writes it: each table's CREATE then its rows, with a child table
+# (posts) before the parent it references (members), an AUTOINCREMENT table whose sqlite_sequence (50) is above its
+# largest id (rows deleted from the end), a trigger with a BEGIN ... END body, a table with a quote in its name, and
+# row data with a ';' inside a string.
+make_backup() { # make_backup <folder> [extra statement]
   local d="$t/bucket/d1-staging/$1"; mkdir -p "$d"
-  printf '%s\n' "PRAGMA defer_foreign_keys=TRUE;" 'CREATE TABLE members(id TEXT, email TEXT);' \
-    "INSERT INTO members VALUES('m1','ROWDATA-SENTINEL@example.invalid');" "INSERT INTO members VALUES('m2','x@example.invalid');" \
-    'CREATE TABLE "it'"'"'s"(x);' "INSERT INTO \"it's\" VALUES(1);" | gzip -9 -n > "$d/ifc-community-staging.sql.gz"
+  printf '%s\n' "PRAGMA defer_foreign_keys=TRUE;" \
+    'CREATE TABLE posts(id TEXT PRIMARY KEY, author TEXT REFERENCES members(id));' \
+    "INSERT INTO posts VALUES('p1','m1');" \
+    'CREATE TABLE members(id TEXT PRIMARY KEY, email TEXT);' \
+    "INSERT INTO members VALUES('m1','ROWDATA-SENTINEL@example.invalid');" "INSERT INTO members VALUES('m2','x;y@example.invalid');" \
+    'CREATE TABLE "it'"'"'s"(x);' "INSERT INTO \"it's\" VALUES(1);" \
+    'CREATE TABLE logs(n INTEGER PRIMARY KEY AUTOINCREMENT, what TEXT);' "INSERT INTO logs VALUES(1,'a');" "INSERT INTO logs VALUES(2,'b');" \
+    ${2:+"$2"} \
+    'DELETE FROM sqlite_sequence;' "INSERT INTO \"sqlite_sequence\" (\"name\",\"seq\") VALUES('logs',50);" \
+    'CREATE INDEX posts_author ON posts(author);' \
+    'CREATE TRIGGER logs_ro BEFORE UPDATE ON logs' 'begin' "select raise(abort, 'read only; really');" 'end;' \
+    | gzip -9 -n > "$d/ifc-community-staging.sql.gz"
   (cd "$d" && sha256sum ifc-community-staging.sql.gz > SHA256SUMS)
 }
+seq_of() { python3 -c "import sqlite3,sys; r=sqlite3.connect(sys.argv[1]).execute(\"SELECT seq FROM sqlite_sequence WHERE name='logs'\").fetchone(); print(r[0] if r else 'none')" "$t/db.sqlite"; }
 fresh_db() { rm -f "$t/db.sqlite"; python3 -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); c.execute('CREATE TABLE _cf_KV(key TEXT PRIMARY KEY, value BLOB)'); c.commit()" "$t/db.sqlite"; }
 
 run() { # run <name> [VAR=value...]
@@ -78,7 +108,7 @@ make_backup "$F"
 # 1. A good backup into an empty target (only _cf_KV).
 fresh_db; run ok BACKUP_FOLDER="$F"
 [ "$(rc ok)" = 0 ] && pass "loads into an empty target" || { fail "loads into an empty target"; cat "$t/ok.out"; }
-grep -q -E '^members +2$' "$t/ok.out" && pass "prints table name and row count" || fail "prints table name and row count"
+grep -q -E '^members +2$' "$t/ok.out" && grep -q -E '^posts +1$' "$t/ok.out" && pass "prints table name and row count" || fail "prints table name and row count"
 grep -q -E "^it's +1$" "$t/ok.out" && pass "counts a table with a quote in its name" || fail "counts a table with a quote in its name"
 grep -q -E 'Seconds: download [0-9]+, check [0-9]+, load [0-9]+' "$t/ok.out" && pass "prints elapsed seconds" || fail "prints elapsed seconds"
 grep -q -E 'Dump: [0-9]+ bytes' "$t/ok.out" && pass "prints the loaded file size" || fail "prints the loaded file size"
@@ -87,7 +117,35 @@ grep -q -- "d1 execute ifc-community-rehearsal --remote --yes --file" "$t/log-ok
 ! grep -q -i -E 'migrations|export' "$t/log-ok/wrangler.args" && pass "no migrations" || fail "no migrations"
 no_leaks ok && pass "prints no SQL, row data, secrets or links" || fail "prints no SQL, row data, secrets or links"
 
+[ "$(seq_of)" = 50 ] && grep -q -E '^sqlite_sequence: 1 of 1 tables at or above' "$t/ok.out" && pass "sqlite_sequence written back to the backup's value" || { fail "sqlite_sequence written back to the backup's value"; grep -i sequence "$t/ok.out"; }
+grep -q -E 'tables that referenced a later table: 1$' "$t/ok.out" && grep -q -E 'sqlite_sequence 2 \(stripped\)' "$t/ok.out" && pass "reports the reorder and the stripped statements" || fail "reports the reorder and the stripped statements"
+
+# 1b. The fixture is realistic: loaded as exported (child rows before the parent table), the fake D1 refuses it.
+fresh_db; gunzip -c "$t/bucket/d1-staging/$F/ifc-community-staging.sql.gz" > "$t/raw.sql"
+mkdir -p "$t/log-raw"; set +e
+FAKE_LOG="$t/log-raw" FAKE_DB="$t/db.sqlite" "$t/bin/wrangler" d1 execute ifc-community-rehearsal --remote --yes --file "$t/raw.sql" > /dev/null 2> "$t/raw.err"; raw_rc=$?; set -e
+[ "$raw_rc" = 1 ] && grep -q "no such table: main.members" "$t/raw.err" && pass "the export order fails on a foreign-key-enforcing D1" || fail "the export order fails on a foreign-key-enforcing D1"
+
+# 1c. STRIP_SQLITE_SEQUENCE=0 loads the dump's own sqlite_sequence statements (after the rows).
+fresh_db; run keep BACKUP_FOLDER="$F" STRIP_SQLITE_SEQUENCE=0
+[ "$(rc keep)" = 0 ] && [ "$(seq_of)" = 50 ] && pass "STRIP_SQLITE_SEQUENCE=0 loads and keeps the backup's value" || { fail "STRIP_SQLITE_SEQUENCE=0 loads and keeps the backup's value"; cat "$t/keep.out"; }
+run badopt BACKUP_FOLDER="$F" STRIP_SQLITE_SEQUENCE=yes
+[ "$(rc badopt)" = 2 ] && pass "refuses an unknown STRIP_SQLITE_SEQUENCE value" || fail "refuses an unknown STRIP_SQLITE_SEQUENCE value"
+
+# 1d. If D1 refuses writing sqlite_sequence, the load still counts as done, with a warning.
+fresh_db; run seqno BACKUP_FOLDER="$F" FAKE_SEQ_REFUSE=1
+[ "$(rc seqno)" = 0 ] && grep -q 'continue from max(rowid)+1' "$t/seqno.out" && grep -q 'SQLITE_AUTH' "$t/seqno.out" && [ "$(seq_of)" = 2 ] \
+  && pass "a refused sqlite_sequence write warns (ids continue from max(rowid)+1)" || { fail "a refused sqlite_sequence write warns (ids continue from max(rowid)+1)"; cat "$t/seqno.out"; }
+no_leaks seqno && pass "the sqlite_sequence warning prints no SQL or data" || fail "the sqlite_sequence warning prints no SQL or data"
+
+# 1e. A table the dump really lacks: the diagnostic names it, and still prints no SQL, data or quotes.
+G=ifc-community-staging-2026-12-10T0737Z; make_backup "$G" "CREATE TABLE orphans(id TEXT, g TEXT REFERENCES ghost(id)); INSERT INTO orphans VALUES('o1','g1');"
+fresh_db; run ghost BACKUP_FOLDER="$G"
+[ "$(rc ghost)" = 1 ] && grep -q -E '^Diagnostic \(safe\): .*no such table: main\.ghost' "$t/ghost.out" && pass "the diagnostic names the missing table" || { fail "the diagnostic names the missing table"; cat "$t/ghost.out"; }
+no_leaks ghost && ! grep -q "['\"]" "$t/ghost.out" && pass "the named-table diagnostic prints no SQL, data or quotes" || fail "the named-table diagnostic prints no SQL, data or quotes"
+
 # 2. The target already holds data: refused before any load.
+fresh_db; run fill BACKUP_FOLDER="$F"; [ "$(rc fill)" = 0 ] || { fail "loads a copy before the refusal test"; cat "$t/fill.out"; }
 run full BACKUP_FOLDER="$F"
 [ "$(rc full)" = 1 ] && grep -q "refusing to load over it" "$t/full.out" && pass "refuses a target that holds tables" || fail "refuses a target that holds tables"
 ! grep -q -- "--file" "$t/log-full/wrangler.args" && pass "never loads over data" || fail "never loads over data"
@@ -114,7 +172,7 @@ fresh_db; run env BACKUP_FOLDER="$F" TARGET=ifc-community-prod D1_DATABASE=ifc-c
 fresh_db; run fail BACKUP_FOLDER="$F" FAKE_WRANGLER_FAIL=1
 [ "$(rc fail)" = 1 ] && pass "a failed load fails the run" || fail "a failed load fails the run"
 grep -q -E '^Diagnostic \(safe\): wrangler exit 1; stage: .*error tokens: .*\[code: 7500\].*syntax error' "$t/fail.out" && pass "a failed load prints a safe diagnostic with the error code" || { fail "a failed load prints a safe diagnostic with the error code"; cat "$t/fail.out"; }
-grep -q -E '^Dump statements: CREATE TABLE 2; INSERT INTO 3; PRAGMA 1$' "$t/ok.out" && pass "prints the dump inventory (counts only)" || fail "prints the dump inventory (counts only)"
+grep -q -E '^Dump statements: CREATE INDEX 1; CREATE TABLE 4; CREATE TRIGGER 1; DELETE FROM 1; INSERT INTO 7; PRAGMA 1$' "$t/ok.out" && pass "prints the dump inventory (counts only)" || fail "prints the dump inventory (counts only)"
 grep -q -E '^Dump longest line: [0-9]+ bytes; lines over 100000 bytes \(D1 statement limit\): 0$' "$t/ok.out" && pass "reports the longest statement line" || fail "reports the longest statement line"
 no_leaks fail && ! grep -q "['\"]" "$t/fail.out" && pass "a failed load prints no SQL, row data or quotes" || { fail "a failed load prints no SQL, row data or quotes"; cat "$t/fail.out"; }
 

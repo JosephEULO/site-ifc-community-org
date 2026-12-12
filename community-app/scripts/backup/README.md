@@ -102,6 +102,13 @@ holds any table, so a second rehearsal needs a fresh empty database. It prints t
 for download, check and load, and each table's row count (names and numbers only, never SQL or rows).
 `d1-restore-rehearsal.test.sh` tests it offline with fake `wrangler` and `aws` commands.
 
+Before loading, `d1-dump-prepare.py` reorders the dump: PRAGMAs, every `CREATE TABLE`, the rows, then indexes and
+triggers. Remote D1 always enforces foreign keys, and `wrangler d1 export` can list a child table (with its rows)
+before the parent it references, which fails with `no such table: main.<parent>`. With `strip_sqlite_sequence` (on by
+default) the dump's `sqlite_sequence` statements are set aside and their values written back after the load, only
+ever raising a value. If D1 refuses that write, the run warns: new AUTOINCREMENT ids then continue from
+max(rowid)+1, so an id of a row deleted from the end of a table could be used again.
+
 ### Prepare rehearsal (DEV-PROD-001 Phase 2)
 
 After the restore, **prepare-d1-rehearsal** (`.github/workflows/prepare-d1-rehearsal.yml`) runs
