@@ -17,6 +17,10 @@ mkdir -p "$t/bin" "$t/bucket/d1-staging"
 cat > "$t/bin/wrangler" <<'EOF'
 #!/usr/bin/env bash
 echo "$*" >> "$FAKE_LOG/wrangler.args"
+if [ "${FAKE_WRANGLER_FAIL:-0}" = ghost ] && [[ " $* " == *" --file "* ]]; then  # D1 naming a missing table
+  echo "✘ [ERROR] Error in executing SQL: INSERT INTO orphans VALUES('ROWDATA-SENTINEL'): no such table: main.ghost: SQLITE_ERROR [code: 7500]" >&2
+  exit 1
+fi
 if [ "${FAKE_WRANGLER_FAIL:-0}" = auth ] && [[ " $* " == *" --file "* ]]; then  # wrangler 4.165.0's words on a 403
   echo "├ Checking if file needs uploading"
   printf '✘ [ERROR] A request to the Cloudflare API (/accounts/acct/d1/database/uuid-1/import) failed.\n\n  Authentication error [code: 10000]\n' >&2
@@ -37,6 +41,8 @@ if "--file" in args:
     print("🌀 Executing on remote database ifc-community-rehearsal (fake):"); print("├ Checking if file needs uploading")
     print("│ 🌀 Uploading complete.")
     try:
+        # The remote import did not keep PRAGMA defer_foreign_keys (run 48985198742): each row is checked at once.
+        sql = "\n".join(l for l in sql.split("\n") if not l.upper().startswith("PRAGMA DEFER_FOREIGN_KEYS"))
         con.executescript("BEGIN;" + sql + ";COMMIT;")
     except sqlite3.Error as e:
         con.rollback(); d1_error(e)
@@ -68,7 +74,9 @@ chmod +x "$t/bin/wrangler" "$t/bin/aws"
 # A backup folder shaped like `wrangler d1 export` writes it: each table's CREATE then its rows, with a child table
 # (posts) before the parent it references (members), an AUTOINCREMENT table whose sqlite_sequence (50) is above its
 # largest id (rows deleted from the end), a trigger with a BEGIN ... END body, a table with a quote in its name, and
-# row data with a ';' inside a string.
+# row data with a ';' inside a string. Also: a self-reference to a later row (threads), and a two-table cycle shaped
+# like comments/posts (ccomments.post NOT NULL -> cposts, cposts.best nullable -> ccomments), listed child first,
+# written with column lists the way the export writes rows.
 make_backup() { # make_backup <folder> [extra statement]
   local d="$t/bucket/d1-staging/$1"; mkdir -p "$d"
   printf '%s\n' "PRAGMA defer_foreign_keys=TRUE;" \
@@ -78,6 +86,12 @@ make_backup() { # make_backup <folder> [extra statement]
     "INSERT INTO members VALUES('m1','ROWDATA-SENTINEL@example.invalid');" "INSERT INTO members VALUES('m2','x;y@example.invalid');" \
     'CREATE TABLE "it'"'"'s"(x);' "INSERT INTO \"it's\" VALUES(1);" \
     'CREATE TABLE logs(n INTEGER PRIMARY KEY AUTOINCREMENT, what TEXT);' "INSERT INTO logs VALUES(1,'a');" "INSERT INTO logs VALUES(2,'b');" \
+    'CREATE TABLE threads(id TEXT PRIMARY KEY, parent TEXT REFERENCES threads(id));' \
+    "INSERT INTO threads VALUES('t1','t2');" "INSERT INTO threads VALUES('t2',NULL);" \
+    'CREATE TABLE IF NOT EXISTS "ccomments" ("id" text not null, "post" text not null, primary key ("id"), foreign key ("post") references "cposts" ("id") on delete cascade);' \
+    "INSERT INTO \"ccomments\" (\"id\",\"post\") VALUES('c1','q1');" \
+    'CREATE TABLE IF NOT EXISTS "cposts" ("id" text not null, "best" text, primary key ("id"), foreign key ("best") references "ccomments" ("id") on delete set null);' \
+    "INSERT INTO \"cposts\" (\"id\",\"best\") VALUES('q1','c1');" \
     ${2:+"$2"} \
     'DELETE FROM sqlite_sequence;' "INSERT INTO \"sqlite_sequence\" (\"name\",\"seq\") VALUES('logs',50);" \
     'CREATE INDEX posts_author ON posts(author);' \
@@ -118,13 +132,31 @@ grep -q -- "d1 execute ifc-community-rehearsal --remote --yes --file" "$t/log-ok
 no_leaks ok && pass "prints no SQL, row data, secrets or links" || fail "prints no SQL, row data, secrets or links"
 
 [ "$(seq_of)" = 50 ] && grep -q -E '^sqlite_sequence: 1 of 1 tables at or above' "$t/ok.out" && pass "sqlite_sequence written back to the backup's value" || { fail "sqlite_sequence written back to the backup's value"; grep -i sequence "$t/ok.out"; }
-grep -q -E 'tables that referenced a later table: 1$' "$t/ok.out" && grep -q -E 'sqlite_sequence 2 \(stripped\)' "$t/ok.out" && pass "reports the reorder and the stripped statements" || fail "reports the reorder and the stripped statements"
+grep -q -E '^Foreign keys pointing at a later table in the export order: 2$' "$t/ok.out" \
+  && grep -q -E '^Self-referencing foreign keys: 1; rows pointing at a later row: 1$' "$t/ok.out" \
+  && grep -q -E '^Cycles between tables: 1 \(ccomments <-> cposts\)$' "$t/ok.out" \
+  && grep -q -E '^References left empty on insert and set after all rows: 2$' "$t/ok.out" \
+  && grep -q -E '^sqlite_sequence statements: 2 \(set aside\)$' "$t/ok.out" \
+  && grep -q -E '^Offline check: loads into SQLite with foreign keys enforced and no deferral$' "$t/ok.out" \
+  && pass "reports forward references, self-references, cycles (names) and the offline check" || { fail "reports forward references, self-references, cycles (names) and the offline check"; grep -E 'Foreign|Self|Cycles|References|sqlite_sequence st|Offline' "$t/ok.out"; }
+vals="$(python3 -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); print(c.execute(\"SELECT parent FROM threads WHERE id='t1'\").fetchone()[0], c.execute(\"SELECT best FROM cposts WHERE id='q1'\").fetchone()[0], c.execute('PRAGMA foreign_key_check').fetchall() == [])" "$t/db.sqlite")"
+[ "$vals" = "t2 c1 True" ] && pass "self-reference and cycle values are set after the load; no orphans" || fail "self-reference and cycle values are set after the load; no orphans ($vals)"
 
 # 1b. The fixture is realistic: loaded as exported (child rows before the parent table), the fake D1 refuses it.
 fresh_db; gunzip -c "$t/bucket/d1-staging/$F/ifc-community-staging.sql.gz" > "$t/raw.sql"
 mkdir -p "$t/log-raw"; set +e
 FAKE_LOG="$t/log-raw" FAKE_DB="$t/db.sqlite" "$t/bin/wrangler" d1 execute ifc-community-rehearsal --remote --yes --file "$t/raw.sql" > /dev/null 2> "$t/raw.err"; raw_rc=$?; set -e
 [ "$raw_rc" = 1 ] && grep -q "no such table: main.members" "$t/raw.err" && pass "the export order fails on a foreign-key-enforcing D1" || fail "the export order fails on a foreign-key-enforcing D1"
+# ... and so does the previous fix (every CREATE TABLE first, rows in export order), without deferral.
+python3 - "$t/raw.sql" "$t/creates-first.sql" <<'PY'
+import sys
+lines = open(sys.argv[1]).read().split("\n")
+creates = [l for l in lines if l.startswith("CREATE TABLE")]
+print("\n".join([lines[0]] + creates + [l for l in lines[1:] if not l.startswith("CREATE TABLE")]), file=open(sys.argv[2], "w"))
+PY
+fresh_db; set +e
+FAKE_LOG="$t/log-raw" FAKE_DB="$t/db.sqlite" "$t/bin/wrangler" d1 execute ifc-community-rehearsal --remote --yes --file "$t/creates-first.sql" > /dev/null 2> "$t/cf.err"; cf_rc=$?; set -e
+[ "$cf_rc" = 1 ] && grep -q "FOREIGN KEY constraint failed" "$t/cf.err" && pass "tables-first with rows in export order still fails (FOREIGN KEY constraint failed)" || fail "tables-first with rows in export order still fails (FOREIGN KEY constraint failed)"
 
 # 1c. STRIP_SQLITE_SEQUENCE=0 loads the dump's own sqlite_sequence statements (after the rows).
 fresh_db; run keep BACKUP_FOLDER="$F" STRIP_SQLITE_SEQUENCE=0
@@ -141,8 +173,19 @@ no_leaks seqno && pass "the sqlite_sequence warning prints no SQL or data" || fa
 # 1e. A table the dump really lacks: the diagnostic names it, and still prints no SQL, data or quotes.
 G=ifc-community-staging-2026-12-10T0737Z; make_backup "$G" "CREATE TABLE orphans(id TEXT, g TEXT REFERENCES ghost(id)); INSERT INTO orphans VALUES('o1','g1');"
 fresh_db; run ghost BACKUP_FOLDER="$G"
+[ "$(rc ghost)" = 1 ] && grep -q 'Offline check failed .*no such table: main.ghost. Not loading' "$t/ghost.out" && [ ! -e "$t/log-ghost/wrangler.args" ] \
+  && pass "the offline check stops a dump that cannot load, before the target is touched" || { fail "the offline check stops a dump that cannot load, before the target is touched"; cat "$t/ghost.out"; }
+no_leaks ghost && ! grep -q "['\"]" "$t/ghost.out" && pass "the offline-check message prints no SQL, data or quotes" || fail "the offline-check message prints no SQL, data or quotes"
+fresh_db; run ghost BACKUP_FOLDER="$F" FAKE_WRANGLER_FAIL=ghost
 [ "$(rc ghost)" = 1 ] && grep -q -E '^Diagnostic \(safe\): .*no such table: main\.ghost' "$t/ghost.out" && pass "the diagnostic names the missing table" || { fail "the diagnostic names the missing table"; cat "$t/ghost.out"; }
 no_leaks ghost && ! grep -q "['\"]" "$t/ghost.out" && pass "the named-table diagnostic prints no SQL, data or quotes" || fail "the named-table diagnostic prints no SQL, data or quotes"
+
+# 1f. A cycle of NOT NULL foreign keys cannot be broken: refused with the names, before the target is touched.
+X=ifc-community-staging-2026-12-09T0737Z
+make_backup "$X" 'CREATE TABLE xa(id TEXT PRIMARY KEY, b TEXT NOT NULL REFERENCES xb(id)); CREATE TABLE xb(id TEXT PRIMARY KEY, a TEXT NOT NULL REFERENCES xa(id));'
+fresh_db; run cycle BACKUP_FOLDER="$X"
+[ "$(rc cycle)" = 1 ] && grep -q 'Not loading: a cycle between tables xa, xb cannot be broken' "$t/cycle.out" && [ ! -e "$t/log-cycle/wrangler.args" ] \
+  && pass "an unbreakable cycle is refused with its table names, before the target" || { fail "an unbreakable cycle is refused with its table names, before the target"; cat "$t/cycle.out"; }
 
 # 2. The target already holds data: refused before any load.
 fresh_db; run fill BACKUP_FOLDER="$F"; [ "$(rc fill)" = 0 ] || { fail "loads a copy before the refusal test"; cat "$t/fill.out"; }
@@ -172,7 +215,7 @@ fresh_db; run env BACKUP_FOLDER="$F" TARGET=ifc-community-prod D1_DATABASE=ifc-c
 fresh_db; run fail BACKUP_FOLDER="$F" FAKE_WRANGLER_FAIL=1
 [ "$(rc fail)" = 1 ] && pass "a failed load fails the run" || fail "a failed load fails the run"
 grep -q -E '^Diagnostic \(safe\): wrangler exit 1; stage: .*error tokens: .*\[code: 7500\].*syntax error' "$t/fail.out" && pass "a failed load prints a safe diagnostic with the error code" || { fail "a failed load prints a safe diagnostic with the error code"; cat "$t/fail.out"; }
-grep -q -E '^Dump statements: CREATE INDEX 1; CREATE TABLE 4; CREATE TRIGGER 1; DELETE FROM 1; INSERT INTO 7; PRAGMA 1$' "$t/ok.out" && pass "prints the dump inventory (counts only)" || fail "prints the dump inventory (counts only)"
+grep -q -E '^Dump statements: CREATE INDEX 1; CREATE TABLE 7; CREATE TRIGGER 1; DELETE FROM 1; INSERT INTO 11; PRAGMA 1$' "$t/ok.out" && pass "prints the dump inventory (counts only)" || fail "prints the dump inventory (counts only)"
 grep -q -E '^Dump longest line: [0-9]+ bytes; lines over 100000 bytes \(D1 statement limit\): 0$' "$t/ok.out" && pass "reports the longest statement line" || fail "reports the longest statement line"
 no_leaks fail && ! grep -q "['\"]" "$t/fail.out" && pass "a failed load prints no SQL, row data or quotes" || { fail "a failed load prints no SQL, row data or quotes"; cat "$t/fail.out"; }
 

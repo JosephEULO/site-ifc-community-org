@@ -7,10 +7,14 @@
 #   2. checks it with `sha256sum -c SHA256SUMS` (the dump must be listed there) and gunzips it
 #   3. asks the target what it holds and refuses unless it has no user objects at all (only _cf_* and sqlite_*
 #      internals), so it can never write over a database that already has data
-#   4. reorders the dump with d1-dump-prepare.py: PRAGMAs, then every CREATE TABLE, then the rows, then indexes and
-#      triggers. Remote D1 always enforces foreign keys, and the export can put a child table's rows before its parent
-#      table exists ("no such table: main.<parent>"). With STRIP_SQLITE_SEQUENCE=1 (the default) the dump's
-#      sqlite_sequence statements are left out and their values kept aside.
+#   4. prepares the dump with d1-dump-prepare.py. Remote D1 always enforces foreign keys and did not keep the dump's
+#      PRAGMA defer_foreign_keys, so every row must find its parent row already there. The script writes the PRAGMAs,
+#      every CREATE TABLE, the rows table by table with parents before children (sorted on the foreign keys in the
+#      dump's own CREATE statements), then indexes and triggers. A reference to a later row of the same table, or one
+#      edge of a cycle between tables, is inserted empty (only where the column allows NULL) and set by an UPDATE after
+#      all rows; a cycle that cannot be broken stops the run, with the table names. Before the target is touched, the
+#      prepared file is loaded into an in-memory SQLite with foreign keys on and no deferral; any failure stops the run.
+#      With STRIP_SQLITE_SEQUENCE=1 (the default) the sqlite_sequence statements are set aside.
 #   5. loads it with `wrangler d1 execute <target> --remote --file` (no migrations: the dump holds the schema), then
 #      writes the kept sqlite_sequence values back (only raising a value, never lowering it); if D1 refuses that, it
 #      warns: new AUTOINCREMENT ids then continue from max(rowid)+1, so an id of a row deleted from the end of a table
