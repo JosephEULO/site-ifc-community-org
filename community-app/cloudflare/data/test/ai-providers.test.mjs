@@ -250,12 +250,12 @@ test('Marking an AI test space: Super Admin only, private groups only, audited, 
   assert.deepEqual(off.body.test.spaces, []);
 });
 
-test('production config never sets AI_TEST_PROVIDERS_ALLOWED; staging and dev do', async () => {
+test('only dev sets AI_TEST_PROVIDERS_ALLOWED: never staging (live until cutover) or production', async () => {
   const { readFileSync } = await import('node:fs');
   const raw = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
   const cfg = JSON.parse(raw.replace(/^\s*\/\/.*$/gm, '').replace(/,(\s*[}\]])/g, '$1'));
   assert.equal(cfg.env.production.vars.AI_TEST_PROVIDERS_ALLOWED, undefined);
-  assert.equal(cfg.env.staging.vars.AI_TEST_PROVIDERS_ALLOWED, 'on');
+  assert.equal(cfg.env.staging.vars.AI_TEST_PROVIDERS_ALLOWED, undefined);
   assert.equal(cfg.vars.AI_TEST_PROVIDERS_ALLOWED, 'on');
   for (const k of ['REGOLO_API_KEY', 'DASHSCOPE_API_KEY', 'SCW_SECRET_KEY', 'COHERE_API_KEY', 'NVIDIA_API_KEY']) assert.equal(raw.includes(`"${k}"`), false, `${k} is a secret, never in config`);
 });

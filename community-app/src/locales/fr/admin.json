@@ -1420,8 +1420,8 @@
       "regolo": "Essai gratuit de 30 jours, sans carte. Hébergé dans l’UE, ne garde pas les questions.",
       "alibaba": "Quota gratuit par modèle pour les nouveaux comptes (Singapour). Quand le quota gratuit d’un modèle est épuisé, il se repose une journée.",
       "scaleway": "1 000 000 de jetons gratuits une seule fois, puis il facture au lieu de s’arrêter. Hébergé dans l’UE, ne garde pas les questions. Le sélecteur cesse de l’utiliser au budget mensuel de jetons (SCALEWAY_TOKEN_BUDGET_MONTH).",
-      "cohere": "Clé d’essai aux limites réduites. Utilisée seulement dans les espaces de test IA, ou sur staging et dev.",
-      "nvidia": "Accès développeur gratuit. Utilisé seulement dans les espaces de test IA, ou sur staging et dev."
+      "cohere": "Clé d’essai aux limites réduites. Utilisée seulement dans les espaces de test IA, ou sur dev.",
+      "nvidia": "Accès développeur gratuit. Utilisé seulement dans les espaces de test IA, ou sur dev."
     },
     "chip": {
       "answering": "Répond en ce moment",
@@ -1478,8 +1478,8 @@
     "trialEnded": "Essai terminé ? Trois échecs de suite. Vérifiez votre compte Regolo.",
     "test": {
       "title": "IA de test",
-      "intro": "Seulement pour essayer. Elles répondent seulement quand ceci est activé, et seulement dans un groupe privé marqué ci-dessous comme espace de test IA, ou sur staging et dev. Jamais dans les espaces normaux du site en ligne.",
-      "envAllowed": "Ceci est une copie de test (staging ou dev) : tant qu’elles sont activées, les IA de test peuvent répondre partout ici.",
+      "intro": "Seulement pour essayer. Elles répondent seulement quand ceci est activé, et seulement dans un groupe privé marqué ci-dessous comme espace de test IA, ou sur dev. Jamais dans les espaces normaux du site en ligne.",
+      "envAllowed": "Ceci est une copie de développement (dev) : tant qu’elles sont activées, les IA de test peuvent répondre partout ici.",
       "envLive": "Ceci est le site en ligne : les IA de test ne répondent que dans les espaces de test marqués.",
       "turnOn": "Activer les IA de test",
       "spaces": "Espaces de test IA",

@@ -5,7 +5,7 @@
  * rests until its own reset. Keys stay Cloudflare secrets: the card only says whether each is set.
  *
  * Dec 12, 2026 (migration 0035): Regolo.ai, Alibaba Model Studio and Scaleway (a paid backup on a monthly token budget)
- * join the list, and a TEST tier (Cohere trial, NVIDIA NIM) answers only in a marked AI test space or on staging/dev.
+ * join the list, and a TEST tier (Cohere trial, NVIDIA NIM) answers only in a marked AI test space or on dev.
  */
 export type FreeAiId = 'workers_ai' | 'groq' | 'regolo' | 'alibaba' | 'gemini' | 'openrouter' | 'scaleway';
 export type TestAiId = 'cohere' | 'nvidia';
@@ -36,7 +36,7 @@ export interface AiFailoverLogLine { at: string; provider: AiId | PaidAiId | 'no
 export interface AiTestTier {
   /** The Super Admin's switch for the test AIs. */
   on: boolean;
-  /** This is staging or dev (AI_TEST_PROVIDERS_ALLOWED=on): any request may reach the test AIs while they're on. */
+  /** This is dev (AI_TEST_PROVIDERS_ALLOWED=on): any request may reach the test AIs while they're on. */
   envAllowed: boolean;
   providers: FreeAiStatus[];
   /** Private groups marked as AI test spaces. */

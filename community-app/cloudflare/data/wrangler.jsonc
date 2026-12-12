@@ -42,7 +42,7 @@
     // APPLE_PRIVATE_KEY (secret, the .p8 file) in Cloudflare.
     "APPLE_CALLBACK_URL": "https://api-dev.theindiefilmcollective.org/auth/apple/callback",
     // Test-only AIs (Cohere trial, NVIDIA NIM; src/modules/aiFailover.js) may answer here, once the Super Admin switches
-    // them on. Dev and staging only: production never sets this.
+    // them on. Dev only: staging and production never set this.
     "AI_TEST_PROVIDERS_ALLOWED": "on"
   },
   "env": {
@@ -88,10 +88,9 @@
         // the primary fails (down, 5xx, 429, day used up, no key), each skipped until ready ("cloudflare": the EMAIL
         // binding above; "resend": the RESEND_API_KEY secret, not set up). Empty = no fallback.
         "EMAIL_PRIMARY": "brevo",
-        "EMAIL_FALLBACK": "cloudflare",
-        // Test-only AIs (Cohere trial, NVIDIA NIM) may answer on staging once the Super Admin switches them on. Staging
-        // holds a copy of member data, so keep them off there unless you are testing with test accounts. Never in production.
-        "AI_TEST_PROVIDERS_ALLOWED": "on"
+        "EMAIL_FALLBACK": "cloudflare"
+        // No AI_TEST_PROVIDERS_ALLOWED here: staging is the live site for real members until cutover, so test AIs answer
+        // only in a private group the Super Admin marked as an AI test space. Dev only.
       }
     },
     // PRODUCTION (DEV-PROD-001 Phase 0 step 3). Deployed only by .github/workflows/deploy-production.yml (manual, owner

@@ -19,8 +19,8 @@
 //
 // TEST AIs (Cohere trial, NVIDIA NIM): their terms forbid production use, and NVIDIA keeps what it is sent to improve its
 // AI. They are asked only when the Super Admin has switched them on AND the request comes either from a guide in a space
-// marked "AI test space" (a private group) or from an environment that sets AI_TEST_PROVIDERS_ALLOWED=on (staging, dev;
-// never production). Even then they come after the free AIs, never instead of them.
+// marked "AI test space" (a private group) or from an environment that sets AI_TEST_PROVIDERS_ALLOWED=on (dev only;
+// never staging, which is live until cutover, or production). Even then they come after the free AIs, never instead of them.
 import { superAdmin } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
@@ -137,7 +137,7 @@ const BUDGETED = ['scaleway'];
 
 // Test AIs: where they may answer ---------------------------------------------------------------------------------------
 
-/** The environment allows test AIs (staging, dev). Production never sets AI_TEST_PROVIDERS_ALLOWED. */
+/** The environment allows test AIs (dev only). Staging and production never set AI_TEST_PROVIDERS_ALLOWED. */
 export const testEnvAllowed = (env) => String(env?.AI_TEST_PROVIDERS_ALLOWED ?? '').trim().toLowerCase() === 'on';
 /** A private group the Super Admin marked "AI test space". */
 export async function isTestSpace(env, spaceId) {

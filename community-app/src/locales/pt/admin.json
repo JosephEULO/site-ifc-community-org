@@ -1420,8 +1420,8 @@
       "regolo": "Teste grátis de 30 dias, sem cartão. Funciona na UE e não guarda perguntas.",
       "alibaba": "Cota grátis por modelo para contas novas (Singapura). Quando a cota grátis de um modelo acaba, ele descansa um dia.",
       "scaleway": "1.000.000 de tokens grátis uma única vez; depois cobra em vez de parar. Funciona na UE e não guarda perguntas. O seletor para de usá-lo ao atingir o orçamento mensal de tokens (SCALEWAY_TOKEN_BUDGET_MONTH).",
-      "cohere": "Chave de teste com limites pequenos. Usada só em espaços de teste de IA, ou em staging e dev.",
-      "nvidia": "Acesso grátis para desenvolvedores. Usado só em espaços de teste de IA, ou em staging e dev."
+      "cohere": "Chave de teste com limites pequenos. Usada só em espaços de teste de IA, ou em dev.",
+      "nvidia": "Acesso grátis para desenvolvedores. Usado só em espaços de teste de IA, ou em dev."
     },
     "chip": {
       "answering": "Respondendo agora",
@@ -1478,8 +1478,8 @@
     "trialEnded": "O teste acabou? Falhou 3 vezes seguidas. Confira sua conta da Regolo.",
     "test": {
       "title": "IAs de teste",
-      "intro": "Só para experimentar. Respondem só enquanto isto está ligado, e só num grupo privado marcado abaixo como espaço de teste de IA, ou em staging e dev. Nunca em espaços normais do site ao vivo.",
-      "envAllowed": "Esta é uma cópia de teste (staging ou dev): enquanto estiverem ligadas, as IAs de teste podem responder em qualquer lugar aqui.",
+      "intro": "Só para experimentar. Respondem só enquanto isto está ligado, e só num grupo privado marcado abaixo como espaço de teste de IA, ou em dev. Nunca em espaços normais do site ao vivo.",
+      "envAllowed": "Esta é uma cópia de desenvolvimento (dev): enquanto estiverem ligadas, as IAs de teste podem responder em qualquer lugar aqui.",
       "envLive": "Este é o site ao vivo: as IAs de teste só respondem nos espaços de teste marcados.",
       "turnOn": "Ligar as IAs de teste",
       "spaces": "Espaços de teste de IA",

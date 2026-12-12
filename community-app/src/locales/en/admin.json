@@ -1420,8 +1420,8 @@
       "regolo": "Free 30-day trial, no card. Runs in the EU and keeps no questions.",
       "alibaba": "Free quota per model for new accounts (Singapore). When one model’s free quota is used up it rests for a day.",
       "scaleway": "One-time 1,000,000 free tokens, then it bills instead of stopping. Runs in the EU and keeps no questions. The switcher stops using it at the monthly token budget (SCALEWAY_TOKEN_BUDGET_MONTH).",
-      "cohere": "Trial key with small limits. Asked only in AI test spaces, or on staging and dev.",
-      "nvidia": "Free developer access. Asked only in AI test spaces, or on staging and dev."
+      "cohere": "Trial key with small limits. Asked only in AI test spaces, or on dev.",
+      "nvidia": "Free developer access. Asked only in AI test spaces, or on dev."
     },
     "chip": {
       "answering": "Answering now",
@@ -1478,8 +1478,8 @@
     "trialEnded": "Trial ended? It failed 3 times in a row. Check your Regolo account.",
     "test": {
       "title": "Test AIs",
-      "intro": "For trying things out only. They answer only while this is on, and only in a private group marked below as an AI test space, or on staging and dev. Never in normal spaces on the live site.",
-      "envAllowed": "This is a test copy (staging or dev): while they’re on, the test AIs may answer anywhere here.",
+      "intro": "For trying things out only. They answer only while this is on, and only in a private group marked below as an AI test space, or on dev. Never in normal spaces on the live site.",
+      "envAllowed": "This is a dev copy: while they’re on, the test AIs may answer anywhere here.",
       "envLive": "This is the live site: the test AIs only answer in the marked test spaces.",
       "turnOn": "Turn on the test AIs",
       "spaces": "AI test spaces",

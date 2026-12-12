@@ -1420,8 +1420,8 @@
       "regolo": "Prueba gratis de 30 días, sin tarjeta. Funciona en la UE y no guarda preguntas.",
       "alibaba": "Cuota gratis por modelo para cuentas nuevas (Singapur). Cuando la cuota gratis de un modelo se agota, descansa un día.",
       "scaleway": "1.000.000 de tokens gratis una sola vez; después cobra en vez de parar. Funciona en la UE y no guarda preguntas. El selector deja de usarlo al llegar al presupuesto mensual de tokens (SCALEWAY_TOKEN_BUDGET_MONTH).",
-      "cohere": "Clave de prueba con límites pequeños. Solo se usa en espacios de prueba de IA, o en staging y dev.",
-      "nvidia": "Acceso gratis para desarrolladores. Solo se usa en espacios de prueba de IA, o en staging y dev."
+      "cohere": "Clave de prueba con límites pequeños. Solo se usa en espacios de prueba de IA, o en dev.",
+      "nvidia": "Acceso gratis para desarrolladores. Solo se usa en espacios de prueba de IA, o en dev."
     },
     "chip": {
       "answering": "Respondiendo ahora",
@@ -1478,8 +1478,8 @@
     "trialEnded": "¿Terminó la prueba? Falló 3 veces seguidas. Revisa tu cuenta de Regolo.",
     "test": {
       "title": "IA de prueba",
-      "intro": "Solo para probar. Responden solo mientras esto está activado, y solo en un grupo privado marcado abajo como espacio de prueba de IA, o en staging y dev. Nunca en espacios normales del sitio en vivo.",
-      "envAllowed": "Esta es una copia de prueba (staging o dev): mientras estén activadas, las IA de prueba pueden responder en cualquier parte aquí.",
+      "intro": "Solo para probar. Responden solo mientras esto está activado, y solo en un grupo privado marcado abajo como espacio de prueba de IA, o en dev. Nunca en espacios normales del sitio en vivo.",
+      "envAllowed": "Esta es una copia de desarrollo (dev): mientras estén activadas, las IA de prueba pueden responder en cualquier parte aquí.",
       "envLive": "Este es el sitio en vivo: las IA de prueba solo responden en los espacios de prueba marcados.",
       "turnOn": "Activar las IA de prueba",
       "spaces": "Espacios de prueba de IA",
