@@ -2174,5 +2174,27 @@
     "guestsOff": "Members only",
     "previewHere": "Preview here",
     "guestModuleOff": "Guest preview is switched off, so guests see each chapter’s front page only."
+  },
+  "EmailSendersCard": {
+    "title": "Email senders",
+    "intro": "Emails sent by each sender today ({{day}}, New York time) and this month, against each plan’s limit. Brevo sends first; the fallbacks send only when Brevo can’t.",
+    "senders": "Senders",
+    "primary": "main sender",
+    "fallback": "fallback",
+    "connected": "Connected",
+    "notConnected": "Not connected",
+    "off": "Off / not connected",
+    "exact": "exact count",
+    "approx": "approximate",
+    "today": "Today",
+    "thisMonth": "This month",
+    "ofLimit": "{{sent}} of {{limit}}",
+    "sentOnly": "{{sent}} sent",
+    "fallbackSends": "Sent by a fallback instead of Brevo",
+    "todayMonth": "{{day}} today, {{month}} this month",
+    "notSent": "Not sent today",
+    "notSentCounts": "{{failed}} refused, {{waiting}} tries still waiting, {{notConfigured}} with no sender set up",
+    "howCounted": "How these are counted",
+    "countingSince": "Counting since {{day}}."
   }
 }

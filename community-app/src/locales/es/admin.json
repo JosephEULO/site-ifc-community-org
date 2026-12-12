@@ -2174,5 +2174,27 @@
     "guestsOff": "Solo miembros",
     "previewHere": "Ver aquí",
     "guestModuleOff": "La vista de invitado está desactivada, así que los invitados solo ven la portada de cada capítulo."
+  },
+  "EmailSendersCard": {
+    "title": "Remitentes de correo",
+    "intro": "Correos enviados por cada remitente hoy ({{day}}, hora de Nueva York) y este mes, frente al límite de cada plan. Brevo envía primero; los de respaldo solo envían cuando Brevo no puede.",
+    "senders": "Remitentes",
+    "primary": "remitente principal",
+    "fallback": "respaldo",
+    "connected": "Conectado",
+    "notConnected": "No conectado",
+    "off": "Apagado / no conectado",
+    "exact": "cuenta exacta",
+    "approx": "aproximado",
+    "today": "Hoy",
+    "thisMonth": "Este mes",
+    "ofLimit": "{{sent}} de {{limit}}",
+    "sentOnly": "{{sent}} enviados",
+    "fallbackSends": "Enviados por un respaldo en lugar de Brevo",
+    "todayMonth": "{{day}} hoy, {{month}} este mes",
+    "notSent": "Sin enviar hoy",
+    "notSentCounts": "{{failed}} rechazados, {{waiting}} intentos aún en espera, {{notConfigured}} sin remitente configurado",
+    "howCounted": "Cómo se cuentan",
+    "countingSince": "Contando desde el {{day}}."
   }
 }

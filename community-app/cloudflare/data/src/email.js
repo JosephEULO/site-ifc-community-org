@@ -67,6 +67,20 @@ export function fallbackOn(env) { return senderOrder(env).length > 1; }
 /** A sender is set and a sender other than Brevo is ready: an email can go out even when Brevo can't take it. */
 export function fallbackReady(env) { return Boolean(senderOf(env)) && senderOrder(env).some((n) => n !== 'brevo' && providerReady(env, n)); }
 
+/** Today in New York (YYYY-MM-DD), the day the senders count by (senders.js nyToday). */
+export const nyDay = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+
+/** One more in today's email_send_counts row (migrations/0034). Counting never stops an email. */
+async function count(env, provider, outcome) {
+  if (!env?.DB) return;
+  try {
+    await env.DB.prepare(`insert into email_send_counts (day, provider, outcome, n) values (?1, ?2, ?3, 1)
+      on conflict (day, provider, outcome) do update set n = n + 1`).bind(nyDay(), provider, outcome).run();
+  } catch (e) {
+    console.log(`email-send ${JSON.stringify({ count: 'failed', detail: cut(e?.message ?? e, 80) })}`);
+  }
+}
+
 function log(kind, provider, outcome, detail) {
   console.log(`email-send ${JSON.stringify({ kind, provider, outcome, ...(detail ? { detail: cut(detail, 80) } : {}) })}`);
 }
@@ -186,7 +200,7 @@ const VIA = { resend: viaResend, cloudflare: viaCloudflare };
  * Answers { outcome: 'sent' | 'retry' | 'failed' | 'not_configured', provider: 'brevo' | 'resend' | 'cloudflare' | null, messageId,
  * error, stop }. 'not_configured' means neither Brevo nor the fallback could be tried.
  */
-export async function sendTransactionalEmail(env, msg, { skipBrevo = false } = {}) {
+async function send(env, msg, { skipBrevo = false } = {}) {
   const kind = msg.kind || msg.tags?.[0] || 'email';
   const sender = senderOf(env);
   if (!sender) { log(kind, null, 'not_configured', 'no_sender'); return { outcome: 'not_configured', provider: null, error: 'No sender address is set.', stop: true }; }
@@ -213,6 +227,12 @@ export async function sendTransactionalEmail(env, msg, { skipBrevo = false } = {
   if (skippedBrevo) { log(kind, null, 'retry', 'brevo_day_full'); return { outcome: 'retry', provider: null, error: 'Brevo’s emails for today are used up and no other sender is ready.', stop: true }; }
   log(kind, null, 'not_configured', 'no_sender_ready');
   return { outcome: 'not_configured', provider: null, error: 'No sender is ready (no Brevo key, no fallback ready).', stop: true };
+}
+
+export async function sendTransactionalEmail(env, msg, opts = {}) {
+  const r = await send(env, msg, opts);
+  await count(env, r.outcome === 'sent' ? r.provider : 'none', r.outcome);
+  return r;
 }
 
 /** What to store in email_outbox.provider_message_id: Brevo's id as it comes, a fallback's with its prefix. */
