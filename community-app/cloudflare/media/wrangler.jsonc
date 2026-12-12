@@ -42,7 +42,7 @@
       "images": { "binding": "IMAGES" },
       "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ifc-media-rehearsal" }],
       "vars": {
-        "APP_ORIGINS": "https://ifc-community-rehearsal.pages.dev",
+        "APP_ORIGINS": "https://ifc-web-rehearsal.josepheulo72.workers.dev",
         "MEDIA_AUTH": "data"
       },
       "services": [{ "binding": "DATA", "service": "ifc-data-rehearsal" }]

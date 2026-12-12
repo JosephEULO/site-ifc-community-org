@@ -1,6 +1,7 @@
 -- DEV-PROD-001 Phase 2 (rehearsal): run ONCE on ifc-community-rehearsal, right after the staging backup is loaded and
 -- BEFORE any Worker touches it. Never on staging or production.
---   wrangler d1 execute ifc-community-rehearsal --remote --file cloudflare/data/rehearsal/neutralize-outboxes.sql
+-- Run by .github/workflows/prepare-d1-rehearsal.yml (scripts/backup/d1-prepare-rehearsal.sh): neutralize-outboxes.sql,
+-- then synthetic-testers.sql. By hand: wrangler d1 execute ifc-community-rehearsal --remote --file <this file>
 -- Nothing is deleted, so counts still match staging; every message that was waiting to go out is marked as not going.
 -- The rehearsal Worker sends nothing anyway (OUTBOUND "off"), but a copy must never hold a queue that a later key
 -- could send to real members. Statuses are the ones the senders already use (src/modules/senders.js, outreach.js,

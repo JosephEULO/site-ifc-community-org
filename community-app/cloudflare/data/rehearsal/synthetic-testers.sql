@@ -1,5 +1,6 @@
 -- DEV-PROD-001 Phase 2 (rehearsal): synthetic testers for the walk-through, on ifc-community-rehearsal only.
---   wrangler d1 execute ifc-community-rehearsal --remote --file cloudflare/data/rehearsal/synthetic-testers.sql
+-- Run by .github/workflows/prepare-d1-rehearsal.yml (scripts/backup/d1-prepare-rehearsal.sh): neutralize-outboxes.sql,
+-- then synthetic-testers.sql. By hand: wrangler d1 execute ifc-community-rehearsal --remote --file <this file>
 -- Addresses are @rehearsal.test: the rehearsal Worker writes their sign-in codes to its log (REHEARSAL_SIGNIN_CODE_DOMAIN)
 -- and emails nobody. Read a code with:
 --   npx wrangler tail ifc-data-rehearsal --format pretty --search rehearsal-sign-in-code

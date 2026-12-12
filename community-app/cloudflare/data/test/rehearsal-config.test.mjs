@@ -19,7 +19,7 @@ const data = read('../wrangler.jsonc');
 const media = read('../../media/wrangler.jsonc');
 const R = data.env.rehearsal;
 const M = media.env.rehearsal;
-const SITE = 'https://ifc-community-rehearsal.pages.dev';
+const SITE = 'https://ifc-web-rehearsal.josepheulo72.workers.dev';
 const list = (v) => String(v ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 
 // Every real (non-rehearsal) database, bucket and Worker name in the repo's configs.
@@ -59,7 +59,7 @@ test('data rehearsal vars: send nothing, write freely, trust only the rehearsal 
   for (const k of OUTBOUND_KEYS) assert.equal(v[k], undefined, `${k} is not set in the config`);
   assert.deepEqual(list(v.ALLOWED_ORIGINS), [SITE]);
   assert.deepEqual(list(v.APP_ORIGIN), [SITE]);
-  assert.equal(v.PASSKEY_RP_ID, 'ifc-community-rehearsal.pages.dev');
+  assert.equal(v.PASSKEY_RP_ID, 'ifc-web-rehearsal.josepheulo72.workers.dev');
   assert.deepEqual(list(v.PASSKEY_ORIGINS), [SITE]);
   for (const k of ['PUBLIC_URL', 'AUTH_CALLBACK_URL', 'FACEBOOK_CALLBACK_URL', 'APPLE_CALLBACK_URL']) {
     assert.match(v[k], /^https:\/\/ifc-data-rehearsal\.[a-z0-9-]+\.workers\.dev(\/|$)/, k);
@@ -203,27 +203,58 @@ test('sendCodeEmail logs a synthetic tester’s code under the guard, and only t
   assert.deepEqual(codeLines, ['rehearsal-sign-in-code {"email":"tester2@rehearsal.test","code":"123456"}']);
 });
 
-// The deploy workflow ---------------------------------------------------------------------------------------------------
+// The site Worker and the two workflows ---------------------------------------------------------------------------------
 
-test('deploy-rehearsal.yml: manual only, rehearsal targets only, and never migrates, imports or runs SQL', () => {
-  const yml = readFileSync(fileURLToPath(new URL('../../../../.github/workflows/deploy-rehearsal.yml', import.meta.url)), 'utf8');
-  const code = yml.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
+const web = read('../../web-rehearsal/wrangler.jsonc');
+const workflow = (name) => readFileSync(fileURLToPath(new URL(`../../../../.github/workflows/${name}`, import.meta.url)), 'utf8')
+  .split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
+
+test('web-rehearsal: an assets-only Worker serving the built app, with nothing bound', () => {
+  assert.equal(web.name, 'ifc-web-rehearsal');
+  assert.equal(web.workers_dev, true);
+  assert.deepEqual(web.routes, []);
+  assert.deepEqual(web.assets, { directory: '../../dist', not_found_handling: 'single-page-application' });
+  const allowed = new Set(['name', 'compatibility_date', 'workers_dev', 'routes', 'assets']);
+  assert.deepEqual(Object.keys(web).filter((k) => !allowed.has(k)), [], 'no script, bindings, vars, crons or env blocks');
+  assert.equal(new URL(SITE).hostname, `${web.name}.josepheulo72.workers.dev`, 'the site the data and media Workers trust is this Worker');
+});
+
+test('deploy-rehearsal.yml: manual only, the three rehearsal Workers only, and never migrates, imports or runs SQL', () => {
+  const code = workflow('deploy-rehearsal.yml');
   assert.match(code, /^on:\n  workflow_dispatch:/m);
   assert.doesNotMatch(code, /^\s+(push|pull_request|schedule|workflow_run):/m);
-  assert.match(code, /environment: rehearsal/);
-  const deploys = code.split('\n').filter((l) => /\$WRANGLER (deploy|secret|pages deploy)/.test(l));
-  assert.ok(deploys.length >= 5);
+  assert.match(code, /environment: staging/);
+  assert.match(code, /CLOUDFLARE_API_TOKEN: \$\{\{ secrets\.CLOUDFLARE_API_TOKEN \}\}/);
+  const deploys = code.split('\n').filter((l) => /\$WRANGLER (deploy|secret|pages)/.test(l));
+  assert.ok(deploys.length >= 6);
   for (const l of deploys) {
-    if (/pages deploy/.test(l)) assert.match(l, /--project-name ifc-community-rehearsal\b/, l);
+    if (/--config /.test(l)) assert.match(l, /\$WRANGLER deploy --config cloudflare\/web-rehearsal\/wrangler\.jsonc$/, l);
     else assert.match(l, /--env rehearsal\b/, l);
   }
-  for (const bad of [/migrations apply/, /d1 execute/, /d1 import/, /d1 export/, /r2 object/, /--env (staging|production)\b/, /ifc-community-(staging|prod)\b/,
-    /ifc-(data|media)-(staging|prod)\b/]) {
+  assert.ok(deploys.some((l) => /--config cloudflare\/web-rehearsal\/wrangler\.jsonc/.test(l)), 'deploys the site Worker');
+  for (const bad of [/pages deploy/, /migrations apply/, /d1 execute/, /d1 import/, /d1 export/, /r2 object/, /--env (staging|production|dev)\b/,
+    /ifc-community-(staging|prod)\b/, /ifc-(data|media)-(staging|prod|dev)\b/]) {
     assert.doesNotMatch(code, bad, String(bad));
   }
   assert.match(code, /VITE_DATA_URL: \$\{\{ env\.DATA_URL \}\}/);
   assert.match(code, /DATA_URL: https:\/\/ifc-data-rehearsal\./);
   assert.match(code, /MEDIA_URL: https:\/\/ifc-media-rehearsal\./);
+  assert.ok(code.includes(`SITE_URL: ${SITE}`));
+});
+
+test('prepare-d1-rehearsal.yml: manual, the D1 token, the fixed script; the target is never an input', () => {
+  const code = workflow('prepare-d1-rehearsal.yml');
+  assert.match(code, /^on:\n  workflow_dispatch:/m);
+  assert.doesNotMatch(code, /^\s+(push|pull_request|schedule|workflow_run):/m);
+  assert.match(code, /environment: staging/);
+  assert.match(code, /CLOUDFLARE_API_TOKEN: \$\{\{ secrets\.CLOUDFLARE_D1_BACKUP_TOKEN \}\}/);
+  assert.match(code, /bash community-app\/scripts\/backup\/d1-prepare-rehearsal\.test\.sh/);
+  assert.match(code, /bash community-app\/scripts\/backup\/d1-prepare-rehearsal\.sh/);
+  assert.doesNotMatch(code, /inputs\.[a-z_]+ *\}\}[^\n]*(wrangler|TARGET|DB)/i, 'no input reaches a wrangler call or the target');
+  assert.doesNotMatch(code, /migrations apply|d1 import|d1 export|--env (staging|production)/);
+  const script = readFileSync(fileURLToPath(new URL('../../../scripts/backup/d1-prepare-rehearsal.sh', import.meta.url)), 'utf8');
+  assert.match(script, /^readonly TARGET=ifc-community-rehearsal$/m);
+  assert.equal((script.match(/ifc-community-(staging|prod)\b/g) ?? []).length, 0);
 });
 
 // The two SQL files the coordinator runs on the copy -------------------------------------------------------------------

@@ -1,20 +1,23 @@
 # REHEARSAL deploy (DEV-PROD-001 Phase 2 step 3). Manual only, one commit on main at a time.
 #
-# Deploys the rehearsal copy of the community for the owner's walk-through: ifc-data-rehearsal and ifc-media-rehearsal on
-# workers.dev, and the Pages project ifc-community-rehearsal. They run against D1 ifc-community-rehearsal and R2
+# Deploys the rehearsal copy of the community for the owner's walk-through, all on workers.dev: ifc-data-rehearsal,
+# ifc-media-rehearsal, and ifc-web-rehearsal (the built app as static assets, cloudflare/web-rehearsal/wrangler.jsonc).
+# They run against D1 ifc-community-rehearsal and R2
 # ifc-media-rehearsal (a copy of staging's data, loaded by the coordinator, never by this workflow), and they can send
 # nothing: the data Worker's env.rehearsal sets OUTBOUND "off" (src/outbound.js), has no crons, no email binding and no
 # front-site database. test/rehearsal-config.test.mjs checks all of that, and that this file never migrates or imports.
 #
 # What a run does: checks the given 40-hex sha is exactly the checked-out commit and is on main; refuses while the
 # rehearsal database_id is still the placeholder; runs the app and data Worker tests; builds the app against the
-# rehearsal hosts and refuses if the bundle names a real API, media or Supabase host; deploys the two Workers with
-# `--env rehearsal`; deploys the Pages project; checks /health. There is NO migration, import or d1 execute step.
+# rehearsal hosts and refuses if the bundle names a real API, media or Supabase host; deploys the data and media Workers
+# with `--env rehearsal` and the site Worker with its own config; checks /health and the site. There is NO migration,
+# import or d1 execute step (the copy is loaded by restore-d1-rehearsal.yml and prepared by prepare-d1-rehearsal.yml).
 #
-# Secrets (GitHub environment "rehearsal", deployment branches: main only). See docs/production/DEV-PROD-001-REHEARSAL.md:
-#   CLOUDFLARE_API_TOKEN   account permissions: Workers Scripts Edit, Cloudflare Pages Edit, Cloudflare Images Edit
-#                          (no zone permissions: workers.dev only; no D1 or R2 edit: bindings need none)
-#   CLOUDFLARE_ACCOUNT_ID  the Cloudflare account id
+# Secrets: the repository's CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, read through the "staging" environment as
+# cloudflare-media.yml and cloudflare-data-staging.yml read them (that environment's reviewers gate the run). The token
+# is the "Edit Cloudflare Workers" template plus Cloudflare Images Edit; it has no Pages permission, which is why the
+# site is a Worker with static assets and not a Pages project. Nothing here deploys anything but the three rehearsal
+# Workers (test/rehearsal-config.test.mjs checks every deploy line).
 # Worker secrets are made here once and never printed: AUTH_SECRET (data) and MEDIA_SIGNING_KEY (media). No Brevo,
 # OneSignal, AI or Stripe key is ever set on the rehearsal Workers; even if one were, OUTBOUND "off" removes it.
 name: deploy-rehearsal
@@ -41,9 +44,9 @@ permissions:
 
 jobs:
   deploy:
-    name: Deploy rehearsal (data, media, Pages)
+    name: Deploy rehearsal (data, media, site)
     runs-on: ubuntu-latest
-    environment: rehearsal
+    environment: staging
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -52,6 +55,7 @@ jobs:
       OAUTH: ${{ inputs.oauth_providers }}
       DATA_URL: https://ifc-data-rehearsal.josepheulo72.workers.dev
       MEDIA_URL: https://ifc-media-rehearsal.josepheulo72.workers.dev
+      SITE_URL: https://ifc-web-rehearsal.josepheulo72.workers.dev
     steps:
       - name: Check the inputs
         run: |
@@ -73,7 +77,7 @@ jobs:
           fi
       - name: Stop if the Cloudflare secrets are missing
         run: |
-          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::rehearsal Cloudflare secrets are not set"; exit 1; }
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set for the staging environment"; exit 1; }
 
       - uses: pnpm/action-setup@v5
         with:
@@ -133,14 +137,18 @@ jobs:
             openssl rand -base64 48 | tr -d '\n' | $WRANGLER secret put MEDIA_SIGNING_KEY --env rehearsal
           fi
 
-      - name: Deploy the app to Pages (ifc-community-rehearsal, branch main)
+      - name: Deploy the site (ifc-web-rehearsal, the built app as static assets)
         working-directory: community-app
-        run: $WRANGLER pages deploy dist --project-name ifc-community-rehearsal --branch main --commit-hash "$SHA" --commit-dirty=false
+        run: $WRANGLER deploy --config cloudflare/web-rehearsal/wrangler.jsonc
 
-      - name: Check rehearsal health
+      - name: Check rehearsal health and the site
         run: |
+          ok=""
           for _ in 1 2 3 4 5 6; do
-            if curl -fsS "$DATA_URL/health" | grep -q '"ok":true'; then echo healthy; exit 0; fi
+            if curl -fsS "$DATA_URL/health" | grep -q '"ok":true'; then ok=1; break; fi
             sleep 20
           done
-          echo "::error::$DATA_URL did not answer /health"; exit 1
+          [ -n "$ok" ] || { echo "::error::$DATA_URL did not answer /health"; exit 1; }
+          # A deep link answers with the app (single-page-application), not a 404.
+          curl -fsS "$SITE_URL/sign-in" | grep -qi '<div id="root"' || { echo "::error::$SITE_URL/sign-in did not serve the app"; exit 1; }
+          echo "healthy: $DATA_URL and $SITE_URL"
