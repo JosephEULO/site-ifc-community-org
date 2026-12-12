@@ -192,7 +192,7 @@ export interface SpaceSettings {
   jobDepartments?: string[];
 }
 
-export type AuditArea = 'module' | 'space' | 'role' | 'event' | 'project' | 'member' | 'content' | 'site' | 'invite' | 'billing' | 'trash' | 'support' | 'operations';
+export type AuditArea = 'module' | 'space' | 'role' | 'event' | 'project' | 'member' | 'content' | 'site' | 'invite' | 'billing' | 'trash' | 'support' | 'operations' | 'access';
 
 export interface AuditEntry {
   id: string;

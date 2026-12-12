@@ -4,7 +4,8 @@
  *   ViewAsMenuItems - one box that opens Visitor and the five levels, and Stop viewing as, last in the menu under your photo (Studio's UserMenu, the live
  *                     site's AccountMenu, the preview's account switcher). Super Admins only, while the switch is on.
  *   ViewAsBanner    - the gold bar pinned at the top of every page while viewing, with Exit.
- *   ViewAsSync      - ends View as on sign-out, for an account that isn't a Super Admin, or when the switch is off.
+ *   ViewAsSync      - ends View as on sign-out, for an account that isn't a Super Admin, or when the switch is off; and
+ *                     reports each start and end to the audit log (core/api/viewAsAudit, audit M4).
  * These read the REAL role (useRealViewer, isRealSuperAdmin): the rest of the site sees a plain member (core/viewAs).
  */
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
@@ -19,6 +20,8 @@ import { useT } from '@/core/i18n';
 import { isRealSuperAdmin } from '@/core/permissions';
 import { Icon } from '@/design-system';
 import { isViewAsTier, stopViewAs, useViewAsStore, VIEW_AS_TIERS, type ViewAsTier } from '@/core/viewAs';
+import { BACKEND } from '@/core/api/backend';
+import { installViewAsAudit } from '@/core/api/viewAsAudit';
 
 /** True for a signed-in Super Admin (their real role) while the view_as switch is on. */
 export function useViewAsAvailable(): boolean {
@@ -165,6 +168,8 @@ export function ViewAsSync() {
   const tier = useViewAsStore((s) => s.tier);
   const who = useViewAsStore((s) => s.memberId);
   const queryClient = useQueryClient();
+  // Audit M4: each start and end of View as goes into the audit log (the data service; Cloudflare only).
+  useEffect(() => (BACKEND === 'cloudflare' ? installViewAsAudit() : undefined), []);
   useEffect(() => {
     if (!tier) return;
     if (IS_LIVE && !ready) return;

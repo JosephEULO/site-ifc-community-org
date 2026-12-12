@@ -23,6 +23,8 @@ const areas: { id: AuditRow['area'] | 'all' }[] = [
   { id: 'trash' },
   { id: 'support' },
   { id: 'operations' },
+  // Audit M4: sign-in takeovers and View as, with when each View as ended.
+  { id: 'access' },
 ];
 
 /** One log for approvals and every settings change, newest first. */
