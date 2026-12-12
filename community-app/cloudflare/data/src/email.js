@@ -12,6 +12,9 @@
 // and at a "failed" (the email itself was refused); a "retry" moves on to the next. RESEND_API_KEY is a secret set in
 // the Cloudflare dashboard, never in wrangler.jsonc.
 //
+// Swapping the primary: EMAIL_PRIMARY = "brevo" (default) or "cloudflare" (or "resend") makes that sender go first for
+// transactional email, with Brevo as its backup, then the rest of EMAIL_FALLBACK. No code change needed.
+//
 // Not for the newsletter or any other bulk or marketing email: those keep calling Brevo alone.
 //
 // Log lines carry the kind of email, the provider and the outcome, never an address, a subject or the content.
@@ -39,13 +42,30 @@ export function fallbackList(env) {
 }
 /** Whether one fallback could send right now (its key or binding is there). */
 export function providerReady(env, name) {
+  if (name === 'brevo') return Boolean(brevoKey(env));
   if (name === 'resend') return Boolean(resendKey(env));
   if (name === 'cloudflare') return Boolean(env?.EMAIL && typeof env.EMAIL.send === 'function');
   return false;
 }
-export function fallbackOn(env) { return fallbackList(env).length > 0; }
-/** A sender is set and at least one listed fallback is ready: an email can go out even without Brevo. */
-export function fallbackReady(env) { return Boolean(senderOf(env)) && fallbackList(env).some((n) => providerReady(env, n)); }
+export const PRIMARIES = ['brevo', 'cloudflare', 'resend'];
+/** EMAIL_PRIMARY: who sends transactional email first. "brevo" (the default, also for anything unknown) or a fallback's name. */
+export function primaryOf(env) {
+  const p = str(env?.EMAIL_PRIMARY).toLowerCase();
+  return PRIMARIES.includes(p) ? p : 'brevo';
+}
+/**
+ * The order senders are tried in: the primary, then Brevo when it isn't the primary (it becomes the backup), then the
+ * fallbacks in EMAIL_FALLBACK not already named. The newsletter never uses this: it always goes through Brevo.
+ */
+export function senderOrder(env) {
+  const order = [primaryOf(env)];
+  if (!order.includes('brevo')) order.push('brevo');
+  for (const n of fallbackList(env)) if (!order.includes(n)) order.push(n);
+  return order;
+}
+export function fallbackOn(env) { return senderOrder(env).length > 1; }
+/** A sender is set and a sender other than Brevo is ready: an email can go out even when Brevo can't take it. */
+export function fallbackReady(env) { return Boolean(senderOf(env)) && senderOrder(env).some((n) => n !== 'brevo' && providerReady(env, n)); }
 
 function log(kind, provider, outcome, detail) {
   console.log(`email-send ${JSON.stringify({ kind, provider, outcome, ...(detail ? { detail: cut(detail, 80) } : {}) })}`);
@@ -169,36 +189,30 @@ const VIA = { resend: viaResend, cloudflare: viaCloudflare };
 export async function sendTransactionalEmail(env, msg, { skipBrevo = false } = {}) {
   const kind = msg.kind || msg.tags?.[0] || 'email';
   const sender = senderOf(env);
-  const key = brevoKey(env);
   if (!sender) { log(kind, null, 'not_configured', 'no_sender'); return { outcome: 'not_configured', provider: null, error: 'No sender address is set.', stop: true }; }
-  const chain = fallbackList(env);
-
-  let brevo = null;
-  if (key && !skipBrevo) {
-    brevo = await viaBrevo(env, key, sender, msg);
-    if (brevo.outcome === 'sent') { log(kind, 'brevo', 'sent'); return { outcome: 'sent', provider: 'brevo', messageId: brevo.messageId }; }
-    log(kind, 'brevo', brevo.outcome, brevo.detail);
-    if (!brevo.fallback || !chain.length) return { outcome: brevo.outcome, provider: 'brevo', error: brevo.error, stop: Boolean(brevo.stop) };
-  }
-  const why = brevo ? `after_brevo_${brevo.detail}` : (key ? 'brevo_day_full' : 'no_brevo_key');
-
-  const errors = brevo ? [brevo.error] : [];
+  const order = senderOrder(env);
+  const errors = [];
   let last = null;
-  for (const name of chain) {
+  let skippedBrevo = false;
+  for (const name of order) {
+    if (name === 'brevo' && skipBrevo && providerReady(env, 'brevo')) { skippedBrevo = true; log(kind, 'brevo', 'skipped', 'brevo_day_full'); continue; }
     if (!providerReady(env, name)) { log(kind, name, 'not_ready'); continue; }
-    const r = await VIA[name](env, sender, msg);
-    log(kind, name, r.outcome, r.outcome === 'sent' ? why : r.detail);
-    if (r.outcome === 'sent') return { outcome: 'sent', provider: name, messageId: r.messageId, fallback: true };
+    const r = name === 'brevo' ? await viaBrevo(env, brevoKey(env), sender, msg) : await VIA[name](env, sender, msg);
+    const first = name === order[0];
+    log(kind, name, r.outcome, r.outcome === 'sent' ? (first ? null : 'fallback') : r.detail);
+    if (r.outcome === 'sent') return { outcome: 'sent', provider: name, messageId: r.messageId, ...(first ? {} : { fallback: true }) };
     errors.push(r.error);
-    last = { outcome: r.outcome, provider: name };
-    if (r.outcome === 'failed') break; // the email itself was refused: another sender would refuse it too
+    last = { outcome: r.outcome, provider: name, stop: name === 'brevo' ? Boolean(r.stop) : r.outcome !== 'failed' };
+    // Brevo says whether another sender may try (not for a refused address or a wrong key/sender); for the others a
+    // "retry" moves on and a "failed" (the email itself was refused) stops the chain.
+    const moveOn = name === 'brevo' ? r.fallback : r.outcome === 'retry';
+    if (!moveOn) break;
   }
-  if (last) return { outcome: last.outcome, provider: last.provider, error: cut(errors.join(' Then: ')), stop: last.outcome !== 'failed' };
-  // No fallback could be tried.
-  if (brevo) return { outcome: brevo.outcome, provider: 'brevo', error: brevo.error, stop: Boolean(brevo.stop) };
-  if (!key) { log(kind, null, 'not_configured', 'no_brevo_key'); return { outcome: 'not_configured', provider: null, error: 'Brevo isn’t connected and no fallback is ready.', stop: true }; }
-  log(kind, null, 'retry', 'brevo_day_full');
-  return { outcome: 'retry', provider: null, error: 'Brevo’s emails for today are used up and no fallback is ready.', stop: true };
+  if (last) return { outcome: last.outcome, provider: last.provider, error: cut(errors.join(' Then: ')), stop: last.stop };
+  // No sender could be tried.
+  if (skippedBrevo) { log(kind, null, 'retry', 'brevo_day_full'); return { outcome: 'retry', provider: null, error: 'Brevo’s emails for today are used up and no other sender is ready.', stop: true }; }
+  log(kind, null, 'not_configured', 'no_sender_ready');
+  return { outcome: 'not_configured', provider: null, error: 'No sender is ready (no Brevo key, no fallback ready).', stop: true };
 }
 
 /** What to store in email_outbox.provider_message_id: Brevo's id as it comes, a fallback's with its prefix. */

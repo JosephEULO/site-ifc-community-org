@@ -3,7 +3,7 @@
 // binding is a fake object. Nothing leaves the machine.
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { sendTransactionalEmail, storedMessageId, fallbackOn, fallbackReady, fallbackList } from '../src/email.js';
+import { sendTransactionalEmail, storedMessageId, fallbackOn, fallbackReady, fallbackList, senderOrder, primaryOf } from '../src/email.js';
 
 const realFetch = globalThis.fetch;
 const realLog = console.log;
@@ -280,4 +280,72 @@ test('provider_message_id: Brevo as is, "resend:" and "cloudflare:" prefixes', (
   assert.equal(storedMessageId({ provider: 'cloudflare', messageId: '<c@x>' }), 'cloudflare:<c@x>');
   assert.equal(storedMessageId({ provider: 'resend', messageId: null }), 'resend:');
   assert.equal(storedMessageId({ provider: 'brevo', messageId: null }), null);
+});
+
+// Swapping the primary: EMAIL_PRIMARY ----------------------------------------------------------------------------------
+
+test('Order: Brevo first by default; EMAIL_PRIMARY=cloudflare puts Cloudflare first and Brevo second', () => {
+  assert.deepEqual(senderOrder({ EMAIL_FALLBACK: 'cloudflare' }), ['brevo', 'cloudflare']);
+  assert.deepEqual(senderOrder({ EMAIL_PRIMARY: 'brevo', EMAIL_FALLBACK: 'cloudflare' }), ['brevo', 'cloudflare']);
+  assert.deepEqual(senderOrder({ EMAIL_PRIMARY: 'Cloudflare', EMAIL_FALLBACK: 'cloudflare' }), ['cloudflare', 'brevo']);
+  assert.deepEqual(senderOrder({ EMAIL_PRIMARY: 'cloudflare', EMAIL_FALLBACK: 'resend,cloudflare' }), ['cloudflare', 'brevo', 'resend']);
+  assert.deepEqual(senderOrder({ EMAIL_PRIMARY: 'cloudflare' }), ['cloudflare', 'brevo'], 'Brevo is the backup even with no fallback list');
+  assert.equal(primaryOf({ EMAIL_PRIMARY: 'sendgrid' }), 'brevo', 'unknown names keep Brevo');
+  assert.equal(primaryOf({}), 'brevo');
+});
+
+const SWAP = (extra = {}) => ENV({ EMAIL_PRIMARY: 'cloudflare', EMAIL_FALLBACK: 'cloudflare', ...extra });
+
+test('Swap: Cloudflare primary sends; Brevo isn’t called', async () => {
+  brevo([201, { messageId: '<b@brevo>' }]);
+  const EMAIL = fakeBinding();
+  const r = await sendTransactionalEmail(SWAP({ EMAIL }), MSG);
+  assert.deepEqual(r, { outcome: 'sent', provider: 'cloudflare', messageId: '<cf-1@example.test>' });
+  assert.equal(brevoCalls().length, 0);
+  assert.deepEqual(EMAIL.sent[0].from, { email: 'sender@example.test', name: 'Test Sender' });
+  assert.equal(storedMessageId(r), 'cloudflare:<cf-1@example.test>');
+});
+
+test('Swap: Cloudflare retries (rate limit): Brevo, the backup, sends', async () => {
+  brevo([201, { messageId: '<b@brevo>' }]);
+  const r = await sendTransactionalEmail(SWAP({ EMAIL: fakeBinding({ fail: { code: 'E_RATE_LIMIT_EXCEEDED' } }) }), MSG);
+  assert.deepEqual([r.outcome, r.provider, r.fallback], ['sent', 'brevo', true]);
+  assert.equal(brevoCalls().length, 1);
+});
+
+test('Swap: Cloudflare not bound: Brevo sends, with a not_ready log', async () => {
+  brevo([201, { messageId: '<b@brevo>' }]);
+  const r = await sendTransactionalEmail(SWAP(), MSG);
+  assert.equal(r.provider, 'brevo');
+  assert.ok(logs.some((l) => /"provider":"cloudflare","outcome":"not_ready"/.test(l)));
+});
+
+test('Swap: Cloudflare refuses the address: the chain stops, Brevo isn’t tried', async () => {
+  brevo([201, {}]);
+  const r = await sendTransactionalEmail(SWAP({ EMAIL: fakeBinding({ fail: { code: 'E_VALIDATION_ERROR' } }) }), MSG);
+  assert.deepEqual([r.outcome, r.provider], ['failed', 'cloudflare']);
+  assert.equal(brevoCalls().length, 0);
+});
+
+test('Swap: both fail: retry with both reasons', async () => {
+  brevo([503, { message: 'down' }]);
+  const r = await sendTransactionalEmail(SWAP({ EMAIL: fakeBinding({ fail: { code: 'E_INTERNAL_SERVER_ERROR' } }) }), MSG);
+  assert.deepEqual([r.outcome, r.provider, r.stop], ['retry', 'brevo', true]);
+  assert.match(r.error, /E_INTERNAL_SERVER_ERROR.*Brevo answered 503/);
+});
+
+test('Swap: Brevo’s day full (skipBrevo) only skips Brevo; Cloudflare still sends first', async () => {
+  const EMAIL = fakeBinding();
+  const r = await sendTransactionalEmail(SWAP({ EMAIL }), MSG, { skipBrevo: true });
+  assert.equal(r.provider, 'cloudflare');
+  assert.equal(fallbackReady(SWAP({ EMAIL })), true);
+  assert.equal(fallbackReady(SWAP()), false, 'nothing but Brevo ready');
+});
+
+test('Today’s config (Brevo primary, Cloudflare fallback): Brevo down, Cloudflare sends', async () => {
+  brevo([502, {}]);
+  const EMAIL = fakeBinding();
+  const r = await sendTransactionalEmail(ENV({ EMAIL_PRIMARY: 'brevo', EMAIL_FALLBACK: 'cloudflare', RESEND_API_KEY: '', EMAIL }), MSG);
+  assert.deepEqual([r.outcome, r.provider, r.fallback], ['sent', 'cloudflare', true]);
+  assert.equal(resendCalls().length, 0);
 });
