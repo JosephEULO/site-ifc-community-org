@@ -10,7 +10,8 @@
     "SUPABASE_URL": "https://puajnxvcjwaptzwfbabx.supabase.co",
     // The public (anon) key, the same one the app ships to every browser. Not a secret.
     "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB1YWpueHZjandhcHR6d2ZiYWJ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ0NjE2ODgsImV4cCI6MjExMDAzNzY4OH0.uM0L7N8XuHA25ioWv6SC6Sh-RsnilDulEhjNt_QgoxQ",
-    "APP_ORIGINS": "https://community.theindiefilmcollective.org,https://ifc-staging.pages.dev,http://localhost:5173",
+    // The community only: no *.pages.dev, no localhost (audit M1). A laptop uses the dev Worker (env.dev) instead.
+    "APP_ORIGINS": "https://community.theindiefilmcollective.org",
     // Who checks sign-ins and permissions: "supabase" (Supabase Auth and can_upload_media / can_read_media) or "data"
     // (the Cloudflare data service, for the app on VITE_BACKEND=cloudflare). See src/checks.ts.
     "MEDIA_AUTH": "data"
