@@ -95,6 +95,51 @@
         // only in a private group the Super Admin marked as an AI test space. Dev only.
       }
     },
+    // REHEARSAL (DEV-PROD-001 Phase 2 step 3). A throwaway copy of staging's data for the owner's walk-through. Deployed
+    // only by .github/workflows/deploy-rehearsal.yml (manual, a full main sha, no migration step). Shares nothing with
+    // staging or production: its own Worker, D1, bucket and presence, on workers.dev only. It can never send anything:
+    // OUTBOUND "off" (src/outbound.js) strips every email, push, AI and payment credential from each request and run,
+    // there is no send_email binding, no Brevo sender, no fallback, no crons, and no FRONT_DB. Checked by
+    // test/rehearsal-config.test.mjs.
+    "rehearsal": {
+      "name": "ifc-data-rehearsal",
+      "workers_dev": true,
+      "routes": [],
+      "d1_databases": [
+        // D1 "ifc-community-rehearsal": the coordinator creates it and pastes its id here (the workflow refuses the
+        // all-zero placeholder). The schema and data come from the staging backup, loaded by the coordinator, never here.
+        { "binding": "DB", "database_name": "ifc-community-rehearsal", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+        // No FRONT_DB: the front site's sign-up cards are staging's (and later production's) job, never the rehearsal's.
+      ],
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ifc-media-rehearsal" }],
+      "durable_objects": { "bindings": [{ "name": "PRESENCE", "class_name": "PresenceRoom" }] },
+      "migrations": [{ "tag": "v1-presence", "new_sqlite_classes": ["PresenceRoom"] }],
+      // No scheduled job at all: no emails, pushes, newsletter, guide jobs, front-site copy, listing archive or upkeep.
+      "triggers": { "crons": [] },
+      "vars": {
+        "OUTBOUND": "off",
+        // Sign-in codes for addresses @rehearsal.test go to the Worker log instead of email (testers only; see
+        // docs/production/DEV-PROD-001-REHEARSAL.md). Every other address gets no code.
+        "REHEARSAL_SIGNIN_CODE_DOMAIN": "rehearsal.test",
+        "ALLOWED_ORIGINS": "https://ifc-community-rehearsal.pages.dev",
+        "APP_ORIGIN": "https://ifc-community-rehearsal.pages.dev",
+        "FRONT_SITE_ORIGIN": "https://ifc-community-rehearsal.pages.dev",
+        "PUBLIC_URL": "https://ifc-data-rehearsal.josepheulo72.workers.dev",
+        "AUTH_CALLBACK_URL": "https://ifc-data-rehearsal.josepheulo72.workers.dev/auth/google/callback",
+        "FACEBOOK_CALLBACK_URL": "https://ifc-data-rehearsal.josepheulo72.workers.dev/auth/facebook/callback",
+        "APPLE_CALLBACK_URL": "https://ifc-data-rehearsal.josepheulo72.workers.dev/auth/apple/callback",
+        // Its own passkey site: a rehearsal passkey only ever works on the rehearsal host, never on the real one.
+        "PASSKEY_RP_ID": "ifc-community-rehearsal.pages.dev",
+        "PASSKEY_ORIGINS": "https://ifc-community-rehearsal.pages.dev",
+        "EMAIL_CODES_PER_DAY": "200",
+        "SIGNIN_TEST_PAGE": "off",
+        "SESSION_MAX_DAYS": "90",
+        "DAILY_UPKEEP": "off",
+        "MAINTENANCE_MODE": "off",
+        "EMAIL_PRIMARY": "brevo",
+        "EMAIL_FALLBACK": ""
+      }
+    },
     // PRODUCTION (DEV-PROD-001 Phase 0 step 3). Deployed only by .github/workflows/deploy-production.yml (manual, owner
     // approval, inert until G0/G1). Nothing here is shared with staging: its own Worker, database, bucket and presence.
     "production": {

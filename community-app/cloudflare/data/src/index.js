@@ -1,6 +1,7 @@
 // The community data Worker: the only thing that can reach the D1 database. Phase 0 skeleton.
 import { createRouter } from './router.js';
 import { resolveActor, applyViewAs } from './actor.js';
+import { guardOutbound } from './outbound.js';
 import { json, corsHeaders, HttpError } from './http.js';
 import { coreRoutes } from './modules/core.js';
 import { onboardingRoutes } from './modules/onboarding.js';
@@ -61,11 +62,13 @@ export default {
   // The scheduled jobs (piece 11): emails, the newsletter and pushes every minute, guide jobs every 10 minutes, the daily
   // upkeep once a day. Each run is one of wrangler.jsonc's crons.
   // While MAINTENANCE_MODE is on (the write-pause), no job runs: they all write to D1 or send emails and pushes.
-  async scheduled(event, env, ctx) {
+  async scheduled(event, rawEnv, ctx) {
+    const env = guardOutbound(rawEnv); // rehearsal (OUTBOUND off): no sending credential reaches any job
     if (maintenanceOn(env)) { console.log(`maintenance: skipped scheduled jobs for ${event.cron}`); return; }
     ctx.waitUntil(runScheduled(env, event.cron));
   },
-  async fetch(request, env) {
+  async fetch(request, rawEnv) {
+    const env = guardOutbound(rawEnv); // rehearsal (OUTBOUND off): no sending credential reaches any route
     const cors = corsHeaders(request, env);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const url = new URL(request.url);
