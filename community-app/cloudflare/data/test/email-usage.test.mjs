@@ -46,7 +46,7 @@ test('Only the Super Admin can read the gauge', async () => {
   assert.equal((await usage(w, member)).status, 403);
   const r = await usage(w, admin);
   assert.equal(r.status, 200);
-  assert.deepEqual(r.body.providers.map((p) => p.id), ['brevo', 'resend', 'cloudflare']);
+  assert.deepEqual(r.body.providers.map((p) => p.id), ['brevo', 'cloudflare', 'resend']);
 });
 
 test('Read-only: a POST to the gauge is refused and nothing is written by reading it', async () => {
@@ -78,7 +78,9 @@ test('Counting: Brevo sends, a fallback send, a refusal; limits and connection s
   const u = (await usage(w, admin)).body;
   assert.equal(u.day, nyDay());
   assert.equal(u.countingSince, nyDay());
-  const [brevo, resend, cloudflare] = u.providers;
+  const [brevo, cloudflare, resend] = u.providers;
+  assert.equal(u.primary, 'brevo');
+  assert.deepEqual([brevo.role, cloudflare.role, resend.role], ['primary', 'fallback', 'fallback']);
   assert.deepEqual(brevo.day, { sent: 1 + 7, limit: 300 });
   assert.equal(brevo.connected, true);
   assert.deepEqual(resend.day, { sent: 1, limit: 100 });
@@ -106,14 +108,25 @@ test('Month sums earlier days; today only today; limits come from settings', asy
   const u = (await usage(w, admin)).body;
   const resend = u.providers.find((p) => p.id === 'resend');
   assert.equal(resend.day.sent, 4);
+  assert.equal(u.providers.find((p) => p.id === 'cloudflare').day.limit, null, 'no Cloudflare daily limit unless set');
   assert.equal(resend.month.sent, other ? 14 : 4);
   assert.equal(u.notSent.waiting, 3);
 
-  const custom = await startWorker({ bindings: { ...KEYS, EMAIL_LIMIT_BREVO_DAY: '500', EMAIL_LIMIT_RESEND_DAY: '50', EMAIL_LIMIT_RESEND_MONTH: 'lots' }, outbound });
+  const custom = await startWorker({ bindings: { ...KEYS, EMAIL_LIMIT_BREVO_DAY: '500', EMAIL_LIMIT_RESEND_DAY: '50', EMAIL_LIMIT_RESEND_MONTH: 'lots',
+    EMAIL_LIMIT_CLOUDFLARE_DAY: '200', EMAIL_PRIMARY: 'cloudflare' }, outbound });
   const boss = await person(custom, 'super_admin');
   const c = (await usage(custom, boss)).body;
-  assert.equal(c.providers[0].day.limit, 500);
-  assert.equal(c.providers[1].day.limit, 50);
-  assert.equal(c.providers[1].month.limit, 3000, 'a setting that isn’t a whole number keeps the default');
+  const by = Object.fromEntries(c.providers.map((p) => [p.id, p]));
+  assert.equal(by.brevo.day.limit, 500);
+  assert.equal(by.resend.day.limit, 50);
+  assert.equal(by.resend.month.limit, 3000, 'a setting that isn’t a whole number keeps the default');
+  assert.deepEqual(by.cloudflare.day.limit, 200);
+  assert.equal(by.cloudflare.month.limit, 3000);
+  // EMAIL_PRIMARY=cloudflare: Cloudflare is the primary, Brevo a fallback, and Brevo's sends count as fallback sends.
+  assert.equal(c.primary, 'cloudflare');
+  assert.deepEqual([by.cloudflare.role, by.brevo.role], ['primary', 'fallback']);
+  await custom.db.prepare("insert into email_send_counts (day, provider, outcome, n) values (?1, 'brevo', 'sent', 2), (?1, 'cloudflare', 'sent', 5)").bind(today).run();
+  const c2 = (await usage(custom, boss)).body;
+  assert.deepEqual(c2.fallbackSends, { day: 2, month: 2 });
   await custom.mf.dispose();
 });

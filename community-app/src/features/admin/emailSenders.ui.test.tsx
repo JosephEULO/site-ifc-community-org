@@ -35,15 +35,19 @@ describe('Email senders gauge', () => {
     expect(await emailUsage(buildViewer(null))).toBeNull();
   });
 
-  it('shows each sender against its limit on the API keys tab, with Cloudflare off', { timeout: 20000 }, async () => {
+  it('shows each sender against its limit on the API keys tab; Cloudflare with no daily limit, Resend off', { timeout: 20000 }, async () => {
     renderAt('/admin?tab=keys');
     const card = await screen.findByRole('region', { name: 'Email senders' }, W);
     const brevoToday = within(card).getByRole('meter', { name: 'Brevo, Today' });
     expect(brevoToday).toHaveAttribute('aria-valuetext', '231 of 300');
     expect(brevoToday).toHaveAttribute('data-level', 'warn');
-    expect(within(card).getByRole('meter', { name: 'Resend, Today' })).toHaveAttribute('data-level', 'ok');
-    expect(within(card).getByRole('meter', { name: 'Resend, This month' })).toHaveAttribute('aria-valuetext', '140 of 3000');
-    expect(within(card).queryByRole('meter', { name: /Cloudflare/ })).toBeNull();
+    expect(within(card).queryByRole('meter', { name: 'Cloudflare Email, Today' })).toBeNull();
+    expect(within(card).getByText('12 sent')).toBeInTheDocument();
+    const cfMonth = within(card).getByRole('meter', { name: 'Cloudflare Email, This month' });
+    expect(cfMonth).toHaveAttribute('aria-valuetext', '140 of 3000');
+    expect(cfMonth).toHaveAttribute('data-level', 'ok');
+    expect(within(card).getByText(/raises a new sender’s daily quota over time/)).toBeInTheDocument();
+    expect(within(card).queryByRole('meter', { name: /Resend/ })).toBeNull();
     expect(within(card).getByText(/Off \/ not connected/)).toBeInTheDocument();
     expect(within(card).getByText('12 today, 140 this month')).toBeInTheDocument();
     expect(within(card).getByText(/1 refused, 0 tries still waiting/)).toBeInTheDocument();

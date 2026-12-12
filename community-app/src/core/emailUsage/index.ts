@@ -28,6 +28,8 @@ export interface EmailUsage {
   day: string;
   month: string;
   countingSince: string | null;
+  /** EMAIL_PRIMARY: who sends transactional email first. */
+  primary: SenderUsage['id'];
   providers: SenderUsage[];
   fallbackSends: { day: number; month: number };
   notSent: { failed: number; waiting: number; notConfigured: number };
@@ -45,14 +47,14 @@ export const usagePercent = (sent: number, limit: number | null): number | null 
   limit && limit > 0 ? Math.min(100, Math.round((sent / limit) * 100)) : null;
 
 const DEMO: EmailUsage = {
-  day: '2026-12-12', month: '2026-12', countingSince: '2026-12-01',
+  day: '2026-12-12', month: '2026-12', countingSince: '2026-12-01', primary: 'brevo',
   providers: [
-    { id: 'brevo', label: 'Brevo', role: 'primary', connected: true, day: { sent: 231, limit: 300 }, month: { sent: 2840, limit: null }, exact: true,
-      note: 'Newsletter and confirm emails from the newsletter’s own tally; sign-in codes, notices and invites from the send tally.' },
-    { id: 'resend', label: 'Resend', role: 'fallback', inChain: true, connected: true, day: { sent: 12, limit: 100 }, month: { sent: 140, limit: 3000 }, exact: false,
+    { id: 'brevo', label: 'Brevo', role: 'primary', inChain: true, connected: true, day: { sent: 231, limit: 300 }, month: { sent: 2840, limit: null }, exact: true,
+      note: 'Includes the newsletter and its confirm emails (always Brevo), from the newsletter’s own tally; sign-in codes, notices and invites from the send tally.' },
+    { id: 'cloudflare', label: 'Cloudflare Email', role: 'fallback', inChain: true, connected: true, day: { sent: 12, limit: null }, month: { sent: 140, limit: 3000 }, exact: false,
+      note: 'Workers Paid includes 3,000 a month, then $0.35 per 1,000. Cloudflare raises a new sender’s daily quota over time, so the daily limit is shown only when EMAIL_LIMIT_CLOUDFLARE_DAY is set. Its month follows the Cloudflare billing cycle.' },
+    { id: 'resend', label: 'Resend', role: 'fallback', inChain: false, connected: false, day: { sent: 0, limit: 100 }, month: { sent: 0, limit: 3000 }, exact: false,
       note: 'Counted by New York day and calendar month; Resend’s day resets at midnight UTC and its month may follow the billing cycle.' },
-    { id: 'cloudflare', label: 'Cloudflare Email', role: 'fallback', inChain: true, connected: false, day: { sent: 0, limit: null }, month: { sent: 0, limit: 3000 }, exact: false,
-      note: 'Off until the EMAIL binding exists (Workers Paid, domain onboarded). Its month follows the Cloudflare billing cycle.' },
   ],
   fallbackSends: { day: 12, month: 140 },
   notSent: { failed: 1, waiting: 0, notConfigured: 0 },

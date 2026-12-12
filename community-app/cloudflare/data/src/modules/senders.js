@@ -56,7 +56,7 @@ import { intakeCard } from './onboarding.js';
 import { outreachRoutes } from './outreach.js';
 import { syncFrontSiteSignups } from './frontSiteSync.js';
 import { runListingArchive } from './listings.js';
-import { sendTransactionalEmail, fallbackReady, fallbackList, providerReady, brevoKey, senderOf, storedMessageId, RESEND_ID_PREFIX, CLOUDFLARE_ID_PREFIX } from '../email.js';
+import { sendTransactionalEmail, fallbackReady, senderOrder, primaryOf, providerReady, brevoKey, senderOf, storedMessageId, RESEND_ID_PREFIX, CLOUDFLARE_ID_PREFIX } from '../email.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const parse = (s) => { if (s == null) return null; if (typeof s !== 'string') return s; try { return JSON.parse(s); } catch { return null; } };
@@ -1839,6 +1839,8 @@ export const EMAIL_LIMITS = (env) => ({
   resendDay: limitOf(env, 'EMAIL_LIMIT_RESEND_DAY', 100),
   resendMonth: limitOf(env, 'EMAIL_LIMIT_RESEND_MONTH', 3000),
   cloudflareMonth: limitOf(env, 'EMAIL_LIMIT_CLOUDFLARE_MONTH', 3000),
+  // Optional: Cloudflare raises a new sender's daily quota over time, so there's no fixed default.
+  cloudflareDay: limitOf(env, 'EMAIL_LIMIT_CLOUDFLARE_DAY', null),
 });
 
 /**
@@ -1861,25 +1863,31 @@ export async function emailUsage(env) {
       coalesce(sum(sent + confirms), 0) as month from newsletter_daily where day >= ?2 and day <= ?1`).bind(day, monthStart).first();
   const since = (await env.DB.prepare('select min(day) as d from email_send_counts').first())?.d ?? null;
   const limits = EMAIL_LIMITS(env);
-  const chain = fallbackList(env);
+  const order = senderOrder(env);
+  const primary = primaryOf(env);
+  const roleOf = (id) => (id === primary ? 'primary' : 'fallback');
   const brevo = tally('brevo', 'sent');
   const resend = tally('resend', 'sent');
   const cloudflare = tally('cloudflare', 'sent');
-  const sum = (...xs) => xs.reduce((a, b) => a + b, 0);
+  const sent = { brevo, resend, cloudflare };
+  // Sent by a sender other than the primary: Brevo failed (or its day was full) and another sent instead, or the reverse
+  // when Cloudflare is primary. The newsletter's own sends never count here.
+  const fallbackSends = Object.entries(sent).filter(([id]) => id !== primary)
+    .reduce((acc, [, c]) => ({ day: acc.day + c.day, month: acc.month + c.month }), { day: 0, month: 0 });
   return {
-    day, month: day.slice(0, 7), countingSince: since,
+    day, month: day.slice(0, 7), countingSince: since, primary,
     providers: [
-      { id: 'brevo', label: 'Brevo', role: 'primary', connected: Boolean(brevoKey(env) && senderOf(env)),
+      { id: 'brevo', label: 'Brevo', role: roleOf('brevo'), inChain: true, connected: Boolean(brevoKey(env) && senderOf(env)),
         day: { sent: brevo.day + Number(nl?.today ?? 0), limit: limits.brevoDay }, month: { sent: brevo.month + Number(nl?.month ?? 0), limit: null },
-        exact: true, note: 'Newsletter and confirm emails from the newsletter’s own tally; sign-in codes, notices and invites from the send tally.' },
-      { id: 'resend', label: 'Resend', role: 'fallback', inChain: chain.includes('resend'), connected: providerReady(env, 'resend'),
+        exact: true, note: 'Includes the newsletter and its confirm emails (always Brevo), from the newsletter’s own tally; sign-in codes, notices and invites from the send tally.' },
+      { id: 'cloudflare', label: 'Cloudflare Email', role: roleOf('cloudflare'), inChain: order.includes('cloudflare'), connected: providerReady(env, 'cloudflare'),
+        day: { sent: cloudflare.day, limit: limits.cloudflareDay }, month: { sent: cloudflare.month, limit: limits.cloudflareMonth },
+        exact: false, note: 'Workers Paid includes 3,000 a month, then $0.35 per 1,000. Cloudflare raises a new sender’s daily quota over time, so the daily limit is shown only when EMAIL_LIMIT_CLOUDFLARE_DAY is set. Its month follows the Cloudflare billing cycle.' },
+      { id: 'resend', label: 'Resend', role: roleOf('resend'), inChain: order.includes('resend'), connected: providerReady(env, 'resend'),
         day: { sent: resend.day, limit: limits.resendDay }, month: { sent: resend.month, limit: limits.resendMonth },
         exact: false, note: 'Counted by New York day and calendar month; Resend’s day resets at midnight UTC and its month may follow the billing cycle.' },
-      { id: 'cloudflare', label: 'Cloudflare Email', role: 'fallback', inChain: chain.includes('cloudflare'), connected: providerReady(env, 'cloudflare'),
-        day: { sent: cloudflare.day, limit: null }, month: { sent: cloudflare.month, limit: limits.cloudflareMonth },
-        exact: false, note: 'Off until the EMAIL binding exists (Workers Paid, domain onboarded). Its month follows the Cloudflare billing cycle.' },
     ],
-    fallbackSends: { day: resend.day + cloudflare.day, month: resend.month + cloudflare.month },
+    fallbackSends,
     notSent: {
       failed: tally('none', 'failed').day,
       waiting: tally('none', 'retry').day,
@@ -1887,7 +1895,7 @@ export async function emailUsage(env) {
     },
     exactness: [
       'Sent counts are exact from the first counted day on (countingSince); emails sent before then aren’t in them.',
-      'Fallback sends: every email Resend or Cloudflare sent, because Brevo failed or its day was full.',
+      'Fallback sends: every email a sender other than the primary sent, because the primary failed or its day was full.',
       'Not sent today counts attempts: an outbox email that waits is tried again every minute and counted each time. Refused ("failed") is one per email.',
     ],
   };
