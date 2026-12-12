@@ -92,6 +92,16 @@ mistake on the live database, D1 Time Travel is the first tool: `wrangler d1 tim
    gated staging workflow.
 4. Delete the local `.sql` file when done: it holds member data.
 
+### Restore rehearsal (DEV-PROD-001 Phase 2)
+
+`.github/workflows/restore-d1-rehearsal.yml` (manual, input `backup_folder`, e.g.
+`ifc-community-staging-2026-12-12T0829Z`) does steps 1 and 2 above on a runner, into the database
+`ifc-community-rehearsal` only (hard-coded in `d1-restore-rehearsal.sh`). Create that database empty first
+(`npx wrangler@4.165.0 d1 create ifc-community-rehearsal`). The script refuses to load into it once it
+holds any table, so a second rehearsal needs a fresh empty database. It prints the file size, the seconds
+for download, check and load, and each table's row count (names and numbers only, never SQL or rows).
+`d1-restore-rehearsal.test.sh` tests it offline with fake `wrangler` and `aws` commands.
+
 ## What a backup is
 
 Each night `backup.sh` makes one folder, `ifc-YYYY-MM-DDTHHMMZ`, holding:

@@ -1,0 +1,81 @@
+# Restore rehearsal (DEV-PROD-001 Phase 2, owner-approved at Gate G1): load one nightly D1 backup of
+# ifc-community-staging into the EMPTY database ifc-community-rehearsal and report how long it took. Manual only.
+#
+# What a run does (community-app/scripts/backup/d1-restore-rehearsal.sh): downloads d1-staging/<backup_folder>/
+# from the private R2 bucket ifc-db-backups, checks it with `sha256sum -c SHA256SUMS`, gunzips it, checks that
+# ifc-community-rehearsal has no user tables (only _cf_*/sqlite_* internals), loads it with wrangler 4.165.0
+# `d1 execute --remote --file`, then prints each table's row count. No migrations: the dump holds the schema.
+#
+# Safety:
+#   - The target is hard-coded in the script (ifc-community-rehearsal); it is never an input. The script refuses to
+#     load into a database that already holds any table, view, index or trigger, so it cannot overwrite data.
+#   - backup_folder must match ^ifc-community-staging-YYYY-MM-DDTHHMMZ$ and is passed through env, never pasted
+#     into the shell.
+#   - Nothing printed contains SQL, row data, credentials or links; there are no artifacts. The dump exists only in
+#     a temporary folder on the runner (mode 700), removed when the step ends.
+#
+# Secrets (environment "staging", the same ones nightly-d1-backup.yml uses):
+#   CLOUDFLARE_ACCOUNT_ID        the Cloudflare account id
+#   CLOUDFLARE_D1_BACKUP_TOKEN   API token with Account > D1 > Edit on this account (execute needs D1 Edit)
+#   R2_BACKUP_ACCESS_KEY_ID, R2_BACKUP_SECRET_ACCESS_KEY
+#                                R2 token on ifc-db-backups (this workflow only reads)
+name: restore-d1-rehearsal
+
+on:
+  workflow_dispatch:
+    inputs:
+      backup_folder:
+        description: 'Backup folder under d1-staging/, e.g. ifc-community-staging-2026-12-12T0829Z'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: restore-d1-rehearsal
+  cancel-in-progress: false
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 60
+    steps:
+      - name: Check the input and the secrets
+        env:
+          BACKUP_FOLDER: ${{ inputs.backup_folder }}
+          HAS_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+          HAS_TOKEN: ${{ secrets.CLOUDFLARE_D1_BACKUP_TOKEN != '' }}
+          HAS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID != '' }}
+          HAS_SECRET: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY != '' }}
+        run: |
+          [[ "$BACKUP_FOLDER" =~ ^ifc-community-staging-[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{4}Z$ ]] \
+            || { echo "::error::backup_folder must look like ifc-community-staging-YYYY-MM-DDTHHMMZ"; exit 1; }
+          if [ "$HAS_ACCOUNT" != true ] || [ "$HAS_TOKEN" != true ] || [ "$HAS_KEY_ID" != true ] || [ "$HAS_SECRET" != true ]; then
+            echo "::error::Needs CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_D1_BACKUP_TOKEN, R2_BACKUP_ACCESS_KEY_ID and R2_BACKUP_SECRET_ACCESS_KEY in the staging environment"
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install wrangler 4.165.0 (from the data Worker's lockfile)
+        working-directory: community-app/cloudflare/data
+        run: |
+          npm ci --no-audit --no-fund
+          test "$(node_modules/.bin/wrangler --version | grep -o '[0-9][0-9.]*' | head -1)" = "4.165.0"
+      - name: Self-test the restore script (offline, fake Cloudflare)
+        run: bash community-app/scripts/backup/d1-restore-rehearsal.test.sh
+      - name: Download, check and load into ifc-community-rehearsal
+        env:
+          BACKUP_FOLDER: ${{ inputs.backup_folder }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_D1_BACKUP_TOKEN }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+        run: |
+          export WRANGLER="$GITHUB_WORKSPACE/community-app/cloudflare/data/node_modules/.bin/wrangler"
+          bash community-app/scripts/backup/d1-restore-rehearsal.sh

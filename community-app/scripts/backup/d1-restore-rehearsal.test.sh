@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC2015 # "check && pass || fail" is safe here: pass only echoes, so it always succeeds.
+# Tests d1-restore-rehearsal.sh offline: a fake `wrangler` keeps the target database in a local SQLite file (through
+# Python's sqlite3) and answers --json the way wrangler 4.165.0 does; a fake `aws` reads a local folder as the bucket.
+# Nothing leaves the machine and no real credentials are used.
+# Run: bash community-app/scripts/backup/d1-restore-rehearsal.test.sh
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+script="$here/d1-restore-rehearsal.sh"
+t="$(mktemp -d)"
+trap 'rm -rf "$t"' EXIT
+fails=0
+pass() { echo "ok   $1"; }
+fail() { echo "FAIL $1"; fails=$((fails + 1)); }
+
+mkdir -p "$t/bin" "$t/bucket/d1-staging"
+cat > "$t/bin/wrangler" <<'EOF'
+#!/usr/bin/env bash
+echo "$*" >> "$FAKE_LOG/wrangler.args"
+[ "${FAKE_WRANGLER_FAIL:-0}" = 1 ] && [[ " $* " == *" --file "* ]] && { echo "✘ near \"INSERT\": syntax error in INSERT INTO members VALUES('ROWDATA-SENTINEL') [code: 7500]" >&2; exit 1; }
+exec python3 - "$FAKE_DB" "$@" <<'PY'
+import json, sqlite3, sys
+db, args = sys.argv[1], sys.argv[2:]
+con = sqlite3.connect(db); con.row_factory = sqlite3.Row
+if "--file" in args:
+    sql = open(args[args.index("--file") + 1]).read()
+    con.executescript(sql); con.commit()
+    print("🌀 Executing on remote database ifc-community-rehearsal (fake):"); print("🚣 Executed commands successfully.")
+else:
+    rows = [dict(r) for r in con.execute(args[args.index("--command") + 1])]
+    print(json.dumps([{"results": rows, "success": True, "meta": {"duration": 0}}], indent=2))
+PY
+EOF
+cat > "$t/bin/aws" <<'EOF'
+#!/usr/bin/env bash
+echo "$*" >> "$FAKE_LOG/aws.args"
+args=(); for a in "$@"; do case "$a" in --endpoint-url|--only-show-errors|--recursive) ;; https://*) ;; *) args+=("$a");; esac; done
+loc() { local p="${1#s3://}"; echo "$FAKE_BUCKET/${p#*/}"; }
+case "${args[1]}" in
+  cp) src="${args[2]}"; dst="${args[3]}"; [[ "$src" == s3://* ]] && src="$(loc "$src")"; [ -e "$src" ] || exit 1; cp "$src" "$dst" ;;
+  *) exit 9 ;;
+esac
+EOF
+chmod +x "$t/bin/wrangler" "$t/bin/aws"
+
+# A backup folder like nightly-d1-backup.yml makes: two tables, one with a quote in its name, and row data.
+make_backup() { # make_backup <folder>
+  local d="$t/bucket/d1-staging/$1"; mkdir -p "$d"
+  printf '%s\n' "PRAGMA defer_foreign_keys=TRUE;" 'CREATE TABLE members(id TEXT, email TEXT);' \
+    "INSERT INTO members VALUES('m1','ROWDATA-SENTINEL@example.invalid');" "INSERT INTO members VALUES('m2','x@example.invalid');" \
+    'CREATE TABLE "it'"'"'s"(x);' "INSERT INTO \"it's\" VALUES(1);" | gzip -9 -n > "$d/ifc-community-staging.sql.gz"
+  (cd "$d" && sha256sum ifc-community-staging.sql.gz > SHA256SUMS)
+}
+fresh_db() { rm -f "$t/db.sqlite"; python3 -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); c.execute('CREATE TABLE _cf_KV(key TEXT PRIMARY KEY, value BLOB)'); c.commit()" "$t/db.sqlite"; }
+
+run() { # run <name> [VAR=value...]
+  local n="$1"; shift
+  mkdir -p "$t/log-$n"
+  set +e
+  env -i PATH="$t/bin:/usr/local/bin:/usr/bin:/bin" HOME="$t" FAKE_LOG="$t/log-$n" FAKE_BUCKET="$t/bucket" FAKE_DB="$t/db.sqlite" \
+    CLOUDFLARE_ACCOUNT_ID=acct CLOUDFLARE_API_TOKEN=TOKEN-SENTINEL R2_ACCESS_KEY_ID=KEYID-SENTINEL \
+    R2_SECRET_ACCESS_KEY=SECRET-SENTINEL GITHUB_STEP_SUMMARY="$t/$n.summary" "$@" bash "$script" > "$t/$n.out" 2>&1
+  echo $? > "$t/$n.rc"
+  set -e
+}
+rc() { cat "$t/$1.rc"; }
+no_leaks() { ! grep -q -E 'ROWDATA-SENTINEL|TOKEN-SENTINEL|KEYID-SENTINEL|SECRET-SENTINEL|INSERT|https?://' "$t/$1.out" "$t/$1.summary" 2>/dev/null; }
+F=ifc-community-staging-2026-12-12T0829Z
+make_backup "$F"
+
+# 1. A good backup into an empty target (only _cf_KV).
+fresh_db; run ok BACKUP_FOLDER="$F"
+[ "$(rc ok)" = 0 ] && pass "loads into an empty target" || { fail "loads into an empty target"; cat "$t/ok.out"; }
+grep -q -E '^members +2$' "$t/ok.out" && pass "prints table name and row count" || fail "prints table name and row count"
+grep -q -E "^it's +1$" "$t/ok.out" && pass "counts a table with a quote in its name" || fail "counts a table with a quote in its name"
+grep -q -E 'Seconds: download [0-9]+, check [0-9]+, load [0-9]+' "$t/ok.out" && pass "prints elapsed seconds" || fail "prints elapsed seconds"
+grep -q -E 'Dump: [0-9]+ bytes' "$t/ok.out" && pass "prints the loaded file size" || fail "prints the loaded file size"
+grep -q -- "d1 execute ifc-community-rehearsal --remote --yes --file" "$t/log-ok/wrangler.args" && pass "loads with d1 execute --remote --file" || fail "loads with d1 execute --remote --file"
+! grep -v -q -E '^d1 execute ifc-community-rehearsal ' "$t/log-ok/wrangler.args" && pass "every wrangler call targets ifc-community-rehearsal only" || fail "every wrangler call targets ifc-community-rehearsal only"
+! grep -q -i -E 'migrations|export' "$t/log-ok/wrangler.args" && pass "no migrations" || fail "no migrations"
+no_leaks ok && pass "prints no SQL, row data, secrets or links" || fail "prints no SQL, row data, secrets or links"
+
+# 2. The target already holds data: refused before any load.
+run full BACKUP_FOLDER="$F"
+[ "$(rc full)" = 1 ] && grep -q "refusing to load over it" "$t/full.out" && pass "refuses a target that holds tables" || fail "refuses a target that holds tables"
+! grep -q -- "--file" "$t/log-full/wrangler.args" && pass "never loads over data" || fail "never loads over data"
+
+# 3. A changed dump fails the checksum, before the target is touched.
+B=ifc-community-staging-2026-12-11T0737Z; make_backup "$B"
+printf 'tampered' | gzip >> "$t/bucket/d1-staging/$B/ifc-community-staging.sql.gz"
+fresh_db; run bad BACKUP_FOLDER="$B"
+[ "$(rc bad)" = 1 ] && grep -q "Checksum mismatch" "$t/bad.out" && pass "fails on a checksum mismatch" || fail "fails on a checksum mismatch"
+[ ! -e "$t/log-bad/wrangler.args" ] && pass "mismatch never calls wrangler" || fail "mismatch never calls wrangler"
+
+# 4. Bad folder names are refused before anything is downloaded.
+for f in "../d1-staging/$F" "ifc-community-prod-2026-12-12T0829Z" "$F/" "ifc-community-staging-2026-12-12T0829Z;x" ""; do
+  run name BACKUP_FOLDER="$f"
+  if [ "$(rc name)" != 0 ] && [ ! -e "$t/log-name/aws.args" ]; then pass "refuses folder '$f'"; else fail "refuses folder '$f'"; fi
+  rm -rf "$t/log-name"
+done
+
+# 5. The target can't be set from outside.
+fresh_db; run env BACKUP_FOLDER="$F" TARGET=ifc-community-prod D1_DATABASE=ifc-community-prod
+! grep -q 'ifc-community-prod' "$t/log-env/wrangler.args" && pass "TARGET/D1_DATABASE in the environment are ignored" || fail "TARGET/D1_DATABASE in the environment are ignored"
+
+# 6. A failing load prints no SQL or row data from wrangler's error.
+fresh_db; run fail BACKUP_FOLDER="$F" FAKE_WRANGLER_FAIL=1
+[ "$(rc fail)" = 1 ] && pass "a failed load fails the run" || fail "a failed load fails the run"
+no_leaks fail && pass "a failed load prints no SQL or row data" || { fail "a failed load prints no SQL or row data"; cat "$t/fail.out"; }
+
+[ "$fails" -eq 0 ] && echo "All d1-restore-rehearsal tests passed" || { echo "$fails test(s) failed"; exit 1; }
