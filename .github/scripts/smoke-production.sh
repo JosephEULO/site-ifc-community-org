@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
-# Read-only smoke test of PRODUCTION while it is locked (DEV-PROD-001 Phase 1, MAINTENANCE_MODE=on).
-# Run by .github/workflows/smoke-production.yml (manual only). Sends no secrets and no credentials.
+# Read-only smoke test of PRODUCTION. Run by .github/workflows/smoke-production.yml (manual only). Sends no secrets and
+# no credentials, and never signs in.
 #
+# MODE=live (default, after cutover 2026-12-12): /maintenance must say read_only:false; /auth/options must answer 200
+# with the sign-in options; one anonymous request to a member-only write route (POST /auth/passkeys/add/start) must
+# answer 401 sign_in_needed, refused before any handler runs; no other write is sent. CORS, media root, the bundle on
+# community. and staging /health are checked as in locked mode.
+#
+# MODE=locked (DEV-PROD-001 Phase 1, MAINTENANCE_MODE=on), the checks below:
 # Every request is a read, except two kinds that are only sent once GET /maintenance has said {"read_only": true}:
 #   - POST /auth/email/start with a malformed JSON body naming the reserved address smoke@example.invalid, and
 #   - GET /auth/{google,facebook,apple}/start (they are WRITING_GETS in cloudflare/data/src/maintenance.js).
@@ -19,7 +25,10 @@ set -uo pipefail
 # The SMOKE_* overrides exist only for testing this script against a local mock; the workflow never sets them.
 API=${SMOKE_API:-https://api.theindiefilmcollective.org}
 MEDIA=${SMOKE_MEDIA:-https://media.theindiefilmcollective.org}
-PAGES=${SMOKE_PAGES:-https://ifc-community-prod.pages.dev}
+MODE=${MODE:-live}
+case "$MODE" in locked|live) ;; *) echo "::error::MODE must be locked or live, not '$MODE'"; exit 1 ;; esac
+if [ "$MODE" = live ]; then PAGES=${SMOKE_PAGES:-https://community.theindiefilmcollective.org}
+else PAGES=${SMOKE_PAGES:-https://ifc-community-prod.pages.dev}; fi
 STAGING_API=${SMOKE_STAGING_API:-https://api-staging.theindiefilmcollective.org}
 # The hosts the production bundle must name (fixed: these never follow the SMOKE_* overrides).
 BUNDLE_API=https://api.theindiefilmcollective.org
@@ -106,12 +115,13 @@ fi
 api_skip() { record "$1" "$2" SKIP "not verifiable: $API is behind Cloudflare Access"; }
 
 # ---------------------------------------------------------------- 2. api /maintenance
-EXP='GET /maintenance → 200 {"read_only":true}'
+WANT_RO=true; [ "$MODE" = live ] && WANT_RO=false
+EXP="GET /maintenance → 200 {\"read_only\":${WANT_RO}}"
 if [ "$API_BLOCKED" = 1 ]; then api_skip api-maintenance "$EXP"; else
   fetch api-maint GET "$API/maintenance"
-  if [ "$CODE" = 200 ] && [ "$(jqb api-maint '.read_only')" = true ]; then
-    MAINT_ON=1
-    record api-maintenance "$EXP" PASS "200 read_only=true"
+  if [ "$CODE" = 200 ] && [ "$(jqb api-maint '.read_only')" = "$WANT_RO" ]; then
+    [ "$WANT_RO" = true ] && MAINT_ON=1
+    record api-maintenance "$EXP" PASS "200 read_only=${WANT_RO}"
   else
     record api-maintenance "$EXP" FAIL "$CODE $(short api-maint)"
   fi
@@ -122,7 +132,16 @@ fi
 EXP='GET /auth/options → 200 JSON (passkeys/apple reported, values not judged); 500 is WARN until EXPECT_DATA=1'
 if [ "$API_BLOCKED" = 1 ]; then api_skip api-auth-options "$EXP"; else
   fetch api-options GET "$API/auth/options"
-  if [ "$CODE" = 200 ] && [ "$(jqb api-options 'type')" = object ]; then
+  if [ "$MODE" = live ]; then
+    EXP='GET /auth/options → 200 JSON listing the sign-in options (passkeys, apple); 500 is WARN unless EXPECT_DATA=1'
+    if [ "$CODE" = 200 ] && [ "$(jqb api-options 'type=="object" and has("passkeys") and has("apple")')" = true ]; then
+      record api-auth-options "$EXP" PASS "200 options: $(jqb api-options 'to_entries|map("\(.key)=\(if .value then "on" else "off" end)")|join(" ")')"
+    elif [ "$CODE" = 500 ] && [ "$EXPECT_DATA" != 1 ]; then
+      record api-auth-options "$EXP" WARN "500 $(short api-options) (EXPECT_DATA=0)"
+    else
+      record api-auth-options "$EXP" FAIL "$CODE $(short api-options) (EXPECT_DATA=${EXPECT_DATA})"
+    fi
+  elif [ "$CODE" = 200 ] && [ "$(jqb api-options 'type')" = object ]; then
     record api-auth-options "$EXP" PASS "200 passkeys=$(jqb api-options 'if has("passkeys") then .passkeys else "missing" end') apple=$(jqb api-options 'if has("apple") then .apple else "missing" end')"
   elif [ "$CODE" = 500 ] && [ "$MAINT_ON" = 1 ] && [ "$EXPECT_DATA" != 1 ]; then
     record api-auth-options "$EXP" WARN "500 $(short api-options): expected until data import (empty DB)"
@@ -131,6 +150,18 @@ if [ "$API_BLOCKED" = 1 ]; then api_skip api-auth-options "$EXP"; else
   fi
 fi
 
+if [ "$MODE" = live ]; then
+# ---------------------------------------------------------------- 4 (live). anonymous member write → 401, not 503
+EXP='POST /auth/passkeys/add/start, no token → 401 sign_in_needed (not 503 read_only_maintenance)'
+if [ "$API_BLOCKED" = 1 ]; then api_skip api-anon-write "$EXP"; else
+  fetch api-anon POST "$API/auth/passkeys/add/start" -H 'Content-Type: application/json' --data-raw '{}'
+  if [ "$CODE" = 401 ] && [ "$(jqb api-anon '.error')" = sign_in_needed ]; then
+    record api-anon-write "$EXP" PASS "401 error=sign_in_needed"
+  else
+    record api-anon-write "$EXP" FAIL "$CODE $(short api-anon)"
+  fi
+fi
+else
 # ---------------------------------------------------------------- 4. a harmless write is refused
 EXP="POST /auth/email/start (malformed body, ${SMOKE_EMAIL}) → 503 read_only_maintenance"
 if [ "$API_BLOCKED" = 1 ]; then api_skip api-write-refused "$EXP"
@@ -161,6 +192,7 @@ for provider in google facebook apple; do
     record "api-${provider}-start" "$EXP" FAIL "$CODE location=${location:-none} $(short "api-$provider")"
   fi
 done
+fi
 
 # ---------------------------------------------------------------- 6/7. CORS
 # cors_check <prefix> <base> <path> <origin> <allowed:yes|no>: a preflight and a GET; both must agree with the rule.
@@ -312,11 +344,11 @@ if [ "$FAILS" -gt 0 ]; then verdict="❌ FAIL — ${FAILS} of ${total} checks fa
 elif [ "$UNVERIFIED" -gt 0 ]; then verdict="⚠️ INCOMPLETE — no failures, but ${UNVERIFIED} of ${total} checks could not be verified"
 else verdict="✅ PASS — all ${total} checks passed"; fi
 {
-  echo "## Production smoke test (read-only)"
+  echo "## Production smoke test (read-only, MODE=${MODE})"
   echo
   echo "**${verdict}**"
   echo
-  echo "Commit \`${GITHUB_SHA:-local}\`, $(date -u +%Y-%m-%dT%H:%M:%SZ). No secrets sent; writes only tried after /maintenance reported read_only. EXPECT_DATA=${EXPECT_DATA}. INFO rows are reported only."
+  echo "Commit \`${GITHUB_SHA:-local}\`, $(date -u +%Y-%m-%dT%H:%M:%SZ). No secrets sent, no sign-in. Locked mode: writes only tried after /maintenance reported read_only. Live mode: one anonymous member write, refused with 401. EXPECT_DATA=${EXPECT_DATA}. INFO rows are reported only."
   echo
   echo "| # | Check | Expected | Result | Detail |"
   echo "|---|---|---|---|---|"
