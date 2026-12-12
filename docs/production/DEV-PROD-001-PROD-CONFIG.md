@@ -11,13 +11,14 @@ This PR only adds configuration. Nothing in it deploys anything or touches Cloud
 | Presence | same | its own `PresenceRoom` namespace (new Worker name gives a new, empty namespace) |
 | Media Worker | `community-app/cloudflare/media/wrangler.jsonc`, `env.production` | `ifc-media-prod` at `media.theindiefilmcollective.org`, R2 `ifc-media-prod`, `MEDIA_AUTH=data`, service `DATA` → `ifc-data-prod`, no `SUPABASE_*` |
 | App (Pages) | `.github/workflows/deploy-production.yml` build step | project `ifc-community-prod`, branch `main` |
-| Deploy | `.github/workflows/deploy-production.yml` | manual, sha must be on main, environment `production` limited to branch `main`, **inert (`if: false`)** |
+| Deploy | `.github/workflows/deploy-production.yml` | manual, sha must be on main, environment `production` limited to branch `main`; enabled 2026-12-12 (Phase 1) |
 
 ## Data Worker variables (`env.production.vars`)
 - `ALLOWED_ORIGINS`: `community.`, `www.`, the apex, `studio.`, `card.` and `festivals.` (all `https://`). No `*.pages.dev`, no localhost (audit M1).
 - `APP_ORIGIN` and `PASSKEY_ORIGINS`: `https://community.theindiefilmcollective.org`. `PASSKEY_RP_ID`: `theindiefilmcollective.org` (unchanged, so member passkeys keep working).
 - Callbacks: `AUTH_CALLBACK_URL`, `FACEBOOK_CALLBACK_URL` and `APPLE_CALLBACK_URL`, all on `https://api.theindiefilmcollective.org/auth/...`. `PUBLIC_URL` is `https://api.theindiefilmcollective.org`.
-- `DAILY_UPKEEP=off`, `SIGNIN_TEST_PAGE=off`. `MAINTENANCE_MODE` is absent, which means off.
+- `DAILY_UPKEEP=off`, `SIGNIN_TEST_PAGE=off`.
+- **`MAINTENANCE_MODE=on` (the Phase 1 lock).** The write-pause stays on through Phase 1 and the rehearsal. The empty production database therefore refuses every write (sign-ups, sign-in codes, uploads, webhooks) with 503 `read_only_maintenance` until the member data is imported. Reads and `/health` still answer. A reviewed PR removes it at G3 (cutover); it is not changed in the dashboard.
 - `FRONT_SITE_ORIGIN`: `www.` and the apex. `EMAIL_CODES_PER_DAY=200`. `BREVO_SENDER_EMAIL=support@theindiefilmcollective.org`.
 - `GOOGLE_CLIENT_ID`, `FACEBOOK_APP_ID`, `BREVO_SENDER_NAME` and the Apple ids are set by the owner in the dashboard. The top-level `keep_vars` keeps them across deploys. Wrangler prints a warning that `GOOGLE_CLIENT_ID` and `FACEBOOK_APP_ID` are not listed in the file; that is intended.
 
@@ -60,17 +61,17 @@ So production builds neither `ifc-functions-prod` nor `ifc-scheduler-prod`.
 **Known leftovers (text only, not calls):** the bundle still has `ifc-staging.pages.dev` in admin help text and translations, and as the admin onboarding fallback origin (`src/features/admin/OnboardingSection.tsx:14`). `api-staging` appears only in the reserved-handle word list. These are the audit's "update for production" text items, left for a separate change.
 
 ## Health check and Cloudflare Access
-- Until cutover, `api.` and `media.` sit behind Cloudflare Access, so an unauthenticated `/health` gets the Access login (a redirect to `<team>.cloudflareaccess.com`) instead of `{"ok":true}`.
+- Cloudflare Access in front of `api.` and `media.` is **optional**. The Phase 1 lock is the write-pause (`MAINTENANCE_MODE=on`, above), not Access. If Access is put in front anyway, an unauthenticated `/health` gets the Access login (a redirect to `<team>.cloudflareaccess.com`) instead of `{"ok":true}`.
 - The workflow's last step handles this:
   - **With** the optional `production` secrets `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` (an Access service token allowed by the `api.` application's policy), it sends them as `CF-Access-Client-Id` and `CF-Access-Client-Secret`, and `/health` must answer `{"ok":true}`.
   - **Without** them, an Access redirect or login page gives a warning, not a failure. Any other failure still fails the run.
-- After cutover, when Access is removed, the check passes without the token.
+- Without Access, the check needs no token: `/health` answers during the write-pause.
 
 ## Owner setup (before the deploy workflow is enabled)
 Do these in order. None of them is done by this PR.
 1. **Cloudflare D1.** Done 2026-12-12: `ifc-community-prod` was created (`ae24c849-6207-4401-9a81-ca80f885cb1e`, empty), and its id is in `community-app/cloudflare/data/wrangler.jsonc`. The workflow still refuses to deploy if the id is ever the all-zero placeholder.
 2. **Cloudflare R2.** Done 2026-12-12: bucket `ifc-media-prod` was created.
-3. **Cloudflare Pages.** Created 2026-12-12: project `ifc-community-prod` (`ifc-community-prod.pages.dev`, production branch `main`). Still to confirm: it is direct-upload (not Git-connected) with preview deployments off. Do not attach `community.theindiefilmcollective.org` until cutover (G3); it serves staging today.
+3. **Cloudflare Pages.** Created 2026-12-12: project `ifc-community-prod` (`ifc-community-prod.pages.dev`), direct upload, production branch `main`. Do not attach `community.theindiefilmcollective.org` until cutover (G3); it serves staging today.
 4. **Cloudflare API token** for production only:
    - Account: Workers Scripts Edit, Cloudflare Pages Edit, Cloudflare Images Edit.
    - Zone `theindiefilmcollective.org`: Workers Routes Edit and DNS Edit (the custom domains `api.` and `media.` create their own DNS records on first deploy).
@@ -82,4 +83,4 @@ Do these in order. None of them is done by this PR.
    - Google: `https://api.theindiefilmcollective.org/auth/google/callback`
    - Facebook: `https://api.theindiefilmcollective.org/auth/facebook/callback`
    - Apple (if used): `https://api.theindiefilmcollective.org/auth/apple/callback`
-9. **Enable the workflow** (G0/G1). A reviewed PR to main deletes only the line marked `INERT` (`if: false`) in `.github/workflows/deploy-production.yml`. Then run it from the Actions tab with a full commit sha on main. If the plan allows Required reviewers on the `production` environment, the reviewer approves the run.
+9. **Enable the workflow** (G0/G1). Done by the enable-deploy PR: it deleted only the line marked `INERT` (`if: false`) in `.github/workflows/deploy-production.yml`. Then run it from the Actions tab with a full commit sha on main. If the plan allows Required reviewers on the `production` environment, the reviewer approves the run.

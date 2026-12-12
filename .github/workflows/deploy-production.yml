@@ -36,7 +36,6 @@ permissions:
 jobs:
   deploy:
     name: Deploy production (data, media, Pages)
-    if: false # INERT until G0/G1: delete this line in a reviewed PR to enable (see the header).
     runs-on: ubuntu-latest
     environment: production
     env:
