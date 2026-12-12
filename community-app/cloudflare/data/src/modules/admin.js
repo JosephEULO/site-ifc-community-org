@@ -14,6 +14,7 @@ import { Problems, btrim, chars, handleTaken, isReservedHandle } from '../rules/
 import { cleanRichText, richTextProblems } from '../rules/content.js';
 import { spaceRows, byIds } from '../posts.js';
 import { ROOM_FEATURE_IDS } from './roomFeatures.js';
+import { VIEW_AS_LEVELS } from '../actor.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -540,7 +541,8 @@ const NO_RESET_LINK = 'Members sign in with a code we email them, so there’s n
  *  it and the old address stops working. Stricter than Supabase, so the change can lock out whoever took over the
  *  account: every session of the member ends and their Google and Facebook sign-ins are unlinked (they link again by
  *  signing in with Google or Facebook on the new address). Demo people (like AI guides) are refused, and so is another
- *  Super Admin's sign-in. No email goes to the old address. */
+ *  Super Admin's sign-in. No email goes to the old address.
+ *  Audit M4: logged in the "access" area as action sign_in_takeover, with the member as the target. */
 async function changeMemberSignIn({ env, actor, params, request }) {
   return run(async () => {
     const body = await readJson(request);
@@ -562,11 +564,56 @@ async function changeMemberSignIn({ env, actor, params, request }) {
       env.DB.prepare('delete from auth_identities where profile_id = ?1').bind(member),
       env.DB.prepare('delete from sessions where profile_id = ?1').bind(member),
       env.DB.prepare('delete from auth_handoffs where profile_id = ?1').bind(member),
-      auditStatement(env, actor.id, 'member', `Changed ${p.display_name}'s sign-in email`, {
-        kind: 'member', target: member, before: { email: old }, after: { email },
+      auditStatement(env, actor.id, 'access', `Changed ${p.display_name}'s sign-in email`, {
+        kind: 'member', target: member, before: { email: old }, after: { email }, action: 'sign_in_takeover',
         detail: 'Signed them out everywhere and unlinked Google and Facebook. No email was sent to the old address.',
       }),
     ]);
+    return json({ ok: true });
+  });
+}
+
+// View as, in the audit log (audit M4) ------------------------------------------------------------------------------------
+// "View as" lets a Super Admin see the site as a level (Visitor or a member tier), not as one person. The site reports
+// each start and end here, so the audit log shows who viewed as which level, when, and when it ended. The log is
+// append-only: the end is its own line that points at the start line.
+
+// The level names the site shows (core.json Tiers).
+const VIEW_AS_LABELS = { visitor: 'Visitor', community: 'Community Member', storyteller: 'Emerging Storyteller', talent: 'Talent',
+  filmmaker: 'Filmmaker', studio: 'Studio' };
+
+/** POST /admin/view-as/start { level }: answers { id } (the audit line), to be sent back on the end. */
+async function viewAsStart({ env, actor, request }) {
+  return run(async () => {
+    const body = await readJson(request);
+    const level = String(body.level ?? '');
+    if (!VIEW_AS_LEVELS.includes(level)) refuse('Choose a level to view the site as.');
+    const at = nowIso();
+    const row = await auditStatement(env, actor.id, 'access', `Started View as: ${VIEW_AS_LABELS[level]}`, {
+      kind: 'view_as', target: level, after: { level, started_at: at }, action: 'view_as_start',
+    }).run();
+    return json({ id: row.meta?.last_row_id ?? null, startedAt: at });
+  });
+}
+
+/** POST /admin/view-as/end { id }: the end of the view the start line id opened (once; only the Super Admin who began it). */
+async function viewAsEnd({ env, actor, request }) {
+  return run(async () => {
+    const body = await readJson(request);
+    const id = Number(body.id);
+    if (!Number.isInteger(id) || id <= 0) refuse('That View as session was not found.');
+    const start = await env.DB.prepare("select id, actor_id, target_id, after from audit_log where id = ?1 and action = 'view_as_start'").bind(id).first();
+    if (!start || start.actor_id !== actor.id) refuse('That View as session was not found.');
+    if (await env.DB.prepare("select 1 from audit_log where action = 'view_as_end' and target_kind = 'view_as_start' and target_id = ?1").bind(String(id)).first()) {
+      return json({ ok: true, already: true });
+    }
+    let startedAt = null; try { startedAt = JSON.parse(start.after ?? '{}').started_at ?? null; } catch { /* keep null */ }
+    const level = VIEW_AS_LEVELS.includes(start.target_id) ? start.target_id : 'visitor';
+    const endedAt = nowIso();
+    const minutes = startedAt ? Math.max(0, Math.round((Date.parse(endedAt) - Date.parse(startedAt)) / 60000)) : null;
+    await auditStatement(env, actor.id, 'access', `Ended View as: ${VIEW_AS_LABELS[level]}${minutes === null ? '' : ` (after ${minutes} min)`}`, {
+      kind: 'view_as_start', target: String(id), before: { level, started_at: startedAt }, after: { ended_at: endedAt }, action: 'view_as_end',
+    }).run();
     return json({ ok: true });
   });
 }
@@ -583,6 +630,8 @@ export const adminRoutes = [
   { method: 'POST', path: '/admin/spaces/:id/settings', module: 'admin', allow: superAdmin, handler: updateSpaceSettings },
   { method: 'POST', path: '/admin/spaces/:id/modules/:module', module: 'admin', allow: superAdmin, handler: setSpaceModule },
   { method: 'GET', path: '/admin/audit', module: 'admin', allow: superAdmin, handler: auditLog },
+  { method: 'POST', path: '/admin/view-as/start', module: 'admin', allow: superAdmin, handler: viewAsStart },
+  { method: 'POST', path: '/admin/view-as/end', module: 'admin', allow: superAdmin, handler: viewAsEnd },
   { method: 'POST', path: '/admin/roles', module: 'admin', allow: superAdmin, handler: addRole },
   { method: 'POST', path: '/admin/roles/:id', module: 'admin', allow: superAdmin, handler: editRole },
   { method: 'POST', path: '/admin/roles/:id/retired', module: 'admin', allow: superAdmin, handler: setRoleRetired },
