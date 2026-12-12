@@ -25,21 +25,44 @@ export async function applyViewAs(request, env, actor) {
   return Object.freeze({ id: actor.id, role: 'member', signedIn: true, viewAs: want });
 }
 
-/** extend: false skips the rolling extension (the maintenance write-pause, when nothing may be written). */
+// Audit M3: a session is also refused once it is SESSION_MAX_DAYS old (default 90, the owner's choice), counted from when it was made, however
+// often it was renewed. The rolling renewal never moves expires_at past that point, so a stolen token can't be kept alive.
+export const DEFAULT_SESSION_MAX_DAYS = 90;
+export function sessionMaxDays(env) {
+  const n = Number(env?.SESSION_MAX_DAYS);
+  return Number.isFinite(n) && n > 0 ? n : DEFAULT_SESSION_MAX_DAYS;
+}
+/** The last moment a session made at createdAt may be used (ISO). An unreadable createdAt counts as long ago. */
+export function sessionHardEnd(env, createdAt) {
+  const t = Date.parse(createdAt);
+  return new Date((Number.isFinite(t) ? t : 0) + sessionMaxDays(env) * 86400e3).toISOString();
+}
+// A request that carried a token for a session that has ended (idle 30 days, or older than SESSION_MAX_DAYS) is answered as
+// a visitor; a route that needs sign-in then says "session_expired", so the app can send the member to sign in again.
+export const EXPIRED_VISITOR = Object.freeze({ ...VISITOR, sessionExpired: true });
+
+/** extend: false skips the rolling extension and the clean-up (the maintenance write-pause, when nothing may be written). */
 export async function resolveActor(request, env, { extend = true } = {}) {
   const auth = request.headers.get('Authorization') || '';
   const m = /^Bearer ([A-Za-z0-9_\-\.]{32,512})$/.exec(auth);
   if (!m) return VISITOR;
   const hash = await sha256Hex(m[1]);
   const row = await env.DB.prepare(
-    `select p.id, p.platform_role as role, s.expires_at from sessions s join profiles p on p.id = s.profile_id
-     where s.token_hash = ?1 and s.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now') and p.is_ai = 0 and p.is_demo = 0`
+    `select p.id, p.platform_role as role, s.expires_at, s.created_at from sessions s join profiles p on p.id = s.profile_id
+     where s.token_hash = ?1 and p.is_ai = 0 and p.is_demo = 0`
   ).bind(hash).first();
-  if (!row) return VISITOR; // no session, an ended one, or a demo person's or AI guide's (they never sign in)
-  // Rolling 30-day sessions: extended at most about twice a month, so reads rarely cost a write.
+  if (!row) return VISITOR; // no session (signed out, or never one), or a demo person's or AI guide's (they never sign in)
+  const now = new Date().toISOString();
+  const hardEnd = sessionHardEnd(env, row.created_at);
+  if (row.expires_at <= now || hardEnd <= now) {
+    if (extend) await env.DB.prepare('delete from sessions where token_hash = ?1').bind(hash).run();
+    return EXPIRED_VISITOR;
+  }
+  // Rolling 30-day sessions: extended at most about twice a month, so reads rarely cost a write; never past the hard end.
   if (extend && row.expires_at < new Date(Date.now() + 15 * 86400e3).toISOString()) {
-    await env.DB.prepare('update sessions set expires_at = ?2 where token_hash = ?1')
-      .bind(hash, new Date(Date.now() + 30 * 86400e3).toISOString()).run();
+    const rolled = new Date(Date.now() + 30 * 86400e3).toISOString();
+    const next = rolled < hardEnd ? rolled : hardEnd;
+    if (next > row.expires_at) await env.DB.prepare('update sessions set expires_at = ?2 where token_hash = ?1').bind(hash, next).run();
   }
   return Object.freeze({ id: row.id, role: row.role, signedIn: true });
 }

@@ -37,6 +37,7 @@ import { useNavLabels } from './navLabels';
 import { useSession } from '@/core/auth/session';
 import { ViewAsBanner, ViewAsSync } from './ViewAs';
 import { MaintenanceBanner } from './MaintenanceBanner';
+import { SessionExpiredRedirect } from './SessionExpiredRedirect';
 import { PendingCheckInRedirect } from '@/features/engagement/pendingCheckIn';
 import { ChapterSiteGate, useChapterSite } from '@/features/chapters/ChapterSite';
 import { onboardingUrl } from '@/core/chapters/site';
@@ -194,6 +195,8 @@ export function AppShell() {
       <QuietBoundary name="OutreachSync"><OutreachSync /></QuietBoundary>
       <QuietBoundary name="LastPageTracker"><LastPageTracker /></QuietBoundary>
       <QuietBoundary name="PendingCheckIn"><PendingCheckInRedirect /></QuietBoundary>
+      {/* Audit M3: a session that has ended sends the member to Sign in once, with a note there. */}
+      <QuietBoundary name="SessionExpired"><SessionExpiredRedirect /></QuietBoundary>
       <QuietBoundary name="ViewAsSync"><ViewAsSync /></QuietBoundary>
       <a href="#main" className="sr-only z-[70] rounded-[var(--radius-card)] bg-tungsten px-4 py-2 text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         {t('AppShell.skip')}
