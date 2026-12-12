@@ -11,7 +11,7 @@
 # and the Pages project ifc-community-prod. There is NO database migration or data import step: the production schema
 # and data are loaded by the separate, owner-approved import (Phase 2), never by this workflow.
 #
-# Secrets (in the GitHub "production" environment, which must require the owner's review and allow branch main only):
+# Secrets (in the GitHub "production" environment, limited to branch main; add Required reviewers if the plan allows):
 #   CLOUDFLARE_API_TOKEN   a production-only token (permissions listed in the doc above)
 #   CLOUDFLARE_ACCOUNT_ID  the Cloudflare account id
 # Worker secrets are not passed through GitHub: AUTH_SECRET and MEDIA_SIGNING_KEY are generated here once and never
@@ -128,10 +128,26 @@ jobs:
         working-directory: community-app
         run: $WRANGLER pages deploy dist --project-name ifc-community-prod --branch main --commit-hash "$SHA" --commit-dirty=false
 
-      - name: Check production health
+      - name: Check production health (tolerates Cloudflare Access until cutover)
+        # Until cutover, api. and media. sit behind Cloudflare Access. With the optional environment secrets
+        # CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET (an Access service token) the check goes through Access and
+        # must pass; without them, an Access login page or redirect only warns.
+        env:
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
         run: |
-          for i in 1 2 3 4 5 6; do
-            if curl -fsS https://api.theindiefilmcollective.org/health | grep -q '"ok":true'; then echo healthy; exit 0; fi
+          headers=()
+          if [ -n "$CF_ACCESS_CLIENT_ID" ] && [ -n "$CF_ACCESS_CLIENT_SECRET" ]; then
+            headers=(-H "CF-Access-Client-Id: $CF_ACCESS_CLIENT_ID" -H "CF-Access-Client-Secret: $CF_ACCESS_CLIENT_SECRET")
+          fi
+          for _ in 1 2 3 4 5 6; do
+            meta=$(curl -sS -o "$RUNNER_TEMP/health.txt" -w '%{http_code} %{redirect_url}' "${headers[@]}" https://api.theindiefilmcollective.org/health || true)
+            if grep -q '"ok":true' "$RUNNER_TEMP/health.txt" 2>/dev/null; then echo healthy; exit 0; fi
+            # Access answers with a redirect to <team>.cloudflareaccess.com (or a 401/403 login page).
+            if [ ${#headers[@]} -eq 0 ] && { echo "$meta" | grep -q 'cloudflareaccess.com' || grep -qi 'cloudflareaccess' "$RUNNER_TEMP/health.txt" 2>/dev/null; }; then
+              echo "::warning::api.theindiefilmcollective.org is behind Cloudflare Access and no Access service token is set; health not checked ($meta)"
+              exit 0
+            fi
             sleep 20
           done
           echo "::error::api.theindiefilmcollective.org did not answer /health"; exit 1

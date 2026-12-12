@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { routes } from '@/app/router';
 import { getEvents } from '@/core/api/mockApi';
 import { adminStore } from '@/core/api/adminStore';
@@ -15,12 +15,16 @@ function renderAt(path: string) {
   return router;
 }
 const W = { timeout: 5000 };
+// A fixed clock: the sample events are dated (Nov 19 to Dec 12, 2026), so "upcoming" must not depend on today.
+const NOW = new Date('2026-12-01T12:00:00Z');
 const tabs = () => screen.getByRole('group', { name: 'Show on Discover' });
 const section = (name: RegExp | string) => screen.getByRole('region', { name });
 const featuredNow = () => screen.findByRole('region', { name: 'Featured Right Now' }, W);
 
 describe('Studio Discover v2 (Joey’s mockup, 2026-11-16)', () => {
+  afterEach(() => { vi.useRealTimers(); });
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     useLayoutStore.setState({ choice: 'studio', openGroups: {} });
     useSession.setState({ accountId: 'member' });
   });
