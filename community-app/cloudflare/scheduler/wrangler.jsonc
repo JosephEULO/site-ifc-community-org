@@ -16,7 +16,9 @@
   "services": [{ "binding": "FUNCTIONS", "service": "ifc-functions-staging" }],
   "vars": {
     "PUBLIC_URL": "https://ifc-scheduler-staging.josepheulo72.workers.dev",
-    "SITE_URL": "https://ifc-staging.pages.dev",
+    // Where the old newsletter unsubscribe link sends a plain visit. The community address, not ifc-staging.pages.dev:
+    // that address is no longer allowed to call the data service (audit M1), so its unsubscribe page could not finish.
+    "SITE_URL": "https://community.theindiefilmcollective.org",
     // Where daily upkeep runs: off (Joey, 2026-11-18: "Start it off"), cloudflare (the functions Worker) or
     // supabase (the Edge Function, the fallback). Its first run permanently removes old trash and records.
     "DAILY_UPKEEP": "off",

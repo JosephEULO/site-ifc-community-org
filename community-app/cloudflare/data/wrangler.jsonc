@@ -65,8 +65,11 @@
       "triggers": { "crons": ["* * * * *", "*/10 * * * *", "0 9 * * *"] },
       "keep_vars": true,
       "vars": {
-        // The community address (points at the staging site), the Pages address, and the front site (its sign-up card), the Studio app (production workflow) and the member card app (plus its private test address on Pages) and the festivals site (plus its temporary sign-in test address on Pages, remove after the festival sign-in test), for the community sign-in.
-        "ALLOWED_ORIGINS": "https://community.theindiefilmcollective.org,https://ifc-staging.pages.dev,https://www.theindiefilmcollective.org,https://theindiefilmcollective.org,https://studio.theindiefilmcollective.org,https://card.theindiefilmcollective.org,https://cloud-save-test.ifc-member-card.pages.dev,https://festivals.theindiefilmcollective.org,https://signin-preview.ifc-festivals.pages.dev",
+        // The community address (points at the staging site), the front site (its sign-up card), the Studio app (production
+        // workflow), the member card app and the festivals site, for the community sign-in. No *.pages.dev, no localhost
+        // (audit M1): a preview or test deploy on Pages must not receive sign-in hand-offs or call the live data. The API's
+        // own address is not needed here (it never calls itself from a browser).
+        "ALLOWED_ORIGINS": "https://community.theindiefilmcollective.org,https://www.theindiefilmcollective.org,https://theindiefilmcollective.org,https://studio.theindiefilmcollective.org,https://card.theindiefilmcollective.org,https://festivals.theindiefilmcollective.org",
         "AUTH_CALLBACK_URL": "https://api-staging.theindiefilmcollective.org/auth/google/callback",
         "FACEBOOK_CALLBACK_URL": "https://api-staging.theindiefilmcollective.org/auth/facebook/callback",
         "EMAIL_CODES_PER_DAY": "200",
