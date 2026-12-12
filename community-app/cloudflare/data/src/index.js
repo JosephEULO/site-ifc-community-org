@@ -10,6 +10,7 @@ import { frontSiteRoutes } from './modules/frontSite.js';
 import { authRoutes } from './modules/auth.js';
 import { tryPageRoutes } from './modules/tryPage.js';
 import { signinMoreRoutes } from './modules/signinMore.js';
+import { signinLinkRoutes } from './modules/signinLink.js';
 import { memberRoutes } from './modules/members.js';
 import { contentRoutes } from './modules/content.js';
 import { labRoutes } from './modules/lab.js';
@@ -56,7 +57,7 @@ export { PresenceRoom };
  *  /members/by-ids loads names and pictures by id (post authors, Room moderators, project owners, event guests); the two
  *  invite previews only look an invite up. Each answers as the viewed member would see it. */
 const VIEW_AS_READS = new Set(['/media/can-read', '/media/video-link', '/members/find', '/members/by-ids', '/invites/preview', '/onboarding/invite-preview', '/talent/find', '/translate', '/auth/sign-out']);
-export const router = createRouter([...coreRoutes, ...authRoutes, ...signinMoreRoutes, ...tryPageRoutes, ...onboardingRoutes, ...onboardingCardRoutes, ...frontSiteRoutes, ...memberRoutes, ...contentRoutes, ...labRoutes, ...spaceRoutes, ...roomFeatureRoutes, ...peopleRoutes, ...chatRoutes, ...supportRoutes, ...adminRoutes, ...operationsRoutes, ...servicesRoutes, ...eventRoutes, ...engagementRoutes, ...chapterRoutes, ...crewRoutes, ...communityRoutes, ...resourceRoutes, ...projectRoutes, ...projectDetailRoutes, ...listingRoutes, ...filmRoutes, ...roughCutEventRoutes, ...challengeRoutes, ...liveRoutes, ...outreachRoutes, ...extrasRoutes, ...badgeRoutes, ...guideRoutes, ...aiFailoverRoutes, ...translateRoutes, ...mediaRoutes, ...tmdbRoutes, ...billingRoutes, ...statsRoutes, ...overviewRoutes, ...senderRoutes, ...legalRoutes]);
+export const router = createRouter([...coreRoutes, ...authRoutes, ...signinMoreRoutes, ...signinLinkRoutes, ...tryPageRoutes, ...onboardingRoutes, ...onboardingCardRoutes, ...frontSiteRoutes, ...memberRoutes, ...contentRoutes, ...labRoutes, ...spaceRoutes, ...roomFeatureRoutes, ...peopleRoutes, ...chatRoutes, ...supportRoutes, ...adminRoutes, ...operationsRoutes, ...servicesRoutes, ...eventRoutes, ...engagementRoutes, ...chapterRoutes, ...crewRoutes, ...communityRoutes, ...resourceRoutes, ...projectRoutes, ...projectDetailRoutes, ...listingRoutes, ...filmRoutes, ...roughCutEventRoutes, ...challengeRoutes, ...liveRoutes, ...outreachRoutes, ...extrasRoutes, ...badgeRoutes, ...guideRoutes, ...aiFailoverRoutes, ...translateRoutes, ...mediaRoutes, ...tmdbRoutes, ...billingRoutes, ...statsRoutes, ...overviewRoutes, ...senderRoutes, ...legalRoutes]);
 
 export default {
   // The scheduled jobs (piece 11): emails, the newsletter and pushes every minute, guide jobs every 10 minutes, the daily

@@ -124,6 +124,34 @@
     "connected": "Connected",
     "connect": "Connect {{provider}}"
   },
+  "SignInMethodsPanel": {
+    "title": "Sign-in methods",
+    "hint": "The ways you can sign in to this account. Connect Google, Facebook or Apple here so they always open this account, even if they use a different email.",
+    "email": "Emailed code",
+    "connected": "Connected",
+    "notConnected": "Not connected",
+    "connect": "Connect {{provider}}",
+    "disconnect": "Disconnect {{provider}}",
+    "connectedNow": "{{provider}} is connected. You can now sign in with it.",
+    "disconnected": "{{provider}} is disconnected.",
+    "connectedOn": "Connected {{date}}",
+    "lastUsed": "Last used {{date}}",
+    "passkeys": "Passkeys",
+    "passkeysHint": "Add or remove them below.",
+    "passkeyCount_one": "{{count}} passkey",
+    "passkeyCount_other": "{{count}} passkeys",
+    "thatAccount": "that account",
+    "error": {
+      "linked_elsewhere": "That {{provider}} account already belongs to another Collective account, so it can’t be connected here. If both accounts are yours, <a>contact support</a> and we’ll help.",
+      "already_connected": "A {{provider}} account is already connected. Disconnect it first to connect a different one.",
+      "last_method": "You can’t disconnect your only way to sign in. Add another one first.",
+      "sign_in_again": "For your safety, sign out and sign in again, then try this within 15 minutes.",
+      "link_expired": "That connect link expired. Try again.",
+      "account_paused": "This account is paused. Contact support if you think that’s a mistake.",
+      "slow_down": "Too many tries. Wait a little and try again.",
+      "not_set_up": "{{provider}} sign-in isn’t available right now."
+    }
+  },
   "Passkeys": {
     "title": "Passkeys",
     "hint": "Sign in with Face ID, a fingerprint or your device lock instead of a code. The emailed code still works too.",

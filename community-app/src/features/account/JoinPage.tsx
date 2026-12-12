@@ -182,6 +182,9 @@ export function JoinPage() {
         <TermsConsent id="join-accept-terms" checked={acceptedTerms} error={termsError}
           onChange={(v) => { setAcceptedTerms(v); if (v) setTermsError(undefined); }} />
       )}
+      {/* Google, Facebook or Apple here make a NEW account when they don't match one (Dec 12): an existing member whose
+          provider uses another email should sign in first and connect it from Settings > Sign-in methods. */}
+      {BY_CODE && !invite && <p className="text-sm text-muted"><Trans t={t} i18nKey="JoinPage.alreadyMemberConnect" components={{ a: <Link to="/sign-in" className="text-tungsten underline-offset-4 hover:underline" /> }} /></p>}
       <OAuthButtons join beforeStart={() => termsOk()} onStarted={(provider) => {
         // Only once Google or Facebook has really started, never for a "coming soon" button (Code check, Nov 20, Low 3).
         if (needsTerms) rememberPendingAcceptance(provider === 'google' ? 'join_google' : 'join_facebook');

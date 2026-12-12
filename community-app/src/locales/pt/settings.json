@@ -124,6 +124,34 @@
     "connected": "Conectado",
     "connect": "Conectar {{provider}}"
   },
+  "SignInMethodsPanel": {
+    "title": "Métodos de login",
+    "hint": "As formas de entrar nesta conta. Conecte Google, Facebook ou Apple aqui para que sempre abram esta conta, mesmo que usem outro e-mail.",
+    "email": "Código por e-mail",
+    "connected": "Conectado",
+    "notConnected": "Não conectado",
+    "connect": "Conectar {{provider}}",
+    "disconnect": "Desconectar {{provider}}",
+    "connectedNow": "{{provider}} está conectado. Agora você pode entrar com ele.",
+    "disconnected": "{{provider}} foi desconectado.",
+    "connectedOn": "Conectado em {{date}}",
+    "lastUsed": "Último uso: {{date}}",
+    "passkeys": "Chaves de acesso",
+    "passkeysHint": "Adicione ou remova abaixo.",
+    "passkeyCount_one": "{{count}} chave de acesso",
+    "passkeyCount_other": "{{count}} chaves de acesso",
+    "thatAccount": "essa conta",
+    "error": {
+      "linked_elsewhere": "Essa conta do {{provider}} já pertence a outra conta do Collective, então não pode ser conectada aqui. Se as duas contas forem suas, <a>fale com o suporte</a> e vamos ajudar.",
+      "already_connected": "Já há uma conta do {{provider}} conectada. Desconecte-a primeiro para conectar outra.",
+      "last_method": "Você não pode desconectar sua única forma de entrar. Adicione outra primeiro.",
+      "sign_in_again": "Para sua segurança, saia e entre de novo; depois tente nos próximos 15 minutos.",
+      "link_expired": "Esse link para conectar expirou. Tente de novo.",
+      "account_paused": "Esta conta está pausada. Fale com o suporte se achar que é um engano.",
+      "slow_down": "Tentativas demais. Espere um pouco e tente de novo.",
+      "not_set_up": "O login com {{provider}} não está disponível agora."
+    }
+  },
   "Passkeys": {
     "title": "Chaves de acesso",
     "hint": "Entre com Face ID, digital ou o bloqueio do seu aparelho em vez de um código. O código por email também continua funcionando.",
