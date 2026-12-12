@@ -3,8 +3,11 @@
 #
 # What a run does (community-app/scripts/backup/d1-restore-rehearsal.sh): downloads d1-staging/<backup_folder>/
 # from the private R2 bucket ifc-db-backups, checks it with `sha256sum -c SHA256SUMS`, gunzips it, checks that
-# ifc-community-rehearsal has no user tables (only _cf_*/sqlite_* internals), loads it with wrangler 4.165.0
-# `d1 execute --remote --file`, then prints each table's row count. No migrations: the dump holds the schema.
+# ifc-community-rehearsal has no user tables (only _cf_*/sqlite_* internals), reorders it so every CREATE TABLE comes
+# before the rows (remote D1 enforces foreign keys; the export can list a child table before its parent), optionally
+# sets the sqlite_sequence statements aside (input strip_sqlite_sequence, default on), loads it with wrangler 4.165.0
+# `d1 execute --remote --file`, writes the sqlite_sequence values back, then prints each table's row count.
+# No migrations: the dump holds the schema.
 #
 # Safety:
 #   - The target is hard-coded in the script (ifc-community-rehearsal); it is never an input. The script refuses to
@@ -28,6 +31,11 @@ on:
         description: 'Backup folder under d1-staging/, e.g. ifc-community-staging-2026-12-12T0829Z'
         required: true
         type: string
+      strip_sqlite_sequence:
+        description: 'Leave the dump''s sqlite_sequence statements out and write their values back after the load'
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -72,6 +80,7 @@ jobs:
       - name: Download, check and load into ifc-community-rehearsal
         env:
           BACKUP_FOLDER: ${{ inputs.backup_folder }}
+          STRIP_SQLITE_SEQUENCE: ${{ inputs.strip_sqlite_sequence && '1' || '0' }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_D1_BACKUP_TOKEN }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}

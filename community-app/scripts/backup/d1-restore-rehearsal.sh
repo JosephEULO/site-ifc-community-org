@@ -7,8 +7,15 @@
 #   2. checks it with `sha256sum -c SHA256SUMS` (the dump must be listed there) and gunzips it
 #   3. asks the target what it holds and refuses unless it has no user objects at all (only _cf_* and sqlite_*
 #      internals), so it can never write over a database that already has data
-#   4. loads the dump with `wrangler d1 execute <target> --remote --file` (no migrations: the dump holds the schema)
-#   5. prints the row count of every table: table name and number only
+#   4. reorders the dump with d1-dump-prepare.py: PRAGMAs, then every CREATE TABLE, then the rows, then indexes and
+#      triggers. Remote D1 always enforces foreign keys, and the export can put a child table's rows before its parent
+#      table exists ("no such table: main.<parent>"). With STRIP_SQLITE_SEQUENCE=1 (the default) the dump's
+#      sqlite_sequence statements are left out and their values kept aside.
+#   5. loads it with `wrangler d1 execute <target> --remote --file` (no migrations: the dump holds the schema), then
+#      writes the kept sqlite_sequence values back (only raising a value, never lowering it); if D1 refuses that, it
+#      warns: new AUTOINCREMENT ids then continue from max(rowid)+1, so an id of a row deleted from the end of a table
+#      could be used again
+#   6. prints the row count of every table: table name and number only
 #
 # The target is hard-coded below and is never read from the environment or an input. Nothing printed contains SQL,
 # row data, credentials or links: wrangler's output goes to files in the temporary folder (mode 700, removed on exit)
@@ -24,6 +31,7 @@
 #   R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY
 #                            R2 token with Object Read on the bucket. Required.
 #   WRANGLER                 wrangler command (default: wrangler on PATH). The workflow points it at 4.165.0.
+#   STRIP_SQLITE_SEQUENCE    1 (default) or 0: leave the dump's sqlite_sequence statements out and restore them after.
 set -euo pipefail
 umask 077
 
@@ -37,6 +45,9 @@ readonly PREFIX=d1-staging
 [[ "$BACKUP_FOLDER" =~ ^ifc-community-staging-[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{4}Z$ ]] \
   || { echo "::error::backup_folder must look like ifc-community-staging-YYYY-MM-DDTHHMMZ" >&2; exit 2; }
 read -r -a WRANGLER_CMD <<< "${WRANGLER:-wrangler}"
+STRIP_SQLITE_SEQUENCE="${STRIP_SQLITE_SEQUENCE:-1}"
+[[ "$STRIP_SQLITE_SEQUENCE" =~ ^[01]$ ]] || { echo "::error::STRIP_SQLITE_SEQUENCE must be 0 or 1" >&2; exit 2; }
+here="$(cd "$(dirname "$0")" && pwd)"
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -78,9 +89,9 @@ diagnose() {
   grep -qE "Uploading complete|File already uploaded" <<< "$text" && stage="file uploaded, D1 was processing it"
   tokens="$( {
       grep -o -E '\[code: [0-9]+\]|SQLITE_[A-Z_]+|HTTP [0-9]{3}|status [0-9]{3}' <<< "$text"
-      grep -o -i -E 'sqlite_sequence|_cf_KV|no such (table|column|index|trigger|function|module|savepoint)|already exists|syntax error|incomplete input|parser stack overflow|string or blob too big|statement too long|too (big|large|long)|too many (terms|columns|SQL variables|arguments)|not authori[sz]ed|unauthori[sz]ed|forbidden|authentication error|permission denied|insufficient permissions?|(UNIQUE|NOT NULL|FOREIGN KEY|CHECK|PRIMARY KEY) constraint failed|may not be modified|reserved for internal use|cannot start a transaction within a transaction|cannot commit|no transaction is active|database is locked|read-?only|(at|near) offset [0-9]+|(statement|query|line) (#|number )?[0-9]+|timed? ?out|fetch failed|ECONNRESET|internal error|A request to the Cloudflare API|File could not be uploaded|File did not upload successfully|File contents did not upload successfully|D1 reset before execute completed|find a D1 DB with the name' <<< "$text"
+      grep -o -i -E 'sqlite_sequence|_cf_KV|no such (table|column|index|trigger): (main\.)?[A-Za-z_][A-Za-z0-9_]*|no such (table|column|index|trigger|function|module|savepoint)|already exists|syntax error|incomplete input|parser stack overflow|string or blob too big|statement too long|too (big|large|long)|too many (terms|columns|SQL variables|arguments)|not authori[sz]ed|unauthori[sz]ed|forbidden|authentication error|permission denied|insufficient permissions?|(UNIQUE|NOT NULL|FOREIGN KEY|CHECK|PRIMARY KEY) constraint failed|may not be modified|reserved for internal use|cannot start a transaction within a transaction|cannot commit|no transaction is active|database is locked|read-?only|(at|near) offset [0-9]+|(statement|query|line) (#|number )?[0-9]+|timed? ?out|fetch failed|ECONNRESET|internal error|A request to the Cloudflare API|File could not be uploaded|File did not upload successfully|File contents did not upload successfully|D1 reset before execute completed|find a D1 DB with the name' <<< "$text"
     } | awk '!seen[tolower($0)]++' | head -n 20 | paste -sd ';' - | sed 's/;/; /g')"
-  echo "Diagnostic (safe): wrangler exit ${LOAD_RC:-?}; stage: ${stage}; error tokens: ${tokens:-none recognised}"
+  echo "Diagnostic (safe): wrangler exit ${WR_RC:-?}; stage: ${stage}; error tokens: ${tokens:-none recognised}"
 }
 
 # inventory <sql file>: counts of statement kinds in the dump, names of PRAGMAs, and whether it touches internal
@@ -122,6 +133,12 @@ t_check=$(secs "$t0")
 size_bytes=$(stat -c %s "$sql")
 echo "Dump: $size_bytes bytes ($(du -h "$sql" | cut -f1)), $tables_in_dump tables"
 inventory "$sql"
+load_sql="$work/load.sql"
+seq_tsv="$work/sqlite_sequence.tsv"
+strip_flag=()
+[ "$STRIP_SQLITE_SEQUENCE" = 1 ] && strip_flag=(--strip-sqlite-sequence)
+python3 -I "$here/d1-dump-prepare.py" "$sql" "$load_sql" "$seq_tsv" "${strip_flag[@]}"
+rm -f "$sql"
 
 echo "3. Checking that $TARGET is empty"
 existing="$(query empty "SELECT type, name FROM sqlite_master WHERE type IN ('table','view','index','trigger') AND name NOT GLOB 'sqlite_*' AND name NOT GLOB '_cf_*'")" || exit 1
@@ -133,9 +150,9 @@ echo "$TARGET has no user tables"
 
 echo "4. Loading the dump into $TARGET (remote)"
 t0=$(date +%s)
-LOAD_RC=0
-wr load d1 execute "$TARGET" --remote --yes --file "$sql" || LOAD_RC=$?
-if [ "$LOAD_RC" != 0 ]; then
+WR_RC=0
+wr load d1 execute "$TARGET" --remote --yes --file "$load_sql" || WR_RC=$?
+if [ "$WR_RC" != 0 ]; then
   show_log "$work/load.log"; show_log "$work/load.out"
   diagnose "$work/load.log" "$work/load.out"
   echo "::error::Loading into $TARGET failed after $(secs "$t0")s" >&2
@@ -143,7 +160,28 @@ if [ "$LOAD_RC" != 0 ]; then
 fi
 t_load=$(secs "$t0")
 show_log "$work/load.out"
-rm -f "$sql"
+rm -f "$load_sql"
+
+if [ "$STRIP_SQLITE_SEQUENCE" = 1 ] && [ -s "$seq_tsv" ]; then
+  echo "4b. Writing back $(grep -c . "$seq_tsv") sqlite_sequence values (raise only)"
+  restore="" wanted="[]"
+  while IFS=$'\t' read -r name seq; do
+    [[ "$name" =~ ^[A-Za-z_][A-Za-z0-9_]*$ && "$seq" =~ ^[0-9]+$ ]] || continue
+    restore+="INSERT INTO sqlite_sequence (name, seq) SELECT '$name', $seq WHERE NOT EXISTS (SELECT 1 FROM sqlite_sequence WHERE name = '$name'); "
+    restore+="UPDATE sqlite_sequence SET seq = $seq WHERE name = '$name' AND seq < $seq; "
+    wanted=$(jq -c --arg n "$name" --argjson v "$seq" '. + [{n: $n, v: $v}]' <<< "$wanted")
+  done < "$seq_tsv"
+  WR_RC=0
+  wr seq d1 execute "$TARGET" --remote --json --command "$restore" || WR_RC=$?
+  if [ "$WR_RC" = 0 ] && sed -n '/^\[/,$p' "$work/seq.out" | jq -e 'all(.[]; .success == true)' > /dev/null 2>&1; then
+    have="$(query seqread "SELECT name, seq FROM sqlite_sequence" | jq -sc '.' || echo '[]')"
+    ok=$(jq -n --argjson w "$wanted" --argjson h "$have" '[ $w[] as $x | select(any($h[]; .name == $x.n and .seq >= $x.v)) ] | length')
+    echo "sqlite_sequence: $ok of $(jq length <<< "$wanted") tables at or above the backup's value"
+  else
+    diagnose "$work/seq.log" "$work/seq.out"
+    echo "::warning::D1 did not accept writing sqlite_sequence: new AUTOINCREMENT ids continue from max(rowid)+1, so an id of a row deleted from the end of a table could be used again ($(jq length <<< "$wanted") tables affected)"
+  fi
+fi
 
 echo "5. Row counts in $TARGET"
 names="$(query tables "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT GLOB 'sqlite_*' AND name NOT GLOB '_cf_*' ORDER BY name" | jq -r '.name')" || exit 1
