@@ -257,6 +257,37 @@ test('prepare-d1-rehearsal.yml: manual, the D1 token, the fixed script; the targ
   assert.equal((script.match(/ifc-community-(staging|prod)\b/g) ?? []).length, 0);
 });
 
+test('check-rehearsal.yml: manual, read-only unless run_upkeep is ticked, and only the hard-coded rehearsal hosts', async () => {
+  const code = workflow('check-rehearsal.yml');
+  assert.match(code, /^on:\n  workflow_dispatch:/m);
+  assert.doesNotMatch(code, /^\s+(push|pull_request|schedule|workflow_run):/m);
+  assert.match(code, /environment: staging/);
+  assert.match(code, /CLOUDFLARE_API_TOKEN: \$\{\{ secrets\.CLOUDFLARE_API_TOKEN \}\}/);
+  assert.deepEqual([...code.matchAll(/^      ([a-z_]+):\n        description:/gm)].map((m) => m[1]), ['run_upkeep'], 'run_upkeep is the only input');
+  assert.match(code, /run_upkeep:\n(?:        .*\n)*?        default: false\n/);
+  assert.match(code, /node --test community-app\/scripts\/rehearsal\/check-rehearsal\.test\.mjs/);
+  assert.match(code, /node community-app\/scripts\/rehearsal\/check-rehearsal\.mjs/);
+  assert.doesNotMatch(code, /wrangler (deploy|d1|r2|secret)|--env (staging|production)/);
+
+  const scriptUrl = new URL('../../../scripts/rehearsal/check-rehearsal.mjs', import.meta.url);
+  const { HOSTS, DATA_WORKER } = await import(scriptUrl.href);
+  assert.deepEqual(HOSTS, {
+    data: 'https://ifc-data-rehearsal.josepheulo72.workers.dev',
+    media: 'https://ifc-media-rehearsal.josepheulo72.workers.dev',
+    web: SITE,
+  });
+  assert.equal(DATA_WORKER, 'ifc-data-rehearsal');
+  const script = readFileSync(fileURLToPath(scriptUrl), 'utf8');
+  // Every URL literal is a rehearsal host (the forbidden-host pattern is a regex, not a URL it calls).
+  const urls = [...script.matchAll(/'(https?:\/\/[^'\s]+)'/g)].map((m) => m[1]);
+  assert.ok(urls.length >= 3);
+  for (const u of urls) assert.match(u, /^https:\/\/ifc-(data|media|web)-rehearsal\.josepheulo72\.workers\.dev$/, u);
+  // The only writes: sign-in, sign-out, and /upkeep/run behind RUN_UPKEEP.
+  const posts = [...script.matchAll(/'(\/[a-z/-]+)', \{ method: 'POST'/g)].map((m) => m[1]);
+  assert.deepEqual([...new Set(posts)].sort(), ['/auth/email/start', '/auth/email/verify', '/auth/sign-out', '/upkeep/run']);
+  assert.match(script, /String\(env\.RUN_UPKEEP\) === 'true'/);
+});
+
 // The two SQL files the coordinator runs on the copy -------------------------------------------------------------------
 
 const sqlFile = (name) => splitSql(readFileSync(fileURLToPath(new URL(`../rehearsal/${name}`, import.meta.url)), 'utf8'));
