@@ -81,9 +81,9 @@
     "production": {
       "name": "ifc-data-prod",
       "d1_databases": [
-        // PLACEHOLDER: the owner creates D1 "ifc-community-prod" and pastes its database_id here (a reviewed PR). The
-        // deploy workflow refuses to run while this is still the all-zero placeholder. Data import is a separate step.
-        { "binding": "DB", "database_name": "ifc-community-prod", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" },
+        // D1 "ifc-community-prod" (created 2026-12-12, empty). The deploy workflow refuses the all-zero placeholder.
+        // Data import is a separate, owner-approved step; this workflow never migrates or loads data.
+        { "binding": "DB", "database_name": "ifc-community-prod", "database_id": "ae24c849-6207-4401-9a81-ca80f885cb1e", "migrations_dir": "migrations" },
         // The front site's own database (the same one staging reads), only read here. front-site-signups must run on one
         // side at a time; it is a cron job, and production's crons stay off until cutover (see "triggers" below).
         { "binding": "FRONT_DB", "database_name": "ifc-front-site", "database_id": "f31cbda6-4e2b-4cc1-93e0-1f51c533bc80" }
