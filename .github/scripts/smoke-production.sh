@@ -9,6 +9,9 @@
 # before the session is read and before any handler runs, so neither can send an email or store anything. Even if it
 # did reach the handler, the body is not valid JSON (400 bad_json) and .invalid addresses are never sent a code.
 #
+# EXPECT_DATA=1 (workflow input expect_data) is for after the member data import: until then production's D1 is empty
+# (no tables), so routes that read it, such as /auth/options, answer 500; with EXPECT_DATA unset that 500 is a WARN.
+#
 # Prints a PASS/FAIL table to $GITHUB_STEP_SUMMARY and exits 1 if any check FAILs. A check that could not be verified
 # (e.g. a host still behind Cloudflare Access, as deploy-production.yml tolerates) is SKIP/WARN, never PASS.
 set -uo pipefail
@@ -24,6 +27,7 @@ BUNDLE_MEDIA=https://media.theindiefilmcollective.org
 GOOD_ORIGIN=https://community.theindiefilmcollective.org
 BAD_ORIGINS=(https://ifc-staging.pages.dev https://evil.example)
 SMOKE_EMAIL=smoke@example.invalid
+EXPECT_DATA=${EXPECT_DATA:-0}
 
 WORK="${RUNNER_TEMP:-$(mktemp -d)}/smoke-production"
 rm -rf "$WORK" && mkdir -p "$WORK/js"
@@ -33,12 +37,13 @@ ROWS=()
 FAILS=0
 UNVERIFIED=0
 
-# record <check> <expected> <PASS|FAIL|SKIP|WARN> <detail>
+# record <check> <expected> <PASS|FAIL|SKIP|WARN|INFO> <detail>. INFO is reported only and never decides the verdict.
 record() {
   local check=$1 expected=$2 result=$3 detail=$4
   case "$result" in
     FAIL) FAILS=$((FAILS + 1)); echo "::error title=smoke ${check}::${detail}" ;;
     SKIP|WARN) UNVERIFIED=$((UNVERIFIED + 1)); echo "::warning title=smoke ${check}::${detail}" ;;
+    INFO) echo "::notice title=smoke ${check}::${detail}" ;;
   esac
   printf '%-4s  %-34s %s\n' "$result" "$check" "$detail"
   detail=${detail//|/\\|}
@@ -113,13 +118,16 @@ if [ "$API_BLOCKED" = 1 ]; then api_skip api-maintenance "$EXP"; else
 fi
 
 # ---------------------------------------------------------------- 3. api /auth/options
-EXP='GET /auth/options → 200 JSON (passkeys/apple reported, values not judged)'
+# It reads the community_modules switches from D1. Before the import the database has no tables, so it answers 500.
+EXP='GET /auth/options → 200 JSON (passkeys/apple reported, values not judged); 500 is WARN until EXPECT_DATA=1'
 if [ "$API_BLOCKED" = 1 ]; then api_skip api-auth-options "$EXP"; else
   fetch api-options GET "$API/auth/options"
   if [ "$CODE" = 200 ] && [ "$(jqb api-options 'type')" = object ]; then
     record api-auth-options "$EXP" PASS "200 passkeys=$(jqb api-options 'if has("passkeys") then .passkeys else "missing" end') apple=$(jqb api-options 'if has("apple") then .apple else "missing" end')"
+  elif [ "$CODE" = 500 ] && [ "$MAINT_ON" = 1 ] && [ "$EXPECT_DATA" != 1 ]; then
+    record api-auth-options "$EXP" WARN "500 $(short api-options): expected until data import (empty DB)"
   else
-    record api-auth-options "$EXP" FAIL "$CODE $(short api-options)"
+    record api-auth-options "$EXP" FAIL "$CODE $(short api-options) (EXPECT_DATA=${EXPECT_DATA})"
   fi
 fi
 
@@ -221,23 +229,16 @@ fi
 
 abs_url() { case "$1" in http*) echo "$1" ;; /*) echo "${PAGES}$1" ;; *) echo "${PAGES}/$1" ;; esac; }
 
-EXP_REQ="main bundle names ${BUNDLE_API} and ${BUNDLE_MEDIA}"
-EXP_FORBID='no api-staging, ifc-staging.pages.dev or *.supabase.co host in any JS the app loads'
+EXP_REQ="${BUNDLE_API} and ${BUNDLE_MEDIA} each appear in the main bundle or a chunk it loads"
+EXP_FORBID='no non-production request base in any JS the app loads: (http|https|ws|wss)://api-staging. or api-dev.theindiefilmcollective.org, <x>.supabase.co, ifc-(data|media)-staging…workers.dev'
+EXP_INFO='mentions of ifc-staging.pages.dev (admin help text; a site address, never a request target)'
 if [ -z "$main_src" ]; then
   record pages-bundle-hosts "$EXP_REQ" FAIL "no main bundle found"
   record pages-bundle-clean "$EXP_FORBID" FAIL "no main bundle found"
 else
   fetch pages-main GET "$(abs_url "$main_src")"
-  main_code=$CODE
-  missing=()
-  for want in "$BUNDLE_API" "$BUNDLE_MEDIA"; do grep -qF "$want" "$WORK/pages-main.body" || missing+=("$want"); done
-  if [ "$main_code" = 200 ] && [ ${#missing[@]} -eq 0 ]; then
-    record pages-bundle-hosts "$EXP_REQ" PASS "both present in ${main_src}"
-  else
-    record pages-bundle-hosts "$EXP_REQ" FAIL "$main_code missing: ${missing[*]:-none}"
-  fi
-
-  # Every JS file the app can load: the main bundle, modulepreloads, and the chunks the bundle names.
+  # Every JS file the app can load: the main bundle, its modulepreloads, and the chunks the bundle names (static
+  # imports, import() targets and Vite's preload map). Lazy chunks are where VITE_DATA_URL and the media URL end up.
   {
     echo "$main_src"
     grep -oE 'href="[^"]+\.js"' "$WORK/pages-index.body" | cut -d'"' -f2
@@ -247,17 +248,38 @@ else
   scanned=0
   fetch_errors=0
   : >"$WORK/forbidden.txt"
+  : >"$WORK/mentions.txt"
+  : >"$WORK/hosts-found.txt"
   while IFS= read -r src; do
     [ -n "$src" ] || continue
     out="$WORK/js/$(echo "$src" | tr '/' '_')"
     if curl -sS --max-time 30 -f -o "$out" "$(abs_url "$src")" 2>/dev/null; then
       scanned=$((scanned + 1))
-      grep -oE 'api-staging[A-Za-z0-9.-]*|ifc-staging\.pages\.dev|[A-Za-z0-9-]+\.supabase\.co' "$out" \
+      for want in "$BUNDLE_API" "$BUNDLE_MEDIA"; do
+        grep -qF "$want" "$out" && echo "$want $src" >>"$WORK/hosts-found.txt"
+      done
+      # Request bases need a scheme. Bare words (a reserved-subdomain list holding "api-staging") are not targets.
+      grep -oE '(https?|wss?)://(api-staging|api-dev)\.theindiefilmcollective\.org|(https?|wss?)://[A-Za-z0-9-]+\.supabase\.co|(https?|wss?)://ifc-(data|media)-staging[A-Za-z0-9.-]*\.workers\.dev' "$out" \
         | sed "s|^|${src}: |" >>"$WORK/forbidden.txt" || true
+      n=$(grep -oF 'ifc-staging.pages.dev' "$out" | wc -l)
+      [ "$n" -gt 0 ] && echo "${src}×${n}" >>"$WORK/mentions.txt"
     else
       fetch_errors=$((fetch_errors + 1))
     fi
   done <"$WORK/js-list.txt"
+
+  missing=()
+  where=()
+  for want in "$BUNDLE_API" "$BUNDLE_MEDIA"; do
+    first=$(grep -F "$want " "$WORK/hosts-found.txt" | head -n 1 | cut -d' ' -f2)
+    if [ -n "$first" ]; then where+=("${want#https://} in ${first}"); else missing+=("$want"); fi
+  done
+  if [ ${#missing[@]} -eq 0 ]; then
+    record pages-bundle-hosts "$EXP_REQ" PASS "$(IFS=';'; echo "${where[*]}") (${scanned} JS files)"
+  else
+    record pages-bundle-hosts "$EXP_REQ" FAIL "missing from all ${scanned} JS files: ${missing[*]}"
+  fi
+
   found=$(sort -u "$WORK/forbidden.txt" | head -n 5 | tr '\n' ';')
   if [ -s "$WORK/forbidden.txt" ]; then
     record pages-bundle-clean "$EXP_FORBID" FAIL "found: ${found}"
@@ -265,6 +287,11 @@ else
     record pages-bundle-clean "$EXP_FORBID" FAIL "scanned ${scanned} JS files, ${fetch_errors} could not be fetched"
   else
     record pages-bundle-clean "$EXP_FORBID" PASS "none found in ${scanned} JS files"
+  fi
+  if [ -s "$WORK/mentions.txt" ]; then
+    record pages-staging-mentions "$EXP_INFO" INFO "$(head -n 8 "$WORK/mentions.txt" | tr '\n' ' ')"
+  else
+    record pages-staging-mentions "$EXP_INFO" INFO "none"
   fi
 fi
 
@@ -289,7 +316,7 @@ else verdict="✅ PASS — all ${total} checks passed"; fi
   echo
   echo "**${verdict}**"
   echo
-  echo "Commit \`${GITHUB_SHA:-local}\`, $(date -u +%Y-%m-%dT%H:%M:%SZ). No secrets sent; writes only tried after /maintenance reported read_only."
+  echo "Commit \`${GITHUB_SHA:-local}\`, $(date -u +%Y-%m-%dT%H:%M:%SZ). No secrets sent; writes only tried after /maintenance reported read_only. EXPECT_DATA=${EXPECT_DATA}. INFO rows are reported only."
   echo
   echo "| # | Check | Expected | Result | Detail |"
   echo "|---|---|---|---|---|"
