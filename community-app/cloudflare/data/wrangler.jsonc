@@ -121,16 +121,16 @@
         // Sign-in codes for addresses @rehearsal.test go to the Worker log instead of email (testers only; see
         // docs/production/DEV-PROD-001-REHEARSAL.md). Every other address gets no code.
         "REHEARSAL_SIGNIN_CODE_DOMAIN": "rehearsal.test",
-        "ALLOWED_ORIGINS": "https://ifc-community-rehearsal.pages.dev",
-        "APP_ORIGIN": "https://ifc-community-rehearsal.pages.dev",
-        "FRONT_SITE_ORIGIN": "https://ifc-community-rehearsal.pages.dev",
+        "ALLOWED_ORIGINS": "https://ifc-web-rehearsal.josepheulo72.workers.dev",
+        "APP_ORIGIN": "https://ifc-web-rehearsal.josepheulo72.workers.dev",
+        "FRONT_SITE_ORIGIN": "https://ifc-web-rehearsal.josepheulo72.workers.dev",
         "PUBLIC_URL": "https://ifc-data-rehearsal.josepheulo72.workers.dev",
         "AUTH_CALLBACK_URL": "https://ifc-data-rehearsal.josepheulo72.workers.dev/auth/google/callback",
         "FACEBOOK_CALLBACK_URL": "https://ifc-data-rehearsal.josepheulo72.workers.dev/auth/facebook/callback",
         "APPLE_CALLBACK_URL": "https://ifc-data-rehearsal.josepheulo72.workers.dev/auth/apple/callback",
         // Its own passkey site: a rehearsal passkey only ever works on the rehearsal host, never on the real one.
-        "PASSKEY_RP_ID": "ifc-community-rehearsal.pages.dev",
-        "PASSKEY_ORIGINS": "https://ifc-community-rehearsal.pages.dev",
+        "PASSKEY_RP_ID": "ifc-web-rehearsal.josepheulo72.workers.dev",
+        "PASSKEY_ORIGINS": "https://ifc-web-rehearsal.josepheulo72.workers.dev",
         "EMAIL_CODES_PER_DAY": "200",
         "SIGNIN_TEST_PAGE": "off",
         "SESSION_MAX_DAYS": "90",

@@ -102,6 +102,17 @@ holds any table, so a second rehearsal needs a fresh empty database. It prints t
 for download, check and load, and each table's row count (names and numbers only, never SQL or rows).
 `d1-restore-rehearsal.test.sh` tests it offline with fake `wrangler` and `aws` commands.
 
+### Prepare rehearsal (DEV-PROD-001 Phase 2)
+
+After the restore, **prepare-d1-rehearsal** (`.github/workflows/prepare-d1-rehearsal.yml`) runs
+`d1-prepare-rehearsal.sh`. The script applies the two rehearsal SQL files to `ifc-community-rehearsal` (hard-coded):
+`cloudflare/data/rehearsal/neutralize-outboxes.sql` first, then `synthetic-testers.sql`.
+- It refuses unless the copy is loaded: user tables, including every outbound queue.
+- It prints counts only: rows waiting to go out (0), sign-in rows (0) and testers (3). No SQL or row data.
+- It uses the same `staging` secrets as the restore: `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_D1_BACKUP_TOKEN`.
+
+`d1-prepare-rehearsal.test.sh` tests it offline, against a fake `wrangler` and a SQLite copy of the real migrations.
+
 ## What a backup is
 
 Each night `backup.sh` makes one folder, `ifc-YYYY-MM-DDTHHMMZ`, holding:
