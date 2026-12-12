@@ -62,10 +62,11 @@
       // notices), only from the Brevo sender address. theindiefilmcollective.org is onboarded for Email Sending (Workers Paid).
       "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["support@theindiefilmcollective.org"] }],
       "routes": [{ "pattern": "api-staging.theindiefilmcollective.org", "custom_domain": true }],
-      // Emails, newsletter and pushes every minute; guide jobs every 10 minutes; the daily upkeep at 9:00 UTC (only while
-      // DAILY_UPKEEP is "on"). The free plan allows 5 crons per account, so the old scheduler Worker's 3 crons are
-      // removed at the switch.
-      "triggers": { "crons": ["* * * * *", "*/10 * * * *", "0 9 * * *"] },
+      // PAUSED SINCE CUTOVER (2026-12-12, D9). Production now runs the outboxes, guide jobs, front-site sign-up copy and
+      // daily upkeep; staging declares no Cron Triggers so none of them runs on both sides, and stays write-paused
+      // (MAINTENANCE_MODE "on" below) for the rollback window. A rollback restores its three crons
+      // (["* * * * *", "*/10 * * * *", "0 9 * * *"]) and turns the pause off, in a reviewed PR.
+      "triggers": { "crons": [] },
       "keep_vars": true,
       "vars": {
         // The community address (points at the staging site), the front site (its sign-up card), the Studio app (production
@@ -90,7 +91,9 @@
         // the primary fails (down, 5xx, 429, day used up, no key), each skipped until ready ("cloudflare": the EMAIL
         // binding above; "resend": the RESEND_API_KEY secret, not set up). Empty = no fallback.
         "EMAIL_PRIMARY": "brevo",
-        "EMAIL_FALLBACK": "cloudflare"
+        "EMAIL_FALLBACK": "cloudflare",
+        // Write-pause for the rollback window after cutover (D9): production is live; staging takes no writes.
+        "MAINTENANCE_MODE": "on"
         // No AI_TEST_PROVIDERS_ALLOWED here: staging is the live site for real members until cutover, so test AIs answer
         // only in a private group the Super Admin marked as an AI test space. Dev only.
       }
@@ -161,12 +164,10 @@
       // notices), only from the Brevo sender address. theindiefilmcollective.org is onboarded for Email Sending (Workers Paid).
       "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["support@theindiefilmcollective.org"] }],
       "routes": [{ "pattern": "api.theindiefilmcollective.org", "custom_domain": true }],
-      // CRONS DETACHED UNTIL CUTOVER (G3). Production declares no Cron Triggers, so the deployed Worker runs no scheduled
-      // job (no emails, pushes, newsletter, guide jobs, front-site sign-up copy or daily upkeep) before cutover. At G3 a
-      // reviewed one-line PR sets the same three crons staging uses, then the workflow deploys again:
-      //   "triggers": { "crons": ["* * * * *", "*/10 * * * *", "0 9 * * *"] }
-      // and staging's crons are removed in the same cutover so front-site-signups and the outboxes run on one side only.
-      "triggers": { "crons": [] },
+      // Emails, newsletter and pushes every minute; guide jobs every 10 minutes; the daily upkeep at 9:00 UTC (only while
+      // DAILY_UPKEEP is "on"). Attached at cutover (G3, 2026-12-12); staging's crons were removed in the same cutover so
+      // front-site-signups and the outboxes run on one side only.
+      "triggers": { "crons": ["* * * * *", "*/10 * * * *", "0 9 * * *"] },
       // Text settings the owner adds in the dashboard (GOOGLE_CLIENT_ID, FACEBOOK_APP_ID, BREVO_SENDER_NAME, APPLE_* ids)
       // survive deploys through the top-level "keep_vars": true (a top-level-only setting; wrangler warns that
       // GOOGLE_CLIENT_ID and FACEBOOK_APP_ID are not listed here, on purpose: production's OAuth client ids are the
@@ -183,7 +184,8 @@
         "SIGNIN_TEST_PAGE": "off",
         "APP_ORIGIN": "https://community.theindiefilmcollective.org",
         "FRONT_SITE_ORIGIN": "https://www.theindiefilmcollective.org,https://theindiefilmcollective.org",
-        "DAILY_UPKEEP": "off",
+        // M5: tested on the rehearsal (the one-time run removed 0), turned on at go-live.
+        "DAILY_UPKEEP": "on",
         // Audit M3: no session lives longer than this many days from sign-in, however often it was renewed.
         "SESSION_MAX_DAYS": "90",
         "PASSKEY_RP_ID": "theindiefilmcollective.org",
@@ -195,10 +197,10 @@
         // binding above; "resend": the RESEND_API_KEY secret, not set up). Empty = no fallback.
         "EMAIL_PRIMARY": "brevo",
         "EMAIL_FALLBACK": "cloudflare",
-        // PHASE 1 LOCK: the write-pause stays ON through Phase 1 and the rehearsal, so the empty production database
-        // accepts no sign-ups, codes, uploads or any other write before the member data is imported (and its crons are
-        // off anyway). Reads and /health still answer. Removed by a reviewed PR at G3 (cutover), never in the dashboard.
-        "MAINTENANCE_MODE": "on"
+        // PHASE 1 LOCK (lifted): the write-pause was ON through Phase 1 and the rehearsal, so the empty production database
+        // took no writes before the member data was imported. Cutover (G3) happened 2026-12-12: production is live and
+        // takes writes. Changed only by a reviewed PR, never in the dashboard.
+        "MAINTENANCE_MODE": "off"
       }
     }
   }

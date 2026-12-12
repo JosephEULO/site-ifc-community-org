@@ -17,8 +17,9 @@ This PR only adds configuration. Nothing in it deploys anything or touches Cloud
 - `ALLOWED_ORIGINS`: `community.`, `www.`, the apex, `studio.`, `card.` and `festivals.` (all `https://`). No `*.pages.dev`, no localhost (audit M1).
 - `APP_ORIGIN` and `PASSKEY_ORIGINS`: `https://community.theindiefilmcollective.org`. `PASSKEY_RP_ID`: `theindiefilmcollective.org` (unchanged, so member passkeys keep working).
 - Callbacks: `AUTH_CALLBACK_URL`, `FACEBOOK_CALLBACK_URL` and `APPLE_CALLBACK_URL`, all on `https://api.theindiefilmcollective.org/auth/...`. `PUBLIC_URL` is `https://api.theindiefilmcollective.org`.
-- `DAILY_UPKEEP=off`, `SIGNIN_TEST_PAGE=off`.
-- **`MAINTENANCE_MODE=on` (the Phase 1 lock).** The write-pause stays on through Phase 1 and the rehearsal. The empty production database therefore refuses every write (sign-ups, sign-in codes, uploads, webhooks) with 503 `read_only_maintenance` until the member data is imported. Reads and `/health` still answer. A reviewed PR removes it at G3 (cutover); it is not changed in the dashboard.
+- `DAILY_UPKEEP=on` since cutover (M5: tested on the rehearsal, where the one-time run removed 0). `SIGNIN_TEST_PAGE=off`.
+- **`MAINTENANCE_MODE=off` (the Phase 1 lock is lifted).** The write-pause was on through Phase 1 and the rehearsal, so the empty production database refused every write until the member data was imported. Cutover (G3) happened on 2026-12-12; production now takes writes. The setting is changed only by a reviewed PR, never in the dashboard.
+- **Staging after cutover (D9):** `env.staging` has `MAINTENANCE_MODE=on` and no crons, so it is paused for the rollback window.
 - `FRONT_SITE_ORIGIN`: `www.` and the apex. `EMAIL_CODES_PER_DAY=200`. `BREVO_SENDER_EMAIL=support@theindiefilmcollective.org`.
 - `GOOGLE_CLIENT_ID`, `FACEBOOK_APP_ID`, `BREVO_SENDER_NAME` and the Apple ids are set by the owner in the dashboard. The top-level `keep_vars` keeps them across deploys. Wrangler prints a warning that `GOOGLE_CLIENT_ID` and `FACEBOOK_APP_ID` are not listed in the file; that is intended.
 
@@ -30,10 +31,10 @@ This PR only adds configuration. Nothing in it deploys anything or touches Cloud
 - **`ifc-media-prod`:** `MEDIA_SIGNING_KEY`, made once by the workflow, never printed.
 - **GitHub `production` environment:** `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Optional: `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` (a Cloudflare Access service token, see "Health check and Cloudflare Access").
 
-## Crons: declared but detached until cutover (G3)
-- `env.production.triggers` is `{ "crons": [] }`, so the production Worker runs no scheduled job before cutover. That covers emails, pushes, the newsletter, guide jobs, front-site sign-ups and daily upkeep. `MAINTENANCE_MODE` is not needed for this.
-- At G3, one reviewed PR sets `"triggers": { "crons": ["* * * * *", "*/10 * * * *", "0 9 * * *"] }` (staging's three) and the workflow is run again.
-- In the same cutover, staging's crons are removed, so the outboxes and `front-site-signups` (both sides read the same `FRONT_DB`) run on one side only.
+## Crons: attached at cutover (G3, 2026-12-12)
+- Before cutover, `env.production.triggers` was `{ "crons": [] }`, so the production Worker ran no scheduled job.
+- Since cutover, `env.production.triggers` is `{ "crons": ["* * * * *", "*/10 * * * *", "0 9 * * *"] }` (staging's former three).
+- In the same cutover, staging's crons were removed (`env.staging.triggers` is `{ "crons": [] }`), so the outboxes and `front-site-signups` (both sides read the same `FRONT_DB`) run on one side only. A rollback restores them in a reviewed PR.
 
 ## Pages build settings (production)
 - **Set:**
