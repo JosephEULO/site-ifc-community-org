@@ -30,6 +30,21 @@
         "MEDIA_AUTH": "supabase"
       }
       // For MEDIA_AUTH=data, after a comma: "services": [{ "binding": "DATA", "service": "ifc-data-dev" }]
+    },
+    // PRODUCTION (DEV-PROD-001 Phase 0 step 3). Deployed only by .github/workflows/deploy-production.yml (manual, owner
+    // approval, inert until G0/G1). Checks sign-ins with the production data Worker only: no Supabase settings, so
+    // nothing is ever copied from Supabase Storage (MEDIA_AUTH=data never does).
+    "production": {
+      "name": "ifc-media-prod",
+      "images": { "binding": "IMAGES" },
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ifc-media-prod" }],
+      "routes": [{ "pattern": "media.theindiefilmcollective.org", "custom_domain": true }],
+      "vars": {
+        // The community only: no *.pages.dev, no localhost (audit M1).
+        "APP_ORIGINS": "https://community.theindiefilmcollective.org",
+        "MEDIA_AUTH": "data"
+      },
+      "services": [{ "binding": "DATA", "service": "ifc-data-prod" }]
     }
   }
   // MEDIA_SIGNING_KEY is a Worker secret, made once by the deploy workflow.

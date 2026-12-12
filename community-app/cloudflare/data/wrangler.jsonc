@@ -75,6 +75,53 @@
         "PASSKEY_ORIGINS": "https://community.theindiefilmcollective.org",
         "APPLE_CALLBACK_URL": "https://api-staging.theindiefilmcollective.org/auth/apple/callback"
       }
+    },
+    // PRODUCTION (DEV-PROD-001 Phase 0 step 3). Deployed only by .github/workflows/deploy-production.yml (manual, owner
+    // approval, inert until G0/G1). Nothing here is shared with staging: its own Worker, database, bucket and presence.
+    "production": {
+      "name": "ifc-data-prod",
+      "d1_databases": [
+        // PLACEHOLDER: the owner creates D1 "ifc-community-prod" and pastes its database_id here (a reviewed PR). The
+        // deploy workflow refuses to run while this is still the all-zero placeholder. Data import is a separate step.
+        { "binding": "DB", "database_name": "ifc-community-prod", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" },
+        // The front site's own database (the same one staging reads), only read here. front-site-signups must run on one
+        // side at a time; it is a cron job, and production's crons stay off until cutover (see "triggers" below).
+        { "binding": "FRONT_DB", "database_name": "ifc-front-site", "database_id": "f31cbda6-4e2b-4cc1-93e0-1f51c533bc80" }
+      ],
+      // Production's own media bucket (Rough Cuts cover clean-up only, as on staging).
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ifc-media-prod" }],
+      // Its own PresenceRoom namespace: a new Worker name gives a new Durable Object namespace, starting empty (D5).
+      "durable_objects": { "bindings": [{ "name": "PRESENCE", "class_name": "PresenceRoom" }] },
+      "migrations": [{ "tag": "v1-presence", "new_sqlite_classes": ["PresenceRoom"] }],
+      "routes": [{ "pattern": "api.theindiefilmcollective.org", "custom_domain": true }],
+      // CRONS DETACHED UNTIL CUTOVER (G3). Production declares no Cron Triggers, so the deployed Worker runs no scheduled
+      // job (no emails, pushes, newsletter, guide jobs, front-site sign-up copy or daily upkeep) before cutover. At G3 a
+      // reviewed one-line PR sets the same three crons staging uses, then the workflow deploys again:
+      //   "triggers": { "crons": ["* * * * *", "*/10 * * * *", "0 9 * * *"] }
+      // and staging's crons are removed in the same cutover so front-site-signups and the outboxes run on one side only.
+      "triggers": { "crons": [] },
+      // Text settings the owner adds in the dashboard (GOOGLE_CLIENT_ID, FACEBOOK_APP_ID, BREVO_SENDER_NAME, APPLE_* ids)
+      // survive deploys through the top-level "keep_vars": true (a top-level-only setting; wrangler warns that
+      // GOOGLE_CLIENT_ID and FACEBOOK_APP_ID are not listed here, on purpose: production's OAuth client ids are the
+      // owner's to set). Secrets are set by name only, never here: AUTH_SECRET (made once by the deploy workflow),
+      // BREVO_API_KEY, FACEBOOK_APP_SECRET, GOOGLE_CLIENT_SECRET.
+      "vars": {
+        // The community and the real sites that sign in through it. No *.pages.dev, no localhost (audit M1).
+        "ALLOWED_ORIGINS": "https://community.theindiefilmcollective.org,https://www.theindiefilmcollective.org,https://theindiefilmcollective.org,https://studio.theindiefilmcollective.org,https://card.theindiefilmcollective.org,https://festivals.theindiefilmcollective.org",
+        "PUBLIC_URL": "https://api.theindiefilmcollective.org",
+        "AUTH_CALLBACK_URL": "https://api.theindiefilmcollective.org/auth/google/callback",
+        "FACEBOOK_CALLBACK_URL": "https://api.theindiefilmcollective.org/auth/facebook/callback",
+        "APPLE_CALLBACK_URL": "https://api.theindiefilmcollective.org/auth/apple/callback",
+        "EMAIL_CODES_PER_DAY": "200",
+        "SIGNIN_TEST_PAGE": "off",
+        "APP_ORIGIN": "https://community.theindiefilmcollective.org",
+        "FRONT_SITE_ORIGIN": "https://www.theindiefilmcollective.org,https://theindiefilmcollective.org",
+        "DAILY_UPKEEP": "off",
+        "PASSKEY_RP_ID": "theindiefilmcollective.org",
+        "PASSKEY_ORIGINS": "https://community.theindiefilmcollective.org",
+        "BREVO_SENDER_EMAIL": "support@theindiefilmcollective.org"
+        // MAINTENANCE_MODE is deliberately absent (off). Set it to "on" in the dashboard only for a write-pause.
+      }
     }
   }
 }
