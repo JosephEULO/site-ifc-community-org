@@ -12,7 +12,10 @@
 #
 # The target is hard-coded below and is never read from the environment or an input. Nothing printed contains SQL,
 # row data, credentials or links: wrangler's output goes to files in the temporary folder (mode 700, removed on exit)
-# and only its lines without a link, a quote or an SQL keyword are shown.
+# and only its lines without a link, a quote or an SQL keyword are shown. Before the load it prints an inventory of the
+# dump (statement kinds and counts, PRAGMA names, sqlite_sequence/_cf_ statement counts, longest line); if the load
+# fails it prints a safe diagnostic: the stage wrangler reached and allow-listed error tokens only (error code,
+# SQLITE_* class, fixed phrases such as "no such table" or "Authentication error", offsets), never wrangler's lines.
 #
 # Settings (environment):
 #   BACKUP_FOLDER            e.g. ifc-community-staging-2026-12-12T0829Z. Required, checked against the exact pattern.
@@ -63,6 +66,37 @@ query() {
 }
 secs() { echo $(( $(date +%s) - $1 )); }
 
+# diagnose <file...>: a SAFE summary of why wrangler failed. It never prints wrangler's lines: it only pulls out
+# allow-listed tokens (error codes, SQLITE_* classes, fixed error phrases, numbers) with grep -o, so no SQL text,
+# values or quotes can come through. Also says how far wrangler's import got, from wrangler's own fixed progress lines.
+diagnose() {
+  local text stage tokens
+  text="$(cat "$@" 2>/dev/null | sed -e 's/[[:cntrl:]]\[[0-9;]*[A-Za-z]//g')"
+  stage="before contacting D1"
+  grep -qF "Executing on remote database" <<< "$text" && stage="database found"
+  grep -qF "Checking if file needs uploading" <<< "$text" && stage="import started (init)"
+  grep -qE "Uploading complete|File already uploaded" <<< "$text" && stage="file uploaded, D1 was processing it"
+  tokens="$( {
+      grep -o -E '\[code: [0-9]+\]|SQLITE_[A-Z_]+|HTTP [0-9]{3}|status [0-9]{3}' <<< "$text"
+      grep -o -i -E 'sqlite_sequence|_cf_KV|no such (table|column|index|trigger|function|module|savepoint)|already exists|syntax error|incomplete input|parser stack overflow|string or blob too big|statement too long|too (big|large|long)|too many (terms|columns|SQL variables|arguments)|not authori[sz]ed|unauthori[sz]ed|forbidden|authentication error|permission denied|insufficient permissions?|(UNIQUE|NOT NULL|FOREIGN KEY|CHECK|PRIMARY KEY) constraint failed|may not be modified|reserved for internal use|cannot start a transaction within a transaction|cannot commit|no transaction is active|database is locked|read-?only|(at|near) offset [0-9]+|(statement|query|line) (#|number )?[0-9]+|timed? ?out|fetch failed|ECONNRESET|internal error|A request to the Cloudflare API|File could not be uploaded|File did not upload successfully|File contents did not upload successfully|D1 reset before execute completed|find a D1 DB with the name' <<< "$text"
+    } | awk '!seen[tolower($0)]++' | head -n 20 | paste -sd ';' - | sed 's/;/; /g')"
+  echo "Diagnostic (safe): wrangler exit ${LOAD_RC:-?}; stage: ${stage}; error tokens: ${tokens:-none recognised}"
+}
+
+# inventory <sql file>: counts of statement kinds in the dump, names of PRAGMAs, and whether it touches internal
+# tables. Counts and fixed keywords only.
+inventory() {
+  local kinds pragmas
+  kinds="$(grep -o -i -E '^(CREATE (UNIQUE )?(TABLE|INDEX|TRIGGER|VIEW|VIRTUAL TABLE)|INSERT INTO|DELETE FROM|UPDATE|DROP [A-Z]+|PRAGMA|BEGIN( TRANSACTION)?;|COMMIT;|SAVEPOINT|RELEASE|ALTER TABLE)' "$1" \
+    | tr '[:lower:]' '[:upper:]' | tr -d ';' | sort | uniq -c | awk '{ c = $1; $1 = ""; sub(/^ /, ""); printf "%s %s; ", $0, c }')"
+  pragmas="$(grep -o -i -E '^PRAGMA [a-z_]+' "$1" | cut -d' ' -f2 | sort -u | paste -sd ',' -)"
+  echo "Dump statements: ${kinds%; }"
+  echo "Dump PRAGMAs: ${pragmas:-none}; sqlite_sequence statements: $(grep -c -i -E '^(INSERT INTO|DELETE FROM|UPDATE) "?sqlite_sequence' "$1" || true); _cf_ statements: $(grep -c -i -E '^[A-Z ]+"?_cf_' "$1" || true)"
+  # D1 refuses a single SQL statement over 100,000 bytes; the export writes one statement per line.
+  LC_ALL=C awk -v lim=100000 '{ n = length($0); if (n > m) m = n; if (n > lim) big++ }
+    END { printf "Dump longest line: %d bytes; lines over %d bytes (D1 statement limit): %d\n", m, lim, big }' "$1"
+}
+
 export AWS_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY" AWS_DEFAULT_REGION=auto
 s3=(aws s3 --endpoint-url "https://$CLOUDFLARE_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors)
 gz="$SOURCE_DB.sql.gz"
@@ -87,6 +121,7 @@ tables_in_dump="$(grep -c -E '^CREATE TABLE' "$sql" || true)"
 t_check=$(secs "$t0")
 size_bytes=$(stat -c %s "$sql")
 echo "Dump: $size_bytes bytes ($(du -h "$sql" | cut -f1)), $tables_in_dump tables"
+inventory "$sql"
 
 echo "3. Checking that $TARGET is empty"
 existing="$(query empty "SELECT type, name FROM sqlite_master WHERE type IN ('table','view','index','trigger') AND name NOT GLOB 'sqlite_*' AND name NOT GLOB '_cf_*'")" || exit 1
@@ -98,8 +133,11 @@ echo "$TARGET has no user tables"
 
 echo "4. Loading the dump into $TARGET (remote)"
 t0=$(date +%s)
-if ! wr load d1 execute "$TARGET" --remote --yes --file "$sql"; then
+LOAD_RC=0
+wr load d1 execute "$TARGET" --remote --yes --file "$sql" || LOAD_RC=$?
+if [ "$LOAD_RC" != 0 ]; then
   show_log "$work/load.log"; show_log "$work/load.out"
+  diagnose "$work/load.log" "$work/load.out"
   echo "::error::Loading into $TARGET failed after $(secs "$t0")s" >&2
   exit 1
 fi
