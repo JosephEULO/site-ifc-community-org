@@ -11,6 +11,7 @@ import { BACKEND, IS_LIVE, changeEmail, connectSignInMethod, deleteMyAccount, ex
 import { APPLE_PROVIDER, OAUTH_PROVIDERS, enabledOAuthProviders, oauthComingSoon, passwordProblems, type OAuthProvider } from '@/core/auth/account';
 import { getSignInOptions } from '@/core/auth/signInMore';
 import { PasskeysPanel } from './PasskeysPanel';
+import { SignInMethodsPanel } from './SignInMethodsPanel';
 import { useViewer } from '@/core/auth/useViewer';
 import { isSuperAdmin } from '@/core/permissions';
 import { POLICIES, policiesLive } from '@/core/legal';
@@ -122,7 +123,8 @@ export function SignInSection() {
       <EmailForm current={session?.email ?? null} />
       {/* Cloudflare sign-in has no passwords (Joey, 2026-11-18): a code is emailed each time. */}
       {BACKEND !== 'cloudflare' && <div className="border-t border-line pt-4"><PasswordForm /></div>}
-      <div className="border-t border-line pt-4"><SignInMethods methods={session?.methods ?? ['email']} apple={more?.apple === true} /></div>
+      {/* Cloudflare: connect Google, Facebook or Apple to this account (whatever email they use), or disconnect one. */}
+      <div className="border-t border-line pt-4">{BACKEND === 'cloudflare' ? <SignInMethodsPanel /> : <SignInMethods methods={session?.methods ?? ['email']} apple={more?.apple === true} />}</div>
       {more?.passkeys && <div className="border-t border-line pt-4"><PasskeysPanel /></div>}
     </Section>
   );

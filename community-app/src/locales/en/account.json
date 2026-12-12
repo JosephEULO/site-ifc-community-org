@@ -92,7 +92,8 @@
     "emailHintCode": "We'll email you a code to confirm it. Members never see your email.",
     "inviteFilledCode": "Welcome, {{name}}. We filled this in from your sign-up. Check it, and we'll email you a code to finish.",
     "noAccountYet": "There’s no account for {{email}} yet. Add your name, tick the box and join: the code you just used still works.",
-    "noAccountOAuth": "There’s no account for that sign-in yet. Tick the box, then continue with Google or Facebook to join."
+    "noAccountOAuth": "There’s no account for that sign-in yet. Tick the box, then continue with Google or Facebook to join.",
+    "alreadyMemberConnect": "Already a member? <a>Sign in first</a>, then connect Google, Facebook or Apple from Settings, so they open your account instead of making a new one."
   },
   "ForgotPasswordPage": {
     "intro": "Enter the email you joined with and we'll send a link to set a new password.",

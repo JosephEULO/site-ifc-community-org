@@ -92,7 +92,8 @@
     "emailHintCode": "Nous vous enverrons un code pour le confirmer. Les membres ne voient jamais votre e-mail.",
     "inviteFilledCode": "Bienvenue, {{name}}. Nous avons rempli ceci à partir de votre inscription. Vérifiez-le, et nous vous enverrons un code pour terminer.",
     "noAccountYet": "Il n’y a pas encore de compte pour {{email}}. Ajoutez votre nom, cochez la case et inscrivez-vous : le code que vous venez d’utiliser fonctionne toujours.",
-    "noAccountOAuth": "Il n’y a pas encore de compte pour cette connexion. Cochez la case, puis continuez avec Google ou Facebook pour vous inscrire."
+    "noAccountOAuth": "Il n’y a pas encore de compte pour cette connexion. Cochez la case, puis continuez avec Google ou Facebook pour vous inscrire.",
+    "alreadyMemberConnect": "Déjà membre ? <a>Connectez-vous d’abord</a>, puis connectez Google, Facebook ou Apple depuis les Paramètres, pour qu’ils ouvrent votre compte au lieu d’en créer un nouveau."
   },
   "ForgotPasswordPage": {
     "intro": "Saisissez l’e-mail avec lequel vous avez rejoint et nous vous enverrons un lien pour choisir un nouveau mot de passe.",

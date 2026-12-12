@@ -124,6 +124,34 @@
     "connected": "Connecté",
     "connect": "Connecter {{provider}}"
   },
+  "SignInMethodsPanel": {
+    "title": "Méthodes de connexion",
+    "hint": "Les façons de vous connecter à ce compte. Connectez Google, Facebook ou Apple ici pour qu’ils ouvrent toujours ce compte, même s’ils utilisent une autre adresse e-mail.",
+    "email": "Code par e-mail",
+    "connected": "Connecté",
+    "notConnected": "Non connecté",
+    "connect": "Connecter {{provider}}",
+    "disconnect": "Déconnecter {{provider}}",
+    "connectedNow": "{{provider}} est connecté. Vous pouvez maintenant vous connecter avec.",
+    "disconnected": "{{provider}} est déconnecté.",
+    "connectedOn": "Connecté le {{date}}",
+    "lastUsed": "Dernière utilisation : {{date}}",
+    "passkeys": "Clés d’accès",
+    "passkeysHint": "Ajoutez-les ou retirez-les ci-dessous.",
+    "passkeyCount_one": "{{count}} clé d’accès",
+    "passkeyCount_other": "{{count}} clés d’accès",
+    "thatAccount": "ce compte",
+    "error": {
+      "linked_elsewhere": "Ce compte {{provider}} appartient déjà à un autre compte du Collective ; il ne peut donc pas être connecté ici. Si les deux comptes sont à vous, <a>contactez le support</a> et nous vous aiderons.",
+      "already_connected": "Un compte {{provider}} est déjà connecté. Déconnectez-le d’abord pour en connecter un autre.",
+      "last_method": "Vous ne pouvez pas déconnecter votre seule façon de vous connecter. Ajoutez-en une autre d’abord.",
+      "sign_in_again": "Pour votre sécurité, déconnectez-vous puis reconnectez-vous, et réessayez dans les 15 minutes.",
+      "link_expired": "Ce lien de connexion a expiré. Réessayez.",
+      "account_paused": "Ce compte est en pause. Contactez le support si vous pensez que c’est une erreur.",
+      "slow_down": "Trop d’essais. Patientez un peu et réessayez.",
+      "not_set_up": "La connexion avec {{provider}} n’est pas disponible pour le moment."
+    }
+  },
   "Passkeys": {
     "title": "Clés d’accès",
     "hint": "Connecte-toi avec Face ID, une empreinte ou le verrouillage de ton appareil au lieu d’un code. Le code par email fonctionne toujours aussi.",

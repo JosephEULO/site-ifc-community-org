@@ -6,6 +6,7 @@ import { HttpError } from '../http.js';
 import { handleFromName, nextFreeHandle } from '../rules/profile.js';
 import { sendTransactionalEmail } from '../email.js';
 import { rehearsalCodeDomain } from '../outbound.js';
+import { auditStatement } from '../audit.js';
 
 export const SESSION_DAYS = 30;
 const iso = (msFromNow = 0) => new Date(Date.now() + msFromNow).toISOString();
@@ -161,4 +162,79 @@ export async function sendCodeEmail(env, email, code) {
   });
   if (r.outcome === 'not_configured') throw new HttpError(503, 'email_not_set_up');
   if (r.outcome !== 'sent') throw new HttpError(502, 'email_failed');
+}
+
+// Connecting a sign-in method to the signed-in member's own account (Settings > Sign-in methods, Dec 12 2026) -------
+//
+// The OAuth start is a full-page visit, so it can't carry the session header. Instead the app first asks, with its
+// session, for a one-time link ticket (POST /auth/link/start, 2 minutes, for one provider), and the start address carries
+// it. The start turns the ticket into a link bound to that sign-in's own state (same lifetime as the state, single use),
+// and the callback attaches the provider's identity to that member, never to whoever the provider's email belongs to.
+// Both live in auth_handoffs, under keyed hashes with their own labels ('link', 'link_state'), so /auth/exchange (label
+// 'handoff') can never turn one into a session. No migration.
+
+export const LINK_PROVIDERS = ['google', 'facebook', 'apple'];
+export const PROVIDER_LABEL = { email: 'email', google: 'Google', facebook: 'Facebook', apple: 'Apple', passkey: 'passkey' };
+const LINK_TICKET_SECONDS = 120;
+
+export async function newLinkTicket(env, provider, profileId) {
+  const ticket = randomToken(32);
+  await env.DB.prepare('insert into auth_handoffs (code_hash, profile_id, is_new, expires_at) values (?1, ?2, 0, ?3)')
+    .bind(await keyedHash(authSecret(env), 'link', provider, ticket), profileId, iso(LINK_TICKET_SECONDS * 1e3)).run();
+  return ticket;
+}
+
+/** The member a link ticket was made for, or null (unknown, expired, used, or made for another provider). Single use. */
+export async function takeLinkTicket(env, provider, ticket) {
+  if (typeof ticket !== 'string' || !/^[A-Za-z0-9_-]{40,64}$/.test(ticket)) return null;
+  const row = await env.DB.prepare('delete from auth_handoffs where code_hash = ?1 and expires_at > ?2 returning profile_id')
+    .bind(await keyedHash(authSecret(env), 'link', provider, ticket), iso()).first();
+  return row?.profile_id ?? null;
+}
+
+/** Ties a link to one OAuth state (made by the start, read once by the callback). */
+export async function bindLinkToState(env, provider, state, profileId, seconds) {
+  await env.DB.prepare('insert into auth_handoffs (code_hash, profile_id, is_new, expires_at) values (?1, ?2, 0, ?3)')
+    .bind(await keyedHash(authSecret(env), 'link_state', provider, state), profileId, iso(seconds * 1e3)).run();
+}
+
+/** Called by every callback once its state checked out: the member to connect to, or null for a plain sign-in. */
+export async function takeLinkState(env, provider, state) {
+  const row = await env.DB.prepare('delete from auth_handoffs where code_hash = ?1 and expires_at > ?2 returning profile_id')
+    .bind(await keyedHash(authSecret(env), 'link_state', provider, String(state || '')), iso()).first();
+  return row?.profile_id ?? null;
+}
+
+/**
+ * Attaches a proven provider identity to the member who asked for it. Refused (409 linked_elsewhere) when that identity
+ * already belongs to another account: it is never moved. One identity per provider per account (409 already_connected:
+ * disconnect the old one first). The provider's email is kept only as a label; it never changes the account's email.
+ */
+export async function linkIdentity(env, { provider, subject, email, profileId }) {
+  const p = await env.DB.prepare('select email, deleted_at, trashed_at, is_ai, is_demo from profiles where id = ?1').bind(profileId).first();
+  if (!p || p.deleted_at || p.trashed_at || p.is_ai === 1 || p.is_demo === 1) throw new HttpError(403, 'account_paused');
+  const owner = await env.DB.prepare('select profile_id from auth_identities where provider = ?1 and subject = ?2').bind(provider, subject).first();
+  if (owner && owner.profile_id !== profileId) throw new HttpError(409, 'linked_elsewhere');
+  if (owner) return { already: true };
+  const mine = await env.DB.prepare('select 1 as yes from auth_identities where provider = ?1 and profile_id = ?2').bind(provider, profileId).first('yes');
+  if (mine) throw new HttpError(409, 'already_connected');
+  const label = String(email || p.email || '').toLowerCase();
+  await env.DB.batch([
+    env.DB.prepare('insert into auth_identities (provider, subject, profile_id, email) values (?1, ?2, ?3, ?4)').bind(provider, subject, profileId, label),
+    auditStatement(env, profileId, 'access', `Connected ${PROVIDER_LABEL[provider] ?? provider} sign-in`, { action: 'connect_signin', detail: { provider } }),
+  ]);
+  return { already: false };
+}
+
+/** How many ways in the member has: their email (codes), each connected provider and each passkey. */
+export async function waysIn(env, profileId) {
+  const [p, ids, keys] = await Promise.all([
+    env.DB.prepare('select email from profiles where id = ?1').bind(profileId).first(),
+    env.DB.prepare('select provider, email, created_at as connectedAt, last_used_at as lastUsedAt from auth_identities where profile_id = ?1 order by created_at').bind(profileId).all(),
+    env.DB.prepare('select count(*) as n from passkeys where profile_id = ?1').bind(profileId).first('n'),
+  ]);
+  const email = p?.email ?? null;
+  // A code can reach the account's own address, or an emailed-code address linked to it. Moved demo/AI addresses (.invalid) can't.
+  const emailWorks = Boolean(email && !String(email).endsWith('.invalid')) || ids.results.some((r) => r.provider === 'email' && !String(r.email).endsWith('.invalid'));
+  return { email, emailWorks, identities: ids.results.filter((r) => r.provider !== 'email'), passkeys: Number(keys ?? 0) };
 }
