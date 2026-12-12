@@ -80,6 +80,8 @@
         "APP_ORIGIN": "https://community.theindiefilmcollective.org",
         "FRONT_SITE_ORIGIN": "https://www.theindiefilmcollective.org,https://theindiefilmcollective.org",
         "DAILY_UPKEEP": "off",
+        // Audit M3: no session lives longer than this many days from sign-in, however often it was renewed.
+        "SESSION_MAX_DAYS": "30",
         "PASSKEY_RP_ID": "theindiefilmcollective.org",
         "PASSKEY_ORIGINS": "https://community.theindiefilmcollective.org",
         "APPLE_CALLBACK_URL": "https://api-staging.theindiefilmcollective.org/auth/apple/callback",
@@ -137,6 +139,8 @@
         "APP_ORIGIN": "https://community.theindiefilmcollective.org",
         "FRONT_SITE_ORIGIN": "https://www.theindiefilmcollective.org,https://theindiefilmcollective.org",
         "DAILY_UPKEEP": "off",
+        // Audit M3: no session lives longer than this many days from sign-in, however often it was renewed.
+        "SESSION_MAX_DAYS": "30",
         "PASSKEY_RP_ID": "theindiefilmcollective.org",
         "PASSKEY_ORIGINS": "https://community.theindiefilmcollective.org",
         "BREVO_SENDER_EMAIL": "support@theindiefilmcollective.org",

@@ -176,7 +176,8 @@ test('passkeys: add one, sign in with it, list, rename, remove; every check refu
 
   // Rename, then remove (needs a recent sign-in: an old session is asked to sign in again).
   assert.equal((await w.call('/auth/passkeys/' + dev.id, { method: 'PATCH', token: m.token, body: { name: 'Work laptop' } })).body.result, 'ok');
-  await w.db.prepare("update sessions set created_at = '2020-01-01T00:00:00.000Z' where profile_id = ?1").bind(m.id).run();
+  // Made an hour ago: past the recent-sign-in window, still inside SESSION_MAX_DAYS (audit M3).
+  await w.db.prepare('update sessions set created_at = ?2 where profile_id = ?1').bind(m.id, new Date(Date.now() - 3600e3).toISOString()).run();
   assert.equal((await w.call('/auth/passkeys/' + dev.id, { method: 'DELETE', token: m.token })).body.error, 'sign_in_again');
   assert.equal((await w.call('/auth/passkeys/add/start', { method: 'POST', token: m.token, body: {} })).body.error, 'sign_in_again');
   const fresh = await w.call('/auth/passkey/start', { method: 'POST', body: {}, headers: ip(1) });

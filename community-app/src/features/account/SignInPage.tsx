@@ -11,6 +11,7 @@ import { useT } from '@/core/i18n';
 import { AuthLayout, OAuthButtons, OrDivider, PasskeySignInButton, PasswordField, isDemoAnswer } from './AuthParts';
 import { HumanCheck } from '@/features/services/HumanCheck';
 import { EmailCodeStep } from './EmailCode';
+import { clearSessionExpired, useSessionExpiry } from '@/core/api/sessionExpiry';
 
 /** In the preview: the demo accounts, one tap each (the same ones as the switcher at the top right). */
 function DemoAccountPicker() {
@@ -53,6 +54,8 @@ export function SignInPage() {
   // Cloudflare: no passwords. The address gets a 6-digit code, and the code signs you in.
   const byCode = BACKEND === 'cloudflare';
   const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
+  // Audit M3: sent here because the session ended (too old, or idle too long).
+  const expired = useSessionExpiry((s) => s.notice);
 
   if (viewer.member) {
     return (
@@ -67,6 +70,7 @@ export function SignInPage() {
 
   // Load who signed in before moving on, so the next page already knows them.
   async function afterSignIn() {
+    clearSessionExpired();
     const signedIn = await getSessionViewer();
     if (IS_LIVE) setLiveViewer(signedIn);
     await queryClient.invalidateQueries();
@@ -112,6 +116,7 @@ export function SignInPage() {
       intro={byCode ? t('SignInPage.codeIntro') : t('SignInPage.intro')}
       footer={<>{t('SignInPage.newHere')} <Link to="/join" className="text-tungsten hover:underline">{t('SignInPage.join')}</Link></>}
     >
+      {expired && <Notice><p role="status">{t('SignInPage.sessionExpired')}</p></Notice>}
       <OAuthButtons />
       <PasskeySignInButton onSignedIn={afterSignIn} />
       <OrDivider />
