@@ -98,7 +98,7 @@ export const KEY_HELP: Record<string, KeyHelp> = {
   },
   TURNSTILE_SITE_KEY: {
     link: TURNSTILE,
-    steps: ['Open Turnstile and click Add widget. Name it IFC staging.', 'Add the hostnames ifc-staging.pages.dev and localhost, choose Managed, then Create.', 'Copy the Site Key (it starts with 0x).'],
+    steps: ['Open Turnstile and click Add widget. Name it IFC staging.', 'Add your site address (e.g. community.theindiefilmcollective.org) and localhost as hostnames, choose Managed, then Create.', 'Copy the Site Key (it starts with 0x).'],
   },
   TURNSTILE_SECRET_KEY: {
     link: TURNSTILE,
@@ -122,7 +122,7 @@ export const KEY_HELP: Record<string, KeyHelp> = {
   },
   CLOUDFLARE_WEB_ANALYTICS_TOKEN: {
     link: { label: 'Cloudflare: Web Analytics', url: 'https://dash.cloudflare.com/?to=/:account/web-analytics' },
-    steps: ['Click Add a site, type ifc-staging.pages.dev, then Done.', 'On the site’s card, click Manage site.', 'In the snippet, copy only the value after "token": (without the quotes).', 'Don’t also switch on Web Analytics in the Pages project.'],
+    steps: ['Click Add a site, type your site address (e.g. community.theindiefilmcollective.org), then Done.', 'On the site’s card, click Manage site.', 'In the snippet, copy only the value after "token": (without the quotes).', 'Don’t also switch on Web Analytics in the Pages project.'],
   },
   BREVO_API_KEY: {
     link: { label: 'Brevo: API keys', url: 'https://app.brevo.com/settings/keys/api' },
@@ -138,7 +138,7 @@ export const KEY_HELP: Record<string, KeyHelp> = {
   },
   ONESIGNAL_APP_ID: {
     link: ONESIGNAL,
-    steps: ['Sign up for OneSignal’s free plan and create an app named IFC staging.', 'Set up Web push with Custom Code and the site address https://ifc-staging.pages.dev.', 'Open Settings, Keys & IDs and copy the OneSignal App ID.'],
+    steps: ['Sign up for OneSignal’s free plan and create an app named IFC staging.', 'Set up Web push with Custom Code and your site address (e.g. https://community.theindiefilmcollective.org).', 'Open Settings, Keys & IDs and copy the OneSignal App ID.'],
   },
   ONESIGNAL_API_KEY: {
     link: ONESIGNAL,
