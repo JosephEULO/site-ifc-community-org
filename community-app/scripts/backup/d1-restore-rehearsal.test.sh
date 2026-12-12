@@ -55,6 +55,11 @@ else:
         con.executescript(cmd); con.commit()
         print(json.dumps([{"results": [], "success": True, "meta": {}}] * cmd.count(";"), indent=2))
     else:
+        # Limits seen on remote D1: a compound SELECT with many terms is refused; 60 scalar subqueries were fine.
+        if cmd.upper().count("UNION ALL") + 1 > int(os.environ.get("FAKE_COMPOUND_LIMIT", "5")):
+            print("✘ [ERROR] too many terms in compound SELECT: SQLITE_ERROR [code: 7500]", file=sys.stderr); sys.exit(1)
+        if cmd.upper().count("(SELECT COUNT(*)") > 60:
+            print("✘ [ERROR] too many columns in result set: SQLITE_ERROR [code: 7500]", file=sys.stderr); sys.exit(1)
         rows = [dict(r) for r in con.execute(cmd)]
         print(json.dumps([{"results": rows, "success": True, "meta": {"duration": 0}}], indent=2))
 PY
@@ -186,6 +191,17 @@ make_backup "$X" 'CREATE TABLE xa(id TEXT PRIMARY KEY, b TEXT NOT NULL REFERENCE
 fresh_db; run cycle BACKUP_FOLDER="$X"
 [ "$(rc cycle)" = 1 ] && grep -q 'Not loading: a cycle between tables xa, xb cannot be broken' "$t/cycle.out" && [ ! -e "$t/log-cycle/wrangler.args" ] \
   && pass "an unbreakable cycle is refused with its table names, before the target" || { fail "an unbreakable cycle is refused with its table names, before the target"; cat "$t/cycle.out"; }
+
+# 1g. Row counts work past D1's compound-SELECT limit, in chunks; the old UNION ALL query would be refused.
+fresh_db; run chunk BACKUP_FOLDER="$F" COUNT_CHUNK=3
+[ "$(rc chunk)" = 0 ] && [ "$(grep -c -- '--command SELECT (SELECT COUNT' "$t/log-chunk/wrangler.args")" -ge 3 ] \
+  && diff <(sed -n '/^5\. Row counts/,/^Done/p' "$t/ok.out") <(sed -n '/^5\. Row counts/,/^Done/p' "$t/chunk.out") > /dev/null \
+  && pass "row counts in chunks of 3 match the single-chunk counts" || { fail "row counts in chunks of 3 match the single-chunk counts"; cat "$t/chunk.out"; }
+set +e; FAKE_LOG="$t/log-chunk" FAKE_DB="$t/db.sqlite" "$t/bin/wrangler" d1 execute ifc-community-rehearsal --remote --json \
+  --command "SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6" > /dev/null 2> "$t/union.err"; urc=$?; set -e
+[ "$urc" = 1 ] && grep -q "too many terms in compound SELECT" "$t/union.err" && pass "the fake D1 refuses a long compound SELECT, like D1" || fail "the fake D1 refuses a long compound SELECT, like D1"
+run badchunk BACKUP_FOLDER="$F" COUNT_CHUNK=0
+[ "$(rc badchunk)" = 2 ] && [ ! -e "$t/log-badchunk/aws.args" ] && pass "refuses COUNT_CHUNK=0 before downloading" || fail "refuses COUNT_CHUNK=0 before downloading"
 
 # 2. The target already holds data: refused before any load.
 fresh_db; run fill BACKUP_FOLDER="$F"; [ "$(rc fill)" = 0 ] || { fail "loads a copy before the refusal test"; cat "$t/fill.out"; }
