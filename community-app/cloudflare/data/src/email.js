@@ -1,11 +1,16 @@
 // One way to send a transactional email (sign-in codes, invites, notices): Brevo first, then, when Brevo can't take it
-// right now, Resend (POST https://api.resend.com/emails with RESEND_API_KEY). Both send from BREVO_SENDER_EMAIL.
+// right now, the fallbacks named in EMAIL_FALLBACK, in order: "resend" (POST https://api.resend.com/emails with
+// RESEND_API_KEY) and "cloudflare" (Cloudflare Email Service through the send_email binding EMAIL). All send from
+// BREVO_SENDER_EMAIL.
 //
 // When the fallback is used: Brevo can't be reached, answers 5xx or 429, says the daily allowance or credits are used
 // up, or has no key; or the caller already knows Brevo's day is full (skipBrevo). Never for a refused address or another
 // 4xx about the email itself (it would be refused again), nor for a wrong Brevo key or sender (fix the setting).
-// Switch: EMAIL_FALLBACK = "resend" turns it on; anything else, or no value, leaves it off. RESEND_API_KEY is a secret
-// set in the Cloudflare dashboard, never in wrangler.jsonc.
+// Switch: EMAIL_FALLBACK is an ordered comma list, e.g. "resend" or "resend,cloudflare". Unknown names are ignored; empty
+// or missing turns the fallback off. A fallback is tried only when ready (Resend: RESEND_API_KEY set; Cloudflare: the
+// EMAIL binding exists); one that isn't is skipped with a "not_ready" log line. The chain stops at the first that sends,
+// and at a "failed" (the email itself was refused); a "retry" moves on to the next. RESEND_API_KEY is a secret set in
+// the Cloudflare dashboard, never in wrangler.jsonc.
 //
 // Not for the newsletter or any other bulk or marketing email: those keep calling Brevo alone.
 //
@@ -13,8 +18,11 @@
 
 export const BREVO_ENDPOINT = 'https://api.brevo.com/v3/smtp/email';
 export const RESEND_ENDPOINT = 'https://api.resend.com/emails';
-/** Prefix on email_outbox.provider_message_id for an email Resend sent (Brevo's ids are stored as they come). */
-export const RESEND_ID_PREFIX = 'resend:';
+/** Prefixes on email_outbox.provider_message_id for an email a fallback sent (Brevo's ids are stored as they come). */
+export const ID_PREFIX = { resend: 'resend:', cloudflare: 'cloudflare:' };
+export const RESEND_ID_PREFIX = ID_PREFIX.resend;
+export const CLOUDFLARE_ID_PREFIX = ID_PREFIX.cloudflare;
+export const FALLBACKS = ['resend', 'cloudflare'];
 
 const str = (v) => (typeof v === 'string' ? v.trim() : '');
 const cut = (s, n = 300) => String(s).slice(0, n);
@@ -25,9 +33,19 @@ export function senderOf(env) {
 }
 export function brevoKey(env) { return str(env.BREVO_API_KEY) || null; }
 export function resendKey(env) { return str(env?.RESEND_API_KEY) || null; }
-export function fallbackOn(env) { return str(env?.EMAIL_FALLBACK).toLowerCase() === 'resend'; }
-/** The fallback is switched on, has its key and a sender: an email can go out even without Brevo. */
-export function fallbackReady(env) { return fallbackOn(env) && Boolean(resendKey(env)) && Boolean(senderOf(env)); }
+/** EMAIL_FALLBACK as an ordered list of known fallbacks, without repeats. */
+export function fallbackList(env) {
+  return [...new Set(str(env?.EMAIL_FALLBACK).toLowerCase().split(',').map((n) => n.trim()).filter((n) => FALLBACKS.includes(n)))];
+}
+/** Whether one fallback could send right now (its key or binding is there). */
+export function providerReady(env, name) {
+  if (name === 'resend') return Boolean(resendKey(env));
+  if (name === 'cloudflare') return Boolean(env?.EMAIL && typeof env.EMAIL.send === 'function');
+  return false;
+}
+export function fallbackOn(env) { return fallbackList(env).length > 0; }
+/** A sender is set and at least one listed fallback is ready: an email can go out even without Brevo. */
+export function fallbackReady(env) { return Boolean(senderOf(env)) && fallbackList(env).some((n) => providerReady(env, n)); }
 
 function log(kind, provider, outcome, detail) {
   console.log(`email-send ${JSON.stringify({ kind, provider, outcome, ...(detail ? { detail: cut(detail, 80) } : {}) })}`);
@@ -35,7 +53,7 @@ function log(kind, provider, outcome, detail) {
 
 /**
  * Brevo, as senders.js sent it: { outcome: 'sent' | 'retry' | 'failed', error, stop, messageId, fallback }, where
- * fallback says whether Resend may take the email instead.
+ * fallback says whether a fallback may take the email instead.
  */
 async function viaBrevo(env, key, sender, msg) {
   let res;
@@ -111,10 +129,41 @@ async function viaResend(env, sender, msg) {
   return { outcome: 'failed', error: why, detail: name || String(res.status) };
 }
 
+// Email Service error codes (Workers API): the ones worth trying again later; the rest are about this email.
+const CF_RETRY = new Set(['E_RATE_LIMIT_EXCEEDED', 'E_DAILY_LIMIT_EXCEEDED', 'E_INTERNAL_SERVER_ERROR', 'E_EMAIL_SENDING_NOT_READY',
+  'E_SENDER_DOMAIN_NOT_AVAILABLE', 'E_SENDER_DOMAIN_NOT_CONFIGURED', 'E_SENDER_NOT_VERIFIED']);
+
+async function viaCloudflare(env, sender, msg) {
+  if (!env.EMAIL || typeof env.EMAIL.send !== 'function') {
+    return { outcome: 'retry', error: 'The Cloudflare Email fallback is listed, but the EMAIL binding is missing.', stop: true, detail: 'not_bound' };
+  }
+  try {
+    const r = await env.EMAIL.send({
+      from: { email: sender.email, name: sender.name },
+      to: msg.to.name ? { email: msg.to.email, name: cut(msg.to.name, 70) } : msg.to.email,
+      subject: msg.subject,
+      ...(msg.html ? { html: msg.html } : {}),
+      ...(msg.text ? { text: msg.text } : {}),
+      ...(msg.replyTo ? { replyTo: msg.replyTo } : {}),
+      ...(msg.headers ? { headers: msg.headers } : {}),
+    });
+    return { outcome: 'sent', messageId: typeof r?.messageId === 'string' ? r.messageId : null };
+  } catch (e) {
+    const code = typeof e?.code === 'string' ? e.code : (e instanceof TypeError ? 'TypeError' : 'unknown');
+    const error = cut(`Cloudflare Email answered ${code}${e?.message ? `: ${e.message}` : ''}`);
+    return CF_RETRY.has(code) || code === 'unknown'
+      ? { outcome: 'retry', error, stop: true, detail: code }
+      : { outcome: 'failed', error, detail: code };
+  }
+}
+
+
+const VIA = { resend: viaResend, cloudflare: viaCloudflare };
+
 /**
  * Send one transactional email. msg: { to: { email, name? }, subject, html, text, replyTo?, headers?, tags?, kind }.
  * opts.skipBrevo: Brevo's day is already full, go straight to the fallback (when it's on).
- * Answers { outcome: 'sent' | 'retry' | 'failed' | 'not_configured', provider: 'brevo' | 'resend' | null, messageId,
+ * Answers { outcome: 'sent' | 'retry' | 'failed' | 'not_configured', provider: 'brevo' | 'resend' | 'cloudflare' | null, messageId,
  * error, stop }. 'not_configured' means neither Brevo nor the fallback could be tried.
  */
 export async function sendTransactionalEmail(env, msg, { skipBrevo = false } = {}) {
@@ -122,28 +171,39 @@ export async function sendTransactionalEmail(env, msg, { skipBrevo = false } = {
   const sender = senderOf(env);
   const key = brevoKey(env);
   if (!sender) { log(kind, null, 'not_configured', 'no_sender'); return { outcome: 'not_configured', provider: null, error: 'No sender address is set.', stop: true }; }
+  const chain = fallbackList(env);
 
   let brevo = null;
   if (key && !skipBrevo) {
     brevo = await viaBrevo(env, key, sender, msg);
     if (brevo.outcome === 'sent') { log(kind, 'brevo', 'sent'); return { outcome: 'sent', provider: 'brevo', messageId: brevo.messageId }; }
     log(kind, 'brevo', brevo.outcome, brevo.detail);
-    if (!brevo.fallback || !fallbackOn(env)) return { outcome: brevo.outcome, provider: 'brevo', error: brevo.error, stop: Boolean(brevo.stop) };
-  } else if (!fallbackOn(env)) {
-    if (!key) { log(kind, null, 'not_configured', 'no_brevo_key'); return { outcome: 'not_configured', provider: null, error: 'Brevo isn’t connected and the fallback is off.', stop: true }; }
-    log(kind, null, 'retry', 'brevo_day_full');
-    return { outcome: 'retry', provider: null, error: 'Brevo’s emails for today are used up and the fallback is off.', stop: true };
+    if (!brevo.fallback || !chain.length) return { outcome: brevo.outcome, provider: 'brevo', error: brevo.error, stop: Boolean(brevo.stop) };
   }
+  const why = brevo ? `after_brevo_${brevo.detail}` : (key ? 'brevo_day_full' : 'no_brevo_key');
 
-  const fb = await viaResend(env, sender, msg);
-  log(kind, 'resend', fb.outcome, fb.outcome === 'sent' ? (brevo ? `after_brevo_${brevo.detail}` : (key ? 'brevo_day_full' : 'no_brevo_key')) : fb.detail);
-  if (fb.outcome === 'sent') return { outcome: 'sent', provider: 'resend', messageId: fb.messageId };
-  const error = cut(brevo ? `${brevo.error} Then: ${fb.error}` : fb.error);
-  return { outcome: fb.outcome, provider: 'resend', error, stop: Boolean(fb.stop) };
+  const errors = brevo ? [brevo.error] : [];
+  let last = null;
+  for (const name of chain) {
+    if (!providerReady(env, name)) { log(kind, name, 'not_ready'); continue; }
+    const r = await VIA[name](env, sender, msg);
+    log(kind, name, r.outcome, r.outcome === 'sent' ? why : r.detail);
+    if (r.outcome === 'sent') return { outcome: 'sent', provider: name, messageId: r.messageId, fallback: true };
+    errors.push(r.error);
+    last = { outcome: r.outcome, provider: name };
+    if (r.outcome === 'failed') break; // the email itself was refused: another sender would refuse it too
+  }
+  if (last) return { outcome: last.outcome, provider: last.provider, error: cut(errors.join(' Then: ')), stop: last.outcome !== 'failed' };
+  // No fallback could be tried.
+  if (brevo) return { outcome: brevo.outcome, provider: 'brevo', error: brevo.error, stop: Boolean(brevo.stop) };
+  if (!key) { log(kind, null, 'not_configured', 'no_brevo_key'); return { outcome: 'not_configured', provider: null, error: 'Brevo isn’t connected and no fallback is ready.', stop: true }; }
+  log(kind, null, 'retry', 'brevo_day_full');
+  return { outcome: 'retry', provider: null, error: 'Brevo’s emails for today are used up and no fallback is ready.', stop: true };
 }
 
-/** What to store in email_outbox.provider_message_id: Brevo's id as it comes, Resend's with a prefix. */
+/** What to store in email_outbox.provider_message_id: Brevo's id as it comes, a fallback's with its prefix. */
 export function storedMessageId(r) {
-  if (!r.messageId) return r.provider === 'resend' ? RESEND_ID_PREFIX : null;
-  return (r.provider === 'resend' ? RESEND_ID_PREFIX + r.messageId : r.messageId).slice(0, 200);
+  const prefix = ID_PREFIX[r.provider] ?? '';
+  if (!r.messageId) return prefix || null;
+  return (prefix + r.messageId).slice(0, 200);
 }
