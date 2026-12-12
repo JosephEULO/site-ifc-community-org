@@ -6,12 +6,21 @@
 # 503 read_only_maintenance before any handler runs (cloudflare/data/src/index.js, maintenance.js), so nothing is sent
 # or stored. Staging is only read (/health). The checks live in .github/scripts/smoke-production.sh.
 #
+# Until the member data import, production's D1 is empty and /auth/options answers 500: that is a WARN unless the
+# expect_data input is set. Mentions of ifc-staging.pages.dev (admin help text) are an INFO row, never a failure.
+#
 # The job prints a PASS/FAIL table to the run summary and fails on any FAIL. A check it cannot verify (a host still
 # behind Cloudflare Access, tolerated as in deploy-production.yml) is shown as SKIP/WARN, never PASS.
 name: smoke-production
 
 on:
   workflow_dispatch:
+    inputs:
+      expect_data:
+        description: 'The member data has been imported: a 500 from routes that read the database is a FAIL, not a WARN'
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: smoke-production
@@ -30,4 +39,6 @@ jobs:
         with:
           persist-credentials: false
       - name: Run the read-only checks
+        env:
+          EXPECT_DATA: ${{ inputs.expect_data && '1' || '0' }}
         run: bash .github/scripts/smoke-production.sh
