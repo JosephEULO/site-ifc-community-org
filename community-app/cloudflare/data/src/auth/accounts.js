@@ -141,7 +141,7 @@ export function allowedRedirect(env, value) {
 }
 
 export async function sendCodeEmail(env, email, code) {
-  // Brevo first; Cloudflare Email when Brevo can't take it and EMAIL_FALLBACK is "cloudflare" (src/email.js).
+  // Brevo first; Resend when Brevo can't take it and EMAIL_FALLBACK is "resend" (src/email.js).
   const r = await sendTransactionalEmail(env, {
     kind: 'sign-in-code',
     to: { email },

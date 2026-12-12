@@ -56,7 +56,7 @@ import { intakeCard } from './onboarding.js';
 import { outreachRoutes } from './outreach.js';
 import { syncFrontSiteSignups } from './frontSiteSync.js';
 import { runListingArchive } from './listings.js';
-import { sendTransactionalEmail, fallbackOn, fallbackReady, storedMessageId, CLOUDFLARE_ID_PREFIX } from '../email.js';
+import { sendTransactionalEmail, fallbackOn, fallbackReady, storedMessageId, RESEND_ID_PREFIX } from '../email.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const parse = (s) => { if (s == null) return null; if (typeof s !== 'string') return s; try { return JSON.parse(s); } catch { return null; } };
@@ -103,9 +103,9 @@ const nyMonday = (d = new Date()) => d.toLocaleDateString('en-US', { weekday: 'l
  */
 export async function brevoRoom(env) {
   const d = await env.DB.prepare('select sent, confirms, invites from newsletter_daily where day = ?1').bind(nyToday()).first();
-  // Outbox emails Cloudflare sent (the fallback, src/email.js) don't use Brevo's allowance.
+  // Outbox emails Resend sent (the fallback, src/email.js) don't use Brevo's allowance.
   const outbox = await env.DB.prepare(`select count(*) as n from email_outbox where status = 'sent' and sent_at >= ?1
-    and (provider_message_id is null or provider_message_id not like ?2)`).bind(nyDayStart(), `${CLOUDFLARE_ID_PREFIX}%`).first();
+    and (provider_message_id is null or provider_message_id not like ?2)`).bind(nyDayStart(), `${RESEND_ID_PREFIX}%`).first();
   return 300 - ((d?.sent ?? 0) + (d?.confirms ?? 0) + (d?.invites ?? 0)) - (outbox?.n ?? 0);
 }
 
@@ -1115,7 +1115,7 @@ export async function runEmailOutbox(env) {
   const mark = (sql, ...binds) => env.DB.prepare(sql).bind(...binds).run();
   for (const row of rows) {
     if (stopped) break;
-    // Brevo's day is full: with the fallback on, the rest go through Cloudflare Email; otherwise they wait for tomorrow.
+    // Brevo's day is full: with the fallback on, the rest go through Resend; otherwise they wait for tomorrow.
     if (room <= 0 && !fallbackOn(env)) { stopped = 'Today’s 300 emails through Brevo are used up, so the rest wait for tomorrow.'; break; }
     if (!ALL_TEMPLATES.includes(row.template)) {
       await mark("update email_outbox set status = 'failed', last_error = ?2 where id = ?1 and status = 'queued'", row.id, 'Unknown email template.');
@@ -1137,8 +1137,8 @@ export async function runEmailOutbox(env) {
       continue;
     }
     const email = renderEmail(row.template, data, { siteUrl: site });
-    // Brevo first, Cloudflare Email when Brevo can't take it (src/email.js). The provider is kept in
-    // provider_message_id: Cloudflare's ids start with "cloudflare:".
+    // Brevo first, Resend when Brevo can't take it (src/email.js). The provider is kept in
+    // provider_message_id: Resend's ids start with "resend:".
     const r = await sendTransactionalEmail(env, { kind: row.template, to: { email: to }, subject: email.subject, html: email.html, text: email.text,
       headers: email.listUnsubscribe ? { 'List-Unsubscribe': `<${email.listUnsubscribe}>` } : null, tags: [row.template] }, { skipBrevo: !cfg || room <= 0 });
     if (r.outcome === 'not_configured') r.outcome = 'retry';
@@ -1675,7 +1675,7 @@ async function onboardingInvite({ env, actor, request }) {
   if (!url || !l.email) return json({ error: 'The site’s address isn’t set, so the link can’t be made.' }, 500);
   const cfg = brevoConfig(env);
   if (!cfg && !fallbackReady(env)) return json({ error: 'Brevo isn’t connected yet (its keys go in the data service’s settings in the Cloudflare dashboard). Copy the invite link and send it yourself for now.' }, 503);
-  // An invite the person asked for: transactional, so Cloudflare Email may take it when Brevo can't (src/email.js).
+  // An invite the person asked for: transactional, so Resend may take it when Brevo can't (src/email.js).
   const invite = renderInviteEmail(String(l.firstName ?? ''), url);
   const sent = await sendTransactionalEmail(env, { kind: 'onboarding-invite', to: { email: l.email, name: String(l.firstName ?? '') || null },
     subject: invite.subject, html: invite.html, text: invite.text, tags: ['newsletter-confirm'] }, { skipBrevo: !cfg || brevoFull });
