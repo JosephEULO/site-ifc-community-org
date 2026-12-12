@@ -2174,5 +2174,27 @@
     "guestsOff": "Membres seulement",
     "previewHere": "Voir ici",
     "guestModuleOff": "L’aperçu invité est désactivé : les invités ne voient que la page d’accueil de chaque antenne."
+  },
+  "EmailSendersCard": {
+    "title": "Expéditeurs d’e-mails",
+    "intro": "E-mails envoyés par chaque expéditeur aujourd’hui ({{day}}, heure de New York) et ce mois-ci, par rapport à la limite de chaque forfait. Brevo envoie en premier ; les relais n’envoient que lorsque Brevo ne peut pas.",
+    "senders": "Expéditeurs",
+    "primary": "expéditeur principal",
+    "fallback": "relais",
+    "connected": "Connecté",
+    "notConnected": "Non connecté",
+    "off": "Désactivé / non connecté",
+    "exact": "compte exact",
+    "approx": "approximatif",
+    "today": "Aujourd’hui",
+    "thisMonth": "Ce mois-ci",
+    "ofLimit": "{{sent}} sur {{limit}}",
+    "sentOnly": "{{sent}} envoyés",
+    "fallbackSends": "Envoyés par un relais à la place de Brevo",
+    "todayMonth": "{{day}} aujourd’hui, {{month}} ce mois-ci",
+    "notSent": "Non envoyés aujourd’hui",
+    "notSentCounts": "{{failed}} refusés, {{waiting}} tentatives en attente, {{notConfigured}} sans expéditeur configuré",
+    "howCounted": "Comment ils sont comptés",
+    "countingSince": "Comptage depuis le {{day}}."
   }
 }

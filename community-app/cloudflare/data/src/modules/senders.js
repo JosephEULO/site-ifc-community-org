@@ -56,7 +56,7 @@ import { intakeCard } from './onboarding.js';
 import { outreachRoutes } from './outreach.js';
 import { syncFrontSiteSignups } from './frontSiteSync.js';
 import { runListingArchive } from './listings.js';
-import { sendTransactionalEmail, fallbackReady, storedMessageId, RESEND_ID_PREFIX, CLOUDFLARE_ID_PREFIX } from '../email.js';
+import { sendTransactionalEmail, fallbackReady, fallbackList, providerReady, brevoKey, senderOf, storedMessageId, RESEND_ID_PREFIX, CLOUDFLARE_ID_PREFIX } from '../email.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const parse = (s) => { if (s == null) return null; if (typeof s !== 'string') return s; try { return JSON.parse(s); } catch { return null; } };
@@ -1827,12 +1827,79 @@ async function runCronByHand({ env, request }) {
   return json({ cron, jobs: await runScheduled(env, cron) });
 }
 
+// Email senders gauge (Super Admin, read-only) -----------------------------------------------------------------------
+
+/** The plan limits the gauge measures against; a plan change is a setting, not code. */
+const limitOf = (env, name, fallback) => {
+  const n = Number(String(env?.[name] ?? '').trim());
+  return Number.isInteger(n) && n > 0 ? n : fallback;
+};
+export const EMAIL_LIMITS = (env) => ({
+  brevoDay: limitOf(env, 'EMAIL_LIMIT_BREVO_DAY', 300),
+  resendDay: limitOf(env, 'EMAIL_LIMIT_RESEND_DAY', 100),
+  resendMonth: limitOf(env, 'EMAIL_LIMIT_RESEND_MONTH', 3000),
+  cloudflareMonth: limitOf(env, 'EMAIL_LIMIT_CLOUDFLARE_MONTH', 3000),
+});
+
+/**
+ * GET /admin/email-usage: emails sent today and this month (New York days) by each sender, against its limit; how often
+ * a fallback sent instead of Brevo; and the attempts no sender could send today. Counts only, never an address.
+ * Sources: email_send_counts (every transactional email through src/email.js, kept since migration 0034) and
+ * newsletter_daily (the newsletter and its confirm emails, which go through Brevo alone).
+ */
+export async function emailUsage(env) {
+  const day = nyToday();
+  const monthStart = `${day.slice(0, 7)}-01`;
+  const rows = (await env.DB.prepare(`select provider, outcome,
+      sum(case when day = ?1 then n else 0 end) as today, sum(n) as month
+    from email_send_counts where day >= ?2 and day <= ?1 group by provider, outcome`).bind(day, monthStart).all()).results;
+  const tally = (provider, outcome) => {
+    const r = rows.find((x) => x.provider === provider && x.outcome === outcome);
+    return { day: Number(r?.today ?? 0), month: Number(r?.month ?? 0) };
+  };
+  const nl = await env.DB.prepare(`select coalesce(sum(case when day = ?1 then sent + confirms else 0 end), 0) as today,
+      coalesce(sum(sent + confirms), 0) as month from newsletter_daily where day >= ?2 and day <= ?1`).bind(day, monthStart).first();
+  const since = (await env.DB.prepare('select min(day) as d from email_send_counts').first())?.d ?? null;
+  const limits = EMAIL_LIMITS(env);
+  const chain = fallbackList(env);
+  const brevo = tally('brevo', 'sent');
+  const resend = tally('resend', 'sent');
+  const cloudflare = tally('cloudflare', 'sent');
+  const sum = (...xs) => xs.reduce((a, b) => a + b, 0);
+  return {
+    day, month: day.slice(0, 7), countingSince: since,
+    providers: [
+      { id: 'brevo', label: 'Brevo', role: 'primary', connected: Boolean(brevoKey(env) && senderOf(env)),
+        day: { sent: brevo.day + Number(nl?.today ?? 0), limit: limits.brevoDay }, month: { sent: brevo.month + Number(nl?.month ?? 0), limit: null },
+        exact: true, note: 'Newsletter and confirm emails from the newsletter’s own tally; sign-in codes, notices and invites from the send tally.' },
+      { id: 'resend', label: 'Resend', role: 'fallback', inChain: chain.includes('resend'), connected: providerReady(env, 'resend'),
+        day: { sent: resend.day, limit: limits.resendDay }, month: { sent: resend.month, limit: limits.resendMonth },
+        exact: false, note: 'Counted by New York day and calendar month; Resend’s day resets at midnight UTC and its month may follow the billing cycle.' },
+      { id: 'cloudflare', label: 'Cloudflare Email', role: 'fallback', inChain: chain.includes('cloudflare'), connected: providerReady(env, 'cloudflare'),
+        day: { sent: cloudflare.day, limit: null }, month: { sent: cloudflare.month, limit: limits.cloudflareMonth },
+        exact: false, note: 'Off until the EMAIL binding exists (Workers Paid, domain onboarded). Its month follows the Cloudflare billing cycle.' },
+    ],
+    fallbackSends: { day: resend.day + cloudflare.day, month: resend.month + cloudflare.month },
+    notSent: {
+      failed: tally('none', 'failed').day,
+      waiting: tally('none', 'retry').day,
+      notConfigured: tally('none', 'not_configured').day,
+    },
+    exactness: [
+      'Sent counts are exact from the first counted day on (countingSince); emails sent before then aren’t in them.',
+      'Fallback sends: every email Resend or Cloudflare sent, because Brevo failed or its day was full.',
+      'Not sent today counts attempts: an outbox email that waits is tried again every minute and counted each time. Refused ("failed") is one per email.',
+    ],
+  };
+}
+
 export const senderRoutes = [
   { method: 'POST', path: '/senders/emails/run', module: 'senders', allow: superAdmin, handler: async ({ env }) => answer(await runEmailOutbox(env)) },
   { method: 'POST', path: '/senders/newsletter/run', module: 'senders', allow: superAdmin, handler: async ({ env }) => answer(await runNewsletter(env)) },
   { method: 'POST', path: '/senders/push/run', module: 'senders', allow: superAdmin, handler: async ({ env }) => answer(await runPush(env)) },
   { method: 'POST', path: '/senders/daily/run', module: 'senders', allow: superAdmin, handler: async ({ env }) => answer(await runDaily(env)) },
   { method: 'POST', path: '/senders/run', module: 'senders', allow: superAdmin, handler: runCronByHand },
+  { method: 'GET', path: '/admin/email-usage', module: 'senders', allow: superAdmin, handler: async ({ env }) => json(await emailUsage(env)) },
   { method: 'POST', path: '/admin/onboarding/invite', module: 'onboarding', allow: anyone, handler: onboardingInvite },
   { method: 'POST', path: '/admin/onboarding/link', module: 'onboarding', allow: anyone, handler: onboardingInviteLinkRoute },
   { method: 'POST', path: '/onboarding-signup/checked', module: 'onboarding', allow: anyone, handler: onboardingSignupChecked },

@@ -2174,5 +2174,27 @@
     "guestsOff": "Só membros",
     "previewHere": "Ver aqui",
     "guestModuleOff": "A visita de convidado está desligada, então os convidados só veem a página inicial de cada capítulo."
+  },
+  "EmailSendersCard": {
+    "title": "Remetentes de e-mail",
+    "intro": "E-mails enviados por cada remetente hoje ({{day}}, horário de Nova York) e neste mês, em relação ao limite de cada plano. A Brevo envia primeiro; os reservas só enviam quando a Brevo não consegue.",
+    "senders": "Remetentes",
+    "primary": "remetente principal",
+    "fallback": "reserva",
+    "connected": "Conectado",
+    "notConnected": "Não conectado",
+    "off": "Desligado / não conectado",
+    "exact": "contagem exata",
+    "approx": "aproximado",
+    "today": "Hoje",
+    "thisMonth": "Este mês",
+    "ofLimit": "{{sent}} de {{limit}}",
+    "sentOnly": "{{sent}} enviados",
+    "fallbackSends": "Enviados por um reserva no lugar da Brevo",
+    "todayMonth": "{{day}} hoje, {{month}} neste mês",
+    "notSent": "Não enviados hoje",
+    "notSentCounts": "{{failed}} recusados, {{waiting}} tentativas ainda aguardando, {{notConfigured}} sem remetente configurado",
+    "howCounted": "Como são contados",
+    "countingSince": "Contando desde {{day}}."
   }
 }
