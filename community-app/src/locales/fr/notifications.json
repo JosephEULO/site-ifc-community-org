@@ -95,6 +95,7 @@
     "chapterRoleRenew": "Votre mandat de {{title}} se termine le {{date}}. Postulez à nouveau pour le renouveler.",
     "chapterVoteOpen": "Le vote pour {{title}} est ouvert dans votre antenne. Votre vote est secret.",
     "chapterVoteRemind": "Le vote pour {{title}} dans votre antenne ferme dans un jour.",
-    "chapterRoleOffer": "On vous propose de coproduire comme {{title}} de votre antenne. Répondez sur la page de l’antenne."
+    "chapterRoleOffer": "On vous propose de coproduire comme {{title}} de votre antenne. Répondez sur la page de l’antenne.",
+    "chapterMeetup": "La rencontre de votre antenne « {{title}} » approche. À bientôt."
   }
 }

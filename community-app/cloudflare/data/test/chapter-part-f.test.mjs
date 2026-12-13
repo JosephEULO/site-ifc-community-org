@@ -171,6 +171,11 @@ test('chapter vs chapter: the chapter is frozen at entry; the board shows chapte
   assert.equal((await post(ben, `/challenges/entries/${anaEntry}/board`, { show: true })).status, 400, 'only the entrant');
   assert.equal((await post(ana, `/challenges/entries/${anaEntry}/board`, { show: true })).body, true);
   assert.deepEqual((await get(null, `/challenges/${ch}/chapter-board`)).body.find((r) => r.chapter_id === c2).shown_names, ['Ana Member']);
+  // Editing the entry without the box keeps her choice; unticking it hides her name again.
+  assert.equal((await enter(ana, { logline: 'Edited again.' })).status, 200);
+  assert.deepEqual((await get(null, `/challenges/${ch}/chapter-board`)).body.find((r) => r.chapter_id === c2).shown_names, ['Ana Member']);
+  assert.equal((await enter(ana, { showOnChapterBoard: false })).status, 200);
+  assert.deepEqual((await get(null, `/challenges/${ch}/chapter-board`)).body.find((r) => r.chapter_id === c2).shown_names, []);
 });
 
 test('chapter vs chapter: the chapter’s Challenge Producer (or the Super Admin) takes an entry out of the count', async () => {

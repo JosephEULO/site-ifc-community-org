@@ -305,7 +305,7 @@ export type NotificationKind = 'mention' | 'reply' | 'reaction' | 'report_outcom
   | 'chapter_joined'
   // Chapter leadership (Dec 13, 2026): a leadership call (detail producer or others), and an application's answer or a
   // term's reminder (detail approved:<role>, declined:<role> or renew:<role>:<date>).
-  | 'chapter_call' | 'chapter_role';
+  | 'chapter_call' | 'chapter_role' | 'chapter_meetup';
 
 export interface AppNotification {
   id: string;

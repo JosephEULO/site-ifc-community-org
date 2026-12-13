@@ -95,6 +95,7 @@
     "chapterRoleRenew": "Your term as {{title}} ends on {{date}}. Apply again to renew.",
     "chapterVoteOpen": "Voting is open for {{title}} in your chapter. Your vote is secret.",
     "chapterVoteRemind": "Voting for {{title}} in your chapter closes in a day.",
-    "chapterRoleOffer": "You’re offered to co-produce as {{title}} of your chapter. Answer on the chapter page."
+    "chapterRoleOffer": "You’re offered to co-produce as {{title}} of your chapter. Answer on the chapter page.",
+    "chapterMeetup": "Your chapter’s meetup “{{title}}” is coming up. See you there."
   }
 }

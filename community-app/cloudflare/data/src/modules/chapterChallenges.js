@@ -49,8 +49,9 @@ export async function entrantChapter(env, profileId) {
 export async function entryChapterStatement(env, v, c, entryId, showOnBoard) {
   if (c.inter_chapter !== 1 || !(await chapterChallengesOn(env))) return null;
   const chapterId = await entrantChapter(env, v.id);
-  return env.DB.prepare('update challenge_entries set chapter_id = coalesce(chapter_id, ?2), show_on_board = ?3 where id = ?1')
-    .bind(entryId, chapterId, showOnBoard ? 1 : 0);
+  // showOnBoard null (not sent): the entrant's earlier choice stays.
+  return env.DB.prepare('update challenge_entries set chapter_id = coalesce(chapter_id, ?2), show_on_board = coalesce(?3, show_on_board) where id = ?1')
+    .bind(entryId, chapterId, showOnBoard === null ? null : showOnBoard ? 1 : 0);
 }
 
 const loadChallenge = (env, id) => (isId(id) ? env.DB.prepare('select * from challenges where id = ?1').bind(id).first() : null);

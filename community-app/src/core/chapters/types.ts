@@ -244,3 +244,37 @@ export function chapterProblems(d: ChapterDraft): string[] {
 
 /** A chapter's subdomain from its name: "Las Vegas" → "lasvegas". Joey's are shorter ("vegas"); the field can be changed. */
 export const slugFor = (name: string) => name.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '').slice(0, CHAPTER_LIMITS.slug);
+
+// Part F (migration 0041): the production guide, partner venues, the monthly meetup and chapter vs chapter challenges.
+// Each has its own switch, off to start: chapter_production_guide, chapter_venues, chapter_meetup_rhythm, chapter_challenges_vs.
+
+export const GUIDE_KINDS = ['permits', 'gear', 'labs', 'locations'] as const;
+export type GuideKind = (typeof GUIDE_KINDS)[number];
+export interface GuideEntry {
+  id: string; kind: GuideKind; name: string; link: string; note: string; status: 'pending' | 'approved' | 'declined';
+  /** Only for signed-in members of the chapter (its Producers and the Super Admin too); null for everyone else. */
+  area: string | null;
+  mine: boolean;
+  /** Who suggested a pending entry, for the people who decide. */
+  suggestedByName: string | null;
+}
+export interface ChapterGuide { entries: GuideEntry[]; canSuggest: boolean; canDecide: boolean; seesArea: boolean }
+export interface GuideEntryInput { kind: GuideKind; name: string; link: string; area: string; note: string }
+
+export interface ChapterVenue { id: string; name: string; address: string; kind: string; notes: string; contactLink: string }
+export type ChapterVenueInput = Omit<ChapterVenue, 'id'> & { id?: string };
+export interface ChapterVenues { venues: ChapterVenue[]; canEdit: boolean }
+
+/** The nth weekday of the month (1–4, or -1 for the last), at a local time in the chapter's time zone. */
+export interface MeetupRule { week: 1 | 2 | 3 | 4 | -1; weekday: number; time: string; title: string; venueId: string | null; location: string; active: boolean }
+export interface ChapterMeetup {
+  rule: MeetupRule | null;
+  /** The next dates the daily job has made into events, with who's going. */
+  upcoming: { occursOn: string; eventId: string; startsAt: string; location: string; going: number }[];
+  canEdit: boolean; hasRoom: boolean;
+}
+
+/** One chapter on a challenge's leaderboard: its counted entries, and only the names entrants chose to show. */
+export interface ChapterBoardRow { chapterId: string; chapterName: string; chapterSlug: string; entries: number; shownNames: string[] }
+/** A chapter's entries to inter-chapter challenges, for its Challenge Producer. */
+export interface ChapterChallengeEntry { id: string; title: string; challengeId: string; challengeTitle: string; entrantName: string; counted: boolean; hidden: boolean }

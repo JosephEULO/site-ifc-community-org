@@ -454,7 +454,7 @@ async function submitEntry({ env, actor, request, params }) {
         .bind(crypto.randomUUID(), c.id, v.id, t, btrim(txt(d.logline) ?? ''), btrim(txt(d.credits) ?? ''), url, path, left(btrim(txt(d.scriptName) ?? ''), 160), nowIso(), crewId),
     ]);
     // Chapter vs chapter: the entry's chapter, set once at first entry (never moved), and whether the entrant shows their name.
-    const chapterStatement = await entryChapterStatement(env, v, c, res.results[0].id, boolArg(d.showOnChapterBoard) ?? false);
+    const chapterStatement = await entryChapterStatement(env, v, c, res.results[0].id, boolArg(d.showOnChapterBoard) ?? null);
     if (chapterStatement) await chapterStatement.run();
     return json(res.results[0].id);
   });

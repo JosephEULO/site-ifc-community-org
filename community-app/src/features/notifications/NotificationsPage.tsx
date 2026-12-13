@@ -49,6 +49,8 @@ export function notificationText(n: AppNotification): string {
     case 'crew': return t(`crew.${n.detail && CREW_DETAILS.has(n.detail) ? n.detail : 'other'}`, { who });
     case 'chapter_joined': return t('chapterJoined', { chapter: n.detail ?? '' });
     case 'chapter_call': return t(n.detail === 'producer' ? 'chapterCallProducer' : 'chapterCallOthers');
+    // The monthly meetup (chapter_meetup_rhythm): a reminder a day before, to members going. Its detail is the event's title.
+    case 'chapter_meetup': return t('chapterMeetup', { title: n.detail ?? '' });
     case 'chapter_role': {
       const [what = '', role = 'chapter', date = ''] = (n.detail ?? '').split(':');
       const title = tr(`chapters:Leadership.titles.${role}`);

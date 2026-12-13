@@ -11,7 +11,7 @@ import type * as Mock from './mockChapters';
 import type { ChapterGap } from './directory';
 import {
   CHAPTER_LANGUAGES, CHAPTER_MODULE_IDS, LEADERSHIP_ROLES, NO_PLACEMENT, areaProblems, chapterProblems, chapterStill,
-  type Chapter, type ChapterAccess, type ElectionState, type LeadershipOfferKind, type LeadershipApplication, type LeadershipRole, type LeadershipSettings, type ChapterArea, type ChapterDetail, type ChapterDraft, type ChapterLanguage,
+  type Chapter, type ChapterAccess, type ChapterBoardRow, type ChapterChallengeEntry, type ChapterGuide, type ChapterMeetup, type ChapterVenue, type ChapterVenues, type ElectionState, type LeadershipOfferKind, type LeadershipApplication, type LeadershipRole, type LeadershipSettings, type ChapterArea, type ChapterDetail, type ChapterDraft, type ChapterLanguage,
 } from './types';
 
 const id = (s: string) => encodeURIComponent(s);
@@ -231,3 +231,80 @@ export const listElectionOpenings: typeof Mock.listElectionOpenings = async () =
 };
 export const confirmElection: typeof Mock.confirmElection = async (_claimed, openingId, applicationId) =>
   done(await call(`/admin/chapter-leadership/openings/${id(openingId)}/confirm`, { body: { application: applicationId } }));
+
+// Part F (cloudflare/data/src/modules/chapterLocal.js, chapterMeetups.js, chapterChallenges.js) -------------------------------
+
+type GuideRow = { entries: { id: string; kind: ChapterGuide['entries'][number]['kind']; name: string; link: string; note: string; status: ChapterGuide['entries'][number]['status'];
+  area: string | null; mine: boolean; suggested_by_name: string | null }[]; can_suggest: boolean; can_decide: boolean; sees_area: boolean };
+/** The production guide; null while its switch is off. */
+export const getChapterGuide: typeof Mock.getChapterGuide = async (_claimed, chapterId) => {
+  const r = await call<GuideRow>(`/chapters/${id(chapterId)}/guide`);
+  if (!r.ok || !r.value) return null;
+  return { canSuggest: Boolean(r.value.can_suggest), canDecide: Boolean(r.value.can_decide), seesArea: Boolean(r.value.sees_area),
+    entries: r.value.entries.map((e) => ({ id: e.id, kind: e.kind, name: e.name, link: e.link, note: e.note, status: e.status, area: e.area, mine: Boolean(e.mine), suggestedByName: e.suggested_by_name })) };
+};
+export const suggestGuideEntry: typeof Mock.suggestGuideEntry = async (_claimed, chapterId, input) => {
+  const r = await call<string>(`/chapters/${id(chapterId)}/guide`, { body: input });
+  return r.ok ? { ok: true, value: r.value } : fail(r.error);
+};
+export const decideGuideEntry: typeof Mock.decideGuideEntry = async (_claimed, chapterId, entryId, approve) =>
+  done(await call(`/chapters/${id(chapterId)}/guide/${id(entryId)}/decide`, { body: { approve } }));
+export const removeGuideEntry: typeof Mock.removeGuideEntry = async (_claimed, chapterId, entryId) =>
+  done(await call(`/chapters/${id(chapterId)}/guide/${id(entryId)}/remove`, { body: {} }));
+
+type VenueRow = { id: string; name: string; address: string; kind: string; notes: string; contact_link: string };
+const toVenue = (x: VenueRow): ChapterVenue => ({ id: x.id, name: x.name, address: x.address, kind: x.kind, notes: x.notes, contactLink: x.contact_link });
+/** Partner venues; null while the switch is off. */
+export const getChapterVenues: typeof Mock.getChapterVenues = async (_claimed, chapterId) => {
+  const r = await call<{ venues: VenueRow[]; can_edit: boolean }>(`/chapters/${id(chapterId)}/venues`);
+  return r.ok && r.value ? { venues: r.value.venues.map(toVenue), canEdit: Boolean(r.value.can_edit) } satisfies ChapterVenues : null;
+};
+export const saveChapterVenue: typeof Mock.saveChapterVenue = async (_claimed, chapterId, venue) => {
+  const r = await call<string>(`/chapters/${id(chapterId)}/venues`, { body: venue });
+  return r.ok ? { ok: true, value: r.value } : fail(r.error);
+};
+export const removeChapterVenue: typeof Mock.removeChapterVenue = async (_claimed, chapterId, venueId) =>
+  done(await call(`/chapters/${id(chapterId)}/venues/${id(venueId)}/remove`, { body: {} }));
+/** For the event form in a Room: the venues of the chapter whose Room it is, when the reader keeps them. */
+export const venuesForSpace: typeof Mock.venuesForSpace = async (_claimed, spaceId) => {
+  const r = await call<VenueRow[]>(`/spaces/${id(spaceId)}/chapter-venues`);
+  return r.ok && Array.isArray(r.value) ? r.value.map(toVenue) : [];
+};
+
+type MeetupRow = { rule: { week: 1 | 2 | 3 | 4 | -1; weekday: number; time: string; title: string; venue_id: string | null; location: string; active: boolean } | null;
+  upcoming: { occurs_on: string; event_id: string; starts_at: string; location: string; going: number }[]; can_edit: boolean; has_room: boolean };
+/** The monthly meetup; null while the switch is off. */
+export const getChapterMeetup: typeof Mock.getChapterMeetup = async (_claimed, chapterId) => {
+  const r = await call<MeetupRow>(`/chapters/${id(chapterId)}/meetup`);
+  if (!r.ok || !r.value) return null;
+  const x = r.value;
+  return {
+    rule: x.rule && { week: x.rule.week, weekday: x.rule.weekday, time: x.rule.time, title: x.rule.title, venueId: x.rule.venue_id, location: x.rule.location, active: Boolean(x.rule.active) },
+    upcoming: x.upcoming.map((u) => ({ occursOn: u.occurs_on, eventId: u.event_id, startsAt: u.starts_at, location: u.location, going: Number(u.going) })),
+    canEdit: Boolean(x.can_edit), hasRoom: Boolean(x.has_room),
+  } satisfies ChapterMeetup;
+};
+export const setChapterMeetup: typeof Mock.setChapterMeetup = async (_claimed, chapterId, rule) =>
+  done(await call(`/chapters/${id(chapterId)}/meetup`, { body: { week: rule.week, weekday: rule.weekday, time: rule.time, title: rule.title.trim(),
+    venueId: rule.venueId, location: rule.location.trim(), active: rule.active } }));
+export const removeChapterMeetup: typeof Mock.removeChapterMeetup = async (_claimed, chapterId) =>
+  done(await call(`/chapters/${id(chapterId)}/meetup/remove`, { body: {} }));
+
+/** A challenge's leaderboard by chapter (counts only; names only when an entrant chose so). Empty while off. */
+export const getChapterBoard: typeof Mock.getChapterBoard = async (_claimed, challengeId) => {
+  const r = await call<{ chapter_id: string; chapter_name: string; chapter_slug: string; entries: number; shown_names: string[] }[]>(`/challenges/${id(challengeId)}/chapter-board`);
+  return r.ok && Array.isArray(r.value) ? r.value.map((x): ChapterBoardRow => ({ chapterId: x.chapter_id, chapterName: x.chapter_name, chapterSlug: x.chapter_slug,
+    entries: Number(x.entries), shownNames: x.shown_names ?? [] })) : [];
+};
+export const setInterChapter: typeof Mock.setInterChapter = async (_claimed, challengeId, on) =>
+  done(await call(`/challenges/${id(challengeId)}/inter-chapter`, { body: { on } }));
+export const setShowOnChapterBoard: typeof Mock.setShowOnChapterBoard = async (_claimed, entryId, show) =>
+  done(await call(`/challenges/entries/${id(entryId)}/board`, { body: { show } }));
+export const listChapterChallengeEntries: typeof Mock.listChapterChallengeEntries = async (_claimed, chapterId) => {
+  const r = await call<{ id: string; title: string; challenge_id: string; challenge_title: string; entrant_name: string; counted: boolean; hidden: boolean }[]>(`/chapters/${id(chapterId)}/challenge-entries`);
+  return r.ok && Array.isArray(r.value) ? r.value.map((e): ChapterChallengeEntry => ({ id: e.id, title: e.title, challengeId: e.challenge_id, challengeTitle: e.challenge_title,
+    entrantName: e.entrant_name, counted: Boolean(e.counted), hidden: Boolean(e.hidden) })) : [];
+};
+export const setEntryChapterCounted: typeof Mock.setEntryChapterCounted = async (_claimed, entryId, counted) =>
+  done(await call(`/challenges/entries/${id(entryId)}/chapter-count`, { body: { counted } }));
+
