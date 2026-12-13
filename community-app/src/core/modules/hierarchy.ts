@@ -44,7 +44,7 @@ export const HIERARCHY: Record<CommunityModuleId, Entry> = {
   distributor_report_card: m(), challenges: m(), connections: m(), languages: m(), member_perks: m(), member_score: m(),
   badges: m(), chapters: m(), independent_crews: m(), onboarding: m(), legal_policies: m(), member_card: m(), report_bug: m(),
   // Features
-  member_location: f('members'), role_colors: f('members'), member_accent: f('core_profiles'), online_dots: f('members'),
+  member_location: f('members'), role_colors: f('members'), member_accent: f('core_profiles'), profile_banner_v2: f('core_profiles'), online_dots: f('members'),
   member_card_links: f('members'), search_member_cards: f('members'), short_referral_links: f('onboarding'),
   member_projects: f('projects'), project_details: f('projects'), listing_archive: f('jobs'), job_images: f('jobs'),
   screening_film_details: f('screening'), rough_cut_events: f('rough_cuts'), luminary_badge: f('badges'),

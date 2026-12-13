@@ -130,6 +130,7 @@ export const updateProfile: typeof Mock.updateProfile = async (_claimed, memberI
   const profile = {
     displayName: input.displayName, handle: input.handle, pronouns: input.pronouns ?? '', location: input.location,
     bio: normalizeRichText(input.bio), openToCollaborate: input.openToCollaborate,
+    ...(input.title === undefined ? {} : { title: input.title }),
     ...(input.links === undefined ? {} : { links: cleanLinks(input.links) }),
     portfolio: Object.fromEntries(Object.entries(input.portfolio).map(([section, entries]) => [section, entries.map((e) => ({ id: e.id, values: e.values }))])),
     roles: input.roles.map((r) => ('displayLabel' in r && r.displayLabel ? { roleId: r.roleId, rank: r.rank, displayLabel: r.displayLabel } : { roleId: r.roleId, rank: r.rank })),

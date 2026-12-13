@@ -11,7 +11,13 @@ import { useViewer } from '@/core/auth/useViewer';
 import { canEditMemberImages, canEditMemberProfile, isSuperAdmin } from '@/core/permissions';
 import type { Member } from '@/core/types';
 import { ButtonLink, EmptyState, Skeleton } from '@/design-system';
-import { goldButton, outlineButton, StudioCard, StudioTabs } from '../kit';
+import { goldButton, outlineButton, StudioCard, StudioTabs, useStudioPhoto } from '../kit';
+import { isModuleOn } from '@/core/api';
+import { ProfileBannerV2 } from '../../profiles/banner/ProfileBannerV2';
+import { ConnectButton } from '@/features/connections/ConnectButton';
+import { MessageButton } from '@/features/collab/MessageButton';
+import { InviteFriendsButton } from '@/features/billing/InviteFriendsButton';
+import clsx from 'clsx';
 import { ProfileHeader } from '../profile/ProfileHeader';
 import { ProfileOverview, type ProfileTabId } from '../profile/ProfileOverview';
 import { ActivityPanel, PortfolioCards, ProjectsPanel, SkillsPanel } from '../profile/ProfilePanels';
@@ -38,6 +44,7 @@ export function StudioProfile() {
   const full = Boolean(page?.full);
   const { data: feed } = useQuery({ queryKey: ['feed', account.id], queryFn: () => getFeed(viewer), enabled: full });
   const { data: projects = [] } = useMemberProjects(full && member && (!member.isAi || member.isDemo) ? member : undefined);
+  const cover = useStudioPhoto('profile-cover');
 
   if (isLoading) return <Skeleton className="h-96" />;
   if (!member) return <EmptyState page title={t('Page.notFound')} action={<ButtonLink to="/members" variant="secondary">{t('Page.browse')}</ButtonLink>} />;
@@ -70,13 +77,30 @@ export function StudioProfile() {
 
   return (
     <div className="flex flex-col gap-5">
-      <ProfileHeader
-        member={member}
-        isOwner={isOwner}
-        canEditProfile={canEdit}
-        picturesTo={picturesTo}
-        superAdmin={isSuperAdmin(viewer)}
-      />
+      {/* The new banner (switch profile_banner_v2, off to start). Off: the Studio header, unchanged. */}
+      {isModuleOn('profile_banner_v2') ? (
+        <ProfileBannerV2 member={member} isOwner={isOwner} fallbackBanner={cover.src} actions={(
+          <>
+            {isOwner && <InviteFriendsButton />}
+            {!isOwner && editTo && <Link to={editTo} className={outlineButton}>{t('Header.edit')}</Link>}
+            {!isOwner && picturesTo && <Link to={picturesTo} className={outlineButton}>{t('Header.admin')}</Link>}
+            {!isOwner && <ConnectButton member={member} className={clsx(outlineButton, 'px-5 py-2.5')} fallback={null} showConnected />}
+            {!isOwner && (
+              <span className="[&>button]:rounded-lg [&>button]:border-0 [&>button]:bg-tungsten [&>button]:px-6 [&>button]:py-2.5 [&>button]:text-sm [&>button]:font-semibold [&>button]:text-ink [&>button:hover]:text-ink">
+                <MessageButton member={member} />
+              </span>
+            )}
+          </>
+        )} />
+      ) : (
+        <ProfileHeader
+          member={member}
+          isOwner={isOwner}
+          canEditProfile={canEdit}
+          picturesTo={picturesTo}
+          superAdmin={isSuperAdmin(viewer)}
+        />
+      )}
 
       <StudioTabs tabs={shown.map((id) => ({ id, label: t(`Page.tabs.${id}`) }))} current={current} onChange={setTab} label={t('Page.tabsLabel', { name: member.displayName })} />
 

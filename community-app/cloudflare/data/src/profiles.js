@@ -6,7 +6,7 @@ const BOOL = ['open_to_collaborate', 'show_avatar', 'is_ai', 'ai_tag', 'is_demo'
 const JSONS = ['avatar', 'banner', 'onboarding_done', 'onboarding_skipped', 'links', 'portfolio', 'layout', 'skills', 'card_order'];
 export const PROFILE_COLUMNS = ['id', 'handle', 'display_name', 'pronouns', 'location', 'bio', 'avatar', 'banner', 'platform_role', 'tier', 'open_to_collaborate',
   'handle_changed_at', 'created_at', 'onboarding_done', 'onboarding_skipped', 'onboarding_finished_at', 'deleted_at', 'show_avatar', 'is_ai',
-  'trashed_at', 'trashed_by', 'ai_tag', 'links', 'portfolio', 'layout', 'skills', 'availability', 'is_demo', 'card_order'];
+  'trashed_at', 'trashed_by', 'ai_tag', 'links', 'portfolio', 'layout', 'skills', 'availability', 'is_demo', 'card_order', 'title'];
 
 /** private.demo_on(): off unless its row says on (a missing row means off here, unlike other modules). */
 export async function demoOn(env) {

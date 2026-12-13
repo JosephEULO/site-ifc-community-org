@@ -96,6 +96,8 @@ export interface Member {
   handle: string;
   displayName: string;
   pronouns?: string;
+  /** Their own short title for the banner v2's meta line ("Founder & Community Dir"); up to 40 characters. Data service only. */
+  title?: string;
   location: string;
   bio: string;
   avatar: MockStill;
@@ -147,6 +149,10 @@ export interface Member {
   activeScore?: number;
   /** Sample content from Joey's mockups (Demo Content module, 2026-11-16): never a real account. */
   isDemo?: boolean;
+  /** Profile banner v2 (migration 0038): how the banner and picture sit. Full profiles on the data service only. */
+  bannerLook?: import('./profileBanner/types').BannerLook;
+  /** Profile banner v2: the badges the banner may show and the featured one. Full profiles on the data service only. */
+  bannerBadges?: import('./profileBanner/types').BannerBadges;
 }
 
 export type MemberAvailability = 'available' | 'open' | 'unavailable';

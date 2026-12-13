@@ -39,6 +39,8 @@ import type * as Mock from './mockApi';
 const { FEED_PAGE } = mockApi;
 import { signUpAcceptanceMetadata } from '../legal';
 import { supabase } from './supabaseClient';
+import { normalizeLook, type BannerBadgeId, type BannerBadges } from '../profileBanner/types';
+import { isBadgeId } from '../badges/types';
 import { RESEND_NOT_CONNECTED } from '../email/labEmails';
 import { currentServiceConfig, ensureHumanPass, HUMAN_CHECK_FIRST, isHumanCheckError, setHumanPass, takeHumanToken } from '../services';
 
@@ -46,11 +48,13 @@ import { currentServiceConfig, ensureHumanPass, HUMAN_CHECK_FIRST, isHumanCheckE
 
 export interface PictureJson { path?: string; url?: string; focusX?: number; focusY?: number; zoom?: number }
 export interface ProfileRow {
-  id: string; handle: string; display_name: string; pronouns: string | null; location: string; bio: string;
+  id: string; handle: string; display_name: string; pronouns: string | null; title?: string | null; location: string; bio: string;
   avatar: PictureJson | null; banner: PictureJson | null; platform_role: PlatformRole; open_to_collaborate: boolean;
   handle_changed_at: string | null; created_at: string; show_avatar?: boolean; is_ai?: boolean; ai_tag?: boolean; is_demo?: boolean;
   /** The Cloudflare data service only: the member moderates a Room. */
   moderates_room?: boolean;
+  /** The Cloudflare data service only (profile banner v2, migration 0038). */
+  banner_look?: unknown; banner_badges?: { featured: string | null; all: string[] } | null;
   links?: ProfileLink[];
   layout?: unknown;
   card_order?: unknown;
@@ -98,6 +102,12 @@ interface ApplicationRow {
 
 // Mapping rows to the app's types ------------------------------------------------------------------
 
+/** The banner's badges as the data service sent them: only known badge ids, the featured one among them. */
+function bannerBadgesOf(raw: { featured: string | null; all: string[] }): BannerBadges {
+  const all = (Array.isArray(raw.all) ? raw.all : []).filter((id): id is BannerBadgeId => id === 'ambassador' || isBadgeId(id));
+  return { featured: raw.featured && (all as string[]).includes(raw.featured) ? (raw.featured as BannerBadgeId) : all[0] ?? null, all };
+}
+
 /** The project's public address (only the URL and anon key ever reach the browser). */
 const supabaseUrl = () => (import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? '';
 
@@ -117,7 +127,7 @@ export function toMember(r: ProfileRow | ProfileCardRow): Member {
     .map((pr) => ({ roleId: pr.role_id, rank: pr.rank, ...(pr.display_label ? { displayLabel: pr.display_label } : {}) }))
     .sort((a, b) => a.rank - b.rank);
   return {
-    id: r.id, handle: r.handle, displayName: r.display_name, pronouns: r.pronouns ?? undefined, location: r.location ?? '', bio: r.bio ?? '',
+    id: r.id, handle: r.handle, displayName: r.display_name, pronouns: r.pronouns ?? undefined, ...(r.title ? { title: r.title } : {}), location: r.location ?? '', bio: r.bio ?? '',
     avatar: still(r.avatar, r.display_name), banner: still(r.banner ?? null, `${r.display_name}'s banner`), roles,
     platformRole: r.platform_role, openToCollaborate: r.open_to_collaborate ?? false, joinedYear: r.created_at ? new Date(r.created_at).getFullYear() : 0,
     portfolio: r.portfolio ?? {}, fictional: false, handleChangedAt: r.handle_changed_at ?? undefined,
@@ -132,6 +142,8 @@ export function toMember(r: ProfileRow | ProfileCardRow): Member {
     ...(r.verified ? { verified: true } : {}),
     ...(r.availability ? { availability: r.availability } : {}),
     ...(typeof r.active_score === 'number' ? { activeScore: r.active_score } : {}),
+    ...('banner_look' in r && r.banner_look ? { bannerLook: normalizeLook(r.banner_look) } : {}),
+    ...('banner_badges' in r && r.banner_badges ? { bannerBadges: bannerBadgesOf(r.banner_badges) } : {}),
   };
 }
 
