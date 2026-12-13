@@ -807,6 +807,10 @@
     "chapter_meetup_rhythm": {
       "label": "Chapter monthly meetup",
       "description": "A repeating monthly meetup per chapter, for example the first Thursday at 7pm at a partner venue. The chapter's Events Producer (or you) sets it; each date becomes an ordinary event in the chapter's Room about 30 days ahead, with the usual RSVPs and who's coming, and members who said they're going get a reminder a day before. Off: no new dates are made; events already made stay. Starts off."
+    },
+    "chapter_archive_ui": {
+      "label": "Chapter Archive and Restore",
+      "description": "Archive and Restore in Admin › Chapters, in place of Remove. Archiving hides a chapter from members and keeps everything: its members, coordinators, Room, posts and events. An archived chapter shows as Archived with a Restore button, and restoring brings it back as it was. Only the Super Admin archives and restores, and each is in the Audit log. Off: Admin › Chapters shows Remove as before (which also only archives now). Starts off."
     }
   },
   "spaceModules": {
@@ -2340,6 +2344,11 @@
     "removeLabel": "Remove the {{name}} chapter",
     "removeConfirm": "Remove the {{name}} chapter? Its members and coordinators are let go, and its Space and events stay.",
     "removeYes": "Yes, remove it",
+    "archived": "Archived",
+    "archive": "Archive",
+    "restore": "Restore",
+    "archiveLabel": "Archive the {{name}} chapter",
+    "archiveConfirm": "Archive the {{name}} chapter? Its records and linked Space will be kept.",
     "coordinators": "Coordinators",
     "noCoordinators": "No coordinators yet.",
     "coordinatorsOf": "Coordinators of the {{name}} chapter",
@@ -2380,7 +2389,8 @@
     "coverButton": "Cover",
     "pictureButton": "Picture",
     "subdomainLive": "Subdomain connected",
-    "subdomainNotYet": "Subdomain not connected yet"
+    "subdomainNotYet": "Subdomain not connected yet",
+    "restoreLabel": "Restore the {{name}} chapter"
   },
   "EmailSendersCard": {
     "title": "Email senders",

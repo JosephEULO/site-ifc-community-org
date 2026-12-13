@@ -8,7 +8,7 @@ import { adminStore, spaceStore } from '@/core/api/adminStore';
 import {
   addCoordinator, canEditChapterPage, canJoinChapter, canJoinChapters, canManageChapters, canSeeChapter, canSeeChapters, chapterModuleOn,
   chapterProblems, chaptersOf, draftOf, listChapterAccess, placeInArea, setChapterAccess, takesPartIn, addChapterArea, removeChapterArea, getChapter, guestsMayPreview, isChapterSubdomain, joinChapter, leaveChapter, listChapters, moveChapter,
-  openDemoChapters, removeChapter, removeCoordinator, saveChapter, setChapterModule, slugFor, type ChapterDraft,
+  openDemoChapters, removeChapter, removeCoordinator, saveChapter, setChapterArchived, setChapterModule, slugFor, type ChapterDraft,
 } from './index';
 import { resetDemoChapters } from './mockChapters';
 import { SEEDED_CHAPTERS, TESTVILLE_AREA, TESTVILLE_SLUG, addTestville } from '@/test/chapterFixtures';
@@ -187,7 +187,7 @@ describe('chapters in the preview', () => {
     expect(adminStore.audit().map((a) => a.summary)).toEqual(expect.arrayContaining(["Added New Jersey, US to the Chicago chapter's area"]));
   });
 
-  it('lets only the Super Admin add, edit, order and remove chapters; a new one starts with no pages on', async () => {
+  it('lets only the Super Admin add, order, archive and restore chapters; a new one starts with no pages on', async () => {
     resetDemoChapters();
     on();
     for (const v of [maya(), sam()]) {
@@ -202,9 +202,17 @@ describe('chapters in the preview', () => {
     expect((await moveChapter(admin(), 'chapter-chi', 'up')).ok).toBe(true);
     expect((await listChapters(admin())).map((c) => c.slug).slice(0, 3)).toEqual([SLUGS[0], 'chicago', 'newjersey']);
     expect((await listChapters(admin())).at(-1)?.slug).toBe('boston');
-    if (added.ok) expect((await removeChapter(admin(), added.value.id)).ok).toBe(true);
-    expect(await listChapters(admin())).toHaveLength(10);
-    expect(adminStore.audit().map((a) => a.summary)).toEqual(expect.arrayContaining(['Added the Boston chapter', 'Removed the Boston chapter']));
+    if (!added.ok) throw new Error('Boston chapter was not created');
+    const id = added.value.id;
+    expect((await saveChapter(admin(), id, { ...draft, isOpen: true })).ok).toBe(true);
+    expect((await getChapter(maya(), 'boston'))?.id).toBe(id);
+    expect((await removeChapter(admin(), id)).ok).toBe(true);
+    expect(await getChapter(admin(), 'boston')).toMatchObject({ id, isOpen: false, archivedAt: expect.any(String) });
+    expect(await getChapter(maya(), 'boston')).toBeNull();
+    expect((await setChapterArchived(maya(), id, false)).ok).toBe(false);
+    expect((await setChapterArchived(admin(), id, false)).ok).toBe(true);
+    expect(await getChapter(maya(), 'boston')).toMatchObject({ id, isOpen: true, archivedAt: null });
+    expect(adminStore.audit().map((a) => a.summary)).toEqual(expect.arrayContaining(['Added the Boston chapter', 'Archived the Boston chapter', 'Restored the Boston chapter']));
   });
 
   it('lets only the Super Admin switch a chapter’s pages, and logs it', async () => {

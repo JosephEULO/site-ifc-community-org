@@ -118,6 +118,10 @@ A chapter with areas in several places is listed under each, once per place. A c
 - **Tests.** Made-up places only (country `ZZ`, Testlandia, Teststate, Testcity):
   - `cloudflare/data/test/chapter-gaps.test.mjs`;
   - `src/features/chapters/chapterDirectory.ui.test.tsx`.
+## Chapter Archive and Restore (`chapter_archive_ui`)
+
+A feature under **Chapters**. It starts **off**. On, Admin › Chapters shows **Archive** (with a confirm) in place of **Remove**; an archived chapter is marked **Archived** with a **Restore** button, and its other controls are hidden until it is restored. Off, Admin › Chapters shows **Remove** as before. Either way the data service only archives (`POST /chapters/:id/archive`, `/restore`, and the older `/remove`; migration `0033_chapter_archive.sql`): members, coordinators, the Room, posts and events are kept. Super Admin only, and each change is in the Audit log. Tests: `src/features/admin/chapterArchive.ui.test.tsx`, `src/core/chapters/chapters.test.ts`.
+
 ## Chapter Rooms (`chapter_rooms`, `F-CHAPTER-ROOMS`)
 
 A feature under **chapters**. It starts **on** (the owner approved Rooms for every chapter), and a missing row reads as on. Every chapter gets its own Room, linked through `chapters.space_id`. The data service handles it all (`src/modules/chapters.js`); there is no migration.

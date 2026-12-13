@@ -1285,6 +1285,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "chapters"
     },
     {
+      "id": "chapter_archive_ui",
+      "label": "Chapter Archive and Restore",
+      "description": "Archive and Restore in Admin › Chapters, in place of Remove. Archiving hides a chapter from members and keeps everything: its members, coordinators, Room, posts and events. An archived chapter shows as Archived with a Restore button, and restoring brings it back as it was. Only the Super Admin archives and restores, and each is in the Audit log. Off: Admin › Chapters shows Remove as before (which also only archives now). Starts off.",
+      "group": "rooms_events",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CHAPTER-ARCHIVE-UI",
+      "parent": "chapters",
+      "gate": "chapters"
+    },
+    {
       "id": "chapter_meetup_rhythm",
       "label": "Chapter monthly meetup",
       "description": "A repeating monthly meetup per chapter, for example the first Thursday at 7pm at a partner venue. The chapter's Events Producer (or you) sets it; each date becomes an ordinary event in the chapter's Room about 30 days ahead, with the usual RSVPs and who's coming, and members who said they're going get a reminder a day before. Off: no new dates are made; events already made stay. Starts off.",

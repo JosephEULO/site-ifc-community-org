@@ -64,6 +64,7 @@ export interface Chapter {
   language: ChapterLanguage;
   /** Closed chapters show only to the Super Admin and their coordinators. */
   isOpen: boolean;
+  archivedAt?: string | null;
   /** Guests may look around its site (when the Guest preview module is on too). */
   guestPreview: boolean;
   /** Its module switches; a missing one is off. */
@@ -174,16 +175,16 @@ const isCoordinator = (v: Viewer, c: Pick<Chapter, 'coordinatorIds'>) => Boolean
 /** The Chapters list and pages: everyone while the module is on; the Super Admin always. */
 export const canSeeChapters = (v: Viewer, on: boolean) => on || isSuperAdminViewer(v);
 /** One chapter: open ones while the module is on; closed ones to the Super Admin and their coordinators. */
-export const canSeeChapter = (v: Viewer, c: Pick<Chapter, 'coordinatorIds' | 'isOpen'>, on: boolean) =>
-  isSuperAdminViewer(v) || (on && (c.isOpen || isCoordinator(v, c)));
+export const canSeeChapter = (v: Viewer, c: Pick<Chapter, 'coordinatorIds' | 'isOpen' | 'archivedAt'>, on: boolean) =>
+  isSuperAdminViewer(v) || (!c.archivedAt && on && (c.isOpen || isCoordinator(v, c)));
 /** Signed-in members join and leave open chapters for themselves while it's on. */
 export const canJoinChapters = (v: Viewer, on: boolean) => Boolean(v.member && !v.member.isAi) && on;
 export const canJoinChapter = (v: Viewer, c: Pick<Chapter, 'isOpen' | 'takesPart'>, on: boolean) => canJoinChapters(v, on) && c.isOpen && c.takesPart;
 /** Only the Super Admin adds, renames, links, opens, reorders and removes chapters, switches modules and picks coordinators. */
 export const canManageChapters = (v: Viewer) => isSuperAdminViewer(v);
 /** The Super Admin, and the chapter's coordinators while the module is on, edit its description and cover. */
-export const canEditChapterPage = (v: Viewer, c: Pick<Chapter, 'coordinatorIds'>, on: boolean) =>
-  isSuperAdminViewer(v) || (on && isCoordinator(v, c));
+export const canEditChapterPage = (v: Viewer, c: Pick<Chapter, 'coordinatorIds' | 'archivedAt'>, on: boolean) =>
+  isSuperAdminViewer(v) || (!c.archivedAt && on && isCoordinator(v, c));
 /** A page shows on a chapter's site when the community switch and the chapter's own switch are both on. */
 export const chapterModuleOn = (c: Pick<Chapter, 'modules'>, id: string) =>
   !(CHAPTER_MODULE_IDS as readonly string[]).includes(id) || c.modules[id as ChapterModuleId] === true;
@@ -203,7 +204,7 @@ export function takesPartIn(v: Viewer, c: Pick<Chapter, 'coordinatorIds'> & { ar
   return access ?? placeInArea(place, c.areas);
 }
 /** The Super Admin, and the chapter's coordinators while the module is on, invite members from elsewhere and take invites back. */
-export const canInviteToChapter = (v: Viewer, c: Pick<Chapter, 'coordinatorIds'>, on: boolean) => canEditChapterPage(v, c, on);
+export const canInviteToChapter = (v: Viewer, c: Pick<Chapter, 'coordinatorIds' | 'archivedAt'>, on: boolean) => canEditChapterPage(v, c, on);
 /** "Brooklyn, New York, US", "New Jersey, US", "BR". */
 export const areaLabel = (a: Omit<ChapterArea, 'id'>) => [a.city, a.region, a.countryCode].map((x) => x.trim()).filter(Boolean).join(', ');
 export function areaProblems(a: Omit<ChapterArea, 'id'>): string[] {

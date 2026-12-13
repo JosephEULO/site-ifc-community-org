@@ -807,6 +807,10 @@
     "chapter_meetup_rhythm": {
       "label": "Encontro mensal do capítulo",
       "description": "Um encontro mensal que se repete em cada capítulo, por exemplo a primeira quinta-feira às 19h em um espaço parceiro. O Produtor de eventos do capítulo (ou você) o configura; cada data vira um evento comum na Sala do capítulo cerca de 30 dias antes, com as confirmações e quem vai de sempre, e quem disse que vai recebe um lembrete um dia antes. Desligado: nenhuma data nova é criada; os eventos já criados ficam. Começa desligado."
+    },
+    "chapter_archive_ui": {
+      "label": "Arquivar e restaurar capítulos",
+      "description": "Arquivar e Restaurar em Admin › Capítulos, no lugar de Remover. Arquivar esconde um capítulo dos membros e mantém tudo: membros, coordenadores, Sala, publicações e eventos. Um capítulo arquivado aparece como Arquivado com um botão Restaurar, e restaurá-lo o traz de volta como estava. Só o Super Admin arquiva e restaura, e cada ação fica no registro de auditoria. Desligado: Admin › Capítulos mostra Remover como antes (que agora também só arquiva). Começa desligado."
     }
   },
   "spaceModules": {
@@ -2340,6 +2344,11 @@
     "removeLabel": "Remover o capítulo {{name}}",
     "removeConfirm": "Remover o capítulo {{name}}? Os membros e coordenadores saem dele, e o Space e os eventos continuam.",
     "removeYes": "Sim, remover",
+    "archived": "Arquivado",
+    "archive": "Arquivar",
+    "restore": "Restaurar",
+    "archiveLabel": "Arquivar o capítulo {{name}}",
+    "archiveConfirm": "Arquivar o capítulo {{name}}? Os registros e o espaço vinculado serão preservados.",
     "coordinators": "Coordenadores",
     "noCoordinators": "Ainda não há coordenadores.",
     "coordinatorsOf": "Coordenadores do capítulo {{name}}",
@@ -2380,7 +2389,8 @@
     "coverButton": "Capa",
     "pictureButton": "Imagem",
     "subdomainLive": "Subdomínio conectado",
-    "subdomainNotYet": "Subdomínio ainda não conectado"
+    "subdomainNotYet": "Subdomínio ainda não conectado",
+    "restoreLabel": "Restaurar o capítulo {{name}}"
   },
   "EmailSendersCard": {
     "title": "Remetentes de e-mail",

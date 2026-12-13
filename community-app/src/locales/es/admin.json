@@ -807,6 +807,10 @@
     "chapter_meetup_rhythm": {
       "label": "Encuentro mensual del capítulo",
       "description": "Un encuentro mensual que se repite en cada capítulo, por ejemplo el primer jueves a las 7 p. m. en un espacio aliado. El Productor de eventos del capítulo (o tú) lo configura; cada fecha se vuelve un evento normal en la Sala del capítulo unos 30 días antes, con las confirmaciones y quién va de siempre, y quienes dijeron que van reciben un recordatorio un día antes. Apagado: no se crean fechas nuevas; los eventos ya creados se quedan. Empieza apagado."
+    },
+    "chapter_archive_ui": {
+      "label": "Archivar y restaurar capítulos",
+      "description": "Archivar y Restaurar en Admin › Capítulos, en lugar de Quitar. Archivar oculta un capítulo a los miembros y lo conserva todo: sus miembros, coordinadores, Sala, publicaciones y eventos. Un capítulo archivado aparece como Archivado con un botón Restaurar, y al restaurarlo vuelve tal como estaba. Solo el Super Admin archiva y restaura, y cada acción queda en el registro de auditoría. Apagado: Admin › Capítulos muestra Quitar como antes (que ahora también solo archiva). Empieza apagado."
     }
   },
   "spaceModules": {
@@ -2340,6 +2344,11 @@
     "removeLabel": "Eliminar el capítulo {{name}}",
     "removeConfirm": "¿Eliminar el capítulo {{name}}? Sus miembros y coordinadores dejan de estar en él, y su Space y sus eventos se quedan.",
     "removeYes": "Sí, eliminarlo",
+    "archived": "Archivado",
+    "archive": "Archivar",
+    "restore": "Restaurar",
+    "archiveLabel": "Archivar el capítulo {{name}}",
+    "archiveConfirm": "¿Archivar el capítulo {{name}}? Se conservarán sus registros y su espacio vinculado.",
     "coordinators": "Coordinadores",
     "noCoordinators": "Aún no hay coordinadores.",
     "coordinatorsOf": "Coordinadores del capítulo {{name}}",
@@ -2380,7 +2389,8 @@
     "coverButton": "Portada",
     "pictureButton": "Imagen",
     "subdomainLive": "Subdominio conectado",
-    "subdomainNotYet": "Subdominio aún sin conectar"
+    "subdomainNotYet": "Subdominio aún sin conectar",
+    "restoreLabel": "Restaurar el capítulo {{name}}"
   },
   "EmailSendersCard": {
     "title": "Remitentes de correo",

@@ -807,6 +807,10 @@
     "chapter_meetup_rhythm": {
       "label": "Rencontre mensuelle de l’antenne",
       "description": "Une rencontre mensuelle récurrente par antenne, par exemple le premier jeudi à 19 h dans un lieu partenaire. Le·la Producteur·rice des événements de l’antenne (ou vous) la règle ; chaque date devient un événement ordinaire dans le Salon de l’antenne environ 30 jours avant, avec les réponses et la liste des participant·es habituelles, et les personnes qui viennent reçoivent un rappel la veille. Désactivé : aucune nouvelle date n’est créée ; les événements déjà créés restent. Désactivé au départ."
+    },
+    "chapter_archive_ui": {
+      "label": "Archiver et restaurer les sections",
+      "description": "Archiver et Restaurer dans Admin › Sections, à la place de Retirer. Archiver masque une section aux membres et conserve tout : ses membres, coordinateurs, salle, publications et événements. Une section archivée apparaît comme Archivée avec un bouton Restaurer, et la restaurer la rétablit telle qu’elle était. Seul le Super Admin archive et restaure, et chaque action figure dans le journal d’audit. Désactivé : Admin › Sections affiche Retirer comme avant (qui ne fait plus qu’archiver). Désactivé au départ."
     }
   },
   "spaceModules": {
@@ -2340,6 +2344,11 @@
     "removeLabel": "Supprimer l’antenne {{name}}",
     "removeConfirm": "Supprimer l’antenne {{name}} ? Ses membres et coordinateurs la quittent, et son Space et ses événements restent.",
     "removeYes": "Oui, la supprimer",
+    "archived": "Archivée",
+    "archive": "Archiver",
+    "restore": "Restaurer",
+    "archiveLabel": "Archiver l’antenne {{name}}",
+    "archiveConfirm": "Archiver l’antenne {{name}} ? Ses données et son espace associé seront conservés.",
     "coordinators": "Coordinateurs",
     "noCoordinators": "Aucun coordinateur pour l’instant.",
     "coordinatorsOf": "Coordinateurs de l’antenne {{name}}",
@@ -2380,7 +2389,8 @@
     "coverButton": "Couverture",
     "pictureButton": "Image",
     "subdomainLive": "Sous-domaine connecté",
-    "subdomainNotYet": "Sous-domaine pas encore connecté"
+    "subdomainNotYet": "Sous-domaine pas encore connecté",
+    "restoreLabel": "Restaurer la section {{name}}"
   },
   "EmailSendersCard": {
     "title": "Expéditeurs d’e-mails",
