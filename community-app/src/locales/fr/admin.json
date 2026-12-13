@@ -203,6 +203,56 @@
     "filmmaker": "Filmmaker",
     "studio": "Studio"
   },
+  "ModulesViews": {
+    "viewBy": "Afficher par",
+    "views": {
+      "menu": "Groupe du menu",
+      "level": "Niveau",
+      "status": "État",
+      "recent": "Changements récents"
+    },
+    "levels": {
+      "core": "Socle",
+      "module": "Modules",
+      "feature": "Fonctions",
+      "connector": "Connecteurs",
+      "app": "Applications",
+      "lab": "Lab"
+    },
+    "levelHints": {
+      "core": "Toujours actifs, sans interrupteur. Les fonctions qui en dépendent sont listées dessous.",
+      "module": "Les grandes parties du site, chacune avec les fonctions plus petites qui en dépendent.",
+      "feature": "Des interrupteurs plus petits à l’intérieur d’un module.",
+      "connector": "Des services extérieurs qui ont besoin de clés ou de réglages enregistrés avant d’être activés.",
+      "app": "Des sites satellites gérés d’ici.",
+      "lab": "Des essais et de nouveaux looks. Désactivés tant que vous ne les essayez pas."
+    },
+    "core": {
+      "core_signin": "Connexion",
+      "core_profiles": "Profils et comptes",
+      "core_feed": "Accueil",
+      "core_spaces": "Espaces",
+      "core_guides": "Guides",
+      "core_admin": "Admin"
+    },
+    "featuresOf": "Fonctions de {{name}}",
+    "parentOff": "Sans effet tant que {{parent}} est désactivé.",
+    "status": {
+      "on": "Activé",
+      "off": "Désactivé",
+      "needsSetup": "À configurer",
+      "none": "Aucun."
+    },
+    "recent": {
+      "loading": "Chargement des changements récents…",
+      "empty": "Aucun interrupteur n’a encore été changé.",
+      "someone": "Quelqu’un",
+      "turnedOn": "{{who}} a activé {{module}}",
+      "turnedOff": "{{who}} a désactivé {{module}}",
+      "undo": "Annuler",
+      "undoLabel": "Annuler le changement de {{module}}"
+    }
+  },
   "ModulesPanel": {
     "communityTitle": "Modules de la communauté",
     "communityIntro": "Désactiver un module le masque pour tout le monde et conserve tout son contenu. Accueil, Salons, l’aperçu du Lab et Administration restent toujours actifs. « Qui peut l’utiliser » définit les niveaux qui ont accès à chaque module ; vous gardez toujours un accès complet.",

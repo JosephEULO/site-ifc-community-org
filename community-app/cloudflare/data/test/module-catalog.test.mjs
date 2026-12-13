@@ -110,3 +110,22 @@ test('catalog levels: codes, parents, core areas; a feature is effective only wh
   // A feature under a core area follows only its own switch.
   assert.equal(m.get('signin_linking').effective, m.get('signin_linking').on);
 });
+
+test('GET /admin/modules/changes: switch changes newest first, who made them, and an undo is just another change', async () => {
+  assert.equal((await w.call('/admin/modules/changes', { token: member })).status, 403);
+  await w.call('/admin/modules/polls', { method: 'POST', token: admin, body: { on: false } });
+  await w.call('/admin/modules/polls', { method: 'POST', token: admin, body: { on: true } }); // the undo
+  // An older row written before structured audit: read from its summary.
+  await w.db.prepare("insert into audit_log (actor_id, area, action, detail, summary, at) values (null, 'module', 'edit', '{}', 'Turned off live', '2026-01-01T00:00:00.000Z')").run();
+  // Not a switch change: skipped.
+  await w.db.prepare("insert into audit_log (actor_id, area, action, detail, summary) values (null, 'module', 'edit', '{}', 'Changed who can use Events')").run();
+  const r = await w.call('/admin/modules/changes', { token: admin });
+  assert.equal(r.status, 200);
+  const polls = r.body.filter((c) => c.module === 'polls');
+  assert.deepEqual(polls.map((c) => c.on), [true, false], 'newest first');
+  assert.equal(typeof polls[0].actor.name, 'string');
+  assert.ok(r.body.some((c) => c.module === 'live' && c.on === false && c.actor === null));
+  assert.ok(r.body.every((c) => typeof c.module === 'string' && typeof c.on === 'boolean'));
+  const row = await w.db.prepare("select before, after from audit_log where area = 'module' and summary = 'Turned off polls'").first();
+  assert.deepEqual([JSON.parse(row.before), JSON.parse(row.after)], [{ module: 'polls', on: true }, { module: 'polls', on: false }]);
+});

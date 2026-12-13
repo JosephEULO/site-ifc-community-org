@@ -325,7 +325,8 @@ test('the audit log: newest first, with who did each, before and after, sign-in 
   assert.deepEqual(changed.actor.profile_roles, []);
   const plain = log.find((r) => r.summary === 'Turned on events');
   assert.equal(plain.detail, null);
-  assert.equal(plain.before, null);
+  // Switch changes carry what they changed (Admin > Modules, Recently changed reads it).
+  assert.deepEqual([plain.before, plain.after], [{ module: 'events', on: false }, { module: 'events', on: true }]);
   assert.equal(typeof plain.id, 'number');
 });
 
