@@ -39,6 +39,20 @@ A remote D1 export blocks other queries to that database while it runs (Cloudfla
 production export pauses the live site's database for its duration: a few seconds at today's size, at 07:37 UTC.
 The media bucket `ifc-media-prod` is **not** covered by this backup.
 
+**Trigger (added 2026-12-13).** GitHub's scheduler has run this workflow hours late or not at all, so the production
+data Worker's 07:37 UTC cron (`backup-dispatch`) asks GitHub to run it through `workflow_dispatch`. The workflow's
+own schedule stays as a fallback. A second run the same UTC day finds today's complete copy in R2 and stops before
+exporting, so production is never paused twice; the workflow's `force` input takes another copy anyway. The Worker
+needs one secret, which the owner adds in Cloudflare (Workers, ifc-data-prod, Settings, Variables and Secrets):
+`GITHUB_BACKUP_DISPATCH_TOKEN`, a GitHub fine-grained personal access token with **Repository access: only
+JosephEULO/site-ifc-community-org** and **Repository permissions: Actions: Read and write** (nothing else; Metadata:
+Read is added by GitHub automatically). Without it the Worker's backup jobs do nothing.
+
+**Email alert (added 2026-12-13).** The same Worker's 10-minute cron (`backup-check`) records each successful
+`nightly-d1-backup` run in `backup_runs` (shown on Admin, Health) and, when the last success is more than 26 hours
+old, emails the Super Admin one "Site health alert" with the reason. It does not send again until a newer success is
+recorded. It asks GitHub only while the last recorded success is more than 24 hours old.
+
 **Freshness alert.** `.github/workflows/backup-freshness.yml` runs at 13:13 and 21:43 UTC. It lists R2 and fails
 when the newest copy of either database is older than 26 hours, incomplete (missing `SHA256SUMS` or the dump) or
 missing. It also opens the issue "Nightly D1 backup is stale", or comments on it if it is already open, and closes it

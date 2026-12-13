@@ -9,19 +9,31 @@
 # site's database for a few seconds at today's size; it runs at the quietest hour. backup-freshness.yml alerts when
 # the newest copy in R2 of either database is older than 26 hours.
 #
+# Trigger: GitHub's scheduler has run this hours late or not at all, so the production data Worker's 07:37 UTC cron
+# (backup-dispatch in cloudflare/data/src/modules/senders.js) asks GitHub to run it through workflow_dispatch, with the
+# Worker secret GITHUB_BACKUP_DISPATCH_TOKEN. The schedule below stays as a fallback. A second run the same UTC day
+# finds today's complete copy in R2 and stops before exporting (d1-backup.sh); the `force` input takes another copy.
+# The same Worker's 10-minute cron records successful runs and emails the Super Admin once if none in 26 hours.
+#
 # It does nothing, and finishes green with a notice, until all four secrets exist (the owner creates them):
 #   CLOUDFLARE_ACCOUNT_ID        already saved
 #   CLOUDFLARE_D1_BACKUP_TOKEN   API token with Account > D1 > Edit on this account only (export needs D1 Edit)
 #   R2_BACKUP_ACCESS_KEY_ID, R2_BACKUP_SECRET_ACCESS_KEY
-#                                R2 token with Object Read & Write on ifc-db-backups only (shared with nightly-backup)
+#                                R2 token with Object Read & Write on ifc-db-backups only
 # GitHub runs schedules only from main, so the schedule starts once this file is on main.
 # The export never goes to the log or to an artifact; the job prints counts and sizes only.
 name: nightly-d1-backup
 
 on:
   schedule:
-    - cron: '37 7 * * *' # 07:37 UTC (2:37 AM in New York in winter), the quietest hour
+    - cron: '37 7 * * *' # 07:37 UTC (2:37 AM in New York in winter), the quietest hour; fallback for the Worker's dispatch
   workflow_dispatch:
+    inputs:
+      force:
+        description: 'Take a copy even if today''s copy is already in R2'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -82,6 +94,7 @@ jobs:
           D1_DATABASE: ${{ matrix.database }}
           R2_BUCKET: ifc-db-backups
           RETENTION_DAYS: '14'
+          FORCE: ${{ inputs.force && '1' || '0' }}
         run: |
           export WRANGLER="$GITHUB_WORKSPACE/community-app/cloudflare/data/node_modules/.bin/wrangler"
           bash community-app/scripts/backup/d1-backup.sh
