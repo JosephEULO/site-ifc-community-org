@@ -11,7 +11,7 @@ import { getSpaces, isModuleOn, listAllMembers } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import {
   BASE_DOMAIN, CHAPTER_LANGUAGES, CHAPTER_MODULE_IDS, addCoordinator, chapterPreviewPath, chapterSiteUrl, draftOf, listChapters, moveChapter,
-  parentProblem, removeChapter, removeCoordinator, saveChapter, setChapterModule, setChapterParent, slugFor, timeZones, type Chapter, type ChapterDraft,
+  chapterPath, parentProblem, removeChapter, removeCoordinator, saveChapter, setChapterModule, setChapterParent, slugFor, timeZones, type Chapter, type ChapterDraft,
 } from '@/core/chapters';
 import { fmtNumber, languageMeta, useT } from '@/core/i18n';
 import { isSuperAdmin } from '@/core/permissions';
@@ -127,22 +127,23 @@ function ChapterModules({ chapter, onChanged }: { chapter: Chapter; onChanged: (
 }
 
 /**
- * Chapter hubs (Joey, Dec 13): which chapter this one is part of. One level only, so hubs-of-hubs and a chapter's own
- * local chapters aren't offered, and a hub can't be put under another.
+ * Chapter hubs (owner, Dec 13): which chapter this one is part of. A tree up to MAX_CHAPTER_DEPTH levels; its own
+ * chapters move with it. Offered: every chapter except itself and the chapters under it, and none that would make the
+ * tree too deep, each with its full path ("United Kingdom › London").
  */
 function ChapterParent({ chapter, list, onChanged }: { chapter: Chapter; list: Chapter[]; onChanged: () => void }) {
   const { t } = useT('admin');
   const { viewer } = useViewer();
   const [errors, setErrors] = useState<string[]>([]);
-  const isHub = list.some((c) => c.parentId === chapter.id);
-  const choices = list.filter((c) => c.id !== chapter.id && !parentProblem(list, chapter.id, c.id));
+  const choices = list.filter((c) => c.id !== chapter.id && !parentProblem(list, chapter.id, c.id))
+    .map((c) => ({ id: c.id, path: chapterPath(list, c) })).sort((a, b) => a.path.localeCompare(b.path));
   return (
     <div className="flex flex-col gap-1">
       <label className={`${labelClass} sm:max-w-md`}>{t('Chapters.parent')}
-        <select className={inputClass} value={chapter.parentId ?? ''} disabled={isHub} aria-label={t('Chapters.parentOf', { name: chapter.name })}
+        <select className={inputClass} value={chapter.parentId ?? ''} aria-label={t('Chapters.parentOf', { name: chapter.name })}
           onChange={async (e) => { setErrors([]); const r = await setChapterParent(viewer, chapter.id, e.target.value || null); if (!r.ok) setErrors(r.errors); onChanged(); }}>
           <option value="">{t('Chapters.noParent')}</option>
-          {choices.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          {choices.map((c) => <option key={c.id} value={c.id}>{c.path}</option>)}
         </select>
         <span className="normal-case tracking-normal text-xs font-normal text-muted">{t('Chapters.parentHint')}</span>
       </label>
@@ -233,7 +234,8 @@ export function ChaptersPanel() {
                   {(() => {
                     const hub = data.find((x) => x.id === c.parentId);
                     const n = data.filter((x) => x.parentId === c.id).length;
-                    return hub || n ? <p className="mt-0.5 text-xs text-tungsten">{hub ? t('Chapters.partOfName', { name: hub.name }) : t('Chapters.hubOf', { count: n, n: fmtNumber(n) })}</p> : null;
+                    const parts = [hub ? t('Chapters.partOfName', { name: chapterPath(data, hub) }) : '', n ? t('Chapters.hubOf', { count: n, n: fmtNumber(n) }) : ''].filter(Boolean);
+                    return parts.length ? <p className="mt-0.5 text-xs text-tungsten">{parts.join(' · ')}</p> : null;
                   })()}
                   <p className="mt-0.5 text-xs text-muted">
                     <span className={c.isOpen ? 'text-tungsten' : undefined}>{c.isOpen ? t('Chapters.isOpen') : t('Chapters.isClosed')}</span>

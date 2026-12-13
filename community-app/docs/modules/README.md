@@ -91,15 +91,23 @@ The header can only cut a caller off, never give it more access, so it needs no 
 
 ## Chapter hubs (`chapter_hubs`, `F-CHAPTER-HUBS`)
 
-A feature under **chapters** (so it is off while chapters is off). A wider chapter acts as a directory of the local chapters under it. This can be a state (New Jersey → Newark, Elizabeth) or a country (United Kingdom → London, France → Paris). Any chapter can be a hub; the rules are the same.
+A feature under **chapters** (so it is off while chapters is off). Chapters form a tree, up to **4 levels**: country, state, city, neighbourhood. For example, United Kingdom → London → East London, or New Jersey → Newark.
 
-- **Data.** `chapters.parent_id` (migration `0036_chapter_hubs.sql`) links a local chapter to its hub. It is set by the Super Admin only, in Admin › Chapters, through `POST /chapters/:id/parent` with `{ parentId }` (`null` clears it). Every change is logged.
-- **One level only.** A hub can't have a parent, and a chapter with chapters under it can't go under another, so there are no cycles. The data service (`setParent`) and the app (`parentProblem`) check the same rules.
-- **Membership is unchanged.** Areas may overlap, and a member can belong to the hub and to a local chapter.
-- **On.** A hub's page shows a "Local chapters" section (name, area, open or closed, members, link). Each local chapter shows "Part of New Jersey". The directory lists local chapters inside their hub's card.
-- **Off.** The data service sends `parent_id: null` to everyone but the Super Admin, and the app hides the sections and links. The stored links are kept.
+- **Data.** `chapters.parent_id` (migration `0036_chapter_hubs.sql`) links a chapter to the one above it. It is set by the Super Admin only, in Admin › Chapters, through `POST /chapters/:id/parent` with `{ parentId }` (`null` clears it). Every change is logged.
+- **Rules.** The data service (`parentRefusal` in `chapters.js`) and the app (`parentProblem` in `src/core/chapters/types.ts`) check the same rules:
+  - **No cycles.** A chapter can't go under itself, or under any chapter that is part of it. The `update` also re-checks this with a recursive query, in case two moves cross.
+  - **At most 4 levels** (`MAX_CHAPTER_DEPTH`). The parent's depth plus the height of the moving chapter's subtree can't pass 4.
+  - **Moving a chapter moves its whole subtree.** Its own chapters stay under it.
+  - **Archiving.** A chapter with live (unarchived) chapters under it is refused, with a message to move or archive them first. This was chosen over lifting them to the grandparent, so the tree never changes without a choice. Restoring brings the tree back as it was.
+- **Membership is unchanged.** Areas may overlap, and a member can belong to a chapter at every level.
+- **On.**
+  - A chapter's page shows **Local chapters**: the chapters directly under it, with name, area, open or closed, members and "3 local chapters" for those with chapters of their own.
+  - A chapter under others shows **Part of London › United Kingdom** (nearest first, each a link).
+  - The directory shows the tree inside each top-level chapter's card. Levels 3 and 4 fold on phones.
+  - The Admin picker lists each chapter by its full path, and only offers valid choices.
+- **Off.** The data service sends `parent_id: null` to everyone but the Super Admin, and the app hides the lists and breadcrumbs. The stored links are kept.
 - **Default.** On (a missing row reads as on). Nothing shows until a Super Admin puts a chapter under another.
-- **Tests.** `cloudflare/data/test/chapter-hubs.test.mjs` and `src/features/chapters/chapterHubs.ui.test.tsx`.
+- **Tests.** `cloudflare/data/test/chapter-hubs.test.mjs` and `src/features/chapters/chapterHubs.ui.test.tsx`. They use made-up chapters only.
 
 ## The CI tests that hold it together
 

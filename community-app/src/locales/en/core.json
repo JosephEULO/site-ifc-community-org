@@ -668,10 +668,10 @@
     "holdAdmin": "Only the Super Admin keeps members out or lets them back.",
     "areaOnly": "This chapter is for filmmakers in its area. Its coordinators can invite you.",
     "parentPick": "Pick a chapter from the list.",
-    "parentSelf": "A chapter can’t be part of itself.",
-    "parentNested": "{{name}} is already part of another chapter. Hubs are one level: pick a chapter that isn’t under one.",
-    "parentHasChildren": "{{name}} has local chapters under it, so it can’t go under another chapter.",
-    "adminParent": "Only the Super Admin can put a chapter under another."
+    "adminParent": "Only the Super Admin can put a chapter under another.",
+    "parentCycle": "A chapter can’t go under itself or under a chapter that is part of it.",
+    "parentTooDeep": "That would make the chapters more than {{max}} levels deep. Pick a chapter higher up, or move some of {{name}}’s chapters first.",
+    "archiveChildren": "{{name}} has local chapters under it. Move or archive them first."
   },
   "FilmDetails": {
     "genre": "Choose a genre from the list.",

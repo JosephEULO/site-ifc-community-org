@@ -179,13 +179,14 @@ export async function moveChapter(v: Viewer, chapterId: string, direction: 'up' 
   return ok(true);
 }
 
-/** Puts a chapter under a hub, or takes it out (null): the Super Admin, one level only (parentProblem). */
+/** Puts a chapter (and everything under it) under another, or takes it out (null): the Super Admin; no cycles, at most
+ *  MAX_CHAPTER_DEPTH levels (parentProblem). */
 export async function setChapterParent(v: Viewer, chapterId: string, parentId: string | null): Promise<WriteResult<true>> {
   if (!canManageChapters(v)) return no(t('core:Chapters.adminParent'));
   const r = rows.find((x) => x.id === chapterId);
   if (!r) return no(t('core:Chapters.notHere'));
   const problem = parentProblem(rows.map((x) => ({ id: x.id, name: x.name, parentId: x.parentId ?? null })), chapterId, parentId);
-  if (problem) return no(t(`core:Chapters.${problem.key}`, { name: problem.name ?? '' }));
+  if (problem) return no(t(`core:Chapters.${problem.key}`, { name: problem.name ?? '', max: problem.max ?? 0 }));
   if ((r.parentId ?? null) === parentId) return ok(true);
   const hub = rows.find((x) => x.id === (parentId ?? r.parentId));
   rows = rows.map((x) => (x.id === r.id ? { ...x, parentId } : x));
@@ -197,8 +198,10 @@ export async function removeChapter(v: Viewer, chapterId: string): Promise<Write
   if (!canManageChapters(v)) return no(t('core:Chapters.adminRemove'));
   const r = rows.find((x) => x.id === chapterId);
   if (!r) return no(t('core:Chapters.notHere'));
+  // As the data service: a chapter with chapters under it isn't taken away until they're moved or taken away first.
+  if (rows.some((x) => x.parentId === r.id)) return no(t('core:Chapters.archiveChildren', { name: r.name }));
   for (const c of coordinators.filter((x) => x.chapterId === r.id)) if (c.madeSpaceModerator) setSpaceModerator(r.spaceId, c.profileId, false);
-  rows = rows.filter((x) => x.id !== r.id).map((x) => (x.parentId === r.id ? { ...x, parentId: null } : x));
+  rows = rows.filter((x) => x.id !== r.id);
   members = members.filter((m) => m.chapterId !== r.id);
   coordinators = coordinators.filter((c) => c.chapterId !== r.id);
   access = access.filter((a) => a.chapterId !== r.id);

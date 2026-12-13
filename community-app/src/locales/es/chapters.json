@@ -109,6 +109,11 @@
   },
   "hubTitle": "Capítulos locales",
   "hubLabel": "Capítulos locales en {{name}}",
-  "partOf": "Forma parte de {{name}}",
-  "openTag": "Abierto"
+  "openTag": "Abierto",
+  "partOfLead": "Forma parte de",
+  "partOfNav": "Dónde está este capítulo",
+  "localCount_one": "{{n}} capítulo local",
+  "localCount_other": "{{n}} capítulos locales",
+  "moreLocal_one": "{{n}} capítulo local más",
+  "moreLocal_other": "{{n}} capítulos locales más"
 }

@@ -1,10 +1,12 @@
-// Chapter hubs (migration 0036; Joey, Dec 13, 2026): a statewide chapter lists the local chapters under it. One level only,
-// the Super Admin sets it, every change is logged, and switch chapter_hubs (under chapters) hides the link while off
-// without clearing it. Every chapter here is made up for the test: never a real one (and never the archived NYC chapter).
+// Chapter hubs (migration 0036; owner, Dec 13, 2026): chapters nest as a tree up to 4 levels (country, state, city,
+// neighbourhood), with no cycles; moving a chapter moves everything under it. The Super Admin sets it, every change is
+// logged, a chapter with live chapters under it isn't archived, and switch chapter_hubs (under chapters) hides the links
+// while off without clearing them. Every chapter here is made up: never a real one (and never the archived NYC chapter).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startWorker } from './helpers.mjs';
 import { sha256Hex } from '../src/actor.js';
+import { MAX_CHAPTER_DEPTH, depthOf, heightOf, parentRefusal, subtreeIds } from '../src/modules/chapters.js';
 
 let w, admin, ana;
 let n = 0;
@@ -34,102 +36,119 @@ async function chapter(slug, name) {
 const parentOf = async (who, id) => (await get(who, '/chapters')).body.find((c) => c.id === id)?.parent_id;
 const setParent = (who, id, parentId) => post(who, `/chapters/${id}/parent`, { parentId });
 
-let HUB, LOCAL_A, LOCAL_B, OTHER;
+let LAND, CITY, QUARTER, OTHER, SOLO;
+const words = (r) => [r.status, r.body.errors?.[0]];
 before(async () => {
   w = await startWorker({ bindings: { AUTH_SECRET: 'test-secret-that-is-long-enough-0123456789' } });
   admin = await person('super_admin');
   ana = await person();
   await setModule('chapters', true);
-  HUB = await chapter('teststatehub', 'Teststate Hub');
-  LOCAL_A = await chapter('testlocala', 'Testlocal A');
-  LOCAL_B = await chapter('testlocalb', 'Testlocal B');
+  LAND = await chapter('testlandia', 'Testlandia');
+  CITY = await chapter('testcity', 'Testcity');
+  QUARTER = await chapter('testquarter', 'Testquarter');
   OTHER = await chapter('testother', 'Testother');
+  SOLO = await chapter('testsolo', 'Testsolo');
 });
 after(() => w?.mf.dispose());
 
-test('the Super Admin puts a chapter under a hub; members see the link; it is logged', async () => {
-  assert.equal(await parentOf(ana, LOCAL_A), null, 'no hub to start');
-  assert.equal((await setParent(ana, LOCAL_A, HUB)).status, 403, 'members can’t');
-  assert.equal((await setParent(admin, LOCAL_A, HUB)).body, true);
-  assert.equal((await setParent(admin, LOCAL_B, HUB)).body, true);
-  assert.equal(await parentOf(ana, LOCAL_A), HUB);
-  const children = (await get(ana, '/chapters')).body.filter((c) => c.parent_id === HUB).map((c) => c.id).sort();
-  assert.deepEqual(children, [LOCAL_A, LOCAL_B].sort(), 'the hub’s local chapters, from the list');
-  assert.equal((await get(ana, '/chapters/slug/testlocala')).body.parent_id, HUB, 'one chapter’s page has it too');
-  assert.equal((await audits('Put the Testlocal A chapter under Teststate Hub')).length, 1);
-  assert.equal((await setParent(admin, LOCAL_A, HUB)).body, true, 'again changes nothing');
-  assert.equal((await audits('Put the Testlocal A chapter under Teststate Hub')).length, 1);
+test('the tree rules as plain helpers', () => {
+  const rows = [{ id: 'a' }, { id: 'b', parent_id: 'a' }, { id: 'c', parent_id: 'b' }, { id: 'd' }, { id: 'e', parent_id: 'd' }];
+  assert.deepEqual([...subtreeIds(rows, 'a')], ['a', 'b', 'c']);
+  assert.deepEqual([depthOf(rows, 'a'), depthOf(rows, 'c'), heightOf(rows, 'a'), heightOf(rows, 'c')], [1, 3, 3, 1]);
+  assert.equal(MAX_CHAPTER_DEPTH, 4);
+  assert.match(parentRefusal(rows, 'a', 'c'), /under itself/);
+  assert.equal(parentRefusal(rows, 'e', 'c'), null, '3 + 1 = 4 levels is fine');
+  assert.match(parentRefusal(rows, 'd', 'c'), /more than 4 levels/, 'd brings e: 3 + 2 = 5');
 });
 
-test('one level only: no hub under a local chapter, no hub under another, not itself, only real chapters', async () => {
-  const words = (r) => [r.status, r.body.errors?.[0]];
-  assert.deepEqual(words(await setParent(admin, OTHER, LOCAL_A)),
-    [400, 'Testlocal A is already part of another chapter. Hubs are one level: pick a chapter that isn’t under one.']);
-  assert.deepEqual(words(await setParent(admin, HUB, OTHER)), [400, 'Teststate Hub has local chapters under it, so it can’t go under another chapter.']);
-  assert.deepEqual(words(await setParent(admin, OTHER, OTHER)), [400, 'A chapter can’t be part of itself.']);
+test('a 3-level chain: Testlandia > Testcity > Testquarter; members see the links; logged; members can’t set them', async () => {
+  assert.equal(await parentOf(ana, CITY), null, 'no hub to start');
+  assert.equal((await setParent(ana, CITY, LAND)).status, 403);
+  assert.equal((await setParent(admin, CITY, LAND)).body, true);
+  assert.equal((await setParent(admin, QUARTER, CITY)).body, true);
+  assert.deepEqual([await parentOf(ana, CITY), await parentOf(ana, QUARTER)], [LAND, CITY]);
+  assert.equal((await get(ana, '/chapters/slug/testquarter')).body.parent_id, CITY, 'one chapter’s page has it too');
+  assert.equal((await audits('Put the Testcity chapter under Testlandia')).length, 1);
+  assert.equal((await setParent(admin, CITY, LAND)).body, true, 'again changes nothing');
+  assert.equal((await audits('Put the Testcity chapter under Testlandia')).length, 1);
+});
+
+test('cycles are refused: not under itself, not under a chapter that is part of it', async () => {
+  const cycle = [400, 'A chapter can’t go under itself or under a chapter that is part of it.'];
+  assert.deepEqual(words(await setParent(admin, LAND, LAND)), cycle);
+  assert.deepEqual(words(await setParent(admin, LAND, CITY)), cycle);
+  assert.deepEqual(words(await setParent(admin, LAND, QUARTER)), cycle, 'a grandchild too');
   assert.deepEqual(words(await setParent(admin, OTHER, crypto.randomUUID())), [400, 'Pick a chapter from the list.']);
   assert.deepEqual(words(await setParent(admin, OTHER, 'not-an-id')), [400, 'Pick a chapter from the list.']);
-  // No cycle: the hub has no parent, and nothing was written by the refusals.
-  assert.equal(await parentOf(admin, HUB), null);
+  assert.equal(await parentOf(admin, LAND), null, 'nothing was written');
+});
+
+test('the depth cap: 4 levels, counting everything that moves', async () => {
+  assert.equal((await setParent(admin, SOLO, QUARTER)).body, true, 'level 4 is allowed');
+  const deeper = await chapter('testdeeper', 'Testdeeper');
+  assert.deepEqual(words(await setParent(admin, deeper, SOLO)),
+    [400, 'That would make the chapters more than 4 levels deep. Pick a chapter higher up, or move some of Testdeeper’s chapters first.']);
+  // Testother with Testdeeper under it spans 2 levels: under Testcity (level 2) makes 4, under Testquarter (level 3) makes 5.
+  assert.equal((await setParent(admin, deeper, OTHER)).body, true);
+  assert.equal((await setParent(admin, OTHER, CITY)).body, true, '2 + 2 = 4');
+  assert.equal((await setParent(admin, OTHER, null)).body, true);
+  assert.equal((await setParent(admin, OTHER, QUARTER)).status, 400, '3 + 2 = 5');
   assert.equal(await parentOf(admin, OTHER), null);
+  await setParent(admin, deeper, null);
+  await setParent(admin, SOLO, null);
 });
 
-test('an archived chapter can’t become a hub', async () => {
-  const gone = await chapter('testarchived', 'Testarchived');
-  await post(admin, `/chapters/${gone}/archive`);
-  assert.equal((await setParent(admin, OTHER, gone)).status, 400);
-  assert.equal(await parentOf(admin, OTHER), null);
+test('moving a chapter moves its whole subtree', async () => {
+  // Testcity (with Testquarter under it) moves from Testlandia to Testother; Testquarter stays under Testcity.
+  assert.equal((await setParent(admin, CITY, OTHER)).body, true);
+  assert.deepEqual([await parentOf(ana, CITY), await parentOf(ana, QUARTER)], [OTHER, CITY]);
+  assert.equal((await audits('Put the Testcity chapter under Testother')).length, 1);
+  assert.equal((await setParent(admin, CITY, LAND)).body, true, 'and back');
 });
 
-test('clearing the hub takes the chapter out, logged', async () => {
-  assert.equal((await setParent(admin, LOCAL_B, null)).body, true);
-  assert.equal(await parentOf(ana, LOCAL_B), null);
-  assert.equal((await audits('Took the Testlocal B chapter out of Teststate Hub')).length, 1);
-  assert.equal((await setParent(admin, LOCAL_B, null)).body, true, 'already out: nothing to do');
-  assert.equal((await audits('Took the Testlocal B chapter out of Teststate Hub')).length, 1);
-  assert.equal((await setParent(admin, LOCAL_B, HUB)).body, true, 'and back under it');
+test('clearing the parent takes the chapter (and its chapters) out, logged', async () => {
+  assert.equal((await setParent(admin, CITY, null)).body, true);
+  assert.deepEqual([await parentOf(ana, CITY), await parentOf(ana, QUARTER)], [null, CITY]);
+  assert.equal((await audits('Took the Testcity chapter out of Testlandia')).length, 1);
+  assert.equal((await setParent(admin, CITY, null)).body, true, 'already out: nothing to do');
+  assert.equal((await audits('Took the Testcity chapter out of Testlandia')).length, 1);
+  assert.equal((await setParent(admin, CITY, LAND)).body, true);
 });
 
-test('switch chapter_hubs: on with no row; off hides the link from members and keeps it; on shows it again', async () => {
+test('archiving: refused while live chapters are under it; an archived chapter can’t be picked as a parent', async () => {
+  assert.deepEqual(words(await post(admin, `/chapters/${CITY}/archive`)), [400, 'Testcity has local chapters under it. Move or archive them first.']);
+  assert.equal((await post(admin, `/chapters/${CITY}/remove`)).status, 400, 'the older route too');
+  assert.equal((await get(admin, '/chapters')).body.find((c) => c.id === CITY).archived_at, null);
+  // Archive the child first, then the parent goes.
+  assert.equal((await post(admin, `/chapters/${QUARTER}/archive`)).body, true);
+  assert.equal((await post(admin, `/chapters/${CITY}/archive`)).body, true);
+  assert.equal((await setParent(admin, SOLO, CITY)).status, 400, 'archived: not a parent');
+  await post(admin, `/chapters/${CITY}/restore`);
+  await post(admin, `/chapters/${QUARTER}/restore`);
+  assert.deepEqual([await parentOf(ana, CITY), await parentOf(ana, QUARTER)], [LAND, CITY], 'restored with the tree as it was');
+});
+
+test('switch chapter_hubs: on with no row; off hides the links from members and keeps them; on shows them again', async () => {
   await setModule('chapter_hubs', null);
-  assert.equal(await parentOf(ana, LOCAL_A), HUB, 'a missing row reads as on');
+  assert.equal(await parentOf(ana, CITY), LAND, 'a missing row reads as on');
   await setModule('chapter_hubs', false);
-  assert.equal(await parentOf(ana, LOCAL_A), null, 'hidden from members');
-  assert.equal((await get(ana, '/chapters/slug/testlocala')).body.parent_id, null);
-  assert.equal(await parentOf(admin, LOCAL_A), HUB, 'the Super Admin still sees it, to manage it');
-  assert.equal((await w.db.prepare('select parent_id from chapters where id = ?1').bind(LOCAL_A).first()).parent_id, HUB, 'kept');
+  assert.deepEqual([await parentOf(ana, CITY), await parentOf(ana, QUARTER)], [null, null], 'hidden from members');
+  assert.equal((await get(ana, '/chapters/slug/testquarter')).body.parent_id, null);
+  assert.equal(await parentOf(admin, QUARTER), CITY, 'the Super Admin still sees it, to manage it');
+  assert.equal((await w.db.prepare('select parent_id from chapters where id = ?1').bind(QUARTER).first()).parent_id, CITY, 'kept');
   await setModule('chapter_hubs', true);
-  assert.equal(await parentOf(ana, LOCAL_A), HUB);
-  // It folds under chapters: with chapters off, members see no chapters at all, and the switch reads off.
+  assert.equal(await parentOf(ana, QUARTER), CITY);
+  // It folds under chapters: with chapters off, members see no chapters at all.
   await setModule('chapters', false);
   assert.deepEqual((await get(ana, '/chapters')).body, []);
   await setModule('chapters', true);
   await setModule('chapter_hubs', null);
 });
 
-test('membership is unchanged: a member joins the hub and a local chapter', async () => {
-  await w.db.batch([HUB, LOCAL_A].map((id) => w.db.prepare("insert into chapter_access (chapter_id, profile_id, allowed, set_at, set_by) values (?1, ?2, 1, ?3, ?4)")
+test('membership is unchanged: a member joins the country, the city and the quarter', async () => {
+  await w.db.batch([LAND, CITY, QUARTER].map((id) => w.db.prepare('insert into chapter_access (chapter_id, profile_id, allowed, set_at, set_by) values (?1, ?2, 1, ?3, ?4)')
     .bind(id, ana.id, new Date().toISOString(), admin.id)));
-  assert.equal((await post(ana, `/chapters/${HUB}/join`)).body, true);
-  assert.equal((await post(ana, `/chapters/${LOCAL_A}/join`)).body, true);
+  for (const id of [LAND, CITY, QUARTER]) assert.equal((await post(ana, `/chapters/${id}/join`)).body, true);
   const list = (await get(ana, '/chapters')).body;
-  assert.deepEqual([HUB, LOCAL_A].map((id) => list.find((c) => c.id === id).joined), [true, true]);
-});
-
-test('a country hub with city chapters under it, the same one-level rule (made-up country and cities)', async () => {
-  const country = await chapter('testlandia', 'Testlandia');
-  const cityA = await chapter('testcitya', 'Testcity A');
-  const cityB = await chapter('testcityb', 'Testcity B');
-  await post(admin, `/chapters/${country}/areas`, { countryCode: 'ZZ', region: '', city: '' });
-  await post(admin, `/chapters/${cityA}/areas`, { countryCode: 'ZZ', region: 'Testshire', city: 'Testcity A' });
-  for (const c of [cityA, cityB]) assert.equal((await setParent(admin, c, country)).body, true);
-  const list = (await get(ana, '/chapters')).body;
-  assert.deepEqual(list.filter((c) => c.parent_id === country).map((c) => c.name).sort(), ['Testcity A', 'Testcity B']);
-  // A city can't take chapters under it while it's under the country, and the country can't go under a state hub.
-  assert.equal((await setParent(admin, OTHER, cityA)).status, 400);
-  assert.equal((await setParent(admin, country, HUB)).status, 400);
-  // Areas overlap (the country covers the city): both keep their own areas.
-  const areas = (id) => list.find((c) => c.id === id).areas.map((a) => [a.country_code, a.region, a.city]);
-  assert.deepEqual(areas(country), [['ZZ', '', '']]);
-  assert.deepEqual(areas(cityA), [['ZZ', 'Testshire', 'Testcity A']]);
+  assert.deepEqual([LAND, CITY, QUARTER].map((id) => list.find((c) => c.id === id).joined), [true, true, true]);
 });

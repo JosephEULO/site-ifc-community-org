@@ -1,7 +1,9 @@
 /**
- * Chapter hubs (Joey, Dec 13, 2026): a statewide chapter lists the local chapters under it, each local chapter links back,
- * the directory groups them, and the Super Admin sets it in Admin > Chapters. One level only. Switch chapter_hubs off:
- * hidden, and the links kept. Every chapter here is made up for the test.
+ * Chapter hubs (owner, Dec 13, 2026): chapters nest as a tree up to 4 levels (country, state, city, neighbourhood). A
+ * chapter's page lists the chapters directly under it, each with how many are under that one; a chapter under others
+ * shows "Part of London › United Kingdom"; the directory shows the tree; the Super Admin sets it in Admin > Chapters.
+ * No cycles, no deeper than 4, a chapter with chapters under it isn't removed. Switch chapter_hubs off: hidden, and the
+ * links kept. Every chapter here is made up for the test.
  */
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -12,7 +14,9 @@ import { routes } from '@/app/router';
 import { buildViewer } from '@/core/api/mockApi';
 import { adminStore } from '@/core/api/adminStore';
 import { useSession } from '@/core/auth/session';
-import { groupByHub, listChapters, parentProblem, saveChapter, setChapterParent, type Chapter } from '@/core/chapters';
+import {
+  ancestorsOf, chapterPath, chapterTree, depthOf, heightOf, listChapters, parentProblem, removeChapter, saveChapter, setChapterParent, type Chapter,
+} from '@/core/chapters';
 import { TESTVILLE_DRAFT } from '@/test/chapterFixtures';
 
 const W = { timeout: 8000 };
@@ -27,114 +31,118 @@ async function made(slug: string, name: string): Promise<Chapter> {
   if (!r.ok) throw new Error(r.errors.join(' '));
   return r.value;
 }
-/** Testhub with Testtown A and Testtown B under it, and Testlone on its own; all open, chapters on. */
-async function hubs(extra: Record<string, boolean> = {}) {
+const under = async (child: Chapter, parent: Chapter) => expect(await setChapterParent(admin(), child.id, parent.id)).toEqual({ ok: true, value: true });
+/** Testlandia > Testcity > Testquarter, a second city under Testlandia, and Testlone on its own; all open, chapters on. */
+async function tree(extra: Record<string, boolean> = {}) {
   adminStore.replaceModules({ chapters: true, ...extra });
-  const hub = await made('testhub', 'Testhub');
-  const a = await made('testtowna', 'Testtown A');
-  const b = await made('testtownb', 'Testtown B');
+  const land = await made('testlandia', 'Testlandia');
+  const city = await made('testcity', 'Testcity');
+  const quarter = await made('testquarter', 'Testquarter');
+  const city2 = await made('testcitytwo', 'Testcity Two');
   const lone = await made('testlone', 'Testlone');
-  for (const c of [a, b]) expect(await setChapterParent(admin(), c.id, hub.id)).toEqual({ ok: true, value: true });
-  return { hub, a, b, lone };
+  await under(city, land);
+  await under(quarter, city);
+  await under(city2, land);
+  return { land, city, quarter, city2, lone };
 }
+const parentOf = async (id: string) => (await listChapters(member())).find((c) => c.id === id)?.parentId;
 
 afterEach(() => cleanup());
 
 describe('chapter hubs: the rules', () => {
-  it('lets the Super Admin set and clear a hub, one level only, and nobody else', async () => {
-    const { hub, a, b, lone } = await hubs();
-    const parentOf = async (id: string) => (await listChapters(member())).find((c) => c.id === id)?.parentId;
-    expect(await parentOf(a.id)).toBe(hub.id);
-    expect(await setChapterParent(member(), lone.id, hub.id)).toEqual({ ok: false, errors: ['Only the Super Admin can put a chapter under another.'] });
-    expect(await setChapterParent(admin(), lone.id, a.id)).toEqual({ ok: false, errors: ['Testtown A is already part of another chapter. Hubs are one level: pick a chapter that isn’t under one.'] });
-    expect(await setChapterParent(admin(), hub.id, lone.id)).toEqual({ ok: false, errors: ['Testhub has local chapters under it, so it can’t go under another chapter.'] });
-    expect(await setChapterParent(admin(), lone.id, lone.id)).toEqual({ ok: false, errors: ['A chapter can’t be part of itself.'] });
-    expect(await setChapterParent(admin(), lone.id, 'chapter-nope')).toEqual({ ok: false, errors: ['Pick a chapter from the list.'] });
-    expect(await setChapterParent(admin(), b.id, null)).toEqual({ ok: true, value: true });
-    expect(await parentOf(b.id)).toBeNull();
-    expect(adminStore.audit().at(-1)).toMatchObject({ area: 'site', summary: 'Took the Testtown B chapter out of Testhub' });
+  it('the tree helpers: ancestors, depth, height, path, tree', () => {
+    const c = (id: string, parentId: string | null = null) => ({ id, name: id, parentId }) as Chapter;
+    const list = [c('uk'), c('london', 'uk'), c('chi'), c('east', 'london'), c('orphan', 'hidden')];
+    expect(ancestorsOf(list, list[3]!).map((x) => x.id)).toEqual(['london', 'uk']);
+    expect([depthOf(list, 'east'), heightOf(list, 'uk'), heightOf(list, 'east')]).toEqual([3, 3, 1]);
+    expect(chapterPath(list, list[3]!)).toBe('uk › london › east');
+    const shape = (n: ReturnType<typeof chapterTree>): unknown => n.map((x) => [x.chapter.id, shape(x.children)]);
+    expect(shape(chapterTree(list))).toEqual([['uk', [['london', [['east', []]]]]], ['chi', []], ['orphan', []]]);
   });
 
-  it('groups the directory under hubs, and a hub the reader can’t see leaves its chapters standing alone', () => {
-    const c = (id: string, parentId: string | null = null) => ({ id, name: id, parentId }) as Chapter;
-    const list = [c('nj'), c('newark', 'nj'), c('chi'), c('elizabeth', 'nj'), c('orphan', 'hidden')];
-    expect(groupByHub(list).map((g) => [g.chapter.id, g.children.map((x) => x.id)])).toEqual([
-      ['nj', ['newark', 'elizabeth']], ['chi', []], ['orphan', []],
-    ]);
-    expect(parentProblem(list, 'chi', 'nj')).toBeNull();
-    expect(parentProblem(list, 'chi', null)).toBeNull();
+  it('a 3-level chain; the Super Admin only; cycles and the depth cap refused; a move takes the subtree', async () => {
+    const { land, city, quarter, lone } = await tree();
+    expect([await parentOf(city.id), await parentOf(quarter.id)]).toEqual([land.id, city.id]);
+    expect(await setChapterParent(member(), lone.id, land.id)).toEqual({ ok: false, errors: ['Only the Super Admin can put a chapter under another.'] });
+    const cycle = { ok: false, errors: ['A chapter can’t go under itself or under a chapter that is part of it.'] };
+    expect(await setChapterParent(admin(), land.id, land.id)).toEqual(cycle);
+    expect(await setChapterParent(admin(), land.id, quarter.id)).toEqual(cycle);
+    expect(await setChapterParent(admin(), lone.id, 'chapter-nope')).toEqual({ ok: false, errors: ['Pick a chapter from the list.'] });
+    // Level 4 is fine; a fifth level is refused, counting what moves with the chapter.
+    await under(lone, quarter);
+    const deep = await made('testdeep', 'Testdeep');
+    expect(await setChapterParent(admin(), deep.id, lone.id)).toEqual({ ok: false,
+      errors: ['That would make the chapters more than 4 levels deep. Pick a chapter higher up, or move some of Testdeep’s chapters first.'] });
+    const top = await made('testtop', 'Testtop');
+    expect(parentProblem(await listChapters(admin()), city.id, top.id)).toBeNull();
+    // Moving Testcity takes Testquarter with it.
+    expect(await setChapterParent(admin(), lone.id, null)).toEqual({ ok: true, value: true });
+    await under(city, top);
+    expect([await parentOf(city.id), await parentOf(quarter.id)]).toEqual([top.id, city.id]);
+    expect(adminStore.audit().at(-1)).toMatchObject({ area: 'site', summary: 'Put the Testcity chapter under Testtop' });
+  });
+
+  it('won’t remove a chapter while chapters are under it', async () => {
+    const { city, quarter } = await tree();
+    expect(await removeChapter(admin(), city.id)).toEqual({ ok: false, errors: ['Testcity has local chapters under it. Move or archive them first.'] });
+    expect(await removeChapter(admin(), quarter.id)).toEqual({ ok: true, value: true });
+    expect(await removeChapter(admin(), city.id)).toEqual({ ok: true, value: true });
   });
 });
 
 describe('chapter hubs: the pages', () => {
-  it('shows a hub’s local chapters above its content, and each local chapter links back', { timeout: 20000 }, async () => {
-    await hubs();
+  it('lists the chapters directly under one, each with its own count, and a breadcrumb back up', { timeout: 20000 }, async () => {
+    await tree();
     useSession.setState({ accountId: 'member' });
-    renderAt('/chapters/testhub');
+    renderAt('/chapters/testlandia');
     const section = await screen.findByRole('region', { name: 'Local chapters' }, W);
-    const list = within(section).getByRole('list', { name: 'Local chapters in Testhub' });
-    expect(within(list).getAllByRole('link').map((l) => l.textContent)).toEqual(['Testtown A', 'Testtown B']);
-    expect(list).toHaveTextContent('Testtown A, TS · Open · 0 members');
+    const list = within(section).getByRole('list', { name: 'Local chapters in Testlandia' });
+    expect(within(list).getAllByRole('link').map((l) => l.textContent)).toEqual(['Testcity', 'Testcity Two']);
+    expect(list).toHaveTextContent('Testcity, TS · Open · 0 members · 1 local chapter');
     cleanup();
-    renderAt('/chapters/testtowna');
-    expect(await screen.findByRole('link', { name: 'Part of Testhub' }, W)).toHaveAttribute('href', '/chapters/testhub');
+    renderAt('/chapters/testquarter');
+    const trail = await screen.findByRole('navigation', { name: 'Where this chapter sits' }, W);
+    expect(trail).toHaveTextContent('Part of Testcity › Testlandia');
+    expect(within(trail).getAllByRole('link').map((l) => l.getAttribute('href'))).toEqual(['/chapters/testcity', '/chapters/testlandia']);
   });
 
-  it('groups local chapters inside their hub’s card in the directory', { timeout: 20000 }, async () => {
-    await hubs();
+  it('shows the tree in the directory, inside the top-level chapter’s card', { timeout: 20000 }, async () => {
+    await tree();
     useSession.setState({ accountId: 'member' });
     renderAt('/chapters');
     const all = await screen.findByRole('list', { name: 'All chapters' }, W);
     const headings = within(all).getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
-    expect(headings).toContain('Testhub');
-    expect(headings).not.toContain('Testtown A');
-    expect(within(all).getByRole('list', { name: 'Local chapters in Testhub' })).toHaveTextContent('Testtown B');
+    expect(headings).toEqual(expect.arrayContaining(['Testlandia', 'Testlone']));
+    expect(headings).not.toContain('Testcity');
+    const land = within(all).getByRole('list', { name: 'Local chapters in Testlandia' });
+    expect(within(land).getByRole('list', { name: 'Local chapters in Testcity' })).toHaveTextContent('Testquarter');
   });
 
-  it('hides the hub section and the Part of link while chapter_hubs is off, and keeps the links', { timeout: 20000 }, async () => {
-    const { hub, a } = await hubs({ chapter_hubs: false });
+  it('hides the lists and the breadcrumb while chapter_hubs is off, and keeps the links', { timeout: 20000 }, async () => {
+    const { city, quarter } = await tree({ chapter_hubs: false });
     useSession.setState({ accountId: 'member' });
-    renderAt('/chapters/testhub');
-    expect(await screen.findByRole('heading', { name: 'Testhub', level: 1 }, W)).toBeInTheDocument();
+    renderAt('/chapters/testcity');
+    expect(await screen.findByRole('heading', { name: 'Testcity', level: 1 }, W)).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Local chapters' })).not.toBeInTheDocument();
-    cleanup();
-    renderAt('/chapters/testtowna');
-    expect(await screen.findByRole('heading', { name: 'Testtown A', level: 1 }, W)).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Part of Testhub' })).not.toBeInTheDocument();
-    expect((await listChapters(member())).find((c) => c.id === a.id)?.parentId).toBeNull();
-    expect((await listChapters(admin())).find((c) => c.id === a.id)?.parentId).toBe(hub.id);
+    expect(screen.queryByRole('navigation', { name: 'Where this chapter sits' })).not.toBeInTheDocument();
+    expect(await parentOf(quarter.id)).toBeNull();
+    expect((await listChapters(admin())).find((c) => c.id === quarter.id)?.parentId).toBe(city.id);
   });
 
-  it('works for a country hub with city chapters (made-up country and cities)', { timeout: 20000 }, async () => {
-    adminStore.replaceModules({ chapters: true });
-    const country = await made('testlandia', 'Testlandia');
-    const city = await made('testcitya', 'Testcity A');
-    expect(await setChapterParent(admin(), city.id, country.id)).toEqual({ ok: true, value: true });
-    expect(await setChapterParent(admin(), country.id, (await made('testlone', 'Testlone')).id)).toMatchObject({ ok: false });
-    useSession.setState({ accountId: 'member' });
-    renderAt('/chapters/testlandia');
-    const section = await screen.findByRole('region', { name: 'Local chapters' }, W);
-    expect(within(section).getByRole('link', { name: 'Testcity A' })).toHaveAttribute('href', '/chapters/testcitya');
-    cleanup();
-    renderAt('/chapters/testcitya');
-    expect(await screen.findByRole('link', { name: 'Part of Testlandia' }, W)).toBeInTheDocument();
-  });
-
-  it('lets the Super Admin put a chapter under a hub in Admin, Chapters', { timeout: 20000 }, async () => {
-    await hubs();
+  it('lets the Super Admin pick a parent in Admin, Chapters, with full paths and no invalid choices', { timeout: 20000 }, async () => {
+    await tree();
     useSession.setState({ accountId: 'admin' });
     const user = userEvent.setup();
     renderAt('/admin?tab=chapters');
     const panel = await screen.findByRole('region', { name: 'Chapters' }, W);
-    const pick = await within(panel).findByLabelText('Part of, for Testlone', undefined, W);
-    // Only hubs and lone chapters are offered: not Testtown A or B (already under a hub), not Testlone itself.
-    const offered = within(pick).getAllByRole('option').map((o) => o.textContent);
-    expect(offered).toContain('Testhub');
-    expect(offered).not.toContain('Testtown A');
-    expect(offered).not.toContain('Testlone');
-    expect(within(panel).getByLabelText('Part of, for Testhub')).toBeDisabled();
-    await user.selectOptions(pick, 'Testhub');
-    await waitFor(() => expect(adminStore.audit().at(-1)).toMatchObject({ area: 'site', summary: 'Put the Testlone chapter under Testhub' }), W);
-    expect(await within(panel).findByText('Hub for 3 chapters', undefined, W)).toBeInTheDocument();
+    const forCity = await within(panel).findByLabelText('Part of, for Testcity', undefined, W);
+    const offered = within(forCity).getAllByRole('option').map((o) => o.textContent);
+    expect(offered).toContain('Testlandia › Testcity Two');
+    expect(offered).not.toContain('Testlandia › Testcity › Testquarter'); // its own chapter: a cycle
+    expect(offered).not.toContain('Testcity');
+    const forLone = within(panel).getByLabelText('Part of, for Testlone');
+    await user.selectOptions(forLone, 'Testlandia › Testcity › Testquarter');
+    await waitFor(() => expect(adminStore.audit().at(-1)).toMatchObject({ area: 'site', summary: 'Put the Testlone chapter under Testquarter' }), W);
+    expect(await within(panel).findByText('Part of Testlandia › Testcity › Testquarter', undefined, W)).toBeInTheDocument();
   });
 });

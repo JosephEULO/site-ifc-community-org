@@ -109,6 +109,11 @@
   },
   "hubTitle": "Local chapters",
   "hubLabel": "Local chapters in {{name}}",
-  "partOf": "Part of {{name}}",
-  "openTag": "Open"
+  "openTag": "Open",
+  "partOfLead": "Part of",
+  "partOfNav": "Where this chapter sits",
+  "localCount_one": "{{n}} local chapter",
+  "localCount_other": "{{n}} local chapters",
+  "moreLocal_one": "{{n}} more local chapter",
+  "moreLocal_other": "{{n}} more local chapters"
 }

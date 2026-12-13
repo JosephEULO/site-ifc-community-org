@@ -1143,7 +1143,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "chapter_hubs",
       "label": "Chapter hubs",
-      "description": "A statewide chapter (New Jersey) lists the local chapters under it (Newark, Elizabeth), and each local chapter says which one it is part of. You put a chapter under a hub in Admin, Chapters. Membership doesn’t change: a member can belong to the hub and a local chapter. Off: the lists and links are hidden and the links you set are kept. Starts on; nothing shows until you put a chapter under another.",
+      "description": "Chapters nest up to four levels (country, state, city, neighbourhood): United Kingdom lists London, and London lists East London. Each chapter lists the local chapters under it and says what it is part of. You put a chapter under another in Admin, Chapters. Membership doesn’t change: a member can belong to the wider chapter and a local one. Off: the lists and links are hidden and the links you set are kept. Starts on; nothing shows until you put a chapter under another.",
       "group": "rooms_events",
       "defaultOn": true,
       "optIn": false,

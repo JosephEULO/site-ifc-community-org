@@ -758,7 +758,7 @@
     },
     "chapter_hubs": {
       "label": "Antennes régionales",
-      "description": "Une antenne régionale (New Jersey) liste les antennes locales qui en dépendent (Newark, Elizabeth), et chaque antenne locale indique de laquelle elle fait partie. Vous placez une antenne sous une autre dans Admin, Antennes. L’adhésion ne change pas : un membre peut appartenir à l’antenne régionale et à une antenne locale. Désactivé : les listes et les liens sont masqués et les liens définis sont conservés. Activé au départ ; rien ne s’affiche tant que vous n’avez pas placé une antenne sous une autre."
+      "description": "Les antennes s’imbriquent sur quatre niveaux au plus (pays, région, ville, quartier) : United Kingdom liste London, et London liste East London. Chaque antenne liste les antennes locales qui en dépendent et indique de laquelle elle fait partie. Vous placez une antenne sous une autre dans Admin, Antennes. L’adhésion ne change pas : un membre peut appartenir à l’antenne plus large et à une antenne locale. Désactivé : les listes et les liens sont masqués et les liens définis sont conservés. Activé au départ ; rien ne s’affiche tant que vous n’avez pas placé une antenne sous une autre."
     }
   },
   "spaceModules": {
@@ -2318,7 +2318,7 @@
     "guestModuleOff": "L’aperçu invité est désactivé : les invités ne voient que la page d’accueil de chaque antenne.",
     "parent": "Fait partie de",
     "noParent": "Ne fait partie d’aucune autre antenne",
-    "parentHint": "Placez une antenne locale sous une antenne régionale (New Jersey). Un seul niveau : une antenne qui a des antennes en dessous ne peut pas aller sous une autre.",
+    "parentHint": "Placez une antenne sous une antenne plus large : une ville sous sa région ou son pays, un quartier sous sa ville. Ses propres antennes la suivent. Jusqu’à 4 niveaux.",
     "parentOf": "Fait partie de, pour {{name}}",
     "partOfName": "Fait partie de {{name}}",
     "hubOf_one": "Regroupe {{n}} antenne",

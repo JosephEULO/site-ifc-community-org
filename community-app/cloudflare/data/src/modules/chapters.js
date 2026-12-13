@@ -410,6 +410,11 @@ async function setChapterArchived(env, actor, params, archived) {
   const v = await viewerOf(env, actor);
   const c = await loadChapter(env, params.id);
   if (Boolean(c.archived_at) === archived) return json(true);
+  // Chapter hubs: a chapter with live chapters under it isn't archived; they're moved or archived first (owner's choice
+  // between refusing and lifting them to the grandparent, Dec 13: refusing, so the tree never changes without a choice).
+  if (archived && (await env.DB.prepare('select 1 from chapters where parent_id = ?1 and archived_at is null').bind(c.id).first())) {
+    refuse(`${c.name} has local chapters under it. Move or archive them first.`);
+  }
   const now = nowIso();
   await env.DB.batch([
     env.DB.prepare('update chapters set archived_at = ?2, updated_at = ?3, updated_by = ?4 where id = ?1')
@@ -419,9 +424,47 @@ async function setChapterArchived(env, actor, params, archived) {
   return json(true);
 }
 
+/** Chapter hubs nest up to this many levels: country, state, city, neighbourhood (owner, Dec 13). */
+export const MAX_CHAPTER_DEPTH = 4;
+
 /**
- * The Super Admin puts a chapter under a hub (parentId) or takes it out (null). One level only: the hub can't itself be
- * under one, and a chapter with chapters under it can't go under another, so there are no cycles. Logged.
+ * The chapter tree's rules as pure helpers over { id, parent_id } rows (the app's types.ts keeps the same ones):
+ * the chapter and everything under it, how deep a chapter sits (a top-level chapter is 1), and how many levels a
+ * chapter's own subtree spans (a chapter with nothing under it is 1).
+ */
+export function subtreeIds(rows, id) {
+  const out = new Set([id]);
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const r of rows) if (r.parent_id && out.has(r.parent_id) && !out.has(r.id)) { out.add(r.id); grew = true; }
+  }
+  return out;
+}
+export function depthOf(rows, id) {
+  const by = new Map(rows.map((r) => [r.id, r]));
+  let d = 0;
+  for (let at = by.get(id), seen = new Set(); at && !seen.has(at.id); at = by.get(at.parent_id)) { seen.add(at.id); d++; }
+  return d;
+}
+export function heightOf(rows, id) {
+  const kids = rows.filter((r) => r.parent_id === id);
+  return 1 + Math.max(0, ...kids.map((k) => heightOf(rows, k.id)));
+}
+/** Why `childId` can't move under `parentId` (words), or null when it can. Moving a chapter moves its whole subtree. */
+export function parentRefusal(rows, childId, parentId) {
+  const child = rows.find((r) => r.id === childId);
+  const hub = rows.find((r) => r.id === parentId);
+  if (!child || !hub || hub.archived_at) return 'Pick a chapter from the list.';
+  if (subtreeIds(rows, childId).has(parentId)) return 'A chapter can’t go under itself or under a chapter that is part of it.';
+  if (depthOf(rows, parentId) + heightOf(rows, childId) > MAX_CHAPTER_DEPTH) {
+    return `That would make the chapters more than ${MAX_CHAPTER_DEPTH} levels deep. Pick a chapter higher up, or move some of ${child.name}’s chapters first.`;
+  }
+  return null;
+}
+
+/**
+ * The Super Admin puts a chapter under another (parentId) or takes it out (null). Its own chapters move with it. Refused
+ * for a cycle (under itself or one of its own) and past MAX_CHAPTER_DEPTH levels. Logged.
  */
 async function setParent(env, actor, params, request) {
   const v = await viewerOf(env, actor);
@@ -437,19 +480,16 @@ async function setParent(env, actor, params, request) {
     return json(true);
   }
   if (!isId(parentId)) refuse('Pick a chapter from the list.');
-  if (parentId === c.id) refuse('A chapter can’t be part of itself.');
-  const hub = await env.DB.prepare('select id, name, parent_id, archived_at from chapters where id = ?1').bind(parentId).first();
-  if (!hub || hub.archived_at) refuse('Pick a chapter from the list.');
-  if (hub.parent_id) refuse(`${hub.name} is already part of another chapter. Hubs are one level: pick a chapter that isn’t under one.`);
-  if (await env.DB.prepare('select 1 from chapters where parent_id = ?1').bind(c.id).first()) {
-    refuse(`${c.name} has local chapters under it, so it can’t go under another chapter.`);
-  }
-  if (c.parent_id === hub.id) return json(true);
+  if (c.parent_id === parentId) return json(true);
+  const { results: rows } = await env.DB.prepare('select id, name, parent_id, archived_at from chapters').all();
+  const why = parentRefusal(rows, c.id, parentId);
+  if (why) refuse(why);
+  const hub = rows.find((r) => r.id === parentId);
   await env.DB.batch([
-    // The where clause keeps the one-level rule if two changes cross.
+    // The where clause refuses a cycle even if two moves cross: the new parent must not be in this chapter's subtree.
     env.DB.prepare(`update chapters set parent_id = ?2, updated_at = ?3, updated_by = ?4 where id = ?1
-      and not exists (select 1 from chapters k where k.parent_id = ?1)
-      and exists (select 1 from chapters h where h.id = ?2 and h.parent_id is null)`).bind(c.id, hub.id, nowIso(), v.id),
+      and ?2 not in (with recursive sub(id) as (select ?1 union select k.id from chapters k join sub on k.parent_id = sub.id) select id from sub)`)
+      .bind(c.id, hub.id, nowIso(), v.id),
     auditStatement(env, v.id, 'site', `Put the ${c.name} chapter under ${hub.name}`, { kind: 'chapter', target: c.id, detail: { parent: hub.id } }),
   ]);
   return json(true);

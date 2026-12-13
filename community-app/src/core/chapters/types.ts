@@ -81,7 +81,7 @@ export interface Chapter {
   /** The viewer has joined it. */
   joined: boolean;
   /**
-   * The hub it is part of (Chapter hubs, migration 0036): Newark and Elizabeth under New Jersey. One level only. Null while
+   * The hub it is part of (Chapter hubs, migration 0036): Newark and Elizabeth under New Jersey; a tree up to MAX_CHAPTER_DEPTH levels. Null while
    * the chapter_hubs switch is off, except for the Super Admin, who sets it in Admin > Chapters.
    */
   parentId: string | null;
@@ -151,32 +151,60 @@ export function areaProblems(a: Omit<ChapterArea, 'id'>): string[] {
 }
 
 // Chapter hubs ---------------------------------------------------------------------------------------------------------
+// A tree, up to MAX_CHAPTER_DEPTH levels (owner, Dec 13): United Kingdom > London > East London; country, state, city,
+// neighbourhood. The data Worker's chapters.js keeps the same rules (subtreeIds, depthOf, heightOf, parentRefusal).
 
-/** The local chapters under a hub, in the list's order (only those the reader may see). */
-export const hubChildren = (list: readonly Chapter[], hubId: string) => list.filter((c) => c.parentId === hubId);
-/** The hub a chapter is part of, when the reader may see it. */
-export const hubOf = (list: readonly Chapter[], c: Pick<Chapter, 'parentId'>) => (c.parentId ? list.find((x) => x.id === c.parentId) ?? null : null);
-/**
- * The list grouped for the directory: hubs and lone chapters in order, each hub with its local chapters. A chapter whose
- * hub the reader can't see stands on its own.
- */
-export function groupByHub(list: readonly Chapter[]): { chapter: Chapter; children: Chapter[] }[] {
-  const ids = new Set(list.map((c) => c.id));
-  return list.filter((c) => !c.parentId || !ids.has(c.parentId)).map((chapter) => ({ chapter, children: hubChildren(list, chapter.id) }));
+export const MAX_CHAPTER_DEPTH = 4;
+type Link = Pick<Chapter, 'id' | 'parentId'>;
+
+/** The chapters directly under one, in the list's order (only those the reader may see). */
+export const hubChildren = <T extends Link>(list: readonly T[], hubId: string) => list.filter((c) => c.parentId === hubId);
+/** The chapter it is part of, when the reader may see it. */
+export const hubOf = <T extends Link>(list: readonly T[], c: Pick<Chapter, 'parentId'>) => (c.parentId ? list.find((x) => x.id === c.parentId) ?? null : null);
+/** Its chain upwards, nearest first (London, United Kingdom), stopping at a chapter the reader can't see. */
+export function ancestorsOf<T extends Link>(list: readonly T[], c: Pick<Chapter, 'parentId'>): T[] {
+  const out: T[] = [];
+  for (let at = hubOf(list, c); at && !out.includes(at); at = hubOf(list, at)) out.push(at);
+  return out;
 }
+/** The chapter and every chapter under it, at any depth. */
+export function subtreeIds(list: readonly Link[], id: string): Set<string> {
+  const out = new Set([id]);
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const c of list) if (c.parentId && out.has(c.parentId) && !out.has(c.id)) { out.add(c.id); grew = true; }
+  }
+  return out;
+}
+/** How deep it sits: a top-level chapter is 1. */
+export const depthOf = (list: readonly Link[], id: string) => { const c = list.find((x) => x.id === id); return c ? 1 + ancestorsOf(list, c).length : 0; };
+/** How many levels its own subtree spans: a chapter with nothing under it is 1. */
+export const heightOf = (list: readonly Link[], id: string): number => 1 + Math.max(0, ...hubChildren(list, id).map((k) => heightOf(list, k.id)));
+
+export interface ChapterNode { chapter: Chapter; children: ChapterNode[] }
+/** The directory as a tree: top-level chapters in order, each with its chapters below. A chapter whose parent the reader
+ *  can't see starts its own branch. */
+export function chapterTree(list: readonly Chapter[]): ChapterNode[] {
+  const ids = new Set(list.map((c) => c.id));
+  const node = (chapter: Chapter): ChapterNode => ({ chapter, children: hubChildren(list, chapter.id).map(node) });
+  return list.filter((c) => !c.parentId || !ids.has(c.parentId)).map(node);
+}
+/** "East London › London › United Kingdom" reversed for pickers: "United Kingdom › London › East London". */
+export const chapterPath = (list: readonly Chapter[], c: Chapter) => [...ancestorsOf(list, c).reverse(), c].map((x) => x.name).join(' › ');
+
 /**
- * Why `childId` can't go under `parentId` (a translation key and its values), or null when it can. One level only: the hub
- * isn't under another, and a chapter with chapters under it stays a hub. The data Worker's setParent checks the same.
+ * Why `childId` can't move under `parentId` (a translation key and its values), or null when it can. Moving a chapter
+ * moves everything under it, so the move is refused when the parent is in its own subtree (a cycle) or when the whole
+ * subtree would end up deeper than MAX_CHAPTER_DEPTH.
  */
 export function parentProblem(list: readonly Pick<Chapter, 'id' | 'name' | 'parentId'>[], childId: string, parentId: string | null):
-  { key: 'parentPick' | 'parentSelf' | 'parentNested' | 'parentHasChildren'; name?: string } | null {
+  { key: 'parentPick' | 'parentCycle' | 'parentTooDeep'; name?: string; max?: number } | null {
   if (parentId === null) return null;
   const child = list.find((c) => c.id === childId);
   const hub = list.find((c) => c.id === parentId);
   if (!child || !hub) return { key: 'parentPick' };
-  if (hub.id === child.id) return { key: 'parentSelf' };
-  if (hub.parentId) return { key: 'parentNested', name: hub.name };
-  if (list.some((c) => c.parentId === child.id)) return { key: 'parentHasChildren', name: child.name };
+  if (subtreeIds(list, childId).has(parentId)) return { key: 'parentCycle' };
+  if (depthOf(list, parentId) + heightOf(list, childId) > MAX_CHAPTER_DEPTH) return { key: 'parentTooDeep', name: child.name, max: MAX_CHAPTER_DEPTH };
   return null;
 }
 

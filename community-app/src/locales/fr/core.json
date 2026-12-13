@@ -668,10 +668,10 @@
     "holdAdmin": "Seul le Super Admin tient des membres à l’écart ou les réadmet.",
     "areaOnly": "Cette antenne est réservée aux cinéastes de sa zone. Ses coordinateurs peuvent vous inviter.",
     "parentPick": "Choisissez une antenne dans la liste.",
-    "parentSelf": "Une antenne ne peut pas faire partie d’elle-même.",
-    "parentNested": "{{name}} fait déjà partie d’une autre antenne. Un seul niveau : choisissez une antenne qui n’est sous aucune autre.",
-    "parentHasChildren": "{{name}} a des antennes locales en dessous, elle ne peut donc pas aller sous une autre antenne.",
-    "adminParent": "Seul le Super Admin peut placer une antenne sous une autre."
+    "adminParent": "Seul le Super Admin peut placer une antenne sous une autre.",
+    "parentCycle": "Une antenne ne peut pas aller sous elle-même ni sous une antenne qui en fait partie.",
+    "parentTooDeep": "Les antennes auraient alors plus de {{max}} niveaux. Choisissez une antenne plus haut, ou déplacez d’abord certaines antennes de {{name}}.",
+    "archiveChildren": "{{name}} a des antennes locales en dessous. Déplacez-les ou archivez-les d’abord."
   },
   "FilmDetails": {
     "genre": "Choisissez un genre dans la liste.",

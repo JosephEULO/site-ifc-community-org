@@ -758,7 +758,7 @@
     },
     "chapter_hubs": {
       "label": "Capítulos centrales",
-      "description": "Un capítulo estatal (New Jersey) muestra los capítulos locales que tiene debajo (Newark, Elizabeth), y cada capítulo local dice de cuál forma parte. Pones un capítulo debajo de otro en Admin, Capítulos. La membresía no cambia: un miembro puede pertenecer al central y a un capítulo local. Apagado: las listas y los enlaces se ocultan y los vínculos que pusiste se guardan. Empieza encendido; no se ve nada hasta que pongas un capítulo debajo de otro."
+      "description": "Los capítulos se anidan hasta cuatro niveles (país, estado, ciudad, barrio): United Kingdom muestra London, y London muestra East London. Cada capítulo muestra los capítulos locales que tiene debajo y dice de cuál forma parte. Pones un capítulo debajo de otro en Admin, Capítulos. La membresía no cambia: un miembro puede pertenecer al capítulo más amplio y a uno local. Apagado: las listas y los enlaces se ocultan y los vínculos que pusiste se guardan. Empieza encendido; no se ve nada hasta que pongas un capítulo debajo de otro."
     }
   },
   "spaceModules": {
@@ -2318,7 +2318,7 @@
     "guestModuleOff": "La vista de invitado está desactivada, así que los invitados solo ven la portada de cada capítulo.",
     "parent": "Forma parte de",
     "noParent": "No forma parte de otro capítulo",
-    "parentHint": "Pon un capítulo local debajo de uno estatal (New Jersey). Solo un nivel: un capítulo con capítulos debajo no puede ir debajo de otro.",
+    "parentHint": "Pon un capítulo debajo de uno más amplio: una ciudad debajo de su estado o país, un barrio debajo de su ciudad. Sus capítulos se mueven con él. Hasta 4 niveles.",
     "parentOf": "Forma parte de, para {{name}}",
     "partOfName": "Forma parte de {{name}}",
     "hubOf_one": "Central de {{n}} capítulo",

@@ -668,10 +668,10 @@
     "holdAdmin": "Só o Super Admin mantém membros fora ou deixa voltar.",
     "areaOnly": "Este capítulo é para cineastas da região. Os coordenadores podem convidar você.",
     "parentPick": "Escolha um capítulo da lista.",
-    "parentSelf": "Um capítulo não pode fazer parte de si mesmo.",
-    "parentNested": "{{name}} já faz parte de outro capítulo. Os centrais têm um só nível: escolha um capítulo que não esteja abaixo de outro.",
-    "parentHasChildren": "{{name}} tem capítulos locais abaixo dele, então não pode ir abaixo de outro capítulo.",
-    "adminParent": "Só o Super Admin pode colocar um capítulo abaixo de outro."
+    "adminParent": "Só o Super Admin pode colocar um capítulo abaixo de outro.",
+    "parentCycle": "Um capítulo não pode ir abaixo de si mesmo nem de um capítulo que faz parte dele.",
+    "parentTooDeep": "Assim os capítulos teriam mais de {{max}} níveis. Escolha um capítulo mais acima, ou mova primeiro alguns dos capítulos de {{name}}.",
+    "archiveChildren": "{{name}} tem capítulos locais abaixo dele. Mova ou arquive esses capítulos primeiro."
   },
   "FilmDetails": {
     "genre": "Escolha um gênero da lista.",

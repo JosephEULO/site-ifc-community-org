@@ -758,7 +758,7 @@
     },
     "chapter_hubs": {
       "label": "Capítulos centrais",
-      "description": "Um capítulo estadual (New Jersey) lista os capítulos locais abaixo dele (Newark, Elizabeth), e cada capítulo local diz de qual faz parte. Você coloca um capítulo abaixo de outro em Admin, Capítulos. A participação não muda: um membro pode pertencer ao central e a um capítulo local. Desligado: as listas e os links ficam ocultos e os vínculos definidos são mantidos. Começa ligado; nada aparece até você colocar um capítulo abaixo de outro."
+      "description": "Os capítulos se aninham em até quatro níveis (país, estado, cidade, bairro): United Kingdom lista London, e London lista East London. Cada capítulo lista os capítulos locais abaixo dele e diz de qual faz parte. Você coloca um capítulo abaixo de outro em Admin, Capítulos. A participação não muda: um membro pode pertencer ao capítulo mais amplo e a um local. Desligado: as listas e os links ficam ocultos e os vínculos definidos são mantidos. Começa ligado; nada aparece até você colocar um capítulo abaixo de outro."
     }
   },
   "spaceModules": {
@@ -2318,7 +2318,7 @@
     "guestModuleOff": "A visita de convidado está desligada, então os convidados só veem a página inicial de cada capítulo.",
     "parent": "Faz parte de",
     "noParent": "Não faz parte de outro capítulo",
-    "parentHint": "Coloque um capítulo local abaixo de um estadual (New Jersey). Só um nível: um capítulo com capítulos abaixo dele não pode ir abaixo de outro.",
+    "parentHint": "Coloque um capítulo abaixo de um mais amplo: uma cidade abaixo do estado ou país, um bairro abaixo da cidade. Os capítulos dele vão junto. Até 4 níveis.",
     "parentOf": "Faz parte de, para {{name}}",
     "partOfName": "Faz parte de {{name}}",
     "hubOf_one": "Central de {{n}} capítulo",

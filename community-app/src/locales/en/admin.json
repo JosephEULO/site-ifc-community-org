@@ -758,7 +758,7 @@
     },
     "chapter_hubs": {
       "label": "Chapter hubs",
-      "description": "A statewide chapter (New Jersey) lists the local chapters under it (Newark, Elizabeth), and each local chapter says which one it is part of. You put a chapter under a hub in Admin, Chapters. Membership doesn’t change: a member can belong to the hub and a local chapter. Off: the lists and links are hidden and the links you set are kept. Starts on; nothing shows until you put a chapter under another."
+      "description": "Chapters nest up to four levels (country, state, city, neighbourhood): United Kingdom lists London, and London lists East London. Each chapter lists the local chapters under it and says what it is part of. You put a chapter under another in Admin, Chapters. Membership doesn’t change: a member can belong to the wider chapter and a local one. Off: the lists and links are hidden and the links you set are kept. Starts on; nothing shows until you put a chapter under another."
     }
   },
   "spaceModules": {
@@ -2318,7 +2318,7 @@
     "guestModuleOff": "Guest preview is switched off, so guests see each chapter’s front page only.",
     "parent": "Part of",
     "noParent": "Not part of another chapter",
-    "parentHint": "Put a local chapter under a statewide one (New Jersey). One level only: a chapter with chapters under it can’t go under another.",
+    "parentHint": "Put a chapter under a wider one: a city under its state or country, a neighbourhood under its city. Its own chapters move with it. Up to 4 levels.",
     "parentOf": "Part of, for {{name}}",
     "partOfName": "Part of {{name}}",
     "hubOf_one": "Hub for {{n}} chapter",

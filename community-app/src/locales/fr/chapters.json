@@ -109,6 +109,11 @@
   },
   "hubTitle": "Antennes locales",
   "hubLabel": "Antennes locales de {{name}}",
-  "partOf": "Fait partie de {{name}}",
-  "openTag": "Ouverte"
+  "openTag": "Ouverte",
+  "partOfLead": "Fait partie de",
+  "partOfNav": "Où se situe cette antenne",
+  "localCount_one": "{{n}} antenne locale",
+  "localCount_other": "{{n}} antennes locales",
+  "moreLocal_one": "{{n}} antenne locale de plus",
+  "moreLocal_other": "{{n}} antennes locales de plus"
 }
