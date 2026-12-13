@@ -1,5 +1,5 @@
 /** Admin > Modules, "View by" (Dec 13): Menu group, Level, Status and Recently changed, over the same switches. */
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -12,7 +12,13 @@ function renderModules() {
   const router = createMemoryRouter(routes, { initialEntries: ['/admin?tab=modules'] });
   return render(<QueryClientProvider client={new QueryClient()}><RouterProvider router={router} /></QueryClientProvider>);
 }
-const viewButton = (name: string) => screen.findByRole('button', { name });
+// The first render loads the admin page lazily: allow it time on a busy machine.
+const viewButton = (name: string) => screen.findByRole('button', { name }, { timeout: 10000 });
+/** Switches wait while a change is being saved: click one only once it is ready. */
+const clickSwitch = async (user: ReturnType<typeof userEvent.setup>, el: HTMLElement) => {
+  await waitFor(() => expect(el).toBeEnabled());
+  await user.click(el);
+};
 
 describe('Admin > Modules, View by', () => {
   beforeEach(() => { useSession.setState({ accountId: 'admin' }); try { localStorage.clear(); } catch { /* none */ } });
@@ -43,7 +49,7 @@ describe('Admin > Modules, View by', () => {
     // Connect sign-in methods hangs under the always-on Sign-in area.
     expect(within(screen.getByRole('list', { name: 'Features of Sign-in' })).getByRole('switch', { name: 'Connect sign-in methods' })).toBeInTheDocument();
     // A feature says when its module is off.
-    await user.click(screen.getByRole('switch', { name: 'Messages' }));
+    await clickSwitch(user, screen.getByRole('switch', { name: 'Messages' }));
     expect(await within(screen.getByRole('list', { name: 'Features of Messages' })).findByText(/^Messages is off, so these are off too\./)).toBeInTheDocument();
   });
 
@@ -55,7 +61,7 @@ describe('Admin > Modules, View by', () => {
     const off = screen.getByRole('heading', { level: 3, name: /^Off · \d+$/ });
     expect(screen.getByRole('heading', { level: 3, name: /^Needs setup · 0$/ })).toBeInTheDocument();
     const onBefore = Number(on.textContent!.split('·')[1]);
-    await user.click(within(on.closest('section')!).getByRole('switch', { name: 'Events' }));
+    await clickSwitch(user, within(on.closest('section')!).getByRole('switch', { name: 'Events' }));
     // Events and the features under it that were on move to Off (they count as off while Events is off).
     await screen.findByRole('switch', { name: 'Events', checked: false });
     const onAfter = Number(screen.getByRole('heading', { level: 3, name: /^On · \d+$/ }).textContent!.split('·')[1]);
@@ -74,16 +80,17 @@ describe('Admin > Modules, View by', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
     const photos = () => within(screen.getByRole('list', { name: 'Features of Messages' })).getByRole('switch', { name: 'Send photos in messages' });
     const set = (photos() as HTMLButtonElement).getAttribute('aria-checked');
-    expect(photos()).toBeEnabled();
+    await waitFor(() => expect(photos()).toBeEnabled());
 
-    await user.click(screen.getByRole('switch', { name: 'Messages' }));
+    await clickSwitch(user, screen.getByRole('switch', { name: 'Messages' }));
     expect(await within(screen.getByRole('list', { name: 'Features of Messages' })).findByText(/^Messages is off, so these are off too\./)).toBeInTheDocument();
     expect(photos()).toBeDisabled();
     expect(photos()).toHaveAttribute('aria-checked', set);
 
-    await user.click(screen.getByRole('switch', { name: 'Messages' }));
+    await clickSwitch(user, screen.getByRole('switch', { name: 'Messages' }));
     await screen.findByRole('switch', { name: 'Messages', checked: true });
-    expect(photos()).toBeEnabled();
+    // Every switch waits while a change is being saved.
+    await waitFor(() => expect(photos()).toBeEnabled());
     expect(photos()).toHaveAttribute('aria-checked', set);
 
     // The arrow folds them away (and back).
@@ -103,7 +110,7 @@ describe('Admin > Modules, View by', () => {
   it('Recently changed: who changed what, newest first, and Undo flips it back (itself a change)', async () => {
     const user = userEvent.setup();
     renderModules();
-    await user.click(await screen.findByRole('switch', { name: 'Polls and questions' }));
+    await clickSwitch(user, await screen.findByRole('switch', { name: 'Polls and questions' }));
     expect(await screen.findByRole('switch', { name: 'Polls and questions', checked: false })).toBeInTheDocument();
     await user.click(await viewButton('Recently changed'));
     const list = await screen.findByRole('list', { name: 'Recently changed' });
