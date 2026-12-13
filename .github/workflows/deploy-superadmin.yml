@@ -51,7 +51,7 @@ jobs:
       - name: Check the checked-out commit is that sha and is on main
         run: |
           test "$(git rev-parse HEAD)" = "$SHA" || { echo "::error::checked-out commit is not $SHA"; exit 1; }
-          git fetch --no-tags origin main
+          # fetch-depth 0 already brought origin/main; with persist-credentials false a second fetch has no credentials.
           git merge-base --is-ancestor "$SHA" origin/main || { echo "::error::$SHA is not on main"; exit 1; }
       - name: Stop if the Cloudflare secrets are missing
         run: |
